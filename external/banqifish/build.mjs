@@ -63,7 +63,8 @@ try {
     'openingLines',
     'scoreCp',
   ];
-  const flags = ['-I' + temp, '-Wl,-z,stack-size=32768,--initial-memory=196608,--max-memory=196608'];
+  // Keep memory fixed at the page count required by this toolchain's data layout and stack.
+  const flags = ['-I' + temp, '-Wl,-z,stack-size=32768,--no-growable-memory'];
   const opening = join(temp, 'opening.wasm');
   compile('search.cpp', opening, symbols, [
     ...flags,
