@@ -68,6 +68,17 @@ async function boot(
     ? `/watch/${data.game.id}/${data.player.color}/v6`
     : `/play/${data.game.id}${data.player.id}/v6`;
 
+  opts.onEnd = () => {
+    wsSetActivity();
+    xhrText(`${data.tv ? '/tv' : ''}/${data.game.id}/${data.player.color}/sides`).then(html => {
+      const $html = $(html),
+        $meta = $html.find('.game__meta');
+      $meta.length && $('.game__meta').replaceWith($meta);
+      $('.crosstable').replaceWith($html.find('.crosstable'));
+      startTournamentClock();
+      pubsub.emit('content-loaded');
+    });
+  };
   opts.socketSend = wsConnect(socketUrl, data.player.version, {
     options: { reloadOnResume: true },
     params: { userTv: data.userTv?.id },
@@ -81,17 +92,6 @@ async function boot(
           $(`.tv-channel.${channel} .champion`).text(
             player ? [player.title, player.name, player.rank].filter(x => x).join(' ') : '—',
           );
-      },
-      endData() {
-        wsSetActivity();
-        xhrText(`${data.tv ? '/tv' : ''}/${data.game.id}/${data.player.color}/sides`).then(html => {
-          const $html = $(html),
-            $meta = $html.find('.game__meta');
-          $meta.length && $('.game__meta').replaceWith($meta);
-          $('.crosstable').replaceWith($html.find('.crosstable'));
-          startTournamentClock();
-          pubsub.emit('content-loaded');
-        });
       },
       tourStanding(s: TourPlayer[]) {
         const chatInstance = chat?.plugin && chat?.instance;

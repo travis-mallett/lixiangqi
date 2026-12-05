@@ -44,8 +44,8 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
           // give up and reload the page
           else reload(o, true);
         } else {
-          ctrl.reload(data);
           wsSetActivity(data.presence, data.presenceGroup);
+          ctrl.reload(data);
         }
       }, site.reload);
   };
@@ -150,7 +150,7 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
     outoftime: () => send('flag', ctrl.data.correspondence ? actionColor(ctrl.data) : ctrl.data.game.player),
     berserk: throttle(200, () => send('berserk', undefined, { ackable: true })),
     sendLoading(typ: EventsWithoutPayload) {
-      ctrl.setLoading(true);
+      ctrl.setLoading(true, 1500, typ === 'resign' ? () => reload() : undefined);
       send(typ);
     },
     receive(typ: string, data: any): boolean {

@@ -1,5 +1,16 @@
 # Website and mobile reconciliation
 
+## Browser resignation feedback — December 5, 2026
+
+The browser clears the two-click resignation prompt on submission and reads the round
+again if the live result misses the loading timeout. Both delivery paths present the
+existing game result once. The adult and Kids apps each confirm through a native
+dialog, send a game command, and render their native game stream. Neither uses this
+browser controller or its loading timer. No mobile release or checkpoint change is
+required. Deploy the website assets. Website base `dd6a44b117`, round controller
+SHA-256 prefix `e898ec39ed86`. TypeScript and all 35 round tests passed, including
+recovery of a correspondence resignation followed by late socket delivery.
+
 ## Mobile account and Kids reward policies
 
 Password changes and enabling two-factor authentication revoke the account’s other adult and Kids grants. A change in the app preserves its authenticated grant and associated inbox push registration. A change in a browser preserves the initiating browser session and revokes all first-party mobile grants. Personal access tokens and third-party OAuth grants keep their existing lifetimes.

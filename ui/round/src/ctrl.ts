@@ -106,6 +106,7 @@ export default class RoundController implements MoveRootCtrl {
   toSubmit?: SocketMove;
   goneBerserk: GoneBerserk = {};
   resignConfirm?: Timeout = undefined;
+  private presentedResultFor?: string;
   drawConfirm?: Timeout = undefined;
   preventDrawOffer?: Timeout = undefined;
   // will be replaced by view layer
@@ -521,6 +522,7 @@ export default class RoundController implements MoveRootCtrl {
   };
 
   reload = (d: RoundData): void => {
+    const newlyFinished = game.playable(this.data) && !game.playable(d);
     const posChanged = d.steps.length !== this.data.steps.length;
     if (posChanged) this.ply = util.lastPly(d);
     util.upgradeServerData(d);
@@ -535,6 +537,14 @@ export default class RoundController implements MoveRootCtrl {
     this.updateClockCtrl();
     this.captureLatestClock(d.clock);
     this.initRecordedClockPlayback();
+    if (newlyFinished) {
+      this.endWithData({
+        ...d.game,
+        boosted: !!d.game.boosted,
+        clock: d.clock && { wc: d.clock.white * 100, bc: d.clock.black * 100 },
+      });
+      return;
+    }
     if (this.clock && !(this.recordedClockPlayback && this.replaying()))
       this.clock.setClock({
         white: d.clock!.white,
@@ -566,6 +576,14 @@ export default class RoundController implements MoveRootCtrl {
     d.game.variation = undefined;
     d.game.abortedBy = o.abortedBy;
     d.game.boosted = o.boosted;
+    if (o.rank) {
+      d.player.rank = o.rank[d.player.color];
+      d.opponent.rank = o.rank[d.opponent.color];
+    }
+    if (this.presentedResultFor === d.game.id) {
+      this.redraw();
+      return;
+    }
     d.player.blindfold = false;
     if (this.nvui) this.nvui.premoveInput = '';
     d.expiration = undefined;
@@ -589,10 +607,6 @@ export default class RoundController implements MoveRootCtrl {
     pubsub.emit('ply', this.ply);
     this.pluginUpdate(finalStep.fen);
     this.syncRecordedClockForPly();
-    if (o.rank) {
-      d.player.rank = o.rank[d.player.color];
-      d.opponent.rank = o.rank[d.opponent.color];
-    }
     if (!d.player.spectator && d.game.turns > 1) {
       const key = o.winner ? (d.player.color === o.winner ? 'victory' : 'defeat') : 'draw';
       // The sound service suppresses result sounds for checkmate, which has dedicated audio.
@@ -636,6 +650,8 @@ export default class RoundController implements MoveRootCtrl {
     if (this.data.game.status.name === 'started') site.sound.saySan(this.stepAt(this.ply).san, false);
     else site.sound.say(viewStatus(this.data), false, false, true);
     this.server.alive();
+    this.presentedResultFor = d.game.id;
+    this.opts.onEnd?.();
     if (
       !d.player.spectator &&
       o.status.name === 'outoftime' &&
@@ -670,7 +686,8 @@ export default class RoundController implements MoveRootCtrl {
       };
     } else {
       this.clock = undefined;
-      if (d.correspondence)
+      if (!d.correspondence) this.corresClock = undefined;
+      else
         this.corresClock ??= new CorresClockController(this, d.correspondence, () => {
           this.updateClockInput();
           this.socket.outoftime();
@@ -842,8 +859,9 @@ export default class RoundController implements MoveRootCtrl {
   resign = (v: boolean, immediately?: boolean): void => {
     if (v) {
       if (this.resignConfirm || !this.data.pref.confirmResign || immediately) {
-        this.socket.sendLoading('resign');
         clearTimeout(this.resignConfirm);
+        this.resignConfirm = undefined;
+        this.socket.sendLoading('resign');
       } else {
         this.resignConfirm = setTimeout(() => this.resign(false), 3000);
       }
@@ -872,11 +890,12 @@ export default class RoundController implements MoveRootCtrl {
     $(`<icon data-icon="${licon.Berserk}">`).appendTo($(`.game__meta .player.${color} .user-link`));
   };
 
-  setLoading = (v: boolean, duration = 1500): void => {
+  setLoading = (v: boolean, duration = 1500, onTimeout?: () => void): void => {
     clearTimeout(this.loadingTimeout);
     if (v) {
       this.loading = true;
       this.loadingTimeout = setTimeout(() => {
+        if (onTimeout) return onTimeout();
         this.loading = false;
         this.redraw();
       }, duration);

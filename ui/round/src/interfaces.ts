@@ -112,6 +112,7 @@ export interface RoundOpts {
   noab?: boolean;
   socketSend?: RoundSocketSend;
   onChange(d: RoundData): void;
+  onEnd?(): void;
   element?: HTMLElement;
   crosstableEl?: HTMLElement;
   chat?: ChatOpts;
