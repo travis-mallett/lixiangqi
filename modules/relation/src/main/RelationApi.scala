@@ -33,6 +33,19 @@ final class RelationApi(
   def fetchRelations(u1: UserId, u2: UserId): Fu[Relations] =
     fetchRelation(u2, u1).zip(fetchRelation(u1, u2)).dmap(Relations.apply)
 
+  def fetchRelations(user: UserId, peers: List[UserId]): Fu[Map[UserId, Relations]] =
+    val keys = peers.flatMap(peer => List(makeId(user, peer), makeId(peer, user)))
+    coll
+      .find($inIds(keys), Some($doc("r" -> true)))
+      .cursor[Bdoc]()
+      .list(keys.size)
+      .map: rows =>
+        val relations = rows.map(row => row.string("_id").get -> row.getAsTry[Relation]("r").get).toMap
+        peers
+          .map: peer =>
+            peer -> Relations(relations.get(makeId(peer, user)), relations.get(makeId(user, peer)))
+          .toMap
+
   export repo.{
     blocking as fetchBlocking,
     following as fetchFollowing,

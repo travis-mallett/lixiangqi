@@ -49,11 +49,9 @@ Eligible HTTPS links can generate a preview while composing. A sender can remove
 
 ## Xiangqi boards in messages
 
-Paste a Xiangqi, Mini Xiangqi, Manchu+ or Jieqi FEN, PGN or public game or puzzle link to
+Paste a supported Xiangqi, Mini Xiangqi, Jieqi or Banqi position, game record, or public game or puzzle link to
 preview a board. The File picker also accepts `.fen` and `.pgn` files. Replay
-controls step through the game's main line. On the website, Three Kingdoms accepts game
-links, TK1 positions and exported game records (`three-kingdoms-*.json`). The timeline
-includes withdrawals and draws, so each event can have its own starting position and marks. Use the drawing control to tap a
+controls step through the game's main line. Three Kingdoms game URLs open the original game as ordinary links. The inbox board composer supports two-player boards. Use the drawing control to tap a
 square or draw an arrow. On the web, right-click drawing also works. Marks are
 saved at the position where they were drawn. **Start from this position** sets
 the opening position for recipients. Linked puzzles show the position to solve
@@ -149,6 +147,12 @@ restricted to inbox events, relevant relation events and connection control, so
 that this token cannot access game/challenge/notification streams. Mutations stay
 on authenticated HTTP routes with the existing security checks.
 
+## Conversation layout and photo reuse
+
+The timeline includes the media type and available dimensions of each published inbox attachment. The scanner measures the finished WebP after rotation and normalization. Clients reserve the album, file tile or link thumbnail before requesting the item's protected metadata and bytes. A single historical photo without saved dimensions uses a 4:3 tile. Poll options and contact cards come directly from the message snapshot.
+
+The browser keeps visited conversations and their loaded history in memory. Protected photo requests use the browser's private HTTP cache. After checking the current viewer and message, the server can return 304 for a matching photo version without reading the file. Files and videos use authenticated downloads or streams. Ship the scanner, Play server and built inbox assets together.
+
 ## Native cache and loading
 
 One session controller and foreground socket live in the app shell, so navigating
@@ -174,17 +178,30 @@ POST `/inbox/:user/typing` accepts `active`. POST
 `/inbox/:user/messages/:id` accepts `action`, `value` and the expected `revision`.
 The actions are `edit`, `react`, `pin`, `deleteMe` and `deleteEveryone`.
 
+The first inbox response includes the pinned Global Chat entry and `contactsNext`,
+the continuation for the chronological contact list. Pass its `before` and opaque
+`id` back as `before` and `cursor`; the last page returns null. Filtered chat
+collections use the same pair in `next`. Conversation JSON requests for a direct
+chat or room can request `view=conversation` to receive only `convo`. Older pages
+use `convo.next` with the same parameter names. A quote outside the loaded
+timeline can be fetched with `/inbox/history/:chat?around=<message-id>` under
+the same history and attachment permissions.
+
 Deploy the backend/assets **and** socket gateway before distributing the updated
 mobile app. `/api/mobile/auth/config` advertises `inboxSocketUrl`; existing scoped
 native tokens remain valid. `push-local-live` already fingerprints app/modules and
 `scripts/windows/lila-ws-xiangqi.patch`, rebuilds the gateway through
-`Prepare-LilaWs`, and packs the hashed emoji catalogue with assets. Existing direct conversations require no migration.
+`Prepare-LilaWs`, and packs the hashed emoji catalogue with assets. The December
+2026 inbox release also updates the attachment scanner. During deployment,
+`20261204_inbox_publication.js` installs the timeline cursor index and repairs
+provable gaps in direct inbox publication. It retains recovery snapshots and records
+ambiguous candidates for inspection before any manual repair.
 
 For native background alerts, set the server environment variable `LIXIANGQI_INBOX_FCM_URL` to the LiXiangQi Firebase project’s FCM v1 messages endpoint and `LIXIANGQI_INBOX_FCM_CREDENTIALS` to the protected service-account file. The protected server environment supplies these values across releases. Mobile build options and iOS signing requirements are documented in the [native inbox guide](../../lixiangqi-mobile/doc/INBOX.md). Delivery uses the [FCM installation-ID target](https://firebase.google.com/docs/reference/fcm/rest/v1/projects.messages).
 
 ## Chats, groups and organization
 
-New chat offers friends, username lookup and group creation. A group has a stable identifier beginning with `~`, a name, an optional description and up to 32 members. The creator is its first administrator. New groups let members add eligible accounts found through site-wide username search. Administrators can restrict adding to administrators, change the name and description, remove members, grant or revoke administrator roles, and delete any member’s message within 24 hours of sending. Existing groups retain their prior administrator-only invitation setting until an administrator changes it.
+New chat offers friends, username lookup and group creation. A group has a stable identifier beginning with `~`, a name, an optional description and up to 32 members. The creator is its first administrator. New groups let members add eligible accounts found through site-wide username search. Administrators can restrict who adds members, change the name and description, remove members, and grant or revoke administrator roles. Authors can delete their own messages for everyone within 24 hours of sending. Site chat moderators can separately remove another member’s message. Existing groups retain their prior administrator-only invitation setting until an administrator changes it.
 
 Invite links start disabled. Administrators can enable, reset or disable a link and optionally require approval. Following a link shows a confirmation before joining or requesting access. Removed or blocked accounts cannot rejoin through that link. A new member sees messages addressed to them after joining. Adult members can publish screened attachments in groups that include kid accounts. Kid accounts can read those group attachments but cannot upload their own. Direct chat retains its separate recipient restrictions.
 When the last administrator leaves, a remaining member takes that role. Blocking a group leaves it and prevents reinvitation. Deleting a group chat removes that member's local history from view. Existing direct threads keep their identifiers and data.

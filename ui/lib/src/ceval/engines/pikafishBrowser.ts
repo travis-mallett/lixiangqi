@@ -129,6 +129,11 @@ export class PikafishBrowserEngine {
         legalMoves,
         stopRequested: false,
         emit: (analysis, final) => {
+          // JungleFish replays each PV inside its coordinator before publishing.
+          if (this.variant === 'jungle') {
+            if (!abort.signal.aborted) work.emit(analysis, final);
+            return;
+          }
           pendingEvaluation = { analysis, final };
           scheduleValidation();
         },
@@ -199,7 +204,10 @@ export class PikafishBrowserEngine {
 
   private async boot(): Promise<void> {
     try {
-      if (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined')
+      if (
+        this.variant !== 'jungle' &&
+        (!globalThis.crossOriginIsolated || typeof SharedArrayBuffer === 'undefined')
+      )
         throw new Error('Browser Pikafish requires cross-origin isolation and shared memory');
       if (this.variant !== 'xiangqi') {
         await this.bootVariant();
@@ -255,10 +263,13 @@ export class PikafishBrowserEngine {
 
   private async bootVariant(): Promise<void> {
     const jieqi = this.variant === 'jieqi';
-    const root = jieqi ? 'jieqi-engine' : 'fairy-stockfish-engine';
+    const jungle = this.variant === 'jungle';
+    const root = jungle ? 'junglefish' : jieqi ? 'jieqi-engine' : 'fairy-stockfish-engine';
     const selected = jieqiEngines[this.jieqiEngine];
     const asset = (file: string) => site.asset.url(`${root}/${file}`, { documentOrigin: true });
-    const worker = (this.worker = new Worker(asset('worker.js'), { type: jieqi ? 'module' : 'classic' }));
+    const worker = (this.worker = new Worker(asset('worker.js'), {
+      type: jieqi || jungle ? 'module' : 'classic',
+    }));
     await new Promise<void>((resolve, reject) => {
       worker.onerror = event => {
         const error = new Error(event.message || 'Variant engine worker failed');
@@ -274,19 +285,23 @@ export class PikafishBrowserEngine {
           reject(error);
           this.fail(error.message);
         } else if (data.type === 'ready') {
-          this.module = { uci: command => worker.postMessage({ type: 'command', command }) };
+          this.module = {
+            uci: command => {
+              worker.postMessage({ type: 'command', command });
+            },
+          };
           this.protocol.connected(line => this.module?.uci(line));
           resolve();
         }
       };
       worker.postMessage({
         type: 'init',
-        moduleUrl: asset(jieqi ? `${selected.file}.js` : 'stockfish.js'),
-        wasmUrl: asset(jieqi ? `${selected.file}.wasm` : 'stockfish.wasm'),
+        moduleUrl: asset(jungle ? 'engine.js' : jieqi ? `${selected.file}.js` : 'stockfish.js'),
+        wasmUrl: asset(jungle ? 'junglefish.wasm' : jieqi ? `${selected.file}.wasm` : 'stockfish.wasm'),
         prefix: jieqi ? selected.prefix : undefined,
         networkUrl: jieqi && selected.network ? asset(selected.network) : undefined,
         networkFile: jieqi ? selected.network?.split('/').pop() : undefined,
-        workerUrl: jieqi ? undefined : asset('stockfish.worker.js'),
+        workerUrl: jieqi || jungle ? undefined : asset('stockfish.worker.js'),
       });
     });
   }

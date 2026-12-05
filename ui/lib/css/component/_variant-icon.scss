@@ -2,4 +2,12 @@
 
 .variant-icon {
   @include variant-icon;
+
+  &--unframed {
+    border-color: transparent;
+  }
+
+  > [data-icon] {
+    font-size: 0.75em;
+  }
 }

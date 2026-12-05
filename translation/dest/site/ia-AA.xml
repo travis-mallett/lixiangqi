@@ -226,7 +226,6 @@
   <string name="subject">Topico</string>
   <string name="send">Inviar</string>
   <string name="incrementInSeconds">Incremento in secundas</string>
-  <string name="freeOnlineChess">Chacos in linea gratis</string>
   <plurals name="nbRated">
     <item quantity="one">%s partitas classificatori</item>
     <item quantity="other">%s partitas classificatori</item>
@@ -298,7 +297,6 @@
   <string name="mustBeInTeam">Tu debe esser in le equipa %s</string>
   <string name="youAreNotInTeam">Tu non es in le equipa %s</string>
   <string name="backToGame">Retro al partita</string>
-  <string name="siteDescription">Servitor de chacos gratis in linea. Joca al chacos ora in un interfacie simple. Nulle registration, nulle annuncios, nulle plugin requirite. Joca al chacos con le computator, con amicos o con adversarios aleatori.</string>
   <string name="xJoinedTeamY">%1$s ha adherite a %2$s</string>
   <string name="xCreatedTeamY">%1$s ha create le equipa %2$s</string>
   <string name="xStartedStreaming">%s comenciava un emission directe</string>

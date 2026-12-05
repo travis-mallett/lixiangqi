@@ -8,7 +8,7 @@ object MsgPreset:
 
   import lila.core.msg.MsgPreset as Msg
 
-  private val baseUrl = "https://lixiangqi.org"
+  private val baseUrl = "https://lixiangqi.com"
 
   def maxFollow(username: UserName, max: Max) =
     Msg(

@@ -46,7 +46,7 @@ object SimulForm:
     eventName(2, 40, host.isVerifiedOrAdmin).verifying(
       Constraint[String]: (t: String) =>
         if t.toUpperCase.split(' ').exists { word =>
-            chess.PlayerTitle.all.exists: (title, name) =>
+            lila.core.AccountTitle.all.exists: (title, name) =>
               !host.title.contains(title) && (title.value == word || name.toUpperCase == word)
           }
         then validation.Invalid(validation.ValidationError("Must not contain a title"))

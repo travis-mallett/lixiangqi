@@ -19,10 +19,22 @@ final class LearnApi(coll: Coll)(using Executor):
     get(user).flatMap: prog =>
       save(prog.withScore(stage, level, score))
 
-  def reset(user: UserId) =
+  def reset(user: UserId): Funit =
     coll.delete.one($id(user)).void
 
+  def reset(user: UserId, course: Option[String]): Funit =
+    course match
+      case None => reset(user)
+      case Some(courseId) =>
+        get(user).flatMap: prog =>
+          val remaining = prog.stages.filterNot: (key, _) =>
+            if courseId == "xiangqi" then !key.contains(":")
+            else key.startsWith(s"$courseId:")
+          if remaining.isEmpty then reset(user)
+          else save(prog.copy(stages = remaining, updatedAt = nowInstant))
+
   private val maxCompletion = 67
+  private val xiangqiStages = StageProgress.xiangqiStageNames.toList
 
   def completionPercent(userIds: List[UserId]): Fu[Map[UserId, Int]] =
     coll
@@ -31,6 +43,7 @@ final class LearnApi(coll: Coll)(using Executor):
         Match($doc("_id".$in(userIds))) -> List(
           Project($doc("stages" -> $doc("$objectToArray" -> "$stages"))),
           UnwindField("stages"),
+          Match($doc("stages.k" -> $doc("$in" -> xiangqiStages))),
           Project(
             $doc(
               "stages" -> $doc(

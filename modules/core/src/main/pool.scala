@@ -59,6 +59,7 @@ object HookThieve:
     case GetCandidates(
         clock: Clock.Config,
         moveTimeLimit: Option[MoveTimeLimit],
+        rankTrack: Option[RankTrackId],
         promise: Promise[PoolHooks]
     )
     case StolenHookIds(ids: Vector[String])

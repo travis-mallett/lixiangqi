@@ -34,8 +34,11 @@ case class PuzzleTheme(key: PuzzleTheme.Key, name: I18nKey, description: I18nKey
 
 object PuzzleTheme:
 
+  def keyOf(i18nKey: I18nKey): String =
+    i18nKey.value.split(":", 2).lift(1).getOrElse(i18nKey.value)
+
   private def apply(name: I18nKey, desc: I18nKey): PuzzleTheme =
-    PuzzleTheme(Key(name.value.split(":", 2).lift(1).getOrElse(name.value)), name, desc)
+    PuzzleTheme(Key(keyOf(name)), name, desc)
 
   opaque type Key = String
   object Key extends OpaqueString[Key]
@@ -354,6 +357,34 @@ object PuzzleTheme:
   )
 
   val visible: List[PuzzleTheme] = categorized.flatMap(_.categories.flatMap(_.themes))
+  val visibleKeys: Set[Key] = visible.map(_.key).toSet
+
+  val categoryKeysByTheme: Map[Key, Set[String]] =
+    categorized
+      .flatMap: section =>
+        section.categories.flatMap: category =>
+          val catKey = keyOf(category.name)
+          category.themes.map(_.key -> catKey)
+      .groupMap(_._1)(_._2)
+      .view
+      .mapValues(_.toSet)
+      .toMap
+
+  val sectionKeysByTheme: Map[Key, Set[String]] =
+    categorized
+      .flatMap: section =>
+        val secKey = keyOf(section.name)
+        section.categories.flatMap(_.themes).map(_.key -> secKey)
+      .groupMap(_._1)(_._2)
+      .view
+      .mapValues(_.toSet)
+      .toMap
+
+  def matchingCategories(themes: Iterable[Key]): Set[String] =
+    themes.iterator.flatMap(t => categoryKeysByTheme.getOrElse(t, Set.empty)).toSet
+
+  def matchingSections(themes: Iterable[Key]): Set[String] =
+    themes.iterator.flatMap(t => sectionKeysByTheme.getOrElse(t, Set.empty)).toSet
   // themes that can't be viewed by players
   private[puzzle] val hiddenThemes: List[PuzzleTheme] = List(checkFirst)
 

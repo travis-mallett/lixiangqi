@@ -6,60 +6,76 @@ import { lettering } from './piece-lettering.mjs';
 
 const parse = source => new JSDOM(source, { contentType: 'image/svg+xml' }).window.document;
 const glyphs = parse(readFileSync(new URL('./manchu/glyphs.svg', import.meta.url), 'utf8'));
+const dragon = parse(readFileSync(new URL('./manchu/banner-dragon.svg', import.meta.url), 'utf8'));
 const catalogFile = new URL('../../ui/board/src/catalog.json', import.meta.url);
 const catalog = JSON.parse(readFileSync(catalogFile, 'utf8'));
 const traditional = new Set(['default-wood', 'xiangqi-wudang', 'xiangqi-paper-traditional', 'xiangqi-white']);
 // Other collections generate their banners with the rest of their artwork.
-const vectorSets = new Set([
-  ...traditional,
-  'xiangqi-western',
-  'xiangqi-international',
-  'xiangqi-white-international',
-]);
-// A single banner silhouette for pictorial sets, fitted inside each existing piece face.
-const flag =
-  '<path d="M28 78V18M29 20C43 10 55 32 75 20V53C55 65 43 43 29 53M18 80H43" ' +
-  'fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>';
+const graphicalSets = {
+  'xiangqi-western': { template: 'R', rim: '#ring' },
+  'xiangqi-international': { template: 'Back', rim: '[data-piece-body]' },
+  'xiangqi-white-international': { template: 'Back', rim: '#piece-ring circle' },
+};
 
-for (const set of catalog.pieceSets.filter(set => vectorSets.has(set.key)))
+function graphicalBanner(source, key, color) {
+  const doc = parse(source);
+  const rim = doc.querySelector(graphicalSets[key].rim);
+  const ink = rim.getAttribute('stroke');
+  const palette = {
+    '#333333': ink,
+    '#000000': color === 'black' ? '#000000' : ink,
+    '#e6e6e6': key === 'xiangqi-international' ? rim.getAttribute('fill') : '#fff',
+    '#ffffff': '#fff',
+  };
+  if (key === 'xiangqi-western') {
+    // Only the chariot template has the raised wooden face and its colored rim.
+    palette['#000000'] = doc.querySelector('#lacquer stop:last-child').getAttribute('stop-color');
+    palette['#e6e6e6'] = doc.querySelector('#piece-artwork ellipse[fill^="#"]').getAttribute('fill');
+    palette['#ffffff'] = doc.querySelector('#ivory stop').getAttribute('stop-color');
+    doc.getElementById('symbol').remove();
+    doc.querySelector('defs').remove(); // Materials belonging to the removed chariot symbol.
+  }
+
+  // The drawing's viewBox is its original rim. Install it in the new rim's own
+  // coordinate system so the two circles coincide, including the raised wooden face.
+  const symbol = doc.importNode(dragon.documentElement, true);
+  const radius = Number(rim.getAttribute('r') ?? rim.getAttribute('rx'));
+  symbol.setAttribute('x', Number(rim.getAttribute('cx')) - radius);
+  symbol.setAttribute('y', Number(rim.getAttribute('cy')) - radius);
+  symbol.setAttribute('width', 2 * radius);
+  symbol.setAttribute('height', 2 * radius);
+  symbol.setAttribute('stroke-linecap', 'butt');
+  symbol.setAttribute('stroke-miterlimit', '4');
+  for (const path of symbol.querySelectorAll('path'))
+    for (const attr of ['fill', 'stroke']) {
+      const paint = path.getAttribute(attr);
+      if (Object.hasOwn(palette, paint)) path.setAttribute(attr, palette[paint]);
+    }
+  rim.after(symbol);
+  const result = doc.documentElement.outerHTML + '\n';
+  doc.defaultView.close();
+  return result;
+}
+
+for (const set of catalog.pieceSets.filter(
+  set => traditional.has(set.key) || Object.hasOwn(graphicalSets, set.key),
+))
   for (const [color, prefix] of [
     ['red', 'r'],
     ['black', 'b'],
   ]) {
+    const template = graphicalSets[set.key]?.template ?? 'R';
     const source = readFileSync(
-      new URL(`../../public/piece/${set.key}/${prefix}R.svg`, import.meta.url),
+      new URL(`../../public/piece/${set.key}/${prefix}${template}.svg`, import.meta.url),
       'utf8',
     );
-    let result;
-    if (traditional.has(set.key)) result = lettering(source, set.key, 'banner', glyphs, 'manchu-symbol');
-    else {
-      const doc = parse(source);
-      if (set.key === 'xiangqi-western') {
-        const symbol = doc.getElementById('symbol');
-        symbol.setAttribute('viewBox', '0 0 100 100');
-        symbol.innerHTML = `<g filter="url(#carved-edge)">${flag}</g>`;
-      } else if (set.key === 'xiangqi-white-international') {
-        const symbol = doc.getElementById('symbol');
-        symbol.setAttribute('color', color === 'red' ? '#c83737' : '#4d4d4d');
-        symbol.innerHTML = `<g transform="translate(14 14) scale(.64)">${flag}</g>`;
-      } else if (set.key === 'xiangqi-international') {
-        const body = doc.querySelector('[data-piece-body]');
-        const group = body.parentElement;
-        const ink = body.getAttribute('stroke');
-        // Snapshot the live collection before removing its old artwork.
-        for (const child of Array.from(group.children)) if (child !== body) child.remove();
-        const symbol = doc.createElementNS('http://www.w3.org/2000/svg', 'g');
-        symbol.setAttribute('transform', 'translate(14 14) scale(.64)');
-        symbol.setAttribute('color', ink);
-        symbol.innerHTML = flag;
-        group.append(symbol);
-      } else throw new Error(`Missing Banner artwork for ${set.key}`);
-      result = doc.documentElement.outerHTML + '\n';
-      doc.defaultView.close();
-    }
+    const result = traditional.has(set.key)
+      ? lettering(source, set.key, 'banner', glyphs, 'manchu-symbol')
+      : graphicalBanner(source, set.key, color);
     const path = `piece/${set.key}/${prefix}M.svg`;
     writeFileSync(new URL(`../../public/${path}`, import.meta.url), result);
     set.variants.xiangqi.faces[color].banner = path;
   }
 glyphs.defaultView.close();
+dragon.defaultView.close();
 writeFileSync(catalogFile, JSON.stringify(catalog, null, 2) + '\n');

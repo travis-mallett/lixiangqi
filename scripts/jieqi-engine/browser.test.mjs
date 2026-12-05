@@ -146,7 +146,7 @@ test(
       await page.locator('select').selectOption('jqe');
       await page.waitForFunction(() => window.result?.engine.includes('jqe'));
       assert.deepEqual(errors, []);
-      await page.route('**/abjchess-20261030.nnue', route => route.fulfill({ status: 404, body: '' }));
+      await page.route('**/abjchess-20261127.nnue', route => route.fulfill({ status: 404, body: '' }));
       await page.reload();
       await page.waitForFunction(() => window.engineStatus?.state === 'error');
       assert.match(await page.evaluate(() => window.engineStatus.error), /network download failed/);

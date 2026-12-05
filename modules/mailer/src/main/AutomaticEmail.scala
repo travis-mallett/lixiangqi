@@ -59,14 +59,14 @@ The Lichess team"""
           htmlBody = standardEmail(text).some
         )
 
-  def onTitleSet(username: UserStr, title: chess.PlayerTitle): Funit = {
+  def onTitleSet(username: UserStr, title: lila.core.AccountTitle): Funit = {
     for
       user <- userApi.byId(username).orFail(s"No such user $username")
       emailOption <- userApi.email(user.id)
       body = alsoSendAsPrivateMessage(user): _ =>
         s"""Hello,
 
-Thank you for confirming your $title title on Lichess.
+Thank you for confirming your $title title on LiXiangQi.
 It is now visible on your profile page: ${routeUrl(routes.User.show(user.username))}.
 
 $regards
@@ -76,7 +76,7 @@ $regards
         mailer.sendOrSkip:
           Mailer.Message(
             to = email,
-            subject = s"$title title confirmed on lixiangqi.org",
+            subject = s"$title title confirmed on LiXiangQi",
             text = Mailer.txt.addServiceNote(body),
             htmlBody = standardEmail(body).some
           )
@@ -88,7 +88,7 @@ $regards
 
   def onBecomeCoach(user: User): Funit =
     sendAsPrivateMessageAndEmail(user)(
-      subject = _ => "Coach profile unlocked on lixiangqi.org",
+      subject = _ => "Coach profile unlocked on lixiangqi",
       body = _ => s"""Hello,
 
 It is our pleasure to welcome you as a Lichess coach.
@@ -119,7 +119,7 @@ $regards
   def onAppealReply(user: User): Funit =
     val url = routeUrl(routes.Appeal.home)
     sendAsPrivateMessageAndEmail(user)(
-      subject = _ => "Appeal response on lixiangqi.org",
+      subject = _ => "Appeal response on lixiangqi",
       body = _ => s"""Hello,
 
 Your appeal has received a response from the moderation team, to see it click here: $url
@@ -141,7 +141,7 @@ $regards
       mailer.sendOrSkip:
         Mailer.Message(
           to = email,
-          subject = "lixiangqi.org account deletion",
+          subject = "lixiangqi account deletion",
           text = Mailer.txt.addServiceNote(body),
           htmlBody = standardEmail(body).some
         )

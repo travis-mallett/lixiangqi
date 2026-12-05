@@ -3,7 +3,6 @@ package lila.threeKingdoms
 import reactivemongo.api.bson.*
 import lila.db.BSON
 import lila.db.dsl.{ *, given }
-import lila.core.rank.{ RankSnapshot, RankTrackId, RankScore, RankCode, RankDiff }
 
 private[lila] object BSONHandlers:
   given BSONHandler[Kingdom] =
@@ -15,29 +14,6 @@ private[lila] object BSONHandlers:
   given BSONDocumentHandler[OpeningTime] = Macros.handler
   given BSONDocumentHandler[ClockConfig] = Macros.handler
   given BSONDocumentHandler[ClockState] = Macros.handler
-  given BSON[RankSnapshot] with
-    def reads(r: BSON.Reader) = RankSnapshot(
-      RankTrackId.forMode(RankTrackId.threeKingdoms, r.boolD("correspondence")),
-      RankScore(r.int("score")),
-      RankCode(r.str("code")),
-      r.int("ordinal"),
-      r.int("catalogVersion"),
-      r.int("policyVersion"),
-      r.bool("established"),
-      r.intO("diff").map(RankDiff(_)),
-      r.strO("after").map(RankCode(_))
-    )
-    def writes(w: BSON.Writer, s: RankSnapshot) = $doc(
-      "correspondence" -> RankTrackId.isCorrespondence(s.track).option(true),
-      "score" -> s.score.value,
-      "code" -> s.code.value,
-      "ordinal" -> s.ordinal,
-      "catalogVersion" -> s.catalogVersion,
-      "policyVersion" -> s.policyVersion,
-      "established" -> s.established,
-      "diff" -> s.diff.map(_.value),
-      "after" -> s.after.map(_.value)
-    )
   given BSONDocumentHandler[Seat] = Macros.handler
   given BSONDocumentReader[GamePreview] = Macros.reader
   given BSONDocumentHandler[RecordedAction] = Macros.handler
@@ -52,12 +28,13 @@ private[lila] object BSONHandlers:
       r.date("movedAt"),
       r.int("revision"),
       r.get[Vector[RecordedAction]]("events"),
-      r.bool("rated"),
       r.str("source"),
       r.getO[TourId]("tournamentId"),
       r.get[Set[Kingdom]]("drawOffers"),
       r.get[Set[Kingdom]]("takebackOffers"),
-      r.bool("settled")
+      r.bool("settled"),
+      r.boolD("assisted"),
+      r.intD("integrityVersion")
     )
     def writes(w: BSON.Writer, g: KingdomGame) = $doc(
       "_id" -> g.id,
@@ -70,12 +47,13 @@ private[lila] object BSONHandlers:
       "movedAt" -> g.movedAt,
       "revision" -> g.revision,
       "events" -> g.events,
-      "rated" -> g.rated,
       "source" -> g.source,
       "tournamentId" -> g.tournamentId,
       "drawOffers" -> g.drawOffers,
       "takebackOffers" -> g.takebackOffers,
       "settled" -> g.settled,
+      "assisted" -> g.assisted,
+      "integrityVersion" -> g.integrityVersion,
       "finished" -> g.position.finished,
       "unattendedDuel" -> g.unattendedDuel,
       "deadline" -> g.deadline,

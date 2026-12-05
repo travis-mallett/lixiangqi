@@ -1,7 +1,21 @@
+#learn-app {
+  grid-area: main;
+  min-width: 0;
+}
+
+#main-wrap:has(.learn--run) {
+  ---main-max-width: calc(
+    (#{$uniboard-viewport-height} - #{$site-header-outer-height} - 10rem) * #{$uniboard-aspect-ratio}
+  );
+
+  @include mq-at-least-col2 {
+    ---main-max-width: auto;
+  }
+}
+
 .learn {
   grid-area: main;
   display: grid;
-  gap: 2rem;
 
   &__side {
     grid-area: side;
@@ -9,40 +23,67 @@
 
   &__main {
     grid-area: main;
-    min-width: 0;
   }
 
   &__table {
     grid-area: table;
-    min-width: 0;
+  }
+
+  &__metadata {
+    grid-area: right;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+
+    .learn__side {
+      order: 2;
+    }
+
+    .learn__table {
+      order: 1;
+    }
+  }
+
+  &--run {
+    grid-template-areas: 'main' 'right';
   }
 
   &--map {
     grid-template-areas: 'side' 'main';
   }
 
-  &--run {
-    grid-template-areas: 'main' 'table' 'side';
-  }
+  gap: 2rem;
 
   @include mq-at-least-col2 {
-    &--map {
-      grid-template-areas: 'side main';
-      grid-template-columns: 260px minmax(0, 1080px);
-      align-items: start;
+    &--run {
+      grid-template-columns: var(---col2-uniboard-width) $col2-uniboard-table;
+      grid-template-rows: fit-content(0);
+      grid-template-areas: 'main right';
     }
 
-    &--run {
-      grid-template-areas: 'main table' 'side table';
-      grid-template-columns: minmax(430px, 680px) minmax(320px, 400px);
-      align-items: start;
+    &--map {
+      grid-template-areas: 'side main';
+      grid-template-columns: 242px auto;
+
+      @media (min-width: $x-large) {
+        grid-template-columns: 242px minmax(auto, 1028px);
+      }
     }
   }
 
   @include mq-at-least-col3 {
     &--run {
+      grid-template-columns: $col3-uniboard-side var(---col3-uniboard-width) $col3-uniboard-table;
       grid-template-areas: 'side main table';
-      grid-template-columns: 250px minmax(500px, 680px) minmax(330px, 390px);
+    }
+
+    &__metadata {
+      display: contents;
+
+      .learn__side,
+      .learn__table {
+        order: 0;
+      }
     }
   }
 }

@@ -133,9 +133,13 @@ for (const mode of ['play', 'try'] as const)
 
 test('source history permits normal solving, automatic defense, and historical review', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { ctrl, results } = await readyController(optionsWithSourceHistory());
+  const options = optionsWithSourceHistory();
+  options.data.puzzle.solutionLabels = [
+    { notation: 'R9+1', chineseNotation: '車九進一' },
+    { notation: 'K5=4', chineseNotation: '將五平四' },
+  ];
+  const { ctrl, results } = await readyController(options);
   t.mock.timers.tick(0);
-  const sourceMoves = [...ctrl.data.game.moves!];
   const requests: { moves: string[]; move: string }[] = [];
   t.mock.method(globalThis, 'fetch', async (_url, init) => {
     const request = JSON.parse(init!.body as string);
@@ -153,17 +157,14 @@ test('source history permits normal solving, automatic defense, and historical r
   ctrl.userXiangqiMove('a1a2');
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(ctrl.node.uci, 'a1a2');
+  assert.equal(ctrl.node.notation, 'R9+1');
   t.mock.timers.tick(750);
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(ctrl.node.uci, 'e10d10', 'automatic defender reply is accepted');
   assert.equal(ctrl.boardSetup().canMove, true);
   ctrl.playUci('a2a3');
   await new Promise<void>(resolve => setImmediate(resolve));
-  assert.deepEqual(
-    requests.map(request => request.move),
-    ['a1a2', 'e10d10', 'a2a3'],
-  );
-  assert.deepEqual(requests[1].moves, [...sourceMoves, 'a1a2']);
+  assert.deepEqual(requests, [], 'the published solver and defender moves play offline');
   assert.deepEqual(results, [true]);
   assert.equal(ctrl.mode, 'view');
 
@@ -174,6 +175,10 @@ test('source history permits normal solving, automatic defense, and historical r
   ctrl.playUci('a2a4');
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(ctrl.node.uci, 'a2a4');
+  assert.deepEqual(
+    requests.map(request => request.moves),
+    [['a1a2', 'e10d10']],
+  );
   assert.equal(historicalNode.children[0], sourceContinuation, 'review retains the source continuation');
   assert.equal(historicalNode.children.length, 2);
   assert.deepEqual(results, [true], 'review does not submit another result');
@@ -622,6 +627,38 @@ test('explicit objective metadata starts both puzzle types without engine analys
   }
 });
 
+test('a failed hint stays rated until a retry displays a legal move', async t => {
+  const { ctrl } = await readyController();
+  t.mock.method(ctrl.solutions, 'next', () => undefined);
+  t.mock.method(console, 'error', () => {});
+  let searches = 0;
+  t.mock.method(XiangqiPuzzleEngine.prototype, 'evaluate', async () => ({
+    engine: 'test',
+    depth: 18,
+    nodes: 1,
+    nps: 1,
+    timeMs: 1,
+    score: { redCp: 800 },
+    lines: [],
+    bestMove: ++searches === 1 ? 'e10d10' : 'a1a2',
+  }));
+  ctrl.toggleHint();
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.showHint(), false);
+  assert.equal(ctrl.hintHasBeenShown(), false);
+  assert.equal(ctrl.canRetry(), true);
+  ctrl.retryFailedMove();
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.showHint(), true);
+  assert.equal(ctrl.nextSolutionMove(), 'a1a2');
+  assert.equal(ctrl.hintHasBeenShown(), true);
+  assert.equal(ctrl.canRetry(), false);
+  ctrl.toggleHint();
+  assert.equal(ctrl.showHint(), false);
+  assert.equal(ctrl.hintHasBeenShown(), true);
+  assert.equal(searches, 2);
+});
+
 test('move allowance retry clears the attempt while preserving the rated result and next puzzle', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { ctrl, results } = await readyController();
@@ -722,6 +759,7 @@ test('failed deviations play defense after 750ms, reveal failure after animation
   assert.deepEqual(results, [false]);
   const animations: unknown[] = [];
   ctrl.ground({
+    element: document.createElement('div'),
     display: (_position: unknown, transition: unknown) => animations.push(transition),
     setPresentation() {},
     setInteraction() {},
@@ -814,20 +852,11 @@ test('a native draw on the defender reply is announced only after its animation'
   const { ctrl, results } = await readyController(options);
   t.mock.timers.tick(500);
   const internal = ctrl as any;
-  const { fixturePositions: linePositions } = await import('./positionFixtures.ts');
-  const positions = linePositions(fen, ['a1a2', 'e10d10']);
-  t.mock.method(globalThis, 'fetch', async (_url, init) => {
-    const body = JSON.parse(init!.body as string);
-    const index = body.moves.length + 1;
-    return new Response(
-      JSON.stringify({
-        ...positions[index],
-        gameResult: index === 2 ? '1/2-1/2' : '*',
-        notation: body.move,
-        chineseNotation: body.move,
-      }),
-    );
-  });
+  ctrl.data.puzzle.solutionStates[2] = {
+    ...ctrl.data.puzzle.solutionStates[2],
+    gameResult: '1/2-1/2',
+  };
+  t.mock.method(globalThis, 'fetch', async () => assert.fail('published defense must play offline'));
   await internal.playXiangqiUciAt(ctrl.path, 'a1a2');
   t.mock.timers.tick(750);
   await new Promise<void>(r => setImmediate(r));
@@ -885,17 +914,15 @@ test('Solution replaces source history and attempts with only published branches
     ['a1a2', 'a1a4'],
   );
   assert.equal(ctrl.boardSetup().canMove, false);
-  const { AnalysisTreeView } = await import('../../xiangqi/src/analysisTreeView.ts');
+  const { MoveTreeView } = await import('lib/treeView');
   const moves = document.createElement('div');
-  const view = new AnalysisTreeView({
+  const view = new MoveTreeView({
     element: moves,
     tree: () => ctrl.tree,
     activePath: () => ctrl.path,
     notationLayout: () => 'two-column',
     navigate: ctrl.userJump,
-    setActivePath() {},
-    commit() {},
-    readOnly: true,
+    preset: 'readonly',
   });
   view.render({ scrollToActive: false });
   // Direct selection must work in reverse order too, without first replaying ancestors.

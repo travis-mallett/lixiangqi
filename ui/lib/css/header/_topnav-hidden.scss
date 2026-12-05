@@ -21,6 +21,11 @@
     cursor: pointer;
     z-index: $z-topnav-111;
 
+    .topnav-toggle:focus-visible ~ & {
+      outline: 2px solid $c-primary;
+      outline-offset: -2px;
+    }
+
     &__in {
       @include inline-start(8.5px);
 
@@ -121,6 +126,7 @@
     box-shadow: 2px 5px 7px hsl(0 0% 0% / 0.5);
     border-radius: 0 3px 0 0;
     max-width: 80%;
+    visibility: hidden;
     transform: translateX(calc(-100% - 10px));
 
     @include if-rtl {
@@ -186,6 +192,7 @@
 
     .topnav-toggle:checked ~ & {
       z-index: $z-topnav-111;
+      visibility: visible;
       transform: translateX(0);
 
       a {

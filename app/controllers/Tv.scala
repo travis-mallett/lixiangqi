@@ -19,7 +19,8 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
   def onChannel(chanKey: String) = Open(serveChannel(chanKey))
 
   private def serveChannel(chanKey: String)(using Context) =
-    if chanKey == Channel.ThreeKingdoms.key then
+    if chanKey == Channel.OtherVariants.key then otherVariantGames("/tv")
+    else if chanKey == Channel.ThreeKingdoms.key then
       if env.tv.threeKingdoms.game.isEmpty then threeKingdomsGames("/tv")
       else env.tv.tv.getChampions.flatMap(champions => Ok.page(views.threeKingdoms.television(champions)))
     else Channel.byKey.get(chanKey).so(lichessTv)
@@ -79,7 +80,8 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
   def games = gamesChannel(Channel.Xiangqi.key)
 
   def gamesChannel(chanKey: String) = Open:
-    if chanKey == Channel.ThreeKingdoms.key then threeKingdomsGames("/games")
+    if chanKey == Channel.OtherVariants.key then otherVariantGames("/games")
+    else if chanKey == Channel.ThreeKingdoms.key then threeKingdomsGames("/games")
     else
       Channel.byKey.get(chanKey).so { channel =>
         for
@@ -106,6 +108,17 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
       champs <- env.tv.tv.getChampions
       recent <- env.threeKingdoms.repo.recentFinished
       page <- Ok.page(views.threeKingdoms.tvGames(champs, env.tv.threeKingdoms.live, recent, baseUrl))
+    yield page.noCache
+
+  private def otherVariantGames(baseUrl: String)(using Context) =
+    for
+      champs <- env.tv.tv.getChampions
+      games <- env.tv.tv.getGames(Channel.OtherVariants, 15)
+      recent <- env.tv.tv.getRecentGames(Channel.OtherVariants)
+      kingdoms <- env.threeKingdoms.repo.recentFinished
+      page <- Ok.page(
+        views.tv.otherVariants(champs, games, recent, env.tv.threeKingdoms.live, kingdoms, baseUrl)
+      )
     yield page.noCache
 
   def gameChannelReplacement(chanKey: String, gameId: GameId, exclude: List[GameId]) = Open:
@@ -145,7 +158,14 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
     serveFeedFromChannel(Channel.Xiangqi)
 
   def feed(chanKey: String) = Anon:
-    if chanKey == Channel.ThreeKingdoms.key then fuccess(jsToNdJson(env.tv.threeKingdoms.source))
+    if chanKey == Channel.ThreeKingdoms.key then
+      val source = env.tv.threeKingdoms.source
+      fuccess:
+        if getBool("bc") then
+          Ok.chunked(source.via(EventSource.flow).log("Tv.feed"))
+            .as(ContentTypes.EVENT_STREAM)
+            .noProxyBuffer
+        else jsToNdJson(source)
     else Channel.byKey.get(chanKey).so(serveFeedFromChannel)
 
   private def serveFeedFromChannel(channel: Channel)(using Context): Fu[Result] =
@@ -164,9 +184,15 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
     serveFrameFromChannel(Channel.Xiangqi)
 
   def frame(chanKey: String) = Anon:
-    if chanKey == Channel.ThreeKingdoms.key then
-      InEmbedContext:
-        Ok.snip(views.threeKingdoms.embed).map(_.noCache)
+    if Set(
+        Channel.ThreeKingdoms.key,
+        Channel.Manchu.key,
+        Channel.Janggi.key,
+        Channel.Jungle.key,
+        Channel.OtherVariants.key
+      )
+        .contains(chanKey)
+    then notFound
     else Channel.byKey.get(chanKey).so(serveFrameFromChannel)
 
   private def serveFrameFromChannel(channel: Channel)(using Context) =

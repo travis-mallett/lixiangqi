@@ -2,22 +2,73 @@ package lila.xiangqi
 
 import Xiangqi.Uci
 
-/** A flip is an action with several possible public outcomes. Its revealed face distinguishes siblings. */
-final case class BranchId(move: Uci, reveal: Option[Char] = None):
-  require(reveal.forall(c => move.orig == move.dest && "KABRNCPkabrncp".contains(c)))
-  def value: String = reveal.fold(move.value)(face => s"${move.value}~$face")
+/** Chance outcomes (Banqi flips and Jieqi concealed reveals/captures) distinguish sibling branches. */
+final case class BranchId(move: Uci, outcome: Option[BranchId.Outcome] = None):
+  outcome.foreach(_.validate(move))
+  def value: String = outcome.fold(move.value)(_.suffix(move))
 
 object BranchId:
+  private val banqiFaces = "KABRNCPkabrncp"
+  private val jieqiRoles = Set("chariot", "horse", "elephant", "advisor", "cannon", "soldier")
+
+  enum Outcome:
+    case BanqiFlip(face: Char)
+    case JieqiMove(reveal: Option[String], captureReveal: Option[String] = None)
+
+    private[xiangqi] def validate(move: Uci): Unit = this match
+      case BanqiFlip(face) =>
+        require(
+          move.orig == move.dest && move.orig.length == 2 && move.orig.head <= 'd' &&
+            move.orig.last <= '8' && banqiFaces.contains(face),
+          s"Invalid Banqi flip outcome: ${move.value}~$face"
+        )
+      case JieqiMove(reveal, captureReveal) =>
+        require(
+          move.orig != move.dest && (reveal.isDefined || captureReveal.isDefined) &&
+            reveal.forall(jieqiRoles.contains) && captureReveal.forall(jieqiRoles.contains),
+          s"Invalid Jieqi reveal outcome for ${move.value}"
+        )
+
+    private[xiangqi] def suffix(move: Uci): String = this match
+      case BanqiFlip(face) => s"${move.value}~$face"
+      case JieqiMove(Some(rev), None) => s"${move.value}~$rev"
+      case JieqiMove(rev, Some(cap)) => s"${move.value}~${rev.getOrElse("")}~$cap"
+      case JieqiMove(None, None) => move.value
+
+  def apply(move: Uci, banqiReveal: Char): BranchId =
+    BranchId(move, Some(Outcome.BanqiFlip(banqiReveal)))
+
+  def ofState(move: Uci, state: Xiangqi.State): BranchId =
+    if state.variant == "banqi" then
+      state.reveal.map(_.head).fold(BranchId(move))(face => BranchId(move, Some(Outcome.BanqiFlip(face))))
+    else if state.variant == "jieqi" then
+      val captured = state.captures.find(c => c.ply == state.ply && c.concealed).flatMap(_.role)
+      (state.reveal, captured) match
+        case (None, None) => BranchId(move)
+        case (rev, cap) => BranchId(move, Some(Outcome.JieqiMove(rev, cap)))
+    else BranchId(move)
+
   def from(value: String): Either[String, BranchId] = value.split("~", -1).toList match
     case action :: Nil => Uci.from(action).map(BranchId(_))
-    case action :: face :: Nil if face.length == 1 && "KABRNCPkabrncp".contains(face.head) =>
+    case action :: face :: Nil if face.length == 1 && banqiFaces.contains(face.head) =>
       Uci
         .from(action)
         .filterOrElse(
           m => m.orig == m.dest && m.orig.length == 2 && m.orig.head <= 'd' && m.orig.last <= '8',
           "Invalid Banqi flip"
         )
-        .map(BranchId(_, Some(face.head)))
+        .map(BranchId(_, Some(Outcome.BanqiFlip(face.head))))
+    case action :: role :: Nil if jieqiRoles.contains(role) =>
+      Uci
+        .from(action)
+        .filterOrElse(m => m.orig != m.dest, "Invalid Jieqi move")
+        .map(BranchId(_, Some(Outcome.JieqiMove(Some(role), None))))
+    case action :: role :: capturedRole :: Nil
+        if (role.isEmpty || jieqiRoles.contains(role)) && jieqiRoles.contains(capturedRole) =>
+      Uci
+        .from(action)
+        .filterOrElse(m => m.orig != m.dest, "Invalid Jieqi move")
+        .map(BranchId(_, Some(Outcome.JieqiMove(Option.when(role.nonEmpty)(role), Some(capturedRole)))))
     case _ => Left("Invalid branch identity")
 
 /** Each step identifies the recorded outcome, independently of display notation. */
@@ -50,7 +101,7 @@ object UciPath:
 
   def from(value: String): Either[String, UciPath] =
     if value.isEmpty then Right(root)
-    else if value.length > maxDepth * 7 - 1 then Left("Tree path is too long")
+    else if value.length > maxDepth * 24 - 1 then Left("Tree path is too long")
     else
       val parts = value.split("/", -1).toVector
       if parts.size > maxDepth then Left(s"A tree path cannot exceed $maxDepth moves")

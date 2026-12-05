@@ -38,11 +38,11 @@ export default async function (
   el: HTMLCanvasElement,
   data: AnalyseData,
   hunter: boolean,
+  timeControl?: string,
 ): Promise<PlyChart | undefined> {
   const possibleChart = maybeChart(el);
   if (possibleChart) return possibleChart as PlyChart;
   const moveCentis = data.game.moveCentis;
-  if (!moveCentis) return; // imported games
   type PlotSeries = { red: MovePoint[]; black: MovePoint[] };
   const moveSeries: PlotSeries = {
     red: [],
@@ -67,7 +67,20 @@ export default async function (
   const blurs = [toBlurArray(data.player), toBlurArray(data.opponent)];
   if (data.player.color === 'red') blurs.reverse();
 
-  moveCentis.forEach((centis: number, x: number) => {
+  const control = /^(\d+)(?:\+(\d+))?$/.exec(timeControl ?? '');
+  const initial = data.clock?.initial ?? (control ? Number(control[1]) : undefined);
+  const increment = data.clock?.increment ?? (control ? Number(control[2] ?? 0) : undefined);
+  const times = moveCentis?.length
+    ? moveCentis
+    : tree.slice(1).map((node, i) => {
+        if (node.elapsed !== undefined) return node.elapsed;
+        const previous =
+          i >= 2 ? tree[i - 1].clock : firstPly === 0 && initial !== undefined ? initial * 100 : undefined;
+        if (previous !== undefined && node.clock !== undefined && increment !== undefined)
+          return Math.max(0, previous + increment * 100 - node.clock);
+        return undefined;
+      });
+  times.forEach((centis, x) => {
     const node = tree[x + 1];
     if (!tree[x]) return;
     const ply = node ? node.ply : tree[x].ply + 1;
@@ -80,7 +93,7 @@ export default async function (
     const color = ply & 1;
     const colorName = color ? 'red' : 'black';
 
-    const y = Math.pow(Math.log(0.005 * Math.min(centis, 12e4) + 3), 2) - logC;
+    const y = Math.pow(Math.log(0.005 * Math.min(centis ?? 0, 12e4) + 3), 2) - logC;
     let title = turn + (color ? '. ' : '... ') + notation;
     const movePoint: MovePoint = {
       x: node ? node.ply : tree[x].ply + 1,
@@ -96,19 +109,21 @@ export default async function (
       pointRadius[colorName].push(0);
     }
 
-    const seconds = (centis / 100).toFixed(centis >= 200 ? 1 : 2);
-    const label = [i18n.site.nbSeconds(Number(seconds))];
-    moveSeries[colorName].push(movePoint);
+    const label: string[] = [];
+    if (centis !== undefined) {
+      label.push(i18n.site.nbSeconds(Number((centis / 100).toFixed(centis >= 200 ? 1 : 2))));
+      moveSeries[colorName].push(movePoint);
+    }
 
     let clock = node ? node.clock : undefined;
-    if (clock === undefined) {
+    if (!node && clock === undefined) {
       if (data.game.status.name === 'outoftime') clock = 0;
-      else if (data.clock) {
-        const prevClock = tree[x - 1].clock;
-        if (prevClock) clock = prevClock + data.clock.increment - centis;
+      else if (data.clock && centis !== undefined) {
+        const prevClock = tree[x - 1]?.clock;
+        if (prevClock !== undefined) clock = Math.max(0, prevClock + data.clock.increment * 100 - centis);
       }
     }
-    if (clock) {
+    if (clock !== undefined) {
       label.push(`${i18n.site.clock}: ${formatClock(clock)}`);
       totalSeries[colorName].push({
         x: node ? node.ply : tree[x].ply + 1,
@@ -119,7 +134,7 @@ export default async function (
   });
 
   const colorSeriesMax = (series: PlotSeries) =>
-    Math.max(...COLORS.flatMap(color => series[color].map(point => Math.abs(point.y))));
+    Math.max(1, ...COLORS.flatMap(color => series[color].map(point => Math.abs(point.y))));
   const totalSeriesMax = colorSeriesMax(totalSeries);
   const moveSeriesMax = colorSeriesMax(moveSeries);
 
@@ -179,11 +194,7 @@ export default async function (
       maintainAspectRatio: false,
       responsive: true,
       animation: false,
-      scales: axisOpts(
-        firstPly + 1,
-        // Omit game-ending action to sync acpl and movetime charts
-        labels.length - (labels[labels.length - 1].title.includes('-') ? 1 : 0),
-      ),
+      scales: axisOpts(firstPly + 0.5, tree[tree.length - 1].ply + 0.5),
       plugins: {
         tooltip: {
           borderColor: fontColor,
@@ -195,31 +206,30 @@ export default async function (
           titleFont: fontFamily(14, 'bold'),
           bodyFont: fontFamily(13),
           displayColors: false,
+          filter: item => !item.dataset.label,
           callbacks: {
-            title: items => {
-              if (!items[0].parsed.x) return undefined;
-              const index = items[0].dataset.label === 'bar' ? items[0].parsed.x * 2 : items[0].parsed.x;
-              return index ? labels[index].title : '';
-            },
-            label: item => {
-              if (!item.parsed.x) return undefined;
-              const index = item.dataset.label === 'bar' ? item.parsed.x * 2 : item.parsed.x;
-              return item.parsed.x ? labels[index].label : '';
-            },
+            title: items => labels[items[0]?.parsed.x ?? -1]?.title,
+            label: item => labels[item.parsed.x ?? -1]?.label,
           },
         },
       },
       onClick(_event, elements, _chart) {
-        let blackOffset = elements[0].datasetIndex & 1;
-        if ((firstPly & 1) !== 0) blackOffset = blackOffset ^ 1;
-        pubsub.emit('analysis.chart.click', elements[0].index * 2 + blackOffset);
+        const hit = elements[0];
+        if (!hit) return;
+        const point = datasets[hit.datasetIndex].data[hit.index] as MovePoint | undefined;
+        if (point && point.x > firstPly && point.x <= tree[tree.length - 1].ply)
+          pubsub.emit('analysis.chart.click', point.x - firstPly - 1);
       },
     },
   };
 
-  if (moveCentis) addGameDuration(el, moveCentis);
+  if (times.length && times.every((value): value is number => value !== undefined))
+    addGameDuration(el, times);
 
-  const movetimeChart = new Chart(el, config) as PlyChart;
+  const movetimeChart = new Chart(el, {
+    ...config,
+    plugins: [{ id: 'moveTimeLifecycle', afterDestroy: () => pubsub.off('ply', movetimeChart.selectPly) }],
+  }) as PlyChart;
   movetimeChart.selectPly = selectPly.bind(movetimeChart);
   pubsub.on('ply', movetimeChart.selectPly);
   pubsub.emit('ply.trigger');

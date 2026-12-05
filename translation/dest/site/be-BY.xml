@@ -349,7 +349,6 @@
   <string name="subject">Тэма</string>
   <string name="send">Даслаць</string>
   <string name="incrementInSeconds">Дадаванне секунд за ход</string>
-  <string name="freeOnlineChess">Бясплатныя шахматы онлайн</string>
   <plurals name="nbRated">
     <item quantity="one">%s рэйтынгавая</item>
     <item quantity="few">%s рэйтынгавыя</item>
@@ -450,7 +449,6 @@
   <string name="mustBeInTeam">Вы павінны быць удзельнікам каманды %s</string>
   <string name="youAreNotInTeam">Вы не ўдзельнік каманды %s</string>
   <string name="backToGame">Вярнуцца да гульні</string>
-  <string name="siteDescription">Бясплатныя анлайн шахматы. Зручны інтэрфэйс. Без рэгістрацыі, без рэкламы, без дадатковых плагінаў. Гуляйце у шахматы з камп\'ютарам, сябрамі ці выпадковымі супернікамі.</string>
   <string name="xJoinedTeamY">%1$s далучыўся да каманды %2$s</string>
   <string name="xCreatedTeamY">%1$s стварыў каманду %2$s</string>
   <string name="startedStreaming">пачаў трансляцыю</string>

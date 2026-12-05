@@ -255,7 +255,6 @@
   <string name="subject">عنوان</string>
   <string name="send">ارسال کریں</string>
   <string name="incrementInSeconds">اضافہ سیکنڈوں میں</string>
-  <string name="freeOnlineChess">مفت آن لائن شطرنج</string>
   <plurals name="nbRated">
     <item quantity="one">%s سنجیدہ</item>
     <item quantity="other">%s سنجیدہ</item>
@@ -327,7 +326,6 @@
   <string name="mustBeInTeam">%s ٹیم میں شمولیت ضروری ہے</string>
   <string name="youAreNotInTeam">آپ %s ٹیم میں شامل نہیں ہیں</string>
   <string name="backToGame">واپس کھیل کی جانب</string>
-  <string name="siteDescription">اب صاف ستھرے ماحول میں اور مفت شطرنج کھیلیں۔ نہ اشتہار نہ لازمی داخلہ نہ کوئی پلگ ان۔ کمپیوٹر، دوستوں، یا بلاتفریق کسی کے ساتھ شطرنج کھیلیں۔</string>
   <string name="xJoinedTeamY">%1$s اب ٹیم %2$s کا رکن ہے</string>
   <string name="xCreatedTeamY">%1$s نے نئی ٹیم %2$s کا آغاز کیا ہے</string>
   <string name="xStartedStreaming">%s نے سٹریمنگ شروع کی ہے</string>

@@ -1,6 +1,7 @@
 import { type XiangqiSide as Color, oppositeSide as opposite } from 'lib/game/xiangqi';
 import { licon } from 'lib/licon';
 import { storedBooleanProp } from 'lib/storage';
+import { exportAppearance } from 'lib/variantAppearance';
 import { domDialog, type Dialog } from 'lib/view';
 import { url as xhrUrl } from 'lib/xhr';
 
@@ -31,8 +32,7 @@ export function initModule(ctrl: AnalyseCtrl): void {
   const buildGifUrl = () => {
     const ds = document.body.dataset;
     return xhrUrl(`${ds.assetUrl}/game/export/gif/${gifOrientation}/${ctrl.data.game.id}.gif`, {
-      theme: ds.board,
-      piece: ds.pieceSet,
+      ...exportAppearance(ctrl.data.game.variant.key),
       ...Object.fromEntries(Object.entries(gifPrefs).map(([k, { prop }]) => [k, prop()])),
     });
   };

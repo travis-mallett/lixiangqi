@@ -1,8 +1,8 @@
 import { boardPresentation, type BoardView } from '@lixiangqi/board';
 import { h, type VNode } from 'snabbdom';
-import { XIANGQI_START_FEN } from 'xiangqi';
 
 import { makeBoardResizable, createXiangqiBoard, xiangqiPosition } from 'lib/board';
+import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 
 import type NotationTrainerCtrl from './ctrl';
 

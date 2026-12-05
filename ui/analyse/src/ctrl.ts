@@ -13,36 +13,66 @@ import {
   type Toggle,
 } from 'lib';
 import { xiangqiPosition } from 'lib/board';
-import { CevalCtrl, isFirstEvalBetter, type CevalHandler, type CevalOpts } from 'lib/ceval';
+import { dispatchChessgroundResize } from 'lib/boardResize';
+import {
+  AnalysisCloud,
+  CevalCtrl,
+  isFirstEvalBetter,
+  loadEngineSettings,
+  type CevalHandler,
+  type CevalOpts,
+} from 'lib/ceval';
+import type { ExplorerResult } from 'lib/ceval/view/suggestions';
 import { ChatCtrl } from 'lib/chat/chatCtrl';
 import { displayColumns } from 'lib/device';
-import { playable, playedTurns, isXiangqiCapture, validUci } from 'lib/game';
+import {
+  analysisStartFen,
+  isXiangqiCapture,
+  playable,
+  playedTurns,
+  validUci,
+  type AnalysisVariant,
+} from 'lib/game';
 import { banqiRevealChoices } from 'lib/game/banqi';
+import { revealChoices } from 'lib/game/jieqi';
 import { chooseReveal } from 'lib/game/view/reveal';
 import { type XiangqiSide as Color, oppositeSide as opposite } from 'lib/game/xiangqi';
 import { requestXiangqi } from 'lib/game/xiangqiApi';
+import type { RulesState } from 'lib/game/xiangqiNotation';
 import { pubsub } from 'lib/pubsub';
 import { storedBooleanProp } from 'lib/storage';
-import { makeTree, treePath, treeOps, type TreeWrapper } from 'lib/tree';
+import { createAnalysisUrl, makeTree, readAnalysisUrl, treeOps, treePath, type TreeWrapper } from 'lib/tree';
+import { createMoveTree } from 'lib/tree/native';
 import { completeNode } from 'lib/tree/node';
 import type { ClientEval, LocalEval, ServerEval, TreeNode, TreePath } from 'lib/tree/types';
-import { confirm } from 'lib/view';
+import { alert, confirm } from 'lib/view';
+import { variantLabel } from 'lib/view/variantChoices';
+import { textRaw as xhrTextRaw } from 'lib/xhr';
 
+import { CommentForm } from './annotations/commentForm';
+import { GlyphForm } from './annotations/glyphForm';
 import { Autoplay, type AutoplayDelay } from './autoplay';
 import { compute as computeAutoShapes } from './autoShape';
 import * as ground from './board';
 import EvalCache from './evalCache';
+import LocalAnalysis from './evalChart/localAnalysis';
 import ExplorerCtrl from './explorer/explorerCtrl';
 import ForecastCtrl from './forecast/forecastCtrl';
 import { ForkCtrl } from './fork';
 import { IdbTree } from './idbTree';
-import type { AnalyseOpts, AnalyseData, ServerEvalData, NvuiPlugin } from './interfaces';
+import type { AnalyseOpts, AnalyseData, Player, ServerEvalData, NvuiPlugin } from './interfaces';
 import * as keyboard from './keyboard';
 import LiveAnnotate from './liveAnnotate';
 import MotifCtrl from './motif/motifCtrl';
 import Navigate from './navigate';
 import { nextGlyphSymbol } from './nodeFinder';
 import notationImport from './notationImport';
+import { LocalAnalysisPersistence, StudyPersistence, type AnalysisPersistence } from './persistence';
+import { draftUrl, positionUrl } from './persistence/draftLocation';
+import { fetchCatalogAnalyseData } from './pgn/catalogGame';
+import { PgnImportInput } from './pgn/pgnImport';
+import { AnalysisShare } from './pgn/share';
+import { TagsForm } from './pgn/tagsForm';
 import { make as makePractice, type PracticeCtrl } from './practice/practiceCtrl';
 import { make as makeRetro, type RetroCtrl } from './retrospect/retroCtrl';
 import { SettingsCtrl } from './settingsCtrl';
@@ -53,6 +83,7 @@ import type { AnaMove } from './study/interfaces';
 import type StudyCtrl from './study/studyCtrl';
 import { TreeView } from './treeView/treeView';
 import { plural } from './view/util';
+import type { InlineTitleTarget, WorkspaceModal } from './workspace/workspaceView';
 
 export default class AnalyseCtrl implements CevalHandler {
   data: AnalyseData;
@@ -63,6 +94,17 @@ export default class AnalyseCtrl implements CevalHandler {
   private boardTransition: BoardTransition = { kind: 'initial' };
   ceval: CevalCtrl;
   evalCache: EvalCache;
+  private readonly book = new AnalysisCloud();
+  private bookRequest?: AbortController;
+  bookResult?: ExplorerResult;
+  get awaitingBook(): boolean {
+    return !!this.bookRequest;
+  }
+  cancelBook(): void {
+    this.bookRequest?.abort();
+    this.bookRequest = undefined;
+    this.bookResult = undefined;
+  }
   liveAnnotate = new LiveAnnotate();
   navigate: Navigate;
   idbTree: IdbTree = new IdbTree(this);
@@ -85,6 +127,18 @@ export default class AnalyseCtrl implements CevalHandler {
   study?: StudyCtrl;
   chatCtrl?: ChatCtrl;
   motif: MotifCtrl;
+  persistence: AnalysisPersistence;
+  localAnalysis: LocalAnalysis;
+  commentForm: CommentForm;
+  glyphForm: GlyphForm;
+  tags: TagsForm;
+  share: AnalysisShare;
+  pgnImportInput = new PgnImportInput();
+  activeWorkspaceModal: Prop<WorkspaceModal | null> = prop(null);
+  inlineTitleTarget?: InlineTitleTarget;
+  private readonly localSideDrawerOpen = prop(false);
+  private readonly localLeftPanelCollapsed = prop(false);
+  private readonly localUnderboardCollapsed = prop(false);
 
   // state flags
   justPlayed?: string; // pos
@@ -111,10 +165,16 @@ export default class AnalyseCtrl implements CevalHandler {
     dom: 1,
   };
 
-  // underboard inputs
+  // underboard & workspace inputs
   fenInput?: string;
+  fenError?: string;
   pgnInput?: string;
   pgnError?: string;
+  draftName?: string;
+  private handoff = false;
+  positionPending = false;
+  serverAnalysisInProgress = false;
+  serverAnalysisSubmitting = false;
 
   // other paths
   initialPath: TreePath;
@@ -137,6 +197,7 @@ export default class AnalyseCtrl implements CevalHandler {
     this.data = opts.data;
     this.element = opts.element;
     this.isEmbed = !!opts.embed;
+    this.serverAnalysisInProgress = Boolean(opts.analysisInProgress);
     this.settings = new SettingsCtrl(() => {
       this.setAutoShapes();
       this.redraw();
@@ -156,31 +217,66 @@ export default class AnalyseCtrl implements CevalHandler {
       });
 
     this.instanciateEvalCache();
+    this.persistence = new LocalAnalysisPersistence(this);
+    this.commentForm = new CommentForm(this);
+    this.glyphForm = new GlyphForm(this);
+    this.tags = new TagsForm(this, opts.tagTypes ? opts.tagTypes.split(',') : undefined);
+    this.share = new AnalysisShare(this);
+    this.localAnalysis = new LocalAnalysis(this, () => this.persistence.scopeId());
 
-    if (opts.inlinePgn) void this.changePgn(opts.inlinePgn, true);
+    const searchParams = new URLSearchParams(location.search);
+    if (!opts.study && !opts.embed) this.draftName = searchParams.get('draft') || undefined;
+    let handoffPath: TreePath | undefined;
+
+    if (!opts.study && !opts.embed && this.data.game.id === 'synthetic') {
+      try {
+        const handoff = readAnalysisUrl(location.hash);
+        if (handoff) {
+          this.handoff = true;
+          this.draftName = 'handoff-' + handoff.id;
+          const rawKey = (handoff.tree.root.state.variant ?? 'xiangqi') as AnalysisVariant;
+          const name = variantLabel(rawKey);
+          const key = rawKey as VariantKey;
+          this.data = {
+            ...this.data,
+            orientation: handoff.orientation,
+            game: {
+              ...this.data.game,
+              fen: handoff.initialFen,
+              initialFen: handoff.initialFen,
+              player: handoff.tree.root.state.turn,
+              turns: handoff.tree.root.ply,
+              variant: { key, name, short: name },
+            },
+            tree: handoff.tree.root,
+          };
+          handoffPath = handoff.activePath;
+        }
+      } catch (err) {
+        this.pgnError = err instanceof Error ? err.message : String(err);
+      }
+    }
 
     this.initialize(this.data, false);
     this.initCeval();
     this.pendingCopyPath = propWithEffect(null, this.redraw);
     this.pendingDeletionPath = propWithEffect(null, this.redraw);
-    this.initialPath = this.makeInitialPath();
+    this.initialPath = handoffPath ?? this.makeInitialPath();
     this.setPath(this.initialPath);
 
     this.showGround();
     this.resetAutoShapes();
     this.explorer.setNode();
-    this.study =
-      opts.study && makeStudy
-        ? new makeStudy(opts.study, this, (opts.tagTypes || '').split(','), opts.relay)
-        : undefined;
+    this.study = opts.study && makeStudy ? new makeStudy(opts.study, this, opts.relay) : undefined;
+    if (this.study) this.persistence = new StudyPersistence(this, this.study);
 
     if (location.hash === '#practice' || this.study?.data.chapter.practice) this.togglePractice();
     else if (location.hash === '#menu') requestIdleCallbackSafe(this.actionMenu.toggle, 500);
     this.setCevalPracticeOpts();
     this.startCeval();
-    keyboard.bind(this);
+    if (this.study || this.isEmbed) keyboard.bind(this);
 
-    const urlEngine = new URLSearchParams(location.search).get('engine');
+    const urlEngine = searchParams.get('engine');
     if (urlEngine) {
       try {
         this.ceval.selectEngine(urlEngine);
@@ -215,12 +311,21 @@ export default class AnalyseCtrl implements CevalHandler {
         redraw();
       }
     });
-    this.mergeIdbThenShowTreeView();
     (window as any).lichess.analysis = {
       playUci: this.playUci,
       navigate: this.navigate,
     };
     (window as any).lixiangqiBoard = () => this.board;
+  }
+
+  async startWorkspace(): Promise<void> {
+    const params = new URLSearchParams(location.search);
+    const catalog = this.synthetic && !this.study && !this.isEmbed && params.get('game')?.trim();
+    if (this.opts.inlinePgn) await this.changePgn(this.opts.inlinePgn, true);
+    else if (!this.handoff && catalog)
+      await this.loadCatalogGame(catalog, params.get('database') || undefined);
+    else await this.mergeIdbThenShowTreeView(this.handoff);
+    if (!this.study && !this.isEmbed) keyboard.bind(this);
   }
 
   initialize(data: AnalyseData, merge: boolean): void {
@@ -230,7 +335,8 @@ export default class AnalyseCtrl implements CevalHandler {
     this.treeView.hidden = true;
     const prevTree = merge && this.tree.root;
     this.tree = makeTree(completeNode(this.data.tree));
-    if (prevTree) this.tree.merge(prevTree);
+    if (prevTree && prevTree.fen === this.tree.root.fen && prevTree.ruleset === this.tree.root.ruleset)
+      treeOps.mergeBranches(this.tree.root, prevTree, child => !!this.study?.privateMoves.has(child));
     treeOps.updateAll(this.tree.root, this.ensureServerEvalNodes);
     const mainline = treeOps.mainlineNodeList(this.tree.root);
 
@@ -269,7 +375,6 @@ export default class AnalyseCtrl implements CevalHandler {
     this.onMainline = this.tree.pathIsMainline(path);
     this.fenInput = undefined;
     this.pgnInput = undefined;
-    this.idbTree.saveMoves();
     this.idbTree.revealNode();
   };
 
@@ -277,6 +382,7 @@ export default class AnalyseCtrl implements CevalHandler {
     if (this.study?.onFlip(!this.flipped) === false) return;
     this.flipped = !this.flipped;
     this.board?.setPresentation(ground.presentation(this));
+    this.setAutoShapes();
     if (this.retro) this.retro = makeRetro(this, this.bottomColor());
     if (this.practice) this.startCeval();
     this.explorer.onFlip();
@@ -356,7 +462,10 @@ export default class AnalyseCtrl implements CevalHandler {
   });
 
   private readonly updateHref: () => void = debounce(() => {
-    if (!this.opts.study) window.history.replaceState(null, '', '#' + this.node.ply);
+    if (!this.opts.study && !location.hash.startsWith('#analysis=')) {
+      const hash = this.synthetic && this.node.ply === this.tree.root.ply ? '' : '#' + this.node.ply;
+      window.history.replaceState(null, '', location.pathname + location.search + hash);
+    }
   }, 750);
 
   playedLastMoveMyself = () =>
@@ -370,6 +479,7 @@ export default class AnalyseCtrl implements CevalHandler {
     this.setPath(path);
     if (pathChanged) {
       if (this.study) this.study.setPath(path, this.node);
+      else this.commentForm.onSetPath(this.persistence.scopeId(), path, this.node);
       if (this.retro) this.retro.onJump();
       const distance = this.node.ply - previousNode.ply;
       this.boardTransition =
@@ -441,7 +551,14 @@ export default class AnalyseCtrl implements CevalHandler {
     this.redraw();
   }
 
-  reloadData(data: AnalyseData, merge: boolean): void {
+  async reloadData(
+    data: AnalyseData,
+    merge: boolean,
+    acceptDraft = false,
+    initialPly?: number,
+  ): Promise<void> {
+    this.commentForm.flush();
+    this.localAnalysis?.reset();
     this.initialize(data, merge);
     this.redirecting = false;
     this.setPath(treePath.root);
@@ -449,12 +566,13 @@ export default class AnalyseCtrl implements CevalHandler {
     this.instanciateEvalCache();
     this.startCeval();
     this.cgVersion.js++;
-    this.mergeIdbThenShowTreeView();
+    if (initialPly !== undefined) this.setPath(this.mainlinePlyToPath(initialPly));
+    await this.mergeIdbThenShowTreeView(acceptDraft);
   }
 
   private pgnRequest = 0;
 
-  async changePgn(pgn: string, andReload: boolean): Promise<AnalyseData | undefined> {
+  async changePgn(pgn: string, andReload: boolean, current = () => true): Promise<AnalyseData | undefined> {
     const request = ++this.pgnRequest;
     this.pgnError = '';
     try {
@@ -464,15 +582,21 @@ export default class AnalyseCtrl implements CevalHandler {
         pref: this.data.pref,
         externalEngines: this.data.externalEngines,
       } as AnalyseData;
-      if (request !== this.pgnRequest) return;
+      if (request !== this.pgnRequest || !current()) return;
       if (andReload) {
-        this.reloadData(data, false);
-        this.userJump(this.mainlinePlyToPath(this.tree.lastPly()));
-        this.redraw();
+        const tree = makeTree(completeNode(data.tree));
+        if (this.opts.inlinePgn || this.study || this.isEmbed)
+          await this.reloadData(data, false, false, tree.lastPly());
+        else {
+          const path = treePath.fromNodeList(treeOps.mainlineNodeList(tree.root));
+          const url = await this.idbTree.importUrl(tree, path, this.bottomColor());
+          if (request === this.pgnRequest && current())
+            location.assign(url ?? createAnalysisUrl(tree, this.bottomColor(), path));
+        }
       }
       return data;
     } catch (err) {
-      if (request !== this.pgnRequest) return;
+      if (request !== this.pgnRequest || !current()) return;
       this.pgnError = (err as Error).message;
       requestAnimationFrame(this.redraw);
     }
@@ -480,28 +604,175 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   changeFen(fen: FEN): void {
-    this.redirecting = true;
-    window.location.href =
-      '/analysis/' +
-      this.data.game.variant.key +
-      '/' +
-      encodeURIComponent(fen).replace(/%20/g, '_').replace(/%2F/g, '/');
+    void this.loadPosition(fen);
   }
+
+  async loadPosition(fen: FEN, explicitPathUrl?: string): Promise<boolean> {
+    const trimmed = fen.trim();
+    if (!trimmed || this.positionPending) return false;
+    this.fenError = undefined;
+    this.positionPending = true;
+    this.redraw();
+    try {
+      const state = await requestXiangqi<RulesState>('/api/analysis/position', {
+        initialFen: trimmed,
+        moves: [],
+      });
+      const root = createMoveTree(state).root;
+      const rawKey = (state.variant ?? 'xiangqi') as AnalysisVariant;
+      const name = variantLabel(rawKey);
+      const key = rawKey as VariantKey;
+      const nextData: AnalyseData = {
+        ...this.data,
+        game: {
+          ...this.data.game,
+          id: 'synthetic',
+          fen: state.fen,
+          initialFen: state.fen,
+          player: state.turn,
+          turns: state.ply,
+          status: { id: 20, name: 'started' },
+          variant: { key, name, short: name },
+        },
+        player: { color: 'red' } as Player,
+        opponent: { color: 'black' } as Player,
+        tree: root,
+        userAnalysis: true,
+        analysis: undefined,
+      };
+      this.fenInput = undefined;
+      this.pgnInput = undefined;
+      this.pgnError = undefined;
+      const targetUrl = explicitPathUrl ?? positionUrl(key, state.fen);
+      if (!this.synthetic) {
+        location.assign(targetUrl);
+        return true;
+      }
+      this.pgnRequest++;
+      this.requestInitialPly = undefined;
+      this.draftName = undefined;
+      window.history.replaceState(null, '', targetUrl);
+      await this.reloadData(nextData, false);
+      return true;
+    } catch (err) {
+      this.fenError = err instanceof Error ? err.message : String(err);
+      return false;
+    } finally {
+      this.positionPending = false;
+      this.redraw();
+    }
+  }
+
+  switchVariant = (variant: AnalysisVariant): void => {
+    if (variant === 'threeKingdoms') {
+      window.location.href = '/analysis/threeKingdoms';
+      return;
+    }
+    void this.loadPosition(
+      analysisStartFen(variant),
+      variant === 'xiangqi' ? '/analysis' : `/analysis/${variant}`,
+    );
+  };
+
+  private async loadCatalogGame(gameId: string, database?: string): Promise<void> {
+    const request = ++this.pgnRequest;
+    this.positionPending = true;
+    this.pgnError = undefined;
+    this.redraw();
+    try {
+      const partial = await fetchCatalogAnalyseData({
+        gameId,
+        database,
+        explorerEndpoint: this.opts.explorer.endpoint,
+      });
+      const nextData: AnalyseData = {
+        ...partial,
+        orientation: this.bottomColor(),
+        pref: this.data.pref,
+        externalEngines: this.data.externalEngines,
+      } as AnalyseData;
+      if (request !== this.pgnRequest) return;
+      this.draftName = 'catalog-' + JSON.stringify([database ?? '', gameId]);
+      const targetPly =
+        this.requestInitialPly ?? treeOps.last(treeOps.mainlineNodeList(completeNode(nextData.tree)))!.ply;
+      await this.reloadData(nextData, false, true, targetPly);
+    } catch (err) {
+      if (request === this.pgnRequest) this.pgnError = err instanceof Error ? err.message : String(err);
+    } finally {
+      this.treeView.hidden = false;
+      this.positionPending = false;
+      this.redraw();
+    }
+  }
+
+  requestServerAnalysis = (): void => {
+    const url = this.opts.analysisRequestUrl;
+    if (
+      !url ||
+      this.synthetic ||
+      this.ongoing ||
+      this.hasFullComputerAnalysis() ||
+      this.serverAnalysisInProgress ||
+      this.serverAnalysisSubmitting
+    )
+      return;
+    if (!this.opts.userId) {
+      void confirm(i18n.site.youNeedAnAccountToDoThat, i18n.site.signIn, i18n.site.cancel).then(yes => {
+        if (yes) window.location.href = '/login?referrer=' + encodeURIComponent(window.location.pathname);
+      });
+      return;
+    }
+    this.serverAnalysisSubmitting = true;
+    this.settings.set('showStaticAnalysis', true);
+    this.opts.watchAnalysis?.(true);
+    this.redraw();
+    void xhrTextRaw(url, { method: 'post' })
+      .then(async res => {
+        this.serverAnalysisSubmitting = false;
+        if (res.ok) {
+          this.serverAnalysisInProgress = !this.hasFullComputerAnalysis();
+          this.redraw();
+        } else {
+          this.opts.watchAnalysis?.(this.serverAnalysisInProgress);
+          const text = await res.text();
+          if (text && !text.startsWith('<!DOCTYPE html>')) await alert(text);
+          this.redraw();
+        }
+      })
+      .catch(async err => {
+        this.serverAnalysisSubmitting = false;
+        this.opts.watchAnalysis?.(this.serverAnalysisInProgress);
+        await alert(err instanceof Error ? err.message : String(err));
+        this.redraw();
+      });
+  };
 
   userMove = async (orig: string, dest: string): Promise<void> => {
     const parent = this.node;
     this.justPlayed = orig;
     this.board.setInteraction({ mode: 'display' });
-    const choices = parent.state.variant === 'banqi' ? banqiRevealChoices(parent.fen, orig + dest) : [];
+    const move = orig + dest;
+    const choices =
+      parent.state.variant === 'banqi'
+        ? banqiRevealChoices(parent.fen, move)
+        : parent.state.variant === 'jieqi'
+          ? revealChoices(parent.state, move)
+          : [];
     const reveal = choices.length ? await chooseReveal(choices, parent.state.turn) : undefined;
     if (parent !== this.node || (choices.length && !reveal)) return this.reset();
-    this.sendMove(orig, dest, reveal);
+    const captureChoices = parent.state.variant === 'jieqi' ? revealChoices(parent.state, move, true) : [];
+    const captureReveal = captureChoices.length
+      ? await chooseReveal(captureChoices, opposite(parent.state.turn))
+      : undefined;
+    if (parent !== this.node || (captureChoices.length && !captureReveal)) return this.reset();
+    this.sendMove(orig, dest, reveal, captureReveal);
   };
 
-  sendMove = (orig: string, dest: string, reveal?: string): void => {
+  sendMove = (orig: string, dest: string, reveal?: string, captureReveal?: string): void => {
     const move: AnaMove = {
       orig: storedStudyLocation(orig),
       reveal,
+      captureReveal,
       dest: storedStudyLocation(dest),
       path: this.path,
     };
@@ -514,13 +785,17 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   addNode(node: TreeNode, path: TreePath) {
-    this.idbTree.onAddNode(node, path);
+    const existed = this.tree.pathExists(treePath.append(path, node.id));
     const newPath = this.tree.addNode(node, path);
     if (!newPath) {
       console.log("Can't addNode", node, path);
       return this.redraw();
     }
 
+    if (!existed) {
+      if (this.study) this.study.privateMoves.add(node);
+      else void this.idbTree.saveMoves();
+    }
     const relayPath = this.study?.data.chapter.relayPath;
     if (relayPath && relayPath === path) this.forceVariation(newPath, true);
     else this.jump(newPath);
@@ -546,10 +821,12 @@ export default class AnalyseCtrl implements CevalHandler {
       ))
     )
       return;
+    if (!this.tree.pathExists(path) || this.tree.nodeAtPath(path) !== node) return;
+    this.commentForm.flush();
     this.tree.deleteNodeAt(path);
     if (treePath.contains(this.path, path)) this.userJump(treePath.init(path));
     else this.jump(this.path);
-    if (this.study) this.study.deleteNode(path);
+    this.persistence.deleteNode(path);
     this.redraw();
   }
 
@@ -560,16 +837,28 @@ export default class AnalyseCtrl implements CevalHandler {
   motifAllowed = (): boolean => this.study?.isCevalAllowed() !== false && !this.retro?.isSolving();
   motifEnabled = (): boolean => this.motifAllowed();
 
+  reorderSibling(path: TreePath, target: TreePath): void {
+    if (!this.persistence.canWrite()) return;
+    if (this.study) {
+      this.study.makeChange('reorderSibling', this.study.addChapterId({ path, target }));
+    } else if (this.tree.reorderSibling(path, target)) {
+      this.jump(this.path);
+      this.setAutoShapes();
+      void this.idbTree.saveMoves();
+      this.redraw();
+    }
+  }
+
   promote(path: TreePath, toMainline: boolean): void {
     this.tree.promoteAt(path, toMainline);
     this.jump(path);
-    if (this.study) this.study.promote(path, toMainline);
+    this.persistence.promote(path, toMainline);
   }
 
   forceVariation(path: TreePath, force: boolean): void {
     this.tree.forceVariationAt(path, force);
     this.jump(path);
-    if (this.study) this.study.forceVariation(path, force);
+    this.persistence.forceVariation(path, force);
   }
 
   visibleChildren(node = this.node): TreeNode[] {
@@ -601,6 +890,11 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   private readonly onNewCeval = (ev: ClientEval, path: TreePath, isThreat?: boolean): void => {
+    if (path === this.path && !isThreat && this.bookRequest && ev.fen === this.node.fen) {
+      if (ev.cloud || !ev.bestmove) return;
+      this.cancelBook();
+      this.node.ceval = ev;
+    }
     this.tree.updateAt(path, (node: TreeNode) => {
       if (node.fen !== ev.fen && !isThreat) return;
 
@@ -652,6 +946,12 @@ export default class AnalyseCtrl implements CevalHandler {
       },
       hideErrors: this.isEmbed,
       ...mergeOpts,
+      custom: mergeOpts?.custom ?? {
+        search: () => ({
+          multiPv: this.ceval.storedPv(),
+          by: { depth: loadEngineSettings(this.variantKey).depth },
+        }),
+      },
     };
     if (this.ceval) this.ceval.init(opts);
     else this.ceval = new CevalCtrl(opts);
@@ -677,6 +977,7 @@ export default class AnalyseCtrl implements CevalHandler {
       if (enable) this.startCeval();
       else {
         this.threatMode(false);
+        this.cancelBook();
         this.ceval.reset();
       }
       this.setAutoShapes();
@@ -687,11 +988,42 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   startCeval = () => {
-    if (this.study?.localAnalysis.running) return;
+    this.cancelBook();
+    if (this.localAnalysis.running) return;
     if (!this.ceval.download) this.ceval.reset();
     if (!this.cevalEnabled() || this.node.outcome()) return;
-    this.ceval.start(this.path, this.nodeList, undefined, this.threatMode());
-    this.evalCache.fetch(this.path, this.ceval.search.multiPv);
+    const lookup =
+      this.variantKey === 'xiangqi' &&
+      !this.isEmbed &&
+      !this.threatMode() &&
+      !this.practice &&
+      !this.retro?.isSolving() &&
+      !this.study?.hideMoves() &&
+      this.isCevalAllowed() &&
+      loadEngineSettings(this.variantKey).useCloud;
+    const request = lookup ? (this.bookRequest = new AbortController()) : undefined;
+    const started = this.ceval.start(this.path, this.nodeList, undefined, this.threatMode());
+    if (request && started) {
+      const search = this.ceval.lastStarted;
+      void this.book.get(this.tree.positionAt(this.path), this.nodeList, request.signal).then(result => {
+        if (request.signal.aborted || this.bookRequest !== request) return;
+        this.bookRequest = undefined;
+        if (
+          search === this.ceval.lastStarted &&
+          result?.available &&
+          this.cevalEnabled() &&
+          this.isCevalAllowed()
+        ) {
+          this.bookResult = result;
+          this.ceval.reset();
+          this.setAutoShapes();
+        }
+        this.redraw();
+      });
+    } else {
+      this.cancelBook();
+      if (this.study) this.evalCache.fetch(this.path, this.ceval.search.multiPv);
+    }
   };
 
   clearCeval(): void {
@@ -709,20 +1041,118 @@ export default class AnalyseCtrl implements CevalHandler {
     return this.settings.showStaticAnalysis || (this.cevalEnabled() && this.isCevalAllowed());
   }
 
-  showMoveGlyphs = (): boolean => (this.study && !this.study.relay) || this.settings.showStaticAnalysis;
+  isWorkspace = (): boolean => !this.isEmbed && !this.study?.relay;
+
+  sideDrawerOpen = (): boolean => (this.study ? this.study.vm.sideDrawerOpen() : this.localSideDrawerOpen());
+
+  leftPanelCollapsed = (): boolean =>
+    this.study ? this.study.vm.leftPanelCollapsed() : this.localLeftPanelCollapsed();
+
+  underboardCollapsed = (): boolean =>
+    this.study ? this.study.vm.underboardCollapsed() : this.localUnderboardCollapsed();
+
+  toggleSideDrawer = (open?: boolean): void => {
+    if (this.study) {
+      this.study.toggleSideDrawer(open);
+      return;
+    }
+    this.localSideDrawerOpen(open ?? !this.localSideDrawerOpen());
+    this.redraw();
+    this.focusDrawerControl();
+  };
+
+  focusDrawerControl = (): void => {
+    document
+      .querySelector<HTMLButtonElement>(
+        this.sideDrawerOpen() ? '.study__drawer-close' : '.study__drawer-toggle',
+      )
+      ?.focus({ preventScroll: true });
+  };
+
+  toggleLeftPanel = (collapsed?: boolean): void => {
+    if (this.study) {
+      this.study.toggleLeftPanel(collapsed);
+      return;
+    }
+    this.localLeftPanelCollapsed(collapsed ?? !this.localLeftPanelCollapsed());
+    this.redraw();
+    requestAnimationFrame(() => dispatchChessgroundResize());
+  };
+
+  toggleUnderboard = (collapsed?: boolean): void => {
+    if (this.study) {
+      this.study.toggleUnderboard(collapsed);
+      return;
+    }
+    this.localUnderboardCollapsed(collapsed ?? !this.localUnderboardCollapsed());
+    this.redraw();
+    requestAnimationFrame(() => dispatchChessgroundResize());
+  };
+
+  openWorkspaceModal = (modal: WorkspaceModal): void => {
+    if (this.study && modal !== 'import') {
+      this.study.openModal(modal);
+      return;
+    }
+    this.activeWorkspaceModal(modal);
+    this.localSideDrawerOpen(false);
+    this.redraw();
+  };
+
+  closeWorkspaceModal = (): void => {
+    if (this.study) {
+      this.study.closeModal();
+      return;
+    }
+    if (this.activeWorkspaceModal() === 'import') this.pgnImportInput.cancelRead();
+    this.activeWorkspaceModal(null);
+    this.inlineTitleTarget = undefined;
+    this.redraw();
+  };
+
+  openInlineTitle = (path: TreePath, commentId?: string): void => {
+    if (this.study) {
+      this.study.openInlineTitle(path, commentId);
+      return;
+    }
+    if (!this.persistence.canWrite()) return;
+    this.userJump(path);
+    this.inlineTitleTarget = {
+      chapterId: this.persistence.scopeId(),
+      path,
+      commentId: commentId ?? this.commentForm.titleComment(this.tree.nodeAtPath(path))?.id,
+    };
+    this.activeWorkspaceModal('inlineTitle');
+    this.redraw();
+  };
+
+  focusComment = (path?: TreePath): void => {
+    if (this.study) {
+      this.study.focusComment(path);
+      return;
+    }
+    const targetPath = path ?? this.path;
+    const node = this.tree.nodeAtPath(targetPath);
+    this.commentForm.start(this.persistence.scopeId(), targetPath, node);
+    this.redraw();
+    requestAnimationFrame(() => {
+      const panel = document.getElementById('panel-comments');
+      if (panel) {
+        panel.classList.add('highlight');
+        window.setTimeout(() => panel.classList.remove('highlight'), 700);
+      }
+      document.getElementById('comment-text')?.focus();
+    });
+  };
+
+  showMoveGlyphs = (): boolean =>
+    this.isWorkspace() || (!!this.study && !this.study.relay) || this.settings.showStaticAnalysis;
 
   showMoveAnnotations = (): boolean =>
     this.settings.showMoveAnnotationsOnBoard && !this.retro?.isSolving() && this.showMoveGlyphs();
 
   showEvalGauge(): boolean {
-    return (
-      this.settings.showGauge &&
-      displayColumns() > 1 &&
-      this.showEvaluation() &&
-      this.isCevalAllowed() &&
-      (this.cevalEnabled() || !!this.node.eval || !!this.node.ceval) &&
-      !this.node.outcome()
-    );
+    return this.settings.showGauge && displayColumns() > 1 && this.showEvaluation() && this.isCevalAllowed();
   }
 
   showCeval = (show?: boolean) => {
@@ -823,7 +1253,9 @@ export default class AnalyseCtrl implements CevalHandler {
     this.board && this.cgVersion.js === this.cgVersion.dom ? f(this.board) : undefined;
 
   hasFullComputerAnalysis = (): boolean => {
-    return Object.keys(this.mainline[0].eval || {}).length > 0;
+    return this.study
+      ? Object.keys(this.mainline[0].eval || {}).length > 0
+      : Boolean(this.data.analysis && !this.data.analysis.partial && !this.serverAnalysisInProgress);
   };
 
   mergeAnalysisData(data: ServerEvalData) {
@@ -833,7 +1265,14 @@ export default class AnalyseCtrl implements CevalHandler {
     this.data.tree = this.tree.root;
     treeOps.mainlineNodeList(this.tree.root).forEach(this.ensureServerEvalNodes);
     this.data.analysis = data.analysis;
-    if (data.analysis) data.analysis.partial = !!treeOps.findInMainline(tree, this.partialAnalysisCallback);
+    if (data.analysis) {
+      data.analysis.partial =
+        data.complete === undefined
+          ? !!treeOps.findInMainline(tree, this.partialAnalysisCallback)
+          : !data.complete;
+      this.serverAnalysisInProgress = data.analysis.partial;
+      this.opts.watchAnalysis?.(data.analysis.partial);
+    }
     if (data.division) this.data.game.division = data.division;
     if (this.retro) this.retro.onMergeAnalysisData();
     pubsub.emit('analysis.server.progress', this.data);
@@ -844,7 +1283,8 @@ export default class AnalyseCtrl implements CevalHandler {
     return !n.eval && !!n.children.length && n.ply <= 300 && n.ply > 0;
   }
 
-  private readonly canEvalGet = (): boolean => this.opts.study !== undefined || this.node.ply < 15;
+  private readonly canEvalGet = (): boolean =>
+    Boolean(this.opts.study) && this.variantKey === 'xiangqi' && loadEngineSettings(this.variantKey).useCloud;
 
   private readonly instanciateEvalCache = () => {
     if (this.evalCache) this.evalCache.destroy();
@@ -852,13 +1292,7 @@ export default class AnalyseCtrl implements CevalHandler {
       getPosition: (path = this.path) =>
         this.tree?.pathExists(path) ? this.tree.positionAt(path) : undefined,
       canGet: this.canEvalGet,
-      canPut: () =>
-        !!(
-          this.ceval?.isCacheable &&
-          this.canEvalGet() &&
-          // if not in study, only put decent opening moves
-          (this.opts.study || (!this.node.ceval!.mate && Math.abs(this.node.ceval!.cp!) < 99))
-        ),
+      canPut: () => Boolean(this.ceval?.isCacheable && this.canEvalGet()),
       getNode: () => this.node,
       send: this.opts.socketSend,
       receive: this.onNewCeval,
@@ -878,12 +1312,12 @@ export default class AnalyseCtrl implements CevalHandler {
     if (firstUci) this.playUci(firstUci, this.pvUciQueue);
   }
 
-  explorerMove(uci: Uci): void {
+  explorerMove = (uci: Uci): void => {
     this.playUci(uci);
-  }
+  };
 
   playBestMove(): void {
-    const uci = this.node.ceval?.pvs[0].moves[0] || this.nextNodeBest();
+    const uci = this.bookResult?.moves[0]?.move ?? this.node.ceval?.pvs[0]?.moves[0] ?? this.nextNodeBest();
     if (uci) this.playUci(uci);
   }
 
@@ -931,8 +1365,40 @@ export default class AnalyseCtrl implements CevalHandler {
     if (node.eval && !node.eval.knodes && this.data.analysis?.nodesPerMove)
       node.eval.knodes = this.data.analysis.nodesPerMove / 1000;
   };
-  private async mergeIdbThenShowTreeView() {
-    await this.idbTree.merge();
+  private async mergeIdbThenShowTreeView(acceptDraft = false) {
+    const tree = this.tree;
+    const restored = await this.idbTree.merge();
+    if (tree !== this.tree) return;
+    const migratedPath = this.idbTree.consumeMigratedPath();
+    if (restored) {
+      this.data.tree = restored;
+      this.tree = makeTree(restored);
+      const path =
+        migratedPath !== undefined &&
+        this.tree.pathExists(migratedPath) &&
+        (this.requestInitialPly === undefined ||
+          this.tree.nodeAtPath(migratedPath).ply === this.requestInitialPly)
+          ? migratedPath
+          : this.requestInitialPly !== undefined
+            ? treeOps.takePathWhile(treeOps.mainlineNodeList(restored), n => n.ply <= this.requestInitialPly!)
+            : this.tree.longestValidPath(this.path);
+      this.jump(path);
+    } else if (migratedPath && this.requestInitialPly === undefined && this.tree.pathExists(migratedPath)) {
+      this.jump(migratedPath);
+    }
+    if (acceptDraft && this.draftName) {
+      const current = this.tree;
+      const saved = Boolean(restored) || (await this.idbTree.saveMoves());
+      if (current !== this.tree) return;
+      if (saved) {
+        window.history.replaceState(
+          null,
+          '',
+          draftUrl(this.variantKey, current.root.fen, this.draftName, this.bottomColor()),
+        );
+        this.handoff = false;
+      }
+    }
     this.treeView.hidden = false;
     this.idbTree.revealNode();
     this.redraw();

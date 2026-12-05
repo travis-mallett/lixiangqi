@@ -22,7 +22,13 @@ object GifExport:
   case class UpstreamStatus(code: Int) extends lila.core.lilaism.LilaException:
     val message = s"gif service status: $code"
 
-  final class Options(val players: Boolean, val ratings: Boolean, val clocks: Boolean, val glyphs: Boolean)
+  final class Options(
+      val players: Boolean,
+      val ratings: Boolean,
+      val clocks: Boolean,
+      val glyphs: Boolean,
+      val coordinates: Option[Boolean] = None
+  )
   object Options:
     val default = Options(true, true, true, true)
     def fromReq(using RequestHeader): Options =
@@ -30,7 +36,8 @@ object GifExport:
         players = queryStringBoolOpt("players") | default.players,
         ratings = queryStringBoolOpt("ratings") | default.ratings,
         clocks = queryStringBoolOpt("clocks") | default.clocks,
-        glyphs = queryStringBoolOpt("glyphs") | default.glyphs
+        glyphs = queryStringBoolOpt("glyphs") | default.glyphs,
+        coordinates = queryStringBoolOpt("coordinates")
       )
 
 final class GifExport(
@@ -69,12 +76,18 @@ final class GifExport(
                 "theme" -> theme,
                 "piece" -> piece
               )
+              .add("coordinates", options.coordinates)
               .add("red", showPlayer(Color.White))
               .add("black", showPlayer(Color.Black))
           )
           .stream()
 
-  def gameThumbnail(game: Game, theme: String, piece: String): Fu[Source[ByteString, ?]] =
+  def gameThumbnail(
+      game: Game,
+      theme: String,
+      piece: String,
+      coordinates: Option[Boolean] = None
+  ): Fu[Source[ByteString, ?]] =
     lightUserApi.preloadMany(game.userIds) >>
       thumbnail(
         position = game.position,
@@ -86,6 +99,7 @@ final class GifExport(
         lastMove = game.lastMoveKeys,
         theme = theme,
         piece = piece,
+        coordinates = coordinates,
         description = s"gameThumbnail ${game.id}"
       )
 
@@ -97,7 +111,8 @@ final class GifExport(
       lastMove: Option[String],
       theme: String,
       piece: String,
-      description: String
+      description: String,
+      coordinates: Option[Boolean] = None
   ): Fu[Source[ByteString, ?]] =
     upstreamResponse(description):
       ws.url(s"$url/image.gif")
@@ -109,6 +124,7 @@ final class GifExport(
             "theme" -> theme,
             "piece" -> piece
           ) ::: List(
+            coordinates.map(v => "coordinates" -> v.toString),
             red.map { "red" -> _ },
             black.map { "black" -> _ },
             lastMove.map { "lastMove" -> _ }

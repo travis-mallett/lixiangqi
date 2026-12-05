@@ -65,7 +65,8 @@ final class Importer(env: Env) extends LilaController(env):
                 )
               case Left(error) =>
                 negotiate(
-                  Redirect(routes.Importer.importGame).flashFailure(error),
+                  BadRequest
+                    .page(views.game.ui.importer(lila.game.importer.form.fill(data).withError("pgn", error))),
                   BadRequest(jsonError(error))
                 )
             }

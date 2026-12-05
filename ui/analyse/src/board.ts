@@ -56,7 +56,7 @@ export function createStudyBoard(element: HTMLElement, ctrl: AnalyseCtrl): Board
     interaction(ctrl),
   );
   makeBoardResizable(board, Prefs.ShowResizeHandle.Always, ctrl.node.ply);
-  board.onMarksChange(marks => ctrl.study?.onBoardMarksChange(storedStudyMarks(marks)));
+  board.onMarksChange(marks => ctrl.persistence.onBoardMarksChange(storedStudyMarks(marks)));
   return board;
 }
 

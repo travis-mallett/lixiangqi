@@ -361,7 +361,6 @@
   <string name="subject">Tema</string>
   <string name="send">Siųsti</string>
   <string name="incrementInSeconds">Sekundžių prieaugis</string>
-  <string name="freeOnlineChess">Nemokami šachmatai internete</string>
   <plurals name="nbRated">
     <item quantity="one">%s vertinama</item>
     <item quantity="few">%s vertinamos</item>
@@ -474,7 +473,6 @@
   <string name="mustBeInTeam">Turite būti komandos „%s“ nariu</string>
   <string name="youAreNotInTeam">Jūs nesate komandos „%s“ narys</string>
   <string name="backToGame">Grįžti į partiją</string>
-  <string name="siteDescription">Nemokamas šachmatų žaidimas internete. Žaiskite šachmatais patrauklioje sąsajoje. Nebūtina registracija, nėra reklamų, nereikia jokių priedų. Žaiskite šachmatais prieš kompiuterį, draugus arba atsitiktinius varžovus.</string>
   <string name="xJoinedTeamY">%1$s prisijungė prie „%2$s“ komandos</string>
   <string name="xCreatedTeamY">%1$s sukūrė „%2$s“ komandą</string>
   <string name="startedStreaming">pradėjo transliuoti</string>

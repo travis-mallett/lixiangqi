@@ -15,6 +15,7 @@ import type { RoundData, RoundOpts } from './interfaces';
 import type MoveOn from './moveOn';
 import { tourStandingCtrl, type TourStandingCtrl } from './tourStanding';
 import { main as view } from './view/main';
+import { mountPlayGuideSideCard } from './view/playGuide';
 import { mountRoom } from './view/room';
 
 export async function initModule(
@@ -29,6 +30,8 @@ export async function initModule(
 }
 
 async function app(opts: RoundOpts): Promise<RoundController> {
+  let redrawImpl = () => {};
+  const redraw = () => redrawImpl();
   const ctrl = new RoundController(opts, redraw);
   const element = (opts.element ?? document.querySelector('.round__app')) as HTMLElement;
   const room = mountRoom(
@@ -36,10 +39,20 @@ async function app(opts: RoundOpts): Promise<RoundController> {
     () => view(ctrl),
     () => ctrl.autoScroll(),
   );
-  function redraw() {
+  const sidePlayGuide = mountPlayGuideSideCard(ctrl);
+  redrawImpl = () => {
     room.redraw();
-  }
-  window.addEventListener('pagehide', () => room.destroy(), { once: true });
+    sidePlayGuide.redraw();
+  };
+  window.addEventListener(
+    'pagehide',
+    () => {
+      sidePlayGuide.destroy();
+      ctrl.playGuide?.destroy();
+      room.destroy();
+    },
+    { once: true },
+  );
 
   return ctrl;
 }

@@ -7,10 +7,13 @@ import lila.common.Form.{ cleanNonEmptyText, directoryPlayerId, playerTitle, str
 
 object TitleForm:
 
+  private val professionalTitle =
+    playerTitle.field.verifying("Invalid Xiangqi title", availableTitles.contains)
+
   val create = Form:
     mapping(
       "realName" -> cleanNonEmptyText(minLength = 3, maxLength = 120),
-      "title" -> playerTitle.field,
+      "title" -> professionalTitle,
       "fideId" -> ignored(Option.empty[chess.FideId]),
       "federationUrl" -> optional(url.field),
       "public" -> boolean,
@@ -32,10 +35,12 @@ object TitleForm:
   val process = Form:
     mapping(
       "text" -> optional(nonEmptyText(maxLength = 2000)),
-      "action" -> stringIn(Set("approve", "reject", "feedback"))
+      "action" -> stringIn(Set("approve", "reject", "feedback")),
+      "award" -> optional(professionalTitle)
     )(ProcessData.apply)(unapply)
+      .verifying("Select the verified title", d => d.action != "approve" || d.award.isDefined)
 
-  case class ProcessData(text: Option[String], action: String):
+  case class ProcessData(text: Option[String], action: String, award: Option[lila.core.AccountTitle]):
     def status =
       import TitleRequest.Status
       action match

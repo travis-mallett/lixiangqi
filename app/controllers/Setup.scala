@@ -217,6 +217,49 @@ final class Setup(
                 yield hookResponse(res)
         )
 
+  def ratedHook(sri: Sri, requestId: String, poolId: Option[String]) = AuthOrScopedBody(_.Mobile.Play) {
+    ctx ?=> me ?=>
+      if !validHookRequest(requestId) then fuccess(BadRequest)
+      else if poolId.isEmpty then
+        lila.common.Bus.pub(lila.lobby.SetupBus.CancelRatedHook(sri, me.value.id, requestId))
+        fuccess(NoContent)
+      else
+        NoBot:
+          NoPlaybanOrCurrent:
+            limit.setupPost(ctx.ip, rateLimited):
+              lila.pool.PoolList.homepage.find(p => poolId.contains(p.id.value) && p.ranked) match
+                case Some(pool) if validHookRequest(requestId) =>
+                  env.mayPlayRatedFriend
+                    .exec(me)
+                    .flatMap:
+                      case false => fuccess(Forbidden(jsonError("Rated play is unavailable")))
+                      case true =>
+                        for
+                          user <- env.user.api.withPerfs(me.value)
+                          blocking <- env.relation.api.fetchBlocking(me)
+                          result <- processor.hook(
+                            lila.setup.HookConfig(
+                              chess.variant.Standard,
+                              lila.setup.TimeMode.RealTime,
+                              pool.clock.limitInMinutes,
+                              pool.clock.incrementSeconds,
+                              pool.moveTimeLimit,
+                              scalalib.model.Days(1),
+                              lila.lobby.TriColor.Random,
+                              pool.gameVariant
+                            ),
+                            sri,
+                            ctx.req.sid,
+                            lila.core.pool.Blocking(blocking),
+                            rankTrack = pool.rankTrack,
+                            requestId = Some(requestId)
+                          )(using Some(user))
+                        yield hookResponse(result)
+                case _ => fuccess(BadRequest(jsonError("Invalid rated offer")))
+  }
+
+  private def validHookRequest(id: String): Boolean = id.matches("[a-f0-9-]{36}")
+
   def like(sri: Sri, gameId: GameId) = OpenOrScoped(_.Mobile.Play):
     NoBot:
       limit.setupPost(ctx.ip, rateLimited):

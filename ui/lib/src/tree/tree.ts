@@ -30,6 +30,7 @@ export interface TreeWrapper {
   extendPath(path: TreePath, isMainline: boolean): TreePath;
   pathExists(path: TreePath): boolean;
   deleteNodeAt(path: TreePath): void;
+  reorderSibling(path: TreePath, target: TreePath): boolean;
   promoteAt(path: TreePath, toMainline: boolean): void;
   forceVariationAt(path: TreePath, force: boolean): MaybeNode;
   getCurrentNodesAfterPly(nodeList: TreeNode[], mainline: TreeNode[], ply: number): TreeNode[];
@@ -154,6 +155,26 @@ export function makeTree(root: TreeNode): TreeWrapper {
 
   const deleteNodeAt = (path: TreePath): void => ops.removeChild(parentNode(path), treePath.last(path));
 
+  function reorderSibling(path: TreePath, target: TreePath): boolean {
+    if (
+      !path ||
+      path === target ||
+      treePath.init(path) !== treePath.init(target) ||
+      !pathExists(path) ||
+      !pathExists(target)
+    )
+      return false;
+    const parent = parentNode(path);
+    const children = [...ops.mainlineFirst(parent.children)];
+    const main = ops.mainlineChild(parent);
+    if (main && (main.path === path || main.path === target)) return false;
+    const from = children.indexOf(nodeAtPath(path));
+    const to = children.indexOf(nodeAtPath(target));
+    children.splice(to, 0, ...children.splice(from, 1));
+    parent.children = children;
+    return true;
+  }
+
   function promoteAt(path: TreePath, toMainline: boolean): void {
     const nodes = getNodeList(path);
     for (let i = nodes.length - 2; i >= 0; i--) {
@@ -264,6 +285,7 @@ export function makeTree(root: TreeNode): TreeWrapper {
     extendPath,
     pathExists,
     deleteNodeAt,
+    reorderSibling,
     promoteAt,
     forceVariationAt: (path: TreePath, force: boolean) => {
       return updateAt(path, node => (node.forceVariation = force));

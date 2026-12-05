@@ -1,29 +1,5 @@
 import { domDialog } from 'lib/view';
 
-export function showEmbedDialog(value: string): void {
-  const content = document.createElement('div');
-  const heading = document.createElement('h2');
-  heading.textContent = i18n.site.embedGame;
-  const label = document.createElement('label');
-  label.htmlFor = 'xiangqi-embed-html';
-  label.textContent = i18n.site.embedHtml;
-  const output = document.createElement('textarea');
-  output.id = label.htmlFor;
-  output.readOnly = true;
-  output.rows = 8;
-  output.value = value;
-  content.append(heading, label, output);
-  void domDialog({
-    class: 'xiangqi-embed-dialog',
-    append: [{ node: content }],
-    modal: true,
-    show: true,
-    focus: 'textarea',
-    easyClose: 'clickOutside',
-    onShow: () => output.select(),
-  });
-}
-
 export function showAnalysisKeyboardHelp(): void {
   const content = document.createElement('div');
   const heading = document.createElement('h2');

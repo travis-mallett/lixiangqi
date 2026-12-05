@@ -22,6 +22,7 @@ case class Study(
     description: Option[String] = None,
     topics: Option[StudyTopics] = None,
     flair: Option[Flair] = None,
+    variants: Option[List[String]] = None,
     createdAt: Instant,
     updatedAt: Instant
 ) extends hub.Study:
@@ -101,6 +102,8 @@ case class Study(
 
 object Study:
 
+  case class Destination(study: lila.core.study.IdName, chapterCount: Int, firstChapter: Option[String])
+
   val maxChapters = Max(64)
 
   val previewNbMembers = 4
@@ -128,11 +131,17 @@ object Study:
 
   case class WithChapter(study: Study, chapter: Chapter)
 
-  case class WithChapters(study: Study, chapters: Seq[StudyChapterName])
+  case class WithChapters(study: Study, chapters: Seq[Chapter.IdName])
 
   case class WithActualChapters(study: Study, chapters: Seq[Chapter])
 
-  case class WithChaptersAndLiked(study: Study, chapters: Seq[StudyChapterName], liked: Boolean)
+  case class WithChaptersAndLiked(study: Study, chapters: Seq[Chapter.IdName], liked: Boolean):
+    def distinctVariants: List[lila.xiangqi.GameVariant] =
+      val fromIndex = study.variants.toList.flatten.flatMap(k => lila.xiangqi.GameVariant.fromKey(k).toOption)
+      (fromIndex ++ chapters.map(_.variant)).distinct
+
+    def hasMixedOrVariantChapters: Boolean =
+      distinctVariants.sizeIs > 1 || distinctVariants.exists(_ != lila.xiangqi.GameVariant.Xiangqi)
 
   case class WithLiked(study: Study, liked: Boolean)
 

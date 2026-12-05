@@ -338,7 +338,7 @@
   <string name="subject">Sujet</string>
   <string name="send">Envoyer</string>
   <string name="incrementInSeconds">Incrément en secondes</string>
-  <string name="freeOnlineChess">Jeu d\'échecs gratuit en ligne</string>
+  <string name="playXiangqiOnline">Jouer au xiangqi (échecs chinois) en ligne gratuitement</string>
   <plurals name="nbRated">
     <item quantity="one">%s évaluée</item>
     <item quantity="other">%s évaluées</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Vous devez faire partie de l\'équipe %s</string>
   <string name="youAreNotInTeam">Vous ne faites pas partie de l\'équipe %s</string>
   <string name="backToGame">Retour à la partie</string>
-  <string name="siteDescription">Jeu d\'échecs gratuit en ligne. Jouez aux échecs immédiatement avec une interface simple. Pas d\'inscription obligatoire, pas de publicité, pas de plugin. Jouez aux échecs avec des adversaires en ligne, avec des amis ou contre l\'ordinateur.</string>
+  <string name="playXiangqiOnlineDescription">Jouez au xiangqi contre des amis ou contre l’ordinateur. Résolvez des problèmes d’échecs chinois, étudiez des parties de maîtres et analysez des positions avec Pikafish.</string>
   <string name="xJoinedTeamY">%1$s a rejoint l\'équipe %2$s</string>
   <string name="xCreatedTeamY">%1$s a créé l\'équipe %2$s</string>
   <string name="startedStreaming">a commencé une diffusion en direct</string>
@@ -1047,4 +1047,13 @@ Tous les coûts d\'exploitation, le développement et le contenu sont financés 
   <string name="tags">Étiquettes</string>
   <string name="enPassant">Prise en passant ?</string>
   <string name="settings">Paramètres</string>
+  <string name="playRatedXiangqi">Jouer une partie classée de xiangqi (棋力评测)</string>
+  <string name="jieqiTitle">Jieqi / Jeu des pièces cachées (揭棋)</string>
+  <string name="banqiTitle">Banqi / Jeu des pièces retournées (暗棋)</string>
+  <string name="miniXiangqiTitle">Mini-xiangqi (迷你象棋)</string>
+  <string name="ratedXiangqi">Xiangqi classé</string>
+  <string name="moreVariants">Autres variantes</string>
+  <string name="browseAllVariants">Tout explorer</string>
+  <string name="variantBot">Robot</string>
+  <string name="signInToPlayRatedXiangqi">Connectez-vous pour jouer des parties classées.</string>
 </resources>

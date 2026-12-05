@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="xiangqiNotation">象棋记谱</string>
+  <string name="notationTrainer">记谱训练</string>
+  <string name="xiangqiNotationTraining">象棋记谱训练</string>
+  <string name="averageScoreFromRedX">红方视角平均得分：%s</string>
+  <string name="averageScoreFromBlackX">黑方视角平均得分：%s</string>
+  <string name="averageScoreFromBothX">双方视角平均得分：%s</string>
+  <string name="notationIntroduction">记谱用于记录、研究和讨论象棋对局。</string>
+  <string name="notationStructure">一着棋的记谱由棋子、起始路数或相对位置、行棋方向和终点组成。</string>
+  <string name="moveFromNotationExplanation">在“看谱走棋”中，根据显示的着法在棋盘上走棋。</string>
+  <string name="writeNotationExplanation">在“看棋记谱”中，观察棋盘上的着法并写出记谱。</string>
+  <string name="youHaveThirtySeconds">在 30 秒内尽量完成更多练习。</string>
+  <string name="goAsLongAsYouWant">不限时间练习。</string>
+  <string name="startTraining">开始训练</string>
+  <string name="moveFromNotation">看谱走棋</string>
+  <string name="writeNotation">看棋记谱</string>
+  <string name="trainingMode">训练模式</string>
+  <string name="notationSystem">记谱方式</string>
+  <string name="wxfNotation">WXF（C2=5）</string>
+  <string name="traditionalNotation">中文记谱（炮二平五）</string>
+  <string name="playThisMove">走出这一步</string>
+  <string name="nameTheMove">刚才走了哪一步？</string>
+  <string name="yourNotation">你的记谱</string>
+  <string name="checkAnswer">检查</string>
+  <string name="boardPerspective">棋盘视角</string>
+  <string name="showBoardCoordinates">显示棋盘坐标</string>
+  <string name="sideToMove">行棋方</string>
+  <string name="red">红方</string>
+  <string name="black">黑方</string>
+  <string name="redSide">红方视角</string>
+  <string name="blackSide">黑方视角</string>
+  <string name="both">双方</string>
+  <string name="practiceTime">练习时间</string>
+  <string name="notationBoard">象棋记谱训练棋盘</string>
+</resources>

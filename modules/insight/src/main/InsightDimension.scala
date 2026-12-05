@@ -211,7 +211,7 @@ object InsightDimension:
     case Termination => lila.insight.Termination.values.toIndexedSeq
     case Color => lila.insight.Color.values.toIndexedSeq
     case OpponentStrength => RelativeStrength.values.toIndexedSeq
-    case PieceRole => Xiangqi.Role.values.toIndexedSeq
+    case PieceRole => Xiangqi.Role.xiangqi
     case MovetimeRange => lila.insight.MovetimeRange.values.toIndexedSeq
     case CplRange => lila.insight.CplRange.all
     case AccuracyPercentRange => lila.insight.AccuracyPercentRange.all.toList

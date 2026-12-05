@@ -34,3 +34,6 @@ trait CtrlPage(using Executor)
     def snip(frag: Frag | Snippet): Result = s(frag.match
       case s: Snippet => s
       case f: Frag => Snippet(f))
+
+    def atomFeed(frag: Frag): Result =
+      snip(frag).as("application/atom+xml; charset=utf-8").withHeaders("X-Robots-Tag" -> "noindex")

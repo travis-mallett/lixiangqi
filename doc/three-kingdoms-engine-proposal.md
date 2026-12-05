@@ -18,7 +18,4 @@ that model format, and self-play supplies training data without human games.
 No network is designated as the stronger shipping default until it passes
 export-parity and equal-time match checks.
 
-This is a standalone development engine, not a strength-qualified release or a
-claim of grandmaster-level play. LiXiangQi integration, canonical rules migration,
-and deployment changes are explicitly deferred. This documentation update does
-not change LiXiangQi's existing engine or game behavior.
+LiXiangQi browser play and analysis use the pinned classical KingdomFish build. The Scala rules own legality and adjudication. Analysis workers divide legal root moves and return one utility per player. The [engine integration contract](LIXIANGQI_ENGINE_BOUNDARY.md#custom-variant-engines) records the version, rebuild command, resource limits and interface conventions. Playing strength against other engines remains unqualified.

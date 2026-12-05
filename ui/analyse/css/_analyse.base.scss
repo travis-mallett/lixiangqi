@@ -22,9 +22,9 @@
 @import 'persistence';
 @import 'keyboard';
 @import 'settings';
-@import '../../xiangqi/css/analysis-engine';
-@import '../../xiangqi/css/analysis-gauge';
-@import '../../xiangqi/css/move-tree';
+@import '../../lib/css/ceval/analysis-engine';
+@import '../../lib/css/ceval/analysis-gauge';
+@import '../../lib/css/tree/move-tree';
 
 // The shared analysis widgets occupy the study layout's existing grid tracks.
 .analyse:has(> .xiangqi-eval) {
@@ -35,10 +35,4 @@
   grid-area: gauge;
   width: 100%;
   margin: 0;
-  cursor: default;
-  touch-action: auto;
-
-  &::after {
-    display: none;
-  }
 }

@@ -1,28 +1,56 @@
 import { memoize } from 'lib';
+import { randomId, randomToken } from 'lib/algo';
 import { objectStorage } from 'lib/objectStorage';
+import type { TreeWrapper } from 'lib/tree';
 import { completeNode } from 'lib/tree/node';
 import { mainlineChild } from 'lib/tree/ops';
 import * as treeOps from 'lib/tree/ops';
 import * as treePath from 'lib/tree/path';
-import type { TreeNodeLite, TreePath } from 'lib/tree/types';
+import type { TreeNode, TreeNodeLite, TreePath } from 'lib/tree/types';
 
 import type AnalyseCtrl from './ctrl';
+import { draftUrl, replayDraftId, syntheticDraftId } from './persistence/draftLocation';
+import { restoreReplayDraft } from './persistence/replayDraft';
 
 export type DiscloseState = undefined | 'expanded' | 'collapsed';
+
+const moveStore = 'xiangqi-analysis-tree-v2';
+
+export interface DraftSnapshot {
+  root: TreeNodeLite;
+  activePath?: string;
+  gamePath?: string;
+  revision?: string;
+  originalGlyphs?: Record<string, number[]>;
+  originalMetadata?: Record<string, string>;
+}
+
 export class IdbTree {
-  private readonly cacheMap = new Map<string, State>();
+  private readonly revisions = new Map<string, string | undefined>();
+  private originalGlyphs?: Record<string, number[]>;
+  private originalMetadata?: Record<string, string>;
+  private saveFailed = false;
+  private migratedActivePath?: TreePath;
+  private readonly edited = new WeakSet<TreeNode>();
   private readonly collapseDb = memoize(() =>
     objectStorage<TreePath[]>({ store: 'xiangqi-study-collapse-v2' }),
   );
   private readonly moveDb = memoize(() =>
-    objectStorage<{ root: TreeNodeLite | undefined }>({ store: 'xiangqi-analysis-tree-v2', db: 'lixiangqi' }),
+    objectStorage<DraftSnapshot>({
+      store: moveStore,
+      db: 'lixiangqi',
+    }),
   );
 
   constructor(private readonly ctrl: AnalyseCtrl) {}
 
+  private get isWorkspaceEditor(): boolean {
+    return this.ctrl.isWorkspace();
+  }
+
   someCollapsedOf(collapsed: boolean, path = ''): boolean {
     return (
-      this.ctrl.settings.disclosureMode &&
+      (this.ctrl.settings.disclosureMode || this.isWorkspaceEditor) &&
       this.ctrl.tree.walkUntilTrue(
         (n, m) => this.isCollapsible(n, m) && collapsed === Boolean(n.collapsed),
         path,
@@ -76,88 +104,207 @@ export class IdbTree {
   discloseOf(node: TreeNodeLite | undefined, isMainline: boolean): DiscloseState {
     if (!node) return undefined;
     return this.isCollapsible(node, isMainline)
-      ? this.ctrl.settings.disclosureMode && node.collapsed
+      ? (this.ctrl.settings.disclosureMode || this.isWorkspaceEditor) && node.collapsed
         ? 'collapsed'
         : 'expanded'
       : undefined;
   }
 
-  onAddNode(node: TreeNodeLite, path: TreePath): void {
-    if (this.noop || this.cache.movesDirty) return;
-    this.cache.movesDirty = !this.ctrl.tree.pathExists(treePath.append(path, node.id));
-  }
-
   clear = async (what?: 'analysis' | 'collapse' | 'moves'): Promise<void> => {
-    if (this.noop) return;
-    await Promise.all([
-      (!what || what === 'collapse') && this.collapseDb().then(db => db.remove(this.id)),
-      !this.ctrl.study && (!what || what === 'moves') && this.moveDb().then(db => db.remove(this.id)),
-    ]);
-    site.reload();
+    if (this.noop || !this.hasIndexedDb) return;
+    const id = this.id;
+    try {
+      if (!this.ctrl.study && (!what || what === 'moves')) {
+        await this.writeDraft(id, undefined);
+      }
+      if (!what || what === 'collapse') await (await this.collapseDb()).remove(id);
+      site.reload();
+    } catch (error) {
+      this.reportSaveFailure(error);
+    }
   };
 
-  async saveMoves(force = false): Promise<IDBValidKey | undefined> {
-    if (this.noop || this.ctrl.study || !(this.cache.movesDirty || force)) return;
-    return this.moveDb().then(db =>
-      db.put(this.id, { root: treeOps.structuredCloneLite(this.ctrl.tree.root) }),
-    );
-  }
-
-  async merge(): Promise<void> {
-    if (this.noop || !('indexedDB' in window) || !window.indexedDB) return;
+  async saveMoves(): Promise<boolean> {
+    if (this.noop || this.ctrl.opts.study) return false;
+    const { root } = this.ctrl.tree;
+    this.edited.add(root);
+    if (!this.hasIndexedDb) {
+      this.reportSaveFailure();
+      return false;
+    }
+    const id = this.id;
+    const snapshot = {
+      root: treeOps.structuredCloneLite(root, this.ctrl.localAnalysis.storedEvaluation),
+      activePath: this.ctrl.path,
+      gamePath: this.ctrl.gamePath,
+      originalMetadata: this.originalMetadata,
+      originalGlyphs: this.originalGlyphs,
+    };
     try {
-      this.cacheMap.set(this.id, { movesDirty: false });
-      await Promise.all([
-        this.collapseDb()
-          .then(db => db.getOpt(this.id))
-          .then(collapsedPaths => {
-            if (!collapsedPaths) return this.collapseDefault();
-            for (const path of collapsedPaths) {
-              this.ctrl.tree.updateAt(path, n => (n.collapsed = true));
-            }
-          }),
-        !this.ctrl.study &&
-          this.moveDb()
-            .then(db => db.getOpt(this.id))
-            .then(moves => {
-              if (moves?.root) {
-                this.ctrl.tree.merge(completeNode(moves.root));
-                this.cache.movesDirty = true;
-              }
-            }),
-      ]);
-    } catch (e) {
-      console.log('IDB error.', e);
+      await this.writeDraft(id, snapshot);
+      this.saveFailed = false;
+      return true;
+    } catch (error) {
+      this.reportSaveFailure(error);
+      return false;
     }
   }
 
+  async importUrl(tree: TreeWrapper, activePath: TreePath, orientation: string): Promise<string | undefined> {
+    if (!this.hasIndexedDb) return;
+    const name = 'import-' + randomId(16);
+    const { fen, ruleset, state } = tree.root;
+    const variant = state.variant ?? 'xiangqi';
+    try {
+      await this.writeDraft(syntheticDraftId(variant, ruleset, fen, name), {
+        root: treeOps.structuredCloneLite(tree.root),
+        activePath,
+      });
+      return draftUrl(variant, fen, name, orientation);
+    } catch {
+      return undefined;
+    }
+  }
+
+  // Check and replace in one transaction. A stale tab keeps its editable tree
+  // and PGN export, while the newer saved draft remains recoverable on reload.
+  private async writeDraft(id: string, snapshot: DraftSnapshot | undefined): Promise<void> {
+    const db = await this.moveDb();
+    const revision = randomToken();
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.txn('readwrite');
+      const store = transaction.objectStore(moveStore);
+      const read: IDBRequest<DraftSnapshot | undefined> = store.get(id);
+      read.onsuccess = () => {
+        if ((read.result && !this.revisions.has(id)) || read.result?.revision !== this.revisions.get(id)) {
+          transaction.abort();
+          return;
+        }
+        if (snapshot) store.put({ ...snapshot, revision }, id);
+        else store.delete(id);
+      };
+      transaction.oncomplete = () => {
+        this.revisions.set(id, revision);
+        resolve();
+      };
+      transaction.onabort = () =>
+        reject(transaction.error ?? new Error('Analysis draft changed in another tab'));
+    });
+  }
+
+  async merge(): Promise<TreeNode | undefined> {
+    if (this.noop || !this.hasIndexedDb) return;
+    const id = this.id;
+    const tree = this.ctrl.tree;
+    try {
+      const [collapsed, moves] = await Promise.all([
+        this.collapseDb().then(db => db.getOpt(id)),
+        this.ctrl.study ? undefined : this.moveDb().then(db => db.getOpt(id)),
+      ]);
+      if (tree !== this.ctrl.tree || id !== this.id) return;
+      if (!this.ctrl.study) this.revisions.set(id, moves?.revision);
+      this.originalMetadata = this.ctrl.synthetic ? undefined : { ...tree.root.metadata };
+      this.originalGlyphs = undefined;
+      if (!this.ctrl.synthetic && !this.ctrl.study) {
+        const glyphs: Record<string, number[]> = {};
+        treeOps.updateAll(tree.root, node => {
+          if (node.glyphs?.length) glyphs[node.path] = node.glyphs.map(g => g.id);
+        });
+        this.originalGlyphs = glyphs;
+      }
+      let restored: TreeNode | undefined;
+      this.migratedActivePath = undefined;
+      if (moves?.root && moves.root.fen === tree.root.fen && moves.root.ruleset === tree.root.ruleset) {
+        const saved = completeNode(moves.root);
+        if (!this.edited.has(tree.root)) {
+          restored = this.ctrl.synthetic
+            ? saved
+            : restoreReplayDraft(
+                tree.root,
+                saved,
+                moves.originalMetadata,
+                moves.gamePath === this.ctrl.gamePath ? moves.gamePath : undefined,
+                moves.originalGlyphs,
+              );
+          this.migratedActivePath = moves.activePath;
+        } else treeOps.mergeBranches(tree.root, saved);
+        this.edited.add(restored ?? tree.root);
+      }
+      const root = restored ?? tree.root;
+      if (collapsed) {
+        const paths = new Set(collapsed);
+        treeOps.updateAll(root, node => {
+          node.collapsed = paths.has(node.path);
+        });
+      } else this.collapseDefault(root);
+      return restored;
+    } catch (e) {
+      console.log('IDB error.', e);
+      return undefined;
+    }
+  }
+
+  consumeMigratedPath(): TreePath | undefined {
+    const path = this.migratedActivePath;
+    this.migratedActivePath = undefined;
+    return path;
+  }
+
   get movesDirty(): boolean {
-    return this.cache.movesDirty;
+    return this.edited.has(this.ctrl.tree.root);
+  }
+
+  get storageId(): string {
+    return this.id;
+  }
+
+  get canAutoSave(): boolean {
+    return !this.noop && !this.saveFailed && this.hasIndexedDb;
+  }
+
+  private reportSaveFailure(error?: unknown): void {
+    if (this.saveFailed) return;
+    this.saveFailed = true;
+    site.announce({ msg: i18n.study.localAnalysisFailed });
+    if (error) console.warn('Could not store the local analysis draft', error);
+    this.ctrl.redraw();
+  }
+
+  private get hasIndexedDb(): boolean {
+    try {
+      return typeof window !== 'undefined' && Boolean(window.indexedDB);
+    } catch {
+      return false;
+    }
   }
 
   private get id(): string {
-    return this.ctrl.study?.data.chapter.id ?? this.ctrl.data.game.id;
+    if (this.ctrl.study) return this.ctrl.study.data.chapter.id;
+    if (!this.ctrl.synthetic) return replayDraftId(this.ctrl.data.game.id, this.ctrl.draftName);
+    const { ruleset, fen } = this.ctrl.tree.root;
+    return syntheticDraftId(this.ctrl.variantKey, ruleset, fen, this.ctrl.draftName);
   }
 
   private get noop(): boolean {
-    return this.id === 'synthetic';
-  }
-
-  private get cache() {
-    if (this.cacheMap.has(this.id)) return this.cacheMap.get(this.id)!;
-    const state: State = { movesDirty: false };
-    this.cacheMap.set(this.id, state);
-    return state;
+    return this.ctrl.isEmbed || (this.ctrl.synthetic && Boolean(this.ctrl.opts.inlinePgn));
   }
 
   private async saveCollapsed() {
-    return this.collapseDb().then(db => db.put(this.id, this.getCollapsed()));
+    if (this.noop || !this.hasIndexedDb) return;
+    const id = this.id;
+    const paths = this.getCollapsed();
+    try {
+      await (await this.collapseDb()).put(id, paths);
+    } catch (error) {
+      console.warn('Could not store collapsed analysis branches', error);
+    }
   }
 
   private isCollapsible(node: TreeNodeLite, isMainline: boolean): boolean {
     const [first, second, third] = node.children.filter(
       n => this.ctrl.settings.showStaticAnalysis || !n.comp,
     );
+    if (this.isWorkspaceEditor) return Boolean(first?.forceVariation || second);
     return Boolean(
       first?.forceVariation ||
       third ||
@@ -178,7 +325,8 @@ export class IdbTree {
     return collapsedPaths;
   }
 
-  private collapseDefault() {
+  private collapseDefault(root: TreeNodeLite) {
+    if (!this.ctrl.settings.disclosureMode) return;
     const depthThreshold = 1;
 
     const traverse = (node: TreeNodeLite, depth: number) => {
@@ -187,7 +335,7 @@ export class IdbTree {
       }
       node.children.forEach((n, i) => traverse(n, depth + (i === 0 ? 0 : 1)));
     };
-    traverse(this.ctrl.tree.root, 0);
+    traverse(root, 0);
   }
 
   private familyOf(path: TreePath): [TreePath, TreeNodeLite[]] {
@@ -200,5 +348,3 @@ export class IdbTree {
     ];
   }
 }
-
-type State = { movesDirty: boolean };

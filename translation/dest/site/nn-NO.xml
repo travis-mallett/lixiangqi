@@ -338,7 +338,6 @@
   <string name="subject">Emne</string>
   <string name="send">Send</string>
   <string name="incrementInSeconds">Tilleggstid i sekund</string>
-  <string name="freeOnlineChess">Fritt tilgjengeleg nettsjakk</string>
   <plurals name="nbRated">
     <item quantity="one">%s rangert</item>
     <item quantity="other">%s rangerte</item>
@@ -425,7 +424,6 @@
   <string name="mustBeInTeam">Du må vera medlem av lag %s</string>
   <string name="youAreNotInTeam">Du er ikkje med i lag %s</string>
   <string name="backToGame">Attende til partiet</string>
-  <string name="siteDescription">Fritt tilgjengeleg nettsjakk. Spel sjakk på ei rein nettside utan registrering, reklame eller programtillegg. Spel sjakk mot datamaskin, vener eller tilfeldige motspelarar.</string>
   <string name="xJoinedTeamY">%1$s blei med i laget %2$s</string>
   <string name="xCreatedTeamY">%1$s oppretta lag %2$s</string>
   <string name="startedStreaming">starta å strøyma</string>

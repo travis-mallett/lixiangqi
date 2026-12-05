@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="xiangqiNotation">Ký hiệu cờ tướng</string>
+  <string name="notationTrainer">Luyện ghi biên bản</string>
+  <string name="xiangqiNotationTraining">Luyện ký hiệu cờ tướng</string>
+  <string name="averageScoreFromRedX">Điểm trung bình từ phía Đỏ: %s</string>
+  <string name="averageScoreFromBlackX">Điểm trung bình từ phía Đen: %s</string>
+  <string name="averageScoreFromBothX">Điểm trung bình từ cả hai phía: %s</string>
+  <string name="notationIntroduction">Ký hiệu nước đi được dùng để ghi lại, nghiên cứu và thảo luận các ván cờ tướng.</string>
+  <string name="notationStructure">Ký hiệu nước đi cho biết quân cờ, lộ xuất phát hoặc thứ tự của quân, hướng đi và đích đến.</string>
+  <string name="moveFromNotationExplanation">Ở chế độ Đi theo ký hiệu, hãy thực hiện nước đi được ghi trên bàn cờ.</string>
+  <string name="writeNotationExplanation">Ở chế độ Ghi nước đi, hãy viết ký hiệu cho nước vừa đi trên bàn cờ.</string>
+  <string name="youHaveThirtySeconds">Hãy giải càng nhiều bài càng tốt trong 30 giây.</string>
+  <string name="goAsLongAsYouWant">Luyện tập không giới hạn thời gian.</string>
+  <string name="startTraining">Bắt đầu luyện tập</string>
+  <string name="moveFromNotation">Đi theo ký hiệu</string>
+  <string name="writeNotation">Ghi nước đi</string>
+  <string name="trainingMode">Chế độ luyện tập</string>
+  <string name="notationSystem">Hệ ký hiệu</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Ký hiệu chữ Hán (炮二平五)</string>
+  <string name="playThisMove">Thực hiện nước đi này</string>
+  <string name="nameTheMove">Nước nào vừa được đi?</string>
+  <string name="yourNotation">Ký hiệu của bạn</string>
+  <string name="checkAnswer">Kiểm tra</string>
+  <string name="boardPerspective">Góc nhìn bàn cờ</string>
+  <string name="showBoardCoordinates">Hiện tọa độ bàn cờ</string>
+  <string name="sideToMove">Bên tới lượt</string>
+  <string name="red">Đỏ</string>
+  <string name="black">Đen</string>
+  <string name="redSide">Phía Đỏ</string>
+  <string name="blackSide">Phía Đen</string>
+  <string name="both">Cả hai</string>
+  <string name="practiceTime">Thời gian luyện tập</string>
+  <string name="notationBoard">Bàn cờ luyện ký hiệu cờ tướng</string>
+</resources>

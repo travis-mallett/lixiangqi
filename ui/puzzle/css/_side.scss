@@ -1,4 +1,9 @@
 .puzzle__side {
+  select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   &__metas {
     @extend %box-neat-force;
 
@@ -14,7 +19,13 @@
     }
 
     .infos {
-      @extend %flex-center-nowrap, %nowrap-hidden;
+      @extend %flex-center-nowrap;
+
+      overflow-wrap: anywhere;
+
+      > div {
+        min-width: 0;
+      }
 
       &__angle-img {
         height: 3.5rem;
@@ -36,6 +47,10 @@
       .players {
         margin-top: 0.3rem;
         font-size: 90%;
+
+        .user-link {
+          white-space: normal;
+        }
       }
     }
   }
@@ -213,6 +228,11 @@
     background: $c-bg-box;
     padding: max(2vmin, 12px);
     font-size: 0.9em;
+
+    h1 {
+      margin: 0;
+      font: inherit;
+    }
 
     & > p:last-child {
       margin-bottom: 0;

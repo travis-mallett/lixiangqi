@@ -17,7 +17,6 @@ final class Env(
     teamEnv: lila.team.Env,
     puzzleEnv: lila.puzzle.Env,
     studyEnv: lila.study.Env,
-    gameSearch: lila.gameSearch.GameSearchApi,
     coachEnv: lila.coach.Env,
     planEnv: lila.plan.Env,
     gameEnv: lila.game.Env,

@@ -19,13 +19,12 @@ object preload:
         div(id := "home-match-panel")(
           a(
             cls := s"lobby__feature-card lobby__feature-card--evaluation${ctx.isAnon.so(" lobby__feature-card--anonymous")}",
-            href := routes.Round.matchmaking(pool.id.value)
+            href := s"/#pool/${pool.id.value}"
           )(
             span(cls := "lobby__feature-card__content")(
               span(cls := "lobby__feature-card__divider", aria.hidden := "true"),
               span(cls := "lobby__feature-card__body")(
                 span(cls := "lobby__feature-card__heading")(
-                  span(cls := "lobby__label-zh")(trans.site.chessPerformanceEvaluationChinese()),
                   span(cls := "lobby__label-en")(trans.site.playRatedXiangqi())
                 ),
                 span(cls := "lobby__feature-card__meta")(

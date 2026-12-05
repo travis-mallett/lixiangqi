@@ -47,7 +47,7 @@ final class JoinerTest extends munit.FunSuite:
     import lila.core.game.RankedGame
     import lila.core.rank.RankTrackId
     import lila.core.user.*
-    for variant <- lila.xiangqi.GameVariant.values.filter(_.playerCount == 2) do
+    for variant <- lila.xiangqi.VariantPolicy.main do
       val track = RankTrackId.of(variant)
       val policy = lila.rating.RankPolicy(track)
       def player(name: String) = WithPerf(
@@ -162,6 +162,8 @@ final class JoinerTest extends munit.FunSuite:
       GameVariant.Jieqi -> Set(Ruleset.Jieqi),
       GameVariant.Banqi -> Set(Ruleset.Banqi),
       GameVariant.MiniXiangqi -> Set(Ruleset.MiniXiangqi),
+      GameVariant.Janggi -> Set(Ruleset.Janggi),
+      GameVariant.Jungle -> Set(Ruleset.Jungle),
       GameVariant.Manchu -> Set(Ruleset.Manchu)
     )
     for

@@ -52,7 +52,7 @@ class GamesInPlayTest extends munit.FunSuite:
           assertEquals(nativeCount(postal), variants.size)
 
           val now = nowInstant
-          val seats = Vector(alice, bob, UserId("charlie")).map(u => Seat(Some(u), None, None))
+          val seats = Vector(alice, bob, UserId("charlie")).map(u => Seat(Some(u), None))
           val realtime = KingdomGame(
             GameId("three001"),
             seats,
@@ -66,12 +66,17 @@ class GamesInPlayTest extends munit.FunSuite:
             realtime.copy(id = id, clock = ClockState.start(config, now.toEpochMilli))
           val correspondence = timed(postal, ClockConfig(0, 0, days = Some(3)))
           val afterElimination = correspondence.resign(alice, now.toEpochMilli).toOption.get
-          List(
-            realtime,
-            timed(GameId("incr0001"), ClockConfig(0, 0, incrementSeconds = Some(2))),
-            correspondence,
-            timed(unlimited, ClockConfig(0, 0))
-          ).foreach(g => await(kingdoms.insert(g)))
+          await(kingdoms.insert(correspondence))
+          await(kingdoms.insert(timed(unlimited, ClockConfig(0, 0))))
+          assert(!await(kingdoms.playingLive(alice)))
+          val incrementOnly = timed(GameId("incr0001"), ClockConfig(0, 0, incrementSeconds = Some(2)))
+          await(kingdoms.insert(incrementOnly))
+          assert(await(kingdoms.playingLive(alice)))
+          await(kingdoms.coll.delete.one($id(incrementOnly.id)))
+          await(kingdoms.insert(realtime))
+          assert(await(kingdoms.playingLive(alice)))
+          assert(!await(kingdoms.playingLive(UserId("spectator"))))
+          await(kingdoms.insert(incrementOnly))
           def kingdomCount(boards: (GameId, UserId)*) = await(kingdoms.countInPlay(boards.toSet))
           assertEquals(kingdomCount(), 2)
           assertEquals(kingdomCount(postal -> UserId("spectator")), 2)

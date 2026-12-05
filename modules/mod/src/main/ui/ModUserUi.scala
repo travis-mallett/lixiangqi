@@ -253,7 +253,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
         postForm(cls := "fide-title", action := routes.Mod.setTitle(u.username))(
           form3.select(
             lila.user.UserForm.title.fill(u.title)("title"),
-            chess.PlayerTitle.acronyms.map(t => t -> t.value),
+            lila.core.AccountTitle.acronyms.map(t => t -> t.value),
             "No title".some
           )
         )
@@ -463,7 +463,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
                         playerUsername(
                           p.opponent.light,
                           p.opponent.userId.flatMap(lightUserSync),
-                          banqi = p.game.isBanqi
+                          variant = p.game.nativeVariant
                         )
                 ),
                 td(

@@ -57,10 +57,20 @@ $top-height: 3.2rem;
     }
 
     .new-study,
-    .mselect {
+    .mselect,
+    .study-variant-filter {
       height: $top-height;
       margin-inline-start: 1rem;
       white-space: nowrap;
+    }
+
+    .study-variant-filter {
+      flex: 0 1 auto;
+
+      .variant-picker,
+      .variant-picker__button {
+        height: 100%;
+      }
     }
 
     .mselect__label {

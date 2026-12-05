@@ -1,6 +1,5 @@
 import { h, type VNode } from 'snabbdom';
 
-import { hookMobileMousedown } from 'lib/device';
 import { userLinkData } from 'lib/view/userLink';
 
 import type MsgCtrl from '@/ctrl';
@@ -21,9 +20,10 @@ export default function renderConvo(ctrl: MsgCtrl, convo: Convo): VNode {
     h('div.msg-app__convo__head', [
       h('div.msg-app__convo__head__left', [
         h(
-          'span.msg-app__convo__head__back',
+          'button.msg-app__convo__head__back',
           {
-            hook: hookMobileMousedown(ctrl.showSide),
+            attrs: { type: 'button', 'aria-label': i18n.inbox.chats },
+            on: { click: ctrl.showSide },
           },
           [glyph('prev')],
         ),
@@ -86,12 +86,12 @@ export default function renderConvo(ctrl: MsgCtrl, convo: Convo): VNode {
     renderMsgs(ctrl, convo),
     h('div.msg-app__convo__reply', [
       convo.relations.out === false || convo.relations.in === false
-        ? blocked('This conversation is blocked.')
+        ? blocked(i18n.inbox.blockedConversation)
         : ctrl.data.me.bot
-          ? blocked('Bot accounts cannot send nor receive messages.')
+          ? blocked(i18n.inbox.botMessagingUnavailable)
           : convo.postable
             ? renderInteract(ctrl, user)
-            : blocked(`${user.name} doesn't accept new messages.`),
+            : blocked(i18n.inbox.playerNotAcceptingMessages(user.name)),
     ]),
   ]);
 }

@@ -18,7 +18,6 @@ case class PoolConfig(
   else PoolConfig.toId(clock, moveTimeLimit)
   def jieqi = rankTrack.contains(RankTrackId.jieqi)
   def ranked = rankTrack.isDefined
-  def acceptsLobbyHooks = gameVariant == lila.xiangqi.GameVariant.Xiangqi
 
 object PoolConfig:
 

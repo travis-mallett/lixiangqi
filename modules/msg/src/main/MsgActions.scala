@@ -57,18 +57,30 @@ final class MsgActions(
             groups.source(tid, id).map(Some(_)).recover { case _: MsgActionError => None }
           else api.withVisibleMedia(msg, me, contact).map(Some(_))
 
-  def history(chat: String, query: String, files: Boolean, before: Option[Long], cursor: String)(using
+  def history(
+      chat: String,
+      query: String,
+      files: Boolean,
+      before: Option[Long],
+      cursor: String,
+      around: Option[String] = None
+  )(using
       me: Me
   ): Fu[JsObject] =
     val term = query.trim
-    if term.length > 200 || (!files && term.isEmpty) then fuccess(Json.obj("msgs" -> Json.arr()))
+    if term.length > 200 || around.exists(id =>
+        id.isEmpty || id.length > 100
+      ) || (around.isEmpty && !files && term.isEmpty)
+    then fuccess(Json.obj("msgs" -> Json.arr()))
     else
       limit(me.userId, fail[JsObject]("limited")):
-        val search = if files then $doc("attachments.0".$exists(true))
-        else $doc("text" -> BSONRegex(java.util.regex.Pattern.quote(term), "i"))
-        val filter = search ++ $doc("deletedAt".$exists(false)) ++ before.so: stamp =>
-          val at = millisToInstant(stamp)
-          $or($doc("date".$lt(at)), $doc("date" -> at, "_id".$lt(cursor)))
+        val search = around.fold(
+          if files then $doc("attachments.0".$exists(true))
+          else $doc("text" -> BSONRegex(java.util.regex.Pattern.quote(term), "i"))
+        )(id => $id(id))
+        val filter = search ++ $doc("deletedAt".$exists(false)) ++ InboxCursor
+          .from(before, Some(cursor))
+          .so(_.filter("date"))
         val result = if chat == GlobalChat.id then globalChat.matching(filter)
         else if MsgGroups.validId(chat) then groups.matching(chat, filter)
         else
@@ -89,11 +101,13 @@ final class MsgActions(
               if m.attachments.isEmpty || allowed.contains(m.user) then m else m.copy(attachments = Nil)
             )
           yield rows -> Option.when(docs.size > 50)(page.last.date.toEpochMilli -> page.last.id)
-        result.map: (rows, next) =>
-          Json.obj(
-            "msgs" -> rows.filter(m => !files || m.attachments.nonEmpty).map(json.renderMsg),
-            "next" -> next.map((t, id) => Json.obj("before" -> t, "id" -> id))
-          )
+        for
+          (rows, next) <- result
+          render <- json.timeline(rows)
+        yield Json.obj(
+          "msgs" -> rows.filter(m => !files || m.attachments.nonEmpty).map(render),
+          "next" -> next.map((t, id) => Json.obj("before" -> t, "id" -> id))
+        )
 
   def canReadAttachment(author: UserId, recipient: UserId, parent: String, handle: String)(using me: Me) =
     store.canReadAttachment(me, author, recipient, parent, handle)(api.mediaAllowed(author, recipient))
@@ -190,11 +204,12 @@ final class MsgActions(
           val threads = tx.collection(colls.thread.name)
           val txStore = MsgStore(msgs, threads)
           for
+            _ <- txStore.bindLegacy(me, contact, List(old.date))
             _ <- txStore.remove(txStore.visible(me, contact), old)
             _ <- List("lastMsg", "maskWith").sequentiallyVoid: field =>
               threads.update
                 .one(
-                  $id(thread) ++ $doc(s"$field.user" -> old.user, s"$field.date" -> old.date),
+                  $id(thread) ++ $doc(s"$field.id" -> old.id),
                   $set(field -> Msg.Last("", old.user, old.date, read = true))
                 )
                 .void
@@ -229,6 +244,9 @@ final class MsgActions(
       for
         old <- message(contact, id)
         _ <- if old.revision != revision then fail[Unit]("conflict") else funit
+        _ <- Set("edit", "deleteMe", "deleteEveryone")(action).so(
+          store.bindLegacy(me, contact, List(old.date))
+        )
         requested = attachmentIds.getOrElse(old.attachments)
         next <- change(
           contact,
@@ -263,19 +281,20 @@ final class MsgActions(
         otherVisible <- colls.msg.exists($id(id) ++ store.visible(contact, me))
         _ <- if action == "pin" && value == "true" then trimPins(contact) else funit
         visible <- api.withVisibleMedia(next, me, contact)
+        rendered <- json.timelineMsg(visible)
       yield
         if action == "deleteMe" then emit(me, "msgRemoved", Json.obj("user" -> contact, "id" -> id))
         else
           emit(
             me,
             "msgChanged",
-            Json.obj("user" -> contact, "msg" -> json.renderMsg(visible), "kind" -> "update")
+            Json.obj("user" -> contact, "msg" -> rendered, "kind" -> "update")
           )
           if otherVisible then
             emit(
               contact,
               "msgChanged",
-              Json.obj("user" -> me.userId, "msg" -> json.renderMsg(visible), "kind" -> "update")
+              Json.obj("user" -> me.userId, "msg" -> rendered, "kind" -> "update")
             )
         visible
 
@@ -371,6 +390,7 @@ final class MsgActions(
                     .flatMapz: next =>
                       api
                         .withVisibleMedia(next, me, contact)
+                        .flatMap(json.timelineMsg)
                         .flatMap: payload =>
                           List(me.userId, contact).sequentiallyVoid: user =>
                             colls.msg
@@ -382,7 +402,7 @@ final class MsgActions(
                                     "msgChanged",
                                     Json.obj(
                                       "user" -> (if user.is(me) then contact else me.userId),
-                                      "msg" -> json.renderMsg(payload),
+                                      "msg" -> payload,
                                       "kind" -> "update"
                                     )
                                   )
@@ -416,7 +436,7 @@ final class MsgActions(
       colls.thread.update
         .one(
           $id(MsgThread.id(me, contact)) ++
-            $doc(s"$field.user" -> old.user, s"$field.date" -> old.date),
+            $doc(s"$field.id" -> old.id),
           $set(
             $doc(s"$field.text" -> next.asLast.text, s"$field.deleted" -> next.deletedAt.isDefined) ++
               (if next.deletedAt.isDefined then $doc(s"$field.read" -> true) else $empty)
@@ -430,7 +450,7 @@ final class MsgActions(
       colls.thread.update
         .one(
           $id(MsgThread.id(me, contact)) ++
-            $doc("lastMsg.user" -> contact, "lastMsg.date" -> msg.date),
+            $doc("lastMsg.id" -> msg.id),
           $set("lastMsg.read" -> true)
         )
         .flatMap: result =>

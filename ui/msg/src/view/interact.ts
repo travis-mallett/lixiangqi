@@ -22,7 +22,7 @@ function fitComposer(input: HTMLTextAreaElement) {
 export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
   const context = ctrl.editing ?? ctrl.replyTo;
   const boards = ctrl.editing ? undefined : ctrl.boards;
-  const mention = ctrl.data.convo?.members && /(?:^|\s)@([\p{L}\p{N}_-]*)$/u.exec(ctrl.draft);
+  const mentions = ctrl.mentions;
   return h('div.msg-composer', [
     boards && (boards.entries.length || boards.fileError) ? boardDrafts(boards, ctrl.redraw) : undefined,
     ctrl.submissionError ? h('p.msg-error', { attrs: { role: 'alert' } }, ctrl.submissionError) : undefined,
@@ -49,33 +49,7 @@ export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
           ctrl.redraw();
         }),
       ]),
-    mention
-      ? h(
-          'div.msg-mentions',
-          (ctrl.data.convo?.members ?? [])
-            .filter(
-              u => u.id !== ctrl.data.me.id && u.name.toLowerCase().startsWith(mention[1].toLowerCase()),
-            )
-            .map(u =>
-              h(
-                'button',
-                {
-                  attrs: { 'aria-label': '@' + u.name },
-                  on: {
-                    mousedown: e => e.preventDefault(),
-                    click: () => {
-                      ctrl.updateDraft(
-                        ctrl.draft.slice(0, ctrl.draft.length - mention[1].length) + u.name + ' ',
-                      );
-                      document.querySelector<HTMLTextAreaElement>('.msg-composer textarea')?.focus();
-                    },
-                  },
-                },
-                ['@', playerName(u)],
-              ),
-            ),
-        )
-      : undefined,
+    mentions.view(),
     h(
       'form.msg-app__convo__post',
       {
@@ -110,6 +84,8 @@ export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
         h('div.msg-app__convo__post__input', [
           h('textarea.msg-app__convo__post__text', {
             attrs: {
+              ...mentions.aria,
+              ...(ctrl.data.convo?.user.group ? { 'aria-autocomplete': 'list' } : {}),
               rows: 1,
               maxlength: 8000,
               enterkeyhint: 'send',
@@ -137,6 +113,7 @@ export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
               },
               destroy(vnode) {
                 composerWidths.get(vnode.elm as HTMLTextAreaElement)?.disconnect();
+                mentions.reset();
               },
             },
             on: {
@@ -149,11 +126,19 @@ export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
               },
               input: e => {
                 const el = e.target as HTMLTextAreaElement;
+                mentions.update(el, false);
                 ctrl.updateDraft(el.value);
                 fitComposer(el);
               },
+              click: e => mentions.update(e.currentTarget as HTMLTextAreaElement),
+              keyup: (e: KeyboardEvent) => {
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key))
+                  mentions.update(e.currentTarget as HTMLTextAreaElement);
+              },
               keydown: (e: KeyboardEvent) => {
+                if (mentions.keydown(e)) return;
                 if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                  mentions.close();
                   e.preventDefault();
                   void ctrl.post(ctrl.draft);
                 }
@@ -162,7 +147,10 @@ export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
                   ctrl.redraw();
                 }
               },
-              blur: ctrl.stopTyping,
+              blur: () => {
+                mentions.close();
+                ctrl.stopTyping();
+              },
             },
           }),
         ]),

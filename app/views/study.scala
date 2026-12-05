@@ -7,7 +7,7 @@ import play.api.data.Form
 import lila.app.UiEnv.{ *, given }
 import lila.common.Json.given
 import lila.core.socket.SocketVersion
-import lila.core.study.IdName
+import lila.study.Study.Destination
 
 lazy val bits = lila.study.ui.StudyBits(helpers)
 lazy val ui = lila.study.ui.StudyUi(helpers)
@@ -49,8 +49,8 @@ def clone(s: lila.study.Study)(using Context) =
 
 def create(
     data: lila.study.StudyForm.importGame.Data,
-    owner: List[(IdName, Int)],
-    contrib: List[(IdName, Int)],
+    owner: List[Destination],
+    contrib: List[Destination],
     backUrl: Option[String]
 )(using Context) =
   views.site

@@ -21,12 +21,31 @@ case class MsgThread(
 
   def delBy(userId: UserId) = del.exists(_ contains userId)
 
+  def visibleLast(user: UserId): Msg.Last =
+    preview.getOrElse(user.value, if maskFor.contains(user) then maskWith.getOrElse(lastMsg) else lastMsg)
+
   def isPriority =
     !lastMsg.read && {
       user1 == UserId.lichess || user2 == UserId.lichess
     }
 
 object MsgThread:
+
+  /** Match the same personal preview, team mask and fallback that MsgJson renders. */
+  private[msg] def unreadFor(user: UserId): lila.db.dsl.Bdoc =
+    import lila.db.dsl.{ *, given }
+    val personal = s"preview.$user"
+    def unread(field: String) = $doc(
+      s"$field.read" -> false,
+      s"$field.deleted".$ne(true),
+      s"$field.user".$ne(user)
+    )
+    $or(
+      unread(personal),
+      $doc(personal.$exists(false), "maskFor" -> user) ++ unread("maskWith"),
+      $doc(personal.$exists(false)) ++ unread("lastMsg") ++
+        $or($doc("maskFor".$ne(user)), $doc("maskWith.user".$exists(false)))
+    )
 
   opaque type Id = String
   object Id extends OpaqueString[Id]

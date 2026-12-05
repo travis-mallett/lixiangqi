@@ -150,7 +150,7 @@ class MoveWork:
         if value.get("version") != 2 or value.get("type") != "move":
             raise ValueError("Unsupported AI move work version")
         position = value.get("position")
-        if not isinstance(position, dict) or position.get("variant") not in {"xiangqi", "jieqi", "minixiangqi", "manchu"}:
+        if not isinstance(position, dict) or position.get("variant") not in {"xiangqi", "jieqi", "minixiangqi", "manchu", "janggi", "jungle"}:
             raise ValueError("Unsupported AI move position")
         variant = position["variant"]
         observation = position.get("observation")
@@ -173,7 +173,7 @@ class MoveWork:
         if bot_profile is not None and (not valid_profile(bot_profile) or ruleset is None):
             raise ValueError("Invalid Kids bot profile")
         if ruleset is not None:
-            if ruleset not in {"tiantian-v1", "unrestricted-v1", "jieqi-v1", "minixiangqi-v1", "manchu-v1"}:
+            if ruleset not in {"tiantian-v1", "unrestricted-v1", "jieqi-v1", "minixiangqi-v1", "manchu-v1", "janggi-v1", "jungle-v1"}:
                 raise ValueError("Unsupported AI ruleset")
             if not isinstance(legal_moves, list) or not legal_moves or not all(
                 isinstance(move, str) and re.fullmatch(r"[a-i](?:10|[1-9])[a-i](?:10|[1-9])", move)
@@ -198,6 +198,18 @@ class MoveWork:
             for move in moves
         ):
             raise ValueError("Invalid AI move history")
+        if variant == "jungle":
+            fields = initial_fen.split()
+            ranks = fields[0].split("/")
+            if (ruleset != "jungle-v1" or bot_profile is not None or len(fields) != 6
+                or fields[1] not in {"w", "b"} or fields[2:4] != ["jungle", "-"]
+                or not fields[4].isdigit() or int(fields[4]) > 100 or not fields[5].isdigit() or int(fields[5]) < 1
+                or len(ranks) != 9 or any(not re.fullmatch(r"[rcdwptleRCDWPTLE1-7]+", rank)
+                    or sum(int(c) if c.isdigit() else 1 for c in rank) != 7 for rank in ranks)
+                or not all(re.fullmatch(r"[a-g][1-9][a-g][1-9]", m) for m in moves + (legal_moves or []))):
+                raise ValueError("Invalid Jungle Chess position")
+        elif ruleset == "jungle-v1":
+            raise ValueError("Jungle rules require the Jungle Chess variant")
         if variant == "minixiangqi":
             from .fairy_xiangqi import strength
             strength(level)
@@ -209,18 +221,18 @@ class MoveWork:
                 raise ValueError("Invalid Mini Xiangqi position")
         elif ruleset == "minixiangqi-v1":
             raise ValueError("Mini Xiangqi rules require the Mini Xiangqi variant")
-        if variant == "manchu":
+        if variant in {"manchu", "janggi"}:
             from .fairy_xiangqi import strength
             strength(level)
             fields = initial_fen.split()
             ranks = fields[0].split("/")
-            if ruleset != "manchu-v1" or bot_profile is not None or len(fields) != 6 or len(ranks) != 10 or any(
+            if ruleset != f"{variant}-v1" or bot_profile is not None or len(fields) != 6 or len(ranks) != 10 or any(
                 not re.fullmatch(r"[rnbakcmpRNBAKCMP1-9]+", rank)
                 or sum(int(c) if c.isdigit() else 1 for c in rank) != 9 for rank in ranks
-            ) or fields[2] != "m":
-                raise ValueError("Invalid Manchu+ position")
-        elif ruleset == "manchu-v1":
-            raise ValueError("Manchu+ rules require the Manchu+ variant")
+            ) or fields[2] != ("m" if variant == "manchu" else "janggi") or (variant == "janggi" and "m" in fields[0].lower()):
+                raise ValueError(f"Invalid {variant} position")
+        elif ruleset in {"manchu-v1", "janggi-v1"}:
+            raise ValueError("Fairy rules require the matching variant")
         work = cls(
             game_id=game_id,
             level=level,
@@ -260,6 +272,7 @@ class MoveWork:
 class PikafishMoveEngine:
     """Minimal persistent UCI client for the Fishnet move-work boundary."""
 
+    HASH_MB = 128
     STARTUP_TIMEOUT_SECONDS = 8
     READY_TIMEOUT_SECONDS = 5
     LEGAL_MOVES_TIMEOUT_SECONDS = 10
@@ -490,7 +503,7 @@ class PikafishMoveEngine:
         self._send("uci")
         self._read_until("uciok", timeout=self.STARTUP_TIMEOUT_SECONDS)
         self._send("setoption name Threads value 1")
-        self._send("setoption name Hash value 128")
+        self._send(f"setoption name Hash value {self.HASH_MB}")
         self._send("setoption name nodestime value 0")
         self._send("setoption name MultiPV value 1")
 
@@ -569,7 +582,9 @@ class AiWorker:
         from .jieqi import JieqiMoveEngine
         self.jieqi_engine = JieqiMoveEngine()
         from .fairy_xiangqi import FairyXiangqiMoveEngine
-        self.fairy_engines = {variant: FairyXiangqiMoveEngine(variant) for variant in ("minixiangqi", "manchu")}
+        from .junglefish import JungleFishMoveEngine
+        self.variant_engines = {variant: FairyXiangqiMoveEngine(variant) for variant in ("minixiangqi", "manchu", "janggi")}
+        self.variant_engines["jungle"] = JungleFishMoveEngine()
 
     def run(self) -> None:
         """Stay available across Redis restarts and transient network failures.
@@ -623,7 +638,7 @@ class AiWorker:
         finally:
             self.engine.close()
             self.jieqi_engine.close()
-            for engine in self.fairy_engines.values():
+            for engine in self.variant_engines.values():
                 engine.close()
 
     def _process(self, payload: str, *, v2: bool = False) -> None:
@@ -699,9 +714,12 @@ class AiWorker:
         if work.variant == "jieqi":
             from .jieqi import strength
             return self.jieqi_engine.best_move(work, strength(work.level))
-        if work.variant in {"minixiangqi", "manchu"}:
+        if work.variant == "jungle":
+            from .junglefish import strength
+            return self.variant_engines["jungle"].best_move(work, strength(work.level))
+        if work.variant in {"minixiangqi", "manchu", "janggi"}:
             from .fairy_xiangqi import strength
-            return self.fairy_engines[work.variant].best_move(work, strength(work.level))
+            return self.variant_engines[work.variant].best_move(work, strength(work.level))
         profile = self._profile(work.level)
         book_move = choose_opening_move(
             work,

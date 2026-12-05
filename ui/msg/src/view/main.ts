@@ -13,6 +13,18 @@ export default function (ctrl: MsgCtrl): VNode {
       ? renderConvo(ctrl, ctrl.data.convo)
       : ctrl.loading
         ? h('div.msg-app__convo', { key: ':' }, [h('div.msg-app__convo__head'), spinner()])
-        : h('div.msg-empty', ctrl.error ? i18n.inbox.error : i18n.inbox.empty),
+        : ctrl.failedOpen
+          ? h('div.msg-app__convo.msg-load-failure', [
+              h('p', { attrs: { role: 'alert' } }, i18n.inbox.error),
+              h('div', [
+                h('button.button.button-empty', { on: { click: ctrl.showSide } }, i18n.inbox.chats),
+                h(
+                  'button.button',
+                  { on: { click: () => void ctrl.openConvo(ctrl.failedOpen!) } },
+                  i18n.inbox.retry,
+                ),
+              ]),
+            ])
+          : h('div.msg-empty', ctrl.error ? i18n.inbox.error : i18n.inbox.empty),
   ]);
 }

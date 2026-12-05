@@ -5,7 +5,7 @@ import BuildSettings.*
 import Dependencies.*
 import org.scalajs.linker.interface.ModuleKind
 
-lazy val threeKingdomsBrowser = taskKey[Unit]("Build the shared Three Kingdoms rules and browser engine")
+lazy val threeKingdomsBrowser = taskKey[Unit]("Build the shared Three Kingdoms browser rules")
 
 lazy val threeKingdomsCore = Project("threeKingdomsCore", file("modules/threeKingdomsCore"))
   .settings(buildSettings, srcMain)
@@ -140,10 +140,10 @@ lazy val modules = Seq(
   notifyModule, clas, perfStat, timeline,
   setup, video, playerDirectory, title, push,
   // and then the smaller ones
-  pool, lobby, relation, tv, notation, traffic, feed, history, recap,
+  pool, lobby, relation, tv, notation, openingTrainer, traffic, feed, history, recap,
   shutup, appeal, irc, explorer, learn, event, coach,
   evalCache, irwin, bot, racer, cms, i18n,
-  socket, bookmark, studySearch, gameSearch, forumSearch, teamSearch, irc
+  socket, bookmark, studySearch, gameSearch, forumSearch, irc
 )
 
 lazy val moduleRefs = modules map projectToRef
@@ -252,6 +252,11 @@ lazy val notation = module("notation",
   macwire.bundle
 )
 
+lazy val openingTrainer = module("openingTrainer",
+  Seq(memo, xiangqi, coreI18n),
+  tests.bundle
+)
+
 lazy val feed = module("feed",
   Seq(memo, ui),
   Seq()
@@ -318,7 +323,7 @@ lazy val game = module("game",
 )
 
 lazy val gameSearch = module("gameSearch",
-  Seq(search, ui),
+  Seq(game, ui),
   tests.bundle
 )
 
@@ -430,7 +435,7 @@ lazy val playerDirectory = module("playerDirectory",
 
 lazy val title = module("title",
   Seq(memo, ui),
-  Seq()
+  tests.bundle
 )
 
 lazy val study = module("study",
@@ -515,11 +520,6 @@ lazy val team = module("team",
   Seq()
 )
 
-lazy val teamSearch = module("teamSearch",
-  Seq(search),
-  Seq()
-)
-
 lazy val clas = module("clas",
   Seq(user, puzzle),
   Seq(bloomFilter)
@@ -569,6 +569,7 @@ lazy val ui = module("ui",
   Seq(core, coreI18n),
   Seq()
 ).enablePlugins(RoutesCompiler).settings(
+  Compile / unmanagedResources += baseDirectory.value / ".." / ".." / "public" / "logo" / "lixiangqi.svg",
   Compile / RoutesKeys.generateForwardRouter := false,
   Compile / RoutesKeys.routes / sources ++= {
     val dirs = baseDirectory.value / ".." / ".." / "conf"

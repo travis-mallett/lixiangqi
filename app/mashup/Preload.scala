@@ -13,6 +13,7 @@ import lila.mon.extensions.*
 
 final class Preload(
     tv: lila.tv.Tv,
+    threeKingdomsTv: lila.tv.ThreeKingdomsTv,
     ublogApi: lila.ublog.UblogApi,
     gameRepo: lila.game.GameRepo,
     perfsRepo: lila.user.UserPerfsRepo,
@@ -25,8 +26,6 @@ final class Preload(
     gameCached: lila.game.Cached,
     threeKingdomsCached: lila.threeKingdoms.Cached,
     roundProxy: lila.round.GameProxyRepo,
-    getLastUpdates: lila.feed.Feed.GetLastUpdates,
-    tryDailyPuzzle: lila.puzzle.DailyPuzzle.Try,
     unreadCount: lila.msg.MsgUnreadCount,
     notifyApi: lila.notify.NotifyApi
 )(using Executor):
@@ -49,7 +48,14 @@ final class Preload(
     )
     featured <- tv.getGame(lila.tv.Tv.Channel.Xiangqi).mon(lila.mon.lobby.segment("tvBestGame"))
     variantTv <- randomVariantTv
-    puzzle <- tryDailyPuzzle().mon(lila.mon.lobby.segment("dailyPuzzle"))
+    variantTvGame <- variantTv match
+      case lila.xiangqi.GameVariant.ThreeKingdoms =>
+        fuccess(threeKingdomsTv.game.map(VariantTvGame.ThreeKingdoms.apply))
+      case _ =>
+        lila.tv.Tv.Channel.byKey
+          .get(variantTv.key)
+          .flatTraverse(tv.getGame)
+          .map(_.map(VariantTvGame.Standard.apply))
     blogPosts <- ublogApi.myCarousel
     playban <- ctx.userId.so(playbanApi.currentBan).mon(lila.mon.lobby.segment("playban"))
     lichessMsg <- ctx.userId.ifTrue(nbNotifications > 0).so(unreadCount.hasLichessMsg)
@@ -69,11 +75,10 @@ final class Preload(
     dataWithStats,
     featured,
     variantTv,
-    puzzle,
+    variantTvGame,
     blogPosts,
     playban,
     currentGame,
-    getLastUpdates(),
     leaderboard,
     leaderboardFlags,
     personal,
@@ -81,15 +86,7 @@ final class Preload(
   )
 
   private def randomVariantTv: Fu[lila.xiangqi.GameVariant] =
-    import lila.xiangqi.GameVariant
-    val variants =
-      Vector(
-        GameVariant.Jieqi,
-        GameVariant.Banqi,
-        GameVariant.MiniXiangqi,
-        GameVariant.Manchu,
-        GameVariant.ThreeKingdoms
-      )
+    val variants = lila.tv.Tv.Channel.homepageVariants
     fuccess(variants(scala.util.Random.nextInt(variants.size)))
 
   def currentGameMyTurn(using me: Me): Fu[Option[CurrentGame]] =
@@ -112,15 +109,18 @@ final class Preload(
 
 object Preload:
 
+  enum VariantTvGame:
+    case Standard(game: Game)
+    case ThreeKingdoms(game: lila.threeKingdoms.KingdomGame)
+
   case class Homepage(
       data: JsObject,
       featured: Option[Game],
       variantTv: lila.xiangqi.GameVariant,
-      puzzle: Option[lila.puzzle.DailyPuzzle.WithHtml],
+      variantTvGame: Option[VariantTvGame],
       blogPosts: List[lila.ublog.UblogPost.PreviewPost],
       playban: Option[TempBan],
       currentGame: Option[Preload.CurrentGame],
-      lastUpdates: List[lila.feed.Feed.Update],
       leaderboard: List[LightRank],
       leaderboardFlags: Map[UserId, FlagCode],
       personal: Option[lila.user.XiangqiPersonalRank],

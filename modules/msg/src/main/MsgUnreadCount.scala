@@ -15,6 +15,7 @@ final class MsgUnreadCount(colls: MsgColls, cacheApi: lila.memo.CacheApi)(using 
           "users" -> me.userId,
           "hidden".$ne(me.userId),
           s"previews.${me.userId}.read" -> false,
+          s"previews.${me.userId}.deleted".$ne(true),
           s"previews.${me.userId}.user".$ne(me.userId)
         )
       )
@@ -45,13 +46,4 @@ final class MsgUnreadCount(colls: MsgColls, cacheApi: lila.memo.CacheApi)(using 
 
   private val cache = cacheApi[UserId, Int](256, "message.unreadCount"):
     _.expireAfterWrite(10.seconds).buildAsyncFuture[UserId, Int]: userId =>
-      colls.thread
-        .aggregateOne(_.sec): framework =>
-          import framework.*
-          Match($doc("users" -> userId, "del".$ne(userId))) -> List(
-            Sort(Descending("lastMsg.date")),
-            Limit(20),
-            Match($doc("lastMsg.read" -> false, "lastMsg.user".$ne(userId))),
-            Count("nb")
-          )
-        .mapz(~_.getAsOpt[Int]("nb"))
+      colls.thread.countSel($doc("users" -> userId, "del".$ne(userId)) ++ MsgThread.unreadFor(userId))

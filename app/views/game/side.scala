@@ -77,7 +77,7 @@ def meta(
                   withOnline = false,
                   withDiff = true,
                   withBerserk = true,
-                  banqi = game.isBanqi
+                  variant = game.nativeVariant
                 )
               ),
               tour.flatMap(_.teamVs).map(_.teams(p.color)).map {
@@ -90,10 +90,7 @@ def meta(
         st.section(cls := "status")(
           ui.gameEndStatus(game),
           game.winner.map: winner =>
-            frag(
-              separator,
-              winner.color.fold(trans.site.whiteIsVictorious, trans.site.blackIsVictorious)()
-            )
+            frag(separator, ui.gameWinnerText(game, winner.color))
         )
       ),
       userTv.map: u =>

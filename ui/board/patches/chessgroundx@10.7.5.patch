@@ -57,7 +57,7 @@ index cdbdd08de9238dba894dd107596a6cbfebc402ad..698d7770438f9ce95f80f0ee1b5924d6
 -        preP = closer(newP, missings.filter(p => util.samePiece(newP.piece, p.piece)));
 +        const lastMove = current.lastMove;
 +        const hidden = reveal && lastMove?.[1] === newP.key && missings.find(p => (p.key === lastMove[0] || p.key === newP.key) && p.piece.role === '_-piece' &&
-+            p.piece.color === newP.piece.color);
++            (lastMove[0] === lastMove[1] || p.piece.color === newP.piece.color));
 +        const concealed = reverseMove?.[0] === newP.key && newP.piece.role === '_-piece' &&
 +            missings.find(p => p.key === reverseMove[1] && p.piece.color === newP.piece.color);
 +        preP = closer(newP, missings.filter(p => !animedOrigs.includes(p.key) && util.samePiece(newP.piece, p.piece)));
@@ -1001,7 +1001,7 @@ index ab2bb7a37afd475e35c08facb9ae6481942cd118..865eebc77678c44e5f5ce897d892a217
 +    const lastMove = current.lastMove;
 +    const hidden = reveal && lastMove?.[1] === newP.key && missings.find(p =>
 +      (p.key === lastMove[0] || p.key === newP.key) && p.piece.role === '_-piece' &&
-+      p.piece.color === newP.piece.color);
++      (lastMove[0] === lastMove[1] || p.piece.color === newP.piece.color));
 +    const concealed = reverseMove?.[0] === newP.key && newP.piece.role === '_-piece' &&
 +      missings.find(p => p.key === reverseMove[1] && p.piece.color === newP.piece.color);
      preP = closer(

@@ -1,6 +1,7 @@
 import { h, type VNode } from 'snabbdom';
 
 import { domDialog, type Dialog } from 'lib/view/dialog';
+import { HttpError } from 'lib/xhr';
 
 import type MsgCtrl from '../ctrl';
 import type { Msg } from '../interfaces';
@@ -216,7 +217,7 @@ export async function showMenu(ctrl: MsgCtrl, msg: Msg, reactionsOnly = false) {
     menu.append(
       button(
         i18n.inbox.select,
-        perform(() => ctrl.toggleSelect(msg.id)),
+        perform(() => ctrl.toggleSelect(msg)),
         'select',
       ),
     );
@@ -355,6 +356,38 @@ export async function showDetails(ctrl: MsgCtrl, msg: Msg, history = false) {
   await dialog(content, 'msg-details-dialog', i18n.inbox.info);
 }
 
+export async function showOriginal(ctrl: MsgCtrl, id: string) {
+  const row = document.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(id)}"]`);
+  if (row) {
+    row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    row.focus({ preventScroll: true });
+    return;
+  }
+  const chat = ctrl.data.convo?.user.id;
+  if (!chat) return;
+  try {
+    const original = await ctrl.historyReads.run(chat, async read =>
+      read.apply(await network.original(chat, id)).find(m => m.id === id),
+    );
+    if (ctrl.data.convo?.user.id !== chat) return;
+    if (original) return showDetails(ctrl, original);
+    await dialog(element('p', i18n.inbox.originalUnavailable), 'msg-details-dialog', i18n.inbox.info);
+  } catch (error) {
+    if (ctrl.data.convo?.user.id !== chat) return;
+    const unavailable = error instanceof HttpError && [403, 404].includes(error.status);
+    const content = element('div');
+    content.append(element('p', unavailable ? i18n.inbox.originalUnavailable : i18n.inbox.error));
+    if (!unavailable)
+      content.append(
+        button(i18n.inbox.retry, () => {
+          dlg.close();
+          void showOriginal(ctrl, id);
+        }),
+      );
+    const dlg = await dialog(content, 'msg-details-dialog', i18n.inbox.info);
+  }
+}
+
 function canRemove(ctrl: MsgCtrl, messages: Msg[]) {
   return (
     ctrl.data.convo?.canModerate && messages.length > 0 && messages.every(m => m.user !== ctrl.data.me.id)
@@ -463,7 +496,7 @@ export async function copyMessages(ctrl: MsgCtrl, messages: Msg[]) {
 
 export function selectionBar(ctrl: MsgCtrl): VNode | undefined {
   if (!ctrl.mailbox.selecting && !ctrl.selected.size) return;
-  const messages = (ctrl.data.convo?.msgs ?? []).filter(m => ctrl.selected.has(m.id)).reverse();
+  const messages = [...ctrl.selected.values()].sort((a, b) => Number(a.date) - Number(b.date));
   return h('div.msg-selection-bar', [
     iconButton('close', i18n.inbox.cancel, () => {
       ctrl.mailbox.selecting = false;
@@ -477,7 +510,7 @@ export function selectionBar(ctrl: MsgCtrl): VNode | undefined {
         messages.filter(m => !m.deleted),
       ),
     ),
-    messages.every(m => !m.deleted && !m.card?.poll)
+    messages.length > 0 && messages.every(m => !m.deleted && !m.card?.poll)
       ? iconButton('forward', i18n.inbox.forward, () => showForward(ctrl, messages))
       : undefined,
     canRemove(ctrl, messages) || canDelete(ctrl, messages)

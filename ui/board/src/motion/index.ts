@@ -3,15 +3,18 @@ import {
   contactShadow,
   prewarmMaterials,
   pieceMaterial,
+  sidewallScaleFor,
   computedBackgroundImage,
   span,
   syncXiangqiShadows,
 } from './appearance';
+import { bambooTravelDuration } from './jungle';
 import { sidewallTransform } from './material';
 export { syncXiangqiShadows, syncXiangqiShadowPosition } from './appearance';
 import {
   syncIndicators,
   destinationMarker,
+  syncJanggiHalo,
   syncLastMovePresentation,
   clearLastMovePresentation,
   syncCheckPresentation,
@@ -47,6 +50,7 @@ interface ActivePiece {
   root: HTMLElement;
   key: string;
   cameraDistance: number;
+  sidewallScale: number;
   layers: MotionLayers;
   animations: Set<Animation>;
   generation: number;
@@ -123,9 +127,9 @@ export function animateXiangqi(state: MotionHost, plan: MotionPlan): void {
   void runMove(state, runtime, epoch, moves, plan);
 }
 
-export function animateXiangqiSlide(state: MotionHost, plan: MotionPlan): void {
+export function animateBoardSlide(state: MotionHost, plan: MotionPlan, bamboo = false): void {
   const runtime = runtimeFor(state);
-  const slides: Array<{ root: HTMLElement; from: Point; to: Point; duration: number }> = [];
+  const slides: Array<{ root: HTMLElement; from: Point; to: Point; duration: number; height: number }> = [];
 
   runtime.epoch += 1;
   runtime.moving = true;
@@ -142,7 +146,10 @@ export function animateXiangqiSlide(state: MotionHost, plan: MotionPlan): void {
       root,
       from,
       to,
-      duration: phaseDuration(state, Math.min(SLIDE_MAX_MS, SLIDE_BASE_MS + SLIDE_PER_CELL_MS * distance)),
+      height: bamboo ? size[1] * (distance > 1.5 ? 0.59 : 0.13) : 0,
+      duration: bamboo
+        ? bambooTravelDuration(state.duration, distance > 1.5)
+        : phaseDuration(state, Math.min(SLIDE_MAX_MS, SLIDE_BASE_MS + SLIDE_PER_CELL_MS * distance)),
     });
   }
 
@@ -156,7 +163,21 @@ export function animateXiangqiSlide(state: MotionHost, plan: MotionPlan): void {
   }
 
   void Promise.all(
-    slides.map(({ root, from, to, duration }) => {
+    slides.map(({ root, from, to, duration, height }) => {
+      if (height)
+        return animate(
+          runtime,
+          undefined,
+          root,
+          Array.from({ length: 13 }, (_, index) => {
+            const t = index / 12,
+              progress = t * t * (3 - 2 * t);
+            const x = from[0] + (to[0] - from[0]) * progress,
+              y = from[1] + (to[1] - from[1]) * progress - height * Math.sin(Math.PI * t);
+            return { offset: t, transform: 'translate3d(' + x + 'px,' + y + 'px,0)' };
+          }),
+          duration,
+        );
       return animateTravel(state, runtime, undefined, root, from, to, slideSteps, duration);
     }),
   ).then(() => finishSlide(state, runtime, epoch));
@@ -382,17 +403,21 @@ async function runMove(
         rim,
         fromRest
           ? [
-              { transform: sidewallTransform(0), offset: 0 },
-              { transform: sidewallTransform(27), offset: 0.2 },
-              { transform: sidewallTransform(27), offset: 1 },
+              { transform: sidewallTransform(0, active.sidewallScale), offset: 0 },
+              { transform: sidewallTransform(27, active.sidewallScale), offset: 0.2 },
+              { transform: sidewallTransform(27, active.sidewallScale), offset: 1 },
             ]
-          : [{ transform: sidewallTransform(27) }, { transform: sidewallTransform(27) }],
+          : [
+              { transform: sidewallTransform(27, active.sidewallScale) },
+              { transform: sidewallTransform(27, active.sidewallScale) },
+            ],
         duration,
       ),
     );
 
     const destination = destinationMarker(state, move.dest);
     if (destination) {
+      if (state.surface.closest('[data-board-definition="janggi"]')) syncJanggiHalo(destination, active.root);
       destination.classList.add('xiangqi-motion-underlay');
       carryAnimations.push(
         animate(runtime, undefined, destination, rootCarryKeyframes(from, dx, dy), duration),
@@ -455,7 +480,10 @@ function lift(state: MotionHost, active: ActivePiece): void {
       runtimeFor(state),
       active,
       rim,
-      [{ transform: sidewallTransform(0) }, { transform: sidewallTransform(27) }],
+      [
+        { transform: sidewallTransform(0, active.sidewallScale) },
+        { transform: sidewallTransform(27, active.sidewallScale) },
+      ],
       duration,
     ),
   ]).then(() => {
@@ -519,12 +547,12 @@ function land(
       active,
       rim,
       [
-        { transform: sidewallTransform(27), offset: 0 },
-        { transform: sidewallTransform(23), offset: 0.2 },
-        { transform: sidewallTransform(17), offset: 0.4 },
-        { transform: sidewallTransform(10), offset: 0.6 },
-        { transform: sidewallTransform(3), offset: 0.8 },
-        { transform: sidewallTransform(0), offset: 1 },
+        { transform: sidewallTransform(27, active.sidewallScale), offset: 0 },
+        { transform: sidewallTransform(23, active.sidewallScale), offset: 0.2 },
+        { transform: sidewallTransform(17, active.sidewallScale), offset: 0.4 },
+        { transform: sidewallTransform(10, active.sidewallScale), offset: 0.6 },
+        { transform: sidewallTransform(3, active.sidewallScale), offset: 0.8 },
+        { transform: sidewallTransform(0, active.sidewallScale), offset: 1 },
       ],
       duration,
     ),
@@ -581,6 +609,7 @@ function activatePiece(state: MotionHost, root: HTMLElement, key: string): Activ
     root,
     key,
     cameraDistance,
+    sidewallScale: sidewallScaleFor(root),
     layers: { contactShadow, airborneShadow, stack, rim },
     animations: new Set(),
     generation: 0,

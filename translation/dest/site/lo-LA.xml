@@ -299,7 +299,6 @@
   <string name="subject">ຫົວຂໍ້</string>
   <string name="send">ສົ່ງ</string>
   <string name="incrementInSeconds">ເວລາເພີ່ມເປັນວິນາທີ</string>
-  <string name="freeOnlineChess">ໝາກຮຸກອອນລາຍຟຣີ</string>
   <plurals name="nbRated">
     <item quantity="other">%s ເກມທີ່ມີການຈັດອັນດັບ</item>
   </plurals>
@@ -373,7 +372,6 @@
   <string name="mustBeInTeam">ຕ້ອງຢູ່ໃນທີມ %s</string>
   <string name="youAreNotInTeam">ທ່ານບໍ່ໄດ້ຢູ່ໃນທີມ %s</string>
   <string name="backToGame">ກັບຄືນສູ່ເກມ</string>
-  <string name="siteDescription">ເຊີບເວີໝາກຮຸກອອນລາຍຟຣີ. ຫຼິ້ນໝາກຮຸກຜ່ານໜ້າຕ່າງທີ່ສະອາດຕາ. ບໍ່ຕ້ອງລົງທະບຽນ, ບໍ່ມີໂຄສະນາ, ບໍ່ຕ້ອງຕິດຕັ້ງປລັກອິນ. ຫຼິ້ນໝາກຮຸກກັບຄອມພິວເຕີ, ໝູ່ເພື່ອນ ຫຼື ຄູ່ແຂ່ງແບບສຸ່ມ.</string>
   <string name="xJoinedTeamY">%1$s ເຂົ້າຮ່ວມທີມ %2$s</string>
   <string name="xCreatedTeamY">%1$s ສ້າງທີມ %2$s</string>
   <string name="startedStreaming">ເລີ່ມຖ່າຍທອດສົດແລ້ວ</string>

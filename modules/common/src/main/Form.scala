@@ -280,10 +280,10 @@ object Form:
     val historicalField = trim(text).verifying(historicalConstraints*).into[UserStr]
 
   object playerTitle:
-    import chess.PlayerTitle
-    given Formatter[PlayerTitle] =
-      formatter.stringTryFormatter(s => PlayerTitle.get(s).toRight("Invalid title"))
-    val field = of[PlayerTitle]
+    import lila.core.AccountTitle
+    given Formatter[AccountTitle] =
+      formatter.stringTryFormatter(s => AccountTitle.get(s).toRight("Invalid title"))
+    val field = of[AccountTitle]
 
   object directoryPlayerId:
     import lila.core.playerDirectory.PlayerId

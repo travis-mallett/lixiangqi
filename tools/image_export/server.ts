@@ -99,6 +99,7 @@ const server = createServer(async (req, res) => {
         orientation: (p.get('orientation') ?? 'red') as 'red' | 'black',
         theme: p.get('theme') ?? undefined,
         piece: p.get('piece') ?? undefined,
+        coordinates: p.has('coordinates') ? p.get('coordinates') !== 'false' : undefined,
         red: p.get('red') ?? undefined,
         black: p.get('black') ?? undefined,
         size: p.has('size') ? Number(p.get('size')) : undefined,

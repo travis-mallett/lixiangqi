@@ -338,7 +338,7 @@
   <string name="subject">Asunto</string>
   <string name="send">Enviar</string>
   <string name="incrementInSeconds">Segundos de incremento</string>
-  <string name="freeOnlineChess">Ajedrez en línea gratis</string>
+  <string name="playXiangqiOnline">Juega al xiangqi (ajedrez chino) en línea gratis</string>
   <plurals name="nbRated">
     <item quantity="one">%s por puntos</item>
     <item quantity="other">%s por puntos</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Debes ser del equipo %s</string>
   <string name="youAreNotInTeam">No estás en el equipo %s</string>
   <string name="backToGame">Volver a la partida</string>
-  <string name="siteDescription">Servidor de ajedrez en línea gratuito. Juega al ajedrez en una interfaz simple. Sin registro, sin publicidad, sin necesidad de complementos. Juega contra el ordenador, amigos u oponentes desconocidos.</string>
+  <string name="playXiangqiOnlineDescription">Juega al xiangqi contra tus amigos o el ordenador. Resuelve problemas de ajedrez chino, estudia partidas de maestros y analiza posiciones con Pikafish.</string>
   <string name="xJoinedTeamY">%1$s se unió al equipo %2$s</string>
   <string name="xCreatedTeamY">%1$s creó el equipo %2$s</string>
   <string name="startedStreaming">comenzó a retransmitir</string>
@@ -1047,4 +1047,28 @@ Todos los gastos de funcionamiento, desarrollo y contenidos se financian exclusi
   <string name="tags">Etiquetas</string>
   <string name="enPassant">Al paso</string>
   <string name="settings">Preferencias</string>
+  <string name="playRatedXiangqi">Jugar al xiangqi por puntos (棋力评测)</string>
+  <string name="jieqiTitle">Jieqi / Ajedrez con piezas ocultas (揭棋)</string>
+  <string name="banqiTitle">Banqi / Ajedrez oscuro (暗棋)</string>
+  <string name="miniXiangqiTitle">Minixiangqi (迷你象棋)</string>
+  <string name="ratedXiangqi">Xiangqi por puntos</string>
+  <string name="moreVariants">Más variantes</string>
+  <string name="browseAllVariants">Explorar todas</string>
+  <string name="variantBot">Bot</string>
+  <string name="signInToPlayRatedXiangqi">Inicia sesión para jugar partidas por puntos.</string>
+  <string name="mediaTooLarge">El archivo es demasiado grande. Elige uno de %s o menos.</string>
+  <string name="mediaUploadRejectedSize">El archivo es demasiado grande para subirlo. Elige uno más pequeño.</string>
+  <string name="mediaUnsupported">No se pudo leer el archivo. Si es una foto, guárdala como JPEG o PNG.</string>
+  <string name="mediaResize">La imagen es demasiado grande para procesarla. Reduce su tamaño o envía un solo fotograma.</string>
+  <string name="mediaRateLimited">Has alcanzado el límite de subidas. Inténtalo más tarde.</string>
+  <string name="mediaUnavailable">Aquí no se pueden adjuntar archivos.</string>
+  <string name="mediaInboxSizeLimits">El archivo es demasiado grande. Las fotos pueden ocupar hasta %1$s y los demás archivos hasta %2$s.</string>
+  <plurals name="nbPlayersOnline">
+    <item quantity="one">%s jugador en línea</item>
+    <item quantity="other">%s jugadores en línea</item>
+  </plurals>
+  <string name="noScheduledTournaments">No hay torneos programados.</string>
+  <string name="prizePayouts">Premios en efectivo</string>
+  <string name="prizePayoutHelp">Introduce solo los premios que pagará LiXiangQi.</string>
+  <string name="prizePayoutAmounts">Importes en USD, por ejemplo $500/$250/$100/$50/$25.</string>
 </resources>

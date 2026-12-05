@@ -11,12 +11,20 @@ import {
 } from 'lib/game';
 import { renderAdjudication } from 'lib/game/view/adjudication';
 import { licon, type LiconValue } from 'lib/licon';
-import { type LooseVNodes, hl, bind, toggleButton as boardMenuToggleButton, dataIcon } from 'lib/view';
+import {
+  type LooseVNodes,
+  hl,
+  bind,
+  bindSubmit,
+  toggleButton as boardMenuToggleButton,
+  dataIcon,
+} from 'lib/view';
 
 import type RoundController from '../ctrl';
 import * as button from './button';
-import { anyClockView } from './clock';
+import { anyClockView, banqiTimedArmyView, janggiPointsView } from './clock';
 import renderExpiration from './expiration';
+import { renderPlayGuideMobileButton } from './playGuide';
 import { render as renderReplay, analysisButton } from './replay';
 import { tableView } from './room';
 import { userHtml } from './user';
@@ -36,8 +44,56 @@ const isLoading = (ctrl: RoundController): boolean => ctrl.loading || ctrl.redir
 
 const loader = () => h('icon.ddloader');
 
+function janggiFormation(ctrl: RoundController) {
+  const { player, game, janggiSetup } = ctrl.data;
+  if (player.color !== janggiSetup) return hl('p.janggi-formation', i18n.site.janggiWaiting);
+  return hl(
+    'form.janggi-formation',
+    {
+      hook: bindSubmit(async event => {
+        const form = event.currentTarget as HTMLFormElement;
+        const button = form.querySelector('button')!;
+        button.disabled = true;
+        const choice = (form.elements.namedItem('left') as HTMLInputElement).checked ? 1 : 0;
+        const right = (form.elements.namedItem('right') as HTMLInputElement).checked ? 2 : 0;
+        try {
+          const result = await fetch(`/round/${game.id}${player.id}/janggi-formation/${choice + right}`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          });
+          if (!result.ok) throw new Error();
+          site.reload();
+        } catch {
+          button.disabled = false;
+          form.querySelector('[role="status"]')!.textContent = i18n.site.janggiSetupFailed;
+        }
+      }),
+    },
+    [
+      hl('fieldset', [
+        hl('legend', i18n.site.janggiFormation),
+        hl('label', [
+          hl('input', { attrs: { type: 'checkbox', name: 'left' } }),
+          ' ',
+          i18n.site.janggiSwapLeft,
+        ]),
+        hl('label', [
+          hl('input', { attrs: { type: 'checkbox', name: 'right' } }),
+          ' ',
+          i18n.site.janggiSwapRight,
+        ]),
+      ]),
+      hl('button.button', { attrs: { type: 'submit' } }, i18n.site.save),
+      hl('p', { attrs: { role: 'status' } }),
+    ],
+  );
+}
+
 const renderTableWith = (ctrl: RoundController, buttons: LooseVNodes[]) => {
-  const notice = renderAdjudication(ctrl.data.game, !ctrl.replaying());
+  const notice = renderAdjudication(
+    ctrl.data.game,
+    !ctrl.replaying() && ctrl.data.game.termination !== 'janggi-points',
+  );
   return [
     renderReplay(ctrl),
     (notice || buttons.find(x => !!x)) && hl('div.rcontrols', [notice, ...buttons]),
@@ -127,13 +183,14 @@ export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
                   () => ctrl.resign(true),
                 ),
             analysisButton(ctrl),
+            renderPlayGuideMobileButton(ctrl),
             boardMenuToggleButton(ctrl.menu, i18n.site.menu),
           ],
     buttons = loading
       ? [loader()]
       : [promptVNode, button.opponentGone(ctrl), button.threefoldSuggestion(ctrl)];
   return [
-    renderReplay(ctrl),
+    ctrl.data.janggiSetup ? janggiFormation(ctrl) : renderReplay(ctrl),
     hl('div.rcontrols', [
       renderAdjudication(ctrl.data.game, !ctrl.replaying()),
       hl(
@@ -162,4 +219,7 @@ export const renderTable = (ctrl: RoundController): LooseVNodes =>
      * to overflow: it couldn't be contained in the parent anymore */
     anyClockView(ctrl, 'top'),
     anyClockView(ctrl, 'bottom'),
+    janggiPointsView(ctrl, 'top'),
+    janggiPointsView(ctrl, 'bottom'),
+    banqiTimedArmyView(ctrl),
   ]);

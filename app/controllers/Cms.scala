@@ -1,6 +1,7 @@
 package controllers
 
 import play.api.mvc.*
+import scalalib.model.Language
 
 import lila.app.*
 import lila.cms.CmsPage
@@ -69,7 +70,7 @@ final class Cms(env: Env) extends LilaController(env):
   def lonePage(key: CmsPageKey) = Open:
     orCreateOrNotFound(key): page =>
       page.canonicalPath.filter(_ != req.path && req.path == s"/page/$key") match
-        case Some(path) => Redirect(path)
+        case Some(path) => MovedPermanently(path)
         case None =>
           pageHit
           Ok.async(views.cms.lone(page))
@@ -97,20 +98,35 @@ final class Cms(env: Env) extends LilaController(env):
     negotiateCms(CmsPageKey("source")): page =>
       views.site.ui.source(page.title, views.cms.render(page), env.web.lilaVersion)
 
-  def variantHome = Open:
+  def variantHome = Open(serveVariantHome)
+  def variantHomeLang = LangPage(routes.Cms.variantHome)(serveVariantHome)
+
+  private def serveVariantHome(using Context) =
     negotiate(
-      Ok.async(views.site.variant.home),
+      ctx.userId
+        .fold(fuccess(List.empty[lila.core.variantStats.Stats]))(env.user.variantStats.of)
+        .flatMap(stats => Ok.page(views.site.variant.home(stats))),
       Ok(lila.web.StaticContent.variantsJson)
     )
 
-  def nativeVariant(board: String) = Open:
-    board match
-      case "threeKingdoms" => Ok.async(views.site.variant.threeKingdoms)
-      case "minixiangqi" => Ok.async(views.site.variant.miniXiangqi)
-      case "manchu" => Ok.async(views.site.variant.manchu)
-      case "jieqi" => Ok.async(views.site.variant.jieqi)
-      case "banqi" => Ok.async(views.site.variant.banqi)
-      case _ => notFound
+  def variantIndexRedirect = Open:
+    fuccess(MovedPermanently(routes.Cms.variantHome.url))
+
+  def nativeVariant(board: String) = Open(serveNativeVariant(board))
+  def nativeVariantLang(lang: Language, board: String) =
+    LangPage(routes.Cms.nativeVariant(board))(serveNativeVariant(board))(lang)
+
+  private def serveNativeVariant(board: String)(using Context) =
+    val page = board match
+      case "threeKingdoms" => Some(views.site.variant.threeKingdoms)
+      case "minixiangqi" => Some(views.site.variant.miniXiangqi)
+      case "janggi" => Some(views.site.variant.janggi)
+      case "jungle" => Some(views.site.variant.jungle)
+      case "manchu" => Some(views.site.variant.manchu)
+      case "jieqi" => Some(views.site.variant.jieqi)
+      case "banqi" => Some(views.site.variant.banqi)
+      case _ => None
+    page.fold(notFound)(p => Ok.page(p.hrefLangs(lila.ui.LangPath(routes.Cms.nativeVariant(board)))))
 
   import chess.variant.Variant
   def variant(key: Variant.LilaKey) = Open:
@@ -128,6 +144,8 @@ final class Cms(env: Env) extends LilaController(env):
 
   private def negotiateCmsOption(key: CmsPageKey)(using Context): Option[Fu[Result]] =
     HTTPRequest.acceptsMarkdown.option:
-      for text <- env.cms.api.asMarkdown(key)
-      yield text.fold(notFoundText()): text =>
-        Ok(text).withHeaders(asMarkdown)
+      for page <- env.cms.api.getBestFor(key)
+      yield page.fold(notFoundText()): p =>
+        val result = Ok(s"# ${p.title}\n\n${p.markdown}").withHeaders(asMarkdown)
+        if p.live then result
+        else result.hasPersonalData.withHeaders("X-Robots-Tag" -> "noindex, nofollow")

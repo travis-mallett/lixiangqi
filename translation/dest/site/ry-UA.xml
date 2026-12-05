@@ -311,7 +311,6 @@
   <string name="subject">Тема</string>
   <string name="send">Загнати</string>
   <string name="incrementInSeconds">Придача секунд на ход</string>
-  <string name="freeOnlineChess">Задарні Онлайн Шахматы</string>
   <plurals name="nbRated">
     <item quantity="one">%s рейтінґова</item>
     <item quantity="few">%s рейтінґові</item>
@@ -369,7 +368,6 @@
   <string name="mustBeInTeam">Мусай быти у дружині %s</string>
   <string name="youAreNotInTeam">Вы не у дружині %s</string>
   <string name="backToGame">Вернути ся од бавцї</string>
-  <string name="siteDescription">Задарні онлайн шахматы. Бавте у шахматы такой тепирь у легкому інтерфейсови без рекламы. Не треба реґістрації тай стерьханя проґрамы. Бавте против компютора, цімборами вадь трафными противниками.</string>
   <string name="averageElo">Середньый рейтінґ</string>
   <string name="location">Полога</string>
   <string name="filterGames">Філтер бавок</string>

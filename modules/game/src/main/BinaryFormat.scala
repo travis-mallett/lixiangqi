@@ -75,7 +75,10 @@ object BinaryFormat:
       config.limit - legacyElapsed
 
     def write(clock: Clock): ByteArray = ByteArray:
-      Array(writeClockLimit(clock.limitSeconds.value), clock.incrementSeconds.value.toByte) ++
+      Array(
+        BinaryFormat.clock.writeClockLimit(clock.limitSeconds.value),
+        clock.incrementSeconds.value.toByte
+      ) ++
         writeSignedInt24(legacyElapsed(clock, White).centis) ++
         writeSignedInt24(legacyElapsed(clock, Black).centis) ++
         clock.timer.fold(Array.empty[Byte])(writeTimer)
@@ -123,7 +126,8 @@ object BinaryFormat:
     private def readTimer(l: Int) =
       Option.when(l != 0)(start + Centis(l))
 
-    private def writeClockLimit(limit: Int): Byte =
+  object clock:
+    def writeClockLimit(limit: Int): Byte =
       // The database expects a byte for a limit, and this is limit / 60.
       // For 0.5+0, this does not give a round number, so there needs to be
       // an alternative way to describe 0.5.
@@ -132,12 +136,12 @@ object BinaryFormat:
       // from 181-255, where 181 represents 0.25 and 182 represents 0.50...
       (if limit % 60 == 0 then limit / 60 else limit / 15 + 180).toByte
 
-  object clock:
     def apply(start: Instant) = new clock(Timestamp(start.toMillis))
 
     def readConfig(ba: ByteArray): Option[Clock.Config] =
       ba.value match
-        case Array(b1, b2, _*) => Clock.Config(readClockLimit(b1), Clock.IncrementSeconds(b2)).some
+        case Array(b1, b2, _*) =>
+          Clock.Config(readClockLimit(toInt(b1)), Clock.IncrementSeconds(toInt(b2))).some
         case _ => None
 
     def readClockLimit(i: Int) = Clock.LimitSeconds(if i < 181 then i * 60 else (i - 180) * 15)

@@ -46,7 +46,7 @@ html.wudang {
 
   #topnav section:hover > a,
   #topnav section:active > a,
-  #topnav section.active > a {
+  #topnav section:focus-within:not(.dismissed) > a {
     border-color: var(--wudang-cinnabar);
     background: #202e30;
     color: var(--wudang-text-on-dark);
@@ -91,25 +91,6 @@ html.wudang {
       &:hover {
         color: var(--wudang-jade-light) !important;
       }
-    }
-  }
-
-  .site-title-nav__donate,
-  #topnav .community-patron::after {
-    color: var(--wudang-temple-gold);
-    text-shadow: none;
-  }
-
-  .site-title-nav__donate {
-    border-radius: var(--wudang-radius-stone);
-
-    &::before {
-      color: var(--wudang-temple-gold);
-    }
-
-    &:hover {
-      background: rgb(173 130 69 / 0.14);
-      color: #d0aa6d;
     }
   }
 

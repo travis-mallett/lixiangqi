@@ -6,7 +6,7 @@ const selected = process.argv[2] ?? 'abjchess';
 if (!['abjchess', 'jqe', 'pikajieqi'].includes(selected))
   throw new Error(`Unknown Jieqi engine: ${selected}`);
 const file = selected === 'pikajieqi' ? selected : `${selected}/${selected}`;
-const network = selected === 'abjchess' ? 'abjchess-20261030.nnue' : 'it014.jqn';
+const network = selected === 'abjchess' ? 'abjchess-20261127.nnue' : 'it014.jqn';
 const { default: createEngine } = await import(`../../public/jieqi-engine/${file}.js`);
 
 const module = await createEngine({

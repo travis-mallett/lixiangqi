@@ -5,6 +5,7 @@ import { updateBoardColorEmbeds, updateThemeEmbeds } from 'lib/embed';
 import { licon } from 'lib/licon';
 import { pubsub } from 'lib/pubsub';
 import { trafficBoundary, trackTraffic } from 'lib/traffic';
+import { syncJanggiBoardTheme } from 'lib/variantAppearance';
 import { bind, dataIcon, hl, onInsert, type VNode } from 'lib/view';
 import { cmnToggleWrap } from 'lib/view/cmn-toggle';
 import { form as xhrForm, text as xhrText } from 'lib/xhr';
@@ -269,7 +270,8 @@ export class AppearanceCtrl {
 
   private readonly boardPreviewStyle = (key: string): Record<string, string> => {
     const board = this.data.boards.find(candidate => candidate.key === key)!;
-    return { style: `background-image:url(${site.asset.url(`images/board/${board.file}`)})` };
+    const preview = board.preview ?? `images/board/${board.file}`;
+    return { style: `background-image:url(${site.asset.url(preview)})` };
   };
 
   private readonly pieceSection = (name: string, pieceSets: PieceSetData[]): VNode =>
@@ -393,6 +395,7 @@ export class AppearanceCtrl {
     this.current = { ...this.current, [field]: value };
     if (matchingPieceSet) this.current.pieceSet = matchingPieceSet;
     this.apply();
+    if (field === 'boardTheme') void syncJanggiBoardTheme(value).catch(console.error);
     this.post(field, value);
     this.root.redraw();
   };
@@ -471,12 +474,21 @@ export class AppearanceCtrl {
       ...pieces.assets,
       '---board-image': `images/board/${board.file}`,
     };
-    for (const [geometry, path] of Object.entries(board.geometries))
+    const clearedTextures: Record<string, string> = {};
+    const defaultTexture = board.textures?.['xiangqi-9x10'];
+    if (defaultTexture) paths['---board-texture'] = defaultTexture;
+    else clearedTextures['---board-texture'] = 'none';
+    for (const [geometry, path] of Object.entries(board.geometries)) {
       paths[`---board-image-${geometry}`] = path;
+      const texture = board.textures?.[geometry];
+      if (texture) paths[`---board-texture-${geometry}`] = texture;
+      else clearedTextures[`---board-texture-${geometry}`] = 'none';
+    }
     const images = Object.fromEntries(
       Object.entries(paths).map(([key, path]) => [key, `url("${site.asset.url(path)}")`]),
     );
     void applyBoardAppearance(doc, images, board.key, pieces.key, {
+      ...clearedTextures,
       '---cg-ccw': board.coordinateLight,
       '---cg-ccb': board.coordinateDark,
       '---cg-cs': 'none',

@@ -9,6 +9,101 @@ private[msg] final class MsgStore(msgs: Coll, threads: Coll)(using Executor):
   def visible(me: UserId, contact: UserId): Bdoc =
     $doc("tid" -> MsgThread.id(me, contact), "del".$ne(me))
 
+  /** Bind old date-only previews before a mutation. Equal timestamps are resolved separately for each viewer
+    * using their visible history and stored excerpt, with a stable tie break.
+    */
+  def bindLegacy(me: UserId, contact: UserId, dates: List[Instant]): Funit =
+    val tid = MsgThread.id(me, contact)
+    val fields = List("lastMsg", "maskWith", s"preview.$me", s"preview.$contact")
+    val legacy =
+      fields.map(f => $doc(s"$f.id".$exists(false), s"$f.user".$exists(true), s"$f.date".$in(dates)))
+    threads
+      .one[MsgThread]($id(tid) ++ $or(legacy*))
+      .flatMapz: thread =>
+        val entries = List(
+          ("lastMsg", Some(thread.lastMsg), Option.empty[UserId]),
+          ("maskWith", thread.maskWith, thread.maskFor),
+          (s"preview.$me", thread.preview.get(me.value), Some(me)),
+          (s"preview.$contact", thread.preview.get(contact.value), Some(contact))
+        )
+        entries.sequentiallyVoid: (field, last, viewer) =>
+          last
+            .filter(m => m.id.isEmpty && dates.contains(m.date))
+            .so: m =>
+              val sel =
+                $doc("tid" -> tid, "user" -> m.user, "date" -> m.date) ++ viewer.so(u => $doc("del".$ne(u)))
+              def newest(q: Bdoc) = msgs.find(q).sort($sort.desc("_id")).one[Msg]
+              val excerpt = if m.deleted then $doc("deletedAt".$exists(true))
+              else $doc("text".$regex("^" + java.util.regex.Pattern.quote(m.text), ""))
+              newest(sel ++ excerpt)
+                .flatMap:
+                  case None => newest(sel)
+                  case found => fuccess(found)
+                .flatMapz: actual =>
+                  threads.update
+                    .one(
+                      $id(tid) ++ $doc(
+                        s"$field.id".$exists(false),
+                        s"$field.date" -> m.date,
+                        s"$field.user" -> m.user
+                      ),
+                      $set(s"$field.id" -> actual.id)
+                    )
+                    .void
+
+  /** Both collections belong to the caller's Mongo transaction. Serializing on the thread also orders a
+    * simultaneous delete and an initial send by either participant.
+    */
+  def publishDirect(msg: Msg, dest: UserId, multi: Boolean, muted: Boolean): Funit =
+    val orig = msg.user
+    val tid = MsgThread.id(orig, dest)
+    val initial = BsonHandlers.writeThread(
+      MsgThread.make(orig, dest, msg, multi.option(orig), None),
+      List(multi.option(orig), muted.option(dest)).flatten
+    )
+    val pendingAlert =
+      if muted then $empty else $doc("notifyAt" -> nowInstant.plusSeconds(5), "notifyId" -> msg.id)
+    for
+      previous <- threads.findAndUpdateSimplified[MsgThread](
+        $id(tid),
+        $doc("$setOnInsert" -> (initial ++ pendingAlert)) ++ $inc("serial" -> 1),
+        upsert = true
+      )
+      _ <- msgs.insert.one(
+        BsonHandlers.writeMsg(msg, tid) ++ $doc("dispatchAt" -> nowInstant, "dispatchTo" -> dest) ++
+          (if muted then $doc("del" -> List(dest)) else $doc("deliveryTo" -> dest))
+      )
+      _ <- previous
+        .filterNot(_.lastMsg.date.isAfter(msg.date))
+        .so: thread =>
+          val update =
+            if muted then $set(s"preview.$orig" -> msg.asLast) ++ $pull("del" -> orig)
+            else if multi then
+              val mask = if thread.maskFor.contains(orig) then thread.maskWith else Some(thread.lastMsg)
+              $set(
+                $doc("lastMsg" -> msg.asLast, "maskFor" -> orig, "maskWith" -> mask) ++ pendingAlert
+              ) ++ $unset("preview") ++ $pull("del" -> orig)
+            else
+              $set($doc("lastMsg" -> msg.asLast, "maskWith.date" -> msg.date) ++ pendingAlert) ++
+                $unset("maskFor", "maskWith.text", "maskWith.user", "maskWith.read", "preview") ++ $pull(
+                  "del".$in(List(orig, dest))
+                )
+          threads.update.one($id(tid), update).void
+    yield ()
+
+  def hideThread(me: UserId, peer: UserId): Funit =
+    val tid = MsgThread.id(me, peer)
+    for
+      locked <- threads.update.one($id(tid), $inc("serial" -> 1) ++ $addToSet("del" -> me))
+      _ <- (locked.n > 0).so(msgs.update.one(visible(me, peer), $addToSet("del" -> me), multi = true).void)
+    yield ()
+
+  def removeDirectThread(id: MsgThread.Id): Funit =
+    for
+      _ <- threads.delete.one($id(id), limit = Some(1))
+      _ <- msgs.delete.one($doc("tid" -> id), limit = Some(0))
+    yield ()
+
   def canReadAttachment(viewer: UserId, author: UserId, recipient: UserId, parent: String, handle: String)(
       allowed: => Fu[Boolean]
   ): Fu[Boolean] =
@@ -97,14 +192,12 @@ private[msg] final class MsgStore(msgs: Coll, threads: Coll)(using Executor):
       def mark(field: String) = threads.update
         .one(
           $id(MsgThread.id(me, contact)) ++ $doc(s"$field.user" -> contact) ++
-            $or(
-              $doc(s"$field.id".$in(messages.map(_.id))),
-              $doc(s"$field.id".$exists(false), s"$field.date".$in(messages.map(_.date)))
-            ),
+            $doc(s"$field.id".$in(messages.map(_.id))),
           $set(s"$field.read" -> true)
         )
         .map(_.nModified > 0)
       for
+        _ <- bindLegacy(me, contact, messages.map(_.date))
         last <- mark("lastMsg")
         _ <- mark(s"preview.$me")
       yield last

@@ -3,10 +3,12 @@ import { test } from 'node:test';
 import { init, attributesModule, propsModule, eventListenersModule } from 'snabbdom';
 
 import { timePickerAndSliders } from 'lib/setup/view/timeControl';
+import { hl } from 'lib/view';
 
 import SetupController from '../src/setupCtrl';
 import { kingdomClock, kingdomOpponents, kingdomSide } from '../src/view/setup/components/kingdomSetup';
 import { levelButtons } from '../src/view/setup/components/levelButtons';
+import { setupViews } from '../src/view/setup/modal';
 
 const cash = await import('../../../public/javascripts/vendor/cash.min.js');
 Object.assign(globalThis, { $: cash.default });
@@ -25,21 +27,23 @@ function setup(type: 'ai' | 'friend', authenticated = true) {
 
 test('rated friend clocks follow the selected variant without changing casual settings', () => {
   const ctrl = setup('friend');
-  ctrl.root.homePools = ['xiangqi', 'jieqi', 'minixiangqi', 'manchu', 'threeKingdoms'].map(rankTrack => ({
+  ctrl.root.homePools = ['xiangqi', 'jieqi', 'banqi', 'minixiangqi'].map(rankTrack => ({
     id: rankTrack,
     name: rankTrack,
     rankTrack,
     ranked: true,
-    lim: rankTrack === 'xiangqi' || rankTrack === 'threeKingdoms' ? 15 : 10,
+    lim: rankTrack === 'xiangqi' ? 15 : 10,
     inc: 0,
     moveTime: { seconds: rankTrack === 'xiangqi' ? 90 : 60 },
   }));
   ctrl.timeControl.mode('realTime');
   ctrl.kingdomFriendBot(true);
   ctrl.setRated(true);
-  assert.equal(ctrl.kingdomFriendBot(), false);
-  assert.equal(ctrl.valid(), false);
-  for (const variant of ['standard', 'jieqi', 'minixiangqi', 'manchu'] as const) {
+  assert.equal(ctrl.rated, false);
+  assert.equal(ctrl.kingdomFriendBot(), true);
+  ctrl.variant('standard');
+  ctrl.setRated(true);
+  for (const variant of ['standard', 'jieqi', 'minixiangqi'] as const) {
     ctrl.variant(variant);
     const fields = ctrl.propsToFormData('black');
     assert.equal(fields.get('rated'), 'true');
@@ -51,6 +55,49 @@ test('rated friend clocks follow the selected variant without changing casual se
   ctrl.timeControl.mode('correspondence');
   assert.equal(ctrl.ratedCorrespondence(), true);
   assert.equal(ctrl.propsToFormData('black').has('rated'), false);
+});
+
+test('friend Rated checkbox selects the canonical clock and clears when choosing an informal variant', () => {
+  const ctrl = setup('friend');
+  ctrl.root.homePools = [
+    {
+      id: '15+0-m90-30x3',
+      name: 'Standard',
+      rankTrack: 'xiangqi',
+      ranked: true,
+      lim: 15,
+      inc: 0,
+      moveTime: { seconds: 90, first: { moves: 3, seconds: 30 } },
+    },
+  ];
+  ctrl.variant('standard');
+  ctrl.timeControl.mode('unlimited');
+  const patch = init([attributesModule, propsModule, eventListenersModule]);
+  const element = document.createElement('div');
+  document.body.append(element);
+  let tree = patch(element, hl('div', setupViews.friend({ setupCtrl: ctrl } as any)));
+  const checkbox = (tree.elm as HTMLElement).querySelector<HTMLInputElement>('#sf_rated')!;
+  assert.equal(checkbox.disabled, false);
+  checkbox.click();
+  assert.equal(ctrl.rated, true);
+  const fields = ctrl.propsToFormData('black');
+  assert.equal(fields.get('rated'), 'true');
+  assert.equal(fields.get('timeMode'), '1');
+  assert.equal(fields.get('time'), '15');
+  assert.equal(fields.get('color'), 'random');
+  assert.equal(fields.get('moveTime.seconds'), '90');
+  assert.equal(fields.get('moveTime.firstMoves'), '3');
+  assert.equal(fields.get('moveTime.firstSeconds'), '30');
+  tree = patch(tree, hl('div', setupViews.friend({ setupCtrl: ctrl } as any)));
+  assert.ok((tree.elm as HTMLElement).querySelector('#sf_rated_clock'));
+  assert.equal((tree.elm as HTMLElement).querySelector('.time-control-tabs'), null);
+  ctrl.variant('manchu');
+  assert.equal(ctrl.rated, false);
+  ctrl.variant('standard');
+  assert.equal(ctrl.propsToFormData('black').has('rated'), false);
+  assert.equal(ctrl.timeControl.mode(), 'unlimited');
+  patch(tree, hl('div'));
+  (tree.elm as HTMLElement).remove();
 });
 
 test('shared computer setup exposes five levels, three seats and only legal clocks', () => {
@@ -90,6 +137,27 @@ test('friend setup exposes shared time modes and the three kingdoms plus random'
     ['red', 'green', 'black', 'random'],
   );
   assert.equal(select.value, 'random');
+});
+
+test('public Three Kingdoms setup exposes and selects all supported time controls', () => {
+  const ctrl = setup('friend');
+  ctrl.openModal('hook', { variant: 'threeKingdoms' });
+  const patch = init([attributesModule, propsModule, eventListenersModule]);
+  const lobby = { ...ctrl.root, setupCtrl: ctrl } as any;
+  let vnode = patch(document.createElement('div'), hl('div', setupViews.hook(lobby)));
+  ctrl.root.redraw = () => {
+    vnode = patch(vnode, hl('div', setupViews.hook(lobby)));
+  };
+  const root = vnode.elm as HTMLElement;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+  assert.equal(tabs.length, 3);
+  for (const [index, mode] of (['realTime', 'correspondence', 'unlimited'] as const).entries()) {
+    tabs[index].click();
+    assert.equal(ctrl.timeControl.mode(), mode);
+    assert.equal(tabs[index].getAttribute('aria-selected'), 'true');
+    assert.equal(ctrl.valid(), true);
+  }
+  assert.equal(root.querySelector('#sf_game_mode'), null);
 });
 
 test('shared friend setup requires two distinct opponents other than the challenger', t => {
@@ -248,8 +316,8 @@ test('shared setup submits all three-player choices with CSRF XHR headers', asyn
 
     ctrl.openModal('hook', { variant: 'threeKingdoms', timeMode: 'realTime' });
     assert.equal(ctrl.gameVariant(), 'threeKingdoms');
-    assert.equal(ctrl.valid(), false);
-    ctrl.openModal('hook', { variant: 'threeKingdoms' });
+    assert.equal(ctrl.valid(), true);
+    ctrl.openModal('hook', { variant: 'threeKingdoms', timeMode: 'correspondence' });
     assert.equal(ctrl.timeControl.mode(), 'correspondence');
     let posted = '';
     ctrl.root.showKingdomOffer = offer => {

@@ -338,7 +338,6 @@
   <string name="subject">Tema</string>
   <string name="send">Pošalji</string>
   <string name="incrementInSeconds">Dodatak u sekundama</string>
-  <string name="freeOnlineChess">Besplatni Internetski Šah</string>
   <plurals name="nbRated">
     <item quantity="one">%s za bodove</item>
     <item quantity="few">%s za bodove</item>
@@ -428,7 +427,6 @@
   <string name="mustBeInTeam">Moraš biti u timu %s</string>
   <string name="youAreNotInTeam">Nisi u timu %s</string>
   <string name="backToGame">Natrag na partiju</string>
-  <string name="siteDescription">Besplatni internetski šah. Igraj odmah, u čistom sučelju. Bez registriranja, bez reklama, bez dodatnih preuzimanja. Igraj šah protiv računala, prijatelja ili nasumičnih protivnika.</string>
   <string name="xJoinedTeamY">%1$s se priključio timu %2$s</string>
   <string name="xCreatedTeamY">%1$s je osnovao tim %2$s</string>
   <string name="startedStreaming">je započeo stream</string>

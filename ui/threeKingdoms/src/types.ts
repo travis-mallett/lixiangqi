@@ -26,17 +26,17 @@ export interface State {
   ending: { reason: string; winners: Color[]; draw: boolean } | null;
 }
 export interface EngineLine {
-  scores: number[];
+  utility: number[];
   pvMoves: string[];
-  active: Color[];
-  winners: Color[] | null;
 }
 export interface EngineResult {
+  timedOut?: boolean;
   lines: EngineLine[];
   depth: number;
   nodes: number;
 }
 export interface SearchOptions {
+  threads?: number;
   depth: number;
   nodes: number;
   multiPv?: number;
@@ -83,9 +83,9 @@ export interface Game {
   eventCount: number;
   position: string;
   initial: string;
-  rated: boolean;
   source: string;
   botHost?: string | null;
+  botHostFallbackAt?: number | null;
   tournamentId?: string | null;
   createdAt: number;
   serverTime: number;
@@ -100,7 +100,6 @@ export interface Game {
     aiLevel: number | null;
     guest?: boolean;
     user: { id: string; name: string } | null;
-    rank: string | null;
     place: number | null;
     eliminated: boolean;
   }[];
@@ -114,7 +113,6 @@ export interface Challenge extends ClockSettings {
   creator: string;
   users: string[];
   accepted: string[];
-  rated?: boolean;
   botLevel?: number | null;
   expiresAt: number;
   status: string;

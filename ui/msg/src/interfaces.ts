@@ -6,9 +6,14 @@ export interface MsgOpts {
 export interface MsgData {
   me: Me;
   contacts: Contact[];
+  contactsNext?: Cursor | null;
   names: RealNames;
   organization?: Organization;
   convo?: Convo;
+}
+export interface Cursor {
+  before: number;
+  id: string;
 }
 export type RealNames = Record<UserId, string>;
 export interface Contact {
@@ -41,7 +46,13 @@ export interface MsgCard {
   preview?: LinkPreview;
   boards?: MessageBoard[];
 }
+export interface AttachmentLayout {
+  mime: string;
+  width?: number;
+  height?: number;
+}
 export interface Msg {
+  attachmentLayout?: Record<string, AttachmentLayout>;
   welcomeUser?: string;
   boardSubmission?: BoardSubmission[];
   card?: MsgCard;
@@ -75,6 +86,7 @@ export interface LastMsg extends Msg {
   read: boolean;
 }
 export interface Convo {
+  next?: Cursor | null;
   canModerate?: boolean;
   members?: User[];
   admins?: string[];

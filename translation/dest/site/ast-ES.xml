@@ -317,7 +317,6 @@
   <string name="subject">Asuntu</string>
   <string name="send">Unviar</string>
   <string name="incrementInSeconds">Segundos de incrementu</string>
-  <string name="freeOnlineChess">Axedrez en llínea gratis</string>
   <plurals name="nbRated">
     <item quantity="one">%s por puntos</item>
     <item quantity="other">%s por puntos</item>
@@ -404,7 +403,6 @@
   <string name="mustBeInTeam">Necesites ser del equipu %s</string>
   <string name="youAreNotInTeam">Nun tas nel equipu %s</string>
   <string name="backToGame">Volver a la partida</string>
-  <string name="siteDescription">Servidor d\'axedrez en llínea gratuitu. Xuega al axedrez n\'una interfaz simple. Ensin rexistru, ensin publicidá, ensin necesidá de complementos. Xuega contra l\'ordenador, amigos o oponentes desconocíos.</string>
   <string name="xJoinedTeamY">%1$s xuniose al equipu %2$s</string>
   <string name="xCreatedTeamY">%1$s creó l\'equipu %2$s</string>
   <string name="startedStreaming">empezó a retresmitir</string>

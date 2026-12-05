@@ -24,3 +24,4 @@ private case class GetSrisP(promise: Promise[Sris])
 enum SetupBus:
   case AddHook(hook: Hook)
   case AddSeek(seek: Seek)
+  case CancelRatedHook(sri: Sri, user: UserId, requestId: String)

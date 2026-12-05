@@ -1,5 +1,6 @@
 import { h } from 'snabbdom';
 
+import { formatClock } from 'lib/setup/timeControl';
 import { bind, confirm } from 'lib/view';
 
 import type LobbyController from '@/ctrl';
@@ -29,36 +30,43 @@ function renderSeek(ctrl: LobbyController, seek: Seek) {
 }
 
 export default function (ctrl: LobbyController) {
-  return h('table.hooks__list', [
-    offerHead(),
-    h(
-      'tbody',
-      {
-        hook: bind('click', async e => {
-          const target = e.target as HTMLElement;
-          const el = target.closest<HTMLElement>('tr');
-          if (
-            !el ||
-            el.classList.contains('reserved') ||
-            (el.dataset.kingdom && el.classList.contains('cancel') && !target.closest('button'))
-          )
-            return;
+  return h('table.hooks__list', [offerHead(), seekBody(ctrl)]);
+}
 
-          if (!ctrl.me) {
-            if (await confirm(i18n.site.youNeedAnAccountToDoThat, i18n.site.signUp, i18n.site.cancel))
-              location.href = '/signup';
-            return;
-          }
-          if (el.dataset['kingdom']) return ctrl.clickKingdomOffer(el.dataset['kingdom']);
-          return ctrl.clickSeek(el.dataset['id']!);
-        }),
-      },
-      [
-        ...ctrl.data.seeks.map(seek => renderSeek(ctrl, seek)),
-        ...(ctrl.kingdomOffers ?? []).map(o => {
+/** Public three-seat offers share the appropriate lobby table with ordinary games. */
+export function seekBody(ctrl: LobbyController, realTime = false) {
+  return h(
+    'tbody',
+    {
+      hook: bind('click', async e => {
+        const target = e.target as HTMLElement;
+        const el = target.closest<HTMLElement>('tr');
+        if (
+          !el ||
+          el.classList.contains('reserved') ||
+          (el.dataset.kingdom && el.classList.contains('cancel') && !target.closest('button'))
+        )
+          return;
+
+        if (!ctrl.me) {
+          if (await confirm(i18n.site.youNeedAnAccountToDoThat, i18n.site.signUp, i18n.site.cancel))
+            location.href = '/signup';
+          return;
+        }
+        if (el.dataset['kingdom']) return ctrl.clickKingdomOffer(el.dataset['kingdom']);
+        return ctrl.clickSeek(el.dataset['id']!);
+      }),
+    },
+    [
+      ...(realTime ? [] : ctrl.data.seeks.map(seek => renderSeek(ctrl, seek))),
+      ...(ctrl.kingdomOffers ?? [])
+        .filter(o => (o.timeMode === 'realTime') === realTime)
+        .map(o => {
           const own = o.creator === ctrl.me?.username.toLowerCase();
           const seated = ctrl.myKingdomOffer(o);
           const title = own ? i18n.site.cancel : seated ? ctrl.opts.waitingToStart : i18n.site.joinTheGame;
+          const variant = ctrl.opts.offerVariants?.threeKingdoms;
+          const usernames = o.usernames ?? o.users;
           return h(
             'tr.seek.' + (own ? 'cancel' : seated ? 'reserved' : 'join'),
             {
@@ -66,14 +74,31 @@ export default function (ctrl: LobbyController) {
               attrs: { 'data-kingdom': o.id, role: !seated ? 'button' : false, title },
             },
             tds([
-              o.users.join(', '),
+              h(
+                'span',
+                usernames.flatMap((name, i) => [
+                  ...(i ? [', '] : []),
+                  h('span.ulpt', { attrs: { 'data-href': `/@/${name}` } }, name),
+                ]),
+              ),
               '',
-              i18n.site.nbDays(o.days),
-              h('span', [
-                [
-                  i18n.site.threeKingdoms,
-                  o.botLevel ? `${i18n.threeKingdoms.level} ${o.botLevel}` : `${o.users.length}/3`,
-                ].join(' · '),
+              o.timeMode === 'realTime'
+                ? formatClock(
+                    `${o.initialSeconds / 60}+${o.incrementSeconds}`,
+                    o.moveSeconds ? { seconds: o.moveSeconds } : undefined,
+                  )
+                : o.days
+                  ? i18n.site.nbDays(o.days)
+                  : i18n.site.unlimited,
+              h('span.hooks__variant', [
+                variant && h('span', { attrs: { 'data-icon': variant.icon, 'aria-hidden': 'true' } }),
+                h(
+                  'span',
+                  [
+                    variant?.name ?? i18n.site.threeKingdoms,
+                    o.botLevel ? `${i18n.threeKingdoms.level} ${o.botLevel}` : `${o.users.length}/3`,
+                  ].join(' · '),
+                ),
                 own
                   ? h(
                       'button.button.button-empty.button-thin',
@@ -85,7 +110,6 @@ export default function (ctrl: LobbyController) {
             ]),
           );
         }),
-      ],
-    ),
-  ]);
+    ],
+  );
 }

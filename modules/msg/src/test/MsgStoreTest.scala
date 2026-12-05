@@ -46,6 +46,15 @@ class MsgStoreTest extends munit.FunSuite:
         assert(waitFor(threads.byId[MsgThread](tid)).get.preview(bob.value).read)
         waitFor(threads.update.one($id(tid), $set("lastMsg" -> original.asLast.copy(id = None))))
         assert(waitFor(store.markThreadRead(bob, alice, List(read))))
+        val tied = original.copy(id = "tied", text = "different message at the same time")
+        waitFor(msgs.insert.one(BsonHandlers.writeMsg(tied, tid)))
+        waitFor(threads.update.one($id(tid), $set("lastMsg" -> tied.asLast.copy(id = None))))
+        assert(!waitFor(store.markThreadRead(bob, alice, List(read))))
+        assertEquals(waitFor(threads.byId[MsgThread](tid)).flatMap(_.lastMsg.id), Some(tied.id))
+        waitFor(threads.update.one($id(tid), $set(s"preview.$bob" -> original.asLast.copy(read = true))))
+        assert(!waitFor(threads.exists($id(tid) ++ MsgThread.unreadFor(bob))))
+        waitFor(threads.update.one($id(tid), $unset(s"preview.$bob")))
+        assert(waitFor(threads.exists($id(tid) ++ MsgThread.unreadFor(bob))))
         val edited = original.copy(
           text = "edited",
           revision = 1,

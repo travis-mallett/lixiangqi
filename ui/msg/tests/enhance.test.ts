@@ -17,7 +17,7 @@ test('remote photos and animated image services stay links in a private conversa
 test('bulk message ids should have a text class', () => {
   assert.strictEqual(
     enhance('Your game with @somebody is ready: #gameIdXX.'),
-    'Your game with <a target="_blank" rel="nofollow noreferrer" href="/@/somebody">@somebody</a> is ready: ' +
+    'Your game with <a class="ulpt" target="_blank" rel="nofollow noreferrer" href="/@/somebody">@somebody</a> is ready: ' +
       '<a class="text" target="_blank" rel="nofollow noreferrer" href="/gameIdXX">#gameIdXX</a>.',
   );
 });
@@ -46,6 +46,7 @@ test('urls in parentheses should be enhanced', () => {
 test('a team notice uses the local team subscription route', () => {
   const prefix = 'You received this because you are subscribed to messages of the team ';
   const local = 'https://' + window.location.host + '/team/club';
-  assert.ok(enhance(prefix + local + '.').includes('action="/team/club/subscribe"'));
-  assert.ok(!enhance(prefix + 'https://signal.org/team/club.').includes('<form'));
+  assert.ok(enhance(prefix + local + '.', true).includes('action="/team/club/subscribe"'));
+  assert.ok(!enhance(prefix + local + '.').includes('<form'));
+  assert.ok(!enhance(prefix + 'https://signal.org/team/club.', true).includes('<form'));
 });

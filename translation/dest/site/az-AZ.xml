@@ -305,7 +305,6 @@
   <string name="subject">Mövzu</string>
   <string name="send">Göndər</string>
   <string name="incrementInSeconds">Gediş başına saniyə</string>
-  <string name="freeOnlineChess">Pulsuz Onlayn Şahmat</string>
   <plurals name="nbRated">
     <item quantity="one">%s reytinqli</item>
     <item quantity="other">%s reytinqli</item>
@@ -382,7 +381,6 @@
   <string name="mustBeInTeam">%s adlı komandada olmalısan</string>
   <string name="youAreNotInTeam">%s komandasının üzvü deyilsiniz</string>
   <string name="backToGame">Oyuna qayıt</string>
-  <string name="siteDescription">Pulsuz onlayn şahmat serveridir. Təmiz bir interfeysdə şahmat oynayın. Heç bir qeydiyyat, reklam və plagin tələb olunmur. Kompüter, dostlar və ya təsadüfi rəqiblərlə şahmat oynayın.</string>
   <string name="xJoinedTeamY">%1$s %2$s komandasına üzv oldu</string>
   <string name="xCreatedTeamY">%1$s %2$s komandasını yaratdı</string>
   <string name="startedStreaming">canlı yayım başlatdı</string>

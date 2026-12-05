@@ -19,10 +19,10 @@ object dashboard:
       subtitle = trans.puzzle.puzzleDashboardDescription.txt(),
       dashOpt = dashOpt
     )(dash =>
-      (dash.mostPlayed.size > 2).option(
+      Some(
         div(cls := s"${baseClass}__global")(
           metricsOf(days, PuzzleTheme.mix.key, dash.global),
-          canvas(cls := s"${baseClass}__radar")
+          dash.hasRadar.option(canvas(cls := s"${baseClass}__radar"))
         )
       )
     ).js(pageModule(dashOpt))
@@ -63,7 +63,7 @@ object dashboard:
   )(body: PuzzleDashboard => Option[Frag])(using Context) =
     Page(title).css("puzzle.dashboard"):
       main(cls := "page-menu")(
-        bits.pageMenu(path, user.some),
+        bits.pageMenu(path, user.some, days),
         div(cls := s"page-menu__content box box-pad $baseClass")(
           boxTop(
             h1(
@@ -82,7 +82,8 @@ object dashboard:
           ),
           dashOpt.flatMap(body) |
             div(cls := s"${baseClass}__empty")(
-              a(href := routes.Puzzle.home)(trans.puzzle.noPuzzlesToShow())
+              if dashOpt.isDefined then trans.puzzle.noQualifyingThemes()
+              else a(href := routes.Puzzle.home)(trans.puzzle.noPuzzlesToShow())
             )
         )
       )

@@ -150,7 +150,7 @@ final private class Takebacker(
     yield events
 
   private def saveAndNotify(p1: Progress, pov: Pov)(using proxy: GameProxy): Fu[Events] =
-    val p2 = p1 + Event.Reload
+    val p2 = p1.map(g => g.copy(metadata = g.metadata.copy(assisted = true))) + Event.Reload
     val accepter = if pov.opponent.isProposingTakeback then pov.color else !pov.color
     messenger.system(
       p2.game,

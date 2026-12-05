@@ -8,8 +8,11 @@ import lila.xiangqi.{ GameVariant, Xiangqi, XiangqiRules }
 final class Editor(env: Env) extends LilaController(env):
 
   def index = load("")
+  def indexLang = LangPage(routes.Editor.index)(serve(""))
 
-  def load(urlFen: String) = Open:
+  def load(urlFen: String) = Open(serve(urlFen))
+
+  private def serve(urlFen: String)(using Context) =
     val pathVariant = GameVariant.fromKey(urlFen).toOption
     val fen = lila.common.String
       .decodeUriPath(urlFen)

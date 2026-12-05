@@ -1,6 +1,7 @@
 package lila.title
 
-import chess.{ FideId, PlayerTitle }
+import chess.FideId
+import lila.core.AccountTitle
 import io.mola.galimatias.URL
 import monocle.syntax.all.*
 import reactivemongo.api.bson.Macros.Annotations.Key
@@ -15,11 +16,14 @@ case class TitleRequest(
     idDocument: Option[ImageId],
     selfie: Option[ImageId],
     history: NonEmptyList[TitleRequest.StatusAt], // newest first
-    createdAt: Instant
+    createdAt: Instant,
+    awardedTitle: Option[AccountTitle] = None
 ):
   import TitleRequest.*
 
   def status = history.head.status
+
+  def confirmedTitle = awardedTitle.getOrElse(data.title)
 
   def approved = status == Status.approved
 
@@ -42,6 +46,10 @@ case class TitleRequest(
       else if status.is(_.building) || status.isFeedback then Status.pending(data.comment | "")
       else status
 
+  def reviewed(decision: TitleForm.ProcessData): TitleRequest =
+    val next = pushStatus(decision.status)
+    if next.approved then next.copy(awardedTitle = decision.award) else next
+
   def hasImages = idDocument.isDefined && selfie.isDefined
 
   def focusImage(tag: String) =
@@ -53,7 +61,7 @@ object TitleRequest:
 
   case class FormData(
       realName: String,
-      title: PlayerTitle,
+      title: AccountTitle,
       fideId: Option[FideId],
       federationUrl: Option[URL],
       public: Boolean,

@@ -271,7 +271,6 @@
   <string name="subject">Summarium</string>
   <string name="send">Mandare</string>
   <string name="incrementInSeconds">Incrementum (secundae)</string>
-  <string name="freeOnlineChess">Scacci gratis in rete</string>
   <plurals name="nbRated">
     <item quantity="one">%s ordinatus</item>
     <item quantity="other">%s ordinati</item>
@@ -350,7 +349,6 @@
   <string name="mustBeInTeam">In %s quadrigis est</string>
   <string name="youAreNotInTeam">Non in quadrigis %s</string>
   <string name="backToGame">Referre ad ludo</string>
-  <string name="siteDescription">Liberi scacci in rete. Lude jam scaccos super clarissimas pagines. Nec conventum, nec praeconia mercatoria, nec plugin necesse sunt. Lude scaccos sive cum computatro, sive cum amicis, sive cum aleatoriis adversariis.</string>
   <string name="xJoinedTeamY">%1$s manu %2$s se iunxit</string>
   <string name="xCreatedTeamY">%1$s manum %2$s creavit</string>
   <string name="xStartedStreaming">%s profluus incepit</string>

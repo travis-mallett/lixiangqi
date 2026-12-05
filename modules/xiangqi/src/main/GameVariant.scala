@@ -7,40 +7,58 @@ enum GameVariant(val key: String, val name: String, val nameKey: String):
 
   case Banqi extends GameVariant("banqi", "Banqi", "banqi")
   case MiniXiangqi extends GameVariant("minixiangqi", "Mini Xiangqi", "miniXiangqi")
+  case Janggi extends GameVariant("janggi", "Janggi", "janggi")
+  case Jungle extends GameVariant("jungle", "Jungle Chess", "jungleChess")
   case Manchu extends GameVariant("manchu", "Manchu+", "manchu")
   case ThreeKingdoms extends GameVariant("threeKingdoms", "Game of the Three Kingdoms", "threeKingdoms")
 
   def playerCount: Int = if this == ThreeKingdoms then 3 else 2
+
+  /** Highest public computer difficulty for this variant. */
+  def maxBotLevel: Int = this match
+    case Xiangqi => 720
+    case ThreeKingdoms => 5
+    case _ => 10
 
   def symbol: String = this match
     case Xiangqi => "帥"
     case Jieqi => "揭"
     case Banqi => "暗"
     case MiniXiangqi => "迷"
+    case Janggi => "장"
+    case Jungle => "獸"
     case Manchu => "旗"
     case ThreeKingdoms => "三"
 
-  def files: Int = if this == MiniXiangqi then 7 else if this == Banqi then 4 else 9
-  def ranks: Int = if this == MiniXiangqi then 7 else if this == Banqi then 8 else 10
+  def files: Int = if this == MiniXiangqi || this == Jungle then 7 else if this == Banqi then 4 else 9
+  def ranks: Int =
+    if this == Jungle then 9 else if this == MiniXiangqi then 7 else if this == Banqi then 8 else 10
   def startFen: String = this match
     case Xiangqi => lila.xiangqi.Xiangqi.startFen
     case Jieqi => lila.xiangqi.Jieqi.startFen
     case Banqi => lila.xiangqi.Banqi.startFen
     case MiniXiangqi => MiniXiangqiRules.startFen
+    case Janggi => JanggiRules.startFen
+    case Jungle => JungleRules.startFen
     case Manchu => ManchuRules.startFen
     case ThreeKingdoms => lila.threeKingdoms.PositionCodec.write(lila.threeKingdoms.Position.initial)
+
+  def isStartingPosition(fen: String): Boolean =
+    if this == Janggi then JanggiRules.isStartingFormation(fen) else fen == startFen
 
   def supportsCustomPosition: Boolean = this != Jieqi && this != Banqi
 
   def selectableRulesets: List[adjudication.Ruleset] = this match
     case Xiangqi => List(adjudication.Ruleset.Tiantian, adjudication.Ruleset.Unrestricted)
-    case Banqi | Jieqi | MiniXiangqi | Manchu | ThreeKingdoms => Nil
+    case Banqi | Jieqi | MiniXiangqi | Manchu | ThreeKingdoms | Jungle | Janggi => Nil
 
   def defaultRuleset: adjudication.Ruleset = this match
     case Xiangqi => adjudication.Ruleset.default
     case Jieqi => adjudication.Ruleset.Jieqi
     case Banqi => adjudication.Ruleset.Banqi
     case MiniXiangqi => adjudication.Ruleset.MiniXiangqi
+    case Janggi => adjudication.Ruleset.Janggi
+    case Jungle => adjudication.Ruleset.Jungle
     case Manchu => adjudication.Ruleset.Manchu
     case ThreeKingdoms => adjudication.Ruleset.ThreeKingdoms
 

@@ -1,0 +1,2 @@
+GET   /opening-trainer                 controllers.openings.OpeningTrainer.home
+POST  /opening-trainer                 controllers.openings.OpeningTrainer.action

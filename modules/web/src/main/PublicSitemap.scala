@@ -5,29 +5,38 @@ import lila.common.Sitemap.Entry
 object PublicSitemap:
   // Curated, completed landing pages only. No arbitrary searches, game IDs, account pages or empty lessons.
   val core: List[Entry] =
-    List("/", "/training/themes", "/training/notation", "/blog/community?filter=best").flatMap(localized) ++
+    val translated = List(
+      routes.Lobby.home,
+      routes.Puzzle.themes,
+      routes.Notation.home,
+      routes.Learn.jungle,
+      routes.Tournament.home,
+      routes.Study.allDefault(),
+      routes.UserAnalysis.index,
+      routes.Editor.index,
+      routes.GameCatalog.index,
+      routes.Learn.ancientManuals,
+      routes.Learn.specialRules,
+      routes.Cms.variantHome
+    ) ++ List("jieqi", "minixiangqi", "banqi", "manchu", "janggi", "jungle", "threeKingdoms")
+      .map(routes.Cms.nativeVariant(_))
+    translated.flatMap(call => localized(call.url)) ++
       List(
-        "/analysis",
-        "/editor",
-        "/games/database",
+        "/opening-trainer",
+        "/learn",
         "/players",
-        "/learn/ancient-manuals",
-        "/learn/special-rules",
         "/learn/xiangqi-rankings",
-        "/variant",
-        "/variant/jieqi",
-        "/variant/minixiangqi",
-        "/variant/banqi",
-        "/variant/manchu",
-        "/variant/threeKingdoms",
+        routes.Main.faq.url,
         "/about",
         "/privacy",
         "/terms-of-service"
       ).map(Entry(_))
 
+  def blog(posts: List[Entry]): List[Entry] =
+    if posts.isEmpty then Nil else Entry(routes.Ublog.official().url) :: posts
+
   // Static content has no trustworthy update timestamp; never use the build time as lastmod.
   def localized(path: String): List[Entry] =
-    val suffix = if path == "/" then "" else path
-    val alternatives =
-      List("x-default" -> path, "en" -> s"/en$suffix", "zh-Hans" -> s"/zh$suffix", "vi" -> s"/vi$suffix")
-    alternatives.map((_, url) => Entry(url, alternates = alternatives))
+    val alternatives = PageLinks.alternates(path)
+    if alternatives.isEmpty then List(Entry(path))
+    else alternatives.map((_, url) => Entry(url, alternates = alternatives))

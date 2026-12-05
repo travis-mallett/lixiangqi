@@ -4,6 +4,8 @@ import { h, type VNode } from 'snabbdom';
 import { createXiangqiBoard, xiangqiPosition, websiteBoardPresentation, makeBoardResizable } from 'lib/board';
 import { plyColor } from 'lib/game';
 import { armyOfSeat } from 'lib/game/banqi';
+import { janggiPremoveTargets } from 'lib/game/janggi';
+import { junglePremoveTargets } from 'lib/game/jungle';
 import { xiangqiPremoveTargets } from 'lib/game/xiangqiPremove';
 import { ShowResizeHandle, Coords, MoveEvent } from 'lib/prefs';
 
@@ -13,15 +15,17 @@ import * as util from './util';
 
 const participant = (color: Color): string => (color === 'white' ? 'red' : 'black');
 
+export function playerArmy(ctrl: RoundController): string {
+  const seat = ctrl.data.player.color === 'white' ? 'red' : 'black';
+  return ctrl.data.game.variant.key === 'banqi' ? armyOfSeat(ctrl.stepAt(ctrl.ply).fen, seat) : seat;
+}
+
 export function interaction(ctrl: RoundController, playing: boolean = ctrl.isPlaying()): BoardInteraction {
   const { data } = ctrl;
-  return playing && !ctrl.replaying() && !ctrl.myTimeIsUp()
+  return playing && !data.janggiSetup && !ctrl.replaying() && !ctrl.myTimeIsUp()
     ? {
         mode: 'play',
-        participant:
-          data.game.variant.key === 'banqi'
-            ? armyOfSeat(ctrl.stepAt(ctrl.ply).fen, data.player.color === 'white' ? 'red' : 'black')
-            : participant(data.player.color),
+        participant: playerArmy(ctrl),
         destinations: util.parsePossibleMoves(data.possibleMoves),
         input:
           data.pref.moveEvent === MoveEvent.Click
@@ -35,7 +39,11 @@ export function interaction(ctrl: RoundController, playing: boolean = ctrl.isPla
           data.pref.enablePremove && data.game.variant.key !== 'banqi'
             ? {
                 destinations: (position, from) =>
-                  xiangqiPremoveTargets(position, from, data.game.variant.key === 'jieqi'),
+                  position.board === 'janggi'
+                    ? janggiPremoveTargets(position, from)
+                    : position.board === 'jungle'
+                      ? junglePremoveTargets(position, from)
+                      : xiangqiPremoveTargets(position, from, data.game.variant.key === 'jieqi'),
               }
             : undefined,
       }

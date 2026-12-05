@@ -136,9 +136,13 @@ final class NotifyApi(
     )
 
   def removeMessage(thread: String, messageId: String): Funit =
-    val selector = $doc("content.thread" -> thread, "content.messageId" -> messageId)
+    messageIndex >> removeMatching($doc("content.thread" -> thread, "content.messageId" -> messageId))
+
+  def removeMissingMessageAlerts(user: UserId, messages: Coll): Funit =
+    repo.removeMissingMessageAlerts(user, messages)(refreshBell)
+
+  private def removeMatching(selector: Bdoc): Funit =
     for
-      _ <- messageIndex
       users <- colls.notif.distinctEasy[UserId, List]("notifies", selector)
       _ <- users.nonEmpty.so(colls.notif.delete.one(selector, limit = Some(0)).void)
     yield users.foreach(refreshBell)
@@ -241,6 +245,8 @@ final class NotifyApi(
     case InvitedToStudy(_, _, studyId) =>
       userApi.isKid(note.to).dmap(_.yes) >>|
         repo.hasRecent(note, "content.studyId" -> studyId, 3.days)
+    case PrivateMessage(_, _, None, _, Some(id)) =>
+      messageIndex >> colls.notif.exists($doc("notifies" -> note.to, "content.messageId" -> id))
     case _: PrivateMessage => fuFalse
     case _: CorresAlarm => fuFalse
     case _ => userApi.isKid(note.to).dmap(_.yes)

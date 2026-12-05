@@ -1,19 +1,29 @@
 import { prop, defined } from 'lib';
 import { debounce, throttle, throttlePromiseDelay } from 'lib/async';
+import { dispatchChessgroundResize } from 'lib/boardResize';
 import { displayColumns } from 'lib/device';
 import { oppositeSide as opposite } from 'lib/game/xiangqi';
 import { pubsub } from 'lib/pubsub';
 import { storedMap } from 'lib/storage';
 import { completeNode } from 'lib/tree/node';
 import { path as treePath, ops as treeOps } from 'lib/tree/tree';
-import type { Glyph, Shape, TreeComment, TreeNode, TreePath } from 'lib/tree/types';
+import type { Glyph, Shape, TreeComment, TreeNode, TreeNodeLite, TreePath } from 'lib/tree/types';
 import { alert } from 'lib/view';
 
+import type { CommentForm } from '../annotations/commentForm';
+import type { GlyphForm } from '../annotations/glyphForm';
 import type AnalyseCtrl from '../ctrl';
+import type LocalAnalysis from '../evalChart/localAnalysis';
+import {
+  clearSourceGameEvals,
+  matchesSourceGame,
+  snapshotSourceGame,
+  type SourceGameLine,
+} from '../evalChart/sourceGameAnalysis';
 import type { EvalHitMulti, EvalHitMultiArray } from '../interfaces';
+import { StudyShare } from '../pgn/share';
 import type { StudySocketSendParams } from '../socket';
 import { studyMarks } from './boardMarks';
-import { CommentForm } from './commentForm';
 import { DescriptionCtrl } from './description';
 import GamebookPlayCtrl from './gamebook/gamebookPlayCtrl';
 import type { GamebookOverride } from './gamebook/interfaces';
@@ -21,7 +31,8 @@ import type {
   StudyVm,
   Tab,
   ToolTab,
-  TagTypes,
+  StudyModal,
+  RightRailTab,
   ReloadData,
   WithWhoAndPos,
   WithWhoAndChap,
@@ -38,26 +49,16 @@ import type {
   ChapterPreviewFromServer,
   ChapterSelect,
 } from './interfaces';
-import LocalAnalysis from './localAnalysis';
 import { MultiBoardCtrl } from './multiBoard';
 import { MultiCloudEval } from './multiCloudEval';
 import { NotifCtrl } from './notif';
 import type { RelayData } from './relay/interfaces';
 import RelayCtrl from './relay/relayCtrl';
-import {
-  clearSourceGameEvals,
-  matchesSourceGame,
-  snapshotSourceGame,
-  type SourceGameLine,
-} from './sourceGameAnalysis';
 import StudyChaptersCtrl, { isFinished } from './studyChapters';
 import { StudyForm } from './studyForm';
-import { GlyphForm } from './studyGlyph';
 import studyKeyboard from './studyKeyboard';
 import { StudyMemberCtrl } from './studyMembers';
 import { SearchCtrl } from './studySearch';
-import { StudyShare } from './studyShare';
-import { TagsForm } from './studyTags';
 import * as xhr from './studyXhr';
 import TopicsCtrl from './topics';
 
@@ -65,11 +66,12 @@ interface Handlers {
   path(d: WithWhoAndPos): void;
   addNode(d: ServerNodeMsg): void;
   deleteNode(d: WithWhoAndPos): void;
+  reorderSibling(d: WithWhoAndPos & { target: string }): void;
   promote(d: WithWhoAndPos & { toMainline: boolean }): void;
   liking(d: WithWho & { l: { likes: number; me: boolean } }): void;
   shapes(d: WithWhoAndPos & { s: Shape[] }): void;
   members(d: Record<string, { user: { name: string; id: string }; role: 'r' | 'w' }>): void;
-  setComment(d: WithWhoAndPos & { c: TreeComment }): void;
+  setComment(d: WithWhoAndPos & { c: TreeComment; titleOnly?: boolean }): void;
   deleteComment(d: WithWhoAndPos & { id: string }): void;
   glyphs(d: WithWhoAndPos & { g: Glyph[] }): void;
   clock(d: ServerClockMsg): void;
@@ -110,7 +112,6 @@ export default class StudyCtrl {
   topics: TopicsCtrl;
   localAnalysis: LocalAnalysis;
   share: StudyShare;
-  tags: TagsForm;
   studyDesc: DescriptionCtrl;
   chapterDesc: DescriptionCtrl;
   search: SearchCtrl;
@@ -120,7 +121,6 @@ export default class StudyCtrl {
   constructor(
     data: StudyDataFromServer,
     readonly ctrl: AnalyseCtrl,
-    tagTypes: TagTypes,
     relayData?: RelayData,
   ) {
     this.data = data;
@@ -134,6 +134,13 @@ export default class StudyCtrl {
       loading: false,
       tab: prop<Tab>(!relayData && data.chapters?.[1] ? 'chapters' : 'members'),
       toolTab: prop<ToolTab>(relayData ? 'multiBoard' : 'tags'),
+      activeModal: prop<StudyModal | null>(null),
+      inlineTitleTarget: undefined,
+      rightRailTab: prop<RightRailTab>('comment'),
+      sideDrawerOpen: prop(false),
+      lessonGuideOpen: prop(false),
+      leftPanelCollapsed: prop(false),
+      underboardCollapsed: prop(false),
       chapterId: sticked ? data.position.chapterId : data.chapter.id,
       // path is at ctrl.path
       mode: {
@@ -183,9 +190,8 @@ export default class StudyCtrl {
       this.redraw,
       this.relay,
     );
-    this.commentForm = new CommentForm(ctrl);
-    this.glyphForm = new GlyphForm(ctrl);
-    this.tags = new TagsForm(this, tagTypes);
+    this.commentForm = ctrl.commentForm;
+    this.glyphForm = ctrl.glyphForm;
     this.studyDesc = new DescriptionCtrl(
       data.description,
       t => {
@@ -204,7 +210,7 @@ export default class StudyCtrl {
       this.redraw,
     );
 
-    this.localAnalysis = new LocalAnalysis(ctrl, () => this.vm.chapterId);
+    this.localAnalysis = ctrl.localAnalysis;
 
     this.search = new SearchCtrl(
       this.relay?.fullRoundName() || data.name,
@@ -267,7 +273,76 @@ export default class StudyCtrl {
     this.redraw();
   };
 
+  openModal = (modal: StudyModal) => {
+    this.vm.activeModal(modal);
+    this.vm.sideDrawerOpen(false);
+    this.redraw();
+  };
+
+  openInlineTitle = (path: TreePath, commentId?: string) => {
+    if (!this.vm.mode.write || !this.members.canContribute()) return;
+    this.ctrl.userJump(path);
+    this.vm.inlineTitleTarget = {
+      chapterId: this.vm.chapterId,
+      path,
+      commentId: commentId ?? this.commentForm.titleComment(this.ctrl.tree.nodeAtPath(path))?.id,
+    };
+    this.vm.activeModal('inlineTitle');
+    this.redraw();
+  };
+
+  closeModal = () => {
+    this.vm.activeModal(null);
+    this.vm.inlineTitleTarget = undefined;
+    this.redraw();
+  };
+
+  focusComment = (path?: TreePath) => {
+    const targetPath = path ?? this.ctrl.path;
+    const node = this.ctrl.tree.nodeAtPath(targetPath);
+    this.vm.rightRailTab('comment');
+    this.commentForm.start(this.vm.chapterId, targetPath, node);
+    this.redraw();
+    requestAnimationFrame(() => {
+      const panel = document.getElementById('panel-comments');
+      if (panel) {
+        panel.classList.add('highlight');
+        window.setTimeout(() => panel.classList.remove('highlight'), 700);
+      }
+      document.getElementById('comment-text')?.focus();
+    });
+  };
+
+  focusLessonHint = (path: TreePath) => {
+    this.ctrl.userJump(path);
+    this.vm.rightRailTab('hint');
+    this.redraw();
+    requestAnimationFrame(() => {
+      document.getElementById('lesson-field-text')?.focus();
+    });
+  };
+
+  toggleSideDrawer = (open?: boolean) => {
+    this.vm.sideDrawerOpen(open ?? !this.vm.sideDrawerOpen());
+    this.redraw();
+    this.ctrl.focusDrawerControl();
+  };
+
+  toggleLeftPanel = (collapsed?: boolean) => {
+    this.vm.leftPanelCollapsed(collapsed ?? !this.vm.leftPanelCollapsed());
+    this.redraw();
+    requestAnimationFrame(() => dispatchChessgroundResize());
+  };
+
+  toggleUnderboard = (collapsed?: boolean) => {
+    this.vm.underboardCollapsed(collapsed ?? !this.vm.underboardCollapsed());
+    this.redraw();
+    requestAnimationFrame(() => dispatchChessgroundResize());
+  };
+
   currentChapter = (): ChapterPreview => this.chapters.list.get(this.vm.chapterId)!;
+
+  readonly privateMoves = new WeakSet<TreeNodeLite>();
 
   isChapterOwner = (): boolean => this.ctrl.opts.userId === this.data.chapter.ownerId;
 
@@ -686,7 +761,7 @@ export default class StudyCtrl {
     const s = p.split('#');
     return `${s[0]}${location.search}${s[1] ? `#${s[1]}` : ''}`;
   };
-  hideMoves = () => this.ctrl.actionMenu() && !this.relay;
+  hideMoves = () => this.ctrl.actionMenu() && !this.relay && this.ctrl.isEmbed;
 
   socketHandlers: Handlers = {
     path: d => {
@@ -722,6 +797,7 @@ export default class StudyCtrl {
       this.data.chapter.relayPath = d.relayPath;
       const newPath = this.ctrl.tree.addNode(node, position.path);
       if (!newPath) return this.xhrReload();
+      this.privateMoves.delete(this.ctrl.tree.nodeAtPath(newPath));
       if (d.relayPath && !this.ctrl.tree.pathIsMainline(d.relayPath))
         this.ctrl.tree.promoteAt(d.relayPath, true);
       this.invalidateSourceGameAnalysis();
@@ -744,8 +820,20 @@ export default class StudyCtrl {
       if (!this.ctrl.tree.pathExists(d.p.path)) return this.xhrReload();
       this.ctrl.tree.deleteNodeAt(position.path);
       this.invalidateSourceGameAnalysis();
-      if (this.vm.mode.sticky) this.ctrl.jump(this.ctrl.path);
+      this.ctrl.jump(this.ctrl.tree.longestValidPath(this.ctrl.path));
       return this.redraw();
+    },
+    reorderSibling: d => {
+      this.setMemberActive(d.w);
+      if (this.wrongChapter(d)) return;
+      if (!this.ctrl.tree.reorderSibling(d.p.path, d.target)) {
+        this.xhrReload();
+        return;
+      }
+      this.invalidateSourceGameAnalysis();
+      this.ctrl.jump(this.ctrl.path);
+      this.ctrl.setAutoShapes();
+      this.redraw();
     },
     promote: d => {
       const position = d.p,
@@ -755,8 +843,7 @@ export default class StudyCtrl {
       if (!this.ctrl.tree.pathExists(d.p.path)) return this.xhrReload();
       this.ctrl.tree.promoteAt(position.path, d.toMainline);
       this.invalidateSourceGameAnalysis();
-      if (this.vm.mode.sticky) this.ctrl.jump(this.ctrl.path);
-      else if (this.relay) this.ctrl.jump(d.p.path);
+      this.ctrl.jump(!this.vm.mode.sticky && this.relay ? d.p.path : this.ctrl.path);
       return this.redraw();
     },
     reload: d => {
@@ -847,7 +934,8 @@ export default class StudyCtrl {
       const position = d.p,
         who = d.w;
       this.setMemberActive(who);
-      this.commentForm.acknowledge(position.chapterId, position.path, who.s);
+      if (!d.titleOnly || (d.c.by.kind === 'user' && d.c.by.id === this.ctrl.opts.userId))
+        this.commentForm.acknowledge(position.chapterId, position.path, who.s);
       if (this.wrongChapter(d)) return;
       this.ctrl.tree.setCommentAt(d.c, position.path);
       this.redraw();

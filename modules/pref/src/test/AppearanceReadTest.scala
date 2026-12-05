@@ -22,6 +22,19 @@ class AppearanceReadTest extends FunSuite:
   test("missing appearance selections use the current defaults"):
     assertEquals(reader.readDocument(BSONDocument.empty).get, Appearance.default)
 
+  test("only Jungle keeps a board and piece selection independent of the global preferences"):
+    val old = BSONDocument("boardTheme" -> BoardThemes.wudang.key, "pieceSet" -> PieceSets.wudang.key)
+    val jungle = BoardCatalog.jungleDefault.copy(coordinates = Some(false))
+    val document = BSONDocument(
+      "boardTheme" -> BoardThemes.tournament.key,
+      "pieceSet" -> PieceSets.western.key,
+      "variants" -> BSONDocument("manchu" -> old, "threeKingdoms" -> old, "jungle" -> jungle)
+    )
+    val appearance = reader.readDocument(document).get
+    assertEquals(appearance.boardTheme, BoardThemes.tournament.key)
+    assertEquals(appearance.pieceSet, PieceSets.western.key)
+    assertEquals(appearance.variants, Map("jungle" -> jungle))
+
   test("retired and malformed saved piece sets resolve without changing other preferences"):
     invalidPieceSets.foreach: value =>
       val document = BSONDocument(

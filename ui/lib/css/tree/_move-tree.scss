@@ -1,0 +1,667 @@
+/* ==========================================================================
+   Canonical Move-Variation Tree Stylesheet
+   Shared across Study, Analysis, Broadcasts, and Puzzles.
+   ========================================================================== */
+
+:root {
+  --c-move-comment-icon: hsl(37 82% 54%);
+  --c-move-hint-icon: var(--c-primary);
+  --c-move-variation-icon: var(--c-font-dim);
+}
+
+html.light {
+  --c-move-comment-icon: hsl(28 85% 36%);
+  --c-move-hint-icon: var(--c-primary);
+  --c-move-variation-icon: var(--c-font-dim);
+}
+
+.xiangqi-analysis__moves {
+  @extend %move-notation;
+
+  --move-tree-bg: #{$c-bg-box};
+  --move-tree-zebra-bg: color-mix(in oklab, #{$c-bg-zebra} 75%, #{$c-bg-box});
+  --move-tree-text: #{$c-font};
+  --move-tree-text-strong: #{$c-font-clearer};
+  --move-tree-muted: #{$c-font-dim};
+  --move-tree-border: color-mix(in oklab, #{$c-border} 40%, transparent);
+  --move-tree-guide: color-mix(in oklab, #{$c-font} 28%, transparent);
+  --move-tree-subguide: color-mix(in oklab, #{$c-font} 24%, transparent);
+  --move-tree-hover-bg: color-mix(in oklab, #{$c-primary} 15%, var(--move-tree-bg));
+
+  flex: 1 1 0;
+  min-height: 10rem;
+  overflow: auto;
+  padding: 0.25rem 0.35rem;
+  background: var(--move-tree-bg);
+  color: var(--move-tree-text);
+  font-size: $move-list-font-size;
+
+  &.two-column-notation {
+    padding: 0;
+  }
+
+  &.hidden {
+    visibility: hidden;
+  }
+}
+
+.xiangqi-analysis__branch {
+  display: block;
+  margin-inline-start: min(calc(var(--variation-depth) * 0.72rem), 3.6rem);
+  border-inline-start: 2px solid var(--move-tree-subguide);
+  padding-inline-start: 0.28rem;
+  line-height: 1.35rem;
+
+  &.mainline {
+    margin-inline-start: 0;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+    line-height: 2rem;
+  }
+
+  &:not(.mainline) {
+    margin-block: 0.08rem;
+    background: color-mix(in oklab, var(--move-tree-zebra-bg) 55%, transparent);
+  }
+}
+
+.xiangqi-analysis__move {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.18rem;
+  min-height: 1.55rem;
+  margin: 0.05rem;
+  border: 0;
+  border-radius: 3px;
+  padding: 0.16rem 0.35rem;
+  background: transparent;
+  color: var(--move-tree-text);
+  font-size: 0.78em;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+
+  .move-number {
+    color: var(--move-tree-muted);
+    font-size: 0.75em;
+  }
+
+  .move-eval {
+    color: var(--move-tree-muted);
+    font-size: $move-eval-font-size;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: var(--move-tree-hover-bg);
+  }
+
+  &.context-menu {
+    color: $c-over;
+    background: $c-accent;
+  }
+
+  &.pending-deletion {
+    background: color-mix(in oklab, $c-bad 30%, transparent);
+  }
+
+  &.pending-copy {
+    background: color-mix(in oklab, $c-good 30%, transparent);
+  }
+
+  &.active {
+    @include move-cell-active;
+
+    .move-number,
+    .move-eval {
+      color: $c-over;
+    }
+  }
+}
+
+.xiangqi-analysis__moves .conceal {
+  opacity: 0.4;
+}
+
+.xiangqi-analysis__move-group {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 0.22rem;
+  min-width: 0;
+  margin: 0.05rem;
+  border-radius: 3px;
+  padding-inline-end: 0.28rem;
+  cursor: pointer;
+
+  > .xiangqi-analysis__move {
+    margin: 0;
+    padding-inline-end: 0.06rem;
+    background: transparent;
+
+    &:hover,
+    &:focus-visible,
+    &.active,
+    &.context-menu,
+    &.pending-deletion,
+    &.pending-copy {
+      background: transparent;
+    }
+  }
+
+  > .move-eval {
+    color: var(--move-tree-muted);
+    font-size: $move-eval-font-size;
+    margin-inline-start: auto;
+  }
+
+  &:hover {
+    background: var(--move-tree-hover-bg);
+  }
+
+  &.context-menu {
+    color: $c-over;
+    background: $c-accent;
+
+    > .xiangqi-analysis__move,
+    .move-number,
+    .move-eval,
+    .move-indicator,
+    .xiangqi-analysis__disclosure {
+      color: $c-over;
+    }
+  }
+
+  &.pending-deletion {
+    background: color-mix(in oklab, $c-bad 30%, transparent);
+  }
+
+  &.pending-copy {
+    background: color-mix(in oklab, $c-good 30%, transparent);
+  }
+
+  &.active {
+    @include move-cell-active;
+
+    > .xiangqi-analysis__move,
+    .move-number,
+    .move-eval,
+    .move-indicator,
+    .xiangqi-analysis__disclosure {
+      color: $c-over;
+    }
+  }
+}
+
+.move-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.92em;
+  height: 0.92em;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  flex-shrink: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    opacity 0.12s ease;
+
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  &:focus-visible {
+    outline: $outline;
+    outline-offset: 2px;
+  }
+
+  &:hover {
+    transform: scale(1.14);
+  }
+
+  &--comment {
+    color: var(--c-move-comment-icon);
+  }
+
+  &--hint {
+    color: var(--c-move-hint-icon);
+  }
+
+  &--variation {
+    color: var(--c-move-variation-icon);
+  }
+}
+
+.xiangqi-analysis__disclosure {
+  border: 0;
+  padding: 0.15rem 0.3rem;
+  background: transparent;
+  color: var(--move-tree-muted);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--move-tree-hover-bg);
+    color: var(--move-tree-text);
+  }
+}
+
+.xiangqi-analysis__branch.mainline > .xiangqi-analysis__move,
+.xiangqi-analysis__branch.mainline > .xiangqi-analysis__move-group > .xiangqi-analysis__move {
+  font-size: 1em;
+}
+
+.xiangqi-analysis__branch:not(.mainline) .xiangqi-analysis__move {
+  min-height: 1.12rem;
+  padding-block: 0.08rem;
+}
+
+.two-column-notation {
+  .xiangqi-analysis__branch.mainline {
+    line-height: 2rem;
+  }
+
+  .xiangqi-analysis__move-row {
+    display: grid;
+    grid-template-columns: $move-index-width repeat(2, minmax(0, 1fr));
+    min-height: $move-row-min-height;
+    background: var(--move-tree-bg);
+
+    &.move-parity-even {
+      background: var(--move-tree-zebra-bg);
+    }
+
+    &.move-parity-odd {
+      background: var(--move-tree-bg);
+    }
+
+    > .move-row-number {
+      display: flex;
+      grid-column: 1;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-inline-end: 1px solid var(--move-tree-border);
+      color: var(--move-tree-muted);
+      font-size: $move-index-font-size;
+    }
+
+    > .move-row-ellipsis {
+      display: flex;
+      align-items: center;
+      padding: $move-cell-padding-block $move-cell-padding-inline;
+      color: var(--move-tree-muted);
+      font-size: 0.95em;
+      user-select: none;
+
+      &.red-move {
+        grid-column: 2;
+      }
+
+      &.black-move {
+        grid-column: 3;
+      }
+    }
+
+    > .xiangqi-analysis__move,
+    > .xiangqi-analysis__move-group > .xiangqi-analysis__move {
+      display: flex;
+      min-width: 0;
+      min-height: $move-row-min-height;
+      width: 100%;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 0.28rem;
+      margin: 0;
+      border-radius: 0;
+      padding: $move-cell-padding-block $move-cell-padding-inline;
+      font-size: 1em;
+
+      &.red-move {
+        grid-column: 2;
+      }
+
+      &.black-move {
+        grid-column: 3;
+      }
+
+      .move-number {
+        display: none;
+      }
+
+      .move-notation {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .move-eval {
+        margin-inline-start: auto;
+      }
+    }
+
+    > .xiangqi-analysis__move-group {
+      display: flex;
+      min-width: 0;
+      min-height: $move-row-min-height;
+      width: 100%;
+      align-items: center;
+      gap: 0.28rem;
+      margin: 0;
+      border-radius: 0;
+      padding: $move-cell-padding-block $move-cell-padding-inline;
+
+      &.red-move {
+        grid-column: 2;
+      }
+
+      &.black-move {
+        grid-column: 3;
+      }
+
+      > .xiangqi-analysis__move {
+        flex: 0 1 auto;
+        width: auto;
+        min-height: 0;
+        padding: 0;
+      }
+    }
+  }
+
+  /* Expanded variations: align flush with mainline moves, inherit parent ply parity, and center vertical guide under move numbers */
+  .xiangqi-analysis__branch.mainline > .xiangqi-analysis__branch:not(.mainline) {
+    position: relative;
+    margin: 0;
+    border-inline-start: none;
+    border-bottom: none;
+    padding: 0.22rem 0.5rem 0.22rem calc(#{$move-index-width} + 0.3rem);
+    background: var(--move-tree-bg);
+
+    &.move-parity-even {
+      background: var(--move-tree-zebra-bg);
+    }
+
+    &.move-parity-odd {
+      background: var(--move-tree-bg);
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(#{$move-index-width} / 2);
+      top: 0.38rem;
+      bottom: 0.38rem;
+      width: 1px;
+      background: var(--move-tree-guide);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline-start: calc(#{$move-index-width} - 1px);
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--move-tree-border);
+    }
+
+    .xiangqi-analysis__branch:not(.mainline) {
+      margin-inline-start: 0.75rem;
+      margin-block: 0.12rem;
+      padding-inline-start: 0.5rem;
+      border-inline-start: 1px solid var(--move-tree-subguide);
+      background: transparent;
+    }
+  }
+}
+
+.inline-notation {
+  .xiangqi-analysis__branch:not(.mainline) {
+    display: inline;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font-style: italic;
+
+    &::before {
+      content: '(';
+      color: var(--move-tree-muted);
+    }
+
+    &::after {
+      content: ')';
+      color: var(--move-tree-muted);
+    }
+  }
+}
+
+.xiangqi-analysis__inline-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.xiangqi-analysis__inline-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.7rem 0.55rem 0.25rem calc(#{$move-index-width} + 0.65rem);
+  background: transparent;
+  border: none;
+  font-size: 0.86em;
+  font-weight: 600;
+  color: var(--move-tree-text-strong);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-within {
+    background: color-mix(in oklab, var(--move-tree-zebra-bg) 35%, transparent);
+
+    .xiangqi-analysis__inline-title-actions {
+      opacity: 1;
+    }
+  }
+}
+
+.xiangqi-analysis__branch.mainline
+  > .xiangqi-analysis__inline-titles:first-child
+  .xiangqi-analysis__inline-title {
+  padding-top: 0.4rem;
+}
+
+.xiangqi-analysis__branch:not(.mainline) .xiangqi-analysis__inline-title {
+  padding: 0.45rem 0.45rem 0.15rem 0.35rem;
+  font-size: 0.78em;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.xiangqi-analysis__inline-title-text {
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
+.xiangqi-analysis__inline-title-actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.xiangqi-analysis__inline-title-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border-radius: 3px;
+  font-size: 1em;
+  font-weight: 400;
+  color: $c-link;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+
+  &:hover {
+    background: $c-bg-low;
+    color: $c-link-hover;
+  }
+
+  &.xiangqi-analysis__inline-title-delete:hover {
+    color: $c-bad;
+  }
+}
+
+.xiangqi-analysis__comments {
+  margin: 0.2rem 0.45rem 0.4rem;
+  border-inline-start: 3px solid color-mix(in oklab, $c-primary 48%, transparent);
+  padding: 0.2rem 0.55rem;
+  color: var(--move-tree-text);
+  font-size: 0.78em;
+  line-height: 1.35;
+
+  p {
+    margin: 0.18rem 0;
+  }
+
+  strong {
+    color: var(--move-tree-muted);
+    font-size: 0.9em;
+  }
+}
+
+.two-column-notation .xiangqi-analysis__branch.mainline > .xiangqi-analysis__comments {
+  margin: 0;
+  border-inline-start: none;
+  padding: 0.28rem 0.55rem 0.32rem calc(#{$move-index-width} + 0.65rem);
+  border-bottom: 1px solid var(--move-tree-border);
+}
+
+@media (max-width: 799px) {
+  .xiangqi-analysis__moves {
+    flex: 0 0 $move-strip-height;
+    display: flex;
+    align-items: stretch;
+    min-height: 0;
+    padding: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    box-shadow: inset 0 4px 12px #000;
+
+    @include if-light {
+      box-shadow: inset 0 4px 4px #aaa;
+    }
+
+    &::-webkit-scrollbar {
+      height: 0;
+    }
+  }
+
+  .xiangqi-analysis__horizontal-moves {
+    padding-inline: 0.25em;
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    min-width: max-content;
+
+    > :first-child {
+      margin-inline-start: auto;
+    }
+
+    .xiangqi-analysis__move,
+    .xiangqi-analysis__move-group {
+      display: flex;
+      align-items: center;
+      min-height: 100%;
+      margin: 0;
+      border-radius: 0;
+      padding: 0 0.45rem;
+      font-size: $move-list-font-size;
+    }
+
+    .xiangqi-analysis__move-group > .xiangqi-analysis__move {
+      padding: 0;
+      font-size: 1em;
+    }
+  }
+}
+
+.annotations-hidden {
+  .move-eval,
+  .xiangqi-analysis__comments {
+    display: none;
+  }
+}
+
+.xiangqi-analysis__empty {
+  display: block;
+  padding: 1.5rem;
+  color: var(--move-tree-muted);
+  text-align: center;
+}
+
+.xiangqi-analysis__move[draggable='true'] {
+  cursor: grab;
+}
+
+.variation-dragging {
+  opacity: 0.45;
+}
+
+.variation-insertion-gap {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+  width: 100%;
+
+  &.open {
+    height: 1.5rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: height 150ms ease-out;
+  }
+}
+
+.variation-insertion-line {
+  position: absolute;
+  inset-inline: 4px;
+  top: calc(50% - 1px);
+  height: 2px;
+  pointer-events: none;
+  background: $c-primary;
+  transform-origin: left center;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -3px auto auto -3px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: variation-insertion-appear 120ms ease-out;
+  }
+}
+
+@keyframes variation-insertion-appear {
+  from {
+    opacity: 0;
+    transform: scaleX(0.75);
+  }
+}

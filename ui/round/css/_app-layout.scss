@@ -35,6 +35,7 @@
 }
 
 #{$rmoves-tag},
+.janggi-formation,
 .col1-rmoves-preload {
   grid-area: moves;
 }
@@ -166,4 +167,5 @@
 .jieqi-round-board {
   display: flex;
   flex-direction: column;
+  align-self: start;
 }

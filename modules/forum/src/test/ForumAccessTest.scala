@@ -43,7 +43,9 @@ class ForumAccessTest extends munit.FunSuite:
     access.isGrantedWrite(board)(using None).map(granted => assert(!granted))
 
   test("bots cannot post even with forum moderation permission"):
-    canWrite(newcomer.copy(roles = List(Permission.ModerateForum.dbKey), title = Some(chess.PlayerTitle.BOT)))
+    canWrite(
+      newcomer.copy(roles = List(Permission.ModerateForum.dbKey), title = Some(lila.core.AccountTitle.BOT))
+    )
       .map(granted => assert(!granted))
 
   test("disabled moderator permissions do not bypass the posting requirement"):

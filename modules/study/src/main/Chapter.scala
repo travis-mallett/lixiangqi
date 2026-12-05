@@ -169,7 +169,11 @@ object Chapter:
       position: lila.xiangqi.Xiangqi.Position
   )
 
-  case class IdName(@Key("_id") id: StudyChapterId, name: StudyChapterName)
+  case class IdName(
+      @Key("_id") id: StudyChapterId,
+      name: StudyChapterName,
+      variant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi
+  )
 
   def defaultName(order: Order) = StudyChapterName(s"Chapter $order")
 

@@ -1,7 +1,6 @@
 package lila.title
 package ui
 
-import chess.PlayerTitle
 import play.api.data.Form
 
 import lila.core.id.ImageId
@@ -66,8 +65,8 @@ final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
           name = "Your picture",
           help = div(
             p("""A picture of yourself holding up a piece of paper, with the required text:"""),
-            pre("""Official Lichess verification
-My Lichess account is [your username]
+            pre("""Official LiXiangQi verification
+My LiXiangQi account is [your username]
 Today's date is [current date]""")
           )
         )
@@ -98,7 +97,7 @@ Today's date is [current date]""")
               "A moderator will review it shortly. You will receive a Lichess message once it is processed."
             )
           case Status.approved =>
-            h2("Your ", nbsp, userTitleTag(req.data.title), nbsp, " title has been confirmed!")
+            h2("Your ", nbsp, userTitleTag(req.confirmedTitle), nbsp, " title has been confirmed!")
           case Status.rejected => h2("Your request has been rejected.")
           case Status.imported => h2("Your request has been archived.")
           case Status.feedback(t) => frag("Moderator feedback:", br, br, strong(t))
@@ -124,7 +123,7 @@ Today's date is [current date]""")
         ): field =>
           form3.select(
             field,
-            availableTitles.map(t => t -> t.value),
+            titleChoices,
             default = "Select your title".some
           ),
         form3.group(

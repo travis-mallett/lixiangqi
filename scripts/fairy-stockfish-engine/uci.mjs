@@ -4,7 +4,7 @@ import { createInterface } from 'node:readline';
 import createEngine from '../../public/fairy-stockfish-engine/stockfish.js';
 
 const variant = process.argv[2];
-if (!['minixiangqi', 'manchu'].includes(variant))
+if (!['minixiangqi', 'manchu', 'janggi'].includes(variant))
   throw new Error('Expected a supported Fairy-Stockfish variant');
 
 // Identical rules/search binary to browser analysis. Preload WASM so Node's

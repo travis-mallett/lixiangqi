@@ -336,7 +336,6 @@
   <string name="subject">Mijar</string>
   <string name="send">Bişeyne</string>
   <string name="incrementInSeconds">Evqas sanîye tê zêde kirin</string>
-  <string name="freeOnlineChess">Kişika Belaş a Serxet</string>
   <plurals name="nbRated">
     <item quantity="one">%s pûan</item>
     <item quantity="other">%s puan</item>
@@ -423,7 +422,6 @@
   <string name="mustBeInTeam">Divê di nav koma %s de bibî</string>
   <string name="youAreNotInTeam">Tu ne di koma %s de yî</string>
   <string name="backToGame">Vegere lîstikê</string>
-  <string name="siteDescription">Malpera kişikê yê serhêl û belaş. Kişikê li ser navrûyeke zelal bilîze. Qeydbûn ne hewce ye, reklam tine, pêvekek lazim tine. Kişikê bi kombersê, bi hevaleke xwe re an bi dijbereke ketober bilîze.</string>
   <string name="xJoinedTeamY">%1$s tevlî koma %2$s bû</string>
   <string name="xCreatedTeamY">%1$s koma %2$s çêkir</string>
   <string name="startedStreaming">dest bi weşana zindî kir</string>

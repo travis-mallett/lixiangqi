@@ -38,20 +38,6 @@ object PoolList:
 
   val minixiangqi = jieqi.copy(rankTrack = RankTrackId.minixiangqi.some)
   val banqi = jieqi.copy(rankTrack = RankTrackId.banqi.some)
-  val manchu = jieqi.copy(rankTrack = RankTrackId.manchu.some)
-
-  val threeKingdoms =
-    val config = lila.threeKingdoms.ClockConfig()
-    PoolConfig(
-      Clock.Config(Clock.LimitSeconds(config.initialSeconds), Clock.IncrementSeconds(config.increment)),
-      Wave(13.seconds, 30.players),
-      MoveTimeLimit(
-        config.moveSeconds,
-        config.opening.map(p => MoveTimeLimit.FirstPhase(p.moves, p.seconds))
-      ).some,
-      RankTrackId.threeKingdoms.some
-    )
-
   val homepage: List[PoolConfig] = List(
     PoolConfig(
       clock = RankedGame.xiangqiClock,
@@ -64,13 +50,10 @@ object PoolList:
     homepagePool(minutes = 20, normalMoveSeconds = 60, wave = Wave(30.seconds, 20.players)),
     jieqi,
     banqi,
-    minixiangqi,
-    manchu,
-    threeKingdoms
+    minixiangqi
   )
 
-  // Three-seat pairing is owned by the Three Kingdoms pool, not the two-seat actors.
-  val all: List[PoolConfig] = lobby ::: homepage.filterNot(_ == threeKingdoms)
+  val all: List[PoolConfig] = lobby ::: homepage
 
   private def homepagePool(
       minutes: Int,

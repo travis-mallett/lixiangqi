@@ -1,0 +1,366 @@
+[
+  {
+    "id": "book-edge-rat",
+    "title": "bookEdgeStage",
+    "levels": [
+      {
+        "id": "bookEdgeGame",
+        "title": "bookEdgeGameTitle",
+        "intro": "bookEdgeGameIntro",
+        "goal": "bookEdgeGameGoal",
+        "mistake": "bookEdgeGameMistake",
+        "success": "bookEdgeGameSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "g3g4"
+          },
+          {
+            "kind": "move",
+            "answer": "g7f7",
+            "prompt": "bookEdgeGameBlack"
+          },
+          {
+            "kind": "move",
+            "answer": "g1g2",
+            "prompt": "bookEdgeGameCat"
+          },
+          {
+            "kind": "move",
+            "answer": "g9g8",
+            "prompt": "bookEdgeGameTiger"
+          },
+          {
+            "kind": "move",
+            "answer": "g2g3",
+            "prompt": "bookEdgeGameFollow"
+          }
+        ]
+      },
+      {
+        "id": "bookEdgeOther",
+        "title": "bookEdgeOtherTitle",
+        "intro": "bookEdgeOtherIntro",
+        "goal": "bookEdgeOtherGoal",
+        "mistake": "bookEdgeOtherMistake",
+        "success": "bookEdgeOtherSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": ["g3g4"],
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a9b9"
+          },
+          {
+            "kind": "move",
+            "answer": "g1f1",
+            "prompt": "bookEdgeOtherTurn"
+          }
+        ]
+      },
+      {
+        "id": "bookEdgeChase",
+        "title": "bookEdgeChaseTitle",
+        "intro": "bookEdgeChaseIntro",
+        "goal": "bookEdgeChaseGoal",
+        "mistake": "bookEdgeChaseMistake",
+        "success": "bookEdgeChaseSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": ["g3g4", "g7g6"],
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "g4g5",
+            "hint": "bookEdgeChaseMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "g6g7",
+            "prompt": "bookEdgeChaseRetreat"
+          },
+          {
+            "kind": "move",
+            "answer": "g5g6",
+            "prompt": "bookEdgeChaseAgain",
+            "hint": "bookEdgeChaseMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "g9g8",
+            "prompt": "bookEdgeChaseCover",
+            "mistake": "bookEdgeChaseCoverHint"
+          },
+          {
+            "kind": "move",
+            "answer": "g6g7",
+            "prompt": "bookEdgeChaseCapture"
+          },
+          {
+            "kind": "move",
+            "answer": "g8g7",
+            "prompt": "bookEdgeChaseRetake",
+            "mistake": "bookEdgeChaseCoverHint"
+          }
+        ]
+      },
+      {
+        "id": "bookEdgeTempo",
+        "title": "bookEdgeTempoTitle",
+        "intro": "bookEdgeTempoIntro",
+        "goal": "bookEdgeTempoGoal",
+        "mistake": "bookEdgeTempoMistake",
+        "success": "bookEdgeTempoSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": ["a3a4"],
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a7a6",
+            "hint": "bookEdgeTempoMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "a4a3",
+            "prompt": "bookEdgeTempoRetreat"
+          }
+        ]
+      },
+      {
+        "id": "bookEdgeEscape",
+        "title": "bookEdgeEscapeTitle",
+        "intro": "bookEdgeEscapeIntro",
+        "goal": "bookEdgeEscapeGoal",
+        "mistake": "bookEdgeEscapeMistake",
+        "success": "bookEdgeEscapeSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": ["a3a4", "a7a6"],
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3d3",
+            "hint": "bookEdgeEscapeMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "a6a5",
+            "prompt": "bookEdgeEscapeAttack"
+          },
+          {
+            "kind": "move",
+            "answer": "a4a3",
+            "prompt": "bookEdgeEscapeBack"
+          },
+          {
+            "kind": "move",
+            "answer": "a5a4",
+            "prompt": "bookEdgeEscapeAgain"
+          },
+          {
+            "kind": "move",
+            "answer": "a3b3",
+            "prompt": "bookEdgeEscapeTurn"
+          },
+          {
+            "kind": "move",
+            "answer": "a4a3",
+            "prompt": "bookEdgeEscapeAgain"
+          },
+          {
+            "kind": "move",
+            "answer": "b3c3",
+            "prompt": "bookEdgeEscapeFinish"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "book-inside-lion",
+    "title": "bookInsideStage",
+    "levels": [
+      {
+        "id": "bookInsideRoute",
+        "title": "bookInsideRouteTitle",
+        "intro": "bookInsideRouteIntro",
+        "goal": "bookInsideRouteGoal",
+        "mistake": "bookInsideRouteMistake",
+        "success": "bookInsideRouteSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "g1f1"
+          },
+          {
+            "kind": "move",
+            "answer": "a9b9",
+            "prompt": "bookInsideRouteReply"
+          },
+          {
+            "kind": "move",
+            "answer": "f1e1",
+            "prompt": "bookInsideRouteTrap"
+          },
+          {
+            "kind": "move",
+            "answer": "b9c9",
+            "prompt": "bookInsideRouteBlackTrap"
+          },
+          {
+            "kind": "move",
+            "answer": "e1e2",
+            "prompt": "bookInsideRouteTurn"
+          },
+          {
+            "kind": "move",
+            "answer": "c9c8",
+            "prompt": "bookInsideRouteBlackTurn"
+          }
+        ]
+      },
+      {
+        "id": "bookInsideRiver",
+        "title": "bookInsideRiverTitle",
+        "intro": "bookInsideRiverIntro",
+        "goal": "bookInsideRiverGoal",
+        "mistake": "bookInsideRiverMistake",
+        "success": "bookInsideRiverSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": [
+          "g1f1",
+          "a9b9",
+          "f1e1",
+          "b9c9",
+          "e1e2",
+          "c9c8",
+          "e2d2",
+          "c8d8",
+          "d2d3",
+          "d8d7",
+          "d3d4",
+          "d7d6"
+        ],
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "d5"
+          },
+          {
+            "kind": "move",
+            "answer": "d4a4",
+            "prompt": "bookInsideRiverJump"
+          }
+        ]
+      },
+      {
+        "id": "bookInsideTake",
+        "title": "bookInsideTakeTitle",
+        "intro": "bookInsideTakeIntro",
+        "goal": "bookInsideTakeGoal",
+        "mistake": "bookInsideTakeMistake",
+        "success": "bookInsideTakeSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": [
+          "g1f1",
+          "a9b9",
+          "f1e1",
+          "b9c9",
+          "e1e2",
+          "c9c8",
+          "e2d2",
+          "c8d8",
+          "d2d3",
+          "d8d7",
+          "d3d4",
+          "d7d6",
+          "d4d5"
+        ],
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "d6d5",
+            "hint": "bookInsideTakeMistake"
+          }
+        ]
+      },
+      {
+        "id": "bookInsideTiger",
+        "title": "bookInsideTigerTitle",
+        "intro": "bookInsideTigerIntro",
+        "goal": "bookInsideTigerGoal",
+        "mistake": "bookInsideTigerMistake",
+        "success": "bookInsideTigerSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": ["g1f1"],
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "g9f9",
+            "hint": "bookInsideTigerMistake"
+          },
+          {
+            "kind": "square",
+            "answer": "f8",
+            "prompt": "bookInsideTigerBlock",
+            "hint": "bookInsideTigerMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "f1e1",
+            "prompt": "bookInsideTigerRed"
+          },
+          {
+            "kind": "move",
+            "answer": "f9e9",
+            "prompt": "bookInsideTigerTrap",
+            "hint": "bookInsideTigerMistake"
+          }
+        ]
+      },
+      {
+        "id": "bookInsideRat",
+        "title": "bookInsideRatTitle",
+        "intro": "bookInsideRatIntro",
+        "goal": "bookInsideRatGoal",
+        "mistake": "bookInsideRatMistake",
+        "success": "bookInsideRatSuccess",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "history": ["g1f1"],
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a7a6",
+            "hint": "bookInsideRatMistake"
+          },
+          {
+            "kind": "square",
+            "answer": "a4",
+            "prompt": "bookInsideRatDanger",
+            "hint": "bookInsideRatMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "f1e1",
+            "prompt": "bookInsideRatRed"
+          },
+          {
+            "kind": "move",
+            "answer": "a9b9",
+            "prompt": "bookInsideRatLion"
+          }
+        ]
+      }
+    ]
+  }
+]

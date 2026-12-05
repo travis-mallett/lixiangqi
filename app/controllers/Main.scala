@@ -81,7 +81,12 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
               if theme == lila.puzzle.PuzzleTheme.mix then routes.Puzzle.home.url
               else routes.Puzzle.show(theme.key.value).url
             )
-        Ok(lila.common.Sitemap.render(lila.web.PublicSitemap.core ++ themes ++ posts, env.net.baseUrl.value))
+        Ok(
+          lila.common.Sitemap.render(
+            lila.web.PublicSitemap.core ++ themes ++ lila.web.PublicSitemap.blog(posts),
+            env.net.baseUrl.value
+          )
+        )
           .as("application/xml")
     else fuccess(NotFound)
 
@@ -147,6 +152,9 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
       StaticContent.legacyQaQuestion(id)
 
   def devAsset(@annotation.nowarn v: String, path: String, file: String) = assetsC.at(path, file)
+
+  def rootIcon(file: String) = Action:
+    MovedPermanently(s"${env.net.assetBaseUrl}/assets/$file")
 
   def uploadImage(rel: String) = AuthBody(lila.web.HashedMultiPart(parse)) { ctx ?=> me ?=>
     (rel != "forumPostBody" && lila.core.security.canUploadImages(rel))

@@ -1,15 +1,12 @@
 package lila.gameSearch
 
-import chess.Rated
 import play.api.data.*
 import play.api.data.Forms.*
-import smithy4s.time.Timestamp
 
 import java.time.LocalDate
 
 import lila.common.Form.*
 import lila.core.i18n.Translate
-import lila.search.spec.{ DateRange, IntRange, Query, GameSorting as SpecSorting }
 
 final private[gameSearch] class GameSearchForm:
 
@@ -74,33 +71,7 @@ case class SearchData(
 
   def sortOrDefault = sort | SearchSort()
 
-  def query: Query.Game = Query.game(
-    user1 = players.cleanA.map(_.value),
-    user2 = players.cleanB.map(_.value),
-    winner = players.cleanWinner.map(_.value),
-    loser = players.cleanLoser.map(_.value),
-    winnerColor = winnerColor,
-    perf = Nil,
-    source = source,
-    rated = mode.flatMap(Rated.apply).map(_.yes),
-    status = status,
-    turns = IntRange(turnsMin, turnsMax),
-    averageRating = IntRange(None, None),
-    hasAi = hasAi.map(_ == 1),
-    aiLevel = IntRange(aiLevelMin, aiLevelMax),
-    date = DateRange(dateMin.map(transform), dateMax.map(transform)),
-    duration = IntRange(durationMin, durationMax),
-    analysed = analysed,
-    whiteUser = players.cleanWhite.map(_.value),
-    blackUser = players.cleanBlack.map(_.value),
-    sorting = SpecSorting(sortOrDefault.field, sortOrDefault.order),
-    clockInit = clockInit,
-    clockInc = clockInc
-  )
-
-  def transform(l: LocalDate): Timestamp = Timestamp(l.getYear, l.getMonthValue, l.getDayOfMonth)
-
-  def nonEmptyQuery: Option[Query.Game] = query.some.filter(_.nonEmpty)
+  def nonEmptyQuery: Option[SearchData] = Option.when(NativeGameQuery.filters(this).nonEmpty)(this)
 
 case class SearchPlayer(
     a: Option[UserStr] = None,

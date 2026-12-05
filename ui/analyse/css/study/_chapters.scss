@@ -36,6 +36,17 @@ $span-width: 1.5em;
       opacity: 0.8;
     }
 
+    .study__chapter-variant {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      align-self: center;
+      font-style: normal;
+      font-size: 0.85em;
+      margin-inline-end: 0.45em;
+      opacity: 0.9;
+    }
+
     res {
       @extend %flex-center;
 

@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { engineProgress } from 'lib/ceval/engineProgress';
-import { JIEQI_START_FEN } from 'lib/game/jieqi';
-
-import { analysisEngineConfig } from '../src/analysisEngineConfig';
 import {
-  createAnalysisSettings,
-  createJieqiEngineSelection,
+  AnalysisSuggestions,
+  analysisEngineConfig,
+  analysisSuggestionElements,
   createAnalysisEngineView,
   createAnalysisGauge,
-  analysisSuggestionElements,
+  createAnalysisSettings,
+  createJieqiEngineSelection,
+  engineSettingsKey,
+  loadEngineSettings,
   updateAnalysisEngineIdentity,
-} from '../src/analysisEngineView';
-import { engineSettingsKey, loadEngineSettings } from '../src/analysisSettings';
-import { AnalysisSuggestions } from '../src/analysisSuggestions';
+} from 'lib/ceval';
+import { engineProgress } from 'lib/ceval/engineProgress';
+import { JIEQI_START_FEN } from 'lib/game/jieqi';
 
 test('Jieqi depth and line settings are bounded and independent of Xiangqi settings', () => {
   localStorage.clear();

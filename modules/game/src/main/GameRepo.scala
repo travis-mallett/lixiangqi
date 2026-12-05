@@ -23,6 +23,26 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
   import lila.game.Player.{ BSONFields as PF, HoldAlert, given }
 
   def game(gameId: GameId): Fu[Option[Game]] = coll.byId[Game](gameId)
+
+  def markVariantStats(game: Game): Funit =
+    if lila.xiangqi.VariantPolicy.isCatalogue(game.nativeVariant) then
+      coll.update.one($id(game.id), $set("variantStats" -> 1)).void
+    else funit
+
+  private val catalogueDuelRulesets =
+    lila.xiangqi.VariantPolicy.catalogue.filter(_.playerCount == 2).map(_.defaultRuleset.key)
+
+  def pendingVariantStats: Fu[List[Game]] =
+    coll
+      .find(
+        Query.finished ++ $doc(
+          s"${F.xiangqi}.ruleset".$in(catalogueDuelRulesets),
+          "variantStats" -> $doc("$ne" -> 1)
+        )
+      )
+      .sort($sort.asc(F.completedAt))
+      .cursor[Game]()
+      .list(100)
   def gameFromSecondary(gameId: GameId): Fu[Option[Game]] = coll.secondary.byId[Game](gameId)
 
   def gamesFromSecondary(gameIds: Seq[GameId]): Fu[List[Game]] = gameIds.nonEmpty.so:
@@ -235,18 +255,19 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
       .dmap:
         _.flatMap { Pov(_, user) }
 
-  def countWhereUserTurn(userId: UserId): Fu[Int] = coll
-    .countSel(
-      // important, hits the index!
-      Query.nowPlaying(userId) ++ $doc(
-        "$or" ->
-          List(0, 1).map: rem =>
-            $doc(
-              s"${F.playingUids}.$rem" -> userId,
-              F.turns -> $doc("$mod" -> $arr(2, rem))
-            )
+  def countWhereUserTurn(userId: UserId): Fu[Int] =
+    val setup = s"${F.xiangqi}.janggiSetup"
+    val turns = lila.xiangqi.Xiangqi.Side.values.toList.map: side =>
+      val seat = if side.red then 0 else 1
+      $doc(
+        s"${F.playerUids}.$seat" -> userId,
+        "$or" -> List(
+          $doc(setup -> side.key),
+          $doc(setup -> BSONNull, F.turns -> $doc("$mod" -> $arr(2, seat)))
+        )
       )
-    )
+    // Use the active-player index, then check the color-preserving seat array.
+    coll.countSel(Query.nowPlaying(userId) ++ $doc("$or" -> turns))
 
   def playingRealtimeNoAi(user: User): Fu[List[GameId]] =
     coll.distinctEasy[GameId, List](

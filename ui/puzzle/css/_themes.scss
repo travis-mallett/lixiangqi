@@ -1,3 +1,7 @@
+.puzzle-themes-page .page-menu__content {
+  padding-block-start: calc($box-padding / 2);
+}
+
 .puzzle-themes {
   $title-size: 1.3;
   $title-line-height: 1.2;
@@ -6,22 +10,205 @@
 
   --theme-card-height: 9rem;
 
-  > h2 {
-    @extend %box-padding-horiz, %roboto;
+  &__history {
+    margin: 0 calc($box-padding / 2) 1.5rem;
+    padding: 1rem 1.25rem 0.75rem;
+    border: $border;
+    border-radius: $box-radius-size * 2;
+    background: color-mix(in oklab, $c-bg-low 45%, $c-bg);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.12);
 
-    font-size: 2em;
+    .correspondence-history {
+      padding: 0;
+      border-bottom: 0;
+    }
+  }
 
-    &:not(:first-child) {
-      margin-block: 1em 0.5em;
+  &__section {
+    margin-block-start: 1.5rem;
+
+    @supports (interpolate-size: allow-keywords) {
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 0.25s ease,
+          content-visibility 0.25s ease allow-discrete;
+      }
+
+      &[open]::details-content {
+        height: auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &::details-content {
+          transition: none;
+        }
+      }
+    }
+  }
+
+  &__section-summary {
+    @extend %roboto;
+
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-inline: calc($box-padding / 2);
+    padding: 0.5rem 0.5rem 0.55rem;
+    border-bottom: $border;
+    border-radius: $box-radius-size $box-radius-size 0 0;
+    color: $c-font;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.85em;
+      font-weight: normal;
+      line-height: 1.2;
+    }
+
+    &:hover,
+    &:focus-visible {
+      background: $c-bg-zebra;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $c-primary;
+      outline-offset: 2px;
+    }
+  }
+
+  &__section-body {
+    padding-top: 0.35rem;
+  }
+
+  &__group {
+    margin-block: 1rem 0.5rem;
+
+    @supports (interpolate-size: allow-keywords) {
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        height: 0;
+        overflow: clip;
+        transition:
+          height 0.22s ease,
+          content-visibility 0.22s ease allow-discrete;
+      }
+
+      &[open]::details-content {
+        height: auto;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &::details-content {
+          transition: none;
+        }
+      }
     }
   }
 
   &__category {
-    @extend %box-padding-horiz, %roboto;
+    @extend %roboto;
 
-    font-size: 1.5em;
-    margin-block: 1.5em 0.5em;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-inline: calc($box-padding / 2);
+    margin-block: 0 0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: $box-radius-size;
     color: $c-font-dim;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.35em;
+      font-weight: normal;
+      line-height: 1.25;
+      color: inherit;
+    }
+
+    &:hover,
+    &:focus-visible {
+      color: $c-font;
+      background: $c-bg-zebra;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $c-primary;
+      outline-offset: 2px;
+    }
+  }
+
+  &__chevron {
+    flex-shrink: 0;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-inline-start: 0.15rem;
+    border-inline-end: 2px solid currentcolor;
+    border-bottom: 2px solid currentcolor;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &__section[open] > &__section-summary > &__chevron,
+  &__group[open] > &__category > &__chevron {
+    transform: rotate(45deg);
+  }
+
+  &__winrate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: 0.9rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: $c-font;
+    white-space: nowrap;
+
+    &--card {
+      position: absolute;
+      inset-block-start: 0.85rem;
+      inset-inline-end: 0.85rem;
+      z-index: 1;
+    }
+
+    &--summary {
+      margin-inline-start: auto;
+      flex-shrink: 0;
+    }
+  }
+
+  &__ring {
+    --progress: 0%;
+
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    color: $c-good;
+    background: conic-gradient(currentcolor var(--progress), $c-font-dimmer var(--progress));
+    mask: radial-gradient(closest-side, transparent 60%, black 64%);
   }
 
   &__list {
@@ -48,18 +235,16 @@
     @include transition(background-color color);
 
     position: absolute;
-    inset-block-start: calc(1.5em / $learn-size);
-    inset-inline-end: 0.5em;
+    inset-block-start: calc(var(--theme-card-height) - 3.35rem);
+    inset-inline-end: 0.65rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55em;
-
-    // Match two lines of the category title, despite the smaller button label.
-    min-height: calc(2 * $title-size * $title-line-height / $learn-size * 1em);
-    min-width: 7em;
+    gap: 0.45em;
+    min-height: 2.55rem;
+    min-width: 6.75em;
     max-width: 8em;
-    padding: 0.5em 1em;
+    padding: 0.4em 0.95em;
     color: $c-font-dim;
     background: $c-bg-low;
     border: 0;
@@ -72,7 +257,7 @@
     list-style: none;
 
     &::before {
-      font-size: 1.6em;
+      font-size: 1.4em;
       margin: 0;
     }
 
@@ -120,7 +305,7 @@
     display: flex;
     align-items: center;
     min-height: var(--theme-card-height);
-    padding-inline-end: 8em;
+    padding-inline-end: 8.5em;
     border-radius: inherit;
 
     img {
@@ -223,8 +408,20 @@
       width: 100%;
       flex-direction: column;
       min-height: 0;
-      padding: 0.5em;
+      padding: 1.85rem 0.5em 0.5em;
       text-align: center;
+    }
+
+    .puzzle-themes__winrate--card {
+      inset-block-start: 0.45rem;
+      inset-inline-end: 0.5rem;
+      font-size: 0.8rem;
+      gap: 0.35em;
+
+      .puzzle-themes__ring {
+        width: 1rem;
+        height: 1rem;
+      }
     }
 
     .puzzle-themes__icon {
@@ -282,17 +479,32 @@
   }
 
   @media (max-width: at-most($xx-small)) {
+    &__history {
+      padding: 0.75rem;
+    }
+
     &__learn {
-      flex-direction: column;
-      min-width: 44px;
-      max-width: 5em;
-      min-height: 44px;
-      padding: 0.5em 0.25em;
+      inset-block-start: calc(var(--theme-card-height) - 3.15rem);
+      inset-inline-end: 0.45rem;
+      min-width: 4.5em;
+      max-width: 5.5em;
+      min-height: 2.4rem;
+      padding: 0.35em 0.5em;
       gap: 0.25em;
+
+      &::before {
+        font-size: 1.15em;
+      }
+    }
+
+    &__winrate--card {
+      inset-block-start: 0.7rem;
+      inset-inline-end: 0.55rem;
+      font-size: 0.82rem;
     }
 
     &__link {
-      padding-inline-end: 5em;
+      padding-inline-end: 5.75em;
 
       > span:not(.puzzle-themes__icon) {
         padding-block: 0.25em;

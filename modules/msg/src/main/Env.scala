@@ -59,6 +59,10 @@ final class Env(
 
   val actions = wire[MsgActions]
 
+  summon[Scheduler].scheduleWithFixedDelay(15.seconds, 30.seconds): () =>
+    api.recoverDispatch().failed.foreach(e => logger.error("Direct message socket recovery failed", e))
+    notifier.recoverPending().failed.foreach(e => logger.error("Direct message alert recovery failed", e))
+
   val search = wire[MsgSearch]
 
   val unreadCount = wire[MsgUnreadCount]
@@ -138,6 +142,23 @@ private class MsgColls(db: lila.db.Db)(using Executor):
   val organization = db(CollName("msg_organization"))
   val thread = db(CollName("msg_thread"))
   val msg = db(CollName("msg_msg"))
+  private var dispatchIndexSetup: Option[Funit] = None
+  def dispatchIndexes: Funit = synchronized:
+    import reactivemongo.api.indexes.{ Index, IndexType }
+    import lila.db.dsl.{ *, given }
+    dispatchIndexSetup
+      .filterNot(_.value.exists(_.isFailure))
+      .getOrElse:
+        val setup = List(msg -> "dispatchAt", thread -> "notifyAt")
+          .sequentiallyVoid { (coll, field) =>
+            coll.indexesManager
+              .ensure(
+                Index(Seq(field -> IndexType.Ascending), partialFilter = Some($doc(field.$exists(true))))
+              )
+              .void
+          }
+        dispatchIndexSetup = Some(setup)
+        setup
   lazy val mailboxIndexes: Funit =
     import reactivemongo.api.indexes.{ Index, IndexType }
     group.indexesManager
@@ -148,14 +169,13 @@ private class MsgColls(db: lila.db.Db)(using Executor):
         .ensure(Index(Seq("chat" -> IndexType.Ascending, "mute" -> IndexType.Ascending)))
         .void
 
-  lazy val globalIndex: Funit =
+  lazy val timelineIndex: Funit =
     import reactivemongo.api.indexes.{ Index, IndexType }
-    import lila.db.dsl.{ *, given }
     msg.indexesManager
       .ensure(
         Index(
           Seq("tid" -> IndexType.Ascending, "date" -> IndexType.Descending, "_id" -> IndexType.Descending),
-          partialFilter = Some($doc("tid" -> GlobalChat.id))
+          name = Some("msg_timeline_cursor")
         )
       )
       .void

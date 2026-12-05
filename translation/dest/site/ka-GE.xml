@@ -301,7 +301,6 @@
   <string name="subject">საგანი</string>
   <string name="send">გაგზავნა</string>
   <string name="incrementInSeconds">ზრდა წამებში</string>
-  <string name="freeOnlineChess">უფასო ონლაინ ჭადრაკი</string>
   <plurals name="nbRated">
     <item quantity="one">%sრეიტინგული</item>
     <item quantity="other">%sრეიტინგული</item>
@@ -378,7 +377,6 @@
   <string name="mustBeInTeam">უნდა იყოთ გუნდ %s-ში</string>
   <string name="youAreNotInTeam">თქვენ %s გუნდის წევრი არ ხართ</string>
   <string name="backToGame">თამაშში დაბრუნება</string>
-  <string name="siteDescription">უფასო ონლაინ ჭადრაკი. ითამაშე ჭადრაკი სუფთა, სადა ინტერფეისით. არანაირი რეგისტრაცია, არანაირი რეკლამა, არანაირი პლაგინი საჭირო არ არის. ეთამაშე ჭადრაკი კომპიუტერს, მეგობარს ან შემთხვევით ოპონენტს</string>
   <string name="xJoinedTeamY">%1$s დაკავშირებული ჯგუფი %2$s</string>
   <string name="xCreatedTeamY">%1$s შექმნილი ჯგუფი %2$s</string>
   <string name="startedStreaming">-მა დაიწყო სტრიმინგი</string>

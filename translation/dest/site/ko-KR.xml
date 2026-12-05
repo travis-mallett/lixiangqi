@@ -320,7 +320,7 @@
   <string name="subject">제목</string>
   <string name="send">전송</string>
   <string name="incrementInSeconds">수 당 추가 시간(초)</string>
-  <string name="freeOnlineChess">무료 온라인 체스</string>
+  <string name="playXiangqiOnline">샹치(중국 장기) 무료 온라인 대국</string>
   <plurals name="nbRated">
     <item quantity="other">공식 대국 %s 회</item>
   </plurals>
@@ -394,7 +394,7 @@
   <string name="mustBeInTeam">팀 %s 의 멤버에 한정</string>
   <string name="youAreNotInTeam">팀 %s 에 소속되지 않았습니다.</string>
   <string name="backToGame">대국으로 돌아가기</string>
-  <string name="siteDescription">회원 가입, 광고, 플러그인 없이 즐길 수 있는 깔끔한 구성의 무료 온라인 체스 게임입니다. 컴퓨터, 친구 또는 무작위로 고른 상대와 함께 체스를 즐겨보세요.</string>
+  <string name="playXiangqiOnlineDescription">친구나 컴퓨터와 온라인으로 샹치를 두세요. 중국 장기 문제를 풀고, 고수들의 기보를 살펴보고, Pikafish로 국면을 분석할 수 있습니다.</string>
   <string name="xJoinedTeamY">%1$s(이)가 팀 %2$s에 가입했습니다.</string>
   <string name="xCreatedTeamY">%1$s(이)가 팀 %2$s(을)를 만들었습니다.</string>
   <string name="startedStreaming">스트리밍 시작</string>

@@ -4,7 +4,7 @@ import lila.xiangqi.XiangqiGlyph.{ Glyph, Glyphs }
 
 import chess.format.pgn.{ Tag, Tags }
 import chess.format.Fen
-import lila.xiangqi.{ Banqi, BranchId, UciPath }
+import lila.xiangqi.{ Banqi, BranchId, Jieqi, UciPath }
 import lila.xiangqi.XiangqiJson.given
 import lila.xiangqi.Xiangqi.Uci
 
@@ -72,7 +72,18 @@ object BSONHandlers:
   given BSONDocumentHandler[Xiangqi.Position] = lila.db.XiangqiBson.positionHandler
 
   given studyIdNameHandler: BSONDocumentHandler[lila.core.study.IdName] = Macros.handler
-  given chapterIdNameHandler: BSONDocumentHandler[Chapter.IdName] = Macros.handler
+  given chapterIdNameHandler: BSONDocumentHandler[Chapter.IdName] = BSONDocumentHandler.from(
+    doc =>
+      (for
+        id <- doc.getAsOpt[StudyChapterId]("_id")
+        name <- doc.getAsOpt[StudyChapterName]("name")
+        variant = doc
+          .getAsOpt[String]("rootFen")
+          .flatMap(Xiangqi.Fen.board)
+          .fold(lila.xiangqi.GameVariant.Xiangqi)(_.variant)
+      yield Chapter.IdName(id, name, variant)).toTry("Invalid Chapter.IdName"),
+    x => Success($doc("_id" -> x.id, "name" -> x.name))
+  )
 
   given BSON[Comment.Author] with
     def reads(r: Reader) = r.str("kind") match
@@ -120,8 +131,9 @@ object BSONHandlers:
     val r = Reader(doc)
     val uci = r.get[Uci](F.uci)
     val result =
-      (if game.isBanqi then Banqi.advance(game, uci, r.strO(F.reveal)) else XiangqiRules.move(game, uci))
-        .fold(error => throw IllegalArgumentException(error), identity)
+      (if game.isBanqi then Banqi.advance(game, uci, r.strO(F.reveal))
+       else if game.isJieqi then Jieqi.analysisMove(game, uci, r.strO(F.reveal), r.strO(F.captureReveal))
+       else XiangqiRules.move(game, uci)) .fold(error => throw IllegalArgumentException(error), identity)
     require(r.get[Ply](F.ply).value == result.ply, s"Invalid ply for ${uci.value}")
     require(r.get[Fen.Full](F.fen).value == result.fen, s"Invalid stored position for ${uci.value}")
     require(
@@ -164,6 +176,11 @@ object BSONHandlers:
       F.evaluationDepth -> n.evaluationDepth,
       F.uci -> n.move.uci,
       F.reveal -> n.state.reveal,
+      F.captureReveal -> Option
+        .when(n.state.variant == "jieqi")(
+          n.state.captures.find(c => c.ply == n.state.ply && c.concealed).flatMap(_.role)
+        )
+        .flatten,
       F.notation -> n.move.notation,
       F.chineseNotation -> n.move.chineseNotation,
       F.fen -> n.fen,

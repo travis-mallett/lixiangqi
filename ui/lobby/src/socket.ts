@@ -44,6 +44,9 @@ export default class LobbySocket {
       reload_seeks() {
         void ctrl.fetchSeeks();
       },
+      reload_now_playing() {
+        void ctrl.refreshPlaying();
+      },
     };
 
     idleTimer(

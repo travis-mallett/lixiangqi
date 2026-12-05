@@ -96,6 +96,10 @@ export function makeCarousel({ selector, itemWidth, pauseFor, slideFor = 0.6 }: 
         clearTimeout(slide);
         kids.forEach(k => (k.style.transition = ''));
         kids.forEach(k => (k.style.transform = ''));
+        // Include one neighbour in either direction so the next navigation already has its image.
+        const cards = [...track.children];
+        for (const card of [track.lastElementChild, ...cards.slice(0, visible + 1)])
+          card?.querySelector('img[loading="lazy"]')?.removeAttribute('loading');
         if (killTimer) clearInterval(timer);
       };
       fix();

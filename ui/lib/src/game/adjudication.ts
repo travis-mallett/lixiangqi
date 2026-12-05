@@ -26,6 +26,12 @@ const reasons: Record<string, [string, string]> = {
 
 export function adjudicationText(reason?: string | null): string | undefined {
   switch (reason) {
+    case 'janggi-points':
+      return i18n.site.janggiPoints;
+    case 'den-occupied':
+      return i18n.site.jungleDenWin;
+    case 'jungle-quiet-limit':
+      return i18n.site.jungleQuietDraw;
     case 'elimination':
       return i18n.site.banqiElimination;
     case 'immobilization':
@@ -36,6 +42,25 @@ export function adjudicationText(reason?: string | null): string | undefined {
       return i18n.site.banqiThreefold;
   }
   return reason ? reasons[reason]?.[document.documentElement.lang.startsWith('zh') ? 1 : 0] : undefined;
+}
+
+export function traditionalJungleWin(boardTheme?: string, termination?: string | null): boolean {
+  return (
+    boardTheme === 'jungle-traditional' &&
+    (termination === 'den-occupied' || termination === 'elimination' || termination === 'immobilization')
+  );
+}
+
+export function richJungleDenEnd(
+  boardTheme?: string,
+  pieceSet?: string,
+  termination?: string | null,
+): boolean {
+  return boardTheme === 'jungle-bamboo' && pieceSet === 'jungle-portraits' && termination === 'den-occupied';
+}
+
+export function isBanqiBoardWin(variant?: string, termination?: string | null): boolean {
+  return variant === 'banqi' && (termination === 'elimination' || termination === 'immobilization');
 }
 
 // Xiangqi checkmate and stalemate share the mate event, regardless of check.

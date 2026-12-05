@@ -1,121 +1,137 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 
-import {
-  createMoveTreeFromUciMainline,
-  getNodeList,
-  mainlineEndPath,
-  serializeMoveTree,
-  analysisStorageKey,
-} from '../ui/xiangqi/src/tree';
+import type { RulesState } from '../ui/lib/src/game/xiangqiNotation';
+import type { TreeNodeLite } from '../ui/lib/src/tree/types';
 
 const fen = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1';
 const moves = ['a4a5', 'a7a6', 'c4c5', 'c7c6'];
-const tree = createMoveTreeFromUciMainline(fen, moves);
-const states = getNodeList(tree, mainlineEndPath(tree)).map(node => ({
-  ...node.state,
-  needsHydration: false,
-}));
-const analysis = {
-  id: 'chart001',
-  depth: 20,
-  infos: [
-    { ply: 1, cp: 0, variation: [] },
-    { ply: 2, cp: -130, variation: [] },
-    { ply: 3, cp: 280, variation: [] },
-    { ply: 4, mate: 0, variation: [] },
-  ],
-};
+const scores = [{ cp: 0 }, { cp: -130 }, { cp: 280 }, { mate: 0 }];
+const gameUrl = '/chart001/white/analysis';
+const chartSelector = '.study__eval-canvas svg.study-eval-svg';
 
-async function fetchFixture(route: Route) {
+async function fetchFixture(route: Route, path?: string) {
   // Browsers resolve *.localhost, but Node's resolver does not on Windows.
-  const url = new URL(route.request().url());
+  const url = new URL(path ?? route.request().url(), route.request().url());
   const host = url.host;
   if (url.hostname.endsWith('.localhost')) url.hostname = '127.0.0.1';
   return route.fetch({ url: url.href, headers: { ...route.request().headers(), host } });
 }
 
-async function nativeFixture(page: Page, analysed = true) {
-  await page.route('**/analysis', async route => {
-    const response = await fetchFixture(route);
-    const html = await response.text();
-    const body = html
-      .replace(
-        /(<script type="application\/json" id="page-init-data">)([\s\S]*?)(<\/script>)/,
-        (_match, before, json, after) =>
-          before +
-          JSON.stringify({
-            ...JSON.parse(json),
-            gameId: 'chart001',
-            initialFen: fen,
-            moves,
-            states,
-            notations: moves,
-            chineseNotations: moves,
-            analysis: analysed ? analysis : null,
-            analysisRequestUrl: analysed ? null : '/chart001/request-analysis',
-          }) +
-          after,
-      )
-      .replace(/(<input[^>]*id="xiangqi-engine-enabled"[^>]*?) checked(?:="[^"]*")?/, '$1');
+async function recordedTree(page: Page, base: string, analysed: boolean): Promise<TreeNodeLite> {
+  const endpoint = new URL('/api/analysis/position', base);
+  const host = endpoint.host;
+  if (endpoint.hostname.endsWith('.localhost')) endpoint.hostname = '127.0.0.1';
+  const nodes = await Promise.all(
+    Array.from({ length: moves.length + 1 }, async (_, index) => {
+      const response = await page.request.post(endpoint.href, {
+        headers: { host },
+        data: { initialFen: fen, moves: moves.slice(0, index) },
+      });
+      expect(response.ok()).toBe(true);
+      const state: RulesState = await response.json();
+      const move = moves[index - 1];
+      const node: TreeNodeLite = {
+        id: move ?? '',
+        fen: state.fen,
+        ply: state.ply,
+        state,
+        uci: move,
+        notation: move,
+        children: [],
+        ...(index && analysed ? { eval: { ...scores[index - 1], depth: 20 } } : {}),
+      };
+      return node;
+    }),
+  );
+  nodes[0].ruleset = 'unrestricted-v1';
+  for (let index = 1; index < nodes.length; index++) nodes[index - 1].children.push(nodes[index]);
+  return nodes[0];
+}
+
+async function replayFixture(page: Page, analysed = true) {
+  await page.route('**' + gameUrl, async route => {
+    const response = await fetchFixture(route, '/analysis');
+    const tree = await recordedTree(page, route.request().url(), analysed);
+    const body = (await response.text()).replace(
+      /(id="page-init-data">)(.*?)<\/script>/s,
+      (_, before, json) => {
+        const payload = JSON.parse(json);
+        payload.mode = 'replay';
+        const cfg = payload.cfg;
+        Object.assign(cfg.data.game, {
+          id: 'chart001',
+          turns: moves.length,
+          status: { id: 31, name: 'resign' },
+        });
+        cfg.data.userAnalysis = false;
+        cfg.data.tree = tree;
+        if (analysed) {
+          const stats = { inaccuracy: 0, mistake: 0, blunder: 0, acpl: 10, accuracy: 90 };
+          cfg.data.analysis = { red: stats, black: stats };
+        } else cfg.analysisRequestUrl = '/chart001/request-analysis';
+        return before + JSON.stringify(payload) + '</script>';
+      },
+    );
     await route.fulfill({ response, body });
   });
-  // A draft at the same starting FEN must not overwrite the recorded game.
-  await page.addInitScript(({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)), {
-    key: analysisStorageKey(fen),
-    draft: serializeMoveTree(createMoveTreeFromUciMainline(fen, ['e4e5']), fen, ''),
-  });
+  // A legacy analysis at the same starting FEN must stay separate from the game.
+  await page.addInitScript(fen => {
+    const root = {
+      id: '',
+      fen,
+      ply: 0,
+      ruleset: 'unrestricted-v1',
+      state: { fen, ply: 0, turn: 'red', legalMoves: [], check: false, gameResult: '*' },
+      children: [],
+    };
+    localStorage.setItem(
+      'lixiangqi.analysis.tabs.v2',
+      JSON.stringify({
+        version: 2,
+        activeId: 'other',
+        tabs: [
+          {
+            id: 'other',
+            kind: 'analysis',
+            title: 'Other analysis',
+            draft: { version: 2, initialFen: fen, root, activePath: '' },
+          },
+        ],
+      }),
+    );
+  }, fen);
 }
 
 for (const width of [390, 900, 1280]) {
-  test(`stored analysis renders and navigates without a browser engine at ${width}px`, async ({ page }) => {
+  test(`stored replay scores render and navigate without a browser engine at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
-    await nativeFixture(page);
-    await page.goto('/analysis#2');
-    await expect(page.locator('#xiangqi-board')).toHaveAttribute('data-ply', '2');
-    await expect(page.locator('#xiangqi-moves .move-eval')).toHaveCount(4);
-    await expect(page.locator('#xiangqi-server-analysis-status')).toContainText('20');
-    await expect(page.locator('#xiangqi-request-analysis')).toBeHidden();
-    const canvas = page.locator('#xiangqi-analysis-chart canvas');
-    await expect(canvas).toBeVisible();
-    await expect(page.locator('#xiangqi-engine-enabled')).not.toBeChecked();
-    await expect
-      .poll(() =>
-        canvas.evaluate(el => {
-          const ctx = (el as HTMLCanvasElement).getContext('2d')!;
-          return ctx
-            .getImageData(0, 0, (el as HTMLCanvasElement).width, (el as HTMLCanvasElement).height)
-            .data.some(value => value > 0);
-        }),
-      )
-      .toBe(true);
-    await canvas.focus();
-    await canvas.press('Home');
-    await expect(page.locator('#xiangqi-board')).toHaveAttribute('data-ply', '0');
-    await canvas.press('ArrowRight');
-    await expect(page.locator('#xiangqi-board')).toHaveAttribute('data-ply', '1');
-    await canvas.press('End');
-    await expect(page.locator('#xiangqi-board')).toHaveAttribute('data-ply', '4');
-    const box = await canvas.boundingBox();
-    expect(box!.width).toBeGreaterThan(200);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
-    await canvas.click({ position: { x: 20, y: box!.height / 2 } });
-    await expect(page.locator('#xiangqi-board')).toHaveAttribute('data-ply', '1');
-    await page.screenshot({ path: `test-results/analysis-chart-${width}.png`, fullPage: true });
-    await page.locator('.xiangqi-analysis__tab-add').click();
-    await expect(page.locator('#xiangqi-analysis-chart')).toBeHidden();
-    await expect(page.locator('#xiangqi-server-analysis')).toBeHidden();
-    await page.locator('.xiangqi-analysis__tab-select').first().click();
-    await expect(canvas).toBeVisible();
-    await expect(page.locator('#xiangqi-request-analysis')).toBeHidden();
+    await replayFixture(page);
+    await page.goto(gameUrl + '#2');
+    const active = page.locator('button.xiangqi-analysis__move[aria-current="step"]');
+    await expect(active).toHaveAttribute('data-path', moves.slice(0, 2).join('/'));
+    const graph = page.locator(chartSelector);
+    await expect(graph).toBeVisible();
+    await expect(graph.locator('path').first()).toHaveAttribute('d', /\d/);
+    await expect(page.locator('.workspace-server-eval-bar button')).toHaveCount(0);
+    expect(await page.evaluate(() => site.analysis.cevalEnabled())).toBe(false);
+    await page.keyboard.press('ArrowRight');
+    await expect(active).toHaveAttribute('data-path', moves.slice(0, 3).join('/'));
+    await graph.scrollIntoViewIfNeeded();
+    const box = (await graph.boundingBox())!;
+    expect(box.width).toBeGreaterThan(200);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+    await graph.click({ position: { x: 12, y: box.height / 2 } });
+    await expect(active).toHaveAttribute('data-path', moves[0]);
   });
 }
 
-test('unevaluated games keep the chart hidden and show the request control', async ({ page }) => {
-  await nativeFixture(page, false);
-  await page.goto('/analysis');
-  await expect(page.locator('#xiangqi-request-analysis')).toBeVisible();
-  await expect(page.locator('#xiangqi-analysis-chart')).toBeHidden();
-  await expect(page.locator('#xiangqi-moves .move-eval')).toHaveCount(0);
+test('a finished game without scores offers server analysis', async ({ page }) => {
+  await replayFixture(page, false);
+  await page.goto(gameUrl);
+  await expect(page.locator('.workspace-server-eval-bar button')).toBeVisible();
+  await expect(page.locator(chartSelector)).toHaveCount(0);
 });
 
 // Supply any readable study URL from the disposable preview database. Only the
@@ -127,6 +143,7 @@ test.describe('shared study chart', () => {
   async function fixture(page: Page, concealed = false) {
     await page.route(`**${studyUrl}`, async route => {
       const response = await fetchFixture(route);
+      const tree = await recordedTree(page, route.request().url(), true);
       const html = await response.text();
       const body = html.replace(
         /(<script type="application\/json" id="page-init-data">)([\s\S]*?)(<\/script>)/,
@@ -139,16 +156,7 @@ test.describe('shared study chart', () => {
           payload.study.chapter.gamebook = false;
           payload.study.chapter.conceal = concealed ? 0 : undefined;
           payload.data.game.variant = { key: 'xiangqi', name: 'Xiangqi' };
-          payload.data.treeParts = states.map((state, index) => ({
-            id: index ? String(index).repeat(2) : '',
-            ply: state.ply,
-            fen: state.fen,
-            uci: moves[index - 1],
-            san: moves[index - 1],
-            xiangqiLegalMoves: [],
-            xiangqiCheck: false,
-            ...(index ? { eval: analysis.infos[index - 1] } : {}),
-          }));
+          payload.data.tree = tree;
           return before + JSON.stringify(payload) + after;
         },
       );
@@ -161,21 +169,21 @@ test.describe('shared study chart', () => {
     test(`stored chapter scores display without Fishnet metadata at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await fixture(page);
-      const canvas = page.locator('canvas.study__server-eval');
-      await expect(canvas).toBeVisible();
-      await expect(page.locator('.study__metadata')).toBeVisible();
-      const box = await canvas.boundingBox();
+      const graph = page.locator(chartSelector);
+      await expect(graph).toBeVisible();
+      await expect(graph.locator('path').first()).toHaveAttribute('d', /\d/);
+      const box = await graph.boundingBox();
       expect(box!.width).toBeGreaterThan(200);
       expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
       await page.screenshot({ path: `test-results/study-analysis-chart-${width}.png`, fullPage: true });
-      await page.locator('.study__buttons button.share').click();
-      await expect(canvas).toBeVisible();
+      await page.getByRole('radio').filter({ hasText: 'Main line' }).click();
+      await expect(graph).toBeVisible();
     });
   }
 
   test('concealed chapter scores do not expose a chart', async ({ page }) => {
     await fixture(page, true);
     await expect(page.locator('.analyse__board')).toBeVisible();
-    await expect(page.locator('canvas.study__server-eval')).toHaveCount(0);
+    await expect(page.locator(chartSelector)).toHaveCount(0);
   });
 });

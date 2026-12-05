@@ -32,10 +32,12 @@ final class PuzzleApi(
                 Match(Puzzle.activeSelector ++ Puzzle.BSONFields.fen.$regex(s" $fenTurn ")) -> List(Sample(1))
         .map(_.flatMap(_.asOpt[Puzzle]))
 
-    def find(id: PuzzleId): Fu[Option[Puzzle]] =
+    def find(id: PuzzleId): Fu[Option[Puzzle]] = find(id, None)
+
+    def find(id: PuzzleId, db: Option[reactivemongo.api.DB]): Fu[Option[Puzzle]] =
       // Direct puzzle IDs remain addressable for shared links, history, and
       // normal completion even after a puzzle leaves the training inventory.
-      colls.puzzle(_.byId[Puzzle](id))
+      PuzzleMobileAttempts.readWrite(colls.puzzle, db)(_.byId[Puzzle](id))
 
     def findMany(ids: List[PuzzleId]): Fu[List[Puzzle]] =
       colls.puzzle(_.byOrderedIds[Puzzle, PuzzleId](ids)(_.id))
@@ -60,19 +62,24 @@ final class PuzzleApi(
 
   private[puzzle] object round:
 
-    def find(user: User, puzzleId: PuzzleId): Fu[Option[PuzzleRound]] =
-      colls.round(_.byId[PuzzleRound](PuzzleRound.Id(user.id, puzzleId).toString))
+    def find(
+        user: User,
+        puzzleId: PuzzleId,
+        db: Option[reactivemongo.api.DB] = None
+    ): Fu[Option[PuzzleRound]] =
+      PuzzleMobileAttempts.readWrite(colls.round, db)(
+        _.byId[PuzzleRound](PuzzleRound.Id(user.id, puzzleId).toString)
+      )
 
     private[PuzzleApi] def exists(user: User, puzzleId: PuzzleId): Fu[Boolean] =
       colls.round(_.exists($id(PuzzleRound.Id(user.id, puzzleId).toString)))
 
-    def upsert(r: PuzzleRound, angle: PuzzleAngle): Funit =
-      val roundDoc = roundHandler.write(r) ++
-        $doc(
-          PuzzleRound.BSONFields.user -> r.id.userId,
-          PuzzleRound.BSONFields.angle -> angle.some.filter(_ != PuzzleAngle.mix)
-        )
-      colls.round(_.update.one($id(r.id), roundDoc, upsert = true)).void
+    def upsert(r: PuzzleRound, angle: PuzzleAngle, db: Option[reactivemongo.api.DB]): Funit =
+      val roundDoc = roundHandler.write(r) ++ $doc(
+        PuzzleRound.BSONFields.user -> r.id.userId,
+        PuzzleRound.BSONFields.angle -> angle.some.filter(_ != PuzzleAngle.mix)
+      )
+      PuzzleMobileAttempts.readWrite(colls.round, db)(_.update.one($id(r.id), roundDoc, upsert = true)).void
 
     def themes(id: PuzzleRound.Id): Fu[Option[List[PuzzleRound.Theme]]] =
       colls.round:

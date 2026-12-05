@@ -1,6 +1,7 @@
 package views.base
 
 import play.api.libs.json.JsString
+import lila.pref.Appearance.given
 
 import lila.app.UiEnv.{ *, given }
 import lila.common.String.html.safeJsonValue
@@ -12,7 +13,6 @@ object page:
   val pieceSetImages = lila.web.ui.PieceSetImages(assetHelper, lila.pref.PieceSets.shadows)
 
   val ui = lila.web.ui.layout(helpers, assetHelper)(
-    popularAlternateLanguages = lila.i18n.LangList.popularAlternateLanguages,
     reportScoreThreshold = env.report.scoreThresholdsSetting.get,
     reportScore = () => env.report.api.maxScores.dmap(_.highest).awaitOrElse(50.millis, "nbReports", 0)
   )
@@ -38,10 +38,13 @@ object page:
 
   def boardStyle(zoomable: Boolean)(using ctx: Context) =
     val board = lila.pref.BoardThemes(ctx.pref.boardTheme)
-    board.geometries.toList
-      .map((geometry, path) => s"---board-image-$geometry:url(${assetUrl(path).value});")
-      .mkString +
+    val defaultTexture = board.textures.get("xiangqi-9x10").fold("none")(t => s"url(${assetUrl(t).value})")
+    board.geometries.toList.map { (geometry, path) =>
+      val texture = board.textures.get(geometry).fold("none")(t => s"url(${assetUrl(t).value})")
+      s"---board-image-$geometry:url(${assetUrl(path).value});---board-texture-$geometry:$texture;"
+    }.mkString +
       s"---board-image:url(${assetUrl(s"images/board/${board.file}").value});" +
+      s"---board-texture:$defaultTexture;" +
       s"---cg-ccw:${board.coordinateLight};" +
       s"---cg-ccb:${board.coordinateDark};" +
       "---cg-cs:none;" +
@@ -61,9 +64,20 @@ object page:
       anonOnboarding.isDefined.so(esmInitBit("emailErrorCheck"))
     val zenable = p.flags(PageFlags.zen)
     val playing = p.flags(PageFlags.playing)
+    val canonical = p.canonicalUrl
+      .orElse(
+        p.withHrefLangs.map(path =>
+          Url(netBaseUrl.value + lila.web.PageLinks.localizedCanonical(path.value, ctx.req.path))
+        )
+      )
+      .orElse(p.openGraph.map(_.url))
+      .getOrElse(Url(netBaseUrl.value + lila.web.PageLinks.withoutTracking(ctx.req.uri)))
+    val contentLanguage = p.contentLanguage.orElse(
+      p.withHrefLangs.flatMap(path => lila.web.PageLinks.primaryContentLanguage(path.value, ctx.lang.code))
+    )
     val pageFrag = frag(
       doctype,
-      htmlTagFor(p.contentLanguage.getOrElse(ctx.lang.code))(
+      htmlTagFor(contentLanguage.getOrElse(ctx.lang.code))(
         cls := List(
           ctx.pref.uiTheme ->
             (ctx.impersonatedBy.isEmpty && !ctx.blind && ctx.pref.uiTheme != lila.pref.UiThemes.system.key),
@@ -89,28 +103,13 @@ object page:
           ctx.blind.option(cssTag("bits.blind")),
           p.cssKeys.map(cssTag),
           documentSetup(ctx.nonce),
-          meta(
-            content := p.openGraph.fold(trans.site.siteDescription.txt())(o => o.description),
-            name := "description"
-          ),
-          link(rel := "mask-icon", href := staticAssetUrl("logo/lichess.svg"), attr("color") := "black"),
+          p.openGraph.map(graph => meta(name := "description", content := graph.description)),
+          link(rel := "mask-icon", href := staticAssetUrl("logo/lixiangqi.svg"), attr("color") := "black"),
           favicons,
           (p.flags(PageFlags.noRobots) || !netConfig.crawlable).option(noRobots),
-          noTranslate,
-          (!p.flags(PageFlags.noRobots)).option(
-            link(
-              rel := "canonical",
-              href := p.canonicalUrl
-                .orElse(
-                  p.withHrefLangs.map(path =>
-                    Url(netBaseUrl.value + lila.web.PageLinks.localizedCanonical(path.value, ctx.req.path))
-                  )
-                )
-                .orElse(p.openGraph.map(_.url))
-                .getOrElse(Url(netBaseUrl.value + ctx.req.uri))
-            )
-          ),
-          p.openGraph.map(lila.web.ui.openGraph),
+          contentLanguage.isEmpty.option(noTranslate),
+          (!p.flags(PageFlags.noRobots)).option(link(rel := "canonical", href := canonical)),
+          p.openGraph.map(graph => lila.web.ui.openGraph(graph.copy(url = canonical), siteName)),
           p.atomLinkTag | dailyNewsAtom,
           pref.backgroundImage.map { loc =>
             val url =
@@ -128,8 +127,9 @@ object page:
           lichessFontFaceCss,
           pieceSetImages.load(ctx.pref.pieceSet, lila.pref.PieceSets.assets(ctx.pref.pieceSet)),
           (ctx.pref.uiTheme == lila.pref.UiThemes.system.key || ctx.impersonatedBy.isDefined)
-            .so(systemThemeScript(ctx.nonce))
-        ).pipe(p.transformHead),
+            .so(systemThemeScript(ctx.nonce)),
+          p.extraHead
+        ),
         st.body(
           st.lang := ctx.lang.code,
           cls := {
@@ -170,6 +170,9 @@ object page:
           dataUiTheme := pref.uiTheme,
           dataColorScheme := pref.colorScheme,
           dataBoard := pref.boardTheme,
+          attr("data-variant-appearance") := play.api.libs.json.Json.stringify(
+            play.api.libs.json.Json.toJson(pref.appearance.variants)
+          ),
           dataPieceSet := pref.pieceSet,
           attr("data-board-animations") := pref.boardAnimations,
           attr("data-board-motion") := pref.animationMillis,
@@ -187,7 +190,6 @@ object page:
           zenable.option(zenZone),
           Option.unless(p.flags(PageFlags.noHeader)):
             ui.siteHeader(
-              zenable = zenable,
               isAppealUser = ctx.isAppealUser,
               challenges = ctx.nbChallenges,
               notifications = ctx.nbNotifications.value,
@@ -197,6 +199,7 @@ object page:
           ,
           div(
             id := "main-wrap",
+            st.lang := contentLanguage,
             cls := List(
               "full-screen-force" -> p.flags(PageFlags.fullScreen),
               "is2d" -> true

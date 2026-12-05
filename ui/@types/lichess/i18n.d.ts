@@ -53,7 +53,7 @@ interface I18n {
     signedUp: string;
     /** Solved %s training puzzles */
     solvedNbPuzzles: I18nPlural;
-    /** Supported lixiangqi.org for %1$s months as a %2$s */
+    /** Supported lixiangqi for %1$s months as a %2$s */
     supportedNbMonths: I18nPlural;
   };
   app: {
@@ -799,6 +799,8 @@ interface I18n {
     location: string;
     /** recognized xiangqi title */
     nmOrFideTitle: string;
+    /** No coaches found. */
+    noCoachesFound: string;
     /** Not accepting students at the moment */
     notAccepting: string;
     /** Other experiences */
@@ -992,96 +994,6 @@ interface I18n {
     /** You can login with the email address you signed up with */
     youCanLoginWithEmail: string;
   };
-  dgt: {
-    /** Announce All Moves */
-    announceAllMoves: string;
-    /** Announce Move Format */
-    announceMoveFormat: string;
-    /** As a last resort: Set up the board identically to Lixiangqi, then %s */
-    asALastResort: I18nFormat;
-    /** The board will auto connect to any game that is already on course or any new game that starts. Ability to choose which game to play is coming soon. */
-    boardWillAutoConnect: string;
-    /** Check that you have made your opponent's move on the DGT board first. Revert your move. Play again. */
-    checkYouHaveMadeOpponentsMove: string;
-    /** Click to generate one */
-    clickToGenerateOne: string;
-    /** Configuration Section */
-    configurationSection: string;
-    /** Configure */
-    configure: string;
-    /** Configure voice narration of the played moves, so you can keep your eyes on the board. */
-    configureVoiceNarration: string;
-    /** Debug */
-    debug: string;
-    /** DGT board */
-    dgtBoard: string;
-    /** DGT board connectivity */
-    dgtBoardConnectivity: string;
-    /** DGT board limitations */
-    dgtBoardLimitations: string;
-    /** DGT board requirements */
-    dgtBoardRequirements: string;
-    /** DGT - Configure */
-    dgtConfigure: string;
-    /** A %s entry was added to your PLAY menu at the top. */
-    dgtPlayMenuEntryAdded: I18nFormat;
-    /** To download the software, go here: %s */
-    downloadHere: I18nFormat;
-    /** Enable Speech Synthesis */
-    enableSpeechSynthesis: string;
-    /** If %1$s is running on a different machine or different port, you will need to set the IP address and port here in the %2$s. */
-    ifLiveChessRunningElsewhere: I18nFormat;
-    /** If %1$s is running on this computer, you can check your connection to it by %2$s. */
-    ifLiveChessRunningOnThisComputer: I18nFormat;
-    /** If a move is not detected */
-    ifMoveNotDetected: string;
-    /** The play page needs to remain open on your browser. It does not need to be visible, you can minimize it or set it side to side with the Lixiangqi game page, but don't close it or the board will stop working. */
-    keepPlayPageOpen: string;
-    /** Keywords are in JSON format. They are used to translate moves and results into your language. Default is English, but feel free to change it. */
-    keywordFormatDescription: string;
-    /** Keywords */
-    keywords: string;
-    /** Lixiangqi & DGT */
-    lichessAndDgt: string;
-    /** Lixiangqi connectivity */
-    lichessConnectivity: string;
-    /** SAN is the standard on Lixiangqi, for example "Nf6". UCI is common for engines, for example "g8f6". */
-    moveFormatDescription: string;
-    /** No suitable OAuth token has been created. */
-    noSuitableOauthToken: string;
-    /** opening this link */
-    openingThisLink: string;
-    /** Play with a DGT board */
-    playWithDgtBoard: string;
-    /** reload this page */
-    reloadThisPage: string;
-    /** Select YES to announce both your moves and your opponent's moves. Select NO to announce only your opponent's moves. */
-    selectAnnouncePreference: string;
-    /** Speech synthesis voice */
-    speechSynthesisVoice: string;
-    /** Text to speech */
-    textToSpeech: string;
-    /** This page allows you to connect your DGT board to Lixiangqi and use it for playing games. */
-    thisPageAllowsConnectingDgtBoard: string;
-    /** Time controls for casual games: Classical, Correspondence and Rapid only. */
-    timeControlsForCasualGames: string;
-    /** Time controls for rated games: Classical, Correspondence and some Rapids including 15+10 and 20+0 */
-    timeControlsForRatedGames: string;
-    /** To connect to the DGT Electronic Board, you will need to install %s. */
-    toConnectTheDgtBoard: I18nFormat;
-    /** To see console messages, press Ctrl + Shift + C (Windows, Linux, Chrome OS) or ⌘ + ⌥ + C (Mac). */
-    toSeeConsoleMessage: string;
-    /** Use "%1$s" unless %2$s is running on a different machine or different port. */
-    useWebSocketUrl: I18nFormat;
-    /** You have an OAuth token suitable for DGT play. */
-    validDgtOauthToken: string;
-    /** Verbose logging */
-    verboseLogging: string;
-    /** %s WebSocket URL */
-    webSocketUrl: I18nFormat;
-    /** When ready, set up your board and then click %s. */
-    whenReadySetupBoard: I18nFormat;
-  };
   emails: {
     /** To contact us, please use %s. */
     common_contact: I18nFormat;
@@ -1179,17 +1091,17 @@ interface I18n {
     durationFormula: string;
     /** Most browsers can prevent sound from playing on a freshly loaded page to protect users. Imagine if every website could immediately bombard you with audio ads. */
     enableAutoplayForSoundsA: string;
-    /** 1. Go to lixiangqi.org */
+    /** 1. Go to lixiangqi.com */
     enableAutoplayForSoundsChrome: string;
-    /** 1. Go to lixiangqi.org */
+    /** 1. Go to lixiangqi.com */
     enableAutoplayForSoundsChromeSiteInformation: string;
-    /** 1. Go to lixiangqi.org */
+    /** 1. Go to lixiangqi.com */
     enableAutoplayForSoundsFirefox: string;
     /** 1. Click the three dots in the top right corner */
     enableAutoplayForSoundsMicrosoftEdge: string;
     /** Enable autoplay for sounds? */
     enableAutoplayForSoundsQ: string;
-    /** 1. Go to lixiangqi.org */
+    /** 1. Go to lixiangqi.com */
     enableAutoplayForSoundsSafari: string;
     /** Enable or disable notification popups? */
     enableDisableNotificationPopUps: string;
@@ -1503,6 +1415,12 @@ interface I18n {
     allowMultiple: string;
     /** Archive */
     archive: string;
+    /** Attachment unavailable. */
+    attachmentUnavailable: string;
+    /** This conversation is blocked. */
+    blockedConversation: string;
+    /** Bot accounts cannot send or receive messages. */
+    botMessagingUnavailable: string;
     /** Cancel */
     cancel: string;
     /** Chats */
@@ -1543,6 +1461,8 @@ interface I18n {
     deliveredAt: string;
     /** Turn off link */
     disableLink: string;
+    /** Each poll option must be different. */
+    distinctPollOptions: string;
     /** Done */
     done: string;
     /** Draw on board */
@@ -1647,6 +1567,8 @@ interface I18n {
     openBoardSource: string;
     /** Open in Inbox */
     openInInbox: string;
+    /** The original message is unavailable. */
+    originalUnavailable: string;
     /** Outline */
     outline: string;
     /** Pen */
@@ -1679,6 +1601,8 @@ interface I18n {
     pinChat: string;
     /** Pinned messages */
     pinned: string;
+    /** %s does not accept new messages. */
+    playerNotAcceptingMessages: I18nFormat;
     /** Poll */
     poll: string;
     /** Poll ended */
@@ -1795,6 +1719,1446 @@ interface I18n {
     xChessInsights: I18nFormat;
     /** %s has no Xiangqi insights yet! */
     xHasNoChessInsights: I18nFormat;
+  };
+  jungleLearn: {
+    /** Replay Red’s final move, e8f8. */
+    agreementGoal: string;
+    /** Several turns later the same score ends with 29. e8f8 and the result ½–½. The players agreed to a draw. Play the last move and inspect the board. */
+    agreementIntro: string;
+    /** The red lion steps sideways from e8 to f8. Black’s den is on d9. */
+    agreementMistake: string;
+    /** Black had no legal move. */
+    agreementStep2Choice1: string;
+    /** Both players agreed to end the game as a draw. */
+    agreementStep2Choice2: string;
+    /** Red entered Black’s den. */
+    agreementStep2Choice3: string;
+    /** Both dens are empty and Black can still move. The recorded result came from the players’ agreement. */
+    agreementStep2Mistake: string;
+    /** Why did this game end? */
+    agreementStep2Prompt: string;
+    /** The lion stepped onto empty f8. Black still had legal moves, and the score records a draw by agreement. */
+    agreementSuccess: string;
+    /** Read the recorded result */
+    agreementTitle: string;
+    /** Cat */
+    animalCat: string;
+    /** Dog */
+    animalDog: string;
+    /** Elephant */
+    animalElephant: string;
+    /** Leopard */
+    animalLeopard: string;
+    /** Lion */
+    animalLion: string;
+    /** Rat */
+    animalRat: string;
+    /** Tiger */
+    animalTiger: string;
+    /** Wolf */
+    animalWolf: string;
+    /** Black at the bottom */
+    blackPerspective: string;
+    /** Black to move */
+    blackToMove: string;
+    /** Board key */
+    boardKey: string;
+    /** Read the board */
+    boardStage: string;
+    /** Find the dens, traps and safe paths across the board */
+    boardSubtitle: string;
+    /** Learn two opening plans and their replies. Replay examples, then choose key moves yourself. These are useful plans, not a list of moves you must always play. */
+    bookChapterDesc: string;
+    /** 5 · Book Openings: A Repertoire for Red and Black */
+    bookChapterTitle: string;
+    /** Attack the elephant again before it can get away. */
+    bookEdgeChaseAgain: string;
+    /** Take the elephant with the rat. */
+    bookEdgeChaseCapture: string;
+    /** Keep the elephant on g7. Move the tiger where it can recapture the rat. */
+    bookEdgeChaseCover: string;
+    /** The tiger can stand one square behind g7. From there it can take a rat that lands on g7. */
+    bookEdgeChaseCoverHint: string;
+    /** Start a chase: move the rat so it threatens the elephant on Red’s next turn. */
+    bookEdgeChaseGoal: string;
+    /** This time Black advanced the elephant to g6. The rat can threaten it on land. What would Red miss by turning into the river now? */
+    bookEdgeChaseIntro: string;
+    /** Along the g-file, a rat next to an enemy elephant threatens to take it. The elephant cannot capture the rat in return. */
+    bookEdgeChaseMistake: string;
+    /** Black has lost the elephant. Take the rat in return. */
+    bookEdgeChaseRetake: string;
+    /** Only one reply saves the black elephant from capture on the next turn. Play it. */
+    bookEdgeChaseRetreat: string;
+    /** The rat chased the elephant back and captured it; Black’s tiger then took the rat. The lesson is to check an elephant’s escape squares before advancing it toward a rat. */
+    bookEdgeChaseSuccess: string;
+    /** An elephant one step too far */
+    bookEdgeChaseTitle: string;
+    /** Advance the black rat along the same file. */
+    bookEdgeEscapeAgain: string;
+    /** Close the gap with the black rat. */
+    bookEdgeEscapeAttack: string;
+    /** Retreat the elephant one step along its file. */
+    bookEdgeEscapeBack: string;
+    /** Put the elephant on the wolf’s starting square. */
+    bookEdgeEscapeFinish: string;
+    /** Clear the elephant’s escape route by developing a teammate toward the center. */
+    bookEdgeEscapeGoal: string;
+    /** The rat is coming, but you have a moment to prepare. The elephant will need to leave the a-file. Look at its teammates: which one is blocking the escape route along rank three? */
+    bookEdgeEscapeIntro: string;
+    /** Trace the escape route from a3 through b3 to c3. The black rat follows the a-file. */
+    bookEdgeEscapeMistake: string;
+    /** The elephant escaped to c3 because the wolf had made room before the chase began. Development can help a teammate as well as the animal you move. */
+    bookEdgeEscapeSuccess: string;
+    /** Give the elephant an exit */
+    bookEdgeEscapeTitle: string;
+    /** Turn the elephant toward the square the wolf cleared. */
+    bookEdgeEscapeTurn: string;
+    /** Black moved the elephant sideways along the bank. Play that reply. */
+    bookEdgeGameBlack: string;
+    /** Bring the red lion one step up the same file as the rat. */
+    bookEdgeGameCat: string;
+    /** Move the red lion onto the rat’s starting square. */
+    bookEdgeGameFollow: string;
+    /** Advance the red rat one square along the g-file. */
+    bookEdgeGameGoal: string;
+    /** In BrainKing game 582998, blizz sent the rat up the g-file. Watch which red animal follows it and which black animal heads toward the square the elephant leaves. */
+    bookEdgeGameIntro: string;
+    /** The rat, lion and tiger all advance on the g-file. Only the black elephant steps sideways. */
+    bookEdgeGameMistake: string;
+    /** The lion reached g3 behind the rat. Black’s elephant left g7 open for the tiger. On move two, Red could also have advanced the rat to g5 or developed its tiger from a1 to a2. */
+    bookEdgeGameSuccess: string;
+    /** Black also brought a jumper up the g-file. Advance the tiger. */
+    bookEdgeGameTiger: string;
+    /** A lion follows the rat */
+    bookEdgeGameTitle: string;
+    /** Keep the elephant on g7. Move the black lion along its back rank. */
+    bookEdgeOtherGoal: string;
+    /** The elephant on g7 is still three steps from the rat on g4. Black has time to develop on the other wing. Try that defense from Black’s seat. */
+    bookEdgeOtherIntro: string;
+    /** The elephant can also step to f7. In this line it stays on g7 as each lion steps toward the center along its back rank. */
+    bookEdgeOtherMistake: string;
+    /** Black’s lion can continue to c9. Leaving the elephant on g7 keeps it out of immediate reach. The sidestep to f7 also gives Black time to develop. */
+    bookEdgeOtherSuccess: string;
+    /** Develop on the other wing */
+    bookEdgeOtherTitle: string;
+    /** Red can take an inside route too. Move the red lion along its back rank. */
+    bookEdgeOtherTurn: string;
+    /** The g-file rat */
+    bookEdgeStage: string;
+    /** Make room for the lion and count the steps to the elephant */
+    bookEdgeSub: string;
+    /** Bring the black rat one step closer along dry land. */
+    bookEdgeTempoGoal: string;
+    /** Red opened by advancing the elephant. Look at the gap between the elephant and Black’s rat. Which side will have the first chance to close it? */
+    bookEdgeTempoIntro: string;
+    /** The a-file is dry. Count the turns as the two animals approach a5. */
+    bookEdgeTempoMistake: string;
+    /** It is Red’s turn. Retreat the elephant along the a-file before Black reaches a5. */
+    bookEdgeTempoRetreat: string;
+    /** Red got back to a3 in time. An advance to a5 would let the black rat capture the elephant at once. On the g-file it was the rat’s turn to close the same gap. */
+    bookEdgeTempoSuccess: string;
+    /** The chase on the opposite edge */
+    bookEdgeTempoTitle: string;
+    /** Before moving Red’s elephant, identify the square where advancing it would invite a chase. */
+    bookInsideRatDanger: string;
+    /** Advance the black rat one square toward the red elephant. */
+    bookInsideRatGoal: string;
+    /** Red has started its lion toward the center. Black can use this turn on the other wing, where a rat faces Red’s elephant. */
+    bookInsideRatIntro: string;
+    /** Now develop the black lion toward c9 along the back rank. */
+    bookInsideRatLion: string;
+    /** The rat advances on the a-file. Red can leave the elephant on a3 and keep working around its own dog with the lion. */
+    bookInsideRatMistake: string;
+    /** Keep the elephant on a3. Take Red’s inside route into the home trap. */
+    bookInsideRatRed: string;
+    /** Red kept developing the lion. An elephant advance to a4 would have allowed the black rat to chase it with a6–a5. The red tiger, cat and wolf still occupy its escape squares. */
+    bookInsideRatSuccess: string;
+    /** Answer the lion with the rat */
+    bookInsideRatTitle: string;
+    /** Which square would put the red lion next to Black’s lion on d6? */
+    bookInsideRiverGoal: string;
+    /** In this analysis line both lions have followed the central path. Red can now jump from d4 over either river. Compare the landing squares with the step straight ahead. */
+    bookInsideRiverIntro: string;
+    /** Jump to the bank on the same file as Red’s elephant. */
+    bookInsideRiverJump: string;
+    /** Look one step ahead on the d-file, then trace the two jumps sideways from d4 to dry land. */
+    bookInsideRiverMistake: string;
+    /** The lion landed on a4. The other jump ends on g4. Both cross a river in one move. A step to d5 would let Black’s lion take the red lion immediately. */
+    bookInsideRiverSuccess: string;
+    /** Two banks within reach */
+    bookInsideRiverTitle: string;
+    /** Play the matching move into Black’s own trap. */
+    bookInsideRouteBlackTrap: string;
+    /** Bring Black’s lion one rank forward too. */
+    bookInsideRouteBlackTurn: string;
+    /** Move the red lion one step along its back rank. */
+    bookInsideRouteGoal: string;
+    /** From g1 the lion can go up the edge or turn along its home rank. Try the inside route. Black’s lion can take a similar route from a9. */
+    bookInsideRouteIntro: string;
+    /** After the lions step sideways, the dogs on f2 and b8 block their paths forward. Each lion can keep going along its back rank. */
+    bookInsideRouteMistake: string;
+    /** Bring the black lion one square closer to the middle along its back rank. */
+    bookInsideRouteReply: string;
+    /** The lions can now head toward d2 and d8. Red could also have stepped the elephant from a3 to b3 on move two, taking it off the black rat’s file. */
+    bookInsideRouteSuccess: string;
+    /** Bring the lion in from the corner */
+    bookInsideRouteTitle: string;
+    /** Red’s dog occupies f2. Step sideways into Red’s own trap. */
+    bookInsideRouteTrap: string;
+    /** Leave the back rank with the red lion. */
+    bookInsideRouteTurn: string;
+    /** The lion’s inside route */
+    bookInsideStage: string;
+    /** Use the back rank to reach the central land route */
+    bookInsideSub: string;
+    /** Capture the red lion before it can jump away. */
+    bookInsideTakeGoal: string;
+    /** This time the red lion stepped into the gap. Black’s lion can travel a long way across the water, but look at the square right beside it first. */
+    bookInsideTakeIntro: string;
+    /** Two lions have the same rank. Here they meet on dry land outside either side’s traps. */
+    bookInsideTakeMistake: string;
+    /** Black has captured the red lion on d5. Look to either side of it. The paths across the water to a5 and g5 are both open. */
+    bookInsideTakeSuccess: string;
+    /** Meet the advance */
+    bookInsideTakeTitle: string;
+    /** Which friendly animal blocks the tiger’s step straight ahead? Select its square. */
+    bookInsideTigerBlock: string;
+    /** Start the black tiger along its back rank. */
+    bookInsideTigerGoal: string;
+    /** Now use the same inside-route idea with Black’s tiger. Find a path around its own pieces, then check where it can leave the back rank. */
+    bookInsideTigerIntro: string;
+    /** Look at the tiger’s own cat on f8. The back rank offers the tiger a path around it. */
+    bookInsideTigerMistake: string;
+    /** Play Red’s route into the home trap on e1. */
+    bookInsideTigerRed: string;
+    /** The tiger can now come out through e8. Black can also start the lion from a9. In each line, look for the back-rank square that lets the jumper get past its own pieces. */
+    bookInsideTigerSuccess: string;
+    /** Try the tiger instead */
+    bookInsideTigerTitle: string;
+    /** Find the back-rank trap the tiger can reach this turn. Move there. */
+    bookInsideTigerTrap: string;
+    /** Select the black animal that covers both d8 and e9. */
+    botFinishGoal: string;
+    /** In this engine game Red has a rat on d7, a tiger on c8 and a lion on f9. The finish took three Red turns. Look at Black’s two front-line defenders. */
+    botFinishIntro: string;
+    /** Which black animal could take either the rat on d8 or the lion on e9? */
+    botFinishMistake: string;
+    /** Replay the game’s choice. Offer Red’s rat on d8. */
+    botFinishStep2: string;
+    /** Use Black’s lion to take the rat and delay entry. */
+    botFinishStep3: string;
+    /** Use the entrance the black lion just left unguarded. */
+    botFinishStep4: string;
+    /** Black captured the tiger on c8. Play that reply. */
+    botFinishStep5: string;
+    /** Finish the game on Red’s third turn. */
+    botFinishStep6: string;
+    /** Black took the rat and the tiger. Neither capture could stop the red lion entering through e9. */
+    botFinishSuccess: string;
+    /** Find the same idea in a game */
+    botFinishTitle: string;
+    /** Read the 7 × 9 battlefield, dens, traps, and the eight animal ranks. */
+    chapterBoardDesc: string;
+    /** 1.1 · Board & Animal Ranks */
+    chapterBoardName: string;
+    /** First enter an open den. Then learn to remove a guard or draw it away. Always check the opponent’s reply. */
+    chapterKillingDesc: string;
+    /** 2 · Basic Killing Methods */
+    chapterKillingName: string;
+    /** Recognize every win and draw condition and read real Jungle game records. */
+    chapterResultsDesc: string;
+    /** 1.3 · Results & Game Scores */
+    chapterResultsName: string;
+    /** Create two threats, test the defense, then try a new position yourself. Before each capture, ask what can take back. */
+    chapterTacticsDesc: string;
+    /** 3 · Basic Tactics */
+    chapterTacticsName: string;
+    /** Swim with the rat, leap rivers with lions and tigers, and use the six traps. */
+    chapterTerrainDesc: string;
+    /** 1.2 · Rivers & Traps */
+    chapterTerrainName: string;
+    /** Choose the answer */
+    chooseAnswerChip: string;
+    /** Jump the lion from a4 to d4. */
+    clearJumpGoal: string;
+    /** Try the diagram again with Red to move. Only the rat’s square has changed. Both water squares between the lion and d4 are clear. */
+    clearJumpIntro: string;
+    /** A jumping lion lands on the first dry square, beyond both b4 and c4. */
+    clearJumpMistake: string;
+    /** The lion reached d4. A rat off the line does not block the jump. */
+    clearJumpSuccess: string;
+    /** Try the same jump again */
+    clearJumpTitle: string;
+    /** Counter-entry races, repetition, and quiet-clock play */
+    comingDenThreatsSub: string;
+    /** Advanced Den Threats */
+    comingDenThreatsTitle: string;
+    /** River interference, sacrifices, and forcing combinations */
+    comingMiddlegameTacticsSub: string;
+    /** Middlegame Tactics */
+    comingMiddlegameTacticsTitle: string;
+    /** Development, river control, symmetry, and tempo */
+    comingOpeningsSub: string;
+    /** Opening Principles */
+    comingOpeningsTitle: string;
+    /** Coming Soon */
+    comingSoon: string;
+    /** Long-term plans, exchanges, and corridor breakthroughs */
+    comingStrategySub: string;
+    /** Middlegame Strategy */
+    comingStrategyTitle: string;
+    /** %1$s / %2$s lessons */
+    completedOf: I18nFormat;
+    /** Read c3c7 and play it on the board. */
+    coordinatesGoal: string;
+    /** LiXiangQi writes the starting square first and the arrival square second. In c3c7 the first c3 tells you which animal moves. The final c7 tells you where it lands. The letters stay fixed when the board turns. */
+    coordinatesIntro: string;
+    /** Start at c3. The second pair, c7, is the destination. */
+    coordinatesMistake: string;
+    /** c3c7 records the tiger jumping from c3 to c7. */
+    coordinatesSuccess: string;
+    /** Two square names make a move */
+    coordinatesTitle: string;
+    /** Land routes */
+    corridors: string;
+    /** Take the middle route. Walk the wolf from d3 to d4. */
+    corridorsGoal: string;
+    /** Two rivers fill the middle three rows. One covers b4–c6 and one covers e4–f6. Animals can walk between them on the d-file or around them on the a- and g-files. A file is a column. */
+    corridorsIntro: string;
+    /** The squares on d stay dry all the way between the rivers. */
+    corridorsMistake: string;
+    /** The wolf stands between the rivers. The cat and dog have dry routes along the outside edges. */
+    corridorsSuccess: string;
+    /** Three dry routes */
+    corridorsTitle: string;
+    /** Select the square where Black can end the game this turn. */
+    counterEntryGoal: string;
+    /** The wolf attacks two Black animals near d7. Look at the whole board before responding. */
+    counterEntryIntro: string;
+    /** Black’s rat is already beside Red’s den. */
+    counterEntryMistake: string;
+    /** Play the winning entry. */
+    counterEntryStep2Prompt: string;
+    /** The rat entered d1. The game ended before Red could make either capture. */
+    counterEntrySuccess: string;
+    /** A reply at the other end */
+    counterEntryTitle: string;
+    /** Play Black’s den entry before Red gets another turn. */
+    counterReplyGoal: string;
+    /** Red’s cat has reached c9. The leopard on b8 cannot catch it this turn. Look at the black rat at the other end. */
+    counterReplyIntro: string;
+    /** Red’s den is d1. Which black animal is already beside it? */
+    counterReplyMistake: string;
+    /** The rat entered d1. Even an open entrance at c9 cannot give Red a second turn once Black has won. */
+    counterReplySuccess: string;
+    /** Look at the other den */
+    counterReplyTitle: string;
+    /** LEARN JUNGLE CHESS */
+    courseBadge: string;
+    /** Learn by playing */
+    courseSubtitle: string;
+    /** Fundamentals of Jungle Chess */
+    courseTitle: string;
+    /** Block the tiger’s jump from b3 as before. */
+    cutGuardGoal: string;
+    /** The rat can still shut out the tiger, but a Black elephant now stands on c7. Count every animal that can reach b7 after a capture. */
+    cutGuardIntro: string;
+    /** Blocking a river jump leaves every ordinary land step available. Check the animal standing next to b7. */
+    cutGuardMistake: string;
+    /** If the wolf takes the dog, select the Black defender that can still recapture on b7. */
+    cutGuardStep2Prompt: string;
+    /** Test a line where Black leaves the dog in place. Move the cat to g7. */
+    cutGuardStep3Prompt: string;
+    /** Take the dog with the wolf. */
+    cutGuardStep4Prompt: string;
+    /** Play Black’s immediate recapture. */
+    cutGuardStep5Prompt: string;
+    /** The elephant can take the wolf on b7 from c7. Cutting the tiger’s line removed one defender, but left another in place. */
+    cutGuardSuccess: string;
+    /** Look for another defender */
+    cutGuardTitle: string;
+    /** Select the square the rat can reach to cut the defender off from g5. */
+    cutPracticeGoal: string;
+    /** The Red leopard would like to take the Black dog. Check how Black could answer that capture before choosing a rat move. */
+    cutPracticeIntro: string;
+    /** Trace the lion’s route from d5 to g5 and find a water square the rat can reach in one step. */
+    cutPracticeMistake: string;
+    /** Play the move that cuts the defense. */
+    cutPracticeStep2Prompt: string;
+    /** From e5 the rat cuts the lion off from g5. The leopard threatens to take the dog there. Black can still move the dog before that capture. */
+    cutPracticeSuccess: string;
+    /** Across the right bank */
+    cutPracticeTitle: string;
+    /** Place the rat between the tiger and the dog it guards. */
+    cutProtectionGoal: string;
+    /** The wolf on a7 could take the dog on b7, but the tiger on b3 would jump across and take the wolf. Use the rat to break that connection. */
+    cutProtectionIntro: string;
+    /** The tiger guards its teammate by threatening to recapture on b7. Follow its jump through b4, b5 and b6. */
+    cutProtectionMistake: string;
+    /** The tiger can still jump over the rat to recapture. */
+    cutProtectionStep2Choice1: string;
+    /** Black can move the dog away from the wolf. */
+    cutProtectionStep2Choice2: string;
+    /** The wolf can take the dog before Black moves. */
+    cutProtectionStep2Choice3: string;
+    /** Which reply can still save the dog? */
+    cutProtectionStep2Prompt: string;
+    /** Test a line where Black leaves the dog in place. Move the cat to g7. */
+    cutProtectionStep3Prompt: string;
+    /** Take the dog with the wolf. */
+    cutProtectionStep4Prompt: string;
+    /** The rat on b5 cut the tiger’s protection. Black can still move the dog away to b8 or c7. Leaving it on b7 lets the wolf take it without an immediate recapture. */
+    cutProtectionSuccess: string;
+    /** Cut the line of defense */
+    cutProtectionTitle: string;
+    /** Draw the guard away */
+    deflectGuardStage: string;
+    /** Make one defender choose between two entrances. */
+    deflectGuardSub: string;
+    /** Play the defense that delays entry longest. */
+    delayEntryGoal: string;
+    /** Red has offered the cat on c9. Play from Black’s seat. One reply delays entry for one more Red turn. */
+    delayEntryIntro: string;
+    /** If the cat stays on c9, it can enter d9 immediately. */
+    delayEntryMistake: string;
+    /** Now play Red’s dog onto the entrance the leopard left unguarded. */
+    delayEntryStep2: string;
+    /** Try to bring Black’s leopard back to c8. */
+    delayEntryStep3: string;
+    /** Finish with the dog before the leopard gets another turn. */
+    delayEntryStep4: string;
+    /** Taking the cat bought one turn, but pulled the leopard away from the dog’s entrance. That is the point of the offer: the first animal opens a path for the second. */
+    delayEntrySuccess: string;
+    /** Make Red use its third turn */
+    delayEntryTitle: string;
+    /** Den */
+    den: string;
+    /** Take the dog on c7, as before. */
+    denCoveredGoal: string;
+    /** A Black cat now stands on e8. Follow the wolf’s capture and the elephant’s approach again. */
+    denCoveredIntro: string;
+    /** An animal in an enemy trap loses its rank. Check which Black animal still touches d8. */
+    denCoveredMistake: string;
+    /** Try the same elephant approach. */
+    denCoveredStep2Prompt: string;
+    /** Stop Red before it enters d9. */
+    denCoveredStep3Prompt: string;
+    /** The cat took the elephant in Black’s trap on d8. The wolf could afford to capture the dog because a second guard still covered the entrance. */
+    denCoveredSuccess: string;
+    /** A second guard */
+    denCoveredTitle: string;
+    /** Enter Black’s den on d9 with the cat. */
+    denEntryGoal: string;
+    /** The cat is one step from Black’s den. A trap weakens captures, but does not stop a step into an empty den. Make that final step. The quiet-move counter is also nearly full; watch which result takes priority. */
+    denEntryIntro: string;
+    /** From Black’s trap the cat cannot take the rat on d7, but it can enter the empty den on d9. */
+    denEntryMistake: string;
+    /** Red wins by den entry. An immediate win takes precedence on the hundredth quiet move. */
+    denEntrySuccess: string;
+    /** Win by den entry */
+    denEntryTitle: string;
+    /** Select the entrance where the rat can threaten d9 and survive Black’s reply. */
+    denPracticeGoal: string;
+    /** The Black wolf just captured a cat on c7. Look at the Red rat and Black’s den. */
+    denPracticeIntro: string;
+    /** The wolf no longer stands on c8. Count its steps back to the entrance next to b9. */
+    denPracticeMistake: string;
+    /** Play the approach you found. */
+    denPracticeStep2Prompt: string;
+    /** The rat reached c9. Even if the wolf returns to c8, Red enters d9 before the wolf can capture it. */
+    denPracticeSuccess: string;
+    /** Your turn at the den */
+    denPracticeTitle: string;
+    /** Select Black’s own den, in the middle of its back row. */
+    densGoal: string;
+    /** To win by den entry, move any animal into the other side’s den. You cannot enter your own. This time you are looking from Black’s seat. The square names stay the same. */
+    densIntro: string;
+    /** From Black’s seat, d9 is the den beside you and d1 is at the far end. */
+    densMistake: string;
+    /** Now select the den Black is trying to enter. */
+    densStep2Prompt: string;
+    /** Black defends d9 and wins by entering Red’s den on d1. */
+    densSuccess: string;
+    /** The two dens */
+    densTitle: string;
+    /** Take the dog with the wolf. */
+    denTiedGoal: string;
+    /** The Black wolf guards d8 from c8 and could also take the dog on c7. Try the capture and check what happens at the entrance. */
+    denTiedIntro: string;
+    /** After the wolf leaves c8, it is two steps from d8. Red’s elephant needs just one. */
+    denTiedMistake: string;
+    /** Where can the elephant step to force entry on Red’s following turn? */
+    denTiedStep2Prompt: string;
+    /** Move onto that entrance. */
+    denTiedStep3Prompt: string;
+    /** The elephant reaches d8. Black cannot capture it or enter Red’s den this turn, so Red enters d9 next. Moving the distant Black dog instead would have kept the wolf guarding d8. */
+    denTiedSuccess: string;
+    /** A guard has two jobs */
+    denTiedTitle: string;
+    /** As Red, capture Black’s last animal. */
+    eliminationGoal: string;
+    /** Black has just one animal left. Capturing the last enemy animal wins by elimination, even when both dens are empty. */
+    eliminationIntro: string;
+    /** Both animals are on ordinary land, so the rat can take the elephant. */
+    eliminationMistake: string;
+    /** Red won by elimination. Black has no animal left to move. */
+    eliminationSuccess: string;
+    /** Take the last animal */
+    eliminationTitle: string;
+    /** Find the cat’s only first move that holds the draw. */
+    endCatOutsideGoal: string;
+    /** The cat cannot fight the stronger dog head-on. Follow the outside route and see how threatening Black’s den can make the dog turn back. First find the way onto the open edge file. */
+    endCatOutsideIntro: string;
+    /** The cat needs a clear file beside the river. From f3, which step reaches that file at once? */
+    endCatOutsideMistake: string;
+    /** Take the outside route. */
+    endCatOutsideStep2: string;
+    /** Try the dog’s reply to a8. */
+    endCatOutsideStep3: string;
+    /** Continue up the edge. */
+    endCatOutsideStep4: string;
+    /** Keep going up the g-file. If the dog goes through a7 and c7 to d7, the cat reaches g7 in time to turn in at f7. Black has to defend its den. */
+    endCatOutsideSuccess: string;
+    /** Take the long way round */
+    endCatOutsideTitle: string;
+    /** Which moves from g7 keep the draw? Choose the complete answer. */
+    endCatTurnGoal: string;
+    /** We have skipped ahead along that outside route. The cat is now on g7 and the dog on d7. Compare turning toward the den now with taking one more step up the edge. */
+    endCatTurnIntro: string;
+    /** Check each forward route separately. Where could the cat turn toward the den next, and can the dog reach that route in time? */
+    endCatTurnMistake: string;
+    /** Only f7 */
+    endCatTurnOption1: string;
+    /** Only g8 */
+    endCatTurnOption2: string;
+    /** Both f7 and g8 */
+    endCatTurnOption3: string;
+    /** On f7 the cat can press toward the den from the side. On g8 it can turn in along rank eight. Going back to g6 gives the dog time to cut off those routes. */
+    endCatTurnSuccess: string;
+    /** At the far bank */
+    endCatTurnTitle: string;
+    /** With just one animal each, every turn matters. Count a race, test a river shortcut, and learn how a weaker animal can survive. */
+    endChapterDesc: string;
+    /** 4 · Endgame Basics */
+    endChapterTitle: string;
+    /** Save the weaker animal */
+    endDefenseStage: string;
+    /** Find a route that brings the stronger animal back to defend */
+    endDefenseSub: string;
+    /** Why does moving first turn the dog’s draw into a win? */
+    endDogFirstGoal: string;
+    /** Return to the starting diagram, but give Black the first turn. The cat still runs up the g-file while the dog goes via a7 along rank seven. Work out where the dog arrives when the cat reaches g7. */
+    endDogFirstIntro: string;
+    /** Compare the moment when the cat needs to turn off g7. How far along the seventh rank has the dog come? */
+    endDogFirstMistake: string;
+    /** The dog can reach d1 before the cat even gets to g7. */
+    endDogFirstOption1: string;
+    /** The dog gets to e7 in time to cut off the cat’s turn toward the den. */
+    endDogFirstOption2: string;
+    /** The cat has to abandon the g-file on its very first move. */
+    endDogFirstOption3: string;
+    /** When the cat needs to leave g7, the dog has reached e7. It takes a cat on f7 immediately. Against g8 it steps to f7 and cuts the cat off. With Red first the dog was still on d7. */
+    endDogFirstSuccess: string;
+    /** What does one turn buy the dog? */
+    endDogFirstTitle: string;
+    /** Which square starts Red’s quickest win? */
+    endElephantAheadGoal: string;
+    /** Move the red elephant’s starting square from d3 to d4. Black is still on d7. This time Red can approach and leave one empty square between the elephants. */
+    endElephantAheadIntro: string;
+    /** If Black then steps onto d6, Red should be able to take it. */
+    endElephantAheadMistake: string;
+    /** Take that square. */
+    endElephantAheadStep2: string;
+    /** From d5, Red meets a step to d6 with a capture. If Black gives ground, Red can advance. This is opposition: the empty square is dangerous for the side that steps onto it first. */
+    endElephantAheadSuccess: string;
+    /** Start a square farther up */
+    endElephantAheadTitle: string;
+    /** Advance the red elephant between the rivers. */
+    endElephantFileGoal: string;
+    /** Each elephant is six steps from the far den. Try the straight route and watch what happens on the square between them. */
+    endElephantFileIntro: string;
+    /** Two elephants can capture each other. Count who steps next to the other one first. */
+    endElephantFileMistake: string;
+    /** Bring Black one step closer, leaving d5 empty. */
+    endElephantFileStep2: string;
+    /** Test a tempting mistake: advance Red into the gap. See why the straight race fails. */
+    endElephantFileStep3: string;
+    /** Play Black’s reply. */
+    endElephantFileStep4: string;
+    /** Black captured because Red stepped next to an equal-ranked animal. Count more than distance to the den: check who controls the next square. Retreating would last longer, but still lets Black advance. */
+    endElephantFileSuccess: string;
+    /** Who gets the middle square? */
+    endElephantFileTitle: string;
+    /** Find Red’s winning step. */
+    endElephantPracticeGoal: string;
+    /** Red is on d6 and Black is on d4. Both dens are three steps away. Look at d5 before choosing which way to go. */
+    endElephantPracticeIntro: string;
+    /** On d5 the red elephant would be next to Black. Which way is the black den? */
+    endElephantPracticeMistake: string;
+    /** Put the elephant on its winning route. */
+    endElephantPracticeStep2: string;
+    /** Red can run through d7 and d8 to d9. If Black races, Red enters first. Turning back onto d5 would let Black capture at once. */
+    endElephantPracticeSuccess: string;
+    /** When to leave the file behind */
+    endElephantPracticeTitle: string;
+    /** Test the tempting shortcut: jump to the central file, then try Black’s defense. */
+    endLionBlockedGoal: string;
+    /** On an empty board the lion could jump to d5 and reach d9 in five turns. The elephant needs six turns to reach d1. Try the jump with the elephant on the board. */
+    endLionBlockedIntro: string;
+    /** Look one square beyond the landing. The lion cannot capture the elephant on ordinary ground. */
+    endLionBlockedMistake: string;
+    /** Block the lion’s route with the elephant. */
+    endLionBlockedStep2: string;
+    /** The elephant on d6 blocks the route and threatens the lion on d5. Black wins with best play even if Red chooses another first move. A race count assumes the road stays open. */
+    endLionBlockedSuccess: string;
+    /** Check the landing square */
+    endLionBlockedTitle: string;
+    /** Find the only move that saves the lion from defeat. */
+    endLionFartherGoal: string;
+    /** Start the lion one square farther up, on g6. The elephant is still on d7. The far end of the bank is now within reach. */
+    endLionFartherIntro: string;
+    /** A jump to d6 would land beside the elephant. Which step reaches the seventh rank safely? */
+    endLionFartherMistake: string;
+    /** Play the drawing move. */
+    endLionFartherStep2: string;
+    /** From g7 the lion can turn toward the black den. Black can hold the entrance, but can no longer force a win. A jump to d6 would lose the lion at once. */
+    endLionFartherSuccess: string;
+    /** One square up the bank */
+    endLionFartherTitle: string;
+    /** Opposition and river jumps */
+    endOppositionStage: string;
+    /** Win the middle square or change the timing with a jump */
+    endOppositionSub: string;
+    /** If both run for the den, who gets there first? */
+    endRaceCountGoal: string;
+    /** The cat can enter through c9 and the dog through e1. Count the step into the den as well as the step onto the trap. */
+    endRaceCountIntro: string;
+    /** Count in turn order. Red, Black, then Red again. */
+    endRaceCountMistake: string;
+    /** Red on its second turn */
+    endRaceCountOption1: string;
+    /** Black on its second turn */
+    endRaceCountOption2: string;
+    /** They arrive together */
+    endRaceCountOption3: string;
+    /** Take the cat to the entrance on the c-file. */
+    endRaceCountStep2: string;
+    /** Try the dog’s route through e1. */
+    endRaceCountStep3: string;
+    /** Finish the race. */
+    endRaceCountStep4: string;
+    /** The cat enters d9 on Red’s second turn. The dog is still one step from d1. */
+    endRaceCountSuccess: string;
+    /** Two turns each */
+    endRaceCountTitle: string;
+    /** Select the wolf’s first landing square on its shortest route to d9. */
+    endRacePracticeGoal: string;
+    /** The wolf starts on a9. The leopard on g2 needs four turns to enter d1 if it runs straight for the den. */
+    endRacePracticeIntro: string;
+    /** Count along the ninth rank, one square per turn. */
+    endRacePracticeMistake: string;
+    /** Start the wolf on that route. */
+    endRacePracticeStep2: string;
+    /** The wolf goes through b9 and c9, then enters d9 on its third turn. The leopard is too far away to cover c9. */
+    endRacePracticeSuccess: string;
+    /** Race along the back rank */
+    endRacePracticeTitle: string;
+    /** Count a den race */
+    endRaceStage: string;
+    /** Count each player’s turns to the den */
+    endRaceSub: string;
+    /** What changes in the race? */
+    endRaceTurnGoal: string;
+    /** The animals are on the same two squares. This time you have Black. */
+    endRaceTurnIntro: string;
+    /** Each route still takes two turns. Which animal gets its second turn first? */
+    endRaceTurnMistake: string;
+    /** The cat still gets to d9 first. */
+    endRaceTurnOption1: string;
+    /** The dog now gets to d1 first. */
+    endRaceTurnOption2: string;
+    /** The dog needs only one move. */
+    endRaceTurnOption3: string;
+    /** Black enters d1 before the cat gets a second turn. Moving first breaks the tie in distance. */
+    endRaceTurnSuccess: string;
+    /** Give the dog the first turn */
+    endRaceTurnTitle: string;
+    /** Step back to the riverbank. */
+    endTigerBankGoal: string;
+    /** The black tiger covers a8. The red tiger can change the timing of the race by reaching the bank on a6. */
+    endTigerBankIntro: string;
+    /** Look across the water from a6. A tiger can reach the middle file in a single jump. */
+    endTigerBankMistake: string;
+    /** Try Black’s reply down the a-file to a8. */
+    endTigerBankStep2: string;
+    /** Jump to the middle file. */
+    endTigerBankStep3: string;
+    /** A step backward opened a jump to d6. A useful shortcut can matter more than moving forward every turn. From here, if Black comes to a7, advance to d7 to keep the win. */
+    endTigerBankSuccess: string;
+    /** Step back to reach a jump */
+    endTigerBankTitle: string;
+    /** End the game in one move. */
+    endTigerNearGoal: string;
+    /** Bring the black tiger from a9 to a8. Before setting up a jump, look at what is already within reach. */
+    endTigerNearIntro: string;
+    /** An animal can capture an opposing animal of the same rank on ordinary land. */
+    endTigerNearMistake: string;
+    /** The capture on a8 removes Black’s last animal. Red can finish before either tiger jumps. */
+    endTigerNearSuccess: string;
+    /** A tiger one square closer */
+    endTigerNearTitle: string;
+    /** Select the landing square that wins for Red. */
+    endTigerPracticeGoal: string;
+    /** Red’s tiger is on c3. Black’s is on a3. From the south bank, compare a walk along the third rank with a jump to the far bank. */
+    endTigerPracticeIntro: string;
+    /** Trace the c-file beyond the three water squares. How close would the tiger be to d9? */
+    endTigerPracticeMistake: string;
+    /** Make the jump. */
+    endTigerPracticeStep2: string;
+    /** The jump to c7 takes one turn. From there the tiger can threaten d9 in three more turns. Every walking move from c3 gives Black the win. */
+    endTigerPracticeSuccess: string;
+    /** Choose a landing square */
+    endTigerPracticeTitle: string;
+    /** Which square keeps the draw for the wolf? */
+    endWolfDrawGoal: string;
+    /** The leopard is stronger than the wolf. Before retreating to protect d1, look for a threat the leopard must answer at the other end. */
+    endWolfDrawIntro: string;
+    /** The wolf has two steps available along the d-file. Which one brings it closer to threatening d8? */
+    endWolfDrawMistake: string;
+    /** Play the move that keeps the den threat alive. */
+    endWolfDrawStep2: string;
+    /** Moving to d6 keeps a threat against Black’s den, so the leopard must stay ready to defend. The weaker animal survives by making a threat. Retreating to d4 would let Black force a win. */
+    endWolfDrawSuccess: string;
+    /** Keep the leopard near its den */
+    endWolfDrawTitle: string;
+    /** Select the square that stops the lion from jumping to d4. */
+    enemyBlockGoal: string;
+    /** The rat in the river now belongs to Black. Does changing its side open the lion’s jump? Trace the jump and find out. */
+    enemyBlockIntro: string;
+    /** A swimming rat of either side blocks the line it occupies. Trace the water between the lion and its landing. */
+    enemyBlockMistake: string;
+    /** The black rat on b4 stops exactly the same jump as the red rat did. */
+    enemyBlockSuccess: string;
+    /** Does a black rat block too? */
+    enemyBlockTitle: string;
+    /** Capture the black cat with the red cat. */
+    equalsGoal: string;
+    /** An animal can also capture an enemy of its own rank. Here the two cats stand on neighboring land squares. */
+    equalsIntro: string;
+    /** Select the red cat on a3 first, then the black cat on a4. */
+    equalsMistake: string;
+    /** The red cat took the black cat and now occupies a4. */
+    equalsSuccess: string;
+    /** Two of the same rank */
+    equalsTitle: string;
+    /** Select the red animal your wolf can legally capture. */
+    finalGoal: string;
+    /** Put the rules together. Red has just played a2a3, and you have Black. First read the capture possibilities; then decide whether there is something better than taking an animal. */
+    finalIntro: string;
+    /** a2a3 brought Red’s dog to a3, next to Black’s higher-ranked wolf. */
+    finalMistake: string;
+    /** Black is aiming for Red’s den on d1. Which black animal is one step away? */
+    finalStep2Mistake: string;
+    /** Leave the dog on the board. Play the move that wins by den entry. */
+    finalStep2Prompt: string;
+    /** You found a legal capture, but chose the den and won immediately. Before chasing an animal, check whether either side can enter a den now. */
+    finalSuccess: string;
+    /** Read the position and win */
+    finalTitle: string;
+    /** Follow the arrow to the gold star. */
+    followGoldStar: string;
+    /** Follow the sections in order, or revisit a lesson. Gold stars guide examples; practice steps let you ask for a clue before showing the answer. Completion records that you finished, including with help. */
+    footerBody: string;
+    /** A living curriculum */
+    footerTitle: string;
+    /** Move the wolf between the cat and dog. */
+    forkGainGoal: string;
+    /** One animal can also threaten two captures at once. This is a fork. Look for a landing square that touches both smaller animals. */
+    forkGainIntro: string;
+    /** Find a square the wolf can reach that shares an edge with both targets. Then ask whether either target can capture it. */
+    forkGainMistake: string;
+    /** The wolf can capture both targets in one turn. */
+    forkGainStep2Choice1: string;
+    /** The wolf can take a target next turn and survive the immediate reply. */
+    forkGainStep2Choice2: string;
+    /** The dog can take the wolf now. */
+    forkGainStep2Choice3: string;
+    /** What can Red guarantee after Black replies? */
+    forkGainStep2Prompt: string;
+    /** Only one target can move away, and neither can take the wolf. The wolf wins the animal left behind. For a fork to work, check both the targets and any defenders nearby. */
+    forkGainSuccess: string;
+    /** One wolf attacks twice */
+    forkGainTitle: string;
+    /** Select the square where the elephant can defend both targets. */
+    forkGuardGoal: string;
+    /** The wolf on b8 threatens b7 and c8. Trace the elephant’s next step before choosing which target to save. */
+    forkGuardIntro: string;
+    /** The elephant needs a square touching both b7 and c8. It must be able to take the wolf after either capture. */
+    forkGuardMistake: string;
+    /** Move the elephant there. */
+    forkGuardStep2Prompt: string;
+    /** From c7 the elephant can recapture on b7 or c8. The wolf still attacks both targets, but either capture costs Black one animal and Red its wolf. */
+    forkGuardSuccess: string;
+    /** Guard both landing squares */
+    forkGuardTitle: string;
+    /** Select a square where the tiger will threaten both Black animals. */
+    forkPracticeGoal: string;
+    /** A tiger, a dog and a wolf share this corner of the board. It is Red’s turn. */
+    forkPracticeIntro: string;
+    /** Find the square sharing an edge with both c3 and d4 that the tiger can reach in one move. */
+    forkPracticeMistake: string;
+    /** Play the tiger move you found. */
+    forkPracticeStep2Prompt: string;
+    /** From d3 the tiger can take whichever animal stays. If the wolf runs to b3, the tiger can take the dog, but the wolf is closer to Red’s den. Look at the race after the capture. */
+    forkPracticeSuccess: string;
+    /** Find the landing square */
+    forkPracticeTitle: string;
+    /** Save both targets by capturing the wolf. */
+    forkTakenGoal: string;
+    /** The wolf still attacks the cat and dog. Black has one more animal on d8. */
+    forkTakenIntro: string;
+    /** The leopard on d8 is in its own trap and keeps its full rank. */
+    forkTakenMistake: string;
+    /** The leopard took the wolf on d7. Two attacked animals can both survive when a third animal removes their attacker. */
+    forkTakenSuccess: string;
+    /** Take the attacker */
+    forkTakenTitle: string;
+    /** Move the red rat one row aside, from b4 to b5. */
+    friendlyBlockGoal: string;
+    /** A lion or tiger can jump straight over a river to the first land square. Trace a4, b4, c4, d4. The red rat on b4 blocks the lion’s jump, even though it belongs to Red. */
+    friendlyBlockIntro: string;
+    /** The lion cannot jump over the rat on b4. Move the rat first. */
+    friendlyBlockMistake: string;
+    /** The rat is still swimming, but it has cleared row 4. */
+    friendlyBlockSuccess: string;
+    /** A rat in the lion’s path */
+    friendlyBlockTitle: string;
+    /** Guided reading */
+    guidedReadingChip: string;
+    /** Learn how the animals move, then use rivers, traps and threats to find a way into the enemy den. */
+    heroDescription: string;
+    /** LiXiangQi Variant Curriculum */
+    heroEyebrow: string;
+    /** Black to move. Replay b1b2. */
+    humanReplayGoal: string;
+    /** In a 2005 BrainKing correspondence game, blizz had the side we call Red and WhisperzQ had Black. Their square names match ours. Play the next two turns from their score. */
+    humanReplayIntro: string;
+    /** Start with the black lion on b1 and move it to b2. */
+    humanReplayMistake: string;
+    /** The red lion starts on g7 and the black tiger occupies its destination f7. */
+    humanReplayStep2Mistake: string;
+    /** Now play Red’s reply from the score, g7f7. */
+    humanReplayStep2Prompt: string;
+    /** The red lion captured the black tiger. */
+    humanReplayStep3Choice1: string;
+    /** The red lion entered Black’s den. */
+    humanReplayStep3Choice2: string;
+    /** The black tiger jumped the river. */
+    humanReplayStep3Choice3: string;
+    /** Look at the square where the lion landed. A black tiger occupied f7 before the move. */
+    humanReplayStep3Mistake: string;
+    /** What did Red’s move g7f7 accomplish? */
+    humanReplayStep3Prompt: string;
+    /** g7f7 means the red lion captured the black tiger on f7. The game continued. */
+    humanReplaySuccess: string;
+    /** Replay two turns from a human game */
+    humanReplayTitle: string;
+    /** Move the tiger from b2 to b1 and close the dog’s other exit. */
+    immobileGoal: string;
+    /** A side also loses if it still has animals but has no legal move on its turn. Black has only a dog in the corner on a1. It cannot take the red wolf on a2. */
+    immobileIntro: string;
+    /** The dog has only two neighboring squares, a2 and b1. */
+    immobileMistake: string;
+    /** Red won by immobilization. The dog is still on a1 and cannot capture the wolf or the tiger. */
+    immobileSuccess: string;
+    /** Leave the opponent without a move */
+    immobileTitle: string;
+    /** Jump from c3 to c7. */
+    landingEmptyGoal: string;
+    /** Look up the c-file. The tiger can jump the three empty water squares because the land on c7 is also clear. */
+    landingEmptyIntro: string;
+    /** The tiger must cross the whole river in one move. */
+    landingEmptyMistake: string;
+    /** The tiger landed on the first dry square. */
+    landingEmptySuccess: string;
+    /** An empty landing square */
+    landingEmptyTitle: string;
+    /** Clear the landing square by moving the dog from c7 to b7. */
+    landingFriendGoal: string;
+    /** A red dog now stands on c7. A jump has to end on the first land square, and two friendly animals cannot share it. */
+    landingFriendIntro: string;
+    /** The tiger cannot land on its own dog or jump past it to c8. */
+    landingFriendMistake: string;
+    /** The dog has vacated c7, the landing square for the tiger. */
+    landingFriendSuccess: string;
+    /** A friend on the far bank */
+    landingFriendTitle: string;
+    /** Jump the tiger and capture the black dog. */
+    landingPreyGoal: string;
+    /** The animal on the far bank has changed sides. Before jumping, check two things: is the river clear, and can your tiger capture the animal where it would land? */
+    landingPreyIntro: string;
+    /** A clear river is only half the check. Compare the tiger’s rank with the animal on the first land square. */
+    landingPreyMistake: string;
+    /** One move took the tiger over the river and removed the dog. */
+    landingPreySuccess: string;
+    /** Capture on landing */
+    landingPreyTitle: string;
+    /** Keep the tiger on this bank. Step from c3 to b3. */
+    landingStrongGoal: string;
+    /** Change just the animal on c7. The lion there outranks the tiger, so the tiger cannot land on it. */
+    landingStrongIntro: string;
+    /** The water is clear, but the tiger cannot capture the lion on c7. */
+    landingStrongMistake: string;
+    /** A jump requires both an open river line and a legal landing square. */
+    landingStrongSuccess: string;
+    /** A stronger animal on the bank */
+    landingStrongTitle: string;
+    /** Lesson complete */
+    lessonComplete: string;
+    /** Lesson %1$s of %2$s */
+    lessonOf: I18nFormat;
+    /** Make the dog’s only legal move. */
+    mobileDogGoal: string;
+    /** One detail has changed in the corner: a red cat has replaced the tiger. You are Black. Check the dog’s two neighboring squares before deciding whether it is trapped. */
+    mobileDogIntro: string;
+    /** The wolf on a2 is too strong, but the dog can take the cat beside it. */
+    mobileDogMistake: string;
+    /** The dog captured the cat, so this position did not end by immobilization. */
+    mobileDogSuccess: string;
+    /** One legal move keeps the game going */
+    mobileDogTitle: string;
+    /** Move and capture */
+    movementStage: string;
+    /** Take one step, compare ranks, and meet the rat’s surprise */
+    movementSubtitle: string;
+    /** Play the gold-star move */
+    moveStarChip: string;
+    /** Next lesson */
+    nextExercise: string;
+    /** Next section */
+    nextSection: string;
+    /** Read a game score */
+    notationStage: string;
+    /** Read a move, replay a game, then solve a final challenge */
+    notationSubtitle: string;
+    /** Use the lion to force den entry in two Red moves. */
+    occupiedEntranceGoal: string;
+    /** Black’s wolf stands in the front entrance. The rat on g3 is the only other black animal. Check whether it can recapture. */
+    occupiedEntranceIntro: string;
+    /** The lion outranks the wolf on d8. Which animal could take the lion there? */
+    occupiedEntranceMistake: string;
+    /** Try a reply with Black’s remaining animal. Move the rat to g4. */
+    occupiedEntranceStep2: string;
+    /** Finish with the lion on Red’s second turn. */
+    occupiedEntranceStep3: string;
+    /** The lion captured the wolf on d8 and then entered d9. Every rat move left the lion in place. */
+    occupiedEntranceSuccess: string;
+    /** Take the guard on the entrance */
+    occupiedEntranceTitle: string;
+    /** Enter Black’s den in one move. */
+    oneStepGoal: string;
+    /** Black’s leopard on c8 can take any red animal on c9. The cat is already there, and Red has the move. */
+    oneStepIntro: string;
+    /** The cat can step straight from c9 into the den. */
+    oneStepMistake: string;
+    /** The cat entered before the leopard could capture. A threat matters only if its owner gets a turn to carry it out. */
+    oneStepSuccess: string;
+    /** Who gets the next move? */
+    oneStepTitle: string;
+    /** Put the cat where it can enter the den on Red’s second turn. */
+    openApproachGoal: string;
+    /** Black’s leopard on b8 is close to c9. To catch a cat on c9 it would have to start its reply on b9 or c8. */
+    openApproachIntro: string;
+    /** From b9 the cat can reach a trap beside the den in one step. */
+    openApproachMistake: string;
+    /** Try Black’s reply. Bring the leopard to c8 to attack the cat. */
+    openApproachStep2: string;
+    /** The leopard now attacks c9. Finish before it can capture. */
+    openApproachStep3: string;
+    /** The leopard needed one turn to reach c8 and another to capture. The cat needed only one more turn to enter. */
+    openApproachSuccess: string;
+    /** Arrive one turn ahead */
+    openApproachTitle: string;
+    /** Find an open entrance */
+    openEntranceStage: string;
+    /** Check who moves first and who can take the intruder. */
+    openEntranceSub: string;
+    /** Capture the black cat beside the dog. */
+    ownTrapGoal: string;
+    /** Now the dog stands in a trap belonging to its own side. Does that weaken it? Use what you know about trap ownership to choose a capture. */
+    ownTrapIntro: string;
+    /** Your own den is off limits, but your own trap lets the dog capture normally. */
+    ownTrapMistake: string;
+    /** Only an enemy trap weakens an animal. The dog kept its rank in its own trap and could capture the cat. */
+    ownTrapSuccess: string;
+    /** Standing in your own trap */
+    ownTrapTitle: string;
+    /** Replay */
+    playAgain: string;
+    /** Animals on the board */
+    positions: string;
+    /** Compare the ranks, then check whether either animal is in an enemy trap. */
+    practiceCaptureHint: string;
+    /** Try it yourself */
+    practiceChip: string;
+    /** Check whose turn it is. Can a defender capture on the entrance before the attacker gets another move? */
+    practiceDenHint: string;
+    /** Count turns, including the final step into the den. Check whether the other animal can intercept the route. */
+    practiceRaceHint: string;
+    /** Trace each attacker’s next capture. Look for a move that leaves two different targets under threat. */
+    practiceThreatHint: string;
+    /** Move the rat from a3 to a2 without capturing. */
+    quietGoal: string;
+    /** The site counts each turn by either player as one move toward the quiet limit. A capture resets the count to zero. Here it is already 99 and neither animal is near the enemy den. */
+    quietIntro: string;
+    /** Only one quiet turn remains before the counter reaches 100. */
+    quietMistake: string;
+    /** The count reached 100 without a win, so the game is drawn. */
+    quietSuccess: string;
+    /** A hundred moves without a capture */
+    quietTitle: string;
+    /** Animal ranks */
+    rankOrder: string;
+    /** The wolf can take a lower rank. Capture the dog on a3. */
+    ranksGoal: string;
+    /** Think of ranks as a ladder: an animal normally captures its own rank or anything below it. Rat is 1 and elephant is 8; the rank list is open below for reference. To capture, move onto the enemy’s square and remove that animal. */
+    ranksIntro: string;
+    /** The leopard on c3 outranks the wolf, but the dog on a3 ranks below it. */
+    ranksMistake: string;
+    /** The wolf outranks the dog, so it can capture it. You can consult the rank list whenever you need it; you do not have to memorize all eight at once. */
+    ranksSuccess: string;
+    /** Read the animal ranks */
+    ranksTitle: string;
+    /** Make the legal capture for Red. */
+    ratElephantGoal: string;
+    /** The smallest animal has a surprise: on ordinary land, a rat can capture an elephant, but the elephant cannot capture the rat. Both pairs here are on land. Try applying that exception yourself. */
+    ratElephantIntro: string;
+    /** The elephant on g3 cannot take the rat on g4. Try the pair on the other edge. */
+    ratElephantMistake: string;
+    /** The rat moved from a3 to a4 and captured the elephant. */
+    ratElephantSuccess: string;
+    /** The rat and the elephant */
+    ratElephantTitle: string;
+    /** Red at the bottom */
+    redPerspective: string;
+    /** Red to move */
+    redToMove: string;
+    /** Remove the last guard */
+    removeGuardStage: string;
+    /** Before capturing, look for a defender that can take back. */
+    removeGuardSub: string;
+    /** Begin the first circuit. Play Red’s rat from a3 to a2. */
+    repeatGoal: string;
+    /** Remember this picture. Red’s rat is on a3, Black’s elephant is on g7 and Red is to move. The third occurrence of the same arrangement with the same side to move is a draw. */
+    repeatIntro: string;
+    /** Follow the given squares so both animals return to their starting places with Red to move. */
+    repeatMistake: string;
+    /** Black plays g7g8. */
+    repeatStep2Prompt: string;
+    /** Red returns the rat with a2a3. */
+    repeatStep3Prompt: string;
+    /** Black returns the elephant with g8g7. The starting position now appears for the second time. */
+    repeatStep4Prompt: string;
+    /** Repeat the circuit. Red plays a3a2. */
+    repeatStep5Prompt: string;
+    /** Black plays g7g8 again. */
+    repeatStep6Prompt: string;
+    /** Red plays a2a3 again. */
+    repeatStep7Prompt: string;
+    /** Black plays g8g7. Count this appearance of the starting position. */
+    repeatStep8Prompt: string;
+    /** The starting position appeared once at the start and once after each circuit. The third appearance drew the game. */
+    repeatSuccess: string;
+    /** The third appearance */
+    repeatTitle: string;
+    /** Reset all Fundamentals of Jungle Chess progress? */
+    resetConfirm: string;
+    /** Recognize the result */
+    resultsStage: string;
+    /** Know when you have won, and when the game is drawn */
+    resultsSubtitle: string;
+    /** Stop Red’s den entry by taking the lion. */
+    retakeEntranceGoal: string;
+    /** Add a black cat on e8. Red has just taken the wolf on d8, exactly as before. It is Black’s turn. */
+    retakeEntranceIntro: string;
+    /** The lion is standing in Black’s trap. The adjacent cat can capture it. */
+    retakeEntranceMistake: string;
+    /** The cat took the lion from e8. Before capturing an entrance guard, check who covers the square it will leave behind. */
+    retakeEntranceSuccess: string;
+    /** Who can take back? */
+    retakeEntranceTitle: string;
+    /** Move the rat ashore at a6. */
+    riverGainGoal: string;
+    /** One small move can wake up two attackers. The rat on b6 blocks its own tiger’s jump. Bring it ashore, then look for a target for each Red animal. */
+    riverGainIntro: string;
+    /** The tiger lands on the first dry square across the river. The rat can take an elephant when both stand on land. */
+    riverGainMistake: string;
+    /** Select the tiger’s target. */
+    riverGainStep2Prompt: string;
+    /** Select the rat’s target. */
+    riverGainStep3Prompt: string;
+    /** Try saving the elephant. Play its only legal move. */
+    riverGainStep4Prompt: string;
+    /** Take the original target that Red can still reach. */
+    riverGainStep5Prompt: string;
+    /** Black can save only one target: moving the elephant leaves the leopard to the tiger, and moving the leopard leaves the elephant to the rat. Clearing a teammate’s path can create a second threat. */
+    riverGainSuccess: string;
+    /** One move, two attackers */
+    riverGainTitle: string;
+    /** Before moving, select the square where the rat should land. */
+    riverPracticeGoal: string;
+    /** Look for a rat move that gives both Red animals a capture threat. */
+    riverPracticeIntro: string;
+    /** Find a land square next to the elephant that also clears rank 6. */
+    riverPracticeMistake: string;
+    /** Make that rat move. */
+    riverPracticeStep2Prompt: string;
+    /** Select the target the rat now threatens. */
+    riverPracticeStep3Prompt: string;
+    /** Select the target the lion now threatens. */
+    riverPracticeStep4Prompt: string;
+    /** From f7 the rat threatens the elephant on e7. The lion on d6 can jump to g6 to take the leopard. Each Red animal threatens a different target. */
+    riverPracticeSuccess: string;
+    /** Try the other river */
+    riverPracticeTitle: string;
+    /** Rivers */
+    rivers: string;
+    /** Play across the rivers */
+    riversStage: string;
+    /** Swimming rats, shore rules, and lion and tiger jumps */
+    riversSubtitle: string;
+    /** Capture one of the two Red attackers. */
+    riverTradeGoal: string;
+    /** Red has just cleared the river. This time Black also has a cat on a5. */
+    riverTradeIntro: string;
+    /** The cat and rat stand on the same bank. After the tiger jumps, check the square beside its landing. */
+    riverTradeMistake: string;
+    /** Try Red’s remaining capture. */
+    riverTradeStep2Prompt: string;
+    /** Now play Black’s recapture. */
+    riverTradeStep3Prompt: string;
+    /** Black took the rat, then recaptured the tiger after it took the leopard. Two threats are not enough on their own: always look one capture further. */
+    riverTradeSuccess: string;
+    /** Look one capture further */
+    riverTradeTitle: string;
+    /** The full Jungle Chess curriculum is mapped; these advanced sections are in preparation. */
+    roadAheadDesc: string;
+    /** The Road Ahead */
+    roadAheadName: string;
+    /** Keep the leopard on b7 and block the tiger’s jump with the rat. */
+    screenBlockGoal: string;
+    /** The tiger on b3 can jump to the leopard on b7. The Black rat is in the correct pond, one file away from the jump. */
+    screenBlockIntro: string;
+    /** A rat only blocks the straight line the tiger crosses. Look along b4, b5 and b6. */
+    screenBlockMistake: string;
+    /** The rat on b5 blocks the tiger’s exact route. Being somewhere in the same river is not enough: a blocker must sit on the line of the jump. */
+    screenBlockSuccess: string;
+    /** Put a rat in the jump lane */
+    screenBlockTitle: string;
+    /** Select a square where the rat can prevent the capture this turn. */
+    screenPracticeGoal: string;
+    /** The leopard is staying on g5. Black has one move before the Red lion can jump. */
+    screenPracticeIntro: string;
+    /** Trace the two water squares from d5 toward g5. Which one is one step from e6? */
+    screenPracticeMistake: string;
+    /** Play the saving rat move. */
+    screenPracticeStep2Prompt: string;
+    /** The rat reached e5 and the lion’s jump from d5 to g5 is blocked. Black saved the leopard without moving it. */
+    screenPracticeSuccess: string;
+    /** Hold the bank */
+    screenPracticeTitle: string;
+    /** Move the Black rat from b5 to c5. */
+    screenSpareGoal: string;
+    /** The Black rat on b5 screens the leopard on b7. A Red rat now swims on b4. Test what happens if Black swims aside. */
+    screenSpareIntro: string;
+    /** Trace every water square between the tiger and its landing. */
+    screenSpareMistake: string;
+    /** Which square still blocks the tiger? */
+    screenSpareStep2Prompt: string;
+    /** Moving aside was legal and the leopard is still safe from this jump. Red’s own rat on b4 blocks the tiger just as Black’s rat did. */
+    screenSpareSuccess: string;
+    /** Two rats in one lane */
+    screenSpareTitle: string;
+    /** Move the rat to b5 to block the tiger. Look for Red’s reply. */
+    screenSwitchGoal: string;
+    /** On c5 the rat blocks the lion on c3. The neighboring file has a tiger on b3 and a leopard on b7. */
+    screenSwitchIntro: string;
+    /** Switching files closes one jump and opens the other. Check the first dry square on the c-file. */
+    screenSwitchMistake: string;
+    /** Take the target the rat has just uncovered. */
+    screenSwitchStep2Prompt: string;
+    /** The leopard is safe from the tiger, but the lion took the cat on c7. One rat could cover either file. Moving it across could not cover both. */
+    screenSwitchSuccess: string;
+    /** Check the next file */
+    screenSwitchTitle: string;
+    /** Course section complete */
+    sectionComplete: string;
+    /** Select the target square */
+    selectSquareChip: string;
+    /** Only the cat on c9 */
+    sharedGuardChoice1: string;
+    /** Either the cat on c9 or the dog on d8 */
+    sharedGuardChoice2: string;
+    /** Only the dog on d8 */
+    sharedGuardChoice3: string;
+    /** Try the offers in the opposite order. Can the leopard capture on one trap and still cover the other? */
+    sharedGuardChoiceMistake: string;
+    /** Select the guard Red must draw away to force entry in three moves. */
+    sharedGuardGoal: string;
+    /** The cat can approach through c9 and the dog through d8. Neither can capture the leopard. Look at what the leopard must leave behind when it captures. */
+    sharedGuardIntro: string;
+    /** Look for one black animal one step away from both c9 and d8. */
+    sharedGuardMistake: string;
+    /** Which offer can Red play first to force entry by its third turn? */
+    sharedGuardStep2: string;
+    /** If Black declines the offer, that animal enters d9. If the leopard takes it, the other animal gets through the entrance it left unguarded. */
+    sharedGuardSuccess: string;
+    /** One leopard, two entrances */
+    sharedGuardTitle: string;
+    /** Leave the black rat in place. Move Red’s rat along the dry bank to a5. */
+    shoreInGoal: string;
+    /** These rats touch across a bank. A rat can cross the bank onto an empty square, but it cannot capture across that boundary. */
+    shoreInIntro: string;
+    /** a4 is land and b4 is water, so a4b4 cannot be a capture. */
+    shoreInMistake: string;
+    /** The rat stayed on land. The black rat still occupies b4. */
+    shoreInSuccess: string;
+    /** An occupied water square */
+    shoreInTitle: string;
+    /** Bring the red rat ashore on the empty square b3. */
+    shoreOutGoal: string;
+    /** The two rats have switched places. The same boundary applies on the way out. A swimming rat cannot capture a rat or an elephant on the bank. */
+    shoreOutIntro: string;
+    /** The black rat occupies a4, so use the empty bank square below b4. */
+    shoreOutMistake: string;
+    /** The rat reached land without capturing. */
+    shoreOutSuccess: string;
+    /** Coming ashore */
+    shoreOutTitle: string;
+    /** Show the answer on the board */
+    showAnswer: string;
+    /** Give me a hint */
+    showHint: string;
+    /** Start with a guided example. Then try a decision yourself and ask for a hint whenever you need one. */
+    sideIntro: string;
+    /** Move the front target, the Black wolf, from b7 to c7. */
+    skewerBankGoal: string;
+    /** The wolf stands in front of the cat on the far bank. If the wolf moves aside, can the tiger jump all the way to the cat? Move the wolf, then check where the jump ends. */
+    skewerBankIntro: string;
+    /** Count from b3 across b4, b5 and b6. The jump ends as soon as it reaches land. */
+    skewerBankMistake: string;
+    /** From b3, select the only landing square north across the river. */
+    skewerBankStep2Prompt: string;
+    /** The tiger must land on b7, the first dry square. The cat on b8 is still out of reach. A clear line across the river does not let a jumper continue across land. */
+    skewerBankSuccess: string;
+    /** A jump stops at the bank */
+    skewerBankTitle: string;
+    /** Try moving the Black rat ashore at a6. */
+    skewerWaterGoal: string;
+    /** The Black rat protects the leopard by blocking the b-file. The Red rat on c6 can capture it in the water when Red gets a turn. */
+    skewerWaterIntro: string;
+    /** Leaving the lane is a legal move. Look at the first dry square beyond the tiger. */
+    skewerWaterMistake: string;
+    /** Play the capture that leaving b6 allowed. */
+    skewerWaterStep2Prompt: string;
+    /** Black’s rat escaped, but Red’s tiger took the leopard. The screen was free to move. The cost of leaving was the exposed landing on b7. */
+    skewerWaterSuccess: string;
+    /** Can the screen leave? */
+    skewerWaterTitle: string;
+    /** Find your rat on g3. Move it one square forward to g4. */
+    startGoal: string;
+    /** Your goal is to enter Black’s den at the far end of the board. Each side has the same eight animals, and Red moves first. To find a square, use its letter along the edge and its number up the side. Let’s start with your rat. */
+    startIntro: string;
+    /** The red rat starts on g3, on the same edge as the red lion. */
+    startMistake: string;
+    /** Your rat is on g4, and Black moves next. Players take turns moving one animal at a time. */
+    startSuccess: string;
+    /** Meet the two sides */
+    startTitle: string;
+    /** Step %1$s of %2$s */
+    stepOf: I18nFormat;
+    /** Move the red rat from dry a4 into the river at b4. */
+    swimGoal: string;
+    /** Only a rat can stand in water. It can enter an empty water square, swim one square at a time and step back onto empty land. */
+    swimIntro: string;
+    /** The cat on a5 cannot enter b5. Choose the rat one row below it. */
+    swimMistake: string;
+    /** The rat entered the river in one sideways step. */
+    swimSuccess: string;
+    /** A rat can swim */
+    swimTitle: string;
+    /** Threats and replies */
+    tacticsStage: string;
+    /** Spot two threats, find a defense and check for a recapture */
+    tacticsSubtitle: string;
+    /** Only c9 */
+    takeGuardChoice1: string;
+    /** Either c9 or d8 */
+    takeGuardChoice2: string;
+    /** Only d8 */
+    takeGuardChoice3: string;
+    /** From c8 the lion can step up or right. Check the rat’s distance from both squares. */
+    takeGuardChoiceMistake: string;
+    /** Find the capture that forces den entry in three Red moves. */
+    takeGuardGoal: string;
+    /** The wolf on c8 protects two entrances. Trying to slip past it will not work. Look for a way to deal with the guard before approaching the den. */
+    takeGuardIntro: string;
+    /** Capture the animal that could take the lion on either c9 or d8. */
+    takeGuardMistake: string;
+    /** After the rat moves, which entrances can the lion use? */
+    takeGuardStep2: string;
+    /** First the lion removes the wolf, then it steps onto either entrance. On its third turn it enters d9. */
+    takeGuardSuccess: string;
+    /** Capture the guard beside the traps */
+    takeGuardTitle: string;
+    /** Stop the cat from entering d9 on its next turn. */
+    takeInvaderGoal: string;
+    /** Compare this with the last example. The leopard is already beside the entrance, and Black moves next. Can you stop the cat this time? */
+    takeInvaderIntro: string;
+    /** Moving away gives the cat time to enter. The cat stands in Black’s trap. */
+    takeInvaderMistake: string;
+    /** The leopard took the cat on c9. Red’s last animal is gone, so Black wins by elimination. */
+    takeInvaderSuccess: string;
+    /** A guard already in place */
+    takeInvaderTitle: string;
+    /** Select an animal, then its destination. */
+    tapMove: string;
+    /** Select a square on the board. */
+    tapSquare: string;
+    /** Only e9, the empty entrance */
+    tournamentChoice1: string;
+    /** Only d8, by taking the wolf */
+    tournamentChoice2: string;
+    /** Both e9 and d8 */
+    tournamentChoice3: string;
+    /** Check the other entrance too. After the lion arrives, who could capture it there on Black’s turn? */
+    tournamentChoiceMistake: string;
+    /** Select the animal that can force den entry next turn after its approach. */
+    tournamentGoal: string;
+    /** WhisperzQ has Red against furbster. On move 25 Black moved the elephant from d7 to e7. It is Red’s turn. */
+    tournamentIntro: string;
+    /** Look for an animal that can reach either the front entrance or the right entrance this turn. */
+    tournamentMistake: string;
+    /** Which list includes every entrance that wins on Red’s second turn? */
+    tournamentStep2: string;
+    /** WhisperzQ played e8–e9. Black replied e7–e8 and the lion entered d9. Taking the wolf on d8 also forced entry just as quickly. */
+    tournamentSuccess: string;
+    /** Two routes in a tournament game */
+    tournamentTitle: string;
+    /** Move the black elephant out of the trap to e2. */
+    trappedAttackerGoal: string;
+    /** Now play Black. Your elephant is on d2, a red trap. From there it cannot capture the red cat on d3. It can still step onto empty land. */
+    trappedAttackerIntro: string;
+    /** The elephant starts this move in an enemy trap, so d2d3 cannot capture the cat. */
+    trappedAttackerMistake: string;
+    /** Move the red cat sideways one square to e3. */
+    trappedAttackerStep2Mistake: string;
+    /** Test a mistake by Red: put the cat on e3 beside the elephant. Can Black capture now? */
+    trappedAttackerStep2Prompt: string;
+    /** The elephant on e2 is on ordinary land and can take the cat beside it. */
+    trappedAttackerStep3Mistake: string;
+    /** Now use the black elephant’s restored rank to capture the cat. */
+    trappedAttackerStep3Prompt: string;
+    /** Once outside the trap, the elephant could capture the cat using its usual rank. */
+    trappedAttackerSuccess: string;
+    /** Walk out to regain your rank */
+    trappedAttackerTitle: string;
+    /** Take the trapped rat with the elephant on c2. */
+    trappedRatGoal: string;
+    /** The black rat is on the very same trap. Here the trap takes precedence over the ordinary rat–elephant rule. */
+    trappedRatIntro: string;
+    /** The usual protection against the elephant is lost on a trap owned by the opposing side. */
+    trappedRatMistake: string;
+    /** The elephant took the rat on c1, a square owned by Red. */
+    trappedRatSuccess: string;
+    /** Even an elephant can take this rat */
+    trappedRatTitle: string;
+    /** Traps */
+    traps: string;
+    /** Select Red’s trap directly in front of its den. */
+    trapsMapGoal: string;
+    /** Each den shares an edge with three traps belonging to its side. Red’s traps are c1, d2 and e1. Black’s are c9, d8 and e9. */
+    trapsMapIntro: string;
+    /** The square one step from the den toward the rivers is a trap. */
+    trapsMapMistake: string;
+    /** Select the matching trap in front of Black’s den. */
+    trapsMapStep2Prompt: string;
+    /** d2 belongs to Red and d8 belongs to Black. */
+    trapsMapSuccess: string;
+    /** Who owns each trap? */
+    trapsMapTitle: string;
+    /** Use the traps */
+    trapsStage: string;
+    /** Capture intruders, step out to restore rank, and guard your den */
+    trapsSubtitle: string;
+    /** As Red, jump the lion up the board from c3 to c7. */
+    twoAxesGoal: string;
+    /** Lions and tigers can jump along a column or a row. Every water square on the straight line must be empty. */
+    twoAxesIntro: string;
+    /** The lion crosses c4, c5 and c6 before landing on c7. */
+    twoAxesMistake: string;
+    /** From g5 the tiger clears f5 and e5 and lands on d5. */
+    twoAxesStep2Mistake: string;
+    /** Now play Black. Jump the tiger from g5 across the other river to d5. */
+    twoAxesStep2Prompt: string;
+    /** The lion jumped along a column and the tiger jumped across a row. */
+    twoAxesSuccess: string;
+    /** Jump in either direction */
+    twoAxesTitle: string;
+    /** Yes, by offering the cat first */
+    twoGuardsChoice1: string;
+    /** Yes, by offering the dog first */
+    twoGuardsChoice2: string;
+    /** No, Black can meet both offers */
+    twoGuardsChoice3: string;
+    /** Can Red still force entry by its third turn? */
+    twoGuardsGoal: string;
+    /** Keep the cat, dog and leopard where they were. Add a black cat on e8. It can take a dog on d8 even while the leopard is away. */
+    twoGuardsIntro: string;
+    /** Count how many black animals can still defend an entrance after the first capture. */
+    twoGuardsMistake: string;
+    /** Test the cat offer. Move Red’s cat to c9. */
+    twoGuardsStep2: string;
+    /** Capture the offered cat with the leopard. */
+    twoGuardsStep3: string;
+    /** Try the second entrance with Red’s dog. */
+    twoGuardsStep4: string;
+    /** Stop the dog using the guard still on e8. */
+    twoGuardsStep5: string;
+    /** The leopard took the cat and the black cat took the dog. Dog first also fails because the black cat can take it while the leopard keeps c9 covered. */
+    twoGuardsSuccess: string;
+    /** A second guard stays home */
+    twoGuardsTitle: string;
+    /** Move the cat one square to the left, from c3 to b3. */
+    walkGoal: string;
+    /** An animal can step one square forward, backward or sideways on land. A diagonal square touches only at the corner and is out of reach. */
+    walkIntro: string;
+    /** b2 is diagonal from c3. Stay on row 3 to reach b3. */
+    walkMistake: string;
+    /** The cat stepped sideways, staying on the same row. */
+    walkSuccess: string;
+    /** One step on land */
+    walkTitle: string;
+    /** Capture the black rat on c4. */
+    waterCaptureGoal: string;
+    /** Both rats are swimming in the same river. With water on both squares, their usual equal-rank capture is legal. */
+    waterCaptureIntro: string;
+    /** Move from b4 to the neighboring water square c4, keeping the rat in the river. */
+    waterCaptureMistake: string;
+    /** Red captured on c4 without crossing a bank. */
+    waterCaptureSuccess: string;
+    /** Two rats in the water */
+    waterCaptureTitle: string;
+    /** Use the dog on c2 to capture the elephant. */
+    weakenedTargetGoal: string;
+    /** Look at c1, beside Red’s den. Black’s elephant is in Red’s trap. Any adjacent red animal that can reach c1 may capture it, even the much smaller dog. */
+    weakenedTargetIntro: string;
+    /** The dog cannot take the lion on ordinary c3, but the elephant on c1 stands in Red’s trap. */
+    weakenedTargetMistake: string;
+    /** The dog captured an elephant because the elephant stood in Red’s trap. */
+    weakenedTargetSuccess: string;
+    /** An intruder in your trap */
+    weakenedTargetTitle: string;
   };
   keyboardMove: {
     /** Use the displayed move notation exactly when entering moves */
@@ -2247,6 +3611,8 @@ interface I18n {
     notationStructure: string;
     /** Notation system */
     notationSystem: string;
+    /** Notation Trainer */
+    notationTrainer: string;
     /** Play this move */
     playThisMove: string;
     /** Practice time */
@@ -2578,6 +3944,458 @@ interface I18n {
     /** What now? Here are a few suggestions: */
     whatNowSuggestions: string;
   };
+  openingTrainer: {
+    /** First try: %1$s of %2$s correct (%3$s%%) */
+    accuracy: I18nFormat;
+    /** Add repertoire */
+    addBook: string;
+    /** Add folder */
+    addFolder: string;
+    /** The cannon moves onto an advisor’s file at a palace corner. */
+    advisorCannonIdea: string;
+    /** Palace Corner Cannon */
+    advisorCannonName: string;
+    /** Bring an advisor onto the center point of the palace. */
+    advisorStartIdea: string;
+    /** Advisor Opening */
+    advisorStartName: string;
+    /** All moves */
+    all: string;
+    /** The move appears in master games. Try the reply you prepared here. */
+    alternate: string;
+    /** Always pause */
+    always: string;
+    /** Analyze this position */
+    analysis: string;
+    /** Anonymous opponent */
+    anonymousOpponent: string;
+    /** You replayed the prepared move. */
+    assisted: string;
+    /** Continue automatically */
+    auto: string;
+    /** Autofill from master games */
+    autofill: string;
+    /** Take back */
+    back: string;
+    /** Back to repertoire */
+    backToBook: string;
+    /** Black repertoire */
+    black: string;
+    /** Black Openings */
+    blackOpenings: string;
+    /** Opening training board */
+    board: string;
+    /** Try a bonus move */
+    bonus: string;
+    /** See my results */
+    bonusDone: string;
+    /** You played a legal continuation outside your saved line. */
+    bonusLegal: string;
+    /** This move appears in %s master games from here. */
+    bonusRecorded: I18nFormat;
+    /** The opponent continued with %s. What would you play here? */
+    bonusText: I18nFormat;
+    /** %1$s moves · %2$s%% mastery · %3$s due */
+    bookStats: I18nFormat;
+    /** Explore saved lines */
+    branches: string;
+    /** Follow a saved branch, then practice from that position. */
+    branchHelp: string;
+    /** Build repertoire */
+    build: string;
+    /** Your first opening */
+    buildFirst: string;
+    /** Candidate moves */
+    candidates: string;
+    /** You’re caught up. You can still practice or add a line. */
+    caughtUp: string;
+    /** The cannon takes the central file and attacks the opposing central soldier. */
+    centralIdea: string;
+    /** Central Cannon */
+    centralName: string;
+    /** Choose an opponent reply to prepare against. */
+    chooseOpponent: string;
+    /** Which move would you like to prepare here? */
+    chooseOwn: string;
+    /** Selected side */
+    chosenSide: string;
+    /** See where your recent finished games followed or left this repertoire. */
+    compareGames: string;
+    /** Continue */
+    continue: string;
+    /** Add to repertoire */
+    copy: string;
+    /** You recalled this move. */
+    correct: string;
+    /** Correct moves: %s */
+    correctCount: I18nFormat;
+    /** Black answers the soldier advance with an advance on the other wing. */
+    counterPawnIdea: string;
+    /** Counter Pawn */
+    counterPawnName: string;
+    /** %1$s of %2$s master games */
+    counts: I18nFormat;
+    /** %1$s%% coverage at a goal of 1 in %2$s games */
+    coverage: I18nFormat;
+    /** Prepared positions */
+    coverageCaption: string;
+    /** Prepare for 1 in %s games */
+    coverageGoal: I18nFormat;
+    /** Advance the cannon four ranks across the river. */
+    crossRiverIdea: string;
+    /** Cross-River Cannon */
+    crossRiverName: string;
+    /** Recommended practice */
+    daily: string;
+    /** You’ve reached your daily goal. More practice is available in your repertoire. */
+    dailyComplete: string;
+    /** Daily practice · %s moves */
+    dailyCount: I18nFormat;
+    /** Review the moves due today, or choose a repertoire to build. */
+    dailyIntro: string;
+    /** Practiced today: %1$s of %2$s · Streak: %3$s */
+    dailyProgress: I18nFormat;
+    /** Practice goal */
+    dailyTarget: string;
+    /** Daily tasks */
+    dailyTasks: string;
+    /** My openings */
+    defaultFolder: string;
+    /** Inspect this position */
+    details: string;
+    /** The horse comes out toward the center and clears the file next to the chariot. */
+    developHorseIdea: string;
+    /** Develop the horse */
+    developHorseName: string;
+    /** Bring the chariot onto the open file so it can enter play quickly. */
+    directChariotIdea: string;
+    /** Direct chariot */
+    directChariotName: string;
+    /** Pause this answer */
+    disable: string;
+    /** Discard draft */
+    discard: string;
+    /** Everything due */
+    due: string;
+    /** Moves due now: %s */
+    dueCount: I18nFormat;
+    /** Review ahead */
+    early: string;
+    /** Move the cannon sideways to the edge file. */
+    edgeCannonIdea: string;
+    /** Edge Cannon Opening */
+    edgeCannonName: string;
+    /** Develop the horse to the outermost file. */
+    edgeHorseIdea: string;
+    /** Edge Horse Opening */
+    edgeHorseName: string;
+    /** Advance the soldier on an outside file. */
+    edgeSoldierIdea: string;
+    /** Edge Soldier Opening */
+    edgeSoldierName: string;
+    /** Build from here */
+    editHere: string;
+    /** Develop the elephant toward the center to consolidate before attacking. */
+    elephantIdea: string;
+    /** Elephant Opening */
+    elephantName: string;
+    /** Enable this answer */
+    enable: string;
+    /** The trainer couldn’t load. Your saved moves are safe. */
+    error: string;
+    /** Exclude this reply */
+    exclude: string;
+    /** Excluded from coverage */
+    excluded: string;
+    /** After each answer */
+    feedbackMode: string;
+    /** Fewer moves */
+    fewer: string;
+    /** Keep your choices and prepare the most frequent master reply at unanswered positions within your coverage goal. */
+    fillHelp: string;
+    /** %1$s positions explored · %2$s draft lines · %3$s positions to explore */
+    fillProgress: I18nFormat;
+    /** Start autofill */
+    fillStep: string;
+    /** Finish this line */
+    finish: string;
+    /** How would you like to open? Choose a move below or play it on the board. */
+    firstMove: string;
+    /** Folder */
+    folder: string;
+    /** Move %1$s · You played %2$s. Open the position to prepare a reply. */
+    gameDeparture: I18nFormat;
+    /** You played your prepared replies throughout this opening. */
+    gameMatched: string;
+    /** Find the biggest gap */
+    gap: string;
+    /** A gap is a likely opponent move you haven’t prepared for. Open a repertoire to find yours. */
+    gapsIntro: string;
+    /** Fill in the gaps */
+    gapsTitle: string;
+    /** Bring one cannon across to the soldier beside the other cannon. */
+    goldenHookIdea: string;
+    /** Golden Hook Cannon */
+    goldenHookName: string;
+    /** Hide statistics */
+    hideStats: string;
+    /** Hint */
+    hint: string;
+    /** Trainer home */
+    home: string;
+    /** Openings Trainer */
+    homeTitle: string;
+    /** The horse protects the central soldier against the cannon. */
+    horseGuardIdea: string;
+    /** Horse defends the center */
+    horseGuardName: string;
+    /** Bring one horse toward the center on the first move. */
+    horseStartIdea: string;
+    /** Horse Opening */
+    horseStartName: string;
+    /** Individual moves */
+    individual: string;
+    /** Play %s to reach the position you are practicing. */
+    lead: I18nFormat;
+    /** Prepared openings */
+    library: string;
+    /** Preview a short master line before adding it to your repertoire. */
+    libraryText: string;
+    /** Find a gap in this opening */
+    localGap: string;
+    /** %s%% mastered */
+    masteredPercent: I18nFormat;
+    /** Mastery: %s%% */
+    mastery: I18nFormat;
+    /** Mastery */
+    masteryCaption: string;
+    /** Pause after a miss */
+    miss: string;
+    /** Missed moves: %s */
+    missedCount: I18nFormat;
+    /** Master games from here */
+    model: string;
+    /** Open full game analysis */
+    modelAnalysis: string;
+    /** End of the master game. */
+    modelEnd: string;
+    /** What would you play? Try a move on the board or show the game continuation. */
+    modelGuess: string;
+    /** The master played a different move. Try again or ask for a hint. */
+    modelMiss: string;
+    /** Show next move */
+    modelNext: string;
+    /** Previous move */
+    modelPrev: string;
+    /** Game position %1$s of %2$s */
+    modelProgress: I18nFormat;
+    /** More moves */
+    more: string;
+    /** Moves: %s */
+    moveCount: I18nFormat;
+    /** My recent games */
+    myGames: string;
+    /** Repertoire name */
+    name: string;
+    /** New Black repertoire */
+    newBlack: string;
+    /** Name your repertoire */
+    newName: string;
+    /** New Red repertoire */
+    newRed: string;
+    /** Next practice in %s days */
+    nextDays: I18nFormat;
+    /** Master continuations run out in %s branches. */
+    noBookEvidence: I18nFormat;
+    /** The master database has no continuation here. You can still play a legal move or save your line. */
+    noData: string;
+    /** There are no recent finished games with this side. */
+    noFinishedGames: string;
+    /** No recorded examples */
+    noGames: string;
+    /** There are no master games at this position. */
+    noModel: string;
+    /** Position note */
+    note: string;
+    /** Pause when a position has a note */
+    notes: string;
+    /** Play through the line once per session */
+    once: string;
+    /** About 1 in %s games */
+    oneIn: I18nFormat;
+    /** Black played %1$s. Choose Red’s move %2$s of 5. */
+    opponentPlayed: I18nFormat;
+    /** Black brings the cannon from the opposite flank to the center. */
+    oppositeCannonIdea: string;
+    /** Opposite Direction Cannons */
+    oppositeCannonName: string;
+    /** Look at the piece on %s. */
+    originHint: I18nFormat;
+    /** That is another move in your repertoire. Now try the focused reply. */
+    otherReply: string;
+    /** Red wins %1$s · draws %2$s · Black wins %3$s */
+    outcomes: I18nFormat;
+    /** The cannon crosses the palace to the other side of the central file. */
+    palaceCannonIdea: string;
+    /** Cross Palace Cannon */
+    palaceCannonName: string;
+    /** A horse and a palace-corner cannon form the basis of this defense. */
+    palaceHorseIdea: string;
+    /** Palace Corner Horse Defense */
+    palaceHorseName: string;
+    /** Pause */
+    pause: string;
+    /** Paused */
+    pausedMove: string;
+    /** Black places the cannon behind the soldier facing Red’s advanced soldier. */
+    pawnCannonIdea: string;
+    /** Pawn’s Base Cannon */
+    pawnCannonName: string;
+    /** Give the horse room before deciding when to bring out the chariot. */
+    pawnFirstIdea: string;
+    /** Advance the soldier first */
+    pawnFirstName: string;
+    /** Advance a soldier and see how Black responds before committing the cannon or elephant. */
+    pawnIdea: string;
+    /** Immortal Guides the Way */
+    pawnName: string;
+    /** Play %s on the board. */
+    playShown: I18nFormat;
+    /** Practice */
+    practice: string;
+    /** Practice from here */
+    practiceHere: string;
+    /** Practice sequence */
+    practicePath: string;
+    /** %s%% prepared */
+    preparedPercent: I18nFormat;
+    /** Master line */
+    preview: string;
+    /** %1$s · %2$s new moves · %3$s already saved. Existing replies stay available. */
+    previewText: I18nFormat;
+    /** %1$s of %2$s moves reviewed */
+    progress: I18nFormat;
+    /** Session progress */
+    progressCaption: string;
+    /** Time to try it from memory */
+    ready: string;
+    /** Practice this line */
+    recall: string;
+    /** Red repertoire */
+    red: string;
+    /** Red Openings */
+    redOpenings: string;
+    /** Remove autofilled lines */
+    removeFill: string;
+    /** Remove generated lines from this repertoire? Your hand-built lines and review history are kept. */
+    removeFillHelp: string;
+    /** Repeat this session */
+    repeat: string;
+    /** Repertoires */
+    repertoires: string;
+    /** Start over */
+    restart: string;
+    /** Include this reply */
+    restore: string;
+    /** Practice complete */
+    results: string;
+    /** Resume autofill */
+    resume: string;
+    /** Return to practice */
+    resumeReview: string;
+    /** Try again */
+    retry: string;
+    /** Show my move */
+    reveal: string;
+    /** Practiced today: %s */
+    reviewedToday: I18nFormat;
+    /** Review my openings */
+    reviewGames: string;
+    /** Advance the cannon two ranks to your own riverbank. */
+    riverPatrolIdea: string;
+    /** Riverbank Cannon */
+    riverPatrolName: string;
+    /** Black brings the cannon from the same flank to the center for counterplay. */
+    sameCannonIdea: string;
+    /** Same Direction Cannons */
+    sameCannonName: string;
+    /** Save line */
+    save: string;
+    /** Line saved */
+    saved: string;
+    /** Saved moves: %s */
+    savedCount: I18nFormat;
+    /** In your repertoire */
+    savedMove: string;
+    /** Practice your moves or prepare a reply to another continuation. */
+    savedText: string;
+    /** These are the moves you’ll be asked to play from memory. */
+    saveText: string;
+    /** Save this line? */
+    saveTitle: string;
+    /** The two developed horses protect Black’s central soldier. */
+    screenIdea: string;
+    /** Screen Horse Defense */
+    screenName: string;
+    /** Selected */
+    selected: string;
+    /** Session results */
+    sessionResults: string;
+    /** Training settings */
+    settings: string;
+    /** Red's other horse joins the opening on the seventh file against the Screen Horses. */
+    seventhHorseIdea: string;
+    /** Seventh-file horse */
+    seventhHorseName: string;
+    /** Learn this move. Play %s on the board, then recall it later in this session. */
+    showFirst: I18nFormat;
+    /** Skip */
+    skip: string;
+    /** Place the cannon immediately behind a soldier. */
+    soldierBaseIdea: string;
+    /** Soldier’s Base Cannon */
+    soldierBaseName: string;
+    /** Master Games Database */
+    source: string;
+    /** Play your own moves again. Spaced repetition brings them back as you’re about to forget them. */
+    spaced: string;
+    /** Play the computer from here */
+    spar: string;
+    /** Choose an opening */
+    specific: string;
+    /** Build my first line */
+    start: string;
+    /** Show master statistics */
+    stats: string;
+    /** Day streak: %s */
+    streakDays: I18nFormat;
+    /** Sign in to sync my repertoire */
+    sync: string;
+    /** Preparation goal */
+    targetCoverage: string;
+    /** This position falls below your 1 in %s preparation goal. */
+    threshold: I18nFormat;
+    /** Opening Trainer */
+    title: string;
+    /** Due now */
+    today: string;
+    /** Next practice tomorrow */
+    tomorrow: string;
+    /** Repertoire tools */
+    tools: string;
+    /** You already reach this position by another move order. Your saved replies are available here. */
+    transposed: string;
+    /** Try your saved move again. */
+    tryAgain: string;
+    /** Frequently missed moves */
+    weak: string;
+    /** Choose five moves for Red. You’ll see how masters reply, then play your line again from memory. */
+    welcome: string;
+    /** Play through the line every time */
+    whole: string;
+    /** Your turn. Play the move you prepared. */
+    yourMove: string;
+  };
   patron: {
     /** Domain registration, nonprofit organization formation fees, and other setup costs. */
     alphaAdministration: string;
@@ -2755,7 +4573,7 @@ interface I18n {
     xOrY: I18nFormat;
     /** You have a Lifetime Patron account. That's pretty awesome! */
     youHaveLifetime: string;
-    /** You support lixiangqi.org with %s per month. */
+    /** You support lixiangqi with %s per month. */
     youSupportWith: I18nFormat;
     /** You will be charged %1$s on %2$s. */
     youWillBeChargedXOnY: I18nFormat;
@@ -3167,6 +4985,8 @@ interface I18n {
     nextPuzzle: string;
     /** Nothing to show, go play some puzzles first! */
     noPuzzlesToShow: string;
+    /** No themes qualify for this comparison in the selected period. */
+    noQualifyingThemes: string;
     /** Normal */
     normal: string;
     /** That's not the move! */
@@ -4259,6 +6079,8 @@ interface I18n {
     accuracy: string;
     /** Active players */
     activePlayers: string;
+    /** Site activity and support */
+    activityAndSupport: string;
     /** Add current variation */
     addCurrentVariation: string;
     /** Add password */
@@ -4285,8 +6107,12 @@ interface I18n {
     allSet: string;
     /** All squares */
     allSquaresOfTheBoard: string;
+    /** All variants */
+    allVariants: string;
     /** Always */
     always: string;
+    /** Amateur Rank */
+    amateurRank: string;
     /** Analysis board */
     analysis: string;
     /** Engine */
@@ -4307,12 +6133,16 @@ interface I18n {
     anonymous: string;
     /** Another was %s */
     anotherWasX: I18nFormat;
+    /** Could not save the theme. Please try again. */
+    appearanceSaveFailed: string;
     /** Submit */
     apply: string;
     /** Arrow updates */
     arrowUpdates: string;
     /** Show arrows after depth 5, then at evenly spaced depths up to the target; 1 update shows arrows only at the final depth */
     arrowUpdatesDescription: string;
+    /** Artwork credits */
+    artworkCredits: string;
     /** as black */
     asBlack: string;
     /** Your account is managed. Ask your Xiangqi teacher about removing kid mode. */
@@ -4371,6 +6201,10 @@ interface I18n {
     banqiFlip: I18nFormat;
     /** General */
     banqiGeneral: string;
+    /** Jumps */
+    banqiGuideCannonBadge: string;
+    /** Beats General */
+    banqiGuideSoldierBadge: string;
     /** The opponent has no legal action */
     banqiImmobilization: string;
     /** Banqi leaderboard */
@@ -4379,6 +6213,12 @@ interface I18n {
     banqiLearnToPlay: string;
     /** Flip a covered piece or step one square horizontally or vertically. Capture an exposed enemy of equal or lower rank. The order is general, advisor, elephant, chariot, horse, cannon, soldier. A soldier captures a general or soldier. A general cannot capture a soldier. A cannon captures any exposed enemy across exactly one intervening piece, even a covered one. */
     banqiMovementText: string;
+    /** Capture all of your opponent’s pieces, or leave them with no legal move. */
+    banqiObjectiveText: string;
+    /** Banqi / Dark Chess */
+    banqiPickerLabel: string;
+    /** Play Guide */
+    banqiPlayGuide: string;
     /** %s/30 quiet turns */
     banqiQuietCount: I18nFormat;
     /** Draw after 30 plies without a flip or capture */
@@ -4389,12 +6229,36 @@ interface I18n {
     banqiRecordLabel: string;
     /** Resignation */
     banqiResignation: string;
+    /** Cannon moves 1 square to an empty square, but captures by jumping over exactly one piece (face-up or face-down) in a straight line onto any revealed enemy piece of any rank. */
+    banqiRuleCannon: string;
+    /** Cannon jump: */
+    banqiRuleCannonLead: string;
+    /** 30 consecutive moves without a flip or capture, or threefold repetition, draws the game. */
+    banqiRuleDraws: string;
+    /** Draws: */
+    banqiRuleDrawsLead: string;
+    /** Pieces move 1 square orthogonally to an empty square or capture an equal- or lower-ranked revealed enemy piece. */
+    banqiRuleRanks: string;
+    /** Movement & ranks: */
+    banqiRuleRanksLead: string;
+    /** All 32 pieces start face-down. On your turn, flip any hidden piece or move a revealed one; the first flip sets each player’s color. */
+    banqiRuleSetup: string;
+    /** Setup & turns: */
+    banqiRuleSetupLead: string;
+    /** Soldier (1) can capture General (7), and General cannot capture Soldier. */
+    banqiRuleSoldier: string;
+    /** Soldier vs. General: */
+    banqiRuleSoldierLead: string;
     /** %s to act */
     banqiSeatTurn: I18nFormat;
     /** Second player */
     banqiSecondSeat: string;
     /** All 32 pieces start covered on a four-file, eight-rank board. The first player flips any piece and takes its army. The second player then acts. Each flip uses a whole turn. */
     banqiSetupText: string;
+    /** Show Play Guide */
+    banqiShowPlayGuide: string;
+    /** 7 strongest → 1 */
+    banqiStrongestToWeakest: string;
     /** Draw by threefold repetition */
     banqiThreefold: string;
     /** Time expired */
@@ -4489,7 +6353,7 @@ interface I18n {
     botLevelLocked: I18nFormat;
     /** Brightness */
     brightness: string;
-    /** Browse all */
+    /** Explore All */
     browseAllVariants: string;
     /** Bullet */
     bullet: string;
@@ -4569,8 +6433,6 @@ interface I18n {
     chessBasics: string;
     /** Chess Performance */
     chessPerformance: string;
-    /** 棋力评测 */
-    chessPerformanceEvaluationChinese: string;
     /** Choose the hypothetical reveal */
     chooseReveal: string;
     /** Claim a draw */
@@ -4615,6 +6477,8 @@ interface I18n {
     comingSoon: string;
     /** Community */
     community: string;
+    /** Community highlights */
+    communityHighlights: string;
     /** Message */
     composeMessage: string;
     /** Computer */
@@ -4625,6 +6489,8 @@ interface I18n {
     computerAnalysisAvailable: string;
     /** Computer analysis disabled */
     computerAnalysisDisabled: string;
+    /** Bot games */
+    computerGames: string;
     /** Computers and computer-assisted players are not allowed to play. Please do not get assistance from Xiangqi engines, databases, or from other players while playing. Also note that making multiple accounts is strongly discouraged and excessive multi-accounting will lead to being banned. */
     computersAreNotAllowedToPlay: string;
     /** Computer thinking ... */
@@ -4787,6 +6653,8 @@ interface I18n {
     drawOfferSent: string;
     /** Draw rate */
     drawRate: string;
+    /** Draw: no change */
+    drawRatingChange: string;
     /** Draws */
     draws: string;
     /** %1$s vs %2$s in %3$s */
@@ -4807,7 +6675,7 @@ interface I18n {
     editorGameOver: string;
     /** Drag pieces, or choose a piece and tap the board to place it. Use the eraser to remove pieces. */
     editorHelp: string;
-    /** Invalid position. Check the generals, piece placement and side to move. */
+    /** Invalid position. Check the piece placement and side to move. */
     editorInvalid: string;
     /** Enter a position matching the selected variant: FEN for rectangular boards, or TK1 for Three Kingdoms. */
     editorInvalidFen: string;
@@ -4823,16 +6691,30 @@ interface I18n {
     editorPiece_banner: string;
     /** Cannon */
     editorPiece_cannon: string;
+    /** Cat */
+    editorPiece_cat: string;
     /** Chariot */
     editorPiece_chariot: string;
+    /** Dog */
+    editorPiece_dog: string;
     /** Elephant */
     editorPiece_elephant: string;
     /** General */
     editorPiece_general: string;
     /** Horse */
     editorPiece_horse: string;
+    /** Leopard */
+    editorPiece_leopard: string;
+    /** Lion */
+    editorPiece_lion: string;
+    /** Rat */
+    editorPiece_rat: string;
     /** Soldier */
     editorPiece_soldier: string;
+    /** Tiger */
+    editorPiece_tiger: string;
+    /** Wolf */
+    editorPiece_wolf: string;
     /** Valid position with legal moves */
     editorPlayable: string;
     /** Remove pieces */
@@ -4879,6 +6761,8 @@ interface I18n {
     enableBlindMode: string;
     /** Enable Kid mode */
     enableKidMode: string;
+    /** Encyclopedia */
+    encyclopedia: string;
     /** Endgame */
     endgame: string;
     /** Endgame positions */
@@ -4943,6 +6827,12 @@ interface I18n {
     'error.unknown': string;
     /** This password is extremely common and too easy to guess. */
     'error.weakPassword': string;
+    /** Estimated Elo */
+    estimatedElo: string;
+    /** Completed games from the normal starting position between registered humans count towards Estimated Elo at any time control. Games with assistance or accepted takebacks do not count. */
+    estimatedEloEligibility: string;
+    /** Human results across all time controls estimate your strength relative to players of this variant on LiXiangQi. Early estimates can change substantially. */
+    estimatedEloInfo: string;
     /** Estimated start time */
     estimatedStart: string;
     /** Evaluating your move ... */
@@ -5011,8 +6901,6 @@ interface I18n {
     forgotPassword: string;
     /** Forum */
     forum: string;
-    /** Free Online Xiangqi */
-    freeOnlineChess: string;
     /** Friends */
     friends: string;
     /** Game aborted */
@@ -5033,6 +6921,8 @@ interface I18n {
     gameSetup: string;
     /** Games played */
     gamesPlayed: string;
+    /** Game style */
+    gameStyle: string;
     /** Game vs %1$s */
     gameVsX: I18nFormat;
     /** Get a hint */
@@ -5057,8 +6947,26 @@ interface I18n {
     help: string;
     /** Hide best move */
     hideBestMove: string;
+    /** Higher rank beats an adjacent rank: +5 / −5 */
+    higherRankWin: string;
+    /** Highest Bot Level */
+    highestBotBeaten: string;
     /** Historical variants */
     historicalVariants: string;
+    /** All */
+    historyAll: string;
+    /** Graph date range */
+    historyDateRange: string;
+    /** 1M */
+    historyOneMonth: string;
+    /** 1Y */
+    historyOneYear: string;
+    /** 6M */
+    historySixMonths: string;
+    /** 3M */
+    historyThreeMonths: string;
+    /** YTD */
+    historyYearToDate: string;
     /** Host */
     host: string;
     /** Host a new simul */
@@ -5071,6 +6979,8 @@ interface I18n {
     hue: string;
     /** Human */
     human: string;
+    /** Human games */
+    humanGames: string;
     /** Identity confirmed. You can continue without entering your password for five minutes. */
     identityConfirmed: string;
     /** If none, leave empty */
@@ -5139,6 +7049,46 @@ interface I18n {
     isPrivate: string;
     /** It's your turn! */
     itsYourTurn: string;
+    /** Janggi */
+    janggi: string;
+    /** Cho (blue) */
+    janggiCho: string;
+    /** Cho (blue) to play */
+    janggiChoPlays: string;
+    /** Korean chess. Blue moves first on a riverless board, and both armies can follow the diagonal lines in the palaces. */
+    janggiDescription: string;
+    /** Checkmate wins. To pass, select your general twice. When the generals face each other, break the line or accept bikjang by passing. Two consecutive passes also end the game. Tournament points decide these endings, with 1½ extra points for Han. */
+    janggiEnding: string;
+    /** Choose your starting formation */
+    janggiFormation: string;
+    /** Han (red) */
+    janggiHan: string;
+    /** Blue traditional */
+    janggiHanja: string;
+    /** Han (red) to play */
+    janggiHanPlays: string;
+    /** Soldiers can move forward or sideways. Elephants cross the whole board and can be blocked at either step. A cannon must jump exactly one piece to move or capture. It cannot jump or capture another cannon. */
+    janggiMovement: string;
+    /** Game decided by Janggi material points. */
+    janggiPoints: string;
+    /** Each player can exchange the horse and elephant on either flank before play. Han (red) sets up first. Cho (blue) makes the first move. */
+    janggiSetup: string;
+    /** Could not save the formation. Reload the game and try again. */
+    janggiSetupFailed: string;
+    /** Exchange the left horse and elephant */
+    janggiSwapLeft: string;
+    /** Exchange the right horse and elephant */
+    janggiSwapRight: string;
+    /** Blue graphical symbols */
+    janggiSymbols: string;
+    /** Janggi (장기) */
+    janggiTitle: string;
+    /** Your opponent is choosing a starting formation. */
+    janggiWaiting: string;
+    /** You play the blue pieces (Cho) */
+    janggiYouPlayCho: string;
+    /** You play the red pieces (Han) */
+    janggiYouPlayHan: string;
     /** Jieqi */
     jieqi: string;
     /** Advisor */
@@ -5171,6 +7121,8 @@ interface I18n {
     jieqiMovementHeading: string;
     /** Revealed advisors move one diagonal step anywhere on the board, without the palace restriction. Revealed elephants move two diagonal steps and may cross the river, but their midpoint must be empty. Other revealed pieces follow their usual Xiangqi movement rules. Generals remain in their palaces, and you may not leave your general in check or leave the two generals facing each other along an open file. */
     jieqiMovementText: string;
+    /** Jieqi / Reveal Chess */
+    jieqiPickerLabel: string;
     /** Jieqi has its own ranks, from 揭1-1 to 揭9-4. The first number identifies the rating group; the second identifies progress within that group. */
     jieqiRankExplanation: string;
     /** Start at 0 points. Players in the same rating group gain or lose 10 points. Against an adjacent group, the lower group gains 15 for a win and loses 5 for a loss. Draws change no points. Scores cannot fall below −30. */
@@ -5201,6 +7153,80 @@ interface I18n {
     joinTheGame: string;
     /** Join the %1$s, to post in this forum */
     joinTheTeamXToPost: I18nFormat;
+    /** Animal calls on selection */
+    jungleAnimalCalls: string;
+    /** Animal sounds */
+    jungleAnimalSounds: string;
+    /** Bamboo Creek */
+    jungleBamboo: string;
+    /** Chinese characters */
+    jungleCharacters: string;
+    /** Jungle Chess */
+    jungleChess: string;
+    /** Show board coordinates (a–g, 1–9) */
+    jungleCoordinates: string;
+    /** Artwork and sound credits */
+    jungleCredits: string;
+    /** Enemy den occupied */
+    jungleDenWin: string;
+    /** Lead your animals across two rivers and into the opposing den. */
+    jungleDescription: string;
+    /** Animal emblems */
+    jungleEmblems: string;
+    /** Win by entering the enemy den, taking the last enemy animal, or leaving your opponent without a legal move. Three occurrences of the same position with the same side to move, or 100 consecutive plies without a capture, draw the game. */
+    jungleEnding: string;
+    /** Hide */
+    jungleHidePlayGuide: string;
+    /** Hong Kong */
+    jungleHongKong: string;
+    /** Move one square horizontally or vertically. An animal may take an equal or weaker enemy. On land the rat can take the elephant and the elephant cannot take the rat. An animal in an enemy trap loses its rank until it leaves. Any defender can take it. Leave your own den empty. */
+    jungleMovement: string;
+    /** Objective: */
+    jungleObjectiveLabel: string;
+    /** Get any of your pieces into your opponent’s den. */
+    jungleObjectiveText: string;
+    /** Piece ranks */
+    junglePieceRanks: string;
+    /** Play Guide & Settings */
+    junglePlayGuide: string;
+    /** Animal portraits */
+    junglePortraits: string;
+    /** Draw after 100 plies without a capture */
+    jungleQuietDraw: string;
+    /** Only rats can swim. Rats can capture each other in water, but captures cannot cross a riverbank. Lions and tigers can leap a river in a straight line if no rat of either side blocks the route. */
+    jungleRiver: string;
+    /** Higher-ranked animals capture or block lower ranks (e.g., Wolf eats Cat, not vice versa). */
+    jungleRuleRanks: string;
+    /** Ranks: */
+    jungleRuleRanksLead: string;
+    /** Rat can block or capture Elephant. */
+    jungleRuleRatElephant: string;
+    /** Rat vs. Elephant: */
+    jungleRuleRatElephantLead: string;
+    /** Rat cannot capture Elephant when jumping from water to land. */
+    jungleRuleRatWater: string;
+    /** Water limit: */
+    jungleRuleRatWaterLead: string;
+    /** Lion and Tiger can jump across a river horizontally or vertically and capture on landing, unless a Rat in the water blocks their path. */
+    jungleRuleRiverJump: string;
+    /** River jump: */
+    jungleRuleRiverJumpLead: string;
+    /** Animals in traps have rank 0 and can be captured by any piece. */
+    jungleRuleTraps: string;
+    /** Traps: */
+    jungleRuleTrapsLead: string;
+    /** Each side starts with eight animals. From strongest to weakest they are elephant, lion, tiger, leopard, wolf, dog, cat and rat. Red moves first. */
+    jungleSetup: string;
+    /** Show Play Guide & Settings */
+    jungleShowPlayGuide: string;
+    /** 8 strongest → 1 */
+    jungleStrongestToWeakest: string;
+    /** Theme */
+    jungleThemePresets: string;
+    /** Jungle Chess (斗兽棋) */
+    jungleTitle: string;
+    /** Traditional */
+    jungleTraditional: string;
     /** Add another sign-in method before unlinking this account. */
     keepOneLoginMethod: string;
     /** Keyboard shortcuts */
@@ -5247,6 +7273,10 @@ interface I18n {
     learnFromYourMistakes: string;
     /** Learn */
     learnMenu: string;
+    /** Learn More */
+    learnMoreRanks: string;
+    /** Learn this variant */
+    learnThisVariant: string;
     /** Let other players challenge you */
     letOtherPlayersChallengeYou: string;
     /** Let other players follow you */
@@ -5323,6 +7353,8 @@ interface I18n {
     lostAgainstTOSViolator: string;
     /** You lost Xiangqi rank points to someone who violated the Lixiangqi TOS */
     lostRankPointsToTOSViolator: string;
+    /** Lower rank beats an adjacent rank: +15 / −15 */
+    lowerRankWin: string;
     /** For safekeeping and sharing, consider making a study. */
     makeAStudy: string;
     /** Make main line */
@@ -5347,6 +7379,8 @@ interface I18n {
     manchuRankExplanation: string;
     /** Manchu+ uses the balanced setup played on PyChess. Red has the usual Xiangqi army. Black has no horses or cannons, and its chariot on a10 is replaced by a Banner (旗). Black keeps its other chariot on i10, both advisors, both elephants, five soldiers, and its general. */
     manchuSetupText: string;
+    /** One powerful Banner piece leads an asymmetric army against a full Xiangqi force. */
+    manchuShortDescription: string;
     /** Manchu+ (满洲棋) */
     manchuTitle: string;
     /** Checkmate and stalemate both win. Three repetitions draw unless exactly one side gives perpetual check, in which case that side loses. Fifty moves by each player without a capture also draw. Manchu+ does not use Tiantian chasing adjudication. */
@@ -5381,18 +7415,24 @@ interface I18n {
     mediaDownload: string;
     /** Files */
     mediaFiles: string;
+    /** File too large. Photos can be up to %1$s and other files up to %2$s. */
+    mediaInboxSizeLimits: I18nFormat;
     /** Attachment limit reached */
     mediaLimit: string;
     /** View attachment */
     mediaOpen: string;
     /** Photos */
     mediaPhotos: string;
+    /** Upload limit reached. Try again later. */
+    mediaRateLimited: string;
     /** Ready to send */
     mediaReady: string;
     /** Remove attachment */
     mediaRemove: string;
     /** Report and block */
     mediaReportBlock: string;
+    /** This image is too large to process. Resize it or send a single frame. */
+    mediaResize: string;
     /** Check unavailable. Try again. */
     mediaRetry: string;
     /** Try again */
@@ -5401,12 +7441,20 @@ interface I18n {
     mediaReview: string;
     /** This conversation allows text only. */
     mediaTextOnly: string;
+    /** File too large. Choose a file of %s or less. */
+    mediaTooLarge: I18nFormat;
+    /** Attachments are unavailable here. */
+    mediaUnavailable: string;
     /** Remove the blocked link and try sending again. */
     mediaUnsafeLink: string;
     /** Your submission wasn’t sent. Check the draft and try again. */
     mediaUnsent: string;
+    /** This file could not be read. For a photo, try saving it as JPEG or PNG. */
+    mediaUnsupported: string;
     /** Uploading… */
     mediaUploading: string;
+    /** Upload rejected as too large. Choose a smaller file. */
+    mediaUploadRejectedSize: string;
     /** Member since */
     memberSince: string;
     /** Memory */
@@ -5451,6 +7499,8 @@ interface I18n {
     minutesShort: I18nFormat;
     /** Mistake */
     mistake: string;
+    /** Mixed games */
+    mixedGames: string;
     /** Mobile */
     mobile: string;
     /** Mobile App */
@@ -5463,6 +7513,8 @@ interface I18n {
     moreThanNbPerfRatedGames: I18nPlural;
     /** ≥ %s rated games */
     moreThanNbRatedGames: I18nPlural;
+    /** More Variants */
+    moreVariants: string;
     /** Mouse tricks */
     mouseTricks: string;
     /** Move */
@@ -5539,6 +7591,8 @@ interface I18n {
     nbPerfTypePlayersThisWeek: I18nPlural;
     /** %s players */
     nbPlayers: I18nPlural;
+    /** %s players online */
+    nbPlayersOnline: I18nPlural;
     /** %s playing */
     nbPlaying: I18nPlural;
     /** %s puzzles */
@@ -5601,6 +7655,8 @@ interface I18n {
     noDrawBeforeSwissLimit: string;
     /** No games found */
     noGameFound: string;
+    /** No games played yet */
+    noGamesPlayed: string;
     /** No mistakes found for black */
     noMistakesFoundForBlack: string;
     /** No mistakes found for Red */
@@ -5617,6 +7673,8 @@ interface I18n {
     noRestriction: string;
     /** Normal */
     normal: string;
+    /** No tournaments are scheduled. */
+    noScheduledTournaments: string;
     /** This simultaneous exhibition does not exist. */
     noSimulExplanation: string;
     /** Simul not found */
@@ -5701,8 +7759,12 @@ interface I18n {
     otherSignInOptions: string;
     /** Other Time Controls */
     otherTimeControls: string;
-    /** Other Variants & Games (其他变体与游戏) */
-    otherVariantsAndGames: string;
+    /** Other Variants */
+    otherVariants: string;
+    /** Play against bots, challenge other players, or explore a position on the analysis board. These variants generally have their own appearance options and do not support rated pools, tournaments, or site-wide themes. Your Estimated Elo reflects how you fare against other people in each variant across all time controls. It's an unofficial LiXiangQi estimate, just for fun. Don't take it too seriously! */
+    otherVariantsIntro: string;
+    /** Other variants do not have officially rated pools and have some feature limitations. Estimated Elo is a LiXiangQi-specific calculation that combines human performance across multiple time controls. It is not an officially recognized Elo rating method. This leaderboard is just for fun. Don't take it too seriously! */
+    otherVariantsLeaderboardInfo: string;
     /** Our tips for organising events */
     ourEventTips: string;
     /** Outside the board */
@@ -5745,6 +7807,8 @@ interface I18n {
     play: string;
     /** Play against computer */
     playAgainstComputer: string;
+    /** Play a human */
+    playAHuman: string;
     /** Play Casual Xiangqi */
     playCasualXiangqi: string;
     /** Play Xiangqi everywhere */
@@ -5763,6 +7827,8 @@ interface I18n {
     playEveryGame: string;
     /** Play first opening/endgame-explorer move */
     playFirstOpeningEndgameExplorerMove: string;
+    /** Play humans */
+    playHumans: string;
     /** Playing right now */
     playingRightNow: string;
     /** Play Now */
@@ -5773,13 +7839,9 @@ interface I18n {
     playRatedGameToGetRanked: string;
     /** Play Rated Jieqi */
     playRatedJieqi: string;
-    /** Play Rated Manchu+ */
-    playRatedManchu: string;
     /** Play Rated Mini Xiangqi */
     playRatedMiniXiangqi: string;
-    /** Rated Three Kingdoms */
-    playRatedThreeKingdoms: string;
-    /** Play Rated Xiangqi */
+    /** Play Rated Xiangqi (棋力评测) */
     playRatedXiangqi: string;
     /** play selected move */
     playSelectedMove: string;
@@ -5787,6 +7849,10 @@ interface I18n {
     playVariationToCreateConditionalPremoves: string;
     /** Play %s */
     playX: I18nFormat;
+    /** Play Xiangqi (Chinese Chess) Online for Free */
+    playXiangqiOnline: string;
+    /** Play xiangqi online against friends or the computer. Solve Chinese chess puzzles, study master games, and analyse positions with Pikafish. */
+    playXiangqiOnlineDescription: string;
     /** We aim to provide a pleasant Xiangqi experience for everyone. */
     pleasantChessExperience: string;
     /** Please be nice in the forum. */
@@ -5819,10 +7885,18 @@ interface I18n {
     privacy: string;
     /** Privacy policy */
     privacyPolicy: string;
+    /** Amounts in USD, for example $500/$250/$100/$50/$25. */
+    prizePayoutAmounts: string;
+    /** Only enter prizes that LiXiangQi is responsible for paying. */
+    prizePayoutHelp: string;
+    /** Prize payouts */
+    prizePayouts: string;
     /** Proceed to %s */
     proceedToX: I18nFormat;
     /** We can process your report faster if you write in English. */
     processReportFasterInEnglish: string;
+    /** Professional Rank */
+    professionalRank: string;
     /** Profile */
     profile: string;
     /** Profile completion: %s */
@@ -5839,6 +7913,8 @@ interface I18n {
     profilePictureRejected: string;
     /** Picture checks are unavailable. Try again later. */
     profilePictureUnavailable: string;
+    /** Show less */
+    profileShowLess: string;
     /** Promote variation */
     promoteVariation: string;
     /** Propose a takeback */
@@ -5869,8 +7945,14 @@ interface I18n {
     rank: string;
     /** Ranked */
     ranked: string;
+    /** About Xiangqi ranks */
+    rankHelp: string;
     /** Rank is updated every %s minutes */
     rankIsUpdatedEveryNbMinutes: I18nPlural;
+    /** Xiangqi ranks are categorized into three levels: */
+    rankLevels: string;
+    /** Each level is divided into multiple sub-levels: */
+    rankSublevels: string;
     /** Rank: %s */
     rankX: I18nFormat;
     /** Rapid */
@@ -5885,6 +7967,8 @@ interface I18n {
     ratedLessThanInPerf: I18nFormat;
     /** Rated ≥ %1$s in %2$s */
     ratedMoreThanInPerf: I18nFormat;
+    /** Could not post your rated game. Please try again. */
+    ratedOfferFailed: string;
     /** Rated */
     ratedTournament: string;
     /** Rated Xiangqi */
@@ -5893,6 +7977,8 @@ interface I18n {
     rating: string;
     /** Rating filter */
     ratingFilter: string;
+    /** How Xiangqi ratings change */
+    ratingHelp: string;
     /** Rating filters are locked because your rating is not stable. Playing rated games will increase stability. */
     ratingRangeIsDisabledBecauseYourRatingIsProvisional: string;
     /** Rating stats */
@@ -6011,6 +8097,8 @@ interface I18n {
     revokeAllSessions: string;
     /** Pick a very safe name for the tournament. */
     safeTournamentName: string;
+    /** Same-rank win: +10 / −10 */
+    sameRankWin: string;
     /** Saturation */
     saturation: string;
     /** Save */
@@ -6071,6 +8159,8 @@ interface I18n {
     showVariationArrows: string;
     /** Side */
     side: string;
+    /** %s resigned */
+    sideResigned: I18nFormat;
     /** Sign in */
     signIn: string;
     /** Sign in or create an account */
@@ -6123,8 +8213,10 @@ interface I18n {
     simulVariantsHint: string;
     /** Since */
     since: string;
-    /** Free online Xiangqi server. Play Xiangqi in a clean interface. No registration, no ads, no plugin required. Play Xiangqi with the computer, friends or random opponents. */
-    siteDescription: string;
+    /** LiXiangQi links */
+    siteLinks: string;
+    /** Site statistics */
+    siteStatistics: string;
     /** Size */
     size: string;
     /** Skip this move */
@@ -6151,6 +8243,8 @@ interface I18n {
     stalemate: string;
     /** Standard */
     standard: string;
+    /** Standard Xiangqi */
+    standardXiangqiHome: string;
     /** Stand by %s, pairing players, get ready! */
     standByX: I18nFormat;
     /** Standings */
@@ -6181,6 +8275,8 @@ interface I18n {
     streamersMenu: string;
     /** Strength */
     strength: string;
+    /** Student Rank */
+    studentRank: string;
     /** Study */
     studyMenu: string;
     /** Subject */
@@ -6191,6 +8287,8 @@ interface I18n {
     success: string;
     /** Switch sides */
     switchSides: string;
+    /** Tactic */
+    tactic: string;
     /** Tags */
     tags: string;
     /** Takeback */
@@ -6247,8 +8345,12 @@ interface I18n {
     threeKingdomsInvitation: I18nFormat;
     /** All three players accepted. Your Three Kingdoms game is ready. */
     threeKingdomsReady: string;
+    /** Three armies compete on a shared board, taking control of defeated kingdoms. */
+    threeKingdomsShortDescription: string;
     /** 15 min · 60 sec per move */
     threeKingdomsTimeControl: string;
+    /** Game of the Three Kingdoms (三国棋) */
+    threeKingdomsTitle: string;
     /** Time */
     time: string;
     /** Time is almost up! */
@@ -6415,10 +8517,14 @@ interface I18n {
     variant: string;
     /** Bot */
     variantBot: string;
+    /** Details and themes */
+    variantDetailsAndThemes: string;
     /** Variant ending */
     variantEnding: string;
     /** Variant loss */
     variantLoss: string;
+    /** Piece movement */
+    variantPieceMovement: string;
     /** Variants */
     variants: string;
     /** More ways to play */
@@ -6539,7 +8645,7 @@ interface I18n {
     winRate: string;
     /** Wins */
     wins: string;
-    /** and wish you great games on lixiangqi.org. */
+    /** and wish you great games on lixiangqi. */
     wishYouGreatGames: string;
     /** Withdraw */
     withdraw: string;
@@ -6593,6 +8699,8 @@ interface I18n {
     xiangqiRulesUnrestricted: string;
     /** Xiangqi Special Rules */
     xiangqiSpecialRules: string;
+    /** LiXiangQi TV */
+    xiangqiTvHome: string;
     /** %1$s invited you to "%2$s". */
     xInvitedYouToY: I18nFormat;
     /** %1$s is a free (%2$s), libre, no-ads, open source Xiangqi server. */
@@ -6685,6 +8793,8 @@ interface I18n {
     yourTopWeeklyPerfRatingIsTooHigh: I18nFormat;
     /** Your turn */
     yourTurn: string;
+    /** Ratings are zero-sum: points gained by one player are lost by the other. */
+    zeroSumRatings: string;
   };
   storm: {
     /** Accuracy */
@@ -6853,7 +8963,7 @@ interface I18n {
     pleaseAllow: string;
     /** Please fill in your streamer information, and upload a picture. */
     pleaseFillIn: string;
-    /** Include the keyword "lixiangqi.org" in your stream title and use the category "Xiangqi" when you stream on Lixiangqi. */
+    /** Include the keyword "lixiangqi" in your stream title and use the category "Xiangqi" when you stream on Lixiangqi. */
     rule1: string;
     /** Remove the keyword when you stream non-Lixiangqi stuff. */
     rule2: string;
@@ -6889,6 +8999,8 @@ interface I18n {
     yourPage: string;
   };
   study: {
+    /** Add in-line title */
+    addInlineTitle: string;
     /** Add members */
     addMembers: string;
     /** Select %s.<br>Then decide who will be allowed to contribute. */
@@ -6901,10 +9013,18 @@ interface I18n {
     allStudies: string;
     /** All SYNC members remain on the same position */
     allSyncMembersRemainOnTheSamePosition: string;
+    /** All */
+    allVariations: string;
     /** Alphabetical */
     alphabetical: string;
     /** Analysis mode */
     analysisMode: string;
+    /** Analysis Settings */
+    analysisSettings: string;
+    /** Analyze All Variations */
+    analyzeAllVariations: string;
+    /** Analyze Main Line */
+    analyzeMainLine: string;
     /** Click the !? button, or right-click on the move list.<br>Annotation glyphs are shared and saved. */
     annotatePositionText: string;
     /** Annotate a position */
@@ -6915,6 +9035,8 @@ interface I18n {
     attack: string;
     /** Automatic */
     automatic: string;
+    /** Auto-saves */
+    autoSaves: string;
     /** Back */
     back: string;
     /** Black defeat, but Red can't win */
@@ -6945,10 +9067,20 @@ interface I18n {
     clearAnnotations: string;
     /** Clear chat */
     clearChat: string;
+    /** Clear comment */
+    clearComment: string;
     /** Clear variations */
     clearVariations: string;
+    /** Click to jump */
+    clickToJump: string;
     /** Clone */
     cloneStudy: string;
+    /** Collapse analysis */
+    collapseAnalysis: string;
+    /** Collapse sidebar */
+    collapseSidebar: string;
+    /** Comment on %s */
+    commentOnMove: I18nFormat;
     /** Click the %s button, or right-click on the move list.<br>Comments are shared and saved. */
     commentPositionText: I18nFormat;
     /** Comment on a position */
@@ -6983,6 +9115,10 @@ interface I18n {
     createStudy: string;
     /** Current chapter URL */
     currentChapterUrl: string;
+    /** Current line */
+    currentLine: string;
+    /** Current move */
+    currentMove: string;
     /** Set up the board your way.<br>Suited to explore endgames. */
     customPositionText: string;
     /** Custom position */
@@ -7011,10 +9147,14 @@ interface I18n {
     doubleDefeat: string;
     /** Download game */
     downloadGame: string;
+    /** Drag to resize (drag past edge to collapse) */
+    dragToResizeOrCollapse: string;
     /** Dubious move */
     dubiousMove: string;
     /** Edit chapter */
     editChapter: string;
+    /** Edit in-line title */
+    editInlineTitle: string;
     /** Editor */
     editor: string;
     /** Edit study */
@@ -7029,10 +9169,18 @@ interface I18n {
     endgameTablebase: string;
     /** Equal position */
     equalPosition: string;
+    /** All variants */
+    evalGraphAllVariants: string;
+    /** Main line */
+    evalGraphMainLine: string;
     /** Evaluating… */
     evaluating: string;
     /** Everyone */
     everyone: string;
+    /** Computer analysis */
+    expandAnalysis: string;
+    /** Show chapters & chat */
+    expandSidebar: string;
     /** Paste a position in FEN format<br><i>4k4/9/9/9/9/4P4/9/9/9/4K4 w - - 0 1</i><br>to start the chapter from a position. */
     fromFenStringText: string;
     /** From a FEN string */
@@ -7053,14 +9201,22 @@ interface I18n {
     glyphsFailedToLoad: string;
     /** Good move */
     goodMove: string;
+    /** Has comment */
+    hasComment: string;
+    /** Has hint */
+    hasHint: string;
     /** Hide next moves */
     hideNextMoves: string;
     /** Hot */
     hot: string;
     /** Import from %s */
     importFromChapterX: I18nFormat;
+    /** Initial position */
+    initialPosition: string;
     /** Initiative */
     initiative: string;
+    /** Short title shown inline in the move list… */
+    inlineTitlePlaceholder: string;
     /** Insert as a chapter */
     insertChapter: string;
     /** Insert in this chapter */
@@ -7081,16 +9237,34 @@ interface I18n {
     leaveTheStudy: string;
     /** Add variation moves to explain why specific other moves are wrong. */
     lessonAddVariations: string;
+    /** Add wrong move */
+    lessonAddWrongMove: string;
     /** Comment on the player's correct move, or leave empty to continue to the next move. */
     lessonCorrectMoveComment: string;
     /** Explain why all other moves are wrong. */
     lessonExplainOtherMoves: string;
+    /** Feedback (%s) */
+    lessonFeedbackOnMove: I18nFormat;
+    /** Hints & Wrong moves: use Hint before the player's turn for an on-demand clue, and Wrong moves after a player's turn for any unlisted move. */
+    lessonGuideHints: string;
+    /** Main line: the correct sequence. Write prompts after opponent moves and feedback after player moves. */
+    lessonGuideMainline: string;
+    /** Interactive lesson guide */
+    lessonGuideTitle: string;
+    /** Variations: specific wrong moves the player might try, each with its own explanation. */
+    lessonGuideVariations: string;
+    /** Hint */
+    lessonHint: string;
     /** Give the player a tip so they can find the right move. */
     lessonHintPlaceholder: string;
     /** Help the player find the initial move, with a comment. */
     lessonInitialComment: string;
     /** Introduce the lesson with a comment. */
     lessonIntroduction: string;
+    /** Introduction */
+    lessonIntroLabel: string;
+    /** Make correct move */
+    lessonMakeCorrectMove: string;
     /** Explain the opponent move, and help the player find the next move, with a comment. */
     lessonNextMoveComment: string;
     /** Put the opponent's first move on the board. */
@@ -7101,8 +9275,16 @@ interface I18n {
     lessonOtherWrongMoves: string;
     /** Or promote it as the main line if it is the right move. */
     lessonPromoteCorrectMove: string;
+    /** Prompt */
+    lessonPromptLabel: string;
+    /** Prompt (%s) */
+    lessonPromptOnMove: I18nFormat;
     /** Explain why this move is wrong in a comment. */
     lessonWrongMoveComment: string;
+    /** Wrong move (%s) */
+    lessonWrongMoveOnMove: I18nFormat;
+    /** Wrong moves */
+    lessonWrongMoves: string;
     /** Like */
     like: string;
     /** Load games by URLs */
@@ -7111,7 +9293,7 @@ interface I18n {
     loadAGameFromPgn: string;
     /** Load a position from FEN */
     loadAPositionFromFen: string;
-    /** Paste a Lixiangqi game URL<br>(like lixiangqi.org/7fHIU0XI)<br>to load the game moves in the chapter. */
+    /** Paste a Lixiangqi game URL<br>(like lixiangqi.com/7fHIU0XI)<br>to load the game moves in the chapter. */
     loadExistingLichessGameText: string;
     /** Load an existing Lixiangqi game */
     loadExistingLichessGameTitle: string;
@@ -7221,6 +9403,14 @@ interface I18n {
     public: string;
     /** Read more about embedding */
     readMoreAboutEmbedding: string;
+    /** Re-analyze */
+    reanalyze: string;
+    /** Re-analyze all */
+    reanalyzeAll: string;
+    /** Re-analyze current line */
+    reanalyzeCurrentLine: string;
+    /** Re-analyze main line */
+    reanalyzeMainLine: string;
     /** Recently updated */
     recentlyUpdated: string;
     /** Recorded result */
@@ -7235,7 +9425,9 @@ interface I18n {
     redIsWinning: string;
     /** Relevant */
     relevant: string;
-    /** Right under the board */
+    /** Remove title */
+    removeInlineTitle: string;
+    /** Above the board */
     rightUnderTheBoard: string;
     /** Save */
     save: string;
@@ -7257,6 +9449,8 @@ interface I18n {
     sharedAndSaveTitle: string;
     /** Evaluation bars */
     showEvalBar: string;
+    /** Show hidden variations */
+    showHiddenVariations: string;
     /** Results */
     showResults: string;
     /** Spectator */
@@ -7289,6 +9483,8 @@ interface I18n {
     studyNotFound: string;
     /** Study PGN */
     studyPgn: string;
+    /** Chapters & chat */
+    studySidebar: string;
     /** Study URL */
     studyUrl: string;
     /** Draw */
@@ -7315,6 +9511,8 @@ interface I18n {
     variantsAreSupportedText: string;
     /** Studies support variants */
     variantsAreSupportedTitle: string;
+    /** Variation %s */
+    variationNumber: I18nFormat;
     /** Visibility */
     visibility: string;
     /** This is a shared analysis board.<br><br>Use it to analyse and annotate games,<br>to discuss positions with friends,<br>and of course for Xiangqi lessons!<br><br>It's a powerful tool. Let's take some time to see how it works. */
@@ -7663,7 +9861,7 @@ interface I18n {
     openTwoFactorApp: string;
     /** Scan the QR code with the app. */
     scanTheCode: string;
-    /** Please enable two-factor authentication to secure your account at https://lixiangqi.org/account/twofactor. */
+    /** Please enable two-factor authentication to secure your account at https://lixiangqi.com/account/twofactor. */
     setupReminder: string;
     /** Get an app for two-factor authentication. We recommend the following apps: */
     twoFactorAppRecommend: string;

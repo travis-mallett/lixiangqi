@@ -108,6 +108,7 @@ interface SoundI {
   move: SoundMove;
   load(name: string, path?: string): Promise<any>;
   play(name: string, volume?: number): Promise<void>;
+  playSimultaneous?(names: readonly string[], volume?: number): Promise<void>;
   playAndDelayMateResultIfNecessary(name: string, volume?: number): Promise<void>;
   playOnce(name: string): void;
   countdown(count: number, intervalMs?: number): Promise<void>;
@@ -129,6 +130,7 @@ interface SoundI {
   saySan(san?: San, cut?: boolean, force?: boolean): void;
   sayOrPlay(name: string, text: string): void;
   preloadBoardSounds(): void;
+  preloadJungleSounds?(animalCalls?: boolean): void;
   url(name: string): string;
 }
 
@@ -219,6 +221,8 @@ type VariantKey =
   | 'banqi'
   | 'jieqi'
   | 'minixiangqi'
+  | 'jungle'
+  | 'janggi'
   | 'manchu'
   | 'xiangqi'
   | 'standard'

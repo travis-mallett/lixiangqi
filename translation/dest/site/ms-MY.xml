@@ -303,7 +303,6 @@
   <string name="subject">Subjek</string>
   <string name="send">Hantar</string>
   <string name="incrementInSeconds">Penaikan dalam saat</string>
-  <string name="freeOnlineChess">Catur Percuma Dalam Talian</string>
   <plurals name="nbRated">
     <item quantity="other">%s rated</item>
   </plurals>
@@ -374,7 +373,6 @@
   <string name="mustBeInTeam">Must be in team %s</string>
   <string name="youAreNotInTeam">You are not in the team %s</string>
   <string name="backToGame">Back to game</string>
-  <string name="siteDescription">Free online chess server. Play chess in a clean interface. No registration, no ads, no plugin required. Play chess with the computer, friends or random opponents.</string>
   <string name="xJoinedTeamY">%1$s menyertai pasukan %2$s</string>
   <string name="xCreatedTeamY">%1$s mencipta pasukan %2$s</string>
   <string name="startedStreaming">mula streaming</string>

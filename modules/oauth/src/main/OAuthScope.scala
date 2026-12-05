@@ -81,6 +81,7 @@ object OAuthScope:
     case object Play extends OAuthScope("board:play", trans.boardPlay)
 
   object Mobile:
+    case object OpeningTrainer extends OAuthScope("mobile:openingTrainer", I18nKey.openingTrainer.title)
     case object Account extends OAuthScope("mobile:account", I18nKey.site.security)
     case object Play extends OAuthScope("mobile:play", I18nKey.site.play)
     case object Inbox extends OAuthScope("mobile:inbox", I18nKey.site.inbox)
@@ -137,6 +138,7 @@ object OAuthScope:
     Mobile.ModerateGlobalChat,
     Mobile.Forum,
     Mobile.Notifications,
+    Mobile.OpeningTrainer,
     Mobile.Account,
     Bot.Play,
     Engine.Read,
@@ -168,6 +170,7 @@ object OAuthScope:
     I18nKey("Teams") -> List(Team.Read, Team.Write, Team.Lead),
     I18nKey("Puzzles") -> List(Puzzle.Read, Puzzle.Write, Puzzle.Publish, Racer.Write),
     I18nKey("Studies & Broadcasts") -> List(Study.Read, Study.Write),
+    I18nKey.openingTrainer.title -> List(Mobile.OpeningTrainer),
     I18nKey("External play") -> List(Board.Play, Mobile.Play, Bot.Play),
     I18nKey("External engine") -> List(Engine.Read, Engine.Write)
   )
@@ -216,8 +219,6 @@ object OAuthScope:
       _.UserModView
     )
       .exists(Granter.opt)
-
-  val dgtScopes = select(_.Challenge.Read, _.Challenge.Write, _.Preference.Read, _.Msg.Write, _.Board.Play)
 
   import reactivemongo.api.bson.*
   import lila.db.dsl.*

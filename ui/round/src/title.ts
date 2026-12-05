@@ -4,32 +4,25 @@ import type RoundController from './ctrl';
 
 const initialTitle = document.title;
 
-let curFaviconIdx = 0;
-
-const F = ['/assets/logo/lichess-favicon.svg', '/assets/logo/lichess-favicon-invert.svg'].map(
-  (path, i) => () => {
-    if (curFaviconIdx !== i) {
-      (document.getElementById('favicon') as HTMLAnchorElement).href = path;
-      curFaviconIdx = i;
-    }
-  },
-);
+const favicon = document.querySelector<HTMLLinkElement>('#favicon');
+const normalIcon = favicon?.href;
 
 let tickerTimer: Timeout | undefined;
 function resetTicker() {
   if (tickerTimer) clearTimeout(tickerTimer);
   tickerTimer = undefined;
-  F[0]();
+  if (favicon && normalIcon && favicon.href !== normalIcon) favicon.href = normalIcon;
 }
 
 function startTicker() {
-  function tick() {
-    if (!document.hasFocus()) {
-      F[1 - curFaviconIdx]();
-      tickerTimer = setTimeout(tick, 1000);
-    }
-  }
-  if (!tickerTimer) tickerTimer = setTimeout(tick, 200);
+  if (!favicon || !normalIcon || tickerTimer) return;
+  const turnIcon = site.asset.url('logo/favicon-turn.png');
+  const tick = () => {
+    if (document.hasFocus()) return resetTicker();
+    favicon.href = favicon.href === normalIcon ? turnIcon : normalIcon;
+    tickerTimer = setTimeout(tick, 1000);
+  };
+  tickerTimer = setTimeout(tick, 200);
 }
 
 export const init = (): void => window.addEventListener('focus', resetTicker);
@@ -39,8 +32,9 @@ export function set(ctrl: RoundController): void {
   let text = '';
   if (aborted(ctrl.data) || finished(ctrl.data)) {
     text = i18n.site.gameOver;
+    resetTicker();
   } else if (isPlayerTurn(ctrl.data)) {
-    text = i18n.site.yourTurn;
+    text = ctrl.data.janggiSetup ? i18n.site.janggiFormation : i18n.site.yourTurn;
     if (!document.hasFocus()) startTicker();
   } else {
     text = i18n.site.waitingForOpponent;

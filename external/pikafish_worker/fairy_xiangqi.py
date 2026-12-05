@@ -1,4 +1,4 @@
-"""Mini Xiangqi and Manchu+ adapter for the Fairy-Stockfish WASM shipped to browsers."""
+"""Mini Xiangqi, Manchu+ and Janggi adapter for the Fairy-Stockfish WASM shipped to browsers."""
 from dataclasses import replace
 import os
 from pathlib import Path
@@ -17,7 +17,7 @@ def strength(level: int) -> StrengthProfile:
 
 class FairyXiangqiMoveEngine(PikafishMoveEngine):
     def __init__(self, variant: str):
-        if variant not in {"minixiangqi", "manchu"}:
+        if variant not in {"minixiangqi", "manchu", "janggi"}:
             raise ValueError("Unsupported Fairy-Stockfish variant")
         super().__init__()
         self.variant = variant
@@ -32,15 +32,15 @@ class FairyXiangqiMoveEngine(PikafishMoveEngine):
     def _position_command(self, work: MoveWork) -> str:
         if work.variant != self.variant or work.ruleset != f"{self.variant}-v1":
             raise ValueError("Variant requires its native ruleset")
-        if self.variant == "manchu":
+        if self.variant in {"manchu", "janggi"}:
             fields = work.initial_fen.split()
-            if fields[2] == "m":
+            if fields[2] in {"m", "janggi"}:
                 fields[2] = "-"
             work = replace(work, initial_fen=" ".join(fields))
         return super()._position_command(work)
 
     def _to_engine_move(self, move: str) -> str:
-        # Fairy-Stockfish uses one-based ranks for both variants, unlike Pikafish.
+        # Fairy-Stockfish uses one-based ranks for these variants, unlike Pikafish.
         if not self._ui_move.fullmatch(move):
             raise ValueError(f"Invalid {self.variant} move: {move}")
         return move

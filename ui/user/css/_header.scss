@@ -19,7 +19,7 @@
 .user-show__header {
   background: $c-bg-zebra;
   padding: 2em 1.5em 2em 1.5em;
-  flex-flow: row nowrap;
+  flex-flow: row wrap;
 
   h1 {
     display: flex;

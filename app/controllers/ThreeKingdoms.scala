@@ -44,7 +44,9 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
       .flatMap:
         case Some(challenge) if challenge.openSeek.contains(true) && challenge.users.contains(me.userId) =>
           val destination =
-            if challenge.status == "started" then routes.ThreeKingdoms.game(id).url else "/#home-tab-seeks"
+            if challenge.status == "started" then routes.ThreeKingdoms.game(id).url
+            else if challenge.config.realTime then "/#home-tab-real_time"
+            else "/#home-tab-seeks"
           fuccess(Redirect(destination))
         case Some(challenge) if challenge.users.contains(me.userId) =>
           renderPage(views.threeKingdoms.page("challenge", Json.obj("challenge" -> challengeJson(challenge))))
@@ -70,12 +72,11 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
   def stream(id: GameId) = Open:
     readLimit(ctx.ip, rateLimited):
       val stream = feature.streams(id, ctx.userId.filter(_ => getBool("player")))
-      fuccess(streamLimit(ctx.userId.fold(s"ip:${ctx.ip}")(id => s"user:${id.value}"))(stream):
-        source =>
-          Ok.chunked(source.map(Json.stringify).via(EventSource.flow))
-            .as("text/event-stream")
-            .noProxyBuffer
-            .withHeaders(CACHE_CONTROL -> "no-store"))
+      fuccess(streamLimit(ctx.userId.fold(s"ip:${ctx.ip}")(id => s"user:${id.value}"))(stream): source =>
+        Ok.chunked(source.map(Json.stringify).via(EventSource.flow))
+          .as("text/event-stream")
+          .noProxyBuffer
+          .withHeaders(CACHE_CONTROL -> "no-store"))
 
   def history(user: Option[String], before: Option[String]) = Open:
     readLimit(ctx.ip, rateLimited):
@@ -234,7 +235,10 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
         color <- Kingdom
           .fromKey((ctx.body.body \ "color").asOpt[String].getOrElse("red"))
           .toRight("invalidColor")
-        level <- (ctx.body.body \ "level").asOpt[Int].filter(n => n >= 1 && n <= 5).toRight("invalidLevel")
+        level <- (ctx.body.body \ "level")
+          .asOpt[Int]
+          .filter(n => n >= 1 && n <= lila.xiangqi.GameVariant.ThreeKingdoms.maxBotLevel)
+          .toRight("invalidLevel")
       yield (config, color, level)
       request.fold(
         error => fuccess(BadRequest(jsonError(error))),
@@ -277,12 +281,6 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
         color <- (body \ "color").validateOpt[String].asEither.left.map(_ => "invalidColor")
         side <- color.filterNot(_ == "random").traverse(Kingdom.fromKey(_).toRight("invalidColor"))
         botLevel <- (body \ "botLevel").validateOpt[Int].asEither.left.map(_ => "invalidLevel")
-        rated <- (body \ "rated")
-          .validateOpt[Boolean]
-          .asEither
-          .left
-          .map(_ => "invalidRequest")
-          .map(_.contains(true))
         publicSeek <- (body \ "publicSeek")
           .validateOpt[Boolean]
           .asEither
@@ -293,17 +291,17 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
           .asOpt[Vector[String]]
           .filter(v => v.size == (if publicSeek then 0 else 2 - botLevel.size) && v.forall(_.length <= 30))
           .toRight("chooseTwoDifferentPlayers")
-      yield (config, opponents.map(s => UserId(s.trim.toLowerCase)), botLevel, side, publicSeek, rated)
+      yield (config, opponents.map(s => UserId(s.trim.toLowerCase)), botLevel, side, publicSeek)
       request.fold(
         error => fuccess(BadRequest(jsonError(error))),
-        (config, opponents, botLevel, side, publicSeek, rated) =>
+        (config, opponents, botLevel, side, publicSeek) =>
           def create = feature.challenges
-            .create(me.value, opponents, config, botLevel, side, publicSeek, rated)
-            .map:
+            .create(me.value, opponents, config, botLevel, side, publicSeek)
+            .flatMap:
               case Right(challenge) =>
                 if publicSeek then env.lobby.socket.seeksChanged()
-                Created(challengeJson(challenge))
-              case Left(error) => BadRequest(jsonError(error))
+                challengeJsonFu(challenge).map(Created(_))
+              case Left(error) => fuccess(BadRequest(jsonError(error)))
           if publicSeek then publicMatchmaking(create) else create
       )
   }
@@ -317,56 +315,47 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
           case false => action
 
   def publicOffers = Open:
-    feature.challenges.publicOffers(ctx.userId).map(cs => Ok(Json.toJson(cs.map(challengeJson))).noCache)
+    feature.challenges
+      .publicOffers(ctx.userId)
+      .flatMap: cs =>
+        challengesJson(cs).map(json => Ok(Json.toJson(json)).noCache)
 
   def joinOffer(id: GameId) = AuthOrScopedBody(_.Mobile.Play) { ctx ?=> me ?=>
     actionLimit(me.userId, rateLimited):
       publicMatchmaking:
         feature.challenges
           .join(id, me.userId)
-          .map:
+          .flatMap:
             case Right(c) =>
               env.lobby.socket.seeksChanged()
-              Ok(challengeJson(c))
-            case Left(error) => BadRequest(jsonError(error))
+              challengeJsonFu(c).map(Ok(_))
+            case Left(error) => fuccess(BadRequest(jsonError(error)))
   }
 
   def challenges = AuthOrScoped(_.Mobile.Play) { _ ?=> me ?=>
-    feature.challenges.forUser(me.userId).map(cs => Ok(Json.obj("challenges" -> cs.map(challengeJson))))
+    feature.challenges
+      .forUser(me.userId)
+      .flatMap: cs =>
+        challengesJson(cs).map(json => Ok(Json.obj("challenges" -> json)))
   }
 
   def challengeState(id: GameId) = AuthOrScoped(_.Mobile.Play) { _ ?=> me ?=>
     feature.challenges
       .byId(id)
-      .map:
-        case Some(c) if c.users.contains(me.userId) => Ok(challengeJson(c))
-        case _ => NotFound
+      .flatMap:
+        case Some(c) if c.users.contains(me.userId) => challengeJsonFu(c).map(Ok(_))
+        case _ => fuccess(NotFound)
   }
 
   def answer(id: GameId, accept: Boolean) = AuthOrScopedBody(_.Mobile.Play) { _ ?=> me ?=>
     actionLimit(me.userId, rateLimited):
       feature.challenges
         .answer(id, me.userId, accept)
-        .map:
+        .flatMap:
           case Right(c) =>
             if c.openSeek.contains(true) then env.lobby.socket.seeksChanged()
-            Ok(challengeJson(c))
-          case Left(error) => BadRequest(jsonError(error))
-  }
-
-  def poolJoin = AuthOrScopedBody(_.Mobile.Play) { _ ?=> me ?=>
-    actionLimit(me.userId, rateLimited):
-      env.msg.unreadCount
-        .hasLichessMsg(me.userId)
-        .zip(env.game.gameRepo.playingRealtimeNoAi(me.value))
-        .flatMap:
-          case (true, _) => fuccess(Forbidden(jsonError("readModeratorMessage")))
-          case (_, games) if games.nonEmpty => fuccess(Conflict(jsonError("ongoingGame")))
-          case _ => feature.pool.join(me.value).map(Ok(_))
-  }
-
-  def poolLeave = AuthOrScopedBody(_.Mobile.Play) { _ ?=> me ?=>
-    feature.pool.leave(me.userId).map(Ok(_))
+            challengeJsonFu(c).map(Ok(_))
+          case Left(error) => fuccess(BadRequest(jsonError(error)))
   }
 
   private def configFrom(body: JsValue): Either[String, ClockConfig] =
@@ -415,11 +404,18 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
             .left
             .map(_ => "invalidClock")
 
+  private def challengeJsonFu(c: KingdomChallenge): Fu[JsObject] =
+    env.user.lightUserApi.preloadMany(c.users).dmap(_ => challengeJson(c))
+
+  private def challengesJson(cs: List[KingdomChallenge]): Fu[List[JsObject]] =
+    env.user.lightUserApi.preloadMany(cs.flatMap(_.users).distinct).dmap(_ => cs.map(challengeJson))
+
   private def challengeJson(c: KingdomChallenge): JsObject = Json.obj(
     "id" -> c.id.value,
     "creator" -> c.creator.value,
-    "rated" -> c.intendsRank,
+    "rated" -> false,
     "users" -> c.users.map(_.value),
+    "usernames" -> c.users.map(env.user.lightUserApi.syncFallback(_).name.value),
     "accepted" -> c.accepted.toVector.map(_.value),
     "botLevel" -> c.botLevel,
     "expiresAt" -> c.expiresAt.toEpochMilli,

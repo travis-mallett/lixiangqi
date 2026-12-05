@@ -221,7 +221,6 @@
   <string name="subject">Mowzugy</string>
   <string name="send">Iber</string>
   <string name="incrementInSeconds">Sekunt gatanjy</string>
-  <string name="freeOnlineChess">Tölegsiz onlaýn küşt</string>
   <plurals name="nbRated">
     <item quantity="one">%s reýtingli</item>
     <item quantity="other">%s reýtingli</item>
@@ -288,7 +287,6 @@
   <string name="mustBeInTeam">%s toparyna degişli bolmaly</string>
   <string name="youAreNotInTeam">%s toparynda dälsiňiz</string>
   <string name="backToGame">Oýuna dolan</string>
-  <string name="siteDescription">Mugt onlaýn Küşt serweri. Dury gurşawda küşt oýnaň. Registrasiýa ýok, mahabat ýok, goşundy ýok. Kompýutere garşy ýa-da dostlaryňyza ýa-da çem gelen birine garşy küşt oýnaň.</string>
   <string name="xJoinedTeamY">%1$s %2$s toparyna goşuldy</string>
   <string name="xCreatedTeamY">%1$s %2$s toparyny döretdi</string>
   <string name="averageElo">Ortaça reýting</string>

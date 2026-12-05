@@ -1,18 +1,26 @@
-import { keyToMouseEvent } from '@/keyboard';
-
 import type StudyCtrl from './studyCtrl';
 
 export default function studyKeyboard(ctrl: StudyCtrl) {
   const kbd = window.site.mousetrap;
 
-  keyToMouseEvent('d', 'click', '.study__buttons .comments');
-  keyToMouseEvent('g', 'click', '.study__buttons .glyphs');
+  kbd.bind('d', () => {
+    if (ctrl.relay) {
+      document.querySelector<HTMLElement>('.study__buttons .comments')?.click();
+      return;
+    }
+    if (ctrl.members.canContribute()) ctrl.focusComment();
+  });
+  kbd.bind('g', () => {
+    if (ctrl.relay) {
+      document.querySelector<HTMLElement>('.study__buttons .glyphs')?.click();
+      return;
+    }
+    if (ctrl.members.canContribute()) ctrl.openModal('glyphs');
+  });
 
   kbd.bind('p', ctrl.goToPrevChapter);
   kbd.bind('n', ctrl.goToNextChapter);
 
-  // ! ? !! ?? !? ?! □ ⨀
-  for (let i = 1; i < 9; i++) kbd.bind(i.toString(), () => ctrl.glyphForm.toggleGlyph(i === 8 ? 22 : i));
   // = ∞ ⩲ ⩱ ± ∓ +- -+
   for (let i = 1; i < 9; i++) kbd.bind(`shift+${i}`, () => ctrl.glyphForm.toggleGlyph(i === 1 ? 10 : 11 + i));
   // N ↑↑ ↑ → ⇆ ⊕ =∞ ∆

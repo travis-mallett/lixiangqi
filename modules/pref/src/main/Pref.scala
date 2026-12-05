@@ -67,8 +67,6 @@ case class Pref(
     if appearance.colorScheme == ColorScheme.Light then themeColorLight else themeColorDark
   def coordsClass = Coords.classOf(coords)
 
-  def hasDgt = tags contains Tag.dgt
-
   def animationMillis: Int =
     animation match
       case Animation.NONE => 0
@@ -131,9 +129,6 @@ object Pref:
 
   object BooleanPref:
     val verify = (v: Int) => v == 0 || v == 1
-
-  object Tag:
-    val dgt = "dgt"
 
   object Color:
     val WHITE = 1

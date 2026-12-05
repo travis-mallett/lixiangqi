@@ -137,4 +137,10 @@
   <string name="disableLink">Turn off link</string>
   <string name="adminAddOnly">Only admins can add members</string>
   <string name="welcomeUser">Welcome to our newest member, %s!</string>
+  <string name="distinctPollOptions">Each poll option must be different.</string>
+  <string name="blockedConversation">This conversation is blocked.</string>
+  <string name="botMessagingUnavailable">Bot accounts cannot send or receive messages.</string>
+  <string name="playerNotAcceptingMessages">%s does not accept new messages.</string>
+  <string name="originalUnavailable">The original message is unavailable.</string>
+  <string name="attachmentUnavailable">Attachment unavailable.</string>
 </resources>

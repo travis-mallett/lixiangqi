@@ -2,7 +2,7 @@ import { COLORS } from 'chessops';
 
 import { defined } from 'lib';
 import { throttle } from 'lib/async';
-import { type Simul, setOnGame, isPlayerTurn, plyColor } from 'lib/game';
+import { actionColor, type Simul, setOnGame, isPlayerTurn, plyColor } from 'lib/game';
 import { pubsub } from 'lib/pubsub';
 import { wsSetActivity, wsSign, wsVersion } from 'lib/socket';
 import { domDialog } from 'lib/view';
@@ -147,7 +147,7 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
     send,
     handlers,
     moreTime: throttle(300, () => send('moretime')),
-    outoftime: () => send('flag', ctrl.data.game.player),
+    outoftime: () => send('flag', ctrl.data.correspondence ? actionColor(ctrl.data) : ctrl.data.game.player),
     berserk: throttle(200, () => send('berserk', undefined, { ackable: true })),
     sendLoading(typ: EventsWithoutPayload) {
       ctrl.setLoading(true);

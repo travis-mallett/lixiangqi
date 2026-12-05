@@ -30,6 +30,9 @@ class MsgCardTest extends munit.FunSuite:
     def accepted(c: MsgCard, text: String) =
       Await.result(MsgCard.decode(Some(Json.stringify(Json.toJson(c))), text, Nil), 1.second)
     assertEquals(accepted(card, message.text), Some(card))
+    for labels <- List(List("Red", "Red"), List("Red", "red")) do
+      val duplicate = card.copy(poll = Some(poll.copy(options = labels)))
+      intercept[MsgActionError](accepted(duplicate, (poll.question :: labels).mkString("\n")))
     intercept[MsgActionError](accepted(card.copy(poll = Some(poll.copy(ended = true))), message.text))
     val preview = MsgCard(None, None, Some(MsgPreview("https://signal.org/blog/", "Blog", "News")))
     assertEquals(accepted(preview, "Read (https://signal.org/blog/)."), Some(preview))

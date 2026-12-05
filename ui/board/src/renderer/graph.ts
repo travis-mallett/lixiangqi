@@ -58,6 +58,7 @@ export class GraphBoardView implements BoardView {
     element.dataset.boardDefinition = options.definition.id;
     element.style.setProperty('--board-aspect-ratio', String(this.geometry.width / this.geometry.height));
     element.style.setProperty('--board-image', `var(---board-image-${this.geometry.id})`);
+    element.style.setProperty('--board-texture', `var(---board-texture-${this.geometry.id}, none)`);
     element.style.setProperty(
       '--graph-piece-width',
       `${(100 * this.geometry.pieceSize) / this.geometry.width}%`,

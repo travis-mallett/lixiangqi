@@ -1,15 +1,13 @@
 package lila.threeKingdoms
 
 import scalalib.actor.AsyncActorSequencers
-import lila.rating.ThreeKingdomsRank
-import lila.core.rank.RankDiff
 
 case class MatchUpdated(game: KingdomGame)
 
 final class GameApi(
     repo: GameRepo,
     streams: GameStreams,
-    users: lila.user.UserApi,
+    variantStats: lila.user.VariantStatsApi,
     accounting: GameAccounting
 )(using Executor, Scheduler):
   private val queue = AsyncActorSequencers[GameId](
@@ -42,6 +40,7 @@ final class GameApi(
                   case _ => g.move(user, action, now)
             next match
               case Left(error) => fuccess(Left(error))
+              case Right(updated) if updated.revision == g.revision => fuccess(Right(g))
               case Right(updated) => persist(g, updated).map(Right(_))
 
   private def persist(previous: KingdomGame, next: KingdomGame): Fu[KingdomGame] =
@@ -95,51 +94,15 @@ final class GameApi(
   private def settle(g: KingdomGame): Fu[KingdomGame] =
     if g.settled then fuccess(g)
     else
-      val policy = ThreeKingdomsRank
-      val diffs = if g.rated then
-        policy.settleThree(
-          g.seats.flatMap(_.rank),
-          Kingdom.values.toVector.map(k => g.position.placement(k).get)
-        )
-      else Right(Vector.fill(3)(RankDiff(0)))
-      diffs.fold(
-        fufail,
-        values =>
-          users
-            .byIds(g.userIds)
-            .flatMap: accounts =>
-              val eligible =
-                g.rated && accounts.size == 3 && accounts
-                  .forall(u => u.rankable && !u.lame) && g.events.size >= 2
-              g.seats.zipWithIndex.traverse: (seat, index) =>
-                if !eligible then fuccess(seat)
-                else
-                  users
-                    .updateRankAtomically(seat.userId.get, g.accountTrack, policy.initial): perf =>
-                      policy.applyResult(
-                        perf,
-                        values(index),
-                        g.position.placement(Kingdom.values(index)).contains(1d),
-                        g.position.ending.exists(e => e.draw && e.winners.contains(Kingdom.values(index))),
-                        g.movedAt,
-                        g.id
-                      )
-                    .map: (_, updated) =>
-                      val perf = updated.rank(g.accountTrack).get
-                      seat.copy(rank =
-                        seat.rank.map(
-                          _.copy(diff = perf.settlement(g.id), after = Some(policy.catalog.code(perf.score)))
-                        )
-                      )
-            .flatMap: seats =>
-              val settled = g.copy(seats = seats, settled = true, revision = g.revision + 1)
-              accounting
-                .finish(g)
-                .flatMap(_ => repo.save(g, settled))
-                .flatMap:
-                  case true =>
-                    streams.publish(settled)
-                    lila.common.Bus.pub(MatchUpdated(settled))
-                    fuccess(settled)
-                  case false => repo.byId(g.id).map(_.getOrElse(g))
-      )
+      val settled = g.copy(settled = true, revision = g.revision + 1)
+      for
+        _ <- variantStats.record(g.variantResult)
+        _ <- accounting.finish(g)
+        saved <- repo.save(g, settled)
+        current <-
+          if saved then
+            streams.publish(settled)
+            lila.common.Bus.pub(MatchUpdated(settled))
+            fuccess(settled)
+          else repo.byId(g.id).map(_.getOrElse(g))
+      yield current

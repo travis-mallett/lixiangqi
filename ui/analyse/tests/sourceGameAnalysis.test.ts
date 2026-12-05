@@ -8,7 +8,7 @@ import {
   hasStoredEvaluations,
   matchesSourceGame,
   snapshotSourceGame,
-} from '../src/study/sourceGameAnalysis.ts';
+} from '../src/evalChart/sourceGameAnalysis';
 
 function fixture(): TreeNodeBase[] {
   const root: TreeNodeBase = { id: '', ply: 0, fen: 'root', children: [] };

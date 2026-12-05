@@ -35,14 +35,13 @@ case class Seek(
       .obj(
         "id" -> _id,
         "username" -> user.username,
-        "rank" -> user
-          .rankFor(RankTrackId.from(gameVariant))
-          .publicCode
-          .map(_.value),
+        "rank" -> RankTrackId.from(gameVariant).flatMap(t => user.rankFor(Some(t)).publicCode).map(_.value),
         "variant" -> Json.obj("key" -> (if gameVariant != "xiangqi" then gameVariant
                                         else realVariant.key.value)),
         "perf" -> Json.obj("key" -> gameVariant),
-        "mode" -> Rated(daysPerTurn.isDefined && !user.bot && !user.lame).id
+        "mode" -> Rated(
+          RankTrackId.from(gameVariant).isDefined && daysPerTurn.isDefined && !user.bot && !user.lame
+        ).id
       )
       .add("days" -> daysPerTurn)
 

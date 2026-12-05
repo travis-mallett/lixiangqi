@@ -168,7 +168,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
         url: play.api.mvc.Call,
         nav: FormNavigation
     )(using ctx: Context) =
-      val broadcastEmailContact = a(href := "mailto:broadcast@lixiangqi.org")("broadcast@lixiangqi.org")
+      val broadcastEmailContact = a(href := "mailto:broadcast@lixiangqi.com")("broadcast@lixiangqi.com")
       val lccWarning = for
         round <- nav.round
         upstream <- round.sync.upstream
@@ -580,7 +580,7 @@ Hanna Marie ; Kozul, Zdenko"""),
             form3.group(
               form("info.location"),
               trb.tournamentLocation(),
-              help = frag("""e.g. "Paris, France" or "lixiangqi.org"""").some,
+              help = frag("""e.g. "Paris, France" or "lixiangqi.com"""").some,
               half = true
             )(form3.input(_))
           ),

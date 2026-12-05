@@ -13,6 +13,8 @@ class AttachmentCommitTest extends munit.FunSuite:
   test("a failed publication rolls back its reservation and either Kid participant blocks the commit"):
     assume(sys.env.contains("LIXIANGQI_MEDIA_REPLICA_URI"))
     given Executor = scala.concurrent.ExecutionContext.global
+    val system = org.apache.pekko.actor.ActorSystem("attachment-commit-test")
+    given Scheduler = system.scheduler
     def await[A](f: Fu[A]) = Await.result(f, 30.seconds)
     val driver = new AsyncDriver()
     val dbName = "attachment_test_" + java.util.UUID.randomUUID().toString.replace("-", "")
@@ -28,6 +30,7 @@ class AttachmentCommitTest extends munit.FunSuite:
         "attachments.maxCount" -> 4,
         "attachments.inboxMaxCount" -> 8,
         "attachments.maxBytes" -> 4194304,
+        "attachments.inboxPhotoMaxBytes" -> 10485760,
         "attachments.hourlyUploads" -> 20
       )
     )
@@ -112,6 +115,43 @@ class AttachmentCommitTest extends munit.FunSuite:
       )
       assert(await(records.approvedBytes(await(records.get(id)).get)).isEmpty)
       intercept[SubmissionRejected](await(commit(funit)))
+      val peer = UserId("carol")
+      val direct = Msg("first text", alice, nowInstant, id = "first-direct")
+      val tid = MsgThread.id(alice, peer)
+      val threads = db(CollName("msg_thread"))
+      def directTransaction(f: MsgStore => Funit) =
+        records.transaction(tx => f(MsgStore(tx.collection(messages.name), tx.collection(threads.name))))
+      def post(s: MsgStore) = s.publishDirect(direct, peer, multi = false, muted = false)
+      intercept[SubmissionRejected](
+        await(directTransaction(s => post(s) >> fufail(SubmissionRejected("conflict"))))
+      )
+      assert(!await(messages.exists($id(direct.id))) && !await(threads.exists($id(tid))))
+      await(directTransaction(post))
+      assert(await(messages.exists($id(direct.id) ++ $doc("dispatchTo" -> peer, "deliveryTo" -> peer))))
+      assert(await(threads.exists($id(tid) ++ $doc("notifyId" -> direct.id, "lastMsg.id" -> direct.id))))
+      val next = direct.copy(id = "second-direct", date = direct.date.plusSeconds(1))
+      await(directTransaction(_.hideThread(peer, alice)))
+      await(directTransaction(_.publishDirect(next, peer, multi = false, muted = false)))
+      assert(await(threads.exists($id(tid) ++ $doc("del".$ne(peer), "lastMsg.id" -> next.id))))
+      assert(!await(messages.exists(store.visible(peer, alice) ++ $id(direct.id))))
+      assert(await(messages.exists(store.visible(peer, alice) ++ $id(next.id))))
+      val burst = (1 to 4).toList.map(i => next.copy(id = s"concurrent-$i", date = next.date.plusSeconds(i)))
+      await(burst.traverse(m => directTransaction(_.publishDirect(m, peer, multi = false, muted = false))))
+      assertEquals(await(messages.countSel($inIds(burst.map(_.id)))), burst.size)
+      assert(await(threads.exists($id(tid) ++ $doc("lastMsg.id" -> burst.last.id))))
+      intercept[SubmissionRejected](
+        await(directTransaction(s => s.removeDirectThread(tid) >> fufail(SubmissionRejected("conflict"))))
+      )
+      assert(await(messages.exists($id(next.id))) && await(threads.exists($id(tid))))
+      val racing = next.copy(id = "after-moderation", date = next.date.plusSeconds(20))
+      await(
+        directTransaction(_.removeDirectThread(tid)).zip(
+          directTransaction(_.publishDirect(racing, peer, multi = false, muted = false))
+        )
+      )
+      assertEquals(await(threads.exists($id(tid))), await(messages.exists($id(racing.id))))
+      assert(!await(messages.exists($id(next.id))))
     finally
       await(users.db.drop())
       await(driver.close())
+      await(system.terminate())

@@ -36,7 +36,7 @@ class ManchuSetupTest extends FunSuite:
       "moveTime.firstSeconds" -> "30"
     )
     assert(SetupForm.friend.bind(poolFields).hasErrors)
-    assert(SetupForm.friend.bind(poolFields - "rated").get.copy(rated = chess.Rated.Yes).validRated)
+    assert(!SetupForm.friend.bind(poolFields - "rated").get.copy(rated = chess.Rated.Yes).validRated)
     assert(!config.copy(rated = chess.Rated.Yes).validRated)
     assertEquals(config.gameVariant, GameVariant.Manchu)
     assertEquals(config.effectiveRuleset, Ruleset.Manchu)

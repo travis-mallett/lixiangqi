@@ -23,6 +23,35 @@ $c-slider: $c-setup;
     background: $c-bg-zebra;
   }
 
+  .variant.label-select {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    > .variant-picker {
+      grid-column: 2;
+    }
+
+    .setup-rated {
+      display: flex;
+      align-items: center;
+      gap: 0.4em;
+      color: $c-font;
+      white-space: nowrap;
+    }
+
+    @media (max-width: at-most(500px)) {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      > label:first-child {
+        grid-column: 1 / -1;
+      }
+
+      > .variant-picker {
+        grid-column: 1;
+      }
+    }
+  }
+
   .advanced-settings {
     @extend %box-radius;
 

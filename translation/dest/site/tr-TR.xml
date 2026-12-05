@@ -338,7 +338,7 @@
   <string name="subject">Konu</string>
   <string name="send">Gönder</string>
   <string name="incrementInSeconds">Hamle başına eklenen saniye</string>
-  <string name="freeOnlineChess">Ücretsiz Çevrimiçi Satranç</string>
+  <string name="playXiangqiOnline">Ücretsiz çevrim içi Xiangqi (Çin satrancı) oyna</string>
   <plurals name="nbRated">
     <item quantity="one">%s puanlı</item>
     <item quantity="other">%s dereceli</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">%s adlı takımda olmalısınız</string>
   <string name="youAreNotInTeam">%s takımının üyesi değilsiniz</string>
   <string name="backToGame">Oyuna dön</string>
-  <string name="siteDescription">Bedava çevrimiçi satranç sunucusu. Sade bir arayüzde satranç oynayın. Kayda gerek yok, reklam yok, eklenti yok. Bilgisayara karşı, arkadaşlarınızla veya rastgele bir rakiple satranç oynayın.</string>
+  <string name="playXiangqiOnlineDescription">Arkadaşlarınla veya bilgisayara karşı Xiangqi oyna. Çin satrancı problemleri çöz, ustaların oyunlarını incele ve Pikafish ile konumları analiz et.</string>
   <string name="xJoinedTeamY">%1$s, %2$s takımına katıldı</string>
   <string name="xCreatedTeamY">%1$s, %2$s takımını kurdu</string>
   <string name="startedStreaming">bir yayın başlattı</string>

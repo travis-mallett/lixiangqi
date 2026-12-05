@@ -363,7 +363,7 @@ final class TourFields(tourForm: TournamentForm)(form: Form[?], tour: Option[Tou
     form3.group(form.prefix("gameVariant"), trans.site.variant(), half = true)(
       form3.select(
         _,
-        lila.xiangqi.GameVariant.values.toList.map(v => v.key -> lila.core.i18n.I18nKey(v.nameKey).txt()),
+        lila.xiangqi.VariantPolicy.main.map(v => v.key -> lila.core.i18n.I18nKey(v.nameKey).txt()),
         disabled = gameSettingsLocked
       )
     )(

@@ -5,7 +5,14 @@ $buttons-height: 2.5rem;
 }
 
 #{$move-tag} {
-  @extend %san, %zen;
+  @extend %move-notation, %zen;
+
+  draw {
+    @extend %roboto;
+
+    margin-inline-start: 1ch;
+    font-weight: normal;
+  }
 }
 
 #{$rmoves-tag} {

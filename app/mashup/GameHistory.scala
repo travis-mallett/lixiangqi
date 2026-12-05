@@ -37,7 +37,6 @@ final class GameHistory(
   private val combined = Set(
     GameFilter.all,
     GameFilter.threeKingdoms,
-    GameFilter.ranked,
     GameFilter.win,
     GameFilter.loss,
     GameFilter.draw,
@@ -73,7 +72,6 @@ final class GameHistory(
       val kingdomQuery = kingdoms.historySelector(user.id, filter.name, Some(other))
       val nativeQuery = filter match
         case GameFilter.all => Query.started(user.id)
-        case GameFilter.ranked => Query.ranked(user.id)
         case GameFilter.win => Query.win(user.id)
         case GameFilter.loss => Query.loss(user.id)
         case GameFilter.draw => Query.draw(user.id)

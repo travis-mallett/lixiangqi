@@ -13,15 +13,14 @@ import renderClocks from '@/view/clocks';
 import { renderMaterialDiffs } from '@/view/materialDiffs';
 import { playerFedFlag } from '@/view/util';
 
+import { looksLikeNativeGame, tagsToMap } from '../pgn/tagsForm';
 import type { StudyPlayers, StudyPlayer, StatusStr, TagMap } from './interfaces';
 import { playerColoredResult } from './relay/customScoreStatus';
 import type { RelayRound } from './relay/interfaces';
 import { playerId } from './relay/playerId';
 import RelayPlayers, { directoryPageLinkAttrs, playerPhotoOrFallback } from './relay/relayPlayers';
 import RelayTeamLeaderboard from './relay/relayTeamLeaderboard';
-import { looksLikeNativeGame } from './studyChapters';
 import type { StudyCtrl } from './studyDeps';
-import { tagsToMap } from './studyTags';
 import { resultTag } from './studyView';
 
 export default function (ctrl: AnalyseCtrl): VNode[] | undefined {

@@ -16,13 +16,21 @@ export const aiSide = (ctrl: SetupController) => {
           props: { checked: color() === 'white' },
           on: { change: () => color('white') },
         }),
-        h('label', { attrs: { for: 'ai-color-white', 'data-side': 'white' } }, i18n.site.white),
+        h(
+          'label',
+          { attrs: { for: 'ai-color-white', 'data-side': 'white' } },
+          ctrl.gameVariant() === 'janggi' ? i18n.site.janggiCho : i18n.site.white,
+        ),
         h('input#ai-color-black', {
           attrs: { name: 'color', type: 'radio', value: 'black' },
           props: { checked: color() === 'black' },
           on: { change: () => color('black') },
         }),
-        h('label', { attrs: { for: 'ai-color-black', 'data-side': 'black' } }, i18n.site.black),
+        h(
+          'label',
+          { attrs: { for: 'ai-color-black', 'data-side': 'black' } },
+          ctrl.gameVariant() === 'janggi' ? i18n.site.janggiHan : i18n.site.black,
+        ),
       ]),
       h('div.ai-side__random', [
         h('input#ai-color-random', {

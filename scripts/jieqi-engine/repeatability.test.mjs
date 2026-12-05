@@ -112,11 +112,11 @@ test('jqe respects restricted legal moves even at a one-node budget', async () =
 test('AB-JChess preserves the release network and native benchmark signature', async () => {
   const { default: createEngine } = await import('../../public/jieqi-engine/abjchess/abjchess.js');
   const network = await readFile(
-    new URL('../../public/jieqi-engine/abjchess/abjchess-20261030.nnue', import.meta.url),
+    new URL('../../public/jieqi-engine/abjchess/abjchess-20261127.nnue', import.meta.url),
   );
   assert.equal(
     createHash('sha256').update(network).digest('hex'),
-    'fdb6245b868bb204cf2b64fc4f8440d7a1e22b73abdd2a13dce180b65b01619e',
+    '26f4fc895f20f2fd76a0965118782298246fbe0ba70b996badb1b58cffeb6040',
   );
   const output = [];
   const engine = await createEngine({
@@ -124,11 +124,14 @@ test('AB-JChess preserves the release network and native benchmark signature', a
     printErr: line => output.push(line),
   });
   try {
-    engine.FS.writeFile('/abjchess-20261030.nnue', network);
+    engine.FS.writeFile('/abjchess-20261127.nnue', network);
     assert.equal(engine.cwrap('abjchess_initialize', 'number', [])(), 1);
-    engine.cwrap('abjchess_command', null, ['string'])('bench');
+    const command = engine.cwrap('abjchess_command', null, ['string']);
+    command('uci');
+    assert.ok(output.includes('id name AB JChess 2'));
+    command('bench');
     assert.ok(
-      output.some(line => /Nodes searched:\s+43125/.test(line)),
+      output.some(line => /Nodes searched:\s+38074/.test(line)),
       output.join('\n'),
     );
   } finally {

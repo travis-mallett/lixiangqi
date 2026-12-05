@@ -2,10 +2,13 @@ package lila.xiangqi.adjudication
 
 import lila.xiangqi.Xiangqi.*
 
-/** Fairy-Stockfish repetition and no-progress endings shared by Mini Xiangqi and Manchu+. */
+/** Repetition and quiet-move adjudication for open-board variants. */
 abstract class RepetitionRules extends AdjudicationPolicy:
+  protected def repetitionReason = "repetition"
+  protected def quietReason = "no-progress"
+
   def initial(state: State): State =
-    if !state.ended && state.fen.split(' ')(4).toInt >= 100 then finish(state, None, "no-progress")
+    if !state.ended && state.fen.split(' ')(4).toInt >= 100 then finish(state, None, quietReason)
     else state
 
   def afterMove(game: Game, move: MoveResult): State =
@@ -21,8 +24,8 @@ abstract class RepetitionRules extends AdjudicationPolicy:
           val turns = cycle.filter(_.turn == !side)
           turns.nonEmpty && turns.forall(_.check)
         val winner = if checking.length == 1 then Some(!checking.head) else None
-        finish(state, winner, if winner.isDefined then "perpetual-check" else "repetition")
-      else if state.fen.split(' ')(4).toInt >= 100 then finish(state, None, "no-progress")
+        finish(state, winner, if winner.isDefined then "perpetual-check" else repetitionReason)
+      else if state.fen.split(' ')(4).toInt >= 100 then finish(state, None, quietReason)
       else state
 
   private def finish(state: State, winner: Option[Side], reason: String): State =

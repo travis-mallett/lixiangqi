@@ -21,6 +21,19 @@ final private class MsgNotify(
 
   def onPost(threadId: MsgThread.Id): Unit = schedule(threadId)
 
+  def recoverPending(): Funit = colls.dispatchIndexes >> colls.thread
+    .find($doc("notifyAt".$lte(nowInstant)), Some($id(true)))
+    .cursor[Bdoc]()
+    .list(100)
+    .flatMap(
+      _.flatMap(_.string("_id")).sequentiallyVoid(id =>
+        doNotify(MsgThread.Id(id))
+          .recover { case scala.util.control.NonFatal(e) =>
+            logger.error("Direct message alert retry failed", e)
+          }
+      )
+    )
+
   private val pendingGroups = scalalib.ConcurrentMap[(String, UserId, Boolean), Cancellable](256)
 
   def onGroupPost(id: String, message: Msg, recipients: List[UserId]): Unit =
@@ -74,7 +87,22 @@ final private class MsgNotify(
                             room.string("name"),
                             Some(message.id)
                           )
-                        )
+                        ) >> (colls.group
+                          .exists($id(id) ++ $doc("users" -> recipient, "hidden".$ne(recipient))) >>&
+                          colls.msg.exists(
+                            $id(message.id) ++ $doc(
+                              "text" -> current.text,
+                              "del".$ne(recipient),
+                              "deletedAt".$exists(false),
+                              s"reads.$recipient".$exists(false)
+                            )
+                          )).flatMap: valid =>
+                          (!valid).so(
+                            notifyApi.remove(
+                              recipient,
+                              $doc("content.thread" -> id, "content.messageId" -> message.id)
+                            )
+                          )
                       )
                     yield ()
           }
@@ -94,42 +122,64 @@ final private class MsgNotify(
       .void
 
   def onContentChange(recipient: UserId, old: Msg): Funit =
-    // Notifications contain only an excerpt, so use that exact excerpt to remove
-    // stale copies without cancelling a newer message's pending notification.
     notifyApi.remove(
       recipient,
       $doc(
         "content.type" -> "privateMessage",
         "content.user" -> old.user,
         "content.thread".$exists(false),
-        "content.text" -> shorten(old.text, 40)
+        "content.messageId" -> old.id
       )
     )
 
-  def deleteAllBy(threads: List[MsgThread], user: User): Funit =
-    threads.sequentiallyVoid { thread =>
-      cancel(thread.id)
-      notifyApi.remove(thread.other(user.id), $doc("content.user" -> user.id)).void
-    }
+  def removeMissingAlerts(user: UserId): Funit = notifyApi.removeMissingMessageAlerts(user, colls.msg)
+
+  def onThreadRemoval(thread: MsgThread): Unit =
+    // A later send can already have recreated the conversation. Refresh from its current snapshot.
+    thread.users.foreach: viewer =>
+      lila.common.Bus.pub(
+        lila.core.socket.SendTo(
+          viewer,
+          lila.core.socket
+            .makeMessage("msgInbox", play.api.libs.json.Json.obj("user" -> thread.other(viewer).value))
+        )
+      )
 
   private def schedule(threadId: MsgThread.Id): Unit = delayed.compute(threadId): canc =>
     canc.foreach(_.cancel())
     scheduler
       .scheduleOnce(delay):
         delayed.remove(threadId)
-        doNotify(threadId)
+        doNotify(threadId).failed.foreach(e => logger.error("Direct message alert dispatch failed", e))
       .some
 
-  private def cancel(threadId: MsgThread.Id): Boolean =
-    delayed.remove(threadId).map(_.cancel()).isDefined
-
   private def doNotify(threadId: MsgThread.Id): Funit =
-    colls.thread.byId[MsgThread](threadId.value).flatMapz { thread =>
-      val msg = thread.lastMsg
-      (!msg.read && !msg.deleted && !thread.delBy(thread.other(msg.user))).so:
-        val notification = NotificationContent.PrivateMessage(msg.user, text = shorten(msg.text, 40))
-        val recipient = thread.other(msg.user)
-        organization
-          .muted(recipient, msg.user.value)
-          .flatMap(muted => (!muted).so(notifyApi.notifyOne(recipient, notification)))
-    }
+    colls.thread
+      .findAndUpdateSimplified[Bdoc](
+        $id(threadId) ++ $doc("notifyAt".$lte(nowInstant)),
+        $set("notifyAt" -> nowInstant.plusSeconds(60))
+      )
+      .flatMapz { row =>
+        val thread = BsonHandlers.threadHandler.read(row)
+        val msg = thread.lastMsg
+        val pending = row.string("notifyId")
+        val deliver = (pending.nonEmpty && pending == msg.id && !msg.read && !msg.deleted && !thread.delBy(
+          thread.other(msg.user)
+        )).so:
+          val notification =
+            NotificationContent.PrivateMessage(msg.user, text = shorten(msg.text, 40), messageId = msg.id)
+          val recipient = thread.other(msg.user)
+          organization
+            .muted(recipient, msg.user.value)
+            .flatMap(muted => (!muted).so(notifyApi.notifyOne(recipient, notification)))
+        deliver >> colls.thread.update
+          .one($id(threadId) ++ $doc("notifyId" -> pending), $unset("notifyId", "notifyAt"))
+          .flatMap: result =>
+            (result.n == 0).so:
+              pending.so: id =>
+                colls.msg
+                  .exists($id(id))
+                  .flatMap(exists =>
+                    (!exists).so(notifyApi.remove(thread.other(msg.user), $doc("content.messageId" -> id)))
+                  )
+      }

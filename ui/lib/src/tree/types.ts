@@ -8,6 +8,7 @@ export type TreeNodeId = string;
 export type TreePath = string;
 
 interface ClientEvalBase extends EvalScore {
+  engine?: string;
   bestmove?: Uci;
   ponder?: Uci;
   fen: FEN;
@@ -27,10 +28,13 @@ export type ClientEval = CloudEval | LocalEval;
 
 export interface ServerEval extends EvalScore {
   best?: Uci | '(none)';
-  fen: FEN;
-  knodes: number;
-  depth: number;
-  pvs: PvDataServer[];
+  fen?: FEN;
+  knodes?: number;
+  depth?: number;
+  engine?: string;
+  nodes?: number;
+  variation?: string[];
+  pvs?: PvDataServer[];
 }
 
 export interface PvDataServer extends EvalScore {
@@ -56,15 +60,6 @@ export interface TreeNodeBase {
   glyphs?: Glyph[];
   clock?: Clock;
   elapsed?: Clock;
-  evaluation?: {
-    cp?: number;
-    mate?: number;
-    depth?: number;
-    engine?: string;
-    nodes?: number;
-    best?: string;
-    variation?: string[];
-  };
   parentClock?: Clock;
   clockTrust?: boolean;
   forceVariation?: boolean;

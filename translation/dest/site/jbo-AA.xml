@@ -236,7 +236,6 @@
   <string name="subject">selsnu</string>
   <string name="send">mrilu</string>
   <string name="incrementInSeconds">snidu se jmina</string>
-  <string name="freeOnlineChess">kibro caxmati co nonsedi</string>
   <plurals name="nbRated">
     <item quantity="other">nilcre %s lo co\'e</item>
   </plurals>
@@ -285,7 +284,6 @@
   <string name="mustBeInTeam">.i sarcu fa lo nu cmima la\'o zoi. %s .zoi noi bende</string>
   <string name="youAreNotInTeam">.i do na cmima la\'o zoi. %s .zoi noi bende</string>
   <string name="backToGame">xruti tu\'a lo nunjvi</string>
-  <string name="siteDescription">zifre je kibro ke caxmati seltcana .i .e\'e kelci la caxmati do\'e lo sampu krati .i na japtcu .i na viska lo gubnoi .i na nitcu lo kibykla se jmina .i .e\'e jvikei lo skami .a lo pendo .a lo jai cunso</string>
   <string name="xJoinedTeamY">la\'o gy.%1$s.gy. cmibi\'o la\'o gy.%2$s.gy</string>
   <string name="xCreatedTeamY">la\'o gy.%1$s.gy. cfagau la\'o gy.%2$s.gy. noi bende</string>
   <string name="xStartedStreaming">la\'o my. %s my. cfagau lozu\'o strimgau</string>

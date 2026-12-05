@@ -22,6 +22,22 @@ export function addWindowHandlers() {
 }
 
 export function addDomHandlers() {
+  const useImageFallback = (img: HTMLImageElement) => {
+    const fallback = img.dataset.imageFallback;
+    if (!fallback) return;
+    delete img.dataset.imageFallback;
+    img.src = fallback;
+  };
+  document.addEventListener(
+    'error',
+    e => {
+      if (e.target instanceof HTMLImageElement) useImageFallback(e.target);
+    },
+    true,
+  );
+  document.querySelectorAll<HTMLImageElement>('img[data-image-fallback]').forEach(img => {
+    if (img.complete && !img.naturalWidth) useImageFallback(img);
+  });
   topBar();
   menuKeyboardInteractions();
 

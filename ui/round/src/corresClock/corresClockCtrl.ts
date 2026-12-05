@@ -1,4 +1,4 @@
-import { playable } from 'lib/game';
+import { actionColor, playable } from 'lib/game';
 
 import type RoundController from '../ctrl';
 
@@ -39,7 +39,7 @@ export class CorresClockController {
     this.update(data.white, data.black);
     this.ticker = setInterval(() => {
       if (root.corresClock !== this || !playable(root.data)) return clearInterval(this.ticker);
-      this.tick(root.data.game.player);
+      this.tick(actionColor(root.data));
       root.redraw();
     }, 1000);
   }

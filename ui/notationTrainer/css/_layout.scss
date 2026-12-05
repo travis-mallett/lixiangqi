@@ -17,7 +17,9 @@
 }
 
 #main-wrap {
-  ---main-max-width: calc((100vh - #{$site-header-outer-height} - 2rem) * 9 / 10);
+  ---main-max-width: calc(
+    (#{$uniboard-viewport-height} - #{$site-header-outer-height} - 2rem) * #{$uniboard-aspect-ratio}
+  );
 
   @include mq-at-least-col2 {
     ---main-max-width: auto;
@@ -40,7 +42,7 @@
   .main-board {
     grid-area: board;
     width: 100%;
-    max-height: calc(100vh - #{$site-header-outer-height} - 2rem);
+    max-height: calc(#{$uniboard-viewport-height} - #{$site-header-outer-height} - 2rem);
   }
 
   .table {
@@ -59,7 +61,10 @@
 
   @include mq-at-least-col2 {
     grid-template-columns:
-      min(var(---col2-uniboard-width), calc((100vh - #{$site-header-outer-height} - 2rem) * 9 / 10))
+      min(
+        var(---col2-uniboard-width),
+        calc((#{$uniboard-viewport-height} - #{$site-header-outer-height} - 2rem) * #{$uniboard-aspect-ratio})
+      )
       $block-gap $col2-uniboard-table;
     grid-template-rows: fit-content(0);
     grid-template-areas:
@@ -77,7 +82,10 @@
       'side . answer   . .';
     grid-template-columns:
       $col3-uniboard-side $block-gap
-      min(var(---col3-uniboard-width), calc((100vh - #{$site-header-outer-height} - 2rem) * 9 / 10))
+      min(
+        var(---col3-uniboard-width),
+        calc((#{$uniboard-viewport-height} - #{$site-header-outer-height} - 2rem) * #{$uniboard-aspect-ratio})
+      )
       $block-gap $col3-uniboard-table;
   }
 }

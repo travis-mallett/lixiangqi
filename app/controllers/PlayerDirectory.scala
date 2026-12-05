@@ -38,6 +38,12 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
                     views.xiangqi.databasePlayer(
                       env.fishnet.explorerEndpoint,
                       player.id.value,
+                      lila.app.mashup.CatalogRecord(
+                        player.displayName.value,
+                        player.stats.games,
+                        None,
+                        player.stats.lastPlayedAt
+                      ),
                       Some(views.playerDirectory.player.profile(player, isFollowing, user)),
                       Some(player.displayName.value),
                       Some(playerUrl(player))

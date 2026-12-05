@@ -57,20 +57,20 @@
       font-size: 0.9em;
     }
 
-    icon {
-      font-size: 0.75em;
+    > icon {
+      font-size: 0.85em;
       opacity: 0.2;
       color: $c-font-dim;
 
       @include transition;
     }
 
-    &:hover icon {
+    &:hover > icon {
       color: $c-link;
       opacity: 0.7;
     }
 
-    &.active icon {
+    &.active > icon {
       display: none;
     }
 
@@ -133,23 +133,10 @@
     font-size: 1.2em;
   }
 
-  @include mq-topnav-hidden {
-    a {
-      padding: 0.3em;
-    }
-
-    a > icon,
-    h3,
-    hr,
-    rating .rp,
-    rating span {
-      display: none;
-    }
-  }
-
   @include mq-subnav-top {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9ch, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
 
     hr,
     .rank {

@@ -22,10 +22,10 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
     case None =>
       div(cls := "auth__brand")(
         span(cls := "auth__brand__logo", aria.hidden := "true"),
-        span(cls := "auth__brand__name")("lixiangqi.org")
+        span(cls := "auth__brand__name")("lixiangqi")
       )
     case Some(c) =>
-      frag(customLogo(c), h2(cls := "oauth__connection__to-lichess")("Connect to lixiangqi.org"))
+      frag(customLogo(c), h2(cls := "oauth__connection__to-lichess")("Connect to lixiangqi"))
 
   def customLogo(c: AuthCustomUi) =
     div(cls := "oauth__connection")(
@@ -37,7 +37,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
       div(cls := "oauth__connection__between"):
         iconTag(Icon.Checkmark)(cls := "oauth__connection__check")
       ,
-      lila.web.ui.bits.logo
+      lila.ui.bits.logo
     )
 
   def entry(using ctx: Context, referrer: Option[ValidReferrer]) =

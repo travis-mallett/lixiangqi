@@ -338,7 +338,7 @@
   <string name="subject">Oggetto</string>
   <string name="send">Invia</string>
   <string name="incrementInSeconds">Incremento in secondi</string>
-  <string name="freeOnlineChess">Scacchi Online Gratis</string>
+  <string name="playXiangqiOnline">Gioca gratis a xiangqi (scacchi cinesi) online</string>
   <plurals name="nbRated">
     <item quantity="one">%s classificata</item>
     <item quantity="other">%s classificate</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">È necessario essere membri del gruppo %s</string>
   <string name="youAreNotInTeam">Non sei nel team %s</string>
   <string name="backToGame">Torna alla partita</string>
-  <string name="siteDescription">Scacchi online gratis. Gioca subito a scacchi con un\'interfaccia semplice. Niente registrazioni, annunci, plug-in. Gioca a scacchi contro computer, amici o avversari casuali.</string>
+  <string name="playXiangqiOnlineDescription">Gioca a xiangqi contro gli amici o il computer. Risolvi problemi di scacchi cinesi, studia le partite dei maestri e analizza le posizioni con Pikafish.</string>
   <string name="xJoinedTeamY">%1$s si è unito al gruppo %2$s</string>
   <string name="xCreatedTeamY">%1$s ha creato il gruppo %2$s</string>
   <string name="startedStreaming">ha iniziato una trasmissione</string>

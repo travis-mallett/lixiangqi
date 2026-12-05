@@ -68,7 +68,7 @@ export function boot() {
 
     serviceWorker();
 
-    console.info('Lichess is open source! See https://lixiangqi.org/source');
+    console.info('Lichess is open source! See https://lixiangqi.com/source');
 
     // if not already connected by a ui module, setup default connection
     eventuallySetupDefaultConnection();
@@ -129,5 +129,5 @@ export function boot() {
 
 function mirrorCheck() {
   const mirrors: string[] = ['orbitofavatars.com', 'bealive.fit'];
-  if (mirrors.includes(location.host)) location.href = 'https://lixiangqi.org' + location.pathname;
+  if (mirrors.includes(location.host)) location.href = 'https://lixiangqi.com' + location.pathname;
 }

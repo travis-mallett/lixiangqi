@@ -3,7 +3,7 @@ import { boardAssets, boardSoundPath, primaryBoardEffect, type BoardEffect } fro
 import { requestIdleCallbackSafe } from 'lib';
 import { throttle } from 'lib/async';
 import { isIos } from 'lib/device';
-import { speakable } from 'lib/game/sanWriter';
+import { speakable } from 'lib/game/speakable';
 import { storage } from 'lib/storage';
 import { trafficBoundary, trafficMusicPlaying, trackTraffic } from 'lib/traffic';
 
@@ -15,6 +15,47 @@ type Path = string;
 const CHECKMATE_EFFECT_NAME = 'checkmateAnimationEffect';
 const CHECKMATE_EFFECT_PATH = boardAssets.sounds.checkmateEffect.path;
 const CHECKMATE_EFFECT_VOLUME = boardAssets.sounds.checkmateEffect.volume;
+
+export const JUNGLE_SOUND_FILES: Record<string, readonly string[]> = {
+  'jungle-rat': ['jungle/rat-select.mp3'],
+  'jungle-cat': ['jungle/cat-select-1.mp3', 'jungle/cat-select-2.mp3'],
+  'jungle-dog': ['jungle/dog-select.mp3'],
+  'jungle-wolf': ['jungle/wolf-select.mp3'],
+  'jungle-leopard': ['jungle/leopard.mp3'],
+  'jungle-tiger': ['jungle/tiger-select.mp3'],
+  'jungle-lion': ['jungle/lion.mp3'],
+  'jungle-elephant': ['jungle/elephant-select.mp3'],
+  'jungle-rat-capture': ['jungle/rat-capture.mp3'],
+  'jungle-cat-capture': ['jungle/cat-capture.mp3'],
+  'jungle-dog-capture': ['jungle/dog-capture.mp3'],
+  'jungle-wolf-capture': ['jungle/wolf-capture.mp3'],
+  'jungle-leopard-capture': ['jungle/leopard.mp3'],
+  'jungle-tiger-capture': ['jungle/tiger-capture.mp3'],
+  'jungle-lion-capture': ['jungle/lion.mp3'],
+  'jungle-elephant-capture': ['jungle/elephant-capture.mp3'],
+  'jungle-move': ['jungle/move.mp3'],
+  'jungle-capture': ['jungle/capture.mp3'],
+  'jungle-water-enter': ['jungle/water-enter.mp3'],
+  'jungle-water-swim': ['jungle/water-swim.mp3'],
+  'jungle-water-exit': ['jungle/water-exit.mp3'],
+  'jungle-jump': ['jungle/jump.mp3'],
+  'jungle-net': ['jungle/net.wav'],
+  'jungle-den-lose': ['jungle/den-impact.mp3'],
+  'jungle-den-koto': ['jungle/den-koto.mp3'],
+  'jungle-den-impact': ['jungle/den-impact.mp3'],
+};
+
+const JUNGLE_CORE_FILES = [
+  'jungle/move.mp3',
+  'jungle/capture.mp3',
+  'jungle/water-enter.mp3',
+  'jungle/water-swim.mp3',
+  'jungle/water-exit.mp3',
+  'jungle/jump.mp3',
+  'jungle/net.wav',
+  'jungle/den-impact.mp3',
+  'jungle/den-koto.mp3',
+];
 
 class SoundService implements SoundI {
   ctx?: AudioContext;
@@ -100,6 +141,14 @@ class SoundService implements SoundI {
 
   resolvePath(name: Name): string | undefined {
     if (!this.effectsEnabled()) return;
+    const jungleFiles = JUNGLE_SOUND_FILES[name];
+    if (jungleFiles) {
+      const file =
+        jungleFiles.length === 1
+          ? jungleFiles[0]
+          : jungleFiles[Math.floor(Math.random() * jungleFiles.length)];
+      return this.url(file);
+    }
     const path = boardSoundPath(name, this.soundSet);
     return path
       ? site.asset.url(path)
@@ -112,11 +161,24 @@ class SoundService implements SoundI {
 
   async play(name: Name, volume = 1): Promise<void> {
     if (name === 'checkmate') return this.playCheckmate(volume);
+    if (name === 'jungle-den-win') return this.playJungleDenWin(volume);
     if (!this.effectsEnabled()) return;
     if (name === 'newChatMessage' && !this.isChatNotificationsEnabled()) return;
     if ((name === 'capture' || name === 'check') && !this.isVoiceSoundEnabled()) return;
     const sound = await this.load(name);
     if (sound && (await this.resumeWithTest())) await sound.play(this.getVolume() * volume);
+  }
+
+  async playSimultaneous(names: readonly Name[], volume = 1): Promise<void> {
+    if (!this.effectsEnabled() || !names.length) return;
+    const loaded = await Promise.all(names.map(name => this.load(name).catch(() => undefined)));
+    if (!(await this.resumeWithTest())) return;
+    const outputVolume = this.getVolume() * volume;
+    await Promise.allSettled(loaded.flatMap(sound => (sound ? [sound.play(outputVolume)] : [])));
+  }
+
+  private playJungleDenWin(volume: number): Promise<void> {
+    return this.playSimultaneous(['jungle-den-koto', 'jungle-den-impact'], volume);
   }
 
   private async playCheckmate(volume: number): Promise<void> {
@@ -316,6 +378,20 @@ class SoundService implements SoundI {
       for (const name of ['capture', 'check', 'checkmate']) preload(name);
     }
     preload(CHECKMATE_EFFECT_NAME, site.asset.url(CHECKMATE_EFFECT_PATH));
+  }
+
+  preloadJungleSounds(animalCalls = false) {
+    if (!this.effectsEnabled()) return;
+    const files = new Set(JUNGLE_CORE_FILES);
+    if (animalCalls) {
+      for (const entries of Object.values(JUNGLE_SOUND_FILES)) {
+        for (const file of entries) files.add(file);
+      }
+    }
+    requestIdleCallbackSafe(() => {
+      if (!this.effectsEnabled()) return;
+      for (const file of files) void this.load(file, this.url(file)).catch(() => {});
+    });
   }
 
   async resumeWithTest(): Promise<boolean> {

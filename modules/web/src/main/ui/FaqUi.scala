@@ -27,7 +27,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
   def apply(using Context) =
     sitePages
       .SitePage(
-        title = "Frequently Asked Questions",
+        title = trf.frequentlyAskedQuestions.txt(),
         active = "faq"
       )
       .css("bits.faq"):
@@ -37,14 +37,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
           question(
             "janggi",
             trf.willJanggiBeIncluded.txt(),
-            p(
-              trf.janggiNotPlanned(
-                a(href := "https://www.pychess.org/variants/janggi")("PyChess"),
-                a(
-                  href := "/@/ChineseChessOutLoud/blog/is-janggi-korean-chess-coming-to-lixiangqi-not-anytime-soon-heres-why/nZliOV3S"
-                )(trf.janggiReadWhy())
-              )
-            )
+            p(a(href := "/variants#janggi")(trans.site.janggi()), " — ", trans.site.janggiDescription())
           ),
           question(
             "name",

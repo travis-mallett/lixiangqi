@@ -1,4 +1,5 @@
 package controllers
+package videoAdmin
 
 import play.api.data.Form
 import play.api.data.Forms.*

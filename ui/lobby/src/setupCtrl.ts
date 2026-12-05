@@ -1,7 +1,7 @@
 import { type Prop, propWithEffect } from 'lib';
 import { debounce } from 'lib/async';
 import { boardDefinitionForFen } from 'lib/board';
-import { aiCustomLevel, aiCustomLevelIndex } from 'lib/game';
+import { aiCustomLevel, aiCustomLevelIndex } from 'lib/game/aiLevel';
 import { guestAiProgress, highestBeatenAiLevel, nextAiLevel } from 'lib/game/aiProgress';
 import type { ColorChoice, ColorProp } from 'lib/setup/color';
 import {
@@ -9,6 +9,7 @@ import {
   timeControlFromStoredValues,
   timeModes,
   type TimeControl,
+  type TimeMode,
 } from 'lib/setup/timeControl';
 import { storedJsonProp } from 'lib/storage';
 import { usernamePattern } from 'lib/username';
@@ -35,7 +36,7 @@ export default class SetupController {
   rated = false;
   ratedPool = () =>
     this.gameType === 'friend' &&
-    this.root.me &&
+    !this.isCatalogue() &&
     this.variant() !== 'fromPosition' &&
     !this.forced?.timeMode &&
     !this.forced?.color
@@ -44,18 +45,18 @@ export default class SetupController {
 
   canRateCorrespondence = () =>
     !!this.root.me &&
+    !this.isCatalogue() &&
     (this.gameType === 'hook' || this.gameType === 'friend') &&
     this.timeControl.mode() === 'correspondence' &&
     this.variant() !== 'fromPosition';
 
-  ratedCorrespondence = () =>
-    this.canRateCorrespondence() && !(this.isThreeKingdoms() && this.kingdomFriendBot());
+  ratedCorrespondence = () => this.canRateCorrespondence();
 
   selectedRatedPool = () =>
     this.rated && this.timeControl.mode() !== 'correspondence' ? this.ratedPool() : undefined;
 
   setRated = (rated: boolean) => {
-    this.rated = rated && !!this.ratedPool();
+    this.rated = rated && !!this.root.me && !!this.ratedPool();
     if (this.rated) this.kingdomFriendBot(false);
     this.root.redraw();
   };
@@ -121,15 +122,18 @@ export default class SetupController {
     this.fen = propWithEffect(forceOptions?.fen || storeProps.fen, this.onDropdownChange);
     const canChangeTimeMode = !!this.root.me || this.gameType !== 'hook';
     const requestedTimeMode =
-      this.gameType === 'hook' && this.isThreeKingdoms()
-        ? 'correspondence'
-        : forceOptions?.timeMode ||
-          (this.gameType === 'ai' && storeProps.aiTimeControls !== true ? 'unlimited' : storeProps.timeMode);
+      forceOptions?.timeMode ||
+      (this.gameType === 'ai' && storeProps.aiTimeControls !== true ? 'unlimited' : storeProps.timeMode);
+    const allowedTimeModes: TimeMode[] = forceOptions?.timeMode
+      ? [forceOptions.timeMode]
+      : canChangeTimeMode
+        ? allTimeModeKeys
+        : ['realTime'];
     this.aiTimeControls = this.gameType === 'ai' && requestedTimeMode !== 'unlimited';
     this.aiTimedMode = requestedTimeMode === 'correspondence' ? 'correspondence' : 'realTime';
     this.timeControl = timeControlFromStoredValues(
       propWithEffect(requestedTimeMode, this.onDropdownChange),
-      canChangeTimeMode ? allTimeModeKeys : ['realTime'],
+      allowedTimeModes,
       forceOptions?.time ?? storeProps.time,
       forceOptions?.increment ?? storeProps.increment,
       forceOptions?.days ?? storeProps.days,
@@ -148,6 +152,8 @@ export default class SetupController {
     this.savePropsToStore();
   };
 
+  isCatalogue = () => ['manchu', 'threeKingdoms', 'jungle', 'janggi'].includes(this.gameVariant());
+
   isThreeKingdoms = () => this.variant() === 'threeKingdoms';
 
   gameVariant = () =>
@@ -158,7 +164,9 @@ export default class SetupController {
         : this.variant();
 
   usesVariantLevels = () =>
-    ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms'].includes(this.gameVariant());
+    ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms', 'jungle', 'janggi'].includes(
+      this.gameVariant(),
+    );
 
   variantLevelCount = () => (this.isThreeKingdoms() ? 5 : 10);
 
@@ -203,6 +211,7 @@ export default class SetupController {
   };
 
   private readonly onVariantChange = () => {
+    if (!this.ratedPool()) this.rated = false;
     this.onDropdownChange();
     if (this.gameType === 'ai' && !this.usesVariantLevels() && !this.aiStats && !this.aiStatsLoading)
       void this.loadAiStats();
@@ -353,10 +362,7 @@ export default class SetupController {
       ? !this.isThreeKingdoms() || this.validKingdomFriends()
       : this.isThreeKingdoms()
         ? this.gameType === 'hook'
-          ? !!this.root.me &&
-            this.timeControl.mode() === 'correspondence' &&
-            this.timeControl.valid() &&
-            this.validConstraints()
+          ? !!this.root.me && this.timeControl.valid() && this.validConstraints()
           : this.gameType === 'friend'
             ? this.validKingdomFriends() && this.timeControl.valid()
             : this.gameType === 'ai' &&
@@ -447,23 +453,17 @@ export default class SetupController {
     this.error = undefined;
     this.root.redraw();
     const tc = this.timeControl;
-    const pool = this.selectedRatedPool();
     const publicOffer = this.gameType === 'hook';
     const config =
       this.gameType !== 'ai'
         ? {
-            rated: pool ? true : undefined,
-            timeMode: pool ? 'realTime' : tc.mode(),
-            initialSeconds: pool ? pool.lim * 60 : tc.isRealTime() ? tc.initialSeconds() : undefined,
-            incrementSeconds: pool ? pool.inc : tc.isRealTime() ? tc.increment() : undefined,
-            moveSeconds: pool
-              ? pool.moveTime?.seconds
-              : tc.isRealTime()
-                ? (tc.moveTime()?.seconds ?? 0)
-                : undefined,
-            opening: pool ? pool.moveTime?.first : tc.isRealTime() ? tc.moveTime()?.first : undefined,
-            days: !pool && tc.mode() === 'correspondence' ? tc.days() : undefined,
-            color: pool ? 'random' : this.kingdom(),
+            timeMode: tc.mode(),
+            initialSeconds: tc.isRealTime() ? tc.initialSeconds() : undefined,
+            incrementSeconds: tc.isRealTime() ? tc.increment() : undefined,
+            moveSeconds: tc.isRealTime() ? (tc.moveTime()?.seconds ?? 0) : undefined,
+            opening: tc.isRealTime() ? tc.moveTime()?.first : undefined,
+            days: tc.mode() === 'correspondence' ? tc.days() : undefined,
+            color: this.kingdom(),
             opponents: this.gameType === 'hook' ? [] : this.kingdomFriendUsers(),
             publicSeek: this.gameType === 'hook',
             botLevel: this.kingdomFriendBot() ? this.aiLevel() : undefined,

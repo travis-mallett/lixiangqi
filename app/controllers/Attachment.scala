@@ -53,7 +53,14 @@ final class Attachment(env: Env) extends LilaController(env):
 
   def policy(surface: String, dest: String) = AuthOrScoped(scopes(surface)*) { ctx ?=> me ?=>
     eligible(surface, dest).map(allowed =>
-      Ok(Json.obj("enabled" -> allowed, "maxBytes" -> store.maxBytes, "maxCount" -> store.maxCount(surface)))
+      Ok(
+        Json.obj(
+          "enabled" -> allowed,
+          "maxBytes" -> store.maxBytes,
+          "maxPhotoBytes" -> store.uploadLimit(surface),
+          "maxCount" -> store.maxCount(surface)
+        )
+      )
         .withHeaders(protectedHeaders*)
     )
   }
@@ -77,34 +84,35 @@ final class Attachment(env: Env) extends LilaController(env):
   }
 
   def upload(surface: String, dest: String) =
-    AuthOrScopedBodyWithParser(parse.byteString(store.maxBytes.toLong))(scopes(surface)*) { ctx ?=> me ?=>
-      uploads(me.userId, rateLimited):
-        eligible(surface, dest).flatMap:
-          case false => fuccess(Forbidden(jsonError("attachmentsUnavailable")))
-          case true =>
-            val name = ctx.req.headers
-              .get("X-Attachment-Name")
-              .flatMap: encoded =>
-                scala.util
-                  .Try(java.net.URLDecoder.decode(encoded, java.nio.charset.StandardCharsets.UTF_8))
-                  .toOption
-            val bytes = ctx.body.body.toArray
-            val document = name.exists(n =>
-              Set("txt", "pgn").contains(
-                n.split('.').lastOption.getOrElse("").toLowerCase(java.util.Locale.ROOT)
+    AuthOrScopedBodyWithParser(parse.byteString(store.uploadLimit(surface).toLong))(scopes(surface)*) {
+      ctx ?=> me ?=>
+        uploads(me.userId, rateLimited):
+          eligible(surface, dest).flatMap:
+            case false => fuccess(Forbidden(jsonError("attachmentsUnavailable")))
+            case true =>
+              val name = ctx.req.headers
+                .get("X-Attachment-Name")
+                .flatMap: encoded =>
+                  scala.util
+                    .Try(java.net.URLDecoder.decode(encoded, java.nio.charset.StandardCharsets.UTF_8))
+                    .toOption
+              val bytes = ctx.body.body.toArray
+              val document = name.exists(n =>
+                Set("txt", "pgn").contains(
+                  n.split('.').lastOption.getOrElse("").toLowerCase(java.util.Locale.ROOT)
+                )
               )
-            )
-            if document && SubmissionPolicy.blocked(
-                new String(bytes, java.nio.charset.StandardCharsets.UTF_8)
-              )
-            then fuccess(unavailable("unsafeLink"))
-            else
-              store
-                .stage(me, audience(surface, dest), name.getOrElse(""), bytes)
-                .map(i => Created(draft(i)))
-                .recover { case SubmissionRejected(code) =>
-                  unavailable(code)
-                }
+              if document && bytes.length <= store.maxBytes && SubmissionPolicy.blocked(
+                  new String(bytes, java.nio.charset.StandardCharsets.UTF_8)
+                )
+              then fuccess(unavailable("unsafeLink"))
+              else
+                store
+                  .stage(me, audience(surface, dest), name.getOrElse(""), bytes)
+                  .map(i => Created(draft(i)))
+                  .recover { case SubmissionRejected(code) =>
+                    unavailable(code)
+                  }
     }
 
   private def draft(i: Item): JsObject = Json.obj(
@@ -114,7 +122,10 @@ final class Attachment(env: Env) extends LilaController(env):
     "state" -> (if i.state == "restricted" then "blocked"
                 else if i.review.contains("requested") then "checking"
                 else i.state),
-    "reviewable" -> (i.state == "blocked" && i.reason.contains("imagePolicy") && i.review.isEmpty)
+    "reviewable" -> (i.state == "blocked" && i.reason.contains("imagePolicy") && i.review.isEmpty),
+    "error" -> i.reason.filter(reason =>
+      i.state == "blocked" && Set("fileTooLarge", "imageDimensions", "unsupportedFile")(reason)
+    )
   )
 
   def status(surface: String, dest: String, id: String) = AuthOrScoped(scopes(surface)*) { ctx ?=> me ?=>
@@ -182,7 +193,7 @@ final class Attachment(env: Env) extends LilaController(env):
 
   private val byteRange = """bytes=(\d*)-(\d*)""".r
 
-  private def videoBytes(bytes: Array[Byte], range: Option[String]): Result =
+  private def videoBytes(bytes: org.apache.pekko.util.ByteString, range: Option[String]): Result =
     val length = bytes.length.toLong
     val result = range match
       case Some(byteRange(start, end)) =>
@@ -195,7 +206,7 @@ final class Attachment(env: Env) extends LilaController(env):
             if first < length && first <= last
           yield first -> last.min(length - 1)
         bounds.fold(Status(416)("").withHeaders("Content-Range" -> s"bytes */$length")): (first, last) =>
-          PartialContent(java.util.Arrays.copyOfRange(bytes, first.toInt, last.toInt + 1))
+          PartialContent(bytes.slice(first.toInt, last.toInt + 1))
             .withHeaders("Content-Range" -> s"bytes $first-$last/$length")
       case _ => Ok(bytes)
     result.withHeaders("Accept-Ranges" -> "bytes")
@@ -206,18 +217,32 @@ final class Attachment(env: Env) extends LilaController(env):
       .flatMap:
         case Some(i)
             if i.audience.startsWith(surface + "/") && i.state == "ready" && i.policy == Item.policy =>
+          val tag = photoCacheTag(surface, i)
           i.parent
             .so(readable(i, _))
             .flatMap:
               case false => fuccess(NotFound)
               case true if getBool("meta") =>
-                val meta = Json.obj("name" -> i.name, "mime" -> i.mime, "size" -> i.size)
-                fuccess(
-                  Ok(meta ++ photoCacheTag(surface, i).fold(Json.obj())(tag => Json.obj("photoTag" -> tag)))
+                val meta = Json.obj(
+                  "name" -> i.name,
+                  "mime" -> i.mime,
+                  "size" -> i.size,
+                  "width" -> i.width,
+                  "height" -> i.height
                 )
+                fuccess(
+                  Ok(meta ++ tag.fold(Json.obj())(tag => Json.obj("photoTag" -> tag)))
+                )
+              case true
+                  if tag.exists(tag =>
+                    summon[Context].req.headers
+                      .get(IF_NONE_MATCH)
+                      .exists(_.split(",").exists(_.trim.stripPrefix("W/") == tag))
+                  ) =>
+                fuccess(NotModified.withHeaders(ETAG -> tag.get))
               case true =>
                 store
-                  .approvedBytes(i)
+                  .approvedContent(i)
                   .map:
                     case None => NotFound
                     case Some(bytes) =>
@@ -237,7 +262,7 @@ final class Attachment(env: Env) extends LilaController(env):
                         else if video then "video/mp4"
                         else "application/octet-stream")
                         .withHeaders("Content-Disposition" -> s"$disposition; filename*=UTF-8''$encoded")
-                      photoCacheTag(surface, i).fold(result)(tag => result.withHeaders(ETAG -> tag))
+                      tag.fold(result)(tag => result.withHeaders(ETAG -> tag))
         case _ => fuccess(NotFound)
       .map: result =>
         val protectedResult = result.withHeaders(protectedHeaders*)

@@ -425,15 +425,19 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
   def official(page: Int) = Open:
     Reasonable(page, Max(200)):
       if !mobileDisplay then pageHit
-      env.ublog.paginator
-        .official(page)
-        .flatMap(posts => displayPage(views.ublog.ui.official(posts), if page == 1 then 300 else 86400))
+      publicListing(page, env.ublog.paginator.official(page)): posts =>
+        displayPage(views.ublog.ui.official(posts), if page == 1 then 300 else 86400)
+
+  private def publicListing(page: Int, result: Fu[scalalib.paginator.Paginator[UblogPost.PreviewPost]])(
+      render: scalalib.paginator.Paginator[UblogPost.PreviewPost] => Fu[Result]
+  )(using Context): Fu[Result] = result.flatMap: posts =>
+    if page > 1 && posts.currentPageResults.isEmpty then notFound else render(posts)
 
   def officialAtom = Anon:
     env.ublog.paginator
       .official(1)
       .map: posts =>
-        Ok.snip(views.ublog.ui.atom.official(posts.currentPageResults)).as(XML)
+        Ok.atomFeed(views.ublog.ui.atom.official(posts.currentPageResults))
 
   def communityAll(filterOpt: Option[QualityFilter], page: Int) = Open:
     communityIndex(none, filterOpt, page)
@@ -444,17 +448,15 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
         if !mobileDisplay then pageHit
         val language = l.map(toLanguage)
         val filter = updateFilter(filterOpt)
-        env.ublog.paginator
-          .liveByCommunity(language, filter, page)
-          .flatMap: posts =>
-            displayPage(views.ublog.community(language, filter, posts), if page == 1 then 300 else 86400)
+        publicListing(page, env.ublog.paginator.liveByCommunity(language, filter, page)): posts =>
+          displayPage(views.ublog.community(language, filter, posts), if page == 1 then 300 else 86400)
 
   def communityAtom(language: Language) = Anon:
     val found: Option[Lang] = LangList.popularNoRegion.find(l => toLanguage(l) == language)
     env.ublog.paginator
       .liveByCommunity(found.map(toLanguage), QualityFilter.best, page = 1)
       .map: posts =>
-        Ok.snip(views.ublog.ui.atom.community(language, posts.currentPageResults)).as(XML)
+        Ok.atomFeed(views.ublog.ui.atom.community(language, posts.currentPageResults))
 
   def liked(page: Int) = Auth { ctx ?=> me ?=>
     NotForKids:
@@ -473,11 +475,8 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
       Reasonable(page, Max(50)):
         Found(lila.ublog.UblogTopic.fromUrl(str)): top =>
           val filter = updateFilter(filterOpt)
-          Ok.async:
-            env.ublog.paginator
-              .liveByTopic(top, filter, by, page)
-              .map:
-                views.ublog.ui.topic(top, filter, by, _)
+          publicListing(page, env.ublog.paginator.liveByTopic(top, filter, by, page)): posts =>
+            Ok.page(views.ublog.ui.topic(top, filter, by, posts))
 
   def thisMonth(filter: Option[QualityFilter], by: BlogsBy, page: Int) =
     val now = nowInstant.date
@@ -488,17 +487,15 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
       Reasonable(page, Max(50)):
         Found(UblogByMonth.readYearMonth(year, month)): yearMonth =>
           val filter = updateFilter(filterOpt)
-          Ok.async:
-            env.ublog.paginator
-              .liveByMonth(yearMonth, filter, by, page)
-              .map(views.ublog.ui.month(yearMonth, filter, by, _))
+          publicListing(page, env.ublog.paginator.liveByMonth(yearMonth, filter, by, page)): posts =>
+            Ok.page(views.ublog.ui.month(yearMonth, filter, by, posts))
 
   def userAtom(username: UserStr) = Anon:
     Found(env.user.repo.enabledById(username)): user =>
       for
         blog <- env.ublog.api.getUserBlog(user)
         posts <- isBlogVisible(user, blog).so(env.ublog.paginator.byUser(user, true, 1))
-      yield Ok.snip(views.ublog.ui.atom.user(user, posts.currentPageResults)).as(XML)
+      yield Ok.atomFeed(views.ublog.ui.atom.user(user, posts.currentPageResults))
 
   def historicalBlogPost(id: String, @nowarn slug: String) = Open:
     Found(env.ublog.api.getByPrismicId(id)): post =>

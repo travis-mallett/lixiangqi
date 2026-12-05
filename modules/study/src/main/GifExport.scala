@@ -20,7 +20,8 @@ final class GifExport(
       chapter: Chapter,
       theme: Option[String],
       piece: Option[String],
-      showGlyphs: Boolean = true
+      showGlyphs: Boolean = true,
+      coordinates: Option[Boolean] = None
   ): Fu[Source[ByteString, ?]] =
     ws.url(s"$url/game.gif")
       .withMethod("POST")
@@ -42,6 +43,7 @@ final class GifExport(
             ).flatten.mkString(" "),
             "frames" -> GifExport.frames(chapter, showGlyphs)
           )
+          .add("coordinates", coordinates)
           .add("theme", theme)
           .add("piece", piece)
       )

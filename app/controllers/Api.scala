@@ -300,6 +300,11 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
                   .flatMap(_.split(" ", -1))
                   .traverse(Xiangqi.Uci.from)
                 game <- XiangqiEvaluation.game(Xiangqi.Position(fen, moves, ruleset))
+                _ <- Either.cond(
+                  lila.xiangqi.VariantPolicy.hasRanks(game.variant),
+                  (),
+                  "Cloud analysis is unavailable for this variant"
+                )
               yield game
               context.fold(
                 error => fuccess(JsonBadRequest(jsonError(error))),
@@ -315,7 +320,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
   val eventStream =
     Scoped(_.Bot.Play, _.Board.Play, _.Challenge.Read) { _ ?=> me ?=>
       def limited = rateLimited:
-        "Please don't poll this endpoint, it is intended to be streamed. See https://lixiangqi.org/api#tag/board/GET/api/board/game/stream/{gameId}."
+        "Please don't poll this endpoint, it is intended to be streamed. See https://lixiangqi.com/api#tag/board/GET/api/board/game/stream/{gameId}."
       HTTPRequest.bearer(ctx.req).so { bearer =>
         limit.eventStream(bearer, limited, msg = s"${me.username} ${HTTPRequest.printClient(req)}"):
           for

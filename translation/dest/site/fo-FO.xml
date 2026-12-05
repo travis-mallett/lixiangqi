@@ -266,7 +266,6 @@
   <string name="subject">Evni</string>
   <string name="send">Send</string>
   <string name="incrementInSeconds">Vøkstur í sekundum</string>
-  <string name="freeOnlineChess">Ókeypis talv á netinum</string>
   <plurals name="nbRated">
     <item quantity="one">%s styrkismettur</item>
     <item quantity="other">%s styrkismett</item>
@@ -338,7 +337,6 @@
   <string name="mustBeInTeam">Tær nýtist at vera á %s liðnum</string>
   <string name="youAreNotInTeam">Tú ert ikki á liðnum %s</string>
   <string name="backToGame">Aftur til talvið</string>
-  <string name="siteDescription">Ókeypis netborin talvambætari. Neyðugt er ikki við skráseting ella ískoytisforriti, og ongar lýsingar eru. Telva móti telduni, vinum ella tilvildarligum mótleikarum.</string>
   <string name="xJoinedTeamY">%1$s kom upp í liðið %2$s</string>
   <string name="xCreatedTeamY">%1$s stovnaði liðið %2$s</string>
   <string name="xStartedStreaming">%s byrjaði at stroyma</string>

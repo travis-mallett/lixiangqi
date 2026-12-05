@@ -1,0 +1,54 @@
+package controllers
+package openings
+
+import play.api.mvc.Result
+import lila.app.*
+import lila.core.userId.UserId
+import lila.openingTrainer.FinishedOpening
+
+final class OpeningTrainer(env: Env) extends LilaController(env):
+  def home = Open(serve)
+
+  private def serve(using Context): Fu[Result] = Ok.page(views.openingTrainer())
+
+  def action = OpenOrScopedBody(parse.json(maxLength = 8192))(_.Mobile.OpeningTrainer): ctx ?=>
+    val json = ctx.body.body
+    val guest = (json \ "guest").asOpt[String].getOrElse("")
+    val command = (json \ "action").asOpt[String].getOrElse("view")
+    val value = (json \ "value").asOpt[String].getOrElse("")
+    val revision = (json \ "revision").asOpt[Int].getOrElse(0)
+    val lang =
+      if ctx.isOAuth then lila.i18n.LangPicker.bestFromRequestHeaders(ctx.req).getOrElse(ctx.lang)
+      else ctx.lang
+    val chinese = (json \ "notation")
+      .asOpt[String]
+      .fold(
+        ctx.pref.xiangqiNotationStyle(lang) == lila.xiangqi.Xiangqi.NotationStyle.Chinese
+      )(_ == "chinese")
+    if !guest.matches("[0-9a-f]{64}") || value.length > 1500 then BadRequest
+    else
+      val recent = ctx.userId.map(id => () => recentGames(id))
+      env.openingTrainer
+        .action(ctx.userId, guest, revision, command, value, chinese, recent)(using
+          lila.i18n.Translator.to(lang)
+        )
+        .map(result => Ok(result).withHeaders("Cache-Control" -> "no-store"))
+        .recover:
+          case _: lila.openingTrainer.ConcurrentEdit => Conflict
+          case _: IllegalArgumentException => BadRequest
+
+  private def recentGames(user: UserId): Fu[Vector[FinishedOpening]] =
+    env.game.gameRepo
+      .recentPovsByUserFromSecondary(user, 12, lila.game.Query.finished ++ lila.game.Query.variantStandard)
+      .map: games =>
+        games.iterator
+          .filter(_.game.xiangqi.initialFen == lila.xiangqi.Xiangqi.startFen)
+          .map { pov =>
+            FinishedOpening(
+              pov.gameId.value,
+              pov.opponent.userId.fold("")(_.value),
+              if pov.color.white then "red" else "black",
+              pov.game.xiangqi.moves.take(32).map(_.value).toVector
+            )
+          }
+          .toVector

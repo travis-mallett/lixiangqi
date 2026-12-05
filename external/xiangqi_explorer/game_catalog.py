@@ -213,7 +213,9 @@ def _catalog_overview(connection: sqlite3.Connection) -> tuple[int, dict[str, in
           coalesce(sum(CASE WHEN (source_mask & {online_mask}) <> 0
                        THEN game_count ELSE 0 END), 0) AS online
         FROM catalog_timeline_stats
-        """
+        WHERE (source_mask & ?) <> 0
+        """,
+        (source_mask(list(SOURCE_SPECS)),),
     ).fetchone()
     return int(row["total_games"]), {
         **{source_id: int(row[source_id]) for source_id in SOURCE_SPECS},
@@ -464,7 +466,10 @@ def _player_identity(
           CASE selected.player_color
             WHEN 'red' THEN g.red_name_romanized ELSE g.black_name_romanized
           END AS romanized_name,
-          count(*) AS appearances
+          count(*) AS appearances,
+          sum(count(*)) OVER () AS total_games,
+          min(min(g.played_at)) OVER () AS first_date,
+          max(max(g.played_at)) OVER () AS last_date
         FROM selected_games selected
         JOIN games g ON g.id = selected.id
         GROUP BY 1, 2
@@ -483,6 +488,9 @@ def _player_identity(
         "nativeName": native,
         "romanizedName": romanized,
         "key": normalized_name_key(romanized or native),
+        "games": row["total_games"],
+        "firstDate": row["first_date"],
+        "lastDate": row["last_date"],
     }
 
 
@@ -669,11 +677,14 @@ def _event_identity(
     cte: str,
     selection_parameters: list[str],
     requested: str,
-) -> dict[str, str] | None:
+) -> dict[str, Any] | None:
     row = connection.execute(
         f"""
         {cte}
-        SELECT g.event AS name, count(*) AS games
+        SELECT g.event AS name, count(*) AS games,
+               sum(count(*)) OVER () AS total_games,
+               min(min(g.played_at)) OVER () AS first_date,
+               max(max(g.played_at)) OVER () AS last_date
         FROM selected_games selected
         JOIN games g ON g.id = selected.id
         GROUP BY g.event
@@ -684,7 +695,13 @@ def _event_identity(
     ).fetchone()
     if row is None:
         return None
-    return {"query": requested, "name": row["name"]}
+    return {
+        "query": requested,
+        "name": row["name"],
+        "games": row["total_games"],
+        "firstDate": row["first_date"],
+        "lastDate": row["last_date"],
+    }
 
 
 def _event_source_counts(
@@ -919,6 +936,8 @@ def query_event(query: dict[str, Any]) -> dict[str, Any]:
                 connection, cte, selection_parameters, requested=event
             ),
         )
+        if query.get("view") == "identity":
+            return {"available": True, "event": identity}
         source_counts = _cached_aggregate(
             (database_key, "event-source-counts", event.casefold()),
             lambda: _event_source_counts(connection, cte, selection_parameters),
@@ -1392,10 +1411,13 @@ def query_player(query: dict[str, Any]) -> dict[str, Any]:
         )
         if profile:
             identity = {
+                **(identity or {"games": 0, "firstDate": None, "lastDate": None}),
                 'query': profile['id'], 'key': profile['id'], 'name': profile['name'],
                 'nativeName': next(iter(profile.get('aliases', [])), profile['name']),
                 'romanizedName': profile['name'],
             }
+        if query.get("view") == "identity":
+            return {"available": True, "player": identity}
         source_counts = _cached_aggregate(
             (database_key, "player-source-counts", profile['id'] if profile else player),
             lambda: _player_source_counts(connection, cte, selection_parameters),

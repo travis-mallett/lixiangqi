@@ -2,15 +2,11 @@ package lila.round
 
 import chess.Color
 
-import lila.core.game.Player
-
 object RoundGame:
 
   extension (g: Game)
 
-    def playableBy(p: Player): Boolean = g.playable && p == g.player
-    def playableBy(c: Color): Boolean = g.playable && g.turnOf(c)
-    def playableByAi: Boolean = g.playable && g.player.isAi
+    def playableByAi: Boolean = g.player.isAi && g.playableBy(g.turnColor)
 
     def mobilePushable: Boolean = g.isCorrespondence && g.playable && g.nonAi
     def alarmable: Boolean = g.hasCorrespondenceClock && g.playable && g.nonAi

@@ -15,6 +15,8 @@ final class Env(
     gameApi: lila.core.game.GameApi,
     newPlayer: lila.core.game.NewPlayer,
     poolApi: lila.core.pool.PoolApi,
+    participation: lila.core.pool.PoolParticipation,
+    mayPlayRatedFriend: lila.core.pool.MayPlayRatedFriend,
     cacheApi: lila.memo.CacheApi,
     socketKit: lila.core.socket.SocketKit
 )(using

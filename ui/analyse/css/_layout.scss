@@ -6,7 +6,11 @@ body {
 }
 
 #main-wrap {
-  ---main-max-width: calc(100vh - #{$site-header-outer-height} - #{$col1-uniboard-controls});
+  ---main-max-width: calc(
+    (#{$uniboard-viewport-height} - #{$site-header-outer-height} - #{$col1-uniboard-controls} -
+        var(--board-layout-extra-height, 0px)) *
+      #{$uniboard-aspect-ratio}
+  );
 
   @include mq-at-least-col2 {
     ---main-max-width: auto;

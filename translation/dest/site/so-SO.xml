@@ -308,7 +308,6 @@
   <string name="subject">Hordhac</string>
   <string name="send">Dir</string>
   <string name="incrementInSeconds">Taran ah sikino</string>
-  <string name="freeOnlineChess">Shataranjiga Onlineka ah ee bilaashka ah</string>
   <plurals name="nbRated">
     <item quantity="one">%s qiimaysan</item>
     <item quantity="other">%s qiimaysan</item>
@@ -342,7 +341,6 @@
   </plurals>
   <string name="backToTournament">Ku noqo tartanka</string>
   <string name="backToGame">Ku noqo ciyaarta</string>
-  <string name="siteDescription">Ciyaarta jesta oo onlayn ah bilaashna ah. Ku ciyaar jes madal nadiif ah. Uma baahna diwaangelin, ma leh xayeysiis, umana baahna adeeg kale. La ciyaar jes komyuutarka, asxaabtaada amma dadka hawada ku jira.</string>
   <string name="xJoinedTeamY">%1$s wuxu ku biiray kooxda %2$s</string>
   <string name="location">Goobta</string>
   <string name="reset">Dib u dajin</string>

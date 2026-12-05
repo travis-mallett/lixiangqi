@@ -1,10 +1,9 @@
 // no side effects allowed due to re-export by index.ts
 
-import { isMobile } from '@/device';
 import type { ClientEval } from '@/tree/types';
 import { domDialog } from '@/view';
 
-import { memoize, escapeHtml } from '../index';
+import { escapeHtml } from '../index';
 
 export const isFirstEvalBetter = (a: ClientEval, b: ClientEval, desiredPvs: number): boolean =>
   a.pvs.length >= desiredPvs !== b.pvs.length >= desiredPvs
@@ -15,10 +14,6 @@ export function renderEval(e: number): string {
   e = Math.max(Math.min(Math.round(e / 10) / 10, 99), -99);
   return (e > 0 ? '+' : '') + e.toFixed(1);
 }
-
-export const fewerCores: () => boolean = memoize<boolean>(
-  () => isMobile() || navigator.userAgent.includes('CrOS'),
-);
 
 export const sharedWasmMemory = (lo: number, hi = 32767): WebAssembly.Memory => {
   let shrink = 4; // 32767 -> 24576 -> 16384 -> 12288 -> 8192 -> 6144 -> etc
@@ -49,7 +44,7 @@ export function showEngineError(engine: string, error: string): void {
           <h2>Things to try</h2>
           <ul>
             <li>Decrease memory slider in engine settings</li>
-            <li>Clear site data for lixiangqi.org</li>
+            <li>Clear site data for lixiangqi.com</li>
             <li>Select another engine</li>
             <li>Update your browser</li>
           </ul>`),

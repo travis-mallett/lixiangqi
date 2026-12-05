@@ -191,11 +191,6 @@ final class AccountUi(helpers: Helpers)(confirmed: Context => Boolean):
           a(activeCls("network"), href := routes.Pref.network)(
             "Network"
           ),
-          ctx.noBot.option(
-            a(href := routes.DgtCtrl.index)(
-              trans.dgt.dgtBoard()
-            )
-          ),
           div(cls := "sep"),
           a(activeCls("close"), href := routes.Account.close)(
             trans.settings.closeAccount()

@@ -5,7 +5,7 @@ import lila.ui.*
 
 import ScalatagsTemplate.*
 
-def openGraph(graph: OpenGraph): List[Frag] =
+def openGraph(graph: OpenGraph, siteName: String): List[Frag] =
   import graph.*
   val property = attr("property")
   def tag(name: String, value: String) =

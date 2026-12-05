@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 100 100" width="100" height="100" role="img" stroke-linejoin="round" stroke-linecap="round" aria-labelledby="title desc">
+  <title id="title">狼 · red wolf</title>
+  <desc id="desc">Original meadow edition. The outer disk is 78 percent of a board square. The Rank badge layer can be hidden independently.</desc>
+  <defs>
+    <linearGradient id="wolf-coat" x2=".65" y2="1">
+      <stop stop-color="#bdcdd0"/>
+      <stop offset=".48" stop-color="#99b2ba"/>
+      <stop offset="1" stop-color="#728f9f"/>
+    </linearGradient>
+    <linearGradient id="wolf-cream" x2=".49" y2="1">
+      <stop stop-color="#fff6db"/>
+      <stop offset=".58" stop-color="#e7e6d3"/>
+      <stop offset="1" stop-color="#c7d4cc"/>
+    </linearGradient>
+    <linearGradient id="dark-nose" x2=".52" y2="1">
+      <stop stop-color="#84645c"/>
+      <stop offset=".6" stop-color="#57443f"/>
+      <stop offset="1" stop-color="#3e3635"/>
+    </linearGradient>
+    <linearGradient id="gold-eye" x2="0" y2="1">
+      <stop stop-color="#976432"/>
+      <stop offset=".56" stop-color="#d59a49"/>
+      <stop offset="1" stop-color="#f1cd75"/>
+    </linearGradient>
+    <linearGradient id="vermilion-lacquer" x1=".18" y1="0" x2=".8" y2=".98">
+      <stop stop-color="#ffb084"/>
+      <stop offset=".2" stop-color="#ec7a5e"/>
+      <stop offset=".55" stop-color="#dc5d4a"/>
+      <stop offset=".85" stop-color="#b9493d"/>
+      <stop offset="1" stop-color="#a64034"/>
+    </linearGradient>
+    <radialGradient id="warm-enamel" cx=".35" cy=".24" r=".88">
+      <stop stop-color="#fff6d6"/>
+      <stop offset=".68" stop-color="#f9eac2"/>
+      <stop offset="1" stop-color="#ddc596"/>
+    </radialGradient>
+    <clipPath id="enamel-window">
+      <circle cx="50" cy="49" r="40.9"/>
+    </clipPath>
+    <g id="rank-4" fill="none" stroke="#fff9de" stroke-width="2.65">
+      <path d="M2.5 6.8V-6.9L-4.85 2.5H5.1"/>
+    </g>
+  </defs>
+  <g transform="translate(11 11) scale(.78)" inkscape:groupmode="layer" inkscape:label="Painted piece">
+    <title>狼 · wolf · red</title>
+    <g inkscape:groupmode="layer" inkscape:label="Lacquer rim">
+      <circle cx="50" cy="50" r="50" fill="#853e37"/>
+      <circle cx="50" cy="49.5" r="48.7" fill="url(#vermilion-lacquer)"/>
+      <path d="M4.4 39.4A47 47 0 0 1 47.8 3" fill="none" stroke="#ffce9a" stroke-width="1.65"/>
+      <path d="M53.5 3.4Q58.2 3.63 62.4 5.1" fill="none" stroke="#ffce9a" stroke-width=".95"/>
+      <path d="M12.2 78.4C23.5 93.8 40.5 98.8 57.2 96.1C73 93.6 85.2 84.6 91.1 72.3" fill="none" stroke="#aa473d" stroke-width="1.15"/>
+      <circle cx="50" cy="49" r="42.8" fill="#af4f40"/>
+      <circle cx="50" cy="49" r="41.65" fill="#ffedc9"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Enamel ground" clip-path="url(#enamel-window)">
+      <circle cx="50" cy="49" r="41" fill="url(#warm-enamel)"/>
+      <path d="M7 56C20 57 26 50 33 43C41 35 50 31 62 35C70 37 82 34 91 27V16H10Z" fill="#fff8d9" opacity=".3"/>
+      <path d="M9 64C23 65 28 59 35 55M11 67Q19 68 24 65" fill="none" stroke="#fff8dc" stroke-width="1" opacity=".55"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Animal portrait" clip-path="url(#enamel-window)">
+      <g id="portrait-wolf">
+        <g inkscape:groupmode="layer" inkscape:label="Winter ruff">
+          <path d="M22 97C28 86 31 77 41 72L67 64Q76 71 78 79L84 84L79 84L86 94Z" fill="url(#wolf-coat)" stroke="#394b55" stroke-width="1.9"/>
+          <path d="M33 79Q43 76 53 78L69 69Q66 78 59 82L64 82L54 89L56 91L47 94L41 89L40 93L34 86Z" fill="url(#wolf-cream)"/>
+          <path d="M69 76Q75 79 76 85L71 83L75 89Q70 86 66 86Z" fill="#627f89"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Pelt and long muzzle">
+          <path d="M25 45C25 37 24 26 28 14Q35 18 42 31Q48 27 55 28L61 20L62 25L70 13Q76 18 76 39Q81 44 82 49L88 54L83 55L89 61L82 62L85 66L76 69Q69 78 58 79C47 81 38 76 32 72C24 71 18 67 13 62Q10 58 13 54Q19 52 25 45Z" fill="url(#wolf-coat)" stroke="#394c56" stroke-width="2"/>
+          <path d="M28.7 18.8Q33 22 37 31Q30 32 27.8 36.9Z" fill="#c69994"/>
+          <path d="M63.2 33.1Q67.1 24.5 69.5 18.7Q72.8 25.5 71.4 35.9Q68.8 32.2 67.6 33.8L67.8 30.8Z" fill="#d6a79c"/>
+          <path d="M66 30.1L69.1 22.4" stroke="#efd3b4" stroke-width="1.2"/>
+          <path d="M69.4 14.9Q69.2 19 66.5 22L69 21.6L71.5 24.2L72.9 24.5Q72.1 18.7 69.4 14.9Z" fill="#455966"/>
+          <path d="M41 34Q48 29 56 30L60 26L58.8 32Q66 33 69 38L62 36.7L64 40.6Q54 39 49 43L45.1 46.7Q45.8 40.8 41 34Z" fill="#607b87"/>
+          <path d="M68 42Q76 44 78 49L82 52L77 52L83 58L76 57.6L79.5 62Q72 64 68 72L57 77Q63 69 61 63Z" fill="#637f8b"/>
+          <path d="M13 54Q22 52 28 46Q31 44 34 43L33 48Q37 46 38 43L40 48Q44 54 51 54Q59 51 65 49L62 54Q69 51 72 53L67 58Q71 57 74 58L69.5 63Q65 72 52 75C43 75 38 71 33 68C25 69 17 64 13 60Z" fill="url(#wolf-cream)"/>
+          <path d="M28 39Q31 34 36 34L38 36Q33 36 28 39ZM47 41Q51 34.8 59.9 35.9L63 37.4Q55 37 49 42Z" fill="#f0e9ce"/>
+          <path d="M72.6 46.4L76 48.6M73 49.3L76.9 50.7" stroke="#a0b8bc" stroke-width=".85"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Amber eyes and expression">
+          <g transform="translate(31 44.5) scale(1.12 1.07) translate(-31 -44.5)">
+            <path d="M25.4 43.1Q30.6 39.6 36.3 40.8Q35.9 46.8 31 48.5Q27 48.8 25.4 43.1Z" fill="#34444a"/>
+            <path d="M27.5 43.8Q30.7 42.3 34.1 42.5Q33.4 46.1 30.7 46.8Q28.7 46.5 27.5 43.8Z" fill="#e5b964"/>
+            <ellipse cx="30.9" cy="44.5" rx="1.65" ry="2.3" fill="#38343a"/>
+            <circle cx="30" cy="43.55" r=".8" fill="#fff8cd"/>
+          </g>
+          <g transform="translate(54 45.4) scale(0.84 0.91) translate(-54 -45.4)">
+            <path d="M46.2 45.2C50 42.1 55.6 39.7 62.4 40.4L65.2 39.4L63.6 42.1C61.5 48.4 55.2 51.9 49.9 49.8Q47.2 48.8 46.2 45.2Z" fill="#30434c"/>
+            <path d="M48.3 45.7Q53.5 42.5 60.9 42.5C59.3 47.7 55.7 49.9 51.6 48.9Q49.5 48.4 48.3 45.7Z" fill="#fff0c9"/>
+            <path d="M51.2 44.2Q55.8 42.5 58 42.8C58.2 46.1 56.3 49.1 53.5 49Q50 48.4 51.2 44.2Z" fill="url(#gold-eye)"/>
+            <ellipse cx="54.2" cy="45.6" rx="1.95" ry="2.9" fill="#39363d"/>
+            <circle cx="53.2" cy="44.45" r="1.06" fill="#fff8d9"/>
+          </g>
+          <path d="M12 53.8C15.8 51.7 21.6 52.3 23.4 54.7C23.9 57.3 20.7 60.5 16.6 60.7Q12.1 59.1 11.4 56.1Z" fill="url(#dark-nose)" stroke="#35434a" stroke-width="1.1"/>
+          <path d="M13.7 54.4Q16.2 53.7 18.4 54" stroke="#c2b4a9" stroke-width="1.05" fill="none"/>
+          <path d="M17.4 61.3C20.5 66 29 67.4 35.7 65.1Q39.3 64 43.4 60.8C41.4 65.3 35.2 68.5 29.6 68.3Q21.7 68.2 17.4 61.3Z" fill="#62524e"/>
+          <path d="M35.2 65.7L38.2 64.2L36.8 67.3Z" fill="#fff6d8"/>
+          <path d="M50 57L56.3 54.6M52 59.3L56.5 57.9" fill="none" stroke="#c7bba8" stroke-width="1"/>
+          <g fill="#a79780">
+            <circle cx="26" cy="59.4" r=".74"/>
+            <circle cx="29" cy="61" r=".72"/>
+            <circle cx="25.7" cy="62.1" r=".62"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Team rim mark">
+      <circle cx="46.1" cy="94.5" r="2" fill="#ffedbe"/>
+      <circle cx="53.9" cy="94.5" r="2" fill="#ffedbe"/>
+    </g>
+  </g>
+  <g id="rank-badge" transform="translate(11 11) scale(.78)" inkscape:groupmode="layer" inkscape:label="Rank badge">
+    <g transform="translate(82.1 17.8)">
+      <path d="M-6.6 -11.8H5.6Q8 -11.8 9.4 -9.8L11.1 -7.1Q12 -5.6 12 -3.8V6.1Q12 8.6 9.9 10.2L7.2 12Q5.9 12.8 3.9 12.8H-6.3Q-9 12.8 -10.6 10.6L-12 8.1Q-12.8 6.7 -12.8 4.9V-5.1Q-12.8 -7.3 -10.9 -9.3L-9.2 -10.9Q-8.2 -11.8 -6.6 -11.8Z" fill="#7e3c32" opacity=".33" transform="translate(.28 1.1)"/>
+      <path d="M-6.5 -11.8H5.6Q7.6 -11.8 9 -10.1L11.1 -7.3Q12 -5.9 12 -4V5.9Q12 8.3 10 9.8L7.5 11.6Q6 12.4 4.1 12.4H-6.1Q-8.6 12.4 -10.1 10.4L-11.8 7.9Q-12.6 6.5 -12.6 4.7V-5.1Q-12.6 -7.2 -10.9 -9L-9 -10.7Q-7.9 -11.8 -6.5 -11.8Z" fill="#984438" stroke="#fff0c9" stroke-width="1.65"/>
+      <path d="M-8.4 -8.1Q-7.3 -9.2 -5.8 -9.2H4.9" fill="none" stroke="#e69470" stroke-width=".85"/>
+      <use href="#rank-4" xlink:href="#rank-4"/>
+    </g>
+  </g>
+</svg>

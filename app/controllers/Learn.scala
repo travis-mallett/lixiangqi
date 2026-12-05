@@ -14,7 +14,13 @@ final class Learn(env: Env) extends LilaController(env):
 
   def index = Open(serveIndex)
   def indexLang = LangPage(routes.Learn.index)(serveIndex)
-  def specialRules = Open:
+  def jungle = Open(serveJungle)
+  def jungleLang = LangPage(routes.Learn.jungle)(serveJungle)
+
+  def specialRules = Open(serveSpecialRules)
+  def specialRulesLang = LangPage(routes.Learn.specialRules)(serveSpecialRules)
+
+  private def serveSpecialRules(using Context) =
     Ok.page(views.learn.specialRulesPage)
 
   def specialRulesExample(id: String, ply: Int) = Open:
@@ -41,7 +47,10 @@ final class Learn(env: Env) extends LilaController(env):
       )
     )
 
-  def ancientManuals = Open:
+  def ancientManuals = Open(serveAncientManuals)
+  def ancientManualsLang = LangPage(routes.Learn.ancientManuals)(serveAncientManuals)
+
+  private def serveAncientManuals(using Context) =
     Ok.page(views.learn.ancientManualsPage)
   def xiangqiRankings = Open:
     val levels = lila.rating.XiangqiRank.catalog.levels.map: level =>
@@ -60,13 +69,16 @@ final class Learn(env: Env) extends LilaController(env):
               .fold(error => BadRequest(jsonError(error)), result => JsonOk(Json.toJson(result)))
       )
 
-  private def serveIndex(using ctx: Context) = NoBot:
+  private def serveCourse(render: Option[JsValue] => lila.ui.Page)(using ctx: Context) = NoBot:
     pageHit
     ctx.me
       .traverse: me =>
         env.learn.api.get(me).map(Json.toJson)
       .flatMap: progress =>
-        Ok.page(views.learn(progress))
+        Ok.page(render(progress))
+
+  private def serveIndex(using Context) = serveCourse(views.learn(_))
+  private def serveJungle(using Context) = serveCourse(views.learn.jungle(_))
 
   def score = AuthBody { ctx ?=> me ?=>
     bindForm(lila.learn.StageProgress.form)(
@@ -75,12 +87,16 @@ final class Learn(env: Env) extends LilaController(env):
         val score = lila.learn.StageProgress.Score(s)
         for
           _ <- env.learn.api.setScore(me, stage, level, score)
-          _ <- env.activity.write.learn(me, stage)
+          _ <- if !stage.contains(":") then env.activity.write.learn(me, stage) else funit
         yield jsonOkResult
     )
   }
 
-  def reset = AuthBody { _ ?=> me ?=>
-    for _ <- env.learn.api.reset(me)
-    yield jsonOkResult
+  def reset = AuthBody { ctx ?=> me ?=>
+    bindForm(lila.learn.StageProgress.resetForm)(
+      jsonFormError,
+      course =>
+        for _ <- env.learn.api.reset(me, course)
+        yield jsonOkResult
+    )
   }

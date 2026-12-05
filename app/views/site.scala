@@ -18,6 +18,8 @@ object page:
       active = active,
       contentCls = "page box box-pad force-ltr"
     ).css("bits.page")
+      .copy(contentLanguage = Some(p.language.value))
+      .flag(_.noRobots, !p.live)
       .headAppend(views.cms.alternateMarkdown(p)):
         views.cms.pageContent(p)
 
@@ -36,14 +38,19 @@ object variant:
 
   def threeKingdoms(using Context) =
     val t = trans.threeKingdoms
-    page(title = t.title.txt(), klass = "box-pad page variant", kingdomsActive = true):
+    page(
+      title = trans.site.threeKingdomsTitle.txt(),
+      description = t.rulesIntro.txt(),
+      klass = "box-pad page variant",
+      kingdomsActive = true
+    ):
       frag(
-        h1(t.title()),
+        h1(trans.site.threeKingdomsTitle()),
         div(cls := "body")(
           h2(trans.site.jieqiSetupHeading()),
           p(t.rulesIntro()),
           p(t.timeControl()),
-          h2(trans.site.jieqiMovementHeading()),
+          h2(trans.site.variantPieceMovement()),
           p(t.rulesMovement()),
           p(t.rulesFlyingGeneral()),
           p(t.rulesSoldier()),
@@ -56,14 +63,19 @@ object variant:
           p(t.rulesDuel()),
           p(t.rulesDraw()),
           p(t.rulesPerpetual()),
-          p(t.rulesRating()),
+          p(trans.site.estimatedEloInfo()),
           p(t.rulesConvention()),
-          a(cls := "button", href := "/?variant=threeKingdoms")(t.title())
+          a(cls := "button", href := "/variants#threeKingdoms")(t.title())
         )
       )
 
   def banqi(using Context) =
-    page(title = trans.site.banqiTitle.txt(), klass = "box-pad page variant", banqiActive = true):
+    page(
+      title = trans.site.banqiTitle.txt(),
+      description = trans.site.banqiSetupText.txt(),
+      klass = "box-pad page variant",
+      banqiActive = true
+    ):
       frag(
         h1(trans.site.banqiTitle()),
         h2(trans.site.banqiLearnToPlay()),
@@ -79,32 +91,85 @@ object variant:
         )
       )
 
+  def jungle(using Context) =
+    page(
+      title = trans.site.jungleTitle.txt(),
+      description = trans.site.jungleDescription.txt(),
+      klass = "box-pad page variant",
+      jungleActive = true
+    ):
+      frag(
+        h1(trans.site.jungleTitle()),
+        div(cls := "body")(
+          a(cls := "button", href := langHref(routes.Learn.jungle))(
+            iconTag(Icon.Book)(aria.hidden := true),
+            " ",
+            trans.jungleLearn.courseTitle()
+          ),
+          h2(trans.site.jieqiSetupHeading()),
+          p(trans.site.jungleSetup()),
+          h2(trans.jungleLearn.movementStage()),
+          p(trans.site.jungleMovement()),
+          p(trans.site.jungleRiver()),
+          h2(trans.site.jieqiWinningHeading()),
+          p(trans.site.jungleEnding()),
+          p(trans.site.estimatedEloInfo()),
+          a(cls := "button", href := "/variants#jungle")(trans.site.jungleChess())
+        )
+      )
+
+  def janggi(using Context) =
+    page(
+      title = trans.site.janggiTitle.txt(),
+      description = trans.site.janggiDescription.txt(),
+      klass = "box-pad page variant",
+      janggiActive = true
+    ):
+      frag(
+        h1(trans.site.janggiTitle()),
+        p(trans.site.janggiDescription()),
+        p(trans.site.janggiSetup()),
+        p(trans.site.janggiMovement()),
+        p(trans.site.janggiEnding()),
+        a(cls := "button", href := "/variants#janggi")(trans.site.janggi())
+      )
+
   def manchu(using Context) =
-    page(title = trans.site.manchuTitle.txt(), klass = "box-pad page variant", manchuActive = true):
+    page(
+      title = trans.site.manchuTitle.txt(),
+      description = trans.site.manchuShortDescription.txt(),
+      klass = "box-pad page variant",
+      manchuActive = true
+    ):
       frag(
         h1(trans.site.manchuTitle()),
         h2(trans.site.manchuLearnToPlay()),
         div(cls := "body")(
           h2(trans.site.jieqiSetupHeading()),
           p(trans.site.manchuSetupText()),
-          h2(trans.site.jieqiMovementHeading()),
+          h2(trans.site.variantPieceMovement()),
           p(trans.site.manchuMovementText()),
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.manchuWinningText()),
-          p(trans.site.manchuRankExplanation()),
-          a(cls := "button", href := "/?variant=manchu")(trans.site.playRatedManchu())
+          p(trans.site.estimatedEloInfo()),
+          a(cls := "button", href := "/variants#manchu")(trans.site.manchu())
         )
       )
 
   def miniXiangqi(using Context) =
-    page(title = trans.site.miniXiangqiTitle.txt(), klass = "box-pad page variant", miniActive = true):
+    page(
+      title = trans.site.miniXiangqiTitle.txt(),
+      description = trans.site.miniXiangqiSetupText.txt(),
+      klass = "box-pad page variant",
+      miniActive = true
+    ):
       frag(
         h1(trans.site.miniXiangqiTitle()),
         h2(trans.site.miniXiangqiLearnToPlay()),
         div(cls := "body")(
           h2(trans.site.jieqiSetupHeading()),
           p(trans.site.miniXiangqiSetupText()),
-          h2(trans.site.jieqiMovementHeading()),
+          h2(trans.site.variantPieceMovement()),
           p(trans.site.miniXiangqiMovementText()),
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.miniXiangqiWinningText()),
@@ -114,7 +179,12 @@ object variant:
       )
 
   def jieqi(using Context) =
-    page(title = trans.site.jieqiTitle.txt(), klass = "box-pad page variant", jieqiActive = true):
+    page(
+      title = trans.site.jieqiTitle.txt(),
+      description = trans.site.jieqiSetupText.txt(),
+      klass = "box-pad page variant",
+      jieqiActive = true
+    ):
       frag(
         h1(trans.site.jieqiTitle()),
         h2(trans.site.jieqiLearnToPlay()),
@@ -139,7 +209,8 @@ object variant:
       perfType: lila.rating.PerfType
   )(using Context) =
     page(
-      title = s"${variant.variantTrans.txt()} â€¢ ${variant.variantTitleTrans.txt()}",
+      title = s"${variant.variantTrans.txt()} • ${variant.variantTitleTrans.txt()}",
+      description = variant.variantTitleTrans.txt(),
       klass = "box-pad page variant",
       active = perfType.key.some
     ).csp(_.withInlineIconFont)
@@ -150,55 +221,173 @@ object variant:
           div(cls := "body expand-text")(views.cms.render(p))
         )
 
-  def home(using Context) =
-    page(title = "Lixiangqi variants", klass = "variants"):
-      frag(
-        h1(cls := "box__top")(trans.site.variants()),
-        div(cls := "body box__pad")(
-          "Xiangqi variants introduce different boards, pieces, information, or player counts while retaining a shared game-selection workflow."
+  def home(stats: List[lila.core.variantStats.Stats])(using ctx: Context) =
+    import play.api.libs.json.Json
+    import lila.xiangqi.{ GameVariant, VariantPolicy }
+    def card(variant: GameVariant): Frag =
+      val jungle = variant == GameVariant.Jungle
+      val janggi = variant == GameVariant.Janggi
+      val kingdoms = variant == GameVariant.ThreeKingdoms
+      val title = variant match
+        case GameVariant.Manchu => trans.site.manchuTitle
+        case GameVariant.ThreeKingdoms => trans.site.threeKingdomsTitle
+        case GameVariant.Jungle => trans.site.jungleTitle
+        case GameVariant.Janggi => trans.site.janggiTitle
+        case _ => lila.core.i18n.I18nKey(variant.nameKey)
+      val pieces = if kingdoms then
+        Some(
+          Json.stringify(
+            Json.toJson(
+              lila.threeKingdoms.Position.initial.board.zipWithIndex.flatMap: (piece, index) =>
+                piece.map(p => Json.arr(lila.threeKingdoms.Location.at(index).key, p.army.color, p.role.key))
+            )
+          )
+        )
+      else None
+      def preview(large: Boolean) = div(
+        cls := (if large then "variant-catalogue__large-board" else "variant-catalogue__board"),
+        attr("data-catalogue-board") := variant.key,
+        attr("data-large") := large.toString,
+        attr("data-fen") := variant.startFen,
+        attr("data-pieces") := pieces,
+        role := "img",
+        aria.label := title.txt()
+      )
+      def learningLinks = frag(
+        a(
+          cls := "button button-metal",
+          href := (if jungle then langHref(routes.Learn.jungle)
+                   else langHref(routes.Cms.nativeVariant(variant.key)))
+        )(
+          iconTag(Icon.Book)(aria.hidden := true),
+          if jungle then trans.site.learnThisVariant() else trans.site.learnMenu()
         ),
-        div(cls := "variants")(
-          a(cls := "variant text box__pad", href := routes.Cms.nativeVariant("threeKingdoms"))(
-            span(h2(trans.site.threeKingdoms()), h3(cls := "headline")(trans.threeKingdoms.title()))
-          ),
-          a(cls := "variant text box__pad", href := routes.Cms.nativeVariant("banqi"))(
-            span(h2(trans.site.banqi()), h3(cls := "headline")(trans.site.banqiTitle()))
-          ),
-          a(cls := "variant text box__pad", href := routes.Cms.nativeVariant("manchu"))(
-            span(h2(trans.site.manchu()), h3(cls := "headline")(trans.site.manchuTitle()))
-          ),
-          a(cls := "variant text box__pad", href := routes.Cms.nativeVariant("minixiangqi"))(
-            span(h2(trans.site.miniXiangqi()), h3(cls := "headline")(trans.site.miniXiangqiTitle()))
-          ),
-          a(cls := "variant text box__pad", href := routes.Cms.nativeVariant("jieqi"))(
-            span(h2(trans.site.jieqi()), h3(cls := "headline")(trans.site.jieqiTitle()))
-          ),
-          lila.rating.PerfType.variants.map: perfKey =>
-            val variant = lila.rating.PerfType.variantOf(perfKey)
-            val perfType = lila.rating.PerfType(perfKey)
-            a(
-              cls := "variant text box__pad",
-              href := routes.Cms.variant(variant.key),
-              dataIcon := perfType.icon
-            ):
-              span(
-                h2(variant.variantTrans()),
-                h3(cls := "headline")(variant.variantTitleTrans())
-              )
+        a(cls := "variant-catalogue__wiki", href := "https://wiki.lixiangqi.com/index.php/Main_Page")(
+          "Xiangqipedia",
+          iconTag(Icon.ExternalArrow)(aria.hidden := true)
         )
       )
+      st.article(
+        cls := "box box-pad variant-catalogue__card",
+        id := variant.key,
+        attr("data-catalogue-variant") := variant.key
+      )(
+        div(cls := "variant-catalogue__summary")(
+          div(cls := "variant-catalogue__preview")(preview(false)),
+          div(
+            h2(cls := "variant-label")(
+              span(dataIcon := lila.ui.VariantIcon(variant), aria.hidden := true),
+              title()
+            ),
+            p(if kingdoms then trans.site.threeKingdomsShortDescription()
+            else if janggi then trans.site.janggiDescription()
+            else if jungle then trans.site.jungleDescription()
+            else trans.site.manchuShortDescription()),
+            div(cls := "variant-catalogue__actions")(
+              a(cls := "button button-metal", href := s"/?variant=${variant.key}#ai")(
+                iconTag(Icon.Cogs)(aria.hidden := true),
+                trans.site.variantBot()
+              ),
+              details(cls := "variant-catalogue__human")(
+                summary(cls := "button button-metal")(
+                  iconTag(SvgIcon.Challenge)(aria.hidden := true),
+                  if kingdoms then trans.site.playHumans() else trans.site.playAHuman(),
+                  iconTag(Icon.DownTriangle)(aria.hidden := true)
+                ),
+                div(cls := "variant-catalogue__human-menu")(
+                  a(href := s"/?variant=${variant.key}#friend")(trans.site.challengeAFriend()),
+                  a(href := s"/?variant=${variant.key}#hook")(trans.site.createLobbyGame())
+                )
+              ),
+              a(cls := "button button-metal", href := s"/analysis/${variant.key}")(
+                iconTag(Icon.Microscope)(aria.hidden := true),
+                trans.site.analysis()
+              ),
+              if jungle || janggi then
+                button(
+                  cls := "button button-metal variant-catalogue__details-toggle",
+                  tpe := "button",
+                  attr("aria-expanded") := "false",
+                  attr("aria-controls") := s"${variant.key}-details"
+                )(
+                  iconTag(Icon.Gear)(aria.hidden := true),
+                  trans.site.variantDetailsAndThemes(),
+                  iconTag(Icon.DownTriangle)(cls := "variant-catalogue__chevron", aria.hidden := true)
+                )
+              else learningLinks
+            ),
+            stats
+              .find(s => s.variant == variant && s.total > 0)
+              .map(lila.user.ui.VariantStatsUi(helpers).compact)
+          )
+        ),
+        (jungle || janggi).option(
+          div(cls := "variant-catalogue__details", id := s"${variant.key}-details", hidden)(
+            div(cls := "variant-catalogue__expanded")(
+              preview(true),
+              div(
+                p(if janggi then trans.site.janggiSetup() else trans.site.jungleSetup()),
+                st.section(cls := "variant-catalogue__appearance")(
+                  label(attr("for") := s"${variant.key}-style")(trans.site.gameStyle()),
+                  select(id := s"${variant.key}-style"),
+                  jungle.option(
+                    frag(
+                      label(
+                        input(tpe := "checkbox", id := "jungle-coordinates"),
+                        " ",
+                        trans.site.jungleCoordinates()
+                      ),
+                      label(
+                        input(tpe := "checkbox", id := "jungle-calls"),
+                        " ",
+                        trans.site.jungleAnimalCalls()
+                      ),
+                      a(href := assetUrl("images/jungle/credits.html"))(trans.site.jungleCredits())
+                    )
+                  ),
+                  janggi.option(
+                    a(href := assetUrl("images/janggi/credits.html"))(trans.site.artworkCredits())
+                  )
+                ),
+                p(cls := "variant-catalogue__status", role := "status"),
+                div(cls := "variant-catalogue__actions")(learningLinks)
+              )
+            )
+          )
+        )
+      )
+    Page(trans.site.otherVariants.txt())
+      .graph(
+        trans.site.otherVariants.txt(),
+        trans.site.otherVariantsIntro.txt(),
+        routeUrl(routes.Cms.variantHome)
+      )
+      .hrefLangs(lila.ui.LangPath(routes.Cms.variantHome))
+      .css("bits.variant")
+      .js(esmInit("bits.variants")):
+        main(cls := "page-large variant-catalogue")(
+          st.header(cls := "variant-catalogue__intro")(
+            h1(trans.site.otherVariants()),
+            p(trans.site.otherVariantsIntro())
+          ),
+          div(cls := "variant-catalogue__cards")(VariantPolicy.catalogue.map(card))
+        )
 
   private def page(
       title: String,
+      description: String,
       klass: String,
       active: Option[PerfKey] = None,
       jieqiActive: Boolean = false,
       kingdomsActive: Boolean = false,
       miniActive: Boolean = false,
       banqiActive: Boolean = false,
+      jungleActive: Boolean = false,
+      janggiActive: Boolean = false,
       manchuActive: Boolean = false
-  )(using Context) =
+  )(using ctx: Context) =
     Page(title)
+      .graph(title, description, Url(netBaseUrl.value + ctx.req.path))
       .css("bits.variant")
       .js(Esm("bits.expandText"))
       .wrap: body =>
@@ -216,6 +405,14 @@ object variant:
             )(
               trans.site.banqi()
             ),
+            a(
+              cls := List("text" -> true, "active" -> janggiActive),
+              href := routes.Cms.nativeVariant("janggi")
+            )(trans.site.janggi()),
+            a(
+              cls := List("text" -> true, "active" -> jungleActive),
+              href := routes.Cms.nativeVariant("jungle")
+            )(trans.site.jungleChess()),
             a(
               cls := List("text" -> true, "active" -> manchuActive),
               href := routes.Cms.nativeVariant("manchu")

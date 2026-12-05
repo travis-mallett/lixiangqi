@@ -65,12 +65,18 @@
     }
   }
 
-  @media (max-width: at-least($xx-small)) {
+  @media (max-width: 439.9px) {
     display: none;
   }
 
-  @media (min-width: at-least($xx-small)) {
+  @media (min-width: 440px) {
     .site-icon {
+      display: block;
+    }
+  }
+
+  @media (min-width: at-least($x-small)) and (max-width: at-most($topnav-visible)) {
+    .site-name {
       display: block;
     }
   }
@@ -79,16 +85,11 @@
     .site-name {
       display: block;
     }
-
-    .site-icon {
-      display: none;
-    }
   }
 
-  @media (min-width: at-least($xx-large)) {
-    .site-icon {
-      display: block;
-    }
+  @media (min-width: at-least($large)) and (max-width: at-most($x-large)) {
+    padding: 0 0.75rem;
+    gap: 0.55rem;
   }
 
   span {

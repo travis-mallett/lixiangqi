@@ -6,7 +6,7 @@ import type { PieceMotion } from 'chessgroundx/xiangqiMotion';
 
 import {
   animateXiangqi,
-  animateXiangqiSlide,
+  animateBoardSlide,
   animateJieqiReveal,
   prepareXiangqiMutation,
   resetXiangqiMotion,
@@ -111,8 +111,15 @@ export const rectangularMotion: PieceMotion = {
   reset: state => resetXiangqiMotion(host(state)),
   prepare: state => prepareXiangqiMutation(host(state)),
   animate: (state, plan, mode) => {
+    if (
+      mode !== 'slide' &&
+      state.dom.elements.board.closest('[data-board="jungle-bamboo"][data-piece-set="jungle-portraits"]')
+    ) {
+      animateBoardSlide(host(state), motionPlan(plan), true);
+      return;
+    }
     const animate =
-      mode === 'slide' ? animateXiangqiSlide : mode === 'reveal' ? animateJieqiReveal : animateXiangqi;
+      mode === 'slide' ? animateBoardSlide : mode === 'reveal' ? animateJieqiReveal : animateXiangqi;
     animate(host(state), motionPlan(plan));
   },
 };

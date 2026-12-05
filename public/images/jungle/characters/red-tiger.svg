@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" stroke-linecap="round" stroke-linejoin="round" role="img" aria-labelledby="title">
+  <title id="title">虎 · red tiger</title>
+  <metadata>Lettering from the LiXiangQi redraw of the traditional Dou Shou Qi board. Source scan by Steven Varner (Parsa), https://commons.wikimedia.org/wiki/File:Dou_shou_qi_board.png . Adapted under CC BY-SA 3.0, https://creativecommons.org/licenses/by-sa/3.0/ .</metadata>
+  <circle cx="50" cy="50" r="43.5" fill="#931e1c"/>
+  <circle cx="50" cy="50" r="35.32" fill="#fffcf3"/>
+  <g transform="translate(48.25 47.25) scale(2.54763) translate(-30.96875 -18)" fill="#931e1c" stroke="#931e1c" stroke-width="0.12">
+      <path d="M30.0 9.4 Q30.9 8.7 31.9 9.4 Q32.5 9.9 32.0 10.7 L31.9 14.3 L30.7 14.5 Q31.2 11.3 30.0 9.4Z"/>
+      <path d="M31.4 11.3 Q33.4 11.2 34.8 10.5 Q36.1 10.0 36.1 11.1 Q36.0 11.7 35.1 11.7 L31.5 12.0Z"/>
+      <path d="M25.8 14.0 Q26.8 13.3 28.0 14.2 Q27.6 15.0 27.5 16.3 C26.9 20.5 26.0 24.1 22.3 26.2 L21.7 26.7 C23.5 24.0 25.4 22.7 25.8 18.2 Q26.5 15.6 25.8 14.0Z"/>
+      <path d="M26.7 14.5 Q32.8 13.8 36.1 13.4 Q37.7 12.6 38.9 14.0 L38.5 14.6 Q37.0 14.6 36.4 15.3 L35.8 14.2 Q31.8 14.3 27.1 15.0Z"/>
+      <path d="M28.0 17.9 Q28.6 17.2 29.8 17.0 L34.1 15.9 Q35.1 15.6 35.4 16.2 Q35.5 16.8 34.3 17.0 Q30.6 17.4 28.5 18.4Z"/>
+      <path d="M30.2 14.3 Q31.0 13.8 31.5 14.5 L31.9 16.4 Q31.2 18.2 32.2 18.5 Q34.0 19.3 35.0 18.5 Q35.9 18.5 36.5 17.3 Q37.1 17.5 37.0 18.8 Q36.6 19.7 34.2 19.7 C31.2 19.9 30.0 18.8 30.8 16.8 Q31.0 15.6 30.2 14.3Z"/>
+      <path d="M29.5 20.9 Q30.3 20.5 31.5 21.4 Q31.1 21.8 30.9 22.7 Q30.2 25.8 26.0 26.6 Q26.7 25.9 27.3 25.5 Q29.6 24.0 29.5 20.9Z"/>
+      <path d="M30.6 21.4 Q31.7 21.3 32.4 20.8 Q33.6 20.4 34.7 21.3 Q35.0 21.6 34.2 22.1 C33.8 23.1 33.1 24.8 34.2 25.4 Q35.4 26.2 38.1 25.7 Q38.8 25.6 39.4 23.3 Q39.8 24.5 40.2 25.9 Q40.3 26.6 39.2 26.7 C36.8 27.2 33.7 27.1 32.7 25.6 Q32.1 24.6 32.9 22.4 Q33.2 21.7 32.6 21.6Z"/>
+    </g>
+</svg>

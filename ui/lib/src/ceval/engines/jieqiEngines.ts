@@ -5,7 +5,7 @@ export const jieqiEngines = {
     name: 'AB-JChess · NNUE',
     file: 'abjchess/abjchess',
     prefix: 'abjchess',
-    network: 'abjchess/abjchess-20261030.nnue',
+    network: 'abjchess/abjchess-20261127.nnue',
     multiPv: 1,
   },
   jqe: { name: 'jqe · NNUE', file: 'jqe/jqe', prefix: 'jqe', network: 'jqe/it014.jqn', multiPv: 1 },

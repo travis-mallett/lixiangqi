@@ -292,7 +292,6 @@
   <string name="subject">Pwnc</string>
   <string name="send">Anfon</string>
   <string name="incrementInSeconds">Cynyddiad (eiliadau)</string>
-  <string name="freeOnlineChess">Gwyddbwyll ar-lein am ddim</string>
   <plurals name="nbWins">
     <item quantity="zero">Enillodd %s gêmau</item>
     <item quantity="one">Enillodd %s gêm</item>
@@ -324,7 +323,6 @@
   <string name="mustBeInTeam">Rhaid fod yn aelod o dîm %s</string>
   <string name="youAreNotInTeam">Nid ydych yn aelod o dîm %s</string>
   <string name="backToGame">Nôl at y gêm</string>
-  <string name="siteDescription">Gweinydd gwyddbwyll ar-lein am ddim.  Chwaraewch wyddbwyll nawr mewn rhyngwyneb glan.  Dim cofrestru, hysbysebion, dim angen ategyn.  Chwaraewch wyddbwyll yn erbyn y cyfrifiadur, efo ffrindiau neu berson ar hap.</string>
   <string name="xJoinedTeamY">Ymunodd %1$s at dîm %2$s</string>
   <string name="xCreatedTeamY">Creodd %1$s dîm %2$s</string>
   <string name="xStartedStreaming">%s yn dechrau ffrydio</string>

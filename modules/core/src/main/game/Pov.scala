@@ -25,10 +25,17 @@ case class Pov(game: Game, color: Color):
 
   def ref = PovRef(game.id, color)
 
+  def inRematch(next: Game): Option[Pov] =
+    player.userId match
+      case Some(id) => Pov(next, id)
+      case None =>
+        val nextColor = opponent.userId.flatMap(next.player(_)).fold(!color)(p => !p.color)
+        Some(next.pov(nextColor)).filter(p => !p.player.hasUser && p.player.isAi == player.isAi)
+
   def withGame(g: Game) = copy(game = g)
   def withColor(c: Color) = copy(color = c)
 
-  lazy val isMyTurn = game.started && game.playable && game.turnColor == color
+  lazy val isMyTurn = game.started && game.playable && game.actionColor == color
 
   lazy val remainingSeconds: Option[Seconds] =
     game

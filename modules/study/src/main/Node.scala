@@ -8,6 +8,7 @@ object Node:
     val ply = "p"
     val uci = "u"
     val reveal = "reveal"
+    val captureReveal = "captureReveal"
     val notation = "notation"
     val chineseNotation = "chineseNotation"
     val ruleset = "ruleset"

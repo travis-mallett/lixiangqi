@@ -64,7 +64,6 @@ class ByUserGameFilterTest extends munit.FunSuite:
     assert(query.contains(Game.BSONFields.createdAt))
     assert(query.contains(Game.BSONFields.status))
     assertEquals(query.getAsOpt[Boolean](Game.BSONFields.rated), None)
-    assert(config.useMongoQuery)
 
   test("Black-only export queries the stored black user position without adding a ranking filter"):
     val config = GameApiV2.ByUserConfig(
@@ -84,9 +83,11 @@ class ByUserGameFilterTest extends munit.FunSuite:
     assertEquals(query.getAsOpt[UserId]("us.1"), Some(user.id))
     assertEquals(query.getAsOpt[BSONDocument](Game.BSONFields.rankTrack), None)
     assertEquals(query.getAsOpt[BSONDocument]("an"), None)
-    assert(config.useMongoQuery)
-    assert(!config.copy(color = Some(chess.White)).useMongoQuery)
-    assert(config.copy(color = Some(chess.White), ranked = Some(false)).useMongoQuery)
+
+    assertEquals(
+      config.copy(color = Some(chess.White)).toMongoQuery(Query.user(user.id)).getAsOpt[UserId]("us.0"),
+      Some(user.id)
+    )
 
   test("ranked Black export selects persisted rank tracks"):
     val config = GameApiV2.ByUserConfig(

@@ -80,6 +80,53 @@ test('Banqi export uses the cell board and the same neutral backs for either sea
     );
 });
 
+test('each Janggi board exports both scoped piece sets', () => {
+  const fen = 'rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR w janggi - 0 1';
+  const images = new Set();
+  for (const board of catalog.janggi.boards)
+    for (const pieces of catalog.janggi.pieceSets) {
+      const image = renderImage({ ...request, theme: board.key, piece: pieces.key, frames: [{ fen }] }, root);
+      assert.equal(pngSize(image)[0], request.size);
+      images.add(Buffer.from(image).toString('base64'));
+    }
+  assert.equal(images.size, 12);
+});
+
+test('Jungle frames export both perspectives, the selected artwork and independent border coordinates', () => {
+  const jungle = {
+    ...request,
+    size: 420,
+    frames: [{ fen: 'l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1' }],
+  };
+  const bmp = bytes =>
+    new Resvg(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="526"><image width="420" height="526" href="data:image/png;base64,${Buffer.from(bytes).toString('base64')}"/></svg>`,
+    ).render().pixels;
+  for (const theme of catalog.jungle.boards) {
+    const positioned = [];
+    for (const orientation of ['red', 'black']) {
+      const options = { ...jungle, theme: theme.key, piece: theme.matchingPieceSet, orientation };
+      const show = bmp(renderImage(options, root)),
+        hide = bmp(renderImage({ ...options, coordinates: false }, root));
+      const border = show.subarray(0, 20 * 420 * 4);
+      assert.notDeepEqual(border, hide.subarray(0, border.length), theme.key + ' coordinate visibility');
+      assert.equal(
+        Buffer.compare(
+          Buffer.from(show.subarray(250 * 420 * 4 + 120 * 4, 250 * 420 * 4 + 200 * 4)),
+          Buffer.from(hide.subarray(250 * 420 * 4 + 120 * 4, 250 * 420 * 4 + 200 * 4)),
+        ),
+        0,
+      );
+      positioned.push(border);
+    }
+    assert.notDeepEqual(positioned[0], positioned[1], theme.key + ' coordinate direction');
+  }
+  assert.equal(
+    gifFrames(renderImage({ ...jungle, format: 'gif', frames: [jungle.frames[0], jungle.frames[0]] }, root)),
+    2,
+  );
+});
+
 test('Cracked Stone exports retain the embedded texture beneath the vector grid', () => {
   const image = renderImage(
     { ...request, theme: 'xiangqi-cracked-stone', size: 450, frames: [{ fen: '9/9/9/9/9/9/9/9/9/9 w' }] },

@@ -146,7 +146,9 @@ final class TournamentForm:
       "ruleset" -> optional(
         text.verifying(v => Ruleset.fromKey(v).exists(GameVariant.Xiangqi.selectableRulesets.contains))
       ),
-      "gameVariant" -> optional(text.verifying(v => GameVariant.fromKey(v).isRight))
+      "gameVariant" -> optional(
+        text.verifying(v => GameVariant.fromKey(v).exists(lila.xiangqi.VariantPolicy.communityContent))
+      )
     )(TournamentSetup.apply)(unapply)
       .verifying("Invalid clock", _.validClock(prev))
       .verifying("Invalid clock for bot games", _.validClockForBots(prev))

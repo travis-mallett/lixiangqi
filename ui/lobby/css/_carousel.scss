@@ -16,6 +16,11 @@
     flex-flow: row nowrap;
     width: fit-content;
     align-items: stretch;
+
+    // Native lazy loading can fetch the entire horizontal strip within its look-ahead distance.
+    img[loading='lazy'] {
+      display: none;
+    }
   }
 
   &__controls {

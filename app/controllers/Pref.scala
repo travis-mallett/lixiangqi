@@ -13,6 +13,33 @@ final class Pref(env: Env) extends LilaController(env):
   private def api = env.pref.api
   private def forms = lila.pref.PrefForm
 
+  def variantAppearance(variant: String) = AuthBody { ctx ?=> me ?=>
+    import play.api.data.{ Form, Forms }
+    val form = Form(
+      Forms
+        .mapping(
+          "boardTheme" -> Forms.text,
+          "pieceSet" -> Forms.text,
+          "animalCalls" -> Forms.optional(Forms.boolean),
+          "coordinates" -> Forms.optional(Forms.boolean)
+        )(lila.pref.VariantAppearance.apply)(v =>
+          Some((v.boardTheme, v.pieceSet, v.animalCalls, v.coordinates))
+        )
+        .verifying("Invalid variant appearance", v => lila.pref.VariantAppearance.valid(variant, v))
+    )
+    bindForm(form)(
+      jsonFormError,
+      value =>
+        api
+          .setPref(
+            me,
+            p =>
+              p.copy(appearance = p.appearance.copy(variants = p.appearance.variants.updated(variant, value)))
+          )
+          .inject(NoContent)
+    )
+  }
+
   def apiGet = Scoped(_.Preference.Read, _.Web.Mobile, _.Web.Takex3) { _ ?=> me ?=>
     env.pref.api.get(me).map { prefs =>
       JsonOk:

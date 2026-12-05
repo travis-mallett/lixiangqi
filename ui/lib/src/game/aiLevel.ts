@@ -21,4 +21,13 @@ export const aiCustomLevelIndex = (level: number): number =>
 export const banqiEngineName = 'BanqiFish';
 
 export const aiLevelName = (level: number, variant?: string): string =>
-  i18n.site.aiNameLevelAiLevel(variant === 'banqi' ? banqiEngineName : 'Pikafish', level);
+  i18n.site.aiNameLevelAiLevel(
+    variant === 'janggi'
+      ? 'Fairy-Stockfish'
+      : variant === 'jungle'
+        ? 'JungleFish'
+        : variant === 'banqi'
+          ? banqiEngineName
+          : 'Pikafish',
+    level,
+  );

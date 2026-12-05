@@ -83,7 +83,8 @@ final class ThreeKingdomsTv(
             loading = false
 
 private[tv] object ThreeKingdomsTv:
-  private def strength(g: KingdomGame) = g.seats.flatMap(_.rank).map(_.ordinal).sum + 3
+  // Prefer games with more human participants without fetching ratings on every move.
+  private def strength(g: KingdomGame) = g.seats.count(_.userId.nonEmpty) + 1
 
   // Live candidates take priority, but a quiet channel keeps its last broadcast.
   def choose(

@@ -13,7 +13,7 @@ export async function initModule(options: Bootstrap): Promise<void> {
   const t = i18n.threeKingdoms;
   const navigation = el('nav', 'three-kingdoms__navigation');
   navigation.append(
-    link(t.rated, '/play/room/threeKingdoms-v1-ranked-15+0-m60'),
+    link(i18n.site.lobby, '/?variant=threeKingdoms#hook'),
     link(t.computer, '/?variant=threeKingdoms#ai'),
     link(t.friends, '/?variant=threeKingdoms#friend'),
     link(t.analysis, '/analysis/threeKingdoms'),
@@ -31,7 +31,6 @@ export async function initModule(options: Bootstrap): Promise<void> {
     message.textContent = errorText(error);
   };
   try {
-    resetTrialStorage();
     switch (options.mode) {
       case 'home':
         content.append(el('p', '', t.rulesIntro), el('p', '', t.timeControl));
@@ -79,15 +78,7 @@ export async function initModule(options: Bootstrap): Promise<void> {
                       ? { seconds: challenge.moveSeconds, first: challenge.opening ?? undefined }
                       : undefined,
                   );
-          content.append(
-            el(
-              'p',
-              '',
-              challenge.days
-                ? time
-                : [challenge.rated ? i18n.site.rated : i18n.site.casual, time].join(' · '),
-            ),
-          );
+          content.append(el('p', '', time));
           if (challenge.color) content.append(el('p', '', `${challenge.creator} · ${t[challenge.color]}`));
           for (const user of challenge.users)
             content.append(
@@ -158,6 +149,7 @@ export async function initModule(options: Bootstrap): Promise<void> {
           more.disabled = false;
         }
         if (!options.me && options.mode === 'history' && !options.user) {
+          resetTrialStorage();
           const local = JSON.parse(localStorage.getItem('threeKingdoms.localHistory') ?? '[]') as Game[];
           for (const game of local) list.append(gameLink(game));
         }

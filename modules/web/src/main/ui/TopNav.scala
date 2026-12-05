@@ -1,7 +1,6 @@
 package lila.web
 package ui
 
-import scalalib.model.Days
 import lila.ui.*
 import ScalatagsTemplate.{ *, given }
 
@@ -24,46 +23,39 @@ final class TopNav(helpers: Helpers):
           )
         ),
         div(role := "group")(
-          a(href := routes.Round.matchmaking("15+0-m90-30x3"))(
-            if !ctx.isAuth then frag(trans.site.playRatedXiangqi(), " (sign-in required)")
-            else trans.site.playRatedXiangqi()
+          a(href := "/#pool/15+0-m90-30x3")(
+            if !ctx.isAuth then frag(trans.site.ratedXiangqi(), " (sign-in required)")
+            else trans.site.ratedXiangqi()
           ),
           a(href := s"${langHref("/")}?any#ai")(trans.site.playAgainstComputer()),
           Option.when(ctx.noBot):
-            frag(
-              a(href := langHref(routes.Tournament.home))(trans.site.tournaments()),
-              (ctx.kid.no && !ctx.me.exists(_.isPatron)).option:
-                a(cls := "community-patron mobile-only", href := routes.Plan.index())(trans.patron.donate())
-            )
+            a(href := langHref(routes.Tournament.home))(trans.site.tournaments())
         )
       ),
       Option.when(ctx.noBot):
-        val puzzleUrl = langHref(routes.Puzzle.home.url)
+        val puzzlesUrl = langHref(routes.Puzzle.themes.url)
         st.section(
-          linkTitle(puzzleUrl, trans.site.puzzles()),
+          linkTitle(puzzlesUrl, trans.site.practice()),
           div(role := "group")(
-            a(href := puzzleUrl)(trans.site.puzzles()),
-            a(href := langHref(routes.Puzzle.themes))(trans.puzzle.puzzleThemes()),
-            a(href := routes.Puzzle.dashboard(Days(30), "home", none))(trans.puzzle.puzzleDashboard())
+            a(href := puzzlesUrl)(trans.site.puzzles()),
+            a(href := routes.OpeningTrainer.home)(trans.openingTrainer.title()),
+            a(href := langHref(routes.Notation.home))(trans.notation.notationTrainer())
           )
         )
       ,
       st.section(
-        linkTitle(routes.Notation.home.url, trans.site.learnMenu()),
+        linkTitle(
+          if ctx.noBot then routes.Learn.index.url else routes.Cms.variantHome.url,
+          trans.site.learnMenu()
+        ),
         div(role := "group")(
           Option.when(ctx.noBot):
-            frag(
-              a(href := langHref(routes.Notation.home))(trans.notation.xiangqiNotation()),
-              a(href := routes.Learn.ancientManuals)(
-                if ctx.lang.language == "zh" then "古谱" else "Ancient Manuals"
-              ),
-              a(href := routes.Learn.xiangqiRankings)("Ranking System"),
-              a(href := routes.Learn.specialRules)(if ctx.lang.language == "zh" then "特殊规则"
-              else "Special Rules")
+            a(href := routes.Learn.ancientManuals)(
+              if ctx.lang.language == "zh" then "古谱" else "Ancient Manuals"
             )
           ,
-          a(href := routes.Cms.variantHome)(trans.site.variants()),
-          a(href := xiangqipediaUrl)(trans.site.xiangqiEncyclopedia()),
+          a(href := langHref(routes.Cms.variantHome))(trans.site.variants()),
+          a(href := xiangqipediaUrl)(trans.site.encyclopedia()),
           a(href := langHref(routes.Study.allDefault()))(trans.site.studyMenu()),
           ctx.kid.no.option(a(href := langHref(routes.Coach.all(1)))(trans.site.coaches()))
         )
@@ -93,11 +85,11 @@ final class TopNav(helpers: Helpers):
         )
       ),
       st.section(
-        linkTitle(routes.UserAnalysis.index.url, trans.site.tools()),
+        linkTitle(langHref(routes.UserAnalysis.index), trans.site.tools()),
         div(role := "group")(
-          a(href := routes.UserAnalysis.index)(trans.site.analysis()),
-          a(href := routes.Editor.index)(trans.site.boardEditor()),
-          a(href := routes.GameCatalog.index)("Games Database"),
+          a(href := langHref(routes.UserAnalysis.index))(trans.site.analysis()),
+          a(href := langHref(routes.Editor.index))(trans.site.boardEditor()),
+          a(href := langHref(routes.GameCatalog.index))("Games Database"),
           a(href := routes.Importer.importGame)(trans.site.importGame()),
           a(href := routes.Search.index())(trans.search.advancedSearch())
         )

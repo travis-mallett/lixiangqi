@@ -1,9 +1,19 @@
-.learn__screen-overlay {
-  @extend %fullscreen-mask;
+dialog.learn__stage-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  transform: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-height: calc(100dvh - 1rem);
+  max-width: calc(100vw - 1rem);
+  overflow: auto;
 
-  background: rgb(0 0 0 / 0.65);
-  cursor: pointer;
-  display: grid;
+  &::backdrop {
+    background: $c-page-mask;
+  }
 }
 
 .learn__screen {
@@ -12,6 +22,7 @@
   margin: auto;
   background-color: $c-bg-box;
   width: 350px;
+  max-width: 100%;
   text-align: center;
   padding-top: 36px;
   max-height: 100%;

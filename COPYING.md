@@ -63,6 +63,7 @@ public/sound/standard/{LearnCapture,NewChatMessage}.mp3 | [Enigmahack](https://g
 public/sound/standard/{PuzzleStormEnd,PuzzleStormGood}.mp3 | [EdinburghCollective](http://lichess.org/@/EdinburghCollective) | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 public/sound/wuxia3/Music.mp3 | [PeriTune, “Wuxia3”](https://peritune.com/blog/2021/05/22/wuxia3/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 public/sound/gentle-ancient/Music.mp3 | [碎碎平安的碎碎, 《温婉的古风音乐》](https://www.ear0.com/sound/show/soundid-43881) | [CC BY 3.0 China](https://creativecommons.org/licenses/by/3.0/cn/)
+public/sound/jungle/*.mp3 | Freesound contributors (Breviceps, toefur, skymary, Mafon2, AUDACITIER, crazymonke9, TobiasKosmos, be-steele, qubodup, CGEffex, eZZin, Aegersum, craigsmith, Jasher70, D.jones, michorvath, nilbul, EpicWizard, dslrguide, dave.des, Mondschein90, AudioPapkin); see [Jungle sound credits](public/sound/jungle/CREDITS.md) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (trimmed, normalized, and MP3-encoded)
 
 public/images/puzzle-themes/\*.svg [game-icons.net](https://game-icons.net/about.html) [CC BY 3.0](http://creativecommons.org/licenses/by/3.0/)
 
@@ -116,10 +117,10 @@ Lichess as deployed on https://lichess.org/ also uses these external services:
 
 ## AB-JChess
 
-`public/jieqi-engine/abjchess/` distributes AB-JChess 20261031 by Huorongrong and
-Laoxu (Kouza), including `abjchess-20261030.nnue`, under the project's GNU GPLv3
-declaration in its [release notes](https://github.com/lxsgx23/AB-JChess/releases/tag/AB-JChess-20261031).
-Pinned revision: `efc83867230a26bbcd4a6c4cf644b69e154b452e`.
+`public/jieqi-engine/abjchess/` distributes AB-JChess 20261127 by Huorongrong and
+Laoxu (Kouza), including `abjchess-20261127.nnue`, under the project's GNU GPLv3
+declaration in its [engine README](https://github.com/lxsgx23/AB-JChess/blob/26ed809bed760f112455f17126983ed5bf1e51bc/abjchess/README.md).
+Pinned revision: `26ed809bed760f112455f17126983ed5bf1e51bc`.
 The directory includes GPL, authors, jqe MIT and third-party notices. Its
 `source.zip` contains corresponding modified source, trainer, network and build
 scripts. `SOURCE.txt` records dated modifications and reproduction instructions.

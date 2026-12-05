@@ -8,107 +8,100 @@ import lila.common.Bus
 import lila.common.Json.given
 import lila.core.game.FinishGame
 import lila.game.GameRepo
-import lila.game.actorApi.MoveGameEvent
+import lila.game.actorApi.{ BoardTakeback, MoveGameEvent }
 import lila.xiangqi.Xiangqi
 
 final class ApiMoveStream(
     gameRepo: GameRepo,
+    proxyRepo: GameProxyRepo,
     gameJsonView: lila.game.JsonView,
     lightUserApi: lila.user.LightUserApi
 )(using Executor):
 
-  private val delayMovesBy = 3
-
   def apply(game: Game, delayMoves: Boolean): Source[JsObject, ?] =
-    val delayingMoves = delayMoves && game.hasClock && game.playable
     Source.futureSource:
       for
         initialFen <- gameRepo.initialFen(game)
         lightUsers <- lightUserApi.asyncManyOptions(game.players.mapList(_.userId))
       yield
-        def makeGameJson(g: Game, full: Boolean) =
-          val base =
-            if full then gameJsonView.base(g, initialFen)
-            else gameJsonView.immutable(g, initialFen)
+        def metadata(g: Game, full: Boolean) =
+          val base = if full then gameJsonView.base(g, initialFen) else gameJsonView.immutable(g, initialFen)
           base ++ Json.obj(
             "players" -> JsObject(g.players.all.zip(lightUsers).map { (p, user) =>
               p.color.name -> gameJsonView.player(p, user)
             })
           )
-        Source(List(makeGameJson(game, full = false))).concat(
-          Source
-            .queue[JsObject](
-              (game.ply.value + delayMovesBy).atLeast(16),
-              org.apache.pekko.stream.OverflowStrategy.dropHead
-            )
-            .mapMaterializedValue: queue =>
-              val clocks =
-                for
-                  clk <- game.clock
-                  clkHistory <- game.clockHistory
-                yield clkHistory.map(Vector(clk.config.initTime) ++ _)
-              val clockOffset = game.startColor.fold(0, 1)
-              game.xiangqi.states.zipWithIndex.foreach: (state, index) =>
-                val clk = for
-                  c <- clocks
-                  white <- c.white.lift((index + 1 - clockOffset) >> 1)
-                  black <- c.black.lift((index + clockOffset) >> 1)
-                yield ByColor(white, black)
-                queue.offer(
-                  toJson(
-                    state.fen,
-                    game.xiangqi.moves.lift(index - 1),
-                    clk,
-                    None,
-                    state.reveal
-                  )
-                )
-              if game.finished then
-                queue.offer(makeGameJson(game, full = true))
-                queue.complete()
-              else
-                val chan = MoveGameEvent.makeChan(game.id)
-                val subEvent = Bus.subscribeFunDyn(chan):
-                  case MoveGameEvent(g, fen, move) =>
-                    queue.offer(toJson(g, fen, move.some))
-                val subFinish = Bus.sub[FinishGame]:
-                  case FinishGame(g, _) if g.id == game.id =>
-                    queue.offer(makeGameJson(g, full = true))
-                    if delayingMoves then for _ <- 1 to delayMovesBy do queue.offer(Json.obj())
-                    queue.complete()
-                queue
-                  .watchCompletion()
-                  .addEffectAnyway:
-                    Bus.unsubscribeDyn(subEvent, List(chan))
-                    Bus.unsub[FinishGame](subFinish)
-            .pipe: source =>
-              if delayingMoves
-              then source.sliding(delayMovesBy + 1).mapConcat(_.headOption)
-              else source
+        ApiMoveStream.frames(
+          game.id,
+          delayMoves,
+          () => proxyRepo.game(game.id).map(_.getOrElse(throw IllegalStateException("Game removed"))),
+          metadata
         )
-  end apply
 
-  private def toJson(game: Game, fen: String, lastMove: Option[Xiangqi.Uci]): JsObject =
-    toJson(
-      fen,
-      lastMove,
-      game.clock.map(clk => ByColor(clk.remainingTime)),
-      game.moveTimeRemaining,
-      game.position.reveal
-    )
-
-  private def toJson(
-      fen: String,
-      lastMove: Option[Xiangqi.Uci],
-      clock: Option[ByColor[Centis]],
-      moveTime: Option[Centis],
-      reveal: Option[String]
-  ): JsObject =
-    clock.foldLeft(
-      Json
-        .obj("fen" -> fen)
-        .add("lm" -> lastMove.map(_.value))
-        .add("reveal" -> reveal)
-        .add("mt" -> moveTime.map(_.roundSeconds))
-    ): (js, clk) =>
-      js ++ Json.obj("wc" -> clk.white.roundSeconds, "bc" -> clk.black.roundSeconds)
+private object ApiMoveStream:
+  // The root becomes visible on the third ply of a delayed game.
+  def visibleIndex(plies: Int, delayed: Boolean) = if delayed then (plies - 3).max(-1) else plies
+  def frames(id: GameId, delayMoves: Boolean, current: () => Fu[Game], metadata: (Game, Boolean) => JsObject)(
+      using Executor
+  ): Source[JsObject, ?] =
+    val moves = MoveGameEvent.makeChan(id)
+    val takebacks = BoardTakeback.makeChan(id)
+    // Notifications invalidate the snapshot. Reading after subscription and coalescing
+    // invalidations also covers a move or takeback racing the initial database lookups.
+    Source
+      .queue[Unit](1)
+      .watchTermination(): (queue, done) =>
+        val changes = Bus.subscribeFunDyn(moves, takebacks):
+          case _: MoveGameEvent | _: BoardTakeback => queue.offer(()); ()
+        val finishes = Bus.sub[FinishGame]:
+          case FinishGame(g, _) if g.id == id => queue.offer(()); ()
+        done.addEffectAnyway:
+          Bus.unsubscribeDyn(changes, List(moves, takebacks))
+          Bus.unsub[FinishGame](finishes)
+        queue.offer(())
+      .mapAsync(1)(_ => current())
+      .takeWhile(!_.finishedOrAborted, inclusive = true)
+      .statefulMapConcat: () =>
+        var sent = Vector.empty[Xiangqi.Uci]
+        var hasPosition = false
+        var initialized = false
+        (g: Game) =>
+          val out = List.newBuilder[JsObject]
+          if !initialized then
+            initialized = true
+            out += metadata(g, false)
+          val visible =
+            visibleIndex(g.xiangqi.moves.size, delayMoves && g.hasClock && g.playable)
+          val next = g.xiangqi.moves.take(visible.max(0))
+          val common = sent.iterator.zip(next.iterator).takeWhile((a, b) => a == b).size
+          val clocks = for
+            clk <- g.clock
+            h <- g.clockHistory
+          yield h.map(Vector(clk.config.initTime) ++ _)
+          def frame(index: Int) =
+            val state = g.xiangqi.states(index)
+            val offset = g.startColor.fold(0, 1)
+            val clock = for
+              c <- clocks
+              white <- c.white.lift((index + 1 - offset) >> 1)
+              black <- c.black.lift((index + offset) >> 1)
+            yield ByColor(white, black)
+            val current = index == g.xiangqi.moves.size
+            val times =
+              (if current then g.clock.map(clk => ByColor(clk.remainingTime)) else None).orElse(clock)
+            Json
+              .obj("fen" -> state.fen, "check" -> state.check, "moveIndex" -> index)
+              .add("lm" -> g.xiangqi.moves.lift(index - 1).map(_.value))
+              .add("reveal" -> state.reveal)
+              .add("mt" -> Option.when(current)(g.moveTimeRemaining).flatten.map(_.roundSeconds))
+              .add("wc" -> times.map(_.white.roundSeconds))
+              .add("bc" -> times.map(_.black.roundSeconds))
+          if visible < 0 then
+            if hasPosition then out += Json.obj("moveIndex" -> -1)
+          else
+            if !hasPosition || common < sent.size then out += frame(common)
+            (common + 1 to visible).foreach(index => out += frame(index))
+          hasPosition = visible >= 0
+          sent = next
+          if g.finishedOrAborted then out += metadata(g, true)
+          out.result()

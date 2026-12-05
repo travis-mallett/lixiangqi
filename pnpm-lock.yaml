@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@toast-ui/editor@3.2.2': 0a324facc984b3c00201cd2ac957c0e51db9ee66ce33c37306031ca67d5aa7ba
-  chessgroundx@10.7.5: c8eb9fe80ca9ba425ca8a9f95b1e173e6a60e1a48e2b034d60f6735a59bb37c6
+  chessgroundx@10.7.5: 518bec485dadefd8f7cc5cae46d7027b842c582fe811389dea189ca8c4dc594f
 
 importers:
 
@@ -140,9 +140,6 @@ importers:
       sortablejs:
         specifier: ^1.15.6
         version: 1.15.7
-      xiangqi:
-        specifier: workspace:*
-        version: link:../xiangqi
 
   ui/bits:
     dependencies:
@@ -244,7 +241,7 @@ importers:
     dependencies:
       chessgroundx:
         specifier: 10.7.5
-        version: 10.7.5(patch_hash=c8eb9fe80ca9ba425ca8a9f95b1e173e6a60e1a48e2b034d60f6735a59bb37c6)
+        version: 10.7.5(patch_hash=518bec485dadefd8f7cc5cae46d7027b842c582fe811389dea189ca8c4dc594f)
 
   ui/challenge:
     dependencies:
@@ -296,8 +293,6 @@ importers:
       lib:
         specifier: workspace:*
         version: link:../lib
-
-  ui/dgt: {}
 
   ui/editor:
     dependencies:
@@ -421,9 +416,6 @@ importers:
 
   ui/msg:
     dependencies:
-      threeKingdoms:
-        specifier: workspace:*
-        version: link:../threeKingdoms
       '@lixiangqi/viewer':
         specifier: workspace:*
         version: link:../viewer
@@ -436,6 +428,9 @@ importers:
       linkify-it:
         specifier: 5.0.0
         version: 5.0.0
+      threeKingdoms:
+        specifier: workspace:*
+        version: link:../threeKingdoms
 
   ui/notationTrainer:
     dependencies:
@@ -451,9 +446,6 @@ importers:
       lib:
         specifier: workspace:*
         version: link:../lib
-      xiangqi:
-        specifier: workspace:*
-        version: link:../xiangqi
 
   ui/notify:
     dependencies:
@@ -1211,6 +1203,7 @@ packages:
 
   '@toast-ui/editor@3.2.2':
     resolution: {integrity: sha512-ASX7LFjN2ZYQJrwmkUajPs7DRr9FsM1+RQ82CfTO0Y5ZXorBk1VZS4C2Dpxinx9kl55V4F8/A2h2QF4QMDtRbA==}
+    deprecated: Package no longer supported. Contact Support at https://www.npmjs.com/support for more info.
 
   '@types/canvas-confetti@1.9.0':
     resolution: {integrity: sha512-aBGj/dULrimR1XDZLtG9JwxX1b4HPRF6CX9Yfwh3NvstZEm1ZL7RBnel4keCPSqs1ANRu1u2Aoz9R+VmtjYuTg==}
@@ -2992,7 +2985,7 @@ snapshots:
       undici: 7.27.2
       whatwg-mimetype: 4.0.0
 
-  chessgroundx@10.7.5(patch_hash=c8eb9fe80ca9ba425ca8a9f95b1e173e6a60e1a48e2b034d60f6735a59bb37c6): {}
+  chessgroundx@10.7.5(patch_hash=518bec485dadefd8f7cc5cae46d7027b842c582fe811389dea189ca8c4dc594f): {}
 
   chessops@0.15.1:
     dependencies:

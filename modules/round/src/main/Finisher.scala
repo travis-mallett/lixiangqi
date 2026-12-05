@@ -15,6 +15,7 @@ final private class Finisher(
     gameRepo: lila.game.GameRepo,
     userRepo: UserRepo,
     userApi: UserApi,
+    variantStats: lila.user.VariantStatsApi,
     messenger: Messenger,
     perfsUpdater: PerfsUpdater,
     playban: PlaybanApi,
@@ -49,7 +50,7 @@ final private class Finisher(
     then
       logger.info(s"Aborting game last played before JVM boot: ${game.id}")
       other(game, _.Aborted, none)
-    else if game.player(!game.player.color).isOfferingDraw then
+    else if game.player(!game.clockColor).isOfferingDraw then
       apply(
         game,
         _.Draw,
@@ -58,7 +59,7 @@ final private class Finisher(
         drawOnFlag = true
       )
     else
-      val winnerColor = !game.turnColor
+      val winnerColor = !game.clockColor
       val winnerSide =
         if winnerColor == chess.White then lila.xiangqi.Xiangqi.Side.Red
         else lila.xiangqi.Xiangqi.Side.Black
@@ -150,6 +151,8 @@ final private class Finisher(
       )
       users <- userApi.pairWithPerfs(game.userIdPair)
       rankChanges <- updateCountAndPerfs(game, users)
+      _ <- variantStats.recordDuel(game)
+      _ <- gameRepo.markVariantStats(game)
     yield
       message.foreach { messenger(game, _) }
       gameRepo.game(game.id).foreach { newGame =>

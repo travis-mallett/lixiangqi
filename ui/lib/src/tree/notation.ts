@@ -46,7 +46,42 @@ export function renderNodesTxt(node: TreeNode, forcePly: boolean, annotations = 
   return [prefix, ...branches, continuation].filter(Boolean).join(' ');
 }
 
-export function renderTreeNotation(root: TreeNode): string {
+const headerNames: Record<string, string> = {
+  first: 'First',
+  second: 'Second',
+  firstarmy: 'FirstArmy',
+  moveformat: 'MoveFormat',
+  red: 'Red',
+  black: 'Black',
+  white: 'White',
+  result: 'Result',
+  variant: 'Variant',
+  fen: 'FEN',
+  setup: 'SetUp',
+  ruleset: 'Ruleset',
+  event: 'Event',
+  site: 'Site',
+  date: 'Date',
+  round: 'Round',
+  annotator: 'Annotator',
+  gameid: 'GameId',
+  ...Object.fromEntries(
+    [
+      'TimeControl',
+      'MoveTimeLimit',
+      'RankTrack',
+      'UTCDate',
+      'UTCTime',
+      'Termination',
+      'Adjudication',
+      ...['Red', 'Black', 'First', 'Second'].flatMap(seat =>
+        ['Elo', 'Rank', 'Title', 'Team', 'PlayerId', 'Berserk'].map(field => seat + field),
+      ),
+    ].map(key => [key.toLowerCase(), key]),
+  ),
+};
+
+export function renderTreeNotation(root: TreeNode, mode: 'annotated' | 'raw' = 'annotated'): string {
   if (!root.ruleset) throw new Error('Tree is missing its native ruleset');
   // The import boundary normalizes tag names to lowercase. Normalize saved
   // metadata too before adding authoritative fields, so each tag appears once.
@@ -59,46 +94,45 @@ export function renderTreeNotation(root: TreeNode): string {
         ? 'Banqi'
         : root.state.variant === 'jieqi'
           ? 'Jieqi'
-          : root.state.variant === 'manchu'
-            ? 'Manchu+'
-            : root.state.variant === 'minixiangqi'
-              ? 'Mini Xiangqi'
-              : 'Xiangqi',
-    ...(root.state.variant === 'banqi' ? { moveformat: 'Banqi' } : {}),
+          : root.state.variant === 'jungle'
+            ? 'Jungle Chess'
+            : root.state.variant === 'janggi'
+              ? 'Janggi'
+              : root.state.variant === 'manchu'
+                ? 'Manchu+'
+                : root.state.variant === 'minixiangqi'
+                  ? 'Mini Xiangqi'
+                  : 'Xiangqi',
+    ...(root.state.variant === 'janggi'
+      ? { moveformat: 'Janggi' }
+      : root.state.variant === 'jungle'
+        ? { moveformat: 'Coordinate' }
+        : root.state.variant === 'banqi'
+          ? { moveformat: 'Banqi' }
+          : {}),
     fen: root.fen,
     setup: '1',
     ruleset: root.ruleset,
-  };
-  const headerNames: Record<string, string> = {
-    first: 'First',
-    second: 'Second',
-    firstarmy: 'FirstArmy',
-    moveformat: 'MoveFormat',
-    red: 'Red',
-    black: 'Black',
-    white: 'White',
-    result: 'Result',
-    variant: 'Variant',
-    fen: 'FEN',
-    setup: 'SetUp',
-    ruleset: 'Ruleset',
-    event: 'Event',
-    site: 'Site',
-    date: 'Date',
-    round: 'Round',
-    annotator: 'Annotator',
-    gameid: 'GameId',
   };
   const escape = (value: string): string =>
     value.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n').replaceAll('\r', '\\r');
   const headers = Object.entries(tags)
     .map(([key, value]) => `[${headerNames[key] ?? key} "${escape(value)}"]`)
     .join('\n');
-  const moves = renderNodesTxt(root, true, true);
   let last = root;
-  while (mainlineChild(last)) last = mainlineChild(last)!;
+  const mainlineMoves: string[] = [];
+  for (let next; (next = mainlineChild(last)); last = next) {
+    if (mode === 'raw')
+      mainlineMoves.push(
+        (last === root || next.ply % 2 ? plyPrefix(next) : '') + revealedNotation(next, last),
+      );
+  }
   const result = tags.result ?? root.result ?? last.state.gameResult;
-  return `${headers}\n\n${nodeAnnotations(root, false)}${moves} ${result}`.trim();
+  const moves =
+    mode === 'raw'
+      ? mainlineMoves.join(' ')
+      : nodeAnnotations(root, false) + renderNodesTxt(root, true, true);
+  return `${headers}\n\n${moves} ${result}`.trim();
 }
 
 export function nodeAnnotations(node: TreeNode, includeNodeResult = true): string {
@@ -112,7 +146,7 @@ export function nodeAnnotations(node: TreeNode, includeNodeResult = true): strin
   );
   const time = (centis: number): string =>
     `${Math.floor(centis / 360000)}:${String(Math.floor(centis / 6000) % 60).padStart(2, '0')}:${((centis % 6000) / 100).toFixed(2).padStart(5, '0')}`;
-  const evaluation = node.evaluation ?? node.eval;
+  const evaluation = node.eval ?? node.ceval;
   const study = {
     forceVariation: node.forceVariation || undefined,
     gamebook: node.gamebook,
@@ -126,7 +160,7 @@ export function nodeAnnotations(node: TreeNode, includeNodeResult = true): strin
     node.clock === undefined ? '' : `[%clk ${time(node.clock)}]`,
     node.elapsed === undefined ? '' : `[%emt ${time(node.elapsed)}]`,
     evaluation && (evaluation.cp !== undefined || evaluation.mate !== undefined)
-      ? `[%eval ${evaluation.mate !== undefined ? '#' + evaluation.mate : (evaluation.cp! / 100).toFixed(2)}${evaluation.depth === undefined ? '' : ',' + evaluation.depth}]`
+      ? `[%eval ${evaluation.mate !== undefined ? '#' + evaluation.mate : (evaluation.cp! / 100).toFixed(2)}${evaluation.depth && evaluation.depth > 0 ? ',' + evaluation.depth : ''}]`
       : '',
   ].filter(Boolean);
   return (

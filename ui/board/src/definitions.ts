@@ -34,6 +34,39 @@ export const standardXiangqi: BoardDefinition<RectangularGeometry> = Object.free
   coordinateImage: 'images/board/svg/xiangqi-file-coordinates.svg',
 });
 
+export const jungle: BoardDefinition<RectangularGeometry> = Object.freeze({
+  id: 'jungle',
+  geometry: Object.freeze({
+    id: 'jungle-7x9',
+    columns: 7,
+    rows: 9,
+    placement: 'cells' as const,
+    frame: Object.freeze({ cellSize: 70, marginX: 68.25, marginY: 68.25 }),
+  }),
+  participants: ['red', 'black'] as const,
+  roles: Object.freeze({
+    rat: 'r',
+    cat: 'c',
+    dog: 'd',
+    wolf: 'w',
+    leopard: 'p',
+    tiger: 't',
+    lion: 'l',
+    elephant: 'e',
+  }),
+  royalRoles: [],
+  coordinates: 'algebraic' as const,
+  coordinateImage: 'images/jungle/coordinates.svg',
+});
+
+export const janggi: BoardDefinition<RectangularGeometry> = Object.freeze({
+  ...standardXiangqi,
+  id: 'janggi',
+  geometry: Object.freeze({ ...standardXiangqi.geometry, id: 'janggi-9x10' }),
+  coordinates: 'janggi' as const,
+  coordinateImage: undefined,
+});
+
 export const manchu: BoardDefinition<RectangularGeometry> = Object.freeze({
   ...standardXiangqi,
   id: 'manchu',
@@ -190,6 +223,8 @@ function threePlayerCoordinates(): GraphCoordinate[] {
 
 export const supportedBoards: readonly BoardDefinition[] = [
   standardXiangqi,
+  janggi,
+  jungle,
   banqi,
   miniXiangqi,
   manchu,
@@ -199,6 +234,8 @@ export const supportedBoards: readonly BoardDefinition[] = [
 /** Native FEN geometry determines the board; positionFromFen validates the entire placement. */
 export function boardDefinitionForFen(fen: string): BoardDefinition<RectangularGeometry> {
   const [placement, , variant] = fen.trim().split(/\s+/);
+  if (variant === 'janggi') return janggi;
+  if (variant === 'jungle') return jungle;
   if (variant === 'banqi' || placement.split('/').length === 8) return banqi;
   if (placement.split('/').length === 7) return miniXiangqi;
   return variant === 'm' || /m/i.test(placement) ? manchu : standardXiangqi;

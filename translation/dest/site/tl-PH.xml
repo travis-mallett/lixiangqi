@@ -298,7 +298,6 @@
   <string name="subject">Paksa</string>
   <string name="send">Ipadala</string>
   <string name="incrementInSeconds">Nadadagdagn ng segundos</string>
-  <string name="freeOnlineChess">Libreng Online Chess</string>
   <plurals name="nbRated">
     <item quantity="one">%s namarkahan</item>
     <item quantity="other">%s namarkahan</item>
@@ -374,7 +373,6 @@
   <string name="mustBeInTeam">Kailangang miyembro ng %s na team</string>
   <string name="youAreNotInTeam">Ikaw ay hindi miyembro ng %s na team</string>
   <string name="backToGame">Bumalik sa laro</string>
-  <string name="siteDescription">Libreng online na server ng chess. Maglaro ng Chess ngayon sa isang malinis na interface. Walang rehistrasyon, walang mga ad, walang plugin na kailangan. Maglaro ng Chess kasama ang kompyuter, mga kaibigan, o kahit sinong mga kalaban.</string>
   <string name="xJoinedTeamY">%1$s sumali sa koponan %2$s</string>
   <string name="xCreatedTeamY">%1$s nagawa na koponan %2$s</string>
   <string name="startedStreaming">nagsimulang mag-stream</string>

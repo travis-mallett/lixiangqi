@@ -11,7 +11,9 @@ case class History(
     rapid: RatingsMap,
     classical: RatingsMap,
     correspondence: RatingsMap,
-    puzzle: RatingsMap
+    puzzle: RatingsMap,
+    puzzleMate: RatingsMap = Nil,
+    puzzleTactic: RatingsMap = Nil
 ):
 
   def apply(pk: PerfKey): RatingsMap =
@@ -49,5 +51,7 @@ object History:
         rapid = ratingsMap("rapid"),
         classical = ratingsMap("classical"),
         correspondence = ratingsMap("correspondence"),
-        puzzle = ratingsMap("puzzle")
+        puzzle = ratingsMap("puzzle"),
+        puzzleMate = ratingsMap("puzzleMate"),
+        puzzleTactic = ratingsMap("puzzleTactic")
       )

@@ -58,6 +58,13 @@ export default class EditorCtrl {
     return true;
   }
 
+  loadFenDraft(rawFen: string): boolean {
+    if (this.setFen(rawFen)) return true;
+    this.invalidFen = rawFen;
+    this.redraw();
+    return false;
+  }
+
   startPosition(): void {
     this.setFen(this.adapter.startFen);
   }
@@ -159,14 +166,18 @@ export default class EditorCtrl {
   }
 
   analysisUrl(): string | undefined {
-    if (!this.state.legalFen) return;
+    if (this.invalidFen !== undefined || !this.state.legalFen) return;
     return this.adapter.variant === 'threeKingdoms'
       ? `/analysis/threeKingdoms?${new URLSearchParams({ position: this.state.legalFen, color: this.orientation })}`
-      : `/analysis?${new URLSearchParams({ fen: this.state.legalFen, color: this.orientation })}`;
+      : `/analysis?${new URLSearchParams({ fen: this.state.legalFen, color: this.orientation })}#0`;
   }
 
   canStartGame(): boolean {
-    return this.state.playable && !['banqi', 'jieqi', 'threeKingdoms'].includes(this.adapter.variant);
+    return (
+      this.invalidFen === undefined &&
+      this.state.playable &&
+      !['banqi', 'jieqi', 'threeKingdoms'].includes(this.adapter.variant)
+    );
   }
 
   private updateUrl(): void {

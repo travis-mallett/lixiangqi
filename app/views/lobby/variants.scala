@@ -15,10 +15,7 @@ object variants:
         playable(GameVariant.Jieqi, "jieqi", trans.site.jieqiTitle.txt()),
         playable(GameVariant.Banqi, "banqi", trans.site.banqiTitle.txt()),
         playable(GameVariant.MiniXiangqi, "mini-xiangqi", trans.site.miniXiangqiTitle.txt()),
-        h3(cls := "lobby__variant-divider")(trans.site.historicalVariants()),
-        playable(GameVariant.ThreeKingdoms, "three-player", s"${trans.site.threeKingdoms.txt()} (三国棋)"),
-        playable(GameVariant.Manchu, "manchu", trans.site.manchuTitle.txt()),
-        row("other", trans.site.otherVariantsAndGames.txt())(
+        row("other", trans.site.moreVariants.txt())(
           a(cls := s"$actionClass lobby__variant-browse", href := routes.Cms.variantHome)(
             iconTag(Icon.List)(aria.hidden := true),
             trans.site.browseAllVariants()
@@ -55,12 +52,11 @@ object variants:
       ),
       a(
         cls := actionClass,
-        href := s"/analysis/${variant.key}",
-        title := trans.site.analysis.txt(),
-        aria.label := trans.site.analysis.txt()
+        href := langHref(routes.Cms.nativeVariant(variant.key)),
+        aria.label := s"${trans.site.learnMenu.txt()} — $name"
       )(
-        iconTag(Icon.Microscope),
-        span(trans.search.analysis())
+        iconTag(Icon.Book),
+        span(trans.site.learnMenu())
       )
     )
 
@@ -68,10 +64,11 @@ object variants:
     val identity = frag(
       img(
         cls := "lobby__variant-icon",
-        src := assetUrl(s"images/homepage/variants/$art.png"),
+        src := assetUrl(s"images/homepage/variants/$art.webp"),
         alt := "",
         widthA := 44,
-        heightA := 44
+        heightA := 44,
+        attr("decoding") := "async"
       ),
       span(id := s"variant-$art")(name)
     )

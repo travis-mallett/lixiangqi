@@ -57,8 +57,7 @@ final class Team(env: Env) extends LilaController(env):
         then paginator.popularTeams(page).map { views.team.list.all(_) }
         else
           for
-            ids <- env.teamSearch(text, page)
-            teams <- ids.mapFutureList(env.team.teamRepo.byOrderedIds)
+            teams <- paginator.search(text, page)
             forMe <- teams.mapFutureList(env.team.memberRepo.addMyLeadership)
           yield views.team.list.search(text, forMe)
 

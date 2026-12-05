@@ -1,9 +1,10 @@
+import type { MoveTree, MoveTreeNode } from 'lib/treeView';
+
 import { showAnalysisKeyboardHelp } from './analysisDialogs';
-import type { AnalysisNode, AnalysisTree } from './analysisTreeView';
 
 /** Keyboard navigation belongs to the shared workspace, independent of its rules adapter. */
-export function bindAnalysisKeyboard<N extends AnalysisNode>(
-  tree: () => AnalysisTree<N>,
+export function bindAnalysisKeyboard<N extends MoveTreeNode>(
+  tree: () => MoveTree<N>,
   activePath: () => string,
   navigate: (path: string) => void,
 ): void {
@@ -17,7 +18,7 @@ export function bindAnalysisKeyboard<N extends AnalysisNode>(
     }
     const model = tree();
     const path = activePath();
-    let node: AnalysisNode = model.nodeAtPath(path);
+    let node: MoveTreeNode = model.nodeAtPath(path);
     let destination: string | undefined;
     if (event.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
       if (path) {

@@ -20,3 +20,17 @@ class StudySearchTest extends munit.FunSuite:
     val query = StudySearch.parse("中炮 -trap $where:evil")
     assertEquals(query.text, "\"中炮\" -\"trap\" \"$where:evil\"")
     assert(!query.selector(None).contains("$where"))
+
+  test("variant filter matches study-supported variants and ignores unsupported variants"):
+    val jieqi = StudySearch.parse("variant:jieqi endgame")
+    assertEquals(jieqi.variant, Some(lila.xiangqi.GameVariant.Jieqi))
+    assertEquals(jieqi.text, "\"endgame\"")
+    assertEquals(jieqi.selector(None).getAsOpt[String]("variants"), Some("jieqi"))
+
+    val fallback = StudySearch.parse("endgame", Some(lila.xiangqi.GameVariant.Manchu))
+    assertEquals(fallback.variant, Some(lila.xiangqi.GameVariant.Manchu))
+    assertEquals(fallback.selector(None).getAsOpt[String]("variants"), Some("manchu"))
+
+    val unsupported = StudySearch.parse("variant:threeKingdoms endgame")
+    assertEquals(unsupported.variant, None)
+    assert(!unsupported.selector(None).contains("variants"))

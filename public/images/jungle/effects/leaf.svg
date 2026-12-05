@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="dustInk" x2="0" y2="1"><stop stop-color="#fff7cf"/><stop offset=".58" stop-color="#f1d69b"/><stop offset="1" stop-color="#ceac73"/></linearGradient>
+ <linearGradient id="spiritInk" x2=".75" y2="1"><stop stop-color="#ffffee"/><stop offset=".6" stop-color="#ecf9e0"/><stop offset="1" stop-color="#9dd3c4"/></linearGradient>
+ <linearGradient id="leafInk" x2="1" y2=".7"><stop stop-color="#bed879"/><stop offset="1" stop-color="#528c62"/></linearGradient>
+ </defs><g id="leaf"><path d="M-15 8Q-14 -7 15 -9Q10 8 -15 8Z" fill="url(#leafInk)" stroke="#538369"/><path d="M-17 10Q-4 0 11 -6" fill="none" stroke="#d4e9a1"/></g>
+ </svg>

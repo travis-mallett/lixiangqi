@@ -20,7 +20,6 @@ object bits:
     val jieqi = track == lila.core.rank.RankTrackId.jieqi
     val banqi = track == lila.core.rank.RankTrackId.banqi
     val mini = track == lila.core.rank.RankTrackId.minixiangqi
-    val manchu = track == lila.core.rank.RankTrackId.manchu
     val ranked = personal.collect { case lila.user.XiangqiPersonalRank.Ranked(place, entry) =>
       place -> entry
     }
@@ -43,19 +42,18 @@ object bits:
         td(cls := "lobby__leaderboard__rating")(entry.score.value),
         td(cls := "lobby__leaderboard__rank")(entry.rank.value)
       )
-    st.section(cls := "lobby__leaderboard lobby__box")(
+    st.section(cls := "lobby__leaderboard lobby__box", attr("data-nosnippet").empty)(
       header(cls := "lobby__leaderboard__header")(
         a(href := routes.User.list)(
           h2(
             span(cls := "lobby__leaderboard__icon", aria.hidden := true),
             if jieqi then trans.site.jieqiLeaderboard()
-            else if manchu then trans.site.manchuLeaderboard()
             else if banqi then trans.site.banqiLeaderboard()
             else if mini then trans.site.miniXiangqiLeaderboard()
             else trans.site.leaderboard()
           )
         ),
-        showMoreLink.option(a(cls := "more", href := routes.User.list)("More ›"))
+        showMoreLink.option(a(cls := "more", href := routes.User.list)(trans.site.more(), " ›"))
       ),
       div(cls := "lobby__leaderboard__scroll")(
         table(
@@ -66,9 +64,9 @@ object bits:
           ),
           thead(
             tr(
-              th(cls := "lobby__leaderboard__player-heading", attr("scope") := "col")("Player"),
+              th(cls := "lobby__leaderboard__player-heading", attr("scope") := "col")(trans.site.player()),
               th(cls := "lobby__leaderboard__rating-heading", attr("scope") := "col")(
-                span("Rating"),
+                span(trans.site.rating()),
                 span(cls := "lobby__leaderboard__rating-help")(
                   button(
                     cls := "lobby__leaderboard__rating-info site-tooltip-trigger text",
@@ -78,13 +76,13 @@ object bits:
                     attrData("tooltip-id") := "xiangqi-rating-help",
                     attrData("tooltip-class") := "lobby__leaderboard__rating-popup-content",
                     attrData("pt-pos") := "n",
-                    aria.label := "How Xiangqi ratings change",
+                    aria.label := trans.site.ratingHelp.txt(),
                     attr("aria-describedby") := "xiangqi-rating-help"
                   )
                 )
               ),
               th(cls := "lobby__leaderboard__rank-heading", attr("scope") := "col")(
-                span("Rank"),
+                span(trans.site.rank()),
                 span(cls := "lobby__leaderboard__rating-help")(
                   button(
                     cls := "lobby__leaderboard__rating-info site-tooltip-trigger text",
@@ -94,7 +92,7 @@ object bits:
                     attrData("tooltip-id") := "xiangqi-rank-help",
                     attrData("tooltip-class") := "lobby__leaderboard__rating-popup-content",
                     attrData("pt-pos") := "n",
-                    aria.label := "About Xiangqi ranks",
+                    aria.label := trans.site.rankHelp.txt(),
                     attr("aria-describedby") := "xiangqi-rank-help"
                   )
                 )
@@ -112,46 +110,45 @@ object bits:
         id := "xiangqi-rating-help",
         cls := "lobby__leaderboard__rating-popup lobby__leaderboard__rating-popup-content",
         attr("popover") := "auto",
-        aria.label := "How Xiangqi ratings change"
+        aria.label := trans.site.ratingHelp.txt()
       )(
-        p(if jieqi || mini || manchu || banqi then trans.site.jieqiRatingExplanation()
-        else frag("Ratings are zero-sum: points gained by one player are lost by the other.")),
+        p(if jieqi || mini || banqi then trans.site.jieqiRatingExplanation()
+        else frag(trans.site.zeroSumRatings())),
         ul(
-          li("Same-rank win: +10 / −10"),
-          li("Lower rank beats an adjacent rank: +15 / −15"),
-          li("Higher rank beats an adjacent rank: +5 / −5"),
-          li("Draw: no change")
+          li(trans.site.sameRankWin()),
+          li(trans.site.lowerRankWin()),
+          li(trans.site.higherRankWin()),
+          li(trans.site.drawRatingChange())
         ),
         p(cls := "lobby__leaderboard__rating-more")(
-          a(href := routes.Learn.xiangqiRankings)("Learn More")
+          a(href := routes.Learn.xiangqiRankings)(trans.site.learnMoreRanks())
         )
       ),
       div(
         id := "xiangqi-rank-help",
         cls := "lobby__leaderboard__rating-popup lobby__leaderboard__rating-popup-content",
         attr("popover") := "auto",
-        aria.label := "About Xiangqi ranks"
+        aria.label := trans.site.rankHelp.txt()
       )(
         if jieqi then frag(p(trans.site.jieqiRankExplanation()))
         else if banqi then frag(p(trans.site.banqiRankExplanation()))
-        else if manchu then frag(p(trans.site.manchuRankExplanation()))
         else if mini then frag(p(trans.site.miniXiangqiRankExplanation()))
         else
           frag(
-            p("Xiangqi ranks are categorized into three levels:"),
+            p(trans.site.rankLevels()),
             dl(
-              div(dt("学"), dd("Student Rank")),
-              div(dt("业"), dd("Amateur Rank")),
-              div(dt("专"), dd("Professional Rank"))
+              div(dt("学"), dd(trans.site.studentRank())),
+              div(dt("业"), dd(trans.site.amateurRank())),
+              div(dt("专"), dd(trans.site.professionalRank()))
             ),
-            p("Each level is divided into multiple sub-levels:"),
+            p(trans.site.rankSublevels()),
             ul(
-              li("学1-1 to 学3-3"),
-              li("业1-1 to 业9-3"),
-              li("专1-1 to 专3-3")
+              li(trans.perfStat.fromXToY("学1-1", "学3-3")),
+              li(trans.perfStat.fromXToY("业1-1", "业9-3")),
+              li(trans.perfStat.fromXToY("专1-1", "专3-3"))
             ),
             p(cls := "lobby__leaderboard__rating-more")(
-              a(href := routes.Learn.xiangqiRankings)("Learn More")
+              a(href := routes.Learn.xiangqiRankings)(trans.site.learnMoreRanks())
             )
           )
       ),
@@ -164,8 +161,8 @@ object bits:
           )
         case Some(lila.user.XiangqiPersonalRank.Unplayed) =>
           p(cls := "lobby__leaderboard__footer")(
-            a(href := (if jieqi || mini || manchu then s"/?variant=${track.value}"
-                       else routes.Round.matchmaking("15+0-m90-30x3").url))(
+            a(href := (if jieqi || mini then s"/?variant=${track.value}"
+                       else "/#pool/15+0-m90-30x3"))(
               trans.site.playRatedGameToGetRanked()
             )
           )

@@ -7,18 +7,21 @@ import type SetupController from '@/setupCtrl';
 export const colorButtons = ({ gameType, color, gameVariant }: SetupController) => {
   const randomColorOnly = gameType === 'hook';
 
-  const choices =
-    gameVariant() === 'banqi'
-      ? colors.map(c => ({
-          ...c,
-          name:
-            c.key === 'white'
-              ? i18n.site.banqiFirstSeat
-              : c.key === 'black'
-                ? i18n.site.banqiSecondSeat
-                : i18n.site.randomColor,
-        }))
-      : colors;
+  const choices = ['banqi', 'janggi'].includes(gameVariant())
+    ? colors.map(c => ({
+        ...c,
+        name:
+          c.key === 'white'
+            ? gameVariant() === 'janggi'
+              ? i18n.site.janggiCho
+              : i18n.site.banqiFirstSeat
+            : c.key === 'black'
+              ? gameVariant() === 'janggi'
+                ? i18n.site.janggiHan
+                : i18n.site.banqiSecondSeat
+              : i18n.site.randomColor,
+      }))
+    : colors;
   return randomColorOnly
     ? undefined
     : site.blindMode

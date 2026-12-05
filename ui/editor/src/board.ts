@@ -1,6 +1,7 @@
 import { boardPresentation, type BoardView, type VisiblePiece } from '@lixiangqi/board';
 
 import { makeBoardResizable, createXiangqiBoard } from 'lib/board';
+import { ShowResizeHandle } from 'lib/prefs';
 
 import type EditorCtrl from './ctrl';
 
@@ -16,7 +17,7 @@ export function makeGround(element: HTMLElement, ctrl: EditorCtrl): BoardView {
     { mode: 'edit', onChange: () => ctrl.changed() },
   );
 
-  if (!ctrl.cfg.embed) makeBoardResizable(board);
+  makeBoardResizable(board, ctrl.cfg.embed ? ShowResizeHandle.Never : ShowResizeHandle.Always);
   const placeSelected = (event: PointerEvent): void => {
     if (ctrl.selected === 'pointer') return;
     if (event.button !== 0 || event.shiftKey || !event.isPrimary) return;

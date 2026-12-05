@@ -30,6 +30,12 @@ object StudyForm:
   private given Formatter[ChapterMaker.Orientation] =
     formatter.stringOptionFormatter(_.key, ChapterMaker.Orientation.apply)
 
+  private given Formatter[lila.xiangqi.GameVariant] =
+    formatter.stringOptionFormatter(
+      _.key,
+      k => lila.xiangqi.GameVariant.fromKey(k).toOption.filter(lila.xiangqi.VariantPolicy.study)
+    )
+
   given Formatter[Visibility] =
     formatter.stringOptionFormatter[Visibility](_.key, Visibility.byKey.get)
 
@@ -82,6 +88,7 @@ object StudyForm:
     lazy val form = Form(
       mapping(
         "gameId" -> optional(of[GameId]),
+        "variant" -> optional(of[lila.xiangqi.GameVariant]),
         "orientation" -> optional(of[ChapterMaker.Orientation]),
         "fen" -> optional(xiangqiFen),
         "pgn" -> optional(nonEmptyText.into[PgnStr]),
@@ -92,6 +99,7 @@ object StudyForm:
 
     case class Data(
         gameId: Option[GameId] = None,
+        variant: Option[lila.xiangqi.GameVariant] = None,
         orientation: Option[ChapterMaker.Orientation] = None,
         fen: Option[Fen.Full] = None,
         pgnStr: Option[PgnStr] = None,
@@ -107,6 +115,7 @@ object StudyForm:
       def toChapterData = ChapterMaker.Data(
         name = StudyChapterName(""),
         game = gameId.map(_.value),
+        variant = variant,
         fen = fen,
         pgn = pgnStr,
         orientation = orientation | ChapterMaker.Orientation.Auto,

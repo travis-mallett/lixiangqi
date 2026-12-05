@@ -1,5 +1,7 @@
 /* Uniboard: keep the same page layout across pages */
 
+$uniboard-viewport-height: 100dvh;
+$uniboard-aspect-ratio: var(--board-layout-aspect-ratio, var(--board-aspect-ratio, 0.9));
 $scrollbar-width: 20px;
 $col3-uniboard-side-min: var(---col3-uniboard-side-min, 250px);
 $col3-uniboard-table-min: 240px;
@@ -11,8 +13,14 @@ $col3-uniboard-max-width: calc(
   100vw - #{$col3-uniboard-side-min} - #{$block-gap} - #{$col3-uniboard-table-min} - 2 *
     var(---main-margin, 0px) - #{$scrollbar-width}
 );
-$col3-uniboard-max-height: calc(100vh - #{$site-header-outer-height} - #{$col3-min-bottom-margin});
-$col3-uniboard-max-size: min(#{$col3-uniboard-max-width}, #{$col3-uniboard-max-height});
+$col3-uniboard-max-height: calc(
+  #{$uniboard-viewport-height} - #{$site-header-outer-height} - #{$col3-min-bottom-margin} -
+    var(--board-layout-extra-height, 0px)
+);
+$col3-uniboard-max-size: min(
+  #{$col3-uniboard-max-width},
+  calc(#{$col3-uniboard-max-height} * #{$uniboard-aspect-ratio})
+);
 $col3-uniboard-width: calc(#{$col3-uniboard-max-size} * var(---board-scale));
 
 // default zoom setting is 85% which gives a board-scale of 0.85*0.75+0.25 = 0,8875 ≈ 0.9
@@ -35,7 +43,10 @@ $col2-uniboard-max-width: calc(
   100vw - #{$block-gap} - #{$col3-uniboard-table-min} - 2 * var(---main-margin, 0px) - #{$scrollbar-width}
 );
 $col2-uniboard-max-height: $col3-uniboard-max-height;
-$col2-uniboard-max-size: min(#{$col2-uniboard-max-width}, #{$col2-uniboard-max-height});
+$col2-uniboard-max-size: min(
+  #{$col2-uniboard-max-width},
+  calc(#{$col2-uniboard-max-height} * #{$uniboard-aspect-ratio})
+);
 $col2-uniboard-width: calc(#{$col2-uniboard-max-size} * var(---board-scale));
 $col2-uniboard-default-max-width: calc(#{$col2-uniboard-max-size} * #{$uniboard-default-scale});
 $col2-uniboard-default-width: minmax(
@@ -43,8 +54,13 @@ $col2-uniboard-default-width: minmax(
   #{$col2-uniboard-default-max-width}
 );
 $col2-uniboard-squeeze-table: minmax(200px, 240px);
+$col2-uniboard-squeeze-max-width: calc(
+  (#{$uniboard-viewport-height} - #{$site-header-outer-height} - #{$block-gap} -
+      var(--board-layout-extra-height, 0px)) *
+    #{$uniboard-aspect-ratio}
+);
 $col2-uniboard-squeeze-width: minmax(
-  calc(55vmin),
-  calc(100vh - #{$site-header-outer-height} - #{$block-gap})
+  min(55vmin, #{$col2-uniboard-squeeze-max-width}),
+  #{$col2-uniboard-squeeze-max-width}
 );
 $col1-uniboard-controls: 5rem;

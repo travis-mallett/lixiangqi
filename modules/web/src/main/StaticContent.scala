@@ -30,7 +30,7 @@ Allow: /game/export/gif/thumbnail/
       "description" -> "Free, open-source Xiangqi: play Chinese chess, solve puzzles and analyse games.",
       "icons" -> List(32, 64, 128, 192, 256, 512, 1024).map: size =>
         Json.obj(
-          "src" -> s"//${net.assetDomain}/assets/logo/lichess-favicon-$size.png",
+          "src" -> s"//${net.assetDomain}/assets/logo/lixiangqi-$size.png",
           "sizes" -> s"${size}x$size",
           "type" -> "image/png"
         )

@@ -49,6 +49,36 @@ final private class MsgSecurity(
 
   private val dirtSpamDedup = scalalib.cache.OnceEvery.hashCode[String](1.minute)
 
+  /** Resolve the same post policy for typing, publishing and editing with bounded database work per room. */
+  def groupRecipients(orig: UserId, peers: List[UserId], text: String): Fu[List[UserId]] =
+    import lila.core.relation.Relation.{ Block, Follow }
+    peers.nonEmpty.so:
+      for
+        members <- contactApi
+          .byIds(orig :: peers)
+          .map(_.filter(_.enabled.contains(true)).map(c => c.id -> c).toMap)
+        relations <- relationApi.fetchRelations(orig, peers)
+        bots <- userCache.getBotIds
+        visible <- members
+          .get(orig)
+          .toList
+          .flatMap(o => peers.flatMap(p => members.get(p).map(Contacts(o, _))))
+          .filterA: pair =>
+            val r = relations(pair.dest.id)
+            val group = GroupPolicy(r.in.contains(Follow), pair.userIds.exists(bots.contains))
+            (!r.in.contains(Block) && !r.out.contains(Block)).so:
+              can
+                .post(
+                  pair,
+                  text,
+                  isNew = false,
+                  unlimited = true,
+                  hasNonTextContent = text.isBlank,
+                  group = Some(group)
+                )
+                .map(v => v == Ok || v == TrollFriend)
+      yield visible.map(_.dest.id)
+
   object can:
 
     def post(
@@ -57,14 +87,14 @@ final private class MsgSecurity(
         isNew: Boolean,
         unlimited: Boolean = false,
         hasNonTextContent: Boolean = false,
-        inGroup: Boolean = false
+        group: Option[GroupPolicy] = None
     ): Fu[Verdict] =
       val text = rawText.trim
       if text.isEmpty && !hasNonTextContent then fuccess(Invalid)
       else if contacts.orig.isLichess && !contacts.dest.isLichess then fuccess(Ok)
       else
         may
-          .post(contacts, isNew, inGroup)
+          .post(contacts, isNew, group)
           .flatMap:
             case false => fuccess(Block)
             case _ =>
@@ -78,10 +108,10 @@ final private class MsgSecurity(
           .flatMap:
             case Troll =>
               (fuccess(contacts.any(_.isGranted(_.PublicMod))) >>|
-                destFollowsOrig(contacts)).dmap:
+                destFollowsOrig(contacts, group)).dmap:
                 if _ then TrollFriend else Troll
             case mute: Mute =>
-              destFollowsOrig(contacts).dmap:
+              destFollowsOrig(contacts, group).dmap:
                 if _ then Ok else mute
             case verdict => fuccess(verdict)
           .addEffect:
@@ -135,26 +165,27 @@ final private class MsgSecurity(
         .so(userApi.isCreatedSince(user.id, nowInstant.minusDays(30)).not)
         .dmap(_.option(Dirt))
 
-    private def destFollowsOrig(contacts: Contacts): Fu[Boolean] =
-      relationApi.fetchFollows(contacts.dest.id, contacts.orig.id)
+    private def destFollowsOrig(contacts: Contacts, group: Option[GroupPolicy]): Fu[Boolean] =
+      group.fold(relationApi.fetchFollows(contacts.dest.id, contacts.orig.id))(g => fuccess(g.follows))
 
   object may:
 
     def post(orig: UserId, dest: UserId, isNew: Boolean): Fu[Boolean] =
       contactApi.contacts(orig, dest).flatMapz { post(_, isNew) }
 
-    def post(contacts: Contacts, isNew: Boolean, inGroup: Boolean = false): Fu[Boolean] =
+    def post(contacts: Contacts, isNew: Boolean, group: Option[GroupPolicy] = None): Fu[Boolean] =
       (
         !contacts.dest.isLichess &&
           (!contacts.any(_.marks.exists(_.isolate)) ||
             contacts.any(c => c.isGranted(_.Shadowban) && c.isGranted(_.PublicMod)))
       ).so:
         fuccess(contacts.orig.isGranted(_.PublicMod)) >>| {
-          relationApi.fetchBlocks(contacts.dest.id, contacts.orig.id).not >>&
-            (if inGroup then relationApi.fetchBlocks(contacts.orig.id, contacts.dest.id).not else fuTrue) >>&
-            (if inGroup then fuTrue else create(contacts) >>| reply(contacts)) >>&
-            kidCheck(contacts, isNew) >>&
-            userCache.getBotIds.map { botIds => !contacts.userIds.exists(botIds.contains) }
+          group match
+            case Some(g) => fuccess(!g.hasBot)
+            case None =>
+              relationApi.fetchBlocks(contacts.dest.id, contacts.orig.id).not >>&
+                (create(contacts) >>| reply(contacts)) >>& kidCheck(contacts, isNew) >>&
+                userCache.getBotIds.map { botIds => !contacts.userIds.exists(botIds.contains) }
         }
 
     private def create(contacts: Contacts): Fu[Boolean] =
@@ -194,6 +225,8 @@ final private class MsgSecurity(
     Bus.ask[Boolean, IsLeaderOf](IsLeaderOf(contacts.orig.id, contacts.dest.id, _))
 
 private object MsgSecurity:
+
+  case class GroupPolicy(follows: Boolean, hasBot: Boolean)
 
   sealed trait Verdict
   sealed trait Reject extends Verdict

@@ -10,7 +10,13 @@ import lila.core.pool.{ PoolConfigId, PoolMember, PoolFrom }
 import lila.core.socket.{ protocol as P, * }
 import lila.core.timeline.*
 
-case class LobbyCounters(members: Int, rounds: Int, poolCounts: Map[String, Int], registered: Int, onlineIds: List[UserId]):
+case class LobbyCounters(
+    members: Int,
+    rounds: Int,
+    poolCounts: Map[String, Int],
+    registered: Int,
+    onlineIds: List[UserId]
+):
   def anonymous = members - registered
 
 object LobbyCounters:

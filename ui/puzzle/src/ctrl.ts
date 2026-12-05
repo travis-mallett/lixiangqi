@@ -430,15 +430,21 @@ export default class PuzzleCtrl {
       if (mode !== 'view') this.lastFeedback = 'init';
     }
     try {
-      const state = await requestXiangqi<XiangqiMoveResponse>('/api/analysis/move', {
-        initialFen: this.tree.root.fen,
-        moves: this.tree
-          .getNodeList(path)
-          .slice(1)
-          .map(node => node.uci!),
-        move: uci,
-        ruleset: this.data.game.ruleset,
-      });
+      const moves = this.tree
+        .getNodeList(path)
+        .slice(1)
+        .map(node => node.uci!);
+      const published = treePath.contains(path, this.initialPath)
+        ? this.publishedMove(moves.slice(treePath.size(this.initialPath)), parent.fen, uci)
+        : undefined;
+      const state =
+        published ??
+        (await requestXiangqi<XiangqiMoveResponse>('/api/analysis/move', {
+          initialFen: this.tree.root.fen,
+          moves,
+          move: uci,
+          ruleset: this.data.game.ruleset,
+        }));
       if (generation !== this.xiangqiGeneration || this.path !== path || this.mode !== mode) return;
       this.addNode(makeXiangqiNode(state, uci, state.notation), path);
       const playedNode = this.node as XiangqiPuzzleNode;
@@ -468,6 +474,19 @@ export default class PuzzleCtrl {
       }
     }
   };
+
+  private publishedMove(played: string[], fen: string, uci: string): XiangqiMoveResponse | undefined {
+    const { playback, solutionStates, solutionLabels } = this.data.puzzle;
+    const line = playback.solutions[0],
+      i = played.length;
+    if (line[i] !== uci || !played.every((move, ply) => line[ply] === move) || solutionStates[i]?.fen !== fen)
+      return;
+    const after = solutionStates[i + 1],
+      label = solutionLabels?.[i];
+    return (
+      after && { ...after, notation: label?.notation ?? uci, chineseNotation: label?.chineseNotation ?? uci }
+    );
+  }
 
   private readonly adjudicateXiangqi = async (): Promise<void> => {
     if (this.mode === 'view' || !treePath.contains(this.path, this.initialPath)) return;
@@ -910,9 +929,7 @@ export default class PuzzleCtrl {
 
   private readonly prepareHint = async (): Promise<void> => {
     if (!this.canHint()) return;
-    if (!this.showHint()) {
-      this.hintHasBeenShown(true);
-    }
+    this.xiangqiRetry = undefined;
     if (!this.showHint() && !nextXiangqiMove(this)) {
       const generation = this.xiangqiGeneration;
       const path = this.path;
@@ -951,6 +968,7 @@ export default class PuzzleCtrl {
       }
     }
     this.showHint.toggle();
+    if (this.showHint()) this.hintHasBeenShown(true);
     this.setAutoShapes();
     const hint = this.showHint() && nextXiangqiMove(this);
     const squares = hint && splitXiangqiUci(hint);

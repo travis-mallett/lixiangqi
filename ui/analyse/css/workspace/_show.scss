@@ -1,0 +1,11 @@
+$analyse-form-dialog: '.dialog-content:where(.study-modal)';
+
+@import '../study/player';
+@import 'modal';
+@import 'panel/metadata';
+@import 'panel/comment';
+@import 'panel/glyph';
+@import 'panel/share';
+@import 'panel/server-eval';
+@import 'panel/message';
+@import 'workspace';

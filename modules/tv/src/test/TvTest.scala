@@ -18,9 +18,36 @@ class TvTest extends munit.FunSuite:
       assertEquals(Tv.Channel.byKey(variant.key).variant, Some(variant))
     assertEquals(Tv.Channel.byKey("threeKingdoms").variant, Some(lila.xiangqi.GameVariant.ThreeKingdoms))
 
-  test("TV navigation starts with the combined Xiangqi channel and ends with Computer"):
-    assertEquals(Tv.Channel.navigation, Tv.Channel.list.filter(_.variant.isDefined) :+ Tv.Channel.Computer)
+  test("TV navigation offers four main games and Other Variants"):
+    assertEquals(
+      Tv.Channel.navigation,
+      List(
+        Tv.Channel.Xiangqi,
+        Tv.Channel.Jieqi,
+        Tv.Channel.Banqi,
+        Tv.Channel.MiniXiangqi,
+        Tv.Channel.OtherVariants
+      )
+    )
     assertEquals(Tv.Channel.navigation.head, Tv.Channel.Xiangqi)
+
+  test("homepage variant TV includes all main and catalogue non-Xiangqi variants"):
+    import lila.xiangqi.GameVariant
+    assertEquals(
+      Tv.Channel.homepageVariants.toSet,
+      Set(
+        GameVariant.Jieqi,
+        GameVariant.Banqi,
+        GameVariant.MiniXiangqi,
+        GameVariant.Janggi,
+        GameVariant.Jungle,
+        GameVariant.Manchu,
+        GameVariant.ThreeKingdoms
+      )
+    )
+    assert(!Tv.Channel.homepageVariants.contains(GameVariant.Xiangqi))
+    for variant <- Tv.Channel.homepageVariants do
+      assertEquals(Tv.Channel.byKey.get(variant.key).flatMap(_.variant), Some(variant))
 
   test("variant channels exclude abandoned and correspondence games"):
     val channel = Tv.Channel.Xiangqi

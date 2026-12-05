@@ -1,74 +1,71 @@
 package views.analyse
 
 import chess.format.pgn.PgnStr
-import play.api.libs.json.{ Json, JsObject }
+import play.api.libs.json.{ JsObject, Json }
 
 import lila.app.UiEnv.{ *, given }
 import lila.round.RoundGame.secondsSinceCreation
 
 val ui = lila.analyse.ui.AnalyseUi(helpers)(analyseEndpoints)
 
-object replay:
+def userAnalysis(data: JsObject)(using ctx: Context) =
+  ui.userAnalysis(
+    data = data,
+    tagTypes = Json.toJson(lila.study.StudyPgnTags.typesToString),
+    graph = OpenGraph(
+      title = trans.site.xiangqiAnalysisTitle.txt(),
+      url = routeUrl(routes.UserAnalysis.index),
+      description = trans.site.xiangqiAnalysisDescription.txt()
+    )
+  ).hrefLangs(lila.ui.LangPath(routes.UserAnalysis.index))
 
-  private val replayUi = lila.analyse.ui.ReplayUi(helpers)(ui)
-
-  def forCrawler(
-      pov: Pov,
-      initialFen: Option[chess.format.Fen.Full],
-      pgn: PgnStr,
-      simul: Option[lila.simul.Simul],
-      cross: Option[lila.game.Crosstable.WithMatchup]
-  )(using Context) =
-    replayUi.forCrawler(
-      pov,
-      pgn,
-      views.round.ui.povOpenGraph(pov),
-      chessground = views.round.ui.povChessground(pov),
-      gameSide = views.game.side(pov, initialFen, none, simul = simul, bookmarked = false),
-      crosstable = cross.map: c =>
-        views.game.ui.crosstable(pov.player.userId.fold(c)(c.fromPov), pov.gameId.some)
+def gameReplay(
+    pov: Pov,
+    titleText: String,
+    data: JsObject,
+    analysisInProgress: Boolean,
+    analysisRequestUrl: Option[String],
+    simul: Option[lila.simul.Simul],
+    tour: Option[lila.tournament.TourAndTeamVs],
+    cross: Option[lila.game.Crosstable.WithMatchup],
+    userTv: Option[User],
+    chatOption: Option[lila.chat.UserChat.Mine],
+    bookmarked: Boolean
+)(using ctx: Context) =
+  val chatJson = chatOption.map: c =>
+    views.chat.json(
+      c.chat,
+      c.lines,
+      name = trans.site.spectatorRoom.txt(),
+      timeout = c.timeout,
+      withNoteAge = ctx.isAuth.option(pov.game.secondsSinceCreation),
+      public = true,
+      resource = lila.core.chat.PublicSource.Watcher(pov.gameId),
+      voiceChat = ctx.canVoiceChat
     )
 
-  def forBrowser(
-      pov: Pov,
-      data: play.api.libs.json.JsObject,
-      initialFen: Option[chess.format.Fen.Full],
-      pgn: PgnStr,
-      analysis: Option[lila.analyse.Analysis],
-      analysisStarted: Boolean,
-      simul: Option[lila.simul.Simul],
-      cross: Option[lila.game.Crosstable.WithMatchup],
-      userTv: Option[User],
-      chatOption: Option[lila.chat.UserChat.Mine],
-      bookmarked: Boolean
-  )(using ctx: Context) =
+  val side = views.game.side(
+    pov,
+    Some[chess.format.Fen.Full](chess.format.Fen.Full(pov.game.xiangqi.initialFen)),
+    tour,
+    simul = simul,
+    userTv = userTv,
+    bookmarked = bookmarked
+  )
+  val crosstableTag = cross.map: c =>
+    views.game.ui.crosstable(pov.player.userId.fold(c)(c.fromPov), pov.gameId.some)
 
-    val chatOpt = chatOption.map: c =>
-      views.chat.json(
-        c.chat,
-        c.lines,
-        name = trans.site.spectatorRoom.txt(),
-        timeout = c.timeout,
-        withNoteAge = ctx.isAuth.option(pov.game.secondsSinceCreation),
-        public = true,
-        resource = lila.core.chat.PublicSource.Watcher(pov.gameId),
-        voiceChat = ctx.canVoiceChat
-      ) -> views.chat.frag
-
-    val side = views.game.side(pov, initialFen, none, simul = simul, userTv = userTv, bookmarked = bookmarked)
-
-    replayUi.forBrowser(
-      pov,
-      data,
-      pgn,
-      analysable = lila.game.GameExt.analysable(pov.game),
-      hasAnalysis = analysis.isDefined || analysisStarted,
-      graph = views.round.ui.povOpenGraph(pov),
-      gameSide = side,
-      crosstable = cross.map: c =>
-        views.game.ui.crosstable(pov.player.userId.fold(c)(c.fromPov), pov.gameId.some),
-      chatOption = chatOpt
-    )
+  ui.gameReplay(
+    titleText = titleText,
+    data = data,
+    tagTypes = Json.toJson(lila.study.StudyPgnTags.typesToString),
+    analysisInProgress = analysisInProgress,
+    analysisRequestUrl = analysisRequestUrl,
+    graph = views.round.ui.povOpenGraph(pov),
+    gameSide = side,
+    crosstable = crosstableTag,
+    chatJson = chatJson
+  )
 
 object embed:
 

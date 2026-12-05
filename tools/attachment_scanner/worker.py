@@ -61,6 +61,9 @@ def finish(coll, row):
         values = {"state": "blocked" if checked.reason else "ready", "bytes": checked.data,
                   "size": len(checked.data), "mime": checked.mime, "detectors": checked.detectors,
                   "digest": hashlib.sha256(checked.data).hexdigest(), "reason": checked.reason}
+        if checked.mime == "image/webp":
+            with Image.open(io.BytesIO(checked.data)) as image:
+                values.update(width=image.width, height=image.height)
     except Restricted:
         values = {"state": "restricted", "hold": True, "reason": "restricted", "urgent": True}
     except Rejected as exc:
@@ -92,8 +95,16 @@ def referenced(db, row):
         return False
     surface, _, dest = row["audience"].partition("/")
     if surface == "msg":
+        hidden = {"$ifNull": ["$del", []]}
+        # A private group's audience is frozen at publication. A later membership
+        # change cannot turn a local hide into deletion for another recipient.
+        visible = {"$cond": [
+            {"$isArray": "$audience"},
+            {"$gt": [{"$size": {"$setDifference": ["$audience", hidden]}}, 0]},
+            {"$lt": [{"$size": hidden}, 2]},
+        ]}
         return db.msg_msg.find_one({"_id": parent, "attachments": row["_id"], "deletedAt": {"$exists": False},
-                                    "$expr": {"$lt": [{"$size": {"$ifNull": ["$del", []]}}, 2]}}, {"_id": 1})
+                                    "$expr": visible}, {"_id": 1})
     if surface == "profile":
         return db.user4.find_one({"_id": parent, "picture": row["_id"]}, {"_id": 1})
     if surface == "forum":

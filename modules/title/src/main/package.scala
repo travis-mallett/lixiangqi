@@ -3,6 +3,6 @@ package lila.title
 export lila.core.lilaism.Lilaism.{ *, given }
 export lila.common.extensions.*
 
-import chess.PlayerTitle
-private val availableTitles = PlayerTitle.acronyms.filter: t =>
-  t != PlayerTitle.LM && t != PlayerTitle.BOT
+private val availableTitles = lila.core.AccountTitle.professional
+private val titleChoices = availableTitles.map: title =>
+  title -> s"${title.value} (${lila.core.AccountTitle.titleName(title)})"

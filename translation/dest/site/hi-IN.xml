@@ -309,7 +309,6 @@
   <string name="subject">विषय</string>
   <string name="send">भेजें</string>
   <string name="incrementInSeconds">हर चाल पर सेकंड्स की वृद्धि</string>
-  <string name="freeOnlineChess">मुफ्त ऑनलाइन शतरंज</string>
   <plurals name="nbRated">
     <item quantity="one">%s रेटेड खेल</item>
     <item quantity="other">%s रेटेड खेल</item>
@@ -386,7 +385,6 @@
   <string name="mustBeInTeam">टीम में होना ज़रूरी है %s</string>
   <string name="youAreNotInTeam">आप %s का हिस्सा नही हो</string>
   <string name="backToGame">खेल पर लौटें।</string>
-  <string name="siteDescription">खेलें शतरंज मुफ्त और ऑनलाइन साफ़ सुथरे अंदाज में| न कोई पंजीकरण, न कोई प्रचार और न ही किसी अन्य बहरी चीज की आव्यशकता| शतरंज कम्प्युटर, दोस्तों या किसी भी प्रतिद्वंदी के साथ खेलें|</string>
   <string name="xJoinedTeamY">%1$s %2$s समूह से जुड़ा</string>
   <string name="xCreatedTeamY">%1$s ने  %2$s समूह बनाया</string>
   <string name="startedStreaming">ने स्ट्रीमिंग शुरू किया</string>

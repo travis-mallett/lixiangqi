@@ -317,7 +317,6 @@
   <string name="subject">විෂයය</string>
   <string name="send">යවන්න</string>
   <string name="incrementInSeconds">එකතුවෙන තප්පර ගණන</string>
-  <string name="freeOnlineChess">නොමිලේ මර්ගගත චෙස්</string>
   <plurals name="nbRated">
     <item quantity="one">%s ශ්‍රේණිගත කර ඇත</item>
     <item quantity="other">%s ශ්‍රේණිගත කර ඇත</item>
@@ -404,7 +403,6 @@
   <string name="mustBeInTeam">කණ්ඩායමේ සිටිය යුතුය %s</string>
   <string name="youAreNotInTeam">ඔබ %s කණ්ඩායමේ නැත</string>
   <string name="backToGame">නැවත තරගය සඳහා</string>
-  <string name="siteDescription">නොමිලේ මාර්ගගත චෙස් සේවාදායකය. පිරිසිදු අතුරු මුහුණතක චෙස් ක්‍රීඩා කරන්න. ලියාපදිංචිය නැත, දැන්වීම් නැත, ප්ලගිනය අවශ්‍ය නොවේ. පරිගණකය, මිතුරන් හෝ අහඹු විරුද්ධවාදීන් සමඟ චෙස් ක්‍රීඩා කරන්න.</string>
   <string name="xJoinedTeamY">%1$s කණ්ඩායමට %2$s එක් විය</string>
   <string name="xCreatedTeamY">%1$s කණ්ඩායම %2$s සාදන ලදී</string>
   <string name="startedStreaming">streaming ආරම්භ විය</string>

@@ -266,7 +266,8 @@ final class User(
     val track = lila.core.rank.RankTrackId.forMode(lila.core.rank.RankTrackId.live(variant), correspondence)
     negotiateByAccept(
       html = for
-        leaderboards <- lila.core.rank.RankTrackId.all
+        leaderboards <- lila.xiangqi.VariantPolicy.main
+          .map(lila.core.rank.RankTrackId.of)
           .map(lila.core.rank.RankTrackId.forMode(_, correspondence))
           .traverse: discipline =>
             for
@@ -278,12 +279,14 @@ final class User(
             entry.user.id
           }.toList
         rankedUsers <- env.user.repo.byIds(rankedIds.distinct)
+        other <- env.user.variantStats.leaders
         flags = rankedUsers.flatMap(u => u.profile.flatMap(_.flag).map(u.id -> _)).toMap
         presence = env.lobby.socket.counters
         online <- env.user.api.listWithPerfs(presence.onlineIds, includeClosed = false)
-        sorted = online.sortBy(_.perfs.xiangqiRank.fold(Int.MinValue)(_.score.value))(using Ordering.Int.reverse)
+        sorted = online
+          .sortBy(_.perfs.xiangqiRank.fold(Int.MinValue)(_.score.value))(using Ordering.Int.reverse)
         page <- renderPage:
-          views.user.list(sorted, presence.registered, presence.anonymous, leaderboards, flags)
+          views.user.list(sorted, presence.anonymous, leaderboards, flags, other)
       yield Ok(page),
       json = env.user.xiangqiRankingApi
         .top(100, track)

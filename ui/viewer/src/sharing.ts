@@ -1,4 +1,22 @@
-import type { ViewerSource } from './model';
+import { loadViewerTree, type ViewerSource, type ViewerNode } from './model';
+
+/** External embeds have a narrower product scope than the reusable internal viewer. */
+export async function loadEmbedTree(source: ViewerSource, signal?: AbortSignal): Promise<ViewerNode> {
+  const root = await loadViewerTree(source, signal);
+  const pending = [root];
+  while (pending.length) {
+    const node = pending.pop()!;
+    if (
+      node.position.board === 'jungle' ||
+      node.position.board === 'janggi' ||
+      node.position.board === 'manchu' ||
+      node.position.board === 'threeKingdoms'
+    )
+      throw new Error('Unsupported embedded variant');
+    pending.push(...node.children);
+  }
+  return root;
+}
 
 /** Fragments keep externally authored examples out of request logs and require no account or publication. */
 export function embedUrl(source: ViewerSource, origin: string = location.origin): string {

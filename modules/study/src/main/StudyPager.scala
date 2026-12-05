@@ -46,73 +46,124 @@ final class StudyPager(
     selectPublic,
     selectPublicFeaturable,
     selectUnlisted,
-    selectTopic
+    selectTopic,
+    selectVariant
   }
 
-  def all(order: StudyOrder, page: Int)(using Option[Me]) =
+  private enum Pagination:
+    case Counted, ApiEstimate
+    case LookAhead(lastPage: Int)
+
+  def all(
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant],
+      lookAheadUntil: Option[Int] = None
+  )(using Option[Me]) =
+    val pagination = lookAheadUntil match
+      case Some(lastPage) => Pagination.LookAhead(lastPage)
+      case None if variant.isEmpty => Pagination.ApiEstimate
+      case None => Pagination.Counted
     paginator(
       accessSelect(),
       order,
       page,
-      fuccess(9999).some
+      pagination,
+      variant = variant
     ).flatMap: pager =>
       if (order == StudyOrder.hot || order == StudyOrder.popular) && page == 1 then
         for
           studies <- studyRepo.byOrderedIds(featured.setting.get())
           extra <- withChaptersAndLiking()(studies)
+          filteredExtra = variant.fold(extra)(v => extra.filter(_.distinctVariants.contains(v)))
         yield pager.withCurrentPageResults:
-          extra ++ pager.currentPageResults.filterNot(s => extra.exists(_.study.id == s.study.id))
+          filteredExtra ++ pager.currentPageResults.filterNot(s =>
+            filteredExtra.exists(_.study.id == s.study.id)
+          )
       else fuccess(pager)
 
-  def byOwner(owner: User, order: StudyOrder, page: Int)(using Option[Me]) =
+  def byOwner(
+      owner: User,
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using Option[Me]) =
     paginator(
       selectOwnerId(owner.id) ++ accessSelect(trash = true),
       order,
-      page
+      page,
+      variant = variant
     )
 
-  def mine(order: StudyOrder, page: Int)(using me: Me) =
+  def mine(order: StudyOrder, page: Int, variant: Option[lila.xiangqi.GameVariant] = None)(using me: Me) =
     paginator(
       selectOwnerId(me),
       order,
-      page
+      page,
+      variant = variant
     )
 
-  def minePublic(order: StudyOrder, page: Int)(using me: Me) =
+  def minePublic(
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using me: Me) =
     paginator(
       selectOwnerId(me) ++ selectPublic,
       order,
-      page
+      page,
+      variant = variant
     )
 
-  def minePrivate(order: StudyOrder, page: Int)(using me: Me) =
+  def minePrivate(
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using me: Me) =
     paginator(
       selectOwnerId(me) ++ selectPrivateOrUnlisted,
       order,
-      page
+      page,
+      variant = variant
     )
 
-  def mineMember(order: StudyOrder, page: Int)(using me: Me) =
+  def mineMember(
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using me: Me) =
     paginator(
       selectMemberId(me) ++ $doc("ownerId".$ne(me.userId)),
       order,
-      page
+      page,
+      variant = variant
     )
 
-  def mineLikes(order: StudyOrder, page: Int)(using me: Me) =
+  def mineLikes(
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using me: Me) =
     paginator(
       selectLiker(me) ++ accessSelect(unlisted = true, trash = true) ++ $doc("ownerId".$ne(me.userId)),
       order,
-      page
+      page,
+      variant = variant
     )
 
-  def byTopic(topic: StudyTopic, order: StudyOrder, page: Int)(using me: Option[Me]) =
+  def byTopic(
+      topic: StudyTopic,
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using me: Option[Me]) =
     val onlyMine = me.ifTrue(order == StudyOrder.mine)
     paginator(
       selectTopic(topic) ++ onlyMine.fold(accessSelect())(selectMemberId(_)),
       order,
       page,
-      hint = onlyMine.isDefined.option($doc("uids" -> 1, "rank" -> -1))
+      hint = (onlyMine.isDefined && variant.isEmpty).option($doc("uids" -> 1, "rank" -> -1)),
+      variant = variant
     )
 
   private def accessSelect(unlisted: Boolean = false, trash: Boolean = false)(using
@@ -127,12 +178,14 @@ final class StudyPager(
       selector: Bdoc,
       order: StudyOrder,
       page: Int,
-      nbResults: Option[Fu[Int]] = none,
-      hint: Option[Bdoc] = none
+      pagination: Pagination = Pagination.Counted,
+      hint: Option[Bdoc] = none,
+      variant: Option[lila.xiangqi.GameVariant] = none
   )(using Option[Me]): Fu[Paginator[Study.WithChaptersAndLiked]] = studyRepo.coll: coll =>
     val adapter = Adapter[Study](
       collection = coll,
-      selector = selector ++ selector.contains("topics").not.so($doc("topics".$ne("Broadcast"))),
+      selector = selector ++ variant.so(selectVariant) ++
+        selector.contains("topics").not.so($doc("topics".$ne("Broadcast"))),
       projection = studyRepo.projection.some,
       sort = order match
         case StudyOrder.hot => $sort.desc("rank")
@@ -147,13 +200,20 @@ final class StudyPager(
         case StudyOrder.relevant => $sort.desc("rank")
       ,
       hint = hint
-    ).mapFutureList(withChaptersAndLiking())
-    Paginator(
-      adapter = nbResults.fold(adapter): nb =>
-        CachedAdapter(adapter, nb),
-      currentPage = page,
-      maxPerPage = maxPerPage
     )
+    pagination match
+      case Pagination.LookAhead(lastPage) =>
+        val size = maxPerPage.value
+        val offset = (page - 1) * size
+        for
+          studies <- adapter.slice(offset, if page < lastPage then size + 1 else size)
+          previews <- withChaptersAndLiking()(studies.take(size))
+        yield Paginator.fromResults(previews, offset + studies.size, page, maxPerPage)
+      case total =>
+        val previews = adapter.mapFutureList(withChaptersAndLiking())
+        val counted =
+          if total == Pagination.ApiEstimate then CachedAdapter(previews, fuccess(9999)) else previews
+        Paginator(counted, page, maxPerPage)
 
   def withChaptersAndLiking(
       nbChaptersPerStudy: Int = defaultNbChaptersPerStudy
@@ -166,7 +226,7 @@ final class StudyPager(
   ): Fu[Seq[Study.WithChapters]] =
     for chapters <- chapterRepo.idNamesByStudyIds(studies.map(_.id), nbChaptersPerStudy)
     yield studies.map: study =>
-      Study.WithChapters(study, chapters.get(study.id).so(_.map(_.name)))
+      Study.WithChapters(study, ~chapters.get(study.id))
 
   private def withLiking(
       studies: Seq[Study.WithChapters]

@@ -11,10 +11,18 @@ import {
   type SearchOptions,
 } from 'threeKingdoms';
 
+import {
+  bindEngineSettings,
+  createAnalysisEngineView,
+  createAnalysisSettings,
+  engineSettingsKey,
+  loadEngineSettings,
+  searchStatus,
+  type EngineSettings,
+} from 'lib/ceval';
+import { localThreadLimit } from 'lib/ceval/threads';
 import { updateProgressBar } from 'lib/view/progressBar';
 
-import { bindEngineSettings, createAnalysisEngineView, createAnalysisSettings } from './analysisEngineView';
-import { loadEngineSettings, engineSettingsKey, type EngineSettings } from './analysisSettings';
 import { balanceLabels } from './analysisThreeKingdomsEvaluation';
 
 /** Three-player engine adapter; the panel, settings, progress, and PV vocabulary are shared. */
@@ -23,7 +31,8 @@ export class KingdomEngineView {
   readonly lineButton: HTMLButtonElement = button(i18n.threeKingdoms.analyseLine, () =>
     this.actions.analyseLine(),
   );
-  readonly settings: Pick<EngineSettings, 'depth' | 'arrowUpdates' | 'multiPv'> = kingdomSettings();
+  readonly settings: Pick<EngineSettings, 'depth' | 'arrowUpdates' | 'multiPv' | 'threads'> =
+    kingdomSettings();
   private readonly status = this.element.querySelector<HTMLElement>('.xiangqi-analysis__substatus')!;
   private readonly lines = this.element.querySelector<HTMLElement>('.xiangqi-engine__lines')!;
   private readonly toggle = this.element.querySelector<HTMLInputElement>('input')!;
@@ -39,7 +48,7 @@ export class KingdomEngineView {
       arrows: () => void;
     },
   ) {
-    const name = i18n.site.threeKingdoms;
+    const name = 'KingdomFish';
     this.element.classList.add('kingdom-engine');
     this.element.setAttribute('aria-label', i18n.site.engineAnalysisName(name));
     this.element.querySelector('.xiangqi-engine__name')!.textContent = i18n.site.engineOnDevice(name);
@@ -50,6 +59,18 @@ export class KingdomEngineView {
       actions.changed(search);
     };
     const panel = createAnalysisSettings([
+      {
+        name: 'threads',
+        label: i18n.site.threads,
+        type: 'range',
+        min: 1,
+        max: localThreadLimit(),
+        value: this.settings.threads,
+        change: value => {
+          this.settings.threads = Number(value);
+          persist(true);
+        },
+      },
       {
         name: 'depth',
         label: i18n.threeKingdoms.searchDepth,
@@ -110,6 +131,7 @@ export class KingdomEngineView {
   search(): SearchOptions {
     return {
       depth: this.settings.depth,
+      threads: this.settings.threads,
       nodes: [500, 3000, 12000, 30000, 60000, 100000][this.settings.depth - 1],
       multiPv: this.settings.multiPv,
     };
@@ -142,9 +164,7 @@ export class KingdomEngineView {
   render(state: State, result: EngineResult, final: boolean): void {
     this.last = { state, result, final };
     this.hidePreview();
-    this.status.textContent =
-      i18n.threeKingdoms.depth(result.depth, result.nodes) +
-      (final ? ` · ${i18n.site.engineSearchComplete}` : '');
+    this.status.textContent = searchStatus(result.depth, result.nodes, final, result.timedOut);
     this.progress(!final, result.depth, final);
     this.lines.replaceChildren();
     result.lines.forEach((line, rank) => {
@@ -198,7 +218,7 @@ function rulesState(rules: Rules, before: State, move: string): State {
   return rules.inspect(rules.play(before.position, move));
 }
 
-function kingdomSettings(): Pick<EngineSettings, 'depth' | 'arrowUpdates' | 'multiPv'> {
-  const { depth, arrowUpdates, multiPv } = loadEngineSettings('threeKingdoms');
-  return { depth, arrowUpdates, multiPv };
+function kingdomSettings(): Pick<EngineSettings, 'depth' | 'arrowUpdates' | 'multiPv' | 'threads'> {
+  const { depth, arrowUpdates, multiPv, threads } = loadEngineSettings('threeKingdoms');
+  return { depth, arrowUpdates, multiPv, threads };
 }

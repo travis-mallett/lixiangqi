@@ -161,11 +161,9 @@ db.bookmark.createIndex({ u: 1, d: -1 });
 db.f_categ.createIndex({ team: 1 });
 db.relay_group.createIndex({ tours: 1 });
 db.seek.createIndex({ createdAt: -1 }, { expireAfterSeconds: 86400 });
-db.msg_msg.createIndex({ tid: 1, date: -1 });
-db.msg_msg.createIndex(
-  { tid: 1, date: -1, _id: -1 },
-  { partialFilterExpression: { tid: '~00000000000000000000000000000000' } },
-);
+db.msg_msg.createIndex({ tid: 1, date: -1, _id: -1 }, { name: 'msg_timeline_cursor' });
+db.msg_msg.createIndex({ dispatchAt: 1 }, { partialFilterExpression: { dispatchAt: { $exists: true } } });
+db.msg_thread.createIndex({ notifyAt: 1 }, { partialFilterExpression: { notifyAt: { $exists: true } } });
 db.msg_msg.createIndex(
   { deliveryTo: 1, date: 1 },
   { partialFilterExpression: { deliveryTo: { $exists: true } } },
@@ -348,11 +346,106 @@ db.study.createIndex({ topics: 1, createdAt: -1 }, { partialFilterExpression: { 
 db.study.createIndex({ topics: 1, updatedAt: -1 }, { partialFilterExpression: { topics: { $exists: 1 } } });
 db.study.createIndex({ topics: 1, likes: -1 }, { partialFilterExpression: { topics: { $exists: 1 } } });
 db.study.createIndex({ uids: 1, rank: -1 }, { partialFilterExpression: { topics: { $exists: 1 } } });
+db.study.createIndex({ variants: 1, rank: -1 }, { partialFilterExpression: { variants: { $exists: 1 } } });
+db.study.createIndex(
+  { variants: 1, createdAt: -1 },
+  { partialFilterExpression: { variants: { $exists: 1 } } },
+);
+db.study.createIndex(
+  { variants: 1, updatedAt: -1 },
+  { partialFilterExpression: { variants: { $exists: 1 } } },
+);
+db.study.createIndex({ variants: 1, likes: -1 }, { partialFilterExpression: { variants: { $exists: 1 } } });
 db.study_chapter_flat.createIndex({ studyId: 1, order: 1 });
 db.study_chapter_flat.createIndex(
   { 'relay.playerIds': 1 },
   { partialFilterExpression: { 'relay.playerIds': { $exists: true } } },
 );
+{
+  const square = '[a-i](?:10|[1-9])';
+  const move = square + square;
+  const role = '(?:advisor|elephant|horse|chariot|cannon|soldier)';
+  const branchId = move + `(?:~(?:[KABRNCPkabrncp]|${role}(?:~${role})?|~${role}))?`;
+  const forbiddenLegacy = {
+    anyOf: ['s', 'c', 'crazy', 'variant'].map(field => ({ required: [field] })),
+  };
+  const nodeProps = {
+    p: { bsonType: 'int', minimum: 0 },
+    f: { bsonType: 'string' },
+    u: { bsonType: 'string', pattern: `^${move}$` },
+    reveal: { bsonType: 'string' },
+    captureReveal: { bsonType: 'string' },
+    notation: { bsonType: 'string' },
+    chineseNotation: { bsonType: 'string' },
+    o: { bsonType: 'array', items: { bsonType: 'string', pattern: `^${branchId}$` } },
+  };
+  const validator = {
+    $jsonSchema: {
+      bsonType: 'object',
+      required: ['_id', 'studyId', 'root', 'setup'],
+      properties: {
+        _id: { bsonType: 'string' },
+        studyId: { bsonType: 'string' },
+        setup: {
+          bsonType: 'object',
+          required: ['orientation'],
+          properties: { orientation: { enum: ['red', 'black'] } },
+          not: { required: ['variant'] },
+        },
+        relay: {
+          bsonType: 'object',
+          properties: {
+            playerIds: {
+              bsonType: 'array',
+              minItems: 2,
+              maxItems: 2,
+              items: {
+                anyOf: [
+                  { bsonType: 'null' },
+                  { bsonType: 'string', pattern: '^[a-z][a-z0-9-]{1,15}:[A-Za-z0-9._-]{1,80}$' },
+                ],
+              },
+            },
+          },
+          not: { required: ['fideIds'] },
+        },
+        root: {
+          bsonType: 'object',
+          required: ['_'],
+          patternProperties: {
+            '^_$': {
+              bsonType: 'object',
+              required: ['p', 'f', 'o', 'ruleset'],
+              properties: nodeProps,
+              not: forbiddenLegacy,
+            },
+            [`^${branchId}(?:/${branchId})*$`]: {
+              bsonType: 'object',
+              required: ['p', 'f', 'o', 'u', 'notation', 'chineseNotation'],
+              properties: nodeProps,
+              not: forbiddenLegacy,
+            },
+          },
+          additionalProperties: false,
+        },
+      },
+    },
+  };
+  if (!db.getCollectionNames().includes('study_chapter_flat')) {
+    db.createCollection('study_chapter_flat', {
+      validator,
+      validationLevel: 'strict',
+      validationAction: 'error',
+    });
+  } else {
+    db.runCommand({
+      collMod: 'study_chapter_flat',
+      validator,
+      validationLevel: 'strict',
+      validationAction: 'error',
+    });
+  }
+}
 db.title_request.createIndex({ userId: 1 });
 db.title_request.createIndex({ 'history.0.status.n': 1, 'history.0.at': 1 });
 db.title_request.createIndex(

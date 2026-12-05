@@ -298,7 +298,7 @@
   <string name="subject">subyek</string>
   <string name="send">Kirim</string>
   <string name="incrementInSeconds">Kenaikan dalam detik</string>
-  <string name="freeOnlineChess">Catur online gratis!</string>
+  <string name="playXiangqiOnline">Main xiangqi (catur Tiongkok) online gratis</string>
   <plurals name="nbRated">
     <item quantity="other">%s dengan rating</item>
   </plurals>
@@ -371,7 +371,7 @@
   <string name="mustBeInTeam">Harus dari dalam tim %s</string>
   <string name="youAreNotInTeam">Anda tidak masuk dalam tim %s</string>
   <string name="backToGame">Kembali ke permainan</string>
-  <string name="siteDescription">Permainan Catur gratis. Main Catur sekarang dengan antarmuka yang bersih. Tanpa registrasi, tanpa iklan, dan tanpa plugin tambahan. Bermain catur lawan komputer, teman atau lawan manusia secara acak.</string>
+  <string name="playXiangqiOnlineDescription">Main xiangqi melawan teman atau komputer. Pecahkan teka-teki catur Tiongkok, pelajari partai para master, dan analisis posisi dengan Pikafish.</string>
   <string name="xJoinedTeamY">%1$s bergabung tim %2$s</string>
   <string name="xCreatedTeamY">%1$s membuat tim %2$s</string>
   <string name="startedStreaming">memulai streaming</string>

@@ -2,7 +2,6 @@ package lila.web
 package ui
 
 import play.api.i18n.Lang
-import scalalib.model.Language
 
 import lila.core.i18n.I18nModule
 import lila.core.report.ScoreThresholds
@@ -11,7 +10,6 @@ import lila.ui.*
 import ScalatagsTemplate.{ *, given }
 
 final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
-    popularAlternateLanguages: List[Language],
     reportScoreThreshold: () => ScoreThresholds,
     reportScore: () => Int
 ):
@@ -22,7 +20,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
   def htmlTag(using lang: Lang) = htmlTagFor(lang.code)
   def htmlTagFor(language: String) =
     html(st.lang := language, dir := lila.core.i18n.isRightToLeft(Lang(language)).option("rtl"))
-  val topComment = raw("""<!-- Lixiangqi is open source! See https://lixiangqi.org/source -->""")
+  val topComment = raw("""<!-- Lixiangqi is open source! See https://lixiangqi.com/source -->""")
   val charset = raw("""<meta charset="utf-8">""")
   val viewport = raw:
     """<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">"""
@@ -98,9 +96,8 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
   val noRobots = raw("""<meta content="noindex,nofollow" name="robots">""")
 
   val favicons = raw:
-    val path = s"$assetBaseUrl/assets/logo"
-    s"""<link rel="alternate icon" type="image/png" href="$path/lichess-favicon-64.png">""" +
-      s"""<link id="favicon" rel="icon" type="image/svg+xml" href="$path/lichess-favicon.svg">"""
+    s"""<link id="favicon" rel="icon" type="image/png" sizes="96x96" href="$assetBaseUrl/assets/logo/favicon.png">""" +
+      s"""<link rel="apple-touch-icon" sizes="180x180" href="$assetBaseUrl/assets/apple-touch-icon.png">"""
 
   def blindModeForm(using ctx: Context) = raw:
     val btnText =
@@ -173,14 +170,11 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
   private def hrefLang(langStr: String, path: String) =
     link(rel := "alternate", attr("hreflang") := langStr, href := s"$netBaseUrl$path")
 
-  def hrefLangs(path: LangPath): Frag =
-    val pathEnd = if path.value == "/" then "" else path.value
+  def hrefLangs(path: LangPath)(using ctx: Context): Frag =
     frag(
-      hrefLang("x-default", path.value),
-      hrefLang("en", s"/en$pathEnd"),
-      popularAlternateLanguages.map { l =>
-        hrefLang(if l.value == "zh" then "zh-Hans" else l.value, s"/$l$pathEnd")
-      }
+      lila.web.PageLinks
+        .alternatesForRequest(path.value, ctx.req.path)
+        .map((language, url) => hrefLang(language, url))
     )
 
   def pageZoom(using ctx: Context): Int = {
@@ -215,9 +209,6 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
   val dataAssetUrl = attr("data-asset-url") := netConfig.assetBaseUrl.value
   val dataAssetVersion = attr("data-asset-version")
 
-  val spinnerMask = raw:
-    """<svg width="0" height="0"><mask id="spinner-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="50" height="50"><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="25" cy="25" r="22"/><circle cx="25" cy="25" r="16"/><path d="M17 16h16M17 34h16M18 18l14 14M32 18 18 32M25 13v24"/></g></mask></svg>"""
-
   val networkAlert = a(id := "network-status", cls := "link text", dataIcon := Icon.ChasingArrows)
 
   private val spaceRegex = """\s{2,}+""".r
@@ -246,8 +237,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
           )
         )
       ),
-    Option.when(netConfig.socketDomains.nonEmpty)(networkAlert),
-    spinnerMask
+    Option.when(netConfig.socketDomains.nonEmpty)(networkAlert)
   )
 
   object siteHeader:
@@ -300,12 +290,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
           title := trans.team.teams.txt()
         )
 
-    private val siteNameFrag: Frag =
-      if siteName == "lixiangqi.org" || siteName == "Lixiangqi" then frag("lixiangqi")
-      else frag(siteName)
-
     def apply(
-        zenable: Boolean,
         isAppealUser: Boolean,
         challenges: Int,
         notifications: Int,
@@ -318,20 +303,13 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
           a(cls := "site-title", href := langHref("/"), testId("site-title"))(
             if ctx.kid.yes then span(title := trans.site.kidMode.txt(), cls := "kiddo")(":)")
             else ctx.isBot.option(botImage),
-            div(cls := "site-icon")(lila.web.ui.bits.logo),
+            div(cls := "site-icon")(lila.ui.bits.logo),
             div(cls := "site-name")(
-              span(cls := "site-name__primary")(siteNameFrag),
-              (siteName == "lixiangqi.org").option(span(cls := "site-name__subtitle")("li象棋"))
+              span(cls := "site-name__primary")(siteName),
+              span(cls := "site-name__subtitle")("li象棋")
             )
           ),
-          (!isAppealUser).option(
-            frag(
-              topnav,
-              (ctx.kid.no && !ctx.me.exists(_.isPatron) && !zenable).option(
-                a(cls := "site-title-nav__donate")(href := routes.Plan.index())(trans.patron.donate())
-              )
-            )
-          ),
+          (!isAppealUser).option(topnav),
           ctx.blind.option(h2("Navigation"))
         ),
         div(cls := "site-buttons")(

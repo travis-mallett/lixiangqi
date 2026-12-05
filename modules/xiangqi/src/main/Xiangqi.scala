@@ -10,12 +10,14 @@ object Xiangqi:
     private val pieces = "kabnrcpxmKABNRCPXM"
 
     def isValid(value: String): Boolean =
+      if JungleRules.isFen(value) then return JungleRules.readBoard(value).isDefined
       if Banqi.isFen(value) then return Banqi.read(value).isRight
       value.trim.split("\\s+").toList match
         case board :: turn :: variant :: "-" :: halfMove :: fullMove :: Nil =>
           val ranks = board.split("/", -1)
           val mini = ranks.length == 7
-          (variant == "-" || (Set("j", "m")(variant) && !mini)) &&
+          (variant == "-" || (Set("j", "m", "janggi")(variant) && !mini)) &&
+          (variant != "janggi" || !board.exists(c => "mMxX".contains(c))) &&
           (variant == "j" || !board.exists(c => c == 'x' || c == 'X')) && (ranks.length == 10 || mini) &&
           ((variant != "j" && !mini) || !board.exists(c => c == 'm' || c == 'M')) &&
           ranks.forall(validRank(_, if mini then 7 else 9)) &&
@@ -45,6 +47,7 @@ object Xiangqi:
         .exists(_._1 == files)
 
     def board(value: String): Option[Board] =
+      if JungleRules.isFen(value) then return JungleRules.readBoard(value)
       if Banqi.isFen(value) then return Banqi.read(value).toOption.map(_.board)
       Option.when(isValid(value)):
         val rows = value.takeWhile(_ != ' ').count(_ == '/') + 1
@@ -89,6 +92,7 @@ object Xiangqi:
           result,
           hidden.toSet,
           if value.split(' ').lift(2).contains("j") then GameVariant.Jieqi
+          else if JanggiRules.isFen(value) then GameVariant.Janggi
           else if rows == 7 then GameVariant.MiniXiangqi
           else if value.split(' ').lift(2).contains("m") || result.values.exists(_.role == Role.Banner) then
             GameVariant.Manchu
@@ -164,8 +168,17 @@ object Xiangqi:
     case Soldier extends Role("soldier", "Soldier", 'p', 1)
     case Banner extends Role("banner", "Banner", 'm', 18)
 
+    case Rat extends Role("rat", "Rat", 'r', 1)
+    case Cat extends Role("cat", "Cat", 'c', 2)
+    case Dog extends Role("dog", "Dog", 'd', 3)
+    case Wolf extends Role("wolf", "Wolf", 'w', 4)
+    case Leopard extends Role("leopard", "Leopard", 'p', 5)
+    case Tiger extends Role("tiger", "Tiger", 't', 6)
+    case Lion extends Role("lion", "Lion", 'l', 7)
+
   object Role:
-    val byForsyth = Role.values.map(role => role.forsyth -> role).toMap
+    val xiangqi = Vector(General, Advisor, Elephant, Horse, Chariot, Cannon, Soldier, Banner)
+    val byForsyth = xiangqi.map(role => role.forsyth -> role).toMap
     val byKey = Role.values.map(role => role.key -> role).toMap
     def fromForsyth(value: Char): Option[Role] = byForsyth.get(value.toLower)
 
@@ -432,7 +445,8 @@ object Xiangqi:
       states: Vector[State],
       ruleset: Ruleset = Ruleset.default,
       deal: Option[Jieqi.Deal] = None,
-      banqiDeal: Option[Banqi.Deal] = None
+      banqiDeal: Option[Banqi.Deal] = None,
+      janggiSetup: Option[Side] = None
   ):
     require(initialFen.nonEmpty, "A Xiangqi game requires an initial FEN")
     require(moves.size == wxf.size, "Every Xiangqi move requires one WXF value")
@@ -446,7 +460,7 @@ object Xiangqi:
     def isBanqi = variant == GameVariant.Banqi
     def hasReveals = isJieqi || isBanqi
 
-    lazy val chineseWxf: Vector[String] = if isBanqi then wxf
+    lazy val chineseWxf: Vector[String] = if isBanqi || variant == GameVariant.Janggi then wxf
     else
       moves
         .zip(states)

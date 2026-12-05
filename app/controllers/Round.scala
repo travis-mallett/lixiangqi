@@ -96,15 +96,6 @@ final class Round(
         case Some(pov) => renderPlayer(pov)
         case None => userC.tryRedirect(fullId.into(UserStr)).getOrElse(notFound)
 
-  def matchmaking(poolId: String) = Open:
-    NoBot:
-      NoPlaybanOrCurrent:
-        lila.pool.PoolList.homepage
-          .find(_.id.value == poolId)
-          .fold(notFound): pool =>
-            if pool.ranked && ctx.isAnon then fuccess(Redirect(routes.Auth.login))
-            else Ok.page(views.round.matchmaking(pool)).map(_.noCache)
-
   def playerBootstrap(fullId: GameFullId) = Open:
     env.round.proxyRepo
       .pov(fullId)
@@ -191,6 +182,11 @@ final class Round(
 
   private def isBlockedByPlayer(game: GameModel)(using Context) =
     game.isBeingPlayed.so(env.relation.api.isBlockedByAny(game.userIds))
+
+  private[controllers] def explicitReplay(pov: Pov)(using Context): Fu[Result] =
+    if playablePovForReq(pov.game).isDefined then analyseC.replay(pov, none)
+    else
+      isBlockedByPlayer(pov.game).flatMap(blocked => if blocked then notFound else analyseC.replay(pov, none))
 
   // only for humans; crawlers must be filtered out upstream
   private[controllers] def watch(pov: Pov, userTv: Option[UserModel] = None)(using
@@ -324,6 +320,16 @@ final class Round(
           get("fen") | game.position.fen,
           mode
         )
+
+  def janggiFormation(fullId: GameFullId, choice: Int) = Open:
+    Found(env.round.proxyRepo.pov(fullId)): pov =>
+      if !ownedPovForReq(pov.game).contains(pov) then theftResponse
+      else if choice < 0 || choice > 3 then BadRequest
+      else
+        val reply = scala.concurrent.Promise[Unit]()
+        env.round.roundApi
+          .tell(pov.gameId, lila.core.round.RoundBus.JanggiFormation(pov.playerId, choice, reply))
+        reply.future.map(_ => NoContent).recover { case _: lila.core.round.ClientError => Conflict }
 
   def banqiComputer(fullId: GameFullId, ply: Int, move: String) = Open:
     Found(env.round.proxyRepo.pov(fullId)): pov =>

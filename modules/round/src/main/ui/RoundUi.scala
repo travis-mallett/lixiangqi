@@ -52,7 +52,7 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
                   pov.opponent.userId.flatMap(lightUserSync),
                   withRating = false,
                   withTitle = true,
-                  banqi = pov.game.isBanqi
+                  variant = pov.game.nativeVariant
                 ),
                 span(cls := "indicator")(
                   if pov.isMyTurn then
@@ -79,6 +79,8 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
     val mode = if game.ranked then trans.site.ranked.txt() else trans.site.casual.txt()
     val variant =
       if game.nativeVariant == lila.xiangqi.GameVariant.Banqi then trans.site.banqi.txt()
+      else if game.nativeVariant == lila.xiangqi.GameVariant.Janggi then trans.site.janggi.txt()
+      else if game.nativeVariant == lila.xiangqi.GameVariant.Jungle then trans.site.jungleChess.txt()
       else if game.nativeVariant == lila.xiangqi.GameVariant.Manchu then trans.site.manchu.txt()
       else if game.nativeVariant == lila.xiangqi.GameVariant.MiniXiangqi then trans.site.miniXiangqi.txt()
       else if game.isJieqi then trans.site.jieqi.txt()

@@ -180,7 +180,7 @@ final class StudyApi(
 
   def cloneWithChat(me: User, prev: Study, update: Study => Study = identity): Fu[Option[Study]] = for
     study <- justCloneNoChecks(me, prev, update)
-    _ <- chatApi.system(study.id.into(ChatId), s"Cloned from lixiangqi.org/study/${prev.id}", _.study)
+    _ <- chatApi.system(study.id.into(ChatId), s"Cloned from lixiangqi.com/study/${prev.id}", _.study)
   yield study.some
 
   def justCloneNoChecks(
@@ -361,6 +361,21 @@ final class StudyApi(
         Contribute(who.u, study):
           for _ <- chapterRepo.update(chapter.copy(root = chapter.root.clearVariations))
           yield reloadStudy(study.id, who)
+
+  def reorderSibling(studyId: StudyId, position: Position.Ref, target: UciPath)(using who: Who): Funit =
+    sequenceStudyWithChapter(studyId, position.chapterId):
+      case Study.WithChapter(study, chapter) =>
+        Contribute(who.u, study):
+          chapter.updateRoot(_.withChildren(_.reorderSibling(position.path, target))) match
+            case Some(updated) =>
+              chapterRepo
+                .update(updated)
+                .map: _ =>
+                  sendTo(study.id)(_.reorderSibling(position, target, who))
+                  setStudyUpdated(study)
+            case None =>
+              reloadSriBecauseOf(study, who.sri, chapter.id)
+              funit
 
   // rewrites the whole chapter because of `forceVariation`. Very inefficient.
   def promote(studyId: StudyId, position: Position.Ref, toMainline: Boolean)(using who: Who): Funit =
@@ -564,6 +579,25 @@ final class StudyApi(
                   setStudyUpdated(study)
                   sendTo(study.id)(_.reloadAll)
           }
+
+  def setCommentTitle(studyId: StudyId, position: Position.Ref, id: Comment.Id, title: String)(who: Who) =
+    sequenceStudyWithChapter(studyId, position.chapterId):
+      case Study.WithChapter(study, chapter) =>
+        Contribute(who.u, study):
+          val update = chapter.root
+            .nodeAt(position.path)
+            .toRight("Move no longer exists")
+            .flatMap(_.comments.withInlineTitle(id, title))
+          update match
+            case Right((comments, edited)) =>
+              chapterRepo
+                .setComments(comments)(chapter, position.path)
+                .map: _ =>
+                  sendTo(studyId)(_.setComment(position, edited, who, titleOnly = true))
+                  setStudyUpdated(study)
+            case Left(error) =>
+              sendTo(studyId)(_.validationError(error, who.sri))
+              funit
 
   def deleteComment(studyId: StudyId, position: Position.Ref, id: Comment.Id)(who: Who) =
     sequenceStudyWithChapter(studyId, position.chapterId):

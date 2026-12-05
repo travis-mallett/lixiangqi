@@ -3,7 +3,7 @@ import { pubsub } from 'lib/pubsub';
 import { json, form } from 'lib/xhr';
 
 import type MsgCtrl from './ctrl';
-import type { MsgData, Contact, User, Msg, Convo, SearchResult } from './interfaces';
+import type { MsgData, Contact, Cursor, User, Msg, Convo, RealNames, SearchResult } from './interfaces';
 
 export const watchGlobal = () =>
   fetch('/inbox/public/watch', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(
@@ -15,9 +15,15 @@ export async function loadConvo(userId: string, compact = false): Promise<MsgDat
   return upgradeData(d);
 }
 
-export async function getMore(userId: string, before: Date): Promise<MsgData> {
-  const d = await json(`${chatPath(userId)}?before=${before.getTime()}`);
-  return upgradeData(d);
+export async function conversation(userId: string, before?: Cursor, compact = false) {
+  const params = new URLSearchParams({ view: 'conversation' });
+  if (compact) params.set('compact', '1');
+  if (before) {
+    params.set('before', String(before.before));
+    params.set('cursor', before.id);
+  }
+  const data = await json(chatPath(userId) + '?' + params);
+  return { convo: upgradeConvo(data.convo), names: data.names as RealNames | undefined };
 }
 
 export async function loadContacts(): Promise<MsgData> {
@@ -25,9 +31,10 @@ export async function loadContacts(): Promise<MsgData> {
   return upgradeData(d);
 }
 
-export async function loadMoreContacts(before: Date): Promise<Contact[]> {
-  const d = await json(`/inbox?before=${before.getTime()}`);
-  return d.contacts.map(upgradeContact);
+export async function loadMoreContacts(cursor: Cursor) {
+  const params = new URLSearchParams({ before: String(cursor.before), cursor: cursor.id });
+  const d = await json('/inbox?' + params);
+  return { contacts: d.contacts.map(upgradeContact) as Contact[], next: d.contactsNext as Cursor | null };
 }
 
 export async function search(q: string): Promise<SearchResult> {
@@ -38,6 +45,13 @@ export async function search(q: string): Promise<SearchResult> {
     users: res.users.map(upgradeUser),
     contacts: res.contacts.map(upgradeContact),
   } as SearchResult;
+}
+
+export async function original(chat: string, id: string): Promise<Msg[]> {
+  const data = await json(
+    '/inbox/history/' + encodeURIComponent(chat) + '?' + new URLSearchParams({ around: id }),
+  );
+  return data.msgs.map(upgradeMsg);
 }
 
 export function block(u: string) {
@@ -127,11 +141,13 @@ export async function messageAction(
 export function websocketHandler(ctrl: MsgCtrl) {
   pubsub.on('socket.in.msgInbox', e => {
     if (e.organization) {
-      ctrl.data.organization = e.organization as import('./interfaces').Organization;
+      ctrl.mailbox.setOrganization(e.organization as import('./interfaces').Organization);
       void ctrl.mailbox.loadCollection(false, true);
       ctrl.redraw();
-    } else if (e.user === ctrl.data.convo?.user.id) void ctrl.openConvo(e.user, true);
-    else void ctrl.refreshContacts();
+    } else {
+      if (e.user === ctrl.data.convo?.user.id) void ctrl.openConvo(e.user, true);
+      void ctrl.refreshContacts();
+    }
   });
   pubsub.on('socket.in.msgChanged', event =>
     ctrl.receiveChange(event.user, upgradeMsg(event.msg), event.kind),

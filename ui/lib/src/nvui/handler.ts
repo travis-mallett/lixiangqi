@@ -245,6 +245,8 @@ export function possibleMovesHandler(yourColor: Color, cg: CgApi, variant: Varia
         variant === 'banqi' ||
         variant === 'jieqi' ||
         variant === 'minixiangqi' ||
+        variant === 'jungle' ||
+        variant === 'janggi' ||
         variant === 'manchu'
       )
         return cg.state.movable.dests ?? new Map();

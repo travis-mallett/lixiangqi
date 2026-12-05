@@ -36,7 +36,7 @@ final class RelationStream(colls: Colls, userRepo: UserRepo, isOnline: IsOnline)
       val online: Boolean,
       val playing: Boolean
   ):
-    def isBot = user.title.contains(chess.PlayerTitle.BOT)
+    def isBot = user.title.contains(lila.core.AccountTitle.BOT)
 
   def recentlySeenList(nb: Int, projection: Bdoc, isPlaying: UserId => Boolean)(using
       reader: BSONDocumentReader[LightUser],

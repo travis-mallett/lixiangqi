@@ -3,6 +3,7 @@ package views
 import play.api.libs.json.{ JsString, Json }
 
 import lila.app.UiEnv.{ *, given }
+import lila.app.mashup.CatalogRecord
 
 object xiangqi:
 
@@ -13,19 +14,6 @@ object xiangqi:
         st.section(cls := "main-board xiangqi9x10")(
           div(id := "xiangqi-board", cls := "cg-wrap xiangqi9x10")
         )
-      ),
-      div(cls := "xiangqi-dock-overlay", attr("aria-hidden") := "true")(
-        span(cls := "xiangqi-dock-target", attr("data-dock") := "top")("Top"),
-        span(cls := "xiangqi-dock-target", attr("data-dock") := "right")("Right"),
-        span(cls := "xiangqi-dock-target", attr("data-dock") := "bottom")("Bottom"),
-        span(cls := "xiangqi-dock-target", attr("data-dock") := "left")("Left")
-      ),
-      span(
-        id := "xiangqi-dock-status",
-        cls := "xiangqi-dock-status",
-        role := "status",
-        attr("aria-live") := "polite",
-        attr("aria-atomic") := "true"
       )
     )
 
@@ -136,6 +124,7 @@ object xiangqi:
       @annotation.unused ctx: Context
   ) =
     Page(trans.site.xiangqiDatabaseTitle.txt())
+      .hrefLangs(lila.ui.LangPath(routes.GameCatalog.index))
       .css("xiangqi")
       .i18n(_.study)
       .js(
@@ -304,6 +293,7 @@ object xiangqi:
   def databasePlayer(
       explorerEndpoint: String,
       player: String,
+      record: CatalogRecord,
       profile: Option[Frag] = None,
       displayName: Option[String] = None,
       canonical: Option[Call] = None
@@ -345,9 +335,9 @@ object xiangqi:
                   trans.broadcast.directoryPlayers()
                 )
               ),
-              h1(id := "player-database-name")(displayName.getOrElse(player)),
+              h1(id := "player-database-name")(record.name),
               p(id := "player-database-range", cls := "player-database__range")(
-                "Loading this player’s database record…"
+                catalogRecordRange(record)
               )
             ),
             div(
@@ -569,7 +559,18 @@ object xiangqi:
         )
       )
 
-  def databaseEvent(explorerEndpoint: String, event: String)(using ctx: Context) =
+  private def catalogRecordRange(record: CatalogRecord)(using Context): Frag =
+    // Some historical records only know the year or month; zero fields are placeholders.
+    val dates = List(record.firstDate, record.lastDate).flatten
+      .map(_.takeWhile(c => c != 'T' && c != ' ').stripSuffix("-00").stripSuffix("-00"))
+      .filterNot(date => date.isEmpty || date == "0000")
+      .distinct
+    frag(
+      trans.site.nbGames.plural(record.games, record.games.localize),
+      dates.nonEmpty.option(" · " + dates.mkString("–"))
+    )
+
+  def databaseEvent(explorerEndpoint: String, event: String, record: CatalogRecord)(using ctx: Context) =
     Page(s"$event — Games Database")
       .css("xiangqi")
       .i18n(_.study)
@@ -595,9 +596,9 @@ object xiangqi:
           header(cls := "player-database__header")(
             div(
               a(cls := "player-database__back", href := routes.GameCatalog.index.url)("← Games Database"),
-              h1(id := "event-database-name")(event),
+              h1(id := "event-database-name")(record.name),
               p(id := "event-database-range", cls := "player-database__range")(
-                "Loading this event’s database record…"
+                catalogRecordRange(record)
               )
             ),
             div(
@@ -787,60 +788,39 @@ object xiangqi:
         )
       )
 
-  def analysis(bootstrap: play.api.libs.json.JsObject = Json.obj())(using ctx: Context) =
-    Page(trans.site.xiangqiAnalysisTitle.txt())
+  def threeKingdomsAnalysis()(using ctx: Context) =
+    Page(s"${trans.site.threeKingdoms.txt()}: ${trans.site.analysis.txt()}")
       .css("xiangqi")
       .i18n(_.study)
       .i18n(_.threeKingdoms)
       .js(
         PageModule(
           "xiangqi.analysis",
-          bootstrap
-            + ("notationStyle" -> JsString(ctx.pref.xiangqiNotationStyle(ctx.lang).key))
-            + ("language" -> JsString(ctx.lang.code))
-            + ("animationDuration" -> Json.toJson(ctx.pref.animationMillis))
-            + ("moveEvent" -> Json.toJson(ctx.pref.moveEvent))
-            + ("highlight" -> Json.toJson(ctx.pref.highlight))
+          Json.obj(
+            "variant" -> "threeKingdoms",
+            "notationStyle" -> JsString(ctx.pref.xiangqiNotationStyle(ctx.lang).key),
+            "language" -> JsString(ctx.lang.code),
+            "animationDuration" -> Json.toJson(ctx.pref.animationMillis),
+            "moveEvent" -> Json.toJson(ctx.pref.moveEvent),
+            "highlight" -> Json.toJson(ctx.pref.highlight)
+          )
         )
       )
       .csp(_.withWebAssembly)
       .flag(_.zoom)
       .flag(_.crossSiteIsolation)
       .graph(
-        title = trans.site.xiangqiAnalysisTitle.txt(),
-        url = routeUrl(routes.UserAnalysis.index),
+        title = s"${trans.site.threeKingdoms.txt()}: ${trans.site.analysis.txt()}",
+        url = routeUrl(routes.UserAnalysis.parseArg("threeKingdoms")),
         description = trans.site.xiangqiAnalysisDescription.txt()
       )
-      .append(
-        lila.ui.ToolIntro(trans.site.xiangqiAnalysisTitle.txt(), trans.site.xiangqiAnalysisDescription.txt())(
-          a(href := routes.Editor.index)(trans.site.boardEditor()),
-          a(href := routes.GameCatalog.index)(trans.site.xiangqiDatabaseTitle()),
-          a(href := langHref(routes.Notation.home))(trans.notation.xiangqiNotation()),
-          a(href := routes.Learn.specialRules)(trans.site.xiangqiSpecialRules())
-        )
-      )
       .body(
-        main(cls := "xiangqi-page xiangqi-analysis-page")(
+        main(cls := "xiangqi-page xiangqi-analysis-page xiangqi-analysis-page--three-players")(
           analysisBoard,
           st.aside(cls := "xiangqi-analysis-panel box")(
             st.section(cls := "xiangqi-engine"),
-            div(
-              id := "xiangqi-recorded-clocks",
-              cls := "xiangqi-analysis__recorded-clocks",
-              attr("hidden") := true,
-              attr("aria-label") := "Recorded game clocks"
-            )(
-              div(cls := "xiangqi-analysis__recorded-clock")(
-                span(cls := "label")("Red"),
-                strong(id := "xiangqi-recorded-clock-red", attr("role") := "timer")("0:00")
-              ),
-              div(cls := "xiangqi-analysis__recorded-clock")(
-                span(cls := "label")("Black"),
-                strong(id := "xiangqi-recorded-clock-black", attr("role") := "timer")("0:00")
-              )
-            ),
             div(cls := "xiangqi-analysis__position-status")(
-              span(id := "xiangqi-status", attr("aria-live") := "polite")("Loading Xiangqi position…"),
+              span(id := "xiangqi-status", attr("aria-live") := "polite")("Loading position…"),
               span(
                 id := "xiangqi-save-status",
                 cls := "xiangqi-analysis__substatus",
@@ -850,19 +830,14 @@ object xiangqi:
             div(
               id := "xiangqi-moves",
               cls := "xiangqi-analysis__moves",
-              attr("aria-label") := "WXF move variation tree"
-            ),
-            st.section(
-              id := "xiangqi-explorer",
-              cls := "explorer-box sub-box",
-              attr("aria-label") := "Opening explorer",
-              attr("hidden") := true
+              attr("aria-label") := "Move variation tree"
             ),
             div(cls := "xiangqi-analysis__nav", attr("aria-label") := "Analysis controls")(
               button(
                 id := "xiangqi-explorer-toggle",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
+                attr("hidden") := true,
                 title := "Opening explorer",
                 attr("aria-label") := "Opening explorer",
                 attr("aria-pressed") := "false",
@@ -917,24 +892,6 @@ object xiangqi:
             role := "tablist"
           ),
           st.section(cls := "xiangqi-analysis__underboard box")(
-            st.section(
-              id := "xiangqi-server-analysis",
-              cls := "xiangqi-server-analysis",
-              attr("hidden") := true,
-              attr("aria-live") := "polite"
-            )(
-              div(
-                strong(trans.site.computerAnalysis()),
-                span(id := "xiangqi-server-analysis-status")(
-                  trans.site.requestAComputerAnalysis()
-                )
-              ),
-              button(
-                id := "xiangqi-request-analysis",
-                cls := "button",
-                attr("type") := "button"
-              )(trans.site.requestAComputerAnalysis())
-            ),
             div(id := "xiangqi-analysis-chart", cls := "xiangqi-analysis__chart", attr("hidden") := true)(
               canvas(
                 attr("aria-label") := trans.site.computerAnalysis.txt(),
@@ -961,16 +918,12 @@ object xiangqi:
               p(id := "xiangqi-fen-error", cls := "error", role := "alert", attr("hidden") := true)
             ),
             div(cls := "xiangqi-analysis__notation")(
-              label(attr("for") := "xiangqi-notation")(
-                if (bootstrap \ "variant").asOpt[String].contains("banqi") then trans.site.banqiRecordLabel()
-                else trans.site.analysisRecordLabel()
-              ),
+              label(attr("for") := "xiangqi-notation")(trans.site.analysisRecordLabel()),
               textarea(
                 id := "xiangqi-notation",
                 rows := 6,
                 spellcheck := false,
-                attr("aria-describedby") := "xiangqi-notation-error",
-                placeholder := "1. P9+1 P1+1 (1... H2+3) 2. P7+1"
+                attr("aria-describedby") := "xiangqi-notation-error"
               ),
               div(cls := "xiangqi-analysis__fen-actions")(
                 button(id := "xiangqi-import-notation", cls := "button", attr("type") := "button")(
@@ -985,9 +938,7 @@ object xiangqi:
               ),
               p(id := "xiangqi-notation-error", cls := "error", role := "alert", attr("hidden") := true)
             ),
-            p(cls := "xiangqi-note")(
-              "Play from an earlier position to create a variation. Right-click or press and hold a move to promote, convert, or delete a line."
-            )
+            p(cls := "xiangqi-note")
           ),
           div(
             id := "xiangqi-interface-settings",
@@ -1031,23 +982,6 @@ object xiangqi:
               fieldset(
                 legend("Board"),
                 settingToggle("xiangqi-setting-gauge", "Evaluation gauge"),
-                div(cls := "xiangqi-setting-radios xiangqi-gauge-dock-settings")(
-                  span(cls := "xiangqi-gauge-dock-settings__label")("Evaluation bar position"),
-                  div(role := "radiogroup", attr("aria-label") := "Evaluation bar position")(
-                    Seq("Top", "Right", "Bottom", "Left").map { position =>
-                      val value = position.toLowerCase
-                      label(attr("for") := s"xiangqi-gauge-dock-$value")(
-                        input(
-                          id := s"xiangqi-gauge-dock-$value",
-                          tpe := "radio",
-                          name := "xiangqi-gauge-dock",
-                          attr("value") := value
-                        ),
-                        span(position)
-                      )
-                    }
-                  )
-                ),
                 settingToggle("xiangqi-setting-lock-panels", "Lock panels"),
                 settingToggle("xiangqi-setting-best-arrow", "Best move arrow"),
                 settingToggle("xiangqi-setting-variation-arrows", "Variation arrows"),

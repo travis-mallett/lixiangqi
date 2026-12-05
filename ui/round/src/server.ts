@@ -25,9 +25,10 @@ export default class Server {
 
   private readonly checkForDesync = (): void => {
     const d = this.getData();
-    if (d.game.player !== d.player.color) {
+    if (d.janggiSetup || !isPlayerTurn(d)) {
       xhr.reload(d).then(n => {
-        if (isPlayerTurn(n)) site.reload('Server desync detected');
+        if (n.janggiSetup !== d.janggiSetup || (!isPlayerTurn(d) && isPlayerTurn(n)))
+          site.reload('Server desync detected');
       }, this.onServerRestart);
     }
   };

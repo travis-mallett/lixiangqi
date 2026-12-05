@@ -7,11 +7,14 @@ import { deal, referee } from './referee.mjs';
 
 // Both engines see the same legal histories. A third, seeded, capture-first
 // policy generates the corpus without consulting either engine.
+const games = Number(process.argv[5] || 8),
+  firstSeed = Number(process.argv[6] || 647100);
+assert(Number.isSafeInteger(games) && games > 0 && Number.isSafeInteger(firstSeed));
 const positions = [],
   arbiter = referee();
 try {
-  for (let game = 0; game < 8; ++game) {
-    const seed = 647100 + game,
+  for (let game = 0; game < games; ++game) {
+    const seed = firstSeed + game,
       rng = random(seed),
       collected = new Set();
     let history = [],
@@ -61,15 +64,29 @@ try {
 }
 
 const reps = Number(process.argv[2] || 8);
+const opponent = process.argv[3] || 'baseline';
+const fixedDepth = Number(process.argv[4] || 0);
 assert(Number.isInteger(reps) && reps > 0);
 const models = {};
-for (const id of ['baseline', 'fish']) {
-  const engine = await loadEngine(id);
-  for (const p of positions) engine.search(p.history, 10, 0);
-  models[id] = { engine, times: [], cpu: 0, phases: {} };
+const decisions = {};
+const warmed = new Map();
+for (const id of [opponent, 'fish']) {
+  const engine = await loadEngine(id, fixedDepth);
+  for (const p of positions) {
+    const result = engine.search(p.history, 10, 0);
+    if (id === opponent) warmed.set(p, result);
+    else {
+      const prior = warmed.get(p);
+      const stats = (decisions[p.phase] ??= { positions: 0, sameMove: 0, sameVisits: 0 });
+      ++stats.positions;
+      stats.sameMove += Number(result.move === prior.move);
+      stats.sameVisits += Number(result.nodes === prior.nodes);
+    }
+  }
+  models[id] = { engine, times: [], cpu: 0, nodes: 0, phases: {}, depths: {} };
 }
 for (let rep = 0; rep < reps; ++rep) {
-  for (const id of rep % 2 ? ['fish', 'baseline'] : ['baseline', 'fish']) {
+  for (const id of rep % 2 ? ['fish', opponent] : [opponent, 'fish']) {
     const model = models[id];
     const cpu = process.cpuUsage();
     for (const p of positions) {
@@ -77,6 +94,8 @@ for (let rep = 0; rep < reps; ++rep) {
       const result = model.engine.search(p.history, 10, rep);
       const ms = performance.now() - start;
       assert(result.move);
+      model.nodes += result.nodes;
+      (model.depths[p.phase] ??= []).push(result.lines[0].depth);
       model.times.push(ms);
       (model.phases[p.phase] ??= []).push(ms);
     }
@@ -92,9 +111,14 @@ console.log(
       node: process.version,
       platform: process.platform + '-' + process.arch,
       positions: positions.length,
+      games,
+      firstSeed,
+      decisions,
       corpusSha256: createHash('sha256').update(JSON.stringify(positions)).digest('hex'),
       repetitions: reps,
       level: 10,
+      candidateNodeOverride: process.env.BANQIFISH_BENCH_NODES,
+      fixedDepth: fixedDepth || undefined,
       engines: Object.fromEntries(
         Object.entries(models).map(([id, m]) => [
           id,
@@ -103,10 +127,17 @@ console.log(
             medianMs: percentile(m.times, 0.5),
             p95Ms: percentile(m.times, 0.95),
             cpuMsPerMove: m.cpu / 1000 / m.times.length,
+            meanNodes: m.nodes / m.times.length,
             wasmBytes: m.engine.bytes,
             linearMemoryBytes: m.engine.memory.buffer.byteLength,
             phaseMedianMs: Object.fromEntries(
               Object.entries(m.phases).map(([k, v]) => [k, percentile(v, 0.5)]),
+            ),
+            phaseP95Ms: Object.fromEntries(
+              Object.entries(m.phases).map(([k, v]) => [k, percentile(v, 0.95)]),
+            ),
+            phaseMeanDepth: Object.fromEntries(
+              Object.entries(m.depths).map(([k, v]) => [k, v.reduce((a, b) => a + b) / v.length]),
             ),
           },
         ]),

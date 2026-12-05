@@ -333,7 +333,7 @@
   <string name="subject">Tárgy</string>
   <string name="send">Küldés</string>
   <string name="incrementInSeconds">Többletidő (másodpercben)</string>
-  <string name="freeOnlineChess">Ingyenes Online Sakk</string>
+  <string name="playXiangqiOnline">Játssz ingyen xiangqit (kínai sakkot) online</string>
   <plurals name="nbRated">
     <item quantity="one">%s rangsorolt</item>
     <item quantity="other">%s rangsorolt</item>
@@ -420,7 +420,7 @@
   <string name="mustBeInTeam">Csak %s tagoknak</string>
   <string name="youAreNotInTeam">Nem vagy a %s csapatban</string>
   <string name="backToGame">Vissza a játékhoz</string>
-  <string name="siteDescription">Ingyenes online sakkszerver letisztult kezelőfelülettel. Nem szükséges regisztráció, nincsenek hirdetések, sem telepítendő bővítmények. Játssz számítógép ellen, barátokkal vagy ismeretlen ellenfelekkel.</string>
+  <string name="playXiangqiOnlineDescription">Játssz xiangqit barátokkal vagy a számítógéppel. Oldj meg kínai sakkfeladványokat, tanulmányozd a mesterek játszmáit, és elemezz állásokat a Pikafish segítségével.</string>
   <string name="xJoinedTeamY">%1$s csatlakozott a következő csapathoz: %2$s</string>
   <string name="xCreatedTeamY">%1$s elkészítette a következő csapatot: %2$s</string>
   <string name="startedStreaming">közvetítések kezdete</string>

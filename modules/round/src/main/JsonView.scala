@@ -122,6 +122,7 @@ final class JsonView(
       .add("correspondence" -> game.correspondenceClock)
       .add("takebackable" -> takebackable)
       .add("moretimeable" -> moretimeable)
+      .add("janggiSetup" -> game.janggiSetupColor)
       .add("possibleMoves" -> possibleMoves(pov))
       .add("expiration" -> lila.game.JsonView.expiration(game))
 
@@ -202,6 +203,7 @@ final class JsonView(
               .add("rookCastle" -> (pref.rookCastle == Pref.RookCastle.YES))
               .add("showCaptured" -> pref.captured)
         )
+        .add("janggiSetup" -> game.janggiSetupColor)
         .add("tv" -> tv.collect { case OnTv.Lichess(channel, flip) =>
           Json.obj("channel" -> channel, "flip" -> flip)
         })
@@ -284,7 +286,7 @@ final class JsonView(
 
   private def possibleMoves(pov: Pov): Option[JsValue] =
     pov.game
-      .playableBy(pov.player)
+      .playableBy(pov.color)
       .option(lila.game.Event.PossibleMoves.json(pov.game.position.legalMoves))
 
   private def animationMillis(pov: Pov, pref: Pref) =

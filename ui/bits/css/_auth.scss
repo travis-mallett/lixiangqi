@@ -48,11 +48,11 @@ $auth-input-bg: rgb(26 22 16 / 1);
       display: block;
       width: 48px;
       height: 48px;
-      background: center no-repeat url('../logo/lichess-white.svg');
+      background: center no-repeat url('../logo/lixiangqi-white.svg');
       background-size: contain;
 
       @include if-light {
-        background-image: url('../logo/lichess.svg');
+        background-image: url('../logo/lixiangqi.svg');
       }
     }
 

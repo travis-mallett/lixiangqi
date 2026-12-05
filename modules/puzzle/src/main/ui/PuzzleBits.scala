@@ -63,10 +63,11 @@ final class PuzzleBits(helpers: Helpers):
   )
 
   object show:
-    lazy val preload =
+    def preload(theme: Option[Frag]) =
       main(cls := "puzzle")(
         st.aside(cls := "puzzle__side")(
-          div(cls := "puzzle__side__metas")
+          div(cls := "puzzle__side__metas"),
+          theme
         ),
         div(cls := "puzzle__board main-board")(chessgroundBoard),
         div(cls := "puzzle__tools"),
@@ -79,24 +80,26 @@ final class PuzzleBits(helpers: Helpers):
     val themeClass = s"${baseClass}__theme"
 
     def pageModule(dashOpt: Option[PuzzleDashboard])(using Translate) =
-      PageModule(
-        "puzzle.dashboard",
-        dashOpt.so: dash =>
+      dashOpt
+        .filter(_.hasRadar)
+        .map: dash =>
           val mostPlayed = dash.mostPlayed.sortBy { (key, _) => PuzzleTheme(key).name.txt() }
-          Json.obj(
-            "radar" -> Json.obj(
-              "labels" -> mostPlayed.map: (key, _) =>
-                PuzzleTheme(key).name.txt(),
-              "datasets" -> Json.arr(
-                Json.obj(
-                  "label" -> "Performance",
-                  "data" -> mostPlayed.map: (_, results) =>
-                    results.performance
+          PageModule(
+            "puzzle.dashboard",
+            Json.obj(
+              "radar" -> Json.obj(
+                "labels" -> mostPlayed.map: (key, _) =>
+                  PuzzleTheme(key).name.txt(),
+                "datasets" -> Json.arr(
+                  Json.obj(
+                    "label" -> "Performance",
+                    "data" -> mostPlayed.map: (_, results) =>
+                      results.performance
+                  )
                 )
               )
             )
           )
-      ).some
 
     def themeSelection(days: Days, themes: List[(PuzzleTheme.Key, PuzzleDashboard.Results)])(using
         ctx: Context

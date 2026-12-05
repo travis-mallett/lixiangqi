@@ -60,7 +60,6 @@ const game = {
   position: 'saved-position',
   seats: [{ user: { name: 'Player' } }, { guest: true }, { aiLevel: 3 }],
   createdAt: 1_000,
-  rated: false,
 } as Game;
 
 function page() {

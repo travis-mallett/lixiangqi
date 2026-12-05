@@ -67,6 +67,10 @@ case class Game(
   def ply = Ply(xiangqi.state.ply)
   def sans = xiangqi.wxf.map(SanStr.apply)
   def turnColor = if xiangqi.state.turn == Xiangqi.Side.Red then Color.White else Color.Black
+  def janggiSetupColor = xiangqi.janggiSetup.map(side => Color.fromWhite(side.red))
+  // Formation choices advance independently of the board's side to move.
+  def actionColor = janggiSetupColor.getOrElse(turnColor)
+  def clockColor = if hasCorrespondenceClock then actionColor else turnColor
   lazy val clockHistory = clock.flatMap(loadClockHistory)
 
   def player[U: UserIdOf](user: U): Option[Player] = players.find(_.isUser(user))
@@ -91,10 +95,11 @@ case class Game(
   def turnOf(p: Player): Boolean = p == player
   def turnOf(c: Color): Boolean = c == turnColor
   def turnOf(u: User): Boolean = player(u).exists(turnOf)
+  def playableBy(c: Color): Boolean = started && playable && xiangqi.janggiSetup.isEmpty && turnOf(c)
 
   def playedPlies: Ply = ply - startedAtPly
 
-  def flagged = (status == Status.Outoftime).option(turnColor)
+  def flagged = (status == Status.Outoftime).option(clockColor)
 
   def fullIdOf(player: Player): Option[GameFullId] =
     players.contains(player).option(GameFullId(s"$id${player.id}"))
@@ -156,7 +161,7 @@ case class Game(
       else startedGame
 
   def correspondenceClock: Option[CorrespondenceClock] =
-    daysPerTurn.map(d => CorrespondenceClock(d.value, turnColor, movedAt))
+    daysPerTurn.map(d => CorrespondenceClock(d.value, actionColor, movedAt))
 
   def playableCorrespondenceClock: Option[CorrespondenceClock] =
     if playable then correspondenceClock else none
@@ -286,7 +291,7 @@ case class Game(
       else bank
 
   private def outoftimeCorrespondence: Boolean =
-    playableCorrespondenceClock.exists(_.outoftime(turnColor))
+    playableCorrespondenceClock.exists(_.outoftime(actionColor))
 
   def isCorrespondence = speed == Speed.Correspondence
   def isSpeed(s: Speed) = speed == s
@@ -299,11 +304,15 @@ case class Game(
 
   def isUnlimited = !hasClock && !hasCorrespondenceClock
 
-  def playerWhoDidNotMove: Option[Player] = {
-    if playedPlies == Ply.initial then player(startColor).some
-    else if playedPlies == Ply.initial.next then player(!startColor).some
-    else none
-  }.filterNot(winner.contains)
+  def playerWhoDidNotMove: Option[Player] =
+    janggiSetupColor
+      .map(color => player(color))
+      .orElse {
+        if playedPlies == Ply.initial then player(startColor).some
+        else if playedPlies == Ply.initial.next then player(!startColor).some
+        else none
+      }
+      .filterNot(winner.contains)
 
   def bothPlayersHaveMoved = playedPlies > 1
 
@@ -318,7 +327,8 @@ case class Game(
 
   def isBeingPlayed = !isPgnImport && !finishedOrAborted
 
-  def forecastable = !isBanqi && started && playable && isCorrespondence && !hasAi
+  def forecastable =
+    !isBanqi && xiangqi.janggiSetup.isEmpty && started && playable && isCorrespondence && !hasAi
 
   def userIds: List[UserId] = players.flatMap(_.userId)
 

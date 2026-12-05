@@ -117,7 +117,6 @@
   <string name="subject">Cuspair</string>
   <string name="send">Cuir</string>
   <string name="incrementInSeconds">Ioncramaid ann an diogan</string>
-  <string name="freeOnlineChess">Tàileasg air loidhne an-asgaidh</string>
   <string name="exportGames">Às-phortaich geamannan</string>
   <string name="takeback">Tarraing air ais</string>
   <string name="proposeATakeback">Tairg tarraing air ais</string>
@@ -130,7 +129,6 @@
   <string name="viewTournament">Seall an fhèill-chluich</string>
   <string name="backToTournament">Till dhan fhèill-chluich</string>
   <string name="backToGame">Till dhan gheama</string>
-  <string name="siteDescription">Tàileasg air loidhne an-asgaidh. Cluich tàileasg ann am prògram air a bheil dreach glan. Gun chlàradh, gun sanasachd, gun fheum air plugan. Cluich tàileasg an aghaidh a’ choimpiutair, charaidean no nàimhdean air thuaiream.</string>
   <string name="xJoinedTeamY">Ghabh %1$s ballrachd san sgioba %2$s</string>
   <string name="xCreatedTeamY">Chruthaich %1$s an sgioba %2$s</string>
   <string name="averageElo">Rangachadh cuibheasach</string>

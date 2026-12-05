@@ -9,7 +9,6 @@ import play.api.libs.json.*
 import lila.app.*
 import lila.core.id.PuzzleId
 import lila.msg.{ MsgActionError, MsgBoard }
-import lila.threeKingdoms.{ Kingdom, Location, Move, Position, PositionCodec, Rules }
 import lila.xiangqi.{ Xiangqi, XiangqiAnnotations, XiangqiNotation, XiangqiRules }
 
 private[inbox] final class MsgBoards(env: Env):
@@ -63,10 +62,19 @@ private[inbox] final class MsgBoards(env: Env):
             )
 
   private def load(source: Source, end: Option[Int]): Fu[MsgBoard] =
+    loadSupported(source, end).flatMap: result =>
+      requireValid(
+        Option.when(
+          result.frames.forall(f =>
+            Xiangqi.Fen.board(f.fen).exists(b => lila.xiangqi.VariantPolicy.communityContent(b.variant))
+          )
+        )(result)
+      )
+
+  private def loadSupported(source: Source, end: Option[Int]): Fu[MsgBoard] =
     val text = source.value.trim.stripPrefix("\ufeff")
     source.kind match
-      case "fen" if text.startsWith("TK1;") =>
-        requireValid(PositionCodec.read(text).toOption.map(p => board(Vector(kingdomFrame(p, 0, None)))))
+      case "fen" if text.startsWith("TK1;") => invalid()
       case "fen" =>
         requireValid(
           XiangqiRules
@@ -77,33 +85,6 @@ private[inbox] final class MsgBoards(env: Env):
                 lila.xiangqi.GameVariant.fromKey(state.variant).toOption.map(v => s"${v.name} · FEN")
               )
         )
-      case "record" =>
-        requireValid(for
-          json <- Try(Json.parse(text)).toOption
-          if (json \ "format").asOpt[String].contains("LiXiangQi Three Kingdoms") &&
-            (json \ "formatVersion").asOpt[Int].contains(1)
-          initial <- (json \ "initial").asOpt[String].flatMap(PositionCodec.read(_).toOption)
-          events <- (json \ "events").asOpt[Vector[JsObject]].filter(_.size <= 600)
-          actions <- events.traverse: event =>
-            for
-              actor <- (event \ "actor").asOpt[String].flatMap(Kingdom.fromKey)
-              action <- (event \ "action").asOpt[String]
-            yield actor -> action
-          replay <- kingdomBoard(initial, actions, end, None, None)
-        yield
-          val names = (json \ "seats")
-            .asOpt[Vector[JsObject]]
-            .filter(_.size == 3)
-            .toVector
-            .flatten
-            .flatMap: seat =>
-              (seat \ "user" \ "name")
-                .asOpt[String]
-                .map(_.take(60))
-                .orElse((seat \ "aiLevel").asOpt[Int].map(lila.core.game.AiLevel.displayName))
-          replay.copy(title =
-            Some((names.mkString(" vs. ") :: "Three Kingdoms" :: Nil).filter(_.nonEmpty).mkString(" · "))
-          ))
       case "pgn" =>
         requireValid(
           XiangqiNotation
@@ -145,40 +126,14 @@ private[inbox] final class MsgBoards(env: Env):
                     .flatMap(_.stateAfterInitialMove)
                     .map(state => board(Vector(frame(state)), state.turn.key, Some(s"/training/${id.value}")))
                 )
-          case Some(Kingdoms(id, index)) =>
-            env.threeKingdoms.repo
-              .byId(id)
-              .flatMap: game =>
-                requireValid(
-                  game.flatMap(g =>
-                    kingdomBoard(
-                      g.initial,
-                      g.events.map(e => e.actor -> e.action),
-                      end,
-                      index,
-                      Some(s"/three-kingdoms/game/${id.value}")
-                    ).map: replay =>
-                      val players = g.seats.map(s =>
-                        s.userId
-                          .map(env.user.lightUserApi.syncFallback(_).name.value)
-                          .orElse(s.aiLevel.map(lila.core.game.AiLevel.displayName))
-                          .getOrElse(UserName.anonymous.value)
-                      )
-                      val clock = g.clock.config
-                      replay.copy(title =
-                        Some(
-                          s"${players.mkString(" vs. ")} · Three Kingdoms · ${clock.initialSeconds / 60}m / ${clock.moveSeconds}s"
-                        )
-                      )
-                  )
-                )
+          case Some(Kingdoms(_, _)) => invalid()
           case Some(Game(id, orientation, ply, analysis)) =>
             env.game.gameRepo
               .game(id)
               .flatMap: game =>
                 requireValid(
                   game
-                    .filter(g => g.started)
+                    .filter(g => g.started && lila.xiangqi.VariantPolicy.communityContent(g.nativeVariant))
                     .flatMap: game =>
                       val history = game.xiangqi
                       val states = game.visibleStates.takeWhile(state => end.forall(state.ply <= _))
@@ -196,7 +151,7 @@ private[inbox] final class MsgBoards(env: Env):
                             .recordedPlayerText(
                               p,
                               p.userId.map(env.user.lightUserApi.syncFallback(_)),
-                              game.isBanqi
+                              game.nativeVariant
                             )
                         val players = s"${playerName(game.whitePlayer)} vs. ${playerName(game.blackPlayer)}"
                         val title = (List(players, game.nativeVariant.name) ++ game.clock.map(_.config.show))
@@ -220,8 +175,8 @@ object MsgBoards:
   private def requireValid[A](value: Option[A]): Fu[A] = value.fold(invalid[A]())(fuccess)
   private def validSource(source: Source) =
     source.value.trim.nonEmpty && (source.kind match
-      case "fen" => source.value.length <= (if source.value.trim.startsWith("TK1;") then 10000 else 200)
-      case "pgn" | "record" => source.value.getBytes(UTF_8).length <= 16_000
+      case "fen" => source.value.length <= 200
+      case "pgn" => source.value.getBytes(UTF_8).length <= 16_000
       case "link" => source.inline && source.value.length <= 2048
       case _ => false)
 
@@ -229,60 +184,14 @@ object MsgBoards:
   private def validShapes(shapes: Vector[MsgBoard.Shape], fen: String) =
     lazy val variant = Xiangqi.Fen.board(fen).map(_.variant)
     def valid(key: String) =
-      if fen.startsWith("TK1;") then Location.fromKey(key).exists(_.key == key)
-      else
-        Xiangqi.Square
-          .fromKey(key)
-          .exists(square => variant.exists(v => square.file < v.files && square.rank <= v.ranks))
+      Xiangqi.Square
+        .fromKey(key)
+        .exists(square => variant.exists(v => square.file < v.files && square.rank <= v.ranks))
     shapes.forall(shape =>
       brushes(shape.brush) && valid(shape.orig) && shape.dest.forall(dest =>
         dest != shape.orig && valid(dest)
       )
     )
-
-  private def kingdomFrame(p: Position, index: Int, action: Option[String]) =
-    MsgBoard.Frame(
-      PositionCodec.write(p.copy(repetitions = Vector.empty, checkHistory = Vector.empty)),
-      index,
-      p.turn.color,
-      action,
-      p.active.exists(Rules.checked(p, _)),
-      false,
-      false,
-      Vector.empty
-    )
-
-  private def kingdomBoard(
-      initial: Position,
-      events: Vector[(Kingdom, String)],
-      end: Option[Int],
-      start: Option[Int],
-      path: Option[String]
-  ): Option[MsgBoard] =
-    val size = end.getOrElse(events.size)
-    Option
-      .when(size >= 0 && size <= events.size && size <= 600)(size)
-      .flatMap: count =>
-        val frames = Vector.newBuilder[MsgBoard.Frame]
-        frames += kingdomFrame(initial, 0, None)
-        events
-          .take(count)
-          .zipWithIndex
-          .foldLeft(Option(initial)):
-            case (previous, ((actor, action), index)) =>
-              previous.flatMap: before =>
-                Rules
-                  .event(before, actor, action)
-                  .toOption
-                  .map: after =>
-                    frames += kingdomFrame(after, index + 1, Some(action)).copy(
-                      capture = Move.parse(action).exists(m => before.piece(m.to).nonEmpty),
-                      checkmate = after.eliminated.size > before.eliminated.size
-                    )
-                    after
-          .map: _ =>
-            val first = start.getOrElse(count).max(0).min(count)
-            board(frames.result(), path = path, start = Some(first))
 
   private def frame(
       state: Xiangqi.State,

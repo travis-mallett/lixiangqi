@@ -79,6 +79,11 @@ class StudyDeploymentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             remote = Path(temporary) / "site"
             remote.mkdir()
+            (remote / "migrations").mkdir()
+            scripts = [self.transport.CORRESPONDENCE_SCRIPT, self.transport.VARIANT_PRODUCT_SCRIPT,
+                       self.transport.PUZZLE_STATS_SCRIPT]
+            for name in scripts:
+                (remote / name).write_text(f"echo completed:{name}\n", encoding="utf-8", newline="\n")
             Path(str(remote) + ".operation.json").write_text('{"phase":"gated"}')
             Path(self.transport.study_migration_pending(remote.as_posix())).touch()
             with patch.object(self.transport, "study_migration_apply_command", return_value=reset), \
@@ -96,6 +101,9 @@ class StudyDeploymentTests(unittest.TestCase):
             self.assertEqual(result.returncode, expected, result.stderr)
             self.assertNotIn("UNSAFE-OLD-WRITERS", result.stdout)
             self.assertEqual("native-writers-started" in result.stdout, expected == 20)
+            completed = [f"completed:{name}" for name in scripts] + ["native-writers-started"]
+            self.assertEqual([line for line in result.stdout.splitlines() if line in completed],
+                             completed if expected == 20 else [])
 
     def test_release_packages_and_checks_exact_script(self):
         source = (DEPLOYMENT / "push-local-live.ps1").read_text(encoding="utf-8-sig")
@@ -204,10 +212,15 @@ if (($script:stopped -join ',') -ne '100') { throw 'Orphan cleanup did not retai
                 (image / "dist" / name).write_text("fixture bundle")
             (image / "Dockerfile").write_text("FROM node:24-bookworm-slim")
             (source / "ui/board/src").mkdir(parents=True)
-            assets = ("images/board/native.svg", "piece/native/red.svg", "piece/native/back.png", "piece/native/shadow.png")
-            catalog = {"boards": [{"geometries": {"xiangqi-9x10": assets[0]}}],
-                       "pieceSets": [{"variants": {"xiangqi": {"back": {"red": assets[2]}, "faces": {"red": {"general": assets[1]}}}}}],
-                       "shadows": {"rest": assets[3]}}
+            board, face, back, shadow = ("images/board/native.svg", "piece/native/red.svg",
+                                         "piece/native/back.png", "piece/native/shadow.png")
+            jungle_board, rat = "images/jungle/board.svg", "images/jungle/red-rat.svg"
+            assets = (board, face, back, shadow, jungle_board, rat, "images/jungle/coordinates.svg")
+            catalog = {"boards": [{"geometries": {"xiangqi-9x10": board}}],
+                       "pieceSets": [{"variants": {"xiangqi": {"back": {"red": back}, "faces": {"red": {"general": face}}}}}],
+                       "shadows": {"rest": shadow},
+                       "jungle": {"boards": [{"geometries": {"jungle-7x9": jungle_board}}],
+                                  "pieceSets": [{"variants": {"jungle": {"faces": {"red": {"rat": rat}}}}}]}}
             (source / "ui/board/src/catalog.json").write_text(json.dumps(catalog))
             for asset in (*assets, "unlisted.svg"):
                 target = source / "public" / asset

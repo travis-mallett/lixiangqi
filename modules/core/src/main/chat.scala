@@ -34,7 +34,7 @@ enum BusChan:
 object BusChan:
   type Select = BusChan.type => BusChan
 
-val etiquetteUrl = Url("lixiangqi.org/page/chat-etiquette")
+val etiquetteUrl = Url("lixiangqi.com/page/chat-etiquette")
 
 enum PublicSource(val typeName: String, val someId: Any):
   case GlobalChat extends PublicSource("inbox", "global")
@@ -79,7 +79,7 @@ object ResourceId extends OpaqueString[ResourceId]
 
 enum TimeoutReason(val key: String, val name: String):
   lazy val shortName = name.split(';').lift(0) | name
-  case PublicShaming extends TimeoutReason("shaming", "public shaming; please use lixiangqi.org/report")
+  case PublicShaming extends TimeoutReason("shaming", "public shaming; please use lixiangqi.com/report")
   case Insult extends TimeoutReason("insult", s"disrespecting other players; see $etiquetteUrl")
   case Spam extends TimeoutReason("spam", s"spamming the chat; see $etiquetteUrl")
   case Other extends TimeoutReason("other", s"inappropriate behavior; see $etiquetteUrl")

@@ -254,9 +254,9 @@ trait Handlers:
   val langByCodeHandler: BSONHandler[play.api.i18n.Lang] =
     stringAnyValHandler(_.code, play.api.i18n.Lang.apply)
 
-  import chess.PlayerTitle
-  given BSONHandler[PlayerTitle] = tryHandler(
-    { case BSONString(t) => PlayerTitle.get(t).toTry(s"No such player title: $t") },
+  import lila.core.AccountTitle
+  given BSONHandler[AccountTitle] = tryHandler(
+    { case BSONString(t) => AccountTitle.get(t).toTry(s"No such player title: $t") },
     t => BSONString(t.value)
   )
 

@@ -8,10 +8,11 @@ final private class HookThieve(using Executor, Scheduler):
 
   def candidates(
       clock: chess.Clock.Config,
-      moveTimeLimit: Option[lila.core.game.MoveTimeLimit]
+      moveTimeLimit: Option[lila.core.game.MoveTimeLimit],
+      rankTrack: Option[lila.core.rank.RankTrackId]
   ): Fu[PoolHooks] =
     Bus
-      .ask[PoolHooks, HookBus](HookBus.GetCandidates(clock, moveTimeLimit, _))
+      .ask[PoolHooks, HookBus](HookBus.GetCandidates(clock, moveTimeLimit, rankTrack, _))
       .logFailure(logger)
       .recoverDefault(PoolHooks(Vector.empty))
 

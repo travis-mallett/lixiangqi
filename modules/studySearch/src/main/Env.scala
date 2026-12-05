@@ -5,8 +5,13 @@ import lila.core.study.StudyOrder
 import lila.study.{ Study, StudySearch }
 
 final class Env(studyRepo: lila.study.StudyRepo, pager: lila.study.StudyPager)(using Executor):
-  def apply(text: String, order: StudyOrder, page: Int)(using me: Option[Me]) =
-    val query = StudySearch.parse(text)
+  def apply(
+      text: String,
+      order: StudyOrder,
+      page: Int,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using me: Option[Me]) =
+    val query = StudySearch.parse(text, variant)
     Paginator[Study.WithChaptersAndLiked](
       adapter = new AdapterLike[Study]:
         def nbResults = studyRepo.countSearch(query, me.map(_.userId))

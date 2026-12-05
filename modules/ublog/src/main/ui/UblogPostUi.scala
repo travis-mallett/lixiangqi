@@ -1,11 +1,35 @@
 package lila.ublog
 package ui
 
+import play.api.libs.json.Json
+
 import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
 
-final class UblogPostUi(helpers: Helpers, ui: UblogUi)(connectLinks: Frag):
+private[ublog] object BlogPosting:
+  def apply(
+      edition: UblogTranslation.Edition,
+      pageUrl: Url,
+      authorName: String,
+      authorUrl: Url,
+      image: Option[Url]
+  ) =
+    Json
+      .obj(
+        "@context" -> "https://schema.org",
+        "@type" -> "BlogPosting",
+        "mainEntityOfPage" -> pageUrl.value,
+        "headline" -> edition.title,
+        "description" -> edition.intro,
+        "inLanguage" -> edition.language,
+        "author" -> Json.obj("@type" -> "Person", "name" -> authorName, "url" -> authorUrl.value)
+      )
+      .add("image" -> image.map(_.value))
+      .add("datePublished" -> edition.post.lived.map(_.at.toString))
+      .add("dateModified" -> edition.post.updated.filter(_ => edition.isSource).map(_.at.toString))
+
+final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connectLinks: Frag):
   import helpers.{ *, given }
 
   def page(
@@ -21,22 +45,36 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi)(connectLinks: Frag):
   )(using ctx: Context) =
     val post = edition.post
     val imageUrl = post.image.isDefined.option(ui.thumbnailUrl(post, _.Size.Large))
-    Page(s"${trans.ublog.xBlog.txt(user.username)} • ${edition.title}")
+    val indexable = blog.listed && post.visibleByCrawlers && edition.isPublished &&
+      (post.isOfficial || blog.tier >= UblogBlog.Tier.HIGH)
+    val editionUrl = routeUrl(edition.url)
+    Page(edition.title)
       .css("bits.ublog")
       .js(Esm("bits.expandText") ++ List(Esm("bits.ublog").some))
       .copy(contentLanguage = Some(edition.language))
-      .canonical(routeUrl(edition.url))
+      .canonical(editionUrl)
       .graph:
         OpenGraph(
           `type` = "article",
           image = imageUrl,
           title = edition.title,
-          url = routeUrl(edition.url),
+          url = editionUrl,
           description = edition.intro
         )
       .headAppend(
         frag(
           lila.ui.bits.markdownAlternate(edition.url.url),
+          indexable.option(
+            structuredData(
+              BlogPosting(
+                edition,
+                editionUrl,
+                user.username.value,
+                routeUrl(routes.Ublog.index(user.username)),
+                imageUrl
+              )
+            )
+          ),
           edition.isPublished.option(
             UblogTranslation
               .available(post)
@@ -56,10 +94,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi)(connectLinks: Frag):
           st.title := trans.ublog.xBlog.txt(user.username)
         ).some
       )
-      .flag(
-        _.noRobots,
-        !blog.listed || !post.visibleByCrawlers || !edition.isPublished || (!post.isOfficial && blog.tier < UblogBlog.Tier.HIGH)
-      )
+      .flag(_.noRobots, !indexable)
       .csp(_.withTwitter.withInlineIconFont):
         main(cls := "page-menu page-small")(
           ui.menu(if post.isOfficial then Right("official") else Left(user.id)),
@@ -96,7 +131,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi)(connectLinks: Frag):
               else
                 iconTag(Icon.InfoCircle)(
                   cls := "ublog-post__meta__disclaimer",
-                  st.title := "Opinions expressed by Lichess contributors are their own."
+                  st.title := s"Opinions expressed by $siteName contributors are their own."
                 )
               ,
               post.lived.map: live =>

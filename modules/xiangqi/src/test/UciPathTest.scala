@@ -47,3 +47,15 @@ class UciPathTest extends munit.FunSuite:
     assertEquals(Json.toJson(path).as[String], path.value)
     assertEquals(Json.toJson(path).as[UciPath], path)
     assert(Json.toJson("a1a10//i10i1").validate[UciPath].isError)
+
+  test("Banqi and Jieqi chance outcomes round trip as distinct branch identities"):
+    val banqi = UciPath("a1a1~K/b2b2~p/a1a2")
+    assertEquals(UciPath.from(banqi.value), Right(banqi))
+    assertEquals(banqi.computeIds.map(_.value), Vector("a1a1", "b2b2", "a1a2"))
+
+    val jieqi = UciPath("a4a5~soldier/c7c6~cannon/a5a6~~horse/b3b10~cannon~elephant")
+    assertEquals(UciPath.from(jieqi.value), Right(jieqi))
+    assertEquals(jieqi.computeIds.map(_.value), Vector("a4a5", "c7c6", "a5a6", "b3b10"))
+
+    List("a4a5~", "a4a5~~", "a4a4~soldier", "a4a5~general", "a4a5~~general", "e1e1~K")
+      .foreach(value => assert(UciPath.from(value).isLeft, value))

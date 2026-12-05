@@ -1,0 +1,9 @@
+POST  /api/analysis/position           controllers.analysisApi.AnalysisApi.position(strict: Boolean ?= false)
+POST  /api/analysis/move               controllers.analysisApi.AnalysisApi.move
+POST  /api/analysis/variation          controllers.analysisApi.AnalysisApi.variation
+POST  /api/analysis/motifs             controllers.analysisApi.AnalysisApi.motifs
+POST  /api/analysis/book               controllers.analysisApi.AnalysisApi.book
+POST  /api/analysis/notation-move      controllers.analysisApi.AnalysisApi.notationMove
+POST  /api/analysis/move-labels        controllers.analysisApi.AnalysisApi.moveLabels
+POST  /api/analysis/import             controllers.analysisApi.AnalysisApi.importNotation(strict: Boolean ?= false)
+GET   /api/analysis/catalog            controllers.analysisApi.AnalysisApi.catalogAnalysis(id: String)

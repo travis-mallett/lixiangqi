@@ -26,11 +26,16 @@ final class NotationUi(helpers: Helpers):
       .flag(_.zen)
       .body(preload)
 
-  private val preload = main(id := "trainer")(
+  private def preload(using Context) = main(id := "trainer")(
     div(cls := "trainer")(
       div(cls := "side"),
       div(cls := "main-board")(chessgroundBoard),
-      div(cls := "table"),
+      div(cls := "table")(
+        div(cls := "explanation box")(
+          h1(trans.notation.xiangqiNotation()),
+          p(trans.site.xiangqiNotationDescription())
+        )
+      ),
       div(cls := "progress")
     )
   )

@@ -104,6 +104,21 @@ final class Env(
     case "study" :: "rank" :: "reset" :: Nil =>
       studyRepo.resetAllRanks.map: count =>
         s"$count done"
+    case "study" :: "schema" :: "install" :: Nil =>
+      chapterRepo.ensureSchemaValidator().inject("study_chapter_flat schema validator installed")
+    case "study" :: "variants" :: "reindex" :: Nil =>
+      studyRepo
+        .ensureVariantsIndexed(recomputeAll = true)
+        .map: count =>
+          s"$count studies indexed"
+
+  chapterRepo
+    .ensureSchemaValidator()
+    .recover: e =>
+      logger.warn("Study chapter schema validator update failed", e)
+    .flatMap(_ => studyRepo.ensureVariantsIndexed())
+    .recover: e =>
+      logger.warn("Study variant backfill failed", e)
 
   lila.common.Bus.sub[lila.tree.StudyAnalysisProgress]:
     case lila.tree.StudyAnalysisProgress(analysis, complete) => serverEvalMerger(analysis, complete)

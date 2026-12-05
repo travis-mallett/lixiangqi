@@ -78,10 +78,18 @@ final class PgnDump(
   private def makeTags(study: Study, chapter: Chapter)(using flags: WithFlags): Tags =
     flags.updateTags:
       Tags:
+        val variant = lila.xiangqi.GameVariant
+          .fromKey(chapter.root.state.variant)
+          .getOrElse(lila.xiangqi.GameVariant.Xiangqi)
+        val moveFormat =
+          if variant == lila.xiangqi.GameVariant.Janggi then "Janggi"
+          else if variant == lila.xiangqi.GameVariant.Jungle then "Coordinate"
+          else if variant == lila.xiangqi.GameVariant.Banqi then "Banqi"
+          else "WXF"
         val genTags = List(
           Tag(_.Event, s"${study.name}: ${chapter.name}"),
-          Tag(_.Variant, "Xiangqi"),
-          Tag("MoveFormat", "WXF"),
+          Tag(_.Variant, variant.name),
+          Tag("MoveFormat", moveFormat),
           Tag(_.Result, "*") // required for SCID to import
         ) ::: study.isRelay.not.so(
           List(
@@ -90,7 +98,7 @@ final class PgnDump(
             Tag("ChapterURL", s"${net.baseUrl}/study/${study.id}/${chapter.id}"),
             Tag(_.Annotator, s"${net.baseUrl}/@/${ownerName(study)}")
           )
-        ) ::: (chapter.root.fen.value != Xiangqi.startFen).so(
+        ) ::: (chapter.root.fen.value != variant.startFen).so(
           List(
             Tag(_.FEN, chapter.root.fen.value),
             Tag("SetUp", "1")

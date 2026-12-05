@@ -271,7 +271,6 @@
   <string name="subject">Хат темасы</string>
   <string name="send">Җибәрү</string>
   <string name="incrementInSeconds">Секунд кушыла</string>
-  <string name="freeOnlineChess">Түләүсез Онлайн Шахмат</string>
   <plurals name="nbRated">
     <item quantity="other">%s рейтинглы</item>
   </plurals>
@@ -331,7 +330,6 @@
   <string name="mustBeInTeam">%s төркемендә булырга тиеш</string>
   <string name="youAreNotInTeam">Сез %s төркемендә түгел</string>
   <string name="backToGame">Уенга кайту</string>
-  <string name="siteDescription">Түләүсез онлайн шахмат серверы. Уңайлы интерфейс. Рекламасыз, регистрация һәм программаны йөкләү кирәкми. Компьютер, дусларыгыз я очраклы каршыдаш белән уйнагыз.</string>
   <string name="xJoinedTeamY">%1$s %2$s төркеменә кушылды</string>
   <string name="xCreatedTeamY">%1$s %2$s төркемен ясады</string>
   <string name="startedStreaming">стрим башлады</string>

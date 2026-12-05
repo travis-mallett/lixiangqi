@@ -342,7 +342,6 @@
   <string name="subject">విషయం</string>
   <string name="send">పంపండి</string>
   <string name="incrementInSeconds">సెకన్లలో పెరుగుదల</string>
-  <string name="freeOnlineChess">ఉచిత ఆన్‌లైన్ చెస్</string>
   <plurals name="nbRated">
     <item quantity="one">%s రేటెడ్</item>
     <item quantity="other">%s రేటెడ్</item>
@@ -429,7 +428,6 @@
   <string name="mustBeInTeam">%s టీమ్ లో ఉండాలి</string>
   <string name="youAreNotInTeam">మీరు ఈ బృందంలో లేరు, %s</string>
   <string name="backToGame">తిరిగి ఆటకి</string>
-  <string name="siteDescription">ఉచిత ఆన్‌లైన్ చెస్ సర్వర్. శుభ్రమైన ఇంటర్‌ఫేస్‌లో చదరంగం ఆడండి. నమోదు లేదు, ప్రకటనలు లేవు, ప్లగ్ఇన్ అవసరం లేదు. కంప్యూటర్, స్నేహితులు లేదా యాదృచ్ఛిక ప్రత్యర్థులతో చెస్ ఆడండి.</string>
   <string name="xJoinedTeamY">%1$s జట్టులో చేరారు %2$s</string>
   <string name="xCreatedTeamY">%1$s బృందాన్ని సృష్టించారు %2$s</string>
   <string name="startedStreaming">స్ట్రీమింగ్ మొదలయ్యింది</string>

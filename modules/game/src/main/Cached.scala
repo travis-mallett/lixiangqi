@@ -17,7 +17,7 @@ final class Cached(
   export nbImportedCache.invalidate as clearNbImportedByCache
   export nbPlayingCache.get as nbPlaying
 
-  def nbTotal: Fu[Long] = nbTotalCache.get {}
+  def nbSearchable: Fu[Long] = nbSearchableCache.get {}
 
   def homepageStats: Fu[HomepageStats] = homepageStatsCache.get(())
 
@@ -40,10 +40,10 @@ final class Cached(
       loader: userId =>
         gameRepo.coll.countSel(Query.imported(userId))
 
-  private val nbTotalCache = mongoCache.unit[Long]("game:total", 29.minutes): loader =>
+  private val nbSearchableCache = mongoCache.unit[Long]("game:searchable", 29.minutes): loader =>
     _.refreshAfterWrite(30.minutes).buildAsyncFuture:
       loader: _ =>
-        gameRepo.coll.countAll
+        gameRepo.coll.secondary.count(selector = Some(Query.finished), limit = None, skip = 0, hint = None)
 
   private val homepageStatsCache = cacheApi[Unit, HomepageStats](1, "game.homepageStats"):
     _.expireAfterWrite(1.minute).buildAsyncFuture: _ =>

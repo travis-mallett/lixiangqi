@@ -93,30 +93,32 @@ function $as<T>(cashOrHtml: Cash | string): T {
 const powertip: LichessPowertip = {
   watchMouse() {
     document.body.addEventListener('mouseover', e => {
-      const t = e.target as HTMLElement;
-      if (t.classList.contains('ulpt')) powerTipWith(t, e, userPowertip);
-      else if (t.classList.contains('glpt')) powerTipWith(t, e, gamePowertip);
-      else if (t.classList.contains('site-tooltip-trigger') && useDesktopSiteTooltips())
-        powerTipWith(t, e, sitePowertip);
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      const user = target.closest<HTMLElement>('.ulpt');
+      if (user) powerTipWith(user, e, userPowertip);
+      else if (target.classList.contains('glpt')) powerTipWith(target, e, gamePowertip);
+      else {
+        const trigger = target.closest<HTMLElement>('.site-tooltip-trigger');
+        if (trigger && useDesktopSiteTooltips()) {
+          sitePowertip(trigger);
+          $.powerTip.show(trigger, e);
+        }
+      }
     });
     document.body.addEventListener('focusin', e => {
-      const t = e.target as HTMLElement;
-      if (!t.classList.contains('site-tooltip-trigger') || !useDesktopSiteTooltips()) return;
-      sitePowertip(t);
-      $.powerTip.show(t);
+      const trigger = (e.target as HTMLElement | null)?.closest<HTMLElement>('.site-tooltip-trigger');
+      if (!trigger || !useDesktopSiteTooltips()) return;
+      sitePowertip(trigger);
+      $.powerTip.show(trigger);
     });
     document.body.addEventListener('focusout', e => {
-      const t = e.target as HTMLElement;
-      if (
-        t.classList.contains('site-tooltip-trigger') &&
-        useDesktopSiteTooltips() &&
-        'displayController' in t
-      )
-        $.powerTip.hide(t);
+      const trigger = (e.target as HTMLElement | null)?.closest<HTMLElement>('.site-tooltip-trigger');
+      if (trigger && useDesktopSiteTooltips() && 'displayController' in trigger) $.powerTip.hide(trigger);
     });
     document.body.addEventListener('click', e => {
-      const t = e.target as HTMLElement;
-      if (t.classList.contains('site-tooltip-trigger') && useDesktopSiteTooltips()) e.preventDefault();
+      const trigger = (e.target as HTMLElement | null)?.closest<HTMLElement>('.site-tooltip-trigger');
+      if (trigger && useDesktopSiteTooltips()) e.preventDefault();
     });
   },
   manualGameIn(parent: HTMLElement) {
@@ -606,9 +608,10 @@ class TooltipController {
       });
       // A large panel may not fit on any side of its trigger. Keep its content reachable.
       const tip = this.tipElement[0]!.getBoundingClientRect();
-      if (tip.top < 4 || tip.bottom > session.windowHeight - 4) {
+      const minTop = fixedHeaderBottom() + 4;
+      if (tip.top < minTop || tip.bottom > session.windowHeight - 4) {
         this.tipElement.css({
-          top: session.scrollTop + Math.max(4, Math.min(tip.top, session.windowHeight - tip.height - 4)),
+          top: session.scrollTop + Math.max(minTop, Math.min(tip.top, session.windowHeight - tip.height - 4)),
           bottom: 'auto',
         });
       }
@@ -782,10 +785,17 @@ function nudgeToFit(coords: Coords, collisions: number, tipWidth: number): Coord
   return nudged;
 }
 
+function fixedHeaderBottom(): number {
+  const top = document.getElementById('top');
+  if (!top || window.getComputedStyle(top).position !== 'fixed') return 0;
+  const rect = top.getBoundingClientRect();
+  return rect.bottom > 0 ? rect.bottom : 0;
+}
+
 function getViewportCollisions(coords: Coords, elementWidth: number, elementHeight: number) {
-  const viewportTop = session.scrollTop,
+  const viewportTop = session.scrollTop + fixedHeaderBottom(),
     viewportLeft = session.scrollLeft,
-    viewportBottom = viewportTop + session.windowHeight,
+    viewportBottom = session.scrollTop + session.windowHeight,
     viewportRight = viewportLeft + session.windowWidth;
   let collisions = Collision.none;
   const top =

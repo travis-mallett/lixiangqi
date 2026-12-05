@@ -92,7 +92,8 @@ final class JsonView(
         "likes" -> s.study.likes,
         "updatedAt" -> s.study.updatedAt,
         "owner" -> lightUserApi.sync(s.study.ownerId),
-        "chapters" -> s.chapters.take(Study.previewNbChapters),
+        "chapters" -> s.chapters.take(Study.previewNbChapters).map(_.name),
+        "variants" -> s.distinctVariants.map(_.key),
         "topics" -> s.study.topicsOrEmpty,
         "members" -> s.study.members.members.values.take(Study.previewNbMembers)
       )

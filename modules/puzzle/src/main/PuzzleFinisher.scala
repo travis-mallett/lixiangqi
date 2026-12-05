@@ -17,7 +17,9 @@ final private[puzzle] class PuzzleFinisher(
     api: PuzzleApi,
     userApi: lila.core.user.UserApi,
     historyApi: lila.core.history.HistoryApi,
-    colls: PuzzleColls
+    statsApi: PuzzleStatsApi,
+    colls: PuzzleColls,
+    mobileAttempts: PuzzleMobileAttempts
 )(using Executor, lila.core.config.RateLimit)(using scheduler: Scheduler):
 
   private val sequencer = AsyncActorSequencers[PuzzleId](
@@ -28,19 +30,15 @@ final private[puzzle] class PuzzleFinisher(
     lila.mon.asyncActorMonitor.full
   )
 
-  private val calculator = GlickoCalculator()
-
   def batch(
       angle: PuzzleAngle,
       solutions: List[Solution]
-  )(using me: Me, perf: Perf): Fu[List[(PuzzleRound, IntRatingDiff)]] =
+  )(using me: Me, perf: Perf): Fu[List[PuzzleFinisher.Completed]] =
     solutions
-      .foldM((perf, List.empty[(PuzzleRound, IntRatingDiff)])):
+      .foldM((perf, List.empty[PuzzleFinisher.Completed])):
         case ((perf, rounds), sol) =>
-          apply(sol.id, angle, sol.win, sol.rated)(using me, perf).map:
-            case Some(round, newPerf) =>
-              val rDiff = IntRatingDiff(newPerf.intRating.value - perf.intRating.value)
-              (newPerf, (round, rDiff) :: rounds)
+          finish(sol.id, angle, sol.win, sol.rated, None, sol.attempt)(using me, perf).map:
+            case Some(completed) => (completed.perf, completed :: rounds)
             case None => (perf, rounds)
       .map: (_, rounds) =>
         rounds.reverse
@@ -52,134 +50,180 @@ final private[puzzle] class PuzzleFinisher(
       rated: Rated,
       traffic: Option[lila.core.traffic.TrafficEvent] = None
   )(using me: Me, perf: Perf): Fu[Option[(PuzzleRound, Perf)]] =
-    val result =
+    finish(id, angle, win, rated, traffic, None).map(_.map(r => (r.round, r.perf)))
+
+  private def finish(
+      id: PuzzleId,
+      angle: PuzzleAngle,
+      win: PuzzleWin,
+      rated: Rated,
+      traffic: Option[lila.core.traffic.TrafficEvent],
+      attempt: Option[String]
+  )(using me: Me, perf: Perf): Fu[Option[PuzzleFinisher.Completed]] =
+    import PuzzleFinisher.Completed
+    lazy val ratingUpdateAllowed = canUpdatePuzzleRating(me.userId, false)(true)
+    def score(db: Option[reactivemongo.api.DB], perf: Perf): Fu[Option[Completed]] =
       if api.casual(me.value, id) then
-        fuccess:
-          some:
-            PuzzleRound(
-              id = PuzzleRound.Id(me.userId, id),
-              win = win,
-              fixedAt = none,
-              date = nowInstant
-            ) -> perf
+        api.puzzle
+          .find(id, db)
+          .map(
+            _.map(_ =>
+              Completed(
+                PuzzleRound(PuzzleRound.Id(me.userId, id), win, None, nowInstant),
+                perf,
+                IntRatingDiff(0),
+                true
+              )
+            )
+          )
       else
-        sequencer(id):
-          api.round
-            .find(me.value, id)
-            .zip(api.puzzle.find(id))
-            .flatMap:
-              case (_, None) => fuccess(none)
-              case (prevRound, Some(puzzle)) =>
-                val now = nowInstant
-                prevRound
-                  .match
-                    case Some(prev) =>
-                      fuccess:
-                        (prev.updateWithWin(win), none, perf)
-                    case None if rated.no =>
-                      fuccess:
-                        val round = PuzzleRound(
-                          id = PuzzleRound.Id(me.userId, puzzle.id),
-                          win = win,
-                          fixedAt = none,
-                          date = now
-                        )
-                        (round, none, perf)
-                    case None =>
-                      // for rating computation, we treat the solve as a game
-                      // where the player is white and the puzzle is black
-                      val (userGlicko, puzzleGlicko) =
-                        val players = ByColor(
-                          perf.toGlickoPlayer,
-                          chess.rating.glicko.Player(puzzle.glicko.cap, puzzle.plays, none)
-                        )
-                        calculator
-                          .computeGame:
-                            chess.rating.glicko.Game(players, chess.Outcome(Color.fromWhite(win.yes).some))
-                          .map(_.map(_.glicko))
-                          .fold(
-                            err =>
-                              logger.error(s"Failed to compute glicko for puzzle ${puzzle.id}", err)
-                              players.map(_.glicko).toPair
-                            ,
-                            _.toPair
-                          )
-                      userApi
-                        .dubiousPuzzle(me.userId, perf)
-                        .map: dubiousPlayer =>
-                          val updatePuzzleGlicko =
-                            !dubiousPlayer && canUpdatePuzzleRating(me.userId, false)(true)
-                          val newPuzzleGlicko = updatePuzzleGlicko.so:
-                            ponder
-                              .puzzle(
-                                angle,
-                                win,
-                                puzzle.glicko -> puzzleGlicko
-                                  .copy(
-                                    rating = puzzleGlicko.rating
-                                      .atMost(puzzle.glicko.rating + lila.rating.Glicko.maxRatingDelta)
-                                      .atLeast(puzzle.glicko.rating - lila.rating.Glicko.maxRatingDelta)
-                                  )
-                                  .cap,
-                                player = perf.glicko
-                              )
-                              .some
-                              .filter(puzzle.glicko !=)
-                              .filter(_.sanityCheck)
-                          val round =
-                            PuzzleRound(
-                              id = PuzzleRound.Id(me.userId, puzzle.id),
-                              win = win,
-                              fixedAt = none,
-                              date = now
+        api.round
+          .find(me.value, id, db)
+          .flatMap(prev => api.puzzle.find(id, db).map(puzzle => (prev, puzzle)))
+          .flatMap:
+            case (_, None) => fuccess(none)
+            case (prevRound, Some(puzzle)) =>
+              val now = nowInstant
+              prevRound
+                .match
+                  case Some(prev) =>
+                    fuccess:
+                      (prev.updateWithWin(win), none, perf, none)
+                  case None if rated.no =>
+                    fuccess:
+                      val round = PuzzleRound(
+                        id = PuzzleRound.Id(me.userId, puzzle.id),
+                        win = win,
+                        fixedAt = none,
+                        date = now
+                      )
+                      (round, none, perf, none)
+                  case None =>
+                    // for rating computation, we treat the solve as a game
+                    // where the player is white and the puzzle is black
+                    val (userGlicko, puzzleGlicko) =
+                      PuzzleFinisher.computePair(perf, puzzle.glicko, puzzle.plays, win, puzzle.id.value)
+                    userApi
+                      .dubiousPuzzle(me.userId, perf)
+                      .zip(statsApi.objectivePerf(me.userId, puzzle.objective, db))
+                      .map: (dubiousPlayer, currentObjPerf) =>
+                        val updatePuzzleGlicko =
+                          !dubiousPlayer && ratingUpdateAllowed
+                        val newPuzzleGlicko = updatePuzzleGlicko.so:
+                          PuzzleFinisher.ponder
+                            .puzzle(
+                              angle,
+                              win,
+                              puzzle.glicko -> puzzleGlicko
+                                .copy(
+                                  rating = puzzleGlicko.rating
+                                    .atMost(puzzle.glicko.rating + lila.rating.Glicko.maxRatingDelta)
+                                    .atLeast(puzzle.glicko.rating - lila.rating.Glicko.maxRatingDelta)
+                                )
+                                .cap,
+                              player = perf.glicko
                             )
-                          val userPerf = perf
-                            .addOrReset(lila.mon.puzzle.crazyGlicko, s"puzzle ${puzzle.id}")(userGlicko, now)
-                            .pipe: p =>
-                              p.copy(glicko =
-                                ponder.player(angle, win, perf.glicko -> p.glicko, puzzle.glicko)
-                              )
-                          (round, newPuzzleGlicko, userPerf)
-                  .flatMap: (round, newPuzzleGlicko, userPerf) =>
-                    import lila.rating.Glicko.glickoHandler
-                    for
-                      _ <- api.round
-                        .upsert(round, angle)
-                        .zip:
-                          (userPerf != perf).so:
-                            userApi
-                              .setPerf(me.userId, PerfType.Puzzle, userPerf.clearRecent)
-                              .zip(historyApi.addPuzzle(user = me.value, completedAt = now, perf = userPerf))
-                              .void
-                      _ <- colls.puzzle.map:
-                        _.updateUnchecked(
-                          $id(puzzle.id),
-                          $inc(Puzzle.BSONFields.plays -> $int(1)) ++ newPuzzleGlicko.so { glicko =>
-                            $set(Puzzle.BSONFields.glicko -> glicko)
-                          }
-                        )
-                      _ = if prevRound.isEmpty then
-                        Bus.pub:
-                          Puzzle.UserResult(
-                            puzzle.id,
-                            me.userId,
-                            win,
-                            perf.intRating -> userPerf.intRating
+                            .some
+                            .filter(puzzle.glicko !=)
+                            .filter(_.sanityCheck)
+                        val round =
+                          PuzzleRound(
+                            id = PuzzleRound.Id(me.userId, puzzle.id),
+                            win = win,
+                            fixedAt = none,
+                            date = now
                           )
-                    yield (round -> userPerf).some
+                        val userPerf =
+                          PuzzleFinisher.applyPlayerGlicko(
+                            perf,
+                            userGlicko,
+                            puzzle.glicko,
+                            angle,
+                            win,
+                            now,
+                            puzzle.id.value
+                          )
+                        val newObjPerf =
+                          PuzzleFinisher.computePlayerPerf(
+                            currentObjPerf,
+                            puzzle.glicko,
+                            puzzle.plays,
+                            angle,
+                            win,
+                            now,
+                            puzzle.id.value
+                          )
+                        (round, newPuzzleGlicko, userPerf, Some(puzzle.objective -> newObjPerf))
+                .flatMap:
+                  case (round, newPuzzleGlicko, userPerf, updatedObj) =>
+                    import lila.rating.Glicko.glickoHandler
+                    val diff = userPerf.intRating.value - perf.intRating.value
+                    for
+                      _ <- api.round.upsert(round, angle, db)
+                      _ <- prevRound.isEmpty.so(
+                        statsApi.recordSolve(me.userId, puzzle.themes, win, updatedObj, db)
+                      )
+                      _ <- (userPerf != perf).so(
+                        userApi.setPerf(me.userId, PerfType.Puzzle, userPerf.clearRecent, db)
+                      )
+                      _ <- (userPerf != perf).so(
+                        historyApi.addPuzzle(me.value, now, userPerf, updatedObj, db)
+                      )
+                      _ <- PuzzleMobileAttempts.readWrite(colls.puzzle, db)(
+                        _.update.one(
+                          $id(puzzle.id),
+                          $inc(Puzzle.BSONFields.plays -> $int(1)) ++ newPuzzleGlicko
+                            .so(glicko => $set(Puzzle.BSONFields.glicko -> glicko))
+                        )
+                      )
+                    yield Some(
+                      Completed(round, userPerf, IntRatingDiff(diff), true, prevRound.isEmpty.option(perf))
+                    )
+
+    val result = sequencer(id):
+      attempt match
+        case None => score(None, perf)
+        case Some(token) =>
+          mobileAttempts
+            .deliver(Some(me.userId), id, token): db =>
+              userApi
+                .perfInTransaction(me.userId, PerfType.Puzzle, db)
+                .flatMap(current => score(Some(db), current))
+                .map(_.map(done => (done.round.win, done.diff.value, done)))
+            .map(_.map { (ack, fresh) =>
+              fresh.getOrElse(
+                Completed(
+                  PuzzleRound(PuzzleRound.Id(me.userId, id), ack.win, None, nowInstant),
+                  perf,
+                  IntRatingDiff(ack.diff),
+                  false
+                )
+              )
+            })
 
     result.addEffect: completed =>
-      if completed.isDefined then
-        val attempt = java.util.UUID.randomUUID().toString
+      if completed.exists(_.fresh) then
+        completed.foreach(done =>
+          done.firstPerf.foreach(previous =>
+            Bus.pub(Puzzle.UserResult(id, me.userId, win, previous.intRating -> done.perf.intRating))
+          )
+        )
+        val eventAttempt = attempt
+          .fold(java.util.UUID.randomUUID())(token =>
+            java.util.UUID.nameUUIDFromBytes(
+              s"puzzle/${me.userId}/$id/$token".getBytes(java.nio.charset.StandardCharsets.UTF_8)
+            )
+          )
+          .toString
         Bus.pub(
           traffic
             .getOrElse(
               lila.core.traffic.TrafficEvent(
-                s"puzzle/$attempt",
+                s"puzzle/$eventAttempt",
                 "puzzle.completed",
                 nowInstant,
                 Some(me.userId),
-                Some(attempt),
+                Some(eventAttempt),
                 Map(
                   "theme" -> angle.key,
                   "mode" -> (if rated.yes then "rated" else "casual"),
@@ -193,7 +237,81 @@ final private[puzzle] class PuzzleFinisher(
   private val canUpdatePuzzleRating =
     lila.memo.RateLimit[UserId](300, 1.day, key = "puzzle.canUpdatePuzzleRating")
 
-  private object ponder:
+  def incPuzzlePlays(puzzleId: PuzzleId): Funit =
+    colls.puzzle.map(_.incFieldUnchecked($id(puzzleId), Puzzle.BSONFields.plays))
+
+object PuzzleFinisher:
+  final case class Completed(
+      round: PuzzleRound,
+      perf: Perf,
+      diff: IntRatingDiff,
+      fresh: Boolean,
+      firstPerf: Option[Perf] = None
+  )
+
+  private val calculator = GlickoCalculator()
+
+  private[puzzle] def computePair(
+      perf: Perf,
+      puzzleGlicko: Glicko,
+      puzzlePlays: Int,
+      win: PuzzleWin,
+      puzzleIdForLog: String
+  ): (Glicko, Glicko) =
+    val players = ByColor(
+      perf.toGlickoPlayer,
+      chess.rating.glicko.Player(puzzleGlicko.cap, puzzlePlays, none)
+    )
+    calculator
+      .computeGame:
+        chess.rating.glicko.Game(players, chess.Outcome(Color.fromWhite(win.yes).some))
+      .map(_.map(_.glicko))
+      .fold(
+        err =>
+          logger.error(s"Failed to compute glicko for puzzle $puzzleIdForLog", err)
+          players.map(_.glicko).toPair
+        ,
+        _.toPair
+      )
+
+  private[puzzle] def applyPlayerGlicko(
+      perf: Perf,
+      userGlicko: Glicko,
+      puzzleGlicko: Glicko,
+      angle: PuzzleAngle,
+      win: PuzzleWin,
+      now: Instant,
+      puzzleIdForLog: String
+  ): Perf =
+    perf
+      .addOrReset(lila.mon.puzzle.crazyGlicko, s"puzzle $puzzleIdForLog")(userGlicko, now)
+      .pipe: p =>
+        p.copy(glicko = ponder.player(angle, win, perf.glicko -> p.glicko, puzzleGlicko))
+
+  def computePlayerPerf(
+      perf: Perf,
+      puzzleGlicko: Glicko,
+      puzzlePlays: Int,
+      angle: PuzzleAngle,
+      win: PuzzleWin,
+      now: Instant,
+      puzzleIdForLog: String
+  ): Perf =
+    val (userGlicko, _) = computePair(perf, puzzleGlicko, puzzlePlays, win, puzzleIdForLog)
+    applyPlayerGlicko(perf, userGlicko, puzzleGlicko, angle, win, now, puzzleIdForLog)
+
+  /** Advances a stored perf's deviation from perf.latest to `at` for chronological historical replay. */
+  def advanceDeviation(perf: Perf, at: Instant): Perf =
+    perf.latest match
+      case Some(last) if last.isBefore(at) =>
+        val d = lila.rating.Glicko.calculator
+          .previewDeviation(perf.toGlickoPlayer, at, reverse = false)
+          .atLeast(lila.rating.Glicko.minDeviation)
+          .atMost(lila.rating.Glicko.maxDeviation)
+        perf.copy(glicko = perf.glicko.copy(deviation = d))
+      case _ => perf
+
+  private[puzzle] object ponder:
 
     // themes that don't hint at the solution
     private val nonHintingThemes: Set[PuzzleTheme.Key] = Set(
@@ -236,6 +354,3 @@ final private[puzzle] class PuzzleFinisher(
     def puzzle(angle: PuzzleAngle, win: PuzzleWin, glicko: (Glicko, Glicko), player: Glicko) =
       if player.clueless then glicko._1
       else glicko._1.average(glicko._2, weightOf(angle, win))
-
-  def incPuzzlePlays(puzzleId: PuzzleId): Funit =
-    colls.puzzle.map(_.incFieldUnchecked($id(puzzleId), Puzzle.BSONFields.plays))

@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 100 100" width="100" height="100" role="img" stroke-linejoin="round" stroke-linecap="round" aria-labelledby="title desc">
+  <title id="title">鼠 · red rat</title>
+  <desc id="desc">Original meadow edition. The outer disk is 78 percent of a board square. The Rank badge layer can be hidden independently.</desc>
+  <defs>
+    <linearGradient id="rat-coat" x2=".77" y2="1">
+      <stop stop-color="#dbcac2"/>
+      <stop offset=".47" stop-color="#b7acb0"/>
+      <stop offset="1" stop-color="#9492a3"/>
+    </linearGradient>
+    <linearGradient id="inner-ear" x2=".45" y2="1">
+      <stop stop-color="#f6c4ad"/>
+      <stop offset=".7" stop-color="#e9aa9f"/>
+      <stop offset="1" stop-color="#c89093"/>
+    </linearGradient>
+    <linearGradient id="ivory-fur" x2=".6" y2="1">
+      <stop stop-color="#fff9df"/>
+      <stop offset=".55" stop-color="#fff0cc"/>
+      <stop offset="1" stop-color="#edcfa5"/>
+    </linearGradient>
+    <linearGradient id="rose-nose" x2=".45" y2="1">
+      <stop stop-color="#e79b8a"/>
+      <stop offset=".52" stop-color="#cc8279"/>
+      <stop offset="1" stop-color="#a06160"/>
+    </linearGradient>
+    <linearGradient id="hazel-eye" x2=".15" y2="1">
+      <stop stop-color="#514339"/>
+      <stop offset=".58" stop-color="#725434"/>
+      <stop offset="1" stop-color="#c48b48"/>
+    </linearGradient>
+    <linearGradient id="vermilion-lacquer" x1=".18" y1="0" x2=".8" y2=".98">
+      <stop stop-color="#ffb084"/>
+      <stop offset=".2" stop-color="#ec7a5e"/>
+      <stop offset=".55" stop-color="#dc5d4a"/>
+      <stop offset=".85" stop-color="#b9493d"/>
+      <stop offset="1" stop-color="#a64034"/>
+    </linearGradient>
+    <radialGradient id="warm-enamel" cx=".35" cy=".24" r=".88">
+      <stop stop-color="#fff6d6"/>
+      <stop offset=".68" stop-color="#f9eac2"/>
+      <stop offset="1" stop-color="#ddc596"/>
+    </radialGradient>
+    <clipPath id="enamel-window">
+      <circle cx="50" cy="49" r="40.9"/>
+    </clipPath>
+    <g id="rank-1" fill="none" stroke="#fff9de" stroke-width="2.9">
+      <path d="M-3.25 -4.1L.7 -7V6.6M-2.7 6.7H4.2"/>
+    </g>
+  </defs>
+  <g transform="translate(11 11) scale(.78)" inkscape:groupmode="layer" inkscape:label="Painted piece">
+    <title>鼠 · rat · red</title>
+    <g inkscape:groupmode="layer" inkscape:label="Lacquer rim">
+      <circle cx="50" cy="50" r="50" fill="#853e37"/>
+      <circle cx="50" cy="49.5" r="48.7" fill="url(#vermilion-lacquer)"/>
+      <path d="M4.4 39.4A47 47 0 0 1 47.8 3" fill="none" stroke="#ffce9a" stroke-width="1.65"/>
+      <path d="M53.5 3.4Q58.2 3.63 62.4 5.1" fill="none" stroke="#ffce9a" stroke-width=".95"/>
+      <path d="M12.2 78.4C23.5 93.8 40.5 98.8 57.2 96.1C73 93.6 85.2 84.6 91.1 72.3" fill="none" stroke="#aa473d" stroke-width="1.15"/>
+      <circle cx="50" cy="49" r="42.8" fill="#af4f40"/>
+      <circle cx="50" cy="49" r="41.65" fill="#ffedc9"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Enamel ground" clip-path="url(#enamel-window)">
+      <circle cx="50" cy="49" r="41" fill="url(#warm-enamel)"/>
+      <path d="M7 56C20 57 26 50 33 43C41 35 50 31 62 35C70 37 82 34 91 27V16H10Z" fill="#fff8d9" opacity=".3"/>
+      <path d="M9 64C23 65 28 59 35 55M11 67Q19 68 24 65" fill="none" stroke="#fff8dc" stroke-width="1" opacity=".55"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Animal portrait" clip-path="url(#enamel-window)">
+      <g id="portrait-rat">
+        <g inkscape:groupmode="layer" inkscape:label="Tail and shoulders">
+          <path d="M62 86C80 84 88 74 84 65C82 60 77 59 75 61C78 56 87 58 89 66C92 79 82 89 70 93Z" fill="#dc9d95" stroke="#765963" stroke-width="1.4"/>
+          <path d="M31 93C32 76 44 67 57 69C73 69 79 78 81 94Z" fill="url(#rat-coat)" stroke="#534a50" stroke-width="1.8"/>
+          <path d="M34 90Q37 79 46 74Q51 78 62 80Q62 86 56 94Z" fill="#fff0cc"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Ears">
+          <path d="M32 43C22 39 20 29 24 23C27 18 35 17 41 21C47 25 48 32 45 38Z" fill="url(#rat-coat)" stroke="#584951" stroke-width="1.8"/>
+          <path d="M28 33C25 29 27 23 32 23C38 22 42 27 40 32Q34 30 30 36Z" fill="url(#inner-ear)"/>
+          <path d="M49 40C45 27 49 17 60 14C70 11 81 17 84 27C87 39 80 49 69 52Z" fill="url(#rat-coat)" stroke="#574952" stroke-width="2"/>
+          <path d="M54 35C52 25 57 19 64 18C73 16 79 23 79 30C79 38 74 43 68 43Q68 34 59 35L55 38Z" fill="url(#inner-ear)"/>
+          <path d="M57 30C57 23 62 20 68 20" fill="none" stroke="#ffdcc0" stroke-width="1.5"/>
+          <path d="M63 36C66 30 71 29 74 32C72 31 69 34 69 38Z" fill="#c97f80"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Coat and light">
+          <path d="M15 54C20 52 21 47 25 42C29 36 36 32 43 32Q44 29 47 27Q48 30 47 32Q51 28 55 29L53 33C64 33 71 40 72 49Q76 51 78 54L74 54L80 59L76 60L79 63C75 71 66 77 55 79C40 82 27 76 20 68Q14 65 13 60Z" fill="url(#rat-coat)" stroke="#514751" stroke-width="1.9"/>
+          <path d="M55 35C65 38 69 45 69 53Q72 55 75 56L71 57L75 60C71 68 61 70 50 70C40 70 30 65 23 63C29 73 44 81 58 76C68 73 73 69 77 63L74 61L77 59L73 57L75 55L70 51C70 43 64 37 55 35Z" fill="#818294"/>
+          <path d="M15 57C22 56 27 57 32 60C40 65 46 65 54 61Q59 58 64 59L62 62Q67 60 70 61C66 71 57 76 46 76C32 76 21 69 16 64Z" fill="url(#ivory-fur)"/>
+          <path d="M26 43Q32 34 41 35Q35 36 32 40L35 39L32 43Q29 41 26 43Z" fill="#eee0d3"/>
+          <path d="M59 56Q64 52 69 54Q66 58 61 59Z" fill="#e7a698"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Eyes and whiskers">
+          <g transform="translate(28 49.6) scale(1.2 1.16) translate(-28 -49.6)">
+            <path d="M24 50C24 45 27 43 30 44C33 45 33 50 31 53C27 56 24 54 24 50Z" fill="#513e41"/>
+            <ellipse cx="28.3" cy="49.6" rx="3.05" ry="4.05" fill="url(#hazel-eye)" stroke="#ebd8b3" stroke-width=".55"/>
+            <ellipse cx="27.95" cy="49.2" rx="2.05" ry="2.8" fill="#34313b"/>
+            <circle cx="27.5" cy="47.8" r="1.35" fill="#fff9df"/>
+          </g>
+          <g transform="translate(49 50) scale(0.78 0.83) translate(-49 -50)">
+            <path d="M41 49C42 43 47 40 52 42C58 45 58 52 54 56C50 60 42 58 41 53Z" fill="#513b3f"/>
+            <path d="M43 49C45 43 51 43 54 48C56 51 54 56 51 57C46 58 42 54 43 49Z" fill="#fff3db"/>
+            <ellipse cx="48.9" cy="50.5" rx="4.85" ry="6.05" fill="url(#hazel-eye)"/>
+            <ellipse cx="48.1" cy="49.8" rx="3.15" ry="4.25" fill="#34313b"/>
+            <circle cx="47.1" cy="47.7" r="1.8" fill="#fffcee"/>
+            <circle cx="51.1" cy="53.5" r=".85" fill="#ffdb98"/>
+          </g>
+          <path d="M41 39Q47 34 52 37Q46 36 42 40Z" fill="#6b5a5c"/>
+          <path d="M12 55C15 53 19 54 20 56C21 58 17 61 15 61C13 60 11 57 12 55Z" fill="url(#rose-nose)" stroke="#79505a" stroke-width="1"/>
+          <path d="M15 55.6L17.2 55.4" fill="none" stroke="#ffd7cb" stroke-width="1.25"/>
+          <path d="M18 62C21 67 29 70 34 66Q31 73 25 71C21 70 19 66 18 62Z" fill="#7b4e4b"/>
+          <path d="M26 68Q29 69 31 68L30 71Q27.5 72 26 70Z" fill="#fff7d9"/>
+          <path d="M19 61Q13 57 7 58M20 63Q12 62 7 65M36 62Q47 58 56 59M37 65Q47 64 54 66" fill="none" stroke="#725e59" stroke-width=".87"/>
+          <g fill="#a68272">
+            <circle cx="28" cy="61" r=".8"/>
+            <circle cx="32" cy="63.1" r=".75"/>
+            <circle cx="27" cy="64" r=".58"/>
+          </g>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Paws and rice grain">
+          <path d="M37 86C35 80 37 77 40 76C43 75 45 78 44 82L42 87Z" fill="#e9b9aa" stroke="#81666a" stroke-width="1.1"/>
+          <path d="M39 89Q42 78 51 76C53 81 50 87 41 90Z" fill="#efc66a" stroke="#ad8648" stroke-width=".95"/>
+          <path d="M41 88L49 79" stroke="#fff0ad" stroke-width=".95"/>
+          <path d="M49 87C47 83 50 79 54 80C57 77 61 80 59 84Q55 88 49 87Z" fill="#e5b4a6" stroke="#81646a" stroke-width="1.1"/>
+        </g>
+      </g>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Team rim mark">
+      <circle cx="46.1" cy="94.5" r="2" fill="#ffedbe"/>
+      <circle cx="53.9" cy="94.5" r="2" fill="#ffedbe"/>
+    </g>
+  </g>
+  <g id="rank-badge" transform="translate(11 11) scale(.78)" inkscape:groupmode="layer" inkscape:label="Rank badge">
+    <g transform="translate(82.1 17.8)">
+      <path d="M-6.6 -11.8H5.6Q8 -11.8 9.4 -9.8L11.1 -7.1Q12 -5.6 12 -3.8V6.1Q12 8.6 9.9 10.2L7.2 12Q5.9 12.8 3.9 12.8H-6.3Q-9 12.8 -10.6 10.6L-12 8.1Q-12.8 6.7 -12.8 4.9V-5.1Q-12.8 -7.3 -10.9 -9.3L-9.2 -10.9Q-8.2 -11.8 -6.6 -11.8Z" fill="#7e3c32" opacity=".33" transform="translate(.28 1.1)"/>
+      <path d="M-6.5 -11.8H5.6Q7.6 -11.8 9 -10.1L11.1 -7.3Q12 -5.9 12 -4V5.9Q12 8.3 10 9.8L7.5 11.6Q6 12.4 4.1 12.4H-6.1Q-8.6 12.4 -10.1 10.4L-11.8 7.9Q-12.6 6.5 -12.6 4.7V-5.1Q-12.6 -7.2 -10.9 -9L-9 -10.7Q-7.9 -11.8 -6.5 -11.8Z" fill="#984438" stroke="#fff0c9" stroke-width="1.65"/>
+      <path d="M-8.4 -8.1Q-7.3 -9.2 -5.8 -9.2H4.9" fill="none" stroke="#e69470" stroke-width=".85"/>
+      <use href="#rank-1" xlink:href="#rank-1"/>
+    </g>
+  </g>
+</svg>

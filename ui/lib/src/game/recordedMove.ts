@@ -2,6 +2,8 @@ import {
   coordinateMove,
   banqi,
   miniXiangqi,
+  jungle,
+  janggi,
   manchu,
   positionFromFen,
   positionToFen,
@@ -16,7 +18,7 @@ export function assertRecordedMovePosition(before: RulesState, move: string, aft
   const invalid = () => new Error('Invalid recorded move position for notation export');
   const variant = before.variant ?? 'xiangqi';
   if (
-    !['xiangqi', 'banqi', 'jieqi', 'minixiangqi', 'manchu'].includes(variant) ||
+    !['xiangqi', 'banqi', 'jieqi', 'minixiangqi', 'manchu', 'jungle', 'janggi'].includes(variant) ||
     variant !== (after.variant ?? 'xiangqi') ||
     !before.legalMoves.includes(move) ||
     after.ply !== before.ply + 1 ||
@@ -28,9 +30,13 @@ export function assertRecordedMovePosition(before: RulesState, move: string, aft
       ? banqi
       : variant === 'minixiangqi'
         ? miniXiangqi
-        : variant === 'manchu'
-          ? manchu
-          : standardXiangqi;
+        : variant === 'jungle'
+          ? jungle
+          : variant === 'janggi'
+            ? janggi
+            : variant === 'manchu'
+              ? manchu
+              : standardXiangqi;
   const initial = positionFromFen(before.fen, definition);
   const actual = positionFromFen(after.fen, definition);
   if (variant !== 'banqi' && (initial.active !== before.turn || actual.active !== after.turn))

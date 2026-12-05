@@ -1,4 +1,6 @@
 .jieqi-captures {
+  $board-gap: 0.3em;
+
   container-type: inline-size;
   display: flex;
   width: 100%;
@@ -21,7 +23,12 @@
     font-size: var(--jieqi-capture-size);
     width: 1em;
     height: 1em;
-    margin: 0.3em 0.05em 0.1em 0;
+    margin: $board-gap 0.05em 0.1em 0;
+  }
+
+  // Match the bottom tray's board-facing clearance while reserving space above the count badge.
+  &--top &__piece {
+    margin-bottom: $board-gap;
   }
 
   piece {

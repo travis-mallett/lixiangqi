@@ -338,7 +338,6 @@
   <string name="subject">Teema</string>
   <string name="send">Saada</string>
   <string name="incrementInSeconds">Lisatavad sekundid</string>
-  <string name="freeOnlineChess">Tasuta interneti male</string>
   <plurals name="nbRated">
     <item quantity="one">%s reitinguga</item>
     <item quantity="other">%s reitinguga</item>
@@ -425,7 +424,6 @@
   <string name="mustBeInTeam">Sa pead olema %s tiimis</string>
   <string name="youAreNotInTeam">Sa ei ole %s tiimi liige</string>
   <string name="backToGame">Tagasi mängu</string>
-  <string name="siteDescription">Tasuta online male. Mängi malet nüüd puhtas kasutajaliideses. Pole registreerimist, pole reklaami, pole pluginaid vaja. Mängi malet arvuti, sõprade või juhusliku vastasega.</string>
   <string name="xJoinedTeamY">%1$s liitus võistkonnaga %2$s</string>
   <string name="xCreatedTeamY">%1$s tegi tiimi %2$s</string>
   <string name="startedStreaming">alustas otseülekannet</string>

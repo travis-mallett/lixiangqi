@@ -3,11 +3,10 @@
 @import 'table';
 @import 'variants';
 @import 'variant-menu';
-@import 'homepage-room';
+@import 'rated-offer';
 @import 'bot-map';
 @import 'correspondence-deck';
 @import 'support';
-@import 'feed';
 @import 'layout';
 @import 'carousel';
 @import 'global-chat';
@@ -121,9 +120,14 @@ body {
 
     &__variant {
       display: block;
-      width: calc(100% - 24px);
-      margin: 0 auto;
-      border: 0;
+      width: 100%;
+
+      .three-kingdoms-tv-board {
+        margin: 12px auto 0;
+        width: calc(100% - 24px);
+        color: $c-font;
+        font-size: 0.85em;
+      }
     }
 
     .lobby__rail-title {
@@ -154,36 +158,6 @@ body {
       &__player {
         padding-top: 0;
       }
-    }
-  }
-
-  &__daily-puzzle {
-    align-self: start;
-
-    &__link {
-      display: flex;
-      align-items: center;
-      flex-direction: column;
-      padding: 12px;
-      color: $c-font;
-
-      &:hover .lobby__daily-puzzle__turn,
-      &:focus-visible .lobby__daily-puzzle__turn {
-        color: $c-link;
-      }
-    }
-
-    &__turn {
-      align-self: stretch;
-      display: block;
-      margin-top: 9px;
-      color: $c-font-dim;
-      font-size: 0.82rem;
-      text-align: end;
-    }
-
-    &--left {
-      display: none;
     }
   }
 
@@ -243,7 +217,8 @@ body {
         height: 1.414rem;
         flex: 0 0 auto;
         background-color: $c-bad;
-        mask: url('../images/icons/leaderboard.svg') center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 0 522 512'%3E%3Cpath fill='currentColor' d='M48 58h39v9h128l41-36 41 36h128v-9h40v84h-40v-9H87v9H48zm-14 27H20v33h14zm445 0v33h14V85zM65 154h75v309l-64-57V199q-11-14-11-45zm318 0h69q0 31-9 45v207l-60 57zm-234-6h225v258L261 479l-112-73z'/%3E%3C/svg%3E")
+          center / contain no-repeat;
       }
 
       .more {
@@ -520,16 +495,6 @@ body {
     &__rail-card,
     &__site-stats {
       border-radius: 10px;
-    }
-  }
-
-  @media (max-width: 1099px) {
-    &__daily-puzzle--right {
-      display: none;
-    }
-
-    &__daily-puzzle--left {
-      display: block;
     }
   }
 

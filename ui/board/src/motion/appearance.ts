@@ -1,4 +1,5 @@
-import { sidewallColors, sidewallMaterial } from './material';
+import { janggiShadowScale } from '../layout';
+import { sidewallColors, sidewallMaterial, silhouetteSidewall } from './material';
 import type { MotionHost } from './types';
 
 const materialCache = new Map<string, Promise<ReturnType<typeof sidewallMaterial>>>();
@@ -27,6 +28,15 @@ export function contactShadowFor(root: HTMLElement): HTMLElement {
       board.append(layer);
     }
     if (shadow.parentElement !== layer) layer.append(shadow);
+  }
+  if (board?.closest('[data-board-definition="janggi"]')) {
+    const letter = janggiPieceLetter(root);
+    if (letter) {
+      const size = janggiShadowScale(letter) * 100 + '%';
+      for (const element of [root, shadow])
+        if (element.style.getPropertyValue('--piece-shadow-size') !== size)
+          element.style.setProperty('--piece-shadow-size', size);
+    }
   }
   syncXiangqiShadowPosition(root);
   return shadow;
@@ -68,19 +78,31 @@ export function prewarmMaterials(state: MotionHost): void {
   }
 }
 
+export function janggiPieceLetter(piece: HTMLElement | undefined): string | undefined {
+  return piece ? /\b([kabnrcp])-piece\b/.exec(piece.className)?.[1] : undefined;
+}
+
+export function sidewallScaleFor(piece: HTMLElement): number {
+  if (!piece.closest('[data-board-definition="janggi"]')) return 1;
+  const letter = janggiPieceLetter(piece);
+  return letter ? 0.55 * janggiShadowScale(letter) : 0.55;
+}
+
 export function pieceMaterial(
   backgroundImage: string,
   piece: HTMLElement,
 ): Promise<ReturnType<typeof sidewallMaterial>> {
   const url = backgroundUrl(backgroundImage);
-  const fallback = () => sidewallMaterial([fallbackDepthColor(piece)]);
+  const janggi = !!piece.closest('[data-board-definition="janggi"]');
+  const fallback = () =>
+    janggi ? { color: '#cecac8', image: 'none' } : sidewallMaterial([fallbackDepthColor(piece)]);
   if (!url) return Promise.resolve(fallback());
   const rotation =
     parseFloat(
       piece.ownerDocument.defaultView?.getComputedStyle(piece).getPropertyValue('--board-face-rotation') ||
         '0',
     ) || 0;
-  const key = `${url}/${rotation}`;
+  const key = `${url}/${rotation}/${janggi ? 'silhouette' : 'circle'}`;
   const cached = materialCache.get(key);
   if (cached) return cached;
   const ImageConstructor = piece.ownerDocument.defaultView?.Image;
@@ -99,7 +121,16 @@ export function pieceMaterial(
         context.translate(size / 2, size / 2);
         context.rotate((rotation * Math.PI) / 180);
         context.drawImage(image, -size / 2, -size / 2, size, size);
-        resolve(sidewallMaterial(sidewallColors(context.getImageData(0, 0, size, size).data, size)));
+        const pixels = context.getImageData(0, 0, size, size).data;
+        if (janggi) {
+          resolve(silhouetteSidewall(pixels, size));
+          return;
+        }
+        try {
+          resolve(sidewallMaterial(sidewallColors(pixels, size)));
+        } catch (_) {
+          resolve(silhouetteSidewall(pixels, size));
+        }
       } catch (_) {
         resolve(fallback());
       }

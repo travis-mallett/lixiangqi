@@ -17,6 +17,9 @@ trait AssetHelper:
   def safeJsonValue(jsValue: JsValue): SafeJsonStr
   def imageGetOrigin: ImageGetOrigin
 
+  def structuredData(data: JsObject): Frag =
+    script(tpe := "application/ld+json")(raw(safeJsonValue(data).value))
+
   given ImageGetOrigin = imageGetOrigin
 
   private val load = "site.asset.loadEsm"

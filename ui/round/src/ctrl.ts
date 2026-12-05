@@ -16,9 +16,13 @@ import { defined, type Toggle, type Prop, toggle, requestIdleCallbackSafe, memoi
 import { xiangqiPosition } from 'lib/board';
 import * as game from 'lib/game';
 import { isXiangqiCapture, plyOpponentColor } from 'lib/game';
-import { isXiangqiMate } from 'lib/game/adjudication';
+import {
+  isBanqiBoardWin,
+  isXiangqiMate,
+  richJungleDenEnd,
+  traditionalJungleWin,
+} from 'lib/game/adjudication';
 import { recordGuestAiWin } from 'lib/game/aiProgress';
-import { banqiCapturedPiece } from 'lib/game/banqi';
 import { plyToTurn, plyColor } from 'lib/game/chess';
 import { ClockCtrl, type ClockOpts } from 'lib/game/clock/clockCtrl';
 import type { MoveRootCtrl } from 'lib/game/moveRootCtrl';
@@ -57,6 +61,7 @@ import type {
 } from './interfaces';
 import { init as keyboardInit } from './keyboard';
 import MoveOn from './moveOn';
+import { isPlayGuideVariant, PlayGuideCtrl } from './playGuide';
 import Server from './server';
 import { make as makeSocket, type RoundSocket } from './socket';
 import * as title from './title';
@@ -87,6 +92,7 @@ export default class RoundController implements MoveRootCtrl {
   corresClock?: CorresClockController;
   keyboardMove?: KeyboardMove;
   voiceMove?: VoiceMove;
+  playGuide?: PlayGuideCtrl;
   moveOn: MoveOn;
   ply: number;
   firstSeconds = true;
@@ -144,6 +150,8 @@ export default class RoundController implements MoveRootCtrl {
     this.server = new Server(() => this.data);
 
     this.menu = toggle(false, redraw);
+    if (isPlayGuideVariant(d.game.variant.key) && !d.player.spectator)
+      this.playGuide = new PlayGuideCtrl(d.game.variant.key, redraw);
     const nvuiPromise = site.blindMode && site.asset.loadEsm<NvuiPlugin>('round.nvui', { init: this });
     setTimeout(async () => {
       if (nvuiPromise) this.nvui = await nvuiPromise;
@@ -198,6 +206,7 @@ export default class RoundController implements MoveRootCtrl {
   };
 
   private readonly canSubmitMove = (): boolean =>
+    !this.data.janggiSetup &&
     game.isPlayerTurn(this.data) &&
     !this.replaying() &&
     !this.myTimeIsUp() &&
@@ -262,7 +271,12 @@ export default class RoundController implements MoveRootCtrl {
           ? [
               ...((s.capture ?? isXiangqiCapture(previousFen, s.fen)) ? ['capture' as const] : []),
               ...(s.check ? ['check' as const] : []),
-              ...(s.mate ? ['checkmate' as const] : []),
+              ...(s.mate ||
+              (ply === this.lastPly() &&
+                (isBanqiBoardWin(this.data.game.variant.key, this.data.game.termination) ||
+                  traditionalJungleWin(this.board.element.dataset.board, this.data.game.termination)))
+                ? ['checkmate' as const]
+                : []),
             ]
           : delta === -1
             ? []
@@ -274,9 +288,7 @@ export default class RoundController implements MoveRootCtrl {
     return true;
   };
 
-  canMove = (): boolean =>
-    this.canSubmitMove() &&
-    (this.data.player.color === 'white' ? 'red' : 'black') === this.board.position().active;
+  canMove = (): boolean => this.canSubmitMove() && ground.playerArmy(this) === this.board.position().active;
 
   replayEnabledByPref = (): boolean => {
     const d = this.data;
@@ -373,7 +385,7 @@ export default class RoundController implements MoveRootCtrl {
     const joined = `${opponent}\njoined the game.`;
     if (game.isPlayerTurn(d))
       notify(() => {
-        let txt = i18n.site.yourTurn;
+        let txt = d.janggiSetup ? i18n.site.janggiFormation : i18n.site.yourTurn;
         if (this.ply < 1) txt = `${joined}\n${txt}`;
         else {
           let move = util.lastStep(this.data).san;
@@ -410,12 +422,16 @@ export default class RoundController implements MoveRootCtrl {
       const effects: BoardEffect[] = [];
       if (o.capture) effects.push('capture');
       if (o.check) effects.push('check');
-      if (isXiangqiMate(o.status?.name, o.termination)) effects.push('checkmate');
+      if (
+        isXiangqiMate(o.status?.name, o.termination) ||
+        isBanqiBoardWin(d.game.variant.key, o.termination) ||
+        traditionalJungleWin(this.board.element.dataset.board, o.termination)
+      )
+        effects.push('checkmate');
       const optimistic = this.optimisticMoveId === `${o.ply}:${o.uci}`;
       if (optimistic) this.optimisticMoveId = undefined;
       this.board.display(xiangqiPosition(o.fen, o.uci, !!o.check), {
         kind: optimistic ? 'confirmation' : 'forward',
-        captureToRail: d.game.variant.key === 'banqi' ? banqiCapturedPiece(o.captures, o.ply) : undefined,
         id: `${o.ply}:${o.uci}`,
         effects,
       });
@@ -428,7 +444,7 @@ export default class RoundController implements MoveRootCtrl {
     const step: Step = {
       ply: this.lastPly() + 1,
       fen: o.fen,
-      san: game.selectXiangqiNotation(o.san, o.sanZh, d.pref.notationStyle),
+      san: util.roundMoveNotation(o, d.pref.notationStyle),
       uci: o.uci,
       check: o.check,
       capture: o.capture,
@@ -563,6 +579,13 @@ export default class RoundController implements MoveRootCtrl {
     d.game.fen = finalStep.fen;
     this.board.cancelInput();
     ground.sync(this, finalStep, false, { kind: finalTransition });
+    const banqiWinner = d.game.variant.key === 'banqi' && !!o.winner;
+    if (banqiWinner)
+      this.board.presentTransition({
+        kind: 'confirmation',
+        id: `${finalStep.ply}:${finalStep.uci}`,
+        effects: ['checkmate'],
+      });
     pubsub.emit('ply', this.ply);
     this.pluginUpdate(finalStep.fen);
     this.syncRecordedClockForPly();
@@ -573,7 +596,17 @@ export default class RoundController implements MoveRootCtrl {
     if (!d.player.spectator && d.game.turns > 1) {
       const key = o.winner ? (d.player.color === o.winner ? 'victory' : 'defeat') : 'draw';
       // The sound service suppresses result sounds for checkmate, which has dedicated audio.
-      if (isXiangqiMate(o.status.name, d.game.termination)) site.sound.playAndDelayMateResultIfNecessary(key);
+      if (
+        banqiWinner ||
+        isXiangqiMate(o.status.name, d.game.termination) ||
+        traditionalJungleWin(this.board.element.dataset.board, d.game.termination) ||
+        richJungleDenEnd(
+          this.board.element.dataset.board,
+          this.board.element.dataset.pieceSet,
+          d.game.termination,
+        )
+      )
+        site.sound.playAndDelayMateResultIfNecessary(key);
       else site.sound.play(key);
     }
     this.onTimeTrouble(false);
@@ -978,6 +1011,7 @@ export default class RoundController implements MoveRootCtrl {
     const search = (this.banqiSearch = new AbortController());
     this.banqiBotPly = ply;
     const level = d.opponent.ai;
+    const replyDelay = new Promise<void>(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
     void import('lib/game/banqi')
       .then(async ({ searchBanqi }) => {
         const { move } = await searchBanqi(
@@ -986,6 +1020,7 @@ export default class RoundController implements MoveRootCtrl {
           search.signal,
           window.crypto.getRandomValues(new Uint32Array(1))[0],
         );
+        await replyDelay;
         if (search.signal.aborted || this.lastPly() !== ply || !move) return;
         const response = await fetch(`/round/${d.game.id}${d.player.id}/banqi-computer/${ply}/${move}`, {
           method: 'POST',
@@ -993,7 +1028,9 @@ export default class RoundController implements MoveRootCtrl {
         });
         if (!response.ok && response.status !== 409) throw Error(String(response.status));
         // The accepted move is delivered through the normal round socket.
-        if (this.lastPly() === ply) this.socket.reload();
+        setTimeout(() => {
+          if (!search.signal.aborted && this.lastPly() === ply) this.socket.reload();
+        }, 2000);
       })
       .catch(error => {
         if (search.signal.aborted) return;

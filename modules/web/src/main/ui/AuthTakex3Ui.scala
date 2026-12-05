@@ -37,7 +37,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
         checkIcon("oauth__connection__check"),
         connectionDash
       ),
-      lila.web.ui.bits.logo
+      lila.ui.bits.logo
     )
 
   private def connectionDash =

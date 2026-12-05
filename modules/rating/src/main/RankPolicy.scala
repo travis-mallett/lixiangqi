@@ -13,9 +13,8 @@ object RankPolicy:
     if track == RankTrackId.jieqi then JieqiRank
     else if track == RankTrackId.minixiangqi then MiniXiangqiRank
     else if track == RankTrackId.banqi then BanqiRank
-    else if track == RankTrackId.manchu then ManchuRank
-    else if track == RankTrackId.threeKingdoms then ThreeKingdomsRank
-    else XiangqiRank
+    else if track == RankTrackId.xiangqi then XiangqiRank
+    else throw IllegalArgumentException(s"No native rank policy for $account")
 
 /** Shared settlement, snapshots and recovery for independently catalogued disciplines. */
 abstract class RankPolicy:

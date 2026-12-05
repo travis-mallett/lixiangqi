@@ -1,0 +1,548 @@
+{
+  "websiteBase": "d302d1819dc526a35838e66d1492acb55b0896ad",
+  "sourceSha256": {
+    "search.cpp": "60fcc2af24b992fcc4664ccdc7b2929d546ac38d35a231426474016e06bbca8d",
+    "evaluation.hpp": "0b7a32f6707e0a5847b9b7e7fa4878327047fc1bfd1e86d8d973ff6e93f11b63",
+    "position.hpp": "b48f403511dc5bf007ce52a133744f2a5ec6384435ad312ef4f8703a16339360",
+    "three-piece.hpp": "90fe367cb6fd8fb8e5212f9c80feba0f6a160b8ffcbda0f721848e717b2a6274",
+    "endgame.hpp": "609d9d68d343320d2b259c0fd8880e451c464f1d987af2208d2b5dd2a8a8eba7"
+  },
+  "workerSha256": "8ff1c27e246800b784cf986da921e4ee4c0a3539ee0336d0532035741e1f163a",
+  "baselineTiming": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "node": "v24.15.0",
+    "platform": "win32-x64",
+    "positions": 35,
+    "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+    "repetitions": 24,
+    "level": 10,
+    "engines": {
+      "previous": {
+        "decisions": 840,
+        "medianMs": 7.895099999994272,
+        "p95Ms": 14.686199999996461,
+        "cpuMsPerMove": 6.3619047619047615,
+        "meanNodes": 21359.114285714284,
+        "wasmBytes": 20516,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 4.36869999999908,
+          "early": 0.4853000000002794,
+          "mixed": 8.287199999998847,
+          "three covers": 9.947699999996985,
+          "open": 9.128700000001118,
+          "ending": 4.702599999996892
+        },
+        "phaseMeanDepth": {
+          "opening": 16,
+          "early": 16,
+          "mixed": 8.375,
+          "three covers": 3.875,
+          "open": 5.125,
+          "ending": 7
+        }
+      },
+      "fish": {
+        "decisions": 840,
+        "medianMs": 2.569499999997788,
+        "p95Ms": 4.579300000004878,
+        "cpuMsPerMove": 2.1952380952380954,
+        "meanNodes": 5103.457142857143,
+        "wasmBytes": 106571,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.055999999996856786,
+          "early": 0.6630999999979394,
+          "mixed": 2.5311000000001513,
+          "three covers": 3.2154999999984284,
+          "open": 2.9372000000003027,
+          "ending": 1.9414000000033411
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 14.75,
+          "mixed": 4.625,
+          "three covers": 3.625,
+          "open": 5.75,
+          "ending": 7.5
+        }
+      }
+    }
+  },
+  "threePieceVerification": {
+    "classes": 20,
+    "tested": 2380656,
+    "optimalMoves": 2380656,
+    "correctScoreSigns": 2380656,
+    "meanNodes": 4.658440362656344,
+    "microseconds": 0.7157940920485559
+  },
+  "reportScope": "Working-tree review. All decision research and experimental timing were offline. The deployed service was not inspected.",
+  "survey": {
+    "releaseSha256": "8c8efdc90d973ab34feb1778d7921ed48c4d64416bb4ddc828f658ac4678935b",
+    "referenceSha256": "7f4d1daf4c74356ae6c68d920b8220c4258d01352f99b7327e474406fa9c8386",
+    "firstSeed": 9121000,
+    "deals": 64,
+    "corpusSha256": "ecdf16423820ffba580b4c55837432a2970b586e9aa0398bb441f8051dec25b9",
+    "depth": 2,
+    "captureExtensions": 2,
+    "decisions": {
+      "book": 128,
+      "manyCovers": 4984,
+      "lastCovers": 1758,
+      "openFourOrMore": 2376,
+      "openThreeOrFewer": 12
+    },
+    "endings": {
+      "noProgress": {
+        "games": 27,
+        "withCovers": 2
+      },
+      "elimination": {
+        "games": 30,
+        "withCovers": 0
+      },
+      "threefold-repetition": {
+        "games": 7,
+        "withCovers": 5
+      }
+    },
+    "byCover": {
+      "0": {
+        "positions": 57,
+        "disjointBest": 0,
+        "differentActionType": 0,
+        "gameMoveBelowReference": 23,
+        "meanSelectiveNodes": 236.52631578947367,
+        "meanFullNodes": 236.52631578947367,
+        "meanGapInUtility": 0
+      },
+      "3": {
+        "positions": 59,
+        "disjointBest": 0,
+        "differentActionType": 0,
+        "gameMoveBelowReference": 21,
+        "meanSelectiveNodes": 778.7118644067797,
+        "meanFullNodes": 778.7118644067797,
+        "meanGapInUtility": 0
+      },
+      "6": {
+        "positions": 60,
+        "disjointBest": 2,
+        "differentActionType": 1,
+        "gameMoveBelowReference": 16,
+        "meanSelectiveNodes": 864.1666666666666,
+        "meanFullNodes": 3939.883333333333,
+        "meanGapInUtility": 0.6333333333333333,
+        "largestDisagreement": {
+          "seed": 9121009,
+          "fen": "*p**/P*1r/*1A1/4/pa2/Bn2/2*1/1A1n b banqi b 0 28 BRNPcp",
+          "gap": 24,
+          "selectiveTop": ["c2c2"],
+          "fullTop": ["a8a8"],
+          "changesType": false,
+          "gameMoveGap": 24,
+          "selectiveNodes": 1026,
+          "fullNodes": 4687
+        }
+      },
+      "16": {
+        "positions": 63,
+        "disjointBest": 7,
+        "differentActionType": 6,
+        "gameMoveBelowReference": 21,
+        "meanSelectiveNodes": 1407.5396825396826,
+        "meanFullNodes": 102268.66666666667,
+        "meanGapInUtility": 3.7142857142857144,
+        "largestDisagreement": {
+          "seed": 9121004,
+          "fen": "a***/*k*P/c*1*/**2/b*1B/**2/*C**/N*R1 w banqi r 0 22 KARNPPPPrrncpppp",
+          "gap": 70,
+          "selectiveTop": ["c1d1"],
+          "fullTop": ["d2d2"],
+          "changesType": true,
+          "gameMoveGap": 70,
+          "selectiveNodes": 311,
+          "fullNodes": 32958
+        }
+      },
+      "27": {
+        "positions": 64,
+        "disjointBest": 21,
+        "differentActionType": 5,
+        "gameMoveBelowReference": 46,
+        "meanSelectiveNodes": 507.3125,
+        "meanFullNodes": 184837.515625,
+        "meanGapInUtility": 15.546875,
+        "largestDisagreement": {
+          "seed": 9121018,
+          "fen": "****/****/****/****/p***/*CP*/****/R*P* b banqi r 0 3 KAABBRNNCPPPkaabbrrnnccpppp",
+          "gap": 234,
+          "selectiveTop": ["c5c5"],
+          "fullTop": ["b2b2"],
+          "changesType": false,
+          "gameMoveGap": 234,
+          "selectiveNodes": 437,
+          "fullNodes": 186666
+        }
+      }
+    }
+  },
+  "continuations": {
+    "firstSeed": 9133000,
+    "deals": 256,
+    "changed": 172,
+    "meanScoreDifference": -0.01171875,
+    "paired95": [-0.05859375, 0.033203125],
+    "countsByDifference": {
+      "0": 164,
+      "1": 6,
+      "-1": 10,
+      "-0.5": 37,
+      "0.5": 39
+    }
+  },
+  "openFourPieceClock": {
+    "seed": 9152000,
+    "report": [
+      {
+        "remaining": 4,
+        "tested": 256,
+        "allMovesSameResult": 164,
+        "outcomes": {
+          "draw": 210,
+          "win": 38,
+          "loss": 8
+        },
+        "errors": 0,
+        "failures": {}
+      },
+      {
+        "remaining": 8,
+        "tested": 256,
+        "allMovesSameResult": 165,
+        "outcomes": {
+          "draw": 203,
+          "win": 37,
+          "loss": 16
+        },
+        "errors": 1,
+        "failures": {
+          "win to draw": 1
+        },
+        "example": {
+          "fen": "4/4/4/3b/4/P3/1k2/a3 b banqi r 22 61 -",
+          "played": "d5d4",
+          "optimal": ["d5c5"],
+          "change": "win to draw"
+        }
+      },
+      {
+        "remaining": 12,
+        "tested": 256,
+        "allMovesSameResult": 155,
+        "outcomes": {
+          "draw": 141,
+          "loss": 43,
+          "win": 72
+        },
+        "errors": 3,
+        "failures": {
+          "win to draw": 3
+        },
+        "example": {
+          "fen": "3B/4/4/4/p2R/2P1/4/4 w banqi r 18 61 -",
+          "played": "d8d7",
+          "optimal": ["c3b3", "c3c4", "d4c4"],
+          "change": "win to draw"
+        }
+      }
+    ]
+  },
+  "levelTenProfile": {
+    "corpus": "First 64 held-out deal seeds in ascending order, unreversed seats, from the archived material-fit arena. First quiet-zero position in each of five cover-count bands per game (21+, 11–20, 4–10, 1–3, 0). Warm each diagram once, then 24 passes, single Node inspector thread, 200 microsecond requested sampling interval.",
+    "corpusSha256": "ca91135e3110b9cd6370eb18995b883dce94836de48d04b22d006e3ae9d6ffb2",
+    "positions": 286,
+    "decisions": 6864,
+    "visited": 32576976,
+    "samples": 17619,
+    "exclusiveSamples": {
+      "boardValue": 6896,
+      "recursiveSearch": 5006,
+      "actionValue": 1101,
+      "moves": 1055,
+      "captures": 850,
+      "play": 803,
+      "conversionDistance": 610
+    },
+    "wasmFunctions": {
+      "boardValue": 18,
+      "recursiveSearch": 16,
+      "actionValue": 13,
+      "moves": 9,
+      "captures": 10,
+      "play": 15,
+      "conversionDistance": 17
+    }
+  },
+  "evaluationExperiment": {
+    "sourcePatch": "role-group-evaluation.patch",
+    "patchSha256": "c68d4eb811eeb34bcbd6a707bca390352dc59360c8be161f6ec81244f18ca616",
+    "timedModuleSha256": "3a40ed8250090793f2d0289f4b48b7b8becec3d88d3331915a1092b9a5de2680",
+    "standardBuildSha256": "012a285dc646d1b2954938c3d50314f0fb3f13dfed4c834d5927c2361f074294",
+    "equivalence": "All ranked moves, scores, depths and visit counts matched on 738 quiet-zero diagrams from the first 64 unreversed held-out deals of the material-fit corpus.",
+    "timedComparison": "previous is the review baseline, fish is the experimental evaluator. Alternating order. Time varies with host load.",
+    "runs": [
+      {
+        "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+        "node": "v24.15.0",
+        "platform": "win32-x64",
+        "positions": 35,
+        "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+        "repetitions": 64,
+        "level": 10,
+        "engines": {
+          "previous": {
+            "decisions": 2240,
+            "medianMs": 2.1328999999996086,
+            "p95Ms": 3.9606000000003405,
+            "cpuMsPerMove": 1.8558035714285714,
+            "meanNodes": 5103.457142857143,
+            "wasmBytes": 106571,
+            "linearMemoryBytes": 196608,
+            "phaseMedianMs": {
+              "opening": 0.03949999999986176,
+              "early": 0.5664999999989959,
+              "mixed": 2.0421000000005733,
+              "three covers": 2.644400000001042,
+              "open": 2.4002000000000407,
+              "ending": 1.5010999999994965
+            },
+            "phaseMeanDepth": {
+              "opening": 3,
+              "early": 14.75,
+              "mixed": 4.625,
+              "three covers": 3.625,
+              "open": 5.75,
+              "ending": 7.5
+            }
+          },
+          "fish": {
+            "decisions": 2240,
+            "medianMs": 1.9917000000004919,
+            "p95Ms": 3.7220999999990454,
+            "cpuMsPerMove": 1.7433035714285714,
+            "meanNodes": 5103.457142857143,
+            "wasmBytes": 106908,
+            "linearMemoryBytes": 196608,
+            "phaseMedianMs": {
+              "opening": 0.03840000000036525,
+              "early": 0.5829999999987194,
+              "mixed": 1.8805999999985943,
+              "three covers": 2.2744000000002416,
+              "open": 2.2929999999996653,
+              "ending": 1.524399999999332
+            },
+            "phaseMeanDepth": {
+              "opening": 3,
+              "early": 14.75,
+              "mixed": 4.625,
+              "three covers": 3.625,
+              "open": 5.75,
+              "ending": 7.5
+            }
+          }
+        }
+      },
+      {
+        "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+        "node": "v24.15.0",
+        "platform": "win32-x64",
+        "positions": 35,
+        "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+        "repetitions": 96,
+        "level": 10,
+        "engines": {
+          "previous": {
+            "decisions": 3360,
+            "medianMs": 1.067700000000059,
+            "p95Ms": 1.559400000000096,
+            "cpuMsPerMove": 0.962202380952381,
+            "meanNodes": 5103.457142857143,
+            "wasmBytes": 106571,
+            "linearMemoryBytes": 196608,
+            "phaseMedianMs": {
+              "opening": 0.01290000000017244,
+              "early": 0.24830000000019936,
+              "mixed": 1.0526999999992768,
+              "three covers": 1.3362000000006446,
+              "open": 1.2234999999996035,
+              "ending": 0.7559999999998581
+            },
+            "phaseMeanDepth": {
+              "opening": 3,
+              "early": 14.75,
+              "mixed": 4.625,
+              "three covers": 3.625,
+              "open": 5.75,
+              "ending": 7.5
+            }
+          },
+          "fish": {
+            "decisions": 3360,
+            "medianMs": 0.9868000000001302,
+            "p95Ms": 1.4057999999995445,
+            "cpuMsPerMove": 0.8794642857142857,
+            "meanNodes": 5103.457142857143,
+            "wasmBytes": 106908,
+            "linearMemoryBytes": 196608,
+            "phaseMedianMs": {
+              "opening": 0.012200000000120781,
+              "early": 0.25609999999960564,
+              "mixed": 0.949600000000828,
+              "three covers": 1.171100000000024,
+              "open": 1.137499999999818,
+              "ending": 0.7856999999999061
+            },
+            "phaseMeanDepth": {
+              "opening": 3,
+              "early": 14.75,
+              "mixed": 4.625,
+              "three covers": 3.625,
+              "open": 5.75,
+              "ending": 7.5
+            }
+          }
+        }
+      }
+    ],
+    "browser": {
+      "version": "158.0.4370.33",
+      "corpus": "40 positions, 8 per cover band; 48 passes",
+      "engines": {
+        "previous": {
+          "first": {
+            "samples": 48,
+            "medianMs": 9.900000005960464,
+            "p95Ms": 12
+          },
+          "warm": {
+            "samples": 1920,
+            "medianMs": 1.199999988079071,
+            "p95Ms": 1.7000000178813934
+          }
+        },
+        "fish": {
+          "first": {
+            "samples": 48,
+            "medianMs": 10,
+            "p95Ms": 11.200000017881393
+          },
+          "warm": {
+            "samples": 1920,
+            "medianMs": 1.0999999940395355,
+            "p95Ms": 1.5
+          }
+        }
+      },
+      "analysis": {
+        "one": {
+          "progress": [1, 1, 2, 3, 4, 5],
+          "result": {
+            "nodes": 27000,
+            "depth": 5,
+            "lines": [
+              {
+                "move": "d1d2",
+                "score": 37,
+                "depth": 5
+              },
+              {
+                "move": "b3b4",
+                "score": -261,
+                "depth": 5
+              },
+              {
+                "move": "b6b6",
+                "score": -262,
+                "depth": 5
+              }
+            ]
+          }
+        },
+        "four": {
+          "progress": [1, 1, 2, 3, 4, 5],
+          "result": {
+            "nodes": 27000,
+            "depth": 5,
+            "lines": [
+              {
+                "move": "d1d2",
+                "score": 37,
+                "depth": 5
+              },
+              {
+                "move": "b3b4",
+                "score": -261,
+                "depth": 5
+              },
+              {
+                "move": "b6b6",
+                "score": -262,
+                "depth": 5
+              }
+            ]
+          }
+        },
+        "stopped": {
+          "progress": [1],
+          "result": {
+            "nodes": 13,
+            "depth": 1,
+            "lines": [
+              {
+                "move": "d1d2",
+                "score": 40,
+                "depth": 1
+              },
+              {
+                "move": "b3b4",
+                "score": -167,
+                "depth": 1
+              },
+              {
+                "move": "c3c3",
+                "score": -169,
+                "depth": 1
+              }
+            ]
+          }
+        },
+        "replacement": {
+          "progress": [3],
+          "result": {
+            "lines": [
+              {
+                "move": "b1b1",
+                "score": -18,
+                "depth": 3
+              },
+              {
+                "move": "a5a5",
+                "score": -18,
+                "depth": 3
+              },
+              {
+                "move": "d8d8",
+                "score": -18,
+                "depth": 3
+              }
+            ],
+            "nodes": 1,
+            "depth": 3
+          }
+        }
+      }
+    }
+  }
+}

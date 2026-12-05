@@ -338,7 +338,6 @@
   <string name="subject">Assumpte</string>
   <string name="send">Enviar</string>
   <string name="incrementInSeconds">Increment en segons</string>
-  <string name="freeOnlineChess">Escacs en línia gratis</string>
   <plurals name="nbRated">
     <item quantity="one">%s puntuada</item>
     <item quantity="other">%s puntuades</item>
@@ -425,7 +424,6 @@
   <string name="mustBeInTeam">Has de pertànyer a l\'equip %s</string>
   <string name="youAreNotInTeam">No pertanys a l\'equip %s</string>
   <string name="backToGame">Tornar a la partida</string>
-  <string name="siteDescription">Servidor d\'escacs gratuït online. Juga als escacs amb una interfície neta i elegant. No cal registrar-s\'hi, sense anuncis, no calen extensions. Juga a escacs amb l\'ordinador, amics o oponents a l\'atzar.</string>
   <string name="xJoinedTeamY">%1$s s\'ha unit a l\'equip %2$s</string>
   <string name="xCreatedTeamY">%1$s ha creat l\'equip %2$s</string>
   <string name="startedStreaming">ha començat a retransmetre</string>

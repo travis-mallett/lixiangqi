@@ -3,18 +3,20 @@ package lila.msg
 import lila.db.dsl.{ *, given }
 
 private[msg] object GroupMessages:
-  import BsonHandlers.{ *, given }
+  import BsonHandlers.given
 
   def visible(id: String, user: UserId) = $doc("tid" -> id, "audience" -> user, "del".$ne(user))
 
-  def message(doc: Bdoc, viewer: UserId): Msg =
-    val m = msgHandler.read(doc)
-    val peers = doc.getAsOpt[List[UserId]]("audience").getOrElse(Nil).filterNot(_ == m.user)
-    def receipt(key: String) =
+  def message(doc: Bdoc, viewer: UserId): Msg = withReceipts(doc, msgHandler.read(doc))(viewer)
+
+  def withReceipts(doc: Bdoc, msg: Msg): UserId => Msg =
+    val peers = doc.getAsOpt[List[UserId]]("audience").getOrElse(Nil).filterNot(_ == msg.user)
+    def receipt(key: String): UserId => Option[Instant] =
       val dates = doc.getAsOpt[Map[String, Instant]](key).getOrElse(Map.empty)
-      if viewer != m.user then dates.get(viewer.value)
-      else
-        Option.when(peers.nonEmpty && peers.forall(p => dates.contains(p.value)))(
-          peers.map(p => dates(p.value)).max
-        )
-    m.copy(deliveredAt = receipt("delivered"), readAt = receipt("reads"))
+      val everyone = Option.when(peers.nonEmpty && peers.forall(p => dates.contains(p.value)))(
+        peers.map(p => dates(p.value)).max
+      )
+      viewer => if viewer == msg.user then everyone else dates.get(viewer.value)
+    val delivered = receipt("delivered")
+    val read = receipt("reads")
+    viewer => msg.copy(deliveredAt = delivered(viewer), readAt = read(viewer))

@@ -1,0 +1,27 @@
+/* ==========================================================================
+   Sitewide Move Notation Design Tokens & Mixins
+   Shared across Study, Analysis, Broadcasts, Puzzles, Gameplay, TV & Spectator.
+   ========================================================================== */
+
+$move-list-font-size: 1.1em;
+$move-row-min-height: 2.25rem;
+$move-index-width: 2.6rem;
+$move-index-font-size: 0.78em;
+$move-cell-padding-block: 0.25rem;
+$move-cell-padding-inline: 0.65rem;
+$move-eval-font-size: 0.68em;
+$move-strip-height: 4rem;
+
+@mixin move-cell-hover($bg-base: $c-bg-box) {
+  background: color-mix(in oklab, $c-primary 15%, $bg-base);
+}
+
+@mixin move-cell-active {
+  color: $c-over;
+  background: $c-primary;
+  font-weight: bold;
+}
+
+@mixin move-zebra-even($bg-base: $c-bg-box) {
+  background: color-mix(in oklab, $c-bg-zebra 75%, $bg-base);
+}

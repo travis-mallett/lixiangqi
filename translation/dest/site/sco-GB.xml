@@ -311,7 +311,6 @@
   <string name="subject">Subject</string>
   <string name="send">Send</string>
   <string name="incrementInSeconds">Increment in seiconts</string>
-  <string name="freeOnlineChess">Free Oanline Chess</string>
   <plurals name="nbRated">
     <item quantity="one">%s ratit</item>
     <item quantity="other">%s ratit</item>

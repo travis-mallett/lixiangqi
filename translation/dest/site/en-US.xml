@@ -339,7 +339,7 @@
   <string name="subject">Subject</string>
   <string name="send">Send</string>
   <string name="incrementInSeconds">Increment in seconds</string>
-  <string name="freeOnlineChess">Free Online Xiangqi</string>
+  <string name="playXiangqiOnline">Play Xiangqi (Chinese Chess) Online for Free</string>
   <plurals name="nbRated">
     <item quantity="one">%s rated</item>
     <item quantity="other">%s rated</item>
@@ -426,7 +426,7 @@
   <string name="mustBeInTeam">Must be in team %s</string>
   <string name="youAreNotInTeam">You are not in the team %s</string>
   <string name="backToGame">Back to game</string>
-  <string name="siteDescription">Free online Xiangqi server. Play Xiangqi in a clean interface. No registration, no ads, no plugin required. Play Xiangqi with the computer, friends or random opponents.</string>
+  <string name="playXiangqiOnlineDescription">Play xiangqi online against friends or the computer. Solve Chinese chess puzzles, study master games, and analyse positions with Pikafish.</string>
   <string name="xJoinedTeamY">%1$s joined team %2$s</string>
   <string name="xCreatedTeamY">%1$s created team %2$s</string>
   <string name="startedStreaming">started streaming</string>
@@ -935,7 +935,7 @@
   <string name="tryToWin">Try to win (or at least draw) every game you play.</string>
   <string name="resignLostGames">Resign lost games (don\'t let the clock run down).</string>
   <string name="temporaryInconvenience">We apologize for the temporary inconvenience,</string>
-  <string name="wishYouGreatGames">and wish you great games on lixiangqi.org.</string>
+  <string name="wishYouGreatGames">and wish you great games on lixiangqi.</string>
   <string name="thankYouForReading">Thank you for reading!</string>
   <string name="lifetimeScore">Lifetime score</string>
   <string name="currentMatchScore">Current match score</string>
@@ -1091,4 +1091,19 @@ All operating costs, development, and content are funded solely by user donation
   <string name="mediaReportBlock">Report and block</string>
   <string name="mediaReview">Request review</string>
   <string name="mediaLimit">Attachment limit reached</string>
+  <string name="mediaTooLarge">File too large. Choose a file of %s or less.</string>
+  <string name="mediaUploadRejectedSize">Upload rejected as too large. Choose a smaller file.</string>
+  <string name="mediaUnsupported">This file could not be read. For a photo, try saving it as JPEG or PNG.</string>
+  <string name="mediaResize">This image is too large to process. Resize it or send a single frame.</string>
+  <string name="mediaRateLimited">Upload limit reached. Try again later.</string>
+  <string name="mediaUnavailable">Attachments are unavailable here.</string>
+  <string name="mediaInboxSizeLimits">File too large. Photos can be up to %1$s and other files up to %2$s.</string>
+  <plurals name="nbPlayersOnline">
+    <item quantity="one">%s player online</item>
+    <item quantity="other">%s players online</item>
+  </plurals>
+  <string name="noScheduledTournaments">No tournaments are scheduled.</string>
+  <string name="prizePayouts">Prize payouts</string>
+  <string name="prizePayoutHelp">Only enter prizes that LiXiangQi is responsible for paying.</string>
+  <string name="prizePayoutAmounts">Amounts in USD, for example $500/$250/$100/$50/$25.</string>
 </resources>

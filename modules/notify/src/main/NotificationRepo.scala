@@ -20,6 +20,37 @@ final private class NotificationRepo(colls: NotifyColls)(using Executor):
   def remove(notifies: UserId, selector: Bdoc): Fu[Int] =
     coll.delete.one(userNotificationsQuery(notifies) ++ selector).map(_.n)
 
+  def removeMissingMessageAlerts(user: UserId, messages: Coll)(refresh: UserId => Unit): Funit =
+    val scope = $doc("content.type" -> "privateMessage") ++ $or(
+      $doc("content.user" -> user),
+      $doc("notifies" -> user, "content.thread".$exists(false))
+    )
+    def batch(): Funit = coll
+      .aggregateList(100, _.pri): framework =>
+        import framework.*
+        Match(scope) -> List(
+          PipelineOperator(
+            $lookup.simple(
+              messages,
+              "message",
+              "content.messageId",
+              "_id",
+              List($doc("$project" -> $id(true)))
+            )
+          ),
+          Match($doc("message" -> $arr())),
+          Limit(100),
+          Project($doc("notifies" -> 1))
+        )
+      .flatMap: rows =>
+        rows.nonEmpty.so:
+          coll.delete
+            .one($inIds(rows.flatMap(_.string("_id"))), limit = Some(0))
+            .flatMap: _ =>
+              rows.flatMap(_.getAsOpt[UserId]("notifies")).distinct.foreach(refresh)
+              (rows.size == 100).so(batch())
+    batch()
+
   def markAllRead(notifies: UserId): Funit =
     markManyRead(unreadOnlyQuery(notifies)).void
 

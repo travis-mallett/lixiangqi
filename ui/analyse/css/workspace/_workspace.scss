@@ -1,0 +1,2452 @@
+$analyse-form-dialog: '.dialog-content' !default;
+
+/* ==========================================================================
+   Analysis & Study Workspace Layout (strictly scoped to .analyse.is-workspace)
+   Does not alter Broadcasts (relays) or Embeds.
+   ========================================================================== */
+
+/* Monochrome SVG icon alignment in right-click move context menu */
+#analyse-cm a.study-cm-svg {
+  &::before {
+    display: none;
+  }
+
+  .study-cm-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2em;
+    flex-shrink: 0;
+    color: currentcolor;
+
+    svg {
+      width: 1em;
+      height: 1em;
+    }
+  }
+}
+
+#analyse-cm .study-cm-glyphs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.15rem;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.5rem 0.35rem;
+  border-top: 1px solid color-mix(in oklab, $c-border 65%, transparent);
+}
+
+#analyse-cm .study-cm-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.95rem;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: $c-font;
+  font-size: 0.98rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+
+  &:hover {
+    background: color-mix(in oklab, $c-primary 22%, transparent);
+    color: $c-font-clearer;
+  }
+
+  &.active {
+    background: color-mix(in oklab, $c-primary 32%, transparent);
+    color: $c-font-clearer;
+    font-weight: 700;
+  }
+}
+
+/* Custom right-aligned chevron & overflow-safe layout for Study form <select> controls */
+#{$analyse-form-dialog} .form3 .form-split > .form-group {
+  min-width: 0;
+}
+
+.analyse.is-workspace select.form-control,
+#{$analyse-form-dialog} .form3 select.form-control,
+#{$analyse-form-dialog} .form3 select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 2.45em;
+  padding-inline-end: 2.5em !important;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background-color: $c-bg-input;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23999999' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75em center;
+  background-size: 12px 12px;
+
+  /* stylelint-disable-next-line selector-pseudo-element-no-unknown */
+  &::picker-icon {
+    display: none;
+  }
+}
+
+html.light {
+  .analyse.is-workspace select.form-control,
+  #{$analyse-form-dialog} .form3 select.form-control,
+  #{$analyse-form-dialog} .form3 select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23555555' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.25 6 7.75l3.5-3.5'/%3E%3C/svg%3E");
+  }
+}
+
+/* Non-scrollable viewport lock on desktop & mid-width Workspace pages */
+$study-workspace-max-width: 1480px;
+$study-left-default-width: clamp(240px, 18vw, 290px);
+$study-right-default-width: clamp(320px, 26vw, 392px);
+
+@include mq-at-least-col2 {
+  html:has(main.analyse.is-workspace),
+  body:has(main.analyse.is-workspace) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Board width is computed on body in _uniboard.scss, so reserve underboard + pinned room here */
+  body:has(main.analyse.is-workspace) {
+    --study-pinned-height: 0px;
+    --board-layout-extra-height: calc(
+      var(--study-underboard-height, 11.5rem) + var(--study-pinned-height, 0px)
+    );
+  }
+
+  .analyse.is-workspace {
+    ---col2-uniboard-width: calc(
+      min(
+          calc(
+            min(calc(100vw - 2 * var(---main-margin, 0px)), #{$study-workspace-max-width}) -
+              var(---analysis-gauge-width, 0px) - #{$block-gap} -
+              var(--study-right-width, #{$study-right-default-width})
+          ),
+          calc(#{$col2-uniboard-max-height} * #{$uniboard-aspect-ratio})
+        ) *
+        var(---board-scale)
+    );
+    ---col3-uniboard-width: calc(
+      min(
+          calc(
+            min(calc(100vw - 2 * var(---main-margin, 0px)), #{$study-workspace-max-width}) -
+              var(--study-left-width, #{$study-left-default-width}) - #{$block-gap} -
+              var(---analysis-gauge-width, 0px) - #{$block-gap} -
+              var(--study-right-width, #{$study-right-default-width})
+          ),
+          calc(#{$col3-uniboard-max-height} * #{$uniboard-aspect-ratio})
+        ) *
+        var(---board-scale)
+    );
+  }
+
+  body:has(main.analyse.is-workspace .study__pinned-above) {
+    --study-pinned-height: 3.4rem;
+  }
+
+  body:has(main.analyse.is-workspace .study__pinned-above.is-collapsed) {
+    --study-pinned-height: 1.9rem;
+  }
+
+  body:has(main.analyse.is-workspace .study__pinned-above:has(.study-desc--editing)) {
+    --study-pinned-height: 4.3rem;
+  }
+
+  body:has(main.analyse.is-workspace.has-players) {
+    --board-layout-extra-height: calc(
+      var(--study-underboard-height, 11.5rem) + 1.7rem + var(--study-pinned-height, 0px)
+    );
+  }
+
+  body:has(main.analyse.is-workspace.study-underboard-collapsed) {
+    --board-layout-extra-height: calc(2rem + var(--study-pinned-height, 0px));
+  }
+
+  body:has(main.analyse.is-workspace.study-underboard-collapsed.has-players) {
+    --board-layout-extra-height: calc(3.7rem + var(--study-pinned-height, 0px));
+  }
+
+  .analyse.is-workspace.study-left-collapsed {
+    ---col3-uniboard-width: calc(
+      min(
+          calc(
+            min(calc(100vw - 2 * var(---main-margin, 0px)), #{$study-workspace-max-width}) -
+              var(---analysis-gauge-width, 0px) - #{$block-gap} -
+              var(--study-right-width, #{$study-right-default-width})
+          ),
+          calc(#{$col3-uniboard-max-height} * #{$uniboard-aspect-ratio})
+        ) *
+        var(---board-scale)
+    );
+  }
+
+  body:has(main.analyse.is-workspace.gamebook-play) {
+    --board-layout-extra-height: calc(4.5rem + var(--study-pinned-height, 0px));
+  }
+
+  body:has(main.analyse.is-workspace.gamebook-play.has-players) {
+    --board-layout-extra-height: calc(6.2rem + var(--study-pinned-height, 0px));
+  }
+
+  #main-wrap:has(main.analyse.is-workspace) {
+    height: calc(100dvh - #{$site-header-outer-height});
+    overflow: visible;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    grid-template-columns:
+      $main-margin 1fr minmax(0, min(calc(100vw - 2 * #{$main-margin}), #{$study-workspace-max-width})) 1fr
+      $main-margin;
+  }
+}
+
+.analyse.is-workspace {
+  .workspace-panels {
+    display: contents;
+  }
+
+  grid-template-rows: auto auto auto auto auto;
+  grid-template-areas:
+    'pinned'
+    'board'
+    'kb-move'
+    'right'
+    'under'
+    'side';
+
+  /* Pinned chapter / study comment banner rendered above the board (1-2 lines, text-only scroll, collapsible) */
+  .study__pinned-above {
+    grid-area: pinned;
+    min-width: 0;
+    margin-bottom: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    overflow: visible;
+
+    .study-desc--banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      margin-top: 0;
+      padding: 0.36rem 0.55rem;
+      border-radius: 4px;
+      border: 1px solid color-mix(in oklab, $c-border 70%, transparent);
+      border-inline-start: 2px solid $c-primary;
+      background: $c-bg-box;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      box-shadow: none;
+      overflow: hidden;
+
+      &:hover,
+      &:focus-within {
+        .study-desc__btn--hover {
+          opacity: 1;
+        }
+      }
+    }
+
+    .study-desc__text {
+      flex: 1 1 0;
+      min-width: 0;
+      max-height: 2.85em;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overflow-wrap: anywhere;
+      scrollbar-width: thin;
+      color: $c-font;
+    }
+
+    .study-desc__actions {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.15rem;
+      margin-top: -0.05rem;
+    }
+
+    .study-desc__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.55rem;
+      height: 1.45rem;
+      padding: 0;
+      border-radius: 3px;
+      color: $c-font-dim;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition:
+        opacity 0.12s ease,
+        background 0.12s ease,
+        color 0.12s ease;
+
+      &:hover {
+        background: $c-bg-low;
+        color: $c-font-clearer;
+      }
+
+      &--hover {
+        opacity: 0;
+        color: $c-link;
+
+        &:hover {
+          color: $c-link-hover;
+        }
+      }
+
+      &--delete:hover {
+        color: $c-bad;
+      }
+
+      &--save {
+        color: $c-good;
+
+        &:hover {
+          background: color-mix(in oklab, $c-good 16%, transparent);
+          color: $c-good;
+        }
+      }
+    }
+
+    .study-desc--empty {
+      align-items: center;
+      padding-block: 0.24rem;
+      border-style: dashed;
+      border-inline-start-style: solid;
+
+      .study-desc__add {
+        flex: 1 1 0;
+        min-width: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.08rem 0.2rem;
+        text-align: left;
+        color: $c-font-dim;
+        font-size: 0.82rem;
+        cursor: pointer;
+
+        &:hover {
+          color: $c-font-clearer;
+        }
+      }
+    }
+
+    .study-desc--editing {
+      padding: 0.25rem 0.4rem;
+      border-color: $c-primary;
+
+      .study-desc__input {
+        flex: 1 1 0;
+        min-width: 0;
+        max-height: 3.8em;
+        min-height: 2.6em;
+        padding: 0.15rem 0.25rem;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: $c-font-clearer;
+        font: inherit;
+        line-height: 1.38;
+        resize: none;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+    }
+
+    .study-desc--collapsed {
+      width: 100%;
+      align-items: center;
+      padding: 0.18rem 0.55rem;
+      border-inline-start-color: color-mix(in oklab, $c-primary 55%, transparent);
+      color: $c-font-dim;
+      font-size: 0.78rem;
+      text-align: left;
+      cursor: pointer;
+      transition:
+        background 0.12s ease,
+        color 0.12s ease;
+
+      &:hover {
+        background: $c-bg-zebra2;
+        color: $c-font-clearer;
+      }
+
+      .study-desc__chevron {
+        flex: 0 0 auto;
+        font-size: 0.75rem;
+      }
+
+      .study-desc__collapsed-label {
+        flex: 0 0 auto;
+        font-weight: 600;
+      }
+
+      .study-desc__collapsed-preview {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        opacity: 0.72;
+      }
+    }
+  }
+
+  &.has-players .study__pinned-above {
+    margin-bottom: 1.85rem;
+  }
+
+  /* Practice with computer card centered below the board */
+  .study__underboard-practice {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+    flex: 1 1 auto;
+
+    .practice-box {
+      @extend %box-neat;
+
+      flex: 0 0 auto;
+      width: 100%;
+      background: $c-bg-box;
+      overflow: hidden;
+
+      .title {
+        text-align: center;
+        padding: 0.28rem 0.75rem;
+        font-size: 0.86rem;
+        font-weight: 600;
+        background: color-mix(in oklab, $c-secondary 38%, $c-bg-box);
+      }
+
+      .feedback {
+        flex: 0 0 auto;
+        padding: 0.65rem 1rem;
+      }
+
+      .player {
+        justify-content: center;
+        margin: 0;
+      }
+
+      .no-square {
+        flex: 0 0 54px;
+        width: 54px;
+        height: 54px;
+        margin-inline-end: 0.75rem;
+
+        piece {
+          position: static;
+          display: block;
+          width: 100%;
+          height: 100%;
+          background-size: contain;
+          background-repeat: no-repeat;
+          background-position: center;
+        }
+      }
+
+      .instruction {
+        flex: 0 1 auto;
+      }
+
+      .comment {
+        padding: 0.3rem 0.85rem 0.55rem;
+        text-align: center;
+      }
+    }
+  }
+
+  .study__right-rail {
+    grid-area: right;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .study__right-resize,
+  .study__rail-width-resize,
+  .study__side-width-resize,
+  .study__side-restore {
+    display: none;
+  }
+
+  .study__drawer-backdrop {
+    display: none;
+  }
+
+  /* Upper-left top controls strip: SYNC, REC, PGN Tags, Share, Tour, Toggle Sidebar */
+  .study__side-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.36rem 0.5rem;
+    background: $c-bg-low;
+    border-bottom: $border;
+    border-radius: $box-radius-size $box-radius-size 0 0;
+    overflow: hidden;
+    flex: 0 0 auto;
+
+    @include prevent-select;
+  }
+
+  .study__side-modes {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .study__side-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.18rem;
+  }
+
+  .study__side-divider {
+    display: none;
+    width: 1px;
+    height: 14px;
+    margin-inline: 0.16rem;
+    background: color-mix(in oklab, $c-border 70%, transparent);
+    flex-shrink: 0;
+  }
+
+  .study__side-bar .mode {
+    @extend %flex-center-nowrap, %page-text;
+
+    border-radius: 4px;
+    padding: 0.16rem 0.42rem;
+    border: 1px solid color-mix(in oklab, $c-border 55%, transparent);
+    background: color-mix(in oklab, $c-bg-box 70%, transparent);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: $c-font-dim;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      border-color 0.12s ease,
+      color 0.12s ease;
+
+    icon::before {
+      font-size: 1.05em;
+      content: $licon-X;
+      color: $c-bad;
+      margin-inline-end: 0.22rem;
+    }
+
+    &.on {
+      color: $c-font-clear;
+      border-color: color-mix(in oklab, $c-good 38%, $c-border);
+
+      icon::before {
+        content: $licon-Checkmark;
+        color: $c-good;
+      }
+    }
+
+    &:hover {
+      background: $c-bg-zebra2;
+      color: $c-font-clearer;
+    }
+
+    .behind {
+      background: $c-bad;
+      color: $c-over;
+      padding: 0 5px;
+      border-radius: 9px;
+      margin-inline-end: 4px;
+    }
+  }
+
+  .study__side-actions {
+    button {
+      @extend %flex-center-center;
+
+      width: 1.75rem;
+      height: 1.7rem;
+      padding: 0;
+      border-radius: 5px;
+      color: $c-font-dim;
+      font-size: 0.95rem;
+      transition:
+        background 0.12s ease,
+        color 0.12s ease;
+
+      svg {
+        display: block;
+        pointer-events: none;
+      }
+
+      &:hover {
+        background: $c-bg-zebra2;
+        color: $c-font-clearer;
+      }
+    }
+
+    .preview {
+      width: auto;
+      padding: 0 0.45rem;
+      font-size: 0.78rem;
+      gap: 0.25rem;
+      background: color-mix(in oklab, $c-primary 18%, $c-bg-box);
+      color: $c-font-clearer;
+
+      &.active {
+        background: $c-primary;
+        color: $c-over;
+      }
+    }
+
+    .study__drawer-close,
+    .study__side-collapse {
+      display: none;
+    }
+  }
+
+  /* Slim move-list header bar (below engine divider, visually part of the move list panel) */
+  .study__moves-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.45rem 0.22rem;
+    background: $c-bg-box;
+    border-top: 2px solid $c-border;
+    border-bottom: 1px solid color-mix(in oklab, $c-border 35%, transparent);
+    flex: 0 0 auto;
+    min-height: 2rem;
+
+    &:empty {
+      display: none;
+    }
+
+    button {
+      @extend %flex-center-nowrap;
+
+      gap: 0.3rem;
+      padding: 0.16rem 0.48rem;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      color: $c-font;
+      background: $c-bg-mid;
+
+      &:hover {
+        background: $c-bg-zebra2;
+        color: $c-font-clearer;
+      }
+    }
+
+    .study__drawer-toggle {
+      display: none;
+    }
+
+    .study__moves-toolbar-right {
+      margin-inline-start: auto;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+
+      .preview {
+        background: color-mix(in oklab, $c-primary 22%, $c-bg-box);
+        color: $c-font-clearer;
+
+        &:hover,
+        &.active {
+          background: $c-primary;
+          color: $c-over;
+        }
+      }
+    }
+  }
+
+  .study__moves-toolbar--play {
+    display: none;
+    margin-bottom: 0.45rem;
+    border: $border;
+    border-radius: 3px;
+  }
+
+  .analyse__moves button.next {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    width: fit-content;
+    padding: 0.4em 0.6rem;
+    margin: 0.2rem 0.45rem;
+    border-radius: 3px;
+  }
+
+  /* Unified comments section inside .analyse__tools (covered by Opening Book / Retrospect) */
+  .analyse__tools:has(> .explorer-box, > .retrospect) {
+    > .study__right-resize,
+    > .study__tools-bottom {
+      display: none;
+    }
+  }
+
+  /* Floating Menu overlay anchored right above .analyse__controls over the move list */
+  .study__action-menu-anchor {
+    position: relative;
+    flex: 0 0 0;
+    height: 0;
+    overflow: visible;
+    z-index: 20;
+
+    > .action-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: auto;
+      max-height: 60vh;
+      overflow-y: auto;
+      border-radius: $box-radius-size $box-radius-size 0 0;
+      border: 1px solid color-mix(in oklab, $c-border 75%, transparent);
+      border-bottom: none;
+      box-shadow: 0 -10px 26px rgb(0 0 0 / 0.34);
+    }
+  }
+
+  .study__tools-bottom {
+    @extend %box-neat;
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: $c-bg-box;
+  }
+
+  /* Integrated comments area inside the unified right-rail card */
+  .study__comments-rail {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    background: $c-bg-box;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transition: box-shadow 0.2s ease;
+    overflow: visible;
+    margin-top: 0;
+
+    &.highlight {
+      box-shadow: inset 0 0 0 1px $c-accent;
+    }
+  }
+
+  .study__comment-rail-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.34rem 0.7rem;
+    background: color-mix(in oklab, $c-bg-low 50%, $c-bg-box);
+    border-bottom: 1px solid color-mix(in oklab, $c-border 45%, transparent);
+    border-radius: 0;
+    font-size: 0.82rem;
+    color: $c-font-dim;
+  }
+
+  .study__comment-rail-title {
+    font-weight: 600;
+    color: $c-font-clear;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &--lesson {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+  }
+
+  .study__comment-rail-right {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .study__comment-rail-status {
+    flex: 0 0 auto;
+    font-size: 0.74rem;
+    color: $c-font-dim;
+  }
+
+  .study__lesson-help {
+    @extend %flex-center-center;
+
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    border: 1px solid $c-border;
+    background: $c-bg-low;
+    color: $c-font-dim;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease,
+      border-color 0.12s ease;
+
+    &:hover,
+    &.active {
+      background: $c-primary;
+      border-color: $c-primary;
+      color: $c-over;
+    }
+  }
+
+  .study__lesson-popover {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    z-index: 40;
+    padding: 0.65rem 0.8rem;
+    background: $c-bg-box;
+    border: 1px solid $c-border;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: $c-font;
+  }
+
+  .study__lesson-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+    color: $c-font-clearer;
+  }
+
+  .study__lesson-popover-close {
+    @extend %flex-center-center;
+
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 3px;
+    color: $c-font-dim;
+    font-size: 0.85rem;
+
+    &:hover {
+      background: $c-bg-zebra2;
+      color: $c-font-clearer;
+    }
+  }
+
+  .study__lesson-popover-list {
+    margin: 0;
+    padding-inline-start: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    list-style: disc;
+
+    li {
+      margin: 0;
+    }
+  }
+
+  .study__rail-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .study__rail-tab {
+    @extend %flex-center-nowrap;
+
+    gap: 0.35rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: 3px;
+    font-size: 0.8rem;
+    color: $c-font-dim;
+    min-width: 0;
+    max-width: 13.5rem;
+
+    &:hover {
+      background: $c-bg-zebra;
+      color: $c-font-clear;
+    }
+
+    &.active {
+      background: $c-bg-low;
+      color: $c-font-clearer;
+      font-weight: 600;
+    }
+  }
+
+  .study__rail-tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .study__rail-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $c-good;
+    flex-shrink: 0;
+  }
+
+  .study__comment-rail-body {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0.55rem 0.7rem 0.6rem;
+    gap: 0.45rem;
+    overflow: hidden;
+
+    &.readonly {
+      overflow-y: auto;
+    }
+
+    .study__comments-other {
+      flex: 0 1 auto;
+      max-height: 45%;
+      overflow-y: auto;
+
+      .study__comment {
+        padding: 0.45rem 0.6rem;
+        margin-bottom: 0.4rem;
+        background: $c-bg-mid;
+        font-size: 0.84rem;
+      }
+    }
+
+    #comment-text,
+    #lesson-field-text {
+      flex: 1 1 0;
+      min-height: 3.5rem;
+      width: 100%;
+      resize: none;
+      padding: 0.5rem 0.6rem;
+      line-height: 1.45;
+      unicode-bidi: plaintext;
+    }
+
+    .study__message {
+      padding: 0.8rem 0.5rem;
+
+      &.subtle {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+        opacity: 0.8;
+      }
+    }
+  }
+
+  .study__lesson-field {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .study__lesson-field-hint {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    color: $c-font-dim;
+  }
+
+  .study__comment-rail-actions {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .study__clear-comment,
+  .study__lesson-action {
+    padding: 0.28rem 0.65rem;
+    font-size: 0.78rem;
+    text-transform: none;
+    white-space: nowrap;
+  }
+
+  .study__lesson-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: $c-font-clear;
+
+    &:hover {
+      color: $c-over;
+    }
+  }
+
+  .study__lesson-cue {
+    font-size: 0.76rem;
+    color: $c-font-dim;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Permanent underboard Analysis Graph panel (resizable & snap-to-collapse) */
+  .study__underboard-analysis {
+    @extend %box-neat;
+
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    background: $c-bg-box;
+    border-radius: $box-radius-size;
+    overflow: hidden;
+  }
+
+  .study__underboard-resize {
+    display: flex;
+    flex: 0 0 22px;
+
+    @include prevent-select;
+
+    &.snapping-collapse {
+      background: rgb(from $c-bad r g b / calc(alpha * 0.25));
+
+      hr {
+        background: $c-bad;
+        width: 48px;
+      }
+    }
+
+    .study__underboard-collapse {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 16px;
+      border-radius: 3px;
+      font-size: 0.72rem;
+      color: $c-font-dim;
+      cursor: pointer;
+
+      &:hover {
+        background: $c-bg-zebra2;
+        color: $c-font-clearer;
+      }
+    }
+  }
+
+  .study__underboard-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+
+    .study__server-eval {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    // Keep the graph usable when the game summary also needs vertical space.
+    &:has(> .analyse__round-training) {
+      overflow-y: auto;
+
+      .study__server-eval {
+        flex: 1 0 9rem;
+      }
+
+      .analyse__round-training {
+        flex: none;
+      }
+    }
+
+    .study__eval-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 0.65rem 1rem;
+    }
+
+    .study__eval-empty-readonly {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
+      padding: 0.75rem 1rem;
+      font-size: 0.82rem;
+      color: $c-font-dim;
+    }
+
+    .study__eval-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+      width: min(100%, 390px);
+      container-type: inline-size;
+
+      > .button {
+        @include metal-action-button;
+
+        aspect-ratio: 1;
+        overflow-wrap: anywhere;
+
+        svg {
+          width: 100%;
+          height: 100%;
+        }
+      }
+    }
+
+    /* Running progress state (when starting from empty graph) */
+    .study__eval-progress-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      flex: 1 1 0;
+      width: min(100%, 340px);
+      margin: auto;
+      padding: 0.85rem 1rem;
+    }
+
+    .study__eval-progress-card__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      font-size: 0.82rem;
+      color: $c-font-clear;
+    }
+
+    .study__eval-progress-card__pct {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: $c-font-dim;
+    }
+
+    .study__eval-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: color-mix(in oklab, $c-border 45%, transparent);
+      overflow: hidden;
+    }
+
+    .study__eval-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f06a2b, #38bdf8);
+      transition: width 0.2s ease;
+    }
+
+    .study__eval-cancel-btn {
+      padding: 0.28rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid $c-border;
+      background: $c-bg-low;
+      color: $c-font;
+      font-size: 0.78rem;
+      cursor: pointer;
+
+      &:hover {
+        background: $c-bg-zebra2;
+        color: $c-font-clearer;
+      }
+    }
+
+    /* Inline error strip */
+    .study__eval-error {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid color-mix(in oklab, $c-bad 45%, transparent);
+      background: color-mix(in oklab, $c-bad 12%, $c-bg-box);
+      color: $c-font-clearer;
+      font-size: 0.76rem;
+
+      &--compact {
+        border-radius: 0;
+        border-inline: none;
+        border-top: none;
+        justify-content: center;
+        padding: 0.22rem 0.65rem;
+      }
+    }
+
+    .study__eval-error-btn {
+      padding: 0.14rem 0.5rem;
+      border-radius: 5px;
+      border: 1px solid color-mix(in oklab, $c-primary 60%, transparent);
+      background: color-mix(in oklab, $c-primary 18%, transparent);
+      color: $c-font-clearer;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+
+      &.is-muted {
+        border-color: $c-border;
+        background: transparent;
+        color: $c-font-dim;
+      }
+    }
+
+    /* Populated interactive multi-branch graph panel */
+    .study__eval-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .study__eval-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.6rem;
+      padding: 0.26rem 0.6rem;
+      background: color-mix(in oklab, $c-bg-low 56%, $c-bg-box);
+      border-bottom: 1px solid color-mix(in oklab, $c-border 42%, transparent);
+    }
+
+    .study__eval-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 7px;
+      background: color-mix(in oklab, $c-bg-page 62%, $c-bg-low);
+      border: 1px solid color-mix(in oklab, $c-border 48%, transparent);
+    }
+
+    .study__eval-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 0.55rem;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: $c-font-dim;
+      font-size: 0.74rem;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      transition:
+        background 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+
+      &:hover:not(.active) {
+        color: $c-font-clear;
+      }
+
+      &.active {
+        background: $c-bg-box;
+        color: $c-font-clearer;
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+      }
+    }
+
+    .study__eval-toolbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .study__eval-reanalyze {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid color-mix(in oklab, $c-border 50%, transparent);
+      background: transparent;
+      transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        padding 0.18s ease;
+
+      &.is-open {
+        padding-inline-end: 3px;
+        border-color: color-mix(in oklab, $c-border 65%, transparent);
+        background: color-mix(in oklab, $c-bg-page 46%, transparent);
+      }
+    }
+
+    .study__eval-reanalyze__toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: $c-font-dim;
+      cursor: pointer;
+      flex: 0 0 auto;
+      transition:
+        background 0.12s ease,
+        color 0.12s ease;
+
+      .study-eval-mini-icon {
+        width: 13px;
+        height: 13px;
+        pointer-events: none;
+      }
+
+      &:hover,
+      &.is-active {
+        background: color-mix(in oklab, $c-primary 16%, $c-bg-box);
+        color: $c-font-clearer;
+      }
+    }
+
+    .study__eval-reanalyze__drawer {
+      display: grid;
+      grid-template-columns: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-columns 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.16s ease;
+    }
+
+    .study__eval-reanalyze.is-open .study__eval-reanalyze__drawer {
+      grid-template-columns: 1fr;
+      opacity: 1;
+    }
+
+    .study__eval-reanalyze__items {
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.16rem;
+      min-width: 0;
+    }
+
+    .study__eval-reanalyze__label {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding-inline: 0.25rem 0.32rem;
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1;
+      color: $c-font-dim;
+      white-space: nowrap;
+    }
+
+    .study__eval-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 0.44rem;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: $c-font;
+      font-size: 0.72rem;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        background 0.12s ease,
+        color 0.12s ease,
+        border-color 0.12s ease;
+
+      &:hover:not(:disabled) {
+        background: color-mix(in oklab, $c-primary 15%, $c-bg-box);
+        border-color: color-mix(in oklab, $c-primary 40%, transparent);
+        color: $c-font-clearer;
+      }
+
+      &:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
+      }
+
+      &.is-cancel {
+        border-color: color-mix(in oklab, $c-bad 45%, transparent);
+        color: $c-bad;
+
+        &:hover {
+          background: color-mix(in oklab, $c-bad 15%, transparent);
+        }
+      }
+    }
+
+    .study__eval-settings-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid color-mix(in oklab, $c-border 50%, transparent);
+      background: transparent;
+      color: $c-font-dim;
+      cursor: pointer;
+      transition:
+        background 0.12s ease,
+        color 0.12s ease,
+        border-color 0.12s ease;
+
+      .study-eval-icon {
+        width: 14px;
+        height: 14px;
+        pointer-events: none;
+      }
+
+      &:hover,
+      &.is-active {
+        background: color-mix(in oklab, $c-primary 16%, $c-bg-box);
+        border-color: color-mix(in oklab, $c-primary 50%, transparent);
+        color: $c-font-clearer;
+      }
+    }
+
+    .study__eval-inline-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.74rem;
+      color: $c-font-clear;
+    }
+
+    .study__eval-inline-bar {
+      width: 72px;
+      height: 5px;
+      border-radius: 999px;
+      background: color-mix(in oklab, $c-border 45%, transparent);
+      overflow: hidden;
+    }
+
+    .study__eval-inline-bar__fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f06a2b, #38bdf8);
+      transition: width 0.2s ease;
+    }
+
+    .study__eval-inline-text {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Interactive SVG canvas */
+    .study__eval-canvas {
+      position: relative;
+      flex: 1 1 0;
+      min-height: 4.8rem;
+      width: 100%;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .study-eval-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .study-eval-grid__guide {
+      stroke: color-mix(in oklab, $c-border 30%, transparent);
+      stroke-width: 1;
+    }
+
+    .study-eval-grid__zero {
+      stroke: color-mix(in oklab, $c-font-dim 44%, transparent);
+      stroke-width: 1;
+      stroke-dasharray: 4 4;
+    }
+
+    .study-eval-fork-ring {
+      stroke: $c-bg-box;
+      stroke-width: 1.5;
+    }
+
+    .study-eval-cursor__glow {
+      stroke: #ef4444;
+      stroke-width: 6;
+      stroke-opacity: 0.16;
+      pointer-events: none;
+    }
+
+    .study-eval-cursor__line {
+      stroke: #ef4444;
+      stroke-width: 1.65;
+      pointer-events: none;
+
+      &.is-dashed {
+        stroke-dasharray: 4 3;
+        stroke-opacity: 0.78;
+      }
+    }
+
+    .study-eval-preview__line {
+      stroke: color-mix(in oklab, $c-font-dim 35%, transparent);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      pointer-events: none;
+    }
+
+    .study-eval-preview__dot {
+      stroke: $c-bg-box;
+      stroke-width: 1.6;
+      pointer-events: none;
+    }
+
+    .study-eval-dot {
+      cursor: pointer;
+      outline: none;
+
+      .study-eval-dot__halo {
+        opacity: 0.22;
+        transition:
+          r 0.14s ease,
+          opacity 0.14s ease;
+        pointer-events: none;
+      }
+
+      .study-eval-dot__core {
+        stroke: $c-bg-box;
+        stroke-width: 1.8;
+        transition:
+          r 0.14s ease,
+          stroke-width 0.14s ease;
+        pointer-events: none;
+      }
+
+      .study-eval-dot__hit {
+        cursor: pointer;
+      }
+
+      &.is-active {
+        .study-eval-dot__halo {
+          opacity: 0.36;
+        }
+
+        .study-eval-dot__core {
+          stroke-width: 2;
+        }
+      }
+
+      &.is-hovered,
+      &:focus-visible {
+        .study-eval-dot__halo {
+          opacity: 0.58;
+        }
+
+        .study-eval-dot__core {
+          stroke: #fff;
+          stroke-width: 2.2;
+        }
+      }
+    }
+
+    .study-eval-tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 12;
+      pointer-events: none;
+      padding: 0.32rem 0.56rem;
+      border-radius: 8px;
+      border: 1px solid color-mix(in oklab, $c-border 78%, transparent);
+      background: color-mix(in oklab, $c-bg-box 92%, transparent);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 22px rgb(0 0 0 / 0.28);
+      white-space: nowrap;
+      transition: transform 0.06s ease-out;
+    }
+
+    .study-eval-tooltip__row {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      line-height: 1.25;
+    }
+
+    .study-eval-tooltip__swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      box-shadow: 0 0 6px rgb(0 0 0 / 0.25);
+    }
+
+    .study-eval-tooltip__move {
+      font-weight: 700;
+      color: $c-font-clearer;
+    }
+
+    .study-eval-tooltip__score {
+      margin-inline-start: auto;
+      padding: 0.06rem 0.34rem;
+      border-radius: 4px;
+      background: color-mix(in oklab, $c-bg-low 75%, transparent);
+      font-size: 0.73rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: $c-font-clear;
+    }
+
+    .study-eval-tooltip__meta {
+      margin-top: 0.14rem;
+      padding-inline-start: 0.9rem;
+      font-size: 0.69rem;
+      color: $c-font-dim;
+    }
+
+    /* Legacy chart fallback (relays/embeds) */
+    .study__analysis-chart {
+      flex: 1 1 0;
+      min-height: 3.6rem;
+      height: auto;
+    }
+
+    .study__message {
+      padding: 0.2rem 0.5rem 0.3rem;
+      font-size: 0.8rem;
+
+      p {
+        margin: 0.1rem 0 0.35rem;
+      }
+
+      .button {
+        padding: 0.45em 1em;
+        font-size: 0.85em;
+      }
+    }
+  }
+
+  .study__underboard-restore {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    height: 24px;
+    margin-top: auto;
+    border-radius: 4px 4px 0 0;
+    border: $border;
+    border-bottom: none;
+    background: $c-bg-box;
+    color: $c-font-dim;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+
+    &:hover {
+      background: $c-bg-zebra2;
+      color: $c-font-clearer;
+    }
+  }
+
+  @include mq-is-col1 {
+    .analyse__moves {
+      order: 0;
+      flex: 0 0 auto;
+      max-height: 45dvh;
+      overflow-y: auto;
+    }
+
+    .study__tools-bottom {
+      height: var(--study-comment-height, 12rem);
+    }
+
+    .study__underboard-analysis {
+      height: var(--study-underboard-height, 11.5rem);
+    }
+  }
+
+  /* Desktop & Mid-Width Shared Non-Scrolling Layout */
+  @include mq-at-least-col2 {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    align-items: stretch;
+    justify-content: center;
+    grid-template-rows: auto auto auto 1fr;
+
+    .analyse__board {
+      align-self: start;
+    }
+
+    &:has(> .xiangqi-eval) {
+      ---analysis-gauge-width: 2.35rem;
+    }
+
+    > .xiangqi-eval {
+      width: calc(100% - 0.35rem);
+      margin-inline-end: 0.35rem;
+    }
+
+    .study__right-rail {
+      position: relative;
+      height: 100%;
+      overflow: visible;
+      padding-bottom: 0.35rem;
+    }
+
+    .study__rail-width-resize {
+      @include transition;
+      @include prevent-select;
+
+      display: flex;
+      position: absolute;
+      top: 0;
+      bottom: 0.35rem;
+      left: calc(-1 * #{$analyse-block-gap});
+      width: $analyse-block-gap;
+      z-index: 25;
+      align-items: center;
+      justify-content: center;
+      cursor: col-resize;
+      touch-action: none;
+
+      &::after {
+        @include transition;
+
+        content: '';
+        width: 1px;
+        height: 14px;
+        background: $c-border;
+        pointer-events: none;
+      }
+
+      &:hover {
+        background: rgb(from $c-primary r g b / calc(alpha * 0.3));
+      }
+
+      &.dragging {
+        background: rgb(from $c-primary r g b / calc(alpha * 0.2));
+      }
+
+      &:hover::after,
+      &.dragging::after {
+        background: $c-font;
+        height: 40px;
+      }
+    }
+
+    .analyse__tools {
+      flex: 1 1 0;
+      min-height: 14rem;
+      height: auto;
+      overflow: visible;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+
+      > .analyse__engine:first-child {
+        position: relative;
+        z-index: 15;
+        border-radius: $box-radius-size $box-radius-size 0 0;
+        overflow: visible;
+
+        .xiangqi-engine,
+        .xiangqi-engine__summary {
+          border-radius: $box-radius-size $box-radius-size 0 0;
+        }
+      }
+
+      > .study__moves-toolbar:first-child {
+        border-radius: $box-radius-size $box-radius-size 0 0;
+        overflow: hidden;
+      }
+
+      .analyse__moves {
+        background: $c-bg-box;
+        border-radius: 0;
+        box-shadow: none;
+
+        &:first-child {
+          border-radius: $box-radius-size $box-radius-size 0 0;
+        }
+      }
+
+      > .explorer-box {
+        border-radius: 0;
+        overflow: hidden;
+      }
+    }
+
+    .analyse__controls {
+      position: relative;
+      flex: 0 0 auto;
+      margin-top: 0;
+      border: none;
+      border-top: 1px solid color-mix(in oklab, $c-border 45%, transparent);
+      border-radius: 0 0 $box-radius-size $box-radius-size;
+      background: $c-bg-box;
+      box-shadow:
+        0 2px 2px 0 rgb(0 0 0 / 0.14),
+        0 3px 1px -2px rgb(0 0 0 / 0.2);
+      overflow: visible;
+
+      > .fbt:first-of-type {
+        border-end-start-radius: $box-radius-size;
+      }
+
+      > .fbt:last-of-type {
+        border-end-end-radius: $box-radius-size;
+      }
+
+      .fbt + .fbt {
+        border-inline-start: 1px solid color-mix(in oklab, $c-border 35%, transparent);
+      }
+    }
+
+    .study__right-resize {
+      display: flex;
+      flex: 0 0 22px;
+    }
+
+    .study__tools-bottom {
+      flex: 0 0 var(--study-comment-height, 225px);
+      min-height: 120px;
+      border-radius: $box-radius-size;
+      background: $c-bg-box;
+      overflow: hidden;
+    }
+
+    .study__comments-rail {
+      flex: 1 1 0;
+      min-height: 100px;
+      margin-top: 0;
+      border-radius: 0;
+      border: none;
+    }
+
+    .study__right-rail--gamebook {
+      .gamebook {
+        flex: 1 1 0;
+        min-height: 0;
+      }
+    }
+
+    .analyse__underboard {
+      margin-top: 0.45rem;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 0.3rem;
+
+      &:has(> .study__underboard-resize) {
+        margin-top: 0;
+      }
+    }
+
+    &.has-players .analyse__underboard {
+      margin-top: 1.95rem;
+    }
+  }
+
+  /* Mid-width (2-column non-scrollable + slide-over left sidebar drawer) */
+  @media (min-width: at-least($small)) and (max-width: at-most($x-large)) {
+    grid-template-columns:
+      var(---analysis-gauge-width, 0) var(---col2-uniboard-width) $analyse-block-gap
+      var(--study-right-width, #{$study-right-default-width});
+    grid-template-areas:
+      'pinned  pinned  . right'
+      'gauge   board   . right'
+      'kb-move kb-move . right'
+      'under   under   . right';
+
+    .study__moves-toolbar .study__drawer-toggle {
+      display: inline-flex;
+    }
+
+    .study__moves-toolbar--play {
+      display: flex;
+    }
+
+    .study__side-actions .study__drawer-close {
+      display: grid;
+    }
+
+    .analyse__side {
+      position: fixed;
+      top: $site-header-outer-height;
+      bottom: 0;
+      left: 0;
+      align-self: stretch;
+      height: calc(100dvh - #{$site-header-outer-height});
+      width: min(320px, 86vw);
+      margin: 0;
+      z-index: 106;
+      background: $c-bg-page;
+      padding: 0.4rem;
+      box-shadow: 4px 0 24px rgb(0 0 0 / 0.55);
+      visibility: hidden;
+      transform: translateX(-105%);
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      .study__side {
+        flex: 1 1 0;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .study__chapters,
+      .study__members {
+        flex: 0 1 auto;
+        min-height: 4.5rem;
+        overflow-y: auto;
+      }
+
+      .mchat {
+        flex: 1 1 0;
+        min-height: 4rem;
+        display: flex;
+        flex-direction: column;
+
+        &__messages {
+          flex: 1 1 0;
+          min-height: 0;
+        }
+      }
+
+      .chat__members {
+        flex: 0 0 auto;
+        height: auto;
+        margin-top: 0.35rem;
+      }
+    }
+
+    &.study-drawer-open {
+      .study__drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: $site-header-outer-height 0 0 0;
+        background: rgb(0 0 0 / 0.45);
+        z-index: 105;
+      }
+
+      .analyse__side {
+        visibility: visible;
+        transform: translateX(0);
+      }
+    }
+  }
+
+  /* Desktop (3-column non-scrollable) */
+  @include mq-at-least-col3 {
+    grid-template-columns:
+      var(--study-left-width, #{$study-left-default-width}) $analyse-block-gap
+      var(---analysis-gauge-width, 0) var(---col3-uniboard-width) $analyse-block-gap
+      var(--study-right-width, #{$study-right-default-width});
+    grid-template-rows: auto auto auto 1fr;
+    grid-template-areas:
+      'side . pinned  pinned  . right'
+      'side . gauge   board   . right'
+      'side . kb-move kb-move . right'
+      'side . under   under   . right';
+
+    .study__moves-toolbar--drawer-only {
+      display: none;
+    }
+
+    .study__side-actions .study__side-divider {
+      display: block;
+    }
+
+    .study__side-actions .study__side-collapse {
+      display: inline-flex;
+    }
+
+    &.study-left-collapsed {
+      grid-template-columns:
+        0 0 var(---analysis-gauge-width, 0) var(---col3-uniboard-width) $analyse-block-gap
+        var(--study-right-width, #{$study-right-default-width});
+
+      .analyse__side {
+        display: none;
+      }
+
+      .study__side-restore {
+        display: flex;
+        position: fixed;
+        top: calc(#{$site-header-outer-height} + 10px);
+        left: 0;
+        z-index: 40;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 44px;
+        border: $border;
+        border-left: none;
+        border-radius: 0 6px 6px 0;
+        background: $c-bg-box;
+        color: $c-font;
+        font-size: 0.95rem;
+        box-shadow: 2px 2px 10px rgb(0 0 0 / 0.3);
+        cursor: pointer;
+        transition:
+          width 0.12s ease,
+          background 0.12s ease,
+          color 0.12s ease;
+
+        &:hover {
+          width: 30px;
+          background: $c-primary;
+          border-color: $c-primary;
+          color: $c-over;
+        }
+      }
+    }
+
+    .analyse__side {
+      position: relative;
+      align-self: stretch;
+      justify-content: stretch;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      margin-top: 0;
+      padding-bottom: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+
+      .study__side-width-resize {
+        @include transition;
+        @include prevent-select;
+
+        display: flex;
+        position: absolute;
+        top: 0;
+        bottom: 0.35rem;
+        right: calc(-1 * #{$analyse-block-gap});
+        width: $analyse-block-gap;
+        z-index: 25;
+        align-items: center;
+        justify-content: center;
+        cursor: col-resize;
+        touch-action: none;
+
+        &::after {
+          @include transition;
+
+          content: '';
+          width: 1px;
+          height: 14px;
+          background: $c-border;
+          pointer-events: none;
+        }
+
+        &:hover {
+          background: rgb(from $c-primary r g b / calc(alpha * 0.3));
+        }
+
+        &.dragging {
+          background: rgb(from $c-primary r g b / calc(alpha * 0.2));
+        }
+
+        &:hover::after,
+        &.dragging::after {
+          background: $c-font;
+          height: 40px;
+        }
+
+        &.snapping-collapse {
+          background: rgb(from $c-bad r g b / calc(alpha * 0.25));
+
+          &::after {
+            background: $c-bad;
+            height: 48px;
+          }
+        }
+      }
+
+      .study__side {
+        flex: 1 1 0;
+        width: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .study__chapters,
+      .study__members {
+        flex: 0 1 auto;
+        min-height: 4.5rem;
+        overflow-y: auto;
+      }
+
+      .mchat {
+        flex: 1 1 0;
+        min-height: 4rem;
+        display: flex;
+        flex-direction: column;
+
+        &__messages {
+          flex: 1 1 0;
+          min-height: 0;
+        }
+      }
+
+      .chat__members {
+        flex: 0 0 auto;
+        height: auto;
+        margin-top: 0.35rem;
+      }
+    }
+  }
+
+  /* Standalone & Game Replay left-rail cards and scrollable body */
+  .study__side-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+
+    > .study__metadata {
+      border-radius: $box-radius-size;
+      flex: 0 0 auto;
+
+      h2 {
+        font-size: 0.92rem;
+        padding: 0 0.7rem;
+
+        .name {
+          padding: 0.42rem 0;
+        }
+      }
+    }
+  }
+
+  .analyse__side:has(.mchat) .study__side-scroll {
+    flex: 0 1 auto;
+    max-height: 56%;
+  }
+
+  .workspace-side-card {
+    @extend %box-neat;
+
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.6rem 0.7rem;
+    background: $c-bg-box;
+    border-radius: $box-radius-size;
+  }
+
+  .workspace-variant-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+
+    .variant-picker,
+    .variant-picker__button {
+      width: 100%;
+    }
+  }
+
+  .workspace-field-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $c-font-dim;
+  }
+
+  .workspace-janggi-points {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.32rem 0.5rem;
+    border-radius: 4px;
+    background: $c-bg-low;
+    font-size: 0.82rem;
+
+    .workspace-janggi-point {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+
+      .label {
+        color: $c-font-dim;
+      }
+    }
+  }
+
+  .workspace-jieqi-captures {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .workspace-side-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+
+    .button {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 0.36rem 0.55rem;
+      font-size: 0.8rem;
+      background: $c-bg-low;
+      border-radius: 4px;
+
+      &:hover:not(:disabled) {
+        background: $c-bg-zebra2;
+        color: $c-font-clearer;
+      }
+    }
+  }
+
+  .workspace-pgn-card {
+    gap: 0.65rem;
+  }
+
+  .workspace-pgn-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    input.form-control,
+    textarea.form-control {
+      width: 100%;
+      min-width: 0;
+      padding: 0.36rem 0.5rem;
+      border: 1px solid color-mix(in oklab, $c-border 75%, transparent);
+      border-radius: 4px;
+      background: $c-bg-input;
+      color: $c-font-clear;
+      font-family: monospace;
+      font-size: 0.78rem;
+      line-height: 1.38;
+
+      &.is-error {
+        border-color: $c-bad;
+      }
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 4rem;
+    }
+  }
+
+  .workspace-inline-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .workspace-mini-btn {
+    @extend %flex-center-center;
+
+    width: 1.55rem;
+    height: 1.55rem;
+    padding: 0;
+    border-radius: 4px;
+    color: $c-font-dim;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+
+    &:hover {
+      background: $c-bg-zebra2;
+      color: $c-font-clearer;
+    }
+  }
+
+  .workspace-field-error {
+    margin: 0;
+    font-size: 0.78rem;
+    color: $c-bad;
+  }
+
+  .workspace-game-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    .game__meta {
+      margin: 0;
+      border-radius: $box-radius-size;
+    }
+  }
+
+  .workspace-server-eval-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    padding: 0.2rem 0.5rem 0;
+    font-size: 0.78rem;
+    color: $c-font-dim;
+
+    .spinner {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    .button {
+      padding: 0.22rem 0.55rem;
+      font-size: 0.76rem;
+    }
+  }
+}
+
+/* Study pop-up modals (PGN Tags, Share/Export, Glyphs, Inline Title) */
+.dialog-content.study-modal {
+  min-width: min(520px, 90vw);
+
+  h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  &--tags {
+    padding: 0;
+
+    .study__metadata {
+      box-shadow: none;
+      border-radius: 0;
+    }
+  }
+
+  &--glyphs {
+    min-width: min(580px, 92vw);
+  }
+
+  &--inline-title {
+    min-width: min(440px, 90vw);
+  }
+
+  .study-modal__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+
+  .study-modal__footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
+  }
+}
+
+@include mq-is-col1 {
+  html:has(main.is-standalone),
+  body:has(main.is-standalone) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  #main-wrap:has(main.is-standalone) {
+    height: calc(100dvh - #{$site-header-outer-height});
+    margin-bottom: 0;
+    padding-bottom: 0;
+    min-height: 0;
+  }
+
+  .analyse.is-standalone {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'board' 'panels';
+
+    .workspace-panels {
+      grid-area: panels;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      gap: $block-gap;
+
+      > * {
+        flex: none;
+      }
+    }
+  }
+}

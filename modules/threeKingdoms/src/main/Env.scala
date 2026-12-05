@@ -9,13 +9,11 @@ final class Env(
     cacheApi: lila.memo.CacheApi,
     users: lila.user.UserApi,
     userRepo: lila.user.UserRepo,
+    variantStats: lila.user.VariantStatsApi,
     lightUser: lila.core.LightUser.GetterSyncFallback,
     relations: lila.core.relation.RelationApi,
     granter: lila.challenge.ChallengeGranter,
-    notifyApi: lila.notify.NotifyApi,
-    hasCurrentPlayban: lila.core.playban.HasCurrentPlayban,
-    mayPlayRatedFriend: lila.core.pool.MayPlayRatedFriend,
-    participation: lila.core.pool.PoolParticipation
+    notifyApi: lila.notify.NotifyApi
 )(using Executor, Scheduler):
   val repo = GameRepo(db(CollName("three_kingdoms_game")))
   val cached = wire[Cached]
@@ -24,7 +22,6 @@ final class Env(
   val maker = wire[GameMaker]
   private val accounting = wire[GameAccounting]
   val api = wire[GameApi]
-  val pool = wire[PoolApi]
   val challenges =
     ChallengeApi(
       db(CollName("three_kingdoms_challenge")),
@@ -32,10 +29,7 @@ final class Env(
       users,
       granter,
       relations,
-      notifyApi,
-      mayPlayRatedFriend,
-      repo,
-      participation
+      notifyApi
     )
   private var sweeping = false
   summon[Scheduler].scheduleWithFixedDelay(3.seconds, 1.second): () =>

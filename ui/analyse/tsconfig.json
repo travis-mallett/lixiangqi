@@ -6,7 +6,7 @@
   },
   "references": [
     {
-      "path": "../xiangqi/tsconfig.json"
+      "path": "../board/tsconfig.json"
     },
     {
       "path": "../bits/tsconfig.json"

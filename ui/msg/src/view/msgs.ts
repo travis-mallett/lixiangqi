@@ -1,7 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
-import { alert, confirm, bind } from 'lib/view';
-import { json as xhrJson, form as xhrForm } from 'lib/xhr';
+import { bind } from 'lib/view';
 
 import { boardMessageText } from '../boardContent';
 import type MsgCtrl from '../ctrl';
@@ -9,11 +8,12 @@ import type { Convo, Msg } from '../interfaces';
 import { messageAttachments, messageLinkPreview } from './attachments';
 import { messageBoard } from './boards';
 import { renderCard } from './cards';
-import { userIcon } from './contact';
-import { enhance, isMoreThanText, expandLpvs } from './enhance';
+import { authorAvatar, authorName } from './contact';
+import { expandLpvs } from './enhance';
 import { glyph } from './icons';
 import { playerName } from './identity';
-import { toolbar, showMenu, showDetails, showForward } from './messageActions';
+import { toolbar, showMenu, showDetails, showForward, showOriginal } from './messageActions';
+import { renderText } from './messageText';
 import { scroller } from './scroller';
 import { messageTimeline, messageTime } from './timeline';
 import { welcomeRow } from './welcomeRow';
@@ -53,6 +53,9 @@ export default function renderMsgs(ctrl: MsgCtrl, convo: Convo): VNode {
             )
           : null,
         ...messageTimeline(results ? (ctrl.mailbox.history ?? []) : convo.msgs, msg => renderMsg(ctrl, msg)),
+        results && ctrl.mailbox.history?.length === 0
+          ? h('p.msg-empty', { attrs: { role: 'status' } }, i18n.inbox.noResults)
+          : null,
         ctrl.typing
           ? h(
               'div.msg-typing',
@@ -70,10 +73,13 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
   const boards = msg.deleted ? undefined : msg.card?.boards;
   const text = boardMessageText(msg.text, boards);
   const mine = msg.user === ctrl.data.me.id;
+  const trackRead = (el: Element) =>
+    ctrl.readVisibility.watch(el, !mine && !msg.readAt && !msg.pending && !msg.deleted ? msg : undefined);
   const author = mine
     ? ctrl.data.me
     : (ctrl.data.convo?.members?.find(u => u.id === msg.user) ?? ctrl.data.convo?.user);
-  const sender = ctrl.data.names[msg.user] ?? (author?.id === msg.user ? author.name : msg.user);
+  const user = author?.id === msg.user ? author : { id: msg.user, name: msg.user, online: false };
+  const sender = ctrl.data.names[msg.user] ?? user.name;
   const status =
     msg.pending === 'failed'
       ? i18n.inbox.failed
@@ -98,6 +104,11 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
       key: msg.id,
       class: { mine, their: !mine, selected: ctrl.selected.has(msg.id) },
       attrs: { 'data-message-id': msg.id, tabindex: 0 },
+      hook: {
+        insert: v => trackRead(v.elm as Element),
+        postpatch: (_, v) => trackRead(v.elm as Element),
+        destroy: v => ctrl.readVisibility.remove(v.elm as Element),
+      },
       on: {
         contextmenu: e => {
           e.preventDefault();
@@ -118,8 +129,11 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
           const press = presses.get(e.currentTarget!);
           if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) cancelPress(e);
         },
-        click: () => {
-          if (ctrl.mailbox.selecting || ctrl.selected.size) ctrl.toggleSelect(msg.id);
+        click: e => {
+          if (ctrl.mailbox.selecting || ctrl.selected.size) {
+            e.preventDefault();
+            ctrl.toggleSelect(msg);
+          }
         },
         keydown: (e: KeyboardEvent) => {
           if (e.key === 'F10' && e.shiftKey) {
@@ -133,17 +147,13 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
       ctrl.mailbox.selecting || ctrl.selected.size
         ? h('input.msg-select', {
             attrs: { type: 'checkbox', checked: ctrl.selected.has(msg.id), 'aria-label': i18n.inbox.select },
-            on: { click: e => e.stopPropagation(), change: () => ctrl.toggleSelect(msg.id) },
+            on: { click: e => e.stopPropagation(), change: () => ctrl.toggleSelect(msg) },
           })
         : null,
-      !mine && ctrl.data.convo?.user.group
-        ? userIcon(
-            author?.id === msg.user ? author : { id: msg.user, name: msg.user, online: false },
-            'msg-author-avatar',
-          )
-        : undefined,
+      !mine && ctrl.data.convo?.user.group ? authorAvatar(user) : undefined,
       h('div.msg-bubble-wrap', [
         h('div.msg-bubble', { class: { deleted: !!msg.deleted } }, [
+          !mine && ctrl.data.convo?.user.group ? authorName(user, ctrl.data.names[msg.user]) : undefined,
           msg.forwarded && !msg.deleted
             ? h('small.msg-forwarded', [glyph('forward'), i18n.inbox.forwarded])
             : null,
@@ -152,10 +162,7 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
                 'button.msg-quote',
                 {
                   on: {
-                    click: () =>
-                      document
-                        .querySelector<HTMLElement>(`[data-message-id="${CSS.escape(msg.reply!.id)}"]`)
-                        ?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+                    click: () => void showOriginal(ctrl, msg.reply!.id),
                   },
                 },
                 [
@@ -167,15 +174,12 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
           !msg.deleted && (msg.card?.preview || (!msg.pending && msg.attachments?.length))
             ? renderMedia()
             : null,
-          h('div.msg-body', [
-            !mine && ctrl.data.convo?.user.group
-              ? h('strong.msg-author', [playerName(msg.user, ctrl.data.names[msg.user])])
-              : undefined,
+          h('div.msg-body', { class: { 'has-board': !!boards?.length } }, [
             renderCard(ctrl, msg),
             msg.deleted
               ? h('t', i18n.inbox.deleted)
               : text && !msg.card?.poll && !msg.card?.contact
-                ? renderText(text)
+                ? renderText(text, !ctrl.data.convo?.user.group)
                 : null,
             ...(boards?.map((board, index) => messageBoard(board, msg.id + '-' + index)) ?? []),
             h('div.msg-meta', [
@@ -246,37 +250,9 @@ function renderMsg(ctrl: MsgCtrl, msg: Msg) {
   );
 }
 
-const renderText = (text: string) =>
-  isMoreThanText(text) || text.includes('.')
-    ? h('t', {
-        key: text,
-        hook: {
-          create(_, vnode: VNode) {
-            const el = vnode.elm as HTMLElement;
-            el.innerHTML = enhance(text);
-            el.querySelectorAll('img').forEach(c =>
-              c.addEventListener('load', scroller.auto, { once: true }),
-            );
-            $('form.unsub', el).on('submit', function (this: HTMLFormElement) {
-              teamUnsub(this);
-              return false;
-            });
-          },
-        },
-      })
-    : h('t', text);
-
 const setupMsgs = (insert: boolean) => (vnode: VNode) => {
   const el = vnode.elm as HTMLElement;
   if (insert) scroller.init(el);
   expandLpvs(el);
   scroller.toMarker() || scroller.auto();
-};
-
-const teamUnsub = async (form: HTMLFormElement) => {
-  if (await confirm('Unsubscribe?'))
-    xhrJson(form.action, {
-      method: 'post',
-      body: xhrForm({ subscribe: false }),
-    }).then(() => alert('Done!'));
 };

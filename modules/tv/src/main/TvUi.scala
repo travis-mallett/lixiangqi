@@ -22,9 +22,12 @@ final class TvUi(helpers: lila.ui.Helpers)(
         case Tv.Channel.Xiangqi => trans.site.xiangqi.txt()
         case Tv.Channel.Jieqi => trans.site.jieqi.txt()
         case Tv.Channel.Banqi => trans.site.banqi.txt()
+        case Tv.Channel.Janggi => trans.site.janggi.txt()
+        case Tv.Channel.Jungle => trans.site.jungleChess.txt()
         case Tv.Channel.Manchu => trans.site.manchu.txt()
         case Tv.Channel.MiniXiangqi => trans.site.miniXiangqi.txt()
         case Tv.Channel.ThreeKingdoms => trans.site.threeKingdoms.txt()
+        case Tv.Channel.OtherVariants => trans.site.otherVariants.txt()
         case Tv.Channel.Computer => trans.site.computer.txt()
         case _ => channel.name
 
@@ -40,7 +43,7 @@ final class TvUi(helpers: lila.ui.Helpers)(
       .js(PageModule("round", Json.obj("data" -> data)))
       .css("bits.tv.single")
       .graph(
-        title = s"Watch the best ${channel.name.toLowerCase} games of lixiangqi.org",
+        title = s"Watch the best ${channel.name.toLowerCase} games of lixiangqi",
         description =
           s"Sit back, relax, and watch the best ${channel.name.toLowerCase} Lixiangqi players compete on Lixiangqi TV",
         url = routeUrl(routes.Tv.onChannel(channel.key))
@@ -142,7 +145,13 @@ final class TvUi(helpers: lila.ui.Helpers)(
           div(cls := "game__meta__players"):
             game.players.mapList: p =>
               div(cls := s"player color-icon is ${p.color.name} text"):
-                playerLink(p, withOnline = false, withDiff = true, withBerserk = true, banqi = game.isBanqi)
+                playerLink(
+                  p,
+                  withOnline = false,
+                  withDiff = true,
+                  withBerserk = true,
+                  variant = game.nativeVariant
+                )
         ),
         game.tournamentId.map: tourId =>
           st.section(cls := "game__tournament-link"):
@@ -157,7 +166,12 @@ final class TvUi(helpers: lila.ui.Helpers)(
             cls := List(
               "tv-channel" -> true,
               c.key -> true,
-              "active" -> (c == channel)
+              "active" -> (c == channel || (c == Tv.Channel.OtherVariants && Set(
+                Tv.Channel.Manchu,
+                Tv.Channel.Janggi,
+                Tv.Channel.Jungle,
+                Tv.Channel.ThreeKingdoms
+              ).contains(channel)))
             )
           ):
             span(dataIcon := c.icon):

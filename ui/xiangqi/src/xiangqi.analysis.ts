@@ -1,14 +1,7 @@
-import type { AnalysisVariant } from './analysisVariant';
-import type { AnalysisBootstrap } from './analysisXiangqi';
+import type { BoardPreferences } from 'lib/board';
 
-export default async function init(
-  bootstrap: Omit<AnalysisBootstrap, 'variant'> & { variant?: AnalysisVariant } = {},
-): Promise<void> {
-  if (bootstrap.variant === 'threeKingdoms') {
-    const { initThreeKingdomsAnalysis } = await import('./analysisThreeKingdoms');
-    await initThreeKingdomsAnalysis(bootstrap);
-  } else {
-    const { default: initXiangqi } = await import('./analysisXiangqi');
-    initXiangqi({ ...bootstrap, variant: bootstrap.variant });
-  }
+import { initThreeKingdomsAnalysis } from './analysisThreeKingdoms';
+
+export default async function init(preferences: BoardPreferences = {}): Promise<void> {
+  await initThreeKingdomsAnalysis(preferences);
 }

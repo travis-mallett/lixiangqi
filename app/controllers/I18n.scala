@@ -28,6 +28,7 @@ final class I18n(env: Env) extends LilaController(env):
   // Only the language-selection action changes the selected edition. Explicit
   // article URLs still render their own language on ordinary requests.
   private val articlePath = """^/@/[^/]+/blog/[^/]+/(\w{8})(?:/[^/]+)?$""".r
+  private val languagePath = """^/([a-z]{2,3})(/[a-z][^\\]*)?$""".r
 
   private def returnTo(language: String)(using Context): Fu[String] =
     val pageUrl = lila.common.HTTPRequest
@@ -43,7 +44,8 @@ final class I18n(env: Env) extends LilaController(env):
       .flatMap(uri => Option(uri.getRawPath))
       .filter(p => p.startsWith("/") && !p.startsWith("//"))
       .getOrElse("/")
-    val target = path + pageUrl.flatMap(uri => Option(uri.getRawQuery)).fold("")("?" + _)
+    val query = pageUrl.flatMap(uri => Option(uri.getRawQuery)).fold("")("?" + _)
+    val target = path + query
     path match
       case articlePath(id) =>
         env.ublog.api
@@ -52,4 +54,10 @@ final class I18n(env: Env) extends LilaController(env):
             _.filter(_.canView).fold(target)(post =>
               UblogTranslation.urlOf(post, UblogTranslation.preferred(post, language)).url
             )
+      case languagePath(prefix, suffix) if lila.i18n.LangPicker.byStr(prefix).isDefined =>
+        // The explicit old language would override the preference saved by this form.
+        val next = Option(suffix).getOrElse("/") match
+          case "/blog/community" => s"/${language.takeWhile(_ != '-')}/blog/community"
+          case unprefixed => unprefixed
+        fuccess(next + query)
       case _ => fuccess(target)

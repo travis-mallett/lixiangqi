@@ -168,7 +168,7 @@ object GameExt:
         loadClockHistory = _ => newClockHistory,
         status =
           if !game.state.ended then g.status
-          else if (game.isBanqi && game.state.gameResult.winner.isDefined) || game.state.termination
+          else if ((game.isBanqi || (game.variant == lila.xiangqi.GameVariant.Janggi && !game.state.mate) || game.variant == lila.xiangqi.GameVariant.Jungle) && game.state.gameResult.winner.isDefined) || game.state.termination
               .contains("forced-variation")
           then Status.VariantEnd
           else if game.state.gameResult.winner.isDefined then Status.Mate

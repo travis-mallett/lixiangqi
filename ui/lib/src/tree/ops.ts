@@ -1,7 +1,7 @@
 // no side effects allowed due to re-export by index.ts
 
 import * as pathOps from './path';
-import type { TreeNodeBase, TreeNodeLite, TreePath } from './types';
+import type { ServerEval, TreeNodeBase, TreeNodeLite, TreePath } from './types';
 
 export const mainlineChild = <T extends TreeNodeBase>(node: T): T | undefined =>
   node.children?.find(child => !child.forceVariation) as T | undefined;
@@ -85,15 +85,35 @@ export function countChildrenAndComments<T extends TreeNodeBase>(
 export function merge(n1: TreeNodeLite, n2: TreeNodeLite): void {
   if (n2.eval) n1.eval = n2.eval;
   if (n2.glyphs) n1.glyphs = n2.glyphs;
+  if (n2.shapes) n1.shapes = n2.shapes;
+  if (n2.forceVariation !== undefined) n1.forceVariation = n2.forceVariation;
+  if (n2.metadata) n1.metadata = { ...n1.metadata, ...n2.metadata };
   n2.comments?.forEach(c => {
     if (!n1.comments) n1.comments = [c];
-    else if (!n1.comments.some(d => d.text === c.text)) n1.comments.push(c);
+    else {
+      const byId = c.id ? n1.comments.findIndex(d => d.id === c.id) : -1;
+      if (byId >= 0) n1.comments[byId] = c;
+      else n1.comments.push(c);
+    }
   });
   n2.children?.forEach(c => {
     const existing = childById(n1, c.id);
     if (existing) merge(existing, c);
     else n1.children.push(c);
   });
+}
+
+// Add missing branches without replacing the target's annotations or move order.
+export function mergeBranches(
+  target: TreeNodeLite,
+  local: TreeNodeLite,
+  include?: (child: TreeNodeLite) => boolean,
+): void {
+  for (const child of local.children) {
+    const existing = childById(target, child.id);
+    if (existing) mergeBranches(existing, child, include);
+    else if (!include || include(child)) target.children.push(child);
+  }
 }
 
 export const hasBranching = (node: TreeNodeLite, maxDepth: number): boolean =>
@@ -120,13 +140,17 @@ export function contains<T extends TreeNodeBase>(container: T, descendant: T): b
 }
 
 // for serialization
-export function structuredCloneLite(node: TreeNodeBase): TreeNodeLite {
+export function structuredCloneLite(
+  node: TreeNodeBase,
+  storedEvaluation?: (score: ServerEval) => ServerEval | undefined,
+): TreeNodeLite {
   return Object.fromEntries(
     Object.entries(node)
       .filter(([key, v]) => key !== 'path' && typeof v !== 'function')
       .map(([k, v]) => {
-        if (k === 'children') return [k, v.map(structuredCloneLite)];
-        return [k, structuredClone(v)];
+        if (k === 'children')
+          return [k, v.map((child: TreeNodeBase) => structuredCloneLite(child, storedEvaluation))];
+        return [k, structuredClone(k === 'eval' && storedEvaluation && v ? storedEvaluation(v) : v)];
       }),
   ) as TreeNodeLite;
 }

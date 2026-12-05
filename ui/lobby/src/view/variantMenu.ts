@@ -5,18 +5,19 @@ import { bind, hl } from 'lib/view';
 import type LobbyController from '../ctrl';
 import { occupancy } from './occupancy';
 
-export type LobbyVariant = 'banqi' | 'jieqi' | 'minixiangqi' | 'manchu' | 'threeKingdoms';
+export type LobbyVariant = 'banqi' | 'jieqi' | 'minixiangqi';
 
-export const ratedVariantDisabled = (ctrl: LobbyController) =>
+export const ratedVariantDisabled = (ctrl: LobbyController, variant: LobbyVariant) =>
   !!(
     ctrl.me?.isBot ||
     ctrl.playban ||
     ctrl.hasOngoingRealTimeGame(true) ||
-    ctrl.opts.hasUnreadLichessMessage
+    ctrl.opts.hasUnreadLichessMessage ||
+    (ctrl.hasPoolSeeking() && !ctrl.isPoolSeeking(ctrl.variantPool(variant).id))
   );
 
 export function playVariant(ctrl: LobbyController, variant: LobbyVariant, action: 'rated' | 'ai' | 'friend') {
-  if (action === 'rated') ctrl.openHomepagePool(ctrl.variantPool(variant));
+  if (action === 'rated') ctrl.toggleRatedOffer(ctrl.variantPool(variant));
   else {
     ctrl.setupCtrl.openModal(action, { variant });
     ctrl.redraw();
@@ -29,9 +30,7 @@ export default function variantMenu(
   navigate: (action: () => void) => void,
 ) {
   const pool = ctrl.variantPool(variant);
-  const kingdoms = variant === 'threeKingdoms';
   const mini = variant === 'minixiangqi';
-  const manchu = variant === 'manchu';
   const play = (action: 'rated' | 'ai' | 'friend') => navigate(() => playVariant(ctrl, variant, action));
   const content = (icon: string, label: string, detail?: string, count?: number) => [
     hl('span.lobby__variant-menu-icon', { attrs: { 'data-icon': icon, 'aria-hidden': 'true' } }),
@@ -53,28 +52,16 @@ export default function variantMenu(
     hl('header.lobby__variant-menu-heading', [
       hl(
         'h2#variant-menu-title',
-        manchu
-          ? i18n.site.manchuTitle
-          : kingdoms
-            ? `${i18n.site.threeKingdoms} (三国棋)`
-            : mini
-              ? i18n.site.miniXiangqiTitle
-              : variant === 'banqi'
-                ? i18n.site.banqiTitle
-                : i18n.site.jieqiTitle,
+        mini ? i18n.site.miniXiangqiTitle : variant === 'banqi' ? i18n.site.banqiTitle : i18n.site.jieqiTitle,
       ),
       hl(
         'a.text',
         { attrs: { href: `/variant/${variant}`, 'data-icon': licon.Book } },
-        manchu
-          ? i18n.site.manchuLearnToPlay
-          : kingdoms
-            ? i18n.site.learnMenu
-            : mini
-              ? i18n.site.miniXiangqiLearnToPlay
-              : variant === 'banqi'
-                ? i18n.site.banqiLearnToPlay
-                : i18n.site.jieqiLearnToPlay,
+        mini
+          ? i18n.site.miniXiangqiLearnToPlay
+          : variant === 'banqi'
+            ? i18n.site.banqiLearnToPlay
+            : i18n.site.jieqiLearnToPlay,
       ),
     ]),
     hl(
@@ -82,52 +69,39 @@ export default function variantMenu(
       {
         attrs: {
           type: 'button',
-          disabled: ratedVariantDisabled(ctrl),
-          title: kingdoms ? i18n.site.threeKingdomsTimeControl : i18n.site.jieqiTimeControl,
+          disabled: ratedVariantDisabled(ctrl, variant),
+          'aria-pressed': String(ctrl.isPoolSeeking(pool.id)),
+          title: i18n.site.jieqiTimeControl,
         },
+        class: { 'rated-seeking': ctrl.isPoolSeeking(pool.id) },
         hook: bind('click', () => play('rated')),
       },
       content(
         licon.Trophy,
-        manchu
-          ? i18n.site.playRatedManchu
-          : kingdoms
-            ? i18n.site.playRatedThreeKingdoms
-            : mini
-              ? i18n.site.playRatedMiniXiangqi
-              : variant === 'banqi'
-                ? i18n.site.playRatedBanqi
-                : i18n.site.playRatedJieqi,
-        kingdoms ? i18n.site.threeKingdomsTimeControl : i18n.site.minutesShort(pool.lim),
+        mini
+          ? i18n.site.playRatedMiniXiangqi
+          : variant === 'banqi'
+            ? i18n.site.playRatedBanqi
+            : i18n.site.playRatedJieqi,
+        i18n.site.minutesShort(pool.lim),
         ctrl.poolCount(`${variant}-rated`),
       ),
     ),
     button(licon.Cogs, i18n.site.playAgainstComputer, () => play('ai'), ctrl.poolCount(`${variant}-ai`)),
     button(
       svgIcon.Challenge,
-      kingdoms ? i18n.threeKingdoms.friends : i18n.site.challengeAFriend,
+      i18n.site.challengeAFriend,
       () => play('friend'),
       ctrl.poolCount(`${variant}-friend`),
     ),
     link(
       licon.Microscope,
-      manchu
-        ? i18n.site.manchuAnalysisBoard
-        : kingdoms
-          ? i18n.site.threeKingdomsAnalysisBoard
-          : mini
-            ? i18n.site.miniXiangqiAnalysisBoard
-            : variant === 'banqi'
-              ? i18n.site.banqiAnalysisBoard
-              : i18n.site.jieqiAnalysisBoard,
+      mini
+        ? i18n.site.miniXiangqiAnalysisBoard
+        : variant === 'banqi'
+          ? i18n.site.banqiAnalysisBoard
+          : i18n.site.jieqiAnalysisBoard,
       `/analysis/${variant}`,
-    ),
-    link(
-      licon.Book,
-      i18n.site.gameHistory,
-      ctrl.me
-        ? `/@/${ctrl.me.username}/${variant}`
-        : '/login?referrer=' + encodeURIComponent(`/?variant=${variant}`),
     ),
   ]);
 }

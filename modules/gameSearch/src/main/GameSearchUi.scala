@@ -20,7 +20,7 @@ final class GameSearchUi(helpers: Helpers)(
       ctx: Context
   )(using ClientName) =
     val f = SearchForm(helpers)(form)
-    Page(trs.searchInXGames.txt(nbGames.localize, nbGames))
+    Page(trs.searchInXGames.pluralTxt(nbGames, nbGames.localize))
       .js(Esm("bits.gameSearch"))
       .js(infiniteScrollEsmInit)
       .css("bits.search"):
@@ -45,7 +45,7 @@ final class GameSearchUi(helpers: Helpers)(
               f.loser(hide = true),
               f.hasAi,
               f.aiLevel,
-              source,
+              f.source,
               f.mode,
               f.turns,
               f.duration,
@@ -61,7 +61,7 @@ final class GameSearchUi(helpers: Helpers)(
                   submitButton(cls := "button")(trans.search.search()),
                   div(cls := "wait")(
                     spinner,
-                    trs.searchInXGames(nbGames.localize)
+                    trs.searchInXGames.plural(nbGames, nbGames.localize)
                   )
                 )
               )
@@ -74,7 +74,7 @@ final class GameSearchUi(helpers: Helpers)(
               if pager.nbResults > 0 then
                 frag(
                   div(cls := "search__status box__pad")(
-                    strong(trs.xGamesFound(pager.nbResults.localize, pager.nbResults)),
+                    strong(trs.xGamesFound.plural(pager.nbResults, pager.nbResults.localize)),
                     " • ",
                     permalink
                   ),
@@ -85,7 +85,7 @@ final class GameSearchUi(helpers: Helpers)(
                 )
               else
                 div(cls := "search__status box__pad")(
-                  strong(trs.xGamesFound(0)),
+                  strong(trs.xGamesFound.pluralSame(0)),
                   " • ",
                   permalink
                 )
@@ -94,7 +94,7 @@ final class GameSearchUi(helpers: Helpers)(
         )
 
   def login(nbGames: Long)(using Context) =
-    Page(trans.search.searchInXGames.txt(nbGames.localize, nbGames))
+    Page(trans.search.searchInXGames.pluralTxt(nbGames, nbGames.localize))
       .css("bits.search"):
         main(cls := "box box-pad page-small search search-login")(
           h1(cls := "box__top")(trans.search.advancedSearch()),

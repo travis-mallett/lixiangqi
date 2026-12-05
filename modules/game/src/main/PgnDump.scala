@@ -52,6 +52,9 @@ final class PgnDump(
         )
       Pgn(ts, InitialComments.empty, tree, game.startedAtPly.next)
 
+  def replayTags(game: Game, withRating: Boolean): Fu[Tags] =
+    tags(game, None, game.pgnImport.flatMap(i => Parser.tags(i.pgn).toOption), None, withRating)
+
   private def gameUrl(id: GameId) = routeUrl(routes.Round.watcher(id, Color.White))
 
   private type GameUsers = ByColor[Option[LightUser]]
@@ -99,8 +102,8 @@ final class PgnDump(
       Tag(_.GameId, game.id).some,
       Tag(_.Date, importedDate | Tag.UTCDate.format.print(game.createdAt)).some,
       Tag(_.Round, importedTags.flatMap(_.apply(_.Round)) | "-").some,
-      Tag(first, Namer.recordedPlayerText(game.whitePlayer, users.white, banqi)).some,
-      Tag(second, Namer.recordedPlayerText(game.blackPlayer, users.black, banqi)).some,
+      Tag(first, Namer.recordedPlayerText(game.whitePlayer, users.white, game.nativeVariant)).some,
+      Tag(second, Namer.recordedPlayerText(game.blackPlayer, users.black, game.nativeVariant)).some,
       Tag(_.Result, result(game)).some,
       importedDate.isEmpty.option:
         Tag(_.UTCDate, importedTags.flatMap(_.apply(_.UTCDate)) | Tag.UTCDate.format.print(game.createdAt))
@@ -121,7 +124,13 @@ final class PgnDump(
       game.blackPlayer.berserk.option(Tag(second + "Berserk", game.blackPlayer.berserk)),
       firstArmy.map(Tag("FirstArmy", _)),
       Tag(_.Variant, game.nativeVariant.name).some,
-      Tag("MoveFormat", if banqi then "Banqi" else "WXF").some,
+      Tag(
+        "MoveFormat",
+        if banqi then "Banqi"
+        else if game.nativeVariant == lila.xiangqi.GameVariant.Janggi then "Janggi"
+        else if game.nativeVariant == lila.xiangqi.GameVariant.Jungle then "Coordinate"
+        else "WXF"
+      ).some,
       Tag("Ruleset", game.xiangqi.ruleset.key).some,
       game.position.termination.map(Tag("Adjudication", _)),
       game.daysPerTurn

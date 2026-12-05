@@ -22,8 +22,10 @@ object StudyPgnImport:
           scala.util
             .Try {
               require(
-                imported.state.variant != "jieqi",
-                "Open reveal notation in the analysis board; study chapters do not support reveal branches"
+                lila.xiangqi.GameVariant
+                  .fromKey(imported.state.variant)
+                  .exists(lila.xiangqi.VariantPolicy.study),
+                "This variant does not support studies"
               )
               val author = imported.headers
                 .get("annotator")

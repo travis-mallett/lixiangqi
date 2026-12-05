@@ -1,5 +1,6 @@
 export { position, interaction, transition, playbackTransition } from './board';
 export { loadRules, Engine } from './runtime';
+export { resetTrialStorage } from './trialReset';
 export { Tree } from './tree';
 export { colors } from './types';
 export { moveNotation, notationElement, notationLabel, turnOrder, nextTurnSlot } from './notation';

@@ -1,6 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
-import { aiLevelName } from 'lib/game';
+import { aiLevelName } from 'lib/game/aiLevel';
 
 import type LobbyController from '@/ctrl';
 import type { AiStatsCounts } from '@/interfaces';

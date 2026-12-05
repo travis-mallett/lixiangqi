@@ -1,6 +1,8 @@
 #main-wrap {
   ---main-max-width: calc(
-    (100vh - #{$site-header-outer-height} - #{$col1-uniboard-controls}) * var(--board-aspect-ratio, 0.9)
+    (#{$uniboard-viewport-height} - #{$site-header-outer-height} - #{$col1-uniboard-controls} -
+        var(--board-layout-extra-height, 0px)) *
+      #{$uniboard-aspect-ratio}
   );
 
   @include mq-at-least-col2 {
@@ -15,14 +17,14 @@
   ---xiangqi-board-scale: 1;
 
   @include mq-board-resizable {
-    ---xiangqi-board-scale: calc((var(---zoom) / 100) * 0.75 + 0.25);
+    ---xiangqi-board-scale: calc((clamp(0, var(---zoom, 80), 100) / 100) * 0.75 + 0.25);
   }
 
   // This is Lichess's col2 uniboard calculation adapted from a square to the
-  // 9:10 Xiangqi board. Width or height can be the limiting dimension.
+  // active Xiangqi board geometry. Width or height can be the limiting dimension.
   ---xiangqi-board-max-width: min(
     #{$col2-uniboard-max-width},
-    calc(#{$col2-uniboard-max-height} * var(--board-aspect-ratio, 0.9))
+    calc(#{$col2-uniboard-max-height} * #{$uniboard-aspect-ratio})
   );
   ---xiangqi-board-width: calc(var(---xiangqi-board-max-width) * var(---xiangqi-board-scale));
   ---xiangqi-board-column-width: var(---xiangqi-board-width);
@@ -49,63 +51,22 @@
 }
 
 .xiangqi-analysis-page {
-  ---xiangqi-eval-thickness: 2.2rem;
-  ---xiangqi-dock-gap: 0.45rem;
-  ---xiangqi-analysis-board-offset: calc(var(---xiangqi-eval-thickness) + var(---xiangqi-dock-gap));
-  ---xiangqi-dock-left: var(---xiangqi-analysis-board-offset);
-  ---xiangqi-dock-right: 0rem;
-  ---xiangqi-dock-top: 0rem;
-  ---xiangqi-dock-bottom: 0rem;
+  ---xiangqi-analysis-board-offset: 0rem;
   ---xiangqi-board-max-width: min(
-    calc(#{$col2-uniboard-max-width} - var(---xiangqi-analysis-board-offset)),
-    calc(#{$col2-uniboard-max-height} * var(--board-aspect-ratio, 0.9))
+    #{$col2-uniboard-max-width},
+    calc(#{$col2-uniboard-max-height} * #{$uniboard-aspect-ratio})
   );
-  ---xiangqi-board-column-width: calc(var(---xiangqi-board-width) + var(---xiangqi-analysis-board-offset));
+  ---xiangqi-board-column-width: var(---xiangqi-board-width);
 
   position: relative;
-  transition: grid-template-columns 180ms cubic-bezier(0.2, 0, 0, 1);
-
-  &.gauge-dock-right {
-    ---xiangqi-dock-left: 0rem;
-    ---xiangqi-dock-right: var(---xiangqi-analysis-board-offset);
-  }
-
-  &.gauge-dock-top,
-  &.gauge-dock-bottom {
-    ---xiangqi-dock-left: 0rem;
-    ---xiangqi-dock-right: 0rem;
-    ---xiangqi-board-max-width: min(
-      #{$col2-uniboard-max-width},
-      calc(
-        (#{$col2-uniboard-max-height} - var(---xiangqi-analysis-board-offset)) *
-          var(--board-aspect-ratio, 0.9)
-      )
-    );
-    ---xiangqi-board-column-width: var(---xiangqi-board-width);
-  }
-
-  &.gauge-dock-top {
-    ---xiangqi-dock-top: var(---xiangqi-analysis-board-offset);
-  }
-
-  &.gauge-dock-bottom {
-    ---xiangqi-dock-bottom: var(---xiangqi-analysis-board-offset);
-  }
 }
 
 .xiangqi-analysis-board {
   position: relative;
-  display: grid;
-  grid-template-columns: var(---xiangqi-dock-left) minmax(0, 1fr) var(---xiangqi-dock-right);
-  grid-template-rows: var(---xiangqi-dock-top) auto var(---xiangqi-dock-bottom);
+  display: block;
   width: 100%;
-  align-items: stretch;
-  transition:
-    grid-template-columns 180ms cubic-bezier(0.2, 0, 0, 1),
-    grid-template-rows 180ms cubic-bezier(0.2, 0, 0, 1);
 
   > .xiangqi-analysis-surface {
-    grid-area: 2 / 2;
     min-width: 0;
   }
 }
@@ -119,9 +80,9 @@
   padding: 0.5rem 0.65rem;
   border-bottom: 1px solid $c-border;
 
-  select {
+  .variant-picker {
     min-width: 0;
-    max-width: 70%;
+    flex: 1;
   }
 }
 
@@ -136,203 +97,13 @@
   }
 }
 
-@import 'analysis-gauge';
+@import '../../lib/css/ceval/analysis-gauge';
 @import 'analysis-three-kingdoms';
 
-.gauge-dock-right .xiangqi-eval {
-  grid-area: 2 / 3;
-  margin-inline: var(---xiangqi-dock-gap) 0;
-
-  &::after {
-    inset-inline: 0.18rem auto;
-  }
-}
-
-.gauge-dock-top .xiangqi-eval,
-.gauge-dock-bottom .xiangqi-eval {
-  grid-area: 1 / 2;
-  margin: 0 0 var(---xiangqi-dock-gap);
-
-  &::after {
-    width: 1.45rem;
-    height: 4px;
-    inset: auto auto 0.18rem 50%;
-    background: repeating-linear-gradient(to right, #fff9 0 2px, transparent 2px 5px);
-    translate: -50% 0;
-  }
-}
-
-.gauge-dock-bottom .xiangqi-eval {
-  grid-area: 3 / 2;
-  margin: var(---xiangqi-dock-gap) 0 0;
-
-  &::after {
-    inset-block: 0.18rem auto;
-  }
-}
-
-.panels-locked .xiangqi-eval {
-  pointer-events: none;
-  touch-action: auto;
-  transition: none;
-
-  &,
-  &:hover,
-  &:active {
-    border-color: transparent;
-    box-shadow: 0 1px 4px #0008;
-    cursor: default;
-  }
-
-  &::after {
-    display: none;
-  }
-}
-
 .xiangqi-analysis-page.gauge-hidden {
-  ---xiangqi-dock-left: 0rem;
-  ---xiangqi-dock-right: 0rem;
-  ---xiangqi-dock-top: 0rem;
-  ---xiangqi-dock-bottom: 0rem;
-  ---xiangqi-board-max-width: min(
-    #{$col2-uniboard-max-width},
-    calc(#{$col2-uniboard-max-height} * var(--board-aspect-ratio, 0.9))
-  );
-  ---xiangqi-board-column-width: var(---xiangqi-board-width);
-
   .xiangqi-eval {
     display: none;
   }
-}
-
-.gauge-dock-top,
-.gauge-dock-bottom {
-  .xiangqi-eval__red {
-    inset: 0 auto 0 0;
-    width: var(--xiangqi-eval-share, 50%);
-    height: 100%;
-  }
-
-  .xiangqi-eval__score {
-    inset: 0 auto 0 0.55rem;
-    display: grid;
-    place-items: center;
-    writing-mode: horizontal-tb;
-  }
-}
-
-.xiangqi-dock-overlay {
-  position: absolute;
-  z-index: 8;
-  grid-area: 2 / 2;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms;
-}
-
-.xiangqi-dock-target {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  min-width: 4.2rem;
-  min-height: 2.5rem;
-  border: 1px solid color-mix(in oklab, $c-accent 72%, white);
-  border-radius: 6px;
-  background: color-mix(in oklab, $c-bg-high 78%, transparent);
-  color: $c-font-clear;
-  box-shadow: 0 0.3rem 1rem #0009;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  backdrop-filter: blur(6px);
-  transition:
-    transform 150ms cubic-bezier(0.2, 0, 0, 1),
-    background 150ms,
-    box-shadow 150ms;
-
-  &[data-dock='top'] {
-    inset: 0.8rem auto auto 50%;
-    translate: -50% 0;
-  }
-
-  &[data-dock='right'] {
-    inset: 50% 0.8rem auto auto;
-    translate: 0 -50%;
-  }
-
-  &[data-dock='bottom'] {
-    inset: auto auto 0.8rem 50%;
-    translate: -50% 0;
-  }
-
-  &[data-dock='left'] {
-    inset: 50% auto auto 0.8rem;
-    translate: 0 -50%;
-  }
-
-  &.active {
-    background: color-mix(in oklab, $c-accent 82%, $c-bg-high);
-    box-shadow:
-      0 0 0 3px color-mix(in oklab, $c-accent 30%, transparent),
-      0 0.4rem 1.2rem #000b;
-    transform: scale(1.08);
-  }
-}
-
-.gauge-dragging {
-  .xiangqi-dock-overlay {
-    opacity: 1;
-  }
-
-  .xiangqi-eval:not(.xiangqi-eval-drag-ghost) {
-    border-color: $c-accent;
-    opacity: 0.34;
-    box-shadow: 0 0 0 3px color-mix(in oklab, $c-accent 26%, transparent);
-  }
-}
-
-.xiangqi-eval-drag-ghost {
-  position: fixed;
-  z-index: 1300;
-  inset: 0 auto auto 0;
-  width: 8rem;
-  height: 2.2rem;
-  margin: 0;
-  border-color: color-mix(in oklab, $c-accent 75%, white);
-  opacity: 0.94;
-  box-shadow: 0 0.7rem 1.8rem #000b;
-  pointer-events: none;
-  cursor: grabbing;
-  will-change: translate;
-
-  .xiangqi-eval__red {
-    inset: 0 auto 0 0;
-    width: var(--xiangqi-eval-share, 50%);
-    height: 100%;
-  }
-
-  .xiangqi-eval__score {
-    inset: 0;
-    display: grid;
-    place-items: center;
-    writing-mode: horizontal-tb;
-  }
-
-  &::after {
-    display: none;
-  }
-}
-
-.dragging-xiangqi-gauge,
-.dragging-xiangqi-gauge * {
-  cursor: grabbing !important;
-  user-select: none !important;
-}
-
-.xiangqi-dock-status {
-  @extend %visually-hidden;
 }
 
 .xiangqi-analysis-panel {
@@ -344,7 +115,7 @@
   padding: 0;
 }
 
-@import 'analysis-engine';
+@import '../../lib/css/ceval/analysis-engine';
 
 .xiangqi-analysis__position-status {
   display: flex;
@@ -399,11 +170,62 @@
   }
 }
 
+.xiangqi-analysis__janggi-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid $c-border;
+  background: color-mix(in oklab, $c-bg-box 88%, $c-bg-zebra);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.xiangqi-analysis__janggi-point {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.4rem 0.65rem;
+
+  & + & {
+    border-inline-start: 1px solid $c-border;
+  }
+
+  .label {
+    color: $c-font-dim;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  strong {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &--cho strong {
+    color: #5b94ff;
+
+    @include if-light {
+      color: #1b56c6;
+    }
+  }
+
+  &--han strong {
+    color: #ff4d5e;
+
+    @include if-light {
+      color: #c62828;
+    }
+  }
+}
+
 #xiangqi-moves {
   display: block;
 }
 
-@import 'move-tree';
+@import '../../lib/css/tree/move-tree';
 
 .xiangqi-analysis__nav {
   display: grid;
@@ -448,17 +270,6 @@
     width: 4.5rem;
   }
 
-  .bar {
-    display: flex;
-    width: 100%;
-  }
-
-  .bar .red {
-    color: #fff;
-    background: #b94b45;
-    box-shadow: 0 -5px 7px rgb(0 0 0 / 0.2) inset;
-  }
-
   .message strong {
     white-space: normal;
   }
@@ -487,26 +298,6 @@
   .xiangqi-note {
     grid-column: 1 / -1;
     margin: 0;
-  }
-}
-
-.xiangqi-server-analysis {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-bottom: 1px solid $c-border;
-  padding-bottom: $block-gap;
-
-  div {
-    display: grid;
-    gap: 0.2rem;
-  }
-
-  span {
-    color: $c-font-dim;
   }
 }
 
@@ -748,53 +539,6 @@
     height: 1.15rem;
     margin: 0;
     accent-color: $c-accent;
-  }
-}
-
-.xiangqi-gauge-dock-settings {
-  gap: 0.6rem;
-
-  &__label {
-    color: $c-font-dim;
-  }
-
-  > div {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    overflow: hidden;
-    border: 1px solid $c-border;
-    border-radius: 5px;
-  }
-
-  label {
-    position: relative;
-    display: grid;
-    min-height: 2.2rem;
-    place-items: center;
-    border-inline-end: 1px solid $c-border;
-    color: $c-font-dim;
-    font-size: 0.72rem;
-    cursor: pointer;
-
-    &:last-child {
-      border-inline-end: 0;
-    }
-
-    &:has(input:checked) {
-      color: $c-over;
-      background: $c-accent;
-      font-weight: 700;
-    }
-
-    &:has(input:focus-visible) {
-      z-index: 1;
-      outline: 2px solid $c-accent;
-      outline-offset: -2px;
-    }
-  }
-
-  input {
-    @extend %visually-hidden;
   }
 }
 
@@ -1676,17 +1420,6 @@
     .games {
       width: 100%;
     }
-
-    .bar {
-      display: flex;
-      width: 100%;
-    }
-
-    .bar .red {
-      color: #fff;
-      background: #b94b45;
-      box-shadow: 0 -5px 7px rgb(0 0 0 / 0.2) inset;
-    }
   }
 
   &__games {
@@ -2046,11 +1779,6 @@
     }
   }
 
-  .xiangqi-analysis-page {
-    ---xiangqi-eval-thickness: 1.7rem;
-    ---xiangqi-dock-gap: 0.3rem;
-  }
-
   .xiangqi-analysis__underboard,
   .xiangqi-interface-settings__groups {
     display: block;
@@ -2170,9 +1898,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .xiangqi-analysis-board,
-  .xiangqi-eval,
-  .xiangqi-dock-overlay,
-  .xiangqi-dock-target {
+  .xiangqi-eval {
     transition: none;
   }
 }

@@ -313,7 +313,6 @@
   <string name="subject">തുറം</string>
   <string name="send">അയക്കുക</string>
   <string name="incrementInSeconds">സെക്കന്‍ഡുകളുടെ വര്‍ദ്ധന</string>
-  <string name="freeOnlineChess">സൗജന്യ തൽസമയചെസ്സ്‌</string>
   <plurals name="nbRated">
     <item quantity="one">%s റേറ്റഡ്</item>
     <item quantity="other">%s റേറ്റഡ്</item>
@@ -389,7 +388,6 @@
   <string name="mustBeInTeam">ഇതിന് %s ടീമിലെ അംഗമാകണം</string>
   <string name="youAreNotInTeam">താങ്കള്‍ %s ടീമിലെ അംഗമല്ല</string>
   <string name="backToGame">മത്സരത്തിലേക്ക് തിരികെ പോവുക</string>
-  <string name="siteDescription">സൗജന്യ തൽസമയം ചെസ്സ്‌ സെര്‍വര്‍. ഇപ്പോള്‍ മികച്ച രീതിയില്‍ ചെസ്സ്‌ കളിക്കാം. രജിസ്റ്റര്‍ ചെയ്യണ്ട, പരസ്യങ്ങള്‍ ഇല്ല, പ്ലഗിനുകള്‍ വേണ്ട. കമ്പ്യൂട്ടറുമായോ സുഹൃത്തുക്കളുമായോ പുതിയ എതിരാളികളുമായോ ചെസ്സ്‌ കളിക്കാം.</string>
   <string name="xJoinedTeamY">%1$s സംഘത്തിൽ %2$s അംഗമായി</string>
   <string name="xCreatedTeamY">%1$s നിർമിച്ച %2$s സംഘം</string>
   <string name="startedStreaming">സംപ്രേക്ഷണം ആരംഭിച്ചിരിക്കുന്നു</string>

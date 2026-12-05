@@ -338,7 +338,7 @@
   <string name="subject">Emne</string>
   <string name="send">Send</string>
   <string name="incrementInSeconds">Tillegg i sekunder per trekk</string>
-  <string name="freeOnlineChess">Gratis nettsjakk</string>
+  <string name="playXiangqiOnline">Spill xiangqi (kinesisk sjakk) gratis på nett</string>
   <plurals name="nbRated">
     <item quantity="one">%s ratet</item>
     <item quantity="other">%s ratede</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Du må være med i laget %s</string>
   <string name="youAreNotInTeam">Du er ikke med i teamet %s</string>
   <string name="backToGame">Tilbake til partiet</string>
-  <string name="siteDescription">Gratis nettsjakk. Spill sjakk nå, i et enkelt og rent format. Ingen registrering, ingen reklame, ingen programtillegg er nødvendig. Spill sjakk mot datamaskinen, venner, eller tilfeldige motstandere.</string>
+  <string name="playXiangqiOnlineDescription">Spill xiangqi mot venner eller datamaskinen. Løs oppgaver i kinesisk sjakk, studer mesterpartier og analyser stillinger med Pikafish.</string>
   <string name="xJoinedTeamY">%1$s ble med på laget %2$s</string>
   <string name="xCreatedTeamY">%1$s opprettet laget %2$s</string>
   <string name="startedStreaming">begynte å strømme</string>

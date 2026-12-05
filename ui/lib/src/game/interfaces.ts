@@ -4,6 +4,7 @@ import type { Status } from './status';
 
 export interface GameData {
   game: Game;
+  janggiSetup?: Color;
   player: Player;
   opponent: Player;
   tournament?: Tournament;

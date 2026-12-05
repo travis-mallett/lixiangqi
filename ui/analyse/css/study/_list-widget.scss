@@ -41,9 +41,24 @@
       color: $c-font-dim;
       unicode-bidi: plaintext;
       display: flex;
+      align-items: center;
 
       &::before {
         color: $c-font-dimmer;
+      }
+
+      &[data-icon='帥'],
+      &[data-icon='揭'],
+      &[data-icon='暗'],
+      &[data-icon='迷'],
+      &[data-icon='旗'],
+      &[data-icon='獸'],
+      &[data-icon='장'] {
+        &::before {
+          color: $c-font;
+          font-size: 0.85em;
+          margin-inline-end: 0.45em;
+        }
       }
     }
 

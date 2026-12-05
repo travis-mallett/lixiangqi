@@ -41,12 +41,12 @@ final class GameUi(helpers: Helpers):
     def apply(
         pov: Pov,
         ownerLink: Boolean = false,
-        tv: Boolean = false,
+        tvChannel: Option[String] = None,
         replayFinished: Boolean = false
     )(using ctx: Context): Tag =
       renderMini(
         pov,
-        gameLink(pov.game, pov.color, ownerLink, tv),
+        tvChannel.fold(gameLink(pov.game, pov.color, ownerLink))(channel => tvLink(channel.some)),
         showRatings = ctx.pref.showRatings,
         replayFinished = replayFinished,
         animationMillis = ctx.pref.animationMillis.some
@@ -57,19 +57,18 @@ final class GameUi(helpers: Helpers):
       games.map: g =>
         renderMini(g.pov(color), gameLink(g, color))
 
-    def noCtx(
-        pov: Pov,
-        tv: Boolean = false,
-        channelKey: Option[String] = None,
-        openInNewTab: Boolean = false
-    ): Tag =
-      val link = if tv then channelKey.fold(routes.Tv.index)(routes.Tv.onChannel)
-      else routes.Round.watcher(pov.gameId, pov.color)
+    private def tvLink(channel: Option[String]): String =
+      channel
+        .filterNot(_ == lila.xiangqi.GameVariant.Xiangqi.key)
+        .fold(routes.Tv.index)(routes.Tv.onChannel)
+        .url
+
+    def tvEmbed(pov: Pov, channel: Option[String]): Tag =
       renderMini(
         pov,
-        link.url,
-        replayFinished = tv,
-        openInNewTab = openInNewTab
+        tvLink(channel),
+        replayFinished = true,
+        openInNewTab = true
       )(using transDefault, None)
 
     def renderState(pov: Pov)(using me: Option[Me]) =
@@ -137,7 +136,7 @@ final class GameUi(helpers: Helpers):
             pov.player.light,
             pov.player.userId.flatMap(lightUserSync),
             withRating = false,
-            banqi = pov.game.isBanqi
+            variant = pov.game.nativeVariant
           ),
           withRating.option(span(cls := "rank")(lila.game.Namer.rankString(pov.player)))
         ),
@@ -187,6 +186,25 @@ final class GameUi(helpers: Helpers):
   def gameEndStatus(game: Game)(using Translate): String =
     import chess.{ White, Black, Status as S }
     import lila.game.GameExt.drawReason
+    if game.position.termination.contains("janggi-points") then return trans.site.janggiPoints.txt()
+    if game.nativeVariant == lila.xiangqi.GameVariant.Janggi then
+      game.status match
+        case S.Resign =>
+          return game.loser.fold(trans.site.banqiResignation.txt()): player =>
+            trans.site.sideResigned.txt(
+              player.color.fold(trans.site.janggiCho.txt(), trans.site.janggiHan.txt())
+            )
+        case S.Outoftime | S.Timeout => return trans.site.banqiTimeout.txt()
+        case S.Aborted | S.NoStart => return trans.site.gameAborted.txt()
+        case _ => ()
+    if game.nativeVariant == lila.xiangqi.GameVariant.Jungle then
+      game.position.termination match
+        case Some("den-occupied") => return trans.site.jungleDenWin.txt()
+        case Some("elimination") => return trans.site.banqiElimination.txt()
+        case Some("immobilization") => return trans.site.banqiImmobilization.txt()
+        case Some("threefold-repetition") => return trans.site.banqiThreefold.txt()
+        case Some("jungle-quiet-limit") => return trans.site.jungleQuietDraw.txt()
+        case _ => ()
     if game.isBanqi then
       game.position.termination match
         case Some("elimination") => return trans.site.banqiElimination.txt()
@@ -244,6 +262,13 @@ final class GameUi(helpers: Helpers):
       case S.Cheat => trans.site.cheatDetected.txt()
       case S.VariantEnd => trans.site.gameOver.txt()
       case _ => ""
+
+  def gameWinnerText(game: Game, winner: Color)(using Translate): Frag =
+    if game.isBanqi then
+      trans.site.banqiWinner(winner.fold(trans.site.banqiFirstSeat.txt(), trans.site.banqiSecondSeat.txt()))
+    else if game.nativeVariant == lila.xiangqi.GameVariant.Janggi then
+      trans.site.banqiWinner(winner.fold(trans.site.janggiCho.txt(), trans.site.janggiHan.txt()))
+    else winner.fold(trans.site.whiteIsVictorious(), trans.site.blackIsVictorious())
 
   object crosstable:
 
@@ -353,9 +378,9 @@ final class GameUi(helpers: Helpers):
             )
           ),
           div(cls := "versus")(
-            gamePlayer(g.whitePlayer, g.isBanqi),
+            gamePlayer(g.whitePlayer, g.nativeVariant),
             div(cls := "swords", dataIcon := Icon.Swords),
-            gamePlayer(g.blackPlayer, g.isBanqi)
+            gamePlayer(g.blackPlayer, g.nativeVariant)
           ),
           result(g, fromPlayer),
           if g.playedPlies > 0 && ctx.isAuth then opening(g) else frag(br, br),
@@ -392,6 +417,8 @@ final class GameUi(helpers: Helpers):
             separator,
             if g.isJieqi then trans.site.jieqi()
             else if g.nativeVariant == lila.xiangqi.GameVariant.Banqi then trans.site.banqi()
+            else if g.nativeVariant == lila.xiangqi.GameVariant.Janggi then trans.site.janggi()
+            else if g.nativeVariant == lila.xiangqi.GameVariant.Jungle then trans.site.jungleChess()
             else if g.nativeVariant == lila.xiangqi.GameVariant.Manchu then trans.site.manchu()
             else if g.nativeVariant == lila.xiangqi.GameVariant.MiniXiangqi then trans.site.miniXiangqi()
             else if g.fromPosition then g.variant.name
@@ -400,7 +427,7 @@ final class GameUi(helpers: Helpers):
           )
       )
 
-    private def gamePlayer(player: Player, banqi: Boolean)(using ctx: Context) =
+    private def gamePlayer(player: Player, variant: lila.xiangqi.GameVariant)(using ctx: Context) =
       div(cls := s"player ${player.color.name}"):
         player.userId
           .map: userId =>
@@ -413,7 +440,7 @@ final class GameUi(helpers: Helpers):
           .getOrElse:
             player.aiLevel
               .map: level =>
-                span(aiNameFrag(level, banqi))
+                span(aiNameFrag(level, variant))
               .getOrElse:
                 player.nameSplit.fold(span(cls := "anon")(UserName.anonymous)): (name, rating) =>
                   frag(
@@ -445,15 +472,10 @@ final class GameUi(helpers: Helpers):
         span(cls := g.winner.flatMap(w => as.map(p => if p == w then "win" else "loss")))(
           gameEndStatus(g),
           g.winner.map: winner =>
-            frag(
-              " • ",
-              if g.isBanqi then
-                trans.site.banqiWinner(
-                  winner.color.fold(trans.site.banqiFirstSeat.txt(), trans.site.banqiSecondSeat.txt())
-                )
-              else winner.color.fold(trans.site.whiteIsVictorious(), trans.site.blackIsVictorious())
-            )
+            frag(" • ", gameWinnerText(g, winner.color))
         )
+      else if g.nativeVariant == lila.xiangqi.GameVariant.Janggi then
+        g.turnColor.fold(trans.site.janggiChoPlays(), trans.site.janggiHanPlays())
       else g.turnColor.fold(trans.site.whitePlays(), trans.site.blackPlays())
     )
 

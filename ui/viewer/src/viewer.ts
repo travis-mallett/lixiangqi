@@ -255,7 +255,14 @@ export class GameViewer {
           : [
               patch(
                 this.captureNodes[0],
-                capturedPieces(captures, bottom, node.ply, this.options.labels.captures),
+                capturedPieces(
+                  captures,
+                  bottom,
+                  node.ply,
+                  'top',
+                  this.options.labels.captures,
+                  this.options.services.assetUrl,
+                ),
               ),
               patch(
                 this.captureNodes[1],
@@ -263,7 +270,9 @@ export class GameViewer {
                   captures,
                   bottom === 'red' ? 'black' : 'red',
                   node.ply,
+                  'bottom',
                   this.options.labels.captures,
+                  this.options.services.assetUrl,
                 ),
               ),
             ];

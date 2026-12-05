@@ -36,6 +36,8 @@ class LiveProfileHistoryTest(unittest.TestCase):
             } else {
               db.game5.insertOne({_id:track,us:["opponent",track],rt:track,ca:at,co:new Date("2026-09-02"),
                 p1:{rk:{t:track,e:true,s:10,d:2}}});
+              db.game5.insertOne({_id:"postal-"+track,us:["opponent",track],rt:track,cd:2,
+                ca:new Date("2026-08-01"),p1:{rk:{t:track,e:true,s:99}}});
             }
           }""")
         replay = SCRIPT.read_text().split("<<'MONGO'\n", 1)[1].split("\nMONGO", 1)[0]
@@ -44,9 +46,13 @@ class LiveProfileHistoryTest(unittest.TestCase):
         self.evaluate("""
           db.user_perf.find().forEach(u => {
             const h = u.rankHistory[u._id];
-            if (Object.keys(h).length !== 3 || h["2026-09-01"] !== 10 ||
-                h["2026-09-02"] !== 12 || h["2026-09-03"] !== 17 || u.ranks[u._id].s !== 12)
+            if (h["2026-09-03"] !== 17 || u.ranks[u._id].s !== 12)
+              throw Error("Changed original rank or history for "+u._id);
+            if (["manchu","threeKingdoms"].includes(u._id)) {
+              if (Object.keys(h).length !== 1) throw Error("Backfilled an excluded track: "+u._id);
+            } else if (Object.keys(h).length !== 3 || h["2026-09-01"] !== 10 ||
+                h["2026-09-02"] !== 12 || h["2026-08-01"] !== undefined)
               throw Error("Incorrect live history for "+u._id);
           });
-          if (db.schema_migration.countDocuments({_id:"live_profile_history_v1"}) !== 1)
-            throw Error("Missing completion marker");""")
+          if (db.schema_migration.countDocuments({_id:"live_profile_history_v1",days:6}) !== 1)
+            throw Error("Expected six backfilled live days");""")

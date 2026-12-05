@@ -2,19 +2,7 @@ import { standardXiangqi } from '@lixiangqi/board';
 
 import { domDialog } from '../../view/dialog';
 import { randomReveal, type RevealChoice } from '../jieqi';
-
-export function jieqiRoleName(role: string): string {
-  const names: Record<string, string> = {
-    general: i18n.site.banqiGeneral,
-    chariot: i18n.site.jieqiChariot,
-    horse: i18n.site.jieqiHorse,
-    elephant: i18n.site.jieqiElephant,
-    advisor: i18n.site.jieqiAdvisor,
-    cannon: i18n.site.jieqiCannon,
-    soldier: i18n.site.jieqiSoldier,
-  };
-  return names[role] ?? role;
-}
+import { jieqiRoleName } from '../roleName';
 
 /** Analysis selects a hypothetical outcome. Live play never asks the browser for an identity. */
 export async function chooseReveal(

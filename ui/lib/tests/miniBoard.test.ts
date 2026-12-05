@@ -81,6 +81,17 @@ function mini(): HTMLElement {
   return node;
 }
 
+test('a miniature without a live game keeps its final clock paused', () => {
+  const node = mini();
+  node.insertAdjacentHTML('beforeend', '<span class="mini-game__clock--white" data-time="60"></span>');
+  initMiniGame(node);
+  const clock = node.querySelector('.mini-game__clock--white')!;
+  assert.equal(clock.textContent, '1:00');
+  assert.equal(clock.classList.contains('clock--run'), false);
+  updateMiniGame(node, { fen: XIANGQI_START_FEN, lm: '', wc: 60 });
+  assert.equal(clock.classList.contains('clock--run'), false);
+});
+
 test(
   'a recorded Banqi flip shows its public face on the miniature and updates the rails',
   { timeout: 3000 },
@@ -100,7 +111,7 @@ test(
     });
     const seen: string[] = [];
     await new Promise<void>(resolve =>
-      initMiniGame(node, undefined, fen => {
+      initMiniGame(node, { assetUrl: path => path, reducedMotion: () => true }, fen => {
         seen.push(fen);
         if (fen === flippedFen) resolve();
       }),
@@ -140,6 +151,7 @@ for (const [name, fen, boardId, count] of [
       const board = getBoard(node.querySelector('.cg-wrap')!)!;
       assert.equal(board.position().board, boardId);
       assert.equal(node.querySelectorAll('cg-board piece').length, count);
+      if (name === 'Jieqi') assert.equal(node.querySelectorAll('.capture-engraving').length, 14);
       updateMiniGame(node, { fen, lm: '' });
       assert.equal(board.position().pieces.size, count);
     } finally {
@@ -165,28 +177,56 @@ test('live mini-games render pieces, subscribe, and apply incoming moves', async
   assert.deepEqual(ground.position().lastMove, ['a4', 'a5']);
 });
 
-test('finished mini-games start at the initial position and replay recorded timing', async () => {
-  const node = mini();
-  node.setAttribute('data-state', `${movedFen},white,a4a5`);
-  node.setAttribute('data-replay-initial-fen', XIANGQI_START_FEN);
-  node.setAttribute('data-replay-moves', 'a4a5');
-  node.setAttribute('data-replay-animation', '0');
-  node.setAttribute(
-    'data-recorded-clock',
-    JSON.stringify({
-      startPly: 0,
-      positions: [
-        { white: 3000, black: 3000 },
-        { white: 2990, black: 3000 },
-      ],
-      delays: [10],
-    }),
-  );
-  initMiniGame(node);
-  const ground = getBoard(node.querySelector('.cg-wrap')!);
-  assert.equal(ground!.position().pieces.has('a4'), true);
+test(
+  'finished mini-games start at the initial position and replay recorded timing',
+  { timeout: 3000 },
+  async () => {
+    const node = mini();
+    node.setAttribute('data-state', `${movedFen},white,a4a5`);
+    node.setAttribute('data-replay-initial-fen', XIANGQI_START_FEN);
+    node.setAttribute('data-replay-moves', 'a4a5');
+    node.setAttribute('data-replay-animation', '0');
+    node.setAttribute(
+      'data-recorded-clock',
+      JSON.stringify({
+        startPly: 0,
+        positions: [
+          { white: 3000, black: 3000 },
+          { white: 2990, black: 3000 },
+        ],
+        delays: [10],
+      }),
+    );
+    initMiniGame(node);
+    const replayed = Promise.withResolvers<void>();
+    const ground = getBoard(node.querySelector('.cg-wrap')!)!;
+    const display = ground.display.bind(ground);
+    mock.method(ground, 'display', (...args: Parameters<typeof ground.display>) => {
+      display(...args);
+      if (ground.position().pieces.has('a5')) replayed.resolve();
+    });
+    assert.equal(ground.position().pieces.has('a4'), true);
+    assert.equal(node.querySelectorAll('cg-board piece').length, 32);
+    await replayed.promise;
+    assert.equal(ground.position().pieces.has('a4'), false);
+    assert.equal(ground.position().pieces.get('a5')?.role, 'soldier');
+  },
+);
+
+test('data-omit-captures suppresses Jieqi capture rails only inside opting-in containers', () => {
+  const jieqiFen = 'xxxxkxxxx/9/1x5x1/x1x1x1x1x/9/9/X1X1X1X1X/1X5X1/9/XXXXKXXXX w - - 0 1';
+  const wrapper = document.createElement('div');
+  wrapper.dataset.omitCaptures = 'true';
+  const node = document.createElement('a');
+  node.className = 'mini-game mini-game--init';
+  node.setAttribute('data-state', `${jieqiFen},white,`);
+  node.innerHTML = '<span class="cg-wrap"></span>';
+  wrapper.append(node);
+  document.body.append(wrapper);
+  boards.push(wrapper);
+
+  initMiniGame(node, { assetUrl: path => `/assets/${path}` });
+  assert.equal(node.querySelectorAll('.jieqi-captures').length, 0);
+  assert.equal(node.querySelectorAll('.capture-engraving').length, 0);
   assert.equal(node.querySelectorAll('cg-board piece').length, 32);
-  await new Promise(resolve => setTimeout(resolve, 180));
-  assert.equal(ground!.position().pieces.has('a4'), false);
-  assert.equal(ground!.position().pieces.get('a5')?.role, 'soldier');
 });

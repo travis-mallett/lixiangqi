@@ -1,6 +1,7 @@
 package lila.user
 
-import chess.{ ByColor, PlayerTitle }
+import chess.ByColor
+import lila.core.AccountTitle
 import chess.IntRating
 import reactivemongo.pekkostream.cursorProducer
 import reactivemongo.api.bson.*
@@ -62,6 +63,7 @@ final class UserApi(userRepo: UserRepo, perfsRepo: UserPerfsRepo, cacheApi: Cach
     perfOf,
     perfsOf,
     setPerf,
+    perfInTransaction,
     dubiousPuzzle,
     glicko,
     withPerf,
@@ -241,7 +243,7 @@ final class UserApi(userRepo: UserRepo, perfsRepo: UserPerfsRepo, cacheApi: Cach
     if user.count.game > 0
     then fufail(LilaInvalid("You already have games played. Make a new account."))
     else
-      userRepo.setTitle(user.id, PlayerTitle.BOT) >>
+      userRepo.setTitle(user.id, AccountTitle.BOT) >>
         userRepo.setRoles(user.id, Nil) >>
         perfsRepo.setBotInitialPerfs(user.id)
 
@@ -294,7 +296,7 @@ final class UserApi(userRepo: UserRepo, perfsRepo: UserPerfsRepo, cacheApi: Cach
             $doc(
               s"user.${F.enabled}" -> true,
               s"user.${F.marks}".$nin(List(UserMark.engine, UserMark.boost)),
-              s"user.${F.title}".$ne(PlayerTitle.BOT)
+              s"user.${F.title}".$ne(AccountTitle.BOT)
             )
           ,
           Limit(nb)

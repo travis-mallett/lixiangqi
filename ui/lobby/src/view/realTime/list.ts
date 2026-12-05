@@ -7,6 +7,7 @@ import type LobbyController from '@/ctrl';
 import type { Hook } from '@/interfaces';
 
 import * as hookRepo from '../../hookRepo';
+import { seekBody } from '../correspondence';
 import { offerHead, offerVariant, tds } from '../util';
 
 function renderHook(ctrl: LobbyController, hook: Hook) {
@@ -26,7 +27,10 @@ function renderHook(ctrl: LobbyController, hook: Hook) {
         ? h('span.ulink.ulpt.mobile-powertip', { attrs: { 'data-href': `/@/${hook.u}` } }, hook.u)
         : i18n.site.anonymous,
       hook.rank || '',
-      formatClock(hook.clock, hook.moveTime),
+      h('span', [
+        formatClock(hook.clock, hook.moveTime),
+        hook.rankTrack && h('small.hooks__rated', i18n.site.rated),
+      ]),
       offerVariant(ctrl.opts.offerVariants, hook.variant),
     ]),
   );
@@ -75,5 +79,6 @@ export const render = (ctrl: LobbyController, allHooks: Hook[]) => {
       },
       renderedHooks,
     ),
+    seekBody(ctrl, true),
   ]);
 };

@@ -1,11 +1,9 @@
-import { resetTrialStorage } from './trialReset';
 import type { EngineResult, Rules, SearchOptions } from './types';
 
 let rulesPromise: Promise<Rules> | undefined;
 export function loadRules(
   moduleUrl: string = site.asset.url('three-kingdoms-engine/main.js'),
 ): Promise<Rules> {
-  if (typeof localStorage !== 'undefined') resetTrialStorage();
   return (rulesPromise ??= import(moduleUrl)
     .then(module => module.ThreeKingdoms as Rules)
     .catch(error => {
@@ -20,14 +18,30 @@ export class Engine {
   private reject?: (error: Error) => void;
   private timer?: ReturnType<typeof setTimeout>;
 
-  analyze(position: string, options: SearchOptions | number = 3): Promise<EngineResult> {
-    const search: SearchOptions =
-      typeof options === 'number'
-        ? {
-            depth: options < 3 ? 2 : options < 5 ? 3 : 4,
-            nodes: [100, 400, 1600, 5000, 12000][Math.min(4, Math.max(0, options - 1))],
-          }
-        : options;
+  play(position: string, level: number, until?: number): Promise<string> {
+    return this.run(
+      position,
+      {
+        depth: level < 3 ? 2 : level < 5 ? 3 : 4,
+        nodes: [100, 400, 1600, 5000, 12000][level - 1],
+      },
+      true,
+      until,
+    );
+  }
+
+  analyze(position: string, options: SearchOptions): Promise<EngineResult> {
+    return this.run(position, options, false);
+  }
+
+  private run(position: string, search: SearchOptions, play: true, until?: number): Promise<string>;
+  private run(position: string, search: SearchOptions, play: false): Promise<EngineResult>;
+  private run(
+    position: string,
+    search: SearchOptions,
+    play: boolean,
+    until = Infinity,
+  ): Promise<string | EngineResult> {
     this.stop();
     return new Promise((resolve, reject) => {
       let latest: EngineResult | undefined;
@@ -47,6 +61,11 @@ export class Engine {
         finish();
         reject(new Error(event.message));
       };
+      worker.onmessageerror = () => {
+        if (this.worker !== worker) return;
+        finish();
+        reject(new Error('Invalid KingdomFish worker message'));
+      };
       worker.onmessage = ({ data }) => {
         if (this.worker !== worker) return;
         if (!data.error && !data.final) {
@@ -56,6 +75,7 @@ export class Engine {
         }
         finish();
         if (data.error) reject(new Error(data.error));
+        else if (play) resolve(data.result as string);
         else {
           search.emit?.(data.result as EngineResult, true);
           resolve(data.result as EngineResult);
@@ -64,14 +84,21 @@ export class Engine {
       this.timer = setTimeout(() => {
         finish();
         if (latest) {
-          search.emit?.(latest, true);
-          resolve(latest);
+          const partial = { ...latest, timedOut: true };
+          search.emit?.(partial, true);
+          resolve(partial);
         } else reject(new Error('Engine timeout'));
       }, 60000);
       worker.postMessage({
         id: 1,
+        play,
         position,
         moduleUrl: site.asset.url('three-kingdoms-engine/main.js', { documentOrigin: true }),
+        engineUrl: site.asset.url('three-kingdoms-engine/kingdomfish.js'),
+        wasmUrl: site.asset.url('three-kingdoms-engine/kingdomfish.wasm'),
+        poolUrl: site.asset.url('variant-engine/root-search.js'),
+        until: Math.min(until, Date.now() + 59000),
+        threads: search.threads ?? 1,
         depth: search.depth,
         nodes: search.nodes,
         multiPv: search.multiPv ?? 1,

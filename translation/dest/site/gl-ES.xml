@@ -338,7 +338,6 @@
   <string name="subject">Asunto</string>
   <string name="send">Enviar</string>
   <string name="incrementInSeconds">Incremento en segundos</string>
-  <string name="freeOnlineChess">Xadrez libre en liña</string>
   <plurals name="nbRated">
     <item quantity="one">%s puntuada</item>
     <item quantity="other">%s puntuadas</item>
@@ -425,7 +424,6 @@
   <string name="mustBeInTeam">Tes que estar no equipo %s</string>
   <string name="youAreNotInTeam">Non estás no equipo %s</string>
   <string name="backToGame">Voltar á partida</string>
-  <string name="siteDescription">Xadrez libre en liña. Xoga ó xadrez cunha interface limpa. Sen rexistrarse, sen anuncios, sen necesidade de complementos. Xoga ó xadrez contra o ordenador, amigos ou rivais ó chou.</string>
   <string name="xJoinedTeamY">%1$s uniuse ó equipo %2$s</string>
   <string name="xCreatedTeamY">%1$s creou o equipo %2$s</string>
   <string name="startedStreaming">comezou unha retransmisión</string>

@@ -124,6 +124,7 @@ final class LilaComponents(
   lazy val coach: Coach = wire[Coach]
   lazy val clasC: clas.Clas = wire[clas.Clas]
   lazy val notation: Notation = wire[Notation]
+  lazy val openingTrainer: openings.OpeningTrainer = wire[openings.OpeningTrainer]
   lazy val gameCatalog: GameCatalog = wire[GameCatalog]
   lazy val dasher: Dasher = wire[Dasher]
   lazy val dev: Dev = wire[Dev]
@@ -172,12 +173,12 @@ final class LilaComponents(
   lazy val tournamentCrud: TournamentCrud = wire[TournamentCrud]
   lazy val tv: Tv = wire[Tv]
   lazy val user: User = wire[User]
+  lazy val analysisApiController: analysisApi.AnalysisApi = wire[analysisApi.AnalysisApi]
   lazy val userAnalysis: UserAnalysis = wire[UserAnalysis]
   lazy val userTournament: UserTournament = wire[UserTournament]
   lazy val video: Video = wire[Video]
-  lazy val videoAdmin: VideoAdmin = wire[VideoAdmin]
+  lazy val videoAdminController: videoAdmin.VideoAdmin = wire[videoAdmin.VideoAdmin]
   lazy val swiss: Swiss = wire[Swiss]
-  lazy val dgt: DgtCtrl = wire[DgtCtrl]
   lazy val storm: Storm = wire[Storm]
   lazy val racer: Racer = wire[Racer]
   lazy val ublog: Ublog = wire[Ublog]
@@ -189,11 +190,14 @@ final class LilaComponents(
   lazy val titleVerify: TitleVerify = wire[TitleVerify]
 
   // eagerly wire up all controllers
+  private val analysisApiRouter: _root_.router.analysisApi.Routes = wire[_root_.router.analysisApi.Routes]
   private val appealRouter: _root_.router.appeal.Routes = wire[_root_.router.appeal.Routes]
   private val inboxRouter: _root_.router.inbox.Routes = wire[_root_.router.inbox.Routes]
+  private val openingsRouter: _root_.router.openings.Routes = wire[_root_.router.openings.Routes]
   private val reportRouter: _root_.router.report.Routes = wire[_root_.router.report.Routes]
   private val clasRouter: _root_.router.clas.Routes = wire[_root_.router.clas.Routes]
   private val teamRouter: _root_.router.team.Routes = wire[_root_.router.team.Routes]
+  private val videoAdminRouter: _root_.router.videoAdmin.Routes = wire[_root_.router.videoAdmin.Routes]
   val router: Router = wire[_root_.router.router.Routes]
 
   lila.common.Uptime.startedAt

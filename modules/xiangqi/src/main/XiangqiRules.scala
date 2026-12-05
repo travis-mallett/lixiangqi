@@ -64,7 +64,10 @@ object XiangqiRules:
     game(Position(initialFen = normalizedInitialFen(initialFen), ruleset = ruleset))
 
   def game(input: Position): Either[String, Game] =
-    if Banqi.isFen(input.initialFen) then
+    if input.ruleset == Ruleset.Janggi then
+      JanggiRules.game(input.copy(initialFen = JanggiRules.nativeFen(input.initialFen)))
+    else if JanggiRules.isFen(input.initialFen) then JanggiRules.game(input)
+    else if Banqi.isFen(input.initialFen) then
       input.moves.zipWithIndex.foldLeft(Banqi.analysis(input.initialFen)): (prior, indexed) =>
         prior.flatMap(g =>
           Banqi.advance(g, indexed._1, input.reveals.lift(indexed._2).flatten).flatMap(g.applyMove)
@@ -111,7 +114,8 @@ object XiangqiRules:
     * history of position snapshots and forcing facts.
     */
   def move(game: Game, uci: Uci): Either[String, MoveResult] =
-    if game.isBanqi then Banqi.play(game, uci)
+    if game.variant == GameVariant.Janggi then JanggiRules.move(game, uci)
+    else if game.isBanqi then Banqi.play(game, uci)
     else if game.isJieqi then Jieqi.move(game, uci)
     else if game.ruleset == Ruleset.Unrestricted then boardMove(game.state.fen, uci)
     else if game.state.ended then Left("This Xiangqi game has ended")
@@ -206,7 +210,8 @@ object XiangqiRules:
         .toVector
 
   def legalMoves(fen: String): Either[String, Vector[Uci]] =
-    if Banqi.isFen(fen) then Banqi.analysis(fen).map(_.state.legalMoves)
+    if JanggiRules.isFen(fen) then JanggiRules.game(Position(fen)).map(_.state.legalMoves)
+    else if Banqi.isFen(fen) then Banqi.analysis(fen).map(_.state.legalMoves)
     else decode(fen).map(legalMoves)
 
   /** Attack inspection for offline motif proofs, including counterfactual boards that cannot be evaluated by
@@ -220,6 +225,12 @@ object XiangqiRules:
 
   /** Format independent root actions without inventing a hidden-piece reveal or playing a variation. */
   def moveLabels(input: MoveLabelsCommand): Either[String, Map[String, MoveLabels]] =
+    if JanggiRules.isFen(input.fen) then
+      return JanggiRules
+        .labels(input.fen)
+        .map(_.collect {
+          case (uci, san) if input.moves.contains(uci) => uci.value -> MoveLabels(san, san)
+        })
     for
       _ <- Either.cond(input.moves.size <= 16 && input.fen.length <= 256, (), "Too many move labels")
       decoded <- decode(input.fen)
@@ -232,6 +243,8 @@ object XiangqiRules:
     notation(fen, uci, NotationStyle.Chinese)
 
   def notation(fen: String, uci: Uci, style: NotationStyle): Either[String, String] =
+    if JanggiRules.isFen(fen) then
+      return JanggiRules.labels(fen).flatMap(_.get(uci).toRight("Illegal Janggi move"))
     decode(fen).flatMap: decoded =>
       Try(notation(decoded.board, uci, style)).toEither.left.map(_.getMessage)
 
@@ -239,6 +252,7 @@ object XiangqiRules:
     * can name several moves; it must never select one on import.
     */
   def matchesStoredNotation(fen: String, uci: Uci, label: String, style: NotationStyle): Boolean =
+    if JanggiRules.isFen(fen) then return notation(fen, uci, style).contains(label)
     decode(fen).exists: decoded =>
       Try:
         label == notation(decoded.board, uci, style) ||
@@ -247,6 +261,7 @@ object XiangqiRules:
 
   /** Existing coordinate tokens are lossless when a display label cannot identify a move. */
   def exportNotation(fen: String, uci: Uci, style: NotationStyle): Either[String, String] =
+    if JanggiRules.isFen(fen) then return notation(fen, uci, style)
     decode(fen).flatMap: decoded =>
       val legal = legalMoves(decoded)
       if !legal.contains(uci) then Left(s"Illegal recorded move: ${uci.value}")
@@ -281,6 +296,11 @@ object XiangqiRules:
     Uci.from(input) match
       case Right(uci) if legal.contains(uci) => Right(Vector(uci))
       case Right(_) => Left(s"Illegal Xiangqi move at ply ${game.state.ply + 1}: $token")
+      case Left(_) if game.variant == GameVariant.Janggi =>
+        JanggiRules.labels(game.state.fen).flatMap { labels =>
+          val matches = legal.filter(uci => labels.get(uci).contains(input))
+          Either.cond(matches.nonEmpty, matches, s"Unknown Janggi notation: $token")
+        }
       case Left(_) =>
         decode(game.state.fen).flatMap: current =>
           val expected = normalized(input)
@@ -369,8 +389,11 @@ object XiangqiRules:
       yield Decoded(board, turn, halfMove, fullMove)
 
   private def stateOf(position: Decoded): State =
-    val moves = legalMoves(position)
-    val check = attacked(position.board, generalSquare(position.board, position.turn), !position.turn)
+    val jungle = position.board.variant == GameVariant.Jungle
+    val victory = Option.when(jungle)(JungleRules.winningReason(position.board, position.turn)).flatten
+    val moves = if victory.nonEmpty then Vector.empty else legalMoves(position)
+    val check =
+      !jungle && attacked(position.board, generalSquare(position.board, position.turn), !position.turn)
     val ended = moves.isEmpty
     val result =
       if !ended then Result.Ongoing
@@ -389,7 +412,9 @@ object XiangqiRules:
       gameResult = result,
       immediateEnd = Ending(ended = ended, result = if ended then 1 else 0),
       optionalEnd = Ending(ended = false, result = 0),
-      termination = Option.when(ended)(if check then "checkmate" else "stalemate")
+      termination = victory.orElse(Option.when(ended)(if jungle then "immobilization"
+      else if check then "checkmate"
+      else "stalemate"))
     )
 
   private def legalMoves(position: Decoded): Vector[Uci] =
@@ -406,6 +431,7 @@ object XiangqiRules:
       .sortBy(_.value)
 
   private def leavesGeneralSafe(position: Decoded, orig: Square, dest: Square, piece: Piece): Boolean =
+    if position.board.variant == GameVariant.Jungle then return true
     val moved = position.board.copy(pieces = position.board.pieces - orig + (dest -> piece))
     generalSquare(moved, piece.side).exists(square => !attacked(moved, Some(square), !piece.side))
 
@@ -425,6 +451,7 @@ object XiangqiRules:
       piece: Piece,
       attacksOnly: Boolean = false
   ): Vector[Square] =
+    if board.variant == GameVariant.Jungle then return JungleRules.destinations(board, orig, piece)
     piece.role match
       case Role.General =>
         val steps = orthogonal.iterator
@@ -494,6 +521,8 @@ object XiangqiRules:
           .filter(board.pieceAt(_).forall(_.side != piece.side))
           .toVector
 
+      case _ => Vector.empty
+
   private def sliding(
       board: Board,
       orig: Square,
@@ -549,17 +578,21 @@ object XiangqiRules:
             if empty > 0 then
               encoded.append(empty)
               empty = 0
-            val char = if position.board.concealed(Square(file, rank)) then 'x' else piece.role.forsyth
+            val char = if position.board.concealed(Square(file, rank)) then 'x'
+            else if position.board.variant == GameVariant.Jungle then JungleRules.letter(piece.role)
+            else piece.role.forsyth
             encoded.append(if piece.side == Side.Red then char.toUpper else char)
       if empty > 0 then encoded.append(empty)
       encoded.result()
     val turn = position.turn.fold("w", "b")
     val variant = if position.board.jieqi then "j"
+    else if position.board.variant == GameVariant.Jungle then "jungle"
     else if position.board.variant == GameVariant.Manchu then "m"
     else "-"
     s"${ranks.mkString("/")} $turn $variant - ${position.halfMove} ${position.fullMove}"
 
   private def wxf(board: Board, uci: Uci, legacyPawnPairs: Boolean = false): String =
+    if board.variant == GameVariant.Jungle then return uci.value
     val orig = Square.fromKey(uci.orig).getOrElse(throw Error(s"Invalid Xiangqi origin: ${uci.orig}"))
     val dest = Square.fromKey(uci.dest).getOrElse(throw Error(s"Invalid Xiangqi destination: ${uci.dest}"))
     val piece = board.pieceAt(orig).getOrElse(throw Error(s"No Xiangqi piece at ${uci.orig}"))
@@ -574,6 +607,7 @@ object XiangqiRules:
         case Role.Cannon => "C"
         case Role.Soldier => "P"
         case Role.Banner => "M"
+        case role => role.forsyth.toUpper.toString
     val roleName = if red then roleSymbol else roleSymbol.toLowerCase
     val sameFile = board.pieces.iterator
       .collect:
@@ -606,6 +640,7 @@ object XiangqiRules:
     s"$subject$action$target"
 
   private def chinese(board: Board, uci: Uci): String =
+    if board.variant == GameVariant.Jungle then return uci.value
     val orig = Square.fromKey(uci.orig).getOrElse(throw Error(s"Invalid Xiangqi origin: ${uci.orig}"))
     val dest = Square.fromKey(uci.dest).getOrElse(throw Error(s"Invalid Xiangqi destination: ${uci.dest}"))
     val piece = board.pieceAt(orig).getOrElse(throw Error(s"No Xiangqi piece at ${uci.orig}"))
@@ -627,6 +662,7 @@ object XiangqiRules:
         case (Side.Black, Role.Cannon) => "砲"
         case (Side.Black, Role.Soldier) => "卒"
         case (_, Role.Banner) => "旗"
+        case (_, role) => role.name
     val sameFile = board.pieces.iterator
       .collect:
         case (square, candidate) if square.file == orig.file && candidate == piece => square
@@ -686,6 +722,9 @@ object XiangqiRules:
 
   /** Editors validate setups without tightening the permissive historical diagram/replay contract. */
   def validateEditorPosition(fen: String, variant: GameVariant): Either[String, Unit] =
+    if variant == GameVariant.Janggi then return JanggiRules.game(Position(fen)).map(_ => ())
+    if variant == GameVariant.Jungle then
+      return JungleRules.readBoard(fen).toRight("Invalid Jungle Chess position").map(_ => ())
     if variant == GameVariant.Banqi then return Banqi.read(fen).map(_ => ())
     for
       initial <- decode(fen)

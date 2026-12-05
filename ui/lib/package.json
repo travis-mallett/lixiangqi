@@ -14,18 +14,118 @@
   },
   "build": {
     "hash": [
-      "/public/font/*.woff2",
-      "/public/images/**",
-      "/public/javascripts/**",
-      "/public/pikafish-web/*",
-      "/public/jieqi-engine/**",
-      "/public/banqi-engine/*",
-      "/public/fairy-stockfish-engine/*",
+      {
+        "path": "/public/font/*.woff2",
+        "omit": true
+      },
+      "/public/images/board/svg/*.svg",
+      "/public/images/board/textures/*.webp",
+      "/public/images/board/previews/*.webp",
+      "/public/images/board-animations/*/*/animation.webp",
+      "/public/images/background/*.{webp,svg}",
+      "/public/images/jungle/**",
+      "/public/images/puzzle-themes/**",
+      "/public/images/learn/xiangqi/**",
+      "/public/images/learn/jungle/**",
+      "/public/images/inbox-media/**",
+      "/public/images/mascot/**",
+      "/public/images/icons/**",
+      "/public/images/anon-*.webp",
+      {
+        "path": "/public/images/!(anon-*).{png,svg,jpg,webp}",
+        "omit": true
+      },
+      {
+        "path": "/public/images/auth/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/buttons/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/emoji/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/federations/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/help/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/homepage/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/learn/*.{png,svg,webp}",
+        "omit": true
+      },
+      {
+        "path": "/public/images/learn/ancient-manuals/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/learn/rankings/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/loader/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/mobile/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/mod/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/racer/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/theme/**",
+        "omit": true
+      },
+      {
+        "path": "/public/images/trophy/**",
+        "omit": true
+      },
+      "/public/javascripts/inbox/emoji.json",
+      {
+        "path": "/public/javascripts/vendor/**",
+        "omit": true
+      },
+      {
+        "path": "/public/javascripts/fipr.js",
+        "omit": true
+      },
+      "/public/pikafish-web/*.{js,wasm,nnue}",
+      {
+        "path": "/public/pikafish-web/NOTICE.html",
+        "omit": true
+      },
+      "/public/jieqi-engine/**/*.{js,wasm,nnue,bin}",
+      "/public/banqi-engine/*.{js,wasm}",
+      "/public/fairy-stockfish-engine/*.{js,wasm}",
+      "/public/junglefish/engine.js",
+      "/public/junglefish/worker.js",
+      "/public/junglefish/*.wasm",
+      "/public/sound/jungle/*.wav",
       "/public/three-kingdoms-engine/*.js",
+      "/public/three-kingdoms-engine/*.wasm",
+      "/public/variant-engine/*.js",
       "/public/npm/*",
       "/public/piece/**",
       "/public/sound/**/*.mp3",
-      "/public/video/**"
+      {
+        "path": "/public/video/**",
+        "omit": true
+      }
     ]
   },
   "exports": {
@@ -37,35 +137,49 @@
       }
     },
     "./ceval": {
-      "types": "./dist/ceval/index.dts",
+      "types": "./dist/ceval/index.d.ts",
       "import": {
         "source": "./src/ceval/index.ts",
         "default": "./dist/ceval/index.js"
       }
     },
     "./game": {
-      "types": "./dist/game/index.dts",
+      "types": "./dist/game/index.d.ts",
       "import": {
         "source": "./src/game/index.ts",
         "default": "./dist/game/index.js"
       }
     },
     "./view": {
-      "types": "./dist/view/index.dts",
+      "types": "./dist/view/index.d.ts",
       "import": {
         "source": "./src/view/index.ts",
         "default": "./dist/view/index.js"
       }
     },
     "./tree": {
-      "types": "./dist/tree/index.dts",
+      "types": "./dist/tree/index.d.ts",
       "import": {
         "source": "./src/tree/index.ts",
         "default": "./dist/tree/index.js"
       }
     },
+    "./notation": {
+      "types": "./dist/notation/index.d.ts",
+      "import": {
+        "source": "./src/notation/index.ts",
+        "default": "./dist/notation/index.js"
+      }
+    },
+    "./treeView": {
+      "types": "./dist/treeView/index.d.ts",
+      "import": {
+        "source": "./src/treeView/index.ts",
+        "default": "./dist/treeView/index.js"
+      }
+    },
     "./*": {
-      "types": "./*.d.ts",
+      "types": "./dist/*.d.ts",
       "import": {
         "source": "./src/*.ts",
         "default": "./dist/*.js"

@@ -7,7 +7,7 @@ final class Search(env: Env) extends LilaController(env):
   def searchForm(using Translate) = env.gameSearch.forms.search
 
   def index(p: Int) = OpenBody:
-    env.game.cached.nbTotal.flatMap: nbGames =>
+    env.game.cached.nbSearchable.flatMap: nbGames =>
       if ctx.isAnon then
         negotiate(
           Unauthorized.page(views.gameSearch.login(nbGames)),
@@ -40,7 +40,7 @@ final class Search(env: Env) extends LilaController(env):
                         env.gameSearch.api
                           .validateAccounts(query, isGrantedOpt(_.GamesModView))
                           .flatMap:
-                            _.so(env.gameSearch.paginator(query, page))
+                            _.so(env.gameSearch.api(query, page))
                       .flatMap: pager =>
                         negotiate(
                           Ok.page(views.gameSearch.index(searchForm.fill(data), pager, nbGames)),

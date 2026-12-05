@@ -132,6 +132,27 @@ test('terminal positions allow analysis but not another game', async t => {
   await tick();
   assert.ok(ctrl.state.legalFen);
   assert.equal(ctrl.state.playable, false);
+  assert.equal(new URL(ctrl.analysisUrl()!, 'https://example.test').hash, '#0');
+});
+
+test('a rejected draft keeps the diagram and disables position actions until corrected', async t => {
+  const { ctrl, reply, valid } = validation(t);
+  ctrl.changed();
+  t.mock.timers.tick(200);
+  reply(0, valid());
+  await tick();
+  assert.ok(ctrl.canStartGame());
+  assert.equal(ctrl.loadFenDraft('incomplete position'), false);
+  assert.equal(ctrl.getFen(), XIANGQI_START_FEN);
+  assert.equal(ctrl.invalidFen, 'incomplete position');
+  assert.equal(ctrl.canStartGame(), false);
+  assert.equal(ctrl.analysisUrl(), undefined);
+  assert.equal(ctrl.loadFenDraft(XIANGQI_START_FEN), true);
+  assert.equal(ctrl.invalidFen, undefined);
+  t.mock.timers.tick(200);
+  reply(1, valid());
+  await tick();
+  assert.ok(ctrl.canStartGame());
 });
 
 afterEach(() => document.body.replaceChildren());

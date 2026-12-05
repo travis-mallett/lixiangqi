@@ -374,7 +374,7 @@
   <string name="subject">Тема</string>
   <string name="send">Отправить</string>
   <string name="incrementInSeconds">Добавление секунд на ход</string>
-  <string name="freeOnlineChess">Бесплатные шахматы онлайн</string>
+  <string name="playXiangqiOnline">Сянци (китайские шахматы) онлайн бесплатно</string>
   <plurals name="nbRated">
     <item quantity="one">%s рейтинговая</item>
     <item quantity="few">%s рейтинговые</item>
@@ -487,7 +487,7 @@
   <string name="mustBeInTeam">Вы должны быть членом клуба %s</string>
   <string name="youAreNotInTeam">Вы не член клуба %s</string>
   <string name="backToGame">Вернуться к игре</string>
-  <string name="siteDescription">Бесплатный шахматный сервер. Сыграйте в шахматы прямо сейчас в простом интерфейсе без рекламы. Не требует регистрации и скачивания программы. Играйте в шахматы с компьютером, друзьями или случайными соперниками.</string>
+  <string name="playXiangqiOnlineDescription">Играйте в сянци с друзьями или компьютером. Решайте задачи по китайским шахматам, изучайте партии мастеров и анализируйте позиции с помощью Pikafish.</string>
   <string name="xJoinedTeamY">%1$s вступил в клуб %2$s</string>
   <string name="xCreatedTeamY">%1$s организовал клуб %2$s</string>
   <string name="startedStreaming">начал трансляцию</string>

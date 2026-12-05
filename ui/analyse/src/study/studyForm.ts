@@ -188,28 +188,26 @@ export function view(ctrl: StudyForm): VNode {
         visible: isEditable,
       }),
     ]),
-    hl('div.form-split', [
-      select({
-        key: 'sticky',
-        name: i18n.study.enableSync,
-        choices: [
-          ['true', i18n.study.yesKeepEveryoneOnTheSamePosition],
-          ['false', i18n.study.noLetPeopleBrowseFreely],
-        ],
-        selected: String(data.settings.sticky),
-        visible: isEditable,
-      }),
-      select({
-        key: 'description',
-        name: i18n.study.pinnedStudyComment,
-        choices: [
-          ['false', i18n.study.noPinnedComment],
-          ['true', i18n.study.rightUnderTheBoard],
-        ],
-        selected: String(data.settings.description),
-        visible: true,
-      }),
-    ]),
+    select({
+      key: 'sticky',
+      name: i18n.study.enableSync,
+      choices: [
+        ['true', i18n.study.yesKeepEveryoneOnTheSamePosition],
+        ['false', i18n.study.noLetPeopleBrowseFreely],
+      ],
+      selected: String(data.settings.sticky),
+      visible: isEditable,
+    }),
+    select({
+      key: 'description',
+      name: i18n.study.pinnedStudyComment,
+      choices: [
+        ['false', i18n.study.noPinnedComment],
+        ['true', i18n.study.rightUnderTheBoard],
+      ],
+      selected: String(data.settings.description),
+      visible: true,
+    }),
   ];
   const relayLinks =
     ctrl.relay &&

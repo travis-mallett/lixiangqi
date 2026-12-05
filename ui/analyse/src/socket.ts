@@ -31,10 +31,11 @@ interface GameUpdate {
 export interface StudySocketSendParams {
   setPath: (d: ReqPosition) => void;
   deleteNode: (d: ReqPosition & { jumpTo: string }) => void;
+  reorderSibling: (d: ReqPosition & { target: string }) => void;
   promote: (d: ReqPosition & { toMainline: boolean }) => void;
   forceVariation: (d: ReqPosition & { force: boolean }) => void;
   shapes: (d: ReqPosition & { shapes: Shape[] }) => void;
-  setComment: (d: ReqPosition & { id?: string; text: string }) => void;
+  setComment: (d: ReqPosition & ({ text: string } | { id: string; title: string })) => void;
   deleteComment: (d: ReqPosition & { id: string }) => void;
   setGamebook: (d: ReqPosition & { gamebook: { deviation?: string; hint?: string } }) => void;
   toggleGlyph: (d: ReqPosition & { id: number }) => void;
@@ -110,26 +111,24 @@ export function make(send: AnalyseSocketSend, ctrl: AnalyseCtrl): Socket {
     }
     const sequence = ++moveSequence,
       tree = ctrl.tree,
+      parent = ctrl.node,
       chapter = ctrl.study?.vm.chapterId;
+    const current = () =>
+      sequence === moveSequence &&
+      tree === ctrl.tree &&
+      parent === ctrl.node &&
+      chapter === ctrl.study?.vm.chapterId;
     try {
       const state = await requestXiangqi<RulesState & { notation: string; chineseNotation: string }>(
         '/api/analysis/move',
         {
-          initialFen: tree.root.fen,
-          moves: tree
-            .getNodeList(req.path)
-            .slice(1)
-            .map(node => node.uci!),
-          ruleset: tree.root.ruleset,
-          reveals: tree
-            .getNodeList(req.path)
-            .slice(1)
-            .map(node => node.state.reveal),
+          ...tree.positionAt(req.path),
           reveal: req.reveal,
+          captureReveal: req.captureReveal,
           move: req.orig + req.dest,
         },
       );
-      if (sequence !== moveSequence || tree !== ctrl.tree || chapter !== ctrl.study?.vm.chapterId) return;
+      if (!current()) return;
       ctrl.addNode(
         completeNode({
           ply: state.ply,
@@ -142,7 +141,7 @@ export function make(send: AnalyseSocketSend, ctrl: AnalyseCtrl): Socket {
         req.path,
       );
     } catch (error) {
-      if (sequence === moveSequence && tree === ctrl.tree) {
+      if (current()) {
         ctrl.reset();
         await alert(error instanceof Error ? error.message : String(error));
       }

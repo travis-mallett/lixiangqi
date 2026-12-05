@@ -3,12 +3,12 @@ import type { ImportedMoveTree, ImportedTreeNode, NotationAnnotations } from 'li
 
 import { messageLinks } from './links';
 
-export type BoardSource = { kind: 'fen' | 'pgn' | 'record' | 'link'; value: string; inline: boolean };
+export type BoardSource = { kind: 'fen' | 'pgn' | 'link'; value: string; inline: boolean };
 export type BoardShape = NotationAnnotations['shapes'][number];
 export interface BoardFrame {
   fen: string;
   ply: number;
-  turn: 'red' | 'black' | 'green';
+  turn: 'red' | 'black';
   move?: string;
   check: boolean;
   capture: boolean;
@@ -40,18 +40,10 @@ const pgnStart =
   /^(?:[ \t]*\[(?:Event|Site|Date|Round|Red|White|Black|Result|FEN|SetUp|Variant|Ruleset)\s+"|[ \t]*\d+\.(?:\.\.)?\s*\S)/im;
 const pgnEnd = /(?:^|[ \t])(?:1-0|0-1|1\/2-1\/2|\*)(?=[ \t]*$)/m;
 const boardPath =
-  /^\/(?:[a-z]{2,3}\/)?training\/(?:[\w-]+\/)?(?:[a-z\d]{5}|\d{6,})$|^\/three-kingdoms\/game\/[a-z\d]{8}$|^\/(?:embed\/(?:game\/)?)?[a-z\d]{8}(?:[a-z\d]{4})?(?:\/(?:white|black)(?:\/analysis)?)?$/i;
+  /^\/(?:[a-z]{2,3}\/)?training\/(?:[\w-]+\/)?(?:[a-z\d]{5}|\d{6,})$|^\/(?:embed\/(?:game\/)?)?[a-z\d]{8}(?:[a-z\d]{4})?(?:\/(?:white|black)(?:\/analysis)?)?$/i;
 
 export function boardSources(text: string): BoardSource[] {
   const result: BoardSource[] = [];
-  if (text.trimStart().startsWith('{')) {
-    try {
-      if (JSON.parse(text)?.format === 'LiXiangQi Three Kingdoms')
-        return [{ kind: 'record', value: text.trim(), inline: true }];
-    } catch {
-      // Prose can also begin with a brace.
-    }
-  }
   const start = pgnStart.exec(text);
   if (start) {
     const block = text.slice(start.index);
@@ -60,8 +52,6 @@ export function boardSources(text: string): BoardSource[] {
     result.push({ kind: 'pgn', value: block.slice(0, length).trim(), inline: true });
     text = text.replace(result[0].value, '');
   }
-  for (const match of text.matchAll(/(?:^|\s)(TK1;[^\s]+)/g))
-    result.push({ kind: 'fen', value: match[1], inline: true });
   for (const pattern of [fen, banqiFen])
     for (const match of text.matchAll(pattern)) result.push({ kind: 'fen', value: match[1], inline: true });
   for (const match of messageLinks(text)) {
@@ -72,8 +62,7 @@ export function boardSources(text: string): BoardSource[] {
   return result;
 }
 
-export function boardFileKind(name: string): 'fen' | 'pgn' | 'record' | undefined {
-  if (/^three-kingdoms-.+\.json$/i.test(name)) return 'record';
+export function boardFileKind(name: string): 'fen' | 'pgn' | undefined {
   if (/\.fen$/i.test(name)) return 'fen';
   if (/\.pgn$/i.test(name)) return 'pgn';
   return undefined;
@@ -89,7 +78,6 @@ export function replayTree(board: MessageBoard): ImportedMoveTree {
   const annotations = (frame: BoardFrame) => ({ comments: [], shapes: frame.shapes });
   const ledger = board.frames.flatMap(frame => frame.captured ?? []);
   const state = (frame: BoardFrame) => {
-    if (frame.turn === 'green') throw new Error('Three Kingdoms requires its native replay');
     const marker = frame.fen.split(' ')[2];
     const jieqi = marker === 'j';
     return {

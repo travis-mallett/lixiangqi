@@ -1,6 +1,7 @@
 package lila.core
 
-import _root_.chess.{ Color, ByColor, PlayerTitle, IntRating }
+import _root_.chess.{ Color, ByColor, IntRating }
+import lila.core.AccountTitle
 import _root_.chess.rating.IntRatingDiff
 import _root_.chess.rating.glicko.Glicko
 import play.api.i18n.Lang
@@ -29,7 +30,7 @@ object user:
       profile: Option[Profile] = None,
       toints: Int = 0,
       playTime: Option[PlayTime],
-      title: Option[PlayerTitle] = None,
+      title: Option[AccountTitle] = None,
       createdAt: Instant,
       seenAt: Option[Instant],
       kid: KidMode,
@@ -59,7 +60,7 @@ object user:
     def realLang: Option[Lang] = lang.flatMap: tag =>
       Lang.get(tag.value)
 
-    def hasTitle: Boolean = title.exists(PlayerTitle.BOT != _)
+    def hasTitle: Boolean = title.exists(AccountTitle.BOT != _)
 
     def light = LightUser(id, username, title, flair, patronMonths, plan.color)
 
@@ -87,7 +88,7 @@ object user:
     def patronTier = patronMonths.tier
     def patronAndColor = patronTier.map(t => PatronTier.AndColor(t, plan.color))
 
-    def isBot = title.contains(PlayerTitle.BOT)
+    def isBot = title.contains(AccountTitle.BOT)
     def noBot = !isBot
 
     def rankable = enabled.yes && noBot && !marks.rankban
@@ -221,7 +222,7 @@ object user:
     def isManaged(id: UserId): Fu[Boolean]
     def countEngines(userIds: List[UserId]): Fu[Int]
     def filterEngines(userIds: Seq[UserId]): Fu[Set[UserId]]
-    def getTitle(id: UserId): Fu[Option[PlayerTitle]]
+    def getTitle(id: UserId): Fu[Option[AccountTitle]]
     def withPerf(
         id: User,
         pk: PerfKey,
@@ -245,7 +246,8 @@ object user:
     def perfsOf[U: UserIdOf](u: U): Fu[UserPerfs]
     def perfsOf[U: UserIdOf](us: PairOf[U], primary: Boolean): Fu[PairOf[UserPerfs]]
     def dubiousPuzzle(id: UserId, puzzle: Perf): Fu[Boolean]
-    def setPerf(userId: UserId, pk: PerfKey, perf: Perf): Funit
+    def setPerf(userId: UserId, pk: PerfKey, perf: Perf, db: Option[reactivemongo.api.DB] = None): Funit
+    def perfInTransaction(userId: UserId, pk: PerfKey, db: reactivemongo.api.DB): Fu[Perf]
     def userIdsWithRoles(roles: List[RoleDbKey]): Fu[Set[UserId]]
     def incColor(userId: UserId, color: Color): Unit
     def firstGetsWhite(u1: UserId, u2: UserId): Fu[Boolean]

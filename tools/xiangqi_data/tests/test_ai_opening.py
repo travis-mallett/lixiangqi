@@ -175,7 +175,7 @@ class CatalogBookTest(unittest.TestCase):
             CREATE TABLE explorer_positions(id INTEGER PRIMARY KEY, position_key TEXT);
             CREATE TABLE explorer_stats(position_id INTEGER, move TEXT,
                 masters_red INTEGER, masters_draws INTEGER, masters_black INTEGER);
-            CREATE TABLE games(id INTEGER, statistical_eligible INTEGER, record_kind TEXT);
+            CREATE TABLE games(id INTEGER, statistical_eligible INTEGER, record_kind TEXT, result INTEGER DEFAULT 0);
             CREATE TABLE game_positions(game_id INTEGER, position_key TEXT, move TEXT);
             CREATE TABLE game_sources(game_id INTEGER, source TEXT, collection TEXT);
         """)
@@ -207,7 +207,7 @@ class CatalogBookTest(unittest.TestCase):
     ):
         key = " ".join(START.split()[:2])
         self.db.executemany(
-            "INSERT INTO games VALUES (?, ?, ?)",
+            "INSERT INTO games(id, statistical_eligible, record_kind) VALUES (?, ?, ?)",
             [
                 (1, 1, "played_game"),
                 (2, 1, "played_game"),

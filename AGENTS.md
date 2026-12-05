@@ -155,6 +155,8 @@ Inspect surrounding code, analogous implementations, tests, documentation, and h
 
 After understanding those constraints, choose the architecture that best fits LiXiangQi. Learning from lichess does not mean following it blindly.
 
+For variant engine development and integration, follow the [custom engine contract](doc/LIXIANGQI_ENGINE_BOUNDARY.md#custom-variant-engines).
+
 ## Performance and resources
 
 Server efficiency is an important project constraint.

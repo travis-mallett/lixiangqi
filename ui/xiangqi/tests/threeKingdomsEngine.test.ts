@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { position, Tree, type Rules, type EngineResult } from 'threeKingdoms';
 
+import { createArrowCadence, engineSettingsKey, loadEngineSettings } from 'lib/ceval';
+
 import { positionFixture } from '../../threeKingdoms/tests/positionFixture';
-import { createArrowCadence } from '../src/analysisArrowCadence';
-import { loadEngineSettings, engineSettingsKey } from '../src/analysisSettings';
 import { kingdomArrows } from '../src/analysisThreeKingdomsArrows';
 import { KingdomAnalysisChart, renderKingdomBalance } from '../src/analysisThreeKingdomsEvaluation';
 
@@ -36,7 +36,7 @@ test('three-player cadence supports its actual depth range without changing the 
   const result = (depth: number): EngineResult => ({
     depth,
     nodes: depth * 100,
-    lines: [{ pvMoves: ['a'], scores: [0, 0, 0], active: ['red', 'green', 'black'], winners: null }],
+    lines: [{ pvMoves: ['a'], utility: [1 / 3, 1 / 3, 1 / 3] }],
   });
   assert.ok(cadence.accept(result(1), false));
   assert.ok(cadence.accept(result(2), false));
@@ -66,7 +66,7 @@ test('graph arrows use the shared style, horse legs and all three actual movers,
   const result: EngineResult = {
     depth: 3,
     nodes: 100,
-    lines: [{ pvMoves, scores: [0, 0, 0], active: ['red', 'green', 'black'], winners: null }],
+    lines: [{ pvMoves, utility: [1 / 3, 1 / 3, 1 / 3] }],
   };
   assert.equal(rules.route(state.position, pvMoves[0]).length, 3);
   for (const perspective of ['red', 'green', 'black']) {
@@ -113,9 +113,7 @@ test('a conquered army arrow belongs to the controlling player and no eliminated
   const result: EngineResult = {
     depth: 3,
     nodes: 10,
-    lines: [
-      { scores: [0, 0, 0], pvMoves: [move, reply, after.moves[0]], active: duel.active, winners: null },
-    ],
+    lines: [{ utility: [0.5, 0, 0.5], pvMoves: [move, reply, after.moves[0]] }],
   };
   const marks = kingdomArrows(rules, state, 'red', result);
   assert.equal(marks.length, 2);

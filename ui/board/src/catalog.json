@@ -9,11 +9,24 @@
       "coordinateLight": "#fff4dc",
       "coordinateDark": "#2f160c",
       "matchingPieceSet": "default-wood",
+      "preview": "images/board/previews/lixiangqi-default.webp",
       "geometries": {
         "xiangqi-9x10": "images/board/svg/lixiangqi-default.svg",
         "minixiangqi-7x7": "images/board/svg/lixiangqi-default-minixiangqi.svg",
         "three-player-xiangqi-135": "images/board/svg/lixiangqi-default-three-player.svg",
         "banqi-4x8": "images/board/svg/banqi-default.svg"
+      },
+      "textures": {
+        "xiangqi-9x10": "images/board/textures/lixiangqi-default.webp",
+        "minixiangqi-7x7": "images/board/textures/lixiangqi-default.webp",
+        "three-player-xiangqi-135": "images/board/textures/lixiangqi-default-three-player.webp",
+        "banqi-4x8": "images/board/textures/lixiangqi-default.webp"
+      },
+      "exportTextures": {
+        "xiangqi-9x10": "images/board/textures/lixiangqi-default.png",
+        "minixiangqi-7x7": "images/board/textures/lixiangqi-default.png",
+        "three-player-xiangqi-135": "images/board/textures/lixiangqi-default-three-player.png",
+        "banqi-4x8": "images/board/textures/lixiangqi-default.png"
       }
     },
     {
@@ -22,6 +35,7 @@
       "coordinateLight": "#fff4dc",
       "coordinateDark": "#2f160c",
       "matchingPieceSet": "xiangqi-international",
+      "preview": "images/board/previews/paper-board.webp",
       "geometries": {
         "xiangqi-9x10": "images/board/svg/paper-board.svg",
         "minixiangqi-7x7": "images/board/svg/paper-board-minixiangqi.svg",
@@ -35,6 +49,7 @@
       "coordinateLight": "#fff4dc",
       "coordinateDark": "#2f160c",
       "matchingPieceSet": "default-wood",
+      "preview": "images/board/previews/xiangqi-tournament.webp",
       "geometries": {
         "xiangqi-9x10": "images/board/svg/xiangqi-tournament.svg",
         "minixiangqi-7x7": "images/board/svg/xiangqi-tournament-minixiangqi.svg",
@@ -48,11 +63,24 @@
       "coordinateLight": "#f0ece2",
       "coordinateDark": "#152022",
       "matchingPieceSet": "xiangqi-wudang",
+      "preview": "images/board/previews/xiangqi-wudang.webp",
       "geometries": {
         "xiangqi-9x10": "images/board/svg/xiangqi-wudang.svg",
         "minixiangqi-7x7": "images/board/svg/xiangqi-wudang-minixiangqi.svg",
         "three-player-xiangqi-135": "images/board/svg/xiangqi-wudang-three-player.svg",
         "banqi-4x8": "images/board/svg/banqi-wudang.svg"
+      },
+      "textures": {
+        "xiangqi-9x10": "images/board/textures/xiangqi-wudang.webp",
+        "minixiangqi-7x7": "images/board/textures/xiangqi-wudang.webp",
+        "three-player-xiangqi-135": "images/board/textures/xiangqi-wudang-three-player.webp",
+        "banqi-4x8": "images/board/textures/banqi-wudang.webp"
+      },
+      "exportTextures": {
+        "xiangqi-9x10": "images/board/textures/xiangqi-wudang.png",
+        "minixiangqi-7x7": "images/board/textures/xiangqi-wudang.png",
+        "three-player-xiangqi-135": "images/board/textures/xiangqi-wudang-three-player.png",
+        "banqi-4x8": "images/board/textures/banqi-wudang.png"
       }
     },
     {
@@ -61,11 +89,24 @@
       "coordinateLight": "#fff4dc",
       "coordinateDark": "#2f160c",
       "matchingPieceSet": "xiangqi-white",
+      "preview": "images/board/previews/xiangqi-light-wood.webp",
       "geometries": {
         "xiangqi-9x10": "images/board/svg/xiangqi-light-wood.svg",
         "minixiangqi-7x7": "images/board/svg/xiangqi-light-wood-minixiangqi.svg",
         "three-player-xiangqi-135": "images/board/svg/xiangqi-light-wood-three-player.svg",
         "banqi-4x8": "images/board/svg/xiangqi-light-wood-banqi.svg"
+      },
+      "textures": {
+        "xiangqi-9x10": "images/board/textures/xiangqi-light-wood.webp",
+        "minixiangqi-7x7": "images/board/textures/xiangqi-light-wood.webp",
+        "three-player-xiangqi-135": "images/board/textures/xiangqi-light-wood-three-player.webp",
+        "banqi-4x8": "images/board/textures/xiangqi-light-wood.webp"
+      },
+      "exportTextures": {
+        "xiangqi-9x10": "images/board/textures/xiangqi-light-wood.png",
+        "minixiangqi-7x7": "images/board/textures/xiangqi-light-wood.png",
+        "three-player-xiangqi-135": "images/board/textures/xiangqi-light-wood-three-player.png",
+        "banqi-4x8": "images/board/textures/xiangqi-light-wood.png"
       }
     },
     {
@@ -74,6 +115,7 @@
       "coordinateLight": "#e9ede3",
       "coordinateDark": "#2b3029",
       "matchingPieceSet": "celestial-lacquer",
+      "preview": "images/board/previews/xiangqi-cracked-stone.webp",
       "geometries": {
         "xiangqi-9x10": "images/board/svg/xiangqi-cracked-stone.svg",
         "minixiangqi-7x7": "images/board/svg/xiangqi-cracked-stone-minixiangqi.svg",
@@ -762,5 +804,300 @@
       "path": "sound/standard/Checkmate_sound_effect.mp3",
       "volume": 0.8
     }
+  },
+  "jungle": {
+    "defaultBoard": "jungle-traditional",
+    "defaultPieces": "jungle-characters",
+    "boards": [
+      {
+        "key": "jungle-traditional",
+        "name": "Traditional",
+        "coordinateLight": "#efe3c5",
+        "coordinateDark": "#493427",
+        "matchingPieceSet": "jungle-characters",
+        "geometries": {
+          "jungle-7x9": "images/jungle/traditional.svg"
+        }
+      },
+      {
+        "key": "jungle-hong-kong",
+        "name": "Hong Kong",
+        "coordinateLight": "#efe3c5",
+        "coordinateDark": "#493427",
+        "matchingPieceSet": "jungle-emblems",
+        "geometries": {
+          "jungle-7x9": "images/jungle/hong-kong.svg"
+        }
+      },
+      {
+        "key": "jungle-bamboo",
+        "name": "Bamboo Creek",
+        "coordinateLight": "#efe3c5",
+        "coordinateDark": "#493427",
+        "matchingPieceSet": "jungle-portraits",
+        "geometries": {
+          "jungle-7x9": "images/jungle/bamboo.svg"
+        }
+      }
+    ],
+    "pieceSets": [
+      {
+        "key": "jungle-characters",
+        "name": "Ringed Chinese characters",
+        "category": "jungle",
+        "variants": {
+          "jungle": {
+            "back": {
+              "red": "piece/default-wood/rBack.svg",
+              "black": "piece/default-wood/bBack.svg"
+            },
+            "faces": {
+              "red": {
+                "cat": "images/jungle/characters/red-cat.svg",
+                "dog": "images/jungle/characters/red-dog.svg",
+                "elephant": "images/jungle/characters/red-elephant.svg",
+                "leopard": "images/jungle/characters/red-leopard.svg",
+                "lion": "images/jungle/characters/red-lion.svg",
+                "rat": "images/jungle/characters/red-rat.svg",
+                "tiger": "images/jungle/characters/red-tiger.svg",
+                "wolf": "images/jungle/characters/red-wolf.svg"
+              },
+              "black": {
+                "cat": "images/jungle/characters/indigo-cat.svg",
+                "dog": "images/jungle/characters/indigo-dog.svg",
+                "elephant": "images/jungle/characters/indigo-elephant.svg",
+                "leopard": "images/jungle/characters/indigo-leopard.svg",
+                "lion": "images/jungle/characters/indigo-lion.svg",
+                "rat": "images/jungle/characters/indigo-rat.svg",
+                "tiger": "images/jungle/characters/indigo-tiger.svg",
+                "wolf": "images/jungle/characters/indigo-wolf.svg"
+              }
+            }
+          }
+        }
+      },
+      {
+        "key": "jungle-emblems",
+        "name": "Animal emblems",
+        "category": "jungle",
+        "variants": {
+          "jungle": {
+            "back": {
+              "red": "piece/default-wood/rBack.svg",
+              "black": "piece/default-wood/bBack.svg"
+            },
+            "faces": {
+              "red": {
+                "cat": "images/jungle/emblems/red-cat.svg",
+                "dog": "images/jungle/emblems/red-dog.svg",
+                "elephant": "images/jungle/emblems/red-elephant.svg",
+                "leopard": "images/jungle/emblems/red-leopard.svg",
+                "lion": "images/jungle/emblems/red-lion.svg",
+                "rat": "images/jungle/emblems/red-rat.svg",
+                "tiger": "images/jungle/emblems/red-tiger.svg",
+                "wolf": "images/jungle/emblems/red-wolf.svg"
+              },
+              "black": {
+                "cat": "images/jungle/emblems/indigo-cat.svg",
+                "dog": "images/jungle/emblems/indigo-dog.svg",
+                "elephant": "images/jungle/emblems/indigo-elephant.svg",
+                "leopard": "images/jungle/emblems/indigo-leopard.svg",
+                "lion": "images/jungle/emblems/indigo-lion.svg",
+                "rat": "images/jungle/emblems/indigo-rat.svg",
+                "tiger": "images/jungle/emblems/indigo-tiger.svg",
+                "wolf": "images/jungle/emblems/indigo-wolf.svg"
+              }
+            }
+          }
+        }
+      },
+      {
+        "key": "jungle-portraits",
+        "name": "Bamboo Creek portraits",
+        "category": "jungle",
+        "variants": {
+          "jungle": {
+            "back": {
+              "red": "piece/default-wood/rBack.svg",
+              "black": "piece/default-wood/bBack.svg"
+            },
+            "faces": {
+              "red": {
+                "cat": "images/jungle/portraits/red-cat.svg",
+                "dog": "images/jungle/portraits/red-dog.svg",
+                "elephant": "images/jungle/portraits/red-elephant.svg",
+                "leopard": "images/jungle/portraits/red-leopard.svg",
+                "lion": "images/jungle/portraits/red-lion.svg",
+                "rat": "images/jungle/portraits/red-rat.svg",
+                "tiger": "images/jungle/portraits/red-tiger.svg",
+                "wolf": "images/jungle/portraits/red-wolf.svg"
+              },
+              "black": {
+                "cat": "images/jungle/portraits/indigo-cat.svg",
+                "dog": "images/jungle/portraits/indigo-dog.svg",
+                "elephant": "images/jungle/portraits/indigo-elephant.svg",
+                "leopard": "images/jungle/portraits/indigo-leopard.svg",
+                "lion": "images/jungle/portraits/indigo-lion.svg",
+                "rat": "images/jungle/portraits/indigo-rat.svg",
+                "tiger": "images/jungle/portraits/indigo-tiger.svg",
+                "wolf": "images/jungle/portraits/indigo-wolf.svg"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "janggi": {
+    "defaultBoard": "lixiangqi-default",
+    "defaultPieces": "janggi-hanja-blue",
+    "boards": [
+      {
+        "key": "lixiangqi-default",
+        "name": "Lixiangqi Default",
+        "coordinateLight": "#fff4dc",
+        "coordinateDark": "#2f160c",
+        "matchingPieceSet": "janggi-hanja-blue",
+        "geometries": {
+          "janggi-9x10": "images/board/svg/lixiangqi-default-janggi.svg"
+        },
+        "textures": {
+          "janggi-9x10": "images/board/textures/lixiangqi-default.webp"
+        },
+        "exportTextures": {
+          "janggi-9x10": "images/board/textures/lixiangqi-default.png"
+        }
+      },
+      {
+        "key": "paper-board",
+        "name": "Paper Board",
+        "coordinateLight": "#fff4dc",
+        "coordinateDark": "#2f160c",
+        "matchingPieceSet": "janggi-hanja-blue",
+        "geometries": {
+          "janggi-9x10": "images/board/svg/paper-board-janggi.svg"
+        }
+      },
+      {
+        "key": "xiangqi-tournament",
+        "name": "Tournament Xiangqi",
+        "coordinateLight": "#fff4dc",
+        "coordinateDark": "#2f160c",
+        "matchingPieceSet": "janggi-hanja-blue",
+        "geometries": {
+          "janggi-9x10": "images/board/svg/xiangqi-tournament-janggi.svg"
+        }
+      },
+      {
+        "key": "xiangqi-wudang",
+        "name": "Wudang Ink Xiangqi",
+        "coordinateLight": "#f0ece2",
+        "coordinateDark": "#152022",
+        "matchingPieceSet": "janggi-hanja-blue",
+        "geometries": {
+          "janggi-9x10": "images/board/svg/xiangqi-wudang-janggi.svg"
+        },
+        "textures": {
+          "janggi-9x10": "images/board/textures/xiangqi-wudang.webp"
+        },
+        "exportTextures": {
+          "janggi-9x10": "images/board/textures/xiangqi-wudang.png"
+        }
+      },
+      {
+        "key": "xiangqi-light-wood",
+        "name": "PyChess Light Wood",
+        "coordinateLight": "#fff4dc",
+        "coordinateDark": "#2f160c",
+        "matchingPieceSet": "janggi-hanja-blue",
+        "geometries": {
+          "janggi-9x10": "images/board/svg/xiangqi-light-wood-janggi.svg"
+        },
+        "textures": {
+          "janggi-9x10": "images/board/textures/xiangqi-light-wood.webp"
+        },
+        "exportTextures": {
+          "janggi-9x10": "images/board/textures/xiangqi-light-wood.png"
+        }
+      },
+      {
+        "key": "xiangqi-cracked-stone",
+        "name": "Cracked Stone",
+        "coordinateLight": "#e9ede3",
+        "coordinateDark": "#2b3029",
+        "matchingPieceSet": "janggi-hanja-blue",
+        "geometries": {
+          "janggi-9x10": "images/board/svg/xiangqi-cracked-stone-janggi.svg"
+        }
+      }
+    ],
+    "pieceSets": [
+      {
+        "key": "janggi-hanja-blue",
+        "name": "janggi-hanja-blue",
+        "category": "traditional",
+        "variants": {
+          "janggi": {
+            "faces": {
+              "red": {
+                "general": "images/janggi/hanjablue/blue_king.svg",
+                "advisor": "images/janggi/hanjablue/blue_advisor.svg",
+                "elephant": "images/janggi/hanjablue/blue_elephant.svg",
+                "horse": "images/janggi/hanjablue/blue_horse.svg",
+                "chariot": "images/janggi/hanjablue/blue_chariot.svg",
+                "cannon": "images/janggi/hanjablue/blue_cannon.svg",
+                "soldier": "images/janggi/hanjablue/blue_pawn.svg"
+              },
+              "black": {
+                "general": "images/janggi/hanjablue/red_king.svg",
+                "advisor": "images/janggi/hanjablue/red_advisor.svg",
+                "elephant": "images/janggi/hanjablue/red_elephant.svg",
+                "horse": "images/janggi/hanjablue/red_horse.svg",
+                "chariot": "images/janggi/hanjablue/red_chariot.svg",
+                "cannon": "images/janggi/hanjablue/red_cannon.svg",
+                "soldier": "images/janggi/hanjablue/red_pawn.svg"
+              }
+            },
+            "back": {
+              "red": "images/janggi/hanjablue/back.svg",
+              "black": "images/janggi/hanjablue/back.svg"
+            }
+          }
+        }
+      },
+      {
+        "key": "janggi-symbol-blue",
+        "name": "janggi-symbol-blue",
+        "category": "international",
+        "variants": {
+          "janggi": {
+            "faces": {
+              "red": {
+                "general": "images/janggi/intlblue/blue_king.svg",
+                "advisor": "images/janggi/intlblue/blue_advisor.svg",
+                "elephant": "images/janggi/intlblue/blue_elephant.svg",
+                "horse": "images/janggi/intlblue/blue_horse.svg",
+                "chariot": "images/janggi/intlblue/blue_chariot.svg",
+                "cannon": "images/janggi/intlblue/blue_cannon.svg",
+                "soldier": "images/janggi/intlblue/blue_pawn.svg"
+              },
+              "black": {
+                "general": "images/janggi/intlblue/red_king.svg",
+                "advisor": "images/janggi/intlblue/red_advisor.svg",
+                "elephant": "images/janggi/intlblue/red_elephant.svg",
+                "horse": "images/janggi/intlblue/red_horse.svg",
+                "chariot": "images/janggi/intlblue/red_chariot.svg",
+                "cannon": "images/janggi/intlblue/red_cannon.svg",
+                "soldier": "images/janggi/intlblue/red_pawn.svg"
+              }
+            },
+            "back": {
+              "red": "images/janggi/intlblue/back.svg",
+              "black": "images/janggi/intlblue/back.svg"
+            }
+          }
+        }
+      }
+    ]
   }
 }

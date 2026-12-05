@@ -37,6 +37,8 @@ export interface BackgroundData extends CatalogItem {
 
 export interface BoardThemeData extends CatalogItem {
   geometries: Record<string, string>;
+  textures?: Record<string, string>;
+  preview?: string | null;
   file: string;
   coordinateLight: string;
   coordinateDark: string;

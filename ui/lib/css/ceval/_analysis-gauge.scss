@@ -1,0 +1,48 @@
+.xiangqi-eval {
+  position: relative;
+  z-index: 2;
+  grid-area: 2 / 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: #24211f;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: calc(50% - 1px) 0 auto;
+    height: 2px;
+    background: #fff;
+    pointer-events: none;
+  }
+}
+
+.xiangqi-eval__red {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--xiangqi-eval-share, 50%);
+  background: #b94b45;
+  transition: height 1s;
+}
+
+.xiangqi-eval__score {
+  position: absolute;
+  z-index: 1;
+  inset: 0.45rem 0 auto;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: bold;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+  writing-mode: vertical-rl;
+}
+
+.xiangqi-eval.flipped .xiangqi-eval__red {
+  inset: 0 0 auto;
+}

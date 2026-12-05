@@ -2,12 +2,14 @@
 
 import { clamp } from '@/algo';
 import { throttleWithFlush } from '@/async';
+import { jieqiObservation } from '@/game/jieqi';
 import { pubsub } from '@/pubsub';
 import { storedIntProp, storedStringProp, storage } from '@/storage';
 import type { LocalEval, TreePath } from '@/tree/types';
 
 import { prop, type Prop, type Toggle, toggle } from '../index';
 import { Engines } from './engines/engines';
+import { localThreadLimit, safeThreads } from './threads';
 import {
   type CevalOpts,
   type CevalEngine,
@@ -21,7 +23,7 @@ import {
   type EngineInfo,
   CevalState,
 } from './types';
-import { showEngineError, fewerCores } from './util';
+import { showEngineError } from './util';
 import { povChances } from './winningChances';
 
 interface SearchInfo {
@@ -116,7 +118,7 @@ export class CevalCtrl {
 
   setThreads = (threads: number): void => storage.set('ceval.threads', threads.toString());
 
-  info(custom?: CustomSearch): SearchInfo {
+  info(custom: CustomSearch | undefined = this.opts.custom): SearchInfo {
     const maybeSearch = custom?.search?.();
     const maxTime = Number(maybeSearch) || this.engines.active().maxMovetime;
     return {
@@ -140,26 +142,18 @@ export class CevalCtrl {
   }
 
   get search(): Search {
-    return this.info(this.opts.custom).search;
+    return this.info().search;
   }
 
   get recommendedThreads(): number {
     return (
       this.engines.external?.maxThreads ??
-      clamp(navigator.hardwareConcurrency - (navigator.hardwareConcurrency % 2 ? 0 : 1), {
-        min: this.engines.active().minThreads ?? 1,
-        max: this.maxThreads,
-      })
+      safeThreads(this.maxThreads, undefined, this.engines.active().minThreads)
     );
   }
 
   get maxThreads(): number {
-    return (
-      this.engines.external?.maxThreads ??
-      (fewerCores()
-        ? Math.min(this.engines.active().maxThreads ?? 32, navigator.hardwareConcurrency)
-        : (this.engines.active().maxThreads ?? 32))
-    );
+    return this.engines.external?.maxThreads ?? localThreadLimit(this.engines.active().maxThreads);
   }
 
   get isInfinite(): boolean {
@@ -218,7 +212,7 @@ export class CevalCtrl {
   private readonly doStart = (s: Started) => {
     this.lastStarted = s;
     const step = s.steps[s.steps.length - 1];
-    const { search, threads, hashSize } = this.info(this.opts.custom);
+    const { search, threads, hashSize } = this.info();
     const lastEvalMillis = (s.threatMode ? step.threat : step.ceval)?.millis ?? 0;
     if (!this.isDeeper() && 'movetime' in search.by && lastEvalMillis >= search.by.movetime) {
       return;
@@ -237,6 +231,8 @@ export class CevalCtrl {
       initialFen: s.steps[0].fen,
       moves: [],
       currentFen: step.fen,
+      observation:
+        this.opts.variant.key === 'jieqi' && !s.threatMode ? jieqiObservation(step.state) : undefined,
       publicPositions: this.opts.variant.key === 'banqi' ? s.steps.map(node => node.fen) : undefined,
       legalMoves: s.threatMode ? undefined : step.state.legalMoves,
       path: s.path,
@@ -280,6 +276,7 @@ export class CevalCtrl {
       dontStop: Boolean(this.engines.external || this.opts.custom || this.isDeeper() || this.isInfinite),
     };
     const emitter = throttleWithFlush(125, (ev: LocalEval, meta: EvalMeta) => {
+      if (working.started !== this.lastStarted) return;
       if (working.fen && working.fen !== ev.fen) return emitter.clear();
 
       this.curEval = ev;

@@ -107,11 +107,18 @@ final private class ChapterMaker(
       case _ => root.lastMainlineNode.color
 
   def fromFenOrBlank(study: Study, data: Data, order: Int, userId: UserId): Chapter =
-    val fen = data.fen.fold(Xiangqi.startFen)(_.value)
+    val fen = data.fen.fold(data.variant.fold(Xiangqi.startFen)(_.startFen))(_.value)
     val root = Root
       .fromPosition(Xiangqi.Position(initialFen = fen))
       .fold(error => throw StudyValidationException(error), identity)
-    val isFromFen = data.fen.isDefined
+    val rootVariant = lila.xiangqi.GameVariant
+      .fromKey(root.state.variant)
+      .fold(error => throw StudyValidationException(error), identity)
+    if !lila.xiangqi.VariantPolicy.study(rootVariant) then
+      throw StudyValidationException("This variant does not support studies")
+    if data.variant.exists(_ != rootVariant) then
+      throw StudyValidationException("Position does not match the selected variant")
+    val isFromFen = data.fen.exists(_.value != rootVariant.startFen)
     Chapter.make(
       studyId = study.id,
       name = data.name,
@@ -238,6 +245,7 @@ private object ChapterMaker:
   case class Data(
       name: StudyChapterName,
       game: Option[String] = None,
+      variant: Option[lila.xiangqi.GameVariant] = None,
       fen: Option[Fen.Full] = None,
       pgn: Option[PgnStr] = None,
       orientation: Orientation = Orientation.Auto,

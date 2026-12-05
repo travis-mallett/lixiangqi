@@ -1,6 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
-import { json, ValidationError } from './xhr';
+import { HttpError, json, ValidationError } from './xhr';
 
 type Surface = 'msg' | 'forum';
 type State = 'local' | 'uploading' | 'checking' | 'ready' | 'blocked' | 'retry';
@@ -13,8 +13,9 @@ type Item = {
   reviewable?: boolean;
   retained?: boolean;
   size?: number;
+  error?: string;
 };
-type Policy = { enabled: boolean; maxCount: number; maxBytes: number };
+type Policy = { enabled: boolean; maxCount: number; maxBytes: number; maxPhotoBytes?: number };
 const accepted = '.jpg,.jpeg,.png,.webp,.txt,.pgn';
 
 export function submissionError(error: unknown): string {
@@ -64,7 +65,10 @@ export class AttachmentDraft {
     const selected = this.items.slice();
     const local = selected.filter(i => i.state === 'local');
     if (!local.length) return this.ready;
-    await Promise.all(local.map(i => this.upload(i)));
+    for (const i of local) {
+      if (!this.root || !this.items.includes(i)) return false;
+      await this.upload(i);
+    }
     if (this.root && selected.some(i => i.state === 'checking')) {
       await new Promise<void>(resolve => {
         this.settle = () => {
@@ -235,7 +239,13 @@ export class AttachmentDraft {
     field?.addEventListener(
       'paste',
       e => {
-        const files = Array.from(e.clipboardData?.files ?? []);
+        const data = e.clipboardData;
+        const files = Array.from(data?.files ?? []);
+        if (!files.length)
+          for (const item of Array.from(data?.items ?? [])) {
+            const file = item.kind === 'file' && item.getAsFile();
+            if (file) files.push(file);
+          }
         if (files.length) {
           e.preventDefault();
           this.add(files);
@@ -298,33 +308,38 @@ export class AttachmentDraft {
         this.warning = i18n.site.mediaLimit;
         break;
       }
-      const valid =
-        file.size > 0 &&
-        file.size <= this.policy.maxBytes &&
-        (this.surface === 'msg' || /\.(?:jpe?g|png|webp|txt|pgn)$/i.test(file.name));
-      const item: Item = { file, generation: 0, state: valid ? 'uploading' : 'blocked' };
+      const error = this.fileError(file);
+      const item: Item = { file, generation: 0, state: error ? 'blocked' : 'uploading', error };
       if (
-        valid &&
+        !error &&
         (/^image\/(jpeg|png|webp|avif|bmp)$/.test(file.type) ||
           /\.(jpe?g|webp|png|avif|bmp)$/i.test(file.name))
       )
         item.preview = URL.createObjectURL(file);
       this.items.push(item);
-      if (valid && this.surface === 'msg' && this.editPhoto) item.state = 'local';
-      else if (valid) void this.upload(item);
+      if (!error && this.surface === 'msg' && this.editPhoto) item.state = 'local';
+      else if (!error) void this.upload(item);
     }
     this.render();
+  }
+
+  private fileError(file: File): string | undefined {
+    if (file.size > (this.policy!.maxPhotoBytes ?? this.policy!.maxBytes)) return 'uploadTooLarge';
+    if (!file.size || (this.surface === 'forum' && !/\.(?:jpe?g|png|webp|txt|pgn)$/i.test(file.name)))
+      return 'unsupportedFile';
+    return undefined;
   }
 
   private async upload(i: Item) {
     const serial = ++i.generation;
     i.state = 'uploading';
+    i.error = undefined;
     this.render();
     try {
       const s = await json<{ id: string; state: State }>(this.base + '/upload', {
         method: 'POST',
         body: i.file,
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(120000),
         headers: {
           'Content-Type': 'application/octet-stream',
           'X-Attachment-Name': encodeURIComponent(i.file.name),
@@ -337,8 +352,15 @@ export class AttachmentDraft {
       i.id = s.id;
       i.state = s.state;
     } catch (e) {
-      if (serial === i.generation)
-        i.state = e instanceof ValidationError && e.message !== 'scannerUnavailable' ? 'blocked' : 'retry';
+      if (serial === i.generation) {
+        if (e instanceof ValidationError) i.error = e.message;
+        if (e instanceof HttpError) {
+          if (e.status === 413) i.error = 'serverTooLarge';
+          if (e.status === 429) i.error = 'rateLimited';
+          if (e.status === 403) i.error = 'attachmentsUnavailable';
+        }
+        i.state = i.error && !['scannerUnavailable', 'rateLimited'].includes(i.error) ? 'blocked' : 'retry';
+      }
     }
     this.render();
     this.poll();
@@ -361,12 +383,13 @@ export class AttachmentDraft {
           .filter(i => i.id && i.state === 'checking')
           .map(async i => {
             try {
-              const status = await json<{ state: State; reviewable?: boolean }>(
+              const status = await json<{ state: State; reviewable?: boolean; error?: string }>(
                 this.base + '/draft/' + i.id,
                 { signal: AbortSignal.timeout(15000) },
               );
               i.state = status.state;
               i.reviewable = status.reviewable;
+              i.error = status.error;
             } catch {
               i.state = 'retry';
             }
@@ -386,10 +409,14 @@ export class AttachmentDraft {
       ? (document.activeElement as HTMLElement).dataset.action
       : undefined;
     list.replaceChildren();
+    const strip = this.surface === 'msg' ? document.createElement('div') : list;
+    if (strip !== list) strip.className = 'attachment-strip';
     this.items.forEach((i, index) => {
       const row = document.createElement('div');
       row.className = 'attachment-item';
-      const tile = !!i.preview && this.surface === 'msg';
+      const failed = i.state === 'blocked' || i.state === 'retry';
+      const tile = !!i.preview && this.surface === 'msg' && !failed;
+      if (failed) row.classList.add('attachment-failed');
       if (tile) row.classList.add('photo-tile');
       if (i.preview) {
         const img = document.createElement('img');
@@ -400,16 +427,17 @@ export class AttachmentDraft {
       const title = document.createElement('span');
       title.textContent = i.file.name + ' · ' + Math.ceil((i.size ?? i.file.size) / 1024) + ' KiB';
       const state = document.createElement('small');
-      state.textContent = {
-        local: '',
-        uploading: i18n.site.mediaUploading,
-        checking: i18n.site.mediaChecking,
-        ready: i18n.site.mediaReady,
-        blocked: i18n.site.mediaBlocked,
-        retry: i18n.site.mediaRetry,
-      }[i.state];
+      state.textContent =
+        (failed && this.errorMessage(i.error)) ||
+        {
+          local: '',
+          uploading: i18n.site.mediaUploading,
+          checking: i18n.site.mediaChecking,
+          ready: i18n.site.mediaReady,
+          blocked: i18n.site.mediaBlocked,
+          retry: i18n.site.mediaRetry,
+        }[i.state];
       if (tile) {
-        if (i.state === 'blocked' || i.state === 'retry') row.append(state);
         if (i.state === 'checking' || i.state === 'uploading') row.setAttribute('aria-busy', 'true');
       } else {
         title.append(state);
@@ -430,7 +458,7 @@ export class AttachmentDraft {
         el.onclick = run;
         row.append(el);
       };
-      if (this.editPhoto && i.preview && !i.retained)
+      if (this.editPhoto && i.preview && !i.retained && !failed)
         button(i18n.inbox.photoEdit, 'edit', () => void this.edit(i));
       if (i.state === 'retry')
         button(i18n.site.mediaRetryAction, 'retry', async () => {
@@ -455,20 +483,49 @@ export class AttachmentDraft {
         this.render();
         (this.root?.querySelector('.attachment-plus') as HTMLButtonElement)?.focus();
       });
-      list.append(row);
+      (failed ? list : strip).append(row);
     });
-    if (this.surface === 'msg' && this.items.length && this.items.length < (this.policy?.maxCount ?? 0)) {
+    if (
+      this.surface === 'msg' &&
+      strip.childElementCount &&
+      this.items.length < (this.policy?.maxCount ?? 0)
+    ) {
       const more = document.createElement('button');
       more.type = 'button';
       more.className = 'tile-add';
       more.setAttribute('aria-label', i18n.site.mediaPhotos);
       more.append(this.pickerIcon?.('plus') ?? '+');
       more.onclick = () => this.pickPhotos?.();
-      list.append(more);
+      strip.append(more);
     }
+    if (strip !== list && strip.childElementCount) list.append(strip);
     if (this.warning) list.append(document.createTextNode(this.warning));
     if (focus) list.querySelector<HTMLElement>('[data-action="' + focus + '"]')?.focus();
     this.redraw?.();
+  }
+  private errorMessage(code?: string): string | undefined {
+    const policy = this.policy!;
+    switch (code) {
+      case 'uploadTooLarge':
+      case 'fileTooLarge':
+        const label = (bytes: number) => (bytes / 1048576).toLocaleString() + ' MiB';
+        if (code === 'uploadTooLarge' && policy.maxPhotoBytes && policy.maxPhotoBytes !== policy.maxBytes)
+          return i18n.site.mediaInboxSizeLimits(label(policy.maxPhotoBytes), label(policy.maxBytes));
+        return i18n.site.mediaTooLarge(label(policy.maxBytes));
+      case 'serverTooLarge':
+        return i18n.site.mediaUploadRejectedSize;
+      case 'unsupportedFile':
+        return i18n.site.mediaUnsupported;
+      case 'imageDimensions':
+        return i18n.site.mediaResize;
+      case 'unsafeLink':
+        return i18n.site.mediaUnsafeLink;
+      case 'rateLimited':
+        return i18n.site.mediaRateLimited;
+      case 'attachmentsUnavailable':
+        return i18n.site.mediaUnavailable;
+    }
+    return undefined;
   }
   private async edit(item: Item) {
     const signal = this.abort?.signal;
@@ -485,7 +542,8 @@ export class AttachmentDraft {
       if (item.preview) URL.revokeObjectURL(item.preview);
       const replacement: Item = { file, generation: 0, preview: URL.createObjectURL(file), state: 'blocked' };
       this.items[index] = replacement;
-      if (this.policy && file.size <= this.policy.maxBytes) replacement.state = 'local';
+      replacement.error = this.fileError(file);
+      if (!replacement.error) replacement.state = 'local';
     } catch {
       if (!signal.aborted) this.warning = i18n.site.mediaRetry;
     } finally {

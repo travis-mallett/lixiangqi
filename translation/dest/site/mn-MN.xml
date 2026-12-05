@@ -273,7 +273,6 @@
   <string name="subject">Гарчиг</string>
   <string name="send">Илгээх</string>
   <string name="incrementInSeconds">Секундын нэмэгдэл</string>
-  <string name="freeOnlineChess">Нээлттэй эхийн, үнэ төлбөргүй шатрын хуудас</string>
   <plurals name="nbWins">
     <item quantity="one">%s ялалт</item>
     <item quantity="other">%s ялалт</item>
@@ -342,7 +341,6 @@
   <string name="mustBeInTeam">Та %s багт байх ёстой</string>
   <string name="youAreNotInTeam">Та %s багийн гишүүд биш байна</string>
   <string name="backToGame">Тоглолт руу буцах</string>
-  <string name="siteDescription">Үнэ төлбөргүй шатар тоглох цахим хуудас. Цэвэрхэн интерфэйстэй, элдэв зар сурталчилгаагүй, бүртгэл шаардлагагүй. Та найзууд, дурын хүн, хиймэл оюун ухаантай шатар тоглож болно.</string>
   <string name="xJoinedTeamY">%1$s багт %2$s нэгдлээ</string>
   <string name="xCreatedTeamY">%1$s багийг %2$s үүсгэлээ</string>
   <string name="startedStreaming">шууд дамжуулалтыг эхлүүллээ</string>

@@ -26,6 +26,129 @@ class NativeStudyTest extends munit.FunSuite:
     val exported = PgnDump.rootToPgn(restored, chapter.tags)(using PgnDump.fullFlags)
     assertEquals(imported(exported.value).root, restored)
 
+  test(
+    "Jieqi concealed reveals and concealed captures retain distinct branches through BSON, AnaMove and PGN"
+  ):
+    val chapter = imported(
+      """[Variant "Jieqi"]
+1. a4a5~soldier (1. a4a5~chariot {Alternative reveal}) 1... c7c6~soldier
+2. b3b10~cannon~horse (2. b3b10~cannon~elephant {Different captured piece}) 2... a10b10~chariot
+3. h3h10~cannon~chariot *"""
+    )
+    val handler = summon[BSONHandler[Root]]
+    val restored = handler.readTry(handler.writeTry(chapter.root).get).get
+    assertEquals(restored, chapter.root)
+    assertEquals(restored.children.toList.map(_.id.value), List("a4a5~soldier", "a4a5~chariot"))
+    val capParent = restored.nodeAt(path("a4a5~soldier/c7c6~soldier")).get
+    assertEquals(
+      capParent.children.toList.map(_.id.value),
+      List("b3b10~cannon~horse", "b3b10~cannon~elephant")
+    )
+    // Also verify an already-revealed piece moving and capturing a concealed enemy piece via AnaMove (~~role)
+    val after2 = path("a4a5~soldier/c7c6~soldier/b3b10~cannon~horse/a10b10~chariot")
+    val revealedMoveBranch = AnaMove(
+      Xiangqi.Square.fromKey("a5").get,
+      Xiangqi.Square.fromKey("a6").get,
+      after2,
+      None,
+      reveal = None,
+      captureReveal = None
+    ).branch(restored).fold(e => fail(e.value), identity)
+    assertEquals(revealedMoveBranch.id.value, "a5a6")
+    val withBranch = restored.withChildren(_.addNodeAt(revealedMoveBranch, after2)).get
+    val revealCannon = AnaMove(
+      Xiangqi.Square.fromKey("h3").get,
+      Xiangqi.Square.fromKey("h6").get,
+      path("a4a5~soldier/c7c6~soldier"),
+      None,
+      reveal = Some("cannon"),
+      captureReveal = None
+    ).branch(withBranch).fold(e => fail(e.value), identity)
+    val tree2 = withBranch.withChildren(_.addNodeAt(revealCannon, path("a4a5~soldier/c7c6~soldier"))).get
+    val blackReply = AnaMove(
+      Xiangqi.Square.fromKey("c6").get,
+      Xiangqi.Square.fromKey("c5").get,
+      path("a4a5~soldier/c7c6~soldier/h3h6~cannon"),
+      None
+    ).branch(tree2).fold(e => fail(e.value), identity)
+    val tree3 =
+      tree2.withChildren(_.addNodeAt(blackReply, path("a4a5~soldier/c7c6~soldier/h3h6~cannon"))).get
+    // Revealed cannon on h6 captures concealed soldier on e6? Wait: h6->h10 jumps h7 to capture h10 concealed horse!
+    val revealedCapturesConcealed = AnaMove(
+      Xiangqi.Square.fromKey("h6").get,
+      Xiangqi.Square.fromKey("h10").get,
+      path("a4a5~soldier/c7c6~soldier/h3h6~cannon/c6c5"),
+      None,
+      reveal = None,
+      captureReveal = Some("horse")
+    ).branch(tree3).fold(e => fail(e.value), identity)
+    assertEquals(revealedCapturesConcealed.id.value, "h6h10~~horse")
+    val fullTree = tree3
+      .withChildren(
+        _.addNodeAt(revealedCapturesConcealed, path("a4a5~soldier/c7c6~soldier/h3h6~cannon/c6c5"))
+      )
+      .get
+    val fullRestored = handler.readTry(handler.writeTry(fullTree).get).get
+    assertEquals(fullRestored, fullTree)
+    val exported = PgnDump.rootToPgn(fullRestored, chapter.tags)(using PgnDump.fullFlags)
+    assertEquals(imported(exported.value).root, fullRestored)
+
+    // LocalAnalysis merges Jieqi evaluations cleanly even when best root move is a concealed piece
+    val merged = LocalAnalysis.merge(
+      chapter.root,
+      LocalAnalysis.Data(
+        initialFen = chapter.root.fen.value,
+        ruleset = chapter.root.ruleset.key,
+        nodes = List(
+          LocalAnalysis.NodeEvaluation("", LocalAnalysis.Evaluation(Some(25), None, 10, List("i4i5"))),
+          LocalAnalysis.NodeEvaluation(
+            "a4a5~soldier",
+            LocalAnalysis.Evaluation(Some(-40), None, 10, List("c7c6"))
+          )
+        ),
+        includeAdviceBranches = Some(true)
+      )
+    )
+    assert(merged.isRight, merged.toString)
+
+  test("mixed variants across chapters support every variant except Three Kingdoms"):
+    val variants = lila.xiangqi.GameVariant.values.toList
+    assertEquals(
+      variants.filter(lila.xiangqi.VariantPolicy.study).map(_.key).toSet,
+      Set("xiangqi", "jieqi", "banqi", "minixiangqi", "manchu", "jungle", "janggi")
+    )
+    assert(!lila.xiangqi.VariantPolicy.study(lila.xiangqi.GameVariant.ThreeKingdoms))
+
+    val docs = List(
+      """[Variant "Xiangqi"]
+1. h3e3 h10g8 *""",
+      """[Variant "Jieqi"]
+1. a4a5~soldier a7a6~soldier *""",
+      """[Variant "Banqi"]
+1. a1(K) b1(p) *""",
+      """[Variant "Mini Xiangqi"]
+1. a2a3 a6a5 *""",
+      """[Variant "Manchu+"]
+1. h3e3 a10b8 *""",
+      """[Variant "Jungle Chess"]
+1. a3a4 a7a6 *""",
+      """[Variant "Janggi"]
+1. e2e2 e9e9 *"""
+    )
+    val combined = MultiPgn.split(PgnStr(docs.mkString("\n\n")), Max(10)).value
+    assertEquals(combined.size, 7)
+    val chapters = combined.map(doc => imported(doc.value))
+    assertEquals(
+      chapters.map(_.root.state.variant),
+      List("xiangqi", "jieqi", "banqi", "minixiangqi", "manchu", "jungle", "janggi")
+    )
+    val handler = summon[BSONHandler[Root]]
+    chapters.foreach: chap =>
+      val roundTripped = handler.readTry(handler.writeTry(chap.root).get).get
+      assertEquals(roundTripped, chap.root)
+      val dumped = PgnDump.rootToPgn(roundTripped, chap.tags)(using PgnDump.fullFlags)
+      assertEquals(imported(dumped.value).root, roundTripped)
+
   test("historical tandem pawn BSON loads by verified coordinate and position"):
     // Literal persisted schema and pre-canonical labels; do not generate with today's writer.
     val first = BSONDocument(
@@ -393,6 +516,18 @@ class NativeStudyTest extends munit.FunSuite:
     assertEquals(root.copy(children = next).mainlinePath, target)
     assertEquals(root.children.promoteToMainlineAt(target), Some(next))
 
+  test("sibling reorder retains subtrees, annotations and order across BSON reload"):
+    val root = imported("1. a4a5 {First} (1. c4c5 {Second} c7c6) (1. i4i5 {Third}) *").root
+    val reordered = root.children.reorderSibling(path("i4i5"), path("c4c5")).get
+    assertEquals(root.children.reorderSibling(path("a4a5"), path("c4c5")), None)
+    assertEquals(root.children.reorderSibling(path("c4c5"), path("a4a5")), None)
+    val original = root.children.toList
+    assertEquals(reordered.toList, List(original.head, original(2), original(1)))
+    assertEquals(reordered.reorderSibling(path("i4i5"), path("c4c5/c7c6")), None)
+    val handler = summon[BSONHandler[Root]]
+    val updated = root.copy(children = reordered)
+    assertEquals(handler.readTry(handler.writeTry(updated).get).get, updated)
+
   test("promotion reorders only the selected branch and preserves every sibling flag and annotation"):
     val root = imported("1. a4a5 {First} (1. c4c5 {Second}) (1. i4i5 {Third}) *").root
     for forcedOnly <- List(false, true) do
@@ -418,3 +553,18 @@ a7a6 {[%study {"forceVariation":true}] [%nodeResult 1/2-1/2]} 0-1""")
     assertEquals(restored.tags("Result"), value.tags("Result"))
     assertEquals(restored.root.mainlinePath, UciPath.root)
     assertEquals(restored.root.children.toList.map(_.id.value), List("a4a5", "i4i5"))
+
+  test("renaming an imported inline title preserves the comment identity, author and current body"):
+    val chapter = imported("""[Variant "Xiangqi"]
+1. a4a5 {[%title A] Imported body} *""")
+    val original = chapter.root.children.toList.head.comments.value.head
+    val other = original.copy(id = lila.tree.Node.Comment.Id.make)
+    val comments = lila.tree.Node.Comments(List(other, original))
+    val (updated, edited) = comments.withInlineTitle(original.id, "B]").toOption.get
+    assertEquals(updated.value, List(other, edited))
+    assert(comments.withInlineTitle(lila.tree.Node.Comment.Id("missing"), "C").isLeft)
+    assertEquals(edited.id, original.id)
+    assertEquals(edited.by, original.by)
+    assertEquals(edited.text.value, "[%title B\\]] Imported body")
+    assertEquals(edited.withInlineTitle("").toOption.get.text.value, "Imported body")
+    assert(original.withInlineTitle("x" * 121).isLeft)

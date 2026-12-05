@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { analysisBoardArrows, type AnalysisBoardArrowState } from 'xiangqi';
+
+import { analysisBoardArrows, type AnalysisBoardArrowState } from 'lib/ceval';
 
 import { compute } from '../src/autoShape';
 import type AnalyseCtrl from '../src/ctrl';
@@ -15,6 +16,7 @@ function makeCtrl(
   options: {
     pvs?: string[][];
     best?: string;
+    cevalEnabled?: boolean;
     turn?: 'red' | 'black';
     orientation?: 'red' | 'black';
     hovering?: string;
@@ -26,6 +28,7 @@ function makeCtrl(
   const {
     pvs = multiPv,
     best,
+    cevalEnabled = true,
     turn = 'red',
     orientation = 'red',
     hovering,
@@ -34,7 +37,7 @@ function makeCtrl(
     variationArrows = true,
   } = options;
   const node = {
-    fen: 'root w - - 0 1',
+    fen: `root ${turn === 'red' ? 'w' : 'b'} - - 0 1`,
     ceval: pvs.length ? { pvs: pvs.map(moves => ({ moves })) } : undefined,
     eval: best ? { best } : undefined,
     threat: threat.length ? { pvs: threat.map(moves => ({ moves: [moves] })) } : undefined,
@@ -42,7 +45,7 @@ function makeCtrl(
   };
   const state: AnalysisBoardArrowState = {
     engineLines: pvs.length ? pvs : best ? [[best]] : [],
-    turn,
+    fen: node.fen,
     orientation,
     children,
     previewMove: hovering,
@@ -64,6 +67,7 @@ function makeCtrl(
     getOrientation: () => orientation,
     nextNodeBest: () => undefined,
     isCevalAllowed: () => true,
+    cevalEnabled: () => cevalEnabled,
     showBestMoveArrows: () => true,
     showEvaluation: () => true,
     showMoveAnnotations: () => false,
@@ -137,11 +141,23 @@ test('study board previews and continuations use the shared arrow style too', ()
   assert.equal(single.length, 6, 'a lone continuation is the main line, not a variation');
   const variations = compute(makeCtrl({ children: ['a1a2', 'd1d2'] }).ctrl);
   assert.equal(variations.length, 8);
-  for (const shape of variations.slice(0, 2)) {
-    assert.match(shape.svg ?? '', /fill="#4a4a4a"/);
-    assert.doesNotMatch(shape.svg ?? '', /<text/);
-  }
+  variations.slice(0, 2).forEach((shape, index) => {
+    assert.match(shape.svg ?? '', /fill="#ff7a00"/);
+    assert.match(shape.svg ?? '', /opacity="1"/);
+    assert.match(shape.svg ?? '', new RegExp(`>${index + 1}</text>`));
+  });
 
   const threats = compute(makeCtrl({ threat: ['h10g8'] }).ctrl);
   assert.match(threats[0].svg ?? '', /fill="#882020"/);
+});
+
+test('study board clears engine arrows immediately when engine is toggled off', () => {
+  const { ctrl } = makeCtrl({ cevalEnabled: false, best: 'h1e1', children: ['a1a2', 'd1d2'] });
+  const shapes = compute(ctrl);
+  assert.equal(shapes.length, 2, 'only variation arrows remain when engine is disabled');
+  shapes.forEach((shape, index) => {
+    assert.match(shape.svg ?? '', /fill="#ff7a00"/);
+    assert.match(shape.svg ?? '', new RegExp(`>${index + 1}</text>`));
+  });
+  assert.deepEqual(compute(makeCtrl({ cevalEnabled: false, best: 'h1e1' }).ctrl), []);
 });

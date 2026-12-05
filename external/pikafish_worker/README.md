@@ -113,7 +113,7 @@ piece was concealed when captured.
 The engine searches an information set, not a position containing the real hidden
 identities. Invalid engine moves are rejected rather than replaced silently.
 
-Jieqi defaults to **AB-JChess 20261031** and its `abjchess-20261030.nnue`
+Jieqi defaults to **AB-JChess 20261127** and its `abjchess-20261127.nnue`
 release network under the project's GPLv3 release declaration. Build using
 Emscripten 5.0.7 and `scripts/jieqi-engine/build_abjchess.py --emxx <path-to-em++>`.
 The script verifies the release checksum and packages corresponding modified

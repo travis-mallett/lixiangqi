@@ -37,7 +37,7 @@ class RankedGameTest extends munit.FunSuite:
     )
   )
 
-  test("authorizes only the canonical 15-minute Xiangqi pool"):
+  test("authorizes canonical Xiangqi controls for explicit pool and lobby requests"):
     assertEquals(
       RankedGame.authorize(
         Some(RankTrackId.xiangqi),
@@ -58,7 +58,7 @@ class RankedGameTest extends munit.FunSuite:
         Some(moveTime),
         players
       ),
-      None
+      Some(RankTrackId.xiangqi)
     )
     assertEquals(
       RankedGame.authorize(
@@ -73,7 +73,7 @@ class RankedGameTest extends munit.FunSuite:
     )
 
   test("friend challenges authorize only pool clocks and compatible player snapshots"):
-    for track <- RankTrackId.all.filterNot(_ == RankTrackId.threeKingdoms) do
+    for track <- RankTrackId.all do
       val standard = track == RankTrackId.xiangqi
       val config = Some(if standard then clock else RankedGame.jieqiClock)
       val limit = Some(if standard then moveTime else RankedGame.jieqiMoveTime)
@@ -155,11 +155,11 @@ class RankedGameTest extends munit.FunSuite:
     assertEquals(game.clock.get.config.limitSeconds, Clock.LimitSeconds(600))
     assertEquals((1 to 5).map(RankedGame.jieqiMoveTime.limitForMove).toList, List(30, 30, 30, 60, 60))
 
-  test("Manchu+ uses its own account, canonical clock, and opening move limits"):
+  test("Manchu+ cannot retain ranks even with former ranked-pool input"):
     val jPlayers = players.map(p =>
       p.copy(rank =
         p.rank.map(
-          _.copy(track = RankTrackId.manchu, score = RankScore(0), code = RankCode("旗1-1"), ordinal = 0)
+          _.copy(track = RankTrackId("manchu"), score = RankScore(0), code = RankCode("旗1-1"), ordinal = 0)
         )
       )
     )
@@ -174,15 +174,16 @@ class RankedGameTest extends munit.FunSuite:
       pgnImport = None,
       clock = Some(Clock(RankedGame.jieqiClock)),
       moveTimeLimit = Some(RankedGame.jieqiMoveTime),
-      rankTrack = Some(RankTrackId.manchu)
+      rankTrack = Some(RankTrackId("manchu"))
     ).sloppy
-    assert(game.ranked)
-    assertEquals(game.rankTrack, Some(RankTrackId.manchu))
+    assert(!game.ranked)
+    assertEquals(game.rankTrack, None)
+    assert(game.players.all.forall(_.rank.isEmpty))
     assertEquals(game.clock.get.config.limitSeconds, Clock.LimitSeconds(600))
     assertEquals((1 to 5).map(RankedGame.jieqiMoveTime.limitForMove).toList, List(30, 30, 30, 60, 60))
 
   test("days-per-turn lobby games and invitations authorize only correspondence accounts"):
-    for live <- RankTrackId.all.filterNot(_ == RankTrackId.threeKingdoms) do
+    for live <- RankTrackId.all do
       val track = RankTrackId.forMode(live, true)
       val seats = players.map(p => p.copy(rank = p.rank.map(_.copy(track = track))))
       val days = Some(scalalib.model.Days(2))

@@ -1,0 +1,10 @@
+.variant-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+
+  > [data-icon] {
+    flex: none;
+    font-size: 1.25em;
+  }
+}

@@ -8,6 +8,9 @@
     "@lixiangqi/board": "workspace:*"
   },
   "build": {
-    "bundle": "src/learn.ts"
+    "bundle": [
+      "src/learn.ts",
+      "src/learn.jungle.ts"
+    ]
   }
 }

@@ -15,11 +15,13 @@ final class CmsUi(helpers: Helpers)(menu: Context ?=> Frag):
 
   def pageContent(p: CmsPage.Render)(using Context) = frag(
     h1(cls := "box__top")(p.title),
-    div(cls := "body expand-text")(render(p))
+    div(cls := "body expand-text", st.lang := p.language.value)(render(p))
   )
 
   def lone(p: CmsPage.Render)(using Context): Page =
     Page(p.title)
+      .copy(contentLanguage = Some(p.language.value))
+      .flag(_.noRobots, !p.live)
       .css("bits.page")
       .js(Esm("bits.expandText"))
       .js:

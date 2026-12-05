@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 
 import { loadEngine, random } from './engine.mjs';
@@ -39,12 +40,14 @@ async function run() {
   assert(Number.isInteger(threads) && threads > 0 && threads <= 64);
   const specs = [a, b].map(spec => {
     const [id, level] = spec.split(':');
-    assert(['fish', 'baseline'].includes(id) && Number(level) >= 1 && Number(level) <= 10);
+    assert(['fish', 'previous', 'baseline'].includes(id) && Number(level) >= 1 && Number(level) <= 10);
     return [id, Number(level)];
   });
   const arbiter = referee();
   const pairs = Array.from({ length: count }, () => []),
     games = [];
+  const samples = process.env.BANQIFISH_SAMPLES ? [] : undefined;
+  const costs = specs.map(() => ({ decisions: 0, cpuMicros: 0, nodes: 0 }));
   let task = 0;
   const workers = [];
   try {
@@ -72,17 +75,22 @@ async function run() {
           let state = await arbiter.request([index, 'deal', deal(seed)].join('\t'));
           let ply = 0,
             history = [];
+          const positions = [];
           const next = random(seed ^ 0x51de8af1);
           while (state[1] === '*') {
             const [fen, , , legal] = state;
             const side = (ply % 2) ^ reversed;
             if (fen.split(' ')[4] === '0') history = [];
             history.push(fen);
+            if (samples && ply % 5 === 2) positions.push(fen);
             const chosen = await new Promise((resolve, reject) => {
               if (failure) throw failure;
               pending = { resolve, reject };
               worker.postMessage({ history, side, seed: next() });
             });
+            costs[side].decisions++;
+            costs[side].cpuMicros += chosen.cpuMicros;
+            costs[side].nodes += chosen.nodes;
             if (specs[side][0] === 'baseline' && !chosen.move && !chosen.legal.length) {
               // The retired binary can exhaust its retry without producing any
               // move. Keep the deal and report the forfeit separately.
@@ -98,10 +106,32 @@ async function run() {
           const [, result, reason] = state;
           pairs[pair][reversed] = result === '1/2-1/2' ? 0.5 : Number((result === '1-0') === !reversed);
           games.push({ plies: ply, reason });
+          if (samples) samples[index] = { seed, reversed, result, positions };
         }
       }),
     );
-    console.log(JSON.stringify({ a, b, deals: count, firstSeed: start, ...describe(pairs, games) }, null, 2));
+    if (samples)
+      await writeFile(process.env.BANQIFISH_SAMPLES, samples.map(g => JSON.stringify(g)).join('\n') + '\n');
+    console.log(
+      JSON.stringify(
+        {
+          a,
+          b,
+          candidateNodeOverride: process.env.BANQIFISH_BENCH_NODES,
+          deals: count,
+          firstSeed: start,
+          searchCost: costs.map((cost, side) => ({
+            engine: side ? b : a,
+            decisions: cost.decisions,
+            cpuMsPerMove: cost.cpuMicros / (1000 * cost.decisions),
+            nodesPerMove: cost.nodes / cost.decisions,
+          })),
+          ...describe(pairs, games),
+        },
+        null,
+        2,
+      ),
+    );
   } finally {
     arbiter.close();
     await Promise.all(workers.map(w => w.terminate()));
@@ -112,8 +142,15 @@ else {
   const engines = new Map();
   for (const [id] of workerData) if (!engines.has(id)) engines.set(id, await loadEngine(id));
   parentPort.on('message', ({ history, side, seed }) => {
-    const [id, level] = workerData[side],
-      result = engines.get(id).search(history, level, seed);
-    parentPort.postMessage({ move: result.move, legal: result.lines.map(l => l.move) });
+    const [id, level] = workerData[side];
+    const start = process.threadCpuUsage();
+    const result = engines.get(id).search(history, level, seed);
+    const elapsed = process.threadCpuUsage(start);
+    parentPort.postMessage({
+      move: result.move,
+      legal: result.lines.map(l => l.move),
+      nodes: result.nodes,
+      cpuMicros: elapsed.user + elapsed.system,
+    });
   });
 }

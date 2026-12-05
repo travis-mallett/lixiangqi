@@ -68,7 +68,7 @@ class PuzzlePublicationTest extends munit.FunSuite:
       def coll(name: String) = new AsyncColl(CollName(name), () => fuccess(database.collection[Coll](name)))
       val puzzles = coll("puzzle")
       val journal = coll("publication")
-      val colls = new PuzzleColls(puzzles, coll("round"), coll("path"), journal)
+      val colls = new PuzzleColls(puzzles, coll("round"), coll("path"), journal, coll("userStats"))
       def service = new PuzzlePublication(colls, journal)
       def request(id: String, p: JsObject, before: Option[JsObject] = None, revision: Option[String] = None) =
         val changes = Json.arr(
@@ -165,7 +165,13 @@ class PuzzlePublicationTest extends munit.FunSuite:
             () => if calls.incrementAndGet() >= boundary then fufail("injected connection loss") else c.get
           )
           val interrupted = new PuzzlePublication(
-            new PuzzleColls(failing(puzzles), colls.round, failing(colls.path), failing(journal)),
+            new PuzzleColls(
+              failing(puzzles),
+              colls.round,
+              failing(colls.path),
+              failing(journal),
+              colls.userStats
+            ),
             failing(journal)
           )
           waitFor(interrupted.recover().recover { case _: Exception => () })

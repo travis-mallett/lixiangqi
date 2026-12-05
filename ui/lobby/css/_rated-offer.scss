@@ -1,0 +1,37 @@
+.lobby__center-rail--bot-map > .lobby__variants {
+  display: none;
+}
+
+.lobby .rated-seeking,
+.lobby__variant-menu-dialog .rated-seeking {
+  border-color: $c-primary;
+  animation: rated-offer-pulse 1s ease-in-out infinite;
+}
+
+.hooks__rated {
+  display: block;
+  color: $c-font-dim;
+}
+
+@keyframes rated-offer-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, $c-primary 45%, transparent),
+      0 0 4px color-mix(in oklab, $c-primary 20%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 2px color-mix(in oklab, $c-primary 75%, transparent),
+      0 0 14px color-mix(in oklab, $c-primary 40%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby .rated-seeking,
+  .lobby__variant-menu-dialog .rated-seeking {
+    animation: none;
+    box-shadow: 0 0 0 2px $c-primary;
+  }
+}

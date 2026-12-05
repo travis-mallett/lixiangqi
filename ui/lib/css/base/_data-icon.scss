@@ -27,7 +27,7 @@
   [data-icon='#{$name}']::before {
     display: inline-block;
     width: 1em;
-    height: 1em;
+    height: max(1em, 1lh);
     background-color: currentcolor;
     content: '';
     mask: url('../images/icons/#{$name}.svg') center / contain no-repeat;
@@ -50,7 +50,7 @@ html[dir='rtl'] {
   }
 }
 
-@each $symbol in '帥', '揭', '暗', '迷', '旗', '三' {
+@each $symbol in '帥', '揭', '暗', '迷', '旗', '三', '獸', '장' {
   [data-icon='#{$symbol}']::before {
     @include variant-icon;
   }

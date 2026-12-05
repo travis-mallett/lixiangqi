@@ -12,7 +12,8 @@ lazy val root = project
       baseDirectory.value / "../../../ui/humanBot/dist/rules",
     Compile / unmanagedSources ++= {
       val repository = baseDirectory.value / "../../.."
-      ((repository / "modules/xiangqi/src/main") ** "*.scala").get() ++
+      val sharedRules = ((repository / "modules/xiangqi/src/main") ** "*.scala").get()
+      sharedRules.filterNot(_.getName == "JanggiReferee.scala") ++
         ((repository / "modules/threeKingdomsCore/src/main") ** "*.scala").get()
     },
     libraryDependencies ++= Seq(

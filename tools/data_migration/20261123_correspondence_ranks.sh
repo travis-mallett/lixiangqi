@@ -18,7 +18,7 @@ live_history() {
   mongo --eval "$(cat <<'MONGO'
 const marker = "live_profile_history_v1";
 if (db.schema_migration.findOne({_id: marker})) quit(0);
-const tracks = ["xiangqi", "jieqi", "minixiangqi", "manchu", "threeKingdoms"];
+const tracks = ["xiangqi", "jieqi", "minixiangqi"];
 let written = 0;
 const accounts = db.user_perf.find({$or: tracks.map(t => ({["ranks."+t+".nb"]: {$gt:0}}))},
                                   {ranks:1,rankHistory:1});
@@ -33,17 +33,7 @@ while (accounts.hasNext()) {
       const day = at.toISOString().slice(0,10);
       if (!days.has(day) || days.get(day).at < at || (preferTie && +days.get(day).at === +at)) days.set(day,{at,score});
     };
-    if (t === "threeKingdoms") {
-      const games = db.three_kingdoms_game.find({users:u._id,rated:true,"clock.config.days":{$exists:false}},
-                {seats:1,createdAt:1,movedAt:1,finished:1});
-      while (games.hasNext()) {
-        const g = games.next();
-        const rk = g.seats.find(s => s.userId === u._id)?.rank;
-        if (!rk || rk.correspondence) continue;
-        if (rk.established) observe(g.createdAt,rk.score);
-        if (g.finished && Number.isInteger(rk.diff)) ends.set(g._id,{at:g.movedAt,d:rk.diff});
-      }
-    } else {
+    {
       const games = db.game5.find({us:u._id,rt:t,cd:{$exists:false}},
                                     {us:1,ca:1,co:1,ua:1,"p0.rk":1,"p1.rk":1});
       while (games.hasNext()) {
@@ -85,7 +75,7 @@ MONGO
 }
 
 mongo --eval '
-for (const v of ["xiangqi","minixiangqi","jieqi","manchu","threeKingdoms"]) {
+for (const v of ["xiangqi","minixiangqi","jieqi"]) {
   const prefix = "ranks." + v + "Correspondence.";
   db.user_perf.createIndex({[prefix+"s"]:-1,[prefix+"la"]:-1,_id:1},{
     name:"correspondence_"+v,partialFilterExpression:{[prefix+"nb"]:{$gt:0}}

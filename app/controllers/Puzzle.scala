@@ -287,13 +287,29 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
       )
   }
 
-  def themes = Open(serveThemes)
+  def themes = OpenOrScoped(_.Puzzle.Read, _.Web.Mobile)(serveThemes)
   def themesLang = LangPage(routes.Puzzle.themes)(serveThemes)
 
-  private def serveThemes(using Context) =
+  private def serveThemes(using ctx: Context) =
     env.puzzle.api.angles.flatMap: angles =>
       negotiate(
-        html = Ok.page(views.puzzle.ui.themes(angles)),
+        html = WithPuzzlePerf: perf ?=>
+          ctx.me
+            .traverse: me =>
+              env.puzzle.stats
+                .find(me.userId)
+                .zip:
+                  ctx.pref.showRatings.so(env.history.api.puzzleHistory(me.value, perf))
+                .map: (stats, rawHistory) =>
+                  val history = Option.when(ctx.pref.showRatings):
+                    rawHistory.withFallbacks(stats.matePerf, stats.tacticPerf)
+                  (history, stats)
+            .flatMap: personal =>
+              val puzzleRating = Option.when(ctx.pref.showRatings && perf.nb > 0)(perf.intRating)
+              Ok.page(
+                views.puzzle.ui.themes(angles, personal.flatMap(_._1), personal.map(_._2), puzzleRating)
+              ).map(res => if ctx.isAuth then res.noCache else res)
+        ,
         json =
           val catalog = lila.puzzle.JsonView.angles(angles)
           if mobileDisplay then displayBody(catalog.toString, JSON, 86400)
@@ -472,33 +488,47 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
             solveRateLimit(rateLimited, cost = cost):
               val angle = PuzzleAngle.findOrMix(angleStr)
               for
-                rounds <- ctx.me match
+                (rounds, missing) <- ctx.me match
                   case Some(me) =>
                     given Me = me
                     WithPuzzlePerf:
                       for
                         solves <- env.puzzle.finisher.batch(angle, data.solutions)
-                        _ <- env.puzzle.session.onComplete(me.userId, angle, solves.size)
+                        fresh = solves.count(_.fresh)
+                        _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
                         _ <- (get("client").contains("xiangqi-kids") && me.kid.yes).so:
                           env.puzzle.kidsRewards.award(
                             me.userId,
                             solves
-                              .map(_._1)
+                              .map(_.round)
                               .filter(r =>
                                 data.solutions
                                   .exists(s => s.id == r.id.puzzleId && s.solved.contains(true))
                               )
                           )
-                      yield solves.map(env.puzzle.jsonView.roundJson.api.tupled)
+                      yield (
+                        solves.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),
+                        data.solutions.map(_.id).distinct.filterNot(solves.map(_.round.id.puzzleId).toSet)
+                      )
                   case None =>
                     data.solutions
-                      .sequentiallyVoid { sol => env.puzzle.finisher.incPuzzlePlays(sol.id) }
-                      .inject(Nil)
+                      .foldM(List.empty[PuzzleId]): (missing, sol) =>
+                        sol.attempt match
+                          case None => env.puzzle.finisher.incPuzzlePlays(sol.id).inject(missing)
+                          case Some(token) =>
+                            env.puzzle.mobileAttempts
+                              .guest(sol.id, token, sol.win)
+                              .map: exists =>
+                                if exists then missing else sol.id :: missing
+                      .map(ids => (Nil, ids))
                 given Option[Me] <- ctx.me.so(env.user.repo.me)
                 nextPuzzles <- WithPuzzlePerf:
                   batchSelect(angle, reqSettings, ~getInt("nb"))
                 rewards <- kidsRewardsJson
-                result = nextPuzzles ++ Json.obj("rounds" -> rounds) ++ rewards
+                result = nextPuzzles ++ Json.obj(
+                  "rounds" -> rounds,
+                  "rejected" -> missing.map(id => Json.obj("id" -> id, "reason" -> "missing"))
+                ) ++ rewards
               yield Ok(result)
         )
 

@@ -48,4 +48,4 @@ final class Feed(env: Env) extends LilaController(env) with MobileDisplay:
 
   def atom = Anon:
     api.recentPublished.map: ups =>
-      Ok.snip(views.feed.atom(ups)).as(XML)
+      Ok.atomFeed(views.feed.atom(ups))

@@ -71,6 +71,12 @@
       padding: 8px 14px;
       min-height: 72px;
       border-radius: 10px;
+      text-align: start;
+
+      &[type='button'] {
+        width: calc(100% - 22px);
+        color: inherit;
+      }
 
       &:hover {
         background: var(--msg-hover);
@@ -364,12 +370,18 @@
   }
 }
 
-.msg-author {
+.msg-author.user-link {
   display: block;
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-weight: bold;
   font-size: 0.85em;
 }
 
 .msg-mentions {
+  background: $c-bg-popup;
   max-height: 120px;
   overflow-y: auto;
 
@@ -379,7 +391,14 @@
     background: $c-bg-popup;
     color: $c-font-clear;
     border: 0;
-    padding: 5px;
+    padding: 7px 12px;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-selected='true'] {
+      background: var(--msg-selected);
+    }
   }
 }
 

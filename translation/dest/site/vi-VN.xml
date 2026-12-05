@@ -31,7 +31,6 @@
   <string name="banqiGeneral">Tướng</string>
   <string name="banqiBag">Quân còn úp</string>
   <string name="banqiTitle">Cờ tối (暗棋)</string>
-  <string name="otherVariantsAndGames">Các biến thể và trò chơi khác (其他变体与游戏)</string>
   <string name="variantBot">Đấu máy</string>
   <string name="browseAllVariants">Xem tất cả</string>
   <string name="gameSetup">Thiết lập ván đấu</string>
@@ -242,6 +241,7 @@
   <string name="yesterday">Hôm qua</string>
   <string name="minutesPerSide">Số phút cho mỗi bên</string>
   <string name="variant">Biến thể</string>
+  <string name="moreVariants">Thêm biến thể</string>
   <string name="variants">Biến thể</string>
   <string name="variantsDescription">Nhiều cách chơi hơn</string>
   <string name="timeControl">Kiểu thời gian</string>
@@ -355,7 +355,7 @@
   <string name="subject">Tiêu đề</string>
   <string name="send">Gửi</string>
   <string name="incrementInSeconds">Gia tăng theo giây</string>
-  <string name="freeOnlineChess">Chơi cờ tướng trực tuyến miễn phí</string>
+  <string name="playXiangqiOnline">Chơi cờ tướng trực tuyến miễn phí</string>
   <plurals name="nbRated">
     <item quantity="other">%s ván xếp hạng</item>
   </plurals>
@@ -429,7 +429,7 @@
   <string name="mustBeInTeam">Phải ở trong đội %s</string>
   <string name="youAreNotInTeam">Bạn không ở trong đội %s</string>
   <string name="backToGame">Quay lại ván đấu</string>
-  <string name="siteDescription">Chơi cờ tướng trực tuyến miễn phí với giao diện đơn giản, dễ sử dụng. Không cần đăng ký, không quảng cáo, không cần cài thêm tiện ích. Đấu với máy, chơi cùng bạn bè hoặc tìm đối thủ mới.</string>
+  <string name="playXiangqiOnlineDescription">Chơi cờ tướng trực tuyến với bạn bè hoặc máy tính. Giải thế cờ, nghiên cứu ván đấu của các kỳ thủ và phân tích thế trận bằng Pikafish.</string>
   <string name="xJoinedTeamY">%1$s đã gia nhập đội %2$s</string>
   <string name="xCreatedTeamY">%1$s đã tạo đội %2$s</string>
   <string name="startedStreaming">đã bắt đầu phát trực tiếp</string>
@@ -486,6 +486,7 @@ trò chuyện trong ván đấu và có một URL có thể chia sẻ công khai
     <item quantity="other">Đang theo dõi %s người</item>
   </plurals>
   <string name="more">Xem thêm</string>
+  <string name="profileShowLess">Thu gọn</string>
   <string name="memberSince">Thành viên từ</string>
   <string name="lastSeenActive">Hoạt động %s</string>
   <string name="player">Người chơi</string>
@@ -740,8 +741,8 @@ trò chuyện trong ván đấu và có một URL có thể chia sẻ công khai
   <string name="variationArrowsInfo">Mũi tên của biến cho phép bạn điều hướng mà không cần sử dụng danh sách nước đi.</string>
   <string name="playSelectedMove">chơi nước đi đã chọn</string>
   <string name="newTournament">Giải đấu mới</string>
-  <string name="tournamentHomeTitle">Giải đấu cờ vua với nhiều thiết lập thời gian và biến thể phong phú</string>
-  <string name="tournamentHomeDescription">Chơi các giải đấu cờ vua nhịp độ nhanh! Tham gia một giải đấu chính thức hoặc tự tạo giải đấu của bạn. Cờ đạn, Cờ chớp, Cờ nhanh, Cờ chậm, Chess960, King of the Hill, Threecheck và nhiều lựa chọn khác cho niềm vui đánh cờ vô tận.</string>
+  <string name="tournamentHomeTitle">Giải đấu cờ tướng với nhiều thể thức và thời gian thi đấu</string>
+  <string name="tournamentHomeDescription">Tham gia các giải cờ tướng giao hữu. Bạn có thể đăng ký thi đấu theo lịch chính thức hoặc tự tổ chức giải với thời gian thi đấu do mình chọn.</string>
   <string name="tournamentNotFound">Không tìm thấy giải đấu</string>
   <string name="tournamentDoesNotExist">Giải đấu này không tồn tại.</string>
   <string name="tournamentMayHaveBeenCanceled">Giải đấu có thể đã bị huỷ, nếu tất cả người chơi rời giải trước khi giải đấu bắt đầu.</string>
@@ -1073,4 +1074,43 @@ Mọi chi phí vận hành, phát triển, và nội dung được tài trợ b�
   <string name="profilePictureChecking">Đang kiểm duyệt ảnh…</string>
   <string name="profilePictureRejected">Ảnh này chưa được duyệt. Vui lòng chọn ảnh khác.</string>
   <string name="profilePictureUnavailable">Hiện không thể kiểm duyệt ảnh. Vui lòng thử lại sau.</string>
+  <string name="otherVariantsLeaderboardInfo">Các biến thể khác không có nhóm ghép cặp tính điểm chính thức và còn hạn chế một số tính năng. Elo ước tính là cách tính riêng của LiXiangQi, kết hợp thành tích đấu giữa người chơi ở nhiều chế độ thời gian. Đây không phải phương pháp tính Elo được công nhận chính thức. Bảng xếp hạng này chỉ để giải trí. Đừng quá đặt nặng!</string>
+  <string name="playRatedXiangqi">Chơi cờ tướng tính điểm (棋力评测)</string>
+  <string name="jieqiTitle">Cờ úp (揭棋)</string>
+  <string name="miniXiangqiTitle">Cờ tướng mini (迷你象棋)</string>
+  <string name="ratedXiangqi">Cờ tướng tính điểm</string>
+  <string name="signInToPlayRatedXiangqi">Đăng nhập để chơi các ván tính điểm.</string>
+  <string name="ratingHelp">Điểm xếp hạng cờ tướng thay đổi thế nào</string>
+  <string name="rankHelp">Về cấp bậc cờ tướng</string>
+  <string name="zeroSumRatings">Số điểm một kỳ thủ nhận được bằng số điểm đối thủ mất.</string>
+  <string name="sameRankWin">Thắng đối thủ cùng cấp: +10 / −10</string>
+  <string name="lowerRankWin">Thắng đối thủ cao hơn một cấp: +15 / −15</string>
+  <string name="higherRankWin">Thắng đối thủ thấp hơn một cấp: +5 / −5</string>
+  <string name="drawRatingChange">Hòa: giữ nguyên điểm</string>
+  <string name="learnMoreRanks">Tìm hiểu thêm</string>
+  <string name="rankLevels">Các cấp bậc cờ tướng được chia thành ba nhóm:</string>
+  <string name="studentRank">Học viên</string>
+  <string name="amateurRank">Nghiệp dư</string>
+  <string name="professionalRank">Chuyên nghiệp</string>
+  <string name="rankSublevels">Mỗi nhóm lại được chia thành nhiều bậc:</string>
+  <string name="activityAndSupport">Hoạt động và hỗ trợ trang web</string>
+  <string name="siteStatistics">Thống kê trang web</string>
+  <string name="communityHighlights">Tiêu điểm cộng đồng</string>
+  <string name="siteLinks">Liên kết LiXiangQi</string>
+  <string name="standardXiangqiHome">Cờ tướng tiêu chuẩn</string>
+  <string name="xiangqiTvHome">Truyền hình LiXiangQi</string>
+  <string name="mediaTooLarge">Tệp quá lớn. Hãy chọn tệp có dung lượng tối đa %s.</string>
+  <string name="mediaUploadRejectedSize">Tệp quá lớn để tải lên. Hãy chọn tệp nhỏ hơn.</string>
+  <string name="mediaUnsupported">Không đọc được tệp này. Nếu là ảnh, hãy thử lưu dưới dạng JPEG hoặc PNG.</string>
+  <string name="mediaResize">Ảnh quá lớn để xử lý. Hãy giảm kích thước ảnh hoặc gửi một khung hình.</string>
+  <string name="mediaRateLimited">Đã đạt giới hạn tải lên. Vui lòng thử lại sau.</string>
+  <string name="mediaUnavailable">Không thể đính kèm tệp tại đây.</string>
+  <string name="mediaInboxSizeLimits">Tệp quá lớn. Ảnh có thể có dung lượng tối đa %1$s, các tệp khác tối đa %2$s.</string>
+  <plurals name="nbPlayersOnline">
+    <item quantity="other">%s người chơi trực tuyến</item>
+  </plurals>
+  <string name="noScheduledTournaments">Chưa có giải đấu nào được lên lịch.</string>
+  <string name="prizePayouts">Tiền thưởng</string>
+  <string name="prizePayoutHelp">Chỉ nhập các giải thưởng do LiXiangQi chi trả.</string>
+  <string name="prizePayoutAmounts">Số tiền tính bằng USD, ví dụ $500/$250/$100/$50/$25.</string>
 </resources>

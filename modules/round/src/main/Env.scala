@@ -29,6 +29,7 @@ final class Env(
     gameRepo: GameRepo,
     userRepo: lila.user.UserRepo,
     userApi: lila.user.UserApi,
+    variantStats: lila.user.VariantStatsApi,
     lightUser: lila.user.LightUserApi,
     chatApi: lila.chat.ChatApi,
     chatJson: lila.chat.ChatJsonView,
@@ -63,6 +64,12 @@ final class Env(
   private val (botSync, async) = (lightUser.isBotSync, lightUser.async)
 
   private val config = appConfig.get[RoundConfig]("round")(using AutoConfig.loader)
+
+  scheduler.scheduleWithFixedDelay(10.seconds, 1.minute): () =>
+    gameRepo.pendingVariantStats
+      .flatMap(_.sequentiallyVoid(g => variantStats.recordDuel(g).flatMap(_ => gameRepo.markVariantStats(g))))
+      .failed
+      .foreach(e => logger.error("Variant statistics recovery", e))
 
   private val defaultGoneWeight = fuccess(1f)
   private val goneWeightsFor: Game => Fu[ByColor[Float]] = (game: Game) =>

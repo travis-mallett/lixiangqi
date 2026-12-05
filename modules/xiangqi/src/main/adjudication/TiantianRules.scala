@@ -20,7 +20,7 @@ class SequenceRules(private val jieqi: Boolean) extends AdjudicationPolicy:
   private val countedChecksPerSide = 10
   private val quietOccurrences = 5
 
-  private val attackers = if jieqi then Role.values.toSet - Role.General
+  private val attackers = if jieqi then Role.xiangqi.toSet - Role.General
   else Set(Role.Chariot, Role.Horse, Role.Cannon, Role.Soldier)
 
   def initial(state: State): State =

@@ -52,7 +52,7 @@ test('full canonical transport preserves forced sibling order and all annotation
     glyphs: [{ id: 255, symbol: '$255', name: '$255' }],
     clock: 120,
     elapsed: 20,
-    evaluation: { cp: 23, depth: 18 },
+    eval: { cp: 23, depth: 18 },
     result: '0-0',
   };
   root.children = [forced, node(1, 'a1a2')];
@@ -74,7 +74,7 @@ test('full canonical transport preserves forced sibling order and all annotation
   assert.deepEqual(branch.gamebook, forced.gamebook);
   assert.deepEqual(branch.shapes, forced.shapes);
   assert.deepEqual(branch.glyphs, forced.glyphs);
-  assert.deepEqual(branch.evaluation, forced.evaluation);
+  assert.deepEqual(branch.eval, forced.eval);
   assert.equal(branch.clock, 120);
   assert.equal(branch.elapsed, 20);
   assert.equal(branch.result, '0-0');
@@ -153,3 +153,24 @@ for (const toMainline of [false, true]) {
     }
   });
 }
+
+test('deserializeMoveTree migrates legacy evaluation fields onto canonical node.eval', () => {
+  const root = node(0);
+  root.ruleset = 'tiantian-v1';
+  root.children = [node(1, 'a1a2')];
+  const tree = makeTree(completeNode(root));
+  const payload = JSON.parse(JSON.stringify(serializeMoveTree(tree, fen, 'a1a2')));
+  payload.root.children[0].evaluation = { cp: -45, depth: 22, engine: 'Pikafish' };
+  const restored = deserializeMoveTree(payload, fen);
+  const child = restored.tree.nodeAtPath('a1a2') as unknown as Record<string, unknown>;
+  assert.deepEqual(restored.tree.nodeAtPath('a1a2').eval, { cp: -45, depth: 22, engine: 'Pikafish' });
+  assert.equal('evaluation' in child, false);
+});
+
+test('Study wire evaluation depth reaches PGN on hydration', async () => {
+  const { nodeAnnotations } = await import('lib/tree/notation');
+  const wire = { ...node(0), eval: { cp: 42 }, evaluationDepth: 18 };
+  const hydrated = completeNode(wire);
+  assert.match(nodeAnnotations(hydrated), /\[%eval 0\.42,18\]/);
+  assert.ok(!('evaluationDepth' in hydrated));
+});

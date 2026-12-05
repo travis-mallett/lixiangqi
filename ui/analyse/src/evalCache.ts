@@ -2,7 +2,7 @@ import { defined, prop } from 'lib';
 import { throttle } from 'lib/async';
 import { rulesPositionKey, type RulesPosition } from 'lib/game/xiangqiNotation';
 import { pubsub, type PubsubEvents } from 'lib/pubsub';
-import type { ClientEval, PvData, ServerEval, TreeNode, TreePath } from 'lib/tree/types';
+import type { ClientEval, PvData, TreeNode, TreePath } from 'lib/tree/types';
 
 import type { EvalHit, EvalGetData, EvalPutData } from './interfaces';
 import type { AnalyseSocketSend } from './socket';
@@ -46,8 +46,8 @@ function toPutData(position: RulesPosition, ev: ClientEval): EvalPutData {
   return data;
 }
 
-// from server eval to client eval
-function toCeval(e: ServerEval): ClientEval {
+// from cloud eval hit to client eval
+function toCeval(e: EvalHit): ClientEval {
   const res: ClientEval = {
     fen: e.fen,
     nodes: e.knodes * 1000,
@@ -80,7 +80,9 @@ export default class EvalCache {
     pubsub.on('socket.in.crowd', this.onCrowd);
   }
 
-  destroy = () => pubsub.off('socket.in.crowd', this.onCrowd);
+  destroy = () => {
+    pubsub.off('socket.in.crowd', this.onCrowd);
+  };
 
   private readonly onCrowd: PubsubEvents['socket.in.crowd'] = d => this.upgradable(d.nb > 2 && d.nb < 99999);
 

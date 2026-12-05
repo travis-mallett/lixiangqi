@@ -400,7 +400,7 @@ object tv:
   object selector:
     def candidates(channel: String) = histogram("tv.selector.candidates").withTag("channel", channel)
     def cheats(channel: String) = histogram("tv.selector.cheats").withTag("channel", channel)
-    def rating(channel: String) = histogram("tv.selector.rating").withTag("channel", channel)
+    def rankScore(channel: String) = gauge("tv.selector.rankScore").withTag("channel", channel)
 object streamer:
   def online = gauge("tv.streamer.count").withoutTags()
   def present(n: String) = gauge("tv.streamer.present").withTag("name", n.escape)

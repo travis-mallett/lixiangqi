@@ -6,8 +6,10 @@ import { applyCounterSnapshot } from './counterSnapshot';
 import { initGlobalChat } from './globalChat';
 import type { LobbyOpts } from './interfaces';
 import main from './main';
+import { initVariantTv } from './variantTv';
 
 export function initModule(opts: LobbyOpts) {
+  initVariantTv();
   initGlobalChat();
   opts.tableElement = document.querySelector('.lobby__table') as HTMLElement;
   opts.socketSend = wsConnect('/lobby/socket/v5', false, {

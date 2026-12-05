@@ -1,7 +1,7 @@
 import { threeKingdoms, graphPoint, type BoardMark } from '@lixiangqi/board';
 import type { Color, Rules, State, EngineResult } from 'threeKingdoms';
 
-import { analysisPlayerColors, recommendedArrowStyle, routedArrowShape } from './recommendedArrows';
+import { analysisPlayerColors, recommendedArrowStyle, routedArrowShape } from 'lib/ceval';
 
 export function kingdomArrows(
   rules: Rules,

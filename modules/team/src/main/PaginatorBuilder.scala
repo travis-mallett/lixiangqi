@@ -19,6 +19,21 @@ final private[team] class PaginatorBuilder(
 
   import BSONHandlers.given
 
+  def search(text: String, page: Int): Fu[Paginator[Team]] =
+    teamRepo.searchIndex.flatMap: _ =>
+      Paginator(
+        Adapter[Team](
+          collection = teamRepo.coll,
+          selector = teamRepo.enabledSelect ++ teamRepo.noClasSelect ++
+            $doc("$text" -> $doc("$search" -> text.trim.take(200))),
+          projection = none,
+          sort = $doc("score" -> $doc("$meta" -> "textScore"), "nbMembers" -> -1, "_id" -> 1),
+          readPref = _.pri
+        ),
+        page,
+        maxPerPage
+      )
+
   def popularTeams(page: Int)(using me: Option[MyId]): Fu[Paginator[Team.WithMyLeadership]] =
     Paginator(
       adapter = popularTeamsAdapter.mapFutureList(memberRepo.addMyLeadership),

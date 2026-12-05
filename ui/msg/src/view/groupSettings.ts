@@ -3,7 +3,7 @@ import { h, type VNode } from 'snabbdom';
 import type MsgCtrl from '@/ctrl';
 import type { Convo } from '@/interfaces';
 
-import { playerName } from './identity';
+import { playerProfileLink } from './identity';
 import { iconButton } from './messageActions';
 import { row } from './sidebar';
 
@@ -98,7 +98,7 @@ export default function groupSettings(ctrl: MsgCtrl, convo: Convo): VNode {
                 ]),
                 ...(convo.requests ?? []).map(id =>
                   h('div.msg-member', [
-                    playerName(id),
+                    playerProfileLink(id),
                     row(i18n.site.accept, 'check', () => void mailbox.manage('approve', id)),
                     row(i18n.site.decline, 'close', () => void mailbox.manage('decline', id)),
                   ]),
@@ -111,7 +111,7 @@ export default function groupSettings(ctrl: MsgCtrl, convo: Convo): VNode {
       const memberAdmin = convo.admins?.includes(u.id);
       const canManage = admin && u.id !== ctrl.data.me.id;
       return h('div.msg-member', { key: u.id }, [
-        h('span', [playerName(u), memberAdmin ? h('small', i18n.inbox.groupAdmin) : undefined]),
+        h('span', [playerProfileLink(u.name), memberAdmin ? h('small', i18n.inbox.groupAdmin) : undefined]),
         canManage
           ? iconButton(
               'settings',

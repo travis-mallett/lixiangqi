@@ -8,6 +8,7 @@ import { licon } from 'lib/licon';
 import { domDialog, type Dialog } from 'lib/view';
 
 import type AnalyseCtrl from '@/ctrl';
+import { renderKeyboardHelpHtml } from '@/keyboard';
 import type { SettingsCtrl, SettingKey } from '@/settingsCtrl';
 
 type Listener = (e: Event, ctrl: SettingsCtrl, key: SettingKey) => void;
@@ -221,7 +222,7 @@ function setupHoverHelp(view: HTMLElement) {
   helpPanes.keyboardHelp.querySelector('button')!.addEventListener('click', () =>
     domDialog({
       class: 'help.keyboard-help',
-      htmlUrl: '/analysis/help',
+      htmlText: renderKeyboardHelpHtml(false),
       easyClose: 'clickOutside',
       modal: true,
       show: true,
@@ -272,8 +273,19 @@ function helpHtml() {
 
 const examples = new Map<HTMLElement, BoardView>();
 
+const BOARD_EXAMPLE_KEYS = new Set<SettingKey>([
+  'showBestMoveArrows',
+  'showVariationArrows',
+  'showUndefendedPieces',
+  'showPinnedPieces',
+  'showCheckableGeneral',
+]);
+
 function nativeHelp(key: SettingKey): string {
-  return $html`<div class="native-setting-example" data-example="${key}"></div><p>${i18n.preferences[`${key}Help` as keyof typeof i18n.preferences]}</p>`;
+  const example = BOARD_EXAMPLE_KEYS.has(key)
+    ? `<div class="native-setting-example" data-example="${key}"></div>`
+    : '';
+  return $html`${example}<p>${i18n.preferences[`${key}Help` as keyof typeof i18n.preferences]}</p>`;
 }
 
 function mountExamples(root: Element): void {

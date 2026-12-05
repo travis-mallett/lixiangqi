@@ -17,6 +17,7 @@ import lila.db.dsl.{ *, given }
 case class ChapterPreview(
     id: StudyChapterId,
     name: StudyChapterName,
+    variant: String,
     players: Option[BySide[ChapterPlayer]],
     orientation: Side,
     fen: Fen.Full,
@@ -97,6 +98,7 @@ final class ChapterPreviewApi(
     ChapterPreview(
       id = id,
       name = name,
+      variant = root.state.variant,
       players = ChapterPlayer.fromTags(tags, denorm.so(_.clocks)),
       orientation = setup.orientation,
       fen = denorm.fold(root.fen)(_.fen),
@@ -134,6 +136,7 @@ object ChapterPreview:
         .obj(
           "id" -> c.id,
           "name" -> c.name,
+          "variant" -> c.variant,
           "position" -> c.position
         )
         .add("fen", Option.when(c.fen.value != Xiangqi.startFen)(c.fen))
@@ -169,6 +172,10 @@ object ChapterPreview:
         yield ChapterPreview(
           id = id,
           name = name,
+          variant = doc
+            .getAsOpt[Fen.Full]("rootFen")
+            .flatMap(f => Xiangqi.Fen.board(f.value))
+            .fold("xiangqi")(_.variant.key),
           players = tags.flatMap(ChapterPlayer.fromTags(_, lastPos.so(_.clocks))),
           orientation = orientation,
           fen = lastPos

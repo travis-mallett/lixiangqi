@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="folderName">Nombre de la carpeta</string>
+  <string name="distinctPollOptions">Las opciones de la encuesta deben ser diferentes.</string>
+  <string name="blockedConversation">Esta conversación está bloqueada.</string>
+  <string name="botMessagingUnavailable">Las cuentas de bots no pueden enviar ni recibir mensajes.</string>
+  <string name="playerNotAcceptingMessages">%s no acepta mensajes nuevos.</string>
+  <string name="originalUnavailable">El mensaje original no está disponible.</string>
+  <string name="attachmentUnavailable">El archivo adjunto no está disponible.</string>
+</resources>

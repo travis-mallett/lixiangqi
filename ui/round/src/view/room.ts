@@ -8,12 +8,13 @@ import { hl, type VNode, type LooseVNodes } from 'lib/view';
 import { toggleZenMode } from 'lib/view/zen';
 
 /** The play room owns presentation and mounting; adapters own rules and transport. */
-export function roomView(variant: string, children: LooseVNodes): VNode {
+export function roomView(variant: string, children: LooseVNodes, classes?: Record<string, boolean>): VNode {
   return hl(
     `div.round__app.variant-${variant}`,
     {
       class: {
         'swap-clock': isTouchDevice() && displayColumns() === 1 && storage.boolean('swapClock').get(),
+        ...classes,
       },
     },
     children,

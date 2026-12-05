@@ -1,4 +1,35 @@
 .keyboard-help {
+  .keyboard-help__content {
+    min-width: min(460px, 88vw);
+    max-height: 80dvh;
+    overflow-y: auto;
+    padding: 0.25rem 0.5rem;
+
+    h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    tr + tr {
+      border-top: 1px solid color-mix(in oklab, $c-border 45%, transparent);
+    }
+
+    td {
+      padding: 0.4rem 0.5rem;
+      vertical-align: middle;
+
+      &.keys {
+        white-space: nowrap;
+        padding-inline-end: 1.25rem;
+      }
+    }
+  }
+
   td.mouse li {
     list-style: disc inside;
     margin-inline-start: 1em;

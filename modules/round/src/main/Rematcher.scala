@@ -1,6 +1,6 @@
 package lila.round
 
-import chess.{ Rated, ByColor, Clock, Color as ChessColor }
+import chess.{ Rated, ByColor, Clock }
 import scalalib.cache.ExpireSetMemo
 
 import lila.common.Bus
@@ -66,7 +66,7 @@ final private class Rematcher(
     gameRepo
       .game(nextId)
       .flatMap:
-        _.fold(rematchJoin(pov))(g => fuccess(redirectEvents(g)))
+        _.fold(rematchJoin(pov))(g => fuccess(Rematcher.redirectEvents(pov.game, g)))
 
   private def rematchCreate(pov: Pov): Fu[Events] =
     rematches.offer(pov.ref).map { _ =>
@@ -80,17 +80,18 @@ final private class Rematcher(
 
     def createGame(withId: Option[GameId]) = for
       nextGame <- returnGame(pov, withId).map(_.start)
-      _ = rematches.accept(pov.gameId, nextGame.id)
       _ <- gameRepo.insertDenormalized(nextGame)
     yield
+      rematches.accept(pov.gameId, nextGame.id)
       messenger.volatile(pov.game, trans.site.rematchOfferAccepted.txt())
       onStart.exec(nextGame.id)
       incUserColors(nextGame)
-      redirectEvents(nextGame)
+      Rematcher.redirectEvents(pov.game, nextGame)
 
     rematches.get(pov.gameId) match
       case None => createGame(none)
-      case Some(Rematches.NextGame.Accepted(id)) => gameRepo.game(id).mapz(redirectEvents)
+      case Some(Rematches.NextGame.Accepted(id)) =>
+        gameRepo.game(id).mapz(Rematcher.redirectEvents(pov.game, _))
       case Some(Rematches.NextGame.Offered(_, id)) => createGame(id.some)
 
   private def returnGame(pov: Pov, withId: Option[GameId]): Fu[Game] =
@@ -107,7 +108,7 @@ final private class Rematcher(
         clock = pov.game.clock.map(c => Clock(c.config)),
         moveTimeLimit = pov.game.moveTimeLimit,
         startedAtPly = chess.Ply(newXiangqi.states.head.ply),
-        players = ByColor(returnPlayer(pov.game, _, users)),
+        players = Rematcher.players(pov.game, users),
         rated = Rated.No,
         rankTrack =
           (pov.game.daysPerTurn.isDefined && users.forall(_.exists(u => u.user.rankable && !u.user.lame)))
@@ -131,29 +132,30 @@ final private class Rematcher(
           userApi.incColor(u2, game.blackPlayer.color)
         case _ => ()
 
-  private def returnPlayer(game: Game, color: ChessColor, users: GameUsers): lila.core.game.Player =
-    val fromColor = if rematchAlternatesColor(game, users.mapList(_.map(_.user))) then !color else color
-    game.opponent(color).aiLevel match
-      case Some(ai) => lila.game.Player.makeAnon(color, ai.some)
-      case None =>
-        game
-          .player(fromColor)
-          .userId
-          .fold(lila.game.Player.makeAnon(color)): userId =>
-            users(fromColor)
-              .flatMap(_.rank)
-              .filter(_ => game.daysPerTurn.isDefined)
-              .orElse(game.player(fromColor).rank)
-              .fold(lila.game.Player.makeAnon(color)): rank =>
-                lila.game.Player.make(color, userId, rank.copy(diff = None))
-
-  def redirectEvents(game: Game): Events =
-    val ownerRedirects = ByColor: color =>
-      Event.RedirectOwner(!color, game.fullIdOf(color), AnonCookie.json(game.pov(color)))
-    val spectatorRedirect = Event.RematchTaken(game.id)
-    spectatorRedirect :: ownerRedirects.toList
-
 private[round] object Rematcher:
+
+  def players(game: Game, users: GameUsers): ByColor[lila.core.game.Player] =
+    val alternate = rematchAlternatesColor(game, users.mapList(_.map(_.user)))
+    ByColor: color =>
+      val from = if alternate then !color else color
+      val previous = game.player(from)
+      val rank = users(from).flatMap(_.rank).filter(_ => game.daysPerTurn.isDefined).orElse(previous.rank)
+      lila.core.game.Player(
+        id = lila.game.IdGenerator.player(color),
+        color = color,
+        aiLevel = previous.aiLevel,
+        userId = previous.userId,
+        rank = rank.map(_.copy(diff = None))
+      )
+
+  def redirectEvents(previous: Game, game: Game): Events =
+    val ownerRedirects = previous.players.all.flatMap: player =>
+      previous
+        .pov(player.color)
+        .inRematch(game)
+        .map: seat =>
+          Event.RedirectOwner(player.color, seat.fullId, AnonCookie.json(seat))
+    Event.RematchTaken(game.id) :: ownerRedirects
 
   def reset(game: Xiangqi.Game): Xiangqi.Game =
     if game.isBanqi then lila.xiangqi.Banqi.initial().fold(sys.error, identity)

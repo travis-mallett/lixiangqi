@@ -225,7 +225,7 @@ object CmsRecoveredPageDefaults:
       "Allow Lixiangqi assets on your network",
       """If the page header says that Lixiangqi assets are blocked, the HTML reached the server but styles, scripts, fonts, board images, or engine files did not.
         |
-        |Allow HTTPS access to `lixiangqi.org` and its configured asset host. Do not rewrite JavaScript or WebAssembly responses, strip required cross-origin headers, or cache versioned assets under a different content type.
+        |Allow HTTPS access to `lixiangqi.com` and its configured asset host. Do not rewrite JavaScript or WebAssembly responses, strip required cross-origin headers, or cache versioned assets under a different content type.
         |
         |Browser Pikafish uses WebAssembly and may use shared memory. It requires modern browser support plus the cross-origin isolation headers sent by Lixiangqi.
         |

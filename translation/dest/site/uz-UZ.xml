@@ -338,7 +338,6 @@
   <string name="subject">Mavzu</string>
   <string name="send">Joʻnatish</string>
   <string name="incrementInSeconds">Vaqt qo\'shilishi (sekund)</string>
-  <string name="freeOnlineChess">Bepul onlayn shaxmat</string>
   <plurals name="nbRated">
     <item quantity="one">%s reytingli</item>
     <item quantity="other">%s reytingli</item>
@@ -425,7 +424,6 @@
   <string name="mustBeInTeam">%s jamoasida boʻlishingiz kerak</string>
   <string name="youAreNotInTeam">Siz %s jamoasida emassiz</string>
   <string name="backToGame">Oʻyinga qaytish</string>
-  <string name="siteDescription">Bepul onlayn shaxmat serveri. Reklamalarsiz qulay interfeysda shaxmat oʻynang. Roʻyxatdan oʻtish yoki plagin oʻrnatish shart emas. Kompyuter, doʻstlaringiz yoki tasodifiy raqib bilan shaxmat oʻynang.</string>
   <string name="xJoinedTeamY">%1$s %2$s jamoasiga qoʻshildi</string>
   <string name="xCreatedTeamY">%1$s %2$s jamoasini yaratdi</string>
   <string name="startedStreaming">strim boshladi</string>

@@ -1,0 +1,747 @@
+diff --git a/cpp/CMakeLists.txt b/cpp/CMakeLists.txt
+index 6275147..f637197 100644
+--- a/cpp/CMakeLists.txt
++++ b/cpp/CMakeLists.txt
+@@ -183,6 +183,7 @@ add_executable(katago
+   game/board.cpp
+   game/rules.cpp
+   game/gamelogic.cpp
++  game/lixiangqitest.cpp
+   game/randomopening.cpp
+   game/boardhistory.cpp
+   game/graphhash.cpp
+@@ -413,6 +414,11 @@ endif()
+ 
+ # add_compile_definitions(NDEBUG)
+ 
++if(MINGW)
++  target_link_libraries(katago ws2_32 shlwapi)
++  target_compile_definitions(katago PRIVATE BYTE_ORDER=__BYTE_ORDER__ LITTLE_ENDIAN=__ORDER_LITTLE_ENDIAN__ BIG_ENDIAN=__ORDER_BIG_ENDIAN__)
++endif()
++
+ if(MSVC)
+   message(STATUS "Setting up build for MSVC.")
+   # Suppress min and max macros on windows
+diff --git a/cpp/command/selfplay.cpp b/cpp/command/selfplay.cpp
+index b3c0b4a..a834f04 100644
+--- a/cpp/command/selfplay.cpp
++++ b/cpp/command/selfplay.cpp
+@@ -130,6 +130,9 @@ int MainCmds::selfplay(const vector<string>& args) {
+     throw StringError("shouldStop is not lock free, signal-quitting mechanism for terminating matches will NOT work!");
+   std::signal(SIGINT, signalHandler);
+   std::signal(SIGTERM, signalHandler);
++#ifdef SIGBREAK
++  std::signal(SIGBREAK, signalHandler);
++#endif
+ 
+ 
+   //Returns true if a new net was loaded.
+@@ -242,12 +245,15 @@ int MainCmds::selfplay(const vector<string>& args) {
+ 
+   //Shared across all game loop threads
+   std::atomic<int64_t> numGamesStarted(0);
++  std::atomic<int64_t> numGamesFinished(0);
+   auto gameLoop = [
+     &gameRunner,
+     &manager,
+     &logger,
+     switchNetsMidGame,
+     &numGamesStarted,
++    &numGamesFinished,
++    logGamesEvery,
+     maxGamesTotal,
+     &baseParams,
+     &gameSeedBase
+@@ -315,8 +321,12 @@ int MainCmds::selfplay(const vector<string>& args) {
+       //Or when we run out of total games.
+       bool shouldContinue = gameData != NULL;
+       //Note that if we've gotten a newNNEval, we're actually pushing the game as data for the new one, rather than the old one!
+-      if(gameData != NULL)
++      if(gameData != NULL) {
+         manager->enqueueDataToWrite(nnEval,gameData);
++        const int64_t finished = ++numGamesFinished;
++        if(finished % logGamesEvery == 0 || finished == maxGamesTotal)
++          logger.write("Games finished: " + Global::int64ToString(finished));
++      }
+ 
+       manager->release(nnEval);
+ 
+diff --git a/cpp/core/fileutils.cpp b/cpp/core/fileutils.cpp
+index 4626400..8dab822 100644
+--- a/cpp/core/fileutils.cpp
++++ b/cpp/core/fileutils.cpp
+@@ -25,11 +25,11 @@ bool FileUtils::exists(const string& path) {
+ }
+ 
+ bool FileUtils::tryOpen(ifstream& in, const char* filename, std::ios_base::openmode mode) {
+-  in.open(gfs::u8path(filename), mode);
++  in.open(gfs::u8path(filename).c_str(), mode);
+   return in.good();
+ }
+ bool FileUtils::tryOpen(ofstream& out, const char* filename, std::ios_base::openmode mode) {
+-  out.open(gfs::u8path(filename), mode);
++  out.open(gfs::u8path(filename).c_str(), mode);
+   return out.good();
+ }
+ bool FileUtils::tryOpen(ifstream& in, const string& filename, std::ios_base::openmode mode) {
+@@ -39,12 +39,12 @@ bool FileUtils::tryOpen(ofstream& out, const string& filename, std::ios_base::op
+   return tryOpen(out, filename.c_str(), mode);
+ }
+ void FileUtils::open(ifstream& in, const char* filename, std::ios_base::openmode mode) {
+-  in.open(gfs::u8path(filename), mode);
++  in.open(gfs::u8path(filename).c_str(), mode);
+   if(!in.good())
+     throw IOError("Could not open file " + string(filename) + " - does not exist or invalid permissions?");
+ }
+ void FileUtils::open(ofstream& out, const char* filename, std::ios_base::openmode mode) {
+-  out.open(gfs::u8path(filename), mode);
++  out.open(gfs::u8path(filename).c_str(), mode);
+   if(!out.good())
+     throw IOError("Could not write to file " + string(filename) + " - invalid path or permissions?");
+ }
+diff --git a/cpp/core/mainargs.cpp b/cpp/core/mainargs.cpp
+index c5b8220..865ed1e 100644
+--- a/cpp/core/mainargs.cpp
++++ b/cpp/core/mainargs.cpp
+@@ -4,6 +4,7 @@
+ 
+ #ifdef OS_IS_WINDOWS
+ #include <codecvt>
++#include <locale>
+ #include <windows.h>
+ #include <processenv.h>
+ #include <shellapi.h>
+diff --git a/cpp/dataio/homedata.cpp b/cpp/dataio/homedata.cpp
+index 54baf20..9ba2839 100644
+--- a/cpp/dataio/homedata.cpp
++++ b/cpp/dataio/homedata.cpp
+@@ -16,6 +16,7 @@
+ // #include <pathcch.h>
+ // #pragma comment(lib, "pathcch.lib")
+ #include <codecvt>
++#include <locale>
+ #endif
+ 
+ #include "../core/makedir.h"
+diff --git a/cpp/game/boardhistory.cpp b/cpp/game/boardhistory.cpp
+index 883cc86..8173915 100644
+--- a/cpp/game/boardhistory.cpp
++++ b/cpp/game/boardhistory.cpp
+@@ -127,6 +127,8 @@ void BoardHistory::clear(const Board& board, Player pla, const Rules& r) {
+   rules = r;
+   moveHistory.clear();
+   hashHistory.clear();
++  if(rules.loopRule == Rules::LOOPRULE_LIXIANGQI && board.stage == 0)
++    hashHistory.push_back(board.getSitHashNoStage(pla));
+ 
+ 
+   initialBoard = board;
+@@ -147,7 +149,11 @@ void BoardHistory::clear(const Board& board, Player pla, const Rules& r) {
+   finalScoreBlack = 0;
+   isNoResult = false;
+   isResignation = false;
+-
++  if(rules.loopRule == Rules::LOOPRULE_LIXIANGQI) {
++    const Color result = GameLogic::lixiangqiResult(board, *this);
++    if(result != C_WALL)
++      setWinner(result, 0.0);
++  }
+ }
+ 
+ BoardHistory BoardHistory::copyToInitial() const {
+@@ -244,7 +250,7 @@ std::vector<Loc> BoardHistory::getLoopRuleHistory(const Board& board, Player pla
+     return get73RuleHistory(board, pla, 2);
+   else if(rules.loopRule == rules.LOOPRULE_FIVETWO)
+     return get73RuleHistory(board, pla, 5);
+-  else if(rules.loopRule == rules.LOOPRULE_NONE)
++  else if(rules.loopRule == rules.LOOPRULE_NONE || rules.loopRule == rules.LOOPRULE_LIXIANGQI)
+     return std::vector<Loc>();
+   else if(rules.loopRule == rules.LOOPRULE_REPEATEND)
+   {
+@@ -485,6 +491,16 @@ Hash128 BoardHistory::getSituationRulesHash(const Board& board, const BoardHisto
+   hash ^= Board::ZOBRIST_MM_RULE_HASH[hist.rules.maxmoves];
+   hash ^= Board::ZOBRIST_MC_RULE_HASH[hist.rules.maxmovesNoCapture];
+ 
++  if(hist.rules.loopRule == Rules::LOOPRULE_LIXIANGQI) {
++    // A transposition must retain the situations that can still contribute to a draw.
++    const size_t count = std::min(hist.hashHistory.size(), (size_t)board.movenumslc + 1);
++    for(size_t i = hist.hashHistory.size() - count; i < hist.hashHistory.size(); i++) {
++      hash.hash0 = Hash::rrmxmx(hash.hash0 + hist.hashHistory[i].hash0);
++      hash.hash1 = Hash::rrmxmx(hash.hash1 + hist.hashHistory[i].hash1);
++    }
++    return hash;
++  }
++
+   auto h1 = hist.getLoopRuleHistory(board, C_BLACK);
+   auto h2 = hist.getLoopRuleHistory(board, C_WHITE);
+   for (int i = 0; i < h1.size(); i++)
+diff --git a/cpp/game/gamelogic.cpp b/cpp/game/gamelogic.cpp
+index 7949f6c..708d3ad 100644
+--- a/cpp/game/gamelogic.cpp
++++ b/cpp/game/gamelogic.cpp
+@@ -111,89 +111,139 @@ bool Board::maybeCrossRiver(Loc loc0, Loc loc1, Color allowRatSide) const {
+ }
+ 
+ 
+-bool GameLogic::isLegal(const Board& board, const Rules& rules, Player pla, Loc loc) {
+-  if(pla != board.nextPla) {
+-    std::cout << "Error next player ";
++static bool isLegalDestination(const Board& board, const Rules& rules, Player pla, Loc chosenMove, Loc loc) {
++  if(!board.isOnBoard(loc))
++    return false;
++  Color c0 = board.colors[chosenMove];
++  Color c1 = board.colors[loc];
++  assert(getPiecePla(c0) == pla);
++  if(getPiecePla(c1) == pla)
++    return false;  // cannot eat my piece
++  Color p0 = getPieceType(c0);
++  Color p1 = getPieceType(c1);  // opponent piece(1~8) or empty(0)
++
++  int x0 = Location::getX(chosenMove, board.x_size);
++  int y0 = Location::getY(chosenMove, board.x_size);
++  int x1 = Location::getX(loc, board.x_size);
++  int y1 = Location::getY(loc, board.x_size);
++  int dy = y1 - y0;
++  int dx = x1 - x0;
++  if(dx != 0 && dy != 0)
+     return false;
+-  }
+ 
+-  if(loc == Board::PASS_LOC)  // pass is lose, but not illegal
+-    return true;
++  bool allowJumpSelfRat = rules.scoringRule == Rules::SCORING_2 || rules.scoringRule == Rules::SCORING_3;
+ 
+-  if(!board.isOnBoard(loc))
++  if(dx * dx + dy * dy != 1 && !((p0 == C_LION || p0 == C_TIGER) && board.maybeCrossRiver(chosenMove, loc, allowJumpSelfRat?pla:C_EMPTY)))
++    return false;
++  if(loc == GameLogic::getHomeLoc(pla))
+     return false;
+ 
+-  if(board.stage == 0)  // choose a piece
+-  {
+-    return getPiecePla(board.colors[loc]) == pla;
+-  } 
+-  else if(board.stage == 1)  // place the piece
++  bool inTrap = GameLogic::isInTrap(loc, pla);  // my trap, can eat opponent's any piece
++  bool inRiver = GameLogic::isInRiver(loc);
++
++  bool allowLandRiverRatEat =
++    rules.scoringRule == Rules::SCORING_1 ||
++    rules.scoringRule == Rules::SCORING_3;  // whether allow rat on land and rat in river eat each other
++
++
++  if(inRiver && p0 != C_RAT) {
++    return false;  // other pieces cannot move into river
++  }
++  else if(inRiver && !allowLandRiverRatEat)
+   {
+-    Color opp = getOpp(pla);
+-    Loc chosenMove = board.midLocs[0];
+-    Color c0 = board.colors[chosenMove];
+-    Color c1 = board.colors[loc];
+-    assert(getPiecePla(c0) == pla);
+-    if(getPiecePla(c1) == pla)
+-      return false;  // cannot eat my piece
+-    Color p0 = getPieceType(c0);
+-    Color p1 = getPieceType(c1);  // opponent piece(1~8) or empty(0)
+-
+-    int x0 = Location::getX(chosenMove, board.x_size);
+-    int y0 = Location::getY(chosenMove, board.x_size);
+-    int x1 = Location::getX(loc, board.x_size);
+-    int y1 = Location::getY(loc, board.x_size);
+-    int dy = y1 - y0;
+-    int dx = x1 - x0;
+-    if(dx != 0 && dy != 0)
+-      return false;
+-
+-    bool allowJumpSelfRat = rules.scoringRule == Rules::SCORING_2 || rules.scoringRule == Rules::SCORING_3;
+-
+-    if(dx * dx + dy * dy != 1 && !((p0 == C_LION || p0 == C_TIGER) && board.maybeCrossRiver(chosenMove, loc, allowJumpSelfRat?pla:C_EMPTY)))
+-      return false;
+-    if(loc == getHomeLoc(pla))
+-      return false;
+-
+-    bool inTrap = isInTrap(loc, pla);  // my trap, can eat opponent's any piece
+-    bool inRiver = isInRiver(loc);
+-
+-    bool allowLandRiverRatEat =
+-      rules.scoringRule == Rules::SCORING_1 ||
+-      rules.scoringRule == Rules::SCORING_3;  // whether allow rat on land and rat in river eat each other
+-
+-
+-    if(inRiver && p0 != C_RAT) {
+-      return false;  // other pieces cannot move into river
+-    }
+-    else if(inRiver && !allowLandRiverRatEat)
+-    {
+-      if(p1 != C_EMPTY && !isInRiver(chosenMove))
+-        return false; //cannot eat opponent's rat in river
+-    }
++    if(p1 != C_EMPTY && !GameLogic::isInRiver(chosenMove))
++      return false; //cannot eat opponent's rat in river
++  }
+ 
+-    if(p0 == C_RAT && p1 != C_EMPTY && isInRiver(chosenMove) && !inRiver) {
+-      if(!(allowLandRiverRatEat && p1 == C_RAT)) //maybe rat in river can eat rat on land
+-        return false;  // rat in river cannot eat piece on land
+-    }
++  if(p0 == C_RAT && p1 != C_EMPTY && GameLogic::isInRiver(chosenMove) && !inRiver) {
++    if(!(allowLandRiverRatEat && p1 == C_RAT)) //maybe rat in river can eat rat on land
++      return false;  // rat in river cannot eat piece on land
++  }
+ 
+-    if(p1 == C_EMPTY) {
+-      return true;  // can move to empty space
+-    }
+-    if(inTrap) {
+-      return true;  // can eat any piece in my trap
+-    }
+-    if(p0 == C_RAT && p1 == C_ELEPHANT) {
+-      return true;  // rat can eat elephant
++  if(p1 == C_EMPTY) {
++    return true;  // can move to empty space
++  }
++  if(inTrap) {
++    return true;  // can eat any piece in my trap
++  }
++  if(rules.loopRule == Rules::LOOPRULE_LIXIANGQI && GameLogic::isInTrap(chosenMove, getOpp(pla)))
++    return false;
++  if(p0 == C_RAT && p1 == C_ELEPHANT) {
++    return true;  // rat can eat elephant
++  }
++  if(p0 >= p1 && (p0 != C_ELEPHANT || p1 != C_RAT)) {
++    return true; // can eat smaller piece, but elephant cannot eat rat
++  }
++  return false; // cannot eat bigger piece
++}
++
++static bool hasLegalDestination(const Board& board, const Rules& rules, Player pla, Loc from) {
++  const int x = Location::getX(from, board.x_size);
++  const int y = Location::getY(from, board.x_size);
++  const Color piece = getPieceType(board.colors[from]);
++  const bool canJump = piece == C_LION || piece == C_TIGER;
++  const int directions[][2] = {{1,0}, {-1,0}, {0,1}, {0,-1}};
++  for(const auto& direction : directions) {
++    int destX = x + direction[0];
++    int destY = y + direction[1];
++    if(destX < 0 || destX >= board.x_size || destY < 0 || destY >= board.y_size)
++      continue;
++    Loc dest = Location::getLoc(destX, destY, board.x_size);
++    if(canJump && GameLogic::isInRiver(dest)) {
++      // The two rivers are two files wide and three ranks long.
++      const int distance = direction[0] != 0 ? 2 : 3;
++      destX += direction[0] * distance;
++      destY += direction[1] * distance;
++      dest = Location::getLoc(destX, destY, board.x_size);
+     }
+-    if(p0 >= p1 && (p0 != C_ELEPHANT || p1 != C_RAT)) {
+-      return true; // can eat smaller piece, but elephant cannot eat rat
++    if(isLegalDestination(board, rules, pla, from, dest))
++      return true;
++  }
++  return false;
++}
++
++bool GameLogic::isLegal(const Board& board, const Rules& rules, Player pla, Loc loc) {
++  if(pla != board.nextPla)
++    return false;
++  const bool lixiangqi = rules.loopRule == Rules::LOOPRULE_LIXIANGQI;
++  if(loc == Board::PASS_LOC)
++    return !lixiangqi;
++  if(!board.isOnBoard(loc))
++    return false;
++  if(board.stage == 0)
++    return getPiecePla(board.colors[loc]) == pla && (!lixiangqi || hasLegalDestination(board, rules, pla, loc));
++  return isLegalDestination(board, rules, pla, board.midLocs[0], loc);
++}
++
++Color GameLogic::lixiangqiResult(const Board& board, const BoardHistory& hist) {
++  if(board.stage != 0)
++    return C_WALL;
++  const Player next = board.nextPla;
++  const Player previous = getOpp(next);
++  if(getPiecePla(board.colors[getHomeLoc(next)]) == previous)
++    return previous;
++  bool canMove = false;
++  for(int y = 0; y < board.y_size && !canMove; y++) {
++    for(int x = 0; x < board.x_size && !canMove; x++) {
++      const Loc loc = Location::getLoc(x, y, board.x_size);
++      canMove = getPiecePla(board.colors[loc]) == next && hasLegalDestination(board, hist.rules, next, loc);
+     }
+-    return false; // cannot eat bigger piece
++  }
++  if(!canMove)
++    return previous;
++  if(board.movenumslc >= hist.rules.maxmovesNoCapture)
++    return C_EMPTY;
+ 
++  // Captures permanently change material, so only the interval since the last capture can repeat.
++  const Hash128 current = board.getSitHashNoStage(next);
++  const int last = (int)hist.hashHistory.size() - 1;
++  const int earliest = std::max(0, last - board.movenumslc);
++  int occurrences = 1;
++  for(int index = last - 2; index >= earliest; index -= 2) {
++    if(hist.hashHistory[index] == current && ++occurrences == 3)
++      return C_EMPTY;
+   }
+-  ASSERT_UNREACHABLE;
+-  return false;
++  return C_WALL;
+ }
+ 
+ GameLogic::MovePriority GameLogic::getMovePriorityAssumeLegal(const Board& board, const BoardHistory& hist, Player pla, Loc loc) {
+@@ -230,6 +280,8 @@ Color GameLogic::checkWinnerAfterPlayed(
+   const BoardHistory& hist,
+   Player pla,
+   Loc loc) {
++  if(hist.rules.loopRule == Rules::LOOPRULE_LIXIANGQI)
++    return lixiangqiResult(board, hist);
+   if(loc == Board::PASS_LOC)
+     return getOpp(pla);  //pass is not allowed
+   
+diff --git a/cpp/game/gamelogic.h b/cpp/game/gamelogic.h
+index abac715..00a2a15 100644
+--- a/cpp/game/gamelogic.h
++++ b/cpp/game/gamelogic.h
+@@ -35,6 +35,8 @@ namespace GameLogic {
+   MovePriority getMovePriority(const Board& board, const BoardHistory& hist, Player pla, Loc loc);
+ 
+   //C_EMPTY = draw, C_WALL = not finished 
++  Color lixiangqiResult(const Board& board, const BoardHistory& hist);
++
+   Color checkWinnerAfterPlayed(const Board& board, const BoardHistory& hist, Player pla, Loc loc);
+ 
+ 
+diff --git a/cpp/game/lixiangqitest.cpp b/cpp/game/lixiangqitest.cpp
+new file mode 100644
+index 0000000..271176e
+--- /dev/null
++++ b/cpp/game/lixiangqitest.cpp
+@@ -0,0 +1,131 @@
++#include "gamelogic.h"
++#include "boardhistory.h"
++
++#include <iostream>
++#include <stdexcept>
++
++namespace {
++Loc square(char file, int rank) {
++  // KataGomo counts rows from the top of the board.
++  return Location::getLoc(file - 'a', 9 - rank, Board::DEFAULT_LEN_X);
++}
++
++void require(bool condition, const char* message) {
++  if(!condition)
++    throw std::runtime_error(message);
++}
++
++Board diagram(std::initializer_list<const char*> red, std::initializer_list<const char*> black) {
++  Board board;
++  for(int rank = 1; rank <= 9; rank++)
++    for(char file = 'a'; file <= 'g'; file++)
++      board.setStone(square(file, rank), C_EMPTY);
++  auto place = [&](const char* piece, Player player) {
++    const Color type = (Color)(std::string(" RCDWPTLE").find(piece[0]));
++    board.setStone(square(piece[1], piece[2] - '0'), getPiece(player, type));
++  };
++  for(const char* piece : red) place(piece, P_BLACK);
++  for(const char* piece : black) place(piece, P_WHITE);
++  return board;
++}
++
++bool canPlay(Board board, const Rules& rules, const char* action) {
++  const Player player = board.nextPla;
++  const Loc from = square(action[0], action[1] - '0');
++  if(!board.isLegal(from, player, rules))
++    return false;
++  board.playMoveAssumeLegal(from, player);
++  return board.isLegal(square(action[2], action[3] - '0'), player, rules);
++}
++
++void play(Board& board, BoardHistory& history, const char* action) {
++  const Player player = board.nextPla;
++  require(!history.isGameFinished, "Game ended before expected move");
++  require(history.makeBoardMoveTolerant(board, square(action[0], action[1] - '0'), player), "Illegal origin");
++  require(!history.isGameFinished, "Game ended at the origin selection");
++  require(history.makeBoardMoveTolerant(board, square(action[2], action[3] - '0'), player), "Illegal destination");
++}
++
++int perft(const Board& board, const BoardHistory& history, int depth) {
++  if(depth == 0)
++    return 1;
++  if(history.isGameFinished)
++    return 0;
++  int count = 0;
++  const Player player = board.nextPla;
++  for(int y = 0; y < board.y_size; y++) {
++    for(int x = 0; x < board.x_size; x++) {
++      Loc loc = Location::getLoc(x, y, board.x_size);
++      if(history.isLegal(board, loc, player)) {
++        Board next = board;
++        BoardHistory nextHistory = history;
++        nextHistory.makeBoardMoveAssumeLegal(next, loc, player);
++        count += perft(next, nextHistory, depth - (next.stage == 0 ? 1 : 0));
++      }
++    }
++  }
++  return count;
++}
++} // namespace
++
++int runLiXiangQiRulesTest() {
++  Board::initHash();
++  Rules rules;
++  rules.loopRule = Rules::parseLoopRule("LIXIANGQI");
++  rules.maxmovesNoCapture = 100;
++  Board board;
++  require(board.colors[square('a', 1)] == getPiece(P_BLACK, C_TIGER), "Red starts with tiger on a1");
++  require(board.colors[square('g', 9)] == getPiece(P_WHITE, C_TIGER), "Black starts with tiger on g9");
++  BoardHistory history(board, P_BLACK, rules);
++  require(perft(board, history, 1) == 24, "Opening perft at depth 1");
++  require(perft(board, history, 2) == 576, "Opening perft at depth 2");
++  require(perft(board, history, 3) == 12240, "Opening perft at depth 3");
++  require(!history.isLegal(board, Board::PASS_LOC, P_BLACK), "Pass is illegal");
++
++  require(canPlay(diagram({"Ta4"}, {"Ea8"}), rules, "a4d4"), "Tiger side leap");
++  require(canPlay(diagram({"Tc3"}, {"Ea8"}), rules, "c3c7"), "Tiger lengthwise leap");
++  require(!canPlay(diagram({"La4", "Rb4"}, {"Ea8"}), rules, "a4d4"), "Friendly rat blocks leap");
++  require(!canPlay(diagram({"La4"}, {"Rc4", "Ea8"}), rules, "a4d4"), "Enemy rat blocks leap");
++  require(!canPlay(diagram({"Ra4"}, {"Rb4"}), rules, "a4b4"), "Rat cannot capture across bank");
++  require(canPlay(diagram({"Rb4"}, {"Rc4"}), rules, "b4c4"), "Rat captures in water");
++  require(!canPlay(diagram({"Ea3"}, {"Ra4"}), rules, "a3a4"), "Elephant cannot take rat outside trap");
++  require(canPlay(diagram({"Ec2"}, {"Rc1"}), rules, "c2c1"), "Any enemy in own trap is capturable");
++  require(!canPlay(diagram({"Ed8"}, {"Cd7"}), rules, "d8d7"), "Animal in enemy trap cannot capture");
++  require(!canPlay(diagram({"Cc1"}, {"Ra7"}), rules, "c1d1"), "Own den is prohibited");
++
++  board = diagram({"Ra3"}, {"Ea4"});
++  history.clear(board, P_BLACK, rules);
++  play(board, history, "a3a4");
++  require(history.isGameFinished && history.winner == P_BLACK, "Last capture wins");
++
++  board = diagram({"Da9"}, {"Wa8", "Tb9"});
++  history.clear(board, P_BLACK, rules);
++  require(history.isGameFinished && history.winner == P_WHITE, "Immobilization loses");
++
++  board = diagram({"Ra3"}, {"Eg7"});
++  history.clear(board, P_BLACK, rules);
++  const char* loop[] = {"a3a2", "g7g8", "a2a3", "g8g7"};
++  for(const char* action : loop) play(board, history, action);
++  require(!history.isGameFinished, "Twofold repetition is playable");
++  for(const char* action : loop) play(board, history, action);
++  require(history.isGameFinished && history.winner == C_EMPTY, "Third occurrence including the initial position draws");
++
++  auto quiet99 = [](Board& position) {
++    position.movenumslc = 99;
++    position.pos_hash ^= Board::ZOBRIST_MOVENUMSLC_HASH[99];
++  };
++  board = diagram({"Ra3"}, {"Eg7"});
++  quiet99(board);
++  history.clear(board, P_BLACK, rules);
++  play(board, history, "a3a2");
++  require(history.isGameFinished && history.winner == C_EMPTY, "100 quiet plies draw");
++
++  board = diagram({"Cd8"}, {"Ra7"});
++  quiet99(board);
++  history.clear(board, P_BLACK, rules);
++  play(board, history, "d8d9");
++  require(history.isGameFinished && history.winner == P_BLACK, "Den win takes precedence over quiet limit");
++
++  std::cout << "LiXiangQi Jungle rules passed (opening perft 24 / 576 / 12240, moves and adjudication)\n";
++  return 0;
++}
+diff --git a/cpp/game/rules.cpp b/cpp/game/rules.cpp
+index 575a083..466445a 100644
+--- a/cpp/game/rules.cpp
++++ b/cpp/game/rules.cpp
+@@ -61,7 +61,7 @@ set<string> Rules::drawJudgeRuleStrings() {
+   return {"DRAW", "COUNT", "WEIGHT"};
+ }
+ set<string> Rules::loopRuleStrings() {
+-  return {"SEVENTHREE", "NONE", "REPEATEND", "TWOONE", "FIVETWO"};
++  return {"SEVENTHREE", "NONE", "REPEATEND", "TWOONE", "FIVETWO", "LIXIANGQI"};
+ }
+ 
+ int Rules::parseScoringRule(const string& s) {
+@@ -93,6 +93,8 @@ int Rules::parseLoopRule(const string& s) {
+     return Rules::LOOPRULE_TWOONE;
+   else if(s == "FIVETWO")
+     return Rules::LOOPRULE_FIVETWO;
++  else if(s == "LIXIANGQI")
++    return Rules::LOOPRULE_LIXIANGQI;
+   else
+     throw IOError("Rules::parseLoopRule: Invalid loop rule: " + s);
+ }
+@@ -124,6 +126,8 @@ string Rules::writeLoopRule(int s) {
+     return string("TWOONE");
+   else if(s == Rules::LOOPRULE_FIVETWO)
+     return string("FIVETWO");
++  else if(s == Rules::LOOPRULE_LIXIANGQI)
++    return string("LIXIANGQI");
+   return string("UNKNOWN");
+ }
+ 
+@@ -252,10 +256,11 @@ const Hash128 Rules::ZOBRIST_DRAWJUDGE_RULE_HASH[3] = {
+   Hash128(0x42538d2b7a724859ULL, 0xac9dce2669396872ULL),
+   Hash128(0x257b357c21b7c14fULL, 0xdbccc53a2414774eULL),
+ };
+-const Hash128 Rules::ZOBRIST_LOOP_RULE_HASH[5] = {
++const Hash128 Rules::ZOBRIST_LOOP_RULE_HASH[6] = {
+   Hash128(0xddd9e1c6b4eecad0ULL, 0x49911f32fde2515cULL),
+   Hash128(0x917216937019380fULL, 0x4328256c63c38009ULL),
+   Hash128(0x8eeba425912578c6ULL, 0x5f90ed484bbed9f6ULL),
+   Hash128(0x36b3181e2c80827aULL, 0x9dea39dd07f2e3a4ULL),
+-  Hash128(0x6f5760cc1821d9c7ULL, 0xfb526960cbdaa6c1ULL)
++  Hash128(0x6f5760cc1821d9c7ULL, 0xfb526960cbdaa6c1ULL),
++  Hash128(0x909eacc2c11b1e99ULL, 0x508765a087fcc7eaULL)
+ };
+diff --git a/cpp/game/rules.h b/cpp/game/rules.h
+index 8f585ed..8958036 100644
+--- a/cpp/game/rules.h
++++ b/cpp/game/rules.h
+@@ -27,6 +27,7 @@ struct Rules {
+   static const int LOOPRULE_REPEATEND = 2; //检查8回合内的重复，若某一步甲方走完之后（局面A）与先前某回合（局面B）一致，则检查B的前一步甲方走的棋子是否与A的前一步甲方的棋子相同。若相同则乙胜，否则甲胜。
+   static const int LOOPRULE_TWOONE = 3; //7-3违例改成2-1违例
+   static const int LOOPRULE_FIVETWO = 4; //5-2违例
++  static const int LOOPRULE_LIXIANGQI = 5; // LiXiangQi Jungle Chess
+   int loopRule;
+ 
+   int maxmoves;//draw if these many moves
+@@ -74,7 +75,7 @@ struct Rules {
+ 
+   static const Hash128 ZOBRIST_SCORING_RULE_HASH[5];
+   static const Hash128 ZOBRIST_DRAWJUDGE_RULE_HASH[3];
+-  static const Hash128 ZOBRIST_LOOP_RULE_HASH[5];
++  static const Hash128 ZOBRIST_LOOP_RULE_HASH[6];
+   
+ 
+ };
+diff --git a/cpp/main.cpp b/cpp/main.cpp
+index 2fd7b88..92e36dc 100644
+--- a/cpp/main.cpp
++++ b/cpp/main.cpp
+@@ -52,6 +52,8 @@ testgpuerror : Print the average error of the neural net between current config
+ )%%" << endl;
+ }
+ 
++int runLiXiangQiRulesTest();
++
+ static int handleSubcommand(const string& subcommand, const vector<string>& args) {
+   vector<string> subArgs(args.begin()+1,args.end());
+   if(subcommand == "analysis")
+@@ -74,6 +76,8 @@ static int handleSubcommand(const string& subcommand, const vector<string>& args
+     return MainCmds::match(subArgs);
+   else if(subcommand == "matchauto")
+     return MainCmds::matchauto(subArgs);
++  else if(subcommand == "lixiangqi-rules-test")
++    return runLiXiangQiRulesTest();
+   else if(subcommand == "selfplay")
+     return MainCmds::selfplay(subArgs);
+   else if(subcommand == "testgpuerror")
+diff --git a/cpp/neuralnet/nneval.cpp b/cpp/neuralnet/nneval.cpp
+index 367d6b8..98ea318 100644
+--- a/cpp/neuralnet/nneval.cpp
++++ b/cpp/neuralnet/nneval.cpp
+@@ -720,7 +720,8 @@ void NNEvaluator::evaluate(
+         isLegal[i] = false;
+       }
+       isLegal[NNPos::locToPos(resultsBeforeNN.myOnlyLoc, xSize, nnXLen, nnYLen)] = true;
+-      isLegal[NNPos::locToPos(Board::PASS_LOC, xSize, nnXLen, nnYLen)] = true;
++      if(history.isLegal(board, Board::PASS_LOC, nextPlayer))
++        isLegal[NNPos::locToPos(Board::PASS_LOC, xSize, nnXLen, nnYLen)] = true;
+     }
+ 
+     for(int i = 0; i<policySize; i++) {
+diff --git a/cpp/neuralnet/nninputs.cpp b/cpp/neuralnet/nninputs.cpp
+index a62f7a9..96e92d8 100644
+--- a/cpp/neuralnet/nninputs.cpp
++++ b/cpp/neuralnet/nninputs.cpp
+@@ -547,7 +547,7 @@ void NNInputs::fillRowV7(
+   }
+   // 22~35  "7-3 rule" history
+   int rule73length=hist.rules.loopRule==Rules::LOOPRULE_SEVENTHREE?7:
+-    hist.rules.loopRule==Rules::LOOPRULE_NONE?0:
++    (hist.rules.loopRule==Rules::LOOPRULE_NONE || hist.rules.loopRule==Rules::LOOPRULE_LIXIANGQI)?0:
+     hist.rules.loopRule==Rules::LOOPRULE_REPEATEND?7:
+     hist.rules.loopRule==Rules::LOOPRULE_TWOONE?2:
+     hist.rules.loopRule==Rules::LOOPRULE_FIVETWO?5:
+@@ -639,7 +639,7 @@ void NNInputs::fillRowV7(
+   //loop rule
+   if(hist.rules.loopRule == Rules::LOOPRULE_SEVENTHREE) {
+   }
+-  else if(hist.rules.loopRule == Rules::LOOPRULE_NONE) {
++  else if(hist.rules.loopRule == Rules::LOOPRULE_NONE || hist.rules.loopRule == Rules::LOOPRULE_LIXIANGQI) {
+     //rowGlobal[28] = 1.0;
+   }
+   else if(hist.rules.loopRule == Rules::LOOPRULE_REPEATEND) {
+@@ -777,7 +777,7 @@ void NNInputs::fillRowV201(
+   }
+   // 22~35  "7-3 rule" history
+   int rule73length=hist.rules.loopRule==Rules::LOOPRULE_SEVENTHREE?7:
+-    hist.rules.loopRule==Rules::LOOPRULE_NONE?0:
++    (hist.rules.loopRule==Rules::LOOPRULE_NONE || hist.rules.loopRule==Rules::LOOPRULE_LIXIANGQI)?0:
+     hist.rules.loopRule==Rules::LOOPRULE_REPEATEND?7:
+     hist.rules.loopRule==Rules::LOOPRULE_TWOONE?2:
+     hist.rules.loopRule==Rules::LOOPRULE_FIVETWO?5:
+@@ -859,7 +859,7 @@ void NNInputs::fillRowV201(
+ 
+   // loop rule
+   if(hist.rules.loopRule == Rules::LOOPRULE_SEVENTHREE) {
+-  } else if(hist.rules.loopRule == Rules::LOOPRULE_NONE) {
++  } else if(hist.rules.loopRule == Rules::LOOPRULE_NONE || hist.rules.loopRule == Rules::LOOPRULE_LIXIANGQI) {
+     rowGlobal[28] = 1.0;
+   } else if(hist.rules.loopRule == Rules::LOOPRULE_REPEATEND) {
+     rowGlobal[29] = 1.0;
+diff --git a/cpp/program/play.cpp b/cpp/program/play.cpp
+index 1b3e880..dc46074 100644
+--- a/cpp/program/play.cpp
++++ b/cpp/program/play.cpp
+@@ -382,8 +382,12 @@ void GameInitializer::createGameSharedUnsynchronized(
+     int xSize = Board::DEFAULT_LEN_X;
+     int ySize = Board::DEFAULT_LEN_Y;
+ 
+-    //randomize maxmove rules
+-    {
++    // LiXiangQi has no total move limit and draws after 100 completed plies without a capture.
++    if(rules.loopRule == Rules::LOOPRULE_LIXIANGQI) {
++      rules.maxmoves = 0;
++      rules.maxmovesNoCapture = 100;
++    }
++    else {
+       int maxmoves = rand.nextExponential() * 80 + 180 - rand.nextExponential() * 30; //mean 230
+       if(maxmoves > 700)
+         maxmoves = 700;
+diff --git a/scripts/animalchess3/trainsgd/load_model.py b/scripts/animalchess3/trainsgd/load_model.py
+index 6b2acbf..1e991a3 100644
+--- a/scripts/animalchess3/trainsgd/load_model.py
++++ b/scripts/animalchess3/trainsgd/load_model.py
+@@ -34,7 +34,7 @@ def load_swa_model_state_dict(state_dict):
+ 
+ 
+ def load_model(checkpoint_file, use_swa, device, pos_len=19, verbose=False):
+-  state_dict = torch.load(checkpoint_file,map_location="cpu")
++  state_dict = torch.load(checkpoint_file, map_location="cpu", weights_only=False)
+ 
+   if "config" in state_dict:
+     model_config = state_dict["config"]
+diff --git a/scripts/animalchess3/trainsgd/train.py b/scripts/animalchess3/trainsgd/train.py
+index 71f948a..c72da44 100644
+--- a/scripts/animalchess3/trainsgd/train.py
++++ b/scripts/animalchess3/trainsgd/train.py
+@@ -369,7 +369,7 @@ def main(rank: int, world_size: int, args, multi_gpu_device_ids, readpipes, writ
+ 
+       if initial_checkpoint is not None:
+         if os.path.exists(initial_checkpoint):
+-          logging.info("Using initial checkpoint: {initial_checkpoint}")
++          logging.info(f"Using initial checkpoint: {initial_checkpoint}")
+           path_to_load_from = initial_checkpoint
+         else:
+           raise Exception("No preexisting checkpoint found, initial checkpoint provided is invalid: {initial_checkpoint}")
+@@ -412,7 +412,7 @@ def main(rank: int, world_size: int, args, multi_gpu_device_ids, readpipes, writ
+ 
+       return (model_config, ddp_model, raw_model, swa_model, optimizer, metrics_obj, running_metrics, train_state)
+     else:
+-      state_dict = torch.load(path_to_load_from, map_location=device)
++      state_dict = torch.load(path_to_load_from, map_location=device, weights_only=False)
+       model_config = state_dict["config"] if "config" in state_dict else modelconfigs.config_of_name[model_kind]
+       logging.info(str(model_config))
+       raw_model = Model(model_config,pos_len)

@@ -199,6 +199,43 @@ final private class RoundAsyncActor(
         )
         .recover(errorHandler("human play"))
 
+    case p: RoundBus.JanggiFormation =>
+      val result = proxy.withPov(p.playerId):
+        case Some(pov)
+            if pov.game.hasCorrespondenceClock && pov.game.janggiSetupColor.contains(pov.color) &&
+              pov.game.outoftime(withGrace = true) =>
+          finisher
+            .outOfTime(pov.game)
+            .map: events =>
+              publish(events)
+              throw ClientError("The formation deadline has passed")
+        case Some(pov) if pov.game.playable && !pov.player.isAi =>
+          val side =
+            if pov.color.white then lila.xiangqi.Xiangqi.Side.Red else lila.xiangqi.Xiangqi.Side.Black
+          lila.xiangqi.JanggiRules.formation(pov.game.xiangqi, side, p.choice) match
+            case Left(error) => fufail(ClientError(error))
+            case Right(setup) =>
+              val ready =
+                if pov.opponent.isAi then lila.xiangqi.JanggiRules.botFormation(setup, !side) else setup
+              val next = pov.game.copy(xiangqi = ready, movedAt = nowInstant)
+              proxy
+                .save(Progress(pov.game, next, Nil))
+                .flatMap(_ => proxy.flushProgress())
+                .map: _ =>
+                  publish(List(Event.Reload))
+                  val participants = next.userIds.toSet
+                  if participants.nonEmpty then
+                    lila.common.Bus.pub(
+                      lila.core.socket.SendTos(participants, makeMessage("reload_now_playing"))
+                    )
+                  aiTurns.observe(next)
+                  next.firstMoveDeadlineMillis.foreach: deadline =>
+                    summon[Scheduler]
+                      .scheduleOnce((deadline - nowMillis).atLeast(0L).millis)(this ! NoStart(deadline))
+        case _ => fufail(ClientError("Janggi setup is unavailable"))
+      p.reply.completeWith(result)
+      result.recover(errorHandler("Janggi formation"))
+
     case p: RoundBus.BanqiComputerPlay =>
       handleMove(p.playerId, Some(p.promise)): owner =>
         if owner.game.isBanqi && owner.opponent.isAi && !owner.player.isAi && !owner.game.ranked &&
@@ -303,7 +340,7 @@ final private class RoundAsyncActor(
     // flags a specific player, possibly without grace if self
     case ClientFlag(color, from) =>
       handle: game =>
-        (game.turnColor == color).so:
+        (game.clockColor == color).so:
           val toSelf = from.has(game.player(color).id)
           game.outoftime(withGrace = !toSelf).so(finisher.outOfTime(game))
 
@@ -348,9 +385,7 @@ final private class RoundAsyncActor(
           events
 
     case lila.game.actorApi.NotifyRematch(_, newGame) =>
-      fuccess:
-        publish:
-          rematcher.redirectEvents(newGame)
+      handle(previous => fuccess(Rematcher.redirectEvents(previous, newGame)))
 
     case Moretime(playerId, duration, force) =>
       handle(playerId): pov =>

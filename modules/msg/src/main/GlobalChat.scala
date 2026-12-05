@@ -40,7 +40,7 @@ final class GlobalChat(
   private val store = MsgStore(colls.msg, colls.thread)
   private def fail[A](code: String): Fu[A] = fufail(MsgActionError(code))
   private def page(filter: Bdoc, size: Int, fields: Option[Bdoc] = None) =
-    colls.globalIndex >> colls.msg
+    colls.timelineIndex >> colls.msg
       .find(selector ++ filter, fields)
       .sort($doc("date" -> -1, "_id" -> -1))
       .cursor[Msg]()
@@ -49,7 +49,10 @@ final class GlobalChat(
   private case class Latest(contact: JsObject, body: String, etag: String)
   private val latest = cacheApi.unit[Latest]("msg.global.latest"):
     _.expireAfterWrite(10.seconds).buildAsyncFuture: _ =>
-      page($doc("deletedAt".$exists(false)), 12, Some($doc("history" -> 0))).map: rows =>
+      for
+        rows <- page($doc("deletedAt".$exists(false)), 12, Some($doc("history" -> 0)))
+        layout <- json.attachmentLayouts(rows)
+      yield
         val last = rows.headOption.fold(Msg.Last("", UserId.lichess, millisToInstant(1), true))(
           _.asLast.copy(read = true)
         )
@@ -64,11 +67,13 @@ final class GlobalChat(
                 "id" -> m.id,
                 "date" -> m.date,
                 "attachments" -> m.attachments,
+                "attachmentLayout" -> layout(m),
                 "welcomeUser" -> m.welcomeUser,
                 "reactions" -> m.reactions.groupMapReduce(_.emoji)(_ => 1)(_ + _),
                 "pollCounts" -> m.card
                   .flatMap(_.poll)
                   .map(p => p.options.indices.map(i => p.votes.count(_.choices.contains(i)))),
+                "pollVoters" -> m.card.flatMap(_.poll).map(_.votes.size),
                 "card" -> m.card.map(c => c.copy(poll = c.poll.map(_.copy(votes = Nil))))
               )
             )
@@ -95,24 +100,30 @@ final class GlobalChat(
         )
       funit
 
-  def conversation(before: Option[Long], canModerate: Boolean, compact: Boolean)(using me: Me): Fu[JsObject] =
+  def conversation(before: Option[InboxCursor], canModerate: Boolean, compact: Boolean)(using
+      me: Me
+  ): Fu[JsObject] =
     if me.kid.yes then fail("notFound")
     else
       watch
+      val size = if compact then 12 else 100
       for
-        rows <- page(before.so(t => $doc("date".$lt(millisToInstant(t)))), if compact then 12 else 100)
+        batch <- page(before.so(_.filter("date")), size + 1)
+        rows = batch.take(size)
         pins <- colls.pinnedIndex >> colls.msg
           .find(selector ++ $doc("pinnedAt".$exists(true), "deletedAt".$exists(false)))
           .sort($sort.desc("pinnedAt"))
           .cursor[Msg]()
           .list(3)
+        render <- json.timeline(rows ++ pins)
       yield Json.obj(
         "user" -> identity,
-        "msgs" -> rows.map(json.renderMsg),
+        "msgs" -> rows.map(render),
+        "next" -> InboxCursor.next(rows, batch.size > rows.size).map(_.json),
         "postable" -> canPost,
         "canModerate" -> canModerate,
         "relations" -> Json.obj(),
-        "pinned" -> pins.map(json.renderMsg)
+        "pinned" -> pins.map(render)
       )
 
   private[msg] def matching(filter: Bdoc)(using me: Me) =
@@ -130,13 +141,13 @@ final class GlobalChat(
     else if MsgGroups.mentions(body).size > 16 then fail("invalid")
     else Msg.make(body.trim, me, nowInstant, handles, hasBoard).fold(fail[Msg]("invalid"))(fuccess)
 
-  private def changed(m: Msg, kind: String): Unit =
+  private def changed(m: Msg, kind: String, rendered: JsObject): Unit =
     latest.invalidate({})
     Bus.pub(
       SendTos(
         readers.keys.toSet + m.user,
         "msgChanged",
-        Json.obj("user" -> id, "kind" -> kind, "msg" -> json.renderMsg(m))
+        Json.obj("user" -> id, "kind" -> kind, "msg" -> rendered)
       )
     )
 
@@ -151,7 +162,7 @@ final class GlobalChat(
       )
       colls.msg.insert
         .one(writeMsg(message, MsgThread.Id(id)))
-        .map(_ => changed(message, "new"))
+        .map(_ => changed(message, "new", json.renderMsg(message)))
         .recover(lila.db.recoverDuplicateKey(_ => ()))
 
   def mediaAllowed(using me: Me): Boolean = canPost && !me.marks.alt
@@ -226,9 +237,10 @@ final class GlobalChat(
                   _ <- attachments.prepare(me, s"msg/$id", mid, 0, handles, transaction = Some(tx))
                   _ <- msgs.insert.one(doc)
                 yield ()
+          rendered <- json.timelineMsg(m)
         yield
           awaitingNotification.put(m.id)
-          changed(m, "new")
+          changed(m, "new", rendered)
           shutupApi.publicText(me, m.text, PublicSource.GlobalChat)
           summon[Scheduler].scheduleOnce(5.seconds) {
             colls.msg
@@ -341,6 +353,7 @@ final class GlobalChat(
           else persist(store)
         _ <- (action == "pin" && value == "true").so(trimPins())
         _ <- Set("edit", "deleteEveryone", "remove")(action).so(notifyApi.removeMessage(id, mid))
+        rendered <- json.timelineMsg(saved)
       yield
         if action == "remove" then
           latest.invalidate({})
@@ -351,9 +364,28 @@ final class GlobalChat(
               Json.obj("user" -> id, "id" -> mid)
             )
           )
-        else changed(saved, "update")
+        else changed(saved, "update", rendered)
         if action == "edit" then shutupApi.publicText(me, saved.text, PublicSource.GlobalChat)
         saved
+
+  def removeByAuthor(author: UserId): Funit =
+    val authored = selector ++ $doc("user" -> author)
+    def batch(): Funit =
+      colls.msg
+        .find(authored, Some($id(true)))
+        .cursor[Bdoc]()
+        .list(100)
+        .flatMap: rows =>
+          val ids = rows.flatMap(_.string("_id"))
+          ids.nonEmpty
+            .so(colls.msg.delete.one(authored ++ $inIds(ids), limit = Some(0)).void)
+            .flatMap: _ =>
+              latest.invalidate({})
+              val audience = readers.keys.toSet + author
+              ids
+                .foreach(mid => Bus.pub(SendTos(audience, "msgRemoved", Json.obj("user" -> id, "id" -> mid))))
+              (rows.size == 100).so(batch())
+    batch()
 
   private def trimPins(): Funit =
     (colls.pinnedIndex >> colls.msg
@@ -368,7 +400,9 @@ final class GlobalChat(
             $unset("pinnedAt") ++ $inc("revision" -> 1)
           )
           .flatMap: result =>
-            (result.nModified > 0).so(colls.msg.byId[Msg](pin.id).map(_.foreach(changed(_, "update"))))
+            (result.nModified > 0).so(
+              colls.msg.byId[Msg](pin.id).flatMap(_.so(m => json.timelineMsg(m).map(changed(m, "update", _))))
+            )
 
   def acknowledge(ids: List[String], read: Boolean)(using me: Me): Fu[JsObject] =
     if me.kid.yes || ids.size > 100 then fail("invalid")

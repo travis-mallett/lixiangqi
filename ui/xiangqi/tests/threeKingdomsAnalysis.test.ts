@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Tree, type Rules } from 'threeKingdoms';
 
+import { MoveTreeView } from 'lib/treeView';
+
 import { bindAnalysisKeyboard } from '../src/analysisKeyboard';
 import {
   loadKingdomTabs,
@@ -15,7 +17,6 @@ import {
   kingdomTreePresentation,
   type KingdomNode,
 } from '../src/analysisThreeKingdomsTree';
-import { AnalysisTreeView } from '../src/analysisTreeView';
 import { analysisVariantPicker } from '../src/analysisVariant';
 import { kingdomVariationFixture, quietKingdomLine } from './threeKingdomsVariationFixture';
 
@@ -55,12 +56,13 @@ test('three columns keep green variations aligned and preserve annotations on de
   source.play(source.current.state.moves[0]);
   source.cursor = 1;
   source.play(alternatives[1]);
-  source.current.comment = 'Green alternative';
+  source.nodes[0].comment = '[%title Starting position]';
+  source.current.comment = '[%title Counterplay] Green alternative';
   source.play(source.current.state.moves[0]);
   source.play(source.current.state.moves[0]);
   const model = new KingdomAnalysisTree(source);
   const mount = document.createElement('div');
-  const view = new AnalysisTreeView<KingdomNode>({
+  const view = new MoveTreeView<KingdomNode>({
     element: mount,
     tree: () => model,
     activePath: () => model.pathFor(source.cursor),
@@ -84,6 +86,11 @@ test('three columns keep green variations aligned and preserve annotations on de
       const branch = mount.querySelector('.analysis-column-tree__branch.variation')!;
       assert.equal(branch.getAttribute('aria-label'), '1. Wu alternative');
       assert.doesNotMatch(branch.textContent, /1\. Wu alternative/);
+      assert.equal(
+        mount.querySelector('.xiangqi-analysis__inline-title-text')?.textContent,
+        'Starting position',
+      );
+      assert.equal(branch.querySelector('.xiangqi-analysis__inline-title-text')?.textContent, 'Counterplay');
       assert.match(branch.textContent, /Green alternative/);
       assert.equal(branch.querySelector<HTMLElement>('.green-move')!.style.gridColumn, '3');
       assert.equal(branch.querySelector<HTMLElement>('.red-move')!.parentElement!.dataset.round, '2');
@@ -102,7 +109,7 @@ test('long and nested variations retain every move, round, comment and collapse 
   for (let depth = 0; depth < 6; depth++) deep = quietKingdomLine(source, deep, 3, depth + 24)[0];
   const model = new KingdomAnalysisTree(source);
   const mount = document.createElement('div');
-  const view = new AnalysisTreeView<KingdomNode>({
+  const view = new MoveTreeView<KingdomNode>({
     element: mount,
     tree: () => model,
     activePath: () => model.pathFor(source.cursor),
@@ -223,7 +230,7 @@ test('shared move tree promotes and deletes Three Kingdoms variations without lo
   const mount = document.createElement('div');
   document.body.append(mount);
   const current = new KingdomAnalysisTree(source);
-  const view = new AnalysisTreeView<KingdomNode>({
+  const view = new MoveTreeView<KingdomNode>({
     element: mount,
     tree: () => current,
     activePath: () => current.pathFor(source.cursor),
@@ -324,22 +331,31 @@ test('invalid saved tabs fail without replacing the original data', () => {
   localStorage.clear();
 });
 
-test('the common analysis variant picker includes Three Kingdoms', () => {
+test('the common analysis picker offers main games and the catalogue chooser in every context', () => {
   const panel = document.createElement('aside');
   panel.className = 'xiangqi-analysis-panel';
   document.body.append(panel);
-  (globalThis as any).Option = window.Option;
   let selected: unknown;
-  const select = analysisVariantPicker('xiangqi', variant => {
+  const picker = analysisVariantPicker('xiangqi', variant => {
     selected = variant;
   });
   assert.deepEqual(
-    [...select.options].map(option => option.value),
-    ['xiangqi', 'banqi', 'jieqi', 'minixiangqi', 'manchu', 'threeKingdoms'],
+    [...picker.element.querySelectorAll<HTMLButtonElement>('[data-variant]')]
+      .filter(b => !b.hidden)
+      .map(option => option.dataset.variant),
+    ['xiangqi', 'jieqi', 'banqi', 'minixiangqi'],
   );
-  select.value = 'threeKingdoms';
-  select.dispatchEvent(new window.Event('change'));
-  assert.equal(selected, 'threeKingdoms');
+  picker.element.querySelector<HTMLButtonElement>('[data-variant="jieqi"]')!.click();
+  assert.equal(selected, 'jieqi');
+  for (const variant of ['manchu', 'threeKingdoms'] as const) {
+    const contextual = analysisVariantPicker(variant, () => {});
+    assert.equal(contextual.button.disabled, false);
+    assert.ok(contextual.element.querySelector('.variant-picker__other'));
+    assert.equal(
+      contextual.button.querySelector('[data-icon]')!.getAttribute('data-icon'),
+      variant === 'manchu' ? '旗' : '三',
+    );
+  }
   panel.remove();
 });
 

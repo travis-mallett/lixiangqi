@@ -126,6 +126,7 @@ object concept:
     case Xiangqi.Role.Cannon => TutorIcon.cannon
     case Xiangqi.Role.Soldier => TutorIcon.soldier
     case Xiangqi.Role.Banner => TutorIcon.banner
+    case _ => TutorIcon.targeting
 
   def piece(piece: Xiangqi.Role, unit: TutorUnit = percent) = adhoc(piece.name, pieceIcon(piece), unit)
 

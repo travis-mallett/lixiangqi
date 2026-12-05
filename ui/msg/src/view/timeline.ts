@@ -7,7 +7,6 @@ export function messageTimeline<T extends Pick<Msg, 'user' | 'date'>>(
   messages: T[],
   render: (message: T, first: boolean, last: boolean) => VNode,
 ): VNode[] {
-  if (!messages.length) return [dayLabel(new Date())];
   const timeline: VNode[] = [];
   let group: T[] = [];
   const finishGroup = () => {

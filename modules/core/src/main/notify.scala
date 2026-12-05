@@ -102,3 +102,7 @@ abstract class NotifyApi(val prefColl: reactivemongo.api.bson.collection.BSONCol
   def markRead(to: UserId, selector: BSONDocument): Funit
   def remove(to: UserId, selector: BSONDocument): Funit
   def removeMessage(thread: String, messageId: String): Funit
+  def removeMissingMessageAlerts(
+      user: UserId,
+      messages: reactivemongo.api.bson.collection.BSONCollection
+  ): Funit

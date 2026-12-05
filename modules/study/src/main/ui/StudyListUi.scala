@@ -14,28 +14,51 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
   import helpers.{ *, given }
   import trans.study as trs
 
-  def all(pag: Paginator[WithChaptersAndLiked], order: StudyOrder)(using Context) =
-    page(
+  def all(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using Context) =
+    val listPage = page(
       title = trs.allStudies.txt(),
       active = StudyGroup.all,
       order = order,
       pag = pag,
       searchFilter = "",
-      url = routes.Study.all(_)
+      url = o =>
+        if o == StudyOrder.hot then Call("GET", langHref(routes.Study.allDefault()))
+        else routes.Study.all(o),
+      variant = variant
     )
-      .hrefLangs(lila.ui.LangPath(routes.Study.allDefault()))
+    if order == StudyOrder.hot then
+      listPage.hrefLangs(LangPath(bits.withVariant(routes.Study.allDefault(pag.currentPage), variant)))
+    else
+      listPage.canonical(
+        Url(netBaseUrl.value + bits.withVariant(routes.Study.all(order, pag.currentPage), variant))
+      )
 
-  def byOwner(pag: Paginator[WithChaptersAndLiked], order: StudyOrder, owner: User)(using Context) =
+  def byOwner(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      owner: User,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using Context) =
     page(
       title = trs.studiesCreatedByX.txt(owner.titleUsername),
       active = StudyGroup.byOwner,
       order = order,
       pag = pag,
       searchFilter = s"owner:${owner.username}",
-      url = routes.Study.byOwner(owner.username, _)
+      url = routes.Study.byOwner(owner.username, _),
+      variant = variant
     )
 
-  def mine(pag: Paginator[WithChaptersAndLiked], order: StudyOrder, topics: StudyTopics)(using
+  def mine(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      topics: StudyTopics,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using
       ctx: Context,
       me: Me
   ) =
@@ -46,12 +69,14 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       pag = pag,
       searchFilter = s"owner:${me.username}",
       url = routes.Study.mine(_),
-      topics = topics.some
+      topics = topics.some,
+      variant = variant
     )
 
   def mineLikes(
       pag: Paginator[WithChaptersAndLiked],
-      order: StudyOrder
+      order: StudyOrder,
+      variant: Option[lila.xiangqi.GameVariant] = None
   )(using Context) =
     page(
       title = trs.myFavoriteStudies.txt(),
@@ -59,10 +84,16 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       order = order,
       pag = pag,
       searchFilter = "",
-      url = routes.Study.mineLikes(_)
+      url = routes.Study.mineLikes(_),
+      variant = variant
     )
 
-  def mineMember(pag: Paginator[WithChaptersAndLiked], order: StudyOrder, topics: StudyTopics)(using
+  def mineMember(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      topics: StudyTopics,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using
       ctx: Context,
       me: Me
   ) =
@@ -73,42 +104,66 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       pag = pag,
       searchFilter = s"member:${me.username}",
       url = routes.Study.mineMember(_),
-      topics = topics.some
+      topics = topics.some,
+      variant = variant
     )
 
-  def minePublic(pag: Paginator[WithChaptersAndLiked], order: StudyOrder)(using Context)(using me: Me) =
+  def minePublic(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using Context)(using me: Me) =
     page(
       title = trs.myPublicStudies.txt(),
       active = StudyGroup.minePublic,
       order = order,
       pag = pag,
       searchFilter = s"owner:${me.username}",
-      url = routes.Study.minePublic(_)
+      url = routes.Study.minePublic(_),
+      variant = variant
     )
 
-  def minePrivate(pag: Paginator[WithChaptersAndLiked], order: StudyOrder)(using Context)(using me: Me) =
+  def minePrivate(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using Context)(using me: Me) =
     page(
       title = trs.myPrivateStudies.txt(),
       active = StudyGroup.minePrivate,
       order = order,
       pag = pag,
       searchFilter = s"owner:${me.username}",
-      url = routes.Study.minePrivate(_)
+      url = routes.Study.minePrivate(_),
+      variant = variant
     )
 
-  def search(pag: Paginator[WithChaptersAndLiked], order: StudyOrder, text: String)(using Context) =
+  def search(
+      pag: Paginator[WithChaptersAndLiked],
+      order: StudyOrder,
+      text: String,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  )(using Context) =
+    val baseUrl = routes.Study.search(text, 1, order.some)
     Page(text)
       .css("analyse.study.index")
-      .js(infiniteScrollEsmInit):
+      .js(infiniteScrollEsmInit)
+      .js(Esm("analyse.study.index")):
         main(cls := "page-menu")(
-          menu(StudyGroup.search, Some(order)),
+          menu(StudyGroup.search, Some(order), variant = variant),
           main(cls := "page-menu__content study-index box")(
             div(cls := "box__top")(
-              searchForm(trans.search.search.txt(), text, order),
-              bits.orderSelect(order, StudyGroup.search, url = o => routes.Study.search(text, 1, o.some)),
+              searchForm(trans.search.search.txt(), text, order, variant),
+              bits.variantFilter(variant, baseUrl),
+              bits.orderSelect(
+                order,
+                StudyGroup.search,
+                url = o => routes.Study.search(text, 1, o.some),
+                variant = variant
+              ),
               bits.newForm()
             ),
-            paginate(pag, routes.Study.search(text, 1, order.some))
+            paginate(pag, bits.withVariant(baseUrl, variant))
           )
         )
 
@@ -119,26 +174,30 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       pag: Paginator[WithChaptersAndLiked],
       url: StudyOrder => Call,
       searchFilter: String,
-      topics: Option[StudyTopics] = None
+      topics: Option[StudyTopics] = None,
+      variant: Option[lila.xiangqi.GameVariant]
   )(using Context): Page =
+    val baseUrl = url(order)
     Page(title)
       .css("analyse.study.index")
-      .js(infiniteScrollEsmInit):
+      .js(infiniteScrollEsmInit)
+      .js(Esm("analyse.study.index")):
         main(cls := "page-menu")(
-          menu(active, Some(order), topics.so(_.value)),
+          menu(active, Some(order), topics.so(_.value), variant = variant),
           main(cls := "page-menu__content study-index box")(
             div(cls := "box__top")(
-              searchForm(title, s"$searchFilter${searchFilter.nonEmpty.so(" ")}", order),
-              bits.orderSelect(order, active, url),
+              searchForm(title, s"$searchFilter${searchFilter.nonEmpty.so(" ")}", order, variant),
+              bits.variantFilter(variant, baseUrl),
+              bits.orderSelect(order, active, url, variant),
               bits.newForm()
             ),
             topics.map: ts =>
               div(cls := "box__pad")(topic.topicsList(ts, StudyOrder.mine)),
-            paginate(pag, url(order))
+            paginate(pag, bits.withVariant(baseUrl, variant))
           )
         )
 
-  private def paginate(pager: Paginator[WithChaptersAndLiked], url: Call)(using Context) =
+  private def paginate(pager: Paginator[WithChaptersAndLiked], url: String)(using Context) =
     if pager.currentPageResults.isEmpty then
       div(cls := "nostudies")(
         iconTag(Icon.StudyBoard),
@@ -149,14 +208,15 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
         pager.currentPageResults.map { s =>
           div(cls := "study paginated")(bits.widget(s))
         },
-        pagerNext(pager, np => addQueryParam(url.url, "page", np.toString))
+        pagerNext(pager, np => addQueryParam(url, "page", np.toString))
       )
 
   def menu(
       active: StudyGroup,
       order: Option[StudyOrder],
       topics: List[StudyTopic] = Nil,
-      infoActive: Boolean = false
+      infoActive: Boolean = false,
+      variant: Option[lila.xiangqi.GameVariant] = None
   )(using
       ctx: Context
   ) =
@@ -175,12 +235,18 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
           case _ => group == active)
     ).option("active")
     lila.ui.bits.pageMenuSubnav(
-      a(activeCls(StudyGroup.all), href := routes.Study.all(newOrder(StudyGroup.all)))(trs.allStudies()),
-      ctx.isAuth.option(bits.authLinks(activeCls, newOrder)),
+      a(
+        activeCls(StudyGroup.all),
+        href := bits.withVariant(routes.Study.all(newOrder(StudyGroup.all)), variant)
+      )(trs.allStudies()),
+      ctx.isAuth.option(bits.authLinks(activeCls, newOrder, variant)),
       a(activeCls(StudyGroup.topic(None)), href := routes.Study.topics)(trs.topics()),
       topics.map: topic =>
         val group = StudyGroup.topic(topic.some)
-        a(activeCls(group), href := routes.Study.byTopic(topic.value, newOrder(group)))(
+        a(
+          activeCls(group),
+          href := bits.withVariant(routes.Study.byTopic(topic.value, newOrder(group)), variant)
+        )(
           topic.value
         )
       ,
@@ -192,9 +258,15 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       )(trs.whatAreStudies())
     )
 
-  def searchForm(placeholder: String, value: String, order: StudyOrder) =
+  def searchForm(
+      placeholder: String,
+      value: String,
+      order: StudyOrder,
+      variant: Option[lila.xiangqi.GameVariant] = None
+  ) =
     form(cls := "search", action := routes.Study.search(), method := "get")(
       form3.hidden("order", order.key),
+      variant.map(v => form3.hidden("variant", v.key)),
       input(name := "q", st.placeholder := placeholder, st.value := value, enterkeyhint := "search"),
       submitButton(cls := "button", dataIcon := Icon.Search)
     )
@@ -233,19 +305,23 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
         topic: StudyTopic,
         pag: Paginator[WithChaptersAndLiked],
         order: StudyOrder,
-        myTopics: Option[StudyTopics]
+        myTopics: Option[StudyTopics],
+        variant: Option[lila.xiangqi.GameVariant] = None
     )(using Context) =
       val active = StudyGroup.topic(topic.some)
       val url = (o: StudyOrder) => routes.Study.byTopic(topic.value, o)
+      val baseUrl = url(order)
       Page(topic.value)
         .css("analyse.study.index")
-        .js(infiniteScrollEsmInit):
+        .js(infiniteScrollEsmInit)
+        .js(Esm("analyse.study.index")):
           main(cls := "page-menu")(
-            menu(active, Some(order), myTopics.so(_.value)),
+            menu(active, Some(order), myTopics.so(_.value), variant = variant),
             main(cls := "page-menu__content study-index box")(
               boxTop(
                 h1(topic.value),
-                bits.orderSelect(order, active, url),
+                bits.variantFilter(variant, baseUrl),
+                bits.orderSelect(order, active, url, variant),
                 bits.newForm()
               ),
               myTopics.ifTrue(order == StudyOrder.mine).map { ts =>
@@ -253,6 +329,6 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
                   topicsList(ts, StudyOrder.mine)
                 )
               },
-              paginate(pag, url(order))
+              paginate(pag, bits.withVariant(baseUrl, variant))
             )
           )

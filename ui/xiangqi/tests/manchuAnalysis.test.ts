@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { createXiangqiBoard, xiangqiPosition } from 'lib/board';
+import { analysisEngineConfig } from 'lib/ceval';
 import { PikafishProtocol, engineMoveToUi, type EngineAnalysis } from 'lib/ceval/engines/pikafishProtocol';
-import { MANCHU_START_FEN, manchuEngineFen } from 'lib/game/manchu';
+import { analysisStartFen } from 'lib/game';
+import { fairyEngineFen } from 'lib/game/fairyFen';
+import { MANCHU_START_FEN } from 'lib/game/manchu';
 import type { RulesState } from 'lib/game/xiangqiNotation';
 import { xiangqiPremoveTargets } from 'lib/game/xiangqiPremove';
 import { createMoveTree } from 'lib/tree/native';
 import { renderTreeNotation } from 'lib/tree/notation';
-
-import { analysisEngineConfig } from '../src/analysisEngineConfig';
-import { analysisStartFen } from '../src/analysisVariant';
 
 test('Manchu analysis reset, engine and notation preserve native identity', () => {
   assert.equal(analysisStartFen('manchu'), MANCHU_START_FEN);
@@ -53,7 +53,7 @@ test('Manchu engine sends ordinary FEN with one-based ranks in history, restrict
       result = analysis;
     },
   });
-  assert.ok(commands.includes(`position fen ${manchuEngineFen(MANCHU_START_FEN)} moves a4a5`));
+  assert.ok(commands.includes(`position fen ${fairyEngineFen(MANCHU_START_FEN)} moves a4a5`));
   assert.equal(commands.at(-1), 'go depth 2 searchmoves a10b8');
   protocol.received('info depth 2 score cp 12 nodes 50 time 10 pv a10b8 b3b10');
   protocol.received('bestmove a10b8');

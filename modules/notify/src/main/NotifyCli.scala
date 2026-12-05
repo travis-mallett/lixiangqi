@@ -47,7 +47,7 @@ final private class NotifyCli(api: NotifyApi, userRepo: UserRepo)(using Material
           BSONFields.enabled -> true,
           BSONFields.title -> $doc(
             "$exists" -> true,
-            "$nin" -> List(chess.PlayerTitle.LM, chess.PlayerTitle.BOT)
+            "$nin" -> List(lila.core.AccountTitle.LM, lila.core.AccountTitle.BOT)
           )
         ),
         proj

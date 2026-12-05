@@ -185,7 +185,7 @@ html.wood {
 
   #topnav section:hover > a,
   #topnav section:active > a,
-  #topnav section.active > a {
+  #topnav section:focus-within:not(.dismissed) > a {
     background: var(--wood-paper-low);
     border-color: var(--wood-cinnabar);
     color: var(--wood-ink);
@@ -205,20 +205,6 @@ html.wood {
         background: var(--wood-cinnabar);
         color: var(--c-over);
       }
-    }
-  }
-
-  .site-title-nav__donate {
-    color: var(--wood-amber);
-    text-shadow: none;
-
-    &::before {
-      color: var(--wood-amber);
-    }
-
-    &:hover {
-      background: #ead7b6;
-      color: #794608;
     }
   }
 
@@ -268,7 +254,6 @@ html.wood {
   .mchat,
   .chat__members,
   .lobby__box,
-  .lobby__feed,
   dialog {
     border: 1px solid var(--wood-border);
     background: linear-gradient(145deg, var(--wood-paper-high), var(--wood-paper) 58%, #f5ead8);
@@ -560,7 +545,6 @@ html.wood {
     }
   }
 
-  .lobby__feed,
   .lobby__box {
     overflow: hidden;
   }
@@ -676,7 +660,7 @@ html.wood {
     color: #2d4f40;
   }
 
-  .eval-gauge {
+  .eval-gauge:not(.xiangqi-eval) {
     background: #fffaf0;
 
     tick {

@@ -8,6 +8,12 @@ import type { Outcome, TreeNode, TreeNodeBase } from './types';
 /** Rules state is produced by replaying root FEN and the branch history at the native rules boundary. */
 export function completeNode(from: TreeNodeBase, parentPath = ''): TreeNode {
   const node = from as TreeNode;
+  // Study wire nodes and older browser drafts carry depth beside the score.
+  const wire = from as TreeNodeBase & { evaluationDepth?: number };
+  if (wire.evaluationDepth !== undefined) {
+    if (node.eval && wire.evaluationDepth > 0) node.eval.depth ??= wire.evaluationDepth;
+    delete wire.evaluationDepth;
+  }
   if (!node.state || node.state.fen !== node.fen || node.state.ply !== node.ply)
     throw new Error('Tree position is missing its native rules state');
   if (node.uci) {

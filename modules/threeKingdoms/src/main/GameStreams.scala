@@ -29,9 +29,10 @@ final class GameStreams(repo: GameRepo, json: JsonView)(using Executor):
       .mapMaterializedValue: queue =>
         synchronized:
           listeners = listeners.updated(channel, listeners.getOrElse(channel, Map.empty).updated(key, queue))
-        initial.foreach:
-          case Some(game) => queue.offer(game)
-          case None => if closeIfEmpty then queue.complete()
+        initial.onComplete:
+          case scala.util.Success(Some(game)) => queue.offer(game)
+          case scala.util.Success(None) => if closeIfEmpty then queue.complete()
+          case scala.util.Failure(error) => queue.fail(error)
         queue
           .watchCompletion()
           .onComplete: _ =>

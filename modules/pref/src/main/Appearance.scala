@@ -11,7 +11,8 @@ case class Appearance(
     soundSet: String,
     musicSet: String,
     board: Appearance.BoardSettings,
-    selectMatchingPieces: Boolean = true
+    selectMatchingPieces: Boolean = true,
+    variants: Map[String, VariantAppearance] = Map.empty
 ):
 
   def selectBoard(key: String): Appearance =
@@ -80,6 +81,7 @@ object Appearance:
   )
 
   given OWrites[BoardSettings] = Json.writes[BoardSettings]
+  given OWrites[VariantAppearance] = Json.writes[VariantAppearance]
   given OWrites[Appearance] = Json.writes[Appearance]
 
   val default = Appearance(
@@ -92,6 +94,40 @@ object Appearance:
     musicSet = MusicSets.gentleAncient.key,
     board = defaultBoardSettings
   )
+
+case class VariantAppearance(
+    boardTheme: String,
+    pieceSet: String,
+    animalCalls: Option[Boolean] = None,
+    coordinates: Option[Boolean] = None
+)
+
+object VariantAppearance:
+  def forExport(variant: String, board: Option[String], piece: Option[String]): VariantAppearance =
+    if variant == "jungle" then
+      val defaults = BoardCatalog.jungleDefault
+      VariantAppearance(
+        board
+          .filter(BoardCatalog.jungleBoard)
+          .getOrElse(defaults.boardTheme),
+        piece.filter(BoardCatalog.junglePieces).getOrElse(defaults.pieceSet)
+      )
+    else if variant == "janggi" then
+      VariantAppearance(
+        board.filter(BoardCatalog.janggiBoards).getOrElse(BoardCatalog.janggiDefault.boardTheme),
+        piece.filter(BoardCatalog.janggiPieces).getOrElse(BoardCatalog.janggiDefault.pieceSet)
+      )
+    else VariantAppearance(BoardThemes.get(board).key, PieceSets.get(piece).key)
+
+  def valid(variant: String, value: VariantAppearance): Boolean =
+    if variant == "janggi" then
+      BoardCatalog.janggiBoards(value.boardTheme) && BoardCatalog.janggiPieces(
+        value.pieceSet
+      ) && value.animalCalls.isEmpty && value.coordinates.isEmpty
+    else
+      variant == "jungle" && BoardCatalog.jungleBoard(value.boardTheme) && BoardCatalog.junglePieces(
+        value.pieceSet
+      )
 
 enum ColorScheme(val key: String):
   case Light extends ColorScheme("light")
@@ -190,7 +226,9 @@ case class BoardTheme(
     coordinateLight: String,
     coordinateDark: String,
     matchingPieceSet: Option[String] = None,
-    geometries: Map[String, String] = Map.empty
+    geometries: Map[String, String] = Map.empty,
+    textures: Map[String, String] = Map.empty,
+    preview: Option[String] = None
 )
 
 object BoardThemes:

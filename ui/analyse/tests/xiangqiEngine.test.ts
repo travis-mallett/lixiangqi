@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { h, init } from 'snabbdom';
 
+import { loadEngineSettings } from 'lib/ceval';
+
 import type AnalyseCtrl from '../src/ctrl';
 import { renderXiangqiEngine, renderXiangqiGauge } from '../src/view/xiangqiEngine';
 
-test('shared study engine renders PVs, obeys concealment and permissions, and remounts after disposal', () => {
+test('shared study engine uses canonical analysis board settings, obeys concealment and permissions, and remounts after disposal', () => {
   const previous = window.matchMedia;
   const lifetimes: AbortSignal[] = [];
   window.matchMedia = () =>
@@ -30,13 +32,14 @@ test('shared study engine renders PVs, obeys concealment and permissions, and re
   let enabled = true;
   let chapter = 'first';
   let settingsOpen = false;
-  let searchTime = 8000;
+  let multiPv = 2;
   let restarts = 0;
-  let selectedEngine = '';
+  let requestedScope: string | undefined;
   const engine = { id: 'pikafish', name: 'Pikafish', maxHash: 256 };
   const ctrl = {
+    variantKey: 'xiangqi',
     node: { fen: 'root w - - 0 1', ceval: evaluation },
-    path: '',
+    path: 'h2e2',
     tree: {
       root: { fen: 'root w - - 0 1' },
       positionAt: () => ({ initialFen: 'root w - - 0 1', moves: [], ruleset: 'unrestricted-v1' }),
@@ -47,31 +50,45 @@ test('shared study engine renders PVs, obeys concealment and permissions, and re
     isCevalAllowed: () => allowed,
     allowedEval: () => enabled && evaluation,
     threatMode: () => false,
+    cancelBook: () => undefined,
     clearCeval: () => restarts++,
-    study: { hideMoves: () => hidden, currentChapter: () => ({ id: chapter }) },
+    study: {
+      hideMoves: () => hidden,
+      currentChapter: () => ({ id: chapter }),
+    },
+    localAnalysis: {
+      canContribute: () => allowed,
+      running: false,
+      request: (scope: string) => {
+        requestedScope = scope;
+      },
+    },
     ceval: {
-      search: { multiPv: 2, by: { movetime: 8000 } },
+      search: { multiPv: 2, by: { depth: 20 } },
       engines: {
         active: () => engine,
-        supporting: () => [engine, { id: 'external', name: 'Worker' }],
-        external: { id: 'external' },
       },
       opts: { variant: { key: 'xiangqi' }, redraw: () => undefined },
-      selectEngine: (id: string) => {
-        selectedEngine = id;
-      },
-      showEnginePrefs: Object.assign(() => settingsOpen, {
-        toggle: () => {
-          settingsOpen = !settingsOpen;
+      showEnginePrefs: Object.assign(
+        (next?: boolean) => {
+          if (next !== undefined) settingsOpen = next;
+          return settingsOpen;
         },
-      }),
-      info: () => ({ threads: 1, hashSize: 16 }),
-      storedMovetime: (value?: number) => {
-        if (value !== undefined) searchTime = value;
-        return searchTime;
+        {
+          toggle: () => {
+            settingsOpen = !settingsOpen;
+          },
+        },
+      ),
+      info: () => ({ threads: 1, hashSize: 64 }),
+      storedPv: (value?: number) => {
+        if (value !== undefined) multiPv = value;
+        return multiPv;
       },
-      storedPv: () => 2,
-      maxThreads: 2,
+      setThreads: () => undefined,
+      setHashSize: () => undefined,
+      maxThreads: 4,
+      recommendedThreads: 3,
       isComputing: true,
     },
   } as unknown as AnalyseCtrl;
@@ -87,31 +104,43 @@ test('shared study engine renders PVs, obeys concealment and permissions, and re
     assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv:not(.placeholder)').length, 2);
     assert.equal(document.querySelector('.xiangqi-eval__score')!.textContent, '−1.25');
     assert.equal(document.querySelectorAll('.xiangqi-eval').length, 1);
+
     const gear = document.querySelector<HTMLButtonElement>('.xiangqi-engine__summary button')!;
     gear.click();
     const settings = document.querySelector<HTMLElement>('.xiangqi-engine-settings')!;
     assert.equal(settings.hidden, false);
-    const provider = settings.querySelector<HTMLSelectElement>('#select-engine')!;
-    assert.equal(provider.options.length, 2);
-    assert.ok(settings.querySelector('button[title="Delete external engine"]'));
-    assert.ok(settings.querySelector('button[title="Engine information"]'));
-    provider.value = 'external';
-    provider.dispatchEvent(new window.Event('change'));
-    assert.equal(selectedEngine, 'external');
-    const search = settings.querySelector<HTMLInputElement>('input[data-setting="search-time"]')!;
-    search.value = '9';
-    search.dispatchEvent(new window.Event('change'));
-    assert.equal(searchTime, Infinity);
+
+    // Matches the shared Analysis Board engine settings dropdown
+    const settingNames = [...settings.querySelectorAll<HTMLInputElement>('input[data-setting]')].map(
+      el => el.dataset.setting,
+    );
+    assert.deepEqual(settingNames, [
+      'use-cloud',
+      'lines-preview',
+      'depth',
+      'arrow-updates',
+      'multipv',
+      'threads',
+      'hash',
+    ]);
+    assert.equal(settings.querySelector('#select-engine'), null);
+
+    const depthInput = settings.querySelector<HTMLInputElement>('input[data-setting="depth"]')!;
+    depthInput.value = '24';
+    depthInput.dispatchEvent(new window.Event('change'));
+    assert.equal(loadEngineSettings('xiangqi').depth, 24);
     assert.equal(restarts, 1);
-    gear.click();
+
+    const analyseLineBtn = settings.querySelector<HTMLButtonElement>('button[data-action="analyse-line"]')!;
+    assert.ok(analyseLineBtn);
+    analyseLineBtn.click();
+    assert.equal(requestedScope, 'currentLine');
     assert.equal(settings.hidden, true);
-    gear.click();
-    assert.equal(settings.hidden, false);
-    assert.equal(settings.querySelector('#select-engine'), provider);
-    gear.click();
+
     hidden = true;
     redraw();
-    assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv:not(.placeholder)').length, 0);
+    assert.equal(document.querySelector<HTMLElement>('.xiangqi-engine__lines')!.hidden, true);
+    assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv').length, 0);
     hidden = false;
     allowed = false;
     redraw();
@@ -122,9 +151,15 @@ test('shared study engine renders PVs, obeys concealment and permissions, and re
     chapter = 'second';
     redraw();
     assert.equal(document.querySelector('.xiangqi-eval__score')!.textContent, '—');
+    const lines = document.querySelector<HTMLElement>('.xiangqi-engine__lines')!;
+    assert.equal(lines.hidden, true);
+    assert.equal(lines.childElementCount, 0);
+    enabled = true;
+    redraw();
+    assert.equal(lines.hidden, false);
+    assert.equal(lines.querySelectorAll('.pv:not(.placeholder)').length, 2);
     vnode = patch(vnode, h('div'));
     assert.equal(lifetimes[0].aborted, true);
-    enabled = true;
     redraw();
     assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv:not(.placeholder)').length, 2);
     assert.equal(lifetimes.length, 2);

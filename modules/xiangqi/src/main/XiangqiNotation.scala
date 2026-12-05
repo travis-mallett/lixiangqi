@@ -87,7 +87,7 @@ object XiangqiNotation:
           "The Ruleset tag conflicts with the requested ruleset"
         )
         ruleset = taggedRuleset.orElse(command.ruleset).getOrElse(Ruleset.Unrestricted)
-        initialFen = headers
+        suppliedFen = headers
           .getOrElse(
             "fen",
             if command.initialFen == startFen then
@@ -101,6 +101,10 @@ object XiangqiNotation:
             else command.initialFen
           )
           .trim
+        initialFen =
+          if headers.get("variant").exists(_.equalsIgnoreCase("janggi")) || ruleset == Ruleset.Janggi then
+            JanggiRules.nativeFen(suppliedFen)
+          else suppliedFen
         root <- XiangqiRules.game(Position(initialFen, ruleset = ruleset))
         _ <- Either.cond(
           headers
@@ -153,8 +157,8 @@ object XiangqiNotation:
     val reveal = after.reveal.map(key =>
       Role.byKey.getOrElse(key, throw IllegalArgumentException(s"Invalid reveal: $key"))
     )
-    val transition = XiangqiRules
-      .revealedMove(before.fen, move, reveal)
+    val transition = (if before.variant == "janggi" then XiangqiRules.move(Position(before.fen), move)
+                      else XiangqiRules.revealedMove(before.fen, move, reveal))
       .fold(error => throw IllegalArgumentException(error), identity)
     require(
       transition.fen == after.fen && transition.ply == after.ply,
@@ -173,7 +177,9 @@ object XiangqiNotation:
     val result = tree.headers.getOrElse("result", tree.mainline.state.gameResult.key)
     val headers = tree.headers ++ Map(
       "variant" -> tree.mainline.variant.name,
-      "moveformat" -> (if tree.mainline.isBanqi then "Banqi"
+      "moveformat" -> (if tree.mainline.variant == GameVariant.Janggi then "Janggi"
+                       else if tree.mainline.variant == GameVariant.Jungle then "Coordinate"
+                       else if tree.mainline.isBanqi then "Banqi"
                        else if style == NotationStyle.Chinese then "Chinese"
                        else "WXF"),
       "ruleset" -> tree.ruleset.key,

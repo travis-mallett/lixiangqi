@@ -1,12 +1,11 @@
 import { h, type VNode } from 'snabbdom';
 
-import { userProfilePath } from 'lib/username';
 import { json } from 'lib/xhr';
 
 import type MsgCtrl from '../ctrl';
 import type { Msg, MsgCard, User } from '../interfaces';
 import { glyph, glyphElement } from './icons';
-import { playerName, playerElement } from './identity';
+import { playerProfileLink, playerElement } from './identity';
 import { dialog, showEmoji } from './messageActions';
 
 export async function composeCard(ctrl: MsgCtrl, type: 'poll' | 'contact') {
@@ -93,7 +92,9 @@ export async function composeCard(ctrl: MsgCtrl, type: 'poll' | 'contact') {
     form.append(questionLabel, question, legend, options, label);
     card = () => {
       const answers = fields.map(el => el.value.trim()).filter(Boolean);
-      if (!question.value.trim() || answers.length < 2) return;
+      const duplicates = new Set(answers.map(answer => answer.toLowerCase())).size !== answers.length;
+      error.textContent = duplicates ? t.distinctPollOptions : '';
+      if (duplicates || !question.value.trim() || answers.length < 2) return;
       return {
         poll: {
           question: question.value.trim(),
@@ -115,22 +116,25 @@ export async function composeCard(ctrl: MsgCtrl, type: 'poll' | 'contact') {
     let selected: string | undefined;
     let people = ctrl.data.contacts.map(c => c.user).filter(u => !u.group);
     const refresh = () => {
+      const visible = people.filter(u => u.name.toLowerCase().includes(search.value.toLowerCase()));
+      if (!visible.some(u => u.name === selected)) {
+        selected = undefined;
+        submit.disabled = true;
+      }
       list.replaceChildren(
-        ...people
-          .filter(u => u.name.toLowerCase().includes(search.value.toLowerCase()))
-          .map(u => {
-            const row = document.createElement('label');
-            const radio = document.createElement('input');
-            radio.type = 'radio';
-            radio.name = 'contact';
-            radio.checked = selected === u.name;
-            radio.onchange = () => {
-              selected = u.name;
-              submit.disabled = false;
-            };
-            row.append(radio, playerElement(u));
-            return row;
-          }),
+        ...visible.map(u => {
+          const row = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'contact';
+          radio.checked = selected === u.name;
+          radio.onchange = () => {
+            selected = u.name;
+            submit.disabled = false;
+          };
+          row.append(radio, playerElement(u));
+          return row;
+        }),
       );
     };
     search.oninput = refresh;
@@ -172,13 +176,18 @@ export async function composeCard(ctrl: MsgCtrl, type: 'poll' | 'contact') {
   };
 }
 
-export function renderCard(ctrl: MsgCtrl | undefined, msg: Msg, pollCounts?: number[]): VNode | undefined {
+export function renderCard(
+  ctrl: MsgCtrl | undefined,
+  msg: Msg,
+  pollCounts?: number[],
+  pollVoters?: number,
+): VNode | undefined {
   const card = msg.card;
   if (!card || msg.deleted) return;
   if (card.contact)
     return h('div.msg-shared-contact', [
       glyph('contact'),
-      h('a', { attrs: { href: userProfilePath(card.contact) } }, [playerName(card.contact)]),
+      playerProfileLink(card.contact),
       ctrl &&
         h(
           'button',
@@ -215,7 +224,18 @@ export function renderCard(ctrl: MsgCtrl | undefined, msg: Msg, pollCounts?: num
             h('span', option),
             h('small', String(pollCounts?.[i] ?? voters.length)),
             h('span.msg-poll-bar', { attrs: { 'aria-hidden': 'true' } }, [
-              h('span', { style: { width: (100 * voters.length) / Math.max(1, poll.votes.length) + '%' } }),
+              h('span', {
+                attrs: {
+                  style:
+                    'width:' +
+                    Math.min(
+                      100,
+                      (100 * (pollCounts?.[i] ?? voters.length)) /
+                        Math.max(1, pollVoters ?? poll.votes.length),
+                    ) +
+                    '%',
+                },
+              }),
             ]),
           ]),
         ],
@@ -227,7 +247,7 @@ export function renderCard(ctrl: MsgCtrl | undefined, msg: Msg, pollCounts?: num
           ...poll.options.map((label, i) =>
             h('p', [
               h('strong', label),
-              ...poll.votes.filter(v => v.choices.includes(i)).map(v => playerName(v.user)),
+              ...poll.votes.filter(v => v.choices.includes(i)).map(v => playerProfileLink(v.user)),
             ]),
           ),
         ])

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { GameData } from '../src/game';
-import status, { statusOf } from '../src/game/view/status';
+import status, { gameWinnerText, statusOf } from '../src/game/view/status';
 
 for (const [variant, fen] of [
   ['xiangqi', '4k4/9/9/9/9/9/9/9/9/2BAKAB2 w - - 100 125'],
@@ -45,4 +45,34 @@ test('stalemate is a win and agreement remains a distinct draw', () => {
     'Win by stalemate. • site.whiteIsVictorious',
   );
   assert.equal(String(statusOf({ status: 'draw', ply: 40, drawOffers: [40] })), 'site.drawByMutualAgreement');
+});
+
+test('Banqi winners use seats and Janggi resignations identify the losing army', () => {
+  const translations = Object.getOwnPropertyDescriptor(globalThis, 'i18n')!;
+  Object.defineProperty(globalThis, 'i18n', {
+    configurable: true,
+    value: {
+      site: {
+        banqiFirstSeat: 'First player',
+        banqiSecondSeat: 'Second player',
+        janggiCho: 'Cho (blue)',
+        janggiHan: 'Han (red)',
+        banqiWinner: (side: string) => `${side} wins`,
+        sideResigned: (side: string) => `${side} resigned`,
+      },
+    },
+  });
+  try {
+    assert.equal(gameWinnerText('banqi', true), 'First player wins');
+    assert.equal(gameWinnerText('banqi', false), 'Second player wins');
+    for (const [winner, expected] of [
+      ['black', 'Cho (blue) resigned · Han (red) wins'],
+      ['white', 'Han (red) resigned · Cho (blue) wins'],
+    ]) {
+      const data = { game: { variant: { key: 'janggi' }, status: { name: 'resign' }, winner } } as GameData;
+      assert.equal(status(data), expected);
+    }
+  } finally {
+    Object.defineProperty(globalThis, 'i18n', translations);
+  }
 });

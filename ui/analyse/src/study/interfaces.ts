@@ -11,6 +11,8 @@ import type { GamebookOverride } from './gamebook/interfaces';
 export type Tab = 'intro' | 'members' | 'chapters';
 export type ChapterTab = 'init' | 'edit' | 'game' | 'fen' | 'pgn';
 export type ToolTab = 'tags' | 'comments' | 'glyphs' | 'serverEval' | 'share' | 'multiBoard';
+export type StudyModal = 'tags' | 'share' | 'glyphs' | 'inlineTitle';
+export type RightRailTab = 'comment' | 'hint' | 'deviation';
 export type Visibility = 'public' | 'unlisted' | 'private';
 export type ChapterId = string;
 export type PointsStr = '1' | '0' | '1/2';
@@ -25,12 +27,25 @@ export interface StudyTour {
   chapter(cb: (tab: ChapterTab) => void): void;
 }
 
+export interface InlineTitleTarget {
+  commentId?: string;
+  chapterId: ChapterId;
+  path: TreePath;
+}
+
 export interface StudyVm {
   loading: boolean;
   nextChapterId?: ChapterId;
   justSetChapterId?: ChapterId;
   tab: Prop<Tab>;
   toolTab: Prop<ToolTab>;
+  activeModal: Prop<StudyModal | null>;
+  inlineTitleTarget?: InlineTitleTarget;
+  rightRailTab: Prop<RightRailTab>;
+  sideDrawerOpen: Prop<boolean>;
+  lessonGuideOpen: Prop<boolean>;
+  leftPanelCollapsed: Prop<boolean>;
+  underboardCollapsed: Prop<boolean>;
   chapterId: ChapterId;
   mode: {
     sticky: boolean;
@@ -162,6 +177,7 @@ export interface ChapterPreviewBase {
   position: RulesPosition;
   id: ChapterId;
   name: string;
+  variant?: string;
   status?: StatusStr;
   lastMove?: string;
   check?: '+' | '#';
@@ -233,6 +249,7 @@ export interface EditChapterData {
 
 export interface AnaMove {
   reveal?: string;
+  captureReveal?: string;
   orig: string;
   dest: string;
   path: string;

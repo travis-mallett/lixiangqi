@@ -57,10 +57,12 @@ def database_path():
     return games_database_path()
 
 
-def master_book_moves(fen: str) -> list[tuple[str, int]]:
+def master_book_results(fen: str, *, required: bool = True) -> list[tuple[str, int, int, int]]:
     """All master continuations, without the UI limit or game-sample hydration."""
     connection = open_catalog_connection()
     if connection is None:
+        if required:
+            raise RuntimeError("Master Games Database unavailable")
         return []
     try:
         key = position_key(fen)
@@ -70,9 +72,9 @@ def master_book_moves(fen: str) -> list[tuple[str, int]]:
         if indexed is not None:
             rows = connection.execute(
                 """
-                SELECT move, sum(masters_red + masters_draws + masters_black) AS games
+                SELECT move, sum(masters_red), sum(masters_draws), sum(masters_black)
                 FROM explorer_stats WHERE position_id = ?
-                GROUP BY move HAVING games > 0 ORDER BY move
+                GROUP BY move HAVING sum(masters_red + masters_draws + masters_black) > 0 ORDER BY move
                 """,
                 (indexed[0],),
             ).fetchall()
@@ -81,7 +83,7 @@ def master_book_moves(fen: str) -> list[tuple[str, int]]:
             # indexed position lookup and source eligibility as the explorer.
             rows = connection.execute(
                 f"""
-                SELECT p.move, count(*) AS games
+                SELECT p.move, sum(g.result = 1), sum(g.result = 0), sum(g.result = -1)
                 FROM game_positions p JOIN games g ON g.id = p.game_id
                 WHERE p.position_key = ? AND g.statistical_eligible = 1
                   AND g.record_kind = 'played_game'
@@ -91,9 +93,13 @@ def master_book_moves(fen: str) -> list[tuple[str, int]]:
                 """,
                 (key,),
             ).fetchall()
-        return [(row[0], int(row[1])) for row in rows]
+        return [(row[0], int(row[1]), int(row[2]), int(row[3])) for row in rows]
     finally:
         connection.close()
+
+
+def master_book_moves(fen: str) -> list[tuple[str, int]]:
+    return [(m, r + d + b) for m, r, d, b in master_book_results(fen, required=False)]
 
 
 def _month(value: Any, name: str) -> str | None:

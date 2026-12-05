@@ -234,3 +234,60 @@
     }
   }
 }
+
+@mixin metal-action-button {
+  display: flex;
+  min-width: 0;
+  min-height: 3.2em;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  padding: 0.5em;
+  font-size: 1.2em;
+  line-height: 1.15;
+  text-transform: none;
+  white-space: normal;
+
+  > span {
+    @include transition(color);
+
+    display: inline-flex;
+    width: 1em;
+    height: 1em;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    line-height: 1;
+    color: $c-font-dimmer;
+
+    &[data-icon]::before {
+      font-size: 1em;
+      opacity: 1;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.2;
+  }
+
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      color: $c-font-clear !important;
+
+      > span {
+        color: $c-accent;
+      }
+    }
+  }
+
+  @container (max-width: 600px) {
+    flex-direction: column;
+    gap: 0.4em;
+    font-size: 1em;
+
+    > span {
+      font-size: 24px;
+    }
+  }
+}

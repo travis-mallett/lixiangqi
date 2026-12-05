@@ -1,6 +1,6 @@
 import {
   animateXiangqi,
-  animateXiangqiSlide,
+  animateBoardSlide,
   prepareXiangqiMutation,
   resetXiangqiMotion,
   syncXiangqiMotion,
@@ -134,7 +134,7 @@ export class GraphPieces implements MotionHost {
         moves: new Map([[to, from]]),
         captured: new Set(!backward && previous.pieces.has(to) ? [to] : []),
       };
-      (backward ? animateXiangqiSlide : animateXiangqi)(this, plan);
+      (backward ? animateBoardSlide : animateXiangqi)(this, plan);
     } else this.redraw();
   }
 

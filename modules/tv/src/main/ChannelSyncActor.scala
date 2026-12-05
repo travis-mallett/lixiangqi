@@ -67,7 +67,7 @@ final private class ChannelSyncActor(
         .foreach: game =>
           history = TvHistory.prepend(game.id, history)
           onSelect(TvSyncActor.Selected(channel, game))
-          lila.mon.tv.selector.rating(channel.name).record(averageRankScore(game))
+          lila.mon.tv.selector.rankScore(channel.name).update(averageRankScore(game))
 
     case Selection(scala.util.Failure(error)) =>
       selecting = false

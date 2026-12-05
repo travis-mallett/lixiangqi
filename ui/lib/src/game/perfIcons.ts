@@ -11,6 +11,8 @@ const perfIcons: Record<Exclude<Perf, 'fromPosition'>, LiconValue> = {
   jieqi: licon.StudyBoard,
   banqi: licon.StudyBoard,
   minixiangqi: licon.StudyBoard,
+  jungle: licon.StudyBoard,
+  janggi: licon.Swords,
   manchu: licon.Swords,
   threeKingdoms: licon.StudyBoard,
   chess960: licon.DieSix,

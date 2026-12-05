@@ -31,7 +31,7 @@ final class GameAccounting(repo: GameRepo, users: lila.user.UserRepo)(using Exec
                       val result = if game.position.placement(player).contains(1d) then 1
                       else if game.position.eliminated.exists(_.player == player) then -1
                       else 0
-                      users.countFinishedGameInTransaction(id, game.rated, result, db)
+                      users.countFinishedGameInTransaction(id, false, result, db)
                     _ <- games.update.one($id(game.id), $set("accounted" -> true))
                   yield ()
               .flatMap(_ => db.commitTransaction().void)

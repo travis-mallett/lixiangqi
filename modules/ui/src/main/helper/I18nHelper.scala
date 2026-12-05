@@ -54,7 +54,8 @@ trait I18nHelper:
 
   def langHref(call: Call)(using Context): String = langHref(call.url)
   def langHref(path: String)(using ctx: Context): String =
-    if ctx.isAuth || ctx.lang.language == "en"
+    val explicitEnglish = ctx.req.path == "/en" || ctx.req.path.startsWith("/en/")
+    if ctx.isAuth || (ctx.lang.language == "en" && !explicitEnglish)
     then path
     else
       val code = fixJavaLanguage(ctx.lang)

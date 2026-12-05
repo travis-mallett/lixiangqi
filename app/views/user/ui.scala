@@ -43,6 +43,6 @@ def perfStatPage(data: PerfStatData, ratingChart: Option[SafeJsonStr])(using Con
   perfStat.page(
     data,
     ratingChart,
-    side = show.page.side(data.user, data.perfKey.some),
+    side = show.page.side(data.user),
     perfTrophies = frag()
   )

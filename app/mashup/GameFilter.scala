@@ -18,11 +18,6 @@ object GameFilterMenu:
     val filters: NonEmptyList[GameFilter] = NonEmptyList(
       GameFilter.all,
       List(
-        Some(GameFilter.jieqi),
-        Some(GameFilter.minixiangqi),
-        Some(GameFilter.banqi),
-        Some(GameFilter.manchu),
-        Some(GameFilter.threeKingdoms),
         (~nbs.withMe > 0).option(GameFilter.me),
         (user.count.ranked > 0).option(GameFilter.ranked),
         (user.count.win > 0).option(GameFilter.win),
@@ -46,7 +41,7 @@ object GameFilterMenu:
       case GameFilter.bookmark => nbs.map(_.bookmark)
       case GameFilter.imported => nbs.map(_.imported)
       case GameFilter.banqi | GameFilter.jieqi | GameFilter.minixiangqi | GameFilter.manchu |
-          GameFilter.threeKingdoms =>
+          GameFilter.janggi | GameFilter.jungle | GameFilter.threeKingdoms =>
         None
       case GameFilter.all => user.count.game.some
       case GameFilter.me => nbs.flatMap(_.withMe)
@@ -84,7 +79,8 @@ object GameFilterMenu:
         case GameFilter.all =>
           std(Query.started(user.id)).flatMap:
             _.mapFutureResults(gameProxyRepo.upgradeIfPresent)
-        case GameFilter.banqi | GameFilter.jieqi | GameFilter.minixiangqi | GameFilter.manchu =>
+        case GameFilter.banqi | GameFilter.jieqi | GameFilter.minixiangqi | GameFilter.manchu |
+            GameFilter.janggi | GameFilter.jungle =>
           std(Query.started(user.id) ++ $doc("xg.states.0.variant" -> filter.name))
         case GameFilter.threeKingdoms =>
           fufail("Three-seat history must use GameHistory")

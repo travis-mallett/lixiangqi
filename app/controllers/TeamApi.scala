@@ -66,8 +66,7 @@ final class TeamApi(env: Env, apiC: => Api) extends LilaController(env):
         then paginator.popularTeamsWithPublicLeaders(page)
         else
           for
-            ids <- env.teamSearch(text, page)
-            teams <- ids.mapFutureList(env.team.teamRepo.byOrderedIds)
+            teams <- paginator.search(text, page)
             leads <- teams.mapFutureList(env.team.memberRepo.addPublicLeaderIds)
           yield leads
 

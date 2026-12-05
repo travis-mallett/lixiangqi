@@ -1,0 +1,515 @@
+{
+  "id": "tactics",
+  "title": "tacticsStage",
+  "comingSoon": false,
+  "levels": [
+    {
+      "id": "riverGain",
+      "fen": "7/7/ep5/1R5/7/7/1T5/7/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "riverGainTitle",
+      "intro": "riverGainIntro",
+      "goal": "riverGainGoal",
+      "mistake": "riverGainMistake",
+      "success": "riverGainSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "b6a6"
+        },
+        {
+          "kind": "square",
+          "answer": "b7",
+          "prompt": "riverGainStep2Prompt"
+        },
+        {
+          "kind": "square",
+          "answer": "a7",
+          "prompt": "riverGainStep3Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "a7a8",
+          "prompt": "riverGainStep4Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "b3b7",
+          "prompt": "riverGainStep5Prompt"
+        }
+      ]
+    },
+    {
+      "id": "riverTrade",
+      "fen": "7/7/ep5/1R5/c6/7/1T5/7/7 w jungle - 0 1",
+      "orientation": "black",
+      "history": ["b6a6"],
+      "terminal": "elimination",
+      "title": "riverTradeTitle",
+      "intro": "riverTradeIntro",
+      "goal": "riverTradeGoal",
+      "mistake": "riverTradeMistake",
+      "success": "riverTradeSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "a5a6",
+          "hint": "practiceCaptureHint"
+        },
+        {
+          "kind": "move",
+          "answer": "b3b7",
+          "prompt": "riverTradeStep2Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "a7b7",
+          "prompt": "riverTradeStep3Prompt",
+          "hint": "practiceCaptureHint"
+        }
+      ]
+    },
+    {
+      "id": "riverPractice",
+      "fen": "7/7/4e2/3L1Rp/7/7/7/7/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "riverPracticeTitle",
+      "intro": "riverPracticeIntro",
+      "goal": "riverPracticeGoal",
+      "mistake": "riverPracticeMistake",
+      "success": "riverPracticeSuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "f7",
+          "hint": "riverPracticeMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "f6f7",
+          "prompt": "riverPracticeStep2Prompt",
+          "hint": "riverPracticeMistake"
+        },
+        {
+          "kind": "square",
+          "answer": "e7",
+          "prompt": "riverPracticeStep3Prompt",
+          "hint": "practiceThreatHint"
+        },
+        {
+          "kind": "square",
+          "answer": "g6",
+          "prompt": "riverPracticeStep4Prompt",
+          "hint": "practiceThreatHint"
+        }
+      ]
+    },
+    {
+      "id": "forkGain",
+      "fen": "7/7/2c1d2/3W3/7/7/7/7/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "forkGainTitle",
+      "intro": "forkGainIntro",
+      "goal": "forkGainGoal",
+      "mistake": "forkGainMistake",
+      "success": "forkGainSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "d6d7"
+        },
+        {
+          "kind": "choice",
+          "choices": ["forkGainStep2Choice1", "forkGainStep2Choice2", "forkGainStep2Choice3"],
+          "answer": 1,
+          "prompt": "forkGainStep2Prompt"
+        }
+      ]
+    },
+    {
+      "id": "forkTaken",
+      "fen": "7/3p3/2c1d2/3W3/7/7/7/7/7 w jungle - 0 1",
+      "orientation": "black",
+      "history": ["d6d7"],
+      "terminal": "elimination",
+      "title": "forkTakenTitle",
+      "intro": "forkTakenIntro",
+      "goal": "forkTakenGoal",
+      "mistake": "forkTakenMistake",
+      "success": "forkTakenSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "d8d7",
+          "hint": "practiceCaptureHint"
+        }
+      ]
+    },
+    {
+      "id": "forkGuard",
+      "fen": "7/W1d4/1c1e3/7/7/7/7/7/7 w jungle - 0 1",
+      "orientation": "black",
+      "history": ["a8b8"],
+      "title": "forkGuardTitle",
+      "intro": "forkGuardIntro",
+      "goal": "forkGuardGoal",
+      "mistake": "forkGuardMistake",
+      "success": "forkGuardSuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "c7",
+          "hint": "forkGuardMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "d7c7",
+          "prompt": "forkGuardStep2Prompt",
+          "hint": "forkGuardMistake"
+        }
+      ]
+    },
+    {
+      "id": "counterEntry",
+      "fen": "7/7/2c1d2/3W3/7/7/7/7/2r4 w jungle - 0 1",
+      "orientation": "black",
+      "history": ["d6d7"],
+      "terminal": "den-occupied",
+      "title": "counterEntryTitle",
+      "intro": "counterEntryIntro",
+      "goal": "counterEntryGoal",
+      "mistake": "counterEntryMistake",
+      "success": "counterEntrySuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "d1",
+          "hint": "counterEntryMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "c1d1",
+          "prompt": "counterEntryStep2Prompt",
+          "hint": "counterEntryMistake"
+        }
+      ]
+    },
+    {
+      "id": "forkPractice",
+      "fen": "7/7/7/7/7/3d3/2w1T2/7/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "forkPracticeTitle",
+      "intro": "forkPracticeIntro",
+      "goal": "forkPracticeGoal",
+      "mistake": "forkPracticeMistake",
+      "success": "forkPracticeSuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "d3",
+          "hint": "forkPracticeMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "e3d3",
+          "prompt": "forkPracticeStep2Prompt",
+          "hint": "forkPracticeMistake"
+        }
+      ]
+    },
+    {
+      "id": "screenBlock",
+      "fen": "7/7/1p5/7/2r4/7/1T5/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "screenBlockTitle",
+      "intro": "screenBlockIntro",
+      "goal": "screenBlockGoal",
+      "mistake": "screenBlockMistake",
+      "success": "screenBlockSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "c5b5"
+        }
+      ]
+    },
+    {
+      "id": "screenSwitch",
+      "fen": "7/7/1pc4/7/2r4/7/1TL4/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "screenSwitchTitle",
+      "intro": "screenSwitchIntro",
+      "goal": "screenSwitchGoal",
+      "mistake": "screenSwitchMistake",
+      "success": "screenSwitchSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "c5b5"
+        },
+        {
+          "kind": "move",
+          "answer": "c3c7",
+          "prompt": "screenSwitchStep2Prompt",
+          "hint": "screenSwitchMistake"
+        }
+      ]
+    },
+    {
+      "id": "screenSpare",
+      "fen": "7/7/1p5/7/1r5/1R5/1T5/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "screenSpareTitle",
+      "intro": "screenSpareIntro",
+      "goal": "screenSpareGoal",
+      "mistake": "screenSpareMistake",
+      "success": "screenSpareSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "b5c5"
+        },
+        {
+          "kind": "square",
+          "answer": "b4",
+          "prompt": "screenSpareStep2Prompt",
+          "hint": "screenSpareMistake"
+        }
+      ]
+    },
+    {
+      "id": "skewerWater",
+      "fen": "7/7/1p5/1rR4/7/7/1T5/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "skewerWaterTitle",
+      "intro": "skewerWaterIntro",
+      "goal": "skewerWaterGoal",
+      "mistake": "skewerWaterMistake",
+      "success": "skewerWaterSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "b6a6"
+        },
+        {
+          "kind": "move",
+          "answer": "b3b7",
+          "prompt": "skewerWaterStep2Prompt"
+        }
+      ]
+    },
+    {
+      "id": "screenPractice",
+      "fen": "7/7/7/4r2/3L2p/7/7/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "screenPracticeTitle",
+      "intro": "screenPracticeIntro",
+      "goal": "screenPracticeGoal",
+      "mistake": "screenPracticeMistake",
+      "success": "screenPracticeSuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "e5",
+          "hint": "screenPracticeMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "e6e5",
+          "prompt": "screenPracticeStep2Prompt",
+          "hint": "screenPracticeMistake"
+        }
+      ]
+    },
+    {
+      "id": "cutProtection",
+      "fen": "7/6c/Wd5/7/2R4/7/1t5/7/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "cutProtectionTitle",
+      "intro": "cutProtectionIntro",
+      "goal": "cutProtectionGoal",
+      "mistake": "cutProtectionMistake",
+      "success": "cutProtectionSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "c5b5"
+        },
+        {
+          "kind": "choice",
+          "choices": ["cutProtectionStep2Choice1", "cutProtectionStep2Choice2", "cutProtectionStep2Choice3"],
+          "answer": 1,
+          "prompt": "cutProtectionStep2Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "g8g7",
+          "prompt": "cutProtectionStep3Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "a7b7",
+          "prompt": "cutProtectionStep4Prompt"
+        }
+      ]
+    },
+    {
+      "id": "cutGuard",
+      "fen": "7/6c/Wde4/7/2R4/7/1t5/7/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "cutGuardTitle",
+      "intro": "cutGuardIntro",
+      "goal": "cutGuardGoal",
+      "mistake": "cutGuardMistake",
+      "success": "cutGuardSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "c5b5"
+        },
+        {
+          "kind": "square",
+          "answer": "c7",
+          "prompt": "cutGuardStep2Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "g8g7",
+          "prompt": "cutGuardStep3Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "a7b7",
+          "prompt": "cutGuardStep4Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "c7b7",
+          "prompt": "cutGuardStep5Prompt"
+        }
+      ]
+    },
+    {
+      "id": "cutPractice",
+      "fen": "7/7/7/4R2/3l2d/6P/7/c6/7 w jungle - 0 1",
+      "orientation": "red",
+      "title": "cutPracticeTitle",
+      "intro": "cutPracticeIntro",
+      "goal": "cutPracticeGoal",
+      "mistake": "cutPracticeMistake",
+      "success": "cutPracticeSuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "e5",
+          "hint": "cutPracticeMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "e6e5",
+          "prompt": "cutPracticeStep2Prompt",
+          "hint": "cutPracticeMistake"
+        }
+      ]
+    },
+    {
+      "id": "denTied",
+      "fen": "7/2w4/2DE2d/7/7/7/7/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "denTiedTitle",
+      "intro": "denTiedIntro",
+      "goal": "denTiedGoal",
+      "mistake": "denTiedMistake",
+      "success": "denTiedSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "c8c7"
+        },
+        {
+          "kind": "square",
+          "answer": "d8",
+          "prompt": "denTiedStep2Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "d7d8",
+          "prompt": "denTiedStep3Prompt"
+        }
+      ]
+    },
+    {
+      "id": "denCovered",
+      "fen": "7/2w1c2/2DE2d/7/7/7/7/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "terminal": "elimination",
+      "title": "denCoveredTitle",
+      "intro": "denCoveredIntro",
+      "goal": "denCoveredGoal",
+      "mistake": "denCoveredMistake",
+      "success": "denCoveredSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "c8c7"
+        },
+        {
+          "kind": "move",
+          "answer": "d7d8",
+          "prompt": "denCoveredStep2Prompt"
+        },
+        {
+          "kind": "move",
+          "answer": "e8d8",
+          "prompt": "denCoveredStep3Prompt",
+          "hint": "practiceCaptureHint"
+        }
+      ]
+    },
+    {
+      "id": "denPractice",
+      "fen": "1R5/2w4/2C4/7/7/7/7/7/7 b jungle - 0 1",
+      "orientation": "red",
+      "history": ["c8c7"],
+      "title": "denPracticeTitle",
+      "intro": "denPracticeIntro",
+      "goal": "denPracticeGoal",
+      "mistake": "denPracticeMistake",
+      "success": "denPracticeSuccess",
+      "actions": [
+        {
+          "kind": "square",
+          "answer": "c9",
+          "hint": "denPracticeMistake"
+        },
+        {
+          "kind": "move",
+          "answer": "b9c9",
+          "prompt": "denPracticeStep2Prompt",
+          "hint": "denPracticeMistake"
+        }
+      ]
+    },
+    {
+      "id": "skewerBank",
+      "fen": "7/1c5/1w5/7/7/7/1T5/7/7 b jungle - 0 1",
+      "orientation": "black",
+      "title": "skewerBankTitle",
+      "intro": "skewerBankIntro",
+      "goal": "skewerBankGoal",
+      "mistake": "skewerBankMistake",
+      "success": "skewerBankSuccess",
+      "actions": [
+        {
+          "kind": "move",
+          "answer": "b7c7"
+        },
+        {
+          "kind": "square",
+          "answer": "b7",
+          "prompt": "skewerBankStep2Prompt"
+        }
+      ]
+    }
+  ]
+}

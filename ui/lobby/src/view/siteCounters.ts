@@ -8,7 +8,7 @@ export default function siteCounters(ctrl: LobbyController) {
   const stats = ctrl.data.stats;
   const counter = (
     value: number,
-    english: string,
+    label: I18nPlural,
     options: {
       href?: string;
       online?: boolean;
@@ -21,23 +21,27 @@ export default function siteCounters(ctrl: LobbyController) {
       {
         attrs: options.href ? { href: options.href } : {},
       },
-      [hl('strong', {}, numberFormat(value)), hl('span.lobby__label-en', english)],
+      label
+        .asArray(value, hl('strong', {}, numberFormat(value)))
+        .flatMap(part =>
+          typeof part === 'string' ? (part.trim() ? [hl('span.lobby__label-en', part.trim())] : []) : [part],
+        ),
     );
   };
 
   return hl('div.lobby__site-counters', [
-    counter(members, 'Players online', {
+    counter(members, i18n.site.nbPlayersOnline, {
       href: '/player',
       online: true,
     }),
-    counter(rounds, 'Games in play', {
+    counter(rounds, i18n.site.nbGamesInPlay, {
       href: '/games',
     }),
     ...(stats
       ? [
-          counter(stats.gamesPlayedToday, 'Games played today'),
-          counter(stats.registeredUsers, 'Registered users'),
-          counter(stats.gamesPlayedAllTime, 'Games played all time', { wide: true }),
+          counter(stats.gamesPlayedToday, i18n.site.nbGamesPlayedToday),
+          counter(stats.registeredUsers, i18n.site.nbRegisteredUsers),
+          counter(stats.gamesPlayedAllTime, i18n.site.nbGamesPlayedAllTime, { wide: true }),
         ]
       : []),
   ]);

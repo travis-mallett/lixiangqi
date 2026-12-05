@@ -9,6 +9,7 @@ import {
   errorText,
   request,
   loadRules,
+  resetTrialStorage,
   Engine,
   Tree,
   colors,
@@ -27,8 +28,9 @@ import {
   websiteBoardPresentation,
   type BoardPreferences,
 } from 'lib/board';
+import { createArrowCadence } from 'lib/ceval';
+import { MoveTreeView } from 'lib/treeView';
 
-import { createArrowCadence } from './analysisArrowCadence';
 import { bindAnalysisInterfaceControls } from './analysisInterfaceControls';
 import { bindAnalysisKeyboard } from './analysisKeyboard';
 import { syncAnalysisLayout } from './analysisLayout';
@@ -46,7 +48,6 @@ import {
   findKingdomGameTab,
 } from './analysisThreeKingdomsTabs';
 import { KingdomAnalysisTree, kingdomTreePresentation, type KingdomNode } from './analysisThreeKingdomsTree';
-import { AnalysisTreeView } from './analysisTreeView';
 import { analysisVariantPicker } from './analysisVariant';
 
 const required = <T extends HTMLElement = HTMLElement>(selector: string): T =>
@@ -54,6 +55,7 @@ const required = <T extends HTMLElement = HTMLElement>(selector: string): T =>
 
 export async function initThreeKingdomsAnalysis(preferences: BoardPreferences): Promise<void> {
   try {
+    resetTrialStorage();
     const rules = await loadRules();
     const query = new URLSearchParams(location.search);
     let tree: Tree | undefined;
@@ -91,7 +93,7 @@ class Analysis {
   private readonly engineView: KingdomEngineView;
   private readonly chart: KingdomAnalysisChart;
   private readonly gauge = required('#xiangqi-eval');
-  private readonly results = new WeakMap<Tree['current'], EngineResult>();
+  private results = new WeakMap<Tree['current'], EngineResult>();
   private readonly cadence = createArrowCadence<EngineResult>(3, 4, 1);
   private arrowPosition = '';
   private lineRun?: { tree: Tree; request: number };
@@ -100,7 +102,7 @@ class Analysis {
   private readonly encoded = required<HTMLTextAreaElement>('#xiangqi-fen');
   private readonly comment = el('textarea');
   private model: KingdomAnalysisTree;
-  private readonly treeView: AnalysisTreeView<KingdomNode>;
+  private readonly treeView: MoveTreeView<KingdomNode>;
   private readonly tabsView: AnalysisTabsView<KingdomTab>;
   private readonly tabs: KingdomTab[];
   private activeId: string;
@@ -146,6 +148,7 @@ class Analysis {
       changed: search => {
         if (search) {
           this.cancelLine();
+          this.results = new WeakMap();
           this.analyze();
         } else {
           this.cadence.configure(this.engineView.settings.depth, this.engineView.settings.arrowUpdates);
@@ -184,7 +187,7 @@ class Analysis {
     for (const text of [t.notationCoordinates, t.notationLocal, t.notationCrossing])
       guide.append(el('p', '', text));
     this.moves.before(guide);
-    this.treeView = new AnalysisTreeView<KingdomNode>({
+    this.treeView = new MoveTreeView<KingdomNode>({
       element: this.moves,
       tree: () => this.model,
       activePath: () => this.model.pathFor(this.tree.cursor),
@@ -308,7 +311,6 @@ class Analysis {
       perspectives: colors,
       settings: () => this.settings,
       fixedSettings: {
-        gaugeDock: 'bottom',
         notationLayout: 'compact',
         lockPanels: true,
         inline: false,
@@ -421,6 +423,11 @@ class Analysis {
     this.engine.stop();
     if (!this.engineView.enabled || this.tree.current.state.ending) return;
     const node = this.tree.current;
+    const cached = this.results.get(node);
+    if (cached) {
+      this.evaluation(node, cached, true);
+      return;
+    }
     this.engineView.thinking();
     this.engine
       .analyze(node.state.position, {
@@ -444,7 +451,7 @@ class Analysis {
   }
 
   private evaluation(node: Tree['current'], result: EngineResult, final: boolean): void {
-    this.results.set(node, result);
+    if (final && !result.timedOut) this.results.set(node, result);
     if (result.depth > 0 && result.lines.length)
       node.evaluation = { depth: result.depth, shares: balanceShares(result.lines[0]) };
     if (this.tree.current === node) {
@@ -473,20 +480,25 @@ class Analysis {
     }
     this.engine.stop();
     const run = (this.lineRun = { tree: this.tree, request: ++this.engineRequest });
-    const nodes = this.chart.line(this.tree).map(i => this.tree.nodes[i]);
+    const current = this.tree.current;
+    const nodes = [
+      current,
+      ...this.chart
+        .line(this.tree)
+        .map(i => this.tree.nodes[i])
+        .filter(n => n !== current),
+    ];
     this.engineView.lineButton.textContent = i18n.threeKingdoms.cancel;
     this.engineView.clear();
     try {
       for (const [index, node] of nodes.entries()) {
         if (this.lineRun !== run) return;
-        required('#xiangqi-save-status').textContent = i18n.threeKingdoms.analysisProgress(
-          index + 1,
-          nodes.length,
-        );
+        const cached = this.results.get(node);
         const terminal = terminalShares(node.state);
-        if (terminal) node.evaluation = { shares: terminal, depth: 0 };
+        if (cached) this.evaluation(node, cached, true);
+        else if (terminal) node.evaluation = { shares: terminal, depth: 0 };
         else {
-          this.engineView.progress(true, 0);
+          if (node === this.tree.current) this.engineView.progress(true, 0);
           this.cadence.reset(this.engineView.settings.depth, this.engineView.settings.arrowUpdates);
           this.arrowPosition = node.state.position;
           this.renderArrows();
@@ -508,7 +520,8 @@ class Analysis {
         this.lineRun = undefined;
         this.engineView.lineButton.textContent = i18n.threeKingdoms.analyseLine;
         this.save();
-        this.analyze();
+        const final = this.results.get(this.tree.current);
+        if (final) this.evaluation(this.tree.current, final, true);
       }
     }
   }
@@ -529,7 +542,9 @@ class Analysis {
         this.rules,
         this.tree.current.state,
         this.board.getPresentation().perspective,
-        this.settings.bestArrow && this.arrowPosition === this.tree.current.state.position
+        this.engineView.enabled &&
+          this.settings.bestArrow &&
+          this.arrowPosition === this.tree.current.state.position
           ? this.cadence.published
           : undefined,
         this.settings.variationArrows ? this.tree.children().map(i => this.tree.nodes[i].action) : [],

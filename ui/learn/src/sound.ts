@@ -1,5 +1,6 @@
 const make = (name: string, volume?: number) => {
-  site.sound.load(name);
+  // Learning cues belong to the course, independently of the user's move sound set.
+  site.sound.load(name, site.asset.url(`sound/standard/${name[0].toUpperCase() + name.slice(1)}.mp3`));
   return () => site.sound.play(name, volume);
 };
 

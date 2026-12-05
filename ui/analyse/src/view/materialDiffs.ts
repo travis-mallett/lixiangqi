@@ -1,12 +1,17 @@
 import type { VNode } from 'snabbdom';
 
-import * as materialView from 'lib/game/view/material';
+import {
+  renderJanggiPointsDiffs,
+  renderMaterialDiffs as renderXiangqiMaterialDiffs,
+} from 'lib/game/view/material';
 
 import type AnalyseCtrl from '@/ctrl';
 
 export const renderMaterialDiffs = (ctrl: AnalyseCtrl): [VNode, VNode] =>
-  materialView.renderMaterialDiffs(
-    ctrl.variantKey !== 'banqi' && !!ctrl.data.pref.showCaptured,
-    ctrl.bottomColor(),
-    ctrl.node.fen,
-  );
+  ctrl.variantKey === 'janggi'
+    ? renderJanggiPointsDiffs(ctrl.bottomColor(), ctrl.node.fen)
+    : renderXiangqiMaterialDiffs(
+        ctrl.variantKey !== 'banqi' && !!ctrl.data.pref.showCaptured,
+        ctrl.bottomColor(),
+        ctrl.node.fen,
+      );

@@ -18,6 +18,7 @@ import type AnalyseCtrl from '@/ctrl';
 import { type RelayViewContext } from '@/view/components';
 import { baseUrl } from '@/view/util';
 
+import { relayIframe } from '../../pgn/share';
 import { view as multiBoardView } from '../multiBoard';
 import { gameLinksListener } from '../studyChapters';
 import type StudyCtrl from '../studyCtrl';
@@ -190,8 +191,7 @@ const overview = (ctx: RelayViewContext) => {
   ];
 };
 
-export const relayIframe = (path: string) =>
-  `<iframe src="${baseUrl()}/embed${path}" style="width: 100%; aspect-ratio: 4/3;" frameborder="0"></iframe>`;
+export { relayIframe };
 
 const share = (ctx: RelayViewContext) => {
   const iframeHelp = hl(
@@ -236,7 +236,7 @@ const share = (ctx: RelayViewContext) => {
           'To download all the broadcasts, use ',
           hl(
             'a',
-            { attrs: { href: 'https://database.lixiangqi.org/#broadcasts' } },
+            { attrs: { href: 'https://database.lixiangqi.com/#broadcasts' } },
             'our full database exports',
           ),
           '.',

@@ -21,16 +21,26 @@ final class HistoryApi(
   lila.common.Bus.sub[lila.core.user.UserDelete]: del =>
     withColl(_.delete.one($id(del.id)).void)
 
-  def addPuzzle(user: User, completedAt: Instant, perf: lila.core.perf.Perf): Funit =
-    withColl: coll =>
-      val days = daysBetween(user.createdAt, completedAt)
+  def addPuzzle(
+      user: User,
+      completedAt: Instant,
+      perf: lila.core.perf.Perf,
+      objective: Option[(lila.core.history.PuzzleObjective, lila.core.perf.Perf)] = None,
+      db: Option[reactivemongo.api.DB] = None
+  ): Funit =
+    def write(coll: Coll): Funit =
+      val days = HistoryApi.daysBetween(user.createdAt, completedAt)
+      val sets =
+        (s"puzzle.$days" -> $int(perf.intRating)) ::
+          objective.map((obj, objPerf) => s"${obj.historyField}.$days" -> $int(objPerf.intRating)).toList
       coll.update
         .one(
           $id(user.id),
-          $set(s"puzzle.$days" -> perf.intRating),
+          $doc("$set" -> $doc(sets)),
           upsert = true
         )
         .void
+    db.fold(withColl(write))(transaction => withColl.inTransaction(transaction)(write))
 
   def add(user: User, game: Game, perfs: UserPerfs): Funit = withColl: coll =>
     val isStd = game.ratingVariant.standard
@@ -65,12 +75,43 @@ final class HistoryApi(
       .void
 
   private def daysBetween(from: Instant, to: Instant): Int =
-    scalalib.time.daysBetween(from.withTimeAtStartOfDay, to.withTimeAtStartOfDay)
+    HistoryApi.daysBetween(from, to)
 
   def get(userId: UserId): Fu[Option[History]] = withColl(_.one[History]($id(userId)))
 
   def ratingsMap[U: UserIdOf](user: U, perf: PerfKey): Fu[RatingsMap] =
     withColl(_.primitiveOne[RatingsMap]($id(user.id), perf.value).dmap(~_))
+
+  def puzzleHistory(
+      user: User,
+      perf: lila.core.perf.Perf,
+      matePerf: Option[lila.core.perf.Perf] = None,
+      tacticPerf: Option[lila.core.perf.Perf] = None
+  ): Fu[lila.core.history.PuzzleHistory] =
+    import lila.core.history.{ PuzzleHistory, PuzzleObjective }
+    withColl:
+      _.one[Bdoc](
+        $id(user.id),
+        $doc(
+          "puzzle" -> true,
+          PuzzleObjective.Mate.historyField -> true,
+          PuzzleObjective.Tactic.historyField -> true
+        )
+      ).map: docOpt =>
+        def toPoints(field: String, fallbackPerf: Option[lila.core.perf.Perf]): List[(String, Int)] =
+          val ratings = ~docOpt.flatMap(_.getAsOpt[RatingsMap](field))
+          if ratings.nonEmpty then
+            ratings.map((offset, rating) => user.createdAt.plusDays(offset).date.toString -> rating.value)
+          else
+            fallbackPerf
+              .filter(_.nb > 0)
+              .flatMap(p => p.latest.map(t => t.toString.take(10) -> p.intRating.value))
+              .toList
+        PuzzleHistory(
+          overall = toPoints("puzzle", perf.some),
+          mate = toPoints(PuzzleObjective.Mate.historyField, matePerf),
+          tactic = toPoints(PuzzleObjective.Tactic.historyField, tacticPerf)
+        )
 
   def progresses(
       users: List[lila.core.user.WithPerf],
@@ -119,3 +160,7 @@ final class HistoryApi(
                   case (max, _) => max
               }
           }).dmap(_ | currentRating)
+
+object HistoryApi:
+  def daysBetween(from: Instant, to: Instant): Int =
+    lila.core.history.HistoryDays.between(from, to)

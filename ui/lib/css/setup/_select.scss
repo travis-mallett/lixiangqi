@@ -11,6 +11,7 @@
   }
 
   select,
+  .variant-picker,
   output,
   .complete-parent {
     flex: 2 1 16rem;
@@ -28,6 +29,7 @@
 
     label,
     select,
+    .variant-picker,
     output,
     .complete-parent {
       flex: none;

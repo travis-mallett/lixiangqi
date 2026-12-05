@@ -104,7 +104,8 @@ for (const narrow of [false, true]) {
     await page.addScriptTag({ content: source });
     await page.evaluate(async () => {
       const w = window as any;
-      w.i18n = { site: new Proxy({}, { get: (_, key) => String(key) }) };
+      const keys = new Proxy({}, { get: (_, key) => String(key) });
+      w.i18n = { site: keys, inbox: keys };
       const draft = new w.ugc.AttachmentDraft('msg', 'bob');
       await draft.mount(document.querySelector('#picker'), document.querySelector('textarea'), () => {
         document.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = !draft.ready;
@@ -115,12 +116,12 @@ for (const narrow of [false, true]) {
     const plus = page.getByRole('button', { name: 'attachMedia' });
     await plus.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByRole('button', { name: 'mediaPhotos' })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'photosAndVideos' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(plus).toBeFocused();
     await plus.click();
     const picker = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'mediaFiles' }).click();
+    await page.getByRole('menuitem', { name: 'file', exact: true }).click();
     await (
       await picker
     ).setFiles(

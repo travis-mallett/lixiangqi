@@ -29,25 +29,24 @@
     flex: 0 0 16.666%;
     display: flex;
     justify-content: center;
-    align-items: flex-end;
+    align-items: center;
     background: $c-bg-zebra;
+    color: $c-font-dim;
+    font-size: $move-index-font-size;
   }
 
   #{$move-tag} {
     /* Edge 18: flex: 0 0 calc(100% * 5 / 12); causes wrap */
     flex: 0 0 41.666%;
-    padding-inline-start: 0.7em;
+    padding: $move-cell-padding-block $move-cell-padding-inline;
     cursor: pointer;
 
     &:hover {
-      background: $c-primary;
-      color: #fff;
+      @include move-cell-hover;
     }
 
     &.#{$active-class} {
-      font-weight: bold;
-      background: color-mix(in oklab, $c-primary 20%, $c-bg);
-      color: $c-font-clear;
+      @include move-cell-active;
     }
   }
 

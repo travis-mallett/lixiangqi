@@ -8,6 +8,13 @@ import { type Manifest, updateManifest } from './manifest.ts';
 import { makeTask, stopTask } from './task.ts';
 
 let esbuildCtx: es.BuildContext | undefined;
+let coalescedEntries = new Set<string>();
+const standaloneEntries = new Set([
+  'serviceWorker.ts',
+  'site.tvEmbed.ts',
+  'site.puzzleEmbed.ts',
+  'viewer.embed.ts',
+]);
 
 export async function esbuild(): Promise<[string, string] | undefined> {
   if (!env.begin('esbuild')) return;
@@ -48,6 +55,11 @@ export async function esbuild(): Promise<[string, string] | undefined> {
       execute: async entryPoints => {
         await esbuildCtx?.dispose();
         entryPoints.sort();
+        coalescedEntries = new Set(
+          entryPoints
+            .filter(entry => !standaloneEntries.has(basename(entry)))
+            .map(entry => entry.replaceAll('\\', '/')),
+        );
         esbuildCtx = await es.context({ ...options, entryPoints });
         if (env.watch) await esbuildCtx.watch();
         else {
@@ -163,10 +175,15 @@ const plugins = [
   {
     name: 'condenseLiterals',
     setup(build: es.PluginBuild) {
-      build.onLoad({ filter: /\.ts$/ }, async (args: es.OnLoadArgs) => ({
-        loader: 'ts',
-        contents: condenseLiterals(await fs.promises.readFile(args.path, 'utf8')),
-      }));
+      build.onLoad({ filter: /\.ts$/ }, async (args: es.OnLoadArgs) => {
+        const normalized = args.path.replaceAll('\\', '/');
+        const source = condenseLiterals(await fs.promises.readFile(args.path, 'utf8'));
+        const siteCorePath = join(env.rootDir, 'ui/lib/src/siteCore.ts').replaceAll('\\', '/');
+        const contents = coalescedEntries.has(normalized)
+          ? `import { _siteCore } from '${siteCorePath}'; void _siteCore;\n${source}`
+          : source;
+        return { loader: 'ts', contents };
+      });
     },
   },
   {

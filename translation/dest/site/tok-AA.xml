@@ -320,7 +320,6 @@
   <string name="subject">sina toki pi ijo seme?</string>
   <string name="send">o pana</string>
   <string name="incrementInSeconds">tenpo Sekunta sin pi tawa wan</string>
-  <string name="freeOnlineChess">musi pi mani ala</string>
   <plurals name="nbRated">
     <item quantity="one">musi %s pi nanpa wawa</item>
     <item quantity="other">musi %s pi nanpa wawa</item>
@@ -396,8 +395,6 @@
   <string name="mustBeInTeam">wile lon kulupu \"%s\"</string>
   <string name="youAreNotInTeam">sina lon kulupu \"%s\" ala</string>
   <string name="backToGame">o tawa musi</string>
-  <string name="siteDescription">musi pi mani ala
-o musi lon lipu pona. sina wile ala pana e nimi li wile ala e ilo. sitelen esun li lon ala. sina en jan pona sina en jan ante li ken musi lon ilo sona.</string>
   <string name="xJoinedTeamY">%1$s li tawa kulupu %2$s</string>
   <string name="xCreatedTeamY">%1$s li pali e kulupu %2$s</string>
   <string name="startedStreaming">toki open</string>

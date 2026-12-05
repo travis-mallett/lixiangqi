@@ -340,9 +340,19 @@ final class TournamentRepo(val coll: Coll, playerCollName: CollName)(using Execu
   def setSchedule(tourId: TourId, schedule: Option[Scheduled]) =
     coll.updateOrUnsetField($id(tourId), "schedule", schedule).void
 
-  def insert(tour: Tournament) = coll.insert.one(tour)
+  def insert(tour: Tournament) =
+    require(
+      lila.xiangqi.VariantPolicy.communityContent(tour.gameVariant),
+      "Variant is not available for tournaments"
+    )
+    coll.insert.one(tour)
 
-  def insert(tours: Seq[Tournament]) = tours.nonEmpty.so(coll.insert(ordered = false).many(tours).void)
+  def insert(tours: Seq[Tournament]) =
+    require(
+      tours.forall(t => lila.xiangqi.VariantPolicy.communityContent(t.gameVariant)),
+      "Variant is not available for tournaments"
+    )
+    tours.nonEmpty.so(coll.insert(ordered = false).many(tours).void)
 
   def remove(tour: Tournament) = coll.delete.one($id(tour.id))
 

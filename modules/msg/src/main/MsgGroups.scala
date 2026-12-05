@@ -86,30 +86,17 @@ final class MsgGroups(
         .flatMap(ids => lightUserApi.asyncMany(ids.toList.sorted(using stringOrdering)))
         .map(_.flatten)
 
-  private def eligible(peer: UserId, text: Option[String])(using me: Me): Fu[Boolean] =
+  private def canInvite(peer: UserId)(using me: Me): Fu[Boolean] =
     contactApi
       .contacts(me, peer)
       .flatMapz: pair =>
-        (!pair.any(c => !c.enabled.contains(true))).so:
-          text match
-            case None => security.may.post(pair, isNew = true)
-            case Some(body) =>
-              security.can
-                .post(
-                  pair,
-                  body,
-                  isNew = false,
-                  unlimited = true,
-                  inGroup = true,
-                  hasNonTextContent = body.isEmpty
-                )
-                .map(v => v == MsgSecurity.Ok || v == MsgSecurity.TrollFriend)
+        (!pair.any(c => !c.enabled.contains(true))).so(security.may.post(pair, isNew = true))
 
   private def invitees(ids: List[UserId])(using me: Me) = for
     _ <- check(ids.nonEmpty && ids.size < maxMembers)
     blocked <- relationApi.filterBlocked(me.userId, ids)
     _ <- check(blocked.isEmpty)
-    allowed <- ids.traverse(eligible(_, None))
+    allowed <- ids.traverse(canInvite)
     _ <- check(allowed.forall(identity))
   yield ()
 
@@ -142,34 +129,35 @@ final class MsgGroups(
         refresh(users, id)
         id
 
-  def contacts(before: Option[Instant], max: Int, filter: Bdoc = $empty)(using
+  def contacts(before: Option[InboxCursor], max: Int, filter: Bdoc = $empty)(using
       me: Me
   ): Fu[List[(Instant, JsObject)]] =
+    val date = s"previews.${me.userId}.date"
     colls.mailboxIndexes >> colls.group
-      .find(
-        filter ++ $doc("users" -> me.userId, "hidden".$ne(me.userId)) ++ before.so(at =>
-          $doc(s"previews.${me.userId}.date".$lt(at))
-        )
-      )
-      .sort($sort.desc(s"previews.${me.userId}.date"))
+      .find($and(filter, $doc("users" -> me.userId, "hidden".$ne(me.userId)), before.so(_.filter(date))))
+      .sort($doc(date -> -1, "_id" -> -1))
       .cursor[MsgGroup]()
       .list(max)
       .map(_.map(g => g.previews(me.userId.value).date -> g.contact(me)))
 
-  def conversation(id: String, before: Option[Long])(using me: Me): Fu[JsObject] = for
+  def conversation(id: String, before: Option[InboxCursor])(using me: Me): Fu[JsObject] = for
     g <- room(id)
     selector = visible(id, me)
-    msgs <- colls.msg
-      .find(selector ++ before.so(t => $doc("date".$lt(millisToInstant(t)))))
-      .sort($sort.desc("date"))
+    batch <- colls.timelineIndex >> colls.msg
+      .find(selector ++ before.so(_.filter("date")))
+      .sort($doc("date" -> -1, "_id" -> -1))
       .cursor[Bdoc]()
-      .list(100)
+      .list(101)
+    msgs = batch.take(100)
     pins <- colls.pinnedIndex >> colls.msg
       .find(selector ++ $doc("pinnedAt".$exists(true), "deletedAt".$exists(false)))
       .sort($sort.desc("pinnedAt"))
       .cursor[Bdoc]()
       .list(3)
     allowed <- media.visibleGroupMedia(msgs ++ pins, me)
+    rows = msgs.map(visibleMessage(_, me, allowed))
+    pinned = pins.map(visibleMessage(_, me, allowed))
+    render <- json.timeline(rows ++ pinned)
     users <- lightUserApi.asyncMany(g.users)
   yield Json.obj(
     "user" -> g.identity,
@@ -180,8 +168,9 @@ final class MsgGroups(
     "adminAddOnly" -> g.adminAddOnly,
     "requests" -> g.requests.filter(_ => g.admins.contains(me.userId)),
     "description" -> g.description,
-    "msgs" -> msgs.map(d => json.renderMsg(visibleMessage(d, me, allowed))),
-    "pinned" -> pins.map(d => json.renderMsg(visibleMessage(d, me, allowed))),
+    "msgs" -> rows.map(render),
+    "next" -> InboxCursor.next(rows, batch.size > rows.size).map(_.json),
+    "pinned" -> pinned.map(render),
     "postable" -> (g.users.size > 1),
     "relations" -> Json.obj()
   )
@@ -303,7 +292,7 @@ final class MsgGroups(
                 .make(body, me, nowInstant, handles, content.exists(_.boards.nonEmpty))
                 .fold(fail[Msg]("invalid"))(fuccess)
               quote <- reply.traverse(find(id, _))
-              peers <- g.users.filterNot(_.is(me)).filterA(eligible(_, Some(body)))
+              peers <- security.groupRecipients(me, g.users.filterNot(_.is(me)), body)
               audience = me.userId :: peers
               _ <- check(
                 peers.nonEmpty && quote
@@ -349,10 +338,11 @@ final class MsgGroups(
                       latestFor.nonEmpty.so($set(previews) ++ $pull("hidden".$in(latestFor)))
                   )
                 yield ()
+              rendered <- json.timelineMsg(m)
               _ = emit(
                 audience,
                 "msgChanged",
-                Json.obj("user" -> id, "msg" -> json.renderMsg(m), "kind" -> "new")
+                Json.obj("user" -> id, "msg" -> rendered, "kind" -> "new")
               )
               _ = peers.foreach(u => shutupApi.privateMessage(me, u, m.text))
               _ = notifier.onGroupPost(id, m, peers)
@@ -366,7 +356,7 @@ final class MsgGroups(
   def typing(id: String, active: Boolean)(using me: Me): Funit =
     limit(me.userId, funit)(
       room(id)
-        .flatMap(g => g.users.filterNot(_.is(me)).filterA(eligible(_, None)))
+        .flatMap(g => security.groupRecipients(me, g.users.filterNot(_.is(me)), ""))
         .map(users =>
           emit(users, "msgTyping", Json.obj("user" -> id, "sender" -> me.userId, "active" -> active))
         )
@@ -587,6 +577,47 @@ final class MsgGroups(
         emit(audience, "msgRemoved", Json.obj("user" -> id, "id" -> mid))
         old.copy(deletedAt = Some(nowInstant), pinnedAt = None)
 
+  /** The site-wide communications removal is independent of the moderator's room membership. */
+  def removeByAuthor(author: UserId): Funit =
+    colls.msg
+      .distinctEasy[String, List]("tid", $doc("user" -> author, "audience".$exists(true)))
+      .flatMap(_.sequentiallyVoid(removeAuthoredIn(_, author)))
+
+  private def removeAuthoredIn(id: String, author: UserId): Funit =
+    val selector = $doc("tid" -> id, "user" -> author)
+    def batch(): Funit = attachments
+      .transaction { tx =>
+        val rooms: Coll = tx.collection(colls.group.name)
+        val msgs: Coll = tx.collection(colls.msg.name)
+        for
+          room <- rooms.findAndUpdateSimplified[MsgGroup]($id(id), $inc("serial" -> 1))
+          rows <- msgs.find(selector, Some($doc("audience" -> 1))).cursor[Bdoc]().list(100)
+          ids = rows.flatMap(_.string("_id")).toSet
+          _ <- ids.nonEmpty.so(msgs.delete.one(selector ++ $inIds(ids), limit = Some(0)).void)
+          _ <- room.so: g =>
+            g.users
+              .filter(u => g.previews.get(u.value).flatMap(_.id).exists(ids))
+              .sequentiallyVoid: u =>
+                msgs
+                  .find(visible(id, u))
+                  .sort($doc("date" -> -1, "_id" -> -1))
+                  .one[Bdoc]
+                  .flatMap: last =>
+                    val preview =
+                      last.fold(Msg.Last("", u, g.updatedAt, read = true))(d => message(d, u).asLast)
+                    rooms.update.one($id(id), $set(s"previews.$u" -> preview)).void
+        yield rows -> room.toList.flatMap(_.users).toSet
+      }
+      .flatMap: (rows, members) =>
+        rows.foreach: row =>
+          emit(
+            media.audience(row).filter(members),
+            "msgRemoved",
+            Json.obj("user" -> id, "id" -> row.string("_id"))
+          )
+        (rows.size == 100).so(batch())
+    batch()
+
   def update(
       id: String,
       msgId: String,
@@ -620,8 +651,9 @@ final class MsgGroups(
             val items = replacement.getOrElse(old.attachments)
             for
               clean <- Msg.make(value, me, at, items).fold(fail[Msg]("invalid"))(fuccess)
-              allowed <- audience.filterNot(_.is(me)).traverse(eligible(_, Some(clean.text)))
-              _ <- check(allowed.forall(identity))
+              peers = audience.filterNot(_.is(me))
+              allowed <- security.groupRecipients(me, peers, clean.text)
+              _ <- check(allowed.size == peers.size)
             yield old.copy(
               text = clean.text,
               card = None,
@@ -664,17 +696,21 @@ final class MsgGroups(
                       $set(s"previews.${me.userId}" -> message(d, me).asLast)
                     )
                     rooms.update.one($id(id) ++ $doc(s"previews.${me.userId}.id" -> msgId), change).void
-              else
-                audience.sequentiallyVoid: u =>
-                  rooms.update
-                    .one(
-                      $id(id) ++ $doc(s"previews.$u.id" -> msgId),
-                      $set(
-                        s"previews.$u.text" -> saved.asLast.text,
-                        s"previews.$u.deleted" -> saved.deletedAt.nonEmpty
-                      )
-                    )
-                    .void
+              else if action == "edit" || action == "deleteEveryone" then
+                // The room write above fences concurrent posts and acknowledgements.
+                rooms
+                  .byId[MsgGroup](id)
+                  .flatMapz: current =>
+                    val fields = audience
+                      .filter(u => current.previews.get(u.value).exists(_.id.contains(msgId)))
+                      .foldLeft($empty): (updates, u) =>
+                        updates ++ $doc(
+                          s"previews.$u.text" -> saved.asLast.text,
+                          s"previews.$u.deleted" -> saved.deletedAt.nonEmpty
+                        ) ++
+                          saved.deletedAt.isDefined.so($doc(s"previews.$u.read" -> true))
+                    fields.elements.nonEmpty.so(rooms.update.one($id(id), $set(fields)).void)
+              else funit
             overflow <- (action == "pin" && value == "true").so:
               msgs
                 .find($doc("tid" -> id, "pinnedAt".$exists(true)))
@@ -685,18 +721,7 @@ final class MsgGroups(
             _ <- overflow.sequentiallyVoid: pinned =>
               msgs.update.one($id(pinned.string("_id").get), $unset("pinnedAt") ++ $inc("revision" -> 1)).void
           yield overflow
-        _ <- (action == "edit" || action == "deleteEveryone").so(
-          audience.sequentiallyVoid(u =>
-            notifyApi.remove(
-              u,
-              $doc(
-                "content.thread" -> id,
-                "content.user" -> old.user,
-                "content.text" -> lila.common.String.shorten(old.text, 40)
-              )
-            )
-          )
-        )
+        _ <- (action == "edit" || action == "deleteEveryone").so(notifyApi.removeMessage(id, msgId))
         activeRecipients <- contactApi.enabledIds(audience)
         recipients = audience.diff(doc.getAsOpt[List[UserId]]("del").getOrElse(Nil)).filter(activeRecipients)
         withMedia <-
@@ -706,6 +731,7 @@ final class MsgGroups(
               blocked <- relationApi.filterBlocked(saved.user, recipients)
               blocking <- relationApi.filterBlocking(recipients, saved.user)
             yield recipients.toSet -- blocked -- blocking
+        render <- json.timeline(List(saved))
       yield
         unpinned.foreach: record =>
           val recipients = media
@@ -716,17 +742,17 @@ final class MsgGroups(
         if action == "deleteMe" then
           emit(List(me.userId), "msgRemoved", Json.obj("user" -> id, "id" -> msgId))
         else
-          recipients
-            .groupBy(withMedia)
-            .foreach: (ok, users) =>
-              val shown = if ok then saved else saved.copy(attachments = Nil)
-              emit(
-                users,
-                "msgChanged",
-                Json.obj(
-                  "user" -> id,
-                  "kind" -> "update",
-                  "msg" -> json.renderMsg(shown.copy(readAt = None, deliveredAt = None))
-                )
+          val forViewer = GroupMessages.withReceipts(doc, saved)
+          recipients.foreach: u =>
+            val view = forViewer(u)
+            val shown = if withMedia(u) then view else view.copy(attachments = Nil)
+            emit(
+              List(u),
+              "msgChanged",
+              Json.obj(
+                "user" -> id,
+                "kind" -> "update",
+                "msg" -> render(shown)
               )
+            )
         if withMedia(me.userId) then saved else saved.copy(attachments = Nil)

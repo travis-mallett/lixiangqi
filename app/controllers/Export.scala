@@ -6,7 +6,8 @@ import play.api.mvc.Result
 
 import lila.app.{ *, given }
 import lila.core.id.PuzzleId
-import lila.pref.{ BoardThemes, PieceSets }
+import lila.pref.{ BoardThemes, PieceSets, VariantAppearance }
+import lila.common.HTTPRequest.queryStringBoolOpt
 import lila.xiangqi.{ Xiangqi, XiangqiRules }
 
 final class Export(env: Env) extends LilaController(env):
@@ -24,14 +25,15 @@ final class Export(env: Env) extends LilaController(env):
     NoCrawlersUnlessPreview:
       exportImageOf(env.game.gameRepo.game(id)): game =>
         val options = lila.game.GifExport.Options.fromReq
+        val style = VariantAppearance.forExport(game.nativeVariant.key, theme, piece)
         val filename = s"lixiangqi-game-${game.id}-${if color.white then "red" else "black"}.gif"
         stream(filename, cacheSeconds = if game.finishedOrAborted then 3600 * 24 else 10):
           for
             analysis <- options.glyphs.so(env.analyse.repo.byGame(game))
             source <- env.game.gifExport.fromPov(
               Pov(game, color),
-              BoardThemes.get(theme).key,
-              PieceSets.get(piece).key,
+              style.boardTheme,
+              style.pieceSet,
               analysis,
               options
             )
@@ -43,8 +45,9 @@ final class Export(env: Env) extends LilaController(env):
   def gameThumbnail(id: GameId, theme: Option[String], piece: Option[String]) = Anon:
     exportImageOf(env.game.gameRepo.game(id)) { game =>
       val filename = s"lixiangqi-game-${game.id}-thumbnail.gif"
+      val style = VariantAppearance.forExport(game.nativeVariant.key, theme, piece)
       env.game.gifExport
-        .gameThumbnail(game, BoardThemes.get(theme).key, PieceSets.get(piece).key)
+        .gameThumbnail(game, style.boardTheme, style.pieceSet, queryStringBoolOpt("coordinates"))
         .pipe(stream(filename, cacheSeconds = if game.finishedOrAborted then 3600 * 24 else 10))
     }
 
@@ -77,13 +80,15 @@ final class Export(env: Env) extends LilaController(env):
       case Left(error) => fuccess(BadRequest(error))
       case Right((position, side)) =>
         exportImageOf(fuccess(position.some)): position =>
+          val style = VariantAppearance.forExport(position.variant, theme, piece)
           env.game.gifExport
             .thumbnail(
               position = position,
               lastMove = lastMove,
               orientation = side,
-              theme = BoardThemes.get(theme).key,
-              piece = PieceSets.get(piece).key,
+              theme = style.boardTheme,
+              piece = style.pieceSet,
+              coordinates = queryStringBoolOpt("coordinates"),
               description = s"fenThumbnail $fen"
             )
             .pipe(stream(s"lixiangqi-fen.gif"))

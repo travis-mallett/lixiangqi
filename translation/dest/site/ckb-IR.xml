@@ -312,7 +312,6 @@
   <string name="subject">سەردێڕ</string>
   <string name="send">ناردن</string>
   <string name="incrementInSeconds">زیادکردن بە چرکە</string>
-  <string name="freeOnlineChess">شەترنج بە خۆڕایی لە ئینتەرنێت</string>
   <plurals name="nbRated">
     <item quantity="one">%s هەڵسەنگێنراو</item>
     <item quantity="other">%s هەڵسەنگێنراو</item>
@@ -397,7 +396,6 @@
   <string name="mustBeInTeam">پێویستە لەو تیمە بیت %s</string>
   <string name="youAreNotInTeam">تۆ لەو تیمە نیت %s</string>
   <string name="backToGame">گەڕانەوە بۆ یاری</string>
-  <string name="siteDescription">وێبسایتی شەترەنجی خۆڕایی. یاری شەترەنج بکە لە ڕووکارێکی نوێدا. بە بێ هیچ ناو تۆمارکردنێک، هیچ ڕێکلامێک. یاری شەترەنج لەگەڵ کۆمپیوتەر، هاوڕێ یان رکابەری هەرەمەکی.</string>
   <string name="xJoinedTeamY">%1$s پەیوەندی بە تیمەوە کرد %2$s</string>
   <string name="xCreatedTeamY">%1$s تیمێکی دروستکرد %2$s</string>
   <string name="startedStreaming">دەستی بە پەخشی راستەوخۆ کرد</string>

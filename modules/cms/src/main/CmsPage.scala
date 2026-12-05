@@ -20,6 +20,22 @@ case class CmsPage(
 
 object CmsPage:
 
+  private[cms] def preferredLanguages(
+      requested: Option[Language],
+      negotiated: => List[Language]
+  ): List[Language] =
+    (requested.fold(negotiated)(List(_)) :+ lila.core.i18n.defaultLanguage).distinct
+
+  private[cms] def select(
+      key: CmsPageKey,
+      languages: List[Language],
+      stored: List[CmsPage],
+      canPreview: Boolean
+  ): Option[CmsPage] =
+    val readable = languages.collectFirstSome: language =>
+      stored.find(p => p.language == language && (p.live || canPreview))
+    readable.orElse(CmsPageDefaults.get(key)).orElse(CmsRecoveredPageDefaults.get(key))
+
   opaque type Key = String
   object Key extends OpaqueString[Key]
 

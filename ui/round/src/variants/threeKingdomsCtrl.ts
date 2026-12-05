@@ -51,9 +51,12 @@ export class Round {
   private error = '';
   private engineFailed = false;
   private source?: EventSource;
+  private missedSnapshot?: Game;
+  private historyRequest?: Promise<Game>;
   private busy = false;
-  private searching?: string;
+  private searching?: number;
   private botTimer?: ReturnType<typeof setTimeout>;
+  private retryDelay = 1000;
   private destroyed = false;
   private serverOffset = 0;
   private bookmarked = false;
@@ -93,7 +96,7 @@ export class Round {
     if (this.localOwner) this.persistLocal();
     this.render();
     this.timer = setInterval(() => this.tick(), 200);
-    window.addEventListener('pagehide', () => this.destroy(), { once: true });
+    window.addEventListener('pagehide', this.onPageHide, { once: true });
     if (!local) this.connect();
     if (!local && bootstrap.me)
       void request<{ bookmarked: boolean }>(`game/${game.id}/bookmark`)
@@ -108,9 +111,8 @@ export class Round {
   }
 
   private myColor(): Color | undefined {
-    return (
-      this.game.seats.find(seat => seat.user?.id === (this.bootstrap.me ?? 'local'))?.color ?? this.guestColor
-    );
+    const user = this.local ? 'local' : this.bootstrap.me;
+    return this.game.seats.find(seat => seat.user?.id === user)?.color ?? this.guestColor;
   }
 
   private replay(): void {
@@ -132,6 +134,7 @@ export class Round {
     this.source.onmessage = event => {
       const data = JSON.parse(event.data);
       if (data.position) void this.receive(data as Game);
+      else if (this.missedSnapshot) void this.receive(this.missedSnapshot);
     };
     this.source.onerror = () => {
       this.error = i18n.threeKingdoms.reconnecting;
@@ -145,15 +148,26 @@ export class Round {
 
   private async receive(next: Game): Promise<void> {
     if (this.destroyed || next.revision <= this.game.revision) return;
+    const consecutive = next.revision === this.game.revision + 1;
     if (next.events.length !== next.eventCount) {
-      if (next.eventCount === this.game.eventCount + 1) next.events = [...this.game.events, ...next.events];
-      else if (next.eventCount === this.game.eventCount && next.position === this.game.position)
+      if (consecutive && next.eventCount === this.game.eventCount + 1)
+        next.events = [...this.game.events, ...next.events];
+      else if (
+        consecutive &&
+        next.eventCount === this.game.eventCount &&
+        next.position === this.game.position
+      )
         next.events = this.game.events;
       else {
+        this.missedSnapshot = next;
         try {
-          return this.receive(await request<Game>(`game/${next.id}?history=true`));
+          this.historyRequest ??= request<Game>(`game/${next.id}?history=true`).finally(() => {
+            this.historyRequest = undefined;
+          });
+          return this.receive(await this.historyRequest);
         } catch (e) {
           this.error = errorText(e);
+          if (!this.destroyed) this.render();
           return;
         }
       }
@@ -161,11 +175,13 @@ export class Round {
     const before = this.state;
     const wasLive = this.cursor === this.states.length - 1;
     const cursor = this.cursor;
+    if (this.missedSnapshot && next.revision >= this.missedSnapshot.revision) this.missedSnapshot = undefined;
     this.game = next;
     this.serverOffset = this.local ? 0 : next.serverTime - Date.now();
     this.state = this.rules.inspect(next.position);
-    if (next.eventCount === this.states.length) this.states.push(this.state);
-    else if (next.eventCount + 1 !== this.states.length) this.replay();
+    if (!consecutive || next.eventCount + 1 < this.states.length || next.eventCount > this.states.length)
+      this.replay();
+    else if (next.eventCount === this.states.length) this.states.push(this.state);
     if (next.eventCount + 1 === this.states.length) this.states[this.states.length - 1] = this.state;
     this.cursor = wasLive ? this.states.length - 1 : Math.min(cursor, this.states.length - 1);
     this.board.display(
@@ -176,7 +192,11 @@ export class Round {
     );
     this.engine.stop();
     clearTimeout(this.botTimer);
+    this.botTimer = undefined;
     this.searching = undefined;
+    this.retryDelay = 1000;
+    this.engineFailed = false;
+    this.error = '';
     this.render();
     if (this.localOwner) this.persistLocal();
     this.bot();
@@ -198,14 +218,10 @@ export class Round {
   }
 
   private render(): void {
+    if (this.destroyed) return;
     const me = this.myColor();
     const active = !!me && this.state.active.includes(me);
-    const mode =
-      this.game.source === 'computer'
-        ? 'ai'
-        : this.game.rated && this.game.source !== 'friend'
-          ? 'rated'
-          : 'friend';
+    const mode = this.game.source === 'computer' ? 'ai' : 'friend';
     const playing = active && !this.state.ending;
     wsSetActivity(
       playing ? `threeKingdoms-${mode}` : undefined,
@@ -273,7 +289,6 @@ export class Round {
       if (
         me &&
         (!this.localOwner || this.local) &&
-        !this.game.rated &&
         !this.game.tournamentId &&
         this.game.events[this.game.events.length - 1]?.action.includes('>') &&
         this.states[this.states.length - 2]?.active.includes(me)
@@ -329,7 +344,6 @@ export class Round {
             player.user
               ? player.user.id !== 'local' && userLink({ name: player.user.name, online: false, line: false })
               : hl('name', player.guest ? i18n.site.anonymous : `${i18n.site.computer} ${player.aiLevel}`),
-            player.rank && hl('rank', player.rank),
           ]),
           this.game.clock.timeMode !== 'unlimited' &&
             hl('div.rclock', { class: { running: color === this.state.turn && !this.state.ending } }, [
@@ -414,6 +428,8 @@ export class Round {
           hl('p.error', { attrs: { role: 'alert' } }, this.error),
           this.engineFailed &&
             button(t.retry, () => {
+              clearTimeout(this.botTimer);
+              this.botTimer = undefined;
               this.engineFailed = false;
               this.bot();
             }),
@@ -473,7 +489,7 @@ export class Round {
       void this.localAction('timeout', this.state.turn);
   }
 
-  private async act(action: string): Promise<void> {
+  private async act(action: string, botRevision?: number): Promise<void> {
     if (this.busy) return;
     if (this.local) return this.localAction(action, action.includes('>') ? this.state.turn : this.myColor()!);
     this.busy = true;
@@ -490,6 +506,7 @@ export class Round {
       } catch {
         /* EventSource retries. */
       }
+      if (!this.destroyed && botRevision === this.game.revision) this.retryBot();
     } finally {
       this.busy = false;
       this.render();
@@ -501,6 +518,11 @@ export class Round {
     if (this.busy) return;
     this.busy = true;
     try {
+      const now = Date.now();
+      if (this.game.clock.deadline !== null && now >= this.game.clock.deadline) {
+        action = 'timeout';
+        actor = this.state.turn;
+      }
       if (action === 'takeback') {
         let index = this.game.events.length - 1;
         while (
@@ -517,7 +539,6 @@ export class Round {
         const events = this.game.events.slice(0, index);
         let restored = this.game.initial;
         for (const event of events) restored = this.rules.event(restored, event.actor, event.action);
-        const now = Date.now();
         const remaining =
           events[events.length - 1]?.clocks ?? colors.map(() => this.game.clock.initialSeconds * 1000);
         const turn = this.rules.inspect(restored).turn;
@@ -536,13 +557,13 @@ export class Round {
           },
         });
       } else {
-        const now = Date.now();
         const nextPosition = this.rules.event(this.game.position, actor, action);
         const next = this.rules.inspect(nextPosition);
         const remaining = this.game.clock.remaining.slice();
         const index = colors.indexOf(this.state.turn);
         const switches = next.turn !== this.state.turn || !!next.ending || action.includes('>');
-        if (switches) remaining[index] = Math.max(0, remaining[index] - (now - this.game.clock.startedAt));
+        if (switches)
+          remaining[index] = Math.max(0, remaining[index] - Math.max(0, now - this.game.clock.startedAt));
         const startedAt = switches ? now : this.game.clock.startedAt;
         const event = { action, actor, at: now, clocks: remaining };
         await this.receive({
@@ -584,7 +605,7 @@ export class Round {
         initialSeconds: this.game.clock.initialSeconds,
         moveSeconds: this.game.clock.moveSeconds,
         events: this.game.events,
-        elapsed: Math.max(0, Date.now() - this.game.clock.startedAt),
+        elapsed: Math.max(0, this.game.events[this.game.events.length - 1].at - this.game.clock.startedAt),
       };
       const next = await request<Game>(
         'complete-local',
@@ -616,47 +637,68 @@ export class Round {
       void this.archiveLocal();
       return;
     }
+    if (this.destroyed || this.busy || this.botTimer !== undefined) return;
     const seat = this.game.seats.find(s => s.color === this.state.turn);
     if (
-      this.destroyed ||
-      this.busy ||
       this.state.ending ||
       !seat?.aiLevel ||
       !this.myColor() ||
       (!this.local && !this.state.active.includes(this.myColor()!)) ||
-      (!this.local && this.game.botHost !== this.bootstrap.me) ||
-      this.searching === this.game.position
+      this.searching === this.game.revision
     )
       return;
-    const position = (this.searching = this.game.position);
+    if (!this.local && this.game.botHost !== this.bootstrap.me) {
+      const takeover = this.game.botHostFallbackAt;
+      if (takeover == null) return;
+      const wait = takeover - Date.now() - this.serverOffset;
+      if (wait > 0) return this.scheduleBot(wait, () => this.bot());
+    }
+    const position = this.game.position;
     const startedAt = performance.now();
-    const revision = this.game.revision;
+    const revision = (this.searching = this.game.revision);
     this.engine
-      .analyze(position, seat.aiLevel)
-      .then(result => {
-        if (!this.destroyed && position === this.game.position) {
-          const move = result.lines[0]?.pvMoves[0];
-          if (!move) throw new Error('No engine move for an active position');
+      .play(
+        position,
+        seat.aiLevel,
+        this.game.clock.deadline === null ? undefined : this.game.clock.deadline - this.serverOffset - 500,
+      )
+      .then(move => {
+        if (!this.destroyed && revision === this.game.revision) {
           const play = () => {
-            if (!this.destroyed && revision === this.game.revision && position === this.game.position)
-              void this.act(move);
+            if (this.destroyed || revision !== this.game.revision) return;
+            this.searching = undefined;
+            void this.act(move, revision);
           };
           // Search time counts toward each opponent's minimum response time.
           const clock = this.game.clock;
           const timeLeft =
             clock.deadline === null ? Infinity : clock.deadline - Date.now() - this.serverOffset;
           const remaining = Math.min(2000 - (performance.now() - startedAt), timeLeft - 500);
-          if (remaining > 0) this.botTimer = setTimeout(play, remaining);
+          if (remaining > 0) this.scheduleBot(remaining, play);
           else play();
         }
       })
       .catch(error => {
-        if (error.name === 'AbortError') return;
+        if (this.destroyed || this.game.revision !== revision || error.name === 'AbortError') return;
         this.searching = undefined;
         this.error = i18n.threeKingdoms.engineUnavailable;
-        this.engineFailed = true;
+        this.retryBot();
         this.render();
       });
+  }
+
+  private scheduleBot(delay: number, action: () => void): void {
+    clearTimeout(this.botTimer);
+    this.botTimer = setTimeout(() => {
+      this.botTimer = undefined;
+      action();
+    }, delay);
+  }
+
+  private retryBot(): void {
+    this.engineFailed = true;
+    this.scheduleBot(this.retryDelay, () => this.bot());
+    this.retryDelay = Math.min(30000, this.retryDelay * 2);
   }
 
   private async rematch(): Promise<void> {
@@ -710,6 +752,12 @@ export class Round {
     }
   }
 
+  private readonly onPageHide = (event: PageTransitionEvent): void => {
+    this.destroy();
+    // The cached document's board, stream and workers have all been released.
+    if (event.persisted) window.addEventListener('pageshow', () => location.reload(), { once: true });
+  };
+
   destroy(): void {
     if (this.destroyed) return;
     if (this.local && !this.state.ending && this.state.active.includes(this.myColor()!))
@@ -725,6 +773,7 @@ export class Round {
         true,
       ).catch(() => {});
     this.destroyed = true;
+    window.removeEventListener('pagehide', this.onPageHide);
     clearInterval(this.timer);
     clearTimeout(this.botTimer);
     this.source?.close();
@@ -753,7 +802,6 @@ export function localGame(
     eventCount: 0,
     position: rules.initial(),
     initial: rules.initial(),
-    rated: false,
     source: 'computer',
     createdAt: now,
     serverTime: now,
@@ -769,7 +817,6 @@ export function localGame(
       kingdom: { black: 'wei', green: 'wu', red: 'shu' }[c],
       aiLevel: c === color ? null : level,
       user: c === color ? { id: 'local', name: i18n.threeKingdoms[c] } : null,
-      rank: null,
       place: null,
       eliminated: false,
     })),

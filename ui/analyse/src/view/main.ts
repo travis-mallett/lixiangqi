@@ -5,7 +5,7 @@ import { displayColumns } from 'lib/device';
 import { playable } from 'lib/game';
 import * as router from 'lib/game/router';
 import { licon } from 'lib/licon';
-import { type VNode, onInsert, hl } from 'lib/view';
+import { type VNode, bind, onInsert, hl } from 'lib/view';
 import { watchers } from 'lib/view/watchers';
 
 import type AnalyseCtrl from '@/ctrl';
@@ -15,6 +15,14 @@ import { relayView } from '@/study/relay/relayView';
 import type * as studyDeps from '@/study/studyDeps';
 import { studyView } from '@/study/studyView';
 import { renderXiangqiGauge } from '@/view/xiangqiEngine';
+import {
+  renderLeftPanelRestoreTab,
+  renderLeftPanelWidthHandle,
+  renderLocalWorkspaceModal,
+  renderLocalWorkspaceSide,
+  renderLocalWorkspaceUnderboard,
+  renderWorkspaceRightRail,
+} from '@/workspace';
 
 import { viewContext, renderBoard, renderMain, renderUnderboard } from './components';
 import { renderControls } from './controls';
@@ -40,6 +48,54 @@ export default function (deps?: typeof studyDeps) {
 
 function analyseView(ctrl: AnalyseCtrl, deps?: typeof studyDeps): VNode {
   const ctx = viewContext(ctrl, deps);
+  const backToGame =
+    !ctrl.synthetic &&
+    playable(ctrl.data) &&
+    hl(
+      'div.back-to-game',
+      hl(
+        'a.button.button-empty.text',
+        {
+          attrs: {
+            href: router.game(ctrl.data.game.id, ctrl.data.player.color === 'red' ? 'white' : 'black'),
+            'data-icon': licon.Back,
+          },
+        },
+        i18n.site.backToGame,
+      ),
+    );
+
+  if (ctrl.isWorkspace()) {
+    return renderMain(
+      ctx,
+      ctrl.keyboardHelp && keyboardView(ctrl),
+      renderLocalWorkspaceModal(ctrl),
+      renderBoard(ctx),
+      ctx.gaugeOn && renderXiangqiGauge(ctrl),
+      hl('div.workspace-panels', [
+        renderWorkspaceRightRail(ctx, () => ctrl.toggleSideDrawer()),
+        renderUnderboard(ctx, renderLocalWorkspaceUnderboard(ctrl)),
+        ctrl.keyboardMove && renderKeyboardMove(ctrl.keyboardMove),
+        ctrl.sideDrawerOpen() &&
+          hl('div.study__drawer-backdrop', {
+            hook: bind('click', () => ctrl.toggleSideDrawer(false)),
+          }),
+        ctrl.leftPanelCollapsed() && renderLeftPanelRestoreTab(() => ctrl.toggleLeftPanel(false)),
+        hl('aside#analysis-sidebar.analyse__side', [
+          renderLocalWorkspaceSide(
+            ctrl,
+            [ctrl.forecast && forecastView(ctrl, ctrl.forecast), backToGame],
+            [
+              ctrl.chatCtrl && renderChat(ctrl.chatCtrl),
+              hl('div.chat__members.none', { hook: onInsert(watchers) }),
+            ],
+          ),
+          renderLeftPanelWidthHandle(() => ctrl.toggleLeftPanel(true)),
+        ]),
+      ]),
+    );
+  }
+
   return renderMain(
     ctx,
     ctrl.keyboardHelp && keyboardView(ctrl),
@@ -59,24 +115,7 @@ function analyseView(ctrl: AnalyseCtrl, deps?: typeof studyDeps): VNode {
           }
         }),
       },
-      [
-        ctrl.forecast && forecastView(ctrl, ctrl.forecast),
-        !ctrl.synthetic &&
-          playable(ctrl.data) &&
-          hl(
-            'div.back-to-game',
-            hl(
-              'a.button.button-empty.text',
-              {
-                attrs: {
-                  href: router.game(ctrl.data.game.id, ctrl.data.player.color === 'red' ? 'white' : 'black'),
-                  'data-icon': licon.Back,
-                },
-              },
-              i18n.site.backToGame,
-            ),
-          ),
-      ],
+      [ctrl.forecast && forecastView(ctrl, ctrl.forecast), backToGame],
     ),
     ctrl.chatCtrl && renderChat(ctrl.chatCtrl, { insert: v => fixChatHeight(v.elm) }),
     hl('div.chat__members.none', { hook: onInsert(watchers) }),
@@ -88,7 +127,7 @@ function resizeHandler(ctrl: AnalyseCtrl) {
     if (resizeCache.columns !== displayColumns()) ctrl.redraw();
     resizeCache.columns = displayColumns();
 
-    if (ctrl.study || resizeCache.columns < 3) return;
+    if (ctrl.study || ctrl.isWorkspace() || resizeCache.columns < 3) return;
 
     resizeCache.chat ??= document.querySelector<HTMLElement>('.mchat');
     fixChatHeight(resizeCache.chat);

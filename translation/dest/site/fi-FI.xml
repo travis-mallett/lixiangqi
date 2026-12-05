@@ -338,7 +338,7 @@
   <string name="subject">Aihe</string>
   <string name="send">Lähetä</string>
   <string name="incrementInSeconds">Lisäaika sekunteina</string>
-  <string name="freeOnlineChess">Maksutonta shakkia verkossa</string>
+  <string name="playXiangqiOnline">Pelaa xiangqia (kiinalaista shakkia) ilmaiseksi verkossa</string>
   <plurals name="nbRated">
     <item quantity="one">%s pisteytetty</item>
     <item quantity="other">%s pisteytettyä</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Tulee olla joukkueessa %s</string>
   <string name="youAreNotInTeam">Et ole joukkueessa %s</string>
   <string name="backToGame">Takaisin peliin</string>
-  <string name="siteDescription">Ilmaista virtuaalishakkia. Pelaa shakkia selkeällä käyttöliittymällä. Ei rekisteröitymistä, ei mainoksia eikä selaimen lisäosia. Pelaa shakkia kavereita, satunnaisia vastustajia tai tekoälyä vastaan.</string>
+  <string name="playXiangqiOnlineDescription">Pelaa xiangqia kavereiden tai tietokoneen kanssa. Ratkaise kiinalaisen shakin tehtäviä, tutki mestarien pelejä ja analysoi asemia Pikafishilla.</string>
   <string name="xJoinedTeamY">%1$s liittyi joukkueeseen %2$s</string>
   <string name="xCreatedTeamY">%1$s loi joukkueen %2$s</string>
   <string name="startedStreaming">alkoi striimata</string>

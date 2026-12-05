@@ -13,7 +13,8 @@ private class PuzzleConfig(
     @ConfigName("mongodb.uri") val mongoUri: String,
     @ConfigName("collection.puzzle") val puzzleColl: CollName,
     @ConfigName("collection.round") val roundColl: CollName,
-    @ConfigName("collection.path") val pathColl: CollName
+    @ConfigName("collection.path") val pathColl: CollName,
+    @ConfigName("collection.userStats") val userStatsColl: CollName
 )
 
 @Module
@@ -46,7 +47,8 @@ final class Env(
     puzzle = db(config.puzzleColl),
     round = db(config.roundColl),
     path = db(config.pathColl),
-    publication = publicationJournal
+    publication = publicationJournal,
+    userStats = db(config.userStatsColl)
   )
 
   val publication = new PuzzlePublication(colls, publicationJournal)
@@ -80,6 +82,25 @@ final class Env(
 
   val batch: PuzzleBatch = wire[PuzzleBatch]
 
+  val stats: PuzzleStatsApi = wire[PuzzleStatsApi]
+
+  private val scoringUris =
+    List(config.mongoUri, appConfig.get[String]("mongodb.uri"), appConfig.get[String]("mongodb.yolo.uri"))
+  @volatile private var scoringStoreVerified = scoringUris.distinct.size == 1
+  private def checkScoringStore(): Funit =
+    if scoringStoreVerified then funit
+    else
+      PuzzleMobileAttempts
+        .checkStores(scoringUris):
+          val probe = CollName("puzzle2_mobile_attempt")
+          for
+            puzzle <- db(probe).get
+            history <- mongo.yoloDb(probe).get
+          yield List(puzzle.db, mongo.mainDb(probe).db, history.db)
+        .map(_ => scoringStoreVerified = true)
+  val mobileAttempts =
+    new PuzzleMobileAttempts(db(CollName("puzzle2_mobile_attempt")), colls.puzzle, checkScoringStore)
+
   val finisher = wire[PuzzleFinisher]
 
   val forms = PuzzleForm
@@ -100,14 +121,6 @@ final class Env(
 
   private val tagger = wire[PuzzleTagger]
 
-  val tryDailyPuzzle: lila.puzzle.DailyPuzzle.Try = () =>
-    daily.get
-      .withTimeoutDefault(2.seconds, none)
-      .recover { case e: Exception =>
-        logger.warn("daily", e)
-        none
-      }
-
   def streakJsonAndPuzzle(using Option[Me], Translate) =
     given Perf = lila.rating.Perf.default
     streak.apply.flatMapz { case PuzzleStreak(ids, puzzle) =>
@@ -125,5 +138,6 @@ final class PuzzleColls(
     val puzzle: AsyncColl,
     val round: AsyncColl,
     val path: AsyncColl,
-    val publication: AsyncColl
+    val publication: AsyncColl,
+    val userStats: AsyncColl
 )

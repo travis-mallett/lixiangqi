@@ -165,13 +165,11 @@
   &-status {
     display: block;
     min-height: 1.2em;
-    overflow: hidden;
     margin-top: 4px;
     color: $c-font-dim;
     font-size: 0.72rem;
     line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   @media (min-width: 801px) {

@@ -14,7 +14,7 @@ diff --git a/build.sbt b/build.sbt
  val arch = if (sys.props.get("os.arch").exists(_.startsWith("aarch64"))) "aarch-64" else "x86-64"
  val arch_ = arch.replace("-", "_")
  
-@@ -23,6 +27,13 @@
+@@ -23,6 +27,15 @@
    .enablePlugins(JavaAppPackaging, DockerPlugin, BuildInfoPlugin)
    .settings(
      name := "lila-ws",
@@ -25,6 +25,8 @@ diff --git a/build.sbt b/build.sbt
 +      require(sources.forall(_.isDirectory), s"Native game sources not found: $sources")
 +      sources
 +    },
++    Compile / unmanagedResourceDirectories += file(sys.props("lixiangqi.source")) /
++      "modules" / "xiangqi" / "src" / "main" / "resources",
      organization := "org.lichess",
      resolvers += Resolver.sonatypeCentralSnapshots,
      resolvers += "jitpack".at("https://jitpack.io"),
@@ -790,6 +792,12 @@ diff --git a/src/main/scala/ipc/ClientOut.scala b/src/main/scala/ipc/ClientOut.s
                case "evalGet" => o.obj("d").flatMap(evalCache.EvalCacheJsonHandlers.readGet)
                case "evalPut" => o.obj("d").flatMap(evalCache.EvalCacheJsonHandlers.readPut)
                case "evalGetMulti" => o.obj("d").flatMap(evalCache.EvalCacheJsonHandlers.readGetMulti)
+@@ -178,4 +155,4 @@
+               // study
+-              case "like" | "setPath" | "deleteNode" | "promote" | "forceVariation" | "setRole" | "kick" |
++              case "like" | "setPath" | "deleteNode" | "promote" | "reorderSibling" | "forceVariation" | "setRole" | "kick" |
+                   "leave" | "shapes" | "addChapter" | "setChapter" | "editChapter" | "descStudy" |
+                   "descChapter" | "deleteChapter" | "clearAnnotations" | "sortChapters" | "editStudy" |
 @@ -186,19 +163,10 @@
                case "move" =>
                  for
@@ -1068,7 +1076,7 @@ new file mode 100644
 index 0000000..8b42306
 --- /dev/null
 +++ b/src/main/scala/Presence.scala
-@@ -0,0 +1,116 @@
+@@ -0,0 +1,118 @@
 +package lila.ws
 +
 +import org.apache.pekko.actor.typed.ActorRef
@@ -1177,9 +1185,11 @@ index 0000000..8b42306
 +    private val pool = (clock + opening).r
 +    private val variant = "(jieqi|banqi|minixiangqi|manchu|threeKingdoms)"
 +    private val variantPool = s"${variant}-v1-ranked-${clock}(?:${opening})?".r
++    private val casualMode = "(jungle|janggi)-(?:ai|friend)".r
 +    private val variantMode = s"${variant}-(?:ai|friend|rated)".r
 +
 +    def categories(value: String, group: Option[String] = None): Set[String] = value match
++      case casualMode(key) => Set(value, key)
 +      case variantPool(key) => Set(value, s"$key-rated", key)
 +      case variantMode(key) => Set(value, key)
 +      case "lobby" | pool() => if group.contains("other") then Set(value, "other") else Set(value)

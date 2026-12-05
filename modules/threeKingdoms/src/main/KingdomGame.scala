@@ -1,16 +1,14 @@
 package lila.threeKingdoms
 
-import lila.core.rank.RankSnapshot
 import java.time.Instant
 
 final case class Seat(
     userId: Option[UserId],
     aiLevel: Option[Int],
-    rank: Option[RankSnapshot],
     guest: Boolean = false
 ):
   require(Vector(userId.isDefined, aiLevel.isDefined, guest).count(identity) == 1)
-  require(aiLevel.forall(n => n >= 1 && n <= 5))
+  require(aiLevel.forall(n => n >= 1 && n <= lila.xiangqi.GameVariant.ThreeKingdoms.maxBotLevel))
 
 final case class RecordedAction(action: String, actor: Kingdom, at: Long, clocks: Vector[Long])
 
@@ -27,23 +25,33 @@ final case class KingdomGame(
     movedAt: Instant,
     revision: Int = 0,
     events: Vector[RecordedAction] = Vector.empty,
-    rated: Boolean = false,
     source: String = "friend",
     tournamentId: Option[TourId] = None,
     drawOffers: Set[Kingdom] = Set.empty,
     takebackOffers: Set[Kingdom] = Set.empty,
-    settled: Boolean = false
+    settled: Boolean = false,
+    assisted: Boolean = false,
+    integrityVersion: Int = 1
 ):
   require(seats.size == 3 && seats.flatMap(_.userId).distinct.size == seats.count(_.userId.isDefined))
   require(Kingdom.values.forall(k => !seats(k.ordinal).guest || !position.active.contains(k)))
-  def accountTrack =
-    lila.core.rank.RankTrackId.forMode(lila.core.rank.RankTrackId.threeKingdoms, clock.config.days.isDefined)
-  require(
-    !rated || (seats.forall(s => s.userId.isDefined && s.rank.exists(_.track == accountTrack)) &&
-      initial == Position.initial && (((source == "pool" || source == "friend") && clock.config == ClockConfig()) ||
-        ((source == "friend" || source == "seek") && clock.config.days.isDefined)))
-  )
   def userIds: List[UserId] = seats.flatMap(_.userId).toList
+  def variantResult: lila.core.variantStats.Result =
+    import lila.core.variantStats.{ Result, Participant }
+    require(position.finished)
+    Result(
+      id,
+      lila.xiangqi.GameVariant.ThreeKingdoms,
+      movedAt,
+      seats.zipWithIndex.map((s, i) =>
+        Participant(s.userId, s.aiLevel.nonEmpty, s.aiLevel, position.placement(Kingdom.values(i)).get)
+      ),
+      initial == Position.initial,
+      assisted,
+      integrityVersion >= 1,
+      events.exists(e => Move.parse(e.action).nonEmpty),
+      source
+    )
   def playerOf(userId: UserId): Option[Kingdom] =
     Kingdom.values.find(k => seats(k.ordinal).userId.contains(userId))
   def botHost: Option[UserId] =
@@ -52,9 +60,18 @@ final case class KingdomGame(
       userIds match
         case sole :: Nil => Some(sole)
         case humans => humans.find(id => playerOf(id).exists(position.active.contains))
-  def canMove(userId: UserId): Boolean = !position.finished &&
+  // A second active participant can take over if the preferred browser goes away.
+  // Leave time for a replacement search even on a short clock.
+  def botHostFallbackAt: Option[Long] = Option.when(
+    !position.finished && seats(position.turn.ordinal).aiLevel.isDefined &&
+      position.active.count(k => seats(k.ordinal).userId.isDefined) > 1
+  ):
+    clock.startedAt + deadline.fold(5000L)(end => ((end - clock.startedAt) / 2).min(5000L))
+
+  def canMove(userId: UserId, now: Long): Boolean = !position.finished &&
     (seats(position.turn.ordinal).userId.contains(userId) ||
-      (seats(position.turn.ordinal).aiLevel.isDefined && !unattendedDuel && botHost.contains(userId)))
+      (seats(position.turn.ordinal).aiLevel.isDefined && playerOf(userId).exists(position.active.contains) &&
+        (botHost.contains(userId) || botHostFallbackAt.exists(_ <= now))))
   def deadline: Option[Long] = clock.deadline(position)
   def unattendedDuel: Boolean = !position.finished && position.active.size == 2 &&
     position.active.forall(k => seats(k.ordinal).aiLevel.isDefined)
@@ -80,7 +97,7 @@ final case class KingdomGame(
       record(Transition(end, None, position.turn), "draw", now)
 
   def move(userId: UserId, action: String, now: Long): Either[String, KingdomGame] =
-    if !canMove(userId) then Left("notYourTurn")
+    if !canMove(userId, now) then Left("notYourTurn")
     else if clock.expired(position, now) then Left("clockExpired")
     else
       val next = Move.parse(action).toRight("invalidMove").flatMap(Rules.play(position, _))
@@ -104,10 +121,11 @@ final case class KingdomGame(
         if position.active.subsetOf(votes) then
           val end = Rules.agreeDraw(position).toOption.get
           record(Transition(end, None, player), "draw", now)
+        else if votes == drawOffers then this
         else copy(drawOffers = votes, revision = revision + 1)
 
   def takeback(userId: UserId, now: Long): Either[String, KingdomGame] =
-    if rated || tournamentId.nonEmpty || position.finished || events.isEmpty || Move
+    if tournamentId.nonEmpty || position.finished || events.isEmpty || Move
         .parse(events.last.action)
         .isEmpty
     then Left("takebackUnavailable")
@@ -125,7 +143,8 @@ final case class KingdomGame(
         _ <- Either.cond(before.active.contains(player), (), "notAnActivePlayer")
       yield
         val votes = takebackOffers + player ++ Kingdom.values.filter(k => seats(k.ordinal).aiLevel.isDefined)
-        if !before.active.subsetOf(votes) then copy(takebackOffers = votes, revision = revision + 1)
+        if votes == takebackOffers then this
+        else if !before.active.subsetOf(votes) then copy(takebackOffers = votes, revision = revision + 1)
         else
           copy(
             position = before,
@@ -142,6 +161,7 @@ final case class KingdomGame(
             ),
             drawOffers = Set.empty,
             takebackOffers = Set.empty,
+            assisted = true,
             movedAt = Instant.ofEpochMilli(now)
           )
 

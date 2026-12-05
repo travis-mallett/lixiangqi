@@ -139,7 +139,6 @@
   <string name="subject">Ahil</string>
   <string name="send">Ceyyeε</string>
   <string name="incrementInSeconds">Tifest s tisinin</string>
-  <string name="freeOnlineChess">Icahen baṭel askar uqqin</string>
   <plurals name="nbWins">
     <item quantity="one">%s tarennawt</item>
     <item quantity="other">%s tarennawt</item>
@@ -167,7 +166,6 @@
   <string name="tournamentPoints">Agemmuḍ n timenyugert</string>
   <string name="viewTournament">Wali timenyugert</string>
   <string name="backToTournament">Uɣal ɣer timenyugert</string>
-  <string name="siteDescription">Urar n yicahen baṭel s weskar uqqin. Urar yicahen dindin s agrudem aḥerfi. War assiggez bessif, war assussen, war plugin. Urar icahen mgal aselkim, imeddukkal neɣ afnaten s weskar uqqin.</string>
   <string name="xJoinedTeamY">%1$s i sdukel taɣlamt %2$s</string>
   <string name="xCreatedTeamY">%1$s i slal taɣlamt %2$s</string>
   <string name="averageElo">Abellez alemmas</string>

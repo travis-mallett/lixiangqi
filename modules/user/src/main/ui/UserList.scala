@@ -2,7 +2,6 @@ package lila.user
 package ui
 
 import lila.core.perf.UserWithPerfs
-import lila.core.rank.RankCode.*
 import lila.core.rank.RankTrackId
 import lila.core.rank.RankScore.*
 import lila.core.user.{ FlagCode, LightRank }
@@ -16,14 +15,15 @@ final class UserList(helpers: Helpers, bits: UserBits):
 
   def page(
       online: List[UserWithPerfs],
-      registered: Int,
       anonymous: Int,
       leaderboards: List[(RankTrackId, List[LightRank], Option[XiangqiPersonalRank])],
-      flags: Map[UserId, FlagCode]
+      flags: Map[UserId, FlagCode],
+      other: List[(lila.xiangqi.GameVariant, List[(lila.core.LightUser, lila.core.variantStats.Stats)])]
   )(using ctx: Context) =
     val correspondence = leaderboards.headOption.exists(board => RankTrackId.isCorrespondence(board._1))
     Page(trans.site.leaderboard.txt())
       .css("user.list")
+      .css("bits.slist")
       .flag(_.fullScreen)
       .graph(
         title = trans.site.leaderboard.txt(),
@@ -35,7 +35,6 @@ final class UserList(helpers: Helpers, bits: UserBits):
           div(cls := "community page-menu__content box box-pad")(
             st.section(cls := "community__online")(
               h2(trans.site.onlinePlayers()),
-              p(cls := "community__registered")(trans.site.nbRegisteredUsers.plural(registered, registered.localize)),
               ol(cls := "user-top")(
                 online.map: u =>
                   li(
@@ -56,6 +55,33 @@ final class UserList(helpers: Helpers, bits: UserBits):
               ),
               div(cls := "leaderboards")(
                 leaderboards.map((track, entries, personal) => leaderboard(track, entries, personal, flags))
+              ),
+              st.section(cls := "other-variant-leaders")(
+                div(cls := "other-variant-leaders__box")(
+                  h2(
+                    iconTag(Icon.List)(aria.hidden := true),
+                    trans.site.otherVariants(),
+                    VariantStatsUi(helpers).leaderboardHelp
+                  ),
+                  st.table(cls := "slist")(
+                    tbody(other.map: (variant, entries) =>
+                      tr(attr("data-variant-leaders") := variant.key)(
+                        th(VariantStatsUi(helpers).variantLink(variant)),
+                        td(entries.zipWithIndex.map: (entry, index) =>
+                          span(
+                            cls := "other-variant-leaders__entry",
+                            attr("data-estimate") := ctx.pref.showRatings
+                              .option(entry._2.estimate.displayed.get.toString)
+                          )(
+                            span(cls := "rank")(index + 1),
+                            " ",
+                            lightUserLink(entry._1)(),
+                            " ",
+                            ctx.pref.showRatings.option(strong(entry._2.estimate.displayed.get))
+                          ))
+                      ))
+                  )
+                )
               )
             )
           )
@@ -101,8 +127,6 @@ final class UserList(helpers: Helpers, bits: UserBits):
         case Some(XiangqiPersonalRank.Unplayed) =>
           p(cls := "leaderboard__footer")(
             a(href := (if RankTrackId.isCorrespondence(track) then "/#home-tab-seeks"
-                       else if track == RankTrackId.threeKingdoms then
-                         "/play/room/threeKingdoms-v1-ranked-15+0-m60"
                        else if track == RankTrackId.xiangqi then "/"
                        else s"/?variant=${track.value}"))(
               trans.site.playRatedGameToGetRanked()

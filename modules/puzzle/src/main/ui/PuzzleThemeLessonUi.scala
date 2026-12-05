@@ -70,9 +70,8 @@ final class PuzzleThemeLessonUi(helpers: Helpers):
                 attr("aria-label") := lesson.theme.name.txt()
               )
             ),
-            a(cls := "puzzle-theme-lesson__practice button", href := practiceUrl)(
-              trans.puzzleTheme.practiceNow()
-            )
+            practiceUrl.map: url =>
+              a(cls := "puzzle-theme-lesson__practice button", href := url)(trans.puzzleTheme.practiceNow())
           ),
           div(cls := "puzzle-theme-lesson__player", hidden)(
             iframe(

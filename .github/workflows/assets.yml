@@ -9,6 +9,8 @@ on:
       - '.github/workflows/assets.yml'
       - 'public/**'
       - 'external/banqifish/**'
+      - 'scripts/kingdomfish/**'
+      - 'external/junglefish/**'
       - 'scripts/pikafish/**'
       - 'scripts/pikafish-web/**'
       - 'ui/**'
@@ -20,6 +22,8 @@ on:
       - '.github/workflows/assets.yml'
       - 'public/**'
       - 'external/banqifish/**'
+      - 'scripts/kingdomfish/**'
+      - 'external/junglefish/**'
       - 'scripts/pikafish/**'
       - 'scripts/pikafish-web/**'
       - 'ui/**'
@@ -51,6 +55,11 @@ jobs:
         with:
           node-version-file: .node-version
           cache: 'pnpm'
+      - name: Verify JungleFish search and endgame tables
+        run: |
+          node --test external/junglefish/*.test.mjs
+          node external/junglefish/build.mjs "$RUNNER_TEMP/junglefish.wasm"
+          JUNGLEFISH_TEST_WASM="$RUNNER_TEMP/junglefish.wasm" node --test external/junglefish/*.test.mjs
       - name: Install pnpm dependencies
         run: pnpm install
       - name: Checkout ab (optional)
@@ -73,12 +82,14 @@ jobs:
         run: ./ui/build --no-install -p
       - name: Tests
         run: ./ui/test
-      - name: Test distributed BanqiFish
-        run: node --test external/banqifish/engine.test.mjs
+      - name: Test distributed BanqiFish and KingdomFish workers
+        run: node --test external/banqifish/*.test.mjs
+      - name: Compare Three Kingdoms legal moves and adjudication through complete games
+        run: node scripts/kingdomfish/audit.mjs
       - name: Rebuild and test BanqiFish from source
         run: |
           CXX=/usr/bin/clang++ node external/banqifish/build.mjs "$RUNNER_TEMP/banqifish.wasm"
-          BANQIFISH_WASM="$RUNNER_TEMP/banqifish.wasm" node --test external/banqifish/engine.test.mjs
+          BANQIFISH_WASM="$RUNNER_TEMP/banqifish.wasm" node --test external/banqifish/engine.test.mjs external/banqifish/endgame.test.mjs
       - name: Verify distributed Pikafish engine and network
         run: node scripts/pikafish-web/smoke.mjs
       - name: Test browser engine asset publication

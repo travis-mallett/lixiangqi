@@ -19,7 +19,7 @@ export function initModule(): StudyTour {
   function study(ctrl: AnalyseCtrl) {
     if (ctrl.study?.data.chapter.gamebook) return;
 
-    const helpButtonSelector = 'main.analyse .study__buttons .help';
+    const helpButtonSelector = 'main.analyse .study__side-bar .help, main.analyse .study__buttons .help';
     if (!$(helpButtonSelector).length) return;
 
     const onTab = (tab: Tab): Shepherd.Step.StepOptionsWhen => ({
@@ -75,12 +75,12 @@ export function initModule(): StudyTour {
       steps.push({
         title: i18n.study.commentPositionTitle,
         text: i18n.study.commentPositionText(iconI18nTag(licon.BubbleSpeech)),
-        attachTo: { element: '.study__buttons .left-buttons .comments', on: 'top' },
+        attachTo: { element: '.study__comments-rail, .study__buttons .left-buttons .comments', on: 'left' },
       });
       steps.push({
         title: i18n.study.annotatePositionTitle,
         text: i18n.study.annotatePositionText,
-        attachTo: { element: '.study__buttons .left-buttons .glyphs', on: 'top' },
+        attachTo: { element: 'main.analyse .areplay', on: 'left' },
       });
     }
 

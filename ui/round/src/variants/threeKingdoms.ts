@@ -1,5 +1,6 @@
 import {
   loadRules,
+  resetTrialStorage,
   request,
   el,
   gameLink,
@@ -22,6 +23,7 @@ export async function initThreeKingdoms(options: Bootstrap): Promise<{ destroy()
   try {
     switch (options.mode) {
       case 'local': {
+        resetTrialStorage();
         const rules = await loadRules();
         const setup = sessionStorage.getItem('threeKingdoms.localSetup');
         const saved = localStorage.getItem('threeKingdoms.localGame');

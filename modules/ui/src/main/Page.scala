@@ -12,8 +12,7 @@ case class OpenGraph(
     description: String,
     url: Url,
     `type`: String = "website",
-    image: Option[Url] = None,
-    siteName: String = "lixiangqi.org"
+    image: Option[Url] = None
 )
 
 enum PageFlags:
@@ -35,7 +34,7 @@ case class Page(
     canonicalUrl: Option[Url] = None,
     flags: Set[PageFlags] = Set.empty,
     transform: Update[Frag] = identity,
-    transformHead: Update[Frag] = identity
+    extraHead: Frag = emptyFrag
 ):
   def browserTitle(siteName: String): String = fullTitle | s"$title • $siteName"
 
@@ -60,8 +59,7 @@ case class Page(
   def preloadImage(url: Url)(helper: AssetHelper): Page = headAppend(helper.imagePreload(url))
   def preloadImage(url: Option[Url])(helper: AssetHelper): Page =
     url.fold(this)(preloadImage(_)(helper))
-  def headAppend(f: Frag): Page = transformHead(head => frag(head, f))
-  private def transformHead(f: Update[Frag]): Page = copy(transformHead = transformHead.compose(f))
+  def headAppend(f: Frag): Page = copy(extraHead = frag(extraHead, f))
 
   // body stuff
   def body(b: Frag): Page = copy(body = b.some)

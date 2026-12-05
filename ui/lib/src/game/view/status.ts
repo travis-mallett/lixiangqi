@@ -11,13 +11,25 @@ export interface StatusData {
   drawOffers?: number[];
 }
 
+export function gameWinnerText(variant: string, first: boolean): string {
+  if (variant === 'janggi') return i18n.site.banqiWinner(first ? i18n.site.janggiCho : i18n.site.janggiHan);
+  if (variant === 'banqi')
+    return i18n.site.banqiWinner(first ? i18n.site.banqiFirstSeat : i18n.site.banqiSecondSeat);
+  return first ? i18n.site.redIsVictorious : i18n.site.blackIsVictorious;
+}
+
 export default function status(d: GameData): string {
-  if (d.game.variant?.key === 'banqi' && d.game.status.name !== 'started') {
+  const janggi = d.game.variant?.key === 'janggi';
+  if ((janggi || d.game.variant?.key === 'banqi') && d.game.status.name !== 'started') {
     const end =
       adjudicationText(d.game.termination) ??
       (
         {
-          resign: i18n.site.banqiResignation,
+          mate: i18n.site.checkmate,
+          resign:
+            janggi && d.game.winner
+              ? i18n.site.sideResigned(d.game.winner === 'white' ? i18n.site.janggiHan : i18n.site.janggiCho)
+              : i18n.site.banqiResignation,
           outoftime: i18n.site.banqiTimeout,
           timeout: i18n.site.banqiTimeout,
           aborted: i18n.site.gameAborted,
@@ -25,13 +37,7 @@ export default function status(d: GameData): string {
         } as Partial<Record<StatusName, string>>
       )[d.game.status.name] ??
       i18n.site.gameOver;
-    return d.game.winner
-      ? end +
-          ' · ' +
-          i18n.site.banqiWinner(
-            d.game.winner === 'white' ? i18n.site.banqiFirstSeat : i18n.site.banqiSecondSeat,
-          )
-      : end;
+    return d.game.winner ? end + ' · ' + gameWinnerText(d.game.variant.key, d.game.winner === 'white') : end;
   }
   return statusOf({
     winner: d.game.winner,

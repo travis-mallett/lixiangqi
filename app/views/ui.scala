@@ -21,8 +21,6 @@ val atomUi = lila.ui.AtomUi(helpers.routeUrl)
 
 val irwin = lila.irwin.IrwinUi(helpers)(menu = views.mod.ui.menu)
 
-val dgt = lila.web.ui.DgtUi(helpers)
-
 val relation = lila.relation.ui.RelationUi(helpers)
 
 val auth: lila.web.ui.AuthUi =

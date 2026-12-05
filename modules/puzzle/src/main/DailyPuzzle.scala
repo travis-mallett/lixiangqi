@@ -100,8 +100,6 @@ final private[puzzle] class DailyPuzzle(
             }
 
 object DailyPuzzle:
-  type Try = () => Fu[Option[DailyPuzzle.WithHtml]]
-
   case class WithHtml(puzzle: Puzzle, html: Html)
 
   case class Render(puzzle: Puzzle, fen: String, lastMove: String, promise: Promise[Html])

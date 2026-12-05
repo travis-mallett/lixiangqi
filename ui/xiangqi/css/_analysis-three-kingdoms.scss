@@ -1,12 +1,8 @@
 @import '../../lib/css/component/kingdom-notation';
-@import 'analysis-column-tree';
+@import '../../lib/css/tree/column-tree';
 
 .xiangqi-analysis-page.xiangqi-analysis-page--three-players {
   ---xiangqi-analysis-board-offset: 0rem;
-  ---xiangqi-dock-left: 0rem;
-  ---xiangqi-dock-right: 0rem;
-  ---xiangqi-dock-top: 0rem;
-  ---xiangqi-dock-bottom: 0rem;
 
   .kingdom-balance {
     margin-top: 0.6rem;

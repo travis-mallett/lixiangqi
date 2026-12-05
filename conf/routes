@@ -3,7 +3,6 @@
 # Lobby
 GET   /                                controllers.Lobby.home
 GET   /lobby/seeks                     controllers.Lobby.seeks
-GET   /lobby/live-games/15             controllers.Lobby.liveGames15
 
 # 2-letter routes, then lang route
 GET   /three-kingdoms                    controllers.ThreeKingdoms.page(mode = "home")
@@ -12,7 +11,9 @@ GET   /three-kingdoms/history            controllers.ThreeKingdoms.page(mode = "
 GET   /three-kingdoms/live               controllers.ThreeKingdoms.page(mode = "live")
 GET   /three-kingdoms/game/$id<\w{8}>    controllers.ThreeKingdoms.game(id: GameId)
 GET   /three-kingdoms/challenge/$id<\w{8}> controllers.ThreeKingdoms.challengePage(id: GameId)
-GET   /variant/$board<threeKingdoms|jieqi|minixiangqi|manchu|banqi> controllers.Cms.nativeVariant(board: String)
+GET   /variant/$board<threeKingdoms|jieqi|minixiangqi|manchu|banqi|jungle|janggi> controllers.Cms.nativeVariant(board: String)
+GET   /$lang<\w\w\w?>/variant/$board<threeKingdoms|jieqi|minixiangqi|manchu|banqi|jungle|janggi> controllers.Cms.nativeVariantLang(lang: Language, board: String)
+GET   /$lang<\w\w\w?>/variants         controllers.Cms.variantHomeLang(lang: Language)
 GET   /api/three-kingdoms/game/$id<\w{8}> controllers.ThreeKingdoms.state(id: GameId)
 GET   /api/three-kingdoms/game/$id<\w{8}>/stream controllers.ThreeKingdoms.stream(id: GameId)
 GET   /api/three-kingdoms/game/$id<\w{8}>/export controllers.ThreeKingdoms.record(id: GameId)
@@ -36,8 +37,6 @@ GET   /api/three-kingdoms/challenge       controllers.ThreeKingdoms.challenges
 GET   /api/three-kingdoms/challenge/$id<\w{8}> controllers.ThreeKingdoms.challengeState(id: GameId)
 POST  /api/three-kingdoms/challenge/$id<\w{8}>/accept controllers.ThreeKingdoms.answer(id: GameId, accept: Boolean = true)
 POST  /api/three-kingdoms/challenge/$id<\w{8}>/decline controllers.ThreeKingdoms.answer(id: GameId, accept: Boolean = false)
-POST  /api/three-kingdoms/pool             controllers.ThreeKingdoms.poolJoin
-DELETE /api/three-kingdoms/pool           controllers.ThreeKingdoms.poolLeave
 
 GET   /tv                              controllers.Tv.index
 GET   /$lang<\w\w>                     controllers.Lobby.homeLang(lang: Language)
@@ -55,6 +54,7 @@ GET   /games/search                    controllers.Search.index(page: Int ?= 1)
 GET   /games/database/event            controllers.GameCatalog.event(event: String)
 GET   /games/database/player           controllers.GameCatalog.player(player: String)
 GET   /games/database                  controllers.GameCatalog.index
+GET   /$lang<\w\w\w?>/games/database   controllers.GameCatalog.indexLang(lang: Language)
 
 # Game export
 POST  /games/export/_ids               controllers.Game.exportByIds
@@ -206,6 +206,7 @@ POST  /privacy/traffic                controllers.Traffic.privacyPost
 
 # Learn - Xiangqi notation
 GET   /training/notation               controllers.Notation.home
+->    /opening-trainer                 openings.Routes
 GET   /training/notation/exercise      controllers.Notation.exercise(turn: Option[String] ?= None)
 POST  /training/notation/score         controllers.Notation.score
 GET   /$lang<\w\w\w?>/training/notation controllers.Notation.homeLang(lang: Language)
@@ -266,18 +267,11 @@ GET   /$lang<\w\w\w?>/racer             controllers.Racer.homeLang(lang: Languag
 
 # User Analysis
 GET   /analysis                        controllers.UserAnalysis.index
+GET   /$lang<\w\w\w?>/analysis         controllers.UserAnalysis.indexLang(lang: Language)
 GET   /analysis/*something             controllers.UserAnalysis.parseArg(something)
 GET     /embed/xiangqi                    controllers.UserAnalysis.embed
 GET   /embed/analysis                  controllers.UserAnalysis.embed
-POST  /api/analysis/position           controllers.UserAnalysis.position(strict: Boolean ?= false)
-POST  /api/analysis/move               controllers.UserAnalysis.move
-POST  /api/analysis/variation          controllers.UserAnalysis.variation
-POST  /api/analysis/motifs             controllers.UserAnalysis.motifs
-POST  /api/analysis/book               controllers.UserAnalysis.book
-POST  /api/analysis/notation-move      controllers.UserAnalysis.notationMove
-POST  /api/analysis/move-labels        controllers.UserAnalysis.moveLabels
-POST  /api/analysis/import             controllers.UserAnalysis.importNotation(strict: Boolean ?= false)
-GET   /api/analysis/catalog            controllers.UserAnalysis.catalogAnalysis(id: String)
+->    /api                             analysisApi.Routes
 
 # Study
 GET   /study                           controllers.Study.allDefault(page: Int ?= 1)
@@ -314,7 +308,7 @@ POST  /study/topic                     controllers.Study.setTopics
 GET   /study/topic/:topic/:order       controllers.Study.byTopic(topic, order: StudyOrder, page: Int ?= 1)
 GET   /study/topic/autocomplete        controllers.Study.topicAutocomplete
 GET   /study/glyphs/:lang.json         controllers.Study.glyphs(lang: String)
-GET   /$lang<\w\w\w?>/study            controllers.Study.homeLang(lang: Language)
+GET   /$lang<\w\w\w?>/study            controllers.Study.homeLang(lang: Language, page: Int ?= 1)
 POST  /api/study                       controllers.Study.apiCreate
 GET   /api/study/$id<\w{8}>.pgn        controllers.Study.apiPgn(id: StudyId)
 GET   /api/study/$id<\w{8}>/$chapterId<\w{8}>.pgn controllers.Study.apiChapterPgn(id: StudyId, chapterId: StudyChapterId)
@@ -376,14 +370,19 @@ GET   /$lang<\w\w\w?>/broadcast               controllers.RelayTour.indexLang(la
 
 # Learn
 GET   /learn                           controllers.Learn.index
+GET   /learn/jungle                    controllers.Learn.jungle
 GET   /learn/special-rules             controllers.Learn.specialRules
+GET   /wiki/elbow-horse                controllers.Main.movedPermanently(to = "https://wiki.lixiangqi.com/index.php/Elbow_horse")
 GET   /learn/special-rules/example/:id/:ply controllers.Learn.specialRulesExample(id: String, ply: Int)
 GET   /learn/ancient-manuals           controllers.Learn.ancientManuals
+GET   /$lang<en|zh>/learn/ancient-manuals controllers.Learn.ancientManualsLang(lang: Language)
+GET   /$lang<en|zh>/learn/special-rules controllers.Learn.specialRulesLang(lang: Language)
 GET   /learn/xiangqi-rankings           controllers.Learn.xiangqiRankings
 POST  /learn/validate                  controllers.Learn.validate
 POST  /learn/score                     controllers.Learn.score
 POST  /learn/reset                     controllers.Learn.reset
 GET   /$lang<\w\w\w?>/learn            controllers.Learn.indexLang(lang: Language)
+GET   /$lang<\w\w\w?>/learn/jungle     controllers.Learn.jungleLang(lang: Language)
 
 # Patron
 GET   /patron                          controllers.Plan.index(page: Int ?= 1)
@@ -430,7 +429,6 @@ GET   /bots                           controllers.UserAnalysis.index
 GET   /bots/dev                       controllers.UserAnalysis.index
 
 # Round
-GET   /play/room/:poolId                         controllers.Round.matchmaking(poolId: String)
 GET   /round/bootstrap/$fullId<\w{12}>          controllers.Round.playerBootstrap(fullId: GameFullId)
 GET   /round/bootstrap/$id<\w{8}>               controllers.ThreeKingdoms.roundBootstrap(id: GameId)
 GET   /$gameId<\w{8}>                            controllers.Round.watcher(gameId: GameId, color: Color = Color.white)
@@ -444,10 +442,12 @@ GET   /$gameId<\w{8}>/mini                       controllers.Round.mini(gameId: 
 GET   /$gameId<\w{8}>/$color<white|black>/mini   controllers.Round.mini(gameId: GameId, color: Color)
 GET   /$fullId<\w{12}>/mini                      controllers.Round.miniFullId(fullId: GameFullId)
 GET   /$gameId<\w{8}>/edit                       controllers.Editor.game(gameId: GameId)
+GET   /game/analysis/$gameId<\w{8}>/$color<white|black> controllers.UserAnalysis.gameAlias(gameId: GameId, color: Color)
 GET   /$gameId<\w{8}>/$color<white|black>/analysis controllers.UserAnalysis.game(gameId: GameId, color: Color)
 GET   /$fullId<\w{12}>/forecasts                 controllers.UserAnalysis.forecastsGet(fullId: GameFullId)
 POST  /$fullId<\w{12}>/forecasts                 controllers.UserAnalysis.forecastsPost(fullId: GameFullId)
 POST  /$fullId<\w{12}>/forecasts/:uci            controllers.UserAnalysis.forecastsOnMyTurn(fullId: GameFullId, uci)
+POST  /round/:fullId/janggi-formation/:choice  controllers.Round.janggiFormation(fullId: GameFullId, choice: Int)
 POST  /round/:fullId/banqi-computer/:ply/:move  controllers.Round.banqiComputer(fullId: GameFullId, ply: Int, move: String)
 POST  /$fullId<\w{12}>/resign                    controllers.Round.resign(fullId: GameFullId)
 
@@ -567,6 +567,7 @@ GET   /fishnet/key/$key<\w{8}>                controllers.Fishnet.keyExists(key)
 GET   /fishnet/status                         controllers.Fishnet.status
 
 # Pref
+POST  /pref/variant/:variant                  controllers.Pref.variantAppearance(variant: String)
 POST  /pref/:name                             controllers.Pref.set(name)
 GET   /account/preferences/network            controllers.Pref.network
 POST  /account/preferences/network            controllers.Pref.networkPost
@@ -580,6 +581,7 @@ GET   /setup/ai/stats                  controllers.Setup.aiStats
 POST  /setup/friend                    controllers.Setup.friend(user: Option[UserStr] ?= None)
 POST  /setup/hook/:sri/like/:gameId    controllers.Setup.like(sri: Sri, gameId: GameId)
 POST  /setup/hook/:sri                 controllers.Setup.hook(sri: Sri)
+POST  /setup/rated-hook/:sri/:requestId controllers.Setup.ratedHook(sri: Sri, requestId: String, poolId: Option[String] ?= None)
 GET   /setup/validate-fen              controllers.Setup.validateFen
 
 # Challenge
@@ -598,21 +600,8 @@ POST  /api/mobile/notifications/:id/read controllers.Notify.readMobile(id)
 GET   /api/mobile/activity              controllers.Timeline.mobile(page: Int ?= 1)
 POST /notify/clear                     controllers.Notify.clear
 
-# Video
-GET   /video/admin                           controllers.VideoAdmin.index(page: Int ?= 1)
-GET   /video/admin/new                       controllers.VideoAdmin.form
-POST  /video/admin                           controllers.VideoAdmin.create
-GET   /video/admin/preview                   controllers.VideoAdmin.preview
-GET   /video/admin/tags                      controllers.VideoAdmin.tags
-POST  /video/admin/tags/order                controllers.VideoAdmin.tagsReorder
-GET   /video/admin/tags/edit                 controllers.VideoAdmin.tagEdit(tag: String)
-POST  /video/admin/tags/edit                 controllers.VideoAdmin.tagUpdate(tag: String)
-GET   /video/admin/reorder                   controllers.VideoAdmin.reorder
-POST  /video/admin/reorder                   controllers.VideoAdmin.reorderApply
-GET   /video/admin/:id/edit                  controllers.VideoAdmin.edit(id)
-POST  /video/admin/:id                       controllers.VideoAdmin.update(id)
-POST  /video/admin/:id/status/:status        controllers.VideoAdmin.status(id, status)
-POST  /video/admin/:id/refresh               controllers.VideoAdmin.refresh(id)
+# Video administration has a separate router to keep the public router below the JVM method size limit.
+->    /video                           videoAdmin.Routes
 GET   /video                                 controllers.Video.index
 GET   /video/tags                            controllers.Video.tags
 GET   /video/author/:author                  controllers.Video.author(author)
@@ -798,6 +787,7 @@ GET   /editor.json                     controllers.Editor.data
 POST  /editor/validate                 controllers.Editor.validate(variant: String)
 GET   /editor/*urlFen                  controllers.Editor.load(urlFen)
 GET   /editor                          controllers.Editor.index
+GET   /$lang<\w\w\w?>/editor           controllers.Editor.indexLang(lang: Language)
 
 # Lichess Mobile
 GET   /api/mobile/home                 controllers.Api.mobileHome
@@ -1103,24 +1093,21 @@ GET   /qa/:id/:slug                    controllers.Main.legacyQaQuestion(id: Int
 GET   /page/:key                       controllers.Cms.lonePage(key: CmsPageKey)
 
 # Variants
-GET   /variant                         controllers.Cms.variantHome
+GET   /variants                        controllers.Cms.variantHome
+GET   /variant                         controllers.Cms.variantIndexRedirect
 GET   /variant/:key                    controllers.Cms.variant(key: chess.variant.Variant.LilaKey)
 
 # Help
 GET   /help/contribute                 controllers.Cms.help
 GET   /help/*path                      controllers.Main.helpPath(path)
 
-# DGT
-GET   /dgt                             controllers.DgtCtrl.index
-GET   /dgt/play                        controllers.DgtCtrl.play
-GET   /dgt/config                      controllers.DgtCtrl.config
-POST  /dgt/config/token                controllers.DgtCtrl.generateToken
-
 POST  /jslog/$id<\w{12}>               controllers.Main.jslog(id: GameFullId)
 
 GET   /assets/_$v<\w{6}>/*file         controllers.Main.devAsset(v, path="public", file)
 GET   /assets/*file                    controllers.ExternalAssets.at(path="public", file)
 
+GET   /favicon.ico                     controllers.Main.rootIcon(file="favicon.ico")
+GET   /apple-touch-icon.png            controllers.Main.rootIcon(file="apple-touch-icon.png")
 GET   /manifest.json                   controllers.Main.manifest
 GET   /robots.txt                      controllers.Main.robots
 GET   /sitemap.xml                     controllers.Main.sitemap

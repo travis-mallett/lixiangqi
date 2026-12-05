@@ -26,20 +26,21 @@ object page:
     Page(activityTitle(u))
       .graph(
         OpenGraph(
-          image = staticAssetUrl("logo/lichess-tile-wide.png").some,
+          image = staticAssetUrl("logo/lixiangqi-card.png").some,
           title = u.perfs.xiangqiRankCode.fold(u.titleUsername)(code => s"${code.value} ${u.titleUsername}"),
           url = routeUrl(routes.User.show(u.username)),
           description = ui.describeUser(u)
         )
       )
-      .js(info.showHistory.option(esmInit("chart.correspondence")))
+      .js(esmInit("chart.history"))
       .js(esModules())
       .js(isGranted(_.AccountInfo).option(esmInit("mod.autolink")))
       .css("user.show")
+      .css("bits.slist")
       .css(isGranted(_.UserModView).option("mod.user"))
       .flag(_.noRobots, !indexable(u)):
         main(cls := "page-menu", ui.dataUsername := u.username)(
-          st.aside(cls := "page-menu__menu")(side(u, none)),
+          st.aside(cls := "page-menu__menu")(side(u)),
           div(cls := "page-menu__content box user-show")(
             views.user.show.header(u, info, UserInfo.Angle.Activity, social),
             div(cls := "angle-content")(views.activity(u, activities))
@@ -55,14 +56,15 @@ object page:
   )(using Context) =
     val u = info.user
     Page(gamesTitle(u, info.nbs, filters.current, games.currentPage))
-      .js(info.showHistory.option(esmInit("chart.correspondence")))
+      .js(esmInit("chart.history"))
       .js(esModules(filters.current.name == "search"))
       .css("user.show")
+      .css("bits.slist")
       .css((filters.current.name == "search").option("user.show.search"))
       .css(isGranted(_.UserModView).option("mod.user"))
       .flag(_.noRobots, !indexable(u)):
         main(cls := "page-menu", ui.dataUsername := u.username)(
-          st.aside(cls := "page-menu__menu")(side(u, none)),
+          st.aside(cls := "page-menu__menu")(side(u)),
           div(cls := "page-menu__content box user-show")(
             views.user.show.header(u, info, UserInfo.Angle.Games(searchForm), social),
             div(cls := "angle-content"):
@@ -113,6 +115,8 @@ object page:
       case GameFilter.jieqi => "Jieqi (揭棋)"
       case GameFilter.minixiangqi => trans.site.miniXiangqi.txt()
       case GameFilter.banqi => trans.site.banqi.txt()
+      case GameFilter.janggi => trans.site.janggi.txt()
+      case GameFilter.jungle => trans.site.jungleChess.txt()
       case GameFilter.manchu => trans.site.manchu.txt()
       case GameFilter.threeKingdoms => trans.site.threeKingdoms.txt()
       case GameFilter.all => transLocalize(trans.site.nbGames, u.count.game)

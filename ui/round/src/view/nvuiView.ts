@@ -38,10 +38,9 @@ export function renderNvui(ctx: RoundNvuiContext): VNode {
 
   const board = renderBoard(ctx);
   const actions = renderActions(ctrl);
+  const moveInput = ctrl.isPlaying() && !ctrl.data.janggiSetup && inputForm(ctx);
   const content =
-    pageStyle.get() === 'board-actions'
-      ? [board, ctrl.isPlaying() && inputForm(ctx), actions]
-      : [ctrl.isPlaying() && inputForm(ctx), actions, board];
+    pageStyle.get() === 'board-actions' ? [board, moveInput, actions] : [moveInput, actions, board];
 
   return hl('div.nvui', [
     hl('h1', gameText(ctrl)),
@@ -129,11 +128,19 @@ function gameInfo({ ctrl }: RoundNvuiContext): VNode {
   return hl('section.game-info', [
     hl('h2', i18n.nvui.gameInfo),
     hl('p', [
-      (ctrl.data.game.variant.key === 'banqi' ? i18n.site.banqiFirstSeat : i18n.site.red) + ' ',
+      (ctrl.data.game.variant.key === 'banqi'
+        ? i18n.site.banqiFirstSeat
+        : ctrl.data.game.variant.key === 'janggi'
+          ? i18n.site.janggiCho
+          : i18n.site.red) + ' ',
       playerHtml(ctrl.playerByColor('white'), ctrl.data.game.variant.key),
     ]),
     hl('p', [
-      (ctrl.data.game.variant.key === 'banqi' ? i18n.site.banqiSecondSeat : i18n.site.black) + ' ',
+      (ctrl.data.game.variant.key === 'banqi'
+        ? i18n.site.banqiSecondSeat
+        : ctrl.data.game.variant.key === 'janggi'
+          ? i18n.site.janggiHan
+          : i18n.site.black) + ' ',
       playerHtml(ctrl.playerByColor('black'), ctrl.data.game.variant.key),
     ]),
     hl(
@@ -215,8 +222,7 @@ function anyClock(ctrl: RoundController, position: TopOrBottom): VNode | undefin
   const player = ctrl.playerAt(position);
   return (
     (ctrl.clock && renderClock(ctrl.clock, player.color, position, _ => [])) ||
-    (ctrl.data.correspondence &&
-      renderCorresClock(ctrl.corresClock!, player.color, position, ctrl.data.game.player))
+    (ctrl.data.correspondence && renderCorresClock(ctrl.corresClock!, player.color, position))
   );
 }
 
@@ -239,7 +245,9 @@ function gameText(ctrl: RoundController): string {
   const playerSide =
     ctrl.data.game.variant.key === 'banqi'
       ? i18n.site[ctrl.data.player.color === 'white' ? 'banqiFirstSeat' : 'banqiSecondSeat']
-      : sideName(ctrl.data.player.color);
+      : ctrl.data.game.variant.key === 'janggi'
+        ? i18n.site[ctrl.data.player.color === 'white' ? 'janggiCho' : 'janggiHan']
+        : sideName(ctrl.data.player.color);
   return [
     ctrl.data.game.status.name === 'started'
       ? ctrl.isPlaying()

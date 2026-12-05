@@ -21,8 +21,6 @@ import lila.game.Game.BSONFields as GameBSONFields
 import lila.round.GameProxyRepo
 import lila.team.GameTeams
 import lila.tournament.Tournament
-import lila.gameSearch.GameSearchApi
-import smithy4s.time.Timestamp
 
 final class GameApiV2(
     pgnDump: PgnDump,
@@ -39,7 +37,6 @@ final class GameApiV2(
     gameProxy: GameProxyRepo,
     divider: Divider,
     bookmarkApi: lila.bookmark.BookmarkApi,
-    gameSearch: GameSearchApi,
     crosstableApi: lila.game.CrosstableApi
 )(using Executor, org.apache.pekko.actor.ActorSystem):
 
@@ -69,7 +66,8 @@ final class GameApiV2(
 
   def filename(game: Game, format: Format): Fu[String] =
     gameLightUsers(game).map: users =>
-      val names = users.map((player, user) => lila.game.Namer.recordedPlayerText(player, user, game.isBanqi))
+      val names =
+        users.map((player, user) => lila.game.Namer.recordedPlayerText(player, user, game.nativeVariant))
       fileR.replaceAllIn(
         "lixiangqi_%s_%s_vs_%s.%s.%s".format(
           Tag.UTCDate.format.print(game.createdAt),
@@ -117,46 +115,14 @@ final class GameApiV2(
           .map(_.id)
           .fold(Query.nowPlaying(config.user.id)):
             Query.nowPlayingVs(config.user.id, _)
-    val requiresElasticSearch =
-      config.analysed.nonEmpty || config.color.nonEmpty || config.ranked.nonEmpty
-    val gameSource: Source[Game, ?] =
-      // Casual is defined by rank-track absence, not by the legacy rated flag in the search index.
-      // Query the stored player position for Black, matching the persisted profile-game data.
-      if config.useMongoQuery then
-        gameRepo
-          .sortedCursor(
-            config.toMongoQuery(playerSelect),
-            config.sort.bson,
-            batchSize = config.perSecond.value
-          )
-          .documentSource()
-          .take(config.max.fold(500_000)(_.value))
-      else if requiresElasticSearch then
-        import lila.search.Size
-        gameSearch
-          .idStream(
-            config.toGameQuery,
-            Size(config.max.fold(500_000)(_.value)),
-            config.perSecond.into(MaxPerPage)
-          )
-          .mapAsync(1)(gameRepo.gamesFromSecondary)
-          .mapConcat(identity)
-      else
-        gameRepo
-          .sortedCursor(
-            playerSelect ++
-              Query.createdBetween(config.since, config.until) ++
-              (!config.ongoing).so(Query.finished),
-            config.sort.bson,
-            batchSize = config.perSecond.value
-          )
-          .documentSource()
-          .take(config.max.fold(Int.MaxValue)(_.value))
-
-    gameSource
-      // The search index keeps its historical boolean field for compatibility. The persisted
-      // rank track is authoritative, so never let a legacy rated game satisfy `ranked=true`.
-      .filter(game => config.ranked.forall(_ == game.ranked))
+    val limit = config.max.fold {
+      if config.analysed.nonEmpty || config.color.nonEmpty || config.ranked.nonEmpty then 500_000
+      else Int.MaxValue
+    }(_.value)
+    gameRepo
+      .sortedCursor(config.toMongoQuery(playerSelect), config.sort.bson, batchSize = config.perSecond.value)
+      .documentSource()
+      .take(limit)
       .via(upgradeOngoingGame)
       .via(preparationFlow(config))
 
@@ -437,33 +403,6 @@ object GameApiV2:
       finished: Boolean = true
   )(using val by: Option[Me])
       extends Config:
-    import lila.search.spec.DateRange
-    import lila.gameSearch.*
-
-    private def ts(i: Instant): Timestamp = Timestamp.fromEpochMilli(i.toEpochMilli)
-
-    def toSorting =
-      sort match
-        case GameSort.DateAsc => SearchSort(Fields.date, "asc")
-        case GameSort.DateDesc => SearchSort(Fields.date, "desc")
-
-    def useMongoQuery: Boolean = ranked.contains(false) || color.contains(chess.Black)
-
-    def toGameQuery =
-      SearchData(
-        players = SearchPlayer(
-          a = user.id.into(UserStr).some,
-          b = vs.map(_.id.into(UserStr)),
-          white = color.exists(_.white).option(user.id.into(UserStr)),
-          black = color.exists(_.black).option(user.id.into(UserStr))
-        ),
-        analysed = analysed,
-        sort = toSorting.some
-      ).query.copy(
-        date = DateRange(since.map(ts), until.map(ts)),
-        rated = ranked
-      )
-
     def toMongoQuery(playerSelect: Bdoc): Bdoc =
       val rankedSelect = ranked.fold($empty): value =>
         if value then Query.ranked else Query.notRanked

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="dustInk" x2="0" y2="1"><stop stop-color="#fff7cf"/><stop offset=".58" stop-color="#f1d69b"/><stop offset="1" stop-color="#ceac73"/></linearGradient>
+ <linearGradient id="spiritInk" x2=".75" y2="1"><stop stop-color="#ffffee"/><stop offset=".6" stop-color="#ecf9e0"/><stop offset="1" stop-color="#9dd3c4"/></linearGradient>
+ <linearGradient id="leafInk" x2="1" y2=".7"><stop stop-color="#bed879"/><stop offset="1" stop-color="#528c62"/></linearGradient>
+ </defs><g id="water" fill="none"><path d="M-39 1C-44 13 -21 18 -8 17M2 18Q30 18 40 7M-25 -9Q-10 -15 9 -13" stroke="#e0fff3" stroke-width="2.6"/><path d="M-46 5q-1 10 14 15M17 20q14 -2 23 -8" stroke="#83cfd2" stroke-width="1.6"/><path d="M-35 -2q-9 -7 -7 -12q4 -2 7 12M32 -3q0 -9 6 -12q3 3 -6 12" fill="#d5fff4" stroke="#7dcace" stroke-width="1"/></g>
+ </svg>

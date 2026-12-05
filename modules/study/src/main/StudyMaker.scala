@@ -57,6 +57,7 @@ final private class StudyMaker(
         ChapterMaker.Data(
           game = none,
           name = StudyChapterName("Chapter 1"),
+          variant = data.form.variant,
           fen = data.form.fen,
           pgn = data.form.pgnStr,
           orientation = data.form.orientation | ChapterMaker.Orientation.Auto,

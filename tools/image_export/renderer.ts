@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parentPort, workerData } from 'node:worker_threads';
 
-import { boardAssets } from '../../ui/board/src/catalog';
-import { boardDefinitionForFen } from '../../ui/board/src/definitions';
+import { appearanceAssets, boardAssets } from '../../ui/board/src/catalog';
+import { boardDefinitionForFen, jungle, supportedBoards } from '../../ui/board/src/definitions';
 import { boardImageSvg } from '../../ui/board/src/image';
 import { coordinateMove, positionFromFen } from '../../ui/board/src/position';
 import type { BoardMark } from '../../ui/board/src/types';
@@ -25,6 +25,7 @@ export interface ImageRequest {
   delay?: number;
   theme?: string;
   piece?: string;
+  coordinates?: boolean;
   red?: string;
   black?: string;
   size?: number;
@@ -32,29 +33,51 @@ export interface ImageRequest {
 }
 
 const resources = new Map<string, string>();
+const catalogues = [...new Set(supportedBoards.map(def => appearanceAssets(def.id)))];
 const allowedAssets = new Set([
-  ...boardAssets.boards.flatMap(board => Object.values(board.geometries)),
-  ...boardAssets.pieceSets.flatMap(set =>
-    Object.values(set.variants).flatMap(v => [
-      ...Object.values(v.back),
-      ...Object.values(v.faces).flatMap(Object.values),
+  ...catalogues.flatMap(catalog =>
+    catalog.boards.flatMap(board => [
+      ...Object.values(board.geometries),
+      ...Object.values(board.exportTextures ?? {}),
     ]),
   ),
+  ...catalogues
+    .flatMap(catalog => catalog.pieceSets)
+    .flatMap(set =>
+      Object.values(set.variants).flatMap(v => [
+        ...Object.values(v.back),
+        ...Object.values(v.faces).flatMap(Object.values),
+      ]),
+    ),
+  jungle.coordinateImage!,
   boardAssets.shadows.rest,
 ]);
 
-function asset(path: string, publicRoot: string): string {
-  if (!allowedAssets.has(path)) throw new Error('Unknown board asset');
-  const key = `${publicRoot}/${path}`;
+function asset(reference: string, publicRoot: string): string {
+  const [path, view] = reference.split('#');
+  if (!allowedAssets.has(path) || (view !== undefined && view !== 'black'))
+    throw new Error('Unknown board asset');
+  const key = `${publicRoot}/${reference}`;
   let data = resources.get(key);
   if (!data) {
-    const source = readFileSync(resolve(publicRoot, path));
+    let source = readFileSync(resolve(publicRoot, path));
+    // Raster images cannot carry an SVG fragment. Apply the selected view before rasterizing.
+    if (view) {
+      let svg = source.toString('utf8').replaceAll('#black:target', '#black');
+      const targetBox = /<view id="black" viewBox="([^"]+)"/.exec(svg)?.[1];
+      if (targetBox) svg = svg.replace(/viewBox="[^"]+"/, `viewBox="${targetBox}"`);
+      source = Buffer.from(svg);
+    }
     // Render each SVG once at its canonical dimensions before composing frames.
     // Resvg drops embedded raster images in an SVG nested inside another SVG's
     // <image>. Cached PNGs also avoid reparsing each asset for every GIF frame.
     // Canonical artwork exceeds its displayed size at the 720px export limit.
     const bytes = path.endsWith('.svg')
-      ? new Resvg(source, { font: { loadSystemFonts: false } }).render().asPng()
+      ? new Resvg(source, {
+          font: { loadSystemFonts: path === jungle.coordinateImage, defaultFontFamily: 'Noto Sans' },
+        })
+          .render()
+          .asPng()
       : source;
     const mime = path.endsWith('.webp') ? 'image/webp' : 'image/png';
     data = `data:${mime};base64,${bytes.toString('base64')}`;
@@ -124,6 +147,7 @@ export function renderImage(input: ImageRequest, publicRoot: string): Uint8Array
         },
         perspective: input.orientation,
         theme: input.theme,
+        coordinates: input.coordinates,
         pieceSet: input.piece,
         labels: input.red || input.black ? { red: input.red ?? '', black: input.black ?? '' } : undefined,
         clocks: frame.clock ?? (hasClocks ? {} : undefined),

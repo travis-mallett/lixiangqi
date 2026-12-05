@@ -41,8 +41,8 @@ final class DirectoryJson(picfitUrl: lila.memo.PicfitUrl):
         "biography" -> p.biography,
         "biographySources" -> p.biographySources,
         "stats" -> p.stats,
-        "team" -> p.team.orElse(p.stats.team),
-        "teamAsOf" -> p.teamAsOf.orElse(p.stats.teamAsOf)
+        "team" -> p.team,
+        "teamAsOf" -> p.teamAsOf
       )
       .add("title" -> p.title)
       .add("inactive" -> p.inactive)

@@ -1,6 +1,6 @@
 import { h } from 'snabbdom';
 
-import { aiCustomLevel, aiCustomLevelIndex, aiCustomLevels } from 'lib/game';
+import { aiCustomLevel, aiCustomLevelIndex, aiCustomLevels } from 'lib/game/aiLevel';
 import { option } from 'lib/setup/option';
 
 import type SetupController from '@/setupCtrl';

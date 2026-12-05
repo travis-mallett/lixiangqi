@@ -1,7 +1,5 @@
 import { h, type VNode } from 'snabbdom';
 
-import { hookMobileMousedown } from 'lib/device';
-
 import type MsgCtrl from '@/ctrl';
 import type { SearchResult, User } from '@/interfaces';
 
@@ -39,8 +37,8 @@ export function renderResults(ctrl: MsgCtrl, res: SearchResult): VNode {
 
 function renderUser(ctrl: MsgCtrl, user: User): VNode {
   return h(
-    'div.msg-app__side__contact',
-    { key: user.id, hook: hookMobileMousedown(() => ctrl.openConvo(user.id)) },
+    'button.msg-app__side__contact',
+    { key: user.id, attrs: { type: 'button' }, on: { click: () => void ctrl.openConvo(user.id) } },
     [
       userIcon(user, 'msg-app__side__contact__icon'),
       h('div.msg-app__side__contact__user', [

@@ -1,4 +1,12 @@
-# Official site name — November 8, 2026
+# Official site name
+
+## December 1, 2026
+
+The shared `conf/base.conf` sets the display name to `lixiangqi`. Local and beta configurations inherit it. The header renders that name above `li象棋`, and browser titles and Open Graph metadata use the same configured name. The ordinary website deployment picks up the change without a migration.
+
+Both native apps use independent titles and do not render this website header or its HTML metadata. Neither needs a change or release. Verification covered the deployment template copy, local configuration generation, mobile reconciliation report and light and dark header previews. The working-tree Git blob IDs are `32a87b4b1e7b60c8ce48ab60c86a3d9cdc435f89` for the base configuration and `31a7195fd2e2053e096d448e83c000eb94542b74` for the header.
+
+## November 8, 2026
 
 The deployment template ../lixiangqi-beta-deployment/templates/lila-application.beta.conf now sets net.site.name to Lixiangqi. push-local-live.ps1 copies that template into the release configuration. The shared navigation renderer displays this name as lowercase lixiangqi; browser titles and Open Graph site_name retain Lixiangqi. No migration is required. These changes take effect on the next ordinary website deployment; this task does not deploy.
 

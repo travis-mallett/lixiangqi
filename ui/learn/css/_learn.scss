@@ -10,7 +10,4 @@
 @import 'manuals';
 @import 'rankings';
 @import 'special-rules';
-
-#main-wrap:has(.xiangqi-learn-run) {
-  ---main-max-width: 1360px;
-}
+@import 'course';

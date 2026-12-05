@@ -12,9 +12,9 @@ import {
   type State,
 } from 'threeKingdoms';
 
-import type { AnalysisNode, AnalysisTree, AnalysisTreeViewOptions } from './analysisTreeView';
+import type { MoveTree, MoveTreeNode, MoveTreeViewOptions } from 'lib/treeView';
 
-export interface KingdomNode extends AnalysisNode {
+export interface KingdomNode extends MoveTreeNode {
   index: number;
   actor: Color;
   display: MoveNotation;
@@ -48,7 +48,7 @@ function displayMove(source: Tree, index: number): MoveNotation {
 }
 
 /** Adapts actor-tagged events to the shared variation UI without fabricating two-player rules states. */
-export class KingdomAnalysisTree implements AnalysisTree<KingdomNode> {
+export class KingdomAnalysisTree implements MoveTree<KingdomNode> {
   readonly root: KingdomNode;
   private readonly paths = new Map<string, KingdomNode>();
   private nodes: KingdomNode[];
@@ -151,7 +151,7 @@ export class KingdomAnalysisTree implements AnalysisTree<KingdomNode> {
 
 /** The same actor and army presentation is used on desktop and mobile. */
 export function kingdomTreePresentation(): Pick<
-  AnalysisTreeViewOptions<KingdomNode>,
+  MoveTreeViewOptions<KingdomNode>,
   | 'playerColumns'
   | 'notation'
   | 'notationElement'

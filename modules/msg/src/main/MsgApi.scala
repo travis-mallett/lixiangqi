@@ -46,86 +46,54 @@ final class MsgApi(
       )
     )
 
-  def myThreads(using me: Me): Fu[List[MsgThread]] =
-    colls.thread
-      .find(selectMyThreads)
-      .sort($sort.desc("lastMsg.date"))
-      .cursor[MsgThread]()
-      .list(inboxSize)
-      .flatMap(maybeSortAgain)
-      .map(prioritize)
+  private def selectMyThreads(using me: Me) = $doc("users" -> me.userId) ++ selectNotDeleted
 
-  // maybeSortAgain maintains usable inbox thread ordering for team leaders after PM alls.
-  private def maybeSortAgain(threads: List[MsgThread])(using me: Me): Fu[List[MsgThread]] =
-    val candidates = threads.filter(_.maskFor.has(me.userId))
-    if candidates.isEmpty then
-      // we're done
-      fuccess(threads)
-    else
-      val receivedMultis = threads.filter(_.maskFor.exists(_.isnt(me)))
-      colls.thread
-        .find(selectMyThreads)
-        .sort($sort.desc("maskWith.date")) // sorting on maskWith.date now
-        .cursor[MsgThread]()
-        .list(inboxSize)
-        // last we filter receivedMultis and reinsert them according to their lastMsg.date
-        .map(sorted => merge(sorted.filterNot(receivedMultis.contains), receivedMultis))
+  def contactThreads(before: Option[InboxCursor], max: Int, filter: Bdoc = $empty)(using
+      me: Me
+  ): Fu[List[MsgThread]] =
+    val personal = s"preview.${me.userId}"
+    val noPersonal = $doc(personal.$exists(false))
+    // Each row belongs to exactly one of the three preview sources rendered to this viewer.
+    // Limit each ordered query before merging so large inboxes need bounded application memory.
+    val sources = List(
+      personal -> $doc(personal.$exists(true)),
+      "maskWith" -> (noPersonal ++ $doc("maskFor" -> me.userId, "maskWith.user".$exists(true))),
+      "lastMsg" -> (noPersonal ++ $or($doc("maskFor".$ne(me.userId)), $doc("maskWith.user".$exists(false))))
+    )
+    sources
+      .traverse { (source, matches) =>
+        val date = s"$source.date"
+        colls.thread
+          .find($and(selectMyThreads, filter, matches, before.so(_.filter(date))))
+          .sort($doc(date -> -1, "_id" -> -1))
+          .cursor[MsgThread]()
+          .list(max)
+      }
+      .map(
+        _.flatten
+          .sortBy(t => t.visibleLast(me.userId).date.toEpochMilli -> t.id.value)(using
+            Ordering.Tuple2[Long, String].reverse
+          )
+          .distinctBy(_.id) // A concurrent send can move a thread between preview sources.
+          .take(max)
+      )
 
-  def collectionThreads(ids: List[UserId], unread: Boolean, before: Option[Instant])(using
+  def collectionThreads(ids: List[UserId], unread: Boolean, before: Option[InboxCursor], max: Int)(using
       me: Me
   ): Fu[List[MsgThread]] =
     val selected = $inIds(ids.map(MsgThread.id(me, _)))
-    val scope = if unread then
-      $or(
-        selected,
-        $doc("lastMsg.read" -> false, "lastMsg.user".$ne(me.userId)),
-        $doc(s"preview.${me.userId}.read" -> false),
-        $doc("maskFor" -> me.userId, "maskWith.read" -> false)
-      )
-    else selected
-    colls.thread
-      .find(selectMyThreads ++ scope ++ before.so(t => $doc("lastMsg.date".$lt(t))))
-      .sort($sort.desc("lastMsg.date"))
-      .cursor[MsgThread]()
-      .list(50)
+    contactThreads(before, max, if unread then $or(selected, MsgThread.unreadFor(me.userId)) else selected)
 
-  private def selectMyThreads(using me: Me) = $doc("users" -> me.userId) ++ selectNotDeleted
-
-  private def merge(sorteds: List[MsgThread], multis: List[MsgThread]): List[MsgThread] =
-    (sorteds, multis) match
-      case (Nil, Nil) => Nil
-      case (_, Nil) => sorteds
-      case (Nil, _) => multis
-      case (sorted :: sortedTail, multi :: multiTail) =>
-        // we're comparing lastMsg.date in multis to maskWith.date in sorteds
-        if sorted.maskWith.exists(sortMsg => multi.lastMsg.date.isAfter(sortMsg.date))
-        then multi :: merge(sorteds, multiTail)
-        else sorted :: merge(sortedTail, multis)
-
-  private def prioritize(threads: List[MsgThread]) =
-    threads
-      .find(_.isPriority)
-      .fold(threads): found =>
-        found :: threads.filterNot(_.isPriority)
-
-  def moreContacts(before: Instant)(using me: Me): Fu[List[MsgThread]] =
-    colls.thread
-      .find(selectMyThreads ++ $doc("lastMsg.date".$lt(before)))
-      .sort($sort.desc("lastMsg.date"))
-      .cursor[MsgThread](ReadPref.sec)
-      .list(contactsPerPage)
-
-  def convoWithMe(username: UserStr, beforeMillis: Option[Long] = None)(using me: Me): Fu[Option[MsgConvo]] =
+  def convoWithMe(username: UserStr, before: Option[InboxCursor] = None)(using me: Me): Fu[Option[MsgConvo]] =
     val userId = username.id
     val threadId = MsgThread.id(me, userId)
-    val before = beforeMillis.flatMap: millis =>
-      util.Try(millisToInstant(millis)).toOption
     userId
       .isnt(me)
       .so:
         lightUserApi.async(userId).flatMapz { contact =>
           for
-            msgs <- threadMsgsFor(threadId, me, before)
+            batch <- threadMsgsFor(threadId, me, before)
+            msgs = batch.take(msgsPerPage.value)
             pinned <- colls.pinnedIndex >> colls.msg
               .find(
                 $doc(
@@ -150,7 +118,15 @@ final class MsgApi(
             val allowed = media.flatten.toSet
             def redact(items: List[Msg]) = items
               .map(m => if m.attachments.nonEmpty && !allowed(m.user) then m.copy(attachments = Nil) else m)
-            MsgConvo(contact, redact(msgs), relations, postable, details, redact(pinned)).some
+            MsgConvo(
+              contact,
+              redact(msgs),
+              relations,
+              postable,
+              details,
+              redact(pinned),
+              InboxCursor.next(msgs, batch.size > msgs.size)
+            ).some
         }
 
   private def fetchContactDetailsForMods(userId: UserId): Fu[ContactDetailsForMods] = for
@@ -159,21 +135,18 @@ final class MsgApi(
   yield ContactDetailsForMods(kid, pref == lila.core.pref.Message.ALWAYS)
 
   def delete(username: UserStr)(using me: Me): Funit =
-    val threadId = MsgThread.id(me, username.id)
-    colls.msg.update
-      .one($doc("tid" -> threadId), $addToSet("del" -> me.userId), multi = true) >>
-      colls.thread.update
-        .one($id(threadId), $addToSet("del" -> me.userId))
-        .void >> notifier
-        .onRead(me, username.id)
-        .map: _ =>
-          Bus.pub(
-            lila.core.socket.SendTo(
-              me,
-              lila.core.socket
-                .makeMessage("msgThreadRemoved", play.api.libs.json.Json.obj("user" -> username.id))
-            )
+    colls.dispatchIndexes >> attachments.transaction { tx =>
+      MsgStore(tx.collection(colls.msg.name), tx.collection(colls.thread.name)).hideThread(me, username.id)
+    } >> notifier
+      .onRead(me, username.id)
+      .map: _ =>
+        Bus.pub(
+          lila.core.socket.SendTo(
+            me,
+            lila.core.socket
+              .makeMessage("msgThreadRemoved", play.api.libs.json.Json.obj("user" -> username.id))
           )
+        )
 
   def post(
       orig: UserId,
@@ -222,9 +195,6 @@ final class MsgApi(
                 hasNonTextContent = attachmentIds.nonEmpty || hasBoard
               )
           _ = lila.mon.msg.post(verdict.toString, isNew = isNew, multi = multi).increment()
-          maskFor = multi.option(orig)
-          maskWith <-
-            if multi && !isNew then lastDirectMsg(threadId, orig) else fuccess(None)
           res <- verdict match
             case MsgSecurity.Limit => fuccess(PostResult.Limited)
             case MsgSecurity.Spam | MsgSecurity.Dirt =>
@@ -241,90 +211,21 @@ final class MsgApi(
                   card = card,
                   requestDigest = requestDigest
                 )
-              def msgWrite(messages: Coll) = messages.insert.one(
-                writeMsg(msg, threadId) ++
-                  (if send.mute then $doc("del" -> List(dest)) else $doc("deliveryTo" -> dest))
-              )
-              def updateThread(threads: Coll) =
-                threads.update
-                  .one(
-                    $id(threadId) ++ $doc("lastMsg.date".$lte(msg.date)),
-                    if send.mute then $set(s"preview.$orig" -> msg.asLast) ++ $pull("del" -> orig)
-                    else if multi
-                    then
-                      $set("lastMsg" -> msg.asLast, "maskFor" -> maskFor, "maskWith" -> maskWith)
-                        ++ $unset("preview")
-                        ++ $pull("del" -> orig)
-                    else
-                      $set("lastMsg" -> msg.asLast, "maskWith.date" -> msg.date)
-                        ++ $unset("maskFor", "maskWith.text", "maskWith.user", "maskWith.read", "preview")
-                        ++ $pull("del".$in(List(orig, dest)))
-                  )
-                  .void
-              def threadWrite(threads: Coll): Funit =
-                if isNew then
-                  threads.insert
-                    .one(
-                      writeThread(
-                        MsgThread.make(orig, dest, msg, maskFor, maskWith),
-                        List(multi.option(orig), send.mute.option(dest)).flatten
-                      )
-                    )
-                    .void
-                    .recoverWith(lila.db.recoverDuplicateKey(_ => updateThread(threads)))
-                else updateThread(threads)
-              val publish =
-                if attachmentIds.isEmpty then msgWrite(colls.msg) >> threadWrite(colls.thread)
-                else
-                  attachments.transaction { tx =>
-                    val messages: Coll = tx.collection(colls.msg.name)
-                    for
-                      _ <- contactApi.guardMedia(tx, List(orig, dest))
-                      _ <- requireMedia(orig, dest)
-                      _ <- forwardSource
-                        .so((peer, source) => media.guardForward(tx, orig, peer.value, source))
-                      _ <- attachments.prepare(
-                        orig,
-                        s"msg/$dest",
-                        msg.id,
-                        0,
-                        attachmentIds,
-                        transaction = Some(tx)
-                      )
-                      _ <- msgWrite(messages)
-                      _ <- threadWrite(tx.collection(colls.thread.name))
-                    yield ()
-                  }
+              def publish = attachments.transaction { tx =>
+                val store = MsgStore(tx.collection(colls.msg.name), tx.collection(colls.thread.name))
+                attachmentIds.nonEmpty.so(
+                  contactApi.guardMedia(tx, List(orig, dest)) >> requireMedia(orig, dest) >>
+                    forwardSource.so((peer, source) => media.guardForward(tx, orig, peer.value, source)) >>
+                    attachments.prepare(orig, s"msg/$dest", msg.id, 0, attachmentIds, transaction = Some(tx))
+                ) >> store.publishDirect(msg, dest, multi, send.mute)
+              }
               for
-                _ <- publish
-                visible <- withVisibleMedia(msg, orig, dest)
+                // A racing first writer may win the unique thread upsert. Retry with a fresh transaction.
+                _ <- colls.dispatchIndexes >> publish.recoverWith(lila.db.recoverDuplicateKey(_ => publish))
+                _ = if !send.mute then notifier.onPost(threadId)
+                _ <- dispatch(msg.id)
               yield
                 import MsgSecurity.*
-                import lila.core.socket.SendTo
-                import lila.core.socket.makeMessage
-                if send == Ok || send == TrollFriend then
-                  notifier.onPost(threadId)
-                  Bus.pub(SendTo(dest, makeMessage("msgNew", json.renderMsg(visible))))
-                  Bus.pub(
-                    SendTo(
-                      dest,
-                      makeMessage(
-                        "msgChanged",
-                        play.api.libs.json.Json
-                          .obj("user" -> orig, "msg" -> json.renderMsg(visible), "kind" -> "new")
-                      )
-                    )
-                  )
-                Bus.pub(
-                  SendTo(
-                    orig,
-                    makeMessage(
-                      "msgChanged",
-                      play.api.libs.json.Json
-                        .obj("user" -> dest, "msg" -> json.renderMsg(visible), "kind" -> "new")
-                    )
-                  )
-                )
                 if send == Ok && !multi then
                   shutupApi.privateMessage(orig, dest, text)
                   if List(orig, dest).has(UserId.broadcaster) then
@@ -333,6 +234,48 @@ final class MsgApi(
                 PostResult.Success
         yield res
       }
+
+  private[msg] def recoverDispatch(): Funit = colls.dispatchIndexes >> colls.msg
+    .find($doc("dispatchAt".$lte(nowInstant)), Some($id(true)))
+    .cursor[Bdoc]()
+    .list(100)
+    .flatMap(
+      _.flatMap(_.string("_id")).sequentiallyVoid(id =>
+        dispatch(id)
+          .recover { case scala.util.control.NonFatal(e) =>
+            logger.error("Direct message socket retry failed", e)
+          }
+      )
+    )
+
+  private def dispatch(id: String): Funit =
+    import lila.core.socket.{ SendTo, makeMessage }
+    import play.api.libs.json.Json
+    colls.msg
+      .findAndUpdateSimplified[Bdoc](
+        $id(id) ++ $doc("dispatchAt".$lte(nowInstant)),
+        $set("dispatchAt" -> nowInstant.plusSeconds(60))
+      )
+      .flatMapz: row =>
+        val msg = BsonHandlers.msgHandler.read(row)
+        val dest = row.getAsTry[UserId]("dispatchTo").get
+        val hidden = row.getAsOpt[List[UserId]]("del").getOrElse(Nil)
+        for
+          visible <- withVisibleMedia(msg, msg.user, dest)
+          rendered <- json.timelineMsg(visible)
+          _ =
+            List(msg.user -> dest, dest -> msg.user)
+              .filterNot(pair => hidden.contains(pair._1))
+              .foreach: (viewer, peer) =>
+                if viewer == dest then Bus.pub(SendTo(dest, makeMessage("msgNew", rendered)))
+                Bus.pub(
+                  SendTo(
+                    viewer,
+                    makeMessage("msgChanged", Json.obj("user" -> peer, "msg" -> rendered, "kind" -> "new"))
+                  )
+                )
+          _ <- colls.msg.update.one($id(id), $unset("dispatchAt", "dispatchTo"))
+        yield ()
 
   private[msg] def withVisibleMedia(msg: Msg, first: UserId, second: UserId): Fu[Msg] =
     if msg.attachments.isEmpty then fuccess(msg)
@@ -348,13 +291,6 @@ final class MsgApi(
 
   def mediaAllowed(orig: UserId, dest: UserId): Fu[Boolean] = media.direct(orig, dest)
   def requireMedia(orig: UserId, dest: UserId): Funit = media.requireDirect(orig, dest)
-
-  def lastDirectMsg(threadId: MsgThread.Id, maskFor: UserId): Fu[Option[Msg.Last]] =
-    colls.thread
-      .one[MsgThread]($id(threadId))
-      .mapz: doc =>
-        if doc.maskFor.contains(maskFor) then doc.maskWith
-        else Some(doc.lastMsg)
 
   def setRead(userId: UserId, contactId: UserId): Funit =
     val threadId = MsgThread.id(userId, contactId)
@@ -430,27 +366,27 @@ final class MsgApi(
           }
 
   def deleteAllBy(user: User): Funit = for
+    _ <- colls.dispatchIndexes
     threads <- colls.thread.list[MsgThread]($doc("users" -> user.id))
-    _ <- colls.thread.delete.one($doc("users" -> user.id))
-    _ <- colls.msg.delete.one($doc("tid".$in(threads.map(_.id))))
-    _ <- notifier.deleteAllBy(threads, user)
+    _ <- threads.sequentiallyVoid: thread =>
+      attachments
+        .transaction(tx =>
+          MsgStore(tx.collection(colls.msg.name), tx.collection(colls.thread.name))
+            .removeDirectThread(thread.id)
+        )
+        .map(_ => notifier.onThreadRemoval(thread))
   yield ()
+
+  def removeMissingAlerts(user: UserId): Funit = notifier.removeMissingAlerts(user)
 
   private val msgProjection = $doc("tid" -> false)
 
-  private def threadMsgsFor(threadId: MsgThread.Id, me: User, before: Option[Instant]): Fu[List[Msg]] =
-    colls.msg
-      .find(
-        $doc("tid" -> threadId, "del".$ne(me.id)) ++ before.so: b =>
-          $doc("date".$lt(b)),
-        msgProjection.some
-      )
-      .sort($sort.desc("date"))
-      .cursor[Bdoc]()
-      .list(msgsPerPage.value)
-      .map:
-        _.flatMap: doc =>
-          doc.getAsOpt[List[UserId]]("del").forall(!_.has(me.id)).so(doc.asOpt[Msg])
+  private def threadMsgsFor(threadId: MsgThread.Id, me: User, before: Option[InboxCursor]): Fu[List[Msg]] =
+    colls.timelineIndex >> colls.msg
+      .find($doc("tid" -> threadId, "del".$ne(me.id)) ++ before.so(_.filter("date")), msgProjection.some)
+      .sort($doc("date" -> -1, "_id" -> -1))
+      .cursor[Msg]()
+      .list(msgsPerPage.value + 1)
 
   def allMessagesOf(userId: UserId): Source[(String, Instant), ?] =
     colls.thread

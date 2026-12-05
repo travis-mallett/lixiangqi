@@ -7,7 +7,10 @@ import lila.core.socket.Sri
 final private class Biter(
     userApi: lila.core.user.UserApi,
     gameRepo: lila.core.game.GameRepo,
-    newPlayer: lila.core.game.NewPlayer
+    newPlayer: lila.core.game.NewPlayer,
+    poolApi: lila.core.pool.PoolApi,
+    participation: lila.core.pool.PoolParticipation,
+    mayPlayRatedFriend: lila.core.pool.MayPlayRatedFriend
 )(using Executor)(using idGenerator: lila.core.game.IdGenerator):
 
   def apply(hook: Hook, sri: Sri, user: Option[LobbyUser]): Fu[JoinHook] =
@@ -22,17 +25,55 @@ final private class Biter(
 
   private def join(hook: Hook, sri: Sri, lobbyUserOption: Option[LobbyUser]): Fu[JoinHook] =
     for
-      (joiner, owner) = lobbyUserOption -> hook.user
+      joiner <- refreshRatedUser(hook, lobbyUserOption)
+      owner <- refreshRatedUser(hook, hook.user)
       ownerColor <- assignCreatorColor(owner, joiner, hook.color)
       game <- idGenerator.withUniqueId:
         makeGame(
           hook,
           ownerColor.fold(ByColor(owner, joiner), ByColor(joiner, owner))
         )
-      _ <- gameRepo.insertDenormalized(game)
+      _ <- insertHookGame(hook, game)
     yield
       lila.mon.lobby.hook.join.increment()
       JoinHook(sri, hook, game, ownerColor)
+
+  private def refreshRatedUser(hook: Hook, member: Option[LobbyUser]): Fu[Option[LobbyUser]] =
+    hook.rankTrack match
+      case None => fuccess(member)
+      case Some(track) =>
+        member.fold(fufail[Option[LobbyUser]]("Rated offers require registered players")): old =>
+          userApi
+            .byIdWithPerf(old.id, lila.core.perf.PerfKey.classical, track)
+            .flatMap:
+              case Some(user) =>
+                mayPlayRatedFriend
+                  .exec(user.user)
+                  .flatMap:
+                    case true =>
+                      user.rank.fold(fufail[Option[LobbyUser]]("Rank account not found"))(rank =>
+                        fuccess(Some(old.withRank(rank)))
+                      )
+                    case false => fufail("Player is unavailable for rated play")
+              case None => fufail("Player not found")
+
+  private def insertHookGame(hook: Hook, game: Game): Funit =
+    if hook.rankTrack.isEmpty then gameRepo.insertDenormalized(game)
+    else if !game.ranked then fufail("Incompatible rated lobby players")
+    else
+      val room = poolApi.poolOf(hook.clock, hook.moveTimeLimit, hook.gameVariant).map(_.value)
+      val users = game.userIds.toList
+      if !room.exists(participation.reserve(_, users, game.id, nowMillis, users.toSet)) then
+        fufail("Player is already pairing")
+      else
+        gameRepo
+          .insertDenormalized(game)
+          .recoverWith: error =>
+            gameRepo
+              .game(game.id)
+              .flatMap:
+                case Some(_) => fufail(error)
+                case None => participation.release(game.id, users); fufail(error)
 
   private def join(seek: Seek, lobbyUser: LobbyUser): Fu[JoinSeek] =
     for
@@ -42,15 +83,18 @@ final private class Biter(
       track = lila.core.rank.RankTrackId
         .from(seek.gameVariant)
         .map(lila.core.rank.RankTrackId.forMode(_, true))
-      ranked <-
-        if seek.daysPerTurn.isDefined then
+      unranked = members.map(_ => Option.empty[lila.core.rank.RankSnapshot])
+      ranked <- track
+        .filter(_ => seek.daysPerTurn.isDefined)
+        .fold(fuccess(unranked)): correspondenceTrack =>
           members
-            .traverse(u => userApi.byIdWithPerf(u.id, lila.core.perf.PerfKey.correspondence, track.get))
+            .traverse(u =>
+              userApi.byIdWithPerf(u.id, lila.core.perf.PerfKey.correspondence, correspondenceTrack)
+            )
             .map: users =>
               if users.forall(_.exists(u => u.user.rankable && !u.user.lame)) then
                 users.map(_.flatMap(_.rank))
-              else members.map(_ => Option.empty[lila.core.rank.RankSnapshot])
-        else fuccess(members.map(_ => Option.empty[lila.core.rank.RankSnapshot]))
+              else unranked
       game <- idGenerator.withUniqueId(makeGame(seek, members.map(some), ranked))
       _ <-
         if ranked.white.isDefined && !game.ranked then fufail("Incompatible correspondence ranks") else funit
@@ -81,6 +125,7 @@ final private class Biter(
         ),
       rated = chess.Rated.No,
       source = lila.core.game.Source.Lobby,
+      rankTrack = hook.rankTrack,
       pgnImport = None,
       clock = hook.clock.toClock.some,
       moveTimeLimit = hook.moveTimeLimit,
@@ -118,6 +163,7 @@ final private class Biter(
   def canJoin(hook: Hook, user: Option[LobbyUser]): Boolean =
     hook.isAuth == user.isDefined && user.forall: u =>
       u.lame == hook.lame &&
+        hook.canMatchRank(u) &&
         !hook.userId.contains(u.id) &&
         !hook.userId.so(u.blocking.value.contains) &&
         !hook.user.so(_.blocking).value.contains(u.id)

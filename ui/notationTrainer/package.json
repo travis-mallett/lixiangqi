@@ -8,7 +8,6 @@
     "@fnando/sparkline": "^0.3.10",
     "@types/fnando__sparkline": "^0.3.7",
     "lib": "workspace:*",
-    "xiangqi": "workspace:*",
     "@lixiangqi/board": "workspace:*"
   },
   "build": {

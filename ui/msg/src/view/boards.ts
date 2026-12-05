@@ -19,12 +19,10 @@ export function messageBoard(board: MessageBoard, key: string, draft?: DraftBoar
     (puzzle
       ? `LiXiangQi · ${i18n.site.puzzles} #${puzzle}`
       : board.path
-        ? `LiXiangQi · ${board.path.split('/').filter(Boolean)[board.path.startsWith('/three-kingdoms/') ? 2 : 0]}`
-        : board.frames[0].fen.startsWith('TK1;')
-          ? 'Three Kingdoms · TK1'
-          : board.frames.length > 1
-            ? 'Xiangqi · PGN'
-            : 'Xiangqi · FEN');
+        ? `LiXiangQi · ${board.path.split('/').find(Boolean)}`
+        : board.frames.length > 1
+          ? 'Xiangqi · PGN'
+          : 'Xiangqi · FEN');
   return h('div.msg-board', { key }, [
     h('header.msg-board-header', [
       h('strong', title),
@@ -123,9 +121,7 @@ export function messageBoard(board: MessageBoard, key: string, draft?: DraftBoar
             );
             if (presentation.feedback.audio) site.sound?.preloadBoardSounds?.();
             try {
-              const source = board.frames[0].fen.startsWith('TK1;')
-                ? { root: await import('../kingdomReplay').then(module => module.loadKingdomReplay(board)) }
-                : { tree: replayTree(board) };
+              const source = { tree: replayTree(board) };
               viewer = await mountViewer(
                 surface,
                 source,

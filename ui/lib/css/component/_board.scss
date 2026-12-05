@@ -23,9 +23,10 @@ cg-board {
   border-radius: $miniboard-radius-size;
 }
 
-.mini-board:not(.manipulable) cg-board,
-.mini-game cg-board {
-  overflow: hidden;
+// The playing grid can be inset within the artwork. Clip at the full board edge.
+.mini-board:not(.manipulable),
+.mini-game .cg-wrap {
+  overflow: clip;
 }
 
 .mini-board,
@@ -35,4 +36,10 @@ cg-board {
 
 .gauge-on .main-board cg-board {
   @extend %box-radius-left;
+}
+
+// Full-size Banqi layouts reserve two capture rails beside the 496 × 896 board.
+// The page sizes that entire frame; the renderer keeps the artwork's own ratio.
+body:has(.banqi-frame > .main-board) {
+  --board-layout-aspect-ratio: calc(696 / 896);
 }

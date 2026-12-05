@@ -1,0 +1,911 @@
+{
+  "websiteBase": "d302d1819dc526a35838e66d1492acb55b0896ad",
+  "verification": {
+    "distributedEngineAndWorkerTests": 20,
+    "rebuiltEngineTests": 13,
+    "websiteUiTests": 826,
+    "releaseWasmByteIdenticalOnRebuild": true,
+    "archivedReferenceBinariesByteIdenticalOnRebuild": true,
+    "fittedWeightsReproducedExactly": true,
+    "productionAssetHashes": { "wasm": "8c60e0a2", "worker": "2439c132" }
+  },
+  "qualificationDesign": "Freeze both workers and binaries before opening the 768-deal holdout starting at 9270000. Each uniformly shuffled deal is played twice, once per seat. Score is (wins + 0.5 * draws) / games. Ten thousand bootstrap samples resample whole deals. Real worker settings with no node override. Scala Banqi.play adjudicates every turn; complete legal sets are compared before moves are accepted.",
+  "referenceArchiveSha256": "486507b4028381d8c0f48b3db3fb605f83097f6b761991e652cb73831f77e9e6",
+  "engines": {
+    "reference": {
+      "banqifish-v1.wasm": "8c8efdc90d973ab34feb1778d7921ed48c4d64416bb4ddc828f658ac4678935b",
+      "banqifish-worker-v1.js": "8ff1c27e246800b784cf986da921e4ee4c0a3539ee0336d0532035741e1f163a"
+    },
+    "qualified": {
+      "banqifish-v1.wasm": "8c60e0a249a3f32a7e685685b01e9099d989be462c980da5f302b01727fcf07a",
+      "banqifish-worker-v1.js": "2439c1321998b87287e58b959b60735a4bb827b2825511d8d4478f2a09ce71b9"
+    }
+  },
+  "ceilings": {
+    "reference": 6000,
+    "qualified": 5000,
+    "analysisAcrossThreads": 27000
+  },
+  "training": {
+    "olderLevel8vs9": {
+      "firstSeed": 540100,
+      "deals": 768,
+      "positions": 42854
+    },
+    "frozenLevel10vs9": {
+      "firstSeed": 9210000,
+      "deals": 512,
+      "positions": 30043
+    },
+    "trainingDiagrams": 58290,
+    "validationDiagrams": 14607,
+    "split": "seed modulo 5, both seats together",
+    "deeperLabels": 18208,
+    "teacherNodeCeiling": 34000,
+    "loss": {
+      "prior": 0.542458,
+      "unshrunkTeacherFit": 0.537495,
+      "scope": "Held-out game outcomes, before deployment shrinkage, dropped freedom term and revised pursuit."
+    },
+    "fit": "30% final game points, 70% mean of available frozen-search labels from the current and next seven sampled diagrams. Full game target when no teacher label is available. Ridge penalty 180; older cohort weight 0.55; runtime coefficients shrunk to 60%."
+  },
+  "qualification": {
+    "a": "fish:10",
+    "b": "previous:10",
+    "deals": 768,
+    "firstSeed": 9270000,
+    "searchCost": [
+      {
+        "engine": "fish:10",
+        "decisions": 117185,
+        "cpuMsPerMove": 1.5685539958185775,
+        "nodesPerMove": 4734.167316636088
+      },
+      {
+        "engine": "previous:10",
+        "decisions": 117065,
+        "cpuMsPerMove": 1.8383376756502798,
+        "nodesPerMove": 5605.662068081835
+      }
+    ],
+    "wins": 569,
+    "draws": 642,
+    "losses": 325,
+    "score": 0.5794270833333334,
+    "pairedBootstrap95": [0.5621744791666666, 0.5966796875],
+    "pairBins": [25, 120, 297, 238, 88],
+    "plies": 234250,
+    "terminations": {
+      "elimination": 884,
+      "noProgress": 528,
+      "immobilization": 10,
+      "threefold-repetition": 114
+    }
+  },
+  "fixedCorpus": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "node": "v24.15.0",
+    "platform": "win32-x64",
+    "positions": 35,
+    "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+    "repetitions": 96,
+    "level": 10,
+    "engines": {
+      "previous": {
+        "decisions": 3360,
+        "medianMs": 1.2898999999997613,
+        "p95Ms": 1.9254000000000815,
+        "cpuMsPerMove": 1.168452380952381,
+        "meanNodes": 5103.457142857143,
+        "wasmBytes": 106571,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.016200000000026193,
+          "early": 0.3194999999996071,
+          "mixed": 1.2514000000001033,
+          "three covers": 1.6059000000000196,
+          "open": 1.4498999999996158,
+          "ending": 0.9045999999998457
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 14.75,
+          "mixed": 4.625,
+          "three covers": 3.625,
+          "open": 5.75,
+          "ending": 7.5
+        }
+      },
+      "fish": {
+        "decisions": 3360,
+        "medianMs": 1.1210000000000946,
+        "p95Ms": 1.6768999999994776,
+        "cpuMsPerMove": 1.0357142857142858,
+        "meanNodes": 4594.971428571429,
+        "wasmBytes": 111316,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.01599999999962165,
+          "early": 0.44470000000001164,
+          "mixed": 1.0990999999999076,
+          "three covers": 1.397399999999834,
+          "open": 1.32129999999961,
+          "ending": 0.8019999999996799
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 12.875,
+          "mixed": 4,
+          "three covers": 2.875,
+          "open": 5.125,
+          "ending": 7
+        }
+      }
+    }
+  },
+  "browser": {
+    "browser": "158.0.4370.33",
+    "positions": 40,
+    "fen": "4/2r1/1*1k/4/2R1/1P*1/1C2/2pK w banqi r 0 16 Np",
+    "analysis": {
+      "one": {
+        "progress": [1, 1, 2, 3, 4, 5],
+        "result": {
+          "nodes": 27000,
+          "depth": 5,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": -6,
+              "depth": 5
+            },
+            {
+              "move": "c4d4",
+              "score": -169,
+              "depth": 5
+            },
+            {
+              "move": "b3b4",
+              "score": -173,
+              "depth": 5
+            }
+          ]
+        }
+      },
+      "four": {
+        "progress": [1, 1, 2, 3, 4, 5],
+        "result": {
+          "nodes": 27000,
+          "depth": 5,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": -6,
+              "depth": 5
+            },
+            {
+              "move": "c4d4",
+              "score": -169,
+              "depth": 5
+            },
+            {
+              "move": "b3b4",
+              "score": -173,
+              "depth": 5
+            }
+          ]
+        }
+      },
+      "stopped": {
+        "progress": [1],
+        "result": {
+          "nodes": 13,
+          "depth": 1,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": 19,
+              "depth": 1
+            },
+            {
+              "move": "c3c3",
+              "score": -158,
+              "depth": 1
+            },
+            {
+              "move": "b3b4",
+              "score": -166,
+              "depth": 1
+            }
+          ]
+        }
+      },
+      "replacement": {
+        "progress": [3],
+        "result": {
+          "lines": [
+            {
+              "move": "a5a5",
+              "score": -19,
+              "depth": 3
+            },
+            {
+              "move": "d8d8",
+              "score": -19,
+              "depth": 3
+            },
+            {
+              "move": "b1b1",
+              "score": -19,
+              "depth": 3
+            }
+          ],
+          "nodes": 1,
+          "depth": 3
+        }
+      }
+    },
+    "engines": {
+      "previous": {
+        "first": {
+          "samples": 240,
+          "medianMs": 10.900000005960464,
+          "p95Ms": 14.5
+        },
+        "warm": {
+          "samples": 9600,
+          "medianMs": 1.199999988079071,
+          "p95Ms": 2
+        }
+      },
+      "fish": {
+        "first": {
+          "samples": 240,
+          "medianMs": 10.800000011920929,
+          "p95Ms": 14.199999988079071
+        },
+        "warm": {
+          "samples": 9600,
+          "medianMs": 1.0999999940395355,
+          "p95Ms": 1.9000000059604645
+        }
+      }
+    }
+  },
+  "initialBrowserCalibration": {
+    "previous": {
+      "first": {
+        "samples": 48,
+        "medianMs": 11.700000017881393,
+        "p95Ms": 13.800000011920929
+      },
+      "warm": {
+        "samples": 1920,
+        "medianMs": 1.2999999821186066,
+        "p95Ms": 2.199999988079071
+      }
+    },
+    "fish": {
+      "first": {
+        "samples": 48,
+        "medianMs": 11.300000011920929,
+        "p95Ms": 15.5
+      },
+      "warm": {
+        "samples": 1920,
+        "medianMs": 1.100000023841858,
+        "p95Ms": 1.800000011920929
+      }
+    }
+  },
+  "browserMethod": "Alternate worker order each pass. One discarded warm-up pair, then 240 new workers per engine with assets already in HTTP cache. Each worker makes one initial request and 40 timed requests on public phase-stratified fixtures. The initial 48-worker trial preceded streaming compilation.",
+  "fourPieceClock": {
+    "seed": 9152000,
+    "report": [
+      {
+        "remaining": 4,
+        "tested": 256,
+        "allMovesSameResult": 164,
+        "outcomes": {
+          "draw": 210,
+          "win": 38,
+          "loss": 8
+        },
+        "errors": 0,
+        "failures": {}
+      },
+      {
+        "remaining": 8,
+        "tested": 256,
+        "allMovesSameResult": 165,
+        "outcomes": {
+          "draw": 203,
+          "win": 37,
+          "loss": 16
+        },
+        "errors": 1,
+        "failures": {
+          "draw to loss": 1
+        },
+        "example": {
+          "fen": "4/4/4/4/1Kb1/A3/4/3P b banqi r 22 61 -",
+          "played": "c4c3",
+          "optimal": ["c4d4", "c4c5"],
+          "change": "draw to loss"
+        }
+      },
+      {
+        "remaining": 12,
+        "tested": 256,
+        "allMovesSameResult": 155,
+        "outcomes": {
+          "draw": 141,
+          "loss": 43,
+          "win": 72
+        },
+        "errors": 3,
+        "failures": {
+          "win to draw": 3
+        },
+        "example": {
+          "fen": "2p1/4/4/4/4/2P1/1A1N/4 w banqi r 18 61 -",
+          "played": "b2b3",
+          "optimal": ["c3c4"],
+          "change": "win to draw"
+        }
+      }
+    ]
+  },
+  "threePieceOracle": {
+    "classes": 20,
+    "tested": 2380656,
+    "optimalMoves": 2380656,
+    "correctScoreSigns": 2380656,
+    "meanNodes": 4.658440362656344,
+    "microseconds": 1.1122619563684317
+  },
+  "levelLadder": [
+    {
+      "a": "fish:2",
+      "b": "fish:1",
+      "deals": 192,
+      "firstSeed": 9302000,
+      "searchCost": [
+        {
+          "engine": "fish:2",
+          "decisions": 32138,
+          "cpuMsPerMove": 0.030182338664509305,
+          "nodesPerMove": 53.74077416142884
+        },
+        {
+          "engine": "fish:1",
+          "decisions": 32066,
+          "cpuMsPerMove": 0.02635189920788374,
+          "nodesPerMove": 51.390756564585544
+        }
+      ],
+      "wins": 119,
+      "draws": 260,
+      "losses": 5,
+      "score": 0.6484375,
+      "pairedBootstrap95": [0.625, 0.671875],
+      "pairBins": [0, 3, 88, 85, 16],
+      "plies": 64204,
+      "terminations": {
+        "noProgress": 252,
+        "elimination": 123,
+        "threefold-repetition": 8,
+        "immobilization": 1
+      }
+    },
+    {
+      "a": "fish:3",
+      "b": "fish:2",
+      "deals": 192,
+      "firstSeed": 9303000,
+      "searchCost": [
+        {
+          "engine": "fish:3",
+          "decisions": 29412,
+          "cpuMsPerMove": 0.13144294845641236,
+          "nodesPerMove": 538.0290017679858
+        },
+        {
+          "engine": "fish:2",
+          "decisions": 29292,
+          "cpuMsPerMove": 0.02557012153489007,
+          "nodesPerMove": 55.435170012290044
+        }
+      ],
+      "wins": 236,
+      "draws": 140,
+      "losses": 8,
+      "score": 0.796875,
+      "pairedBootstrap95": [0.7734375, 0.8216145833333334],
+      "pairBins": [0, 0, 29, 98, 65],
+      "plies": 58704,
+      "terminations": {
+        "elimination": 242,
+        "noProgress": 137,
+        "immobilization": 2,
+        "threefold-repetition": 3
+      }
+    },
+    {
+      "a": "fish:4",
+      "b": "fish:3",
+      "deals": 192,
+      "firstSeed": 9304000,
+      "searchCost": [
+        {
+          "engine": "fish:4",
+          "decisions": 27314,
+          "cpuMsPerMove": 0.23497107710331697,
+          "nodesPerMove": 996.570989236289
+        },
+        {
+          "engine": "fish:3",
+          "decisions": 27195,
+          "cpuMsPerMove": 0.10807133664276522,
+          "nodesPerMove": 537.1805111233683
+        }
+      ],
+      "wins": 235,
+      "draws": 131,
+      "losses": 18,
+      "score": 0.7825520833333334,
+      "pairedBootstrap95": [0.7552083333333334, 0.8098958333333334],
+      "pairBins": [0, 5, 31, 90, 66],
+      "plies": 54509,
+      "terminations": {
+        "elimination": 250,
+        "noProgress": 128,
+        "threefold-repetition": 3,
+        "immobilization": 3
+      }
+    },
+    {
+      "a": "fish:5",
+      "b": "fish:4",
+      "deals": 192,
+      "firstSeed": 9305000,
+      "searchCost": [
+        {
+          "engine": "fish:5",
+          "decisions": 24756,
+          "cpuMsPerMove": 0.22059298755857165,
+          "nodesPerMove": 1518.6141945386978
+        },
+        {
+          "engine": "fish:4",
+          "decisions": 24624,
+          "cpuMsPerMove": 0.1472547108512021,
+          "nodesPerMove": 1040.6622400909682
+        }
+      ],
+      "wins": 278,
+      "draws": 91,
+      "losses": 15,
+      "score": 0.8424479166666666,
+      "pairedBootstrap95": [0.8177083333333334, 0.8671875],
+      "pairBins": [0, 1, 21, 76, 94],
+      "plies": 49380,
+      "terminations": {
+        "elimination": 288,
+        "noProgress": 85,
+        "threefold-repetition": 6,
+        "immobilization": 5
+      }
+    },
+    {
+      "a": "fish:6",
+      "b": "fish:5",
+      "deals": 192,
+      "firstSeed": 9306000,
+      "searchCost": [
+        {
+          "engine": "fish:6",
+          "decisions": 25533,
+          "cpuMsPerMove": 0.2078095014295226,
+          "nodesPerMove": 2164.203618846199
+        },
+        {
+          "engine": "fish:5",
+          "decisions": 25421,
+          "cpuMsPerMove": 0.10455922268990205,
+          "nodesPerMove": 1537.7188938279376
+        }
+      ],
+      "wins": 248,
+      "draws": 102,
+      "losses": 34,
+      "score": 0.7786458333333334,
+      "pairedBootstrap95": [0.7447916666666666, 0.8111979166666666],
+      "pairBins": [1, 10, 37, 62, 82],
+      "plies": 50954,
+      "terminations": {
+        "elimination": 278,
+        "noProgress": 101,
+        "immobilization": 4,
+        "threefold-repetition": 1
+      }
+    },
+    {
+      "a": "fish:7",
+      "b": "fish:6",
+      "deals": 192,
+      "firstSeed": 9307000,
+      "searchCost": [
+        {
+          "engine": "fish:7",
+          "decisions": 24794,
+          "cpuMsPerMove": 0.35887714769702345,
+          "nodesPerMove": 2837.039808018069
+        },
+        {
+          "engine": "fish:6",
+          "decisions": 24691,
+          "cpuMsPerMove": 0.1880442266412863,
+          "nodesPerMove": 2248.6280021060306
+        }
+      ],
+      "wins": 237,
+      "draws": 109,
+      "losses": 38,
+      "score": 0.7591145833333334,
+      "pairedBootstrap95": [0.73046875, 0.7877604166666666],
+      "pairBins": [0, 5, 45, 80, 62],
+      "plies": 49485,
+      "terminations": {
+        "elimination": 274,
+        "noProgress": 108,
+        "threefold-repetition": 1,
+        "immobilization": 1
+      }
+    },
+    {
+      "a": "fish:8",
+      "b": "fish:7",
+      "deals": 192,
+      "firstSeed": 9308000,
+      "searchCost": [
+        {
+          "engine": "fish:8",
+          "decisions": 25636,
+          "cpuMsPerMove": 0.4552972382586987,
+          "nodesPerMove": 3506.4118037135277
+        },
+        {
+          "engine": "fish:7",
+          "decisions": 25553,
+          "cpuMsPerMove": 0.2283097875004892,
+          "nodesPerMove": 2894.1800180018004
+        }
+      ],
+      "wins": 221,
+      "draws": 106,
+      "losses": 57,
+      "score": 0.7135416666666666,
+      "pairedBootstrap95": [0.6770833333333334, 0.7473958333333334],
+      "pairBins": [3, 15, 50, 63, 61],
+      "plies": 51189,
+      "terminations": {
+        "elimination": 275,
+        "noProgress": 103,
+        "immobilization": 3,
+        "threefold-repetition": 3
+      }
+    },
+    {
+      "a": "fish:9",
+      "b": "fish:8",
+      "deals": 192,
+      "firstSeed": 9309000,
+      "searchCost": [
+        {
+          "engine": "fish:9",
+          "decisions": 27141,
+          "cpuMsPerMove": 0.5674809329059357,
+          "nodesPerMove": 4329.845105191408
+        },
+        {
+          "engine": "fish:8",
+          "decisions": 27083,
+          "cpuMsPerMove": 0.3841893438688476,
+          "nodesPerMove": 3557.8345825794777
+        }
+      ],
+      "wins": 195,
+      "draws": 113,
+      "losses": 76,
+      "score": 0.6549479166666666,
+      "pairedBootstrap95": [0.6158854166666666, 0.6927083333333334],
+      "pairBins": [11, 13, 57, 68, 43],
+      "plies": 54224,
+      "terminations": {
+        "elimination": 267,
+        "threefold-repetition": 8,
+        "noProgress": 105,
+        "immobilization": 4
+      }
+    },
+    {
+      "a": "fish:10",
+      "b": "fish:9",
+      "deals": 192,
+      "firstSeed": 9310000,
+      "searchCost": [
+        {
+          "engine": "fish:10",
+          "decisions": 26832,
+          "cpuMsPerMove": 0.4964967203339296,
+          "nodesPerMove": 4736.32360614192
+        },
+        {
+          "engine": "fish:9",
+          "decisions": 26802,
+          "cpuMsPerMove": 0.4035519737333035,
+          "nodesPerMove": 4360.584135512275
+        }
+      ],
+      "wins": 172,
+      "draws": 114,
+      "losses": 98,
+      "score": 0.5963541666666666,
+      "pairedBootstrap95": [0.5572916666666666, 0.63671875],
+      "pairBins": [13, 24, 65, 56, 34],
+      "plies": 53634,
+      "terminations": {
+        "elimination": 266,
+        "noProgress": 94,
+        "threefold-repetition": 20,
+        "immobilization": 4
+      }
+    }
+  ],
+  "development": [
+    {
+      "policy": "Direct outcome-only fit",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.4401041666666667,
+      "paired95": [0.3958333333333333, 0.4869791666666667],
+      "cpuRatio": 1.3605174094137482
+    },
+    {
+      "policy": "Top-k and static interior reveal",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.4817708333333333,
+      "paired95": [0.4348958333333333, 0.5286458333333334],
+      "cpuRatio": 0.8420342119768829
+    },
+    {
+      "policy": "Shrink outcome fit and top-k",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.4947916666666667,
+      "paired95": [0.453125, 0.5390625],
+      "cpuRatio": 1.240956438317001
+    },
+    {
+      "policy": "Shrink outcome fit, top-k and interior reveal",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.5260416666666666,
+      "paired95": [0.4765625, 0.5755208333333334],
+      "cpuRatio": 1.2408920238921335
+    },
+    {
+      "policy": "Stratify deep root flips",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.4869791666666667,
+      "paired95": [0.4348958333333333, 0.5364583333333334],
+      "cpuRatio": 0.9197284661097548
+    },
+    {
+      "policy": "Root strata with top-k and interior reveal",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.515625,
+      "paired95": [0.4661458333333333, 0.5651041666666666],
+      "cpuRatio": 0.9628189374446383
+    },
+    {
+      "policy": "Recapture and extended chase evaluator",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.390625,
+      "paired95": [0.3411458333333333, 0.4401041666666667],
+      "cpuRatio": 1.19456139893558
+    },
+    {
+      "policy": "Extended chase, root strata and top-k",
+      "firstSeed": 9230000,
+      "deals": 96,
+      "nodeCeiling": 6000,
+      "score": 0.4270833333333333,
+      "paired95": [0.3802083333333333, 0.4765625],
+      "cpuRatio": 1.2241933654859838
+    },
+    {
+      "policy": "Sparse outcome fit and learned fifth flip",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.58203125,
+      "paired95": [0.541015625, 0.623046875],
+      "cpuRatio": 1.1439252515078973
+    },
+    {
+      "policy": "Selective recursive interior reveal",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.5546875,
+      "paired95": [0.517578125, 0.591796875],
+      "cpuRatio": 0.9192921127376011
+    },
+    {
+      "policy": "Sparse teacher mixture and learned fifth flip",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.615234375,
+      "paired95": [0.57421875, 0.65625],
+      "cpuRatio": 1.0743138414686557
+    },
+    {
+      "policy": "Sparse teacher mixture and learned fifth flip",
+      "firstSeed": 9252000,
+      "deals": 256,
+      "nodeCeiling": 5300,
+      "score": 0.583984375,
+      "paired95": [0.5537109375, 0.6142578125],
+      "cpuRatio": 0.9345983361950042
+    },
+    {
+      "policy": "Teacher mixture with selective recursive reveal",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.587890625,
+      "paired95": [0.544921875, 0.630859375],
+      "cpuRatio": 1.0959184465925056
+    },
+    {
+      "policy": "Teacher mixture with selective recursive reveal",
+      "firstSeed": 9252000,
+      "deals": 256,
+      "nodeCeiling": 5100,
+      "score": 0.55078125,
+      "paired95": [0.5224609375, 0.5791015625],
+      "cpuRatio": 0.9352829718374365
+    },
+    {
+      "policy": "Selective reveal and PVS",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.5390625,
+      "paired95": [0.498046875, 0.580078125],
+      "cpuRatio": 0.833503807623864
+    },
+    {
+      "policy": "Outcome fit with selective reveal and PVS",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.57421875,
+      "paired95": [0.533203125, 0.615234375],
+      "cpuRatio": 0.8848206652268832
+    },
+    {
+      "policy": "Outcome fit with selective reveal and PVS",
+      "firstSeed": 9252000,
+      "deals": 256,
+      "nodeCeiling": 6000,
+      "score": 0.529296875,
+      "paired95": [0.498046875, 0.560546875],
+      "cpuRatio": 1.0153721832655564
+    },
+    {
+      "policy": "Teacher mixture, selective reveal and PVS",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.576171875,
+      "paired95": [0.52734375, 0.625],
+      "cpuRatio": 1.040219989958739
+    },
+    {
+      "policy": "Phase-calibrated utility",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.58203125,
+      "paired95": [0.5390625, 0.625],
+      "cpuRatio": 0.9332416545827652
+    },
+    {
+      "policy": "Phase utility and short-range chase",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.599609375,
+      "paired95": [0.55859375, 0.638671875],
+      "cpuRatio": 0.9297385400480684
+    },
+    {
+      "policy": "Phase utility and selective recursive reveal",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.59765625,
+      "paired95": [0.5546875, 0.640625],
+      "cpuRatio": 0.8831138824427865
+    },
+    {
+      "policy": "Phase utility, short-range chase and recursive reveal",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.5859375,
+      "paired95": [0.544921875, 0.626953125],
+      "cpuRatio": 0.859818409818598
+    },
+    {
+      "policy": "Short-range chase",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.58203125,
+      "paired95": [0.541015625, 0.623046875],
+      "cpuRatio": 0.8660026638779543
+    },
+    {
+      "policy": "Damped short-range chase and endgame pressure",
+      "firstSeed": 9240000,
+      "deals": 128,
+      "nodeCeiling": 6000,
+      "score": 0.6015625,
+      "paired95": [0.55859375, 0.64453125],
+      "cpuRatio": 0.9824947801277992
+    },
+    {
+      "policy": "Teacher fit, deep-horizon quadrature, conversion probe",
+      "firstSeed": 9260000,
+      "deals": 384,
+      "nodeCeiling": 5000,
+      "score": 0.5559895833333334,
+      "paired95": [0.5305989583333334, 0.58203125],
+      "cpuRatio": 0.8153202912377694
+    },
+    {
+      "policy": "Teacher fit, real reveal leaves at both horizons, conversion probe",
+      "firstSeed": 9260000,
+      "deals": 384,
+      "nodeCeiling": 5000,
+      "score": 0.5559895833333334,
+      "paired95": [0.5299479166666666, 0.5826822916666666],
+      "cpuRatio": 0.7823504824862756
+    },
+    {
+      "policy": "Combined teacher fit, phase utility, short-range chase, real reveal leaves and conversion probe",
+      "firstSeed": 9260000,
+      "deals": 384,
+      "nodeCeiling": 5000,
+      "score": 0.5904947916666666,
+      "paired95": [0.5651041666666666, 0.6145833333333334],
+      "cpuRatio": 0.8238513812827234
+    }
+  ]
+}

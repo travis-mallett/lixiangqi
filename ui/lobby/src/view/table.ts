@@ -9,7 +9,6 @@ import type { Pool, Tab } from '@/interfaces';
 import botMap from './botMap';
 import renderSeeks from './correspondence';
 import correspondenceDeck from './correspondenceDeck';
-import homepageRoomView from './homepageRoom';
 import { occupancy } from './occupancy';
 import { render as renderHooks } from './realTime/list';
 import renderSetupModal from './setup/modal';
@@ -20,8 +19,6 @@ export default function table(ctrl: LobbyController) {
       botMap(ctrl),
       !ctrl.setupCtrl.startingBot && renderSetupModal(ctrl),
     ]);
-  if (ctrl.homepageRoom)
-    return hl('div.lobby__table.lobby__table--homepage-room', homepageRoomView(ctrl, ctrl.homepageRoom));
 
   const { opts } = ctrl;
   const hasOngoingRealTimeGame = ctrl.hasOngoingRealTimeGame(true);
@@ -35,7 +32,9 @@ export default function table(ctrl: LobbyController) {
       'real_time',
       svgIcon.Lobby,
       i18n.site.lobby,
-      !quickDisabled && ctrl.data.hooks.some(hook => hook.action === 'join' && !hook.disabled),
+      !quickDisabled &&
+        (ctrl.data.hooks.some(hook => hook.action === 'join' && !hook.disabled) ||
+          ctrl.kingdomOffers?.some(o => o.timeMode === 'realTime' && !ctrl.myKingdomOffer(o))),
     ],
     [
       'seeks',
@@ -43,7 +42,7 @@ export default function table(ctrl: LobbyController) {
       i18n.site.correspondence,
       !offersDisabled &&
         (ctrl.data.seeks.some(seek => seek.action === 'joinSeek') ||
-          ctrl.kingdomOffers?.some(o => !ctrl.myKingdomOffer(o))),
+          ctrl.kingdomOffers?.some(o => o.timeMode !== 'realTime' && !ctrl.myKingdomOffer(o))),
     ],
   ] as const;
 
@@ -137,10 +136,11 @@ export default function table(ctrl: LobbyController) {
     const label = realTime ? i18n.site.createCustomGame : i18n.site.createCorrespondenceGame;
     const disabled = realTime ? quickDisabled : offersDisabled;
     const rows = realTime ? ctrl.stepHooks : ctrl.data.seeks;
+    const kingdoms = ctrl.kingdomOffers?.some(o => (o.timeMode === 'realTime') === realTime);
     return hl('div.lobby__offers', { key: ctrl.tab }, [
       hl('div.lobby__offers-list', { attrs: { inert: disabled } }, [
         realTime ? renderHooks(ctrl, ctrl.stepHooks) : renderSeeks(ctrl),
-        !rows.length && (realTime || !ctrl.kingdomOffers?.length) && hl('p', i18n.site.noGameFound),
+        !rows.length && !kingdoms && hl('p', i18n.site.noGameFound),
       ]),
       !realTime && !ctrl.me
         ? hl(
@@ -170,30 +170,26 @@ export default function table(ctrl: LobbyController) {
       {
         class: {
           active,
-          'bar-glider': active,
+          'rated-seeking': active,
           'lobby__feature-card--anonymous': !ctrl.me,
           transp: poolSeeking && !active,
-          disabled: quickDisabled && !active,
+          disabled: (quickDisabled || poolSeeking) && !active,
         },
         attrs: {
           type: 'button',
-          disabled: quickDisabled && !active,
+          disabled: (quickDisabled || poolSeeking) && !active,
           'aria-pressed': active ? 'true' : 'false',
           'data-traffic-action': 'home.time-control',
           'data-traffic-pool': pool.id,
-          'aria-label': `${i18n.site.playNow}. ${i18n.site.chessPerformanceEvaluationChinese}. ${i18n.site.playRatedXiangqi}. ${i18n.site.standard}, ${i18n.site.minutesShort(pool.lim)}. ${i18n.site.nbPlayers(playerCount, numberFormat(playerCount))}`,
+          'aria-label': `${active ? i18n.site.cancel : i18n.site.playNow}. ${i18n.site.playRatedXiangqi}. ${i18n.site.standard}, ${i18n.site.minutesShort(pool.lim)}. ${i18n.site.nbPlayers(playerCount, numberFormat(playerCount))}`,
         },
-        on: { click: () => ctrl.openHomepagePool(pool) },
+        on: { click: () => ctrl.toggleRatedOffer(pool) },
       },
       [
         hl('span.lobby__feature-card__content', [
           hl('span.lobby__feature-card__divider', { attrs: { 'aria-hidden': 'true' } }),
           hl('span.lobby__feature-card__body', [
-            bilingualLabel(
-              i18n.site.chessPerformanceEvaluationChinese,
-              i18n.site.playRatedXiangqi,
-              'lobby__feature-card__heading',
-            ),
+            hl('span.lobby__feature-card__heading', [hl('span.lobby__label-en', i18n.site.playRatedXiangqi)]),
             hl('span.lobby__feature-card__meta', [
               hl('span', [
                 i18n.site.standard,
@@ -204,20 +200,13 @@ export default function table(ctrl: LobbyController) {
             ]),
             hl(
               'span.button.lobby__play-now',
-              { attrs: { 'data-icon': licon.PlayTriangle } },
-              i18n.site.playNow,
+              { attrs: { 'data-icon': active ? licon.X : licon.PlayTriangle } },
+              active ? i18n.site.cancel : i18n.site.playNow,
             ),
             !ctrl.me && hl('span.lobby__feature-card__sign-in', i18n.site.signInToPlayRatedXiangqi),
           ]),
         ]),
       ],
     );
-  }
-
-  function bilingualLabel(chinese: string, english: string, className: string) {
-    return hl(`span.${className}`, [
-      hl('span.lobby__label-zh', chinese),
-      hl('span.lobby__label-en', english),
-    ]);
   }
 }

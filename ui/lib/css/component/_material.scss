@@ -29,4 +29,29 @@
   score {
     @extend %roboto;
   }
+
+  &.janggi-points {
+    pointer-events: auto;
+  }
+
+  &.janggi-points--cho .janggi-points__score {
+    color: #5b94ff;
+
+    @include if-light {
+      color: #1b56c6;
+    }
+  }
+
+  &.janggi-points--han .janggi-points__score {
+    color: #ff4d5e;
+
+    @include if-light {
+      color: #c62828;
+    }
+  }
+
+  .janggi-points__score {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
 }

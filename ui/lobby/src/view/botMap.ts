@@ -1,4 +1,4 @@
-import { aiLevelName, aiLevels } from 'lib/game';
+import { aiLevelName, aiLevels } from 'lib/game/aiLevel';
 import { nextAiLevel } from 'lib/game/aiProgress';
 import { licon } from 'lib/licon';
 import { bind, hl, onInsert } from 'lib/view';

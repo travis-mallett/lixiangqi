@@ -338,7 +338,7 @@
   <string name="subject">Assunto</string>
   <string name="send">Enviar</string>
   <string name="incrementInSeconds">Incremento em segundos</string>
-  <string name="freeOnlineChess">Xadrez Online Gratuito</string>
+  <string name="playXiangqiOnline">Jogar xiangqi (xadrez chinês) online grátis</string>
   <plurals name="nbRated">
     <item quantity="one">%s partida a valer pontos</item>
     <item quantity="other">%s partidas a valer pontos</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Tens de pertencer à equipa %s</string>
   <string name="youAreNotInTeam">Não estás na equipa %s</string>
   <string name="backToGame">Voltar à partida</string>
-  <string name="siteDescription">Xadrez online gratuito. Joga xadrez numa interface simples. Sem registos, sem anúncios, sem plugins. Joga xadrez com o computador, amigos ou adversários aleatórios.</string>
+  <string name="playXiangqiOnlineDescription">Jogue xiangqi contra amigos ou contra o computador. Resolva problemas de xadrez chinês, estude partidas de mestres e analise posições com o Pikafish.</string>
   <string name="xJoinedTeamY">%1$s juntou-se à equipa %2$s</string>
   <string name="xCreatedTeamY">%1$s criou a equipa %2$s</string>
   <string name="startedStreaming">começou uma stream</string>
@@ -1044,4 +1044,19 @@ Todos os custos operacionais, de desenvolvimento e conteúdo são financiados ex
   <string name="tags">Etiquetas</string>
   <string name="enPassant">En passant</string>
   <string name="settings">Definições</string>
+  <string name="mediaTooLarge">Ficheiro demasiado grande. Escolha um ficheiro com até %s.</string>
+  <string name="mediaUploadRejectedSize">O ficheiro é demasiado grande para enviar. Escolha um mais pequeno.</string>
+  <string name="mediaUnsupported">Não foi possível ler o ficheiro. Se for uma fotografia, guarde-a como JPEG ou PNG.</string>
+  <string name="mediaResize">A imagem é demasiado grande para ser processada. Reduza o tamanho ou envie um único fotograma.</string>
+  <string name="mediaRateLimited">Atingiu o limite de envios. Tente novamente mais tarde.</string>
+  <string name="mediaUnavailable">Não é possível anexar ficheiros aqui.</string>
+  <string name="mediaInboxSizeLimits">Ficheiro demasiado grande. O limite é de %1$s para fotografias e de %2$s para outros ficheiros.</string>
+  <plurals name="nbPlayersOnline">
+    <item quantity="one">%s jogador online</item>
+    <item quantity="other">%s jogadores online</item>
+  </plurals>
+  <string name="noScheduledTournaments">Não há torneios agendados.</string>
+  <string name="prizePayouts">Prémios monetários</string>
+  <string name="prizePayoutHelp">Introduza apenas prémios que serão pagos pelo LiXiangQi.</string>
+  <string name="prizePayoutAmounts">Valores em USD, por exemplo $500/$250/$100/$50/$25.</string>
 </resources>

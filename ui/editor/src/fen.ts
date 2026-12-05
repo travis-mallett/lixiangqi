@@ -8,7 +8,14 @@ export const emptyFen = '9/9/9/9/9/9/9/9/9/9 w - - 0 1';
 export function editorFen(raw: string, selected: EditorVariant = 'xiangqi'): string | undefined {
   if (selected === 'threeKingdoms') return;
   const definition = boardDefinition(selected === 'jieqi' ? 'xiangqi' : selected);
-  const marker = selected === 'jieqi' ? 'j' : selected === 'manchu' ? 'm' : '-';
+  const marker =
+    selected === 'jungle' || selected === 'janggi'
+      ? selected
+      : selected === 'jieqi'
+        ? 'j'
+        : selected === 'manchu'
+          ? 'm'
+          : '-';
   const fields = raw.replace(/_/g, ' ').trim().split(/\s+/);
   if (selected === 'banqi') {
     if (
@@ -30,7 +37,7 @@ export function editorFen(raw: string, selected: EditorVariant = 'xiangqi'): str
   if (![1, 2, 6].includes(fields.length)) return;
   const [placement, turn = 'w', variant = '-', ep = '-', half = '0', full = '1'] = fields;
   if (
-    !/^[rnbakcp1-9/xm]+$/i.test(placement) ||
+    !(selected === 'jungle' ? /^[rcdwptle1-7/]+$/i : /^[rnbakcp1-9/xm]+$/i).test(placement) ||
     (selected !== 'jieqi' && /x/i.test(placement)) ||
     (variant !== '-' && variant !== marker) ||
     ep !== '-' ||

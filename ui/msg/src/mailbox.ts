@@ -2,7 +2,7 @@ import { chatPath, globalChatId } from 'lib/inboxUrl';
 import { form, json } from 'lib/xhr';
 
 import type MsgCtrl from './ctrl';
-import type { Msg, Contact, Folder, Organization, User } from './interfaces';
+import type { Msg, Contact, Cursor, Folder, Organization, User } from './interfaces';
 import { upgradeMsg, upgradeContact, upgradeUser } from './network';
 
 export type MailboxPage = 'chats' | 'archive' | 'compose' | 'username' | 'group' | 'folder' | 'members';
@@ -22,6 +22,14 @@ export class Mailbox {
   history?: Msg[];
   next?: { before: number; id: string };
   private request = 0;
+  private organizationVersion = 0;
+  get version() {
+    return this.organizationVersion;
+  }
+  setOrganization(org: Organization) {
+    this.ctrl.data.organization = org;
+    ++this.organizationVersion;
+  }
   private timer?: Timeout;
   openPanel(mode?: Mailbox['mode']) {
     this.mode = mode;
@@ -47,10 +55,15 @@ export class Mailbox {
       this.timer = setTimeout(
         async () => {
           try {
-            const data = await json('/inbox/history/' + encodeURIComponent(id) + '?' + params);
-            if (number !== this.request || this.ctrl.data.convo?.user.id !== id) return;
-            this.history = [...(older ? (this.history ?? []) : []), ...data.msgs.map(upgradeMsg)];
-            this.next = data.next;
+            await this.ctrl.historyReads.run(id, async read => {
+              const data = await json('/inbox/history/' + encodeURIComponent(id) + '?' + params);
+              if (number !== this.request || read.cancelled || this.ctrl.data.convo?.user.id !== id) return;
+              const rows = read.apply(data.msgs.map(upgradeMsg)).filter(m => this.matches(m));
+              const merged = new Map((older ? (this.history ?? []) : []).map(m => [m.id, m]));
+              for (const m of rows) if ((merged.get(m.id)?.revision ?? -1) <= m.revision) merged.set(m.id, m);
+              this.history = [...merged.values()];
+              this.next = data.next;
+            });
           } catch {
             if (number === this.request) this.ctrl.error = true;
           }
@@ -62,9 +75,18 @@ export class Mailbox {
     this.ctrl.redraw();
   }
 
+  matches(msg: Msg) {
+    return (
+      !msg.deleted &&
+      (this.mode !== 'media' || !!msg.attachments?.length) &&
+      (!this.filter.trim() || msg.text.toLocaleLowerCase().includes(this.filter.trim().toLocaleLowerCase()))
+    );
+  }
+
   private extra: Contact[] = [];
   private collectionScope = '';
-  private collectionCursor?: number;
+  private collectionCursor?: Cursor;
+  private collectionRequest = 0;
   private collecting = false;
   get scope() {
     return this.folder
@@ -87,6 +109,7 @@ export class Mailbox {
     const scope = this.scope;
     if (older && (!this.collectionCursor || this.collecting)) return;
     if (!older && !force && this.collectionScope === scope) return;
+    const request = ++this.collectionRequest;
     if (!older) {
       this.extra = [];
       this.collectionCursor = undefined;
@@ -97,15 +120,18 @@ export class Mailbox {
     this.collecting = true;
     try {
       const params = new URLSearchParams({ scope });
-      if (older) params.set('before', String(this.collectionCursor));
+      if (older && this.collectionCursor) {
+        params.set('before', String(this.collectionCursor.before));
+        params.set('cursor', this.collectionCursor.id);
+      }
       const data = await json('/inbox/settings/chats?' + params);
-      if (scope !== this.collectionScope) return;
+      if (request !== this.collectionRequest) return;
       this.extra.push(...data.contacts.map(upgradeContact));
-      this.collectionCursor = data.before;
+      this.collectionCursor = data.next;
     } catch {
-      if (scope === this.collectionScope) this.ctrl.error = true;
+      if (request === this.collectionRequest) this.ctrl.error = true;
     } finally {
-      if (scope === this.collectionScope) {
+      if (request === this.collectionRequest) {
         this.collecting = false;
         this.ctrl.redraw();
       }
@@ -164,11 +190,13 @@ export class Mailbox {
   }
 
   async change(chat: string, action: string, value: string, members: string[] = []) {
+    const version = this.version;
     try {
-      this.ctrl.data.organization = await json<Organization>('/inbox/settings/organize', {
+      const org = await json<Organization>('/inbox/settings/organize', {
         method: 'POST',
         body: form({ chat, action, value, members: members.join(',') }),
       });
+      if (version === this.version) this.setOrganization(org);
       this.ctrl.redraw();
       void this.loadCollection(false, true);
       return true;
@@ -214,7 +242,7 @@ export class Mailbox {
           method: 'POST',
           body: form({ name: this.name.trim(), members: [...this.checked].join(',') }),
         });
-        await this.ctrl.openConvo(data.id);
+        await Promise.all([this.ctrl.openConvo(data.id), this.ctrl.refreshContacts()]);
       }
       await this.go('chats');
     } catch {

@@ -20,9 +20,12 @@ from PIL import Image, ImageOps, ImageSequence, UnidentifiedImageError
 POLICY = "ugc-1"
 MODEL = "omni-moderation-latest"
 LIMIT = 4 * 1024 * 1024
+INBOX_PHOTO_LIMIT = 10 * 1024 * 1024
 PICTURE_LIMIT = 8 * 1024 * 1024
 MAX_PIXELS = 12_000_000
-Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+STILL_PIXELS = 24_000_000
+JPEG_PIXELS = 64_000_000  # JPEG can downsample in the decoder before allocating the raster.
+Image.MAX_IMAGE_PIXELS = JPEG_PIXELS
 IMAGE_TYPES = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
 
 
@@ -100,8 +103,10 @@ def malware(data, socket_path):
         return "/".join(v.decode("ascii") for v in version.groups())
 
 
-def normalize(data, ext, private=False, profile=False):
-    if not data or len(data) > (PICTURE_LIMIT if profile else LIMIT):
+def normalize(data, ext, private=False, profile=False, photo_only=False):
+    if len(data) > (PICTURE_LIMIT if profile else INBOX_PHOTO_LIMIT if private else LIMIT):
+        raise Rejected("fileTooLarge")
+    if not data:
         raise Rejected("unsupportedFile")
     if profile:
         # Profile clients need no filename. Only a single raster photo can become public.
@@ -116,6 +121,10 @@ def normalize(data, ext, private=False, profile=False):
             with Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "WEBP", "GIF", "BMP", "TIFF", "AVIF"]) as probe:
                 photo_format = probe.format
         except UnidentifiedImageError:
+            if photo_only or len(data) > LIMIT:
+                if ext in {".heic", ".heif"} or data[4:8] == b"ftyp" and data[8:12] in {b"heic", b"heix", b"mif1"}:
+                    raise Rejected("unsupportedFile") from None
+                raise Rejected("fileTooLarge") from None
             if fmt := video.container(data):
                 try:
                     return video.normalize(data, fmt, LIMIT)
@@ -126,7 +135,9 @@ def normalize(data, ext, private=False, profile=False):
             if ext not in IMAGE_TYPES and ext not in {".txt", ".pgn"}:
                 return data, "application/octet-stream", []
             photo_format = None
-        except (OSError, ValueError, Image.DecompressionBombError) as exc:
+        except Image.DecompressionBombError as exc:
+            raise Rejected("imageDimensions") from exc
+        except (OSError, ValueError) as exc:
             raise Rejected("unsupportedFile") from exc
     else:
         photo_format = IMAGE_TYPES.get(ext)
@@ -146,16 +157,28 @@ def normalize(data, ext, private=False, profile=False):
         raise Rejected("unsupportedFile")
     try:
         with Image.open(io.BytesIO(data), formats=[photo_format]) as image:
+            pixel_limit = STILL_PIXELS if private or profile else MAX_PIXELS
+            if private and photo_format == "JPEG":
+                pixel_limit = JPEG_PIXELS
+            if image.width * image.height > pixel_limit:
+                raise Rejected("imageDimensions")
             count = getattr(image, "n_frames", 1)
-            pixel_limit = 2 * MAX_PIXELS if profile else MAX_PIXELS
+            if count > 1:
+                pixel_limit = MAX_PIXELS
             if count > (32 if private else 1) or count * image.width * image.height > pixel_limit:
-                raise Rejected("unsupportedFile")
+                raise Rejected("imageDimensions")
             frames, durations, moderation = [], [], []
             pixels = 0
             for frame in ImageSequence.Iterator(image):
                 pixels += frame.width * frame.height
                 if pixels > pixel_limit:
-                    raise Rejected("unsupportedFile")
+                    raise Rejected("imageDimensions")
+                if private and count == 1:
+                    # Request JPEG decoder subsampling before EXIF transpose loads the raster.
+                    if photo_format == "JPEG" and max(frame.size) > 2048:
+                        edge = max(frame.size)
+                        frame.draft(None, tuple(max(1, side * 2048 // edge) for side in frame.size))
+                    frame.thumbnail((2048, 2048))
                 oriented = ImageOps.exif_transpose(frame)
                 oriented.thumbnail((512, 512) if profile else (2048, 2048))
                 clean = oriented.convert("RGBA" if "A" in oriented.getbands() or "transparency" in oriented.info else "RGB")
@@ -174,7 +197,7 @@ def normalize(data, ext, private=False, profile=False):
                                duration=durations, loop=image.info.get("loop", 0), quality=84, method=3)
                 result = out.getvalue()
             if len(result) > LIMIT or sum(map(len, moderation)) > LIMIT:
-                raise Rejected("unsupportedFile")
+                raise Rejected("imageDimensions")
             return result, "image/webp", moderation
     except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError) as exc:
         raise Rejected("unsupportedFile") from exc
@@ -209,7 +232,8 @@ def screen(row, env=os.environ):
         raise Unavailable("identity mismatch")
     av = malware(data, env["UGC_CLAMD_SOCKET"])
     surface = row.get("audience", "").partition("/")[0]
-    clean, mime, photos = normalize(data, Path(row["name"]).suffix.lower(), private=surface == "msg", profile=surface == "profile")
+    clean, mime, photos = normalize(data, Path(row["name"]).suffix.lower(), private=surface == "msg",
+                                    profile=surface == "profile", photo_only=row.get("photoOnly", False))
     detectors = {"clamav": av}
     if not photos:
         return Checked(clean, mime, detectors)

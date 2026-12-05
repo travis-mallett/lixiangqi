@@ -42,7 +42,7 @@ mongo_id=$(docker compose ps -q mongo)
 image=$(docker inspect --format '{{.Image}}' "$mongo_id")
 
 echo 'Starting isolated snapshot MongoDB'
-docker run -d --name "$clone" --network none --memory 1g --cpus 1 "$image" \
+docker run -d --name "$clone" --network none --memory 2g --cpus 1 "$image" \
   mongod --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.25 \
   --setParameter ttlMonitorEnabled=false >/dev/null
 ready=false
@@ -56,6 +56,7 @@ done
 "$ready" || { echo 'Snapshot MongoDB did not become ready' >&2; exit 1; }
 echo 'Restoring the captured data into isolated snapshot MongoDB'
 docker exec -i "$clone" mongorestore --stopOnError --oplogReplay \
+  --numParallelCollections=1 --numInsertionWorkersPerCollection=1 --batchSize=100 \
   --gzip --archive < "$staging/online.archive.gz"
 
 # Both derived exports and the preview archive now read the same frozen copy.

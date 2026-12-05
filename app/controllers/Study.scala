@@ -29,6 +29,11 @@ final class Study(
 
   private def pgnDump = env.study.pgnDump
 
+  private def requestedVariant(using Context): Option[lila.xiangqi.GameVariant] =
+    get("variant").flatMap(k =>
+      lila.xiangqi.GameVariant.fromKey(k).toOption.filter(lila.xiangqi.VariantPolicy.study)
+    )
+
   private lazy val localAnalysisLimit = lila.memo.RateLimit[UserId](
     credits = 6,
     duration = 1.minute,
@@ -39,66 +44,68 @@ final class Study(
     OpenOrScopedBody(parse.anyContent)(_.Study.Read, _.Web.Mobile):
       Reasonable(page):
         WithProxy: proxy ?=>
+          val variant = requestedVariant
           val maxLen =
             if proxy.isFloodish then 50
             else if ctx.req.client.isCrawler then 80
             else if ctx.isAnon then 100
             else 200
           text.trim.nonEmptyOption.filter(_.sizeIs > 2).filter(_.sizeIs < maxLen) match
-            case None =>
-              for
-                pag <- env.study.pager.all(Orders.default, page)
-                _ <- preloadMembers(pag)
-                res <- negotiate(
-                  Ok.page(views.study.list.all(pag, Orders.default)),
-                  apiStudies(pag)
-                )
-              yield res
+            case None => allResults(Orders.default, page)
             case Some(clean) =>
               limit.enumeration.search(rateLimited):
                 env
-                  .studySearch(clean.take(100), order | StudyOrder.relevant, page)
+                  .studySearch(clean.take(100), order | StudyOrder.relevant, page, variant)
                   .flatMap: pag =>
                     negotiate(
-                      Ok.page(views.study.list.search(pag, order | StudyOrder.relevant, text)),
+                      Ok.page(views.study.list.search(pag, order | StudyOrder.relevant, text, variant)),
                       apiStudies(pag)
                     )
 
-  def homeLang = LangPage(routes.Study.allDefault())(allResults(StudyOrder.hot, 1))
+  def homeLang(lang: scalalib.model.Language, page: Int) =
+    LangPage(routes.Study.allDefault())(allResults(StudyOrder.hot, page))(lang)
 
   def allDefault(page: Int) = all(StudyOrder.hot, page)
 
   def all(order: StudyOrder, page: Int) = OpenOrScoped(_.Study.Read, _.Web.Mobile):
     allResults(order, page)
 
-  private def allResults(order: StudyOrder, page: Int)(using ctx: Context) =
-    Reasonable(page):
-      order match
-        case order if !Orders.withoutSelector.contains(order) =>
-          Redirect(routes.Study.allDefault(page))
-        case order =>
+  private val listPageLimit = Max(40)
+
+  private def allResults(order: StudyOrder, page: Int)(using Context) =
+    val variant = requestedVariant
+    if !Orders.withoutSelector.contains(order) then Reasonable(page)(Redirect(routes.Study.allDefault(page)))
+    else
+      negotiate(
+        Reasonable(page, listPageLimit, notFound):
+          env.study.pager
+            .all(order, page, variant, Some(listPageLimit.value))
+            .flatMap: pag =>
+              if page > 1 && pag.currentPageResults.isEmpty then notFound
+              else preloadMembers(pag).flatMap(_ => Ok.page(views.study.list.all(pag, order, variant)))
+        ,
+        Reasonable(page, listPageLimit):
           for
-            pag <- env.study.pager.all(order, page)
+            pag <- env.study.pager.all(order, page, variant)
             _ <- preloadMembers(pag)
-            res <- negotiate(
-              Ok.page(views.study.list.all(pag, order)),
-              apiStudies(pag)
-            )
-          yield res
+          yield apiStudies(pag)
+      )
 
   def byOwnerDefault(username: UserStr, page: Int) = byOwner(username, Orders.default, page)
 
   def byOwner(username: UserStr, order: StudyOrder, page: Int) = Open:
     Found(meOrFetch(username)): owner =>
+      val variant = requestedVariant
       for
-        pag <- env.study.pager.byOwner(owner, order, page)
+        pag <- env.study.pager.byOwner(owner, order, page, variant)
         _ <- preloadMembers(pag)
-        res <- negotiate(Ok.page(views.study.list.byOwner(pag, order, owner)), apiStudies(pag))
+        res <- negotiate(Ok.page(views.study.list.byOwner(pag, order, owner, variant)), apiStudies(pag))
       yield res
 
   def mine = MyStudyPager(
     env.study.pager.mine,
-    (pag, order) => env.study.topicApi.userTopics(summon[Me]).map(views.study.list.mine(pag, order, _))
+    (pag, order, variant) =>
+      env.study.topicApi.userTopics(summon[Me]).map(views.study.list.mine(pag, order, _, variant))
   )
 
   def minePublic = MyStudyPager(env.study.pager.minePublic, views.study.list.minePublic)
@@ -107,7 +114,8 @@ final class Study(
 
   def mineMember = MyStudyPager(
     env.study.pager.mineMember,
-    (pag, order) => env.study.topicApi.userTopics(summon[Me]).map(views.study.list.mineMember(pag, order, _))
+    (pag, order, variant) =>
+      env.study.topicApi.userTopics(summon[Me]).map(views.study.list.mineMember(pag, order, _, variant))
   )
 
   def mineLikes = MyStudyPager(env.study.pager.mineLikes, views.study.list.mineLikes)
@@ -115,27 +123,29 @@ final class Study(
   private type StudyPager = Paginator[StudyModel.WithChaptersAndLiked]
 
   private def MyStudyPager(
-      makePager: (StudyOrder, Int) => Me ?=> Fu[StudyPager],
-      render: (StudyPager, StudyOrder) => Context ?=> Me ?=> Fu[Page]
+      makePager: (StudyOrder, Int, Option[lila.xiangqi.GameVariant]) => Me ?=> Fu[StudyPager],
+      render: (StudyPager, StudyOrder, Option[lila.xiangqi.GameVariant]) => Context ?=> Me ?=> Fu[Page]
   ) = (order: StudyOrder, page: Int) =>
     AuthOrScoped(_.Web.Mobile) { ctx ?=> me ?=>
+      val variant = requestedVariant
       for
-        pager <- makePager(order, page)
+        pager <- makePager(order, page, variant)
         _ <- preloadMembers(pager)
-        res <- negotiate(Ok.async(render(pager, order)), apiStudies(pager))
+        res <- negotiate(Ok.async(render(pager, order, variant)), apiStudies(pager))
       yield res
     }
 
   def byTopic(name: String, order: StudyOrder, page: Int) = Open:
     Found(lila.study.StudyTopic.fromStr(name)): topic =>
+      val variant = requestedVariant
       for
-        pag <- env.study.pager.byTopic(topic, order, page)
+        pag <- env.study.pager.byTopic(topic, order, page, variant)
         _ <- preloadMembers(pag)
         res <- negotiate(
           Ok.async:
             ctx.userId
               .traverse(env.study.topicApi.userTopics)
-              .map(views.study.list.topic.show(topic, pag, order, _))
+              .map(views.study.list.topic.show(topic, pag, order, _, variant))
           ,
           apiStudies(pag)
         )
@@ -272,7 +282,7 @@ final class Study(
           Ok(env.study.jsonView.chapterConfig(chapter))
       }(privateForbiddenFu(study), privateForbiddenFu(study))
 
-  def localAnalysis(id: StudyId, chapterId: StudyChapterId) = AuthBody(parse.json(256 * 1024)) {
+  def localAnalysis(id: StudyId, chapterId: StudyChapterId) = AuthBody(parse.json(512 * 1024)) {
     ctx ?=> me ?=>
       ctx.body.body
         .validate[lila.study.LocalAnalysis.Data]
@@ -559,7 +569,13 @@ final class Study(
       case WithChapter(study, chapter) =>
         CanView(study) {
           env.study.gifExport
-            .ofChapter(chapter, theme, piece, showGlyphs)
+            .ofChapter(
+              chapter,
+              theme,
+              piece,
+              showGlyphs,
+              lila.common.HTTPRequest.queryStringBoolOpt("coordinates")
+            )
             .map: stream =>
               Ok.chunked(stream)
                 .asAttachmentStream(s"${pgnDump.filename(study, chapter)}.gif")

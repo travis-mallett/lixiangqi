@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 100 100" width="100" height="100" role="img" stroke-linejoin="round" stroke-linecap="round" aria-labelledby="title desc">
+  <title id="title">虎 · red tiger</title>
+  <desc id="desc">Original meadow edition. The outer disk is 78 percent of a board square. The Rank badge layer can be hidden independently.</desc>
+  <defs>
+    <linearGradient id="tiger-coat" x2=".76" y2="1">
+      <stop stop-color="#ffd184"/>
+      <stop offset=".42" stop-color="#f6a453"/>
+      <stop offset="1" stop-color="#df8240"/>
+    </linearGradient>
+    <linearGradient id="ivory-fur" x2=".6" y2="1">
+      <stop stop-color="#fff9df"/>
+      <stop offset=".55" stop-color="#fff0cc"/>
+      <stop offset="1" stop-color="#edcfa5"/>
+    </linearGradient>
+    <linearGradient id="rose-nose" x2=".45" y2="1">
+      <stop stop-color="#e79b8a"/>
+      <stop offset=".52" stop-color="#cc8279"/>
+      <stop offset="1" stop-color="#a06160"/>
+    </linearGradient>
+    <linearGradient id="gold-eye" x2="0" y2="1">
+      <stop stop-color="#976432"/>
+      <stop offset=".56" stop-color="#d59a49"/>
+      <stop offset="1" stop-color="#f1cd75"/>
+    </linearGradient>
+    <linearGradient id="vermilion-lacquer" x1=".18" y1="0" x2=".8" y2=".98">
+      <stop stop-color="#ffb084"/>
+      <stop offset=".2" stop-color="#ec7a5e"/>
+      <stop offset=".55" stop-color="#dc5d4a"/>
+      <stop offset=".85" stop-color="#b9493d"/>
+      <stop offset="1" stop-color="#a64034"/>
+    </linearGradient>
+    <radialGradient id="jade-enamel" cx=".34" cy=".23" r=".91">
+      <stop stop-color="#f0f6db"/>
+      <stop offset=".63" stop-color="#d5ead7"/>
+      <stop offset="1" stop-color="#abcfc4"/>
+    </radialGradient>
+    <clipPath id="enamel-window">
+      <circle cx="50" cy="49" r="40.9"/>
+    </clipPath>
+    <g id="rank-6" fill="none" stroke="#fff9de" stroke-width="2.65">
+      <path d="M3.45 -6.2C-.5 -8.05 -4.2 -4.65 -4.4 .7C-4.75 5.5 -2.8 7.3 .35 7.1C4.5 6.85 5.55 1.9 2.65 .15C.75 -1.2 -2.45 -.65 -4.15 1.75"/>
+    </g>
+  </defs>
+  <g transform="translate(11 11) scale(.78)" inkscape:groupmode="layer" inkscape:label="Painted piece">
+    <title>虎 · tiger · red</title>
+    <g inkscape:groupmode="layer" inkscape:label="Lacquer rim">
+      <circle cx="50" cy="50" r="50" fill="#853e37"/>
+      <circle cx="50" cy="49.5" r="48.7" fill="url(#vermilion-lacquer)"/>
+      <path d="M4.4 39.4A47 47 0 0 1 47.8 3" fill="none" stroke="#ffce9a" stroke-width="1.65"/>
+      <path d="M53.5 3.4Q58.2 3.63 62.4 5.1" fill="none" stroke="#ffce9a" stroke-width=".95"/>
+      <path d="M12.2 78.4C23.5 93.8 40.5 98.8 57.2 96.1C73 93.6 85.2 84.6 91.1 72.3" fill="none" stroke="#aa473d" stroke-width="1.15"/>
+      <circle cx="50" cy="49" r="42.8" fill="#af4f40"/>
+      <circle cx="50" cy="49" r="41.65" fill="#ffedc9"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Enamel ground" clip-path="url(#enamel-window)">
+      <circle cx="50" cy="49" r="41" fill="url(#jade-enamel)"/>
+      <path d="M7 56C20 57 26 50 33 43C41 35 50 31 62 35C70 37 82 34 91 27V16H10Z" fill="#fff8d9" opacity=".3"/>
+      <path d="M9 64C23 65 28 59 35 55M11 67Q19 68 24 65" fill="none" stroke="#fff8dc" stroke-width="1" opacity=".55"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Animal portrait" clip-path="url(#enamel-window)">
+      <g id="portrait-tiger">
+        <g inkscape:groupmode="layer" inkscape:label="Chest stripes">
+          <path d="M18 97C22 82 32 72 48 72C64 69 81 78 87 95Z" fill="url(#tiger-coat)" stroke="#623d2e" stroke-width="1.9"/>
+          <path d="M34 78Q42 81 51 78L60 76Q58 85 53 88L56 87L52 94L46 91L42 94L36 87Z" fill="url(#ivory-fur)"/>
+          <path d="M65 77Q69 80 78 81L81 85Q71 84 65 77ZM65 85Q73 89 83 88L85 92Q73 94 65 85Z" fill="#493b37"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Ears and broad cheeks">
+          <path d="M21 39C12 33 14 23 21 19C29 16 37 21 40 29L37 38Z" fill="#453b39" stroke="#493730" stroke-width="1.6"/>
+          <path d="M18.5 29Q17.5 23 23.3 21.2Q30.2 20 33.6 26.1Q27 24.8 23.1 31.2Z" fill="#fff0c9"/>
+          <path d="M55.5 30.3C58.2 19.4 65.1 13.6 73.1 15.1C81.7 16.2 85.7 24.6 81.5 32C78.2 37.8 72 40.4 65.1 40Z" fill="#443b39" stroke="#493831" stroke-width="1.8"/>
+          <path d="M61.1 27.6C63.2 21.5 67.2 18.8 72 19C77.3 19.8 79.4 24.3 77.2 28.2C74.5 26.7 69.4 27.8 66.4 31.1Z" fill="#fff2d2"/>
+          <path d="M64.5 28.5C67 24.2 73 23.4 75.2 26.5Q72.8 31.6 68.2 33Z" fill="#d69884"/>
+          <path d="M19 44C22 32 33 25 45 25Q48 22 51 22L50 25Q54 23 57 24L55 26C68 27 77 34 79 44L82 49L80 50L86 55L81 57L88 60L82 63L85 66L77 68C72 77 60 82 46 81C34 81 24 77 20 70L12 68L16 64L10 61L15 56L13 52L17 49Z" fill="url(#tiger-coat)" stroke="#5a3c32" stroke-width="2"/>
+          <path d="M61 29Q72 34 76 44Q71 52 74 57L78 56L75 60L80 61Q74 67 67 68Q64 75 55 78C67 77 73 71 76 67L82 65.5L79.6 62.8L84.1 60.3L78.9 57.3L83 55L77.7 50Z" fill="#c87840"/>
+          <path d="M16 53Q23 49 32 52Q36 53 39 55Q45 50 52 51C59 50 65 52 70 50L68 54L75 53L71 58L79 58C74 65 69 69 62 69C58 75 49 78 41 76Q30 77 22 70L16 68L20 65L13.3 61L19 58Z" fill="url(#ivory-fur)"/>
+          <path d="M21 42Q24 36 31 36L35 39Q28 38 24 43Z M46 40Q50 34 58 34Q61 34 64 36Q53 36 49 41Z" fill="#fff0c7"/>
+        </g>
+        <g fill="#473939" inkscape:groupmode="layer" inkscape:label="Forehead and cheek stripes">
+          <path d="M35.1 29.1Q42.3 26.1 50.2 27.1L48 29.1Q42.1 28.3 37.6 31.2Z"/>
+          <path d="M42.8 28.7Q45 28 46.6 28.3Q43.9 33.8 42.7 39L40 41.1Q40.6 34.9 42.8 28.7Z"/>
+          <path d="M35.5 33.5Q43.5 30.1 50.2 31.8L47.3 33.5Q40.4 33.3 35.5 35.1Z M34.6 37.2Q42.5 33.8 49.2 35.1L46.5 37.3Q40.2 36.7 34.6 39.2Z"/>
+          <path d="M21.6 36.3Q25.1 34.6 30 34.4Q26.8 36.6 21 40Z M16.2 50.1Q19.7 47.9 24 47.6Q21.3 50.9 16.7 52.8Z M14.3 57Q18 54.9 24 54.7Q20.2 58 15 59.9Z"/>
+          <path d="M66.2 33.2Q72.5 34.4 76.6 40.6L74.8 44.1Q73.1 38.5 66.2 33.2Z M69 45.5Q75.1 42.5 78.9 43.7L79.9 47.6Q75.7 46.8 68.5 50.8Q71.3 47.4 74.3 45.7Z"/>
+          <path d="M66.8 54.1Q74.5 49.5 79.8 51.5L83 54.8Q76.5 52.9 69.5 56.9Z M69.4 61.3Q76 56.7 81.1 58.3L85.1 60.4Q79.3 59.9 73.5 64.1Z"/>
+        </g>
+        <g inkscape:groupmode="layer" inkscape:label="Eyes and muzzle">
+          <g transform="translate(28 45.8) scale(1.09 1.08) translate(-28 -45.8)">
+            <path d="M21 43.6Q26.3 40.3 34.2 41.6Q33.5 48.2 28.8 50.7C24.6 51.5 22.1 48.2 21 43.6Z" fill="#463632"/>
+            <path d="M23.1 44.8Q27.3 43.1 32.1 43.3Q31.5 47.3 28.8 48.7Q25.2 50 23.1 44.8Z" fill="#ffe7a4"/>
+            <ellipse cx="28" cy="45.7" rx="2.2" ry="3.22" fill="#463a32"/>
+            <circle cx="27.2" cy="44.6" r=".98" fill="#fff9dc"/>
+          </g>
+          <g transform="translate(55 46) scale(0.86 0.88) translate(-55 -46)">
+            <path d="M46.2 44.6Q53.4 39.2 63.8 39.9L66.1 38.8L64.1 42.7C63 48 58.9 51.9 53.4 52.2Q47.7 52.4 46.2 44.6Z" fill="#443332"/>
+            <path d="M48.5 45.5Q54.6 42 61.9 42.2C61 47.6 56.7 50.6 53.4 50.6Q50 50.5 48.5 45.5Z" fill="#fff1c4"/>
+            <path d="M51.6 44Q55.6 42.5 58.6 42.6C59.2 46.2 56.7 50.3 53.7 50.2Q50.2 49.4 51.6 44Z" fill="url(#gold-eye)"/>
+            <ellipse cx="54.7" cy="46" rx="2.05" ry="3.25" fill="#393333"/>
+            <circle cx="53.7" cy="44.8" r="1.18" fill="#fff9d9"/>
+          </g>
+          <path d="M29.4 54.8C33.2 52.6 39.9 52.2 43.7 54.3Q44.8 57.4 40.1 60.4L36 62.3L31.8 59.7Q28.9 57.8 29.4 54.8Z" fill="url(#rose-nose)" stroke="#714a40" stroke-width="1.2"/>
+          <path d="M32.2 54.7Q37.7 53.5 40.8 54.4" fill="none" stroke="#f9c6a5" stroke-width="1.25"/>
+          <path d="M36 62L35.7 64.6C33.5 67.6 29.7 67.8 27 65.4M35.7 64.6C39.4 70.1 47.6 68.4 52.2 64.1" fill="none" stroke="#72503e" stroke-width="1.5"/>
+          <path d="M37.6 71Q42.7 73.8 47.2 70.1" fill="none" stroke="#ceac81" stroke-width="1"/>
+          <path d="M25 59.2Q16.6 56.5 9.1 56.4M24.2 62.4Q16.6 62 9.2 65M51 57.7Q63 52.7 74.9 53.1M51.9 61.1Q65.2 57.9 77 60.5M51.7 63.6Q61.2 64 67.7 67" fill="none" stroke="#8b755e" stroke-width=".87"/>
+          <g fill="#947452">
+            <circle cx="26" cy="59.2" r=".9"/>
+            <circle cx="28.6" cy="61.4" r=".82"/>
+            <circle cx="24.9" cy="62.7" r=".68"/>
+            <circle cx="47.3" cy="58.7" r="1"/>
+            <circle cx="50.4" cy="60.4" r=".88"/>
+            <circle cx="46.8" cy="62" r=".7"/>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Team rim mark">
+      <circle cx="46.1" cy="94.5" r="2" fill="#ffedbe"/>
+      <circle cx="53.9" cy="94.5" r="2" fill="#ffedbe"/>
+    </g>
+  </g>
+  <g id="rank-badge" transform="translate(11 11) scale(.78)" inkscape:groupmode="layer" inkscape:label="Rank badge">
+    <g transform="translate(82.1 17.8)">
+      <path d="M-6.6 -11.8H5.6Q8 -11.8 9.4 -9.8L11.1 -7.1Q12 -5.6 12 -3.8V6.1Q12 8.6 9.9 10.2L7.2 12Q5.9 12.8 3.9 12.8H-6.3Q-9 12.8 -10.6 10.6L-12 8.1Q-12.8 6.7 -12.8 4.9V-5.1Q-12.8 -7.3 -10.9 -9.3L-9.2 -10.9Q-8.2 -11.8 -6.6 -11.8Z" fill="#7e3c32" opacity=".33" transform="translate(.28 1.1)"/>
+      <path d="M-6.5 -11.8H5.6Q7.6 -11.8 9 -10.1L11.1 -7.3Q12 -5.9 12 -4V5.9Q12 8.3 10 9.8L7.5 11.6Q6 12.4 4.1 12.4H-6.1Q-8.6 12.4 -10.1 10.4L-11.8 7.9Q-12.6 6.5 -12.6 4.7V-5.1Q-12.6 -7.2 -10.9 -9L-9 -10.7Q-7.9 -11.8 -6.5 -11.8Z" fill="#984438" stroke="#fff0c9" stroke-width="1.65"/>
+      <path d="M-8.4 -8.1Q-7.3 -9.2 -5.8 -9.2H4.9" fill="none" stroke="#e69470" stroke-width=".85"/>
+      <use href="#rank-6" xlink:href="#rank-6"/>
+    </g>
+  </g>
+</svg>

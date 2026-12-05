@@ -117,6 +117,8 @@ function makeGroups(days: Date[]): Date[][] {
 }
 
 export default function (ctrl: Ctrl) {
+  if (ctrl.data.since === null || ctrl.data.to === null || !ctrl.data.tournaments.length)
+    return h('div#tournament-calendar.box__pad', i18n.site.noScheduledTournaments);
   const days = eachDayOfInterval({
     start: new Date(ctrl.data.since),
     end: new Date(ctrl.data.to),

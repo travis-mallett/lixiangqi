@@ -322,7 +322,6 @@
   <string name="subject">Betreff</string>
   <string name="send">Schécken</string>
   <string name="incrementInSeconds">Inkrement a Sekonnen</string>
-  <string name="freeOnlineChess">Gratis Online Schach</string>
   <plurals name="nbRated">
     <item quantity="one">%s gewäert</item>
     <item quantity="other">%s gewäert</item>
@@ -409,7 +408,6 @@
   <string name="mustBeInTeam">Muss Member vun %s sin</string>
   <string name="youAreNotInTeam">Du bass net Member vun %s</string>
   <string name="backToGame">Zeréck bei d\'Partie</string>
-  <string name="siteDescription">Gratis Online Schach Server. Spill Schach an engem propperen Interface. Keng Registratioun, keng Reklammen, keen Plugin néideg. Spill Schach géint Computer, Frënn oder zoufälleg Géigner.</string>
   <string name="xJoinedTeamY">%1$s ass Ekipp %2$s beigetrueden</string>
   <string name="xCreatedTeamY">%1$s huet Ekipp %2$s gegrënnt</string>
   <string name="startedStreaming">huet ugefang ze streamen</string>

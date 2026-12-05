@@ -101,9 +101,7 @@ html.wudang {
     filter: saturate(0.66) contrast(0.92);
   }
 
-  // Both native analysis bars read as narrow ink sticks: soot against matte
-  // cinnabar, with an exact center incision and tabular labels.
-  .eval-gauge {
+  .eval-gauge:not(.xiangqi-eval) {
     border-inline: 1px solid rgb(240 236 226 / 0.14);
     border-radius: 1px;
     background: var(--wudang-cinnabar);
@@ -134,33 +132,19 @@ html.wudang {
   .xiangqi-eval {
     border: 1px solid rgb(240 236 226 / 0.13);
     border-radius: 1px;
-    background: linear-gradient(90deg, #0b1213, var(--wudang-ink-800));
-    box-shadow:
-      inset 0 0 4px rgb(4 9 10 / 0.6),
-      0 2px 5px rgb(4 9 10 / 0.38);
+    background: var(--wudang-ink-800);
 
     &:hover {
       border-color: var(--wudang-jade-light);
-      box-shadow:
-        0 0 0 2px rgb(242 238 228 / 0.68),
-        0 0 0 4px var(--wudang-jade-dark),
-        0 2px 8px rgb(4 9 10 / 0.42);
     }
 
     &::before {
-      content: '';
-      position: absolute;
-      z-index: 3;
-      inset: calc(50% - 1px) 0 auto;
-      height: 2px;
       background: var(--wudang-paper-high);
-      box-shadow: 0 1px var(--wudang-ink-950);
-      pointer-events: none;
     }
   }
 
   .xiangqi-eval__red {
-    background: linear-gradient(90deg, var(--wudang-cinnabar-dark), var(--wudang-cinnabar));
+    background: var(--wudang-cinnabar);
   }
 
   .xiangqi-eval__score {
@@ -168,12 +152,5 @@ html.wudang {
     text-shadow:
       0 1px var(--wudang-ink-950),
       0 0 3px var(--wudang-ink-950);
-  }
-
-  .gauge-dock-top .xiangqi-eval::before,
-  .gauge-dock-bottom .xiangqi-eval::before {
-    inset: 0 auto 0 calc(50% - 1px);
-    width: 2px;
-    height: auto;
   }
 }

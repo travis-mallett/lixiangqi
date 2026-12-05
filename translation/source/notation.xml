@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="xiangqiNotation">Xiangqi Notation</string>
+  <string name="notationTrainer">Notation Trainer</string>
   <string name="xiangqiNotationTraining">Xiangqi Notation training</string>
   <string name="averageScoreFromRedX">Average score from Red's side: %s</string>
   <string name="averageScoreFromBlackX">Average score from Black's side: %s</string>

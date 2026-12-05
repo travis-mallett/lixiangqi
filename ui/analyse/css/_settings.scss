@@ -159,6 +159,7 @@
 
 .help-pane {
   max-height: 300px;
+  overflow: hidden;
 }
 
 .setting-popup {
@@ -170,7 +171,12 @@
 }
 
 .native-setting-example {
-  width: min(100%, 250px);
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 168px);
   aspect-ratio: 9 / 10;
   align-self: center;
+  overflow: hidden;
+  border-radius: 4px;
+  pointer-events: none;
 }

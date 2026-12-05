@@ -334,7 +334,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="subject">Beträff</string>
   <string name="send">Schicke</string>
   <string name="incrementInSeconds">Inkrement in Sekunde</string>
-  <string name="freeOnlineChess">Gratis Online-Schach</string>
   <plurals name="nbRated">
     <item quantity="one">%s g\'wertet</item>
     <item quantity="other">%s gwerteti</item>
@@ -421,7 +420,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="mustBeInTeam">Du muesch im Team %s si</string>
   <string name="youAreNotInTeam">Du bisch nöd im Team %s</string>
   <string name="backToGame">Zrugg zum Schpiel</string>
-  <string name="siteDescription">Gratis Online Schach Server: Schpill Schach uf ere suubere Benutzeroberflächi! Kei Regrischtrierig, kei Werbig, kei Plugins. Schpill Schach gäge Computer, mit Fründe oder gäge zuefällig gwählti Gägner.</string>
   <string name="xJoinedTeamY">%1$s isch jetzt im Team %2$s</string>
   <string name="xCreatedTeamY">%1$s hät s\'Team %2$s gründet</string>
   <string name="startedStreaming">hät agfange Streame</string>

@@ -201,7 +201,7 @@ final class TournamentShow(helpers: Helpers, gathering: GatheringUi)(using NetDo
             h2("Bot tournament"),
             p(
               "The organizer has decided to let ",
-              userTitleTag(chess.PlayerTitle.BOT),
+              userTitleTag(lila.core.AccountTitle.BOT),
               " accounts play in this tournament."
             ),
             p("You will have to face ", strong("chess engines"), " in some of your games.")

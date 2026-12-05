@@ -71,4 +71,8 @@ object UserForm:
   case class NoteData(text: String, mod: Boolean, dox: Boolean)
 
   val title = Form:
-    single("title" -> optional(playerTitle.field))
+    single(
+      "title" -> optional(
+        playerTitle.field.verifying("Invalid account title", lila.core.AccountTitle.acronyms.contains)
+      )
+    )

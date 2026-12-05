@@ -25,25 +25,7 @@ object threeKingdoms:
       recent: List[lila.threeKingdoms.GamePreview],
       baseUrl: String
   )(using Context) =
-    def card(game: lila.threeKingdoms.GamePreview): Frag =
-      a(href := s"/three-kingdoms/game/${game.id.value}")(
-        div(cls := "three-kingdoms-tv-board")(
-          div(attr("data-three-kingdoms-position") := lila.threeKingdoms.PositionCodec.write(game.position)),
-          lila.threeKingdoms.Kingdom.values.toList.map: kingdom =>
-            val seat = game.seats(kingdom.ordinal)
-            val name = seat.userId.fold(
-              if seat.guest then trans.site.anonymous.txt()
-              else s"${trans.site.computer.txt()} ${seat.aiLevel.fold("")(_.toString)}".trim
-            )(titleNameOrId)
-            val label = game.position
-              .placement(kingdom)
-              .fold(name)(place => s"$name · ${trans.threeKingdoms.place.txt(place)}")
-            span(
-              cls := s"three-kingdoms-tv-board__player three-kingdoms-tv-board__player--${kingdom.color}",
-              title := label
-            )(label)
-        )
-      )
+    def card(game: lila.threeKingdoms.GamePreview): Frag = televisionCard(game)
     val liveIds = live.map(_.id).toSet
     views.tv.ui
       .gamesPage(
@@ -56,20 +38,24 @@ object threeKingdoms:
       )
       .js(esmInit("threeKingdoms.mini"))
 
-  def embed(using EmbedContext) =
-    views.base.embed.minimal(
-      title = trans.site.threeKingdoms.txt(),
-      cssKeys = List("threeKingdoms.embed"),
-      modules = Esm("threeKingdoms.embed")
-    )(
-      a(
-        id := "three-kingdoms-embed",
-        cls := "three-kingdoms-embed three-kingdoms-tv-board",
-        href := "/tv/threeKingdoms",
-        targetBlank,
-        attr("data-computer-label") := trans.site.computer.txt(),
-        attr("data-guest-label") := trans.site.anonymous.txt()
-      )(p(role := "status")(trans.site.noGameFound()))
+  def televisionCard(game: lila.threeKingdoms.GamePreview)(using Context): Frag =
+    a(href := s"/three-kingdoms/game/${game.id.value}")(
+      div(cls := "three-kingdoms-tv-board")(
+        div(attr("data-three-kingdoms-position") := lila.threeKingdoms.PositionCodec.write(game.position)),
+        lila.threeKingdoms.Kingdom.values.toList.map: kingdom =>
+          val seat = game.seats(kingdom.ordinal)
+          val name = seat.userId.fold(
+            if seat.guest then trans.site.anonymous.txt()
+            else s"${trans.site.computer.txt()} ${seat.aiLevel.fold("")(_.toString)}".trim
+          )(titleNameOrId)
+          val label = game.position
+            .placement(kingdom)
+            .fold(name)(place => s"$name · ${trans.threeKingdoms.place.txt(place)}")
+          span(
+            cls := s"three-kingdoms-tv-board__player three-kingdoms-tv-board__player--${kingdom.color}",
+            title := label
+          )(label)
+      )
     )
 
   def widget(game: lila.threeKingdoms.KingdomGame)(using Context): Frag =

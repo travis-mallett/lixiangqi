@@ -1,8 +1,7 @@
 import catalog from './catalog.json' with { type: 'json' };
 import type { BoardDefinition } from './types';
 
-export interface BoardAssetCatalog {
-  version: number;
+interface ThemeAssets {
   defaultBoard: string;
   defaultPieces: string;
   boards: Array<{
@@ -11,7 +10,10 @@ export interface BoardAssetCatalog {
     coordinateLight: string;
     coordinateDark: string;
     matchingPieceSet: string;
+    preview?: string;
     geometries: Record<string, string>;
+    textures?: Record<string, string>;
+    exportTextures?: Record<string, string>;
   }>;
   pieceSets: Array<{
     key: string;
@@ -19,6 +21,12 @@ export interface BoardAssetCatalog {
     category: string;
     variants: Record<string, { back: Record<string, string>; faces: Record<string, Record<string, string>> }>;
   }>;
+}
+
+export interface BoardAssetCatalog extends ThemeAssets {
+  version: number;
+  jungle: ThemeAssets;
+  janggi: ThemeAssets;
   effects: Record<string, { path: string; duration: number }>;
   shadows: { rest: string; airborne: string };
   sounds: {
@@ -31,7 +39,24 @@ export interface BoardAssetCatalog {
 /** Shared by the asset build, server preference catalog, and standalone viewers. */
 export const boardAssets: BoardAssetCatalog = catalog;
 
-/** A theme is accepted only when it covers every supported board and visible piece. */
+export function appearanceAssets(id: string): ThemeAssets {
+  return id === 'jungle' || id === 'janggi' ? boardAssets[id] : boardAssets;
+}
+
+export function supportsAppearance(definition: BoardDefinition, board: string, pieces: string): boolean {
+  const assets = appearanceAssets(definition.id);
+  const theme = assets.boards.find(b => b.key === board);
+  const set = assets.pieceSets.find(p => p.key === pieces)?.variants[definition.pieceFamily ?? definition.id];
+  return (
+    !!theme?.geometries[definition.geometry.id] &&
+    !!set &&
+    definition.participants.every(
+      side => !!set.back[side] && Object.keys(definition.roles).every(role => !!set.faces[side]?.[role]),
+    )
+  );
+}
+
+/** Every theme must cover all boards and roles that inherit it. */
 export function validateBoardAssets(
   assets: BoardAssetCatalog,
   definitions: readonly BoardDefinition[],
@@ -59,20 +84,28 @@ export function validateBoardAssets(
     !assets.pieceSets.some(pieces => pieces.key === assets.defaultPieces)
   )
     fail('missing default theme');
-  for (const board of assets.boards) {
-    if (!assets.pieceSets.some(pieces => pieces.key === board.matchingPieceSet))
-      fail(`unknown matching pieces for ${board.key}`);
-    for (const definition of definitions) file(board.geometries[definition.geometry.id]);
-  }
-  for (const collection of assets.pieceSets)
-    for (const definition of definitions) {
-      const pieces = collection.variants[definition.pieceFamily ?? definition.id];
-      if (!pieces) fail(`${collection.key} does not cover ${definition.id}`);
-      if (definition.id === 'banqi') file(pieces.back.neutral);
-      for (const participant of definition.participants) file(pieces.back[participant]);
-      for (const participant of definition.participants)
-        for (const role of Object.keys(definition.roles)) file(pieces.faces[participant]?.[role]);
+  for (const theme of [assets, assets.jungle, assets.janggi]) {
+    const applicable = definitions.filter(
+      d => theme === (d.id === 'janggi' || d.id === 'jungle' ? assets[d.id] : assets),
+    );
+    for (const board of theme.boards) {
+      if (!theme.pieceSets.some(pieces => pieces.key === board.matchingPieceSet))
+        fail(`unknown matching pieces for ${board.key}`);
+      if (board.preview) file(board.preview);
+      for (const path of Object.values(board.textures ?? {})) file(path);
+      for (const path of Object.values(board.exportTextures ?? {})) file(path);
+      for (const definition of applicable) file(board.geometries[definition.geometry.id]);
     }
+    for (const collection of theme.pieceSets)
+      for (const definition of applicable) {
+        const pieces = collection.variants[definition.pieceFamily ?? definition.id];
+        if (!pieces) fail(`${collection.key} does not cover ${definition.id}`);
+        if (definition.id === 'banqi') file(pieces.back.neutral);
+        for (const participant of definition.participants) file(pieces.back[participant]);
+        for (const participant of definition.participants)
+          for (const role of Object.keys(definition.roles)) file(pieces.faces[participant]?.[role]);
+      }
+  }
   for (const name of ['capture', 'check', 'checkmate']) {
     const effect = assets.effects[name];
     file(effect?.path);

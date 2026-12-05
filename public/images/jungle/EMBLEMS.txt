@@ -1,0 +1,22 @@
+Dou Shou Qi animal emblems for LiXiangQi
+
+Piece artwork
+
+The eight portraits were drawn as new vector paths for this study. They share the older wooden sets' arrangement of an animal emblem and a circled Chinese name. The two editions use dark red and indigo ink on an ivory ground.
+
+The name seals use the LiXiangQi board redraw's brush outlines, reduced from the optically centered companion character set. The board redraw is based on “Dou shou qi board.png”, scanned and cleaned by Steven Varner (Parsa) in 2007. Commons identifies the scanner and describes the printed board as generic. The original print artist is unidentified.
+https://commons.wikimedia.org/wiki/File:Dou_shou_qi_board.png
+
+The 16 SVG pieces carry the same attribution and share-alike terms as the board lettering, Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Design references
+
+The Flying Horse wooden pieces show the historical arrangement of the inked animals, rims, and circled names.
+https://www.ancientchess.com/page/play-doushouqi.htm
+
+Dreams Dean Studio describes its contemporary 3D-printed set as a reworking of Flying Horse and Yuehua pieces. Its offer of a digital file for reprinting covers the paper board for purchasers. I found no public license for reproducing the studio's piece graphics. The studio photograph informed the design brief. The SVG animal silhouettes and interior cuts are new drawings.
+https://www.dreamsdean.com/兒童鬥獸棋
+
+The Hong Kong Intellectual Property Department explains that original drawings and sculpture receive copyright protection automatically. Permission to reproduce the exact studio graphics would need to be established with the relevant rightsholders. Reversing the colors alone would still reproduce those graphics.
+https://www.ipd.gov.hk/en/copyright/what-is-copyright/index.html

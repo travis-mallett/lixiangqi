@@ -3,7 +3,7 @@
 .banqi-frame {
   position: relative;
   place-self: start center;
-  width: min(100%, calc((100dvh - 8rem) * 0.76));
+  width: 100%;
   margin-inline: auto;
   container-type: inline-size;
 
@@ -52,14 +52,22 @@
     background-repeat: no-repeat;
   }
 
-  &__engraving {
-    width: 100%;
-    height: 100%;
-    filter: brightness(0) invert(50%);
-    opacity: 0.48;
+  &__slot:not([data-count='0']) .capture-engraving,
+  &__slot--receiving[data-count='1'] piece,
+  &__slot--receiving .banqi-rail__badge {
+    visibility: hidden;
   }
 
-  &__badge {
+  &__slot--receiving[data-count='1'] .capture-engraving {
+    visibility: visible;
+  }
+
+  &__slot--receiving:is([data-count='3'], [data-count='4'], [data-count='5'])::after {
+    content: attr(data-before-count);
+  }
+
+  &__badge,
+  &__slot--receiving::after {
     position: absolute;
     z-index: 5;
     left: 63%;
@@ -84,9 +92,9 @@
 }
 
 .banqi-capture-flight {
-  position: fixed;
+  position: absolute;
   pointer-events: none;
-  z-index: 100;
+  z-index: $z-cg__piece-2;
   background-size: contain;
 }
 

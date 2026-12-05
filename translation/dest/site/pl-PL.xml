@@ -374,7 +374,7 @@
   <string name="subject">Temat</string>
   <string name="send">Wyślij</string>
   <string name="incrementInSeconds">Dodawany czas w sekundach</string>
-  <string name="freeOnlineChess">Darmowe szachy online</string>
+  <string name="playXiangqiOnline">Graj za darmo w xiangqi (szachy chińskie) online</string>
   <plurals name="nbRated">
     <item quantity="one">%s rankingowa</item>
     <item quantity="few">%s rankingowe</item>
@@ -487,7 +487,7 @@
   <string name="mustBeInTeam">Musisz należeć do klubu %s</string>
   <string name="youAreNotInTeam">Nie należysz do klubu %s</string>
   <string name="backToGame">Wróć do partii</string>
-  <string name="siteDescription">Proste w obsłudze szachy online dla wszystkich. Nie trzeba zakładać konta, nie ma reklam, bez instalacji. Możesz grać z komputerem, z kimś, kogo znasz - albo z nieznajomymi.</string>
+  <string name="playXiangqiOnlineDescription">Graj w xiangqi ze znajomymi lub komputerem. Rozwiązuj zadania z szachów chińskich, studiuj partie mistrzów i analizuj pozycje za pomocą silnika Pikafish.</string>
   <string name="xJoinedTeamY">%1$s dołączył do klubu %2$s</string>
   <string name="xCreatedTeamY">%1$s założył klub %2$s</string>
   <string name="startedStreaming">rozpoczyna nadawanie na żywo</string>

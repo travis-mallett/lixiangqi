@@ -85,7 +85,6 @@ final class Env(
   val tournament: lila.tournament.Env = wire[lila.tournament.Env]
   val swiss: lila.swiss.Env = wire[lila.swiss.Env]
   val mod: lila.mod.Env = wire[lila.mod.Env]
-  val teamSearch: lila.teamSearch.Env = wire[lila.teamSearch.Env]
   val forum: lila.forum.Env = wire[lila.forum.Env]
   val forumSearch: lila.forumSearch.Env = wire[lila.forumSearch.Env]
   val lobby: lila.lobby.Env = wire[lila.lobby.Env]
@@ -94,6 +93,7 @@ final class Env(
   val timeline: lila.timeline.Env = wire[lila.timeline.Env]
   val puzzle: lila.puzzle.Env = wire[lila.puzzle.Env]
   val notation: lila.notation.Env = wire[lila.notation.Env]
+  val openingTrainer: lila.openingTrainer.Env = wire[lila.openingTrainer.Env]
   val tv: lila.tv.Env = wire[lila.tv.Env]
   val feed: lila.feed.Env = wire[lila.feed.Env]
   val video: lila.video.Env = wire[lila.video.Env]
@@ -132,7 +132,6 @@ final class Env(
   val traffic: lila.traffic.Env = wire[lila.traffic.Env]
   val api: lila.api.Env = wire[lila.api.Env]
 
-  val tryDailyPuzzle = puzzle.tryDailyPuzzle
   val preloader = wire[mashup.Preload]
   val socialInfo = wire[mashup.UserInfo.SocialApi]
   val userNbGames = wire[mashup.UserInfo.NbGamesApi]
@@ -146,12 +145,7 @@ final class Env(
     case lila.tv.RenderFeaturedJs(game, promise, channelKey) =>
       promise.success(
         Html(
-          views.game.mini.noCtx(
-            Pov.naturalOrientation(game),
-            tv = true,
-            channelKey = channelKey,
-            openInNewTab = true
-          )
+          views.game.mini.tvEmbed(Pov.naturalOrientation(game), channelKey)
         )
       )
   lila.common.Bus.sub[lila.puzzle.DailyPuzzle.Render]:

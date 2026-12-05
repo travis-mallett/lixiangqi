@@ -116,6 +116,25 @@ class GameCatalogTest(unittest.TestCase):
         self.assertEqual("Online Tournaments", result["games"][0]["sources"][0]["name"])
         self.assertEqual("Top Blitz Games", result["games"][1]["sources"][0]["name"])
 
+    def test_html_record_headers_use_the_interactive_catalog_identity(self) -> None:
+        for query, kind, name in ((query_event, "event", "Online Cup"), (query_player, "player", "Network Red")):
+            with self.subTest(kind=kind):
+                result = query({kind: name, "view": "identity"})
+                self.assertEqual(set(result), {"available", kind})
+                self.assertEqual(result[kind], query({kind: name})[kind])
+                self.assertEqual(result[kind]["games"], 1)
+                self.assertEqual(result[kind]["firstDate"], result[kind]["lastDate"])
+                self.assertEqual(query({kind: "No matching record", "view": "identity"}), {"available": True, kind: None})
+
+    def test_overview_only_counts_games_from_browsable_sources(self) -> None:
+        with closing(sqlite3.connect(self.database)) as connection, connection:
+            connection.execute(
+                "UPDATE game_sources SET collection = 'manual_examples' WHERE collection = 'n'"
+            )
+        result = query_games({})
+        self.assertEqual(4, result["totalUniqueGames"])
+        self.assertEqual(result["totalUniqueGames"], result["total"])
+
     def test_round_collation_orders_numeric_mixed_and_blank_labels(self) -> None:
         labels = [
             "Round 10",

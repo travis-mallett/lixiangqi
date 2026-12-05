@@ -21,12 +21,13 @@ object TreeBuilder:
   ): Root =
     require(initialFen.value == game.xiangqi.initialFen, "Game tree initial position mismatch")
     val native = game.xiangqi
+    val states = if native.isJieqi then game.visibleStates else native.states
     val infos = analysis.toList.flatMap(_.infos).map(i => i.ply -> i).toMap
     val advice = analysis.toList.flatMap(_.advices).map(a => a.ply -> a).toMap
     val clocks = withFlags.clocks.so(game.bothClockStates).getOrElse(Vector.empty)
     val children = native.moves.zipWithIndex.foldRight(Branches.empty):
       case ((uci, index), next) =>
-        val state = native.states(index + 1)
+        val state = states(index + 1)
         val ply = Ply(state.ply)
         val branch = Branch(
           state,
@@ -47,7 +48,8 @@ object TreeBuilder:
           val history = native.copy(
             moves = native.moves.take(index + 1),
             wxf = native.wxf.take(index + 1),
-            states = native.states.take(index + 2)
+            states = states.take(index + 2),
+            deal = None
           )
           XiangqiRules
             .variation(history, nextAdvice.info.variation.toVector)

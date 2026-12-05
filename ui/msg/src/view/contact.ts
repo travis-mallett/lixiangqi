@@ -3,6 +3,7 @@ import { h, type VNode } from 'snabbdom';
 import { hookMobileMousedown } from 'lib/device';
 import { globalChatId } from 'lib/inboxUrl';
 import type { MaybeVNodes } from 'lib/view/snabbdom';
+import { userLinkData } from 'lib/view/userLink';
 
 import type MsgCtrl from '../ctrl';
 import type { Contact, LastMsg, User } from '../interfaces';
@@ -66,13 +67,19 @@ export default function renderContact(ctrl: MsgCtrl, contact: Contact, active?: 
 
 const contactName = (user: User, ctrl: MsgCtrl): MaybeVNodes => [playerName(user, ctrl.data.names[user.id])];
 
-export const userIcon = (user: User, cls: string): VNode =>
+export const authorName = (user: User, alias?: string): VNode =>
+  h('a.msg-author', userLinkData(user), [playerName(user, alias)]);
+
+export const authorAvatar = (user: User): VNode => userIcon(user, 'msg-author-avatar', true);
+
+export const userIcon = (user: User, cls: string, linked = false): VNode =>
   h(
-    'div.msg-avatar.' + cls + '.' + avatarColor(user.id),
+    (linked ? 'a' : 'div') + '.msg-avatar.' + cls + '.' + avatarColor(user.id),
     {
       key: user.id,
-      class: { online: user.online },
-      attrs: { 'aria-hidden': 'true' },
+      ...(linked
+        ? userLinkData({ ...user, attrs: { 'aria-label': user.name, 'data-name': user.name } })
+        : { class: { online: user.online }, attrs: { 'aria-hidden': 'true' } }),
       hook: user.group ? undefined : { insert: v => loadAvatar(v.elm as HTMLElement, user.id) },
     },
     user.group ? [glyph('group')] : ([...user.name][0]?.toLocaleUpperCase() ?? ''),

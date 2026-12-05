@@ -70,6 +70,22 @@ object Branches:
         case (_, p) if p.isEmpty => none
         case (head, tail) => updateChildren(head, _.deleteNodeAt(tail))
 
+    def reorderSibling(path: UciPath, target: UciPath): Option[Branches] =
+      if path == target || path.parent != target.parent then None
+      else
+        path.split.flatMap:
+          case (id, tail) if tail.isEmpty =>
+            for
+              source <- get(id)
+              dest <- target.lastId.flatMap(get)
+              if !mainlineFirst.exists(main => main.id == source.id || main.id == dest.id)
+            yield
+              val main = mainlineFirst
+              val ordered = main.toList ::: variations
+              val index = ordered.indexOf(dest)
+              ordered.filterNot(_.id == id).patch(index, List(source), 0)
+          case (id, tail) => updateChildren(id, _.reorderSibling(tail, target.drop(1)))
+
     def promoteToMainlineAt(path: UciPath): Option[Branches] =
       path.split.fold(nodes.some): (head, tail) =>
         for
@@ -340,7 +356,7 @@ case class Branch(
     forceVariation: Boolean = false // cannot be mainline
 ) extends Node:
 
-  val id = BranchId(move.uci, Option.when(state.variant == "banqi")(state.reveal).flatten.map(_.head))
+  val id = BranchId.ofState(move.uci, state)
   def idOption = Some(id)
   def moveOption = Some(move)
 
@@ -434,10 +450,24 @@ object Node:
     val empty: Shapes = Nil
 
   case class Comment(id: Comment.Id, text: CommentStr, by: Comment.Author):
+    def withInlineTitle(title: String): Either[String, Comment] =
+      val body =
+        Comment.inlineTitle.findPrefixMatchOf(text.value).fold(text.value)(m => text.value.substring(m.end))
+      val clean = title.trim.replaceAll("\\s+", " ")
+      val escaped = clean.replace("\\", "\\\\").replace("]", "\\]")
+      val updated =
+        if clean.isEmpty then body else s"[%title $escaped]" + (if body.isEmpty then "" else s" $body")
+      Either.cond(
+        clean.length <= 120 && updated.length <= 4000,
+        copy(text = CommentStr(updated)),
+        "Comment or title exceeds its length limit"
+      )
+
     def toAnnotation =
       lila.xiangqi.XiangqiAnnotations.Comment(text.value, Some(id.value), Some(by.toAnnotation))
 
   object Comment:
+    private val inlineTitle = """(?U)^\s*\[%title\s++(?:\\[^\r\n]|[^\\\]])*+\][ \t]*\n?""".r
     opaque type Id = String
     object Id extends OpaqueString[Id]:
       def make = Id(ThreadLocalRandom.nextString(4))
@@ -482,6 +512,12 @@ object Node:
   opaque type Comments = List[Comment]
   object Comments extends TotalWrapper[Comments, List[Comment]]:
     extension (a: Comments)
+      def withInlineTitle(id: Comment.Id, title: String): Either[String, (Comments, Comment)] =
+        for
+          original <- a.value.find(_.id == id).toRight("Comment no longer exists")
+          edited <- original.withInlineTitle(title)
+        yield (Comments(a.value.map(c => if c.id == id then edited else c)).filterEmpty, edited)
+
       def findBy(author: Comment.Author) = a.value.find(_.by.is(author))
       def set(comment: Comment): Comments =
         if a.value.exists(_.by.is(comment.by)) then

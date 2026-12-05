@@ -3,8 +3,8 @@ import test from 'node:test';
 import { h, init, attributesModule, type VNode } from 'snabbdom';
 
 import type AnalyseCtrl from '../src/ctrl';
+import { PgnImportInput, pgnImportHelp, studyExportLinks } from '../src/pgn/pgnImport';
 import { StudyChapterNewForm, view } from '../src/study/chapterNewForm';
-import { PgnImportInput, pgnImportHelp, studyExportLinks } from '../src/study/pgnImport';
 import type { StudyChapters } from '../src/study/studyChapters';
 
 function form() {

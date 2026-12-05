@@ -326,7 +326,6 @@
   <string name="subject">Наслов</string>
   <string name="send">Пошаљи</string>
   <string name="incrementInSeconds">Додатак у секундама</string>
-  <string name="freeOnlineChess">Бесплатан Интернетски Шах</string>
   <plurals name="nbRated">
     <item quantity="one">%s рангирана</item>
     <item quantity="few">%s рангиране</item>
@@ -420,7 +419,6 @@
   <string name="mustBeInTeam">Мораш бити у тиму %s</string>
   <string name="youAreNotInTeam">Ниси у тиму %s</string>
   <string name="backToGame">Назад на партију</string>
-  <string name="siteDescription">Бесплатан интернетски шах сервер. Играј шах у чистом окружењу. Без регистрације, без реклама, без потребних додатака. Играј шах са рачунаром, пријатељима или насумичним противницима.</string>
   <string name="xJoinedTeamY">%1$s се придружио/ла тиму %2$s</string>
   <string name="xCreatedTeamY">%1$s је основао/ла тим %2$s</string>
   <string name="startedStreaming">стриминг започет</string>

@@ -137,4 +137,10 @@
   <string name="disableLink">关闭链接</string>
   <string name="adminAddOnly">仅管理员可以添加成员</string>
   <string name="welcomeUser">欢迎新成员 %s 加入！</string>
+  <string name="distinctPollOptions">投票选项不能重复。</string>
+  <string name="blockedConversation">此对话已被屏蔽。</string>
+  <string name="botMessagingUnavailable">机器人账号无法收发消息。</string>
+  <string name="playerNotAcceptingMessages">%s 不接受新消息。</string>
+  <string name="originalUnavailable">原始消息不可用。</string>
+  <string name="attachmentUnavailable">附件不可用。</string>
 </resources>

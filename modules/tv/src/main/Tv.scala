@@ -1,6 +1,6 @@
 package lila.tv
 
-import chess.PlayerTitle
+import lila.core.AccountTitle
 import scalalib.actor.SyncActor
 
 import lila.core.LightUser
@@ -91,7 +91,7 @@ object Tv:
     val candidateLifetime: FiniteDuration = (secondsSinceLastMove + 10).seconds
     def isFresh(g: Game): Boolean = fresh(secondsSinceLastMove, g)
     def filter(c: Candidate): Boolean =
-      (c.game.hasClock || c.game.hasAi || (variant.isDefined && c.game.isUnlimited)) &&
+      (c.game.hasClock || c.game.hasAi || ((variant.isDefined || this == Channel.OtherVariants) && c.game.isUnlimited)) &&
         variant.forall(_ == c.game.nativeVariant) && filters.forall { _(c) } && isFresh(c.game)
     val key = variant.fold(lila.common.String.lcfirst(toString))(_.key)
     case Xiangqi
@@ -126,6 +126,22 @@ object Tv:
           filters = Nil,
           variant = Some(lila.xiangqi.GameVariant.MiniXiangqi)
         )
+    case Janggi
+        extends Channel(
+          name = "Janggi",
+          icon = lila.ui.VariantIcon(lila.xiangqi.GameVariant.Janggi),
+          secondsSinceLastMove = 180,
+          filters = Nil,
+          variant = Some(lila.xiangqi.GameVariant.Janggi)
+        )
+    case Jungle
+        extends Channel(
+          name = "Jungle Chess",
+          icon = lila.ui.VariantIcon(lila.xiangqi.GameVariant.Jungle),
+          secondsSinceLastMove = 180,
+          filters = Nil,
+          variant = Some(lila.xiangqi.GameVariant.Jungle)
+        )
     case Manchu
         extends Channel(
           name = "Manchu+",
@@ -149,6 +165,13 @@ object Tv:
           secondsSinceLastMove = 60 * 3,
           filters = Seq(rankedXiangqi, standard, noBot)
         )
+    case OtherVariants
+        extends Channel(
+          name = "Other Variants",
+          icon = Icon.List,
+          secondsSinceLastMove = 180,
+          filters = Seq(c => lila.xiangqi.VariantPolicy.isCatalogue(c.game.nativeVariant))
+        )
     case Bot
         extends Channel(
           name = "Bot",
@@ -166,7 +189,9 @@ object Tv:
 
   object Channel:
     val list = values.filter(_.listed).toList
-    val navigation = list.filterNot(c => c == Best || c == Bot)
+    val navigation = List(Xiangqi, Jieqi, Banqi, MiniXiangqi, OtherVariants)
+    val homepageVariants: Vector[lila.xiangqi.GameVariant] =
+      lila.xiangqi.GameVariant.values.filterNot(_ == lila.xiangqi.GameVariant.Xiangqi).toVector
     val byKey = list.mapBy(_.key)
 
   private val rankedXiangqi = (c: Candidate) => c.game.rankTrack.contains(RankTrackId.xiangqi)
@@ -179,15 +204,17 @@ object Tv:
     (game.started && game.isBeingPlayed && !olderThan(game, seconds)) ||
       (game.finished && !olderThan(game, 7)) // rematch time
 
-  private[tv] val titleScores: Map[PlayerTitle, Int] = Map(
-    PlayerTitle.GM -> 600,
-    PlayerTitle.WGM -> 600,
-    PlayerTitle.IM -> 400,
-    PlayerTitle.WIM -> 400,
-    PlayerTitle.FM -> 250,
-    PlayerTitle.WFM -> 250,
-    PlayerTitle.NM -> 150,
-    PlayerTitle.CM -> 150,
-    PlayerTitle.WCM -> 150,
-    PlayerTitle.WNM -> 150
-  )
+  private[tv] val titleScores: Map[AccountTitle, Int] = Map(
+    "IGM" -> 600,
+    "IFM" -> 250,
+    "GM" -> 600,
+    "WGM" -> 600,
+    "IM" -> 400,
+    "WIM" -> 400,
+    "FM" -> 250,
+    "WFM" -> 250,
+    "NM" -> 150,
+    "CM" -> 150,
+    "WCM" -> 150,
+    "WNM" -> 150
+  ).map((code, score) => AccountTitle(code) -> score)

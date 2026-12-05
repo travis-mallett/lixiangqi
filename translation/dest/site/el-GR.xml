@@ -338,7 +338,7 @@
   <string name="subject">Θέμα</string>
   <string name="send">Αποστολή</string>
   <string name="incrementInSeconds">Προσαύξηση σε δευτερόλεπτα</string>
-  <string name="freeOnlineChess">Δωρεάν Διαδικτυακό Σκάκι</string>
+  <string name="playXiangqiOnline">Παίξτε σιανγκτσί (κινέζικο σκάκι) δωρεάν online</string>
   <plurals name="nbRated">
     <item quantity="one">%s βαθμολογημένο</item>
     <item quantity="other">%s βαθμολογημένα</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Πρέπει να είστε μέλος της ομάδας %s</string>
   <string name="youAreNotInTeam">Δεν είστε μέλος της ομάδας %s</string>
   <string name="backToGame">Επιστρέψτε στο παιχνίδι</string>
-  <string name="siteDescription">Δωρεάν διαδικτυακό παιχνίδι Σκακιού. Παίξτε Σκάκι τώρα σε καθαρό γραφικό περιβάλλον. Χωρίς εγγραφές, χωρίς διαφημίσεις, χωρίς πρόσθετα. Παίξτε Σκάκι με τον υπολογιστή, με φίλους ή με τυχαίους αντιπάλους.</string>
+  <string name="playXiangqiOnlineDescription">Παίξτε σιανγκτσί με φίλους ή με τον υπολογιστή. Λύστε προβλήματα στο κινέζικο σκάκι, μελετήστε παρτίδες μετρ και αναλύστε θέσεις με το Pikafish.</string>
   <string name="xJoinedTeamY">Ο χρήστης %1$s έγινε μέλος της ομάδα %2$s</string>
   <string name="xCreatedTeamY">Ο %1$s δημιούργησε την ομάδα %2$s</string>
   <string name="startedStreaming">ξεκίνησε να μεταδίδει</string>

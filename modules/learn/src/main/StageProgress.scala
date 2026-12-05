@@ -22,7 +22,7 @@ object StageProgress:
   opaque type Score = Int
   object Score extends OpaqueInt[Score]
 
-  val allStageNames = Set(
+  val xiangqiStageNames = Set(
     "advisor",
     "board-layout",
     "cannon",
@@ -65,10 +65,33 @@ object StageProgress:
     "value"
   )
 
+  val jungleStageNames = Set(
+    "jungle:board",
+    "jungle:movement",
+    "jungle:rivers",
+    "jungle:traps",
+    "jungle:results",
+    "jungle:notation",
+    "jungle:open-entrance",
+    "jungle:remove-guard",
+    "jungle:deflect-guard",
+    "jungle:tactics",
+    "jungle:endgame-races",
+    "jungle:endgame-opposition",
+    "jungle:endgame-defense",
+    "jungle:book-edge-rat",
+    "jungle:book-inside-lion"
+  )
+
+  val allStageNames = xiangqiStageNames ++ jungleStageNames
+
   import play.api.data.Forms.*
   val form = play.api.data.Form:
     mapping(
       "stage" -> stringIn(allStageNames),
-      "level" -> number(min = 1, max = 10),
+      "level" -> number(min = 1, max = 20),
       "score" -> number(min = 0, max = 9000)
     )(Tuple3.apply)(lila.common.extensions.unapply)
+
+  val resetForm = play.api.data.Form:
+    single("course" -> optional(nonEmptyText))

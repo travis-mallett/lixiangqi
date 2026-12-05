@@ -1,6 +1,6 @@
 package lila.mod
 
-import chess.PlayerTitle
+import lila.core.AccountTitle
 
 import lila.common.Bus
 import lila.core.perm.Permission
@@ -135,7 +135,7 @@ final class ModApi(
           mode.yes.so(notifier.notifyKidMode(mod, user)) >>
             logApi.setKidMode(mod, user.id, mode)
 
-  def setTitle(username: UserStr, title: Option[PlayerTitle])(using Me): Funit =
+  def setTitle(username: UserStr, title: Option[AccountTitle])(using Me): Funit =
     withUser(username): user =>
       title match
         case None =>
@@ -144,7 +144,7 @@ final class ModApi(
             _ <- logApi.removeTitle(user.id)
           yield lightUserApi.invalidate(user.id)
         case Some(t) =>
-          PlayerTitle.names.get(t).so { tFull =>
+          AccountTitle.names.get(t).so { tFull =>
             for
               _ <- userRepo.setTitle(user.id, t)
               _ <- logApi.setTitle(user.id, s"$t ($tFull)")

@@ -17,6 +17,7 @@ case class UnFollow(u1: UserId, u2: UserId)
 abstract class RelationApi(val coll: reactivemongo.api.bson.collection.BSONCollection):
   def fetchRelation(u1: UserId, u2: UserId): Fu[Option[Relation]]
   def fetchRelations(u1: UserId, u2: UserId): Fu[Relations]
+  def fetchRelations(user: UserId, peers: List[UserId]): Fu[Map[UserId, Relations]]
   def fetchFriends(userId: UserId): Fu[Set[UserId]]
   def fetchAreFriends(u1: UserId, u2: UserId): Fu[Boolean]
   def fetchFollows(u1: UserId, u2: UserId): Fu[Boolean]

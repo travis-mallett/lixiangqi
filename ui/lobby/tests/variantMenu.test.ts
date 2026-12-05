@@ -6,7 +6,7 @@ import type LobbyController from '../src/ctrl';
 
 document.documentElement.lang = 'en';
 const { default: variantMenu } = await import('../src/view/variantMenu');
-for (const variant of ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms'] as const) {
+for (const variant of ['jieqi', 'banqi', 'minixiangqi'] as const) {
   test(`${variant} menu shows live per-mode populations, including zero, without the extra divider`, () => {
     const counts: Record<string, number> = {
       [`${variant}-rated`]: 12,
@@ -16,6 +16,7 @@ for (const variant of ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms
     const ctrl = {
       variantPool: () => ({ id: 'rated', lim: 10 }),
       isPoolSeeking: () => false,
+      hasPoolSeeking: () => false,
       hasOngoingRealTimeGame: () => false,
       opts: {},
       poolCount: (id: string) => counts[id] ?? 0,
@@ -30,6 +31,10 @@ for (const variant of ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms
         .filter(node => node.sel === 'span.lobby__occupancy.text')
         .map(node => (node.children?.[0] as VNode)?.text);
     assert.deepEqual(populations(), ['12', '3', '0']);
+    assert.equal(
+      render().some(node => String(node.data?.attrs?.href).includes('/@/')),
+      false,
+    );
     counts[`${variant}-friend`] = 2;
     assert.deepEqual(populations(), ['12', '3', '2']);
     assert.equal(
@@ -38,7 +43,7 @@ for (const variant of ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms
     );
   });
 
-  test(`rated ${variant} closes the menu before entering the shared play room without joining a queue`, () => {
+  test(`rated ${variant} closes the menu before posting directly to the lobby`, () => {
     const pool = { id: `${variant}-v1-ranked-10+0-m60-30x3`, lim: 10 };
     let afterClose: (() => void) | undefined;
     let openedPool: unknown;
@@ -47,7 +52,9 @@ for (const variant of ['jieqi', 'banqi', 'minixiangqi', 'manchu', 'threeKingdoms
       hasOngoingRealTimeGame: () => false,
       opts: {},
       poolCount: () => 0,
-      openHomepagePool: (selected: unknown) => {
+      isPoolSeeking: () => false,
+      hasPoolSeeking: () => false,
+      toggleRatedOffer: (selected: unknown) => {
         openedPool = selected;
       },
       clickPool: () => assert.fail('The menu must not join matchmaking directly'),

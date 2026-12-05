@@ -101,7 +101,7 @@ object BSONHandlers:
         seenAt = r.dateO(seenAt),
         kid = KidMode(r.boolD(kid)),
         lang = r.getO[LangTag](lang),
-        title = r.getO[chess.PlayerTitle](title),
+        title = r.getO[lila.core.AccountTitle](title),
         plan = r.getO[Plan](plan) | lila.user.Plan.empty,
         totpSecret = r.getO[TotpSecret](totpSecret),
         flair = r.getO[Flair](flair) match

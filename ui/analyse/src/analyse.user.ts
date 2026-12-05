@@ -1,5 +1,3 @@
-import { wsConnect } from 'lib/socket';
-
 import type { AnalyseOpts } from '@/interfaces';
 
 import makeBoot from './boot';
@@ -16,10 +14,8 @@ export async function initModule({ mode, cfg }: { mode: 'userAnalysis' | 'replay
   else userAnalysis(cfg);
 }
 
-function userAnalysis(cfg: any) {
+function userAnalysis(cfg: AnalyseOpts) {
   cfg.$side = $('.analyse__side').clone();
-  cfg.socketSend = wsConnect(cfg.socketUrl || '/analysis/socket/v5', cfg.socketVersion, {
-    receive: (t: string, d: any) => analyse.socketReceive(t, d),
-  }).send;
-  const analyse = start(cfg);
+  cfg.socketSend = () => {};
+  start(cfg);
 }

@@ -8,7 +8,8 @@ import lila.core.relation.Relations
 
 final class MsgJson(
     lightUserApi: lila.core.user.LightUserApi,
-    isOnline: lila.core.socket.IsOnline
+    isOnline: lila.core.socket.IsOnline,
+    attachments: lila.memo.Attachments
 )(using Executor):
 
   private given lastMsgWrites: OWrites[Msg.Last] = Json.writes
@@ -26,12 +27,38 @@ final class MsgJson(
     threadsJson(threads).map: threads =>
       Json.obj("contacts" -> threads)
 
-  def convo(c: MsgConvo): JsObject =
+  /** Only geometry goes into the message snapshot. Item reads still authorize names and bytes. */
+  def attachmentLayouts(messages: List[Msg]): Fu[Msg => Option[JsObject]] =
+    val handles = messages.iterator.filter(_.deletedAt.isEmpty).flatMap(_.attachments).toSet
+    if handles.isEmpty then fuccess(_ => None)
+    else
+      attachments
+        .publishedInboxItems(handles)
+        .map: items =>
+          val byId = items.filter(_.audience.startsWith("msg/")).map(i => i.id -> i).toMap
+          msg =>
+            val layout = msg.attachments
+              .filter(_ => msg.deletedAt.isEmpty)
+              .flatMap: id =>
+                byId
+                  .get(id)
+                  .filter(i => i.parent.contains(msg.id) && i.owner == msg.user)
+                  .map: i =>
+                    id -> Json.obj("mime" -> i.mime, "width" -> i.width, "height" -> i.height)
+            layout.nonEmpty.option(JsObject(layout))
+
+  def timeline(messages: List[Msg]): Fu[Msg => JsObject] = attachmentLayouts(messages).map: layout =>
+    msg => renderMsg(msg).add("attachmentLayout" -> layout(msg))
+
+  def timelineMsg(msg: Msg): Fu[JsObject] = timeline(List(msg)).map(_(msg))
+
+  def convo(c: MsgConvo): Fu[JsObject] = timeline(c.msgs ++ c.pinned).map: render =>
     Json
       .obj(
         "user" -> renderContact(c.contact),
-        "msgs" -> c.msgs.map(renderMsg),
-        "pinned" -> c.pinned.map(renderMsg),
+        "msgs" -> c.msgs.map(render),
+        "next" -> c.next.map(_.json),
+        "pinned" -> c.pinned.map(render),
         "relations" -> c.relations,
         "postable" -> c.postable
       )
@@ -86,12 +113,7 @@ final class MsgJson(
   private def renderThread(t: MsgThread.WithContact)(using me: Option[Me]) =
     Json.obj(
       "user" -> renderContact(t.contact),
-      "lastMsg" -> me.fold(t.thread.lastMsg): me =>
-        t.thread.preview.getOrElse(
-          me.userId.value,
-          if t.thread.maskFor.contains(me) then t.thread.maskWith.getOrElse(t.thread.lastMsg)
-          else t.thread.lastMsg
-        )
+      "lastMsg" -> me.fold(t.thread.lastMsg)(m => t.thread.visibleLast(m.userId))
     )
 
   private def renderContact(user: LightUser): JsObject =

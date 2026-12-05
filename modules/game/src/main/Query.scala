@@ -102,13 +102,11 @@ object Query:
   def win(u: UserId) = user(u) ++ $doc(F.winnerId -> u)
 
   def loss(u: UserId) =
-    user(u) ++ $doc(
-      F.status.$in(Status.finishedWithWinner.map(_.id)),
-      F.winnerId -> $doc(
-        "$exists" -> true,
-        "$ne" -> u
+    user(u) ++ $doc(F.status.$in(Status.finishedWithWinner.map(_.id))) ++
+      $or(
+        $doc(s"${F.playerUids}.0" -> u, F.winnerColor -> false),
+        $doc(s"${F.playerUids}.1" -> u, F.winnerColor -> true)
       )
-    )
 
   def opponents(u1: User, u2: User) =
     $doc(F.playerUids.$all(List(u1, u2).sortBy(_.count.game).map(_.id)))

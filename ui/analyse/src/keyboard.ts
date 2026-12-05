@@ -1,8 +1,8 @@
 import type { VNode } from 'snabbdom';
 
 import { pubsub } from 'lib/pubsub';
+import { path as treePath } from 'lib/tree/tree';
 import { snabDialog } from 'lib/view';
-import * as xhr from 'lib/xhr';
 
 import type AnalyseCtrl from './ctrl';
 
@@ -89,6 +89,17 @@ export const bind = (ctrl: AnalyseCtrl) => {
       ctrl.redraw();
     });
 
+  for (let i = 1; i <= 9; i++) {
+    kbd.bind(String(i), () => {
+      if (ctrl.retro?.preventGoingToNextMove()) return;
+      const child = ctrl.visibleChildren()[i - 1];
+      if (child) {
+        ctrl.userJumpIfCan(treePath.append(ctrl.path, child.id));
+        ctrl.redraw();
+      }
+    });
+  }
+
   //First explorer move
   kbd.bind('shift+space', () => {
     const move = document
@@ -98,10 +109,50 @@ export const bind = (ctrl: AnalyseCtrl) => {
   });
 };
 
+export function renderKeyboardHelpHtml(isStudy: boolean): string {
+  const row = (keys: string, desc: string) => `<tr><td class="keys">${keys}</td><td>${desc}</td></tr>`;
+  const studyRows = isStudy
+    ? [
+        row('<kbd>p</kbd> / <kbd>n</kbd>', `${i18n.study.prevChapter} / ${i18n.study.nextChapter}`),
+        row('<kbd>d</kbd>', i18n.study.commentThisPosition),
+        row('<kbd>g</kbd>', i18n.study.annotateWithGlyphs),
+        row('<kbd>shift</kbd> + <kbd>s</kbd>', i18n.site.search),
+        row('<kbd>shift</kbd> + <kbd>e</kbd>', i18n.study.editChapter),
+        row('<kbd>shift</kbd> + <kbd>n</kbd>', i18n.study.newChapter),
+      ].join('')
+    : '';
+
+  return $html`
+    <div class="keyboard-help__content">
+      <h2>${i18n.site.keyboardShortcuts}</h2>
+      <table>
+        <tbody>
+          ${row('<kbd>←</kbd> / <kbd>→</kbd> (<kbd>k</kbd> / <kbd>j</kbd>)', `${i18n.site.previousMove} / ${i18n.site.nextMove}`)}
+          ${row('<kbd>↑</kbd> / <kbd>↓</kbd>', `${i18n.site.firstPosition} / ${i18n.site.lastPosition}`)}
+          ${row('<kbd>shift</kbd> + <kbd>←</kbd> / <kbd>→</kbd>', `${i18n.site.keyPreviousBranch} / ${i18n.site.keyNextBranch}`)}
+          ${row('<kbd>1</kbd>–<kbd>9</kbd>', `${i18n.site.nextMove} / ${i18n.site.keyEnterOrExitVariation}`)}
+          ${row('<kbd>shift</kbd>', i18n.site.keyCycleSelectedVariation)}
+          ${row('<kbd>f</kbd>', i18n.site.flipBoard)}
+          ${row('<kbd>l</kbd>', i18n.site.toggleLocalAnalysis)}
+          ${row('<kbd>space</kbd>', i18n.site.seeBestMove)}
+          ${row('<kbd>e</kbd>', i18n.site.openingExplorerAndTablebase)}
+          ${row('<kbd>a</kbd>', i18n.preferences.showBestMoveArrows)}
+          ${row('<kbd>v</kbd>', i18n.preferences.showVariationArrows)}
+          ${row('<kbd>x</kbd>', i18n.site.showThreat)}
+          ${row('<kbd>z</kbd>', i18n.preferences.showServerAnalysis)}
+          ${row('<kbd>shift</kbd> + <kbd>i</kbd>', i18n.preferences.inlineNotation)}
+          ${row('<kbd>h</kbd>', i18n.site.menu)}
+          ${row('<kbd>?</kbd>', i18n.site.keyboardShortcuts)}
+          ${studyRows}
+        </tbody>
+      </table>
+    </div>`;
+}
+
 export const view = (ctrl: AnalyseCtrl): VNode =>
   snabDialog({
     class: 'help.keyboard-help',
-    htmlUrl: xhr.url('/analysis/help', { study: !!ctrl.study }),
+    htmlText: renderKeyboardHelpHtml(!!ctrl.study),
     modal: true,
     easyClose: 'clickOutside',
     onClose() {

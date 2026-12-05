@@ -22,6 +22,8 @@ trait GameHelper:
         s"$speedName (${clock.show} · ${shortMoveTimeLimitName(limit)})"
     val variant = if g.isJieqi then trans.site.jieqi.txt()
     else if g.nativeVariant == lila.xiangqi.GameVariant.Banqi then trans.site.banqi.txt()
+    else if g.nativeVariant == lila.xiangqi.GameVariant.Janggi then trans.site.janggi.txt()
+    else if g.nativeVariant == lila.xiangqi.GameVariant.Jungle then trans.site.jungleChess.txt()
     else if g.nativeVariant == lila.xiangqi.GameVariant.Manchu then trans.site.manchu.txt()
     else if g.nativeVariant == lila.xiangqi.GameVariant.MiniXiangqi then trans.site.miniXiangqi.txt()
     else "Xiangqi"
@@ -60,7 +62,7 @@ trait GameHelper:
       user: Option[LightUser],
       withRating: Boolean = true,
       withTitle: Boolean = true,
-      banqi: Boolean = false
+      variant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi
   )(using Translate): Frag =
     player.aiLevel.fold[Frag](
       user
@@ -74,7 +76,7 @@ trait GameHelper:
             )
           )
     ): level =>
-      frag(aiName(level, banqi))
+      frag(aiName(level, variant))
 
   def playerText(pov: Pov, withRating: Boolean = false): String =
     namer.playerTextBlocking(pov, withRating)(using lightUserSync)
@@ -94,7 +96,7 @@ trait GameHelper:
       withBerserk: Boolean = false,
       mod: Boolean = false,
       link: Boolean = true,
-      banqi: Boolean = false
+      variant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi
   )(using ctx: Context): Frag =
     val statusIcon = (withBerserk && player.berserk).option(berserkIconSpan)
     player.userId.flatMap(lightUserSync) match
@@ -102,7 +104,7 @@ trait GameHelper:
         val klass = cssClass.so(" " + _)
         span(cls := s"user-link$klass")(
           (player.aiLevel, player.name) match
-            case (Some(level), _) => aiNameFrag(level, banqi)
+            case (Some(level), _) => aiNameFrag(level, variant)
             case (_, Some(name)) => name
             case _ => trans.site.anonymous()
           ,
@@ -141,23 +143,24 @@ trait GameHelper:
   def gameLink(
       game: Game,
       color: Color,
-      ownerLink: Boolean = false,
-      tv: Boolean = false
+      ownerLink: Boolean = false
   )(using ctx: Context): String = {
     val owner = ownerLink.so(ctx.me.flatMap(game.player))
-    if tv then routes.Tv.index
-    else
-      owner.fold(routes.Round.watcher(game.id, color)): o =>
-        routes.Round.player(game.fullIdOf(o.color))
+    owner.fold(routes.Round.watcher(game.id, color)): o =>
+      routes.Round.player(game.fullIdOf(o.color))
   }.toString
 
   def gameLink(pov: Pov)(using Context): String = gameLink(pov.game, pov.color)
 
-  def aiName(level: Int, banqi: Boolean = false)(using Translate): String =
-    trans.site.aiNameLevelAiLevel.txt(AiLevel.engineName(banqi), level)
+  def aiName(level: Int, variant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi)(using
+      Translate
+  ): String =
+    trans.site.aiNameLevelAiLevel.txt(AiLevel.engineName(variant), level)
 
-  def aiNameFrag(level: Int, banqi: Boolean = false)(using Translate) =
-    raw(aiName(level, banqi).replace(" ", "&nbsp;"))
+  def aiNameFrag(level: Int, variant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi)(using
+      Translate
+  ) =
+    raw(aiName(level, variant).replace(" ", "&nbsp;"))
 
   def nativeVariantLink(
       game: Game,
@@ -177,6 +180,10 @@ trait GameHelper:
         a(cls := "variant-link", href := s"${routes.Lobby.home}?variant=jieqi")(trans.site.jieqi())
       case lila.xiangqi.GameVariant.Banqi =>
         a(cls := "variant-link", href := s"${routes.Lobby.home}?variant=banqi")(trans.site.banqi())
+      case lila.xiangqi.GameVariant.Janggi =>
+        a(cls := "variant-link", href := "/variants#janggi")(trans.site.janggi())
+      case lila.xiangqi.GameVariant.Jungle =>
+        a(cls := "variant-link", href := "/variants#jungle")(trans.site.jungleChess())
       case lila.xiangqi.GameVariant.Manchu =>
         a(cls := "variant-link", href := s"${routes.Lobby.home}?variant=manchu")(trans.site.manchu())
       case lila.xiangqi.GameVariant.MiniXiangqi =>

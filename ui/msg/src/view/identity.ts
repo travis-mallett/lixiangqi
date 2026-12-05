@@ -1,6 +1,6 @@
 import { attributesModule, classModule, h, init, type VNode } from 'snabbdom';
 
-import { userLink } from 'lib/view/userLink';
+import { userLink, userTitle } from 'lib/view/userLink';
 import { json } from 'lib/xhr';
 
 type Player = LightUserNoId & { group?: boolean };
@@ -65,7 +65,9 @@ export function playerElement(user: Player | string, alias?: string): HTMLElemen
       if (p.patronColor) wing.style.color = 'var(--c-patron-' + p.patronColor + ')';
       el.append(wing);
     }
-    el.append([p.title, alias ?? profile?.username ?? supplied.name].filter(Boolean).join(' '));
+    const title = userTitle(p);
+    if (title) patchProfileLink(el.appendChild(document.createElement('span')), title);
+    el.append(alias ?? profile?.username ?? supplied.name);
     const rank = profile?.perfs?.xiangqi?.rank;
     if (rank) el.append(' (' + rank + ')');
     const image = (cls: string, src: string) => {

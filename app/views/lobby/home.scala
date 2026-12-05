@@ -3,6 +3,7 @@ package views.lobby
 import play.api.libs.json.{ JsObject, Json }
 
 import lila.app.UiEnv.{ *, given }
+import lila.app.mashup.Preload
 import lila.app.mashup.Preload.Homepage
 
 object home:
@@ -11,6 +12,7 @@ object home:
     val path = lila.core.msg.GlobalRoom.path
     st.section(
       cls := "lobby__global-chat lobby__rail-card",
+      attr("data-nosnippet").empty,
       aria.label := trans.inbox.globalChat.txt()
     )(
       h2(cls := "lobby__rail-title")(
@@ -20,7 +22,11 @@ object home:
           iconTag(Icon.ExternalArrow)
         )
       ),
-      div(cls := "lobby__global-chat__room", attr("data-auth") := ctx.isAuth.toString),
+      div(
+        cls := "lobby__global-chat__room",
+        attr("data-auth") := ctx.isAuth.toString,
+        attr("data-error") := trans.inbox.error.txt()
+      ),
       ctx.isAnon.option(
         a(cls := "lobby__global-chat__signin", href := routes.Auth.login)(trans.site.signIn())
       )
@@ -33,29 +39,8 @@ object home:
       a(cls := "lobby__support-link", href := routes.Plan.index())(
         iconTag(patronIconChar),
         span(cls := "lobby__support-link__text")(
-          strong("Donate"),
-          span("Become a patron")
-        )
-      )
-    def dailyPuzzleCard(daily: lila.puzzle.DailyPuzzle.WithHtml, placement: String) =
-      st.section(
-        cls := s"lobby__daily-puzzle lobby__daily-puzzle--$placement lobby__rail-card",
-        attr("aria-labelledby") := s"daily-puzzle-title-$placement"
-      )(
-        h2(id := s"daily-puzzle-title-$placement", cls := "lobby__rail-title")(
-          iconTag(Icon.Target),
-          trans.puzzle.puzzleOfTheDay()
-        ),
-        a(
-          cls := "lobby__daily-puzzle__link",
-          href := routes.Puzzle.daily,
-          title := trans.puzzle.clickToSolve.txt()
-        )(
-          daily.html,
-          span(cls := "lobby__daily-puzzle__turn")(
-            daily.puzzle.color.fold(trans.site.whitePlays(), trans.site.blackPlays()),
-            " ›"
-          )
+          strong(trans.patron.donate()),
+          span(trans.patron.becomePatron())
         )
       )
     val offerVariants = JsObject:
@@ -64,11 +49,25 @@ object home:
           "name" -> lila.core.i18n.I18nKey(variant.nameKey).txt(),
           "icon" -> variant.symbol
         )
-    Page("")
-      .copy(fullTitle = s"$siteName • ${trans.site.freeOnlineChess.txt()}".some)
-      .i18n(_.inbox)
+    val homeUrl = routeUrl(routes.Lobby.home)
+    val title = trans.site.playXiangqiOnline.txt()
+    Page(title)
+      .preloadImage(assetUrl("images/homepage/rated-landscape.webp"))(helpers)
+      .headAppend(
+        structuredData(
+          Json.obj(
+            "@context" -> "https://schema.org",
+            "@type" -> "WebSite",
+            "name" -> siteName,
+            "alternateName" -> "li象棋",
+            "url" -> homeUrl.value
+          )
+        )
+      )
       .i18n(_.variant)
       .i18n(_.threeKingdoms)
+      .i18n(_.inbox)
+      .i18n(_.challenge)
       .js(
         PageModule(
           "lobby",
@@ -85,25 +84,33 @@ object home:
             .add("playban", playban.map(lila.playban.TempBan.lobbyJson))
         )
       )
+      .js(
+        List((variantTv == lila.xiangqi.GameVariant.ThreeKingdoms).option(esmInit("threeKingdoms.mini")))
+      )
       .css("lobby")
       .graph(
         OpenGraph(
-          image = staticAssetUrl("logo/lichess-tile-wide.png").some,
-          title = "The best free, adless Xiangqi server",
-          url = netBaseUrl.into(Url),
-          description = trans.site.siteDescription.txt()
+          image = staticAssetUrl("logo/lixiangqi-card.png").some,
+          title = title,
+          url = homeUrl,
+          description = trans.site.playXiangqiOnlineDescription.txt()
         )
       )
       .hrefLangs(lila.ui.LangPath("/")):
         main(
+          attr("aria-labelledby") := "lobby-title",
           cls := List(
             "lobby" -> true,
             "lobby-nope" -> (playban.isDefined || currentGame.isDefined || hasUnreadLichessMessage)
           )
         )(
-          st.aside(cls := "lobby__left-rail", attr("aria-label") := "Site activity and support")(
-            st.section(cls := "lobby__site-stats lobby__rail-card", attr("aria-label") := "Site statistics")(
-              div(cls := "lobby__site-counters")
+          h1(id := "lobby-title", cls := "lobby__heading")(title),
+          st.aside(cls := "lobby__left-rail", attr("aria-label") := trans.site.activityAndSupport.txt())(
+            st.section(
+              cls := "lobby__site-stats lobby__rail-card",
+              attr("aria-label") := trans.site.siteStatistics.txt()
+            )(
+              div(cls := "lobby__site-counters", attr("data-nosnippet").empty)
             ),
             st.section(
               cls := "lobby__tv lobby__rail-card",
@@ -112,33 +119,44 @@ object home:
             )(
               h2(id := "lobby-tv-title", cls := "lobby__rail-title")(
                 iconTag(Icon.AnalogTv),
-                a(href := routes.Tv.index)("LiXiangQi TV")
+                a(href := routes.Tv.index)(trans.site.xiangqiTvHome())
               ),
-              div(cls := "lobby__tv__game")(
+              div(cls := "lobby__tv__game", attr("data-nosnippet").empty)(
                 featured.fold[Frag](p(cls := "box__pad", role := "status")(trans.site.noGameFound())): game =>
-                  views.game.mini(Pov.naturalOrientation(game), tv = true, replayFinished = true)
+                  views.game
+                    .mini(Pov.naturalOrientation(game), tvChannel = Some("xiangqi"), replayFinished = true)
               ),
               h3(cls := "lobby__rail-title")(
                 iconTag(lila.ui.VariantIcon(variantTv)),
                 a(href := routes.Tv.onChannel(variantTv.key))(variantTvName)
               ),
-              iframe(
+              div(
                 cls := "lobby__tv__variant",
-                // Keep browser-restored frame history scoped to the randomly selected channel.
-                name := s"lobby-tv-${variantTv.key}",
-                attr("data-theme-embed") := "",
-                attr("data-content-sized") := "",
-                src := s"/tv/${variantTv.key}/frame?uiTheme=${ctx.pref.uiTheme}&boardTheme=${ctx.pref.boardTheme}&pieceSet=${ctx.pref.pieceSet}",
-                title := variantTvName,
-                attr("loading") := "lazy"
+                attr("data-nosnippet").empty,
+                attr("data-stream-url") := s"/tv/${variantTv.key}/feed?bc=1",
+                attr("data-omit-captures") := "true"
+              )(
+                variantTvGame.fold[Frag](p(cls := "box__pad", role := "status")(trans.site.noGameFound())):
+                  case Preload.VariantTvGame.Standard(game) =>
+                    views.game.mini(
+                      Pov.naturalOrientation(game),
+                      tvChannel = Some(variantTv.key),
+                      replayFinished = true
+                    )
+                  case Preload.VariantTvGame.ThreeKingdoms(game) =>
+                    views.threeKingdoms.televisionCard(
+                      lila.threeKingdoms.GamePreview(game.id, game.position, game.seats)
+                    )
               )
             ),
-            puzzle.map(dailyPuzzleCard(_, "left")),
             donateLink
           ),
           div(cls := "lobby__main-rails")(
             div(cls := "lobby__center-rail")(
-              st.section(cls := "lobby__standard", attr("aria-label") := "Standard Xiangqi")(
+              st.section(
+                cls := "lobby__standard",
+                attr("aria-label") := trans.site.standardXiangqiHome.txt()
+              )(
                 views.lobby.preload.table,
                 currentGame
                   .map(bits.currentGameInfo)
@@ -146,30 +164,14 @@ object home:
                   .orElse(playban.map(bits.playbanInfo))
               ),
               variants(),
-              blogPosts.nonEmpty.option(views.ublog.ui.homeCarousel(blogPosts)),
-              ctx.kid.no.option(globalChatCard)
+              blogPosts.nonEmpty.option(views.ublog.ui.homeCarousel(blogPosts))
             ),
-            st.aside(cls := "lobby__right-rail", attr("aria-label") := "Community highlights")(
+            st.aside(cls := "lobby__right-rail", attr("aria-label") := trans.site.communityHighlights.txt())(
               bits.homepageLeaderboard(leaderboard, leaderboardFlags, personal),
-              st.section(cls := "lobby__feed", attr("aria-labelledby") := "lobby-updates-title")(
-                h2(id := "lobby-updates-title", cls := "lobby__feed__title")(
-                  a(href := routes.Feed.index())(
-                    iconTag(Icon.RssFeed),
-                    "Updates"
-                  ),
-                  a(cls := "more", href := routes.Feed.index())(trans.site.more(), " ›")
-                ),
-                views.feed.lobbyUpdates(lastUpdates)
-              ),
-              puzzle.map(dailyPuzzleCard(_, "right"))
+              ctx.kid.no.option(globalChatCard)
             )
           ),
-          st.footer(cls := "lobby__footer", attr("aria-label") := "LiXiangQi links")(
-            a(href := langHref(routes.Puzzle.themes))(trans.puzzle.puzzleThemes()),
-            a(href := langHref(routes.Notation.home))(trans.notation.xiangqiNotation()),
-            a(href := routes.Learn.ancientManuals)(trans.site.ancientXiangqiManuals()),
-            a(href := routes.Learn.specialRules)(trans.site.xiangqiSpecialRules()),
-            a(href := "https://wiki.lixiangqi.com/index.php/Main_Page")(trans.site.xiangqiEncyclopedia()),
+          st.footer(cls := "lobby__footer", attr("aria-label") := trans.site.siteLinks.txt())(
             a(href := "/about")(trans.site.aboutX("LiXiangQi")),
             a(href := routes.Main.faq)(trans.faq.faqAbbreviation()),
             a(href := routes.Cms.tos)(trans.site.termsOfService()),

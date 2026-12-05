@@ -1,8 +1,8 @@
 import { hl, type VNode } from '../../view/snabbdom';
 import { armyOfSeat, banqiInventory, type Army } from '../banqi';
-import { jieqiRoleName } from './reveal';
+import { jieqiRoleName } from '../roleName';
+import { captureEngraving, captureRoles as roles } from './captureEngraving';
 
-const roles = ['general', 'advisor', 'elephant', 'chariot', 'horse', 'cannon', 'soldier'];
 const letters = 'kabrncp';
 
 export function banqiRail(
@@ -34,23 +34,12 @@ export function banqiRail(
             title: label,
             'data-victim': symbol,
             'data-count': count,
+            'data-before-count': count - 1,
           },
         },
         [
-          count
-            ? hl(`piece.${letters[i]}-piece.${army === 'red' ? 'white' : 'black'}`)
-            : hl('img.banqi-rail__engraving', {
-                attrs: {
-                  'aria-hidden': 'true',
-                  alt: '',
-                  src: assetUrl(
-                    'piece/default-wood/rail/' +
-                      (assignment === '-' || army === 'black' ? 'b' : 'r') +
-                      letters[i].toUpperCase() +
-                      '.svg',
-                  ),
-                },
-              }),
+          captureEngraving(letters[i], assignment === '-' ? 'black' : army, assetUrl),
+          count > 0 && hl(`piece.${letters[i]}-piece.${army === 'red' ? 'white' : 'black'}`),
           count > 1 && hl('span.banqi-rail__badge', String(count)),
         ],
       );

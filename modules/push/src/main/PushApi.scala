@@ -55,7 +55,7 @@ final private class PushApi(
                       "type" -> "threeKingdomsChallenge",
                       "gameId" -> id.value,
                       "started" -> started.toString,
-                      "url" -> s"https://lixiangqi.org/three-kingdoms/${
+                      "url" -> s"https://lixiangqi.com/three-kingdoms/${
                           if started then "game" else "challenge"
                         }/${id.value}"
                     )
@@ -265,7 +265,7 @@ final private class PushApi(
             "invitedBy" -> invitedBy,
             "studyName" -> studyName.value,
             "studyId" -> studyId.value,
-            "url" -> s"https://lixiangqi.org/study/$studyId"
+            "url" -> s"https://lixiangqi.com/study/$studyId"
           )
         )
     )
@@ -362,7 +362,7 @@ final private class PushApi(
                 "mentionedBy" -> mentionedBy,
                 "topic" -> topicName,
                 "postId" -> postId.value,
-                "url" -> s"https://lixiangqi.org/forum/redirect/post/$postId"
+                "url" -> s"https://lixiangqi.com/forum/redirect/post/$postId"
               )
             )
     )
@@ -377,7 +377,7 @@ final private class PushApi(
         payload = payload(
           "type" -> "streamStart",
           "streamerId" -> streamerId.value,
-          "url" -> s"https://lixiangqi.org/streamer/$streamerId/redirect"
+          "url" -> s"https://lixiangqi.com/streamer/$streamerId/redirect"
         ),
         mobileCompatible = None
       )

@@ -4,6 +4,45 @@ import { JSDOM } from 'jsdom';
 // Read-only checks against a running preview or deployed release.
 test.skip(process.env.DISCOVERABILITY_TEST !== '1', 'Set DISCOVERABILITY_TEST=1');
 
+test('homepage identifies the game in its title, visible heading and website data', async ({ request }) => {
+  for (const path of ['/', '/en', '/de', '/es', '/fr', '/zh', '/vi']) {
+    const response = await request.get(path, { headers: { 'Accept-Language': 'en-US' }, maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    const html = await response.text();
+    const document = new JSDOM(html).window.document;
+    const heading = document.querySelector('main h1')!.textContent.trim();
+    expect(heading.length).toBeGreaterThan(3);
+    expect(document.title).toContain(heading);
+    const description = document.querySelector('meta[name="description"]')!.getAttribute('content');
+    expect(description).toMatch(/Pikafish|皮卡鱼|皮卡魚/);
+    if (path === '/' || path === '/en') {
+      expect(heading).toMatch(/xiangqi.*chinese chess/i);
+      expect(description).toMatch(/chinese chess/i);
+    }
+    if (['/de', '/fr', '/es'].includes(path)) expect(heading).toMatch(/xiangqi/i);
+    const endHead = html.toLowerCase().indexOf('</head>');
+    expect(endHead).toBeGreaterThan(0);
+    expect(html.slice(0, endHead)).toContain('application/ld+json');
+    const data = JSON.parse(document.head.querySelector('script[type="application/ld+json"]')!.textContent);
+    expect(data['@type']).toBe('WebSite');
+    expect(data.name).toBe(document.querySelector('meta[property="og:site_name"]')?.getAttribute('content'));
+    expect(data.url).toBe(new URL('/', response.url()).href);
+    expect(document.querySelector('#topnav a[href="/learn"]')).not.toBeNull();
+  }
+});
+
+test('courses have a heading and overview before JavaScript runs', async ({ request }) => {
+  for (const path of ['/learn', '/learn/jungle']) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    const document = new JSDOM(await response.text()).window.document;
+    expect(document.querySelector('#learn-app h1')?.textContent.trim()).toBeTruthy();
+    expect(document.querySelector('#learn-app p')?.textContent).toBe(
+      document.querySelector('meta[name="description"]')?.getAttribute('content'),
+    );
+  }
+});
+
 for (const language of ['en', 'zh', 'vi']) {
   test(`${language} URLs retain their language with conflicting browser preferences`, async ({ request }) => {
     const response = await request.get(`/${language}`, {
@@ -19,6 +58,10 @@ for (const language of ['en', 'zh', 'vi']) {
     const canonicals = document.querySelectorAll('link[rel="canonical"]');
     expect(canonicals.length).toBe(1);
     expect(new URL(canonicals[0].getAttribute('href')).pathname).toBe(`/${language}`);
+    expect(response.headers().link ?? '').not.toContain('rel="canonical"');
+    expect(new URL(document.querySelector('meta[property="og:url"]')!.getAttribute('content')).pathname).toBe(
+      `/${language}`,
+    );
     for (const [tag, path] of [
       ['en', '/en'],
       ['zh-Hans', '/zh'],
@@ -42,20 +85,71 @@ for (const language of ['en', 'zh', 'vi']) {
   });
 }
 
-test('nested language pages have self-canonicals', async ({ request }) => {
-  for (const path of ['/learn', '/en/learn', '/zh/learn', '/vi/learn', '/analysis', '/variant/jieqi']) {
+test('translated tools, manuals and rules keep their selected language and canonical', async ({
+  request,
+}) => {
+  for (const path of [
+    '/vi/analysis',
+    '/zh/editor',
+    '/vi/games/database',
+    '/vi/variant/banqi',
+    '/zh/learn/special-rules',
+    '/zh/learn/ancient-manuals',
+  ]) {
     const response = await request.get(path, { headers: { 'Accept-Language': 'en-US' }, maxRedirects: 0 });
     expect(response.status()).toBe(200);
     const document = new JSDOM(await response.text()).window.document;
     const links = document.querySelectorAll('link[rel="canonical"]');
     expect(links.length).toBe(1);
     expect(new URL(links[0].getAttribute('href')).pathname).toBe(path);
+    expect(document.documentElement.lang.split('-')[0]).toBe(path.split('/')[1]);
+    if (path.startsWith('/zh/learn/')) expect(document.querySelector('[hreflang="vi"]')).toBeNull();
   }
 });
 
-test('the retired standalone wiki article no longer exists', async ({ request }) => {
+test('untranslated learning content preserves the interface locale and consolidates its English text', async ({
+  request,
+}) => {
+  for (const [path, canonical] of [
+    ['/zh/variant/jieqi', '/variant/jieqi'],
+    ['/vi/variant/jungle', '/en/variant/jungle'],
+    ['/zh/variants', '/variants'],
+    ['/vi/variant/minixiangqi', '/en/variant/minixiangqi'],
+    ['/fr/learn/jungle', '/en/learn/jungle'],
+  ]) {
+    const page = await request.get(path, { maxRedirects: 0 });
+    expect(page.status()).toBe(200);
+    const document = new JSDOM(await page.text()).window.document;
+    expect(document.body.lang.split('-')[0]).toBe(path.split('/')[1]);
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.querySelector('#main-wrap')?.getAttribute('lang')).toBe('en');
+    expect(new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).pathname).toBe(
+      canonical,
+    );
+    expect(document.querySelector('link[hreflang]')).toBeNull();
+  }
+});
+
+test('the existing English course consolidates languages that only change the interface', async ({
+  request,
+}) => {
+  for (const path of ['/learn', '/en/learn', '/zh/learn', '/vi/learn']) {
+    const page = await request.get(path);
+    expect(page.status()).toBe(200);
+    const document = new JSDOM(await page.text()).window.document;
+    expect(new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).pathname).toBe(
+      '/learn',
+    );
+    expect(document.querySelector('link[hreflang]')).toBeNull();
+  }
+});
+
+test('the retired standalone wiki article points directly to its published replacement', async ({
+  request,
+}) => {
   const response = await request.get('/wiki/elbow-horse', { maxRedirects: 0 });
-  expect(response.status()).toBe(404);
+  expect(response.status()).toBe(301);
+  expect(response.headers().location).toBe('https://wiki.lixiangqi.com/index.php/Elbow_horse');
 });
 
 test('account settings still require authentication', async ({ request }) => {
@@ -73,37 +167,110 @@ test('privacy route and its CMS alias reach the existing policy', async ({ reque
     '/privacy',
   );
   const alias = await request.get('/page/privacy', { maxRedirects: 0 });
-  expect([301, 302, 303, 308]).toContain(alias.status());
+  expect(alias.status()).toBe(301);
   expect(alias.headers().location).toBe('/privacy');
   expect((await request.get('/privacy/traffic')).status()).toBe(200);
 });
 
-test('blog alternate links are escaped, reciprocal and have exactly one language prefix', async ({
+test('the FAQ publishes its answered questions and a single canonical URL', async ({ request }) => {
+  const response = await request.get('/faq', { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  const document = new JSDOM(await response.text()).window.document;
+  const links = document.querySelectorAll('link[rel="canonical"]');
+  expect(links.length).toBe(1);
+  expect(links[0].getAttribute('href')).toBe(response.url());
+  expect(document.querySelectorAll('.faq details.question summary').length).toBeGreaterThan(1);
+  expect(document.querySelector('.faq details.question .answer')?.textContent.trim()).toBeTruthy();
+});
+
+test('filtering community posts by language keeps a separate canonical and the selected navigation locale', async ({
   request,
 }) => {
   for (const language of ['de', 'zh', 'vi']) {
-    const path = `/${language}/blog/community?filter=best&page=2`;
+    const path = `/${language}/blog/community?filter=best`;
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(200);
     const html = await response.text();
     const document = new JSDOM(html).window.document;
-    expect(new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).pathname).toBe(
-      `/${language}/blog/community`,
-    );
-    const links = [...document.querySelectorAll('link[hreflang]')];
-    expect(links.length).toBeGreaterThan(3);
-    for (const link of links) {
-      const url = new URL(link.getAttribute('href'));
-      expect(url.pathname).toMatch(/^\/(?:[a-z]{2,3}\/)?blog\/community$/);
-      expect(url.searchParams.get('filter')).toBe('best');
-      expect(url.searchParams.get('page')).toBe('2');
+    if (document.querySelector('.ublog-index__posts--empty')) {
+      expect(document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain('noindex');
+      expect(document.querySelector('a.pager-next, .pager a')).toBeNull();
+    } else {
+      const canonical = new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href'));
+      expect(canonical.pathname + canonical.search).toBe(path);
     }
-    expect(html).toContain('filter=best&amp;page=2');
-    expect(document.querySelector('#topnav a[href="/variant"]')).not.toBeNull();
-    expect(
-      [...document.querySelectorAll('#topnav a[href$="/variant"]')].map(link => link.getAttribute('href')),
-    ).toEqual(['/variant']);
+    expect(document.querySelector('link[hreflang]')).toBeNull();
+    expect(document.querySelector(`#topnav a[href="/${language}/variants"]`)).not.toBeNull();
   }
+});
+
+test('the official blog only links forward when the next page has a published post', async ({ request }) => {
+  const page = await request.get('/blog/official');
+  expect(page.status()).toBe(200);
+  const document = new JSDOM(await page.text()).window.document;
+  if (document.querySelectorAll('.ublog-post-card').length < 24) {
+    expect(document.querySelector('a[href*="/blog/official?page=2"]')).toBeNull();
+    expect((await request.get('/blog/official?page=2')).status()).toBe(404);
+  }
+});
+
+test('Chinese and Vietnamese tournament snippets describe xiangqi', async ({ request }) => {
+  for (const [path, locale, correct, obsolete] of [
+    ['/zh/tournament', 'zh-CN', '象棋', '国际象棋'],
+    ['/tournament', 'zh-TW', '象棋', '西洋棋'],
+    ['/vi/tournament', 'vi-VN', 'cờ tướng', 'cờ vua'],
+  ]) {
+    const page = await request.get(path, { headers: { 'Accept-Language': locale } });
+    expect(page.status()).toBe(200);
+    const document = new JSDOM(await page.text()).window.document;
+    for (const selector of ['meta[property="og:title"]', 'meta[name="description"]']) {
+      const text = document.querySelector(selector)?.getAttribute('content');
+      expect(text).toContain(correct);
+      expect(text).not.toContain(obsolete);
+    }
+  }
+});
+
+test('tracking values collapse to the landing page while study pages retain meaningful state', async ({
+  request,
+}) => {
+  for (const [path, target] of [
+    ['/about?utm_source=partner-site&fbclid=abc', '/about'],
+    ['/zh/study?variant=banqi&utm_source=test', '/zh/study?variant=banqi'],
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    const document = new JSDOM(await response.text()).window.document;
+    const canonical = new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href'));
+    expect(canonical.pathname + canonical.search).toBe(target);
+  }
+});
+
+test('public study pages link only to real results and preserve the language and variant', async ({
+  request,
+}) => {
+  const base = '/zh/study?variant=banqi';
+  const page = await request.get(base);
+  const document = new JSDOM(await page.text()).window.document;
+  const next = document.querySelector('.studies .pager a[rel="next"]')?.getAttribute('href');
+  if (next) {
+    const nextUrl = new URL(next, page.url());
+    expect(nextUrl.pathname).toBe('/zh/study');
+    expect(nextUrl.searchParams.get('page')).toBe('2');
+    expect(nextUrl.searchParams.get('variant')).toBe('banqi');
+  }
+  const second = await request.get('/zh/study?page=2&variant=banqi');
+  expect(second.status()).toBe(next ? 200 : 404);
+  if (next) {
+    const secondDoc = new JSDOM(await second.text()).window.document;
+    expect(secondDoc.querySelectorAll('.studies .study.paginated').length).toBeGreaterThan(0);
+    const canonical = new URL(secondDoc.querySelector('link[rel="canonical"]')!.getAttribute('href'));
+    expect(canonical.pathname + canonical.search).toBe('/zh/study?page=2&variant=banqi');
+    if (!secondDoc.querySelector('.studies .pager a[rel="next"]')) {
+      expect((await request.get('/zh/study?page=3&variant=banqi')).status()).toBe(404);
+    }
+  }
+  expect((await request.get('/study?page=41')).status()).toBe(404);
 });
 
 test('manifest identifies LiXiangQi and does not advertise another app', async ({ request }) => {
@@ -142,11 +309,12 @@ test('main tools expose localized, distinct metadata and useful HTML before Java
 });
 
 test('sitemap lists successful canonical pages and keeps intentional exclusions out', async ({ request }) => {
-  test.setTimeout(120_000);
   const response = await request.get('/sitemap.xml');
   expect(response.status()).toBe(200);
   const xml = new JSDOM(await response.text(), { contentType: 'application/xml' }).window.document;
-  const urls = [...xml.querySelectorAll('url > loc')].map(node => new URL(node.textContent));
+  const nodes = [...xml.querySelectorAll('url > loc')];
+  const urls = nodes.map(node => new URL(node.textContent));
+  test.setTimeout(60_000 + urls.length * 2_000);
   expect(new Set(urls.map(url => url.href)).size).toBe(urls.length);
   const paths = urls.map(url => url.pathname);
   for (const path of [
@@ -154,21 +322,55 @@ test('sitemap lists successful canonical pages and keeps intentional exclusions 
     '/editor',
     '/games/database',
     '/privacy',
+    '/faq',
     '/learn/special-rules',
     '/zh/training/themes',
+    '/learn',
+    '/tournament',
+    '/variants',
+    '/zh/variant/jungle',
+    '/study',
   ])
     expect(paths).toContain(path);
-  for (const path of ['/learn', '/login', '/signup', '/streak', '/storm', '/racer', '/swiss', '/simul'])
+  expect(paths.includes('/blog/official')).toBe(paths.some(path => path.startsWith('/@/')));
+  for (const path of [
+    '/variant',
+    '/vi/variants',
+    '/zh/variant/threeKingdoms',
+    '/en/variant/janggi',
+    '/vi/variant/jungle',
+    '/zh/learn',
+    '/login',
+    '/signup',
+    '/streak',
+    '/storm',
+    '/racer',
+    '/swiss',
+    '/simul',
+  ])
     expect(paths).not.toContain(path);
-  for (const url of urls) {
+  for (const [i, url] of urls.entries()) {
     const page = await request.get(url.href, { maxRedirects: 0 });
     expect(page.status(), url.href).toBe(200);
-    const document = new JSDOM(await page.text()).window.document;
+    expect(page.headers()['x-robots-tag'] ?? '', url.href).not.toMatch(/noindex|none/i);
+    const window = new JSDOM(await page.text()).window;
+    const document = window.document;
     const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
     expect(canonical, url.href).toBe(url.href);
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '').not.toContain(
       'noindex',
     );
+    for (const alternate of nodes[i].parentElement!.getElementsByTagNameNS(
+      'http://www.w3.org/1999/xhtml',
+      'link',
+    )) {
+      const locale = alternate.getAttribute('hreflang');
+      expect(document.querySelector(`link[hreflang="${locale}"]`)?.getAttribute('href'), url.href).toBe(
+        alternate.getAttribute('href'),
+      );
+    }
+    window.close();
+    await page.dispose();
   }
 });
 
@@ -184,7 +386,7 @@ test('different published puzzle themes remain distinct in rendered search conte
     );
     const description = document.querySelector('meta[name="description"]')!.getAttribute('content')!;
     expect(document.body.textContent).toContain(description);
-    expect(document.querySelector(`.tool-intro a[href$="#${theme}"]`)).not.toBeNull();
+    expect(document.querySelector(`.puzzle__side__theme h1 a[href$="#${theme}"]`)).not.toBeNull();
     results.push({ title: document.title, description });
   }
   expect(results[0].title).not.toBe(results[1].title);
@@ -203,5 +405,58 @@ test('ignored directory parameters do not become canonical URLs', async ({ reque
     const canonical = new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href'));
     expect(canonical.pathname).toBe('/players');
     expect(canonical.searchParams.toString()).toBe(expected);
+  }
+});
+
+test('syndication feeds remain readable but are excluded from web search', async ({ request }) => {
+  for (const path of ['/feed.atom', '/blog/official.atom', '/blog/community.atom?lang=ru']) {
+    const feed = await request.get(path);
+    expect(feed.status(), path).toBe(200);
+    expect(feed.headers()['content-type']).toContain('application/atom+xml');
+    expect(feed.headers()['x-robots-tag']).toContain('noindex');
+    const xml = new JSDOM(await feed.text(), { contentType: 'application/xml' }).window.document;
+    expect(xml.documentElement.localName).toBe('feed');
+  }
+});
+
+test('the catalogue returns a real 404 for missing records', async ({ request }) => {
+  for (const kind of ['event', 'player']) {
+    const path = `/games/database/${kind}?${kind}=Missing-Xiangqi-Catalog-Record-0000000`;
+    expect((await request.get(path, { maxRedirects: 0 })).status(), kind).toBe(404);
+  }
+});
+
+test('iframe viewers opt into indexing in their host page only', async ({ request }) => {
+  for (const path of ['/embed/xiangqi', '/embed/analysis?color=black', '/tv/frame']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    const document = new JSDOM(await response.text()).window.document;
+    const directives = document.querySelector('meta[name="robots"]')?.getAttribute('content')?.split(/,\s*/);
+    expect(directives, path).toEqual(['noindex', 'indexifembedded']);
+  }
+});
+
+test('the homepage preloads the exact rated image and serves typed image and font assets', async ({
+  request,
+}) => {
+  const home = await request.get('/');
+  const document = new JSDOM(await home.text(), { url: home.url() }).window.document;
+  const hero = document.querySelector<HTMLLinkElement>('link[rel=preload][as=image][fetchpriority=high]');
+  expect(hero?.href).toMatch(/\/rated-landscape(?:\.\w+)?\.webp$/);
+  const css = document.querySelector<HTMLLinkElement>('link[data-css-key=lobby]')!;
+  const stylesheet = await request.get(css.href);
+  const imageUrl = (await stylesheet.text()).match(
+    /url\(["']?([^"'()\s]*\/rated-landscape(?:\.\w+)?\.webp)["']?\)/,
+  )?.[1];
+  expect(imageUrl).toBeTruthy();
+  expect(new URL(imageUrl!, stylesheet.url()).href).toBe(hero!.href);
+  const font = document.querySelector<HTMLLinkElement>('link[rel=preload][as=font]')!;
+  for (const [url, type] of [
+    [hero!.href, 'image/webp'],
+    [font.href, 'font/woff2'],
+  ]) {
+    const asset = await request.head(url);
+    expect(asset.status(), url).toBe(200);
+    expect(asset.headers()['content-type']?.split(';')[0], url).toBe(type);
   }
 });

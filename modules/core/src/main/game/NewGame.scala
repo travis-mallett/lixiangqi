@@ -21,7 +21,7 @@ object RankedGame:
     MoveTimeLimit(90, MoveTimeLimit.FirstPhase(moves = 3, seconds = 30).some)
 
   def matchesClock(track: RankTrackId, clock: Option[Clock.Config], limit: Option[MoveTimeLimit]): Boolean =
-    RankTrackId.variant(track).playerCount == 2 &&
+    RankTrackId.accounts.contains(track) && RankTrackId.variant(track).playerCount == 2 &&
       clock.contains(if track == RankTrackId.xiangqi then xiangqiClock else jieqiClock) &&
       limit.contains(if track == RankTrackId.xiangqi then xiangqiMoveTime else jieqiMoveTime)
 
@@ -47,7 +47,7 @@ object RankedGame:
         correspondenceSource(source) && days.exists(_.value > 0) &&
         clock.isEmpty && moveTimeLimit.isEmpty
       else
-        (source == Source.Pool || source == Source.Friend) && days.isEmpty && matchesClock(
+        (source == Source.Pool || source == Source.Friend || source == Source.Lobby) && days.isEmpty && matchesClock(
           track,
           clock,
           moveTimeLimit
@@ -148,9 +148,21 @@ def newGame(
     xiangqi.variant.playerCount == 2 && xiangqi.variant.supportsRuleset(xiangqi.ruleset),
     s"Invalid rules for ${xiangqi.variant.name}"
   )
+  val prepared =
+    if xiangqi.variant == lila.xiangqi.GameVariant.Janggi && variant == Standard &&
+      xiangqi.moves.isEmpty && lila.xiangqi.JanggiRules.isStartingFormation(xiangqi.initialFen)
+    then
+      val root = if xiangqi.initialFen == lila.xiangqi.JanggiRules.startFen then xiangqi
+      else
+        lila.xiangqi.JanggiRules
+          .game(Xiangqi.Position(lila.xiangqi.JanggiRules.startFen))
+          .fold(sys.error, identity)
+      val setup = root.copy(janggiSetup = Some(Xiangqi.Side.Black))
+      if players.black.isAi then lila.xiangqi.JanggiRules.botFormation(setup, Xiangqi.Side.Black) else setup
+    else xiangqi
   NewGame(
     newSloppy(
-      xiangqi,
+      prepared,
       players,
       source,
       pgnImport,
@@ -191,7 +203,8 @@ private def newSloppy(
     id = IdGenerator.uncheckedGame,
     // Rank snapshots are also presentation metadata, so casual games retain them. Whether a game
     // may mutate a rank is represented exclusively by the authorized rank track below.
-    players = players,
+    players = if lila.xiangqi.VariantPolicy.hasRanks(xiangqi.variant) then players
+    else players.map(_.copy(rank = None)),
     xiangqi = xiangqi,
     clock = clock,
     moveTimeLimit = moveTimeLimit,

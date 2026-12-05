@@ -28,7 +28,7 @@ const expandTeamMessage = (html: string) =>
     );
   });
 
-export function enhance(str: string) {
+export function enhance(str: string, teamSubscription = false) {
   const plain = (s: string) => expandGameIds(expandMentions(escapeHtml(s)));
   let end = 0;
   let html = '';
@@ -36,7 +36,8 @@ export function enhance(str: string) {
     html += plain(str.slice(end, match.index)) + linkReplace(escapeHtml(match.url), escapeHtml(match.text));
     end = match.lastIndex;
   }
-  return expandTeamMessage(html + plain(str.slice(end))).replace(newLineRegex, '<br>');
+  html += plain(str.slice(end));
+  return (teamSubscription ? expandTeamMessage(html) : html).replace(newLineRegex, '<br>');
 }
 
 type Expandable = {
@@ -68,7 +69,7 @@ const notGames = new Set([
 export function expandLpvs(el: HTMLElement) {
   const expandables: Expandable[] = [];
 
-  el.querySelectorAll('.msg-body:not(:has(.msg-board)) > t a:not(.text)').forEach((a: HTMLAnchorElement) => {
+  el.querySelectorAll('.msg-body:not(.has-board) > t a:not(.text)').forEach((a: HTMLAnchorElement) => {
     const link = parseLink(a);
     if (link)
       expandables.push({

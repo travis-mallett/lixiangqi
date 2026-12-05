@@ -111,6 +111,9 @@ final class Mod(
         _ <- env.mod.publicChat.deleteAll(sus)
         _ <- env.forum.delete.allByUser(sus.user)
         _ <- env.msg.api.deleteAllBy(sus.user)
+        _ <- env.msg.groups.removeByAuthor(sus.user.id)
+        _ <- env.msg.globalChat.removeByAuthor(sus.user.id)
+        _ <- env.msg.api.removeMissingAlerts(sus.user.id)
         _ <- env.api.accountTermination.deleteAllGameChats(sus.user)
         _ <- env.mod.logApi.deleteComms(sus)
         _ <- env.memo.picfitApi.deleteByUser(sus.user.id)
@@ -175,7 +178,7 @@ final class Mod(
     )
   }
 
-  protected[controllers] def doSetTitle(userId: UserId, title: Option[chess.PlayerTitle])(using Me) = for
+  protected[controllers] def doSetTitle(userId: UserId, title: Option[lila.core.AccountTitle])(using Me) = for
     _ <- api.setTitle(userId, title)
     _ <- title.so(env.mailer.automaticEmail.onTitleSet(userId, _))
   yield ()

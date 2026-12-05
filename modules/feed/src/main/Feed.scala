@@ -39,8 +39,6 @@ object Feed:
   private val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
   given BSONDocumentHandler[Update] = Macros.handler
 
-  type GetLastUpdates = () => List[Update]
-
   import scalalib.ThreadLocalRandom
   def makeId = ThreadLocalRandom.nextString(6)
 
@@ -51,7 +49,6 @@ final class FeedApi(coll: Coll, cacheApi: CacheApi, flairApi: FlairApi)(using Ex
   private val max = Max(50)
 
   private object cache:
-    private var mutableLastUpdates: List[Update] = Nil
     val store = cacheApi.unit[List[Update]]("feed.store"):
       _.refreshAfterWrite(1.minute).buildAsyncTimeout(): _ =>
         coll
@@ -59,15 +56,8 @@ final class FeedApi(coll: Coll, cacheApi: CacheApi, flairApi: FlairApi)(using Ex
           .sort($sort.desc("at"))
           .cursor[Update]()
           .list(max.value)
-          .addEffect: ups =>
-            mutableLastUpdates = ups.filter(_.published).take(7)
     def clear() =
       store.underlying.synchronous.invalidateAll()
-      store.get({}) // populate lastUpdate
-    def lastUpdate: Feed.GetLastUpdates = () => mutableLastUpdates
-    store.get({}) // populate lastUpdate
-
-  export cache.lastUpdate
 
   def recentPublished = cache.store.get({}).map(_.filter(_.published))
 

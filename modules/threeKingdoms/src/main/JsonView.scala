@@ -31,9 +31,10 @@ final class JsonView(lightUser: LightUser.GetterSyncFallback):
     "position" -> PositionCodec.write(g.position),
     "eventCount" -> g.events.size,
     "initial" -> PositionCodec.write(g.initial),
-    "rated" -> g.rated,
+    "rated" -> false,
     "source" -> g.source,
     "botHost" -> g.botHost.map(_.value),
+    "botHostFallbackAt" -> g.botHostFallbackAt,
     "createdAt" -> g.createdAt.toEpochMilli,
     "serverTime" -> nowMillis,
     "clock" -> (JsonView.clockConfig(g.clock.config) ++ Json.obj(
@@ -49,7 +50,6 @@ final class JsonView(lightUser: LightUser.GetterSyncFallback):
         "aiLevel" -> seat.aiLevel,
         "guest" -> seat.guest,
         "user" -> seat.userId.map(id => Json.obj("id" -> id.value, "name" -> lightUser(id).name.value)),
-        "rank" -> seat.rank.flatMap(_.publicCode).map(_.value),
         "place" -> g.position.placement(k),
         "eliminated" -> !g.position.active.contains(k)
       )

@@ -1,82 +1,18 @@
-/* circular loader */
-$len1: 33.96;
-$len2: 42.6;
-$len3: 104.31;
-$total_len: $len1 + $len2 + $len3;
-
-@keyframes mask1 {
-  0% {
-    stroke-dashoffset: $total_len;
-  }
-
-  100% {
-    stroke-dashoffset: -$total_len;
-  }
-}
-
-@keyframes mask2 {
-  0% {
-    stroke-dashoffset: $total_len + $len1;
-  }
-
-  100% {
-    stroke-dashoffset: -$total_len + $len1;
-  }
-}
-
-@keyframes mask3 {
-  0% {
-    stroke-dashoffset: $total_len + $len1 + $len2;
-  }
-
-  100% {
-    stroke-dashoffset: -$total_len + $len1 + $len2;
-  }
-}
-
-@keyframes spinner-color {
-  0%,
-  100% {
-    stroke: $c-primary;
-  }
-
-  25% {
-    stroke: $c-error;
-  }
-
-  50% {
-    stroke: $c-secondary;
-  }
-
-  75% {
-    stroke: $c-brag;
-  }
-}
-
 .spinner {
   width: 70px;
   height: 70px;
   margin: auto;
 
-  path {
-    animation: mask1 2.75s cubic-bezier(0.49, 0.67, 0.45, 0.29) infinite;
+  &::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: url('../logo/loading.svg') center / contain no-repeat;
   }
 
-  path:nth-child(2) {
-    animation-name: mask2;
-  }
-
-  path:nth-child(3) {
-    animation-name: mask3;
-  }
-
-  g {
-    animation: spinner-color 11s steps(1) infinite !important;
-    stroke-dasharray: $total_len $total_len;
-  }
-
-  .white & path {
-    stroke: #fff;
+  .white &::before {
+    filter: brightness(0) invert(1);
   }
 }
 

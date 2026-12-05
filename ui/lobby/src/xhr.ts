@@ -1,6 +1,6 @@
 import debounce from 'debounce-promise';
 
-import { json as xhrJson, form, text as xhrText } from 'lib/xhr';
+import { json as xhrJson, form, textRaw } from 'lib/xhr';
 
 import type { NowPlaying, KingdomsPlaying, KingdomOffer, Pool, Seek } from './interfaces';
 
@@ -22,7 +22,17 @@ type NowPlayingRes = {
 
 export const nowPlaying = () => xhrJson<NowPlayingRes>('/account/now-playing');
 
-export const homepageLiveGames = () => xhrText('/lobby/live-games/15');
+const ratedOfferPath = (requestId: string) => `/setup/rated-hook/${site.sri}/${requestId}`;
+
+export const createRatedOffer = (pool: Pool, requestId: string) =>
+  xhrJson<{ hook: { id: string } }>(ratedOfferPath(requestId) + '?poolId=' + encodeURIComponent(pool.id), {
+    method: 'POST',
+  });
+
+export const cancelRatedOffer = (requestId: string) => {
+  // keepalive survives navigation; the server remembers cancellations that arrive before creation.
+  void textRaw(ratedOfferPath(requestId), { method: 'POST', keepalive: true }).catch(() => {});
+};
 
 export const anonPoolSeek = (pool: Pool) =>
   xhrJson('/setup/hook/' + site.sri, {

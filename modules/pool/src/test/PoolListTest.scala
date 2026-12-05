@@ -2,16 +2,9 @@ package lila.pool
 
 class PoolListTest extends munit.FunSuite:
 
-  test("Manchu+ has an independent rated ten-minute room"):
-    val pool = PoolList.manchu
-    assertEquals(pool.id.value, "manchu-v1-ranked-10+0-m60-30x3")
-    assertEquals(pool.gameVariant, lila.xiangqi.GameVariant.Manchu)
-    assertEquals(pool.rankTrack, Some(lila.core.rank.RankTrackId.manchu))
-    assertEquals(pool.clock.limitInMinutes, 10d)
-    assertEquals(pool.clock.incrementSeconds.value, 0)
-    assert(pool.ranked)
-    assert(PoolList.homepage.contains(pool))
-    assertEquals(PoolList.all.count(_.id == pool.id), 1)
+  test("catalogue variants have no automatic rated pools"):
+    assert(PoolList.all.forall(p => lila.xiangqi.VariantPolicy.hasRanks(p.gameVariant)))
+    assert(PoolList.homepage.forall(p => lila.xiangqi.VariantPolicy.hasRanks(p.gameVariant)))
 
   test("Banqi ranked room has the competition clock and its own account"):
     val pool = PoolList.banqi
@@ -46,7 +39,7 @@ class PoolListTest extends munit.FunSuite:
     assertEquals(PoolList.lobby.size, 11)
     assert(PoolList.lobby.exists(pool => pool.clock.show == "15+10"))
     assert(PoolList.lobby.forall(_.moveTimeLimit.isEmpty))
-    assertEquals(PoolList.all, PoolList.lobby ::: PoolList.homepage.filterNot(_ == PoolList.threeKingdoms))
+    assertEquals(PoolList.all, PoolList.lobby ::: PoolList.homepage)
 
   test("only the 15-minute homepage room carries the Xiangqi rank track"):
     val ranked =
@@ -72,21 +65,9 @@ class PoolListTest extends munit.FunSuite:
 
   test("Mini Xiangqi has its own ranked room with the Jieqi time control"):
     val pool = PoolList.minixiangqi
-    assert(!pool.acceptsLobbyHooks)
-    assert(!PoolList.jieqi.acceptsLobbyHooks)
-    assert(PoolList.lobby.forall(_.acceptsLobbyHooks))
     assertEquals(pool.id.value, "minixiangqi-v1-ranked-10+0-m60-30x3")
     assertEquals(pool.gameVariant, lila.xiangqi.GameVariant.MiniXiangqi)
     assertEquals(pool.rankTrack, Some(lila.core.rank.RankTrackId.minixiangqi))
     assertEquals(pool.clock, PoolList.jieqi.clock)
     assertEquals(pool.moveTimeLimit, PoolList.jieqi.moveTimeLimit)
     assertEquals(PoolList.all.count(_.id == pool.id), 1)
-
-  test("Three Kingdoms uses the shared room catalog with three-seat pairing"):
-    val pool = PoolList.threeKingdoms
-    assertEquals(pool.id.value, "threeKingdoms-v1-ranked-15+0-m60")
-    assertEquals(pool.gameVariant, lila.xiangqi.GameVariant.ThreeKingdoms)
-    assertEquals(pool.clock.limitInMinutes, 15d)
-    assertEquals(pool.moveTimeLimit.map(_.seconds), Some(60))
-    assert(PoolList.homepage.contains(pool))
-    assert(!PoolList.all.contains(pool))

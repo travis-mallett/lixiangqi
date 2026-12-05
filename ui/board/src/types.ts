@@ -55,7 +55,7 @@ export interface BoardDefinition<G extends BoardGeometry = BoardGeometry> {
   readonly participants: readonly Participant[];
   readonly roles: Readonly<Record<PieceRole, string>>;
   readonly royalRoles: readonly PieceRole[];
-  readonly coordinates: 'xiangqi' | 'algebraic';
+  readonly coordinates: 'xiangqi' | 'algebraic' | 'janggi';
   readonly coordinateImage?: string;
   /** Piece-facing angle in artwork coordinates, before applying the viewer's rotation. */
   readonly pieceRotation?: (location: Location, piece: VisiblePiece) => number;
@@ -116,7 +116,6 @@ export interface BoardTransition {
   readonly effectTargets?: Partial<Record<BoardEffect, readonly Participant[]>>;
   readonly effectRoutes?: Partial<Record<BoardEffect, readonly (readonly [Participant, Participant])[]>>;
   readonly winners?: readonly Participant[];
-  readonly captureToRail?: { readonly square: Location; readonly symbol: string };
 }
 
 export interface BoardPresentation {
@@ -138,6 +137,7 @@ export interface BoardMark {
 }
 
 export interface BoardServices {
+  readonly jungleSound?: (...names: string[]) => void;
   readonly assetUrl: (path: string) => string;
   readonly sound?: (cue: { move: boolean; effects: readonly BoardEffect[] }) => void;
   readonly reducedMotion?: () => boolean;

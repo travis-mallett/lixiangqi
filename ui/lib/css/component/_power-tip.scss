@@ -27,6 +27,35 @@
   overflow-y: auto;
 }
 
+// Native popovers keep brief explanations available to touch and keyboard users.
+.info-popover {
+  @extend %box-radius-force, %popup-shadow;
+
+  width: min(24rem, calc(100vw - 2rem));
+  margin: auto;
+  border: $border;
+  background: $c-bg-popup;
+
+  @supports (position-area: block-start) {
+    inset: auto;
+    position-area: block-start;
+    position-try: flip-block;
+    margin: 0 0 10px;
+  }
+}
+
+.info-popover-content {
+  padding: 0.85rem 1rem;
+  border: $border;
+  color: $c-font;
+  font-size: 0.9rem;
+  font-weight: normal;
+  line-height: 1.45;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}
+
 .upt {
   &__info {
     @extend %flex-column;

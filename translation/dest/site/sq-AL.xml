@@ -336,7 +336,6 @@
   <string name="subject">Subjekti</string>
   <string name="send">Dërgoje</string>
   <string name="incrementInSeconds">Koha shtesë në sekonda</string>
-  <string name="freeOnlineChess">Shah Falas Në Internet</string>
   <plurals name="nbRated">
     <item quantity="one">%s e vlerësuar</item>
     <item quantity="other">%s të vlerësuara</item>
@@ -423,7 +422,6 @@
   <string name="mustBeInTeam">Duhet të jeni në ekipin %s</string>
   <string name="youAreNotInTeam">S’jeni në ekipin %s</string>
   <string name="backToGame">Mbrapsht te loja</string>
-  <string name="siteDescription">Shërbyes shahu internetor falas. Luani shah përmes një ndërfaqeje të pastër. Pa regjistrim, pa reklama, pa u dashur shtojca. Luani shah me kompjuterin, shokë ose kundërshtarë të rastësishëm.</string>
   <string name="xJoinedTeamY">%1$s u bë pjesë e ekipit %2$s</string>
   <string name="xCreatedTeamY">%1$s krijoi ekipin %2$s</string>
   <string name="startedStreaming">filloi transmetim</string>

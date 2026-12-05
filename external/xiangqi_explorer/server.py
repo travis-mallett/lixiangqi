@@ -16,7 +16,7 @@ from typing import Any, Callable
 from .catalog_databases import catalog_is_readable
 from . import player_catalog
 from tools.games_database import players
-from .explorer import explore_games, master_book_moves
+from .explorer import explore_games, master_book_moves, master_book_results
 from .game_catalog import (
     get_game,
     query_ancient_manuals,
@@ -33,6 +33,8 @@ class ExplorerServer(ThreadingHTTPServer):
 
 class ExplorerHandler(BaseHTTPRequestHandler):
     server_version = "LixiangqiExplorer/1"
+    protocol_version = "HTTP/1.1"
+    timeout = 15
 
     def do_OPTIONS(self) -> None:  # noqa: N802
         self.send_response(HTTPStatus.NO_CONTENT)
@@ -102,6 +104,8 @@ class ExplorerHandler(BaseHTTPRequestHandler):
         fen = body.get("fen")
         if not isinstance(fen, str) or not fen.strip() or len(fen) > 200:
             raise ValueError("fen must be a Xiangqi FEN string")
+        if body.get("results") is True:
+            return {"results": master_book_results(fen)}
         return {"moves": master_book_moves(fen)}
 
     @staticmethod
@@ -130,6 +134,10 @@ class ExplorerHandler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(payload)))
+        if status >= 400:
+            # A rejected route or credential can leave its request body unread.
+            self.close_connection = True
+            self.send_header("Connection", "close")
         self.send_header("Cache-Control", "no-store" if self.path.startswith('/internal/') else "public, max-age=5")
         self._cors_headers()
         self.end_headers()

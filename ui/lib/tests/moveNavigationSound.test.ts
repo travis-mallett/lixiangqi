@@ -16,6 +16,11 @@ test('plays the caller cue forward and the base move cue backward', () => {
   assert.equal(forward.mock.callCount(), 1);
   assert.equal(move.mock.callCount(), 1);
   assert.deepEqual(move.mock.calls[0].arguments, []);
+
+  const backward = mock.fn();
+  playMoveNavigationSound(1, 0, forward, backward);
+  assert.equal(backward.mock.callCount(), 1);
+  assert.equal(move.mock.callCount(), 1);
 });
 
 test('does not play for unchanged or multi-ply navigation', () => {

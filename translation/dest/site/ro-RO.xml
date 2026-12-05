@@ -356,7 +356,7 @@
   <string name="subject">Subiect</string>
   <string name="send">Trimite</string>
   <string name="incrementInSeconds">Adaos de timp în secunde</string>
-  <string name="freeOnlineChess">Șah Online Gratuit</string>
+  <string name="playXiangqiOnline">Joacă xiangqi (șah chinezesc) online gratuit</string>
   <plurals name="nbRated">
     <item quantity="one">Unul oficial</item>
     <item quantity="few">%s oficiale</item>
@@ -456,7 +456,7 @@
   <string name="mustBeInTeam">Trebuie să fii in echipa %s</string>
   <string name="youAreNotInTeam">Nu sunteți în echipa %s</string>
   <string name="backToGame">Înapoi la joc</string>
-  <string name="siteDescription">Șah online gratuit. Joacă șah acum într-o interfață simplă. Fără înregistrare, fără reclame, fără plugin-uri. Joacă șah cu calculatorul, cu prietenii sau cu alți jucători aleși la întâmplare.</string>
+  <string name="playXiangqiOnlineDescription">Joacă xiangqi cu prietenii sau împotriva calculatorului. Rezolvă probleme de șah chinezesc, studiază partidele maeștrilor și analizează poziții cu Pikafish.</string>
   <string name="xJoinedTeamY">%1$s a intrat în echipa %2$s</string>
   <string name="xCreatedTeamY">%1$s a creat echipa %2$s</string>
   <string name="startedStreaming">e live</string>

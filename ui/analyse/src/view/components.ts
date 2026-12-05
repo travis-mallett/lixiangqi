@@ -5,10 +5,10 @@ import { defined } from 'lib';
 import { dispatchChessgroundResize } from 'lib/boardResize';
 import { renderEval as normalizeEval } from 'lib/ceval';
 import { isMobile } from 'lib/device';
-import { playable } from 'lib/game';
 import { adjudicationText } from 'lib/game/adjudication';
 import { plyToTurn } from 'lib/game/chess';
 import { banqiRail } from 'lib/game/view/banqiRail';
+import { gameWinnerText } from 'lib/game/view/status';
 import { licon } from 'lib/licon';
 import * as Prefs from 'lib/prefs';
 import { storage } from 'lib/storage';
@@ -31,11 +31,11 @@ import type AnalyseCtrl from '../ctrl';
 import type { ConcealOf } from '../interfaces';
 import * as notationExport from '../notationExport';
 import { renderNotationError } from '../notationImport';
-import serverSideUnderboard from '../serverSideUnderboard';
+import { findTag } from '../pgn/tagsForm';
 import type RelayCtrl from '../study/relay/relayCtrl';
-import { findTag } from '../study/studyChapters';
 import type StudyCtrl from '../study/studyCtrl';
 import type * as studyDeps from '../study/studyDeps';
+import { renderGamePlayerBars } from '../workspace/gamePlayerBars';
 import renderClocks from './clocks';
 import { renderMaterialDiffs } from './materialDiffs';
 
@@ -66,7 +66,8 @@ export interface RelayViewContext extends StudyViewContext {
 }
 
 export function viewContext(ctrl: AnalyseCtrl, deps?: typeof studyDeps): ViewContext {
-  const playerBars = deps?.renderPlayerBars(ctrl);
+  const isStudyEditor = !!ctrl.study && !ctrl.study.relay && !ctrl.isEmbed;
+  const playerBars = isStudyEditor ? undefined : (deps?.renderPlayerBars(ctrl) ?? renderGamePlayerBars(ctrl));
   return {
     ctrl,
     deps,
@@ -76,7 +77,7 @@ export function viewContext(ctrl: AnalyseCtrl, deps?: typeof studyDeps): ViewCon
     showCevalPvs: !ctrl.retro?.isSolving() && !ctrl.practice,
     gamebookPlayView: ctrl.study?.gamebookPlay && deps?.gbPlay.render(ctrl.study.gamebookPlay),
     playerBars,
-    playerStrips: playerBars ? undefined : renderPlayerStrips(ctrl),
+    playerStrips: ctrl.isWorkspace() || isStudyEditor || playerBars ? undefined : renderPlayerStrips(ctrl),
     gaugeOn: ctrl.showEvalGauge(),
     needsInnerCoords: ctrl.data.pref.showCaptured || ctrl.showEvalGauge() || !!playerBars,
     hasRelayTour: ctrl.study?.relay?.tourShow() || false,
@@ -88,6 +89,7 @@ export function renderMain(
   ...kids: LooseVNodes[]
 ): VNode {
   const isRelay = defined(ctrl.study?.relay);
+  const isWorkspace = ctrl.isWorkspace();
   return hl(
     'main.analyse.variant-' + ctrl.data.game.variant.key,
     {
@@ -116,6 +118,12 @@ export function renderMain(
         'gamebook-play': !!gamebookPlayView,
         'has-relay-tour': hasRelayTour,
         'is-relay': isRelay,
+        'is-workspace': isWorkspace,
+        'is-standalone': isWorkspace && !ctrl.study && ctrl.synthetic,
+        'is-study': !!ctrl.study && !isRelay && !ctrl.isEmbed,
+        'study-drawer-open': isWorkspace && ctrl.sideDrawerOpen(),
+        'study-left-collapsed': isWorkspace && ctrl.leftPanelCollapsed(),
+        'study-underboard-collapsed': isWorkspace && ctrl.underboardCollapsed(),
         'analyse-hunter': ctrl.opts.hunter,
         'relay-in-variation': !!ctrl.study?.isRelayAndInVariation(),
       },
@@ -161,14 +169,10 @@ export const renderBoard = ({ ctrl, study, playerBars, playerStrips }: ViewConte
   );
 };
 
-export const renderUnderboard = ({ ctrl, deps, study }: ViewContext): VNode =>
+export const renderUnderboard = ({ ctrl, deps, study }: ViewContext, customUnderboard?: LooseVNodes): VNode =>
   hl(
     'div.analyse__underboard',
-    {
-      hook:
-        ctrl.synthetic || playable(ctrl.data) ? undefined : onInsert(elm => serverSideUnderboard(elm, ctrl)),
-    },
-    study ? deps?.studyView.underboard(ctrl) : [renderInputs(ctrl)],
+    study ? deps?.studyView.underboard(ctrl) : (customUnderboard ?? [renderInputs(ctrl)]),
   );
 
 export function renderInputs(ctrl: AnalyseCtrl): VNode | undefined {
@@ -269,15 +273,15 @@ export function renderResult(ctrl: AnalyseCtrl): VNode[] {
       adjudicationText(ctrl.node.state.termination) ??
         (ctrl.node.state.checkmate
           ? i18n.site.checkmate
-          : ctrl.data.game.winner
-            ? i18n.site[ctrl.data.game.winner === 'red' ? 'redIsVictorious' : 'blackIsVictorious']
+          : winner
+            ? gameWinnerText(ctrl.data.game.variant.key, winner === 'red')
             : i18n.site.draw),
     );
   } else if (ctrl.study?.multiBoard.showResults()) {
     const result = findTag(ctrl.study.data.chapter.tags, 'result')?.replaceAll('1/2', '½');
     if (!result || result === '*') return [];
-    if (result === '1-0') return render(result, i18n.site.redIsVictorious);
-    if (result === '0-1') return render(result, i18n.site.blackIsVictorious);
+    if (result === '1-0' || result === '0-1')
+      return render(result, gameWinnerText(ctrl.data.game.variant.key, result === '1-0'));
     if (result === '0-0') return render(result, i18n.study.doubleDefeat);
     if (result === '½-0') return render(result, i18n.study.blackDefeatRedCanNotWin);
     if (result === '0-½') return render(result, i18n.study.redDefeatBlackCanNotWin);
@@ -321,9 +325,10 @@ export function renderMoveNodes(
 }
 
 function evalInfo(ev: ClientEval | ServerEval): string {
-  if ('knodes' in ev) return `Server eval · About ${(ev.knodes * 1000).toLocaleString()} nodes searched`;
-  if (!('nodes' in ev)) return 'Unknown strength';
-  const prelude = ev.cloud ? 'Cloud eval' : 'Local eval';
+  if ('knodes' in ev && ev.knodes !== undefined)
+    return `Server eval · About ${(ev.knodes * 1000).toLocaleString()} nodes searched`;
+  if (!('nodes' in ev) || ev.nodes === undefined) return 'Unknown strength';
+  const prelude = 'cloud' in ev && ev.cloud ? 'Cloud eval' : 'Local eval';
   return `${prelude} · ${ev.nodes.toLocaleString()} nodes searched`;
 }
 

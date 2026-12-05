@@ -117,8 +117,8 @@ credentials.json
 client_secret*.json
 google-client-secret.json
 zalo-client-secret.json
-/Zalo_Keys.txt
-/admin at lixiangqi.com smtp.txt
+/*_[Kk]eys.txt
+/* [Ss][Mm][Tt][Pp].txt
 /debug.log
 service-account*.json
 
@@ -129,7 +129,12 @@ service-account*.json
 /tmp/
 /.tmp/
 /.codex-tmp/
-/artifacts/
+/artifacts/*
+!/artifacts/site-logo/
+/qa/
+/mockups/
+/doc/opening-trainer/CHESSBOOK.md
+/doc/opening-trainer/screenshots/
 /target-codex*/
 /.codex-remote-attachments/
 /replay_pid*.log

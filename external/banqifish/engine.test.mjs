@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import { search } from '../../public/banqi-engine/banqifish-worker-v1.js';
+import { fixedHorizonEngine } from './bench/engine.mjs';
 
 const bytes = await readFile(
   process.env.BANQIFISH_WASM || new URL('../../public/banqi-engine/banqifish-v1.wasm', import.meta.url),
@@ -37,7 +38,7 @@ test('all levels obey their node ceilings and reproduce decisions in a fresh wor
     0,
     'PCp',
   );
-  const ceilings = [600, 800, 1200, 1800, 2800, 4500, 7000, 11000, 17000, 27000];
+  const ceilings = [600, 800, 1100, 1450, 1900, 2450, 3000, 3700, 4600, 5000];
   for (const [i, ceiling] of ceilings.entries()) {
     const level = i + 1;
     for (const pos of [opening, mixed]) {
@@ -80,6 +81,34 @@ test('rank captures, cannon screens and colour assignment match the public contr
   assert(!moves(fen({ a1: 'C', a3: 'p', a5: '*' }, 'w', 0, 'k')).includes('a1a5'));
   assert(!moves(fen({ a1: 'K', a3: '*' }, 'w', 0, 'P')).length);
   assert.deepEqual(moves(fen({ a1: 'K', a3: '*' }, 'b', 0, 'p')), ['a3a3']);
+});
+
+test('cannons find the second occupied square for every rank and file occupancy', () => {
+  for (const length of [4, 8])
+    for (let from = 0; from < length; ++from)
+      for (let mask = 0; mask < 1 << length; ++mask) {
+        if (!(mask & (1 << from))) continue;
+        const square = i => (length === 8 ? 'd' + (i + 1) : String.fromCharCode(97 + i) + '8');
+        const cells = { a1: 'k', [square(from)]: 'C' };
+        let n = 0;
+        for (let i = 0; i < length; ++i) if (i !== from && mask & (1 << i)) cells[square(i)] = 'pppppaa'[n++];
+        const expected = [];
+        for (const step of [-1, 1]) {
+          let screen = false;
+          for (let i = from + step; i >= 0 && i < length; i += step)
+            if (mask & (1 << i)) {
+              if (screen) {
+                expected.push(square(from) + square(i));
+                break;
+              }
+              screen = true;
+            }
+        }
+        const captures = moves(fen(cells)).filter(
+          move => cells[move.slice(2)] && move.startsWith(square(from)),
+        );
+        assert.deepEqual(captures.sort(), expected.sort());
+      }
 });
 
 test('win precedence, third repetition, and distinct quiet histories in a reused instance', () => {
@@ -148,8 +177,12 @@ test('rejects malformed public inventories, positions and levels', () => {
 
 test('flip scores weight the public identities by multiplicity', () => {
   const shared = { a4: '*', b4: '*', d2: 'k', a2: 'P', d4: 'p' };
-  const score = (cells, bag, move) =>
-    search(engine, [fen(cells, 'w', 0, bag)], 1).lines.find(line => line.move === move).score;
+  const score = (cells, bag, move) => {
+    const lines = search(engine, [fen(cells, 'w', 0, bag)], 1).lines;
+    const i = lines.findIndex(line => line.move === move);
+    assert(i >= 0);
+    return new Int32Array(engine.memory.buffer, engine.lines() + 16 * i, 4)[2];
+  };
   // The quiet chariot step produces the same visible child as the specified
   // reveal, with identical surviving material. The clock is far from a draw.
   const pawn = score({ ...shared, a1: 'P', c2: 'R' }, 'Pc', 'c2c1');
@@ -164,4 +197,130 @@ test('the beginner returns a legal action on the mixed position where the retire
   assert.equal(result.lines.length, 15);
   assert(result.lines.some(line => line.move === result.move));
   assert(result.nodes <= 600);
+});
+
+test('the opening uses the opponent’s best public reply after each observed rank', () => {
+  const openingLines = search(engine, [opening], 10).lines;
+  const raw = () => new Int32Array(engine.memory.buffer, engine.lines());
+  const initial = new Map(openingLines.map((l, i) => [l.move.slice(0, 2), raw()[4 * i + 2]]));
+  const square = i => String.fromCharCode(97 + (i % 4)) + (1 + (i >> 2));
+  for (let region = 0; region < 8; ++region) {
+    const s = 4 * (region >> 1) + (region % 2);
+    let total = 0;
+    for (const r of 'KABRNCP') {
+      let standard;
+      for (const mirror of [0, 3, 28, 31])
+        for (const piece of [r, r.toLowerCase()]) {
+          const cells = Object.fromEntries(
+            Array.from({ length: 32 }, (_, i) => [square(i), i === (s ^ mirror) ? piece : '*']),
+          );
+          const f = fen(cells, 'b', 0, stock.replace(piece, ''), piece === r ? 'r' : 'b');
+          const result = search(engine, [f], 10);
+          assert.equal(result.nodes, 1);
+          assert.equal(result.lines.length, 31);
+          const values = Array(32).fill(null);
+          for (let i = 0; i < 31; ++i) values[raw()[4 * i] ^ mirror] = raw()[4 * i + 2];
+          if (standard) assert.deepEqual(values, standard);
+          else {
+            standard = values;
+            total -= raw()[2] * [...stock].filter(c => c === r).length;
+          }
+        }
+    }
+    assert.equal(initial.get(square(s)), Math.trunc(total / 16));
+  }
+});
+
+test('weighted window pruning preserves the full-window MultiPV scores with the last covers', () => {
+  for (const [seat, bag] of [
+    ['w', 'PPc'],
+    ['b', 'Pcn'],
+    ['w', 'Npp'],
+  ]) {
+    const f = fen({ a1: 'R', c2: 'C', d3: 'k', b4: 'a', b2: '*', c5: '*', a3: '*', a7: 'P' }, seat, 0, bag);
+    search(engine, [f], 1);
+    const count = engine.prepareRoot(1);
+    const indices = new Int32Array(engine.memory.buffer, engine.rootInput(), count);
+    indices.set(Array.from({ length: count }, (_, i) => i));
+    assert.equal(engine.searchGroup(count, 3, 1000000, 2), count);
+    const raw = new Int32Array(engine.memory.buffer, engine.lines(), count * 4);
+    const expected = Array.from({ length: count }, (_, i) => raw[i * 4 + 2]).sort((a, b) => b - a);
+    for (const n of [1, 3, 5]) {
+      assert.equal(engine.analyse(1, 1000000, 3, 2, n), count);
+      assert.deepEqual(
+        expected.slice(0, n),
+        Array.from({ length: n }, (_, i) => raw[4 * i + 2]),
+      );
+    }
+  }
+});
+
+test('a root group that uses its exact allowance completes, and an interrupted flip never enters the cache', () => {
+  const f = fen({ a1: 'R', c2: 'C', d3: 'k', b2: '*', c5: '*' }, 'w', 0, 'Pc');
+  search(engine, [f], 1);
+  const count = engine.prepareRoot(1);
+  const raw = new Int32Array(engine.memory.buffer, engine.lines(), count * 4);
+  const index = Array.from({ length: count }, (_, i) => i).find(i => raw[4 * i] === raw[4 * i + 1]);
+  assert(Number.isInteger(index));
+  new Int32Array(engine.memory.buffer, engine.rootInput(), 1)[0] = index;
+  assert.equal(engine.searchGroup(1, 1, 1, 0), 0);
+  assert.equal(engine.nodes(), 1);
+  assert.equal(engine.searchGroup(1, 1, 2, 0), 1);
+  assert.equal(engine.nodes(), 2);
+});
+
+test('level ten proves the only winning conversion with eight quiet plies left', () => {
+  const result = search(engine, ['4/4/4/3b/4/P3/1k2/a3 b banqi r 22 61 -'], 10);
+  assert.equal(result.move, 'd5c5');
+  assert.equal(result.lines[0].depth, 8);
+  assert(result.lines[0].score > 11900);
+  assert(result.nodes <= 5000);
+});
+
+test('a crowded root publishes a complete static or tactical ranking when the next iteration expires', () => {
+  const positions = [
+    '****/****/****/p*p*/****/**r*/***C/kA** w banqi b 0 4 KABBRRNNCPPPPPaabbrnnccppp',
+    'Pc**/****/*P**/n***/****/p**a/****/**** w banqi b 0 4 KAABBRRNNCCPPPkabbrrncpppp',
+  ];
+  const byMove = result => Object.fromEntries(result.lines.map(line => [line.move, line.score]));
+  for (const pos of positions) {
+    const staticScores = byMove(search(fixedHorizonEngine(engine, 1, 0), [pos], 10));
+    const tacticalScores = byMove(search(fixedHorizonEngine(engine, 1, 6), [pos], 10));
+    const limited = { ...engine, analyse: frames => engine.analyse(frames, 600, 16, 6, 1) };
+    const decision = search(limited, [pos], 10);
+    assert.equal(decision.nodes, 600);
+    assert(decision.lines.every(line => line.depth === 1));
+    const scores = byMove(decision);
+    const same = reference => Object.keys(reference).every(move => scores[move] === reference[move]);
+    assert(same(staticScores) || same(tacticalScores));
+  }
+});
+
+test('four-piece clock search preserves the three reviewed wins and the defensive draw', () => {
+  const cases = [
+    ['2p1/4/4/4/4/2P1/1A1N/4 w banqi r 18 61 -', ['c3c4']],
+    ['4/4/3n/4/3a/4/P2p/4 b banqi r 18 61 -', ['d4c4']],
+    ['4/4/4/n2R/4/4/1C2/1P2 w banqi r 18 61 -', ['d5c5']],
+    ['4/4/4/4/1Kb1/A3/4/3P b banqi r 22 61 -', ['c4d4', 'c4c5']],
+  ];
+  for (const [position, optimal] of cases) {
+    const result = search(engine, [position], 10);
+    assert(optimal.includes(result.move), position);
+    assert(result.nodes > 0 && result.nodes <= 5000);
+  }
+});
+
+test('a third occurrence can prevent an otherwise forced four-piece conversion', () => {
+  const history = Array.from({ length: 8 }, (_, i) => {
+    const black = i % 4 === 0 || i % 4 === 3 ? 'c8' : 'd8';
+    const red = i % 4 < 2 ? 'c4' : 'c3';
+    return fen({ [black]: 'p', [red]: 'P', b2: 'A', d2: 'N' }, i % 2 ? 'w' : 'b', 11 + i);
+  });
+  assert.equal(search(engine, [history.at(-1)], 10).move, 'c3c4');
+  const result = search(engine, history, 10);
+  const exact = search(fixedHorizonEngine(engine, 12, 0, 10000000), history, 10);
+  assert.equal(Math.max(...exact.lines.map(line => line.score)), 0);
+  assert.equal(exact.lines.find(line => line.move === 'c3c4').score, 0);
+  assert.equal(exact.lines.find(line => line.move === result.move).score, 0);
+  assert(result.lines[0].score < 11900 && result.nodes <= 5000);
 });

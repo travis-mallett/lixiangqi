@@ -10,6 +10,7 @@
   padding: 0;
   overflow: hidden;
 
+  > .msg-author,
   > .msg-body,
   > .msg-forwarded,
   > .msg-quote {
@@ -28,14 +29,13 @@
       color: inherit;
     }
 
-    button,
-    .msg-author {
+    button {
       pointer-events: auto;
     }
   }
 }
 
-.msg-bubble-wrap:has(.msg-album) {
+.msg-bubble-wrap:has(.msg-album, .msg-file) {
   width: 300px;
 }
 
@@ -71,12 +71,14 @@
 
     button {
       width: 100%;
-      aspect-ratio: auto;
+      aspect-ratio: 4 / 3;
+      max-height: 360px;
     }
 
     .msg-app__convo__msgs & :is(img, video) {
-      height: auto;
-      max-height: 360px;
+      position: absolute;
+      inset: 0;
+      height: 100%;
       object-fit: contain;
     }
   }
@@ -110,13 +112,33 @@
 .msg-file {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: 2lh 1lh;
   gap: 2px 12px;
   align-items: center;
   padding: 12px 14px 4px;
   color: inherit;
 
+  strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
   small {
     color: $c-font-dim;
+  }
+
+  .mine & {
+    > small,
+    .msg-file-icon .msg-glyph {
+      color: inherit;
+    }
+
+    .msg-file-icon small {
+      color: $msg-outgoing;
+    }
   }
 }
 
@@ -582,6 +604,22 @@ dialog.msg-lightbox[open] {
   }
 }
 
+.msg-composer .attachment-failed {
+  padding: 4px;
+
+  span {
+    flex: 1 1 12em;
+  }
+}
+
+.msg-composer .tile-remove,
+.msg-composer .tile-add {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  line-height: 1;
+}
+
 .msg-composer .photo-tile,
 .msg-composer .tile-add {
   width: 80px;
@@ -616,13 +654,6 @@ dialog.msg-lightbox[open] {
     color: white;
     width: 24px;
     height: 24px;
-  }
-
-  small {
-    position: absolute;
-    bottom: 0;
-    background: #000b;
-    color: white;
   }
 
   &[aria-busy] {
@@ -719,6 +750,19 @@ dialog.msg-lightbox[open] {
     display: block;
     height: 100%;
     background: currentcolor;
+  }
+}
+
+.msg-media-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  padding: 0.5em 0.75em;
+
+  button {
+    color: inherit;
+    text-decoration: underline;
   }
 }
 

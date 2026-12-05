@@ -121,6 +121,8 @@
 
   .dasher {
     @extend %flex-center-nowrap;
+
+    min-width: 0;
   }
 }
 
@@ -128,6 +130,8 @@
   @extend %flex-center-nowrap, %nowrap-ellipsis;
 
   max-width: 40vw;
+  min-width: 0;
+  flex-shrink: 1;
   gap: 0.5rem;
 
   > span {

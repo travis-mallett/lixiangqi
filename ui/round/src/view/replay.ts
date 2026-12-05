@@ -57,7 +57,7 @@ const renderDrawOffer = () => hl('draw', { attrs: { title: 'Draw offer' } }, '½
 const renderMove = (step: Step, curPly: number, orEmpty: boolean, drawOffers: Set<number>) =>
   step
     ? hl(moveTag, { class: { a1t: step.ply === curPly } }, [
-        step.san.startsWith('P') ? step.san.slice(1) : step.san,
+        step.san,
         drawOffers.has(step.ply) ? renderDrawOffer() : undefined,
       ])
     : orEmpty && hl(moveTag, '…');
@@ -207,8 +207,10 @@ function initMessage(ctrl: RoundController) {
       hl('div', [
         d.game.variant.key === 'banqi'
           ? i18n.site[d.player.color === 'white' ? 'banqiFirstSeat' : 'banqiSecondSeat']
-          : i18n.site[d.player.color === 'white' ? 'youPlayTheWhitePieces' : 'youPlayTheBlackPieces'],
-        d.player.color === 'white' && [hl('br'), hl('strong', i18n.site.itsYourTurn)],
+          : d.game.variant.key === 'janggi'
+            ? i18n.site[d.player.color === 'white' ? 'janggiYouPlayCho' : 'janggiYouPlayHan']
+            : i18n.site[d.player.color === 'white' ? 'youPlayTheWhitePieces' : 'youPlayTheBlackPieces'],
+        d.player.color === 'white' && !d.janggiSetup && [hl('br'), hl('strong', i18n.site.itsYourTurn)],
       ]),
     ])
   );

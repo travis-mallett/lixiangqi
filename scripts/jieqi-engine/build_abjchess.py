@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the GPLv3 AB-JChess 20261031 release for browser and Node (Emscripten 5.0.7)."""
+"""Build the GPLv3 AB-JChess 20261127 release for browser and Node (Emscripten 5.0.7)."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -11,17 +11,17 @@ import zipfile
 from build_jqe import browser_uci
 
 ROOT = Path(__file__).resolve().parents[2]
-REVISION = "efc83867230a26bbcd4a6c4cf644b69e154b452e"
-RELEASE = "https://github.com/lxsgx23/AB-JChess/releases/download/AB-JChess-20261031/AB-JChess-20261031.zip"
-RELEASE_SHA = "f62831437df87b6878f07e6dcbe54c30456502248353adca7503f033a0edc974"
-NETWORK = "abjchess-20261030.nnue"
+REVISION = "26ed809bed760f112455f17126983ed5bf1e51bc"
+RELEASE = "https://github.com/lxsgx23/AB-JChess/releases/download/AB-JChess-20261127/AB-JChess-20261127.zip"
+RELEASE_SHA = "eb9ae173eb47f77f824c2e5977c2749e50877bb6a8167b725959f856e16e03fb"
+NETWORK = "abjchess-20261127.nnue"
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--emxx", default="em++")
-    parser.add_argument("--source", type=Path, default=ROOT / ".tools/ab-jchess")
-    parser.add_argument("--release", type=Path, default=ROOT / ".tools/ab-jchess-release.zip")
+    parser.add_argument("--source", type=Path, default=ROOT / ".tools/ab-jchess-20261127")
+    parser.add_argument("--release", type=Path, default=ROOT / ".tools/ab-jchess-20261127.zip")
     args = parser.parse_args()
     source = args.source.resolve()
     if not source.exists():
@@ -41,15 +41,18 @@ def main():
             raise RuntimeError("Expected exactly one release network")
         (out / NETWORK).write_bytes(release.read(names[0]))
     src = source / "abjchess/src"
-    # Modified by LiXiangQi, 2026-11-01: asynchronous browser command entry points.
+    # Modified by LiXiangQi, 2026-11-27: asynchronous browser command entry points.
     bridge = browser_uci((src / "uci.cpp").read_text(encoding="utf-8"))
     bridge = bridge.replace("jqe_initialize", "abjchess_initialize").replace("jqe_command", "abjchess_command")
-    bridge = bridge.replace("/it014.jqn", "/" + NETWORK)
-    (src / "browser.cpp").write_text("// Modified by LiXiangQi, 2026-11-01: browser command bridge.\n" + bridge, encoding="utf-8")
+    # AB-JChess loads its default network in the Engine constructor.
+    start = bridge.index("    std::string error;", bridge.index("int abjchess_initialize()"))
+    end = bridge.index("    return 1;", start) + len("    return 1;")
+    bridge = bridge[:start] + "    return nnue::loaded();" + bridge[end:]
+    (src / "browser.cpp").write_text("// Modified by LiXiangQi, 2026-11-27: browser command bridge.\n" + bridge, encoding="utf-8")
     search = subprocess.check_output(["git", "show", f"{REVISION}:abjchess/src/search.cpp"], cwd=source, text=True)
     search = search.replace("const int nLegal = root.gen_legal(legal);", "int nLegal = root.gen_legal(legal);\n    if (!limits.searchMoves.empty())\n        nLegal = int(std::remove_if(legal, legal + nLegal, [&](Move m) {\n            return std::find(limits.searchMoves.begin(), limits.searchMoves.end(), m) == limits.searchMoves.end();\n        }) - legal);")
-    (src / "search.cpp").write_text("// Modified by LiXiangQi, 2026-11-01: restrict immediate-stop fallback to searchmoves.\n" + search, encoding="utf-8")
-    files = "tables position eval nnue_small hnnue search selfplay bitboard position_ref browser".split()
+    (src / "search.cpp").write_text("// Modified by LiXiangQi, 2026-11-27: restrict immediate-stop fallback to searchmoves.\n" + search, encoding="utf-8")
+    files = "tables position eval nnue_small hnnue threats search selfplay bitboard position_ref browser".split()
     flags = ["-std=c++20", "-O3", "-DNDEBUG", "-ffp-contract=off", "-pthread", "-msimd128", "-I.", "-include", "nobmi.h"]
     flags += [f + ".cpp" for f in files]
     flags += ["--no-entry", "-sMODULARIZE", "-sEXPORT_ES6", "-sEXPORT_NAME=Abjchess",
@@ -65,10 +68,10 @@ def main():
                        ("abjchess/AUTHORS", "AUTHORS"), ("abjchess/LICENSE-jqe-MIT.txt", "LICENSE-jqe-MIT.txt")]:
         shutil.copy2(source / name, out / dest)
     (out / "SOURCE.txt").write_text(
-        f"AB-JChess 20261031 by Huorongrong and Laoxu (Kouza)\nhttps://github.com/lxsgx23/AB-JChess\n"
+        f"AB-JChess 20261127 by Huorongrong and Laoxu (Kouza)\nhttps://github.com/lxsgx23/AB-JChess\n"
         f"Revision: {REVISION}\nRelease: {RELEASE}\nRelease SHA256: {RELEASE_SHA}\n"
-        "Project including release network: GPLv3, as stated in the release notes.\n"
-        "Modified by LiXiangQi on 2026-11-01: browser command bridge; searchmoves enforced for immediate-stop fallback; trained weights unchanged.\n"
+        "Project including release network: GPLv3, see upstream LICENSE and engine README.\n"
+        "Modified by LiXiangQi on 2026-11-27: browser command bridge; searchmoves enforced for immediate-stop fallback; trained weights unchanged.\n"
         "Corresponding source, trainer, network and build scripts: source.zip (same directory).\n"
         "Build: install Emscripten 5.0.7; python scripts/jieqi-engine/build_abjchess.py --emxx /path/to/em++\n"
         "No warranty. See LICENSE.txt and THIRD_PARTY_NOTICES.md.\n", encoding="utf-8")

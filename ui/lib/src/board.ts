@@ -15,8 +15,10 @@ import {
   type BoardServices,
 } from '@lixiangqi/board';
 
+import { observeCaptureFrame } from './boardLayout';
 import resizeHandle from './boardResize';
 import { MoveEvent, ShowResizeHandle } from './prefs';
+import { scopeVariantAppearance, registerVariantBoard } from './variantAppearance';
 
 export { applyBoardAppearance, boardDefinitionForFen } from '@lixiangqi/board';
 
@@ -26,11 +28,10 @@ export function makeBoardResizable(
   ply = 0,
   visible?: (ply: number) => boolean,
 ): void {
-  document.body.style.setProperty(
-    '--board-aspect-ratio',
-    board.element.style.getPropertyValue('--board-aspect-ratio'),
-  );
+  const aspectRatio = board.element.style.getPropertyValue('--board-aspect-ratio');
+  if (aspectRatio) document.body.style.setProperty('--board-aspect-ratio', aspectRatio);
   publishBoardDimensions(board, document.body);
+  board.onDestroy(observeCaptureFrame(board.element, document.body));
   if (preference === ShowResizeHandle.Never) return;
   const container = document.createElement('span');
   board.mountControl(container);
@@ -122,14 +123,20 @@ export function createXiangqiBoard(
   interaction: BoardInteraction = { mode: 'display' },
   services: BoardServices = websiteBoardServices(),
 ): BoardView {
-  if (presentation.feedback.audio) site.sound?.preloadBoardSounds?.();
+  const definition = boardDefinition(position.board ?? 'xiangqi');
+  scopeVariantAppearance(element, definition);
+  if (presentation.feedback.audio) {
+    site.sound?.preloadBoardSounds?.();
+    if (definition.id === 'jungle') site.sound?.preloadJungleSounds?.(element.dataset.animalCalls === 'true');
+  }
   const board = createBoard(element, {
-    definition: boardDefinition(position.board ?? 'xiangqi'),
+    definition,
     position,
     presentation,
     interaction,
     services,
   });
+  registerVariantBoard(board);
   // Keep dimensions local: a history page can contain several board geometries.
   const frame = element.parentElement;
   if (frame?.classList.contains('main-board'))
@@ -140,6 +147,13 @@ export function createXiangqiBoard(
 export function websiteBoardServices(): BoardServices {
   return {
     assetUrl: path => site.asset.url(path),
+    jungleSound: (...names) => {
+      if (names.length === 1) void site.sound.play('jungle-' + names[0]);
+      else if (names.length > 1)
+        void (site.sound.playSimultaneous
+          ? site.sound.playSimultaneous(names.map(name => 'jungle-' + name))
+          : Promise.allSettled(names.map(name => site.sound.play('jungle-' + name))));
+    },
     inactivePieceLabel: i18n.threeKingdoms?.fallenGeneral,
     reducedMotion: () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     sound: cue => {

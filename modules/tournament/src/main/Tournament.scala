@@ -230,7 +230,7 @@ object Tournament:
       startsAt = startsAt
     )
 
-  def tournamentUrl(tourId: TourId) = Url(s"https://lixiangqi.org/tournament/$tourId")
+  def tournamentUrl(tourId: TourId) = Url(s"https://lixiangqi.com/tournament/$tourId")
 
   def makeId = TourId(ThreadLocalRandom.nextString(8))
 

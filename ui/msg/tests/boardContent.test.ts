@@ -27,7 +27,7 @@ test('separates pasted PGN from a caption before and after the game', () => {
   ]);
 });
 
-test('recognizes all duel position formats and the public Three Kingdoms game route', () => {
+test('recognizes duel position formats for server validation and keeps Three Kingdoms links plain', () => {
   for (const value of [
     'rcnkncr/p1ppp1p/7/7/7/P1PPP1P/RCNKNCR w - - 0 1',
     '5k3/9/9/9/9/2B6/9/2B6/9/2X1K4 w j - 0 1',
@@ -37,6 +37,6 @@ test('recognizes all duel position formats and the public Three Kingdoms game ro
   ])
     assert.deepEqual(boardSources(`Position: ${value} here`), [{ kind: 'fen', value, inline: true }]);
   const value = 'https://lixiangqi.com/three-kingdoms/game/sO7KUrjr';
-  assert.deepEqual(boardSources(value + '\u00a0'), [{ kind: 'link', value, inline: true }]);
-  assert.equal(boardFileKind('three-kingdoms-sO7KUrjr.json'), 'record');
+  assert.deepEqual(boardSources(value + '\u00a0'), []);
+  assert.equal(boardFileKind('three-kingdoms-sO7KUrjr.json'), undefined);
 });

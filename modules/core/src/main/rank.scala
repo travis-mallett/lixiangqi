@@ -9,18 +9,16 @@ object rank:
     val jieqi: RankTrackId = "jieqi"
     val minixiangqi: RankTrackId = "minixiangqi"
     val banqi: RankTrackId = "banqi"
-    val manchu: RankTrackId = "manchu"
-    val threeKingdoms: RankTrackId = "threeKingdoms"
 
-    val all: List[RankTrackId] = List(xiangqi, jieqi, banqi, minixiangqi, manchu, threeKingdoms)
+    val all: List[RankTrackId] = List(xiangqi, jieqi, banqi, minixiangqi)
     private val correspondenceTracks = all.map(t => t -> RankTrackId(t.value + "Correspondence")).toMap
     val accounts = all ++ all.map(correspondenceTracks)
     def forMode(track: RankTrackId, correspondence: Boolean): RankTrackId =
-      if correspondence then correspondenceTracks(live(track)) else live(track)
+      if correspondence then RankTrackId(live(track).value + "Correspondence") else live(track)
     def live(track: RankTrackId): RankTrackId = RankTrackId(track.value.stripSuffix("Correspondence"))
     def isCorrespondence(track: RankTrackId): Boolean = live(track) != track
     def of(variant: lila.xiangqi.GameVariant): RankTrackId =
-      from(variant.key).get
+      RankTrackId(variant.key)
 
     def variant(track: RankTrackId): lila.xiangqi.GameVariant =
       lila.xiangqi.GameVariant.fromKey(live(track).value).fold(sys.error, identity)

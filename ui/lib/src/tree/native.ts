@@ -9,7 +9,7 @@ import { completeNode } from './node';
 import { countChildrenAndComments, structuredCloneLite } from './ops';
 import * as pathOps from './path';
 import { makeTree, type TreeWrapper } from './tree';
-import type { Glyph, TreeNode, TreeNodeBase, TreeNodeLite } from './types';
+import type { Glyph, ServerEval, TreeNode, TreeNodeBase, TreeNodeLite } from './types';
 
 export type { ImportedMoveTree, ImportedTreeNode, RulesState } from '../game/xiangqiNotation';
 export type { EngineScore } from '../ceval/engines/pikafishProtocol';
@@ -37,11 +37,15 @@ export function createMoveTree(
     ? 'banqi-taiwan-2014-v1'
     : state.variant === 'jieqi'
       ? 'jieqi-v1'
-      : state.variant === 'manchu'
-        ? 'manchu-v1'
-        : state.variant === 'minixiangqi'
-          ? 'minixiangqi-v1'
-          : 'unrestricted-v1',
+      : state.variant === 'jungle'
+        ? 'jungle-v1'
+        : state.variant === 'janggi'
+          ? 'janggi-v1'
+          : state.variant === 'manchu'
+            ? 'manchu-v1'
+            : state.variant === 'minixiangqi'
+              ? 'minixiangqi-v1'
+              : 'unrestricted-v1',
 ): TreeWrapper {
   return makeTree(completeNode({ fen: state.fen, ply: state.ply, state, ruleset, children: [] }));
 }
@@ -74,7 +78,7 @@ export function importedTree(imported: ImportedMoveTree): TreeNode {
     shapes: annotations.shapes,
     clock: annotations.clock,
     elapsed: annotations.elapsed,
-    evaluation: annotations.evaluation,
+    eval: annotations.evaluation,
     forceVariation: annotations.study?.forceVariation,
     gamebook: annotations.study?.gamebook,
     comp: annotations.study?.computer,
@@ -130,10 +134,10 @@ export function applyServerAnalysis(
     if (!tree.pathExists(node.path) || tree.nodeAtPath(node.path) !== node) continue;
     const info = byPly.get(node.ply);
     if (!info || (info.cp === undefined && info.mate === undefined)) continue;
-    node.evaluation = {
+    node.eval = {
       cp: info.cp,
       mate: info.mate,
-      depth,
+      depth: depth > 0 ? depth : undefined,
       best: info.best,
       variation: info.variation,
       engine: 'Pikafish',
@@ -237,6 +241,11 @@ export function deserializeMoveTree(
   // from the recorded state before validating, preserving the selected position.
   let activePath = stored.activePath;
   const normalize = (node: TreeNodeLite, oldParent = '', parent = ''): void => {
+    const legacy = node as TreeNodeLite & { evaluation?: ServerEval };
+    if (legacy.evaluation !== undefined) {
+      node.eval ??= legacy.evaluation;
+      delete legacy.evaluation;
+    }
     const oldPath = node.id ? pathOps.append(oldParent, node.id) : oldParent;
     if (node.uci) {
       const id = node.uci + jieqiOutcomeSuffix(node.state);

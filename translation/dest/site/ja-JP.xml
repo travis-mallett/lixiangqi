@@ -320,7 +320,7 @@
   <string name="subject">件名</string>
   <string name="send">送信する</string>
   <string name="incrementInSeconds">１手ごとに増える秒数</string>
-  <string name="freeOnlineChess">無料オンラインチェス</string>
+  <string name="playXiangqiOnline">シャンチー（中国象棋）をオンラインで無料対局</string>
   <plurals name="nbRated">
     <item quantity="other">%s 局レート戦</item>
   </plurals>
@@ -394,7 +394,7 @@
   <string name="mustBeInTeam">チーム %s のメンバー限定</string>
   <string name="youAreNotInTeam">チーム %s に入っていません</string>
   <string name="backToGame">ゲームに戻る</string>
-  <string name="siteDescription">無料オンラインチェス。簡素なインターフェースですぐに対局を。登録不要、広告なし、プラグイン不要。AIと、友達と、知らない相手とも対局できます。</string>
+  <string name="playXiangqiOnlineDescription">友達やコンピューターとシャンチーで対局できます。詰めシャンチーに挑戦し、名手の棋譜を研究し、Pikafishで局面を解析しましょう。</string>
   <string name="xJoinedTeamY">%1$s がチーム %2$s に参加</string>
   <string name="xCreatedTeamY">%1$s がチーム %2$s を作成</string>
   <string name="startedStreaming">配信を開始</string>
@@ -1000,4 +1000,13 @@
   <string name="tags">タグ</string>
   <string name="enPassant">アンパッサン</string>
   <string name="settings">設定</string>
+  <string name="playRatedXiangqi">レーティング対局を指す (棋力评测)</string>
+  <string name="jieqiTitle">ジエチー (揭棋)</string>
+  <string name="banqiTitle">バンチー (暗棋)</string>
+  <string name="miniXiangqiTitle">ミニシャンチー (迷你象棋)</string>
+  <string name="ratedXiangqi">レーティング対局</string>
+  <string name="moreVariants">その他の変則ルール</string>
+  <string name="browseAllVariants">すべて見る</string>
+  <string name="variantBot">ボット</string>
+  <string name="signInToPlayRatedXiangqi">レーティング対局を指すにはログインしてください。</string>
 </resources>

@@ -1,6 +1,7 @@
 import type { BoardInteraction, BoardPosition } from '@lixiangqi/board';
 import assert from 'node:assert/strict';
-import { mock, test } from 'node:test';
+import { mock, test, type TestContext } from 'node:test';
+import { setImmediate as flush } from 'node:timers/promises';
 import { Engine, type Rules } from 'threeKingdoms';
 
 import { pubsub } from 'lib/pubsub';
@@ -156,13 +157,20 @@ test('server updates preserve a replay cursor and elimination switches the playe
     },
   });
   const originalFetch = globalThis.fetch;
-  globalThis.fetch = async () =>
-    new Response(JSON.stringify({ lines: [], writeable: false, bookmarked: false }));
+  let invitation: unknown;
+  globalThis.fetch = async (url, init) => {
+    if (url === '/api/three-kingdoms/challenge' && init?.method === 'POST') {
+      invitation = JSON.parse(String(init.body));
+      return Response.json({ id: 'rematch1' });
+    }
+    return Response.json({ lines: [], writeable: false, bookmarked: false });
+  };
   let game = localGame(rules, 'red', 1, 900, 60);
   game.seats.forEach(seat => {
     seat.aiLevel = null;
+    seat.user = { id: seat.color, name: seat.color };
   });
-  game = { ...game, id: 'abcdefgh', source: 'pool', rated: true };
+  game = { ...game, id: 'abcdefgh', source: 'friend' };
   game.clock = {
     ...game.clock,
     timeMode: 'correspondence',
@@ -173,7 +181,7 @@ test('server updates preserve a replay cursor and elimination switches the playe
   };
   const round = new Round(document.querySelector('.round__app')!, game, rules, {
     mode: 'game',
-    me: 'local',
+    me: 'red',
     preferences: {},
   });
   const send = (action: string) => {
@@ -188,7 +196,7 @@ test('server updates preserve a replay cursor and elimination switches the playe
     stream.onmessage({ data: JSON.stringify(game) });
   };
   try {
-    assert.equal(presence, 'threeKingdoms-rated');
+    assert.equal(presence, 'threeKingdoms-friend');
     assert.equal(streamUrl, '/api/three-kingdoms/game/abcdefgh/stream?player=1');
     send(rules.inspect(game.position).moves[0]);
     keyboards.get('home')!();
@@ -204,6 +212,19 @@ test('server updates preserve a replay cursor and elimination switches the playe
     assert.equal(presence, undefined);
     assert.ok(document.querySelector('a[href="/analysis/threeKingdoms?game=abcdefgh"]'));
     assert.equal(closed, false, 'Eliminated players can keep watching the final duel');
+    send('resign');
+    const rematch = [...document.querySelectorAll('button')].find(
+      b => b.textContent === 'threeKingdoms.rematch',
+    );
+    assert.ok(rematch);
+    rematch.click();
+    assert.deepEqual(invitation, {
+      timeMode: 'correspondence',
+      initialSeconds: 0,
+      moveSeconds: 0,
+      days: 2,
+      opponents: game.seats.filter(s => s.color !== 'red').map(s => s.color),
+    });
     round.destroy();
     for (const [mode, viewer] of [
       ['tv', null],
@@ -230,14 +251,10 @@ for (const searchTime of [0, 750, 2500])
   test(`computer turns take at least two seconds with a ${searchTime}ms search`, async t => {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
     t.mock.method(performance, 'now', () => Date.now());
-    t.mock.method(Engine.prototype, 'analyze', async (position: string) => {
+    t.mock.method(Engine.prototype, 'play', async (position: string) => {
       await new Promise(resolve => setTimeout(resolve, searchTime));
       const state = rules.inspect(position);
-      return {
-        depth: 1,
-        nodes: 1,
-        lines: [{ scores: [], pvMoves: [state.moves[0]], active: state.active, winners: null }],
-      };
+      return state.moves[0];
     });
     const flush = async () => {
       for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -289,7 +306,6 @@ test('friend rounds show correspondence time and omit the clock for unlimited', 
       deadline: timeMode === 'correspondence' ? Date.now() + 2 * 86400000 : null,
     };
     game.source = 'friend';
-    game.rated = timeMode === 'correspondence';
     const root = document.querySelector<HTMLElement>('.round__app')!;
     const round = new Round(root, game, rules, { mode: 'local', me: null, preferences: {} }, true);
     try {
@@ -301,5 +317,122 @@ test('friend rounds show correspondence time and omit the clock for unlimited', 
     } finally {
       round.destroy();
     }
+  }
+});
+
+test('the second human takes over an idle bot and retries a failed submission at the same revision', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 10000 });
+  t.mock.method(performance, 'now', () => Date.now());
+  document.body.innerHTML = '<main class="round"><div class="round__app"></div></main>';
+  const game = localGame(rules, 'green', 1, 900, 60);
+  Object.assign(game, { source: 'friend', id: 'takeover', botHost: 'black', botHostFallbackAt: 15000 });
+  for (const seat of game.seats.filter(s => s.color !== 'red')) {
+    seat.user = { id: seat.color, name: seat.color };
+    seat.aiLevel = null;
+  }
+  const searches = t.mock.method(Engine.prototype, 'play', async (p: string) => rules.inspect(p).moves[0]);
+  mockStream(t);
+  let posts = 0;
+
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (String(url).endsWith('/bookmark')) return Response.json({ bookmarked: false });
+    if (options?.method !== 'POST') return Response.json(game);
+    const { action, revision } = JSON.parse(String(options.body));
+    assert.equal(revision, 0);
+    if (++posts === 1) throw Error('Network interrupted');
+    return Response.json({
+      ...game,
+      revision: 1,
+      eventCount: 1,
+      position: rules.play(game.position, action),
+      events: [{ actor: 'red', action, at: Date.now(), clocks: game.clock.remaining }],
+    });
+  });
+  const round = new Round(document.querySelector('.round__app')!, game, rules, {
+    mode: 'game',
+    me: 'green',
+    preferences: {},
+  });
+  try {
+    t.mock.timers.tick(4999);
+    assert.equal(searches.mock.callCount(), 0);
+    t.mock.timers.tick(1);
+    await flush();
+    assert.equal(searches.mock.callCount(), 1);
+    t.mock.timers.tick(2000);
+    await flush();
+    assert.equal(posts, 1);
+    t.mock.timers.tick(1000);
+    await flush();
+    t.mock.timers.tick(2000);
+    await flush();
+    assert.equal(posts, 2);
+    assert.equal(displayed.active, 'green');
+    assert.equal(interaction.mode, 'play');
+    t.mock.timers.tick(60000);
+    assert.equal(searches.mock.callCount(), 2);
+  } finally {
+    round.destroy();
+  }
+});
+
+function mockStream(t: TestContext) {
+  let stream: { onmessage: (message: { data: string }) => void };
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'EventSource');
+  Object.defineProperty(globalThis, 'EventSource', {
+    configurable: true,
+    value: class {
+      onmessage: (message: { data: string }) => void;
+      constructor() {
+        stream = this;
+      }
+      close() {}
+    },
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'EventSource', original);
+    else Reflect.deleteProperty(globalThis, 'EventSource');
+  });
+  return (data: unknown) => stream.onmessage({ data: JSON.stringify(data) });
+}
+
+test('a missed takeback and replacement line rebuild replay even after a history read fails', async t => {
+  document.body.innerHTML = '<main class="round"><div class="round__app"></div></main>';
+  const send = mockStream(t);
+  const initial = localGame(rules, 'green', 1, 900, 60);
+  const line = (first: number, count: number, revision: number) => {
+    let position = initial.position;
+    const events = Array.from({ length: count }, (_, i) => {
+      const { turn, moves } = rules.inspect(position);
+      const action = moves[i ? 0 : first];
+      position = rules.play(position, action);
+      return { action, actor: turn, at: Date.now(), clocks: initial.clock.remaining };
+    });
+    return { ...initial, source: 'friend', revision, position, eventCount: count, events };
+  };
+  const old = line(0, 2, 2);
+  const next = line(1, 3, 6);
+  let reads = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++reads === 1) throw Error('temporary failure');
+    return Response.json(next);
+  });
+  const round = new Round(document.querySelector('.round__app')!, old, rules, {
+    mode: 'game',
+    me: null,
+    preferences: {},
+  });
+  try {
+    send({ ...next, events: next.events.slice(-1) });
+    await flush();
+    assert.equal(reads, 1);
+    send({ heartbeat: Date.now() });
+    await flush();
+    assert.equal(reads, 2);
+    keyboards.get('home')!();
+    keyboards.get('right')!();
+    assert.deepEqual(displayed.lastMove, next.events[0].action.split('>'));
+  } finally {
+    round.destroy();
   }
 });

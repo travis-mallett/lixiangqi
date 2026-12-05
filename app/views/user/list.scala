@@ -1,6 +1,6 @@
 package views.user
 
-import lila.app.UiEnv.{ *, given }
+import lila.app.UiEnv.*
 import lila.core.rank.RankTrackId
 import lila.core.perf.UserWithPerfs
 import lila.core.user.{ FlagCode, LightRank }
@@ -11,11 +11,11 @@ object list:
 
   def apply(
       online: List[UserWithPerfs],
-      registered: Int,
       anonymous: Int,
       leaderboards: List[(RankTrackId, List[LightRank], Option[lila.user.XiangqiPersonalRank])],
-      flags: Map[UserId, FlagCode]
+      flags: Map[UserId, FlagCode],
+      other: List[(lila.xiangqi.GameVariant, List[(lila.core.LightUser, lila.core.variantStats.Stats)])]
   )(using Context) =
-    ui.page(online, registered, anonymous, leaderboards, flags)
+    ui.page(online, anonymous, leaderboards, flags, other)
 
   def bots(users: List[UserWithPerfs])(using Context) = ui.bots(users)

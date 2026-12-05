@@ -24,15 +24,15 @@ final class UblogPaginator(
 
   val maxPerPage = MaxPerPage(24)
 
+  // Infinite scrolling needs one more visible post to determine if a next page exists.
+  private def visiblePage(select: Bdoc, page: Int, lastPage: Int, sort: BlogsBy = BlogsBy.newest) =
+    val size = maxPerPage.value
+    val offset = (page - 1) * size
+    aggregateVisiblePosts(select, offset, if page < lastPage then size + 1 else size, sort).map: posts =>
+      Paginator.fromResults(posts.take(size), offset + posts.size, page, maxPerPage)
+
   def official(page: Int): Fu[Paginator[PreviewPost]] =
-    Paginator(
-      adapter = new AdapterLike[PreviewPost]:
-        def nbResults: Fu[Int] = fuccess(200 * maxPerPage.value)
-        def slice(offset: Int, length: Int) = aggregateVisiblePosts($doc("official" -> true), offset, length)
-      ,
-      currentPage = page,
-      maxPerPage = maxPerPage
-    )
+    visiblePage($doc("official" -> true), page, 200)
 
   def byUser[U: UserIdOf](user: U, live: Boolean, page: Int): Fu[Paginator[PreviewPost]] =
     byBlog(UblogBlog.Id.User(user.id), live, page)
@@ -55,34 +55,25 @@ final class UblogPaginator(
       filter: QualityFilter,
       page: Int
   ): Fu[Paginator[PreviewPost]] =
-    Paginator(
-      adapter = new AdapterLike[PreviewPost]:
-        val select =
-          $doc(
-            "live" -> true,
-            "official".$ne(true),
-            selectQuality(filter),
-            "topics".$ne(UblogTopic.offTopic)
-          ) ++
-            language.so(l =>
-              $or(
-                $doc("language" -> l),
-                $doc(
-                  "translations" -> $doc(
-                    "$elemMatch" -> $doc(
-                      "language" -> UblogTranslation.normalize(l.value),
-                      "published" -> $doc("$exists" -> true)
-                    )
-                  )
-                )
-              )
+    val select = $doc(
+      "live" -> true,
+      "official".$ne(true),
+      selectQuality(filter),
+      "topics".$ne(UblogTopic.offTopic)
+    ) ++ language.so(l =>
+      $or(
+        $doc("language" -> l),
+        $doc(
+          "translations" -> $doc(
+            "$elemMatch" -> $doc(
+              "language" -> UblogTranslation.normalize(l.value),
+              "published" -> $doc("$exists" -> true)
             )
-        def nbResults: Fu[Int] = fuccess(50 * maxPerPage.value)
-        def slice(offset: Int, length: Int) = aggregateVisiblePosts(select, offset, length)
-      ,
-      currentPage = page,
-      maxPerPage = maxPerPage
+          )
+        )
+      )
     )
+    visiblePage(select, page, 200)
 
   def liveByLiked(page: Int)(using me: Me): Fu[Paginator[PreviewPost]] =
     Paginator(
@@ -103,20 +94,7 @@ final class UblogPaginator(
       by: BlogsBy,
       page: Int
   ): Fu[Paginator[PreviewPost]] =
-    Paginator(
-      adapter = new AdapterLike[PreviewPost]:
-        def nbResults: Fu[Int] = fuccess(50 * maxPerPage.value)
-        def slice(offset: Int, length: Int) =
-          aggregateVisiblePosts(
-            $doc("topics" -> topic, selectQuality(filter, topic == UblogTopic.offTopic)),
-            offset,
-            length,
-            by
-          )
-      ,
-      currentPage = page,
-      maxPerPage = maxPerPage
-    )
+    visiblePage($doc("topics" -> topic, selectQuality(filter, topic == UblogTopic.offTopic)), page, 50, by)
 
   def liveByMonth(
       month: YearMonth,
@@ -127,21 +105,8 @@ final class UblogPaginator(
     UblogByMonth
       .isValid(month)
       .so:
-        Paginator(
-          adapter = new AdapterLike[PreviewPost]:
-            def nbResults: Fu[Int] = fuccess(50 * maxPerPage.value)
-            def slice(offset: Int, length: Int) =
-              // topics included to hit prod index
-              aggregateVisiblePosts(
-                UblogByMonth.selector(month) ++ selectQuality(filter),
-                offset,
-                length,
-                by
-              )
-          ,
-          currentPage = page,
-          maxPerPage = maxPerPage
-        )
+        // topics included to hit prod index
+        visiblePage(UblogByMonth.selector(month) ++ selectQuality(filter), page, 50, by)
 
   private def selectQuality(filter: QualityFilter, offTopic: Boolean = false): Bdoc =
     filter match

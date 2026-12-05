@@ -352,7 +352,6 @@
   <string name="subject">נושא</string>
   <string name="send">שליחה</string>
   <string name="incrementInSeconds">תוספת בשניות</string>
-  <string name="freeOnlineChess">שחמט חינמי ברשת</string>
   <plurals name="nbRated">
     <item quantity="one">%s מדורג</item>
     <item quantity="two">%s מדורגים</item>
@@ -464,7 +463,6 @@
   <string name="mustBeInTeam">חובה להיות בקבוצה %s</string>
   <string name="youAreNotInTeam">אינך בקבוצה %s</string>
   <string name="backToGame">חזור למשחק</string>
-  <string name="siteDescription">שרת שחמט מקוון חינמי. שחקו שחמט כעת בממשק נקי. בלי הרשמה, בלי פרסומות, בלי להתקין שום דבר. שחקו שחמט עם המחשב, עם חברים או עם יריבים אקראיים.</string>
   <string name="xJoinedTeamY">%1$s הצטרף/ה לקבוצה %2$s</string>
   <string name="xCreatedTeamY">%1$s יצר/ה את הקבוצה %2$s</string>
   <string name="startedStreaming">התחיל/ה לשדר</string>

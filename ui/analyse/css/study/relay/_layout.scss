@@ -29,6 +29,10 @@ body {
   height: auto;
 }
 
+body:has(main.is-relay:not(.has-relay-tour)) {
+  --board-layout-extra-height: #{$player-height * 2};
+}
+
 main.is-relay {
   .relay-tour {
     grid-area: relay-tour;

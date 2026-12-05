@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { after, afterEach, test } from 'node:test';
 
 Object.defineProperty(globalThis, 'AudioContext', {
@@ -8,7 +10,7 @@ Object.defineProperty(globalThis, 'AudioContext', {
   },
 });
 
-const { default: sound } = await import('../src/sound');
+const { default: sound, JUNGLE_SOUND_FILES } = await import('../src/sound');
 
 const throttled = sound.throttled;
 
@@ -308,6 +310,68 @@ test('starts both checkmate sounds without waiting for a rendering frame', async
     if (visibilityState) Object.defineProperty(document, 'visibilityState', visibilityState);
     else delete (document as Document & { visibilityState?: DocumentVisibilityState }).visibilityState;
     board.remove();
+    sound.setSoundEnabled(soundWasEnabled);
+    sound.changeSoundSet(soundSet);
+  }
+});
+
+test('Jungle Chess sound table resolves every asset on disk, randomizes cat/wolf selection, and layers den-win cues', async () => {
+  const soundWasEnabled = sound.isSoundEnabled();
+  const soundSet = sound.soundSet;
+  const load = sound.load;
+  const resumeWithTest = sound.resumeWithTest;
+  const random = Math.random;
+  const publicSoundDir = path.resolve(import.meta.dirname, '../../../public/sound');
+
+  Object.assign(site, { asset: { url: (p: string) => `/assets/${p}` } });
+
+  try {
+    sound.setSoundEnabled(true);
+    sound.changeSoundSet('standard');
+
+    // Every file declared in JUNGLE_SOUND_FILES must exist on disk
+    for (const files of Object.values(JUNGLE_SOUND_FILES)) {
+      for (const file of files) {
+        assert.equal(
+          fs.existsSync(path.join(publicSoundDir, file)),
+          true,
+          `Missing Jungle sound asset: public/sound/${file}`,
+        );
+      }
+    }
+
+    // Cat select randomizes between both approved variants; Wolf select always plays the single howl
+    Math.random = () => 0;
+    assert.equal(sound.resolvePath('jungle-cat'), '/assets/sound/jungle/cat-select-1.mp3');
+    assert.equal(sound.resolvePath('jungle-wolf'), '/assets/sound/jungle/wolf-select.mp3');
+    Math.random = () => 0.99;
+    assert.equal(sound.resolvePath('jungle-cat'), '/assets/sound/jungle/cat-select-2.mp3');
+    assert.equal(sound.resolvePath('jungle-wolf'), '/assets/sound/jungle/wolf-select.mp3');
+
+    // Leopard and Lion reuse the same audio file for select and capture
+    assert.equal(sound.resolvePath('jungle-leopard'), sound.resolvePath('jungle-leopard-capture'));
+    assert.equal(sound.resolvePath('jungle-lion'), sound.resolvePath('jungle-lion-capture'));
+
+    // Den win and simultaneous additive cues load and start all clips together; den lose plays impact only
+    const played: string[] = [];
+    sound.load = async name => ({ play: async () => played.push(name) }) as never;
+    sound.resumeWithTest = async () => true;
+
+    await sound.play('jungle-den-win');
+    assert.deepEqual(played, ['jungle-den-koto', 'jungle-den-impact']);
+
+    played.length = 0;
+    await sound.playSimultaneous(['jungle-move', 'jungle-water-enter']);
+    assert.deepEqual(played, ['jungle-move', 'jungle-water-enter']);
+
+    played.length = 0;
+    await sound.play('jungle-den-lose');
+    assert.deepEqual(played, ['jungle-den-lose']);
+    assert.equal(sound.resolvePath('jungle-den-lose'), '/assets/sound/jungle/den-impact.mp3');
+  } finally {
+    Math.random = random;
+    sound.load = load;
+    sound.resumeWithTest = resumeWithTest;
     sound.setSoundEnabled(soundWasEnabled);
     sound.changeSoundSet(soundSet);
   }

@@ -170,7 +170,7 @@ export const timePickerAndSliders = (
           hl(
             'button',
             {
-              attrs: { role: 'tab', tabindex: 0 },
+              attrs: { role: 'tab', tabindex: 0, 'aria-selected': String(activeMode === mode) },
               class: { active: activeMode === mode },
               on: {
                 click: () => tc.mode(mode),

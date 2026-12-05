@@ -338,7 +338,6 @@
   <string name="subject">Emne</string>
   <string name="send">Send</string>
   <string name="incrementInSeconds">Tillæg i sekunder</string>
-  <string name="freeOnlineChess">Gratis Online-skak</string>
   <plurals name="nbRated">
     <item quantity="one">%s ratet</item>
     <item quantity="other">%s ratede</item>
@@ -425,7 +424,6 @@
   <string name="mustBeInTeam">Skal være medlem af holdet %s</string>
   <string name="youAreNotInTeam">Du er ikke på holdet %s</string>
   <string name="backToGame">Tilbage til partiet</string>
-  <string name="siteDescription">Gratis online skakserver. Spil skak med et rent design. Ingen registrering, ingen reklamer, ingen plugins nødvendige. Spil skak mod computeren, venner eller tilfældige modstandere.</string>
   <string name="xJoinedTeamY">%1$s blev medlem af %2$s</string>
   <string name="xCreatedTeamY">%1$s oprettede holdet %2$s</string>
   <string name="startedStreaming">begyndte at streame</string>

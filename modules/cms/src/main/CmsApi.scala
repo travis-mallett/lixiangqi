@@ -4,7 +4,7 @@ import play.api.i18n.Lang
 import reactivemongo.api.bson.*
 import scalalib.model.Language
 
-import lila.core.i18n.{ LangList, LangPicker, defaultLanguage, toLanguage }
+import lila.core.i18n.{ LangList, LangPicker, toLanguage }
 import lila.core.id.{ CmsPageId, CmsPageKey }
 import lila.db.dsl.{ *, given }
 import lila.ui.Context
@@ -33,15 +33,11 @@ final class CmsApi(coll: Coll, markdown: lila.memo.MarkdownCache, langList: Lang
       .map(_.sortLike(langList.popularLanguages.toVector, _.language))
 
   def render(key: CmsPageKey, liveCheck: Boolean = false)(using Context): Fu[Option[Render]] =
-    getBestFor(key).flatMap:
-      _.filter(_.live || !liveCheck).so: page =>
+    getBestFor(key, liveCheck).flatMap:
+      _.so: page =>
         markdown
           .toHtml(s"cms:${page.id}", page.markdown, lila.cms.markdownOptions)
           .map(Render(page, _).some)
-
-  def asMarkdown(key: CmsPageKey)(using Context): Fu[Option[String]] =
-    getBestFor(key).map2: page =>
-      s"# ${page.title}\n\n${page.markdown}"
 
   def renderOpt(key: CmsPageKey)(using Context): Fu[RenderOpt] =
     render(key).map(RenderOpt(key, _))
@@ -56,16 +52,15 @@ final class CmsApi(coll: Coll, markdown: lila.memo.MarkdownCache, langList: Lang
 
   def delete(id: CmsPageId): Funit = coll.delete.one($id(id)).void
 
-  def getBestFor(key: CmsPageKey)(using ctx: Context): Fu[Option[CmsPage]] =
+  def getBestFor(key: CmsPageKey, liveCheck: Boolean = false)(using ctx: Context): Fu[Option[CmsPage]] =
     val queryLang = ctx.req.getQueryString("lang").flatMap(Lang.get).map(toLanguage)
-    val prefered = queryLang match
-      case Some(query) => List(query)
-      case None => langPicker.preferedLanguages(ctx.req, ctx.lang) :+ defaultLanguage
+    val preferred = CmsPage.preferredLanguages(queryLang, langPicker.preferedLanguages(ctx.req, ctx.lang))
     coll
-      .list[CmsPage]($doc("key" -> key, "language".$in(prefered)))
+      .list[CmsPage]($doc("key" -> key, "language".$in(preferred)))
       .map: dbPages =>
-        val selected = prefered.collectFirstSome: language =>
-          dbPages.find(_.language == language)
-        selected
-          .orElse(CmsPageDefaults.get(key))
-          .orElse(CmsRecoveredPageDefaults.get(key))
+        CmsPage.select(
+          key,
+          preferred,
+          dbPages,
+          canPreview = !liveCheck && lila.core.perm.Granter.opt(_.Pages)(using ctx.me)
+        )

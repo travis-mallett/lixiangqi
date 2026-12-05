@@ -1,0 +1,43 @@
+Traditional Dou Shou Qi board — vector restoration, review draft 1
+
+Source scans: Steven Varner (Wikimedia/Wikipedia user Parsa), 9 January 2007.
+https://en.wikipedia.org/wiki/User:Parsa
+
+Adaptation: LiXiangQi artwork study, 25 November 2026.
+Changes: reconstructed regular grid; traced animals and handwritten labels;
+separated and reused terrain motifs from the larger original detail scans;
+removed surrounding scan/grid residue; normalized paper and red ink; applied
+non-generative sharpening and tonal contour conversion; created SVG and PNG
+exports. No endorsement by the source contributor is implied.
+
+The artwork derivative and its rendered exports are offered under:
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+Legal code: https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+Provide appropriate attribution, the source and license links, and a notice
+of changes when sharing this adaptation. Redistribute adaptations under the
+same or a compatible license, as specified by the linked license.
+
+Sources incorporated into this adaptation:
+https://commons.wikimedia.org/wiki/File:Dou_shou_qi_board.png
+https://commons.wikimedia.org/wiki/File:Dou_shou_qi_den.png
+https://commons.wikimedia.org/wiki/File:Dou_shou_qi_traps.png
+https://commons.wikimedia.org/wiki/File:Dou_shou_qi_river.png
+
+Their Commons description pages display CC BY-SA 3.0 (alongside GFDL).
+This adaptation uses the CC BY-SA option. These pages identify the scanner
+but do not name the original printed-board illustrator or manufacturer.
+The attribution above records the available provenance; it does not assert
+that all traditional board illustrations are in the public domain.
+
+Reference-only files NOT incorporated into the artwork:
+hong-kong-board.png — Outlookxp, CC BY-SA 3.0, Wikimedia Commons.
+  https://commons.wikimedia.org/wiki/File:香港鬥獸棋棋盤.png
+ocastudios-lion-reference.svg/.png — OpenClipart/Ocastudios, CC0, Wikimedia Commons.
+  https://commons.wikimedia.org/wiki/File:Doushouqi-lion.svg
+dreams-dean-reference.jpg — commercial Dreams Dean Studio preview; retain only
+  as a local research reference. It is not licensed as part of this derivative.
+  https://www.dreamsdean.com/兒童鬥獸棋
+
+Source image hashes and the final SVG hash are recorded in manifest.json.

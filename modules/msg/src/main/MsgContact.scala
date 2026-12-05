@@ -60,11 +60,11 @@ private final class ContactApi(userColl: Coll)(using Executor):
       .list(ids.size)
       .map(_.collect { case c if !c.isTroll && !c.isAlt => c.id }.toSet)
 
-  def contacts(orig: UserId, dest: UserId): Fu[Option[Contacts]] =
+  def byIds(ids: List[UserId]): Fu[List[Contact]] =
     import lila.core.user.BSONFields as F
     userColl
       .byOrderedIds[Contact, UserId](
-        List(orig, dest),
+        ids,
         $doc(
           F.kid -> true,
           F.enabled -> true,
@@ -74,6 +74,9 @@ private final class ContactApi(userColl: Coll)(using Executor):
           F.seenAt -> true
         ).some
       )(_.id)
+
+  def contacts(orig: UserId, dest: UserId): Fu[Option[Contacts]] =
+    byIds(List(orig, dest))
       .map:
         case List(o, d) => Contacts(o, d).some
         case _ => none

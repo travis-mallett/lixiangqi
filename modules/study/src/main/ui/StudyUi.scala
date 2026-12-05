@@ -1,7 +1,6 @@
 package lila.study
 package ui
 
-import lila.core.study.IdName
 import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
@@ -27,17 +26,22 @@ final class StudyUi(helpers: Helpers):
       )
     )
 
-  private def studyButton(s: IdName, chapterCount: Int) =
+  private def studyButton(destination: Study.Destination)(using Context) =
+    val Study.Destination(s, chapterCount, firstChapter) = destination
     val btn =
       if Study.maxChapters <= chapterCount then submitButton(cls := "disabled", st.disabled)
       else submitButton
 
-    btn(name := "as", value := s.id, cls := "button button-empty study submit")(s.name)
+    btn(name := "as", value := s.id, cls := "button button-empty study submit")(
+      strong(s.name),
+      firstChapter.map(name => span(name)),
+      small(trans.study.nbChapters.pluralSame(chapterCount), " · ", s.id.value)
+    )
 
   def create(
       data: lila.study.StudyForm.importGame.Data,
-      owner: List[(IdName, Int)],
-      contrib: List[(IdName, Int)]
+      owner: List[Study.Destination],
+      contrib: List[Study.Destination]
   )(using Context) =
     div(cls := "study-create")(
       postForm(action := routes.Study.create)(

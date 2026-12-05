@@ -23,3 +23,20 @@ test('stalemate and checkmate use identical mate cues; draws and adjudicated los
   assert.equal(xiangqiMoveSound({ ...state, check: true, gameResult: '1/2-1/2' }).mate, false);
   assert.equal(xiangqiMoveSound({ ...state, legalMoves: ['a1a2'], check: true }).mate, false);
 });
+
+test('Banqi elimination and immobilization use the mate cue for either winner', () => {
+  const state: RulesState = {
+    variant: 'banqi',
+    fen: '',
+    ply: 12,
+    turn: 'red',
+    check: false,
+    legalMoves: [],
+    gameResult: '1-0',
+  };
+  for (const gameResult of ['1-0', '0-1'])
+    for (const termination of ['elimination', 'immobilization'])
+      assert.equal(xiangqiMoveSound({ ...state, gameResult, termination }).mate, true);
+  for (const termination of ['noProgress', 'threefold-repetition'])
+    assert.equal(xiangqiMoveSound({ ...state, gameResult: '1/2-1/2', termination }).mate, false);
+});

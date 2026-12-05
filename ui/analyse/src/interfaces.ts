@@ -76,7 +76,8 @@ export interface AnalysePref {
 }
 
 export interface ServerEvalData {
-  ch: string;
+  complete?: boolean;
+  ch?: string;
   analysis?: Analysis;
   tree: TreeNodeLite;
   division?: Division;
@@ -167,6 +168,9 @@ export interface AnalyseOpts {
   embed?: boolean;
   socketUrl?: string;
   socketVersion?: number;
+  analysisInProgress?: boolean;
+  analysisRequestUrl?: string;
+  watchAnalysis?: (active: boolean) => void;
 }
 
 export interface JustCaptured extends Piece {

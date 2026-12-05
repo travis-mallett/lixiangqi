@@ -1,7 +1,36 @@
-import { span } from './appearance';
+import { janggiOctagonPoints, janggiOctagonRayDistance } from '../layout';
+import { janggiPieceLetter, span } from './appearance';
 import type { MotionHost } from './types';
 
 const namespace = 'http://www.w3.org/2000/svg';
+// Ring centerline sits 2.6 units outside the piece silhouette in its 92x92 canvas;
+// with a 6.2-unit cyan stroke, its outer edge sits at 5.7 units (+0.8 gap = 6.5).
+const JANGGI_HALO_OUTSET = 2.6;
+const JANGGI_HALO_CONNECTOR_OUTSET = 6.5;
+
+const isJanggiBoard = (surface: HTMLElement): boolean =>
+  !!surface.closest('[data-board-definition="janggi"]');
+
+export function syncJanggiHalo(container: HTMLElement, piece: HTMLElement | undefined): void {
+  const letter = janggiPieceLetter(piece) ?? 'n';
+  let svg = container.querySelector<SVGSVGElement>(':scope > .janggi-last-move-halo');
+  if (!svg) {
+    svg = document.createElementNS(namespace, 'svg');
+    svg.classList.add('janggi-last-move-halo');
+    svg.setAttribute('viewBox', '0 0 92 92');
+    svg.setAttribute('aria-hidden', 'true');
+    const ring = document.createElementNS(namespace, 'polygon');
+    ring.classList.add('janggi-last-move-halo__ring');
+    const core = document.createElementNS(namespace, 'polygon');
+    core.classList.add('janggi-last-move-halo__core');
+    svg.append(ring, core);
+    container.append(svg);
+  }
+  if (svg.dataset.janggiRole === letter) return;
+  svg.dataset.janggiRole = letter;
+  const points = janggiOctagonPoints(letter, JANGGI_HALO_OUTSET);
+  for (const polygon of svg.querySelectorAll('polygon')) polygon.setAttribute('points', points);
+}
 
 /** Check belongs to the visible piece, including its lifted face, never a board square. */
 export function syncCheckPresentation(host: MotionHost): void {
@@ -26,9 +55,14 @@ export function syncCheckPresentation(host: MotionHost): void {
 /** One origin, destination and connector implementation for every board topology. */
 export function syncIndicators(host: MotionHost): void {
   const surface = host.surface;
+  const janggi = isJanggiBoard(surface);
   const move = host.highlight ? host.lastMove : undefined;
   const origin = move?.[0],
     destination = move?.[move.length - 1];
+  const destPiece =
+    janggi && destination
+      ? (host.findPiece(destination) ?? (origin ? host.findPiece(origin) : undefined))
+      : undefined;
   const size = host.size();
   for (const [kind, location] of [
     ['origin', origin],
@@ -51,6 +85,10 @@ export function syncIndicators(host: MotionHost): void {
     marker.style.width = `${size[0]}px`;
     marker.style.height = `${size[1]}px`;
     if (!host.animating) marker.classList.remove('xiangqi-motion-underlay');
+    if (kind === 'destination') {
+      if (janggi) syncJanggiHalo(marker, destPiece);
+      else marker.querySelector(':scope > .janggi-last-move-halo')?.remove();
+    }
   }
   let connector = surface.querySelector<SVGSVGElement>('.xiangqi-last-move-connector');
   if (!origin || !destination || origin === destination || size[0] <= 0 || size[1] <= 0) {
@@ -76,12 +114,16 @@ export function syncIndicators(host: MotionHost): void {
   const distance = Math.hypot(x2 - x1, y2 - y1);
   const dx = (x2 - x1) / distance,
     dy = (y2 - y1) / distance;
+  const startOffset = 0.4;
+  const endOffset = janggi
+    ? janggiOctagonRayDistance(janggiPieceLetter(destPiece) ?? 'n', -dx, -dy, JANGGI_HALO_CONNECTOR_OUTSET)
+    : 0.5;
   const line = connector.firstElementChild!;
   for (const [name, value] of Object.entries({
-    x1: x1 + dx * 0.4,
-    y1: y1 + dy * 0.4,
-    x2: x2 - dx * 0.5,
-    y2: y2 - dy * 0.5,
+    x1: x1 + dx * startOffset,
+    y1: y1 + dy * startOffset,
+    x2: x2 - dx * endOffset,
+    y2: y2 - dy * endOffset,
   }))
     line.setAttribute(name, String(value));
 }
@@ -92,6 +134,7 @@ export function destinationMarker(host: MotionHost, location: string): HTMLEleme
 }
 
 export function syncLastMovePresentation(state: MotionHost): void {
+  const janggi = isJanggiBoard(state.surface);
   const destination =
     state.highlight && state.lastMove ? state.lastMove[state.lastMove.length - 1] : undefined;
   let element = state.surface.firstElementChild;
@@ -100,18 +143,22 @@ export function syncLastMovePresentation(state: MotionHost): void {
       const root = element as HTMLElement;
       root.classList.toggle('xiangqi-last-move-destination', state.key(root) === destination);
       if (state.key(root) === destination && !root.classList.contains('xiangqi-motion-piece')) {
-        ensureLastMovePresentation(root);
+        ensureLastMovePresentation(root, janggi);
       } else clearLastMovePresentation(root);
     }
     element = element.nextElementSibling;
   }
 }
 
-function ensureLastMovePresentation(root: HTMLElement): void {
-  if (root.classList.contains('xiangqi-last-move-piece')) return;
-  const highlight = span('xiangqi-last-move-highlight');
-  root.append(highlight);
+function ensureLastMovePresentation(root: HTMLElement, janggi: boolean): void {
+  let highlight = root.querySelector<HTMLElement>(':scope > .xiangqi-last-move-highlight');
+  if (!highlight) {
+    highlight = span('xiangqi-last-move-highlight');
+    root.append(highlight);
+  }
   root.classList.add('xiangqi-last-move-piece');
+  if (janggi) syncJanggiHalo(highlight, root);
+  else highlight.querySelector(':scope > .janggi-last-move-halo')?.remove();
 }
 
 export function clearLastMovePresentation(root: HTMLElement): void {

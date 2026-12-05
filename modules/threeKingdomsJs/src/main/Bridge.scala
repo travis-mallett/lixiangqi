@@ -116,31 +116,6 @@ object Bridge:
     val result = Rules.event(p, player, action)
     PositionCodec.write(result.fold(error => throw IllegalArgumentException(error), identity))
 
-  private def engineResult(result: Engine.Result): js.Object =
-    js.Dynamic.literal(
-      lines = result.lines
-        .map(line =>
-          js.Dynamic.literal(
-            scores = line.scores.toJSArray,
-            pvMoves = line.line.map(_.key).toJSArray,
-            active = line.active.toVector.sortBy(_.ordinal).map(_.color).toJSArray,
-            winners = line.winners.fold[js.Any](null)(_.toVector.sortBy(_.ordinal).map(_.color).toJSArray)
-          )
-        )
-        .toJSArray,
-      depth = result.depth,
-      nodes = result.nodes
-    )
-
-  @JSExport def analyze(
-      value: String,
-      depth: Int,
-      nodes: Int,
-      multiPv: Int,
-      emit: js.Function1[js.Object, Unit]
-  ): js.Object =
-    engineResult(Engine.search(parse(value), depth, nodes, multiPv, result => emit(engineResult(result))))
-
   /** The arrow follows the same logical path as move generation, including the horse's leg. */
   @JSExport def route(value: String, move: String): js.Array[String] =
     val p = parse(value)

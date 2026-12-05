@@ -123,9 +123,10 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
   private def onApproved(req: TitleRequest)(using Me) =
     for
       user <- env.user.api.byId(req.userId).orFail(s"User ${req.userId} not found")
-      _ <- modC.doSetTitle(user.id, req.data.title.some)
+      _ <- modC.doSetTitle(user.id, req.confirmedTitle.some)
       url = routeUrl(routes.TitleVerify.show(req.id))
-      note = s"Title verified: ${req.data.title}. Public: ${if req.data.public then "Yes" else "No"}. $url"
+      note =
+        s"Title verified: ${req.confirmedTitle}. Public: ${if req.data.public then "Yes" else "No"}. $url"
       _ <- env.user.noteApi.write(user.id, note, modOnly = true, dox = false)
       _ <- req.data.public.so:
         env.user.repo.setRealName(user.id, req.data.realName)

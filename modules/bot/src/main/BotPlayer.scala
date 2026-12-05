@@ -23,7 +23,7 @@ final class BotPlayer(
         case Left(error) => clientError(error)
         case Right(uci) =>
           lila.mon.bot.moves(me.username.value).increment()
-          if !pov.isMyTurn then clientError("Not your turn, or game already over")
+          if !pov.game.playableBy(pov.color) then clientError("Not your turn, or game already over")
           else
             val promise = Promise[Unit]()
             if pov.player.isOfferingDraw && offeringDraw.has(false) then declineDraw(pov)

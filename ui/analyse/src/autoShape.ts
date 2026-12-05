@@ -1,6 +1,6 @@
 import { coordinateMove, type BoardMark } from '@lixiangqi/board';
-import { analysisBoardArrows } from 'xiangqi';
 
+import { analysisBoardArrows } from 'lib/ceval';
 import { annotationShapes } from 'lib/game/glyphs';
 import type { XiangqiSide as Color } from 'lib/game/xiangqi';
 
@@ -44,12 +44,16 @@ export function compute(ctrl: AnalyseCtrl): BoardMark[] {
   const previewMove = hovering?.fen === node.fen ? hovering.uci : undefined;
   const best = node.eval?.best ?? ctrl.nextNodeBest();
   const engineLines =
-    ctrl.isCevalAllowed() && ctrl.showBestMoveArrows() && ctrl.showEvaluation()
-      ? node.ceval?.pvs.length
-        ? node.ceval.pvs.map(pv => pv.moves)
-        : best
-          ? [[best]]
-          : []
+    ctrl.isCevalAllowed() && ctrl.cevalEnabled() && ctrl.showBestMoveArrows() && ctrl.showEvaluation()
+      ? ctrl.bookResult
+        ? ctrl.bookResult.moves.slice(0, ctrl.ceval.search.multiPv).map(move => move.pvMoves)
+        : ctrl.awaitingBook
+          ? []
+          : node.ceval?.pvs.length
+            ? node.ceval.pvs.map(pv => pv.moves)
+            : best
+              ? [[best]]
+              : []
       : [];
   const gamebook = !!(ctrl.study?.data.chapter.gamebook && !ctrl.study.gamebookPlay);
   const children = ctrl.showVariationArrows()
@@ -57,7 +61,7 @@ export function compute(ctrl: AnalyseCtrl): BoardMark[] {
     : [];
   const shapes: BoardMark[] = analysisBoardArrows({
     engineLines,
-    turn: color,
+    fen: node.fen,
     orientation: ctrl.getOrientation(),
     children: gamebook ? [] : children,
     previewMove,

@@ -20,6 +20,7 @@ final private class LobbySyncActor(
   import LobbySyncActor.*
 
   private val hookRepo = new HookRepo
+  private val hookRequests = new HookRequests
 
   private var remoteDisconnectAllAt = nowInstant
 
@@ -32,6 +33,15 @@ final private class LobbySyncActor(
 
     // solve circular reference
     case SetSocket(actor) => socket = actor
+
+    case SetupBus.AddHook(hook) if !hookRequests.accepts(hook) => ()
+
+    case SetupBus.CancelRatedHook(sri, user, request) =>
+      hookRequests.cancel(sri, user, request)
+      hookRepo
+        .bySri(sri)
+        .filter(h => h.userId.contains(user) && h.requestId.contains(request))
+        .foreach(remove)
 
     case msg @ SetupBus.AddHook(hook) =>
       lila.mon.lobby.hook.create.increment()
@@ -136,9 +146,34 @@ final private class LobbySyncActor(
     case HookSub(member, true) =>
       socket ! AllHooksFor(member, hookRepo.filter { biter.showHookTo(_, member) }.toSeq)
 
-    case HookThieve.HookBus.GetCandidates(_, _, promise) =>
-      // Only explicit homepage-pool joins can create ranked Xiangqi games.
-      promise.success(HookThieve.PoolHooks(Vector.empty))
+    case HookThieve.HookBus.GetCandidates(clock, limit, track, promise) =>
+      // Share the same opponents with native pool clients, without taking casual offers into rated games.
+      promise.success(
+        HookThieve.PoolHooks(
+          hookRepo
+            .filter(h =>
+              track.isDefined && h.clock == clock && h.moveTimeLimit == limit && h.rankTrack == track &&
+                h.gameVariant == track
+                  .fold(lila.xiangqi.GameVariant.Xiangqi)(lila.core.rank.RankTrackId.variant) &&
+                h.color == TriColor.Random && h.user.exists(u => !u.bot)
+            )
+            .map(h =>
+              HookThieve.PoolHook(
+                h.id,
+                lila.core.pool.PoolMember(
+                  userId = h.user.get.id,
+                  sri = h.sri,
+                  from = lila.core.pool.PoolFrom.Hook,
+                  rank = h.user.get.rankFor(track),
+                  lame = h.lame,
+                  blocking = h.user.get.blocking,
+                  traffic = h.traffic
+                )
+              )
+            )
+            .toVector
+        )
+      )
 
     case HookThieve.HookBus.StolenHookIds(ids) =>
       hookRepo.byIds(ids.toSet).foreach(remove)

@@ -54,6 +54,14 @@ case class Puzzle(
 
   def hasTheme(anyOf: PuzzleTheme*) = anyOf.exists(t => themes(t.key))
 
+  def objective: lila.core.history.PuzzleObjective =
+    lila.core.history.PuzzleObjective
+      .from(playback.objective)
+      .getOrElse(lila.core.history.PuzzleObjective.Tactic)
+
+  def isMate: Boolean = objective == lila.core.history.PuzzleObjective.Mate
+  def isTactic: Boolean = objective == lila.core.history.PuzzleObjective.Tactic
+
 object Puzzle:
 
   case class Playback(objective: String, solutions: Vector[Vector[String]], startingCp: Option[Int])

@@ -7,7 +7,7 @@ import play.api.data.Forms.*
 
 import lila.app.{ *, given }
 import lila.common.Json.given
-import lila.msg.GlobalChat
+import lila.msg.{ GlobalChat, InboxCursor, MsgThread }
 
 final class Msg(env: Env) extends LilaController(env):
 
@@ -45,10 +45,14 @@ final class Msg(env: Env) extends LilaController(env):
         )
       case Some(before) =>
         JsonOk:
-          for
-            threads <- env.msg.api.moreContacts(millisToInstant(before))
-            contacts <- contactPage(threads, Some(millisToInstant(before)), env.msg.api.contactsPerPage)
-          yield Json.obj("contacts" -> contacts)
+          val cursor = InboxCursor.from(Some(before), get("cursor"))
+          val max = env.msg.api.contactsPerPage
+          env.msg.api
+            .contactThreads(cursor, max + 1)
+            .flatMap { threads =>
+              env.msg.groups.contacts(cursor, max + 1).flatMap(mergeContacts(threads, _, max))
+            }
+            .map(page => Json.obj("contacts" -> page.contacts, "contactsNext" -> page.next.map(_.json)))
   }
 
   def convo(username: UserStr, before: Option[Long] = None) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) {
@@ -57,17 +61,27 @@ final class Msg(env: Env) extends LilaController(env):
       then Redirect(getUserStr("user").fold(routes.Msg.home())(routes.Msg.convo(_)))
       else
         env.msg.api
-          .convoWithMe(username, before)
+          .convoWithMe(username, InboxCursor.from(before, get("cursor")))
           .flatMap:
             case None => negotiate(Redirect(routes.Msg.home()), notFoundJson())
             case Some(c) =>
-              def json = for
+              def conversation = for
                 mod <- inboxModerator
+                convo <- env.msg.json.convo(c)
+              yield Json.obj("convo" -> convo.add("canModerate" -> mod))
+              def bootstrap = for
                 inbox <- inboxJson(c.contact.id.some)
-              yield inbox + ("convo" -> env.msg.json.convo(c).add("canModerate" -> mod))
+                data <- conversation
+              yield inbox ++ data
+              def focus = if before.nonEmpty then conversation
+              else
+                for
+                  data <- conversation
+                  names <- env.clas.api.clas.myPotentialStudentNames(List(c.contact.id))
+                yield data.add("names" -> Option.when(names.nonEmpty)(names))
               negotiateApi(
-                html = Ok.async(json.map(views.msg.home)),
-                api = _ => JsonOk(json)
+                html = Ok.async(bootstrap.map(views.msg.home)),
+                api = _ => JsonOk(if get("view").contains("conversation") then focus else bootstrap)
               ).map(_.hasPersonalData)
   }
 
@@ -178,7 +192,7 @@ final class Msg(env: Env) extends LilaController(env):
   )
 
   private def actionResult(result: Fu[lila.msg.Msg]) =
-    result.map(msg => Ok(Json.obj("ok" -> true, "msg" -> env.msg.json.renderMsg(msg)))).recover {
+    result.flatMap(env.msg.json.timelineMsg).map(msg => Ok(Json.obj("ok" -> true, "msg" -> msg))).recover {
       case lila.msg.MsgActionError("notFound") => NotFound(jsonError("notFound"))
       case lila.msg.MsgActionError("unsafeLink") => UnprocessableEntity(jsonError("unsafeLink"))
       case lila.msg.MsgActionError("invalidBoard") => UnprocessableEntity(jsonError("invalidBoard"))
@@ -192,32 +206,48 @@ final class Msg(env: Env) extends LilaController(env):
   private def inboxJson(withConvo: Option[UserId])(using me: Me) =
     import lila.common.Json.lightUserWrites
     for
-      threads <- env.msg.api.myThreads
-      contactIds = withConvo.toList ::: threads.map(_.other)
-      studentNames <- env.clas.api.clas.myPotentialStudentNames(contactIds)
-      contacts <- contactPage(threads, None, env.msg.api.inboxSize)
+      threads <- env.msg.api.contactThreads(None, env.msg.api.inboxSize + 1)
+      groups <- env.msg.groups.contacts(None, env.msg.api.inboxSize + 1)
+      page <- mergeContacts(threads, groups, env.msg.api.inboxSize, prioritize = true)
+      studentNames <- env.clas.api.clas.myPotentialStudentNames(withConvo.toList ::: threads.map(_.other))
       global <- me.kid.no.so(env.msg.globalChat.contact.map(List(_)))
       organization <- env.msg.organization.snapshot
     yield Json.obj(
       "me" -> Json.toJsObject(me.light).add("bot" -> me.isBot),
-      "contacts" -> JsArray(global ++ contacts.value),
+      "contacts" -> (global ++ page.contacts),
+      "contactsNext" -> page.next.map(_.json),
       "organization" -> organization,
       "names" -> studentNames
     )
 
-  private def contactPage(threads: List[lila.msg.MsgThread], before: Option[Instant], max: Int)(using
-      Me
-  ): Fu[JsArray] = for
-    directs <- env.msg.json.threadsJson(threads)
-    groups <- env.msg.groups.contacts(before, max)
-  yield
-    if groups.isEmpty then directs
-    else
-      JsArray(
-        (directs.value.toList.map(j => (j \ "lastMsg" \ "date").as[Long] -> j) ++ groups.map((at, j) =>
-          at.toEpochMilli -> j
-        )).sortBy(-_._1).take(max).map(_._2)
-      )
+  private case class ContactPage(contacts: List[JsValue], next: Option[InboxCursor])
+
+  private def mergeContacts(
+      threads: List[MsgThread],
+      groups: List[(Instant, JsObject)],
+      max: Int,
+      prioritize: Boolean = false
+  )(using
+      me: Me
+  ): Fu[ContactPage] = env.msg.json
+    .threadsJson(threads)
+    .map: directs =>
+      val directRows = threads
+        .zip(directs.value)
+        .map: (thread, data) =>
+          (thread.visibleLast(me.userId).date.toEpochMilli, thread.id.value, data, thread.isPriority)
+      val groupRows = groups.map: (at, data) =>
+        (at.toEpochMilli, (data \ "user" \ "id").as[String], data, false)
+      val rows =
+        (directRows ++ groupRows).sortBy(r => r._1 -> r._2)(using Ordering.Tuple2[Long, String].reverse)
+      val visible = rows.take(max)
+      val next = Option
+        .when(rows.size > max)(visible.last)
+        .map: (at, id, _, _) =>
+          InboxCursor(millisToInstant(at), Some(id))
+      // The official account can lead the first page without moving the chronological boundary.
+      val ordered = if prioritize then visible.sortBy(r => !r._4) else visible
+      ContactPage(ordered.map(_._3), next)
 
   private val actionName = nonEmptyText(maxLength = 20)
   private val actionValue = default(text(maxLength = 480), "")
@@ -248,36 +278,38 @@ final class Msg(env: Env) extends LilaController(env):
   def collection(scope: String, before: Option[Long]) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) {
     _ ?=> me ?=>
       import lila.db.dsl.{ *, given }
-      val at = before.map(millisToInstant)
+      val at = InboxCursor.from(before, get("cursor"))
       JsonOk:
         for
           ids <- env.msg.organization.selected(scope)
           (rooms, users) = ids.partition(lila.msg.MsgGroups.validId)
-          threads <- env.msg.api.collectionThreads(users.map(UserId(_)), scope == "unread", at)
-          directs <- env.msg.json.threadsJson(threads)
+          threads <- env.msg.api.collectionThreads(users.map(UserId(_)), scope == "unread", at, 51)
           selected = $inIds(rooms)
           groups <- env.msg.groups.contacts(
             at,
-            50,
+            51,
             if scope == "unread" then
               $or(
                 selected,
-                $doc(s"previews.${me.userId}.read" -> false, s"previews.${me.userId}.user".$ne(me.userId))
+                $doc(
+                  s"previews.${me.userId}.read" -> false,
+                  s"previews.${me.userId}.user".$ne(me.userId),
+                  s"previews.${me.userId}.deleted".$ne(true)
+                )
               )
             else selected
           )
-          contacts = (directs.value.toList.map(j => (j \ "lastMsg" \ "date").as[Long] -> j) ++ groups.map(
-            (at, j) => at.toEpochMilli -> j
-          )).sortBy(-_._1).take(50)
+          page <- mergeContacts(threads, groups, 50)
         yield Json.obj(
-          "contacts" -> contacts.map(_._2),
-          "before" -> Option.when(contacts.size == 50)(contacts.last._1)
+          "contacts" -> page.contacts,
+          "before" -> page.next.map(_.before.toEpochMilli),
+          "next" -> page.next.map(_.json)
         )
   }
 
   def history(chat: String, q: String, files: Boolean, before: Option[Long], cursor: String) =
     AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
-      groupResult(JsonOk(env.msg.actions.history(chat, q, files, before, cursor)))
+      groupResult(JsonOk(env.msg.actions.history(chat, q, files, before, cursor, get("around"))))
     }
 
   def friends = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
@@ -319,10 +351,13 @@ final class Msg(env: Env) extends LilaController(env):
     else fuFalse
 
   def group(id: String, before: Option[Long]) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+    val boundary = InboxCursor.from(before, get("cursor"))
     val room = if id == GlobalChat.id then
-      inboxModerator.flatMap(env.msg.globalChat.conversation(before, _, getBool("compact")))
+      inboxModerator.flatMap(env.msg.globalChat.conversation(boundary, _, getBool("compact")))
     else
-      inboxModerator.flatMap(mod => env.msg.groups.conversation(id, before).map(_.add("canModerate" -> mod)))
+      inboxModerator.flatMap(mod =>
+        env.msg.groups.conversation(id, boundary).map(_.add("canModerate" -> mod))
+      )
     groupResult(room.flatMap { convo =>
       def data = if id == GlobalChat.id && getBool("compact") then
         fuccess(
@@ -334,7 +369,11 @@ final class Msg(env: Env) extends LilaController(env):
           )
         )
       else inboxJson(None).map(_ + ("convo" -> convo))
-      negotiateApi(html = Ok.async(data.map(views.msg.home)), api = _ => JsonOk(data)).map(_.hasPersonalData)
+      negotiateApi(
+        html = Ok.async(data.map(views.msg.home)),
+        api = _ =>
+          JsonOk(if get("view").contains("conversation") then fuccess(Json.obj("convo" -> convo)) else data)
+      ).map(_.hasPersonalData)
     })
   }
 

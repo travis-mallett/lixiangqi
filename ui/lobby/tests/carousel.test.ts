@@ -38,7 +38,7 @@ function carousel(t: TestContext, count = 5, initialWidth = 612, options: Histor
     if (type === 'pagehide') pageHide = callback;
   });
   document.body.innerHTML = `<button id="outside">Outside</button><div class="carousel" style="gap:18px">
-    <div class="carousel__track">${Array.from({ length: count }, (_, i) => `<a href="/article/${i}">${i}</a>`).join('')}</div>
+    <div class="carousel__track">${Array.from({ length: count }, (_, i) => `<a href="/article/${i}"><img src="/thumb/${i}.webp"${i >= 2 ? ' loading="lazy"' : ''}>${i}</a>`).join('')}</div>
     <div class="carousel__controls"><button class="carousel__prev"></button><button class="carousel__next"></button></div>
   </div>`;
   const el = document.querySelector<HTMLElement>('.carousel')!;
@@ -74,6 +74,24 @@ function carousel(t: TestContext, count = 5, initialWidth = 612, options: Histor
     },
   };
 }
+
+test('the carousel loads visible thumbnails and adjacent slides as its position and width change', t => {
+  const c = carousel(t, 9, 200);
+  const pending = () =>
+    [...c.track.querySelectorAll('img[loading="lazy"]')].map(img => img.getAttribute('src'));
+  assert.deepEqual(
+    pending(),
+    [2, 3, 4, 5, 6, 7].map(i => `/thumb/${i}.webp`),
+  );
+  c.click('prev');
+  assert.ok(!pending().includes('/thumb/7.webp'));
+  c.click('next');
+  t.mock.timers.tick(10_000);
+  t.mock.timers.tick(600);
+  assert.ok(!pending().includes('/thumb/2.webp'));
+  c.resize(612);
+  assert.deepEqual(pending(), ['/thumb/5.webp', '/thumb/6.webp']);
+});
 
 test('Lichess carousel advances every ten seconds with a 600ms eased slide and loops indefinitely', t => {
   const c = carousel(t);

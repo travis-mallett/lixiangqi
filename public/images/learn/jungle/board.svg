@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Jungle Chess board with twin rivers, traps, and dens">
+  <rect x="22" y="10" width="116" height="140" rx="10" fill="#ead09c" stroke="#4f6d5a" stroke-width="6"/>
+  <rect x="48" y="56" width="28" height="48" rx="3" fill="#63c2d1"/>
+  <rect x="84" y="56" width="28" height="48" rx="3" fill="#63c2d1"/>
+  <rect x="70" y="14" width="20" height="16" rx="2" fill="#4b7990" opacity=".28"/>
+  <rect x="70" y="130" width="20" height="16" rx="2" fill="#ba6750" opacity=".28"/>
+  <g stroke="#694629" stroke-width="1.6" fill="none" opacity=".65">
+    <path d="M34 14v132M48 14v132M62 14v132M76 14v132M90 14v132M104 14v132M118 14v132M126 14v132"/>
+    <path d="M26 28h108M26 42h108M26 56h108M26 72h108M26 88h108M26 104h108M26 118h108M26 132h108"/>
+  </g>
+  <circle cx="80" cy="21" r="5" fill="#4b7990"/>
+  <circle cx="80" cy="139" r="5" fill="#a9362e"/>
+  <g fill="none" stroke="#a9362e" stroke-width="1.6" stroke-dasharray="2.5 2">
+    <rect x="58" y="132" width="10" height="10"/>
+    <rect x="75" y="118" width="10" height="10"/>
+    <rect x="92" y="132" width="10" height="10"/>
+  </g>
+  <g fill="none" stroke="#4b7990" stroke-width="1.6" stroke-dasharray="2.5 2">
+    <rect x="58" y="18" width="10" height="10"/>
+    <rect x="75" y="32" width="10" height="10"/>
+    <rect x="92" y="18" width="10" height="10"/>
+  </g>
+</svg>

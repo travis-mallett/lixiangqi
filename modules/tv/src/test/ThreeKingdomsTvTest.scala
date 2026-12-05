@@ -5,7 +5,7 @@ import lila.threeKingdoms.*
 class ThreeKingdomsTvTest extends munit.FunSuite:
   private val game = KingdomGame(
     GameId("tvking01"),
-    Vector("red", "blue", "green").map(id => Seat(Some(UserId(id)), None, None)),
+    Vector("red", "blue", "green").map(id => Seat(Some(UserId(id)), None)),
     Position.initial,
     Position.initial,
     ClockState.start(ClockConfig(), 1000),

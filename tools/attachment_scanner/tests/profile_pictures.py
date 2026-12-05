@@ -61,6 +61,8 @@ def verify_profile_pictures(site):
     content, headers = site.call(path)
     assert headers["Content-Type"] == "image/webp" and content[:4] == b"RIFF"
     assert site.json("/api/user/" + alice)["picture"] == path
+    profile, _ = site.call("/@/" + alice, extra_headers={"Accept": "text/html"})
+    assert b'class="profile-picture"' in profile and f'src="{path}"'.encode() in profile
     users = site.json("/api/users", data=alice.encode(), extra_headers={"Content-Type": "text/plain"})
     assert users[0]["picture"] == path
 

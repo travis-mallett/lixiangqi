@@ -27,4 +27,5 @@
   <string name="allCountries">All countries</string>
   <string name="lastLogin">Last login</string>
   <string name="lichessRating">Lixiangqi rating</string>
+  <string name="noCoachesFound">No coaches found.</string>
 </resources>

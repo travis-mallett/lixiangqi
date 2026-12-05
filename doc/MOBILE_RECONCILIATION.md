@@ -1,5 +1,688 @@
 # Website and mobile reconciliation
 
+## Player streams and puzzle playback — December 4, 2026
+
+The server supports simultaneous mobile observers of the same seat and subscribes before reading game state. Public streams reconcile takebacks and complete after a terminal snapshot. The adult player consumes historical check data and preserves the recorded game when opening analysis.
+
+Puzzle results accept an optional client attempt identifier. Updated clients reuse it on retries. The server acknowledges the original result and identifies permanently missing puzzles. The browser and adult app both use the published solution positions and wait for a usable hint before changing rating eligibility.
+
+Deploy the server with the matching browser assets, then release the adult app including the new Pikafish bridge. The Kids queue tracks follow-ups for its own player and reward flows. The adult machine receipt records the reviewed working-tree fingerprints. [Implementation by review finding](../../lixiangqi-mobile/doc/PLAYBACK_FIXES.md)
+
+## Inbox review fixes — December 4, 2026
+
+The six high, twenty medium and eight lower-priority findings in the inbox review
+were implemented across the web server, browser and adult Flutter app. Both clients
+consume the same chronological contact and message cursors, conversation-only reads,
+visibility checks and group receipts. The adult app also reconciles notifications,
+refreshes, drafts, selection and failed attachment loads. Xiangqi Kids has no private
+inbox, Global Chat interface or inbox OAuth scope. It requires no client release.
+
+Deploy the Play server, scanner, translations and web assets together before the
+adult app rollout. Deployment runs the backed-up inbox repair with writers stopped.
+The five product and measurement questions D1–D5 remain open. The aggregate mobile
+checkpoints keep their current positions for unrelated website work.
+
+The website base is `d302d1819d` and the adult app base is `58ebaa2`. Working-tree
+SHA-256 prefixes are `BBF31EC134D8` for the scanner, `7942DB0309DD` for the web
+inbox controller, and `D444E3D82ADE` for the native inbox controller. The production
+assets built and all 880 frontend unit tests passed. Chromium and Firefox each
+passed 62 of 63 inbox scenarios. Both retain the D1 failure about hiding a mixed-author
+selection. The adult Flutter suite passed 636 tests with three skips. Static
+analysis and the Android debug build passed.
+
+Authenticated HTTP checks retrieved all 102 tied messages in each chat type,
+walked the mixed direct/group inbox, unread, archive and custom-folder pages, and checked membership on
+original-message lookup. Three video range requests fetched the blob once and a
+fourth request after access was revoked returned 404. The scanner passed 14 tests
+against a disposable replica set. The application compiled and 20 messaging tests
+and two notification tests passed. The migration recovered its unambiguous test
+records, retained recovery copies, and made no further changes on a second run.
+All 103 deployment tests passed.
+
+## Public search and blog discovery — December 4, 2026
+
+The adult app reads the website’s published blog pages and follows the server’s next-page link. It receives the corrected last page and translation visibility on deployment. Its study notifications link to individual studies. Neither native app consumes the public HTML study directory. Xiangqi Kids has no blog reader or professional game catalogue. The search titles, crawler directives, language links, sitemap, homepage image preload and HTML rendered before JavaScript are website features. Neither app needs a native release.
+
+Website base `d302d1819dc5`. SHA-256 prefixes for the reviewed working tree are `d2178397bad6` for the public sitemap, `64c2f70ab636` for page language and canonical decisions, `5d605d0c74c5` for the homepage and `bb00e701df14` for blog pagination. All 44 adult blog and public reading tests, 880 frontend tests, 26 catalogue tests and four deployment readiness tests passed. Deploy the Play server, compiled assets and translations, and the catalogue service together. Both aggregate checkpoints retain their existing positions because this review covers only these changes.
+
+## Janggi correspondence formation choices — December 4, 2026
+
+The website's active-game feed reports which player must choose a formation.
+After both choices it follows the board turn. The adult app's correspondence
+carousel already filters this feed to games its board can play. Its Turns
+notifications now apply the same filter before offering a native game link.
+The web round supplies the waiting message when a player taps the board from
+a mobile browser. Ship the Play server and compiled web assets together.
+Ship the notification change in the next adult app build.
+
+Xiangqi Kids filters Janggi from lobby refreshes and rejects Janggi game
+bootstraps. It has a Standard live lobby and no correspondence deck. Its two
+variant isolation tests passed. Native Janggi play and formations remain
+deferred under MOBILE-VARIANTS and KIDS-VARIANTS. Both aggregate checkpoints
+retain their existing positions.
+
+Website base `d302d1819dc5`, active-game JSON SHA-256 prefix `5e779a7b4f62`.
+Two signed-in browser sessions verified both formation choices, live updates
+to both homepage cards and Blue's first move. A game created before the
+change showed the corrected waiting state on reopening. Mouse and touch
+checks covered desktop, tablet and phone layouts in light and dark themes.
+Adult base `58ebaa2ba201`, notification adapter `75f5d34f13e8` and
+mixed-turn notification test `84db9cd703a7`. The adult suite passed 623
+tests with three skipped. All 378 Dart files passed formatting. Whole-app
+static analysis passed and the Android debug APK built successfully.
+
+## Inbox layout, photo caching and scrolling — December 4, 2026
+
+Web base `d302d1819dc5`, attachment view SHA-256 prefix `5daa51381ade6644`. Adult base `58ebaa2ba201`, media view prefix `b44657e4e886ee13`. Both timelines reserve space for rich messages. The browser revalidates cached photo bytes and reopens loaded thread history. Adult mobile caches thumbnail data, retains message rows as their indices change, and tracks read visibility only for incoming unread messages. Snapshot serialization runs on a background isolate.
+
+The browser regressions hold back metadata and image bytes on first open and reopen at 390, 820 and 1440 pixels in Chromium and Firefox. The 22 focused browser cases passed. The authenticated HTTP fixture verified geometry, 304 reuse and denial after revocation, and all 20 server messaging tests passed with a replica set. Flutter tests covered layout at three widths, a scroll gesture through read rows, upgrading an old cache, photo reuse and revocation. The full Flutter suite passed 623 tests with three skips. Deploy the scanner, Play server and web assets together, then ship the adult app. Kids has no private inbox, so it needs no client changes. Existing reconciliation checkpoints stay in place.
+
+## Sibling variation ordering — December 3, 2026
+
+Dragging a continuation to the insertion line moves its subtree to that boundary. The
+analysis board numbers variation arrows from the saved child order. The web
+tree fingerprint is `c4137a9dd385a762` (SHA-256 prefix). A desktop preview
+test moved the third continuation to the second slot, checked the rendered
+arrow badges, and reloaded the draft. Collaborative studies require the web
+assets, Play server and patched WebSocket gateway to deploy together.
+
+Adult mobile exposes insertion gaps during a long press in All moves, supports undo, and
+numbered variation arrows. Its move-tree fingerprint is `f19a8e85ec095457`.
+Ship with the next app build. Xiangqi Kids has no analysis move-tree editor.
+Both app checkpoints are unchanged.
+
+The insertion cue ships with the compiled website assets and the next adult app build. Working-tree SHA-256 prefixes are `969afe7331eadf96` for the browser gesture and `df0c0248b03662d7` for the native analysis page. Browser tests covered the first, intermediate, and final slots, arrow numbering, draft reload, and the narrow layout. All 284 web analysis/library tests and 17 native analysis tests passed. Flutter analysis passed.
+
+The web insertion indicator now opens a physical gap in the notation. Preview checks measured row displacement and marker centering, cancelled a drag, and verified the saved order and arrow numbers after a drop. Gesture fingerprint: 78e1c159e2adae52. Ship the built web assets. Adult mobile already provides physical touch insertion gaps in All moves. Kids has no variation editor.
+
+The notation shows the played move, its alternatives, and then its continuation. Interrupted turns put ellipses in the unused cells alongside actual moves. Only sibling alternatives can be sorted. The desktop regression covers forks for both sides and a locked mainline. Deploy web assets (9EBAD9FF0CAAAE20). The adult app uses the same ordering in All moves (9AA246FC9BE52E72) in its next build. Kids has no variation editor. Neither checkpoint advances.
+
+Nested web lines now honor the primary continuation and explicitly forced variations at every level, and a Black reply resumes with its turn prefix after an expanded branch. Verified against the first-turn example in the local preview and with all 286 analysis/library tests. Deploy the built web assets (994FBB20D4C65B9E). Adult All moves already recurses through primaryContinuation and sideVariations and uses individual move tiles. Kids has no variation editor.
+
+The notation list uses a period after the main row number and three literal dots for Black at the start of a variation. Verified the six displayed rows and nested reply in the running preview. Deploy web assets (EE4FCDA75A03A3A2). Adult All moves uses the same prefix in its next build (839C1F117FD6D0B1). Kids has no variation editor.
+
+## Live ChessDB and Pikafish analysis — December 3, 2026
+
+The web analysis board and studies race a ChessDB lookup against the configured
+local search. The browser accepts the first usable result and cancels the other
+operation. Website working-tree SHA-256 prefixes are `44e7eb830524eaa1` for
+the analysis controller and `b358ec50018c3d38` for the ChessDB score decoder.
+Preview checks exercised a real opening lookup, a mate fixture, and a completed
+depth-10 search aborting a delayed lookup. Deploy the compiled web assets.
+
+Adult mobile runs local Pikafish. Its separate Book tab queries game-opening
+statistics and has no ChessDB evaluation toggle. Xiangqi Kids has no equivalent
+analysis panel. Both native apps keep their existing behavior and checkpoints.
+
+The repetition check in `cloudBook.ts` (working-tree SHA-256 prefix
+`0e401e1d9137e74e`) compares piece placement and side to move along the
+selected branch. A preview test played a four-ply horse cycle. At ply three
+the repeating book recommendation yielded to Pikafish, and at ply four the
+browser skipped the book request. In both searches the WASM engine received
+the initial FEN and every move and completed depth 10. This ships in the web
+assets with the same mobile dispositions.
+
+## Standalone analysis and replay fixes — December 3, 2026
+
+The website recovers legacy browser tabs into separate drafts, restores replay
+edits against current game data, and preserves replay tags and rating preferences.
+Adult mobile uses Flutter's analysis controller, file-backed drafts and its own
+opening-book client. Links that open the web board receive the fixes on web
+deployment. Xiangqi Kids uses the shared gameplay and puzzle endpoints and has
+no standalone analysis or Study editor. Neither app needs a native change or
+release. The existing variant review queues and checkpoints still apply.
+
+Website base `d302d1819dc5`. Working-tree SHA-256 prefixes are `a8c4adae888e944b`
+for draft storage, `8a7b08d7a2430d75` for legacy migration, `21cad88fd3add1ad`
+for routes and `9017797856492119` for workspace styling. Browser and service
+checks cover draft conflicts, fresh replay scores, both replay URLs, and the
+standard and versioned JSON watcher responses. Deploy Play and its compiled
+web assets together. The first browser visit imports drafts transactionally
+and retains the original local storage for recovery.
+
+## Phase 2 analysis workspace review — December 2, 2026
+
+The browser now restores edited trees, checks draft revisions on write, and keeps
+Study reloads, annotations and batch scores attached to their original positions.
+The single-column move list, comments and chart share the responsive workspace
+styles. The analysis and notation-trainer packages consume the shared engine
+and board modules directly.
+
+Adult mobile uses its native analysis controller and file-backed drafts. The
+review changed no HTTP payload, Study socket message format, native rules or
+engine assets. Xiangqi Kids has gameplay and puzzles but no Study or standalone
+analysis editor. Neither app needs a code change or release for this review.
+Both reconciliation checkpoints and their outstanding queues remain in place.
+
+Website base `d302d1819dc5`. Working-tree SHA-256 prefixes are `996420965320c107` for
+draft storage and `2d4410ab0b12e6b7` for the workspace stylesheet. The production UI
+build, frontend lint and formatting checks, and 885 frontend tests passed.
+Browser fixtures exercised draft conflicts, clipboard export, remote move
+deletion, and light and dark layouts at 390, 900 and 1440 pixels. Deploy the
+web assets normally. Route cutover and conversion of existing analysis tabs
+belong to Phase 3.
+
+## Manchu Banner dragon artwork — December 2, 2026
+
+Western Chess Symbols, PyChess White Symbols and Paper International Symbols use
+the 24 inner paths of the supplied Banner drawing. Each piece aligns the source
+rim with its own rim and supplies its own red or black palette. The normal web
+asset release delivers all six faces to boards and image exports.
+
+Adult mobile and Xiangqi Kids both bundle the seven Standard roles in these
+three sets. Their native game guards exclude Manchu, so this artwork applies
+only to website boards. The existing mobile variant deferrals still apply.
+
+Website base `d302d1819dc5`. SHA-256 prefixes for the supplied SVG, extracted
+art and generator are `ca0995ca01e7c8bf`, `226967ca36a21bd4` and
+`98e0fd341469fceb`. All six faces regenerated byte-for-byte. The black Paper
+drawing matched the source pixel-for-pixel at 920 × 920. The production build,
+lint and 885 frontend tests passed. Chromium verified all 28 opening pieces
+at 390, 820 and 1440 pixels in light and dark.
+
+## Study annotations and analysis move trees — December 2, 2026
+
+Study updates a title by comment ID and preserves its author and current body.
+Browser scores, PGN depths, forced variations, Three Kingdoms annotations, Study
+scrolling, keyboard interaction and Jieqi replay notation have regression coverage.
+Deploy the Study server and frontend assets together. No data migration is required.
+
+Adult mobile's native analysis move list now displays imported inline titles and
+its comment editor preserves them across edits. Ship this change with the adult
+app. Xiangqi Kids has no native Study or analysis move tree, and its puzzle and
+gameplay consumers are unaffected. Both reconciliation checkpoints stay in place.
+
+Website base `d302d1819dc5`, shared renderer SHA-256 prefix `471f8c06f4d1181f`
+and tree model `2185513871094093`. Adult app base `58ebaa2ba201`, analysis
+model `e47fbeee814d70ce` and analysis page `1df3003ea35b8b50`. The production
+assets built, 876 web tests and 29 Study tests passed, and Chromium verified
+both themes at 390, 820 and 1280 pixels. Flutter analysis passed and the suite
+reported 619 passes and three skips. The Android debug APK built successfully.
+
+## Shared chat title styling — December 2, 2026
+
+Chat identities now use the website's shared `userTitle` renderer, including
+professional title colors and BOT styling. Narrow conversation headers retain
+titles. This covers the common identity renderer used by contacts, conversation
+headers, authors, search, quotes, forwarding and message details.
+
+Adult mobile is **already covered** for shared identity presentation: its inbox
+header, contacts, authors and details use `design/components/player_name.dart`,
+the same native component as other player surfaces. Its native typography remains
+independent; no website CSS port or binary release applies. Xiangqi Kids is
+**not applicable** because it has no inbox or Global Chat. Both checkpoints and
+unrelated review queues remain unchanged. Deploy the website assets normally;
+there is no API, migration or server dependency.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`; SHA-256 fingerprints:
+identity renderer `c600be26eb3dea531a01724f125fe8fa1d80b3a5808a67597382f5aeed6ba5bd`,
+conversation CSS `ddc755cb57ce21901cc5de440dbb3de153e46c4cfe59fb1baf913de46630f9b5`.
+Chromium verified shared computed title color, weight and visibility in light and
+dark at 390, 820 and 1440 pixels. Screenshots are in `artifacts/chat-titles/`.
+The production asset build, code/style lint and all 863 frontend tests passed
+(the test runner was invoked directly because Windows stores `ui/test` as a
+flattened symlink). Changed code was formatted. The repository format check
+still flags the unrelated existing `ui/round/src/title.ts`. No native code changed,
+so native builds and tests were not run. The reconciliation scanner ran before
+and after the change.
+
+## Original learning presentation restored — December 2, 2026
+
+The shared website course restores lichess's map, lesson layout, stage screens,
+star awards, retry flow and learning sounds. Jungle content and saved score keys
+remain intact. Adult mobile opens the website variant catalogue from player
+profiles and receives this course through the browser on web asset deployment;
+no native port or binary release applies. Xiangqi Kids has no Jungle course and
+accepts Standard Xiangqi only, so this change is not applicable to its native UI.
+Both variant deferrals and reconciliation checkpoints remain in place.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`; exact working-tree
+fingerprints, source provenance, test results and deployment disposition are in
+the [restoration record](jungle-course-restoration.md). Production assets and
+863 UI tests passed. Chromium and Firefox passed 40 course scenarios; eight
+authenticated-account cases were skipped without test credentials. The normal
+asset release delivers the change, with no migration or new service.
+
+## Group chat profiles and mentions — December 1, 2026
+
+The website opens the standard mini profile from chat authors, avatars and written
+mentions in private groups, Global Chat and the homepage preview. Photos inherit
+the avatar circle. The website and adult app filter private group members at the
+caret. Global Chat suggests recent participants and searches the account directory
+after two characters. Adult mobile opens the native profile on an avatar tap.
+Xiangqi Kids has no inbox or Global Chat.
+
+Website base `d302d1819dc5`, mention picker SHA-256 prefix `82e3a4274ca679b5`.
+Adult mobile base `58ebaa2ba201`, picker `6a67df0e40c3bc54`. Ship the web assets
+and the adult app independently. Both consume existing endpoints. This scoped
+review leaves the reconciliation checkpoints in place.
+
+The production web build and 862 UI tests passed. Chromium exercised the shared
+popup request, circular photo, signed-out preview, private member list, public
+lookup and mid-sentence keyboard selection. Two other inbox browser cases failed
+on Three Kingdoms board annotations and mixed-author deletion. Flutter analysis
+and the native suite passed (617 tests, three skipped), including a rosterless
+Global Chat widget regression.
+
+## Manchu+ and Three Kingdoms appearance — December 1, 2026
+
+Both variants now use the website's board and piece settings. Their catalogue
+cards link directly to Learn and Xiangqipedia. Adult mobile opens these cards
+from player profiles, so it receives the change with the server and web assets.
+Native variant gameplay stays deferred. Xiangqi Kids supports Standard Xiangqi
+and has neither these boards nor a variant catalogue. Neither app needs a
+binary release or a checkpoint advance. Existing global and Jungle preferences
+work without a data migration.
+
+Website base `d302d1819dc5`, catalogue view SHA-256 prefix `dcd72bc0e38b`
+and appearance resolver `312f76355a48`. The production asset build, 862 UI
+tests, 11 server preference tests and the MongoDB variant migration test passed.
+Edge verified separate global board and piece changes, Jungle's manual choice,
+page reloads, both analysis boards and the two rules links. Screenshots cover
+390, 820 and 1440 pixels in light and dark.
+
+## Jungle Chess course teaching review — December 1, 2026
+
+Reviewed all 91 lessons and revised 56 existing strings plus seven new help strings
+in English, Simplified Chinese and Vietnamese. Seventy decisions in 43 lessons now
+offer a verbal clue before revealing their board answer. Guided examples, verified
+positions, lesson order and saved-progress slots are preserved. The shared website
+course module owns the help controls; native puzzle hints are unaffected.
+
+Adult mobile's profile opens `/variants#jungle`, whose course link opens this
+website course. Those learners receive the revised teaching and help controls on
+web release; no Flutter port or binary update is needed. Xiangqi Kids accepts only
+Standard Xiangqi in `supportsNativeGame` and has no Jungle course. A native Kids
+port is not applicable. Both apps retain their existing checkpoints and variant
+deferrals; their unrelated review queues remain open.
+
+Website base `d302d1819dc5`. Working-tree SHA-256 prefixes: foundation `0c1c8273529e`,
+killing methods `3a0660c4a746`, tactics `462d1271e040`, endgames `c624412f255d`,
+openings `fb696f768169`, shared controller `ff6365dd2ca8`, shared view `6858077fbd64`,
+English catalog `944a91701bd2`. Deploy the localized catalogs and web assets
+together through the normal release process. No migration or new service applies.
+The native course referee, production asset build, 862 UI tests, translation checks
+and all 23 browser scenarios in both Chromium and Firefox passed, including
+targeted rechecks. Global format checks flagged unrelated existing files. Both mobile consumers were inspected and
+the reconciliation scanner was run before and after the change.
+[Responsive screenshots](../artifacts/course-pedagogy/screenshots/)
+
+## Rated matchmaking with an open unlimited Three Kingdoms game
+
+Website base `d302d1819d`, GameRepo.scala SHA-256 prefix `2bc7b0e8d5a8`.
+The server now checks for a positive initial time or increment when deciding
+whether a player's Three Kingdoms game occupies their live matchmaking slot.
+The adult app's pools and the Kids rated 15+0 room both send `poolIn` to the
+server and receive the fix with the server release. Neither needs a binary update
+or a data migration. Both reconciliation checkpoints retain their prior revisions.
+The MongoDB-backed GamesInPlayTest covered unlimited, correspondence, initial-time
+and increment-only games. A read-only production comparison found two players
+incorrectly blocked by the previous query.
+
+## Verified account titles
+
+Website base `d302d1819dc5`, account-title model SHA-256 prefix `bb46dc96679f`.
+The account API continues to return an optional title string. Adult mobile passes
+that string through its player identity parser, including IGM and IFM. Xiangqi Kids
+reads the account ID, username and kid flag and has no professional title reviewer.
+Neither app needs a binary update. Existing requests can be reviewed with the new
+award selector after the website server release. No database migration or mobile
+checkpoint advance is required. TitleAwardTest covers awarding IGM on an existing
+GM request and retaining historical verified badges.
+
+## Shared website loading animation — December 1, 2026
+
+The shared web loader now displays Brush and seal on a 4.4-second loop. The
+production asset build and 860 UI tests passed. Edge verified the served SVG and
+its motion in the local profile menu under both explicit site themes.
+[Light menu](../artifacts/logo-motion-study/installed-light.png) ·
+[Dark menu](../artifacts/logo-motion-study/installed-dark.png)
+
+The adult app uses native Flutter progress indicators. Xiangqi Kids uses native
+indicators and has independent branding. This website change requires only the
+normal web asset release. Both mobile checkpoints retain their prior revisions.
+Website base `d302d1819dc5`, loading SVG SHA-256 prefix `902b83f91f23`.
+
+## LiXiangQi logo — December 1, 2026
+
+Website base `d302d1819dc5`, canonical SVG SHA-256
+`4d7d792ba5e0e5fad3073f37e60b3d5001f7bbb73a78c0b00cd472b1c97923d6`.
+Deploy the server templates and public assets together. The logo reaches navigation,
+sign-in, loading indicators, the icon font, favicons, notifications and sharing cards.
+The adult app ships the new Android and iOS launcher assets and site font in its next
+binary. Xiangqi Kids has separate branding by product decision. Both checkpoints
+stay at their previously reviewed revisions.
+
+Scala compilation, the production asset build and 860 website UI tests passed.
+Edge checked the two supplied paths, theme and hover colors, and responsive
+visibility on the running site. [Light navigation](../artifacts/site-logo/navigation-light.png) ·
+[Dark navigation](../artifacts/site-logo/navigation-dark.png)
+
+### Browser favicon — December 4, 2026
+
+The website advertises a stable 96 px red seal PNG for browser tabs and search.
+Unfocused game tabs alternate with an ivory seal on the player's turn. Both root
+icon URLs redirect to their static assets. Deploy the server routes, MIME
+configuration, homepage template, round bundle and generated images together.
+Google can process the selected artwork after the homepage is recrawled.
+
+Adult mobile uses its packaged launcher icons and native turn notifications.
+Xiangqi Kids uses separate launcher artwork and native game screens. Neither app
+consumes the browser favicon or tab indicator. Both reconciliation checkpoints
+remain at their previously reviewed revisions.
+
+Website base `d302d1819d`, favicon SHA-256 prefix `ac09279431cd`. Scala
+compilation, the production frontend build and 32 round tests passed. An Edge
+check followed both root redirects and verified all five icon responses against
+the generated files, including their MIME types.
+[Light and dark display-size preview](../artifacts/site-logo/red-seal-favicon.png)
+
+The subsequent adult launcher update ships in the Android and iOS app binaries,
+independently of the website release. Android uses adaptive ivory foreground
+paths on cinnabar, a themed monochrome layer and five legacy icon densities.
+Android centers the brush arc on the launcher circle. The red gap along its main
+sweep ranges from 7.7 to 8.6 dp, and all strokes clear the safe circle by 4.6 dp.
+An Android 16 Pixel emulator displayed the installed APK in light and dark
+launchers and opened the adult app when its seal was tapped. All 19 iOS catalog
+entries were checked for dimensions and opacity. The iOS comparison uses the
+catalog artwork with a preview mask; an Xcode/device check is outstanding.
+Mobile base `58ebaa2`, Android foreground SHA-256 prefix `360d761aca77`,
+iOS master `607bb01df5cd`. Formatting and analysis passed; 620 Flutter tests
+passed and three were skipped. Xiangqi Kids keeps its separate launcher brand.
+[Android and iOS launcher comparison](../artifacts/site-logo/mobile-red-seal.png)
+· [Android alignment before and after](../artifacts/site-logo/android-seal-alignment.png)
+
+## Jungle Chess course, Book Openings — December 1, 2026
+
+Section 5 contains ten lessons on the g-file rat and the lion’s inside route. The deeper opening study added an elephant escape and a counterattack against the inside lion as lesson five in their respective stages. The adult app’s player profile opens the website variant catalogue, where Jungle links to `/learn/jungle`. Its learners receive the updated lessons with the normal website release. Xiangqi Kids filters `jungle-v1` from its Standard-only native game flow and has no Jungle course. Both apps keep their current reconciliation checkpoints. Deploy the localized web assets and the two existing Section 5 score keys. All research runs offline.
+
+Reviewed at website base `d302d1819dc5`, with current curriculum SHA-256 prefix `f453e82622fa` and original opening graph prefix `ee5ff1bb25fa`. The native referee checked all ten lessons. Chromium and Firefox each passed 21 browser tests, including legal click and drag feedback on Jungle and Xiangqi, returning four-score records, and signed-in five-score saves. Both apps retain their existing checkpoints. [Adult profile entry](../../lixiangqi-mobile/lib/features/players/player_profile_page.dart) · [Kids variant isolation](../../lixiangqi-mobile-kids/test/play/variant_isolation_test.dart)
+
+## Jungle Chess course, Endgame Basics — December 1, 2026
+
+Section 4 adds 15 one-animal-per-side lessons to the shared website course at
+`/learn/jungle`. The adult Flutter profile opens the website variant catalogue,
+so the same course and board reach those learners on website release. Xiangqi
+Kids supports Standard Xiangqi and has no Jungle course. Both apps retain their
+existing checkpoints. The three additive stage keys use the existing web score
+form and collection. Ship the website server, course assets and translations
+together. Neither app needs a binary update or a data migration.
+
+Website base `d302d1819dc5`, Section 4 curriculum SHA-256 prefix
+`04172f6bae21`. The qualified engine, the exhaustive one-animal solver and the
+website referee checked the positions, including both turns of the cat–dog
+ending.
+
+## Jungle Chess course, Basic Killing Methods — December 1, 2026
+
+Section 2 follows How to Play in the existing `/learn/jungle` course. It adds
+12 exercises and three `jungle:*` score keys. The adult app already opens the
+website's variant catalogue from a player's profile. Its Jungle course link
+will serve the lessons on website release. Xiangqi Kids supports Standard
+Xiangqi and has no Jungle board or course. Both apps keep their existing
+checkpoints. This change requires no native build or data migration.
+
+Reviewed against website base `d302d1819dc5` and Section 2 curriculum SHA-256
+prefix `492eccaf53dc`. Native and independent search agree on 22 positions.
+Chromium and Firefox exercised all 12 lessons, guest progress and signed-in
+score persistence. The existing website deployment packages the course assets,
+three language editions and server score keys together. Public entry is pending
+the Section 00 engine qualification.
+
+## Jungle Chess course, Basic Tactics — December 1, 2026
+
+Section 3 opens from the website course map after Basic Killing Methods and uses
+the existing board, translations and `jungle:tactics` scores. The adult app's
+profile links to the variant catalogue, which opens the course in a browser.
+It receives this content with the website server and asset deployment. Xiangqi
+Kids offers Standard Xiangqi and has no Jungle course consumer. Website score
+storage already supports these lessons. Neither mobile binary needs a change.
+
+Reviewed against website base `d302d1819dc5` with Section 3 curriculum SHA-256
+prefix `79f6257c4d14`. The qualified research engine searched all 21 diagrams.
+The website referee checked the bounded claims and replayed 493 search lines.
+
+## Fundamentals of Jungle Chess — December 1, 2026
+
+The Jungle Chess card on `/variants` links **Learn this variant** directly to
+the top-level course overview at `/learn/jungle` (and `/variant/jungle` links
+there as well). Both `/learn` (_Fundamentals of Xiangqi_) and `/learn/jungle`
+(_Fundamentals of Jungle Chess_) render through the shared course module
+(`ui/learn/src/course/`), shared `learn` stylesheet, and shared `LearnUi`
+course page, including chapters, stage cards, roadmap sections, gold-star
+movement arrows, square and multiple-choice steps, and collapsible reference
+tools. The adult app opens the website's variant catalogue from its profile,
+so learners reach `/learn/jungle` directly in their browser on web deployment.
+Native Jungle boards remain deferred under MOBILE-VARIANTS. Xiangqi Kids
+restricts its native board to Standard Xiangqi and has no Jungle guide or
+course. Both apps keep their existing reconciliation checkpoints. Neither
+requires an app-store release.
+
+Reviewed against website base `d302d1819dc5`. Course fixture SHA-256 prefix
+`93f1ccf8adeb`, native board projections `e830a61b32fb`, shared lesson
+controller `77d568e2574e`, Jungle course definition `3b8300cbf921`, server
+course view `c75620842683`, and variant catalogue view `244e55ed98d6`. Native
+and independent replay cover all 34 exercises. Browser verification in
+Chromium and Firefox covers `/variants` navigation, both seats, gold-star
+hints, legal and illegal attempts, completion and course-namespaced progress
+(`jungle:*`). The existing beta build packages the routes, translations and UI
+assets together. The course requires no database migration.
+
+## Three Kingdoms bot replies and recovery — November 30, 2026
+
+Adult mobile opens Three Kingdoms game links on the website. Those games receive
+the corrected KingdomFish reply, host handoff and history recovery when the
+website server and browser assets deploy together. Xiangqi Kids offers Standard
+play and has no Three Kingdoms board or bot. Neither app requires a native
+release. Both reconciliation checkpoints stay in place.
+
+Website base `d302d1819dc5`. Working-tree SHA-256 prefixes are
+`82b765fb7966` for the worker, `5abe5f8f66ad` for the round controller and
+`688210faa13a` for the game aggregate. The existing packager ships the required
+server and hashed assets. Existing games resume from their stored revision.
+There is no database migration.
+
+The deployed worker reproduced the empty reply at ply 17 of game
+`0g30k6YQ`. In Edge the repaired round advanced the same position through
+the preferred host and through the second participant after a failed POST.
+The production asset build, 841 UI tests, 68 JVM rules and game-service tests,
+and seven distributed-worker tests passed. The full-game comparison matched
+12,917 positions across 14 games. [Reproduction and coverage](three-kingdoms.md#bot-turns-and-recovery)
+
+## Inbox photo uploads — November 29, 2026
+
+The shared attachment service admits inbox photo originals up to 10 MiB. It screens and stores a WebP up to 2048 pixels and 4 MiB. The website and adult Flutter inbox read the limits from the same policy, identify failed attachments by filename and retain the caption and other files. The adult app supplies the new messages through its own localization catalogs. Xiangqi Kids has no inbox or attachment composer. Both app checkpoints stay in place.
+
+Website base `d302d1819dc5`. Working-tree SHA-256 prefixes are `b5fbfa539c41` for the attachment controller, `e5d5114221c9` for HTTP errors, `54c79f871c16` for storage, `f70ec2ec41f2` for the scanner and `bb97c8c156f7` for the browser composer. Adult mobile base `58ebaa2ba201`, composer `86baaaf72adf` and HTTP client `07a4daeab1f8`. Verification covers a rotated 48-megapixel JPEG, the 10 MiB boundary, publication of a large PNG, failed-file removal, retry and clipboard file items. Deploy the scanner, website backend and web assets together through the existing release process before distributing the adult app. Existing stored photos require no migration.
+
+The staged HTTP test published a 9,694,947-byte PNG and verified that the recipient downloaded the exact WebP stored in MongoDB. An upload one byte over the photo limit returned HTTP 413. All 13 scanner tests, 20 focused Chromium and Firefox checks, and 834 web UI tests passed. Flutter analysis and the Android arm64 debug build passed. The adult app suite passed 616 tests with three skips. The local scanner tests use fixture antivirus and moderation verdicts. iOS and physical-device verification remain outstanding.
+
+## Inbox sends in Firefox 115 — November 29, 2026
+
+The web inbox now marks messages containing replay boards when it renders them. Game-link previews use that marker to skip those messages without requiring the browser's `:has()` selector. The former selector threw during conversation initialization in Firefox 115 and prevented sending plain text. In a local conversation fixture, Firefox 115 reproduced the exception before the change and sent Chinese text after it. The regression also passed on current Firefox and Chromium, along with inbox receipt, composer, conversation switching and replay-board tests. Website base `d302d1819d`. Working-tree blobs are `03554c7b9355` for message rendering, `9edffe4e8e56` for link previews and `c8b1c19b7d45` for the browser tests.
+
+The adult mobile app renders its inbox in Flutter and submits messages through `InboxRepository.send`. Xiangqi Kids has no inbox. Both app checkpoints stay in place. Release the updated website assets through the existing deployment process. No backend, database or mobile release is required.
+
+## Rematch seat ownership — November 29, 2026
+
+Three Kingdoms uses the same estimated Elo system as Jungle Chess and Manchu+. Its three-player Rematch button creates a fresh challenge for the other participants. GameMaker assigns accepted human seats directly from account IDs. The room regression (test blob `58a383cdd5c9`) clicks Rematch after two resignations and checks both invited accounts and the original correspondence time control. All six room tests and 29 targeted server tests passed. The adult app opens Three Kingdoms game links on the website. Kids supports native Standard play. This additional coverage requires no production or mobile release.
+
+The server preserves each account when creating rematch seats, including in Jungle Chess and Manchu+, which have no rank snapshots. Web redirects and the mobile play API resolve the returning player's seat from the same game data. The adult app opens Jungle on the website. Both the adult app and Xiangqi Kids use the mobile play API for native Standard rematches. Deploy the server through the existing release process. Neither app needs a binary update or checkpoint advance.
+
+Website base `d302d1819d`. Working-tree blobs are `cda54ac59aee` for Rematcher, `447e932040a5` for Pov, and `905d07564a1a` for MobilePlay. All 30 round tests passed, including checks of the stored account and seat IDs, redirects for both players, and guest cookies.
+
+## Homepage translations — November 29, 2026
+
+Website preload blob `b7443f87fd50` renders the rated-play heading from the same localized string as the hydrated lobby. Other changes cover website variant labels, support links, and leaderboard help. Both mobile apps render independent native home screens and do not consume these website views or XML catalogs. No API, ranking rule, native release, or checkpoint change is involved. The web translation build and generated Scala key check passed. Deploy the server catalogs and browser assets together.
+
+## Homepage global chat — November 29, 2026
+
+Homepage view blob `c07eee241e41` loads the translation catalogs used by the embedded inbox. Verified the homepage declares every catalog declared by the inbox page. The adult app renders its native inbox with Flutter localizations. Kids has no public global chat. Deploy the website view through the existing release process. Neither app requires a release or checkpoint update.
+
+## Puzzle Themes split Elo, win-rate rings and collapsible categories — November 28, 2026
+
+Website base `d302d1819d` adds puzzle-level Checkmate (`puzzleMate`) vs Tactic (`puzzleTactic`) Elo ratings and daily histories alongside Overall (`puzzle`), precomputed per-theme/subcategory/section win rates in `puzzle2_user_stats`, a framed 3-line puzzle performance chart with clickable soloing legend on `/training/themes` and `/@/:username`, Opening-Trainer-style win-rate percentage + progress rings on major categories, subcategories and cards (moving web `Learn` to card header lower-right), and collapsible major categories and subcategories. Key working-tree SHA-256 prefixes: `be8697c85c17` (`PuzzleStatsApi.scala`), `a4f273f44f3a` (`PuzzleStatsMigration.scala`), `bf1e732fc4a3` (`PuzzleFinisher.scala`), `177d67aeb0a3` (`PuzzleUi.scala`), `82c71e9e17a2` (`chart.history.ts`), `ffd34a80252d` (`_themes.scss`), `1f36c50070e9` (`20261128_puzzle_stats_v1.sh`).
+
+Adult mobile (`lixiangqi-mobile`) ports all four features natively: framed 3-line puzzle performance chart with tappable soloing legend on Puzzle Themes and player profiles (`ac13f997532b`, `705895def067`), single authenticated `/training/themes` personal fetch with page-level lifecycle (`ed3810a105f0`, `974f1f56792a`), Opening-Trainer-style win-rate rings on cards, subcategories and major sections, collapsible major sections and subcategories, structured `"sections"` parsing with backward-compatible `"themes"` fallback (`0865d944e177`, `0c28e396c5e7`), and 8-locale ARB updates. Verification passed: Scala `scalafmtCheckAll`, `puzzle/test` (95 tests), `history/test` and `-Depoll=true stage`; web `oxfmt --check`, `oxlint`, `stylelint`, `i18n-file-gen --check`, `trans-lint` (0 errors), production asset build, 826/826 UI tests, light/dark Edge visual checks at 1280/768/390 px; deployment migration tests (5/5); and adult mobile `dart format`, `flutter analyze --fatal-infos`, CJK light/dark UI captures and full `flutter test` (614 passed, 3 existing skips).
+
+Xiangqi Kids (`lixiangqi-mobile-kids`) has no native counterpart: it keeps its child-focused garden/journey-map puzzle flow and reads unauthenticated `/training/themes` (`"themes"` preserved verbatim) and `/api/puzzle/batch` (contract preserved). No Kids code edit, migration or app release applies. Deploy the website backend, assets and `20261128_puzzle_stats_v1.sh` backfill migration (wired into `push-local-live.ps1` under the writer gate) before releasing the updated adult mobile app. Neither mobile repository's broad `websiteCommit` checkpoint was advanced.
+
+## BanqiFish crowded openings and four-piece clock play — November 27, 2026
+
+Website base `d302d1819d`, qualified WASM SHA-256 prefix `5bd897cb152a` and worker `4b9a8c019b89`. The adult app opens the website's Banqi route in its in-app browser and receives this search update on web deployment. Xiangqi Kids supports native Standard Xiangqi and has no Banqi consumer. The existing deployment packages both browser assets. The website bundle and worker use a new private startup message carrying a compiled module. Deploy the hashed UI, worker and WASM together. The referee and public position histories keep their existing contracts, and both mobile checkpoints stay in place. Verified the paired arena, endgame oracle, distributed workers and local browser analysis including restricted roots and cancellation. [Qualification](../external/banqifish/bench/clock-and-opening.json)
+
+## BanqiFish level-10 redesign — November 27, 2026
+
+Website base `d302d1819d` replaces the BanqiFish engine and its matching
+worker. The qualified working-tree SHA-256 prefixes are `8c60e0a249a3`
+(WASM) and `2439c1321998` (worker). Level 10 scored 57.94% over 768
+seat-swapped deals against the former level 10. Browser coverage includes
+one and four analysis threads, restricted roots and cancellation. The arena
+verified public legality and both search workers run locally in the browser.
+
+The adult app's `_openBanqi` opens the website's `/?variant=banqi` route,
+so the adult app receives the upgrade with the web asset deployment. Kids'
+`supportsNativeGame` accepts Standard Xiangqi and excludes Banqi. Both app
+checkpoints stay in place. The existing deployment already publishes the
+worker and WASM together. No migration or app-store release is required.
+
+## Opening Trainer — November 27, 2026
+
+The website and adult mobile app both expose Learn → Opening Trainer. Each uses its own board and presentation. One site account holds the repertoire, review history and current exercise across clients. The adult binary consumes the website trainer API and the new first-party mobile token scope. Ship the updated explorer, website and assets before the adult binary. The existing Master Games Database supplies all reference moves.
+
+Website base `d302d1819d`. Working-tree SHA-256 prefixes are `3cdab9c074132003` for the workflow, `c096e0b8f5041a0c` for its view contract, `322abc29ea747a1b` for the opening catalog and `8ce7a139d8786fc6` for the web client. Adult mobile base `58ebaa2`, native page `3e5d4d5c58cc3c0c`, API repository `6e56f89f218633d0`. Verification exercises the two Learn entries, real master moves, account adoption and cross-client review, and native portrait and landscape board input. [Implementation and screenshots](opening-trainer/README.md)
+
+Xiangqi Kids has a separate garden puzzle progression and an intentionally empty Learn tab. This adult repertoire feature has no Kids counterpart. Both broad checkpoints still cover their previously reviewed changes.
+
+The translation follow-up adds 200 trainer messages in each Chinese script, Vietnamese, Spanish, both Portuguese regions, and German. The adult app translates its Learn entry, trainer controls, and board accessibility labels and requests trainer prompts in its own language. Deploy the website catalog before releasing the adult binary. Website base `d302d1819d`, catalog SHA-256 prefix `94a57132a9f2b780` (all seven XML files in filename order), trainer controller `f8c3234b0a71964e`. Adult base `58ebaa2ba2`, ARB files `b2b192811f456322` (filename order), native page `89742b2ce8bf727b`. No checkpoint advance. Xiangqi Kids has no trainer client and does not consume these catalogs.
+
+Candidate hover previews use the website board’s forward and backward transitions. The adult trainer uses the existing Master Openings outcome widget. Both clients render structured counts from the website trainer API. Website base `d302d1819d`, trainer view SHA-256 prefix `d074f94cee4fa341`, web client `d1f8ff02edc9bf1c`, shared outcome renderer `ee2e91f10eb662d0`. Adult base `58ebaa2ba2`, trainer page `f0bd380947fb68d6`. Deploy the website first. Verification covers sequential hover, commit after preview, and outcome bars at desktop and phone widths on web and native. Kids consumes neither the trainer nor the master opening book. No checkpoint advance.
+
+The trainer home groups the two opening sides, daily tasks and recent games into cards. Both general icons follow the player’s current piece set on web and adult mobile. Web controller fingerprint `0e9cb07a774b65e6`, mobile page `55c4276e369174bb`. Verification covers switching piece sets, repertoire navigation and Flutter layout. Release the shared localized headings with the web assets. Xiangqi Kids has no repertoire trainer.
+
+The folder organizer groups repertoires under fixed Red and Black sections on web and adult mobile. Existing repertoires use the default folder for their side. Folder membership and disclosure persist in the workbook and follow guest adoption. Model fingerprint `ad2e5cda41961bbf`. Browser coverage exercises creation, moving and reload. Flutter checks cover the native folder layout. Ship the server before the adult app. Xiangqi Kids has no repertoire library.
+
+The panel redesign uses the same board throughout the trainer and the same localized section order on both clients. Coverage rings, mastery bars, streaks and due counts use the shared view contract. Website base `d302d1819d`, workflow SHA-256 prefix `77ea064ae714b1db`, view `52022ba69b2ebf98`, web controller `93a05b393322dc1e`, panel `983e0964b57766c5`. Adult base `58ebaa2`, native page `14a3fa3cf32d0f4c`, panel `5b094d8b94927c24`. Verification covers browser onboarding and saved repertoires, schedule counters, master-game playback, phone and landscape Flutter rendering, and an Android debug build. Release the server and web assets before the adult binary. Existing workbooks read the new optional session fields with defaults. Xiangqi Kids has no repertoire or Master Openings feature. Both reconciliation checkpoints stay in place.
+
+## AB JChess 2 — November 27, 2026
+
+Website base `d302d1819d` uses upstream source `26ed809bed76` and the
+November 27 release network (SHA-256 prefix `26f4fc895f20`) for Jieqi
+analysis. The release tag itself still contains the October engine source.
+The rebuilt WASM matched the release executable's 38,074-node benchmark
+and passed the repeatability, restricted-move and browser loading tests.
+Adult mobile opens Jieqi on the website and receives the engine with the
+web deployment. Xiangqi Kids supports Standard gameplay and has no Jieqi
+engine. Neither native app requires a change or checkpoint advance.
+
+## Jieqi capture tray spacing — November 26, 2026
+
+The shared web tray uses the bottom tray’s existing board-facing gap for both
+sets of capture outlines. This applies to games, analysis, replay viewers and
+mini boards. Adult mobile opens Jieqi on the website and receives the fix when
+the matching web assets ship. Xiangqi Kids supports Standard gameplay and has
+no Jieqi capture tray. No native change, checkpoint advance or migration applies.
+
+Website base `d302d1819d`. Working-tree SHA-256 prefixes are `e7f6fa192499`
+for the shared styles and `aadfde731756` for the tray renderer. The production
+asset build, UI suite and targeted lint and formatting checks passed. Local Edge
+previews using the built styles and an embedded replay measured both gaps at
+390, 820 and 1294 pixels in light and dark themes. The gaps matched within
+0.02 CSS pixels in each preview, with clearance above the top count badge.
+
+## Homepage More Variants and gallery layout — November 26, 2026
+
+The website restores the illustrated More Variants homepage card and makes
+`/variants` the Other Variants gallery. Adult mobile opens the website for
+variant statistics links. Their Manchu+, Three Kingdoms and Jungle card
+destinations remain available, so no app change applies. Xiangqi Kids has no
+variant gallery and needs no update. Both mobile checkpoints stay in place.
+
+Website base `d302d1819d`. Working-tree SHA-256 prefixes are `4d015180526c`
+for the homepage view, `24711e7a6bf1` for the gallery view, `08059cc7b115`
+and `3d06365b2eca` for their styles, and `617f3bfc3ae4` for the English
+translation source. The production asset build, 826 UI tests, stylesheet
+checks and light and dark Edge previews at 390, 1007 and 1440 pixels passed.
+The previews used saved page HTML and the rebuilt stylesheets. Deploy the
+compiled website with its matching assets. No data migration or app release
+is needed.
+
+## Approved variant annotations — November 25, 2026
+
+Other Variants uses an uncircled list symbol; individual variants retain their
+circled Chinese symbols. Profile details expand beneath the identity, photographs
+use the existing public picture contract, and charts reveal in 300 ms with reduced
+motion support. Highest Bot Level displays the level beaten over the variant's
+maximum. Estimated Elo help omits the rejected FIDE/cross-game sentence. Adult
+mobile implements the corresponding existing profile and leaderboard behavior in
+its native interface, including the subordinate estimates section. The latest
+leaderboard information button sits beside Other Variants; its dedicated help
+replaces the Estimated Elo footnote. Puzzle Themes reuses the native profile
+chart for signed-in users, with private history isolated from the cached public
+catalogue and cleared on sign-out.
+
+Homepage rated actions create cancellable public offers using the shared ranked
+clock and matching rules. Adult public-lobby rows understand `rankTrack`; its
+existing rated friend challenge already chooses the server's canonical settings
+and passed ten focused tests. Kids uses the Standard matching service and needs
+no copy of the web controls. The full adult suite passed 598 tests with two existing skips;
+28 Kids gameplay/isolation checks passed.
+
+The shared web picker has readable selection colors, an adaptive thumbnail
+dialog, and correct nested-popover dismissal. Gallery cards use action icons,
+compact personal statistics and board/piece thumbnail strips. The homepage uses
+a More Variants text link. Top navigation Donate, duplicate game-history tabs,
+the analysis introduction card and the Computer TV navigation entry are removed.
+Banqi layouts size the board together with its capture rails, removing the
+duplicate shrink and viewport cap. Jieqi sizing includes both capture rows and
+restores their original capture order and spacing while retaining outlines.
+Collapsed gallery cards share a centered preview frame and equal heights.
+These web layouts have no native counterpart:
+adult Banqi/Jieqi boards and analysis remain deferred, and Kids has neither those
+variants nor adult gallery/profile/TV navigation. Native Standard board geometry
+and artwork are unchanged. Kids has a garden/map puzzle progression rather than
+the adult profile chart or Puzzle Themes page, so its interface stays unchanged.
+Both apps inherit web-destination improvements.
+
+The homepage removes Puzzle of the Day and Updates cards and places Global Chat
+below the leaderboard, including when the right rail stacks. This is website
+layout only: adult native home navigation has no corresponding community rails,
+and its separate Updates and inbox destinations retain their contracts. Kids
+retains its garden and child navigation without adult community cards.
+
+Exact file fingerprints, checks and deployment dependencies are recorded in
+[the task receipt](VARIANT_PRODUCT_RECONCILIATION.json) and
+[verification record](VARIANT_PRODUCT_VERIFICATION.md). Deploy the website server
+and matching assets together, then the adult app update. No additional migration
+or Kids binary is needed for these annotations. Broad checkpoints and unrelated
+pending reviews remain unchanged. The explicitly requested local preview stays
+available for annotations; other task-owned verification services are stopped.
+
+## Variant product and profiles — November 25, 2026
+
+The approved [variant plan](VARIANT_PRODUCT_PLAN.md) replaces Manchu+ and Three
+Kingdoms ranks with independent pooled Estimated Elo accounts and personal game
+statistics. The website retains four main live/correspondence tracks. Profiles
+use six rail selectors and one combined chart per main game. The gallery, setup,
+analysis and TV use the new catalogue policy and shared appearance infrastructure.
+
+**Adult mobile: implemented.** Existing native profiles and leaderboards consume
+the new histories, estimates, statistics and rating-visibility contract. Six
+profile choices, six date ranges, a live/correspondence overlay and the information
+dialog preserve the native interface. Variant destinations open the web gallery.
+Native variant boards, bots and analysis remain explicitly deferred.
+
+**Xiangqi Kids: no UI change applies.** Kids has no public profile, leaderboard,
+community inbox, studies, correspondence lobby or analysis screen. Twenty-eight
+Standard-only gameplay and variant-isolation tests passed. Its existing bots,
+puzzles, account and appearance consumers retain their current contracts.
+
+Deploy the migrated website server and matching assets before the adult release.
+The migration uses the deployment writer gate and verified recoverable backups;
+see [recovery instructions](../tools/data_migration/20261125_variant_product.md).
+No Kids binary release is needed. [Exact task fingerprints and app receipts](VARIANT_PRODUCT_RECONCILIATION.json)
+preserve both broad checkpoints and unrelated pending reviews.
+
 The website owns shared game semantics, API contracts, engine release pins and original
 board artwork. Each Flutter app owns its navigation, responsive layout and product scope.
 Reconciliation means preserving the applicable behavior, not reproducing web screens.
@@ -787,3 +1470,146 @@ The website leaderboard card title now links to the same `/leaderboard` destinat
 - **Xiangqi Kids — not applicable.** The Kids garden has no homepage leaderboard card or community leaderboard.
 
 No mobile feature or API contract is affected. No queue item was added and neither reconciliation checkpoint advances. Website base `0b80c22905e3111db34dcccfc040c23e9f809247`; working-tree SHA-256 prefixes are `4b307a497818` for `app/views/lobby/bits.scala` and `dde016263a31` for `ui/lobby/css/_lobby.scss` (both files also contain unrelated pre-existing Banqi/variant edits). No data migration is needed. Deploy the website server-rendered view and web assets together. The production asset build passed, and the UI suite passed all 803 tests. Git Bash could not initialize in this Windows session, so the same `ui/.test/runner.mjs` entry point was run directly with Node.
+
+### Banqi move animation and computer replies, 2026-11-26
+
+Adult mobile opens Banqi on the website and receives both armies’ reveal animations, capture flights and paced bot replies with the web assets. Kids offers Standard only. Native variant checkpoints retain their existing deferral. The production UI build and 820 UI tests passed. A browser fixture checked a black reveal, the flying victim, and the rail before and after landing in light and dark themes. Chessground patch SHA-256: 518bec485dadefd8f7cc5cae46d7027b842c582fe811389dea189ca8c4dc594f.
+
+### Banqi analysis recommendations, 2026-11-26
+
+BanqiFish publishes its final result to the analysis board. Ordinary moves and captures use the Xiangqi engine arrows in the moving army’s color. An open fretwork frame marks a recommended flip. Its corners are bronze before the opening flip assigns armies. The captured disc travels to its rail within the board’s piece layers so the attacker stays visible throughout its lift and landing.
+
+LiXiangQi Mobile opens the web Banqi board and receives the change with the website assets. Native variant analysis remains deferred. Xiangqi Kids supports Standard gameplay and has no Banqi analysis screen. Neither app needs a binary release or checkpoint update. The change has no server or migration dependency.
+
+Reviewed against website base `d302d1819d`, with SHA-256 prefixes `2bce8a744f5f` for the recommendation artwork and `eb4528f7688e` for the rail flight. The production asset build, 821 UI tests, and five Banqi browser tests passed. Browser checks covered the recommended square, normal move arrows, Black as the first seat’s assigned army, capture layering, both orientations and reduced motion. Screenshots cover light and dark themes and widths of 390, 820 and 1260 pixels.
+
+Each recommended flip centers the standard green Xiangqi arrow badge on the covered piece. The fretwork frame identifies the moving army in red or black, with bronze for the unassigned opening. Secondary recommendations fade the frame while the number stays opaque. Website base `d302d1819d`, recommendation artwork SHA-256 prefix `d7734e45dbe6`. Adult mobile receives the update with the web assets. Kids has no Banqi analysis board. Both native checkpoints retain their existing positions.
+
+The shared web board consumes a covered-disc flip before mouse, touch or keyboard selection can lift it. A decisive Banqi result uses the Xiangqi checkmate artwork and audio. Live result confirmation shares the final move’s feedback ID, and analysis and replay recognize both elimination and immobilization. Verified with the production asset build, 825 UI tests and eight Banqi browser tests, including live mouse and touch play, a resignation and a winning capture. Shared rectangular renderer SHA-256 prefix `c467dee968e8`, round controller `ac97a0d3417f`. Adult mobile inherits this through its web Banqi board on the next website asset deployment. Kids offers Standard only. No new native release, checkpoint advance or data migration is required.
+
+## Jungle Chess — 2026-11-26
+
+The native public profile and leaderboard recognize Jungle Chess and display its estimated Elo, results and bot milestones. The gallery leads to the website, which owns live play, correspondence, analysis, artwork, animal calls and the independent border-coordinate switch. Native gameplay remains deferred under MOBILE-VARIANTS. The profile, leaderboard and mixed-game isolation suites passed 30 Flutter tests. Ship the website, assets, gateway and JungleFish worker together. The adult app binary update supplies the native display changes.
+
+Xiangqi Kids supports Standard Xiangqi. Its shared account and lobby consumers filter Jungle Chess before constructing a native board. Both variant-isolation tests passed, including Jungle in a mixed account feed and its ruleset in a direct game. KIDS-VARIANTS retains the existing native gameplay deferral. The Kids app requires no binary release for this website feature.
+
+Website base `d302d1819d`. Working-tree SHA-256 prefixes are `50de5bcd413c` (rules), `e9dd5e633c80` (engine) and `36965b984f2f` (artwork catalogue). Both broader checkpoints keep their existing positions.
+
+### Traditional Jungle Chess win cue
+
+The traditional Jungle board uses the Xiangqi checkmate brushstroke and audio for den entry, elimination and immobilization. Adult mobile receives this presentation through web play. Kids supports Standard only. Ship the web assets. Verified all 24 tested style and result combinations. Adjudication helper SHA-256 prefix 2D6559CB1B2A.
+
+### JungleFish analysis and search
+
+The website searches the displayed Jungle position first and reuses completed results when analysing a variation or revisiting a board. The panel reports depth, nodes and completion for the displayed position. Browser workers split the root search, share the configured memory budget across their private tables, and default to half the selectable logical threads. The server move service uses the same classical core with one thread and a 2 MB hash table per engine.
+
+Adult mobile opens Jungle gameplay and analysis on the website and receives these changes on deployment. Native variant boards remain deferred under MOBILE-VARIANTS. Xiangqi Kids supports Standard play and has no Jungle engine or analysis board. Both apps keep their existing checkpoints. Deploy the matching website assets and move-worker package together. The existing deployment script copies the full JungleFish directory. No database migration or native binary update is required.
+
+Website base d302d1819dc526a35838e66d1492acb55b0896ad. Working-tree SHA-256 prefixes are 4d2d5e01e99daa73 for the engine, 1adebe421666c0d0 for the browser coordinator, b63f5e4f26e56572 for the UCI adapter and f80f9500916a57e1 for the analysis controller. The production asset build, 826 UI tests and 16 move-worker tests passed. Browser checks exercised multiple thread counts, cancellation, restricted MultiPV, a five-position variation and light and dark panels at 390, 820 and 1300 pixels. The independent endgame oracle checked all 320,136 two-animal positions. Search methods, strength comparisons and reproduction commands are in the [JungleFish engine notes](../external/junglefish/README.md).
+
+### JungleFish den defense and search cost
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `9eb234a080be0afd` for the shared engine, `ab0ed1ff36dd5fdf` for the browser coordinator and `b97f196b3f6879ec` for its UCI adapter. JungleFish now evaluates routes to unguarded den entrances, reduces work in shallow searches and validates variations against the current game history. The browser analysis board and server Jungle bots use the same core. Deploy the matched website assets and move-worker package together through the existing packager.
+
+Adult mobile opens Jungle on the website and receives the engine upgrade there. Native Jungle gameplay and analysis remain explicitly deferred. Xiangqi Kids supports Standard and has no Jungle bot or analysis board. Neither app needs a binary release or checkpoint change. Verification covered the production web assets, all ten server bot levels, eight engine tests including all 320,136 legal two-animal positions, and Edge searches with one through sixteen threads. The engine notes record the loss replays and color-swapped strength matches.
+
+### Variant engine threads and selected-position status
+
+BanqiFish and KingdomFish now run parallel local analysis. Browser engine settings mark the Lichess thread recommendation. The panel reports completed depth and visited nodes for the displayed board. Adult mobile opens variant play on the website, which supplies the new variant engines. Its native Standard analysis uses the same recommendation, a persistent thread selector, native Pikafish threads and the concise status. Puzzles and bot play retain their separate budgets.
+
+Xiangqi Kids offers Standard gameplay and puzzles. It has no analysis panel or native Banqi or Three Kingdoms consumer. The existing deferred mobile variant project and reconciliation checkpoints remain in place.
+
+Verified browser engine searches at one and four threads and the 31-of-32 recommendation, the website asset build, 33 Three Kingdoms JVM tests, and light/dark web layouts at 390, 820 and 1300 pixels. Adult Flutter static analysis and 601 tests passed with two skipped. See the [custom engine contract](LIXIANGQI_ENGINE_BOUNDARY.md#custom-variant-engines).
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `d401506b2e2483f3` for BanqiFish WASM, `32fb37a48d5067cc` for KingdomFish WASM, and `cdb25f69d7c22342` for the shared root coordinator. The deployer ships the complete website public directory. Ship the compiled UI and hashed engines together. Adult native settings require an updated app binary.
+
+### BanqiFish search, opening play and exact three-piece endings
+
+Adult mobile routes Banqi through `_PlayPageState._openBanqi` to the website. Its Banqi bots and analysis receive the new client-side engine on website deployment. Xiangqi Kids offers Standard play and puzzles and has no Banqi engine consumer. Both native variant projects keep their existing deferral. Neither app requires a binary release or checkpoint advance.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `8c8efdc90d973ab3` for the WASM and `8ff1c27e246800b7` for the worker. The production asset manifest fingerprints both. Deploy the matching website assets and compiled UI through the existing packager. Search uses the public board on the device. There is no data migration or server search dependency.
+
+Verification covered the production asset build, 826 UI tests, actual one- and four-thread Edge analysis, restricted roots, cancellation, all ten bot levels, 1,024 paired-deal games against the previous strongest bot and 2,380,656 nonterminal three-piece oracle queries. [Engine research, results and reproduction](../external/banqifish/README.md)
+
+### Offline Jungle Chess KataGo training
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `cf11d99a876b7eda` for the KataGomo patch, `8699ae53a7e8c645` for the launcher and `d3310e18e227d67c8` for the independent self-play replay. The Windows GPU smoke test generated 24 games in two rounds, resumed from its checkpoint and exported two networks. The KataGomo rules test matched the website’s opening move counts at depths 1–3. JungleFish’s shipped WebAssembly accepted all 3,353 plies and matched the recorded results. The full-size network completed a separate batch-size-32 training probe using smoke data.
+
+Adult mobile routes Jungle Chess play and analysis to the website. A local training run has no effect on those routes, its native profile, or its standings. Xiangqi Kids filters Jungle Chess from its Standard-only board and has no Jungle bot. Both dispositions are **not applicable** to this offline training setup. Existing variant deferrals and checkpoints continue. The production packager still ships JungleFish to the browser and move worker. The training workflow has no deployment, API or migration dependency. [Training workflow](../scripts/jungle-katago/README.md)
+
+The offline launcher now reports checkpoint match scores against the first full-size network. Source SHA-256 prefix `4bfd5204f39eaa6b`. The same mobile dispositions apply because the evaluator runs entirely in the Windows training process. Neither app checkpoint advances and no website deployment is required.
+
+## Inbox image attachment control alignment — November 29, 2026
+
+The web inbox centers the remove and add icons inside their existing buttons.
+Website base `d302d1819d`, attachment stylesheet blob `fe51de3737f9`.
+The adult Flutter composer already centers its remove IconButton and add
+OutlinedButton. Xiangqi Kids has no private inbox. This CSS change needs no app
+release or API update. The production inbox stylesheet compiled, and Chromium
+measured both icons within one CSS pixel of center in light and dark at 320,
+768, and 1440 pixels. Deploy with the website assets. Neither mobile checkpoint
+advances for this scoped review.
+
+## Janggi — December 2, 2026
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes
+are `d2a92405c5e3` (Scala referee adapter), `8f45549eb802` (upstream JNI bridge), `a38a3413e41f` (board catalogue), `5496bd26ac81` (Fairy search adapter).
+Deploy the website, study gateway, bot worker, Janggi referee libraries and artwork together.
+The website implements casual human and computer games, formation choice, analysis, and Studies.
+
+The adult app recognizes Janggi in profile statistics and opens its website catalogue.
+Flutter analysis passed. Its full suite passed 617 tests with three skipped. Native variant
+play, bot search, formation choice and Studies remain in the existing MOBILE-VARIANTS queue.
+Xiangqi Kids filters Janggi from mixed game feeds and direct game bootstraps. Both variant
+isolation tests passed. Its native variant project remains in KIDS-VARIANTS.
+Neither aggregate website checkpoint moved. Release the website before the adult app update.
+
+The referee matched pyffish 0.0.91 on 1,179 positions. Two independent browsers completed
+a friend challenge and a lobby game. Browser verification also covered live bot replies,
+all 12 appearances, local analysis, saved study notation and export, TV selection and
+statistics recovery. Both Windows and Linux x86-64 libraries are included in the application
+and gateway. The native runtime checks ran on Windows. The adult and Kids isolation suites
+each passed both tests.
+The Janggi board renderer sizes resting and airborne shadows from each piece face. The adult app receives this through its web catalogue after the asset deployment. Kids only renders standard Xiangqi. The shared motion regression covers all three Janggi diameters.
+
+### Analysis sidebar Start button
+
+The website Analysis sidebar now offers Board Editor as its only action under the variant picker. LiXiangQi Mobile is not applicable because its native Analysis page has no corresponding Start button. Web Analysis opened from mobile receives the same asset update as desktop. Xiangqi Kids is not applicable because it has no Analysis workspace. Both checkpoints retain their positions.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `42c3f9fe893b` for `ui/analyse/src/ctrl.ts` and `ba7c77598f29` for `ui/analyse/src/workspace/workspaceView.ts`. The frontend build and type check passed, and the local preview was checked at desktop, tablet, and phone widths. This ships with the website assets.
+
+### Batch analysis settings and buttons
+
+The web batch runner reads the live engine's search settings and the three Analysis actions share the homepage button style. LiXiangQi Mobile is not applicable because its native Analysis page evaluates the active position and has no main-line or all-variations batch action. Its web-routed Analysis receives the updated website assets. Xiangqi Kids is not applicable because it has no Analysis workspace. Neither checkpoint advances.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes for `localAnalysis.ts`, `localAnalysisRun.ts`, and the shared ceval `ctrl.ts` are respectively `bf05c2c46c4a`, `1b4757fefaf0`, and `70fa961a57a5`. The frontend build and 131 Analysis and Lobby tests passed. The local preview was checked in light and dark themes at desktop width, with layout checks at tablet and phone widths. Release through the normal website asset deployment.
+
+The follow-up squares the three web buttons while retaining the shared style. The workspace SCSS fingerprint is `b8f9974aa003`. The frontend build passed, and the preview confirmed square buttons without label clipping at 1478, 1024, and 390 pixels. The same mobile dispositions and website asset deployment apply.
+
+### Flat evaluation bar
+
+The shared web Xiangqi evaluation bar uses flat fills and retains its theme-specific corner radii. LiXiangQi Mobile is not applicable because its Flutter analysis display uses native widgets and does not consume this stylesheet. Xiangqi Kids is not applicable because it has no Analysis workspace. Neither checkpoint advances.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes for `_eval-gauge.scss`, `_analysis-gauge.scss`, and the Wudang `_board.scss` are respectively `868ab9dc0e7c`, `42c6e30d79eb`, and `07b408685adf`. The frontend build passed. The study preview showed flat fills and the existing 5-pixel radius in light and dark themes. Release through the normal website asset deployment.
+
+The follow-up adds a fixed zero marker to the same web gauge. Working-tree SHA-256 prefixes are `7a3010800ff2` for `_analysis-gauge.scss` and `b064e5339c70` for the Wudang `_board.scss`. The frontend build passed, and the study preview verified the centered line in light and dark themes. The same mobile dispositions and website asset deployment apply.
+
+### Engine lines with evaluation off
+
+The web analysis engine collapses the candidate-line rows while evaluation is off. LiXiangQi Mobile already clears its native candidate lines when disabled and shows an off message. Xiangqi Kids has no Analysis workspace. No native changes or checkpoint advances are needed.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `30d70df36b92` for `xiangqiEngine.ts` and `ece57f46e233` for `_analysis-engine.scss`. The frontend build and all 64 Analysis tests passed. The local study verified the toggle and the collapsed panel in light and dark themes. Release through the normal website asset deployment.
+
+The follow-up removes all placeholder rows, including when evaluation is on in Practice with Computer, and collapses the list whenever it has no candidates. LiXiangQi Mobile renders only received candidates in its native analysis list and has no matching practice mode. Xiangqi Kids has no Analysis workspace. Working-tree SHA-256 prefixes are `92aa17acc9d6` for `suggestions.ts`, `f0c9fbaee83d` for `engineView.ts`, and `a0cbb945c102` for `xiangqiEngine.ts`. The frontend build and 182 Analysis and Xiangqi tests passed. The study preview confirmed zero row height during practice in both themes and a visible line during regular analysis. The same deployment and checkpoint decisions apply.
+
+### Practice recommendation notation
+
+The web Practice with Computer panel selects WXF or Chinese notation from the viewer's preference. It resolves unplayed alternatives through the existing move-label endpoint. LiXiangQi Mobile has no corresponding analysis practice verdict or alternative-move link. Xiangqi Kids has no analysis practice workspace. Neither checkpoint advances.
+
+Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 prefixes are `548ca7a9018b` for `practiceCtrl.ts` and `fd90c9c2cf41` for `practiceView.ts`. The frontend build and all 64 Analysis tests passed. Local practice displayed a WXF recommendation in light and dark themes. Release through the normal website asset deployment.
+
+## Chat photo sender placement — December 4, 2026
+
+The website places the sender above attachments in group conversations and the homepage global chat. Six Chromium album cases measured the sender and first image at 320, 768 and 1440 pixels. Deploy the compiled web assets. Working-tree Git blob prefixes are 8dd5a4d8 (conversation), 73c0ae8f (homepage) and 2232f37e (attachment styles). Adult mobile already renders the sender before InboxMedia in its message column. Xiangqi Kids has no chat. Neither app needs a change.
+
+Web inbox media dialogs now open outside the message row so browser image commands are available. Attachment viewer blob b8d7b0930bbb. Seven Chromium gallery cases cover image context-menu dispatch, album navigation and video playback. Deploy the web messaging assets. Adult mobile presents its touch gallery on a separate route. Kids has no chat.

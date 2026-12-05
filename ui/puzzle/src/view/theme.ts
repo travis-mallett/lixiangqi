@@ -4,7 +4,7 @@ import { type VNode, type MaybeVNode, bind, hl, type VNodeData, icon } from 'lib
 import type PuzzleCtrl from '@/ctrl';
 import type { ThemeKey } from '@/interfaces';
 
-const STUDY_URL = 'https://lixiangqi.org/study/viiWlKjv';
+const STUDY_URL = 'https://lixiangqi.com/study/viiWlKjv';
 
 export default function theme(ctrl: PuzzleCtrl): MaybeVNode {
   const { angle, replay } = ctrl.data;
@@ -23,7 +23,12 @@ export default function theme(ctrl: PuzzleCtrl): MaybeVNode {
   }
 
   return hl('div.puzzle__side__theme', [
-    backToTheme(backHref, ['« ', angle.name], { class: { long: angle.name.length > 20 } }),
+    hl(
+      'h1',
+      backToTheme(backHref + '#' + angle.key, ['« ', angle.name], {
+        class: { long: angle.name.length > 20 },
+      }),
+    ),
     hl('p', [
       angle.desc,
       angle.chapter &&

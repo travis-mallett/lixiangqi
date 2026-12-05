@@ -320,7 +320,6 @@
   <string name="subject">વિષય</string>
   <string name="send">મોકલો</string>
   <string name="incrementInSeconds">સેકંડોમાં વૃદ્ધિ</string>
-  <string name="freeOnlineChess">મફત ઓનલાઇન શતરંજ</string>
   <plurals name="nbRated">
     <item quantity="one">%s રેટ કર્યું</item>
     <item quantity="other">%s રેટ કર્યું</item>
@@ -410,7 +409,6 @@
   <string name="mustBeInTeam">ફરજિયાત %s ટીમ માં હોવું</string>
   <string name="youAreNotInTeam">તમે %s ટીમ માં નથી</string>
   <string name="backToGame">રમત માં પાછા જઈએ</string>
-  <string name="siteDescription">નિઃશુલ્ક ઑનલાઇન ચેસ સર્વર. સ્વચ્છ ઈન્ટરફેસમાં ચેસ રમો. કોઈ નોંધણી, કોઈ જાહેરાતો, કોઈ પ્લગઇન જરૂરી નથી. કમ્પ્યુટર, મિત્રો અથવા રેન્ડમ વિરોધીઓ સાથે ચેસ રમો.</string>
   <string name="xJoinedTeamY">%1$s જોડાણા %2$s માં</string>
   <string name="xCreatedTeamY">%1$s એ બનાવી %2$s ની ટીમ</string>
   <string name="startedStreaming">સ્ટ્રીમિંગ શરૂ કર્યું</string>

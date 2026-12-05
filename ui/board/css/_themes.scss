@@ -7,74 +7,126 @@ body {
   display: none;
 }
 
-[data-board='paper-board'] {
+[data-board='paper-board'] .lixiangqi-board:not([data-board]),
+.lixiangqi-board[data-board='paper-board'],
+.lixiangqi-board[data-board-definition='janggi'] {
   --xiangqi-last-move-rgb: 62 161 195; // #3EA1C3
 
-  .lixiangqi-board {
-    .xiangqi-last-move-connector {
-      display: block;
+  .xiangqi-last-move-connector {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: $z-cg-below-pieces-1;
+
+    line {
+      stroke: rgb(var(--xiangqi-last-move-rgb));
+      stroke-width: 0.045;
+      stroke-dasharray: 0.19 0.17;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 0.07px rgb(var(--xiangqi-last-move-rgb) / 0.65));
+    }
+  }
+
+  .board-marker.last-move-origin {
+    &::after {
+      background: radial-gradient(
+        circle,
+        rgb(var(--xiangqi-last-move-rgb)) 0 11%,
+        transparent 13% 29%,
+        rgb(var(--xiangqi-last-move-rgb)) 31% 36%,
+        #e1faff 38% 42%,
+        transparent 44%
+      );
+    }
+
+    &::before {
+      content: '';
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      pointer-events: none;
-      z-index: $z-cg-below-pieces-1;
-
-      line {
-        stroke: rgb(var(--xiangqi-last-move-rgb));
-        stroke-width: 0.045;
-        stroke-dasharray: 0.19 0.17;
-        stroke-linecap: round;
-        filter: drop-shadow(0 0 0.07px rgb(var(--xiangqi-last-move-rgb) / 0.65));
-      }
+      inset: 21%;
+      border-radius: 50%;
+      box-shadow: 0 0 calc(var(--board-cell-size) * 0.18) calc(var(--board-cell-size) * 0.045)
+        rgb(var(--xiangqi-last-move-rgb) / 0.5);
     }
+  }
 
-    .board-marker.last-move-origin {
-      &::after {
-        background: radial-gradient(
-          circle,
-          rgb(var(--xiangqi-last-move-rgb)) 0 11%,
-          transparent 13% 29%,
-          rgb(var(--xiangqi-last-move-rgb)) 31% 36%,
-          #e1faff 38% 42%,
-          transparent 44%
-        );
-      }
+  // Drawn rings replace the default marker's animated sweep.
+  .xiangqi-last-move-highlight::after,
+  .board-marker.last-move-destination.xiangqi-motion-underlay::before {
+    content: none;
+  }
 
-      &::before {
-        content: '';
-        position: absolute;
-        inset: 21%;
-        border-radius: 50%;
-        box-shadow: 0 0 calc(var(--board-cell-size) * 0.18) calc(var(--board-cell-size) * 0.045)
-          rgb(var(--xiangqi-last-move-rgb) / 0.5);
-      }
-    }
+  .xiangqi-piece-shadow.xiangqi-last-move-destination {
+    display: none;
+  }
+}
 
-    .xiangqi-last-move-highlight,
-    .board-marker.last-move-destination.xiangqi-motion-underlay::after {
-      inset: 0;
-      box-sizing: border-box;
-      border: calc(var(--board-cell-size) * 0.0315) solid #e1faff;
-      background: none;
-      animation: none;
-      box-shadow:
-        inset 0 0 0 calc(var(--board-cell-size) * 0.0225) rgb(var(--xiangqi-last-move-rgb)),
-        0 0 0 calc(var(--board-cell-size) * 0.018) rgb(var(--xiangqi-last-move-rgb)),
-        0 0 calc(var(--board-cell-size) * 0.153) calc(var(--board-cell-size) * 0.045)
-          rgb(var(--xiangqi-last-move-rgb) / 0.55);
-    }
+[data-board='paper-board'] .lixiangqi-board:not([data-board], [data-board-definition='janggi']),
+.lixiangqi-board[data-board='paper-board']:not([data-board-definition='janggi']) {
+  .xiangqi-last-move-highlight,
+  .board-marker.last-move-destination.xiangqi-motion-underlay::after {
+    inset: 0;
+    box-sizing: border-box;
+    border: calc(var(--board-cell-size) * 0.0315) solid #e1faff;
+    background: none;
+    animation: none;
+    box-shadow:
+      inset 0 0 0 calc(var(--board-cell-size) * 0.0225) rgb(var(--xiangqi-last-move-rgb)),
+      0 0 0 calc(var(--board-cell-size) * 0.018) rgb(var(--xiangqi-last-move-rgb)),
+      0 0 calc(var(--board-cell-size) * 0.153) calc(var(--board-cell-size) * 0.045)
+        rgb(var(--xiangqi-last-move-rgb) / 0.55);
+  }
+}
 
-    // The paper marker is a drawn ring, so the default marker's sweep has
-    // nothing to shine through.
-    .xiangqi-last-move-highlight::after,
-    .board-marker.last-move-destination.xiangqi-motion-underlay::before {
+.lixiangqi-board[data-board-definition='janggi'] {
+  .xiangqi-last-move-highlight {
+    inset: 0;
+    border-radius: 0;
+    background: none;
+    animation: none;
+    overflow: visible;
+  }
+
+  .board-marker.last-move-destination {
+    &.xiangqi-motion-underlay::after {
       content: none;
     }
 
-    .xiangqi-piece-shadow.xiangqi-last-move-destination {
+    > .janggi-last-move-halo {
       display: none;
     }
+
+    &.xiangqi-motion-underlay > .janggi-last-move-halo {
+      display: block;
+      scale: var(--board-piece-scale, 1);
+    }
+  }
+
+  .janggi-last-move-halo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    filter: drop-shadow(0 0 calc(var(--board-cell-size) * 0.075) rgb(var(--xiangqi-last-move-rgb) / 0.65))
+      drop-shadow(0 0 calc(var(--board-cell-size) * 0.14) rgb(var(--xiangqi-last-move-rgb) / 0.35));
+  }
+
+  .janggi-last-move-halo__ring {
+    fill: none;
+    stroke: rgb(var(--xiangqi-last-move-rgb));
+    stroke-width: 6.2;
+    stroke-linejoin: miter;
+  }
+
+  .janggi-last-move-halo__core {
+    fill: none;
+    stroke: #e1faff;
+    stroke-width: 2.7;
+    stroke-linejoin: miter;
   }
 }

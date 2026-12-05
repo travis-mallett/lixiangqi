@@ -50,7 +50,10 @@
   }
 
   &__artwork {
-    background: var(--board-image) center / 100% 100% no-repeat;
+    background-image: var(--board-image), var(--board-texture, none);
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
     pointer-events: none;
   }
 

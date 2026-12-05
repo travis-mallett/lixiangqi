@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { MoveTree, MoveTreeNode } from 'lib/treeView';
+
 import { bindAnalysisKeyboard } from '../src/analysisKeyboard';
 import { AnalysisTabsView } from '../src/analysisTabsView';
-import type { AnalysisNode, AnalysisTree } from '../src/analysisTreeView';
 
 test('tab arrows select and retain focus without navigating either history', () => {
   // Disposable presentation-only histories: no rules engine or persistent storage.
@@ -12,8 +13,8 @@ test('tab arrows select and retain focus without navigating either history', () 
     { id: 'a2', title: 'A2', kind: 'analysis' as const, moves: ['h3e3', 'h10g8'], path: '' },
   ];
   const models = tabs.map(tab => {
-    const root: AnalysisNode = { id: '', path: '', ply: 0, children: [] };
-    const first: AnalysisNode = { id: tab.moves[0], path: tab.moves[0], ply: 1, children: [] };
+    const root: MoveTreeNode = { id: '', path: '', ply: 0, children: [] };
+    const first: MoveTreeNode = { id: tab.moves[0], path: tab.moves[0], ply: 1, children: [] };
     first.children.push({ id: tab.moves[1], path: tab.moves.join('/'), ply: 2, children: [] });
     root.children.push(first);
     const nodes = [root, first, first.children[0]];
@@ -21,7 +22,7 @@ test('tab arrows select and retain focus without navigating either history', () 
       root,
       nodeAtPath: path => nodes.find(node => node.path === path)!,
       parentNode: path => nodes[Math.max(0, nodes.findIndex(node => node.path === path) - 1)],
-    } as AnalysisTree<AnalysisNode>;
+    } as MoveTree<MoveTreeNode>;
   });
   const mount = document.createElement('div');
   document.body.append(mount);

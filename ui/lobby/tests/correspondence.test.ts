@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { attributesModule, classModule, h, init } from 'snabbdom';
 
 import type LobbyController from '../src/ctrl';
+import type { NowPlaying } from '../src/interfaces';
 import correspondence from '../src/view/correspondence';
 import { render as realTime } from '../src/view/realTime/list';
 
@@ -13,6 +14,47 @@ const offerVariants = {
   xiangqi: { name: 'Xiangqi', icon: '帥' },
   minixiangqi: { name: 'Mini Xiangqi', icon: '迷' },
 };
+
+test('a Janggi correspondence card follows formation selection through the first move', () => {
+  const game: NowPlaying = {
+    gameId: 'janggi01',
+    fullId: 'janggi01cho1',
+    color: 'white',
+    fen: 'rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR w janggi - 0 1',
+    lastMove: '',
+    variant: { key: 'janggi', name: 'Janggi' },
+    speed: 'correspondence',
+    perf: 'janggi',
+    ranked: false,
+    hasMoved: false,
+    opponent: { id: 'han', username: 'Han' },
+    isMyTurn: false,
+    secondsLeft: 86400,
+    janggiSetup: 'black',
+  };
+  const ctrl = { data: { nowPlaying: [game] } } as unknown as LobbyController;
+  const patch = init([attributesModule, classModule]);
+  let deck = patch(document.createElement('section'), correspondenceDeck(ctrl)!);
+  const card = () => (deck.elm as HTMLElement).querySelector('a')!;
+  const check = (status: string, actionable: boolean) => {
+    assert.equal(card().getAttribute('aria-label'), `Han. ${status}`);
+    assert.equal(card().classList.contains('lobby__correspondence-card--my-turn'), actionable);
+    assert.equal(!!card().querySelector('time'), actionable);
+  };
+  check(i18n.site.janggiWaiting, false);
+  game.janggiSetup = 'white';
+  game.isMyTurn = true;
+  game.fen = game.fen.replace('rnba1abnr', 'rbna1abnr');
+  deck = patch(deck, correspondenceDeck(ctrl)!);
+  check(i18n.site.janggiFormation, true);
+  assert(card().querySelector('.mini-board')?.getAttribute('data-state')?.startsWith(game.fen));
+  delete game.janggiSetup;
+  deck = patch(deck, correspondenceDeck(ctrl)!);
+  check(i18n.site.yourTurn, true);
+  game.isMyTurn = false;
+  deck = patch(deck, correspondenceDeck(ctrl)!);
+  check(i18n.site.waitingForOpponent, false);
+});
 
 test('a full correspondence lobby routes offer clicks by ID', () => {
   const actions: unknown[] = [];
@@ -107,4 +149,45 @@ test('real-time offers show variant names and icons for ordinary and custom posi
     assert.equal(cell.textContent, name);
     assert.equal(cell.querySelector('[data-icon]')?.getAttribute('data-icon'), icon);
   }
+});
+
+test('live two-player and three-player offers share one header and preserve separate click routes', () => {
+  const clicks: string[] = [];
+  const ctrl = {
+    opts: { offerVariants },
+    me: { username: 'Han' },
+    redraw() {},
+    clickHook: (id: string) => clicks.push('hook:' + id),
+    clickKingdomOffer: (id: string) => clicks.push('kingdom:' + id),
+    myKingdomOffer: () => false,
+    kingdomOffers: [
+      {
+        id: 'kingdom1',
+        creator: 'alice',
+        users: ['alice'],
+        timeMode: 'realTime',
+        initialSeconds: 300,
+        incrementSeconds: 3,
+      },
+    ],
+  } as unknown as LobbyController;
+  const hooks = [
+    {
+      id: 'hook1',
+      sri: 'alice',
+      action: 'join' as const,
+      clock: '5+0',
+      t: 300,
+      i: 0,
+      perf: 'xiangqi',
+      variant: 'standard' as const,
+    },
+  ];
+  const node = init([attributesModule])(document.createElement('section'), realTime(ctrl, hooks));
+  const root = node.elm as HTMLElement;
+  assert.equal(root.querySelectorAll('thead').length, 1);
+  assert.equal(root.querySelectorAll('tbody tr').length, 2);
+  root.querySelector<HTMLElement>('tr[data-id="hook1"] td')!.click();
+  root.querySelector<HTMLElement>('tr[data-kingdom="kingdom1"] td')!.click();
+  assert.deepEqual(clicks, ['hook:hook1', 'kingdom:kingdom1']);
 });

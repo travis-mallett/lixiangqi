@@ -1,14 +1,21 @@
 package controllers
 
-import play.api.libs.json.{ JsArray, JsError, JsValue, Json, Reads }
+import play.api.libs.json.{ JsArray, JsError, JsObject, JsValue, Json, Reads }
 import org.apache.pekko.util.ByteString
 import play.api.mvc.*
 
-import lila.app.*
+import lila.app.{ *, given }
 import lila.common.HTTPRequest
+import lila.common.Json.given
 import lila.oauth.AccessToken
+import lila.xiangqi.Xiangqi.Side
+import lila.xiangqi.XiangqiJson.given
 
-final class Analyse(env: Env) extends LilaController(env):
+final class Analyse(
+    env: Env,
+    gameC: => Game,
+    roundC: => Round
+) extends LilaController(env):
 
   def requestAnalysis(id: GameId) = AuthOrScoped(_.Web.Mobile) { ctx ?=> me ?=>
     Found(env.game.gameRepo.game(id)): game =>
@@ -28,24 +35,112 @@ final class Analyse(env: Env) extends LilaController(env):
 
   private[controllers] def replay(
       pov: Pov,
-      @annotation.unused userTv: Option[lila.user.User]
-  )(using @annotation.unused ctx: Context) =
-    (
-      env.analyse.repo.byGame(pov.game),
-      if pov.game.metadata.analysed then fuccess(false)
-      else env.fishnet.api.userAnalysisExists(pov.gameId)
-    ).flatMapN: (analysis, analysisInProgress) =>
-      UserAnalysis
-        .bootstrap(pov, analysis, analysisInProgress)(using env.user.lightUserApi.async, env.executor)
-        .flatMap: data =>
-          Ok.page(
-            views.xiangqi.analysis(data ++ Json.obj("explorerEndpoint" -> env.fishnet.explorerEndpoint))
-          ).dmap(_.noCache.enforceCrossSiteIsolation)
+      userTv: Option[lila.user.User]
+  )(using ctx: Context): Fu[Result] =
+    val owner = ctx.userId.exists(pov.player.isUser)
+    val initialFen = Some[chess.format.Fen.Full](chess.format.Fen.Full(pov.game.xiangqi.initialFen))
+    for
+      users <- env.user.api.gamePlayers(pov.game.userIdPair, pov.game.perfKey)
+      _ = gameC.preloadUsers(users)
+      analysis <- env.analyse.repo.byGame(pov.game)
+      (analysisInProgress, tour, simul, cross, chat, bookmarked, reviewBase) <- (
+        if pov.game.metadata.analysed then fuccess(false)
+        else env.fishnet.api.userAnalysisExists(pov.gameId),
+        env.tournament.api.gameView.watcher(pov.game),
+        pov.game.simulId.so(env.simul.repo.find),
+        ctx.noBlind.so(env.game.crosstableApi.withMatchup(pov.game)),
+        roundC.getWatcherChat(pov.game),
+        env.bookmark.api.exists(pov.game, ctx.me),
+        env.api.roundApi.review(
+          pov = pov,
+          users = users,
+          tv = userTv.map(u => lila.round.OnTv.User(u.id)),
+          analysis = analysis,
+          initialFen = initialFen,
+          withFlags = lila.tree.ExportOptions(
+            movetimes = true,
+            division = true,
+            clocks = true
+          ),
+          owner = owner
+        )
+      ).tupled
+      tags <- env.game.pgnDump.replayTags(pov.game, ctx.pref.showRatings)
+      metadata = tags.value.map(t => t.name.toString -> t.value).toMap
+      names = chess.ByColor(
+        metadata(if pov.game.isBanqi then "First" else "Red"),
+        metadata(if pov.game.isBanqi then "Second" else "Black")
+      )
+      data = buildReplayAnalyseData(pov, names, metadata, owner, reviewBase)
+      analysisRequestUrl = (analysis.isEmpty && lila.game.GameExt.analysable(pov.game)).option(
+        routes.Analyse.requestAnalysis(pov.gameId).url
+      )
+      page <- renderPage(
+        views.analyse.gameReplay(
+          pov = pov,
+          titleText = s"${names.white} – ${names.black}",
+          data = data,
+          analysisInProgress = analysisInProgress,
+          analysisRequestUrl = analysisRequestUrl,
+          simul = simul,
+          tour = tour.map(_.tourAndTeamVs),
+          cross = cross,
+          userTv = userTv,
+          chatOption = chat,
+          bookmarked = bookmarked
+        )
+      )
+    yield Ok(page).noCache.enforceCrossSiteIsolation
+
+  private def buildReplayAnalyseData(
+      pov: Pov,
+      names: chess.ByColor[String],
+      metadata: Map[String, String],
+      owner: Boolean,
+      reviewBase: JsObject
+  )(using ctx: Context): JsObject =
+    val variant = pov.game.nativeVariant
+    val orientation = if pov.color.white then Side.Red else Side.Black
+    val rawGame = (reviewBase \ "game").as[JsObject] - "winner"
+    val nativeGame = (rawGame ++ Json.obj(
+      "variant" -> Json.obj("key" -> variant.key, "name" -> variant.name, "short" -> variant.name),
+      "player" -> pov.game.xiangqi.state.turn
+    )).add("winner" -> pov.game.winner.map(p => if p.color.white then Side.Red else Side.Black))
+
+    val nativePlayer = ((reviewBase \ "player").as[JsObject] ++ Json.obj(
+      "color" -> orientation,
+      "name" -> names(pov.color)
+    ))
+      .add("id" -> owner.option(pov.playerId))
+
+    val nativeOpponent = ((reviewBase \ "opponent").as[JsObject] ++ Json.obj(
+      "color" -> (if pov.opponent.color.white then Side.Red else Side.Black),
+      "name" -> names(pov.opponent.color)
+    ))
+
+    val nativePref = (reviewBase \ "pref").asOpt[JsObject].getOrElse(Json.obj()) +
+      ("moveEvent" -> Json.toJson(ctx.pref.moveEvent))
+
+    val treeJson = (reviewBase \ "tree").as[JsObject] + ("metadata" -> Json.toJson(metadata))
+
+    reviewBase ++ Json.obj(
+      "game" -> nativeGame,
+      "player" -> nativePlayer,
+      "opponent" -> nativeOpponent,
+      "orientation" -> orientation,
+      "pref" -> nativePref,
+      "userAnalysis" -> false,
+      "tree" -> treeJson
+    )
 
   def embed(gameId: GameId, color: Color) = embedReplayGame(gameId, color)
 
   def embedReplayGame(gameId: GameId, color: Color) = Anon:
-    Found(env.game.gameRepo.pov(gameId, color)): pov =>
+    Found(
+      env.game.gameRepo
+        .pov(gameId, color)
+        .map(_.filter(p => lila.xiangqi.VariantPolicy.communityContent(p.game.nativeVariant)))
+    ): pov =>
       given EmbedContext = EmbedContext(summon[Context], defaultUiTheme = lila.pref.UiThemes.light.key)
       UserAnalysis
         .bootstrap(pov)(using env.user.lightUserApi.async, env.executor)

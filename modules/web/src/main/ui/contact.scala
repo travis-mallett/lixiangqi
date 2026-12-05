@@ -278,7 +278,7 @@ object contact:
                 ),
                 p(
                   "Please contact our Broadcast Team at ",
-                  contactEmailLink("broadcast@lixiangqi.org"),
+                  contactEmailLink("broadcast@lixiangqi.com"),
                   " or on ",
                   a(href := "https://discord.gg/rUFqhX7SzJ")("our discord"),
                   "."

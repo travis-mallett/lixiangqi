@@ -75,7 +75,7 @@ final class LightUserApi(repo: UserRepo, cacheApi: CacheApi)(using Executor)
           LightUser(
             id = name.id,
             name = name,
-            title = doc.getAsOpt[chess.PlayerTitle](F.title),
+            title = doc.getAsOpt[lila.core.AccountTitle](F.title),
             flair = doc.getAsOpt[Flair](F.flair).filter(FlairApi.exists),
             patronMonths = patronMonths | PatronMonths.zero,
             patronColor = patronColor

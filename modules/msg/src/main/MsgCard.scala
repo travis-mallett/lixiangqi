@@ -52,6 +52,7 @@ object MsgCard:
       case (Some(p), None, None) =>
         attachments.isEmpty && p.votes.isEmpty && !p.ended && label(p.question, 100) &&
         p.options.size >= 2 && p.options.size <= 10 && p.options.forall(label(_, 100)) &&
+        p.options.distinctBy(_.toLowerCase(java.util.Locale.ROOT)).size == p.options.size &&
         body == (p.question :: p.options).mkString("\n")
       case (None, Some(name), None) =>
         attachments.isEmpty && lila.core.UsernameRules.existing.matches(name) && body == "@" + name

@@ -2,7 +2,7 @@ import { boardDefinitionForFen, positionFromFen } from '@lixiangqi/board';
 import type { XiangqiEditor } from 'editor';
 
 import { defined, prop, type Prop, toggle } from 'lib';
-import { BANQI_START_FEN } from 'lib/game/banqi';
+import { analysisStartFen } from 'lib/game';
 import type { XiangqiSide as Color } from 'lib/game/xiangqi';
 import { licon } from 'lib/licon';
 import { pubsub } from 'lib/pubsub';
@@ -18,13 +18,15 @@ import {
   type VNode,
   icon,
 } from 'lib/view';
+import type { PickerVariant } from 'lib/view/variantChoices';
+import { VariantPicker } from 'lib/view/variantPicker';
 import { json as xhrJson, text as xhrText } from 'lib/xhr';
 
 import type AnalyseCtrl from '../ctrl';
+import { PgnImportInput, pgnImportHelp } from '../pgn/pgnImport';
 import type { StudySocketSend } from '../socket';
 import { option } from '../view/util';
 import type { ChapterData, ChapterMode, ChapterTab, Orientation, StudyTour } from './interfaces';
-import { PgnImportInput, pgnImportHelp } from './pgnImport';
 import type { StudyChapters } from './studyChapters';
 import { importPgn } from './studyXhr';
 
@@ -38,17 +40,35 @@ export const modeChoices = () => [
 export const fieldValue = (e: Event, id: string) =>
   ((e.target as HTMLElement).querySelector('#chapter-' + id) as HTMLInputElement)?.value;
 
+const studyPickerVariants = new Set<PickerVariant>([
+  'xiangqi',
+  'jieqi',
+  'banqi',
+  'minixiangqi',
+  'manchu',
+  'janggi',
+  'jungle',
+]);
+
+export function supportsChapterEditor(variant: PickerVariant): boolean {
+  return variant !== 'jieqi' && variant !== 'banqi';
+}
+
 export class StudyChapterNewForm {
   readonly multiPgnMax = 64;
   dialog?: Dialog;
+  variantPicker?: VariantPicker;
   isOpen = toggle(false, val => {
     if (!val) {
       this.pgn.cancelRead();
+      this.variantPicker?.destroy();
+      this.variantPicker = undefined;
       this.dialog?.close();
     }
   });
   initial = toggle(false);
   tab = storedProp<ChapterTab>('analyse.study.form.tab', 'init', str => str as ChapterTab);
+  variant: Prop<PickerVariant> = prop('xiangqi');
   editor: XiangqiEditor | null = null;
   editorFen: Prop<FEN | null> = prop(null);
   isDefaultName = toggle(true);
@@ -72,6 +92,11 @@ export class StudyChapterNewForm {
 
   open = () => {
     pubsub.emit('analysis.closeAll');
+    const currentVariant = this.root.variantKey as PickerVariant;
+    const initialVariant = studyPickerVariants.has(currentVariant) ? currentVariant : 'xiangqi';
+    this.variant(initialVariant);
+    this.editorFen(null);
+    if (this.tab() === 'edit' && !supportsChapterEditor(initialVariant)) this.tab('init');
     this.orientation = this.root.bottomColor();
     this.isOpen(true);
     this.initial(false);
@@ -161,7 +186,9 @@ export class StudyChapterNewForm {
 
 export function view(ctrl: StudyChapterNewForm): VNode {
   const study = ctrl.root.study!;
-  const activeTab = ctrl.tab();
+  const selectedVariant = ctrl.variant();
+  const canEditBoard = supportsChapterEditor(selectedVariant);
+  const activeTab = ctrl.tab() === 'edit' && !canEditBoard ? 'init' : ctrl.tab();
   const makeTab = (key: ChapterTab, name: string, title: string) =>
     hl(
       'button.' + key,
@@ -208,20 +235,15 @@ export function view(ctrl: StudyChapterNewForm): VNode {
         'form.form3',
         {
           hook: bindSubmit(e => {
-            const tab = ctrl.tab();
+            const tab = activeTab;
             ctrl.submit({
               name: fieldValue(e, 'name'),
               game: fieldValue(e, 'game'),
+              variant: tab === 'init' || tab === 'edit' ? (ctrl.variant() as VariantKey) : undefined,
               pgn: tab === 'pgn' ? ctrl.pgn.text : undefined,
               orientation: fieldValue(e, 'orientation') as Orientation,
               mode: fieldValue(e, 'mode') as ChapterMode,
-              fen:
-                fieldValue(e, 'fen') ||
-                (tab === 'edit'
-                  ? ctrl.editorFen()
-                  : tab === 'init' && ctrl.root.variantKey === 'banqi'
-                    ? BANQI_START_FEN
-                    : null),
+              fen: fieldValue(e, 'fen') || (tab === 'edit' ? ctrl.editorFen() : null),
               isDefaultName: ctrl.isDefaultName(),
             });
           }, ctrl.redraw),
@@ -245,21 +267,59 @@ export function view(ctrl: StudyChapterNewForm): VNode {
           ]),
           hl('div.tabs-horiz', { attrs: { role: 'tablist' } }, [
             makeTab('init', i18n.study.empty, i18n.study.startFromInitialPosition),
-            makeTab('edit', i18n.study.editor, i18n.study.startFromCustomPosition),
+            canEditBoard && makeTab('edit', i18n.study.editor, i18n.study.startFromCustomPosition),
             makeTab('game', 'URL', i18n.study.loadAGameByUrl),
             makeTab('fen', 'FEN', i18n.study.loadAPositionFromFen),
             makeTab('pgn', 'PGN', i18n.study.loadAGameFromPgn),
           ]),
+          (activeTab === 'init' || activeTab === 'edit') &&
+            hl('div.form-group.chapter-variant-group', [
+              hl('label.form-label', { attrs: { for: 'chapter-variant' } }, i18n.site.variant),
+              hl('div.chapter-variant-picker', {
+                hook: {
+                  insert(vnode) {
+                    const picker = new VariantPicker(
+                      ctrl.variant(),
+                      next => {
+                        if (next === ctrl.variant()) return;
+                        ctrl.variant(next);
+                        ctrl.editorFen(null);
+                        if (!supportsChapterEditor(next) && ctrl.tab() === 'edit') ctrl.setTab('init');
+                        else ctrl.redraw();
+                      },
+                      { id: 'chapter-variant', excludeVariants: ['threeKingdoms'] },
+                    );
+                    ctrl.variantPicker = picker;
+                    vnode.data!.picker = picker;
+                    (vnode.elm as HTMLElement).replaceChildren(picker.element);
+                  },
+                  postpatch(old, vnode) {
+                    const picker = (vnode.data!.picker = old.data!.picker as VariantPicker | undefined);
+                    picker?.update(ctrl.variant());
+                  },
+                  destroy(vnode) {
+                    const picker = vnode.data!.picker as VariantPicker | undefined;
+                    picker?.destroy();
+                    if (ctrl.variantPicker === picker) ctrl.variantPicker = undefined;
+                  },
+                },
+              }),
+            ]),
           activeTab === 'edit' &&
             hl(
               'div.board-editor-wrap',
               {
+                key: 'editor-' + selectedVariant,
                 hook: {
                   insert(vnode) {
-                    xhrJson('/editor.json?' + new URLSearchParams({ variant: ctrl.root.variantKey })).then(
+                    xhrJson('/editor.json?' + new URLSearchParams({ variant: selectedVariant })).then(
                       async data => {
                         data.el = vnode.elm;
-                        data.fen = ctrl.editorFen() || ctrl.root.node.fen;
+                        data.fen =
+                          ctrl.editorFen() ||
+                          (selectedVariant === ctrl.root.variantKey
+                            ? ctrl.root.node.fen
+                            : analysisStartFen(selectedVariant));
                         ctrl.editorFen(data.fen);
                         data.embed = true;
                         data.options = {

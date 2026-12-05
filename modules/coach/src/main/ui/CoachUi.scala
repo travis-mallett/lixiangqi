@@ -257,6 +257,9 @@ final class CoachUi(helpers: Helpers)(
                 )
               )
             ),
+            pager.currentPageResults.isEmpty.option(
+              div(cls := "box__pad", role := "status")(trc.noCoachesFound())
+            ),
             div(cls := "list infinite-scroll")(
               pager.currentPageResults.map: c =>
                 st.article(cls := "coach-widget paginated", attr("data-dedup") := c.coach.id.value):

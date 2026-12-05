@@ -137,4 +137,105 @@
   .fbt.latent {
     background-color: rgb(from $c-secondary r g b / calc(alpha * 0.5));
   }
+
+  .analyse__branch-nav {
+    position: relative;
+    display: flex;
+    flex: 2.2;
+    align-items: stretch;
+    justify-content: center;
+  }
+
+  .analyse__branch-btn {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0.25rem;
+
+    &.active {
+      margin-top: 0;
+      padding-top: 0;
+      color: $c-over;
+    }
+
+    svg {
+      display: block;
+      pointer-events: none;
+    }
+  }
+
+  .analyse__branch-popover {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: flex;
+    align-items: stretch;
+    gap: 0.25rem;
+    padding: 0.3rem;
+    border-radius: $box-radius-size;
+    background: $c-bg-box;
+    border: 1px solid color-mix(in oklab, $c-border 85%, transparent);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.35);
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: $c-bg-box;
+      border-right: 1px solid color-mix(in oklab, $c-border 85%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, $c-border 85%, transparent);
+      pointer-events: none;
+    }
+  }
+
+  .analyse__branch-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    min-width: 5.75rem;
+    padding: 0.45rem 0.6rem;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: $c-font;
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in oklab, $c-primary 22%, transparent);
+      color: $c-font-clearer;
+    }
+
+    &:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+  }
+
+  .analyse__branch-option-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    svg {
+      display: block;
+      pointer-events: none;
+    }
+  }
 }

@@ -5,6 +5,8 @@ import lila.ui.ContentSecurityPolicy
 import lila.core.i18n.I18nModule
 
 object embed:
+  private val embedRobots = meta(name := "robots", content := "noindex, indexifembedded")
+
   /* a minimalist embed that doesn't load site.ts */
   def minimal(
       title: String,
@@ -23,11 +25,12 @@ object embed:
           page.ui.charset,
           page.colorScheme(ctx.uiTheme),
           page.ui.viewport,
+          embedRobots,
           page.ui.metaCsp(csp(embedCsp.withNonce(ctx.nonce).withInlineIconFont)),
           st.headTitle(title),
           (ctx.uiTheme == lila.pref.UiThemes.system.key).option(page.ui.systemThemeScript(ctx.nonce.some)),
           page.pieceSetImages.load(ctx.pieceSet, lila.pref.PieceSets.assets(ctx.pieceSet)),
-          cssTag("lib.theme.embed"),
+          cssTag("lib.theme.all"),
           cssKeys.map(cssTag),
           page.ui.documentSetup(ctx.nonce.some),
           page.ui.lichessFontFaceCss,
@@ -59,10 +62,13 @@ object embed:
     page.ui.dataSocketDomains,
     style := {
       val board = lila.pref.BoardThemes(ctx.boardTheme)
-      board.geometries.toList
-        .map((geometry, path) => s"---board-image-$geometry:url(${assetUrl(path).value});")
-        .mkString +
+      val defaultTexture = board.textures.get("xiangqi-9x10").fold("none")(t => s"url(${assetUrl(t).value})")
+      board.geometries.toList.map { (geometry, path) =>
+        val texture = board.textures.get(geometry).fold("none")(t => s"url(${assetUrl(t).value})")
+        s"---board-image-$geometry:url(${assetUrl(path).value});---board-texture-$geometry:$texture;"
+      }.mkString +
         s"---board-image:url(${assetUrl(s"images/board/${board.file}").value});" +
+        s"---board-texture:$defaultTexture;" +
         s"---cg-ccw:${board.coordinateLight};---cg-ccb:${board.coordinateDark};" +
         "---cg-cs:none;---board-opacity:100;---board-brightness:100;---board-contrast:100;---board-saturation:100;---board-hue:0;"
     }
@@ -86,11 +92,12 @@ object embed:
           page.ui.charset,
           page.colorScheme(ctx.uiTheme),
           page.ui.viewport,
+          embedRobots,
           page.ui.metaCsp(csp(basicCsp.withNonce(ctx.nonce).withInlineIconFont)),
           st.headTitle(title),
           (ctx.uiTheme == lila.pref.UiThemes.system.key).option(page.ui.systemThemeScript(ctx.nonce.some)),
           page.pieceSetImages.load(ctx.pieceSet, lila.pref.PieceSets.assets(ctx.pieceSet)),
-          cssTag("lib.theme.embed"),
+          cssTag("lib.theme.all"),
           cssKeys.map(cssTag),
           page.ui.documentSetup(ctx.nonce.some),
           page.ui.sitePreload(List[I18nModule.Selector](_.site, _.timeago) ++ i18nModules, allModules),

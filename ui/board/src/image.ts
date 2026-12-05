@@ -1,5 +1,5 @@
-import { boardAssets } from './catalog';
-import { boardLayout, pieceGeometry } from './layout';
+import { appearanceAssets, boardAssets } from './catalog';
+import { boardLayout, janggiShadowScale, pieceGeometry } from './layout';
 import { graphCoordinates } from './renderer/graphCoordinates';
 import { graphPoint } from './renderer/graphGeometry';
 import type { BoardDefinition, BoardMark, BoardPosition, Participant } from './types';
@@ -31,8 +31,9 @@ export function boardImageSvg(options: BoardImageOptions, assetUrl: (path: strin
   const reversed = definition.participants.indexOf(perspective);
   if (reversed < 0 || (geometry.kind !== 'graph' && reversed > 1))
     throw new Error('Invalid image perspective');
-  const board = boardAssets.boards.find(b => b.key === (options.theme ?? boardAssets.defaultBoard));
-  const pieces = boardAssets.pieceSets.find(p => p.key === (options.pieceSet ?? boardAssets.defaultPieces));
+  const assets = appearanceAssets(definition.id);
+  const board = assets.boards.find(b => b.key === (options.theme ?? assets.defaultBoard));
+  const pieces = assets.pieceSets.find(p => p.key === (options.pieceSet ?? assets.defaultPieces));
   const faces = pieces?.variants[definition.pieceFamily ?? definition.id];
   if (!board?.geometries[id] || !faces) throw new Error('Unsupported board image theme');
   const band = options.labels || options.clocks ? 52 : 0;
@@ -49,12 +50,43 @@ export function boardImageSvg(options: BoardImageOptions, assetUrl: (path: strin
       ? ` transform="rotate(${geometry.rotations[perspective]} ${width / 2} ${band + boardHeight / 2})"`
       : '';
   const margin = options.coordinates && geometry.kind === 'graph' ? geometry.pieceSize * 0.65 : 0;
+  const boardUrl = assetUrl(
+    board.geometries[id] + (board.key === 'jungle-bamboo' && reversed ? '#black' : ''),
+  );
+  const texturePath = board.exportTextures?.[id] ?? board.textures?.[id];
+  const scale = geometry.kind === 'graph' ? 1 : (geometry.frame?.cellSize ?? 100) / pieceGeometry.canvasSize;
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width + margin * 2}" height="${imageHeight + margin * 2}" viewBox="${-margin} ${-margin} ${width + margin * 2} ${imageHeight + margin * 2}">`,
     `<rect x="${-margin}" y="${-margin}" width="100%" height="100%" fill="#f6f1e8"/>`,
-    `<image href="${escapeXml(assetUrl(board.geometries[id]))}" x="0" y="${band}" width="${width}" height="${boardHeight}"${rotation}/>`,
-    `<g transform="translate(${layout.left * width} ${band + layout.top * boardHeight}) scale(${layout.width} ${layout.height})">`,
+    ...(texturePath
+      ? [
+          `<image href="${escapeXml(assetUrl(texturePath))}" x="0" y="${band}" width="${width}" height="${boardHeight}" preserveAspectRatio="none"${rotation}/>`,
+        ]
+      : []),
+    `<image href="${escapeXml(boardUrl)}" x="0" y="${band}" width="${width}" height="${boardHeight}"${rotation}/>`,
   ];
+  if (definition.coordinates === 'janggi' && geometry.kind !== 'graph' && (options.coordinates ?? true)) {
+    const { marginX, marginY, cellSize } = geometry.frame!;
+    const darkBorder = board.key === 'xiangqi-wudang' || board.key === 'xiangqi-cracked-stone';
+    const sideX = 17;
+    const bottomY = boardHeight - 15;
+    const fill = darkBorder ? board.coordinateLight : board.coordinateDark;
+    parts.push(
+      `<g fill="${escapeXml(fill)}" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-weight="600" font-size="13">`,
+    );
+    for (let file = 0; file < geometry.columns; file++)
+      parts.push(
+        `<text x="${marginX + file * cellSize}" y="${band + bottomY}">${reversed ? geometry.columns - file : file + 1}</text>`,
+      );
+    for (let row = 0; row < geometry.rows; row++)
+      parts.push(
+        `<text x="${sideX}" y="${band + marginY + row * cellSize}">${(reversed ? geometry.rows - row : row + 1) % 10}</text>`,
+      );
+    parts.push('</g>');
+  }
+  parts.push(
+    `<g transform="translate(${layout.left * width} ${band + layout.top * boardHeight}) scale(${scale} ${scale})">`,
+  );
   const point = (square: string): readonly [number, number] => {
     if (geometry.kind === 'graph') return graphPoint(geometry, square, perspective);
     const { columns, rows } = geometry;
@@ -86,8 +118,12 @@ export function boardImageSvg(options: BoardImageOptions, assetUrl: (path: strin
       geometry.kind === 'graph' && definition.pieceRotation
         ? ` transform="rotate(${definition.pieceRotation(square, piece) + geometry.rotations[perspective]} ${x} ${y})"`
         : '';
+    const shadowSize =
+      definition.id === 'janggi' && piece.face === 'up'
+        ? pieceSize * janggiShadowScale(definition.roles[piece.role])
+        : pieceSize;
     parts.push(
-      `<image href="${escapeXml(assetUrl(boardAssets.shadows.rest))}" x="${x - pieceSize}" y="${y - pieceSize}" width="${pieceSize * 2}" height="${pieceSize * 2}"/>`,
+      `<image href="${escapeXml(assetUrl(boardAssets.shadows.rest))}" x="${x - shadowSize}" y="${y - shadowSize}" width="${shadowSize * 2}" height="${shadowSize * 2}"/>`,
     );
     parts.push(
       `<image href="${escapeXml(assetUrl(path))}" x="${x - pieceSize / 2}" y="${y - pieceSize / 2}" width="${pieceSize}" height="${pieceSize}"${piece.face === 'up' && piece.inactive ? ' opacity=".5"' : ''}${pieceRotation}/>`,
@@ -132,6 +168,12 @@ export function boardImageSvg(options: BoardImageOptions, assetUrl: (path: strin
     );
   }
   parts.push('</g>');
+  if (definition.id === 'jungle' && definition.coordinateImage && (options.coordinates ?? true)) {
+    const coordinates = assetUrl(definition.coordinateImage + (reversed ? '#black' : ''));
+    parts.push(
+      `<image href="${escapeXml(coordinates)}" x="0" y="${band}" width="${width}" height="${boardHeight}"/>`,
+    );
+  }
   if (options.coordinates && geometry.kind === 'graph')
     for (const label of graphCoordinates(geometry, perspective)) {
       const [x, y] = label.point;

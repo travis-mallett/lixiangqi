@@ -3,6 +3,7 @@ import type { ImportedTreeNode, RulesState } from 'lib/game/xiangqiNotation';
 
 import { type ViewerSource } from './model';
 import { mountViewer } from './mount';
+import { loadEmbedTree } from './sharing';
 import { type ViewerLabels, type GameViewer } from './viewer';
 
 interface EmbedOptions extends ViewerSource {
@@ -95,6 +96,7 @@ export async function initModule(options: EmbedOptions): Promise<void> {
       };
     }
     let updateExplorer: ((node: import('./model').ViewerNode) => void) | undefined;
+    source = { ...source, root: await loadEmbedTree(source, abort.signal) };
     viewer = await mountViewer(
       root,
       source,

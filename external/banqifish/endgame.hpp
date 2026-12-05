@@ -32,3 +32,10 @@ struct TwoPieceTable {
     }
 };
 inline constexpr TwoPieceTable ending{};
+
+// Two members of an army are interchangeable against a lone enemy if both
+// directions of capture have the same geometry (none, contact, or cannon).
+constexpr int duel(int piece, int solo) {
+    return (piece == Cannon ? 2 : int(ordinary(piece, solo))) +
+           3 * (solo == Cannon ? 2 : int(ordinary(solo, piece)));
+}

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import http.client
+import io
 import json
 import os
 import secrets
@@ -20,6 +21,7 @@ from unittest.mock import patch
 from urllib import parse
 
 from pymongo import MongoClient
+from PIL import Image
 
 from global_chat import verify_global_chat
 
@@ -29,6 +31,7 @@ import screen
 import worker
 from test_scanner import general, png
 from profile_pictures import verify_profile_pictures
+from inbox_pages import verify_inbox_pages
 
 
 class Site:
@@ -171,6 +174,7 @@ def verify(site):
     inbox = f"/attachment/msg/{bob}"
     policy = site.json(inbox + "/policy", alice)
     assert policy["enabled"] and policy["maxCount"] == 8
+    assert policy["maxBytes"] == screen.LIMIT and policy["maxPhotoBytes"] == screen.INBOX_PHOTO_LIMIT
     content = b"local game notes"
     def upload(base, status=201):
         return site.json(base + "/upload", alice, data=content, name="notes.txt", status=status)
@@ -190,18 +194,38 @@ def verify(site):
 
     # Publish a full album and arbitrary document, preserving order and download filenames.
     album = []
+    photo_source = io.BytesIO()
+    Image.new("RGB", (1900, 1700), "#bf917a").save(photo_source, "PNG", compress_level=0)
+    assert 8 * 1024 * 1024 < len(photo_source.getvalue()) <= screen.INBOX_PHOTO_LIMIT
     for n in range(7):
-        photo = site.json(inbox + "/upload", alice, data=png(), name=f"board-{n}.png", status=201)
+        photo = site.json(inbox + "/upload", alice, data=png() if n else photo_source.getvalue(),
+                          name=f"board-{n}.png", status=201)
         with patch.object(screen, "post_json", return_value=general()), patch.dict(os.environ, {"UGC_OPENAI_KEY":"fixture"}):
             site.screen_document()
         album.append(photo["id"])
     archive = b"PK\x03\x04 fixture"
     album.append(site.json(inbox + "/upload", alice, data=archive, name="game.zip", status=201)["id"])
     site.screen_document()
-    assert send(nonce(), "Album", {"attachments": ",".join(album)})["msg"]["attachments"] == album
+    posted = send(nonce(), "Album", {"attachments": ",".join(album)})["msg"]
+    assert posted["attachments"] == album
+    layout = posted["attachmentLayout"]
+    assert layout[album[0]] == {"mime": "image/webp", "width": 1900, "height": 1700}
+    assert layout[album[1]] == {"mime": "image/webp", "width": 12, "height": 8}
+    seen = site.json("/inbox/" + alice, bob)["convo"]["msgs"]
+    assert next(m for m in seen if m["id"] == posted["id"])["attachmentLayout"] == layout
     first = "/attachment/msg/item/" + album[0]
     assert site.call(first, bob)[1]["Content-Disposition"].startswith("inline")
     saved, headers = site.call(first + "?download=1", bob)
+    assert len(saved) < screen.LIMIT
+    assert bytes(db.ugc_attachment.find_one({"_id": album[0]})["bytes"]) == saved
+    large_file = bytes(screen.LIMIT + 1)
+    failed = site.json(inbox + "/upload", other, data=large_file, name="notes.bin", status=201)["id"]
+    with patch.object(screen, "malware", return_value="test-signatures"), patch.dict(os.environ, {"UGC_CLAMD_SOCKET": "fixture"}):
+        assert worker.finish(db.ugc_attachment, worker.claim(db.ugc_attachment)) == "blocked"
+    status = site.json(inbox + "/draft/" + failed, other)
+    assert status["state"] == "blocked" and status["error"] == "fileTooLarge"
+    assert site.json(inbox + "/upload", alice, data=bytes(screen.INBOX_PHOTO_LIMIT + 1),
+                     name="oversize.jpg", status=413)["error"] == "fileTooLarge"
     assert saved[:4] == b"RIFF" and headers["Content-Disposition"].startswith("attachment")
     assert "board-0.webp" in headers["Content-Disposition"]
     assert "no-store" in headers["Cache-Control"]
@@ -210,6 +234,10 @@ def verify(site):
     cached, headers = site.call(first + "?photoCache=1", bob)
     assert cached == saved and headers["ETag"] == tag == '"' + hashlib.sha256(saved).hexdigest() + '"'
     assert headers["Cache-Control"] == "private, no-cache, must-revalidate"
+    conditional = {"If-None-Match": tag}
+    reused, validated = site.call(first + "?photoCache=1", bob, extra_headers=conditional, status=304)
+    assert not reused and validated["ETag"] == tag
+    site.call(first + "?photoCache=1", other, extra_headers=conditional, status=404)
     assert "photoTag" not in site.json(first + "?meta=1", bob)
     assert "photoTag" not in site.json(url + "?meta=1&photoCache=1", bob)
     site.call(photo_meta, other, status=404)
@@ -229,6 +257,7 @@ def verify(site):
             site.call(url, user, status=404)
             site.call(url + "?meta=1", user, status=404)
             site.call(photo_meta, user, status=404)
+            site.call(first + "?photoCache=1", user, extra_headers=conditional, status=404)
         assert not site.json(inbox + "/policy", alice)["enabled"]
         upload(inbox, 403)
         db.user4.update_one({"_id": kid}, {"$set": {"kid": False}})
@@ -347,6 +376,10 @@ def verify_group_inbox(site):
     delete = {"action": "deleteEveryone", "value": "", "revision": latest["revision"]}
     site.call(message_path, alice, delete, status=400)
     site.call(message_path, bob, delete)
+    removed = site.json(path, bob, {"text": "Latest unread group note", "nonce": uuid.uuid4().hex})["msg"]
+    site.call(f"{path}/messages/{removed['id']}", bob, {"action": "deleteEveryone", "value": "", "revision": 0})
+    preview = next(c["lastMsg"] for c in site.json("/inbox", alice)["contacts"] if c["user"]["id"] == group)
+    assert preview["id"] == removed["id"] and preview["deleted"] and preview["read"]
     site.db.user4.update_one({"_id": chen}, {"$set": {"kid": True}})
     dest = "/attachment/msg/" + group
     assert site.json(dest + "/policy", alice)["enabled"]
@@ -393,5 +426,6 @@ if __name__ == "__main__":
         verify(app)
         verify_group_inbox(app)
         verify_global_chat(app)
+        verify_inbox_pages(app)
         verify_profile_pictures(app)
     print("Forum, inbox, reports and revocation HTTP checks passed.")

@@ -22,7 +22,7 @@ final class LichobileAnnounceApi(settingStore: SettingStore.Builder):
 
   def get: Option[JsObject] =
     showNow.option:
-      val msg = "This app is no longer supported! Please upgrade: lixiangqi.org/app"
+      val msg = "This app is no longer supported! Please upgrade: lixiangqi.com/app"
       val date = nowInstant.plusMinutes(1)
       AnnounceApi.makeJson(msg, date)
 

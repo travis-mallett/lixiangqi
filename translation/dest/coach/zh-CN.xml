@@ -27,4 +27,5 @@
   <string name="allCountries">所有国家/地区</string>
   <string name="lastLogin">最后登录</string>
   <string name="lichessRating">Lichess 等级分</string>
+  <string name="noCoachesFound">没有找到教练。</string>
 </resources>

@@ -2,13 +2,12 @@ import type { Prop } from 'lib';
 import type { Outcome } from 'lib/tree/types';
 import { hl, type VNode, bind, onInsert, type MaybeVNodes } from 'lib/view';
 
-import type AnalyseCtrl from '@/ctrl';
-import { renderNextChapter } from '@/study/nextChapter';
-
+import type AnalyseCtrl from '../ctrl';
+import { renderNextChapter } from '../study/nextChapter';
 import type { PracticeCtrl, Comment } from './practiceCtrl';
 
-const commentBest = (c: Comment, ctrl: PracticeCtrl): MaybeVNodes =>
-  c.best
+const commentBest = (c: Comment, ctrl: PracticeCtrl, chinese: boolean): MaybeVNodes =>
+  c.best?.labels
     ? i18n.site[c.verdict === 'goodMove' ? 'anotherWasX' : 'bestWasX'].asArray(
         hl(
           'move',
@@ -22,7 +21,7 @@ const commentBest = (c: Comment, ctrl: PracticeCtrl): MaybeVNodes =>
               destroy: () => ctrl.commentShape(false),
             },
           },
-          hl('move-text', c.best.notation),
+          hl('move-text', chinese ? c.best.labels.chineseNotation : c.best.labels.notation),
         ),
       )
     : [];
@@ -38,12 +37,15 @@ const renderOffTrack = (ctrl: PracticeCtrl): VNode =>
     ]),
   ]);
 
+function generalPieceIcon(color: string): VNode {
+  const side = color === 'red' || color === 'white' ? 'red' : 'black';
+  return hl('div.no-square', hl(`piece.general.${side}`));
+}
+
 function renderEnd(root: AnalyseCtrl, end: Outcome): VNode {
   const color = end.winner || root.turnColor();
   return hl('div.player', [
-    color
-      ? hl('div.no-square', hl('span', i18n.site[color === 'red' ? 'red' : color]))
-      : hl('div.icon.off', '!'),
+    color ? generalPieceIcon(color) : hl('div.icon.off', '!'),
     hl('div.instruction', [
       hl(
         'strong',
@@ -59,7 +61,7 @@ function renderEnd(root: AnalyseCtrl, end: Outcome): VNode {
 function renderRunning(root: AnalyseCtrl, ctrl: PracticeCtrl): VNode {
   const hint = ctrl.hinting();
   return hl('div.player.running', [
-    hl('div.no-square', hl('span', i18n.site[root.turnColor() === 'red' ? 'red' : 'black'])),
+    generalPieceIcon(root.turnColor()),
     hl('div.instruction', [
       ctrl.isMyTurn() ? hl('strong', i18n.site.yourTurn) : hl('strong', i18n.site.computerThinking),
       hl(
@@ -122,7 +124,7 @@ export default function (root: AnalyseCtrl): VNode | undefined {
                     comment.verdict === 'goodMove' ? i18n.study.goodMove : i18n.site[comment.verdict],
                   ),
                   ' ',
-                  ...commentBest(comment, ctrl),
+                  ...commentBest(comment, ctrl, root.data.pref.notationStyle === 'chinese'),
                 ]
               : [ctrl.isMyTurn() || end ? '' : hl('span.wait', i18n.site.evaluatingYourMove)]),
         )

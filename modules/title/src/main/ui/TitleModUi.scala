@@ -82,6 +82,7 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
             table(cls := "slist")(
               tr(th("Status"), td(showStatus(req.status))),
               tr(th("Requested title"), td(userTitleTag(req.data.title))),
+              req.approved.option(tr(th("Awarded title"), td(userTitleTag(req.confirmedTitle)))),
               tr(th("Public"), td(if req.data.public then goodTag("Yes") else badTag("No"))),
               tr(th("Coach"), td(if req.data.coach then goodTag("Yes") else badTag("No"))),
               tr(th("Real name"), td(req.data.realName)),
@@ -125,6 +126,13 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
                       lila.title.TitleForm.process("text"),
                       "Ask for modifications"
                     )(form3.textarea(_)(rows := 2, required)),
+                  form3.group(lila.title.TitleForm.process("award"), "Title to award")(field =>
+                    form3.select(
+                      field.copy(value = Some(req.confirmedTitle.value)),
+                      titleChoices,
+                      default = Some("Select verified title")
+                    )
+                  ),
                   form3.actions(
                     submitButton(
                       cls := "button button-red button-empty button-fat",

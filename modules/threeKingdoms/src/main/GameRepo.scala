@@ -12,7 +12,6 @@ final class GameRepo(val coll: Coll)(using Executor):
 
   def historySelector(user: UserId, filter: String, opponent: Option[UserId] = None): Bdoc =
     $doc("users" -> user) ++ (filter match
-      case "ranked" => $doc("rated" -> true)
       case "win" => $doc("winners" -> user)
       case "loss" => $doc("losers" -> user)
       case "draw" => $doc("draws" -> user)
@@ -48,14 +47,19 @@ final class GameRepo(val coll: Coll)(using Executor):
       .list(limit.max(1).min(100))
   def countPlaying(user: UserId): Fu[Int] = coll.countSel($doc("playingUsers" -> user))
 
+  private val realtimeClocks =
+    List[Bdoc]("clock.config.initialSeconds".$gt(0), "clock.config.incrementSeconds".$gt(0))
+
   def countInPlay(playerBoards: Set[(GameId, UserId)]): Fu[Int] =
-    val attended = playerBoards.groupMap(_._1)(_._2).iterator.map: (id, users) =>
-      $id(id) ++ $doc("playingUsers".$in(users))
-    val realtime = List[Bdoc]("clock.config.initialSeconds".$gt(0), "clock.config.incrementSeconds".$gt(0))
-    coll.countSel($doc("finished" -> false) ++ $or((realtime ++ attended)*))
+    val attended = playerBoards
+      .groupMap(_._1)(_._2)
+      .iterator
+      .map: (id, users) =>
+        $id(id) ++ $doc("playingUsers".$in(users))
+    coll.countSel($doc("finished" -> false) ++ $or((realtimeClocks ++ attended)*))
 
   def playingLive(user: UserId): Fu[Boolean] =
-    coll.exists($doc("playingUsers" -> user, "clock.config.days" -> $doc("$exists" -> false)))
+    coll.exists($doc("playingUsers" -> user) ++ $or(realtimeClocks*))
   def activeFor(user: UserId): Fu[List[KingdomGame]] =
     coll.find($doc("playingUsers" -> user)).sort($sort.desc("createdAt")).cursor[KingdomGame]().list(20)
   def countWith(a: UserId, b: UserId): Fu[Int] =
@@ -135,28 +139,6 @@ final class GameRepo(val coll: Coll)(using Executor):
       .sort($sort.asc("movedAt"))
       .cursor[KingdomGame]()
       .list(50)
-  def repeatedRatedOpponents(user: UserId): Fu[Set[UserId]] =
-    recentOpponents(user, nowInstant.minusSeconds(3600)).map: games =>
-      games
-        .flatMap(_.userIds.filterNot(_ == user))
-        .groupMapReduce(identity)(_ => 1)(_ + _)
-        .collect { case (id, count) if count >= 3 => id }
-        .toSet
-
-  private def recentOpponents(user: UserId, since: Instant): Fu[List[KingdomGame]] =
-    coll
-      .find(
-        $doc(
-          "users" -> user,
-          "rated" -> true,
-          "clock.config.days" -> $doc("$exists" -> false),
-          "createdAt" -> $doc("$gt" -> since)
-        )
-      )
-      .sort($sort.desc("createdAt"))
-      .cursor[KingdomGame]()
-      .list(20)
-
   def tournamentGames(
       id: TourId,
       user: Option[UserId] = None,

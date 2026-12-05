@@ -4,7 +4,6 @@ package ui
 import lila.core.perf.UserWithPerfs
 import lila.core.rank.RankCode.*
 import lila.core.user.Flag
-import lila.rating.XiangqiRank
 import lila.rating.UserPerfsExt.*
 import lila.ui.*
 
@@ -46,21 +45,23 @@ final class UserShow(helpers: Helpers, bits: UserBits):
         then div(cls := "upt__info__warning")(trans.site.thisAccountViolatedTos())
         else
           div(cls := "upt__info__ranks")(
-            lila.core.rank.RankTrackId.all.flatMap: track =>
-              u.perfs
-                .rank(track)
-                .filter(_.established)
-                .map: perf =>
-                  span(cls := "upt__rank")(
-                    span(
-                      dataIcon := VariantIcon(lila.core.rank.RankTrackId.variant(track)),
-                      aria.hidden := true
-                    ),
-                    span(cls := "upt__rank__name")(
-                      lila.core.i18n.I18nKey(lila.core.rank.RankTrackId.variant(track).nameKey)()
-                    ),
-                    strong(lila.rating.RankPolicy(track).catalog.code(perf.score).value)
-                  )
+            lila.xiangqi.VariantPolicy.main
+              .map(lila.core.rank.RankTrackId.of)
+              .flatMap: track =>
+                u.perfs
+                  .rank(track)
+                  .filter(_.established)
+                  .map: perf =>
+                    span(cls := "upt__rank")(
+                      span(
+                        dataIcon := VariantIcon(lila.core.rank.RankTrackId.variant(track)),
+                        aria.hidden := true
+                      ),
+                      span(cls := "upt__rank__name")(
+                        lila.core.i18n.I18nKey(lila.core.rank.RankTrackId.variant(track).nameKey)()
+                      ),
+                      strong(lila.rating.RankPolicy(track).catalog.code(perf.score).value)
+                    )
           )
       ),
       ctx.userId.map: myId =>

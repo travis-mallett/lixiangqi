@@ -1,8 +1,7 @@
 import type { BoardView, BoardEffect } from '@lixiangqi/board';
 
 import { isXiangqiCapture } from 'lib/game';
-import { isXiangqiMate } from 'lib/game/adjudication';
-import { banqiCapturedPiece } from 'lib/game/banqi';
+import { isBanqiBoardWin, isXiangqiMate, traditionalJungleWin } from 'lib/game/adjudication';
 import { nodeAtPath, parentPath, type RulesState, type XiangqiMoveTree } from 'lib/tree/native';
 
 export interface XiangqiMoveSound {
@@ -16,7 +15,7 @@ export function xiangqiMoveSound(state?: RulesState): XiangqiMoveSound {
     capture: state?.capture === true,
     check: state?.check === true,
     mate: state?.termination
-      ? isXiangqiMate(undefined, state.termination)
+      ? isXiangqiMate(undefined, state.termination) || isBanqiBoardWin(state.variant, state.termination)
       : state?.checkmate === true ||
         (state?.immediateEnd?.ended === true &&
           state.legalMoves.length === 0 &&
@@ -39,11 +38,16 @@ export function xiangqiTransitionSound(
   });
 }
 
+export function xiangqiMoveEffects(state: RulesState, boardTheme?: string): BoardEffect[] {
+  return traditionalJungleWin(boardTheme, state.termination)
+    ? ['checkmate']
+    : moveEffects(xiangqiMoveSound(state));
+}
+
 export function playXiangqiMoveSound(board: BoardView, state: RulesState): void {
   board.presentTransition({
     kind: 'forward',
-    effects: moveEffects(xiangqiMoveSound(state)),
-    captureToRail: state.variant === 'banqi' ? banqiCapturedPiece(state.captures, state.ply) : undefined,
+    effects: xiangqiMoveEffects(state, board.element.dataset.board),
   });
 }
 
@@ -54,7 +58,13 @@ export function playXiangqiTransitionSound(
   toPath: string,
 ): void {
   const sound = xiangqiTransitionSound(tree, fromPath, toPath);
-  if (sound) board.presentTransition({ kind: 'forward', effects: moveEffects(sound) });
+  if (sound) {
+    const win = traditionalJungleWin(
+      board.element.dataset.board,
+      nodeAtPath(tree, toPath)?.state.termination,
+    );
+    board.presentTransition({ kind: 'forward', effects: win ? ['checkmate'] : moveEffects(sound) });
+  }
 }
 
 function moveEffects(sound: XiangqiMoveSound): BoardEffect[] {

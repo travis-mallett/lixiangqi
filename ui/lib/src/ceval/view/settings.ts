@@ -1,12 +1,11 @@
 import { clamp } from '@/algo';
-import type { CevalHandler, EngineInfo } from '@/ceval';
-import { isChrome } from '@/device';
+import type { CevalHandler } from '@/ceval';
+import { isChrome, isMobile } from '@/device';
 import { onClickAway } from '@/index';
 import { licon } from '@/licon';
-import { type VNode, onInsert, bind, dataIcon, hl, rangeConfig, confirm, domDialog } from '@/view';
+import { type VNode, onInsert, bind, dataIcon, hl, rangeConfig, confirm } from '@/view';
 
 import type { CevalCtrl } from '../ctrl';
-import { fewerCores } from '../util';
 
 const allSearchTicks: number[] = [2, 4, 6, 8, 10, 12, 15, 20, 30, Number.POSITIVE_INFINITY];
 
@@ -106,7 +105,7 @@ export function renderCevalSettings(ctrl: CevalHandler): VNode | null {
               {
                 attrs: {
                   title:
-                    fewerCores() && !ceval.engines.external
+                    isMobile() && !ceval.engines.external
                       ? i18n.site.threadsDescriptionMobile
                       : i18n.site.threadsDescription,
                 },
@@ -220,25 +219,5 @@ export function engineSelection({ ceval }: CevalHandler): VNode {
             ceval.engines.deleteExternal(external.id).then(ok => ok && ceval.opts.redraw());
         }),
       }),
-    hl('button.engine-info-button', {
-      attrs: { ...dataIcon(licon.InfoCircle), title: 'Engine information' },
-      on: { click: () => engineInfo(ceval.engines.supporting(ceval.opts.variant.key, undefined, 'browser')) },
-    }),
   ]);
-}
-
-function engineInfo(engines: EngineInfo[]) {
-  if (document.querySelector('.engine-info')) return;
-  const engineHtml = (e: EngineInfo) =>
-    `<li>${e.name} ${e.url ? `<a href="${e.url}" target="_blank">source</a>` : ''}</li>`;
-  domDialog({
-    class: 'engine-info-popup',
-    easyClose: 'clickOutside',
-    htmlText: $html`
-      <div>
-        <p>Engines from strongest to weakest</p>
-        <ol>${engines.map(engineHtml).join('')}</ol>
-      </div>`,
-    show: true,
-  });
 }

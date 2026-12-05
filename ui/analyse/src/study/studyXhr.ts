@@ -1,5 +1,6 @@
 import { json as xhrJson, form as xhrForm, textRaw as xhrRaw, ensureOk } from 'lib/xhr';
 
+import { loadLocalizedGlyphs } from '../annotations/glyphForm';
 import type { StudyChapterConfig, ReloadData, ChapterData } from './interfaces';
 
 export const reload = (
@@ -14,11 +15,7 @@ export const reload = (
   return xhrJson(url);
 };
 
-export const glyphs = () =>
-  xhrJson(`/study/glyphs/${document.documentElement.lang}.json`, {
-    cache: 'default',
-    signal: AbortSignal.timeout(15000),
-  });
+export const glyphs = loadLocalizedGlyphs;
 
 export const chapterConfig = (studyId: string, chapterId: string): Promise<StudyChapterConfig> =>
   xhrJson(`/study/${studyId}/${chapterId}/config`);

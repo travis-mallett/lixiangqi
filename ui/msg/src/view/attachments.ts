@@ -1,17 +1,18 @@
 import { h, type VNode } from 'snabbdom';
 
-import { json } from 'lib/xhr';
+import { HttpError, json } from 'lib/xhr';
 
-import type { Msg } from '../interfaces';
+import type { AttachmentLayout, Msg } from '../interfaces';
 import { glyphElement, type Glyph } from './icons';
 import { avatarColor, loadAvatar, playerElement } from './identity';
 
-interface Media {
+interface Media extends AttachmentLayout {
   url: string;
   name: string;
   size: number;
-  mime: string;
 }
+
+const photoUrl = (item: Media) => item.url + '?photoCache=1';
 
 function link(item: Media) {
   const el = document.createElement('a');
@@ -32,15 +33,22 @@ function button(label: string, run: () => void, icon?: Glyph) {
   return el;
 }
 
+const mediaDialogs = new WeakMap<HTMLElement, HTMLDialogElement>();
+
 function modal(root: HTMLElement, label: string) {
   const dialog = document.createElement('dialog');
   dialog.className = 'msg-media-dialog';
   dialog.setAttribute('aria-label', label);
-  dialog.onclose = () => dialog.remove();
+  mediaDialogs.get(root)?.close();
+  mediaDialogs.set(root, dialog);
+  dialog.onclose = () => {
+    if (mediaDialogs.get(root) === dialog) mediaDialogs.delete(root);
+    dialog.remove();
+  };
   dialog.onclick = e => {
     if (e.target === dialog) dialog.close();
   };
-  root.append(dialog);
+  document.body.append(dialog);
   return dialog;
 }
 
@@ -154,7 +162,7 @@ function gallery(root: HTMLElement, photos: Media[], index: number, context: Med
     } else {
       video.removeAttribute('src');
       video.load();
-      img.src = item.url;
+      img.src = photoUrl(item);
       img.alt = item.name;
     }
     prev.hidden = i === 0 && !previousAlbum;
@@ -194,7 +202,7 @@ function thumbnail(item: Media) {
     return video;
   }
   const img = document.createElement('img');
-  img.src = item.url;
+  img.src = photoUrl(item);
   img.alt = item.name;
   img.loading = 'lazy';
   return img;
@@ -208,7 +216,7 @@ export function downloadAttachments(messageId: string) {
   if (root) downloads.get(root)?.();
 }
 
-function paint(root: HTMLElement, items: Media[], context: MediaContext) {
+function paint(root: HTMLElement, items: Media[], context: MediaContext, pending = false) {
   const { msg } = context;
   const photos = items.filter(isVisual);
   if (msg.card?.preview) {
@@ -217,29 +225,31 @@ function paint(root: HTMLElement, items: Media[], context: MediaContext) {
       const image = document.createElement('img');
       image.alt = '';
       // Signal Desktop shouldUseFullSizeLinkPreviewImage (AGPL-3.0-only).
-      image.onload = () => {
-        if (!root.contains(image)) return;
-        const { naturalWidth: width, naturalHeight: height } = image;
-        if (width >= 200 && height >= 200 && Math.abs(1 - width / height) >= 0.05) {
-          image.classList.add('msg-link-card__banner');
-          root
-            .closest<HTMLElement>('.msg-bubble')
-            ?.style.setProperty('--msg-preview-width', Math.min(width, 300) + 'px');
-        }
-      };
-      image.src = photo.url;
+      const { width, height } = photo;
+      if (width && height && width >= 200 && height >= 200 && Math.abs(1 - width / height) >= 0.05) {
+        image.classList.add('msg-link-card__banner');
+        image.width = width;
+        image.height = height;
+        root
+          .closest<HTMLElement>('.msg-bubble')
+          ?.style.setProperty('--msg-preview-width', Math.min(width, 300) + 'px');
+      }
+      if (!pending) image.src = photoUrl(photo);
       root.append(image);
     }
     return;
   }
   if (photos.length) {
     const open = (i: number) => gallery(root, photos, i, context);
-    albums.set(root, { length: photos.length, open });
+    if (!pending) albums.set(root, { length: photos.length, open });
     const grid = document.createElement('div');
     grid.className = 'msg-album album-' + Math.min(5, photos.length);
     photos.slice(0, 5).forEach((item, i) => {
       const tile = button(item.name, () => open(i));
-      tile.replaceChildren(thumbnail(item));
+      if (photos.length === 1 && item.width && item.height)
+        tile.style.aspectRatio = item.width + ' / ' + item.height;
+      if (pending) tile.disabled = true;
+      else tile.replaceChildren(thumbnail(item));
       if (item.mime === 'video/mp4') tile.classList.add('msg-video-tile');
       if (i === 4 && photos.length > 5) {
         const count = document.createElement('span');
@@ -251,7 +261,7 @@ function paint(root: HTMLElement, items: Media[], context: MediaContext) {
     root.append(grid);
   }
   for (const item of items.filter(i => !isVisual(i))) {
-    const card = link(item);
+    const card = pending ? document.createElement('div') : link(item);
     card.className = 'msg-file';
     const icon = document.createElement('span');
     icon.className = 'msg-file-icon';
@@ -263,7 +273,7 @@ function paint(root: HTMLElement, items: Media[], context: MediaContext) {
       icon.append(extension);
     }
     const size = document.createElement('small');
-    size.textContent = formatFileSize(item.size);
+    size.textContent = pending ? '' : formatFileSize(item.size);
     const name = document.createElement('strong');
     name.textContent = item.name;
     card.replaceChildren(icon, name, size);
@@ -330,7 +340,7 @@ export function messageAttachments(context: MediaContext, selecting: boolean): V
         let request: AbortController;
         const clear = () => {
           request?.abort();
-          root.querySelector('dialog')?.close();
+          mediaDialogs.get(root)?.close();
           root.replaceChildren();
           if (msg.card?.preview)
             root.closest<HTMLElement>('.msg-bubble')?.style.removeProperty('--msg-preview-width');
@@ -339,15 +349,29 @@ export function messageAttachments(context: MediaContext, selecting: boolean): V
         };
         const refresh = async () => {
           clear();
+          const layout = msg.attachmentLayout ?? {};
+          const reserved = ids.flatMap(id =>
+            layout[id] ? [{ ...layout[id], url: '', name: '', size: 0 }] : [],
+          );
+          if (reserved.length) paint(root, reserved, context, true);
           if (document.hidden) return;
           const { signal } = (request = new AbortController());
+          let unavailable = false,
+            retryable = false;
           const pending = Promise.all(
             ids.map(async id => {
               if (!/^[a-f0-9]{32}$/.test(id)) return;
               const url = '/attachment/msg/item/' + id;
               try {
-                return { ...(await json<Omit<Media, 'url'>>(url + '?meta=1', { signal })), url };
-              } catch {
+                return {
+                  ...layout[id],
+                  ...(await json<Omit<Media, 'url'>>(url + '?meta=1', { signal })),
+                  url,
+                };
+              } catch (error) {
+                if (error instanceof HttpError && [401, 403, 404, 410].includes(error.status))
+                  unavailable = true;
+                else retryable = true;
                 return undefined;
               }
             }),
@@ -358,14 +382,30 @@ export function messageAttachments(context: MediaContext, selecting: boolean): V
             if (!signal.aborted && root.isConnected) showDownloads(root, items);
           });
           const items = await available;
-          if (!signal.aborted && root.isConnected) paint(root, items, context);
+          if (!signal.aborted && root.isConnected) {
+            root.replaceChildren();
+            paint(root, items, context);
+            if (unavailable || retryable) {
+              const notice = document.createElement('div');
+              notice.className = 'msg-media-error';
+              const status = document.createElement('span');
+              status.setAttribute('role', 'status');
+              status.textContent = i18n.inbox.attachmentUnavailable;
+              notice.append(status);
+              if (retryable) notice.append(button(i18n.inbox.retry, () => void refresh()));
+              root.append(notice);
+            }
+          }
         };
         document.addEventListener('visibilitychange', refresh);
-        window.addEventListener('pageshow', refresh);
+        const restore = (e: PageTransitionEvent) => {
+          if (e.persisted) void refresh();
+        };
+        window.addEventListener('pageshow', restore);
         const dispose = () => {
           clear();
           document.removeEventListener('visibilitychange', refresh);
-          window.removeEventListener('pageshow', refresh);
+          window.removeEventListener('pageshow', restore);
         };
         // Snabbdom patches vnode hooks on redraw. Keep cleanup with the element.
         disposers.set(root, dispose);

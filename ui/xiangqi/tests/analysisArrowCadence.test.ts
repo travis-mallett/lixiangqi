@@ -1,9 +1,7 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 
-import type { EngineAnalysis } from 'lib/ceval';
-
-import { createArrowCadence, makeMilestones } from '../src/analysisArrowCadence.ts';
+import { createArrowCadence, makeMilestones, type EngineAnalysis } from 'lib/ceval';
 
 const result = (depth: number): EngineAnalysis => ({
   engine: 'Pikafish',

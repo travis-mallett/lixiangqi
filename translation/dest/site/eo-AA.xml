@@ -324,7 +324,6 @@
   <string name="subject">Pri</string>
   <string name="send">Sendi</string>
   <string name="incrementInSeconds">Pliigo en sekundoj</string>
-  <string name="freeOnlineChess">Senpaga Interreta Ŝako</string>
   <plurals name="nbRated">
     <item quantity="one">%s taksaj ludoj</item>
     <item quantity="other">%s taksaj ludoj</item>
@@ -411,7 +410,6 @@
   <string name="mustBeInTeam">Vi devas esti en teamo %s</string>
   <string name="youAreNotInTeam">Vi ne estas en la teamo %s</string>
   <string name="backToGame">Reiri al la ludo</string>
-  <string name="siteDescription">Senpaga interreta ŝakludo. Ludu ŝakon nun per simpla interfaco. Sen registriĝo, sen reklamoj, sen neceso por aldonaĵo. Ludu ŝakon kun la komputilo, amikoj aŭ hazardaj kontraŭuloj.</string>
   <string name="xJoinedTeamY">%1$s aliĝis al teamo %2$s</string>
   <string name="xCreatedTeamY">%1$s kreis teamon %2$s</string>
   <string name="startedStreaming">komencis elsendon</string>

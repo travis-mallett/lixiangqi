@@ -1,6 +1,44 @@
 // ChessgroundX retains white/black as internal color keys. In Lixiangqi they
 // select the red and black Xiangqi assets exposed by the native piece-set loader.
 
+[data-board='jungle-bamboo'].orientation-black cg-board::before {
+  background-image: var(--jungle-black-board);
+}
+
+.jungle-motion {
+  position: absolute;
+  pointer-events: none;
+  z-index: 12;
+  width: calc(100% / 7);
+  height: calc(100% / 9);
+  translate: -50% -50%;
+  background: center / contain no-repeat;
+}
+
+[data-board-definition='janggi'] {
+  @each $letter, $role in (k: general, a: advisor, b: elephant, n: horse, r: chariot, c: cannon, p: soldier) {
+    @each $color, $side in (white: red, black: black) {
+      piece.#{$letter}-piece.#{$color} {
+        --xiangqi-piece-image: var(---janggi-#{$side}-#{$role});
+
+        background-image: var(--xiangqi-piece-image);
+      }
+    }
+  }
+}
+
+[data-board-definition='jungle'] {
+  @each $letter, $animal in (r: rat, c: cat, d: dog, w: wolf, p: leopard, t: tiger, l: lion, e: elephant) {
+    @each $color, $side in (white: red, black: black) {
+      piece.#{$letter}-piece.#{$color} {
+        --xiangqi-piece-image: var(---jungle-#{$side}-#{$animal});
+
+        background-image: var(--xiangqi-piece-image);
+      }
+    }
+  }
+}
+
 piece.p-piece.white {
   --xiangqi-piece-image: var(---red-soldier);
 

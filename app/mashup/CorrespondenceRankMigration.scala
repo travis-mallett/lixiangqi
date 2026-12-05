@@ -7,9 +7,8 @@ import reactivemongo.api.{ AsyncDriver, DB, MongoConnection, WriteConcern }
 import reactivemongo.api.bson.*
 import lila.core.rank.{ RankPerf, RankSnapshot, RankTrackId }
 import lila.db.dsl.{ *, given }
-import lila.rating.{ RankPolicy, ThreeKingdomsRank }
+import lila.rating.RankPolicy
 import lila.rating.UserPerfs.rankPerfHandler
-import lila.threeKingdoms.{ Kingdom, KingdomGame, Position }
 
 /** Offline entry point for the November 2026 rollout. Uses the application's game codecs, catalogues,
   * settlement policy and account encoding. Run with writers stopped; apply publishes one transaction.
@@ -36,14 +35,13 @@ object CorrespondenceRankMigration:
       track: RankTrackId,
       start: Instant,
       end: Option[Instant],
-      game: Either[lila.core.game.Game, KingdomGame]
+      game: lila.core.game.Game
   )
 
   private case class Patch(collection: String, id: String, fields: Bdoc, upsert: Boolean = false)
 
   def run(db: DB, applyWrites: Boolean): Unit =
     import lila.game.BSONHandlers.gameHandler
-    import lila.threeKingdoms.BSONHandlers.given
     import lila.user.BSONHandlers.given
     def coll(n: String): Coll = db.collection(n)
     def docs(n: String, selector: Bdoc) = await(coll(n).find(selector).cursor[Bdoc]().listAll())
@@ -75,44 +73,37 @@ object CorrespondenceRankMigration:
     )
     def eligible(ids: List[UserId], n: Int) = ids.distinct.size == n &&
       ids.forall(id => member(id).exists(u => u.rankable && !u.lame))
-    val duels = docs("game5", $doc("cd" -> $doc("$gt" -> 0))).flatMap: doc =>
-      val g = gameHandler.readTry(doc).get
-      val track = RankTrackId.forMode(RankTrackId.of(g.nativeVariant), true)
-      require(g.rankTrack.isEmpty, "Found ranked correspondence game without a completed migration marker")
-      val reason =
-        if g.hasAi || !eligible(g.userIds, 2) then Some("ineligible seats")
-        else if g.hasClock || g.moveTimeLimit.isDefined || g.fromPosition || g.metadata.rules.nonEmpty ||
-          g.metadata.pgnImport.isDefined || !lila.core.game.RankedGame
-            .hasRankedStart(g.xiangqi, correspondence = true) ||
-          !g.source.exists(lila.core.game.RankedGame.correspondenceSource)
-        then Some("custom or ineligible source")
-        else if g.aborted || g.status == chess.Status.NoStart || (g.finished && g.playedPlies < 2) then
-          Some("ineligible result")
-        else None
-      count(s"${track.value} ${reason.getOrElse(if g.finished then "finished" else "ongoing")}")
-      reason.isEmpty.option(
-        Entry(
-          g.id,
-          g.userIds,
-          track,
-          g.createdAt,
-          g.finished.option(g.completedAt.getOrElse(g.movedAt)),
-          Left(g)
-        )
-      )
-    val kingdoms = docs("three_kingdoms_game", $doc("clock.config.days" -> $doc("$gt" -> 0))).flatMap: doc =>
-      val g = summon[BSONDocumentReader[KingdomGame]].readTry(doc).get
-      require(!g.rated, "Found ranked correspondence Kingdoms game without migration marker")
-      val valid =
-        eligible(g.userIds, 3) && Set("friend", "seek")(g.source) && g.initial == Position.initial &&
-          (!g.position.finished || g.events.size >= 2)
-      count(s"threeKingdoms ${
-          if !valid then "ineligible" else if g.position.finished then "finished" else "ongoing"
-        }")
-      valid.option(
-        Entry(g.id, g.userIds, g.accountTrack, g.createdAt, g.position.finished.option(g.movedAt), Right(g))
-      )
-    val entries = duels ++ kingdoms
+    val duels =
+      docs("game5", $doc("cd" -> $doc("$gt" -> 0), "xg.ruleset" -> $doc("$ne" -> "manchu-v1"))).flatMap:
+        doc =>
+          val g = gameHandler.readTry(doc).get
+          val track = RankTrackId.forMode(RankTrackId.of(g.nativeVariant), true)
+          require(
+            g.rankTrack.isEmpty,
+            "Found ranked correspondence game without a completed migration marker"
+          )
+          val reason =
+            if g.hasAi || !eligible(g.userIds, 2) then Some("ineligible seats")
+            else if g.hasClock || g.moveTimeLimit.isDefined || g.fromPosition || g.metadata.rules.nonEmpty ||
+              g.metadata.pgnImport.isDefined || !lila.core.game.RankedGame
+                .hasRankedStart(g.xiangqi, correspondence = true) ||
+              !g.source.exists(lila.core.game.RankedGame.correspondenceSource)
+            then Some("custom or ineligible source")
+            else if g.aborted || g.status == chess.Status.NoStart || (g.finished && g.playedPlies < 2) then
+              Some("ineligible result")
+            else None
+          count(s"${track.value} ${reason.getOrElse(if g.finished then "finished" else "ongoing")}")
+          reason.isEmpty.option(
+            Entry(
+              g.id,
+              g.userIds,
+              track,
+              g.createdAt,
+              g.finished.option(g.completedAt.getOrElse(g.movedAt)),
+              g
+            )
+          )
+    val entries = duels
     val accounts = mutable.Map.empty[(UserId, RankTrackId), RankPerf]
     val history = mutable.Map.empty[(UserId, RankTrackId), Bdoc]
     val snapshots = mutable.Map.empty[Entry, List[RankSnapshot]]
@@ -126,47 +117,34 @@ object CorrespondenceRankMigration:
         else
           val start = snapshots(e)
           if start.map(_.matchingGroup).max - start.map(_.matchingGroup).min > 1 then count("wide rank gap")
-          val results = e.game match
-            case Left(g) =>
-              val outcome = g.outcome.get
-              val favored = g.winnerColor.orElse(
-                Option.when(
-                  g.status == chess.Status.Draw &&
-                    start.head.score != start.last.score
-                )(chess.Color.fromWhite(start.head.score.value < start.last.score.value))
-              )
-              val suppressed = favored.exists: color =>
-                val i = if color.white then 0 else 1
-                lila.round.FarmBoostDetection.needsRelationCheck(
-                  g,
-                  member(e.users(i)).get.createdAt,
-                  at,
-                  before(i).games
-                ) &&
-                (g.sourceIs(_.Friend) || await(
-                  lila.security.SessionStore.shareAnIpOrFp(coll("security"), e.users.head -> e.users.last)
-                ))
-              if suppressed then
-                count("settlement withheld by existing policy")
-                Nil
-              else
-                val delta = policy.settle(start.head, start.last, outcome).fold(sys.error, identity)
-                List(delta.red, delta.black)
-                  .zip(chess.Color.all)
-                  .map((d, c) => (d, outcome.winner.contains(c), outcome.winner.isEmpty))
-            case Right(g) =>
-              val places = Kingdom.values.toVector.map(k => g.position.placement(k).get)
-              ThreeKingdomsRank
-                .settleThree(start.toVector, places)
-                .fold(sys.error, identity)
-                .zipWithIndex
-                .map: (d, i) =>
-                  (
-                    d,
-                    places(i) == 1d,
-                    g.position.ending.exists(x => x.draw && x.winners.contains(Kingdom.values(i)))
-                  )
-                .toList
+          val results =
+            val g = e.game
+            val outcome = g.outcome.get
+            val favored = g.winnerColor.orElse(
+              Option.when(
+                g.status == chess.Status.Draw &&
+                  start.head.score != start.last.score
+              )(chess.Color.fromWhite(start.head.score.value < start.last.score.value))
+            )
+            val suppressed = favored.exists: color =>
+              val i = if color.white then 0 else 1
+              lila.round.FarmBoostDetection.needsRelationCheck(
+                g,
+                member(e.users(i)).get.createdAt,
+                at,
+                before(i).games
+              ) &&
+              (g.sourceIs(_.Friend) || await(
+                lila.security.SessionStore.shareAnIpOrFp(coll("security"), e.users.head -> e.users.last)
+              ))
+            if suppressed then
+              count("settlement withheld by existing policy")
+              Nil
+            else
+              val delta = policy.settle(start.head, start.last, outcome).fold(sys.error, identity)
+              List(delta.red, delta.black)
+                .zip(chess.Color.all)
+                .map((d, c) => (d, outcome.winner.contains(c), outcome.winner.isEmpty))
           if results.nonEmpty then
             snapshots(e) = results.zipWithIndex.map: (r, i) =>
               val key = e.users(i) -> e.track
@@ -177,24 +155,16 @@ object CorrespondenceRankMigration:
               start(i).copy(diff = next.settlement(e.id), after = Some(policy.catalog.code(next.score)))
     val games = entries.map: e =>
       val seats = snapshots(e)
-      e.game match
-        case Left(_) =>
-          Patch(
-            "game5",
-            e.id.value,
-            $doc(
-              "rt" -> e.track.value,
-              "ra" -> true,
-              "p0.rk" -> lila.game.Player.rankWrite(seats.head),
-              "p1.rk" -> lila.game.Player.rankWrite(seats.last)
-            )
-          )
-        case Right(g) =>
-          Patch(
-            "three_kingdoms_game",
-            e.id.value,
-            $doc("rated" -> true, "seats" -> g.seats.zip(seats).map((s, r) => s.copy(rank = Some(r))))
-          )
+      Patch(
+        "game5",
+        e.id.value,
+        $doc(
+          "rt" -> e.track.value,
+          "ra" -> true,
+          "p0.rk" -> lila.game.Player.rankWrite(seats.head),
+          "p1.rk" -> lila.game.Player.rankWrite(seats.last)
+        )
+      )
     val perfs = accounts.toList.map: (key, perf) =>
       val (user, track) = key
       val field = s"ranks.${track.value}"
@@ -213,10 +183,7 @@ object CorrespondenceRankMigration:
           coll("game5")
             .countSel(lila.game.Query.ranked(user) ++ $doc("s" -> $doc("$gte" -> chess.Status.Mate.id)))
         )
-        val kingdoms = await(
-          coll("three_kingdoms_game").countSel($doc("users" -> user, "rated" -> true, "finished" -> true))
-        )
-        Patch("user4", user.value, $doc("count.rated" -> (duels + kingdoms + additional)))
+        Patch("user4", user.value, $doc("count.rated" -> (duels + additional)))
     val patches = games ++ perfs ++ counters
     counts.toList.sorted.foreach((key, n) => println(s"$key: $n"))
     println(s"${entries.size} games, ${accounts.size} correspondence accounts, ${patches.size} updates")

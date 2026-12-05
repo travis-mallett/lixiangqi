@@ -13,9 +13,16 @@ export async function prepareViewerAppearance(
   const pieces = boardAssets.pieceSets.find(theme => theme.key === pieceKey)?.variants[family];
   const artwork = board?.geometries[definition.geometry.id];
   if (!board || !pieces || !artwork) throw new Error('Unknown board or piece theme');
+  const texture = board.textures?.[definition.geometry.id];
   const assets: Record<string, string> = {
     '---board-image': artwork,
     [`---board-image-${definition.geometry.id}`]: artwork,
+    ...(texture
+      ? {
+          '---board-texture': texture,
+          [`---board-texture-${definition.geometry.id}`]: texture,
+        }
+      : {}),
     '--xiangqi-rest-shadow-image': boardAssets.shadows.rest,
     '--xiangqi-airborne-shadow-image': boardAssets.shadows.airborne,
   };
@@ -32,6 +39,10 @@ export async function prepareViewerAppearance(
 
   return root => {
     for (const [key, value] of entries) root.style.setProperty(key, value);
+    if (!texture) {
+      root.style.setProperty('---board-texture', 'none');
+      root.style.setProperty(`---board-texture-${definition.geometry.id}`, 'none');
+    }
     root.style.setProperty('---cg-ccw', board.coordinateLight);
     root.style.setProperty('---cg-ccb', board.coordinateDark);
     for (const name of ['opacity', 'brightness', 'contrast', 'saturation'])

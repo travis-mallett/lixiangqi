@@ -18,7 +18,9 @@ case class GameMetadata(
     rules: Set[GameRule],
     kidsBotProfile: Option[String] = None,
     kidsBotReceipt: Option[String] = None,
-    kidsBotAssisted: Boolean = false
+    kidsBotAssisted: Boolean = false,
+    assisted: Boolean = false,
+    integrityVersion: Int = 0
 ):
   def pgnDate = pgnImport.flatMap(_.date)
   def pgnUser = pgnImport.flatMap(_.user)
@@ -29,7 +31,7 @@ val emptyDrawOffers = GameDrawOffers(Set.empty, Set.empty)
 val emptyMetadata =
   GameMetadata(None, None, None, None, None, analysed = false, emptyDrawOffers, rules = Set.empty)
 
-def newMetadata(source: Source) = emptyMetadata.copy(source = source.some)
+def newMetadata(source: Source) = emptyMetadata.copy(source = source.some, integrityVersion = 1)
 
 case class GameDrawOffers(white: Set[Ply], black: Set[Ply]):
 

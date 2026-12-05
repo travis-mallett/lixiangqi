@@ -1,3 +1,4 @@
+import { throttlePromise } from 'lib/async';
 import { pubsub } from 'lib/pubsub';
 import { colors, type ColorChoice } from 'lib/setup/color';
 import { wsSetActivity } from 'lib/socket';
@@ -15,9 +16,9 @@ import type {
   GameType,
   ForceSetupOptions,
   LobbyMe,
-  HomepageRoom,
   SetupVariant,
 } from './interfaces';
+import RatedOffer from './ratedOffer';
 import * as seekRepo from './seekRepo';
 import SetupController from './setupCtrl';
 import LobbySocket from './socket';
@@ -30,7 +31,7 @@ export default class LobbyController {
   myKingdomOffer = (offer: KingdomOffer) => offer.users.includes(this.me?.username.toLowerCase() ?? '');
   showKingdomOffer = (offer: KingdomOffer) => {
     this.kingdomOffers = [offer, ...this.kingdomOffers.filter(o => o.id !== offer.id)];
-    this.tab = 'seeks';
+    this.tab = offer.timeMode === 'realTime' ? 'real_time' : 'seeks';
     this.redraw();
     void this.fetchSeeks();
   };
@@ -68,7 +69,7 @@ export default class LobbyController {
   pools: Pool[];
   homePools: Pool[];
   setupCtrl: SetupController;
-  homepageRoom?: HomepageRoom;
+  ratedOffer: RatedOffer;
   botMapOpen = false;
   variantPool = (variant: string): Pool => this.homePools.find(p => p.rankTrack === variant)!;
 
@@ -82,7 +83,6 @@ export default class LobbyController {
   };
 
   private anonPoolRequest?: { id: string; cancelled: boolean };
-  private homepageRoomRequest = 0;
 
   private readonly poolInStorage: LichessStorage;
   private flushHooksTimeout?: number;
@@ -109,6 +109,15 @@ export default class LobbyController {
     seekRepo.initAll(this);
     this.syncPresence();
     this.socket = new LobbySocket(opts.socketSend, this);
+    this.ratedOffer = new RatedOffer(
+      xhr.createRatedOffer,
+      xhr.cancelRatedOffer,
+      () => {
+        this.syncPresence();
+        this.redraw();
+      },
+      () => site.announce({ msg: i18n.site.ratedOfferFailed }),
+    );
 
     const locationHash = location.hash.replace('#', '');
     const openCorrespondence = () => {
@@ -118,7 +127,10 @@ export default class LobbyController {
       }
     };
     openCorrespondence();
-    window.addEventListener('hashchange', openCorrespondence);
+    window.addEventListener('hashchange', () => {
+      openCorrespondence();
+      this.joinPoolFromLocationHash();
+    });
     if (['ai', 'friend', 'hook'].includes(locationHash)) {
       const forceOptions: ForceSetupOptions = {};
       const urlParams = new URLSearchParams(location.search);
@@ -195,6 +207,7 @@ export default class LobbyController {
       () => {
         for (const source of this.kingdomsWatching.values()) source.close();
         this.kingdomsWatching.clear();
+        this.leavePool();
       },
       { once: true },
     );
@@ -215,6 +228,7 @@ export default class LobbyController {
       this.awake();
     });
     pubsub.on('socket.close', () => {
+      this.ratedOffer.cancel();
       ++this.seekRequest;
       this.data.hooks = [];
       this.stepHooks = [];
@@ -235,7 +249,7 @@ export default class LobbyController {
     const ownHook = this.data.hooks.find(hook => hook.action === 'cancel');
     const ownHookPool = ownHook && this.homePools.some(pool => pool.id === this.poolIdForHook(ownHook));
     const ownSeek = this.data.seeks.some(seek => seek.action === 'cancelSeek');
-    const poolId = this.poolMember?.id ?? this.seekingPoolId;
+    const poolId = this.ratedOffer?.current?.pool.id ?? this.poolMember?.id ?? this.seekingPoolId;
     const activity = poolId
       ? poolId
       : ownHook
@@ -255,45 +269,25 @@ export default class LobbyController {
         : undefined,
     );
   };
-  isPoolSeeking = (id: string): boolean => this.poolMember?.id === id || this.seekingPoolId === id;
-  hasPoolSeeking = (): boolean => !!this.poolMember || !!this.seekingPoolId;
+  isPoolSeeking = (id: string): boolean =>
+    this.ratedOffer.current?.pool.id === id || this.poolMember?.id === id || this.seekingPoolId === id;
+  hasPoolSeeking = (): boolean => !!this.ratedOffer.current || !!this.poolMember || !!this.seekingPoolId;
 
-  openHomepagePool = (pool: Pool) => {
+  toggleRatedOffer = (pool: Pool) => {
     if (this.redirecting) return;
-    if (pool.lim !== 15 || pool.rankTrack === 'threeKingdoms') return this.openHomepageMatchmaking(pool);
-
-    const request = ++this.homepageRoomRequest;
-    void xhr
-      .homepageLiveGames()
-      .then(html => {
-        if (request !== this.homepageRoomRequest) return;
-        if (html.trim()) {
-          this.homepageRoom = { pool, liveGamesHtml: html };
-          this.redraw();
-        } else this.openHomepageMatchmaking(pool);
-      })
-      .catch(() => {
-        if (request !== this.homepageRoomRequest) return;
-        this.openHomepageMatchmaking(pool);
-      });
+    if (!this.me) return site.redirect(`/login?referrer=${encodeURIComponent('/#pool/' + pool.id)}`);
+    if (
+      !this.isPoolSeeking(pool.id) &&
+      (this.hasPoolSeeking() ||
+        this.playban ||
+        this.me.isBot ||
+        this.hasOngoingRealTimeGame(true) ||
+        this.opts.hasUnreadLichessMessage)
+    )
+      return;
+    this.poolInStorage.fire();
+    void this.ratedOffer.toggle(pool);
   };
-
-  enterHomepageMatchmaking = () => {
-    if (this.homepageRoom) this.openHomepageMatchmaking(this.homepageRoom.pool);
-  };
-
-  closeHomepageRoom = () => {
-    ++this.homepageRoomRequest;
-    this.homepageRoom = undefined;
-    this.syncPresence();
-    this.redraw();
-  };
-
-  private openHomepageMatchmaking(pool: Pool) {
-    ++this.homepageRoomRequest;
-    this.redirecting = true;
-    site.redirect(`/play/room/${encodeURIComponent(pool.id)}`);
-  }
 
   private doFlushHooks() {
     this.stepHooks = this.data.hooks.slice(0);
@@ -402,12 +396,19 @@ export default class LobbyController {
   };
 
   onOwnHookAdded = (hook: Hook) => {
+    if (hook.requestId) {
+      if (hook.requestId === this.ratedOffer.current?.requestId && this.ratedOffer.current)
+        this.ratedOffer.current.hookId = hook.id;
+      this.syncPresence();
+      return;
+    }
     const id = this.poolIdForHook(hook);
     if (this.homePools.some(pool => pool.id === id)) this.seekingPoolId = id;
     this.syncPresence();
   };
 
   onOwnHookRemoved = (hook: Hook) => {
+    this.ratedOffer.removed(hook.id);
     if (this.seekingPoolId === this.poolIdForHook(hook)) this.seekingPoolId = undefined;
     this.syncPresence();
   };
@@ -420,6 +421,8 @@ export default class LobbyController {
   };
 
   private readonly poolIdForHook = (hook: Hook): string => {
+    if (hook.rankTrack)
+      return this.homePools.find(pool => pool.rankTrack === hook.rankTrack)?.id ?? hook.clock;
     if (!hook.moveTime) return hook.clock;
     const first = hook.moveTime.first;
     return `${hook.clock}-m${hook.moveTime.seconds}${first ? `-${first.seconds}x${first.moves}` : ''}`;
@@ -433,6 +436,7 @@ export default class LobbyController {
   };
 
   leavePool = () => {
+    this.ratedOffer.cancel();
     if (!this.poolMember) return;
     this.socket.poolOut(this.poolMember);
     this.poolMember = undefined;
@@ -462,15 +466,15 @@ export default class LobbyController {
       void this.refreshPlaying();
   };
 
-  private readonly refreshPlaying = () =>
-    xhr.nowPlaying().then(res => {
-      this.data.nowPlaying = res.nowPlaying;
-      this.data.kingdomsPlaying = res.kingdomsPlaying;
-      this.data.nbNowPlaying = res.nbNowPlaying;
-      this.data.nbMyTurn = res.nbMyTurn;
-      this.startWatching();
-      this.redraw();
-    });
+  readonly refreshPlaying = throttlePromise(async () => {
+    const res = await xhr.nowPlaying();
+    this.data.nowPlaying = res.nowPlaying;
+    this.data.kingdomsPlaying = res.kingdomsPlaying;
+    this.data.nbNowPlaying = res.nbNowPlaying;
+    this.data.nbMyTurn = res.nbMyTurn;
+    this.startWatching();
+    this.redraw();
+  });
 
   private startWatching() {
     const kingdomIds = (this.data.kingdomsPlaying ?? []).slice(0, 3).map(g => g.gameId);
@@ -516,11 +520,7 @@ export default class LobbyController {
       const pool = [...this.pools, ...this.homePools].find(p => p.id === key || p.rankTrack === key);
       if (pool) {
         this.setTab('pools');
-        if (
-          pool.rankTrack === 'threeKingdoms' ||
-          (!this.me && pool.rankTrack && pool.rankTrack !== 'xiangqi')
-        )
-          this.openHomepageMatchmaking(pool);
+        if (pool.ranked) setTimeout(() => this.toggleRatedOffer(pool), 0);
         else if (this.me) this.enterPool({ id: pool.id, blocking });
         else setTimeout(() => this.clickPool(pool.id), 1500);
         history.replaceState(null, '', '/');

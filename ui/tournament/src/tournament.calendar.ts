@@ -8,8 +8,8 @@ const patch = init([classModule, attributesModule]);
 export type Lanes = Array<Array<Tournament>>;
 
 export interface Data {
-  since: number;
-  to: number;
+  since: number | null;
+  to: number | null;
   tournaments: Tournament[];
 }
 

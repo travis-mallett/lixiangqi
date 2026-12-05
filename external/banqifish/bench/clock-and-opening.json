@@ -1,0 +1,1419 @@
+{
+  "date": "2026-11-27",
+  "baseCommit": "d302d1819dc526a35838e66d1492acb55b0896ad",
+  "engine": {
+    "banqifish-v1.wasm": {
+      "sha256": "5bd897cb152a7d55e8596be39668121ee24ad1074c4594d5f3bfc4eda47e70e2",
+      "bytes": 120354
+    },
+    "banqifish-worker-v1.js": {
+      "sha256": "4b9a8c019b893efd62b131df03b9a5093e0da19ebd599d9adcaed19204a38475",
+      "bytes": 7952
+    }
+  },
+  "immediatePrevious": {
+    "banqifish-v1.wasm": {
+      "sha256": "8c60e0a249a3f32a7e685685b01e9099d989be462c980da5f302b01727fcf07a",
+      "bytes": 111316
+    },
+    "banqifish-worker-v1.js": {
+      "sha256": "2439c1321998b87287e58b959b60735a4bb827b2825511d8d4478f2a09ce71b9",
+      "bytes": 8243
+    }
+  },
+  "originalLevel10": {
+    "banqifish-v1.wasm": {
+      "sha256": "8c8efdc90d973ab34feb1778d7921ed48c4d64416bb4ddc828f658ac4678935b",
+      "bytes": 106571
+    },
+    "banqifish-worker-v1.js": {
+      "sha256": "8ff1c27e246800b784cf986da921e4ee4c0a3539ee0336d0532035741e1f163a",
+      "bytes": 8069
+    }
+  },
+  "workerProtocol": 2,
+  "loader": "The site compiles the WASM asynchronously while the worker starts. The first request transfers a structured clone of the compiled module. All instances and searches remain in their workers. Archived opponents start through their original URL-loading protocol.",
+  "method": "Public observations only. Java 21 runs the production Scala referee and checks all legal roots each ply. Games on the same private deal change seats. Intervals resample whole deal pairs 10,000 times. Timing alternates engines on the same histories; fresh-worker measurements include startup with assets in the HTTP cache.",
+  "profile": {
+    "crowdedRootBoards": 8,
+    "repetitions": 500,
+    "sampled": [
+      ["(anonymous namespace)::search(Position const&, History, int, int, int, int, int)", 1315],
+      ["int boardValue<true>(Position const&)", 950],
+      ["(anonymous namespace)::actionValue(Position const&, Move, History, int, int, int, int, int)", 172],
+      ["Position::play(Move, int)", 123],
+      ["Position::captures(int, int, int) const", 78]
+    ],
+    "staticAfterstates": 2814,
+    "nextPassQuietLeavesWithoutCaptures": 2725,
+    "maxDepthCompletionsBefore": 5
+  },
+  "againstImmediatePrevious": {
+    "a": "fish:10",
+    "b": "previous:10",
+    "deals": 1536,
+    "firstSeed": 9539000,
+    "searchCost": [
+      {
+        "engine": "fish:10",
+        "decisions": 213649,
+        "cpuMsPerMove": 0.6704080056541336,
+        "nodesPerMove": 4660.064638729879
+      },
+      {
+        "engine": "previous:10",
+        "decisions": 213650,
+        "cpuMsPerMove": 0.6697261876901475,
+        "nodesPerMove": 4741.389515562836
+      }
+    ],
+    "wins": 947,
+    "draws": 1183,
+    "losses": 942,
+    "score": 0.5008138020833334,
+    "pairedBootstrap95": [0.4990234375, 0.5026041666666666],
+    "pairBins": [2, 5, 1517, 10, 2],
+    "plies": 427299,
+    "terminations": {
+      "elimination": 1860,
+      "noProgress": 978,
+      "threefold-repetition": 205,
+      "immobilization": 29
+    }
+  },
+  "againstOriginalLevel10": {
+    "a": "fish:10",
+    "b": "previous:10",
+    "deals": 1024,
+    "firstSeed": 9556000,
+    "searchCost": [
+      {
+        "engine": "fish:10",
+        "decisions": 157536,
+        "cpuMsPerMove": 0.7375266605728215,
+        "nodesPerMove": 4648.953439213894
+      },
+      {
+        "engine": "previous:10",
+        "decisions": 157367,
+        "cpuMsPerMove": 0.9427707206720596,
+        "nodesPerMove": 5600.59326923688
+      }
+    ],
+    "wins": 764,
+    "draws": 844,
+    "losses": 440,
+    "score": 0.5791015625,
+    "pairedBootstrap95": [0.56396484375, 0.593505859375],
+    "pairBins": [28, 177, 368, 345, 106],
+    "plies": 314903,
+    "terminations": {
+      "threefold-repetition": 142,
+      "elimination": 1188,
+      "noProgress": 702,
+      "immobilization": 16
+    }
+  },
+  "fixedCorpus": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "node": "v24.15.0",
+    "platform": "win32-x64",
+    "positions": 35,
+    "games": 8,
+    "firstSeed": 647100,
+    "decisions": {
+      "opening": {
+        "positions": 1,
+        "sameMove": 1,
+        "sameVisits": 1
+      },
+      "early": {
+        "positions": 8,
+        "sameMove": 8,
+        "sameVisits": 2
+      },
+      "mixed": {
+        "positions": 8,
+        "sameMove": 8,
+        "sameVisits": 8
+      },
+      "three covers": {
+        "positions": 8,
+        "sameMove": 8,
+        "sameVisits": 8
+      },
+      "open": {
+        "positions": 8,
+        "sameMove": 8,
+        "sameVisits": 8
+      },
+      "ending": {
+        "positions": 2,
+        "sameMove": 2,
+        "sameVisits": 2
+      }
+    },
+    "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+    "repetitions": 320,
+    "level": 10,
+    "engines": {
+      "previous": {
+        "decisions": 11200,
+        "medianMs": 0.9012000000002445,
+        "p95Ms": 1.7996000000021013,
+        "cpuMsPerMove": 0.7820535714285715,
+        "meanNodes": 4594.971428571429,
+        "wasmBytes": 111316,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.011899999999513966,
+          "early": 0.3488999999999578,
+          "mixed": 0.8822999999993044,
+          "three covers": 1.1074999999982538,
+          "open": 1.0547999999998865,
+          "ending": 0.6345000000001164
+        },
+        "phaseP95Ms": {
+          "opening": 0.021200000000135333,
+          "early": 0.666799999999057,
+          "mixed": 1.920799999999872,
+          "three covers": 2.269899999999325,
+          "open": 2.2543000000005122,
+          "ending": 0.9372000000003027
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 12.875,
+          "mixed": 4,
+          "three covers": 2.875,
+          "open": 5.125,
+          "ending": 7
+        }
+      },
+      "fish": {
+        "decisions": 11200,
+        "medianMs": 0.8930000000000291,
+        "p95Ms": 1.9743000000016764,
+        "cpuMsPerMove": 0.7930357142857143,
+        "meanNodes": 4334,
+        "wasmBytes": 120354,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.011699999999109423,
+          "early": 0.20470000000022992,
+          "mixed": 0.8708000000005995,
+          "three covers": 1.0929000000000997,
+          "open": 1.045100000000275,
+          "ending": 0.6307999999999083
+        },
+        "phaseP95Ms": {
+          "opening": 0.020199999999931606,
+          "early": 0.6082999999998719,
+          "mixed": 2.1934999999994034,
+          "three covers": 2.3751000000002023,
+          "open": 2.2644000000000233,
+          "ending": 1.2314000000001215
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 8.25,
+          "mixed": 4,
+          "three covers": 2.875,
+          "open": 5.125,
+          "ending": 7
+        }
+      }
+    }
+  },
+  "fixedCorpusReplicates": [
+    {
+      "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+      "node": "v24.15.0",
+      "platform": "win32-x64",
+      "positions": 35,
+      "games": 8,
+      "firstSeed": 647100,
+      "decisions": {
+        "opening": {
+          "positions": 1,
+          "sameMove": 1,
+          "sameVisits": 1
+        },
+        "early": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 2
+        },
+        "mixed": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "three covers": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "open": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "ending": {
+          "positions": 2,
+          "sameMove": 2,
+          "sameVisits": 2
+        }
+      },
+      "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+      "repetitions": 320,
+      "level": 10,
+      "engines": {
+        "previous": {
+          "decisions": 11200,
+          "medianMs": 0.9845000000004802,
+          "p95Ms": 1.9187000000019907,
+          "cpuMsPerMove": 0.8724107142857143,
+          "meanNodes": 4594.971428571429,
+          "wasmBytes": 111316,
+          "linearMemoryBytes": 196608,
+          "phaseMedianMs": {
+            "opening": 0.01299999999901047,
+            "early": 0.3870999999999185,
+            "mixed": 0.9671000000003005,
+            "three covers": 1.2213999999994485,
+            "open": 1.1700000000018917,
+            "ending": 0.6868999999987864
+          },
+          "phaseP95Ms": {
+            "opening": 0.022100000000136788,
+            "early": 0.7317000000002736,
+            "mixed": 2.0455999999994674,
+            "three covers": 2.403200000000652,
+            "open": 2.3894000000000233,
+            "ending": 1.0192999999999302
+          },
+          "phaseMeanDepth": {
+            "opening": 3,
+            "early": 12.875,
+            "mixed": 4,
+            "three covers": 2.875,
+            "open": 5.125,
+            "ending": 7
+          }
+        },
+        "fish": {
+          "decisions": 11200,
+          "medianMs": 0.9714999999996508,
+          "p95Ms": 1.8132999999997992,
+          "cpuMsPerMove": 0.8295535714285714,
+          "meanNodes": 4334,
+          "wasmBytes": 120354,
+          "linearMemoryBytes": 196608,
+          "phaseMedianMs": {
+            "opening": 0.012700000000222644,
+            "early": 0.21669999999903666,
+            "mixed": 0.9533000000010361,
+            "three covers": 1.2096999999994296,
+            "open": 1.1597000000001572,
+            "ending": 0.6766999999999825
+          },
+          "phaseP95Ms": {
+            "opening": 0.021999999999934516,
+            "early": 0.6485000000011496,
+            "mixed": 1.9932000000007974,
+            "three covers": 2.462200000001758,
+            "open": 2.2502000000004045,
+            "ending": 0.9588000000003376
+          },
+          "phaseMeanDepth": {
+            "opening": 3,
+            "early": 8.25,
+            "mixed": 4,
+            "three covers": 2.875,
+            "open": 5.125,
+            "ending": 7
+          }
+        }
+      }
+    },
+    {
+      "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+      "node": "v24.15.0",
+      "platform": "win32-x64",
+      "positions": 35,
+      "games": 8,
+      "firstSeed": 647100,
+      "decisions": {
+        "opening": {
+          "positions": 1,
+          "sameMove": 1,
+          "sameVisits": 1
+        },
+        "early": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 2
+        },
+        "mixed": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "three covers": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "open": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "ending": {
+          "positions": 2,
+          "sameMove": 2,
+          "sameVisits": 2
+        }
+      },
+      "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+      "repetitions": 256,
+      "level": 10,
+      "engines": {
+        "previous": {
+          "decisions": 8960,
+          "medianMs": 0.8946999999998297,
+          "p95Ms": 1.9364000000005035,
+          "cpuMsPerMove": 0.8017857142857143,
+          "meanNodes": 4594.971428571429,
+          "wasmBytes": 111316,
+          "linearMemoryBytes": 196608,
+          "phaseMedianMs": {
+            "opening": 0.011499999999614374,
+            "early": 0.34029999999984284,
+            "mixed": 0.8787000000011176,
+            "three covers": 1.0918000000001484,
+            "open": 1.0424000000002707,
+            "ending": 0.6373999999996158
+          },
+          "phaseP95Ms": {
+            "opening": 0.020699999999806096,
+            "early": 0.6281999999991967,
+            "mixed": 2.1283000000003085,
+            "three covers": 2.3115000000007058,
+            "open": 2.352899999999863,
+            "ending": 1.1440999999995256
+          },
+          "phaseMeanDepth": {
+            "opening": 3,
+            "early": 12.875,
+            "mixed": 4,
+            "three covers": 2.875,
+            "open": 5.125,
+            "ending": 7
+          }
+        },
+        "fish": {
+          "decisions": 8960,
+          "medianMs": 0.8854000000001179,
+          "p95Ms": 2.0685000000012224,
+          "cpuMsPerMove": 0.7641741071428572,
+          "meanNodes": 4334,
+          "wasmBytes": 120354,
+          "linearMemoryBytes": 196608,
+          "phaseMedianMs": {
+            "opening": 0.011199999999917054,
+            "early": 0.20170000000143773,
+            "mixed": 0.8623999999999796,
+            "three covers": 1.0857000000005428,
+            "open": 1.0319999999992433,
+            "ending": 0.6209999999991851
+          },
+          "phaseP95Ms": {
+            "opening": 0.020099999999956708,
+            "early": 0.579000000000633,
+            "mixed": 2.1212000000000444,
+            "three covers": 2.6001999999989494,
+            "open": 2.3878999999997177,
+            "ending": 1.410500000000411
+          },
+          "phaseMeanDepth": {
+            "opening": 3,
+            "early": 8.25,
+            "mixed": 4,
+            "three covers": 2.875,
+            "open": 5.125,
+            "ending": 7
+          }
+        }
+      }
+    },
+    {
+      "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+      "node": "v24.15.0",
+      "platform": "win32-x64",
+      "positions": 35,
+      "games": 8,
+      "firstSeed": 647100,
+      "decisions": {
+        "opening": {
+          "positions": 1,
+          "sameMove": 1,
+          "sameVisits": 1
+        },
+        "early": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 2
+        },
+        "mixed": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "three covers": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "open": {
+          "positions": 8,
+          "sameMove": 8,
+          "sameVisits": 8
+        },
+        "ending": {
+          "positions": 2,
+          "sameMove": 2,
+          "sameVisits": 2
+        }
+      },
+      "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+      "repetitions": 256,
+      "level": 10,
+      "engines": {
+        "previous": {
+          "decisions": 8960,
+          "medianMs": 0.8753999999998996,
+          "p95Ms": 1.2316000000009808,
+          "cpuMsPerMove": 0.7997767857142857,
+          "meanNodes": 4594.971428571429,
+          "wasmBytes": 111316,
+          "linearMemoryBytes": 196608,
+          "phaseMedianMs": {
+            "opening": 0.011599999999816646,
+            "early": 0.33870000000024447,
+            "mixed": 0.862699999999677,
+            "three covers": 1.0933999999997468,
+            "open": 1.037899999999354,
+            "ending": 0.6345000000001164
+          },
+          "phaseP95Ms": {
+            "opening": 0.021899999999732245,
+            "early": 0.5961999999999534,
+            "mixed": 1.0961999999999534,
+            "three covers": 1.318000000000211,
+            "open": 1.239900000000489,
+            "ending": 0.7763000000013562
+          },
+          "phaseMeanDepth": {
+            "opening": 3,
+            "early": 12.875,
+            "mixed": 4,
+            "three covers": 2.875,
+            "open": 5.125,
+            "ending": 7
+          }
+        },
+        "fish": {
+          "decisions": 8960,
+          "medianMs": 0.8725000000004002,
+          "p95Ms": 1.2300000000000182,
+          "cpuMsPerMove": 0.7645089285714286,
+          "meanNodes": 4334,
+          "wasmBytes": 120354,
+          "linearMemoryBytes": 196608,
+          "phaseMedianMs": {
+            "opening": 0.011499999999614374,
+            "early": 0.2026000000005297,
+            "mixed": 0.8576999999986583,
+            "three covers": 1.0880000000006476,
+            "open": 1.0357999999996537,
+            "ending": 0.625899999999092
+          },
+          "phaseP95Ms": {
+            "opening": 0.020599999999831198,
+            "early": 0.553899999999885,
+            "mixed": 1.101699999999255,
+            "three covers": 1.3091999999996915,
+            "open": 1.2301000000006752,
+            "ending": 0.7728000000006432
+          },
+          "phaseMeanDepth": {
+            "opening": 3,
+            "early": 8.25,
+            "mixed": 4,
+            "three covers": 2.875,
+            "open": 5.125,
+            "ending": 7
+          }
+        }
+      }
+    }
+  ],
+  "freshCorpus": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "node": "v24.15.0",
+    "platform": "win32-x64",
+    "positions": 873,
+    "games": 192,
+    "firstSeed": 9572000,
+    "decisions": {
+      "opening": {
+        "positions": 1,
+        "sameMove": 1,
+        "sameVisits": 1
+      },
+      "early": {
+        "positions": 192,
+        "sameMove": 192,
+        "sameVisits": 39
+      },
+      "mixed": {
+        "positions": 192,
+        "sameMove": 192,
+        "sameVisits": 192
+      },
+      "three covers": {
+        "positions": 192,
+        "sameMove": 192,
+        "sameVisits": 192
+      },
+      "open": {
+        "positions": 191,
+        "sameMove": 191,
+        "sameVisits": 191
+      },
+      "ending": {
+        "positions": 105,
+        "sameMove": 105,
+        "sameVisits": 105
+      }
+    },
+    "corpusSha256": "05dd0fdd68c664350a9bb10bf45b11f1c365f6d7a7c6dfef9443c26b6f47098d",
+    "repetitions": 12,
+    "level": 10,
+    "engines": {
+      "previous": {
+        "decisions": 10476,
+        "medianMs": 0.8870999999999185,
+        "p95Ms": 1.2890000000006694,
+        "cpuMsPerMove": 0.8054600992745322,
+        "meanNodes": 4617.977090492554,
+        "wasmBytes": 111316,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.012400000001434819,
+          "early": 0.2541000000001077,
+          "mixed": 0.8844000000008236,
+          "three covers": 1.072599999999511,
+          "open": 1.05370000000039,
+          "ending": 0.6811999999990803
+        },
+        "phaseP95Ms": {
+          "opening": 0.06630000000041036,
+          "early": 0.5930000000007567,
+          "mixed": 1.1276999999990949,
+          "three covers": 1.3454000000001543,
+          "open": 1.4233000000003813,
+          "ending": 0.8832000000002154
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 13.760416666666666,
+          "mixed": 3.9010416666666665,
+          "three covers": 3.1302083333333335,
+          "open": 5.005235602094241,
+          "ending": 6.447619047619048
+        }
+      },
+      "fish": {
+        "decisions": 10476,
+        "medianMs": 0.8782000000001062,
+        "p95Ms": 1.2736000000004424,
+        "cpuMsPerMove": 0.7949599083619702,
+        "meanNodes": 4374.739977090492,
+        "wasmBytes": 120354,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.011599999997997656,
+          "early": 0.15239999999903375,
+          "mixed": 0.8692000000000917,
+          "three covers": 1.0619999999998981,
+          "open": 1.0486999999993714,
+          "ending": 0.6723999999994703
+        },
+        "phaseP95Ms": {
+          "opening": 0.05949999999938882,
+          "early": 0.5524999999979627,
+          "mixed": 1.1129000000000815,
+          "three covers": 1.3368999999984226,
+          "open": 1.3953000000001339,
+          "ending": 0.8922999999995227
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 8.114583333333334,
+          "mixed": 3.9010416666666665,
+          "three covers": 3.1302083333333335,
+          "open": 5.005235602094241,
+          "ending": 6.447619047619048
+        }
+      }
+    }
+  },
+  "originalLevel10FixedCorpus": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900HX",
+    "node": "v24.15.0",
+    "platform": "win32-x64",
+    "positions": 35,
+    "games": 8,
+    "firstSeed": 647100,
+    "decisions": {
+      "opening": {
+        "positions": 1,
+        "sameMove": 1,
+        "sameVisits": 1
+      },
+      "early": {
+        "positions": 8,
+        "sameMove": 2,
+        "sameVisits": 0
+      },
+      "mixed": {
+        "positions": 8,
+        "sameMove": 6,
+        "sameVisits": 0
+      },
+      "three covers": {
+        "positions": 8,
+        "sameMove": 5,
+        "sameVisits": 0
+      },
+      "open": {
+        "positions": 8,
+        "sameMove": 5,
+        "sameVisits": 0
+      },
+      "ending": {
+        "positions": 2,
+        "sameMove": 2,
+        "sameVisits": 0
+      }
+    },
+    "corpusSha256": "f5e6612087b1cb6301d42fc4da69d11ffa83a0344b55e5e2eaa008c3fdc4d5a1",
+    "repetitions": 256,
+    "level": 10,
+    "engines": {
+      "previous": {
+        "decisions": 8960,
+        "medianMs": 1.0086000000010245,
+        "p95Ms": 2.147699999999986,
+        "cpuMsPerMove": 0.8919642857142858,
+        "meanNodes": 5103.457142857143,
+        "wasmBytes": 106571,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.011800000000221189,
+          "early": 0.24170000000049185,
+          "mixed": 0.9778000000001157,
+          "three covers": 1.2625000000007276,
+          "open": 1.1444999999985157,
+          "ending": 0.7055999999975029
+        },
+        "phaseP95Ms": {
+          "opening": 0.02309999999943102,
+          "early": 0.9639999999999418,
+          "mixed": 2.2849999999998545,
+          "three covers": 2.660600000001068,
+          "open": 2.4490999999998166,
+          "ending": 1.6288000000004104
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 14.75,
+          "mixed": 4.625,
+          "three covers": 3.625,
+          "open": 5.75,
+          "ending": 7.5
+        }
+      },
+      "fish": {
+        "decisions": 8960,
+        "medianMs": 0.8870999999999185,
+        "p95Ms": 1.9689999999991414,
+        "cpuMsPerMove": 0.7315848214285714,
+        "meanNodes": 4334,
+        "wasmBytes": 120354,
+        "linearMemoryBytes": 196608,
+        "phaseMedianMs": {
+          "opening": 0.011800000000221189,
+          "early": 0.20340000000032887,
+          "mixed": 0.8673999999991793,
+          "three covers": 1.086699999999837,
+          "open": 1.0360000000000582,
+          "ending": 0.6268000000018219
+        },
+        "phaseP95Ms": {
+          "opening": 0.019699999998920248,
+          "early": 0.6131000000000313,
+          "mixed": 1.9969999999993888,
+          "three covers": 2.4660000000003492,
+          "open": 2.3489999999992506,
+          "ending": 1.5279999999984284
+        },
+        "phaseMeanDepth": {
+          "opening": 3,
+          "early": 8.25,
+          "mixed": 4,
+          "three covers": 2.875,
+          "open": 5.125,
+          "ending": 7
+        }
+      }
+    }
+  },
+  "edge": {
+    "browser": "158.0.4370.33",
+    "positions": 40,
+    "fen": "4/2r1/1*1k/4/2R1/1P*1/1C2/2pK w banqi r 0 16 Np",
+    "analysis": {
+      "one": {
+        "progress": [1, 1, 2, 3, 4, 5],
+        "result": {
+          "nodes": 27000,
+          "depth": 5,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": -6,
+              "depth": 5
+            },
+            {
+              "move": "c4d4",
+              "score": -169,
+              "depth": 5
+            },
+            {
+              "move": "b3b4",
+              "score": -173,
+              "depth": 5
+            }
+          ]
+        }
+      },
+      "four": {
+        "progress": [1, 1, 2, 3, 4, 5],
+        "result": {
+          "nodes": 27000,
+          "depth": 5,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": -6,
+              "depth": 5
+            },
+            {
+              "move": "c4d4",
+              "score": -169,
+              "depth": 5
+            },
+            {
+              "move": "b3b4",
+              "score": -173,
+              "depth": 5
+            }
+          ]
+        }
+      },
+      "stopped": {
+        "progress": [1],
+        "result": {
+          "nodes": 13,
+          "depth": 1,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": 19,
+              "depth": 1
+            },
+            {
+              "move": "c3c3",
+              "score": -158,
+              "depth": 1
+            },
+            {
+              "move": "b3b4",
+              "score": -166,
+              "depth": 1
+            }
+          ]
+        }
+      },
+      "replacement": {
+        "progress": [3],
+        "result": {
+          "lines": [
+            {
+              "move": "a5a5",
+              "score": -19,
+              "depth": 3
+            },
+            {
+              "move": "d8d8",
+              "score": -19,
+              "depth": 3
+            },
+            {
+              "move": "b1b1",
+              "score": -19,
+              "depth": 3
+            }
+          ],
+          "nodes": 1,
+          "depth": 3
+        }
+      }
+    },
+    "engines": {
+      "previous": {
+        "first": {
+          "samples": 320,
+          "medianMs": 9,
+          "p95Ms": 11.200000017881393
+        },
+        "warm": {
+          "samples": 12800,
+          "medianMs": 0.9000000059604645,
+          "p95Ms": 1.5
+        }
+      },
+      "fish": {
+        "first": {
+          "samples": 320,
+          "medianMs": 6.100000023841858,
+          "p95Ms": 8
+        },
+        "warm": {
+          "samples": 12800,
+          "medianMs": 0.9000000059604645,
+          "p95Ms": 1.5
+        }
+      }
+    }
+  },
+  "originalLevel10Edge": {
+    "browser": "158.0.4370.33",
+    "positions": 40,
+    "fen": "4/2r1/1*1k/4/2R1/1P*1/1C2/2pK w banqi r 0 16 Np",
+    "analysis": {
+      "one": {
+        "progress": [1, 1, 2, 3, 4, 5],
+        "result": {
+          "nodes": 27000,
+          "depth": 5,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": -6,
+              "depth": 5
+            },
+            {
+              "move": "c4d4",
+              "score": -169,
+              "depth": 5
+            },
+            {
+              "move": "b3b4",
+              "score": -173,
+              "depth": 5
+            }
+          ]
+        }
+      },
+      "four": {
+        "progress": [1, 1, 2, 3, 4, 5],
+        "result": {
+          "nodes": 27000,
+          "depth": 5,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": -6,
+              "depth": 5
+            },
+            {
+              "move": "c4d4",
+              "score": -169,
+              "depth": 5
+            },
+            {
+              "move": "b3b4",
+              "score": -173,
+              "depth": 5
+            }
+          ]
+        }
+      },
+      "stopped": {
+        "progress": [1],
+        "result": {
+          "nodes": 13,
+          "depth": 1,
+          "lines": [
+            {
+              "move": "d1d2",
+              "score": 19,
+              "depth": 1
+            },
+            {
+              "move": "c3c3",
+              "score": -158,
+              "depth": 1
+            },
+            {
+              "move": "b3b4",
+              "score": -166,
+              "depth": 1
+            }
+          ]
+        }
+      },
+      "replacement": {
+        "progress": [3],
+        "result": {
+          "lines": [
+            {
+              "move": "a5a5",
+              "score": -19,
+              "depth": 3
+            },
+            {
+              "move": "d8d8",
+              "score": -19,
+              "depth": 3
+            },
+            {
+              "move": "b1b1",
+              "score": -19,
+              "depth": 3
+            }
+          ],
+          "nodes": 1,
+          "depth": 3
+        }
+      }
+    },
+    "engines": {
+      "previous": {
+        "first": {
+          "samples": 180,
+          "medianMs": 9,
+          "p95Ms": 12
+        },
+        "warm": {
+          "samples": 7200,
+          "medianMs": 1.0999999940395355,
+          "p95Ms": 2
+        }
+      },
+      "fish": {
+        "first": {
+          "samples": 180,
+          "medianMs": 5.899999976158142,
+          "p95Ms": 8.699999988079071
+        },
+        "warm": {
+          "samples": 7200,
+          "medianMs": 0.9000000059604645,
+          "p95Ms": 1.5999999940395355
+        }
+      }
+    }
+  },
+  "fourPieceTiming": {
+    "seed": 234076,
+    "samplesPerClock": 400,
+    "report": [
+      {
+        "remaining": 4,
+        "engine": "candidate",
+        "decisions": 4800,
+        "cpuMs": 0.016458333333333332,
+        "medianMs": 0.014699999999947977,
+        "p95Ms": 0.036800000000084765
+      },
+      {
+        "remaining": 4,
+        "engine": "previous",
+        "decisions": 4800,
+        "cpuMs": 0.15604166666666666,
+        "medianMs": 0.16720000000000823,
+        "p95Ms": 0.2522000000000162
+      },
+      {
+        "remaining": 8,
+        "engine": "candidate",
+        "decisions": 4800,
+        "cpuMs": 0.14333333333333334,
+        "medianMs": 0.14570000000003347,
+        "p95Ms": 0.421100000000024
+      },
+      {
+        "remaining": 8,
+        "engine": "previous",
+        "decisions": 4800,
+        "cpuMs": 0.37104166666666666,
+        "medianMs": 0.4576000000001841,
+        "p95Ms": 0.6921999999999571
+      },
+      {
+        "remaining": 12,
+        "engine": "candidate",
+        "decisions": 4800,
+        "cpuMs": 0.325625,
+        "medianMs": 0.42039999999997235,
+        "p95Ms": 0.752400000000307
+      },
+      {
+        "remaining": 12,
+        "engine": "previous",
+        "decisions": 4800,
+        "cpuMs": 0.40041666666666664,
+        "medianMs": 0.4762000000000626,
+        "p95Ms": 0.9838000000008833
+      }
+    ]
+  },
+  "reviewClockDiagrams": {
+    "seed": 9152000,
+    "samplesPerClock": 256,
+    "report": [
+      {
+        "remaining": 4,
+        "tested": 256,
+        "allMovesSameResult": 164,
+        "outcomes": {
+          "draw": 210,
+          "win": 38,
+          "loss": 8
+        },
+        "errors": 0,
+        "failures": {},
+        "examples": [],
+        "meanVisits": 162.77734375,
+        "comparison": {
+          "errors": 0,
+          "improved": 0,
+          "regressed": 0,
+          "meanVisits": 2561.5546875
+        }
+      },
+      {
+        "remaining": 8,
+        "tested": 256,
+        "allMovesSameResult": 165,
+        "outcomes": {
+          "draw": 203,
+          "win": 37,
+          "loss": 16
+        },
+        "errors": 0,
+        "failures": {},
+        "examples": [],
+        "meanVisits": 1993.7421875,
+        "comparison": {
+          "errors": 1,
+          "improved": 1,
+          "regressed": 0,
+          "meanVisits": 4337.6875
+        }
+      },
+      {
+        "remaining": 12,
+        "tested": 256,
+        "allMovesSameResult": 155,
+        "outcomes": {
+          "draw": 141,
+          "loss": 43,
+          "win": 72
+        },
+        "errors": 0,
+        "failures": {},
+        "examples": [],
+        "meanVisits": 3611.98828125,
+        "comparison": {
+          "errors": 3,
+          "improved": 3,
+          "regressed": 0,
+          "meanVisits": 4157.7109375
+        }
+      }
+    ]
+  },
+  "freshClockDiagrams": [
+    {
+      "seed": 9517000,
+      "samplesPerClock": 4096,
+      "report": [
+        {
+          "remaining": 4,
+          "tested": 4095,
+          "allMovesSameResult": 2585,
+          "outcomes": {
+            "draw": 3427,
+            "win": 581,
+            "loss": 87
+          },
+          "errors": 0,
+          "failures": {},
+          "examples": [],
+          "meanVisits": 145.78021978021977,
+          "comparison": {
+            "errors": 0,
+            "improved": 0,
+            "regressed": 0,
+            "meanVisits": 2523.289133089133
+          }
+        },
+        {
+          "remaining": 8,
+          "tested": 4096,
+          "allMovesSameResult": 2502,
+          "outcomes": {
+            "draw": 3087,
+            "win": 736,
+            "loss": 273
+          },
+          "errors": 0,
+          "failures": {},
+          "examples": [],
+          "meanVisits": 1874.88623046875,
+          "comparison": {
+            "errors": 8,
+            "improved": 8,
+            "regressed": 0,
+            "meanVisits": 4189.188720703125
+          }
+        },
+        {
+          "remaining": 12,
+          "tested": 4096,
+          "allMovesSameResult": 2579,
+          "outcomes": {
+            "draw": 2442,
+            "loss": 643,
+            "win": 1011
+          },
+          "errors": 28,
+          "failures": {
+            "draw to loss": 12,
+            "win to draw": 16
+          },
+          "examples": [
+            {
+              "fen": "4/1R2/4/4/4/1a1P/2p1/4 w banqi r 18 61 -",
+              "played": "b7b6",
+              "optimal": ["d3d4", "b7a7", "b7b8"],
+              "change": "draw to loss"
+            },
+            {
+              "fen": "3a/2R1/3B/2r1/4/4/4/4 w banqi r 18 61 -",
+              "played": "d6d5",
+              "optimal": ["d6c6", "c7b7"],
+              "change": "draw to loss"
+            },
+            {
+              "fen": "4/4/4/3N/pp2/4/P3/4 w banqi r 18 61 -",
+              "played": "a2b2",
+              "optimal": ["d5c5"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "4/4/1a2/4/4/3P/4/K1p1 b banqi r 18 61 -",
+              "played": "c1b1",
+              "optimal": ["c1c2"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "B3/2p1/1b1N/4/4/4/4/4 w banqi r 18 61 -",
+              "played": "a8b8",
+              "optimal": ["a8a7"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "4/4/1p1P/4/1a1A/4/4/4 w banqi r 18 61 -",
+              "played": "d6d7",
+              "optimal": ["d4d3"],
+              "change": "draw to loss"
+            },
+            {
+              "fen": "4/2k1/B3/4/4/P3/1r2/4 b banqi r 18 61 -",
+              "played": "b2b3",
+              "optimal": ["c7b7"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "3p/2N1/3P/4/3c/4/4/4 w banqi r 18 61 -",
+              "played": "c7c8",
+              "optimal": ["d6c6"],
+              "change": "win to draw"
+            }
+          ],
+          "meanVisits": 3828.51025390625,
+          "comparison": {
+            "errors": 51,
+            "improved": 31,
+            "regressed": 8,
+            "meanVisits": 4374.37646484375
+          }
+        }
+      ]
+    },
+    {
+      "seed": 9618000,
+      "samplesPerClock": 4096,
+      "report": [
+        {
+          "remaining": 4,
+          "tested": 4096,
+          "allMovesSameResult": 2606,
+          "outcomes": {
+            "win": 534,
+            "loss": 120,
+            "draw": 3442
+          },
+          "errors": 0,
+          "failures": {},
+          "examples": [],
+          "meanVisits": 162.431396484375,
+          "comparison": {
+            "errors": 0,
+            "improved": 0,
+            "regressed": 0,
+            "meanVisits": 2557.63720703125
+          }
+        },
+        {
+          "remaining": 8,
+          "tested": 4096,
+          "allMovesSameResult": 2498,
+          "outcomes": {
+            "draw": 3117,
+            "win": 704,
+            "loss": 275
+          },
+          "errors": 0,
+          "failures": {},
+          "examples": [],
+          "meanVisits": 1912.12353515625,
+          "comparison": {
+            "errors": 5,
+            "improved": 5,
+            "regressed": 0,
+            "meanVisits": 4224.891357421875
+          }
+        },
+        {
+          "remaining": 12,
+          "tested": 4095,
+          "allMovesSameResult": 2501,
+          "outcomes": {
+            "draw": 2382,
+            "loss": 649,
+            "win": 1064
+          },
+          "errors": 32,
+          "failures": {
+            "win to draw": 16,
+            "draw to loss": 16
+          },
+          "examples": [
+            {
+              "fen": "p2P/4/4/P3/2r1/4/4/4 b banqi r 18 61 -",
+              "played": "a8a7",
+              "optimal": ["c4c5", "a8b8"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "4/4/4/b3/3P/4/2a1/1N2 b banqi r 18 61 -",
+              "played": "a5b5",
+              "optimal": ["a5a4"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "3P/4/4/1r1r/2P1/4/4/4 b banqi r 18 61 -",
+              "played": "b5b4",
+              "optimal": ["b5b6"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "2k1/4/4/4/1P2/2R1/2a1/4 w banqi r 18 61 -",
+              "played": "c3b3",
+              "optimal": ["c3d3"],
+              "change": "draw to loss"
+            },
+            {
+              "fen": "4/4/4/4/3N/1ap1/3P/4 b banqi r 18 61 -",
+              "played": "b3b4",
+              "optimal": ["b3b2"],
+              "change": "win to draw"
+            },
+            {
+              "fen": "1p2/4/2R1/B3/1c2/4/4/4 b banqi r 18 61 -",
+              "played": "b4b3",
+              "optimal": ["b8c8"],
+              "change": "draw to loss"
+            },
+            {
+              "fen": "2C1/p3/1A2/4/4/2n1/4/4 b banqi r 18 61 -",
+              "played": "a7a8",
+              "optimal": ["c3c2", "c3b3", "c3d3", "c3c4"],
+              "change": "draw to loss"
+            },
+            {
+              "fen": "3p/4/2N1/4/4/3p/4/2R1 b banqi r 18 61 -",
+              "played": "d3d4",
+              "optimal": ["d3c3"],
+              "change": "draw to loss"
+            }
+          ],
+          "meanVisits": 3777.8930402930405,
+          "comparison": {
+            "errors": 55,
+            "improved": 36,
+            "regressed": 13,
+            "meanVisits": 4340.544566544567
+          }
+        }
+      ]
+    }
+  ],
+  "threePieceOracle": {
+    "classes": 20,
+    "tested": 2380656,
+    "optimalMoves": 2380656,
+    "correctScoreSigns": 2380656,
+    "meanNodes": 4.658440362656344,
+    "microseconds": 0.7858633502698391
+  },
+  "limitations": "Four-piece decisions have a fixed allowance. Completed WDL scores are checked against every legal root searched through the clock by the archived engine. The two fresh cohorts exclude two terminal diagrams with no decision. Fresh phases and timing hardware are reported explicitly. Browser startup excludes cold network transfer and physical mobile devices.",
+  "fixedCorpusAggregate": {
+    "decisionsPerEngine": 40320,
+    "previousCpuMsPerDecision": 0.8154761904761905,
+    "candidateCpuMsPerDecision": 0.7904265873015873
+  },
+  "wasmBrotliQuality6Bytes": {
+    "previous": 46036,
+    "candidate": 50000
+  }
+}

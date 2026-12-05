@@ -410,7 +410,7 @@
   <string name="subject">عنوان</string>
   <string name="send">إرسال</string>
   <string name="incrementInSeconds">الزيادة بالثواني</string>
-  <string name="freeOnlineChess">شطرنج مجاني على الإنترنت</string>
+  <string name="playXiangqiOnline">العب شيانغ تشي (الشطرنج الصيني) مجانًا عبر الإنترنت</string>
   <plurals name="nbRated">
     <item quantity="zero">%s مقيمة</item>
     <item quantity="one">%s مقيمة</item>
@@ -549,7 +549,7 @@
   <string name="mustBeInTeam">يجب أن تكون في فريق %s</string>
   <string name="youAreNotInTeam">عذراََ, أنت لست عضو في فريق %s</string>
   <string name="backToGame">العودة للمباراة</string>
-  <string name="siteDescription">موقع شطرنج مجاني. العب الشطرنج الآن بتصميم نظيف، دون تسجيل او دعايات أو إضافات برمجية. العب الشطرنج مع الحاسب، الأصدقاء أو خصوما من حول الكرة الأرضية</string>
+  <string name="playXiangqiOnlineDescription">العب الشطرنج الصيني مع الأصدقاء أو ضد الكمبيوتر. حلّ مسائل شيانغ تشي وادرس مباريات الأساتذة وحلّل المواقف باستخدام Pikafish.</string>
   <string name="xJoinedTeamY">%1$s انضم لفريق %2$s</string>
   <string name="xCreatedTeamY">%1$s أنشأ فريق %2$s</string>
   <string name="startedStreaming">بدأ البث</string>

@@ -9,7 +9,7 @@ import lila.common.Bus
 import lila.common.actorBus.*
 import lila.common.Json.given
 import lila.core.LightUser
-import lila.core.game.TvSelect
+import lila.core.game.{ FinishGame, TvSelect }
 import lila.core.rank.RankCode.*
 import lila.core.socket.makeMessage
 import lila.game.actorApi.MoveGameEvent
@@ -27,11 +27,13 @@ final private class TvBroadcast(
   private var featured = none[Featured]
   private var featuredHtml = none[JsObject]
   private var selectedId = none[GameId]
+  private var selectedFinished = false
   private var lastMove = none[JsObject]
   private var pendingMove = none[MoveGameEvent]
   private var featuredMovedAt = java.time.Instant.MIN
 
   Bus.subscribeActorRef[lila.core.game.TvSelect](self)
+  Bus.subscribeActorRef[FinishGame](self)
 
   given Executor = context.system.dispatcher
   given Scheduler = context.system.scheduler
@@ -40,6 +42,7 @@ final private class TvBroadcast(
     super.postStop()
     unsubscribeFromFeaturedId()
     Bus.unsubscribeActorRef[lila.core.game.TvSelect](self)
+    Bus.unsubscribeActorRef[FinishGame](self)
     clients.foreach(_.queue.complete())
 
   def receive =
@@ -64,20 +67,22 @@ final private class TvBroadcast(
       else featured.foreach(f => client.queue.offer(f.socketMsg))
     case Remove(client) => clients = clients - client
 
-    case TvSelect(gameId, speed, chanKey, data) if chanKey == channel.key =>
+    case TvSelect(gameId, _, chanKey, _) if chanKey == channel.key =>
       selectedId.foreach(id => Bus.unsubscribeActorRefDyn(self, MoveGameEvent.makeChan(id)))
       selectedId = gameId.some
+      selectedFinished = false
       pendingMove = None
       Bus.subscribeActorRefDyn(self, List(MoveGameEvent.makeChan(gameId)))
-      gameProxy
-        .game(gameId)
-        .map2: game =>
-          Bus
-            .ask[Html, RenderFeaturedJs](RenderFeaturedJs(game, _, channel.key.some))
-            .map(BroadcastGame(game, data, _))
-            .pipeTo(self)
+      gameProxy.game(gameId).foreach(_.foreach(renderGame))
 
-    case BroadcastGame(game, data, html) if selectedId.contains(game.id) =>
+    case FinishGame(game, _) if selectedId.contains(game.id) =>
+      selectedFinished = true
+      pendingMove = None
+      renderGame(game)
+
+    case BroadcastGame(game, html)
+        if selectedId.contains(game.id) && (!selectedFinished || game.finishedOrAborted) =>
+      selectedFinished = game.finishedOrAborted
       val pov = Pov.naturalOrientation(game)
       val feat = Featured(
         game.id,
@@ -115,11 +120,13 @@ final private class TvBroadcast(
       pendingMove = None
 
     case event: MoveGameEvent
-        if selectedId.contains(event.game.id) && !featured.exists(_.id == event.game.id) =>
+        if !selectedFinished && selectedId
+          .contains(event.game.id) && !featured.exists(_.id == event.game.id) =>
       pendingMove = event.some
 
     case MoveGameEvent(game, fen, move)
-        if featured.exists(_.id == game.id) && !game.movedAt.isBefore(featuredMovedAt) =>
+        if !selectedFinished && selectedId
+          .contains(game.id) && featured.exists(_.id == game.id) && !game.movedAt.isBefore(featuredMovedAt) =>
       featuredMovedAt = game.movedAt
       val msg = makeMessage(
         "fen",
@@ -143,7 +150,14 @@ final private class TvBroadcast(
         featured = f.copy(fen = fen, data = f.data ++ Json.obj("players" -> players, "lm" -> move.value)).some
       }
 
-    case _: BroadcastGame | _: MoveGameEvent => ()
+    case _: BroadcastGame | _: MoveGameEvent | _: FinishGame => ()
+
+  private def renderGame(game: Game): Unit =
+    Bus
+      .ask[Html, RenderFeaturedJs](RenderFeaturedJs(game, _, channel.key.some))
+      .map(BroadcastGame(game, _))
+      .pipeTo(self)
+    ()
 
   def unsubscribeFromFeaturedId() =
     selectedId.foreach { id =>
@@ -162,7 +176,7 @@ object TvBroadcast:
   case class Connect(bc: Boolean)
   case class Client(queue: Queue, fromLichess: Boolean)
 
-  case class BroadcastGame(game: Game, data: JsObject, html: Html)
+  case class BroadcastGame(game: Game, html: Html)
 
   case class Add(c: Client)
   case class Remove(c: Client)

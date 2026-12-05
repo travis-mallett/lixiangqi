@@ -1,0 +1,611 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="-28.25 -30.25 556.5 696.5" width="556.5" height="696.5" role="img" stroke-linejoin="round" stroke-linecap="round" aria-labelledby="title desc">
+  <view id="black"/>
+  <style>#black:target ~ #dens #north-den use[color]{color:#ba6750} #black:target ~ #dens #south-den use[color]{color:#4b7990}</style>
+  <title id="title">溪畔鬥獸棋 · Bamboo Creek</title>
+  <desc id="desc">Illustrated meadow board. Sixty-three square spaces, two blue ponds, six rope traps and two stone dens. The north den has a blue paw tile, the south den a vermilion tile.</desc>
+  <defs>
+    <linearGradient id="frame-jade" x1=".12" y1="0" x2=".79" y2="1">
+      <stop stop-color="#518d70"/>
+      <stop offset=".24" stop-color="#3b7c64"/>
+      <stop offset=".59" stop-color="#367661"/>
+      <stop offset="1" stop-color="#2d6254"/>
+    </linearGradient>
+    <linearGradient id="bamboo-rail" x1="0" y1=".1" x2=".67" y2="1">
+      <stop stop-color="#f5dda2"/>
+      <stop offset=".32" stop-color="#ead194"/>
+      <stop offset=".66" stop-color="#d9b979"/>
+      <stop offset="1" stop-color="#c49961"/>
+    </linearGradient>
+    <linearGradient id="rail-pin" x1=".05" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffe9b1"/>
+      <stop offset=".5" stop-color="#e7c482"/>
+      <stop offset="1" stop-color="#c3985f"/>
+    </linearGradient>
+    <linearGradient id="meadow-light" gradientUnits="userSpaceOnUse" x1="40" y1="-20" x2="630" y2="940">
+      <stop stop-color="#cce995"/>
+      <stop offset=".34" stop-color="#b7df86"/>
+      <stop offset=".68" stop-color="#a3d58a"/>
+      <stop offset="1" stop-color="#99cc86"/>
+    </linearGradient>
+    <radialGradient id="edge-glaze" cx=".17" cy=".43" r=".86">
+      <stop stop-color="#83bb79" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#9dc985" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grass-leaf" x2=".72" y2="1">
+      <stop stop-color="#afce73"/>
+      <stop offset=".48" stop-color="#7bb970"/>
+      <stop offset="1" stop-color="#4b9466"/>
+    </linearGradient>
+    <linearGradient id="bamboo-leaf" x2=".72" y2="1">
+      <stop stop-color="#9cd39b"/>
+      <stop offset=".45" stop-color="#76b58a"/>
+      <stop offset="1" stop-color="#41856d"/>
+    </linearGradient>
+    <linearGradient id="bamboo-sun" x2=".64" y2="1">
+      <stop stop-color="#dedf9e"/>
+      <stop offset=".55" stop-color="#a9cb89"/>
+      <stop offset="1" stop-color="#70ad82"/>
+    </linearGradient>
+    <linearGradient id="bamboo-deep" x2=".65" y2="1">
+      <stop stop-color="#75aa86"/>
+      <stop offset="1" stop-color="#3a806c"/>
+    </linearGradient>
+    <linearGradient id="wild-petal" x2=".5" y2="1">
+      <stop stop-color="#fff5c6"/>
+      <stop offset=".64" stop-color="#ffe4a4"/>
+      <stop offset="1" stop-color="#e9bd79"/>
+    </linearGradient>
+    <linearGradient id="sand" x2=".6" y2="1">
+      <stop stop-color="#f8e6ad"/>
+      <stop offset=".5" stop-color="#e6ce94"/>
+      <stop offset="1" stop-color="#c3a778"/>
+    </linearGradient>
+    <linearGradient id="pool-water" x1=".16" y1="0" x2=".78" y2="1">
+      <stop stop-color="#80dfdf"/>
+      <stop offset=".34" stop-color="#69d2de"/>
+      <stop offset=".72" stop-color="#52bdd4"/>
+      <stop offset="1" stop-color="#4aa8c8"/>
+    </linearGradient>
+    <linearGradient id="water-bank" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#56999e"/>
+      <stop offset=".52" stop-color="#6bb3b3"/>
+      <stop offset="1" stop-color="#96d6d0"/>
+    </linearGradient>
+    <linearGradient id="pebble" x2=".65" y2="1">
+      <stop stop-color="#d9deb9"/>
+      <stop offset=".46" stop-color="#b9c8a9"/>
+      <stop offset="1" stop-color="#8aa699"/>
+    </linearGradient>
+    <linearGradient id="lily-pad" x2=".7" y2="1">
+      <stop stop-color="#cdde8d"/>
+      <stop offset=".6" stop-color="#a4cd84"/>
+      <stop offset="1" stop-color="#74b185"/>
+    </linearGradient>
+    <linearGradient id="lotus-petal" x2=".32" y2="1">
+      <stop stop-color="#fff0d5"/>
+      <stop offset=".54" stop-color="#ffd2b3"/>
+      <stop offset="1" stop-color="#e79691"/>
+    </linearGradient>
+    <linearGradient id="trap-soil" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#937450"/>
+      <stop offset=".55" stop-color="#b59566"/>
+      <stop offset="1" stop-color="#c5a778"/>
+    </linearGradient>
+    <linearGradient id="wood-peg" x2=".9" y2=".45">
+      <stop stop-color="#e9bd7c"/>
+      <stop offset=".47" stop-color="#c9965e"/>
+      <stop offset="1" stop-color="#94764e"/>
+    </linearGradient>
+    <linearGradient id="den-rock" x2=".64" y2="1">
+      <stop stop-color="#d7d6b2"/>
+      <stop offset=".44" stop-color="#b7c3a7"/>
+      <stop offset="1" stop-color="#8eaa9b"/>
+    </linearGradient>
+    <linearGradient id="rock-shade" x2=".6" y2="1">
+      <stop stop-color="#b1b89c"/>
+      <stop offset="1" stop-color="#819d92"/>
+    </linearGradient>
+    <radialGradient id="den-interior" cx=".45" cy=".98" r=".85">
+      <stop stop-color="#9aa987"/>
+      <stop offset=".37" stop-color="#667f70"/>
+      <stop offset=".75" stop-color="#435e57"/>
+      <stop offset="1" stop-color="#344d4b"/>
+    </radialGradient>
+    <linearGradient id="moss" x2=".55" y2="1">
+      <stop stop-color="#d1d990"/>
+      <stop offset=".56" stop-color="#99c37f"/>
+      <stop offset="1" stop-color="#6ea06e"/>
+    </linearGradient>
+    <g id="bamboo-spray">
+      <path d="M0 2C22 -3 50 -18 77 -42M18 -4C30 -7 43 -7 56 -5M33 -12C39 -24 44 -37 47 -48M46 -20C60 -23 75 -26 88 -23M59 -29Q64 -42 66 -54" fill="none" stroke="#507d61" stroke-width="2.6"/>
+      <path d="M1 .5C23 -4.3 50 -19.6 76 -42.7M19 -4.8Q40 -10.3 54 -6.1M34 -12.4Q43 -30 46 -46" fill="none" stroke="#b7c88e" stroke-width="1.15"/>
+      <path d="M14 -2C13 -10 15 -20 23 -30C23 -18 22 -8 14 -2Z" fill="url(#bamboo-deep)"/>
+      <path d="M20 -4C27 -5 36 .1 43 7C31 7 24 2 20 -4Z" fill="url(#bamboo-leaf)"/>
+      <path d="M31 -11C27 -21 27 -31 30 -39C37 -29 37 -20 31 -11Z" fill="url(#bamboo-leaf)"/>
+      <path d="M37 -17C36 -29 39 -43 48 -53C46 -38 43 -25 37 -17Z" fill="url(#bamboo-sun)"/>
+      <path d="M39 -8C48 -12 62 -12 71 -7C59 -2 48 -3 39 -8Z" fill="url(#bamboo-sun)"/>
+      <path d="M47 -7C55 -4 60 3 64 12C54 7 49 1 47 -7Z" fill="url(#bamboo-leaf)"/>
+      <path d="M50 -23C48 -35 51 -47 57 -55C59 -42 56 -31 50 -23Z" fill="url(#bamboo-deep)"/>
+      <path d="M58 -28C64 -24 71 -19 78 -10C66 -12 60 -19 58 -28Z" fill="url(#bamboo-sun)"/>
+      <path d="M63 -34C59 -44 60 -54 65 -65C69 -53 68 -42 63 -34Z" fill="url(#bamboo-leaf)"/>
+      <path d="M65 -24C73 -30 85 -32 96 -30C88 -22 75 -20 65 -24Z" fill="url(#bamboo-leaf)"/>
+      <path d="M76 -23C88 -24 98 -20 105 -14C92 -13 82 -17 76 -23Z" fill="url(#bamboo-deep)"/>
+      <path d="M70 -37C74 -48 83 -55 94 -59C87 -47 80 -40 70 -37Z" fill="url(#bamboo-sun)"/>
+      <path d="M75 -40C85 -44 94 -44 102 -41C91 -35 82 -35 75 -40Z" fill="url(#bamboo-leaf)"/>
+      <path d="M15 -4L20 -22M32 -15Q33 -24 30 -33M38 -20L45 -43M44 -7Q56 -9 63 -8M62 -25L73 -15M72 -39L86 -53" fill="none" stroke="#e2dfaa" stroke-width=".68" opacity=".64"/>
+    </g>
+    <g id="meadow-grass">
+      <path d="M-8 2Q-13 -4 -12 -10Q-5 -7 -3 -.3Q-2 -10 3 -14Q5 -6 2 -.7Q7 -7 12 -7Q8 -1 4 2Z" fill="url(#grass-leaf)"/>
+      <path d="M-6 .2L-10 -6M0 .4L2.4 -8M2.8 .9L8 -4.5" fill="none" stroke="#d0de91" stroke-width=".8"/>
+      <path d="M-15 3Q-9 1 -5 3M7 3L13 2.5" fill="none" stroke="#77a975" stroke-width="1.1"/>
+    </g>
+    <g id="two-leaves">
+      <path d="M0 2Q-7 -8 -14 -7Q-11 1 -1 3Q4 4 7 -1Q12 -5 13 -9Q4 -8 0 2Z" fill="url(#grass-leaf)"/>
+      <path d="M-1 2L-10 -4M1 2L9 -5" fill="none" stroke="#d7dfa1" stroke-width=".9"/>
+    </g>
+    <g id="grassy-shelf">
+      <path d="M-26 -1C-15 -1 -12 3 -5 2.5Q2 7 11 5Q18 8.2 27 4L31 1.6Q21 3.2 15 -.6C4 -4 -9 -2 -26 -1Z" fill="#a99569" opacity=".64"/>
+      <path d="M-25 -1.7Q-16 -4.3 -8 -3Q-11 -6 -12 -8Q-5 -7 -.8 -3.8Q.1 -8.4 3.2 -10Q4.4 -6.1 3 -3.1L12 -5.5L10.9 -3.5Q18 -4 21 -1.1Q27 -.5 31 1.5Q25 4.5 18.6 2.4L21.4 4Q14.1 5.9 8.9 2.5L10.1 4.4Q1.8 4.7 -2.8 1.8Q-12.1 2.1 -16.6 -.2Z" fill="url(#moss)"/>
+      <path d="M-12.7 -2.1Q-7.6 -2.8 -4.8 -1.5M1 -1.7L2 -6.6M12 -.8Q16.5 -1.3 20.1 .5" fill="none" stroke="#d7e5a6" stroke-width="1"/>
+    </g>
+    <g id="verge">
+      <path d="M-17 4C-8 -1 7 -.5 21 3Q8 6 -6 5Z" fill="#8cb67e" opacity=".5"/>
+      <path d="M-7.5 2C-12 -2 -16 -8.5 -15.1 -12.3Q-7.5 -10 -4 -2Q-5 -12 -1 -18.7Q2.2 -13.4 .2 -4.4Q4 -12 10 -14.7Q9 -7.2 4.5 -2.5Q9.1 -5.9 16 -6.5Q13.5 0 5.8 2.4Z" fill="url(#grass-leaf)" stroke="#7ca577" stroke-width=".8"/>
+      <path d="M-5 .1L-11.2 -8.3M-1.7 .1L-.8 -12.4M2.8 -.6L7.2 -10" fill="none" stroke="#c7dc91" stroke-width=".95"/>
+      <path d="M4.8 1.4Q11.4 -9.3 10.6 -19.2M2.8 1.6Q6.4 -4.3 5.9 -12.8" fill="none" stroke="#749970" stroke-width="1.1"/>
+      <use xlink:href="#wildflower" transform="translate(10.5 -20.5) rotate(13) scale(.34)"/>
+      <path d="M4.6 -13.9Q4 -16.2 6 -16.6Q8.3 -15.8 7.3 -13.7L5.8 -12.1Z" fill="#f1ce89"/>
+    </g>
+    <g id="wildflower">
+      <path d="M-1 -1C-9 -5 -7 -10 -4 -9Q0 -9 1 -4C1 -10 6 -12 8 -9Q11 -6 6 -2C13 -3 15 1 12 4Q9 6 5 3C8 9 5 12 2 10Q-1 8 0 5C-4 10 -9 8 -8 5Q-7 1 -3 1C-10 2 -12 -2 -9 -4Q-6 -5 -1 -1Z" fill="url(#wild-petal)" stroke="#bbaf72" stroke-width=".75"/>
+      <path d="M-.8 -.5Q2.5 -3.4 5 -.2Q6.2 2.9 2.7 4Q-1 3.5 -.8 -.5Z" fill="#d69f42"/>
+      <path d="M.9 -.7L3.1 -.9" stroke="#ffeaaa" stroke-width="1.2"/>
+    </g>
+    <g id="bank-stones">
+      <path d="M-15 4C-6 7 11 7 20 3C14 2 -6 0 -15 4Z" fill="#49877b" opacity=".25"/>
+      <path d="M-12 2C-13 -2 -8 -7 -2 -7C3 -7 6 -3 7 1Q4 4 -4 4Z" fill="url(#pebble)" stroke="#809b88" stroke-width=".9"/>
+      <path d="M-10 -.7Q-6 -5.6 -.9 -5.2L2 -3.5Q-4 -4.1 -9 .1Z" fill="#ededc8"/>
+      <path d="M7 2Q7 -2 11 -3Q16 -4 18 .9Q14 3.9 7 2Z" fill="url(#pebble)" stroke="#829d8d" stroke-width=".8"/>
+    </g>
+    <g id="rush">
+      <path d="M-9 2C-12 -2 -12 -13 -18 -17Q-10 -16 -6 -5Q-9 -17 -7 -24Q-2 -15 -1 -6Q1 -20 6 -27Q5 -12 3 -3Q8 -15 15 -18Q11 -10 7 -2Q12 -5 17 -5Q11 1 6 3Z" fill="url(#grass-leaf)" stroke="#5d956e" stroke-width=".85"/>
+      <path d="M-6 -.3Q-8 -10 -12 -13M-.9 1L-5.6 -15M2 -.6L5 -19M5.7 .1L11 -12" fill="none" stroke="#cfe39d" stroke-width=".85"/>
+      <path d="M-.5 1Q-1 -16 -1.7 -31M2 -.3Q7 -17 11 -27" fill="none" stroke="#6e986a" stroke-width="1.25"/>
+      <path d="M-1.8 -26.5Q-4.1 -28.4 -3.5 -33.3Q-3.4 -36.8 -1.4 -36.7Q.9 -36.7 .7 -32L.5 -28Q.2 -26 -1.8 -26.5Z M9.8 -23.4Q8.1 -24.6 10.2 -29.4Q11.7 -32.7 13.1 -31.6Q14.6 -30.6 12.6 -26.2Q11.5 -23 9.8 -23.4Z" fill="#ad8453"/>
+      <path d="M-2.2 -33.6L-2.1 -30.7M11.2 -28.1L12.1 -30.1" stroke="#e4c184" stroke-width=".7"/>
+    </g>
+    <g id="lily-leaf">
+      <path d="M-15 2C-12 9 2 11 12 6Q16 4 16 1Q11 5 1 5Z" fill="#4aacab" opacity=".6"/>
+      <path d="M-1 .2L-12.8 -3C-6.3 -9.3 8.6 -9.7 14 -4.1C19.1 1.3 14.5 5.9 6.1 7.1C-3.8 9.1 -13.8 6.7 -16.1 2.1Q-16.9 .1 -15 -1.8Z" fill="url(#lily-pad)" stroke="#72a77c" stroke-width=".85"/>
+      <path d="M-1 .2Q4 -3.2 10.2 -4.2M-.7 .7L4.8 5M-1 .2L-6.1 -4.3" fill="none" stroke="#90b777" stroke-width=".75"/>
+      <path d="M-9.9 -4.1Q-4.6 -7.8 3.3 -7.2" fill="none" stroke="#e9ecac" stroke-width="1.15"/>
+    </g>
+    <g id="lotus-bloom">
+      <path d="M-.7 4.9C-5.9 1.7 -6.5 -6.1 -3.3 -10Q.8 -8.2 2 -2C3 -7.1 6.6 -8.8 7.5 -8.5Q8.5 -3.1 5.6 1.6Z" fill="url(#lotus-petal)" stroke="#c88e8d" stroke-width=".8"/>
+      <path d="M-.3 4.7C-7.1 4.2 -11.3 .9 -12.2 -4.5Q-5.8 -4.8 -1.1 .1Q.3 -4.5 2.4 -6.1Q5.4 -1.9 4.1 .9Q8.5 -2.1 12.6 -2.2Q11 4.2 3.4 5.5Z" fill="url(#lotus-petal)" stroke="#c58d88" stroke-width=".88"/>
+      <path d="M-10.4 2.1Q-5.2 1.8 -1.4 3.7Q2.3 2.4 5.2 3.2Q8.1 1.9 10.6 2.4Q6.6 7.7 .3 7Q-6 7 -10.4 2.1Z" fill="#f5b6a0" stroke="#be8e81" stroke-width=".73"/>
+      <path d="M-1.6 2.8Q1.5 1.1 3.7 3.5L1 4.5Z" fill="#e4b550"/>
+    </g>
+    <path id="pool-opening" d="M16 7.5C40 5.7 66 8.7 92 7.2C117 6 145 7.8 166 7.3C179 6.9 190.7 6.8 192.5 16.6C194.2 36 191.3 59.6 192.9 83.4C194.1 104.9 191.6 132.4 193 153.2C194.2 175.3 191.7 198.6 192.9 218.5C194 243 191.7 265 192.2 279.4C192.5 288.6 188.9 292.4 179 292.7C153 293.5 129 291.1 103.7 292.6C79.6 293.8 50.8 291.3 24.5 292.6C12.1 293.6 7.1 289.3 7.2 278.4C7.8 254.6 6.1 230.1 7.4 205.9C8.1 188.5 6.3 163.5 7.3 142.7C8.6 119.1 6.1 98.2 7.1 74.4C7.9 53.5 6.5 33.5 7.6 17.5Q7.6 8.6 16 7.5Z"/>
+    <clipPath id="pool-clip">
+      <use xlink:href="#pool-opening"/>
+    </clipPath>
+    <g id="pool-bed">
+      <rect x=".6" y=".7" width="198.8" height="298.6" rx="7.8" fill="url(#sand)" stroke="#849b73" stroke-width="2.2"/>
+      <path d="M5.6 10.2Q6.3 3.9 14.6 3.8L71.8 4.1M80.5 4.5L94 4M110.2 3.8Q136.4 3.1 156.4 4M4.1 29Q3.5 48 4.1 64.5" stroke="#fff0ba" stroke-width="1.65" fill="none"/>
+      <use xlink:href="#pool-opening" fill="url(#pool-water)" stroke="url(#water-bank)" stroke-width="2.35"/>
+      <g clip-path="url(#pool-clip)">
+        <path d="M5 29C12 12 19 12 42 12C70 13 80.3 16.8 104 12.8C135 8.1 158 15.9 184 13C188.9 15 191 22 195 31V2H4Z" fill="#4aa8b4" opacity=".52"/>
+        <path d="M6 13C17 20 15 45 13.5 62C10 86 15 106 13.5 124C12 151 8.6 168 12.8 194C17.1 220 10.7 236 11.9 266C12.6 277 13.6 287 23 293L3 299Z" fill="#49adbe" opacity=".5"/>
+        <path d="M188.6 22C185.1 43 189.5 58 187.6 81C186.4 102 187.9 118 186.4 140C185 168 190.1 188 187.2 213.5C185.8 230 190.3 256.7 185.9 279.3Q182.6 287.5 165.3 289.8L193 292L198 155L195 34Z" fill="#9de2d7" opacity=".52"/>
+        <path d="M9.7 279.4Q12.9 290.3 26.5 288.7C48 285.3 66.4 289.2 84.6 288.2C103.4 287.8 112.2 285.8 129.6 287.6C150.1 289.5 170.4 287.5 185.9 284.8L194 295H5Z" fill="#b2e9d9" opacity=".68"/>
+      </g>
+    </g>
+    <g id="fine-ripple" fill="none" stroke-linecap="round">
+      <path d="M-18.7 -.5C-12.2 2.5 -5.3 3.4 1 1.8C5.6 .7 10.6 -.9 16.5 -.2" stroke="#d6f4df" stroke-width="1.35"/>
+      <path d="M-9.6 5C-5.6 6.4 -1.1 6 2.9 5" stroke="#b8eae1" stroke-width="1.15"/>
+    </g>
+    <g id="wide-ripple">
+      <path d="M-31 .7C-20.1 5.8 -12.3 6.8 -1.7 3.9C8.5 1.2 17.4 -3.1 29.7 -1C18 -4.3 7.5 -.9 -2.5 1.9C-12.5 4.5 -21.3 3.5 -31 .7Z" fill="#d2f0df"/>
+      <path d="M-16.8 8.1Q-4.3 10.5 5.3 6.3Q-4.9 12 -16.8 8.1Z" fill="#9ee2df"/>
+    </g>
+    <g id="pool-west-light" clip-path="url(#pool-clip)">
+      <g inkscape:groupmode="layer" inkscape:label="Deep and shallow currents">
+        <path d="M-6 69C10 49 30 42 58 43C83 44 106 29 122 21C151 6 173 9 202 -4V-8H-8Z" fill="#bcebd7" opacity=".35"/>
+        <path d="M13 74C37 51 58 60 84 51C114 43 142 16 174 21C139 24 128 44 104 54C75 70 43 59 13 82Z" fill="#c3eddb" opacity=".38"/>
+        <path d="M1 146C28 148 42 133 63 130C84 127 99 132 120 126C154 117 178 97 205 101V112C174 109 155 133 124 140C98 146 80 138 60 143C36 147 25 161 2 160Z" fill="#3aa8c1" opacity=".22"/>
+        <path d="M-2 198C23 194 37 182 56 181C82 179 91 183 113 173C146 156 164 147 199 148V155C164 154 143 164 115 178C91 190 73 185 53 188C32 191 18 207 0 205Z" fill="#a3e6db" opacity=".39"/>
+        <path d="M-3 273C24 263 35 248 63 246C93 245 105 248 131 233C159 217 179 214 201 216V227C174 227 159 231 138 243C109 260 90 258 65 258C37 257 24 275 0 281Z" fill="#3d9dbd" opacity=".29"/>
+        <path d="M14 264C31 258 39.5 250 53 249M134 238Q154 224 173.3 222.9" fill="none" stroke="#95deda" stroke-width="1.3" opacity=".6"/>
+      </g>
+      <g inkscape:groupmode="layer" inkscape:label="Surface light">
+        <use xlink:href="#fine-ripple" transform="translate(58 38) scale(.9)"/>
+        <use xlink:href="#wide-ripple" transform="translate(136 70) scale(.83)"/>
+        <use xlink:href="#fine-ripple" transform="translate(73 111) scale(.72)"/>
+        <use xlink:href="#fine-ripple" transform="translate(148 123) scale(.54)"/>
+        <use xlink:href="#wide-ripple" transform="translate(50 159) scale(.92)"/>
+        <use xlink:href="#fine-ripple" transform="translate(147 194) scale(.98)"/>
+        <use xlink:href="#fine-ripple" transform="translate(38 222) scale(.73)"/>
+        <use xlink:href="#wide-ripple" transform="translate(110 261) scale(.8)"/>
+        <path d="M17.1 93Q20.6 86.7 25.6 84.2M21.4 95.1L24.8 91.9M145 42Q153 38.9 159.9 39.8M171 153Q178.7 150.4 182 146.9M18.4 245.7Q21.8 241.8 27.4 239.5" fill="none" stroke="#caefdc" stroke-width="1.15" opacity=".82"/>
+        <path d="M82.3 71.4L83.7 68.5L85.1 71.3L88.1 72.5L85 73.8L83.7 76.5L82.5 73.7L79.4 72.6Z M156.3 237.1L157.5 234.6L158.5 237.1L161 238.1L158.4 239.1L157.4 241.6L156.4 239.1L153.9 238.2Z" fill="#e0f4d9" opacity=".87"/>
+      </g>
+    </g>
+    <g id="pool-east-light" clip-path="url(#pool-clip)">
+      <g inkscape:groupmode="layer" inkscape:label="Deep and shallow currents">
+        <path d="M-6 44C16 48 42 36 59 29C82 19 99 27 120 19C138 13 147 4 156 -4L-7 -4Z" fill="#bae9d2" opacity=".35"/>
+        <path d="M15 64C34 57 42 49 61 46C79 42 98 47 119 39C139 31 152 18 179 15C148 22 141 36 118 45C98 53 79 47 60 52C43 56 36 64 15 69Z" fill="#baeade" opacity=".44"/>
+        <path d="M-5 123C20 119 37 100 60 97C89 92 104 100 127 86C154 69 172 65 203 68V77C175 75 158 82 135 96C108 112 88 103 64 108C41 112 32 128 1 136Z" fill="#40abc2" opacity=".24"/>
+        <path d="M-6 210C22 202 41 178 68 176C91 174 106 181 133 166C159 150 175 145 204 145V156C181 154 157 166 138 178C109 195 92 186 67 189C42 191 27 212 -1 221Z" fill="#a4e4dc" opacity=".38"/>
+        <path d="M-5 285C18 271 38 257 63 258C92 259 111 251 136 239C160 226 183 222 202 224V235C180 234 163 241 142 251C111 266 98 270 66 270C42 269 28 280 1 294Z" fill="#3c9fbe" opacity=".27"/>
+        <path d="M40 100C48.8 95.8 56 94.7 68 94.5M128 242.5Q145.1 232.3 157.7 229.8" fill="none" stroke="#97dbd7" stroke-width="1.35" opacity=".65"/>
+      </g>
+      <g inkscape:groupmode="layer" inkscape:label="Surface light">
+        <use xlink:href="#wide-ripple" transform="translate(57 51) scale(.88)"/>
+        <use xlink:href="#fine-ripple" transform="translate(136 27) scale(.65)"/>
+        <use xlink:href="#fine-ripple" transform="translate(144 84) scale(.93)"/>
+        <use xlink:href="#fine-ripple" transform="translate(39 118) scale(.63)"/>
+        <use xlink:href="#wide-ripple" transform="translate(133 151) scale(.9)"/>
+        <use xlink:href="#fine-ripple" transform="translate(63 182) scale(.79)"/>
+        <use xlink:href="#wide-ripple" transform="translate(54 232) scale(.77)"/>
+        <use xlink:href="#fine-ripple" transform="translate(156 251) scale(.65)"/>
+        <path d="M17.2 78.6Q21.1 73.4 28.4 71.1M20.5 80.4L25.6 77.5M108.7 111.9Q117.9 111.5 124.5 107.3M167.1 199Q177.3 197.4 180.1 192.5M30.9 276.4Q37.6 271.1 45.8 270" fill="none" stroke="#c3ebda" stroke-width="1.16" opacity=".8"/>
+        <path d="M118.1 61.1L119.5 58.1L120.6 61.1L123.7 62.4L120.6 63.6L119.5 66.4L118.2 63.6L115.3 62.4Z M81 214L82 211.8L82.9 214L85.3 215L83 216L82 218.3L81 216L78.8 215Z" fill="#e3f3d9" opacity=".87"/>
+      </g>
+    </g>
+    <g id="pool-cells" clip-path="url(#pool-clip)">
+      <path d="M100 2V298M3 100H197M3 200H197" fill="none" stroke="#3b97ad" stroke-width="1.8" opacity=".63"/>
+      <path d="M101.2 4V297M4 101.3H197M4 201.3H197" fill="none" stroke="#c3ecdb" stroke-width=".85" opacity=".66"/>
+    </g>
+    <path id="net-shape" d="M17.1 20.7Q50.7 27.8 83 20.2Q76.8 50.4 83.9 79.5Q49.8 74.5 16.7 80Q23.5 49.7 17.1 20.7Z"/>
+    <clipPath id="net-window">
+      <use xlink:href="#net-shape"/>
+    </clipPath>
+    <g id="net-peg">
+      <ellipse cx="2.3" cy="5.2" rx="7.7" ry="3.1" fill="#765f46" opacity=".32"/>
+      <path d="M-5.3 -3.4Q-.7 -5.7 5.6 -3.4L5.2 4.8Q.1 8.8 -5.3 5.2Z" fill="url(#wood-peg)" stroke="#826746" stroke-width="1.05"/>
+      <path d="M-4.4 1.6Q.4 3.1 5.5 -.8M-4.6 4Q.6 5.5 5.6 1.7" stroke="#96794e" stroke-width="1.95" fill="none"/>
+      <path d="M-4.6 1Q.4 2.7 5.6 -1.4M-4.8 3.4Q.4 5 5.5 1.1" stroke="#f7db97" stroke-width="1.15" fill="none"/>
+      <ellipse cx=".05" cy="-3.3" rx="5.75" ry="3.75" fill="#e9c894" stroke="#8d7552" stroke-width="1"/>
+      <path d="M-3.1 -3.8Q-.8 -5.6 2.5 -4.2Q3.8 -3.2 1.1 -2.4L-.5 -2.5" fill="none" stroke="#bd9767" stroke-width=".75"/>
+    </g>
+    <g id="rope-trap" transform="translate(50 50) scale(1.1) translate(-50 -50)">
+      <g inkscape:groupmode="layer" inkscape:label="Earth beneath net">
+        <path d="M10.3 27Q12 17.8 23.2 16.9Q49.6 13.5 77.8 17.9Q88 19.2 89.5 31.4L90.6 70.1Q90.9 84.7 76 86.6L25.6 87.6Q10.5 85.8 10.7 73.3Z" fill="#7e9d67" opacity=".32"/>
+        <path d="M13.3 30.5Q13.9 19.2 25.6 18.5L74.5 18.8Q86.1 19.3 86.2 31.3L86.5 71.2Q86.3 82.6 74.1 83.5L26.1 84.3Q14.7 84.1 13.8 72.8Z" fill="#d3bd83" stroke="#97a075" stroke-width="1.35"/>
+        <path d="M18.2 31.3Q18.4 23.3 27.2 22.8L72.1 23Q80.8 23.4 81.7 33.3L81.8 68.2Q81.4 77.7 72.7 79.1L28.4 79.4Q18.6 79.3 18.3 69.7Z" fill="url(#trap-soil)"/>
+        <path d="M18.6 35C19 26 22 22.8 30.4 22.8L71.5 23Q80 23 81.3 30Q71.4 26.8 58.4 27Q31 27.4 24.3 31.7Q20.8 33.8 18.8 39Z" fill="#846e51" opacity=".65"/>
+        <path d="M19 76.2Q21.2 81.4 28.5 81.7L68.4 81.1M77.4 79.8L80 78.6" fill="none" stroke="#f2dba0" stroke-width="1.4"/>
+      </g>
+      <g transform="translate(50 50) scale(1.04 1.06) translate(-50 -50)" inkscape:groupmode="layer" inkscape:label="Woven hemp">
+        <g clip-path="url(#net-window)">
+          <g id="ascending-cords" fill="none">
+            <path d="M20.225 35 C24.471 30.667 28.717 26.833 33.5 23 M21.3 50 C30.867 40 39 32.667 50 24 M20.225 65 C37.263 48 47.85 38.5 66.5 23 M17 80 C44.733 54.667 55.267 45.333 83 20 M33.5 77 C52.15 61.5 62.738 52 79.775 35 M50 76 C61 67.333 69.133 60 78.7 50 M66.5 77 C71.283 73.167 75.529 69.333 79.775 65"/>
+          </g>
+          <g id="descending-cords" fill="none">
+            <path d="M20.225 65 C24.471 69.333 28.717 73.167 33.5 77 M21.3 50 C30.867 60 39 67.333 50 76 M20.225 35 C37.263 52 47.85 61.5 66.5 77 M17 20 C44.733 45.333 55.267 54.667 83 80 M33.5 23 C52.15 38.5 62.738 48 79.775 65 M50 24 C61 32.667 69.133 40 78.7 50 M66.5 23 C71.283 26.833 75.529 30.667 79.775 35"/>
+          </g>
+          <g id="over-crossings" fill="none">
+            <path d="M33.243 38.211 C34.484 37.062 35.734 35.932 37.002 34.808 M33.687 51.856 C35.004 50.605 36.302 49.383 37.593 48.181 M47.994 38.76 C49.32 37.591 50.667 36.415 52.046 35.221 M32.91 65.501 C34.4 64.147 35.845 62.835 37.255 61.554 M48.047 51.769 C49.351 50.588 50.649 49.412 51.953 48.231 M62.745 38.446 C64.155 37.165 65.6 35.853 67.09 34.499 M47.954 64.779 C49.333 63.585 50.68 62.409 52.006 61.24 M62.407 51.819 C63.698 50.617 64.996 49.395 66.313 48.144 M62.998 65.192 C64.266 64.068 65.516 62.938 66.757 61.789"/>
+          </g>
+          <g transform="translate(.5 1.15)" stroke="#755e45" opacity=".54" stroke-width="2.8">
+            <use xlink:href="#ascending-cords"/>
+            <use xlink:href="#descending-cords"/>
+          </g>
+          <use xlink:href="#ascending-cords" stroke="#90734c" stroke-width="2.85"/>
+          <use xlink:href="#ascending-cords" stroke="#e9c78a" stroke-width="1.72"/>
+          <use xlink:href="#descending-cords" stroke="#97794f" stroke-width="2.85"/>
+          <use xlink:href="#descending-cords" stroke="#f1d6a0" stroke-width="1.76"/>
+          <use xlink:href="#over-crossings" stroke="#90734c" stroke-width="2.85"/>
+          <use xlink:href="#over-crossings" stroke="#e9c78a" stroke-width="1.72"/>
+        </g>
+        <use xlink:href="#net-shape" fill="none" stroke="#8c734d" stroke-width="4.35"/>
+        <use xlink:href="#net-shape" fill="none" stroke="#f2d598" stroke-width="2.25"/>
+        <path d="M23.8 22.9L26.9 21.8M32.7 24.3L35.3 23.2M64.8 24.2L67.7 22.9M77.5 22.4L79.7 21M80.7 35.3L82.4 32.8M80.6 55.9L79.2 58.4M69.7 78.2L67.6 79.4M40.7 77.3L38.2 78.5M19.3 64.4L18.1 67.1M19.4 38.6L20.7 36.3" fill="none" stroke="#b38e58" stroke-width=".85"/>
+      </g>
+      <g inkscape:groupmode="layer" inkscape:label="Four anchors">
+        <use xlink:href="#net-peg" transform="translate(14.2 16.3) rotate(-11)"/>
+        <use xlink:href="#net-peg" transform="translate(85.5 16.1) rotate(10)"/>
+        <use xlink:href="#net-peg" transform="translate(13.7 81) rotate(-12)"/>
+        <use xlink:href="#net-peg" transform="translate(86.9 80.7) rotate(12)"/>
+      </g>
+    </g>
+    <g id="stone-den">
+      <g inkscape:groupmode="layer" inkscape:label="Doorway and threshold">
+        <path d="M5 80C16 73 74 72 92.5 79.5C95 85 83 88 70 88.6C50 90.5 14 88.5 5 83Z" fill="#688f68" opacity=".38"/>
+        <path d="M8 76.8C9.3 55 15.2 32.3 33.8 23.4C55.9 12.3 81.3 26.9 87 45.9Q92.4 59.3 90 78.4L75.3 82.1H21.8Z" fill="#779587" stroke="#628b78" stroke-width="1.5"/>
+        <path d="M21.8 77.5C22.2 58.2 26.2 41.7 40.2 35.5C56.2 27.5 73.9 38.5 78.3 55.6Q81.1 64 80.1 78.6Z" fill="url(#den-interior)" stroke="#5b7468" stroke-width="2.2"/>
+        <path d="M26 72.2C39.2 67.2 61.6 68.1 74.9 74.1L77.4 79.3L23.7 78.7Z" fill="#8d9d7d"/>
+        <path d="M27.5 76.7Q39 74.6 51.5 75.6L58.2 77.6L52.4 80.3L25 80ZM57 76Q68.1 75.8 73.3 77.9L76 80L56 80.8L61 78Z" fill="#bdc09a"/>
+        <path d="M31 83.3Q39.1 79 48.6 80.9L52.4 83.7L48.8 86.3H32.2L28.9 85.3ZM53.6 83.8L60.1 80.8Q68.3 81 72.4 84L71.2 85.8L54.2 86.2Z" fill="#cbd0a7" stroke="#92a182" stroke-width=".85"/>
+      </g>
+      <g stroke="#748c7f" stroke-width="1.3" inkscape:groupmode="layer" inkscape:label="Individual arch stones">
+        <path d="M9.1 65.2L13.9 60.4L25 63.1L25.7 74.4L21.5 80.1L9.2 79L7.4 74.7Z" fill="url(#rock-shade)"/>
+        <path d="M10.8 51.1L16.9 44.2L27.4 48.9L26.9 59.6L23 64L10.9 62.4L9.4 58.3Z" fill="url(#den-rock)"/>
+        <path d="M16.1 37.7L23.4 30.2L34.1 37.1L30.4 46L26.6 49L15.1 44.8Z" fill="url(#den-rock)"/>
+        <path d="M24.6 28.1L34.6 21.7L44.6 23.9L42.4 33.1L34.2 38L24.1 31.1Z" fill="url(#den-rock)"/>
+        <path d="M67.1 22.9L78.1 29.2L79.2 35.1L68.7 41L60.3 34.7L57.9 25.3Z" fill="url(#den-rock)"/>
+        <path d="M79.4 34.7L85.4 42.2L85.4 49.8L73.5 53.4L68.5 41.4Z" fill="url(#den-rock)"/>
+        <path d="M86.4 50.5L89.9 56.1L90.4 66.3L86.5 68.7L75.8 65.9L73.4 54Z" fill="url(#rock-shade)"/>
+        <path d="M76 67.3L88.8 66.7L91.8 73.1L90.9 80.1L77.6 81.8L74.4 77.3Z" fill="url(#den-rock)"/>
+        <path d="M40 25.4L42.5 19.2L55.7 16.9L63.8 21.6L63.6 28.4L57.9 35.2L46.2 34.7Z" fill="url(#den-rock)"/>
+      </g>
+      <g inkscape:groupmode="layer" inkscape:label="Facets, moss and grass">
+        <path d="M11.8 52.2L17.5 46.1L22.5 48.4L17 49ZM18 37.8L23.6 32.2L28.4 35.3L23.4 34.8ZM28.6 28.6L35.2 24.4L39.9 25.2L34.3 26.2ZM68.6 26L75.9 30L76.2 32.8L72.7 30.1ZM78 69.4L85.4 69.2L88.2 70.3L82.3 71.2Z" fill="#e8e5bf"/>
+        <path d="M12.3 62L16.9 57.3L19.8 57.5M78.3 43L80.8 44.6L81.7 47.6M20.9 73.7L18.7 76.1L15.4 76.6M84.3 56.5L85.9 59.2" fill="none" stroke="#92a48e" stroke-width=".9"/>
+        <path d="M13.2 40.9C13 37.1 15.9 35.2 18.3 34.8Q17 30.5 21.3 29.9Q23.1 24.9 27.3 25.7Q31.5 20.1 36.4 21.7Q40.1 18.9 44.1 20.7Q40 25.8 35.7 25.5L32.8 29.7L29.8 28.7Q27.7 33.5 23.3 33.8Q22.8 38 19.3 37.2L16.9 41.8Z" fill="url(#moss)" stroke="#8da675" stroke-width="1"/>
+        <path d="M62.1 21.7Q65.6 18.9 70.5 23Q74.5 22.2 76.5 26.7Q82.8 28 82.9 34.8L79.3 34.1Q78.1 31 75 31.3L72.9 28.5L69.7 28.6Q67.8 24.9 64 25.8Z" fill="url(#moss)" stroke="#8ba374" stroke-width="1"/>
+        <path d="M23.1 80.6Q18.7 74 21.6 69.1Q24.3 72.2 24.2 76.8Q26.3 71 29.7 70.5L27.2 78.1L32 76.5L28.4 81.8Z M5.3 80Q3.4 73.8 4.5 70.9Q8.1 73 8.9 78.1L11 74.8L12.7 80.3Z M84.9 82.2Q82.2 74.5 83.8 71.5Q87 75 87.6 79.4Q90.1 73 93.5 71.7L90.8 79.2L95.6 77.2L91.6 82Z" fill="#7fab70"/>
+        <path d="M19.1 32.6Q22.8 28.9 26 29M28.2 26.3Q31.6 22.8 35.8 23.4M66.1 22.4Q69.1 22 71.5 24.8" stroke="#d9dfa2" stroke-width="1.3" fill="none"/>
+      </g>
+    </g>
+    <g id="den-seal">
+      <path d="M43.5 22.5L46 19.8L54.5 18.7L60.5 22.3L60.2 28L55.9 32L47.5 31.6L43.6 27.5Z" fill="currentColor" stroke="#eddaa2" stroke-width="1.5"/>
+      <g fill="#fff0c1">
+        <path d="M48.8 27.2Q50.5 24.2 52.1 24.3Q53.4 24.4 55.1 26.5Q56.4 28.7 54.1 29Q52.1 28.4 50.6 29Q48.2 29.5 48.8 27.2Z"/>
+        <ellipse cx="48.7" cy="24.6" rx="1.15" ry="1.45" transform="rotate(-28 48.7 24.6)"/>
+        <ellipse cx="51.6" cy="22.6" rx="1.1" ry="1.5"/>
+        <ellipse cx="54.8" cy="23.3" rx="1.12" ry="1.47" transform="rotate(23 54.8 23.3)"/>
+      </g>
+    </g>
+    <clipPath id="frame-band">
+      <path clip-rule="evenodd" fill-rule="evenodd" d="M-17 -46H717Q746 -46 746 -18V918Q746 945 718 945H-18Q-46 945 -46 917V-17Q-46 -46 -17 -46ZM-12 -12V912H712V-12Z"/>
+    </clipPath>
+    <g id="frame-cloud" fill="none">
+      <path d="M0 3C9 3 13.5 -1 18 -1C19 -6 26 -8 30 -4C32 -11 41 -14 47 -8C51 -5 50 -1 47 1.3C44 3.2 40 1.9 40.6 -.7C40.9 -2.4 43.1 -3.2 44.4 -1.9M47 1.3Q56 .4 61 -3.3T76 -5.8M8 6.4C17 6.9 21 3.6 27 3.8" stroke="#b9cf9f" stroke-width="1.2"/>
+      <path d="M27 5.7Q37.1 7.8 45.7 5.5M63 -.1L69.6 -2" stroke="#b5cb98" stroke-width=".72"/>
+    </g>
+    <g id="brass-leaf">
+      <path d="M-19 .2C-13.7 -1.6 -10.7 -2.4 -6.7 -2.6Q-3.9 -7.3 .1 -8.4Q4.7 -7 7.5 -2.6Q13.7 -2.1 19.1 .2Q11.8 2.6 7.4 2.9Q3.2 7.4 -.1 8.3Q-4.6 6.7 -7.1 2.8Q-13.5 2.6 -19 .2Z" fill="#305c4f" stroke="#9aaf7e" stroke-width=".95"/>
+      <path d="M-12.8 .3Q-6.1 -1.3 -3.9 -.8Q-2.3 -4.9 0 -6.2Q3 -4.5 4 -.8L13 .2L4 1.3Q1.7 4.4 0 5.9Q-2.6 3.9 -3.8 1.4Z" fill="url(#rail-pin)"/>
+      <path d="M-2.7 0L.2 -3.4L2.8 .1L.2 3.3Z" fill="#5f8e77"/>
+    </g>
+    <g id="flower-branch">
+      <path d="M0 3C18 -1 35 -6 55 -15C66 -19 77 -21 90 -22M30 -4Q42 -12 49 -22M47 -11Q61 -9 71 -5M62 -17Q70 -25 72 -32" fill="none" stroke="#89a17a" stroke-width="1.8"/>
+      <path d="M15 0Q19 -9 28 -13Q25 -4 15 0ZM33 -6Q43 -4 48 1Q38 2 33 -6ZM44 -14Q42 -21 46 -28Q50 -20 44 -14ZM55 -13Q61 -20 68 -20Q65 -13 55 -13ZM67 -19Q76 -17 81 -12Q73 -11 67 -19Z" fill="url(#bamboo-leaf)"/>
+      <use xlink:href="#wildflower" transform="translate(47 -23) scale(.61) rotate(9)"/>
+      <use xlink:href="#wildflower" transform="translate(69 -6) scale(.51) rotate(-25)"/>
+      <use xlink:href="#wildflower" transform="translate(72 -32) scale(.42) rotate(22)"/>
+      <path d="M86 -22Q86 -28 90 -27Q94 -24 89 -22Z M58 -15Q57 -19 60 -20Q63 -18 61 -16Z" fill="#ebc78f"/>
+    </g>
+  </defs>
+  <g id="frame" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Bamboo and jade frame">
+    <g inkscape:groupmode="layer" inkscape:label="Jade lacquer">
+      <rect x="-47.5" y="-47.5" width="795" height="995" rx="25" fill="#284f46"/>
+      <rect x="-46" y="-46.2" width="791.7" height="990.1" rx="24.2" fill="url(#frame-jade)"/>
+      <path d="M-45 119V-20Q-45 -44.4 -19.4 -44.4H602" fill="none" stroke="#96b892" stroke-width="1.55"/>
+      <path d="M-40.8 918.4Q-39.7 939.9 -16.3 940.3H716.1Q739.2 940.4 740.1 916.7V634" fill="none" stroke="#315c4c" stroke-width="1.65"/>
+      <rect x="-39.4" y="-39.5" width="778.8" height="978" rx="18.8" fill="none" stroke="#a6c397" stroke-width="1.04" opacity=".65"/>
+      <rect x="-36.1" y="-36.2" width="772.2" height="971.7" rx="16.1" fill="none" stroke="#9db88c" stroke-width=".7" opacity=".36"/>
+      <rect x="-18" y="-17.5" width="736" height="936" rx="11" fill="#345f50" stroke="#316451" stroke-width="1.6"/>
+    </g>
+    <g clip-path="url(#frame-band)" inkscape:groupmode="layer" inkscape:label="Painted bamboo and wildflowers">
+      <use xlink:href="#frame-cloud" transform="translate(142 -23) scale(.75)" opacity=".7"/>
+      <use xlink:href="#frame-cloud" transform="translate(558 -25) scale(-.75 .75)" opacity=".65"/>
+      <use xlink:href="#frame-cloud" transform="translate(-24 190) rotate(-90) scale(.72)" opacity=".63"/>
+      <use xlink:href="#frame-cloud" transform="translate(-23 650) rotate(90) scale(.72)" opacity=".62"/>
+      <use xlink:href="#frame-cloud" transform="translate(724 264) rotate(90) scale(.72)" opacity=".59"/>
+      <use xlink:href="#frame-cloud" transform="translate(724 730) rotate(-90) scale(.72)" opacity=".64"/>
+      <use xlink:href="#frame-cloud" transform="translate(137 923) scale(.75)" opacity=".64"/>
+      <use xlink:href="#frame-cloud" transform="translate(565 923) scale(-.75 .75)" opacity=".7"/>
+      <use xlink:href="#bamboo-spray" transform="translate(-42 32) rotate(-34) scale(.69)"/>
+      <use xlink:href="#bamboo-spray" transform="translate(-43 -3) rotate(11) scale(1.12 .93)"/>
+      <use xlink:href="#bamboo-spray" transform="translate(8 -41) rotate(31) scale(.88 .72)"/>
+      <use xlink:href="#flower-branch" transform="translate(743 8) scale(-1.01 1.01) rotate(-6)"/>
+      <use xlink:href="#flower-branch" transform="translate(738 23) rotate(129) scale(.66)"/>
+      <use xlink:href="#two-leaves" transform="translate(-24 347) rotate(-79) scale(.9)"/>
+      <use xlink:href="#bamboo-spray" transform="translate(740 387) rotate(-93) scale(.65 .65)" opacity=".8"/>
+      <use xlink:href="#bamboo-spray" transform="translate(-42 571) rotate(88) scale(.64 .55)" opacity=".85"/>
+      <use xlink:href="#two-leaves" transform="translate(724 555) rotate(90) scale(.85)"/>
+      <use xlink:href="#flower-branch" transform="translate(-43 920) rotate(12) scale(1.06)"/>
+      <use xlink:href="#flower-branch" transform="translate(-34 899) rotate(-64) scale(.73)"/>
+      <use xlink:href="#bamboo-spray" transform="translate(739 870) rotate(138) scale(.81 .7)"/>
+      <use xlink:href="#bamboo-spray" transform="translate(743 912) rotate(187) scale(1.04 .83)"/>
+      <use xlink:href="#bamboo-spray" transform="translate(702 944) rotate(207) scale(.86 .69)"/>
+      <g fill="#c3ce92" opacity=".72">
+        <path d="M98 -30q4 -4 8 -3q-2 4 -8 3ZM635 -20q3 -3 6 -2q-2 3 -6 2ZM-28 271q1 -5 4 -7q0 5 -4 7ZM730 616q-1 6 -4 8q0 -5 4 -8ZM84 928q4 -3 7 -2q-1 3 -7 2ZM638 918q3 -4 7 -3q-2 4 -7 3Z"/>
+      </g>
+      <use xlink:href="#brass-leaf" transform="translate(350 -28)"/>
+      <use xlink:href="#brass-leaf" transform="translate(350 927)"/>
+    </g>
+    <g inkscape:groupmode="layer" inkscape:label="Inset bamboo rail">
+      <rect x="-13.6" y="-13.8" width="727.2" height="927.6" rx="8.6" fill="url(#bamboo-rail)" stroke="#a78b58" stroke-width="1.55"/>
+      <path d="M-11.5 100V-4.7Q-11.5 -11.7 -4.2 -11.7H607M619 -11.7H650M-10.8 623V790" stroke="#fff0bb" stroke-width="1.6" fill="none"/>
+      <path d="M-4.5 910.8H698.9Q711.1 911.1 711.1 901.1V413" fill="none" stroke="#b2925c" stroke-width="1.4"/>
+      <rect x="-5.2" y="-5.4" width="710.4" height="911.2" rx="3.3" fill="#789366" stroke="#9c9d69" stroke-width="1.25"/>
+      <path d="M35 -8.6Q80 -10.4 120 -8.6M190 -8.9L217 -8.9M497 -9.1Q513 -10.2 533 -9.3M-8.9 157Q-10 179 -9.1 194M-9.4 728L-9.2 759M708.7 239Q710.3 278 709.2 307M708.7 562L709 597M49 907.9Q75 906.7 98 908M421 907.9L459 908M600 908.8Q625 907.3 645 908.2" fill="none" stroke="#bb9e68" stroke-width=".92" opacity=".69"/>
+      <g fill="url(#rail-pin)" stroke="#a79063" stroke-width=".75">
+        <path d="M-13 -6.7L-6.8 -13L-3.7 -12.6L-12.7 -3.7Z M706.7 -13L713 -6.5L712.7 -3.5L703.6 -12.7Z M-12.7 903.8L-3.6 912.7L-7.1 913L-13 906.7Z M703.7 912.7L712.8 903.9L713 907L706.9 913Z"/>
+      </g>
+    </g>
+  </g>
+  <g id="grass-squares" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Meadow · grass squares">
+    <rect x="0" y="0" width="700" height="900" fill="url(#meadow-light)"/>
+    <rect x="0" y="0" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="100" y="0" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="200" y="0" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="300" y="0" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="400" y="0" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="500" y="0" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="600" y="0" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="0" y="100" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="100" y="100" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="200" y="100" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="300" y="100" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="400" y="100" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="500" y="100" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="600" y="100" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="0" y="200" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="100" y="200" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="200" y="200" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="300" y="200" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="400" y="200" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="500" y="200" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="600" y="200" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="0" y="300" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="100" y="300" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="200" y="300" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="300" y="300" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="400" y="300" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="500" y="300" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="600" y="300" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="0" y="400" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="100" y="400" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="200" y="400" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="300" y="400" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="400" y="400" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="500" y="400" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="600" y="400" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="0" y="500" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="100" y="500" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="200" y="500" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="300" y="500" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="400" y="500" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="500" y="500" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="600" y="500" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="0" y="600" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="100" y="600" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="200" y="600" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="300" y="600" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="400" y="600" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="500" y="600" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="600" y="600" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="0" y="700" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="100" y="700" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="200" y="700" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="300" y="700" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="400" y="700" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="500" y="700" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="600" y="700" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="0" y="800" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="100" y="800" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="200" y="800" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="300" y="800" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="400" y="800" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+    <rect x="500" y="800" width="100" height="100" fill="#75b975" opacity=".17"/>
+    <rect x="600" y="800" width="100" height="100" fill="#edf5b4" opacity=".31"/>
+  </g>
+  <g id="field-details" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Meadow · brush details">
+    <g fill="url(#edge-glaze)" opacity=".48">
+      <path d="M0 77C16 89 18 103 13 120C28 137 27 155 16 168C29 184 28 200 37 215C17 205 9 216 0 224Z"/>
+      <path d="M700 312C682 307 676 319 656 318C669 334 678 340 675 359C686 373 690 385 700 403Z"/>
+      <path d="M0 604C19 612 22 625 36 625C22 635 20 650 24 664C12 658 8 670 0 678Z"/>
+      <path d="M700 836C678 842 681 865 659 873C663 885 644 889 635 900H700Z"/>
+    </g>
+    <use href="#meadow-grass" transform="translate(14 84) rotate(-8) scale(0.52)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(169 18) rotate(8) scale(0.45)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(195 169) rotate(11) scale(0.47)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(406 80) rotate(3) scale(0.42)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(552 91) rotate(-12) scale(0.47)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(676 127) rotate(-6) scale(0.48)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(80 188) rotate(8) scale(0.4)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(226 184) rotate(-9) scale(0.58)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(452 139) rotate(7) scale(0.38)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(585 213) rotate(8) scale(0.45)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(99 276) rotate(-7) scale(0.4)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(368 284) rotate(-8) scale(0.53)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(22 334) rotate(-4) scale(0.45)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(311 326) rotate(6) scale(0.38)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(671 319) rotate(-9) scale(0.48)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(89 395) rotate(9) scale(0.41)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(360 413) rotate(4) scale(0.42)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(630 481) rotate(8) scale(0.44)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(24 516) rotate(-8) scale(0.52)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(377 581) rotate(-5) scale(0.43)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(658 570) rotate(-7) scale(0.54)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(176 614) rotate(3) scale(0.51)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(333 676) rotate(8) scale(0.42)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(526 625) rotate(-3) scale(0.46)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(627 691) rotate(7) scale(0.47)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(50 715) rotate(-8) scale(0.49)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(289 776) rotate(2) scale(0.37)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(513 789) rotate(-4) scale(0.48)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(681 826) rotate(10) scale(0.43)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(12 877) rotate(-6) scale(0.43)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(180 891) rotate(5) scale(0.46)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#meadow-grass" transform="translate(455 885) rotate(8) scale(0.41)" opacity=".51" xlink:href="#meadow-grass"/>
+    <use href="#two-leaves" transform="translate(90 21) rotate(-8) scale(0.36)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(338 118) rotate(-12) scale(0.41)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(521 173) rotate(7) scale(0.39)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(17 252) rotate(8) scale(0.42)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(428 266) rotate(15) scale(0.36)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(637 218) rotate(-5) scale(0.37)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(27 432) rotate(-11) scale(0.41)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(382 348) rotate(6) scale(0.34)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(319 535) rotate(-14) scale(0.37)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(680 453) rotate(16) scale(0.36)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(59 588) rotate(4) scale(0.41)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(391 620) rotate(6) scale(0.32)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(105 685) rotate(-8) scale(0.43)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(466 719) rotate(5) scale(0.42)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(608 777) rotate(-13) scale(0.33)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#two-leaves" transform="translate(91 846) rotate(12) scale(0.35)" opacity=".55" xlink:href="#two-leaves"/>
+    <use href="#verge" transform="translate(16 171) rotate(-13) scale(0.72)" opacity=".88" xlink:href="#verge"/>
+    <use href="#verge" transform="translate(538 14) rotate(12) scale(0.45)" opacity=".88" xlink:href="#verge"/>
+    <use href="#verge" transform="translate(685 382) rotate(-7) scale(0.68)" opacity=".88" xlink:href="#verge"/>
+    <use href="#verge" transform="translate(13 616) rotate(8) scale(0.63)" opacity=".88" xlink:href="#verge"/>
+    <use href="#verge" transform="translate(680 782) rotate(14) scale(0.55)" opacity=".88" xlink:href="#verge"/>
+    <use href="#verge" transform="translate(172 888) rotate(-9) scale(0.57)" opacity=".88" xlink:href="#verge"/>
+  </g>
+  <g id="square-grid" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Grid · seven files, nine ranks">
+    <path d="M0 0H700V900H0Z M100 0V900 M200 0V900 M300 0V900 M400 0V900 M500 0V900 M600 0V900 M0 100H700 M0 200H700 M0 300H700 M0 400H700 M0 500H700 M0 600H700 M0 700H700 M0 800H700" fill="none" stroke="#77a373" stroke-width="2.45" stroke-linecap="butt"/>
+    <path d="M100 0V900 M200 0V900 M300 0V900 M400 0V900 M500 0V900 M600 0V900 M0 100H700 M0 200H700 M0 300H700 M0 400H700 M0 500H700 M0 600H700 M0 700H700 M0 800H700" transform="translate(1.7 1.7)" fill="none" stroke="#f2f4bb" opacity=".51" stroke-width=".85" stroke-linecap="butt"/>
+  </g>
+  <g id="water-gardens" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Water gardens">
+    <g id="west-pond" transform="translate(100 300)" inkscape:groupmode="layer" inkscape:label="West pond">
+      <use href="#pool-bed" xlink:href="#pool-bed"/>
+      <use href="#pool-west-light" xlink:href="#pool-west-light"/>
+      <use href="#pool-cells" xlink:href="#pool-cells"/>
+      <g inkscape:groupmode="layer" inkscape:label="Bank, rushes and lotus">
+        <use href="#grassy-shelf" transform="translate(37 2) scale(.69 .75)" xlink:href="#grassy-shelf"/>
+        <use href="#grassy-shelf" transform="translate(1 120) rotate(-90) scale(.49 .63)" xlink:href="#grassy-shelf"/>
+        <use href="#grassy-shelf" transform="translate(163 298) rotate(180) scale(.72 .7)" xlink:href="#grassy-shelf"/>
+        <use href="#bank-stones" transform="translate(19 4) scale(.67)" xlink:href="#bank-stones"/>
+        <use href="#rush" transform="translate(8 17) rotate(-9) scale(.63)" xlink:href="#rush"/>
+        <use href="#bank-stones" transform="translate(194 276) rotate(-82) scale(.52)" xlink:href="#bank-stones"/>
+        <use href="#meadow-grass" transform="translate(193 296) rotate(8) scale(.54)" xlink:href="#meadow-grass"/>
+        <use href="#lily-leaf" transform="translate(160 271) rotate(-9) scale(.83)" xlink:href="#lily-leaf"/>
+        <use href="#lily-leaf" transform="translate(181 260) rotate(22) scale(.52)" xlink:href="#lily-leaf"/>
+        <use href="#lotus-bloom" transform="translate(172 257) rotate(-11) scale(.78)" xlink:href="#lotus-bloom"/>
+        <use href="#fine-ripple" transform="translate(165 279.1) scale(.68 .49)" opacity=".84" xlink:href="#fine-ripple"/>
+      </g>
+    </g>
+    <g id="east-pond" transform="translate(400 300)" inkscape:groupmode="layer" inkscape:label="East pond">
+      <use href="#pool-bed" xlink:href="#pool-bed"/>
+      <use href="#pool-east-light" xlink:href="#pool-east-light"/>
+      <use href="#pool-cells" xlink:href="#pool-cells"/>
+      <g inkscape:groupmode="layer" inkscape:label="Bank, rushes and lotus">
+        <use href="#grassy-shelf" transform="translate(150 2) scale(.63 .73)" xlink:href="#grassy-shelf"/>
+        <use href="#grassy-shelf" transform="translate(199 110) rotate(90) scale(.58 .72)" xlink:href="#grassy-shelf"/>
+        <use href="#grassy-shelf" transform="translate(56 299) rotate(180) scale(.64 .65)" xlink:href="#grassy-shelf"/>
+        <use href="#bank-stones" transform="translate(176 3.5) rotate(6) scale(.56)" xlink:href="#bank-stones"/>
+        <use href="#meadow-grass" transform="translate(187 6) rotate(16) scale(.57)" xlink:href="#meadow-grass"/>
+        <use href="#lily-leaf" transform="translate(27 26.5) rotate(19) scale(.76)" xlink:href="#lily-leaf"/>
+        <use href="#lily-leaf" transform="translate(45.2 17.5) rotate(-21) scale(.47)" xlink:href="#lily-leaf"/>
+        <use href="#fine-ripple" transform="translate(29.5 34) scale(.69 .5)" opacity=".85" xlink:href="#fine-ripple"/>
+        <use href="#rush" transform="translate(192 291) rotate(9) scale(.67)" xlink:href="#rush"/>
+        <use href="#bank-stones" transform="translate(179 297) scale(.72)" xlink:href="#bank-stones"/>
+        <use href="#two-leaves" transform="translate(6 228) rotate(-68) scale(.52)" xlink:href="#two-leaves"/>
+      </g>
+    </g>
+  </g>
+  <g id="traps" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Traps · woven rope and anchors">
+    <use href="#rope-trap" id="trap-2-0" transform="translate(200 0)" xlink:href="#rope-trap"/>
+    <use href="#rope-trap" id="trap-4-0" transform="translate(400 0)" xlink:href="#rope-trap"/>
+    <use href="#rope-trap" id="trap-3-1" transform="translate(300 100)" xlink:href="#rope-trap"/>
+    <use href="#rope-trap" id="trap-2-8" transform="translate(200 800)" xlink:href="#rope-trap"/>
+    <use href="#rope-trap" id="trap-4-8" transform="translate(400 800)" xlink:href="#rope-trap"/>
+    <use href="#rope-trap" id="trap-3-7" transform="translate(300 700)" xlink:href="#rope-trap"/>
+  </g>
+  <g id="dens" transform="translate(5 3) scale(.7)" inkscape:groupmode="layer" inkscape:label="Dens · stone arch and paw tile">
+    <g id="north-den" transform="translate(300 0)">
+      <use href="#stone-den" xlink:href="#stone-den"/>
+      <use href="#den-seal" color="#4b7990" xlink:href="#den-seal"/>
+    </g>
+    <g id="south-den" transform="translate(300 800)">
+      <use href="#stone-den" xlink:href="#stone-den"/>
+      <use href="#den-seal" color="#ba6750" xlink:href="#den-seal"/>
+    </g>
+  </g>
+</svg>

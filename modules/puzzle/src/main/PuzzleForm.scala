@@ -85,10 +85,15 @@ object PuzzleForm:
         id: PuzzleId,
         win: PuzzleWin,
         rated: Rated = Rated.Yes,
-        solved: Option[Boolean] = None
+        solved: Option[Boolean] = None,
+        attempt: Option[String] = None
     )
     case class SolveData(solutions: List[Solution])
-    given Reads[Solution] = Json.reads
+    given Reads[Solution] = Json
+      .reads[Solution]
+      .filter(JsonValidationError("Invalid puzzle attempt"))(
+        _.attempt.forall(_.matches("[0-9a-f]{32}"))
+      )
     given Reads[SolveData] = Json.reads
     def isValid(js: JsValue): Boolean = js.arr("solutions").forall(_.value.sizeIs < 100)
 

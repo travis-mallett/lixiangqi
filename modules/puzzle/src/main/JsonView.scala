@@ -230,18 +230,31 @@ object JsonView:
     "lastMove" -> puzzle.line.head.value
   )
 
-  def angles(all: PuzzleAngle.All)(using Translate) = Json.obj(
-    "themes" -> JsObject:
-      all.themes
-        .flatMap(_.categories)
-        .map: category =>
-          category.name.txt() -> JsArray:
-            category.themes.map:
-              case PuzzleTheme.WithCount(theme, count) =>
+  def angles(all: PuzzleAngle.All)(using Translate) =
+    def themeJson(pt: PuzzleTheme.WithCount) = Json.obj(
+      "key" -> pt.theme.key,
+      "name" -> pt.theme.name.txt(),
+      "desc" -> pt.theme.description.txt(),
+      "count" -> pt.count
+    )
+    Json.obj(
+      "themes" -> JsObject:
+        all.themes
+          .flatMap(_.categories)
+          .map: category =>
+            category.name.txt() -> JsArray(category.themes.map(themeJson))
+      ,
+      "sections" -> JsArray:
+        all.themes.map: section =>
+          Json.obj(
+            "key" -> PuzzleTheme.keyOf(section.name),
+            "name" -> section.name.txt(),
+            "categories" -> JsArray:
+              section.categories.map: category =>
                 Json.obj(
-                  "key" -> theme.key,
-                  "name" -> theme.name.txt(),
-                  "desc" -> theme.description.txt(),
-                  "count" -> count
+                  "key" -> PuzzleTheme.keyOf(category.name),
+                  "name" -> category.name.txt(),
+                  "themes" -> JsArray(category.themes.map(themeJson))
                 )
-  )
+          )
+    )

@@ -1,3 +1,4 @@
+import { parseMoveComment } from 'lib/notation';
 import { mainlineChild } from 'lib/tree/ops';
 import { path as treePath } from 'lib/tree/tree';
 import type { Shape, TreePath } from 'lib/tree/types';
@@ -43,9 +44,13 @@ export default class GamebookPlayCtrl {
     this.destroy();
     const node = this.root.node,
       nodeComment = (node.comments || [])[0],
+      parsedComment = nodeComment ? parseMoveComment(nodeComment.text) : undefined,
+      displayComment = parsedComment
+        ? [parsedComment.title, parsedComment.body.trim()].filter(Boolean).join('\n\n') || undefined
+        : undefined,
       state: Partial<State> = {
         init: this.root.path === '',
-        comment: nodeComment ? nodeComment.text : undefined,
+        comment: displayComment,
         showHint: false,
       },
       parPath = treePath.init(this.root.path),

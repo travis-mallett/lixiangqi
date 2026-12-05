@@ -36,7 +36,7 @@ case class Msg(
       text = if deletedAt.isDefined then "" else text.take(60),
       user = user,
       date = date,
-      read = readAt.isDefined,
+      read = readAt.isDefined || deletedAt.isDefined,
       id = Some(id),
       deleted = deletedAt.isDefined,
       deliveredAt = deliveredAt,

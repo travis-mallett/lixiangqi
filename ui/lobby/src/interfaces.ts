@@ -25,6 +25,8 @@ export interface Hook {
   rank?: string;
   action: 'cancel' | 'join';
   disabled?: boolean;
+  rankTrack?: string;
+  requestId?: string;
 }
 
 export interface Seek {
@@ -41,11 +43,15 @@ export interface Seek {
 }
 
 export interface KingdomOffer {
-  rated?: boolean;
   id: string;
   creator: string;
   users: string[];
-  days: number;
+  usernames?: string[];
+  days?: number;
+  timeMode: 'realTime' | 'correspondence' | 'unlimited';
+  initialSeconds: number;
+  incrementSeconds: number;
+  moveSeconds?: number;
   botLevel?: number;
   status: string;
 }
@@ -55,11 +61,6 @@ export interface Pool extends ClockConfig {
   name: string;
   ranked: boolean;
   rankTrack?: string;
-}
-
-export interface HomepageRoom {
-  pool: Pool;
-  liveGamesHtml: string;
 }
 
 export interface LobbyOpts {
@@ -125,6 +126,7 @@ export interface NowPlaying {
   };
   isMyTurn: boolean;
   secondsLeft?: number;
+  janggiSetup?: Color;
 }
 
 export interface PoolMember {

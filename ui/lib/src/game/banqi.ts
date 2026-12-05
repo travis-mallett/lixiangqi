@@ -2,7 +2,7 @@ import { standardXiangqi } from '@lixiangqi/board';
 
 import type { EngineAnalysis } from '../ceval/engines/pikafishProtocol';
 import { banqiEngineName } from './aiLevel';
-import type { JieqiCapture, RevealChoice } from './jieqi';
+import type { RevealChoice } from './jieqi';
 
 export type Army = 'red' | 'black';
 
@@ -37,18 +37,6 @@ export function banqiRevealChoices(fen: string, move: string): RevealChoice[] {
     });
 }
 
-export function banqiCapturedPiece(
-  captures: readonly JieqiCapture[] | undefined,
-  ply: number,
-): { square: string; symbol: string } | undefined {
-  const capture = captures?.[captures.length - 1];
-  if (!capture || capture.ply !== ply || !capture.role) return;
-  const role = standardXiangqi.roles[capture.role];
-  return role
-    ? { square: capture.square, symbol: capture.side === 'red' ? role.toUpperCase() : role }
-    : undefined;
-}
-
 export interface BanqiLine {
   move: string;
   score: number;
@@ -63,17 +51,30 @@ interface SearchResult {
 let idleWorker: Worker | undefined;
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 
+async function loadBanqiModule(signal: AbortSignal): Promise<WebAssembly.Module> {
+  const response = await fetch(site.asset.url('banqi-engine/banqifish-v1.wasm', { documentOrigin: true }), {
+    signal,
+  });
+  if (!response.ok) throw new Error('BanqiFish asset request failed: ' + response.status);
+  const mime = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  return mime === 'application/wasm'
+    ? WebAssembly.compileStreaming(response)
+    : WebAssembly.compile(await response.arrayBuffer());
+}
+
 export function searchBanqi(
   history: string[],
   level: number,
   signal: AbortSignal,
   seed = 0,
   multiPv = 1,
+  analysis?: { threads: number; rootMoves?: readonly string[]; progress?: (result: SearchResult) => void },
 ): Promise<SearchResult> {
   return new Promise((resolve, reject) => {
     signal.throwIfAborted();
     const quiet = Number(history[history.length - 1].split(' ')[4]);
     clearTimeout(idleTimer);
+    const loading = idleWorker ? undefined : new AbortController();
     const worker =
       idleWorker ??
       new Worker(site.asset.url('banqi-engine/banqifish-worker-v1.js', { documentOrigin: true }), {
@@ -81,6 +82,7 @@ export function searchBanqi(
       });
     idleWorker = undefined;
     const release = (reuse: boolean) => {
+      loading?.abort();
       signal.removeEventListener('abort', abort);
       worker.onmessage = worker.onerror = worker.onmessageerror = null;
       if (reuse && !idleWorker) {
@@ -97,6 +99,10 @@ export function searchBanqi(
     };
     signal.addEventListener('abort', abort, { once: true });
     worker.onmessage = ({ data }) => {
+      if (data.progress) {
+        analysis?.progress?.(data.progress);
+        return;
+      }
       release(!data.error);
       if (data.error) reject(new Error(data.error));
       else resolve(data);
@@ -109,13 +115,29 @@ export function searchBanqi(
       release(false);
       reject(new Error('Invalid BanqiFish worker response'));
     };
-    worker.postMessage({
+    const request = {
       history: history.slice(-Math.min(31, quiet + 1)),
       level,
       seed,
       multiPv,
-      wasm: site.asset.url('banqi-engine/banqifish-v1.wasm', { documentOrigin: true }),
-    });
+      ...(analysis && {
+        threads: analysis.threads,
+        rootMoves: analysis.rootMoves,
+        poolUrl: site.asset.url('variant-engine/root-search.js'),
+      }),
+    };
+    if (!loading) worker.postMessage(request);
+    else {
+      void loadBanqiModule(loading.signal)
+        .then(module => {
+          if (!loading.signal.aborted) worker.postMessage({ ...request, module });
+        })
+        .catch((error: unknown) => {
+          if (loading.signal.aborted) return;
+          release(false);
+          reject(error);
+        });
+    }
   });
 }
 
@@ -124,34 +146,44 @@ export async function analyseBanqiPosition(
   legalMoves: readonly string[],
   multiPv: number,
   signal: AbortSignal,
+  threads = 1,
+  progress?: (result: EngineAnalysis) => void,
 ): Promise<EngineAnalysis> {
   const started = performance.now();
-  const result = await searchBanqi(history, 10, signal, 0, multiPv);
-  const lines = result.lines
-    .filter(line => legalMoves.includes(line.move))
-    .slice(0, multiPv)
-    .map((line, i) => {
-      return {
-        multipv: i + 1,
-        depth: line.depth,
-        seldepth: line.depth,
-        pvMoves: [line.move],
-        wxfMoves: [banqiActionLabel(line.move)],
-        score: {
-          cp: line.score,
-          redCp: history[history.length - 1].split(' ')[1] === 'w' ? line.score : -line.score,
-        },
-      };
-    });
-  if (!lines.length) throw Error(banqiEngineName + ' returned no legal action');
-  return {
-    engine: banqiEngineName,
-    bestMove: lines[0].pvMoves[0],
-    depth: lines[0].depth,
-    nodes: result.nodes,
-    nps: (result.nodes * 1000) / Math.max(1, performance.now() - started),
-    timeMs: performance.now() - started,
-    score: lines[0].score,
-    lines,
+  const convert = (result: SearchResult): EngineAnalysis => {
+    const lines = result.lines
+      .filter(line => legalMoves.includes(line.move))
+      .slice(0, multiPv)
+      .map((line, i) => {
+        return {
+          multipv: i + 1,
+          depth: line.depth,
+          seldepth: line.depth,
+          pvMoves: [line.move],
+          wxfMoves: [banqiActionLabel(line.move)],
+          score: {
+            cp: line.score,
+            redCp: history[history.length - 1].split(' ')[1] === 'w' ? line.score : -line.score,
+          },
+        };
+      });
+    if (!lines.length) throw Error(banqiEngineName + ' returned no legal action');
+    return {
+      engine: banqiEngineName,
+      bestMove: lines[0].pvMoves[0],
+      depth: lines[0].depth,
+      nodes: result.nodes,
+      nps: (result.nodes * 1000) / Math.max(1, performance.now() - started),
+      timeMs: performance.now() - started,
+      score: lines[0].score,
+      lines,
+    };
   };
+  return convert(
+    await searchBanqi(history, 10, signal, 0, multiPv, {
+      threads,
+      rootMoves: legalMoves,
+      progress: progress && (r => progress(convert(r))),
+    }),
+  );
 }

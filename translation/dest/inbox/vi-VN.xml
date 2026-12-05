@@ -137,4 +137,10 @@
   <string name="disableLink">Tắt liên kết</string>
   <string name="adminAddOnly">Chỉ quản trị viên có thể thêm thành viên</string>
   <string name="welcomeUser">Chào mừng thành viên mới nhất của chúng ta, %s!</string>
+  <string name="distinctPollOptions">Các lựa chọn trong cuộc thăm dò phải khác nhau.</string>
+  <string name="blockedConversation">Cuộc trò chuyện này đã bị chặn.</string>
+  <string name="botMessagingUnavailable">Tài khoản bot không thể gửi hoặc nhận tin nhắn.</string>
+  <string name="playerNotAcceptingMessages">%s không nhận tin nhắn mới.</string>
+  <string name="originalUnavailable">Không thể xem tin nhắn gốc.</string>
+  <string name="attachmentUnavailable">Tệp đính kèm không khả dụng.</string>
 </resources>

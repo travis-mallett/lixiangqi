@@ -4,8 +4,9 @@ import { attributesModule, h, init } from 'snabbdom';
 
 import type { TreeComment, TreeNode } from 'lib/tree/types';
 
+import { CommentForm, view } from '../src/annotations/commentForm';
 import type AnalyseCtrl from '../src/ctrl';
-import { CommentForm, view } from '../src/study/commentForm';
+import { StudyPersistence } from '../src/persistence';
 
 function editor() {
   const sent: { type: string; ch: string; path: string; text: string }[] = [];
@@ -16,14 +17,16 @@ function editor() {
     userJump: () => {},
     study: {
       members: { canContribute: () => true },
-      currentChapter: () => ({ id: 'chapter1' }),
+      data: { chapter: { id: 'chapter1' } },
+      isWriting: () => true,
       makeChange: (type: string, data: { ch: string; path: string; text: string }) => {
         sent.push({ type, ...data });
         return true;
       },
     },
   } as unknown as AnalyseCtrl;
-  const form = new CommentForm(root);
+  root.persistence = new StudyPersistence(root, root.study!);
+  const form = (root.commentForm = new CommentForm(root));
   root.study!.commentForm = form;
   form.start('chapter1', 'i10i9', node);
   const patch = init([attributesModule]);

@@ -20,7 +20,7 @@ case class UserInfo(
     trophies: lila.api.UserApi.TrophiesAndAwards,
     hasSimul: Boolean,
     rankHistory: Map[RankTrackId, List[(String, Int)]],
-    puzzleHistory: List[(String, Int)],
+    puzzleHistory: lila.core.history.PuzzleHistory,
     showHistory: Boolean,
     nbForumPosts: Int,
     ublog: Option[UblogPost.BlogPreview],
@@ -30,7 +30,8 @@ case class UserInfo(
     teamIds: List[lila.team.TeamId],
     isStreamer: Boolean,
     isCoach: Boolean,
-    publicPlayerId: Option[lila.core.playerDirectory.PlayerId]
+    publicPlayerId: Option[lila.core.playerDirectory.PlayerId],
+    variantStats: List[lila.core.variantStats.Stats] = Nil
 ):
   export nbs.crosstable
 
@@ -104,6 +105,7 @@ object UserInfo:
       ublogApi: UblogApi,
       historyApi: lila.history.HistoryApi,
       perfsRepo: lila.user.UserPerfsRepo,
+      variantStats: lila.user.VariantStatsApi,
       studyRepo: lila.study.StudyRepo,
       simulApi: lila.simul.SimulApi,
       relayApi: lila.relay.RelayApi,
@@ -123,11 +125,9 @@ object UserInfo:
       (
         perfsRepo
           .profilePerfs(user, showHistory)
-          .zip(showHistory.so:
-            historyApi
-              .ratingsMap(user, PerfKey.puzzle)
-              .map(_.map: (offset, rating) =>
-                user.createdAt.plusDays(offset).date.toString -> rating.value)),
+          .flatMap(profile =>
+            showHistory.so(historyApi.puzzleHistory(user, profile._1.perfs.puzzle)).map(profile -> _)
+          ),
         userApi.getTrophiesAndAwards(user).mon(lila.mon.user.segment("trophies")),
         (nbs.playing > 0).so(simulApi.isSimulHost(user.id).mon(lila.mon.user.segment("simul"))),
         (!user.is(UserId.lichess) && !user.isBot).so:
@@ -142,24 +142,32 @@ object UserInfo:
         full.so(ctx.useMe(teamApi.joinedTeamIdsOfUserAsSeenBy(user).mon(lila.mon.user.segment("teamIds")))),
         streamerApi.isActualStreamer(user).mon(lila.mon.user.segment("streamer")),
         coachApi.isListedCoach(user).mon(lila.mon.user.segment("coach")),
-        playerIdOf(user.light)
+        playerIdOf(user.light),
+        variantStats.of(user.id)
       ).mapN:
-        (profile, trophies, simul, posts, blog, studies, simuls, relays, teams, streamer, coach, playerId) =>
+        (
+            profile,
+            trophies,
+            simul,
+            posts,
+            blog,
+            studies,
+            simuls,
+            relays,
+            teams,
+            streamer,
+            coach,
+            playerId,
+            otherStats
+        ) =>
           val ((withPerfs, ranks), puzzleDays) = profile
-          val puzzleHistory = if puzzleDays.nonEmpty then puzzleDays
-          else
-            val puzzle = withPerfs.perfs.puzzle
-            puzzle.latest
-              .filter(_ => puzzle.nb > 0)
-              .map(t => t.toString.take(10) -> puzzle.intRating.value)
-              .toList
           UserInfo(
             nbs,
             withPerfs,
             trophies,
             simul,
             ranks,
-            puzzleHistory,
+            puzzleDays,
             showHistory,
             posts,
             blog,
@@ -169,7 +177,8 @@ object UserInfo:
             teams,
             streamer,
             coach,
-            playerId
+            playerId,
+            otherStats
           )
 
     def preloadTeams(info: UserInfo) = teamCache.lightCache.preloadMany(info.teamIds)

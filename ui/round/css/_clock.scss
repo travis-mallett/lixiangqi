@@ -121,4 +121,89 @@
     font-size: 2.2em;
     color: $c-accent;
   }
+
+  &-banqi-army {
+    height: auto;
+    line-height: 1.3;
+
+    @include mq-at-least-col2 {
+      padding-top: 0.45rem;
+    }
+
+    &--timed {
+      display: flex;
+      align-items: center;
+      padding-top: 0.35rem;
+
+      @include mq-is-col1 {
+        margin-inline-start: 3vmin;
+
+        .swap-clock & {
+          justify-self: end;
+          margin-inline: 0 6px;
+        }
+      }
+    }
+
+    &__inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+
+      @include mq-is-col1 {
+        background: $c-bg-box;
+        padding: 0.15rem 0.5rem;
+        gap: 0.35rem;
+      }
+    }
+
+    piece.rclock-banqi-army__piece {
+      position: static;
+      top: auto;
+      left: auto;
+      z-index: auto;
+      display: block;
+      flex: 0 0 2.4rem;
+      width: 2.4rem;
+      height: 2.4rem;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+
+      @include mq-is-col1 {
+        flex: 0 0 1.65rem;
+        width: 1.65rem;
+        height: 1.65rem;
+      }
+    }
+
+    &__text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.28;
+      min-width: 0;
+    }
+
+    &__side {
+      font-size: 0.88rem;
+      color: $c-font;
+
+      @include mq-is-col1 {
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+    }
+
+    &__turn {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: $c-font-clearer;
+
+      @include mq-is-col1 {
+        font-size: 0.8rem;
+        white-space: nowrap;
+      }
+    }
+  }
 }

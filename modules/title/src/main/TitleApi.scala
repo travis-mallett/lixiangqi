@@ -88,7 +88,7 @@ final class TitleApi(
       .list(nb)
 
   def process(req: TitleRequest, data: TitleForm.ProcessData): Fu[TitleRequest] =
-    val newReq = req.pushStatus(data.status)
+    val newReq = req.reviewed(data)
     newReq.status match
       case Status.feedback(feedback) => sendFeedback(req.userId, feedback)
       case _ =>

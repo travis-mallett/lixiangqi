@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="folderName">資料夾名稱</string>
+  <string name="distinctPollOptions">投票選項不可重複。</string>
+  <string name="blockedConversation">此對話已被封鎖。</string>
+  <string name="botMessagingUnavailable">機器人帳號無法收發訊息。</string>
+  <string name="playerNotAcceptingMessages">%s 不接受新訊息。</string>
+  <string name="originalUnavailable">原始訊息無法顯示。</string>
+  <string name="attachmentUnavailable">附件無法使用。</string>
+</resources>

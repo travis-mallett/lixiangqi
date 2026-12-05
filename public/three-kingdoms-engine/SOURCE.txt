@@ -1,0 +1,5 @@
+KingdomFish (kingdomfish.js and kingdomfish.wasm)
+Copyright KingdomFish contributors. GNU Affero General Public License, version 3.
+Corresponding source: https://github.com/travis-mallett/KingdomFish/tree/7c7e2a4ba3b0e4a72afc238c4cdc8a5b8db1b5da
+Website build: scripts/kingdomfish/build.py in LiXiangQi.
+The main.js module contains LiXiangQi's Scala.js Three Kingdoms rules.

@@ -1,6 +1,6 @@
 package lila.user
 
-import chess.PlayerTitle
+import lila.core.AccountTitle
 import com.roundeights.hasher.Implicits.*
 import reactivemongo.api.*
 import reactivemongo.api.bson.*
@@ -201,7 +201,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
           else funit
     else fufail(s"Proposed username $name does not match old username $id")
 
-  def setTitle(id: UserId, title: PlayerTitle): Funit =
+  def setTitle(id: UserId, title: AccountTitle): Funit =
     coll.updateField($id(id), F.title, title).void
 
   def removeTitle(id: UserId): Funit =
@@ -221,7 +221,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   val lame = $doc(F.marks.$in(List(UserMark.engine, UserMark.boost)))
   val lameOrTroll = $doc(F.marks.$in(List(UserMark.engine, UserMark.boost, UserMark.troll)))
   val notLame = $doc(F.marks.$nin(List(UserMark.engine, UserMark.boost)))
-  val enabledNoBotSelect = enabledSelect ++ $doc(F.title.$ne(PlayerTitle.BOT))
+  val enabledNoBotSelect = enabledSelect ++ $doc(F.title.$ne(AccountTitle.BOT))
   val patronSelect = $doc(s"${F.plan}.active" -> true)
 
   val sortCreatedAtDesc = $sort.desc(F.createdAt)
@@ -544,17 +544,17 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   def isManaged(id: UserId): Fu[Boolean] = email(id).dmap(_.exists(_.isNoReply))
 
   def botSelect(v: Boolean) =
-    if v then $doc(F.title -> PlayerTitle.BOT)
-    else $doc(F.title -> $ne(PlayerTitle.BOT))
+    if v then $doc(F.title -> AccountTitle.BOT)
+    else $doc(F.title -> $ne(AccountTitle.BOT))
 
   def botWithBioSelect = botSelect(true) ++ $doc(s"${F.profile}.bio" -> $exists(true))
 
   private[user] def botIds =
     coll.distinctEasy[UserId, Set]("_id", botSelect(true) ++ enabledSelect, _.sec)
 
-  def getTitle(id: UserId): Fu[Option[PlayerTitle]] = coll.primitiveOne[PlayerTitle]($id(id), F.title)
+  def getTitle(id: UserId): Fu[Option[AccountTitle]] = coll.primitiveOne[AccountTitle]($id(id), F.title)
 
-  def hasTitle(id: UserId): Fu[Boolean] = getTitle(id).dmap(_.exists(PlayerTitle.BOT != _))
+  def hasTitle(id: UserId): Fu[Boolean] = getTitle(id).dmap(_.exists(AccountTitle.BOT != _))
 
   def setPlan(user: User, plan: Option[Plan]): Funit =
     coll.updateOrUnsetField($id(user.id), BSONFields.plan, plan).void

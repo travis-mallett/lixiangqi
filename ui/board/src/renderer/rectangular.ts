@@ -5,6 +5,8 @@ import { Notation, type Color, type Key, type Piece, type Role } from 'chessgrou
 
 import { BoardFeedback } from '../feedback';
 import { boardLayout } from '../layout';
+import { captureToRail } from '../motion/captureToRail';
+import { JungleMotion } from '../motion/jungle';
 import { positionToFen } from '../position';
 import type {
   BoardDefinition,
@@ -27,11 +29,14 @@ import { rectangularMotion } from './rectangularMotion';
 export class RectangularBoardView {
   private renderer: Api;
   private readonly feedback: BoardFeedback;
+  private readonly jungle?: JungleMotion;
   private readonly definition: BoardDefinition & { geometry: RectangularGeometry };
   private presentation: BoardPresentation;
   private interaction: BoardInteraction;
   private readonly concealed = new WeakMap<Piece, VisiblePiece>();
   private destroyed = false;
+  private previousBanqiPosition?: BoardPosition;
+  private stopCaptureFlight?: () => void;
   private displayedPosition?: string;
   private readonly cleanups: Array<() => void> = [];
   private readonly controls = new Set<HTMLElement>();
@@ -75,12 +80,17 @@ export class RectangularBoardView {
     element.dataset.boardPlacement = this.definition.geometry.placement;
     element.dataset.boardCoordinates = this.definition.coordinates;
     element.style.setProperty('--board-image', `var(---board-image-${this.definition.geometry.id})`);
-    if (this.definition.coordinateImage)
-      element.style.setProperty(
-        '--board-coordinate-image',
-        `url("${options.services.assetUrl(this.definition.coordinateImage)}")`,
-      );
-    else element.style.removeProperty('--board-coordinate-image');
+    element.style.setProperty(
+      '--board-texture',
+      `var(---board-texture-${this.definition.geometry.id}, none)`,
+    );
+    element.style.removeProperty('--jungle-black-coordinates');
+    if (this.definition.coordinateImage) {
+      const image = options.services.assetUrl(this.definition.coordinateImage);
+      element.style.setProperty('--board-coordinate-image', `url("${image}")`);
+      if (this.definition.id === 'jungle')
+        element.style.setProperty('--jungle-black-coordinates', `url("${image}#black")`);
+    } else element.style.removeProperty('--board-coordinate-image');
     const layout = boardLayout(this.definition.geometry);
     element.style.setProperty('--board-aspect-ratio', String(layout.canvasWidth / layout.canvasHeight));
     element.style.setProperty('--board-columns', String(columns));
@@ -88,21 +98,41 @@ export class RectangularBoardView {
     for (const [key, value] of Object.entries(boardLayout(this.definition.geometry).viewport))
       element.style.setProperty(`--board-layout-${key}`, String(value));
     this.renderer = this.createRenderer(options.position);
-    // A neutral covered cell can be flipped by either army, in place.
-    // Chessground's normal drag/selection path handles two-cell moves.
-    if (this.definition.id === 'banqi') {
-      const flip = (event: PointerEvent) => {
+    // A grid or sidebar can move the board without triggering a resize or scroll.
+    const refreshBounds = () => this.renderer.state.dom.bounds.clear();
+    element.addEventListener('pointerdown', refreshBounds, true);
+    this.onDestroy(() => element.removeEventListener('pointerdown', refreshBounds, true));
+    if (this.definition.id === 'banqi' || this.definition.id === 'janggi') {
+      // Consume the same start events Chessground uses for selection and dragging.
+      // A touchstart still follows a handled pointerdown on touchscreens.
+      const flip = (event: MouseEvent | TouchEvent) => {
+        if (event.shiftKey || !(event.target instanceof Element) || !event.target.closest('cg-board')) return;
+        if ('touches' in event ? event.touches.length !== 1 : event.button !== 0) return;
+        const point = 'touches' in event ? event.touches[0] : event;
+        const at = this.locationAt([point.clientX, point.clientY]);
+        if (!at || !this.handleSameSquare(at, event.ctrlKey)) return;
+        event.preventDefault();
+        event.stopPropagation();
+      };
+      if (this.definition.id === 'banqi') this.bindBanqiKeyboard();
+      for (const start of ['mousedown', 'touchstart'] as const) {
+        element.addEventListener(start, flip, { capture: true, passive: false });
+        this.onDestroy(() => element.removeEventListener(start, flip, true));
+      }
+    }
+    if (this.definition.id === 'jungle') {
+      this.jungle = new JungleMotion(element, options.services);
+      const select = (event: PointerEvent) => {
         if (event.button !== 0 || this.interaction.mode !== 'play') return;
         const at = this.locationAt([event.clientX, event.clientY]);
-        if (!at || !this.allowsMove(at, at)) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        this.renderer.cancelMove();
-        this.interaction.onMove({ from: at, to: at, premove: false, controlKey: event.ctrlKey });
+        if (at && this.interaction.destinations.get(at)?.length)
+          this.jungle?.selected(this.position().pieces.get(at), this.presentation);
       };
-      this.bindBanqiKeyboard();
-      element.addEventListener('pointerdown', flip, true);
-      this.onDestroy(() => element.removeEventListener('pointerdown', flip, true));
+      element.addEventListener('pointerdown', select, true);
+      this.onDestroy(() => {
+        element.removeEventListener('pointerdown', select, true);
+        this.jungle?.clear();
+      });
     }
     this.setInteraction(this.interaction);
     this.display(options.position, { kind: 'initial' });
@@ -116,7 +146,6 @@ export class RectangularBoardView {
     root.append(cursor);
     let x = 0,
       y = 7;
-    let selected: Location | undefined;
     const update = () => {
       const first = this.presentation.perspective === 'red';
       const square = String.fromCharCode(97 + (first ? x : 3 - x)) + (first ? 8 - y : y + 1);
@@ -141,19 +170,17 @@ export class RectangularBoardView {
           y = Math.min(7, y + 1);
           break;
         case 'Escape':
-          selected = undefined;
           this.cancelInput();
           break;
         case 'Enter':
         case ' ': {
           const at = update();
-          const from = selected && this.allowsMove(selected, at) ? selected : at;
-          if (this.allowsMove(from, at)) {
-            selected = undefined;
+          if (this.handleSameSquare(at, event.ctrlKey)) break;
+          const selected = this.selectedLocation();
+          if (selected && this.allowsMove(selected, at)) {
             this.cancelInput();
-            this.interaction.onMove({ from, to: at, premove: false, controlKey: false });
+            this.interaction.onMove({ from: selected, to: at, premove: false, controlKey: event.ctrlKey });
           } else if (this.interaction.destinations.get(at)?.length) {
-            selected = at;
             this.select(at);
           }
           break;
@@ -181,7 +208,11 @@ export class RectangularBoardView {
     return Chessground(this.element, {
       fen: this.placement(position),
       dimensions: { width: columns, height: rows },
-      notation: this.definition.coordinates === 'xiangqi' ? Notation.XIANGQI_HANNUM : Notation.ALGEBRAIC,
+      notation: {
+        xiangqi: Notation.XIANGQI_HANNUM,
+        janggi: Notation.JANGGI,
+        algebraic: Notation.ALGEBRAIC,
+      }[this.definition.coordinates],
       kingRoles: this.definition.royalRoles.map(role => this.role(role)),
       autoCastle: false,
       addDimensionsCssVarsTo: this.element,
@@ -244,7 +275,7 @@ export class RectangularBoardView {
     this.element.classList.toggle('cg-static-preview', duration === 0);
     return {
       orientation: this.color(settings.perspective),
-      coordinates: settings.coordinates,
+      coordinates: this.definition.id !== 'jungle' && settings.coordinates,
       animation: { enabled: duration > 0, duration },
       highlight: { lastMove: settings.highlight, check: settings.highlight },
       drawable: {
@@ -273,6 +304,9 @@ export class RectangularBoardView {
       transition.kind === 'jump' &&
       transition.effects === undefined &&
       positionKey === this.displayedPosition;
+    if (this.definition.id === 'banqi' && !silentRefresh)
+      this.updateCaptureFlight(position, transition, positionKey !== this.displayedPosition);
+    this.jungle?.display(position, transition);
     this.displayedPosition = positionKey;
     const turnColor = this.color(position.active);
     const animated =
@@ -317,7 +351,29 @@ export class RectangularBoardView {
     }
     this.renderer.set(this.presentationConfig());
     // Synchronizing an unchanged position must not interrupt feedback for its move.
-    if (!silentRefresh) this.feedback.present(transition, this.presentation);
+    if (!silentRefresh) this.presentTransition(transition);
+  }
+
+  private updateCaptureFlight(position: BoardPosition, transition: BoardTransition, changed: boolean): void {
+    const previous = this.previousBanqiPosition;
+    if (transition.kind === 'optimistic') return;
+    this.previousBanqiPosition = position;
+    if (changed) this.stopCaptureFlight?.();
+    if (
+      !previous ||
+      !position.lastMove ||
+      (transition.kind !== 'forward' && transition.kind !== 'confirmation') ||
+      previous.pieces.size !== position.pieces.size + 1 ||
+      !this.presentation.motion.duration ||
+      this.options.services.reducedMotion?.()
+    )
+      return;
+    const [from, square] = position.lastMove;
+    const victim = previous.pieces.get(square);
+    if (from === square || victim?.face !== 'up') return;
+    const letter = this.definition.roles[victim.role];
+    const symbol = victim.participant === 'red' ? letter.toUpperCase() : letter;
+    this.stopCaptureFlight = captureToRail(this.element, { square, symbol }, this.presentation.perspective);
   }
 
   setPresentation(presentation: BoardPresentation): void {
@@ -327,6 +383,7 @@ export class RectangularBoardView {
     this.presentation = presentation;
     this.feedback.prepare(presentation);
     this.enableRendererCapabilities();
+    this.stopCaptureFlight?.();
     this.feedback.clear();
     this.renderer.set(this.presentationConfig());
     if (coordinatesChanged) this.renderer.redrawAll();
@@ -433,7 +490,27 @@ export class RectangularBoardView {
   }
 
   select(location?: Location): void {
+    if (location && this.handleSameSquare(location, false)) return;
     this.renderer.selectSquare(location ? rendererKey(location, this.definition.geometry) : null, true);
+  }
+
+  private handleSameSquare(at: Location, controlKey: boolean): boolean {
+    if (this.interaction.mode !== 'play') return false;
+    if (this.definition.id === 'janggi') {
+      if (this.selectedLocation() !== at || !this.allowsMove(at, at)) return false;
+      this.cancelInput();
+      this.interaction.onMove({ from: at, to: at, premove: false, controlKey });
+      return true;
+    }
+    if (this.definition.id !== 'banqi') return false;
+    const key = rendererKey(at, this.definition.geometry);
+    if (this.renderer.state.boardState.pieces.get(key)?.role !== '_-piece') return false;
+    // A covered piece is never selectable, even while waiting for legal moves.
+    if (this.allowsMove(at, at)) {
+      this.cancelInput();
+      this.interaction.onMove({ from: at, to: at, premove: false, controlKey });
+    }
+    return true;
   }
 
   locationAt(point: readonly [number, number]): Location | undefined {
@@ -466,7 +543,9 @@ export class RectangularBoardView {
     return this.presentation;
   }
   presentTransition(transition: BoardTransition): void {
-    this.feedback.present(transition, this.presentation);
+    const viewer = this.interaction.mode === 'play' ? this.interaction.participant : undefined;
+    if (!this.jungle?.present(transition, this.presentation, viewer))
+      this.feedback.present(transition, this.presentation);
   }
   cancelPremove(): void {
     this.renderer.cancelPremove();
@@ -528,6 +607,7 @@ export class RectangularBoardView {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.stopCaptureFlight?.();
     this.feedback.destroy();
     for (const cleanup of this.cleanups.splice(0)) cleanup();
     this.renderer.destroy();

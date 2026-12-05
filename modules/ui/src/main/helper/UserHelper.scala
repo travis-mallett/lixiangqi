@@ -1,7 +1,8 @@
 package lila.ui
 
 import scala.annotation.targetName
-import chess.{ PlayerTitle, IntRating }
+import chess.IntRating
+import lila.core.AccountTitle
 import chess.rating.{ IntRatingDiff, RatingProvisional }
 
 import lila.core.LightUser
@@ -24,7 +25,7 @@ trait UserHelper:
   def titleNameOrAnon(userId: Option[UserId]): String =
     userId.flatMap(lightUserSync).fold(UserName.anonymous.value)(_.titleName)
 
-  def titleTag(title: Option[PlayerTitle]): Option[Frag] =
+  def titleTag(title: Option[AccountTitle]): Option[Frag] =
     title.map: t =>
       frag(userTitleTag(t), nbsp)
   def titleTag(lu: LightUser): Frag = titleTag(lu.title)
@@ -163,7 +164,7 @@ trait UserHelper:
       cssClass: Option[String],
       withOnline: Boolean,
       truncate: Option[Int],
-      title: Option[PlayerTitle],
+      title: Option[AccountTitle],
       flair: Option[Flair],
       params: String,
       modIcon: Boolean,

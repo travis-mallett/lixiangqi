@@ -1,4 +1,3 @@
-import { type Prop, prop } from 'lib';
 import { type NvuiContext, makeContext } from 'lib/nvui/xiangqi';
 
 import type AnalyseCtrl from './ctrl';
@@ -10,14 +9,12 @@ export type AnalyseNvuiContext = NvuiContext &
   Readonly<{
     ctrl: AnalyseCtrl;
     deps?: typeof studyDeps;
-    analysisInProgress: Prop<boolean>;
   }>;
 
 export function initModule(ctrl: AnalyseCtrl): NvuiPlugin {
   const ctx = makeContext<AnalyseNvuiContext>(
     {
       ctrl,
-      analysisInProgress: prop(false),
     },
     ctrl.redraw,
   );

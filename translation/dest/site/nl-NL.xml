@@ -338,7 +338,7 @@
   <string name="subject">Onderwerp</string>
   <string name="send">Verstuur</string>
   <string name="incrementInSeconds">Seconden extra per zet</string>
-  <string name="freeOnlineChess">Gratis online schaken</string>
+  <string name="playXiangqiOnline">Speel gratis online xiangqi (Chinees schaken)</string>
   <plurals name="nbRated">
     <item quantity="one">%s met rating</item>
     <item quantity="other">%s met rating</item>
@@ -425,7 +425,7 @@
   <string name="mustBeInTeam">Je moet in team %s zitten</string>
   <string name="youAreNotInTeam">Je zit niet in het team %s</string>
   <string name="backToGame">Terug naar partij</string>
-  <string name="siteDescription">Gratis online schaken. Schaak nu met een heldere vormgeving. Geen registratie nodig, geen advertenties, geen plug-ins vereist. Schaak tegen de computer, vrienden of willekeurige tegenstanders.</string>
+  <string name="playXiangqiOnlineDescription">Speel xiangqi tegen vrienden of de computer. Los Chinese schaakpuzzels op, bestudeer meesterpartijen en analyseer stellingen met Pikafish.</string>
   <string name="xJoinedTeamY">%1$s sloot zich bij team %2$s aan</string>
   <string name="xCreatedTeamY">%1$s heeft team %2$s opgericht</string>
   <string name="startedStreaming">is begonnen met streamen</string>

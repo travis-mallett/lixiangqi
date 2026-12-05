@@ -137,11 +137,11 @@ final class GatheringFormUi(helpers: Helpers):
       .option:
         form3.group(
           field,
-          frag("Prize payouts"),
+          trans.site.prizePayouts(),
           help = frag(
-            "Only if Lichess is responsible for the payout",
+            trans.site.prizePayoutHelp(),
             br,
-            "Amounts in USD: e.g. $500/$250/$100/$50/$25"
+            trans.site.prizePayoutAmounts()
           ).some,
           half = true
         )(form3.input(_))

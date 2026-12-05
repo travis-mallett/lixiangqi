@@ -18,12 +18,12 @@ object JsonChatLines extends TotalWrapper[JsonChatLines, JsArray]:
 
 private case class Speaker(
     username: UserName,
-    title: Option[chess.PlayerTitle],
+    title: Option[lila.core.AccountTitle],
     flair: Option[lila.core.id.Flair],
     enabled: Boolean,
     plan: Option[lila.core.user.Plan],
     marks: Option[lila.core.user.UserMarks]
 ):
-  def isBot = title.contains(chess.PlayerTitle.BOT)
+  def isBot = title.contains(lila.core.AccountTitle.BOT)
   def isTroll = marks.exists(_.troll) || marks.exists(_.alt)
   def isPatron = plan.exists(_.active)

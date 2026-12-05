@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="folderName">Nome da pasta</string>
+  <string name="distinctPollOptions">As opções da enquete devem ser diferentes.</string>
+  <string name="blockedConversation">Esta conversa está bloqueada.</string>
+  <string name="botMessagingUnavailable">Contas de bots não podem enviar nem receber mensagens.</string>
+  <string name="playerNotAcceptingMessages">%s não aceita novas mensagens.</string>
+  <string name="originalUnavailable">A mensagem original está indisponível.</string>
+  <string name="attachmentUnavailable">Anexo indisponível.</string>
+</resources>

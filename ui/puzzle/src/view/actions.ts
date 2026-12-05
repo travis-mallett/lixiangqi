@@ -1,6 +1,5 @@
-import { createAnalysisUrl } from 'xiangqi';
-
 import { licon, type LiconValue } from 'lib/licon';
+import { createAnalysisUrl } from 'lib/tree';
 import { bind, hl, icon, type VNode } from 'lib/view';
 
 import type PuzzleCtrl from '../ctrl';

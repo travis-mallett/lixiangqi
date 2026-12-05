@@ -373,7 +373,7 @@
   <string name="subject">Předmět</string>
   <string name="send">Odeslat</string>
   <string name="incrementInSeconds">Bonus za tah (v sekundách)</string>
-  <string name="freeOnlineChess">Šachy online zdarma</string>
+  <string name="playXiangqiOnline">Hrajte zdarma xiangqi (čínské šachy) online</string>
   <plurals name="nbRated">
     <item quantity="one">%s hodnocená</item>
     <item quantity="few">%s hodnocené</item>
@@ -486,7 +486,7 @@
   <string name="mustBeInTeam">Musíte být členem týmu %s</string>
   <string name="youAreNotInTeam">Nejste členem týmu %s</string>
   <string name="backToGame">Zpět do hry</string>
-  <string name="siteDescription">Šachy online zdarma. Hrajte šachy přímo ve Vašem prohlížeči, bez registrace, bez reklam, bez dalšího stahování. Hrajte proti počítači, kamarádům nebo náhodně vybraným soupeřům.</string>
+  <string name="playXiangqiOnlineDescription">Hrajte xiangqi s přáteli nebo proti počítači. Řešte úlohy z čínských šachů, studujte partie mistrů a analyzujte pozice s pomocí enginu Pikafish.</string>
   <string name="xJoinedTeamY">%1$s se přidal k týmu %2$s</string>
   <string name="xCreatedTeamY">%1$s založil tým %2$s</string>
   <string name="startedStreaming">začal streamovat</string>

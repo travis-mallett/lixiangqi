@@ -83,7 +83,7 @@ final class ActivityUi(helpers: Helpers)(
     entryTag(
       iconTag(Icon.ArcheryTarget),
       div(
-        trans.activity.solvedNbPuzzles.pluralSame(p.value.size),
+        trans.activity.solvedNbPuzzles.pluralSame(p.value.win),
         p.value.rp.filterNot(_.isEmpty || (u.perfs.dubiousPuzzle && ctx.isnt(u))).map(ratingProgFrag)
       ),
       scoreFrag(p.value)

@@ -84,7 +84,7 @@ const storageProxy: Record<string, { storageKey: string; validate: (val?: string
   },
   wsHost: {
     storageKey: 'socket.host',
-    validate: (val?: string) => val?.endsWith('.lixiangqi.org') ?? false,
+    validate: (val?: string) => val?.endsWith('.lixiangqi.com') ?? false,
   },
   logWindow: {
     storageKey: 'log.window',

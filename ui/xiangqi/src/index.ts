@@ -1,8 +1,6 @@
 export { requestXiangqi, XiangqiRequestError } from 'lib/game/xiangqiApi';
-export { createAnalysisUrl } from './analysisHandoff';
-export { AnalysisTreeView } from './analysisTreeView';
+export { createAnalysisUrl } from 'lib/tree';
 export { XIANGQI_START_FEN } from 'lib/game/xiangqi';
-export { analysisBoardArrows, type AnalysisBoardArrowState } from './analysisArrows';
 export {
   createMoveTree,
   addOrSelectChild,
@@ -19,11 +17,3 @@ export {
   xiangqiTransitionSound,
   type XiangqiMoveSound,
 } from './sound';
-
-export { AnalysisSuggestions } from './analysisSuggestions';
-export {
-  createAnalysisEngineView,
-  createAnalysisGauge,
-  createAnalysisSettings,
-  analysisSuggestionElements,
-} from './analysisEngineView';

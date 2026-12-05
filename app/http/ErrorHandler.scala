@@ -42,6 +42,7 @@ final class ErrorHandler(
       case 400 | 404 if canShowErrorPage(req) => mainC.handlerNotFound(msg.nonEmptyOption)(using req)
       case 400 | 404 => fuccess(NotFound(s"$statusCode - ${msg.nonEmptyOption | "Resource not found"}"))
       case 403 => lobbyC.handleStatus(Results.Forbidden)(using req)
+      case 413 => fuccess(Status(413)(play.api.libs.json.Json.obj("error" -> "fileTooLarge")))
       case _ if canShowErrorPage(req) => lobbyC.handleStatus(Results.BadRequest)(using req)
       case _ => fuccess(Results.BadRequest("Sorry, the request could not be processed"))
 

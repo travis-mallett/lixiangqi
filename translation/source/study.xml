@@ -105,7 +105,7 @@
   <string name="deleteChapter">Delete chapter</string>
   <string name="deleteThisChapter">Delete this chapter. There is no going back!</string>
   <string name="clearAllCommentsInThisChapter">Clear all comments, glyphs and drawn shapes in this chapter</string>
-  <string name="rightUnderTheBoard">Right under the board</string>
+  <string name="rightUnderTheBoard">Above the board</string>
   <string name="noPinnedComment">None</string>
   <string name="normalAnalysis">Normal analysis</string>
   <string name="hideNextMoves">Hide next moves</string>
@@ -207,7 +207,7 @@
   <string name="customPositionTitle">Custom position</string>
   <string name="customPositionText">Set up the board your way.&lt;br&gt;Suited to explore endgames.</string>
   <string name="loadExistingLichessGameTitle">Load an existing Lixiangqi game</string>
-  <string name="loadExistingLichessGameText">Paste a Lixiangqi game URL&lt;br&gt;(like lixiangqi.org/7fHIU0XI)&lt;br&gt;to load the game moves in the chapter.</string>
+  <string name="loadExistingLichessGameText">Paste a Lixiangqi game URL&lt;br&gt;(like lixiangqi.com/7fHIU0XI)&lt;br&gt;to load the game moves in the chapter.</string>
   <string name="fromFenStringTitle">From a FEN string</string>
   <string name="fromFenStringText">Paste a position in FEN format&lt;br&gt;&lt;i&gt;4k4/9/9/9/9/4P4/9/9/9/4K4 w - - 0 1&lt;/i&gt;&lt;br&gt;to start the chapter from a position.</string>
   <string name="fromPgnGameTitle">From a PGN game</string>
@@ -245,4 +245,48 @@
   <string name="keepOriginalPgnFile">Download untouched original file</string>
   <string name="previousPgnImportCompleted">The previous import completed. Any newer input shown here has not been submitted.</string>
   <string name="previousPgnImportUnconfirmed">The previous import failed or could not be confirmed. Your current input has been kept. Check the study's chapters before submitting again, especially if the connection was lost.</string>
+  <string name="addInlineTitle">Add in-line title</string>
+  <string name="editInlineTitle">Edit in-line title</string>
+  <string name="removeInlineTitle">Remove title</string>
+  <string name="inlineTitlePlaceholder">Short title shown inline in the move list…</string>
+  <string name="clearComment">Clear comment</string>
+  <string name="commentOnMove" comment="%s is a move notation or Initial position">Comment on %s</string>
+  <string name="initialPosition">Initial position</string>
+  <string name="lessonHint">Hint</string>
+  <string name="lessonWrongMoves">Wrong moves</string>
+  <string name="lessonPromptLabel">Prompt</string>
+  <string name="lessonIntroLabel">Introduction</string>
+  <string name="lessonPromptOnMove" comment="%s is a move notation">Prompt (%s)</string>
+  <string name="lessonFeedbackOnMove" comment="%s is a move notation">Feedback (%s)</string>
+  <string name="lessonWrongMoveOnMove" comment="%s is a move notation">Wrong move (%s)</string>
+  <string name="lessonAddWrongMove">Add wrong move</string>
+  <string name="lessonMakeCorrectMove">Make correct move</string>
+  <string name="lessonGuideTitle">Interactive lesson guide</string>
+  <string name="lessonGuideMainline">Main line: the correct sequence. Write prompts after opponent moves and feedback after player moves.</string>
+  <string name="lessonGuideVariations">Variations: specific wrong moves the player might try, each with its own explanation.</string>
+  <string name="lessonGuideHints">Hints &amp; Wrong moves: use Hint before the player's turn for an on-demand clue, and Wrong moves after a player's turn for any unlisted move.</string>
+  <string name="hasComment">Has comment</string>
+  <string name="hasHint">Has hint</string>
+  <string name="showHiddenVariations">Show hidden variations</string>
+  <string name="studySidebar">Chapters &amp; chat</string>
+  <string name="autoSaves">Auto-saves</string>
+  <string name="collapseSidebar">Collapse sidebar</string>
+  <string name="expandSidebar">Show chapters &amp; chat</string>
+  <string name="collapseAnalysis">Collapse analysis</string>
+  <string name="expandAnalysis">Computer analysis</string>
+  <string name="dragToResizeOrCollapse">Drag to resize (drag past edge to collapse)</string>
+  <string name="analyzeMainLine">Analyze Main Line</string>
+  <string name="analyzeAllVariations">Analyze All Variations</string>
+  <string name="analysisSettings">Analysis Settings</string>
+  <string name="evalGraphMainLine">Main line</string>
+  <string name="evalGraphAllVariants">All variants</string>
+  <string name="reanalyze">Re-analyze</string>
+  <string name="reanalyzeMainLine">Re-analyze main line</string>
+  <string name="reanalyzeCurrentLine">Re-analyze current line</string>
+  <string name="reanalyzeAll">Re-analyze all</string>
+  <string name="currentLine">Current line</string>
+  <string name="allVariations">All</string>
+  <string name="variationNumber" comment="%s is a variation number">Variation %s</string>
+  <string name="clickToJump">Click to jump</string>
+  <string name="currentMove">Current move</string>
 </resources>

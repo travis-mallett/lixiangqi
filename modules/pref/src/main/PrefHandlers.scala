@@ -6,7 +6,9 @@ import lila.core.ublog.QualityFilter as BlogQualityFilter
 import lila.db.BSON
 import lila.db.dsl.{ *, given }
 
-private object PrefHandlers:
+private[lila] object PrefHandlers:
+
+  given BSONDocumentHandler[VariantAppearance] = Macros.handler
 
   given BSONDocumentHandler[Appearance.BoardSettings] = new BSON[Appearance.BoardSettings]:
 
@@ -68,7 +70,10 @@ private object PrefHandlers:
         soundSet = key(r, "soundSet", d.soundSet, SoundSets.contains),
         musicSet = key(r, "musicSet", d.musicSet, MusicSets.contains),
         board = r.getD("board", d.board),
-        selectMatchingPieces = r.getD("selectMatchingPieces", d.selectMatchingPieces)
+        selectMatchingPieces = r.getD("selectMatchingPieces", d.selectMatchingPieces),
+        variants = r
+          .getD[Map[String, VariantAppearance]]("variants", Map.empty)
+          .filter((key, value) => VariantAppearance.valid(key, value))
       )
 
     def writes(w: BSON.Writer, o: Appearance) =
@@ -79,6 +84,7 @@ private object PrefHandlers:
         "boardTheme" -> o.boardTheme,
         "pieceSet" -> o.pieceSet,
         "selectMatchingPieces" -> o.selectMatchingPieces,
+        "variants" -> o.variants,
         "soundSet" -> o.soundSet,
         "musicSet" -> o.musicSet,
         "board" -> o.board

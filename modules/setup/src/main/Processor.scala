@@ -48,7 +48,9 @@ final private[setup] class Processor(
       sri: lila.core.socket.Sri,
       sid: Option[String],
       blocking: lila.core.pool.Blocking,
-      trafficAttempt: Option[String] = None
+      trafficAttempt: Option[String] = None,
+      rankTrack: Option[lila.core.rank.RankTrackId] = None,
+      requestId: Option[String] = None
   )(using me: Option[UserWithPerfs]): Fu[Processor.HookResult] =
     import Processor.HookResult.*
     config.hook(sri, me, sid, blocking) match
@@ -56,8 +58,10 @@ final private[setup] class Processor(
         fuccess:
           Bus.pub(
             SetupBus.AddHook(
-              hook.copy(traffic =
-                trafficAttempt
+              hook.copy(
+                rankTrack = rankTrack,
+                requestId = requestId,
+                traffic = trafficAttempt
                   .filter(lila.core.traffic.TrafficEvent.validAttempt)
                   .map(lila.core.traffic.TrafficSearch(_, nowInstant))
               )

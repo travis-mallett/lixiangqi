@@ -329,7 +329,6 @@ for analysis, or put the LAN site behind trusted HTTPS.
     Add-Content $applicationConf @'
 
 # Lixiangqi local overrides
-net.site.name = "lixiangqi.org"
 net.ratelimit = false
 '@
   }
@@ -441,7 +440,9 @@ if (-not (Test-Port 27017)) {
 }
 
 Write-Step 'Ensuring preview MongoDB supports analytics transactions'
-& $mongosh --quiet 'mongodb://127.0.0.1:27017/admin?directConnection=true' --eval 'try { rs.status(); } catch (e) { if (e.codeName === "NotYetInitialized") { rs.initiate({_id:"lixiangqi-preview", members:[{_id:0,host:"127.0.0.1:27017"}]}); } else { throw e; } } for(let n=0;n<60&&!db.hello().isWritablePrimary;n++) sleep(500); if(!db.hello().setName||!db.hello().isWritablePrimary) throw new Error("Restart the project-owned MongoDB with --replSet lixiangqi-preview before starting preview.");'
+$replicaInitScript = Join-Path $logsDir 'init-preview-replica.js'
+Set-Content -Path $replicaInitScript -Encoding Ascii -Value 'try { rs.status(); } catch (e) { if (e.codeName === "NotYetInitialized") { rs.initiate({_id:"lixiangqi-preview", members:[{_id:0,host:"127.0.0.1:27017"}]}); } else { throw e; } } for(let n=0;n<60&&!db.hello().isWritablePrimary;n++) sleep(500); if(!db.hello().setName||!db.hello().isWritablePrimary) throw new Error("Restart the project-owned MongoDB with --replSet lixiangqi-preview before starting preview.");'
+& $mongosh --quiet 'mongodb://127.0.0.1:27017/admin?directConnection=true' --file $replicaInitScript
 if ($LASTEXITCODE) { throw 'Preview MongoDB replica-set initialization failed. Existing data has not been modified by a migration.' }
 & $mongosh --quiet 'mongodb://127.0.0.1:27017/lixiangqi_traffic_preview' (Join-Path $projectRoot 'tools\data_migration\20260924_traffic_stats_v1.js')
 if ($LASTEXITCODE) { throw 'Traffic Stats schema migration failed.' }
@@ -521,6 +522,16 @@ Write-Step 'Ensuring the restored preview uses the native study and analysis sch
 if ($LASTEXITCODE) { throw 'Native study reset failed; original backup is retained and preview writers remain stopped.' }
 & $python -m tools.data_migration.20260929_native_analysis_moves_v1 --uri 'mongodb://127.0.0.1:27017/lixiangqi_preview' --backup (Join-Path $nativeBackupRoot 'analysis') --java $java --classpath $previewClasspath --catalog (Join-Path $dataDir 'xiangqi-games.sqlite3') --writers-stopped
 if ($LASTEXITCODE) { throw 'Native analysis migration failed; original backup is retained and preview writers remain stopped.' }
+Write-Step 'Replaying catalogue-variant statistics from the verified preview originals'
+& $java -cp $previewClasspath lila.app.mashup.VariantProductMigration preview 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
+if ($LASTEXITCODE) { throw 'Variant product preview failed; original backup is retained and writers remain stopped.' }
+& $java -cp $previewClasspath lila.app.mashup.VariantProductMigration apply 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
+if ($LASTEXITCODE) { throw 'Variant product migration failed; original backup is retained and writers remain stopped.' }
+Write-Step 'Replaying split puzzle ratings and win-rate statistics from the verified preview originals'
+& $java -cp $previewClasspath lila.puzzle.PuzzleStatsMigration preview 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
+if ($LASTEXITCODE) { throw 'Puzzle stats preview failed; original backup is retained and writers remain stopped.' }
+& $java -cp $previewClasspath lila.puzzle.PuzzleStatsMigration apply 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
+if ($LASTEXITCODE) { throw 'Puzzle stats migration failed; original backup is retained and writers remain stopped.' }
 & $python -m tools.environment_data.preview_account --java $java --classpath $previewClasspath --backup-dir (Join-Path $dataDir 'preview-account-backups')
 if ($LASTEXITCODE) { throw 'Preview test account provisioning failed.' }
 

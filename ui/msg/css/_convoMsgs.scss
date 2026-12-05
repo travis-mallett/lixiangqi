@@ -57,7 +57,7 @@
     background: $c-bg-zebra;
   }
 
-  img {
+  t img {
     max-width: 100%;
     max-height: 40vh;
     border-radius: 10px;
@@ -114,8 +114,14 @@
   background: var(--msg-incoming);
   color: $c-font-clear;
   min-width: 76px;
+  max-width: 100%;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+
+  .user-link {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 
   .mine > .msg-bubble-wrap > & {
     background: $msg-outgoing;
@@ -125,7 +131,7 @@
       color: rgb(255 255 255 / 0.8);
     }
 
-    a:not(.msg-link-card) {
+    a:not(.msg-link-card, .msg-file) {
       color: inherit;
       text-decoration: underline;
     }
@@ -194,6 +200,10 @@
   color: $c-font;
   background: color-mix(in oklab, $c-bg-box 60%, transparent);
   font-size: 0.86em;
+
+  strong {
+    overflow-wrap: anywhere;
+  }
 
   span {
     display: -webkit-box;

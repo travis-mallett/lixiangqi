@@ -265,7 +265,7 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
       coll:
         _.find(
           $doc("studyId".$in(studyIds)),
-          $doc("studyId" -> true, "_id" -> true, "name" -> true).some
+          $doc("studyId" -> true, "_id" -> true, "name" -> true, "rootFen" -> "$root._.f").some
         )
           .sort($sortOrder)
           .cursor[Bdoc]()
@@ -282,7 +282,7 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
 
   def idNames(studyId: StudyId): Fu[List[Chapter.IdName]] =
     coll:
-      _.find($studyId(studyId), $doc("_id" -> true, "name" -> true).some)
+      _.find($studyId(studyId), $doc("_id" -> true, "name" -> true, "rootFen" -> "$root._.f").some)
         .sort($sortOrder)
         .cursor[Chapter.IdName]()
         .list(Study.maxChapters.value)
@@ -343,10 +343,16 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
     coll(_.countSel($studyId(studyId)))
 
   def insert(s: Chapter): Funit =
-    coll(_.insert.one(s.updateDenorm)).void >> studyRepo.indexChapters(s.studyId)
+    if !supports(s) then fufail(StudyValidationException("This variant does not support studies"))
+    else coll(_.insert.one(s.updateDenorm)).void >> studyRepo.indexChapters(s.studyId)
 
   def update(c: Chapter): Funit =
-    coll(_.update.one($id(c.id), c.updateDenorm)).void >> studyRepo.indexChapters(c.studyId)
+    if !supports(c) then fufail(StudyValidationException("This variant does not support studies"))
+    else coll(_.update.one($id(c.id), c.updateDenorm)).void >> studyRepo.indexChapters(c.studyId)
+
+  private def supports(c: Chapter): Boolean = lila.xiangqi.GameVariant
+    .fromKey(c.root.state.variant)
+    .exists(lila.xiangqi.VariantPolicy.study)
 
   def delete(id: StudyChapterId): Funit =
     studyIdOf(id).flatMap: studyId =>
@@ -355,6 +361,93 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
 
   def $studyId(id: StudyId) = $doc("studyId" -> id)
 
+  private[study] def ensureSchemaValidator(): Funit =
+    coll: c =>
+      val cmd = $doc(
+        "collMod" -> c.name,
+        "validator" -> ChapterRepo.schemaValidator,
+        "validationLevel" -> "strict",
+        "validationAction" -> "error"
+      )
+      c.create().recover { case _ => () } >>
+        c.db.runCommand(cmd, c.db.failoverStrategy).one[Bdoc](reactivemongo.api.ReadPreference.primary).void
+
 object ChapterRepo:
   // Broadcast studies can contain more chapters than the regular study editor.
   private[study] val maxChaptersToLoad = 256
+
+  private[study] val schemaValidator: Bdoc =
+    val square = "[a-i](?:10|[1-9])"
+    val move = square + square
+    val role = "(?:advisor|elephant|horse|chariot|cannon|soldier)"
+    val branchId = move + s"(?:~(?:[KABRNCPkabrncp]|$role(?:~$role)?|~$role))?"
+    val forbiddenLegacy = $doc(
+      "anyOf" -> List("s", "c", "crazy", "variant").map(field => $doc("required" -> List(field)))
+    )
+    def nodeProps = $doc(
+      "p" -> $doc("bsonType" -> "int", "minimum" -> 0),
+      "f" -> $doc("bsonType" -> "string"),
+      "u" -> $doc("bsonType" -> "string", "pattern" -> s"^$move$$"),
+      "reveal" -> $doc("bsonType" -> "string"),
+      "captureReveal" -> $doc("bsonType" -> "string"),
+      "notation" -> $doc("bsonType" -> "string"),
+      "chineseNotation" -> $doc("bsonType" -> "string"),
+      "o" -> $doc(
+        "bsonType" -> "array",
+        "items" -> $doc("bsonType" -> "string", "pattern" -> s"^$branchId$$")
+      )
+    )
+    val rootNode = $doc(
+      "bsonType" -> "object",
+      "required" -> List("p", "f", "o", "ruleset"),
+      "properties" -> nodeProps,
+      "not" -> forbiddenLegacy
+    )
+    val branchNode = $doc(
+      "bsonType" -> "object",
+      "required" -> List("p", "f", "o", "u", "notation", "chineseNotation"),
+      "properties" -> nodeProps,
+      "not" -> forbiddenLegacy
+    )
+    $doc(
+      "$jsonSchema" -> $doc(
+        "bsonType" -> "object",
+        "required" -> List("_id", "studyId", "root", "setup"),
+        "properties" -> $doc(
+          "_id" -> $doc("bsonType" -> "string"),
+          "studyId" -> $doc("bsonType" -> "string"),
+          "setup" -> $doc(
+            "bsonType" -> "object",
+            "required" -> List("orientation"),
+            "properties" -> $doc("orientation" -> $doc("enum" -> List("red", "black"))),
+            "not" -> $doc("required" -> List("variant"))
+          ),
+          "relay" -> $doc(
+            "bsonType" -> "object",
+            "properties" -> $doc(
+              "playerIds" -> $doc(
+                "bsonType" -> "array",
+                "minItems" -> 2,
+                "maxItems" -> 2,
+                "items" -> $doc(
+                  "anyOf" -> List(
+                    $doc("bsonType" -> "null"),
+                    $doc("bsonType" -> "string", "pattern" -> "^[a-z][a-z0-9-]{1,15}:[A-Za-z0-9._-]{1,80}$")
+                  )
+                )
+              )
+            ),
+            "not" -> $doc("required" -> List("fideIds"))
+          ),
+          "root" -> $doc(
+            "bsonType" -> "object",
+            "required" -> List("_"),
+            "patternProperties" -> $doc(
+              "^_$" -> rootNode,
+              s"^$branchId(?:/$branchId)*$$" -> branchNode
+            ),
+            "additionalProperties" -> false
+          )
+        )
+      )
+    )

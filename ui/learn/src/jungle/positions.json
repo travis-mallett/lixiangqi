@@ -1,0 +1,2535 @@
+{
+  "start": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/6R/E1W1P2/1C3D1/T5L b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    }
+  ],
+  "dens": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    }
+  ],
+  "trapsMap": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    }
+  ],
+  "corridors": [
+    {
+      "fen": "7/e6/7/7/7/7/C2W2D/7/7 w jungle - 0 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3", "d3c3", "d3d2", "d3d4", "d3e3", "g3f3", "g3g2", "g3g4"]
+    },
+    {
+      "fen": "7/e6/7/7/7/3W3/C5D/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "walk": [
+    {
+      "fen": "7/e6/7/7/7/7/2C4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3d3"]
+    },
+    {
+      "fen": "7/e6/7/7/7/7/1C5/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "ranks": [
+    {
+      "fen": "7/7/r6/7/7/7/dWp4/7/7 w jungle - 0 1",
+      "legalMoves": ["b3a3", "b3b2"]
+    },
+    {
+      "fen": "7/7/r6/7/7/7/W1p4/7/7 b jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "c3b3", "c3c2", "c3d3"]
+    }
+  ],
+  "equals": [
+    {
+      "fen": "7/7/6e/7/7/c6/C6/7/7 w jungle - 0 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3"]
+    },
+    {
+      "fen": "7/7/6e/7/7/C6/7/7/7 b jungle - 0 1",
+      "legalMoves": ["g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "ratElephant": [
+    {
+      "fen": "7/7/7/7/7/e5r/R5E/7/7 w jungle - 0 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3", "g3f3", "g3g2"]
+    },
+    {
+      "fen": "7/7/7/7/7/R5r/6E/7/7 b jungle - 0 1",
+      "legalMoves": ["g4f4", "g4g3", "g4g5"]
+    }
+  ],
+  "swim": [
+    {
+      "fen": "7/7/6e/7/C6/R6/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a4a3", "a4b4", "a5a6"]
+    },
+    {
+      "fen": "7/7/6e/7/C6/1R5/7/7/7 b jungle - 1 1",
+      "legalMoves": ["g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "shoreIn": [
+    {
+      "fen": "7/7/6e/7/7/Rr5/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a4a3", "a4a5"]
+    },
+    {
+      "fen": "7/7/6e/7/R6/1r5/7/7/7 b jungle - 1 1",
+      "legalMoves": ["b4a4", "b4b3", "b4b5", "b4c4", "g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "shoreOut": [
+    {
+      "fen": "7/7/6e/7/7/rR5/7/7/7 w jungle - 0 1",
+      "legalMoves": ["b4b3", "b4b5", "b4c4"]
+    },
+    {
+      "fen": "7/7/6e/7/7/r6/1R5/7/7 b jungle - 1 1",
+      "legalMoves": ["a4a3", "a4a5", "a4b4", "g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "waterCapture": [
+    {
+      "fen": "7/7/6e/7/7/1Rr4/7/7/7 w jungle - 0 1",
+      "legalMoves": ["b4a4", "b4b3", "b4b5", "b4c4"]
+    },
+    {
+      "fen": "7/7/6e/7/7/2R4/7/7/7 b jungle - 0 1",
+      "legalMoves": ["g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "friendlyBlock": [
+    {
+      "fen": "7/e6/7/7/7/LR5/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a4a3", "a4a5", "b4b3", "b4b5", "b4c4"]
+    },
+    {
+      "fen": "7/e6/7/7/1R5/L6/7/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "clearJump": [
+    {
+      "fen": "7/e6/7/7/1R5/L6/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a4a3", "a4a5", "a4d4", "b5a5", "b5b4", "b5b6", "b5c5"]
+    },
+    {
+      "fen": "7/e6/7/7/1R5/3L3/7/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "enemyBlock": [
+    {
+      "fen": "7/e6/7/7/7/Lr5/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a4a3", "a4a5"]
+    }
+  ],
+  "twoAxes": [
+    {
+      "fen": "7/e6/7/7/6t/7/2L4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3c7", "c3d3"]
+    },
+    {
+      "fen": "7/e6/2L4/7/6t/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8", "g5d5", "g5g4", "g5g6"]
+    },
+    {
+      "fen": "7/e6/2L4/7/3t3/7/7/7/7 w jungle - 2 2",
+      "legalMoves": ["c7b7", "c7c3", "c7c8", "c7d7"]
+    }
+  ],
+  "landingEmpty": [
+    {
+      "fen": "7/e6/7/7/7/7/2T4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3c7", "c3d3"]
+    },
+    {
+      "fen": "7/e6/2T4/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "landingFriend": [
+    {
+      "fen": "7/e6/2D4/7/7/7/2T4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3d3", "c7b7", "c7c8", "c7d7"]
+    },
+    {
+      "fen": "7/e6/1D5/7/7/7/2T4/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "landingPrey": [
+    {
+      "fen": "7/e6/2d4/7/7/7/2T4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3c7", "c3d3"]
+    },
+    {
+      "fen": "7/e6/2T4/7/7/7/7/7/7 b jungle - 0 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "landingStrong": [
+    {
+      "fen": "7/e6/2l4/7/7/7/2T4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3d3"]
+    },
+    {
+      "fen": "7/e6/2l4/7/7/7/1T5/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8", "c7b7", "c7c3", "c7c8", "c7d7"]
+    }
+  ],
+  "weakenedTarget": [
+    {
+      "fen": "7/7/r6/7/7/7/2l4/2D4/2e4 w jungle - 0 1",
+      "legalMoves": ["c2b2", "c2c1", "c2d2"]
+    },
+    {
+      "fen": "7/7/r6/7/7/7/2l4/7/2D4 b jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "c3b3", "c3c2", "c3c7", "c3d3"]
+    }
+  ],
+  "trappedRat": [
+    {
+      "fen": "7/7/d6/7/7/7/7/2E4/2r4 w jungle - 0 1",
+      "legalMoves": ["c2b2", "c2c1", "c2c3", "c2d2"]
+    },
+    {
+      "fen": "7/7/d6/7/7/7/7/7/2E4 b jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7"]
+    }
+  ],
+  "trappedAttacker": [
+    {
+      "fen": "7/7/R6/7/7/7/3C3/3e3/7 b jungle - 0 1",
+      "legalMoves": ["d2c2", "d2d1", "d2e2"]
+    },
+    {
+      "fen": "7/7/R6/7/7/7/3C3/4e2/7 w jungle - 1 2",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "d3c3", "d3d2", "d3d4", "d3e3"]
+    },
+    {
+      "fen": "7/7/R6/7/7/7/4C2/4e2/7 b jungle - 2 2",
+      "legalMoves": ["e2d2", "e2e1", "e2e3", "e2f2"]
+    },
+    {
+      "fen": "7/7/R6/7/7/7/4e2/7/7 w jungle - 0 3",
+      "legalMoves": ["a7a6", "a7a8", "a7b7"]
+    }
+  ],
+  "ownTrap": [
+    {
+      "fen": "7/7/r6/7/7/7/7/2c4/2D4 w jungle - 0 1",
+      "legalMoves": ["c1b1", "c1c2"]
+    },
+    {
+      "fen": "7/7/r6/7/7/7/7/2D4/7 b jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7"]
+    }
+  ],
+  "denEntry": [
+    {
+      "fen": "7/3C3/3r3/7/7/7/7/7/7 w jungle - 99 1",
+      "legalMoves": ["d8c8", "d8d9", "d8e8"]
+    },
+    {
+      "fen": "3C3/7/3r3/7/7/7/7/7/7 b jungle - 100 1",
+      "legalMoves": []
+    }
+  ],
+  "elimination": [
+    {
+      "fen": "7/7/7/7/7/e6/R6/7/7 w jungle - 0 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3"]
+    },
+    {
+      "fen": "7/7/7/7/7/R6/7/7/7 b jungle - 0 1",
+      "legalMoves": []
+    }
+  ],
+  "immobile": [
+    {
+      "fen": "7/7/7/7/7/7/7/WT5/d6 w jungle - 0 1",
+      "legalMoves": ["a2a1", "a2a3", "b2b1", "b2b3", "b2c2"]
+    },
+    {
+      "fen": "7/7/7/7/7/7/7/W6/dT5 b jungle - 1 1",
+      "legalMoves": []
+    }
+  ],
+  "mobileDog": [
+    {
+      "fen": "7/7/7/7/7/7/7/W6/dC5 b jungle - 0 1",
+      "legalMoves": ["a1b1"]
+    },
+    {
+      "fen": "7/7/7/7/7/7/7/W6/1d5 w jungle - 0 2",
+      "legalMoves": ["a2a1", "a2a3", "a2b2"]
+    }
+  ],
+  "quiet": [
+    {
+      "fen": "7/7/e6/7/7/7/R6/7/7 w jungle - 99 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3"]
+    },
+    {
+      "fen": "7/7/e6/7/7/7/7/R6/7 b jungle - 100 1",
+      "legalMoves": []
+    }
+  ],
+  "repeat": [
+    {
+      "fen": "7/7/6e/7/7/7/R6/7/7 w jungle - 0 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3"]
+    },
+    {
+      "fen": "7/7/6e/7/7/7/7/R6/7 b jungle - 1 1",
+      "legalMoves": ["g7f7", "g7g6", "g7g8"]
+    },
+    {
+      "fen": "7/6e/7/7/7/7/7/R6/7 w jungle - 2 2",
+      "legalMoves": ["a2a1", "a2a3", "a2b2"]
+    },
+    {
+      "fen": "7/6e/7/7/7/7/R6/7/7 b jungle - 3 2",
+      "legalMoves": ["g8f8", "g8g7", "g8g9"]
+    },
+    {
+      "fen": "7/7/6e/7/7/7/R6/7/7 w jungle - 4 3",
+      "legalMoves": ["a3a2", "a3a4", "a3b3"]
+    },
+    {
+      "fen": "7/7/6e/7/7/7/7/R6/7 b jungle - 5 3",
+      "legalMoves": ["g7f7", "g7g6", "g7g8"]
+    },
+    {
+      "fen": "7/6e/7/7/7/7/7/R6/7 w jungle - 6 4",
+      "legalMoves": ["a2a1", "a2a3", "a2b2"]
+    },
+    {
+      "fen": "7/6e/7/7/7/7/R6/7/7 b jungle - 7 4",
+      "legalMoves": ["g8f8", "g8g7", "g8g9"]
+    },
+    {
+      "fen": "7/7/6e/7/7/7/R6/7/7 w jungle - 8 5",
+      "legalMoves": []
+    }
+  ],
+  "coordinates": [
+    {
+      "fen": "7/e6/7/7/7/7/2T4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3c7", "c3d3"]
+    },
+    {
+      "fen": "7/e6/2T4/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "humanReplay": [
+    {
+      "fen": "7/1d2wc1/2p2tL/7/5R1/1r1e3/1TE1P2/2W2D1/1l5 b jungle - 1 24",
+      "legalMoves": [
+        "b1a1",
+        "b1b2",
+        "b1c1",
+        "b4a4",
+        "b4b5",
+        "b4c4",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "d4d3",
+        "d4d5",
+        "e8d8",
+        "e8e7",
+        "e8e9",
+        "f7e7",
+        "f8f9",
+        "f8g8"
+      ]
+    },
+    {
+      "fen": "7/1d2wc1/2p2tL/7/5R1/1r1e3/1TE1P2/1lW2D1/7 w jungle - 2 25",
+      "legalMoves": [
+        "b3a3",
+        "c2c1",
+        "c2d2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "f5e5",
+        "f5f4",
+        "f5f6",
+        "f5g5",
+        "g7f7",
+        "g7g6",
+        "g7g8"
+      ]
+    },
+    {
+      "fen": "7/1d2wc1/2p2L1/7/5R1/1r1e3/1TE1P2/1lW2D1/7 b jungle - 0 25",
+      "legalMoves": [
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "b4a4",
+        "b4b5",
+        "b4c4",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "d4d3",
+        "d4d5",
+        "e8d8",
+        "e8e7",
+        "e8e9",
+        "f8f9",
+        "f8g8"
+      ]
+    }
+  ],
+  "agreement": [
+    {
+      "fen": "5w1/1dp1L2/7/7/4R2/1r5/1TEeP2/1lW2D1/7 w jungle - 5 29",
+      "legalMoves": [
+        "b3a3",
+        "c2c1",
+        "c2d2",
+        "c3d3",
+        "e3e2",
+        "e3f3",
+        "e5d5",
+        "e5e4",
+        "e5e6",
+        "e5f5",
+        "e8d8",
+        "e8e7",
+        "e8e9",
+        "e8f8",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2"
+      ]
+    },
+    {
+      "fen": "5w1/1dp2L1/7/7/4R2/1r5/1TEeP2/1lW2D1/7 b jungle - 6 29",
+      "legalMoves": [
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "b4a4",
+        "b4b5",
+        "b4c4",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "c8c7",
+        "c8c9",
+        "c8d8",
+        "d3c3",
+        "d3d2",
+        "d3d4",
+        "d3e3",
+        "f9e9",
+        "f9g9"
+      ]
+    }
+  ],
+  "final": [
+    {
+      "fen": "7/7/7/7/7/w6/D5E/3c3/7 b jungle - 1 1",
+      "legalMoves": ["a4a3", "a4a5", "d2c2", "d2d1", "d2d3", "d2e2"]
+    },
+    {
+      "fen": "7/7/7/7/7/w6/D5E/7/3c3 w jungle - 2 2",
+      "legalMoves": []
+    }
+  ],
+  "oneStep": [
+    {
+      "fen": "2C4/2p4/7/7/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["c9b9", "c9d9"]
+    },
+    {
+      "fen": "3C3/2p4/7/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": []
+    }
+  ],
+  "openApproach": [
+    {
+      "fen": "1C5/1p5/7/7/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["b9a9", "b9c9"]
+    },
+    {
+      "fen": "2C4/1p5/7/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["b8a8", "b8b7", "b8b9", "b8c8"]
+    },
+    {
+      "fen": "2C4/2p4/7/7/7/7/7/7/7 w jungle - 2 2",
+      "legalMoves": ["c9b9", "c9d9"]
+    },
+    {
+      "fen": "3C3/2p4/7/7/7/7/7/7/7 b jungle - 3 2",
+      "legalMoves": []
+    }
+  ],
+  "takeInvader": [
+    {
+      "fen": "2C4/2p4/7/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "c8d8"]
+    },
+    {
+      "fen": "2p4/7/7/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": []
+    }
+  ],
+  "counterReply": [
+    {
+      "fen": "2C4/1p5/7/7/7/7/7/3r3/7 b jungle - 1 1",
+      "legalMoves": ["b8a8", "b8b7", "b8b9", "b8c8", "d2c2", "d2d1", "d2d3", "d2e2"]
+    },
+    {
+      "fen": "2C4/1p5/7/7/7/7/7/7/3r3 w jungle - 2 2",
+      "legalMoves": []
+    }
+  ],
+  "occupiedEntrance": [
+    {
+      "fen": "7/3w3/3L3/7/7/7/6r/7/7 w jungle - 0 1",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "7/3L3/7/7/7/7/6r/7/7 b jungle - 0 1",
+      "legalMoves": ["g3f3", "g3g2", "g3g4"]
+    },
+    {
+      "fen": "7/3L3/7/7/7/6r/7/7/7 w jungle - 1 2",
+      "legalMoves": ["d8c8", "d8d7", "d8d9", "d8e8"]
+    },
+    {
+      "fen": "3L3/7/7/7/7/6r/7/7/7 b jungle - 2 2",
+      "legalMoves": []
+    }
+  ],
+  "retakeEntrance": [
+    {
+      "fen": "7/3Lc2/7/7/7/7/6r/7/7 b jungle - 0 1",
+      "legalMoves": ["e8d8", "e8e7", "e8e9", "e8f8", "g3f3", "g3g2", "g3g4"]
+    },
+    {
+      "fen": "7/3c3/7/7/7/7/6r/7/7 w jungle - 0 2",
+      "legalMoves": []
+    }
+  ],
+  "tournament": [
+    {
+      "fen": "7/1d1wL2/2p1e2/7/1r3R1/l6/1T2P2/1CW2D1/7 w jungle - 1 26",
+      "legalMoves": [
+        "b2a2",
+        "b2b1",
+        "b3a3",
+        "b3c3",
+        "c2c1",
+        "c2c3",
+        "c2d2",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "e8d8",
+        "e8e9",
+        "e8f8",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "f5e5",
+        "f5f4",
+        "f5f6",
+        "f5g5"
+      ]
+    }
+  ],
+  "takeGuard": [
+    {
+      "fen": "7/1Lw4/7/7/7/7/6r/7/7 w jungle - 0 1",
+      "legalMoves": ["b8a8", "b8b7", "b8b9", "b8c8"]
+    },
+    {
+      "fen": "7/2L4/7/7/7/7/6r/7/7 b jungle - 0 1",
+      "legalMoves": ["g3f3", "g3g2", "g3g4"]
+    }
+  ],
+  "sharedGuard": [
+    {
+      "fen": "1C5/2p4/3D3/7/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["b9a9", "b9b8", "b9c9", "d7c7", "d7d6", "d7d8", "d7e7"]
+    }
+  ],
+  "delayEntry": [
+    {
+      "fen": "2C4/2p4/3D3/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "c8d8"]
+    },
+    {
+      "fen": "2p4/7/3D3/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "2p4/3D3/7/7/7/7/7/7/7 b jungle - 1 2",
+      "legalMoves": ["c9b9", "c9c8"]
+    },
+    {
+      "fen": "7/2pD3/7/7/7/7/7/7/7 w jungle - 2 3",
+      "legalMoves": ["d8d7", "d8d9", "d8e8"]
+    },
+    {
+      "fen": "3D3/2p4/7/7/7/7/7/7/7 b jungle - 3 3",
+      "legalMoves": []
+    }
+  ],
+  "twoGuards": [
+    {
+      "fen": "1C5/2p1c2/3D3/7/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["b9a9", "b9b8", "b9c9", "d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "2C4/2p1c2/3D3/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "c8d8", "e8d8", "e8e7", "e8e9", "e8f8"]
+    },
+    {
+      "fen": "2p4/4c2/3D3/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "2p4/3Dc2/7/7/7/7/7/7/7 b jungle - 1 2",
+      "legalMoves": ["c9b9", "c9c8", "e8d8", "e8e7", "e8e9", "e8f8"]
+    },
+    {
+      "fen": "2p4/3c3/7/7/7/7/7/7/7 w jungle - 0 3",
+      "legalMoves": []
+    }
+  ],
+  "botFinish": [
+    {
+      "fen": "1d3L1/2T1l2/3Rt2/7/7/7/7/3W3/4D2 w jungle - 3 75",
+      "legalMoves": [
+        "c8b8",
+        "c8c7",
+        "c8c9",
+        "c8d8",
+        "d2c2",
+        "d2d3",
+        "d2e2",
+        "d7c7",
+        "d7d6",
+        "d7d8",
+        "e1e2",
+        "e1f1",
+        "f9e9",
+        "f9f8",
+        "f9g9"
+      ]
+    },
+    {
+      "fen": "1d3L1/2TRl2/4t2/7/7/7/7/3W3/4D2 b jungle - 4 75",
+      "legalMoves": ["b9a9", "b9b8", "b9c9", "e7d7", "e7e3", "e7f7", "e8d8", "e8e9", "e8f8"]
+    },
+    {
+      "fen": "1d3L1/2Tl3/4t2/7/7/7/7/3W3/4D2 w jungle - 0 76",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "d2c2", "d2d3", "d2e2", "e1e2", "e1f1", "f9e9", "f9f8", "f9g9"]
+    },
+    {
+      "fen": "1d2L2/2Tl3/4t2/7/7/7/7/3W3/4D2 b jungle - 1 76",
+      "legalMoves": ["b9a9", "b9b8", "b9c9", "d8c8", "d8d7", "d8e8", "e7d7", "e7e3", "e7e8", "e7f7"]
+    },
+    {
+      "fen": "1d2L2/2l4/4t2/7/7/7/7/3W3/4D2 w jungle - 0 77",
+      "legalMoves": ["d2c2", "d2d3", "d2e2", "e1e2", "e1f1", "e9d9", "e9e8", "e9f9"]
+    },
+    {
+      "fen": "1d1L3/2l4/4t2/7/7/7/7/3W3/4D2 b jungle - 1 77",
+      "legalMoves": []
+    }
+  ],
+  "riverGain": [
+    {
+      "fen": "7/7/ep5/1R5/7/7/1T5/7/7 w jungle - 0 1",
+      "legalMoves": ["b3a3", "b3b2", "b3c3", "b6a6", "b6b5", "b6c6"]
+    },
+    {
+      "fen": "7/7/ep5/R6/7/7/1T5/7/7 b jungle - 1 1",
+      "legalMoves": ["a7a8", "b7b8", "b7c7"]
+    },
+    {
+      "fen": "7/e6/1p5/R6/7/7/1T5/7/7 w jungle - 2 2",
+      "legalMoves": ["a6a5", "a6a7", "a6b6", "b3a3", "b3b2", "b3b7", "b3c3"]
+    },
+    {
+      "fen": "7/e6/1T5/R6/7/7/7/7/7 b jungle - 0 2",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "riverTrade": [
+    {
+      "fen": "7/7/ep5/R6/c6/7/1T5/7/7 b jungle - 1 1",
+      "legalMoves": ["a5a4", "a5a6", "a7a8", "b7b8", "b7c7"]
+    },
+    {
+      "fen": "7/7/ep5/c6/7/7/1T5/7/7 w jungle - 0 2",
+      "legalMoves": ["b3a3", "b3b2", "b3b7", "b3c3"]
+    },
+    {
+      "fen": "7/7/eT5/c6/7/7/7/7/7 b jungle - 0 2",
+      "legalMoves": ["a6a5", "a7a8", "a7b7"]
+    },
+    {
+      "fen": "7/7/1e5/c6/7/7/7/7/7 w jungle - 0 3",
+      "legalMoves": []
+    }
+  ],
+  "riverPractice": [
+    {
+      "fen": "7/7/4e2/3L1Rp/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["d6a6", "d6d5", "d6d7", "f6e6", "f6f5", "f6f7"]
+    },
+    {
+      "fen": "7/7/4eR1/3L2p/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["e7d7", "e7e8", "g6g5", "g6g7"]
+    }
+  ],
+  "forkGain": [
+    {
+      "fen": "7/7/2c1d2/3W3/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["d6d5", "d6d7"]
+    },
+    {
+      "fen": "7/7/2cWd2/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["c7b7", "c7c8", "e7e8", "e7f7"]
+    }
+  ],
+  "forkTaken": [
+    {
+      "fen": "7/3p3/2cWd2/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["c7b7", "c7c8", "d8c8", "d8d7", "d8e8", "e7e8", "e7f7"]
+    },
+    {
+      "fen": "7/7/2cpd2/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": []
+    }
+  ],
+  "forkGuard": [
+    {
+      "fen": "7/1Wd4/1c1e3/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["b7a7", "b7c7", "c8c7", "c8c9", "c8d8", "d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "7/1Wd4/1ce4/7/7/7/7/7/7 w jungle - 2 2",
+      "legalMoves": ["b8a8", "b8b7", "b8b9", "b8c8"]
+    }
+  ],
+  "counterEntry": [
+    {
+      "fen": "7/7/2cWd2/7/7/7/7/7/2r4 b jungle - 1 1",
+      "legalMoves": ["c1b1", "c1c2", "c1d1", "c7b7", "c7c8", "e7e8", "e7f7"]
+    },
+    {
+      "fen": "7/7/2cWd2/7/7/7/7/7/3r3 w jungle - 2 2",
+      "legalMoves": []
+    }
+  ],
+  "forkPractice": [
+    {
+      "fen": "7/7/7/7/7/3d3/2w1T2/7/7 w jungle - 0 1",
+      "legalMoves": ["e3d3", "e3e2", "e3e7", "e3f3"]
+    },
+    {
+      "fen": "7/7/7/7/7/3d3/2wT3/7/7 b jungle - 1 1",
+      "legalMoves": ["c3b3", "c3c2", "d4d5"]
+    }
+  ],
+  "screenBlock": [
+    {
+      "fen": "7/7/1p5/7/2r4/7/1T5/7/7 b jungle - 0 1",
+      "legalMoves": ["b7a7", "b7b8", "b7c7", "c5b5", "c5c4", "c5c6", "c5d5"]
+    },
+    {
+      "fen": "7/7/1p5/7/1r5/7/1T5/7/7 w jungle - 1 2",
+      "legalMoves": ["b3a3", "b3b2", "b3c3"]
+    }
+  ],
+  "screenSwitch": [
+    {
+      "fen": "7/7/1pc4/7/2r4/7/1TL4/7/7 b jungle - 0 1",
+      "legalMoves": ["b7a7", "b7b8", "c5b5", "c5c4", "c5c6", "c5d5", "c7c8", "c7d7"]
+    },
+    {
+      "fen": "7/7/1pc4/7/1r5/7/1TL4/7/7 w jungle - 1 2",
+      "legalMoves": ["b3a3", "b3b2", "c3c2", "c3c7", "c3d3"]
+    },
+    {
+      "fen": "7/7/1pL4/7/1r5/7/1T5/7/7 b jungle - 0 2",
+      "legalMoves": ["b5a5", "b5b4", "b5b6", "b5c5", "b7a7", "b7b8"]
+    }
+  ],
+  "screenSpare": [
+    {
+      "fen": "7/7/1p5/7/1r5/1R5/1T5/7/7 b jungle - 0 1",
+      "legalMoves": ["b5a5", "b5b4", "b5b6", "b5c5", "b7a7", "b7b8", "b7c7"]
+    },
+    {
+      "fen": "7/7/1p5/7/2r4/1R5/1T5/7/7 w jungle - 1 2",
+      "legalMoves": ["b3a3", "b3b2", "b3c3", "b4a4", "b4b5", "b4c4"]
+    }
+  ],
+  "skewerWater": [
+    {
+      "fen": "7/7/1p5/1rR4/7/7/1T5/7/7 b jungle - 0 1",
+      "legalMoves": ["b6a6", "b6b5", "b6c6", "b7a7", "b7b8", "b7c7"]
+    },
+    {
+      "fen": "7/7/1p5/r1R4/7/7/1T5/7/7 w jungle - 1 2",
+      "legalMoves": ["b3a3", "b3b2", "b3b7", "b3c3", "c6b6", "c6c5", "c6c7", "c6d6"]
+    },
+    {
+      "fen": "7/7/1T5/r1R4/7/7/7/7/7 b jungle - 0 2",
+      "legalMoves": ["a6a5", "a6a7", "a6b6"]
+    }
+  ],
+  "screenPractice": [
+    {
+      "fen": "7/7/7/4r2/3L2p/7/7/7/7 b jungle - 0 1",
+      "legalMoves": ["e6d6", "e6e5", "e6e7", "e6f6", "g5g4", "g5g6"]
+    },
+    {
+      "fen": "7/7/7/7/3Lr1p/7/7/7/7 w jungle - 1 2",
+      "legalMoves": ["d5a5", "d5d4", "d5d6"]
+    }
+  ],
+  "cutProtection": [
+    {
+      "fen": "7/6c/Wd5/7/2R4/7/1t5/7/7 w jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "c5b5", "c5c4", "c5c6", "c5d5"]
+    },
+    {
+      "fen": "7/6c/Wd5/7/1R5/7/1t5/7/7 b jungle - 1 1",
+      "legalMoves": ["b3a3", "b3b2", "b3c3", "b7b8", "b7c7", "g8f8", "g8g7", "g8g9"]
+    },
+    {
+      "fen": "7/7/Wd4c/7/1R5/7/1t5/7/7 w jungle - 2 2",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "b5a5", "b5b4", "b5b6", "b5c5"]
+    },
+    {
+      "fen": "7/7/1W4c/7/1R5/7/1t5/7/7 b jungle - 0 2",
+      "legalMoves": ["b3a3", "b3b2", "b3c3", "g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "cutGuard": [
+    {
+      "fen": "7/6c/Wde4/7/2R4/7/1t5/7/7 w jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "c5b5", "c5c4", "c5c6", "c5d5"]
+    },
+    {
+      "fen": "7/6c/Wde4/7/1R5/7/1t5/7/7 b jungle - 1 1",
+      "legalMoves": ["b3a3", "b3b2", "b3c3", "b7b8", "c7c8", "c7d7", "g8f8", "g8g7", "g8g9"]
+    },
+    {
+      "fen": "7/7/Wde3c/7/1R5/7/1t5/7/7 w jungle - 2 2",
+      "legalMoves": ["a7a6", "a7a8", "a7b7", "b5a5", "b5b4", "b5b6", "b5c5"]
+    },
+    {
+      "fen": "7/7/1We3c/7/1R5/7/1t5/7/7 b jungle - 0 2",
+      "legalMoves": ["b3a3", "b3b2", "b3c3", "c7b7", "c7c8", "c7d7", "g7f7", "g7g6", "g7g8"]
+    },
+    {
+      "fen": "7/7/1e4c/7/1R5/7/1t5/7/7 w jungle - 0 3",
+      "legalMoves": ["b5a5", "b5b4", "b5b6", "b5c5"]
+    }
+  ],
+  "cutPractice": [
+    {
+      "fen": "7/7/7/4R2/3l2d/6P/7/c6/7 w jungle - 0 1",
+      "legalMoves": ["e6d6", "e6e5", "e6e7", "e6f6", "g4g3", "g4g5"]
+    },
+    {
+      "fen": "7/7/7/7/3lR1d/6P/7/c6/7 b jungle - 1 1",
+      "legalMoves": ["a2a1", "a2a3", "a2b2", "d5a5", "d5d4", "d5d6", "g5g6"]
+    }
+  ],
+  "denTied": [
+    {
+      "fen": "7/2w4/2DE2d/7/7/7/7/7/7 b jungle - 0 1",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "c8d8", "g7f7", "g7g6", "g7g8"]
+    },
+    {
+      "fen": "7/7/2wE2d/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "7/3E3/2w3d/7/7/7/7/7/7 b jungle - 1 2",
+      "legalMoves": ["c7b7", "c7c8", "c7d7", "g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "denCovered": [
+    {
+      "fen": "7/2w1c2/2DE2d/7/7/7/7/7/7 b jungle - 0 1",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "c8d8", "e8d8", "e8e7", "e8e9", "e8f8", "g7f7", "g7g6", "g7g8"]
+    },
+    {
+      "fen": "7/4c2/2wE2d/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "7/3Ec2/2w3d/7/7/7/7/7/7 b jungle - 1 2",
+      "legalMoves": ["c7b7", "c7c8", "c7d7", "e8d8", "e8e7", "e8e9", "e8f8", "g7f7", "g7g6", "g7g8"]
+    },
+    {
+      "fen": "7/3c3/2w3d/7/7/7/7/7/7 w jungle - 0 3",
+      "legalMoves": []
+    }
+  ],
+  "denPractice": [
+    {
+      "fen": "1R5/7/2w4/7/7/7/7/7/7 w jungle - 0 2",
+      "legalMoves": ["b9a9", "b9b8", "b9c9"]
+    },
+    {
+      "fen": "2R4/7/2w4/7/7/7/7/7/7 b jungle - 1 2",
+      "legalMoves": ["c7b7", "c7c8", "c7d7"]
+    }
+  ],
+  "skewerBank": [
+    {
+      "fen": "7/1c5/1w5/7/7/7/1T5/7/7 b jungle - 0 1",
+      "legalMoves": ["b7a7", "b7c7", "b8a8", "b8b9", "b8c8"]
+    },
+    {
+      "fen": "7/1c5/2w4/7/7/7/1T5/7/7 w jungle - 1 2",
+      "legalMoves": ["b3a3", "b3b2", "b3b7", "b3c3"]
+    }
+  ],
+  "endRaceCount": [
+    {
+      "fen": "7/2C4/7/7/7/7/7/4d2/7 w jungle - 0 1",
+      "legalMoves": ["c8b8", "c8c7", "c8c9", "c8d8"]
+    },
+    {
+      "fen": "2C4/7/7/7/7/7/7/4d2/7 b jungle - 1 1",
+      "legalMoves": ["e2d2", "e2e1", "e2e3", "e2f2"]
+    },
+    {
+      "fen": "2C4/7/7/7/7/7/7/7/4d2 w jungle - 2 2",
+      "legalMoves": ["c9b9", "c9c8", "c9d9"]
+    },
+    {
+      "fen": "3C3/7/7/7/7/7/7/7/4d2 b jungle - 3 2",
+      "legalMoves": []
+    }
+  ],
+  "endRaceTurn": [
+    {
+      "fen": "7/2C4/7/7/7/7/7/4d2/7 b jungle - 0 1",
+      "legalMoves": ["e2d2", "e2e1", "e2e3", "e2f2"]
+    }
+  ],
+  "endRacePractice": [
+    {
+      "fen": "W6/7/7/7/7/7/7/6p/7 w jungle - 0 1",
+      "legalMoves": ["a9a8", "a9b9"]
+    },
+    {
+      "fen": "1W5/7/7/7/7/7/7/6p/7 b jungle - 1 1",
+      "legalMoves": ["g2f2", "g2g1", "g2g3"]
+    }
+  ],
+  "endElephantFile": [
+    {
+      "fen": "7/7/3e3/7/7/7/3E3/7/7 w jungle - 0 1",
+      "legalMoves": ["d3c3", "d3d2", "d3d4", "d3e3"]
+    },
+    {
+      "fen": "7/7/3e3/7/7/3E3/7/7/7 b jungle - 1 1",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "7/7/7/3e3/7/3E3/7/7/7 w jungle - 2 2",
+      "legalMoves": ["d4d3", "d4d5"]
+    },
+    {
+      "fen": "7/7/7/3e3/3E3/7/7/7/7 b jungle - 3 2",
+      "legalMoves": ["d6d5", "d6d7"]
+    },
+    {
+      "fen": "7/7/7/7/3e3/7/7/7/7 w jungle - 0 3",
+      "legalMoves": []
+    }
+  ],
+  "endElephantAhead": [
+    {
+      "fen": "7/7/3e3/7/7/3E3/7/7/7 w jungle - 0 1",
+      "legalMoves": ["d4d3", "d4d5"]
+    },
+    {
+      "fen": "7/7/3e3/7/3E3/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    }
+  ],
+  "endElephantPractice": [
+    {
+      "fen": "7/7/7/3E3/7/3e3/7/7/7 w jungle - 0 1",
+      "legalMoves": ["d6d5", "d6d7"]
+    },
+    {
+      "fen": "7/7/3E3/7/7/3e3/7/7/7 b jungle - 1 1",
+      "legalMoves": ["d4d3", "d4d5"]
+    }
+  ],
+  "endTigerBank": [
+    {
+      "fen": "t6/7/T6/7/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7"]
+    },
+    {
+      "fen": "t6/7/7/T6/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["a9a8", "a9b9"]
+    },
+    {
+      "fen": "7/t6/7/T6/7/7/7/7/7 w jungle - 2 2",
+      "legalMoves": ["a6a5", "a6a7", "a6d6"]
+    },
+    {
+      "fen": "7/t6/7/3T3/7/7/7/7/7 b jungle - 3 2",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "endTigerNear": [
+    {
+      "fen": "7/t6/T6/7/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["a7a6", "a7a8", "a7b7"]
+    },
+    {
+      "fen": "7/T6/7/7/7/7/7/7/7 b jungle - 0 1",
+      "legalMoves": []
+    }
+  ],
+  "endTigerPractice": [
+    {
+      "fen": "7/7/7/7/7/7/t1T4/7/7 w jungle - 0 1",
+      "legalMoves": ["c3b3", "c3c2", "c3c7", "c3d3"]
+    },
+    {
+      "fen": "7/7/2T4/7/7/7/t6/7/7 b jungle - 1 1",
+      "legalMoves": ["a3a2", "a3a4", "a3b3"]
+    }
+  ],
+  "endCatOutside": [
+    {
+      "fen": "d6/7/7/7/7/7/5C1/7/7 w jungle - 0 1",
+      "legalMoves": ["f3e3", "f3f2", "f3g3"]
+    },
+    {
+      "fen": "d6/7/7/7/7/7/6C/7/7 b jungle - 1 1",
+      "legalMoves": ["a9a8", "a9b9"]
+    },
+    {
+      "fen": "7/d6/7/7/7/7/6C/7/7 w jungle - 2 2",
+      "legalMoves": ["g3f3", "g3g2", "g3g4"]
+    },
+    {
+      "fen": "7/d6/7/7/7/6C/7/7/7 b jungle - 3 2",
+      "legalMoves": ["a8a7", "a8a9", "a8b8"]
+    }
+  ],
+  "endCatTurn": [
+    {
+      "fen": "7/7/3d2C/7/7/7/7/7/7 w jungle - 10 6",
+      "legalMoves": ["g7f7", "g7g6", "g7g8"]
+    }
+  ],
+  "endDogFirst": [
+    {
+      "fen": "d6/7/7/7/7/7/5C1/7/7 b jungle - 0 1",
+      "legalMoves": ["a9a8", "a9b9"]
+    }
+  ],
+  "endLionBlocked": [
+    {
+      "fen": "7/7/3e3/7/6L/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["g5d5", "g5g4", "g5g6"]
+    },
+    {
+      "fen": "7/7/3e3/7/3L3/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    },
+    {
+      "fen": "7/7/7/3e3/3L3/7/7/7/7 w jungle - 2 2",
+      "legalMoves": ["d5a5", "d5d4", "d5g5"]
+    }
+  ],
+  "endLionFarther": [
+    {
+      "fen": "7/7/3e3/6L/7/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["g6d6", "g6g5", "g6g7"]
+    },
+    {
+      "fen": "7/7/3e2L/7/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["d7c7", "d7d6", "d7d8", "d7e7"]
+    }
+  ],
+  "endWolfDraw": [
+    {
+      "fen": "2p4/7/7/7/3W3/7/7/7/7 w jungle - 0 1",
+      "legalMoves": ["d5d4", "d5d6"]
+    },
+    {
+      "fen": "2p4/7/7/3W3/7/7/7/7/7 b jungle - 1 1",
+      "legalMoves": ["c9b9", "c9c8"]
+    }
+  ],
+  "bookEdgeGame": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/6R/E1W1P2/1C3D1/T5L b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1we1/7/7/6R/E1W1P2/1C3D1/T5L w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g4f4",
+        "g4g3",
+        "g4g5"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1we1/7/7/6R/E1W1P2/1C3DL/T6 b jungle - 3 2",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "f7g7",
+        "f8e8",
+        "f8f9",
+        "f8g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l6/1d3ct/r1p1we1/7/7/6R/E1W1P2/1C3DL/T6 w jungle - 4 3",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "g2g1",
+        "g2g3",
+        "g4f4",
+        "g4g3",
+        "g4g5"
+      ]
+    },
+    {
+      "fen": "l6/1d3ct/r1p1we1/7/7/6R/E1W1P1L/1C3D1/T6 b jungle - 5 3",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "f7g7",
+        "f8e8",
+        "f8f9",
+        "g8g7",
+        "g8g9"
+      ]
+    }
+  ],
+  "bookEdgeOther": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/6R/E1W1P2/1C3D1/T5L b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "1l4t/1d3c1/r1p1w1e/7/7/6R/E1W1P2/1C3D1/T5L w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g4f4",
+        "g4g3",
+        "g4g5"
+      ]
+    },
+    {
+      "fen": "1l4t/1d3c1/r1p1w1e/7/7/6R/E1W1P2/1C3D1/T4L1 b jungle - 3 2",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "b8a8",
+        "b8b7",
+        "b8c8",
+        "b9a9",
+        "b9c9",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    }
+  ],
+  "bookEdgeChase": [
+    {
+      "fen": "l5t/1d3c1/r1p1w2/6e/7/6R/E1W1P2/1C3D1/T5L w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g4f4",
+        "g4g3",
+        "g4g5"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1w2/6e/6R/7/E1W1P2/1C3D1/T5L b jungle - 3 2",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g6g7",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/6R/7/E1W1P2/1C3D1/T5L w jungle - 4 3",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g5f5",
+        "g5g4",
+        "g5g6"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/6R/7/7/E1W1P2/1C3D1/T5L b jungle - 5 3",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l6/1d3ct/r1p1w1e/6R/7/7/E1W1P2/1C3D1/T5L w jungle - 6 4",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g6f6",
+        "g6g5",
+        "g6g7"
+      ]
+    },
+    {
+      "fen": "l6/1d3ct/r1p1w1R/7/7/7/E1W1P2/1C3D1/T5L b jungle - 0 4",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "g8g7",
+        "g8g9"
+      ]
+    },
+    {
+      "fen": "l6/1d3c1/r1p1w1t/7/7/7/E1W1P2/1C3D1/T5L w jungle - 0 5",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2"
+      ]
+    }
+  ],
+  "bookEdgeTempo": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/E6/2W1P1R/1C3D1/T5L b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/r6/7/E6/2W1P1R/1C3D1/T5L w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a4a3",
+        "a4a5",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/r6/7/7/E1W1P1R/1C3D1/T5L b jungle - 3 2",
+      "legalMoves": [
+        "a6a5",
+        "a6a7",
+        "a6b6",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    }
+  ],
+  "bookInsideRoute": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T4L1 b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "1l4t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T4L1 w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f1e1",
+        "f1g1",
+        "f2e2",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "1l4t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T3L2 b jungle - 3 2",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "b8a8",
+        "b8b7",
+        "b8c8",
+        "b9a9",
+        "b9c9",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "2l3t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T3L2 w jungle - 4 3",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e1e2",
+        "e1f1",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "2l3t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C2LD1/T6 b jungle - 5 3",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "c9b9",
+        "c9c8",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "6t/1dl2c1/r1p1w1e/7/7/7/E1W1P1R/1C2LD1/T6 w jungle - 6 4",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e2d2",
+        "e2e1",
+        "e3d3",
+        "e3f3",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    }
+  ],
+  "bookInsideRiver": [
+    {
+      "fen": "6t/1d3c1/r1p1w1e/3l3/7/3L3/E1W1P1R/1C3D1/T6 w jungle - 12 7",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "d4a4",
+        "d4d3",
+        "d4d5",
+        "d4g4",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "6t/1d3c1/r1p1w1e/3l3/7/L6/E1W1P1R/1C3D1/T6 b jungle - 13 7",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "d6a6",
+        "d6d5",
+        "d6d7",
+        "d6g6",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    }
+  ],
+  "bookInsideTake": [
+    {
+      "fen": "6t/1d3c1/r1p1w1e/3l3/3L3/7/E1W1P1R/1C3D1/T6 b jungle - 13 7",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "d6a6",
+        "d6d5",
+        "d6d7",
+        "d6g6",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "6t/1d3c1/r1p1w1e/7/3l3/7/E1W1P1R/1C3D1/T6 w jungle - 0 8",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    }
+  ],
+  "bookInsideTiger": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T4L1 b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l4t1/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T4L1 w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f1e1",
+        "f1g1",
+        "f2e2",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l4t1/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T3L2 b jungle - 3 2",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8g8",
+        "f9e9",
+        "f9g9",
+        "g7f7",
+        "g7g6",
+        "g7g8"
+      ]
+    },
+    {
+      "fen": "l3t2/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T3L2 w jungle - 4 3",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e1e2",
+        "e1f1",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    }
+  ],
+  "bookEdgeEscape": [
+    {
+      "fen": "l5t/1d3c1/2p1w1e/r6/7/E6/2W1P1R/1C3D1/T5L w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a4a3",
+        "a4a5",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/r6/7/E6/3WP1R/1C3D1/T5L b jungle - 3 2",
+      "legalMoves": [
+        "a6a5",
+        "a6a7",
+        "a6b6",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/7/r6/E6/3WP1R/1C3D1/T5L w jungle - 4 3",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a4a3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "d3c3",
+        "d3d2",
+        "d3d4",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/7/r6/7/E2WP1R/1C3D1/T5L b jungle - 5 3",
+      "legalMoves": [
+        "a5a4",
+        "a5a6",
+        "a5b5",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/7/7/r6/E2WP1R/1C3D1/T5L w jungle - 6 4",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "d3c3",
+        "d3d2",
+        "d3d4",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/7/7/r6/1E1WP1R/1C3D1/T5L b jungle - 7 4",
+      "legalMoves": [
+        "a4a3",
+        "a4a5",
+        "a4b4",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/7/7/7/rE1WP1R/1C3D1/T5L w jungle - 8 5",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "b2a2",
+        "b2b1",
+        "b2c2",
+        "b3c3",
+        "d3c3",
+        "d3d2",
+        "d3d4",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g1f1",
+        "g1g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/7/7/7/r1EWP1R/1C3D1/T5L b jungle - 9 5",
+      "legalMoves": [
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    }
+  ],
+  "bookInsideRat": [
+    {
+      "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T4L1 b jungle - 1 1",
+      "legalMoves": [
+        "a7a6",
+        "a7a8",
+        "a7b7",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/r6/7/7/E1W1P1R/1C3D1/T4L1 w jungle - 2 2",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f1e1",
+        "f1g1",
+        "f2e2",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    },
+    {
+      "fen": "l5t/1d3c1/2p1w1e/r6/7/7/E1W1P1R/1C3D1/T3L2 b jungle - 3 2",
+      "legalMoves": [
+        "a6a5",
+        "a6a7",
+        "a6b6",
+        "a9a8",
+        "a9b9",
+        "b8a8",
+        "b8b7",
+        "b8b9",
+        "b8c8",
+        "c7b7",
+        "c7c8",
+        "c7d7",
+        "e7d7",
+        "e7e8",
+        "e7f7",
+        "f8e8",
+        "f8f7",
+        "f8f9",
+        "f8g8",
+        "g7f7",
+        "g7g6",
+        "g7g8",
+        "g9f9",
+        "g9g8"
+      ]
+    },
+    {
+      "fen": "1l4t/1d3c1/2p1w1e/r6/7/7/E1W1P1R/1C3D1/T3L2 w jungle - 4 3",
+      "legalMoves": [
+        "a1a2",
+        "a1b1",
+        "a3a2",
+        "a3a4",
+        "a3b3",
+        "b2a2",
+        "b2b1",
+        "b2b3",
+        "b2c2",
+        "c3b3",
+        "c3c2",
+        "c3d3",
+        "e1e2",
+        "e1f1",
+        "e3d3",
+        "e3e2",
+        "e3f3",
+        "f2e2",
+        "f2f1",
+        "f2f3",
+        "f2g2",
+        "g3f3",
+        "g3g2",
+        "g3g4"
+      ]
+    }
+  ]
+}

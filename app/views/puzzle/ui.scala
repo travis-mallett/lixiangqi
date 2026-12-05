@@ -7,7 +7,7 @@ lazy val ui = lila.puzzle.ui.PuzzleUi(helpers, bits)
 
 def embed(daily: DailyPuzzle.WithHtml)(using config: EmbedContext) =
   views.base.embed.minimal(
-    title = "lixiangqi.org Xiangqi puzzle",
+    title = "lixiangqi Xiangqi puzzle",
     cssKeys = List("bits.tv.embed"),
     modules = Esm("site.puzzleEmbed")
   )(

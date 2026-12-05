@@ -2,7 +2,7 @@ import type { VNode } from 'snabbdom';
 
 import menuHover from 'lib/menuHover';
 
-import makeCtrl from './ctrl';
+import AnalyseCtrl from './ctrl';
 import type { AnalyseApi, AnalyseOpts } from './interfaces';
 import type * as studyDeps from './study/studyDeps';
 import makeView from './view/main';
@@ -14,16 +14,21 @@ export default function (
   return function (opts: AnalyseOpts): AnalyseApi {
     opts.element = document.querySelector('main.analyse') as HTMLElement;
 
-    const ctrl = (site.analysis = new makeCtrl(opts, redraw, deps?.StudyCtrl));
     const view = makeView(deps);
-
-    const blueprint = view(ctrl);
-    opts.element.innerHTML = '';
-    let vnode = patch(opts.element, blueprint);
-
+    let vnode: VNode | Element | undefined;
     function redraw() {
+      if (!vnode) return;
+      if (vnode === opts.element) {
+        // The first edit must see the restored draft, including its deletions.
+        if (!ctrl.study && !ctrl.isEmbed && ctrl.treeView.hidden) return;
+        opts.element.replaceChildren();
+      }
       vnode = patch(vnode, view(ctrl));
     }
+    const ctrl = (site.analysis = new AnalyseCtrl(opts, redraw, deps?.StudyCtrl));
+    vnode = opts.element;
+    void ctrl.startWorkspace();
+    redraw();
 
     menuHover();
 

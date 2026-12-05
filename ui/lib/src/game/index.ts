@@ -2,11 +2,13 @@ import type { GameData } from './interfaces';
 import { finished, aborted, status } from './status';
 
 export { aiCustomLevel, aiCustomLevelIndex, aiCustomLevels, aiLevelName, aiLevels } from './aiLevel';
+export { clockToSpeed } from './speed';
 
 export type * from './interfaces';
 export * from './sanWriter';
 export * from './chess';
 export * from './xiangqi';
+export * from './startFen';
 
 export type { StatusName, Status, StatusId } from './status';
 export { status, statusOf, started, finished, aborted, playing } from './status';
@@ -16,8 +18,10 @@ export const playable = (data: { game: Pick<GameData['game'], 'status' | 'source
 
 export const isPlayerPlaying = (data: GameData): boolean => playable(data) && !data.player.spectator;
 
+export const actionColor = (data: GameData): Color => data.janggiSetup ?? data.game.player;
+
 export const isPlayerTurn = (data: GameData): boolean =>
-  isPlayerPlaying(data) && data.game.player === data.player.color;
+  isPlayerPlaying(data) && actionColor(data) === data.player.color;
 
 export const mandatory = (data: GameData): boolean => !!data.tournament || !!data.simul || !!data.swiss;
 
@@ -103,16 +107,3 @@ export const nbMoves = (data: GameData, color: Color): number =>
 
 export const isSwitchable = (data: GameData): boolean =>
   !hasAi(data) && (!!data.simul || isCorrespondence(data));
-
-export const clockToSpeed = (initial: Seconds, increment: Seconds): Exclude<Speed, 'correspondence'> => {
-  const total = initial + increment * 40;
-  return total < 30
-    ? 'ultraBullet'
-    : total < 180
-      ? 'bullet'
-      : total < 480
-        ? 'blitz'
-        : total < 1500
-          ? 'rapid'
-          : 'classical';
-};

@@ -44,4 +44,28 @@
       margin-inline-start: -8px !important;
     }
   }
+
+  &.janggi-points {
+    @include mq-at-least-col2 {
+      justify-content: flex-end;
+      height: auto;
+      padding: 0.15rem 0.2rem;
+      line-height: 1.1;
+    }
+
+    @include mq-is-col1 {
+      justify-content: flex-start;
+    }
+
+    .janggi-points__score {
+      font-size: 2.1em;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+
+      @include mq-is-col1 {
+        font-size: 1.25em;
+        line-height: $col1-mat-height;
+      }
+    }
+  }
 }

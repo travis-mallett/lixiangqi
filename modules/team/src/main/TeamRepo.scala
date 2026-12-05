@@ -13,6 +13,10 @@ final class TeamRepo(val coll: Coll)(using Executor):
 
   import BSONHandlers.given
 
+  private[team] lazy val searchIndex: Funit =
+    import reactivemongo.api.indexes.{ Index, IndexType }
+    coll.indexesManager.ensure(Index(Seq("name" -> IndexType.Text))).void
+
   def byId(id: TeamId) = coll.byId[Team](id)
 
   def byOrderedIds(ids: Seq[TeamId]) = coll.byOrderedIds[Team, TeamId](ids)(_.id)

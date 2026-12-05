@@ -94,6 +94,32 @@ class ScannerTest(unittest.TestCase):
             provider.assert_called_once()
             self.assertEqual(av.call_count, 4)
 
+    def test_inbox_camera_photo_preserves_orientation_and_stores_only_screened_webp(self):
+        source = io.BytesIO()
+        exif = Image.Exif()
+        exif[274] = 6
+        exif[271] = "private camera metadata"
+        Image.new("RGB", (8000, 6000), "#967a52").save(source, "JPEG", exif=exif)
+        data = source.getvalue()
+        with patch.object(screen, "malware"), patch.object(screen, "post_json", return_value=general()) as provider:
+            item = screen.screen({**draft(data, "camera.jpg"), "audience": "msg/bob"}, self.env)
+        with Image.open(io.BytesIO(item.data)) as photo:
+            self.assertEqual((photo.format, photo.size), ("WEBP", (1536, 2048)))
+            self.assertFalse(photo.getexif())
+        self.assertLess(len(item.data), screen.LIMIT)
+        screened = provider.call_args.args[2]["input"][0]["image_url"]["url"].split(",")[1]
+        self.assertEqual(base64.b64decode(screened), item.data)
+
+    def test_larger_inbox_allowance_only_publishes_normalized_photos(self):
+        photo = png().ljust(screen.INBOX_PHOTO_LIMIT, b"\0")
+        self.assertEqual(screen.normalize(photo, ".bin", private=True)[1], "image/webp")
+        for data, ext in [(photo + b"x", ".png"), (bytes(screen.LIMIT + 1), ".jpg"),
+                          (b"oversized for local configuration", ".txt"), (b"0000ftyp" + b"x" * 64, ".mov")]:
+            with self.subTest(ext=ext), self.assertRaisesRegex(screen.Rejected, "fileTooLarge"):
+                screen.normalize(data, ext, private=True, photo_only=True)
+        with self.assertRaisesRegex(screen.Rejected, "fileTooLarge"):
+            screen.normalize(photo, ".png")
+
     def test_private_clip_is_reencoded_and_its_visible_frames_screened(self):
         import subprocess
         data = subprocess.check_output(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=blue:s=96x72",
@@ -140,6 +166,24 @@ class LifecycleTest(unittest.TestCase):
         self.coll = self.db.ugc_attachment
         self.addCleanup(self.client.close)
         self.addCleanup(self.client.drop_database, self.db.name)
+
+    def test_cleanup_respects_original_group_audience_and_direct_participants(self):
+        at = worker.now()
+        cases = [
+            ("partly-hidden-group", ["a", "b", "c", "d"], ["a", "b", "former-member"], True),
+            ("fully-hidden-group", ["a", "b", "c", "d"], ["d", "c", "b", "a"], False),
+            ("partly-hidden-direct", None, ["a"], True),
+            ("fully-hidden-direct", None, ["a", "b"], False),
+            ("public", None, [], True),
+        ]
+        for key, audience, hidden, keep in cases:
+            doc = {"_id": key, "attachments": [key], "del": hidden}
+            if audience is not None:
+                doc["audience"] = audience
+            self.db.msg_msg.insert_one(doc)
+            self.coll.insert_one({"_id": key, "audience": "msg/room", "parent": key, "expiresAt": at})
+        worker.cleanup(self.db)
+        self.assertEqual(set(self.coll.distinct("_id")), {key for key, _, _, keep in cases if keep})
 
     def test_only_current_approved_profile_picture_replaces_previous(self):
         self.db.user4.insert_one({"_id": "alice", "enabled": True, "picture": "previous"})

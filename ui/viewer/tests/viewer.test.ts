@@ -9,13 +9,14 @@ import assert from 'node:assert/strict';
 import { afterEach, test, mock } from 'node:test';
 
 import { JIEQI_START_FEN } from 'lib/game/jieqi';
+import { MANCHU_START_FEN } from 'lib/game/manchu';
 import { MINI_XIANGQI_START_FEN } from 'lib/game/minixiangqi';
 import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 import type { ImportedMoveTree, RulesState } from 'lib/game/xiangqiNotation';
 
 import { importedViewerTree, loadViewerTree } from '../src/model';
 import { mountViewer } from '../src/mount';
-import { embedCode, embedUrl } from '../src/sharing';
+import { embedCode, embedUrl, loadEmbedTree } from '../src/sharing';
 import { GameViewer, type ViewerLabels } from '../src/viewer';
 import { initModule } from '../src/viewer.embed';
 
@@ -391,6 +392,16 @@ test('teaching diagrams can omit generals and retain square/circle annotations w
   assert.equal(root.children.length, 0);
   assert.equal(root.marks[0].brush, 'blue');
   assert.match(root.marks[1].svg, /<rect/);
+});
+
+test('external embeds reject catalogue diagrams and nested variations while internal replay retains them', async () => {
+  const manchu = await loadViewerTree({ initialFen: MANCHU_START_FEN });
+  assert.equal(manchu.position.board, 'manchu');
+  await assert.rejects(loadEmbedTree({ initialFen: MANCHU_START_FEN }), /Unsupported embedded variant/);
+  const root = importedViewerTree(fixture());
+  root.children[0].children.push(manchu);
+  await assert.rejects(loadEmbedTree({ root }), /Unsupported embedded variant/);
+  assert.equal((await loadEmbedTree({ tree: miniFixture() })).position.board, 'minixiangqi');
 });
 
 test('a diagram with nothing to replay shows the board alone', async () => {

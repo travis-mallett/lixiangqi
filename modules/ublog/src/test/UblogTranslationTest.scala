@@ -83,6 +83,32 @@ class UblogTranslationTest extends munit.FunSuite:
     assertEquals(UblogTranslation.preferred(post, "vi-VN"), "en")
     assertEquals(UblogTranslation.preferred(post, "zh-CN"), "zh-Hans")
 
+  test("search metadata describes the displayed edition and never invents an image or update"):
+    import lila.core.data.Url
+    val pageUrl = Url("https://example.org/article/zh-Hans")
+    val authorUrl = Url("https://example.org/@/writer/blog")
+    val publishedAt = recorded.at.plusSeconds(3600)
+    val updated = recorded.copy(at = publishedAt.plusSeconds(7200))
+    val published = UblogTranslation.Edition(
+      post,
+      "zh-Hans",
+      Some(chinese.copy(publishedAt = Some(publishedAt), updated = updated))
+    )
+    val data = ui.BlogPosting(published, pageUrl, "Writer", authorUrl, None)
+    assertEquals((data \ "@type").as[String], "BlogPosting")
+    assertEquals((data \ "headline").as[String], published.title)
+    assertEquals((data \ "description").as[String], published.intro)
+    assertEquals((data \ "inLanguage").as[String], "zh-Hans")
+    assertEquals((data \ "mainEntityOfPage").as[String], pageUrl.value)
+    assertEquals((data \ "author" \ "url").as[String], authorUrl.value)
+    assertEquals((data \ "datePublished").as[String], recorded.at.toString)
+    assert(!data.keys("dateModified"))
+    assert(!data.keys("image"))
+    val sourceData =
+      ui.BlogPosting(UblogTranslation.source(source), pageUrl, "Writer", authorUrl, Some(pageUrl))
+    assert(!sourceData.keys("dateModified"))
+    assertEquals((sourceData \ "image").as[String], pageUrl.value)
+
   test("Spanish and Portuguese editions use stable language tags across regional preferences"):
     assertEquals(UblogTranslation.languages.takeRight(2), List("es" -> "Español", "pt" -> "Português"))
     assertEquals(UblogTranslation.normalize("es-ES"), "es")

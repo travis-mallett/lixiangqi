@@ -87,6 +87,7 @@ final class JsonView(rematches: Rematches):
         "drawOffer" -> pov.opponent.isOfferingDraw,
         "takebackOffer" -> pov.opponent.isProposingTakeback
       )
+      .add("janggiSetup" -> pov.game.janggiSetupColor)
       .add("secondsLeft" -> pov.remainingSeconds)
       .add("tournamentId" -> pov.game.tournamentId)
       .add("swissId" -> pov.game.swissId)

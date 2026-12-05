@@ -20,12 +20,6 @@ export function gameLink(game: Game): HTMLElement {
   preview.dataset.threeKingdomsPosition = game.position;
   row.prepend(preview);
   void site.asset.loadEsm('threeKingdoms.mini').then(() => pubsub.emit('content-loaded'));
-  row.append(
-    el(
-      'small',
-      '',
-      `${new Date(game.createdAt).toLocaleString()} · ${game.rated ? i18n.threeKingdoms.rated : i18n.threeKingdoms.casual}`,
-    ),
-  );
+  row.append(el('small', '', new Date(game.createdAt).toLocaleString()));
   return row;
 }

@@ -93,6 +93,13 @@ final private class StudySocket(
                 applyWho(api.setPath(studyId, position.ref.withPath(jumpTo)))
                 applyWho(api.deleteNodeAt(studyId, position.ref))
 
+        case "reorderSibling" =>
+          reading[AtPosition](o): position =>
+            (o \ "d" \ "target")
+              .asOpt[UciPath]
+              .foreach: target =>
+                applyWho(api.reorderSibling(studyId, position.ref, target)(using _))
+
         case "promote" =>
           reading[AtPosition](o): position =>
             (o \ "d" \ "toMainline")
@@ -188,7 +195,7 @@ final private class StudySocket(
           reading[SetTag](o): setTag =>
             applyWho(api.setTagFromUI(studyId, setTag))
 
-        case "setComment" =>
+        case "setComment" if (o \ "d" \ "title").toOption.isEmpty =>
           reading[AtPosition](o): position =>
             (o \ "d" \ "text").asOpt[String] match
               case Some(text) =>
@@ -199,6 +206,13 @@ final private class StudySocket(
                     comment => applyWho(api.setComment(studyId, position.ref, comment))
                   )
               case None => validationError("Invalid comment text", sri)(studyId)
+
+        case "setComment" =>
+          reading[AtPosition](o): position =>
+            ((o \ "d" \ "id").asOpt[String], (o \ "d" \ "title").asOpt[String]) match
+              case (Some(id), Some(title)) if title.length <= 120 =>
+                applyWho(api.setCommentTitle(studyId, position.ref, Comment.Id(id), title))
+              case _ => validationError("Invalid comment title", sri)(studyId)
 
         case "deleteComment" =>
           reading[AtPosition](o): position =>
@@ -261,7 +275,10 @@ final private class StudySocket(
 
   private def addMove(studyId: StudyId, m: AnaMove, opts: MoveOpts)(using Who) =
     m.chapterId.foreach: chapterId =>
-      api.addNode(AddNode(studyId, Position.Ref(chapterId, m.path), m.branch, opts))
+      api
+        .addNode(AddNode(studyId, Position.Ref(chapterId, m.path), m.branch, opts))
+        .recover: err =>
+          logger.warn(s"Study addMove failed on $studyId/$chapterId", err)
 
   private lazy val send = socketKit.send("study-out")
 
@@ -305,6 +322,8 @@ final private class StudySocket(
         .add("relayPath", relayPathDedup)
     )
   def deleteNode(pos: Position.Ref, who: Who) = version("deleteNode", Json.obj("p" -> pos, "w" -> who))
+  def reorderSibling(pos: Position.Ref, target: UciPath, who: Who) =
+    version("reorderSibling", Json.obj("p" -> pos, "target" -> target, "w" -> who))
   def promote(pos: Position.Ref, toMainline: Boolean, who: Who) =
     version(
       "promote",
@@ -328,12 +347,13 @@ final private class StudySocket(
   def reloadMembers(members: StudyMembers, sendTo: Iterable[UserId])(studyId: StudyId) =
     send.exec(RP.Out.tellRoomUsers(studyId, sendTo, makeMessage("members", members)))
 
-  def setComment(pos: Position.Ref, comment: Comment, who: Who) =
+  def setComment(pos: Position.Ref, comment: Comment, who: Who, titleOnly: Boolean = false) =
     version(
       "setComment",
       Json.obj(
         "p" -> pos,
         "c" -> comment,
+        "titleOnly" -> titleOnly,
         "w" -> who
       )
     )
@@ -445,6 +465,8 @@ object StudySocket:
       given Reads[SetRole] = Json.reads
       given Reads[ChapterMaker.Mode] = optRead(ChapterMaker.Mode.apply)
       given Reads[ChapterMaker.Orientation] = optRead(ChapterMaker.Orientation.apply)
+      given Reads[lila.xiangqi.GameVariant] =
+        optRead(k => lila.xiangqi.GameVariant.fromKey(k).toOption.filter(lila.xiangqi.VariantPolicy.study))
       given Reads[Settings.UserSelection] = optRead(Settings.UserSelection.byKey.get)
       given Reads[ChapterMaker.Data] = Json.reads
       given Reads[ChapterMaker.EditData] = Json.reads

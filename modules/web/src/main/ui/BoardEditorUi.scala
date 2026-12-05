@@ -14,6 +14,7 @@ final class BoardEditorUi(helpers: Helpers):
 
   def apply(fen: Option[String], orientation: Option[String], variant: GameVariant)(using Context) =
     Page(trans.site.xiangqiEditorTitle.txt())
+      .hrefLangs(LangPath(routes.Editor.index))
       .js(
         PageModule(
           "editor",

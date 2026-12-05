@@ -67,6 +67,7 @@ class NativeStudyPersistenceTest extends munit.FunSuite:
         updatedAt = nowInstant
       )
       try
+        waitFor(chapters.ensureSchemaValidator())
         waitFor(studies.insert(study))
         waitFor(chapters.insert(chapter))
         assert(study.canContribute(contributor))
@@ -111,6 +112,119 @@ class NativeStudyPersistenceTest extends munit.FunSuite:
         assertEquals(waitFor(chapters.byId(clone.id)).get.root, saved.root)
         val reconnected = ChapterRepo(coll("chapters"), studies)
         assertEquals(waitFor(reconnected.byId(chapterId)).get.root, saved.root)
+
+        // Verify Banqi and Jieqi reveal & concealed-capture branches pass strict $jsonSchema validation
+        val banqiRoot = StudyPgnImport
+          .result(PgnStr("[Variant \"Banqi\"]\n*"), Nil)
+          .toOption
+          .get
+          .root
+        val banqiChap = Chapter(
+          StudyChapterId("banqi001"),
+          studyId,
+          StudyChapterName("Banqi Flips"),
+          Chapter.Setup(None, Xiangqi.Side.Red),
+          banqiRoot,
+          chess.format.pgn.Tags.empty,
+          3,
+          owner,
+          createdAt = nowInstant
+        )
+        waitFor(chapters.insert(banqiChap))
+        val flipR = AnaMove(
+          Xiangqi.Square.fromKey("a8").get,
+          Xiangqi.Square.fromKey("a8").get,
+          UciPath.root,
+          Some(banqiChap.id),
+          reveal = Some("R")
+        ).branch(banqiRoot).toOption.get
+        val flipP = AnaMove(
+          Xiangqi.Square.fromKey("a8").get,
+          Xiangqi.Square.fromKey("a8").get,
+          UciPath.root,
+          Some(banqiChap.id),
+          reveal = Some("p")
+        ).branch(banqiRoot).toOption.get
+        val banqiAfterR = banqiChap.addNode(flipR, UciPath.root).get
+        waitFor(chapters.addSubTree(banqiAfterR, flipR, UciPath.root, None))
+        val banqiAfterP = banqiAfterR.addNode(flipP, UciPath.root).get
+        waitFor(chapters.addSubTree(banqiAfterP, flipP, UciPath.root, None))
+        waitFor(studies.setPosition(studyId, Position.Ref(banqiChap.id, UciPath.root) + flipR))
+        assertEquals(
+          waitFor(chapters.byId(banqiChap.id)).get.root.children.toList.map(_.id.value),
+          List("a8a8~R", "a8a8~p")
+        )
+
+        val jieqiRoot = StudyPgnImport
+          .result(
+            PgnStr("[Variant \"Jieqi\"]\n1. a4a5~chariot 1... c7c6~soldier *"),
+            Nil
+          )
+          .toOption
+          .get
+          .root
+        val jieqiChap = Chapter(
+          StudyChapterId("jieqi001"),
+          studyId,
+          StudyChapterName("Jieqi Reveals"),
+          Chapter.Setup(None, Xiangqi.Side.Red),
+          jieqiRoot,
+          chess.format.pgn.Tags.empty,
+          4,
+          owner,
+          createdAt = nowInstant
+        )
+        waitFor(chapters.insert(jieqiChap))
+        val altSoldier = AnaMove(
+          Xiangqi.Square.fromKey("a4").get,
+          Xiangqi.Square.fromKey("a5").get,
+          UciPath.root,
+          Some(jieqiChap.id),
+          reveal = Some("soldier")
+        ).branch(jieqiRoot).toOption.get
+        val jieqiWithAlt = jieqiChap.addNode(altSoldier, UciPath.root).get
+        waitFor(chapters.addSubTree(jieqiWithAlt, altSoldier, UciPath.root, None))
+
+        val afterPly2 = UciPath("a4a5~chariot/c7c6~soldier")
+        val concealedCap = AnaMove(
+          Xiangqi.Square.fromKey("b3").get,
+          Xiangqi.Square.fromKey("b10").get,
+          afterPly2,
+          Some(jieqiChap.id),
+          reveal = Some("cannon"),
+          captureReveal = Some("horse")
+        ).branch(jieqiWithAlt.root).toOption.get
+        val jieqiWithCap = jieqiWithAlt.addNode(concealedCap, afterPly2).get
+        waitFor(chapters.addSubTree(jieqiWithCap, concealedCap, afterPly2, None))
+        waitFor(studies.setPosition(studyId, Position.Ref(jieqiChap.id, afterPly2) + concealedCap))
+        val loadedJieqi = waitFor(chapters.byId(jieqiChap.id)).get
+        assertEquals(
+          loadedJieqi.root.children.toList.map(_.id.value),
+          List("a4a5~chariot", "a4a5~soldier")
+        )
+        assertEquals(
+          loadedJieqi.root.nodeAt(afterPly2).get.children.toList.map(_.id.value),
+          List("b3b10~cannon~horse")
+        )
+        assertEquals(
+          waitFor(studies.byId(studyId)).get.position,
+          Position.Ref(jieqiChap.id, UciPath("a4a5~chariot/c7c6~soldier/b3b10~cannon~horse"))
+        )
+
+        // Ensure strict validator still rejects invalid branch keys
+        val invalidWrite = coll("chapters")(
+          _.insert.one(
+            $doc(
+              "_id" -> "invalid1",
+              "studyId" -> studyId.value,
+              "setup" -> $doc("orientation" -> "red"),
+              "root" -> $doc(
+                "_" -> $doc("p" -> 0, "f" -> "root", "o" -> List("a4a5~"), "ruleset" -> "jieqi-v1")
+              )
+            )
+          )
+        )
+        intercept[Exception](waitFor(invalidWrite))
       finally
         waitFor(database.drop())
         waitFor(driver.close())

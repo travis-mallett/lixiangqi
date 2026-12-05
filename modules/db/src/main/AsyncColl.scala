@@ -23,6 +23,10 @@ final class AsyncColl(val name: CollName, resolve: () => Fu[Coll])(using Executo
 final class AsyncCollFailingSilently(coll: AsyncColl, timeout: FiniteDuration)(using Executor, Scheduler)
     extends lila.core.db.AsyncCollFailingSilently:
 
+  // Transaction failures must propagate so the driver can roll back all writes.
+  def inTransaction[A](transaction: reactivemongo.api.DB)(f: Coll => Fu[A]): Fu[A] =
+    coll(configured => f(reactivemongo.api.TransactionCollection(transaction, configured)))
+
   def apply[A](f: Coll => Fu[A])(using default: Zero[A]): Fu[A] =
     coll.get
       .withTimeout(timeout, coll.name.value)

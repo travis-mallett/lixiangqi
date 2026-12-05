@@ -3,6 +3,7 @@ import { afterEach, test } from 'node:test';
 
 import {
   createBoard,
+  banqi,
   boardPresentation,
   boardDefinition,
   positionFromFen,
@@ -101,6 +102,20 @@ function mount(
   return board;
 }
 
+test('pointer input uses the current board origin after a layout shift without resize', () => {
+  const board = mount();
+  const surface = board.element.querySelector('cg-board')!;
+  let left = 100;
+  surface.getBoundingClientRect = () => ({ left, top: 0, width: 450, height: 500 }) as DOMRect;
+  const begin = () => surface.dispatchEvent(new window.MouseEvent('pointerdown', { bubbles: true }));
+  begin();
+  assert.equal(board.locationAt([125, 475]), 'a1');
+  left = 50;
+  begin();
+  assert.equal(board.locationAt([75, 475]), 'a1');
+  assert.equal(board.locationAt([125, 475]), 'b1');
+});
+
 test('a rectangular position preserves rank ten and snapshots cannot mutate board state', () => {
   const board = mount();
   assert.deepEqual(board.position().pieces.get('a10'), { face: 'up', participant: 'black', role: 'chariot' });
@@ -198,6 +213,31 @@ test('invalid definitions and positions fail before they can silently display an
   assert.throws(() => board.place('a1'), /edit mode/);
   assert.throws(() => board.display({ active: 'green', pieces: new Map() }), /Unknown participant/);
   assert.equal(board.position().pieces.size, 32);
+});
+
+test('Banqi square selection submits a legal flip once and only lifts revealed pieces', () => {
+  const position = positionFromFen('4/4/4/4/4/4/4/R**r w banqi r', banqi);
+  const board = mount('interactive', position, banqi);
+  const moves: string[] = [];
+  board.setInteraction({
+    mode: 'play',
+    participant: 'red',
+    input: 'click',
+    showDestinations: true,
+    destinations: new Map([
+      ['a1', ['a2']],
+      ['b1', ['b1']],
+    ]),
+    onMove: ({ from, to }) => moves.push(from + to),
+  });
+  board.select('c1');
+  assert.equal(board.selectedLocation(), undefined);
+  assert.deepEqual(moves, []);
+  board.select('a1');
+  assert.equal(board.selectedLocation(), 'a1');
+  board.select('b1');
+  assert.equal(board.selectedLocation(), undefined);
+  assert.deepEqual(moves, ['b1b1']);
 });
 
 test('a preview can become interactive and a pending move locks input without restoring the old position', async () => {

@@ -1,6 +1,6 @@
 import { h } from 'snabbdom';
 
-import { isPlayerTurn, playable } from 'lib/game';
+import { actionColor, isPlayerTurn, playable } from 'lib/game';
 import type { MaybeVNode } from 'lib/view';
 
 import type RoundController from '../ctrl';
@@ -19,10 +19,13 @@ export default function (ctrl: RoundController): MaybeVNode {
     site.sound.play('lowTime');
     rang = true;
   }
-  const side = myTurn !== ctrl.flip ? 'bottom' : 'top';
+  const side = actionColor(ctrl.data) === ctrl.playerAt('bottom').color ? 'bottom' : 'top';
   return h(
     'div.expiration.expiration-' + side,
     { class: { emerg, 'bar-glider': myTurn } },
-    i18n.site.nbSecondsToPlayTheFirstMove.asArray(secondsLeft, h('strong', secondsLeft)),
+    (ctrl.data.janggiSetup ? i18n.site.nbSeconds : i18n.site.nbSecondsToPlayTheFirstMove).asArray(
+      secondsLeft,
+      h('strong', secondsLeft),
+    ),
   );
 }

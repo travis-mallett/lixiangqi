@@ -1,5 +1,5 @@
 .is2d cg-board::before {
-  background-image: var(---board-image);
+  background-image: var(---board-image), var(---board-texture, none);
   top: 0;
   height: 100%;
 }

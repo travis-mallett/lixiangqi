@@ -325,7 +325,6 @@
   <string name="subject">Temats</string>
   <string name="send">Sūtīt</string>
   <string name="incrementInSeconds">Pieaugums sekundēs</string>
-  <string name="freeOnlineChess">Bezmaksas šahs tiešsaistē</string>
   <plurals name="nbRated">
     <item quantity="zero">%s vērtētas</item>
     <item quantity="one">%s vērtēta</item>
@@ -415,7 +414,6 @@
   <string name="mustBeInTeam">Jābūt komandas \"%s\" dalībniekam</string>
   <string name="youAreNotInTeam">Tu neesi komandas \"%s\" dalībnieks</string>
   <string name="backToGame">Atgriezties spēlē</string>
-  <string name="siteDescription">Bezmaksas šahs tiešsaistē. Spēlē šahu lakoniskā saskarnē tagad: bez reģistrācijas, reklāmām, vai papildus programmatūras! Spēlē pret datoru, draugiem vai nejaušiem pretiniekiem.</string>
   <string name="xJoinedTeamY">%1$s pievienojās komandai \"%2$s\"</string>
   <string name="xCreatedTeamY">%1$s izveidoja komandu \"%2$s\"</string>
   <string name="startedStreaming">sāka straumēt</string>

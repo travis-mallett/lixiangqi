@@ -23,6 +23,9 @@ test('custom bot slider exposes ten choices and selects the shared level', () =>
   let selected = 98;
   const ctrl = {
     variant: () => 'standard',
+    gameVariant() {
+      return this.variant();
+    },
     isThreeKingdoms: () => false,
     variantLevelCount: () => 10,
     usesVariantLevels: () => false,
@@ -52,6 +55,9 @@ test('Jieqi exposes levels one through ten without Xiangqi progression statistic
   let selected = 1;
   const ctrl = {
     variant: () => 'jieqi',
+    gameVariant() {
+      return this.variant();
+    },
     isThreeKingdoms: () => false,
     variantLevelCount: () => 10,
     usesVariantLevels: () => true,
@@ -74,6 +80,9 @@ test('Mini Xiangqi exposes levels one through ten without Xiangqi progression st
   let selected = 1;
   const ctrl = {
     variant: () => 'minixiangqi',
+    gameVariant() {
+      return this.variant();
+    },
     isThreeKingdoms: () => false,
     variantLevelCount: () => 10,
     usesVariantLevels: () => true,

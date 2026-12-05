@@ -20,14 +20,16 @@ export interface ReplayControlsOptions {
   previousIcon?: LiconValue;
   nextIcon?: LiconValue;
   glowingLast?: boolean;
+  betweenMoves?: LooseVNodes;
   extraJumps?: LooseVNodes;
   controls?: LooseVNodes;
 }
 
 function actionFromEvent(event: MouseEvent): string | undefined {
+  const target = event.target as Element | null;
   const button =
-    event.target instanceof HTMLElement
-      ? event.target.closest<HTMLButtonElement>('button[data-act]')
+    target && typeof target.closest === 'function'
+      ? target.closest<HTMLButtonElement>('button[data-act]')
       : undefined;
   return button && !button.disabled ? button.dataset.act : undefined;
 }
@@ -98,6 +100,7 @@ export function renderReplayControls(opts: ReplayControlsOptions): VNode {
       hl('div.jumps', [
         jumpButton(licon.JumpFirst, 'first', opts.enabled.first, labelFor('first')),
         jumpButton(opts.previousIcon ?? licon.LessThan, 'prev', opts.enabled.prev, labelFor('prev')),
+        opts.betweenMoves,
         jumpButton(opts.nextIcon ?? licon.GreaterThan, 'next', opts.enabled.next, labelFor('next')),
         jumpButton(licon.JumpLast, 'last', opts.enabled.last, labelFor('last'), opts.glowingLast),
         opts.extraJumps,

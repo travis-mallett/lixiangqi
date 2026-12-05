@@ -17,11 +17,6 @@ export default function () {
       return display && display !== 'none';
     };
 
-  // On touchscreens, clicking the top menu element expands it. There's no top link.
-  // Only for mq-topnav-visible in ui/lib/css/abstract/_media-queries.scss
-  if ('ontouchstart' in window && window.matchMedia('(min-width: 1020px)').matches)
-    $('#topnav section > a').removeAttr('href');
-
   const blockBodyScroll = (e: Event) => {
     // on iOS, overflow: hidden isn't sufficient
     if (!document.getElementById('topnav')!.contains(e.target as HTMLElement)) e.preventDefault();

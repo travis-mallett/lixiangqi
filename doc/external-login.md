@@ -81,8 +81,8 @@ does not register the callback or activate the application.
 
 Store a JSON object containing string fields `app_id` and `secret_key` in
 `data/local/secrets/zalo-client-secret.json`, or set `ZALO_OAUTH_CREDENTIALS_FILE`.
-The provider is offered only when explicitly enabled and its credential file exists. Root `Zalo_Keys.txt`
-and the JSON credential filename are ignored by Git and rejected from release payloads.
+The provider is offered only when explicitly enabled and its credential file exists. Keep local
+credential files outside Git and release payloads.
 The deployment transport provisions both providers' files under `data/secrets/`
 without replacing existing credentials; Docker reads Zalo's file through
 `/run/lixiangqi-secrets/zalo-client-secret.json`.

@@ -23,7 +23,9 @@ case class Hook(
     createdAt: Instant,
     boardApi: Boolean,
     traffic: Option[lila.core.traffic.TrafficSearch] = None,
-    gameVariant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi
+    gameVariant: lila.xiangqi.GameVariant = lila.xiangqi.GameVariant.Xiangqi,
+    rankTrack: Option[lila.core.rank.RankTrackId] = None,
+    requestId: Option[String] = None
 ):
 
   val realVariant = Variant.orDefault(variant)
@@ -34,6 +36,7 @@ case class Hook(
     isAuth == h.isAuth &&
       variant == h.variant &&
       gameVariant == h.gameVariant &&
+      rankTrack == h.rankTrack &&
       clock == h.clock &&
       moveTimeLimit == h.moveTimeLimit &&
       color.compatibleWith(h.color) &&
@@ -42,6 +45,14 @@ case class Hook(
   def userId = user.map(_.id)
   def username = user.fold(UserName.anonymous)(_.username)
   def lame = user.so(_.lame)
+
+  private[lobby] def canMatchRank(other: LobbyUser): Boolean = rankTrack.forall: track =>
+    !other.bot && !other.lame && user.exists: owner =>
+      val a = owner.rankFor(Some(track))
+      val b = other.rankFor(Some(track))
+      !owner.bot && !owner.lame && a.track == track && b.track == track &&
+      a.policyVersion == b.policyVersion && a.catalogVersion == b.catalogVersion &&
+      (a.matchingGroup - b.matchingGroup).abs <= 1
 
   def trafficEvent(kind: String, outcome: String, game: Option[GameId] = None): Unit = traffic.foreach:
     search =>
@@ -59,9 +70,12 @@ case class Hook(
       "t" -> clock.estimateTotalSeconds,
       "i" -> (if clock.incrementSeconds > 0 then 1 else 0)
     )
+    .add("rankTrack" -> rankTrack.map(_.value))
+    .add("requestId" -> requestId)
     .add("u" -> user.map(_.username))
     .add(
       "rank" -> user
+        .filter(_ => lila.xiangqi.VariantPolicy.hasRanks(gameVariant))
         .flatMap(_.rankFor(Some(lila.core.rank.RankTrackId.of(gameVariant))).publicCode)
         .map(_.value)
     )

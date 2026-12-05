@@ -2,11 +2,22 @@
   width: $block-gap;
   height: var(---cg-height, 100%);
   position: relative;
-  background: #c0c0c0;
   overflow: hidden;
 
-  @include if-light {
-    background: #fff;
+  &:not(.xiangqi-eval) {
+    background: #c0c0c0;
+
+    @include if-light {
+      background: #fff;
+    }
+
+    &::after {
+      content: '';
+      display: block;
+      position: absolute;
+      inset: 0;
+      box-shadow: 0 0 5px rgb(0 0 0 / 0.5) inset;
+    }
   }
 
   @include mq-is-col1 {
@@ -19,14 +30,6 @@
 
   &.reverse {
     transform: rotateX(180deg);
-  }
-
-  &::after {
-    content: '';
-    display: block;
-    position: absolute;
-    inset: 0;
-    box-shadow: 0 0 5px rgb(0 0 0 / 0.5) inset;
   }
 
   tick {

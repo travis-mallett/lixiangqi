@@ -77,6 +77,7 @@ object BSONHandlers:
       // A missing identifier is historical behavior, never the mutable new-game default.
       ruleset = if r.contains("ruleset") then r.get[Ruleset]("ruleset") else Ruleset.Unrestricted,
       deal = r.getO[lila.xiangqi.Jieqi.Deal]("deal").map(_.validate.fold(sys.error, identity)),
+      janggiSetup = r.getO[Xiangqi.Side]("janggiSetup"),
       banqiDeal = r
         .getO[String]("banqiDeal")
         .map(value => lila.xiangqi.Banqi.Deal.read(value).fold(sys.error, identity))
@@ -88,6 +89,7 @@ object BSONHandlers:
       "states" -> game.states,
       "ruleset" -> game.ruleset,
       "deal" -> game.deal,
+      "janggiSetup" -> game.janggiSetup,
       "banqiDeal" -> game.banqiDeal.map(_.encoded)
     )
 
@@ -185,7 +187,9 @@ object BSONHandlers:
           rules = r.getD(F.rules, Set.empty),
           kidsBotProfile = r.strO("kidsBot"),
           kidsBotReceipt = r.strO("kidsReceipt"),
-          kidsBotAssisted = r.boolD("kidsHelp")
+          kidsBotAssisted = r.boolD("kidsHelp"),
+          assisted = r.boolD("assisted"),
+          integrityVersion = r.intD("integrityVersion")
         ),
         abortedBy = r.getO[Color](F.abortedBy),
         variant = light.variant
@@ -230,6 +234,8 @@ object BSONHandlers:
         "kidsBot" -> o.metadata.kidsBotProfile,
         "kidsReceipt" -> o.metadata.kidsBotReceipt,
         "kidsHelp" -> Option.when(o.metadata.kidsBotAssisted)(true),
+        "assisted" -> Option.when(o.metadata.assisted)(true),
+        "integrityVersion" -> o.metadata.integrityVersion,
         F.pgnImport -> o.metadata.pgnImport,
         F.tournamentId -> o.metadata.tournamentId,
         F.swissId -> o.metadata.swissId,

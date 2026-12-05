@@ -314,7 +314,6 @@
   <string name="subject">Тақырып</string>
   <string name="send">Жіберу</string>
   <string name="incrementInSeconds">Секунд қосылады</string>
-  <string name="freeOnlineChess">Тегін онлайн шахмат</string>
   <plurals name="nbRated">
     <item quantity="one">%s бағалы</item>
     <item quantity="other">%s бағалы</item>
@@ -392,7 +391,6 @@
   <string name="mustBeInTeam">Сіздің тобыңыз – %s</string>
   <string name="youAreNotInTeam">Сіз %s тобының мүшесі емессіз</string>
   <string name="backToGame">Ойынға оралу</string>
-  <string name="siteDescription">Тегін онлайн шахмат алаңы. Кескіні таза сайтта шахмат ойнаңыз. Жарнама жоқ, тіркелу мен қосымша програмды қажет етпейді. Шахматты компьютермен, достарыңызбен не кез-келген қарсыласпен ойнаңыз.</string>
   <string name="xJoinedTeamY">%1$s %2$s тобына қосылды</string>
   <string name="xCreatedTeamY">%1$s %2$s тобын құрды</string>
   <string name="startedStreaming">стрим басталды</string>

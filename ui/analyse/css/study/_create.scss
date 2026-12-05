@@ -15,8 +15,11 @@
     }
 
     &.study {
-      text-align: left;
-      display: inline-block;
+      text-align: start;
+      display: grid;
+      gap: 0.15em;
+      white-space: normal;
+      overflow-wrap: anywhere;
       width: 100%;
       margin-bottom: 3px;
       text-transform: none;

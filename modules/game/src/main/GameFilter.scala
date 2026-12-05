@@ -2,7 +2,9 @@ package lila.game
 
 enum GameFilter:
   val name = toString
-  case all, jieqi, banqi, minixiangqi, manchu, threeKingdoms, me, ranked, win, loss, draw, playing, bookmark,
+  case all, jieqi, banqi, minixiangqi, manchu, jungle, janggi, threeKingdoms, me, ranked, win, loss, draw,
+    playing,
+    bookmark,
     imported,
     search
 
@@ -14,7 +16,9 @@ object GameFilter:
       jieqi,
       banqi,
       minixiangqi,
+      janggi,
       manchu,
+      jungle,
       threeKingdoms,
       me,
       ranked,

@@ -1,39 +1,45 @@
 import {
   AnalysisSuggestions,
+  analysisEngineConfig,
   analysisSuggestionElements,
   createAnalysisEngineView,
   createAnalysisGauge,
-  createAnalysisSettings,
-} from 'xiangqi';
-
+  createJieqiEngineSelection,
+  createSharedAnalysisSettings,
+  loadEngineSettings,
+  saveEngineSettings,
+  updateAnalysisEngineIdentity,
+  type EngineSettings,
+} from 'lib/ceval';
+import { jieqiEngines, type JieqiEngineId } from 'lib/ceval/engines/jieqiEngines';
 import { CevalState } from 'lib/ceval/types';
-import { engineSelection } from 'lib/ceval/view/settings';
 import { banqiActionLabel } from 'lib/game/banqi';
 import { hl, type VNode } from 'lib/view';
 import { updateProgressBar } from 'lib/view/progressBar';
 
 import type AnalyseCtrl from '@/ctrl';
 
-import { patch } from './util';
-
 class StudyEngineView {
   readonly engine = createAnalysisEngineView();
   readonly gauge = createAnalysisGauge();
   private readonly elements = analysisSuggestionElements(this.engine, this.gauge);
   private readonly suggestions: AnalysisSuggestions;
+  private readonly lifetime = new window.AbortController();
   private positionKey = '';
   private chapterKey = '';
   private settingsKey = '';
-  private provider?: VNode;
+  private engineSettings: EngineSettings;
   mounts = 0;
 
   constructor(private readonly ctrl: AnalyseCtrl) {
+    this.engineSettings = loadEngineSettings(this.variantKey());
     this.suggestions = new AnalysisSuggestions(
       ctrl.node.fen,
       () => ctrl.getOrientation(),
       () => ctrl.ceval.search.multiPv,
       this.elements,
     );
+    this.suggestions.setPreviewEnabled(this.engineSettings.showLinesPreview);
     this.engine
       .querySelector<HTMLInputElement>('input')!
       .addEventListener('change', event => ctrl.cevalEnabled((event.target as HTMLInputElement).checked));
@@ -42,10 +48,43 @@ class StudyEngineView {
       ctrl.redraw();
     });
     this.elements.moreLines.addEventListener('click', () => this.suggestions.toggleExpanded());
+
+    document.addEventListener(
+      'pointerdown',
+      event => {
+        if (!ctrl.ceval.showEnginePrefs()) return;
+        const target = event.target as Element | null;
+        if (
+          !target ||
+          this.engine.contains(target) ||
+          target.closest('.study__eval-card--settings, .study__eval-settings-btn')
+        )
+          return;
+        ctrl.ceval.showEnginePrefs(false);
+        ctrl.redraw();
+      },
+      { signal: this.lifetime.signal },
+    );
+    this.engine.addEventListener(
+      'keydown',
+      event => {
+        if (event.key === 'Escape' && ctrl.ceval.showEnginePrefs()) {
+          ctrl.ceval.showEnginePrefs(false);
+          ctrl.redraw();
+          this.engine.querySelector<HTMLButtonElement>('.xiangqi-icon-button')?.focus();
+        }
+      },
+      { signal: this.lifetime.signal },
+    );
+  }
+
+  private variantKey(): string {
+    return this.ctrl.variantKey ?? this.ctrl.ceval.opts?.variant?.key ?? 'xiangqi';
   }
 
   update(): void {
     const ctrl = this.ctrl;
+    const variant = this.variantKey();
     const position = ctrl.tree.positionAt(ctrl.path);
     const key = JSON.stringify(position);
     if (key !== this.positionKey) {
@@ -57,128 +96,119 @@ class StudyEngineView {
       this.chapterKey = chapterKey;
       this.suggestions.resetEvaluation();
     }
-    const settingsKey = ctrl.ceval.engines.active().id;
+    const settingsKey = `${variant}:${ctrl.ceval.engines.active().id}`;
     if (settingsKey !== this.settingsKey) {
       this.settingsKey = settingsKey;
+      this.engineSettings = loadEngineSettings(variant);
+      this.suggestions.setPreviewEnabled(this.engineSettings.showLinesPreview);
       const restart = () => {
         ctrl.clearCeval();
         ctrl.redraw();
       };
-      const info = ctrl.ceval.info();
-      const searchTimes = [2, 4, 6, 8, 10, 12, 15, 20, 30, Infinity].filter(
-        seconds => seconds * 1000 <= (ctrl.ceval.engines.active().maxMovetime ?? Infinity),
-      );
-      const allSettings: Parameters<typeof createAnalysisSettings>[0] = [
-        {
-          name: 'lines-preview',
-          label: 'Show engine lines preview',
-          type: 'checkbox',
-          value: true,
-          change: value => this.suggestions.setPreviewEnabled(Boolean(value)),
+      const activeEngine = ctrl.ceval.engines.active();
+      const jieqiId: JieqiEngineId =
+        activeEngine.id in jieqiEngines ? (activeEngine.id as JieqiEngineId) : 'abjchess';
+      const config = analysisEngineConfig(variant, jieqiId);
+      const settings = createSharedAnalysisSettings({
+        variant,
+        values: {
+          ...this.engineSettings,
+          multiPv: Math.min(ctrl.ceval.storedPv(), config.maxMultiPv),
+          threads: ctrl.ceval.info().threads,
+          hashSize: ctrl.ceval.info().hashSize,
         },
-        {
-          name: 'search-time',
-          label: i18n.site.searchTime,
-          type: 'range',
-          min: 0,
-          max: searchTimes.length - 1,
-          value: Math.max(
-            0,
-            searchTimes.findIndex(seconds => seconds * 1000 >= ctrl.ceval.storedMovetime()),
-          ),
-          format: value => (isFinite(searchTimes[value]) ? searchTimes[value] + 's' : '∞'),
-          change: value => {
-            ctrl.ceval.storedMovetime(searchTimes[Number(value)] * 1000);
-            restart();
-          },
+        maxThreads: ctrl.ceval.maxThreads,
+        recommendedThreads: ctrl.ceval.recommendedThreads,
+        maxHash: activeEngine.maxHash ?? 256,
+        maxMultiPv: config.maxMultiPv,
+        onChange: (setting, value) => {
+          this.engineSettings = { ...this.engineSettings, [setting]: value };
+          saveEngineSettings(variant, this.engineSettings);
+          switch (setting) {
+            case 'showLinesPreview':
+              this.suggestions.setPreviewEnabled(Boolean(value));
+              break;
+            case 'multiPv':
+              ctrl.ceval.storedPv(Number(value));
+              restart();
+              break;
+            case 'threads':
+              ctrl.ceval.setThreads(Number(value));
+              restart();
+              break;
+            case 'hashSize':
+              ctrl.ceval.setHashSize(Number(value));
+              restart();
+              break;
+            case 'depth':
+            case 'useCloud':
+              restart();
+              break;
+            case 'arrowUpdates':
+              ctrl.redraw();
+              break;
+          }
         },
-        {
-          name: 'multipv',
-          label: i18n.site.multipleLines,
-          type: 'range',
-          min: 1,
-          max: 5,
-          value: ctrl.ceval.storedPv(),
-          format: value => value + ' / 5',
-          change: value => {
-            ctrl.ceval.storedPv(Number(value));
-            restart();
-          },
-        },
-        {
-          name: 'threads',
-          label: i18n.site.threads,
-          type: 'range',
-          min: ctrl.ceval.engines.active().minThreads ?? 1,
-          max: ctrl.ceval.maxThreads,
-          value: info.threads,
-          change: value => {
-            ctrl.ceval.setThreads(Number(value));
-            restart();
-          },
-        },
-        {
-          name: 'hash',
-          label: i18n.site.memory,
-          type: 'range',
-          min: 16,
-          max: ctrl.ceval.engines.active().maxHash ?? 256,
-          step: 16,
-          value: info.hashSize,
-          format: value => value + ' MB',
-          change: value => {
-            ctrl.ceval.setHashSize(Number(value));
-            restart();
-          },
-        },
-      ];
-      const banqi = ctrl.variantKey === 'banqi';
-      const settings = createAnalysisSettings(
-        banqi ? allSettings.filter(s => ['lines-preview', 'multipv'].includes(s.name)) : allSettings,
-      );
-      for (const [label, action] of [
-        [i18n.site.showThreat, () => ctrl.toggleThreatMode()],
-        [
-          i18n.site.goDeeper,
-          () => {
-            ctrl.ceval.goDeeper();
-            ctrl.redraw();
-          },
-        ],
-      ] as const) {
-        if (banqi) break;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'button button-empty';
-        button.textContent = label;
-        button.addEventListener('click', action);
-        settings.append(button);
+        analyseLine: !ctrl.isEmbed
+          ? {
+              disabled: !ctrl.localAnalysis.canContribute() || ctrl.path === '',
+              onClick: () => {
+                ctrl.ceval.showEnginePrefs(false);
+                ctrl.redraw();
+                void ctrl.localAnalysis.request('currentLine');
+              },
+            }
+          : undefined,
+      });
+      if (variant === 'jieqi') {
+        const engineSelection = createJieqiEngineSelection(id => {
+          ctrl.ceval.selectEngine(id);
+          restart();
+        });
+        engineSelection.querySelector('select')!.value = jieqiId;
+        settings.prepend(engineSelection);
       }
       this.engine.querySelector('.xiangqi-engine-settings')!.replaceWith(settings);
+      updateAnalysisEngineIdentity(this.engine, this.gauge, config);
     }
+
     const settings = this.engine.querySelector<HTMLElement>('.xiangqi-engine-settings')!;
     settings.hidden = !ctrl.ceval.showEnginePrefs();
-    if (!settings.hidden) {
-      const provider = this.provider?.elm as HTMLElement | undefined;
-      const mount = provider ?? document.createElement('div');
-      if (mount.parentElement !== settings) settings.prepend(mount);
-      this.provider = patch(
-        this.provider ?? mount,
-        hl('div.xiangqi-engine-settings__provider', [engineSelection(ctrl)]),
-      );
+    const analyseLineBtn = settings.querySelector<HTMLButtonElement>('button[data-action="analyse-line"]');
+    if (analyseLineBtn) {
+      analyseLineBtn.disabled =
+        !ctrl.localAnalysis.canContribute() || ctrl.path === '' || ctrl.localAnalysis.running;
     }
-    this.engine.querySelector<HTMLInputElement>('input')!.checked = !!ctrl.cevalEnabled();
+
+    const enabled = !!ctrl.cevalEnabled();
+    this.engine.querySelector<HTMLInputElement>('input')!.checked = enabled;
     this.engine.querySelector('button')!.setAttribute('aria-expanded', String(ctrl.ceval.showEnginePrefs()));
     const allowed = ctrl.isCevalAllowed() && ctrl.allowedEval();
-    const score = allowed || undefined;
-    const evaluation = ctrl.cevalEnabled()
-      ? ctrl.threatMode()
-        ? ctrl.node.threat
-        : ctrl.node.ceval
-      : undefined;
-    if (!score && (!ctrl.isCevalAllowed() || !ctrl.cevalEnabled())) this.suggestions.resetEvaluation();
+    const score = (!ctrl.awaitingBook && allowed) || undefined;
+    const evaluation =
+      enabled && !ctrl.awaitingBook ? (ctrl.threatMode() ? ctrl.node.threat : ctrl.node.ceval) : undefined;
+    if (ctrl.awaitingBook) this.suggestions.resetEvaluation();
+    if (!score && (!ctrl.isCevalAllowed() || !enabled)) this.suggestions.resetEvaluation();
     this.suggestions.setEvaluation(score ? { redCp: score.cp, redMate: score.mate } : undefined);
-    if (
+    const bookResult =
+      enabled &&
+      ctrl.isCevalAllowed() &&
+      !ctrl.study?.hideMoves() &&
+      !ctrl.practice &&
+      !ctrl.retro?.isSolving() &&
+      ctrl.bookResult;
+    const name = ctrl.ceval.engines.active().name;
+    const source = bookResult ? 'ChessDB' : name;
+    this.engine.querySelector('.xiangqi-engine__name')!.textContent = bookResult
+      ? i18n.site.cloudAnalysis
+      : i18n.site.engineOnDevice(name);
+    this.gauge.setAttribute('aria-label', i18n.site.engineRedEvaluation(source));
+    if (bookResult) {
+      this.suggestions.renderExplorer(bookResult, moves => ctrl.playUciList(moves));
+      this.elements.engineStatus.textContent = i18n.study.openingBook;
+      this.elements.cloudBadge.textContent = 'ChessDB';
+      this.elements.cloudBadge.title = bookResult.source;
+    } else if (
       ctrl.isCevalAllowed() &&
       evaluation &&
       !ctrl.study?.hideMoves() &&
@@ -203,10 +233,14 @@ class StudyEngineView {
           })),
         },
         moves => ctrl.playUciList(moves),
+        ctrl.ceval.state === CevalState.Idle,
       );
+      this.elements.cloudBadge.textContent = 'CLOUD';
+      this.elements.cloudBadge.removeAttribute('title');
+      this.elements.cloudBadge.hidden = !('cloud' in evaluation && evaluation.cloud);
     } else {
+      this.elements.cloudBadge.hidden = true;
       this.suggestions.clearResults();
-      this.suggestions.showPlaceholders();
       this.elements.engineStatus.textContent = ctrl.ceval.isComputing
         ? i18n.site.calculatingMoves
         : i18n.site.inLocalBrowser;
@@ -227,27 +261,23 @@ class StudyEngineView {
               ? (100 * (evaluation?.depth ?? 0)) / search.depth
               : (100 * (evaluation?.nodes ?? 0)) / search.nodes;
     updateProgressBar(this.engine.querySelector<HTMLElement>('.bar')!, {
-      visible: !!ctrl.cevalEnabled() || !!download,
+      visible: !bookResult && (!!ctrl.cevalEnabled() || !!download),
       active: ctrl.ceval.isComputing || ctrl.ceval.state === CevalState.Loading,
       label: ctrl.ceval.state === CevalState.Loading ? i18n.site.loadingEngine : i18n.site.calculatingMoves,
       percent,
       threat: ctrl.threatMode(),
     });
+    if (bookResult) return;
     if (ctrl.ceval.state === CevalState.Failed)
       this.elements.engineStatus.textContent = i18n.site.engineLoadingFailed;
     else if (ctrl.ceval.state === CevalState.Loading)
       this.elements.engineStatus.textContent = i18n.site.loadingEngine;
-    this.engine.querySelector<HTMLElement>('.xiangqi-engine__name')!.textContent =
-      ctrl.ceval.engines.active().name;
   }
 
   destroy(): void {
+    this.ctrl.cancelBook();
+    this.lifetime.abort();
     this.suggestions.destroy();
-    if (this.provider) {
-      const empty = patch(this.provider, hl('div'));
-      (empty.elm as HTMLElement).remove();
-      this.provider = undefined;
-    }
   }
 }
 

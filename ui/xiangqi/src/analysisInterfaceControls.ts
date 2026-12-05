@@ -1,22 +1,20 @@
 import type { BoardView } from '@lixiangqi/board';
 
 import { dispatchChessgroundResize } from 'lib/boardResize';
+import type { MoveTreeView } from 'lib/treeView';
 import { domDialog, type Dialog } from 'lib/view';
 
 import {
   applyInterfaceSettingsClasses,
   INTERFACE_SETTINGS_KEY,
-  setupGaugeDocking,
   type InterfaceSettings,
 } from './analysisSettings';
-import type { AnalysisTreeView } from './analysisTreeView';
-import { isGaugeDock, type GaugeDock } from './gaugeDock';
 
 interface Options {
   page: HTMLElement;
   eval: HTMLElement;
   ground: BoardView;
-  treeView: Pick<AnalysisTreeView, 'render'>;
+  treeView: Pick<MoveTreeView, 'render'>;
   perspectives?: readonly string[];
   share?: () => void;
   edit?: () => void;
@@ -33,45 +31,17 @@ interface Options {
 export function bindAnalysisInterfaceControls(options: Options): void {
   const panel = requiredElement('#xiangqi-interface-settings');
   const panelButton = requiredElement<HTMLButtonElement>('#xiangqi-interface-settings-button');
-  const dockStatus = requiredElement('#xiangqi-dock-status');
 
   const persist = (): void => {
     localStorage.setItem(INTERFACE_SETTINGS_KEY, JSON.stringify(options.settings()));
   };
   const apply = (): void => {
-    applyInterfaceSettingsClasses(
-      { ...options.settings(), ...options.fixedSettings },
-      options.page,
-      options.eval,
-    );
+    applyInterfaceSettingsClasses({ ...options.settings(), ...options.fixedSettings }, options.page);
   };
-  const settleDockLayout = (): void => {
+  const settleLayout = (): void => {
     requestAnimationFrame(() => dispatchChessgroundResize());
     window.setTimeout(() => dispatchChessgroundResize(), 220);
   };
-  const syncGaugeDockInputs = (): void => {
-    panel
-      .querySelectorAll<HTMLInputElement>('input[name="xiangqi-gauge-dock"]')
-      .forEach(input => (input.checked = input.value === options.settings().gaugeDock));
-  };
-  const setGaugeDock = (dock: GaugeDock, announce = true): void => {
-    if (dock !== options.settings().gaugeDock) {
-      options.updateSettings({ ...options.settings(), gaugeDock: dock });
-      persist();
-      apply();
-      syncGaugeDockInputs();
-      settleDockLayout();
-    }
-    if (announce) dockStatus.textContent = `Evaluation bar docked ${dock}.`;
-  };
-
-  setupGaugeDocking(
-    options.eval,
-    dockStatus,
-    () => ({ ...options.settings(), ...options.fixedSettings }),
-    setGaugeDock,
-    settleDockLayout,
-  );
 
   const panelHome = panel.parentElement!;
   let dialog: Dialog | undefined;
@@ -140,7 +110,7 @@ export function bindAnalysisInterfaceControls(options: Options): void {
     close();
   });
 
-  type InterfaceToggle = Exclude<keyof InterfaceSettings, 'notationLayout' | 'gaugeDock'>;
+  type InterfaceToggle = Exclude<keyof InterfaceSettings, 'notationLayout'>;
   const controls: Array<[string, InterfaceToggle]> = [
     ['#xiangqi-setting-inline', 'inline'],
     ['#xiangqi-setting-annotations', 'annotations'],
@@ -161,7 +131,7 @@ export function bindAnalysisInterfaceControls(options: Options): void {
       options.updateSettings({ ...options.settings(), [key]: input.checked });
       persist();
       apply();
-      if (key === 'gauge') settleDockLayout();
+      if (key === 'gauge') settleLayout();
       options.ground.setPresentation({
         ...options.ground.getPresentation(),
         coordinates: options.settings().coordinates,
@@ -170,14 +140,6 @@ export function bindAnalysisInterfaceControls(options: Options): void {
     });
   });
 
-  syncGaugeDockInputs();
-  if (options.fixedSettings?.gauge === false || options.fixedSettings?.gaugeDock)
-    requiredElement('.xiangqi-gauge-dock-settings').hidden = true;
-  panel.querySelectorAll<HTMLInputElement>('input[name="xiangqi-gauge-dock"]').forEach(input => {
-    input.addEventListener('change', () => {
-      if (input.checked && isGaugeDock(input.value)) setGaugeDock(input.value);
-    });
-  });
   panel.querySelectorAll<HTMLInputElement>('input[name="xiangqi-notation-layout"]').forEach(input => {
     if (options.fixedSettings?.notationLayout) {
       input.closest<HTMLElement>('.xiangqi-setting-radios')!.hidden = true;

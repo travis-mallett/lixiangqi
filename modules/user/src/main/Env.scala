@@ -22,6 +22,19 @@ final class Env(
 
   val api = wire[UserApi]
 
+  val variantStats = VariantStatsApi(db, repo)
+  scheduler.scheduleWithFixedDelay(15.seconds, 1.minute): () =>
+    variantStats
+      .recoverInvalidations()
+      .failed
+      .foreach(e => lila.log("variantStats").error("Replay recovery", e))
+
+  Bus.sub[lila.core.user.UserDelete]: deleted =>
+    variantStats
+      .invalidate(deleted.id, deleted = true)
+      .failed
+      .foreach(e => lila.log("variantStats").error("Account deletion", e))
+
   val lightUserApi: LightUserApi = wire[LightUserApi]
 
   export lightUserApi.{
@@ -53,16 +66,29 @@ final class Env(
 
   Bus.sub[lila.core.mod.MarkCheater]:
     case lila.core.mod.MarkCheater(userId, true) =>
+      variantStats
+        .invalidate(userId)
+        .failed
+        .foreach(e => lila.log("variantStats").error("Fair-play replay", e))
       rankingApi.remove(userId)
       repo.setRoles(userId, Nil)
 
   Bus.sub[lila.core.mod.MarkBooster]: m =>
     if m.value then
+      variantStats
+        .invalidate(m.userId)
+        .failed
+        .foreach(e => lila.log("variantStats").error("Fair-play replay", e))
       rankingApi.remove(m.userId)
       repo.setRoles(m.userId, Nil)
 
   Bus.sub[lila.core.mod.RankBan]: k =>
-    if k.value then rankingApi.remove(k.userId)
+    if k.value then
+      variantStats
+        .invalidate(k.userId)
+        .failed
+        .foreach(e => lila.log("variantStats").error("Rank-ban replay", e))
+      rankingApi.remove(k.userId)
 
   Bus.sub[lila.core.misc.puzzle.StreakRun]: r =>
     api.addPuzRun("streak", r.userId, r.score)

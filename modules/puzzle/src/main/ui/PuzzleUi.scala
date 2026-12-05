@@ -54,8 +54,7 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
         theme.fold(trans.site.xiangqiPuzzlesTitle.txt() + (if landing then "" else s" #$id"))(t =>
           s"${t.name.txt()} — ${trans.site.xiangqiPuzzlesTitle.txt()}"
         )
-    val description = theme.fold(trans.site.xiangqiPuzzlesDescription.txt()): t =>
-      s"${t.description.txt()} ${trans.site.xiangqiPuzzlesDescription.txt()}"
+    val description = theme.fold(trans.site.xiangqiPuzzlesDescription.txt())(_.description.txt())
     Page(title)
       .css("puzzle")
       .csp(_.withWebAssembly)
@@ -92,100 +91,196 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
       .flag(_.zoom)
       .flag(_.zen)
       .flag(_.crossSiteIsolation):
-        bits.show.preload
+        bits.show.preload(
+          Option.when(landing && !isStreak)(
+            div(cls := "puzzle__side__theme")(
+              h1(
+                a(
+                  cls := "puzzle__side__theme__back",
+                  href := (langHref(routes.Puzzle.themes) + theme.fold("")(t => s"#${t.key.value}"))
+                )(theme.fold(trans.site.xiangqiPuzzlesTitle.txt())(_.name.txt()))
+              ),
+              p(description)
+            )
+          )
+        )
 
-  def themes(all: PuzzleAngle.All)(using ctx: Context) =
-    Page(trans.puzzle.puzzleThemes.txt())
+  def themes(
+      all: PuzzleAngle.All,
+      history: Option[lila.core.history.PuzzleHistory],
+      stats: Option[UserPuzzleStats] = None,
+      puzzleRating: Option[chess.IntRating] = None
+  )(using ctx: Context) =
+    Page(trans.site.xiangqiPuzzlesTitle.txt())
       .graph(
-        trans.puzzle.puzzleThemes.txt(),
+        trans.site.xiangqiPuzzlesTitle.txt(),
         trans.site.xiangqiPuzzleThemesDescription.txt(),
         routeUrl(routes.Puzzle.themes)
       )
       .css("puzzle.page")
       .js(esmInit("puzzle.themes"))
+      .js(List(history.map(_ => esmInit("chart.history"))))
       .hrefLangs(lila.ui.LangPath(routes.Puzzle.themes)):
         main(cls := "page-menu puzzle-themes-page")(
           bits.pageMenu("themes", ctx.me),
           div(cls := "page-menu__content box")(
-            h1(cls := "box__top")(trans.puzzle.puzzleThemes()),
-            standardFlash.map(div(cls := "box__pad")(_)),
-            div(cls := "puzzle-themes")(
-              all.themes.map(section =>
-                frag(
-                  (section.name != I18nKey.puzzle.recommended)
-                    .option(h2(id := section.name.value)(section.name())),
-                  section.categories.map(category =>
-                    themeCategory(category.name, category.themes, category.name != section.name)
-                  )
-                )
+            h1(cls := "box__top")(trans.site.xiangqiPuzzlesTitle()),
+            history
+              .map(points =>
+                div(cls := "puzzle-themes__history")(RatingHistory(helpers).puzzle(points, puzzleRating))
               ),
+            standardFlash.map(div(cls := "box__pad")(_)),
+            div(
+              cls := "puzzle-themes",
+              stats.map(s => attr("data-win-rates") := Json.stringify(s.toWinRatesJson))
+            )(
+              all.themes.map: section =>
+                if section.name == I18nKey.puzzle.recommended then
+                  frag(
+                    section.categories.map(category =>
+                      themeCategory(category.name, category.themes, nested = false, stats = stats)
+                    )
+                  )
+                else
+                  details(
+                    cls := "puzzle-themes__section",
+                    id := section.name.value,
+                    attr("open") := "open"
+                  )(
+                    summary(cls := "puzzle-themes__section-summary")(
+                      span(cls := "puzzle-themes__chevron", aria.hidden := "true"),
+                      h2(section.name()),
+                      stats.map: s =>
+                        winRateBadge(
+                          s.sectionWinRate(section.name).getOrElse(WinRate.empty),
+                          "puzzle-themes__winrate--summary"
+                        )
+                    ),
+                    div(cls := "puzzle-themes__section-body")(
+                      section.categories.map(category =>
+                        themeCategory(
+                          category.name,
+                          category.themes,
+                          nested = category.name != section.name,
+                          stats = stats
+                        )
+                      )
+                    )
+                  )
+              ,
               themeInfo
             )
           )
         )
 
+  private def winRateBadge(wr: WinRate, extraClass: String)(using Context): Frag =
+    val pct = wr.percent
+    val label = s"${trans.site.winRate.txt()}: $pct% (${wr.wins}/${wr.nb})"
+    span(
+      cls := (if extraClass.isEmpty then "puzzle-themes__winrate" else s"puzzle-themes__winrate $extraClass"),
+      title := label,
+      aria.label := label
+    )(
+      span(cls := "puzzle-themes__winrate-text")(s"$pct%"),
+      span(
+        cls := "puzzle-themes__ring",
+        attr("style") := s"--progress: $pct%",
+        aria.hidden := "true"
+      )
+    )
+
   private def themeInfo(using Context) =
     p(cls := "puzzle-themes__db text", dataIcon := Icon.Heart):
       trans.puzzleTheme.puzzleDownloadInformation:
-        a(href := "https://database.lixiangqi.org/")("database.lixiangqi.org")
+        a(href := "https://database.lixiangqi.com/")("database.lixiangqi.com")
 
-  private def themeCategory(cat: I18nKey, themes: List[PuzzleTheme.WithCount], nested: Boolean)(using
+  private def themeCategory(
+      cat: I18nKey,
+      themes: List[PuzzleTheme.WithCount],
+      nested: Boolean,
+      stats: Option[UserPuzzleStats]
+  )(using
       Context
   ) =
     val orderedThemes =
       if cat == I18nKey.puzzleTheme.matingMethodsByPieceType || cat == I18nKey.puzzle.mateThemes then themes
       else themes.sortBy(pt => -pt.count)
-    frag(
-      nested.option(h3(cls := "puzzle-themes__category", id := cat.value)(cat())),
-      div(cls := s"puzzle-themes__list ${cat.value.replace(":", "-")}")(
-        orderedThemes.map: pt =>
-          val url =
-            if pt.theme == PuzzleTheme.mix then routes.Puzzle.home
-            else routes.Puzzle.show(pt.theme.key.value)
-          val practiceUrl = (pt.count > 0).option(langHref(url))
-          div(cls := "puzzle-themes__card", id := pt.theme.key.value)(
-            a(
-              cls := "puzzle-themes__link",
-              href := practiceUrl
-            )(
-              span(cls := "puzzle-themes__icon")(
-                img(
-                  src := assetUrl(s"images/puzzle-themes/${pt.theme.iconFile}"),
-                  cls := pt.theme.iconFile.endsWith(".webp").option("puzzle-themes__illustration"),
-                  alt := "",
-                  widthA := 120,
-                  heightA := 72,
-                  attr("loading") := "lazy",
-                  attr("decoding") := "async"
-                )
-              ),
-              span(
-                h4(
-                  pt.theme.name(),
-                  em(cls := "puzzle-themes__count")(pt.count.localize)
-                ),
-                (!PuzzleTheme.pieceTypeMates.contains(pt.theme)).option(span(pt.theme.description()))
+    val list = div(cls := s"puzzle-themes__list ${cat.value.replace(":", "-")}")(
+      orderedThemes.map: pt =>
+        val url =
+          if pt.theme == PuzzleTheme.mix then routes.Puzzle.home
+          else routes.Puzzle.show(pt.theme.key.value)
+        val practiceUrl = (pt.count > 0).option(langHref(url))
+        val hasLesson = PuzzleThemeLesson.find(pt.theme).isDefined
+        val hasLearnPlaceholder =
+          !hasLesson && pt.theme != PuzzleTheme.mix && cat != I18nKey.puzzle.mateThemes &&
+            !PuzzleTheme.pieceTypeMates.contains(pt.theme)
+        div(
+          cls := List(
+            "puzzle-themes__card" -> true,
+            "puzzle-themes__card--has-learn" -> (hasLesson || hasLearnPlaceholder)
+          ),
+          id := pt.theme.key.value
+        )(
+          a(
+            cls := "puzzle-themes__link",
+            href := practiceUrl
+          )(
+            span(cls := "puzzle-themes__icon")(
+              img(
+                src := assetUrl(s"images/puzzle-themes/${pt.theme.iconFile}"),
+                cls := pt.theme.iconFile.endsWith(".webp").option("puzzle-themes__illustration"),
+                alt := "",
+                widthA := 120,
+                heightA := 72,
+                attr("loading") := "lazy",
+                attr("decoding") := "async"
               )
             ),
-            PuzzleThemeLesson
-              .find(pt.theme)
-              .fold[Frag](
-                frag(
-                  (pt.theme != PuzzleTheme.mix && cat != I18nKey.puzzle.mateThemes &&
-                    !PuzzleTheme.pieceTypeMates.contains(pt.theme)).option:
-                    button(
-                      cls := "puzzle-themes__learn text",
-                      tpe := "button",
-                      disabled,
-                      dataIcon := Icon.Book
-                    )(
-                      trans.site.learnMenu()
-                    )
-                )
-              )(themeLesson(_, practiceUrl))
-          )
-      )
+            span(
+              h4(
+                pt.theme.name(),
+                em(cls := "puzzle-themes__count")(pt.count.localize)
+              ),
+              (!PuzzleTheme.pieceTypeMates.contains(pt.theme)).option(span(pt.theme.description()))
+            )
+          ),
+          stats.map: s =>
+            winRateBadge(
+              s.themeWinRate(pt.theme.key).getOrElse(WinRate.empty),
+              "puzzle-themes__winrate--card"
+            ),
+          PuzzleThemeLesson
+            .find(pt.theme)
+            .fold[Frag](
+              frag(
+                hasLearnPlaceholder.option:
+                  button(
+                    cls := "puzzle-themes__learn text",
+                    tpe := "button",
+                    disabled,
+                    dataIcon := Icon.Book
+                  )(
+                    trans.site.learnMenu()
+                  )
+              )
+            )(themeLesson(_, practiceUrl))
+        )
     )
+    if nested then
+      details(cls := "puzzle-themes__group", id := cat.value, attr("open") := "open")(
+        summary(cls := "puzzle-themes__category")(
+          span(cls := "puzzle-themes__chevron", aria.hidden := "true"),
+          h3(cat()),
+          stats.map: s =>
+            winRateBadge(
+              s.categoryWinRate(cat).getOrElse(WinRate.empty),
+              "puzzle-themes__winrate--summary"
+            )
+        ),
+        div(cls := "puzzle-themes__group-body")(list)
+      )
+    else list
 
   def ofPlayer(query: String, user: Option[User], puzzles: Option[Paginator[Puzzle]])(using ctx: Context) =
     val title: String = (user, puzzles).tupled match

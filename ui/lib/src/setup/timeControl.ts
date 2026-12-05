@@ -1,4 +1,4 @@
-import { clockToSpeed } from '@/game';
+import { clockToSpeed } from '@/game/speed';
 import { propWithEffect, type Prop } from '@/index';
 
 import type { ClockConfig, InputValue, MoveTimeLimitConfig, RealValue } from './interfaces';

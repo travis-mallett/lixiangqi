@@ -169,7 +169,6 @@
   <string name="subject">Ҫыру ӑшӗ</string>
   <string name="send">Йар</string>
   <string name="incrementInSeconds">Вӑхӑт хушӑнни, ҫек</string>
-  <string name="freeOnlineChess">Тӳлевсӗр Онлайн Шахмат</string>
   <plurals name="nbWins">
     <item quantity="other">%s ҫӗнтерӳ</item>
   </plurals>
@@ -197,7 +196,6 @@
   <string name="viewTournament">Туринира сӑна</string>
   <string name="backToTournament">Турнира тавӑрӑн</string>
   <string name="backToGame">Вӑййа тавӑрӑн</string>
-  <string name="siteDescription">Шахматла выљамалли тӳлевсӗр сервер. Рекламӑсӑр, плагинсӗр, ӑнлануллӑ интерфейс. Регистратсисӗр выљама май килни. Компйутӑрпа, тусупа йе ӑнсӑрт ӑмӑртуҫӑпа шахматла выљасси.</string>
   <string name="xJoinedTeamY">%1$s -> %2$s ушкӑна хутшӑннӑ</string>
   <string name="xCreatedTeamY">%1$s усӑҫ %2$s ушкӑн йӗркеленӗ</string>
   <string name="averageElo">Вӑтам рейтинг</string>

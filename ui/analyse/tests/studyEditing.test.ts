@@ -2,15 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { h, init } from 'snabbdom';
 
+import { GlyphForm } from '../src/annotations/glyphForm';
 import type AnalyseCtrl from '../src/ctrl';
+import { StudyPersistence } from '../src/persistence';
 import { DescriptionCtrl } from '../src/study/description';
 import { render as lessonEditor } from '../src/study/gamebook/gamebookEdit';
 import type { StudyChapterConfig } from '../src/study/interfaces';
 import type StudyCtrl from '../src/study/studyCtrl';
-import { GlyphForm } from '../src/study/studyGlyph';
 
 document.documentElement.lang = 'en';
-const { TagsForm } = await import('../src/study/studyTags');
+const { TagsForm } = await import('../src/pgn/tagsForm');
 
 document.documentElement.lang = 'en';
 const { StudyChapterEditForm } = await import('../src/study/chapterEditForm');
@@ -42,18 +43,24 @@ test('rapid independent tag and glyph edits are neither dropped nor retargeted',
   const root = {
     data: { chapter: { id: 'one' } },
     vm: { mode: { write: true } },
+    isWriting: () => true,
+    members: { canContribute: () => true },
     makeChange: (type: string, data: unknown) => sent.push({ type, data }),
-    withPosition: (data: object) => ({ ...data, chapterId: 'one', path: 'i1i2/i10i9' }),
   } as unknown as StudyCtrl;
-  const tags = new TagsForm(root, []);
+  const ctrl = { study: root, path: 'i1i2/i10i9', redraw: () => {} } as unknown as AnalyseCtrl;
+  ctrl.persistence = new StudyPersistence(ctrl, root);
+  const tags = new TagsForm(ctrl, []);
   tags.submit('Event', 'Example');
   tags.submit('Red', 'Alice');
   tags.submit('Black', 'Bob');
-  const glyphs = new GlyphForm({ study: root, redraw: () => {} } as unknown as AnalyseCtrl);
+  const glyphs = new GlyphForm(ctrl);
   glyphs.toggleGlyph(1);
   glyphs.toggleGlyph(2);
   glyphs.toggleGlyph(3);
-  assert.equal(sent.length, 6);
+  assert.deepEqual(
+    sent.slice(3),
+    [1, 2, 3].map(id => ({ type: 'toggleGlyph', data: { id, ch: 'one', path: ctrl.path } })),
+  );
   root.data.chapter.id = 'two';
   assert.equal((sent[2] as { data: { chapterId: string } }).data.chapterId, 'one');
 });

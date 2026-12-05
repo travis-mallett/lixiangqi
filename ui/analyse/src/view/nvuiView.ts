@@ -18,7 +18,6 @@ import { formatClock as formatClockName } from 'lib/setup/timeControl';
 import { ops, path as treePath } from 'lib/tree/tree';
 import type { ClientEval } from 'lib/tree/types';
 import { type VNode, type LooseVNodes, type VNodeChildren, hl, bind, noTrans, onInsert } from 'lib/view';
-import { text as xhrText } from 'lib/xhr';
 
 import type { AnalyseNvuiContext } from '../analyse.nvui';
 import { createStudyBoard } from '../board';
@@ -400,23 +399,14 @@ function renderAcpl({ ctrl, moveStyle }: AnalyseNvuiContext): LooseVNodes {
   return res;
 }
 
-const requestAnalysisBtn = ({ ctrl, notify, analysisInProgress }: AnalyseNvuiContext) => {
+const requestAnalysisBtn = ({ ctrl }: AnalyseNvuiContext) => {
   if (ctrl.ongoing || ctrl.synthetic || ctrl.hasFullComputerAnalysis()) return undefined;
-  return analysisInProgress()
-    ? hl('p', 'Server-side analysis in progress')
-    : hl(
-        'button.request-analysis',
-        clickHook(() =>
-          xhrText(`/${ctrl.data.game.id}/request-analysis`, { method: 'post' }).then(
-            () => {
-              analysisInProgress(true);
-              notify.set('Server-side analysis in progress');
-            },
-            () => notify.set('Cannot run server-side analysis'),
-          ),
-        ),
-        i18n.site.requestAComputerAnalysis,
-      );
+  if (ctrl.serverAnalysisInProgress || ctrl.serverAnalysisSubmitting)
+    return hl('p', { attrs: { role: 'status' } }, i18n.site.computerAnalysis);
+  return (
+    ctrl.opts.analysisRequestUrl &&
+    hl('button.request-analysis', clickHook(ctrl.requestServerAnalysis), i18n.site.requestAComputerAnalysis)
+  );
 };
 
 const renderPlayer = (ctrl: AnalyseCtrl, player: Player): LooseVNodes =>

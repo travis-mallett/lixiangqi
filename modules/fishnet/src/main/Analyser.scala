@@ -42,7 +42,8 @@ final class Analyser(
       .exists(game.id)
       .flatMap:
         if _ then fuccess(Analyser.Result.AlreadyAnalysed)
-        else if !gameApi.analysable(game) then fuccess(Analyser.Result.NotAnalysable)
+        else if !lila.xiangqi.VariantPolicy.hasRanks(game.nativeVariant) || !gameApi.analysable(game) then
+          fuccess(Analyser.Result.NotAnalysable)
         else
           val origin = originOpt.getOrElse:
             if sender.system then Origin.autoHunter else Origin.manualRequest

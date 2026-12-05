@@ -1,6 +1,6 @@
-import { manchuEngineFen } from '../../game/manchu';
+import { fairyEngineFen } from '../../game/fairyFen';
 
-export type EngineVariant = 'xiangqi' | 'jieqi' | 'minixiangqi' | 'manchu';
+export type EngineVariant = 'xiangqi' | 'jieqi' | 'minixiangqi' | 'manchu' | 'jungle' | 'janggi';
 
 export interface EngineScore {
   cp?: number;
@@ -116,7 +116,7 @@ export class PikafishProtocol {
   received(command: string): void {
     const parts = command.trim().split(/\s+/);
     if (parts[0] === 'uciok') {
-      if (this.variant === 'minixiangqi' || this.variant === 'manchu') {
+      if (this.variant === 'minixiangqi' || this.variant === 'manchu' || this.variant === 'janggi') {
         this.setOption('UCI_Variant', this.variant);
         this.setOption('Use NNUE', 'false');
       }
@@ -292,7 +292,7 @@ export class PikafishProtocol {
     const moves = history?.moves.map(move => uiMoveToEngine(move, this.variant));
     const fen = this.work.engineFen ?? history?.initialFen ?? this.work.fen;
     this.send(
-      `position fen ${this.variant === 'manchu' ? manchuEngineFen(fen) : fen}${moves?.length ? ` moves ${moves.join(' ')}` : ''}`,
+      `position fen ${this.variant === 'manchu' || this.variant === 'janggi' ? fairyEngineFen(fen) : fen}${moves?.length ? ` moves ${moves.join(' ')}` : ''}`,
     );
     const { search } = this.work;
     const budget =
@@ -404,15 +404,21 @@ export function parsePikafishInfo(
 
 export function engineMoveToUi(move: string, variant: EngineVariant = 'xiangqi'): string | undefined {
   if (variant === 'minixiangqi') return /^[a-g][1-7][a-g][1-7]$/.test(move) ? move : undefined;
-  if (variant === 'manchu') return /^[a-i](10|[1-9])[a-i](10|[1-9])$/.test(move) ? move : undefined;
+  if (variant === 'jungle') return /^[a-g][1-9][a-g][1-9]$/.test(move) ? move : undefined;
+  if (variant === 'manchu' || variant === 'janggi')
+    return /^[a-i](10|[1-9])[a-i](10|[1-9])$/.test(move) ? move : undefined;
   const match = /^([a-i])([0-9])([a-i])([0-9])$/i.exec(move);
   if (!match) return;
   return `${match[1].toLowerCase()}${Number(match[2]) + 1}${match[3].toLowerCase()}${Number(match[4]) + 1}`;
 }
 
 function uiMoveToEngine(move: string, variant: EngineVariant): string {
-  if (variant === 'manchu') {
-    if (!/^[a-i](10|[1-9])[a-i](10|[1-9])$/.test(move)) throw new Error(`Invalid Manchu+ move: ${move}`);
+  if (variant === 'jungle') {
+    if (!/^[a-g][1-9][a-g][1-9]$/.test(move)) throw new Error('Invalid Jungle move: ' + move);
+    return move;
+  }
+  if (variant === 'manchu' || variant === 'janggi') {
+    if (!/^[a-i](10|[1-9])[a-i](10|[1-9])$/.test(move)) throw new Error(`Invalid ${variant} move: ${move}`);
     return move;
   }
   if (variant === 'minixiangqi') {

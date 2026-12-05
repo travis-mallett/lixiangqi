@@ -25,8 +25,8 @@ export const movePattern: RegExp =
 export const isMoreThanText = (str: string): boolean =>
   str.includes('@') || /(\n|(#|\.)\w{2,}|(board|game) \d)/i.test(str);
 
-const linkHtml = (href: string, content: string, expandable = true): string =>
-  `<a${expandable ? '' : ' class="text"'} target="_blank" rel="nofollow noreferrer" href="${href}">${content}</a>`;
+const linkHtml = (href: string, content: string, cls = ''): string =>
+  `<a${cls ? ' class="' + cls + '"' : ''} target="_blank" rel="nofollow noreferrer" href="${href}">${content}</a>`;
 
 export function toLink(url: string): string {
   if (!url.match(/^[A-Za-z]+:\/\//)) url = 'https://' + url;
@@ -52,12 +52,12 @@ export function linkReplace(href: string, body?: string, expandable = true): str
   return linkHtml(
     href.startsWith('/') || href.includes('://') ? href : '//' + href,
     body ? body : href,
-    expandable,
+    expandable ? '' : 'text',
   );
 }
 
 export const userLinkReplace = (_: string, prefix: string, user: string): string =>
-  prefix + linkReplace(userProfilePath(user), '@' + user);
+  prefix + linkHtml(userProfilePath(user), '@' + user, 'ulpt');
 
 export const expandMentions = (html: string): string => html.replace(userPattern, userLinkReplace);
 

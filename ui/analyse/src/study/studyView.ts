@@ -5,7 +5,7 @@ import { renderChat } from 'lib/chat/renderChat';
 import { displayColumns, shareIcon } from 'lib/device';
 import { licon } from 'lib/licon';
 import type { TreeNode, TreePath } from 'lib/tree/types';
-import { type VNode, bind, dataIcon, type LooseVNodes, onInsert, hl, icon } from 'lib/view';
+import { type VNode, bind, dataIcon, type LooseVNodes, onInsert, hl, icon, snabDialog } from 'lib/view';
 import { verticalResize } from 'lib/view/verticalResize';
 import { watchers } from 'lib/view/watchers';
 
@@ -14,46 +14,94 @@ import { renderControls } from '@/view/controls';
 import { renderTools } from '@/view/tools';
 import { renderXiangqiGauge } from '@/view/xiangqiEngine';
 
+import * as commentForm from '../annotations/commentForm';
+import { renderAnnotationContextMenu, renderAnnotationContextMenuGlyphs } from '../annotations/contextMenu';
+import * as glyphForm from '../annotations/glyphForm';
 import type AnalyseCtrl from '../ctrl';
+import { view as localAnalysisView } from '../evalChart/localAnalysis';
 import { view as keyboardView } from '../keyboard';
+import { view as studyShareView } from '../pgn/share';
+import { view as tagsView } from '../pgn/tagsForm';
+import practiceView from '../practice/practiceView';
 import type * as studyDeps from '../study/studyDeps';
 import { render as trainingView } from '../view/roundTraining';
+import {
+  INFO_ICON_SVG,
+  SHARE_ICON_SVG,
+  SIDEBAR_PANEL_ICON_SVG,
+  TAGS_ICON_SVG,
+  renderGlyphsModal,
+  renderInlineTitleDialog,
+  renderLeftPanelRestoreTab,
+  renderLeftPanelWidthHandle,
+  renderUnderboardResizeHandle,
+  renderUnderboardRestoreButton,
+  renderWorkspaceRightRail,
+} from '../workspace';
 import { view as chapterEditFormView } from './chapterEditForm';
 import { view as chapterNewFormView } from './chapterNewForm';
-import * as commentForm from './commentForm';
-import { view as descView } from './description';
+import { view as descView, viewPinnedBanner } from './description';
 import { playButtons as gbPlayButtons, overrideButton as gbOverrideButton } from './gamebook/gamebookButtons';
 import type { Tab, ToolTab } from './interfaces';
 import { view as inviteFormView } from './inviteForm';
-import { view as localAnalysisView } from './localAnalysis';
 import { view as multiBoardView } from './multiBoard';
 import { view as notifView } from './notif';
 import { view as chapterView } from './studyChapters';
 import type StudyCtrl from './studyCtrl';
 import { view as studyFormView } from './studyForm';
-import * as glyphForm from './studyGlyph';
 import { view as memberView } from './studyMembers';
 import { view as searchView } from './studySearch';
-import { view as studyShareView } from './studyShare';
-import { view as tagsView } from './studyTags';
 import { view as topicsView, formView as topicsFormView } from './topics';
 
 export function studyView(ctrl: AnalyseCtrl, study: StudyCtrl, deps: typeof studyDeps): VNode {
   const ctx = viewContext(ctrl, deps);
   const { gamebookPlayView, gaugeOn } = ctx;
+
+  if (ctrl.isEmbed) {
+    return renderMain(
+      ctx,
+      ctrl.keyboardHelp && keyboardView(ctrl),
+      deps.studyView.overboard(study),
+      renderBoard(ctx),
+      gaugeOn && renderXiangqiGauge(ctrl),
+      gamebookPlayView || renderTools(ctx),
+      !gamebookPlayView && renderControls(ctrl),
+      renderUnderboard(ctx),
+      ctrl.keyboardMove && renderKeyboardMove(ctrl.keyboardMove),
+      trainingView(ctrl),
+      hl('aside.analyse__side', deps?.studyView.studySideNodes(study, true)),
+    );
+  }
+
+  const pinnedChapter = viewPinnedBanner(study, true);
+  const pinnedStudy = viewPinnedBanner(study, false);
+  const hasPinned = !!(pinnedChapter || pinnedStudy);
+  const allPinnedCollapsed =
+    hasPinned &&
+    (!pinnedChapter || study.chapterDesc.collapsed) &&
+    (!pinnedStudy || study.studyDesc.collapsed);
+
   return renderMain(
     ctx,
     ctrl.keyboardHelp && keyboardView(ctrl),
     deps.studyView.overboard(study),
+    hasPinned &&
+      hl('div.study__pinned-above', { class: { 'is-collapsed': allPinnedCollapsed } }, [
+        pinnedChapter,
+        pinnedStudy,
+      ]),
     renderBoard(ctx),
     gaugeOn && renderXiangqiGauge(ctrl),
-    gamebookPlayView || renderTools(ctx),
-    !gamebookPlayView && renderControls(ctrl),
+    renderWorkspaceRightRail(ctx, () => study.toggleSideDrawer()),
     renderUnderboard(ctx),
     ctrl.keyboardMove && renderKeyboardMove(ctrl.keyboardMove),
-    trainingView(ctrl),
+    study.vm.sideDrawerOpen() &&
+      hl('div.study__drawer-backdrop', {
+        hook: bind('click', () => study.toggleSideDrawer(false)),
+      }),
+    study.vm.leftPanelCollapsed() && renderLeftPanelRestoreTab(() => study.toggleLeftPanel(false)),
     hl(
-      'aside.analyse__side',
+      'aside#analysis-sidebar.analyse__side',
       {
         hook: onInsert(elm => {
           if (ctrl.opts.$side?.length) {
@@ -61,9 +109,78 @@ export function studyView(ctrl: AnalyseCtrl, study: StudyCtrl, deps: typeof stud
           }
         }),
       },
-      deps?.studyView.studySideNodes(study, true),
+      [
+        deps?.studyView.studySideNodes(study, true),
+        renderLeftPanelWidthHandle(() => study.toggleLeftPanel(true)),
+      ],
     ),
   );
+}
+
+function studySideTopBar(ctrl: StudyCtrl): VNode {
+  const canContribute = ctrl.members.canContribute(),
+    showSticky = ctrl.data.features.sticky && (canContribute || (ctrl.vm.behind && ctrl.isUpdatedRecently()));
+
+  return hl('div.study__side-bar', [
+    hl('div.study__side-modes', [
+      !!showSticky &&
+        hl(
+          'a.mode.sync',
+          {
+            attrs: { title: i18n.study.allSyncMembersRemainOnTheSamePosition },
+            class: { on: ctrl.vm.mode.sticky },
+            hook: bind('click', ctrl.toggleSticky),
+          },
+          [ctrl.vm.behind ? hl('span.behind', ctrl.vm.behind) : hl('icon.is'), 'SYNC'],
+        ),
+      canContribute &&
+        hl(
+          'a.mode.write',
+          {
+            attrs: { title: i18n.study.shareChanges },
+            class: { on: ctrl.vm.mode.write },
+            hook: bind('click', ctrl.toggleWrite),
+          },
+          [hl('icon.is'), 'REC'],
+        ),
+    ]),
+    hl('div.study__side-actions', [
+      hl('button.tags', {
+        attrs: { type: 'button', title: i18n.study.pgnTags, 'aria-label': i18n.study.pgnTags },
+        props: { innerHTML: TAGS_ICON_SVG },
+        hook: bind('click', () => ctrl.openModal('tags')),
+      }),
+      hl('button.share', {
+        attrs: {
+          type: 'button',
+          title: i18n.study.shareAndExport,
+          'aria-label': i18n.study.shareAndExport,
+        },
+        props: { innerHTML: SHARE_ICON_SVG },
+        hook: bind('click', () => ctrl.openModal('share')),
+      }),
+      !ctrl.data.chapter.gamebook &&
+        hl('button.help', {
+          attrs: { type: 'button', title: i18n.study.getTheTour, 'aria-label': i18n.study.getTheTour },
+          props: { innerHTML: INFO_ICON_SVG },
+          hook: bind('click', ctrl.startTour),
+        }),
+      hl('span.study__side-divider', { attrs: { 'aria-hidden': 'true' } }),
+      hl('button.study__side-collapse', {
+        attrs: {
+          type: 'button',
+          title: i18n.study.collapseSidebar,
+          'aria-label': i18n.study.collapseSidebar,
+        },
+        props: { innerHTML: SIDEBAR_PANEL_ICON_SVG },
+        hook: bind('click', () => ctrl.toggleLeftPanel(true)),
+      }),
+      hl('button.study__drawer-close', {
+        attrs: { type: 'button', title: i18n.site.close, ...dataIcon(licon.X) },
+        hook: bind('click', () => ctrl.toggleSideDrawer(false)),
+      }),
+    ]),
+  ]);
 }
 
 export function studySideNodes(ctrl: StudyCtrl, withSearch: boolean): LooseVNodes {
@@ -96,52 +213,39 @@ export function studySideNodes(ctrl: StudyCtrl, withSearch: boolean): LooseVNode
       hl('button.search.narrow', {
         attrs: { ...dataIcon(licon.Search) },
         on: {
-          click: () => ctrl.search.open(true),
+          click: () => {
+            ctrl.vm.sideDrawerOpen(false);
+            ctrl.search.open(true);
+            ctrl.redraw();
+          },
         },
       }),
     ctrl.members.isOwner() &&
       hl('button.more.narrow', {
         attrs: { ...dataIcon(licon.Hamburger), title: i18n.study.editStudy },
         on: {
-          click: () => ctrl.toggleStudyFormIfAllowed(),
+          click: () => {
+            ctrl.vm.sideDrawerOpen(false);
+            ctrl.toggleStudyFormIfAllowed();
+          },
         },
       }),
   ]);
 
   const content = (activeTab === 'members' ? memberView : chapterView)(ctrl);
   const trailer = withSearch && sideTrailerNodes(ctrl);
+  const topBar = !ctrl.relay && !ctrl.ctrl.isEmbed ? studySideTopBar(ctrl) : undefined;
   return [
-    hl('div.study__side', [tabs, content, displayColumns() > 2 && trailer]),
-    displayColumns() < 3 && trailer,
+    hl('div.study__side', [topBar, tabs, content, (displayColumns() > 2 || !ctrl.relay) && trailer]),
+    displayColumns() < 3 && ctrl.relay && trailer,
   ];
 }
 
 export const contextMenu = (ctrl: StudyCtrl, path: TreePath, node: TreeNode): VNode[] =>
-  ctrl.vm.mode.write
-    ? [
-        hl(
-          'a',
-          {
-            attrs: dataIcon(licon.BubbleSpeech),
-            hook: bind('click', () => {
-              ctrl.vm.toolTab('comments');
-              ctrl.commentForm.start(ctrl.currentChapter().id, path, node);
-            }),
-          },
-          i18n.study.commentThisMove,
-        ),
-        hl(
-          'a.glyph-icon',
-          {
-            hook: bind('click', () => {
-              ctrl.vm.toolTab('glyphs');
-              ctrl.ctrl.userJump(path);
-            }),
-          },
-          i18n.study.annotateWithGlyphs,
-        ),
-      ]
-    : [];
+  renderAnnotationContextMenu(ctrl.ctrl, path, node);
+
+export const contextMenuGlyphs = (ctrl: StudyCtrl, path: TreePath, node: TreeNode): VNode | false =>
+  renderAnnotationContextMenuGlyphs(ctrl.ctrl, path, node);
 
 export const overboard = (ctrl: StudyCtrl) =>
   ctrl.chapters.newForm.isOpen()
@@ -156,9 +260,67 @@ export const overboard = (ctrl: StudyCtrl) =>
             ? studyFormView(ctrl.form)
             : ctrl.search.open()
               ? searchView(ctrl.search)
-              : undefined;
+              : renderStudyModal(ctrl);
+
+function renderStudyModal(ctrl: StudyCtrl): VNode | undefined {
+  const modal = ctrl.vm.activeModal();
+  if (!modal) return undefined;
+  switch (modal) {
+    case 'tags':
+      return snabDialog({
+        class: 'study-modal study-modal--tags',
+        modal: true,
+        onClose: ctrl.closeModal,
+        vnodes: [metadata(ctrl)],
+      });
+    case 'share':
+      return snabDialog({
+        class: 'study-modal study-modal--share',
+        modal: true,
+        onClose: ctrl.closeModal,
+        vnodes: [hl('h2', i18n.study.shareAndExport), studyShareView(ctrl.share)],
+      });
+    case 'glyphs':
+      return renderGlyphsModal(ctrl.ctrl, ctrl.closeModal);
+    case 'inlineTitle':
+      return ctrl.vm.inlineTitleTarget
+        ? renderInlineTitleDialog(ctrl.ctrl, ctrl.vm.inlineTitleTarget, ctrl.closeModal)
+        : undefined;
+  }
+}
 
 export function underboard(ctrl: AnalyseCtrl): LooseVNodes {
+  const study = ctrl.study!;
+
+  // Broadcasts (relay) and embeds retain their original underboard tabs untouched.
+  if (study.relay || ctrl.isEmbed) return legacyUnderboard(ctrl);
+
+  if (study.gamebookPlay) {
+    return [notifView(study.notif), descView(study, true), descView(study, false), gbPlayButtons(ctrl)];
+  }
+
+  if (ctrl.practice) {
+    return [notifView(study.notif), hl('div.study__underboard-practice', [practiceView(ctrl)])];
+  }
+
+  const canContribute = study.members.canContribute();
+  const showAnalysis = canShowAnalysis(ctrl) && (canContribute || study.localAnalysis.available());
+  if (!showAnalysis) return [notifView(study.notif)];
+
+  if (study.vm.underboardCollapsed()) {
+    return [notifView(study.notif), renderUnderboardRestoreButton(() => study.toggleUnderboard(false))];
+  }
+
+  return [
+    notifView(study.notif),
+    renderUnderboardResizeHandle(() => study.toggleUnderboard(true)),
+    hl('div.study__underboard-analysis', [
+      hl('div.study__underboard-body', [analysisPanel(ctrl), trainingView(ctrl)]),
+    ]),
+  ];
+}
+
+function legacyUnderboard(ctrl: AnalyseCtrl): LooseVNodes {
   const study = ctrl.study!,
     toolTab = study.vm.toolTab();
   if (study.gamebookPlay)
@@ -254,7 +416,6 @@ function buttons(root: AnalyseCtrl): VNode {
     gbButton = gbOverrideButton(ctrl);
   return hl('div.study__buttons', [
     hl('div.left-buttons.tabs-horiz', { attrs: { role: 'tablist' } }, [
-      // distinct classes (sync, write) allow snabbdom to differentiate buttons
       !!showSticky &&
         hl(
           'a.mode.sync',
@@ -360,7 +521,7 @@ function metadata(ctrl: StudyCtrl): VNode {
       ),
     ]),
     topicsView(ctrl),
-    tagsView(ctrl),
+    tagsView(ctrl.ctrl),
   ]);
 }
 
@@ -375,11 +536,12 @@ function sideTrailerNodes(study: StudyCtrl): LooseVNodes {
         id: resizeId,
         min: () => 28,
         max: () => 28 * 64,
-        initialMaxHeight: () => 28 * 6,
+        initialMaxHeight: () => (study.relay ? 28 * 6 : 28 * 9),
       }),
     showChat && renderChat(study.ctrl.chatCtrl!),
     showChat &&
       resizeId &&
+      study.relay &&
       verticalResize({
         key: 'study-chat',
         id: resizeId,

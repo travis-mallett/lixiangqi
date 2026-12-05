@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="title" stroke-linejoin="round" stroke-linecap="round">
+  <title id="title">狗 · indigo dog emblem</title>
+  <metadata>Animal drawings and two-colour piece design by the LiXiangQi artwork study. Name seals adapt the brush lettering from the LiXiangQi board redraw, based on Dou shou qi board.png, scanned by Steven Varner (Parsa), 2007. https://commons.wikimedia.org/wiki/File:Dou_shou_qi_board.png . Piece artwork licensed under CC BY-SA 3.0 Unported. https://creativecommons.org/licenses/by-sa/3.0/</metadata>
+  <g transform="translate(6.5 6.5) scale(.87)" fill="#231952">
+    <circle cx="50" cy="50" r="50" fill="#231952" />
+    <circle cx="50" cy="50" r="44.8" fill="#fffcf3" />
+    <g class="animal">
+      <path d="M18.3 62.7 Q24.1 58.9 27.9 50.6 C23.2 52.1 20.9 48.8 22.6 41.8         Q23.9 36.2 28.5 29.5 C28.7 21.8 34 17.1 41 16.6 Q46.6 13.7 52.3 15.5         C59 15.5 64 20.2 65.7 26.1 Q66.1 29.3 69.8 30.2 L78.2 31.9         Q81 31.1 84 32 L84.1 35.5 Q83.6 37.7 81.4 38.4 Q82.1 41.7 79.6 43.8         Q77.2 46 74.8 45.5 Q72.2 47.8 68.5 46.7 Q65.6 47.6 62.9 45.5 Q59.5 44.7 56.2 46.2         C49.6 46.8 42.6 46.7 37.5 50.5 Q30.3 56.7 27.4 63.3 Q23.4 64.1 18.3 62.7 Z" />
+      <g fill="#fffcf3">
+        <path d="M31.3 26.4 C34 19.3 42.5 17.9 46.8 22.6           C50.8 27.1 47.1 33.4 43.8 38.2 C41.4 41.6 40.6 46.7 37.2 49.9           Q34.2 52.5 31.4 49.7 C37.5 48.9 36.1 42 39.4 36.3           C42 31.6 46.6 26.9 42.1 23.8 Q37.6 21.1 31.3 26.4 Z" />
+        <path d="M26.6 43.9 Q26.3 36.9 31.9 31.4 Q29.1 36.3 29.2 40.9 Z" />
+        <path d="M53.6 26.6 Q58.3 23.2 63.3 26.8 Q60.9 30.8 55.9 29 Z" />
+        <path d="M63.7 31.5 Q69.4 33.4 77.4 33.6 Q77.5 35.3 79.4 36.5           Q73.8 37 69.4 35.4 Q65.5 34.1 63.7 31.5 Z           M64.9 40.4 Q71.4 41.6 77.5 39.2 Q75.8 42.2 71 42.7 Q67 42.6 64.9 40.4 Z" />
+      </g>
+      <circle cx="59.6" cy="27.3" r="1.4" />
+    </g>
+    <g class="name-seal" transform="translate(50 70.8)">
+      <circle cx="0" cy="0" r="23.1" fill="#fffcf3" />
+      <circle cx="0" cy="0" r="21.4" fill="#231952" />
+      <circle cx="0" cy="0" r="19.5" fill="#fffcf3" />
+      <g transform="scale(.542) translate(-50 -50)">
+        <g transform="translate(48.25 51) scale(3.22388) translate(-48.4375 -18.3125)" fill="#231952" stroke="#231952" stroke-width="0.14">
+          <path d="M42.5 11.2 C44.7 12.0 45.7 14.4 45.6 16.3 Q46.0 20.7 45.4 23.9 Q45.2 24.9 44.4 25.9 Q44.1 26.1 43.7 25.7 L42.6 23.9 Q44.2 24.1 44.5 23.2 C45.0 20.4 45.0 16.9 44.4 14.5 Q44.0 12.7 42.5 11.6Z" />
+          <path d="M41.4 16.6 Q41.9 15.7 43.6 14.6 Q45.9 12.6 46.0 10.6 Q46.9 10.1 47.7 11.1 Q48.0 11.7 47.1 12.4 Q44.8 15.1 41.4 16.6Z" />
+          <path d="M40.1 21.7 Q43.5 18.5 44.7 15.7 L45.6 16.4 Q45.0 18.4 42.8 20.5 Q41.1 22.2 40.1 21.7Z" />
+          <path d="M47.4 16.6 Q49.5 14.3 50.9 12.2 Q51.5 11.3 50.9 10.3 Q51.9 9.3 52.9 10.4 Q53.4 11.0 52.6 11.9 Q50.6 15.0 47.4 16.6Z" />
+          <path d="M49.7 14.7 Q50.6 15.1 51.6 14.6 Q53.5 13.6 54.9 13.9 Q56.0 14.0 56.8 15.2 Q56.8 15.5 56.2 16.4 C55.7 19.5 56.2 24.2 54.2 26.4 Q53.6 27.2 52.9 26.2 L51.9 24.1 Q53.6 24.8 54.1 24.0 C55.0 21.8 55.2 17.8 55.0 16.0 Q54.9 14.7 53.9 14.8 Q52.0 15.1 51.0 15.6 Q50.3 15.6 49.7 15.1Z" />
+          <path d="M47.0 18.2 Q48.0 17.6 48.5 18.5 Q48.0 19.8 48.6 20.9 L48.5 21.8 Q47.9 21.7 47.8 21.1Z" />
+          <path d="M47.8 18.5 Q49.3 18.0 50.3 17.7 Q51.6 17.0 52.5 18.2 Q52.8 18.6 52.2 19.1 Q51.7 19.8 51.7 20.8 Q51.5 21.1 50.6 21.1 L48.5 21.6 L48.3 21.0 Q49.6 20.8 50.3 20.3 Q51.0 19.5 50.5 18.8 Q50.0 18.3 49.2 18.6 L48.1 19.1Z" />
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import catalog from '../src/catalog.json';
-import { sidewallColors, sidewallMaterial } from '../src/motion/material';
+import { sidewallColors, sidewallMaterial, silhouetteSidewall } from '../src/motion/material';
 
 const read = (path: string) => readFileSync(new URL(`../../../public/${path}`, import.meta.url));
 const profile = (path: string, size = 256) => {
@@ -52,4 +52,50 @@ test('wood sidewalls retain the actual bevel lighting, independently of the insc
   assert.deepEqual(colors[0], colors[1]);
   assert.deepEqual(colors[0], colors[2]);
   assert.ok(new Set(colors[0]).size > 10, 'preserve the wood lighting and grain instead of a uniform band');
+});
+
+test('every Janggi piece supplies a silhouette sidewall matched to its own size and bevel', () => {
+  const render = (svg: string | Buffer, size = 256) =>
+    new Uint8ClampedArray(
+      new Resvg(svg, {
+        fitTo: { mode: 'width', value: size },
+        font: { loadSystemFonts: false },
+      }).render().pixels,
+    );
+  const opaqueWidth = (pixels: Uint8ClampedArray, size = 256) => {
+    let minX = size,
+      maxX = -1;
+    for (let y = 0; y < size; y++)
+      for (let x = 0; x < size; x++)
+        if (pixels[(y * size + x) * 4 + 3] > 200) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+        }
+    return maxX - minX + 1;
+  };
+  for (const set of catalog.janggi.pieceSets) {
+    const widths: Record<string, number> = {};
+    for (const [role, path] of Object.entries(set.variants.janggi.faces.black)) {
+      const source = render(read(path), 256);
+      const { color, image } = silhouetteSidewall(source, 256);
+      assert.notEqual(color, '#8f5b3d', `${path}: must not fall back to wood brown`);
+      const svg = decodeURIComponent(image.slice('url("data:image/svg+xml,'.length, -2));
+      const rim = render(svg, 256);
+      widths[role] = opaqueWidth(rim, 256);
+      assert.ok(
+        Math.abs(widths[role] - opaqueWidth(source, 256)) <= 4,
+        `${path}: sidewall width ${widths[role]} should match source width ${opaqueWidth(source, 256)}`,
+      );
+      // Verify the sidewall never bleeds outside the source piece silhouette.
+      for (let y = 0; y < 256; y++)
+        for (let x = 0; x < 256; x++)
+          if (rim[(y * 256 + x) * 4 + 3] > 200)
+            assert.ok(
+              source[(y * 256 + x) * 4 + 3] > 100,
+              `${path}: sidewall leaked outside piece at ${x},${y}`,
+            );
+    }
+    assert.ok(widths.general > widths.cannon, `${set.key}: general sidewall wider than cannon`);
+    assert.ok(widths.cannon > widths.soldier, `${set.key}: cannon sidewall wider than soldier`);
+  }
 });

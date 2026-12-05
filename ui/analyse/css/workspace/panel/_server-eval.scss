@@ -1,0 +1,29 @@
+.study__server-eval {
+  @extend %box-neat;
+
+  position: relative;
+  background: $c-bg-box;
+  text-align: center;
+}
+
+.study__analysis-chart {
+  position: relative;
+  height: 15em;
+  cursor: pointer;
+  direction: ltr;
+}
+
+.advice-summary table:first-child {
+  margin-bottom: 1em;
+}
+
+.move-times-chart .game-duration {
+  position: absolute;
+  inset-inline-end: 0.5em;
+  bottom: 0.2em;
+  padding: 0 0.35em;
+  background: $c-bg-box;
+  color: $c-font-dim;
+  font-size: 0.8em;
+  pointer-events: none;
+}

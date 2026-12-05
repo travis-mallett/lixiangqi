@@ -1,12 +1,15 @@
 import type Sortable from 'sortablejs';
 
 import { blurIfPrimaryClick, defined, prop, type Prop, scrollToInnerSelector } from 'lib';
-import { XIANGQI_START_FEN, oppositeSide as opposite, fenSide as fenColor } from 'lib/game/xiangqi';
+import { analysisStartFen } from 'lib/game';
+import { oppositeSide as opposite, fenSide as fenColor } from 'lib/game/xiangqi';
 import { licon } from 'lib/licon';
 import * as treePath from 'lib/tree/path';
 import { type VNode, bind, hl, alert, icon } from 'lib/view';
+import { variantLabel, variantSymbol, type PickerVariant } from 'lib/view/variantChoices';
 
 import type AnalyseCtrl from '../ctrl';
+import { findTag, looksLikeNativeGame } from '../pgn/tagsForm';
 import type { StudySocketSend } from '../socket';
 import { StudyChapterEditForm } from './chapterEditForm';
 import { StudyChapterNewForm } from './chapterNewForm';
@@ -75,7 +78,8 @@ export default class StudyChaptersCtrl {
     this.store(
       chapters.map(c => ({
         ...c,
-        fen: c.fen || XIANGQI_START_FEN,
+        variant: c.variant || 'xiangqi',
+        fen: c.fen || analysisStartFen(c.variant),
         players: c.players ? this.convertPlayersFromServer(c.players) : undefined,
         orientation: c.orientation || 'red',
         playing: defined(c.lastMove) && c.status === '*',
@@ -92,10 +96,14 @@ export default class StudyChaptersCtrl {
       node = d.n;
     const cp = this.list.get(pos.chapterId);
     if (cp) {
-      const onRelayPath = d.relayPath === treePath.append(d.p.path, d.n.uci!);
+      const nodeId = d.n.id || d.n.uci!;
+      const onRelayPath = d.relayPath === treePath.append(d.p.path, nodeId);
       if (onRelayPath || !d.relayPath) {
         cp.fen = node.fen;
-        cp.position = { ...cp.position, moves: [...treePath.ids(d.p.path), node.uci!] };
+        cp.position = {
+          ...cp.position,
+          moves: [...treePath.ids(d.p.path).map(id => id.split('~')[0]), node.uci!],
+        };
         cp.lastMove = node.uci;
         cp.check = node.state.checkmate ? '#' : node.state.check ? '+' : undefined;
       }
@@ -130,10 +138,7 @@ export function isFinished(c: StudyChapter) {
   return !!result && result !== '*';
 }
 
-export const findTag = (tags: TagArray[], name: string) => tags.find(t => t[0].toLowerCase() === name)?.[1];
-
-export const looksLikeNativeGame = (tags: TagArray[]) =>
-  !!findTag(tags, 'site')?.match(new RegExp(location.hostname + '/\\w{8}$'));
+export { findTag, looksLikeNativeGame };
 
 export const gameLinkAttrs = (roundPath: string, game: { id: ChapterId }) => ({
   href: `${roundPath}/${game.id}`,
@@ -174,6 +179,9 @@ function onListUpdate({ chapters, members }: StudyCtrl, vnode: VNode) {
 export function view(ctrl: StudyCtrl): VNode {
   const canContribute = ctrl.members.canContribute();
   const current = ctrl.currentChapter();
+  const allChapters = ctrl.chapters.list.all();
+  const variants = new Set(allChapters.map(c => c.variant || 'xiangqi'));
+  const showVariantBadges = variants.size > 1 || [...variants].some(v => v !== 'xiangqi');
 
   return hl('div.study__chapters', [
     hl(
@@ -183,9 +191,10 @@ export function view(ctrl: StudyCtrl): VNode {
           insert(vnode) {
             (vnode.elm as HTMLElement).addEventListener('click', async e => {
               const target = e.target as HTMLElement;
-              const id = (target.parentNode as HTMLElement).dataset['id'] || target.dataset['id'];
+              const button = target.closest<HTMLElement>('button[data-id]');
+              const id = button?.dataset['id'];
               if (!id) return;
-              if (target.className === 'act') {
+              if (target.classList.contains('act')) {
                 const chapter = ctrl.chapters.list.get(id);
                 if (chapter) ctrl.chapters.editForm.toggle(chapter);
               } else {
@@ -207,9 +216,12 @@ export function view(ctrl: StudyCtrl): VNode {
           },
         },
       },
-      ctrl.chapters.list.all().map((chapter, i) => {
+      allChapters.map((chapter, i) => {
         const editing = ctrl.chapters.editForm.isEditing(chapter.id);
         const active = !ctrl.vm.loading && current?.id === chapter.id;
+        const chapterVariant = (chapter.variant || 'xiangqi') as PickerVariant;
+        const badgeSymbol = showVariantBadges ? variantSymbol(chapterVariant) : undefined;
+        const badgeTitle = variantLabel(chapterVariant);
         return hl(
           'button',
           {
@@ -219,6 +231,10 @@ export function view(ctrl: StudyCtrl): VNode {
           },
           [
             hl('span', i + 1),
+            badgeSymbol &&
+              hl('i.study__chapter-variant', {
+                attrs: { 'data-icon': badgeSymbol, title: badgeTitle, 'aria-label': badgeTitle },
+              }),
             hl('h3', chapter.name),
             chapter.status && hl('res', chapter.status),
             canContribute && icon(licon.Gear)('.act', { title: i18n.study.editChapter }),

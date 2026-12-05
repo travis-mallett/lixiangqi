@@ -1,5 +1,4 @@
-import { AnalysisTreeView } from 'xiangqi';
-
+import { MoveTreeView } from 'lib/treeView';
 import { hl, type VNode } from 'lib/view';
 
 import type PuzzleCtrl from '../ctrl';
@@ -8,7 +7,7 @@ const views = new WeakMap<Node, { render: () => void; destroy: () => void }>();
 
 export function render(ctrl: PuzzleCtrl): VNode {
   const mount = (vnode: VNode) => {
-    const view = new AnalysisTreeView({
+    const view = new MoveTreeView({
       element: vnode.elm as HTMLElement,
       tree: () => ctrl.tree,
       activePath: () => ctrl.path,
@@ -17,9 +16,7 @@ export function render(ctrl: PuzzleCtrl): VNode {
         ctrl.userJump(path);
         ctrl.redraw();
       },
-      setActivePath: () => {},
-      commit: () => {},
-      readOnly: true,
+      preset: 'readonly',
       notationStyle: () => ctrl.pref.notationStyle,
       emptyText: '',
     });

@@ -1,4 +1,4 @@
-import { aiLevelName } from 'lib/game';
+import { aiLevelName } from 'lib/game/aiLevel';
 import { timeago } from 'lib/i18n';
 import { pubsub } from 'lib/pubsub';
 import { hl, initMiniBoard, onInsert } from 'lib/view';
@@ -24,7 +24,10 @@ const deadline = (game: NowPlaying) => {
   const date = Date.now() + game.secondsLeft * 1000;
   return hl(
     'time.timeago',
-    { hook: onInsert(element => element.setAttribute('datetime', String(date))) },
+    {
+      key: game.janggiSetup ?? game.lastMove,
+      hook: onInsert(element => element.setAttribute('datetime', String(date))),
+    },
     timeago(date),
   );
 };
@@ -35,13 +38,19 @@ const gameCard = (ctrl: LobbyController, game: NowPlaying) => {
   const opponent = game.opponent.ai
     ? aiLevelName(game.opponent.ai, game.variant.key)
     : game.opponent.username;
-  const status = game.isMyTurn ? i18n.site.yourTurn : i18n.site.waitingForOpponent;
+  const status = game.janggiSetup
+    ? game.isMyTurn
+      ? i18n.site.janggiFormation
+      : i18n.site.janggiWaiting
+    : game.isMyTurn
+      ? i18n.site.yourTurn
+      : i18n.site.waitingForOpponent;
   const timeLeft = game.isMyTurn ? deadline(game) : null;
 
   return hl(
     `a.lobby__correspondence-card.${game.variant.key}`,
     {
-      key: `${game.gameId}${game.lastMove}`,
+      key: game.gameId,
       class: { 'lobby__correspondence-card--my-turn': game.isMyTurn },
       attrs: {
         href: `/${game.fullId}`,
@@ -54,6 +63,7 @@ const gameCard = (ctrl: LobbyController, game: NowPlaying) => {
         game.opponent.rank ? hl('small', game.opponent.rank) : null,
       ]),
       hl('span.lobby__correspondence-board.mini-board.cg-wrap.is2d.xiangqi9x10', {
+        key: game.fen,
         attrs: { 'data-state': `${game.fen},${game.orientation || game.color},${game.lastMove}` },
         hook: onInsert(initMiniBoard),
       }),
@@ -98,7 +108,7 @@ function kingdomCard(id: string, players: string[], status: string, encoded?: st
 export default function correspondenceDeck(ctrl: LobbyController) {
   const games = orderedGames(ctrl.data.nowPlaying);
   const kingdoms = (ctrl.data.kingdomsPlaying ?? []).filter(g => !g.realTime);
-  const pending = (ctrl.kingdomOffers ?? []).filter(o => ctrl.myKingdomOffer(o));
+  const pending = (ctrl.kingdomOffers ?? []).filter(o => o.timeMode !== 'realTime' && ctrl.myKingdomOffer(o));
   const count = games.length + kingdoms.length + pending.length;
   if (!count) return null;
 

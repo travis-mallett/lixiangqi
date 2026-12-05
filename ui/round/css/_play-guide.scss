@@ -1,0 +1,797 @@
+$play-guide-col2-min: 240px;
+$play-guide-col3-min: 390px;
+$play-guide-col3-board-max-width: calc(
+  100vw - #{$play-guide-col2-min} - #{$play-guide-col3-min} - 2 * #{$block-gap} - 2 *
+    var(---main-margin, 0px) - #{$scrollbar-width}
+);
+$play-guide-col3-board-width: calc(
+  min(
+      #{$play-guide-col3-board-max-width},
+      calc((#{$col3-uniboard-max-height} - var(--play-guide-extra-height, 0px)) * #{$uniboard-aspect-ratio})
+    ) *
+    var(---board-scale)
+);
+$play-guide-mid-rail-min: 340px;
+$play-guide-mid-board-max-width: calc(
+  100vw - #{$play-guide-mid-rail-min} - #{$block-gap} - 2 * var(---main-margin, 0px) - #{$scrollbar-width}
+);
+$play-guide-mid-board-width: calc(
+  min(#{$play-guide-mid-board-max-width}, calc(#{$col2-uniboard-max-height} * #{$uniboard-aspect-ratio})) *
+    var(---board-scale)
+);
+
+.play-guide-mobile-btn {
+  display: none;
+
+  @include mq-is-col1 {
+    display: block;
+    margin-inline-start: 0.75em;
+
+    &.active {
+      color: $c-primary;
+    }
+  }
+
+  @media (max-width: $xxx-small) {
+    margin-inline-start: 0;
+  }
+}
+
+.play-guide-side-slot {
+  @extend %zen;
+
+  flex: 0 0 auto;
+  margin-top: $block-gap;
+  min-width: 0;
+
+  &.open {
+    display: none;
+  }
+
+  @include mq-is-col1 {
+    margin-top: 0;
+    padding: 0.45rem 0.5rem 0;
+  }
+}
+
+/* Full desktop Guide Mode: left (game info, move list, chat), middle (board), right (guide) */
+@include mq-at-least-col3 {
+  @media (min-height: at-least($tall)) {
+    .round:has(.round__app.play-guide-open) {
+      grid-template-columns:
+        minmax(#{$play-guide-col2-min}, 300px)
+        #{$play-guide-col3-board-width}
+        minmax(#{$play-guide-col3-min}, 480px);
+      grid-template-rows: fit-content(0) auto;
+      grid-template-areas:
+        'app   app   app'
+        'uchat under .';
+      justify-content: center;
+
+      &:has(.round__app.variant-banqi.play-guide-open) {
+        --play-guide-extra-height: 2.6rem;
+      }
+
+      > .round__side {
+        grid-area: 1 / 1 / 2 / 2;
+        align-self: start;
+        height: #{$col3-uniboard-max-height};
+        max-height: #{$col3-uniboard-max-height};
+        min-height: 0;
+        overflow: hidden;
+        z-index: 1;
+        pointer-events: none;
+
+        > * {
+          pointer-events: auto;
+        }
+
+        .game__meta {
+          padding: 0.7rem 0.9rem;
+        }
+
+        .mchat {
+          margin-top: calc(var(--play-guide-table-height, 315px) + 2 * #{$block-gap});
+          min-height: 0;
+        }
+      }
+    }
+  }
+}
+
+.round__app.has-play-guide {
+  @include mq-is-col1 {
+    grid-template-rows: auto $col1-user-height $col1-mat-height auto auto $col1-mat-height $col1-user-height auto auto auto auto auto 0;
+    grid-template-areas:
+      'pocket-top'
+      'user-top'
+      'mat-top'
+      'board'
+      'expi-bot'
+      'mat-bot'
+      'user-bot'
+      'pocket-bot'
+      'controls'
+      'moves'
+      'guide'
+      'voice'
+      'kb-move';
+  }
+
+  @include mq-at-least-col2 {
+    &.play-guide-open {
+      @media (min-height: at-least($tall)) {
+        &:not(:has(.keyboard-move)) {
+          height: min(var(--play-guide-board-height, var(--cg-height, auto)), #{$col3-uniboard-max-height});
+        }
+      }
+    }
+  }
+
+  /* Mid-width (800px-1259px) Guide Mode: full-height spacious guide beside the live board */
+  @include mq-at-least-col2 {
+    @include mq-less-than-col3 {
+      @media (min-height: at-least($tall)) {
+        &.play-guide-open {
+          grid-template-columns: #{$play-guide-mid-board-width} minmax(#{$play-guide-mid-rail-min}, 450px);
+
+          .play-guide-slot.open {
+            grid-area: 1 / 2 / 14 / 3;
+            z-index: 5;
+            align-self: stretch;
+            padding-bottom: 0;
+            height: 100%;
+            max-height: 100%;
+          }
+        }
+      }
+    }
+  }
+
+  /* Full desktop (>= 1260px) Guide Mode: left (moves below game info), middle (board), right (guide) */
+  @include mq-at-least-col3 {
+    @media (min-height: at-least($tall)) {
+      &.play-guide-open {
+        &:not(:has(.keyboard-move)) {
+          height: #{$col3-uniboard-max-height};
+        }
+
+        grid-template-columns: subgrid;
+        grid-template-areas:
+          'voice     board guide'
+          '.         board guide'
+          'mat-top   board guide'
+          'clock-top board guide'
+          'expi-top  board guide'
+          'user-top  board guide'
+          'moves     board guide'
+          'controls  board guide'
+          'user-bot  board guide'
+          'expi-bot  board guide'
+          'clock-bot board guide'
+          'mat-bot   board guide'
+          '.         board guide'
+          '.         kb-move .';
+        grid-template-rows:
+          0 calc(var(--play-guide-meta-height, 120px) + #{$block-gap}) max-content max-content max-content
+          max-content max-content max-content max-content max-content max-content max-content minmax(0, 1fr)
+          max-content;
+
+        .round__app__table {
+          grid-area: 5 / 1 / 11 / 2;
+        }
+
+        #{$rmoves-tag} {
+          z-index: 3;
+        }
+
+        .rcontrols {
+          z-index: 2;
+        }
+
+        .play-guide-slot.open {
+          grid-area: guide;
+          align-self: stretch;
+          padding-bottom: 0;
+          height: 100%;
+          max-height: 100%;
+        }
+      }
+    }
+  }
+}
+
+.play-guide-slot {
+  @extend %zen;
+
+  grid-area: guide;
+  min-width: 0;
+
+  @include mq-at-least-col2 {
+    display: none;
+
+    &.open {
+      display: flex;
+      flex-direction: column;
+      align-self: stretch;
+    }
+  }
+
+  @include mq-phone-landscape {
+    height: auto;
+    min-height: 0;
+  }
+
+  @include mq-is-col1 {
+    padding: 0.45rem 0.5rem 0;
+
+    &.play-guide-slot--playing:not(.open) {
+      display: none;
+    }
+  }
+}
+
+.play-guide__backdrop {
+  display: none;
+}
+
+.play-guide {
+  @extend %box-radius, %box-shadow;
+  @include backdrop-blur-if-background;
+
+  background: $c-bg-box;
+  border: $border;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  color: $c-font;
+  transition: border-color $transition-duration ease;
+
+  &:not(.open):hover,
+  &:not(.open):has(.play-guide__toggle:focus-visible) {
+    border-color: color-mix(in oklab, $c-primary 45%, $c-border);
+  }
+
+  &.open {
+    flex: 1 1 auto;
+    height: 100%;
+    max-height: 100%;
+  }
+}
+
+.play-guide__heading {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.play-guide__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  background: transparent;
+  border: 0;
+  color: $c-font-clear;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color $transition-duration ease,
+    color $transition-duration ease;
+
+  &:hover,
+  &:focus-visible {
+    background: $c-bg-zebra;
+    color: $c-font-clearer;
+
+    .play-guide__chevron {
+      color: $c-primary;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $c-primary;
+    outline-offset: -2px;
+  }
+
+  &[aria-expanded='true'] {
+    padding: 0.7rem 0.95rem;
+    background: $c-bg-zebra;
+    border-bottom: $border;
+    color: $c-font-clearer;
+
+    &:hover,
+    &:focus-visible {
+      background: color-mix(in oklab, $c-primary 8%, $c-bg-zebra);
+    }
+
+    .play-guide__chevron {
+      transform: rotate(180deg);
+      color: $c-font-clear;
+    }
+  }
+}
+
+.play-guide__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: inherit;
+  min-width: 0;
+
+  &::before {
+    color: $c-primary;
+    font-size: 1.08em;
+    flex: 0 0 auto;
+  }
+}
+
+.play-guide__chevron {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: $c-font-dim;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color $transition-duration ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.play-guide__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.85rem 0.95rem 0.95rem;
+  animation: play-guide-body-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.play-guide__settings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding-bottom: 0.8rem;
+  border-bottom: $border;
+}
+
+.play-guide__setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+
+  .cmn-toggle {
+    flex: 0 0 auto;
+  }
+}
+
+.play-guide__setting-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: $c-font-clear;
+  cursor: pointer;
+  margin: 0;
+
+  &::before {
+    color: $c-font-dim;
+    font-size: 1.05em;
+  }
+}
+
+.play-guide__presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.play-guide__preset {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  padding: 0.28rem 0.28rem 0.36rem;
+  border-radius: 7px;
+  border: 1.5px solid $c-border;
+  background: $c-bg-zebra;
+  color: $c-font;
+  cursor: pointer;
+  text-align: center;
+  min-width: 0;
+  transition:
+    border-color $transition-duration ease,
+    background-color $transition-duration ease,
+    box-shadow $transition-duration ease;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: $c-primary;
+    color: $c-font-clear;
+  }
+
+  &.active {
+    border-color: $c-primary;
+    background: color-mix(in oklab, $c-primary 12%, $c-bg-box);
+    box-shadow: 0 0 0 1px color-mix(in oklab, $c-primary 45%, transparent);
+    color: $c-font-clearer;
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+}
+
+.play-guide__thumb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3.1rem;
+  border-radius: 4px;
+  overflow: hidden;
+  background: $c-bg-page;
+  margin-bottom: 0.1rem;
+}
+
+.play-guide__thumb-board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.92;
+}
+
+.play-guide__thumb-piece {
+  position: relative;
+  z-index: 1;
+  width: 2.45rem;
+  height: 2.45rem;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.38));
+}
+
+.play-guide__preset-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: $c-font-clear;
+}
+
+.play-guide__preset-style {
+  font-size: 0.7rem;
+  line-height: 1.2;
+  color: $c-font-dim;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.play-guide__error {
+  margin: 0;
+  font-size: 0.82rem;
+  color: $c-bad;
+}
+
+.play-guide__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.play-guide__section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+
+  h3 {
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: $c-font-dim;
+  }
+}
+
+.play-guide__hint {
+  font-size: 0.78rem;
+  color: $c-font-dim;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Jungle 4x2 piece hierarchy grid */
+.play-guide__ranks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem 0.52rem;
+}
+
+.play-guide__piece {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 7px;
+  background: $c-bg-zebra;
+  min-width: 0;
+}
+
+/* Banqi 7-row piece hierarchy table (both Red & Black active pieces side-by-side) */
+.play-guide__banqi-ranks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.play-guide__banqi-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 7px;
+  background: $c-bg-zebra;
+  min-width: 0;
+}
+
+.play-guide__banqi-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+}
+
+piece.play-guide__banqi-piece {
+  position: static;
+  top: auto;
+  left: auto;
+  z-index: auto;
+  display: inline-block;
+  flex: 0 0 2.35rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.play-guide__badge {
+  flex: 0 0 auto;
+  padding: 0.12rem 0.42rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, $c-primary 15%, $c-bg-box);
+  color: $c-font-clear;
+  font-size: 0.73rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.play-guide__count {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $c-font-dim;
+  font-variant-numeric: tabular-nums;
+}
+
+.play-guide__rank {
+  flex: 0 0 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: color-mix(in oklab, $c-primary 20%, $c-bg-box);
+  color: $c-font-clearer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.play-guide__piece-img {
+  flex: 0 0 2.65rem;
+  width: 2.65rem;
+  height: 2.65rem;
+  object-fit: contain;
+}
+
+.play-guide__piece-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: $c-font-clear;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.play-guide__rules-section {
+  padding-top: 0.7rem;
+  border-top: $border;
+}
+
+.play-guide__objective {
+  margin: 0;
+  padding: 0.52rem 0.72rem;
+  border-inline-start: 4px solid $c-primary;
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in oklab, $c-primary 11%, $c-bg-zebra);
+  font-size: 0.9rem;
+  line-height: 1.42;
+  color: $c-font-clear;
+
+  strong {
+    color: $c-font-clearer;
+  }
+}
+
+.play-guide__rules {
+  margin: 0.15rem 0 0;
+  padding-inline-start: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.36rem;
+  font-size: 0.87rem;
+  line-height: 1.43;
+  color: $c-font;
+
+  li {
+    list-style: disc;
+
+    &::marker {
+      color: $c-primary;
+    }
+  }
+
+  strong {
+    color: $c-font-clear;
+    font-weight: 600;
+  }
+}
+
+/* Mobile portrait & very short landscape: slide-over drawer over the board */
+@mixin play-guide-overlay {
+  .play-guide-slot.open {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    padding: 0;
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .play-guide-slot.open .play-guide__backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 0.5);
+    animation: play-guide-fade-in 180ms ease forwards;
+  }
+
+  .play-guide-slot.open .play-guide {
+    position: relative;
+    z-index: 1;
+    flex: 0 1 auto;
+    width: min(100%, 480px);
+    height: auto;
+    max-height: min(85dvh, 720px);
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+    box-shadow: 0 -8px 28px rgb(0 0 0 / 0.38);
+    animation: play-guide-slide-up 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .play-guide-slot.open .play-guide__toggle[aria-expanded='true'] .play-guide__chevron {
+    transform: none;
+  }
+
+  .play-guide__piece-img {
+    flex: 0 0 2.35rem;
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  piece.play-guide__banqi-piece {
+    flex: 0 0 2.15rem;
+    width: 2.15rem;
+    height: 2.15rem;
+  }
+
+  .play-guide__piece-name {
+    font-size: 0.88rem;
+  }
+
+  .play-guide__rules {
+    font-size: 0.85rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .play-guide-slot.open .play-guide__backdrop,
+    .play-guide-slot.open .play-guide {
+      animation: none;
+    }
+  }
+}
+
+@include mq-is-col1 {
+  @include play-guide-overlay;
+}
+
+@include mq-phone-landscape {
+  @include play-guide-overlay;
+
+  .play-guide-slot.open {
+    align-items: center;
+    padding: 0.75rem;
+  }
+
+  .play-guide-slot.open .play-guide {
+    border-radius: 10px;
+    border-bottom: $border;
+    max-height: 92dvh;
+    width: min(92vw, 480px);
+  }
+}
+
+@keyframes play-guide-body-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes play-guide-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes play-guide-slide-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

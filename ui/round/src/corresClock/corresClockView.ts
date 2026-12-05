@@ -1,4 +1,4 @@
-import type { TopOrBottom } from 'lib/game';
+import { actionColor, playable, type TopOrBottom } from 'lib/game';
 import { formatClockTimeVerbal } from 'lib/game/clock/clockView';
 import { hl, type VNode } from 'lib/view';
 
@@ -33,12 +33,7 @@ function formatClockTime(time: Millis) {
   return str;
 }
 
-export default function (
-  ctrl: CorresClockController,
-  color: Color,
-  position: TopOrBottom,
-  runningColor: Color,
-): VNode {
+export default function (ctrl: CorresClockController, color: Color, position: TopOrBottom): VNode {
   const millis = ctrl.millisOf(color),
     update = (el: HTMLElement) => {
       el.innerHTML = site.blindMode ? formatClockTimeVerbal(millis) : formatClockTime(millis);
@@ -47,7 +42,12 @@ export default function (
     direction = document.dir === 'rtl' && millis < 86400 * 1000 ? 'ltr' : undefined;
   return hl(
     'div.rclock.rclock-correspondence.rclock-' + position,
-    { class: { outoftime: millis <= 0, running: runningColor === color } },
+    {
+      class: {
+        outoftime: millis <= 0,
+        running: playable(ctrl.root.data) && actionColor(ctrl.root.data) === color,
+      },
+    },
     [
       ctrl.data.showBar &&
         hl('div.bar', [hl('span', { attrs: { style: `width: ${ctrl.timePercent(color)}%` } })]),

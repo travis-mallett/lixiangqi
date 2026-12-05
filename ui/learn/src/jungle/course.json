@@ -1,0 +1,844 @@
+[
+  {
+    "id": "board",
+    "title": "boardStage",
+    "levels": [
+      {
+        "id": "start",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["g3", "g4"],
+        "source": "native-start",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "g3g4"
+          }
+        ],
+        "title": "startTitle",
+        "intro": "startIntro",
+        "goal": "startGoal",
+        "mistake": "startMistake",
+        "success": "startSuccess"
+      },
+      {
+        "id": "dens",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "black",
+        "marks": ["d1", "d9"],
+        "source": "native-start",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "d9"
+          },
+          {
+            "kind": "square",
+            "answer": "d1",
+            "prompt": "densStep2Prompt"
+          }
+        ],
+        "title": "densTitle",
+        "intro": "densIntro",
+        "goal": "densGoal",
+        "mistake": "densMistake",
+        "success": "densSuccess"
+      },
+      {
+        "id": "trapsMap",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c1", "d2", "e1", "c9", "d8", "e9"],
+        "source": "native-start",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "d2"
+          },
+          {
+            "kind": "square",
+            "answer": "d8",
+            "prompt": "trapsMapStep2Prompt"
+          }
+        ],
+        "title": "trapsMapTitle",
+        "intro": "trapsMapIntro",
+        "goal": "trapsMapGoal",
+        "mistake": "trapsMapMistake",
+        "success": "trapsMapSuccess"
+      },
+      {
+        "id": "corridors",
+        "fen": "7/e6/7/7/7/7/C2W2D/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a4", "d4", "g4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "d3d4",
+            "wrongMoves": ["d3c4", "d3e4"]
+          }
+        ],
+        "title": "corridorsTitle",
+        "intro": "corridorsIntro",
+        "goal": "corridorsGoal",
+        "mistake": "corridorsMistake",
+        "success": "corridorsSuccess"
+      }
+    ]
+  },
+  {
+    "id": "movement",
+    "title": "movementStage",
+    "levels": [
+      {
+        "id": "walk",
+        "fen": "7/e6/7/7/7/7/2C4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c3", "b3"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3b3",
+            "wrongMoves": ["c3b2"]
+          }
+        ],
+        "title": "walkTitle",
+        "intro": "walkIntro",
+        "goal": "walkGoal",
+        "mistake": "walkMistake",
+        "success": "walkSuccess"
+      },
+      {
+        "id": "ranks",
+        "fen": "7/7/r6/7/7/7/dWp4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["b3", "a3", "c3"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "b3a3",
+            "wrongMoves": ["b3c3"]
+          }
+        ],
+        "title": "ranksTitle",
+        "intro": "ranksIntro",
+        "goal": "ranksGoal",
+        "mistake": "ranksMistake",
+        "success": "ranksSuccess"
+      },
+      {
+        "id": "equals",
+        "fen": "7/7/6e/7/7/c6/C6/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a3", "a4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a3a4"
+          }
+        ],
+        "title": "equalsTitle",
+        "intro": "equalsIntro",
+        "goal": "equalsGoal",
+        "mistake": "equalsMistake",
+        "success": "equalsSuccess"
+      },
+      {
+        "id": "ratElephant",
+        "fen": "7/7/7/7/7/e5r/R5E/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a3", "a4", "g3", "g4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a3a4",
+            "wrongMoves": ["g3g4"],
+            "hint": "ratElephantMistake"
+          }
+        ],
+        "title": "ratElephantTitle",
+        "intro": "ratElephantIntro",
+        "goal": "ratElephantGoal",
+        "mistake": "ratElephantMistake",
+        "success": "ratElephantSuccess"
+      }
+    ]
+  },
+  {
+    "id": "rivers",
+    "title": "riversStage",
+    "levels": [
+      {
+        "id": "swim",
+        "fen": "7/7/6e/7/C6/R6/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a4", "b4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a4b4",
+            "wrongMoves": ["a5b5"]
+          }
+        ],
+        "title": "swimTitle",
+        "intro": "swimIntro",
+        "goal": "swimGoal",
+        "mistake": "swimMistake",
+        "success": "swimSuccess"
+      },
+      {
+        "id": "shoreIn",
+        "fen": "7/7/6e/7/7/Rr5/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a4", "b4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a4a5",
+            "wrongMoves": ["a4b4"]
+          }
+        ],
+        "title": "shoreInTitle",
+        "intro": "shoreInIntro",
+        "goal": "shoreInGoal",
+        "mistake": "shoreInMistake",
+        "success": "shoreInSuccess"
+      },
+      {
+        "id": "shoreOut",
+        "fen": "7/7/6e/7/7/rR5/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a4", "b4", "b3"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "b4b3",
+            "wrongMoves": ["b4a4"]
+          }
+        ],
+        "title": "shoreOutTitle",
+        "intro": "shoreOutIntro",
+        "goal": "shoreOutGoal",
+        "mistake": "shoreOutMistake",
+        "success": "shoreOutSuccess"
+      },
+      {
+        "id": "waterCapture",
+        "fen": "7/7/6e/7/7/1Rr4/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["b4", "c4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "b4c4"
+          }
+        ],
+        "title": "waterCaptureTitle",
+        "intro": "waterCaptureIntro",
+        "goal": "waterCaptureGoal",
+        "mistake": "waterCaptureMistake",
+        "success": "waterCaptureSuccess"
+      },
+      {
+        "id": "friendlyBlock",
+        "fen": "7/e6/7/7/7/LR5/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["b4", "c4", "d4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "b4b5",
+            "wrongMoves": ["a4d4"]
+          }
+        ],
+        "title": "friendlyBlockTitle",
+        "intro": "friendlyBlockIntro",
+        "goal": "friendlyBlockGoal",
+        "mistake": "friendlyBlockMistake",
+        "success": "friendlyBlockSuccess"
+      },
+      {
+        "id": "clearJump",
+        "fen": "7/e6/7/7/1R5/L6/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["b4", "c4", "d4"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a4d4",
+            "wrongMoves": ["a4b4", "a4c4"]
+          }
+        ],
+        "title": "clearJumpTitle",
+        "intro": "clearJumpIntro",
+        "goal": "clearJumpGoal",
+        "mistake": "clearJumpMistake",
+        "success": "clearJumpSuccess"
+      },
+      {
+        "id": "enemyBlock",
+        "fen": "7/e6/7/7/7/Lr5/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a4", "d4"],
+        "illegal": ["a4d4"],
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "b4",
+            "hint": "enemyBlockMistake"
+          }
+        ],
+        "title": "enemyBlockTitle",
+        "intro": "enemyBlockIntro",
+        "goal": "enemyBlockGoal",
+        "mistake": "enemyBlockMistake",
+        "success": "enemyBlockSuccess"
+      },
+      {
+        "id": "twoAxes",
+        "fen": "7/e6/7/7/6t/7/2L4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c3", "c7", "g5", "d5"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3c7"
+          },
+          {
+            "kind": "move",
+            "answer": "g5d5",
+            "prompt": "twoAxesStep2Prompt",
+            "wrongMoves": ["g5f5"],
+            "mistake": "twoAxesStep2Mistake"
+          }
+        ],
+        "title": "twoAxesTitle",
+        "intro": "twoAxesIntro",
+        "goal": "twoAxesGoal",
+        "mistake": "twoAxesMistake",
+        "success": "twoAxesSuccess"
+      },
+      {
+        "id": "landingEmpty",
+        "fen": "7/e6/7/7/7/7/2T4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c3", "c7"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3c7",
+            "wrongMoves": ["c3c4"]
+          }
+        ],
+        "title": "landingEmptyTitle",
+        "intro": "landingEmptyIntro",
+        "goal": "landingEmptyGoal",
+        "mistake": "landingEmptyMistake",
+        "success": "landingEmptySuccess"
+      },
+      {
+        "id": "landingFriend",
+        "fen": "7/e6/2D4/7/7/7/2T4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c3", "c7"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c7b7",
+            "wrongMoves": ["c3c7", "c3c8"]
+          }
+        ],
+        "title": "landingFriendTitle",
+        "intro": "landingFriendIntro",
+        "goal": "landingFriendGoal",
+        "mistake": "landingFriendMistake",
+        "success": "landingFriendSuccess"
+      },
+      {
+        "id": "landingPrey",
+        "fen": "7/e6/2d4/7/7/7/2T4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c3", "c7"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3c7",
+            "hint": "landingPreyMistake"
+          }
+        ],
+        "title": "landingPreyTitle",
+        "intro": "landingPreyIntro",
+        "goal": "landingPreyGoal",
+        "mistake": "landingPreyMistake",
+        "success": "landingPreySuccess"
+      },
+      {
+        "id": "landingStrong",
+        "fen": "7/e6/2l4/7/7/7/2T4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c3", "c7"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3b3",
+            "wrongMoves": ["c3c7"]
+          }
+        ],
+        "title": "landingStrongTitle",
+        "intro": "landingStrongIntro",
+        "goal": "landingStrongGoal",
+        "mistake": "landingStrongMistake",
+        "success": "landingStrongSuccess"
+      }
+    ]
+  },
+  {
+    "id": "traps",
+    "title": "trapsStage",
+    "levels": [
+      {
+        "id": "weakenedTarget",
+        "fen": "7/7/r6/7/7/7/2l4/2D4/2e4 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c1", "d1"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c2c1",
+            "wrongMoves": ["c2c3"]
+          }
+        ],
+        "title": "weakenedTargetTitle",
+        "intro": "weakenedTargetIntro",
+        "goal": "weakenedTargetGoal",
+        "mistake": "weakenedTargetMistake",
+        "success": "weakenedTargetSuccess"
+      },
+      {
+        "id": "trappedRat",
+        "fen": "7/7/d6/7/7/7/7/2E4/2r4 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c1", "c2"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c2c1"
+          }
+        ],
+        "title": "trappedRatTitle",
+        "intro": "trappedRatIntro",
+        "goal": "trappedRatGoal",
+        "mistake": "trappedRatMistake",
+        "success": "trappedRatSuccess"
+      },
+      {
+        "id": "trappedAttacker",
+        "fen": "7/7/R6/7/7/7/3C3/3e3/7 b jungle - 0 1",
+        "orientation": "black",
+        "marks": ["d2", "d3", "e2"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "d2e2",
+            "wrongMoves": ["d2d3"]
+          },
+          {
+            "kind": "move",
+            "answer": "d3e3",
+            "prompt": "trappedAttackerStep2Prompt",
+            "mistake": "trappedAttackerStep2Mistake"
+          },
+          {
+            "kind": "move",
+            "answer": "e2e3",
+            "prompt": "trappedAttackerStep3Prompt",
+            "mistake": "trappedAttackerStep3Mistake"
+          }
+        ],
+        "title": "trappedAttackerTitle",
+        "intro": "trappedAttackerIntro",
+        "goal": "trappedAttackerGoal",
+        "mistake": "trappedAttackerMistake",
+        "success": "trappedAttackerSuccess"
+      },
+      {
+        "id": "ownTrap",
+        "fen": "7/7/r6/7/7/7/7/2c4/2D4 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["c1", "d1", "c2"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c1c2",
+            "wrongMoves": ["c1d1"],
+            "hint": "practiceCaptureHint"
+          }
+        ],
+        "title": "ownTrapTitle",
+        "intro": "ownTrapIntro",
+        "goal": "ownTrapGoal",
+        "mistake": "ownTrapMistake",
+        "success": "ownTrapSuccess"
+      }
+    ]
+  },
+  {
+    "id": "results",
+    "title": "resultsStage",
+    "levels": [
+      {
+        "id": "denEntry",
+        "fen": "7/3C3/3r3/7/7/7/7/7/7 w jungle - 99 1",
+        "orientation": "red",
+        "marks": ["d8", "d9"],
+        "terminal": "den-occupied",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "d8d9",
+            "wrongMoves": ["d8d7"]
+          }
+        ],
+        "title": "denEntryTitle",
+        "intro": "denEntryIntro",
+        "goal": "denEntryGoal",
+        "mistake": "denEntryMistake",
+        "success": "denEntrySuccess"
+      },
+      {
+        "id": "elimination",
+        "fen": "7/7/7/7/7/e6/R6/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "terminal": "elimination",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a3a4",
+            "hint": "practiceCaptureHint"
+          }
+        ],
+        "title": "eliminationTitle",
+        "intro": "eliminationIntro",
+        "goal": "eliminationGoal",
+        "mistake": "eliminationMistake",
+        "success": "eliminationSuccess"
+      },
+      {
+        "id": "immobile",
+        "fen": "7/7/7/7/7/7/7/WT5/d6 w jungle - 0 1",
+        "orientation": "red",
+        "marks": ["a1", "a2", "b1"],
+        "terminal": "immobilization",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "b2b1"
+          }
+        ],
+        "title": "immobileTitle",
+        "intro": "immobileIntro",
+        "goal": "immobileGoal",
+        "mistake": "immobileMistake",
+        "success": "immobileSuccess"
+      },
+      {
+        "id": "mobileDog",
+        "fen": "7/7/7/7/7/7/7/W6/dC5 b jungle - 0 1",
+        "orientation": "black",
+        "marks": ["a1", "a2", "b1"],
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a1b1",
+            "wrongMoves": ["a1a2"],
+            "hint": "mobileDogMistake"
+          }
+        ],
+        "title": "mobileDogTitle",
+        "intro": "mobileDogIntro",
+        "goal": "mobileDogGoal",
+        "mistake": "mobileDogMistake",
+        "success": "mobileDogSuccess"
+      },
+      {
+        "id": "quiet",
+        "fen": "7/7/e6/7/7/7/R6/7/7 w jungle - 99 1",
+        "orientation": "red",
+        "terminal": "jungle-quiet-limit",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a3a2"
+          }
+        ],
+        "title": "quietTitle",
+        "intro": "quietIntro",
+        "goal": "quietGoal",
+        "mistake": "quietMistake",
+        "success": "quietSuccess"
+      },
+      {
+        "id": "repeat",
+        "fen": "7/7/6e/7/7/7/R6/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "terminal": "threefold-repetition",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a3a2"
+          },
+          {
+            "kind": "move",
+            "answer": "g7g8",
+            "prompt": "repeatStep2Prompt"
+          },
+          {
+            "kind": "move",
+            "answer": "a2a3",
+            "prompt": "repeatStep3Prompt"
+          },
+          {
+            "kind": "move",
+            "answer": "g8g7",
+            "prompt": "repeatStep4Prompt"
+          },
+          {
+            "kind": "move",
+            "answer": "a3a2",
+            "prompt": "repeatStep5Prompt"
+          },
+          {
+            "kind": "move",
+            "answer": "g7g8",
+            "prompt": "repeatStep6Prompt"
+          },
+          {
+            "kind": "move",
+            "answer": "a2a3",
+            "prompt": "repeatStep7Prompt"
+          },
+          {
+            "kind": "move",
+            "answer": "g8g7",
+            "prompt": "repeatStep8Prompt"
+          }
+        ],
+        "title": "repeatTitle",
+        "intro": "repeatIntro",
+        "goal": "repeatGoal",
+        "mistake": "repeatMistake",
+        "success": "repeatSuccess"
+      }
+    ]
+  },
+  {
+    "id": "notation",
+    "title": "notationStage",
+    "levels": [
+      {
+        "id": "coordinates",
+        "fen": "7/e6/7/7/7/7/2T4/7/7 w jungle - 0 1",
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "c3c7"
+          }
+        ],
+        "title": "coordinatesTitle",
+        "intro": "coordinatesIntro",
+        "goal": "coordinatesGoal",
+        "mistake": "coordinatesMistake",
+        "success": "coordinatesSuccess"
+      },
+      {
+        "id": "humanReplay",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "black",
+        "history": [
+          "g3g4",
+          "g7f7",
+          "g1g2",
+          "g9g8",
+          "g2g3",
+          "g8g7",
+          "g4f4",
+          "a9a8",
+          "a1a2",
+          "a7a6",
+          "b2b1",
+          "a8a7",
+          "a3b3",
+          "a6a5",
+          "g3g4",
+          "a7a6",
+          "f4f5",
+          "e7e8",
+          "c3c2",
+          "f7e7",
+          "b3c3",
+          "a5b5",
+          "a2a3",
+          "a6a5",
+          "g4d4",
+          "b5b4",
+          "c3b3",
+          "g7f7",
+          "a3a2",
+          "e7d7",
+          "a2b2",
+          "d7d6",
+          "c2c1",
+          "d6d5",
+          "d4g4",
+          "d5d4",
+          "b3c3",
+          "a5a4",
+          "g4g5",
+          "a4a3",
+          "g5g6",
+          "a3a2",
+          "b2b3",
+          "a2b2",
+          "g6g7",
+          "b2b1",
+          "c1c2"
+        ],
+        "source": "brainking-582998",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "b1b2"
+          },
+          {
+            "kind": "move",
+            "answer": "g7f7",
+            "prompt": "humanReplayStep2Prompt",
+            "mistake": "humanReplayStep2Mistake"
+          },
+          {
+            "kind": "choice",
+            "choices": ["humanReplayStep3Choice1", "humanReplayStep3Choice2", "humanReplayStep3Choice3"],
+            "answer": 0,
+            "prompt": "humanReplayStep3Prompt",
+            "mistake": "humanReplayStep3Mistake"
+          }
+        ],
+        "title": "humanReplayTitle",
+        "intro": "humanReplayIntro",
+        "goal": "humanReplayGoal",
+        "mistake": "humanReplayMistake",
+        "success": "humanReplaySuccess"
+      },
+      {
+        "id": "agreement",
+        "fen": "l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/1C3D1/T5L w jungle - 0 1",
+        "orientation": "red",
+        "history": [
+          "g3g4",
+          "g7f7",
+          "g1g2",
+          "g9g8",
+          "g2g3",
+          "g8g7",
+          "g4f4",
+          "a9a8",
+          "a1a2",
+          "a7a6",
+          "b2b1",
+          "a8a7",
+          "a3b3",
+          "a6a5",
+          "g3g4",
+          "a7a6",
+          "f4f5",
+          "e7e8",
+          "c3c2",
+          "f7e7",
+          "b3c3",
+          "a5b5",
+          "a2a3",
+          "a6a5",
+          "g4d4",
+          "b5b4",
+          "c3b3",
+          "g7f7",
+          "a3a2",
+          "e7d7",
+          "a2b2",
+          "d7d6",
+          "c2c1",
+          "d6d5",
+          "d4g4",
+          "d5d4",
+          "b3c3",
+          "a5a4",
+          "g4g5",
+          "a4a3",
+          "g5g6",
+          "a3a2",
+          "b2b3",
+          "a2b2",
+          "g6g7",
+          "b2b1",
+          "c1c2",
+          "b1b2",
+          "g7f7",
+          "c7c8",
+          "f7f8",
+          "e8e9",
+          "f5e5",
+          "d4d3",
+          "f8e8",
+          "e9f9"
+        ],
+        "source": "brainking-582998",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "e8f8"
+          },
+          {
+            "kind": "choice",
+            "choices": ["agreementStep2Choice1", "agreementStep2Choice2", "agreementStep2Choice3"],
+            "answer": 1,
+            "prompt": "agreementStep2Prompt",
+            "mistake": "agreementStep2Mistake"
+          }
+        ],
+        "title": "agreementTitle",
+        "intro": "agreementIntro",
+        "goal": "agreementGoal",
+        "mistake": "agreementMistake",
+        "success": "agreementSuccess"
+      },
+      {
+        "id": "final",
+        "fen": "7/7/7/7/7/w6/6E/D2c3/7 w jungle - 0 1",
+        "orientation": "black",
+        "history": ["a2a3"],
+        "terminal": "den-occupied",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "a3",
+            "hint": "practiceCaptureHint"
+          },
+          {
+            "kind": "move",
+            "answer": "d2d1",
+            "prompt": "finalStep2Prompt",
+            "mistake": "finalStep2Mistake",
+            "hint": "finalStep2Mistake"
+          }
+        ],
+        "title": "finalTitle",
+        "intro": "finalIntro",
+        "goal": "finalGoal",
+        "mistake": "finalMistake",
+        "success": "finalSuccess"
+      }
+    ]
+  }
+]

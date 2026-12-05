@@ -310,7 +310,6 @@
   <string name="subject">শিরোনাম</string>
   <string name="send">পাঠান</string>
   <string name="incrementInSeconds">প্রতি সেকেন্ডে পর্যায়ক্রমিক বৃদ্ধি</string>
-  <string name="freeOnlineChess">ফ্রি অনলাইন দাবা</string>
   <plurals name="nbRated">
     <item quantity="one">%s অনুপাত</item>
     <item quantity="other">%s অনুপাত</item>
@@ -395,7 +394,6 @@
   <string name="mustBeInTeam">অবশ্যই %s টিমে থাকতে হবে।</string>
   <string name="youAreNotInTeam">আপনি %s দলে নেই।</string>
   <string name="backToGame">খেলায় এ ফিরে যান</string>
-  <string name="siteDescription">ফ্রি অনলাইন দাবা খেলা। এখন থেকে পরিচ্ছন্ন ইন্টারফেসে দাবা খেলুন। কোন রেজিস্ট্রেশনের দরকার নেই, নেই কোন বিজ্ঞাপন, এমনকি কোনও প্লাগইন-এরও প্রয়োজন নেই। দাবা খেলুন কম্পিউটারের সাথে, অথবা বন্ধুর সাথে অথবা অজানা যে কোন প্রতিপক্ষের সাথে।</string>
   <string name="xJoinedTeamY">%1$s যোগ দিলেন %2$s দলে</string>
   <string name="xCreatedTeamY">%1$s বানালেন %2$s দল</string>
   <string name="startedStreaming">স্ট্রিমিং চালু করেছেন</string>

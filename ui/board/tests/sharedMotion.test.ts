@@ -7,11 +7,14 @@ import {
   boardPresentation,
   standardXiangqi,
   miniXiangqi,
+  janggi,
+  banqi,
   threeKingdoms,
   type BoardDefinition,
   type BoardPosition,
   type BoardView,
 } from '../src';
+import { janggiOctagonPoints, janggiOctagonRayDistance } from '../src/layout';
 import { graphPoint } from '../src/renderer/graphGeometry';
 
 interface Effect {
@@ -113,6 +116,42 @@ function mount(definition: BoardDefinition, reducedMotion = false) {
   });
   boards.push(board);
   return { board, before, after, from, to, cues };
+}
+
+test('Janggi shadows track each piece diameter on both the board and moving piece', async () => {
+  const { board } = mount(janggi);
+  for (const [role, diameter] of Object.entries({ general: 80, chariot: 66, soldier: 48 })) {
+    board.display({ active: 'red', pieces: new Map([['a1', { face: 'up', role, participant: 'red' }]]) });
+    await settle();
+    for (const selector of ['cg-board > piece', '.xiangqi-piece-shadow[data-key="a1"]']) {
+      const element = board.element.querySelector<HTMLElement>(selector);
+      assert.ok(element, selector);
+      assert.ok(
+        Math.abs(
+          parseFloat(element.style.getPropertyValue('--piece-shadow-size')) - (diameter / 92 / 0.9) * 100,
+        ) < 0.001,
+        role,
+      );
+    }
+  }
+});
+
+for (const participant of ['red', 'black']) {
+  test(`Banqi reveals a neutral back as a ${participant} piece during forward playback`, async () => {
+    const { board } = mount(banqi);
+    board.display({ active: 'red', pieces: new Map([['a1', { face: 'down', back: 'default' }]]) });
+    await tick();
+    board.display(
+      {
+        active: 'black',
+        pieces: new Map([['a1', { face: 'up', role: 'horse', participant }]]),
+        lastMove: ['a1', 'a1'],
+      },
+      { kind: 'forward' },
+    );
+    assert.ok(board.element.querySelector('.jieqi-reveal-front'));
+    await settle();
+  });
 }
 
 for (const definition of [standardXiangqi, miniXiangqi, threeKingdoms]) {
@@ -351,4 +390,72 @@ test('Three Kingdoms resize cancels travel and releases its observer on disposal
     if (previous) Object.defineProperty(globalThis, 'ResizeObserver', previous);
     else delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
   }
+});
+
+test('Janggi last-move indicator renders piece-sized octagonal halos and leaves other variants untouched', async () => {
+  assert.ok(
+    janggiOctagonRayDistance('p', 1, 0, 6.5) < janggiOctagonRayDistance('n', 1, 0, 6.5) &&
+      janggiOctagonRayDistance('n', 1, 0, 6.5) < janggiOctagonRayDistance('k', 1, 0, 6.5),
+  );
+
+  const { board } = mount(janggi);
+  const cases = [
+    ['general', 'k', 'e2', 'e3'],
+    ['horse', 'n', 'b1', 'c3'],
+    ['soldier', 'p', 'e4', 'e5'],
+  ] as const;
+  const connectorLengths: Record<string, number> = {};
+  for (const [role, letter, from, to] of cases) {
+    board.display(
+      {
+        pieces: new Map([[to, { participant: 'red', role, face: 'up' }]]),
+        active: 'black',
+        lastMove: [from, to],
+      },
+      { kind: 'jump' },
+    );
+    await tick();
+    const pieceHalo = board.element.querySelector<SVGSVGElement>(
+      '.xiangqi-last-move-highlight > .janggi-last-move-halo',
+    );
+    const markerHalo = board.element.querySelector<SVGSVGElement>(
+      '.board-marker.last-move-destination > .janggi-last-move-halo',
+    );
+    assert.ok(pieceHalo);
+    assert.ok(markerHalo);
+    assert.equal(pieceHalo.dataset.janggiRole, letter);
+    assert.equal(markerHalo.dataset.janggiRole, letter);
+    const expected = janggiOctagonPoints(letter, 2.6);
+    assert.equal(pieceHalo.querySelector('.janggi-last-move-halo__ring')?.getAttribute('points'), expected);
+    assert.equal(pieceHalo.querySelector('.janggi-last-move-halo__core')?.getAttribute('points'), expected);
+    const line = board.element.querySelector<SVGLineElement>('.xiangqi-last-move-connector line')!;
+    connectorLengths[letter] = Math.hypot(
+      Number(line.getAttribute('x2')) - Number(line.getAttribute('x1')),
+      Number(line.getAttribute('y2')) - Number(line.getAttribute('y1')),
+    );
+  }
+  // A 1-square vertical soldier move leaves a longer connector than a 1-square vertical general move.
+  assert.ok(connectorLengths.p > connectorLengths.k);
+
+  // Reusing the same destination square for a different piece role updates the octagon size.
+  board.display(
+    {
+      pieces: new Map([['e5', { participant: 'red', role: 'chariot', face: 'up' }]]),
+      active: 'black',
+      lastMove: ['e1', 'e5'],
+    },
+    { kind: 'jump' },
+  );
+  await tick();
+  assert.equal(
+    board.element.querySelector<SVGSVGElement>('.xiangqi-last-move-highlight > .janggi-last-move-halo')
+      ?.dataset.janggiRole,
+    'r',
+  );
+
+  // Standard Xiangqi never creates Janggi octagonal halos.
+  const standard = mount(standardXiangqi);
+  standard.board.display(standard.after, { kind: 'jump' });
+  await tick();
+  assert.equal(standard.board.element.querySelectorAll('.janggi-last-move-halo').length, 0);
 });

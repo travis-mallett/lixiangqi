@@ -1,6 +1,18 @@
 @import 'convoMsgs';
 @import 'attachments';
 
+.msg-app .msg-load-failure {
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-align: center;
+
+  div {
+    display: flex;
+    gap: 0.5rem;
+  }
+}
+
 .msg-app {
   &__convo {
     @extend %flex-column;
@@ -183,14 +195,22 @@
         .attachment-items {
           grid-column: 1 / -1;
           grid-row: 1;
-          display: flex;
+          display: grid;
           gap: 4px;
           min-width: 0;
-          overflow-x: auto;
+          max-height: 35vh;
+          overflow-y: auto;
 
           &:not(:empty) {
             padding-bottom: 8px;
           }
+        }
+
+        .attachment-strip {
+          display: flex;
+          gap: 4px;
+          min-width: 0;
+          overflow-x: auto;
         }
 
         .attachment-plus {
@@ -266,11 +286,10 @@
         padding: 0 0.5em;
       }
 
-      .user-link {
+      &__head .user-link {
         font-size: 1.2em;
 
-        .line,
-        .utitle {
+        .line {
           display: none;
         }
       }

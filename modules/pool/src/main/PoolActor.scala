@@ -68,11 +68,10 @@ final private class PoolActor(
     case RunWave =>
       nextWave.cancel()
       // #TODO #FIXME race condition.
-      if !config.acceptsLobbyHooks then self ! HookThieve.PoolHooks(Vector.empty)
-      else hookThieve.candidates(config.clock, config.moveTimeLimit).pipeTo(self)
+      hookThieve.candidates(config.clock, config.moveTimeLimit, config.rankTrack).pipeTo(self)
 
     case HookThieve.PoolHooks(hooks) =>
-      val candidates = members ++ hooks.map(_.member)
+      val candidates = (members ++ hooks.map(_.member)).distinctBy(_.userId)
 
       val pairings = MatchMaking(candidates)
 

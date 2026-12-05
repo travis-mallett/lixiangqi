@@ -74,8 +74,7 @@ body:has(.auth--takex3) {
 
     .lichess-logo-svg {
       height: 50px;
-      fill: var(--takex3-text);
-      stroke: var(--takex3-text);
+      color: var(--takex3-text);
     }
 
     &__between {

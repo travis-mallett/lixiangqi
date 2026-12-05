@@ -26,6 +26,48 @@
       width: 100%;
     }
 
+    @media (max-width: at-most($x-small)) {
+      &#dl-form {
+        table,
+        tbody,
+        tr,
+        th,
+        td {
+          display: block;
+          width: 100%;
+          text-align: start;
+        }
+
+        th {
+          padding-top: 0.8em;
+        }
+
+        .two-columns > div {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 0.4em;
+          margin-bottom: 0.5em;
+        }
+
+        input[type='date'] {
+          grid-column: 1;
+        }
+
+        input {
+          min-width: 0;
+          max-width: 100%;
+        }
+
+        .output td {
+          padding-top: 0;
+        }
+
+        .error {
+          margin-inline-start: 0;
+        }
+      }
+    }
+
     td {
       padding: 0.4em 0;
       text-align: right;

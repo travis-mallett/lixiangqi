@@ -48,6 +48,7 @@ export async function request<T>(
   const response = await fetch(`/api/three-kingdoms/${path}`, {
     method,
     keepalive,
+    signal: AbortSignal.timeout(15000),
     headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
     body: data === undefined ? undefined : JSON.stringify(data),
   });

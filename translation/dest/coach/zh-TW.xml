@@ -26,4 +26,5 @@
   <string name="youtubeVideos">在 Youtube 上的影片</string>
   <string name="allCountries">所有國家和地區</string>
   <string name="lichessRating">Lichess 評分</string>
+  <string name="noCoachesFound">沒有找到教練。</string>
 </resources>

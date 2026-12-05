@@ -26,13 +26,23 @@ final class LearnUi(helpers: Helpers):
     ("chongbentang", "崇本堂梅花谱", "Chong Ben Tang Plum Flower Manual", 20, 2)
   )
 
-  def apply(data: Option[play.api.libs.json.JsValue])(using ctx: Context) =
-    Page("Fundamentals of Xiangqi - learn by playing")
+  private def coursePage(
+      module: String,
+      pageTitle: String,
+      graphTitle: String,
+      description: String,
+      call: play.api.mvc.Call,
+      data: Option[play.api.libs.json.JsValue],
+      localized: Boolean,
+      catalogs: lila.core.i18n.I18nModule.Selector*
+  )(using ctx: Context) =
+    Page(pageTitle)
       .js:
         PageModule(
-          "learn",
+          module,
           Json.obj(
             "data" -> data,
+            "basePath" -> langHref(call),
             "pref" -> Json.obj(
               "coords" -> ctx.pref.coords,
               "destination" -> ctx.pref.destination
@@ -41,15 +51,45 @@ final class LearnUi(helpers: Helpers):
         )
       .css("learn")
       .i18n(_.learn)
+      .i18n(catalogs*)
       .graph(
-        title = "Learn Xiangqi by playing",
-        description =
-          "Learn the board, pieces, rules, notation, tactics, and classical checkmating patterns of Xiangqi.",
-        url = routeUrl(routes.Learn.index)
+        title = graphTitle,
+        description = description,
+        url = routeUrl(call)
       )
-      .hrefLangs(lila.ui.LangPath(routes.Learn.index))
+      .copy(contentLanguage = Option.unless(localized)("en"))
+      .hrefLangs(Option.when(localized)(lila.ui.LangPath(call)))
       .flag(_.zoom):
-        main(id := "learn-app")
+        div(id := "learn-app", st.lang := Option.unless(localized)("en"))(
+          main(cls := "box box-pad")(
+            h1(graphTitle),
+            p(description)
+          )
+        )
+
+  def apply(data: Option[play.api.libs.json.JsValue])(using Context) =
+    coursePage(
+      module = "learn",
+      pageTitle = "Fundamentals of Xiangqi - learn by playing",
+      graphTitle = "Learn Xiangqi by playing",
+      description =
+        "Learn the board, pieces, rules, notation, tactics, and classical checkmating patterns of Xiangqi.",
+      call = routes.Learn.index,
+      data = data,
+      localized = false
+    )
+
+  def jungle(data: Option[play.api.libs.json.JsValue])(using Context) =
+    coursePage(
+      module = "learn.jungle",
+      pageTitle = s"${trans.jungleLearn.courseTitle.txt()} - ${trans.jungleLearn.courseSubtitle.txt()}",
+      graphTitle = trans.jungleLearn.courseTitle.txt(),
+      description = trans.jungleLearn.heroDescription.txt(),
+      call = routes.Learn.jungle,
+      data = data,
+      localized = true,
+      _.jungleLearn
+    )
 
   def specialRulesPage(using ctx: Context) =
     val chinese = ctx.lang.language == "zh"
@@ -81,7 +121,17 @@ final class LearnUi(helpers: Helpers):
           div(cls := "special-rules__controls")
         )
       )
-    Page(text("Special Rules", "特殊规则"))
+    val pageTitle = text("Xiangqi Repetition and Draw Rules", "象棋重复局面与和棋规则")
+    Page(pageTitle)
+      .graph(
+        pageTitle,
+        text(
+          "Explore the Chinese chess rules for repeated checks, chasing, repeated positions and move limits, with playable examples.",
+          "了解象棋长将、长捉、重复局面与自然限着的规则，并通过可回放的实战示例查看裁定。"
+        ),
+        routeUrl(routes.Learn.specialRules)
+      )
+      .hrefLangs(lila.ui.LangPath(routes.Learn.specialRules))
       .css("learn")
       .js(
         PageModule(
@@ -347,7 +397,8 @@ final class LearnUi(helpers: Helpers):
   def ancientManualsPage(using ctx: Context) =
     val chinese = ctx.lang.language == "zh"
     val pageTitle = if chinese then "古谱" else "Ancient Manuals"
-    Page(pageTitle)
+    val browserTitle = if chinese then "中国象棋古谱" else "Classical Xiangqi Manuals"
+    Page(browserTitle)
       .js:
         PageModule(
           "xiangqi.manuals",
@@ -357,10 +408,12 @@ final class LearnUi(helpers: Helpers):
         )
       .css("learn")
       .graph(
-        title = "Ancient Xiangqi Manuals",
-        description = "Study classical Xiangqi manuals by chapter and annotated game.",
+        title = browserTitle,
+        description = (if chinese then "按章节研究中国象棋古谱，浏览经典棋局与评注。"
+                       else "Study classical Chinese chess manuals by chapter and annotated game."),
         url = routeUrl(routes.Learn.ancientManuals)
       )
+      .hrefLangs(lila.ui.LangPath(routes.Learn.ancientManuals))
       .flag(_.zoom):
         main(cls := "ancient-manuals box")(
           header(cls := "ancient-manuals__hero")(
@@ -446,10 +499,10 @@ final class LearnUi(helpers: Helpers):
     val videoUrl = "https://www.youtube.com/watch?v=4CfsnZQAj8k"
     val previewImage = staticAssetUrl("images/learn/rankings/tiantian-rankings-preview.webp")
     val fullImage = staticAssetUrl("images/learn/rankings/tiantian-rankings-full.png")
-    Page("Ranking System")
+    Page("Xiangqi Ranks and Ratings")
       .css("learn")
       .graph(
-        title = "Ranking System",
+        title = "Xiangqi Ranks and Ratings",
         description = "How Xiangqi rank titles relate to rating points, practical skill, and Western Elo.",
         url = routeUrl(routes.Learn.xiangqiRankings)
       ):

@@ -25,6 +25,7 @@ enum RoundBus extends NotBuseable:
       promise: Option[Promise[Unit]] = None,
       receivedAt: Long = nowMillis
   )
+  case JanggiFormation(playerId: GamePlayerId, choice: Int, reply: Promise[Unit])
   case BanqiComputerPlay(
       playerId: GamePlayerId,
       expectedPly: Int,

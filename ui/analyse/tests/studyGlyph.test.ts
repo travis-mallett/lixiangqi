@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { attributesModule, classModule, h, init } from 'snabbdom';
 
+import { GlyphForm, view, viewDisabled } from '../src/annotations/glyphForm';
 import type AnalyseCtrl from '../src/ctrl';
-import { GlyphForm, view, viewDisabled } from '../src/study/studyGlyph';
+import { StudyPersistence } from '../src/persistence';
 
 const palette = {
   move: [{ id: 1, symbol: '!', name: 'Good move' }],
@@ -30,17 +31,19 @@ test('study glyph palette loads once, recovers from failure, and annotates the s
   });
 
   const changes: unknown[] = [];
-  const selected = { chapterId: 'chapter1', path: 'a4a5' };
+  const selected = { ch: 'chapter1', path: 'a4a5' };
   const root = {
+    path: selected.path,
     node: { glyphs: [] },
     study: {
-      withPosition: (data: object) => ({ ...selected, ...data }),
+      data: { chapter: { id: selected.ch } },
       makeChange: (type: string, data: object) => changes.push({ type, data }),
     },
     redraw: () => {
       vnode = patch(vnode, view(form));
     },
   } as unknown as AnalyseCtrl;
+  root.persistence = new StudyPersistence(root, root.study!);
   const form = new GlyphForm(root);
   const patch = init([attributesModule, classModule]);
   const mount = document.createElement('div');

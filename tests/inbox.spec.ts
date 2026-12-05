@@ -37,6 +37,9 @@ test.beforeAll(async () => {
         contents: `
     import { initModule } from './ui/msg/src/msg';
     import { pubsub } from './ui/lib/src/pubsub';
+    import powertip from './ui/site/src/powertip';
+    site.powertip = powertip;
+    powertip.watchMouse();
     pubsub.complete('polyfill.dialog');
     window.inboxEvent = (type, data) => pubsub.emit('socket.in.' + type, data);
     const card = document.querySelector('.lobby__global-chat__room');
@@ -79,6 +82,34 @@ test.beforeAll(async () => {
   if (!address || typeof address === 'string') throw new Error('Inbox fixture unavailable');
   origin = `http://127.0.0.1:${address.port}`;
 });
+for (const width of [390, 820, 1440]) {
+  for (const theme of ['light', 'dark'] as const) {
+    test(`chat uses shared player titles at ${width}px in ${theme}`, async ({ page }, info) => {
+      const { errors } = await inbox(page, width, false, undefined, false, undefined, { theme }, 'IGM');
+      const title = page.locator('.msg-chat-title .utitle');
+      await expect(title).toBeVisible();
+      await expect(title).toHaveText('IGM\u00a0');
+      const sharedColor = await page.evaluate(() => {
+        const reference = document.createElement('span');
+        reference.className = 'utitle';
+        reference.textContent = 'IGM';
+        document.body.append(reference);
+        const color = window.getComputedStyle(reference).color;
+        reference.remove();
+        return color;
+      });
+      await expect(title).toHaveCSS('color', sharedColor);
+      await expect(title).toHaveCSS('font-weight', '700');
+      if (width === 1440)
+        await expect(page.locator('.msg-app__side__contact .utitle').first()).toHaveCSS('color', sharedColor);
+      await page.locator('.msg-app__convo__head').screenshot({
+        path: info.outputPath(`chat-title-${theme}-${width}.png`),
+      });
+      expect(errors).toEqual([]);
+    });
+  }
+}
+
 test('Global Chat precedes other pins and offers only public moderation and notification controls', async ({
   page,
 }) => {
@@ -95,10 +126,72 @@ test('Global Chat precedes other pins and offers only public moderation and noti
   await page.locator('.msg-panel').getByRole('button', { name: 'Close' }).click();
   await page.locator('[data-message-id="theirs"]').click({ button: 'right' });
   const actions = page.getByRole('dialog');
-  await expect(actions.getByRole('button', { name: 'Delete message', exact: true })).toBeVisible();
+  await expect(
+    actions.getByRole('button', { name: translations.inbox.removeMessage, exact: true }),
+  ).toBeVisible();
   await expect(actions.getByRole('button', { name: translations.inbox.edit, exact: true })).toHaveCount(0);
   await expect(actions.getByRole('button', { name: 'Reply', exact: true })).toBeVisible();
 });
+
+for (const [width, theme] of [
+  [390, 'light'],
+  [820, 'dark'],
+  [1440, 'light'],
+  [1440, 'dark'],
+] as const) {
+  test(`group chat profiles and mention picker at ${width}px in ${theme}`, async ({ page }, info) => {
+    await page.route('**/api/player/autocomplete?**', route =>
+      route.fulfill({ json: { result: [{ name: 'Bob' }, { name: 'Bobby' }] } }),
+    );
+    await page.route('**/@/*/mini', route => {
+      const name = new URL(route.request().url()).pathname.split('/')[2];
+      return route.fulfill({ contentType: 'text/html', body: `<strong>${name}</strong> <span>1850</span>` });
+    });
+    const { errors, requests } = await inbox(page, width, false, undefined, true, 'auth', { theme });
+    const room = page.locator('.lobby__global-chat');
+    const row = room.locator('[data-message-id="theirs"]');
+    const photo = row.locator('.msg-avatar-photo');
+    await expect(photo).toBeVisible();
+    const size = await photo.boundingBox();
+    expect(size!.width).toBe(size!.height);
+    await expect(photo).toHaveCSS('border-radius', '50%');
+    for (const [target, name] of [
+      [photo, 'alice'],
+      [row.locator('.msg-author .msg-player'), 'alice'],
+      [row.getByText('@Bob', { exact: true }), 'bob'],
+    ] as const) {
+      await page.mouse.move(1, 1);
+      await expect(page.locator('#powerTip')).toBeHidden();
+      const mini = page.waitForRequest(
+        req => new URL(req.url()).pathname.toLowerCase() === '/@/' + name + '/mini',
+      );
+      await target.hover();
+      await mini;
+      await expect(page.locator('#powerTip')).toContainText('1850');
+    }
+    await page.mouse.move(1, 1);
+    await expect(page.locator('#powerTip')).toBeHidden();
+    const input = room.getByTestId('msg-textarea');
+    await input.fill('@');
+    await expect(room.getByRole('option', { name: /^@alice$/i })).toHaveCount(1);
+    await input.fill('Hey , can you play a game?');
+    await input.evaluate(el => (el as HTMLTextAreaElement).setSelectionRange(4, 4));
+    await input.pressSequentially('@Bo');
+    await expect(room.getByRole('option')).toHaveCount(2);
+    await input.press('ArrowDown');
+    const selected = room.getByRole('option', { selected: true });
+    await expect(selected).toHaveText('@Bobby');
+    const background = await room
+      .getByRole('option', { selected: false })
+      .evaluate(el => window.getComputedStyle(el).backgroundColor);
+    await expect(selected).not.toHaveCSS('background-color', background);
+    await room.screenshot({ path: info.outputPath('mention-picker.png') });
+    await input.press('Enter');
+    await expect(input).toHaveValue('Hey @Bobby, can you play a game?');
+    expect(requests.filter(r => r.fields.text)).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+}
 
 test('chat menu links and buttons share the same hover highlight', async ({ page }) => {
   await inbox(page, 1100);
@@ -177,6 +270,8 @@ async function inbox(
   publicRoom = false,
   card?: 'auth' | 'guest',
   welcome?: { theme: 'light' | 'dark' },
+  playerTitle?: string,
+  attachmentLayout?: Record<string, { mime: string; width?: number; height?: number }>,
 ) {
   await page.setViewportSize({ width, height: 850 });
   const errors: string[] = [];
@@ -187,7 +282,8 @@ async function inbox(
       id: 'mine',
       text: attachments ? '' : 'That cannon move was excellent.',
       attachments,
-      user: legacyPreview ? 'alice' : 'me',
+      attachmentLayout,
+      user: legacyPreview || (attachments && publicRoom) ? 'alice' : 'me',
       date: now - 1000,
       revision: 0,
       history: [],
@@ -199,7 +295,7 @@ async function inbox(
     },
     {
       id: 'theirs',
-      text: 'Shall we play another game?',
+      text: publicRoom ? 'Shall we play another game? @Bob' : 'Shall we play another game?',
       user: 'alice',
       date: now - 2000,
       revision: 0,
@@ -229,7 +325,9 @@ async function inbox(
         ? [
             {
               user: group,
-              lastMsg: { id: 'group-first', text: 'Hello', user: 'alice', date: now + 1, read: false },
+              lastMsg: attachments
+                ? messages[0]
+                : { id: 'group-first', text: 'Hello', user: 'alice', date: now + 1, read: false },
             },
           ]
         : []),
@@ -243,7 +341,7 @@ async function inbox(
       },
     ],
     convo: {
-      user: { name: 'Alice', online: true },
+      user: (attachments && group) || { name: 'Alice', online: true },
       msgs: messages,
       postable: true,
       relations: {},
@@ -257,7 +355,9 @@ async function inbox(
         username: id.charAt(0).toUpperCase() + id.slice(1),
         ...(id === 'alice'
           ? {
+              picture: publicRoom ? '/assets/images/homepage/rated-landscape.webp' : undefined,
               patron: true,
+              title: playerTitle,
               patronColor: 2,
               profile: { flag: 'cn' },
               perfs: { xiangqi: { rank: '5d' } },
@@ -310,7 +410,7 @@ async function inbox(
           admins: publicRoom ? undefined : [...admins],
           canModerate: publicRoom,
           description,
-          members: [{ name: 'Me' }, { name: 'Alice' }, { name: 'Bob' }],
+          members: publicRoom ? undefined : [{ name: 'Me' }, { name: 'Alice' }, { name: 'Bob' }],
           postable: true,
           relations: {},
           msgs: publicRoom ? messages : [],
@@ -470,47 +570,40 @@ async function inbox(
   return { errors, requests };
 }
 
-test('Three Kingdoms chat sends a territorial annotation at the chosen event', async ({ page }) => {
-  const { errors } = await inbox(page, 820);
+test('a conversation can send without relational selector support', async ({ page }) => {
+  // Exercise Firefox 115's selector behavior on newer CI browsers as well.
+  await page.addInitScript(() => {
+    if (!CSS.supports('selector(:has(*))')) return;
+    Element.prototype.querySelectorAll = new Proxy(Element.prototype.querySelectorAll, {
+      apply(target, element, args) {
+        if (args[0].includes(':has(')) throw new DOMException('Unsupported selector', 'SyntaxError');
+        return Reflect.apply(target, element, args);
+      },
+    });
+  });
+  const { errors, requests } = await inbox(page, 1100);
+  const input = page.getByTestId('msg-textarea');
+  await input.fill('你好，可以收到吗？');
+  await page.getByTestId('msg-send-button').click();
+  await expect(input).toHaveValue('');
+  const sent = requests.filter(r => r.path === '/inbox/alice' && r.fields.text);
+  expect(sent.map(r => r.fields.text)).toEqual(['你好，可以收到吗？']);
+  await expect(page.locator(`[data-message-id="me_${sent[0].fields.nonce}"] .msg-receipt`)).toHaveAttribute(
+    'aria-label',
+    'Sent',
+  );
+  expect(errors).toEqual([]);
+});
+
+test('Three Kingdoms catalogue game links send as ordinary links', async ({ page }) => {
+  const { errors, requests } = await inbox(page, 820);
   const link = 'https://lixiangqi.com/three-kingdoms/game/sO7KUrjr';
-  const frames = await page.evaluate(async () => {
-    const url = '/assets/three-kingdoms-engine/main.js';
-    const rules = (await import(url)).ThreeKingdoms;
-    const initial = rules.initial();
-    const move = rules.inspect(initial).moves[0];
-    const next = rules.event(initial, 'red', move);
-    return [initial, next, rules.event(next, 'green', 'draw')].map((fen, ply) => ({
-      fen,
-      ply,
-      move: [undefined, move, 'draw'][ply],
-      turn: rules.inspect(fen).turn,
-      shapes: [],
-      check: false,
-      checkmate: false,
-      capture: false,
-    }));
-  });
-  await page.route('**/inbox/board-preview', route =>
-    route.fulfill({ json: { frames, start: 2, orientation: 'red' } }),
-  );
-  const composer = page.locator('.msg-composer');
-  await composer.locator('textarea').fill(link);
-  await composer.getByRole('button', { name: 'Previous', exact: true }).click();
-  await composer.getByRole('button', { name: 'Start from this position' }).click();
-  await composer.getByRole('button', { name: 'Draw on board' }).click();
-  await composer.locator('.graph-board__location[data-location="wu:4:0"]').click();
-  await expect(composer.locator('.cg-shapes circle')).toHaveCount(1);
-  const sent = page.waitForRequest(
-    request => request.url().endsWith('/inbox/alice') && request.method() === 'POST',
-  );
-  await composer.locator('[data-testid="msg-send-button"]').click();
-  const card = JSON.parse(/name="card"\r\n\r\n([^\r\n]+)/.exec((await sent).postData()!)![1]);
-  expect(card.boards[0]).toMatchObject({
-    source: { kind: 'link', value: link },
-    start: 1,
-    end: 2,
-    marks: [{ ply: 1, fen: frames[1].fen, shapes: [{ orig: 'wu:4:0', brush: 'green' }] }],
-  });
+  await page.getByTestId('msg-textarea').fill(link);
+  await expect(page.locator('.msg-board-player')).toHaveCount(0);
+  await page.getByTestId('msg-send-button').click();
+  await expect(page.locator('.msg-body').getByRole('link', { name: link })).toBeVisible();
+  expect(requests.some(r => r.path === '/inbox/board-preview')).toBe(false);
+  expect(requests.find(r => r.fields.text === link)?.fields.card).toBeUndefined();
   expect(errors).toEqual([]);
 });
 
@@ -646,6 +739,8 @@ for (const width of [320, 960, 1440]) {
       await expect(row.locator('.msg-author')).toContainText('Alice (5d)');
       await expect(row.locator('.msg-author .patron')).toHaveCount(1);
       await expect(row.locator('.msg-author img.flag')).toHaveCount(1);
+      await expect(row.getByRole('link', { name: '@Bob' })).toHaveAttribute('href', '/@/Bob');
+      await expect(row.locator('.msg-author')).toHaveAttribute('href', '/@/alice');
       const avatar = row.locator('..').locator('.msg-author-avatar');
       await expect(avatar).toHaveText('A', { ignoreCase: true });
       const a = (await avatar.boundingBox())!,
@@ -943,12 +1038,17 @@ test('cached chat opens before a held refresh and newer events win', async ({ pa
   const held = new Promise<void>(done => {
     release = done;
   });
-  await page.route('**/inbox/alice', async route => {
-    if (route.request().method() !== 'GET') return route.fallback();
-    await held;
-    await route.fulfill({ json: snapshot });
-  });
-  const requested = page.waitForRequest(r => r.method() === 'GET' && r.url().endsWith('/inbox/alice'));
+  await page.route(
+    url => url.pathname === '/inbox/alice',
+    async route => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      await held;
+      await route.fulfill({ json: snapshot });
+    },
+  );
+  const requested = page.waitForRequest(
+    r => r.method() === 'GET' && new URL(r.url()).pathname === '/inbox/alice',
+  );
   await page.getByRole('button', { name: 'Alice', exact: true }).click();
   await requested;
   await expect(page.locator('.msg-row')).toHaveCount(2);
@@ -958,7 +1058,7 @@ test('cached chat opens before a held refresh and newer events win', async ({ pa
     event('msgChanged', { user: 'alice', kind: 'update', msg: { ...msg, text: 'Stale edit', revision: 1 } });
   }, snapshot.convo.msgs[0]);
   const refreshed = page.waitForResponse(
-    r => r.url().endsWith('/inbox/alice') && r.request().method() === 'GET',
+    r => new URL(r.url()).pathname === '/inbox/alice' && r.request().method() === 'GET',
   );
   release();
   await refreshed;
@@ -986,6 +1086,108 @@ test('receipts clear legacy thread previews without message ids', async ({ page 
 const pixel = Buffer.from('UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA', 'base64');
 const attachmentId = (n: number) => n.toString(16).padStart(32, '0');
 
+for (const width of [390, 820, 1440]) {
+  test('mixed media keeps its first layout at ' + width + 'px', async ({ page }, info) => {
+    const ids = [attachmentId(1), attachmentId(2)];
+    const layout = {
+      [ids[0]]: { mime: 'image/webp', width: 480, height: 240 },
+      [ids[1]]: { mime: 'application/pdf' },
+    };
+    let allowMetadata!: () => void, allowPhoto!: () => void;
+    let metadata = new Promise<void>(done => {
+      allowMetadata = done;
+    });
+    const photo = new Promise<void>(done => {
+      allowPhoto = done;
+    });
+    const picture = await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 480;
+      canvas.height = 240;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#ecce99';
+      ctx.fillRect(0, 0, 480, 240);
+      ctx.strokeStyle = '#79532c';
+      for (let x = 20; x < 480; x += 55) {
+        ctx.beginPath();
+        ctx.moveTo(x, 10);
+        ctx.lineTo(x, 230);
+        ctx.stroke();
+      }
+      for (let y = 10; y <= 230; y += 44) {
+        ctx.beginPath();
+        ctx.moveTo(20, y);
+        ctx.lineTo(460, y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f7e5b8';
+      ctx.beginPath();
+      ctx.arc(240, 98, 20, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '26px serif';
+      ctx.fillStyle = '#9b3022';
+      ctx.textAlign = 'center';
+      ctx.fillText('車', 240, 107);
+      return canvas.toDataURL('image/webp').split(',')[1];
+    });
+    await page.route('**/attachment/msg/item/**', async route => {
+      const url = new URL(route.request().url());
+      const id = url.pathname.split('/').pop()!;
+      if (url.searchParams.has('meta')) {
+        await metadata;
+        return route.fulfill({
+          json: { ...layout[id], name: id === ids[0] ? 'Position.webp' : 'Endgame notes.pdf', size: 8192 },
+        });
+      }
+      expect(url.searchParams.get('photoCache')).toBe('1');
+      await photo;
+      return route.fulfill({ body: Buffer.from(picture, 'base64'), contentType: 'image/webp' });
+    });
+    await inbox(page, width, false, ids, false, undefined, undefined, undefined, layout);
+    const media = page.locator('[data-message-id="mine"] .msg-media');
+    const bounds = () =>
+      media.evaluate(el => {
+        // A locator screenshot may scroll the document to expose the conversation.
+        const thread = el.closest('.msg-app__convo')!.getBoundingClientRect();
+        return [el, ...el.children].map(e => {
+          const r = e.getBoundingClientRect();
+          return [r.x - thread.x, r.y - thread.y, r.width, r.height];
+        });
+      });
+    const first = await bounds();
+    expect(first.length).toBe(3);
+    expect(first[1][3]).toBeCloseTo(first[1][2] / 2);
+    await page.locator('.msg-app__convo').screenshot({ path: info.outputPath('thread-before-media.png') });
+    allowMetadata();
+    await expect(media.getByText('Endgame notes.pdf')).toBeVisible();
+    expect(await bounds()).toEqual(first);
+    allowPhoto();
+    await media.locator('img').evaluate((el: HTMLImageElement) => el.decode());
+    expect(await bounds()).toEqual(first);
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => {
+        document.documentElement.className = document.body.className = document.body.dataset.theme = theme;
+      }, theme);
+      await page.locator('.msg-app__convo').screenshot({ path: info.outputPath('thread-' + theme + '.png') });
+    }
+    const back = page.locator('.msg-app__convo__head__back');
+    if (await back.isVisible()) await back.click();
+    await page.getByRole('button', { name: 'Bob', exact: true }).click();
+    await expect(page.locator('.msg-app__convo__head')).toContainText('Bob');
+    if (await back.isVisible()) await back.click();
+    metadata = new Promise<void>(done => {
+      allowMetadata = done;
+    });
+    await page.getByRole('button', { name: 'Alice', exact: true }).click();
+    await expect(media).toBeVisible();
+    const reopened = await bounds();
+    expect(reopened.map(rect => rect.slice(2))).toEqual(first.map(rect => rect.slice(2)));
+    allowMetadata();
+    await media.locator('img').evaluate((el: HTMLImageElement) => el.decode());
+    expect(await bounds()).toEqual(reopened);
+  });
+}
 for (const [count, width] of [
   [1, 320],
   [2, 768],
@@ -1031,7 +1233,7 @@ for (const [count, width] of [
     await page.route('**/attachment/msg/*/policy', route =>
       route.fulfill({ json: { enabled: true, maxCount: 8, maxBytes: 4194304 } }),
     );
-    const { errors } = await inbox(page, width, false, ids);
+    const { errors } = await inbox(page, width, false, ids, true);
     await expect(page.locator('.attachment-plus')).toBeVisible();
     await expect(page.locator('.msg-app__side__contact__msg').first()).toHaveText(
       translations.site.mediaFiles,
@@ -1039,6 +1241,11 @@ for (const [count, width] of [
     const tiles = page.locator('.msg-album button');
     await expect(tiles).toHaveCount(Math.min(count, 5));
     const rects = await tiles.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+    const bubble = page.locator('.msg-bubble').filter({ has: tiles.first() });
+    const author = await bubble.locator('.msg-author').boundingBox();
+    expect(author).toBeTruthy();
+    expect(author!.y + author!.height).toBeLessThanOrEqual(rects[0].top + 0.01);
+    await bubble.screenshot({ path: info.outputPath('sender-and-album.png') });
     expect(rects[0].width).toBeGreaterThan(65);
     if (count === 3) {
       expect(rects[0].width / rects[1].width).toBeCloseTo(2, 1);
@@ -1054,6 +1261,13 @@ for (const [count, width] of [
     const dialog = page.getByRole('dialog');
     const mainImage = dialog.locator('.msg-lightbox-stage img');
     await expect(mainImage).toBeVisible();
+    // The browser supplies Copy image when the message row does not cancel the native event.
+    const allowsImageMenu = await mainImage.evaluate(img =>
+      img.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+    );
+    expect(allowsImageMenu).toBe(true);
+    if (count === 1) await dialog.screenshot({ path: info.outputPath('image-preview.png') });
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
     const imageBox = await mainImage.boundingBox();
     const stageBox = await dialog.locator('.msg-lightbox-stage').boundingBox();
     expect(Math.abs(imageBox!.x + imageBox!.width / 2 - width / 2)).toBeLessThan(2);
@@ -1088,6 +1302,90 @@ test('a delivered clip opens the authenticated MP4 in the lightbox', async ({ pa
   await expect(dialog.locator('[download]')).toHaveAttribute('download', 'game.mp4');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('file picker and clipboard photos use the same upload and retain the draft after errors', async ({
+  page,
+}, info) => {
+  const limit = 10 * 1024 * 1024;
+  const uploads: string[] = [];
+  await page.route('**/attachment/msg/**', route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/policy'))
+      return route.fulfill({ json: { enabled: true, maxCount: 8, maxBytes: 4194304, maxPhotoBytes: limit } });
+    if (path.endsWith('/upload')) {
+      const name = route.request().headers()['x-attachment-name'];
+      uploads.push(name);
+      if (name === 'picked.webp' && uploads.length === 1) return route.fulfill({ status: 503 });
+      if (name === 'proxy.webp') return route.fulfill({ status: 413, body: '' });
+      return route.fulfill({ json: { id: attachmentId(uploads.length), state: 'ready' } });
+    }
+    return route.fulfill({ json: { name: 'photo.webp', size: pixel.length, mime: 'image/webp' } });
+  });
+  const { requests, errors } = await inbox(page, 390);
+  const caption = page.getByTestId('msg-textarea');
+  await caption.fill('A photo from today');
+  const pick = (name: string, size: number) =>
+    page
+      .locator('.attachment-menu input')
+      .first()
+      .setInputFiles({
+        name,
+        mimeType: 'image/webp',
+        buffer: Buffer.concat([pixel], size),
+      });
+  const send = page.getByTestId('msg-send-button');
+  await pick('camera-original.webp', limit + 1);
+  const failure = page.locator('.attachment-failed');
+  await expect(failure).toContainText(
+    'File too large. Photos can be up to 10 MiB and other files up to 4 MiB.',
+  );
+  await expect(send).toBeDisabled();
+  for (const width of [390, 820, 1280]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate(theme => {
+        document.documentElement.className = document.body.className = theme;
+        document.body.dataset.theme = theme;
+      }, theme);
+      await expect(failure.getByRole('button', { name: 'Remove attachment' })).toBeInViewport();
+      expect(await failure.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      await page
+        .locator('.msg-composer')
+        .screenshot({ path: info.outputPath(`photo-error-${width}-${theme}.png`) });
+    }
+  }
+  await failure.getByRole('button', { name: 'Remove attachment' }).click();
+  await pick('proxy.webp', pixel.length);
+  await send.click();
+  await expect(failure).toContainText('Choose a smaller file.');
+  await failure.getByRole('button', { name: 'Remove attachment' }).click();
+  uploads.length = 0;
+  await pick('picked.webp', limit);
+  await caption.evaluate((el, bytes) => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(bytes)], 'pasted.webp', { type: 'image/webp' }));
+    // Firefox constructs a separate clipboard for synthetic ClipboardEvents. Supply
+    // the file items a native paste handler receives, including the items-only form.
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', {
+      value: { files: [], items: data.items, getData: () => '' },
+    });
+    el.dispatchEvent(event);
+  }, Array.from(pixel));
+  await expect(page.locator('.photo-tile')).toHaveCount(2);
+  await send.click();
+  await expect(failure.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(caption).toHaveValue('A photo from today');
+  await failure.getByRole('button', { name: 'Try again' }).click();
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect(caption).toHaveValue('');
+  expect(uploads).toEqual(['picked.webp', 'pasted.webp', 'picked.webp']);
+  expect(requests.some(r => r.fields.attachments === [attachmentId(3), attachmentId(2)].join(','))).toBe(
+    true,
+  );
   expect(errors).toEqual([]);
 });
 
@@ -1254,7 +1552,7 @@ test('new group, mentions, chat folders, archive and full-history search', async
   await expect(alice.getByRole('button', { name: 'Remove admin' })).toBeVisible();
   await convo.getByRole('button', { name: 'Close', exact: true }).click();
   await convo.locator('textarea').fill('@Al');
-  await convo.getByRole('button', { name: '@Alice' }).click();
+  await convo.getByRole('option', { name: '@Alice' }).click();
   await expect(convo.locator('textarea')).toHaveValue('@Alice ');
   await convo.getByRole('button', { name: 'Search in chat' }).click();
   await convo.getByRole('searchbox').fill('last season');
@@ -1422,7 +1720,9 @@ test('a qualifying landscape link image uses the Signal banner layout', async ({
   const image = Buffer.from(landscape, 'base64');
   await page.route('**/attachment/msg/item/**', route =>
     new URL(route.request().url()).searchParams.has('meta')
-      ? route.fulfill({ json: { name: 'preview.webp', size: image.length, mime: 'image/webp' } })
+      ? route.fulfill({
+          json: { name: 'preview.webp', size: image.length, mime: 'image/webp', width: 400, height: 240 },
+        })
       : route.fulfill({ body: image, contentType: 'image/webp' }),
   );
   await inbox(page, 1440);
@@ -1472,4 +1772,275 @@ test('failed poll offers a single retry and can be discarded locally', async ({ 
   await page.getByRole('button', { name: 'Delete for me' }).click();
   await expect(page.locator('.msg-poll')).toHaveCount(0);
   expect(nonces).toHaveLength(2);
+});
+test('in-flight history and search reads honor edits, removals and visible selections', async ({ page }) => {
+  const { requests } = await inbox(page, 1050);
+  const initial = await page.evaluate(() => (window as any).fixture);
+  const before = initial.convo.msgs[1].date - 1000;
+  const next = { before, id: 'message-boundary' };
+  const row = (id: string, text: string) => ({
+    ...initial.convo.msgs[1],
+    id,
+    user: 'alice',
+    text,
+    date: before - 10000,
+    deliveredAt: before,
+  });
+  const stale = [row('historical', 'Older practice: nine'), row('removed-old', 'Older practice: Friday')];
+  await page.route(
+    url => url.pathname === '/inbox/alice' && !url.searchParams.has('before'),
+    route => route.fulfill({ json: { convo: { ...initial.convo, next } } }),
+  );
+  await page.getByRole('button', { name: 'Alice', exact: true }).click();
+  let release!: () => void;
+  const held = new Promise<void>(done => {
+    release = done;
+  });
+  await page.route(
+    url => url.pathname === '/inbox/alice' && url.searchParams.has('before'),
+    async route => {
+      await held;
+      await route.fulfill({ json: { convo: { ...initial.convo, msgs: stale, next: null } } });
+    },
+  );
+  const request = page.waitForRequest(r => new URL(r.url()).searchParams.has('before'));
+  await page.locator('.msg-app__convo__msgs__more').click();
+  const url = new URL((await request).url());
+  expect(url.searchParams.get('cursor')).toBe(next.id);
+  expect(url.searchParams.get('view')).toBe('conversation');
+  await page.evaluate(m => {
+    const event = (window as any).inboxEvent;
+    event('msgChanged', {
+      user: 'alice',
+      kind: 'update',
+      msg: { ...m, revision: 1, text: 'Older practice: ten' },
+    });
+    event('msgRemoved', { user: 'alice', id: 'removed-old' });
+  }, stale[0]);
+  release();
+  await expect(page.locator('[data-message-id="historical"]')).toContainText('ten');
+  await expect(page.locator('[data-message-id="removed-old"]')).toHaveCount(0);
+  let finishSearch!: () => void;
+  const searchHeld = new Promise<void>(done => {
+    finishSearch = done;
+  });
+  await page.route('**/inbox/history/**', async route => {
+    await searchHeld;
+    return route.fulfill({
+      json: {
+        msgs: [row('older-search', 'Last season practice'), row('search-removed', 'Last season invite')],
+      },
+    });
+  });
+  const searchRequest = page.waitForRequest(r => new URL(r.url()).pathname === '/inbox/history/alice');
+  await page.getByRole('button', { name: 'Search in chat' }).click();
+  await page.locator('.msg-app__convo').getByRole('searchbox').fill('Last season');
+  await searchRequest;
+  await page.evaluate(() =>
+    (window as any).inboxEvent('msgRemoved', { user: 'alice', id: 'search-removed' }),
+  );
+  finishSearch();
+  const hit = page.locator('[data-message-id="older-search"]');
+  await expect(hit).toBeInViewport();
+  await expect(page.locator('[data-message-id="search-removed"]')).toHaveCount(0);
+  await expect
+    .poll(() => requests.some(r => r.fields.read === 'true' && r.fields.ids.includes('older-search')))
+    .toBe(true);
+  await hit.click({ button: 'right' });
+  await page.getByRole('dialog').getByRole('button', { name: 'Select', exact: true }).click();
+  await expect(hit.getByRole('checkbox')).toBeChecked();
+  await expect(page.locator('.msg-selection-bar')).toContainText('1 selected');
+});
+
+test('a background send clears only its unchanged original draft', async ({ page }) => {
+  await inbox(page, 1000);
+  let release!: () => void;
+  const held = new Promise<void>(done => {
+    release = done;
+  });
+  await page.route(
+    url => url.pathname === '/inbox/alice',
+    async route => {
+      if (route.request().method() === 'POST') await held;
+      await route.fallback();
+    },
+  );
+  const text = 'I can meet on Thursday.';
+  const inFlight = page.waitForRequest(
+    r => r.method() === 'POST' && new URL(r.url()).pathname === '/inbox/alice',
+  );
+  await page.getByTestId('msg-textarea').fill(text);
+  await page.getByTestId('msg-send-button').click();
+  await inFlight;
+  await page.getByRole('button', { name: 'Bob', exact: true }).click();
+  await expect(page.locator('.msg-chat-title')).toContainText('Bob');
+  await page.getByTestId('msg-textarea').fill(text);
+  const ack = page.waitForResponse(
+    r => r.request().method() === 'POST' && new URL(r.url()).pathname === '/inbox/alice',
+  );
+  release();
+  await ack;
+  await expect(page.getByTestId('msg-textarea')).toHaveValue(text);
+  await page.getByRole('button', { name: 'Alice', exact: true }).click();
+  await expect(page.getByTestId('msg-textarea')).toHaveValue('');
+  await expect(page.locator('.msg-body').filter({ hasText: text })).toHaveCount(1);
+});
+
+test('poll bars reflect unequal vote counts', async ({ page }) => {
+  await inbox(page, 820);
+  await page.evaluate(() => {
+    const now = Date.now();
+    (window as any).inboxEvent('msgChanged', {
+      user: 'alice',
+      kind: 'new',
+      msg: {
+        id: 'poll-summary',
+        text: 'Preferred meeting time',
+        user: 'alice',
+        date: now,
+        revision: 1,
+        card: {
+          poll: {
+            question: 'Preferred meeting time',
+            options: ['Morning', 'Evening'],
+            multiple: true,
+            ended: true,
+            votes: [
+              { user: 'alice', choices: [1] },
+              { user: 'me', choices: [0, 1] },
+            ],
+          },
+        },
+      },
+    });
+  });
+  const values = await page
+    .locator('.msg-poll-bar span')
+    .evaluateAll(els => els.map(e => (e as HTMLElement).style.width));
+  expect(values).toEqual(['50%', '100%']);
+});
+
+test('keyboard search, failed conversation recovery and contact filtering', async ({ page }) => {
+  await page.route('**/attachment/msg/*/policy', route =>
+    route.fulfill({ json: { enabled: true, maxCount: 8, maxBytes: 4194304 } }),
+  );
+  await inbox(page, 390);
+  await page.locator('.attachment-plus').click();
+  await page.getByRole('menuitem', { name: 'Contact', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('radio', { name: /Alice/ }).check();
+  await dialog.getByRole('searchbox').fill('Nobody Here');
+  await expect(dialog.getByRole('button', { name: 'Send' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.locator('.msg-app__convo__head__back').press('Enter');
+  const side = page.locator('.msg-app__side');
+  await side.getByRole('button', { name: 'New chat', exact: true }).click();
+  await side.getByRole('button', { name: 'Find by username' }).click();
+  const input = side.getByRole('searchbox');
+  await input.fill('Che');
+  const result = side.getByRole('button', { name: 'Chen' });
+  await expect(result).toBeVisible();
+  await input.press('Tab');
+  await expect(result).toBeFocused();
+  await page.route(
+    url => url.pathname === '/inbox/chen',
+    r => r.fulfill({ status: 503, json: {} }),
+  );
+  await result.press('Enter');
+  const failure = page.locator('.msg-load-failure');
+  await expect(failure.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await failure.getByRole('button', { name: 'Chats' }).click();
+  await expect(side).toBeVisible();
+});
+test('older contacts and live folder settings survive an independent conversation response', async ({
+  page,
+}) => {
+  await inbox(page, 1000);
+  const initial = await page.evaluate(() => (window as any).fixture);
+  const cursor = { before: initial.contacts[1].lastMsg.date, id: 'bob/me' };
+  await page.route(
+    url => url.pathname === '/inbox',
+    route => {
+      const url = new URL(route.request().url());
+      if (url.searchParams.has('before')) {
+        expect(url.searchParams.get('cursor')).toBe(cursor.id);
+        return route.fulfill({
+          json: {
+            contacts: [
+              {
+                user: { name: 'Carol' },
+                lastMsg: {
+                  id: 'carol-old',
+                  user: 'carol',
+                  text: 'Old practice notes',
+                  date: cursor.before,
+                  read: true,
+                },
+              },
+            ],
+            contactsNext: null,
+          },
+        });
+      }
+      return route.fulfill({ json: { ...initial, contactsNext: cursor } });
+    },
+  );
+  const refreshed = page.waitForResponse(r => new URL(r.url()).pathname === '/inbox');
+  await page.evaluate(() => (window as any).inboxEvent('msgInbox', { user: 'carol' }));
+  await refreshed;
+  const side = page.locator('.msg-app__side');
+  await side.locator('.msg-app__contacts').dispatchEvent('scroll');
+  await expect(side.getByRole('button', { name: 'Carol' })).toBeVisible();
+  let release!: () => void;
+  const gate = new Promise<void>(done => {
+    release = done;
+  });
+  await page.route(
+    url => url.pathname === '/inbox/bob',
+    async route => {
+      await gate;
+      return route.fulfill({
+        json: {
+          convo: { ...initial.convo, user: { name: 'Bob' }, msgs: [], next: null },
+          organization: { states: {}, folders: [] },
+        },
+      });
+    },
+  );
+  const reading = page.waitForRequest(r => new URL(r.url()).pathname === '/inbox/bob');
+  await side.getByRole('button', { name: 'Bob' }).click();
+  await reading;
+  await page.evaluate(() =>
+    (window as any).inboxEvent('msgInbox', {
+      organization: { states: {}, folders: [{ id: 'league', name: 'League', chats: ['alice'] }] },
+    }),
+  );
+  release();
+  await expect(page.locator('.msg-chat-title')).toContainText('Bob');
+  await expect(side.getByRole('button', { name: 'League' })).toBeVisible();
+  await expect(side.getByRole('button', { name: 'Carol' })).toBeVisible();
+});
+
+test('attachment metadata can be retried after a temporary failure', async ({ page }) => {
+  const id = 'a'.repeat(32);
+  let status = 503;
+  await page.route('**/attachment/msg/item/**', route =>
+    route.fulfill({
+      status,
+      json: status === 200 ? { name: 'Practice notes.txt', size: 150, mime: 'text/plain' } : {},
+    }),
+  );
+  await inbox(page, 820, false, [id], false, undefined, undefined, undefined, {
+    [id]: { mime: 'text/plain' },
+  });
+  const media = page.locator('[data-message-id="mine"] .msg-media');
+  await expect(media.getByRole('status')).toContainText('Attachment unavailable.');
+  status = 200;
+  await media.getByRole('button', { name: 'Retry' }).click();
+  await expect(media.getByRole('link')).toContainText('Practice notes.txt');
+  status = 404;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(media.getByRole('status')).toBeVisible();
+  await expect(media.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+  await expect(media.getByRole('link')).toHaveCount(0);
 });

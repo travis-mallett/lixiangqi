@@ -1,6 +1,7 @@
 import { prop, type Prop, requestIdleCallbackSafe } from 'lib';
 import { winningChances, type CustomCeval } from 'lib/ceval';
 import type { XiangqiSide as Color } from 'lib/game/xiangqi';
+import { rootMoveLabels, type MoveLabels } from 'lib/game/xiangqiNotation';
 import { storedBooleanPropWithEffect } from 'lib/storage';
 import { path as treePath } from 'lib/tree/tree';
 import type { TreeNode, TreePath } from 'lib/tree/types';
@@ -18,7 +19,7 @@ export interface Comment {
   verdict: Verdict;
   best?: {
     uci: Uci;
-    notation: San;
+    labels?: MoveLabels;
   };
 }
 
@@ -74,6 +75,39 @@ export function make(root: AnalyseCtrl): PracticeCtrl {
 
   const nodeBestUci = (node: TreeNode): Uci | undefined => node.ceval?.pvs[0].moves[0];
 
+  let requestedLabel: { fen: string; uci: Uci; labels?: MoveLabels } | undefined;
+
+  function bestMoveLabel(prev: TreeNode, uci: Uci): Comment['best'] {
+    const child = prev.children.find(node => node.uci === uci);
+    if (child?.notation)
+      return {
+        uci,
+        labels: { notation: child.notation, chineseNotation: child.chineseNotation ?? child.notation },
+      };
+
+    if (requestedLabel?.fen !== prev.fen || requestedLabel.uci !== uci) {
+      const request: NonNullable<typeof requestedLabel> = { fen: prev.fen, uci };
+      requestedLabel = request;
+      void rootMoveLabels(request.fen, [uci])
+        .then(labels => {
+          request.labels = labels[uci];
+          const current = comment();
+          if (
+            root.practice?.comment === comment &&
+            current?.prev.fen === request.fen &&
+            current.best?.uci === uci
+          ) {
+            current.best.labels = request.labels;
+            root.redraw();
+          }
+        })
+        .catch(() => {
+          // The verdict is still usable when the label service is unavailable.
+        });
+    }
+    return { uci, labels: requestedLabel.labels };
+  }
+
   function makeComment(prev: TreeNode, node: TreeNode, path: TreePath): Comment {
     let verdict: Verdict, best: Uci | undefined;
     const outcome = node.outcome();
@@ -100,12 +134,7 @@ export function make(root: AnalyseCtrl): PracticeCtrl {
       node,
       path,
       verdict,
-      best: best
-        ? {
-            uci: best,
-            notation: prev.children.find(child => child.uci === best)?.notation ?? best,
-          }
-        : undefined,
+      best: best ? bestMoveLabel(prev, best) : undefined,
     };
   }
 

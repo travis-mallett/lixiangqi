@@ -90,4 +90,5 @@
   <string name="noPuzzlesToShow">暂无数据显示，请先去解决一些谜题吧！</string>
   <string name="improvementAreasDescription">训练这些主题以提升您的棋艺！</string>
   <string name="strengthDescription">您在这些主题中表现最佳</string>
+  <string name="noQualifyingThemes">所选时段内没有符合比较条件的主题。</string>
 </resources>

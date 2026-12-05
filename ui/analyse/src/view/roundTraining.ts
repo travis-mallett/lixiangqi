@@ -121,7 +121,7 @@ export function render(ctrl: AnalyseCtrl): VNode | undefined {
   if (
     !ctrl.data.analysis ||
     !ctrl.settings.showStaticAnalysis ||
-    (ctrl.study && ctrl.study.vm.toolTab() !== 'serverEval')
+    (ctrl.study?.relay && ctrl.study.vm.toolTab() !== 'serverEval')
   )
     return undefined;
 

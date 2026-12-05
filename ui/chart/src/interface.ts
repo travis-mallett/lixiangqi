@@ -63,7 +63,12 @@ export interface ChartGame {
     mainline: EvaluationNode[],
     options?: EvaluationChartOptions,
   ): Promise<AcplChart>;
-  movetime(el: HTMLCanvasElement, data: AnalyseData, hunter: boolean): Promise<PlyChart | undefined>;
+  movetime(
+    el: HTMLCanvasElement,
+    data: AnalyseData,
+    hunter: boolean,
+    control?: string,
+  ): Promise<PlyChart | undefined>;
 }
 
 export interface DistributionData {

@@ -19,7 +19,7 @@ object Json:
 
   given Writes[URL] = writeAs(_.toString)
 
-  given Writes[chess.PlayerTitle] = writeAs(_.value)
+  given Writes[lila.core.AccountTitle] = writeAs(_.value)
 
   given Format[lila.core.playerDirectory.PlayerId] = Format(
     Reads.StringReads.flatMapResult(value =>

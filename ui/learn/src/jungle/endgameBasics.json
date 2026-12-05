@@ -1,0 +1,374 @@
+[
+  {
+    "id": "endgame-races",
+    "title": "endRaceStage",
+    "levels": [
+      {
+        "id": "endRaceCount",
+        "title": "endRaceCountTitle",
+        "intro": "endRaceCountIntro",
+        "goal": "endRaceCountGoal",
+        "mistake": "endRaceCountMistake",
+        "success": "endRaceCountSuccess",
+        "fen": "7/2C4/7/7/7/7/7/4d2/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "choice",
+            "answer": 0,
+            "choices": ["endRaceCountOption1", "endRaceCountOption2", "endRaceCountOption3"]
+          },
+          {
+            "kind": "move",
+            "answer": "c8c9",
+            "prompt": "endRaceCountStep2"
+          },
+          {
+            "kind": "move",
+            "answer": "e2e1",
+            "prompt": "endRaceCountStep3"
+          },
+          {
+            "kind": "move",
+            "answer": "c9d9",
+            "prompt": "endRaceCountStep4"
+          }
+        ],
+        "terminal": "den-occupied"
+      },
+      {
+        "id": "endRaceTurn",
+        "title": "endRaceTurnTitle",
+        "intro": "endRaceTurnIntro",
+        "goal": "endRaceTurnGoal",
+        "mistake": "endRaceTurnMistake",
+        "success": "endRaceTurnSuccess",
+        "fen": "7/2C4/7/7/7/7/7/4d2/7 b jungle - 0 1",
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "choice",
+            "answer": 1,
+            "choices": ["endRaceTurnOption1", "endRaceTurnOption2", "endRaceTurnOption3"],
+            "hint": "endRaceTurnMistake"
+          }
+        ]
+      },
+      {
+        "id": "endRacePractice",
+        "title": "endRacePracticeTitle",
+        "intro": "endRacePracticeIntro",
+        "goal": "endRacePracticeGoal",
+        "mistake": "endRacePracticeMistake",
+        "success": "endRacePracticeSuccess",
+        "fen": "W6/7/7/7/7/7/7/6p/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "b9",
+            "hint": "practiceRaceHint"
+          },
+          {
+            "kind": "move",
+            "answer": "a9b9",
+            "prompt": "endRacePracticeStep2",
+            "hint": "practiceRaceHint"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "endgame-opposition",
+    "title": "endOppositionStage",
+    "levels": [
+      {
+        "id": "endElephantFile",
+        "title": "endElephantFileTitle",
+        "intro": "endElephantFileIntro",
+        "goal": "endElephantFileGoal",
+        "mistake": "endElephantFileMistake",
+        "success": "endElephantFileSuccess",
+        "fen": "7/7/3e3/7/7/7/3E3/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "d3d4"
+          },
+          {
+            "kind": "move",
+            "answer": "d7d6",
+            "prompt": "endElephantFileStep2"
+          },
+          {
+            "kind": "move",
+            "answer": "d4d5",
+            "prompt": "endElephantFileStep3"
+          },
+          {
+            "kind": "move",
+            "answer": "d6d5",
+            "prompt": "endElephantFileStep4"
+          }
+        ],
+        "terminal": "elimination"
+      },
+      {
+        "id": "endElephantAhead",
+        "title": "endElephantAheadTitle",
+        "intro": "endElephantAheadIntro",
+        "goal": "endElephantAheadGoal",
+        "mistake": "endElephantAheadMistake",
+        "success": "endElephantAheadSuccess",
+        "fen": "7/7/3e3/7/7/3E3/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "d5",
+            "hint": "endElephantAheadMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "d4d5",
+            "prompt": "endElephantAheadStep2",
+            "hint": "endElephantAheadMistake"
+          }
+        ]
+      },
+      {
+        "id": "endElephantPractice",
+        "title": "endElephantPracticeTitle",
+        "intro": "endElephantPracticeIntro",
+        "goal": "endElephantPracticeGoal",
+        "mistake": "endElephantPracticeMistake",
+        "success": "endElephantPracticeSuccess",
+        "fen": "7/7/7/3E3/7/3e3/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "d7",
+            "hint": "endElephantPracticeMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "d6d7",
+            "prompt": "endElephantPracticeStep2",
+            "hint": "endElephantPracticeMistake"
+          }
+        ]
+      },
+      {
+        "id": "endTigerBank",
+        "title": "endTigerBankTitle",
+        "intro": "endTigerBankIntro",
+        "goal": "endTigerBankGoal",
+        "mistake": "endTigerBankMistake",
+        "success": "endTigerBankSuccess",
+        "fen": "t6/7/T6/7/7/7/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a7a6"
+          },
+          {
+            "kind": "move",
+            "answer": "a9a8",
+            "prompt": "endTigerBankStep2"
+          },
+          {
+            "kind": "move",
+            "answer": "a6d6",
+            "prompt": "endTigerBankStep3"
+          }
+        ]
+      },
+      {
+        "id": "endTigerNear",
+        "title": "endTigerNearTitle",
+        "intro": "endTigerNearIntro",
+        "goal": "endTigerNearGoal",
+        "mistake": "endTigerNearMistake",
+        "success": "endTigerNearSuccess",
+        "fen": "7/t6/T6/7/7/7/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "a7a8",
+            "hint": "practiceCaptureHint"
+          }
+        ],
+        "terminal": "elimination"
+      },
+      {
+        "id": "endTigerPractice",
+        "title": "endTigerPracticeTitle",
+        "intro": "endTigerPracticeIntro",
+        "goal": "endTigerPracticeGoal",
+        "mistake": "endTigerPracticeMistake",
+        "success": "endTigerPracticeSuccess",
+        "fen": "7/7/7/7/7/7/t1T4/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "c7",
+            "hint": "endTigerPracticeMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "c3c7",
+            "prompt": "endTigerPracticeStep2",
+            "hint": "endTigerPracticeMistake"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "endgame-defense",
+    "title": "endDefenseStage",
+    "levels": [
+      {
+        "id": "endCatOutside",
+        "title": "endCatOutsideTitle",
+        "intro": "endCatOutsideIntro",
+        "goal": "endCatOutsideGoal",
+        "mistake": "endCatOutsideMistake",
+        "success": "endCatOutsideSuccess",
+        "fen": "d6/7/7/7/7/7/5C1/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "g3"
+          },
+          {
+            "kind": "move",
+            "answer": "f3g3",
+            "prompt": "endCatOutsideStep2"
+          },
+          {
+            "kind": "move",
+            "answer": "a9a8",
+            "prompt": "endCatOutsideStep3"
+          },
+          {
+            "kind": "move",
+            "answer": "g3g4",
+            "prompt": "endCatOutsideStep4"
+          }
+        ]
+      },
+      {
+        "id": "endCatTurn",
+        "title": "endCatTurnTitle",
+        "intro": "endCatTurnIntro",
+        "goal": "endCatTurnGoal",
+        "mistake": "endCatTurnMistake",
+        "success": "endCatTurnSuccess",
+        "fen": "d6/7/7/7/7/7/5C1/7/7 w jungle - 0 1",
+        "history": ["f3g3", "a9a8", "g3g4", "a8a7", "g4g5", "a7b7", "g5g6", "b7c7", "g6g7", "c7d7"],
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "choice",
+            "answer": 2,
+            "choices": ["endCatTurnOption1", "endCatTurnOption2", "endCatTurnOption3"],
+            "hint": "endCatTurnMistake"
+          }
+        ]
+      },
+      {
+        "id": "endDogFirst",
+        "title": "endDogFirstTitle",
+        "intro": "endDogFirstIntro",
+        "goal": "endDogFirstGoal",
+        "mistake": "endDogFirstMistake",
+        "success": "endDogFirstSuccess",
+        "fen": "d6/7/7/7/7/7/5C1/7/7 b jungle - 0 1",
+        "orientation": "black",
+        "actions": [
+          {
+            "kind": "choice",
+            "answer": 1,
+            "choices": ["endDogFirstOption1", "endDogFirstOption2", "endDogFirstOption3"],
+            "hint": "endDogFirstMistake"
+          }
+        ]
+      },
+      {
+        "id": "endLionBlocked",
+        "title": "endLionBlockedTitle",
+        "intro": "endLionBlockedIntro",
+        "goal": "endLionBlockedGoal",
+        "mistake": "endLionBlockedMistake",
+        "success": "endLionBlockedSuccess",
+        "fen": "7/7/3e3/7/6L/7/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "move",
+            "answer": "g5d5"
+          },
+          {
+            "kind": "move",
+            "answer": "d7d6",
+            "prompt": "endLionBlockedStep2"
+          }
+        ]
+      },
+      {
+        "id": "endLionFarther",
+        "title": "endLionFartherTitle",
+        "intro": "endLionFartherIntro",
+        "goal": "endLionFartherGoal",
+        "mistake": "endLionFartherMistake",
+        "success": "endLionFartherSuccess",
+        "fen": "7/7/3e3/6L/7/7/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "g7",
+            "hint": "endLionFartherMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "g6g7",
+            "prompt": "endLionFartherStep2",
+            "hint": "endLionFartherMistake"
+          }
+        ]
+      },
+      {
+        "id": "endWolfDraw",
+        "title": "endWolfDrawTitle",
+        "intro": "endWolfDrawIntro",
+        "goal": "endWolfDrawGoal",
+        "mistake": "endWolfDrawMistake",
+        "success": "endWolfDrawSuccess",
+        "fen": "2p4/7/7/7/3W3/7/7/7/7 w jungle - 0 1",
+        "orientation": "red",
+        "actions": [
+          {
+            "kind": "square",
+            "answer": "d6",
+            "hint": "endWolfDrawMistake"
+          },
+          {
+            "kind": "move",
+            "answer": "d5d6",
+            "prompt": "endWolfDrawStep2",
+            "hint": "endWolfDrawMistake"
+          }
+        ]
+      }
+    ]
+  }
+]

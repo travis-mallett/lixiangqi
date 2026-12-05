@@ -7,7 +7,9 @@ import { renderBlindfoldToggle } from 'lib/view/blindfold';
 import { render as renderGround, boardOrientation } from '../board';
 import type RoundController from '../ctrl';
 import { next, prev, view } from '../keyboard';
+import { janggiFormationHint } from './janggiFormationHint';
 import { replayWheel } from './navigation';
+import { renderPlayGuide } from './playGuide';
 import { roomView } from './room';
 import { renderTable } from './table';
 
@@ -20,53 +22,64 @@ export function main(ctrl: RoundController): VNode {
   const hideBoard = ctrl.data.player.blindfold && playable(ctrl.data);
   return ctrl.nvui
     ? ctrl.nvui.render()
-    : roomView(d.game.variant.key, [
-        renderBlindfoldToggle(ctrl.blindfold),
-        hl(
-          'div.round__app__board' +
-            (banqi ? '.banqi-frame' : jieqi ? '.jieqi-round-board' : '.main-board.xiangqi9x10') +
-            (hideBoard ? '.blindfold' : ''),
-          {
-            hook: replayWheel(
-              () => {
-                prev(ctrl);
-                ctrl.redraw();
-              },
-              () => {
-                next(ctrl);
-                ctrl.redraw();
-              },
-              () => ctrl.isPlaying(),
-            ),
-          },
-          [
-            jieqi &&
-              hl(
-                'div.jieqi-captures-top',
-                capturedPieces(
-                  d.game.captures ?? d.steps.find(s => s.ply === ctrl.ply)?.captures ?? [],
-                  boardOrientation(d, ctrl.flip) === 'white' ? 'red' : 'black',
-                  ctrl.ply,
-                ),
+    : roomView(
+        d.game.variant.key,
+        [
+          renderBlindfoldToggle(ctrl.blindfold),
+          hl(
+            'div.round__app__board' +
+              (banqi ? '.banqi-frame' : jieqi ? '.jieqi-round-board' : '.main-board.xiangqi9x10') +
+              (hideBoard ? '.blindfold' : ''),
+            {
+              hook: replayWheel(
+                () => {
+                  prev(ctrl);
+                  ctrl.redraw();
+                },
+                () => {
+                  next(ctrl);
+                  ctrl.redraw();
+                },
+                () => ctrl.isPlaying(),
               ),
-            banqi && banqiRail(fen, bottom, true),
-            jieqi || banqi ? hl('div.main-board.xiangqi9x10', renderGround(ctrl)) : renderGround(ctrl),
-            banqi && banqiRail(fen, bottom, false),
-            banqi && hl('p.banqi-turn', banqiTurn(fen)),
-            jieqi &&
-              hl(
-                'div.jieqi-captures-bottom',
-                capturedPieces(
-                  d.game.captures ?? d.steps.find(s => s.ply === ctrl.ply)?.captures ?? [],
-                  boardOrientation(d, ctrl.flip) === 'white' ? 'black' : 'red',
-                  ctrl.ply,
+            },
+            [
+              jieqi &&
+                hl(
+                  'div.jieqi-captures-top',
+                  capturedPieces(
+                    d.game.captures ?? d.steps.find(s => s.ply === ctrl.ply)?.captures ?? [],
+                    boardOrientation(d, ctrl.flip) === 'white' ? 'red' : 'black',
+                    ctrl.ply,
+                    'top',
+                  ),
                 ),
-              ),
-          ],
-        ),
-        ctrl.keyboardHelp && view(ctrl),
-        renderTable(ctrl),
-      ]);
+              banqi && banqiRail(fen, bottom, true),
+              jieqi || banqi ? hl('div.main-board.xiangqi9x10', renderGround(ctrl)) : renderGround(ctrl),
+              janggiFormationHint(ctrl),
+              banqi && banqiRail(fen, bottom, false),
+              banqi && hl('p.banqi-turn', banqiTurn(fen)),
+              jieqi &&
+                hl(
+                  'div.jieqi-captures-bottom',
+                  capturedPieces(
+                    d.game.captures ?? d.steps.find(s => s.ply === ctrl.ply)?.captures ?? [],
+                    boardOrientation(d, ctrl.flip) === 'white' ? 'black' : 'red',
+                    ctrl.ply,
+                    'bottom',
+                  ),
+                ),
+            ],
+          ),
+          ctrl.keyboardHelp && view(ctrl),
+          renderTable(ctrl),
+          renderPlayGuide(ctrl),
+        ],
+        {
+          'has-play-guide': !!ctrl.playGuide,
+          'play-guide-open': !!ctrl.playGuide?.open,
+        },
+      );
 }
 
 export function endGameView(): void {

@@ -90,6 +90,7 @@ final class AccessTokenApi(
              else
                List(
                  OAuthScope.Mobile.Play,
+                 OAuthScope.Mobile.OpeningTrainer,
                  OAuthScope.Mobile.Inbox,
                  OAuthScope.Mobile.Forum,
                  OAuthScope.Mobile.Notifications,

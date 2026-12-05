@@ -1,5 +1,6 @@
 import type ExplorerCtrl from './explorerCtrl';
 import type { ExplorerData, ExplorerDb, ExplorerGame, ExplorerMove } from './interfaces';
+import { outcomeBar } from './outcomeBar';
 
 const BOOK_ICON = '\ue03b';
 
@@ -41,7 +42,7 @@ export function render(ctrl: ExplorerCtrl): void {
     const settings = button('', () => ctrl.toggleConfig(), 'fbt toconf');
     settings.setAttribute('aria-label', ctrl.configOpen ? 'Close configuration' : 'Open configuration');
     settings.dataset.icon = ctrl.configOpen ? '\ue02a' : '\ue005';
-    root.append(settings);
+    modes.append(settings);
   }
 }
 
@@ -185,25 +186,6 @@ function sumRow(data: ExplorerData, total: number): HTMLTableRowElement {
   outcomes.append(outcomeBar(data.red, data.draws, data.black));
   row.append(sigma, games, outcomes);
   return row;
-}
-
-function outcomeBar(red: number, draws: number, black: number): HTMLDivElement {
-  const bar = element('div', 'bar');
-  const total = red + draws + black;
-  const values: [number, string][] = [
-    [red, 'red'],
-    [draws, 'draws'],
-    [black, 'black'],
-  ];
-  for (const [value, className] of values) {
-    const span = element('span', className);
-    const percent = total ? Math.round((value * 100) / total) : 0;
-    span.style.width = `${percent}%`;
-    span.textContent = percent >= 12 ? `${percent}%` : '';
-    span.title = `${percent}% (${value.toLocaleString()})`;
-    bar.append(span);
-  }
-  return bar;
 }
 
 function gameTable(ctrl: ExplorerCtrl, title: string, games: ExplorerGame[]): HTMLTableElement {

@@ -1,0 +1,167 @@
+.variant-picker {
+  min-width: 0;
+
+  &__button {
+    @extend %box-radius;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75em;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5em 0.75em;
+    border: $border;
+    background: $c-bg;
+    color: $c-font;
+    text-align: start;
+  }
+
+  &__label,
+  &__menu > button,
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+  }
+
+  [data-icon] {
+    flex: none;
+  }
+
+  &__menu {
+    @extend %box-neat;
+
+    position: fixed;
+    margin: 0;
+    padding: 0.4rem;
+    border: $border;
+    background: $c-bg;
+    color: $c-font;
+    overflow-y: auto;
+
+    > button {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.6em 0.75em;
+      border-inline-start: 3px solid transparent;
+      text-align: start;
+
+      &[hidden] {
+        display: none;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: $c-bg-zebra;
+      }
+
+      &[aria-selected='true'] {
+        color: $c-font-clear;
+        background: $c-bg-zebra;
+        border-inline-start-color: $c-primary;
+        font-weight: 600;
+      }
+    }
+
+    hr {
+      border: 0;
+      border-top: $border;
+      margin: 0.5em 0;
+    }
+  }
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    color: $c-font-dim;
+    font-size: 0.8em;
+    margin: 0.6em 0;
+    text-transform: uppercase;
+
+    &::before,
+    &::after {
+      content: '';
+      border-top: $border;
+      flex: 1;
+    }
+  }
+
+  &__other {
+    text-transform: uppercase;
+  }
+}
+
+.variant-choices-dialog {
+  max-width: calc(100vw - 2rem);
+
+  > div {
+    // Size from the catalogue count, capped at four columns. Smaller screens wrap.
+    width: min(calc(var(--variant-count) * 11rem + (var(--variant-count) - 1) * 0.75rem), 46.25rem);
+    max-width: 100%;
+  }
+
+  h2 {
+    margin-bottom: 1em;
+  }
+}
+
+.variant-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+
+  &__choice {
+    @extend %box-radius;
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: $border;
+    min-width: 0;
+
+    &:hover,
+    &:focus-visible {
+      background: $c-bg-zebra;
+      outline: 2px solid $c-link;
+    }
+  }
+
+  &__preview {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1;
+    container-type: size;
+  }
+
+  &__board {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    width: min(100cqw, calc(100cqh * var(--board-aspect-ratio, 0.9)));
+    aspect-ratio: var(--board-aspect-ratio, 0.9);
+    pointer-events: none;
+  }
+
+  &__name {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: start;
+    gap: 0.5em;
+    min-height: 3em;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  &__unavailable {
+    display: grid;
+    place-items: center;
+    color: $c-font-dim;
+  }
+}

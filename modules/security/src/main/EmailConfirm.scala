@@ -277,5 +277,5 @@ $url
 
 ${trans.common_orPaste.txt()}
 
-${trans.emailConfirm_justIgnore.txt("https://lixiangqi.org")}
+${trans.emailConfirm_justIgnore.txt("https://lixiangqi.com")}
 """

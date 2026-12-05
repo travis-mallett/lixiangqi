@@ -171,7 +171,6 @@ html.wudang {
   }
 
   .lobby__box,
-  .lobby__feed,
   .lobby__blog .ublog-post-card {
     border: 1px solid #aaa294;
     border-radius: var(--wudang-radius-paper);
@@ -208,11 +207,6 @@ html.wudang {
       background: linear-gradient(90deg, rgb(99 126 134 / 0.2), transparent 70%), var(--wudang-ink-850);
       box-shadow: inset 3px 0 var(--wudang-cinnabar);
     }
-  }
-
-  .lobby__feed {
-    overflow: hidden;
-    padding-block: 0.15rem;
   }
 
   .daily-feed__updates {
@@ -591,12 +585,27 @@ html.wudang {
   }
 
   .xiangqi-analysis__moves {
+    --move-tree-bg: var(--wudang-paper);
+    --move-tree-zebra-bg: rgb(99 126 134 / 0.065);
+    --move-tree-text: var(--wudang-text-on-paper);
+    --move-tree-text-strong: var(--wudang-ink-950);
+    --move-tree-muted: var(--wudang-muted-on-paper);
+    --move-tree-border: #bdb5a7;
+    --move-tree-guide: rgb(49 76 64 / 0.34);
+    --move-tree-subguide: rgb(49 76 64 / 0.26);
+    --move-tree-hover-bg: rgb(99 126 134 / 0.14);
+
     border-top: 1px solid #a9a194;
     padding: 0.35rem;
     background: var(--wudang-paper);
+
+    &.two-column-notation {
+      padding: 0;
+    }
   }
 
-  .xiangqi-analysis__move {
+  .xiangqi-analysis__move,
+  .xiangqi-analysis__move-group {
     border-radius: 1px;
     color: var(--wudang-text-on-paper);
 
@@ -613,25 +622,32 @@ html.wudang {
         inset 0 -1px var(--wudang-mineral-blue-dark);
 
       .move-number,
-      .move-eval {
+      .move-eval,
+      .move-indicator {
         color: var(--wudang-text-on-paper);
       }
     }
+  }
 
+  .xiangqi-analysis__move-group > .xiangqi-analysis__move {
+    background: transparent;
+    box-shadow: none;
+
+    &:hover,
+    &:focus-visible,
+    &.active {
+      background: transparent;
+      box-shadow: none;
+    }
+  }
+
+  .xiangqi-analysis__move {
     &.red-move .move-notation {
       color: var(--wudang-cinnabar-dark);
     }
 
     &.black-move .move-notation {
       color: var(--wudang-ink-950);
-    }
-  }
-
-  .xiangqi-analysis__move-row {
-    border-bottom-color: #bdb5a7 !important;
-
-    &:nth-of-type(odd) {
-      background: rgb(99 126 134 / 0.05) !important;
     }
   }
 
@@ -658,20 +674,6 @@ html.wudang {
     label,
     .xiangqi-engine-settings__value {
       color: var(--wudang-muted-on-dark);
-    }
-  }
-
-  .xiangqi-dock-target {
-    border: 1px solid rgb(240 236 226 / 0.18);
-    border-radius: var(--wudang-radius-stone);
-    background: var(--wudang-ink-850);
-    color: var(--wudang-text-on-dark);
-    box-shadow: var(--wudang-shadow-stone-small);
-
-    &.active {
-      border-color: var(--wudang-jade);
-      background: #294039;
-      box-shadow: var(--wudang-focus);
     }
   }
 
@@ -716,10 +718,6 @@ html.wudang {
     }
   }
 
-  .xiangqi-server-analysis {
-    border-bottom-color: #aaa294;
-  }
-
   .xiangqi-interface-settings__dialog {
     border: 1px solid rgb(240 236 226 / 0.14);
     border-radius: var(--wudang-radius-stone);
@@ -759,12 +757,17 @@ html.wudang {
   .study__members,
   .study__comments,
   .study__metadata,
-  .study-desc {
+  .study-desc,
+  .workspace-side-card {
     border: 1px solid #aaa294;
     border-radius: var(--wudang-radius-paper);
     background: var(--wudang-paper-field);
     color: var(--wudang-text-on-paper);
     box-shadow: var(--wudang-shadow-paper);
+  }
+
+  .study__metadata h2 {
+    color: var(--wudang-text-on-dark);
   }
 
   .study__chapters .active,
@@ -815,14 +818,35 @@ html.wudang {
       var(--wudang-shadow-paper);
   }
 
+  .correspondence-history__plot {
+    --history-puzzle: var(--wudang-temple-gold);
+    --history-puzzle-mate: var(--wudang-jade-dark);
+    --history-puzzle-tactic: #3b698a;
+  }
+
+  .correspondence-history__rating {
+    border-color: color-mix(in oklab, var(--wudang-temple-gold) 45%, #aaa294);
+    background: color-mix(in oklab, var(--wudang-temple-gold) 12%, var(--wudang-paper-field));
+  }
+
+  .correspondence-history__rating-value {
+    color: var(--wudang-temple-gold);
+  }
+
+  .puzzle-themes__history {
+    border: 1px solid #aaa294;
+    border-radius: var(--wudang-radius-paper);
+    background: var(--wudang-paper-field);
+    box-shadow: var(--wudang-shadow-paper);
+  }
+
   .puzzle-themes {
     .box__top {
       background: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(184 173 157 / 0.1));
     }
 
-    h2 {
+    .puzzle-themes__section-summary {
       border-bottom: 1px solid #aaa294;
-      padding-bottom: 0.45rem;
       color: var(--wudang-ink-800);
     }
   }
@@ -1302,10 +1326,29 @@ html.wudang {
     .lesson-copy,
     .lesson-hint,
     .lesson-action,
-    .progress {
+    .lesson-choices,
+    .progress,
+    .learn-tools,
+    .learn-tool {
       border-color: #aaa294;
       background: var(--wudang-paper);
       color: var(--wudang-text-on-paper);
+    }
+
+    .lesson-choices .lesson-choice {
+      border-color: #aaa294;
+      background: var(--wudang-paper-field);
+      color: var(--wudang-text-on-paper);
+
+      &:hover,
+      &:focus-visible {
+        border-color: var(--wudang-mineral-blue);
+        color: var(--wudang-ink-800);
+      }
+    }
+
+    .learn-tool__feature {
+      color: var(--wudang-mineral-blue-dark);
     }
 
     .lesson-copy {
@@ -1375,7 +1418,7 @@ html.wudang {
     }
   }
 
-  .learn-xiangqi-board {
+  .learn-xiangqi-board:not([data-course-board='jungle']) {
     border-radius: 1px;
     background: var(--wudang-ink-950);
     box-shadow:

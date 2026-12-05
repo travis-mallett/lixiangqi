@@ -29,6 +29,8 @@ case class PuzzleDashboard(
       .reverse
     (weaks, strong)
 
+  def hasRadar = byTheme.size >= 3
+
   def mostPlayed = byTheme.toList.sortBy(-_._2.nb).take(9)
 
 object PuzzleDashboard:

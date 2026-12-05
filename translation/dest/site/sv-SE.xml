@@ -313,7 +313,7 @@
   <string name="subject">Ämne</string>
   <string name="send">Skicka</string>
   <string name="incrementInSeconds">Tilläggssekunder</string>
-  <string name="freeOnlineChess">Gratis schack på internet</string>
+  <string name="playXiangqiOnline">Spela xiangqi (kinesiskt schack) gratis online</string>
   <plurals name="nbRated">
     <item quantity="one">%s rankat</item>
     <item quantity="other">%s rankade</item>
@@ -398,7 +398,7 @@
   <string name="mustBeInTeam">Du måste vara medlem i %s</string>
   <string name="youAreNotInTeam">Du är inte medlem i %s</string>
   <string name="backToGame">Tillbaka till partiet</string>
-  <string name="siteDescription">Gratis Schack på internet. Spela Schack nu, med ett enkelt gränssnitt. Ingen registrering, inga annonser, inga insticksprogram behövs. Spela schack mot datorn, vänner eller vem som helst.</string>
+  <string name="playXiangqiOnlineDescription">Spela xiangqi mot vänner eller datorn. Lös problem i kinesiskt schack, studera mästarpartier och analysera ställningar med Pikafish.</string>
   <string name="xJoinedTeamY">%1$s gick med i lag %2$s</string>
   <string name="xCreatedTeamY">%1$s skapade lag %2$s</string>
   <string name="startedStreaming">började strömma</string>

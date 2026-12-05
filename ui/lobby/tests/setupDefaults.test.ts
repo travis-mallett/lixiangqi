@@ -4,10 +4,12 @@ import { init, attributesModule, propsModule, eventListenersModule, type VNode }
 
 import { MANCHU_START_FEN } from 'lib/game/manchu';
 import { MINI_XIANGQI_START_FEN } from 'lib/game/minixiangqi';
+import { hl } from 'lib/view';
 
 import SetupController from '../src/setupCtrl';
 import { rulesetPicker } from '../src/view/setup/components/rulesetPicker';
 import { variantPicker } from '../src/view/setup/components/variantPicker';
+import { setupModalTitle, setupViews } from '../src/view/setup/modal';
 
 function controller() {
   const root = { leavePool() {}, redraw() {}, pools: [] } as any;
@@ -134,6 +136,35 @@ test('position setup displays its selected variant instead of silently showing X
   const mount = document.createElement('div');
   document.body.append(mount);
   const tree = patch(mount, variantPicker(ctrl));
-  assert.equal((tree.elm as HTMLElement).querySelector('select')!.value, 'fromPosition');
+  assert.equal(
+    (tree.elm as HTMLElement).querySelector('[data-variant="fromPosition"]')!.getAttribute('aria-selected'),
+    'true',
+  );
   (tree.elm as HTMLElement).remove();
+});
+
+test('correspondence and custom lobby setup dialogs lock time mode, title, and omit rated text', () => {
+  const { ctrl, root } = controller();
+  root.me = { username: 'Creator' };
+  const patch = init([attributesModule, propsModule, eventListenersModule]);
+
+  ctrl.openModal('hook', { timeMode: 'correspondence' });
+  assert.deepEqual(ctrl.timeControl.modes, ['correspondence']);
+  assert.equal(ctrl.timeControl.canSelectMode(), false);
+  const corrHookEl = patch(document.createElement('div'), hl('div', setupViews.hook(root)))
+    .elm as HTMLElement;
+  assert.equal(corrHookEl.querySelectorAll('[role="tab"]').length, 0);
+  assert.notEqual(corrHookEl.querySelector('input[type="range"][min="1"][max="7"]'), null);
+  assert.equal(corrHookEl.querySelector('p'), null);
+  assert.equal(String(setupModalTitle(ctrl)), String(i18n.site.createCorrespondenceGame));
+
+  ctrl.openModal('hook', { timeMode: 'realTime' });
+  assert.deepEqual(ctrl.timeControl.modes, ['realTime']);
+  assert.equal(ctrl.timeControl.canSelectMode(), false);
+  const customHookEl = patch(document.createElement('div'), hl('div', setupViews.hook(root)))
+    .elm as HTMLElement;
+  assert.equal(customHookEl.querySelectorAll('[role="tab"]').length, 0);
+  assert.notEqual(customHookEl.querySelector('input[type="range"][min="0"][max="38"]'), null);
+  assert.equal(customHookEl.querySelector('input[type="range"][min="1"][max="7"]'), null);
+  assert.equal(String(setupModalTitle(ctrl)), String(i18n.site.createCustomGame));
 });

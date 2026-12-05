@@ -374,7 +374,6 @@
   <string name="subject">Predmet</string>
   <string name="send">Poslať</string>
   <string name="incrementInSeconds">Prírastok v sekundách</string>
-  <string name="freeOnlineChess">Online šach zdarma</string>
   <plurals name="nbRated">
     <item quantity="one">%s hodnotená</item>
     <item quantity="few">%s hodnotené</item>
@@ -487,7 +486,6 @@
   <string name="mustBeInTeam">Musíte byť členom tímu %s</string>
   <string name="youAreNotInTeam">Nie ste členom tímu %s</string>
   <string name="backToGame">Návrat do hry</string>
-  <string name="siteDescription">Šach online zadarmo. Hrajte šach teraz v novom rozhraní. Bez registrácie, reklám a zásuvných modulov. Hrajte šach s počítačom, priateľmi alebo náhodnými protivníkmi.</string>
   <string name="xJoinedTeamY">%1$s vstúpill/a do družstva %2$s</string>
   <string name="xCreatedTeamY">%1$s vytvoril/a tím %2$s</string>
   <string name="startedStreaming">začal vysielať</string>

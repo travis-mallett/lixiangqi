@@ -3,19 +3,27 @@
 }
 
 .board-editor {
-  $board-width: calc((100vh - #{$site-header-outer-height} - 10rem) * var(---board-scale) * 0.75);
+  $board-max-height: calc(
+    #{$uniboard-viewport-height} - #{$site-header-outer-height} - 14rem - 4vh -
+      var(--board-layout-extra-height, 0px)
+  );
+  $board-max-width: min(
+    calc(100vw - 200px - 2vmin - 2 * var(---main-margin, 0px) - #{$scrollbar-width}),
+    calc(#{$board-max-height} * #{$uniboard-aspect-ratio})
+  );
+  $board-width: calc(#{$board-max-width} * var(---board-scale));
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'spare-top' 'board' 'spare-bottom' 'tools' 'copyables';
-  max-width: 600px;
+  max-width: min(600px, calc(#{$board-max-height} * #{$uniboard-aspect-ratio}));
   margin: auto;
 
   @media (min-width: at-least($small)) {
     max-width: none;
     justify-content: center;
     column-gap: 2vmin;
-    grid-template-columns: minmax(280px, $board-width) minmax(200px, 300px);
+    grid-template-columns: minmax(min(280px, #{$board-width}), #{$board-width}) minmax(200px, 300px);
     grid-template-rows: min-content auto min-content auto;
     grid-template-areas: 'spare-top tools' 'board tools' 'spare-bottom tools' 'copyables copyables';
   }

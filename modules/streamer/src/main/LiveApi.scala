@@ -40,7 +40,7 @@ final class LiveStreams(val streams: List[Stream]):
 
 object LiveStreams:
 
-  case class WithTitles(live: LiveStreams, titles: Map[UserId, chess.PlayerTitle]):
+  case class WithTitles(live: LiveStreams, titles: Map[UserId, lila.core.AccountTitle]):
     def titleName(s: Stream) = s"${titles.get(s.streamer.userId).fold("")(_.value + " ")}${s.streamer.name}"
     def excludeUsers(userIds: List[UserId]) = copy(live = live.excludeUsers(userIds))
 

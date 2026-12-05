@@ -201,7 +201,6 @@
   <string name="subject">Antony</string>
   <string name="send">Alefaso</string>
   <string name="incrementInSeconds">Increment in seconds</string>
-  <string name="freeOnlineChess">Echéc maimaimpoana amin\'ny tranon\'kala</string>
   <plurals name="nbRated">
     <item quantity="one">%s lalao misy naoty</item>
     <item quantity="other">%s lalao misy naoty</item>
@@ -266,7 +265,6 @@
   <string name="yourPerfRatingIsProvisional">Ny laharanao faha %s dia vonjimaika</string>
   <string name="yourPerfRatingIsTooHigh">Ny laharanao amin\'ny %1$s (%2$s) dia ambony loatra</string>
   <string name="backToGame">Hiverina any amin\'ny lalao</string>
-  <string name="siteDescription">Lalao échec maimaimpoana. Milalaova échec miraka amina interface tsara voatra. Tsy mila fisoratana anarana, tsy misy dokam-barotra, tsy mila plugin. Milalaova échec miraka amin\'ny solosaina, namana na mpandray anjara voafantina.</string>
   <string name="xJoinedTeamY">%1$s dia niditra tao amin\'ny %2$s</string>
   <string name="xCreatedTeamY">Namorona ny vondrona %1$s i %2$s</string>
   <string name="averageElo">Filaharana ankapobeny</string>

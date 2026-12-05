@@ -374,7 +374,7 @@
   <string name="subject">Тема</string>
   <string name="send">Надіслати</string>
   <string name="incrementInSeconds">Приріст на хід у секундах</string>
-  <string name="freeOnlineChess">Безкоштовні Інтернет-шахи</string>
+  <string name="playXiangqiOnline">Грайте в сянці (китайські шахи) онлайн безкоштовно</string>
   <plurals name="nbRated">
     <item quantity="one">%s рейтингова</item>
     <item quantity="few">%s рейтингові</item>
@@ -487,7 +487,7 @@
   <string name="mustBeInTeam">Потрібно бути в команді %s</string>
   <string name="youAreNotInTeam">Ви не в команді %s</string>
   <string name="backToGame">Повернутися до гри</string>
-  <string name="siteDescription">Безкоштовні Інтернет-шахи. Грайте в шахи зараз із чистим інтерфейсом. Без реєстрації, без реклами, без додаткових програм. Грайте в шахи з комп\'ютером, друзями або випадковими суперниками.</string>
+  <string name="playXiangqiOnlineDescription">Грайте в сянці з друзями або комп’ютером. Розв’язуйте задачі з китайських шахів, вивчайте партії майстрів і аналізуйте позиції за допомогою Pikafish.</string>
   <string name="xJoinedTeamY">%1$s приєднався до команди %2$s</string>
   <string name="xCreatedTeamY">%1$s створив команду %2$s</string>
   <string name="startedStreaming">почав трансляцію</string>

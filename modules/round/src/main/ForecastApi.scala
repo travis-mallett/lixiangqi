@@ -37,7 +37,7 @@ final class ForecastApi(coll: Coll, roundApi: lila.core.round.RoundApi)(using Ex
       uciMove: String,
       steps: Forecast.Steps
   ): Funit =
-    if !pov.isMyTurn then funit
+    if !pov.game.playableBy(pov.color) then funit
     else
       Xiangqi.Uci
         .from(uciMove)

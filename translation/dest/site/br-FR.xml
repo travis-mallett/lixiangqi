@@ -345,7 +345,6 @@
   <string name="subject">Danvez</string>
   <string name="send">Kas</string>
   <string name="incrementInSeconds">Inkremant e eilennoù</string>
-  <string name="freeOnlineChess">C\'hoari echedoù enlinenn digoust</string>
   <plurals name="nbRated">
     <item quantity="one">%s c\'hoari renket</item>
     <item quantity="two">%s c\'hoari renket</item>
@@ -453,7 +452,6 @@
   <string name="mustBeInTeam">A rank bezañ e skipailh %s</string>
   <string name="youAreNotInTeam">N\'oc\'h ket e skipailh %s</string>
   <string name="backToGame">Distreiñ d\'ar c\'hrogad</string>
-  <string name="siteDescription">C\'hoari echedoù enlinenn evit netra gant un etrefas simpl. Enskrivadur ebet, bruderezh ebet ha lugant ebet. C\'hoarit a-enep an urzhiataer, a-enep ho mignoned pe a-enep enebourien dianav deus ar bed a-bezh.</string>
   <string name="xJoinedTeamY">%1$s zo deuet da vezañ ezel eus skipailh %2$s</string>
   <string name="xCreatedTeamY">Gant %1$s zo bet krouet ar skipailh %2$s</string>
   <string name="startedStreaming">zo krog da skignañ ur video dre froud</string>

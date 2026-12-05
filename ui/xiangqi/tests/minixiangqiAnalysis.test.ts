@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { createXiangqiBoard, xiangqiPosition } from 'lib/board';
+import { analysisEngineConfig, engineSettingsKey, loadEngineSettings } from 'lib/ceval';
 import { PikafishProtocol, parsePikafishInfo, type EngineAnalysis } from 'lib/ceval/engines/pikafishProtocol';
 import { MINI_XIANGQI_START_FEN } from 'lib/game/minixiangqi';
 import { xiangqiPremoveTargets } from 'lib/game/xiangqiPremove';
-
-import { analysisEngineConfig } from '../src/analysisEngineConfig';
-import { engineSettingsKey, loadEngineSettings } from '../src/analysisSettings';
 
 test('analysis selects the Mini engine and independently persists its settings', () => {
   localStorage.clear();

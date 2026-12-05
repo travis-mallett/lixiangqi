@@ -308,7 +308,6 @@
   <string name="subject">Թեմա</string>
   <string name="send">Ուղարկել</string>
   <string name="incrementInSeconds">Ավելացումը ըստ վայրկյանների</string>
-  <string name="freeOnlineChess">Անվճար օնլայն շախմատ</string>
   <plurals name="nbRated">
     <item quantity="one">%s վարկանիշային</item>
     <item quantity="other">%s վարկանիշային</item>
@@ -385,7 +384,6 @@
   <string name="mustBeInTeam">Դուք պետք է լինեք %s ակումբի անդամ</string>
   <string name="youAreNotInTeam">Դուք %s ակումբի անդամ չեք</string>
   <string name="backToGame">Վերադառնալ պարտիային</string>
-  <string name="siteDescription">Անվճար օնլայն շախմատ: Խաղացեք հաճելի ինտերֆեյսով, առանց գրանցման և գովազդի: Խաղացեք համակարգչի, ընկերների կամ անծանոթների հետ:</string>
   <string name="xJoinedTeamY">%1$s միացած թիմեր %2$s</string>
   <string name="xCreatedTeamY">%1$s ստեղծած թիմ %2$s</string>
   <string name="startedStreaming">սկսել է հեռարձակումը</string>

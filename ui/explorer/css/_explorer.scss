@@ -1,3 +1,4 @@
+@import 'outcome-bar';
 @import './config';
 
 .explorer-box {
@@ -51,8 +52,8 @@
   }
 
   .explorer-title {
-    @extend %flex-center-nowrap;
-
+    display: flex;
+    flex-wrap: wrap;
     align-items: stretch;
     font-size: 0.9rem;
     line-height: 1.9em;
@@ -67,6 +68,9 @@
       @extend %flex-center-nowrap;
 
       direction: ltr;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
       padding: 0 7px;
       color: $c-font-clear;
       background: color-mix(in oklab, $c-secondary 40%, $c-bg);
@@ -169,80 +173,6 @@
     }
   }
 
-  .bar span {
-    text-align: center;
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: middle;
-    background-clip: padding-box;
-    border-width: 1px 0;
-    border-style: solid;
-    border-color: rgb(from $c-font r g b / calc(alpha * 0.17));
-    height: 16px;
-    line-height: 14px;
-    font-size: 0.9em;
-    transition: width 1s;
-
-    &:first-child,
-    /* draw radius when white is at 0% */
-    &[style='width: 0%'] + span:not(:last-child, [style*='width: 100%']) {
-      @extend %box-radius-inline-start-only;
-    }
-
-    &:last-child,
-    /* draw radius when black is at 0% */
-    &:not(:first-child):has(+ [style='width: 0%']) {
-      @extend %box-radius-inline-end-only;
-    }
-
-    &[style*='width: 100%'] {
-      @extend %box-radius;
-    }
-  }
-
-  .white {
-    background: #ccc;
-    box-shadow: 0 -5px 7px rgb(0 0 0 / 0.25) inset;
-
-    @include if-light {
-      background: #fff;
-      box-shadow: 0 -5px 7px rgb(0 0 0 / 0.1) inset;
-    }
-
-    @include if-not-light {
-      color: #222;
-    }
-  }
-
-  .draws,
-  .black {
-    color: #ddd;
-    box-shadow: 0 5px 7px rgb(255 255 255 / 0.1) inset;
-
-    @include if-light {
-      color: #fff;
-      box-shadow: 0 5px 7px rgb(255 255 255 / 0.2) inset;
-    }
-  }
-
-  .draws {
-    background: #666;
-
-    @include if-light {
-      background: #a0a0a0;
-    }
-  }
-
-  .black {
-    background: #333;
-
-    @include if-light {
-      background: #555;
-    }
-
-    color: #ddd;
-  }
-
   .games {
     width: 100%;
 
@@ -322,11 +252,8 @@
     }
   }
 
-  .toconf {
-    @include inline-end(0);
-
-    position: absolute;
-    top: 0;
+  .explorer-title .toconf {
+    margin-inline-start: auto;
     cursor: pointer;
     display: block;
     font-size: 1.2em;
@@ -387,7 +314,5 @@
 
   .explorer-box button.toconf {
     font-size: 1.5em;
-    margin-top: 2px;
-    margin-inline-end: 8px;
   }
 }

@@ -7,19 +7,21 @@ import {
   type BoardView,
   type BoardServices,
 } from '@lixiangqi/board';
-import { COLORS } from 'chessops';
-import { h, type VNode } from 'snabbdom';
+import { h, init, attributesModule, type VNode } from 'snabbdom';
 
 import { createXiangqiBoard, xiangqiPosition } from '@/board';
 import * as domData from '@/data';
-import { fenColor } from '@/game/chess';
 import { formatMs, lichessClockIsRunning, setClockWidget } from '@/game/clock/clockWidget';
+
+const COLORS: readonly Color[] = ['white', 'black'];
+const fenColor = (fen: string): Color => (fen.includes(' w') ? 'white' : 'black');
 import {
   isRecordedClockTimeline,
   RecordedClockPlayback,
   type RecordedClockFrame,
   type RecordedClockTimeline,
 } from '@/game/replay/recordedClockPlayback';
+import { capturedPieces } from '@/game/view/captures';
 import { pubsub } from '@/pubsub';
 import { wsSend } from '@/socket';
 
@@ -173,6 +175,35 @@ export const initMiniGame = (
     motion: { duration: replay?.animationMillis ?? 200 },
   };
   const board = createXiangqiBoard(element, position, presentation, { mode: 'display' }, services);
+  if (
+    !node.closest('[data-omit-captures]') &&
+    (fen.split(' ')[2] === 'j' ||
+      /[xX]/.test(fen.split(' ')[0]) ||
+      node.getAttribute('data-variant') === 'jieqi')
+  ) {
+    // Miniature feeds contain the public board, not the private capture ledger.
+    // Show the shared empty slots without inferring hidden identities from material.
+    const patch = init([attributesModule]);
+    const bottom = presentation.perspective === 'red' ? 'red' : 'black';
+    const rails = [bottom, bottom === 'red' ? 'black' : 'red'].map(
+      (side, index) =>
+        patch(
+          document.createElement('div'),
+          capturedPieces(
+            [],
+            side as 'red' | 'black',
+            0,
+            index === 0 ? 'top' : 'bottom',
+            { capturedPieces: '', concealedPiece: '', roles: {} },
+            services?.assetUrl,
+          ),
+        ).elm as HTMLElement,
+    );
+    rails.forEach(rail => rail.setAttribute('aria-hidden', 'true'));
+    element.before(rails[0]);
+    element.after(rails[1]);
+    board.onDestroy(() => rails.forEach(rail => rail.remove()));
+  }
   domData.set(element, 'board', board);
   showFen?.(replay?.initialFen ?? fen);
   if (replay) startMiniGameReplay(node, board, replay, showFen);
@@ -182,7 +213,7 @@ export const initMiniGame = (
       $el.find('.mini-game__clock--' + color).each(function (this: HTMLElement) {
         setClockWidget(this, {
           time: parseInt(this.getAttribute('data-time')!),
-          pause: color !== turnColor || !lichessClockIsRunning(fen, color),
+          pause: !node.hasAttribute('data-live') || color !== turnColor || !lichessClockIsRunning(fen, color),
         });
       }),
     );
@@ -208,7 +239,8 @@ export const updateMiniGame = (node: HTMLElement, data: MiniGameUpdateData): voi
     if (clockEl && !isNaN(time!))
       setClockWidget(clockEl, {
         time: time!,
-        pause: color !== turnColor || !lichessClockIsRunning(data.fen, color),
+        pause:
+          !node.hasAttribute('data-live') || color !== turnColor || !lichessClockIsRunning(data.fen, color),
       });
   };
   updateClock(data.wc, 'white');

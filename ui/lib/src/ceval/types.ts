@@ -1,4 +1,5 @@
 import type { Feature } from '@/device';
+import type { JieqiObservation } from '@/game/jieqi';
 import type { ClientEval, LocalEval, ServerEval, TreeNode, TreePath } from '@/tree/types';
 import type { MaybeVNode } from '@/view';
 
@@ -28,6 +29,7 @@ export interface Work extends EvalMeta {
   initialFen: string;
   currentFen: string;
   legalMoves?: readonly string[];
+  observation?: JieqiObservation;
   publicPositions?: string[];
   moves: string[];
   emit: (ev: LocalEval, meta: EvalMeta) => void;

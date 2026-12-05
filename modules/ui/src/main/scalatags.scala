@@ -2,7 +2,7 @@ package lila.ui
 
 import alleycats.Zero
 import cats.Monoid
-import chess.PlayerTitle
+import lila.core.AccountTitle
 import io.mola.galimatias.URL
 import scalalib.Render
 import scalatags.Text.all.*
@@ -72,10 +72,10 @@ trait ScalatagsSnippets:
   val boxTop = div(cls := "box__top")
   val decorativeImg = img(emptyAlt)
 
-  def userTitleTag(t: PlayerTitle) = span(
+  def userTitleTag(t: AccountTitle) = span(
     cls := "utitle",
-    (t == PlayerTitle.BOT).option(dataBotAttr),
-    title := PlayerTitle.titleName(t)
+    (t == AccountTitle.BOT).option(dataBotAttr),
+    title := AccountTitle.titleName(t)
   )(t)
 
   val utcLink = a(

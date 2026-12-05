@@ -141,9 +141,9 @@ const easyCloseHandler = new (class {
   private stack: DialogWrapper[] = [];
 
   push(dlg: DialogWrapper) {
-    if (!dlg.o.easyClose) return;
     if (this.stack.length === 0)
       document.addEventListener('pointerdown', this.pointerdown, { capture: true });
+    this.stack = this.stack.filter(d => d !== dlg);
     this.stack.push(dlg);
   }
 
@@ -154,17 +154,21 @@ const easyCloseHandler = new (class {
   }
 
   private readonly pointerdown = (e: PointerEvent) => {
-    if (!this.top?.o.easyClose) return;
+    const top = this.top;
+    if (!top?.o.easyClose) return;
 
-    if (this.top.o.easyClose === 'clickOutside') {
+    if (top.o.easyClose === 'clickOutside') {
+      // A descendant popover or overhanging close button belongs to the top dialog.
+      const path = e.composedPath();
+      if (path.includes(top.view) || (e.target !== top.dialog && path.includes(top.dialog))) return;
       const { clientX: x, clientY: y } = e;
-      const bounds = this.top.dialog.getBoundingClientRect();
+      const bounds = top.dialog.getBoundingClientRect();
       if (x >= bounds.left && x <= bounds.right && y >= bounds.top && y <= bounds.bottom) return;
     }
-    this.top.close('cancel');
+    top.close('cancel');
 
     e.stopPropagation();
-    if (!this.top.o.modal)
+    if (!top.o.modal)
       document.addEventListener('click', e => e.stopPropagation(), { once: true, capture: true });
   };
 

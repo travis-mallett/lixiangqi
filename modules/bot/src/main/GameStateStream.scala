@@ -39,26 +39,33 @@ final class GameStateStream(
       ua: UserAgent,
       me: Me
   ): Source[Option[JsObject], ?] =
-    open(init, as, User(me.value.id.some, me.isBot, me.kid), _ => fuccess(Json.obj()))
+    open(init, as, User(me.value.id.some, me.isBot, me.kid), _ => fuccess(Json.obj()), None)
 
-  def mobile(init: WithInitialFen, as: Color, me: Option[Me], extra: Game => Fu[JsObject])(using
+  def mobile(
+      init: WithInitialFen,
+      as: Color,
+      me: Option[Me],
+      extra: Game => Fu[JsObject],
+      current: () => Fu[Game]
+  )(using
       UserAgent
   ): Source[Option[JsObject], ?] =
-    open(init, as, User(me.map(_.value.id), false, me.fold(KidMode.Yes)(_.kid)), extra)
+    open(init, as, User(me.map(_.value.id), false, me.fold(KidMode.Yes)(_.kid)), extra, Some(current))
 
   private def open(
       init: WithInitialFen,
       as: Color,
       user: User,
-      extra: Game => Fu[JsObject]
+      extra: Game => Fu[JsObject],
+      current: Option[() => Fu[Game]]
   )(using ua: UserAgent): Source[Option[JsObject], ?] =
 
     // terminate previous one if any
-    Bus.publishDyn(PoisonPill, uniqChan(init.game.pov(as)))
+    if current.isEmpty then Bus.publishDyn(PoisonPill, uniqChan(init.game.pov(as)))
 
     val source = blueprint.mapMaterializedValue: queue =>
       val actor = system.actorOf(
-        Props(mkActor(init, as, user, extra, queue)),
+        Props(mkActor(init, as, user, extra, current, queue)),
         name = s"GameStateStream:${init.game.id}:${ThreadLocalRandom.nextString(8)}"
       )
       queue
@@ -76,6 +83,7 @@ final class GameStateStream(
       as: Color,
       user: User,
       extra: Game => Fu[JsObject],
+      current: Option[() => Fu[Game]],
       queue: SourceQueueWithComplete[Option[JsObject]]
   )(using UserAgent): Actor = new:
 
@@ -91,9 +99,8 @@ final class GameStateStream(
       BoardTakebackOffer.makeChan(id),
       BoardMoretime.makeChan(id),
       BoardBerserk.makeChan(id),
-      BoardGone.makeChan(id),
-      uniqChan(init.game.pov(as))
-    ) :::
+      BoardGone.makeChan(id)
+    ) ::: current.isEmpty.option(uniqChan(init.game.pov(as))).toList :::
       user.kid.no.option(Chat.chanOf(id.into(ChatId))).toList :::
       user.isBot.option(Chat.chanOf(ChatId(s"$id/w"))).toList
 
@@ -102,20 +109,23 @@ final class GameStateStream(
       Bus.subscribeActorRef[lila.core.game.FinishGame](self)
       Bus.subscribeActorRef[lila.core.game.AbortedBy](self)
       Bus.subscribeActorRefDyn(self, classifiers)
-      stateQueue = jsonView
-        .gameFull(init)
-        .zip(extra(init.game))
-        .map { (json, additions) =>
-          // prepend the full game JSON at the start of the stream
-          queue.offer(
-            (json ++ Json.obj(
-              "playerColor" -> (if as.white then "red" else "black"),
-              "state" -> (json.value("state").as[JsObject] ++ additions)
-            )).some
-          )
-          // close stream if game is over
-          if init.game.finishedOrAborted then onGameOver(none)
-          else self ! SetOnline
+      // Subscribe before obtaining the first mobile snapshot. Event-triggered reads
+      // use the live proxy too, so older queued events cannot regress that snapshot.
+      stateQueue = current
+        .fold(fuccess(init.game))(_())
+        .flatMap { first =>
+          jsonView.gameFull(WithInitialFen(first, init.fen)).zip(extra(first)).map { (json, additions) =>
+            // prepend the full game JSON at the start of the stream
+            queue.offer(
+              (json ++ Json.obj(
+                "playerColor" -> (if as.white then "red" else "black"),
+                "state" -> (json.value("state").as[JsObject] ++ additions)
+              )).some
+            )
+            // close stream if game is over
+            if first.finishedOrAborted then onGameOver(none)
+            else self ! SetOnline
+          }
         }
         .recover:
           case _ => self ! PoisonPill
@@ -156,9 +166,11 @@ final class GameStateStream(
 
     def pushState(g: Game): Funit =
       stateQueue = stateQueue.flatMap: _ =>
-        jsonView
-          .gameState(WithInitialFen(g, init.fen))
-          .zip(extra(g))
+        current
+          .fold(fuccess(g))(_())
+          .flatMap { latest =>
+            jsonView.gameState(WithInitialFen(latest, init.fen)).zip(extra(latest))
+          }
           .map((state, additions) => (state ++ additions).some)
           .flatMap(queue.offer)
           .void

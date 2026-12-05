@@ -22,6 +22,7 @@ final class StudyRepo(private[study] val coll: AsyncColl, chapterColl: AsyncColl
     val rank = "rank"
     val likes = "likes"
     val topics = "topics"
+    val variants = "variants"
     val createdAt = "createdAt"
 
   private[study] val projection = $doc(
@@ -104,6 +105,7 @@ final class StudyRepo(private[study] val coll: AsyncColl, chapterColl: AsyncColl
       $doc("ownerId".$ne(userId)) ++
       $doc(s"members.$userId.role" -> "w")
   private[study] def selectTopic(topic: StudyTopic) = $doc(F.topics -> topic)
+  private[study] def selectVariant(variant: lila.xiangqi.GameVariant) = $doc(F.variants -> variant.key)
   def selectBroadcast = selectTopic(StudyTopic.broadcast)
   private[study] def selectNotBroadcast = $doc(F.topics.$ne(StudyTopic.broadcast))
 
@@ -129,19 +131,38 @@ final class StudyRepo(private[study] val coll: AsyncColl, chapterColl: AsyncColl
           .cursor[Study]()
           .documentSource()
 
-  private def chapterSearchText(id: StudyId): Fu[List[String]] = chapterColl:
-    _.find($doc("studyId" -> id), $doc("name" -> true, "description" -> true, "tags" -> true).some)
+  private def chapterIndexData(id: StudyId): Fu[(List[String], List[String])] = chapterColl:
+    _.find(
+      $doc("studyId" -> id),
+      $doc("name" -> true, "description" -> true, "tags" -> true, "rootFen" -> "$root._.f").some
+    )
       .cursor[Bdoc]()
       .list(ChapterRepo.maxChaptersToLoad + 1)
       .map: chapters =>
         require(chapters.size <= ChapterRepo.maxChaptersToLoad, "Study has too many chapters to index")
-        chapters.map: chapter =>
+        val text = chapters.map: chapter =>
           (chapter.getAsOpt[String]("name").toList ++ chapter.getAsOpt[String]("description").toList ++
             chapter.getAsOpt[List[String]]("tags").getOrElse(Nil).map(_.split(":", 2).last)).mkString(" ")
+        val variants = chapters
+          .map: chapter =>
+            chapter
+              .getAsOpt[String]("rootFen")
+              .flatMap(lila.xiangqi.Xiangqi.Fen.board)
+              .fold("xiangqi")(_.variant.key)
+          .distinct
+        text -> (if variants.nonEmpty then variants else List("xiangqi"))
 
   private[study] def indexChapters(id: StudyId): Funit =
-    chapterSearchText(id).flatMap: text =>
-      coll(_.updateField($id(id), "searchChapters", text)).void
+    chapterIndexData(id).flatMap: (text, variants) =>
+      coll(_.update.one($id(id), $set("searchChapters" -> text, F.variants -> variants))).void
+
+  private[study] def ensureVariantsIndexed(recomputeAll: Boolean = false): Fu[Int] =
+    val selector: Bdoc = if recomputeAll then $empty else $doc(F.variants.$exists(false))
+    Source
+      .futureSource(coll.map(_.find(selector, $doc("_id" -> true).some).cursor[Bdoc]().documentSource()))
+      .mapAsync(4): doc =>
+        doc.getAsOpt[StudyId]("_id").fold(fuccess(0))(id => indexChapters(id).inject(1))
+      .runFold(0)((sum, n) => sum + n)
 
   def search(
       query: StudySearch.Query,
@@ -162,15 +183,16 @@ final class StudyRepo(private[study] val coll: AsyncColl, chapterColl: AsyncColl
     coll(_.countSel(query.selector(viewer)))
 
   def insert(s: Study): Funit =
-    chapterSearchText(s.id)
-      .flatMap: chapters =>
+    chapterIndexData(s.id)
+      .flatMap: (chapters, variants) =>
         coll:
           _.insert.one:
             studyHandler.writeTry(s).get ++ $doc(
               F.uids -> s.members.ids,
               F.likers -> List(s.ownerId),
               F.rank -> Study.Rank.compute(s.likes, s.createdAt),
-              "searchChapters" -> chapters
+              "searchChapters" -> chapters,
+              F.variants -> variants
             )
       .void
 
@@ -276,22 +298,23 @@ final class StudyRepo(private[study] val coll: AsyncColl, chapterColl: AsyncColl
 
   def recentByOwnerWithChapterCount(
       chapterColl: AsyncColl
-  )(userId: UserId, nb: Int): Fu[List[(hub.IdName, Int)]] =
+  )(userId: UserId, nb: Int): Fu[List[Study.Destination]] =
     findRecentStudyWithChapterCount(selectOwnerId)(chapterColl)(userId, nb)
 
   def recentByContributorWithChapterCount(
       chapterColl: AsyncColl
-  )(userId: UserId, nb: Int): Fu[List[(hub.IdName, Int)]] =
+  )(userId: UserId, nb: Int): Fu[List[Study.Destination]] =
     findRecentStudyWithChapterCount(selectContributorId)(chapterColl)(userId, nb)
 
   private def findRecentStudyWithChapterCount(query: UserId => Bdoc)(
       chapterColl: AsyncColl
-  )(userId: UserId, nb: Int): Future[List[(hub.IdName, Int)]] =
+  )(userId: UserId, nb: Int): Fu[List[Study.Destination]] =
     coll:
       _.aggregateList(nb): framework =>
         import framework.*
         Match(query(userId) ++ selectNotBroadcast) -> List(
           Sort(Descending("updatedAt")),
+          Limit(nb),
           Project(idNameProjection),
           PipelineOperator(
             $lookup.simple(
@@ -299,17 +322,22 @@ final class StudyRepo(private[study] val coll: AsyncColl, chapterColl: AsyncColl
               as = "chapters",
               local = "_id",
               foreign = "studyId",
-              pipe = List($doc("$project" -> $id(true)))
+              pipe = List($doc("$sort" -> $sort.asc("order")), $doc("$project" -> $doc("name" -> true)))
             )
           ),
-          AddFields($doc("chapters" -> $doc("$size" -> "$chapters")))
+          AddFields(
+            $doc(
+              "chapters" -> $doc("$size" -> "$chapters"),
+              "firstChapter" -> $doc("$arrayElemAt" -> $arr("$chapters.name", 0))
+            )
+          )
         )
       .map: docs =>
         for
           doc <- docs
           idName <- studyIdNameHandler.readOpt(doc)
           nbChapters <- doc.int("chapters")
-        yield (idName, nbChapters)
+        yield Study.Destination(idName, nbChapters, doc.string("firstChapter"))
 
   def isContributor(studyId: StudyId, userId: UserId) =
     coll(_.exists($id(studyId) ++ $doc(s"members.$userId.role" -> "w")))

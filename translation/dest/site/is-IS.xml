@@ -317,7 +317,6 @@
   <string name="subject">Efni</string>
   <string name="send">Senda</string>
   <string name="incrementInSeconds">Viðbótartími í sekúndum</string>
-  <string name="freeOnlineChess">Ókeypis vefskák</string>
   <plurals name="nbRated">
     <item quantity="one">%s með stigagjöf</item>
     <item quantity="other">%s með stigagjöf</item>
@@ -404,7 +403,6 @@
   <string name="mustBeInTeam">Þú verður að vera í liðinu %s</string>
   <string name="youAreNotInTeam">Þú ert ekki í liðinu %s</string>
   <string name="backToGame">Aftur í skákina</string>
-  <string name="siteDescription">Ókeypis netþjónn fyrir vefskák. Tefldu í þægilegu umhverfi. Engin nýskráning, engar auglýsingar, engar viðbætur nauðsynlegar. Tefldu á móti tölvu, vinum eða handahófsvöldum andstæðingum.</string>
   <string name="xJoinedTeamY">%1$s gekk í liðið %2$s</string>
   <string name="xCreatedTeamY">%1$s stofnaði liðið %2$s</string>
   <string name="startedStreaming">byrjaði að streyma</string>

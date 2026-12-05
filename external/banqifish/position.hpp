@@ -9,6 +9,9 @@ enum Role { General, Advisor, Elephant, Chariot, Horse, Cannon, Soldier };
 constexpr int army(int piece) { return piece / Roles; }
 constexpr int role(int piece) { return piece % Roles; }
 constexpr Mask bit(int square) { return Mask{1} << square; }
+constexpr Mask neighbors(Mask m) {
+    return (m << 4) | (m >> 4) | ((m & 0x77777777u) << 1) | ((m & 0xeeeeeeeeu) >> 1);
+}
 inline int pop(Mask &mask) {
     int square = __builtin_ctz(mask);
     mask &= mask - 1;
@@ -25,16 +28,31 @@ constexpr bool ordinary(int a, int v) {
 }
 
 struct Geometry {
-    Mask adjacent[Squares]{}, ray[Squares][4]{};
+    Mask adjacent[Squares]{}, spread[256]{};
+    uint8_t beyondScreen[8][256]{};
+    uint8_t separation[Squares][Squares]{};
     constexpr Geometry() {
         for (int s = 0; s < Squares; ++s) {
             for (int t = 0; t < Squares; ++t) {
+                separation[s][t] = uint8_t(distance(s, t));
                 if (s == t) continue;
                 if (distance(s, t) == 1) adjacent[s] |= bit(t);
-                if (s / 4 == t / 4) ray[s][t < s ? 0 : 1] |= bit(t);
-                if (s % 4 == t % 4) ray[s][t < s ? 2 : 3] |= bit(t);
             }
         }
+        for (int occ = 0; occ < 256; ++occ)
+            for (int origin = 0; origin < 8; ++origin) {
+                if (occ & (1 << origin)) spread[occ] |= bit(4 * origin);
+                for (int step = -1; step <= 1; step += 2) {
+                    bool screen = false;
+                    for (int i = origin + step; i >= 0 && i < 8; i += step) {
+                        if (screen) beyondScreen[origin][occ] |= uint8_t(1 << i);
+                        if (occ & (1 << i)) {
+                            if (screen) break;
+                            screen = true;
+                        }
+                    }
+                }
+            }
     }
 };
 inline constexpr Geometry board{};
@@ -57,6 +75,12 @@ struct HashKeys {
 };
 inline constexpr HashKeys zob{};
 
+// The two public armies fit in 28 bits, including their covered pieces.
+constexpr int stockShift(int code) {
+    constexpr int shift[Roles] = {0, 1, 3, 5, 7, 9, 11};
+    return 14 * army(code) + shift[role(code)];
+}
+
 struct Move {
     uint8_t from, to;
     bool flip() const { return from == to; }
@@ -76,26 +100,23 @@ struct Position {
     uint8_t turn = Unassigned, quiet = 0;
     Mask pieces[2]{}, kinds[Roles]{}, covers = 0;
     Key key = 0;
-    int balance = 0; // Public material, including pieces still in the bag. Positive for Red.
+    uint32_t stock = 0;
 
     Mask occupied() const { return pieces[0] | pieces[1] | covers; }
 
-    // The second occupied square on a ray is the only possible cannon target.
-    Mask jumps(int square) const {
-        Mask targets = 0;
-        for (int d = 0; d < 4; ++d) {
-            Mask ray = board.ray[square][d] & occupied();
-            if (!ray) continue;
-            if (d & 1) {
-                ray &= ray - 1;
-                targets |= ray & -ray;
-            } else {
-                ray ^= bit(31 - __builtin_clz(ray));
-                if (ray) targets |= bit(31 - __builtin_clz(ray));
-            }
-        }
-        return targets;
+    // Both cannon movement and square safety use the same two line lookups.
+    // Gather a file's eight bits from the four-file board into one byte.
+    Mask cannonRay(int square) const {
+        unsigned file = unsigned(square) % 4, row = unsigned(square) & ~3u;
+        Mask occ = occupied(), column = (occ >> file) & 0x11111111u;
+        column = (column | (column >> 3)) & 0x03030303u;
+        column = (column | (column >> 6)) & 0x000f000fu;
+        column = (column | (column >> 12)) & 255u;
+        Mask vertical = board.spread[board.beyondScreen[row / 4][column]] << file;
+        Mask horizontal = board.beyondScreen[file][(occ >> row) & 15] & 15u;
+        return vertical | (horizontal << row);
     }
+    Mask jumps(int square) const { return cannonRay(square) & occupied(); }
     Mask victims(int r, int enemy) const {
         Mask targets = pieces[enemy];
         switch (r) {
@@ -111,6 +132,27 @@ struct Position {
     Mask captures(int square, int r, int enemy) const {
         return r == Cannon ? jumps(square) & pieces[enemy] : board.adjacent[square] & victims(r, enemy);
     }
+    Mask contactHunters(int victim, int side) const {
+        Mask contact = 0;
+        switch (victim) {
+        case General: contact = kinds[General] | kinds[Soldier]; break;
+        case Advisor: contact = kinds[General] | kinds[Advisor]; break;
+        case Elephant: contact = kinds[General] | kinds[Advisor] | kinds[Elephant]; break;
+        case Chariot: contact = ~(kinds[Horse] | kinds[Cannon] | kinds[Soldier]); break;
+        case Soldier: contact = ~(kinds[General] | kinds[Cannon]); break;
+        default: contact = ~(kinds[Cannon] | kinds[Soldier]); break;
+        }
+        return pieces[side] & contact;
+    }
+    Mask attackers(int sq, int victim, int side) const {
+        Mask guns = pieces[side] & kinds[Cannon];
+        return (board.adjacent[sq] & contactHunters(victim, side)) | (guns ? jumps(sq) & guns : 0);
+    }
+    Mask cannonControl(int side) const {
+        Mask control = 0;
+        for (Mask guns = pieces[side] & kinds[Cannon]; guns;) control |= cannonRay(pop(guns));
+        return control;
+    }
     Moves moves(bool quietMoves, bool flips) const {
         Moves out;
         Mask mine = turn == Unassigned ? 0 : pieces[turn];
@@ -124,16 +166,19 @@ struct Position {
             for (Mask down = covers; down;) { int sq = pop(down); out.add(sq, sq); }
         return out;
     }
-    bool mobile() const {
-        if (covers) return true;
-        for (Mask mine = pieces[turn]; mine;) {
-            int from = pop(mine);
-            if ((board.adjacent[from] & ~occupied()) || captures(from, role(cell[from]), turn ^ 1))
-                return true;
+    bool canCapture() const {
+        for (Mask men = pieces[turn]; men;) {
+            int from = pop(men);
+            if (captures(from, role(cell[from]), turn ^ 1)) return true;
         }
         return false;
     }
-    void play(Move m, int reveal, const int *value) {
+    bool mobile() const {
+        if (covers) return true;
+        if (neighbors(pieces[turn]) & ~occupied()) return true;
+        return canCapture();
+    }
+    void play(Move m, int reveal) {
         int next = turn ^ 1;
         if (m.flip()) {
             covers ^= bit(m.to);
@@ -154,7 +199,7 @@ struct Position {
                 kinds[role(target)] ^= bit(m.to);
                 key ^= zob.piece[target][m.to];
                 --alive[next];
-                balance += next == 0 ? -value[target] : value[target];
+                stock -= uint32_t{1} << stockShift(target);
                 quiet = 0;
             } else ++quiet;
             cell[m.to] = uint8_t(attacker);

@@ -138,11 +138,10 @@ final class DirectoryPlayerUi(
                         player.title.map(t => frag(span(cls := "utitle")(t.value), " ")),
                         player.displayName
                       ),
-                      player.team
-                        .orElse(player.stats.team)
-                        .map(team =>
-                          span(cls := "player-intro__team", title := trb.lastRecordedTeam.txt())(team)
-                        ),
+                      player.stats.team
+                        .map(_ -> trb.lastRecordedTeam)
+                        .orElse(player.team.map(_ -> trb.registeredTeam))
+                        .map((team, label) => span(cls := "player-intro__team", title := label.txt())(team)),
                       player.fed.map: fed =>
                         span(cls := "player-intro__fed")(
                           directoryUi.federation.flag(fed, none),

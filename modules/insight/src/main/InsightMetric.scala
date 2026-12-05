@@ -226,7 +226,7 @@ object InsightMetric:
         MetricValue(BSONInteger(r.id), MetricValueName(r.name))
       }.toIndexedSeq
     case PieceRole =>
-      Xiangqi.Role.values.toIndexedSeq.map { role =>
+      Xiangqi.Role.xiangqi.map { role =>
         MetricValue(BSONString(role.forsyth.toString), MetricValueName(role.name))
       }
     case CplBucket =>

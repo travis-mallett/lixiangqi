@@ -8,6 +8,8 @@ enum Ruleset(val key: String, val label: String):
 
   case Banqi extends Ruleset("banqi-taiwan-2014-v1", "Banqi (Taiwan 2014)")
   case MiniXiangqi extends Ruleset("minixiangqi-v1", "Mini Xiangqi")
+  case Janggi extends Ruleset("janggi-v1", "Janggi")
+  case Jungle extends Ruleset("jungle-v1", "Jungle Chess")
   case Manchu extends Ruleset("manchu-v1", "Manchu+")
   case ThreeKingdoms extends Ruleset("threeKingdoms-v1", "Three Kingdoms")
 
@@ -16,7 +18,9 @@ enum Ruleset(val key: String, val label: String):
     case Unrestricted => None
     case Jieqi => Some(JieqiRules)
     case MiniXiangqi => Some(lila.xiangqi.MiniXiangqiRules)
+    case Jungle => Some(lila.xiangqi.JungleRules)
     case Manchu => Some(lila.xiangqi.ManchuRules)
+    case Janggi => None // Fairy-Stockfish adjudicates the complete branch.
     case Banqi => None // The public Banqi position owns terminal decisions.
     case ThreeKingdoms => None // Adjudicated by the three-participant rules core.
 

@@ -56,7 +56,16 @@ final class MobilePlay(env: Env) extends LilaController(env):
         .withInitialFen(pov.game)
         .map: game =>
           streams(clientKey)(
-            env.bot.gameStateStream.mobile(game, pov.color, ctx.me, mobileState(_, pov.color))
+            env.bot.gameStateStream.mobile(
+              game,
+              pov.color,
+              ctx.me,
+              mobileState(_, pov.color),
+              () =>
+                env.round.proxyRepo
+                  .game(game.game.id)
+                  .map(_.getOrElse(throw IllegalStateException("Game removed")))
+            )
           )(jsOptToNdJson)
 
   def cancelSeek(id: String) = Scoped(_.Mobile.Play): _ ?=>
@@ -73,7 +82,8 @@ final class MobilePlay(env: Env) extends LilaController(env):
       else
         Xiangqi.Uci.from(uci) match
           case Left(error) => JsonBadRequest(error)
-          case Right(_) if !pov.isMyTurn => JsonBadRequest("Not your turn, or game already over")
+          case Right(_) if !pov.game.playableBy(pov.color) =>
+            JsonBadRequest("Not your turn, or game already over")
           case Right(move) =>
             env.round
               .mobileMove(
@@ -156,6 +166,9 @@ final class MobilePlay(env: Env) extends LilaController(env):
         "claimableDraw" -> (game.drawable && game.position.optionalEnd.ended &&
           game.position.gameResult == Xiangqi.Result.Draw),
         "notation" -> game.xiangqi.wxf,
+        "checkedPlies" -> game.xiangqi.states.iterator.zipWithIndex.collect {
+          case (state, i) if state.check => i
+        }.toVector,
         "rematchable" -> (game.finishedOrAborted && game.nonMandatory && !game
           .hasRule(_.noRematch) && !game.boosted && !(game.aborted && game.ranked &&
           game.source
@@ -170,10 +183,9 @@ final class MobilePlay(env: Env) extends LilaController(env):
           )
           .map(_.id)
       )
-      .add("rematch" -> rematch.flatten.map: next =>
-        pov.player.userId
-          .flatMap(Pov(next, _))
-          .fold(
-            // Anonymous rematches reverse the players just as the website does.
-            next.fullIdOf(!color).value
-          )(_.gameId.value))
+      .add(
+        "rematch" -> rematch.flatten
+          .flatMap(pov.inRematch)
+          .map: seat =>
+            if seat.player.hasUser then seat.gameId.value else seat.fullId.value
+      )

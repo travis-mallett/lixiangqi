@@ -4,8 +4,9 @@ Public correspondence offers reserve seats before the game clock starts. A playe
 
 LiXiangQi's `threeKingdoms` variant is a three-player, 48-piece game on the existing
 135-point board. It implements elimination, appropriation of armies, and a final
-duel. The release has rated matchmaking, two computer opponents, invitations to
-two friends, analysis, history, spectating, and native tournament and TV support.
+duel. Players can face two bots, invite two friends, or invite one friend and
+reserve the third seat for a bot. The variant also supports analysis, history,
+spectating, tournaments and TV.
 There are no coins, rewards, bannermen, or promotions.
 
 ## Move notation
@@ -169,8 +170,7 @@ draws; the perpetual-check penalty precedes a repetition draw.
 
 ### Time and ranking
 
-Rated games use 15 minutes per player, a 60-second move deadline, and no
-increment. Computer games offer 7, 10, or 15 minutes and 15-, 30-, or 60-second
+Computer games offer 7, 10, or 15 minutes and 15-, 30-, or 60-second
 move deadlines. Friend challenges use the shared lobby time controls. Real-time
 games support increment and optional per-move limits, including separate limits
 for each player's opening moves. Only the current player's bank runs. In
@@ -178,11 +178,9 @@ correspondence each new turn gets the selected number of days, and unlimited
 games have no clock. Off-turn resignation does not extend the current player's
 deadline.
 
-Rated play uses the separate `threeKingdoms` rank track and compares each player
-with both opponents once. For equal ranks the changes are +20, 0, and -20 before
-the rank floor; a tied final duel gives +10, +10, and -20. Friends can choose rated play with the pool clock, random sides and three eligible human players. Computer games are casual. Settlement is idempotent, with independent rank receipts and
-a transaction committing all three profile counters together with the game's
-accounting receipt.
+Three Kingdoms games are casual. Settlement records eligible variant results
+and updates participants' profile counters. The counter updates and accounting
+receipt commit in one transaction so recovery can retry a finished game.
 
 Tournaments use the existing `/tournament` surface. Three-player pairings balance
 seats and avoid recent repeated opponents where possible. Team battles require
@@ -212,9 +210,9 @@ trial games are retired at deployment rather than supported by a legacy rules en
 
 | Owner                       | Responsibility                                                                     |
 | --------------------------- | ---------------------------------------------------------------------------------- |
-| `modules/threeKingdomsCore` | Rules, topology, clocks, position codec, search                                    |
+| `modules/threeKingdomsCore` | Rules, topology, clocks and position codec                                         |
 | `modules/threeKingdomsJs`   | Scala.js bridge to the canonical core                                              |
-| `modules/threeKingdoms`     | Three-seat game aggregate, storage, invitations, pool, events, settlement          |
+| `modules/threeKingdoms`     | Three-seat game aggregate, storage, invitations, offers, events and settlement     |
 | `ui/board`                  | Shared graph renderer, assets, input, ownership markers, river-localized feedback  |
 | `ui/threeKingdoms`          | Actor-tagged records, browser engine, history, previews, TV embed                  |
 | `ui/xiangqi`                | Shared analysis workspace, variation tree, tabs, settings and three-player adapter |
@@ -239,8 +237,7 @@ distinct friends or one friend and a bot at level 1 through 5. The server checks
 blocking and challenge preferences for the human accounts, and every invitee
 must accept. Pending real-time invitations expire after ten minutes.
 Correspondence and unlimited invitations expire after two weeks. Durable
-notification receipts allow retry after failure without duplicating the game. Rated pool reservations cooperate
-with the ordinary two-player pool and are released on elimination.
+notification receipts allow retry after failure without duplicating the game.
 
 Histories, bookmarks, profile filters and counters, activity, recap, personal
 data exports, account closure, moderation links, live listings, TV, and native
@@ -249,11 +246,9 @@ since ordinary two-player PGN cannot preserve three seats and army ownership.
 
 ### Functional engine
 
-The engine uses bounded Max-n search with three evaluation scores and a legal
-principal variation. Five computer levels use different
-node budgets. It is a functional initial engine with no Pikafish-level strength
-claim. Search runs in a browser Web Worker, with cancellation and a timeout; it
-does not consume Fishnet capacity.
+KingdomFish runs in a browser Web Worker with cancellation and a time limit.
+The five computer levels use different node budgets. Analysis reports a
+utility for each player and a legal principal variation.
 
 The browser hosts both bots, with a two-second minimum response time per turn
 including engine calculation. Computer play ends when the human is eliminated
@@ -265,14 +260,57 @@ The normal application deployment rebuild and restart activates this behavior;
 no schema migration or additional deployment step is required.
 Analysis supports variations, comments, arrows, position editing, local saves,
 game-record import/export, position links, and standalone SVG board images.
-The engine is available in analysis; it is not exposed during a live rated game.
+The analysis workspace exposes the engine after play.
+
+### Bot turns and recovery
+
+In [game 0g30k6YQ](https://lixiangqi.com/three-kingdoms/game/0g30k6YQ),
+Red's chariot checked Black on ply 16. Green then captured a soldier. Black
+had five legal evasions. At 100 nodes KingdomFish returned
+`bestmove wei:2:0>wei:4:2`, interposing an elephant. Its depth-zero line had no
+evaluation, so the old browser adapter discarded the reply. The unlimited
+clock left the position on Black's turn.
+
+During play the worker searches once with the seat's calibrated node and
+depth limits and checks the final `bestmove` against the TK1 legal moves.
+It reserves time for submission on clocked turns. Analysis requires scored
+variations and replays each continuation before displaying it.
+
+For a game with one bot and two humans, the preferred active participant's
+browser starts immediately. The server also permits the other active
+participant to submit after five seconds, shortened to half the available
+turn time on a short clock. Each move must match the server revision and
+pass its legality and deadline checks. Concurrent replies produce one stored
+event. At least one active participant must have the game open to run the bot.
+
+After a failed submission the round reads the current game. If the same bot
+turn is still due, it retries with increasing delays, capped at 30 seconds.
+A new revision cancels outdated searches and timers. After a gap in the event
+stream the round retrieves the full history, including any intervening
+takeback. A heartbeat retries a failed history read. Reopening an unfinished
+game also resumes its current bot turn.
+
+The following local checks exercise the gameplay contract.
+
+- `node --test external/banqifish/parallel.test.mjs` runs the shipped worker
+  and WASM on the incident at all five levels, a one-node opening search,
+  an elimination, and single- and multi-worker analysis.
+- `node scripts/kingdomfish/audit.mjs` compares every legal move set and full
+  TK1 state between the authoritative Scala.js rules and shipped WASM through
+  14 deterministic games, including withdrawals, final duels, repetition,
+  and move-limit endings. The incident supplies half the starting positions.
+- `node ui/.test/runner.mjs threeKingdomsRoom` covers host takeover, failed
+  submission, replay recovery, response timing and eliminated-player controls.
+- `threeKingdomsCore/testOnly *` and `threeKingdoms/testOnly *` exercise the
+  JVM rules and game service. Set both `LIXIANGQI_THREE_KINGDOMS_TEST_URI`
+  and `LIXIANGQI_IN_PLAY_TEST_URI` to a local replica-set URI to include the
+  concurrent move, settlement and game-count database tests.
 
 All variants enter the shared analysis workspace at `/analysis/:variant`, with
 Three Kingdoms available in its variant selector. Homepage computer and friend
 actions open the shared setup dialog (`/?variant=threeKingdoms#ai` and `#friend`).
-Rated play uses `/play/room/threeKingdoms-v1-ranked-15+0-m60`; entering the room
-does not join the queue until Start is pressed. Matching hands off to the shared `round` module without leaving the room. Local
-computer games, persisted games, spectating, and TV use that same round page.
+Local computer games, persisted games, spectating, and TV use the shared
+`round` page.
 The three-player adapter owns its rules, clocks, engine and SSE transport; room
 mounting, layout, action buttons and replay navigation are shared with two-player
 games. The separate three-seat game aggregate remains responsible for matching three people and validating play.

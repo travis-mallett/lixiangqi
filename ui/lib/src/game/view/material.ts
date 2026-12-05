@@ -1,5 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
+import { formatJanggiPoints, janggiPointsFromFen } from '../janggi';
 import { getMaterialDiff, getScore, type MaterialDiffSide } from '../material';
 
 function renderMaterialDiff(
@@ -33,5 +34,31 @@ export function renderMaterialDiffs(
   return [
     renderMaterialDiff(material[top], -score, 'top', top),
     renderMaterialDiff(material[bottom], score, 'bottom', bottom),
+  ];
+}
+
+export function renderJanggiPoints(position: 'top' | 'bottom', side: 'cho' | 'han', points: number): VNode {
+  const formatted = formatJanggiPoints(points);
+  const label = side === 'cho' ? i18n.site.janggiCho : i18n.site.janggiHan;
+  const accessible = `${label}: ${formatted}`;
+  return h(
+    `div.material.material-${position}.janggi-points.janggi-points--${side}`,
+    {
+      attrs: {
+        title: accessible,
+        'aria-label': accessible,
+      },
+    },
+    [h('score.janggi-points__score', formatted)],
+  );
+}
+
+export function renderJanggiPointsDiffs(bottomColor: 'red' | 'black', fen: FEN): [VNode, VNode] {
+  const points = janggiPointsFromFen(fen);
+  const topSide: 'cho' | 'han' = bottomColor === 'red' ? 'han' : 'cho';
+  const bottomSide: 'cho' | 'han' = bottomColor === 'red' ? 'cho' : 'han';
+  return [
+    renderJanggiPoints('top', topSide, points[topSide]),
+    renderJanggiPoints('bottom', bottomSide, points[bottomSide]),
   ];
 }

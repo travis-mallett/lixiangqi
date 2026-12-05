@@ -308,7 +308,6 @@
   <string name="subject">Тема</string>
   <string name="send">БитӀизе</string>
   <string name="incrementInSeconds">Секунд тӀаде жубай</string>
-  <string name="freeOnlineChess">Мухь босуларел онлайн шахматал</string>
   <plurals name="nbRated">
     <item quantity="one">%s рейтингияб</item>
     <item quantity="other">%s рейтингияб</item>
@@ -393,7 +392,6 @@
   <string name="mustBeInTeam">%s къокъаялда вукӀине ккола</string>
   <string name="youAreNotInTeam">Мун %s къокъаялда гьечӀо</string>
   <string name="backToGame">ХӀаялде вуссине</string>
-  <string name="siteDescription">Мухь босулареб шахматазул сервер. Реклама гьечӀого шахматал хӀай. Хъвай-хъвагӀайги плагинги къваригӀунаро. Компутералда, гьудуласда яги цогидазда цадахъ шахматал хӀай.</string>
   <string name="xJoinedTeamY">%1$s %2$s къокъаялде жувана</string>
   <string name="xCreatedTeamY">%1$s(и)ца %2$s къокъа гьабуна</string>
   <string name="startedStreaming">стрим байбихьана</string>

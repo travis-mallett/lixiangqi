@@ -1,8 +1,54 @@
-#!/bin/sh
+#!/usr/bin/env python3
+"""Render the website's raster brand assets from the navigation SVG (Inkscape and Pillow)."""
+import os
+import subprocess
+import tempfile
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
 
-file=public/logo/lichess-favicon-1024.png
-thumb_file=$2
+public = Path(__file__).resolve().parents[2] / "public"
+logos = public / "logo"
+source = logos / "lixiangqi.svg"
+(logos / "lixiangqi-white.svg").write_text(
+    source.read_text().replace('fill="currentColor"', 'fill="white"'), newline="\n"
+)
+with tempfile.TemporaryDirectory() as temp:
+    raster = Path(temp) / "logo.png"
+    subprocess.run(
+        [os.environ.get("INKSCAPE", "inkscape"), str(source), "-w", "2048", "-o", str(raster)],
+        check=True,
+    )
+    with Image.open(raster) as image:
+        mark = image.convert("RGBA")
 
-for px in 512 256 192 128 64; do
-  convert $file -scale ${px}x${px} public/logo/lichess-favicon-${px}.png
-done
+def icon(size):
+    return mark.resize((size, size), Image.Resampling.LANCZOS)
+
+for size in (32, 64, 128, 192, 256, 512, 1024):
+    icon(size).save(logos / f"lixiangqi-{size}.png")
+
+def seal(background, foreground, full_bleed=False):
+    # Render the approved artwork at its design size before downsampling.
+    result = Image.new("RGBA", (512, 512), background if full_bleed else (0, 0, 0, 0))
+    if not full_bleed:
+        ImageDraw.Draw(result).rounded_rectangle((5, 5, 506, 506), radius=105, fill=background)
+    glyph = Image.new("RGBA", (438, 438), foreground)
+    glyph.putalpha(icon(438).getchannel("A"))
+    result.alpha_composite(glyph, (37, 37))
+    return result
+
+cinnabar, ivory = "#9f362a", "#fff6e5"
+favicon = seal(cinnabar, ivory)
+favicon.resize((96, 96), Image.Resampling.LANCZOS).save(logos / "favicon.png")
+seal(ivory, cinnabar).resize((96, 96), Image.Resampling.LANCZOS).save(logos / "favicon-turn.png")
+favicon.save(public / "favicon.ico", sizes=[(n, n) for n in (16, 32, 48, 64, 96, 128, 256)])
+seal(cinnabar, ivory, full_bleed=True).convert("RGB").resize(
+    (180, 180), Image.Resampling.LANCZOS
+).save(public / "apple-touch-icon.png")
+
+card = Image.new("RGB", (1200, 630), "white")
+symbol = icon(414)
+card.paste(symbol, (104, 108), symbol)
+font = ImageFont.truetype(os.environ.get("BRAND_FONT", "DejaVuSans-Bold.ttf"), 100)
+ImageDraw.Draw(card).text((640, 315), "Lixiangqi", fill="black", font=font, anchor="lm")
+card.save(logos / "lixiangqi-card.png")

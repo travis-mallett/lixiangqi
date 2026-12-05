@@ -3,10 +3,12 @@ import { licon, type LiconValue } from 'lib/licon';
 import type { TreePath } from 'lib/tree/types';
 import { type VNode, onInsert, hl, dataIcon } from 'lib/view';
 
+import { renderAnnotationContextMenu, renderAnnotationContextMenuGlyphs } from '@/annotations/contextMenu';
 import type AnalyseCtrl from '@/ctrl';
 import { renderVariationNotation } from '@/notationExport';
-import * as studyView from '@/study/studyView';
 import { patch, nodeFullName } from '@/view/util';
+
+let dismissMenu: (() => void) | undefined;
 
 export function renderContextMenu(e: MouseEvent, ctrl: AnalyseCtrl, path: TreePath): void {
   let pos = getPosition(e);
@@ -15,19 +17,35 @@ export function renderContextMenu(e: MouseEvent, ctrl: AnalyseCtrl, path: TreePa
     pos = { x: 0, y: 0 };
   }
 
-  const el = ($('#' + elementId)[0] ||
-    $('<div id="' + elementId + '">').appendTo($('body'))[0]) as HTMLElement;
+  dismissMenu?.();
+  const tree = ctrl.tree;
+  const node = tree.nodeAtPath(path);
+  const el = document.body.appendChild(document.createElement('div'));
   ctrl.contextMenuPath = path;
-  function close(e: MouseEvent) {
-    if (e.button === 2) return; // right click
+  const menu = patch(el, view(ctrl, path, pos)).elm as HTMLElement;
+  const close = () => {
+    document.removeEventListener('click', onClick);
     ctrl.contextMenuPath = undefined;
-    document.removeEventListener('click', close, false);
-    $('#' + elementId).removeClass('visible');
+    menu.remove();
+    dismissMenu = undefined;
     ctrl.redraw();
-  }
-  document.addEventListener('click', close, false);
-  el.innerHTML = '';
-  patch(el, view(ctrl, path, pos));
+  };
+  const onClick = (event: MouseEvent) => {
+    if (event.button !== 2) close();
+  };
+  // The chapter or move can change while this detached menu is open.
+  menu.addEventListener(
+    'click',
+    event => {
+      if (ctrl.tree === tree && tree.pathExists(path) && tree.nodeAtPath(path) === node) return;
+      event.stopPropagation();
+      event.preventDefault();
+      close();
+    },
+    true,
+  );
+  document.addEventListener('click', onClick);
+  dismissMenu = close;
 }
 
 interface Coords {
@@ -127,7 +145,7 @@ function view(ctrl: AnalyseCtrl, path: TreePath, coords: Coords): VNode {
       hl('p.title', nodeFullName(node)),
       canPromote && action(licon.UpTriangle, i18n.site.promoteVariation, () => ctrl.promote(path, false)),
       !onMainline && action(licon.Checkmark, i18n.site.makeMainLine, () => ctrl.promote(path, true)),
-      path && ctrl.study && studyView.contextMenu(ctrl.study, path, node),
+      path && renderAnnotationContextMenu(ctrl, path, node),
 
       path &&
         onMainline &&
@@ -154,6 +172,8 @@ function view(ctrl: AnalyseCtrl, path: TreePath, coords: Coords): VNode {
           () => ctrl.pendingDeletionPath(path),
           () => ctrl.pendingDeletionPath(null),
         ),
+
+      path && renderAnnotationContextMenuGlyphs(ctrl, path, node),
     ],
   );
 }

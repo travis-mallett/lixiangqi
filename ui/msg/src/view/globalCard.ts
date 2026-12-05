@@ -18,13 +18,17 @@ import { loadConvo, upgradeMsg } from '../network';
 import { messageAttachments, messageLinkPreview } from './attachments';
 import { messageBoard } from './boards';
 import { renderCard } from './cards';
-import { userIcon } from './contact';
+import { authorAvatar, authorName } from './contact';
 import renderConvo from './convo';
-import { playerName } from './identity';
+import { renderText } from './messageText';
 import { messageTime, messageTimeline } from './timeline';
 import { welcomeRow } from './welcomeRow';
 
-type Preview = Omit<Msg, 'reactions'> & { reactions: Record<string, number>; pollCounts?: number[] };
+type Preview = Omit<Msg, 'reactions'> & {
+  reactions: Record<string, number>;
+  pollCounts?: number[];
+  pollVoters?: number;
+};
 
 export async function mountGlobalCard(card: HTMLElement) {
   const patch = init([attributesModule, classModule, eventListenersModule, propsModule]);
@@ -81,6 +85,7 @@ export async function mountGlobalCard(card: HTMLElement) {
                     ...upgradeMsg({ ...line, reactions: [] }),
                     counts: line.reactions ?? {},
                     pollCounts: line.pollCounts,
+                    pollVoters: line.pollVoters,
                   })),
                   row,
                 )
@@ -104,7 +109,7 @@ export async function mountGlobalCard(card: HTMLElement) {
 }
 
 function row(
-  msg: Msg & { counts: Record<string, number>; pollCounts?: number[] },
+  msg: Msg & { counts: Record<string, number>; pollCounts?: number[]; pollVoters?: number },
   first: boolean,
   last: boolean,
 ) {
@@ -115,24 +120,18 @@ function row(
   const boards = msg.card?.boards;
   const text = boardMessageText(msg.text, boards);
   return h('article.msg-row.their', { key: msg.id }, [
-    last
-      ? userIcon(author, 'msg-author-avatar')
-      : h('div.msg-author-avatar-space', { attrs: { 'aria-hidden': 'true' } }),
+    last ? authorAvatar(author) : h('div.msg-author-avatar-space', { attrs: { 'aria-hidden': 'true' } }),
     h('div.msg-bubble-wrap', [
       h('div.msg-bubble', [
+        first ? authorName(author) : undefined,
         msg.card?.preview
           ? messageLinkPreview(media, false)
           : msg.attachments?.length
             ? messageAttachments(media, false)
             : undefined,
         h('div.msg-body', [
-          first
-            ? h('a.msg-author', { attrs: { href: '/@/' + encodeURIComponent(msg.user) } }, [
-                playerName(author),
-              ])
-            : undefined,
-          renderCard(undefined, msg, msg.pollCounts),
-          text && !msg.card?.poll && !msg.card?.contact ? h('t', text) : undefined,
+          renderCard(undefined, msg, msg.pollCounts, msg.pollVoters),
+          text && !msg.card?.poll && !msg.card?.contact ? renderText(text) : undefined,
           ...(boards?.map((board, index) => messageBoard(board, msg.id + '-' + index)) ?? []),
           h('div.msg-meta', [messageTime(msg.date)]),
         ]),

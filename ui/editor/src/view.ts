@@ -3,6 +3,7 @@ import { attributesModule, init, type VNode } from 'snabbdom';
 
 import { armyOfSeat } from 'lib/game/banqi';
 import { banqiRail, banqiSeatLabel } from 'lib/game/view/banqiRail';
+import { scopeVariantAppearance } from 'lib/variantAppearance';
 
 type MouchEvent = MouseEvent | TouchEvent;
 
@@ -10,7 +11,23 @@ import { dragPiece, makeGround } from './board';
 import type EditorCtrl from './ctrl';
 import type { Color, EditorVariant, Selected } from './interfaces';
 
-const pieces = ['general', 'advisor', 'elephant', 'horse', 'chariot', 'cannon', 'soldier', 'banner'] as const;
+const pieces = [
+  'general',
+  'advisor',
+  'elephant',
+  'horse',
+  'chariot',
+  'cannon',
+  'soldier',
+  'banner',
+  'rat',
+  'cat',
+  'dog',
+  'wolf',
+  'leopard',
+  'tiger',
+  'lion',
+] as const;
 const patch = init([attributesModule]);
 
 export default class EditorView {
@@ -22,6 +39,7 @@ export default class EditorView {
   private fenError?: HTMLElement;
   private fenInput?: HTMLInputElement;
   private urlInput?: HTMLInputElement;
+  private readonly copyButtons: HTMLButtonElement[] = [];
   private status?: HTMLElement;
   private analysisLink?: HTMLAnchorElement;
   private aiLink?: HTMLAnchorElement;
@@ -39,6 +57,10 @@ export default class EditorView {
   mount(): void {
     this.root.replaceChildren();
     const editor = element('div', `board-editor board-editor--${this.ctrl.adapter.variant}`);
+    if (this.ctrl.adapter.variant === 'jungle' || this.ctrl.adapter.variant === 'janggi') {
+      scopeVariantAppearance(editor, this.ctrl.adapter.definition);
+      this.top.dataset.boardDefinition = this.bottom.dataset.boardDefinition = this.ctrl.adapter.variant;
+    }
     this.ctrl.colors.forEach(color => this.top.append(this.palette(color)));
     editor.append(this.top);
 
@@ -67,6 +89,7 @@ export default class EditorView {
 
   update(): void {
     const state = this.ctrl.state;
+    const rejected = this.ctrl.invalidFen !== undefined;
     if (this.rails) {
       const bottom = this.ctrl.orientation === 'black' ? 'black' : 'red';
       this.rails = [
@@ -93,29 +116,32 @@ export default class EditorView {
     });
     if (this.fenInput && document.activeElement !== this.fenInput) {
       this.fenInput.value = this.ctrl.invalidFen ?? state.fen;
-      this.showFenError(this.ctrl.invalidFen !== undefined);
+      this.showFenError(rejected);
     }
     if (this.bagInput && document.activeElement !== this.bagInput)
       this.bagInput.value = state.fen.split(' ')[6];
     if (this.armyInput) this.armyInput.value = state.fen.split(' ')[3];
-    if (this.retryButton) this.retryButton.hidden = state.error !== 'unavailable';
+    if (this.retryButton) this.retryButton.hidden = rejected || state.error !== 'unavailable';
     for (const palette of this.root.querySelectorAll<HTMLElement>('.spare')) {
       const bottom = palette.classList.contains(`spare-${this.ctrl.orientation}`);
       palette.classList.toggle('spare-bottom', bottom);
       palette.classList.toggle('spare-top', !bottom);
       (bottom ? this.bottom : this.top).append(palette);
     }
-    if (this.urlInput) this.urlInput.value = this.editorUrl();
+    if (this.urlInput) this.urlInput.value = rejected ? '' : this.editorUrl();
+    for (const button of this.copyButtons) button.disabled = rejected;
     if (this.status)
-      this.status.textContent = state.validating
-        ? i18n.site.loading
-        : state.legalFen
-          ? state.playable
-            ? i18n.site.editorPlayable
-            : i18n.site.editorGameOver
-          : state.error === 'unavailable'
-            ? i18n.site.editorValidationUnavailable
-            : i18n.site.editorInvalid;
+      this.status.textContent = rejected
+        ? ''
+        : state.validating
+          ? i18n.site.loading
+          : state.legalFen
+            ? state.playable
+              ? i18n.site.editorPlayable
+              : i18n.site.editorGameOver
+            : state.error === 'unavailable'
+              ? i18n.site.editorValidationUnavailable
+              : i18n.site.editorInvalid;
 
     const legalFen = state.legalFen;
     this.setLink(this.analysisLink, this.ctrl.analysisUrl());
@@ -249,7 +275,9 @@ export default class EditorView {
         jieqi: i18n.site.jieqi,
         banqi: i18n.site.banqi,
         minixiangqi: i18n.site.miniXiangqi,
+        janggi: i18n.site.janggi,
         manchu: i18n.site.manchu,
+        jungle: i18n.site.jungleChess,
         threeKingdoms: i18n.site.threeKingdoms,
       };
       for (const [variant, name] of Object.entries(names)) variants.append(option(variant, name));
@@ -350,7 +378,7 @@ export default class EditorView {
     this.fenError.setAttribute('role', 'alert');
     this.fenInput.addEventListener('input', () => this.showFenError(false));
     const load = () => {
-      const valid = this.ctrl.setFen(this.fenInput!.value);
+      const valid = this.ctrl.loadFenDraft(this.fenInput!.value);
       this.showFenError(!valid);
       if (valid) this.fenInput!.value = this.ctrl.getFen();
     };
@@ -365,12 +393,15 @@ export default class EditorView {
     this.urlInput.type = 'text';
     this.urlInput.readOnly = true;
     this.urlInput.id = 'editor-url';
+    const field = (label: string, input: HTMLInputElement) => {
+      const copyButton = actionButton(i18n.site.copyToClipboard, () => copy(input.value));
+      this.copyButtons.push(copyButton);
+      return labelledInput(label, input, copyButton);
+    };
     copyables.append(
-      labelledInput(this.ctrl.adapter.variant === 'threeKingdoms' ? 'TK1' : 'FEN', this.fenInput, () =>
-        copy(this.fenInput!.value),
-      ),
+      field(this.ctrl.adapter.variant === 'threeKingdoms' ? 'TK1' : 'FEN', this.fenInput),
       this.fenError,
-      labelledInput('URL', this.urlInput, () => copy(this.urlInput!.value)),
+      field('URL', this.urlInput),
     );
     return copyables;
   }
@@ -413,16 +444,11 @@ function actionLink(label: string): HTMLAnchorElement {
   return link;
 }
 
-function labelledInput(label: string, input: HTMLInputElement, copyValue: () => void): HTMLElement {
+function labelledInput(label: string, input: HTMLInputElement, copyButton: HTMLButtonElement): HTMLElement {
   const row = document.createElement('p');
   const strong = document.createElement('label');
   strong.htmlFor = input.id;
   strong.textContent = label;
-  const copyButton = document.createElement('button');
-  copyButton.type = 'button';
-  copyButton.className = 'button button-empty';
-  copyButton.textContent = i18n.site.copyToClipboard;
-  copyButton.addEventListener('click', copyValue);
   row.append(strong, input, copyButton);
   return row;
 }

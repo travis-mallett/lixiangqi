@@ -114,7 +114,7 @@ export function ctrl(root: KeyboardMoveRootCtrl): KeyboardMove {
       usedNotation = true;
       board?.cancelInput();
       select(orig);
-      select(dest);
+      if (dest !== orig) select(dest);
       board?.cancelInput();
     },
     select,

@@ -13,7 +13,14 @@ object PlayerId extends OpaqueString[PlayerId]:
 
 opaque type PlayerTitle = String
 object PlayerTitle extends OpaqueString[PlayerTitle]:
-  val acronyms = List("IGM", "IM", "IFM", "GM", "NM")
+  val titles = List(
+    "IGM" -> "International Grandmaster",
+    "IM" -> "International Master",
+    "IFM" -> "Federation Master",
+    "GM" -> "Grandmaster",
+    "NM" -> "National Master"
+  )
+  val acronyms = titles.map(_._1)
   def get(value: String): Option[PlayerTitle] =
     val normalized = value.trim.toUpperCase(java.util.Locale.ROOT)
     Option.when(acronyms.contains(normalized))(apply(normalized))

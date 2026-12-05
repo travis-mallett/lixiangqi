@@ -23,7 +23,7 @@ export function forcedVariationFixture() {
   ];
   first.clock = 1234;
   first.elapsed = 20;
-  first.evaluation = { cp: 32, depth: 18 };
+  first.eval = { cp: 32, depth: 18 };
   first.glyphs = [{ id: 1, name: 'Good move', symbol: '!' }];
   first.shapes = [{ orig: 'a4', dest: 'a5', brush: 'red' }];
   first.gamebook = { hint: 'Choose a line', deviation: 'Try again' };

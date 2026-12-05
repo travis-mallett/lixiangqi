@@ -45,14 +45,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2b2kb2/4a4/2n1cN1cn/p3p3p/9/3p2P2/P1r1P3P/2N1CC3/9/2BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:6896aa26796f8b4a1dabc70f7df98e73',
-            title: {
-              zh: '\u201c\u81ea\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '\u201cZi\u201d Character, Game 3',
-            },
-            finalFen: '2Cak1b1r/5R3/3aCc2n/p7p/2pn5/6P2/P3P3P/5r3/9/2BAKAB1R b - - 0 1',
-          },
-          {
             id: 'g:0f85a8b796d2db0e60a9975d0cfb35d0',
             title: {
               zh: '\u201c\u81ea\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -61,12 +53,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2b1k1bC1/4a4/4c1c1r/p3C1p2/9/3p2P2/P3P4/2r6/9/2BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:0603166bab8b677f5ec6862d4f53e463',
+            id: 'g:6896aa26796f8b4a1dabc70f7df98e73',
             title: {
-              zh: '\u201c\u81ea\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '\u201cZi\u201d Character, Game 5',
+              zh: '\u201c\u81ea\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '\u201cZi\u201d Character, Game 3',
             },
-            finalFen: '3a1kb1r/4an3/2Cc1c3/p2N1C2p/2p6/9/P1P1P2rP/2N5B/4A4/2BAK3R b - - 0 1',
+            finalFen: '2Cak1b1r/5R3/3aCc2n/p7p/2pn5/6P2/P3P3P/5r3/9/2BAKAB1R b - - 0 1',
           },
           {
             id: 'g:06f3cc16d6815bfc21142992be9dd34b',
@@ -75,6 +67,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: '\u201cZi\u201d Character, Game 4',
             },
             finalFen: '1r1akR3/5R3/2C1b3n/p3r3p/2p4P1/9/P3P3P/9/4A4/2BAK4 b - - 0 1',
+          },
+          {
+            id: 'g:0603166bab8b677f5ec6862d4f53e463',
+            title: {
+              zh: '\u201c\u81ea\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '\u201cZi\u201d Character, Game 5',
+            },
+            finalFen: '3a1kb1r/4an3/2Cc1c3/p2N1C2p/2p6/9/P1P1P2rP/2N5B/4A4/2BAK3R b - - 0 1',
           },
         ],
       },
@@ -93,14 +93,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bR2bC1/3k5/4c1c2/2p1C3p/pn1r2p2/8P/P1P1P1P2/2N6/9/2BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:e91aadde2390786d6cc490771ca0edf7',
-            title: {
-              zh: '\u201c\u51fa\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '"Chu" Character: Third Game',
-            },
-            finalFen: '1rb3bC1/4kR3/4c4/2p1n1N1p/p2r5/8P/P1n1P1P2/2N6/9/1cBAKAB2 b - - 0 1',
-          },
-          {
             id: 'g:b5e380366efb5bf389c49e0c26eb83a5',
             title: {
               zh: '\u201c\u51fa\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -109,12 +101,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1r3k1R1/4a4/1c2b4/2p1C1N1p/p2r5/8P/P1n1P1P2/2N6/9/2BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:d1ee8e871345b2c83d0410c824b45cde',
+            id: 'g:e91aadde2390786d6cc490771ca0edf7',
             title: {
-              zh: '\u201c\u51fa\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '\u201cOut\u201d Character: Game 5',
+              zh: '\u201c\u51fa\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '"Chu" Character: Third Game',
             },
-            finalFen: '1rb1ka3/3R2R2/n8/p1p1C1p1p/9/6P2/P1P1P3P/2N2r3/9/2BAKAB2 b - - 0 1',
+            finalFen: '1rb3bC1/4kR3/4c4/2p1n1N1p/p2r5/8P/P1n1P1P2/2N6/9/1cBAKAB2 b - - 0 1',
           },
           {
             id: 'g:660cb7de041a4b6f679a5cf703e62855',
@@ -123,6 +115,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'The \u201cChu\u201d Character, Game 4',
             },
             finalFen: '1rba1nCC1/4k2R1/n2cc4/2p1p1p1p/p8/9/P1P1P3P/2r5N/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:d1ee8e871345b2c83d0410c824b45cde',
+            title: {
+              zh: '\u201c\u51fa\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '\u201cOut\u201d Character: Game 5',
+            },
+            finalFen: '1rb1ka3/3R2R2/n8/p1p1C1p1p/9/6P2/P1P1P3P/2N2r3/9/2BAKAB2 b - - 0 1',
           },
         ],
       },
@@ -141,14 +141,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1bakRcC1/4a4/2n1b4/p1p1C3p/9/9/P1P1P1P1P/2c6/9/2BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:b3bba5cbde22db221f733a85b9797430',
-            title: {
-              zh: '\u201c\u6d1e\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '"Dong" Character: Third Game',
-            },
-            finalFen: 'r1bR1nb1C/3k5/n3N4/p1p3p2/9/9/P1P2rP2/4C1c2/9/2BAKAB1c b - - 0 1',
-          },
-          {
             id: 'g:3d8c2a6cb6767debe4064f1be8740e24',
             title: {
               zh: '\u201c\u6d1e\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -157,12 +149,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1rb2a2C/4k2R1/n8/p1p3p2/5N3/9/P1P3P2/4C1c2/4K4/2BA1rB1c b - - 0 1',
           },
           {
-            id: 'g:c6c46165fb7b4f700cf63d81fc785417',
+            id: 'g:b3bba5cbde22db221f733a85b9797430',
             title: {
-              zh: '\u201c\u6d1e\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '"Cave" Character, Fifth Game',
+              zh: '\u201c\u6d1e\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '"Dong" Character: Third Game',
             },
-            finalFen: '1r1ak1bR1/5C3/n2ab1N2/p1p5p/4r1p2/9/P1P3P1P/9/4A4/2BAK1B2 b - - 0 1',
+            finalFen: 'r1bR1nb1C/3k5/n3N4/p1p3p2/9/9/P1P2rP2/4C1c2/9/2BAKAB1c b - - 0 1',
           },
           {
             id: 'g:07f7408af7e80f7c6f3d7cf9d9e97666',
@@ -171,6 +163,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: '"Dong" Character: Fourth Game',
             },
             finalFen: 'r2aR4/2n1a1r2/5kN2/p1p3p1p/9/9/P1P2CP1P/5C3/6c2/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:c6c46165fb7b4f700cf63d81fc785417',
+            title: {
+              zh: '\u201c\u6d1e\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '"Cave" Character, Fifth Game',
+            },
+            finalFen: '1r1ak1bR1/5C3/n2ab1N2/p1p5p/4r1p2/9/P1P3P1P/9/4A4/2BAK1B2 b - - 0 1',
           },
         ],
       },
@@ -189,14 +189,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '3akc1n1/4a4/1rn1C4/p1p3p1p/4C4/9/P1P3r1P/2N6/9/2BAKAB1R b - - 0 1',
           },
           {
-            id: 'g:fd97569e1eeee4545c5e4a81e8fe41e2',
-            title: {
-              zh: '\u201c\u6765\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '"Lai" Character, Game 3',
-            },
-            finalFen: '3ak4/2Nra4/4b3R/p1p1C1p1p/9/9/P7P/2r1B4/4A4/2BA1K3 b - - 0 1',
-          },
-          {
             id: 'g:4f69c8f4cc77b3a77f75f20a99a65c82',
             title: {
               zh: '\u201c\u6765\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -205,12 +197,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1r1a1k1R1/2Cr5/5a3/p1p3p1p/9/4p4/P7P/2N6/9/2BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:c0fe2c023b7ff9cf3c2452022d92d2dc',
+            id: 'g:fd97569e1eeee4545c5e4a81e8fe41e2',
             title: {
-              zh: '\u201c\u6765\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '\u201cLai\u201d Character, Game 5',
+              zh: '\u201c\u6765\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '"Lai" Character, Game 3',
             },
-            finalFen: '1rb1kab2/3R1R3/2n3n2/p1p3p1p/4C4/9/P1r5P/4B4/9/3AKAB2 b - - 0 1',
+            finalFen: '3ak4/2Nra4/4b3R/p1p1C1p1p/9/9/P7P/2r1B4/4A4/2BA1K3 b - - 0 1',
           },
           {
             id: 'g:0d65f14e9a71a04d72cdf73dee1eb02f',
@@ -219,6 +211,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'The \u201cLai\u201d Character, Game 4',
             },
             finalFen: '1rbaR4/5k3/3ab4/p1p1n1p1p/9/9/P3C3P/4B4/5C3/2BAKA3 b - - 0 1',
+          },
+          {
+            id: 'g:c0fe2c023b7ff9cf3c2452022d92d2dc',
+            title: {
+              zh: '\u201c\u6765\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '\u201cLai\u201d Character, Game 5',
+            },
+            finalFen: '1rb1kab2/3R1R3/2n3n2/p1p3p1p/4C4/9/P1r5P/4B4/9/3AKAB2 b - - 0 1',
           },
         ],
       },
@@ -237,14 +237,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1b1k2R1/3R1C3/n4c3/p1p1p3p/6p2/4r4/P7P/4B1N2/4A4/4KAB2 b - - 0 1',
           },
           {
-            id: 'g:ad9d9688a3126500afdf5749ff0743d4',
-            title: {
-              zh: '\u201c\u65e0\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '"Wu" Character: Third Game',
-            },
-            finalFen: '1rbk1R3/1Cc1R4/n3c4/p3p1p1p/2p6/6P2/P1P1P3P/2N1B1r2/4A4/4KAB2 b - - 0 1',
-          },
-          {
             id: 'g:c082ad18b5ca7b5b9d8922aa55f2d33e',
             title: {
               zh: '\u201c\u65e0\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -253,12 +245,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1b2k3/4R4/n1c1c3b/p2R5/2p1p1p2/6P2/P1P1P3P/2N1B1r2/4A4/4KAB2 b - - 0 1',
           },
           {
-            id: 'g:bf433983703fe5eb2029a0df349f90c9',
+            id: 'g:ad9d9688a3126500afdf5749ff0743d4',
             title: {
-              zh: '\u201c\u65e0\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '"Wu" Character, Game 5',
+              zh: '\u201c\u65e0\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '"Wu" Character: Third Game',
             },
-            finalFen: '2b1k1b2/7R1/n1cR5/p3p1p1p/2p6/6P2/P1P1P3P/1rN1B1r2/4A4/3K1AB2 b - - 0 1',
+            finalFen: '1rbk1R3/1Cc1R4/n3c4/p3p1p1p/2p6/6P2/P1P1P3P/2N1B1r2/4A4/4KAB2 b - - 0 1',
           },
           {
             id: 'g:2b4d3558ee19a397d6bb0e7dab9e678c',
@@ -267,6 +259,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: '\u201cWu\u201d Character, Game 4',
             },
             finalFen: 'rnb2a3/1Cc2R3/4ck2C/p3p3p/2p2n3/6P2/P1P1P3P/2N1B4/4Ar3/4KAB2 b - - 0 1',
+          },
+          {
+            id: 'g:bf433983703fe5eb2029a0df349f90c9',
+            title: {
+              zh: '\u201c\u65e0\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '"Wu" Character, Game 5',
+            },
+            finalFen: '2b1k1b2/7R1/n1cR5/p3p1p1p/2p6/6P2/P1P1P3P/1rN1B1r2/4A4/3K1AB2 b - - 0 1',
           },
         ],
       },
@@ -285,14 +285,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2ba4r/4ak3/4b3n/pn3Cp1p/9/5C3/P1P1P3P/2Nr4B/9/2BAKA3 b - - 0 1',
           },
           {
-            id: 'g:feb3e88891ece49e657810e30bf4a353',
-            title: {
-              zh: '\u201c\u654c\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '\u201cEnemy\u201d Character, Game 3',
-            },
-            finalFen: '2bak1b1r/4R4/6N1n/p3C1p2/9/8p/P1P1c3P/8B/4A4/2BK1A1r1 b - - 0 1',
-          },
-          {
             id: 'g:fd2eefc647cafa87aca511a3fc4bf89c',
             title: {
               zh: '\u201c\u654c\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -301,12 +293,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2ba1abr1/9/5k2n/p3C1p1p/5R3/4C4/P1P5P/8B/4A4/2B1KA1r1 b - - 0 1',
           },
           {
-            id: 'g:33c3f6461e386e02c95da44ffe972749',
+            id: 'g:feb3e88891ece49e657810e30bf4a353',
             title: {
-              zh: '\u201c\u654c\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '\u201cEnemy\u201d Character, Game 5',
+              zh: '\u201c\u654c\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '\u201cEnemy\u201d Character, Game 3',
             },
-            finalFen: 'C1R1kab2/9/2N1ca3/p5p2/8p/9/P3P1n1P/4B4/4A4/2B1KA1r1 b - - 0 1',
+            finalFen: '2bak1b1r/4R4/6N1n/p3C1p2/9/8p/P1P1c3P/8B/4A4/2BK1A1r1 b - - 0 1',
           },
           {
             id: 'g:137490b3a239008ac5fc8baf4435d9a9',
@@ -315,6 +307,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: '\u201cEnemy\u201d Character, Game 4',
             },
             finalFen: '5abr1/4a4/3k2N2/p5p1p/9/2P6/P2R2P1P/3C5/9/2BAKABr1 b - - 0 1',
+          },
+          {
+            id: 'g:33c3f6461e386e02c95da44ffe972749',
+            title: {
+              zh: '\u201c\u654c\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '\u201cEnemy\u201d Character, Game 5',
+            },
+            finalFen: 'C1R1kab2/9/2N1ca3/p5p2/8p/9/P3P1n1P/4B4/4A4/2B1KA1r1 b - - 0 1',
           },
         ],
       },
@@ -333,14 +333,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2b1k1b2/4a1N2/2nR4n/p1p1C1p1p/4c4/8P/P8/2C6/4A1r2/2BA1KBr1 b - - 0 1',
           },
           {
-            id: 'g:8009a855c64586f9bffbebb881db292b',
-            title: {
-              zh: '\u201c\u624b\u201d\u5b57 \u7b2c\u4e09\u5c40',
-              en: '"Shou" Character, Game 3',
-            },
-            finalFen: '2b2kbr1/2N1a2C1/2n2R2n/p1p1p1p1p/2r6/8P/P3P1P2/2N2C3/9/2BAKAB2 b - - 0 1',
-          },
-          {
             id: 'g:d72cc6b3a62e36a43a08100e6b37f1a7',
             title: {
               zh: '\u201c\u624b\u201d\u5b57 \u7b2c\u4e8c\u5c40',
@@ -349,12 +341,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '5ab2/3ka4/2n3r1n/p1p1p1p1p/9/8P/P2C2P2/3C5/4A4/2BA1KB2 b - - 0 1',
           },
           {
-            id: 'g:245ab3c21f2ca3d0cb5d28d034af40f8',
+            id: 'g:8009a855c64586f9bffbebb881db292b',
             title: {
-              zh: '\u201c\u624b\u201d\u5b57 \u7b2c\u4e94\u5c40',
-              en: '\u201cHand\u201d Character, Game 5',
+              zh: '\u201c\u624b\u201d\u5b57 \u7b2c\u4e09\u5c40',
+              en: '"Shou" Character, Game 3',
             },
-            finalFen: '2b1kab2/3R2N2/2n5n/p1p1p1p1p/2c6/8P/P5P2/2r1C4/4AK3/2BA2r2 b - - 0 1',
+            finalFen: '2b2kbr1/2N1a2C1/2n2R2n/p1p1p1p1p/2r6/8P/P3P1P2/2N2C3/9/2BAKAB2 b - - 0 1',
           },
           {
             id: 'g:45b27186886237697ae9ca7d709f255d',
@@ -363,6 +355,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: '\u201cHand\u201d Character, Game 4',
             },
             finalFen: '3k1Rbr1/2n1R4/5c2n/p1p1Crp1p/9/8P/P3P1P2/2N6/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:245ab3c21f2ca3d0cb5d28d034af40f8',
+            title: {
+              zh: '\u201c\u624b\u201d\u5b57 \u7b2c\u4e94\u5c40',
+              en: '\u201cHand\u201d Character, Game 5',
+            },
+            finalFen: '2b1kab2/3R2N2/2n5n/p1p1p1p1p/2c6/8P/P5P2/2r1C4/4AK3/2BA2r2 b - - 0 1',
           },
         ],
       },
@@ -382,14 +382,6 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:498682541c3d317e3027623ebf3fb92e',
-            title: {
-              zh: '\u7b2c\u4e09\u5c40 \u6c5f\u90fd\u5468\u5fb7\u88d5(\u5148) \u9ec4\u5188\u7f57\u5929\u9633(\u80dc)',
-              en: 'Game 3: Jiangdu Zhou Deyu \u2014 Red, Huanggang Luo Tianyang \u2014 Black Wins',
-            },
-            finalFen: 'rnbakabr1/9/1c4nc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKABR1 b - - 0 1',
-          },
-          {
             id: 'g:d96cdc75632492e8c8e83995ce00daa0',
             title: {
               zh: '\u7b2c\u4e8c\u5c40 \u6c5f\u90fd\u5468\u5fb7\u88d5(\u5148) \u9ec4\u5188\u7f57\u5929\u9633(\u548c)',
@@ -398,12 +390,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak4/4a4/2n1b4/p5p2/2p4n1/4r3C/P1PR2c1P/N3B1N2/4A4/4KAB2 w - - 0 1',
           },
           {
-            id: 'g:47454ca8baaf13a0ad01a25b2760b9db',
+            id: 'g:498682541c3d317e3027623ebf3fb92e',
             title: {
-              zh: '\u7b2c\u4e94\u5c40 \u626c\u5dde\u7aa6\u56fd\u67f1(\u5148) \u6c38\u5609\u6797\u5955\u4ed9(\u80dc)',
-              en: 'Game 5: Dou Guozhu of Yangzhou vs. Lin Yixian of Yongjia \u2014 Black Wins',
+              zh: '\u7b2c\u4e09\u5c40 \u6c5f\u90fd\u5468\u5fb7\u88d5(\u5148) \u9ec4\u5188\u7f57\u5929\u9633(\u80dc)',
+              en: 'Game 3: Jiangdu Zhou Deyu \u2014 Red, Huanggang Luo Tianyang \u2014 Black Wins',
             },
-            finalFen: '1Cbakab2/9/3c4n/p3p1p2/1P6p/6P1P/4P2R1/3nB1NCB/4A4/3K5 w - - 0 1',
+            finalFen: 'rnbakabr1/9/1c4nc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKABR1 b - - 0 1',
           },
           {
             id: 'g:e40986647ad0f37c72837447a08ac641',
@@ -412,6 +404,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'Game 4: Wu Songting of Jiangling vs. Luo Tianyang of Huanggang \u2014 Black Wins',
             },
             finalFen: '3rkab2/4a4/4b4/p1C6/3PC3p/6p2/1R2Pr3/7cN/9/2BAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:47454ca8baaf13a0ad01a25b2760b9db',
+            title: {
+              zh: '\u7b2c\u4e94\u5c40 \u626c\u5dde\u7aa6\u56fd\u67f1(\u5148) \u6c38\u5609\u6797\u5955\u4ed9(\u80dc)',
+              en: 'Game 5: Dou Guozhu of Yangzhou vs. Lin Yixian of Yongjia \u2014 Black Wins',
+            },
+            finalFen: '1Cbakab2/9/3c4n/p3p1p2/1P6p/6P1P/4P2R1/3nB1NCB/4A4/3K5 w - - 0 1',
           },
         ],
       },
@@ -422,14 +422,6 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:ffe2069b9968982974a676e77fbe0ec3',
-            title: {
-              zh: '\u7b2c\u4e09\u5c40 \u6c38\u5609\u6797\u5955\u4ed9(\u5148) \u6c5f\u90fd\u5468\u7115\u6587(\u548c)',
-              en: 'Game 3: Lin Yixian of Yongjia vs. Zhou Huanwen of Jiangdu \u2014 Draw',
-            },
-            finalFen: '2bak4/4a4/c3b1c1n/R5p1C/2p6/6P2/P1PrP3P/2N2C3/9/2BAKAB2 w - - 0 1',
-          },
-          {
             id: 'g:093be91edda757ebde2da8d4fb374b9d',
             title: {
               zh: '\u7b2c\u4e8c\u5c40 \u5434\u53bf\u5f20\u6fb9\u5982(\u5148\u80dc) \u6c5f\u90fd\u5468\u7115\u6587',
@@ -438,12 +430,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1C1a1abr1/C4k3/4R1n2/p3p3p/9/9/P3P3P/6N2/4A4/2BAK3c b - - 0 1',
           },
           {
-            id: 'g:06248bb579fad2c7110748090e6a1bae',
+            id: 'g:ffe2069b9968982974a676e77fbe0ec3',
             title: {
-              zh: '\u7b2c\u516d\u5c40\u6b66\u8fdb\u8d39\u7ef5\u94a6\u5148\u80dc\u9999\u5c71\u66fe\u5c55\u9e3f',
-              en: 'Game 6: Wujin Fei Mianqin vs. Xiangshan Zeng Zhanhong \u2014 Red Wins',
+              zh: '\u7b2c\u4e09\u5c40 \u6c38\u5609\u6797\u5955\u4ed9(\u5148) \u6c5f\u90fd\u5468\u7115\u6587(\u548c)',
+              en: 'Game 3: Lin Yixian of Yongjia vs. Zhou Huanwen of Jiangdu \u2014 Draw',
             },
-            finalFen: 'rRbak4/3R5/n3b1N2/2p5p/p5p2/6P2/P3P3P/N3c3B/4Ar3/3K1A3 b - - 0 1',
+            finalFen: '2bak4/4a4/c3b1c1n/R5p1C/2p6/6P2/P1PrP3P/2N2C3/9/2BAKAB2 w - - 0 1',
           },
           {
             id: 'g:188ba7b068bfe7a3bf4a359b839643aa',
@@ -452,6 +444,14 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'Game 4: Lei Haishan of Hanyang vs. Zhou Deyu of Jiangdu',
             },
             finalFen: 'C2k1a3/4a4/4c4/p7p/3np1c2/9/P1r5P/4B1C2/3RA4/2B1KA3 w - - 0 1',
+          },
+          {
+            id: 'g:06248bb579fad2c7110748090e6a1bae',
+            title: {
+              zh: '\u7b2c\u516d\u5c40\u6b66\u8fdb\u8d39\u7ef5\u94a6\u5148\u80dc\u9999\u5c71\u66fe\u5c55\u9e3f',
+              en: 'Game 6: Wujin Fei Mianqin vs. Xiangshan Zeng Zhanhong \u2014 Red Wins',
+            },
+            finalFen: 'rRbak4/3R5/n3b1N2/2p5p/p5p2/6P2/P3P3P/N3c3B/4Ar3/3K1A3 b - - 0 1',
           },
         ],
       },
@@ -486,20 +486,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2ba1kb2/4a4/9/p1C1p3p/6p2/1R2P4/P1P1N3P/N3n3B/1R1rAr3/2BAK2c1 w - - 0 1',
           },
           {
-            id: 'g:798bb17680e71047ef4f43c4d0cf2c69',
-            title: {
-              zh: '\u7b2c\u4e09\u5c40 \u86df\u5ddd\u94b1\u68a6\u543e(\u5148\u548c) \u4eac\u5146\u5b5f\u9e64\u9f84',
-              en: 'Game 3: Qian Mengwu of Jiaochuan vs. Meng Heling of Jingzhao \u2014 Draw',
-            },
-            finalFen: '3akab2/9/4b2r1/1C2p4/r8/9/Pc2n4/4BN3/4A4/R1BAK1R2 b - - 0 1',
-          },
-          {
             id: 'g:71a80bc0d4818b21ab1062d4a3a9efd0',
             title: {
               zh: '\u7b2c\u4e8c\u5c40\u5929\u6d25\u5e9e\u8c12\u5ead\u5148\u80dc\u5929\u6d25\u9648\u5f00\u6cf0',
               en: "Game 2: Tianjin's Pang Yeting Defeats Tianjin's Chen Kaitai",
             },
             finalFen: '1rb1kab2/3RaR3/n3C1n2/p1p1p3p/9/9/P1P1c3P/N3C1r2/4A4/2cK1AB2 b - - 0 1',
+          },
+          {
+            id: 'g:798bb17680e71047ef4f43c4d0cf2c69',
+            title: {
+              zh: '\u7b2c\u4e09\u5c40 \u86df\u5ddd\u94b1\u68a6\u543e(\u5148\u548c) \u4eac\u5146\u5b5f\u9e64\u9f84',
+              en: 'Game 3: Qian Mengwu of Jiaochuan vs. Meng Heling of Jingzhao \u2014 Draw',
+            },
+            finalFen: '3akab2/9/4b2r1/1C2p4/r8/9/Pc2n4/4BN3/4A4/R1BAK1R2 b - - 0 1',
           },
         ],
       },
@@ -518,12 +518,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '3k1a2r/9/c2a5/p1p1C3p/6p2/9/P1P1N1P1P/9/9/2BK1AB1R w - - 0 1',
           },
           {
-            id: 'g:59854693002227ed409a5149d7378152',
+            id: 'g:e48e7e1c1277007a7029f594c908e3af',
             title: {
-              zh: '\u7b2c\u4e03\u5c40 \u674e\u5fd7\u82f1(\u5148\u80dc) \u5f20\u9526\u8363',
-              en: 'Li Zhiying vs. Zhang Jinrong \u2014 Red Wins',
+              zh: '\u7b2c\u4e8c\u5c40 \u738b\u6d69\u7136(\u5148\u80dc) \u6797\u5955\u4ed9',
+              en: 'Game 2: Wang Haoran vs. Lin Yixian \u2014 Red Wins',
             },
-            finalFen: '4kabr1/4a4/4b4/p3C3p/4P2P1/3p3R1/P1P5P/4R4/3KA4/cr3AB2 b - - 0 1',
+            finalFen: '4kab2/C3a4/4b1n2/1R2p1p1p/2p6/6P2/P1Pr3cP/4B1NC1/4A4/4KAB2 w - - 0 1',
           },
           {
             id: 'g:e416980ef602704f2e230faa5c35fb4d',
@@ -534,12 +534,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1b1kab2/4a4/7r1/p3p3p/9/2C3R2/P1P1c1P1P/N3BRn2/4A4/2BAK4 w - - 0 1',
           },
           {
-            id: 'g:e48e7e1c1277007a7029f594c908e3af',
+            id: 'g:9c0d8fdc86d5bb221580493e4646cacc',
             title: {
-              zh: '\u7b2c\u4e8c\u5c40 \u738b\u6d69\u7136(\u5148\u80dc) \u6797\u5955\u4ed9',
-              en: 'Game 2: Wang Haoran vs. Lin Yixian \u2014 Red Wins',
+              zh: '\u7b2c\u56db\u5c40 \u6797\u5955\u4ed9(\u5148\u548c) \u738b\u6d69\u7136',
+              en: 'Game 4: Lin Yixian vs. Wang Haoran \u2014 Draw',
             },
-            finalFen: '4kab2/C3a4/4b1n2/1R2p1p1p/2p6/6P2/P1Pr3cP/4B1NC1/4A4/4KAB2 w - - 0 1',
+            finalFen: '2bak3r/4a4/c3b4/p7p/1C4p2/2B6/P5P1P/9/3R5/2BAKA3 b - - 0 1',
           },
           {
             id: 'g:f88bdd3575ee27e6e326d3c40b64e30b',
@@ -558,12 +558,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak1b1r/4aR3/4c4/R7p/9/2P3P2/P7P/1r2B1N2/4A4/2BAK4 b - - 0 1',
           },
           {
-            id: 'g:9c0d8fdc86d5bb221580493e4646cacc',
+            id: 'g:59854693002227ed409a5149d7378152',
             title: {
-              zh: '\u7b2c\u56db\u5c40 \u6797\u5955\u4ed9(\u5148\u548c) \u738b\u6d69\u7136',
-              en: 'Game 4: Lin Yixian vs. Wang Haoran \u2014 Draw',
+              zh: '\u7b2c\u4e03\u5c40 \u674e\u5fd7\u82f1(\u5148\u80dc) \u5f20\u9526\u8363',
+              en: 'Li Zhiying vs. Zhang Jinrong \u2014 Red Wins',
             },
-            finalFen: '2bak3r/4a4/c3b4/p7p/1C4p2/2B6/P5P1P/9/3R5/2BAKA3 b - - 0 1',
+            finalFen: '4kabr1/4a4/4b4/p3C3p/4P2P1/3p3R1/P1P5P/4R4/3KA4/cr3AB2 b - - 0 1',
           },
         ],
       },
@@ -582,6 +582,14 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1baka3/9/4b1nr1/p3p3p/9/1cP6/P2R4P/NC2B4/9/2BAKAR2 b - - 0 1',
           },
           {
+            id: 'g:847d840180a6cdc3216afa9758d3a4fd',
+            title: {
+              zh: '\u7b2c\u4e8c\u5c40 \u9ec4\u5188\u7f57\u5929\u9633(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 2: Luo Tianyang of Huanggang vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '1nbakab2/9/4c1n2/p3p1p1p/2p6/2c1P4/P3N1P1P/4C3C/9/2BAKABN1 w - - 0 1',
+          },
+          {
             id: 'g:e07e8c6e90a8676589f6492f7a8326a0',
             title: {
               zh: '\u7b2c\u4e09\u5c40\u9ec4\u5188\u7f57\u5929\u626c\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
@@ -590,52 +598,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2ba1k3/4a4/4b1n2/p1R1p1pCp/2p6/6P2/c1r1P3P/4C4/9/3AKAB2 w - - 0 1',
           },
           {
-            id: 'g:9ed82a297a4f8c1eb8bc4cb72974342d',
+            id: 'g:471ea88c1f7a4645cdd82d10c1f3af96',
             title: {
-              zh: '\u7b2c\u4e5d\u5c40 \u6c49\u9633\u96f7\u6d77\u5c71(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Lei Haishan of Hanyang vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+              zh: '\u7b2c\u56db\u5c40\u8386\u7530\u8fde\u5b66\u6b63\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
+              en: 'Game 4: Lian Xuezheng of Putian Defeats Xie Xiaxun of Pingyang',
             },
-            finalFen: '3akab2/9/6r1n/p3p3p/3N1n3/P8/8P/6R2/4A4/3AK1B2 w - - 0 1',
-          },
-          {
-            id: 'g:d51f5da7a54fec19aa98d9eca645ad81',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e00\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 21: Wan Qiyou of Jiangning (Two-Move Handicap) vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: 'r2k1ab2/4a4/4b1R2/pR2P2rp/2p6/9/8P/B8/4A4/3AK1B2 w - - 0 1',
-          },
-          {
-            id: 'g:b4ab52b9cfc20bcaec83d7107ecddf47',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e09\u5c40\u6c5f\u5b81\u4e07\u542f\u6709\u4e8c\u5148\u80dc\u5e73\u9633\u8c22\u4fa0\u900a',
-              en: 'Game 23: Wan Qiyou of Jiangning, Two-Move Handicap \u2014 Red Wins Over Xie Xiaxun of Pingyang',
-            },
-            finalFen: '2bak4/3na4/4b1n2/3N2CN1/2p1p3p/P5P2/4P3P/4BA3/7c1/2BAK4 b - - 0 1',
-          },
-          {
-            id: 'g:ff25b85b3c344b5ea1f48375e10c5ff4',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e8c\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Game 22: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Two-Move Handicap',
-            },
-            finalFen: '2b1ka3/4a4/2n1b3n/p1p1p1P2/5N2p/2P6/P2c1N3/2C6/3KA4/2B2A3 w - - 0 1',
-          },
-          {
-            id: 'g:019695619b66e8d6a163e48d5a332a85',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u5c40\u6c5f\u5b81\u4e07\u542f\u6709\u4e8c\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
-              en: 'Game 20: Jiangning Wan Qiyou vs. Pingyang Xie Xiaxun \u2014 Draw',
-            },
-            finalFen: '2b1kab2/4a4/6n1c/p3p3p/1n1r5/2P1PR3/P4Nc1P/R1C1C1N1B/2r1A4/2BAK4 b - - 0 1',
-          },
-          {
-            id: 'g:847d840180a6cdc3216afa9758d3a4fd',
-            title: {
-              zh: '\u7b2c\u4e8c\u5c40 \u9ec4\u5188\u7f57\u5929\u9633(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 2: Luo Tianyang of Huanggang vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '1nbakab2/9/4c1n2/p3p1p1p/2p6/2c1P4/P3N1P1P/4C3C/9/2BAKABN1 w - - 0 1',
+            finalFen: '4kab2/4a4/4b4/R8/6p1r/3pp3C/P2c3RP/4B1r2/9/2BAKA3 w - - 0 1',
           },
           {
             id: 'g:595f4223c13f9310c805c9aa57b68bc4',
@@ -646,14 +614,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak1b1r/4a4/7c1/p3n3p/2n1R1p2/2N1c1P2/P1C5P/C3B1N2/4A4/2BAK4 b - - 0 1',
           },
           {
-            id: 'g:93e4bfe80265dafd46fa718594a8ff1d',
-            title: {
-              zh: '\u7b2c\u516b\u5c40 \u676d\u53bf\u51af\u7709\u836a(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 8: Feng Meisun of Hangxian vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '2bakar2/9/4b1nc1/p3pP1Cp/2p6/9/P1P5P/2N1B3B/9/1R2KA3 w - - 0 1',
-          },
-          {
             id: 'g:02b2c3e8f21dc09faf12f5c56565e888',
             title: {
               zh: '\u7b2c\u516d\u5c40\u676d\u53bf\u5434\u4e4b\u8c26\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
@@ -662,76 +622,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '3ak4/4a4/4b4/9/3P2brp/9/3np3r/3ABR3/9/3AKCR2 w - - 0 1',
           },
           {
-            id: 'g:68655c7ef001b17f9c646ccfdd46adf0',
+            id: 'g:93e4bfe80265dafd46fa718594a8ff1d',
             title: {
-              zh: '\u7b2c\u5341\u4e00\u5c40 \u5434\u53bf\u6f58\u9e23\u5c97(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 11: Wuxian Pan Minggang \u2014 Second to Move, Pingyang Xie Xiasun \u2014 Draw',
+              zh: '\u7b2c\u516b\u5c40 \u676d\u53bf\u51af\u7709\u836a(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 8: Feng Meisun of Hangxian vs. Xie Xiaxun of Pingyang \u2014 Draw',
             },
-            finalFen: 'r2ak1c2/9/4Can2/pcp1n3R/9/9/P1P1N1P1P/1C5r1/9/R1BAKAB2 w - - 0 1',
+            finalFen: '2bakar2/9/4b1nc1/p3pP1Cp/2p6/9/P1P5P/2N1B3B/9/1R2KA3 w - - 0 1',
           },
           {
-            id: 'g:336f5f7bec0d85884b56c5b9bf57381b',
+            id: 'g:9ed82a297a4f8c1eb8bc4cb72974342d',
             title: {
-              zh: '\u7b2c\u5341\u4e03\u5c40\u6c5f\u5b81\u4e07\u542f\u6709\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
-              en: 'Game 17: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
+              zh: '\u7b2c\u4e5d\u5c40 \u6c49\u9633\u96f7\u6d77\u5c71(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Lei Haishan of Hanyang vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
             },
-            finalFen: '2baka3/9/4b1n2/p3p3p/2p6/3r5/5R3/2R1B4/4A4/2B1K4 w - - 0 1',
-          },
-          {
-            id: 'g:df5fa37203126c06307ca182a250ca20',
-            title: {
-              zh: '\u7b2c\u5341\u4e09\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 13: Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '3ak4/4a4/4b4/p2Rp3p/2p6/5r3/P7P/4n4/4A3C/4KA3 w - - 0 1',
-          },
-          {
-            id: 'g:a621d1f5bdb3d1a40cd111e721be472e',
-            title: {
-              zh: '\u7b2c\u5341\u4e5d\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 19: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '2bak1b2/4aR3/5c3/p1p1n3p/6p2/2P2r3/P4c3/2C1CA2B/4K4/2BA5 w - - 0 1',
-          },
-          {
-            id: 'g:fb686eaad43ed02d68228f6aa77cf906',
-            title: {
-              zh: '\u7b2c\u5341\u4e8c\u5c40\u6c5f\u9675\u5434\u677e\u4ead\u4e8c\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
-              en: 'Game 12: Jiangling Wu Songting \u2014 Second to Move, Pingyang Xie Xiasun \u2014 Wins',
-            },
-            finalFen: '3akabn1/4c4/b1n6/prCR2p1p/9/9/6P1P/4B1N2/2rNA4/R2K1AB2 w - - 0 1',
-          },
-          {
-            id: 'g:7a3b05dc17d041d57f6cb7be3d416c13',
-            title: {
-              zh: '\u7b2c\u5341\u4e94\u5c40\u6c5f\u90fd\u5468\u5fb7\u88d5\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
-              en: 'Game 15: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '3ak1b2/4a4/4b4/1RC6/2p6/9/6P1P/4CA3/4A4/rcc1K1B2 w - - 0 1',
-          },
-          {
-            id: 'g:e251d1f703edb352a2028e81a394249a',
-            title: {
-              zh: '\u7b2c\u5341\u516b\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 18: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '2bak1b2/4a4/7cn/p8/2p6/5p3/P1P4rP/3CB2C1/4A4/2BAK2R1 w - - 0 1',
-          },
-          {
-            id: 'g:84bb6cc7ee0f9fa2c13308058e34fcdd',
-            title: {
-              zh: '\u7b2c\u5341\u516d\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 16: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '1Nba1kb2/1c7/9/p3p3p/3n2p2/2B6/P5P1c/1C2C4/4A4/3K1AB2 w - - 0 1',
-          },
-          {
-            id: 'g:20482566eead7af86bc5f7f8b9028d35',
-            title: {
-              zh: '\u7b2c\u5341\u56db\u5c40\u6c38\u5609\u6797\u5955\u4ed9\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
-              en: 'Game 14: Lin Yixian of Yongjia Defeats Xie Xiaxun of Pingyang',
-            },
-            finalFen: '4ka3/2c6/3r1aR2/6n1p/2p1C4/5n3/4p1P1P/4B4/4A3N/3AK1B2 w - - 0 1',
+            finalFen: '3akab2/9/6r1n/p3p3p/3N1n3/P8/8P/6R2/4A4/3AK1B2 w - - 0 1',
           },
           {
             id: 'g:3a4d6d7f3694b03d9d7b78a3bc9e2643',
@@ -742,12 +646,108 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '3ak4/4a4/n1c1b3b/8R/p8/6P2/4r3P/4B1C2/N3A4/4KAB2 w - - 0 1',
           },
           {
-            id: 'g:471ea88c1f7a4645cdd82d10c1f3af96',
+            id: 'g:68655c7ef001b17f9c646ccfdd46adf0',
             title: {
-              zh: '\u7b2c\u56db\u5c40\u8386\u7530\u8fde\u5b66\u6b63\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
-              en: 'Game 4: Lian Xuezheng of Putian Defeats Xie Xiaxun of Pingyang',
+              zh: '\u7b2c\u5341\u4e00\u5c40 \u5434\u53bf\u6f58\u9e23\u5c97(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 11: Wuxian Pan Minggang \u2014 Second to Move, Pingyang Xie Xiasun \u2014 Draw',
             },
-            finalFen: '4kab2/4a4/4b4/R8/6p1r/3pp3C/P2c3RP/4B1r2/9/2BAKA3 w - - 0 1',
+            finalFen: 'r2ak1c2/9/4Can2/pcp1n3R/9/9/P1P1N1P1P/1C5r1/9/R1BAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:fb686eaad43ed02d68228f6aa77cf906',
+            title: {
+              zh: '\u7b2c\u5341\u4e8c\u5c40\u6c5f\u9675\u5434\u677e\u4ead\u4e8c\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
+              en: 'Game 12: Jiangling Wu Songting \u2014 Second to Move, Pingyang Xie Xiasun \u2014 Wins',
+            },
+            finalFen: '3akabn1/4c4/b1n6/prCR2p1p/9/9/6P1P/4B1N2/2rNA4/R2K1AB2 w - - 0 1',
+          },
+          {
+            id: 'g:df5fa37203126c06307ca182a250ca20',
+            title: {
+              zh: '\u7b2c\u5341\u4e09\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 13: Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '3ak4/4a4/4b4/p2Rp3p/2p6/5r3/P7P/4n4/4A3C/4KA3 w - - 0 1',
+          },
+          {
+            id: 'g:20482566eead7af86bc5f7f8b9028d35',
+            title: {
+              zh: '\u7b2c\u5341\u56db\u5c40\u6c38\u5609\u6797\u5955\u4ed9\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u80dc',
+              en: 'Game 14: Lin Yixian of Yongjia Defeats Xie Xiaxun of Pingyang',
+            },
+            finalFen: '4ka3/2c6/3r1aR2/6n1p/2p1C4/5n3/4p1P1P/4B4/4A3N/3AK1B2 w - - 0 1',
+          },
+          {
+            id: 'g:7a3b05dc17d041d57f6cb7be3d416c13',
+            title: {
+              zh: '\u7b2c\u5341\u4e94\u5c40\u6c5f\u90fd\u5468\u5fb7\u88d5\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
+              en: 'Game 15: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '3ak1b2/4a4/4b4/1RC6/2p6/9/6P1P/4CA3/4A4/rcc1K1B2 w - - 0 1',
+          },
+          {
+            id: 'g:84bb6cc7ee0f9fa2c13308058e34fcdd',
+            title: {
+              zh: '\u7b2c\u5341\u516d\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 16: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '1Nba1kb2/1c7/9/p3p3p/3n2p2/2B6/P5P1c/1C2C4/4A4/3K1AB2 w - - 0 1',
+          },
+          {
+            id: 'g:336f5f7bec0d85884b56c5b9bf57381b',
+            title: {
+              zh: '\u7b2c\u5341\u4e03\u5c40\u6c5f\u5b81\u4e07\u542f\u6709\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
+              en: 'Game 17: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '2baka3/9/4b1n2/p3p3p/2p6/3r5/5R3/2R1B4/4A4/2B1K4 w - - 0 1',
+          },
+          {
+            id: 'g:e251d1f703edb352a2028e81a394249a',
+            title: {
+              zh: '\u7b2c\u5341\u516b\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 18: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '2bak1b2/4a4/7cn/p8/2p6/5p3/P1P4rP/3CB2C1/4A4/2BAK2R1 w - - 0 1',
+          },
+          {
+            id: 'g:a621d1f5bdb3d1a40cd111e721be472e',
+            title: {
+              zh: '\u7b2c\u5341\u4e5d\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 19: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '2bak1b2/4aR3/5c3/p1p1n3p/6p2/2P2r3/P4c3/2C1CA2B/4K4/2BA5 w - - 0 1',
+          },
+          {
+            id: 'g:019695619b66e8d6a163e48d5a332a85',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u5c40\u6c5f\u5b81\u4e07\u542f\u6709\u4e8c\u5148\u5e73\u9633\u8c22\u4fa0\u900a\u548c',
+              en: 'Game 20: Jiangning Wan Qiyou vs. Pingyang Xie Xiaxun \u2014 Draw',
+            },
+            finalFen: '2b1kab2/4a4/6n1c/p3p3p/1n1r5/2P1PR3/P4Nc1P/R1C1C1N1B/2r1A4/2BAK4 b - - 0 1',
+          },
+          {
+            id: 'g:d51f5da7a54fec19aa98d9eca645ad81',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e00\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 21: Wan Qiyou of Jiangning (Two-Move Handicap) vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: 'r2k1ab2/4a4/4b1R2/pR2P2rp/2p6/9/8P/B8/4A4/3AK1B2 w - - 0 1',
+          },
+          {
+            id: 'g:ff25b85b3c344b5ea1f48375e10c5ff4',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e8c\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u4e8c\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Game 22: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Two-Move Handicap',
+            },
+            finalFen: '2b1ka3/4a4/2n1b3n/p1p1p1P2/5N2p/2P6/P2c1N3/2C6/3KA4/2B2A3 w - - 0 1',
+          },
+          {
+            id: 'g:b4ab52b9cfc20bcaec83d7107ecddf47',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e09\u5c40\u6c5f\u5b81\u4e07\u542f\u6709\u4e8c\u5148\u80dc\u5e73\u9633\u8c22\u4fa0\u900a',
+              en: 'Game 23: Wan Qiyou of Jiangning, Two-Move Handicap \u2014 Red Wins Over Xie Xiaxun of Pingyang',
+            },
+            finalFen: '2bak4/3na4/4b1n2/3N2CN1/2p1p3p/P5P2/4P3P/4BA3/7c1/2BAK4 b - - 0 1',
           },
         ],
       },
@@ -766,12 +766,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bakab2/9/2R6/p3p1p1p/9/P8/4c1P1P/R5N2/2c1Ar3/5KB2 w - - 0 1',
           },
           {
-            id: 'g:8bff2a3b35fc5fa6c9c2093eb419827d',
+            id: 'g:d53af6ef0f6564397a7aad92d13ba7c2',
             title: {
-              zh: '\u7b2c\u4e03\u5c40 \u911e\u53bf\u8521\u9e23\u9633(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Cai Mingyang of Yin County vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+              zh: '\u7b2c\u4e8c\u5c40 \u6c5f\u9675\u5434\u677e\u4ead(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Wu Songting of Jiangling vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
             },
-            finalFen: '2bakab2/9/2n6/p1N1p3p/2P6/P3P4/3r3nc/4B2Rr/4A4/2RAKN3 w - - 0 1',
+            finalFen: '3rkab2/c3a4/1cn1b1n2/p3pRP1p/2p6/5N3/P1PCP3P/N3C4/1r2A4/R1BAK1B2 b - - 0 1',
           },
           {
             id: 'g:f0732de725d618c3c75103874783a0b8',
@@ -782,68 +782,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bakab2/9/9/p7p/2r6/9/P3p3P/4B4/8R/R2AKABr1 b - - 0 1',
           },
           {
-            id: 'g:8141375091ede85ec495577ea94432c5',
+            id: 'g:f50ba35805d256865d70b964b1fd31fa',
             title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e00\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+              zh: '\u7b2c\u516d\u5c40 \u5434\u53bf\u8bb8\u632f\u8446(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Game 6: Xu Zhenbao of Wuxian vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
             },
-            finalFen: 'rnbakab1r/9/1c4nc1/p1p1p1p1p/9/2P6/P3P1P1P/1CN4C1/9/R1BAKABNR b - - 0 1',
+            finalFen: '4R4/4a3C/b3k4/p5p2/2pC5/9/P5n2/8r/4A4/3A1K3 w - - 0 1',
           },
           {
-            id: 'g:9aac661051aa54984d531f95c9fa0025',
+            id: 'g:8bff2a3b35fc5fa6c9c2093eb419827d',
             title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e03\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Game 27: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
+              zh: '\u7b2c\u4e03\u5c40 \u911e\u53bf\u8521\u9e23\u9633(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Cai Mingyang of Yin County vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
             },
-            finalFen: '3a1k3/4a4/4b4/p3p3p/3R2b2/9/2P1P3P/2CR5/5r3/crBAKAB2 w - - 0 1',
-          },
-          {
-            id: 'g:ff84782a78446080251d2d9666ca392a',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e09\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
-              en: 'Game 23: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
-            },
-            finalFen: '2bk1a3/4a4/2R1b3n/p5p1p/5P3/9/P3r3P/4C4/4A4/3AK1B2 w - - 0 1',
-          },
-          {
-            id: 'g:fc66add4ecd1d8c6853bf0fcf26e6e36',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e94\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709 \u5e73\u9633\u8c22\u4fa0\u900a(\u5148\u80dc)',
-              en: 'Game 25: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
-            },
-            finalFen: '2ba4C/5R3/4k1C2/p3p4/9/6P2/P1n1P3P/1rN2KN2/2c6/3A1AB2 b - - 0 1',
-          },
-          {
-            id: 'g:cfe717bd5aa81ff65bcccdad1d245391',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u516d\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a(\u5148)',
-              en: 'Game 26: Jiangning Wan Qiyou vs. Pingyang Xie Xiaxun \u2014 Red Wins',
-            },
-            finalFen: '2baka1r1/9/2R1b1N2/p7C/4c4/9/P3P3P/8B/4Arp2/2BAK2cR w - - 0 1',
-          },
-          {
-            id: 'g:1065256dc26268ef6873c61ba6f60b96',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u56db\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a',
-              en: 'Game 24: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
-            },
-            finalFen: '3ak3r/4aR3/2n1b2c1/p3p1c1p/3r2p2/5NP2/P3P3P/1C2B2C1/4A4/1RBAK4 b - - 0 1',
-          },
-          {
-            id: 'g:af6d4e7497e627ee72ad22e2be5e6784',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a(\u5148)',
-              en: 'Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
-            },
-            finalFen: '2r1kab2/4a4/4b4/pR6p/2c1Cnp2/2N1r4/P5P1P/4B4/1R7/3AKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:d53af6ef0f6564397a7aad92d13ba7c2',
-            title: {
-              zh: '\u7b2c\u4e8c\u5c40 \u6c5f\u9675\u5434\u677e\u4ead(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Wu Songting of Jiangling vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
-            },
-            finalFen: '3rkab2/c3a4/1cn1b1n2/p3pRP1p/2p6/5N3/P1PCP3P/N3C4/1r2A4/R1BAK1B2 b - - 0 1',
+            finalFen: '2bakab2/9/2n6/p1N1p3p/2P6/P3P4/3r3nc/4B2Rr/4A4/2RAKN3 w - - 0 1',
           },
           {
             id: 'g:339957a4e7c7b8dc26611ca53317b3f1',
@@ -854,12 +806,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak4/4a4/4b2R1/p1p1n1p1p/9/6P2/P1P1P3P/4B4/1r1NA1r2/3RKAB2 b - - 0 1',
           },
           {
-            id: 'g:f50ba35805d256865d70b964b1fd31fa',
+            id: 'g:b5ad05f0acdc07c5c5c27530971a641e',
             title: {
-              zh: '\u7b2c\u516d\u5c40 \u5434\u53bf\u8bb8\u632f\u8446(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Game 6: Xu Zhenbao of Wuxian vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
+              zh: '\u7b2c\u5341\u4e8c\u5c40 \u6c38\u5609\u6797\u5955\u4ed9(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Game 12: Lin Yixian of Yongjia vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
             },
-            finalFen: '4R4/4a3C/b3k4/p5p2/2pC5/9/P5n2/8r/4A4/3A1K3 w - - 0 1',
+            finalFen: '2baka3/6r2/2n1b4/p8/4p4/9/P3R3P/B3C2r1/2R6/1c2K1B2 w - - 0 1',
           },
           {
             id: 'g:e3e40583c081bdb0481fd75c3449ad43',
@@ -870,20 +822,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'rnbakabnr/9/1c2c4/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB1R b - - 0 1',
           },
           {
-            id: 'g:c54729c8ef314f53fa263a17063d95e6',
+            id: 'g:35146a03890cdc65721eae71b4311766',
             title: {
-              zh: '\u7b2c\u5341\u4e5d\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Game 19: Yangzhou Zhang Jinrong \u2014 Red, Pingyang Xie Xiasun \u2014 Black Wins',
+              zh: '\u7b2c\u5341\u56db\u5c40 \u6c5f\u90fd\u5468\u5fb7\u88d5(\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a(\u5148)',
+              en: 'Game 14: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
             },
-            finalFen: 'r1bakab2/9/2n1c4/p3p3p/6p2/1n7/P5P1P/4C1N2/R8/2rAKABR1 w - - 0 1',
-          },
-          {
-            id: 'g:b5ad05f0acdc07c5c5c27530971a641e',
-            title: {
-              zh: '\u7b2c\u5341\u4e8c\u5c40 \u6c38\u5609\u6797\u5955\u4ed9(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
-              en: 'Game 12: Lin Yixian of Yongjia vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
-            },
-            finalFen: '2baka3/6r2/2n1b4/p8/4p4/9/P3R3P/B3C2r1/2R6/1c2K1B2 w - - 0 1',
+            finalFen: '2r1ka3/4a4/9/R7p/9/9/P3Pn2r/3ABc3/4A4/1R2K1B2 b - - 0 1',
           },
           {
             id: 'g:0931ca11e2a0d8fe6670db0ef0a0ebda',
@@ -902,12 +846,68 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2b1ka3/4a4/4b4/9/9/3C2P2/P1r5P/4rn3/1R1RA4/3AK4 w - - 0 1',
           },
           {
-            id: 'g:35146a03890cdc65721eae71b4311766',
+            id: 'g:c54729c8ef314f53fa263a17063d95e6',
             title: {
-              zh: '\u7b2c\u5341\u56db\u5c40 \u6c5f\u90fd\u5468\u5fb7\u88d5(\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a(\u5148)',
-              en: 'Game 14: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+              zh: '\u7b2c\u5341\u4e5d\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Game 19: Yangzhou Zhang Jinrong \u2014 Red, Pingyang Xie Xiasun \u2014 Black Wins',
             },
-            finalFen: '2r1ka3/4a4/9/R7p/9/9/P3Pn2r/3ABc3/4A4/1R2K1B2 b - - 0 1',
+            finalFen: 'r1bakab2/9/2n1c4/p3p3p/6p2/1n7/P5P1P/4C1N2/R8/2rAKABR1 w - - 0 1',
+          },
+          {
+            id: 'g:af6d4e7497e627ee72ad22e2be5e6784',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a(\u5148)',
+              en: 'Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
+            },
+            finalFen: '2r1kab2/4a4/4b4/pR6p/2c1Cnp2/2N1r4/P5P1P/4B4/1R7/3AKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:8141375091ede85ec495577ea94432c5',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e00\u5c40 \u626c\u5dde\u5f20\u9526\u8363(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+            },
+            finalFen: 'rnbakab1r/9/1c4nc1/p1p1p1p1p/9/2P6/P3P1P1P/1CN4C1/9/R1BAKABNR b - - 0 1',
+          },
+          {
+            id: 'g:ff84782a78446080251d2d9666ca392a',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e09\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u548c)',
+              en: 'Game 23: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Draw',
+            },
+            finalFen: '2bk1a3/4a4/2R1b3n/p5p1p/5P3/9/P3r3P/4C4/4A4/3AK1B2 w - - 0 1',
+          },
+          {
+            id: 'g:1065256dc26268ef6873c61ba6f60b96',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u56db\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a',
+              en: 'Game 24: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+            },
+            finalFen: '3ak3r/4aR3/2n1b2c1/p3p1c1p/3r2p2/5NP2/P3P3P/1C2B2C1/4A4/1RBAK4 b - - 0 1',
+          },
+          {
+            id: 'g:fc66add4ecd1d8c6853bf0fcf26e6e36',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e94\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709 \u5e73\u9633\u8c22\u4fa0\u900a(\u5148\u80dc)',
+              en: 'Game 25: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Red Wins',
+            },
+            finalFen: '2ba4C/5R3/4k1C2/p3p4/9/6P2/P1n1P3P/1rN2KN2/2c6/3A1AB2 b - - 0 1',
+          },
+          {
+            id: 'g:cfe717bd5aa81ff65bcccdad1d245391',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u516d\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u80dc) \u5e73\u9633\u8c22\u4fa0\u900a(\u5148)',
+              en: 'Game 26: Jiangning Wan Qiyou vs. Pingyang Xie Xiaxun \u2014 Red Wins',
+            },
+            finalFen: '2baka1r1/9/2R1b1N2/p7C/4c4/9/P3P3P/8B/4Arp2/2BAK2cR w - - 0 1',
+          },
+          {
+            id: 'g:9aac661051aa54984d531f95c9fa0025',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u4e03\u5c40 \u6c5f\u5b81\u4e07\u542f\u6709(\u5148) \u5e73\u9633\u8c22\u4fa0\u900a(\u80dc)',
+              en: 'Game 27: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang \u2014 Black Wins',
+            },
+            finalFen: '3a1k3/4a4/4b4/p3p3p/3R2b2/9/2P1P3P/2CR5/5r3/crBAKAB2 w - - 0 1',
           },
         ],
       },
@@ -926,12 +926,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1Rck1ab2/4a4/4b4/p5P1p/3r5/9/P5R1P/4C4/4A4/2rAK1B2 w - - 0 1',
           },
           {
-            id: 'g:5cfaece9df0851f8119ecb980edb5da1',
+            id: 'g:de55b8ff968dea63fde8fe769b102d9d',
             title: {
-              zh: '\u7b2c\u4e03\u5c40 \u5c4f\u98ce\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
-              en: 'Game 7: Screen Horse Defense Against the Right Central Cannon \u2014 Draw',
+              zh: '\u7b2c\u4e8c\u5c40 \u5c4f\u98ce\u9a6c\u62b5\u5de6\u5f53\u5934\u70ae\u5c40(\u548c)',
+              en: 'Game 2: Screen Horse Defense Counters the Left Central Cannon Formation \u2014 Draw',
             },
-            finalFen: '2ba1k3/4a4/2n1b4/p1p6/1r7/9/P1P3n2/N3C4/3RA4/2B1KAB2 w - - 0 1',
+            finalFen: '2b1ka3/4a4/9/p3R3p/6b2/2p4r1/P7P/4B4/9/3AKA3 b - - 0 1',
           },
           {
             id: 'g:75dffd2c8e1f2f94ee37753729cbca11',
@@ -942,20 +942,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bakr3/4a4/4b4/p1R5p/4p4/P3n4/8P/2C6/4A4/2BAK1B2 w - - 0 1',
           },
           {
-            id: 'g:f0418e6433c58f6d071c51aa8fa36449',
+            id: 'g:42ab283a683ebb625fa2a34ba3fa88c0',
             title: {
-              zh: '\u7b2c\u4e5d\u5c40 \u53f3\u5355\u63d0\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
-              en: 'Game 9: Right Single Horse Defense Against Right Central Cannon \u2014 Draw',
+              zh: '\u7b2c\u56db\u5c40 \u5c4f\u98ce\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
+              en: 'Game 4: Screen Horse Defense Against Right Central Cannon \u2014 Draw',
             },
-            finalFen: '3akab2/9/4b4/p3p3p/9/9/Pr2P3P/4B3R/3n5/2BAKAN2 w - - 0 1',
-          },
-          {
-            id: 'g:de55b8ff968dea63fde8fe769b102d9d',
-            title: {
-              zh: '\u7b2c\u4e8c\u5c40 \u5c4f\u98ce\u9a6c\u62b5\u5de6\u5f53\u5934\u70ae\u5c40(\u548c)',
-              en: 'Game 2: Screen Horse Defense Counters the Left Central Cannon Formation \u2014 Draw',
-            },
-            finalFen: '2b1ka3/4a4/9/p3R3p/6b2/2p4r1/P7P/4B4/9/3AKA3 b - - 0 1',
+            finalFen: '3a1kb2/4a4/4b1n2/p7p/1r7/1p4P2/P1R5P/4B1N2/4A4/4KAB2 b - - 0 1',
           },
           {
             id: 'g:3abf4dc8f81450fa673b91214472d1be',
@@ -966,12 +958,36 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2baka1r1/r8/1cn1b2c1/p1p1p2Rp/6pn1/4P4/P1P3P1P/1CN1C1N2/9/2BAKAB1R b - - 0 1',
           },
           {
+            id: 'g:5cfaece9df0851f8119ecb980edb5da1',
+            title: {
+              zh: '\u7b2c\u4e03\u5c40 \u5c4f\u98ce\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
+              en: 'Game 7: Screen Horse Defense Against the Right Central Cannon \u2014 Draw',
+            },
+            finalFen: '2ba1k3/4a4/2n1b4/p1p6/1r7/9/P1P3n2/N3C4/3RA4/2B1KAB2 w - - 0 1',
+          },
+          {
             id: 'g:4e2d390f58fb1d0cbf93d045aa7ad1c0',
             title: {
               zh: '\u7b2c\u516b\u5c40 \u5de6\u5355\u63d0\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
               en: 'Game 8: Left Single Horse Defense Against the Right Central Cannon Opening \u2014 Draw',
             },
             finalFen: '3rkab2/4a4/4b4/pR4R1p/2p6/9/P1P5r/4B4/4A4/3AK1B2 w - - 0 1',
+          },
+          {
+            id: 'g:f0418e6433c58f6d071c51aa8fa36449',
+            title: {
+              zh: '\u7b2c\u4e5d\u5c40 \u53f3\u5355\u63d0\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
+              en: 'Game 9: Right Single Horse Defense Against Right Central Cannon \u2014 Draw',
+            },
+            finalFen: '3akab2/9/4b4/p3p3p/9/9/Pr2P3P/4B3R/3n5/2BAKAN2 w - - 0 1',
+          },
+          {
+            id: 'g:ccf91f075281b2b74bcd4aa08bb6b765',
+            title: {
+              zh: '\u7b2c\u5341\u5c40 \u5f53\u5934\u70ae\u62b5\u5f53\u5934\u70ae\u5c40(\u548c)',
+              en: 'Game 10: Central Cannon Against Central Cannon Opening \u2014 Draw',
+            },
+            finalFen: '4kab2/4a4/4b4/2R5p/P8/1r4p2/8P/9/3KA4/2B2A3 b - - 0 1',
           },
           {
             id: 'g:177c76f3ca513b61002d6952ae7bcbfc',
@@ -988,22 +1004,6 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'Game 12: Pawn Against Pawn Game (Red Breaks the Central Pawn and Wins)',
             },
             finalFen: '2b1ka2R/4aR3/4b4/p2r5/1P7/2B3p2/4c3P/2Cr1C3/9/4KAB2 b - - 0 1',
-          },
-          {
-            id: 'g:ccf91f075281b2b74bcd4aa08bb6b765',
-            title: {
-              zh: '\u7b2c\u5341\u5c40 \u5f53\u5934\u70ae\u62b5\u5f53\u5934\u70ae\u5c40(\u548c)',
-              en: 'Game 10: Central Cannon Against Central Cannon Opening \u2014 Draw',
-            },
-            finalFen: '4kab2/4a4/4b4/2R5p/P8/1r4p2/8P/9/3KA4/2B2A3 b - - 0 1',
-          },
-          {
-            id: 'g:42ab283a683ebb625fa2a34ba3fa88c0',
-            title: {
-              zh: '\u7b2c\u56db\u5c40 \u5c4f\u98ce\u9a6c\u62b5\u53f3\u5f53\u5934\u70ae\u5c40(\u548c)',
-              en: 'Game 4: Screen Horse Defense Against Right Central Cannon \u2014 Draw',
-            },
-            finalFen: '3a1kb2/4a4/4b1n2/p7p/1r7/1p4P2/P1R5P/4B1N2/4A4/4KAB2 b - - 0 1',
           },
         ],
       },
@@ -1022,28 +1022,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2ba1k3/3Ra4/4b4/p7p/2p1p4/6P2/P1PNP3P/1R2B4/4Krc2/5A3 w - - 0 1',
           },
           {
-            id: 'g:89b06dbf37e17ce12fa44a4b23c35c9a',
-            title: {
-              zh: '\u7b2c\u4e03\u5c40 \u8ba9\u5085\u745e\u5929\u53cc\u5148\u7b2c\u4e8c\u5c40(\u5085\u80dc)',
-              en: 'Game 7: Allowing Fu Ruitian Two-Move Handicap, Second Game \u2014 Fu Wins',
-            },
-            finalFen: '2ba4R/4ak3/2n1b4/2C2r2p/p5p2/8P/P1P1cr3/N3B4/4A4/2BK1A1R1 b - - 0 1',
-          },
-          {
-            id: 'g:9d51ab757db7f7f1db2730a5611b766d',
-            title: {
-              zh: '\u7b2c\u4e5d\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e8c\u5c40(\u65bd\u80dc)',
-              en: 'Game 9: Shi Jiamo Given the First Move in Game 2 \u2014 Shi Wins',
-            },
-            finalFen: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR b - - 0 1',
-          },
-          {
             id: 'g:560797e8c849715f9ae8859b80c4b207',
             title: {
               zh: '\u7b2c\u4e8c\u5c40 \u8ba9\u5218\u5c1a\u9f84\u5355\u5148\u7b2c\u4e8c\u5c40(\u5434\u80dc)',
               en: 'Game 2: Liu Shangling Given a Single-Move Handicap \u2014 Wu Wins',
             },
             finalFen: '3rkab2/4a4/4b1C2/1R2p3R/9/p1P1P1P2/3r4c/N1n1C4/4A4/2B1KAB2 w - - 0 1',
+          },
+          {
+            id: 'g:3418a81b76b1253a3de1aee101e0af20',
+            title: {
+              zh: '\u7b2c\u56db\u5c40 \u8ba9\u9648\u6cf0\u4e30\u5355\u5148\u7b2c\u4e00\u5c40(\u5434\u80dc)',
+              en: 'Game 4: Chen Taifeng Given a Single-Move Handicap, First Game \u2014 Wu Wins',
+            },
+            finalFen: '2bakn3/4aN3/4b4/p7p/4p1P2/9/P1prcR2P/B2C5/1nC1A4/3K1AB2 w - - 0 1',
           },
           {
             id: 'g:6c15447cef86695209b36d43e85df168',
@@ -1054,6 +1046,22 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'rnbakabr1/9/1c4nc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C1N2/9/RNBAKABR1 b - - 0 1',
           },
           {
+            id: 'g:fbebef5971623d837c0a46acebf92fd8',
+            title: {
+              zh: '\u7b2c\u516d\u5c40 \u8ba9\u5085\u745e\u5929\u53cc\u5148\u7b2c\u4e00\u5c40(\u5434\u80dc)',
+              en: 'Game 6: Fu Ruitian Given a Double Handicap, First Game \u2014 Wu Wins',
+            },
+            finalFen: '1C1a5/4ak3/4b2c1/p1R2Cp1p/2p6/9/P1P1P3P/N3B4/4r4/2BK1A2r w - - 0 1',
+          },
+          {
+            id: 'g:89b06dbf37e17ce12fa44a4b23c35c9a',
+            title: {
+              zh: '\u7b2c\u4e03\u5c40 \u8ba9\u5085\u745e\u5929\u53cc\u5148\u7b2c\u4e8c\u5c40(\u5085\u80dc)',
+              en: 'Game 7: Allowing Fu Ruitian Two-Move Handicap, Second Game \u2014 Fu Wins',
+            },
+            finalFen: '2ba4R/4ak3/2n1b4/2C2r2p/p5p2/8P/P1P1cr3/N3B4/4A4/2BK1A1R1 b - - 0 1',
+          },
+          {
             id: 'g:21a8ed1c5942835a6c51670642463c6b',
             title: {
               zh: '\u7b2c\u516b\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e00\u5c40(\u5434\u80dc)',
@@ -1062,12 +1070,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '4ka3/4aP3/4b4/p8/9/9/Pp4c1P/B3B4/2rrAp3/1R1CKA1R1 w - - 0 1',
           },
           {
-            id: 'g:fbebef5971623d837c0a46acebf92fd8',
+            id: 'g:9d51ab757db7f7f1db2730a5611b766d',
             title: {
-              zh: '\u7b2c\u516d\u5c40 \u8ba9\u5085\u745e\u5929\u53cc\u5148\u7b2c\u4e00\u5c40(\u5434\u80dc)',
-              en: 'Game 6: Fu Ruitian Given a Double Handicap, First Game \u2014 Wu Wins',
+              zh: '\u7b2c\u4e5d\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e8c\u5c40(\u65bd\u80dc)',
+              en: 'Game 9: Shi Jiamo Given the First Move in Game 2 \u2014 Shi Wins',
             },
-            finalFen: '1C1a5/4ak3/4b2c1/p1R2Cp1p/2p6/9/P1P1P3P/N3B4/4r4/2BK1A2r w - - 0 1',
+            finalFen: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR b - - 0 1',
+          },
+          {
+            id: 'g:21011901ad1264c34c05980cb92c0ecb',
+            title: {
+              zh: '\u7b2c\u5341\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e09\u5c40(\u65bd\u80dc)',
+              en: 'Game 10: Allowing Shi Jiamo to Take the Third Game \u2014 Shi Wins',
+            },
+            finalFen: '3ak4/4a4/2n1b1nrc/p2Rp1R1p/6b2/2C2N2P/P1P1P4/1rN1BC3/1c2A4/2B1KA3 b - - 0 1',
           },
           {
             id: 'g:1c1140017160d5ea390a55af869479c2',
@@ -1078,6 +1094,14 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2baR4/5k3/2cab3r/pr6p/2p1C1P2/9/P1n1P3P/2N2C3/9/2BAKAB2 b - - 0 1',
           },
           {
+            id: 'g:6b0ddd3df77e8463f7939e60db0abac5',
+            title: {
+              zh: '\u7b2c\u5341\u4e8c\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e94\u5c40(\u5434\u80dc)',
+              en: 'Game 12: Handicap Shi Jiamo, Single-First Game 5 (Wu Wins)',
+            },
+            finalFen: '2bak4/1C7/4b4/3r5/p7p/4c2n1/P2RP3P/3A5/9/2B1K1B2 w - - 0 1',
+          },
+          {
             id: 'g:17e20740ac1e47ef0f8b2e45be267673',
             title: {
               zh: '\u7b2c\u5341\u4e09\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u516d\u5c40(\u5434\u80dc)',
@@ -1086,12 +1110,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1C2kab2/9/3a5/2p6/9/9/Pc7/1C2r4/3RA1p2/4KABc1 w - - 0 1',
           },
           {
-            id: 'g:6b0ddd3df77e8463f7939e60db0abac5',
+            id: 'g:c89553e74a477a01ba9f7853aeac18a8',
             title: {
-              zh: '\u7b2c\u5341\u4e8c\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e94\u5c40(\u5434\u80dc)',
-              en: 'Game 12: Handicap Shi Jiamo, Single-First Game 5 (Wu Wins)',
+              zh: '\u7b2c\u5341\u56db\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e03\u5c40(\u5434\u80dc)',
+              en: 'Game 14: Shi Jiamo Given the First Move in Game 7 \u2014 Wu Wins',
             },
-            finalFen: '2bak4/1C7/4b4/3r5/p7p/4c2n1/P2RP3P/3A5/9/2B1K1B2 w - - 0 1',
+            finalFen: '2ba1k3/2N1a4/6r2/p3p3p/1n7/2P6/P7P/3R5/4A4/4KABc1 w - - 0 1',
           },
           {
             id: 'g:b77f0faa43dab8197929953f0e3d9506',
@@ -1108,30 +1132,6 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'Game 16: Handicap Xuan Caibao, Single-First Game 1 (Wu Wins)',
             },
             finalFen: 'r1bakab1r/9/1cn3nc1/p3p1p1p/2p6/5NP2/P1P1P3P/4C2C1/9/RNBAKAB1R b - - 0 1',
-          },
-          {
-            id: 'g:c89553e74a477a01ba9f7853aeac18a8',
-            title: {
-              zh: '\u7b2c\u5341\u56db\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e03\u5c40(\u5434\u80dc)',
-              en: 'Game 14: Shi Jiamo Given the First Move in Game 7 \u2014 Wu Wins',
-            },
-            finalFen: '2ba1k3/2N1a4/6r2/p3p3p/1n7/2P6/P7P/3R5/4A4/4KABc1 w - - 0 1',
-          },
-          {
-            id: 'g:21011901ad1264c34c05980cb92c0ecb',
-            title: {
-              zh: '\u7b2c\u5341\u5c40 \u8ba9\u65bd\u5609\u8c1f\u5355\u5148\u7b2c\u4e09\u5c40(\u65bd\u80dc)',
-              en: 'Game 10: Allowing Shi Jiamo to Take the Third Game \u2014 Shi Wins',
-            },
-            finalFen: '3ak4/4a4/2n1b1nrc/p2Rp1R1p/6b2/2C2N2P/P1P1P4/1rN1BC3/1c2A4/2B1KA3 b - - 0 1',
-          },
-          {
-            id: 'g:3418a81b76b1253a3de1aee101e0af20',
-            title: {
-              zh: '\u7b2c\u56db\u5c40 \u8ba9\u9648\u6cf0\u4e30\u5355\u5148\u7b2c\u4e00\u5c40(\u5434\u80dc)',
-              en: 'Game 4: Chen Taifeng Given a Single-Move Handicap, First Game \u2014 Wu Wins',
-            },
-            finalFen: '2bakn3/4aN3/4b4/p7p/4p1P2/9/P1prcR2P/B2C5/1nC1A4/3K1AB2 w - - 0 1',
           },
         ],
       },
@@ -1150,12 +1150,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak4/4a4/3cb3n/p3p3C/7Rp/2p3P2/P1n1P3P/2C6/3K5/1N2r1BR1 w - - 0 1',
           },
           {
-            id: 'g:0bb8dd6f7c784f71fa23486c5b86aa10',
+            id: 'g:df2a69077f9e3351e8864147977fedcb',
             title: {
-              zh: '\u7b2c\u4e03\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u5f20\u89c2\u4e91',
-              en: 'Game 7: Zhang Jinrong vs. Zhang Guanyun \u2014 Red Wins',
+              zh: '\u7b2c\u4e8c\u5c40 \u6797\u5955\u4ed9(\u5148\u80dc) \u6c88\u6587\u8367',
+              en: 'Game 2: Lin Yixian Defeats Shen Wenying',
             },
-            finalFen: '4ka3/4a4/9/p1P2rp2/9/P1R6/8P/4B4/9/3AKAB2 b - - 0 1',
+            finalFen: '2bak3r/1r2a4/1c4R1c/p3C1p1p/1np6/5NP2/P3P3P/4B4/9/RN1AKAB2 b - - 0 1',
           },
           {
             id: 'g:1a66456387cfcef05e87ad5fa1a847bb',
@@ -1166,12 +1166,124 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2baka3/3r5/n2c2n2/N3p3p/6b2/2r6/P3P3P/C3B2C1/9/1R1AKABR1 b - - 0 1',
           },
           {
+            id: 'g:492f337352c932e9b024b0fce48b7eeb',
+            title: {
+              zh: '\u7b2c\u56db\u5c40 \u5f20\u9526\u8363(\u5148) \u738b\u6d69\u7136(\u80dc)',
+              en: 'Game 4: Zhang Jinrong vs. Wang Haoran \u2014 Black Wins',
+            },
+            finalFen: '4kab2/4a4/4b4/p1p6/3R5/4P4/P1PNr4/5R3/3K5/3A1nr2 w - - 0 1',
+          },
+          {
+            id: 'g:2b037a62efb1f1dc69a4d48a09c7013b',
+            title: {
+              zh: '\u7b2c\u4e94\u5c40 \u5f20\u9526\u8363(\u5148\u548c) \u5468\u7115\u6587',
+              en: 'Game 5: Zhang Jinrong vs. Zhou Huanwen \u2014 Draw',
+            },
+            finalFen: '2bk2r2/2N1a4/3abc3/p2R4p/2p6/4P1n2/P1P5P/N8/9/2BAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:9418f38851c646a0f26c1c1ad049bd62',
+            title: {
+              zh: '\u7b2c\u516d\u5c40 \u5f20\u9526\u8363(\u5148) \u5f20\u89c2\u4e91(\u80dc)',
+              en: 'Game 6: Zhang Jinrong vs. Zhang Guanyun',
+            },
+            finalFen: '4ka3/1c2a4/6r2/pr2p3R/2p6/8N/P3n3P/4B4/3R5/2BAKA3 w - - 0 1',
+          },
+          {
+            id: 'g:0bb8dd6f7c784f71fa23486c5b86aa10',
+            title: {
+              zh: '\u7b2c\u4e03\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u5f20\u89c2\u4e91',
+              en: 'Game 7: Zhang Jinrong vs. Zhang Guanyun \u2014 Red Wins',
+            },
+            finalFen: '4ka3/4a4/9/p1P2rp2/9/P1R6/8P/4B4/9/3AKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:756fd7c99ba4d7eaa8aac3148535978a',
+            title: {
+              zh: '\u7b2c\u516b\u5c40 \u4e01\u5fd7\u9e3f(\u4e8c\u5148) \u4e07\u542f\u6709(\u80dc)',
+              en: 'Game 8: Ding Zhihong (Two-Move Handicap) vs. Wan Qiyou \u2014 Black Wins',
+            },
+            finalFen: '2ba1k2C/4a4/n3c3b/p1pR2p2/9/P1P6/6P1P/4BrN2/4A4/3AK1B2 w - - 0 1',
+          },
+          {
             id: 'g:857430f2d1fd236acd61ed90183b9d63',
             title: {
               zh: '\u7b2c\u4e5d\u5c40 \u6768\u4e07\u6e90(\u5148) \u4e07\u542f\u6709(\u80dc)',
               en: 'Game 9: Yang Wanyuan \u2014 Red, Wan Qiyou \u2014 Black Wins',
             },
             finalFen: '4kab2/4a4/2n1b2R1/p3p4/9/5nc2/P3P4/C1N4C1/9/3AKA1r1 w - - 0 1',
+          },
+          {
+            id: 'g:6659336021a3dea40ea008a4cdc18bde',
+            title: {
+              zh: '\u7b2c\u5341\u4e00\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u5468\u5fb7\u88d5',
+              en: 'Game 11: Zhang Jinrong vs. Zhou Deyu \u2014 Red Wins',
+            },
+            finalFen: '2bak1rC1/1r1Ra4/4N1n2/p5R1p/2p1p4/9/P1P2p2P/4B4/4A4/3AK3c b - - 0 1',
+          },
+          {
+            id: 'g:2332d14b3a8e0907370c7629e22718e6',
+            title: {
+              zh: '\u7b2c\u5341\u4e8c\u5c40 \u5f20\u9526\u8363(\u5148) \u5468\u5fb7\u88d5(\u80dc)',
+              en: 'Game 12: Zhang Jinrong vs. Zhou Deyu \u2014 Black Wins',
+            },
+            finalFen: '2ba5/4k4/4ba3/R7p/6n2/P5C2/1r6P/2p1B4/4A1p2/2B1KA3 w - - 0 1',
+          },
+          {
+            id: 'g:341549ae8b54d7d388bdc2308f459ee7',
+            title: {
+              zh: '\u7b2c\u5341\u56db\u5c40 \u5468\u5fb7\u88d5(\u5148\u80dc) \u5f20\u9526\u8363',
+              en: 'Game 14: Zhou Deyu vs. Zhang Jinrong \u2014 Red Wins',
+            },
+            finalFen: 'r3ka1R1/4R4/3ccr3/2p1C3p/p8/2P6/P4pn1P/6N2/4A4/2B1KAB2 b - - 0 1',
+          },
+          {
+            id: 'g:68a699d8e578e5b2831187477a8790e0',
+            title: {
+              zh: '\u7b2c\u5341\u4e94\u5c40 \u7aa6\u56fd\u67f1(\u5148\u80dc) \u7f57\u5929\u9633',
+              en: 'Game 15: Dou Guozhu vs. Luo Tianyang \u2014 Red Wins',
+            },
+            finalFen: '1rba5/2n1akN2/4b4/3n4p/4R4/5C3/3cP1p1P/2N1B4/9/2BAKA3 b - - 0 1',
+          },
+          {
+            id: 'g:5a72ccadc499fe4402837740e331ed11',
+            title: {
+              zh: '\u7b2c\u5341\u516d\u5c40 \u7aa6\u56fd\u67f1(\u5148) \u9093\u6625\u6797(\u80dc)',
+              en: 'Game 16: Dou Guozhu vs. Deng Chunlin \u2014 Black Wins',
+            },
+            finalFen: '2bc1kbR1/1r2a4/5a3/p3p1NNp/6p2/2B6/P3P3P/9/3KA4/5Ac2 w - - 0 1',
+          },
+          {
+            id: 'g:cf930c7a1d9594a0fd19330ade99cb15',
+            title: {
+              zh: '\u7b2c\u5341\u4e03\u5c40 \u7f57\u5929\u9633(\u5148\u80dc) \u5f20\u9526\u8363',
+              en: 'Game 17: Luo Tianyang vs. Zhang Jinrong \u2014 Red Wins',
+            },
+            finalFen: '4ka3/4a4/4b3n/p3R1p1p/2p3b2/1r4C1P/9/4B4/4A4/C2AK1B2 b - - 0 1',
+          },
+          {
+            id: 'g:e62422d57f1fe8f15a139578b7c6e405',
+            title: {
+              zh: '\u7b2c\u5341\u516b\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u7f57\u5929\u9633',
+              en: 'Game 18: Zhang Jinrong \u2014 Red Wins vs. Luo Tianyang',
+            },
+            finalFen: '4kN3/5R2C/2n2a3/p8/2p6/3r2p2/P1c5P/4B4/4A4/3AK1B2 b - - 0 1',
+          },
+          {
+            id: 'g:f4391cb778dbec6975e09af3c91f9c2e',
+            title: {
+              zh: '\u7b2c\u5341\u4e5d\u5c40 \u5434\u677e\u4ead(\u5148\u548c) \u5f20\u9526\u8363',
+              en: 'Game 19: Wu Songting vs. Zhang Jinrong \u2014 Draw',
+            },
+            finalFen: '3akab2/N8/4b4/6p1p/2p6/6P2/2n1c3P/2C6/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:510621cbb34faf84c6f4727140f8ea7a',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u5c40 \u7aa6\u56fd\u67f1(\u5148) \u5434\u677e\u4ead(\u80dc)',
+              en: 'Game 20: Dou Guozhu vs. Wu Songting \u2014 Black Wins',
+            },
+            finalFen: '2Ca5/4ak3/4c4/p1p1R4/4c1b2/9/P1P6/N8/4K4/2Br5 w - - 0 1',
           },
           {
             id: 'g:1a02378bb66d820016c10be1439483d4',
@@ -1190,14 +1302,6 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '3akabr1/9/4b4/p7p/5Rp2/2p6/P1P1r1P1P/4C4/4A4/R1B1KAB2 b - - 0 1',
           },
           {
-            id: 'g:c0f21ed0bb1f5cf364a1446d0c397918',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u4e94\u5c40 \u7aa6\u56fd\u67f1(\u5148\u80dc) \u9093\u6625\u6797',
-              en: 'Game 25: Dou Guozhu \u2014 Red Wins vs. Deng Chunlin',
-            },
-            finalFen: '6b2/3k5/1R1aba3/4C3p/2p3p2/9/P1P1P2cP/1N2B1n1B/4Ar3/3K1A3 b - - 0 1',
-          },
-          {
             id: 'g:050250a07b62d4ffe925c8f7af8a7b88',
             title: {
               zh: '\u7b2c\u4e8c\u5341\u56db\u5c40 \u6731\u9526\u5802(\u5148) \u5f20\u9526\u8363(\u80dc)',
@@ -1206,116 +1310,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'rnbakabr1/9/1c4nc1/p3p1p1p/2p6/9/P1P1P1P1P/1C2C1N2/9/RNBAKABR1 w - - 0 1',
           },
           {
-            id: 'g:510621cbb34faf84c6f4727140f8ea7a',
+            id: 'g:c0f21ed0bb1f5cf364a1446d0c397918',
             title: {
-              zh: '\u7b2c\u4e8c\u5341\u5c40 \u7aa6\u56fd\u67f1(\u5148) \u5434\u677e\u4ead(\u80dc)',
-              en: 'Game 20: Dou Guozhu vs. Wu Songting \u2014 Black Wins',
+              zh: '\u7b2c\u4e8c\u5341\u4e94\u5c40 \u7aa6\u56fd\u67f1(\u5148\u80dc) \u9093\u6625\u6797',
+              en: 'Game 25: Dou Guozhu \u2014 Red Wins vs. Deng Chunlin',
             },
-            finalFen: '2Ca5/4ak3/4c4/p1p1R4/4c1b2/9/P1P6/N8/4K4/2Br5 w - - 0 1',
-          },
-          {
-            id: 'g:df2a69077f9e3351e8864147977fedcb',
-            title: {
-              zh: '\u7b2c\u4e8c\u5c40 \u6797\u5955\u4ed9(\u5148\u80dc) \u6c88\u6587\u8367',
-              en: 'Game 2: Lin Yixian Defeats Shen Wenying',
-            },
-            finalFen: '2bak3r/1r2a4/1c4R1c/p3C1p1p/1np6/5NP2/P3P3P/4B4/9/RN1AKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:2b037a62efb1f1dc69a4d48a09c7013b',
-            title: {
-              zh: '\u7b2c\u4e94\u5c40 \u5f20\u9526\u8363(\u5148\u548c) \u5468\u7115\u6587',
-              en: 'Game 5: Zhang Jinrong vs. Zhou Huanwen \u2014 Draw',
-            },
-            finalFen: '2bk2r2/2N1a4/3abc3/p2R4p/2p6/4P1n2/P1P5P/N8/9/2BAKAB2 w - - 0 1',
-          },
-          {
-            id: 'g:756fd7c99ba4d7eaa8aac3148535978a',
-            title: {
-              zh: '\u7b2c\u516b\u5c40 \u4e01\u5fd7\u9e3f(\u4e8c\u5148) \u4e07\u542f\u6709(\u80dc)',
-              en: 'Game 8: Ding Zhihong (Two-Move Handicap) vs. Wan Qiyou \u2014 Black Wins',
-            },
-            finalFen: '2ba1k2C/4a4/n3c3b/p1pR2p2/9/P1P6/6P1P/4BrN2/4A4/3AK1B2 w - - 0 1',
-          },
-          {
-            id: 'g:9418f38851c646a0f26c1c1ad049bd62',
-            title: {
-              zh: '\u7b2c\u516d\u5c40 \u5f20\u9526\u8363(\u5148) \u5f20\u89c2\u4e91(\u80dc)',
-              en: 'Game 6: Zhang Jinrong vs. Zhang Guanyun',
-            },
-            finalFen: '4ka3/1c2a4/6r2/pr2p3R/2p6/8N/P3n3P/4B4/3R5/2BAKA3 w - - 0 1',
-          },
-          {
-            id: 'g:6659336021a3dea40ea008a4cdc18bde',
-            title: {
-              zh: '\u7b2c\u5341\u4e00\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u5468\u5fb7\u88d5',
-              en: 'Game 11: Zhang Jinrong vs. Zhou Deyu \u2014 Red Wins',
-            },
-            finalFen: '2bak1rC1/1r1Ra4/4N1n2/p5R1p/2p1p4/9/P1P2p2P/4B4/4A4/3AK3c b - - 0 1',
-          },
-          {
-            id: 'g:cf930c7a1d9594a0fd19330ade99cb15',
-            title: {
-              zh: '\u7b2c\u5341\u4e03\u5c40 \u7f57\u5929\u9633(\u5148\u80dc) \u5f20\u9526\u8363',
-              en: 'Game 17: Luo Tianyang vs. Zhang Jinrong \u2014 Red Wins',
-            },
-            finalFen: '4ka3/4a4/4b3n/p3R1p1p/2p3b2/1r4C1P/9/4B4/4A4/C2AK1B2 b - - 0 1',
-          },
-          {
-            id: 'g:f4391cb778dbec6975e09af3c91f9c2e',
-            title: {
-              zh: '\u7b2c\u5341\u4e5d\u5c40 \u5434\u677e\u4ead(\u5148\u548c) \u5f20\u9526\u8363',
-              en: 'Game 19: Wu Songting vs. Zhang Jinrong \u2014 Draw',
-            },
-            finalFen: '3akab2/N8/4b4/6p1p/2p6/6P2/2n1c3P/2C6/9/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:2332d14b3a8e0907370c7629e22718e6',
-            title: {
-              zh: '\u7b2c\u5341\u4e8c\u5c40 \u5f20\u9526\u8363(\u5148) \u5468\u5fb7\u88d5(\u80dc)',
-              en: 'Game 12: Zhang Jinrong vs. Zhou Deyu \u2014 Black Wins',
-            },
-            finalFen: '2ba5/4k4/4ba3/R7p/6n2/P5C2/1r6P/2p1B4/4A1p2/2B1KA3 w - - 0 1',
-          },
-          {
-            id: 'g:68a699d8e578e5b2831187477a8790e0',
-            title: {
-              zh: '\u7b2c\u5341\u4e94\u5c40 \u7aa6\u56fd\u67f1(\u5148\u80dc) \u7f57\u5929\u9633',
-              en: 'Game 15: Dou Guozhu vs. Luo Tianyang \u2014 Red Wins',
-            },
-            finalFen: '1rba5/2n1akN2/4b4/3n4p/4R4/5C3/3cP1p1P/2N1B4/9/2BAKA3 b - - 0 1',
-          },
-          {
-            id: 'g:e62422d57f1fe8f15a139578b7c6e405',
-            title: {
-              zh: '\u7b2c\u5341\u516b\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u7f57\u5929\u9633',
-              en: 'Game 18: Zhang Jinrong \u2014 Red Wins vs. Luo Tianyang',
-            },
-            finalFen: '4kN3/5R2C/2n2a3/p8/2p6/3r2p2/P1c5P/4B4/4A4/3AK1B2 b - - 0 1',
-          },
-          {
-            id: 'g:5a72ccadc499fe4402837740e331ed11',
-            title: {
-              zh: '\u7b2c\u5341\u516d\u5c40 \u7aa6\u56fd\u67f1(\u5148) \u9093\u6625\u6797(\u80dc)',
-              en: 'Game 16: Dou Guozhu vs. Deng Chunlin \u2014 Black Wins',
-            },
-            finalFen: '2bc1kbR1/1r2a4/5a3/p3p1NNp/6p2/2B6/P3P3P/9/3KA4/5Ac2 w - - 0 1',
-          },
-          {
-            id: 'g:341549ae8b54d7d388bdc2308f459ee7',
-            title: {
-              zh: '\u7b2c\u5341\u56db\u5c40 \u5468\u5fb7\u88d5(\u5148\u80dc) \u5f20\u9526\u8363',
-              en: 'Game 14: Zhou Deyu vs. Zhang Jinrong \u2014 Red Wins',
-            },
-            finalFen: 'r3ka1R1/4R4/3ccr3/2p1C3p/p8/2P6/P4pn1P/6N2/4A4/2B1KAB2 b - - 0 1',
-          },
-          {
-            id: 'g:492f337352c932e9b024b0fce48b7eeb',
-            title: {
-              zh: '\u7b2c\u56db\u5c40 \u5f20\u9526\u8363(\u5148) \u738b\u6d69\u7136(\u80dc)',
-              en: 'Game 4: Zhang Jinrong vs. Wang Haoran \u2014 Black Wins',
-            },
-            finalFen: '4kab2/4a4/4b4/p1p6/3R5/4P4/P1PNr4/5R3/3K5/3A1nr2 w - - 0 1',
+            finalFen: '6b2/3k5/1R1aba3/4C3p/2p3p2/9/P1P1P2cP/1N2B1n1B/4Ar3/3K1A3 b - - 0 1',
           },
         ],
       },
@@ -1334,12 +1334,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak1r2/4a4/2n1b4/p1p1p3p/4r4/4cc3/P1P1R2C1/N2N2p1B/3CA4/R2AK1B2 b - - 0 1',
           },
           {
-            id: 'g:bccab34c64d83a90f00b97918e4d149d',
+            id: 'g:945f4f23b917820aeb839c80d2f8187d',
             title: {
-              zh: '\u7b2c\u4e03\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u5468\u5fb7\u88d5',
-              en: 'Game 7: Zhang Jinrong \u2014 Red Wins vs. Zhou Deyu',
+              zh: '\u7b2c\u4e8c\u5c40 \u6768\u4e07\u6e90(\u5148) \u5f20\u9526\u8363(\u80dc)',
+              en: 'Game 2: Yang Wanyuan vs. Zhang Jinrong \u2014 Black Wins',
             },
-            finalFen: '2Ra1kr2/4R4/9/2pN4p/4P1p2/p1Pr5/4C1P1P/B1n2c3/4A4/4KAB2 b - - 0 1',
+            finalFen: '4kab2/4a4/n1c1b4/p1p1p1C1p/5r1n1/2P5P/Pc2P4/1C2B1N2/R2N5/3AKAB2 b - - 0 1',
           },
           {
             id: 'g:e52dba6241662100414f408b4f6b251c',
@@ -1350,12 +1350,140 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2b1kab2/4aR3/2n1c4/p1c5p/9/9/P1R5P/3C3r1/4A1r2/3A1K3 w - - 0 1',
           },
           {
+            id: 'g:c53467414163fa56b789a153e599881a',
+            title: {
+              zh: '\u7b2c\u56db\u5c40 \u6c88\u6587\u8367(\u5148) \u6797\u5955\u4ed9(\u80dc)',
+              en: 'Game 4: Shen Wenying vs. Lin Yixian \u2014 Black Wins',
+            },
+            finalFen: '2ba1k3/4a4/1c2b2c1/8p/p8/1CP1P1R2/Pr6P/N3B4/4K4/2BA5 w - - 0 1',
+          },
+          {
+            id: 'g:3848f1d9f94076aaa1756cc1ec33a140',
+            title: {
+              zh: '\u7b2c\u4e94\u5c40 \u6768\u4e07\u6e90(\u5148) \u738b\u6d69\u7136(\u80dc)',
+              en: 'Game 5: Yang Wanyuan vs. Wang Haoran \u2014 Red Wins',
+            },
+            finalFen: '1R1ckab2/4a4/2N1b3n/2p2Rr1p/p8/9/P3P3P/3AB3r/9/4KA3 w - - 0 1',
+          },
+          {
+            id: 'g:e53c07ed1050972f90619ab619c71292',
+            title: {
+              zh: '\u7b2c\u516d\u5c40 \u6c88\u6587\u8367(\u5148) \u738b\u6d69\u7136(\u80dc)',
+              en: 'Game 6: Shen Wenying \u2014 Red, Wang Haoran \u2014 Black Wins',
+            },
+            finalFen: '3aka3/9/9/4p4/8p/R8/4r4/9/4A4/4KA3 w - - 0 1',
+          },
+          {
+            id: 'g:bccab34c64d83a90f00b97918e4d149d',
+            title: {
+              zh: '\u7b2c\u4e03\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u5468\u5fb7\u88d5',
+              en: 'Game 7: Zhang Jinrong \u2014 Red Wins vs. Zhou Deyu',
+            },
+            finalFen: '2Ra1kr2/4R4/9/2pN4p/4P1p2/p1Pr5/4C1P1P/B1n2c3/4A4/4KAB2 b - - 0 1',
+          },
+          {
+            id: 'g:3f93e536f6ce8d66c60bdd183cfe3ac7',
+            title: {
+              zh: '\u7b2c\u516b\u5c40 \u5468\u7115\u6587(\u5148\u80dc) \u738b\u6d69\u7136',
+              en: 'Game 8: Zhou Huanwen vs. Wang Haoran \u2014 Red Wins',
+            },
+            finalFen: '4kabC1/4a4/9/p1N6/8p/2P1r4/P7n/9/4A4/3AKR3 b - - 0 1',
+          },
+          {
             id: 'g:e1ee862598a9a0f70867df9f320fc00a',
             title: {
               zh: '\u7b2c\u4e5d\u5c40 \u738b\u6d69\u7136(\u5148\u80dc) \u5468\u7115\u6587',
               en: 'Game 9: Wang Haoran vs. Zhou Huanwen \u2014 Red Wins',
             },
             finalFen: '2b1kaP2/3caR3/2nNb4/p4R2p/2p6/9/P1n5P/2r1B4/4A4/3AK1B2 b - - 0 1',
+          },
+          {
+            id: 'g:92e8161aca09b3c55d8ae28e84ad50b5',
+            title: {
+              zh: '\u7b2c\u5341\u5c40 \u5f20\u9526\u8363(\u5148) \u4e94\u6d69\u7136(\u80dc)',
+              en: 'Game 10: Zhang Jinrong vs. Wu Haoran',
+            },
+            finalFen: '4kab2/8c/4ba3/4c3p/9/N4p2P/9/B2A5/9/3AK1B2 w - - 0 1',
+          },
+          {
+            id: 'g:f8fb09f0500ade3f45f29fe8eca086a8',
+            title: {
+              zh: '\u7b2c\u5341\u4e00\u5c40 \u5f20\u9526\u8363(\u5148) \u4e07\u542f\u6709(\u80dc)',
+              en: 'Zhang Jinrong vs. Wan Qiyou \u2014 Red Wins',
+            },
+            finalFen: '2bak1b2/4a4/9/p3n3p/4c4/6B2/P7P/4B2C1/3KA4/5A3 w - - 0 1',
+          },
+          {
+            id: 'g:98e1b9be482edf17045be27e0f15dbb4',
+            title: {
+              zh: '\u7b2c\u5341\u4e8c\u5c40 \u5468\u7115\u6587(\u5148\u548c) \u738b\u6d69\u7136',
+              en: 'Game 12: Zhou Huanwen vs. Wang Haoran \u2014 Draw',
+            },
+            finalFen: '1r1akab2/6n2/2n6/p3p1N1p/2b6/6P2/P7P/3NB4/4A4/2BAK2R1 b - - 0 1',
+          },
+          {
+            id: 'g:9a4b502c3443d859435283e7b80a1888',
+            title: {
+              zh: '\u7b2c\u5341\u4e09\u5c40 \u738b\u6d69\u7136(\u5148\u548c) \u5468\u7115\u6587',
+              en: 'Game 13: Wang Haoran vs. Zhou Huanwen \u2014 Draw',
+            },
+            finalFen: '1rb1kab2/4a4/6r2/p7p/2p1p1p2/9/P1P3P1P/9/8R/R1BAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:beef1ead25a08359d81286e2fc4b1f79',
+            title: {
+              zh: '\u7b2c\u5341\u56db\u5c40 \u5468\u7115\u6587(\u5148\u548c) \u738b\u6d69\u7136',
+              en: 'Game 14: Zhou Huanwen vs. Wang Haoran \u2014 Draw',
+            },
+            finalFen: '2ba1k3/4a4/4b4/p3p3p/1n1P5/6Rc1/5r2P/N2C5/3KA4/2B2AB1c w - - 0 1',
+          },
+          {
+            id: 'g:31a48b40af1c0990c0c57b3c02644fec',
+            title: {
+              zh: '\u7b2c\u5341\u4e94\u5c40 \u738b\u6d69\u7136(\u5148\u548c) \u5468\u7115\u6587',
+              en: 'Game 15: Wang Haoran vs. Zhou Huanwen \u2014 Draw',
+            },
+            finalFen: '1Cbakab2/4c4/3n5/p7p/2p6/9/P1P2r2P/4B1N2/2cN5/1R1AKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:1b705691994d4a9e4daefe95eb54fd87',
+            title: {
+              zh: '\u7b2c\u5341\u516d\u5c40 \u5468\u7115\u6587(\u5148\u548c) \u738b\u6d69\u7136',
+              en: 'Game 16: Zhou Huanwen vs. Wang Haoran \u2014 Draw',
+            },
+            finalFen: '3nkab2/4a4/4b4/pc6p/2P3n2/4r1R2/P3N3P/1C2B1N2/4A4/2BAK4 w - - 0 1',
+          },
+          {
+            id: 'g:ed84c4da6cb19954635fcc226ef521be',
+            title: {
+              zh: '\u7b2c\u5341\u4e03\u5c40 \u6731\u9526\u5802(\u5148\u80dc) \u7aa6\u56fd\u67f1',
+              en: 'Game 17: Zhu Jintang vs. Dou Guozhu \u2014 Red Wins',
+            },
+            finalFen: '3a1kb2/1r2a1N2/4b3c/p2R4p/1np6/3rp1B2/6PnP/3A1C3/2C6/2RK1AB2 b - - 0 1',
+          },
+          {
+            id: 'g:b70f80ddc8411aad6dbd50e058f78c20',
+            title: {
+              zh: '\u7b2c\u5341\u516b\u5c40 \u5f20\u9526\u8363(\u5148) \u96f7\u6d77\u5c71(\u80dc)',
+              en: 'Game 18: Zhang Jinrong vs. Lei Haishan \u2014 Black Wins',
+            },
+            finalFen: '2b2C3/3k5/4ca3/8p/9/9/P3P1P1P/1C7/3rANr2/1R2KA3 w - - 0 1',
+          },
+          {
+            id: 'g:1f48d84158d979e6ff1d2771a4808349',
+            title: {
+              zh: '\u7b2c\u5341\u4e5d\u5c40 \u4e07\u542f\u6709(\u5148) \u5f20\u9526\u8363(\u80dc)',
+              en: 'Game 19: Wan Qiyou vs. Zhang Jinrong \u2014 Black Wins',
+            },
+            finalFen: 'r2akab2/5C3/2n1b1n2/p4R2p/4c4/2P3P2/P7P/3NB4/2r6/2BAKA1R1 w - - 0 1',
+          },
+          {
+            id: 'g:4a365405a0ab605572d5c05dcd700a9b',
+            title: {
+              zh: '\u7b2c\u4e8c\u5341\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u4e07\u542f\u6709',
+              en: 'Game 20: Zhang Jinrong vs. Wan Qiyou \u2014 Red Wins',
+            },
+            finalFen: 'rnbakab1r/9/1c4nc1/p1p1p3p/6p2/2P6/P3P1P1P/1CN4C1/R8/2BAKABNR b - - 0 1',
           },
           {
             id: 'g:09ffd1bc24dfd3f6feddc2a59a38a2a7',
@@ -1372,134 +1500,6 @@ export const ancientManuals: readonly AncientManual[] = [
               en: 'Game 22: Zhang Jinrong vs. Zhou Deyu \u2014 Red Wins',
             },
             finalFen: '2b3c2/3k5/3C1r3/p8/6b1p/c1p6/3R4P/4C3N/9/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:4a365405a0ab605572d5c05dcd700a9b',
-            title: {
-              zh: '\u7b2c\u4e8c\u5341\u5c40 \u5f20\u9526\u8363(\u5148\u80dc) \u4e07\u542f\u6709',
-              en: 'Game 20: Zhang Jinrong vs. Wan Qiyou \u2014 Red Wins',
-            },
-            finalFen: 'rnbakab1r/9/1c4nc1/p1p1p3p/6p2/2P6/P3P1P1P/1CN4C1/R8/2BAKABNR b - - 0 1',
-          },
-          {
-            id: 'g:945f4f23b917820aeb839c80d2f8187d',
-            title: {
-              zh: '\u7b2c\u4e8c\u5c40 \u6768\u4e07\u6e90(\u5148) \u5f20\u9526\u8363(\u80dc)',
-              en: 'Game 2: Yang Wanyuan vs. Zhang Jinrong \u2014 Black Wins',
-            },
-            finalFen: '4kab2/4a4/n1c1b4/p1p1p1C1p/5r1n1/2P5P/Pc2P4/1C2B1N2/R2N5/3AKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:3848f1d9f94076aaa1756cc1ec33a140',
-            title: {
-              zh: '\u7b2c\u4e94\u5c40 \u6768\u4e07\u6e90(\u5148) \u738b\u6d69\u7136(\u80dc)',
-              en: 'Game 5: Yang Wanyuan vs. Wang Haoran \u2014 Red Wins',
-            },
-            finalFen: '1R1ckab2/4a4/2N1b3n/2p2Rr1p/p8/9/P3P3P/3AB3r/9/4KA3 w - - 0 1',
-          },
-          {
-            id: 'g:3f93e536f6ce8d66c60bdd183cfe3ac7',
-            title: {
-              zh: '\u7b2c\u516b\u5c40 \u5468\u7115\u6587(\u5148\u80dc) \u738b\u6d69\u7136',
-              en: 'Game 8: Zhou Huanwen vs. Wang Haoran \u2014 Red Wins',
-            },
-            finalFen: '4kabC1/4a4/9/p1N6/8p/2P1r4/P7n/9/4A4/3AKR3 b - - 0 1',
-          },
-          {
-            id: 'g:e53c07ed1050972f90619ab619c71292',
-            title: {
-              zh: '\u7b2c\u516d\u5c40 \u6c88\u6587\u8367(\u5148) \u738b\u6d69\u7136(\u80dc)',
-              en: 'Game 6: Shen Wenying \u2014 Red, Wang Haoran \u2014 Black Wins',
-            },
-            finalFen: '3aka3/9/9/4p4/8p/R8/4r4/9/4A4/4KA3 w - - 0 1',
-          },
-          {
-            id: 'g:f8fb09f0500ade3f45f29fe8eca086a8',
-            title: {
-              zh: '\u7b2c\u5341\u4e00\u5c40 \u5f20\u9526\u8363(\u5148) \u4e07\u542f\u6709(\u80dc)',
-              en: 'Zhang Jinrong vs. Wan Qiyou \u2014 Red Wins',
-            },
-            finalFen: '2bak1b2/4a4/9/p3n3p/4c4/6B2/P7P/4B2C1/3KA4/5A3 w - - 0 1',
-          },
-          {
-            id: 'g:ed84c4da6cb19954635fcc226ef521be',
-            title: {
-              zh: '\u7b2c\u5341\u4e03\u5c40 \u6731\u9526\u5802(\u5148\u80dc) \u7aa6\u56fd\u67f1',
-              en: 'Game 17: Zhu Jintang vs. Dou Guozhu \u2014 Red Wins',
-            },
-            finalFen: '3a1kb2/1r2a1N2/4b3c/p2R4p/1np6/3rp1B2/6PnP/3A1C3/2C6/2RK1AB2 b - - 0 1',
-          },
-          {
-            id: 'g:9a4b502c3443d859435283e7b80a1888',
-            title: {
-              zh: '\u7b2c\u5341\u4e09\u5c40 \u738b\u6d69\u7136(\u5148\u548c) \u5468\u7115\u6587',
-              en: 'Game 13: Wang Haoran vs. Zhou Huanwen \u2014 Draw',
-            },
-            finalFen: '1rb1kab2/4a4/6r2/p7p/2p1p1p2/9/P1P3P1P/9/8R/R1BAKAB2 w - - 0 1',
-          },
-          {
-            id: 'g:1f48d84158d979e6ff1d2771a4808349',
-            title: {
-              zh: '\u7b2c\u5341\u4e5d\u5c40 \u4e07\u542f\u6709(\u5148) \u5f20\u9526\u8363(\u80dc)',
-              en: 'Game 19: Wan Qiyou vs. Zhang Jinrong \u2014 Black Wins',
-            },
-            finalFen: 'r2akab2/5C3/2n1b1n2/p4R2p/4c4/2P3P2/P7P/3NB4/2r6/2BAKA1R1 w - - 0 1',
-          },
-          {
-            id: 'g:98e1b9be482edf17045be27e0f15dbb4',
-            title: {
-              zh: '\u7b2c\u5341\u4e8c\u5c40 \u5468\u7115\u6587(\u5148\u548c) \u738b\u6d69\u7136',
-              en: 'Game 12: Zhou Huanwen vs. Wang Haoran \u2014 Draw',
-            },
-            finalFen: '1r1akab2/6n2/2n6/p3p1N1p/2b6/6P2/P7P/3NB4/4A4/2BAK2R1 b - - 0 1',
-          },
-          {
-            id: 'g:31a48b40af1c0990c0c57b3c02644fec',
-            title: {
-              zh: '\u7b2c\u5341\u4e94\u5c40 \u738b\u6d69\u7136(\u5148\u548c) \u5468\u7115\u6587',
-              en: 'Game 15: Wang Haoran vs. Zhou Huanwen \u2014 Draw',
-            },
-            finalFen: '1Cbakab2/4c4/3n5/p7p/2p6/9/P1P2r2P/4B1N2/2cN5/1R1AKAB2 w - - 0 1',
-          },
-          {
-            id: 'g:b70f80ddc8411aad6dbd50e058f78c20',
-            title: {
-              zh: '\u7b2c\u5341\u516b\u5c40 \u5f20\u9526\u8363(\u5148) \u96f7\u6d77\u5c71(\u80dc)',
-              en: 'Game 18: Zhang Jinrong vs. Lei Haishan \u2014 Black Wins',
-            },
-            finalFen: '2b2C3/3k5/4ca3/8p/9/9/P3P1P1P/1C7/3rANr2/1R2KA3 w - - 0 1',
-          },
-          {
-            id: 'g:1b705691994d4a9e4daefe95eb54fd87',
-            title: {
-              zh: '\u7b2c\u5341\u516d\u5c40 \u5468\u7115\u6587(\u5148\u548c) \u738b\u6d69\u7136',
-              en: 'Game 16: Zhou Huanwen vs. Wang Haoran \u2014 Draw',
-            },
-            finalFen: '3nkab2/4a4/4b4/pc6p/2P3n2/4r1R2/P3N3P/1C2B1N2/4A4/2BAK4 w - - 0 1',
-          },
-          {
-            id: 'g:beef1ead25a08359d81286e2fc4b1f79',
-            title: {
-              zh: '\u7b2c\u5341\u56db\u5c40 \u5468\u7115\u6587(\u5148\u548c) \u738b\u6d69\u7136',
-              en: 'Game 14: Zhou Huanwen vs. Wang Haoran \u2014 Draw',
-            },
-            finalFen: '2ba1k3/4a4/4b4/p3p3p/1n1P5/6Rc1/5r2P/N2C5/3KA4/2B2AB1c w - - 0 1',
-          },
-          {
-            id: 'g:92e8161aca09b3c55d8ae28e84ad50b5',
-            title: {
-              zh: '\u7b2c\u5341\u5c40 \u5f20\u9526\u8363(\u5148) \u4e94\u6d69\u7136(\u80dc)',
-              en: 'Game 10: Zhang Jinrong vs. Wu Haoran',
-            },
-            finalFen: '4kab2/8c/4ba3/4c3p/9/N4p2P/9/B2A5/9/3AK1B2 w - - 0 1',
-          },
-          {
-            id: 'g:c53467414163fa56b789a153e599881a',
-            title: {
-              zh: '\u7b2c\u56db\u5c40 \u6c88\u6587\u8367(\u5148) \u6797\u5955\u4ed9(\u80dc)',
-              en: 'Game 4: Shen Wenying vs. Lin Yixian \u2014 Black Wins',
-            },
-            finalFen: '2ba1k3/4a4/1c2b2c1/8p/p8/1CP1P1R2/Pr6P/N3B4/4K4/2BA5 w - - 0 1',
           },
         ],
       },
@@ -1567,12 +1567,12 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:30cdd0bfc5f09499f608edc705b5ebd9',
+            id: 'g:ddc13b49d24fc90937894707e679e4cf',
             title: {
-              zh: '\u8ba9\u5148\u5c4f\u98ce\u9a6c\u7834\u58eb\u89d2\u70ae\u5939\u9a6c\u70ae\u5c40 \u5c40\u4e09',
-              en: 'Handicap Screen Horse Defense Breaks the Advisor\u2019s Corner Cannon with Horse and Cannon, Game 3',
+              zh: '\u8ba9\u5148\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u76f4\u8f66\u5c40\u3000\u5c40\u4e00',
+              en: 'Handicap Screen Horse Defense Breaks the Filed Chariot Opening, Game 1',
             },
-            finalFen: '3akab2/6R2/4b4/p3p3p/2p6/9/P3P1P1P/N1c2A3/c2K2r2/1r3A2C w - - 0 1',
+            finalFen: '3akab2/9/2C1b4/p3p3p/1R7/2Pn2B2/P3P3P/N6r1/4K1c2/2BA4c w - - 0 1',
           },
           {
             id: 'g:0c54b08612428b8693c2a906e5f5f26d',
@@ -1583,20 +1583,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1r1ak4/4a4/2C1b4/p3p3p/9/2P1P4/P3c1N1P/4B3B/4A4/R2AKrpR1 w - - 0 1',
           },
           {
+            id: 'g:30cdd0bfc5f09499f608edc705b5ebd9',
+            title: {
+              zh: '\u8ba9\u5148\u5c4f\u98ce\u9a6c\u7834\u58eb\u89d2\u70ae\u5939\u9a6c\u70ae\u5c40 \u5c40\u4e09',
+              en: 'Handicap Screen Horse Defense Breaks the Advisor\u2019s Corner Cannon with Horse and Cannon, Game 3',
+            },
+            finalFen: '3akab2/6R2/4b4/p3p3p/2p6/9/P3P1P1P/N1c2A3/c2K2r2/1r3A2C w - - 0 1',
+          },
+          {
             id: 'g:aff9f3651273ebffd6c58ee8084c6729',
             title: {
               zh: '\u8ba9\u5148\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u70ae\u5939\u9a6c\u5c40\u3000\u5c40\u56db',
               en: 'Letting Red Take the First Move: Screen Horse Defense Breaks the Central Cannon with Flanking Horses, Game Four',
             },
             finalFen: '3k1a3/4a4/2R6/p7p/6p2/2B3P2/P3c3P/4n4/5K2N/5rB2 w - - 0 1',
-          },
-          {
-            id: 'g:ddc13b49d24fc90937894707e679e4cf',
-            title: {
-              zh: '\u8ba9\u5148\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u76f4\u8f66\u5c40\u3000\u5c40\u4e00',
-              en: 'Handicap Screen Horse Defense Breaks the Filed Chariot Opening, Game 1',
-            },
-            finalFen: '3akab2/9/2C1b4/p3p3p/1R7/2Pn2B2/P3P3P/N6r1/4K1c2/2BA4c w - - 0 1',
           },
         ],
       },
@@ -1624,20 +1624,20 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bakab2/4n4/9/p3p3p/5P3/9/P1P1P3P/2C1B1N2/1C2Ar1c1/RN1AK3c w - - 0 1',
           },
           {
-            id: 'g:768a712abefb928d5a6d21a871fe5928',
-            title: {
-              zh: '\u7b2c\u4e09\u5c40\uff1a\u7834\u5f53\u5934\u70ae\u53ca\u8fc7\u6cb3\u8f66\u53bb\u5352\u540e\u9000\u4e8c\u7740\u6cd5',
-              en: 'Game 3: Break the Central Cannon and the River-Crossing Chariot, Then Retreat the Pawn in Two Moves',
-            },
-            finalFen: '2bakab2/r5c2/6c2/p3p3p/2p6/5R3/P1P1P3P/1C1CB4/4An1r1/RN1AKNB2 w - - 0 1',
-          },
-          {
             id: 'g:e3abb76f42e06820231890a3f2c762b2',
             title: {
               zh: '\u7b2c\u4e8c\u5c40\uff1a\u7834\u5f53\u5934\u70ae\u53ca\u8fc7\u6cb3\u8f66\u53bb\u5352\u540e\u5e73\u4e8c\u7740\u6cd5',
               en: 'Game 2: Break the Central Cannon and, After the River Crossing Chariot Captures the Pawn, Play the Second-Move Line',
             },
             finalFen: 'r2akabr1/2c6/1c2b1n2/p3p2Rp/3n5/2P3P2/P3P3P/3CC1N2/9/RNBAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:768a712abefb928d5a6d21a871fe5928',
+            title: {
+              zh: '\u7b2c\u4e09\u5c40\uff1a\u7834\u5f53\u5934\u70ae\u53ca\u8fc7\u6cb3\u8f66\u53bb\u5352\u540e\u9000\u4e8c\u7740\u6cd5',
+              en: 'Game 3: Break the Central Cannon and the River-Crossing Chariot, Then Retreat the Pawn in Two Moves',
+            },
+            finalFen: '2bakab2/r5c2/6c2/p3p3p/2p6/5R3/P1P1P3P/1C1CB4/4An1r1/RN1AKNB2 w - - 0 1',
           },
           {
             id: 'g:e9700b73109f1c0570439b4198f4d9d2',
@@ -2605,30 +2605,6 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:af7113e4b4a2064af4da96a2f1866214',
-            title: {
-              zh: '\u7b2c10\u5c40\u8ba9\u5148\u5217\u70ae\u5bf9\u653b\u53cc\u76f4\u8f66',
-              en: 'Game 10: Handicap Opposite Direction Cannons, Counterattack with Double Filed Chariots',
-            },
-            finalFen: '3ak1b2/4a4/b3c4/p3R4/2p5p/P8/2P1P4/3C1A3/7r1/2BAK3c w - - 0 1',
-          },
-          {
-            id: 'g:c6c96d78694824d8e25e18fb5c2a2f90',
-            title: {
-              zh: '\u7b2c11\u5c40\u5f97\u5148\u9876\u5934\u5352\u5bf9\u653b\u4e00\u5175\u62a2\u4e09\u5148',
-              en: 'Game 11: Gain the Initiative with a Front Pawn, Counterattack with One Pawn, Seize Three Tempi',
-            },
-            finalFen: '1C1N1kb2/3P5/c3ban2/p4Rp1p/4P2r1/9/P5P1P/4B2C1/9/3AKABc1 b - - 0 1',
-          },
-          {
-            id: 'g:b543f06c0fbaf932173d89edb98b228c',
-            title: {
-              zh: '\u7b2c12\u5c40\u8ba9\u5148\u5c4f\u98ce\u9a6c\u5bf9\u653b\u7a7f\u5bab\u9a6c',
-              en: 'Game 12: Red to Move First; Screen Horse Defense Faces Off Against Cross-Palace Horse',
-            },
-            finalFen: '3akab2/9/4b1n2/p5p1p/2P6/4R1P2/P6r1/C2AB2C1/6cr1/RNBA1K2c w - - 0 1',
-          },
-          {
             id: 'g:22c996fc2a6e67accd454b26b9af1cd5',
             title: {
               zh: '\u7b2c1\u5c40\u8ba9\u5148\u5c4f\u98ce\u9a6c\u5bf9\u653b\u5f53\u95e8\u70ae',
@@ -2700,6 +2676,30 @@ export const ancientManuals: readonly AncientManual[] = [
             },
             finalFen: '4kab2/5R3/1rNa4n/p5p2/2p4rp/9/P3C1c1P/2N1C4/9/2BAKAB2 b - - 0 1',
           },
+          {
+            id: 'g:af7113e4b4a2064af4da96a2f1866214',
+            title: {
+              zh: '\u7b2c10\u5c40\u8ba9\u5148\u5217\u70ae\u5bf9\u653b\u53cc\u76f4\u8f66',
+              en: 'Game 10: Handicap Opposite Direction Cannons, Counterattack with Double Filed Chariots',
+            },
+            finalFen: '3ak1b2/4a4/b3c4/p3R4/2p5p/P8/2P1P4/3C1A3/7r1/2BAK3c w - - 0 1',
+          },
+          {
+            id: 'g:c6c96d78694824d8e25e18fb5c2a2f90',
+            title: {
+              zh: '\u7b2c11\u5c40\u5f97\u5148\u9876\u5934\u5352\u5bf9\u653b\u4e00\u5175\u62a2\u4e09\u5148',
+              en: 'Game 11: Gain the Initiative with a Front Pawn, Counterattack with One Pawn, Seize Three Tempi',
+            },
+            finalFen: '1C1N1kb2/3P5/c3ban2/p4Rp1p/4P2r1/9/P5P1P/4B2C1/9/3AKABc1 b - - 0 1',
+          },
+          {
+            id: 'g:b543f06c0fbaf932173d89edb98b228c',
+            title: {
+              zh: '\u7b2c12\u5c40\u8ba9\u5148\u5c4f\u98ce\u9a6c\u5bf9\u653b\u7a7f\u5bab\u9a6c',
+              en: 'Game 12: Red to Move First; Screen Horse Defense Faces Off Against Cross-Palace Horse',
+            },
+            finalFen: '3akab2/9/4b1n2/p5p1p/2P6/4R1P2/P6r1/C2AB2C1/6cr1/RNBA1K2c w - - 0 1',
+          },
         ],
       },
     ],
@@ -2718,100 +2718,12 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:da7f879d0a5911049d3c89f51397aa02',
+            id: 'g:4631ee0f359014152b7aa8bb14e2ac4c',
             title: {
-              zh: '\u5217\u70ae\u7834\u655b\u70ae018',
-              en: 'Opposite Direction Cannons Break the Constricted Cannon 018',
+              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u76f4\u8f66\u5f03\u9a6c001',
+              en: 'Same Direction Cannons, Ranked Chariot Breaks Filed Chariot, Sacrificing the Horse 001',
             },
-            finalFen: '6b1r/2R1Ckc2/4R3n/p1p3p1p/9/2P6/P3P1P1P/3r2N2/9/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:9082dfe595e339bfb1fa9e3a510b0327',
-            title: {
-              zh: '\u5217\u70ae\u7834\u8865\u58eb\u89d2\u70ae019',
-              en: 'Opposite Direction Cannons Break Supplemental Palcorner Cannon 019',
-            },
-            finalFen: '1R1akab1r/2CR5/2n1cc2n/p1p1p3p/6p2/2P6/P3P1P1P/2r1C1N2/9/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:a7e1d1e0cc1ac41aa0e308254ed82e25',
-            title: {
-              zh: '\u53f3\u70ae\u6a2a\u8f66\u7834\u7f20\u89d2\u9a6c\u8c61\u5c40015',
-              en: 'Right Cannon, Ranked Chariot Breaks Entwined Horse-Elephant Formation 015',
-            },
-            finalFen: 'r3kCbr1/4aR3/1c2b2cn/p1p1C1p1p/6n2/9/P1P1P1P1P/6N2/9/RNBAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:edf4f47b66a5df2095544aef862f5393',
-            title: {
-              zh: '\u53f3\u70ae\u6a2a\u8f66\u7834\u8c61\u5c40014',
-              en: 'Right Cannon, Ranked Chariot Breaks the Elephant Formation 014',
-            },
-            finalFen: '1Ccrkab1r/4a4/4b3n/p3C1p1p/9/9/P1P1P1P1P/3R5/6c2/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:d970dcafd370f70a8ea1bfdb96cf361e',
-            title: {
-              zh: '\u53f3\u70ae\u76f4\u8f66\u7834\u53f3\u5355\u63d0\u9a6c\u58eb\u8c61\u5c40013',
-              en: 'Right Cannon, Filed Chariot, Breaks the Right Single Horse Defense and Advisor-Elephant Line 013',
-            },
-            finalFen: 'C1bn1Rb1r/5k3/4N3n/2p3p1p/9/9/2Pr2P1P/2c1C4/9/c1BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:1e610c3a8489d1623881ccb35f2188b1',
-            title: {
-              zh: '\u53f3\u70ae\u76f4\u8f66\u7834\u5de6\u5355\u63d0\u9a6c\u58eb\u8c61\u5c40012',
-              en: 'Right Cannon, Filed Chariot Breaks Left Single Horse Defense and Elephant Formation 012',
-            },
-            finalFen: 'r1bak2r1/4a1c2/nc2b1N2/p1p3R1p/4p1p2/9/P1P3P1P/1C2C1N2/9/R1BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:02aa571b9eba76d68dec8157e1c88c95',
-            title: {
-              zh: '\u5927\u5217\u624b\u70ae\u5c40016',
-              en: 'Opposite Direction Cannons 016',
-            },
-            finalFen: '1Cb2Rb2/5k3/2c1c4/p3C1p2/2p2r1np/P8/2P1P1P1P/6N2/9/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:5177b442e15008cd7875d609b35bf07f',
-            title: {
-              zh: '\u5c0f\u5217\u624b\u7834\u5927\u5217\u624b\u70ae\u5c40017',
-              en: 'Small Opposite Direction Cannons Break Large Opposite Direction Cannons, 017',
-            },
-            finalFen: '2N2ab2/9/3Rk4/p7p/6r2/9/P1P1P3P/9/4A4/1NBAK2c1 b - - 0 1',
-          },
-          {
-            id: 'g:3a83c5f353441155fccd1de98ddfb855',
-            title: {
-              zh: '\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u70ae020',
-              en: 'Screen Horse Defense Breaks the Central Cannon 020',
-            },
-            finalFen: 'r1b2k3/4R4/n1c1c3b/p2R5/2p1p1p2/6P2/P1P1P3P/2N1B1r2/4A4/4KAB2 b - - 0 1',
-          },
-          {
-            id: 'g:a87a51b5d3199d07552706106529671d',
-            title: {
-              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u5148\u8865\u58eb\u89d2\u70ae007',
-              en: 'Same Direction Cannons, Ranked Chariot Breaks the Advanced Rear-Backing Palcorner Cannon 007',
-            },
-            finalFen: '2bak1br1/4a4/2ncc1n2/p1N1p3p/5rp2/P2R5/2P1P1P1P/2C1C1N2/9/1RBAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:2004d08db14d1de9d031532ae13a0c70',
-            title: {
-              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u5939\u9a6c\u70ae009',
-              en: 'Same Direction Cannons, Ranked Chariot, Break Horse-Mounted Cannon 009',
-            },
-            finalFen: 'r1bakabr1/9/1c2c1n2/pCR3p1p/4p1n2/6P2/P1P1P3P/4C1N2/9/RNBAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:951bee2b5adee84aff00b015b21fffd1',
-            title: {
-              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u76f4\u8f66\u4e0d\u98df\u5f03\u9a6c003',
-              en: 'Same Direction Cannons, Ranked Chariot Breaks Filed Chariot Without Capturing, Sacrificing the Horse 003',
-            },
-            finalFen: '1CC1k1b2/3ca4/b2a2n2/p3p1p1p/2p6/9/P1P1c3P/4K4/8r/1NBA1AB2 b - - 0 1',
+            finalFen: 'r1bak1bn1/9/n3CR3/p1p1C1p1p/9/9/P1P1P1PrP/6N2/9/1cBAKAB2 b - - 0 1',
           },
           {
             id: 'g:7ee871cad8d4130a7fbe10c7ee9e4977',
@@ -2822,12 +2734,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bak2r1/3Ra4/2N3R2/2p3p1p/9/6P2/8P/4n4/4K4/1cBA1A3 b - - 0 1',
           },
           {
-            id: 'g:4631ee0f359014152b7aa8bb14e2ac4c',
+            id: 'g:951bee2b5adee84aff00b015b21fffd1',
             title: {
-              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u76f4\u8f66\u5f03\u9a6c001',
-              en: 'Same Direction Cannons, Ranked Chariot Breaks Filed Chariot, Sacrificing the Horse 001',
+              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u76f4\u8f66\u4e0d\u98df\u5f03\u9a6c003',
+              en: 'Same Direction Cannons, Ranked Chariot Breaks Filed Chariot Without Capturing, Sacrificing the Horse 003',
             },
-            finalFen: 'r1bak1bn1/9/n3CR3/p1p1C1p1p/9/9/P1P1P1PrP/6N2/9/1cBAKAB2 b - - 0 1',
+            finalFen: '1CC1k1b2/3ca4/b2a2n2/p3p1p1p/2p6/9/P1P1c3P/4K4/8r/1NBA1AB2 b - - 0 1',
           },
           {
             id: 'g:1867a71ff5fcffee088888fc3ccde431',
@@ -2854,6 +2766,30 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1rbk2b2/1C2a1N2/n3c1n2/p1p1p1p1p/3R5/P8/2P1P1r1P/3C2N2/9/2BAKAB2 b - - 0 1',
           },
           {
+            id: 'g:a87a51b5d3199d07552706106529671d',
+            title: {
+              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u5148\u8865\u58eb\u89d2\u70ae007',
+              en: 'Same Direction Cannons, Ranked Chariot Breaks the Advanced Rear-Backing Palcorner Cannon 007',
+            },
+            finalFen: '2bak1br1/4a4/2ncc1n2/p1N1p3p/5rp2/P2R5/2P1P1P1P/2C1C1N2/9/1RBAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:4842950f4b24d5922b4edab08ee1521c',
+            title: {
+              zh: '\u987a\u70ae\u7a9d\u5fc3\u6a2a\u8f66\u7834\u58eb\u89d2\u70ae008',
+              en: 'Same Direction Cannons, Heart-Filed Ranked Chariot Breaks Palcorner Cannon 008',
+            },
+            finalFen: '2bckabr1/9/2naC4/p1p1C1p1p/9/9/P1r1N1P1P/6N2/9/R1BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:2004d08db14d1de9d031532ae13a0c70',
+            title: {
+              zh: '\u987a\u70ae\u6a2a\u8f66\u7834\u5939\u9a6c\u70ae009',
+              en: 'Same Direction Cannons, Ranked Chariot, Break Horse-Mounted Cannon 009',
+            },
+            finalFen: 'r1bakabr1/9/1c2c1n2/pCR3p1p/4p1n2/6P2/P1P1P3P/4C1N2/9/RNBAKAB2 b - - 0 1',
+          },
+          {
             id: 'g:2d5c71b7dbc81908feaaf51f44094d80',
             title: {
               zh: '\u987a\u70ae\u76f4\u8f66\u5de6\u70ae\u5de1\u6cb3\u7834\u6a2a\u8f66010',
@@ -2870,12 +2806,76 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1ba1kC2/4a1RCn/n1c1c4/p1p1p3p/9/9/P1P1P1P1P/2N6/3rN4/R1BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:4842950f4b24d5922b4edab08ee1521c',
+            id: 'g:1e610c3a8489d1623881ccb35f2188b1',
             title: {
-              zh: '\u987a\u70ae\u7a9d\u5fc3\u6a2a\u8f66\u7834\u58eb\u89d2\u70ae008',
-              en: 'Same Direction Cannons, Heart-Filed Ranked Chariot Breaks Palcorner Cannon 008',
+              zh: '\u53f3\u70ae\u76f4\u8f66\u7834\u5de6\u5355\u63d0\u9a6c\u58eb\u8c61\u5c40012',
+              en: 'Right Cannon, Filed Chariot Breaks Left Single Horse Defense and Elephant Formation 012',
             },
-            finalFen: '2bckabr1/9/2naC4/p1p1C1p1p/9/9/P1r1N1P1P/6N2/9/R1BAKAB2 b - - 0 1',
+            finalFen: 'r1bak2r1/4a1c2/nc2b1N2/p1p3R1p/4p1p2/9/P1P3P1P/1C2C1N2/9/R1BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:d970dcafd370f70a8ea1bfdb96cf361e',
+            title: {
+              zh: '\u53f3\u70ae\u76f4\u8f66\u7834\u53f3\u5355\u63d0\u9a6c\u58eb\u8c61\u5c40013',
+              en: 'Right Cannon, Filed Chariot, Breaks the Right Single Horse Defense and Advisor-Elephant Line 013',
+            },
+            finalFen: 'C1bn1Rb1r/5k3/4N3n/2p3p1p/9/9/2Pr2P1P/2c1C4/9/c1BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:edf4f47b66a5df2095544aef862f5393',
+            title: {
+              zh: '\u53f3\u70ae\u6a2a\u8f66\u7834\u8c61\u5c40014',
+              en: 'Right Cannon, Ranked Chariot Breaks the Elephant Formation 014',
+            },
+            finalFen: '1Ccrkab1r/4a4/4b3n/p3C1p1p/9/9/P1P1P1P1P/3R5/6c2/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:a7e1d1e0cc1ac41aa0e308254ed82e25',
+            title: {
+              zh: '\u53f3\u70ae\u6a2a\u8f66\u7834\u7f20\u89d2\u9a6c\u8c61\u5c40015',
+              en: 'Right Cannon, Ranked Chariot Breaks Entwined Horse-Elephant Formation 015',
+            },
+            finalFen: 'r3kCbr1/4aR3/1c2b2cn/p1p1C1p1p/6n2/9/P1P1P1P1P/6N2/9/RNBAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:02aa571b9eba76d68dec8157e1c88c95',
+            title: {
+              zh: '\u5927\u5217\u624b\u70ae\u5c40016',
+              en: 'Opposite Direction Cannons 016',
+            },
+            finalFen: '1Cb2Rb2/5k3/2c1c4/p3C1p2/2p2r1np/P8/2P1P1P1P/6N2/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:5177b442e15008cd7875d609b35bf07f',
+            title: {
+              zh: '\u5c0f\u5217\u624b\u7834\u5927\u5217\u624b\u70ae\u5c40017',
+              en: 'Small Opposite Direction Cannons Break Large Opposite Direction Cannons, 017',
+            },
+            finalFen: '2N2ab2/9/3Rk4/p7p/6r2/9/P1P1P3P/9/4A4/1NBAK2c1 b - - 0 1',
+          },
+          {
+            id: 'g:da7f879d0a5911049d3c89f51397aa02',
+            title: {
+              zh: '\u5217\u70ae\u7834\u655b\u70ae018',
+              en: 'Opposite Direction Cannons Break the Constricted Cannon 018',
+            },
+            finalFen: '6b1r/2R1Ckc2/4R3n/p1p3p1p/9/2P6/P3P1P1P/3r2N2/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:9082dfe595e339bfb1fa9e3a510b0327',
+            title: {
+              zh: '\u5217\u70ae\u7834\u8865\u58eb\u89d2\u70ae019',
+              en: 'Opposite Direction Cannons Break Supplemental Palcorner Cannon 019',
+            },
+            finalFen: '1R1akab1r/2CR5/2n1cc2n/p1p1p3p/6p2/2P6/P3P1P1P/2r1C1N2/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:3a83c5f353441155fccd1de98ddfb855',
+            title: {
+              zh: '\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u70ae020',
+              en: 'Screen Horse Defense Breaks the Central Cannon 020',
+            },
+            finalFen: 'r1b2k3/4R4/n1c1c3b/p2R5/2p1p1p2/6P2/P1P1P3P/2N1B1r2/4A4/4KAB2 b - - 0 1',
           },
         ],
       },
@@ -2886,28 +2886,12 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:005ace900735250903bf67011568095f',
+            id: 'g:342bb644d02e1f7129e318cdd937a023',
             title: {
-              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u53f3\u5355\u63d0\u9a6c003',
-              en: 'Handicap Double Horses - Riverbank Cannon Breaks the Right Single Horse Defense 003',
+              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u5f53\u5934\u70ae\u53d6\u5175001',
+              en: 'Let Two Horses - Riverbank Cannon Breaks the Central Cannon and Wins a Pawn 001',
             },
-            finalFen: '2bak3r/r3aR3/c1c1b4/p3C1p1p/2p6/9/P1P1P1P1P/9/9/1RBAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:50ca7e66e1b057ab9f536f068c601cda',
-            title: {
-              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u5c4f\u98ce\u9a6c007',
-              en: 'Handicap Two Horses - Riverbank Cannon Breaking the Screen Horse 007',
-            },
-            finalFen: 'r1b1kaC2/4a4/1cn5c/p1p1p3p/9/9/P1P1P1P1P/9/9/R1BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:7d3a7c3eb6a8c4fe89db960e2a71e031',
-            title: {
-              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u5de6\u5355\u63d0\u9a6cJ004',
-              en: 'Two-Horse Handicap: River-Patrol Cannon Defeats Left Single Horse Defense J004',
-            },
-            finalFen: 'r1b1ka1cr/4a3n/nc2b4/p1p3p1C/9/8C/P1P1P1P1P/9/9/R1BAKABR1 b - - 0 1',
+            finalFen: '1R4C2/4k2C1/3rc1n1r/p1p1p1p1p/9/9/P1P1c1P1P/9/9/2BAKAB1R b - - 0 1',
           },
           {
             id: 'g:1a1c8901cd1a26ca5eadc43f24e9e350',
@@ -2918,12 +2902,28 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '3ak2r1/4a4/ncR1c1n1b/p3p1p1p/9/9/P2pP1P1P/1C7/9/R1BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:342bb644d02e1f7129e318cdd937a023',
+            id: 'g:005ace900735250903bf67011568095f',
             title: {
-              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u5f53\u5934\u70ae\u53d6\u5175001',
-              en: 'Let Two Horses - Riverbank Cannon Breaks the Central Cannon and Wins a Pawn 001',
+              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u53f3\u5355\u63d0\u9a6c003',
+              en: 'Handicap Double Horses - Riverbank Cannon Breaks the Right Single Horse Defense 003',
             },
-            finalFen: '1R4C2/4k2C1/3rc1n1r/p1p1p1p1p/9/9/P1P1c1P1P/9/9/2BAKAB1R b - - 0 1',
+            finalFen: '2bak3r/r3aR3/c1c1b4/p3C1p1p/2p6/9/P1P1P1P1P/9/9/1RBAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:7d3a7c3eb6a8c4fe89db960e2a71e031',
+            title: {
+              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u5de6\u5355\u63d0\u9a6cJ004',
+              en: 'Two-Horse Handicap: River-Patrol Cannon Defeats Left Single Horse Defense J004',
+            },
+            finalFen: 'r1b1ka1cr/4a3n/nc2b4/p1p3p1C/9/8C/P1P1P1P1P/9/9/R1BAKABR1 b - - 0 1',
+          },
+          {
+            id: 'g:f6f1e62941817dfdd9152f66efdb55b9',
+            title: {
+              zh: '\u8ba9\u53cc\u9a6c-\u7834\u6597\u5de1\u6cb3\u70ae005',
+              en: 'Let Two Horses - Break the River Patrol Cannon 005',
+            },
+            finalFen: '2b1kabr1/4a4/2R1c3n/p1p1C1p1p/1c7/1C7/P1P1P1P1P/9/4A4/2BK1AB2 b - - 0 1',
           },
           {
             id: 'g:c1c86624f0473a1d5b6276b42559048a',
@@ -2934,12 +2934,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1ba1ab1r/5k3/nR5c1/p1p1C1p1p/9/9/P1P1C1P1P/9/9/2BAKAB1R b - - 0 1',
           },
           {
-            id: 'g:f6f1e62941817dfdd9152f66efdb55b9',
+            id: 'g:50ca7e66e1b057ab9f536f068c601cda',
             title: {
-              zh: '\u8ba9\u53cc\u9a6c-\u7834\u6597\u5de1\u6cb3\u70ae005',
-              en: 'Let Two Horses - Break the River Patrol Cannon 005',
+              zh: '\u8ba9\u53cc\u9a6c-\u5de1\u6cb3\u70ae\u7834\u5c4f\u98ce\u9a6c007',
+              en: 'Handicap Two Horses - Riverbank Cannon Breaking the Screen Horse 007',
             },
-            finalFen: '2b1kabr1/4a4/2R1c3n/p1p1C1p1p/1c7/1C7/P1P1P1P1P/9/4A4/2BK1AB2 b - - 0 1',
+            finalFen: 'r1b1kaC2/4a4/1cn5c/p1p1p3p/9/9/P1P1P1P1P/9/9/R1BAKAB2 b - - 0 1',
           },
           {
             id: 'g:2631bb61398a44e58a0d4b14ae8d4cf6',
@@ -2957,54 +2957,6 @@ export const ancientManuals: readonly AncientManual[] = [
           en: 'Black Gives the First Move',
         },
         games: [
-          {
-            id: 'g:d1799f19effa4a90ac91b33d7cb9d634',
-            title: {
-              zh: '\u8ba9\u5148-\u4e2d\u70ae\u7834\u58eb\u8c61\u8f6c\u89d2\u9a6c\u5c40013',
-              en: 'Give Red the Move \u2014 Central Cannon Breaks the Advisor-and-Elephant Corner Horse Formation 013',
-            },
-            finalFen: 'r1bakab2/1R7/6n2/p1p3p1p/9/4N4/P1P3P2/NC3A3/9/1R1AKn1rc w - - 0 1',
-          },
-          {
-            id: 'g:a1801a4064a0f9bf87e6e651ddfdf121',
-            title: {
-              zh: '\u8ba9\u5148-\u5217\u624b\u70ae\u5151\u8f66\u538b\u9a6c010',
-              en: 'Red to Move First: Opposite Direction Cannons Exchange Chariots and Pressure the Horse 010',
-            },
-            finalFen: '2baka2r/9/4b1n2/p7p/2p1c4/9/P1P3P1P/6N2/9/1NBAKAB2 w - - 0 1',
-          },
-          {
-            id: 'g:4d5c32759f518fd0577f78b6534101a5',
-            title: {
-              zh: '\u8ba9\u5148-\u5927\u5217\u624b\u70ae\u5c40008',
-              en: 'Let First Move - Large Opposite Direction Cannons 008',
-            },
-            finalFen: '2bakab2/9/2N5n/p1p1p1p2/8p/P2R5/2P1P1P1P/1C2C4/7r1/1RBA1KBc1 w - - 0 1',
-          },
-          {
-            id: 'g:9e6f0322b3d1768ae0e999af22449066',
-            title: {
-              zh: '\u8ba9\u5148-\u5c0f\u5217\u624b\u70ae\u5f03\u76f8\u9677\u8f66011',
-              en: '011 Handicap Game: Small Opposite-Direction Cannon, Sacrifices an Elephant, and Traps a Chariot',
-            },
-            finalFen: '3akaRnr/r8/2n1b1cc1/p1p1p3p/9/9/P1P1P1P1P/NC2C1N2/9/R1BAKAB2 w - - 0 1',
-          },
-          {
-            id: 'g:e64b754f5ebd11b45b2a88692341a033',
-            title: {
-              zh: '\u8ba9\u5148-\u5c0f\u5217\u624b\u7834\u5927\u5217\u624b\u70ae\u5c40009',
-              en: '009 Handicap Game: Small Opposite-Direction Cannons Break a Large Opposite-Direction Cannon',
-            },
-            finalFen: '2bakab2/9/2R5n/pRp1p3p/9/P8/2P1P1P1P/N2CC4/4K2r1/2BA1Ncc1 w - - 0 1',
-          },
-          {
-            id: 'g:abd3e59072f9b79c98da2ac6ac3c05a2',
-            title: {
-              zh: '\u8ba9\u5148-\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u70ae012',
-              en: 'Red to Move First: Screen Horse Defense Breaks Central Cannon 012',
-            },
-            finalFen: 'r1bak4/4a4/4b1n2/p7p/4r4/6P2/P1P1P3P/NC4N2/4A4/R1BAK3c w - - 0 1',
-          },
           {
             id: 'g:bec819decc77b3da29f111203fc00276',
             title: {
@@ -3030,20 +2982,12 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '1rbakab2/2c6/2cr2n2/p3p2Rp/1n7/2R6/P1P1P1P1P/N2CC1N2/4A4/2BAK1B2 w - - 0 1',
           },
           {
-            id: 'g:613e7b71152b4bc503c5e4a25ad555b0',
+            id: 'g:2df55ecf8f2dc92ec3c63401dbc4632b',
             title: {
-              zh: '\u8ba9\u5148-\u987a\u70ae\u76f4\u8f66\u5367\u69fd\u9a6c007',
-              en: '007 Handicap Game: Same Direction Cannons, Filed Chariot, and a Horse at the Corner',
+              zh: '\u8ba9\u5148-\u987a\u70ae\u76f4\u8f66\u7834\u6a2a\u8f66004',
+              en: 'Even Odds \u2014 Same Direction Cannons, Filed Chariot Break the Ranked Chariot, 004',
             },
-            finalFen: '2bakab2/r8/4c1n2/p3p1R1p/2p6/6P2/P3P3P/N2AC1N2/R3K2r1/1cB2AB2 w - - 0 1',
-          },
-          {
-            id: 'g:c901cdbbee67b5a3ccefac8eb5c2867a',
-            title: {
-              zh: '\u8ba9\u5148-\u987a\u70ae\u76f4\u8f66\u5939\u9a6c\u70ae\u8d77\u76f8\u4fdd\u9a6c\u7834\u6a2a\u8f66006',
-              en: 'Even Odds \u2014 Same Direction Cannons, Filed Chariot, Horse Cannon, Elephant Development, Horse Protection, Break the Ranked Chariot, 006',
-            },
-            finalFen: '2bakabr1/4n4/4c1n2/p3p1p1p/9/9/P3P1P1P/N1C1C1N2/4A4/c3KAB2 w - - 0 1',
+            finalFen: '2bakab2/1r7/n5n2/p1p1p1p1p/9/9/P3P1P1P/2CC2N2/1r2A4/RNBAK1B2 w - - 0 1',
           },
           {
             id: 'g:ce42a090fde3745e88be6ed821ecdf8d',
@@ -3054,12 +2998,68 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: 'r1b1kab2/4a4/4c1n2/2p1p1p1p/rR7/9/c1P1P1P1P/NC2C1N2/4A4/R1B1KAB2 w - - 0 1',
           },
           {
-            id: 'g:2df55ecf8f2dc92ec3c63401dbc4632b',
+            id: 'g:c901cdbbee67b5a3ccefac8eb5c2867a',
             title: {
-              zh: '\u8ba9\u5148-\u987a\u70ae\u76f4\u8f66\u7834\u6a2a\u8f66004',
-              en: 'Even Odds \u2014 Same Direction Cannons, Filed Chariot Break the Ranked Chariot, 004',
+              zh: '\u8ba9\u5148-\u987a\u70ae\u76f4\u8f66\u5939\u9a6c\u70ae\u8d77\u76f8\u4fdd\u9a6c\u7834\u6a2a\u8f66006',
+              en: 'Even Odds \u2014 Same Direction Cannons, Filed Chariot, Horse Cannon, Elephant Development, Horse Protection, Break the Ranked Chariot, 006',
             },
-            finalFen: '2bakab2/1r7/n5n2/p1p1p1p1p/9/9/P3P1P1P/2CC2N2/1r2A4/RNBAK1B2 w - - 0 1',
+            finalFen: '2bakabr1/4n4/4c1n2/p3p1p1p/9/9/P3P1P1P/N1C1C1N2/4A4/c3KAB2 w - - 0 1',
+          },
+          {
+            id: 'g:613e7b71152b4bc503c5e4a25ad555b0',
+            title: {
+              zh: '\u8ba9\u5148-\u987a\u70ae\u76f4\u8f66\u5367\u69fd\u9a6c007',
+              en: '007 Handicap Game: Same Direction Cannons, Filed Chariot, and a Horse at the Corner',
+            },
+            finalFen: '2bakab2/r8/4c1n2/p3p1R1p/2p6/6P2/P3P3P/N2AC1N2/R3K2r1/1cB2AB2 w - - 0 1',
+          },
+          {
+            id: 'g:4d5c32759f518fd0577f78b6534101a5',
+            title: {
+              zh: '\u8ba9\u5148-\u5927\u5217\u624b\u70ae\u5c40008',
+              en: 'Let First Move - Large Opposite Direction Cannons 008',
+            },
+            finalFen: '2bakab2/9/2N5n/p1p1p1p2/8p/P2R5/2P1P1P1P/1C2C4/7r1/1RBA1KBc1 w - - 0 1',
+          },
+          {
+            id: 'g:e64b754f5ebd11b45b2a88692341a033',
+            title: {
+              zh: '\u8ba9\u5148-\u5c0f\u5217\u624b\u7834\u5927\u5217\u624b\u70ae\u5c40009',
+              en: '009 Handicap Game: Small Opposite-Direction Cannons Break a Large Opposite-Direction Cannon',
+            },
+            finalFen: '2bakab2/9/2R5n/pRp1p3p/9/P8/2P1P1P1P/N2CC4/4K2r1/2BA1Ncc1 w - - 0 1',
+          },
+          {
+            id: 'g:a1801a4064a0f9bf87e6e651ddfdf121',
+            title: {
+              zh: '\u8ba9\u5148-\u5217\u624b\u70ae\u5151\u8f66\u538b\u9a6c010',
+              en: 'Red to Move First: Opposite Direction Cannons Exchange Chariots and Pressure the Horse 010',
+            },
+            finalFen: '2baka2r/9/4b1n2/p7p/2p1c4/9/P1P3P1P/6N2/9/1NBAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:9e6f0322b3d1768ae0e999af22449066',
+            title: {
+              zh: '\u8ba9\u5148-\u5c0f\u5217\u624b\u70ae\u5f03\u76f8\u9677\u8f66011',
+              en: '011 Handicap Game: Small Opposite-Direction Cannon, Sacrifices an Elephant, and Traps a Chariot',
+            },
+            finalFen: '3akaRnr/r8/2n1b1cc1/p1p1p3p/9/9/P1P1P1P1P/NC2C1N2/9/R1BAKAB2 w - - 0 1',
+          },
+          {
+            id: 'g:abd3e59072f9b79c98da2ac6ac3c05a2',
+            title: {
+              zh: '\u8ba9\u5148-\u5c4f\u98ce\u9a6c\u7834\u5f53\u5934\u70ae012',
+              en: 'Red to Move First: Screen Horse Defense Breaks Central Cannon 012',
+            },
+            finalFen: 'r1bak4/4a4/4b1n2/p7p/4r4/6P2/P1P1P3P/NC4N2/4A4/R1BAK3c w - - 0 1',
+          },
+          {
+            id: 'g:d1799f19effa4a90ac91b33d7cb9d634',
+            title: {
+              zh: '\u8ba9\u5148-\u4e2d\u70ae\u7834\u58eb\u8c61\u8f6c\u89d2\u9a6c\u5c40013',
+              en: 'Give Red the Move \u2014 Central Cannon Breaks the Advisor-and-Elephant Corner Horse Formation 013',
+            },
+            finalFen: 'r1bakab2/1R7/6n2/p1p3p1p/9/4N4/P1P3P2/NC3A3/9/1R1AKn1rc w - - 0 1',
           },
         ],
       },
@@ -3070,44 +3070,12 @@ export const ancientManuals: readonly AncientManual[] = [
         },
         games: [
           {
-            id: 'g:cb679e5696b79e0e98c8be8efa5e7515',
+            id: 'g:c1797c40f3dba85ec44798628cf81804',
             title: {
-              zh: '\u8ba9\u5de6\u9a6c-\u5148\u9a6c\u540e\u70ae\u6a2a\u8f66005',
-              en: '005 Handicap Game: Left Horse First, Cannon Then Ranked Chariot',
+              zh: '\u8ba9\u5de6\u9a6c-\u987a\u70ae\u6a2a\u8f66\u7834\u76f4\u8f66001',
+              en: 'Give Black the Move \u2014 Same Direction Cannons, Ranked Chariot, Break Filed Chariot 001',
             },
-            finalFen: '2b1ka2r/4a4/4b3C/p1p1C1p1p/3R5/1r7/P1P1c1P1P/3R5/4A1c2/2BA1KB2 b - - 0 1',
-          },
-          {
-            id: 'g:4e88201576d523bd1cf97c181947c220',
-            title: {
-              zh: '\u8ba9\u5de6\u9a6c-\u5217\u624b\u70ae010',
-              en: 'Handicap Left Horse - Opposite Direction Cannons 010',
-            },
-            finalFen: 'CR1rkabr1/4a4/b1n1c1c1n/p1p1C1p2/8p/3R5/P1P1P1P1P/4B1N2/9/3AKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:fc484a85425c0f8d9d401685a8bc99e3',
-            title: {
-              zh: '\u8ba9\u5de6\u9a6c-\u5217\u624b\u70ae\u7834\u5939\u9a6c009',
-              en: 'Handicap Left Horse\u2014Opposite Direction Cannons Break the Sandwiched Horse 009',
-            },
-            finalFen: 'r2a1abnr/5c3/2n1Rk3/p1p3p1p/4C4/4C4/P1P1P1P1P/6N2/9/2BAKAB2 b - - 0 1',
-          },
-          {
-            id: 'g:882775c3ff6cebaf6be2eea80b3ccb8a',
-            title: {
-              zh: '\u8ba9\u5de6\u9a6c-\u6a2a\u8f66\u70ae\u7834\u58eb\u8c61\u53f3\u5355\u63d0\u9a6c006',
-              en: 'Left Horse Handicap: Ranked Chariot and Cannon Break the Right Single Horse Defense 006',
-            },
-            finalFen: '1Ccrkab2/4a4/4b3n/p3C1p1p/7r1/9/P1P1P1P1P/3R2N2/4A4/2c1KAB2 b - - 0 1',
-          },
-          {
-            id: 'g:3af63b8ba6229638f2dfc93a2ee8c59c',
-            title: {
-              zh: '\u8ba9\u5de6\u9a6c-\u76f4\u8f66\u7834\u58eb\u8c61\u53f3\u5355\u63d0\u9a6c007',
-              en: 'Handicap Left Horse - Filed Chariot Breaks the Advisor and Elephant, Right Single Horse Defense 007',
-            },
-            finalFen: '1R2kab2/2Nra4/2n2c2n/p1p3p1p/4r4/9/c1P3P1P/C3C4/9/2BAKAB2 b - - 0 1',
+            finalFen: 'r1bak1b2/3RaR3/nc2C3n/p1p1p1p1p/9/9/P1P1r3P/4B4/9/2BAKA3 b - - 0 1',
           },
           {
             id: 'g:239605063acac9acaf153c9f27f76236',
@@ -3134,12 +3102,28 @@ export const ancientManuals: readonly AncientManual[] = [
             finalFen: '2bnkab2/2N1a4/1c3cn2/p5p1p/4p4/9/P1P3r1P/2C1C4/9/R1BAKAB2 b - - 0 1',
           },
           {
-            id: 'g:c1797c40f3dba85ec44798628cf81804',
+            id: 'g:cb679e5696b79e0e98c8be8efa5e7515',
             title: {
-              zh: '\u8ba9\u5de6\u9a6c-\u987a\u70ae\u6a2a\u8f66\u7834\u76f4\u8f66001',
-              en: 'Give Black the Move \u2014 Same Direction Cannons, Ranked Chariot, Break Filed Chariot 001',
+              zh: '\u8ba9\u5de6\u9a6c-\u5148\u9a6c\u540e\u70ae\u6a2a\u8f66005',
+              en: '005 Handicap Game: Left Horse First, Cannon Then Ranked Chariot',
             },
-            finalFen: 'r1bak1b2/3RaR3/nc2C3n/p1p1p1p1p/9/9/P1P1r3P/4B4/9/2BAKA3 b - - 0 1',
+            finalFen: '2b1ka2r/4a4/4b3C/p1p1C1p1p/3R5/1r7/P1P1c1P1P/3R5/4A1c2/2BA1KB2 b - - 0 1',
+          },
+          {
+            id: 'g:882775c3ff6cebaf6be2eea80b3ccb8a',
+            title: {
+              zh: '\u8ba9\u5de6\u9a6c-\u6a2a\u8f66\u70ae\u7834\u58eb\u8c61\u53f3\u5355\u63d0\u9a6c006',
+              en: 'Left Horse Handicap: Ranked Chariot and Cannon Break the Right Single Horse Defense 006',
+            },
+            finalFen: '1Ccrkab2/4a4/4b3n/p3C1p1p/7r1/9/P1P1P1P1P/3R2N2/4A4/2c1KAB2 b - - 0 1',
+          },
+          {
+            id: 'g:3af63b8ba6229638f2dfc93a2ee8c59c',
+            title: {
+              zh: '\u8ba9\u5de6\u9a6c-\u76f4\u8f66\u7834\u58eb\u8c61\u53f3\u5355\u63d0\u9a6c007',
+              en: 'Handicap Left Horse - Filed Chariot Breaks the Advisor and Elephant, Right Single Horse Defense 007',
+            },
+            finalFen: '1R2kab2/2Nra4/2n2c2n/p1p3p1p/4r4/9/c1P3P1P/C3C4/9/2BAKAB2 b - - 0 1',
           },
           {
             id: 'g:064cfb05d46ca59115a51d7b89dcc05c',
@@ -3148,6 +3132,22 @@ export const ancientManuals: readonly AncientManual[] = [
               en: '008 Handicap Game: Left Horse, Same Direction Cannons, Filed Chariot Break Ranked Chariot',
             },
             finalFen: '1r1akab2/9/4b1R2/2prp3p/1n7/P8/2P1P1P1P/1R4N2/4A4/2BAK1B2 b - - 0 1',
+          },
+          {
+            id: 'g:fc484a85425c0f8d9d401685a8bc99e3',
+            title: {
+              zh: '\u8ba9\u5de6\u9a6c-\u5217\u624b\u70ae\u7834\u5939\u9a6c009',
+              en: 'Handicap Left Horse\u2014Opposite Direction Cannons Break the Sandwiched Horse 009',
+            },
+            finalFen: 'r2a1abnr/5c3/2n1Rk3/p1p3p1p/4C4/4C4/P1P1P1P1P/6N2/9/2BAKAB2 b - - 0 1',
+          },
+          {
+            id: 'g:4e88201576d523bd1cf97c181947c220',
+            title: {
+              zh: '\u8ba9\u5de6\u9a6c-\u5217\u624b\u70ae010',
+              en: 'Handicap Left Horse - Opposite Direction Cannons 010',
+            },
+            finalFen: 'CR1rkabr1/4a4/b1n1c1c1n/p1p1C1p2/8p/3R5/P1P1P1P1P/4B1N2/9/3AKAB2 b - - 0 1',
           },
         ],
       },

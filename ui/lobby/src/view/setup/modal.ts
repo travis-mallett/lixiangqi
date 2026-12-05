@@ -12,6 +12,13 @@ import { friendOpponent, kingdomOpponents, kingdomSide } from './components/king
 import { levelButtons } from './components/levelButtons';
 import { variantPicker } from './components/variantPicker';
 
+export const setupModalTitle = (setupCtrl: LobbyController['setupCtrl']): string =>
+  setupCtrl.gameType === 'hook' && setupCtrl.forced?.timeMode === 'correspondence'
+    ? i18n.site.createCorrespondenceGame
+    : setupCtrl.gameType === 'hook' && setupCtrl.forced?.timeMode === 'realTime'
+      ? i18n.site.createCustomGame
+      : i18n.site.gameSetup;
+
 export default function setupModal(ctrl: LobbyController): VNode[] | null {
   const { setupCtrl } = ctrl;
   if (!setupCtrl.gameType) return null;
@@ -24,6 +31,7 @@ export default function setupModal(ctrl: LobbyController): VNode[] | null {
         : i18n.site.challengeAFriend,
     ai: i18n.site.startTheChallenge,
   }[setupCtrl.gameType];
+  const title = setupModalTitle(setupCtrl);
   const disabled = !setupCtrl.valid() || setupCtrl.loading;
   return [
     snabDialog({
@@ -38,8 +46,9 @@ export default function setupModal(ctrl: LobbyController): VNode[] | null {
       modal: true,
       easyClose: 'clickOutside',
       vnodes: [
-        hl('h2#lobby-setup-modal-title', i18n.site.gameSetup),
-        hl('div.setup-content', views[setupCtrl.gameType](ctrl)),
+        hl('h2#lobby-setup-modal-title', title),
+        hl('div.setup-content', setupViews[setupCtrl.gameType](ctrl)),
+        setupCtrl.isCatalogue() && setupCtrl.gameType !== 'ai' && hl('p', i18n.site.estimatedEloEligibility),
         hl('div.footer', [
           setupCtrl.gameType === 'ai' &&
             hl(
@@ -74,32 +83,12 @@ export default function setupModal(ctrl: LobbyController): VNode[] | null {
 }
 
 const gameMode = (setup: LobbyController['setupCtrl']) =>
-  setup.timeControl.mode() === 'correspondence'
-    ? setup.ratedCorrespondence() && hl('p', i18n.site.rated)
-    : setup.ratedPool() &&
-      hl('div.label-select', [
-        hl('label', { attrs: { for: 'sf_game_mode' } }, i18n.site.gameMode),
-        hl(
-          'select#sf_game_mode',
-          {
-            on: { change: (e: Event) => setup.setRated((e.target as HTMLSelectElement).value === 'rated') },
-          },
-          [
-            hl('option', { attrs: { value: 'casual' }, props: { selected: !setup.rated } }, i18n.site.casual),
-            hl('option', { attrs: { value: 'rated' }, props: { selected: setup.rated } }, i18n.site.rated),
-          ],
-        ),
-      ]);
+  setup.ratedCorrespondence() && hl('p', i18n.site.rated);
 
-const views = {
+export const setupViews = {
   hook: (ctrl: LobbyController): LooseVNodes => [
     variantPicker(ctrl.setupCtrl),
-    timePickerAndSliders(
-      ctrl.setupCtrl.timeControl,
-      0,
-      ctrl.setupCtrl.isThreeKingdoms() ? ['correspondence'] : undefined,
-    ),
-    gameMode(ctrl.setupCtrl),
+    timePickerAndSliders(ctrl.setupCtrl.timeControl, 0),
     ctrl.setupCtrl.isThreeKingdoms() ? kingdomSide(ctrl.setupCtrl) : colorButtons(ctrl.setupCtrl),
     ctrl.setupCtrl.isThreeKingdoms() && kingdomOpponents(ctrl.setupCtrl),
   ],

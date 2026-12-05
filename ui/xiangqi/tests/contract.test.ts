@@ -2,10 +2,22 @@ import { coordinateMove, moveDestinations, standardXiangqi } from '@lixiangqi/bo
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { engineMoveToUi, parsePikafishInfo, PikafishProtocol } from 'lib/ceval';
+import {
+  AnalysisSuggestions,
+  ENGINE_SETTINGS_KEY,
+  PikafishProtocol,
+  analysisBoardArrows,
+  engineMoveToUi,
+  loadEngineSettings,
+  parsePikafishInfo,
+  recommendedArrowShapes,
+} from 'lib/ceval';
 import { engineProgress } from 'lib/ceval/engineProgress';
 import { isXiangqiCapture } from 'lib/game';
+import { BANQI_START_FEN } from 'lib/game/banqi';
+import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 import { requestXiangqi } from 'lib/game/xiangqiApi';
+import { displayedEvaluation, formatEvaluation, UNKNOWN_EVALUATION } from 'lib/notation';
 import { MoveEvent } from 'lib/prefs';
 import {
   addOrSelectChild,
@@ -19,6 +31,7 @@ import {
   serializeMoveTree,
   type RulesState,
 } from 'lib/tree/native';
+import { MoveTreeView } from 'lib/treeView';
 
 import { boardLocation, rendererKey } from '../../board/src/renderer/coordinates';
 import {
@@ -28,24 +41,9 @@ import {
   startDrag,
   computeSquareCenter,
 } from '../../board/tests/support/renderer.ts';
-import { analysisBoardArrows } from '../src/analysisArrows.ts';
-import {
-  ENGINE_SETTINGS_KEY,
-  INTERFACE_SETTINGS_KEY,
-  loadEngineSettings,
-  loadInterfaceSettings,
-} from '../src/analysisSettings.ts';
-import { AnalysisSuggestions } from '../src/analysisSuggestions.ts';
-import {
-  deserializeAnalysisTabs,
-  MAX_ANALYSIS_TAB_TITLE_LENGTH,
-  normalizeAnalysisTabTitle,
-  serializeAnalysisTabs,
-  type AnalysisTab,
-} from '../src/analysisTabs.ts';
-import { AnalysisTreeView } from '../src/analysisTreeView.ts';
+import { INTERFACE_SETTINGS_KEY, loadInterfaceSettings } from '../src/analysisSettings.ts';
+import { MAX_ANALYSIS_TAB_TITLE_LENGTH, normalizeAnalysisTabTitle } from '../src/analysisTabs.ts';
 import { ancientManuals } from '../src/ancientManuals.ts';
-import { displayedEvaluation, formatEvaluation, UNKNOWN_EVALUATION } from '../src/evaluation.ts';
 import {
   annotationSourceLabel,
   analysisGameUrl,
@@ -57,9 +55,7 @@ import {
   sortSourceKeysByCount,
   sourceLabels,
 } from '../src/gameCatalog.ts';
-import { gaugeDockAtPoint, isGaugeDock } from '../src/gaugeDock.ts';
 import { renderXiangqiNotation, renderXiangqiMovetext } from '../src/notation.ts';
-import { recommendedArrowShapes } from '../src/recommendedArrows.ts';
 import { xiangqiMoveSound, xiangqiTransitionSound } from '../src/sound.ts';
 import initAncientManuals from '../src/xiangqi.manuals.ts';
 import { fixtureTree } from './treeFixtures';
@@ -163,6 +159,11 @@ test('bundles the complete ancient manuals page catalog', () => {
   assert.equal(games.length, 419);
   assert.equal(ancientManuals[0].title.zh, '自出洞来无敌手');
   assert.equal(ancientManuals[0].title.en, 'The Invincible Xiangqi Manual');
+  for (const chapter of ancientManuals[0].chapters)
+    assert.deepEqual(
+      chapter.games.map(game => game.title.zh.slice(-3)),
+      ['第一局', '第二局', '第三局', '第四局', '第五局'],
+    );
   assert.ok(games.every(game => game.id && game.finalFen));
 });
 
@@ -324,10 +325,54 @@ test('numbers plies from the side to move, so black opens every line at 1', () =
   assert.match(shapes[3].svg ?? '', /fill="#e04b4d"/);
 });
 
+test('Banqi uses the assigned army for ordinary arrows and marks a flip on its covered cell', () => {
+  for (const orientation of ['red', 'black'] as const) {
+    const moves = [['a1a2']];
+    const board = { engineLines: moves, orientation };
+    for (const [seat, color] of [
+      ['w', 'black'],
+      ['b', 'red'],
+    ] as const) {
+      const arrows = analysisBoardArrows({ ...board, fen: `4/4/4/4/4/4/k3/P2K ${seat} banqi b 0 1 -` });
+      assert.deepEqual(arrows, recommendedArrowShapes(moves, color, orientation));
+    }
+    const [flip] = analysisBoardArrows({ ...board, engineLines: [['b3b3']], fen: BANQI_START_FEN });
+    assert.equal(flip.from, 'b3');
+    assert.match(flip.svg!, /xiangqi-recommended-flip/);
+    assert.match(flip.svg!, /fill="#543a24"/);
+    assert.match(flip.svg!, />1<\/text>/);
+  }
+});
+
+test('Banqi flip recommendations center the green arrow badge inside the moving army’s frame', () => {
+  for (const [firstArmy, frame] of [
+    ['b', '#e04b4d'], // Second seat moves Red.
+    ['r', '#282828'], // Second seat moves Black.
+  ] as const) {
+    const revealed = firstArmy === 'b' ? 'p' : 'P';
+    const fen = `4/4/4/4/4/4/4/${revealed}**1 b banqi ${firstArmy} 0 1 Cn`;
+    const marks = analysisBoardArrows({ fen, orientation: 'black', engineLines: [['b1b1'], ['c1c1']] });
+    assert.equal(marks.length, 2);
+    for (const mark of marks) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.innerHTML = mark.svg!;
+      assert.equal(svg.querySelector('path')?.getAttribute('fill'), frame);
+      const circle = svg.querySelector('circle')!;
+      assert.equal(circle.getAttribute('fill'), '#77a718');
+      assert.equal(circle.getAttribute('cx'), '50');
+      assert.equal(circle.getAttribute('cy'), '50');
+      const text = svg.querySelector('text')!;
+      assert.equal(text.getAttribute('fill'), '#fff');
+      assert.equal(text.textContent, '1');
+      assert.equal(text.closest('[opacity]'), null);
+    }
+  }
+});
+
 test('renders the whole analysis arrow vocabulary from one shared module', () => {
   const arrows = analysisBoardArrows({
     engineLines: [['h1e1', 'h10g8']],
-    turn: 'red',
+    fen: XIANGQI_START_FEN,
     orientation: 'red',
     children: ['b1c3', 'c1e3', 'd1d2', 'f1f2', 'g1g2', 'i1i2'],
     previewMove: 'a1a2',
@@ -345,7 +390,11 @@ test('renders the whole analysis arrow vocabulary from one shared module', () =>
   assert.doesNotMatch(arrows[8].svg ?? '', /<text/, 'the preview arrow is unnumbered');
   assert.match(arrows[8].svg ?? '', /fill="#003088"/);
   assert.match(arrows[5].svg ?? '', /fill="#882020"/);
-  for (const arrow of arrows.slice(0, 5)) assert.match(arrow.svg ?? '', /fill="#4a4a4a"/);
+  arrows.slice(0, 5).forEach((arrow, index) => {
+    assert.match(arrow.svg ?? '', /fill="#ff7a00"/);
+    assert.match(arrow.svg ?? '', /opacity="1"/);
+    assert.match(arrow.svg ?? '', new RegExp(`>${index + 1}</text>`));
+  });
   assert.match(arrows[6].svg ?? '', /fill="#e04b4d"/);
   assert.match(arrows[7].svg ?? '', /fill="#282828"/);
 });
@@ -353,7 +402,7 @@ test('renders the whole analysis arrow vocabulary from one shared module', () =>
 test('skips variation arrows when the position has a single continuation', () => {
   const arrows = analysisBoardArrows({
     engineLines: [],
-    turn: 'red',
+    fen: XIANGQI_START_FEN,
     orientation: 'red',
     children: ['b1c3'],
   });
@@ -363,18 +412,19 @@ test('skips variation arrows when the position has a single continuation', () =>
 test('never draws a variation arrow that an engine line already covers', () => {
   const arrows = analysisBoardArrows({
     engineLines: [['b1c3', 'b10c8']],
-    turn: 'red',
+    fen: XIANGQI_START_FEN,
     orientation: 'red',
     children: ['b1c3', 'c1e3'],
   });
   assert.deepEqual(
     arrows.map(arrow => arrow.from),
-    ['b1', 'b10'],
+    ['c1', 'b1', 'b10'],
   );
+  assert.match(arrows[0].svg ?? '', />2<\/text>/, 'uncovered variation preserves its branch number');
   assert.equal(
     analysisBoardArrows({
       engineLines: [['b1c3', 'b10c8']],
-      turn: 'red',
+      fen: XIANGQI_START_FEN,
       orientation: 'red',
       children: ['b1c3'],
     }).length,
@@ -1015,7 +1065,7 @@ test('renders analysis moves through the shared tree view boundary', () => {
   });
   const element = document.createElement('div');
   let navigated = '';
-  const view = new AnalysisTreeView({
+  const view = new MoveTreeView({
     element,
     tree: () => tree,
     activePath: () => '',
@@ -1079,17 +1129,6 @@ test('matches Lichess progress semantics for Pikafish depth, completion, and dow
   });
 });
 
-test('selects dock edges by pointer direction and rejects distant drops', () => {
-  const board = { left: 100, top: 50, right: 550, bottom: 550, width: 450, height: 500 };
-  assert.equal(gaugeDockAtPoint(325, 60, board), 'top');
-  assert.equal(gaugeDockAtPoint(540, 300, board), 'right');
-  assert.equal(gaugeDockAtPoint(325, 540, board), 'bottom');
-  assert.equal(gaugeDockAtPoint(110, 300, board), 'left');
-  assert.equal(gaugeDockAtPoint(900, 300, board), undefined);
-  assert.equal(isGaugeDock('bottom'), true);
-  assert.equal(isGaugeDock('center'), false);
-});
-
 test('normalizes persisted analysis settings at their storage boundary', () => {
   localStorage.setItem(
     ENGINE_SETTINGS_KEY,
@@ -1105,7 +1144,7 @@ test('normalizes persisted analysis settings at their storage boundary', () => {
   );
   localStorage.setItem(
     INTERFACE_SETTINGS_KEY,
-    JSON.stringify({ gaugeDock: 'middle', notationLayout: 'wide', coordinates: false }),
+    JSON.stringify({ notationLayout: 'wide', coordinates: false }),
   );
 
   try {
@@ -1118,7 +1157,6 @@ test('normalizes persisted analysis settings at their storage boundary', () => {
       threads: 4,
       hashSize: 64,
     });
-    assert.equal(loadInterfaceSettings().gaugeDock, 'left');
     assert.equal(loadInterfaceSettings().notationLayout, 'two-column');
     assert.equal(loadInterfaceSettings().coordinates, false);
   } finally {
@@ -1150,7 +1188,7 @@ test('defaults to one engine line and preserves explicit MultiPV preferences', (
   }
 });
 
-test('renders mobile engine rows and placeholders from the resolved MultiPV count', () => {
+test('renders only populated engine rows up to the resolved MultiPV count', () => {
   const originalMatchMedia = window.matchMedia;
   let mobile = false;
   let breakpointChanged: ((event: MediaQueryListEvent) => void) | undefined;
@@ -1188,8 +1226,6 @@ test('renders mobile engine rows and placeholders from the resolved MultiPV coun
         moreLines: document.querySelector('#xiangqi-more-lines')!,
       },
     );
-    suggestions.showPlaceholders();
-    assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .placeholder').length, 3);
     let arrowUpdates = 0;
     suggestions.setArrowRenderer(() => arrowUpdates++);
     const cloud = {
@@ -1204,8 +1240,11 @@ test('renders mobile engine rows and placeholders from the resolved MultiPV coun
     assert.equal(arrowUpdates, 1);
     assert.equal(document.querySelector('#xiangqi-cloud-badge')!.hasAttribute('hidden'), false);
     assert.equal(document.querySelector('#xiangqi-engine-score')!.textContent, '+1.25');
-    assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .pv:not(.placeholder)').length, 1);
+    assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .pv').length, 1);
+    assert.equal(document.querySelector<HTMLElement>('#xiangqi-engine-lines')!.hidden, false);
     suggestions.clearResults();
+    assert.equal(document.querySelector<HTMLElement>('#xiangqi-engine-lines')!.hidden, true);
+    assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .pv').length, 0);
     count = 2;
     mobile = true;
     suggestions.renderEngine(
@@ -1252,8 +1291,8 @@ test('renders mobile engine rows and placeholders from the resolved MultiPV coun
     breakpointChanged?.({ matches: true } as MediaQueryListEvent);
     assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .pv').length, 2);
     count = 5;
-    suggestions.showPlaceholders();
-    assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .placeholder').length, 5);
+    suggestions.clearResults();
+    assert.equal(document.querySelectorAll('#xiangqi-engine-lines > .pv').length, 0);
     suggestions.setEvaluation({ redCp: -125 });
     assert.equal(document.querySelector('#xiangqi-engine-score')!.textContent, '−1.25');
     suggestions.setEvaluation({ redMate: 2 });
@@ -1404,43 +1443,6 @@ test('round-trips the canonical versioned move-tree document', () => {
   assert.notEqual(sibling.path, child.path);
 });
 
-test('round-trips independent analysis tabs without merging their move trees', () => {
-  const firstTree = createMoveTree(state('first w - - 0 1', 'red', 0));
-  const firstMove = addOrSelectChild(firstTree, '', {
-    uci: 'a4a5',
-    notation: 'P9+1',
-    state: state('first-after b - - 1 1', 'black', 1),
-  });
-  const secondTree = createMoveTree(state('second w - - 0 1', 'red', 0));
-  const tabs: AnalysisTab[] = [
-    {
-      id: 'tab-analysis',
-      title: 'Analysis 1',
-      kind: 'analysis',
-      initialFen: 'first w - - 0 1',
-      tree: firstTree,
-      activePath: firstMove.path,
-    },
-    {
-      id: 'tab-game',
-      title: 'Red – Black',
-      kind: 'game',
-      gameId: '141802',
-      initialFen: 'second w - - 0 1',
-      tree: secondTree,
-      activePath: '',
-    },
-  ];
-
-  const restored = deserializeAnalysisTabs(
-    JSON.parse(JSON.stringify(serializeAnalysisTabs(tabs, 'tab-game'))),
-  );
-  assert.equal(restored.activeId, 'tab-game');
-  assert.equal(restored.tabs[1].gameId, '141802');
-  assert.deepEqual(movesToPath(restored.tabs[0].tree, restored.tabs[0].activePath), ['a4a5']);
-  assert.equal(restored.tabs[1].tree.root.children.length, 0);
-});
-
 test('normalizes inline analysis tab titles', () => {
   assert.equal(normalizeAnalysisTabTitle('  Opening ideas  '), 'Opening ideas');
   assert.equal(normalizeAnalysisTabTitle('   '), undefined);
@@ -1488,7 +1490,7 @@ test('Jieqi sibling reveals remain distinguishable in every move tree layout', (
           window.matchMedia = () => ({ matches: mobile }) as MediaQueryList;
           const element = document.createElement('div');
           let activePath = tree.root.children[0].path;
-          const view = new AnalysisTreeView({
+          const view = new MoveTreeView({
             element,
             tree: () => tree,
             activePath: () => activePath,
@@ -1528,7 +1530,7 @@ test('shared move tree applies study concealment on desktop and mobile and deleg
   let navigatedPath = '';
   let hide = true;
   const originalMatchMedia = window.matchMedia;
-  const view = new AnalysisTreeView({
+  const view = new MoveTreeView({
     element,
     tree: () => tree,
     activePath: () => '',
@@ -1589,7 +1591,7 @@ test('Escape dismisses the native analysis move menu', () => {
     state: state('next b - - 0 1', 'black', 1),
   });
   const element = document.createElement('div');
-  const view = new AnalysisTreeView({
+  const view = new MoveTreeView({
     element,
     tree: () => tree,
     activePath: () => move.path,
@@ -1628,7 +1630,7 @@ test('deleting the selected ancestor commits a valid tree, selection and seriali
     let active = second.path;
     let committed = false;
     const element = document.createElement('div');
-    const view = new AnalysisTreeView({
+    const view = new MoveTreeView({
       element,
       tree: () => tree,
       activePath: () => active,

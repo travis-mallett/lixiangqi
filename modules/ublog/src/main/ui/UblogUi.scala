@@ -16,12 +16,15 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
 ):
   import helpers.{ *, given }
 
-  def thumbnail(post: UblogPost.BasePost, size: UblogPost.thumbnail.SizeSelector) =
+  def thumbnail(post: UblogPost.BasePost, size: UblogPost.thumbnail.SizeSelector, lazyLoad: Boolean = false) =
     img(
       cls := "ublog-post-image",
       widthA := size(UblogPost.thumbnail).width,
       heightA := size(UblogPost.thumbnail).height,
-      alt := post.image.flatMap(_.alt)
+      alt := post.image.flatMap(_.alt),
+      post.image.map(_ => attr("data-image-fallback") := assetUrl("images/user-blog-default.png")),
+      lazyLoad.option(attr("loading") := "lazy"),
+      attr("decoding") := "async"
     )(src := thumbnailUrl(post, size))
 
   def thumbnailUrl(post: UblogPost.BasePost, size: UblogPost.thumbnail.SizeSelector): Url =
@@ -43,7 +46,8 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       makeUrl: UblogPost.BasePost => Call = urlOfPost,
       showAuthor: ShowAt = ShowAt.none,
       showIntro: Boolean = true,
-      strictDate: Boolean = true
+      strictDate: Boolean = true,
+      lazyImage: Boolean = false
   )(using Context) =
     val post = sourcePost.forLanguage(preferredLanguage)
     a(
@@ -55,10 +59,10 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       span(
         cls := s"ublog-post-card__top",
         post.image.isEmpty.option(
-          style := s"---thumb-backdrop-url:url(${assetUrl("images/background/pangu-opened-the-sky.webp")})"
+          style := s"---thumb-backdrop-url:url(${assetUrl("images/background/pangu-thumb.webp")})"
         )
       )(
-        thumbnail(post, _.Size.Small)(cls := "ublog-post-card__image"),
+        thumbnail(post, _.Size.Small, lazyLoad = lazyImage)(cls := "ublog-post-card__image"),
         post.lived.map { live =>
           if strictDate || DAYS.between(live.at, nowInstant) < 30 then
             semanticDate(live.at)(cls := "ublog-post-card__over-image")
@@ -141,21 +145,25 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       langSelections: List[(Language, String)]
   )(using ctx: Context) =
     def languageOrAll = language | Language("all")
-    Page("Community blogs")
+    val filteredUrl = language.fold(routes.Ublog.communityAll(filter.some, posts.currentPage)) { l =>
+      routes.Ublog.communityLang(l, filter.some, posts.currentPage)
+    }
+    Page(s"${trans.ublog.community.txt()} • ${trans.site.blog.txt()}")
       .css("bits.ublog")
       .js(posts.hasNextPage.option(infiniteScrollEsmInit))
       .copy(
         atomLinkTag = link(
           href := routes.Ublog.communityAtom(languageOrAll),
-          st.title := "LiXiangQi community blogs"
+          st.title := trans.ublog.latestBlogPosts.txt()
         ).some
       )
-      .hrefLangs(lila.ui.LangPath(routes.Ublog.communityAll(filter.some, posts.currentPage))):
+      .flag(_.noRobots, posts.currentPageResults.isEmpty)
+      .canonical(routeUrl(filteredUrl)):
         main(cls := "page-menu")(
           menu(Right("community")),
           div(cls := "page-menu__content box box-pad ublog-index")(
             boxTop(
-              h1(cls := "collapsible")("Recent posts"),
+              h1(cls := "collapsible")(trans.ublog.latestBlogPosts()),
               div(cls := "box__top__actions")(
                 filterAndSort(filter.some, none, (f, _) => routes.Ublog.communityLang(languageOrAll, f.some)),
                 lila.ui.bits.mselect(
@@ -174,7 +182,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
                 atomUi.atomLink(routes.Ublog.communityAtom(languageOrAll))
               )
             ),
-            if posts.nbResults > 0 then
+            if posts.currentPageResults.nonEmpty then
               div(cls := "ublog-index__posts ublog-post-cards infinite-scroll")(
                 posts.currentPageResults.map { card(_, showAuthor = ShowAt.top) },
                 pagerNext(
@@ -219,7 +227,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
 
   def official(posts: Paginator[UblogPost.PreviewPost])(using ctx: Context) =
     list(
-      title = trans.ublog.officialBlog.txt(),
+      title = trans.site.blog.txt(),
       posts = posts,
       menuItem = "official",
       route = (p, _, _) => routes.Ublog.official(p),
@@ -388,7 +396,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
               a(cls := "ublog-topics__topic", href := routes.Ublog.topic(topic.url))(
                 h2(
                   topic.value,
-                  span(cls := "ublog-topics__topic__nb")(trans.ublog.viewAllNbPosts(nb), " »")
+                  span(cls := "ublog-topics__topic__nb")(trans.ublog.viewAllNbPosts.pluralSame(nb), " »")
                 ),
                 span(cls := "ublog-topics__topic__posts ublog-post-cards")(
                   posts.map(miniCard)
@@ -454,8 +462,14 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
   def homeCarousel(posts: List[PreviewPost])(using Context) =
     div(cls := "lobby__blog carousel")(
       div(cls := "carousel__track"):
-        posts.map:
-          card(_, showAuthor = ShowAt.bottom, showIntro = false, strictDate = false)
+        posts.zipWithIndex.map: (post, index) =>
+          card(
+            post,
+            showAuthor = ShowAt.bottom,
+            showIntro = false,
+            strictDate = false,
+            lazyImage = index >= 2
+          )
       ,
       div(cls := "carousel__controls")(
         button(
@@ -485,6 +499,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
   )(using ctx: Context) =
     val by = byOpt.getOrElse(BlogsBy.newest)
     Page(title)
+      .flag(_.noRobots, posts.currentPageResults.isEmpty)
       .css("bits.ublog")
       .js(posts.hasNextPage.option(infiniteScrollEsmInit)):
         main(cls := "page-menu")(
@@ -494,7 +509,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
               h1(cls := "collapsible")(title),
               filterAndSort(filterOpt, byOpt, (f, b) => route(1, f, b))
             ),
-            if posts.nbResults > 0 && posts.currentPageResults.size > 0 then
+            if posts.currentPageResults.nonEmpty then
               div(cls := "ublog-index__posts ublog-post-cards infinite-scroll")(
                 posts.currentPageResults.map { card(_, showAuthor = ShowAt.top) },
                 pagerNext(posts, np => route(np, filterOpt.getOrElse(QualityFilter.all), by).url)
