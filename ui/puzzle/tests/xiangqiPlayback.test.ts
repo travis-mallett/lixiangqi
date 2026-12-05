@@ -628,7 +628,10 @@ test('explicit objective metadata starts both puzzle types without engine analys
 });
 
 test('a failed hint stays rated until a retry displays a legal move', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
   const { ctrl } = await readyController();
+  // The initial board jump clears hints. Finish it before requesting one.
+  t.mock.timers.tick(0);
   t.mock.method(ctrl.solutions, 'next', () => undefined);
   t.mock.method(console, 'error', () => {});
   let searches = 0;

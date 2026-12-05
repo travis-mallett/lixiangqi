@@ -285,6 +285,7 @@ From the repository root, install dependencies if needed, then run the frontend 
 ```powershell
 pnpm install
 pnpm format
+bash -lc './ui/build --no-install --tsc'
 pnpm run lint
 pnpm run check-format
 ```

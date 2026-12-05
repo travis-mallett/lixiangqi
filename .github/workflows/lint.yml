@@ -30,6 +30,10 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install
+      # Workspace package exports resolve types through their generated dist/*.d.ts files.
+      - name: Build declarations for type-aware lint
+        if: matrix.script == 'lint'
+        run: ./ui/build --no-install --tsc
       - run: pnpm run ${{ matrix.script }}
 
   codeql:

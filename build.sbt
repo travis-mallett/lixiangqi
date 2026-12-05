@@ -569,7 +569,12 @@ lazy val ui = module("ui",
   Seq(core, coreI18n),
   Seq()
 ).enablePlugins(RoutesCompiler).settings(
-  Compile / unmanagedResources += baseDirectory.value / ".." / ".." / "public" / "logo" / "lixiangqi.svg",
+  Compile / resourceGenerators += Def.task {
+    val source = (LocalRootProject / baseDirectory).value / "public" / "logo" / "lixiangqi.svg"
+    val dest = (Compile / resourceManaged).value / source.getName
+    IO.copyFile(source, dest)
+    Seq(dest)
+  }.taskValue,
   Compile / RoutesKeys.generateForwardRouter := false,
   Compile / RoutesKeys.routes / sources ++= {
     val dirs = baseDirectory.value / ".." / ".." / "conf"
