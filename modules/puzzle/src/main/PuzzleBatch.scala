@@ -21,13 +21,7 @@ final class PuzzleBatch(
       colls.puzzle:
         _.aggregateList(nb): framework =>
           import framework.*
-          Match(
-            Puzzle.activeSelector ++ $doc(
-              "themes" -> "doubleCannons",
-              "playback.objective" -> "mate",
-              "playback.solutions.0" -> $doc("$size" -> 1)
-            )
-          ) -> List(Sample(nb))
+          Match(PuzzleBatch.lotusSelector) -> List(Sample(nb))
         .map(_.flatMap(puzzleReader.readOpt).toVector)
 
   def nextForMe(difficulty: PuzzleDifficulty, nb: Int)(using Option[Me], Perf): Fu[Vector[Puzzle]] =
@@ -74,3 +68,11 @@ final class PuzzleBatch(
                 .map:
                   _.view.flatMap(puzzleReader.readOpt).toVector
               .mon(lila.mon.puzzle.selector.user.batch(nb = nb))
+
+object PuzzleBatch:
+  private[puzzle] val lotusSelector = Puzzle.activeSelector ++ $doc(
+    "themes" -> "doubleCannons",
+    "playback.objective" -> "mate",
+    "playback.solutions.0" -> $doc("$size" -> 1),
+    "playback.solutions" -> $doc("$not" -> $doc("$elemMatch" -> $doc("$not" -> $doc("$size" -> 1))))
+  )

@@ -40,6 +40,9 @@ final class PuzzleMobileAttempts(
                   .inject(Some((Acknowledgement(win, diff), Some(value))))
     if owner.isEmpty then save() else checkSignedStore().flatMap(_ => save())
 
+  def signedTransaction[A](work: DB => Fu[A]): Fu[A] =
+    checkSignedStore().flatMap(_ => transaction()(work))
+
   def guest(id: PuzzleId, token: String, win: PuzzleWin): Fu[Boolean] =
     deliver(None, id, token): db =>
       db.collection[Coll](puzzles.name.value)

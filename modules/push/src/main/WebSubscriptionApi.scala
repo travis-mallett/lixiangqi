@@ -28,6 +28,9 @@ final class WebSubscriptionApi(coll: Coll)(using Executor):
   def unsubscribeBySession(id: SessionId | AccessTokenId): Funit =
     coll.delete.one($id(id.toString)).void
 
+  def unsubscribeByUserAndSession(userId: UserId, id: SessionId): Funit =
+    coll.delete.one($doc("_id" -> id.toString, "userId" -> userId)).void
+
   def unsubscribeByUser(user: User): Funit =
     coll.delete.one($doc("userId" -> user.id)).void
 

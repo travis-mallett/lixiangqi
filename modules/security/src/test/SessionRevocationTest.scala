@@ -1,0 +1,85 @@
+package lila.security
+
+import scala.concurrent.Await
+import org.apache.pekko.actor.ActorSystem
+import reactivemongo.api.AsyncDriver
+
+import lila.core.id.SessionId
+import lila.core.security.WebSessionEviction
+import lila.db.dsl.{ *, given }
+
+class SessionRevocationTest extends munit.FunSuite:
+  test("session revocations evict matching warm caches across stores and preserve other sessions"):
+    val uri = sys.env.get("LIXIANGQI_IN_PLAY_TEST_URI")
+    assume(uri.isDefined)
+    given Executor = scala.concurrent.ExecutionContext.global
+    given system: ActorSystem = ActorSystem("session-revocation-test")
+    given Scheduler = system.scheduler
+    given play.api.Mode = play.api.Mode.Test
+    def await[A](future: Fu[A]): A = Await.result(future, 45.seconds)
+    val driver = AsyncDriver()
+    try
+      val db = await(
+        driver
+          .connect(uri.get)
+          .flatMap(_.database("session_revocation_" + java.util.UUID.randomUUID().toString.replace("-", "")))
+      )
+      try
+        val coll = db.collection[Coll]("sessions")
+        val alice = UserId("alice")
+        val bob = UserId("bob")
+        val first = SessionId("first-session-fixture")
+        val second = SessionId("second-session-fixture")
+        val third = SessionId("third-session-fixture")
+        val other = SessionId("other-session-fixture")
+        val peer =
+          SessionStore(coll, lila.memo.CacheApi(), _ => fail("remote evictions must not rebroadcast"))
+        val events = scala.collection.mutable.ListBuffer.empty[WebSessionEviction]
+        val origin = SessionStore(
+          coll,
+          lila.memo.CacheApi(),
+          target =>
+            events += target
+            peer.invalidate(target)
+        )
+        def warm(id: SessionId, owner: UserId): Unit =
+          await(coll.insert.one($doc("_id" -> id, "user" -> owner, "up" -> true, "date" -> nowInstant)))
+          List(origin, peer).foreach(store =>
+            assertEquals(await(store.authInfo(id)).map(_.user), Some(owner))
+          )
+        warm(first, alice)
+        warm(second, alice)
+        warm(third, alice)
+        warm(other, bob)
+
+        await(origin.closeUserAndSessionId(bob, first))
+        assert(events.isEmpty)
+        assert(await(peer.authInfo(first)).isDefined)
+        await(origin.closeUserAndSessionId(alice, first))
+        assert(events.toList match
+          case List(WebSessionEviction.Session(digest)) =>
+            digest == "d614cef8767293f65583649bbcc28a2920d128344546d949c74c99ae3bd20096"
+          case _ => false)
+        List(origin, peer).foreach(store => assert(await(store.authInfo(first)).isEmpty))
+        assert(await(peer.authInfo(second)).isDefined)
+        await(origin.closeUserExceptSessionId(alice, second))
+        assert(await(peer.authInfo(third)).isEmpty)
+        assert(await(peer.authInfo(second)).isDefined)
+        await(origin.closeAllSessionsOf(alice))
+        assert(await(peer.authInfo(second)).isEmpty)
+        assert(await(peer.authInfo(other)).isDefined)
+        await(origin.deleteAllSessionsOf(bob))
+        assert(await(peer.authInfo(other)).isEmpty)
+        assertEquals(
+          events.toList.drop(1),
+          List(
+            WebSessionEviction
+              .Owner(alice, Some("f84ac97414f679fa9e3d7f1f2dc65c22778e0e9720d170ec64be5a11fe26de9c")),
+            WebSessionEviction.Owner(alice, None),
+            WebSessionEviction.Owner(bob, None)
+          )
+        )
+      finally await(db.drop())
+    finally
+      try await(driver.close())
+      finally await(system.terminate())

@@ -20,11 +20,14 @@ final class ErrorHandler(
     extends DefaultHttpErrorHandler(environment, config, router.some)
     with lila.web.ResponseWriter:
 
+  // Play's default log includes the full URI, which can identify a private mobile game seat.
+  override def logServerError(req: RequestHeader, exception: UsefulException): Unit =
+    loggerHttp.error(s"ERROR 500 ${req.method} ${HTTPRequest.actionName(req)}", exception)
+
   override def onProdServerError(req: RequestHeader, exception: UsefulException) =
     Future {
       val actionName = HTTPRequest.actionName(req)
       lila.mon.http.errorCount(actionName, ClientName(req).name, req.method, 500).increment()
-      loggerHttp.error(s"ERROR 500 $actionName", exception)
       if canShowErrorPage(req) then
         given PageContext = PageContext(
           lila.api.Context(req, lila.core.i18n.defaultLang, LoginContext.anon, lila.pref.Pref.default),

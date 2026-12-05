@@ -1,7 +1,6 @@
 package lila.web
 
 import play.api.mvc.RequestHeader
-import scalalib.net.Bearer
 
 import lila.core.net.IpAddress
 import lila.core.socket.Sri
@@ -57,7 +56,7 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
     RateLimit[IpAddress](credits = 20 * 10, duration = 24.hour, key = "broadcast.tournament.ip")
   )
 
-  val eventStream = RateLimit[Bearer](30, 10.minutes, "api.stream.event.bearer")
+  val eventStream = RateLimit[lila.core.misc.oauth.AccessTokenId](30, 10.minutes, "api.stream.event.bearer")
 
   val userActivity = RateLimit[IpAddress](credits = 15, duration = 2.minutes, key = "user_activity.api.ip")
 

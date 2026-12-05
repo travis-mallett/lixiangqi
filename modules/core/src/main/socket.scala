@@ -108,6 +108,8 @@ object protocol:
     }
 
     case object WsBoot extends In
+    case class WebSessionEvict(target: lila.core.security.WebSessionEviction) extends In
+    case class OAuthRevoke(id: lila.core.misc.oauth.AccessTokenId) extends In
     case class ConnectUser(userId: UserId) extends In
     case class ConnectUsers(userIds: Iterable[UserId]) extends In
     case class DisconnectUsers(userIds: Iterable[UserId]) extends In

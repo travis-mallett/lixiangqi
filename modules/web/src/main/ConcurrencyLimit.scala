@@ -1,12 +1,15 @@
 package lila.web
 
+import java.time.Duration
+import scala.util.control.NonFatal
+import com.github.benmanes.caffeine.cache.{ Caffeine, Expiry, Ticker }
 import org.apache.pekko.stream.scaladsl.*
 import play.api.libs.json.Json
 import play.api.mvc.{ RequestHeader, Result }
 import play.api.mvc.Results.TooManyRequests
 import lila.common.HTTPRequest
 
-/** only allow X streams at a time per key */
+/** Only allow X streams at a time per key. */
 final class ConcurrencyLimit[K](
     key: String,
     ttl: FiniteDuration,
@@ -18,47 +21,97 @@ final class ConcurrencyLimit[K](
   private val storage = ConcurrencyLimit.Storage(ttl, maxConcurrency, toString)
   private val monitor = lila.mon.security.concurrencyLimit(key)
 
-  def compose[T](k: K)(using RequestHeader): Option[Source[T, ?] => Source[T, ?]] =
-    if storage.get(k) >= maxConcurrency then
-      lila.memo.RateLimit.logger.info(s"concurrency $key $k $reqMsg")
+  def reserve(k: K)(using req: RequestHeader): Option[ConcurrencyLimit.Permit] =
+    val permit = storage.acquire(k)
+    if permit.isEmpty then
+      // Some route paths contain guest seat credentials. The limiter name identifies the operation.
+      lila.memo.RateLimit.logger.info(s"concurrency $key $k ${req.method} ${HTTPRequest.userAgent(req)}")
       monitor.increment()
-      none
-    else
-      storage.inc(k)
-      some:
-        _.watchTermination(): (_, done) =>
-          done.onComplete: _ =>
-            storage.dec(k)
+    permit
 
   def apply[T](k: K)(
       makeSource: => Source[T, ?]
   )(makeResult: Source[T, ?] => Result)(using req: RequestHeader): Result =
-    compose[T](k).fold(limitedDefault(maxConcurrency)): watch =>
-      makeResult(watch(makeSource))
-
-  private def reqMsg(using req: RequestHeader) = s"${req.path} ${HTTPRequest.userAgent(req)}"
+    reserve(k).fold(limitedDefault(maxConcurrency))(_.run(makeSource)(makeResult))
 
 object ConcurrencyLimit:
 
-  final class Storage[K](
+  final class Permit private[web] (private[web] val activate: () => Boolean, val release: () => Unit):
+    def and(other: Permit): Permit =
+      Permit(
+        () => activate() && other.activate(),
+        () =>
+          release(); other.release()
+      )
+
+    def run[T](makeSource: => Source[T, ?])(makeResult: Source[T, ?] => Result)(using Executor): Result =
+      try
+        makeResult(makeSource.watchTermination(): (mat, done) =>
+          if !activate() then
+            release()
+            throw IllegalStateException("Expired stream reservation")
+          done.onComplete(_ => release())
+          mat)
+      catch
+        case NonFatal(e) =>
+          release()
+          throw e
+
+  private[web] final class Storage[K](
       ttl: FiniteDuration,
       maxConcurrency: Int,
-      toString: K => String = (k: K) => k.toString
-  )(using Executor):
-    private val storage = lila.memo.CacheApi.scaffeineNoScheduler
-      .expireAfterWrite(ttl)
-      .build[String, Int]()
+      toString: K => String,
+      ticker: Ticker = Ticker.systemTicker()
+  ):
+    // A reserved response can go unmaterialized. Give it a deadline, but retain an active
+    // stream until completion. Unique permits keep late releases from affecting new arrivals.
+    private type Slots = Map[Object, Long]
+    private val active = Long.MaxValue
+    private val entries = Caffeine
+      .newBuilder()
+      .ticker(ticker)
+      .expireAfter(Expiry.writing[String, Slots] { (_, slots) =>
+        val latest = slots.valuesIterator.max
+        Duration.ofNanos(if latest == active then Long.MaxValue else (latest - ticker.read()).max(0L))
+      })
+      .build[String, Slots]()
+      .asMap()
 
-    private val concurrentMap = storage.underlying.asMap
-
-    def get(k: K) = storage.getIfPresent(toString(k)).orZero
-    def inc(k: K) = concurrentMap.compute(toString(k), (_, c) => (~Option(c) + 1).atMost(maxConcurrency))
-    def dec(k: K) = concurrentMap.computeIfPresent(toString(k), (_, c) => (c - 1).atLeast(0))
+    def acquire(k: K): Option[Permit] =
+      val key = toString(k)
+      val id = new Object
+      val slots = entries.compute(
+        key,
+        (_, previous) =>
+          val now = ticker.read()
+          val live = Option(previous).getOrElse(Map.empty).filter((_, end) => end == active || end > now)
+          if live.size < maxConcurrency then live.updated(id, now + ttl.toNanos) else live
+      )
+      Option.when(slots.contains(id)):
+        Permit(
+          () =>
+            Option(
+              entries.computeIfPresent(
+                key,
+                (_, current) =>
+                  if current.get(id).exists(deadline => deadline == active || deadline > ticker.read()) then
+                    current.updated(id, active)
+                  else current
+              )
+            ).exists(_.get(id).contains(active)),
+          () =>
+            entries.computeIfPresent(
+              key,
+              (_, current) =>
+                val next = current - id
+                if next.isEmpty then null else next
+            )
+        )
 
   def limitedDefault(max: Int) =
     TooManyRequests(Json.obj("error" -> s"Please only run $max request(s) at a time"))
 
-/** only allow X futures at a time per key */
+/** Only allow X futures at a time per key. */
 final class FutureConcurrencyLimit[K](
     key: String,
     ttl: FiniteDuration,
@@ -67,14 +120,16 @@ final class FutureConcurrencyLimit[K](
 )(using Executor):
 
   private val storage = ConcurrencyLimit.Storage(ttl, maxConcurrency, toString)
-
   private lazy val monitor = lila.mon.security.concurrencyLimit(key)
 
   def apply[A](k: K, limited: => Fu[A])(op: => Fu[A]): Fu[A] =
-    if storage.get(k) >= maxConcurrency then
-      monitor.increment()
-      limited
-    else
-      storage.inc(k)
-      op.addEffectAnyway:
-        storage.dec(k)
+    storage.acquire(k) match
+      case None =>
+        monitor.increment()
+        limited
+      case Some(permit) =>
+        try op.addEffectAnyway(permit.release())
+        catch
+          case NonFatal(e) =>
+            permit.release()
+            throw e

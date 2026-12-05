@@ -87,6 +87,7 @@ final class JsonView(rematches: Rematches):
         "drawOffer" -> pov.opponent.isOfferingDraw,
         "takebackOffer" -> pov.opponent.isProposingTakeback
       )
+      .add("clock" -> pov.game.clockConfig.map(JsonView.clockConfigMillis))
       .add("janggiSetup" -> pov.game.janggiSetupColor)
       .add("secondsLeft" -> pov.remainingSeconds)
       .add("tournamentId" -> pov.game.tournamentId)
@@ -107,6 +108,9 @@ final class JsonView(rematches: Rematches):
       .add("blindfold" -> p.blindfold)
 
 object JsonView:
+
+  def clockConfigMillis(clock: Clock.Config): JsObject =
+    Json.obj("initial" -> clock.limit.millis, "increment" -> clock.increment.millis)
 
   def variant(game: Game): JsObject =
     if game.nativeVariant != lila.xiangqi.GameVariant.Xiangqi then

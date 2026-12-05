@@ -1,6 +1,8 @@
 package lila.security
 
-import scala.concurrent.blocking
+import java.nio.charset.StandardCharsets.UTF_8
+import java.security.MessageDigest
+import java.util.HexFormat
 
 import play.api.mvc.RequestHeader
 import reactivemongo.pekkostream.{ PekkoStreamCursor, cursorProducer }
@@ -11,38 +13,53 @@ import lila.common.HTTPRequest
 import lila.core.id.SessionId
 import lila.core.net.{ ApiVersion, IpAddress }
 import lila.core.misc.oauth.AccessTokenId
-import lila.core.security.FingerHash
+import lila.core.security.{ FingerHash, WebSessionEviction }
 import lila.core.socket.Sri
 import lila.db.dsl.{ *, given }
 
-final class SessionStore(val coll: Coll, cacheApi: lila.memo.CacheApi)(using Executor):
+final class SessionStore(
+    val coll: Coll,
+    cacheApi: lila.memo.CacheApi,
+    publishClosed: WebSessionEviction => Unit
+)(using Executor):
 
   import SessionStore.*
   import FingerHash.given
 
-  private val authCache = cacheApi[SessionId, Option[AuthInfo]](65_536, "security.session.info"):
-    _.expireAfterAccess(5.minutes).buildAsyncFuture[SessionId, Option[AuthInfo]]: id =>
-      coll
-        .find($doc("_id" -> id, "up" -> true))
-        .one[Bdoc]
-        .map:
-          _.flatMap: doc =>
-            if doc.getAsOpt[Instant]("date").forall(_.isBefore(nowInstant.minusHours(12))) then
-              coll.updateFieldUnchecked($id(id), "date", nowInstant)
-            doc.getAsOpt[UserId]("user").map { AuthInfo(_, doc.contains("fp")) }
+  private val authCache = cacheApi.notLoading[String, Option[AuthInfo]](65_536, "security.session.info"):
+    _.expireAfterWrite(5.minutes).buildAsync()
 
-  def authInfo(sessionId: SessionId) = authCache.get(sessionId)
+  def authInfo(id: SessionId): Fu[Option[AuthInfo]] =
+    authCache.getFuture(
+      sessionDigest(id),
+      _ =>
+        coll
+          .withReadPreference(ReadPref.pri)
+          .find($doc("_id" -> id, "up" -> true))
+          .one[Bdoc]
+          .map:
+            _.flatMap: doc =>
+              if doc.getAsOpt[Instant]("date").forall(_.isBefore(nowInstant.minusHours(12))) then
+                coll.updateFieldUnchecked($id(id), "date", nowInstant)
+              doc.getAsOpt[UserId]("user").map { AuthInfo(_, doc.contains("fp")) }
+    )
 
-  private def uncache(sessionId: SessionId): Unit =
-    blocking { blockingUncache(sessionId) }
-  private def uncacheAllOf(userId: UserId): Funit =
-    coll.distinctEasy[SessionId, Seq]("_id", $doc("user" -> userId)).map { ids =>
-      blocking:
-        ids.foreach(blockingUncache)
-    }
-  // blocks loading values! https://github.com/ben-manes/caffeine/issues/148
-  private def blockingUncache(sessionId: SessionId) =
-    authCache.underlying.synchronous.invalidate(sessionId)
+  private[security] def invalidate(target: WebSessionEviction): Unit =
+    val entries = authCache.underlying.asMap()
+    target match
+      case WebSessionEviction.Session(digest) =>
+        val _ = entries.remove(digest)
+      case WebSessionEviction.Owner(userId, keepDigest) =>
+        entries.forEach: (key, pending) =>
+          // An in-flight lookup has no known owner and must not repopulate an evicted entry.
+          if !keepDigest.contains(key) && (!pending.isDone || pending.isCompletedExceptionally ||
+              pending.getNow(None).exists(_.user == userId))
+          then
+            val _ = entries.remove(key, pending)
+
+  private def closed(target: WebSessionEviction): Unit =
+    invalidate(target)
+    publishClosed(target)
 
   private[security] def save(
       isSignup: Boolean,
@@ -107,32 +124,35 @@ final class SessionStore(val coll: Coll, cacheApi: lila.memo.CacheApi)(using Exe
       .void
 
   def delete(sessionId: SessionId): Funit =
-    for _ <- coll.update.one($id(sessionId), $set("up" -> false))
-    yield uncache(sessionId)
+    for result <- coll.update.one($doc("_id" -> sessionId, "up" -> true), $set("up" -> false))
+    yield if result.n > 0 then closed(WebSessionEviction.Session(sessionDigest(sessionId)))
 
   def closeUserAndSessionId(userId: UserId, sessionId: SessionId): Funit =
-    for _ <- coll.update.one($doc("user" -> userId, "_id" -> sessionId, "up" -> true), $set("up" -> false))
-    yield uncache(sessionId)
+    for result <- coll.update.one(
+        $doc("user" -> userId, "_id" -> sessionId, "up" -> true),
+        $set("up" -> false)
+      )
+    yield if result.n > 0 then closed(WebSessionEviction.Session(sessionDigest(sessionId)))
 
   def closeUserExceptSessionId(userId: UserId, sessionId: SessionId): Funit =
-    for _ <- coll.update.one(
+    for result <- coll.update.one(
         $doc("user" -> userId, "_id" -> $ne(sessionId), "up" -> true),
         $set("up" -> false),
         multi = true
       )
-    yield uncacheAllOf(userId)
+    yield if result.n > 0 then closed(WebSessionEviction.Owner(userId, Some(sessionDigest(sessionId))))
 
   def closeAllSessionsOf(userId: UserId): Funit =
-    for _ <- coll.update.one(
+    for result <- coll.update.one(
         $doc("user" -> userId, "up" -> true),
         $set("up" -> false),
         multi = true
       )
-    yield uncacheAllOf(userId)
+    yield if result.n > 0 then closed(WebSessionEviction.Owner(userId, None))
 
   def deleteAllSessionsOf(userId: UserId): Funit =
-    for _ <- coll.delete.one($doc("user" -> userId))
-    yield uncacheAllOf(userId)
+    for result <- coll.delete.one($doc("user" -> userId))
+    yield if result.n > 0 then closed(WebSessionEviction.Owner(userId, None))
 
   private given BSONDocumentHandler[UserSession] = Macros.handler[UserSession]
   def openSessions(userId: UserId, nb: Int): Fu[List[UserSession]] =
@@ -150,13 +170,11 @@ final class SessionStore(val coll: Coll, cacheApi: lila.memo.CacheApi)(using Exe
 
   def setFingerPrint(id: SessionId, fp: FingerPrint): Fu[FingerHash] =
     lila.security.FingerHash.from(fp) match
-      case None => fufail(s"Can't hash $id's fingerprint $fp")
+      case None => fufail("Invalid session fingerprint")
       case Some(hash) =>
         for
           _ <- coll.updateField($id(id), "fp", hash)
-          _ = authInfo(id).foreach:
-            _.foreach: i =>
-              authCache.put(id, fuccess(i.copy(hasFp = true).some))
+          _ = invalidate(WebSessionEviction.Session(sessionDigest(id)))
         yield hash
 
   def chronoInfoByUser(user: User): Fu[List[Info]] =
@@ -192,9 +210,9 @@ final class SessionStore(val coll: Coll, cacheApi: lila.memo.CacheApi)(using Exe
       .flatMap(_.drop(1))
       .filter(_._id != keepSessionId)
       .map(_._id)
-    _ <- coll.delete.one($inIds(olds)).void
-    _ <- uncacheAllOf(userId)
-  yield ()
+      .toList
+    result <- coll.delete.one($inIds(olds))
+  yield if result.n > 0 then olds.foreach(id => closed(WebSessionEviction.Session(sessionDigest(id))))
 
   def shareAnIpOrFp(users: PairOf[UserId]): Fu[Boolean] =
     SessionStore.shareAnIpOrFp(coll, users)
@@ -210,6 +228,9 @@ final class SessionStore(val coll: Coll, cacheApi: lila.memo.CacheApi)(using Exe
     }
 
 object SessionStore:
+  private def sessionDigest(id: SessionId): String =
+    HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(id.value.getBytes(UTF_8)))
+
   def shareAnIpOrFp(coll: Coll, users: PairOf[UserId])(using Executor): Fu[Boolean] =
     coll.aggregateExists(_.sec): framework =>
       import framework.*

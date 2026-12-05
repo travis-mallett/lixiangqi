@@ -322,7 +322,11 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
       def limited = rateLimited:
         "Please don't poll this endpoint, it is intended to be streamed. See https://lixiangqi.com/api#tag/board/GET/api/board/game/stream/{gameId}."
       HTTPRequest.bearer(ctx.req).so { bearer =>
-        limit.eventStream(bearer, limited, msg = s"${me.username} ${HTTPRequest.printClient(req)}"):
+        limit.eventStream(
+          lila.oauth.AccessToken.idFromPresented(bearer),
+          limited,
+          msg = s"${me.username} ${HTTPRequest.printClient(req)}"
+        ):
           for
             povs <- env.round.proxyRepo.urgentGames(me)
             challenges <- env.challenge.api.createdByDestId(me)
@@ -478,13 +482,6 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
     ttl = 1.hour,
     maxConcurrency = 3
   )
-  private[controllers] def GlobalConcurrencyLimitPerUserOption[T](using
-      ctx: Context
-  ): Option[SourceIdentity[T]] =
-    ctx.me.fold(some[SourceIdentity[T]](identity)): me =>
-      val limiter = if ctx.isMobileOauth then GlobalConcurrencyLimitUserMobile else GlobalConcurrencyLimitUser
-      limiter.compose[T](me.userId)
-
   private[controllers] def GlobalConcurrencyLimitPerIpAndUserOption[T, U: UserIdOf](
       about: Option[U]
   )(makeSource: => Source[T, ?])(makeResult: Source[T, ?] => Result)(using ctx: Context): Result =
@@ -492,15 +489,20 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
       if ctx.me.exists(u => about.exists(u.is(_)))
       then GlobalConcurrencyLimitPerIP.generous
       else GlobalConcurrencyLimitPerIP.download
+    def limited = lila.web.ConcurrencyLimit.limitedDefault(1)
     ipLimiter
-      .compose[T](req.ipAddress)
-      .flatMap: limitIp =>
-        GlobalConcurrencyLimitPerUserOption[T].map: limitUser =>
-          makeResult(limitIp(limitUser(makeSource)))
-      .getOrElse:
-        lila.web.ConcurrencyLimit.limitedDefault(1)
-
-  private type SourceIdentity[T] = Source[T, ?] => Source[T, ?]
+      .reserve(req.ipAddress)
+      .fold(limited): ip =>
+        ctx.me match
+          case None => ip.run(makeSource)(makeResult)
+          case Some(me) =>
+            val userLimiter =
+              if ctx.isMobileOauth then GlobalConcurrencyLimitUserMobile else GlobalConcurrencyLimitUser
+            userLimiter.reserve(me.userId) match
+              case None =>
+                ip.release()
+                limited
+              case Some(user) => ip.and(user).run(makeSource)(makeResult)
 
 private[controllers] object Api:
 

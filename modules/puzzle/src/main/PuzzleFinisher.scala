@@ -19,7 +19,8 @@ final private[puzzle] class PuzzleFinisher(
     historyApi: lila.core.history.HistoryApi,
     statsApi: PuzzleStatsApi,
     colls: PuzzleColls,
-    mobileAttempts: PuzzleMobileAttempts
+    mobileAttempts: PuzzleMobileAttempts,
+    kidsRewards: KidsRewards
 )(using Executor, lila.core.config.RateLimit)(using scheduler: Scheduler):
 
   private val sequencer = AsyncActorSequencers[PuzzleId](
@@ -32,12 +33,21 @@ final private[puzzle] class PuzzleFinisher(
 
   def batch(
       angle: PuzzleAngle,
-      solutions: List[Solution]
+      solutions: List[Solution],
+      kids: Boolean = false
   )(using me: Me, perf: Perf): Fu[List[PuzzleFinisher.Completed]] =
     solutions
       .foldM((perf, List.empty[PuzzleFinisher.Completed])):
         case ((perf, rounds), sol) =>
-          finish(sol.id, angle, sol.win, sol.rated, None, sol.attempt)(using me, perf).map:
+          finish(
+            sol.id,
+            angle,
+            sol.win,
+            sol.rated,
+            None,
+            sol.attempt,
+            Option.when(kids)(sol.solved.getOrElse(sol.win.yes))
+          )(using me, perf).map:
             case Some(completed) => (completed.perf, completed :: rounds)
             case None => (perf, rounds)
       .map: (_, rounds) =>
@@ -58,7 +68,8 @@ final private[puzzle] class PuzzleFinisher(
       win: PuzzleWin,
       rated: Rated,
       traffic: Option[lila.core.traffic.TrafficEvent],
-      attempt: Option[String]
+      attempt: Option[String],
+      kidsSolved: Option[Boolean] = None
   )(using me: Me, perf: Perf): Fu[Option[PuzzleFinisher.Completed]] =
     import PuzzleFinisher.Completed
     lazy val ratingUpdateAllowed = canUpdatePuzzleRating(me.userId, false)(true)
@@ -180,16 +191,24 @@ final private[puzzle] class PuzzleFinisher(
                       Completed(round, userPerf, IntRatingDiff(diff), true, prevRound.isEmpty.option(perf))
                     )
 
+    def signedScore(db: reactivemongo.api.DB): Fu[Option[Completed]] =
+      for
+        current <- userApi.perfInTransaction(me.userId, PerfType.Puzzle, db)
+        completed <- score(Some(db), current)
+        _ <- (completed, kidsSolved) match
+          case (Some(done), Some(solved)) =>
+            kidsRewards.record(db, done.round, solved && win.yes && rated.yes)
+          case _ => funit
+      yield completed
+
     val result = sequencer(id):
       attempt match
+        case None if kidsSolved.isDefined => mobileAttempts.signedTransaction(signedScore)
         case None => score(None, perf)
         case Some(token) =>
           mobileAttempts
             .deliver(Some(me.userId), id, token): db =>
-              userApi
-                .perfInTransaction(me.userId, PerfType.Puzzle, db)
-                .flatMap(current => score(Some(db), current))
-                .map(_.map(done => (done.round.win, done.diff.value, done)))
+              signedScore(db).map(_.map(done => (done.round.win, done.diff.value, done)))
             .map(_.map { (ack, fresh) =>
               fresh.getOrElse(
                 Completed(

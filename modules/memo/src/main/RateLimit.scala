@@ -4,7 +4,7 @@ import alleycats.Zero
 
 import lila.core.config.RateLimit as Enforce
 
-/** Throttler that allows X operations per Y unit of time Not thread safe
+/** Throttler that allows X operations per Y unit of time
   */
 final class RateLimit[K](
     credits: Int,
@@ -19,8 +19,6 @@ final class RateLimit[K](
     .expireAfterWrite(duration)
     .build[K, (Cost, ClearAt)]()
 
-  private inline def makeClearAt = nowMillis + duration.toMillis
-
   private val monitor = lila.mon.security.rateLimit(key)
 
   def chargeable[A](k: K, default: => A, cost: Cost = 1, msg: => String = "")(
@@ -32,22 +30,28 @@ final class RateLimit[K](
   def apply[A](k: K, default: => A, cost: Cost = 1, msg: => String = "")(op: => A): A =
     if cost < 1 then op
     else
-      storage.getIfPresent(k) match
-        case None =>
-          storage.put(k, cost -> makeClearAt)
-          op
-        case Some(a, clearAt) if a < credits =>
-          storage.put(k, (a + cost) -> clearAt)
-          op
-        case Some(_, clearAt) if nowMillis > clearAt =>
-          storage.put(k, cost -> makeClearAt)
-          op
-        case _ if enforce.yes =>
-          if log then RateLimit.logger.info(s"$key $credits/$duration $k cost: $cost $msg")
-          monitor.increment()
-          default
-        case _ =>
-          op
+      var charged = false
+      storage.underlying.asMap.compute(
+        k,
+        (_, previous) =>
+          val now = nowMillis
+          previous match
+            case null =>
+              charged = true
+              cost -> (now + duration.toMillis)
+            case (_, clearAt) if now > clearAt =>
+              charged = true
+              cost -> (now + duration.toMillis)
+            case (used, clearAt) if used < credits =>
+              charged = true
+              (used + cost) -> clearAt
+            case current => current
+      )
+      if charged || !enforce.yes then op
+      else
+        if log then RateLimit.logger.info(s"$key $credits/$duration $k cost: $cost $msg")
+        monitor.increment()
+        default
 
   def status(k: K) = Status(storage.getIfPresent(k).so(_._1), credits)
 

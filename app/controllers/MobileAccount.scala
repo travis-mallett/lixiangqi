@@ -171,6 +171,18 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
     _ <- env.push.unregisterDevices(summon[Me])
   yield ()
 
+  private def endOtherSessions(using ctx: Context, me: Me): Funit =
+    val bearer = lila.common.HTTPRequest.bearer(ctx.req)
+    val keep = bearer.map(lila.oauth.AccessToken.idFromPresented)
+    // Older inbox registrations hashed the entire signed presentation.
+    val pushSessions = (keep.toList ++ bearer.map(lila.oauth.AccessToken.idFrom)).distinct
+    for
+      _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, keep)
+      _ <- env.security.store.closeAllSessionsOf(me)
+      _ <- env.push.browserSub.unsubscribeByUser(me)
+      _ <- env.push.unregisterOtherDevices(me, pushSessions)
+    yield ()
+
   def change(kind: String) = ScopedBody(_.Mobile.Account) { ctx ?=> me ?=>
     confirmed:
       auth.HasherRateLimit:
@@ -188,7 +200,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                   for
                     _ <- env.security.authenticator.setPassword(me, ClearPassword(data.newPasswd1))
                     _ <- env.mod.logApi.setPassword
-                    _ <- endSessions
+                    _ <- endOtherSessions
                   yield JsonOk(Json.obj("ok" -> true))
               )
           case "email" =>
@@ -217,7 +229,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                 data =>
                   for
                     _ <- env.user.repo.setupTwoFactor(me, lila.user.TotpSecret.decode(data.secret))
-                    _ <- endSessions
+                    _ <- endOtherSessions
                   yield JsonOk(Json.obj("ok" -> true))
               )
           case "twofactor-disable" =>
@@ -284,16 +296,17 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
       bindForm(Form(single("id" -> nonEmptyText(maxLength = 512))))(
         invalid,
         id =>
-          (kind match
-            case "session" if id == "all" => endSessions
+          kind match
+            case "session" if id == "all" => endSessions.flatMap(_ => done)
             case "session" =>
               val session = lila.core.id.SessionId(id)
-              env.security.store.closeUserAndSessionId(me, session) >> env.push.browserSub
-                .unsubscribeBySession(session)
-            case "client" => env.oAuth.tokenApi.revokeByClientOrigin(lila.core.net.Origin(id))
-            case "token" => env.oAuth.tokenApi.revokeById(lila.core.misc.oauth.AccessTokenId(id))
-            case _ => fufail(IllegalArgumentException("Unknown revocation"))
-          ).flatMap(_ => done)
+              (env.security.store.closeUserAndSessionId(me, session) >> env.push.browserSub
+                .unsubscribeByUserAndSession(me.userId, session)).flatMap(_ => done)
+            case "client" =>
+              env.oAuth.tokenApi.revokeByClientOrigin(lila.core.net.Origin(id)).flatMap(_ => done)
+            case "token" =>
+              env.oAuth.tokenApi.revokeById(lila.core.misc.oauth.AccessTokenId(id)).flatMap(_ => done)
+            case _ => error(400, "unknown_action").toFuccess
       )
   }
 

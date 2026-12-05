@@ -3,27 +3,26 @@ package lila.puzzle
 import lila.db.AsyncColl
 import lila.db.dsl.{ *, given }
 
-/** One immutable receipt per account/puzzle. The built-in _id index makes both retries and concurrent device
-  * submissions idempotent, without a transaction between a receipt and a mutable balance. Balances derive
-  * from receipts.
+/** First-submission decisions and earned receipts commit with scoring. Decision keys have a separate prefix
+  * so older servers and existing balances count only actual awards.
   */
-final class KidsRewards(coll: AsyncColl, puzzleExists: PuzzleId => Fu[Boolean])(using Executor):
+final class KidsRewards(coll: AsyncColl)(using Executor):
 
-  def award(userId: UserId, rounds: List[PuzzleRound]): Funit =
-    rounds.sequentiallyVoid: round =>
-      // Casual finishers can acknowledge a result without loading its puzzle.
-      puzzleExists(round.id.puzzleId).flatMap: exists =>
-        exists.so:
-          coll(
-            _.update.one(
-              $id(PuzzleRound.Id(userId, round.id.puzzleId).toString),
-              $doc("$setOnInsert" -> $doc("at" -> nowInstant)),
-              upsert = true
-            )
-          ).void.recover(lila.db.ignoreDuplicateKey)
+  private[puzzle] def record(db: reactivemongo.api.DB, round: PuzzleRound, qualified: Boolean): Funit =
+    val receipts = db.collection[Coll](coll.name.value)
+    val id = round.id.toString
+    val eligible = qualified && round.firstWin
+    for
+      decision <- receipts.update.one(
+        $id(s"!$id"),
+        $doc("$setOnInsert" -> $doc("at" -> nowInstant, "eligible" -> eligible)),
+        upsert = true
+      )
+      _ <- (eligible && decision.upserted.nonEmpty).so:
+        receipts.update.one($id(id), $doc("$setOnInsert" -> $doc("at" -> nowInstant)), upsert = true).void
+    yield ()
 
   def earned(userId: UserId): Fu[Long] =
-    // User IDs cannot contain ':'. An anchored literal prefix uses the _id index.
     coll(_.countSel($doc("_id" -> $doc("$regex" -> s"^${userId}:")))).map(_.toLong)
 
 object KidsRewards:

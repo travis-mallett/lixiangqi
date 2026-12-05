@@ -175,15 +175,26 @@ index b2d31ea..ef64753 100644
      connectionsByOrigin.foreach: (origin, count) =>
        connection.byOrigin.withTag("origin", origin).update(count)
 diff --git a/src/main/scala/actor/ClientActor.scala b/src/main/scala/actor/ClientActor.scala
+index 46480d9..cfa8908 100644
 --- a/src/main/scala/actor/ClientActor.scala
 +++ b/src/main/scala/actor/ClientActor.scala
-@@ -18,12 +18,14 @@
+@@ -1,7 +1,7 @@
+ package lila.ws
+ 
+ import com.typesafe.scalalogging.Logger
+-import org.apache.pekko.actor.typed.Behavior
++import org.apache.pekko.actor.typed.{ Behavior, BehaviorInterceptor, TypedActorContext }
+ import org.apache.pekko.actor.typed.scaladsl.{ ActorContext, Behaviors }
+ 
+ import lila.ws.util.{ RequestHeader, SmallBoundedQueueSet }
+@@ -18,12 +18,14 @@ object ClientActor:
  
    def onStart(deps: Deps, ctx: ActorContext[ClientMsg]): Unit =
      LilaWsServer.updateConnections(deps.req, +1)
 +    if !deps.req.flag.contains(Flag.api) then LilaWsServer.presence.connect(ctx.self, deps.req)
      busChansOf(deps.req).foreach { Bus.subscribe(_, ctx.self) }
-     AnnounceApi.onConnect(deps)
+-    AnnounceApi.onConnect(deps)
++    if !deps.req.credential.exists(_.route.isDefined) then AnnounceApi.onConnect(deps)
  
    def onStop(state: State, deps: Deps, ctx: ActorContext[ClientMsg]): Unit =
      import deps.*
@@ -192,17 +203,64 @@ diff --git a/src/main/scala/actor/ClientActor.scala b/src/main/scala/actor/Clien
      Fens.unwatch(state.watchedGames.value, ctx.self)
      (Bus.channel.mlat :: Bus.channel.tvChannels :: busChansOf(req)).foreach { Bus.unsubscribe(_, ctx.self) }
      req.user.foreach: user =>
-@@ -61,6 +63,10 @@
-     import deps.*
+@@ -62,6 +64,10 @@ object ClientActor:
  
      msg match
-+
+ 
 +      case ClientOut.Presence(activity, group) =>
 +        if !req.flag.contains(Flag.api) then LilaWsServer.presence.update(ctx.self, activity, group)
 +        state
- 
++
        case msg: ClientOut.Ping =>
          clientIn(ClientIn.Pong)
+         sitePing(state, deps, msg)
+@@ -144,7 +150,29 @@ object ClientActor:
+   private val logger = Logger("ClientActor")
+ 
+   private def busChansOf(req: Req) =
+-    Bus.channel.all :: Bus.channel.sri(req.sri) :: req.flag.map(Bus.channel.flag).toList
++    Bus.channel.all :: Bus.channel.sri(req.sri) :: (req.flag.map(Bus.channel.flag).toList ++
++      req.credential.map(_.lease.channel).toList)
++
++  def authenticated(credential: SocketAuth.Credential, emit: ClientEmit)(
++      start: => ClientBehavior
++  ): ClientBehavior =
++    def close() =
++      emit(ClientIn.Disconnect("Authorization ended"))
++      Behaviors.stopped[ClientMsg]
++    Behaviors.setup: _ =>
++      if !credential.active then close()
++      else
++        Behaviors.intercept(() => new BehaviorInterceptor[ClientMsg, ClientMsg] {
++          override def aroundReceive(
++              ctx: TypedActorContext[ClientMsg],
++              msg: ClientMsg,
++              target: BehaviorInterceptor.ReceiveTarget[ClientMsg]
++          ): ClientBehavior =
++            if msg.isInstanceOf[ClientCtrl.Broom] then credential.lease.check()
++            if !credential.active then close()
++            else if credential.route.forall(_.allows(msg)) then target(ctx, msg)
++            else Behaviors.same
++        })(start)
+ 
+   def Req(header: util.RequestHeader, sri: Sri, auth: Option[Auth.Success]): Req =
+     Req(header, sri, auth, header.flag)
+@@ -157,11 +185,14 @@ object ClientActor:
+   ):
+     export header.{ ip, isLichessMobile }
+     def user: Option[User.Id] = auth.map(_.user)
++    def credential = auth.map:
++      case oauth: Auth.Success.OAuth => oauth.credential
++      case cookie: Auth.Success.Cookie => cookie.credential
+     def isOauth = auth.exists:
+       case _: Auth.Success.OAuth => true
+       case _ => false
+     def authName: RequestHeader.AuthName = auth.match
+-      case Some(Auth.Success.OAuth(_, scopes)) =>
++      case Some(Auth.Success.OAuth(_, scopes, _)) =>
+         if scopes.contains(Auth.mobileScope) then "mobile"
+         else if scopes.contains(Auth.takex3Scope) then
+           if header.isTakex3Web then "takex3-web"
 diff --git a/src/main/scala/actor/StudyClientActor.scala b/src/main/scala/actor/StudyClientActor.scala
 --- a/src/main/scala/actor/StudyClientActor.scala
 +++ b/src/main/scala/actor/StudyClientActor.scala
@@ -658,15 +716,13 @@ diff --git a/src/main/scala/evalCache/package.scala b/src/main/scala/evalCache/p
  val MIN_KNODES = Knodes(3000)
  val MIN_DEPTH = Depth(20)
 diff --git a/src/main/scala/ipc/ClientIn.scala b/src/main/scala/ipc/ClientIn.scala
+index 7722ec0..897df86 100644
 --- a/src/main/scala/ipc/ClientIn.scala
 +++ b/src/main/scala/ipc/ClientIn.scala
-@@ -33,6 +33,18 @@
-         "t" -> "n",
-         "d" -> members,
-         "r" -> rounds
-+      )
-+    )
-+
+@@ -36,6 +36,18 @@ object ClientIn:
+       )
+     )
+ 
 +  case class HomepageCounters(members: Int, rounds: Int, poolCounts: Map[String, Int]) extends ClientIn:
 +    val write = Json.stringify(
 +      Json.obj(
@@ -676,19 +732,30 @@ diff --git a/src/main/scala/ipc/ClientIn.scala b/src/main/scala/ipc/ClientIn.sca
 +          "rounds" -> rounds,
 +          "poolCounts" -> poolCounts
 +        )
-       )
-     )
++      )
++    )
++
+   case class Announce(json: JsonString) extends ClientIn:
+     lazy val write = cliMsg("announce", json)
  
-@@ -144,9 +156,6 @@
-   def roundTourStanding(data: JsonString) = payload("tourStanding", data)
+@@ -70,6 +82,7 @@ object ClientIn:
+ 
+   case class Payload(json: JsonString) extends ClientIn:
+     def write = json.value
++    lazy val eventType: Option[String] = scala.util.Try((Json.parse(json.value) \ "t").as[String]).toOption
+   def payload(js: JsValue) = Payload(JsonString(Json.stringify(js)))
+   def payload(tpe: String, js: JsonString) = Payload(JsonString(cliMsg(tpe, js)))
+ 
+@@ -145,9 +158,6 @@ object ClientIn:
  
    def roundFull(data: JsonString) = payload("full", data)
--
+ 
 -  case object NodeEmptyForAppBC extends ClientIn:
 -    def write = cliMsg("node")
- 
+-
    case class VoiceChat(userIds: Iterable[User.Id]) extends ClientIn:
      def write = cliMsg("voiceChat", userIds)
+ 
 diff --git a/src/main/scala/ipc/ClientOut.scala b/src/main/scala/ipc/ClientOut.scala
 --- a/src/main/scala/ipc/ClientOut.scala
 +++ b/src/main/scala/ipc/ClientOut.scala
@@ -1232,7 +1299,7 @@ new file mode 100644
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i10i9"}}""").get.isInstanceOf[ClientOut.RoundMove])
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9"}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
-index 80d2623..8406511 100644
+index 80d2623..9f8ec66 100644
 --- a/src/main/scala/Auth.scala
 +++ b/src/main/scala/Auth.scala
 @@ -22,7 +22,7 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
@@ -1244,7 +1311,40 @@ index 80d2623..8406511 100644
              case None => Future.successful(None)
  
    def sidFromReq(req: RequestHeader): Option[String] =
-@@ -60,29 +60,41 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -39,50 +39,66 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+     sidFromReq(req) orElse sriFromReq(req).map(_.value)
+ 
+   private def sessionAuth(sid: String): Future[Option[Success.Cookie]] =
+-    mongo
+-      .security:
+-        _.find(BSONDocument("_id" -> sid, "up" -> true), sessionAuthDbProj).one[BSONDocument]
+-      .map:
+-        _.flatMap { _.getAsOpt[User.Id]("user") }
+-      .map:
+-        _.map: user =>
+-          Success.Cookie:
+-            Impersonations
+-              .get(user.into(User.ModId))
+-              .getOrElse:
+-                seenAt.set(user, None)
+-                user
++    val session = SocketAuth.cookie(sid):
++      mongo.security(_.withReadPreference(reactivemongo.api.ReadPreference.primary)
++        .find(BSONDocument("_id" -> sid, "up" -> true), sessionAuthDbProj).one[BSONDocument])
++        .map(_.flatMap(_.getAsOpt[User.Id]("user")))
++    session.map:
++      _.map: (owner, credential) =>
++        val user = Impersonations.get(owner.into(User.ModId)).getOrElse:
++          seenAt.set(owner, None)
++          owner
++        Success.Cookie(user, credential)
+ 
+   private val sessionAuthDbProj = Some(BSONDocument("_id" -> false, "user" -> true))
+-  private val tokenAuthDbProj = Some(BSONDocument("_id" -> false, "userId" -> true, "scopes" -> true))
++  private val tokenAuthDbProj =
++    Some(BSONDocument("_id" -> false, "userId" -> true, "scopes" -> true, "expires" -> true))
+ 
+   private val cookieName = config.getString("cookie.name")
  
    private val bearerSigners = config.getStringList("oauth.secrets").asScala.toList.map(Algo.hmac)
  
@@ -1278,6 +1378,12 @@ index 80d2623..8406511 100644
 -  private def bearerAuth(bearer: Bearer): Future[Option[Success]] =
 +  private def bearerAuth(bearer: Bearer, allowedScopes: List[String]): Future[Option[Success]] =
      val tokenId = AccessTokenId.from(bearer)
++    // Acquire before the lookup so a revocation racing the upgrade can
++    // invalidate its result before the socket joins the user registry.
++    val lease = SocketAuth.token(tokenId):
++      mongo.oauthColl
++        .flatMap(_.find(BSONDocument("_id" -> tokenId), Some(BSONDocument("_id" -> true))).one[BSONDocument])
++        .map(_.nonEmpty)
      mongo.oauthColl
        .flatMap:
          _.find(
@@ -1292,7 +1398,24 @@ index 80d2623..8406511 100644
            ),
            tokenAuthDbProj
          ).one[BSONDocument]
-@@ -111,6 +123,7 @@ object Auth:
+@@ -91,9 +107,15 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+           doc <- res
+           id <- doc.getAsOpt[User.Id]("userId")
+           scopes <- doc.getAsOpt[List[String]]("scopes")
++          credential = SocketAuth.Credential(
++            lease,
++            doc.getAsOpt[java.time.Instant]("expires"),
++            SocketAuth.NativeRoom.forGrant(allowedScopes)
++          )
++          if credential.active
+         yield
+           seenAt.set(id, Some(tokenId))
+-          Success.OAuth(id, scopes.mkString(","))
++          Success.OAuth(id, scopes.mkString(","), credential)
+ 
+   private def sessionIdFromReq(req: RequestHeader): Option[String] =
+     req
+@@ -111,11 +133,12 @@ object Auth:
    private val appealPrefix = "appeal:"
  
    val mobileScope = "web:mobile"
@@ -1300,8 +1423,15 @@ index 80d2623..8406511 100644
    val takex3Scope = "web:polygon"
  
    enum Success(val user: User.Id):
+-    case Cookie(u: User.Id) extends Success(u)
+-    case OAuth(u: User.Id, scopes: String) extends Success(u)
++    case Cookie(u: User.Id, credential: SocketAuth.Credential) extends Success(u)
++    case OAuth(u: User.Id, scopes: String, credential: SocketAuth.Credential) extends Success(u)
+ 
+   opaque type Bearer = String
+   object Bearer extends OpaqueString[Bearer]
 diff --git a/src/main/scala/Controller.scala b/src/main/scala/Controller.scala
-index 6ca7370..847f798 100644
+index 6ca7370..eee8ce6 100644
 --- a/src/main/scala/Controller.scala
 +++ b/src/main/scala/Controller.scala
 @@ -20,10 +20,23 @@ final class Controller(
@@ -1328,6 +1458,26 @@ index 6ca7370..847f798 100644
    private def siteEndpoint(req: Req) =
      endpoint(
        name = "site",
+@@ -38,8 +51,9 @@ final class Controller(
+ 
+   def lobby(header: RequestHeader) =
+     WebSocket(header): req =>
+-      Future.successful(
+-        endpoint(
++      Future.successful:
++        if header.headers.authorization.isDefined && req.user.isEmpty then Left(HttpResponseStatus.UNAUTHORIZED)
++        else endpoint(
+           name = "lobby",
+           behavior = emit =>
+             LobbyClientActor.start:
+@@ -49,7 +63,6 @@ final class Controller(
+           credits = 30,
+           interval = 30.seconds
+         )
+-      )
+ 
+   def simul(id: Simul.Id, header: RequestHeader) =
+     WebSocket(header): req =>
 @@ -73,6 +86,8 @@ final class Controller(
          .tourExists(id)
          .zip(mongo.troll.is(req.user))
@@ -1337,6 +1487,20 @@ index 6ca7370..847f798 100644
            case (true, isTroll) =>
              endpoint(
                name = "tour",
+@@ -320,7 +335,12 @@ object Controller:
+     Monitor.connection.open(name, req.header.headers.origin, req.authName)
+     Right:
+       Endpoint(
+-        behavior,
++        emit => req.credential match
++          case Some(credential) =>
++            ClientActor.authenticated(credential, emit) {
++              behavior(msg => if credential.active then emit(msg))
++            }
++          case None => behavior(emit),
+         RateLimit(
+           maxCredits = credits,
+           intervalMillis = interval.toMillis.toInt,
 diff --git a/src/main/scala/Router.scala b/src/main/scala/Router.scala
 index 933b4b8..87105cc 100644
 --- a/src/main/scala/Router.scala
@@ -1351,25 +1515,23 @@ index 933b4b8..87105cc 100644
        case Array("analysis", "socket") => controller.site(req)
        case Array("analysis", "socket", _) => controller.site(req)
 diff --git a/src/main/scala/actor/SiteClientActor.scala b/src/main/scala/actor/SiteClientActor.scala
-index 04f2584..25324ed 100644
+index 04f2584..c3c2eda 100644
 --- a/src/main/scala/actor/SiteClientActor.scala
 +++ b/src/main/scala/actor/SiteClientActor.scala
-@@ -2,6 +2,7 @@ package lila.ws
+@@ -9,7 +9,11 @@ object SiteClientActor:
  
- import org.apache.pekko.actor.typed.scaladsl.Behaviors
- import org.apache.pekko.actor.typed.{ Behavior, PostStop }
-+import play.api.libs.json.Json
+   import ClientActor.*
  
- import ipc.*
- 
-@@ -23,11 +24,15 @@ object SiteClientActor:
- 
-           case ctrl: ClientCtrl => socketControl(state, deps, ctrl)
- 
-+          case in: ClientIn if !allowsIncoming(deps.req.header.path, in) => Behaviors.same
-+
-           case in: ClientIn =>
-             clientInReceive(state, deps, in) match
+-  def start(deps: Deps): Behavior[ClientMsg] =
++  def start(initial: Deps): Behavior[ClientMsg] =
++    val path = initial.req.header.path
++    val deps = if path == "/mobile/inbox" || path == "/mobile/presence" then
++      initial.copy(clientIn = msg => if allowsIncoming(path, msg) then initial.clientIn(msg))
++    else initial
+     Behaviors.setup: ctx =>
+       import deps.*
+       onStart(deps, ctx)
+@@ -28,6 +32,8 @@ object SiteClientActor:
                case None => Behaviors.same
                case Some(s) => apply(s, deps)
  
@@ -1378,7 +1540,7 @@ index 04f2584..25324ed 100644
            case msg: ClientOutSite =>
              val newState = globalReceive(state, deps, ctx, msg)
              if newState == state then Behaviors.same
-@@ -42,3 +47,29 @@ object SiteClientActor:
+@@ -42,3 +48,27 @@ object SiteClientActor:
          onStop(state, deps, ctx)
          Behaviors.same
        }
@@ -1390,13 +1552,11 @@ index 04f2584..25324ed 100644
 +        case _: ClientOut.Ping | _: ClientOut.Presence => true
 +        case _ => false)
 +
-+  // A scoped inbox token must not receive unrelated user broadcasts (challenges,
-+  // notifications, game state) just because it shares the user registry.
++  // Both mobile endpoints share the user registry with general website sessions.
 +  private[ws] def allowsIncoming(path: String, msg: ClientIn): Boolean =
-+    path != "/mobile/inbox" || (msg match
++    (path != "/mobile/inbox" && path != "/mobile/presence") || (msg match
 +      case ClientIn.Pong | ClientIn.Resync | ClientIn.ServerRestart | _: ClientIn.Disconnect => true
-+      case ClientIn.Payload(json) =>
-+        scala.util.Try((Json.parse(json.value) \ "t").as[String]).toOption.exists(inboxEvents.contains)
++      case payload: ClientIn.Payload if path == "/mobile/inbox" => payload.eventType.exists(inboxEvents)
 +      case _ => false)
 +
 +  private val inboxEvents = Set(
@@ -1410,9 +1570,10 @@ index 04f2584..25324ed 100644
 +  )
 diff --git a/src/test/scala/MobilePlayAuthTest.scala b/src/test/scala/MobilePlayAuthTest.scala
 new file mode 100644
+index 0000000..4453dc1
 --- /dev/null
 +++ b/src/test/scala/MobilePlayAuthTest.scala
-@@ -0,0 +1,66 @@
+@@ -0,0 +1,146 @@
 +package lila.ws
 +
 +import com.typesafe.config.ConfigFactory
@@ -1479,12 +1640,92 @@ new file mode 100644
 +    assert(!SiteClientActor.allows("/mobile/presence", ClientOut.FollowingOnline(true)))
 +    assert(!SiteClientActor.allows("/mobile/presence", ClientOut.Notified))
 +    assert(SiteClientActor.allows("/socket/v5", ClientOut.FollowingOnline(true)))
++
++  test("presence emits only connection control"):
++    import ipc.ClientIn
++    assert(SiteClientActor.allowsIncoming("/mobile/presence", ClientIn.Pong))
++    assert(SiteClientActor.allowsIncoming("/mobile/presence", ClientIn.ServerRestart))
++    for kind <- List("msgChanged", "msgInbox", "challenge", "notifications", "move") do
++      assert(!SiteClientActor.allowsIncoming("/mobile/presence", ClientIn.payload(kind, JsonString("{}"))))
++
++  test("native lobby and tournament grants retain only their room commands and events"):
++    import SocketAuth.NativeRoom.{ Lobby, Tournament }
++    import ipc.{ ClientIn, ClientOut }
++    assertEquals(SocketAuth.NativeRoom.forGrant(List(Auth.nativePlayScope)), Some(Lobby))
++    assertEquals(SocketAuth.NativeRoom.forGrant(List("tournament:write")), Some(Tournament))
++    val hook = ClientIn.payload("hooks", JsonString("[]"))
++    val privateEvent = ClientIn.payload("msgInbox", JsonString("{}"))
++    val roomReload = ClientIn.onlyFor(_.Room(RoomId("testroom")), ClientIn.payload("reload", JsonString("{}")))
++    assert(Lobby.allows(hook) && Lobby.allows(ClientOut.Ping(None)))
++    assert(Tournament.allows(roomReload) && Tournament.allows(ClientOut.ChatSay("hello")))
++    assert(!Tournament.allows(hook) && !Lobby.allows(roomReload))
++    for room <- List(Lobby, Tournament) do
++      assert(!room.allows(privateEvent) && !room.allows(ClientOut.Notified))
++
++  test("revocation invalidates every handshake sharing a token, without touching another token"):
++    val id = Auth.AccessTokenId.from(Auth.Bearer("fixture-token-one"))
++    val first = SocketAuth.token(id)(Future.successful(true))
++    val other = SocketAuth.token(Auth.AccessTokenId.from(Auth.Bearer("fixture-two")))(Future.successful(true))
++    val pending = SocketAuth.token(id)(Future.successful(true))
++    val valid = SocketAuth.Credential(pending, None)
++    assert(valid.active)
++    assert(!valid.copy(expires = Some(java.time.Instant.EPOCH)).active)
++    assertEquals(ipc.LilaOut.read(s"oauth/revoke ${id.value}"), Some(ipc.LilaOut.RevokeToken(id)))
++    SocketAuth.revokeToken(id)
++    assert(!first.active && !valid.active && other.active)
++
++  test("sockets share one periodic primary recheck and fail closed when the token is gone"):
++    var reads = 0
++    val check = Promise[Boolean]()
++    val id = Auth.AccessTokenId.from(Auth.Bearer("fixture-periodic"))
++    val lease = SocketAuth.token(id):
++      reads += 1
++      check.future
++    val whenDue = System.nanoTime() + 61.seconds.toNanos
++    lease.check(whenDue)
++    lease.check(whenDue)
++    assertEquals(reads, 1)
++    check.success(false)
++    assert(!lease.active)
++
++  test("cookie session closure preserves other browser sessions and separate token grants"):
++    val owner = User.Id("fixture-owner")
++    def session(id: String) = SocketAuth.cookie(id)(Future.successful(Some(owner))).map(_.get._2)
++    for
++      first <- session("browser-a")
++      second <- session("browser-b")
++      kept <- session("browser-c")
++    yield
++      val token = SocketAuth.token(Auth.AccessTokenId("fixture-keep-token"))(Future.successful(true))
++      def digest(s: String) = com.roundeights.hasher.Algo.sha256(s).hex
++      assertEquals(ipc.LilaOut.read(s"session/evict ${digest("browser-a")}"), Some(ipc.LilaOut.RevokeCookie(digest("browser-a"))))
++      SocketAuth.revokeCookie(digest("browser-a"))
++      assert(!first.active && second.active && kept.active && token.active)
++      assertEquals(ipc.LilaOut.read(s"session/evict-owner fixture-owner ${digest("browser-c")}"),
++        Some(ipc.LilaOut.RevokeCookieOwner(owner, Some(digest("browser-c")))))
++      SocketAuth.revokeOwner(owner, Some(digest("browser-c")))
++      assert(!second.active && kept.active && token.active)
++      SocketAuth.revokeOwner(owner, None)
++      assert(!kept.active && token.active)
++
++  test("owner closure during an in-flight browser handshake rechecks the primary"):
++    val owner = User.Id("fixture-race")
++    val first = Promise[Option[User.Id]]()
++    var reads = 0
++    val connecting = SocketAuth.cookie("browser-inflight"):
++      reads += 1
++      if reads == 1 then first.future else Future.successful(None)
++    SocketAuth.revokeOwner(owner, None)
++    first.success(Some(owner))
++    connecting.map: result =>
++      assertEquals(result, None)
++      assertEquals(reads, 2)
 diff --git a/src/test/scala/PresenceTest.scala b/src/test/scala/PresenceTest.scala
 new file mode 100644
-index 0000000..0d78a81
+index 0000000..e8ee621
 --- /dev/null
 +++ b/src/test/scala/PresenceTest.scala
-@@ -0,0 +1,162 @@
+@@ -0,0 +1,166 @@
 +package lila.ws
 +
 +import org.apache.pekko.actor.typed.{ ActorRef, ActorSystem }
@@ -1506,7 +1747,10 @@ index 0000000..0d78a81
 +    val uri = util.RequestUri(s"/?sri=$sri&$query")
 +    val header =
 +      util.RequestHeader(uri, IpAddress("127.0.0.1"), util.RequestHeader.Headers("", "", None, None))
-+    ClientActor.Req(header, Sri(sri), user.map(u => Auth.Success.Cookie(User.Id(u))))
++    val credential = SocketAuth.Credential(
++      SocketAuth.token(Auth.AccessTokenId("presence-test"))(Future.successful(true)), None
++    )
++    ClientActor.Req(header, Sri(sri), user.map(u => Auth.Success.Cookie(User.Id(u), credential)))
 +
 +  test("mixed presence keeps signed-in accounts distinct from anonymous browsers"):
 +    val p = new Presence
@@ -1597,7 +1841,8 @@ index 0000000..0d78a81
 +    val web = ref(); val mobile = ref(); val kids = ref()
 +    p.connect(web, req("web12345", Some("alice"), "activity=puzzle"))
 +    val native = req("mobile12", None, "activity=puzzle").copy(
-+      auth = Some(Auth.Success.OAuth(User.Id("alice"), "mobile:play,puzzle:write"))
++      auth = Some(Auth.Success.OAuth(User.Id("alice"), "mobile:play,puzzle:write",
++        SocketAuth.Credential(SocketAuth.token(Auth.AccessTokenId("fixture"))(Future.successful(true)), None)))
 +    )
 +    p.connect(mobile, native)
 +    p.connect(kids, native.copy(sri = Sri("kids1234")))
@@ -1648,9 +1893,20 @@ index 0000000..0d78a81
 +    p.connect(manchu, req("manchu12", Some("alice"), "activity=manchu-friend"))
 +    assertEquals(p.snapshot(0), Presence.Snapshot(1, 0, Map("jieqi-ai" -> 1, "jieqi" -> 1, "manchu-friend" -> 1, "manchu" -> 1), Set("alice")))
 diff --git a/src/main/scala/LilaHandler.scala b/src/main/scala/LilaHandler.scala
+index 71b3f36..bc6ce6e 100644
 --- a/src/main/scala/LilaHandler.scala
 +++ b/src/main/scala/LilaHandler.scala
-@@ -75,6 +75,7 @@
+@@ -35,6 +35,9 @@ final class LilaHandler(
+ 
+     case TellUsers(us, json) => users.tellMany(us, ClientIn.Payload(json))
+     case DisconnectUser(user) => users.kick(user)
++    case RevokeToken(id) => SocketAuth.revokeToken(id)
++    case RevokeCookie(digest) => SocketAuth.revokeCookie(digest)
++    case RevokeCookieOwner(user, keep) => SocketAuth.revokeOwner(user, keep)
+     case TellRoomUser(roomId, user, json) =>
+       users.tellOne(user, ClientIn.onlyFor(_.Room(roomId), ClientIn.Payload(json)))
+     case TellRoomUsers(roomId, us, json) =>
+@@ -75,6 +78,7 @@ final class LilaHandler(
      case TellLobby(payload) => publish(_.lobby, ClientIn.Payload(payload))
      case TellLobbyActive(payload) => publish(_.lobby, ClientIn.LobbyNonIdle(ClientIn.Payload(payload)))
      case TellSris(sris, payload) => sris.foreach { sri => publish(_.sri(sri), ClientIn.Payload(payload)) }
@@ -1658,10 +1914,30 @@ diff --git a/src/main/scala/LilaHandler.scala b/src/main/scala/LilaHandler.scala
      case LobbyPairings(pairings) =>
        pairings.foreach: (sri, fullId) =>
          val allSris = services.lobby.OldAppSriMemory.allNewSris(sri)
+@@ -100,6 +104,8 @@ final class LilaHandler(
+     case msg => roomHandler(msg)
+ 
+   private val tourHandler: Emit[LilaOut] =
++    case TellRoom(room, json) =>
++      publish(_.room(room), ClientIn.onlyFor(_.Room(room), ClientIn.Payload(json)))
+     case GetWaitingUsers(roomId, name) =>
+       mongo
+         .tournamentActiveUsers(roomId.into(Tour.Id))
 diff --git a/src/main/scala/ipc/LilaOut.scala b/src/main/scala/ipc/LilaOut.scala
+index 04d38f9..7b034b2 100644
 --- a/src/main/scala/ipc/LilaOut.scala
 +++ b/src/main/scala/ipc/LilaOut.scala
-@@ -37,6 +37,7 @@
+@@ -26,6 +26,9 @@ object LilaOut:
+   case class TellUsers(users: Iterable[User.Id], json: JsonString) extends SiteOut
+   case class TellAll(json: JsonString) extends SiteOut
+   case class DisconnectUser(user: User.Id) extends SiteOut
++  case class RevokeToken(id: Auth.AccessTokenId) extends SiteOut
++  case class RevokeCookie(digest: String) extends SiteOut
++  case class RevokeCookieOwner(user: User.Id, keep: Option[String]) extends SiteOut
+   case class TellSri(sri: Sri, json: JsonString) extends SiteOut with LobbyOut with StudyOut
+   case class SetTroll(user: User.Id, v: IsTroll) extends SiteOut
+   case class Impersonate(mod: User.ModId, user: User.Id, v: Boolean) extends SiteOut
+@@ -37,6 +40,7 @@ object LilaOut:
  
    // lobby
  
@@ -1669,15 +1945,21 @@ diff --git a/src/main/scala/ipc/LilaOut.scala b/src/main/scala/ipc/LilaOut.scala
    case class LobbyPairings(pairings: List[(Sri, Game.FullId)]) extends LobbyOut
    case class TellLobby(json: JsonString) extends LobbyOut
    case class TellLobbyActive(json: JsonString) extends LobbyOut
-@@ -163,6 +164,8 @@
+@@ -162,6 +166,14 @@ object LilaOut:
+       case "tell/all" => Some(TellAll(JsonString(args)))
  
        case "disconnect/user" => Some(DisconnectUser(User.Id(args)))
- 
-+      case "lobby/playing-rounds" => args.toIntOption.filter(_ >= 0).map(PlayingRounds.apply)
++      case "oauth/revoke" => Option.when(args.matches("[0-9a-f]{64}"))(RevokeToken(Auth.AccessTokenId(args)))
++      case "session/evict" => Option.when(args.matches("[0-9a-f]{64}"))(RevokeCookie(args))
++      case "session/evict-owner" => args.split(' ') match
++        case Array(user, keep) if user.nonEmpty && (keep == "-" || keep.matches("[0-9a-f]{64}")) =>
++          Some(RevokeCookieOwner(User.Id(user), Option.unless(keep == "-")(keep)))
++        case _ => None
 +
++      case "lobby/playing-rounds" => args.toIntOption.filter(_ >= 0).map(PlayingRounds.apply)
+ 
        case "lobby/pairings" =>
          Some(LobbyPairings {
-           commas(args)
 diff --git a/src/test/scala/PlayingRoundsTest.scala b/src/test/scala/PlayingRoundsTest.scala
 new file mode 100644
 index 0000000..793cdf3
@@ -1723,9 +2005,18 @@ index 0000000..793cdf3
 +    assertEquals(ipc.LilaOut.read("lobby/playing-rounds -1"), None)
 +    assertEquals(ipc.LilaOut.read("lobby/playing-rounds invalid"), None)
 diff --git a/src/main/scala/Mongo.scala b/src/main/scala/Mongo.scala
-index 42aea55..be6b08f 100644
+index 42aea55..1a7beb1 100644
 --- a/src/main/scala/Mongo.scala
 +++ b/src/main/scala/Mongo.scala
+@@ -59,7 +59,7 @@ final class Mongo(config: Config)(using Executor)(using cacheApi: util.CacheApi)
+   def teamMemberColl = collNamed("team_member")
+   def swissColl = collNamed("swiss")
+   def reportColl = collNamed("report2")
+-  def oauthColl = collNamed("oauth2_access_token")
++  def oauthColl = collNamed("oauth2_access_token").map(_.withReadPreference(ReadPreference.primary))(using parasitic)
+   def relayTourColl = collNamed("relay_tour")
+   def relayRoundColl = collNamed("relay")
+   def settingColl = collNamed("setting")
 @@ -125,7 +125,7 @@ final class Mongo(config: Config)(using Executor)(using cacheApi: util.CacheApi)
        }(using parasitic)
  
@@ -1784,3 +2075,279 @@ index 1964951..4c82f82 100644
      def tourId = ext.collect { case RoundExt.InTour(id) => id }
      def swissId = ext.collect { case RoundExt.InSwiss(id) => id }
      def simulId = ext.collect { case RoundExt.InSimul(id) => id }
+diff --git a/src/main/scala/Bus.scala b/src/main/scala/Bus.scala
+index 9e02fb9..5d250be 100644
+--- a/src/main/scala/Bus.scala
++++ b/src/main/scala/Bus.scala
+@@ -28,6 +28,8 @@ object Bus:
+   type ChanSelect = Bus.channel.type => Chan
+ 
+   object channel:
++    inline def oauth(inline id: Auth.AccessTokenId) = s"oauth/$id"
++    inline def cookie(inline digest: String) = s"session/$digest"
+     inline def sri(inline s: Sri) = s"sri/$s"
+     inline def flag(inline f: Flag) = s"flag/$f"
+     val mlat = "mlat"
+diff --git a/src/main/scala/Clients.scala b/src/main/scala/Clients.scala
+index e497f0c..c75e488 100644
+--- a/src/main/scala/Clients.scala
++++ b/src/main/scala/Clients.scala
+@@ -5,15 +5,21 @@ import org.apache.pekko.actor.typed.scaladsl.Behaviors
+ object Clients:
+ 
+   enum Control:
+-    case Start(behavior: ClientBehavior, promise: Promise[Client])
++    case Start(behavior: ClientBehavior, promise: Promise[Client], onStop: Option[() => Unit] = None)
+     case Stop(client: Client)
++    case Stopped(onStop: () => Unit)
+ 
+   def behavior =
+     Behaviors.receive[Control]: (ctx, msg) =>
+       msg match
+-        case Control.Start(behavior, promise) =>
+-          promise.success(ctx.spawnAnonymous(behavior))
++        case Control.Start(behavior, promise, onStop) =>
++          val child = ctx.spawnAnonymous(behavior)
++          onStop.foreach(notify => ctx.watchWith(child, Control.Stopped(notify)))
++          promise.success(child)
+           Behaviors.same
+         case Control.Stop(client) =>
+           ctx.stop(client)
+           Behaviors.same
++        case Control.Stopped(notify) =>
++          notify()
++          Behaviors.same
+diff --git a/src/main/scala/SocketAuth.scala b/src/main/scala/SocketAuth.scala
+new file mode 100644
+index 0000000..17bc62a
+--- /dev/null
++++ b/src/main/scala/SocketAuth.scala
+@@ -0,0 +1,112 @@
++package lila.ws
++
++import com.github.benmanes.caffeine.cache.Caffeine
++import com.roundeights.hasher.Algo
++import java.time.Instant
++import java.util.concurrent.atomic.{ AtomicBoolean, AtomicLong }
++import scala.jdk.CollectionConverters.*
++
++/** Socket actors and pending Mongo lookups hold the same lease for a credential.
++  * The weak map drops entries after their last connection or lookup ends.
++  */
++private[ws] object SocketAuth:
++  private val leases = Caffeine.newBuilder().weakValues().build[String, Lease]()
++  private val owners = Caffeine.newBuilder().weakValues().build[User.Id, CookieOwner]()
++  private val ownerChanges = AtomicLong(0)
++
++  def token(id: Auth.AccessTokenId)(verify: => Future[Boolean]): Lease =
++    leases.get(Bus.channel.oauth(id), key => new Lease(key, 1.minute, () => verify))
++
++  def revokeToken(id: Auth.AccessTokenId): Unit = revoke(Bus.channel.oauth(id))
++  def revokeCookie(digest: String): Unit = revoke(Bus.channel.cookie(digest))
++  private def revoke(channel: String): Unit = Option(leases.getIfPresent(channel)).foreach(_.revoke())
++
++  def cookie(sessionId: String)(read: => Future[Option[User.Id]])(using Executor): Future[Option[(User.Id, Credential)]] =
++    val channel = Bus.channel.cookie(Algo.sha256(sessionId).hex)
++    val lease = leases.get(channel, key => new Lease(key, 5.minutes, () => read.map(_.isDefined)))
++    val before = ownerChanges.get()
++    read.flatMap:
++      case None => Future.successful(None)
++      case Some(user) =>
++        val owner = owners.get(user, _ => new CookieOwner)
++        owner.add(lease)
++        // An owner-wide close may have arrived before the DB told us whose
++        // session this was. Only that race requires a second primary read.
++        val authorized = if before == ownerChanges.get() then Future.successful(true) else read.map(_.contains(user))
++        authorized.map: valid =>
++          Option.when(valid && lease.active)(user -> Credential(lease, None, owner = Some(owner)))
++
++  def revokeOwner(user: User.Id, keep: Option[String]): Unit =
++    ownerChanges.incrementAndGet()
++    Option(owners.getIfPresent(user)).foreach(_.revokeExcept(keep.map(digest => Bus.channel.cookie(digest))))
++
++  final class CookieOwner:
++    private val sessions = new java.util.WeakHashMap[Lease, Boolean]()
++    def add(lease: Lease): Unit = synchronized { sessions.put(lease, true); () }
++    def revokeExcept(keep: Option[String]): Unit =
++      val retired = synchronized(sessions.keySet().asScala.filterNot(lease => keep.contains(lease.channel)).toList)
++      retired.foreach(_.revoke())
++
++  final class Lease(val channel: String, period: FiniteDuration, verify: () => Future[Boolean]):
++    private val revoked = AtomicBoolean(false)
++    def active: Boolean = !revoked.get() && System.nanoTime() - validUntil < 0
++
++    def revoke(): Unit =
++      if revoked.compareAndSet(false, true) then
++        Bus.publish(channel, ipc.ClientCtrl.Disconnect("Authorization ended"))
++        leases.asMap().remove(channel, this)
++
++    // Redis delivers ordinary revocations immediately. Recheck once per
++    // distinct active token in case the publisher or subscriber was offline.
++    private val interval = period.toNanos
++    private val nextCheck = AtomicLong(System.nanoTime() + interval)
++    @volatile private var validUntil = System.nanoTime() + 2 * interval
++    def check(now: Long = System.nanoTime()): Unit =
++      val due = nextCheck.get()
++      if now - validUntil >= 0 then revoke()
++      else if now - due >= 0 && nextCheck.compareAndSet(due, now + interval) then
++        verify().onComplete {
++          case scala.util.Success(true) => validUntil = System.nanoTime() + 2 * interval
++          case _ => revoke()
++        }(using parasitic)
++
++  final case class Credential(
++      lease: Lease,
++      expires: Option[Instant],
++      route: Option[NativeRoom] = None,
++      owner: Option[CookieOwner] = None
++  ):
++    def active: Boolean = lease.active && expires.forall(Instant.now.isBefore)
++
++  enum NativeRoom:
++    case Lobby, Tournament
++
++    def allows(msg: ipc.ClientMsg): Boolean =
++      import ipc.*
++      msg match
++        case _: ClientOut.Ping => true
++        case _: ClientOutLobby => this == Lobby
++        case _: ClientOut.ChatSay => this == Tournament
++        case _: ClientOut => false
++        case ClientIn.Pong | ClientIn.Resync | ClientIn.ServerRestart | _: ClientIn.Disconnect => true
++        case _: ClientIn.LobbyPong | _: ClientIn.LobbyPairing => this == Lobby
++        case ClientIn.LobbyNonIdle(payload) => this == Lobby && lobbyPayload(payload)
++        case ClientIn.OnlyFor(ClientIn.OnlyFor.Endpoint.Lobby, payload) => this == Lobby && lobbyPayload(payload)
++        // RoomActor checks the room ID, applies chat visibility and rewrites hidden versions.
++        case ClientIn.OnlyFor(_: ClientIn.OnlyFor.Endpoint.Room, _) | _: ClientIn.Versioned |
++            _: ClientIn.VersionedBatch | _: ClientIn.Crowd => this == Tournament
++        case payload: ClientIn.Payload => this == Lobby && lobbyPayload(payload)
++        case _: ClientIn => false
++        case _ => true // internal actor lifecycle and moderation signals
++
++    private def lobbyPayload(payload: ipc.ClientIn.Payload) = payload.eventType.exists(NativeRoom.lobbyEvents)
++
++  object NativeRoom:
++    private val lobbyEvents = Set(
++      "hooks", "had", "hrm", "hli", "reload_seeks", "reload_now_playing", "redirect", "error"
++    )
++
++    def forGrant(grants: List[String]): Option[NativeRoom] = grants match
++      case List(Auth.nativePlayScope) => Some(Lobby)
++      case List("tournament:write") => Some(Tournament)
++      case _ => None
+diff --git a/src/main/scala/netty/ActorChannelConnector.scala b/src/main/scala/netty/ActorChannelConnector.scala
+index 1f70ab4..f8f06a7 100644
+--- a/src/main/scala/netty/ActorChannelConnector.scala
++++ b/src/main/scala/netty/ActorChannelConnector.scala
+@@ -40,12 +40,19 @@ final private class ActorChannelConnector(
+   def apply(endpoint: Endpoint, channel: Channel): Unit =
+     val clientPromise = Promise[Client]()
+     channel.attr(key.client).set(clientPromise.future)
++    val close = ActorChannelConnector.closeHandshake(channel)
+     val channelEmit: ClientEmit =
+       val emitter = emitToChannel(channel, withFlush = endpoint.alwaysFlush)
+       (msg: ipc.ClientIn) =>
+         endpoint.emitCounter.increment()
+-        emitter(msg)
+-    clients ! Clients.Control.Start(endpoint.behavior(channelEmit), clientPromise)
++        msg match
++          case ipc.ClientIn.Disconnect(reason) => close(4010, reason)
++          case other => emitter(other)
++    clients ! Clients.Control.Start(
++      endpoint.behavior(channelEmit),
++      clientPromise,
++      Some(() => close(1001, "Session ended"))
++    )
+     channel.closeFuture.addListener:
+       new GenericFutureListener[NettyFuture[Void]]:
+         def operationComplete(f: NettyFuture[Void]): Unit =
+@@ -54,10 +61,6 @@ final private class ActorChannelConnector(
+           }
+ 
+   private def emitToChannel(channel: Channel, withFlush: Boolean): ClientEmit =
+-    case ipc.ClientIn.Disconnect(reason) =>
+-      channel
+-        .writeAndFlush(CloseWebSocketFrame(WebSocketCloseStatus(4010, reason)))
+-        .addListener(ChannelFutureListener.CLOSE)
+     case ipc.ClientIn.RoundPingFrameNoFlush =>
+       channel.write { PingWebSocketFrame(Unpooled.copyLong(System.currentTimeMillis())) }
+     case in if withFlush || flushThread.isCompleted || !config.isFlushQEnabled() =>
+@@ -91,6 +94,20 @@ final private class ActorChannelConnector(
+     }
+ 
+ object ActorChannelConnector:
++  private[netty] def closeHandshake(channel: Channel): (Int, String) => Unit =
++    val started = java.util.concurrent.atomic.AtomicBoolean(false)
++    (code, reason) =>
++      if channel.isActive && started.compareAndSet(false, true) then
++        // Let the peer acknowledge the close frame. Immediately closing the TCP
++        // channel after its write can reset it before the peer sees the status.
++        channel.writeAndFlush(CloseWebSocketFrame(code, reason)).addListener(ChannelFutureListener.CLOSE_ON_FAILURE)
++        val timeout = channel.eventLoop.schedule(
++          new Runnable { def run(): Unit = { channel.close(); () } },
++          2L,
++          java.util.concurrent.TimeUnit.SECONDS
++        )
++        channel.closeFuture.addListener((_: ChannelFuture) => { timeout.cancel(false); () })
++
+   private class FlushQueue:
+     private val queue = java.util.concurrent.ConcurrentLinkedQueue[Channel]()
+     private val size = java.util.concurrent.atomic.AtomicInteger()
+diff --git a/src/main/scala/util/RequestHeader.scala b/src/main/scala/util/RequestHeader.scala
+index 0994d7f..9951506 100644
+--- a/src/main/scala/util/RequestHeader.scala
++++ b/src/main/scala/util/RequestHeader.scala
+@@ -44,7 +44,7 @@ final class RequestHeader(val uri: RequestUri, val ip: IpAddress, val headers: R
+ 
+   def flag: Option[Flag] = queryParameter("flag").flatMap(Flag.make)
+ 
+-  def name: String = s"$uri UA: ${headers.userAgent}"
++  def name: String = s"$path UA: ${headers.userAgent}"
+ 
+   override def toString = s"$name origin: ${headers.origin}"
+ 
+diff --git a/src/test/scala/SocketCloseTest.scala b/src/test/scala/SocketCloseTest.scala
+new file mode 100644
+index 0000000..99899bc
+--- /dev/null
++++ b/src/test/scala/SocketCloseTest.scala
+@@ -0,0 +1,39 @@
++package lila.ws.netty
++
++import io.netty.channel.embedded.EmbeddedChannel
++import io.netty.handler.codec.http.websocketx.CloseWebSocketFrame
++import java.util.concurrent.TimeUnit
++import org.apache.pekko.actor.typed.ActorSystem
++import org.apache.pekko.actor.typed.scaladsl.Behaviors
++import lila.ws.*
++
++final class SocketCloseTest extends munit.FunSuite:
++
++  test("a server close preserves its first reason and bounds an unacknowledged handshake"):
++    val channel = new EmbeddedChannel()
++    try
++      val close = ActorChannelConnector.closeHandshake(channel)
++      close(4010, "Authorization ended")
++      close(1001, "Session ended")
++      val frame = channel.readOutbound[CloseWebSocketFrame]()
++      try assertEquals(frame.statusCode(), 4010)
++      finally frame.release()
++      assertEquals(channel.readOutbound[CloseWebSocketFrame](), null)
++      assert(channel.isActive)
++      channel.advanceTimeBy(3L, TimeUnit.SECONDS)
++      channel.runScheduledPendingTasks()
++      assert(!channel.isActive)
++    finally channel.finishAndReleaseAll()
++
++  test("ending a socket actor notifies its transport"):
++    val system = ActorSystem(Clients.behavior, "socket-close-test")
++    val client = Promise[Client]()
++    val stopped = Promise[Unit]()
++    system ! Clients.Control.Start(
++      Behaviors.receiveMessage(_ => Behaviors.stopped),
++      client,
++      Some(() => stopped.success(()))
++    )
++    given Executor = system.executionContext
++    client.future.foreach(_ ! ipc.ClientCtrl.Broom(0))
++    stopped.future.andThen { case _ => system.terminate() }

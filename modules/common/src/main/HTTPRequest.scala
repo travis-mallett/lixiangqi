@@ -95,10 +95,13 @@ object HTTPRequest:
 
   def print(req: RequestHeader) = s"${printReq(req)} ${printClient(req)}"
 
-  def printReq(req: RequestHeader) = s"${req.method} ${req.domain}${req.uri}"
+  def printReq(req: RequestHeader) = s"${req.method} ${actionName(req)}"
 
   def printClient(req: RequestHeader) =
-    s"${ipAddress(req)} origin:${origin(req).so(_.value)} referer:${~referer(req)} ua:${userAgent(req)}"
+    def host(url: String) = scala.util.Try(java.net.URI.create(url).getHost).toOption.flatMap(Option(_))
+    val originHost = origin(req).flatMap(o => host(o.value)).getOrElse("-")
+    val refererHost = referer(req).flatMap(host).getOrElse("-")
+    s"${ipAddress(req)} originHost:$originHost refererHost:$refererHost ua:${userAgent(req)}"
 
   def bearer(req: RequestHeader): Option[Bearer] = for
     authorization <- req.headers.get(HeaderNames.AUTHORIZATION)

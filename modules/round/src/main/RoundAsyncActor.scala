@@ -391,7 +391,13 @@ final private class RoundAsyncActor(
       handle(playerId): pov =>
         moretimer(pov, duration, force).flatMapz: progress =>
           for _ <- proxy.save(progress)
-          yield progress.events
+          yield
+            val game = progress.game
+            lila.common.Bus.publishDyn(
+              lila.game.actorApi.BoardMoretime(game),
+              lila.game.actorApi.BoardMoretime.makeChan(game.id)
+            )
+            progress.events
 
     case ForecastPlay(lastMove) =>
       handle: game =>

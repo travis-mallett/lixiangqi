@@ -81,7 +81,14 @@ final class Env(
 
   lazy val userLogins = wire[UserLoginsApi]
 
-  lazy val store = SessionStore(db(config.collection.security), cacheApi)
+  lazy val store = SessionStore(
+    db(config.collection.security),
+    cacheApi,
+    target => lila.common.Bus.pub(lila.core.security.WebSessionClosed(target))
+  )
+
+  lila.common.Bus.sub[lila.core.security.WebSessionInvalidated]: event =>
+    store.invalidate(event.target)
 
   private lazy val tor: Tor = wire[Tor]
 

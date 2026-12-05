@@ -21,9 +21,6 @@ final class KidsBots(coll: AsyncColl, processor: Processor, gameRepo: lila.core.
 ):
   import KidsBots.*
 
-  private def docs(owner: String): Fu[List[BSONDocument]] =
-    coll(_.find($doc("_id".$startsWith(s"$owner:"))).cursor[BSONDocument]().listAll())
-
   private def get(key: String): Fu[Option[BSONDocument]] = coll(_.find($id(key)).one[BSONDocument])
 
   def start(owner: String, request: Request)(using me: Option[Me]): Fu[JsObject] =
@@ -193,34 +190,56 @@ final class KidsBots(coll: AsyncColl, processor: Processor, gameRepo: lila.core.
       .flatMap(_ => snapshot(owner))
 
   private def snapshot(owner: String): Fu[JsObject] =
-    // Recover results if a finish notification was interrupted during deployment.
-    docs(owner).flatMap: all =>
-      all
-        .filterNot(bool(_, "finished"))
-        .sequentiallyVoid: doc =>
-          gameRepo.game(GameId(str(doc, "id"))).flatMap(_.so(recordGame))
-        .flatMap: _ =>
-          docs(owner).map: records =>
-            val finished = records.filter(bool(_, "finished"))
-            val progress = KidsBotProfile.all.map: bot =>
-              val games = finished.filter(d => str(d, "botId") == bot.id && str(d, "result") != "aborted")
-              bot.id -> Json.obj(
-                "games" -> games.size,
-                "wins" -> games.count(str(_, "result") == "win"),
-                "draws" -> games.count(str(_, "result") == "draw"),
-                "losses" -> games.count(str(_, "result") == "loss"),
-                "challengeWins" -> games.count(d => str(d, "result") == "win" && bool(d, "challenge")),
-                "played" -> games.exists(bool(_, "played"))
+    val own = $doc("_id".$startsWith(s"$owner:"))
+    val pending = $doc("finished".$ne(true))
+    val finished = $doc("finished" -> true)
+    // Recovery only needs IDs. Keep old move lists out of the application heap.
+    for
+      unfinished <- coll(_.find(own ++ pending, $doc("id" -> true).some).cursor[BSONDocument]().listAll())
+      _ <- unfinished.sequentiallyVoid(d => gameRepo.game(GameId(str(d, "id"))).flatMap(_.so(recordGame)))
+      snapshot <- coll:
+        _.aggregateOne(): framework =>
+          import framework.*
+          val recent = Sort(Descending("at"), Descending("_id"))
+          def isResult(result: String) = $doc("$eq" -> $arr("$result", result))
+          def countWhen(condition: Bdoc) = Sum($doc("$cond" -> $arr(condition, 1, 0)))
+          Match(own) -> List(
+            Facet(
+              List(
+                "progress" -> List(
+                  Match(finished ++ $doc("result".$ne("aborted"))),
+                  GroupField("botId")(
+                    "games" -> SumAll,
+                    "wins" -> countWhen(isResult("win")),
+                    "draws" -> countWhen(isResult("draw")),
+                    "losses" -> countWhen(isResult("loss")),
+                    "challengeWins" -> countWhen($doc("$and" -> $arr(isResult("win"), "$challenge"))),
+                    "played" -> MaxField("played")
+                  )
+                ),
+                "history" -> List(Match(finished), recent, Limit(50)),
+                "active" -> List(Match(pending), recent, Limit(1))
               )
-            Json.obj(
-              "progress" -> JsObject(progress),
-              "history" -> finished.sortBy(str(_, "at")).reverse.take(50).map(gameJson(_, owner)),
-              "active" -> records
-                .filterNot(bool(_, "finished"))
-                .sortBy(str(_, "at"))
-                .lastOption
-                .map(gameJson(_, owner))
             )
+          )
+    yield
+      def rows(name: String) = snapshot.flatMap(_.getAsOpt[List[Bdoc]](name)).getOrElse(Nil)
+      val stats = rows("progress").map(d => str(d, "_id") -> d).toMap
+      val progress = KidsBotProfile.all.map: bot =>
+        val doc = stats.getOrElse(bot.id, $empty)
+        bot.id -> Json.obj(
+          "games" -> doc.int("games").getOrElse(0),
+          "wins" -> doc.int("wins").getOrElse(0),
+          "draws" -> doc.int("draws").getOrElse(0),
+          "losses" -> doc.int("losses").getOrElse(0),
+          "challengeWins" -> doc.int("challengeWins").getOrElse(0),
+          "played" -> bool(doc, "played")
+        )
+      Json.obj(
+        "progress" -> JsObject(progress),
+        "history" -> rows("history").map(gameJson(_, owner)),
+        "active" -> rows("active").headOption.map(gameJson(_, owner))
+      )
 
   def delete(userId: UserId): Funit =
     coll(_.delete.one($doc("_id".$startsWith(s"user/${userId.value}:"))).void)

@@ -59,9 +59,7 @@ final class OAuthServer(
       case _ => none
 
   private def getTokenFromSignedBearer(full: Bearer): Fu[Option[AccessToken.ForAuth]] =
-    val (bearer, signature) = full.value.split(':') match
-      case Array(bearer, sign) => Bearer(bearer) -> sign.some
-      case _ => (full, none)
+    val (bearer, signature) = AccessToken.splitSignedBearer(full)
     tokenApi
       .get(bearer)
       .mapz: token =>

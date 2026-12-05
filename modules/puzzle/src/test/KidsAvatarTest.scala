@@ -78,7 +78,7 @@ class KidsAvatarTest extends munit.FunSuite:
         connection.database("kids_avatar_test_" + java.util.UUID.randomUUID().toString.replace("-", ""))
       )
       def coll(name: String) = new AsyncColl(CollName(name), () => fuccess(database.collection[Coll](name)))
-      val rewards = new KidsRewards(coll("receipts"), _ => fuccess(true))
+      val rewards = new KidsRewards(coll("receipts"))
       def service = new KidsAvatar(coll("avatars"), rewards)
       val user = UserId("avatar-kid")
       try
@@ -90,7 +90,7 @@ class KidsAvatarTest extends munit.FunSuite:
             nowInstant
           )
         )
-        waitFor(rewards.award(user, rounds))
+        waitFor(rounds.sequentiallyVoid(r => rewards.record(database, r, qualified = true)))
         val initial = waitFor(service.get(user))
         assertEquals((initial \ "rewards" \ "earnedCoins").as[Int], 15)
         val concurrent = waitFor(

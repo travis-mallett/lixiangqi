@@ -1,5 +1,17 @@
 # Website and mobile reconciliation
 
+## Mobile account and Kids reward policies
+
+Password changes and enabling two-factor authentication revoke the account’s other adult and Kids grants. A change in the app preserves its authenticated grant and associated inbox push registration. A change in a browser preserves the initiating browser session and revokes all first-party mobile grants. Personal access tokens and third-party OAuth grants keep their existing lifetimes.
+
+Each future Kids claim earns a coin only for a first-try, unhinted solve. The server records that decision in the puzzle scoring transaction for both current and older clients. Earlier earned receipts continue to count, including rewards from retries under the former policy. Deploy the server update on every Play replica.
+
+## Adult and Kids API connections — December 4, 2026
+
+Both apps consume the updated mobile game stream, lobby bootstrap and clock configuration. Revocation and expiry now reach active authenticated connections. The API keeps the legacy lobby response for installed versions and omits the echoed token for clients sending the new capability header. The Kids API bounds bot history reads and verifies the length of every Lotus solution line before sampling. Adult inbox and Kids presence use scoped gateway channels.
+
+Deploy the Play server and the gateway built from `scripts/windows/lila-ws-xiangqi.patch`, then release the two apps. No schema migration is required. The source base is `92edd9504900dc288f870bcf82e8cf35cac82fbd`. Working-tree SHA-256 prefixes for the mobile controller, game stream, game JSON, Kids bot profile and Lotus batch are respectively `baee9f8e6dae`, `418b30d3763e`, `37693c322bae`, `10b50727963a` and `594a60f9ef49`. Both native repositories retain their broad reconciliation checkpoints and record their reviewed working-tree files separately. The cross-product findings, measurements and outstanding decisions are in the [adult mobile API audit](../../lixiangqi-mobile/doc/MOBILE_API_AUDIT.md).
+
 ## Player streams and puzzle playback — December 4, 2026
 
 The server supports simultaneous mobile observers of the same seat and subscribes before reading game state. Public streams reconcile takebacks and complete after a terminal snapshot. The adult player consumes historical check data and preserves the recorded game when opening analysis.

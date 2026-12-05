@@ -228,6 +228,7 @@ final class Account(
               for
                 _ <- env.security.authenticator.setPassword(me, newPass)
                 _ <- env.mod.logApi.setPassword
+                _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
                 pwned <- env.security.pwned.isPwned(newPass)
                 res <- refreshSessionId(Redirect(routes.ExternalAuth.index).flashSuccess, pwned)
               yield res
@@ -325,6 +326,7 @@ final class Account(
         FormFuResult(form)(err => renderPage(views.account.twoFactor.setup(err))): data =>
           for
             _ <- env.user.repo.setupTwoFactor(me, lila.user.TotpSecret.decode(data.secret))
+            _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
             res <- refreshSessionId(Redirect(routes.Account.twoFactor).flashSuccess, pwned = IsPwned.No)
           yield res
   }
@@ -471,7 +473,7 @@ final class Account(
     else
       for
         _ <- env.security.store.closeUserAndSessionId(me, SessionId(sessionId))
-        _ <- env.push.browserSub.unsubscribeBySession(SessionId(sessionId))
+        _ <- env.push.browserSub.unsubscribeByUserAndSession(me.userId, SessionId(sessionId))
       yield NoContent
   }
 

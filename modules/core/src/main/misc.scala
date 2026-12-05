@@ -59,6 +59,7 @@ package oauth:
   object AccessTokenId extends OpaqueString[AccessTokenId]
 
   case class TokenRevoke(id: AccessTokenId)
+  case class TokenInvalidated(id: AccessTokenId)
 
 package analysis:
   final class MyEnginesAsJson(val get: Option[Me] => Fu[play.api.libs.json.JsObject])

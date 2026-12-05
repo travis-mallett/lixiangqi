@@ -493,19 +493,13 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
                     given Me = me
                     WithPuzzlePerf:
                       for
-                        solves <- env.puzzle.finisher.batch(angle, data.solutions)
+                        solves <- env.puzzle.finisher.batch(
+                          angle,
+                          data.solutions,
+                          kids = me.kid.yes && get("client").contains("xiangqi-kids")
+                        )
                         fresh = solves.count(_.fresh)
                         _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
-                        _ <- (get("client").contains("xiangqi-kids") && me.kid.yes).so:
-                          env.puzzle.kidsRewards.award(
-                            me.userId,
-                            solves
-                              .map(_.round)
-                              .filter(r =>
-                                data.solutions
-                                  .exists(s => s.id == r.id.puzzleId && s.solved.contains(true))
-                              )
-                          )
                       yield (
                         solves.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),
                         data.solutions.map(_.id).distinct.filterNot(solves.map(_.round.id.puzzleId).toSet)

@@ -12,6 +12,13 @@ import lila.core.userId.{ UserId, UserName }
 case class GarbageCollect(userId: UserId)
 case class CloseAccount(userId: UserId)
 
+enum WebSessionEviction:
+  case Session(digest: String)
+  case Owner(userId: UserId, keepDigest: Option[String])
+
+case class WebSessionClosed(target: WebSessionEviction)
+case class WebSessionInvalidated(target: WebSessionEviction)
+
 case class ReopenAccount(user: User)
 
 case class DeletePublicChats(userId: UserId)

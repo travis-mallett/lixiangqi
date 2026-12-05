@@ -24,7 +24,7 @@ class KidsRewardsTest extends munit.FunSuite:
     ).foreach: (coins, expected) =>
       assertEquals(KidsRewards.ingots(coins), expected)
 
-  test("a successful retry carries a reward without changing the original rated loss"):
+  test("legacy retries retain the original loss even when marked solved"):
     val value = Json
       .obj("id" -> "abcde", "win" -> false, "rated" -> true, "solved" -> true)
       .as[PuzzleForm.batch.Solution]
@@ -36,7 +36,7 @@ class KidsRewardsTest extends munit.FunSuite:
     assertEquals(legacy.solved, None)
 
   if sys.env.contains("LIXIANGQI_REWARDS_TEST_URI") then
-    test("Mongo receipts survive retries, concurrency, service recreation and account changes"):
+    test("Mongo preserves historical rewards and the first decision for each user and puzzle"):
       given Executor = scala.concurrent.ExecutionContext.global
       val driver = new AsyncDriver()
       def waitFor[A](f: Fu[A]): A = Await.result(f, 30.seconds)
@@ -45,23 +45,26 @@ class KidsRewardsTest extends munit.FunSuite:
         connection.database("kids_rewards_test_" + java.util.UUID.randomUUID().toString.replace("-", ""))
       )
       val coll = new AsyncColl(CollName("receipts"), () => fuccess(database.collection[Coll]("receipts")))
-      def service = new KidsRewards(coll, id => fuccess(id != PuzzleId("invalid")))
+      def service = new KidsRewards(coll)
       val user = UserId("kid-a")
       val other = UserId("kid-b")
-      def round(id: String) =
-        PuzzleRound(PuzzleRound.Id(user, PuzzleId(id)), PuzzleWin(false), None, nowInstant)
+      def round(id: String, won: Boolean = true, owner: UserId = user) =
+        PuzzleRound(PuzzleRound.Id(owner, PuzzleId(id)), PuzzleWin(won), None, nowInstant)
       try
         assertEquals(waitFor(service.earned(user)), 0L)
-        waitFor(Future.sequence(List.fill(12)(service.award(user, List(round("first"))))))
+        waitFor(coll(_.insert.one($doc("_id" -> round("old").id.toString, "at" -> nowInstant))))
+        waitFor(service.record(database, round("old", false), qualified = false))
+        waitFor(service.record(database, round("failed", false), qualified = false))
+        waitFor(service.record(database, round("failed"), qualified = true))
+        waitFor(service.record(database, round("hint"), qualified = false))
+        waitFor(service.record(database, round("hint"), qualified = true))
+        waitFor(service.record(database, round("prior").copy(fixedAt = Some(nowInstant)), qualified = true))
         assertEquals(waitFor(service.earned(user)), 1L)
-        waitFor(service.award(user, List(round("second"), round("invalid"))))
+        waitFor(service.record(database, round("first"), qualified = true))
+        waitFor(service.record(database, round("first"), qualified = true))
+        waitFor(service.record(database, round("failed", owner = other), qualified = true))
         assertEquals(waitFor(service.earned(user)), 2L)
-        assertEquals(waitFor(service.earned(other)), 0L)
-        waitFor(service.award(other, List(round("first"))))
         assertEquals(waitFor(service.earned(other)), 1L)
-        waitFor(service.award(user, List(round("third"))))
-        assertEquals(waitFor(service.earned(user)), 3L)
-        assertEquals(waitFor(coll(_.countSel($empty))), 4)
       finally
         waitFor(database.drop())
         waitFor(driver.close())

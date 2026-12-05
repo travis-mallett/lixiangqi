@@ -37,7 +37,7 @@ final class BotJsonView(
         "black" -> playerJson(game.pov(Color.black)),
         "initialFen" -> game.xiangqi.initialFen
       )
-      .add("clock" -> game.clock.map(_.config))
+      .add("clock" -> game.clockConfig.map(lila.game.JsonView.clockConfigMillis))
       .add("moveTime" -> game.moveTimeLimit)
       .add("daysPerTurn" -> game.daysPerTurn)
       .add("tournamentId" -> game.tournamentId)
@@ -117,11 +117,5 @@ final class BotJsonView(
       .add("name" -> light.map(_.name))
       .add("title" -> light.map(_.title))
       .add("rank" -> pov.player.rank.flatMap(_.publicCode).map(_.value))
-
-  private given OWrites[chess.Clock.Config] = OWrites: c =>
-    Json.obj(
-      "initial" -> c.limit.millis,
-      "increment" -> c.increment.millis
-    )
 
   private def sideName(color: Color) = if color.white then "red" else "black"

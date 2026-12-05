@@ -70,7 +70,7 @@ final class Env(
   val api: PuzzleApi = wire[PuzzleApi]
 
   val kidsRewards =
-    new KidsRewards(db(CollName("puzzle2_kids_rewards")), id => api.puzzle.find(id).map(_.isDefined))
+    new KidsRewards(db(CollName("puzzle2_kids_rewards")))
 
   val kidsAvatar = new KidsAvatar(db(CollName("kids_avatar")), kidsRewards)
 

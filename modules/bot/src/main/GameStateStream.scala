@@ -1,6 +1,8 @@
 package lila.bot
 
+import java.util.concurrent.atomic.AtomicBoolean
 import org.apache.pekko.actor.*
+import org.apache.pekko.stream.OverflowStrategy
 import org.apache.pekko.stream.scaladsl.*
 import play.api.libs.json.*
 import scalalib.ThreadLocalRandom
@@ -32,9 +34,6 @@ final class GameStateStream(
 
   val clocklessPlayers = new lila.common.LilaStream.Subscribers[GameId]
 
-  private val blueprint =
-    Source.queue[Option[JsObject]](32, org.apache.pekko.stream.OverflowStrategy.dropHead)
-
   def apply(init: WithInitialFen, as: Color)(using
       ua: UserAgent,
       me: Me
@@ -63,15 +62,20 @@ final class GameStateStream(
     // terminate previous one if any
     if current.isEmpty then Bus.publishDyn(PoisonPill, uniqChan(init.game.pov(as)))
 
-    val source = blueprint.mapMaterializedValue: queue =>
-      val actor = system.actorOf(
-        Props(mkActor(init, as, user, extra, current, queue)),
-        name = s"GameStateStream:${init.game.id}:${ThreadLocalRandom.nextString(8)}"
-      )
-      queue
-        .watchCompletion()
-        .addEffectAnyway:
-          actor ! PoisonPill
+    // A native player can reconnect and rebuild from a new full snapshot. Silently dropping
+    // the bootstrap frame leaves the remaining deltas unusable on a slow connection.
+    val overflow = if current.isDefined then OverflowStrategy.fail else OverflowStrategy.dropHead
+    val source = Source
+      .queue[Option[JsObject]](32, overflow)
+      .mapMaterializedValue: queue =>
+        val actor = system.actorOf(
+          Props(mkActor(init, as, user, extra, current, queue)),
+          name = s"GameStateStream:${init.game.id}:${ThreadLocalRandom.nextString(8)}"
+        )
+        queue
+          .watchCompletion()
+          .addEffectAnyway:
+            actor ! PoisonPill
     if !init.game.hasClock && init.game.playable then clocklessPlayers.track(init.game.id, source)
     else source
 
@@ -91,6 +95,7 @@ final class GameStateStream(
 
     var gameOver = false
     private var stateQueue: Funit = funit
+    private val mobileReadQueued = AtomicBoolean(false)
 
     private val classifiers = List(
       MoveGameEvent.makeChan(id),
@@ -156,6 +161,9 @@ final class GameStateStream(
       case BoardMoretime(g) if g.id == id => pushState(g)
       case BoardBerserk(g) if g.id == id => pushState(g)
       case BoardGone(pov, seconds) if pov.gameId == id && pov.color != as => opponentGone(seconds)
+      case GameEnded =>
+        gameOver = true
+        context.stop(self)
       case SetOnline =>
         user.id.foreach(onlineApiUsers.setOnline)
         context.system.scheduler.scheduleOnce(7.second, self, CheckOnline)
@@ -165,31 +173,41 @@ final class GameStateStream(
         self ! SetOnline
 
     def pushState(g: Game): Funit =
-      stateQueue = stateQueue.flatMap: _ =>
-        current
-          .fold(fuccess(g))(_())
-          .flatMap { latest =>
-            jsonView.gameState(WithInitialFen(latest, init.fen)).zip(extra(latest))
-          }
-          .map((state, additions) => (state ++ additions).some)
-          .flatMap(queue.offer)
-          .void
-          .recover:
-            case _ => self ! PoisonPill
+      // Mobile notifications invalidate a snapshot, so a pending read covers every event
+      // before it starts. Bot API consumers still receive each event's supplied game.
+      if current.isEmpty || mobileReadQueued.compareAndSet(false, true) then
+        stateQueue = stateQueue.flatMap: _ =>
+          mobileReadQueued.set(false)
+          current
+            .fold(fuccess(g))(_())
+            .flatMap { latest =>
+              jsonView.gameState(WithInitialFen(latest, init.fen)).zip(extra(latest))
+            }
+            .map((state, additions) => (state ++ additions).some)
+            .flatMap(queue.offer)
+            .void
+            .recover:
+              case _ => self ! PoisonPill
       stateQueue
 
-    def pushChatLine(username: UserName, text: String, player: Boolean) =
-      queue.offer(jsonView.chatLine(username, text, player).some)
+    def pushNotice(json: JsObject): Unit =
+      stateQueue = stateQueue
+        .flatMap(_ => queue.offer(json.some))
+        .void
+        .recover:
+          case _ => self ! PoisonPill
 
-    def opponentGone(claimInSeconds: Option[Int]) = queue.offer:
-      claimInSeconds.fold(jsonView.opponentGoneIsBack)(jsonView.opponentGoneClaimIn).some
+    def pushChatLine(username: UserName, text: String, player: Boolean) =
+      pushNotice(jsonView.chatLine(username, text, player))
+
+    def opponentGone(claimInSeconds: Option[Int]) =
+      pushNotice(claimInSeconds.fold(jsonView.opponentGoneIsBack)(jsonView.opponentGoneClaimIn))
 
     def onGameOver(g: Option[Game]) =
-      for _ <- g.so(pushState)
-      do
-        gameOver = true
-        self ! PoisonPill
+      for _ <- g.so(pushState) do self ! GameEnded
 
 private object GameStateStream:
+
+  private case object GameEnded
 
   private case class User(id: Option[UserId], isBot: Boolean, kid: KidMode)

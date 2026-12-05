@@ -23,7 +23,7 @@ final class Msg(env: Env) extends LilaController(env):
 
   def registerDevice = ScopedBody(parse.json(maxLength = 8192))(Seq(_.Mobile.Inbox)) { ctx ?=> me ?=>
     val device = (ctx.body.body \ "fid").asOpt[String].filter(_.matches("[a-zA-Z0-9_-]{22}"))
-    val session = lila.common.HTTPRequest.bearer(ctx.req).map(lila.oauth.AccessToken.idFrom)
+    val session = lila.common.HTTPRequest.bearer(ctx.req).map(lila.oauth.AccessToken.idFromPresented)
     (device, session) match
       case (Some(id), Some(key)) if !me.kid.yes =>
         env.push.registerInboxDevice(me, id, key.value).inject(NoContent)
@@ -33,7 +33,9 @@ final class Msg(env: Env) extends LilaController(env):
   def unregisterDevice = Scoped(_.Mobile.Inbox) { ctx ?=> me ?=>
     lila.common.HTTPRequest
       .bearer(ctx.req)
-      .so(b => env.push.unregisterInboxDevice(me, lila.oauth.AccessToken.idFrom(b).value).inject(NoContent))
+      .so(b =>
+        env.push.unregisterInboxDevice(me, lila.oauth.AccessToken.idFromPresented(b).value).inject(NoContent)
+      )
   }
 
   def home(before: Option[Long] = None) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>

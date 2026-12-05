@@ -456,6 +456,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
           for
             _ <- env.security.store.closeAllSessionsOf(s.user.id)
             password <- env.clas.api.student.resetPassword(s.student)
+            _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(s.user.id, None)
           yield Redirect(routes.Clas.studentShow(clas.id, s.user.username))
             .flashing("password" -> password.value)
     }

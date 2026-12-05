@@ -49,6 +49,7 @@ final class Env(
   export deviceApi.{
     register as registerDevice,
     unregister as unregisterDevices,
+    unregisterOtherDevices,
     registerInboxDevice,
     unregisterInboxDevice
   }

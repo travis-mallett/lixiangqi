@@ -12,7 +12,7 @@ import lila.common.{ Bus, Lilakka }
 import lila.core.misc.streamer.{ StreamersOnline, StreamInfo }
 import lila.core.relation.{ Follow, UnFollow }
 import lila.core.round.Mlat
-import lila.core.security.CloseAccount
+import lila.core.security.{ CloseAccount, WebSessionClosed, WebSessionEviction, WebSessionInvalidated }
 import lila.core.socket.remote.*
 import lila.core.socket.{ SocketRequester as _, * }
 
@@ -35,6 +35,8 @@ final class RemoteSocket(
   def parallelKit = ParallelSocketKit(subscribeRoundRobin, makeSender, baseHandler)
 
   val baseHandler: SocketHandler =
+    case In.WebSessionEvict(target) => Bus.pub(WebSessionInvalidated(target))
+    case In.OAuthRevoke(id) => Bus.pub(lila.core.misc.oauth.TokenInvalidated(id))
     case In.ConnectUser(userId) =>
       onlineUserIds.getAndUpdate(_ + userId)
     case In.ConnectUsers(userIds) =>
@@ -93,6 +95,19 @@ final class RemoteSocket(
     case TellSrisOut(sris, payload) =>
       send.exec(Out.tellSris(Sri.from(sris), payload))
 
+  Bus.sub[WebSessionClosed]: event =>
+    val message = event.target match
+      case WebSessionEviction.Session(digest) => s"session/evict $digest"
+      case WebSessionEviction.Owner(userId, keepDigest) =>
+        s"session/evict-owner ${userId.value} ${keepDigest.getOrElse("-")}"
+    send.exec(message)
+    sendToApplications.exec(message)
+
+  Bus.sub[lila.core.misc.oauth.TokenRevoke]: event =>
+    val message = s"oauth/revoke ${event.id.value}"
+    send.exec(message)
+    sendToApplications.exec(message)
+
   Bus.sub[CloseAccount]: a =>
     send.exec(Out.disconnectUser(a.userId))
 
@@ -135,7 +150,9 @@ final class RemoteSocket(
     if parallelism > 1 then RoundRobinSender(redisClient.connectPubSub(), channel, parallelism)
     else StoppableSender(redisClient.connectPubSub(), channel)
 
-  private val send: SocketSend = makeSender("site-out").send
+  private val siteConnection = redisClient.connectPubSub()
+  private val sendToApplications: SocketSend = StoppableSender(siteConnection, "site-in").send
+  private val send: SocketSend = StoppableSender(siteConnection, "site-out").send
 
   def subscribe(channel: Channel, reader: In.Reader)(handler: SocketHandler): Funit =
     val fullReader = reader.orElse(Protocol.In.baseReader)
@@ -209,6 +226,20 @@ object RemoteSocket:
       import lila.core.socket.protocol.RawMsg
 
       val baseReader: Reader =
+        case RawMsg("session/evict", raw) =>
+          Option.when(raw.args.matches("[0-9a-f]{64}"))(WebSessionEvict(WebSessionEviction.Session(raw.args)))
+        case RawMsg("session/evict-owner", raw) =>
+          raw.get(2) { case Array(owner, keep) =>
+            Option.when(
+              owner.nonEmpty && !owner.exists(_.isWhitespace) && (keep == "-" || keep.matches("[0-9a-f]{64}"))
+            )(
+              WebSessionEvict(WebSessionEviction.Owner(UserId(owner), optional(keep)))
+            )
+          }
+        case RawMsg("oauth/revoke", raw) =>
+          Option.when(raw.args.matches("[0-9a-f]{64}"))(
+            OAuthRevoke(lila.core.misc.oauth.AccessTokenId(raw.args))
+          )
         case RawMsg("connect/user", raw) => ConnectUser(UserId(raw.args)).some
         case RawMsg("connect/users", raw) => ConnectUsers(UserId.from(commas(raw.args))).some
         case RawMsg("disconnect/users", raw) => DisconnectUsers(UserId.from(commas(raw.args))).some

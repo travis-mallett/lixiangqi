@@ -65,7 +65,15 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     val path = PuzzlePathApi(colls)
     val sessions = PuzzleSessionApi(path, cache)
     def service(historyApi: HistoryApi = histories) =
-      PuzzleFinisher(api, users, historyApi, stats, colls, PuzzleMobileAttempts(receipts, colls.puzzle))
+      PuzzleFinisher(
+        api,
+        users,
+        historyApi,
+        stats,
+        colls,
+        PuzzleMobileAttempts(receipts, colls.puzzle),
+        KidsRewards(coll("rewards"))
+      )
     val userId = UserId("retry-tester")
     given me: Me = Me(
       User(
@@ -185,5 +193,33 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     (1 to 2).foreach(_ => assert(await(service().batch(angle, List(legacy))).head.fresh))
     assertEquals(plays(legacy.id), 12)
     assertEquals(await(receipts(_.countSel($empty))), receiptsBeforeLegacy)
+    val kids = KidsRewards(coll("rewards"))
+    def submit(id: String, win: Boolean, rated: Boolean, attempt: Option[String]) =
+      await(
+        service().batch(
+          angle,
+          List(solution(id, win, rated).copy(solved = Some(true), attempt = attempt)),
+          kids = true
+        )
+      )
+    for (id, firstWin, unhinted) <- List(
+        ("kwin1", true, true),
+        ("kloss", false, true),
+        ("khint", true, false)
+      )
+    do
+      await(colls.puzzle(_.insert.one(puzzle(PuzzleId(id)))))
+      submit(id, firstWin, unhinted, token)
+      submit(id, true, true, token)
+      submit(id, true, true, None)
+    val oldWin = solution("kold1", true).copy(attempt = None)
+    await(colls.puzzle(_.insert.one(puzzle(oldWin.id))))
+    await(service().batch(angle, List(oldWin, oldWin), kids = true))
+    val mixed = solution("kmix1", false).copy(attempt = None)
+    await(colls.puzzle(_.insert.one(puzzle(mixed.id))))
+    await(
+      service().batch(angle, List(mixed, mixed.copy(win = PuzzleWin(true), solved = Some(true))), kids = true)
+    )
+    assertEquals(await(kids.earned(userId)), 2L)
     assertEquals(await(coll("perfs")(_.countSel($empty))), 0)
     assertEquals(await(coll("history4")(_.countSel($empty))), 0)

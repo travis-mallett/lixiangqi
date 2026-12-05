@@ -30,7 +30,8 @@ object AccessToken:
       userId: UserId,
       scopes: TokenScopes,
       tokenId: AccessTokenId,
-      clientOrigin: Option[Origin]
+      clientOrigin: Option[Origin],
+      expires: Option[Instant]
   ):
     def show = s"$userId $scopes origin=$clientOrigin"
 
@@ -45,6 +46,14 @@ object AccessToken:
     val clientOrigin = "clientOrigin"
     val description = "description"
 
+  def activeAt(expires: Option[Instant], at: Instant): Boolean = expires.forall(_.isAfter(at))
+
+  def splitSignedBearer(full: Bearer): (Bearer, Option[String]) = full.value.split(':') match
+    case Array(bearer, signature) => Bearer(bearer) -> Some(signature)
+    case _ => full -> None
+
+  def idFromPresented(bearer: Bearer): AccessTokenId = idFrom(splitSignedBearer(bearer)._1)
+
   def idFrom(bearer: Bearer) = AccessTokenId(Algo.sha256(bearer.value).hex)
 
   import lila.db.dsl.{ *, given }
@@ -53,7 +62,8 @@ object AccessToken:
   private[oauth] val forAuthProjection = $doc(
     BSONFields.userId -> true,
     BSONFields.scopes -> true,
-    BSONFields.clientOrigin -> true
+    BSONFields.clientOrigin -> true,
+    "expires" -> true
   )
 
   given BSONDocumentReader[ForAuth] = new:
@@ -62,6 +72,6 @@ object AccessToken:
       userId <- doc.getAsTry[UserId](BSONFields.userId)
       scopes <- doc.getAsTry[TokenScopes](BSONFields.scopes)
       origin = doc.getAsOpt[Origin](BSONFields.clientOrigin)
-    yield ForAuth(userId, scopes, tokenId, origin)
+    yield ForAuth(userId, scopes, tokenId, origin, doc.getAsOpt[Instant]("expires"))
 
   given BSONDocumentHandler[AccessToken] = Macros.handler

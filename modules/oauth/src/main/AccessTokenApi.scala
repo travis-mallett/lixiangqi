@@ -7,7 +7,7 @@ import org.apache.pekko.stream.scaladsl.Source
 import scalalib.net.{ Bearer, UserAgent }
 
 import lila.common.Json.given
-import lila.core.misc.oauth.{ AccessTokenId, TokenRevoke }
+import lila.core.misc.oauth.{ AccessTokenId, TokenInvalidated, TokenRevoke }
 import lila.core.net.Origin
 import lila.db.dsl.{ *, given }
 
@@ -29,7 +29,7 @@ final class AccessTokenApi(
       .listAll()
     oldIds = oldDocs.flatMap { _.getAsOpt[AccessTokenId](F.id) }
     _ <- oldIds.nonEmpty.so:
-      coll.delete.one($doc(F.id.$in(oldIds))).void
+      coll.delete.one($doc(F.id.$in(oldIds))).map(_ => oldIds.foreach(onRevoke))
     _ <- coll.insert.one(token)
   yield
     lila.common.Bus.pub(AccessToken.Create(token))
@@ -231,8 +231,17 @@ final class AccessTokenApi(
         yield AccessTokenApi.Client(origin, usedAt, scopes)
 
   def revokeById(id: AccessTokenId)(using me: MyId): Funit =
-    for _ <- coll.delete.one($doc(F.id -> id, F.userId -> me))
-    yield onRevoke(id)
+    for removed <- coll.delete.one($doc(F.id -> id, F.userId -> me))
+    yield if removed.n > 0 then onRevoke(id)
+
+  def revokeOtherMobileGrants(userId: UserId, keep: Option[AccessTokenId]): Funit =
+    coll
+      .find(AccessTokenApi.mobileGrants(userId, keep), Some($doc(F.id -> true)))
+      .cursor[Bdoc](ReadPref.pri)
+      .documentSource()
+      .mapAsyncUnordered(4)(doc => revokeById(doc.getAsTry[AccessTokenId](F.id).get)(using userId.into(MyId)))
+      .run()
+      .void
 
   def revokeAllByUser(userId: UserId): Funit =
     coll
@@ -282,20 +291,37 @@ final class AccessTokenApi(
         _.headOption.so(_.getAsOpt[List[UserId]]("u")).orZero
 
   def revoke(bearer: Bearer) =
-    val id = AccessToken.idFrom(bearer)
-    for _ <- coll.delete.one($id(id)) yield onRevoke(id)
+    val id = AccessToken.idFromPresented(bearer)
+    for removed <- coll.delete.one($id(id)) yield if removed.n > 0 then onRevoke(id)
 
-  private[oauth] def get(bearer: Bearer) = accessTokenCache.get(AccessToken.idFrom(bearer))
+  private[oauth] def get(bearer: Bearer) =
+    accessTokenCache
+      .get(AccessToken.idFrom(bearer))
+      .map(_.filter(t => AccessToken.activeAt(t.expires, nowInstant)))
+
+  // The request was authorized before reaching the stream handler. Recheck the stored token
+  // after installing the revocation listener, and occasionally while the response stays open.
+  def guardStream[T](bearer: Bearer, source: Source[T, ?]): Source[T, ?] =
+    val id = AccessToken.idFromPresented(bearer)
+    OAuthStream.protect(
+      id,
+      source,
+      () =>
+        coll.withReadPreference(ReadPref.pri).one[AccessToken.ForAuth]($id(id), AccessToken.forAuthProjection)
+    )
 
   def test(bearers: List[Bearer]): Fu[Map[Bearer, Option[AccessToken]]] =
     coll
       .optionsByOrderedIds[AccessToken, AccessTokenId](
         bearers.map(AccessToken.idFrom),
-        readPref = _.sec
+        readPref = _.pri
       )(_.id)
       .flatMap: tokens =>
         userApi.filterDisabled(tokens.flatten.map(_.userId)).map { closedUserIds =>
-          val openTokens = tokens.map(_.filter(token => !closedUserIds(token.userId)))
+          val now = nowInstant
+          val openTokens = tokens.map(
+            _.filter(token => !closedUserIds(token.userId) && AccessToken.activeAt(token.expires, now))
+          )
           bearers.zip(openTokens).toMap
         }
 
@@ -306,16 +332,20 @@ final class AccessTokenApi(
       lila.mon.security.secretScanning(scan.`type`, scan.source, compromised.isDefined).increment()
       compromised match
         case Some(token) =>
-          logger.info(s"github revoking token ${token.plain} for user ${token.userId}")
+          logger.info(s"github revoking exposed token for user ${token.userId}")
           revoke(token.plain).inject((token, scan.url).some)
         case None =>
-          logger.info(s"github ignoring token ${scan.token}")
+          logger.info("github scan did not match an active token")
           fuccess(none)
   yield res.flatten
 
   private val accessTokenCache =
     cacheApi[AccessTokenId, Option[AccessToken.ForAuth]](16_384, "oauth.access_token"):
       _.expireAfterWrite(5.minutes).buildAsyncFuture(fetchAccessToken)
+
+  lila.common.Bus.sub[TokenInvalidated]: event =>
+    accessTokenCache.put(event.id, fuccess(none))
+    OAuthStream.retire(event.id)
 
   private def fetchAccessToken(id: AccessTokenId): Fu[Option[AccessToken.ForAuth]] =
     coll.findAndUpdateSimplified[AccessToken.ForAuth](
@@ -325,10 +355,15 @@ final class AccessTokenApi(
     )
 
   private def onRevoke(id: AccessTokenId): Unit =
-    accessTokenCache.put(id, fuccess(none))
+    lila.common.Bus.pub(TokenInvalidated(id))
     lila.common.Bus.pub(TokenRevoke(id))
 
 object AccessTokenApi:
+  // Native password/Google grants and the two browser AppAuth redirect origins.
+  private[oauth] def mobileGrants(user: UserId, keep: Option[AccessTokenId]): Bdoc =
+    val origins = List("org.lixiangqi.mobile://", "com.lixiangqi.mobile://", "org.lixiangqi.kids://")
+    $doc("userId" -> user, "clientOrigin".$in(origins)) ++ keep.so(id => $doc("_id".$ne(id)))
+
   case class Client(origin: Origin, usedAt: Option[Instant], scopes: List[OAuthScope])
 
   case class GithubSecretScan(token: Bearer, `type`: String, url: String, source: String)

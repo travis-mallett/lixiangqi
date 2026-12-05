@@ -43,9 +43,9 @@ final class MobilePlay(env: Env) extends LilaController(env):
               "socketUrl" -> s"$scheme://$socketDomain/lobby/socket/v5"
             )
             .add(
-              "socketToken" -> ctx.me
-                .flatMap(_ => HTTPRequest.bearer(ctx.req))
-                .map(_.value)
+              "socketToken" -> MobilePlay.legacySocketToken(ctx.req.headers, ctx.me.isDefined)(
+                HTTPRequest.bearer(ctx.req).map(_.value)
+              )
             )
         ).withHeaders(CACHE_CONTROL -> "no-store")
       )
@@ -66,7 +66,11 @@ final class MobilePlay(env: Env) extends LilaController(env):
                   .game(game.game.id)
                   .map(_.getOrElse(throw IllegalStateException("Game removed")))
             )
-          )(jsOptToNdJson)
+          ): source =>
+            val guarded = HTTPRequest.bearer(ctx.req) match
+              case Some(bearer) => env.oAuth.tokenApi.guardStream(bearer, source)
+              case None => source
+            jsOptToNdJson(guarded).noCache
 
   def cancelSeek(id: String) = Scoped(_.Mobile.Play): _ ?=>
     me ?=> env.lobby.cancelSeek(id, me.userId).inject(NoContent)
@@ -146,10 +150,13 @@ final class MobilePlay(env: Env) extends LilaController(env):
   private def mobileState(game: GameModel, color: Color): Fu[JsObject] =
     val pov = Pov(game, color)
     val (presence, presenceGroup) = lila.core.game.GamePresence(game, env.pool.api)
+    val controls = env.round.mobileGameControls(pov)
+    val rematchGame = env.game.rematches.getAcceptedId(game.id).traverse(env.round.proxyRepo.game)
+    val tournament = game.tournamentId.so(env.tournament.cached.tourCache.byId)
     for
-      (takeback, moretime) <- env.round.mobileGameControls(pov)
-      rematch <- env.game.rematches.getAcceptedId(game.id).traverse(env.round.proxyRepo.game)
-      tour <- game.tournamentId.so(env.tournament.cached.tourCache.byId)
+      (takeback, moretime) <- controls
+      rematch <- rematchGame
+      tour <- tournament
     yield Json
       .obj(
         "presence" -> presence,
@@ -189,3 +196,8 @@ final class MobilePlay(env: Env) extends LilaController(env):
           .map: seat =>
             if seat.player.hasUser then seat.gameId.value else seat.fullId.value
       )
+
+private[controllers] object MobilePlay:
+  def legacySocketToken(headers: Headers, authenticated: Boolean)(bearer: => Option[String]): Option[String] =
+    if authenticated && !headers.get("X-Mobile-Socket-Auth").contains("bearer") then bearer
+    else None

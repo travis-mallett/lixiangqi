@@ -1,6 +1,6 @@
 package lila.bot
 
-import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.atomic.{ AtomicInteger, AtomicReference }
 import scala.concurrent.{ Await, Promise }
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
@@ -13,7 +13,7 @@ import lila.common.Bus
 import lila.core.LightUser
 import lila.core.game.{ Game, Player, WithInitialFen }
 import lila.core.id.{ GameId, GamePlayerId }
-import lila.game.actorApi.MoveGameEvent
+import lila.game.actorApi.{ BoardGone, MoveGameEvent }
 import lila.xiangqi.{ Xiangqi, XiangqiRules }
 
 class MobileGameStateStreamTest extends munit.FunSuite:
@@ -60,23 +60,40 @@ class MobileGameStateStreamTest extends munit.FunSuite:
         MoveGameEvent.makeChan(g.id)
       )
       game
-    def read() = if readStarted.trySuccess(()) then allowFirstRead.future else fuccess(latest.get())
+    val reads = AtomicInteger()
+    def read() =
+      reads.incrementAndGet()
+      if readStarted.trySuccess(()) then allowFirstRead.future else fuccess(latest.get())
     def open() = streams
       .mobile(WithInitialFen(initial, None), Color.White, None, _ => fuccess(Json.obj()), read)
       .runWith(Sink.queue())
     val one = open()
     try
       Await.result(readStarted.future, 5.seconds)
+      Bus.publishDyn(BoardGone(initial.pov(Color.Black), Some(3)), BoardGone.makeChan(initial.id))
       val first = play(initial, "a4a5")
+      (1 to 8).foreach(_ =>
+        Bus.publishDyn(
+          MoveGameEvent(first, first.position.fen, Xiangqi.Uci.unsafe("a4a5")),
+          MoveGameEvent.makeChan(first.id)
+        )
+      )
+      // Identify is processed by this actor after all notifications submitted above.
+      Await.result(system.actorSelection("/user/GameStateStream:seat0001:*").resolveOne(5.seconds), 5.seconds)
       allowFirstRead.success(initial)
       assertEquals(
         Await.result(one.pull(), 5.seconds).flatten.map(o => (o \ "type").as[String]),
         Some("gameFull")
       )
       assertEquals(
+        Await.result(one.pull(), 5.seconds).flatten.map(o => (o \ "type").as[String]),
+        Some("opponentGone")
+      )
+      assertEquals(
         Await.result(one.pull(), 5.seconds).flatten.map(o => (o \ "moves").as[String]),
         Some("a4a5")
       )
+      assertEquals(reads.get(), 2)
       val two = open()
       try
         assertEquals(
