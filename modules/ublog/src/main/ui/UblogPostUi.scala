@@ -127,7 +127,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
                 href := routes.Ublog.index(user.username),
                 dataHref := routes.User.show(user.username)
               )(userLinkContent(user)),
-              if post.isOfficial then a(href := routes.Ublog.official())(trans.ublog.officialPost())
+              if post.isOfficial then a(href := officialBlogCall())(trans.ublog.officialPost())
               else
                 iconTag(Icon.InfoCircle)(
                   cls := "ublog-post__meta__disclaimer",

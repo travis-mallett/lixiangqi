@@ -23,15 +23,38 @@ export interface RecordedClockPlaybackAdapter {
   ended?(): void;
 }
 
+export interface RecordedClockPlaybackOptions {
+  playbackRate?: number;
+  minMoveMillis?: number;
+}
+
 const TICK_MILLIS = 100;
+
+export function playbackRateForMaxAverageMoveMillis(
+  delaysCentis: readonly number[],
+  maxAverageMillis = 1000,
+): number {
+  if (!delaysCentis.length || maxAverageMillis <= 0) return 1;
+  const totalMillis = delaysCentis.reduce((sum, d) => sum + Math.max(0, d) * 10, 0);
+  const avgMillis = totalMillis / delaysCentis.length;
+  return avgMillis > maxAverageMillis ? avgMillis / maxAverageMillis : 1;
+}
+
+export function scaledMoveDelayMillis(delayCentis: number, playbackRate = 1, minMoveMillis = 0): number {
+  const rate = Number.isFinite(playbackRate) && playbackRate > 0 ? playbackRate : 1;
+  const min = Number.isFinite(minMoveMillis) && minMoveMillis > 0 ? minMoveMillis : 0;
+  return Math.max(min, (Math.max(0, delayCentis) * 10) / rate);
+}
 
 /** Drives recorded moves and interpolated clocks without knowing about a board or move tree. */
 export class RecordedClockPlayback {
   private position: number;
-  private elapsedMillis = 0;
+  private wallElapsedMillis = 0;
   private segmentStartedAt = 0;
   private timer?: number;
   private playing = false;
+  private readonly playbackRate: number;
+  private readonly minMoveMillis: number;
   private readonly onVisibilityChange = () => {
     if (document.hidden) this.stop();
   };
@@ -39,8 +62,13 @@ export class RecordedClockPlayback {
   constructor(
     readonly timeline: RecordedClockTimeline,
     private readonly adapter: RecordedClockPlaybackAdapter,
+    options: RecordedClockPlaybackOptions = {},
   ) {
     if (!isRecordedClockTimeline(timeline)) throw new Error('Invalid recorded clock timeline');
+    const rate = options.playbackRate ?? 1;
+    const minMove = options.minMoveMillis ?? 0;
+    this.playbackRate = Number.isFinite(rate) && rate > 0 ? rate : 1;
+    this.minMoveMillis = Number.isFinite(minMove) && minMove > 0 ? minMove : 0;
     this.position = this.clampPosition(adapter.currentPosition());
     this.renderExact();
     document.addEventListener('visibilitychange', this.onVisibilityChange);
@@ -56,7 +84,7 @@ export class RecordedClockPlayback {
     this.cancelTimer();
     this.playing = false;
     this.position = this.clampPosition(position);
-    this.elapsedMillis = 0;
+    this.wallElapsedMillis = 0;
     this.renderExact();
     this.adapter.stateChanged?.(false);
   }
@@ -70,11 +98,11 @@ export class RecordedClockPlayback {
     if (this.playing) return;
     if (!this.hasNext()) {
       this.position = 0;
-      this.elapsedMillis = 0;
+      this.wallElapsedMillis = 0;
       this.adapter.goToPosition(0);
     }
     this.playing = true;
-    this.segmentStartedAt = performance.now() - this.elapsedMillis;
+    this.segmentStartedAt = performance.now() - this.wallElapsedMillis;
     this.adapter.stateChanged?.(true);
     this.tick();
   }
@@ -84,7 +112,7 @@ export class RecordedClockPlayback {
     this.update(performance.now());
     this.playing = false;
     this.cancelTimer();
-    this.adapter.renderClock(this.frame(this.elapsedMillis, undefined));
+    this.adapter.renderClock(this.frame(this.clockElapsed(this.wallElapsedMillis), undefined));
     this.adapter.stateChanged?.(false);
   }
 
@@ -108,13 +136,13 @@ export class RecordedClockPlayback {
   };
 
   private update(now: number): void {
-    this.elapsedMillis = Math.max(0, now - this.segmentStartedAt);
-    let delayMillis = this.delayMillis();
+    this.wallElapsedMillis = Math.max(0, now - this.segmentStartedAt);
+    let stepWallMillis = this.stepWallMillis();
 
-    while (this.playing && this.elapsedMillis >= delayMillis) {
-      const overrun = this.elapsedMillis - delayMillis;
+    while (this.playing && this.wallElapsedMillis >= stepWallMillis) {
+      const overrun = this.wallElapsedMillis - stepWallMillis;
       this.position += 1;
-      this.elapsedMillis = 0;
+      this.wallElapsedMillis = 0;
       this.adapter.goToPosition(this.position);
       this.renderExact();
 
@@ -126,15 +154,26 @@ export class RecordedClockPlayback {
         return;
       }
 
-      this.elapsedMillis = overrun;
+      this.wallElapsedMillis = overrun;
       this.segmentStartedAt = now - overrun;
-      delayMillis = this.delayMillis();
+      stepWallMillis = this.stepWallMillis();
     }
 
-    if (this.playing) this.adapter.renderClock(this.frame(this.elapsedMillis, this.nextMover()));
+    if (this.playing)
+      this.adapter.renderClock(this.frame(this.clockElapsed(this.wallElapsedMillis), this.nextMover()));
   }
 
   private readonly delayMillis = (): number => Math.max(0, this.timeline.delays[this.position] * 10);
+
+  private readonly stepWallMillis = (): number =>
+    scaledMoveDelayMillis(this.timeline.delays[this.position], this.playbackRate, this.minMoveMillis);
+
+  private clockElapsed(wallElapsed: number): number {
+    const stepWall = this.stepWallMillis();
+    const delay = this.delayMillis();
+    if (stepWall <= 0) return delay;
+    return Math.min(delay, (delay * wallElapsed) / stepWall);
+  }
 
   private readonly nextMover = (): Color =>
     (this.timeline.startPly + this.position) % 2 === 0 ? 'white' : 'black';

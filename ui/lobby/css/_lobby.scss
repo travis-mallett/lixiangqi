@@ -7,6 +7,8 @@
 @import 'bot-map';
 @import 'correspondence-deck';
 @import 'support';
+@import 'spotlight';
+@import 'feed';
 @import 'layout';
 @import 'carousel';
 @import 'global-chat';
@@ -157,6 +159,10 @@ body {
 
       &__player {
         padding-top: 0;
+      }
+
+      &__clock {
+        display: none;
       }
     }
   }

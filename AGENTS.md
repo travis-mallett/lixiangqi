@@ -51,7 +51,6 @@ Implement future changes specifically for LiXiangQi. Existing lichess code remai
 These native Lila subsystems remain available for possible future use but are intentionally not advertised in the initial LiXiangQi navigation:
 
 - dedicated Arena tournament discovery;
-- Swiss tournaments;
 - simultaneous exhibitions;
 - Puzzle Streak;
 - Puzzle Storm;
@@ -60,6 +59,8 @@ These native Lila subsystems remain available for possible future use but are in
 Do not spend maintenance or conversion effort on deferred features unless a task explicitly brings them into scope.
 
 Do not delete their routes, models, structural variant support, or reusable infrastructure merely because they are hidden.
+
+Team-based Swiss tournaments use `/swiss` alongside the main tournament page.
 
 The canonical initial-release tournament surface is `/tournament`, labeled **Tournaments**. It uses the native Lila tournament repository, game, rating, calendar, and history paths. Preserve this unified page when maintaining released tournament functionality.
 

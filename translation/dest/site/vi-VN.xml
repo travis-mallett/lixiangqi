@@ -1113,4 +1113,12 @@ Mọi chi phí vận hành, phát triển, và nội dung được tài trợ b�
   <string name="prizePayouts">Tiền thưởng</string>
   <string name="prizePayoutHelp">Chỉ nhập các giải thưởng do LiXiangQi chi trả.</string>
   <string name="prizePayoutAmounts">Số tiền tính bằng USD, ví dụ $500/$250/$100/$50/$25.</string>
+  <string name="selfReportedXiangqiRatings">Xếp hạng cờ tướng (tự khai)</string>
+  <string name="tiantianCategory">Nhóm hạng Tiantian Xiangqi</string>
+  <string name="tiantianRank">Cấp hạng Tiantian Xiangqi</string>
+  <string name="xiangqiComRating">Elo Xiangqi.com</string>
+  <string name="otherChessRatings">Các hệ số cờ vua khác (không bắt buộc)</string>
+  <string name="shogiRatings">Shogi</string>
+  <string name="amateurShogiRank">Cấp hạng Shogi nghiệp dư</string>
+  <string name="updates">Cập nhật</string>
 </resources>

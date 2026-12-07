@@ -1,0 +1,70 @@
+.lobby__community-top {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 18px;
+}
+
+.lobby__tour-spotlight {
+  @include transition(background-color border-color color);
+
+  display: flex;
+  min-width: 0;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  color: $c-font;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    border-color: color-mix(in oklab, $c-primary 72%, $c-border);
+    background: $c-bg-zebra;
+    color: $c-font-clear;
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    color: $c-brag;
+    font-size: 2.15rem;
+    line-height: 1;
+  }
+
+  &__content {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  &__name {
+    overflow: hidden;
+    color: $c-font-clear;
+    font-size: 0.92rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__headline {
+    overflow: hidden;
+    color: $c-font;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__more {
+    overflow: hidden;
+    color: $c-font-dim;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

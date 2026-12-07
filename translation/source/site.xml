@@ -86,6 +86,7 @@
   <string name="aiDifficulty">AI difficulty</string>
   <string name="difficulty">Difficulty</string>
   <string name="passRate" comment="Percentage of completed games that registered human players won against a computer difficulty level.">Pass rate</string>
+  <string name="passTurn">Pass</string>
   <string name="timeControls">Time controls</string>
   <string name="myPerformanceAgainst">My performance against %s</string>
   <string name="xiangqi">Xiangqi</string>
@@ -1531,4 +1532,12 @@ Leave empty to start games from the normal initial position.</string>
   <string name="prizePayouts">Prize payouts</string>
   <string name="prizePayoutHelp">Only enter prizes that LiXiangQi is responsible for paying.</string>
   <string name="prizePayoutAmounts">Amounts in USD, for example $500/$250/$100/$50/$25.</string>
+  <string name="selfReportedXiangqiRatings">Xiangqi Ratings (Self-Reported)</string>
+  <string name="tiantianCategory">Tiantian Xiangqi Category</string>
+  <string name="tiantianRank">Tiantian Xiangqi Rank</string>
+  <string name="xiangqiComRating">Xiangqi.com Elo</string>
+  <string name="otherChessRatings">Other Chess Ratings (Optional)</string>
+  <string name="shogiRatings">Shogi</string>
+  <string name="amateurShogiRank">Amateur Shogi Rank</string>
+  <string name="updates">Updates</string>
 </resources>

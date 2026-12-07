@@ -2,10 +2,18 @@ import type { BoardMark } from '@lixiangqi/board';
 
 // Safari specifically requires globally unique IDs for SVG elements, even between different SVGs,
 // so we concatenate a unique key to every ID for each SVG.
+// Use native SVG animations instead of CSS filter/scale keyframes: chessgroundx mounts custom
+// SVGs inside a 1x1-unit nested <svg viewBox="0 0 100 100">, where Chromium rasterizes CSS
+// filter/transform layers at low resolution and upscales them blurrily.
 const svg = (key: string) => $html`
-  <g class="apple" transform-origin="50 50">
-    <g transform="scale(4.15 4.15)">
+  <g class="apple" transform="translate(50 50)">
+    <g>
+      <animate attributeName="opacity" values="0.5;1" dur="0.6s" fill="freeze"></animate>
+      <animateTransform attributeName="transform" type="scale" values="0;1" dur="0.6s" calcMode="spline" keySplines="0.42 0 0.58 1" fill="freeze"></animateTransform>
+      <animateTransform attributeName="transform" type="rotate" values="-360;0" dur="0.6s" calcMode="spline" keySplines="0.42 0 0.58 1" additive="sum" fill="freeze"></animateTransform>
       <g>
+        <animateTransform attributeName="transform" type="scale" values="1;1.08;1" keyTimes="0;0.5;1" dur="1.7s" begin="0.7s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"></animateTransform>
+        <g transform="scale(4.15 4.15) translate(-12 -12)">
         <path d="M12.52 3.06287L15.1485 8.3943C15.1828 8.46858 15.2571 8.52001 15.3371 8.53144L21.2171 9.38858C21.6914 9.45715 21.88 10.04 21.5371 10.3772L17.4057 14.4C17.2685 14.5314 17.2057 14.7257 17.24 14.9143L18.2171 20.6C18.2971 21.0743 17.8 21.4343 17.3771 21.2114L12.1143 18.4457C12.04 18.4057 11.9543 18.4057 11.88 18.4457L6.61712 21.2114C6.19426 21.4343 5.69712 21.0743 5.77712 20.6L6.78855 14.7429C6.79998 14.6629 6.77712 14.5772 6.71426 14.52L2.46283 10.3714C2.11998 10.0343 2.30855 9.45144 2.78283 9.38287L8.66283 8.52572C8.74283 8.5143 8.81712 8.46287 8.85141 8.38858L11.48 3.05715C11.6914 2.6343 12.3085 2.6343 12.52 3.06287Z" fill="url(#paint0_radial${key})"></path>
         <path d="M5.54855 12.1828C4.44569 11.08 2.88569 9.82283 3.21141 9.32568L2.78283 9.38854C2.30855 9.45711 2.11998 10.04 2.46283 10.3771L6.71998 14.5257C6.77712 14.5828 6.80569 14.6685 6.79426 14.7485C6.94283 13.7085 6.6514 13.28 5.54855 12.1828Z" fill="url(#paint1_radial${key})"></path>
         <path d="M18.4514 12.1828C19.5543 11.08 21.1143 9.82283 20.7885 9.32568L21.2171 9.38854C21.6914 9.45711 21.88 10.04 21.5371 10.3771L17.28 14.5257C17.2228 14.5828 17.1943 14.6685 17.2057 14.7485C17.0571 13.7085 17.3485 13.28 18.4514 12.1828Z" fill="url(#paint2_radial${key})"></path>
@@ -96,6 +104,7 @@ const svg = (key: string) => $html`
             <stop offset="1" stop-color="#D86D00"></stop>
           </radialGradient>
         </defs>
+        </g>
       </g>
     </g>
   </g>`;

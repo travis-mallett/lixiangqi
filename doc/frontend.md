@@ -135,7 +135,7 @@ unified initial-release tournament surface. It should continue using the native 
 repository, game, rating, calendar, and history paths rather than a competing page-specific
 system.
 
-Do not advertise or undertake conversion of dedicated Arena discovery, Swiss tournaments,
+Do not advertise or undertake conversion of dedicated Arena discovery,
 simultaneous exhibitions, Puzzle Streak, Puzzle Storm, or Puzzle Racer unless explicitly in
 scope. Their retained routes, models, structural variant support, and reusable infrastructure
 are not dead code. See the [architecture scope policy](architecture.md#6-remove-superseded-material-preserve-deliberate-scope).

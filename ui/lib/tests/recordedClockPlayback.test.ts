@@ -3,7 +3,9 @@ import { afterEach, test } from 'node:test';
 
 import {
   isRecordedClockTimeline,
+  playbackRateForMaxAverageMoveMillis,
   RecordedClockPlayback,
+  scaledMoveDelayMillis,
   type RecordedClockFrame,
   type RecordedClockTimeline,
 } from '../src/game/replay/recordedClockPlayback';
@@ -70,4 +72,41 @@ test('manual selection stops playback and restores an authoritative snapshot', (
   assert.equal(controller.isPlaying(), false);
   assert.equal(controller.currentPosition(), 1);
   assert.deepEqual(lastFrame, { white: 300_000, black: 300_000, activeColor: undefined });
+});
+
+test('playbackRateForMaxAverageMoveMillis leaves rapid games unscaled and scales slower games to 1s average', () => {
+  assert.equal(playbackRateForMaxAverageMoveMillis([50, 80, 70], 1000), 1);
+  assert.equal(playbackRateForMaxAverageMoveMillis([100, 100], 1000), 1);
+  assert.equal(playbackRateForMaxAverageMoveMillis([200, 400, 600], 1000), 4);
+});
+
+test('scaledMoveDelayMillis preserves proportional average speed while enforcing a 750ms minimum move time', () => {
+  const delaysCentis = [1000, 300, 800, 400]; // 10s, 3s, 8s, 4s -> avg 6.25s
+  const rate = playbackRateForMaxAverageMoveMillis(delaysCentis, 1000);
+  assert.equal(rate, 6.25);
+  assert.deepEqual(
+    delaysCentis.map(d => Math.round(scaledMoveDelayMillis(d, rate, 750))),
+    [1600, 750, 1280, 750],
+  );
+  assert.equal(scaledMoveDelayMillis(0, rate, 750), 750);
+});
+
+test('RecordedClockPlayback enforces minMoveMillis floor on fast or zero-delay moves', () => {
+  const visited: number[] = [];
+  const controller = new RecordedClockPlayback(
+    timeline(),
+    {
+      currentPosition: () => 0,
+      goToPosition: position => visited.push(position),
+      renderClock: () => {},
+    },
+    { playbackRate: 6.25, minMoveMillis: 750 },
+  );
+  controllers.push(controller);
+
+  controller.start();
+  // With 0ms recorded delays and a 750ms floor, playback must wait instead of advancing synchronously.
+  assert.deepEqual(visited, []);
+  assert.equal(controller.currentPosition(), 0);
+  assert.equal(controller.isPlaying(), true);
 });

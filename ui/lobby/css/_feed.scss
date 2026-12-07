@@ -1,0 +1,173 @@
+.lobby__feed {
+  container-type: inline-size;
+  grid-area: updates;
+  align-self: start;
+  padding: 0 14px 12px;
+
+  &__title {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 -14px;
+    padding: 10px 14px;
+    border-bottom: $border;
+    color: $c-brag;
+    font-size: 1em;
+    font-weight: bold;
+    white-space: nowrap;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: inherit;
+    }
+
+    icon {
+      display: inline-grid;
+      place-items: center;
+      color: $c-brag;
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .more {
+      color: $c-font-dim;
+      font-size: 0.85rem;
+      font-weight: normal;
+
+      &:hover,
+      &:focus-visible {
+        color: $c-link;
+      }
+    }
+  }
+
+  .daily-feed__updates {
+    display: grid;
+    margin: 0;
+  }
+
+  .daily-feed__update {
+    display: block;
+    min-width: 0;
+    padding: 10px 0;
+    border-bottom: $border;
+
+    &:nth-child(n + 4) {
+      display: none;
+    }
+
+    &:nth-child(3),
+    &:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+    }
+
+    &__marker {
+      display: none;
+    }
+
+    > div {
+      display: block;
+      min-width: 0;
+    }
+
+    &__day {
+      display: block;
+      margin-bottom: 3px;
+      color: $c-font-dim;
+      font-size: 0.72rem;
+      white-space: nowrap;
+
+      &:hover,
+      &:focus-visible {
+        color: $c-link;
+      }
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    p {
+      display: -webkit-box;
+      margin: 0;
+      border: 0;
+      overflow: hidden;
+      color: $c-font;
+      font-size: 0.82rem;
+      font-weight: 400;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
+
+    p + p,
+    ul,
+    ol {
+      display: none;
+    }
+  }
+
+  // When placed in a wide track (center rail without correspondence, or bottom strip),
+  // spread updates horizontally so the card stays compact and balanced.
+  @container (min-width: 440px) {
+    padding: 0 16px 14px;
+
+    .lobby__feed__title {
+      min-height: 48px;
+      margin-inline: -16px;
+      padding: 8px 16px;
+    }
+
+    .daily-feed__updates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 18px;
+      padding-top: 10px;
+    }
+
+    .daily-feed__update {
+      padding: 0;
+      border-bottom: 0;
+
+      &:nth-child(n + 3) {
+        display: none;
+      }
+
+      &:nth-child(2) {
+        padding-inline-start: 18px;
+        border-inline-start: $border;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      p {
+        -webkit-line-clamp: 3;
+      }
+    }
+  }
+
+  @container (min-width: 620px) {
+    .daily-feed__updates {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .daily-feed__update {
+      &:nth-child(3) {
+        display: block;
+        padding-inline-start: 18px;
+        border-inline-start: $border;
+      }
+
+      &:nth-child(n + 4) {
+        display: none;
+      }
+    }
+  }
+}

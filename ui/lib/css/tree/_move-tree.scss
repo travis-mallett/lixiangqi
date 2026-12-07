@@ -133,12 +133,14 @@ html.light {
   margin: 0.05rem;
   border-radius: 3px;
   padding-inline-end: 0.28rem;
+  font-size: 0.78em;
   cursor: pointer;
 
   > .xiangqi-analysis__move {
     margin: 0;
     padding-inline-end: 0.06rem;
     background: transparent;
+    font-size: 1em;
 
     &:hover,
     &:focus-visible,
@@ -239,21 +241,29 @@ html.light {
 }
 
 .xiangqi-analysis__disclosure {
+  width: 1.05em;
+  height: 1.05em;
   border: 0;
-  padding: 0.15rem 0.3rem;
+  padding: 0;
   background: transparent;
-  color: var(--move-tree-muted);
+  color: var(--c-move-variation-icon);
+  font-size: 0.72em;
+  line-height: 1;
   cursor: pointer;
+
+  &[data-icon]::before {
+    font-size: 1em;
+    line-height: 1;
+  }
 
   &:hover,
   &:focus-visible {
-    background: var(--move-tree-hover-bg);
     color: var(--move-tree-text);
   }
 }
 
 .xiangqi-analysis__branch.mainline > .xiangqi-analysis__move,
-.xiangqi-analysis__branch.mainline > .xiangqi-analysis__move-group > .xiangqi-analysis__move {
+.xiangqi-analysis__branch.mainline > .xiangqi-analysis__move-group {
   font-size: 1em;
 }
 
@@ -356,6 +366,7 @@ html.light {
       margin: 0;
       border-radius: 0;
       padding: $move-cell-padding-block $move-cell-padding-inline;
+      font-size: 1em;
 
       &.red-move {
         grid-column: 2;

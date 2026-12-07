@@ -104,10 +104,9 @@ final class Team(env: Env) extends LilaController(env):
           .tournaments(team, 30, 30)
           .map(views.team.tournaments.page(team, _))
 
-  private def renderEdit(team: TeamModel, form: Form[?])(using me: Me, ctx: Context) = for
-    member <- env.team.memberRepo.get(team.id, me)
-    _ <- env.msg.systemMsg.twoFactorReminder(me)
-  yield views.team.form.edit(team, form, member)
+  private def renderEdit(team: TeamModel, form: Form[?])(using me: Me, ctx: Context) =
+    env.msg.systemMsg.twoFactorReminder(me)
+    env.team.memberRepo.get(team.id, me).map(views.team.form.edit(team, form, _))
 
   def edit(id: TeamId) = Auth { ctx ?=> me ?=>
     WithOwnedTeamEnabled(id, _.Settings): team =>

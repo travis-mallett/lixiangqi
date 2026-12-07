@@ -8,17 +8,6 @@ import type { NowPlaying } from '@/interfaces';
 
 import { bindMouseDragging } from './mouseDragScroll';
 
-const remainingSeconds = (game: NowPlaying) => game.secondsLeft ?? Number.POSITIVE_INFINITY;
-
-const orderedGames = (games: NowPlaying[]) => {
-  const correspondence = games.filter(game => game.speed === 'correspondence');
-  const myTurn = correspondence
-    .filter(game => game.isMyTurn)
-    .sort((a, b) => remainingSeconds(a) - remainingSeconds(b));
-  const waiting = correspondence.filter(game => !game.isMyTurn).reverse();
-  return [...myTurn, ...waiting];
-};
-
 const deadline = (game: NowPlaying) => {
   if (game.secondsLeft === undefined) return null;
   const date = Date.now() + game.secondsLeft * 1000;
@@ -106,7 +95,7 @@ function kingdomCard(id: string, players: string[], status: string, encoded?: st
   );
 }
 export default function correspondenceDeck(ctrl: LobbyController) {
-  const games = orderedGames(ctrl.data.nowPlaying);
+  const games = ctrl.data.nowPlaying.filter(g => g.speed === 'correspondence');
   const kingdoms = (ctrl.data.kingdomsPlaying ?? []).filter(g => !g.realTime);
   const pending = (ctrl.kingdomOffers ?? []).filter(o => o.timeMode !== 'realTime' && ctrl.myKingdomOffer(o));
   const count = games.length + kingdoms.length + pending.length;
@@ -124,16 +113,23 @@ export default function correspondenceDeck(ctrl: LobbyController) {
         hook: enableMouseDragging,
       },
       [
-        ...games.map(game => gameCard(ctrl, game)),
-        ...kingdoms.map(g =>
-          kingdomCard(
-            g.gameId,
-            g.players,
-            g.isMyTurn ? i18n.site.yourTurn : i18n.site.waitingForOpponent,
-            g.position,
-            g.isMyTurn,
+        ...[...games, ...kingdoms]
+          .sort(
+            (a, b) =>
+              Number(b.isMyTurn) - Number(a.isMyTurn) ||
+              (a.secondsLeft ?? Infinity) - (b.secondsLeft ?? Infinity),
+          )
+          .map(g =>
+            'position' in g
+              ? kingdomCard(
+                  g.gameId,
+                  g.players,
+                  g.isMyTurn ? i18n.site.yourTurn : i18n.site.waitingForOpponent,
+                  g.position,
+                  g.isMyTurn,
+                )
+              : gameCard(ctrl, g),
           ),
-        ),
         ...pending.map(o =>
           kingdomCard(
             o.id,

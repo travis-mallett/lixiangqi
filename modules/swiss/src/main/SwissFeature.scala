@@ -16,20 +16,9 @@ final class SwissFeature(
 
   import BsonHandlers.given
 
-  val onHomepage = cacheApi.unit[Option[Swiss]]("swiss.onHomepage"):
-    _.refreshAfterWrite(30.seconds).buildAsyncTimeout(): _ =>
-      mongo.swiss
-        .find:
-          $doc(
-            "teamId" -> lichessTeamId,
-            "startsAt".$gt(nowInstant.minusMinutes(5)).$lt(nowInstant.plusMinutes(10))
-          )
-        .sort($sort.asc("startsAt"))
-        .one[Swiss]
-
   def get(teams: Seq[TeamId]): Fu[FeaturedSwisses] =
     cache.getUnit
-      .zip(getForTeams((teams :+ lichessTeamId).distinct))
+      .zip(getForTeams(teams.distinct))
       .map: (cached, teamed) =>
         FeaturedSwisses(
           created = (teamed.created ::: cached.created).distinctBy(_.id),

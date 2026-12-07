@@ -307,7 +307,8 @@ final class MsgApi(
     systemPost(destId, preset.text)
 
   def systemPost(destId: UserId, text: String) =
-    post(UserId.lichess, destId, text, multi = true, ignoreSecurity = true)
+    userRepo.ensureSystemUser().addEffect(_ => lightUserApi.invalidate(UserId.lichess)) >>
+      post(UserId.lichess, destId, text, multi = true, ignoreSecurity = true)
 
   def multiPost(destSource: Source[UserId, ?], text: String)(using me: Me): Fu[Int] =
     val now = nowInstant // same timestamp on all

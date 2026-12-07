@@ -413,6 +413,15 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
           env.ublog.paginator.liveByFollowed(me, page).map(views.ublog.ui.friends)
   }
 
+  // Older community links prepended the UI locale to an already filtered archive.
+  // Only the inner language selects posts. Preserve the filter and pagination.
+  def communityDuplicate(outer: Language, inner: Language, filter: Option[QualityFilter], page: Int) = Anon:
+    (LangPicker.byHref(outer), LangPicker.byHref(inner)) match
+      case (LangPicker.ByHref.NotFound, _) | (_, LangPicker.ByHref.NotFound) => NotFound
+      case (_, LangPicker.ByHref.Redir(code)) =>
+        MovedPermanently(routes.Ublog.communityLang(code, filter, page).url)
+      case _ => MovedPermanently(routes.Ublog.communityLang(inner, filter, page).url)
+
   def communityLang(language: Language, filterOpt: Option[QualityFilter], page: Int = 1) = Open:
     import LangPicker.ByHref
     LangPicker.byHref(language) match
@@ -422,7 +431,12 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
         if ctx.isAuth then communityIndex(lang.some, filterOpt, page)
         else communityIndex(lang.some, filterOpt, page)(using ctx.withLang(lang))
 
-  def official(page: Int) = Open:
+  def official(page: Int) = Open(officialIndex(page))
+
+  def officialLang(language: Language, page: Int) =
+    LangPage(routes.Ublog.official())(officialIndex(page))(language)
+
+  private def officialIndex(page: Int)(using Context) =
     Reasonable(page, Max(200)):
       if !mobileDisplay then pageHit
       publicListing(page, env.ublog.paginator.official(page)): posts =>

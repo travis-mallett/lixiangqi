@@ -101,6 +101,7 @@ export interface KingdomsPlaying {
   players: string[];
   isMyTurn: boolean;
   hasBots: boolean;
+  secondsLeft?: number | null;
 }
 
 export interface NowPlaying {

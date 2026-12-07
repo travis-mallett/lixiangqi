@@ -183,11 +183,63 @@ test('live two-player and three-player offers share one header and preserve sepa
       variant: 'standard' as const,
     },
   ];
-  const node = init([attributesModule])(document.createElement('section'), realTime(ctrl, hooks));
+  const node = init([attributesModule, classModule])(
+    document.createElement('section'),
+    realTime(ctrl, hooks),
+  );
   const root = node.elm as HTMLElement;
   assert.equal(root.querySelectorAll('thead').length, 1);
-  assert.equal(root.querySelectorAll('tbody tr').length, 2);
+  const rows = Array.from(root.querySelectorAll('tbody tr'));
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].dataset['id'], 'hook1');
+  assert(rows[1].classList.contains('hooks__variant-divider'));
+  assert.equal(rows[2].dataset['kingdom'], 'kingdom1');
+  rows[1].querySelector<HTMLElement>('td')!.click();
   root.querySelector<HTMLElement>('tr[data-id="hook1"] td')!.click();
   root.querySelector<HTMLElement>('tr[data-kingdom="kingdom1"] td')!.click();
   assert.deepEqual(clicks, ['hook:hook1', 'kingdom:kingdom1']);
+});
+
+test('correspondence groups Xiangqi above the variant divider and all other variants below it', () => {
+  const clicks: string[] = [];
+  const ctrl = {
+    opts: { offerVariants },
+    me: { username: 'Han' },
+    clickSeek: (id: string) => clicks.push('seek:' + id),
+    clickKingdomOffer: (id: string) => clicks.push('kingdom:' + id),
+    myKingdomOffer: () => false,
+    data: {
+      seeks: [
+        {
+          id: 'janggi1',
+          username: 'Ronin',
+          rank: '',
+          days: 2,
+          variant: { key: 'janggi' },
+          action: 'joinSeek',
+        },
+        {
+          id: 'xq1',
+          username: 'Alice',
+          rank: '1D',
+          days: 3,
+          variant: { key: 'standard' },
+          action: 'joinSeek',
+        },
+        { id: 'banqi1', username: 'Bob', rank: '', days: 3, variant: { key: 'banqi' }, action: 'joinSeek' },
+      ],
+    },
+    kingdomOffers: [{ id: 'tk1', creator: 'mei', users: ['mei'], days: 3 }],
+  } as unknown as LobbyController;
+  const root = init([attributesModule, classModule])(document.createElement('section'), correspondence(ctrl))
+    .elm as HTMLElement;
+  const rows = Array.from(root.querySelectorAll('tbody tr'));
+  assert.deepEqual(
+    rows.map(r =>
+      r.classList.contains('hooks__variant-divider') ? 'divider' : (r.dataset['id'] ?? r.dataset['kingdom']),
+    ),
+    ['xq1', 'divider', 'janggi1', 'banqi1', 'tk1'],
+  );
+  rows[1].querySelector<HTMLElement>('td')!.click();
+  assert.deepEqual(clicks, []);
 });

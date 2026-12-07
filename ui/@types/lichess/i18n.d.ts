@@ -6113,6 +6113,8 @@ interface I18n {
     always: string;
     /** Amateur Rank */
     amateurRank: string;
+    /** Amateur Shogi Rank */
+    amateurShogiRank: string;
     /** Analysis board */
     analysis: string;
     /** Engine */
@@ -7753,6 +7755,8 @@ interface I18n {
     orUploadPgnFile: string;
     /** Other */
     other: string;
+    /** Other Chess Ratings (Optional) */
+    otherChessRatings: string;
     /** other players */
     otherPlayers: string;
     /** Other sign-in options */
@@ -7771,6 +7775,8 @@ interface I18n {
     outsideTheBoard: string;
     /** Pass rate */
     passRate: string;
+    /** Pass */
+    passTurn: string;
     /** Password */
     password: string;
     /** Not set */
@@ -8129,6 +8135,8 @@ interface I18n {
     seeBestMove: string;
     /** Select matching pieces */
     selectMatchingPieces: string;
+    /** Xiangqi Ratings (Self-Reported) */
+    selfReportedXiangqiRatings: string;
     /** Send */
     send: string;
     /** If you can't find your confirmation email, send an email to %s and we'll confirm your account for you. */
@@ -8145,6 +8153,8 @@ interface I18n {
     settings: string;
     /** Share your Xiangqi insights data */
     shareYourInsightsData: string;
+    /** Shogi */
+    shogiRatings: string;
     /** Show all */
     showAll: string;
     /** View this help overlay */
@@ -8351,6 +8361,10 @@ interface I18n {
     threeKingdomsTimeControl: string;
     /** Game of the Three Kingdoms (三国棋) */
     threeKingdomsTitle: string;
+    /** Tiantian Xiangqi Category */
+    tiantianCategory: string;
+    /** Tiantian Xiangqi Rank */
+    tiantianRank: string;
     /** Time */
     time: string;
     /** Time is almost up! */
@@ -8487,6 +8501,8 @@ interface I18n {
     unsubscribe: string;
     /** Until */
     until: string;
+    /** Updates */
+    updates: string;
     /** User */
     user: string;
     /** %1$s is better than %2$s of %3$s players. */
@@ -8671,6 +8687,8 @@ interface I18n {
     xiangqiAnalysisTitle: string;
     /** Empty Xiangqi board, ready to play */
     xiangqiBoardReady: string;
+    /** Xiangqi.com Elo */
+    xiangqiComRating: string;
     /** Search Chinese chess master games, classical manuals and online game collections. Browse records by player or event, replay the moves, and open a game on the analysis board to study its opening and tactics. */
     xiangqiDatabaseDescription: string;
     /** Xiangqi Games Database */

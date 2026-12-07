@@ -1,7 +1,9 @@
 package controllers
 import play.api.mvc.*
+import play.api.libs.json.Json
 
 import lila.app.{ *, given }
+import lila.common.Json.given
 import lila.core.team.LightTeam
 import lila.swiss.Swiss.ChatFor
 import lila.swiss.{ Swiss as SwissModel, SwissForm }
@@ -14,6 +16,50 @@ final class Swiss(
     extends LilaController(env):
 
   private def swissNotFound(using Context) = NotFound.page(views.swiss.ui.notFound)
+
+  def mobileIndex = AnonOrScoped():
+    for
+      teamIds <- ctx.userId.so(env.team.cached.teamIdsList)
+      events <- env.swiss.feature.get(teamIds)
+    yield Ok(
+      Json.obj(
+        "started" -> events.started.map(lila.swiss.SwissJson.swissJsonBase),
+        "created" -> events.created.sortBy(_.startsAt).map(lila.swiss.SwissJson.swissJsonBase)
+      )
+    ).withHeaders(CACHE_CONTROL -> "no-store")
+
+  def mobileShow(id: SwissId) = AnonOrScoped():
+    Found(cachedSwissAndTeam(id)): (swiss, team) =>
+      for
+        member <- isUserInTheTeam(swiss.teamId)
+        verdicts <- env.swiss.api.verdicts(swiss)
+        json <- env.swiss.json(swiss, ctx.me, member, verdicts, getInt("page").filter(_ > 0))
+      yield Ok(
+        json ++ Json.obj(
+          "teamName" -> team.name,
+          "description" -> swiss.settings.description,
+          "manualRounds" -> swiss.settings.manualRounds,
+          "canEdit" -> ((ctx.is(swiss.createdBy) && swiss.isNotFinished) || isGrantedOpt(_.ManageTournament))
+        )
+      ).withHeaders(CACHE_CONTROL -> "no-store")
+
+  def mobileForm(id: Option[SwissId]) = Scoped(_.Tournament.Write): ctx ?=>
+    me ?=>
+      def render(event: Option[SwissModel]) = NoLameOrBot:
+        env.team.api
+          .lightsByTourLeader(me)
+          .map: teams =>
+            val form = event.fold(env.swiss.forms.create)(env.swiss.forms.edit)
+            Ok(
+              Json.obj(
+                "values" -> form.data,
+                "teams" -> teams.map(t => Json.obj("id" -> t.id, "name" -> t.name)),
+                "clockLimits" -> SwissForm.clockLimitChoices.map(_._1),
+                "intervals" -> SwissForm.roundIntervals,
+                "started" -> event.exists(!_.isCreated)
+              )
+            ).withHeaders(CACHE_CONTROL -> "no-store")
+      id.fold(render(none))(id => WithEditableSwiss(id)(s => render(s.some)))
 
   def home = Open(serveHome)
   def homeLang = LangPage(routes.Swiss.home)(serveHome)
@@ -198,9 +244,7 @@ final class Swiss(
     WithEditableSwiss(id): swiss =>
       bindForm(env.swiss.forms.edit(swiss))(
         err => jsonFormError(err),
-        data =>
-          env.swiss.api.update(swiss.id, data) >>
-            FoundOk(env.swiss.api.update(swiss.id, data))(apiJson)
+        data => FoundOk(env.swiss.api.update(swiss.id, data))(apiJson)
       )
   }
 

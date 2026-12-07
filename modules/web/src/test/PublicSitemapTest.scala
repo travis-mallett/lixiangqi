@@ -1,13 +1,17 @@
 package lila.web
 
 class PublicSitemapTest extends munit.FunSuite:
+  import PublicSitemap.Section
+  private val staticEntries = Section.values.toList.flatMap(PublicSitemap.entries(_, Nil, Nil))
+
   test("only completed landing pages have static sitemap entries"):
-    val paths = PublicSitemap.core.map(_.path)
+    val paths = staticEntries.map(_.path)
     assertEquals(paths.distinct, paths)
     List(
       "/learn",
       "/variants",
       "/tournament",
+      "/swiss",
       "/study",
       "/opening-trainer",
       "/vi/analysis",
@@ -33,7 +37,7 @@ class PublicSitemapTest extends munit.FunSuite:
       "/variant",
       "/zh/variant"
     ).foreach(path => assert(!paths.contains(path)))
-    assert(PublicSitemap.core.forall(_.modified.isEmpty))
+    assert(staticEntries.forall(_.modified.isEmpty))
 
   test("localized sitemap entries have reciprocal canonical alternatives"):
     val entries = PublicSitemap.localized("/training/anglerHorse")
@@ -50,12 +54,30 @@ class PublicSitemapTest extends munit.FunSuite:
       assertEquals(entry.alternates.map(_._2), entries.map(_.path))
 
   test("the sitemap and HTML share the actual translated editions"):
-    for entry <- PublicSitemap.core if entry.alternates.nonEmpty do
+    for entry <- staticEntries if entry.alternates.nonEmpty do
       val path = entry.alternates.toMap.apply("x-default")
       assertEquals(entry.alternates, PageLinks.alternates(path))
       assert(entry.alternates.exists(_._2 == entry.path))
 
   test("the official index is submitted only alongside published editions"):
     val post = lila.common.Sitemap.Entry("/@/author/blog/post/Abcd1234")
-    assertEquals(PublicSitemap.blog(Nil), Nil)
-    assertEquals(PublicSitemap.blog(List(post)).map(_.path), List("/blog/official", post.path))
+    assertEquals(PublicSitemap.entries(Section.Blog, Nil, Nil), Nil)
+    val blog = PublicSitemap.entries(Section.Blog, Nil, List(post))
+    assertEquals(
+      blog.map(_.path),
+      List("/blog/official", "/en/blog/official", "/zh/blog/official", "/vi/blog/official", post.path)
+    )
+
+  test("section feeds partition the aggregate without mixing training and editorial URLs"):
+    val exercise = "/training/anglerHorse"
+    val article = lila.common.Sitemap.Entry("/@/writer/blog/article/Abcd1234")
+    val sections = Section.values.toList
+      .map(s => s -> PublicSitemap.entries(s, List(exercise), List(article)).map(_.path))
+      .toMap
+    val paths = sections.values.flatten.toList
+    assertEquals(paths.distinct.size, paths.size)
+    assert(sections(Section.Training).contains("/vi" + exercise))
+    assert(sections(Section.Blog).contains(article.path))
+    assert(sections(Section.Learn).contains("/training/notation"))
+    assert(sections(Section.Variants).contains("/variant/jungle"))
+    assert(sections(Section.Core).contains("/"))

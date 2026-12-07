@@ -52,9 +52,18 @@ trait I18nHelper:
   def transKey(key: I18nKey, args: Seq[Matchable] = Nil)(using t: Translate): Frag =
     translator.frag.literal(key, args, t.lang)
 
+  private def explicitEnglish(using ctx: Context): Boolean =
+    ctx.req.path == "/en" || ctx.req.path.startsWith("/en/")
+
+  def officialBlogCall(page: Int = 1)(using ctx: Context): Call =
+    val language = fixJavaLanguage(ctx.lang)
+    if !ctx.isAuth && (language.value == "vi" || ctx.lang.code == "zh-CN" ||
+        (language.value == "en" && explicitEnglish))
+    then routes.Ublog.officialLang(language, page)
+    else routes.Ublog.official(page)
+
   def langHref(call: Call)(using Context): String = langHref(call.url)
   def langHref(path: String)(using ctx: Context): String =
-    val explicitEnglish = ctx.req.path == "/en" || ctx.req.path.startsWith("/en/")
     if ctx.isAuth || (ctx.lang.language == "en" && !explicitEnglish)
     then path
     else

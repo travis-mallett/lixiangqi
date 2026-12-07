@@ -32,7 +32,11 @@ object Query:
 
   private val inPlay = status(Status.Started) ++ onSite
   val realtimeInPlay: Bdoc = inPlay ++ clock(true) ++ F.moveTimePaused.$ne(true)
+  val correspondenceInPlay: Bdoc = inPlay ++ F.daysPerTurn.$exists(true)
   def clocklessInPlay(playerBoards: Set[GameId]): Bdoc = $inIds(playerBoards) ++ inPlay ++ clock(false)
+  def finishedMinPlies(minPlies: Int): Bdoc = finished ++ playedOnSite ++ turnsGt(minPlies - 1)
+  def nativeVariant(variant: lila.xiangqi.GameVariant): Bdoc =
+    $doc(s"${F.xiangqi}.states.0.variant" -> variant.key)
 
   def playedOnSiteSince(d: Instant): Bdoc = playedOnSite ++ createdSince(d)
 

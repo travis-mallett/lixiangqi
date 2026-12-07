@@ -87,8 +87,12 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
         for
           champs <- env.tv.tv.getChampions
           games <- env.tv.tv.getGames(channel, 15)
+          corres <- env.game.gameRepo.activeCorrespondenceGames(50)
           recent <- env.tv.tv.getRecentGames(channel)
-          live = games.filter(g => g.isBeingPlayed && channel.isFresh(g))
+          corresLive = corres.filter(g => g.isBeingPlayed && channel.variant.forall(_ == g.nativeVariant))
+          live = (games.filter(g => g.isBeingPlayed && channel.isFresh(g)) ::: corresLive)
+            .distinctBy(_.id)
+            .take(15)
           past = recent.filterNot(g => live.exists(_.id == g.id))
           result <- Ok
             .page(
@@ -114,10 +118,15 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
     for
       champs <- env.tv.tv.getChampions
       games <- env.tv.tv.getGames(Channel.OtherVariants, 15)
+      corres <- env.game.gameRepo.activeCorrespondenceGames(50)
       recent <- env.tv.tv.getRecentGames(Channel.OtherVariants)
       kingdoms <- env.threeKingdoms.repo.recentFinished
+      corresOther = corres.filter(g =>
+        g.isBeingPlayed && lila.xiangqi.VariantPolicy.isCatalogue(g.nativeVariant)
+      )
+      liveGames = (games ::: corresOther).distinctBy(_.id).take(15)
       page <- Ok.page(
-        views.tv.otherVariants(champs, games, recent, env.tv.threeKingdoms.live, kingdoms, baseUrl)
+        views.tv.otherVariants(champs, liveGames, recent, env.tv.threeKingdoms.live, kingdoms, baseUrl)
       )
     yield page.noCache
 

@@ -71,15 +71,16 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
   def show(id: ClasId) = Auth { ctx ?=> me ?=>
     WithClassAny(id)(
       forTeacher = WithClass(id): clas =>
+        env.msg.systemMsg.twoFactorReminder(me)
         for
-          _ <- env.msg.systemMsg.twoFactorReminder(me)
           students <- env.clas.api.student.activeWithUsers(clas)
           _ = preloadStudentUsers(students)
           students <- env.clas.api.student.withPerfs(students)
           tours <- env.teamInfo.clasTournaments(clas)
           tourUi = views.clas.clasTournaments(tours)
           page <- renderPage(views.clas.teacherDashboard.overview(clas, students, tourUi))
-        yield Ok(page),
+        yield Ok(page)
+      ,
       forStudent = (clas, students) =>
         for
           teachers <- env.clas.api.clas.teachers(clas)

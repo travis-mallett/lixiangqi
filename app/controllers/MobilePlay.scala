@@ -108,6 +108,18 @@ final class MobilePlay(env: Env) extends LilaController(env):
         env.round.roundApi.tell(pov.gameId, message)
         fuccess(jsonOkResult)
       cmd match
+        case s"banqi-computer/$ply/$move" =>
+          (ply.toIntOption, Xiangqi.Uci.from(move)) match
+            case (Some(expected), Right(uci))
+                if pov.game.isBanqi && pov.opponent.isAi && !pov.game.ranked &&
+                  pov.game.playableBy(pov.opponent.color) && expected == pov.game.ply.value =>
+              val reply = scala.concurrent.Promise[Unit]()
+              env.round.roundApi
+                .tell(pov.gameId, RoundBus.BanqiComputerPlay(pov.playerId, expected, uci, reply))
+              reply.future.map(_ => jsonOkResult).recover { case _: lila.core.round.ClientError =>
+                Conflict
+              }
+            case _ => JsonBadRequest("Invalid Banqi computer turn")
         case "abort" => result(env.bot.player.abort(pov))
         case "resign" => result(env.bot.player.resign(pov))
         case "draw/true" => send(RoundBus.Draw(pov.playerId, true))

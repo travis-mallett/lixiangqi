@@ -123,8 +123,12 @@ object home:
               ),
               div(cls := "lobby__tv__game", attr("data-nosnippet").empty)(
                 featured.fold[Frag](p(cls := "box__pad", role := "status")(trans.site.noGameFound())): game =>
-                  views.game
-                    .mini(Pov.naturalOrientation(game), tvChannel = Some("xiangqi"), replayFinished = true)
+                  views.game.mini(
+                    Pov.naturalOrientation(game),
+                    tvChannel = Some("xiangqi"),
+                    replayFinished = true,
+                    showClocks = false
+                  )
               ),
               h3(cls := "lobby__rail-title")(
                 iconTag(lila.ui.VariantIcon(variantTv)),
@@ -141,7 +145,8 @@ object home:
                     views.game.mini(
                       Pov.naturalOrientation(game),
                       tvChannel = Some(variantTv.key),
-                      replayFinished = true
+                      replayFinished = true,
+                      showClocks = false
                     )
                   case Preload.VariantTvGame.ThreeKingdoms(game) =>
                     views.threeKingdoms.televisionCard(
@@ -167,8 +172,27 @@ object home:
               blogPosts.nonEmpty.option(views.ublog.ui.homeCarousel(blogPosts))
             ),
             st.aside(cls := "lobby__right-rail", attr("aria-label") := trans.site.communityHighlights.txt())(
-              bits.homepageLeaderboard(leaderboard, leaderboardFlags, personal),
+              div(cls := "lobby__community-top")(
+                bits.homepageLeaderboard(leaderboard, leaderboardFlags, personal),
+                upcomingTournament.map(bits.upcomingTournament)
+              ),
               ctx.kid.no.option(globalChatCard)
+            )
+          ),
+          lastUpdates.nonEmpty.option(
+            st.section(
+              cls := "lobby__feed lobby__rail-card",
+              attr("aria-labelledby") := "lobby-updates-title",
+              attr("data-nosnippet").empty
+            )(
+              h2(id := "lobby-updates-title", cls := "lobby__feed__title")(
+                a(href := routes.Feed.index(1))(
+                  iconTag(Icon.RssFeed),
+                  trans.site.updates()
+                ),
+                a(cls := "more", href := routes.Feed.index(1))(trans.site.more(), " ›")
+              ),
+              views.feed.lobbyUpdates(lastUpdates)
             )
           ),
           st.footer(cls := "lobby__footer", attr("aria-label") := trans.site.siteLinks.txt())(

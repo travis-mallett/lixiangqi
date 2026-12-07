@@ -1,7 +1,35 @@
+import { chessDbEvaluation } from 'lib/ceval/chessDbScore';
+import type { ExplorerResult } from 'lib/ceval/view/suggestions';
 import { povChances } from 'lib/ceval/winningChances';
 import type { TreeWrapper } from 'lib/tree';
 import * as treePath from 'lib/tree/path';
-import type { Glyph, TreeNode, TreePath } from 'lib/tree/types';
+import type { CloudEval, Glyph, PvData, TreeNode, TreePath } from 'lib/tree/types';
+
+export function cloudBookEval(result: ExplorerResult, fen: FEN): CloudEval | undefined {
+  if (!result.available || !result.moves.length) return undefined;
+  const pvs: PvData[] = [];
+  for (const move of result.moves) {
+    const score = chessDbEvaluation(move, fen);
+    if (!score) continue;
+    pvs.push({
+      moves: move.pvMoves.length ? [...move.pvMoves] : [move.move],
+      ...(score.redCp !== undefined ? { cp: score.redCp } : {}),
+      ...(score.redMate !== undefined ? { mate: score.redMate } : {}),
+    });
+  }
+  if (!pvs.length) return undefined;
+  const best = pvs[0];
+  return {
+    cloud: true,
+    fen,
+    depth: 40,
+    nodes: 0,
+    bestmove: best.moves[0],
+    ...(best.cp !== undefined ? { cp: best.cp } : {}),
+    ...(best.mate !== undefined ? { mate: best.mate } : {}),
+    pvs,
+  };
+}
 
 const glyphs: Record<string, Glyph> = {
   inaccuracy: { id: 6, symbol: '?!', name: 'Inaccuracy' },

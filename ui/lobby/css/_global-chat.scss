@@ -1,21 +1,27 @@
 .lobby__global-chat {
-  .lobby__rail-title a {
-    margin-inline-start: auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  .lobby__rail-title {
+    flex: 0 0 auto;
+
+    a {
+      margin-inline-start: auto;
+    }
   }
 
-  .msg-app {
-    height: 24rem;
+  &__room,
+  .msg-app,
+  .msg-preview {
+    flex: 1 1 0;
+    min-height: 24rem;
+    height: 0;
+    max-height: none;
     width: 100%;
   }
 
-  &:has(.msg-preview) {
-    align-self: start;
-  }
-
   .msg-preview {
-    height: auto;
-    max-height: 24rem;
-
     day.today:only-of-type {
       display: none;
     }

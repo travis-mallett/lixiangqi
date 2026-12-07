@@ -20,6 +20,7 @@ import {
   dataIcon,
 } from 'lib/view';
 
+import { interaction } from '../board';
 import type RoundController from '../ctrl';
 import * as button from './button';
 import { anyClockView, banqiTimedArmyView, janggiPointsView } from './clock';
@@ -132,6 +133,12 @@ const prompt = (ctrl: RoundController) => {
 };
 
 export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
+  const passSquare = () => {
+    const play = interaction(ctrl);
+    return play.mode === 'play'
+      ? [...play.destinations].find(([from, destinations]) => destinations.includes(from))?.[0]
+      : undefined;
+  };
   const d = ctrl.data,
     loading = isLoading(ctrl),
     { promptVNode, isQuestion } = prompt(ctrl),
@@ -151,27 +158,39 @@ export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
                     'takeback-yes',
                     ctrl.takebackYes,
                   ),
-            ctrl.drawConfirm
-              ? button.drawConfirm(ctrl)
-              : ctrl.data.game.threefold
-                ? button.claimThreefold(ctrl, d => {
-                    const threefoldable = drawableSwiss(d);
-                    return {
-                      enabled: threefoldable,
-                      overrideHint: threefoldable ? undefined : i18n.site.noDrawBeforeSwissLimit,
-                    };
-                  })
-                : button.standard(
-                    ctrl,
-                    d => ({
-                      enabled: ctrl.canOfferDraw(),
-                      overrideHint: drawableSwiss(d) ? undefined : i18n.site.noDrawBeforeSwissLimit,
+            d.game.variant.key === 'janggi'
+              ? h(
+                  'button.fbt',
+                  {
+                    attrs: { disabled: !passSquare() },
+                    hook: bind('click', () => {
+                      const from = passSquare();
+                      if (from) ctrl.onBoardMove({ from, to: from, premove: false, controlKey: false });
                     }),
-                    licon.OneHalf,
-                    i18n.site.offerDraw,
-                    'draw-yes',
-                    () => ctrl.offerDraw(true),
-                  ),
+                  },
+                  i18n.site.passTurn,
+                )
+              : ctrl.drawConfirm
+                ? button.drawConfirm(ctrl)
+                : ctrl.data.game.threefold
+                  ? button.claimThreefold(ctrl, d => {
+                      const threefoldable = drawableSwiss(d);
+                      return {
+                        enabled: threefoldable,
+                        overrideHint: threefoldable ? undefined : i18n.site.noDrawBeforeSwissLimit,
+                      };
+                    })
+                  : button.standard(
+                      ctrl,
+                      d => ({
+                        enabled: ctrl.canOfferDraw(),
+                        overrideHint: drawableSwiss(d) ? undefined : i18n.site.noDrawBeforeSwissLimit,
+                      }),
+                      licon.OneHalf,
+                      i18n.site.offerDraw,
+                      'draw-yes',
+                      () => ctrl.offerDraw(true),
+                    ),
             ctrl.resignConfirm
               ? button.resignConfirm(ctrl)
               : button.standard(

@@ -71,6 +71,8 @@ final class TournamentShow(helpers: Helpers, gathering: GatheringUi)(using NetDo
 
   private def basePage(tour: Tournament)(using ctx: Context) =
     Page(s"${tour.name()} #${tour.id}")
+      // Empty scheduled events are deleted at finish when no games were played.
+      .flag(_.noRobots, tour.isPrivate || (tour.isScheduled && !tour.isFinished && tour.nbPlayers == 0))
       .i18n(_.arena)
       .i18nOpt(tour.gameVariant == lila.xiangqi.GameVariant.ThreeKingdoms, _.threeKingdoms)
       .i18nOpt(tour.isTeamBattle, _.team)

@@ -35,6 +35,7 @@ final class GameUi(helpers: Helpers):
     private val dataReplayMate = attr("data-replay-mate")
     private val dataReplayInitialFen = attr("data-replay-initial-fen")
     private val dataReplayAnimation = attr("data-replay-animation")
+    private val dataReplayDelays = attr("data-replay-delays")
     private val dataRecordedClock = attr("data-recorded-clock")
     val cgWrap = span(cls := "cg-wrap xiangqi9x10")(cgWrapContent)
 
@@ -42,13 +43,15 @@ final class GameUi(helpers: Helpers):
         pov: Pov,
         ownerLink: Boolean = false,
         tvChannel: Option[String] = None,
-        replayFinished: Boolean = false
+        replayFinished: Boolean = false,
+        showClocks: Boolean = true
     )(using ctx: Context): Tag =
       renderMini(
         pov,
         tvChannel.fold(gameLink(pov.game, pov.color, ownerLink))(channel => tvLink(channel.some)),
         showRatings = ctx.pref.showRatings,
         replayFinished = replayFinished,
+        showClocks = showClocks,
         animationMillis = ctx.pref.animationMillis.some
       )
 
@@ -84,13 +87,18 @@ final class GameUi(helpers: Helpers):
         link: String,
         showRatings: Boolean = true,
         replayFinished: Boolean = false,
+        showClocks: Boolean = true,
         animationMillis: Option[Int] = None,
         openInNewTab: Boolean = false
     )(using Translate, Option[Me]): Tag =
       import pov.game
       val recordedClock =
         (replayFinished && game.finished).so(RecordedClockTimeline(game))
-      val replay = recordedClock.isDefined && game.xiangqi.moves.nonEmpty
+      val replay = replayFinished && game.finished && game.xiangqi.moves.nonEmpty
+      val replayDelays = (replay && recordedClock.isEmpty)
+        .so(game.moveTimes)
+        .filter(_.size >= game.xiangqi.moves.size)
+        .map(_.take(game.xiangqi.moves.size).map(_.centis).mkString(","))
       val replayChecks = game.xiangqi.states
         .drop(1)
         .zipWithIndex
@@ -114,21 +122,23 @@ final class GameUi(helpers: Helpers):
             .mkString("|")
         ),
         dataRecordedClock := recordedClock.map(timeline => Json.stringify(timeline.json)),
+        dataReplayDelays := replayDelays,
         dataReplayChecks := replay.option(replayChecks.mkString(",")),
         dataReplayMate := replay.option(game.xiangqi.state.mate),
         dataReplayInitialFen := replay.option(game.xiangqi.initialFen),
         dataReplayAnimation := replay.option(animationMillis).flatten,
         renderState(pov)
       )(
-        renderPlayer(!pov, withRating = showRatings, recordedClock),
+        renderPlayer(!pov, withRating = showRatings, recordedClock, showClocks),
         cgWrap,
-        renderPlayer(pov, withRating = showRatings, recordedClock)
+        renderPlayer(pov, withRating = showRatings, recordedClock, showClocks)
       )
 
     private def renderPlayer(
         pov: Pov,
         withRating: Boolean,
-        recordedClock: Option[RecordedClockTimeline]
+        recordedClock: Option[RecordedClockTimeline],
+        showClocks: Boolean
     )(using Translate) =
       span(cls := "mini-game__player")(
         span(cls := "mini-game__user")(
@@ -140,9 +150,10 @@ final class GameUi(helpers: Helpers):
           ),
           withRating.option(span(cls := "rank")(lila.game.Namer.rankString(pov.player)))
         ),
-        if recordedClock.isDefined then renderRecordedClock(pov.color, recordedClock.get)
+        if showClocks && recordedClock.isDefined then renderRecordedClock(pov.color, recordedClock.get)
         else if pov.game.finished then renderResult(pov)
-        else pov.game.clock.map(renderClock(_, pov.color))
+        else if showClocks then pov.game.clock.map(renderClock(_, pov.color))
+        else None
       )
 
     private def renderRecordedClock(color: Color, timeline: RecordedClockTimeline) =

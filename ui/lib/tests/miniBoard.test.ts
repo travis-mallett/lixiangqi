@@ -230,3 +230,27 @@ test('data-omit-captures suppresses Jieqi capture rails only inside opting-in co
   assert.equal(node.querySelectorAll('.capture-engraving').length, 0);
   assert.equal(node.querySelectorAll('cg-board piece').length, 32);
 });
+
+test(
+  'finished correspondence mini-games replay without a recorded clock at 1 move per second',
+  { timeout: 3000 },
+  async () => {
+    const node = mini();
+    node.setAttribute('data-state', `${movedFen},white,a4a5`);
+    node.setAttribute('data-replay-initial-fen', XIANGQI_START_FEN);
+    node.setAttribute('data-replay-moves', 'a4a5');
+    node.setAttribute('data-replay-animation', '0');
+    initMiniGame(node);
+    const replayed = Promise.withResolvers<void>();
+    const ground = getBoard(node.querySelector('.cg-wrap')!)!;
+    const display = ground.display.bind(ground);
+    mock.method(ground, 'display', (...args: Parameters<typeof ground.display>) => {
+      display(...args);
+      if (ground.position().pieces.has('a5')) replayed.resolve();
+    });
+    assert.equal(ground.position().pieces.has('a4'), true);
+    await replayed.promise;
+    assert.equal(ground.position().pieces.has('a4'), false);
+    assert.equal(ground.position().pieces.get('a5')?.role, 'soldier');
+  },
+);

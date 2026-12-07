@@ -294,6 +294,8 @@ for analysis, or put the LAN site behind trusted HTTPS.
   if ($nodeMajor -ne $requiredNodeMajor) { throw "Node.js $requiredNodeMajor is required; found $nodeMajor at $node." }
   if (-not (Test-Path $sbt)) { throw 'The SBT launcher is missing from .tools\sbt.' }
   if (-not (Test-Path $python)) { throw 'The Python virtual environment is missing. Run: python -m venv .venv' }
+  & $python (Join-Path $projectRoot 'scripts\swiss\install.py') windows (Join-Path $toolsDir 'swiss')
+  if ($LASTEXITCODE) { throw 'Swiss pairing engine installation failed.' }
   $pythonRequirements = Join-Path $PSScriptRoot 'requirements.txt'
   & $python -c 'import pymongo, paramiko' 2>$null
   if ($LASTEXITCODE) {

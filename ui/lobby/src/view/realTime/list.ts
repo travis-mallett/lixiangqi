@@ -8,7 +8,8 @@ import type { Hook } from '@/interfaces';
 
 import * as hookRepo from '../../hookRepo';
 import { seekBody } from '../correspondence';
-import { offerHead, offerVariant, tds } from '../util';
+import { isStandardVariant, offerHead, offerVariant, tds, variantDivider } from '../util';
+import { variantPreviewHook } from '../variantPreview';
 
 function renderHook(ctrl: LobbyController, hook: Hook) {
   return h(
@@ -37,7 +38,7 @@ function renderHook(ctrl: LobbyController, hook: Hook) {
 }
 
 const isMine = (hook: Hook) => hook.action === 'cancel';
-const isStandard = (value: boolean) => (hook: Hook) => (hook.variant === 'standard') === value;
+const isStandard = (value: boolean) => (hook: Hook) => isStandardVariant(hook.variant) === value;
 const isNotMine = (hook: Hook) => !isMine(hook);
 
 export const render = (ctrl: LobbyController, allHooks: Hook[]) => {
@@ -52,13 +53,18 @@ export const render = (ctrl: LobbyController, allHooks: Hook[]) => {
     .slice(0, max - standards.length);
   hookRepo.sort(variants);
 
-  const renderedHooks = [
-    ...standards.map(hook => renderHook(ctrl, hook)),
-    ...variants.map(hook => renderHook(ctrl, hook)),
-  ];
-  if (mine) renderedHooks.unshift(renderHook(ctrl, mine));
+  const standardHooks = [...(mine && isStandardVariant(mine.variant) ? [mine] : []), ...standards];
+  const variantHooks = [...(mine && !isStandardVariant(mine.variant) ? [mine] : []), ...variants];
+  const hasRealTimeKingdom = (ctrl.kingdomOffers ?? []).some(o => o.timeMode === 'realTime');
+  const hasVariants = variantHooks.length > 0 || hasRealTimeKingdom;
 
-  return h('table.hooks__list', [
+  const renderedHooks = [
+    ...standardHooks.map(hook => renderHook(ctrl, hook)),
+    ...(hasVariants ? [variantDivider()] : []),
+    ...variantHooks.map(hook => renderHook(ctrl, hook)),
+  ];
+
+  return h('table.hooks__list', { hook: variantPreviewHook() }, [
     offerHead(),
     h(
       'tbody',
@@ -70,7 +76,9 @@ export const render = (ctrl: LobbyController, allHooks: Hook[]) => {
             let el = e.target as HTMLElement;
             do {
               el = el.parentNode as HTMLElement;
-              if (el.nodeName === 'TR') return ctrl.clickHook(el.dataset['id']!);
+              if (el.nodeName === 'TR') {
+                return el.dataset['id'] ? ctrl.clickHook(el.dataset['id']) : undefined;
+              }
             } while (el.nodeName !== 'TABLE');
             return undefined;
           },

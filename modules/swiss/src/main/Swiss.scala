@@ -80,7 +80,8 @@ case class Swiss(
 
 object Swiss:
 
-  val maxPlayers = 4000
+  // Bound Dutch pairing work within the round sequencer timeout.
+  val maxPlayers = 250
   val maxForbiddenPairings = 1000
   val maxManualPairings = 4000
 
@@ -127,8 +128,6 @@ object Swiss:
 
   def makeScore(points: SwissPoints, tieBreak: TieBreak, perf: Performance) =
     Score((points.value * 10000000 + tieBreak * 10000 + perf).toInt)
-
-  def swissUrl(swissId: SwissId) = Url(s"https://lichess.org/swiss/$swissId")
 
   def makeId = SwissId(ThreadLocalRandom.nextString(8))
 

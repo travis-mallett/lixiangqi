@@ -29,11 +29,11 @@
   .xiangqi-analysis__move-group {
     position: relative;
     flex-wrap: wrap;
+    font-size: inherit;
   }
 
   .xiangqi-analysis__disclosure {
     padding: 0 0.15rem;
-    font-size: 0.8em;
     min-width: 1.25rem;
     min-height: 1.5rem;
   }

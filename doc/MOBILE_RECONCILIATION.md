@@ -1,5 +1,218 @@
 # Website and mobile reconciliation
 
+## Team Swiss tournaments — December 7, 2026
+
+Adult mobile **ported** by request. The native tournament hub and links open Swiss
+discovery, a live room with registration, standings, game and replay navigation,
+and organizer forms. Team membership, advanced pairing configuration, chat and
+exports remain website actions. Deploy the website, its mobile Swiss endpoints
+and the packaged Linux BBP Pairings executable before shipping the app.
+
+Xiangqi Kids **not applicable**. It has no team tournament surface or tournament
+write grant. Its existing Swiss first-move handling remains valid. The shared
+gameplay contract did not change. Neither broad checkpoint advances.
+
+The website compiled. Nine Swiss and five sitemap tests passed. The local API
+tournament completed three rounds with five players, six Xiangqi games and three
+byes. MongoDB showed the correct winner of a four-way tie before the first
+podium request. The Windows pairing test covered 250 players for seven rounds.
+The 14 deployment activation tests passed. Flutter analysis and 909 tests passed
+with 19 skipped. The Android debug APK built successfully. Reviewed phone and
+tablet widget captures and responsive browser screenshots. No physical device,
+iOS or Linux runtime verification.
+
+Website base `8692a42e354d8d99402fc9f297910aa0cab97e9a`. Working-tree SHA-256 values
+
+- `SwissApi.scala` — `7c0220210a9cb802064e70523091658354cda169cca4edf3b3bba7f38fd1e2ee`
+- `PairingSystem.scala` — `d49c7aec3646bbcdb876946f477b820d0a3053caa396095c02b846bae2dd6145`
+- `Swiss.scala` — `81e1010d18b62a675c5a13527582f14b2e4d3b08f2a3cd268e8d4f7b2a887d07`
+- `swiss_page.dart` — `9413a7d95b892d2b78ae58e8e0e2b80ce30b4e13552ef086ff753e096241832e`
+- `swiss_form.dart` — `55a3d1b06615d1e9f67711cb5fa6c501bb66f7ed70478d7b575f4a2c8383e213`
+
+## Analysis and study mate feedback — December 7, 2026
+
+Analysis and study now pass complete native rules-state effects through the same
+helper as puzzles. The helper lives in `ui/lib/src/game/xiangqiSound.ts`; its former
+`ui/xiangqi/src/sound.ts` implementation was moved, not duplicated. The board's
+existing mate > check > capture priority selects animation, effect audio and voice.
+Three Kingdoms choreography and Jungle appearance-specific feedback are unchanged.
+
+Adult mobile already forwards `node.state.effects` from `BoardSession.go`, parses
+mate/stalemate in `RulesState.fromJson`, and selects mate first in `FeedbackGate`.
+No native fix is needed. Kids has no analysis/study workspace; its shared gameplay
+`RulesState`, `FeedbackCue.strongest` and board audio already prioritize mate.
+No Kids port is applicable. Both apps' instructions, feature/reconciliation docs
+and consumers were inspected; the reconciliation scanner ran. Neither checkpoint
+advances. Native runtime tests were not rerun because no Dart or assets changed.
+
+Source base `8692a42e354d8d99402fc9f297910aa0cab97e9a`; SHA-256 fingerprints:
+shared helper `f33ca4dfba93735d209f3992133edc1096ff7e0bd9029d943517da5af28c50ff`,
+analysis controller `b637c02a865f51d27c22edc103137262e71b91d9704009f90278348ba794ec26`.
+TypeScript checking, 310 analysis/variant/board tests, 21 focused feedback/audio
+tests, the production asset build, and touched-file formatting/lint passed. Chromium verified mate-only audio
+dispatch and captured the shared effect fixture in light and dark themes; this
+was not an end-to-end authenticated study session or a physical audio test.
+Deploy rebuilt website assets; no server migration, mobile release or deployment
+tool change is required.
+
+## System sender and non-blocking security reminders — December 7, 2026
+
+Adult mobile is **server inherited**. Its native inbox consumes `/inbox` contacts
+and messages, and its team links open the website in the system in-app browser.
+The backend now provisions the reserved system sender without credentials or
+changes to an existing account. Its stored ID and message schema remain stable.
+Team, coach, streamer and teacher pages no longer await advisory 2FA reminders.
+There is no native client change or app release requirement.
+
+Xiangqi Kids is **not applicable**: it has no private inbox, team settings,
+coach/streamer settings or teacher dashboard, and does not receive the adult
+inbox scope. Its account authentication and 2FA contracts are unchanged.
+
+Source base `8692a42e354d8d99402fc9f297910aa0cab97e9a`. Working-tree SHA-256 prefixes:
+Team controller `06572f0c041e`, MsgApi `3b4f914aab29`, MsgByLichess `4f4df504754f`,
+UserRepo `7eda4ac22a99`. The database regression verified concurrent sender
+provisioning, readable account data, absence of login credentials and preservation
+of existing account fields. Three reminder regressions verified pending,
+asynchronous-failure and synchronous-failure behavior. The reconciliation scanner
+was run for both apps; neither broad checkpoint nor existing queue changed.
+Deploy the website backend normally; automatic insert-only provisioning requires
+no manual database step, data migration or mobile deployment dependency.
+
+## Janggi pass controls — December 6, 2026
+
+Live website games accept Ctrl+click or the translated Pass button; ordinary
+double clicks pass only in analysis (within 500 ms). Legal destinations remain
+authoritative. Adult mobile Janggi remains web-routed/deferred, so it receives
+the website controls with asset deployment and needs no native port. Kids
+excludes Janggi under KIDS-VARIANTS; no native change applies. Both checkpoints
+remain unchanged. The reconciliation scanner was run.
+
+Source base `8692a42e35`; renderer SHA-256 prefix `e6c6f989678d`, round table
+`2b613963a408`. Type checking and 222 board/round/analysis tests passed, followed
+by the new pass gesture regression and generated-key check. Browser screenshot
+verification remains outstanding. Deploy website assets and generated translations
+together; no migration or server rule change is needed.
+
+## Adult Jungle Chess — December 5, 2026
+
+The adult catalogue now opens Jungle Chess in Flutter, including the casual
+lobby, games, ten computer levels, editor, analysis and 79 available lessons.
+Changes to JungleFish, the Jungle board or course require checking the adult
+snapshots with `scripts/snapshot-junglefish.py`, `scripts/snapshot-board-jungle.cjs`
+and `scripts/snapshot-jungle-course.py` in the mobile repository. The mobile
+receipt records source hashes for this review. Device settings and course
+scores are local until mobile authentication covers their browser endpoints.
+The mobile den cue uses the impact effect only. These changes require an
+adult binary release. No migration or new web endpoint is required.
+Kids continues to exclude the catalogue under KIDS-VARIANTS.
+
+## Adult Three Kingdoms — December 5, 2026
+
+The adult app now uses the website’s TK1 rules module and the corresponding
+native KingdomFish release. Deploy the ThreeKingdoms controller change for
+Mobile.Play authentication on the game stream and offer list. Browser and
+anonymous access remain available. There is no database migration.
+
+When rules change, rebuild the website module and manifest before updating
+the mobile snapshot. Check the board geometry, army-specific artwork, three
+clocks, game history, worker limits and utility ordering together. The
+adult receipt is scoped to reviewed files. Kids remains Standard-only.
+
+## Adult Manchu+ — December 5, 2026
+
+The adult app now opens Manchu+ from Other Variants. It supports casual play,
+computer opponents, challenges, Estimated Elo, history, replay and native
+analysis. The app follows the current catalogue restrictions on ranked
+pools, tournament entry and community board publishing. The existing
+server and worker handle all ten levels without a new API or migration.
+
+The adult `manchuMobile` receipt records reviewed source hashes. The broad
+checkpoint remains unchanged. The adult board adds Banner artwork in nine
+sets. Kids keeps Standard play under KIDS-VARIANTS and passed both isolation
+checks.
+
+## Technical SEO and official archive links — December 5, 2026
+
+Website base `8692a42e354d`. Reviewed SHA-256 fingerprints for
+`PublicSitemap.scala` and `UblogUi.scala` respectively are
+`c588e3ea7a36e4c39bd20a52fce8c7d86ea09b57926186c39fb1c8c8e7e7f828` and
+`2aa17f051f7aa24c941dad4499599ebbcaca7bffc5c65dd6604e4eeda65c36e8`.
+
+The adult reader accepts the English, Chinese and Vietnamese official archive
+paths and uses the requested edition for pagination, requests and cache keys.
+The original negotiated archive still works. Deploy the web routes before
+shipping the reader update. No data migration is required. Adult base
+`58ebaa2ba201`, with reviewed SHA-256 fingerprints below.
+
+- `blog_repository.dart` — `9f97626145bd32087af1724585eafb85d5b3f6069683275d86ec1fdf2efde082`
+- `app_router.dart` — `53cea03b82c3d61c401df3108827ffcf60a9d3eeff676f5773285640a9fdb222`
+- `blog_test.dart` — `19acd4a735995df1efde45667eeb7e60a306a305ff5746b10101413443e24179`
+
+The adult analyzer and 45 blog and reading tests passed. The local web
+preview covered negotiated and explicit archives, older articles and sitemap
+coverage. Xiangqi Kids has no blog reader. Neither app needs a port of
+crawler directives or sitemap files. No puzzle or tournament gameplay
+contracts changed. Both broad checkpoints remain unchanged.
+
+## Adult Mini Xiangqi — December 5, 2026
+
+Deploy the Play server changes to `TournamentForm` and `BSONHandlers` before
+the adult app. Custom Mini positions use strict editor validation and retain
+all six FEN fields through save, edit and pairing. No schema migration is
+required. Live checks covered both invalid positions and a Black-to-move
+start. The existing Fairy-Stockfish worker serves computer opponents.
+The mobile binary includes a native build of the website engine for analysis.
+
+The adult `miniXiangqiMobile` receipt records hashes for the reviewed code
+and assets. The broader checkpoint remains unchanged. Kids keeps Standard
+play under KIDS-VARIANTS and passed both variant-isolation checks.
+
+## Adult Banqi — December 5, 2026
+
+Deploy the Play server with `MobilePlay.command` support for
+`POST /api/mobile/game/:id/banqi-computer/:ply/:move` and the matching
+gateway before shipping the adult app. The app bundles BanqiFish. It sends
+an action for its casual computer opponent using the player's guest or scoped
+credentials. The existing round handler validates the turn and resolves
+reveals. Loopback tests exercised both account modes and rejected stale,
+foreign and human-opponent requests.
+
+The adult `banqiMobile` receipt records the exact reviewed sources, including
+the controller, engine, board and animation files. Kids retains its Standard
+gameplay scope under KIDS-VARIANTS. Both broad checkpoints remain unchanged.
+
+## External profile ratings — December 5, 2026
+
+The adult app reads named controls and their options from the website profile form
+and submits their original values. It receives all Tiantian grades in one native
+picker, the Xiangqi.com Elo field, and the amateur shogi picker. Its public About
+section reads the same user-infos markup. Xiangqi Kids has no external rating
+editor or public About section. Deploy the server and account assets together.
+The optional BSON fields need no migration or mobile release.
+
+Website base 8692a42e35, account form SHA-256 prefix 5ff903ee4ebd.
+Both profile binding and BSON tests passed. Browser fixtures exercised Tiantian
+selection and clearing at 390, 780, and 1160 pixels. Both checkpoints are retained.
+
+## Homepage correspondence ordering — December 5, 2026
+
+The website sorts active Three Kingdoms and ordinary correspondence games together by turn and remaining time.
+Deploy the lobby assets and server preview together. The adult app and Xiangqi Kids do not consume this mixed
+homepage deck or its Three Kingdoms preview. Neither needs a native change. Website base 8692a42e35, deck
+SHA-256 prefix D3AB20D42951. All 69 lobby tests passed. A browser fixture verified mixed-game order.
+
+## Adult mobile Jieqi — December 5, 2026
+
+The adult app consumes the website's Jieqi pool, game streams, challenges,
+bot setup, move and import APIs. Its native board follows the web reveal timing
+and capture projections. Its analysis engines use the source archives and
+networks in `public/jieqi-engine`. The mobile tournament form now reports
+the eligible variants and whether an organizer can change game settings.
+Deploy the Play server with those fields and the existing gateway and Jieqi
+worker before releasing the adult binary. The Kids variant decision remains
+separate. The [adult receipt](../../lixiangqi-mobile/doc/website-reconciliation.json)
+records the reviewed working-tree bytes independently of both broad checkpoints.
+
 ## Browser resignation feedback — December 5, 2026
 
 The browser clears the two-click resignation prompt on submission and reads the round

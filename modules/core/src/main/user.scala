@@ -146,7 +146,10 @@ object user:
       rcfRating: Option[Int] = None,
       cfcRating: Option[Int] = None,
       dsbRating: Option[Int] = None,
-      links: Option[String] = None
+      links: Option[String] = None,
+      tiantianRank: Option[String] = None,
+      xiangqiComRating: Option[Int] = None,
+      shogiRank: Option[String] = None
   ):
     def nonEmptyRealName = ne(realName)
 
@@ -166,6 +169,8 @@ object user:
   end Profile
 
   object Profile:
+    val shogiRanks: Vector[String] =
+      ((15 to 1 by -1).map(n => s"$n kyu") ++ (1 to 8).map(n => s"$n dan")).toVector
     val default = Profile()
 
   object User:
@@ -326,6 +331,7 @@ object user:
   abstract class UserRepo(val coll: BSONCollection):
     given userHandler: BSONDocumentHandler[User]
     given planHandler: BSONDocumentHandler[Plan]
+    def ensureSystemUser(): Funit
   abstract class PerfsRepo(val coll: BSONCollection):
     def aggregateLookup: BSONDocument
     def aggregateReadFirst[U: UserIdOf](root: BSONDocument, u: U): UserPerfs

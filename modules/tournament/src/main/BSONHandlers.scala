@@ -69,7 +69,7 @@ object BSONHandlers:
       val variant = Variant.idOrDefault(r.getO[Variant.Id]("variant"))
       val position: Option[Fen.Standard] =
         r.getO[Fen.Full]("fen")
-          .map(_.opening: Fen.Standard)
+          .map(TournamentPosition.stored)
           .filter(_ != Fen.Standard.initial)
       val startsAt = r.date("startsAt")
       val status = r.get[Status]("status")

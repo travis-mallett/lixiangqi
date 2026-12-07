@@ -13,6 +13,12 @@ final class FeedUi(helpers: Helpers, atomUi: AtomUi)(
 )(using Executor):
   import helpers.{ *, given }
 
+  private def renderCache[A](ttl: FiniteDuration)(toFrag: A => Frag): A => Frag =
+    val cache = lila.memo.CacheApi.scaffeineNoScheduler
+      .expireAfterWrite(ttl)
+      .build[A, String]()
+    from => raw(cache.get(from, from => toFrag(from).render))
+
   private def page(title: String, edit: Boolean = false)(using Context): Page =
     sitePage(title)
       .css("bits.dailyFeed")
@@ -41,6 +47,20 @@ final class FeedUi(helpers: Helpers, atomUi: AtomUi)(
         standardFlash,
         updates(ups, editor = Granter.opt(_.Feed))
       )
+
+  val lobbyUpdates = renderCache[List[Feed.Update]](1.minute): ups =>
+    div(cls := "daily-feed__updates")(
+      ups.map: update =>
+        div(cls := "daily-feed__update")(
+          marker(update.flair),
+          div(
+            a(cls := "daily-feed__update__day", href := s"${routes.Feed.index(1)}#${update.id}"):
+              momentFromNow(update.at)
+            ,
+            update.rendered
+          )
+        )
+    )
 
   def create(form: Form[?])(using Context) =
     page("Lixiangqi updates: New", true):

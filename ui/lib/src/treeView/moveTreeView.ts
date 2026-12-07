@@ -375,8 +375,18 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
   private moveElement(node: N, firstInLine: boolean): HTMLElement {
     const indicators = this.opts.moveIndicators?.(node) ?? [];
     const children = this.children(node);
-    const hasDisclosure = !this.hideDisclosure && (children.length >= 2 || children[0]?.forceVariation);
-    const grouped = indicators.length > 0 || hasDisclosure;
+    const parent = this.opts.tree().parentNode(node.path);
+    const siblings = this.children(parent);
+    const hasSiblingVariations = siblings[0]?.id === node.id && siblings.length > 1;
+    const hasForcedChildren = Boolean(children[0]?.forceVariation);
+    const disclosureTarget = !this.hideDisclosure
+      ? hasForcedChildren
+        ? node
+        : hasSiblingVariations
+          ? parent
+          : undefined
+      : undefined;
+    const grouped = indicators.length > 0 || Boolean(disclosureTarget);
     const move = this.moveButton(node, firstInLine, !grouped);
     if (!grouped) return move;
     const group = document.createElement('span');
@@ -403,6 +413,25 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       }
       group.append(badge);
     }
+    if (disclosureTarget) {
+      const collapsed = Boolean(disclosureTarget.collapsed);
+      const disclosure = document.createElement('button');
+      disclosure.type = 'button';
+      disclosure.className = 'move-indicator move-indicator--variation xiangqi-analysis__disclosure';
+      disclosure.dataset.icon = collapsed ? licon.PlusButton : licon.MinusButton;
+      disclosure.setAttribute('aria-expanded', String(!collapsed));
+      const label = collapsed ? i18n.site.expandVariations : i18n.site.collapseVariations;
+      disclosure.title = label;
+      disclosure.setAttribute('aria-label', label);
+      disclosure.addEventListener('click', () => {
+        if (this.opts.toggleCollapsed) this.opts.toggleCollapsed(disclosureTarget);
+        else {
+          disclosureTarget.collapsed = !disclosureTarget.collapsed;
+          this.opts.commit?.();
+        }
+      });
+      group.append(disclosure);
+    }
     const score = this.evalElement(node);
     if (score) group.append(score);
     group.addEventListener('click', event => {
@@ -416,24 +445,6 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
         this.openMenu(node.path, event.clientX, event.clientY);
       });
     }
-    if (!hasDisclosure) return group;
-    const disclosure = document.createElement('button');
-    disclosure.type = 'button';
-    disclosure.className = 'xiangqi-analysis__disclosure';
-    disclosure.textContent = node.collapsed ? '＋' : '−';
-    disclosure.setAttribute('aria-expanded', String(!node.collapsed));
-    disclosure.setAttribute(
-      'aria-label',
-      node.collapsed ? i18n.site.expandVariations : i18n.site.collapseVariations,
-    );
-    disclosure.addEventListener('click', () => {
-      if (this.opts.toggleCollapsed) this.opts.toggleCollapsed(node);
-      else {
-        node.collapsed = !node.collapsed;
-        this.opts.commit?.();
-      }
-    });
-    group.append(disclosure);
     return group;
   }
 

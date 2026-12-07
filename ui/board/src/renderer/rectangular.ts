@@ -494,10 +494,21 @@ export class RectangularBoardView {
     this.renderer.selectSquare(location ? rendererKey(location, this.definition.geometry) : null, true);
   }
 
+  private lastPassClick?: { at: Location; time: number };
+
   private handleSameSquare(at: Location, controlKey: boolean): boolean {
     if (this.interaction.mode !== 'play') return false;
     if (this.definition.id === 'janggi') {
-      if (this.selectedLocation() !== at || !this.allowsMove(at, at)) return false;
+      const previous = this.lastPassClick;
+      const time = performance.now();
+      this.lastPassClick = { at, time };
+      if (!this.allowsMove(at, at)) return false;
+      if (
+        !controlKey &&
+        !(this.interaction.doubleClickPass && previous?.at === at && time - previous.time < 500)
+      )
+        return false;
+      this.lastPassClick = undefined;
       this.cancelInput();
       this.interaction.onMove({ from: at, to: at, premove: false, controlKey });
       return true;

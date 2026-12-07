@@ -26,6 +26,7 @@ export function interaction(ctrl: AnalyseCtrl): BoardInteraction {
   if (!color || !ctrl.node.state.legalMoves?.length) return { mode: 'display' };
   return {
     mode: 'play',
+    doubleClickPass: !ctrl.practice && !gamebook,
     participant: ctrl.node.state.variant === 'banqi' ? xiangqiPosition(ctrl.node.fen).active : color,
     destinations: moveDestinations(ctrl.node.state.legalMoves),
     input:

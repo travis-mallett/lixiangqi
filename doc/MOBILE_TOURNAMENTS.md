@@ -3,8 +3,32 @@
 The independent Flutter app consumes the canonical `/tournament` system. Native
 discovery and forms are projections of existing pagers and form mappings in
 `controllers.Tournament`; pairing, eligibility, scoring, chat and persistence stay
-in their existing modules. Swiss and staff tournament administration are separate
-surfaces and remain unchanged.
+in their existing modules. Staff tournament administration is separate.
+
+## Team Swiss tournaments
+
+The Play menu links to `/swiss`. Team leaders with tournament permission can
+create events from team settings. Members play casual Standard Xiangqi. The
+server owns registration, Dutch pairing, byes, scoring, tie-breaks, game
+creation and scheduling. The main `/tournament` format remains independent.
+
+- `GET /api/mobile/swiss` returns the website's featured and team events.
+- `GET /api/mobile/swiss/:id` returns the caller's entry state, active game,
+  boards, upcoming round and paginated standings. All times are absolute UTC.
+- `GET /api/mobile/swiss/form?id=…` requires tournament write permission.
+  Only authorized organizers may read an existing form, including entry codes.
+- All three reads use `no-store`. Writes use the existing `/api/swiss`
+  controller and the adult app's existing tournament scope.
+
+The Windows launcher and sibling deployment package install checksum-pinned
+BBP Pairings 6.0.0 and its licenses. For a standalone x86-64 Linux checkout,
+run `python3 scripts/swiss/install.py linux .tools/swiss` and
+`python3 scripts/swiss/verify.py .tools/swiss/bbpPairings.exe`. A different
+executable path can be supplied through `SWISS_BBPAIRING`. Dutch pairings are
+limited to 250 entrants with a seven-second process timeout. Only a no-pairing
+exit ends the tournament. Invalid output or process failures retry through the
+round scheduler. The inherited automatic official schedule is opt-in via
+`swiss.officialTeam` and requires an existing team. Deploy the website first.
 
 ## API and authentication
 

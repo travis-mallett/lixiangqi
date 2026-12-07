@@ -35,6 +35,25 @@ final private class TvSyncActor(
   }.toMap
 
   private var channelChampions = Map[Tv.Channel, Tv.Champion]()
+  private var selectedXiangqiId = none[GameId]
+  private var homepageFeaturedId = none[GameId]
+
+  private def publishHomepageFeatured(game: Game): Unit =
+    homepageFeaturedId = game.id.some
+    import lila.core.socket.makeMessage
+    lila.common.Bus
+      .ask[Html, RenderFeaturedJs](RenderFeaturedJs(game, _, Tv.Channel.Xiangqi.key.some))
+      .foreach: html =>
+        Bus.pub:
+          lila.core.game.ChangeFeatured:
+            makeMessage(
+              "featured",
+              Json.obj(
+                "html" -> html,
+                "color" -> game.naturalOrientation.name,
+                "id" -> game.id
+              )
+            )
 
   private def forward[A](channel: Tv.Channel, msg: Any) =
     channelActors.get(channel).foreach { _ ! msg }
@@ -61,13 +80,16 @@ final private class TvSyncActor(
     // Activity refreshes candidates and discovers games resumed after a server restart.
     case lila.game.actorApi.MoveGameEvent(game, _, _) =>
       addCandidate(Tv.Candidate(game, game.userIds.flatMap(lightUserApi.sync).exists(_.isBot)))
+      if selectedXiangqiId.contains(game.id) &&
+        !homepageFeaturedId.contains(game.id) &&
+        Tv.homepageEligible(Tv.Channel.Xiangqi, game)
+      then publishHomepageFeatured(game)
 
     case s @ TvSyncActor.Select => channelActors.foreach(_._2 ! s)
 
     case Selected(channel, game) =>
       addCandidate(Tv.Candidate(game, game.userIds.flatMap(lightUserApi.sync).exists(_.isBot)))
       if channel.listed then
-        import lila.core.socket.makeMessage
         given Ordering[lila.core.game.Player] = Ordering.by: p =>
           p.rank.fold(Int.MinValue)(_.score.value) + ~p.userId
             .flatMap(lightUserApi.sync)
@@ -98,19 +120,8 @@ final private class TvSyncActor(
         )
         Bus.pub(lila.core.game.TvSelect(game.id, game.speed, channel.key, data))
         if channel == Tv.Channel.Xiangqi then
-          lila.common.Bus
-            .ask[Html, RenderFeaturedJs](RenderFeaturedJs(game, _, channel.key.some))
-            .foreach: html =>
-              Bus.pub:
-                lila.core.game.ChangeFeatured:
-                  makeMessage(
-                    "featured",
-                    Json.obj(
-                      "html" -> html,
-                      "color" -> game.naturalOrientation.name,
-                      "id" -> game.id
-                    )
-                  )
+          selectedXiangqiId = game.id.some
+          if Tv.homepageEligible(channel, game) then publishHomepageFeatured(game)
 
   private def addCandidate(candidate: Tv.Candidate): Unit =
     channelActors.foreach: (channel, actor) =>

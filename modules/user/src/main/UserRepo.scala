@@ -19,6 +19,31 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   import lila.user.BSONFields as F
   export lila.user.BSONHandlers.given
 
+  private var systemUserSetup: Option[Funit] = None
+
+  // The reserved ID is persisted in message threads and understood by installed clients.
+  // Provision it without credentials; never replace or modify an existing account.
+  def ensureSystemUser(): Funit = synchronized:
+    systemUserSetup
+      .filterNot(_.value.exists(_.isFailure))
+      .getOrElse:
+        val setup = coll.update
+          .one(
+            $id(UserId.lichess),
+            $doc(
+              "$setOnInsert" -> $doc(
+                F.username -> UserName.lichess,
+                F.count -> defaultCount,
+                F.enabled -> true,
+                F.createdAt -> nowInstant
+              )
+            ),
+            upsert = true
+          )
+          .void
+        systemUserSetup = Some(setup)
+        setup
+
   private def recoverDeleted(user: Fu[Option[User]]): Fu[Option[User]] =
     user.recover:
       case _: reactivemongo.api.bson.exceptions.BSONValueNotFoundException => none

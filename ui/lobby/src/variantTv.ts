@@ -14,6 +14,40 @@ interface ThreeKingdomsFeedMessage {
   id?: string;
   position?: string;
   seats?: ThreeKingdomsSeat[];
+  eventCount?: number;
+}
+
+interface VariantTvFeaturedPayload {
+  id?: string;
+  html?: string;
+  plies?: number;
+  live?: boolean;
+  finished?: boolean;
+  minHomepagePlies?: number;
+}
+
+const DEFAULT_MIN_HOMEPAGE_TV_PLIES = 30;
+
+export function shouldApplyVariantTvFeatured(
+  container: HTMLElement,
+  payload: VariantTvFeaturedPayload,
+): boolean {
+  if (!payload.html) return false;
+  const minPlies =
+    typeof payload.minHomepagePlies === 'number' ? payload.minHomepagePlies : DEFAULT_MIN_HOMEPAGE_TV_PLIES;
+  if (typeof payload.plies === 'number' && payload.plies < minPlies) return false;
+  if (payload.live === false && payload.finished === false) return false;
+  const current = container.querySelector<HTMLElement>('.mini-game');
+  if (
+    current &&
+    payload.id &&
+    payload.finished === true &&
+    current.classList.contains(`mini-game-${payload.id}`) &&
+    current.hasAttribute('data-replay-initial-fen')
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function seatLabel(seat: ThreeKingdomsSeat): string {
@@ -84,10 +118,13 @@ export function initVariantTv(): void {
     source.addEventListener('message', e => {
       const msg = JSON.parse(e.data);
       if (isThreeKingdoms) {
-        if (renderThreeKingdomsTv(container, msg as ThreeKingdomsFeedMessage)) hydrateThreeKingdoms();
+        const tk = msg as ThreeKingdomsFeedMessage;
+        if (typeof tk.eventCount === 'number' && tk.eventCount < DEFAULT_MIN_HOMEPAGE_TV_PLIES) return;
+        if (renderThreeKingdomsTv(container, tk)) hydrateThreeKingdoms();
         return;
       }
       if (msg.t === 'featured') {
+        if (!shouldApplyVariantTvFeatured(container, msg.d as VariantTvFeaturedPayload)) return;
         container.innerHTML = msg.d.html;
         setup();
       } else if (msg.t === 'fen') {

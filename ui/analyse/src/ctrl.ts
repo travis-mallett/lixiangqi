@@ -39,6 +39,7 @@ import { chooseReveal } from 'lib/game/view/reveal';
 import { type XiangqiSide as Color, oppositeSide as opposite } from 'lib/game/xiangqi';
 import { requestXiangqi } from 'lib/game/xiangqiApi';
 import type { RulesState } from 'lib/game/xiangqiNotation';
+import { xiangqiMoveEffects } from 'lib/game/xiangqiSound';
 import { pubsub } from 'lib/pubsub';
 import { storedBooleanProp } from 'lib/storage';
 import { createAnalysisUrl, makeTree, readAnalysisUrl, treeOps, treePath, type TreeWrapper } from 'lib/tree';
@@ -62,7 +63,7 @@ import { ForkCtrl } from './fork';
 import { IdbTree } from './idbTree';
 import type { AnalyseOpts, AnalyseData, Player, ServerEvalData, NvuiPlugin } from './interfaces';
 import * as keyboard from './keyboard';
-import LiveAnnotate from './liveAnnotate';
+import LiveAnnotate, { cloudBookEval } from './liveAnnotate';
 import MotifCtrl from './motif/motifCtrl';
 import Navigate from './navigate';
 import { nextGlyphSymbol } from './nodeFinder';
@@ -487,10 +488,13 @@ export default class AnalyseCtrl implements CevalHandler {
           ? {
               kind: distance > 0 ? 'forward' : 'backward',
               id: this.path,
-              effects: [
-                ...(isXiangqiCapture(previousNode.fen, this.node.fen) ? ['capture' as const] : []),
-                ...(this.node.check() ? ['check' as const] : []),
-              ],
+              effects: xiangqiMoveEffects(
+                {
+                  ...this.node.state,
+                  capture: this.node.state.capture ?? isXiangqiCapture(previousNode.fen, this.node.fen),
+                },
+                this.board?.element.dataset.board,
+              ),
             }
           : { kind: 'jump' };
       this.threatMode(false);
@@ -585,7 +589,7 @@ export default class AnalyseCtrl implements CevalHandler {
       if (request !== this.pgnRequest || !current()) return;
       if (andReload) {
         const tree = makeTree(completeNode(data.tree));
-        if (this.opts.inlinePgn || this.study || this.isEmbed)
+        if (this.opts.inlinePgn || this.study || this.isEmbed || this.synthetic)
           await this.reloadData(data, false, false, tree.lastPly());
         else {
           const path = treePath.fromNodeList(treeOps.mainlineNodeList(tree.root));
@@ -1005,10 +1009,12 @@ export default class AnalyseCtrl implements CevalHandler {
     const started = this.ceval.start(this.path, this.nodeList, undefined, this.threatMode());
     if (request && started) {
       const search = this.ceval.lastStarted;
-      void this.book.get(this.tree.positionAt(this.path), this.nodeList, request.signal).then(result => {
+      const path = this.path;
+      void this.book.get(this.tree.positionAt(path), this.nodeList, request.signal).then(result => {
         if (request.signal.aborted || this.bookRequest !== request) return;
         this.bookRequest = undefined;
         if (
+          path === this.path &&
           search === this.ceval.lastStarted &&
           result?.available &&
           this.cevalEnabled() &&
@@ -1016,6 +1022,12 @@ export default class AnalyseCtrl implements CevalHandler {
         ) {
           this.bookResult = result;
           this.ceval.reset();
+          this.tree.updateAt(path, (node: TreeNode) => {
+            const ev = cloudBookEval(result, node.fen);
+            if (!ev) return;
+            if (node.ceval?.cloud !== false) node.ceval = ev;
+            this.liveAnnotate.onNewCeval(path, node, this.tree);
+          });
           this.setAutoShapes();
         }
         this.redraw();
@@ -1111,38 +1123,11 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   openInlineTitle = (path: TreePath, commentId?: string): void => {
-    if (this.study) {
-      this.study.openInlineTitle(path, commentId);
-      return;
-    }
-    if (!this.persistence.canWrite()) return;
-    this.userJump(path);
-    this.inlineTitleTarget = {
-      chapterId: this.persistence.scopeId(),
-      path,
-      commentId: commentId ?? this.commentForm.titleComment(this.tree.nodeAtPath(path))?.id,
-    };
-    this.activeWorkspaceModal('inlineTitle');
-    this.redraw();
+    if (this.study) this.study.openInlineTitle(path, commentId);
   };
 
   focusComment = (path?: TreePath): void => {
-    if (this.study) {
-      this.study.focusComment(path);
-      return;
-    }
-    const targetPath = path ?? this.path;
-    const node = this.tree.nodeAtPath(targetPath);
-    this.commentForm.start(this.persistence.scopeId(), targetPath, node);
-    this.redraw();
-    requestAnimationFrame(() => {
-      const panel = document.getElementById('panel-comments');
-      if (panel) {
-        panel.classList.add('highlight');
-        window.setTimeout(() => panel.classList.remove('highlight'), 700);
-      }
-      document.getElementById('comment-text')?.focus();
-    });
+    if (this.study) this.study.focusComment(path);
   };
 
   showMoveGlyphs = (): boolean =>

@@ -286,7 +286,7 @@ export class IdbTree {
   }
 
   private get noop(): boolean {
-    return this.ctrl.isEmbed || (this.ctrl.synthetic && Boolean(this.ctrl.opts.inlinePgn));
+    return this.ctrl.isEmbed || (this.ctrl.synthetic && !this.ctrl.study);
   }
 
   private async saveCollapsed() {

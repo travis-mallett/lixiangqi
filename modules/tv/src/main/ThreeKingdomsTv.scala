@@ -31,6 +31,16 @@ final class ThreeKingdomsTv(
               selected.foreach(streams.publishChannel(channel, _))
 
   def game: Option[KingdomGame] = synchronized(selected)
+  def homepageGame(minPlies: Int): Fu[Option[KingdomGame]] =
+    val current = synchronized(selected)
+    val eligibleLive = current.filter(g => eligible(g) && g.events.size >= minPlies)
+    eligibleLive match
+      case some @ Some(_) => fuccess(some)
+      case None =>
+        val eligibleFinished = current.filter(g => g.position.finished && g.events.size >= minPlies)
+        repo
+          .recentFinishedMinPlies(minPlies)
+          .map(finished => List(eligibleFinished, finished).flatten.maxByOption(_.movedAt))
   def live: List[KingdomGame] = synchronized(
     candidates.values.filter(eligible).toList.sortBy(g => -strength(g)).take(20)
   )

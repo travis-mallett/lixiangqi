@@ -63,6 +63,12 @@ final class Tv(
 
 object Tv:
 
+  val MinHomepagePlies = 30
+
+  def homepageEligible(channel: Channel, game: Game): Boolean =
+    game.xiangqi.moves.size >= MinHomepagePlies &&
+      (game.finished || (game.isBeingPlayed && channel.isFresh(game)))
+
   case class Champion(user: LightUser, rank: Option[RankCode], gameId: GameId, color: Color)
   case class Champions(channels: Map[Channel, Champion]):
     export channels.get

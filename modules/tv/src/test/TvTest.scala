@@ -131,3 +131,30 @@ class TvTest extends munit.FunSuite:
         .choose(List(current.copy(status = Status.Mate), other), Some(current.id), Some(other.id), _ => 100),
       Some(other)
     )
+
+  test("homepage TV requires at least 30 plies and rejects stale unfinished games"):
+    val initial = Xiangqi.Game.initial
+    val dummyMove = Xiangqi.Uci.unsafe("b3e3")
+    def withPlies(plies: Int) =
+      val xq = initial.copy(
+        moves = Vector.fill(plies)(dummyMove),
+        wxf = Vector.fill(plies)("C2=5"),
+        states = Vector.fill(plies + 1)(initial.state.copy(ply = plies))
+      )
+      game().copy(xiangqi = xq)
+
+    assertEquals(Tv.MinHomepagePlies, 30)
+    assert(!Tv.homepageEligible(Tv.Channel.Xiangqi, withPlies(29)))
+    assert(Tv.homepageEligible(Tv.Channel.Xiangqi, withPlies(30)))
+    assert(
+      !Tv.homepageEligible(
+        Tv.Channel.Xiangqi,
+        withPlies(30).copy(movedAt = nowInstant.minusSeconds(300))
+      )
+    )
+    assert(
+      Tv.homepageEligible(
+        Tv.Channel.Xiangqi,
+        withPlies(30).copy(status = Status.Mate, movedAt = nowInstant.minusSeconds(300))
+      )
+    )

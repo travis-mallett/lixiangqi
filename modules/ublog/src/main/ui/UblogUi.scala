@@ -87,11 +87,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       h3(cls := "ublog-post-card__title")(post.title)
     )
 
-  def urlOfPost(post: UblogPost.BasePost) = post.blog match
-    case UblogBlog.Id.User(userId) =>
-      if post.editionLanguage == UblogTranslation.normalize(post.language.value) then
-        routes.Ublog.post(usernameOrId(userId), post.slug, post.id)
-      else routes.Ublog.edition(usernameOrId(userId), post.slug, post.id, post.editionLanguage)
+  def urlOfPost(post: UblogPost.BasePost) = UblogTranslation.urlOf(post, post.editionLanguage)
 
   def editUrlOfPost(post: UblogPost.BasePost) = routes.Ublog.edit(post.id)
 
@@ -145,9 +141,10 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       langSelections: List[(Language, String)]
   )(using ctx: Context) =
     def languageOrAll = language | Language("all")
-    val filteredUrl = language.fold(routes.Ublog.communityAll(filter.some, posts.currentPage)) { l =>
-      routes.Ublog.communityLang(l, filter.some, posts.currentPage)
-    }
+    def archive(selected: Option[Language], quality: QualityFilter, page: Int = 1) =
+      selected.fold(routes.Ublog.communityAll(quality.some, page))(
+        routes.Ublog.communityLang(_, quality.some, page)
+      )
     Page(s"${trans.ublog.community.txt()} • ${trans.site.blog.txt()}")
       .css("bits.ublog")
       .js(posts.hasNextPage.option(infiniteScrollEsmInit))
@@ -158,24 +155,21 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
         ).some
       )
       .flag(_.noRobots, posts.currentPageResults.isEmpty)
-      .canonical(routeUrl(filteredUrl)):
+      .canonical(routeUrl(archive(language, filter, posts.currentPage))):
         main(cls := "page-menu")(
           menu(Right("community")),
           div(cls := "page-menu__content box box-pad ublog-index")(
             boxTop(
               h1(cls := "collapsible")(trans.ublog.latestBlogPosts()),
               div(cls := "box__top__actions")(
-                filterAndSort(filter.some, none, (f, _) => routes.Ublog.communityLang(languageOrAll, f.some)),
+                filterAndSort(filter.some, none, (f, _) => archive(language, f)),
                 lila.ui.bits.mselect(
                   "ublog-lang",
                   language.fold(trans.site.allLanguages.txt())(langList.nameByLanguage),
                   langSelections
                     .map: (languageSel, name) =>
                       a(
-                        href := {
-                          if languageSel == Language("all") then routes.Ublog.communityAll(filter.some)
-                          else routes.Ublog.communityLang(languageSel, filter.some)
-                        },
+                        href := archive(Option.unless(languageSel == Language("all"))(languageSel), filter),
                         cls := (languageSel == languageOrAll).option("current")
                       )(name)
                 ),
@@ -185,14 +179,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
             if posts.currentPageResults.nonEmpty then
               div(cls := "ublog-index__posts ublog-post-cards infinite-scroll")(
                 posts.currentPageResults.map { card(_, showAuthor = ShowAt.top) },
-                pagerNext(
-                  posts,
-                  p =>
-                    language
-                      .fold(routes.Ublog.communityAll(filter.some, p)): l =>
-                        routes.Ublog.communityLang(l, filter.some, p)
-                      .url
-                )
+                pagerNext(posts, p => archive(language, filter, p).url)
               )
             else div(cls := "ublog-index__posts--empty")("Nothing to show.")
           )
@@ -230,7 +217,9 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       title = trans.site.blog.txt(),
       posts = posts,
       menuItem = "official",
-      route = (p, _, _) => routes.Ublog.official(p),
+      // A negotiated archive must keep its original path on every page, including mobile display reads.
+      route = (p, _, _) =>
+        if ctx.req.path == routes.Ublog.official().url then routes.Ublog.official(p) else officialBlogCall(p),
       onEmpty = trans.ublog.noPostsInThisBlogYet(),
       header = boxTop(
         h1(trans.ublog.officialBlog()),
@@ -239,9 +228,10 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
           atomUi.atomLink(routes.Ublog.officialAtom)
         )
       ).some
-    ).copy(atomLinkTag =
-      link(href := routes.Ublog.officialAtom, st.title := trans.ublog.officialBlog.txt()).some
-    )
+    ).hrefLangs(LangPath(routes.Ublog.official(posts.currentPage)))
+      .copy(atomLinkTag =
+        link(href := routes.Ublog.officialAtom, st.title := trans.ublog.officialBlog.txt()).some
+      )
 
   def friends(posts: Paginator[UblogPost.PreviewPost])(using Context) = list(
     title = "Blog posts by friends",
@@ -421,7 +411,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       cls := "force-ltr",
       a(
         cls := official.option("active"),
-        href := routes.Ublog.official()
+        href := officialBlogCall()
       )(
         trans.ublog.officialBlog()
       ),

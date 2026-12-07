@@ -30,6 +30,13 @@ final class TournamentFeaturing(
 
   object homepage:
 
+    def nextUpcoming: Fu[Option[Tournament]] = nextUpcomingCache.get(())
+
+    private val nextUpcomingCache: AsyncLoadingCache[Unit, Option[Tournament]] =
+      cacheApi.unit[Option[Tournament]]("tournamentFeaturing.homepage.nextUpcoming"):
+        _.refreshAfterWrite(5.seconds).buildAsyncTimeout(): _ =>
+          repo.nextUpcomingPublic
+
     def get(teamIds: List[TeamId]): Fu[List[Tournament]] = for
       base <- sameForEveryone.get(())
       teamTours <- visibleForTeams(teamIds, Minutes(3 * 60), "homepage", Max(3))

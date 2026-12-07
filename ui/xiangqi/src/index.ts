@@ -16,4 +16,4 @@ export {
   xiangqiMoveSound,
   xiangqiTransitionSound,
   type XiangqiMoveSound,
-} from './sound';
+} from 'lib/game/xiangqiSound';

@@ -17,6 +17,7 @@ import { isXiangqiCapture } from 'lib/game';
 import { BANQI_START_FEN } from 'lib/game/banqi';
 import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 import { requestXiangqi } from 'lib/game/xiangqiApi';
+import { xiangqiMoveSound, xiangqiTransitionSound } from 'lib/game/xiangqiSound';
 import { displayedEvaluation, formatEvaluation, UNKNOWN_EVALUATION } from 'lib/notation';
 import { MoveEvent } from 'lib/prefs';
 import {
@@ -56,7 +57,6 @@ import {
   sourceLabels,
 } from '../src/gameCatalog.ts';
 import { renderXiangqiNotation, renderXiangqiMovetext } from '../src/notation.ts';
-import { xiangqiMoveSound, xiangqiTransitionSound } from '../src/sound.ts';
 import initAncientManuals from '../src/xiangqi.manuals.ts';
 import { fixtureTree } from './treeFixtures';
 

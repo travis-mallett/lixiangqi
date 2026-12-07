@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 
-import { renderThreeKingdomsTv } from '../src/variantTv';
+import { renderThreeKingdomsTv, shouldApplyVariantTvFeatured } from '../src/variantTv';
 
 const originalI18n = (globalThis as { i18n?: unknown }).i18n;
 
@@ -61,4 +61,66 @@ test('renderThreeKingdomsTv renders and updates a Three Kingdoms TV card and ign
     'pos-v2',
   );
   assert.equal(container.querySelector('.three-kingdoms-tv-board__player--red')?.textContent, 'Alice · #1');
+});
+
+test('shouldApplyVariantTvFeatured rejects short or stale unfinished games and avoids resetting identical finished replays', () => {
+  const container = document.createElement('div');
+  container.innerHTML =
+    '<a class="mini-game mini-game-fin12345 standard is2d" data-replay-initial-fen="start"></a>';
+
+  assert.equal(
+    shouldApplyVariantTvFeatured(container, {
+      id: 'short123',
+      html: '<a class="mini-game"></a>',
+      plies: 29,
+      live: true,
+      finished: false,
+      minHomepagePlies: 30,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldApplyVariantTvFeatured(container, {
+      id: 'stale123',
+      html: '<a class="mini-game"></a>',
+      plies: 40,
+      live: false,
+      finished: false,
+      minHomepagePlies: 30,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldApplyVariantTvFeatured(container, {
+      id: 'fin12345',
+      html: '<a class="mini-game mini-game-fin12345"></a>',
+      plies: 40,
+      live: false,
+      finished: true,
+      minHomepagePlies: 30,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldApplyVariantTvFeatured(container, {
+      id: 'live1234',
+      html: '<a class="mini-game mini-game-live1234"></a>',
+      plies: 30,
+      live: true,
+      finished: false,
+      minHomepagePlies: 30,
+    }),
+    true,
+  );
+  assert.equal(
+    shouldApplyVariantTvFeatured(container, {
+      id: 'newfin12',
+      html: '<a class="mini-game mini-game-newfin12"></a>',
+      plies: 36,
+      live: false,
+      finished: true,
+      minHomepagePlies: 30,
+    }),
+    true,
+  );
 });

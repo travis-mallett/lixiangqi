@@ -17,7 +17,9 @@ const COLORS: readonly Color[] = ['white', 'black'];
 const fenColor = (fen: string): Color => (fen.includes(' w') ? 'white' : 'black');
 import {
   isRecordedClockTimeline,
+  playbackRateForMaxAverageMoveMillis,
   RecordedClockPlayback,
+  scaledMoveDelayMillis,
   type RecordedClockFrame,
   type RecordedClockTimeline,
 } from '@/game/replay/recordedClockPlayback';
@@ -25,12 +27,17 @@ import { capturedPieces } from '@/game/view/captures';
 import { pubsub } from '@/pubsub';
 import { wsSend } from '@/socket';
 
+const MAX_AVG_REPLAY_MOVE_MILLIS = 1000;
+const MIN_REPLAY_MOVE_MILLIS = 750;
+const REPLAY_LOOP_PAUSE_MILLIS = 5000;
+
 interface MiniGameReplay {
   animationMillis: number;
   initialFen: FEN;
   moves: Uci[];
   positions?: FEN[];
-  recordedClock: RecordedClockTimeline;
+  delays?: number[];
+  recordedClock?: RecordedClockTimeline;
 }
 
 const readMiniGameReplay = (node: Element): MiniGameReplay | undefined => {
@@ -38,15 +45,22 @@ const readMiniGameReplay = (node: Element): MiniGameReplay | undefined => {
     moves = node.getAttribute('data-replay-moves')?.split(' ').filter(Boolean);
   if (!initialFen || !moves?.length) return;
 
+  let recordedClock: RecordedClockTimeline | undefined;
   const rawRecordedClock = node.getAttribute('data-recorded-clock');
-  if (!rawRecordedClock) return;
-  let recordedClock: unknown;
-  try {
-    recordedClock = JSON.parse(rawRecordedClock);
-  } catch {
-    return;
+  if (rawRecordedClock) {
+    try {
+      const parsed: unknown = JSON.parse(rawRecordedClock);
+      if (isRecordedClockTimeline(parsed) && parsed.delays.length === moves.length) recordedClock = parsed;
+    } catch {
+      // Fall back to move delays or fixed-rate looping replay when recorded clock data is unavailable.
+    }
   }
-  if (!isRecordedClockTimeline(recordedClock) || recordedClock.delays.length !== moves.length) return;
+  let delays: number[] | undefined;
+  const rawDelays = node.getAttribute('data-replay-delays');
+  if (!recordedClock && rawDelays) {
+    const parsed = rawDelays.split(',').map(v => Number.parseInt(v, 10));
+    if (parsed.length === moves.length && parsed.every(v => Number.isInteger(v) && v >= 0)) delays = parsed;
+  }
   return {
     animationMillis: Number.parseInt(
       node.getAttribute('data-replay-animation') ||
@@ -57,6 +71,7 @@ const readMiniGameReplay = (node: Element): MiniGameReplay | undefined => {
     initialFen,
     moves,
     positions: node.getAttribute('data-replay-positions')?.split('|'),
+    delays,
     recordedClock,
   };
 };
@@ -68,54 +83,115 @@ const startMiniGameReplay = (
   showFen?: (fen: string) => void,
 ): void => {
   let repeatTimer: ReturnType<typeof setTimeout> | undefined;
-  const playback: { controller?: RecordedClockPlayback } = {};
   const resetBoard = () => {
     board.display(xiangqiPosition(replay.initialFen), { kind: 'jump' });
     showFen?.(replay.initialFen);
   };
-  const renderClock = (frame: RecordedClockFrame) => {
-    if (!node.isConnected) {
-      playback.controller?.destroy();
+  const goToPosition = (position: number) => {
+    if (position === 0) {
+      resetBoard();
       return;
     }
-    (['white', 'black'] as Color[]).forEach(color => {
-      const element = node.querySelector<HTMLElement>(`.mini-game__clock--${color}`);
-      if (!element) return;
-      element.textContent = formatMs(frame[color]);
-      element.classList.toggle('clock--run', frame.activeColor === color);
-    });
+    const current = board.position();
+    const fen = replay.positions?.[position - 1];
+    const next =
+      fen && fen !== '-'
+        ? xiangqiPosition(fen, replay.moves[position - 1])
+        : recordedPosition(current, replay.moves[position - 1], current.active === 'red' ? 'black' : 'red');
+    board.display(next, { kind: 'forward' });
+    if (fen && fen !== '-') showFen?.(fen);
   };
 
-  const controller = new RecordedClockPlayback(replay.recordedClock, {
-    currentPosition: () => 0,
-    goToPosition: position => {
-      if (position === 0) {
-        resetBoard();
+  if (replay.recordedClock) {
+    const playback: { controller?: RecordedClockPlayback } = {};
+    const renderClock = (frame: RecordedClockFrame) => {
+      if (!node.isConnected) {
+        playback.controller?.destroy();
         return;
       }
-      const current = board.position();
-      const fen = replay.positions?.[position - 1];
-      const next =
-        fen && fen !== '-'
-          ? xiangqiPosition(fen, replay.moves[position - 1])
-          : recordedPosition(current, replay.moves[position - 1], current.active === 'red' ? 'black' : 'red');
-      board.display(next, { kind: 'forward' });
-      if (fen && fen !== '-') showFen?.(fen);
-    },
-    renderClock,
-    ended: () => {
-      repeatTimer = setTimeout(() => {
-        if (node.isConnected) controller.start();
-        else controller.destroy();
-      }, 5000);
-    },
-  });
-  playback.controller = controller;
+      (['white', 'black'] as Color[]).forEach(color => {
+        const element = node.querySelector<HTMLElement>(`.mini-game__clock--${color}`);
+        if (!element) return;
+        element.textContent = formatMs(frame[color]);
+        element.classList.toggle('clock--run', frame.activeColor === color);
+      });
+    };
+    const playbackRate = playbackRateForMaxAverageMoveMillis(
+      replay.recordedClock.delays,
+      MAX_AVG_REPLAY_MOVE_MILLIS,
+    );
+    const controller = new RecordedClockPlayback(
+      replay.recordedClock,
+      {
+        currentPosition: () => 0,
+        goToPosition,
+        renderClock,
+        ended: () => {
+          repeatTimer = setTimeout(() => {
+            if (node.isConnected && !document.hidden) controller.start();
+            else if (!node.isConnected) controller.destroy();
+          }, REPLAY_LOOP_PAUSE_MILLIS);
+        },
+      },
+      { playbackRate, minMoveMillis: MIN_REPLAY_MOVE_MILLIS },
+    );
+    playback.controller = controller;
+    const onVisibilityChange = () => {
+      if (!document.hidden && node.isConnected && !controller.isPlaying()) controller.start();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    board.onDestroy(() => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      controller.destroy();
+      if (repeatTimer !== undefined) clearTimeout(repeatTimer);
+    });
+    controller.start();
+    return;
+  }
+
+  const delayRate = replay.delays
+    ? playbackRateForMaxAverageMoveMillis(replay.delays, MAX_AVG_REPLAY_MOVE_MILLIS)
+    : 1;
+  const nextMoveDelayMillis = (moveIndex: number): number =>
+    replay.delays
+      ? Math.round(scaledMoveDelayMillis(replay.delays[moveIndex], delayRate, MIN_REPLAY_MOVE_MILLIS))
+      : MAX_AVG_REPLAY_MOVE_MILLIS;
+
+  let position = 0;
+  let destroyed = false;
+  const schedule = (delay: number) => {
+    if (destroyed || document.hidden) return;
+    repeatTimer = setTimeout(step, delay);
+  };
+  const step = () => {
+    if (destroyed || !node.isConnected) return;
+    if (position >= replay.moves.length) {
+      position = 0;
+      goToPosition(0);
+      schedule(nextMoveDelayMillis(0));
+      return;
+    }
+    position += 1;
+    goToPosition(position);
+    schedule(position >= replay.moves.length ? REPLAY_LOOP_PAUSE_MILLIS : nextMoveDelayMillis(position));
+  };
+  const onVisibilityChange = () => {
+    if (document.hidden) {
+      if (repeatTimer !== undefined) {
+        clearTimeout(repeatTimer);
+        repeatTimer = undefined;
+      }
+    } else if (!destroyed && node.isConnected && repeatTimer === undefined) {
+      schedule(position >= replay.moves.length ? REPLAY_LOOP_PAUSE_MILLIS : nextMoveDelayMillis(position));
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
   board.onDestroy(() => {
-    controller.destroy();
+    destroyed = true;
+    document.removeEventListener('visibilitychange', onVisibilityChange);
     if (repeatTimer !== undefined) clearTimeout(repeatTimer);
   });
-  controller.start();
+  schedule(nextMoveDelayMillis(0));
 };
 
 export const initMiniBoard = (node: HTMLElement): void => {

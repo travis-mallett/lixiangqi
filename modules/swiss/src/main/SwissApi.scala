@@ -21,6 +21,7 @@ import lila.gathering.GreatPlayer
 
 final class SwissApi(
     mongo: SwissMongo,
+    baseUrl: lila.core.config.BaseUrl,
     cache: SwissCache,
     socket: SwissSocket,
     director: SwissDirector,
@@ -70,7 +71,7 @@ final class SwissApi(
       winnerId = none,
       settings = Swiss.Settings(
         nbRounds = data.nbRounds,
-        rated = chess.Rated(data.isRated && data.realPosition.isEmpty),
+        rated = chess.Rated.No,
         description = data.description,
         payouts = data.payouts,
         position = data.realPosition,
@@ -104,7 +105,7 @@ final class SwissApi(
             else old.nextRoundAt,
           settings = old.settings.copy(
             nbRounds = data.nbRounds,
-            rated = data.rated.getOrElse(old.settings.rated).map(_ && position.isEmpty),
+            rated = chess.Rated.No,
             description = data.description.orElse(old.settings.description),
             payouts = data.payouts,
             position = position,
@@ -498,8 +499,10 @@ final class SwissApi(
           if _ then doFinish(swiss)
           else destroy(swiss)
   private def doFinish(swiss: Swiss): Funit = for
-    winnerUserId <- SwissPlayer.fields: f =>
-      mongo.player.primitiveOne[UserId]($doc(f.swissId -> swiss.id), $sort.desc(f.score), f.userId)
+    // The last game can change both the winner and prize places. Persist that result
+    // before exposing a finished event or notifying its players.
+    result <- scoring.compute(swiss.id).orFail(s"Missing Swiss ${swiss.id}")
+    winnerUserId = result.leaderboard.headOption.map(_._1.userId)
     _ <- mongo.swiss.update
       .one(
         $id(swiss.id),
@@ -517,25 +520,12 @@ final class SwissApi(
     systemChat(swiss.id, s"Tournament completed!")
     cache.swissCache.clear(swiss.id)
     socket.reload(swiss.id)
-    notifyPayoutWinners(swiss).logFailure(logger, _ => s"${swiss.id} notifyPayoutWinners")
-    scheduler
-      .scheduleOnce(10.seconds):
-        // we're delaying this to make sure the ranking has been recomputed
-        // since doFinish is called by finishGame before that
-        rankingApi(swiss).foreach: ranking =>
-          Bus.pub(SwissFinish(swiss.id, ranking))
-
-  private def notifyPayoutWinners(swiss: Swiss): Funit =
-    swiss.settings.payouts.so: payouts =>
-      SwissPlayer.fields: f =>
-        mongo.player
-          .find($doc(f.swissId -> swiss.id))
-          .sort($sort.desc(f.score))
-          .cursor[SwissPlayer](ReadPref.sec)
-          .list(payouts.nbWinners)
-          .map: players =>
-            val userIds = players.map(_.userId)
-            Bus.pub(lila.core.msg.PayoutMessages(userIds, swiss.name, Swiss.swissUrl(swiss.id)))
+    rankingApi.update(result)
+    swiss.settings.payouts.foreach: payouts =>
+      val userIds = result.leaderboard.take(payouts.nbWinners).map(_._1.userId)
+      Bus.pub(lila.core.msg.PayoutMessages(userIds, swiss.name, Url(s"$baseUrl/swiss/${swiss.id}")))
+    rankingApi(swiss).foreach: ranking =>
+      Bus.pub(SwissFinish(swiss.id, ranking))
 
   def kill(swiss: Swiss): Funit = for _ <-
       if swiss.isStarted then

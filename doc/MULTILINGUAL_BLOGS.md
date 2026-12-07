@@ -46,19 +46,16 @@ Real edition links work without JavaScript; progressive enhancement carries appr
 reading progress, while browser history retains its normal scroll restoration.
 
 Lists, author/profile cards, carousel JSON and Atom feeds select one available edition
-per article. `X-Blog-Language`, then the `blogLanguage` cookie, then the interface locale
-provide a preference for these surfaces. Unavailable preferences fall back to the source;
-the article identifies its actual language and offers its available editions. The JSON
+per article. The mobile reader can supply `X-Blog-Language`. Other requests use
+the interface locale. Unavailable editions fall back to the source. The JSON
 carousel includes `language`, `sourceLanguage`, `editions`, translated title/introduction,
 URL and cover alternative text. Atom IDs and original publication dates remain shared.
 
-The site language selector updates both the interface preference and the saved article
-preference. On an article, it returns to the equivalent published edition, falling back
-to that article's source if unavailable. The article-only selector keeps the interface
-unchanged: its `selectLanguage=true` link saves the choice and redirects to the clean
-edition URL. Ordinary article requests never rewrite the preference, including visits
-to shared links or fallback originals. Existing stale blog-language cookies are replaced
-when the reader next uses either selector.
+Article URLs identify the requested edition independently of interface language.
+The site language selector returns to the equivalent published edition, falling
+back to the source if unavailable. Article cards, recommendations and alternate
+links use the same canonical author ID and source slug as the sitemap. Links
+with an old mixed-case author name still resolve.
 
 Blog search uses the existing Mongo article collection and a text index over source and
 published translations. Drafts are not indexed. Chinese characters and adjacent pairs
@@ -66,9 +63,8 @@ are materialized on writes so substring searches use the index rather than colle
 scans. Visibility, author status and moderation filters apply to search results.
 Private, draft, unlisted and spam indexing restrictions remain in force.
 
-There is currently no website sitemap implementation. Feeds, lists and reciprocal HTML
-links provide discovery; sitemap inclusion and Search Console requests must not be
-reported as completed without actual infrastructure/access and verification.
+The [public sitemap](BLOG_SITEMAP.md) includes published official articles and
+their editions. A sitemap entry does not establish that Google indexed the page.
 
 ## Reviewed official content and deployment
 

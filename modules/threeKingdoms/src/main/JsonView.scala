@@ -18,6 +18,7 @@ final class JsonView(lightUser: LightUser.GetterSyncFallback):
     "gameId" -> g.id.value,
     "position" -> PositionCodec.write(g.position),
     "isMyTurn" -> g.playerOf(user).contains(g.position.turn),
+    "secondsLeft" -> g.deadline.map(end => (end - nowMillis).max(0L) / 1000),
     "realTime" -> g.clock.config.realTime,
     "hasBots" -> g.seats.exists(_.aiLevel.nonEmpty),
     "players" -> g.userIds.map(id => lightUser(id).name.value)

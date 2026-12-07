@@ -41,7 +41,7 @@ exports and account details are not included in this repository.
 ## Intentional exclusions
 
 No changes to robots restrictions, private/account/API exclusions, unfinished lessons, archived
-or retired content, or deferred Arena/Swiss/simul/streak/storm/racer features. No mass redirects,
+or retired content, or deferred Arena/simul/streak/storm/racer features. No mass redirects,
 new thin content, native variants, data migrations, or search-engine account mutations.
 The unified `/tournament` surface and unrelated working-tree changes are preserved.
 

@@ -25,7 +25,7 @@ final class Account(
 
   def profile = AuthOrScoped(_.Preference.Write) { _ ?=> me ?=>
     Ok.page:
-      pages.profile(me, env.user.forms.profileOf(me))
+      pages.profile(me, env.user.forms.profileOf(me), env.user.forms.tiantianRanks)
   }
 
   def uploadPicture = AuthOrScopedBodyWithParser(
@@ -93,7 +93,7 @@ final class Account(
     bindForm(env.user.forms.profile)(
       err =>
         negotiate(
-          BadRequest.page(pages.profile(me, err)),
+          BadRequest.page(pages.profile(me, err, env.user.forms.tiantianRanks)),
           jsonFormError(err)
         ),
       profile =>

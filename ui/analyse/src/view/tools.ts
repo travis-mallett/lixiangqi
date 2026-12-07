@@ -42,54 +42,26 @@ export function renderTools(
 
 function renderWorkspaceMoveToolbar(ctrl: AnalyseCtrl, deps?: typeof studyDeps): VNode | undefined {
   const study = ctrl.study;
-  const canCollapse = ctrl.idbTree.someCollapsedOf(false);
-  const canExpand = ctrl.idbTree.someCollapsedOf(true);
-  const hasTreeBranches = canCollapse || canExpand;
-  const nextCollapsed = !canExpand;
   const gbPreview = study ? deps?.gbButtons.overrideButton(study) : undefined;
   const drawerLabel = study ? i18n.study.studySidebar : i18n.site.analysis;
 
-  return hl(
-    'div.study__moves-toolbar',
-    { class: { 'study__moves-toolbar--drawer-only': !hasTreeBranches && !gbPreview } },
-    [
-      hl(
-        'button.study__drawer-toggle',
-        {
-          attrs: {
-            type: 'button',
-            title: drawerLabel,
-            'aria-expanded': String(ctrl.sideDrawerOpen()),
-            'aria-controls': 'analysis-sidebar',
-            ...dataIcon(licon.List),
-          },
-          hook: bind('click', () => ctrl.toggleSideDrawer()),
+  return hl('div.study__moves-toolbar', { class: { 'study__moves-toolbar--drawer-only': !gbPreview } }, [
+    hl(
+      'button.study__drawer-toggle',
+      {
+        attrs: {
+          type: 'button',
+          title: drawerLabel,
+          'aria-expanded': String(ctrl.sideDrawerOpen()),
+          'aria-controls': 'analysis-sidebar',
+          ...dataIcon(licon.List),
         },
-        drawerLabel,
-      ),
-      (hasTreeBranches || gbPreview) &&
-        hl('div.study__moves-toolbar-right', [
-          hasTreeBranches &&
-            hl(
-              'button.study__tree-toggle',
-              {
-                attrs: {
-                  type: 'button',
-                  title: nextCollapsed ? i18n.site.collapseVariations : i18n.site.expandVariations,
-                  ...dataIcon(nextCollapsed ? licon.MinusButton : licon.PlusButton),
-                },
-                hook: bind(
-                  'click',
-                  () => ctrl.idbTree.setCollapsedFrom('', !ctrl.idbTree.someCollapsedOf(true)),
-                  ctrl.redraw,
-                ),
-              },
-              nextCollapsed ? i18n.site.collapseVariations : i18n.site.expandVariations,
-            ),
-          gbPreview,
-        ]),
-    ],
-  );
+        hook: bind('click', () => ctrl.toggleSideDrawer()),
+      },
+      drawerLabel,
+    ),
+    gbPreview && hl('div.study__moves-toolbar-right', [gbPreview]),
+  ]);
 }
 
 const renderMoveList = (

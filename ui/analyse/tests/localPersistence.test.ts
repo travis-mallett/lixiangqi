@@ -11,6 +11,7 @@ import type AnalyseCtrl from '../src/ctrl';
 import LocalAnalysis from '../src/evalChart/localAnalysis';
 import { LocalAnalysisRun } from '../src/evalChart/localAnalysisRun';
 import { IdbTree } from '../src/idbTree';
+import LiveAnnotate, { cloudBookEval } from '../src/liveAnnotate';
 import { renderFullTxt } from '../src/notationExport';
 import { LocalAnalysisPersistence } from '../src/persistence';
 import { AnalysisShare } from '../src/pgn/share';
@@ -436,8 +437,39 @@ test('a Study reload keeps remote annotations while retaining private continuati
   );
 });
 
+test('standalone analysis board does not persist or restore drafts across refreshes', async t => {
+  const { ctrl, tree } = buildLocalHarness();
+  const original = Object.getOwnPropertyDescriptor(window, 'indexedDB');
+  Object.defineProperty(window, 'indexedDB', { configurable: true, value: {} });
+  t.after(() => {
+    if (original) Object.defineProperty(window, 'indexedDB', original);
+    else Reflect.deleteProperty(window, 'indexedDB');
+  });
+  ctrl.localAnalysis = new LocalAnalysis(ctrl);
+  const idb = new IdbTree(ctrl);
+  let dbAccesses = 0;
+  Object.assign(idb, {
+    moveDb: async () => {
+      dbAccesses++;
+      return { getOpt: async () => ({ root: treeOps.structuredCloneLite(tree.root) }) };
+    },
+    collapseDb: async () => {
+      dbAccesses++;
+      return { getOpt: async () => ['h2e2'], put: async () => {} };
+    },
+    writeDraft: async () => {
+      dbAccesses++;
+    },
+  });
+  assert.equal(idb.canAutoSave, false);
+  assert.equal(await idb.merge(), undefined);
+  assert.equal(await idb.saveMoves(), false);
+  assert.equal(dbAccesses, 0);
+});
+
 test('queued IndexedDB saves retain their original draft, content, and ruleset', async t => {
   const { ctrl, tree } = buildLocalHarness();
+  ctrl.synthetic = false;
   const original = Object.getOwnPropertyDescriptor(window, 'indexedDB');
   Object.defineProperty(window, 'indexedDB', { configurable: true, value: {} });
   t.after(() => {
@@ -462,7 +494,7 @@ test('queued IndexedDB saves retain their original draft, content, and ruleset',
   const first = idb.saveMoves();
   tree.root.metadata.Event = 'Later edit';
   ctrl.tree = buildLocalHarness().tree;
-  ctrl.tree.root.ruleset = 'unrestricted-v1';
+  ctrl.data.game.id = 'game1234';
   assert.notEqual(idb.storageId, key);
   const next = idb.saveMoves();
   open();
@@ -524,4 +556,39 @@ test('interrupted batch scores never enter an unrelated edit snapshot', async ()
   await done;
   assert.equal(tree.root.eval.cp, 11);
   assert.equal(disposals, 1);
+});
+
+test('ChessDB cloud book evaluations feed LiveAnnotate and mark blunders', () => {
+  const { tree } = buildLocalHarness();
+  const annotate = new LiveAnnotate();
+  const parent = tree.nodeAtPath('h2e2');
+  const child = tree.nodeAtPath('h2e2/h10g8');
+
+  // After 1. C2=5 (Black to move), ChessDB sees near-equal position (-25 for Black => +25 Red).
+  const parentEval = cloudBookEval(
+    {
+      available: true,
+      source: 'https://www.chessdb.cn/',
+      moves: [{ move: 'b10c8', notation: 'h2+3', score: -25, pvMoves: ['b10c8'], wxfMoves: ['h2+3'] }],
+    },
+    parent.fen,
+  );
+  assert.ok(parentEval);
+  parent.ceval = parentEval;
+  annotate.onNewCeval('h2e2', parent, tree);
+
+  // After a blunder by Black (Red to move), ChessDB sees +1081 for Red.
+  const childEval = cloudBookEval(
+    {
+      available: true,
+      source: 'https://www.chessdb.cn/',
+      moves: [{ move: 'e2e6', notation: 'C5+3', score: 1081, pvMoves: ['e2e6'], wxfMoves: ['C5+3'] }],
+    },
+    child.fen,
+  );
+  assert.ok(childEval);
+  child.ceval = childEval;
+  annotate.onNewCeval('h2e2/h10g8', child, tree);
+
+  assert.equal(annotate.get('h2e2/h10g8')?.symbol, '??');
 });

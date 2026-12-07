@@ -1196,4 +1196,12 @@
   <string name="prizePayouts">奖金</string>
   <string name="prizePayoutHelp">仅填写由 LiXiangQi 负责支付的奖金。</string>
   <string name="prizePayoutAmounts">金额以美元为单位，例如 $500/$250/$100/$50/$25。</string>
+  <string name="selfReportedXiangqiRatings">象棋等级（自行填写）</string>
+  <string name="tiantianCategory">天天象棋类别</string>
+  <string name="tiantianRank">天天象棋等级</string>
+  <string name="xiangqiComRating">Xiangqi.com 等级分</string>
+  <string name="otherChessRatings">其他国际象棋等级分（选填）</string>
+  <string name="shogiRatings">将棋</string>
+  <string name="amateurShogiRank">将棋业余段级位</string>
+  <string name="updates">更新动态</string>
 </resources>

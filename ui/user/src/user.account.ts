@@ -15,6 +15,26 @@ site.load.then(() => {
     createSelectSearch(this);
   });
 
+  const category = document.querySelector<HTMLSelectElement>('#tiantian-category');
+  const rank = document.querySelector<HTMLSelectElement>('#form3-tiantianRank');
+  if (category && rank) {
+    const options = Array.from(rank.options);
+    category.value = rank.value.slice(0, 1);
+    const updateRanks = () => {
+      const previous = rank.value;
+      const matching = options.filter(
+        option => !option.value || (category.value && option.value.startsWith(category.value)),
+      );
+      rank.replaceChildren(...matching);
+      rank.value = previous.startsWith(category.value) ? previous : '';
+      rank.disabled = !category.value;
+      rank.required = !!category.value;
+    };
+    updateRanks();
+    category.addEventListener('change', updateRanks);
+    document.querySelector('#tiantian-category-group')?.classList.remove('none');
+  }
+
   addPasswordVisibilityToggleListener();
 
   const localPrefs: [string, string, string, boolean][] = [

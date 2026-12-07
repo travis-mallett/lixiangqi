@@ -139,6 +139,8 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
                 "durations" -> TournamentForm.minuteChoicesKeepingCustom(tour).map(_._1),
                 "waitMinutes" -> TournamentForm.waitMinutes,
                 "accountAges" -> lila.gathering.ConditionForm.accountAges,
+                "gameVariants" -> lila.xiangqi.VariantPolicy.main.map(_.key),
+                "canChangeGame" -> tour.forall(_.canChangeGame),
                 "rulesets" -> lila.xiangqi.adjudication.Ruleset.values.toList
                   .map(r => Json.obj("key" -> r.key, "name" -> r.label)),
                 "canSetTitled" -> (me.hasTitle || isGranted(_.ManageTournament)),

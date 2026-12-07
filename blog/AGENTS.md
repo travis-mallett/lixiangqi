@@ -127,6 +127,39 @@ sitemap for every article. Individual indexing requests supplement automatic
 discovery and do not guarantee indexing or ranking. See Google's
 [recrawl guidance](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl).
 
+## Discovery checks and follow-up
+
+Apply these checks to each edition during steps 3–7 above. Respect any
+publication hold or restriction on external actions.
+
+- Fetch the public URL without cookies or redirects. Require HTTP 200 and
+  one HTML canonical matching the requested URL. Check any HTTP Link canonical
+  for conflicts. Verify that the visible article, title, description and
+  BlogPosting metadata agree on language, headline, author and relevant dates.
+  Compare the reciprocal hreflang sets in HTML and XML, including self-links.
+- Check each edition appears exactly once in the aggregate and, once deployed,
+  in `/sitemap-blog.xml`. Verify robots.txt advertises the deployed feeds.
+  Keep the article's canonical author ID, slug and edition suffix exactly as
+  generated. Avoid tracking, selector and duplicate language prefixes.
+- Follow ordinary HTML links from the official archive to the correct edition.
+  Once deployed, check `/en/blog/official`, `/zh/blog/official` and
+  `/vi/blog/official` with a different browser language. Verify pagination
+  preserves the archive language for older posts. Check an enduring discovery
+  path beyond the carousel. Suggest relevant links from older articles when
+  helpful, leaving unrelated posts untouched.
+- In URL Inspection, record the indexed status, last crawl, exclusion reason
+  and Google-selected canonical when available. Use Test Live URL to diagnose
+  fetch, rendering or indexing blocks. A successful live test does not establish
+  index inclusion. Resolve or report discrepancies before requesting indexing.
+- At the next authorized review, check each URL again, ideally after 7–14 days.
+  For discovered but uncrawled pages, check inbound links and sitemap discovery.
+  For crawled but unindexed pages, inspect rendered content, duplicates and
+  distinctive value. For alternate canonicals, compare headers, HTML, sitemap
+  and link targets. For indexed pages with little visibility, review queries,
+  impressions, clicks and CTR by edition and market over comparable periods.
+  Use the [offline comparison instructions](../doc/BLOG_SITEMAP.md) for
+  property trends. Never infer exclusion from a missing search result alone.
+
 ## Revisions and unpublication
 
 - Before revising published content, preserve a recoverable copy using the existing

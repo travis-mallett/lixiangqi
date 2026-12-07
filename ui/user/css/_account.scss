@@ -319,3 +319,27 @@
 .page-menu__content {
   overflow: hidden; // prevents pre overflow (personal-data)
 }
+
+.profile-rating-heading {
+  border-top: $border;
+  padding-top: 1em;
+  margin-bottom: 1em;
+}
+
+.profile-rating-heading + .form-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  column-gap: 1.25rem;
+
+  > .form-group {
+    min-width: 0;
+  }
+
+  &:has(.form-third) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media (max-width: 599px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

@@ -88,8 +88,6 @@ final class Env(
 
   lazy val getName = GetSwissName(cache.name)
 
-  private lazy val officialSchedule = wire[SwissOfficialSchedule]
-
   wire[SwissNotify]
 
   Bus.sub[lila.core.game.FinishGame]:
@@ -109,7 +107,11 @@ final class Env(
   LilaScheduler("Swiss.checkOngoingGames", _.Every(10.seconds), _.AtMost(15.seconds), _.Delay(20.seconds)):
     api.checkOngoingGames.logFailure(logger)
 
-  LilaScheduler("Swiss.generate", _.Every(3.hours), _.AtMost(15.seconds), _.Delay(15.minutes)):
-    officialSchedule.generate.logFailure(logger)
+  appConfig
+    .getOptional[String]("swiss.officialTeam")
+    .foreach: id =>
+      val officialSchedule = new SwissOfficialSchedule(mongo, cache, TeamId(id))
+      LilaScheduler("Swiss.generate", _.Every(3.hours), _.AtMost(15.seconds), _.Delay(15.minutes)):
+        officialSchedule.generate.logFailure(logger)
 
 final private class SwissMongo(val swiss: Coll, val player: Coll, val pairing: Coll, val ban: Coll)

@@ -169,6 +169,31 @@ object bits:
         case _ => emptyFrag
     )
 
+  // Compact upcoming tournament spotlight adapted from WandererXII/lishogi's homepageSpotlight.
+  def upcomingTournament(tour: lila.tournament.Tournament)(using ctx: Context) =
+    a(
+      href := routes.Tournament.show(tour.id),
+      cls := s"lobby__tour-spotlight tour-spotlight lobby__rail-card id_${tour.id}",
+      attr("data-nosnippet").empty
+    )(
+      iconTag(tour.spotlight.flatMap(_.iconFont).getOrElse(Icon.Trophy))(
+        cls := "lobby__tour-spotlight__icon"
+      ),
+      span(cls := "lobby__tour-spotlight__content")(
+        span(cls := "lobby__tour-spotlight__name")(tour.name()),
+        tour.spotlight
+          .map(_.headline)
+          .filter(_.nonEmpty)
+          .map(headline => span(cls := "lobby__tour-spotlight__headline")(headline)),
+        span(cls := "lobby__tour-spotlight__more")(
+          trans.site.nbPlayers.plural(tour.nbPlayers, tour.nbPlayers.localize),
+          " • ",
+          if tour.isStarted then timeRemaining(tour.finishesAt)
+          else momentFromNow(tour.startsAt)
+        )
+      )
+    )
+
   def showUnreadLichessMessage(using Context) =
     nopeInfo(
       cls := "unread-lichess-message",

@@ -522,6 +522,21 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
     if playerBoards.isEmpty then realtime
     else realtime.zip(count(_.clocklessInPlay(playerBoards))).map(_ + _)
 
+  def activeCorrespondenceGames(max: Int): Fu[List[Game]] =
+    coll
+      .find(Query.correspondenceInPlay)
+      .sort(Query.sortCreated)
+      .cursor[Game]()
+      .list(max)
+
+  def recentFinishedVariantGame(variant: lila.xiangqi.GameVariant, minPlies: Int): Fu[Option[Game]] =
+    coll
+      .find(Query.finishedMinPlies(minPlies) ++ Query.nativeVariant(variant))
+      .sort(Query.sortCreated)
+      .cursor[Game]()
+      .list(5)
+      .map(_.find(g => g.nativeVariant == variant && g.xiangqi.moves.size >= minPlies))
+
   def countSec(query: Query.type => Bdoc): Fu[Int] = coll.secondary.countSel(query(Query))
 
   private[game] def favoriteOpponents(

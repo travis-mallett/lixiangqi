@@ -12,7 +12,7 @@ import lila.common.Json.given
 import lila.core.perm.Granter
 import lila.core.team.LightTeam
 import lila.gathering.GatheringClock
-import lila.xiangqi.GameVariant
+import lila.xiangqi.{ GameVariant, Xiangqi, XiangqiRules }
 import lila.xiangqi.adjudication.Ruleset
 
 final class TournamentForm:
@@ -93,7 +93,10 @@ final class TournamentForm:
           )
           .verifying(
             "Can't change position after players have joined or play has started",
-            d => d.position.forall(p => tour.position.contains(p.opening)) || tour.canChangeGame
+            d =>
+              d.position.forall(p =>
+                tour.position.contains(TournamentPosition.stored(p))
+              ) || tour.canChangeGame
           )
           .verifying(
             "Can't change scoring rules after play has started",
@@ -134,7 +137,7 @@ final class TournamentForm:
         )
       ),
       "variant" -> optional(text.verifying(v => guessVariant(v).isDefined)),
-      "position" -> optional(lila.common.Form.fen.playableStrict),
+      "position" -> optional(TournamentPosition.field),
       "password" -> optional(cleanNonEmptyText),
       "conditions" -> TournamentCondition.form.all(leaderTeams),
       "teamBattleByTeam" -> optional(of[TeamId].verifying(id => leaderTeams.exists(_.id == id))),
@@ -167,6 +170,25 @@ final class TournamentForm:
         "Repetition rules do not apply to this variant",
         d => d.ruleset.forall(key => d.effectiveGameVariant(prev).selectableRulesets.exists(_.key == key))
       )
+
+private[tournament] object TournamentPosition:
+  private def isMini(fen: Fen.Full) =
+    Xiangqi.Fen.board(fen.value).exists(_.variant == GameVariant.MiniXiangqi)
+
+  // The native game loader needs all six fields, including the quiet-move and ply counters.
+  def stored(fen: Fen.Full): Fen.Standard =
+    if isMini(fen) then Fen.Standard(fen.value) else fen.opening
+
+  // Seven-file positions go through the same strict validation as the Mini editor.
+  // The outer form also checks the board against the selected tournament variant.
+  lazy val field = lila.common.Form.fen.mapping
+    .verifying(
+      "Invalid position",
+      fen =>
+        if isMini(fen) then XiangqiRules.validateEditorPosition(fen.value, GameVariant.MiniXiangqi).isRight
+        else Fen.read(fen).exists(_.playable(true))
+    )
+    .transform[Fen.Full](lila.common.Form.fen.truncateMoveNumber, identity)
 
 object TournamentForm:
 
@@ -264,7 +286,9 @@ private[tournament] case class TournamentSetup(
   def realVariant = variant.flatMap(TournamentForm.guessVariant) | chess.variant.Standard
 
   def realPosition: Option[Fen.Standard] =
-    position.ifTrue(realVariant.standard && realGameVariant.supportsCustomPosition).map(_.opening)
+    position
+      .ifTrue(realVariant.standard && realGameVariant.supportsCustomPosition)
+      .map(TournamentPosition.stored)
 
   def clockConfig = Clock.Config(LimitSeconds((clockTime * 60).toInt), clockIncrement)
 

@@ -4,8 +4,6 @@ export lila.core.lilaism.Lilaism.{ *, given }
 export lila.common.extensions.*
 export lila.gathering.Payouts
 
-val lichessTeamId = TeamId("lichess-swiss")
-
 private lazy val logger = lila.log("swiss")
 
 // FIDE TRF player IDs

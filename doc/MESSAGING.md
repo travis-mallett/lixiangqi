@@ -39,6 +39,27 @@ native authentication needs two-factor authentication and a fresh sign-in for th
 existing inbox moderation grant (`mobile:moderateGlobalChat`). Normal inbox
 credentials retain their existing scope.
 
+## System sender and security reminders
+
+System messages use the reserved `UserId.lichess` identity. Its stored ID remains
+stable because existing message threads, unread-message queries and installed
+clients reference it. `UserRepo.ensureSystemUser` provisions the missing account
+with an atomic insert-only upsert before `MsgApi.systemPost` sends anything. The
+new account has no password, email, external login or staff permissions. Existing
+account fields are never overwritten. Concurrent callers share initialization;
+failed initialization can be retried. The sender's light-user cache is invalidated
+before sending so a previously cached missing account does not hide its messages.
+
+Two-factor reminders are advisory. Their asynchronous lookup and delivery are
+independent of rendering team settings, coach settings, streamer settings and
+teacher dashboards. Failures are logged outside the reminder cache, so they do
+not become successful cached deliveries or prevent a later attempt. The existing
+successful-reminder cooldown remains in place. Team leadership does not require 2FA.
+
+Deploy the backend through the normal `push-local-live` release. Provisioning is
+automatic on the first system message; no manual database step or data migration
+is needed, and existing accounts and message history remain unchanged.
+
 ## Media, polls, contacts and links
 
 The browser lightbox centers the active photo or clip. Its header shows the sender and time alongside Forward, Download and Close. The arrow keys move through the album and adjacent loaded albums. Select a photo to zoom. The attachment menu uses Signal Desktop’s Inter text, Signal Symbols and menu geometry. [Lightbox](https://github.com/signalapp/Signal-Desktop/blob/848443afc3fcc74a0e127ba4f4d8554b95da856e/ts/components/Lightbox.dom.tsx) · [Attachment menu](https://github.com/signalapp/Signal-Desktop/blob/848443afc3fcc74a0e127ba4f4d8554b95da856e/ts/components/CompositionArea.dom.tsx)

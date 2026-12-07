@@ -260,6 +260,20 @@ final class TournamentRepo(val coll: Coll, playerCollName: CollName)(using Execu
   private[tournament] def scheduledNotHourlyCreated(ahead: Minutes): Fu[List[Tournament]] =
     coll.list[Tournament](startingSoonSelect(ahead) ++ scheduledButNotHourly ++ publicVariantSelect)
 
+  private[tournament] def nextUpcomingPublic: Fu[Option[Tournament]] =
+    coll
+      .find(
+        createdSelect ++ publicVariantSelect ++ $doc(
+          "password".$exists(false),
+          "teamBattle".$exists(false),
+          "startsAt".$gte(nowInstant)
+        )
+      )
+      .sort($sort.asc("startsAt"))
+      .cursor[Tournament](ReadPref.sec)
+      .list(10)
+      .map(_.find(t => !t.isPrivate && !t.isTeamRelated))
+
   private[tournament] def scheduledNotHourlyStillWorthEntering: Fu[List[Tournament]] =
     coll
       .list[Tournament](startedSelect ++ scheduledButNotHourly ++ publicVariantSelect)

@@ -155,11 +155,12 @@ final class SwissJson(
 
 object SwissJson:
 
-  private def swissJsonBase(swiss: Swiss) =
+  def swissJsonBase(swiss: Swiss) =
     Json
       .obj(
         "id" -> swiss.id,
         "createdBy" -> swiss.createdBy,
+        "teamId" -> swiss.teamId,
         "startsAt" -> isoDateTimeFormatter.print(swiss.startsAt),
         "name" -> swiss.name,
         "clock" -> swiss.clock,

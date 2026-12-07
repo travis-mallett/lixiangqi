@@ -202,15 +202,6 @@ final class SwissFormUi(helpers: Helpers)(
           form3.group(form("roundInterval"), trans.swiss.roundInterval(), half = true)(
             form3.select(_, SwissForm.roundIntervalChoices)
           )
-        ),
-        form3.split(
-          form3.checkboxGroup(
-            form("rated"),
-            trans.site.rated(),
-            help = trans.site.ratedFormHelp().some,
-            half = true
-          ),
-          form3.hidden(form("rated"), "false".some) // hack allow disabling rated
         )
       )
 

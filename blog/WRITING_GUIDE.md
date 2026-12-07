@@ -2,6 +2,27 @@
 
 These instructions apply to every future LiXiangQi blog post, including announcements, tutorials, historical articles, captions, introductions, and revisions to existing posts. Read this guide before drafting and review the complete article against it before saving or publishing.
 
+## Search discovery for official posts
+
+Read the [publishing checklist](AGENTS.md) before drafting and follow it through
+publication unless the user limits the task. It covers the three editions,
+public links, sitemaps, Google Search Console and follow-up.
+
+- Identify the question a reader would search for in each language. Check the
+  official archive, wiki, lessons and tools for an existing answer. Choose a
+  distinct contribution, such as an annotated game or a worked position.
+  Recommend an update if the same page already answers the question. Do not
+  change other published pages without authorization.
+- Give each edition a specific, natural title and an introduction that answers
+  the question or reports the news promptly. Use terms readers recognize,
+  including “xiangqi” and “Chinese chess” where helpful. Avoid keyword lists,
+  forced repetition and literal translations of English search phrases.
+- Explain the decisive move or idea in readable text alongside interactive
+  boards, images and video. Give informative images useful localized alt text.
+  Use descriptive headings and meaningful link text. Where relevant, link to
+  a related article in the same language and a playable lesson, puzzle theme
+  or tool. Verify the actual destination and use its clean canonical URL.
+
 ## Voice and editorial approach
 
 Use [Basic Kills.odt](Basic%20Kills.odt) as the author’s writing sample. Favor direct explanations, concrete board examples, and personal observations the author actually supplied. Keep technical detail when it helps readers understand the game. Do not invent anecdotes, manufacture enthusiasm, or replace the author’s voice with promotional copy.

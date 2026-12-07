@@ -66,6 +66,24 @@ class TournamentAuditTest extends munit.FunSuite:
     val handler = BSONHandlers.tourHandler
     assertEquals(handler.readDocument(handler.writeTry(restricted).get).get.conditions, restricted.conditions)
 
+  test("a Mini tournament accepts a playable seven-file opening and rejects illegal placements"):
+    val opening = "rcnkncr/p1ppp1p/7/7/P6/2PPP1P/RCNKNCR b - - 1 1"
+    val field = TournamentPosition.field
+    val position = field.bind(Map("" -> opening)).toOption.get
+    val changed = TournamentForm()
+      .fillFromTour(tour)
+      .copy(gameVariant = Some("minixiangqi"), position = Some(position))
+      .updateAll(tour)
+    val stored = BSONHandlers.tourHandler.readDocument(BSONHandlers.tourHandler.writeTry(changed).get).get
+    assertEquals(stored.gameVariant, GameVariant.MiniXiangqi)
+    assertEquals(stored.position.map(_.value), Some(opening))
+    val game = stored.gameVariant
+      .initialGame(stored.position.map(_.value), stored.ruleset)
+      .fold(fail(_), identity)
+    assertEquals(game.state.turn, Xiangqi.Side.Black)
+    assert(field.bind(Map("" -> "3k3/7/7/7/7/7/3K3 w - - 0 1")).isLeft)
+    assert(field.bind(Map("" -> opening.replace("RCNKNCR", "RCN1NCR"))).isLeft)
+
   test("changing native variant in a partial edit clears the old variant's custom position"):
     val original = tour.copy(position = Some(chess.format.Fen.Standard(Xiangqi.startFen)))
     val edit =

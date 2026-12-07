@@ -52,7 +52,7 @@ private final class SwissTrf(
       8 -> playerIds.getOrElse(p.userId, 0).toString,
       (15 + p.userId.value.size) -> p.userId.value,
       52 -> p.rating.toString,
-      84 -> f"${sheet.points.value}%1.1f"
+      84 -> String.format(java.util.Locale.ROOT, "%.1f", Float.box(sheet.points.value))
     ) ::: {
       swiss.allRounds.zip(sheet.outcomes).flatMap { (rn, outcome) =>
         val pairing = pairings.get(rn)

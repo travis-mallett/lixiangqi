@@ -15,7 +15,11 @@ final class MsgByLichess(
 ):
 
   object twoFactorReminder:
-    def apply(userId: UserId) = cache.get(userId)
+    def apply(userId: UserId): Unit = bestEffort(userId)
+    private lazy val bestEffort = TwoFactorReminder(
+      cache.get,
+      error => logger.warn("Could not send two-factor authentication reminder", error)
+    )
     private val cache = mongoCache[UserId, Boolean](1024, "security:2fa:reminder", 10.days, _.value):
       loader =>
         _.expireAfterWrite(3.hours)

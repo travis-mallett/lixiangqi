@@ -69,7 +69,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
         )
       )
 
-  def stream(id: GameId) = Open:
+  def stream(id: GameId) = OpenOrScoped(_.Mobile.Play):
     readLimit(ctx.ip, rateLimited):
       val stream = feature.streams(id, ctx.userId.filter(_ => getBool("player")))
       fuccess(streamLimit(ctx.userId.fold(s"ip:${ctx.ip}")(id => s"user:${id.value}"))(stream): source =>
@@ -314,7 +314,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
           case true => fuccess(Forbidden(jsonError("readModeratorMessage")))
           case false => action
 
-  def publicOffers = Open:
+  def publicOffers = OpenOrScoped(_.Mobile.Play):
     feature.challenges
       .publicOffers(ctx.userId)
       .flatMap: cs =>

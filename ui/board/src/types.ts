@@ -81,6 +81,7 @@ export type BoardInteraction =
   | { mode: 'display' }
   | {
       mode: 'play';
+      doubleClickPass?: boolean;
       participant?: Participant;
       destinations: ReadonlyMap<Location, readonly Location[]>;
       input: 'click' | 'drag' | 'both';

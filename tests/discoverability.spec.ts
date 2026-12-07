@@ -204,6 +204,95 @@ test('filtering community posts by language keeps a separate canonical and the s
   }
 });
 
+test('old community URLs drop only the redundant outer locale', async ({ request }) => {
+  const response = await request.get('/ar/mg/blog/community?filter=best&page=2', { maxRedirects: 0 });
+  expect(response.status()).toBe(301);
+  const destination = new URL(response.headers().location, response.url());
+  expect(destination.pathname).toBe('/mg/blog/community');
+  expect(Object.fromEntries(destination.searchParams)).toEqual({ filter: 'best', page: '2' });
+});
+
+test('official archives keep the explicit locale and use canonical article links', async ({ request }) => {
+  const feed = await request.get('/sitemap-blog.xml');
+  const xml = new JSDOM(await feed.text(), { contentType: 'application/xml' }).window;
+  const editions = new Map(
+    [...xml.document.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link')].map(
+      link => [link.getAttribute('href'), link.getAttribute('hreflang')] as const,
+    ),
+  );
+  xml.close();
+  for (const language of ['en', 'zh', 'vi']) {
+    const path = `/${language}/blog/official`;
+    const response = await request.get(path, { headers: { 'Accept-Language': 'de' }, maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    const { window } = new JSDOM(await response.text(), { url: response.url() });
+    const document = window.document;
+    expect(document.documentElement.lang.split('-')[0]).toBe(language);
+    expect(document.querySelector(`#topnav a[href="${path}"]`)).not.toBeNull();
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('a.ublog-post-card')) {
+      expect(link.pathname.split('/')[2]).toBe(link.pathname.split('/')[2].toLowerCase());
+      expect(link.search).toBe('');
+      expect(editions.get(link.href), link.href).toBe(link.lang);
+    }
+    const next = document.querySelector<HTMLAnchorElement>('a[rel="next"]');
+    if (next) {
+      expect(new URL(next.href).pathname).toBe(path);
+      const second = await request.get(next.href, { maxRedirects: 0 });
+      expect(second.status(), next.href).toBe(200);
+      const pageTwo = new JSDOM(await second.text()).window;
+      expect(pageTwo.document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(next.href);
+      expect(pageTwo.document.querySelector('a.ublog-post-card')).not.toBeNull();
+      pageTwo.close();
+    }
+    window.close();
+  }
+});
+
+test('negotiated mobile archives preserve their path across pages', async ({ request }) => {
+  const page = await request.get('/blog/official', {
+    headers: { 'Accept-Language': 'zh-CN', 'X-Mobile-Display': '1', 'X-Blog-Language': 'zh-Hans' },
+    maxRedirects: 0,
+  });
+  expect(page.status()).toBe(200);
+  const { window } = new JSDOM(await page.text(), { url: page.url() });
+  const next = window.document.querySelector<HTMLAnchorElement>('.pager a[rel="next"]');
+  if (next) expect(new URL(next.href).pathname).toBe('/blog/official');
+  window.close();
+});
+
+test('individual exercises keep their playable URL outside search', async ({ request }) => {
+  const id = process.env.DISCOVERABILITY_PUZZLE_ID;
+  test.skip(!id, 'Provide a known public puzzle ID in the preview');
+  for (const prefix of ['', '/zh']) {
+    const response = await request.get(`${prefix}/training/${id}`, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    const { window } = new JSDOM(await response.text());
+    expect(window.document.querySelector('meta[name="robots"]')?.getAttribute('content')).toContain(
+      'noindex',
+    );
+    expect(window.document.querySelector('link[hreflang], link[rel="canonical"]')).toBeNull();
+    window.close();
+  }
+});
+
+test('temporary and private tournaments stay out of search while public events remain eligible', async ({
+  request,
+}) => {
+  const fixtures = process.env.DISCOVERABILITY_TOURNAMENT_IDS;
+  test.skip(!fixtures, 'Provide empty scheduled, private, finished public and populated public event IDs');
+  const ids = fixtures!.split(',');
+  expect(ids).toHaveLength(4);
+  for (const [i, id] of ids.entries()) {
+    expect(id).toMatch(/^[a-zA-Z0-9]{8}$/);
+    const response = await request.get(`/tournament/${id}`, { maxRedirects: 0 });
+    expect(response.status(), id).toBe(200);
+    const { window } = new JSDOM(await response.text());
+    const robots = window.document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '';
+    expect(robots.includes('noindex'), id).toBe(i < 2);
+    window.close();
+  }
+});
+
 test('the official blog only links forward when the next page has a published post', async ({ request }) => {
   const page = await request.get('/blog/official');
   expect(page.status()).toBe(200);
@@ -316,6 +405,22 @@ test('sitemap lists successful canonical pages and keeps intentional exclusions 
   const urls = nodes.map(node => new URL(node.textContent));
   test.setTimeout(60_000 + urls.length * 2_000);
   expect(new Set(urls.map(url => url.href)).size).toBe(urls.length);
+  const origin = new URL(response.url()).origin;
+  const robots = await (await request.get('/robots.txt')).text();
+  const sections: string[] = [];
+  for (const key of ['core', 'learn', 'training', 'variants', 'blog']) {
+    const path = `/sitemap-${key}.xml`;
+    expect(robots).toContain(`Sitemap: ${origin}${path}`);
+    const feed = await request.get(path, { maxRedirects: 0 });
+    expect(feed.status(), path).toBe(200);
+    const { window } = new JSDOM(await feed.text(), { contentType: 'application/xml' });
+    const entries = [...window.document.querySelectorAll('url > loc')].map(node => node.textContent);
+    console.log(`${key}: ${entries.length} submitted URLs`);
+    sections.push(...entries);
+    window.close();
+  }
+  expect(sections.sort()).toEqual(urls.map(url => url.href).sort());
+  expect((await request.get('/sitemap-unknown.xml')).status()).toBe(404);
   const paths = urls.map(url => url.pathname);
   for (const path of [
     '/analysis',
@@ -327,6 +432,7 @@ test('sitemap lists successful canonical pages and keeps intentional exclusions 
     '/zh/training/themes',
     '/learn',
     '/tournament',
+    '/swiss',
     '/variants',
     '/zh/variant/jungle',
     '/study',
@@ -345,16 +451,22 @@ test('sitemap lists successful canonical pages and keeps intentional exclusions 
     '/streak',
     '/storm',
     '/racer',
-    '/swiss',
     '/simul',
   ])
     expect(paths).not.toContain(path);
   for (const [i, url] of urls.entries()) {
+    expect(url.origin).toBe(origin);
+    expect(url.hash).toBe('');
     const page = await request.get(url.href, { maxRedirects: 0 });
     expect(page.status(), url.href).toBe(200);
     expect(page.headers()['x-robots-tag'] ?? '', url.href).not.toMatch(/noindex|none/i);
     const window = new JSDOM(await page.text()).window;
     const document = window.document;
+    expect(document.querySelectorAll('link[rel="canonical"]'), url.href).toHaveLength(1);
+    // The editor app mounts inside main and places its static ToolIntro next to it.
+    expect(document.querySelector('#main-wrap')?.textContent?.trim().length, url.href).toBeGreaterThan(0);
+    for (const link of document.querySelectorAll('a[href*="/blog/community"]'))
+      expect(link.getAttribute('href'), url.href).not.toMatch(/^\/[a-z]{2,3}\/[a-z]{2,3}\//);
     const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
     expect(canonical, url.href).toBe(url.href);
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '').not.toContain(

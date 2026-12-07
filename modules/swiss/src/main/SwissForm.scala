@@ -1,7 +1,7 @@
 package lila.swiss
 
 import chess.Clock.{ Config as ClockConfig, IncrementSeconds, LimitSeconds }
-import chess.{ Speed, Rated }
+import chess.Speed
 import chess.format.Fen
 import chess.variant.Variant
 import play.api.data.*
@@ -26,11 +26,15 @@ final class SwissForm(using mode: play.api.Mode):
           .verifying("Invalid clock", _.estimateTotalSeconds > 0),
         "startsAt" -> optional(inTheFuture(ISOInstantOrTimestamp.mapping)),
         "variant" -> optional(typeIn(Set(chess.variant.Standard.key))),
-        "rated" -> optional(boolean.into[Rated]),
         "nbRounds" -> number(min = minRounds, max = 100),
         "description" -> optional(cleanNonEmptyText),
         "payouts" -> (if manager then optional(cleanNonEmptyText.into[Payouts]) else ignored(none)),
-        "position" -> optional(lila.common.Form.fen.playableStrict),
+        "position" -> optional(
+          lila.common.Form.fen.mapping.verifying(
+            "Invalid position",
+            fen => lila.xiangqi.XiangqiRules.validateStandardPosition(fen.value).isRight
+          )
+        ),
         "chatFor" -> optional(numberIn(chatForChoices._1F)),
         "roundInterval" -> optional(numberIn(roundIntervals)),
         "password" -> optional(cleanNonEmptyText),
@@ -53,7 +57,6 @@ final class SwissForm(using mode: play.api.Mode):
             )
         )
       )(SwissData.apply)(unapply)
-        .verifying("15s and 0+1 variant games cannot be rated", _.validRatedVariant)
     )
 
   def create(using Me) =
@@ -65,7 +68,6 @@ final class SwissForm(using mode: play.api.Mode):
           if mode.isProd then 60 * 10 else 20
         }),
         variant = Variant.default.key.some,
-        rated = Rated.Yes.some,
         nbRounds = 7,
         description = none,
         payouts = none,
@@ -80,13 +82,12 @@ final class SwissForm(using mode: play.api.Mode):
     )
 
   def edit(using Me)(s: Swiss) =
-    form(s.round.value).fill(
+    form(s.round.value.atLeast(3)).fill(
       SwissData(
         name = s.name.some,
         clock = s.clock,
         startsAt = s.startsAt.some,
         variant = s.variant.key.some,
-        rated = s.settings.rated.some,
         nbRounds = s.settings.nbRounds,
         description = s.settings.description,
         payouts = s.settings.payouts,
@@ -157,7 +158,7 @@ object SwissForm:
     Swiss.ChatFor.NONE -> "No chat",
     Swiss.ChatFor.LEADERS -> "Team leaders only",
     Swiss.ChatFor.MEMBERS -> "Team members only",
-    Swiss.ChatFor.ALL -> "All Lichess players"
+    Swiss.ChatFor.ALL -> "Everyone"
   )
 
   case class SwissData(
@@ -165,7 +166,6 @@ object SwissForm:
       clock: ClockConfig,
       startsAt: Option[Instant],
       variant: Option[Variant.LilaKey],
-      rated: Option[Rated],
       nbRounds: Int,
       description: Option[String],
       payouts: Option[Payouts],
@@ -185,9 +185,6 @@ object SwissForm:
         case Swiss.RoundInterval.auto => autoInterval(clock)
         case i => i.seconds
     def realPosition = position.ifTrue(realVariant.standard)
-
-    def isRated = rated.forall(_.yes)
-    def validRatedVariant = !isRated || lila.core.game.allowRated(realVariant, clock.some)
 
   def autoInterval(clock: ClockConfig) = {
     import Speed.*

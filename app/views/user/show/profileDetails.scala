@@ -39,6 +39,9 @@ object profileDetails:
           bio.map: value =>
             p(cls := List("bio" -> true, "muted" -> muted))(richText(value, nl2br = true)),
           div(cls := "stats")(
+            profile.tiantianRank.map(r => div(trans.site.tiantianRank(), ": ", strong(r))),
+            profile.xiangqiComRating.map(r => div(trans.site.xiangqiComRating(), ": ", strong(r))),
+            profile.shogiRank.map(r => div(trans.site.amateurShogiRank(), ": ", strong(r))),
             profile.officialRating.map: r =>
               div(r.name.toUpperCase, " rating: ", strong(r.rating)),
             div(cls := "location")(

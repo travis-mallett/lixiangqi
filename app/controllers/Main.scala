@@ -5,7 +5,8 @@ import play.api.mvc.*
 import lila.app.{ *, given }
 import lila.common.Json.given
 import lila.core.id.{ GameFullId, ImageId }
-import lila.web.{ StaticContent, WebForms }
+import lila.web.{ PublicSitemap, StaticContent, WebForms }
+import lila.web.PublicSitemap.Section
 import scalalib.model.Language
 
 final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
@@ -61,34 +62,41 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
   val robots = Anon:
     Ok:
       if publicCrawlingAllowed
-      then StaticContent.robotsTxt + s"\nSitemap: ${env.net.baseUrl.value}/sitemap.xml\n"
+      then
+        val origin = env.net.baseUrl.value
+        val maps = "/sitemap.xml" :: Section.values.toList.map(_.path)
+        StaticContent.robotsTxt + maps.map(path => s"Sitemap: $origin$path").mkString("\n", "\n", "\n")
       else "User-agent: *\nDisallow: /"
 
   val sitemap = Anon:
-    if publicCrawlingAllowed
-    then
-      for
-        posts <- env.ublog.api.sitemapEntries
-        angles <- env.puzzle.api.angles
-      yield
-        val themes = angles.themes
-          .flatMap(_.categories.flatMap(_.themes))
-          .filter(_.count > 0)
-          .map(_.theme)
-          .distinct
-          .flatMap: theme =>
-            lila.web.PublicSitemap.localized(
+    renderSitemap(Section.values.toList)
+
+  def sitemapSection(section: String) = Anon:
+    Section.values.find(_.fileName == section) match
+      case Some(found) => renderSitemap(List(found))
+      case None => fuccess(NotFound)
+
+  private def renderSitemap(sections: List[Section])(using RequestHeader): Fu[Result] =
+    if !publicCrawlingAllowed then fuccess(NotFound)
+    else
+      val posts = if sections.contains(Section.Blog) then env.ublog.api.sitemapEntries else fuccess(Nil)
+      val themes = if sections.contains(Section.Training) then
+        env.puzzle.api.angles.map: angles =>
+          angles.themes
+            .flatMap(_.categories.flatMap(_.themes))
+            .filter(_.count > 0)
+            .map(_.theme)
+            .distinct
+            .map: theme =>
               if theme == lila.puzzle.PuzzleTheme.mix then routes.Puzzle.home.url
               else routes.Puzzle.show(theme.key.value).url
-            )
-        Ok(
-          lila.common.Sitemap.render(
-            lila.web.PublicSitemap.core ++ themes ++ lila.web.PublicSitemap.blog(posts),
-            env.net.baseUrl.value
-          )
-        )
-          .as("application/xml")
-    else fuccess(NotFound)
+      else fuccess(Nil)
+      for
+        articles <- posts
+        training <- themes
+      yield
+        val entries = sections.flatMap(PublicSitemap.entries(_, training, articles))
+        Ok(lila.common.Sitemap.render(entries, env.net.baseUrl.value)).as("application/xml")
 
   // Use the same authority (including a configured port) as HttpFilter's canonical-host check.
   private def publicCrawlingAllowed(using req: RequestHeader): Boolean =

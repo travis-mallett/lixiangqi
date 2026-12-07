@@ -5,7 +5,7 @@ import chess.Clock.{ IncrementSeconds, LimitSeconds }
 import lila.db.dsl.{ *, given }
 import lila.gathering.Condition.NbRatedGame
 
-final private class SwissOfficialSchedule(mongo: SwissMongo, cache: SwissCache)(using
+final private class SwissOfficialSchedule(mongo: SwissMongo, cache: SwissCache, teamId: TeamId)(using
     Executor
 ):
   import SwissOfficialSchedule.*
@@ -50,14 +50,14 @@ final private class SwissOfficialSchedule(mongo: SwissMongo, cache: SwissCache)(
         val minute = (position % 2) * 30
         val startAt = dayStart.plusHours(hour).plusMinutes(minute)
         mongo.swiss
-          .exists($doc("teamId" -> lichessTeamId, "startsAt" -> startAt))
+          .exists($doc("teamId" -> teamId, "startsAt" -> startAt))
           .flatMap:
             if _ then fuFalse
             else mongo.swiss.insert.one(BsonHandlers.addFeaturable(makeSwiss(config, startAt))).inject(true)
       }
       .parallel
       .map { res =>
-        if res.exists(identity) then cache.featuredInTeam.invalidate(lichessTeamId)
+        if res.exists(identity) then cache.featuredInTeam.invalidate(teamId)
       }
 
   private def makeSwiss(config: Config, startAt: Instant) =
@@ -71,14 +71,14 @@ final private class SwissOfficialSchedule(mongo: SwissMongo, cache: SwissCache)(
       nbOngoing = 0,
       createdAt = nowInstant,
       createdBy = UserId.lichess,
-      teamId = lichessTeamId,
+      teamId = teamId,
       nextRoundAt = startAt.some,
       startsAt = startAt,
       finishedAt = none,
       winnerId = none,
       settings = Swiss.Settings(
         nbRounds = config.nbRounds,
-        rated = chess.Rated.Yes,
+        rated = chess.Rated.No,
         description = none,
         position = none,
         roundInterval = SwissForm.autoInterval(config.clock),

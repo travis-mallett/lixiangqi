@@ -7,17 +7,7 @@ import { capturedPieces } from 'lib/game/view/captures';
 import { licon } from 'lib/licon';
 import { MAX_INLINE_TITLE_LENGTH } from 'lib/notation';
 import type { TreePath } from 'lib/tree/types';
-import {
-  bind,
-  bindSubmit,
-  dataIcon,
-  hl,
-  onInsert,
-  snabDialog,
-  spinnerVdom,
-  type LooseVNodes,
-  type VNode,
-} from 'lib/view';
+import { bind, bindSubmit, dataIcon, hl, onInsert, snabDialog, type LooseVNodes, type VNode } from 'lib/view';
 import { VariantPicker } from 'lib/view/variantPicker';
 import { writeTextClipboard } from 'lib/xhr';
 
@@ -307,58 +297,63 @@ export function renderWorkspaceRightRail(ctx: ViewContext, onToggleDrawer: () =>
     ]);
   }
 
-  const workspaceBottom = [
-    renderControls(ctrl),
-    renderRightRailResizeHandle(),
-    hl(
-      'div.study__tools-bottom',
-      {
-        hook: {
-          insert(vnode) {
-            const bottom = vnode.elm as HTMLElement;
-            const rail = bottom.closest<HTMLElement>('.study__right-rail');
-            if (!rail) return;
-            let rafId = 0;
-            const scheduleSync = () => {
-              if (rafId) return;
-              rafId = requestAnimationFrame(() => {
-                rafId = 0;
-                syncCommentHeightToBoard(rail);
-              });
-            };
-            const main = rail.closest<HTMLElement>('main.analyse.is-workspace');
-            const board = main?.querySelector<HTMLElement>('.analyse__board cg-container, .analyse__board');
-            const tools = rail.querySelector<HTMLElement>('.analyse__tools');
-            const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleSync) : undefined;
-            if (ro) {
-              if (board) ro.observe(board);
-              if (tools) ro.observe(tools);
-            }
-            window.addEventListener('resize', scheduleSync);
-            commentAlignCleanups.set(bottom, () => {
-              if (rafId) cancelAnimationFrame(rafId);
-              ro?.disconnect();
-              window.removeEventListener('resize', scheduleSync);
-            });
-            scheduleSync();
+  const workspaceBottom = ctrl.study
+    ? [
+        renderControls(ctrl),
+        renderRightRailResizeHandle(),
+        hl(
+          'div.study__tools-bottom',
+          {
+            hook: {
+              insert(vnode) {
+                const bottom = vnode.elm as HTMLElement;
+                const rail = bottom.closest<HTMLElement>('.study__right-rail');
+                if (!rail) return;
+                let rafId = 0;
+                const scheduleSync = () => {
+                  if (rafId) return;
+                  rafId = requestAnimationFrame(() => {
+                    rafId = 0;
+                    syncCommentHeightToBoard(rail);
+                  });
+                };
+                const main = rail.closest<HTMLElement>('main.analyse.is-workspace');
+                const board = main?.querySelector<HTMLElement>(
+                  '.analyse__board cg-container, .analyse__board',
+                );
+                const tools = rail.querySelector<HTMLElement>('.analyse__tools');
+                const ro =
+                  typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleSync) : undefined;
+                if (ro) {
+                  if (board) ro.observe(board);
+                  if (tools) ro.observe(tools);
+                }
+                window.addEventListener('resize', scheduleSync);
+                commentAlignCleanups.set(bottom, () => {
+                  if (rafId) cancelAnimationFrame(rafId);
+                  ro?.disconnect();
+                  window.removeEventListener('resize', scheduleSync);
+                });
+                scheduleSync();
+              },
+              postpatch(_, vnode) {
+                const bottom = vnode.elm as HTMLElement;
+                const rail = bottom.closest<HTMLElement>('.study__right-rail');
+                if (rail) requestAnimationFrame(() => syncCommentHeightToBoard(rail));
+              },
+              destroy(vnode) {
+                const bottom = vnode.elm as HTMLElement | undefined;
+                if (bottom) {
+                  commentAlignCleanups.get(bottom)?.();
+                  commentAlignCleanups.delete(bottom);
+                }
+              },
+            },
           },
-          postpatch(_, vnode) {
-            const bottom = vnode.elm as HTMLElement;
-            const rail = bottom.closest<HTMLElement>('.study__right-rail');
-            if (rail) requestAnimationFrame(() => syncCommentHeightToBoard(rail));
-          },
-          destroy(vnode) {
-            const bottom = vnode.elm as HTMLElement | undefined;
-            if (bottom) {
-              commentAlignCleanups.get(bottom)?.();
-              commentAlignCleanups.delete(bottom);
-            }
-          },
-        },
-      },
-      [commentForm.viewRail(ctrl)],
-    ),
-  ];
+          [commentForm.viewRail(ctrl)],
+        ),
+      ]
+    : [renderControls(ctrl)];
 
   return hl('div#study-right-rail.study__right-rail', [
     renderRightRailWidthHandle(),
@@ -892,44 +887,13 @@ function renderStandaloneFenPgnCard(ctrl: AnalyseCtrl): VNode {
   ]);
 }
 
-function renderServerComputerAnalysisBanner(ctrl: AnalyseCtrl): VNode | undefined {
-  if (ctrl.synthetic || ctrl.ongoing || ctrl.hasFullComputerAnalysis()) return undefined;
-  if (ctrl.serverAnalysisInProgress) {
-    return hl('div.workspace-server-eval-bar', { attrs: { role: 'status', 'aria-live': 'polite' } }, [
-      spinnerVdom(),
-      hl('span', i18n.site.computerAnalysis),
-    ]);
-  }
-  if (!ctrl.opts.analysisRequestUrl) return undefined;
-  return hl('div.workspace-server-eval-bar', [
-    hl(
-      'button.button.button-empty.text',
-      {
-        attrs: {
-          type: 'button',
-          disabled: ctrl.serverAnalysisSubmitting,
-          ...dataIcon(licon.BarChart),
-        },
-        hook: bind('click', ctrl.requestServerAnalysis),
-      },
-      i18n.site.requestAComputerAnalysis,
-    ),
-  ]);
-}
-
 export function renderLocalWorkspaceUnderboard(ctrl: AnalyseCtrl): LooseVNodes {
   if (ctrl.practice) {
     return [hl('div.study__underboard-practice', [practiceView(ctrl)])];
   }
 
   const canContribute = ctrl.persistence.canContribute();
-  const hasServerOption =
-    !ctrl.synthetic &&
-    !ctrl.ongoing &&
-    !ctrl.hasFullComputerAnalysis() &&
-    (ctrl.serverAnalysisInProgress || Boolean(ctrl.opts.analysisRequestUrl));
-  const showAnalysis =
-    ctrl.isCevalAllowed() && (canContribute || ctrl.localAnalysis.available() || hasServerOption);
+  const showAnalysis = ctrl.isCevalAllowed() && (canContribute || ctrl.localAnalysis.available());
   if (!showAnalysis) return [];
 
   if (ctrl.underboardCollapsed()) {
@@ -939,11 +903,7 @@ export function renderLocalWorkspaceUnderboard(ctrl: AnalyseCtrl): LooseVNodes {
   return [
     renderUnderboardResizeHandle(() => ctrl.toggleUnderboard(true)),
     hl('div.study__underboard-analysis', [
-      hl('div.study__underboard-body', [
-        renderServerComputerAnalysisBanner(ctrl),
-        localAnalysisView(ctrl.localAnalysis),
-        trainingView(ctrl),
-      ]),
+      hl('div.study__underboard-body', [localAnalysisView(ctrl.localAnalysis), trainingView(ctrl)]),
     ]),
   ];
 }

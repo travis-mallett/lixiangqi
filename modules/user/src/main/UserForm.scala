@@ -31,6 +31,8 @@ final class UserForm:
 
   def usernameOf(user: User) = username(user).fill(user.username)
 
+  val tiantianRanks = lila.rating.XiangqiRank.catalog.levels.map(_.code.value)
+
   val profile: Form[Profile] = Form:
     mapping(
       "flag" -> optional(text.into[FlagCode].verifying(Flags.codeSet contains _)),
@@ -43,7 +45,10 @@ final class UserForm:
       "rcfRating" -> optional(number(min = 0, max = 3000)),
       "cfcRating" -> optional(number(min = 200, max = 3000)),
       "dsbRating" -> optional(number(min = 0, max = 3000)),
-      "links" -> optional(cleanFewSymbolsAndNonEmptyText(maxLength = 3000))
+      "links" -> optional(cleanFewSymbolsAndNonEmptyText(maxLength = 3000)),
+      "tiantianRank" -> optional(text.verifying(tiantianRanks.contains(_))),
+      "xiangqiComRating" -> optional(number(min = 0)),
+      "shogiRank" -> optional(text.verifying(Profile.shogiRanks.contains(_)))
     )(Profile.apply)(unapply)
 
   def profileOf(user: User) = profile.fill(user.profileOrDefault)

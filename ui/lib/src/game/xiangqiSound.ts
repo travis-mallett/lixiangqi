@@ -1,8 +1,8 @@
 import type { BoardView, BoardEffect } from '@lixiangqi/board';
 
-import { isXiangqiCapture } from 'lib/game';
-import { isBanqiBoardWin, isXiangqiMate, traditionalJungleWin } from 'lib/game/adjudication';
-import { nodeAtPath, parentPath, type RulesState, type XiangqiMoveTree } from 'lib/tree/native';
+import { isXiangqiCapture } from '../game';
+import { nodeAtPath, parentPath, type RulesState, type XiangqiMoveTree } from '../tree/native';
+import { isBanqiBoardWin, isXiangqiMate, traditionalJungleWin } from './adjudication';
 
 export interface XiangqiMoveSound {
   capture: boolean;

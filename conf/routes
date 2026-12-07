@@ -152,6 +152,7 @@ GET   /dasher                          controllers.Dasher.get
 GET   /blog                            controllers.Main.movedPermanently(to = "/blog/official")
 GET   /page/lixiangqi-blog              controllers.Main.movedPermanently(to = "/blog/official")
 GET   /blog/official                   controllers.Ublog.official(page: Int ?= 1)
+GET   /$lang<en|zh|vi>/blog/official   controllers.Ublog.officialLang(lang: Language, page: Int ?= 1)
 GET   /blog/topic                      controllers.Ublog.topics
 GET   /blog/topic/:topic               controllers.Ublog.topic(topic, filter: Option[BlogQualityFilter] ?= None, by: BlogsBy ?= BlogsBy.newest, page: Int ?= 1)
 GET   /blog/monthly                    controllers.Ublog.thisMonth(filter: Option[BlogQualityFilter] ?= None, by: BlogsBy ?= BlogsBy.newest, page: Int ?= 1)
@@ -164,6 +165,7 @@ GET   /api/blog/carousel               controllers.Ublog.apiCarousel
 GET   /blog/friends                    controllers.Ublog.friends(page: Int ?= 1)
 GET   /blog/liked                      controllers.Ublog.liked(page: Int ?= 1)
 GET   /blog/search                     controllers.Ublog.search(text ?= "", by: BlogsBy ?= BlogsBy.score, page: Int ?= 1)
+GET   /$outer<[a-z]{2,3}>/$inner<[a-z]{2,3}>/blog/community controllers.Ublog.communityDuplicate(outer: Language, inner: Language, filter: Option[BlogQualityFilter] ?= None, page: Int ?= 1)
 GET   /blog/community                  controllers.Ublog.communityAll(filter: Option[BlogQualityFilter] ?= None, page: Int ?= 1)
 GET   /$lang<\w\w\w?>/blog/community   controllers.Ublog.communityLang(lang: Language, filter: Option[BlogQualityFilter] ?= None, page: Int ?= 1)
 GET   /blog/community.atom             controllers.Ublog.communityAtom(lang: Language ?= Language("all"))
@@ -846,6 +848,9 @@ GET   /api/game/:id                    controllers.Api.game(id: GameId)
 GET   /api/game/:id/chat               controllers.Api.gameChat(id: GameId)
 GET   /api/room/:id/chat               controllers.Api.roomChat(id: RoomId)
 GET   /api/tournament                  controllers.Api.currentTournaments
+GET   /api/mobile/swiss                controllers.Swiss.mobileIndex
+GET   /api/mobile/swiss/form           controllers.Swiss.mobileForm(id: Option[SwissId])
+GET   /api/mobile/swiss/$id<\w{8}>     controllers.Swiss.mobileShow(id: SwissId)
 GET   /api/mobile/tournaments          controllers.Tournament.mobileIndex(view: String ?= "home", page: Int ?= 1, freq: String ?= "unique", user: Option[UserStr])
 GET   /api/mobile/tournament/form       controllers.Tournament.mobileForm(id: Option[TourId])
 POST  /api/mobile/tournament/$id<\w{8}> controllers.Tournament.mobileUpdate(id: TourId)
@@ -1111,6 +1116,7 @@ GET   /apple-touch-icon.png            controllers.Main.rootIcon(file="apple-tou
 GET   /manifest.json                   controllers.Main.manifest
 GET   /robots.txt                      controllers.Main.robots
 GET   /sitemap.xml                     controllers.Main.sitemap
+GET   /$section<sitemap-[a-z]+\.xml>   controllers.Main.sitemapSection(section: String)
 
 GET   /mobile                          controllers.Main.mobile
 GET   /$lang<\w\w\w?>/mobile           controllers.Main.mobileLang(lang: Language)

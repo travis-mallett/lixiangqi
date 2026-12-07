@@ -124,6 +124,12 @@ final class GameRepo(val coll: Coll)(using Executor):
       .sort($sort.desc("movedAt"))
       .cursor[GamePreview](ReadPref.sec)
       .list(8)
+  def recentFinishedMinPlies(minPlies: Int): Fu[Option[KingdomGame]] =
+    coll
+      .find($doc("finished" -> true, s"events.${(minPlies - 1).max(0)}" -> $doc("$exists" -> true)))
+      .sort($sort.desc("movedAt"))
+      .cursor[KingdomGame](ReadPref.sec)
+      .headOption
 
   def expired(now: Long): Fu[List[KingdomGame]] =
     coll

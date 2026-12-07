@@ -26,6 +26,8 @@ final class Preload(
     gameCached: lila.game.Cached,
     threeKingdomsCached: lila.threeKingdoms.Cached,
     roundProxy: lila.round.GameProxyRepo,
+    getLastUpdates: lila.feed.Feed.GetLastUpdates,
+    tournamentFeaturing: lila.tournament.TournamentFeaturing,
     unreadCount: lila.msg.MsgUnreadCount,
     notifyApi: lila.notify.NotifyApi
 )(using Executor):
@@ -46,17 +48,20 @@ final class Preload(
         "gamesPlayedAllTime" -> (gameStats.gamesPlayedAllTime + threeStats.gamesPlayedAllTime)
       )
     )
-    featured <- tv.getGame(lila.tv.Tv.Channel.Xiangqi).mon(lila.mon.lobby.segment("tvBestGame"))
+    featured <- homepageTvGame(lila.tv.Tv.Channel.Xiangqi, lila.xiangqi.GameVariant.Xiangqi)
+      .mon(lila.mon.lobby.segment("tvBestGame"))
     variantTv <- randomVariantTv
     variantTvGame <- variantTv match
       case lila.xiangqi.GameVariant.ThreeKingdoms =>
-        fuccess(threeKingdomsTv.game.map(VariantTvGame.ThreeKingdoms.apply))
+        threeKingdomsTv.homepageGame(Preload.MinHomepageTvPlies).map(_.map(VariantTvGame.ThreeKingdoms.apply))
       case _ =>
         lila.tv.Tv.Channel.byKey
           .get(variantTv.key)
-          .flatTraverse(tv.getGame)
+          .flatTraverse(homepageTvGame(_, variantTv))
           .map(_.map(VariantTvGame.Standard.apply))
     blogPosts <- ublogApi.myCarousel
+    upcomingTournament <- tournamentFeaturing.homepage.nextUpcoming
+      .mon(lila.mon.lobby.segment("upcomingTournament"))
     playban <- ctx.userId.so(playbanApi.currentBan).mon(lila.mon.lobby.segment("playban"))
     lichessMsg <- ctx.userId.ifTrue(nbNotifications > 0).so(unreadCount.hasLichessMsg)
     leaderboard <- userCached.top10Ranks.get({}).mon(lila.mon.lobby.segment("leaderboard"))
@@ -77,6 +82,8 @@ final class Preload(
     variantTv,
     variantTvGame,
     blogPosts,
+    upcomingTournament,
+    getLastUpdates(),
     playban,
     currentGame,
     leaderboard,
@@ -84,6 +91,26 @@ final class Preload(
     personal,
     hasUnreadLichessMessage = lichessMsg
   )
+
+  private def homepageTvGame(
+      channel: lila.tv.Tv.Channel,
+      variant: lila.xiangqi.GameVariant
+  ): Fu[Option[Game]] =
+    tv.getRecentGames(channel)
+      .flatMap: recent =>
+        val eligibleLive =
+          recent.find(g =>
+            g.isBeingPlayed && channel.isFresh(g) && g.xiangqi.moves.size >= Preload.MinHomepageTvPlies
+          )
+        eligibleLive match
+          case some @ Some(_) => fuccess(some)
+          case None =>
+            val eligibleRecent =
+              recent.find(g => g.finished && g.xiangqi.moves.size >= Preload.MinHomepageTvPlies)
+            gameRepo
+              .recentFinishedVariantGame(variant, Preload.MinHomepageTvPlies)
+              .map: finished =>
+                List(eligibleRecent, finished).flatten.maxByOption(_.movedAt)
 
   private def randomVariantTv: Fu[lila.xiangqi.GameVariant] =
     val variants = lila.tv.Tv.Channel.homepageVariants
@@ -109,6 +136,8 @@ final class Preload(
 
 object Preload:
 
+  val MinHomepageTvPlies = lila.tv.Tv.MinHomepagePlies
+
   enum VariantTvGame:
     case Standard(game: Game)
     case ThreeKingdoms(game: lila.threeKingdoms.KingdomGame)
@@ -119,6 +148,8 @@ object Preload:
       variantTv: lila.xiangqi.GameVariant,
       variantTvGame: Option[VariantTvGame],
       blogPosts: List[lila.ublog.UblogPost.PreviewPost],
+      upcomingTournament: Option[lila.tournament.Tournament],
+      lastUpdates: List[lila.feed.Feed.Update],
       playban: Option[TempBan],
       currentGame: Option[Preload.CurrentGame],
       leaderboard: List[LightRank],

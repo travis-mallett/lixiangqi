@@ -134,7 +134,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
   private lazy val flagPairs = flagApi.all.map: c =>
     c.code -> c.name
 
-  def profile(u: User, form: Form[?])(using ctx: Context) =
+  def profile(u: User, form: Form[?], ranks: Vector[String])(using ctx: Context) =
     AccountPage(s"${u.username} - ${trans.site.editProfile.txt()}", "editProfile"):
       div(cls := "box box-pad")(
         h1(cls := "box__top")(trans.site.editProfile()),
@@ -169,6 +169,26 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
           form3.split(
             form3.group(form("realName"), trans.site.realName(), half = true)(form3.input(_))
           ),
+          h2(cls := "profile-rating-heading")(trans.site.selfReportedXiangqiRatings()),
+          form3.split(
+            div(cls := "form-group form-third none", id := "tiantian-category-group")(
+              label(cls := "form-label", `for` := "tiantian-category")(trans.site.tiantianCategory()),
+              select(id := "tiantian-category", cls := "form-control")(
+                st.option(value := "")(""),
+                ranks.map(_.take(1)).distinct.map(c => st.option(value := c)(c))
+              )
+            ),
+            form3.group(form("tiantianRank"), trans.site.tiantianRank(), klass = "form-third"): f =>
+              form3.select(f, ranks.map(code => code -> code), default = "".some),
+            form3.group(form("xiangqiComRating"), trans.site.xiangqiComRating(), klass = "form-third"): f =>
+              form3.input(f, typ = "number")
+          ),
+          h2(cls := "profile-rating-heading")(trans.site.shogiRatings()),
+          form3.split(
+            form3.group(form("shogiRank"), trans.site.amateurShogiRank(), half = true): f =>
+              form3.select(f, lila.core.user.Profile.shogiRanks.map(rank => rank -> rank), default = "".some)
+          ),
+          h2(cls := "profile-rating-heading")(trans.site.otherChessRatings()),
           form3.split(
             List("fide", "uscf", "ecf", "rcf", "cfc", "dsb").map: rn =>
               form3.group(

@@ -29,6 +29,9 @@ final private class SwissDirector(
         else
           val swiss = from.startRound
           for
+            xiangqiGame <- XiangqiRules
+              .initialGame(swiss.settings.position.map(_.value))
+              .fold(fufail, fuccess)
             players <- SwissPlayer.fields { f =>
               mongo.player.list[SwissPlayer]($doc(f.swissId -> swiss.id))
             }
@@ -65,19 +68,14 @@ final private class SwissDirector(
                 .void
             }
             _ <- mongo.pairing.insert.many(pairings).void
-            xiangqiGame <-
-              XiangqiRules.initialGame(swiss.settings.position.map(_.value)).fold(fufail, fuccess)
             games = pairings.map(makeGame(swiss, players.mapBy(_.userId), xiangqiGame))
             _ <- games.sequentiallyVoid: game =>
               for _ <- gameRepo.insertDenormalized(game) yield onStart.exec(game.id)
           yield swiss.some
       }
-      .recover { case PairingSystem.BBPairingException(msg, input) =>
-        if msg.contains("The number of rounds is larger than the reported number of rounds.") then none
-        else
-          logger.warn(s"BBPairing ${from.id} $msg")
-          logger.info(s"BBPairing ${from.id} $input")
-          from.some
+      .recover { case PairingSystem.BBPairingException(msg, _) =>
+        logger.warn(s"BBPairing ${from.id} $msg")
+        from.some
       }
       .monSuccess(lila.mon.swiss.startRound)
 

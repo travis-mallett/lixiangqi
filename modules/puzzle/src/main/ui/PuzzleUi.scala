@@ -87,7 +87,10 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
               s"Lixiangqi tactic trainer: $findMove. Played by $plays players."
         )
       )
-      .hrefLangs(langPath)
+      // Individual exercises share the training UI and are reachable from their theme.
+      // Keep the stable theme destinations in search instead of each random position.
+      .flag(_.noRobots, !landing && !isStreak)
+      .hrefLangs(langPath.filter(_ => landing || isStreak))
       .flag(_.zoom)
       .flag(_.zen)
       .flag(_.crossSiteIsolation):

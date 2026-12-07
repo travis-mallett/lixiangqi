@@ -2021,7 +2021,11 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
 
     &.study-left-collapsed {
       grid-template-columns:
-        0 0 var(---analysis-gauge-width, 0) var(---col3-uniboard-width) $analyse-block-gap
+        minmax(0, var(--study-right-width, #{$study-right-default-width}))
+        minmax(0, $analyse-block-gap)
+        var(---analysis-gauge-width, 0)
+        var(---col3-uniboard-width)
+        $analyse-block-gap
         var(--study-right-width, #{$study-right-default-width});
 
       .analyse__side {
@@ -2351,27 +2355,6 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
       border-radius: $box-radius-size;
     }
   }
-
-  .workspace-server-eval-bar {
-    flex: 0 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.45rem;
-    padding: 0.2rem 0.5rem 0;
-    font-size: 0.78rem;
-    color: $c-font-dim;
-
-    .spinner {
-      width: 1rem;
-      height: 1rem;
-    }
-
-    .button {
-      padding: 0.22rem 0.55rem;
-      font-size: 0.76rem;
-    }
-  }
 }
 
 /* Study pop-up modals (PGN Tags, Share/Export, Glyphs, Inline Title) */
@@ -2412,41 +2395,5 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
     align-items: center;
     gap: 0.5rem;
     margin-inline-start: auto;
-  }
-}
-
-@include mq-is-col1 {
-  html:has(main.is-standalone),
-  body:has(main.is-standalone) {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
-  #main-wrap:has(main.is-standalone) {
-    height: calc(100dvh - #{$site-header-outer-height});
-    margin-bottom: 0;
-    padding-bottom: 0;
-    min-height: 0;
-  }
-
-  .analyse.is-standalone {
-    height: 100%;
-    min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: 'board' 'panels';
-
-    .workspace-panels {
-      grid-area: panels;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      overflow: auto;
-      overscroll-behavior: contain;
-      gap: $block-gap;
-
-      > * {
-        flex: none;
-      }
-    }
   }
 }

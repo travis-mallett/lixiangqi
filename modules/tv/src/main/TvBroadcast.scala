@@ -105,7 +105,11 @@ final private class TvBroadcast(
         Json.obj(
           "html" -> html.toString,
           "color" -> game.naturalOrientation.name,
-          "id" -> game.id
+          "id" -> game.id,
+          "plies" -> game.xiangqi.moves.size,
+          "live" -> (game.isBeingPlayed && channel.isFresh(game)),
+          "finished" -> game.finished,
+          "minHomepagePlies" -> Tv.MinHomepagePlies
         )
       )
       clients.foreach: client =>
@@ -149,6 +153,7 @@ final private class TvBroadcast(
             player ++ Json.obj("seconds" -> game.clock.map(_.remainingTime(color).roundSeconds))
         featured = f.copy(fen = fen, data = f.data ++ Json.obj("players" -> players, "lm" -> move.value)).some
       }
+      if game.xiangqi.moves.size == Tv.MinHomepagePlies then renderGame(game)
 
     case _: BroadcastGame | _: MoveGameEvent | _: FinishGame => ()
 
