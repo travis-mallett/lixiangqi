@@ -4,6 +4,7 @@ import java.time.LocalDate
 
 import ScalatagsTemplate.{ *, given }
 import lila.core.config.RouteUrl
+import lila.core.i18n.{ I18nKey as trans, Translate }
 
 final class AtomUi(routeUrl: RouteUrl):
 
@@ -33,9 +34,9 @@ final class AtomUi(routeUrl: RouteUrl):
   def atomDate(date: LocalDate): String =
     java.time.format.DateTimeFormatter.ISO_DATE.withZone(utcZone).print(date)
 
-  def atomLink(url: Call) = a(
+  def atomLink(url: Call)(using Translate) = a(
     cls := "atom",
-    st.title := "Atom RSS feed",
+    st.title := trans.web.uiAtomRSSFeed.txt(),
     href := url,
     dataIcon := Icon.RssFeed
   )

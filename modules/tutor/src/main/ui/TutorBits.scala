@@ -50,7 +50,7 @@ final class TutorBits(helpers: Helpers):
       span(cls := "tutor-badge__rating")(trans.site.rating(), " ", strong(rating.fold("?")(_.toString)))
     )
 
-  val seeMore = a(cls := "tutor-card__more")("Click to see more...")
+  def seeMore(using Translate) = a(cls := "tutor-card__more")(trans.web.tutorClickToSeeMore.txt())
 
   def percentNumber[A](v: A)(using number: TutorNumber[A]) = f"${number.double(v)}%1.1f"
   def percentFrag[A](v: A)(using TutorNumber[A]) = frag(strong(percentNumber(v)), "%")
@@ -63,7 +63,7 @@ final class TutorBits(helpers: Helpers):
   def menuBase(report: Option[TutorPerfReport])(using
       config: TutorConfig
   )(using Context): Frag = frag(
-    a(href := routes.Tutor.user(config.user))("Tutor"),
+    a(href := routes.Tutor.user(config.user))(trans.web.tutorTutor.txt()),
     a(href := config.url.root, cls := report.isEmpty.option("active"))(dateRange(config)(showDateShort))
   )
 

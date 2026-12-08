@@ -37,9 +37,6 @@ Na primer, predvideno trajanje igre 5 + 3 je 5 × 60 + 40 × 3 = 420 sekund.</st
   <string name="durationFormula">(začetni čas ure) + 40 × (prirastek ure)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Katere različice lahko igram na Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess podpira standardni šah in %1$s.</string>
-  <string name="eightVariants">6 šahovskih različic</string>
   <string name="whatIsACPL">Kakšna je povprečna izguba stotine kmeta (ACPL)?</string>
   <string name="acplExplanation">Stotina kmeta je merska enota, ki se v šahu uporablja kot prikaz prednosti. Stotina kmeta je enak 1/100 kmeta. Torej 100 stotin kmeta = 1 kmet. Te vrednote nimajo formalne vloge v igri, so pa uporabne za igrače in so bistvene za računalniški šah za ocenjevanje položajev.
 

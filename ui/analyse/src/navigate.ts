@@ -1,6 +1,6 @@
 import { mainlineChild } from 'lib/tree/ops';
 import { path as treePath } from 'lib/tree/tree';
-import type { TreeNode } from 'lib/tree/types';
+import { previousBranch, nextBranch } from 'lib/treeView/branchNavigation';
 
 import type AnalyseCtrl from './ctrl';
 
@@ -21,35 +21,26 @@ export default class Navigate {
   first = (): void => this.ctrl.userJump(treePath.root);
 
   previousBranch = (): void => {
-    let path = treePath.init(this.ctrl.path),
-      parent = this.ctrl.tree.nodeAtPath(path);
-    while (path.length && parent && this.ctrl.visibleChildren(parent).length < 2) {
-      path = treePath.init(path);
-      parent = this.ctrl.tree.nodeAtPath(path);
-    }
-    this.ctrl.userJumpIfCan(path);
+    const ctrl = this.ctrl;
+    ctrl.userJumpIfCan(
+      previousBranch(
+        ctrl.node,
+        path => ctrl.tree.parentNode(path),
+        n => ctrl.visibleChildren(n),
+      ).path,
+    );
   };
 
   nextBranch = (): void => {
-    let child = this.ctrl.visibleChildren()[this.ctrl.fork.selectedIndex];
-    let path = this.ctrl.path;
-    while (child && child.children.length < 2) {
-      path = treePath.append(path, child.id);
-      child = child.children[0];
-    }
-    if (child) this.ctrl.userJumpIfCan(treePath.append(path, child.id));
-    else if (this.ctrl.tree.pathIsMainline(this.ctrl.path)) this.last();
-    else this.exitVariation();
-  };
-
-  private readonly exitVariation = (): void => {
-    if (this.ctrl.onMainline) return;
-    let found,
-      path = treePath.root;
-    this.ctrl.nodeList.slice(1, -1).forEach((n: TreeNode) => {
-      path = treePath.append(path, n.id);
-      if (n.children[1]) found = path;
-    });
-    if (found) this.ctrl.userJump(found);
+    const ctrl = this.ctrl;
+    const main = ctrl.tree.pathIsMainline(ctrl.path);
+    const target = nextBranch(
+      ctrl.node,
+      ctrl.visibleChildren()[ctrl.fork.selectedIndex],
+      path => ctrl.tree.parentNode(path),
+      main,
+      () => ctrl.mainline[ctrl.mainline.length - 1],
+    );
+    if (target) ctrl.userJumpIfCan(target.path);
   };
 }

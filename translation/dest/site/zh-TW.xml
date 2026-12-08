@@ -372,7 +372,6 @@
   <string name="viewTournament">觀看錦標賽</string>
   <string name="backToTournament">返回錦標賽主頁</string>
   <string name="noDrawBeforeSwissLimit">在積分循環制錦標賽中，在下三十步棋前無法和局。</string>
-  <string name="thematic">特殊開局</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">完成至少 %s 場排位賽</item>
   </plurals>

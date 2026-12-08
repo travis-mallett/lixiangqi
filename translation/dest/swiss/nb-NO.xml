@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="swiss">Sveitser</string>
   <string name="swissTournaments">Sveitserturneringer</string>
@@ -127,4 +127,6 @@ Det nærmeste man kommer en alle-mot-alle-turnering på nett, er å spille en sv
   <string name="byes">Fripoeng</string>
   <string name="absences">Fravær</string>
   <string name="tieBreak">Kvalitet</string>
+<string name="predefinedUsersHelp">Skriv inn ett brukernavn per linje. Bare disse spillerne får delta.
+La feltet stå tomt for å tillate alle kvalifiserte spillere.</string>
 </resources>

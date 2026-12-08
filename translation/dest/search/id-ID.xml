@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="search">Cari</string>
   <string name="advancedSearch">Pencarian lanjutan</string>
@@ -33,4 +33,19 @@
     <item quantity="other">%s permainan ditemukan</item>
   </plurals>
   <string name="ratingExplanation">Rating rata rata kedua pemain</string>
+  <string name="sourceArena">Arena</string>
+  <string name="invalidDateRange">Tanggal dan waktu mulai harus sebelum tanggal dan waktu berakhir.</string>
+  <string name="all">Semua</string>
+  <string name="sourceFriend">Teman</string>
+  <string name="sourceAi">AI</string>
+  <string name="sourcePosition">Posisi</string>
+  <string name="sourceSimul">Simultan</string>
+  <string name="sourcePool">Pool</string>
+  <string name="sourceSwiss">Swiss</string>
+  <string name="computerLevel">tingkat %s</string>
+  <string name="resultClockFlag">Kalah waktu</string>
+  <string name="resultVariantEnd">Akhir varian</string>
+  <string name="resultInsufficientMaterialClaim">Klaim materi tidak cukup</string>
+  <string name="resultMate">Mat</string>
+  <string name="resultResign">Menyerah</string>
 </resources>

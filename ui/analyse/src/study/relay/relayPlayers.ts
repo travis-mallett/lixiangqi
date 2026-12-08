@@ -351,7 +351,7 @@ export const renderPlayers = (
                     {
                       class: { pinned },
                       attrs: {
-                        title: 'Pin player',
+                        title: i18n.broadcast.broadcastPinPlayer,
                       },
                       on: {
                         click() {

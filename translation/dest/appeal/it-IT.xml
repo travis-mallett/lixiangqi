@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="cleanAllGood">Il tuo account non è stato segnalato o limitato. Sei a posto!</string>
   <string name="engineMarked">Il tuo account è stato segnalato per aver ricevuto assistenza esterna durante il gioco.</string>
@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">linee guida di comunicazione</string>
   <string name="blogRules">regole del blog</string>
   <string name="fairPlay">Fair Play</string>
+  <string name="temporarilyRestrictedFromPlaying">Il tuo account è temporaneamente sospeso dal gioco.</string>
 </resources>

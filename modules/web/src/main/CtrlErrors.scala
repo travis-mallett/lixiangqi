@@ -1,10 +1,10 @@
 package lila.web
 
-import play.api.data.Form
+import play.api.data.{ Form, FormError }
 import play.api.libs.json.{ JsArray, JsObject, JsString, Json, Reads, Writes }
 import play.api.mvc.*
 
-import lila.core.i18n.{ I18nKey, Translate }
+import lila.core.i18n.{ I18nKey, Translate, Translator }
 
 trait CtrlErrors extends ControllerHelpers:
 
@@ -25,6 +25,29 @@ trait CtrlErrors extends ControllerHelpers:
   def forbiddenJson(msg: String = "You can't do that"): Result = Forbidden(jsonError(msg)).as(JSON)
   def forbiddenText(msg: String = "You can't do that"): Result = Results.Forbidden(msg)
 
+  private def isLocalizedValidationMessage(message: String): Boolean = message.startsWith("validation:")
+
+  protected def rawFormMessage(error: FormError)(using Translator): String =
+    formMessage(error, error.message)(using summon[Translator].toDefault)
+
+  protected def rawFormMessages(error: FormError)(using Translator): Seq[String] =
+    error.messages.map(message => formMessage(error, message)(using summon[Translator].toDefault))
+
+  protected def rawFormError(error: FormError)(using Translator): FormError =
+    localizedFormError(error)(using summon[Translator].toDefault)
+
+  protected def localizedFormDetails(form: Form[?])(using Translate): String =
+    form.copy(errors = form.errors.map(localizedFormError)).toString
+
+  private def localizedFormError(error: FormError)(using Translate): FormError =
+    if isLocalizedValidationMessage(error.message)
+    then error.copy(messages = error.messages.map(formMessage(error, _)), args = Nil)
+    else error
+
+  private def formMessage(error: FormError, message: String)(using Translate): String =
+    if isLocalizedValidationMessage(message) then I18nKey(message).txt(error.args*)
+    else message
+
   private val jsonGlobalErrorRenamer: Reads[JsObject] =
     import play.api.libs.json.*
     __.json
@@ -41,7 +64,10 @@ trait CtrlErrors extends ControllerHelpers:
         .mapValues: errors =>
           JsArray:
             errors.map: e =>
-              JsString(I18nKey(e.message).txt(e.args*))
+              JsString(
+                if isLocalizedValidationMessage(e.message) then rawFormMessage(e)(using t.translator)
+                else I18nKey(e.message).txt(e.args*)
+              )
         .toMap
     json.validate(using jsonGlobalErrorRenamer).getOrElse(json)
 

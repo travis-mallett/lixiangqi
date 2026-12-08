@@ -32,7 +32,11 @@ final class AdminUi(helpers: Helpers, bits: TeamUi):
             )(
               errMsg(addLeaderForm),
               div(cls := "team-add-leader__input")(
-                st.input(name := "name", attrData("team-id") := t.id, placeholder := "Add a new leader"),
+                st.input(
+                  name := "name",
+                  attrData("team-id") := t.id,
+                  placeholder := trans.web.teamAddANewLeader.txt()
+                ),
                 form3.submit("Add")
               )
             ),
@@ -69,7 +73,7 @@ final class AdminUi(helpers: Helpers, bits: TeamUi):
                       )
                 )
               ,
-              p(cls := "form-help box__pad")("To remove a leader, remove all permissions."),
+              p(cls := "form-help box__pad")(trans.web.teamToRemoveALeaderRemoveAllPermissions.txt()),
               form3.actions(cls := "box__pad")(
                 a(href := routes.Team.show(t.id))(trans.site.cancel()),
                 form3.submit(trans.site.save())
@@ -102,7 +106,7 @@ final class AdminUi(helpers: Helpers, bits: TeamUi):
                 form3
                   .group(
                     blocklistForm("names"),
-                    frag("List of usernames who cannot join the team. One per line.")
+                    frag(trans.web.teamListOfUsernamesWhoCannotJoinThe.txt())
                   )(
                     form3.textarea(_)(rows := 4)
                   ),

@@ -3,20 +3,12 @@
   <string name="activity">الأنشطة</string>
   <string name="hostedALiveStream">بدأ بث مباشر</string>
   <plurals name="supportedNbMonths">
-    <item quantity="zero">دعم ليتشيس لمدة %1$s شهر ك%2$s</item>
-    <item quantity="one">دعم lichess.org لمدة %1$s شهر ك%2$s</item>
-    <item quantity="two">دعم lichess.org لمدة %1$s أشهر ك%2$s</item>
-    <item quantity="few">دعم lichess.org لمدة %1$s اشهر ك%2$s</item>
-    <item quantity="many">دعم lichess.org لمدة %1$s اشهر ك%2$s</item>
-    <item quantity="other">دعم lichess.org لمدة %1$s أشهر ك %2$s</item>
-  </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="zero">لقد تدربت على %1$s موقف تكتيكي من %2$s</item>
-    <item quantity="one">لقد تدربت على %1$s موقف تكتيكي من %2$s</item>
-    <item quantity="two">لقد تدربت على %1$s موقفين تكتيكيين من %2$s</item>
-    <item quantity="few">لقد تدربت على %1$s مواقف تكتيكية من %2$s</item>
-    <item quantity="many">لقد تدربت على %1$s موقفا تكتيكيا من %2$s</item>
-    <item quantity="other">لقد تدربت على %1$s موقفا تكتيكيا من %2$s</item>
+    <item quantity="zero">دعم LiXiangQi بصفته %2$s لمدّة %1$s شهر</item>
+    <item quantity="one">دعم LiXiangQi بصفته %2$s لشهر واحد (%1$s)</item>
+    <item quantity="two">دعم LiXiangQi بصفته %2$s لشهرين (%1$s)</item>
+    <item quantity="few">دعم LiXiangQi بصفته %2$s لمدّة %1$s أشهر</item>
+    <item quantity="many">دعم LiXiangQi بصفته %2$s لمدّة %1$s شهرًا</item>
+    <item quantity="other">دعم LiXiangQi بصفته %2$s لمدّة %1$s شهر</item>
   </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="zero">تم حل %s لغز تكتيكي</item>
@@ -139,7 +131,7 @@
     <item quantity="other">تنافس في %s بطولة سويسرية</item>
   </plurals>
   <string name="rankedInSwissTournament">حائز على تصنيف #%1$s في %2$s</string>
-  <string name="signedUp">إنشيء حساب ليتشيس جديد</string>
+  <string name="signedUp">انضمّ إلى LiXiangQi</string>
   <plurals name="joinedNbTeams">
     <item quantity="zero">إنضم ل %s فريق</item>
     <item quantity="one">إنضم ل %s فريق</item>

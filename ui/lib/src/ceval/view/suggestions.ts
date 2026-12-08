@@ -234,7 +234,7 @@ export class AnalysisSuggestions {
     this.elements.moreLines.hidden =
       isMobileAnalysisLayout() || !useCloud || cloudMoves.length <= configuredRowCount;
     this.elements.moreLines.setAttribute('aria-expanded', String(this.expanded));
-    const moreLabel = this.expanded ? 'Show fewer cloud moves' : 'Show more cloud moves';
+    const moreLabel = this.expanded ? i18n.site.showFewerCloudMoves : i18n.site.showMoreCloudMoves;
     this.elements.moreLines.dataset.icon = this.expanded ? licon.UpTriangle : licon.DownTriangle;
     this.elements.moreLines.title = moreLabel;
     this.elements.moreLines.setAttribute('aria-label', moreLabel);
@@ -248,7 +248,7 @@ export class AnalysisSuggestions {
 
     const wrapToggle = document.createElement('span');
     wrapToggle.className = 'pv-wrap-toggle';
-    wrapToggle.setAttribute('aria-label', 'Toggle line wrapping');
+    wrapToggle.setAttribute('aria-label', i18n.site.toggleAnalysisLineWrapping);
     for (const eventName of ['touchstart', 'mousedown'] as const)
       wrapToggle.addEventListener(eventName, event => {
         event.stopPropagation();

@@ -6,10 +6,6 @@
     <item quantity="one">Личес-қа %1$s ай %2$s ретінде қолдау көрсетті</item>
     <item quantity="other">Личес-қа %1$s ай %2$s ретінде қолдау көрсетті</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">%2$s-да %1$s күйді меңгерді</item>
-    <item quantity="other">%2$s-да %1$s күйді меңгерді</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s тактикалық жұмбақ шешті</item>
     <item quantity="other">%s тактикалық жұмбақ шешті</item>

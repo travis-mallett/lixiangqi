@@ -65,7 +65,7 @@ final class EmailConfirmMailer(
               htmlBody = emailMessage(
                 pDesc(trans.emailConfirm_intro()),
                 pDesc(trans.emailConfirm_click()),
-                potentialAction(metaName("Activate account"), Mailer.html.url(url)),
+                potentialAction(metaName(trans.emailConfirm_action.txt()), Mailer.html.url(url)),
                 small(trans.emailConfirm_justIgnore()),
                 serviceNote
               ).some
@@ -119,7 +119,9 @@ final class EmailConfirmByUserSend(
     )(Data.apply)(unapply)
 
   enum Result:
-    case invalid, notFound, rateLimit, milliMismatch, alreadyConfirmed, emailInUse
+    case invalid, notFound, rateLimit, milliMismatch
+    case alreadyConfirmed(user: User)
+    case emailInUse(user: User)
     case confirm(user: User, email: EmailAddress) extends Result
 
   def process(data: Data)(using Me): Fu[Option[(User, EmailAddress)]] =
@@ -128,6 +130,8 @@ final class EmailConfirmByUserSend(
         logger.info(s"emailConfirmByUser $res $data")
         val resKey = res match
           case Result.confirm(_, _) => "success"
+          case Result.alreadyConfirmed(_) => "alreadyConfirmed"
+          case Result.emailInUse(_) => "emailInUse"
           case r => r.toString
         lila.mon.user.register
           .modConfirmEmail(by = "worker", result = resKey)
@@ -139,10 +143,12 @@ final class EmailConfirmByUserSend(
             _ <- mailer.welcomeEmail(user, email)
             _ <- mailer.welcomePM(user)
           yield Some(user -> email)
-        case Result.emailInUse =>
+        case Result.emailInUse(user) =>
+          given Lang = user.realLang | lila.core.i18n.defaultLang
           for _ <- mailer.emailAlreadyInUse(data.sender)
           yield none
-        case Result.alreadyConfirmed =>
+        case Result.alreadyConfirmed(user) =>
+          given Lang = user.realLang | lila.core.i18n.defaultLang
           for _ <- mailer.alreadyConfirmed(data.sender)
           yield none
         case _ => fuccess(none) // don't send an email
@@ -156,10 +162,10 @@ final class EmailConfirmByUserSend(
             rateLimitPerUser(user.id, fuccess(Result.rateLimit)):
               rateLimitPerEmail(d.sender, fuccess(Result.rateLimit)):
                 if EmailConfirm.creationMillis(user) != millis then fuccess(Result.milliMismatch)
-                else if user.everLoggedIn then fuccess(Result.alreadyConfirmed)
+                else if user.everLoggedIn then fuccess(Result.alreadyConfirmed(user))
                 else
                   for ok <- emailValidator.uniqueAsync(d.sender, user.some)
-                  yield if ok then Result.confirm(user, d.sender) else Result.emailInUse
+                  yield if ok then Result.confirm(user, d.sender) else Result.emailInUse(user)
 
   private lazy val rateLimitPerUser = RateLimit[UserId](
     credits = 4,

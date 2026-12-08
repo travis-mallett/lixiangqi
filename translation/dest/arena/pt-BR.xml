@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="arena">Arena</string>
   <string name="arenaTournaments">Torneios de arena</string>
@@ -83,4 +83,8 @@ Por exemplo, estar classificado como 3° de um torneio de 100 jogadores = 3%. Es
   <string name="onlyTitledHelp">Exigir um título oficial para entrar no torneio</string>
   <string name="tournamentPairingsAreNowClosed">Os pareamentos do torneio fecharam.</string>
   <string name="berserkRate">Taxa Berserk</string>
+  <string name="rankAverageHelp">Sua classificação média indica sua posição típica de chegada em relação ao total de participantes de cada torneio.
+Esta medida representa sua colocação em torneios, não seu rating geral.
+
+Por exemplo, uma média de 3% significa que você costuma terminar entre os 3% melhores (como em 30º lugar entre 1.000 participantes).</string>
 </resources>

@@ -362,7 +362,6 @@
   </plurals>
   <string name="viewTournament">ടൂര്‍ണമെന്‍റ് കാണുക</string>
   <string name="backToTournament">ടൂര്‍ണമെന്‍റിലേക്ക് തിരികെ പോവുക</string>
-  <string name="thematic">തീമാറ്റിക്</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s റേറ്റിംഗുള്ള ഗെയിം</item>
     <item quantity="other">≥ %s റേറ്റിംഗുള്ള ഗെയിമുകൾ</item>

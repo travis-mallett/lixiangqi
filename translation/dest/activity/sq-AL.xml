@@ -6,10 +6,6 @@
     <item quantity="one">Mbështeti lichess.org për %1$s muaj si %2$s</item>
     <item quantity="other">Mbështeti lichess.org për %1$s muaj si %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">U praktikua pozicioni %1$s në %2$s</item>
-    <item quantity="other">Ushtroi %1$s pozicione në %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Zgjidhet enigma taktike %s</item>
     <item quantity="other">Zgjidhi %s ushtrime taktike</item>

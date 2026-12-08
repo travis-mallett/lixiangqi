@@ -19,13 +19,13 @@ final private[report] class ReportForm(lightUserAsync: LightUser.Getter)(using d
   def create(using me: MyId) = Form:
     mapping(
       "username" -> lila.common.Form.username.historicalField
-        .verifying("Unknown username", { blockingFetchUser(_).isDefined })
+        .verifying("validation:unknownUsername", { blockingFetchUser(_).isDefined })
         .verifying(
-          "You cannot report yourself",
+          "validation:youCannotReportYourself",
           u => !me.is(u.id)
         )
         .verifying(
-          "Don't report Lichess. Use lixiangqi.com/contact instead.",
+          "validation:reportSiteAccount",
           u => !UserId.isOfficial(u)
         ),
       "reason" -> text.verifying("error.required", Reason.keys contains _),
@@ -40,7 +40,7 @@ final private[report] class ReportForm(lightUserAsync: LightUser.Getter)(using d
       )
     }(_.values.some)
       .verifying(cheatLinkConstraint)
-      .verifying(s"Maximum report length is 3000 characters", _.text.length <= 3000)
+      .verifying("validation:maxReportLength", _.text.length <= 3000)
 
   val flag = Form:
     mapping(

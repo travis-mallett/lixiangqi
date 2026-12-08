@@ -94,7 +94,7 @@ final class PostUi(helpers: Helpers, bits: ForumBits):
                         cls := "forum-post__button mod-relocate button button-empty",
                         href := routes.ForumPost.relocate(post.id),
                         dataIcon := Icon.Forward,
-                        title := "Relocate"
+                        title := trans.web.forumRelocate.txt()
                       )
                     ,
                     if canModCateg || topic.isUblogAuthor(me) then
@@ -130,7 +130,7 @@ final class PostUi(helpers: Helpers, bits: ForumBits):
           div(cls := "forum-post__blocked")(
             postFrag,
             button(cls := "button button-empty", tpe := "button")(
-              "Show blocked message"
+              trans.web.forumShowBlockedMessage.txt()
             )
           )
         else postFrag,
@@ -238,7 +238,7 @@ final class PostUi(helpers: Helpers, bits: ForumBits):
                         ),
                         info
                       )
-                    else td(colspan := "2")("[You can't access this team forum post]")
+                    else td(colspan := "2")(trans.web.forumYouCantAccessThisTeamForumPost.txt())
                   )
                 ,
                 pagerNextTable(pager, n => routes.ForumPost.search(text, n).url)

@@ -106,7 +106,7 @@ export function bindAnalysisInterfaceControls(options: Options): void {
     const url = new URL(location.href);
     url.searchParams.set('fen', options.currentFen());
     void navigator.clipboard.writeText(url.toString());
-    options.saveStatus.textContent = 'Position link copied';
+    options.saveStatus.textContent = i18n.site.analysisPositionLinkCopied;
     close();
   });
 

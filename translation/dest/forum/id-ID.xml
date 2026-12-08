@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="sections">Bagian</string>
+  <string name="introduction">Pilih bagian untuk melihat topik atau memulai diskusi.</string>
+  <string name="newTopic">Topik baru</string>
+  <string name="chooseSection">Pilih bagian untuk topikmu</string>
+  <string name="viewTopics">Lihat topik</string>
+  <string name="latestDiscussion">Diskusi terbaru</string>
+  <string name="noDiscussions">Belum ada diskusi</string>
+  <string name="firstTopic">Mulai topik pertama di bagian ini.</string>
+  <string name="teamBoards">Bagian timmu</string>
+  <string name="moderatorBoards">Forum moderator</string>
+  <string name="privateDiscussions">Diskusi pribadi</string>
+  <string name="moderatorBoardsDescription">Diskusi blog dan laporan diagnostik dipisahkan dari bagian komunitas.</string>
+  <string name="topic">Topik</string>
+  <string name="blogDiscussions">Diskusi Blog Komunitas</string>
+  <string name="blogDiscussionsDescription">Diskusikan tulisan blog komunitas.</string>
+  <string name="diagnostics">Diagnostik</string>
+  <string name="diagnosticsDescription">Laporan diagnostikmu</string>
+  <string name="xiangqiDiscussion">Diskusi Xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Diskusikan strategi, berita, dan acara Xiangqi.</string>
+  <string name="gameAnalysis">Analisis Permainan</string>
+  <string name="gameAnalysisDescription">Bagikan permainan dan analisis posisi bersama komunitas.</string>
+  <string name="feedback">Masukan LiXiangQi</string>
+  <string name="feedbackDescription">Laporkan masalah dan sarankan perbaikan untuk LiXiangQi.</string>
+  <string name="offTopic">Di Luar Topik</string>
+  <string name="offTopicDescription">Diskusi komunitas di luar Xiangqi.</string>
+  <string name="diagnosticPrivacy">Hanya kamu dan moderator LiXiangQi yang dapat melihat forum ini.</string>
+</resources>

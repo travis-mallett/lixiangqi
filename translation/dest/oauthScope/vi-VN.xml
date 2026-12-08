@@ -49,4 +49,5 @@
   <string name="forExample">Ví dụ như: %s</string>
   <string name="ticksTheScopes">đánh dấu vào phạm vi %1$s và %2$s, đồng thời đặt mô tả khóa.</string>
   <string name="givingPrefilledUrls">Việc cung cấp các URL điền sẵn này cho người dùng của bạn sẽ giúp họ có được phạm vi mã thông báo phù hợp.</string>
+  <string name="puzzlePublish">Đăng nội dung câu đố</string>
 </resources>

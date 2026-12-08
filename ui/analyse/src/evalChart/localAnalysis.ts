@@ -521,7 +521,7 @@ function renderPopulatedGraph(ctrl: LocalAnalysis): VNode {
     h('div.study__eval-toolbar', [
       h(
         'div.study__eval-segmented',
-        { attrs: { role: 'radiogroup', 'aria-label': 'Evaluation graph view' } },
+        { attrs: { role: 'radiogroup', 'aria-label': i18n.site.analysisEvaluationGraphView } },
         [
           h(
             'button.study__eval-seg-btn',

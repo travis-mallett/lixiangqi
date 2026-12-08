@@ -41,8 +41,9 @@ export function pieceJumpingHandler(selectSound: () => void, errorSound: () => v
       const promotionPiece = ev.key.toLowerCase();
       const promotionChoice = isAntichess ? /^[kqnrb]$/ : /^[qnrb]$/;
       if (!promotionPiece.match(promotionChoice)) {
-        const msg = 'Invalid promotion piece. q for queen, n for knight, r for rook, b for bishop';
-        $boardLive.text(msg + (isAntichess ? ', k for king' : ''));
+        $boardLive.text(
+          isAntichess ? i18n.nvui.nvuiInvalidAntichessPromotionPiece : i18n.nvui.nvuiInvalidPromotionPiece,
+        );
         return;
       }
       $moveBox.val($moveBox.val() + promotionPiece);
@@ -113,12 +114,12 @@ export function selectionHandler(getOpponentColor: () => Color, isTouchDevice = 
         $evBtn.attr('piece') === '-' ||
         $evBtn.attr('piece') === '+'
       ) {
-        $boardLive.text(keyText(ev.target as HTMLElement) + ' not selectable');
+        $boardLive.text(i18n.nvui.nvuiSquareNotSelectable(keyText(ev.target as HTMLElement)));
       } else {
         $moveBox.val(pos);
         clear('selection');
         $evBtn.addClass('selected');
-        $evBtn.text($evBtn.attr('text') + ' selected');
+        $evBtn.text(i18n.nvui.nvuiSquareSelected(String($evBtn.attr('text'))));
       }
     } else {
       const input = $moveBox.val();
@@ -130,17 +131,16 @@ export function selectionHandler(getOpponentColor: () => Color, isTouchDevice = 
         if (rank === promotionRank && file && $firstPiece.attr('piece')?.toLowerCase() === 'p') {
           $evBtn.attr('promotion', 'true');
           if (!isTouchDevice) {
-            const msg = 'Promote to: q for queen, n for knight, r for rook, b for bishop';
-            $boardLive.text(msg + (isAntichess ? ', k for king' : ''));
+            $boardLive.text(isAntichess ? i18n.nvui.nvuiAntichessPromotion : i18n.nvui.nvuiPromotion);
           } else {
             const promotions: { role: string; text: string }[] = [
-              { role: 'q', text: 'promote to queen' },
-              { role: 'n', text: 'promote to knight' },
-              { role: 'r', text: 'promote to rook' },
-              { role: 'b', text: 'promote to bishop' },
+              { role: 'q', text: i18n.nvui.nvuiPromoteQueen },
+              { role: 'n', text: i18n.nvui.nvuiPromoteKnight },
+              { role: 'r', text: i18n.nvui.nvuiPromoteRook },
+              { role: 'b', text: i18n.nvui.nvuiPromoteBishop },
             ];
-            if (isAntichess) promotions.push({ role: 'k', text: 'promote to king' });
-            promotions.push({ role: 'x', text: 'cancel' });
+            if (isAntichess) promotions.push({ role: 'k', text: i18n.nvui.nvuiPromoteKing });
+            promotions.push({ role: 'x', text: i18n.site.dialogCancelLowercase });
             promotions.forEach(({ role, text }, index) => {
               const rank = promotionRank === '8' ? 8 - index : 1 + index;
               const piecePromotionEl = $(squareSelector(rank.toString(), file));
@@ -161,7 +161,7 @@ export function selectionHandler(getOpponentColor: () => Color, isTouchDevice = 
             if (promoteTo === 'x') {
               clear('promotion');
               $moveBox.val('');
-              $boardLive.text('promotion cancelled');
+              $boardLive.text(i18n.nvui.nvuiPromotionCancelled);
             } else {
               $moveBox.val($moveBox.val() + promoteTo);
               clear('all');

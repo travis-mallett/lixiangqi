@@ -8,4 +8,37 @@
   <string name="crunchingData">Teraz przetwarzamy dane tylko dla ciebie!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Może poprosić ich o zmianę %s?</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">ustawienia dostępności statystyk</string>
+  <string name="insightCrunchingData">Teraz przetwarzamy dane tylko dla ciebie!</string>
+  <string name="xiangqiInsights">Statystyki xiangqi</string>
+  <string name="insightsHeading">Statystyki</string>
+  <string name="insightPresets">Gotowe zestawy</string>
+  <string name="insightFilters">Filtry</string>
+  <string name="clearAllFilters">Wyczyść wszystkie filtry</string>
+  <string name="insightsUnavailable">Statystyki są niedostępne.</string>
+  <string name="tryAgainLater">Spróbuj ponownie później.</string>
+  <string name="gamesUsedForInsight">Niektóre partie użyte do wygenerowania tych statystyk</string>
+  <string name="newGamesToLearnFrom">Pojawiły się nowe partie do analizy!</string>
+  <string name="updateInsights">Odśwież statystyki</string>
+  <string name="tryOutTutor">Wypróbuj tutora</string>
+  <string name="compareToYourPeers">Porównaj się z innymi!</string>
+  <string name="insightDefinitions">Definicje</string>
+  <string name="insightCountsSelected">Wybrano %1$s z %2$s</string>
+  <string name="insightPresetRatingGain">Czy zyskuję więcej punktów rankingu przeciwko słabszym czy silniejszym przeciwnikom?</string>
+  <string name="insightPresetMoveSpeed">Jak szybko poruszam każdą bierką w partiach bullet i blitz?</string>
+  <string name="insightPresetSideAccuracy">Jak dokładnie gram czerwonymi i czarnymi?</string>
+  <string name="insightPresetPunishBlunders">Jak często wykorzystuję błędy przeciwnika w poszczególnych fazach partii?</string>
+  <string name="insightPresetMaterialImbalance">Jak nierównowaga materialna wpływa na moje wyniki?</string>
+  <string name="insightPresetTimePressure">Jak dokładne są moje ruchy pod presją czasu?</string>
+  <string name="insightPresetOpponentRating">Jaki jest średni ranking moich przeciwników w poszczególnych wariantach?</string>
+  <string name="insightPresetOpeningAccuracy">Jak dobrze poruszam każdą bierką w debiucie?</string>
+  <string name="insightPresetAcplByDate">ACPL według daty</string>
+  <string name="insightPresetBlursByDate">Nieprecyzyjne ruchy według daty</string>
+  <string name="insightPresetAcplByBlur">ACPL według nieprecyzyjnych ruchów</string>
+  <string name="insightPresetBlursByResult">Nieprecyzyjne ruchy według wyniku</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL według zmienności czasu</string>
+  <string name="insightPresetBlurByTimeVariance">Nieprecyzyjne ruchy według zmienności czasu</string>
+  <string name="insightPresetTimeVarianceByDate">Zmienność czasu według daty</string>
+  <string name="insightSelectAll">Zaznacz wszystko</string>
+  <string name="insightAllSelected">Zaznaczono wszystko</string>
+  <string name="insightNoMatchesFound">Nie znaleziono wyników</string>
 </resources>

@@ -232,7 +232,7 @@ export function view(ctrl: StudyCtrl): VNode {
             return false;
           }),
         },
-        [hl('button.button.button-red.button-thin', 'Enter as admin')],
+        [hl('button.button.button-red.button-thin', i18n.site.studyEnterAsAdmin)],
       ),
   ]);
 }

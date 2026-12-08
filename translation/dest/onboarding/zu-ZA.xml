@@ -1,2 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="logInAsUsername">Ngena njengo-%s</string>
+  <string name="welcome">Siyakwamukela!</string>
+  <string name="welcomeToLichess">Siyakwamukela ku-LiXiangQi!</string>
+  <string name="thisIsYourProfilePage">Leli yikhasi lephrofayela yakho.</string>
+  <string name="enabledKidModeSuggestion">Ingabe le akhawunti izosetshenziswa ingane? Kungakuhle uvule i-%s.</string>
+  <string name="whatNowSuggestions">Yini elandelayo? Nakhu ongakuzama:</string>
+  <string name="learnChessRules">Funda imithetho ye-xiangqi.</string>
+  <string name="improveWithChessTacticsPuzzles">Thuthukisa ikhono lakho ngamaphazili amaqhinga e-xiangqi.</string>
+  <string name="playTheArtificialIntelligence">Dlala nekhompyutha.</string>
+  <string name="playOpponentsFromAroundTheWorld">Dlala nabantu abavela emhlabeni wonke.</string>
+  <string name="followYourFriendsOnLichess">Landela abangani bakho ku-LiXiangQi.</string>
+  <string name="playInTournaments">Dlala emiqhudelwaneni.</string>
+  <string name="learnFromXAndY">Funda ku-%1$s naku-%2$s.</string>
+  <string name="configureLichess">Lungisa i-LiXiangQi ngendlela oyithandayo.</string>
+  <string name="exploreTheSiteAndHaveFun">Hlola isayithi, uzijabulise :)</string>
+</resources>

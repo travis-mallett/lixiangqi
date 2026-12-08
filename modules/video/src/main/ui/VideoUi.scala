@@ -27,12 +27,12 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
   private def adminTools(using Context) = Granter
     .opt(_.ManageVideos)
     .option:
-      st.nav(cls := "video-admin-tools", aria.label := "Video library administration")(
+      st.nav(cls := "video-admin-tools", aria.label := trans.web.videoVideoLibraryAdministration.txt())(
         a(cls := "button button-green text", dataIcon := Icon.PlusButton, href := routes.VideoAdmin.form)(
-          "Add video"
+          trans.web.videoAddVideo.txt()
         ),
-        a(cls := "button button-empty", href := routes.VideoAdmin.index())("Manage videos"),
-        a(cls := "button button-empty", href := routes.VideoAdmin.reorder)("Reorder"),
+        a(cls := "button button-empty", href := routes.VideoAdmin.index())(trans.web.videoManageVideos.txt()),
+        a(cls := "button button-empty", href := routes.VideoAdmin.reorder)(trans.web.videoReorder.txt()),
         a(cls := "button button-empty", href := routes.VideoAdmin.tags)(trv.manageTags())
       )
 
@@ -61,7 +61,7 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
             div(cls := "video-status-banner")(
               strong(video.status.label),
               " — visible only to video editors. ",
-              a(href := routes.VideoAdmin.edit(video.id))("Edit video")
+              a(href := routes.VideoAdmin.edit(video.id))(trans.web.videoEditVideo.txt())
             )
           ,
           h1(cls := "box__pad")(

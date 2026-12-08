@@ -43,7 +43,7 @@
   <string name="forceResignation">Бергьенлъи лъазабизе</string>
   <string name="forceDraw">Ращад ккей лъазабизе</string>
   <string name="talkInChat">Чаталда адаб гьабе!</string>
-  <string name="theFirstPersonToComeOnThisUrlWillPlayWithYou">Гьаб бухьеналдасан тӀоцеве вачӀарав мунгун хӀазе вуго. </string>
+  <string name="theFirstPersonToComeOnThisUrlWillPlayWithYou">Гьаб бухьеналдасан тӀоцеве вачӀарав мунгун хӀазе вуго.</string>
   <string name="whiteResigned">ХъахӀал къун чӀана</string>
   <string name="blackResigned">ЧӀегӀерал къун чӀана</string>
   <string name="whiteLeftTheGame">ХъахӀаз хӀай рехун тана</string>
@@ -106,7 +106,7 @@
   <string name="lossOr50MovesByPriorMistake">Къей яги цебесеб гъалатӀалъ 50 хъурщи</string>
   <string name="unknownDueToRounding">Бергьенлъиялъе/къеялъе гарантия кьезе бегьула цохӀо ахирисеб нухалъ чӀвараб яги пешка хъурщараб мехалдаса лъикӀаллъун рихьизарурал хъурщиял гьарун рукӀани, DTZ-ялъул къиматал Syzygy базаялда гургинлъизе рес букӀиналъ.</string>
   <string name="allSet">ХӀадур буго!</string>
-  <string name="importPgn">PNG жаниб лъезе</string>
+  <string name="importPgn">PGN жаниб лъезе</string>
   <string name="delete">Хвезабизе</string>
   <string name="deleteThisImportedGame">Гьаб жаниб лъураб хӀай хвезабилищ?</string>
   <string name="replayMode">Такраралъул къагӀида</string>
@@ -366,7 +366,6 @@
   <string name="viewTournament">Турниралде балагьизе</string>
   <string name="backToTournament">Турниралде вуссине</string>
   <string name="noDrawBeforeSwissLimit">Швейцар турниралда 30 хъурщи гьабизегӀан дуда ращадккей гьабизе кӀоларо.</string>
-  <string name="thematic">Тематикияб</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s рейтингияб хӀай</item>
     <item quantity="other">≥ %s рейтингияб хӀай</item>
@@ -407,11 +406,11 @@
   <string name="gameAsGIF">GIF-лъун цӀунизе</string>
   <string name="pasteTheFenStringHere">FEN текст гьаниб лъе</string>
   <string name="pasteThePgnStringHere">PGN текст гьаниб лъе</string>
-  <string name="orUploadPgnFile">Яги гьанибе PNG файл рещтӀинабе</string>
+  <string name="orUploadPgnFile">Яги гьанибе PGN файл рещтӀинабе</string>
   <string name="continueFromHere">Гьаниса хӀазе</string>
   <string name="toStudy">ЦӀех-рех</string>
   <string name="importGame">ХӀай жаниб лъезе</string>
-  <string name="importGameExplanation">Балагьизе бегьулеб такрарги, компутералъул анализги, хӀаялъул чатги, гӀаммаб бухьенги щвезе, хӀаялъул PNG лъе.</string>
+  <string name="importGameExplanation">Балагьизе бегьулеб такрарги, компутералъул анализги, хӀаялъул чатги, гӀаммаб бухьенги щвезе, хӀаялъул PGN лъе.</string>
   <plurals name="nbImportedGames">
     <item quantity="one">%s жаниб лъураб хӀай</item>
     <item quantity="other">%s жаниб лъураб хӀай</item>

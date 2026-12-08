@@ -397,7 +397,6 @@
   <string name="viewTournament">Turnirni koʻrish</string>
   <string name="backToTournament">Turnirga qaytish</string>
   <string name="noDrawBeforeSwissLimit">Shveysarcha tizimdagi turnirlarda 30 ta yurish amalga oshirilmaguncha durangga kelishib boʻlmaydi.</string>
-  <string name="thematic">Tematik</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s ta reytingli oʻyin</item>
     <item quantity="other">≥ %s ta reytingli oʻyin</item>
@@ -1026,8 +1025,7 @@ Oʻyinlarni boshlangʻich pozitsiyadan boshlash uchun boʻsh qoldiring.</string>
   <string name="instructions">Koʻrsatmalar</string>
   <string name="showMeEverything">Hammasini koʻrsat</string>
   <string name="lichessPatronInfo">Lichess — bu xayriya loyihasi boʻlib, mutlaqo bepul va ochiq kodli dasturdir.
-Loyiha faoliyati, uni rivojlantirish va barcha xarajatlar faqat foydalanuvchilarning ixtiyoriy donatlari orqali qoplanadi.
-  </string>
+Loyiha faoliyati, uni rivojlantirish va barcha xarajatlar faqat foydalanuvchilarning ixtiyoriy donatlari orqali qoplanadi.</string>
   <string name="nothingToSeeHere">Ayni paytda bu yerda hech nima yoʻq.</string>
   <string name="stats">Statistika</string>
   <string name="accessibility">Maxsus qulayliklar</string>

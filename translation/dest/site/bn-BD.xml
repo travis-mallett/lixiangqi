@@ -368,7 +368,6 @@
   <string name="viewTournament">টুর্নামেন্ট দেখুন</string>
   <string name="backToTournament">টুর্নামেন্ট এ ফিরে যান</string>
   <string name="noDrawBeforeSwissLimit">একটি সুইস টুর্নামেন্টে 30টি চাল খেলার আগে আপনি ড্র করতে পারবেন না.</string>
-  <string name="thematic">ধাতুসংক্রান্ত</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s খেলার অনুপাত</item>
     <item quantity="other">≥ %s খেলার অনুপাতগুলো</item>

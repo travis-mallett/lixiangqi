@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="faqAbbreviation">OSS</string>
   <string name="frequentlyAskedQuestions">Spørsmål og svar</string>
@@ -37,9 +37,6 @@ For eksempel er den estimerte varigheten av et 5+3-parti 5 · 60 + 40 · 3 = 420
   <string name="durationFormula">(starttid på sjakkuret) + 40 · (tilleggstid)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Hvilke varianter kan jeg spille hos Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess støtter standardsjakk og %1$s.</string>
-  <string name="eightVariants">8 sjakkvarianter</string>
   <string name="whatIsACPL">Hva er gjennomsnittlig centibondetap (ACPL)?</string>
   <string name="acplExplanation">En centibonde er en målenhet i sjakk for fordelen en spiller har i en stilling. En centibonde er lik en hundredels bonde. Altså 100 centibønder = 1 bonde. Disse verdiene har ingen formell rolle i partiet, men de er nyttige for spillerne og vesentlige for maskinsjakk ved evaluering av stillinger.
 
@@ -175,4 +172,17 @@ Vi viser det røde ikonet for å varsle deg når dette skjer. Ofte kan du ekspli
 Lichess utestenger eller blokkerer spillere kun for brudd på tjenestevilkårene. Vi anbefaler heller bruk av eksterne verktøy for å begrense overdreven spilleatferd. Noen vanlige forslag til nettstedblokkere inkluderer %1$s, %2$s og %3$s. Hvis du ønsker å fortsette å bruke nettstedet, men ikke vil bli fristet av raske tidskontroller, kan du være interessert i %4$s; her er en med %5$s.
 
 Noen spillere kan føle at spilleatferden utvikler seg til en avhengighet. Faktisk klassifiserer WHO dataspillavhengighet som en %6$s, med vesentlige kjennetegn som 1) nedsatt kontroll over spilling, 2) økende prioritet gitt til spilling, og 3) eskalering av spilling til tross for negative konsekvenser. Hvis du tror at din sjakkspillatferd følger dette mønsteret, oppfordrer vi deg til å snakke om det med en venn eller et familiemedlem og/eller med en fagperson.</string>
+<string name="willJanggiBeIncluded">Kommer Janggi noen gang til å bli inkludert?</string>
+  <string name="janggiNotPlanned">Ikke med det første. LiXiangQi fokuserer på Xiangqi og kinesiske varianter. Janggi har egne regler, presentasjon og koreansk identitet, og det vil kreve løpende arbeid å støtte spillet godt. Du kan spille det på %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Les hvorfor i blogginnlegget</string>
+  <string name="mostBrowsersPreventSoundAutoplay">De fleste nettlesere hindrer lydavspilling på sider du nettopp har åpnet, for å beskytte brukerne.
+
+Dempingsikonet vises når nettleseren hindrer LiXiangQi i å spille av lyd. Begrensningen oppheves vanligvis når du klikker et sted.
+På enkelte mobilnettlesere teller ikke berøring og draing av en brikke som et klikk. Da må du trykke på brettet for å tillate lyd ved starten av hvert parti.
+
+Vi viser det røde dempingsikonet for å varsle deg når dette skjer. I de fleste nettlesere kan du tillate lydavspilling uttrykkelig. Her er instruksjoner for nyere versjoner av noen populære nettlesere:</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Gå til lixiangqi.com
+2. Klikk på nettstedsikonet i adressefeltet
+3. Klikk på Nettstedsinnstillinger
+4. Tillat lyd</string>
 </resources>

@@ -245,6 +245,6 @@
 
   &::before {
     padding-inline: 20px;
-    content: 'Drag an edge to resize your image.';
+    content: attr(data-resize-hint);
   }
 }

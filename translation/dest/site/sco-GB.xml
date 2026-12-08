@@ -361,7 +361,6 @@
   <string name="viewTournament">View tournament</string>
   <string name="backToTournament">Back tae tournament</string>
   <string name="noDrawBeforeSwissLimit">Ye cannae draw before 30 moves are spielit in a Swiss tournament.</string>
-  <string name="thematic">Thematic</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s ratit gemm</item>
     <item quantity="other">≥ %s ratit gemms</item>

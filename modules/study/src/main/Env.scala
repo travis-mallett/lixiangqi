@@ -40,7 +40,8 @@ final class Env(
     lila.core.config.RateLimit,
     lila.core.playerDirectory.Federation.Guess,
     lila.core.playerDirectory.GetPlayer,
-    lila.core.playerDirectory.Federation.GetName
+    lila.core.playerDirectory.Federation.GetName,
+    lila.core.i18n.Translator
 ):
 
   private lazy val studyDb = mongo.asyncDb("study", appConfig.get[String]("study.mongodb.uri"))

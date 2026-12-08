@@ -38,7 +38,7 @@ $url
 ${trans.common_orPaste.txt()}"""),
           htmlBody = emailMessage(
             p(trans.passwordReset_clickOrIgnore()),
-            potentialAction(metaName("Log in"), Mailer.html.url(url)),
+            potentialAction(metaName(trans.logIn_action.txt()), Mailer.html.url(url)),
             serviceNote
           ).some
         )

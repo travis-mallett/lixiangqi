@@ -87,7 +87,7 @@
   <string name="combatIntro">एउटा असल योद्धालाई आक्रमण गर्न पनि आउँछ र जोगिन पनि!</string>
   <string name="combatComplete">बधाई छ! तपाइलाई चेस को गट्टी लिएर कसरी लड्ने भन्ने थाह भयो!</string>
   <string name="checkInOne">एक चालमा चेक दिनुहोस्</string>
-  <string name="attackTheOpponentsKing">विपक्षी को राजा माथी आक्रमण गर्नुहोस् </string>
+  <string name="attackTheOpponentsKing">विपक्षी को राजा माथी आक्रमण गर्नुहोस्</string>
   <string name="checkInOneIntro">आफ्नो विपक्षीलाई चेक दिन उसको राजा माथी हमला गर्नुहोस्। उनिहरूले यसबाट जोगिनै पर्ने हुन्छ!</string>
   <string name="checkInOneGoal">एक चालमा विपक्षीको राजालाई
 निशाना बनउनुहोस् !</string>
@@ -109,11 +109,11 @@
   <string name="defeatTheOpponentsKing">विपक्षी राजा लाइ मात दिनुहोस् ।</string>
   <string name="mateInOneIntro">जब तपाईँको विपक्षी चेक बाट जोगिन सक्दैन, तब तपाई जित्नु हुन्छ ।</string>
   <string name="attackYourOpponentsKing">विपक्षिको राजा जोगिन नसक्ने गरि हमाला गर्नुहोस् ।</string>
-  <string name="mateInOneComplete">बधाई छ! चेसका खेलहरू यसरी जितिन्छन् । </string>
+  <string name="mateInOneComplete">बधाई छ! चेसका खेलहरू यसरी जितिन्छन् ।</string>
   <string name="intermediate">माध्यमिक</string>
   <string name="boardSetup">बोर्ड मिलाउने तरिका</string>
   <string name="howTheGameStarts">खेल कसरि सुरु हुन्छ</string>
-  <string name="boardSetupIntro">दुई सेनाहरू, आमने सामने, युद्धको लागी तयार </string>
+  <string name="boardSetupIntro">दुई सेनाहरू, आमने सामने, युद्धको लागी तयार</string>
   <string name="thisIsTheInitialPosition">यो सुरुको स्थिती हो,
 हरेक खेल यहीँ सुरु हुन्छ ।
 कुनै चाल चाली अघाडी बढ्नुहोस् ।</string>
@@ -145,7 +145,7 @@
   <string name="castleQueenSideMovePiecesFirst">मन्त्री तिर क्यासल गर्नुहोस् !
 सुरुमा गट्टीहरू निकाल्नु पर्छ ।.</string>
   <string name="youCannotCastleIfMoved">यदी सुरुमै राजा वा हात्ती चलिसकेको भए
-क्यासल गर्न पाइँदैन । </string>
+क्यासल गर्न पाइँदैन ।</string>
   <string name="youCannotCastleIfAttacked">राजाको क्यासल गर्ने बाटोको बिचमा
 हमला भईरहेको छ भने, सुरुमा चेक छेक्नुस् अनि क्यासल गर्नुहोस् ।</string>
   <string name="findAWayToCastleKingSide">राजा तिर क्यासल गर्नकालागी
@@ -171,7 +171,7 @@
   <string name="stalemateIntro">यदी कुनै खेलाडि चेकमा छैन तर उ सङ्ग कुनै नियम सङ्गत चाल छैन भने, स्टेलमेट हुन्छ । खेल बराबरी मा टुङ्गिन्छ, न कसैले हार्छ न कसैले जित्छ ।</string>
   <string name="stalemateGoal">कालो लाई स्टेलमेटमा पार्न :
 - कालो कतै चल्न सक्दैन 
- - कालो माथी चेक छेन </string>
+ - कालो माथी चेक छेन</string>
   <string name="stalemateComplete">बधाई छ! चेकमेट खानु भन्दा स्टेलमेट खाको राम्रो</string>
   <string name="advanced">उन्नत</string>
   <string name="pieceValue">गट्टीको मुल्य</string>
@@ -209,12 +209,10 @@
   <string name="youKnowHowToPlayChess">तपाइलाई चेस कसरी खेल्ने थाह भयो, बधाई छ! के तपाई अझ राम्रो खेलाडी बन्न चाहनु हुन्छ?</string>
   <string name="register">दर्ता गर्नुहोस्</string>
   <string name="getAFreeLichessAccount">सित्तैमा लीचेस खाता बनाउनुहोस्</string>
-  <string name="practice">अभ्यास</string>
-  <string name="learnCommonChessPositions">साधारण चेस पोजिशनहरु सिक्नुहोस्</string>
   <string name="puzzles">पजलहरू</string>
   <string name="exerciseYourTacticalSkills">आफ्नो कार्यनैतिक दक्षताको अभ्यास गर्नुहोस् ।</string>
   <string name="videos">भिडियोहरू</string>
-  <string name="watchInstructiveChessVideos">शिक्षाप्रद चेस-भिडियोहरू हेर्नुहोस् </string>
+  <string name="watchInstructiveChessVideos">शिक्षाप्रद चेस-भिडियोहरू हेर्नुहोस्</string>
   <string name="playPeople">मानिस सङ्ग खेल्नुहोस्</string>
   <string name="opponentsFromAroundTheWorld">संसारभरका विपक्षी विरूद्ध</string>
   <string name="playMachine">इन्जिन विरुद्ध खेल्नुहोस।</string>

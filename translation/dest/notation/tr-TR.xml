@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Siyah</string>
+  <string name="xiangqiNotation">Xiangqi notasyonu</string>
+  <string name="notationTrainer">Notasyon alıştırmaları</string>
+  <string name="xiangqiNotationTraining">Xiangqi notasyonu alıştırmaları</string>
+  <string name="averageScoreFromRedX">Kırmızı tarafından ortalama puan: %s</string>
+  <string name="averageScoreFromBlackX">Siyah tarafından ortalama puan: %s</string>
+  <string name="averageScoreFromBothX">Her iki bakış açısından ortalama puan: %s</string>
+  <string name="notationIntroduction">Hamle notasyonu, Xiangqi oyunlarını kaydetmek, incelemek ve tartışmak için kullanılan dildir.</string>
+  <string name="notationStructure">Notasyon, hareket eden taşı, başlangıç sütununu veya sırasını, yönünü ve varış yerini belirtir.</string>
+  <string name="moveFromNotationExplanation">Notasyondan hamle modunda geçerli bir hamle gösterilir. Bu hamleyi tahtada oynayın.</string>
+  <string name="writeNotationExplanation">Notasyonu yaz modunda geçerli bir hamle oynanır. Hamleyi anlatan notasyonu girin.</string>
+  <string name="youHaveThirtySeconds">30 saniyede olabildiğince çok notasyon alıştırması çözün.</string>
+  <string name="goAsLongAsYouWant">Süre sınırı olmadan alıştırma yapın.</string>
+  <string name="startTraining">Alıştırmayı başlat</string>
+  <string name="moveFromNotation">Notasyondan hamle</string>
+  <string name="writeNotation">Notasyonu yaz</string>
+  <string name="trainingMode">Alıştırma modu</string>
+  <string name="notationSystem">Notasyon sistemi</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Çince WXF (炮二平五)</string>
+  <string name="playThisMove">Bu hamleyi oynayın</string>
+  <string name="nameTheMove">Hangi hamle oynandı?</string>
+  <string name="yourNotation">Notasyonunuz</string>
+  <string name="checkAnswer">Kontrol et</string>
+  <string name="boardPerspective">Tahtaya bakış yönü</string>
+  <string name="showBoardCoordinates">Tahta koordinatlarını göster</string>
+  <string name="sideToMove">Hamle sırası</string>
+  <string name="red">Kırmızı</string>
+  <string name="redSide">Kırmızı tarafı</string>
+  <string name="blackSide">Siyah tarafı</string>
+  <string name="both">İkisi de</string>
+  <string name="practiceTime">Alıştırma süresi</string>
+  <string name="notationBoard">Xiangqi notasyonu alıştırma tahtası</string>
+</resources>

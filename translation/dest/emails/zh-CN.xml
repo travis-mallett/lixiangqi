@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">查看个人资料</string>
   <string name="welcome_editProfile">编辑个人资料</string>
   <string name="welcome_closing">祝您对弈愉快。我们棋盘上见！</string>
+  <string name="mobileVerificationSubject">您的 LiXiangQi 验证码</string>
+  <string name="mobileVerificationBody">请在 LiXiangQi 应用中输入此验证码：%s
+
+验证码将在10分钟后失效。请勿向他人透露。若您未请求此验证码，请忽略这封邮件。</string>
+  <string name="common_linkNotWorking">（链接无法打开？请尝试将它粘贴到浏览器中！）</string>
+  <string name="emailAlreadyInUse_body">抱歉，无法使用此邮箱地址注册新账号。
+如果您已有账号与此邮箱关联，可以尝试用它登录。如果忘记了密码，可以重置密码。</string>
+  <string name="alreadyConfirmed_body">您的 LiXiangQi 新账号已经通过验证，现在就可以登录并开始对弈了。</string>
+  <string name="emailAlreadyInUse_subject">无法验证您的 LiXiangQi 新账号</string>
+  <string name="alreadyConfirmed_subject">您的账号已通过验证，可以使用了</string>
+  <string name="titleConfirmed_body">您好！
+
+感谢您在 LiXiangQi 上确认您的 %1$s 头衔。
+现在，您可以在个人资料页面看到该头衔：%2$s。
+
+%3$s</string>
+  <string name="titleConfirmed_subject">您在 LiXiangQi 上的 %s 头衔已确认</string>
+  <string name="coachUnlocked_body">您好！
+
+欢迎您成为 LiXiangQi 教练！
+请前往 %1$s 查看您的教练资料。
+
+%2$s</string>
+  <string name="coachUnlocked_subject">已开通您的 LiXiangQi 教练资料页</string>
+  <string name="fishnetKey_body">您好！
+
+这封邮件中包含您的 fishnet 私人密钥。请像保管密码一样妥善保管。您可以在多台设备上使用同一密钥，也可以同时使用，但请勿将密钥分享给任何人。
+
+非常感谢您的帮助！有了您的支持，世界各地的象棋爱好者都能快速获得强大的对局分析服务。
+
+您的密钥是：
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">您的 fishnet 私人密钥</string>
+  <string name="appealReply_body">您好！
+
+管理团队已回复您的申诉，请点击此处查看：%1$s
+
+%2$s</string>
+  <string name="appealReply_subject">LiXiangQi 申诉回复</string>
+  <string name="accountDeletion_body">您好！
+
+应您的要求，LiXiangQi 账号“%1$s”将于7天后删除。
+
+%2$s</string>
+  <string name="accountDeletion_subject">删除 LiXiangQi 账号</string>
+  <string name="newPatron_message">感谢您支持 LiXiangQi！
+
+感谢您向 LiXiangQi 捐款！您的赞助将直接用于维持网站运行和开发新功能。
+LiXiangQi 的全部经费都来自像您这样的用户的捐款。我们由衷感谢大家的帮助。
+为略表谢意，我们为您的账号添上了漂亮的赞助者翅膀！</string>
+  <string name="stopPatron_message">LiXiangQi 赞助订阅已结束
+
+感谢您过去一个月的支持。
+我们是一支小团队，完全依靠像您这样慷慨的捐助者。每一笔捐款都让我们心怀感激！
+如果您仍想以其他方式支持我们，可以在这里了解捐款以外的参与方式：%1$s。
+如果您想再次捐款，请前往 %2$s。</string>
+  <string name="freePatron_message">感谢您积极参与我们的社区！
+为表谢意，我们赠送您一个月的赞助者翅膀。
+%s</string>
+  <string name="dailyCorrespondence_hello">您好，感谢您在 LiXiangQi 上参加通信对局！</string>
+  <string name="dailyCorrespondence_optOut">您收到此邮件是因为您开启了通信对局邮件通知。您可以在设置中关闭通知：</string>
+  <string name="dailyCorrespondence_subject">每日通信对局提醒</string>
+  <string name="dailyCorrespondence_yourTurn">您与 %s 的对局轮到您走棋了：</string>
+  <string name="dailyCorrespondence_remainingTime">您与 %2$s 的对局还剩 %1$s：</string>
+  <string name="regards">祝好！
+
+LiXiangQi 团队</string>
+  <string name="giftPatronSenderLifetime_message">您向 @%s 赠送了终身赞助者翅膀。非常感谢！</string>
+  <string name="giftPatronSenderMonth_message">您向 @%s 赠送了一个月的赞助者翅膀。非常感谢！</string>
+  <string name="giftPatronRecipientLifetime_message">@%s 赠送了您终身赞助者翅膀！</string>
+  <string name="giftPatronRecipientMonth_message">@%s 赠送了您一个月的赞助者翅膀！</string>
+  <string name="emailConfirm_action">激活账号</string>
+  <string name="emailChange_action">更改邮箱地址</string>
+  <string name="logIn_action">登录</string>
+  <string name="reopen_subject">重新开启您的 LiXiangQi 账号：%s</string>
+  <string name="passwordReset_action">重置密码</string>
 </resources>

@@ -36,4 +36,19 @@
     <item quantity="other">%s parties trouvées</item>
   </plurals>
   <string name="ratingExplanation">Classement moyen des deux joueurs</string>
+  <string name="sourceArena">Arène</string>
+  <string name="sourceSwiss">Suisse</string>
+  <string name="invalidDateRange">La date et l’heure de début doivent précéder la date et l’heure de fin.</string>
+  <string name="all">Tout</string>
+  <string name="sourceFriend">Défi entre amis</string>
+  <string name="sourceAi">Ordinateur</string>
+  <string name="sourcePosition">Depuis une position</string>
+  <string name="sourceSimul">Simultanée</string>
+  <string name="sourcePool">Groupe de jeu</string>
+  <string name="computerLevel">niveau %s</string>
+  <string name="resultClockFlag">Temps écoulé</string>
+  <string name="resultVariantEnd">Fin selon les règles de la variante</string>
+  <string name="resultInsufficientMaterialClaim">Demande de nulle pour matériel insuffisant</string>
+  <string name="resultMate">Échec et mat</string>
+  <string name="resultResign">Abandon</string>
 </resources>

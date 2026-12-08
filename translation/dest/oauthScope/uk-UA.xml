@@ -49,4 +49,5 @@
   <string name="forExample">Приклад: %s</string>
   <string name="ticksTheScopes">перемикає значення %1$s і %2$s та встановлює опис токена.</string>
   <string name="givingPrefilledUrls">Надання цих заздалегідь заповнених URL вашим користувачам допоможе їм отримати правильні області видимості токенів.</string>
+  <string name="puzzlePublish">Публікувати задачі</string>
 </resources>

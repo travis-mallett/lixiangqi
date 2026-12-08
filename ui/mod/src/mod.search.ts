@@ -8,7 +8,7 @@ site.load.then(() => {
   $('.slist, slist-pad')
     .find('.mark-alt')
     .on('click', async function (this: HTMLAnchorElement) {
-      if (await confirm('Close alt account?')) {
+      if (await confirm(i18n.site.closeAlternateAccountPrompt)) {
         xhrText(this.getAttribute('href')!, { method: 'post' });
         $(this).remove();
       }

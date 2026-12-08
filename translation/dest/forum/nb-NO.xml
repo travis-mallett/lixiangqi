@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="sections">Seksjoner</string>
+  <string name="introduction">Velg en seksjon for å bla i emner eller starte en diskusjon.</string>
+  <string name="newTopic">Nytt emne</string>
+  <string name="latestDiscussion">Siste diskusjon</string>
+  <string name="noDiscussions">Ingen diskusjoner ennå</string>
+  <string name="firstTopic">Start det første emnet i denne seksjonen.</string>
+  <string name="teamBoards">Lagseksjonene dine</string>
+  <string name="moderatorBoards">Moderatorseksjoner</string>
+  <string name="privateDiscussions">Private diskusjoner</string>
+  <string name="moderatorBoardsDescription">Bloggdiskusjoner og diagnostikkrapporter holdes atskilt fra fellesskapets seksjoner.</string>
+  <string name="topic">Emne</string>
+  <string name="blogDiscussions">Diskusjoner om fellesskapsbloggen</string>
+  <string name="blogDiscussionsDescription">Diskuter blogginnlegg fra fellesskapet.</string>
+  <string name="diagnostics">Diagnostikk</string>
+  <string name="xiangqiDiscussion">Xiangqi-diskusjon</string>
+  <string name="xiangqiDiscussionDescription">Diskuter Xiangqi-strategi, nyheter og arrangementer.</string>
+  <string name="gameAnalysis">Partianalyse</string>
+  <string name="gameAnalysisDescription">Del partier og analyser stillinger med fellesskapet.</string>
+  <string name="feedback">Tilbakemeldinger til LiXiangQi</string>
+  <string name="feedbackDescription">Rapporter problemer og foreslå forbedringer for LiXiangQi.</string>
+  <string name="offTopic">Utenfor temaet</string>
+  <string name="offTopicDescription">Diskusjoner i fellesskapet som ikke handler om Xiangqi.</string>
+  <string name="diagnosticPrivacy">Bare du og LiXiangQi-moderatorene kan se dette forumet.</string>
+<string name="chooseSection">Velg en seksjon for emnet</string>
+  <string name="viewTopics">Vis emner</string>
+  <string name="diagnosticsDescription">Diagnostikkrapportene dine</string>
+</resources>

@@ -2,10 +2,10 @@
 <resources>
   <string name="swiss">Hệ Thụy Sĩ</string>
   <string name="swissTournaments">Các giải đấu hệ Thụy Sĩ</string>
-  <plurals name="viewAllXRounds" comment="viewAllXRounds [one] [other]&#10;&#10;%s is the number of rounds in the Swiss tournament.">
+  <plurals name="viewAllXRounds" comment="viewAllXRounds [one] [other]&#xA;&#xA;%s is the number of rounds in the Swiss tournament.">
     <item quantity="other">Xem tất cả %s vòng đấu</item>
   </plurals>
-  <plurals name="nbRounds" comment="%s is currentRound/maxRounds e.g. 5/9&#10;maxRounds is always at least 3">
+  <plurals name="nbRounds" comment="%s is currentRound/maxRounds e.g. 5/9&#xA;maxRounds is always at least 3">
     <item quantity="other">%s vòng đấu</item>
   </plurals>
   <plurals name="xRoundsSwiss" comment="%s rounds of a Swiss game">
@@ -119,4 +119,6 @@ Thứ gần nhất bạn có thể có với một giải đấu vòng tròn là
   <string name="byes">Được miễn</string>
   <string name="absences">Vắng mặt</string>
   <string name="tieBreak">Điểm số phụ</string>
+  <string name="predefinedUsersHelp">Nhập mỗi tên người dùng trên một dòng. Chỉ những người chơi này mới được tham gia.
+Để trống để cho phép tất cả người chơi đủ điều kiện.</string>
 </resources>

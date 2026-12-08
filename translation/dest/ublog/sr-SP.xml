@@ -1,2 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="community">Заједница</string>
+  <string name="byMonth">По месецу</string>
+  <string name="byTopic">По теми</string>
+  <string name="byLichess">Објаве сајта LiXiangQi</string>
+  <string name="myFriends">Моји пријатељи</string>
+  <string name="myLikes">Свиђа ми се</string>
+  <string name="myBlog">Мој блог</string>
+  <string name="likedBlogs">Објаве које ми се свиђају</string>
+  <plurals name="blogPosts">
+    <item quantity="one">%s објава на блогу</item>
+    <item quantity="few">%s објаве на блогу</item>
+    <item quantity="other">%s објава на блогу</item>
+  </plurals>
+  <string name="continueReadingPost">Настави са читањем</string>
+  <string name="lichessBlogPostsFromXYear">Објаве на блогу LiXiangQi за %s</string>
+  <string name="previousBlogPosts">Претходне објаве</string>
+  <string name="xBlog">Блог корисника %s</string>
+  <string name="newPost">Нова објава</string>
+  <string name="editYourBlogPost">Уреди своју објаву</string>
+  <string name="saveDraft">Сачувај нацрт</string>
+  <string name="postTitle">Наслов објаве</string>
+  <string name="postIntro">Увод</string>
+  <string name="postBody">Текст објаве</string>
+  <string name="drafts">Нацрти</string>
+  <string name="published">Објављено</string>
+  <string name="createBlogDiscussion">Дозволи коментаре</string>
+  <string name="createBlogDiscussionHelp">На форуму ће се отворити тема за коментаре на твоју објаву</string>
+  <string name="publishOnYourBlog">Објави на свом блогу</string>
+  <string name="publishHelp">Када означиш ово поље, објава ће се приказати на твом блогу. У супротном ће остати приватна, међу нацртима.</string>
+  <string name="stickyPost">Закачена објава</string>
+  <string name="stickyPostHelp">Ако означиш ово поље, објава ће бити прва на твом блогу и профилу.</string>
+  <plurals name="publishedNbBlogPosts">
+    <item quantity="one">Објављена је %s објава на блогу</item>
+    <item quantity="few">Објављене су %s објаве на блогу</item>
+    <item quantity="other">Објављено је %s објава на блогу</item>
+  </plurals>
+  <plurals name="nbViews">
+    <item quantity="one">%s преглед</item>
+    <item quantity="few">%s прегледа</item>
+    <item quantity="other">%s прегледа</item>
+  </plurals>
+  <string name="xPublishedY">%1$s објављује %2$s</string>
+  <string name="thisPostIsPublished">Овај текст је објављен</string>
+  <string name="thisIsADraft">Ово је нацрт</string>
+  <string name="noPostsInThisBlogYet">На овом блогу још нема објава.</string>
+  <string name="noDrafts">Нема нацрта.</string>
+  <string name="latestBlogPosts">Најновије објаве</string>
+  <plurals name="viewAllNbPosts">
+    <item quantity="one">Прикажи %s објаву</item>
+    <item quantity="few">Прикажи све %s објаве</item>
+    <item quantity="other">Прикажи свих %s објава</item>
+  </plurals>
+  <string name="uploadAnImageForYourPost">Отпреми слику за објаву</string>
+  <string name="imageAlt">Алтернативни текст слике</string>
+  <string name="imageCredit">Аутор или извор слике</string>
+  <string name="deleteBlog">Трајно избриши ову објаву</string>
+  <string name="safeToUseImages">Можеш безбедно да користиш слике са следећих сајтова:</string>
+  <string name="selectPostTopics">Изабери теме своје објаве</string>
+  <string name="useImagesYouMadeYourself">Можеш да користиш и сопствене слике, фотографије, снимке екрана са сајта LiXiangQi и све друго на шта неко други нема ауторска права.</string>
+  <string name="safeAndRespectfulContent">Објављуј само безбедан садржај уз поштовање других. Не копирај туђи садржај.</string>
+  <string name="inappropriateContentAccountClosed">Због непримереног садржаја налог ти може бити затворен.</string>
+  <string name="blogTips">Наши једноставни савети за одличне објаве</string>
+  <string name="discussThisBlogPostInTheForum">Разговарај о овој објави на форуму</string>
+  <string name="youBlockedByBlogAuthor">Аутор блога те је блокирао.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Званична објава сајта LiXiangQi</string>
+  <string name="publishAsOfficial">Објави као званичну објаву сајта LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Објављени текстови се појављују на блогу LiXiangQi. Задржава се име изворног аутора, а други овлашћени уредници не могу да мењају текст.</string>
+  <string name="officialPostPermissionRequired">Модератори блога могу да истакну објаве заједнице. За промену постојеће званичне ознаке или објављивање званичног нацрта аутор мора да има дозволу за званично објављивање.</string>
+  <string name="articleLanguage">Језик чланка</string>
+  <string name="translations">Преводи</string>
+  <string name="originalArticle">Изворни чланак</string>
+  <string name="translationUnavailable">Чланак није доступан на твом жељеном језику. Изабери једно од доступних издања у наставку.</string>
+  <string name="translationNeedsReview">Изворник је измењен. Овај превод чека проверу.</string>
+  <string name="translatedBy">Превод — %s</string>
+  <string name="reviewedBy">Провера — %s</string>
+  <string name="translator">Преводилац</string>
+  <string name="translationPublished">Прво објављивање превода</string>
+  <string name="translationUpdated">Превод ажуриран</string>
+  <string name="translationReviewed">Упоредио сам ово издање са актуелним изворником и проверио језик, техничку тачност и приказ садржаја.</string>
+  <string name="publishTranslation">Објави превод</string>
+  <string name="unpublishTranslation">Повуци превод</string>
+  <string name="translationConflict">Чланак или превод је измењен. Поново учитај уређивач пре чувања.</string>
+  <string name="translationReviewRequired">Прегледај ово издање пре објављивања.</string>
+</resources>

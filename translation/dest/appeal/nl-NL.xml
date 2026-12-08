@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">communicatierichtlijnen</string>
   <string name="blogRules">blogregels</string>
   <string name="fairPlay">Eerlijk spel</string>
+  <string name="temporarilyRestrictedFromPlaying">Je account mag tijdelijk geen partijen spelen.</string>
 </resources>

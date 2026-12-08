@@ -22,7 +22,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   private def done = JsonOk(Json.obj("ok" -> true)).toFuccess
   private def noStore(result: Fu[Result]) = result.map(_.withHeaders(CACHE_CONTROL -> "no-store"))
   private def invalid(form: Form[?]) = BadRequest(
-    Json.obj("error" -> "validation_error", "fields" -> form.errors.groupMap(_.key)(_.message))
+    Json.obj("error" -> "validation_error", "fields" -> form.errors.groupMap(_.key)(rawFormMessage))
   ).toFuccess
   private def confirmed(run: => Fu[Result])(using Context, Me): Fu[Result] =
     if identity.confirmed(summon[Me].userId) then noStore(run)

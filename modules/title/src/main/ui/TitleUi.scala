@@ -11,7 +11,7 @@ import ScalatagsTemplate.{ *, given }
 final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
   import helpers.{ *, given }
 
-  def index(page: Page, intro: Frag) =
+  def index(page: Page, intro: Frag)(using Translate) =
     page.css("bits.page"):
       frag(
         intro,
@@ -19,7 +19,7 @@ final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
         br,
         br,
         div(style := "text-align: center;")(
-          a(cls := "button button-fat", href := routes.TitleVerify.form)("Verify your title")
+          a(cls := "button button-fat", href := routes.TitleVerify.form)(trans.web.titleVerifyYourTitle.txt())
         )
       )
 
@@ -41,7 +41,7 @@ final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
           standardFlash,
           showStatus(req),
           if req.status.is(_.approved)
-          then a(href := routes.TitleVerify.form)("Make a new title request")
+          then a(href := routes.TitleVerify.form)(trans.web.titleMakeANewTitleRequest.txt())
           else if req.status.is(_.rejected)
           then emptyFrag
           else showForms(req, form)
@@ -55,7 +55,7 @@ final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
           "idDocument",
           name = "Identity document",
           help = div(
-            p("ID card, passport or driver's license."),
+            p(trans.web.titleIDCardPassportOrDriversLicense.txt()),
             p(trans.streamer.maxSize(s"${lila.memo.PicfitApi.uploadMaxMb}MB."))
           )
         ),
@@ -84,23 +84,23 @@ Today's date is [current date]""")
       )
     )
 
-  private def showStatus(req: TitleRequest) =
+  private def showStatus(req: TitleRequest)(using Translate) =
     import TitleRequest.Status
     div(cls := "title__status-full")(
       statusFlair(req),
       div(cls := "title__status__body")(
         req.status match
-          case Status.building => frag("Please upload the required documents to confirm your identity.")
+          case Status.building => frag(trans.web.titlePleaseUploadTheRequiredDocumentsToConfirm.txt())
           case Status.pending(_) =>
             frag(
-              h2("All set! Your request is pending."),
+              h2(trans.web.titleAllSetYourRequestIsPending.txt()),
               "A moderator will review it shortly. You will receive a Lichess message once it is processed."
             )
           case Status.approved =>
             h2("Your ", nbsp, userTitleTag(req.confirmedTitle), nbsp, " title has been confirmed!")
-          case Status.rejected => h2("Your request has been rejected.")
-          case Status.imported => h2("Your request has been archived.")
-          case Status.feedback(t) => frag("Moderator feedback:", br, br, strong(t))
+          case Status.rejected => h2(trans.web.titleYourRequestHasBeenRejected.txt())
+          case Status.imported => h2(trans.web.titleYourRequestHasBeenArchived.txt())
+          case Status.feedback(t) => frag(trans.web.titleModeratorFeedback.txt(), br, br, strong(t))
       )
     )
 
@@ -136,31 +136,31 @@ Today's date is [current date]""")
         form3.group(
           form("playerId"),
           "Your Xiangqi player ID",
-          help = frag("If you have one.").some,
+          help = frag(trans.web.titleIfYouHaveOne.txt()).some,
           half = true
         )(form3.input(_)),
         form3.group(
           form("federationUrl"),
           "Your national federation profile URL",
-          help = frag("If you have one.").some,
+          help = frag(trans.web.titleIfYouHaveOne.txt()).some,
           half = true
         )(form3.input(_))
       ),
       form3.split(
         form3.checkboxGroup(
           form("public"),
-          frag("Public account"),
+          frag(trans.web.titlePublicAccount.txt()),
           help = frag(
-            "Makes your real name and Xiangqi player ID public in your profile. Required for coaching."
+            trans.web.titleMakesYourRealNameAndXiangqiPlayer.txt()
           ).some,
           half = true
         ),
         form3.checkboxGroup(
           form("coach"),
-          frag("Create a coach profile"),
+          frag(trans.web.titleCreateACoachProfile.txt()),
           help = frag(
             "Offer your services as a coach, and appear in the ",
-            a(href := routes.Coach.all())("coach directory"),
+            a(href := routes.Coach.all())(trans.web.titleCoachDirectory.txt()),
             "."
           ).some,
           half = true
@@ -169,7 +169,7 @@ Today's date is [current date]""")
       form3.group(
         form("comment"),
         "Comment",
-        help = frag("Optional additional information for the moderators.").some,
+        help = frag(trans.web.titleOptionalAdditionalInformationForTheModerators.txt()).some,
         half = true
       )(form3.textarea(_)(rows := 4))
     )

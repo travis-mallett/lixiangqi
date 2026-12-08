@@ -57,7 +57,7 @@ export async function initModule(options: EmbedOptions): Promise<void> {
     const hash = location.hash.slice(1);
     const hasExample = /^(?:%7b|\{)/i.test(hash);
     if (hasExample) {
-      if (hash.length > 1500000) throw new Error('Example is too large');
+      if (hash.length > 1500000) throw new Error(i18n.site.embeddedExampleTooLarge);
       const decoded = JSON.parse(decodeURIComponent(hash));
       // Only content is accepted from a hosting website. Services, URLs, and executable options remain local.
       source = {
@@ -71,7 +71,8 @@ export async function initModule(options: EmbedOptions): Promise<void> {
       };
     } else if (hash) source = { ...source, initialPly: hash === 'last' ? 'last' : Number(hash) || 0 };
     if (!hasExample && options.states?.length && options.moves) {
-      if (options.states.length !== options.moves.length + 1) throw new Error('Inconsistent recorded game');
+      if (options.states.length !== options.moves.length + 1)
+        throw new Error(i18n.site.inconsistentEmbeddedGame);
       let children: ImportedTreeNode[] = [];
       for (let i = options.moves.length - 1; i >= 0; i--)
         children = [

@@ -44,13 +44,13 @@ def index(
 def embed(pov: Option[Pov], channelKey: Option[String])(using EmbedContext) =
   val dataStreamUrl = channelKey.fold("/tv/feed?bc=1")(key => s"/tv/${key}/feed?bc=1")
   views.base.embed.minimal(
-    title = "lixiangqi Xiangqi TV",
+    title = trans.web.tvLixiangqiXiangqiTV.txt(),
     cssKeys = List("bits.tv.embed"),
     modules = Esm("site.tvEmbed"),
     i18nModules = if channelKey.contains("banqi") then List(_.site) else Nil
   )(
     attr("data-stream-url") := dataStreamUrl,
-    div(id := "featured-game", cls := "embedded", title := "lixiangqi TV")(
+    div(id := "featured-game", cls := "embedded", title := trans.web.tvLixiangqiTV.txt())(
       pov.fold[Frag](p(role := "status")(trans.site.noGameFound())) { p =>
         views.game.mini.tvEmbed(p, channelKey)
       }

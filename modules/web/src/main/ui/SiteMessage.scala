@@ -21,31 +21,30 @@ final class SiteMessage(helpers: Helpers):
         body
       )
 
-  def noBot = apply("No bot area"):
-    p("Sorry, bot accounts are not allowed here.")
+  def noBot(using Translate) = apply(trans.web.siteMessageNoBot.txt()):
+    p(trans.web.siteMessageSorryBotAccountsAreNotAllowedHere.txt())
 
-  def noEngine = apply("No engine area"):
-    p("Sorry, engine assisted players are not allowed here.")
+  def noEngine(using Translate) = apply(trans.web.siteMessageNoEngine.txt()):
+    p(trans.web.siteMessageSorryEngineAssistedPlayersAreNotAllowed.txt())
 
-  def noBooster = apply("No booster area"):
-    p("Sorry, boosters and sandbaggers are not allowed here.")
+  def noBooster(using Translate) = apply(trans.web.siteMessageNoBooster.txt()):
+    p(trans.web.siteMessageSorryBoostersAndSandbaggersAreNotAllowed.txt())
 
-  def noLame(using me: Me) =
+  def noLame(using me: Me, translate: Translate) =
     if me.marks.boost then noBooster
     else if me.marks.engine then noEngine
     else // ?
-      apply("Restricted area"):
-        p("Sorry, the access to this resource is restricted.")
+      apply(trans.web.siteMessageRestricted.txt()):
+        p(trans.web.siteMessageSorryTheAccessToThisResourceIs.txt())
 
   def blacklistedMessage(using ctx: Context) =
     s"Sorry, your IP address ${ctx.ip} has been used to violate the ToS, and is now blacklisted."
 
   def blacklistedSnippet(using Context) = lila.ui.Snippet(frag(blacklistedMessage))
 
-  def streamingMod = apply("Disabled while streaming"):
+  def streamingMod(using Translate) = apply(trans.web.siteMessageDisabledWhileStreaming.txt()):
     p(
-      "This moderation feature is disabled while streaming, ",
-      "to avoid leaking sensible information."
+      trans.web.siteMessageStreamingPrivacy.txt()
     )
 
   def challengeDenied(msg: String)(using Context) =
@@ -56,33 +55,34 @@ final class SiteMessage(helpers: Helpers):
 
   def insightNoGames(u: User)(using Context) =
     apply(
-      title = s"${u.username} has not played ranked Xiangqi yet!",
+      title = trans.web.siteMessageNoRankedGamesTitle.txt(u.username),
       back = routes.User.show(u.id).url.some
     ):
       p(
-        "Before using Xiangqi insights,",
-        userLink(u),
-        " has to play at least one ranked Xiangqi game."
+        trans.web.siteMessageNoRankedGamesDescription(userLink(u))
       )
 
-  def teamCreateLimit = apply("Cannot create a team"):
-    p("You have already created a team this week.")
+  def teamCreateLimit(using Translate) = apply(trans.web.siteMessageCannotCreateTeam.txt()):
+    p(trans.web.siteMessageYouHaveAlreadyCreatedATeamThis.txt())
 
-  def teamJoinLimit = apply("Cannot join the team"):
-    p("You have already joined too many teams.")
+  def teamJoinLimit(using Translate) = apply(trans.web.siteMessageCannotJoinTeam.txt()):
+    p(trans.web.siteMessageYouHaveAlreadyJoinedTooManyTeams.txt())
 
-  def relayPrivate = apply("This tournament is private", routes.RelayTour.index().url.some):
-    p("Sorry, this tournament is private, or maybe it doesn't exist.")
+  def relayPrivate(using Translate) =
+    apply(trans.web.siteMessagePrivateTournament.txt(), routes.RelayTour.index().url.some):
+      p(trans.web.siteMessageSorryThisTournamentIsPrivateOrMaybe.txt())
 
-  def authFailed = apply("403 - Access denied!"):
-    p("You tried to visit a page you're not authorized to access.")
+  def authFailed(using Translate) = apply(trans.web.siteMessageAccessDenied.txt()):
+    p(trans.web.siteMessageYouTriedToVisitAPageYoure.txt())
 
-  def serverError(msg: String) = apply("Something went wrong")(p(msg))
+  def serverError(msg: String)(using Translate) = apply(trans.web.siteMessageServerError.txt())(p(msg))
 
-  def temporarilyDisabled = apply("Temporarily disabled"):
-    p("Sorry, this feature is temporarily disabled while we figure out a way to bring it back.")
+  def temporarilyDisabled(using Translate) = apply(trans.web.siteMessageTemporarilyDisabled.txt()):
+    p(trans.web.siteMessageSorryThisFeatureIsTemporarilyDisabledWhile.txt())
 
-  def rateLimited(msg: String = "Too many requests") = apply(msg):
-    p("Your device or network has sent too many requests in a short amount of time. Please try again later.")
+  def rateLimited(using Translate): Page = rateLimited(trans.web.siteMessageTooManyRequests.txt())
 
-  def notYet(text: String) = apply("Not yet available")(p(text))
+  def rateLimited(msg: String)(using Translate) = apply(msg):
+    p(trans.web.siteMessageYourDeviceOrNetworkHasSentToo.txt())
+
+  def notYet(text: String)(using Translate) = apply(trans.web.siteMessageNotYetAvailable.txt())(p(text))

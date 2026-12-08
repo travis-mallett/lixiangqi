@@ -85,4 +85,8 @@
   <string name="onlyTitledHelp">需要官方头衔才能加入锦标赛</string>
   <string name="tournamentPairingsAreNowClosed">锦标赛配对现已关闭。</string>
   <string name="berserkRate">狂暴率</string>
+  <string name="rankAverageHelp">平均名次反映您在各场比赛中的通常排名占参赛总人数的百分比。
+它衡量的是您的比赛名次，与您的总体等级分无关。
+
+例如，平均名次为3%，表示您通常能进入前3%（如1000人参赛时排名第30）。</string>
 </resources>

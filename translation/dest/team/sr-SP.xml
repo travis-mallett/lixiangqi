@@ -45,4 +45,38 @@
   <string name="closeTeam">Распусти тим</string>
   <string name="closeTeamDescription">Заувек распушта тим.</string>
   <string name="teamAlreadyExists">Овај тим већ постоји.</string>
+  <string name="leaderTeams">Тимови које водиш</string>
+  <string name="onlyLeaderLeavesTeam">Пре него што напустиш тим, додај новог вођу или затвори тим.</string>
+  <string name="requestDeclined">Вођа тима је одбио твој захтев за учлањење.</string>
+  <string name="subToTeamMessages">Претплати се на поруке тима</string>
+  <string name="swissTournamentOverview">Швајцарски турнир само за чланове твог тима</string>
+  <string name="introduction">Увод</string>
+  <string name="teamIntroductionHelp">Кратак опис видљив на списковима тимова. Највише 200 знакова.</string>
+  <string name="teamDescriptionHelp">Пун опис видљив на страници тима.</string>
+  <string name="entryCode">Код за приступ тиму</string>
+  <string name="entryCodeDescriptionForLeader">Необавезан код који нови чланови морају да знају да би приступили тиму.</string>
+  <string name="incorrectEntryCode">Погрешан приступни код.</string>
+  <string name="upcomingTournaments">Предстојећи турнири</string>
+  <string name="completedTourns">Завршени турнири</string>
+  <string name="declinedRequests">Одбијени захтеви</string>
+  <string name="joinLichessVariantTeam">Придружи се званичном тиму %s за новости и догађаје</string>
+  <string name="thisTeamBattleIsOver">Турнир је завршен и тимови се више не могу мењати.</string>
+  <string name="listTheTeamsThatWillCompete">Наведи тимове који ће учествовати у овом надметању.</string>
+  <string name="oneTeamPerLine">Унеси по један тим у сваки ред. Користи аутоматско допуњавање.</string>
+  <string name="oneTeamPerLineHelp">Овај списак можеш да копираш са једног турнира на други!
+
+Не можеш уклонити тим ако се неки од његових играча већ придружио турниру.</string>
+  <string name="numberOfLeadsPerTeam">Број најбољих играча по тиму чији се бодови сабирају у резултат тима.</string>
+  <string name="numberOfLeadsPerTeamHelp">Ову вредност заиста не би требало мењати кад турнир почне!</string>
+  <string name="innerTeam">Унутар тима</string>
+  <plurals name="battleOfNbTeams">
+    <item quantity="one">Надметање %s тима</item>
+    <item quantity="few">Надметање %s тима</item>
+    <item quantity="other">Надметање %s тимова</item>
+  </plurals>
+  <plurals name="nbLeadersPerTeam">
+    <item quantity="one">%s водећи играч по тиму</item>
+    <item quantity="few">%s водећа играча по тиму</item>
+    <item quantity="other">%s водећих играча по тиму</item>
+  </plurals>
 </resources>

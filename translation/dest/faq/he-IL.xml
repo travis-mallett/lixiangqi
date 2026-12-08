@@ -37,9 +37,6 @@
   <string name="durationFormula">(זמן התחלתי בשעון) + 40 × (תוספת זמן לכל מהלך)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">אילו סוגי שחמט אני יכול/ה לשחק בליצ\'ס?</string>
-  <string name="lichessSupportChessAnd">ליצ\'ס תומך בשחמט רגיל וב%1$s.</string>
-  <string name="eightVariants">8 סוגי שחמט</string>
   <string name="whatIsACPL">מהו הפסד מאית החייל הממוצע (ACPL)?</string>
   <string name="acplExplanation">הפסד מאית החייל הוא יחידת מידה המשמשת בשחמט כייצוג ליתרון. מאית חייל שווה ל־1/100 מחייל. לכן 100 מאיות חייל = חייל 1. ערכים אלה אינם ממלאים תפקיד רשמי במשחק אך הם מועילים לשחקנים, וחיוניים בשחמט מחשבים, לצורך הערכת עמדות.
 

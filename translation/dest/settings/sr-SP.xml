@@ -4,4 +4,7 @@
   <string name="closeAccount">Затвори налог</string>
   <string name="cantOpenSimilarAccount">Корисничко име НЕЋЕ бити опет доступно за регистрацију.</string>
   <string name="thisAccountIsClosed">Овај налог је затворен.</string>
+  <string name="managedAccountCannotBeClosed">Овим налогом управља наставник и зато га не можеш затворити.</string>
+  <string name="cancelKeepAccount">Откажи и задржи налог</string>
+  <string name="closeAccountAreYouSure">Да ли заиста желиш да затвориш налог?</string>
 </resources>

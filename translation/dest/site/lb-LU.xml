@@ -381,7 +381,6 @@
   <string name="viewTournament">Turnéier ukucken</string>
   <string name="backToTournament">Zeréck bei d\'Turnéier</string>
   <string name="noDrawBeforeSwissLimit">Du kanns an engem Schwäizer Turnéier keen Remis offréieren virum 30ten Zuch.</string>
-  <string name="thematic">Thematesch</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s gewäert Partie</item>
     <item quantity="other">≥ %s gewäert Partien</item>

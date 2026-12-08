@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Nula reklam, nulové sledování</string>
   <string name="correspondenceWithConditionalPremoves">Korespondenční šachy s podmíněnými tahy</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standardní šachy a %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Hluboká %s serverová analýza</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s hra za den</item>
@@ -29,6 +28,7 @@
   <string name="everybodyGetsAllFeaturesForFree">Ano, oba účty mají stejné funkce!</string>
   <string name="weBelieveEveryChessPlayerDeservesTheBest">Věříme, že si každý šachista zaslouží to nejlepší, a proto:</string>
   <string name="allFeaturesAreFreeForEverybody">Všechny funkce jsou zdarma pro všechny, navždy!</string>
-  <string name="ifYouLoveLichess">Pokud milujete Lichess,</string>
+  <string name="ifYouLoveLichess">Pokud milujete LiXiangQi,</string>
   <string name="supportUsWithAPatronAccount">Podpořte nás Patronovým účtem!</string>
+  <string name="nativeXiangqiGames">Nativní partie xiangqi</string>
 </resources>

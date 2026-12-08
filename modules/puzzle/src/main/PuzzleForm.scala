@@ -70,8 +70,8 @@ object PuzzleForm:
               "theme" -> nonEmptyText,
               "vote" -> optional(boolean)
             )(ThemeVote.apply)(unapply)
-          ).verifying("At least one theme", _.nonEmpty)
-            .verifying("No more than 500", _.sizeIs <= 500)
+          ).verifying("validation:atLeastOneTheme", _.nonEmpty)
+            .verifying("validation:noMoreThan500", _.sizeIs <= 500)
         )(ThemesVote.apply)(unapply)
       )
     )(BatchThemesVotes.apply)(_.votes.some)

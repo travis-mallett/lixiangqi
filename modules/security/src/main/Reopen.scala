@@ -4,7 +4,7 @@ import play.api.i18n.Lang
 import scalatags.Text.all.*
 
 import lila.core.config.*
-import lila.core.i18n.I18nKey.emails as trans
+import lila.core.i18n.I18nKey.{ emails as trans, validation }
 import lila.mailer.Mailer
 import lila.user.{ User, UserRepo }
 
@@ -21,25 +21,25 @@ final class Reopen(
       u: UserStr,
       email: EmailAddress,
       closedByMod: User => Fu[Boolean]
-  ): FuRaise[(String, String), User] = for
+  )(using Lang): FuRaise[(String, String), User] = for
     existing <- userRepo.byEmail(email.normalize)
     _ <- raiseIf(existing.exists(_.enabled.yes)):
-      "emailUsed" -> "This email address is already in use by an active account."
+      "emailUsed" -> validation.reopenEmailAlreadyInUse.txt()
     user <- userRepo.byId(u)
-    user <- user.raiseIfNone("noUser" -> "No account found with this username.")
+    user <- user.raiseIfNone("noUser" -> validation.reopenNoAccount.txt())
     _ <- raiseIf(user.enabled.yes):
-      "alreadyActive" -> "This account is already active."
+      "alreadyActive" -> validation.reopenAlreadyActive.txt()
     userEmail <- userRepo.currentOrPrevEmail(user.id)
     userEmail <- userEmail.raiseIfNone:
-      "noEmail" -> "That account doesn't have any associated email, and cannot be reopened."
+      "noEmail" -> validation.reopenNoEmail.txt()
     _ <- raiseIf(!email.similarTo(userEmail)):
-      "differentEmail" -> "That account has a different email address."
+      "differentEmail" -> validation.reopenDifferentEmail.txt()
     modClosed <- closedByMod(user)
     _ <- raiseIf(modClosed):
-      "nope" -> "Sorry, that account can no longer be reopened."
+      "nope" -> validation.reopenClosedByModerator.txt()
     flags <- userRepo.closedFlags(user)
     _ <- raiseIf(flags.exists(_.forever)):
-      "nope" -> "Sorry, but you explicitly requested that your account could never be reopened."
+      "nope" -> validation.reopenClosedForever.txt()
   yield user
 
   def send(user: User, email: EmailAddress)(using lang: Lang): Funit =
@@ -49,7 +49,7 @@ final class Reopen(
       mailer.sendOrFail:
         Mailer.Message(
           to = email,
-          subject = s"Reopen your lixiangqi account: ${user.username}",
+          subject = trans.reopen_subject.txt(user.username),
           text = Mailer.txt.addServiceNote(s"""
 ${trans.passwordReset_clickOrIgnore.txt()}
 
@@ -58,7 +58,7 @@ $url
 ${trans.common_orPaste.txt()}"""),
           htmlBody = emailMessage(
             p(trans.passwordReset_clickOrIgnore()),
-            potentialAction(metaName("Log in"), Mailer.html.url(url)),
+            potentialAction(metaName(trans.logIn_action.txt()), Mailer.html.url(url)),
             serviceNote
           ).some
         )

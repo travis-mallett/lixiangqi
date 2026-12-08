@@ -127,7 +127,6 @@
   <string name="pollEnded">Bình chọn đã kết thúc</string>
   <string name="viewVotes">Xem lượt bình chọn</string>
   <string name="shareContact">Chia sẻ liên hệ</string>
-  <string name="linkPreviews">Tạo bản xem trước liên kết</string>
   <string name="removePreview">Gỡ bản xem trước liên kết</string>
   <string name="report">Báo cáo</string>
   <string name="groupLink">Liên kết nhóm</string>
@@ -143,4 +142,13 @@
   <string name="playerNotAcceptingMessages">%s không nhận tin nhắn mới.</string>
   <string name="originalUnavailable">Không thể xem tin nhắn gốc.</string>
   <string name="attachmentUnavailable">Tệp đính kèm không khả dụng.</string>
+  <string name="loadingBoard">Đang tải bàn cờ…</string>
+  <string name="addEmoji">Thêm biểu tượng cảm xúc</string>
+  <string name="removeBoard">Xóa bàn cờ</string>
+  <string name="removeMessageHelp">Xóa các tin nhắn đã chọn khỏi cuộc trò chuyện cho tất cả mọi người?</string>
+  <string name="invalidBoard">Không thể tải bàn cờ tướng này</string>
+  <string name="startFromPosition">Bắt đầu từ thế cờ này</string>
+  <string name="openBoardSource">Mở nguồn gốc</string>
+  <string name="drawOnBoard">Vẽ lên bàn cờ</string>
+  <string name="removeMessage">Xóa tin nhắn</string>
 </resources>

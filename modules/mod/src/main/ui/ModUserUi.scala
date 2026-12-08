@@ -49,13 +49,16 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
     mzSection("actions")(
       div(cls := "btn-rack")(
         Granter(_.ModMessage).option:
-          postForm(action := routes.Mod.spontaneousInquiry(u.username), title := "Start an inquiry"):
-            submitButton(cls := "btn-rack__btn inquiry", title := "Hotkey: i")(iconTag)
+          postForm(
+            action := routes.Mod.spontaneousInquiry(u.username),
+            title := trans.web.modStartAnInquiry.txt()
+          ):
+            submitButton(cls := "btn-rack__btn inquiry", title := trans.web.modHotkeyI.txt())(iconTag)
         ,
         Granter(_.UserEvaluate).option:
           postForm(
             action := routes.Mod.refreshUserAssess(u.username),
-            title := "Collect data and ask irwin and Kaladin",
+            title := trans.web.modCollectDataAndAskIrwinAndKaladin.txt(),
             cls := "xhr"
           ):
             submitButton(cls := "btn-rack__btn")("Evaluate")
@@ -64,21 +67,21 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           a(
             cls := "btn-rack__btn",
             href := routes.GameMod.index(u.username),
-            title := "View games"
-          )("Games")
+            title := trans.web.modViewGames.txt()
+          )(trans.site.games.txt())
         ,
         Granter(_.Shadowban).option:
           a(
             cls := "btn-rack__btn",
             href := routes.Mod.communicationPublic(u.id),
-            title := "View communications"
-          )("Comms")
+            title := trans.web.modViewCommunications.txt()
+          )(trans.web.modComms.txt())
       ),
       Granter(_.AccountInfo).option:
         div(cls := "btn-rack")(
           postForm(
             action := routes.Mod.alt(u.username, !u.marks.alt),
-            title := "Preemptively close unauthorized alt.",
+            title := trans.web.modPreemptivelyCloseUnauthorizedAlt.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -91,7 +94,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ,
           postForm(
             action := routes.Mod.engine(u.username, !u.marks.engine),
-            title := "This user is clearly cheating.",
+            title := trans.web.modThisUserIsClearlyCheating.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -101,7 +104,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ,
           postForm(
             action := routes.Mod.booster(u.username, !u.marks.boost),
-            title := "Marks the user as a booster or sandbagger.",
+            title := trans.web.modMarksTheUserAsABoosterOr.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -112,7 +115,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           frag(
             postForm(
               action := routes.Mod.troll(u.username, !u.marks.troll),
-              title := "Enable/disable communication features for this user.",
+              title := trans.web.modEnableDisableCommunicationFeaturesForThisUser.txt(),
               cls := "xhr"
             )(
               submitButton(
@@ -124,7 +127,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
               frag(
                 postForm(
                   action := routes.Mod.deletePmsAndChats(u.username),
-                  title := "Delete all PMs and public chat messages",
+                  title := trans.web.modDeleteAllPMsAndPublicChatMessages.txt(),
                   cls := "xhr"
                 ):
                   submitButton(
@@ -135,7 +138,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
                 ,
                 postForm(
                   action := routes.Mod.isolate(u.username, !u.marks.isolate),
-                  title := "Isolate user by preventing all PMs, follows and challenges",
+                  title := trans.web.modIsolateUserByPreventingAllPMsFollows.txt(),
                   cls := "xhr"
                 )(
                   submitButton(
@@ -147,7 +150,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ),
           postForm(
             action := routes.Mod.kid(u.username, !u.kid.value),
-            title := "Activate kid mode if not already the case",
+            title := trans.web.modActivateKidModeIfNotAlreadyThe.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -157,7 +160,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ,
           postForm(
             action := routes.Mod.rankban(u.username, !u.marks.rankban),
-            title := "Include/exclude this user from the rankings.",
+            title := trans.web.modIncludeExcludeThisUserFromTheRankings.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -167,7 +170,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ,
           postForm(
             action := routes.Mod.arenaBan(u.username, !u.marks.arenaBan),
-            title := "Enable/disable this user from joining all arenas.",
+            title := trans.web.modEnableDisableThisUserFromJoiningAll.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -177,7 +180,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ,
           postForm(
             action := routes.Mod.prizeban(u.username, !u.marks.prizeban),
-            title := "Enable/disable this user from joining prized tournaments.",
+            title := trans.web.modEnableDisableThisUserFromJoiningPrized.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -187,7 +190,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
           ,
           postForm(
             action := routes.Mod.reportban(u.username, !u.marks.reportban),
-            title := "Enable/disable the report feature for this user.",
+            title := trans.web.modEnableDisableTheReportFeatureForThis.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -203,10 +206,10 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
             if u.enabled.yes then
               postForm(
                 action := routes.Mod.closeAccount(u.username),
-                title := "Disables this account.",
+                title := trans.web.modDisablesThisAccount.txt(),
                 cls := "xhr"
               )(
-                submitButton(cls := "btn-rack__btn")("Close")
+                submitButton(cls := "btn-rack__btn")(trans.site.close.txt())
               )
             else if closedFlags.exists(_.deleted) then "Deleted"
             else
@@ -215,7 +218,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
                 else
                   postForm(
                     action := routes.Mod.reopenAccount(u.username),
-                    title := "Re-activates this account.",
+                    title := trans.web.modReActivatesThisAccount.txt(),
                     cls := "xhr"
                   )(submitButton(cls := "btn-rack__btn active")("Closed"))
                 ,
@@ -227,7 +230,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
         div(cls := "btn-rack")(
           postForm(
             action := routes.Mod.disableTwoFactor(u.username),
-            title := "Disables two-factor authentication for this account.",
+            title := trans.web.modDisablesTwoFactorAuthenticationForThisAccount.txt(),
             cls := "xhr"
           ):
             submitButton(
@@ -267,7 +270,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
                 tpe := "email",
                 value := emails.current.so(_.value),
                 name := "email",
-                placeholder := "Email address",
+                placeholder := trans.web.modEmailAddress.txt(),
                 autocomplete := "off"
               ),
               submitButton(cls := "button", dataIcon := Icon.Checkmark)
@@ -282,12 +285,12 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
                   u.username.value
                 ).filter(_.nonEmpty).mkString("+OR+"),
               target := "_blank",
-              title := "View email history",
+              title := trans.web.modViewEmailHistory.txt(),
               cls := "btn-rack btn-rack__btn"
             )("Email Logs"),
             postForm(
               action := routes.Mod.blankPassword(u.username),
-              title := "Blank the password",
+              title := trans.web.modBlankThePassword.txt(),
               cls := "btn-rack"
             ):
               submitButton(cls := "btn-rack__btn yes-no-confirm")("Blank password")
@@ -296,7 +299,7 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
       Granter(_.FreePatron).option {
         postForm(
           action := routes.Mod.freePatron(u.username),
-          title := "Give free Patron wings for a month",
+          title := trans.web.modGiveFreePatronWingsForAMonth.txt(),
           cls := "btn-rack"
         ):
           submitButton(cls := "btn-rack__btn yes-no-confirm")("Free Patron")
@@ -314,8 +317,8 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
 
   def prefs(u: User, hasKeyboardMove: Boolean, hasVoice: Boolean)(using Context) =
     val prefList = List(
-      hasKeyboardMove.option(li("keyboard moves")),
-      hasVoice.option(li("voice moves"))
+      hasKeyboardMove.option(li(trans.web.modKeyboardMoves.txt())),
+      hasVoice.option(li(trans.web.modVoiceMoves.txt()))
     ).flatten
     frag(
       canViewRolesOf(u).option(
@@ -328,14 +331,14 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
       ),
       prefList.nonEmpty.option:
         mzSection("preferences")(
-          strong(cls := "text inline", dataIcon := Icon.Gear)("Notable preferences"),
+          strong(cls := "text inline", dataIcon := Icon.Gear)(trans.web.modNotablePreferences.txt()),
           ul(prefList)
         )
     )
 
-  def showRageSitAndPlaybans(rageSit: RageSit, playbans: Int): Frag =
+  def showRageSitAndPlaybans(rageSit: RageSit, playbans: Int)(using Translate): Frag =
     mzSection("sitdccounter")(
-      strong(cls := "text inline")("Ragesits / playbans"),
+      strong(cls := "text inline")(trans.web.modRagesitsPlaybans.txt()),
       strong(cls := "fat")(rageSit.counterView, " / ", playbans)
     )
 
@@ -439,14 +442,14 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
       table(cls := "slist")(
         thead(
           tr(
-            th(a(href := routes.GameMod.index(u.username))("Games view")),
-            th("Game"),
-            th("Centi-Pawn", br, "(Avg ± SD)"),
-            th("Move Times", br, "(Avg ± SD)"),
-            th(span(title := "The frequency of which the user leaves the game page.")("Blurs")),
-            th(span(title := "Bot detection using grid click analysis.")("Bot")),
-            th("Date"),
-            th(span(title := "Aggregate match")(raw("&Sigma;")))
+            th(a(href := routes.GameMod.index(u.username))(trans.web.modGamesView.txt())),
+            th(trans.web.modGame2.txt()),
+            th(trans.web.modCentiPawn.txt(), br, "(Avg ± SD)"),
+            th(trans.web.modMoveTimes.txt(), br, "(Avg ± SD)"),
+            th(span(title := trans.web.modTheFrequencyOfWhichTheUserLeaves.txt())(trans.web.modBlurs.txt())),
+            th(span(title := trans.web.modBotDetectionUsingGridClickAnalysis.txt())(trans.web.modBot.txt())),
+            th(trans.web.modDate.txt()),
+            th(span(title := trans.web.modAggregateMatch.txt())(raw("&Sigma;")))
           )
         ),
         tbody(
@@ -535,12 +538,12 @@ final class ModUserUi(helpers: Helpers, modUi: ModUi, mailerEventsUrl: Url):
       table(cls := "slist slist-pad mod-user-table")(
         thead(
           tr(
-            th("User"),
-            th("Games"),
-            th("Marks"),
-            th("Closed"),
-            th("Created"),
-            th("Active"),
+            th(trans.web.modUser.txt()),
+            th(trans.site.games.txt()),
+            th(trans.web.modMarks.txt()),
+            th(trans.web.modClosed.txt()),
+            th(trans.web.modCreated.txt()),
+            th(trans.web.modActive.txt()),
             eraseButton.option(th),
             checkboxes.option(ModUserTableUi.selectAltAll)
           )

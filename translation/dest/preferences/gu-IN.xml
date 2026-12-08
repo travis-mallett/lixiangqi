@@ -10,7 +10,7 @@
   <string name="pieceDestinations">પીસ ડેસ્ટિનેશન (માન્ય ચાલ અને પ્રીમૂવ્સ)</string>
   <string name="boardCoordinates">બોર્ડ કોઓર્ડિનેટ્સ (A-H, 1-8)</string>
   <string name="moveListWhilePlaying">રમતી વખતે સૂચિ ખસેડો</string>
-  <string name="pgnPieceNotation">નોટેશન </string>
+  <string name="pgnPieceNotation">નોટેશન</string>
   <string name="chessPieceSymbol">ચેસ પીસ પ્રતીક</string>
   <string name="pgnLetter">અક્ષર (K, Q, R, B, N)</string>
   <string name="zenMode" comment="zenMode&#10;&#10;This is not the religious meaning. Turning this option on takes away make elements of the user interface.&#10;&#10;Can also translate as 'Focus mode' as one example.">ઝેન મોડ</string>

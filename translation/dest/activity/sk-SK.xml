@@ -8,12 +8,6 @@
     <item quantity="many">Podporuje lichess.org %1$s mesiacov ako %2$s</item>
     <item quantity="other">Podporuje lichess.org %1$s mesiacov ako %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Precvičená %1$s pozícia v %2$s</item>
-    <item quantity="few">Precvičené %1$s pozície v %2$s</item>
-    <item quantity="many">Precvičených %1$s pozícii v %2$s</item>
-    <item quantity="other">Precvičených %1$s pozícii v %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Riešená %s taktická úloha</item>
     <item quantity="few">Riešené %s taktické úlohy</item>

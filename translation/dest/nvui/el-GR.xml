@@ -23,36 +23,36 @@
   <string name="moveToPieceByType">Μετακίνηση σε τετράγωνο χρησιμοποιώντας τα ονόματα κομματιών. Για παράδειγμα, πατώντας επαναλαμβανόμενα το πλήκτρο k θα μεταβείτε διαδοχικά σε κάθε τετράγωνο στο οποίο υπάρχει ίππος. Χρησιμοποιήστε κεφαλαία γράμματα για να αλλάξετε τη σειρά μετάβασης.</string>
   <string name="moveToRank">Μετάβαση σε γραμμή από 1 ως 8.</string>
   <string name="moveToFile">Μετάβαση σε στήλη από a ως h.</string>
-  <string name="announcePieceLocations">Εκφώνηση των θέσεων των κομματιών. Παραδείγματα: p κεφαλαίο N για τους λευκούς ίππους, p μκρό k για τον μαύρο βασιλιά και p κεφαλαίο A για όλα τα λευκά κομμάτια.</string>
+  <string name="announcePieceLocations">Εκφώνηση των θέσεων των κομματιών. Παραδείγματα: p κεφαλαίο N για τους κόκκινους ίππους, p μκρό k για τον μαύρο βασιλιά και p κεφαλαίο A για όλα τα κόκκινα κομμάτια.</string>
   <string name="announcePiecesOnRankOrFile">Εκφώνηση όλων των κομματιών που βρίσκονται σε μια γραμμή ή στήλη. Παραδείγματα: s a, s 1.</string>
   <string name="goToBoard">Μετάβαση στη σκακιέρα. Το τετράγωνο που είναι αρχικά επιλεγμένο είναι το e-4. Μπορείτε να μεταβείτε και σε άλλα τετράγωνα. Για παράδειγμα, ο συνδυασμός board a-1 ή b a-1 θα σας μεταφέρει στο τετράγωνο a-1.</string>
   <string name="movePiece">Για να μετακινήσετε ένα κομμάτι, χρησιμοποιήστε τον τυπικό αλγεβρικό τρόπο γραφής.</string>
   <string name="promotion">Για να προάγετε ένα πιόνι σε οτιδήποτε άλλο εκτός από βασίλισσα, χρησιμοποιήστε το σύμβολο ίσον. Για παράδειγμα, ο συνδυασμός a-8-ίσον προάγει το πιόνι σε ίππο.</string>
   <string name="king">βασιλιάς</string>
-  <string name="whiteKing">λευκός βασιλιάς</string>
+  <string name="whiteKing">κόκκινος βασιλιάς</string>
   <string name="blackKing">μαύρος βασιλιάς</string>
   <string name="queen">βασίλισσα</string>
-  <string name="whiteQueen">λευκή βασίλισσα</string>
+  <string name="whiteQueen">κόκκινη βασίλισσα</string>
   <string name="blackQueen">μαύρη βασίλισσα</string>
   <string name="rook">πύργος</string>
-  <string name="whiteRook">λευκός πύργος</string>
+  <string name="whiteRook">κόκκινος πύργος</string>
   <string name="blackRook">μαύρος πύργος</string>
   <string name="bishop">αξιωματικός</string>
-  <string name="whiteBishop">λευκός αξιωματικός</string>
+  <string name="whiteBishop">κόκκινος αξιωματικός</string>
   <string name="blackBishop">μαύρος αξιωματικός</string>
   <string name="knight">ίππος</string>
-  <string name="whiteKnight">λευκός ίππος</string>
+  <string name="whiteKnight">κόκκινος ίππος</string>
   <string name="blackKnight">μαύρος ίππος</string>
   <string name="pawn">πιόνι</string>
-  <string name="whitePawn">λευκό πιόνι</string>
+  <string name="whitePawn">κόκκινο πιόνι</string>
   <string name="blackPawn">μαύρο πιόνι</string>
   <string name="sanSymbols" comment="Keep this order: king queen rook bishop knight takes">K Q R B N x</string>
   <string name="sanTakes" comment="x in standard notation">τρώει</string>
   <string name="sanCheck" comment="+ in standard notation">σαχ</string>
   <string name="sanCheckmate" comment="# in standard notation">ματ</string>
   <string name="sanPromotesTo" comment="= in standard notation">προάγεται σε</string>
-  <string name="sanShortCastling" comment="O-O in standard notation">μικρό ροκέ</string>
-  <string name="sanLongCastling" comment="O-O-O in standard notation">μεγάλο ροκέ</string>
+  <string name="sanShortCastling" comment="O-O in standard notation">σύντομη κίνηση</string>
+  <string name="sanLongCastling" comment="O-O-O in standard notation">μεγάλη κίνηση</string>
   <string name="sanDroppedOn" comment="crazyhouse @">τοποθετείται στο</string>
   <string name="invalidMove">Αντικανονική κίνηση</string>
   <string name="premoveCancelled">Το premove ακυρώθηκε</string>
@@ -61,4 +61,83 @@
   <string name="copyToClipboard">Αντιγραφή %s στο πρόχειρο</string>
   <string name="copiedToClipboard">Το %s αντιγράφηκε στο πρόχειρο</string>
   <string name="pgnAndFen">PGN και FEN</string>
+  <string name="accessibleMoveNotation">Εμφάνιση κινήσεων</string>
+  <string name="accessibleSpectating">Παρακολούθηση</string>
+  <string name="accessibleTourOverview">Επισκόπηση</string>
+  <string name="accessibleTourPlayers">Παίκτες</string>
+  <string name="general">στρατηγός</string>
+  <string name="advisor">σύμβουλος</string>
+  <string name="elephant">ελέφαντας</string>
+  <string name="horse">άλογο</string>
+  <string name="chariot">άρμα</string>
+  <string name="cannon">κανόνι</string>
+  <string name="soldier">στρατιώτης</string>
+  <string name="concealedPiece">κλειστό κομμάτι</string>
+  <string name="emptyLocation">κενό</string>
+  <string name="pieceLetter">Γράμμα κομματιού</string>
+  <string name="pieceName">Όνομα κομματιού</string>
+  <string name="redUppercaseLetter">Κεφαλαίο γράμμα για τα κόκκινα</string>
+  <string name="redUppercaseName">Όνομα με κεφαλαία για τα κόκκινα</string>
+  <string name="sideLetter">Γράμμα πλευράς</string>
+  <string name="sideName">Όνομα πλευράς</string>
+  <string name="positionBefore">Συντεταγμένες πριν από το κομμάτι</string>
+  <string name="positionAfter">Συντεταγμένες μετά το κομμάτι</string>
+  <string name="plainBoard">Απλή διάταξη σκακιέρας</string>
+  <string name="tableBoard">Πίνακας με επικεφαλίδες γραμμών και στηλών</string>
+  <string name="moveFromTo">Από %1$s σε %2$s</string>
+  <string name="accessiblePageLayout">Διάταξη σελίδας</string>
+  <string name="accessibleMoveInput">Κίνηση (για παράδειγμα h3h6 ή a10a9)</string>
+  <string name="accessiblePlayMove">Εκτέλεση κίνησης</string>
+  <string name="accessibleYouPlaySide">Παίζετε με τα %1$s</string>
+  <string name="accessibleMistakeOf">Λάθος %1$s από %2$s</string>
+  <string name="accessibleServerAnalysisComplete">Η ανάλυση στον διακομιστή ολοκληρώθηκε</string>
+  <string name="accessibleBoardSettings">Ρυθμίσεις σκακιέρας</string>
+  <string name="accessiblePieceStyle">Εμφάνιση κομματιού</string>
+  <string name="accessiblePiecePrefixStyle">Μορφή προθέματος κομματιού</string>
+  <string name="accessibleShowPosition">Εμφάνιση θέσης</string>
+  <string name="accessibleBoardLayout">Διάταξη σκακιέρας</string>
+  <string name="accessibleUseArrowKeys">Χρησιμοποιήστε τα βέλη για πλοήγηση στην παρτίδα.</string>
+  <string name="accessibleCommandInstructions">Πληκτρολογήστε αυτές τις εντολές στο πεδίο εντολών.</string>
+  <string name="accessiblePreviousMove">προηγούμενη κίνηση</string>
+  <string name="accessibleNextMove">επόμενη κίνηση</string>
+  <string name="accessibleTopEngineMove">καλύτερη κίνηση της μηχανής</string>
+  <string name="accessibleFirstMove">πρώτη κίνηση</string>
+  <string name="accessibleLastMove">τελευταία κίνηση</string>
+  <string name="accessibleLocalEvalEnabled">η τοπική αξιολόγηση είναι ενεργή</string>
+  <string name="accessibleMateForSide">ματ σε %1$s για τα %2$s</string>
+  <string name="accessibleLocalEvalNotAllowed">δεν επιτρέπεται τοπική αξιολόγηση</string>
+  <string name="accessibleLocalEvalNotEnabled">η τοπική αξιολόγηση δεν έχει ενεργοποιηθεί</string>
+  <string name="accessibleAnnounceLastMoveEval">εκφώνηση αξιολόγησης της τελευταίας κίνησης από τον υπολογιστή</string>
+  <string name="accessibleAnnounceTopEngineMove">εκφώνηση καλύτερης κίνησης της μηχανής</string>
+  <string name="accessibleReturnToPreviousMove">επιστροφή στην προηγούμενη κίνηση</string>
+  <string name="accessibleGoToNextMove">μετάβαση στην επόμενη κίνηση</string>
+  <string name="accessibleSwitchPreviousVariation">μετάβαση στην προηγούμενη βαριάντα</string>
+  <string name="accessibleSwitchNextVariation">μετάβαση στην επόμενη βαριάντα</string>
+  <string name="accessibleTourDetails">Στοιχεία τουρνουά</string>
+  <string name="accessibleLoadPlayerList">Φόρτωση λίστας παικτών</string>
+  <string name="accessibleStudyDetails">Στοιχεία μελέτης</string>
+  <string name="accessibleStudyTitleAndOwner">Τίτλος: %1$s. Δημιουργός: %2$s</string>
+  <string name="accessibleCurrentGroup">Τρέχουσα ομάδα:</string>
+  <string name="accessibleCurrentRound">Τρέχων γύρος:</string>
+  <string name="accessibleCurrentChapter">Τρέχον κεφάλαιο:</string>
+  <string name="accessibleEditCurrentChapter">Επεξεργασία τρέχοντος κεφαλαίου</string>
+  <string name="accessibleAddNewChapter">Προσθήκη νέου κεφαλαίου</string>
+  <string name="accessibleRetrospectPlayedMove">Κίνηση %1$s, ο παίκτης %2$s έπαιξε %3$s, %4$s</string>
+  <string name="accessibleAnnounceComputerEvaluation">εκφώνηση αξιολόγησης του υπολογιστή</string>
+  <string name="accessibleEvaluationButton">αξιολόγηση</string>
+  <string name="accessibleClocksButton">ρολόγια</string>
+  <string name="accessibleRedLower">κόκκινα</string>
+  <string name="accessibleBlackLower">μαύρα</string>
+  <string name="nvuiInvalidPromotionPiece">Μη έγκυρο κομμάτι προαγωγής. q για βασίλισσα, n για ίππο, r για πύργο, b για αξιωματικό</string>
+  <string name="nvuiPromotionCancelled">η προαγωγή ακυρώθηκε</string>
+  <string name="nvuiInvalidAntichessPromotionPiece">Μη έγκυρο κομμάτι προαγωγής. q για βασίλισσα, n για ίππο, r για πύργο, b για αξιωματικό, k για βασιλιά</string>
+  <string name="nvuiSquareNotSelectable">Δεν μπορεί να επιλεγεί το %s</string>
+  <string name="nvuiSquareSelected">Επιλέχθηκε το %s</string>
+  <string name="nvuiAntichessPromotion">Προαγωγή σε κομμάτι. q για βασίλισσα, n για ίππο, r για πύργο, b για αξιωματικό, k για βασιλιά</string>
+  <string name="nvuiPromotion">Προαγωγή σε κομμάτι. q για βασίλισσα, n για ίππο, r για πύργο, b για αξιωματικό</string>
+  <string name="nvuiPromoteQueen">προαγωγή σε βασίλισσα</string>
+  <string name="nvuiPromoteKnight">προαγωγή σε ίππο</string>
+  <string name="nvuiPromoteRook">προαγωγή σε πύργο</string>
+  <string name="nvuiPromoteBishop">προαγωγή σε αξιωματικό</string>
+  <string name="nvuiPromoteKing">προαγωγή σε βασιλιά</string>
 </resources>

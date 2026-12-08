@@ -3,7 +3,7 @@
   <string name="community">Κοινότητα</string>
   <string name="byMonth">Ανά μήνα</string>
   <string name="byTopic">Ανά θέμα</string>
-  <string name="byLichess">Από το Lichess</string>
+  <string name="byLichess">Από το LiXiangQi</string>
   <string name="myFriends">Οι φίλοι μου</string>
   <string name="myLikes">Αγαπημένες αναρτήσεις</string>
   <string name="myBlog">Το ιστολόγιό μου</string>
@@ -13,7 +13,7 @@
     <item quantity="other">%s αναρτήσεις ιστολογίου</item>
   </plurals>
   <string name="continueReadingPost">Συνεχίστε εδώ για να διαβάσετε αυτή την ανάρτηση</string>
-  <string name="lichessBlogPostsFromXYear">Αναρτήσεις στο ιστολόγιο του Lichess το \"%s\"</string>
+  <string name="lichessBlogPostsFromXYear">Αναρτήσεις στο ιστολόγιο του LiXiangQi το \"%s\"</string>
   <string name="previousBlogPosts">Προηγούμενες αναρτήσεις</string>
   <string name="xBlog">Ιστολόγιο του χρήστη %s</string>
   <string name="newPost">Νέα ανάρτηση</string>
@@ -52,12 +52,32 @@
   <string name="imageAlt">Εναλλακτικό κείμενο (alt text) εικόνας</string>
   <string name="imageCredit">Πηγή εικόνας</string>
   <string name="deleteBlog">Οριστική διαγραφή ανάρτησης</string>
-  <string name="safeToUseImages">Είναι ασφαλές να χρησιμοποιείτε εικόνες από τις ακόλουθες ιστοσελίδες: </string>
+  <string name="safeToUseImages">Είναι ασφαλές να χρησιμοποιείτε εικόνες από τις ακόλουθες ιστοσελίδες:</string>
   <string name="selectPostTopics">Επιλέξτε τα θέματα που είναι σχετικά με την ανάρτησή σας</string>
-  <string name="useImagesYouMadeYourself">Μπορείτε επίσης να χρησιμοποιήσετε εικόνες που δημιουργήσατε εσείς, φωτογραφίες που τραβήξατε και στιγμιότυπα οθόνης από το Lichess – με λίγα λόγια οτιδήποτε δεν έχει κατοχυρωμένα δικαιώματα πνευματικής ιδιοκτησίας.</string>
+  <string name="useImagesYouMadeYourself">Μπορείτε επίσης να χρησιμοποιήσετε εικόνες που δημιουργήσατε εσείς, φωτογραφίες που τραβήξατε και στιγμιότυπα οθόνης από το LiXiangQi – με λίγα λόγια οτιδήποτε δεν έχει κατοχυρωμένα δικαιώματα πνευματικής ιδιοκτησίας.</string>
   <string name="safeAndRespectfulContent">Το περιεχόμενο που δημοσιεύετε πρέπει να είναι ασφαλές και με σεβασμό προς όλους. Η αναπαραγωγή περιεχομένου τρίτων απαγορεύεται.</string>
   <string name="inappropriateContentAccountClosed">Σε περίπτωση που εντοπίσουμε αναρτήσεις με ακατάλληλο περιεχόμενο στο ιστολόγιό σας, ενδέχεται να προβούμε στο κλείσιμο του λογαριασμού σας.</string>
   <string name="blogTips">Απλές συμβουλές για τη δημιουργία μιας επιτυχημένης ανάρτησης</string>
   <string name="discussThisBlogPostInTheForum">Συζητήστε αυτήν την ανάρτηση στο φόρουμ</string>
   <string name="youBlockedByBlogAuthor">Έχετε αποκλειστεί από τον συγγραφέα του ιστολογίου.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Επίσημη ανάρτηση του LiXiangQi</string>
+  <string name="publishAsOfficial">Δημοσίευση ως επίσημη ανάρτηση του LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Οι δημοσιευμένες αναρτήσεις εμφανίζονται στο ιστολόγιο του LiXiangQi. Διατηρείται το όνομα του αρχικού συντάκτη. Άλλα άτομα με δικαίωμα επίσημης δημοσίευσης δεν μπορούν να επεξεργαστούν την ανάρτηση.</string>
+  <string name="officialPostPermissionRequired">Οι συντονιστές ιστολογίων μπορούν να προωθούν αναρτήσεις της κοινότητας. Για να αλλάξει ο επίσημος χαρακτηρισμός μιας ανάρτησης ή να δημοσιευτεί επίσημο προσχέδιο, ο συντάκτης πρέπει να έχει δικαίωμα επίσημης δημοσίευσης.</string>
+  <string name="articleLanguage">Γλώσσα άρθρου</string>
+  <string name="translations">Μεταφράσεις</string>
+  <string name="originalArticle">Πρωτότυπο άρθρο</string>
+  <string name="translationUnavailable">Το άρθρο δεν διατίθεται στη γλώσσα που προτιμάτε. Επιλέξτε μία από τις διαθέσιμες εκδόσεις παρακάτω.</string>
+  <string name="translationNeedsReview">Το πρωτότυπο άλλαξε. Η μετάφραση περιμένει έλεγχο.</string>
+  <string name="translatedBy">Μετάφραση: %s</string>
+  <string name="reviewedBy">Έλεγχος: %s</string>
+  <string name="translator">Μεταφραστής</string>
+  <string name="translationPublished">Πρώτη δημοσίευση μετάφρασης</string>
+  <string name="translationUpdated">Ενημέρωση μετάφρασης</string>
+  <string name="translationReviewed">Συνέκρινα αυτή την έκδοση με το τρέχον πρωτότυπο και έλεγξα τη γλώσσα, την τεχνική ακρίβεια και την απόδοση του περιεχομένου στην οθόνη.</string>
+  <string name="publishTranslation">Δημοσίευση μετάφρασης</string>
+  <string name="unpublishTranslation">Απόσυρση μετάφρασης</string>
+  <string name="translationConflict">Το άρθρο ή η μετάφραση άλλαξε. Φορτώστε ξανά το πρόγραμμα επεξεργασίας πριν από την αποθήκευση.</string>
+  <string name="translationReviewRequired">Ελέγξτε αυτή την έκδοση πριν τη δημοσιεύσετε.</string>
 </resources>

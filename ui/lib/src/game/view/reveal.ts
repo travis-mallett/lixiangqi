@@ -8,6 +8,7 @@ import { jieqiRoleName } from '../roleName';
 export async function chooseReveal(
   outcomes: readonly RevealChoice[],
   side: 'red' | 'black',
+  showOdds = true,
 ): Promise<string | undefined> {
   const content = document.createElement('div');
   const heading = document.createElement('h2');
@@ -30,7 +31,7 @@ export async function chooseReveal(
     button.append(
       piece,
       document.createTextNode(
-        `${(army ? i18n.site[army] + ' ' : '') + jieqiRoleName(pieceRole)} (${total ? count + '/' + total : percent.format(probability)})`,
+        `${(army ? i18n.site[army] + ' ' : '') + jieqiRoleName(pieceRole)}${showOdds ? ' (' + (total ? count + '/' + total : percent.format(probability)) + ')' : ''}`,
       ),
     );
     choices.append(button);

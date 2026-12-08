@@ -39,7 +39,7 @@ ${trans.common_orPaste.txt()}
             htmlBody = emailMessage(
               pDesc(trans.emailChange_intro()),
               p(trans.emailChange_click()),
-              potentialAction(metaName("Change email address"), Mailer.html.url(url)),
+              potentialAction(metaName(trans.emailChange_action.txt()), Mailer.html.url(url)),
               serviceNote
             ).some
           )

@@ -45,7 +45,7 @@ export function initModule(): void {
             (requestedToggleInput?.checked || grantedToggleInput?.checked) &&
             (modAction.value === 'decline' || !(requestedToggleInput?.checked || grantedToggleInput?.checked))
           ) {
-            const reason = await prompt('Reason (optional):');
+            const reason = await prompt(i18n.site.optionalReasonPrompt);
             if (reason === null) return;
             el<HTMLInputElement>('input[name="approval.reason"]')!.value = reason;
           }
@@ -85,7 +85,7 @@ export function initModule(): void {
   $('.youtube-link-box button')
     .prop('disabled', true)
     .addClass('disabled')
-    .attr('title', 'Not yet available, please try again soon!'); // until google validates our token
+    .attr('title', i18n.site.streamerLinkUnavailable); // until google validates our token
 
   window.addEventListener('message', async ev => {
     if (ev.origin !== location.origin || !ev.data?.ok) return;
@@ -120,7 +120,7 @@ export function initModule(): void {
   async function clickUnlink(platform: Platform) {
     const box = oauths[platform];
     const rsp = await fetch(box.unlinkBtn!.dataset.href!, { method: 'POST' });
-    if (!rsp.ok) alert('Failed to unlink. Try reloading the page.');
+    if (!rsp.ok) alert(i18n.site.failedToUnlinkStreamer);
     box.url?.remove();
     box.div.classList.remove('linked');
     box.url = null;
@@ -129,14 +129,12 @@ export function initModule(): void {
 
   async function chooseYoutubeChannel(channels: Record<string, string>): Promise<string> {
     if (Object.values(channels).length === 0) {
-      throw $trim`
-        Could not find a channel. Did you pick your YouTube brand account on the
-        "Sign in with Google" screen?`;
+      throw i18n.site.streamerYoutubeChannelNotFound;
     }
     const ch = await choose(i18n.streamer.chooseYoutubeChannel, Object.values(channels), undefined, true);
     const chid = Object.entries(channels).find(([, name]) => name === ch)![0];
     const rsp = await fetch(`/streamer/oauth/youtube/choose/${chid}`, { method: 'POST' });
-    if (!rsp.ok) throw new Error(`Server error: ${rsp.statusText}`);
+    if (!rsp.ok) throw new Error(i18n.site.streamerChannelServerError(rsp.statusText));
     return await rsp.text();
   }
 

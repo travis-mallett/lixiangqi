@@ -1,3 +1,5 @@
+import { escapeHtml } from '@/common';
+
 type Fetch<Result> = (term: string) => Promise<Result[]>;
 
 export interface CompleteOpts<Result> {
@@ -13,7 +15,9 @@ export interface CompleteOpts<Result> {
 
 export function complete<Result>(opts: CompleteOpts<Result>): void {
   const minLength = opts.minLength || 3,
-    empty = opts.empty || (() => '<div class="complete-list__empty">No results.</div>'),
+    empty =
+      opts.empty ||
+      (() => `<div class="complete-list__empty">${escapeHtml(i18n.site.autocompleteNoResults)}</div>`),
     cache = new Map<string, Result[]>(),
     fetchResults: Fetch<Result> = async term => {
       if (cache.has(term)) return new Promise(res => setTimeout(() => res(cache.get(term)!), 50));

@@ -37,9 +37,6 @@ Napríklad, odhadované trvanie 5+3 partie je 5 × 60 + 40 × 3 = 420 sekúnd.</
   <string name="durationFormula">(počiatočný čas na hodinách) + 40 × (prídavok na hodinách)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Aké varianty môžem hrať na Lichessi?</string>
-  <string name="lichessSupportChessAnd">Lichess podporuje štandardný šach a %1$s.</string>
-  <string name="eightVariants">8 šachových variant</string>
   <string name="whatIsACPL">Čo je priemerná strata stotiny pešiaka (ACPL)?</string>
   <string name="acplExplanation">Centipawn je merná jednotka použitá v šachu na vyjadrenie výhody. Centipawn sa rovná 1/100 pešiaka. Preto 100 centipawnov = 1 pešiak. Tieto hodnoty v hre nehrajú žiadnu formálnu úlohu, sú však užitočné pre hráčov a sú nevyhnutné v počítačových šachoch na hodnotenie pozícií.
 

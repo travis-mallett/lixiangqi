@@ -3,7 +3,7 @@
   <string name="playAgainstComputer">कम्प्युटरसँग खेल्नु</string>
   <string name="gameMode">खेल मोड</string>
   <string name="createLobbyGame">खेल सिर्जना गर्नु</string>
-  <string name="toInviteSomeoneToPlayGiveThisUrl">कसैलाई खैलको लागी निम्तो दिनु परेमा यो लिङ्क (URL) दिनुहोला । </string>
+  <string name="toInviteSomeoneToPlayGiveThisUrl">कसैलाई खैलको लागी निम्तो दिनु परेमा यो लिङ्क (URL) दिनुहोला ।</string>
   <string name="gameOver">खेल सक्कियो ।</string>
   <string name="waitingForOpponent">प्रतिद्वन्दी को प्रतिक्षा गर्दै</string>
   <string name="orLetYourOpponentScanQrCode">वा विपक्षिलाई यो क्यू-आर स्क्यान गर्न दिनुहोस् ।</string>
@@ -21,7 +21,7 @@
   <string name="white">सेतो</string>
   <string name="black">कालो</string>
   <string name="asWhite">सेतो बाट ।</string>
-  <string name="asBlack">कालो बाट । </string>
+  <string name="asBlack">कालो बाट ।</string>
   <string name="randomColor">जुन भए पनि ।</string>
   <string name="createAGame">खेल सिर्जना गर्नुहोस्</string>
   <string name="createTheGame">खेल सिर्जना गर्नु</string>
@@ -64,7 +64,7 @@
   <string name="usingServerAnalysis">सर्भरको विश्लेषण प्रयोग गरिदैं छ</string>
   <string name="loadingEngine">इन्जिन लोड हुदैछ ...</string>
   <string name="calculatingMoves">चालहरूको हिसाब गर्दै...</string>
-  <string name="engineFailed">इन्जीन लोड गर्दा त्रुटी भयो </string>
+  <string name="engineFailed">इन्जीन लोड गर्दा त्रुटी भयो</string>
   <string name="cloudAnalysis">क्लाउड विश्लेषण</string>
   <string name="goDeeper">गहिराइ बढाउनुहोस्</string>
   <string name="showThreat">खतरा देखाउनुहोस्</string>
@@ -75,7 +75,7 @@
   <string name="deleteFromHere">यहाँबाट मेट्नुहोस्</string>
   <string name="collapseVariations">विविधताहरू लुकाउनुहोस्</string>
   <string name="forceVariation">हांगा बनाउनुहोस्</string>
-  <string name="copyVariationPgn">विचलनहरूको PGN सार्नुहोस् </string>
+  <string name="copyVariationPgn">विचलनहरूको PGN सार्नुहोस्</string>
   <string name="move">चाल</string>
   <string name="variantLoss">परिमार्जन मा हार्</string>
   <string name="variantWin">परिमार्जन मा जीत</string>
@@ -98,8 +98,8 @@
     <item quantity="other">%s अर्धचालहरुमा माथ</item>
   </plurals>
   <string name="dtzWithRounding">DTZ50\'\' rounding को साथ, अर्को गोटी खानु वा पिउसो चाल्नु अगाष‍डिका \'आधा चाल\' हरूमा आधारित ।</string>
-  <string name="noGameFound">कुनैपनि खेल भेट्टिएन </string>
-  <string name="maxDepthReached">अधिकतम गहिरई पुग्यो । </string>
+  <string name="noGameFound">कुनैपनि खेल भेट्टिएन</string>
+  <string name="maxDepthReached">अधिकतम गहिरई पुग्यो ।</string>
   <string name="maybeIncludeMoreGamesFromThePreferencesMenu">चयनको सुचिबाट अरु खेलहरु पनि छान्ने कि?</string>
   <string name="openings">प्रारम्भिक चालहरू</string>
   <string name="openingExplorer">प्रारम्भिक चाल अन्वेषक</string>
@@ -109,7 +109,7 @@
   <string name="winPreventedBy50MoveRule">५० चालको नियमबाट जीत रोकियो</string>
   <string name="lossSavedBy50MoveRule">५० चालको नियमबाट हार बच्यो</string>
   <string name="winOr50MovesByPriorMistake">जित वा गल्तिहरूको कारण ५० चाल</string>
-  <string name="lossOr50MovesByPriorMistake">हार वा गलतिको कारण ५० चाल </string>
+  <string name="lossOr50MovesByPriorMistake">हार वा गलतिको कारण ५० चाल</string>
   <string name="unknownDueToRounding">हार-जीत तब मात्र सुनिश्चित छ जब पछिल्को गट्टी खाए पछि वा पिउसोको चाल पछि सिफारिस गरिएको टेबलबेस लाईन पछ्याईन्छ</string>
   <string name="allSet">सबै सक्कियो !!</string>
   <string name="importPgn">PGN आयात</string>
@@ -147,7 +147,7 @@
     <item quantity="one">%s खेलाडी</item>
     <item quantity="other">%s खेलाडीहरू</item>
   </plurals>
-  <string name="drawByMutualAgreement">आपसी सहमाति बराबरी गर्नुहोस् । </string>
+  <string name="drawByMutualAgreement">आपसी सहमाति बराबरी गर्नुहोस् ।</string>
   <string name="fiftyMovesWithoutProgress">कुनै प्रगती बिना ५० चाल</string>
   <string name="currentGames">हालका खेलहरु</string>
   <plurals name="nbGames">
@@ -161,7 +161,7 @@
   <string name="viewInFullSize">पुर्ण आकार हेर्नुहोस्</string>
   <string name="logOut">साइन आउट गर्नुहोस्</string>
   <string name="signIn">साईन इन गर्नुहोस्</string>
-  <string name="rememberMe">मलाई लग्ड-इन राख्नु </string>
+  <string name="rememberMe">मलाई लग्ड-इन राख्नु</string>
   <string name="youNeedAnAccountToDoThat">त्यसको लागि तपाईलाई खाता आवश्यक पर्दछ</string>
   <string name="signUp">दर्ता गर्नुहोस्</string>
   <string name="computersAreNotAllowedToPlay">कम्प्युटर र कम्प्युटरको सहायता लिएका खेलाडीहरुलाई खेल्न निषेधित गरिएको छ। कृपया खेल्दा बुद्धिचाल इन्जिन, डाटाबेस, वा अरु खेलाडीको सहयोग नलिनुहोला। धेरै खाताहरु खोल्न पनि निरुत्साहित गरिन्छ र अत्ति नै धेरै खोलेको खण्डमा तपाईमाथि प्रतिबन्ध लाग्नेछ।</string>
@@ -209,15 +209,15 @@
   <string name="email">इमेल</string>
   <string name="passwordReset">पासवर्ड फेरि राख्नुहोस्</string>
   <string name="forgotPassword">पासवर्ड बिर्सनुभयो?</string>
-  <string name="error.weakPassword">यो पासवर्ड धेरै प्रचलीत र अनुमान गर्न साह्रै सहज छ ।  </string>
+  <string name="error.weakPassword">यो पासवर्ड धेरै प्रचलीत र अनुमान गर्न साह्रै सहज छ ।</string>
   <string name="error.namePassword">कृपया, आफ्नो प्रयोगकर्ता-नामलाई पासवर्डको रूपमा प्रयोग नगर्नुहोस् ।</string>
   <string name="blankedPassword">तपाईँले यहि पासवर्ड अर्को साईटमा प्रयोग गर्नु भएको थियो, र त्यो साईट कमप्रमाइज भएको छ। तपाईको आफ्नै lichess खाताको सुरक्षाका लागी हामी तपाईलाई पासवर्ड बदल्न अनुरोध गर्दछौँ । बुझ्नु भएकोम धन्यवाद।</string>
-  <string name="youAreLeavingLichess">तपाईँ लिचेस छाड्दै हुनुहुन्छ । </string>
+  <string name="youAreLeavingLichess">तपाईँ लिचेस छाड्दै हुनुहुन्छ ।</string>
   <string name="neverTypeYourPassword">आफ्नो लिचेस पासवर्ड अरू साइटमा नहाल्नुहोला ।</string>
   <string name="proceedToX">%s मा जानुहोस् ।</string>
-  <string name="passwordSuggestion">अरुले राख् भनेको पासवर्ड नराख्नुहोला । उनिहरूले तपाईँको खाता चोर्नका लागी त्यो पास्वर्ड प्रयोग गर्ने छन्। </string>
-  <string name="emailSuggestion">अरुले राख् भनेको इमेल नराख्नुहोला । उनिहरूले तपाईँको खाता चोर्नका लागी त्यो पास्वर्ड प्रयोग गर्ने छन्। </string>
-  <string name="emailConfirmHelp">इमेल कन्फर्मेसनका लागी सहयोग </string>
+  <string name="passwordSuggestion">अरुले राख् भनेको पासवर्ड नराख्नुहोला । उनिहरूले तपाईँको खाता चोर्नका लागी त्यो पास्वर्ड प्रयोग गर्ने छन्।</string>
+  <string name="emailSuggestion">अरुले राख् भनेको इमेल नराख्नुहोला । उनिहरूले तपाईँको खाता चोर्नका लागी त्यो पास्वर्ड प्रयोग गर्ने छन्।</string>
+  <string name="emailConfirmHelp">इमेल कन्फर्मेसनका लागी सहयोग</string>
   <string name="emailConfirmNotReceived">साइन अप गरे पछि इमेल पाउनुभएन ?</string>
   <string name="whatSignupUsername">तपाईले साइन-अप गर्ने कुन प्रयोगकर्ता नाम प्रयोग गर्नु भएको थियो ?</string>
   <string name="usernameNotFound">%s: यो नाम भएको कुनै पनि प्रयोग कर्ता फेला पर्न सकेन।</string>
@@ -260,7 +260,7 @@
   <string name="abortGame">खेल रद्द गरौ</string>
   <string name="gameAborted">खेल रद्द गरियो</string>
   <string name="standard">सामान्य</string>
-  <string name="customPosition">कस्टम पोजिसन् </string>
+  <string name="customPosition">कस्टम पोजिसन्</string>
   <string name="unlimited">असीमित</string>
   <string name="mode">मोड</string>
   <string name="casual">अनौपचारिक</string>
@@ -331,7 +331,6 @@
   </plurals>
   <string name="viewTournament">प्रतियोगिता हेरौं</string>
   <string name="backToTournament">प्रतियोगितामा फिर्ता जाऔं</string>
-  <string name="thematic">बिभिन्न शुरुवाती अवस्थाका</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s रेटेड खेल</item>
     <item quantity="other">≥ %s रेटेड खेल</item>
@@ -470,7 +469,7 @@
   </plurals>
   <string name="automaticallyProceedToNextGameAfterMoving">चाल चलेपछि स्वत: अर्को खेलमा जाऔ</string>
   <string name="autoSwitch">आफै खेल बदल्ने</string>
-  <string name="puzzles">पजल </string>
+  <string name="puzzles">पजल</string>
   <string name="name">नाम</string>
   <string name="description">विवरण</string>
   <string name="no">हुदैन</string>
@@ -526,8 +525,8 @@
   <string name="xCompetesInY">%1$s %2$s मा भाग लिनुहुन्छ</string>
   <string name="victory">विजय</string>
   <string name="defeat">हार</string>
-  <string name="victoryVsYInZ">%1$s र %2$s को बिच खेल  -  विधा : %3$s </string>
-  <string name="defeatVsYInZ">%1$s र %2$s को बिच खेल  -  विधा : %3$s </string>
+  <string name="victoryVsYInZ">%1$s र %2$s को बिच खेल  -  विधा : %3$s</string>
+  <string name="defeatVsYInZ">%1$s र %2$s को बिच खेल  -  विधा : %3$s</string>
   <string name="drawVsYInZ">%1$s बनाम %2$s: %3$s मा</string>
   <string name="timeline">समयरेखा</string>
   <string name="starting">शुरू हुंदैछ:</string>
@@ -757,7 +756,7 @@
   <string name="currentMatchScore">हालका खेलहरुकोको स्कोर</string>
   <string name="agreementAssistance">म आफ्नो खेलको क्रममा कहिल्यै पनि कुनै पनि बाहिरी सहायता (कम्प्युटर, डाटाबेस, वा अर्को व्यक्तिसँग) नलिन सहमत छु।</string>
   <string name="agreementNice">म सबै खेलाडीसँग राम्रो व्यवहार गर्न सहमत छु।</string>
-  <string name="agreementMultipleAccounts" comment="%s will be replaced with the translation of 'termsOfService'">म स्विकार्छु कि म (%s मा उल्लिखित कारणहरूले गर्दा बाहेक) एक भन्दा बढी खाता बनाउँने छैन । </string>
+  <string name="agreementMultipleAccounts" comment="%s will be replaced with the translation of 'termsOfService'">म स्विकार्छु कि म (%s मा उल्लिखित कारणहरूले गर्दा बाहेक) एक भन्दा बढी खाता बनाउँने छैन ।</string>
   <string name="searchOrStartNewDiscussion">नयाँ छलफल शुरू गर्नुहोस्।</string>
   <string name="edit">परिमार्जन</string>
   <string name="bullet" comment="Probably best left untranslated. Leave it as 'Bullet' unless your language has a better word for it.">तोप</string>
@@ -783,7 +782,7 @@
   <string name="thisTopicIsArchived">यो विषय सङ्गृहीत छ र यसलाई जवाफ दिन सकिँदैन।</string>
   <string name="joinTheTeamXToPost">यो फोरम म पोस्ट गर्न %1$s मा जोडिनुहोस् ।</string>
   <string name="teamNamedX">%1$s टोली</string>
-  <string name="refundXpointsTimeControlY">%2$s विधामा %1$s रेटिङ् अङ्क फिर्ता । </string>
+  <string name="refundXpointsTimeControlY">%2$s विधामा %1$s रेटिङ् अङ्क फिर्ता ।</string>
   <string name="timeAlmostUp">समय सक्किन लाग्यो!</string>
   <string name="until">सम्म</string>
   <string name="lichessDbExplanation">लिचेसमा खेलिएका रेटेड खेलहरू</string>

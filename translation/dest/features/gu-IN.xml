@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">શૂન્ય જાહેરાત, કોઈ ટ્રેકિંગ નહીં</string>
   <string name="correspondenceWithConditionalPremoves">શરતી પ્રીમૂવ્સ સાથે પત્રવ્યવહાર ચેસ</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">સ્ટાન્ડર્ડ ચેસ અને %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">ડીપ %s સર્વર વિશ્લેષણ</string>
   <plurals name="gamesPerDay">
     <item quantity="one">પ્રતિ દિવસ %s ગેમ</item>

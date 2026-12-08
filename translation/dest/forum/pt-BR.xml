@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="sections">Seções</string>
+  <string name="introduction">Escolha uma seção para ver tópicos ou iniciar uma discussão.</string>
+  <string name="newTopic">Novo tópico</string>
+  <string name="chooseSection">Escolha uma seção para seu tópico</string>
+  <string name="viewTopics">Ver tópicos</string>
+  <string name="latestDiscussion">Discussão mais recente</string>
+  <string name="noDiscussions">Ainda não há discussões</string>
+  <string name="firstTopic">Inicie o primeiro tópico desta seção.</string>
+  <string name="teamBoards">Seções da sua equipe</string>
+  <string name="moderatorBoards">Painéis de moderação</string>
+  <string name="privateDiscussions">Discussões privadas</string>
+  <string name="moderatorBoardsDescription">Discussões do blog e relatórios de diagnóstico ficam separados das seções da comunidade.</string>
+  <string name="topic">Tópico</string>
+  <string name="blogDiscussions">Discussões do blog da comunidade</string>
+  <string name="blogDiscussionsDescription">Discuta publicações do blog da comunidade.</string>
+  <string name="diagnostics">Diagnósticos</string>
+  <string name="diagnosticsDescription">Seus relatórios de diagnóstico</string>
+  <string name="xiangqiDiscussion">Discussão de Xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Discuta estratégia, notícias e eventos de Xiangqi.</string>
+  <string name="gameAnalysis">Análise de partidas</string>
+  <string name="gameAnalysisDescription">Compartilhe partidas e analise posições com a comunidade.</string>
+  <string name="feedback">Sugestões para o LiXiangQi</string>
+  <string name="feedbackDescription">Relate problemas e sugira melhorias para o LiXiangQi.</string>
+  <string name="offTopic">Fora do tema</string>
+  <string name="offTopicDescription">Discussões da comunidade além do Xiangqi.</string>
+  <string name="diagnosticPrivacy">Somente você e os moderadores do LiXiangQi podem ver este fórum.</string>
+</resources>

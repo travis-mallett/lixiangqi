@@ -31,12 +31,12 @@ export const xhrHeader = {
 
 export const ensureOk = async (res: Response): Promise<Response> => {
   if (res.ok) return res;
-  if (res.status === 413) throw new HttpError(res.status, 'The uploaded file is too large');
+  if (res.status === 413) throw new HttpError(res.status, i18n.site.uploadedFileTooLarge);
   if (res.status === 422) {
     const body = await res.json().catch(() => null);
     throw new ValidationError(body?.error || 'Unprocessable entity');
   }
-  if (res.status === 429) throw new HttpError(res.status, 'Too many requests');
+  if (res.status === 429) throw new HttpError(res.status, i18n.site.tooManyRequests);
   throw new HttpError(res.status, `Error ${res.status} ${res.statusText} ${await res.text()}`);
 };
 

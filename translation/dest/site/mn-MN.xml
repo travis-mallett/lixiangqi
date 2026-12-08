@@ -199,7 +199,7 @@
   <string name="forgotPassword">Нэвтрэх үгээ мартсан уу?</string>
   <string name="error.weakPassword">Энэ нууц үг аймшигтай амархан байна хха, бас таахад ч амархан.</string>
   <string name="error.namePassword">Нууц үгэндээ нэвтрэх нэрээ оруулахгүй.</string>
-  <string name="blankedPassword">Та өөр сайтан дээр ижил нууц үг ашигласан байна. Тэрхүү сайтын мэдээллийн хадгалалт сайн биш бөгөөд, та Lichess бүртгэлийнхээ хамгаалалтыг сайжруулахын тулд шинэ нууц үг оруулна уу. </string>
+  <string name="blankedPassword">Та өөр сайтан дээр ижил нууц үг ашигласан байна. Тэрхүү сайтын мэдээллийн хадгалалт сайн биш бөгөөд, та Lichess бүртгэлийнхээ хамгаалалтыг сайжруулахын тулд шинэ нууц үг оруулна уу.</string>
   <string name="youAreLeavingLichess">Чи lichessыг орхиж байна гомдлоо шүү</string>
   <string name="neverTypeYourPassword">Lichess нууц үгээ өөр сайтанд хэзээ ч бүр хэзээ ч битгий хий!</string>
   <string name="proceedToX">%s ийшээ дарна уу</string>
@@ -319,7 +319,6 @@
   <string name="viewTournament">Тэмцээн үзэх</string>
   <string name="backToTournament">Тэмцээний үндсэн хуудас руу эргэж орох</string>
   <string name="noDrawBeforeSwissLimit">Швейцар төрлийн тэмцээн дээр 30 нүүдэл хийгдэхээс өмнө тэнцэж болохгүй.</string>
-  <string name="thematic">Хэлбэржүүлсэн</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">%s-с дээш үнэлгээтэй тоглолт</item>
     <item quantity="other">%s-с дээш үнэлгээтэй өрөг</item>

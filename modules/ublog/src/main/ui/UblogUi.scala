@@ -66,7 +66,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
         post.lived.map { live =>
           if strictDate || DAYS.between(live.at, nowInstant) < 30 then
             semanticDate(live.at)(cls := "ublog-post-card__over-image")
-          else span(cls := "ublog-post-card__over-image")("Timeless")
+          else span(cls := "ublog-post-card__over-image")(trans.web.ublogTimeless.txt())
         },
         if showAuthor != ShowAt.none
         then userIdSpanMini(post.created.by)(cls := s"ublog-post-card__over-image pos-$showAuthor")
@@ -181,7 +181,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
                 posts.currentPageResults.map { card(_, showAuthor = ShowAt.top) },
                 pagerNext(posts, p => archive(language, filter, p).url)
               )
-            else div(cls := "ublog-index__posts--empty")("Nothing to show.")
+            else div(cls := "ublog-index__posts--empty")(trans.web.ublogNothingToShow.txt())
           )
         )
 
@@ -234,7 +234,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       )
 
   def friends(posts: Paginator[UblogPost.PreviewPost])(using Context) = list(
-    title = "Blog posts by friends",
+    title = trans.web.ublogBlogPostsByFriends.txt(),
     posts = posts,
     menuItem = "friends",
     route = (p, _, _) => routes.Ublog.friends(p),
@@ -301,7 +301,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       paginator: Option[Paginator[UblogPost.PreviewPost]] = none
   )(using Context) =
     import BlogsBy.*
-    Page("Search")
+    Page(trans.web.ublogSearch.txt())
       .css("bits.ublog")
       .js(paginator.exists(_.hasNextPage).option(infiniteScrollEsmInit)):
         main(cls := "page-menu")(
@@ -309,13 +309,13 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
           div(cls := "page-menu__content box box-pad ublog-index")(
             boxTop(
               form(action := routes.Ublog.search(), cls := "search", method := "get")(
-                h1(cls := "collapsible")("Search"),
+                h1(cls := "collapsible")(trans.web.ublogSearch.txt()),
                 span(cls := "search-input")(
                   input(name := "text", value := text, size := "8", enterkeyhint := "search"),
                   submitButton(cls := "button", name := "by", value := by.toString)(dataIcon := Icon.Search)
                 ),
                 span(cls := "search-sort")(
-                  "Sort",
+                  trans.web.ublogSort.txt(),
                   span(cls := "btn-rack")(
                     List(score, likes).map: btnBy =>
                       submitButton(btnCls(by == btnBy), name := "by", value := btnBy.name)(btnBy.name),
@@ -336,12 +336,12 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
                   pager.currentPageResults.map(card(_, showAuthor = ShowAt.top)),
                   pagerNext(pager, np => routes.Ublog.search(text, by, np).url)
                 )
-              case _ => div(cls := "ublog-index__posts--empty")("No results")
+              case _ => div(cls := "ublog-index__posts--empty")(trans.web.ublogNoResults.txt())
           )
         )
 
   def modShowCarousel(posts: UblogPost.CarouselPosts, carouselSize: Int)(using Context) =
-    Page("Blog carousel")
+    Page(trans.web.ublogBlogCarousel.txt())
       .css("bits.ublog")
       .js(Esm("bits.ublog")):
         main(cls := "page-menu")(
@@ -377,7 +377,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
         )
 
   def topics(tops: List[UblogTopic.WithPosts])(using Context) =
-    Page("All blog topics").css("bits.ublog"):
+    Page(trans.web.ublogAllBlogTopics.txt()).css("bits.ublog"):
       main(cls := "page-menu")(
         menu(Right("topics")),
         div(cls := "page-menu__content box box-pad ublog-index")(
@@ -520,14 +520,14 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
     div(cls := "filter-and-sort")(
       filterOpt.isDefined.option(
         span(
-          "Show",
+          trans.web.ublogShow.txt(),
           if Granter.opt(_.ModerateBlog) then span(cls := "btn-rack")(QualityFilter.values.map(filterBtn))
           else span(cls := "btn-rack")(filterBtn(QualityFilter.best), filterBtn(QualityFilter.all))
         )
       ),
       sortOpt.map: by =>
         span(
-          "Sort",
+          trans.web.ublogSort.txt(),
           span(cls := "btn-rack")(
             a(btnCls(by == likes), href := route(filter, likes))("likes"),
             by match
@@ -544,7 +544,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
   private def btnCls(active: Boolean, other: String = ""): Modifier =
     cls := List("btn-rack__btn" -> true, "active" -> active, other -> other.nonEmpty)
 
-  private def modForm(blog: UblogBlog) =
+  private def modForm(blog: UblogBlog)(using Translate) =
     val colorCls = if blog.modNote.isDefined then "button-red" else "button-dim"
     val form = lila.ublog.UblogForm.modBlogForm.fill(blog.tier, blog.modNote.getOrElse(""))
     val options = lila.ublog.UblogBlog.Tier.options.map((t, n) => (t, s"$n tier")).toList
@@ -552,7 +552,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
       button(
         cls := s"ublog-mod-note-btn button button-empty $colorCls",
         dataIcon := Icon.Pencil,
-        title := "Edit this blog's moderation note"
+        title := trans.web.ublogEditThisBlogsModerationNote.txt()
       ),
       form3.hidden(form("note"), blog.modNote),
       form3.select(form("tier"), options)
@@ -587,7 +587,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
         elems = posts,
         htmlCall = routes.Ublog.communityLang(language),
         atomCall = routes.Ublog.communityAtom(language),
-        title = "Lichess community blogs",
+        title = trans.web.ublogLichessCommunityBlogs.txt(),
         updated = posts.headOption.flatMap(_.lived).map(_.at)
       ) { post =>
         renderPost(post, authorOfBlog(post.blog))

@@ -359,7 +359,6 @@
   <string name="viewTournament">प्रतियोगिता देखें</string>
   <string name="backToTournament">प्रतियोगिता पर वापिस जाएँ</string>
   <string name="noDrawBeforeSwissLimit">स्विस टूर्नामेंट में 30 चालें खेले जाने से पहले आप ड्रॉ नहीं कर सकते।</string>
-  <string name="thematic">कथ्यपरक</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s रेटेड खेल</item>
     <item quantity="other">≥ %s रेटेड खेल</item>

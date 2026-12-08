@@ -20,3 +20,5 @@ export type {
 } from './types';
 export { el, button, link, select, download, request, errorText } from './dom';
 export { gameLink } from './gameLink';
+export { reconcileNotebook } from './notebook';
+export { KingdomAnalysisTree, kingdomTreePresentation, type KingdomNode } from './analysisTree';

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Noirs</string>
+  <string name="xiangqiNotation">Notation du xiangqi</string>
+  <string name="notationTrainer">Entraînement à la notation</string>
+  <string name="xiangqiNotationTraining">Entraînement à la notation du xiangqi</string>
+  <string name="averageScoreFromRedX">Score moyen du côté des Rouges : %s</string>
+  <string name="averageScoreFromBlackX">Score moyen du côté des Noirs : %s</string>
+  <string name="averageScoreFromBothX">Score moyen des deux côtés : %s</string>
+  <string name="notationIntroduction">La notation des coups permet de consigner, d’étudier et de commenter les parties de xiangqi.</string>
+  <string name="notationStructure">Un coup indique la pièce, sa colonne ou sa position de départ parmi les pièces identiques, son sens de déplacement et sa destination.</string>
+  <string name="moveFromNotationExplanation">L’exercice affiche la notation d’un coup légal. Jouez ce coup sur l’échiquier.</string>
+  <string name="writeNotationExplanation">L’exercice joue un coup légal. Saisissez sa notation.</string>
+  <string name="youHaveThirtySeconds">Vous avez 30 secondes pour résoudre le plus d’exercices possible.</string>
+  <string name="goAsLongAsYouWant">Entraînez-vous sans limite de temps.</string>
+  <string name="startTraining">Commencer l’entraînement</string>
+  <string name="moveFromNotation">Jouer le coup indiqué</string>
+  <string name="writeNotation">Écrire la notation du coup</string>
+  <string name="trainingMode">Mode d’entraînement</string>
+  <string name="notationSystem">Système de notation</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">WXF en chinois (炮二平五)</string>
+  <string name="playThisMove">Jouez ce coup</string>
+  <string name="nameTheMove">Quel coup a été joué ?</string>
+  <string name="yourNotation">Votre notation</string>
+  <string name="checkAnswer">Vérifier</string>
+  <string name="boardPerspective">Orientation de l’échiquier</string>
+  <string name="showBoardCoordinates">Afficher les coordonnées de l’échiquier</string>
+  <string name="sideToMove">Camp au trait</string>
+  <string name="red">Rouges</string>
+  <string name="redSide">Côté des Rouges</string>
+  <string name="blackSide">Côté des Noirs</string>
+  <string name="both">Les deux</string>
+  <string name="practiceTime">Durée de l’entraînement</string>
+  <string name="notationBoard">Échiquier d’entraînement à la notation du xiangqi</string>
+</resources>

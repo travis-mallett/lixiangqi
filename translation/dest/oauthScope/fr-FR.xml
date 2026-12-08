@@ -49,4 +49,5 @@
   <string name="forExample">Exemple : %s</string>
   <string name="ticksTheScopes">sélectionne les portées %1$s et %2$s et définit les jetons selon la description.</string>
   <string name="givingPrefilledUrls">Donner ces URL préremplies à vos utilisateurs les aidera à obtenir les bonnes portées de jetons.</string>
+  <string name="puzzlePublish">Publier du contenu pour les problèmes</string>
 </resources>

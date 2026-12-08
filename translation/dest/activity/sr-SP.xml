@@ -3,14 +3,9 @@
   <string name="activity">Активност</string>
   <string name="hostedALiveStream">Одржао/ла пренос уживо</string>
   <plurals name="supportedNbMonths">
-    <item quantity="one">Подржаo/ла lichess.org на %1$s месец као %2$s</item>
-    <item quantity="few">Подржаo/ла lichess.org на %1$s месеца као %2$s</item>
-    <item quantity="other">Подржаo/ла lichess.org на %1$s месеци као %2$s</item>
-  </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Вежбаo/ла %1$s позицију на %2$s</item>
-    <item quantity="few">Вежбаo/ла %1$s позиције на %2$s</item>
-    <item quantity="other">Вежбаo/ла %1$s позиција на %2$s</item>
+    <item quantity="one">Подршка сајту LiXiangQi током %1$s месеца у својству %2$s</item>
+    <item quantity="few">Подршка сајту LiXiangQi током %1$s месеца у својству %2$s</item>
+    <item quantity="other">Подршка сајту LiXiangQi током %1$s месеци у својству %2$s</item>
   </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Решио/ла %s тренинг проблем</item>
@@ -78,10 +73,20 @@
     <item quantity="other">Рангиран/а #%1$s (првих %2$s%%) са %3$s партија у %4$s</item>
   </plurals>
   <string name="rankedInSwissTournament">Рангиран #%1$s у %2$s</string>
-  <string name="signedUp">Пријавио/ла се за lichess.org</string>
+  <string name="signedUp">Придруживање сајту LiXiangQi</string>
   <plurals name="joinedNbTeams">
     <item quantity="one">Придружио/ла се %s тиму</item>
     <item quantity="few">Придружио/ла се %s тима</item>
     <item quantity="other">Придружио/ла се %s тимова</item>
+  </plurals>
+  <plurals name="completedNbVariantGames">
+    <item quantity="one">Завршена %1$s дописна партија у варијанти %2$s</item>
+    <item quantity="few">Завршене %1$s дописне партије у варијанти %2$s</item>
+    <item quantity="other">Завршено %1$s дописних партија у варијанти %2$s</item>
+  </plurals>
+  <plurals name="competedInNbSwissTournaments">
+    <item quantity="one">Учешће на %s швајцарском турниру</item>
+    <item quantity="few">Учешће на %s швајцарска турнира</item>
+    <item quantity="other">Учешће на %s швајцарских турнира</item>
   </plurals>
 </resources>

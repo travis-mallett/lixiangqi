@@ -2,4 +2,138 @@
 <resources>
   <string name="swiss">Швајцарски</string>
   <string name="swissTournaments">Швајцарски турнири</string>
+  <plurals name="viewAllXRounds">
+    <item quantity="one">Прикажи %s коло</item>
+    <item quantity="few">Прикажи сва %s кола</item>
+    <item quantity="other">Прикажи свих %s кола</item>
+  </plurals>
+  <plurals name="nbRounds">
+    <item quantity="one">%s коло</item>
+    <item quantity="few">%s кола</item>
+    <item quantity="other">%s кола</item>
+  </plurals>
+  <plurals name="xRoundsSwiss">
+    <item quantity="one">Швајцарски турнир у %s колу</item>
+    <item quantity="few">Швајцарски турнир у %s кола</item>
+    <item quantity="other">Швајцарски турнир у %s кола</item>
+  </plurals>
+  <plurals name="oneRoundEveryXDays">
+    <item quantity="one">Коло на сваки %s дан</item>
+    <item quantity="few">Коло на свака %s дана</item>
+    <item quantity="other">Коло на сваких %s дана</item>
+  </plurals>
+  <string name="roundsAreStartedManually">Кола се покрећу ручно</string>
+  <plurals name="xSecondsBetweenRounds">
+    <item quantity="one">%s секунда између кола</item>
+    <item quantity="few">%s секунде између кола</item>
+    <item quantity="other">%s секунди између кола</item>
+  </plurals>
+  <plurals name="xMinutesBetweenRounds">
+    <item quantity="one">%s минут између кола</item>
+    <item quantity="few">%s минута између кола</item>
+    <item quantity="other">%s минута између кола</item>
+  </plurals>
+  <string name="nextRound">Следеће коло</string>
+  <plurals name="ongoingGames">
+    <item quantity="one">Партија у току</item>
+    <item quantity="few">Партије у току</item>
+    <item quantity="other">Партије у току</item>
+  </plurals>
+  <string name="tournStartDate">Датум почетка турнира</string>
+  <string name="numberOfRounds">Број кола</string>
+  <string name="numberOfRoundsHelp">Непаран број кола омогућава најравномернију расподелу боја.</string>
+  <string name="roundInterval">Размак између кола</string>
+  <string name="forbiddenPairings">Забрањени парови</string>
+  <string name="forbiddenPairingsHelp">Корисничка имена играча које не треба упаривати (на пример браће и сестара). У сваки ред упиши по два имена раздвојена размаком.</string>
+  <string name="manualPairings">Ручно упаривање за следеће коло</string>
+  <string name="manualPairingsHelp">Ручно одреди све парове за следеће коло. У сваки ред упиши по један пар. Пример:
+PlayerA PlayerB
+PlayerC PlayerD
+Да би играч био слободан и добио један поен, додај ред попут овог:
+PlayerE 1
+Играчи који нису наведени сматраће се одсутним и добиће нула поена.
+Остави ово поље празно да би LiXiangQi аутоматски одредио парове.</string>
+  <string name="mustHavePlayedTheirLastSwissGame">Играч мора да је одиграо своју последњу партију по швајцарском систему</string>
+  <string name="mustHavePlayedTheirLastSwissGameHelp">Учествовање је дозвољено само играчима који су одиграли своју последњу партију по швајцарском систему. Ко се недавно није појавио на таквом турниру неће моћи да се пријави на твој. Тако је игра пријатнија онима који дођу.</string>
+  <string name="newSwiss">Нови швајцарски турнир</string>
+  <string name="swissVsArenaQ">Када изабрати швајцарски турнир уместо арене?</string>
+  <string name="swissVsArenaA">На швајцарском турниру сви учесници играју исти број партија и могу да се састану само једном.
+Овај систем је погодан за клубове и званичне турнире.</string>
+  <string name="pointsCalculationQ">Како се рачунају поени?</string>
+  <string name="pointsCalculationA">Победа доноси један поен, реми пола поена, а пораз нула поена.
+Ако за играча у неком колу нема противника, слободан је и добија један поен.</string>
+  <string name="tiebreaksCalculationQ">Како се одређује пласман када играчи имају исти број поена?</string>
+  <string name="sonnebornBergerScore">Зонеборн–Бергеров коефицијент</string>
+  <string name="tiebreaksCalculationA">Користи се %s.
+Сабирају се сви поени противника које је играч победио и половина поена сваког противника са којим је ремизирао.</string>
+  <string name="pairingsQ">Како се одређују парови?</string>
+  <string name="dutchSystem">Холандски систем</string>
+  <string name="FIDEHandbook">Приручник WXF-а</string>
+  <string name="pairingsA">Користи се %1$s у имплементацији %2$s, према правилима из извора %3$s.</string>
+  <string name="moreRoundsThanPlayersQ">Шта ако турнир има више кола него играча?</string>
+  <string name="moreRoundsThanPlayersA">Када се одиграју сви могући парови, турнир се завршава и проглашава се победник.</string>
+  <string name="restrictedToTeamsQ">Зашто само за тимове?</string>
+  <string name="restrictedToTeamsA">Швајцарски турнири нису осмишљени за играње сјангћија преко интернета. Траже тачност, посвећеност и стрпљење.
+Сматрамо да је то лакше постићи унутар тима него на турнирима отвореним за све.</string>
+  <string name="numberOfByesQ">Колико пута играч може бити слободан?</string>
+  <string name="numberOfByesA">Сваки пут кад систем не може да му нађе противника, играч је слободан и добија један поен.
+Играч који се касније прикључи турниру добија и пола поена за једно пропуштено коло.</string>
+  <string name="earlyDrawsQ">Шта је са раним ремијима?</string>
+  <string name="earlyDrawsAnswer">У швајцарским партијама реми није могућ пре него што се одигра 30 потеза. Ово правило не може да спречи унапред уговорене ремије, али отежава договор о ремију током игре.</string>
+  <string name="whatIfOneDoesntPlayQ">Шта ако играч не одигра партију?</string>
+  <string name="whatIfOneDoesntPlayA">Сат ће му кренути и изгубиће партију кад му истекне време.
+Систем ће га затим повући са турнира да не би изгубио још партија.
+Може се вратити на турнир у било ком тренутку.</string>
+  <string name="protectionAgainstNoShowQ">Шта се предузима кад се играчи не појаве?</string>
+  <string name="protectionAgainstNoShowA">Играчи који се пријаве за швајцарски турнир па не одиграју своје партије могу да створе проблеме.
+Зато им LiXiangQi привремено ограничава пријављивање на нове швајцарске турнире.
+Организатор ипак може да им дозволи учешће.</string>
+  <string name="lateJoinQ">Може ли се приступити турниру после почетка?</string>
+  <string name="lateJoinA">Да, све док не почне више од половине кола. На пример, на турниру од 11 кола можеш да се пријавиш пре почетка шестог, а на турниру од 12 кола пре почетка седмог кола.
+Играчу који се касније придружи рачуна се само једно слободно коло, чак и ако је пропустио више кола.</string>
+  <string name="willSwissReplaceArenasQ">Хоће ли швајцарски турнири заменити арене?</string>
+  <string name="willSwissReplaceArenasA">Не. Ова два система се допуњују.</string>
+  <string name="roundRobinQ">А кружни систем?</string>
+  <string name="roundRobinA">Волели бисмо да га додамо, али кружни систем нажалост не функционише на интернету.
+Када неко раније напусти турнир, нема праведног решења за преостале играче. Не можемо очекивати да ће на интернету сви одиграти све своје партије. Зато би већина оваквих турнира била нерегуларна и неправедна, чиме би се изгубио смисао кружног система.
+Најближа замена је швајцарски турнир са веома великим бројем кола. Тако ће се пре краја турнира састати сви могући парови.</string>
+  <string name="otherSystemsQ">А други системи такмичења?</string>
+  <string name="otherSystemsA">Тренутно не планирамо да додамо нове системе такмичења на LiXiangQi.</string>
+  <string name="swissDescription">На швајцарском турниру %1$s не мора свако да игра са сваким. У сваком колу игра се један на један. Правила упаривања настоје да сваком играчу нађу противника са сличним тренутним бројем поена, а да се исти пар не састане више пута. Побеђује играч са највише поена из свих кола. Сви учествују у сваком колу, осим када је број играча непаран.</string>
+  <string name="teamOnly">Швајцарске турнире могу да праве само вође тимова, а могу да учествују само чланови тима.
+%1$s да би учествовао на швајцарским турнирима.</string>
+  <string name="joinOrCreateTeam">Придружи се тиму или га оснуј</string>
+  <string name="nowPlaying">У току</string>
+  <string name="startingSoon">Ускоро почиње</string>
+  <string name="comparison">Поређење</string>
+  <string name="tournDuration">Трајање турнира</string>
+  <string name="predefinedDuration">Унапред одређено у минутима</string>
+  <string name="durationUnknown">Максималан број кола унапред је одређен, а трајање је непознато</string>
+  <string name="numberOfGames">Број партија</string>
+  <string name="numberOfGamesAsManyAsPossible">Колико год може да се одигра у задатом времену</string>
+  <string name="numberOfGamesPreDefined">Унапред одређен, исти за све играче</string>
+  <string name="pairingSystem">Систем упаривања</string>
+  <string name="pairingSystemArena">Било који слободан противник сличног пласмана</string>
+  <string name="pairingSystemSwiss">Најбољи пар према поенима и додатним критеријумима</string>
+  <string name="pairingWaitTime">Чекање на противника</string>
+  <string name="pairingWaitTimeArena">Кратко, не чекају се сви играчи</string>
+  <string name="pairingWaitTimeSwiss">Дуго, чекају се сви играчи</string>
+  <string name="identicalPairing">Поновни сусрет истог пара</string>
+  <string name="possibleButNotConsecutive">Могућ, али не узастопно</string>
+  <string name="identicalForbidden">Забрањен</string>
+  <string name="lateJoin">Накнадно приступање</string>
+  <string name="lateJoinUntil">Да, док не почне више од половине кола</string>
+  <string name="pause">Пауза</string>
+  <string name="pauseSwiss">Да, али може да смањи број кола</string>
+  <string name="streaksAndBerserk">Низови победа и берсерк</string>
+  <string name="similarToOTB">Слично турнирима уживо</string>
+  <string name="unlimitedAndFree">Неограничено и бесплатно</string>
+  <string name="predefinedUsers">Дозволи приступ само одређеним играчима</string>
+  <string name="forbiddedUsers">Ако списак није празан, корисници којих нема на њему неће моћи да учествују. Унеси по једно корисничко име у сваки ред.</string>
+  <string name="predefinedUsersHelp">У сваки ред упиши по једно корисничко име. Само ови играчи ће моћи да учествују.
+Остави празно да би могли да учествују сви који испуњавају услове.</string>
+  <string name="playYourGames">Одиграј своје партије</string>
+  <string name="byes">Слободна кола</string>
+  <string name="absences">Изостанци</string>
+  <string name="tieBreak">Додатни критеријум</string>
 </resources>

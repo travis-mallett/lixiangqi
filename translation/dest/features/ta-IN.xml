@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">சுழிய விளம்பரம், கண்காணிப்பு இல்லை</string>
   <string name="correspondenceWithConditionalPremoves">நிபந்தனை உயர்வு கொண்ட இசைவு விளையாட்டு</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">செந்தர சதுரங்கம் மற்றும் %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">ஆழமான %s சேவையக பகுப்பாய்வு</string>
   <plurals name="gamesPerDay">
     <item quantity="one">ஒரு நாளைக்கு %s விளையாட்டு</item>

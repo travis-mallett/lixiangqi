@@ -7,7 +7,7 @@
   <string name="trackStudentProgress">Відстежуйте прогрес учнів у іграх та задачах</string>
   <string name="messageAllStudents">Повідомляйте усіх учнів про нові навчальні матеріали</string>
   <string name="freeForAllForever">Безкоштовно на 100% для всіх, назавжди, без реклам та стеження</string>
-  <string name="applyToBeLichessTeacher">Подати заявку, щоб стати Lichess Викладачем</string>
+  <string name="applyToBeLichessTeacher">Подати заявку, щоб стати LiXiangQi Викладачем</string>
   <string name="noClassesYet">Ще немає уроків.</string>
   <string name="teachersX">Викладачі: %s</string>
   <string name="newClass">Новий урок</string>
@@ -32,22 +32,22 @@
   <string name="realName">Справжнє ім\'я</string>
   <string name="privateWillNeverBeShown">Приватний. Ніколи не буде показуватися за межами класу. Допомагає згадати, хто цей учень.</string>
   <string name="addStudent">Додати учня</string>
-  <string name="lichessProfileXCreatedForY">Профіль Lichess %1$s створений для %2$s.</string>
+  <string name="lichessProfileXCreatedForY">Профіль LiXiangQi %1$s створений для %2$s.</string>
   <string name="studentCredentials">Учень:  %1$s
 Ім\'я користувача: %2$s
 Пароль: %3$s</string>
-  <string name="inviteALichessAccount">Запросити користувача Lichess</string>
-  <string name="inviteDesc1">Якщо у учня вже є обліковий запис Lichess, ви можете запросити його до уроку.</string>
-  <string name="inviteDesc2">Вони отримають повідомлення на Lichess з посиланням, щоб приєднатися до уроку.</string>
+  <string name="inviteALichessAccount">Запросити користувача LiXiangQi</string>
+  <string name="inviteDesc1">Якщо у учня вже є обліковий запис LiXiangQi, ви можете запросити його до уроку.</string>
+  <string name="inviteDesc2">Вони отримають повідомлення на LiXiangQi з посиланням, щоб приєднатися до уроку.</string>
   <string name="inviteDesc3">Важливо: запрошуйте лише учнів, яких ви знаєте і які активно хочуть приєднатися до уроку.</string>
   <string name="inviteDesc4">Ніколи не надсилайте небажані запрошення довільним гравцям.</string>
-  <string name="createANewLichessAccount">Створити обліковий запис Lichess</string>
-  <string name="createDesc1">Якщо учень ще не має облікового запису Lichess, його можна створити тут.</string>
+  <string name="createANewLichessAccount">Створити обліковий запис LiXiangQi</string>
+  <string name="createDesc1">Якщо учень ще не має облікового запису LiXiangQi, його можна створити тут.</string>
   <string name="createDesc2">Не потрібна електронна адреса. Пароль буде згенерований і вам треба надіслати його учневі, щоб він міг увійти в систему.</string>
   <string name="createDesc3">Важливо: учень не повинен мати кілька облікових записів.</string>
   <string name="createDesc4">Якщо у них вже є такий, натомість використовуйте форму запрошення.</string>
   <string name="createStudentWarning">Створюйте облікові записи лише для реальних учнів. Не створюйте кілька облікових записів для себе. Ви будете заблоковані.</string>
-  <string name="lichessUsername">Ім\'я користувача Lichess</string>
+  <string name="lichessUsername">Ім\'я користувача LiXiangQi</string>
   <string name="generateANewUsername">Створити нове ім\'я користувача</string>
   <string name="welcomeToClass">Ласкаво просимо до вашого уроку: %s.
 Ось посилання для доступу до уроку.</string>
@@ -112,8 +112,8 @@
   <string name="youAcceptedThisInvitation">Ви прийняли запрошення.</string>
   <string name="youDeclinedThisInvitation">Ви відхилили запрошення.</string>
   <string name="orSeparator" comment="Used as separator between invite sections. Shown as large '~ or ~'.">або</string>
-  <string name="createMultipleAccounts">Створюйте кілька облікових записів Lichess одночасно</string>
-  <string name="multipleAccsFormDescription" comment="%s is a link and will be replaced with the translation of useThisForm. Make sure both strings fit together.">Також ви можете використати %s, щоб створити декілька облікових записів Lichess зі списку імен учнів.</string>
+  <string name="createMultipleAccounts">Створюйте кілька облікових записів LiXiangQi одночасно</string>
+  <string name="multipleAccsFormDescription" comment="%s is a link and will be replaced with the translation of useThisForm. Make sure both strings fit together.">Також ви можете використати %s, щоб створити декілька облікових записів LiXiangQi зі списку імен учнів.</string>
   <string name="useThisForm" comment="Link text in multipleAccsFromDescription">використовуйте цю форму</string>
   <string name="maxStudentsNote" comment="%1$s will be replaced with a large number (currently 100).\n%2$s is a link and will be replaced with the translation of createMoreClasses. Make sure both strings fit together.">Майте на увазі, що в класі може бути до %1$s учнів. Щоб добавити більшу кількість учнів, %2$s.</string>
   <string name="createMoreClasses" comment="Link text in maxStudentsNote">створити більше класів</string>
@@ -128,7 +128,7 @@
   <string name="allowMessagingBetweenStudentsDesc">Це стосується лише облікових записів, які ви створили своїм студентам.</string>
   <string name="quickLoginCode">Код швидкого входу</string>
   <string name="quickLoginCodes">Коди швидкого входу</string>
-  <string name="quickLoginCodesDesc1" comment="String is a URL">Використайте ці коди за %s, щоб авторизувати своїх учнів на Lichess.</string>
+  <string name="quickLoginCodesDesc1" comment="String is a URL">Використайте ці коди за %s, щоб авторизувати своїх учнів на LiXiangQi.</string>
   <string name="quickLoginCodesDesc2">Коли термін кодів сплине, учні залишаться авторизованими, поки самі не вийдуть.</string>
   <string name="expirationInMomentFromNow" comment="String is the translation of, for example, 'in 2 hours'">Сплине %s</string>
 </resources>

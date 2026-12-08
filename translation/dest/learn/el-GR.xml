@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="learnChess">Μάθετε σκάκι</string>
+  <string name="learnChess">Μάθετε σιανγκτσί</string>
   <string name="byPlaying">παίζοντας!</string>
   <string name="menu">Μενού</string>
   <string name="progressX">Πρόοδος: %s</string>
   <string name="resetMyProgress">Μηδενισμός προόδου</string>
   <string name="youWillLoseAllYourProgress">Θα χάσετε όλη την πρόοδο σας!</string>
   <string name="play">παίξτε!</string>
-  <string name="chessPieces">Κομμάτια σκακιού</string>
+  <string name="chessPieces">Κομμάτια σιανγκτσί</string>
   <string name="theRook">Ο πύργος</string>
   <string name="itMovesInStraightLines">Κινείται σε ευθείες γραμμές</string>
   <string name="rookIntro">Ο πύργος είναι ένα ισχυρό κομμάτι. Είστε έτοιμοι να το χρησιμοποιήσετε;</string>
@@ -71,7 +71,7 @@
   <string name="takeTheBlackPieces">Πάρτε τα μαύρα πιόνια!</string>
   <string name="takeTheBlackPiecesAndDontLoseYours">Πάρτε τα μαύρα πιόνια!
 Και προστατεύστε τα δικά σας.</string>
-  <string name="captureComplete">Συγχαρητήρια! Ξέρετε πως να παίζετε με τα πιόνια του σκακιού!</string>
+  <string name="captureComplete">Συγχαρητήρια! Ξέρετε να μάχεστε με τα κομμάτια του σιανγκτσί!</string>
   <string name="protection">Προστασία</string>
   <string name="keepYourPiecesSafe">Κρατήστε τα πιόνια σας ασφαλή</string>
   <string name="protectionIntro">Βρείτε τα πιόνια που επιτίθεται ο αντίπαλος και προστατεύστε τα!</string>
@@ -85,7 +85,7 @@
   <string name="combat">Μάχη</string>
   <string name="captureAndDefendPieces">Αιχμαλωτίστε και υπερασπιστείτε κομμάτια</string>
   <string name="combatIntro">Ο καλός παίκτης γνωρίζει τόσο την επίθεση όσο και την άμυνα!</string>
-  <string name="combatComplete">Συγχαρητήρια! Ξέρετε πως να μάχεστε με τα κομμάτια του σκακιού!</string>
+  <string name="combatComplete">Συγχαρητήρια! Ξέρετε να μάχεστε με τα κομμάτια του σιανγκτσί!</string>
   <string name="checkInOne">Σαχ σε μία κίνηση</string>
   <string name="attackTheOpponentsKing">Επίθεση στον βασιλιά του αντιπάλου</string>
   <string name="checkInOneIntro">Για να κάνετε σαχ στον αντίπαλό σας, επιτεθείτε στον βασιλιά του. Πρέπει να τον υπερασπιστεί!</string>
@@ -104,14 +104,12 @@
   <string name="defeatTheOpponentsKing">Νικήστε τον βασιλιά του αντιπάλου</string>
   <string name="mateInOneIntro">Κερδίζετε όταν ο αντίπαλός σας δεν μπορεί να υπερασπιστεί ενάντια σε σαχ.</string>
   <string name="attackYourOpponentsKing">Επιτεθείτε στον βασιλιά του αντιπάλου σας με έναν τρόπο που δεν θα μπορεί να τον υπερασπιστεί!</string>
-  <string name="mateInOneComplete">Συγχαρητήρια! Έτσι κερδίζετε τα παιχνίδια στο σκάκι!</string>
+  <string name="mateInOneComplete">Συγχαρητήρια! Έτσι κερδίζετε παρτίδες σιανγκτσί!</string>
   <string name="intermediate">Ενδιάμεσο στάδιο</string>
   <string name="boardSetup">Στήσιμο σκακιέρας</string>
   <string name="howTheGameStarts">Πώς αρχίζει το παιχνίδι</string>
   <string name="boardSetupIntro">Οι δύο στρατοί αντιμετωπίζουν ο ένας τον άλλον, έτοιμοι για τη μάχη.</string>
-  <string name="thisIsTheInitialPosition">Αυτή είναι η αρχική θέση
-κάθε παρτίδας στο σκάκι!
-Κάντε οποιαδήποτε κίνηση για συνέχεια.</string>
+  <string name="thisIsTheInitialPosition">Αυτή είναι η αρχική θέση κάθε παρτίδας σιανγκτσί! Κάντε οποιαδήποτε κίνηση για να συνεχίσετε.</string>
   <string name="firstPlaceTheRooks">Πρώτα τοποθετήστε τους πύργους!
 Μπαίνουν στις γωνίες.</string>
   <string name="thenPlaceTheKnights">Μετά τοποθετήστε τους ίππους!
@@ -124,10 +122,10 @@
 Ακριβώς δίπλα στη βασίλισσά του.</string>
   <string name="pawnsFormTheFrontLine">Τα πιόνια αποτελούν την πρώτη γραμμή.
 Κάντε οποιαδήποτε κίνηση για συνέχεια.</string>
-  <string name="boardSetupComplete">Συγχαρητήρια! Ξέρετε πως να στήνετε την σκακιέρα.</string>
-  <string name="castling">Pοκέ</string>
+  <string name="boardSetupComplete">Συγχαρητήρια! Τώρα ξέρετε να στήνετε τη σκακιέρα του σιανγκτσί.</string>
+  <string name="castling">Ασφάλεια του στρατηγού</string>
   <string name="theSpecialKingMove">Ειδική κίνηση βασιλιά</string>
-  <string name="castlingIntro">Φέρτε τον Βασιλιά σε ασφάλεια, και αναπτύξτε τον πύργο για επίθεση!</string>
+  <string name="castlingIntro">Προστατεύστε τον στρατηγό σας ενώ προετοιμάζετε τα κομμάτια σας για επίθεση!</string>
   <string name="castleKingSide">Μετακινήστε τον βασιλιά δύο τετράγωνα για ροκέ
 στη πλευρά του βασιλιά!</string>
   <string name="castleQueenSide">Μετακινήστε τον βασιλιά δύο τετράγωνα για ροκέ
@@ -148,15 +146,19 @@
 ροκέ στην πλευρά του βασιλιά!</string>
   <string name="findAWayToCastleQueenSide">Βρείτε τρόπο για να κάνετε
 ροκέ στην πλευρά της βασίλισσας!</string>
-  <string name="castlingComplete">Συγχαρητήρια! Προτείνεται να κάνετε ροκέ σε κάθε παρτίδα.</string>
+  <string name="castlingComplete">Συγχαρητήρια! Ξέρετε πώς να προστατεύετε τον στρατηγό σας.</string>
   <string name="theSpecialPawnMove">Ειδική κίνηση πιονιού</string>
   <string name="enPassantIntro">Όταν το αντίπαλο πιόνι κινηθεί δύο τετράγωνα, μπορείτε να το αιχμαλωτίσετε σαν να είχε κινηθεί μόνο ένα τετράγωνο.</string>
-  <string name="blackJustMovedThePawnByTwoSquares">Τα μαύρα μόλις μετακίνησαν το πιόνι δύο τετράγωνα!
-Αιχμαλωτίστε το en passant.</string>
-  <string name="enPassantOnlyWorksImmediately">Μπορείτε να αιχμαλωτίσετε ένα πιόνι en passant μόνο αμέσως μετά την κίνησή του από τον αντίπαλο.</string>
-  <string name="enPassantOnlyWorksOnFifthRank">Μπορείτε να αιχμαλωτίσετε ένα άλλο πιόνι en passant μόνο αν το δικό σας βρίσκεται στην 5η γραμμή.</string>
-  <string name="takeAllThePawnsEnPassant">Αιχμαλωτίστε όλα τα πιόνια en passant!</string>
-  <string name="enPassantComplete">Συγχαρητήρια! Τώρα ξέρετε πότε μπορείτε να αιχμαλωτίσετε en passant.</string>
+  <string name="blackJustMovedThePawnByTwoSquares">Τα μαύρα μόλις μετακίνησαν το πιόνι
+δύο τετράγωνα!
+Περάστε το ποτάμι και συνεχίστε μπροστά.</string>
+  <string name="enPassantOnlyWorksImmediately">Αυτή η τακτική λειτουργεί μόνο
+αμέσως μετά την κίνηση
+του αντίπαλου πιονιού.</string>
+  <string name="enPassantOnlyWorksOnFifthRank">Αυτή η τακτική λειτουργεί μόνο
+αν το πιόνι σας βρίσκεται στην 5η γραμμή.</string>
+  <string name="takeAllThePawnsEnPassant">Χρησιμοποιήστε όλες τις τακτικές των στρατιωτών!</string>
+  <string name="enPassantComplete">Συγχαρητήρια! Κατανοήσατε αυτή την τακτική του στρατιώτη.</string>
   <string name="stalemate">Πατ</string>
   <string name="theGameIsADraw">Η παρτίδα είναι ισόπαλη</string>
   <string name="stalemateIntro">Όταν ένας παίκτης δεν είναι σε σαχ και δεν μπορεί να κάνει κάποια νόμιμη κίνηση, τότε είναι πατ. Το παιχνίδι λήγει ισόπαλο: κανείς δεν κερδίζει, κανείς δε χάνει.</string>
@@ -198,15 +200,13 @@
 σε δύο κινήσεις!</string>
   <string name="checkInTwoComplete">Συγχαρητήρια! Κάνατε σαχ στον αντίπαλο, αναγκάζοντάς τον να προστατεύσει τον βασιλιά του!</string>
   <string name="whatNext">Τι υπάρχει στη συνέχεια;</string>
-  <string name="youKnowHowToPlayChess">Γνωρίζετε πως να παίζετε σκάκι, συγχαρητήρια! Θέλετε να γίνετε ισχυρότερος παίχτης;</string>
+  <string name="youKnowHowToPlayChess">Συγχαρητήρια, ξέρετε να παίζετε σιανγκτσί! Θέλετε να γίνετε ισχυρότερος παίκτης;</string>
   <string name="register">Εγγραφείτε</string>
-  <string name="getAFreeLichessAccount">Αποκτήστε δωρεάν λογαριασμό Lichess</string>
-  <string name="practice">Εξάσκηση</string>
-  <string name="learnCommonChessPositions">Μάθετε κοινές θέσεις σκακιού</string>
+  <string name="getAFreeLichessAccount">Αποκτήστε δωρεάν λογαριασμό LiXiangQi</string>
   <string name="puzzles">Γρίφοι</string>
   <string name="exerciseYourTacticalSkills">Εξασκήστε τις τακτικές σας ικανότητες</string>
   <string name="videos">Βίντεο</string>
-  <string name="watchInstructiveChessVideos">Παρακολουθήστε διδακτικά βίντεο</string>
+  <string name="watchInstructiveChessVideos">Παρακολουθήστε εκπαιδευτικά βίντεο σιανγκτσί</string>
   <string name="playPeople">Παίξτε με ανθρώπους</string>
   <string name="opponentsFromAroundTheWorld">Αντίπαλοι από όλο τον κόσμο</string>
   <string name="playMachine">Παίξτε με τον υπολογιστή</string>

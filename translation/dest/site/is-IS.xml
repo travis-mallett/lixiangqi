@@ -376,7 +376,6 @@
   <string name="viewTournament">Sýna mót</string>
   <string name="backToTournament">Aftur í mót</string>
   <string name="noDrawBeforeSwissLimit">Þú getur ekki gert jafntefli fyrr en 30 leikir eru leiknir á Swiss-móti.</string>
-  <string name="thematic">Með þema</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s skák með stigagjöf</item>
     <item quantity="other">≥ %s skákir með stigagjöf</item>

@@ -49,4 +49,5 @@
   <string name="forExample">Na przykład: %s</string>
   <string name="ticksTheScopes">uprawnia do %1$s i %2$s oraz ustawia opis tokenu.</string>
   <string name="givingPrefilledUrls">Udostępnienie tak uzupełnionych adresów URL swoim użytkownikom pomoże im uzyskać odpowiedni zakres uprawnień.</string>
+  <string name="puzzlePublish">Publikowanie zadań</string>
 </resources>

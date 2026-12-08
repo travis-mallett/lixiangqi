@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">国际象棋视频</string>
+  <string name="chessVideos">象棋视频</string>
   <string name="allVideosAreFree">所有视频对所有人免费。</string>
   <string name="selectTagsToFilter">选择标签以筛选视频。</string>
   <string name="weHaveCarefullySelectedX">截至目前，我们已精心挑选了 %s 个视频！</string>
-  <string name="freeChessVideos">免费国际象棋视频</string>
-  <string name="xFreeCarefullyCurated">%s 个精心策划的免费国象视频</string>
-  <string name="xCuratedChessVideos">%s 个精心策划的国象视频</string>
+  <string name="freeChessVideos">免费象棋视频</string>
+  <string name="xFreeCarefullyCurated">%s 个精心挑选的免费象棋视频</string>
+  <string name="xCuratedChessVideos">%s 个精选象棋视频</string>
   <string name="xWithTagsY">%1$s 个带 %2$s 标签的视频</string>
   <string name="freeForAll">完全免费</string>
   <plurals name="nbVideosFound">
@@ -19,4 +19,23 @@
   <string name="videoNotFound">未找到视频！</string>
   <string name="xByY">%1$s，作者： %2$s</string>
   <string name="allNbVideoTags">所有 %s 个视频标签</string>
+  <string name="seeAll">查看全部</string>
+  <string name="curatedOrder">推荐顺序</string>
+  <string name="uploadNewest">上传日期（最新优先）</string>
+  <string name="uploadOldest">上传日期（最早优先）</string>
+  <string name="mostViewed">LiXiangQi 观看次数最多</string>
+  <string name="titleOrder">标题</string>
+  <string name="libraryViewsHelp">观看次数仅统计在 LiXiangQi 上已登录的观众。</string>
+  <string name="browseByLevel">按水平和主题浏览视频。</string>
+  <string name="manageTags">管理标签</string>
+  <string name="tagDescription">标签说明</string>
+  <string name="editTag">编辑标签</string>
+  <string name="tagOrderHelp">调整视频页面的各版块顺序。拖动行首手柄或使用箭头按钮即可排序。选择标签可编辑其说明和视频顺序。</string>
+  <string name="saveOrder">保存顺序</string>
+  <string name="backToVideos">返回视频列表</string>
+  <string name="reorderVideos">调整视频顺序</string>
+  <string name="videoOrderHelp">设置该标签下的推荐顺序。拖动行首手柄或使用箭头按钮即可排序。</string>
+  <string name="moveUp">上移</string>
+  <string name="moveDown">下移</string>
+  <string name="uploadDateHelp">上传日期未知的视频排在最后。</string>
 </resources>

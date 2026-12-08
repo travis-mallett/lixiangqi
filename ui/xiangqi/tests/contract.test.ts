@@ -45,6 +45,7 @@ import {
 import { INTERFACE_SETTINGS_KEY, loadInterfaceSettings } from '../src/analysisSettings.ts';
 import { MAX_ANALYSIS_TAB_TITLE_LENGTH, normalizeAnalysisTabTitle } from '../src/analysisTabs.ts';
 import { ancientManuals } from '../src/ancientManuals.ts';
+import { sourceLabels } from '../src/catalogSourceLabels.ts';
 import {
   annotationSourceLabel,
   analysisGameUrl,
@@ -54,7 +55,6 @@ import {
   isCatalogSource,
   resultLabel,
   sortSourceKeysByCount,
-  sourceLabels,
 } from '../src/gameCatalog.ts';
 import { renderXiangqiNotation, renderXiangqiMovetext } from '../src/notation.ts';
 import initAncientManuals from '../src/xiangqi.manuals.ts';
@@ -148,7 +148,7 @@ test('formats database source quantities with thousands separators', () => {
 });
 
 test('keeps ancient manual collection labels out of move annotations', () => {
-  assert.equal(sourceLabels.am, 'Ancient Manuals');
+  assert.equal(String(sourceLabels.am), String(i18n.gameCatalog.gameCatalogAncientManuals));
   assert.equal(annotationSourceLabel('ancient_manuals', 'Ancient Manuals'), undefined);
   assert.equal(annotationSourceLabel('games', 'GDChess/01xq'), 'GDChess/01xq');
 });
@@ -158,7 +158,10 @@ test('bundles the complete ancient manuals page catalog', () => {
   assert.equal(ancientManuals.length, 13);
   assert.equal(games.length, 419);
   assert.equal(ancientManuals[0].title.zh, '自出洞来无敌手');
-  assert.equal(ancientManuals[0].title.en, 'The Invincible Xiangqi Manual');
+  assert.equal(
+    String(ancientManuals[0].title.translated()),
+    'ancientManuals.ancientManualZichudonglaiwudishouTitle',
+  );
   for (const chapter of ancientManuals[0].chapters)
     assert.deepEqual(
       chapter.games.map(game => game.title.zh.slice(-3)),
@@ -191,7 +194,10 @@ test('opens a bundled ancient manual without a network request', () => {
 
     const detail = document.querySelector<HTMLElement>('#ancient-manual-detail')!;
     assert.equal(detail.hidden, false);
-    assert.equal(detail.querySelector('h2')?.textContent, 'The Invincible Xiangqi Manual');
+    assert.equal(
+      detail.querySelector('h2')?.textContent,
+      String(i18n.ancientManuals.ancientManualZichudonglaiwudishouTitle),
+    );
     assert.equal(detail.querySelectorAll('.ancient-manual-chapter').length, 7);
   } finally {
     globalThis.fetch = originalFetch;

@@ -11,7 +11,7 @@ final class TutorHomeUi(helpers: Helpers, bits: TutorBits, q: TutorQueueUi, rps:
   import helpers.{ *, given }
 
   def apply(home: TutorHome, form: Form[?], limit: RateLimit.Status)(using Context) =
-    Page("Lixiangqi Tutor")
+    Page(trans.web.tutorLixiangqiTutor.txt())
       .css("tutor.home")
       .js(Esm("bits.flatpickr"))
       .js(Esm("tutor"))
@@ -53,9 +53,9 @@ final class TutorHomeUi(helpers: Helpers, bits: TutorBits, q: TutorQueueUi, rps:
           div(cls := "box")(
             title(user),
             bits.mascotSays(
-              p("Here you can find all the reports that have been generated for your account."),
+              p(trans.web.tutorHereYouCanFindAllTheReports.txt()),
               p(
-                "Click on any of them to see the details and insights about your playstyle at the time of the report."
+                trans.web.tutorClickOnAnyOfThemToSee.txt()
               )
             )
           ),
@@ -64,7 +64,7 @@ final class TutorHomeUi(helpers: Helpers, bits: TutorBits, q: TutorQueueUi, rps:
         )
 
   private def title(user: UserId)(using Context) =
-    boxTop(h1("Lixiangqi Tutor", bits.beta, bits.otherUser(user)))
+    boxTop(h1(trans.web.tutorLixiangqiTutor.txt(), bits.beta, bits.otherUser(user)))
 
   private def firstReportButton(user: UserId) =
     val form = TutorConfig.form.full
@@ -81,10 +81,10 @@ final class TutorHomeUi(helpers: Helpers, bits: TutorBits, q: TutorQueueUi, rps:
         mascotSaysInsufficient
       )
 
-  def mascotSaysInsufficient =
+  def mascotSaysInsufficient(using Translate) =
     bits.mascotSays(
       frag(
-        strong("Not enough ranked games to examine!"),
+        strong(trans.web.tutorNotEnoughRankedGamesToExamine.txt()),
         br,
         "Please come back after you have played more Xiangqi."
       )

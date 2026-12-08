@@ -38,7 +38,7 @@ const setupActionForm = () => {
   const debouncedSubmit = debounce(
     () =>
       formToXhr(form).then(async () => {
-        if (await confirm('Analysis completed. Reload the page?')) site.reload();
+        if (await confirm(i18n.site.reloadAfterAnalysisPrompt)) site.reload();
       }),
     1000,
   );
@@ -50,7 +50,7 @@ const setupActionForm = () => {
     e.preventDefault();
     if (nbSelected < 1) return;
     if (nbSelected >= 20 && !(await confirm(`Analyse ${nbSelected} games?`))) return;
-    $(form).find('button[value="analyse"]').text('Sent').prop('disabled', true);
+    $(form).find('button[value="analyse"]').text(i18n.site.modAnalysisRequestSent).prop('disabled', true);
     debouncedSubmit();
   });
 };

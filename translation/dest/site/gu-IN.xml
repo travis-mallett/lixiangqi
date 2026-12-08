@@ -78,7 +78,7 @@
   <string name="expandVariations">વિવિધતાઓ વિસ્તૃત કરો</string>
   <string name="forceVariation">ફોર્સ વેરિએશન</string>
   <string name="copyVariationPgn">PGN ની વિવિધતા ની નકલ કરો</string>
-  <string name="copyMainLinePgn">માઈનલીને પજ્ઞ ને કોપી કરો </string>
+  <string name="copyMainLinePgn">માઈનલીને પજ્ઞ ને કોપી કરો</string>
   <string name="move">ચાલ</string>
   <string name="variantLoss">Variant હાર</string>
   <string name="variantWin">Variant જીત</string>
@@ -333,7 +333,7 @@
     <item quantity="other">%s હાર</item>
   </plurals>
   <plurals name="nbDraws">
-    <item quantity="one">%s ડ્રાંઉં </item>
+    <item quantity="one">%s ડ્રાંઉં</item>
     <item quantity="other">%s ડ્રો</item>
   </plurals>
   <plurals name="nbPlaying">
@@ -380,7 +380,6 @@
   <string name="viewTournament">Pratiyogita જુઓ</string>
   <string name="backToTournament">પ્રતિયોગિતામાં પાછા જાઓ</string>
   <string name="noDrawBeforeSwissLimit">સ્વિસ ટુર્નામેન્ટમાં 30 મૂવ રમાય તે પહેલાં તમે ડ્રો કરી શકતા નથી.</string>
-  <string name="thematic">વિષયલક્ષી</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">એક
 ≥ %s રેટેડ ગેમ</item>
@@ -434,9 +433,9 @@
     <item quantity="one">%s આયાતી રમત</item>
     <item quantity="other">%s આયાત કરેલી રમતો</item>
   </plurals>
-  <string name="thisIsAChessCaptcha">આ શતરંજ કૅપચ્ચા છે </string>
+  <string name="thisIsAChessCaptcha">આ શતરંજ કૅપચ્ચા છે</string>
   <string name="clickOnTheBoardToMakeYourMove">તમારી ચાલ કરવા માટે બોર્ડ પર ક્લિક કરો, અને સાબિત કરો કે તમે માનવ છો.</string>
-  <string name="captcha.fail">શતરંજ કૅપચ્ચા નો પ્રયત્ન કરો </string>
+  <string name="captcha.fail">શતરંજ કૅપચ્ચા નો પ્રયત્ન કરો</string>
   <string name="notACheckmate">ચેકમેટ નથી</string>
   <string name="whiteCheckmatesInOneMove">સફેદ એક જ ચાલમાં ચેકમેટ કરશે</string>
   <string name="blackCheckmatesInOneMove">કાળા એક જ ચાલમાં ચેકમેટ કરશે</string>
@@ -451,8 +450,7 @@
   <string name="follow">અનુસરો</string>
   <string name="following">ફોલોવિંગ</string>
   <string name="unfollow">અનફોલો</string>
-  <string name="followX">ફોલ્લૉ %s
-</string>
+  <string name="followX">ફોલ્લૉ %s</string>
   <string name="unfollowX">ઉનફૉલલૉ %s</string>
   <string name="block">બ્લોક</string>
   <string name="blocked">બ્લોકડ</string>
@@ -495,7 +493,7 @@
   <string name="pause">થોભો</string>
   <string name="resume">શરૂ કરો</string>
   <string name="youArePlaying">તમે રમો છો!</string>
-  <string name="winRate">જીતવાનો આંકડો </string>
+  <string name="winRate">જીતવાનો આંકડો</string>
   <string name="performance">પ્રદર્શન</string>
   <string name="tournamentComplete">પ્રતિયોગિતા પૂર્ણ</string>
   <string name="movesPlayed">ચાલ રમ્યા</string>
@@ -506,7 +504,7 @@
   <string name="averageOpponent">સરેરાશ ખેલાડી</string>
   <string name="boardEditor">બોર્ડ એડિટર</string>
   <string name="setTheBoard">બોર્ડ સેટ કરો</string>
-  <string name="popularOpenings">લોકપ્રિય ઓપેનિન્ગ્સ </string>
+  <string name="popularOpenings">લોકપ્રિય ઓપેનિન્ગ્સ</string>
   <string name="endgamePositions">અંતિમ સ્થિતિ</string>
   <string name="chess960StartPosition">ચેસ960 શરૂઆતની સ્થિતિ: %s</string>
   <string name="startPosition">શરૂઆતની સ્થિતિ</string>
@@ -594,8 +592,8 @@
   <string name="newPasswordStrength">પાસવર્ડની મજબૂતાઈ</string>
   <string name="clockInitialTime">ઘડિયાળનો પ્રારંભિક સમય</string>
   <string name="clockIncrement">ઘડિયાળનો વધારો</string>
-  <string name="privacy">પ્રિવાસી </string>
-  <string name="privacyPolicy">પ્રિવાસી પોલિસી </string>
+  <string name="privacy">પ્રિવાસી</string>
+  <string name="privacyPolicy">પ્રિવાસી પોલિસી</string>
   <string name="letOtherPlayersFollowYou">અન્ય ખેલાડીઓને તમારું અનુસરણ કરવા દો.</string>
   <string name="letOtherPlayersChallengeYou">અન્ય ખેલાડીઓને તમને પડકારવા દો</string>
   <string name="letOtherPlayersInviteYouToStudy">અન્ય ખેલાડીઓને તમને અભ્યાસ માટે આમંત્રિત કરવા દો</string>
@@ -629,7 +627,7 @@
     <item quantity="other">%s બ્લોક્સ</item>
   </plurals>
   <string name="listBlockedPlayers">તમે જે ખેલાડીઓને બ્લોક કર્યા છે તેમની યાદી બનાવો.</string>
-  <string name="human">મનુષ્ય </string>
+  <string name="human">મનુષ્ય</string>
   <string name="computer">કમ્પ્યુટર</string>
   <string name="side">બાજુ</string>
   <string name="clock">ઘડિયાળ</string>
@@ -846,7 +844,7 @@
   <string name="learnFromThisMistake">આ ભૂલમાંથી શીખો</string>
   <string name="skipThisMove">આ ચાલ છોડી દો</string>
   <string name="next">આગળ</string>
-  <string name="xWasPlayed">%s રમી ગયું હતું </string>
+  <string name="xWasPlayed">%s રમી ગયું હતું</string>
   <string name="findBetterMoveForWhite">સેફડ માટે વધુ સારી ચાલ શોધો</string>
   <string name="findBetterMoveForBlack">કાડા માટે વધુ સારી ચાલ શોધો</string>
   <string name="resumeLearning">શીખવાનું ફરી શરૂ કરો</string>
@@ -915,17 +913,13 @@
   <string name="correspondenceDesc">પત્રવ્યવહાર રમતો: દરેક ચાલ માટે એક કે ઘણા દિવસો</string>
   <string name="puzzleDesc">શતરંજના વ્યૂહની તાલીમ</string>
   <string name="important">મહત્વપૂર્ણ</string>
-  <string name="yourQuestionMayHaveBeenAnswered">તમારા પ્રશ્નનો જવાબ પહેલેથી જ મળી ગયો હશે %1$s
-</string>
+  <string name="yourQuestionMayHaveBeenAnswered">તમારા પ્રશ્નનો જવાબ પહેલેથી જ મળી ગયો હશે %1$s</string>
   <string name="inTheFAQ">વારંવાર પૂછાતા પ્રશ્નોમાં</string>
-  <string name="toReportSomeoneForCheatingOrBadBehavior">છેતરપિંડી અથવા ખરાબ વર્તન માટે વપરાશકર્તાની જાણ કરવી, %1$s
-</string>
+  <string name="toReportSomeoneForCheatingOrBadBehavior">છેતરપિંડી અથવા ખરાબ વર્તન માટે વપરાશકર્તાની જાણ કરવી, %1$s</string>
   <string name="useTheReportForm">રિપોર્ટ ફોર્મનો ઉપયોગ કરો</string>
-  <string name="toRequestSupport">સમર્થનની વિનંતી કરવા માટે, %1$s
-</string>
+  <string name="toRequestSupport">સમર્થનની વિનંતી કરવા માટે, %1$s</string>
   <string name="tryTheContactPage">સંપર્ક પૃષ્ઠનો પ્રયાસ કરો</string>
-  <string name="makeSureToRead">વાંચવાની ખાતરી કરો %1$s
-</string>
+  <string name="makeSureToRead">વાંચવાની ખાતરી કરો %1$s</string>
   <string name="theForumEtiquette">ફોરમ શિષ્ટાચાર</string>
   <string name="thisTopicIsArchived">આ વિષય આર્કાઇવ કરવામાં આવ્યો છે અને હવે તેનો જવાબ આપી શકાતો નથી.</string>
   <string name="joinTheTeamXToPost">આ ફોરમમાં પોસ્ટ કરવા માટે %1$s માં જોડાઓ</string>
@@ -983,7 +977,7 @@
   <string name="toggleAllAnalysis">બધા કમ્પ્યુટર વિશ્લેષણને ટૉગલ કરો</string>
   <string name="playComputerMove">શ્રેષ્ઠ કમ્પ્યુટર ચાલ રમો</string>
   <string name="analysisOptions">વિશ્લેષણ વિકલ્પો</string>
-  <string name="focusChat">ફોકસ ચેટ </string>
+  <string name="focusChat">ફોકસ ચેટ</string>
   <string name="showHelpDialog">આ મદદ સંવાદ બતાવો</string>
   <string name="reopenYourAccount">તમારું ખાતું ફરીથી ખોલો</string>
   <string name="reopenYourAccountDescription">જો તમે તમારું ખાતું બંધ કરી દીધું હોય, પરંતુ ત્યારથી તમારો વિચાર બદલાઈ ગયો હોય, તો તમને તમારું ખાતું પાછું મેળવવાની તક મળે છે.</string>
@@ -991,8 +985,7 @@
   <string name="sentEmailWithLink">અમે તમને એક લિંક સાથે એક ઇમેઇલ મોકલ્યો છે.</string>
   <string name="tournamentEntryCode">ટુર્નામેન્ટ એન્ટ્રી કોડ</string>
   <string name="hangOn">રાહ જુઓ!</string>
-  <string name="gameInProgress">તમારી એક રમત ચાલી રહી છે %s.
-</string>
+  <string name="gameInProgress">તમારી એક રમત ચાલી રહી છે %s.</string>
   <string name="abortTheGame">રમત રદ કરો</string>
   <string name="resignTheGame">રમત છોડી દો</string>
   <string name="since">ત્યારથી</string>

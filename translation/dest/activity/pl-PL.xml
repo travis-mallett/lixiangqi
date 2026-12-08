@@ -8,12 +8,6 @@
     <item quantity="many">Wspiera lichess.org przez %1$s miesięcy jako %2$s</item>
     <item quantity="other">Wspiera lichess.org przez %1$s miesięcy jako %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Przerobiono %1$s ćwiczenie w %2$s</item>
-    <item quantity="few">Przerobiono %1$s ćwiczenia w %2$s</item>
-    <item quantity="many">Przerobiono %1$s ćwiczeń w %2$s</item>
-    <item quantity="other">Przerobiono %1$s ćwiczeń w %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Rozwiązano %s zadanie szachowe</item>
     <item quantity="few">Rozwiązano %s zadania szachowe</item>

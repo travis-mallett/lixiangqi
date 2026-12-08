@@ -37,9 +37,6 @@ Zum Bischpil berächnet sich die erwartete Schpieldur vonere 5+3 Partie zu 5 × 
   <string name="durationFormula">(Zitguethabe am Afang) + 40 × (Zug-Inkrement)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Was für Variante chann ich uf Lichess schpille?</string>
-  <string name="lichessSupportChessAnd">Lichess underschtützt Schtandardschach und %1$s.</string>
-  <string name="eightVariants">8 Schachvariantä</string>
   <string name="whatIsACPL">Was isch durchschnittlichä Hundertstelpur-Verluscht (ACPL)?</string>
   <string name="acplExplanation">De Centipur isch im Schach es Mass, zum de Vorteil bemässe. 1 Centipur entschpricht- oder isch 1 Hundertschtelpur - also sind 100 Centipure 1 ganze Pur. Die Wert schpilled während em Schpiel kei Rolle, sie sind aber im Computer-Schach es Mittel zum Stellige bewerte.
 

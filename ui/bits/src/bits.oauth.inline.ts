@@ -10,7 +10,7 @@ form.addEventListener('submit', function () {
     const oauthTop = document.querySelector<HTMLDivElement>('.oauth__top')!;
     const successDiv = document.createElement('div');
     successDiv.className = 'oauth__success';
-    successDiv.textContent = 'All set! You can now close this page and return to the app.';
+    successDiv.textContent = form.getAttribute('data-success-message');
     oauthTop.insertAdjacentElement('afterend', successDiv);
   }, 500);
 });

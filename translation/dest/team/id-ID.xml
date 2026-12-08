@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="team">Tim</string>
   <string name="teams">Tim</string>
@@ -48,4 +48,27 @@ Pemain yang tidak suka menerima pesan anda dapat meninggalkan tim.</string>
   <string name="teamAlreadyExists">Tim ini sudah ada.</string>
   <string name="completedTourns">Turnamen yang telah selesai</string>
   <string name="declinedRequests">Permintaan yang Ditolak</string>
+  <string name="onlyLeaderLeavesTeam">Tambahkan pemimpin tim baru sebelum keluar, atau tutup tim ini.</string>
+  <string name="introduction">Pengantar</string>
+  <string name="teamIntroductionHelp">Deskripsi singkat yang terlihat di daftar tim. Maksimal 200 karakter.</string>
+  <string name="teamDescriptionHelp">Deskripsi lengkap yang terlihat di halaman tim.</string>
+  <string name="upcomingTournaments">Turnamen mendatang</string>
+  <string name="joinLichessVariantTeam">Bergabunglah dengan tim resmi %s untuk mendapatkan berita dan info acara</string>
+  <string name="thisTeamBattleIsOver">Turnamen ini telah berakhir dan tim tidak dapat diubah lagi.</string>
+  <string name="listTheTeamsThatWillCompete">Daftarkan tim yang akan bertanding.</string>
+  <string name="oneTeamPerLine">Satu tim per baris. Gunakan pelengkapan otomatis.</string>
+  <string name="oneTeamPerLineHelp">Kamu dapat menyalin daftar ini dari satu turnamen ke turnamen lain!
+
+Tim tidak dapat dihapus setelah seorang pemain bergabung.</string>
+  <string name="numberOfLeadsPerTeam">Jumlah pemimpin yang dihitung untuk tiap tim. Total skor mereka menjadi skor tim.</string>
+  <string name="numberOfLeadsPerTeamHelp">Sebaiknya jangan mengubah nilai ini setelah turnamen dimulai!</string>
+  <string name="innerTeam">Tim internal</string>
+  <plurals name="battleOfNbTeams">
+    <item quantity="one">Pertarungan %s tim</item>
+    <item quantity="other">Pertarungan %s tim</item>
+  </plurals>
+  <plurals name="nbLeadersPerTeam">
+    <item quantity="one">Satu pemimpin per tim</item>
+    <item quantity="other">%s pemimpin per tim</item>
+  </plurals>
 </resources>

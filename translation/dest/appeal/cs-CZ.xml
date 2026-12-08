@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">pravidla komunikace</string>
   <string name="blogRules">pravidla blogu</string>
   <string name="fairPlay">Fair Play</string>
+  <string name="temporarilyRestrictedFromPlaying">Vašemu účtu bylo dočasně zakázáno hrát.</string>
 </resources>

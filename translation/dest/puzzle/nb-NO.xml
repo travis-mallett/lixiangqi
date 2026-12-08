@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="puzzles">Sjakknøtter</string>
   <string name="puzzleThemes">Temaer for sjakknøtter</string>
@@ -75,7 +75,7 @@
   <string name="fromMyGames">Fra mine partier</string>
   <string name="lookupOfPlayer">Søk etter sjakknøtter fra en spillers partier</string>
   <string name="searchPuzzles">Søk etter sjakknøtter</string>
-  <string name="fromMyGamesNone">Du har ingen sjakknøtter i databasen, men Lichess setter like fullt umåtelig stor pris på deg.
+  <string name="fromMyGamesNone">Du har ingen sjakknøtter i databasen, men LiXiangQi setter like fullt umåtelig stor pris på deg.
 Spill partier i hurtigsjakk og klassisk sjakk for å øke sjansen for å få med en sjakknøtt!</string>
   <plurals name="puzzlesFoundInUserGames">
     <item quantity="one">Én nøtt funnet i partier med %2$s</item>
@@ -94,4 +94,32 @@ Spill partier i hurtigsjakk og klassisk sjakk for å øke sjansen for å få med
   <string name="noPuzzlesToShow">Ingenting å vise, løs noen sjakknøtter først!</string>
   <string name="improvementAreasDescription">Øv på disse for å optimalisere framgangen din!</string>
   <string name="strengthDescription">Du gjør det best i disse temaene</string>
+<string name="evaluatingMove">Vurderer trekket</string>
+  <string name="restart">Start på nytt</string>
+  <string name="analyze">Analyser</string>
+  <string name="hint">Hint</string>
+  <string name="mateExceedsAllowance">Fortsatt vunnet, men for mange trekk</string>
+  <string name="mateAllowanceDetail">Fortsatt vunnet, men for mange trekk: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Denne varianten ender remis</string>
+  <string name="lineLost">Denne varianten taper</string>
+  <string name="restartPuzzle">Start nøtten på nytt</string>
+  <string name="tryAnotherMove">Prøv et annet trekk</string>
+  <string name="advantageLost">For mye av fordelen er tapt</string>
+  <string name="tryAgain">Prøv igjen</string>
+  <string name="thisIsTheBestMove">Dette er det beste trekket</string>
+  <string name="continuationAllowed">Ikke det mest effektive trekket, men du kan fortsette.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Nøtten er løst på %s trekk.</item>
+    <item quantity="other">Nøtten er løst på %s trekk.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Løsningsforslag: %s trekk.</item>
+    <item quantity="other">Løsningsforslag: %s trekk.</item>
+  </plurals>
+  <string name="forcedMateLost">Tvunget matt er ikke lenger mulig</string>
+  <string name="moveAllowanceExceeded">Trekkgrensen er nådd</string>
+  <string name="alternativeEvaluationUnavailable">Kunne ikke kontrollere dette trekket. Prøv igjen eller velg et annet trekk. Resultatet er ikke registrert.</string>
+  <string name="solutionBranchesUnavailable">Hovedvarianten er klar. Noen alternative varianter kunne ikke lastes inn. Velg «Prøv igjen» for å laste dem inn.</string>
+  <string name="findTheBestMoveForRed">Finn det beste trekket for rød.</string>
+  <string name="noQualifyingThemes">Ingen temaer oppfyller kriteriene for denne sammenligningen i den valgte perioden.</string>
 </resources>

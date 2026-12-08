@@ -22,4 +22,23 @@
   <string name="videoNotFound">Видео не найдено!</string>
   <string name="xByY">%1$s от %2$s</string>
   <string name="allNbVideoTags">Всего %s тегов для видео</string>
+  <string name="seeAll">Смотреть все</string>
+  <string name="curatedOrder">Рекомендуемый порядок</string>
+  <string name="uploadNewest">По дате загрузки (сначала новые)</string>
+  <string name="uploadOldest">По дате загрузки (сначала старые)</string>
+  <string name="mostViewed">Самые просматриваемые на LiXiangQi</string>
+  <string name="titleOrder">По названию</string>
+  <string name="libraryViewsHelp">Считаются просмотры пользователей, вошедших на LiXiangQi.</string>
+  <string name="browseByLevel">Изучайте видео по уровню и теме.</string>
+  <string name="manageTags">Управлять метками</string>
+  <string name="tagDescription">Описание метки</string>
+  <string name="editTag">Изменить метку</string>
+  <string name="tagOrderHelp">Упорядочьте разделы на странице видео. Перетаскивайте строки за маркеры или используйте кнопки со стрелками. Выберите метку, чтобы изменить её описание и порядок видео.</string>
+  <string name="saveOrder">Сохранить порядок</string>
+  <string name="backToVideos">Вернуться к видео</string>
+  <string name="reorderVideos">Изменить порядок видео</string>
+  <string name="videoOrderHelp">Задайте рекомендуемый порядок в этой метке. Перетаскивайте строки за маркеры или используйте кнопки со стрелками.</string>
+  <string name="moveUp">Переместить вверх</string>
+  <string name="moveDown">Переместить вниз</string>
+  <string name="uploadDateHelp">Видео с неизвестной датой загрузки показываются последними.</string>
 </resources>

@@ -5,9 +5,6 @@
   <plurals name="supportedNbMonths">
     <item quantity="other">Đã ủng hộ lichess.org %1$s tháng với tư cách là một %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="other">Đã luyện tập %1$s thế cờ trên %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="other">Đã giải %s câu đố</item>
   </plurals>

@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="keyboardInputCommands">Команде за унос тастатуром</string>
+  <string name="performAMove">Одиграј потез</string>
+  <string name="movePieceFromE2ToE4">Помери фигуру са e2 на e4</string>
+  <string name="moveKnightToC3">Помери скакача на c3</string>
+  <string name="kingsideCastle">Мала рокада</string>
+  <string name="queensideCastle">Велика рокада</string>
+  <string name="promoteC8ToQueen">Промовиши пешака на c8 у даму</string>
+  <string name="dropARookAtB4">Постави топа на b4 (само у варијанти Луда кућа)</string>
+  <string name="offerOrAcceptDraw">Понуди или прихвати реми</string>
+  <string name="readOutClocks">Прочитај време на сатовима</string>
+  <string name="readOutOpponentName">Прочитај име противника</string>
+  <string name="otherCommands">Остале команде</string>
+  <string name="tips">Савети</string>
+  <string name="ifTheAboveMoveNotationIsUnfamiliar">Ако ти запис потеза изнад није познат, сазнај више овде:</string>
+  <string name="includingAXToIndicateACapture">Знак „x“ за узимање можеш да изоставиш</string>
+  <string name="bothTheLetterOAndTheDigitZero">При уносу потеза користи тачно онај запис који је приказан</string>
+  <string name="ifItIsLegalToCastleBothWays">Ако су обе рокаде дозвољене, притисни Enter за малу рокаду</string>
+  <string name="capitalizationOnlyMattersInAmbiguousSituations">Велика и мала слова су битна само ако може доћи до забуне између ловца и пешака на линији b</string>
+  <string name="toPremoveSimplyTypeTheDesiredPremove">Да одиграш потез унапред, откуцај га пре него што дођеш на потез</string>
+</resources>

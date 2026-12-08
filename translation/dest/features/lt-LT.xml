@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Nulis reklamos, jokio sekimo</string>
   <string name="correspondenceWithConditionalPremoves">Korespondenciniai šachmatai su sąlyginiais išankstiniais ėjimais</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standartiniai šachmatai bei %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Gili „%s“ serverio analizė</string>
   <string name="boardEditorAndAnalysisBoardWithEngine" comment="%s is the engine name (Stockfish, Fairy-Stockfish)">Lentų rengyklė ir analizės lenta su „%s“</string>
   <string name="cloudEngineAnalysis">Nuotolinio variklio analizė</string>

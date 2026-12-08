@@ -46,7 +46,7 @@ function navButton(
 function scrollToMeButton(ctrl: PaginatedCtrl<unknown>): VNode | undefined {
   return ctrl.data.me && myPage(ctrl) !== ctrl.page
     ? h('button.fbt', {
-        attrs: { 'data-icon': licon.Target, title: 'Scroll to your player' },
+        attrs: { 'data-icon': licon.Target, title: i18n.site.scrollToYourPlayer },
         hook: bind('mousedown', ctrl.toggleFocusOnMe, ctrl.redraw),
       })
     : undefined;
@@ -111,7 +111,7 @@ export function myPage(ctrl: PaginatedCtrl<unknown>): number | undefined {
 export function searchButton(ctrl: PaginatedCtrl<unknown>): VNode {
   return h('button.fbt', {
     class: { active: ctrl.searching },
-    attrs: { 'data-icon': ctrl.searching ? licon.X : licon.Search, title: 'Search tournament players' },
+    attrs: { 'data-icon': ctrl.searching ? licon.X : licon.Search, title: i18n.site.searchTournamentPlayers },
     hook: bind('click', ctrl.toggleSearch, ctrl.redraw),
   });
 }

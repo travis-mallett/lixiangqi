@@ -27,7 +27,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
         if managed then p(trs.managedAccountCannotBeClosed())
         else
           postForm(cls := "form3", action := routes.Account.closeConfirm)(
-            div(cls := "form-group")(h2("We're sorry to see you go.")),
+            div(cls := "form-group")(h2(trans.web.prefWereSorryToSeeYouGo.txt())),
             div(cls := "form-group")(trs.closeAccountAreYouSure()),
             div(cls := "form-group")(trs.cantOpenSimilarAccount()),
             myUsernamePasswordFields(form),
@@ -66,18 +66,18 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
   def delete(form: Form[?], managed: Boolean)(using Context)(using me: Me) =
     AccountPage(s"${me.username} - Delete your account", "delete"):
       div(cls := "box box-pad")(
-        boxTop(h1(cls := "text", dataIcon := Icon.CautionCircle)("Delete your account")),
+        boxTop(h1(cls := "text", dataIcon := Icon.CautionCircle)(trans.web.prefDeleteYourAccount.txt())),
         if managed then p(trs.managedAccountCannotBeClosed())
         else
           postForm(cls := "form3", action := routes.Account.deleteConfirm)(
-            div(cls := "form-group")(h2("We're sorry to see you go.")),
+            div(cls := "form-group")(h2(trans.web.prefWereSorryToSeeYouGo.txt())),
             div(cls := "form-group")(
-              "Once you delete your account, it’s removed from Lichess and our administrators won’t be able to bring it back for you."
+              trans.web.prefOnceYouDeleteYourAccountItsRemoved.txt()
             ),
             div(cls := "form-group")(trs.cantOpenSimilarAccount()),
             div(cls := "form-group")(
               "Would you like to ",
-              a(href := routes.Account.close)("close your account"),
+              a(href := routes.Account.close)(trans.web.prefCloseYourAccount.txt()),
               " instead?"
             ),
             myUsernamePasswordFields(form),
@@ -85,24 +85,26 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
             form3.errors(form("understand")),
             me.marks.dirty.option:
               div(cls := "form-group")(
-                h2("Note about GDPR erasure and TOS violations"),
+                h2(trans.web.prefNoteAboutGDPRErasureAndTOSViolations.txt()),
                 p(
-                  "One of the rights GDPR grants to European citizens is the right to erasure of their personal information, also known as the \"right to be forgotten\"."
+                  trans.web.prefOneOfTheRightsGDPRGrantsTo.txt()
                 ),
                 p(
                   "Lichess generally complies with these requests from citizens of any country, because individuals should have control of their data against organisations. However, in certain cases where accounts broke our ",
-                  a(href := routes.Cms.tos)("Terms of Service"),
+                  a(href := routes.Cms.tos)(trans.web.prefTermsOfService.txt()),
                   ", we cannot comply with those requests."
                 ),
                 p(
-                  "That is because the GDPR allows for exceptions in certain cases, and one of those is where an organisation's overriding legitimate interests would be compromised by erasing the data. In short, by deleting your data, it would make it harder for us to keep Lichess safe and secure from people who have broken our rules."
+                  trans.web.prefThatIsBecauseTheGDPRAllowsFor.txt()
                 ),
                 p(
-                  "When you delete your account, your personal data will be hidden from the public, and only accessible by admins."
+                  trans.web.prefWhenYouDeleteYourAccountYourPersonal.txt()
                 ),
                 p(
                   "For more information on the data we process and how we use it, please refer to our ",
-                  a(href := routes.Cms.menuPage(lila.core.id.CmsPageKey("privacy")))("Privacy Policy"),
+                  a(href := routes.Cms.menuPage(lila.core.id.CmsPageKey("privacy")))(
+                    trans.web.prefPrivacyPolicy.txt()
+                  ),
                   "."
                 ),
                 p(
@@ -126,7 +128,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
       )
 
   private def linksHelp()(using Translate) = frag(
-    "Mastodon, Facebook, GitHub, Chess.com, ...",
+    trans.web.prefMastodonFacebookGitHubChessCom.txt(),
     br,
     trans.site.oneUrlPerLine()
   )
@@ -281,7 +283,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
     AccountPage(trans.site.changeEmail.txt(), "email"):
       div(cls := "box box-pad")(
         h1(cls := "box__top")(trans.site.changeEmail()),
-        if managed then p("Your account is managed. Ask your teacher to graduate it.")
+        if managed then p(trans.web.prefYourAccountIsManagedAskYourTeacher.txt())
         else
           frag(
             standardFlash | flashMessage("warning")(trans.site.emailSuggestion()),
@@ -296,7 +298,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
   def data(u: User)(using Context) =
     AccountPage(s"${u.username} - personal data", "security"):
       div(cls := "security personal-data box box-pad")(
-        h1(cls := "box__top")("My personal data"),
+        h1(cls := "box__top")(trans.web.prefMyPersonalData.txt()),
         div(cls := "personal-data__header")(
           p("Here is all personal information Lichess has about ", userLink(u)),
           a(cls := "button", href := s"${routes.Account.data}?user=${u.id}&text=1", downloadAttr):

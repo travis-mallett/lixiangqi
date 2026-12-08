@@ -1,6 +1,7 @@
 package lila.tutor
 package ui
 
+import lila.core.i18n.{ I18nKey as trans, Translate }
 import lila.insight.{ InsightMetric, Phase }
 import lila.ui.ScalatagsTemplate.*
 import lila.xiangqi.Xiangqi
@@ -88,12 +89,12 @@ object concept:
       percent,
       TutorIcon.riposte
     )
-  val conversion =
+  def conversion(using Translate) =
     TutorConcept(
       "Conversion",
       "How often you convert good positions into victories.",
       frag(
-        "When you get a winning position (",
+        trans.web.tutorWhenYouGetAWinningPosition.txt(),
         winPercentLink("winning chances"),
         " > 67%), how often do you convert it into a win? It reflects your ability to capitalize on advantages and close out games."
       ).some,
@@ -101,11 +102,11 @@ object concept:
       TutorIcon.cycle
     )
 
-  val performance =
+  def performance(using Translate) =
     TutorConcept(
       "Performance",
       InsightMetric.Performance.description,
-      frag("Your Glicko2 rating if it was computed from these games only.").some,
+      frag(trans.web.tutorYourGlicko2RatingIfItWas.txt()).some,
       rating,
       TutorIcon.steelwingEmblem
     )

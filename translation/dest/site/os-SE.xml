@@ -295,7 +295,6 @@
   </plurals>
   <string name="viewTournament">Турнирмæ бакæсын</string>
   <string name="backToTournament">Турнирмæ раздæхын</string>
-  <string name="thematic">Тематикон</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s рейтингимæ хъæзтыты</item>
     <item quantity="other">≥ %s рейтингимæ хъæзтыты</item>

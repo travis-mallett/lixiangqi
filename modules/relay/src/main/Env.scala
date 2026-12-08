@@ -42,7 +42,7 @@ final class Env(
     httpProxy: lila.memo.HttpProxy
 )(using Federation.Guess, Tokenize, Executor, org.apache.pekko.stream.Materializer, play.api.Mode)(using
     scheduler: Scheduler
-):
+)(using lila.core.i18n.Translator):
 
   lazy val roundForm = wire[RelayRoundForm]
   lazy val groupForm = wire[RelayGroupForm]

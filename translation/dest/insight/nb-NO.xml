@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="xChessInsights">Sjakkinnsikt for %s</string>
   <string name="xHasNoChessInsights">Ingen sjakkinnsikt for %s ennå!</string>
@@ -8,4 +8,37 @@
   <string name="crunchingData">Knuser data bare for deg!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Du kan kanskje be vedkommende endre sine %s?</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">innstillinger for sjakkinnsikt</string>
+  <string name="insightCrunchingData">Knuser data bare for deg!</string>
+<string name="xiangqiInsights">Xiangqi-innsikt</string>
+  <string name="insightsHeading">Innsikt</string>
+  <string name="insightPresets">Forhåndsvalg</string>
+  <string name="insightFilters">Filtre</string>
+  <string name="clearAllFilters">Tøm alle filtre</string>
+  <string name="insightsUnavailable">Innsikt er utilgjengelig.</string>
+  <string name="tryAgainLater">Prøv igjen senere.</string>
+  <string name="gamesUsedForInsight">Noen av partiene som ble brukt til å lage denne innsikten</string>
+  <string name="newGamesToLearnFrom">Det finnes nye partier å lære av!</string>
+  <string name="updateInsights">Oppdater innsikt</string>
+  <string name="tryOutTutor">Prøv veilederen</string>
+  <string name="compareToYourPeers">Sammenlign deg med jevngode spillere!</string>
+  <string name="insightDefinitions">Definisjoner</string>
+  <string name="insightCountsSelected">%1$s av %2$s valgt</string>
+  <string name="insightPresetRatingGain">Får jeg flere ratingpoeng mot svakere eller sterkere motstandere?</string>
+  <string name="insightPresetMoveSpeed">Hvor raskt flytter jeg hver brikke i bullet- og lynpartier?</string>
+  <string name="insightPresetSideAccuracy">Hvor nøyaktig spiller jeg som rød eller svart?</string>
+  <string name="insightPresetPunishBlunders">Hvor ofte straffer jeg motstanderens grove feil i hver fase av partiet?</string>
+  <string name="insightPresetMaterialImbalance">Hvordan påvirker ubalanse i materiell resultatene mine?</string>
+  <string name="insightPresetTimePressure">Hvor nøyaktige er trekkene mine under tidspress?</string>
+  <string name="insightPresetOpponentRating">Hva er gjennomsnittsratingen til motstanderne mine i hver variant?</string>
+  <string name="insightPresetOpeningAccuracy">Hvor godt flytter jeg hver brikke i åpningen?</string>
+  <string name="insightPresetAcplByDate">ACPL etter dato</string>
+  <string name="insightPresetBlursByDate">Unøyaktigheter etter dato</string>
+  <string name="insightPresetAcplByBlur">ACPL etter unøyaktighet</string>
+  <string name="insightPresetBlursByResult">Unøyaktigheter etter resultat</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL etter tidsavvik</string>
+  <string name="insightPresetBlurByTimeVariance">Unøyaktighet etter tidsavvik</string>
+  <string name="insightPresetTimeVarianceByDate">Tidsavvik etter dato</string>
+  <string name="insightSelectAll">Velg alle</string>
+  <string name="insightAllSelected">Alle valgt</string>
+  <string name="insightNoMatchesFound">Fant ingen treff</string>
 </resources>

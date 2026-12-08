@@ -119,7 +119,7 @@ final class CategUi(helpers: Helpers, bits: ForumBits):
                   a(
                     href := routes.ForumCateg.modFeed(categ.id),
                     cls := "button button-empty text"
-                  )("Mod feed")
+                  )(trans.web.forumModFeed.txt())
                 ),
               canWrite.option(
                 a(
@@ -221,7 +221,14 @@ final class CategUi(helpers: Helpers, bits: ForumBits):
             )
           ),
           table(cls := "slist slist-pad")(
-            thead(tr(th("User"), th("Topic"), th("Post"), th("Date"))),
+            thead(
+              tr(
+                th(trans.web.forumUser.txt()),
+                th(trans.web.forumTopic.txt()),
+                th(trans.web.forumPost.txt()),
+                th(trans.web.forumDate.txt())
+              )
+            ),
             tbody(cls := "infinite-scroll")(
               posts.currentPageResults.map: p =>
                 tr(cls := "paginated")(

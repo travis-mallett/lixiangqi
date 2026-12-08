@@ -336,17 +336,15 @@ function legacyUnderboard(ctrl: AnalyseCtrl): LooseVNodes {
         ? commentForm.view(ctrl)
         : commentForm.viewDisabled(
             ctrl,
-            study.members.canContribute()
-              ? 'Press REC to comment moves'
-              : 'Only the study members can comment on moves',
+            study.members.canContribute() ? i18n.site.studyRecordToComment : i18n.site.studyMembersCanComment,
           );
       break;
     case 'glyphs':
       panel = ctrl.path
         ? study.vm.mode.write
           ? glyphForm.view(study.glyphForm)
-          : glyphForm.viewDisabled('Press REC to annotate moves')
-        : glyphForm.viewDisabled('Select a move to annotate');
+          : glyphForm.viewDisabled(i18n.site.studyRecordToAnnotate)
+        : glyphForm.viewDisabled(i18n.site.studySelectMoveToAnnotate);
       break;
     case 'serverEval':
       if (showAnalysis) panel = analysisPanel(ctrl);

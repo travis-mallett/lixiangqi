@@ -5,9 +5,6 @@
   <plurals name="supportedNbMonths">
     <item quantity="other">ໄດ້ສະໜັບສະໜູນ lichess.org ເປັນເວລາ %1$s ເດືອນ ໃນຖານະ %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="other">ໄດ້ຝຶກຊ້ອມ %1$s ຕຳແໜ່ງ ໃນ %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="other">ແກ້ໂຈດໝາກຮຸກ %s ຂໍ້</item>
   </plurals>

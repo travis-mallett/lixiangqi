@@ -70,7 +70,7 @@ export function view(ctrl: AnalyseCtrl): VNode {
             ctrl.actionMenu.toggle();
             ctrl.redraw();
           }),
-          attrs: { 'data-icon': licon.ChasingArrows, title: 'Hotkey: f' },
+          attrs: { 'data-icon': licon.ChasingArrows, title: i18n.site.analysisFlipHotkey },
         },
         i18n.site.flipBoard,
       ),

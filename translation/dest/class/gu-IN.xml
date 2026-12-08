@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="lichessClasses">કલાસ્સેસ </string>
+  <string name="lichessClasses">કલાસ્સેસ</string>
   <string name="teachClassesOfChessStudents">Lichess ક્લાસીસ ટૂલ સ્યુટ વડે ચેસના વિદ્યાર્થીઓને વર્ગો શીખવો.</string>
   <string name="features">સુવિધાઓ</string>
   <string name="quicklyGenerateSafeUsernames">વિદ્યાર્થીઓ માટે ઝડપથી સુરક્ષિત વપરાશકર્તાનામ અને પાસવર્ડ જનરેટ કરો</string>

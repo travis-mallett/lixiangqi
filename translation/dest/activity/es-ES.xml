@@ -6,10 +6,6 @@
     <item quantity="one">Ha colaborado con lichess.org durante %1$s mes como %2$s</item>
     <item quantity="other">Ha colaborado con lichess.org durante %1$s meses como %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Ha practicado %1$s posición en %2$s</item>
-    <item quantity="other">Ha practicado %1$s posiciones en %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Ha resuelto %s ejercicio de táctica</item>
     <item quantity="other">Ha resuelto %s ejercicios de táctica</item>
@@ -71,7 +67,7 @@
     <item quantity="other">Ha competido en %s torneos suizos</item>
   </plurals>
   <string name="rankedInSwissTournament">#%1$s en la clasificación en %2$s</string>
-  <string name="signedUp">Registrado en Lichess</string>
+  <string name="signedUp">Registrado en LiXiangQi</string>
   <plurals name="joinedNbTeams">
     <item quantity="one">Miembro de %s equipo</item>
     <item quantity="other">Miembro de %s equipos</item>

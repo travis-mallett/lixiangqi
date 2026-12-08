@@ -89,4 +89,8 @@ Na przykład, będąc 3 w rankingu turnieju liczącym 100 graczy = 3%. Będąc 1
   <string name="onlyTitledHelp">Wymagany oficjalny tytuł, aby dołączyć do turnieju</string>
   <string name="tournamentPairingsAreNowClosed">Zakończono kojarzenie par.</string>
   <string name="berserkRate">Udział berserków</string>
+  <string name="rankAverageHelp">Średnia lokata pokazuje twoje typowe miejsce w turniejach względem liczby uczestników.
+To miara wyników turniejowych, a nie ogólnego rankingu.
+
+Przykład: średnia lokata 3% oznacza, że zwykle kończysz w pierwszych 3% (np. na 30. miejscu wśród 1000 graczy).</string>
 </resources>

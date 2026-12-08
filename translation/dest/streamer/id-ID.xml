@@ -1,12 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
-  <string name="lichessStreamers">Streamer Lichess</string>
-  <string name="lichessStreamer">Streamer Lichess</string>
+  <string name="lichessStreamers">Streamer LiXiangQi</string>
+  <string name="lichessStreamer">Streamer LiXiangQi</string>
   <string name="live">LANGSUNG!</string>
   <string name="offline">OFFLINE</string>
   <string name="currentlyStreaming">Streaming saat ini: %s</string>
   <string name="lastStream">Terakhir stream %s</string>
-  <string name="becomeStreamer">Menjadi streamer Lichess</string>
+  <string name="becomeStreamer">Menjadi streamer LiXiangQi</string>
   <string name="doYouHaveStream">Apakah Anda memiliki Twitch atau Kanal YouTube?</string>
   <string name="hereWeGo">Kita mulai sekarang!</string>
   <string name="allStreamers">Semua streamer</string>
@@ -15,21 +15,21 @@
   <string name="downloadKit">Unduh streamer kit</string>
   <string name="xIsStreaming">%s sedang streaming</string>
   <string name="rules">Aturan streaming</string>
-  <string name="rule1">Sertakan kata kunci \"lichess.org\" dalam judul stream Anda saat Anda streaming di Lichess.</string>
-  <string name="rule2">Hapus kata kunci saat Anda streaming hal-hal yang bukan Lichess.</string>
-  <string name="rule3">Lichess akan mendeteksi stream Anda secara otomatis dan mengaktifkan fasilitas berikut:</string>
+  <string name="rule1">Sertakan kata kunci \"lixiangqi.com\" dalam judul siaran saat Anda streaming di LiXiangQi.</string>
+  <string name="rule2">Hapus kata kunci saat Anda streaming hal-hal yang bukan LiXiangQi.</string>
+  <string name="rule3">LiXiangQi akan mendeteksi stream Anda secara otomatis dan mengaktifkan fasilitas berikut:</string>
   <string name="rule4" comment="the resulting message is: Read our streaming Fairplay FAQ to ensure a fair play for everyone in your stream">Baca %s untuk menjaga sportivitas untuk semua orang saat anda streaming.</string>
   <string name="streamingFairplayFAQ">pertanyaan umum streaming fairplay</string>
   <string name="perks">Manfaat streaming dengan kata kunci</string>
-  <string name="perk1">Dapatkan ikon api streamer di profil Lichess Anda.</string>
+  <string name="perk1">Dapatkan ikon api streamer di profil LiXiangQi Anda.</string>
   <string name="perk2">Masuk ke dalam list top streamer.</string>
-  <string name="perk3">Beri tahu pengikut Lichess Anda.</string>
+  <string name="perk3">Beri tahu pengikut LiXiangQi Anda.</string>
   <string name="perk4">Tunjukkan streaming Anda di game, turnamen, dan studi Anda.</string>
   <string name="approved">Stream Anda telah disetujui.</string>
   <string name="pendingReview">Stream Anda telah ditinjau oleh moderator.</string>
   <string name="pleaseFillIn">Silakan isi informasi streamer Anda, dan unggah gambar.</string>
-  <string name="whenReady" comment="whenReady&#10;&#10;%s is &quot;request a moderator review&quot;">Kapan Anda siap terdaftar sebagai streamer Lichess, %s</string>
-  <string name="streamerName">Nama streamer Anda di Lichess</string>
+  <string name="whenReady" comment="whenReady&#10;&#10;%s is &quot;request a moderator review&quot;">Kapan Anda siap terdaftar sebagai streamer LiXiangQi, %s</string>
+  <string name="streamerName">Nama streamer Anda di LiXiangQi</string>
   <plurals name="keepItShort">
     <item quantity="other">Usahakan pendek: maksimal %s karakter</item>
   </plurals>
@@ -42,4 +42,10 @@
   <string name="changePicture">Ubah/hapus foto Anda</string>
   <string name="uploadPicture">Unggah foto</string>
   <string name="maxSize">Ukuran maksimal: %s</string>
+  <string name="submitForReview">Kirim untuk ditinjau</string>
+  <string name="streamerLanguageSettings">Halaman streamer LiXiangQi menyesuaikan audiens berdasarkan bahasa yang disediakan platform streaming Anda. Atur bahasa bawaan yang tepat untuk siaran Xiangqi di aplikasi atau layanan yang Anda gunakan.</string>
+  <string name="pleaseAllow">Mohon tunggu hingga 72 jam sampai lencana streamer dan daftar Anda disetujui.</string>
+  <string name="chooseYoutubeChannel">Pilih kanal YouTube yang akan Anda gunakan di LiXiangQi.</string>
+  <string name="connect">Hubungkan</string>
+  <string name="disconnect">Putuskan hubungan</string>
 </resources>

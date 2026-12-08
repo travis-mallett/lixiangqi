@@ -23,36 +23,36 @@
   <string name="moveToPieceByType">حرکت به خانه‌ها با استفاده از نام مهره. برای مثال: تکرار حرف k شما را به تمام خانه‌هایی که اسب دارند می‌برد. برای معکوس کردن ترتیب، از حرف بزرگ (K) استفاده کنید.</string>
   <string name="moveToRank">حرکت به ردیف ۱ تا ۸.</string>
   <string name="moveToFile">حرکت به ستون a تا h.</string>
-  <string name="announcePieceLocations">اعلام مکان مهره‌ها. برای مثال: `pN` برای اسب‌های سفید، `pk` برای شاه سیاه، `pA` برای تمام مهره‌های سفید.</string>
+  <string name="announcePieceLocations">اعلام مکان مهره‌ها. برای مثال: `pN` برای اسب‌های قرمز، `pk` برای شاه سیاه، `pA` برای تمام مهره‌های قرمز.</string>
   <string name="announcePiecesOnRankOrFile">اعلام مهره‌های یک ردیف یا ستون. مثال: `sa` (برای ستون a)، `s1` (برای ردیف ۱).</string>
   <string name="goToBoard">رفتن به تخته. خانهٔ پیش‌فرض e4 است. می‌توانید یک خانهٔ مشخص را هم انتخاب کنید: دستور `board a-1` یا `b a-1` شما را به خانهٔ a-1 می‌برد.</string>
   <string name="movePiece">برای حرکتِ مهره، از نشانه‌گذاری جبری اِستانده بِبَهرید.</string>
   <string name="promotion">برای ترفیع به مهره‌ای به جز وزیر، از علامت مساوی (=) استفاده کنید. برای مثال: `a8=N` پیاده را به اسب تبدیل می‌کند.</string>
   <string name="king">شاه</string>
-  <string name="whiteKing">شاه سفید</string>
+  <string name="whiteKing">شاه قرمز</string>
   <string name="blackKing">شاه سیاه</string>
   <string name="queen">وزیر</string>
-  <string name="whiteQueen">وزیر سفید</string>
+  <string name="whiteQueen">وزیر قرمز</string>
   <string name="blackQueen">وزیر سیاه</string>
   <string name="rook">رخ</string>
-  <string name="whiteRook">رخ سفید</string>
+  <string name="whiteRook">رخ قرمز</string>
   <string name="blackRook">رخ سیاه</string>
   <string name="bishop">فیل</string>
-  <string name="whiteBishop">فیل سفید</string>
+  <string name="whiteBishop">فیل قرمز</string>
   <string name="blackBishop">فیل سیاه</string>
   <string name="knight">اسب</string>
-  <string name="whiteKnight">اسب سفید</string>
+  <string name="whiteKnight">اسب قرمز</string>
   <string name="blackKnight">اسب سیاه</string>
   <string name="pawn">پیاده</string>
-  <string name="whitePawn">پیاده سفید</string>
+  <string name="whitePawn">پیاده قرمز</string>
   <string name="blackPawn">پیاده سیاه</string>
   <string name="sanSymbols" comment="Keep this order: king queen rook bishop knight takes">K Q R B N x</string>
   <string name="sanTakes" comment="x in standard notation">می‌زند</string>
   <string name="sanCheck" comment="+ in standard notation">کیش</string>
   <string name="sanCheckmate" comment="# in standard notation">کیش و مات</string>
   <string name="sanPromotesTo" comment="= in standard notation">تبدیل می‌شود به</string>
-  <string name="sanShortCastling" comment="O-O in standard notation">قلعهٔ کوچک</string>
-  <string name="sanLongCastling" comment="O-O-O in standard notation">قلعهٔ بزرگ</string>
+  <string name="sanShortCastling" comment="O-O in standard notation">حرکت کوتاه</string>
+  <string name="sanLongCastling" comment="O-O-O in standard notation">حرکت بلند</string>
   <string name="sanDroppedOn" comment="crazyhouse @">کاشته شد در</string>
   <string name="invalidMove">حرکت غیرمجاز</string>
   <string name="premoveCancelled">پیش‌حرکت لغو شد</string>
@@ -61,4 +61,83 @@
   <string name="copyToClipboard">رونوشتِ %s در بُریده‌دان</string>
   <string name="copiedToClipboard">%s در بُریده‌دان رونوشت شد</string>
   <string name="pgnAndFen">PGN و FEN</string>
+  <string name="accessibleMoveNotation">نشانه‌گذاری حرکات</string>
+  <string name="accessibleSpectating">در حال تماشا</string>
+  <string name="accessibleTourOverview">نمای کلی</string>
+  <string name="accessibleTourPlayers">بازیکنان</string>
+  <string name="general">فرمانده</string>
+  <string name="advisor">مشاور</string>
+  <string name="elephant">فیل</string>
+  <string name="horse">اسب</string>
+  <string name="chariot">ارابه</string>
+  <string name="cannon">توپ</string>
+  <string name="soldier">سرباز</string>
+  <string name="concealedPiece">مهرهٔ پشت‌ورو</string>
+  <string name="emptyLocation">خالی</string>
+  <string name="pieceLetter">حرف اختصاری مهره</string>
+  <string name="pieceName">نام مهره</string>
+  <string name="redUppercaseLetter">حرف بزرگ برای قرمز</string>
+  <string name="redUppercaseName">نام با حروف بزرگ برای قرمز</string>
+  <string name="sideLetter">حرف اختصاری طرف بازی</string>
+  <string name="sideName">نام طرف بازی</string>
+  <string name="positionBefore">مختصات پیش از مهره</string>
+  <string name="positionAfter">مختصات پس از مهره</string>
+  <string name="plainBoard">چیدمان سادهٔ صفحه</string>
+  <string name="tableBoard">جدول با عنوان سطر و ستون</string>
+  <string name="moveFromTo">از %1$s به %2$s</string>
+  <string name="accessiblePageLayout">چیدمان صفحه</string>
+  <string name="accessibleMoveInput">حرکت (مثلاً h3h6 یا a10a9)</string>
+  <string name="accessiblePlayMove">انجام حرکت</string>
+  <string name="accessibleYouPlaySide">شما با %1$s بازی می‌کنید</string>
+  <string name="accessibleMistakeOf">اشتباه %1$s از %2$s</string>
+  <string name="accessibleServerAnalysisComplete">تحلیل روی سرور کامل شد</string>
+  <string name="accessibleBoardSettings">تنظیمات صفحهٔ بازی</string>
+  <string name="accessiblePieceStyle">شیوهٔ نمایش مهره</string>
+  <string name="accessiblePiecePrefixStyle">نوع پیشوند مهره</string>
+  <string name="accessibleShowPosition">نمایش موقعیت</string>
+  <string name="accessibleBoardLayout">چیدمان صفحهٔ بازی</string>
+  <string name="accessibleUseArrowKeys">برای پیمایش بازی از کلیدهای جهت‌نما استفاده کنید.</string>
+  <string name="accessibleCommandInstructions">این فرمان‌ها را در کادر فرمان بنویسید.</string>
+  <string name="accessiblePreviousMove">حرکت قبلی</string>
+  <string name="accessibleNextMove">حرکت بعدی</string>
+  <string name="accessibleTopEngineMove">بهترین حرکت از دید موتور</string>
+  <string name="accessibleFirstMove">اولین حرکت</string>
+  <string name="accessibleLastMove">آخرین حرکت</string>
+  <string name="accessibleLocalEvalEnabled">ارزیابی روی دستگاه فعال است</string>
+  <string name="accessibleMateForSide">مات در %1$s حرکت به سود %2$s</string>
+  <string name="accessibleLocalEvalNotAllowed">ارزیابی روی دستگاه مجاز نیست</string>
+  <string name="accessibleLocalEvalNotEnabled">ارزیابی روی دستگاه فعال نیست</string>
+  <string name="accessibleAnnounceLastMoveEval">اعلام ارزیابی رایانه از آخرین حرکت</string>
+  <string name="accessibleAnnounceTopEngineMove">اعلام بهترین حرکت از دید موتور</string>
+  <string name="accessibleReturnToPreviousMove">بازگشت به حرکت قبلی</string>
+  <string name="accessibleGoToNextMove">رفتن به حرکت بعدی</string>
+  <string name="accessibleSwitchPreviousVariation">رفتن به شاخهٔ قبلی</string>
+  <string name="accessibleSwitchNextVariation">رفتن به شاخهٔ بعدی</string>
+  <string name="accessibleTourDetails">جزئیات مسابقه</string>
+  <string name="accessibleLoadPlayerList">بارگذاری فهرست بازیکنان</string>
+  <string name="accessibleStudyDetails">جزئیات مطالعه</string>
+  <string name="accessibleStudyTitleAndOwner">عنوان: %1$s. نویسنده: %2$s</string>
+  <string name="accessibleCurrentGroup">گروه فعلی:</string>
+  <string name="accessibleCurrentRound">دور فعلی:</string>
+  <string name="accessibleCurrentChapter">فصل فعلی:</string>
+  <string name="accessibleEditCurrentChapter">ویرایش فصل فعلی</string>
+  <string name="accessibleAddNewChapter">افزودن فصل جدید</string>
+  <string name="accessibleRetrospectPlayedMove">نوبت %1$s، %2$s حرکت %3$s را انجام داد، %4$s</string>
+  <string name="accessibleAnnounceComputerEvaluation">اعلام ارزیابی رایانه</string>
+  <string name="accessibleEvaluationButton">ارزیابی</string>
+  <string name="accessibleClocksButton">ساعت‌ها</string>
+  <string name="accessibleRedLower">قرمز</string>
+  <string name="accessibleBlackLower">سیاه</string>
+  <string name="nvuiInvalidPromotionPiece">مهرهٔ ارتقا نامعتبر است. q برای وزیر، n برای اسب، r برای رخ و b برای فیل</string>
+  <string name="nvuiPromotionCancelled">ارتقا لغو شد</string>
+  <string name="nvuiInvalidAntichessPromotionPiece">مهرهٔ ارتقا نامعتبر است. q برای وزیر، n برای اسب، r برای رخ، b برای فیل و k برای شاه</string>
+  <string name="nvuiSquareNotSelectable">انتخاب %s ممکن نیست</string>
+  <string name="nvuiSquareSelected">%s انتخاب شد</string>
+  <string name="nvuiAntichessPromotion">برای ارتقا، q برای وزیر، n برای اسب، r برای رخ، b برای فیل و k برای شاه</string>
+  <string name="nvuiPromotion">برای ارتقا، q برای وزیر، n برای اسب، r برای رخ و b برای فیل</string>
+  <string name="nvuiPromoteQueen">ارتقا به وزیر</string>
+  <string name="nvuiPromoteKnight">ارتقا به اسب</string>
+  <string name="nvuiPromoteRook">ارتقا به رخ</string>
+  <string name="nvuiPromoteBishop">ارتقا به فیل</string>
+  <string name="nvuiPromoteKing">ارتقا به شاه</string>
 </resources>

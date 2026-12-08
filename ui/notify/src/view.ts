@@ -28,14 +28,14 @@ function renderContent(ctrl: Ctrl, d: NotifyData): LooseVNodes {
       attrs: {
         href: '/account/preferences/notification',
         'data-icon': licon.Gear,
-        title: 'Notification Settings',
+        title: i18n.site.notificationSettingsLabel,
       },
     }),
     nb === 0
       ? empty()
       : [
           hl('button.delete.button.button-empty', {
-            attrs: { 'data-icon': licon.Trash, title: 'Clear' },
+            attrs: { 'data-icon': licon.Trash, title: i18n.site.clearNotifications },
             hook: clickHook(ctrl.clear),
           }),
           recentNotifications(d, ctrl.scrolling()),
@@ -45,7 +45,7 @@ function renderContent(ctrl: Ctrl, d: NotifyData): LooseVNodes {
       hl('div.pager.next', { attrs: dataIcon(licon.DownTriangle), hook: clickHook(ctrl.nextPage) }),
 
     !('Notification' in window)
-      ? hl('div.browser-notification', 'Browser does not support notification popups')
+      ? hl('div.browser-notification', i18n.site.browserNotificationPopupsUnsupported)
       : Notification.permission === 'denied' && notificationDenied(),
   ];
 }
@@ -54,7 +54,7 @@ function notificationDenied(): VNode {
   return hl(
     'a.browser-notification.denied',
     { attrs: { href: '/faq#browser-notifications', target: '_blank' } },
-    'Notification popups disabled by browser setting',
+    i18n.site.notificationPopupsDisabledByBrowser,
   );
 }
 
@@ -82,5 +82,5 @@ function recentNotifications(d: NotifyData, scrolling: boolean): VNode {
 }
 
 function empty() {
-  return hl('div.empty.text', { attrs: dataIcon(licon.InfoCircle) }, 'No notifications.');
+  return hl('div.empty.text', { attrs: dataIcon(licon.InfoCircle) }, i18n.site.noNotifications);
 }

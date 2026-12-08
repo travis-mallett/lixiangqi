@@ -27,4 +27,5 @@
   <string name="allCountries">Wszystkie kraje</string>
   <string name="lastLogin">Ostatnie logowanie</string>
   <string name="lichessRating">Ranking Lichess</string>
+  <string name="noCoachesFound">Nie znaleziono trenerów.</string>
 </resources>

@@ -23,9 +23,9 @@ final class AppealUi(helpers: Helpers):
         Granter.opt(_.Appeals).option(frag(" (", userIdLink(userId.some), ")"))
       )
 
-  def modSection(section: Tag)(ap: Appeal): Frag =
+  def modSection(section: Tag)(ap: Appeal)(using Translate): Frag =
     section(
-      strong(cls := "text inline")("Appeal status"),
+      strong(cls := "text inline")(trans.web.appealAppealStatus.txt()),
       strong(cls := "fat")(a(href := ap.modShowUrl)(ap.status.key))
     )
 
@@ -40,7 +40,16 @@ final class AppealUi(helpers: Helpers):
           h1(backLink, "Appeals by ", userIdLink(user.some), muted.option(frag(nbsp, "(muted)")))
         ,
         table(cls := "appeal-list slist")(
-          thead(tr(th("Topic"), th("Status"), th("Messages"), th("Mods"), th("Created"), th("Updated"))),
+          thead(
+            tr(
+              th(trans.web.appealTopic.txt()),
+              th(trans.web.appealStatus.txt()),
+              th(trans.web.appealMessages.txt()),
+              th(trans.web.appealMods.txt()),
+              th(trans.web.appealCreated.txt()),
+              th(trans.web.appealUpdated.txt())
+            )
+          ),
           tbody:
             appeals.map: ap =>
               tr(

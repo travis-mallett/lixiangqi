@@ -65,7 +65,7 @@ export class TreeView {
             conceal: (node, mainline) => this.concealOf?.(mainline)(node.path, node) ?? null,
             comments: node => (isWorkspaceEditor ? [] : visibleComments(node)),
             inlineTitles:
-              isWorkspaceEditor && ctrl.study
+              isWorkspaceEditor && (ctrl.study || ctrl.opts.inGame)
                 ? (node): MoveInlineTitle[] => {
                     const persistence = ctrl.persistence;
                     const canEdit = persistence.canWrite();
@@ -83,7 +83,7 @@ export class TreeView {
                   }
                 : undefined,
             moveIndicators:
-              isWorkspaceEditor && ctrl.study
+              isWorkspaceEditor && (ctrl.study || ctrl.opts.inGame)
                 ? (node): MoveIndicator[] => {
                     const study = ctrl.study;
                     const indicators: MoveIndicator[] = [];
@@ -120,10 +120,13 @@ export class TreeView {
               return glyphs;
             },
             evaluation: node => ctrl.allowedEval(node) || undefined,
+            latestMove: ctrl.notebook ? node => node.path === ctrl.notebook!.recordedPath : undefined,
             moveClasses: node => ({
+              conditional: !!ctrl.notebook?.conditional(node.path),
               'context-menu': node.path === ctrl.contextMenuPath,
               'pending-deletion': node.path.startsWith(ctrl.pendingDeletionPath() || ' '),
-              'pending-copy': !!ctrl.pendingCopyPath()?.startsWith(node.path),
+              'pending-copy':
+                !ctrl.notebook?.protected(node.path) && !!ctrl.pendingCopyPath()?.startsWith(node.path),
               current: node.path === ctrl.study?.data.chapter.relayPath,
             }),
             toggleCollapsed: node => ctrl.idbTree.setCollapsed(node.path, !node.collapsed),

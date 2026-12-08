@@ -250,12 +250,13 @@ final private class RoundAsyncActor(
 
     case RoundBus.FishnetPlay(uci, hash, receivedAt) =>
       handle: game =>
-        player.fishnet(game, hash, uci, receivedAt)
+        player.fishnet(this, game, hash, uci, receivedAt)
       .mon(lila.mon.round.move.time)
 
     case RoundBus.FishnetPlayV2(uci, turnKey, requestId, receivedAt) =>
       handle: game =>
-        if aiTurns.accepts(game, turnKey, requestId) then player.fishnetV2(game, turnKey, uci, receivedAt)
+        if aiTurns.accepts(game, turnKey, requestId) then
+          player.fishnetV2(this, game, turnKey, uci, receivedAt)
         else
           lila.mon.fishnet.aiMove.staleResult.increment()
           logger.debug(s"Ignoring stale AI result ${turnKey.value.take(12)} for $gameId")
@@ -398,6 +399,12 @@ final private class RoundAsyncActor(
               lila.game.actorApi.BoardMoretime.makeChan(game.id)
             )
             progress.events
+
+    case SaveForecast(color, steps, expected, promise) =>
+      proxy
+        .withPov(color)(pov => forecastApi.saveInRound(pov, steps, expected))
+        .tap(promise.completeWith)
+        .void
 
     case ForecastPlay(lastMove) =>
       handle: game =>
@@ -569,6 +576,7 @@ final private class RoundAsyncActor(
 
 object RoundAsyncActor:
 
+  case class SaveForecast(color: Color, steps: Forecast.Steps, expected: Long, promise: Promise[Forecast])
   case class HasUserId(userId: UserId, promise: Promise[Boolean])
   case class SetGameInfo(game: Game, goneWeights: ByColor[Float])
   case object Tick

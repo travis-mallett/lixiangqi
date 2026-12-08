@@ -6,6 +6,7 @@ import play.api.libs.json.*
 import play.api.mvc.*
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.common.Json.given
 import lila.core.LightUser
 import lila.team.{ Requesting, Team as TeamModel, TeamMember, TeamSecurity }
@@ -352,7 +353,7 @@ final class Team(env: Env) extends LilaController(env):
 
   private def webJoin(team: TeamModel, request: Option[String], password: Option[String])(using
       Me,
-      RequestHeader
+      Context
   ) =
     api
       .join(team, request = request, password = password)
@@ -361,7 +362,9 @@ final class Team(env: Env) extends LilaController(env):
           Redirect(env.web.referrerRedirect.fromReq.fold(routes.Team.show(team.id).url)(_.value)).flashSuccess
         case Requesting.NeedRequest | Requesting.NeedPassword =>
           Redirect(routes.Team.requestForm(team.id)).flashSuccess
-        case _ => Redirect(routes.Team.show(team.id)).flashFailure("You cannot join this team.")
+        case _ =>
+          Redirect(routes.Team.show(team.id))
+            .flashFailure(I18nKey.web.flashTeamYouCannotJoinThisTeam.txt()(using ctx.translate))
 
   def requestProcess(requestId: String) = AuthBody { ctx ?=> me ?=>
     Found(for

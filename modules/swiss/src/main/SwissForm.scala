@@ -23,7 +23,7 @@ final class SwissForm(using mode: play.api.Mode):
           "limit" -> number.into[LimitSeconds].verifying(clockLimits.contains),
           "increment" -> number(min = 0, max = 120).into[IncrementSeconds]
         )(ClockConfig.apply)(unapply)
-          .verifying("Invalid clock", _.estimateTotalSeconds > 0),
+          .verifying("validation:invalidClock", _.estimateTotalSeconds > 0),
         "startsAt" -> optional(inTheFuture(ISOInstantOrTimestamp.mapping)),
         "variant" -> optional(typeIn(Set(chess.variant.Standard.key))),
         "nbRounds" -> number(min = minRounds, max = 100),
@@ -31,7 +31,7 @@ final class SwissForm(using mode: play.api.Mode):
         "payouts" -> (if manager then optional(cleanNonEmptyText.into[Payouts]) else ignored(none)),
         "position" -> optional(
           lila.common.Form.fen.mapping.verifying(
-            "Invalid position",
+            "validation:invalidPosition",
             fen => lila.xiangqi.XiangqiRules.validateStandardPosition(fen.value).isRight
           )
         ),
@@ -41,18 +41,22 @@ final class SwissForm(using mode: play.api.Mode):
         "conditions" -> SwissCondition.form.all,
         "forbiddenPairings" -> optional(
           cleanNonEmptyText.verifying(
-            s"Maximum forbidden pairings: ${Swiss.maxForbiddenPairings}",
-            str => str.linesIterator.size <= Swiss.maxForbiddenPairings
+            lila.common.Form.localizedError[String](
+              "validation:tooManyForbiddenPairings",
+              Swiss.maxForbiddenPairings
+            )(str => str.linesIterator.size <= Swiss.maxForbiddenPairings)
           )
         ),
         "manualPairings" -> optional(
           cleanNonEmptyText
             .verifying(
-              s"Maximum manual pairings: ${Swiss.maxManualPairings}",
-              str => str.linesIterator.size <= Swiss.maxManualPairings
+              lila.common.Form.localizedError[String](
+                "validation:tooManyManualPairings",
+                Swiss.maxManualPairings
+              )(str => str.linesIterator.size <= Swiss.maxManualPairings)
             )
             .verifying(
-              "Invalid pairings, maybe a player is paired twice?",
+              "validation:invalidPairingsMaybeAPlayerIsPairedTwice",
               SwissManualPairing.validate
             )
         )

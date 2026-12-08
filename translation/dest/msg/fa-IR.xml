@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="lichobileNewAppAvailable">بَرکِ گوشیِ جدیدی در Lichess منتشر شد!</string>
-  <string name="lichobileNewAppDownload" comment="The parameter links to https://lichess.org/app">لطفا بَرکِ رسمی جدیدِ Lichess را از %s بارگیرید.</string>
+  <string name="lichobileNewAppAvailable">بَرکِ گوشیِ جدیدی در LiXiangQi منتشر شد!</string>
+  <string name="lichobileNewAppDownload" comment="The parameter links to https://lichess.org/app">لطفا بَرکِ رسمی جدیدِ LiXiangQi را از %s بارگیرید.</string>
 </resources>

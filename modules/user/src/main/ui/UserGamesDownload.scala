@@ -65,7 +65,7 @@ final class UserGamesDownload(helpers: Helpers):
               .option(
                 p(style := "text-align: right")(
                   a(href := routes.Game.apiExportByUserImportedGames())(
-                    "Or download imported games as PGN"
+                    trans.web.userOrDownloadImportedGamesAsPGN.txt()
                   )
                 )
               )

@@ -203,7 +203,7 @@ export default class NotationTrainerCtrl {
         headers: { 'X-Requested-With': 'XMLHttpRequest' },
         signal: this.request.signal,
       });
-      if (!response.ok) throw new Error(`Could not load a notation exercise (${response.status})`);
+      if (!response.ok) throw new Error(i18n.site.couldNotLoadNotationExerciseWithStatus(response.status));
       this.exercise = (await response.json()) as NotationExercise;
       this.exerciseOrientation = this.orientationForNextExercise();
       this.loading = false;
@@ -224,7 +224,7 @@ export default class NotationTrainerCtrl {
     } catch (error) {
       if (this.request.signal.aborted) return;
       this.loading = false;
-      this.error = error instanceof Error ? error.message : 'Could not load a notation exercise';
+      this.error = error instanceof Error ? error.message : i18n.site.couldNotLoadNotationExercise;
       this.redraw();
     }
   };

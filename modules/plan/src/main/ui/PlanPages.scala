@@ -20,13 +20,13 @@ final class PlanPages(helpers: Helpers)(fishnetPerDay: Int):
     val check = custom(trans.site.yes())
     def all(content: Frag) = frag(td(content), td(content))
     def tr(value: Frag)(text: Frag*) = st.tr(th(text), all(value))
-    val title = "Lixiangqi features"
+    val title = trans.web.planLixiangqiFeatures.txt()
     Page(title)
       .css("bits.feature")
       .graph(
         title = title,
         url = routeUrl(routes.Plan.features),
-        description = "All Lixiangqi features are free for everyone, forever. We do it for Xiangqi!"
+        description = trans.web.planAllLixiangqiFeaturesAreFreeForEveryone.txt()
       ):
         main(cls := "box box-pad features")(
           table(

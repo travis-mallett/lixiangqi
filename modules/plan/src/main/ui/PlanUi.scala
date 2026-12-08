@@ -389,7 +389,7 @@ final class PlanUi(helpers: Helpers)(style: PlanStyle):
                 }
               ),
               tr(
-                th("Gifts"),
+                th(trans.web.planGifts.txt()),
                 td(
                   a(href := s"${routes.Plan.list}?dest=gift")(trp.giftPatronWings()),
                   gifts.nonEmpty.option(
@@ -518,7 +518,7 @@ final class PlanUi(helpers: Helpers)(style: PlanStyle):
                 )
               ),
               tr(
-                th("Gifts"),
+                th(trans.web.planGifts.txt()),
                 td(
                   a(href := s"${routes.Plan.list}?dest=gift")(trp.giftPatronWings()),
                   gifts.nonEmpty.option(

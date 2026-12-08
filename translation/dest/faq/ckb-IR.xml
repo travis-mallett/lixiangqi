@@ -37,9 +37,6 @@
   <string name="durationFormula">(کاتی سەرەتایی کاتژمێر بە چرکە) + 40 × (زیادبوونی کاتژمێر)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$sسانیە= %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$sسانیە= %2$s</string>
-  <string name="whatVariantsCanIplay">ئەو گۆڕانکاریانە چین کە من ئەتوانم یاری پێ بکەم لە لی چێس؟</string>
-  <string name="lichessSupportChessAnd">Lichess پشتگیری شەترەنج ستاندارد و %1$s دەکات.</string>
-  <string name="eightVariants">٨ گۆڕانکاری لە شەترەنج</string>
   <string name="whatIsACPL">تێکڕای زیانەکانی (centipawn (ACPLچەندە؟</string>
   <string name="acplExplanation">centipawn یەکەیەکی پێوانەیە کە لە شەترەنجدا وەک نوێنەرایەتیکردنی سوودەکە بەکاردێت. سەنتپاون یەکسانە بە 1/100ی پیاوێک. بۆیە 100 سەنتپاون = 1 پیاو. ئەم بەهایانە هیچ ڕۆڵێکی فەرمی لە یارییەکەدا ناگێڕن بەڵام بۆ یاریزانان بەسوودن، و لە شەترەنجی کۆمپیوتەردا زۆر گرنگن، بۆ هەڵسەنگاندنی شوێنەکان.
 

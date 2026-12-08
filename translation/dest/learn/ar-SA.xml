@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="learnChess">تعلم الشطرنج</string>
+  <string name="learnChess">تعلّم الشيانغ تشي</string>
   <string name="byPlaying">بواسطة اللعب!</string>
   <string name="menu">القائمة</string>
   <string name="progressX">التقدم: %s</string>
   <string name="resetMyProgress">أعد ضبط تقدمي</string>
   <string name="youWillLoseAllYourProgress">سيتم محو كل سجلات تقييمك!</string>
   <string name="play">اِلعب!</string>
-  <string name="chessPieces">قطع الشطرنج</string>
+  <string name="chessPieces">قطع الشيانغ تشي</string>
   <string name="theRook">الرخ</string>
   <string name="itMovesInStraightLines">تتحرك في خطوط مستقيمة</string>
   <string name="rookIntro">الرخ قطعة قوية، هل أنت مستعد لقيادتها؟</string>
@@ -62,7 +62,7 @@
   <string name="captureIntro">حدد قطع خصمك غير المحمية، والتقطها!</string>
   <string name="takeTheBlackPieces">ألتقط القطع السوداء!</string>
   <string name="takeTheBlackPiecesAndDontLoseYours">التقط القطع السوداء! دون أن تفقد قطعك.</string>
-  <string name="captureComplete">تهانينا! لقد تعلمتَ كيف تأسر قطع خصمك!</string>
+  <string name="captureComplete">تهانينا! تعلّمت كيف تقاتل بقطع الشيانغ تشي!</string>
   <string name="protection">الحماية</string>
   <string name="keepYourPiecesSafe">ابقِ قطعك آمنة</string>
   <string name="protectionIntro">حدد قطعك التي هاجمها خصمك، ودافع عنها!</string>
@@ -73,7 +73,7 @@
   <string name="combat">الاشتباك</string>
   <string name="captureAndDefendPieces">ألتقط قطع خصمك ودافع عن قطعك</string>
   <string name="combatIntro">المحارب الجيد يجيد الهجوم والدفاع!</string>
-  <string name="combatComplete">تهانينا! تعلمت كيف تقاتل بقطع الشطرنج!</string>
+  <string name="combatComplete">تهانينا! تعلّمت كيف تقاتل بقطع الشيانغ تشي!</string>
   <string name="checkInOne">كش ملك خصمك بنقلة واحدة</string>
   <string name="attackTheOpponentsKing">هاجم ملك خصمك</string>
   <string name="checkInOneIntro">لكش خصمك، هاجم ملكه. فتجبره على الدفاع عنه!</string>
@@ -92,12 +92,14 @@
   <string name="defeatTheOpponentsKing">اقتل ملك خصمك</string>
   <string name="mateInOneIntro">ستفوز إذا لم يتمكن خصمك من الدفاع عن ملكه من الكش.</string>
   <string name="attackYourOpponentsKing">هاجم ملك خصمك بحيث لا يستطيع الدفاع عنه!</string>
-  <string name="mateInOneComplete">تهانينا! هكذا تُكسب مباراة الشطرنج!</string>
+  <string name="mateInOneComplete">تهانينا! هكذا تفوز بمباريات الشيانغ تشي!</string>
   <string name="intermediate">متوسط</string>
   <string name="boardSetup">رص الرقعة</string>
   <string name="howTheGameStarts">كيف تبدأ المباراة</string>
   <string name="boardSetupIntro">الجيشان يواجه بعضهما البعض، مستعدان للمعركة.</string>
-  <string name="thisIsTheInitialPosition">هذا هو الموقف الابتدائي لكل مباراة شطرنج! العب أي نقلة للاستمرار.</string>
+  <string name="thisIsTheInitialPosition">هذا وضع البداية
+لكل مباراة شيانغ تشي!
+العب أي نقلة للمتابعة.</string>
   <string name="firstPlaceTheRooks">أولاً ضع الرخين في الزوايا.</string>
   <string name="thenPlaceTheKnights">ثم ضع الحصانين! إلى جانب الرخين.</string>
   <string name="placeTheBishops">ضع الفيلين! إلى جانب الحصانين.</string>
@@ -105,7 +107,7 @@
   <string name="placeTheKing">مكان الملك بجوار وزيره.</string>
   <string name="pawnsFormTheFrontLine">تصطف البيادق أمام القطع.
 العب أي نقلة للمتابعة.</string>
-  <string name="boardSetupComplete">تهانينا! تعلمت كيف ترتب القطع على رقعة الشطرنج.</string>
+  <string name="boardSetupComplete">تهانينا! تعلّمت كيف ترتّب رقعة الشيانغ تشي.</string>
   <string name="castling">التبييت</string>
   <string name="theSpecialKingMove">نقلة الملك المميزة</string>
   <string name="castlingIntro">أمن ملكك، وأحضر رخك إلى وَسَط الرقعة!</string>
@@ -163,15 +165,13 @@
   <string name="checkInTwoGoal">هاجم الملك المنافس بنقلتين!</string>
   <string name="checkInTwoComplete">تهانينا! لقد قمت بكش خصمك، واجبرته على الدفاع عن ملكه!</string>
   <string name="whatNext">ما التالي؟</string>
-  <string name="youKnowHowToPlayChess">أنت تعرف كيف تلعب الشطرنج، تهانينا! هل تريد أن تصبح لاعبًا أقوى؟</string>
+  <string name="youKnowHowToPlayChess">تهانينا، أصبحت تعرف كيف تلعب الشيانغ تشي! أتريد أن تصبح لاعبًا أقوى؟</string>
   <string name="register">سجل</string>
-  <string name="getAFreeLichessAccount">احصل على حساب مجاني في ليتشيس</string>
-  <string name="practice">الممارسة</string>
-  <string name="learnCommonChessPositions">تعلم مواقف الشطرنج الشائعة</string>
+  <string name="getAFreeLichessAccount">احصل على حساب مجاني في LiXiangQi</string>
   <string name="puzzles">الألغاز</string>
   <string name="exerciseYourTacticalSkills">درب مهاراتك التكتيكية</string>
   <string name="videos">مقاطع فيديو</string>
-  <string name="watchInstructiveChessVideos">مشاهدة مقاطع فيديو الشطرنج التعليمية</string>
+  <string name="watchInstructiveChessVideos">شاهد مقاطع فيديو تعليمية للشيانغ تشي</string>
   <string name="playPeople">منافسة أخرين</string>
   <string name="opponentsFromAroundTheWorld">منافسين من مختلف أنحاء العالم</string>
   <string name="playMachine">منافسة الحاسوب</string>

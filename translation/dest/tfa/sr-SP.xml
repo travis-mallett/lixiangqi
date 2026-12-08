@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="twoFactorAuth">Двофакторска аутентификација</string>
-  <string name="twoFactorHelp">Двофакторска аутентификација додаје још један слој безбедности Вашем налогу.</string>
-  <string name="scanTheCode">Скенирајte QR код уз помоћ апликације.</string>
-  <string name="enterPassword">Унесите своју лозинку и аутентификациони код који је генерисала апликација да бисте завршили подешавање. Аутентификациони код ће Вам бити потребан при сваком пријављивању.</string>
-  <string name="ifYouCannotScanEnterX">Ако не можеш скенирати код, унеси тајни кључ %s ручно у твоју апликацију.</string>
+  <string name="twoFactorHelp">Двофакторска аутентификација пружа додатну заштиту твом налогу.</string>
+  <string name="scanTheCode">Скенирај QR код помоћу апликације.</string>
+  <string name="enterPassword">Унеси лозинку и код који је направила апликација да завршиш подешавање. Код ће ти бити потребан при свакој пријави.</string>
+  <string name="ifYouCannotScanEnterX">Ако не можеш да скенираш код, ручно унеси тајни кључ %s у апликацију.</string>
   <string name="authenticationCode">Аутентификациони код</string>
   <string name="enableTwoFactor">Омогући двофакторску аутентификацију</string>
   <string name="disableTwoFactor">Онемогући двофакторску аутентификацију</string>
   <string name="twoFactorEnabled">Двофакторска аутентификација омогућена</string>
-  <string name="openTwoFactorApp">Отворите апликацију за аутентификацију на Вашем уређају како бисте видели Ваш аутентификациони код и потврдите Ваш идентитет.</string>
+  <string name="openTwoFactorApp">Отвори апликацију за аутентификацију на свом уређају да видиш код и потврдиш идентитет.</string>
+  <string name="twoFactorAppRecommend">Инсталирај апликацију за двофакторску аутентификацију. Препоручујемо следеће апликације:</string>
+  <string name="ifYouLoseAccessTwoFactor">Напомена: Ако изгубиш приступ кодовима за двофакторску аутентификацију, можеш да затражиш %s имејлом.</string>
+  <string name="twoFactorToDisable">За искључивање двофакторске аутентификације потребни су ти лозинка и код из апликације за аутентификацију.</string>
+  <string name="setupReminder">Укључи двофакторску аутентификацију да заштитиш налог на https://lixiangqi.com/account/twofactor.
+Ова порука ти је послата јер твој налог има посебну улогу, на пример играча са титулом, вође тима, тренера, наставника или стримера.</string>
 </resources>

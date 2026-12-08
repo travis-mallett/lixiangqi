@@ -18,12 +18,12 @@ final class NoteUi(helpers: Helpers)(using NetDomain):
       ),
       if Granter.opt(_.ModNote) then
         div(cls := "mod-note")(
-          submitButton(cls := "button", name := "noteType", value := "mod")("Save Mod Note"),
+          submitButton(cls := "button", name := "noteType", value := "mod")(trans.web.userSaveModNote.txt()),
           Granter
             .opt(_.Admin)
             .option(
               submitButton(cls := "button", name := "noteType", value := "dox")(
-                "Save Dox Note"
+                trans.web.userSaveDoxNote.txt()
               )
             ),
           submitButton(cls := "button", name := "noteType", value := "normal")("Save Regular Note")
@@ -38,7 +38,7 @@ final class NoteUi(helpers: Helpers)(using NetDomain):
           postForm(
             action := routes.User.setDoxNote(note._id, !note.dox)
           ):
-            submitButton(cls := "button-empty yes-no-confirm button text")("Toggle Dox")
+            submitButton(cls := "button-empty yes-no-confirm button text")(trans.web.userToggleDox.txt())
         ),
         p(cls := "note__meta")(
           userIdLink(note.from.some),
@@ -63,7 +63,7 @@ final class NoteUi(helpers: Helpers)(using NetDomain):
   )
 
   def search(query: String, pager: Paginator[Note], menu: Frag)(using Context) =
-    Page("Mod notes")
+    Page(trans.web.userModNotes.txt())
       .css("mod.misc")
       .css("bits.slist")
       .js(infiniteScrollEsmInit):
@@ -71,7 +71,7 @@ final class NoteUi(helpers: Helpers)(using NetDomain):
           menu,
           div(cls := "page-menu__content box")(
             boxTop(
-              h1("Mod notes"),
+              h1(trans.web.userModNotes.txt()),
               div(cls := "box__top__actions")(
                 st.form(cls := "search", action := routes.Mod.notes())(
                   input(st.name := "q", value := query, placeholder := trans.search.search.txt())
@@ -82,7 +82,12 @@ final class NoteUi(helpers: Helpers)(using NetDomain):
             br,
             table(cls := "slist slist-pad")(
               thead(
-                tr(th("Moderator"), th("Player"), th("Note"), th("Date"))
+                tr(
+                  th(trans.web.userModerator.txt()),
+                  th(trans.web.userPlayer.txt()),
+                  th(trans.web.userNote.txt()),
+                  th(trans.web.userDate.txt())
+                )
               ),
               tbody(cls := "infinite-scroll")(
                 pager.currentPageResults.map: note =>

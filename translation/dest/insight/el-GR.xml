@@ -1,11 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="xChessInsights">Στατιστικά του χρήστη %s</string>
-  <string name="xHasNoChessInsights">Δεν υπάρχουν στατιστικά για τον χρήστη %s ακόμα!</string>
-  <string name="insightsAreProtected">Τα στατιστικά του χρήστη %s είναι προστατευμένα</string>
-  <string name="cantSeeInsights">Δυστυχώς, δεν μπορείτε να δείτε τα στατιστικά του χρήστη %s.</string>
-  <string name="generateInsights">Δημιουργήστε στατιστικά για τον χρήστη %s.</string>
+  <string name="xChessInsights">Στατιστικά σιανγκτσί του παίκτη %s</string>
+  <string name="xHasNoChessInsights">Ο παίκτης %s δεν έχει ακόμη στατιστικά σιανγκτσί!</string>
+  <string name="insightsAreProtected">Τα στατιστικά σιανγκτσί του παίκτη %s προστατεύονται</string>
+  <string name="cantSeeInsights">Δεν μπορείτε να δείτε τα στατιστικά σιανγκτσί του παίκτη %s.</string>
+  <string name="generateInsights">Δημιουργία στατιστικών σιανγκτσί για τον παίκτη %s</string>
   <string name="crunchingData">Επεξεργαζόμαστε τα δεδομένα, μόνο για σας!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Μπορείτε να ζητήσετε από τον χρήστη να αλλάξει τις %s του.</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">ρυθμίσεις στατιστικών</string>
+  <string name="insightCrunchingData">Επεξεργαζόμαστε τα δεδομένα, μόνο για σας!</string>
+  <string name="xiangqiInsights">Στατιστικά σιανγκτσί</string>
+  <string name="insightsHeading">Στατιστικά</string>
+  <string name="insightPresets">Προεπιλογές</string>
+  <string name="insightFilters">Φίλτρα</string>
+  <string name="clearAllFilters">Απαλοιφή όλων των φίλτρων</string>
+  <string name="insightsUnavailable">Τα στατιστικά δεν είναι διαθέσιμα.</string>
+  <string name="tryAgainLater">Δοκιμάστε ξανά αργότερα.</string>
+  <string name="gamesUsedForInsight">Μερικές από τις παρτίδες που χρησιμοποιήθηκαν για αυτό το στατιστικό</string>
+  <string name="newGamesToLearnFrom">Υπάρχουν νέες παρτίδες για να μελετήσετε!</string>
+  <string name="updateInsights">Ενημέρωση στατιστικών</string>
+  <string name="tryOutTutor">Δοκιμάστε τον Σύμβουλο</string>
+  <string name="compareToYourPeers">Συγκριθείτε με παίκτες ανάλογου επιπέδου!</string>
+  <string name="insightDefinitions">Ορισμοί</string>
+  <string name="insightCountsSelected">Επιλέχθηκαν %1$s από %2$s</string>
+  <string name="insightPresetRatingGain">Κερδίζω περισσότερους βαθμούς απέναντι σε ασθενέστερους ή ισχυρότερους αντιπάλους;</string>
+  <string name="insightPresetMoveSpeed">Πόσο γρήγορα κινώ κάθε κομμάτι σε παρτίδες Bullet και Blitz;</string>
+  <string name="insightPresetSideAccuracy">Πόσο ακριβείς είναι οι κινήσεις μου με τα κόκκινα ή με τα μαύρα;</string>
+  <string name="insightPresetPunishBlunders">Πόσο συχνά εκμεταλλεύομαι τα σοβαρά λάθη του αντιπάλου σε κάθε φάση της παρτίδας;</string>
+  <string name="insightPresetMaterialImbalance">Πώς επηρεάζει η ανισορροπία υλικού τα αποτελέσματά μου;</string>
+  <string name="insightPresetTimePressure">Πόσο ακριβείς είναι οι κινήσεις μου υπό πίεση χρόνου;</string>
+  <string name="insightPresetOpponentRating">Ποια είναι η μέση βαθμολογία των αντιπάλων μου σε κάθε παραλλαγή;</string>
+  <string name="insightPresetOpeningAccuracy">Πόσο καλά χειρίζομαι κάθε κομμάτι στο άνοιγμα;</string>
+  <string name="insightPresetAcplByDate">ACPL ανά ημερομηνία</string>
+  <string name="insightPresetBlursByDate">Απώλειες εστίασης ανά ημερομηνία</string>
+  <string name="insightPresetAcplByBlur">ACPL ανά απώλεια εστίασης</string>
+  <string name="insightPresetBlursByResult">Απώλειες εστίασης ανά αποτέλεσμα</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL ανά διακύμανση χρόνου</string>
+  <string name="insightPresetBlurByTimeVariance">Απώλειες εστίασης ανά διακύμανση χρόνου</string>
+  <string name="insightPresetTimeVarianceByDate">Διακύμανση χρόνου ανά ημερομηνία</string>
+  <string name="insightSelectAll">Επιλογή όλων</string>
+  <string name="insightAllSelected">Επιλέχθηκαν όλα</string>
+  <string name="insightNoMatchesFound">Δεν βρέθηκαν αποτελέσματα</string>
 </resources>

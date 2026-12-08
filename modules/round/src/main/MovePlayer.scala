@@ -69,11 +69,12 @@ final private class MovePlayer(
       if progress.game.playableByAi then round ! RoundAsyncActor.ReconcileAiTurn
       if pov.opponent.isOfferingDraw then round ! RoundBus.Draw(pov.player.id, false)
       if pov.opponent.isProposingTakeback then round ! RoundBus.Takeback(pov.player.id, false)
-      if progress.game.forecastable then round ! ForecastPlay(move.move)
+      if progress.game.forecastable && !progress.game.playableByAi then round ! ForecastPlay(move.move)
       scheduleExpiration.exec(progress.game)
       fuccess(progress.events)
 
   private[round] def fishnet(
+      round: RoundAsyncActor,
       game: Game,
       sign: String,
       uci: Xiangqi.Uci,
@@ -87,26 +88,27 @@ final private class MovePlayer(
             fufail:
               FishnetError:
                 s"Invalid game hash: $sign id: ${game.id} playable: ${game.playable} player: ${game.player}"
-          else applyFishnetMove(game, uci, receivedAt)
+          else applyFishnetMove(round, game, uci, receivedAt)
     else
       fufail:
         FishnetError:
           s"Not AI turn move: ${uci.value} id: ${game.id} playable: ${game.playable} player: ${game.player}"
 
   private[round] def fishnetV2(
+      round: RoundAsyncActor,
       game: Game,
       turnKey: lila.core.fishnet.AiTurnKey,
       uci: Xiangqi.Uci,
       receivedAt: Long
   )(using proxy: GameProxy): Fu[Events] =
     if game.playable && game.player.isAi && lila.core.fishnet.AiTurnKey.from(game).contains(turnKey) then
-      applyFishnetMove(game, uci, receivedAt)
+      applyFishnetMove(round, game, uci, receivedAt)
     else
       fufail:
         FishnetError:
           s"Stale AI turn ${turnKey.value.take(12)} move: ${uci.value} id: ${game.id}"
 
-  private def applyFishnetMove(game: Game, uci: Xiangqi.Uci, receivedAt: Long)(using
+  private def applyFishnetMove(round: RoundAsyncActor, game: Game, uci: Xiangqi.Uci, receivedAt: Long)(using
       proxy: GameProxy
   ): Fu[Events] =
     TimedMove(game, uci, blur = false, metrics = fishnetLag, receivedAt = receivedAt)
@@ -123,7 +125,9 @@ final private class MovePlayer(
               notifyMove(move, progress.game)
             events <-
               if progress.game.finished then moveFinish(progress.game).dmap { progress.events ::: _ }
-              else fuccess(progress.events)
+              else
+                if progress.game.forecastable then round ! ForecastPlay(move.move)
+                fuccess(progress.events)
           yield events
 
   private val fishnetLag = MoveMetrics(clientLag = Centis(5).some)

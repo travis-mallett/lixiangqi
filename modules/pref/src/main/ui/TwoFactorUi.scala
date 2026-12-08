@@ -30,8 +30,8 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
                 fragList(
                   List(
                     a(href := "https://2fas.com/")("2FAS"),
-                    a(href := "https://getaegis.app/")("Aegis Authenticator"),
-                    a(href := "https://stratumauth.com/")("Stratum")
+                    a(href := "https://getaegis.app/")(trans.web.prefAegisAuthenticator.txt()),
+                    a(href := "https://stratumauth.com/")(trans.web.prefStratum.txt())
                   )
                 )
               ),

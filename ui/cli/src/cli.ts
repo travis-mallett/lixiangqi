@@ -102,7 +102,7 @@ function commandHelp(aliases: string, args: string, desc: string) {
       .split(' ')
       .map(a => `<p>${a} ${escapeHtml(args)}</p>`)
       .join('') +
-    `</div> <span>${desc}<span></div>`
+    `</div> <span>${escapeHtml(desc)}<span></div>`
   );
 }
 
@@ -114,16 +114,16 @@ function help() {
     easyClose: 'clickOutside',
     show: true,
     htmlText:
-      '<div><h3>Commands</h3>' +
-      commandHelp('/tv /follow', ' <user>', 'Watch someone play') +
-      commandHelp('/play /challenge /match', ' <user>', 'Challenge someone to play') +
-      commandHelp('/light /dark', '', 'Select a UI theme') +
-      commandHelp('/stream', '<user>', 'Watch someone stream') +
-      '<h3>Global hotkeys</h3>' +
-      commandHelp('s', '', 'Search for a user') +
-      commandHelp('/', '', 'Type a command') +
-      commandHelp('c', '', 'Focus the chat input') +
-      commandHelp('esc', '', 'Close modals like this one') +
+      `<div><h3>${escapeHtml(i18n.site.commandHelpHeading)}</h3>` +
+      commandHelp('/tv /follow', ' <user>', i18n.site.commandWatchSomeonePlay) +
+      commandHelp('/play /challenge /match', ' <user>', i18n.site.commandChallengeSomeone) +
+      commandHelp('/light /dark', '', i18n.site.commandSelectTheme) +
+      commandHelp('/stream', '<user>', i18n.site.commandWatchStream) +
+      `<h3>${escapeHtml(i18n.site.globalHotkeys)}</h3>` +
+      commandHelp('s', '', i18n.site.commandUserSearch) +
+      commandHelp('/', '', i18n.site.typeACommand) +
+      commandHelp('c', '', i18n.site.commandFocusChat) +
+      commandHelp('esc', '', i18n.site.commandCloseModals) +
       '</div>',
   });
 }

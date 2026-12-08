@@ -13,14 +13,6 @@
 		<item quantity="many">%s зробленых хадоў</item>
 		<item quantity="other">%s зробленых хадах</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">Гэта %s уштурхнутага дрэва!</string>
-	<string name="movesStandardPiecesWeight">Стандартныя фігуры важаць каля 40 г кожны</string>
-	<plurals name="nbGrams">
-		<item quantity="one">%s грам</item>
-		<item quantity="few">%s грама</item>
-		<item quantity="many">%s грамаў</item>
-		<item quantity="other">%s грамаў</item>
-	</plurals>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">будзьце асцярожныя</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">падтрымліваў нас ахвяраваннем</string>
 	<string name="shareableTitle" comment="%s is the current year">Мой %s вынік</string>

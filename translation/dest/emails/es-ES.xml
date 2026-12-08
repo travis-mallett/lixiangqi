@@ -25,4 +25,80 @@
   <string name="welcome_viewProfile">Ver tu perfil</string>
   <string name="welcome_editProfile">Editar tu perfil</string>
   <string name="welcome_closing">Disfruta de tu próxima partida. ¡Nos vemos en el tablero!</string>
+  <string name="mobileVerificationSubject">Tu código de verificación de LiXiangQi</string>
+  <string name="mobileVerificationBody">Introduce este código en la aplicación de LiXiangQi: %s
+
+El código caduca en 10 minutos. No lo compartas. Si no lo has solicitado, ignora este correo.</string>
+  <string name="common_linkNotWorking">(¿No funciona el enlace? Prueba a copiarlo y pegarlo en el navegador)</string>
+  <string name="emailAlreadyInUse_body">Lo sentimos, no es posible registrar una cuenta nueva con esta dirección de correo.
+Si ya tienes una cuenta vinculada a esta dirección, puedes iniciar sesión con ella o restablecer la contraseña si la has olvidado.</string>
+  <string name="alreadyConfirmed_body">Tu nueva cuenta de LiXiangQi ya está verificada. Puedes iniciar sesión y empezar a jugar.</string>
+  <string name="emailAlreadyInUse_subject">No se ha podido verificar tu nueva cuenta de LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">Tu cuenta está verificada y lista para usar</string>
+  <string name="titleConfirmed_body">Hola:
+
+Gracias por verificar tu título %1$s en LiXiangQi.
+Ya aparece en tu perfil: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Título %s verificado en LiXiangQi</string>
+  <string name="coachUnlocked_body">Hola:
+
+Nos alegra darte la bienvenida como entrenador de LiXiangQi.
+Tu perfil de entrenador está disponible en %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Perfil de entrenador habilitado en LiXiangQi</string>
+  <string name="fishnetKey_body">Hola:
+
+Este mensaje contiene tu clave privada de Fishnet. Guárdala como si fuera una contraseña. Puedes usar la misma clave en varios equipos, incluso al mismo tiempo, pero no debes compartirla con nadie.
+
+¡Muchas gracias por tu ayuda! Gracias a ti, los aficionados al xiangqi de todo el mundo podrán analizar sus partidas con rapidez y potencia.
+
+Tu clave es:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Tu clave privada de Fishnet</string>
+  <string name="appealReply_body">Hola:
+
+El equipo de moderación ha respondido a tu apelación. Puedes leer la respuesta aquí: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Respuesta a tu apelación en LiXiangQi</string>
+  <string name="accountDeletion_body">Hola:
+
+A petición tuya, la cuenta de LiXiangQi «%1$s» se eliminará dentro de 7 días.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Eliminación de cuenta de LiXiangQi</string>
+  <string name="newPatron_message">¡Gracias por apoyar LiXiangQi!
+
+Tu donación contribuye directamente a mantener el sitio y desarrollar nuevas funciones. LiXiangQi se financia íntegramente con las aportaciones de sus usuarios y agradecemos mucho tu ayuda. Como pequeño gesto, tu cuenta ya luce las alas de mecenas.</string>
+  <string name="stopPatron_message">Fin de tu suscripción de mecenas de LiXiangQi
+
+Gracias por tu apoyo durante el último mes. Agradecemos todas las donaciones: somos un equipo pequeño que depende de la generosidad de personas como tú.
+Si aún quieres apoyarnos de otras formas, aquí tienes algunas opciones: %1$s.
+Para hacer otra donación, visita %2$s.</string>
+  <string name="freePatron_message">¡Gracias por formar parte activa de nuestra comunidad!
+Como muestra de agradecimiento, te regalamos las alas de mecenas durante un mes.
+%s</string>
+  <string name="dailyCorrespondence_hello">¡Hola! Gracias por jugar al xiangqi por correspondencia en LiXiangQi.</string>
+  <string name="dailyCorrespondence_optOut">Recibes este correo porque tienes activadas las notificaciones por correo de tus partidas por correspondencia. Puedes desactivarlas en tus ajustes:</string>
+  <string name="dailyCorrespondence_subject">Aviso diario de partidas por correspondencia</string>
+  <string name="dailyCorrespondence_yourTurn">Te toca jugar en tu partida contra %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Te queda %1$s en tu partida contra %2$s:</string>
+  <string name="regards">Un saludo,
+
+El equipo de LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Has regalado las alas de mecenas vitalicias a @%s. ¡Muchas gracias!</string>
+  <string name="giftPatronSenderMonth_message">Has regalado a @%s las alas de mecenas durante un mes. ¡Muchas gracias!</string>
+  <string name="giftPatronRecipientLifetime_message">¡@%s te ha regalado las alas de mecenas vitalicias!</string>
+  <string name="giftPatronRecipientMonth_message">¡@%s te ha regalado las alas de mecenas durante un mes!</string>
+  <string name="emailConfirm_action">Activar cuenta</string>
+  <string name="emailChange_action">Cambiar dirección de correo</string>
+  <string name="logIn_action">Iniciar sesión</string>
+  <string name="reopen_subject">Reabrir tu cuenta de LiXiangQi: %s</string>
+  <string name="passwordReset_action">Restablecer contraseña</string>
 </resources>

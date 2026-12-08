@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">広告なし、トラッキングなし</string>
   <string name="correspondenceWithConditionalPremoves">通信戦ではコンディショナルムーブも使えます</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">通常のチェスと %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">%s による深いサーバ解析</string>
   <plurals name="gamesPerDay">
     <item quantity="other">1 日あたり %s 局</item>

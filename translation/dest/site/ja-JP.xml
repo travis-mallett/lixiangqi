@@ -371,7 +371,6 @@
   <string name="viewTournament">トーナメントを見る</string>
   <string name="backToTournament">トーナメントに戻る</string>
   <string name="noDrawBeforeSwissLimit">スイス式トーナメントでは 30 手指すまでドローは認められません。</string>
-  <string name="thematic">局面指定</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">レート戦 %s 局以上</item>
   </plurals>

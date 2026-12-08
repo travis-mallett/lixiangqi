@@ -13,7 +13,7 @@ export function initModule(): void {
   $('form.appeal__actions__zulip').on('submit', (e: SubmitEvent) => {
     const form = e.target as HTMLFormElement;
     formToXhr(form);
-    $(form).find('button').text('Sent!').attr('disabled', 'true');
+    $(form).find('button').text(i18n.site.appealSent).attr('disabled', 'true');
     return false;
   });
 

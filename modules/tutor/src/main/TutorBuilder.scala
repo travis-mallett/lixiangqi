@@ -1,5 +1,7 @@
 package lila.tutor
 
+import lila.core.i18n.{ Translate, Translator, defaultLang }
+import lila.core.i18n.I18nKey.web as tr
 import lila.core.perf.{ PerfKey, UserWithPerfs }
 import lila.db.dsl.{ *, given }
 import lila.insight.{
@@ -22,7 +24,7 @@ final private class TutorBuilder(
     userApi: lila.core.user.UserApi,
     fishnet: TutorFishnet,
     notifyApi: lila.core.notify.NotifyApi
-)(using Executor, Scheduler):
+)(using Executor, Scheduler)(using translator: Translator):
 
   import TutorBsonHandlers.given
   private given InsightApi = insightApi
@@ -41,7 +43,7 @@ final private class TutorBuilder(
       "millis" -> lap.millis
     )
     _ <- colls.report(_.update.one($id(report.id), doc, upsert = true).void)
-    _ <- notifyOf(report)
+    _ <- notifyOf(report, user.user)
   yield report
 
   private def produce(user: UserWithPerfs)(using config: TutorConfig): Fu[TutorFullReport] = for
@@ -104,16 +106,17 @@ final private class TutorBuilder(
         perfs.keys.foreach: pt =>
           lila.mon.tutor.peerMatch(matches.exists(_.perf == pt), pt.key).increment()
 
-  private def notifyOf(report: TutorFullReport) =
+  private def notifyOf(report: TutorFullReport, user: User) =
+    given Translate = translator.to(user.realLang.getOrElse(defaultLang))
     notifyApi.notifyOne(
       report.config.user,
       lila.core.notify.NotificationContent.GenericLink(
         url = report.url.root.url,
-        title = "Tutor report ready".some,
+        title = tr.tutorReportReadyNotification.txt().some,
         text =
           if report.nbGames > 0
-          then s"${report.nbGames} games analyzed".some
-          else "Not enough games in the time range".some,
+          then tr.tutorReportGamesAnalyzed.txt(report.nbGames).some
+          else tr.tutorReportNotEnoughGames.txt().some,
         icon = lila.ui.Icon.Checkmark.value
       )
     )

@@ -16,6 +16,7 @@ export interface ColumnBranchNode {
 export interface PlayerColumnTreeOptions<N extends ColumnBranchNode> {
   columns: readonly PlayerColumn[];
   children: (node: N) => N[];
+  beforeMove?: (node: N) => HTMLElement | DocumentFragment | undefined;
   move: (node: N) => HTMLElement;
   comments: (node: N) => HTMLElement | DocumentFragment;
   meta: (node: N) => { mover: string; number: number };
@@ -78,7 +79,9 @@ export function renderPlayerColumnTree<N extends ColumnBranchNode>(
       const meta = opts.meta(current);
       const event = opts.event(current);
       const column = opts.columns.findIndex(player => player.key === meta.mover);
-      if (event || number !== meta.number) flush();
+      const marker = opts.beforeMove?.(current);
+      if (marker || event || number !== meta.number) flush();
+      if (marker) block.append(marker);
       if (!row) {
         row = element('div', 'analysis-column-tree__row');
         row.classList.toggle('continuation', interrupted);

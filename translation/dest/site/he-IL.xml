@@ -429,7 +429,6 @@
   <string name="viewTournament">צפייה בטורניר</string>
   <string name="backToTournament">חזרה לטורניר</string>
   <string name="noDrawBeforeSwissLimit">אין אפשרות לסיים את המשחק בתיקו בטורניר שוויצרי לפני ששוחקו 30 מהלכים.</string>
-  <string name="thematic">נושאי</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">משחק מדורג %s ≥</item>
     <item quantity="two">%s משחקים מדורגים ≥</item>
@@ -777,7 +776,7 @@
   <string name="keyboardShortcuts">קיצורי מקלדת</string>
   <string name="keyMoveBackwardOrForward">גלול אחורה/קדימה</string>
   <string name="keyGoToStartOrEnd">מעבר להתחלה/לסיום</string>
-  <string name="keyCycleSelectedVariation">מחזור הוריאציה שנבחרה </string>
+  <string name="keyCycleSelectedVariation">מחזור הוריאציה שנבחרה</string>
   <string name="keyShowOrHideComments">הצג/הסתר הערות</string>
   <string name="keyEnterOrExitVariation">כנס לגרסה או צא ממנה</string>
   <string name="keyPreviousBranch">הענף הקודם</string>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Ενότητες</string>
+  <string name="introduction">Επιλέξτε ενότητα για να δείτε τα θέματα ή να ξεκινήσετε μια συζήτηση.</string>
+  <string name="newTopic">Νέο θέμα</string>
+  <string name="chooseSection">Επιλέξτε ενότητα για το θέμα σας</string>
+  <string name="viewTopics">Προβολή θεμάτων</string>
+  <string name="latestDiscussion">Πιο πρόσφατη συζήτηση</string>
+  <string name="noDiscussions">Δεν υπάρχουν ακόμη συζητήσεις</string>
+  <string name="firstTopic">Ανοίξτε το πρώτο θέμα σε αυτή την ενότητα.</string>
+  <string name="teamBoards">Ενότητες των ομάδων σας</string>
+  <string name="moderatorBoards">Ενότητες συντονιστών</string>
+  <string name="privateDiscussions">Ιδιωτικές συζητήσεις</string>
+  <string name="moderatorBoardsDescription">Οι συζητήσεις των ιστολογίων και οι διαγνωστικές αναφορές διατηρούνται χωριστά από τις ενότητες της κοινότητας.</string>
+  <string name="topic">Θέμα</string>
+  <string name="blogDiscussions">Συζητήσεις για τα ιστολόγια της κοινότητας</string>
+  <string name="blogDiscussionsDescription">Συζητήστε τις αναρτήσεις στα ιστολόγια της κοινότητας.</string>
+  <string name="diagnostics">Διαγνωστικά στοιχεία</string>
+  <string name="diagnosticsDescription">Οι διαγνωστικές αναφορές σας</string>
+  <string name="xiangqiDiscussion">Συζήτηση για το σιανγκτσί</string>
+  <string name="xiangqiDiscussionDescription">Συζητήστε για στρατηγική, νέα και διοργανώσεις στο σιανγκτσί.</string>
+  <string name="gameAnalysis">Ανάλυση παρτίδων</string>
+  <string name="gameAnalysisDescription">Μοιραστείτε παρτίδες και αναλύστε θέσεις με την κοινότητα.</string>
+  <string name="feedback">Σχόλια για το LiXiangQi</string>
+  <string name="feedbackDescription">Αναφέρετε προβλήματα και προτείνετε βελτιώσεις για το LiXiangQi.</string>
+  <string name="offTopic">Εκτός θέματος</string>
+  <string name="offTopicDescription">Συζητήσεις της κοινότητας πέρα από το σιανγκτσί.</string>
+  <string name="diagnosticPrivacy">Μόνο εσείς και οι συντονιστές του LiXiangQi μπορείτε να δείτε αυτό το φόρουμ.</string>
+</resources>

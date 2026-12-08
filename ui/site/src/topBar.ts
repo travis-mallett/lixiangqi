@@ -10,7 +10,7 @@ import { loadEsm } from './asset';
 export default function () {
   const top = document.getElementById('top')!;
 
-  const initiatingHtml = `<div class="initiating">${spinnerHtml}</div>`,
+  const initiatingHtml = `<div class="initiating">${spinnerHtml()}</div>`,
     isVisible = (selector: string) => {
       const el = document.querySelector(selector),
         display = el && window.getComputedStyle(el).display;

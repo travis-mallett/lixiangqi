@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Geen advertenties, geen tracking</string>
   <string name="correspondenceWithConditionalPremoves">Correspondentieschaak met voorwaardelijke premoves</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standaard schaken en %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Diepe %s serveranalyse</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partij per dag</item>
@@ -27,6 +26,7 @@
   <string name="everybodyGetsAllFeaturesForFree">Ja, beide accounts hebben dezelfde mogelijkheden!</string>
   <string name="weBelieveEveryChessPlayerDeservesTheBest">Wij geloven dat elke schaakspeler het beste verdient en daarom:</string>
   <string name="allFeaturesAreFreeForEverybody">Alle functies zijn gratis voor iedereen, voor altijd!</string>
-  <string name="ifYouLoveLichess">Als je van Lichess houdt,</string>
+  <string name="ifYouLoveLichess">Als je van LiXiangQi houdt,</string>
   <string name="supportUsWithAPatronAccount">Steun ons met een Patron-account!</string>
+  <string name="nativeXiangqiGames">Xiangqi-partijen volgens de officiële regels</string>
 </resources>

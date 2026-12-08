@@ -4,6 +4,7 @@ import play.api.i18n.Lang
 import scalatags.Text.all.*
 
 import lila.core.config.RouteUrl
+import lila.core.i18n.I18nKey.emails as trans
 import lila.core.i18n.Translator
 import lila.core.lilaism.LilaException
 import lila.core.misc.mailer.CorrespondenceOpponent
@@ -18,43 +19,35 @@ final class AutomaticEmail(
 
   import Mailer.html.*
 
-  val regards = """Regards,
-
-The Lichess team"""
-
   def welcomeEmail(user: User, email: EmailAddress)(using Lang): Funit =
     mailer.canSend.so:
       lila.mon.email.send.welcome.increment()
       mailer.sendOrSkip(WelcomeEmail.message(user.username, email, routeUrl))
 
   def welcomePM(user: User): Funit = fuccess:
-    alsoSendAsPrivateMessage(user): lang =>
-      given Lang = lang
+    alsoSendAsPrivateMessage(user):
       import lila.core.i18n.I18nKey as trans
       s"""${trans.onboarding.welcome.txt()}\n${trans.site.lichessPatronInfo.txt()}"""
 
-  def emailAlreadyInUse(email: EmailAddress): Funit =
-    given Lang = lila.core.i18n.defaultLang
+  def emailAlreadyInUse(email: EmailAddress)(using Lang): Funit =
     mailer.canSend.so:
       mailer.sendOrSkip:
-        val text = """Sorry, but it's not possible to register a new account with this email address.
-  If you already have an account linked to this email, you can try to log in with it, or reset your password if you forgot it."""
+        val text = trans.emailAlreadyInUse_body.txt()
         Mailer.Message(
           to = email,
-          subject = "Could not verify your new LiXiangQi account",
+          subject = trans.emailAlreadyInUse_subject.txt(),
           text = text,
           htmlBody = standardEmail(text).some
         )
 
-  def alreadyConfirmed(email: EmailAddress): Funit =
-    given Lang = lila.core.i18n.defaultLang
+  def alreadyConfirmed(email: EmailAddress)(using Lang): Funit =
     mailer.canSend.so:
       mailer.sendOrSkip:
         val text =
-          """Your new LiXiangQi account has already been verified, so you can log in and start playing right away."""
+          trans.alreadyConfirmed_body.txt()
         Mailer.Message(
           to = email,
-          subject = "Your account is verified and ready to use",
+          subject = trans.alreadyConfirmed_subject.txt(),
           text = text,
           htmlBody = standardEmail(text).some
         )
@@ -63,20 +56,14 @@ The Lichess team"""
     for
       user <- userApi.byId(username).orFail(s"No such user $username")
       emailOption <- userApi.email(user.id)
-      body = alsoSendAsPrivateMessage(user): _ =>
-        s"""Hello,
-
-Thank you for confirming your $title title on LiXiangQi.
-It is now visible on your profile page: ${routeUrl(routes.User.show(user.username))}.
-
-$regards
-"""
+      body = alsoSendAsPrivateMessage(user):
+        trans.titleConfirmed_body.txt(title, routeUrl(routes.User.show(user.username)), trans.regards.txt())
       _ <- emailOption.so { email =>
         given Lang = userLang(user)
         mailer.sendOrSkip:
           Mailer.Message(
             to = email,
-            subject = s"$title title confirmed on LiXiangQi",
+            subject = trans.titleConfirmed_subject.txt(title),
             text = Mailer.txt.addServiceNote(body),
             htmlBody = standardEmail(body).some
           )
@@ -88,60 +75,32 @@ $regards
 
   def onBecomeCoach(user: User): Funit =
     sendAsPrivateMessageAndEmail(user)(
-      subject = _ => "Coach profile unlocked on lixiangqi",
-      body = _ => s"""Hello,
-
-It is our pleasure to welcome you as a Lichess coach.
-Your coach profile awaits you on ${routeUrl(routes.Coach.edit)}.
-
-$regards
-"""
+      subject = trans.coachUnlocked_subject.txt(),
+      body = trans.coachUnlocked_body.txt(routeUrl(routes.Coach.edit), trans.regards.txt())
     )
 
   def onFishnetKey(userId: UserId, key: String): Funit =
     sendAsPrivateMessageAndEmail(userId)(
-      subject = _ => "Your private fishnet key",
-      body = _ =>
-        s"""Hello,
-
-This message contains your private fishnet key. Please treat it like a password. You can use the same key on multiple machines (even at the same time), but you should not share it with anyone.
-
-Thank you very much for your help! Thanks to you, chess lovers all around the world will enjoy swift and powerful analysis for their games.
-
-Your key is:
-
-$key
-
-$regards
-"""
+      subject = trans.fishnetKey_subject.txt(),
+      body = trans.fishnetKey_body.txt(key, trans.regards.txt())
     )
 
   def onAppealReply(user: User): Funit =
     val url = routeUrl(routes.Appeal.home)
     sendAsPrivateMessageAndEmail(user)(
-      subject = _ => "Appeal response on lixiangqi",
-      body = _ => s"""Hello,
-
-Your appeal has received a response from the moderation team, to see it click here: $url
-
-$regards
-"""
+      subject = trans.appealReply_subject.txt(),
+      body = trans.appealReply_body.txt(url, trans.regards.txt())
     )
 
   def delete(user: User): Funit =
+    given Lang = userLang(user)
     val body =
-      s"""Hello,
-
-Following your request, the Lichess account "${user.username}" will be deleted in 7 days from now.
-
-$regards
-"""
+      trans.accountDeletion_body.txt(user.username, trans.regards.txt())
     userApi.emailOrPrevious(user.id).flatMapz { email =>
-      given Lang = userLang(user)
       mailer.sendOrSkip:
         Mailer.Message(
           to = email,
-          subject = "lixiangqi account deletion",
+          subject = trans.accountDeletion_subject.txt(),
           text = Mailer.txt.addServiceNote(body),
           htmlBody = standardEmail(body).some
         )
@@ -153,12 +112,7 @@ $regards
       .map:
         _.foreach: user =>
           alsoSendAsPrivateMessage(user)(
-            body = _ =>
-              s"""Thank you for supporting Lichess!
-
-Thank you for your donation to Lichess - your patronage directly goes to keeping the site running and new features coming.
-Lichess is entirely funded by user's donations like yours, and we truly appreciate the help we're getting.
-As a small token of our thanks, your account now has the awesome Patron wings!"""
+            body = trans.newPatron_message.txt()
           )
 
   def onPatronStop(userId: UserId): Funit =
@@ -167,14 +121,9 @@ As a small token of our thanks, your account now has the awesome Patron wings!""
       .map:
         _.foreach: user =>
           alsoSendAsPrivateMessage(user)(
-            body = _ =>
+            body =
               val helpUrl = routeUrl(routes.Cms.help)
-              s"""End of Lichess Patron subscription
-
-Thank you for your support over the last month.
-We appreciate all donations, being a small team relying entirely on generous donors like you!
-If you're still interested in supporting us in other ways, you can see non-financial ways of supporting us here $helpUrl.
-To make a new donation, head to ${routeUrl(routes.Plan.index())}."""
+              trans.stopPatron_message.txt(helpUrl, routeUrl(routes.Plan.index()))
           )
 
   def onPatronGift(from: UserId, to: UserId, lifetime: Boolean): Funit =
@@ -182,19 +131,18 @@ To make a new donation, head to ${routeUrl(routes.Plan.index())}."""
       .pair(from, to)
       .map:
         _.foreach: (from, to) =>
-          val wings =
-            if lifetime then "Lifetime Patron wings"
-            else "Patron wings for one month"
-          alsoSendAsPrivateMessage(from): _ =>
-            s"""You gifted @${to.username} $wings. Thank you so much!"""
-          alsoSendAsPrivateMessage(to): _ =>
-            s"""@${from.username} gifted you $wings!"""
+          val senderMessage =
+            if lifetime then trans.giftPatronSenderLifetime_message else trans.giftPatronSenderMonth_message
+          val recipientMessage = if lifetime then trans.giftPatronRecipientLifetime_message
+          else trans.giftPatronRecipientMonth_message
+          alsoSendAsPrivateMessage(from):
+            senderMessage.txt(to.username)
+          alsoSendAsPrivateMessage(to):
+            recipientMessage.txt(from.username)
 
   def onPatronFree(dest: User): Unit =
     alsoSendAsPrivateMessage(dest)(
-      body = _ => s"""Thank you for being an active member of our community!
-As a token of our appreciation, you have been gifted Patron Wings for a month.
-${routeUrl(routes.Plan.index())}"""
+      body = trans.freePatron_message.txt(routeUrl(routes.Plan.index()))
     )
 
   private[mailer] def dailyCorrespondenceNotice(
@@ -208,16 +156,16 @@ ${routeUrl(routes.Plan.index())}"""
           .so: email =>
             given Lang = userLang(userWithEmail.user)
             val hello =
-              "Hello and thank you for playing correspondence chess on Lichess!"
+              trans.dailyCorrespondence_hello.txt()
             val disableSettingNotice =
-              "You are receiving this email because you have correspondence email notification turned on. You can turn it off in your settings:"
+              trans.dailyCorrespondence_optOut.txt()
             val disableLink =
               routeUrl(routes.Pref.form("notification")).map(_ + "#correspondence-email-notif")
             def gameUrl(op: CorrespondenceOpponent) = routeUrl(routes.Round.watcher(op.gameId, chess.White))
             mailer.sendOrSkip:
               Mailer.Message(
                 to = email,
-                subject = "Daily correspondence notice",
+                subject = trans.dailyCorrespondence_subject.txt(),
                 text = Mailer.txt.addServiceNote {
                   s"""$hello
 
@@ -240,15 +188,18 @@ $disableSettingNotice $disableLink"""
     }
 
   private def showGame(opponent: CorrespondenceOpponent)(using Lang) =
-    val opponentName = opponent.opponentId.fold("Anonymous")(lightUser.syncFallback(_).name)
-    opponent.remainingTime.fold(s"It's your turn in your game with $opponentName:"): remainingTime =>
-      s"You have ${translator.duration(remainingTime)} remaining in your game with $opponentName:"
+    val opponentName =
+      opponent.opponentId.fold(lila.core.i18n.I18nKey.site.anonymous.txt())(lightUser.syncFallback(_).name)
+    opponent.remainingTime.fold(trans.dailyCorrespondence_yourTurn.txt(opponentName)): remainingTime =>
+      trans.dailyCorrespondence_remainingTime.txt(translator.duration(remainingTime), opponentName)
 
-  private def alsoSendAsPrivateMessage(user: User)(body: Lang => String): String =
-    body(userLang(user)).tap: txt =>
+  private def alsoSendAsPrivateMessage(user: User)(body: Lang ?=> String): String =
+    body(using userLang(user)).tap: txt =>
       lila.common.Bus.pub(SystemMsg(user.id, txt))
 
-  private def sendAsPrivateMessageAndEmail(user: User)(subject: Lang => String, body: Lang => String): Funit =
+  private def sendAsPrivateMessageAndEmail(
+      user: User
+  )(subject: Lang ?=> String, body: Lang ?=> String): Funit =
     alsoSendAsPrivateMessage(user)(body).pipe: body =>
       userApi
         .email(user.id)
@@ -257,14 +208,14 @@ $disableSettingNotice $disableLink"""
           mailer.sendOrSkip:
             Mailer.Message(
               to = email,
-              subject = subject(lang),
+              subject = subject(using lang),
               text = Mailer.txt.addServiceNote(body),
               htmlBody = standardEmail(body).some
             )
 
   private def sendAsPrivateMessageAndEmail[U: UserIdOf](
       to: U
-  )(subject: Lang => String, body: Lang => String): Funit =
+  )(subject: Lang ?=> String, body: Lang ?=> String): Funit =
     userApi
       .byId(to)
       .flatMapz: user =>

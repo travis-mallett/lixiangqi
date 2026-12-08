@@ -311,7 +311,6 @@
   </plurals>
   <string name="viewTournament">Hygg at kapping</string>
   <string name="backToTournament">Aftur til kapping</string>
-  <string name="thematic">Evnislýsandi</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s styrkismett talv</item>
     <item quantity="other">≥ %s styrkismett talv</item>

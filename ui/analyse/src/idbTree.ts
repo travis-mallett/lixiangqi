@@ -125,6 +125,7 @@ export class IdbTree {
   };
 
   async saveMoves(): Promise<boolean> {
+    if (this.ctrl.notebook) return this.ctrl.notebook.save();
     if (this.noop || this.ctrl.opts.study) return false;
     const { root } = this.ctrl.tree;
     this.edited.add(root);
@@ -280,7 +281,13 @@ export class IdbTree {
 
   private get id(): string {
     if (this.ctrl.study) return this.ctrl.study.data.chapter.id;
-    if (!this.ctrl.synthetic) return replayDraftId(this.ctrl.data.game.id, this.ctrl.draftName);
+    if (!this.ctrl.synthetic)
+      return this.ctrl.data.notebook || this.ctrl.opts.inGame
+        ? replayDraftId(this.ctrl.data.game.id, 'private-' + this.ctrl.opts.userId)
+        : replayDraftId(
+            this.ctrl.data.game.id,
+            this.ctrl.draftName?.startsWith('private-') ? undefined : this.ctrl.draftName,
+          );
     const { ruleset, fen } = this.ctrl.tree.root;
     return syntheticDraftId(this.ctrl.variantKey, ruleset, fen, this.ctrl.draftName);
   }

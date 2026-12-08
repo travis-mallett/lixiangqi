@@ -3,14 +3,14 @@
   <string name="search">Претражи</string>
   <string name="advancedSearch">Напредна претрага</string>
   <plurals name="searchInXGames">
-    <item quantity="one">Претражи у %s шаховској партији</item>
-    <item quantity="few">Претражи у %s шаховске партије</item>
-    <item quantity="other">Претражи у %s шаховских партија</item>
+    <item quantity="one">Претражи %s партију сјангћија</item>
+    <item quantity="few">Претражи %s партије сјангћија</item>
+    <item quantity="other">Претражи %s партија сјангћија</item>
   </plurals>
   <plurals name="xGamesFound">
-    <item quantity="one">Једна партија пронађена</item>
-    <item quantity="few">%s партије пронађене</item>
-    <item quantity="other">%s партија пронађено</item>
+    <item quantity="one">Пронађена је %s партија</item>
+    <item quantity="few">Пронађене су %s партије</item>
+    <item quantity="other">Пронађено је %s партија</item>
   </plurals>
   <string name="opponentName">Противничко име</string>
   <string name="loser">Губитник</string>
@@ -26,4 +26,32 @@
   <string name="sortBy">Сортирај по</string>
   <string name="analysis">Анализа</string>
   <string name="onlyAnalysed">Само партије где је анализа рачунара доступна</string>
+  <string name="sourceArena">Арена</string>
+  <string name="sourceSwiss">Швајцарски</string>
+  <string name="color">Боја</string>
+  <string name="evaluation">Оцена</string>
+  <string name="maxNumber">Највећи број</string>
+  <string name="maxNumberExplanation">Највећи број партија у резултатима</string>
+  <string name="include">Укључи</string>
+  <string name="descending">Опадајуће</string>
+  <string name="ascending">Растуће</string>
+  <plurals name="gamesFound">
+    <item quantity="one">Пронађена је %s партија</item>
+    <item quantity="few">Пронађене су %s партије</item>
+    <item quantity="other">Пронађено је %s партија</item>
+  </plurals>
+  <string name="ratingExplanation">Просечан рејтинг оба играча</string>
+  <string name="invalidDateRange">Почетни датум и време морају бити пре завршног датума и времена.</string>
+  <string name="all">Све</string>
+  <string name="sourceFriend">Пријатељ</string>
+  <string name="sourceAi">Рачунар</string>
+  <string name="sourcePosition">Позиција</string>
+  <string name="sourceSimul">Симултанка</string>
+  <string name="sourcePool">Соба за упаривање</string>
+  <string name="computerLevel">ниво %s</string>
+  <string name="resultClockFlag">Пад заставице</string>
+  <string name="resultVariantEnd">Завршетак по правилима варијанте</string>
+  <string name="resultInsufficientMaterialClaim">Захтев за реми због недовољно материјала</string>
+  <string name="resultMate">Мат</string>
+  <string name="resultResign">Предаја</string>
 </resources>

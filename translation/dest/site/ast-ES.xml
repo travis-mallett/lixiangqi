@@ -376,7 +376,6 @@
   <string name="viewTournament">Ver tornéu</string>
   <string name="backToTournament">Volver al tornéu</string>
   <string name="noDrawBeforeSwissLimit">Nun puedes facer tables primero que se xueguen 30 movimientos nun tornéu suizu.</string>
-  <string name="thematic">Temática</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partida por puntos</item>
     <item quantity="other">≥ %s partíes por puntos</item>

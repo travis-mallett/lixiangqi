@@ -36,19 +36,24 @@ object Form:
 
   def pairOf(o: String): PairOf[String] = (o, o)
 
-  def mustBeOneOf[A](choices: Iterable[A]) = s"Must be one of: ${choices.mkString(", ")}"
+  def localizedError[A](key: String, args: Matchable*)(check: A => Boolean): Constraint[A] =
+    Constraint[A]: value =>
+      if check(value) then V.Valid else V.Invalid(V.ValidationError(key, args*))
+
+  private def mustBeOneOf[A](choices: Iterable[A])(contains: A => Boolean): Constraint[A] =
+    localizedError[A]("validation:mustBeOneOf", choices.mkString(", "))(contains)
 
   def numberIn(choices: Options[Int]) =
-    number.verifying(mustBeOneOf(choices.map(_._1)), hasKey(choices, _))
+    number.verifying(mustBeOneOf(choices.map(_._1))(hasKey(choices, _)))
 
   def numberIn(choices: Set[Int]) =
-    number.verifying(mustBeOneOf(choices), choices.contains)
+    number.verifying(mustBeOneOf(choices)(choices.contains))
 
   def numberIn(choices: Seq[Int]) =
-    number.verifying(mustBeOneOf(choices), choices.contains)
+    number.verifying(mustBeOneOf(choices)(choices.contains))
 
   def numberInDouble(choices: Options[Double]) =
-    of[Double].verifying(mustBeOneOf(choices.map(_._1)), hasKey(choices, _))
+    of[Double].verifying(mustBeOneOf(choices.map(_._1))(hasKey(choices, _)))
 
   def stringIn[A](choices: Seq[A])(key: A => String): Mapping[A] =
     stringIn(choices.map(key).toSet).transform[A](str => choices.find(c => str == key(c)).get, key)
@@ -58,13 +63,13 @@ object Form:
       rs: SameRuntime[String, Id]
   ): Mapping[Id] =
     val field = text(minLength = size, maxLength = size)
-      .verifying("IDs must be made of ASCII letters and numbers", id => """(?i)^[a-z\d]+$""".r.matches(id))
+      .verifying("validation:idsMustBeMadeOfAsciiLettersAndNumbers", id => """(?i)^[a-z\d]+$""".r.matches(id))
       .into[Id]
     fixed match
-      case Some(fixedId) => field.verifying("The ID cannot be changed now", _ == fixedId)
+      case Some(fixedId) => field.verifying("validation:theIdCannotBeChangedNow", _ == fixedId)
       case None =>
         field.verifying(
-          "This ID is already in use",
+          "validation:thisIdIsAlreadyInUse",
           id => !scala.concurrent.Await.result(exists(id), 1.second)
         )
 
@@ -126,7 +131,7 @@ object Form:
 
   private val eventNameConstraint = Constraints.pattern(
     regex = """[\p{L}\p{N}-\s:.,;'°ª\+]+""".r,
-    error = "Invalid characters; only letters, numbers, and common punctuation marks are accepted."
+    error = "validation:invalidEventNameCharacters"
   )
 
   private val symbolsRegex =
@@ -135,7 +140,7 @@ object Form:
   def fewSymbolsConstraint(maxSymbols: Int): V.Constraint[String] = V.Constraint[String] { t =>
     if symbolsRegex.findAllMatchIn(t).size > maxSymbols then
       V.Invalid(
-        V.ValidationError(s"Must not contain more than $maxSymbols emojis or other symbols")
+        V.ValidationError("validation:tooManySymbols", maxSymbols)
       )
     else V.Valid
   }
@@ -143,7 +148,7 @@ object Form:
   val slugConstraint: V.Constraint[String] =
     Constraints.pattern(
       regex = """[\w-]+""".r,
-      error = "Invalid characters; only letters, numbers, and dashes are accepted."
+      error = "validation:invalidSlugCharacters"
     )
 
   def eventName(minLength: Int, maxLength: Int, verifiedUser: Boolean) =
@@ -156,17 +161,17 @@ object Form:
     // \u0131\u0307 is ı (\u0131) with an i dot (\u0307)
     private val regex = "(?iu)l(?:[i\u0456]|\u0131\u0307?)[c\u0441][h\u04bb][e\u0435][s\u0455]".r
     def apply(verifiedUser: Boolean) = Constraint[String]: t =>
-      if regex.find(t) && !verifiedUser then V.Invalid(V.ValidationError("Must not contain \"lichess\""))
+      if regex.find(t) && !verifiedUser then V.Invalid(V.ValidationError("validation:mustNotContainLichess"))
       else V.Valid
 
   def stringIn(choices: Options[String]) =
-    text.verifying(mustBeOneOf(choices.map(_._1)), hasKey(choices, _))
+    text.verifying(mustBeOneOf(choices.map(_._1))(hasKey(choices, _)))
 
   def stringIn(choices: Set[String]) =
-    text.verifying(mustBeOneOf(choices), choices.contains)
+    text.verifying(mustBeOneOf(choices)(choices.contains))
 
   def typeIn[A: Formatter](choices: Set[A]) =
-    of[A].verifying(mustBeOneOf(choices), choices.contains)
+    of[A].verifying(mustBeOneOf(choices)(choices.contains))
 
   def tolerantBoolean = of[Boolean](using formatter.tolerantBooleanFormatter)
 
@@ -195,7 +200,7 @@ object Form:
     def stringFormatter[A](from: A => String, to: String => A): Formatter[A] = strBase.transform(to, from)
     def stringOptionFormatter[A](from: A => String, to: String => Option[A]): Formatter[A] = new:
       def bind(key: String, data: Map[String, String]) = strBase.bind(key, data).flatMap { str =>
-        to(str).toRight(Seq(FormError(key, s"Invalid value: $str", Nil)))
+        to(str).toRight(Seq(FormError(key, "validation:invalidFormValue", Seq(str))))
       }
       def unbind(key: String, value: A) = strBase.unbind(key, from(value))
     def stringTryFormatter[A](
@@ -213,7 +218,7 @@ object Form:
     def intFormatter[A](from: A => Int, to: Int => A): Formatter[A] = intBase.transform(to, from)
     def intOptionFormatter[A](from: A => Int, to: Int => Option[A]): Formatter[A] = new:
       def bind(key: String, data: Map[String, String]) = strBase.bind(key, data).flatMap { str =>
-        str.toIntOption.flatMap(to).toRight(Seq(FormError(key, s"Invalid value: $str", Nil)))
+        str.toIntOption.flatMap(to).toRight(Seq(FormError(key, "validation:invalidFormValue", Seq(str))))
       }
       def unbind(key: String, value: A) = strBase.unbind(key, from(value).toString)
     val tolerantBooleanFormatter: Formatter[Boolean] = new Formatter[Boolean]:
@@ -240,7 +245,7 @@ object Form:
     import chess.format.Fen
     val mapping = trim(of[String]).into[Fen.Full]
     def playable(strict: Boolean) = mapping
-      .verifying("Invalid position", fen => Fen.read(fen).exists(_.playable(strict)))
+      .verifying("validation:invalidPosition", fen => Fen.read(fen).exists(_.playable(strict)))
       .transform[Fen.Full](if strict then truncateMoveNumber else identity, identity)
     val playableStrict = playable(strict = true)
     def truncateMoveNumber(fen: Fen.Full) =
@@ -339,7 +344,7 @@ object Form:
       m.transform(sr.apply, rs.apply)
     def iso[B](using iso: Iso[A, B]): Mapping[B] = m.transform(iso.from, iso.to)
     def partial[B](f2: B => A)(f1: PartialFunction[A, B]): Mapping[B] =
-      m.verifying("Invalid value", f1.isDefinedAt).transform(f1, f2)
+      m.verifying("validation:invalidValue", f1.isDefinedAt).transform(f1, f2)
 
   extension [A](f: PlayForm[A]) def fillOption(o: Option[A]) = o.fold(f)(f.fill)
 
@@ -355,8 +360,12 @@ object Form:
 
   def inTheFuture(m: Mapping[Instant], max: Instant = nowInstant.plusYears(11)) =
     m
-      .verifying("The date must be set in the future", _.isAfterNow)
-      .verifying(s"The date must be set before ${dateHumanFormatter.print(max)}", _.isBefore(max))
+      .verifying("validation:theDateMustBeSetInTheFuture", _.isAfterNow)
+      .verifying(
+        localizedError[Instant]("validation:dateMustBeSetBefore", dateHumanFormatter.print(max))(
+          _.isBefore(max)
+        )
+      )
 
   object ISODate:
     val pattern = "yyyy-MM-dd"
@@ -385,7 +394,7 @@ object Form:
           long <- Try(java.lang.Long.parseLong(str)).toEither
           instant <- Try(millisToInstant(long)).toEither
         yield instant
-      }.left.map(_ => Seq(FormError(key, "Invalid timestamp", Nil)))
+      }.left.map(_ => Seq(FormError(key, "validation:invalidTimestamp", Nil)))
       def unbind(key: String, value: Instant) = stringFormat.unbind(key, value.toMillis.toString)
     val mapping: Mapping[Instant] = of[Instant](using format)
   object ISODateOrTimestamp:

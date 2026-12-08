@@ -52,7 +52,7 @@
   <string name="imageAlt">प्रतिमेची पर्यायी संहिता</string>
   <string name="imageCredit">प्रतिमेचं संदर्भ</string>
   <string name="deleteBlog">ह्या अनुदिनीला निश्चितपणे हटवा</string>
-  <string name="safeToUseImages">ह्या संकेतस्थळांतून प्रतिमे वापरण्यास सुरक्षित आहे: </string>
+  <string name="safeToUseImages">ह्या संकेतस्थळांतून प्रतिमे वापरण्यास सुरक्षित आहे:</string>
   <string name="selectPostTopics">तुमची नेमणी कोणत्या विषयांबद्दल आहे ते निवडा</string>
   <string name="useImagesYouMadeYourself">तुम्ही स्वतः बनवलेल्या प्रतिमा, तुम्ही काढलेले छायाचित्र, Lichess चे पृष्ठप्रत... इतर प्रतिलिप्यधिक नसलेल्या कोणत्याही गोष्टी देखील वापरू शकता.</string>
   <string name="safeAndRespectfulContent">कृपया फक्त सुरक्षित आणि आदरयुक्त सामग्री नेमणी करा. दुसऱ्याच्या सामग्रीची नक्कल करू नका.</string>

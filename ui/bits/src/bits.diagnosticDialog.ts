@@ -37,24 +37,26 @@ export async function initModule(opts?: DiagnosticOpts): Promise<void> {
       `Pieces: ${document.body.dataset.pieceSet}` +
       (logs ? `\n\n${logs}` : '');
   const escaped = escapeHtml(text);
-  const flash = ops > 0 ? `<p class="good">Changes applied</p>` : '';
+  const flash = ops > 0 ? `<p class="good">${escapeHtml(i18n.site.diagnosticChangesApplied)}</p>` : '';
   const submit = myUserId()
     ? $html`
       <form method="post" action="/diagnostic">
         <input type="hidden" name="text" value="${escaped}"/>
         <input type="hidden" name="plaintext" value="${opts?.plaintext ?? false}"/>
-        <button type="submit" class="button">${opts?.submit ?? 'send to Lixiangqi'}</button>
+        <button type="submit" class="button">${opts?.submit ?? escapeHtml(i18n.site.diagnosticSend)}</button>
       </form>`
     : '';
-  const clear = logs ? `<button class="button button-empty button-red clear">clear logs</button>` : '';
-  const copy = `<button class="button copy" data-icon="${licon.Clipboard}"> copy</button>`;
+  const clear = logs
+    ? `<button class="button button-empty button-red clear">${escapeHtml(i18n.site.diagnosticClearLogs)}</button>`
+    : '';
+  const copy = `<button class="button copy" data-icon="${licon.Clipboard}"> ${escapeHtml(i18n.site.diagnosticCopy)}</button>`;
   const dlg = await domDialog({
     class: 'diagnostic',
     css: [{ hashed: 'bits.diagnosticDialog' }],
     modal: true,
     focus: '.copy',
     htmlText: $html`
-      <h2>${opts?.header ?? 'Diagnostics'}</h2>${flash}
+      <h2>${opts?.header ?? escapeHtml(i18n.site.diagnosticHeader)}</h2>${flash}
       <pre tabindex="0" class="err">${escaped}</pre>
       <span class="actions"> ${clear} <div class="spacer"></div> ${copy} ${submit} </span>`,
   });
@@ -69,7 +71,9 @@ export async function initModule(opts?: DiagnosticOpts): Promise<void> {
   $('.clear', dlg.view).on('click', () => log.clear().then(() => dlg.close()));
   $('.copy', dlg.view).on('click', () =>
     navigator.clipboard.writeText(text).then(() => {
-      const copied = $(`<div data-icon="${licon.Checkmark}" class="good"> COPIED</div>`);
+      const copied = $(`<div data-icon="${licon.Checkmark}" class="good">`).text(
+        ' ' + i18n.site.diagnosticCopied,
+      );
       $('.copy', dlg.view).before(copied);
       setTimeout(() => copied.remove(), 2000);
     }),

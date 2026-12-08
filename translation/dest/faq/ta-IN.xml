@@ -36,9 +36,6 @@
   <string name="durationFormula">(கடிகார ஆரம்ப நேரம் வினாடிகளில்) + 40 × (கடிகார அதிகரிப்பு)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">லைச்சஸில் என்னென்ன வகைகளை நான் விளையாட முடியும்?</string>
-  <string name="lichessSupportChessAnd">லைச்சஸ் நிலையான சதுரங்கம் மற்றும் %1$s ஐ ஆதரிக்கிறது.</string>
-  <string name="eightVariants">எட்டு சதுரங்க மாறுபாடுகள்</string>
   <string name="whatIsACPL">சராசரி சென்டிபாவ் இழப்பு (ACPL) என்ன?</string>
   <string name="acplExplanation">சதுரங்கத்தில் நன்மையைக் குறிக்கப் பயன்படுத்தப்படும் அளவீட்டு அலகு சென்டிபான் ஆகும். ஒரு சென்டிபான் என்பது ஒரு சிப்பாயின் 1/100 பங்குக்கு சமம். எனவே 100 சென்டிபான்கள் = 1 சிப்பாய். இந்த மதிப்புகள் விளையாட்டில் எந்த முறையான பங்கையும் வகிக்காது, ஆனால் வீரர்களுக்கு பயனுள்ளதாக இருக்கும், மேலும் கணினி சதுரங்கத்தில் நிலைகளை மதிப்பிடுவதற்கு அவசியமானவை.
 

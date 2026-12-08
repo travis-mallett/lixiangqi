@@ -49,4 +49,5 @@
   <string name="forExample">على سبيل المثال:%s</string>
   <string name="ticksTheScopes">حدد النطاقين %1$s و%2$s، ثم عين الرمز المميز.</string>
   <string name="givingPrefilledUrls">مشاركة هذه الروابط المعبأة مسبقًا مع المستخدمين تساعدهم في اختيار نطاقات (صلاحيات) رمز الوصول الصحيحة.</string>
+  <string name="puzzlePublish">نشر محتوى الألغاز</string>
 </resources>

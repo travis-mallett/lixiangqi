@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Keine Werbung, kein Tracking</string>
   <string name="correspondenceWithConditionalPremoves">Fernschach mit bedingten Vorauszügen</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standard-Schach und %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Tiefe %s Serveranalyse</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s Partien pro Tag</item>
@@ -27,6 +26,7 @@
   <string name="everybodyGetsAllFeaturesForFree">Ja, beide Konten haben die gleichen Funktionen!</string>
   <string name="weBelieveEveryChessPlayerDeservesTheBest">Wir glauben, dass jeder Schachspieler das Beste verdient, deshalb:</string>
   <string name="allFeaturesAreFreeForEverybody">Sämtliche Funktionen sind für alle kostenlos, für immer!</string>
-  <string name="ifYouLoveLichess">Falls du Lichess magst,</string>
+  <string name="ifYouLoveLichess">Falls du LiXiangQi magst,</string>
   <string name="supportUsWithAPatronAccount">unterstütze uns mit einem Patron-Konto!</string>
+  <string name="nativeXiangqiGames">Xiangqi-Partien</string>
 </resources>

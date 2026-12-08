@@ -351,7 +351,6 @@
   </plurals>
   <string name="viewTournament">Lihat pertandingan</string>
   <string name="backToTournament">Back to tournament</string>
-  <string name="thematic">Thematic</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">≥ %s rated games</item>
   </plurals>

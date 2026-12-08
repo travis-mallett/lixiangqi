@@ -5,9 +5,6 @@
   <plurals name="supportedNbMonths">
     <item quantity="other">%2$s として lichess.org を %1$s か月間支援</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="other">%1$s 局面を %2$s で練習</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="other">%s 問のタクティクス問題に解答</item>
   </plurals>

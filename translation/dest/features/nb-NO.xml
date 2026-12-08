@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="zeroAdsAndNoTracking">Ingen annonser, ingen sporing</string>
   <string name="correspondenceWithConditionalPremoves">Fjernsjakk med betingede forhåndstrekk</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standardsjakk og %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Dyp serveranalyse med %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s parti per dag</item>
@@ -29,4 +28,5 @@
   <string name="allFeaturesAreFreeForEverybody">Alle funksjoner er gratis for alle, for alltid!</string>
   <string name="ifYouLoveLichess">Hvis du setter pris på Lichess:</string>
   <string name="supportUsWithAPatronAccount">Støtt oss med en patronkonto!</string>
+<string name="nativeXiangqiGames">Xiangqi-partier med full støtte</string>
 </resources>

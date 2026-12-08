@@ -37,9 +37,6 @@
   <string name="durationFormula">(starttid på sjakkuret) + 40 * (tilleggstid)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Kva for variantar kan eg spele på Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess støttar standard sjakk og %1$s.</string>
-  <string name="eightVariants">8 sjakkvariantar</string>
   <string name="whatIsACPL">Kva tyder \"gjennomsnittleg centipawn-tap\"/ACPL?</string>
   <string name="acplExplanation">Ein centibonde er eit mål evaluering og måling av fordel. Ein centibonde svarar til ein hundredel av ein bonde (1/100), det vil seie at 100 centibønder = 1 bonde. Desse verdiane har ingen formell rolle i partiet, men er nyttige for spelarane og essentielle i maskinsjakk for evaluering av stillingen.
 

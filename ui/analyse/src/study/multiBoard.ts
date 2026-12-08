@@ -173,7 +173,7 @@ export function view(ctrl: MultiBoardCtrl, study: StudyCtrl): MaybeVNode {
                 click: () => ctrl.relay?.openTab('players'),
               },
             },
-            'Pin broadcast players to show only their games here',
+            i18n.site.studyPinBroadcastPlayers,
           ),
         )
       : undefined,
@@ -211,7 +211,7 @@ const teamSelector = (ctrl: MultiBoardCtrl) => {
         {
           hook: bind('change', e => ctrl.teamSelect((e.target as HTMLOptionElement).value), ctrl.redraw),
         },
-        [i18n.broadcast?.allTeams || 'All teams', ...allTeams].map((t, i) =>
+        [i18n.broadcast?.allTeams || i18n.site.studyAllTeams, ...allTeams].map((t, i) =>
           h('option', { attrs: { value: i ? t : '', selected: i && t === currentTeam } }, t),
         ),
       )
@@ -315,7 +315,7 @@ export const verticalEvalGauge = (
 ): MaybeVNode => {
   const baseTag = `span.mini-game__gauge${orientation === 'black' ? ' mini-game__gauge--flip' : ''}`;
   return chap.check === '#'
-    ? h(baseTag + ` mini-game__gauge--set`, { attrs: { 'data-id': chap.id, title: 'Checkmate' } }, [
+    ? h(`${baseTag} mini-game__gauge--set`, { attrs: { 'data-id': chap.id, title: i18n.site.checkmate } }, [
         h('span.mini-game__gauge__black', {
           attrs: { style: `height: ${fenColor(chap.fen) === 'red' ? 100 : 0}%` },
         }),

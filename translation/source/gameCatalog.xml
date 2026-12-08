@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">No standings can be calculated for the selected sources.</string>
+  <string name="gameCatalogRedWins">Red wins</string>
+  <string name="gameCatalogDraws">Draws</string>
+  <string name="gameCatalogBlackWins">Black wins</string>
+  <string name="gameCatalogNoOpenings">No opening classifications are available.</string>
+  <string name="gameCatalogNoVenues">No venue information is available.</string>
+  <string name="gameCatalogUnspecifiedRound">Unspecified round</string>
+  <string name="gameCatalogUnrecordedDate">Date not recorded</string>
+  <string name="gameCatalogRoundSummary">%1$s recorded rounds · %2$s games</string>
+  <string name="gameCatalogNoMatchingRounds">No round labels or games match the selected sources.</string>
+  <string name="gameCatalogOutcome">Outcome</string>
+  <string name="gameCatalogGameColumn">Game</string>
+  <string name="gameCatalogAnalysisLink">Analysis ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Open %1$s versus %2$s in Analysis</string>
+  <string name="gameCatalogUnavailable">The games database is unavailable.</string>
+  <string name="gameCatalogEventNotFound">No database event matches “%1$s”.</string>
+  <string name="gameCatalogTitleWithName">%1$s — Games Database</string>
+  <string name="gameCatalogNoGamesForSources">No games match the selected sources.</string>
+  <string name="gameCatalogEventLoaded">Event statistics loaded</string>
+  <string name="gameCatalogUpdatingEvent">Updating event statistics…</string>
+  <string name="gameCatalogNoEventSelected">No database event was selected.</string>
+  <string name="gameCatalogUndatedMatches">%1$s matching games do not have a precise date.</string>
+  <string name="gameCatalogNoDatedMatches">No dated games match the current filters.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s games</string>
+  <string name="gameCatalogUndatedSuffix">%1$s without a precise date</string>
+  <string name="gameCatalogDatedSummary">%1$s dated games · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s matching dated games from %2$s to %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Open %1$s's player page</string>
+  <string name="gameCatalogOpenPlayerPage">Open database player page for %1$s</string>
+  <string name="gameCatalogOpenEventStats">Open statistics for %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">No games match these filters.</string>
+  <string name="gameCatalogSelectSource">Select at least one source.</string>
+  <string name="gameCatalogFirstPage">Page 1</string>
+  <string name="gameCatalogLoading">Loading games…</string>
+  <string name="gameCatalogNotAvailableYet">The games database is not available yet.</string>
+  <string name="gameCatalogPageOf">Page %1$s of %2$s</string>
+  <string name="gameCatalogNoOpponents">No opponent names are available.</string>
+  <string name="gameCatalogUndatedGames">%1$s games do not have a precise date.</string>
+  <string name="gameCatalogNoDatedGames">No dated games are available for these sources.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s dated games · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">No games are available for the selected sources.</string>
+  <string name="gameCatalogPlayerNotFound">No database player matches “%1$s”.</string>
+  <string name="gameCatalogPlayerLoaded">Player statistics loaded</string>
+  <string name="gameCatalogUpdatingPlayer">Updating player statistics…</string>
+  <string name="gameCatalogReturnToPositionAfter">Return to position after %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Showing games where this player was %1$s. On the player’s turns, the rows are their choices; on the opponent’s turns, the rows show the lines that led to those replies.</string>
+  <string name="gameCatalogNoPlayerSelected">No database player was selected.</string>
+  <string name="gameCatalogMasterGames">Master Games</string>
+  <string name="gameCatalogAncientManuals">Ancient Manuals</string>
+  <string name="gameCatalogOnlineTournaments">Online Tournaments</string>
+  <string name="gameCatalogTopGames">Top Games</string>
+  <string name="gameCatalogTopBlitzGames">Top Blitz Games</string>
+  <string name="gameCatalogOtherGames">Other Games</string>
+  <string name="gameCatalogUnder24Moves">Under 24 Moves</string>
+  <string name="gameCatalogPlayerUploads">Player Uploads</string>
+  <string name="gameCatalogUnassignedGames">Unassigned Games</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">new game added this week!</item>
+    <item quantity="other">new games added this week!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">Showing %1$s–%2$s of %3$s games</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s recorded games · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s event</item>
+    <item quantity="other">%2$s events</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s game</item>
+    <item quantity="other">%2$s · %3$s games</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s recorded games · %2$s · %3$s players</string>
+  <string name="gameCatalogNumberedRound">Round %s</string>
+</resources>

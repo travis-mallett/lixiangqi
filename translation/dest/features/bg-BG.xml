@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Без реклами и проследяване</string>
   <string name="correspondenceWithConditionalPremoves">Кореспондентен шах с условни предварителни ходове</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Стандартен шах и %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Дълбок сървърен анализ със %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s игра на ден</item>

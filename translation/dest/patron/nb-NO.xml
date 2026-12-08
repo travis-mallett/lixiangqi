@@ -1,15 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="donate">Bidra</string>
   <string name="donateAsX">Bidra som %s</string>
-  <string name="lichessPatron">Lichess-patron</string>
+  <string name="lichessPatron">LiXiangQi-patron</string>
   <string name="patronSince" comment="string is a date">Patron siden %s</string>
   <string name="freeAccount">Gratis konto</string>
-  <string name="becomePatron">Bli Lichess-patron</string>
-  <string name="xBecamePatron">%s ble Lichess-patron</string>
+  <string name="becomePatron">Bli LiXiangQi-patron</string>
+  <string name="xBecamePatron">%s ble LiXiangQi-patron</string>
   <plurals name="xIsPatronForNbMonths">
-    <item quantity="one">%1$s er Lichess-patron i %2$s måned</item>
-    <item quantity="other">%1$s er Lichess-patron i %2$s måneder</item>
+    <item quantity="one">%1$s er LiXiangQi-patron i %2$s måned</item>
+    <item quantity="other">%1$s er LiXiangQi-patron i %2$s måneder</item>
   </plurals>
   <string name="newPatrons">Nye patroner</string>
   <string name="freeChess">Gratis sjakk for alle, for alltid!</string>
@@ -18,10 +18,10 @@
   <string name="youHaveLifetime">Du har patronkonto på livstid. Det er rett og slett storartet!</string>
   <string name="patronUntil">Du har patronkonto fram til %s.</string>
   <string name="ifNotRenewedThenAccountWillRevert">Uten fornyelse går kontoen din tilbake til en vanlig konto.</string>
-  <string name="weRelyOnSupport">Vi er avhengige av støtte fra folk som deg for å gjøre det mulig. Dersom du setter pris på å bruke Lichess, så vurder gjerne å støtte oss med et bidrag og bli patron!</string>
+  <string name="weRelyOnSupport">Vi er avhengige av støtte fra folk som deg for å gjøre det mulig. Dersom du setter pris på å bruke LiXiangQi, så vurder gjerne å støtte oss med et bidrag og bli patron!</string>
   <string name="lifetime">Livstid</string>
-  <string name="payLifetimeOnce">Betal %s én gang. Vær Lichess-patron for alltid!</string>
-  <string name="lifetimePatron">Lichess-patron på livstid</string>
+  <string name="payLifetimeOnce">Betal %s én gang. Vær LiXiangQi-patron for alltid!</string>
+  <string name="lifetimePatron">LiXiangQi-patron på livstid</string>
   <string name="monthly">Månedlig</string>
   <string name="recurringBilling">Periodisk fakturering. Patronvingene dine fornyes hver måned.</string>
   <string name="onetime">En gang</string>
@@ -31,20 +31,20 @@
   <string name="withCreditCard">Kredittkort</string>
   <string name="logInToDonate">Logg inn for å bidra med penger</string>
   <string name="weAreSmallTeam">Vi er et lite team, så din støtte er av stor betydning!</string>
-  <string name="celebratedPatrons">De velaktede patronene som gjør Lichess mulig</string>
+  <string name="celebratedPatrons">De velaktede patronene som gjør LiXiangQi mulig</string>
   <string name="whereMoneyGoes">Hva går pengene til?</string>
-  <string name="officialNonProfit">Er Lichess offisielt en ideell forening?</string>
+  <string name="officialNonProfit">Er LiXiangQi en ideell organisasjon?</string>
   <string name="changeMonthlySupport">Kan jeg endre/annullere det månedlige bidraget mitt?</string>
-  <string name="contactSupport">ta kontakt med Lichess-support</string>
+  <string name="contactSupport">ta kontakt med LiXiangQi-support</string>
   <string name="patronFeatures">Er noen funksjoner forbeholdt patroner?</string>
-  <string name="noPatronFeatures">Nei, Lichess er helt gratis, for alltid og for alle. Det er et løfte.
+  <string name="noPatronFeatures">Nei, LiXiangQi er helt gratis, for alltid og for alle. Det er et løfte.
 Patroner kan like fullt briske seg med et tøft, nytt profilikon.</string>
   <string name="featuresComparison">Se en detaljert sammenligning av funksjoner</string>
   <plurals name="patronForMonths">
-    <item quantity="one">Lichess-patron i én måned</item>
-    <item quantity="other">Lichess-patron i %s måneder</item>
+    <item quantity="one">LiXiangQi-patron i én måned</item>
+    <item quantity="other">LiXiangQi-patron i %s måneder</item>
   </plurals>
-  <string name="youSupportWith">Du støtter lichess.org med %s per måned.</string>
+  <string name="youSupportWith">Du støtter lixiangqi.com med %s per måned.</string>
   <string name="tyvm">Tusen takk for støtten. Du er sjef!</string>
   <string name="currentStatus">Gjeldende status</string>
   <string name="nextPayment">Neste betaling</string>
@@ -56,21 +56,45 @@ Patroner kan like fullt briske seg med et tøft, nytt profilikon.</string>
   <string name="changeMonthlyAmount">Endre månedlig sum (%s)</string>
   <string name="cancelSupport">Avbryt støtten din</string>
   <string name="xOrY">%1$s eller %2$s</string>
-  <string name="decideHowMuch">Bestemt hvor verdifull Lichess er for deg:</string>
+  <string name="decideHowMuch">Bestemt hvor verdifull LiXiangQi er for deg:</string>
   <string name="stopPayments">Slett kredittkortdetaljer og stopp faste innbetalinger:</string>
   <string name="stopPaymentsPayPal">Avslutt PayPal-abonnement og stans betalinger:</string>
-  <string name="noLongerSupport">Avbryt støtten til Lichess</string>
-  <string name="viewOthers">Vis andre Lichess-patroner</string>
+  <string name="noLongerSupport">Avbryt støtten til LiXiangQi</string>
+  <string name="viewOthers">Vis andre LiXiangQi-patroner</string>
   <string name="date">Dato</string>
   <string name="amount">Beløp</string>
   <string name="transactionCompleted">Transaksjonen er gjennomført og en kvittering har blitt sendt til din epostadresse.</string>
   <string name="permanentPatron">Du har nå permanent patronkonto.</string>
   <string name="checkOutProfile">Sjekk profilen din!</string>
-  <string name="nowLifetime">Du er nå Lichess-patron på livstid!</string>
-  <string name="nowOneMonth">Du er nå Lichess-patron i en måned!</string>
-  <string name="downgradeNextMonth">Om en måned blir du IKKE belastet på nytt, og Lichess-kontoen din blir tilbakestilt til gratis-nivået.</string>
+  <string name="nowLifetime">Du er nå LiXiangQi-patron på livstid!</string>
+  <string name="nowOneMonth">Du er nå LiXiangQi-patron i en måned!</string>
+  <string name="downgradeNextMonth">Om en måned blir du IKKE belastet på nytt, og LiXiangQi-kontoen din blir tilbakestilt til gratis-nivået.</string>
   <string name="changeCurrency">Endre valuta</string>
   <string name="paymentDetails">Betalingsdetaljer</string>
   <string name="updatePaymentMethod">Oppdater betalingsmåte</string>
   <string name="coverFees">Jeg legger til %s for å bidra til å dekke kostnadene ved å behandle denne transaksjonen</string>
+  <string name="changeSupport">Hvis betalingene dine går gjennom PayPal, kan du avslutte eller endre støtten i PayPal-kontoen din, eller kontakte oss via %1$s, så hjelper vi deg. Hvis du ikke brukte PayPal, går betalingene gjennom Stripe. Du kan avslutte bidraget eller endre beløpet på %2$s.</string>
+  <string name="patronPage">støttesiden</string>
+  <string name="communityProject">LiXiangQi er et fellesskapsprosjekt som bygges av frivillige. Vi mener at alle bør ha tilgang til en gratis Xiangqi-plattform i verdensklasse.</string>
+  <string name="paymentOptions">Velg et betalingsalternativ nedenfor. Tilgjengeligheten avhenger av enheten og valutaen din.</string>
+  <string name="fundingPriorities">Kostnadene og prioriteringene våre endres etter hvert som prosjektet vokser:</string>
+  <string name="alphaStage">Alfafase (nå)</string>
+  <string name="alphaServers">Serverkostnader.</string>
+  <string name="alphaTools">Utviklingsverktøy, for eksempel et Codex-abonnement. Alt utviklingsarbeid er frivillig; ingen utviklere får lønn i denne fasen.</string>
+  <string name="alphaAdministration">Registrering av domene, gebyrer for opprettelse av en ideell organisasjon og andre oppstartskostnader.</string>
+  <string name="betaStage">Betafase</string>
+  <string name="betaServers">Mer serverkapasitet etter hvert som fellesskapet vokser.</string>
+  <string name="betaTools">Videre finansiering av utviklingsverktøy.</string>
+  <string name="betaOutreach">Markedsføring for å bygge en aktiv spillergruppe, blant annet ved å nå ut til det vietnamesiske fellesskapet.</string>
+  <string name="betaApps">Apputvikling og tilhørende kostnader, for eksempel medlemskap i Apple Developer Program.</string>
+  <string name="futureStage">Framtid</string>
+  <string name="futureServers">Kraftigere servere – vi håper å trenge dem fordi det betyr at mange spiller Xiangqi!</string>
+  <string name="futureChina">Arbeid for å publisere appen i Kina. Det kan kreve betydelige midler til et spesialistfirma.</string>
+  <string name="futureDeveloper">En fulltidsutvikler.</string>
+  <string name="nonProfitPlans">Ikke ennå. Vi planlegger å opprette en ideell organisasjon i framtiden.</string>
+  <string name="paymentsUnavailable">Bidrag er for øyeblikket ikke tilgjengelige i denne valutaen. Prøv en annen valuta eller kom tilbake senere.</string>
+  <string name="paymentPending">Abonnementet er godkjent. PayPal behandler fortsatt den første betalingen. Støttespillermerket vises når betalingen er fullført.</string>
+  <string name="giftLifetimeConfirmation">er nå LiXiangQi-støttespiller på livstid, takket være deg!</string>
+  <string name="giftMonthConfirmation">er LiXiangQi-støttespiller i én måned, takket være deg!</string>
+  <string name="paymentError">Kunne ikke bekrefte betalingen. Kontroller PayPal-aktiviteten din før du prøver igjen. Hvis betalingen ble gjennomført, oppdateres støttespillerstatusen automatisk.</string>
 </resources>

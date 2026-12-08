@@ -14,30 +14,30 @@ object Translator extends Translator:
 
   object frag extends TranslatorFrag:
     def literal(key: I18nKey, args: Seq[Matchable], lang: Lang): RawFrag =
-      translate(key, lang, I18nQuantity.Other /* grmbl */, args)
+      translate(key, lang, None, args)
 
     def plural(key: I18nKey, count: Count, args: Seq[Matchable], lang: Lang): RawFrag =
-      translate(key, lang, I18nQuantity(lang, count), args)
+      translate(key, lang, Some(count), args)
 
     private def translate(
         key: I18nKey,
         lang: Lang,
-        quantity: I18nQuantity,
+        count: Option[Count],
         args: Seq[Matchable]
     ): RawFrag =
       Registry
-        .translation(lang, key)
-        .flatMap: translation =>
+        .resolve(lang, key): (translation, locale) =>
           val htmlArgs = escapeArgs(args)
           try
             translation match
               case literal: Simple => Some(literal.format(htmlArgs))
               case literal: Escaped => Some(literal.format(htmlArgs))
-              case plurals: Plurals => plurals.format(quantity, htmlArgs)
+              case plurals: Plurals =>
+                plurals.format(count.fold(I18nQuantity.Other)(I18nQuantity(locale, _)), htmlArgs)
           catch
             case e: Exception =>
-              logger.warn(s"Failed to format html $lang/$key -> $translation (${args.toList})", e)
-              Some(RawFrag(key.value))
+              logger.warn(s"Failed to format html $locale/$key", e)
+              None
         .getOrElse(RawFrag(key.value))
 
     private def escapeArgs(args: Seq[Matchable]): Seq[RawFrag] = args.map:
@@ -49,29 +49,29 @@ object Translator extends Translator:
   object txt extends TranslatorTxt:
 
     def literal(key: I18nKey, args: Seq[Any], lang: Lang): String =
-      translate(key, lang, I18nQuantity.Other /* grmbl */, args)
+      translate(key, lang, None, args)
 
     def plural(key: I18nKey, count: Count, args: Seq[Any], lang: Lang): String =
-      translate(key, lang, I18nQuantity(lang, count), args)
+      translate(key, lang, Some(count), args)
 
     private def translate(
         key: I18nKey,
         lang: Lang,
-        quantity: I18nQuantity,
+        count: Option[Count],
         args: Seq[Any]
     ): String =
       Registry
-        .translation(lang, key)
-        .flatMap: translation =>
+        .resolve(lang, key): (translation, locale) =>
           try
             translation match
               case literal: Simple => Some(literal.formatTxt(args))
               case literal: Escaped => Some(literal.formatTxt(args))
-              case plurals: Plurals => plurals.formatTxt(quantity, args)
+              case plurals: Plurals =>
+                plurals.formatTxt(count.fold(I18nQuantity.Other)(I18nQuantity(locale, _)), args)
           catch
             case e: Exception =>
-              logger.warn(s"Failed to format txt $lang/$key -> $translation (${args.toList})", e)
-              Some(key.value)
+              logger.warn(s"Failed to format txt $locale/$key", e)
+              None
         .getOrElse(key.value)
 
   def duration(

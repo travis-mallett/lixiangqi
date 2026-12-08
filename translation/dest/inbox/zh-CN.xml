@@ -127,7 +127,6 @@
   <string name="pollEnded">投票已结束</string>
   <string name="viewVotes">查看投票</string>
   <string name="shareContact">分享联系人</string>
-  <string name="linkPreviews">生成链接预览</string>
   <string name="removePreview">移除链接预览</string>
   <string name="report">举报</string>
   <string name="groupLink">群组链接</string>
@@ -143,4 +142,13 @@
   <string name="playerNotAcceptingMessages">%s 不接受新消息。</string>
   <string name="originalUnavailable">原始消息不可用。</string>
   <string name="attachmentUnavailable">附件不可用。</string>
+  <string name="removeMessage">移除消息</string>
+  <string name="removeMessageHelp">要为聊天中的所有人移除所选消息吗？</string>
+  <string name="addEmoji">添加表情</string>
+  <string name="startFromPosition">从此局面开始</string>
+  <string name="drawOnBoard">在棋盘上绘图</string>
+  <string name="removeBoard">移除棋盘</string>
+  <string name="openBoardSource">打开原始内容</string>
+  <string name="loadingBoard">正在加载棋盘…</string>
+  <string name="invalidBoard">无法加载此象棋棋盘</string>
 </resources>

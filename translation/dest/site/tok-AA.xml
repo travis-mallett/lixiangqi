@@ -3,7 +3,7 @@
   <string name="gameSetup">pali pi ijo musi</string>
   <string name="challengeAFriend" comment="be mindful how 'friend' translates in gendered languages. look for a more neutral term if there's an issue, or base your translation on a different phrase like 'invite to a game'. keep it short and convey the button's meaning without offense.">o utala e jan pona</string>
   <string name="playAgainstComputer">o utala e ilo</string>
-  <string name="gameMode">nasin pi ijo musi </string>
+  <string name="gameMode">nasin pi ijo musi</string>
   <string name="createLobbyGame">o pali e ijo musi kepeken ma pi ijo musi open</string>
   <string name="toInviteSomeoneToPlayGiveThisUrl">sina wile kama e jan la o pana e linja ni</string>
   <string name="gameOver">musi li pini</string>
@@ -369,7 +369,6 @@
   </plurals>
   <string name="viewTournament">o lukin e musi pi musi mute</string>
   <string name="backToTournament">o tawa musi</string>
-  <string name="thematic">nasin suli</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">musi %s (anu mute pi ante suli) pi nanpa wawa</item>
     <item quantity="other">musi %s (anu mute pi ante suli) pi nanpa wawa</item>
@@ -567,7 +566,7 @@
   <string name="incorrectPassword">nimi awen li ike</string>
   <string name="invalidAuthenticationCode">nanpa awen ike</string>
   <string name="orSeparator">anu</string>
-  <string name="emailMeALink">o pana e lipu tawa mi </string>
+  <string name="emailMeALink">o pana e lipu tawa mi</string>
   <string name="currentPassword">nimi awen pi tenpo ni</string>
   <string name="newPassword">nimi pi tawa sin</string>
   <string name="newPasswordAgain">o toki sin e nimi tawa ain</string>

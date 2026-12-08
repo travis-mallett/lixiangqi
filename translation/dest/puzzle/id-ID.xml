@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="puzzles">Teka-teki</string>
   <string name="puzzleThemes">Tema teka-teki</string>
@@ -21,7 +21,7 @@
   <string name="clickToSolve">Klik untuk jawabannya</string>
   <string name="goodMove">Langkah bagus</string>
   <string name="bestMove">Langkah Baik!</string>
-  <string name="keepGoing">Lanjutkan…</string>
+  <string name="keepGoing">Lanjutkan.</string>
   <string name="puzzleSuccess">Berhasil!</string>
   <string name="puzzleComplete">Teka-teki terselesaikan!</string>
   <string name="notTheMove">Itu bukan langkahnya!</string>
@@ -76,4 +76,45 @@ Mainkan permainan cepat dan klasik untuk meningkatkan kesempatan Anda agar sebua
   <string name="noPuzzlesToShow">Tidak ada apa apa, silahkan mainkan taktik terlebih dahulu!</string>
   <string name="improvementAreasDescription">Latih ini untuk mengoptimisasi kemajuan anda!</string>
   <string name="strengthDescription">Performa anda baik di tema-tema ini</string>
+  <string name="evaluatingMove">Mengevaluasi langkah</string>
+  <string name="restart">Mulai ulang</string>
+  <string name="analyze">Analisis</string>
+  <string name="hint">Petunjuk</string>
+  <string name="mateExceedsAllowance">Masih menang, tetapi langkahnya terlalu banyak</string>
+  <string name="mateAllowanceDetail">Masih menang, tetapi langkahnya terlalu banyak: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Variasi ini berakhir remis</string>
+  <string name="lineLost">Variasi ini kalah</string>
+  <string name="restartPuzzle">Ulangi soal</string>
+  <string name="tryAnotherMove">Coba langkah lain</string>
+  <string name="advantageLost">Terlalu banyak keunggulan hilang</string>
+  <string name="tryAgain">Coba lagi</string>
+  <string name="thisIsTheBestMove">Ini langkah terbaik</string>
+  <string name="continuationAllowed">Bukan langkah paling efisien, tetapi masih dapat dilanjutkan.</string>
+  <string name="forcedMateLost">Paksa mat telah hilang</string>
+  <string name="moveAllowanceExceeded">Batas jumlah langkah tercapai</string>
+  <string name="alternativeEvaluationUnavailable">Langkah ini tidak dapat diverifikasi. Coba lagi atau pilih langkah lain. Hasil tidak dicatat.</string>
+  <string name="solutionBranchesUnavailable">Solusi utama sudah siap. Beberapa variasi alternatif gagal dimuat. Pilih Coba lagi untuk memuatnya.</string>
+  <string name="mateThemes">Tema mat</string>
+  <string name="upVote">Soal yang bagus!</string>
+  <string name="downVote">Soal yang buruk!</string>
+  <string name="yourPuzzleRatingWillNotChange">Peringkat soal Anda tidak akan berubah. Soal bukanlah kompetisi. Peringkat Anda membantu memilih soal yang paling sesuai dengan kemampuan.</string>
+  <string name="byOpenings">Berdasarkan pembukaan</string>
+  <string name="puzzlesByOpenings">Soal berdasarkan pembukaan</string>
+  <string name="openingsYouPlayedTheMost">Pembukaan yang paling sering Anda mainkan dalam permainan berperingkat</string>
+  <string name="useFindInPage">Gunakan fitur "Cari di halaman" pada menu peramban untuk menemukan pembukaan favorit!</string>
+  <string name="useCtrlF">Gunakan Ctrl+f untuk menemukan pembukaan favorit!</string>
+  <string name="findTheBestMoveForRed">Temukan langkah terbaik untuk merah.</string>
+  <string name="noQualifyingThemes">Tidak ada tema yang memenuhi syarat untuk perbandingan ini pada periode yang dipilih.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Soal diselesaikan dalam %s langkah.</item>
+    <item quantity="other">Soal diselesaikan dalam %s langkah.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Solusi acuan: %s langkah.</item>
+    <item quantity="other">Solusi acuan: %s langkah.</item>
+  </plurals>
+  <plurals name="puzzlesFoundInUserGames">
+    <item quantity="one">Satu soal ditemukan dalam permainan %2$s</item>
+    <item quantity="other">%1$s soal ditemukan dalam permainan %2$s</item>
+  </plurals>
 </resources>

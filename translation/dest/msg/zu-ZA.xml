@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="lichobileNewAppAvailable">Sekukhona uhlelo olusha lwe-LiXiangQi lwamaselula!</string>
+  <string name="lichobileNewAppDownload">Sicela ulande uhlelo olusha olusemthethweni lwe-LiXiangQi ku-%s.</string>
+</resources>

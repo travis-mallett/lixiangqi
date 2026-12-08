@@ -23,4 +23,85 @@
   <string name="welcome_viewProfile">Buka iphrofayela yakho</string>
   <string name="welcome_editProfile">Hlela iphrofayela yakho</string>
   <string name="welcome_closing">Jabulela umdlalo wakho olandelayo. Sizobonana ebhodini!</string>
+  <string name="mobileVerificationSubject">Ikhodi yakho yokuqinisekisa ye-LiXiangQi</string>
+  <string name="mobileVerificationBody">Faka le khodi ohlelweni lwe-LiXiangQi: %s
+
+Le khodi iphelelwa isikhathi ngemva kwemizuzu eyi-10. Ungayiniki muntu. Uma ungazange uyicele, ungayinaki le imeyili.</string>
+  <string name="emailConfirm_intro">Siyabonga ngokubhalisa ku-LiXiangQi!</string>
+  <string name="emailConfirm_justIgnore">Uma ungazange ubhalise ku-LiXiangQi, ungawuziba lo mlayezo ngaphandle kwenkinga. I-akhawunti engaqinisekisiwe nayo yonke imininingwane yekheli lakho le-imeyili izosuswa ohlelweni lwethu ngemva kwamahora angu-48.</string>
+  <string name="common_linkNotWorking">(Isixhumanisi asisebenzi? Zama ukusinamathisela kusiphequluli sakho!)</string>
+  <string name="emailAlreadyInUse_body">Siyaxolisa, akunakwenzeka ukubhalisa i-akhawunti entsha ngaleli kheli le-imeyili.
+  Uma usunayo i-akhawunti exhunywe kuleli kheli, ungazama ukungena ngalo noma usethe kabusha iphasiwedi yakho uma uyikhohliwe.</string>
+  <string name="alreadyConfirmed_body">I-akhawunti yakho entsha ye-LiXiangQi isiqinisekisiwe, ngakho ungangena uqale ukudlala khona manje.</string>
+  <string name="emailAlreadyInUse_subject">Asikwazanga ukuqinisekisa i-akhawunti yakho entsha ye-LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">I-akhawunti yakho isiqinisekisiwe futhi isilungele ukusetshenziswa</string>
+  <string name="titleConfirmed_body">Sawubona,
+
+Siyabonga ngokuqinisekisa isiqu sakho esithi %1$s ku-LiXiangQi.
+Manje sesiyabonakala ekhasini lephrofayela yakho: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Isiqu esithi %s siqinisekisiwe ku-LiXiangQi</string>
+  <string name="coachUnlocked_body">Sawubona,
+
+Siyajabula ukukwamukela njengomqeqeshi we-LiXiangQi.
+Iphrofayela yakho yomqeqeshi ikulindile ku-%1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Iphrofayela yomqeqeshi isivuliwe ku-LiXiangQi</string>
+  <string name="fishnetKey_body">Sawubona,
+
+Lo mlayezo uqukethe ukhiye wakho oyimfihlo we-fishnet. Sicela uwuvikele njengephasiwedi. Ungasebenzisa ukhiye ofanayo emishinini eminingana, ngisho nangesikhathi esisodwa, kodwa akufanele uwunike omunye umuntu.
+
+Siyabonga kakhulu ngosizo lwakho! Ngenxa yakho, abathandi be-xiangqi emhlabeni wonke bazokwazi ukuthola ukuhlaziywa kwemidlalo yabo okusheshayo nokunamandla.
+
+Nanku ukhiye wakho:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Ukhiye wakho oyimfihlo we-fishnet</string>
+  <string name="appealReply_body">Sawubona,
+
+Ithimba labaphathi liphendule isikhalazo sakho. Ukuze ubone impendulo chofoza lapha: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Impendulo yesikhalazo ku-LiXiangQi</string>
+  <string name="accountDeletion_body">Sawubona,
+
+Njengoba ucelile, i-akhawunti ye-LiXiangQi ethi “%1$s” izosuswa ezinsukwini eziyi-7 kusukela manje.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Ukususwa kwe-akhawunti ye-LiXiangQi</string>
+  <string name="newPatron_message">Siyabonga ngokusekela i-LiXiangQi!
+
+Siyabonga ngomnikelo wakho ku-LiXiangQi. Uxhaso lwakho lusetshenziswa ngqo ekugcineni isayithi lisebenza nasekwenzeni izici ezintsha.
+I-LiXiangQi ixhaswa ngokuphelele ngeminikelo yabasebenzisi abafana nawe, futhi silwazisa kakhulu usizo esilutholayo.
+Njengophawu oluncane lokubonga kwethu, i-akhawunti yakho isinamaphiko amahle omxhasi!</string>
+  <string name="stopPatron_message">Ukuphela kokubhalisela ubuxhasi be-LiXiangQi
+
+Siyabonga ngokuseseka enyangeni edlule.
+Siyazisa yonke iminikelo, ngoba siyiqembu elincane elithembele ngokuphelele kubanikeli abaphanayo abafana nawe!
+Uma usafuna ukusisekela ngezinye izindlela, ungabona izindlela ezingadingi mali lapha %1$s.
+Ukuze wenze umnikelo omusha, iya ku-%2$s.</string>
+  <string name="freePatron_message">Siyabonga ngokuba ilungu elibamba iqhaza emphakathini wethu!
+Njengophawu lokwazisa kwethu, uphiwe amaphiko omxhasi enyanga eyodwa.
+%s</string>
+  <string name="dailyCorrespondence_hello">Sawubona, siyabonga ngokudlala i-xiangqi yokubhalelana ku-LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Uthola le imeyili ngoba uvule izaziso ze-imeyili zemidlalo yokubhalelana. Ungazivala kuzilungiselelo zakho:</string>
+  <string name="dailyCorrespondence_subject">Isaziso sansuku zonke semidlalo yokubhalelana</string>
+  <string name="dailyCorrespondence_yourTurn">Sekuyithuba lakho emdlalweni wakho no-%s:</string>
+  <string name="dailyCorrespondence_remainingTime">Usalelwe isikhathi esingu-%1$s emdlalweni wakho no-%2$s:</string>
+  <string name="regards">Ozithobayo,
+
+Ithimba le-LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Uphe u-@%s amaphiko omxhasi wempilo yonke. Siyabonga kakhulu!</string>
+  <string name="giftPatronSenderMonth_message">Uphe u-@%s amaphiko omxhasi enyanga eyodwa. Siyabonga kakhulu!</string>
+  <string name="giftPatronRecipientLifetime_message">U-@%s ukuphe amaphiko omxhasi wempilo yonke!</string>
+  <string name="giftPatronRecipientMonth_message">U-@%s ukuphe amaphiko omxhasi enyanga eyodwa!</string>
+  <string name="emailConfirm_action">Vula i-akhawunti</string>
+  <string name="emailChange_action">Shintsha ikheli le-imeyili</string>
+  <string name="logIn_action">Ngena</string>
+  <string name="reopen_subject">Phinda uvule i-akhawunti yakho ye-LiXiangQi: %s</string>
+  <string name="passwordReset_action">Setha kabusha iphasiwedi</string>
 </resources>

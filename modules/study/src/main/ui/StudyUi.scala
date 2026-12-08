@@ -10,9 +10,9 @@ final class StudyUi(helpers: Helpers):
 
   def clone(s: Study)(using Context) =
     postForm(action := routes.Study.cloneApply(s.id))(
-      p("This will create a new private study with the same chapters."),
-      p("You will be the owner of that new study."),
-      p("The two studies can be updated separately."),
+      p(trans.web.studyThisWillCreateANewPrivateStudy.txt()),
+      p(trans.web.studyYouWillBeTheOwnerOfThat.txt()),
+      p(trans.web.studyTheTwoStudiesCanBeUpdatedSeparately.txt()),
       p("Deleting one study will ", strong("not"), " delete the other study."),
       p(
         submitButton(

@@ -5,6 +5,7 @@ import play.api.data.Form
 import play.api.mvc.Result
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.appeal.{ Appeal as AppealModel, AppealTopicApi }
 import lila.report.Suspect
 import lila.core.misc.AppealTopic
@@ -61,7 +62,11 @@ final class Appeal(env: Env, reportC: => report.Report, userC: => User) extends 
               for _ <- env.appeal.api.post(topic, text, muted = appeals.muted)
               yield Redirect(routes.Appeal.home).flashSuccess
           )
-        else fuccess(Redirect(routes.Appeal.home).flashFailure("You cannot post an appeal for this topic"))
+        else
+          fuccess(
+            Redirect(routes.Appeal.home)
+              .flashFailure(I18nKey.web.flashAppealYouCannotPostAnAppealFor.txt()(using ctx.translate))
+          )
     yield res
   }
 
@@ -93,7 +98,9 @@ final class Appeal(env: Env, reportC: => report.Report, userC: => User) extends 
           .flatMap:
             case Some(ongoing) if ongoing.mod.isnt(me) =>
               for mod <- env.user.lightUserApi.asyncFallback(ongoing.mod.userId)
-              yield Redirect(appeal.modShowUrl).flashFailure(s"Currently processed by ${mod.name}")
+              yield Redirect(appeal.modShowUrl).flashFailure(
+                I18nKey.web.flashAppealCurrentModerator.txt(mod.name)(using ctx.translate)
+              )
             case _ =>
               for _ <- env.report.api.inquiries.appeal(user, topic)
               yield Redirect(appeal.modShowUrl)
@@ -127,7 +134,10 @@ final class Appeal(env: Env, reportC: => report.Report, userC: => User) extends 
             _ <- env.mailer.automaticEmail.onAppealReply(suspect.user)
           yield
             if dismiss.orZero then Redirect(routes.Appeal.modQueue)
-            else Redirect(appeal.modShowUrl).flashSuccess("Reply sent")
+            else
+              Redirect(appeal.modShowUrl).flashSuccess(
+                I18nKey.web.flashAppealReplySent.txt()(using ctx.translate)
+              )
       )
   }
 

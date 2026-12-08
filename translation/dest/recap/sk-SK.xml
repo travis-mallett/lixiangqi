@@ -18,40 +18,13 @@
 		<item quantity="many">%s odohraných ťahov</item>
 		<item quantity="other">%s odohrané ťahy</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">To je %s posunutého dreva!</string>
-	<string name="movesStandardPiecesWeight">Štandardná figúrka váži okolo 40g</string>
 	<plurals name="nbMoves">
 		<item quantity="one">%s ťah</item>
 		<item quantity="few">%s ťahov</item>
 		<item quantity="many">%s ťahov</item>
 		<item quantity="other">%s ťahy</item>
 	</plurals>
-	<string name="chessFoes">Vaši najlepší šachoví súperi</string>
-	<plurals name="nbGrams">
-		<item quantity="one">%s gram</item>
-		<item quantity="few">%s gramy</item>
-		<item quantity="many">%s gramov</item>
-		<item quantity="other">%s gramov</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">%s kilogram</item>
-		<item quantity="few">%s kilogramy</item>
-		<item quantity="many">%s kilogramov</item>
-		<item quantity="other">%s kilogramov</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">Takto si začal %s svojich hier ako biely</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="one">Vaše najčastejšie hrané otvorenie za bieleho v %s partii</item>
-		<item quantity="few">Vaše najčastejšie hrané otvorenie za bieleho v %s partiách</item>
-		<item quantity="many">Vaše najčastejšie hrané otvorenie za bieleho v %s partiách</item>
-		<item quantity="other">Vaše najčastejšie hrané otvorenie za bieleho v %s partiách</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="one">Vaše najčastejšie hrané otvorenie za čierneho v %s partii</item>
-		<item quantity="few">Vaše najčastejšie hrané otvorenie za čierneho v %s partiách</item>
-		<item quantity="many">Vaše najčastejšie hrané otvorenie za čierneho v %s partiách</item>
-		<item quantity="other">Vaše najčastejšie hrané otvorenie za čierneho v %s partiách</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Ďakujeme za hlasovanie o %s úlohe.</item>
 		<item quantity="few">Ďakujeme za hlasovanie o %s úlohách.</item>
@@ -69,8 +42,6 @@
 	<string name="malwareNoAbuse">Nepoužívame vaše zariadenie proti vám</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">Ale ostane web stránky áno, preto si prosím %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">dávajte pozor</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s hier odohraných na Lichesse za %2$s</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s z nich boli Vaše.</string>
 	<string name="thanksTitle">Ďakujeme že hráte na Lichessi!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Sme radi, že ste tu. Želáme Vám pekný %s!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Tento rok boli %1$s stránky Lichess %2$s.</string>

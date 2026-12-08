@@ -29,10 +29,10 @@ final class TutorReportUi(helpers: Helpers, bits: TutorBits, perfUi: TutorPerfUi
               ):
                 button(tpe := "submit")(trans.site.delete)
             ),
-            if full.perfs.isEmpty then p("Not enough ranked games to examine!")
+            if full.perfs.isEmpty then p(trans.web.tutorNotEnoughRankedGamesToExamine.txt())
             else
               p(
-                "Each aspect of your playstyle is compared to other players of similar rating, called \"peers\".",
+                trans.web.tutorEachAspectOfYourPlaystyleIsCompared.txt(),
                 br,
                 "It should give you some idea about what your strengths are, and where you have room for improvement."
               )
@@ -88,17 +88,17 @@ final class TutorReportUi(helpers: Helpers, bits: TutorBits, perfUi: TutorPerfUi
       )
     )
 
-  private def tutorConcepts =
+  private def tutorConcepts(using Translate) =
     fieldset(cls := "tutor__concepts toggle-box toggle-box--toggle toggle-box--toggle-off")(
-      legend("Tutor concepts"),
+      legend(trans.web.tutorTutorConcepts.txt()),
       div(cls := "tutor-concepts")(
         tutorConcept(
           iconTag(Icon.Group),
           "Peers",
           frag(
-            strong("Players with a rating similar to yours, in a given time control."),
+            strong(trans.web.tutorPlayersWithARatingSimilarToYours.txt()),
             p(
-              "Each aspect of your playstyle is compared to that of your peers, giving you a concrete idea of how you perform in each area compared to players of similar strength."
+              trans.web.tutorEachAspectOfYourPlaystyleIsCompared2.txt()
             )
           )
         ),

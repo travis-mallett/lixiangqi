@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Negras</string>
+  <string name="xiangqiNotation">Notación de xiangqi</string>
+  <string name="notationTrainer">Entrenador de notación</string>
+  <string name="xiangqiNotationTraining">Práctica de notación de xiangqi</string>
+  <string name="averageScoreFromRedX">Puntuación media desde el lado rojo: %s</string>
+  <string name="averageScoreFromBlackX">Puntuación media desde el lado negro: %s</string>
+  <string name="averageScoreFromBothX">Puntuación media desde ambas perspectivas: %s</string>
+  <string name="notationIntroduction">La notación es el lenguaje utilizado para registrar, estudiar y comentar partidas de xiangqi.</string>
+  <string name="notationStructure">Una jugada anotada identifica la pieza, su columna o posición inicial, su dirección y su destino.</string>
+  <string name="moveFromNotationExplanation">«Mover según la notación» muestra una jugada legal; ejecútala en el tablero.</string>
+  <string name="writeNotationExplanation">«Escribir la notación» muestra una jugada legal; introduce la notación que la describe.</string>
+  <string name="youHaveThirtySeconds">Tienes 30 segundos para resolver tantos ejercicios de notación como puedas.</string>
+  <string name="goAsLongAsYouWant">Practica sin límite de tiempo.</string>
+  <string name="startTraining">Empezar a entrenar</string>
+  <string name="moveFromNotation">Mover según la notación</string>
+  <string name="writeNotation">Escribir la notación</string>
+  <string name="trainingMode">Modo de entrenamiento</string>
+  <string name="notationSystem">Sistema de notación</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">WXF china (炮二平五)</string>
+  <string name="playThisMove">Jugar esta jugada</string>
+  <string name="nameTheMove">¿Qué jugada se ha hecho?</string>
+  <string name="yourNotation">Tu notación</string>
+  <string name="checkAnswer">Comprobar</string>
+  <string name="boardPerspective">Perspectiva del tablero</string>
+  <string name="showBoardCoordinates">Mostrar coordenadas del tablero</string>
+  <string name="sideToMove">Bando al turno</string>
+  <string name="red">Rojas</string>
+  <string name="redSide">Bando rojo</string>
+  <string name="blackSide">Bando negro</string>
+  <string name="both">Ambos</string>
+  <string name="practiceTime">Tiempo de práctica</string>
+  <string name="notationBoard">Tablero de práctica de notación de xiangqi</string>
+</resources>

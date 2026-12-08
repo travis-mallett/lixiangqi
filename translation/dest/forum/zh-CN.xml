@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">版块</string>
+  <string name="introduction">选择版块浏览主题或发起讨论。</string>
+  <string name="newTopic">新建主题</string>
+  <string name="chooseSection">为您的主题选择版块</string>
+  <string name="viewTopics">查看主题</string>
+  <string name="latestDiscussion">最新讨论</string>
+  <string name="noDiscussions">暂无讨论</string>
+  <string name="firstTopic">在此版块发起第一个主题。</string>
+  <string name="teamBoards">您的团队版块</string>
+  <string name="moderatorBoards">管理员版块</string>
+  <string name="privateDiscussions">私人讨论</string>
+  <string name="moderatorBoardsDescription">博客讨论和诊断报告与社区版块分开存放。</string>
+  <string name="topic">主题</string>
+  <string name="blogDiscussions">社区博客讨论</string>
+  <string name="blogDiscussionsDescription">讨论社区博文。</string>
+  <string name="diagnostics">诊断</string>
+  <string name="diagnosticsDescription">您的诊断报告</string>
+  <string name="xiangqiDiscussion">象棋讨论</string>
+  <string name="xiangqiDiscussionDescription">交流象棋战略、新闻与赛事。</string>
+  <string name="gameAnalysis">对局分析</string>
+  <string name="gameAnalysisDescription">分享棋局，与棋友一起分析局面。</string>
+  <string name="feedback">LiXiangQi 反馈</string>
+  <string name="feedbackDescription">报告问题并为 LiXiangQi 提出改进建议。</string>
+  <string name="offTopic">闲聊</string>
+  <string name="offTopicDescription">与棋友聊聊象棋之外的话题。</string>
+  <string name="diagnosticPrivacy">只有您和 LiXiangQi 管理员可以看到此论坛。</string>
+</resources>

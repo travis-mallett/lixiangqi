@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="voiceCommands">Imiyalo yezwi</string>
+  <string name="watchTheVideoTutorial">Buka ividiyo yokufundisa</string>
+  <string name="instructions1">Sebenzisa inkinobho ethi %1$s ukuze uvule noma uvale ukubonwa kwezwi, ethi %2$s ukuze uvule leli windi losizo, nemenyu ethi %3$s ukuze ushintshe izilungiselelo zenkulumo.</string>
+  <string name="instructions2">Uma singaqiniseki sibonisa imicibisholo yeminyakazo eminingana. Yisho umbala noma inombolo yomcibisholo womnyakazo ukuze uwukhethe.</string>
+  <string name="instructions3">Uma umcibisholo ubonisa uphawu lwerada olujikelezayo, umnyakazo uzodlalwa uma isiyingi sesiphelele. Ngalesi sikhathi ungasho kuphela ukuthi %1$s ukuze udlale ngokushesha, %2$s ukuze ukhansele, noma usho umbala noma inombolo yomunye umcibisholo. Ungasilungisa noma usivale lesi sibali sikhathi kuzilungiselelo.</string>
+  <string name="instructions4">Vula okuthi %s endaweni enomsindo. Uma le nketho ivuliwe, bamba u-Shift lapho usho imiyalo.</string>
+  <string name="instructions5">Sebenzisa amagama amele izinhlamvu ukuze amakholomu ebhodi le-xiangqi abonakale kangcono lapho ukhuluma.</string>
+  <string name="instructions6">%s ichaza kabanzi izilungiselelo zokunyakazisa izinhlamvu ngezwi.</string>
+  <string name="thisBlogPost">Le ndatshana yebhulogi</string>
+  <string name="moveToE4OrSelectE4Piece">Yiya ku-e4 noma ukhethe uhlamvu oluku-e4</string>
+  <string name="selectOrCaptureABishop">Khetha noma udle umbhishobhi</string>
+  <string name="takeRookWithQueen">Yidla umbhoshongo ngendlovukazi</string>
+  <string name="castle">Nyakazisa inkosi nombhoshongo ndawonye (noma yiluphi uhlangothi)</string>
+  <string name="phoneticAlphabetIsBest">Kungcono ukusebenzisa amagama amele izinhlamvu</string>
+  <string name="cancelTimerOrDenyARequest">Khansela isibali sikhathi noma wenqabe isicelo</string>
+  <string name="playPreferredMoveOrConfirmSomething">Dlala umnyakazo owuthandayo noma uqinisekise okuthile</string>
+  <string name="sleep">Lala (uma igama lokuvusa livuliwe)</string>
+  <string name="turnOffVoiceRecognition">Vala ukubonwa kwezwi</string>
+  <string name="showPuzzleSolution">Bonisa isixazululo sephazili</string>
+</resources>

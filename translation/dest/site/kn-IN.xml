@@ -351,7 +351,6 @@
   <string name="viewTournament">ಪಂದ್ಯಾವಳಿ ನೋಡು</string>
   <string name="backToTournament">ಪಂದ್ಯಾವಳಿಗೆ ಹಿಂದಿರುಗು</string>
   <string name="noDrawBeforeSwissLimit">ಸ್ವಿಸ್ ಪಂದ್ಯಾವಳಿಯಲ್ಲಿ 30 ಚಲನೆಗಳನ್ನು ಆಡುವ ಮೊದಲು ನೀವು ಡ್ರಾ ಮಾಡಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
-  <string name="thematic">ವಿಶೇಷ ವಿಷಯಾಧಾರಿತ</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s ಧಾರಣೆ-ಸಹಿತ ಆಟ</item>
     <item quantity="other">≥ %s ಧಾರಣೆ-ಸಹಿತ ಆಟಗಳು</item>

@@ -1,169 +1,185 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="faqAbbreviation">Často kladené dotazy (FAQ)</string>
+  <string name="faqAbbreviation">FAQ</string>
   <string name="frequentlyAskedQuestions">Často kladené otázky</string>
-  <string name="whyIsLichessCalledLichess">Proč se Lichess nazývá Lichess?</string>
-  <string name="lichessCombinationLiveLightLibrePronounced">Lichess je kombinace slov live/light/libre a chess z angličtiny. Vyslovuje se %1$s.</string>
-  <string name="leechess">ličes</string>
-  <string name="hearItPronouncedBySpecialist">Poslechněte si, jak je vyslovováno profesionálem.</string>
-  <string name="whyLiveLightLibre">Živé, protože hry jsou hrány a sledovány v reálném čase 24/7; lehké a volné, protože Lichess má otevřený zdrojový kód a je nezatížené proprietárním nepořádkem, který zaplavuje ostatní weby.</string>
-  <string name="whyIsLilaCalledLila">Podobně, zdrojový kód pro Lichess, %1$s, znamená li[chess in sca]la, protože většina Lichess je napsaná v programovacím jazyce %2$s, což je intuitivní programovací jazyk.</string>
-  <string name="howCanIContributeToLichess">Jak mohu pomoci Lichess?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess funguje díky darům od patronů a díky úsilí týmu dobrovolníků.</string>
-  <string name="findMoreAndSeeHowHelp">Více informací o %1$s (včetně %2$s). Pokud chcete pomoci Lichess dobrovolnictvím vašeho času a dovedností, existuje mnoho %3$s.</string>
-  <string name="beingAPatron">patronství</string>
-  <string name="breakdownOfOurCosts">rozložení našich nákladů</string>
-  <string name="otherWaysToHelp">další způsoby jak pomoci</string>
-  <string name="areThereWebsitesBasedOnLichess">Existují nějaké webové stránky založené na Lichess?</string>
-  <string name="yesLichessInspiredOtherOpenSourceWebsites">Ano. Lichess vskutku inspiroval další otevřené stránky využívající náš %1$s, naše %2$s či naši %3$s.</string>
+  <string name="whyIsLichessCalledLichess">Jak vznikl název LiXiangQi?</string>
+  <string name="lichessCombinationLiveLightLibrePronounced">Název LiXiangQi vznikl spojením slov live, light a libre s názvem hry xiangqi. Vyslovuje se %1$s.</string>
+  <string name="leechess">„li-siang-čchi“</string>
+  <string name="hearItPronouncedBySpecialist">Poslechněte si výslovnost od odborníka.</string>
+  <string name="whyLiveLightLibre">Live znamená „živě“, protože partie můžete hrát i sledovat v reálném čase ve dne v noci. Light a libre znamenají „lehký“ a „svobodný“. LiXiangQi má otevřený zdrojový kód a nezatěžují ho zbytečné proprietární součásti, které znepříjemňují používání jiných webů.</string>
+  <string name="whyIsLilaCalledLila">Podobně lze vysvětlit i název zdrojového kódu LiXiangQi, %1$s. Je to zkratka pro li[xiangqi in sca]la, protože většina kódu LiXiangQi je napsána v intuitivním programovacím jazyce %2$s.</string>
+  <string name="howCanIContributeToLichess">Jak mohu LiXiangQi pomoci?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi funguje díky příspěvkům patronů a práci týmu dobrovolníků.</string>
+  <string name="findMoreAndSeeHowHelp">Zjistěte, %1$s, a prohlédněte si %2$s. Pokud chcete LiXiangQi věnovat svůj čas a využít své dovednosti, jsou tu i %3$s.</string>
+  <string name="beingAPatron">jak se stát patronem</string>
+  <string name="breakdownOfOurCosts">přehled našich nákladů</string>
+  <string name="otherWaysToHelp">další možnosti, jak pomoci</string>
+  <string name="areThereWebsitesBasedOnLichess">Existují weby založené na LiXiangQi?</string>
+  <string name="yesLichessInspiredOtherOpenSourceWebsites">Ano. LiXiangQi je založeno na otevřené technologii Lila a podporuje stejnou myšlenku opakovaného využití zdrojů. K dispozici jsou %1$s, %2$s a %3$s.</string>
   <string name="keyboardShortcuts">Jaké klávesové zkratky jsou k dispozici?</string>
-  <string name="keyboardShortcutsExplanation">Některé stránky na Lichess mají klávesové zkratky, které můžete zkusit použít. Zkuste použít klávesu \'?\' při studii, analýze, úlohách nebo při hře pro zobrazení listu dostupných klávesových zkratek.</string>
-  <string name="fairPlay">Fair Play</string>
-  <string name="whenAmIEligibleRatinRefund">Kdy mám nárok na automatické vrácení ratingu za zápasy s podvodníky?</string>
-  <string name="ratingRefundExplanation">Jednu minutu poté, co je hráč označen, vezmeme jejich posledních 40 hodnocených her za uplynulé 3 dny. Pokud jste proti němu v těchto hrách hráli, ztratili jste body (kvůli prohře nebo remíze) a vaše hodnocení nebylo prozatimní, budou vám body vráceny. Počet vrácených bodů je omezen v závislosti na vašem dosavadním nejlepším hodnocení a rovněž vývoji vašeho hodnocení po dané hře.
- (Například pokud se vaše hodnocení po těchto hrách mezitím výrazně zvyšovalo, je možné, že nedostanete nazpátek žádné body, a nebo jen jejich část.) Maximálně vám můžeme vrátit 150 bodů.</string>
-  <string name="preventLeavingGameWithoutResigning">Co děláte s hráči, kteří opouštějí rozehrané hry, aniž by se vzdali?</string>
-  <string name="leavingGameWithoutResigningExplanation">Hráčům, kteří často přerušují nebo ukončují hry, bude dočasně zakázáno hrát. Tato informace není veřejně uvedena na jejich profilu. Pokud v tomto chování pokračují, délka zákazu se prodlužuje a nakonec jim může být úplně uzavřen účet.</string>
+  <string name="keyboardShortcutsExplanation">Na některých stránkách LiXiangQi můžete používat klávesové zkratky. Ve studii, při analýze, při řešení úlohy nebo během partie stiskněte klávesu „?“ a zobrazí se seznam dostupných zkratek.</string>
+  <string name="fairPlay">Fair play</string>
+  <string name="whenAmIEligibleRatinRefund">Kdy se po postihu za porušení pravidel fair play automaticky vracejí body za xiangqi?</string>
+  <string name="ratingRefundExplanation">Minutu poté, co systém u hráče zaznamená porušení pravidel fair play, zkontroluje jeho posledních 40 partií z uplynulých 5 dní, které se započítávají do žebříčku. Soupeřům vrátí všechny body za xiangqi, o které v těchto partiích skutečně přišli. Pokud měl soupeř už před partií nejnižší možný počet bodů a žádné neztratil, není co vracet.</string>
+  <string name="preventLeavingGameWithoutResigning">Co děláte s hráči, kteří opouštějí rozehrané partie, aniž by se vzdali?</string>
+  <string name="leavingGameWithoutResigningExplanation">Pokud soupeř často ruší nebo opouští partie, dostane dočasný zákaz hraní. Ostatní hráči to na jeho profilu neuvidí. Při opakovaném porušování pravidel se zákaz prodlužuje a nakonec může dojít i k uzavření účtu.</string>
   <string name="howCanIBecomeModerator">Jak se mohu stát moderátorem?</string>
-  <string name="youCannotApply">Není možné žádat o funkci moderátora. Pokud uvidíme někoho, o němž si myslíme, že by byl dobrým moderátorem, přímo jej kontaktujeme.</string>
-  <string name="isCorrespondenceDifferent">Je korespondenční hra jiná než normální šachy?</string>
-  <string name="pleaseReadFairPlayPage">Pro více informací si prosím přečtěte %s</string>
-  <string name="fairPlayPage">stránku fair play</string>
-  <string name="youCanUseOpeningBookNoEngine">Na Lichess je hlavní rozdílem v pravidlech pro korespondenční šachy to, že je povoleno použít knihu zahájení. Použití počítačových programů pro rady je stále zakázáno a bude mít za následek označení hry za hru s pomocí. Přestože ICCF povoluje použití počítačových programů v korespondenčním šachu, Lichess ne.</string>
-  <string name="gameplay">Hraní hry</string>
-  <string name="howBulletBlitzEtcDecided">Podle čeho se rozhoduje, zda časomíra spadá pod bullet, blitz apod.?</string>
-  <string name="basedOnGameDuration">Časové kontroly Lichess jsou založeny na odhadu doby trvání partie = %1$s
-Například odhadovaná délka partie 5+3 je 5 × 60 + 40 × 3 = 420 sekund.</string>
-  <string name="durationFormula">(počáteční čas) + 40 × (přídavek)</string>
-  <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
-  <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Jaké varianty mohu hrát na Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess podporuje standardní šachy a %1$s.</string>
-  <string name="eightVariants">8 variant šachu</string>
-  <string name="whatIsACPL">Co je to průměrná pěšcová ztráta (angl. \"average centipawn loss\")?</string>
-  <string name="acplExplanation">V šachu se jako jednotka síly jednotlivých tahů ve srovnání s nejlepšími možnými tahy doporučenými počítačem používá tzv. centipawn (z angličtiny). Jeden centipawn je ekvivalentní jedné setině hodnoty pěšáka. To znamená, že 100 centipawnů odpovídá jednomu pěšákovi.
+  <string name="youCannotApply">O funkci moderátora se nelze ucházet. Když usoudíme, že by někdo mohl být dobrým moderátorem, sami ho oslovíme.</string>
+  <string name="isCorrespondenceDifferent">Čím se korespondenční xiangqi liší od běžné hry?</string>
+  <string name="pleaseReadFairPlayPage">Více se dozvíte na %s.</string>
+  <string name="fairPlayPage">stránce o pravidlech fair play</string>
+  <string name="youCanUseOpeningBookNoEngine">Hlavní rozdíl v pravidlech korespondenčního xiangqi na LiXiangQi spočívá v tom, že smíte používat databázi zahájení. Pomoc analytického programu je i nadále zakázána. Pokud ji využijete, váš účet bude označen za použití počítačové nápovědy.</string>
+  <string name="gameplay">Průběh hry</string>
+  <string name="howBulletBlitzEtcDecided">Podle čeho se určuje, zda partie patří do kategorie bullet, blitz nebo jiné?</string>
+  <string name="basedOnGameDuration">Na LiXiangQi se tempo hry určuje podle odhadované délky partie. Ta se vypočítá podle vzorce %1$s.
+Například u partie s tempem 5+3 je odhadovaná délka 5 × 60 + 40 × 3 = 420 sekund.</string>
+  <string name="durationFormula">(počáteční čas v sekundách) + 40 × (přídavek za tah v sekundách)</string>
+  <string name="inferiorThanXsEqualYtimeControl">≤ %1$s s = %2$s</string>
+  <string name="superiorThanXsEqualYtimeControl">≥ %1$s s = %2$s</string>
+  <string name="whatIsACPL">Co je průměrná ztráta v setinách pěšce (ACPL)?</string>
+  <string name="acplExplanation">Analytické programy pro xiangqi vyjadřují velikost výhody v setinách pěšce. Jedna taková jednotka odpovídá 1/100 hodnoty pěšce, takže 100 jednotek má hodnotu jednoho pěšce. V pravidlech hry tato čísla žádnou roli nehrají, ale hráčům i programům pomáhají hodnotit pozice.
 
-Nejlepší tah doporučený počítačem ztrácí 0 centipawnů (z definice). Slabší tah povede na zhoršení pozice, a právě toto zhoršení pozice se měří v centipawnech.
+Pokud zahrajete tah, který počítač vyhodnotil jako nejlepší, je ztráta nulová. Slabší tah pozici zhorší a toto zhoršení se měří v setinách pěšce.
 
-Tato hodnota se používá pro ověření kvality hry. Čím nižší má hráč pěšcovou ztrátu, tím silnější tahy hraje.
+Průměrná ztráta pomáhá posoudit kvalitu hry. Čím méně setin pěšce v průměru na jeden tah ztrácíte, tím lépe hrajete.
 
-Počítačová analýza na Lichessu využívá program Stockfish. Hráčovy tahy jsou tedy porovnávány vůči tahům, které by zahrál Stockfish.</string>
-  <string name="insufficientMaterial">Prohrávání na čas, remízování a nedostatečný materiál</string>
-  <string name="lichessFollowFIDErules">Když hráči dojde čas, obvykle to znamená, že partii prohraje. Platí zde ovšem jedna výjimka, a to v případě, že je na šachovnici taková pozice, že by mu nebylo možné dát mat žádnou legální kombinací tahů. V takovém případě se bude jednat o remízu (viz %1$s).
+Počítačovou analýzu na LiXiangQi zajišťuje program Pikafish.</string>
+  <string name="insufficientMaterial">Prohra na čas, remíza a nedostatek materiálu</string>
+  <string name="lichessFollowFIDErules">Když hráči dojde čas, zpravidla prohrává. Pokud však soupeř nemůže dát jeho generálovi mat žádnou posloupností povolených tahů, partie končí remízou (%1$s).
 
-Ve vzácných případech je obtížné to rozpoznat automaticky (např. u tzv. \"fortressů\", česky \"pevností\"). Pokud si nejsme jistí, vždy upřednostňujeme výhru hráče, který na čas neprohrál.
+Ve výjimečných případech, například u vynucených variant nebo pevností, může být obtížné rozhodnout automaticky. V pochybnostech rozhodujeme vždy ve prospěch hráče, kterému čas nevypršel.
 
-Mimochodem, mějte na paměti, že může být možné dát mat i jediným jezdcem nebo střelcem, pokud druhá strana má figuru, která by mohla králi zatarasit únikovou cestu.</string>
-  <string name="fideHandbook">Příručka FIDE</string>
-  <string name="fideHandbookX">FIDE příručka %s</string>
-  <string name="discoveringEnPassant">Proč může pěšák sebrat pěšáka, který už je za ním? (En passant aneb braní mimochodem)</string>
-  <string name="explainingEnPassant">Tento tah je však platný a podle pravidel, a nazává se \"en passant\", neboli braní mimochodem. Můžete si přečíst tento článek na Wikipedii: %1$s.
+V xiangqi bývá posouzení materiálu a pevností záludné, zejména pokud jsou ve hře děla, rádci, sloni nebo zablokovaní generálové.</string>
+  <string name="fideHandbook">pravidla WXF</string>
+  <string name="fideHandbookX">pravidla WXF, %s</string>
+  <string name="discoveringEnPassant">Proč nesmějí generálové stát přímo proti sobě?</string>
+  <string name="explainingEnPassant">V xiangqi se tomu říká pravidlo létajícího generála. Článek na Wikipedii nabízí %1$s.
 
-Braní mimochodem je také popsáno v článku 3.7 (d) %2$s:
-\"Pěšec ohrožující pole, které přešel soupeřův pěšec, jenž ze základního pole postoupil jedním tahem o dvě pole, může tohoto soupeřova pěšce brát, jako by tento pěšec postoupil pouze o jedno pole. Toto braní lze provést pouze jako bezprostřední odpověď a nazývá se „braní mimochodem“.\"
-Pro procvičení můžete použít %3$s.</string>
-  <string name="goodIntroduction">dobré zahájení</string>
-  <string name="lichessTraining">tuto interaktivní lekci</string>
-  <string name="watchIMRosenCheckmate">Sledujte video mezinárodního mistra Erica Rosena: šach mat zbraním mimochodem %s.</string>
+Podrobnosti uvádějí %2$s. Generálové nesmějí stát proti sobě v témže sloupci, pokud mezi nimi není žádná jiná figura.
+
+Základní pravidla a typické postupy v xiangqi si můžete procvičit v sekci %3$s.</string>
+  <string name="goodIntroduction">dobrý úvod do tohoto pravidla</string>
+  <string name="lichessTraining">Trénink na LiXiangQi</string>
+  <string name="watchIMRosenCheckmate">Zjistěte, jak toto pravidlo ovlivňuje přímé útoky na %s.</string>
   <string name="threefoldRepetition">Trojí opakování pozice</string>
-  <string name="threefoldRepetitionExplanation">Pokud se jakákoliv pozice zopakuje třikrát, hráči mohou vynutit remízu podle pravidla %1$s. Lichess se řídí příslušným článek 9.2 pravidel FIDE, viz %2$s.</string>
+  <string name="threefoldRepetitionExplanation">V xiangqi nemusí %1$s znamenat automatickou remízu. Mohou se uplatnit pravidla o věčném šachu a věčném pronásledování. LiXiangQi v těchto případech vychází z oficiálních pravidel Světové federace xiangqi (viz %2$s).</string>
   <string name="threefoldRepetitionLowerCase">trojí opakování pozice</string>
-  <string name="notRepeatedMoves">Neopakovali jsme tahy, i tak ale hra skončila remízou pro opakování tahů? Proč?</string>
-  <string name="repeatedPositionsThatMatters">Trojnásobné opakování pozice se týká %1$s, nikoliv tahů. Pozice se nemusí opakovat ihned po sobě.</string>
+  <string name="notRepeatedMoves">Neopakovali jsme tahy. Proč přesto partie skončila remízou kvůli opakování pozice?</string>
+  <string name="repeatedPositionsThatMatters">Při trojím opakování rozhoduje, zda se opakují %1$s, nikoli tahy. Stejná pozice se nemusí objevit třikrát bezprostředně po sobě.</string>
   <string name="positions">pozice</string>
-  <string name="weRepeatedthreeTimesPosButNoDraw">Třikrát jsme zopakovali stejnou pozici. Proč hra neskončila remízou?</string>
-  <string name="threeFoldHasToBeClaimed">Trojí opakování pozice musí potvrdit jeden z hráčů, a to stisknutím tlačítka, které se v případě trojího opakování pozice objeví, či nabídnutím remízy před posledním ze tří opakování, přičemž i v případě, že soupeř remízu odmítne, partie skončí remízou. Lze také %1$s Lichess tak, aby za vás automaticky potvrzoval trojí opakování pozice. Pokud se poté jakákoliv pozice zopakuje pětkrát během partie, hra také ihned skončí remízou.</string>
-  <string name="configure">nakonfigurovat</string>
+  <string name="weRepeatedthreeTimesPosButNoDraw">Stejná pozice se objevila třikrát. Proč partie neskončila remízou?</string>
+  <string name="threeFoldHasToBeClaimed">Záleží na tom, zda se opakovaly šachy, pronásledování nebo neutrální tahy. LiXiangQi můžete také %1$s tak, aby za vás při opakování pozice automaticky uplatnil nárok na remízu, pokud to pravidla dovolují.</string>
+  <string name="configure">nastavit</string>
   <string name="accounts">Účty</string>
-  <string name="titlesAvailableOnLichess">Jaké tituly jsou na Lichess?</string>
-  <string name="lichessRecognizeAllOTBtitles">Lichess uznává všechny tituly FIDE pro hru naživo (nikoliv online), a také %1$s. Zde je seznam všech titulů FIDE:</string>
-  <string name="showYourTitle">Jestliže máte šachový titul, který Lichess uznává, můžete vyplněním %1$s získat odznak titulovaného hráče, resp. Váš titul bude zobrazen před Vaším uživatelským jménem. 
-Jako ověřený titulovaný hráč se můžete účastnit tzv. Titled Arena turnaje na Lichess.
+  <string name="titlesAvailableOnLichess">Jaké tituly jsou na LiXiangQi k dispozici?</string>
+  <string name="lichessRecognizeAllOTBtitles">LiXiangQi uznává tituly v xiangqi získané při hře naživo u desky a také %1$s. Zde je přehled běžných titulů v xiangqi.</string>
+  <string name="showYourTitle">Pokud jste získali titul při hře naživo u desky, můžete požádat o jeho zobrazení na svém účtu. Vyplňte %1$s a přiložte čitelnou fotografii dokladu totožnosti či průkazu a vlastní fotografii, na níž tento doklad či průkaz držíte v ruce.
 
-Nakonec existuje ještě čestný titul %2$s.</string>
-  <string name="asWellAsManyNMtitles">mnoho titulů jednotlivých národních federací</string>
-  <string name="verificationForm">ověřovacího formuláře</string>
-  <string name="canIbecomeLM">Mohu získat titul mistra Lichess (LM)?</string>
+Po ověření titulu na LiXiangQi se můžete účastnit akcí pro hráče s titulem.
+
+Existuje také čestný titul %2$s.</string>
+  <string name="asWellAsManyNMtitles">řadu titulů národních mistrů</string>
+  <string name="verificationForm">ověřovací formulář</string>
+  <string name="canIbecomeLM">Mohu získat titul mistra LiXiangQi (LM)?</string>
   <string name="noUpperCaseDot">Ne.</string>
-  <string name="lMtitleComesToYouDoNotRequestIt">Tento čestný titul je neoficiální a existuje pouze na Lichess.
-Udělujeme jej pouze zřídka, a to hráčům, kteří se významně zasloužili o rozšiřování komunity Lichess. Titul Vám přidělíme my, požádat o něj nelze, ale můžete jej i odmítnout.</string>
-  <string name="whatUsernameCanIchoose">Jaké si mám zvolit uživatelské jméno?</string>
-  <string name="usernamesNotOffensive">Obecně platí, že uživatelská jména by neměla být: urážlivá, uživatel by se vydávat za někoho jiného, a neměla by sloužit jako reklama. Více si o tom můžete přečíst %1$s.</string>
-  <string name="guidelines">pokyny</string>
+  <string name="lMtitleComesToYouDoNotRequestIt">Tento neoficiální čestný titul existuje pouze na LiXiangQi.
+
+Udělujeme ho jen výjimečně a podle vlastního uvážení mimořádně významným hráčům, kteří jsou ostatním členům komunity LiXiangQi příkladem. O titul LM se neusiluje, titul LM si vás najde sám. Pokud vám ho budeme chtít nabídnout, napíšeme vám a vy se rozhodnete, zda ho přijmete, nebo odmítnete.
+
+O titul LM nežádejte.</string>
+  <string name="whatUsernameCanIchoose">Jaké uživatelské jméno si mohu zvolit?</string>
+  <string name="usernamesNotOffensive">Uživatelské jméno by nemělo být urážlivé ani sloužit k reklamě. Nesmíte se jím ani vydávat za někoho jiného. Podrobnosti najdete v našich %1$s.</string>
+  <string name="guidelines">pokynech</string>
   <string name="canIChangeMyUsername">Mohu si změnit své uživatelské jméno?</string>
-  <string name="usernamesCannotBeChanged">Ne, uživatelská jména nelze měnit, a to z technických a praktických důvodů. Uživatelská jména jsou uložena na příliš mnoha místech: databázích, lozích a pamětech lidí. Velikost písmen lze upravit, ale pouze jednou.</string>
+  <string name="usernamesCannotBeChanged">Ne. Z technických i praktických důvodů uživatelské jméno změnit nelze. Je uložené na příliš mnoha místech — v databázích, exportovaných souborech, protokolech i v paměti ostatních lidí. Jednou ale můžete změnit velikost písmen ve svém jméně.</string>
   <string name="uniqueTrophies">Unikátní trofeje</string>
-  <string name="ownerUniqueTrophies">Tato trofej je jedinečná, a nikdo jiný než %1$s ji nikdy mít nebude.</string>
-  <string name="aHourlyBulletTournament">hodinový bullet turnaj</string>
-  <string name="goldenZeeExplanation">ZugAddict vysílal živý přenos poslední 2 hodiny, přičemž se snažil porazit AI level 8 v partii 1+0, ale neúspěšně. Thibault ho vyzval, že pokud AI porazí v průběhu jeho živého přenosu, dostane unikátní trofej. O hodinu později Stockfishe porazil, a trofej obdržel.</string>
-  <string name="lichessRatings">Ratingy</string>
-  <string name="whichRatingSystemUsedByLichess">Jaký systém hodnocení Lichess využívá?</string>
-  <string name="ratingSystemUsedByLichess">Ratingy se počítají pomocí metody Glicko-2 vyvinuté Markem Glickmanem. Jedná se o velmi populární metodu, a je využívána značným množstvím šachových organizací (není mezi nimi FIDE, jež stále využívá již zastaralou metodu Elo). 
+  <string name="ownerUniqueTrophies">Tato trofej je v historii LiXiangQi jedinečná. Nikdo jiný než %1$s ji nikdy nezíská.</string>
+  <string name="aHourlyBulletTournament">turnaj v bulletu pořádaný každou hodinu</string>
+  <string name="goldenZeeExplanation">ZugAddict se během živého vysílání dvě hodiny marně snažil porazit počítač na 8. úrovni v partii s tempem 1+0. Thibault mu slíbil jedinečnou trofej, pokud se mu to podaří v přímém přenosu. O hodinu později ZugAddict vyhrál a Thibault svůj slib splnil.</string>
+  <string name="lichessRatings">Ratingy na LiXiangQi</string>
+  <string name="whichRatingSystemUsedByLichess">Jaký ratingový systém LiXiangQi používá?</string>
+  <string name="ratingSystemUsedByLichess">Ratingy počítáme pomocí systému Glicko-2, který vyvinul Mark Glickman. Tuto oblíbenou metodu používá řada organizací, které se věnují deskovým hrám.
 
-Systém Glicko používá při výpočtu vašeho ratingu tzv. „intervaly spolehlivosti“. Když se zaregistrujete, vaše hodnocení je rovno 1500 bodů s intervalem spolehlivosti 1000 bodů.
+Při výpočtu a vyjádření ratingu pracuje Glicko s intervaly spolehlivosti. Když na webu začínáte, máte rating 1500 ± 1000. Číslo 1500 je odhad vašeho ratingu a údaj ±1000 vymezuje interval spolehlivosti.
 
-To znamená, že systém si je na 95 % jistý, že váš rating je někde mezi 500 a 2500. To je opravdu obrovské rozpětí, a tak je normální, že při prvních pár partiích rating hráče najednou poskočí o mnoho bodů, často i několik stovek. Po pár partiích proti hráčům s neprovizorním (bez otazníku) ratingem se interval spolehlivosti vašeho ratingu zúží, a počet bodů získaných/ztracený po každé partii se sníží.
+Zjednodušeně řečeno si je systém na 95 % jistý, že váš rating leží mezi 500 a 2500. To je velmi široké rozpětí. Zpočátku se proto váš rating může po jediné partii změnit i o několik set bodů. Po několika partiích se soupeři s ustáleným ratingem se interval spolehlivosti zúží a v každé další partii získáte nebo ztratíte méně bodů.
 
-Dále je také nutné poznamenat, že postupem času se interval spolehlivosti zvýší, což umožňuje získat/ztratit ratingové body rychleji tak, aby odpovídaly změnám Vašich šachových schopností.</string>
-  <string name="whatIsProvisionalRating">Proč mám otazník (?) vedle svého hodnocení (ratingu)?</string>
-  <string name="provisionalRatingExplanation">Otazník znamená, že váš rating je provizorní. Důvody mohou být:</string>
-  <string name="notPlayedEnoughRatedGamesAgainstX">Neodehráli jste dostatečné množství hodnocených partií proti %1$s v dané kategorii ratingu (blitz, rapid apod.)</string>
+Postupem času se interval spolehlivosti opět rozšiřuje. Rating tak může rychleji stoupat nebo klesat podle toho, jak se mezitím změnila vaše herní síla.</string>
+  <string name="whatIsProvisionalRating">Proč je vedle ratingu otazník (?)?</string>
+  <string name="provisionalRatingExplanation">Otazník znamená, že je rating předběžný. Může to mít několik důvodů.</string>
+  <string name="notPlayedEnoughRatedGamesAgainstX">Hráč v této kategorii ještě nedohrál dost hodnocených partií proti %1$s.</string>
   <string name="similarOpponents">soupeřům podobné síly</string>
-  <string name="notPlayedRecently">Neodehráli jste dostatečné množství partií v nedávné minulosti. V závislosti na počtu partií, které jste dříve odehráli, může trvat přibližně rok, než se Vaše hodnocení opět stane provizorním.</string>
-  <string name="ratingDeviationMorethanOneHundredTen">Konkrétně to znamená, že odchylka Glicko-2 je větší než 110. Tato odchylka ukazuje, jak moc si je systém jistý ratingem daného hráče. Čím menší odchylka, tím stabilnější daný rating je.</string>
-  <string name="howDoLeaderoardsWork">Jak fungují žebříčky?</string>
-  <string name="inOrderToAppearsYouMust">Chcete-li se dostat na %1$s , musíte:</string>
+  <string name="notPlayedRecently">Hráč v poslední době neodehrál dost partií. V závislosti na počtu dříve odehraných partií může trvat přibližně rok nečinnosti, než se rating opět stane předběžným.</string>
+  <string name="ratingDeviationMorethanOneHundredTen">Konkrétně to znamená, že odchylka ratingu v systému Glicko-2 je větší než 110. Odchylka vyjadřuje, nakolik si je systém ratingem jistý. Čím je odchylka menší, tím je rating stabilnější.</string>
+  <string name="howDoLeaderoardsWork">Jak se určuje pořadí a jak fungují žebříčky?</string>
+  <string name="inOrderToAppearsYouMust">Abyste se dostali na %1$s, musíte splnit následující podmínky.</string>
   <string name="ratingLeaderboards">žebříček podle ratingu</string>
-  <string name="havePlayedMoreThanThirtyGamesInThatRating">odehrát alespoň 30 hodnocených partií v dané časové kontrole,</string>
-  <string name="havePlayedARatedGameAtLeastOneWeekAgo">odehráli jste hodnocenou hru během minulého týdne v dané časové kontrole,</string>
-  <string name="ratingDeviationLowerThanXinChessYinVariants">mít odchylku hodnocení nižší než %1$s v standardním šachu a nižší než %2$s ve variantách,</string>
-  <string name="beInTopTen">být v top 10 v dané časové kontrole.</string>
-  <string name="secondRequirementToStopOldPlayersTrustingLeaderboards">Druhý požadavek je, aby hráči, kteří již své účty nepoužívají, přestali plnit žebříčky.</string>
-  <string name="whyAreRatingHigher">Proč jsou ratingy vyšší ve srovnání s jinými stránkami a organizacemi, jako je FIDE, USCF či ICC?</string>
-  <string name="whyAreRatingHigherExplanation">Nejlepší je nemyslet na hodnocení jako absolutní čísla, nebo je porovnávat s jinými organizacemi. Různé organizace mají různé úrovně hráčů, různé systémy hodnocení (Elo, Glicko, Glicko-2 nebo upravenou verzi výše uvedených). Tyto faktory můžou drasticky ovlivnit tato absolutní čísla (hodnocení).
+  <string name="havePlayedMoreThanThirtyGamesInThatRating">Odehrát v dané kategorii alespoň 30 hodnocených partií.</string>
+  <string name="havePlayedARatedGameAtLeastOneWeekAgo">Odehrát v této kategorii alespoň jednu hodnocenou partii během posledního týdne.</string>
+  <string name="ratingDeviationLowerThanXinChessYinVariants">Mít odchylku ratingu nižší než %1$s ve standardním xiangqi a nižší než %2$s ve variantách.</string>
+  <string name="beInTopTen">Patřit mezi deset nejlepších v dané kategorii.</string>
+  <string name="secondRequirementToStopOldPlayersTrustingLeaderboards">Druhá podmínka zajišťuje, aby v žebříčcích nezůstávali hráči, kteří už své účty nepoužívají.</string>
+  <string name="whyAreRatingHigher">Proč jsou zde ratingy vyšší než na jiných webech a u jiných organizací zaměřených na xiangqi?</string>
+  <string name="whyAreRatingHigherExplanation">Rating nemá smysl chápat jako absolutní hodnotu ani ho přímo porovnávat s ratingy jiných organizací. Každá organizace má jinak silné hráče a může používat jiný ratingový systém — Elo, Glicko, Glicko-2 nebo některou z jejich upravených verzí. To může výsledná čísla výrazně ovlivnit.
 
-Je nejlepší myslet na hodnocení jako \"relativní\" údaje (na rozdíl od \"absolutních\"): V rámci skupiny hráčů, jejich relativní rozdíly v hodnocení Vám pomohou odhadnout kdo vyhraje/remízuje/prohraje a jak často. Říkat \"Mám X hodnocení\" nic neznamená, pokud neexistují další hráči, se kterými můžeme toto hodnocení porovnat.</string>
-  <string name="howToHideRatingWhilePlaying">Jak skrýt rating během hraní partie?</string>
-  <string name="enableZenMode">V %1$s si zapněte zen-mód, či stiskněte %2$s během partie.</string>
-  <string name="displayPreferences">předvolbách</string>
-  <string name="connexionLostCanIGetMyRatingBack">Kvůli pomalému připojení/ztrátě připojení jsem prohrál partii, mohu získat své ratingové body zpátky?</string>
-  <string name="weCannotDoThatEvenIfItIsServerSideButThatsRare">Bohužel nemůžeme vracet ratingové body za hry, které jste prohráli kvůli ztrátě připojení, bez ohledu na tom, zda byl problém na Vaší či naší straně. Tato druhá možnost je však velmi vzácná. Také si všimněte, že pokud se Lichess restartuje (plánovaně), automaticky přerušujeme všechny partie, aby nedošlo k nespravedlivé prohře na čas.</string>
-  <string name="howToThreeDots">Jak...</string>
-  <string name="enableDisableNotificationPopUps">Povolit nebo zakázat oznámení?</string>
+Rating má především srovnávací hodnotu. Rozdíl mezi ratingy hráčů ve stejné skupině pomáhá odhadnout, kdo a jak často vyhraje, remizuje nebo prohraje. Samotné tvrzení „mám rating X“ nic neříká, pokud nemáte s kým svůj rating porovnat.</string>
+  <string name="howToHideRatingWhilePlaying">Jak během partie skrýt ratingy?</string>
+  <string name="enableZenMode">V %1$s zapněte režim zen nebo během partie stiskněte %2$s.</string>
+  <string name="displayPreferences">nastavení zobrazení</string>
+  <string name="connexionLostCanIGetMyRatingBack">Prohrál jsem kvůli zpoždění nebo výpadku spojení. Mohu získat body do žebříčku zpět?</string>
+  <string name="weCannotDoThatEvenIfItIsServerSideButThatsRare">Za partie prohrané kvůli zpoždění nebo výpadku spojení bohužel body do žebříčku vrátit nemůžeme, ať už byl problém na vaší, nebo na naší straně. U nás se to stává velmi zřídka. Pokud vám ovšem vyprší čas kvůli restartu LiXiangQi, partii zrušíme, abyste neprohráli neprávem.</string>
+  <string name="howToThreeDots">Jak…</string>
+  <string name="enableDisableNotificationPopUps">Povolit nebo zakázat vyskakovací oznámení?</string>
   <string name="viewSiteInformationPopUp">Zobrazit vyskakovací okno s informacemi o webu</string>
-  <string name="lichessCanOptionnalySendPopUps">Lichess vám také může posílat oznámení, například když jste na tahu či po obdržení soukromé zprávy. 
-Klikněte na ikonu zámku vedle URL adresy ve Vašem prohlížeči, a poté vyberte zda zablokovat či povolit oznámení.</string>
+  <string name="lichessCanOptionnalySendPopUps">Pokud si to přejete, LiXiangQi vám může posílat vyskakovací oznámení, například když jste na tahu nebo vám přijde soukromá zpráva.
+
+V adresním řádku prohlížeče klikněte na ikonu zámku vedle adresy lixiangqi.com.
+
+Poté zvolte, zda chcete oznámení z LiXiangQi povolit, nebo blokovat.</string>
   <string name="enableAutoplayForSoundsQ">Povolit automatické přehrávání zvuků?</string>
-  <string name="enableAutoplayForSoundsA">Většina prohlížečů může v zájmu ochrany uživatelů zabránit přehrávání zvuku na čerstvě načtené stránce. Představte si, že by vás každá webová stránka mohla okamžitě bombardovat zvukovou reklamou.
+  <string name="enableAutoplayForSoundsA">Většina prohlížečů může kvůli ochraně uživatelů zablokovat přehrávání zvuku na právě načtené stránce. Představte si, že by na vás každý web mohl hned po otevření spustit zvukovou reklamu.
 
-Červená ikona ztlumení zvuku se zobrazí, když prohlížeč zabrání přehrávání zvuku na stránce lichess.org. Obvykle se toto omezení zruší, jakmile na něco kliknete. V některých mobilních prohlížečích se přetažení figurky dotykem nepočítá jako kliknutí. V takovém případě musíte na začátku každé hry klepnout na šachovnici, aby byl zvuk povolen.
+Když prohlížeč nedovolí webu LiXiangQi přehrát zvuk, objeví se červená ikona ztlumeného zvuku. Omezení obvykle zmizí, jakmile na stránce na něco kliknete. Některé mobilní prohlížeče ale nepovažují přetažení figury prstem za kliknutí. V takovém případě musíte na začátku každé partie klepnout na desku, aby se zvuk povolil.
 
-Zobrazujeme červenou ikonu, abychom vás upozornili, když k tomu dojde. Často můžete výslovně povolit, aby lichess.org přehrával zvuky. Zde jsou pokyny, jak to udělat v posledních verzích některých populárních prohlížečů.</string>
-  <string name="desktop">počítač</string>
-  <string name="enableAutoplayForSoundsFirefox">1. Jděte na lichess.org
-2. Stiskněte klávesu Ctrl-i v systému Linux/Windows nebo cmd-i v systému MacOS.
-3. Klikněte na kartu Oprávnění
-4. Povolit zvuk a video na lichess.org</string>
-  <string name="enableAutoplayForSoundsChrome">1. Jděte na lichess.org
-2. Klikněte na ikonu zámku v adresním řádku
-3. Klikněte na možnost Nastavení webu
-4. Povolit zvuk</string>
-  <string name="enableAutoplayForSoundsSafari">1. Jděte na lichess.org
-2. Klikněte na Safari na liště nabídek
-3. Klikněte na položku Nastavení pro lichess.org ...
-4. Povolit veškeré automatické přehrávání</string>
-  <string name="enableAutoplayForSoundsMicrosoftEdge">1. Klikněte na tři tečky v pravém horním rohu.
-2. Klikněte na možnost Nastavení
-3. Klikněte na položku Cookies a oprávnění webu
-4. Přejděte dolů a klikněte na možnost Automatické přehrávání médií
-5. Přidejte lichess.org do Povolit</string>
-  <string name="stopMyselfFromPlaying">Jak se donutit přestat hrát?</string>
-  <string name="mentalHealthCondition">samostatný mentální problém</string>
-  <string name="lichessUserstyles">Lichess uživatelské styly</string>
-  <string name="fewerLobbyPools">méně nabídek lobby</string>
-  <string name="adviceOnMitigatingAddiction">Pravidelně dostáváme zprávy od uživatelů, kteří nás žádají o pomoc, abychom jim zabránili v příliš velkém hraní.
+Na tuto situaci vás upozorní červená ikona. Často můžete webu LiXiangQi přehrávání zvuku výslovně povolit. Níže najdete postup pro novější verze několika oblíbených prohlížečů.</string>
+  <string name="desktop">na počítači</string>
+  <string name="enableAutoplayForSoundsFirefox">1. Přejděte na lixiangqi.com
+2. V Linuxu nebo Windows stiskněte Ctrl+i, v macOS ⌘+i
+3. Otevřete kartu Oprávnění
+4. Povolte na lixiangqi.com přehrávání zvuku a videa</string>
+  <string name="enableAutoplayForSoundsChrome">1. Přejděte na lixiangqi.com
+2. V adresním řádku klikněte na ikonu zámku
+3. Klikněte na Nastavení webu
+4. Povolte zvuk</string>
+  <string name="enableAutoplayForSoundsSafari">1. Přejděte na lixiangqi.com
+2. V řádku nabídek klikněte na Safari
+3. Vyberte Nastavení pro lixiangqi.com…
+4. Povolte automatické přehrávání veškerého obsahu</string>
+  <string name="enableAutoplayForSoundsMicrosoftEdge">1. Klikněte na tři tečky vpravo nahoře
+2. Klikněte na Nastavení
+3. Vyberte Soubory cookie a oprávnění webu
+4. Přejděte dolů a klikněte na Automatické přehrávání médií
+5. Přidejte lixiangqi.com do seznamu povolených webů</string>
+  <string name="stopMyselfFromPlaying">Jak omezit hraní?</string>
+  <string name="mentalHealthCondition">samostatnou duševní poruchu</string>
+  <string name="lichessUserstyles">uživatelské styly pro LiXiangQi</string>
+  <string name="fewerLobbyPools">menším výběrem herních temp v nabídce rychlého párování</string>
+  <string name="adviceOnMitigatingAddiction">Pravidelně se na nás obracejí uživatelé s prosbou, abychom jim pomohli omezit čas strávený hraním.
 
-Zatímco Lichess nezakazuje ani neblokuje hráče kromě porušení smluvních podmínek, doporučujeme použít externí nástroje k omezení přílišného hraní. Některé běžné návrhy pro blokátory webových stránek zahrnují %1$s, %2$sa %3$s. Pokud chcete nadále používat web, ale necítit pokušení, můžete se také zajímat o %4$s, zde je jeden s %5$s.
+LiXiangQi blokuje hráče jen za porušení podmínek používání. Pokud chcete hrát méně, doporučujeme využít externí nástroje. Mezi často doporučované nástroje na blokování webů patří %1$s, %2$s a %3$s. Pokud chcete web dál používat, ale nechcete se nechat zlákat k rychlým partiím, mohly by vás zajímat %4$s. Zde je jeden s %5$s.
 
-Někteří hráči se mohou cítit, že se jejich chování mění v závislost. WHO totiž klasifikuje poruchy hry jako %6$s, přičemž základní funkce jsou 1) narušenou kontrolou hraní, 2) zvýšení priority v oblasti her 3) eskalace her navzdory negativním důsledkům. Pokud si myslíte, že vaše hraní šachu je podle tohoto vzoru, povzbuzujeme vás, abyste o tom hovořili s přítelem nebo s rodinným příslušníkem a/nebo s profesionálem.</string>
+Někteří hráči mohou mít pocit, že jejich hraní přerůstá v závislost. Světová zdravotnická organizace (WHO) klasifikuje poruchu způsobenou hraním digitálních her jako %6$s. Mezi hlavní znaky patří 1) zhoršená kontrola nad hraním, 2) rostoucí přednost hraní před jinými činnostmi a 3) stále intenzivnější hraní navzdory negativním následkům. Pokud u sebe při hraní xiangqi tento vzorec pozorujete, doporučujeme vám promluvit si o tom s někým z přátel či rodiny nebo s odborníkem.</string>
+  <string name="willJanggiBeIncluded">Mohu si zahrát janggi?</string>
+  <string name="janggiNotPlanned">Janggi jsou korejské šachy s vlastními pravidly a odlišným vzhledem. Zahrát si je můžete na %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Více se dočtete v článku na blogu</string>
+  <string name="mostBrowsersPreventSoundAutoplay">Většina prohlížečů z důvodu ochrany uživatelů blokuje automatické přehrávání zvuku na nově navštívených stránkách.
+
+Ikona ztlumení zvuku se zobrazí, když prohlížeč zabrání webu LiXiangQi přehrát zvuk. Omezení obvykle zmizí po kliknutí.
+V některých mobilních prohlížečích se tažení figurky dotykem nepočítá jako kliknutí. V takovém případě musíte na začátku každé partie klepnout na desku, abyste zvuk povolili.
+
+Červená ikona ztlumení vás na tuto situaci upozorní. Ve většině prohlížečů můžete přehrávání zvuku na webu výslovně povolit. Zde najdete pokyny pro aktuální verze některých oblíbených prohlížečů:</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Přejděte na lixiangqi.com
+2. Klikněte na ikonu informací o webu v adresním řádku
+3. Klikněte na Nastavení webu
+4. Povolte zvuk</string>
 </resources>

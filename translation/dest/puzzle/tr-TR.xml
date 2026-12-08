@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="puzzles">Bulmacalar</string>
-  <string name="puzzleThemes">Bulmaca temaları
-</string>
+  <string name="puzzleThemes">Bulmaca temaları</string>
   <string name="recommended">Önerilen</string>
   <string name="phases">Oyun aşamaları</string>
   <string name="motifs">Motifler</string>
@@ -17,7 +16,7 @@
   <string name="upVote">Bulmacayı beğen</string>
   <string name="downVote">Bulmacayı beğenme</string>
   <string name="yourPuzzleRatingWillNotChange">Bulmaca puanınız değişmeyecek. Bulmacaların bir yarış olmadığını unutmayın. Bu puan mevcut becerilerinize en uygun bulmacayı seçmeye yardımcı olur.</string>
-  <string name="findTheBestMoveForWhite">Beyaz için en iyi hamleyi bulunuz.</string>
+  <string name="findTheBestMoveForWhite">Kırmızı için en iyi hamleyi bulun.</string>
   <string name="findTheBestMoveForBlack">Siyah için en iyi hamleyi bulun.</string>
   <string name="toGetPersonalizedPuzzles">Kişiselleştirilmiş bulmacalar için:</string>
   <string name="puzzleId">Bulmaca %s</string>
@@ -76,7 +75,9 @@
   <string name="fromMyGames">Benim oyunlarımdan</string>
   <string name="lookupOfPlayer">Bir oyuncunun oyunlarından bulmaca ara</string>
   <string name="searchPuzzles">Bulmaca ara</string>
-  <string name="fromMyGamesNone">Veri tabanında sizin maçlarınızdan bir bulmaca bulamadık ama dert etmeyin, Lichess pabucunuzu dama atmadı. Size ait bulmacaların eklenme şansını artırmak için rapid ve klasik maçlar oynayın!</string>
+  <string name="fromMyGamesNone">Veritabanında oyunlarınızdan alınmış bir bulmaca yok ama LiXiangQi sizi yine de çok seviyor.
+
+Oyunlarınızdan bir bulmaca eklenmesi olasılığını artırmak için hızlı ve klasik oyunlar oynayın!</string>
   <plurals name="puzzlesFoundInUserGames">
     <item quantity="one">Bir bulmaca oyunlar arasında %2$s tarafından bulundu</item>
     <item quantity="other">%1$s bulmaca oyunlar arasında %2$s tarafından bulundu</item>
@@ -94,4 +95,32 @@
   <string name="noPuzzlesToShow">Gösterilecek bir şey yok. Önce biraz bulmaca çöz!</string>
   <string name="improvementAreasDescription">Gelişiminizi optimize etmek için bunlar üzerine çalışın!</string>
   <string name="strengthDescription">En iyi performansı bu temalarda gösteriyorsunuz</string>
+  <string name="evaluatingMove">Hamle değerlendiriliyor</string>
+  <string name="restart">Yeniden başlat</string>
+  <string name="analyze">Analiz et</string>
+  <string name="hint">İpucu</string>
+  <string name="mateExceedsAllowance">Hâlâ kazanıyorsunuz ama çok fazla hamle gerekiyor</string>
+  <string name="mateAllowanceDetail">Hâlâ kazanıyorsunuz ama çok fazla hamle gerekiyor: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Bu devam yolu berabere biter</string>
+  <string name="lineLost">Bu devam yolu kaybeder</string>
+  <string name="restartPuzzle">Bulmacayı yeniden başlat</string>
+  <string name="tryAnotherMove">Başka bir hamle deneyin</string>
+  <string name="advantageLost">Çok fazla avantaj kaybettiniz</string>
+  <string name="tryAgain">Tekrar dene</string>
+  <string name="thisIsTheBestMove">En iyi hamle bu</string>
+  <string name="continuationAllowed">En verimli hamle değil ama devam edebilirsiniz.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Bulmaca %s hamlede çözüldü.</item>
+    <item quantity="other">Bulmaca %s hamlede çözüldü.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Örnek çözüm: %s hamle.</item>
+    <item quantity="other">Örnek çözüm: %s hamle.</item>
+  </plurals>
+  <string name="forcedMateLost">Zorunlu mat kaçtı</string>
+  <string name="moveAllowanceExceeded">İzin verilen hamle sınırına ulaşıldı</string>
+  <string name="alternativeEvaluationUnavailable">Bu hamle doğrulanamadı. Tekrar deneyin veya başka bir hamle seçin. Sonuç kaydedilmedi.</string>
+  <string name="solutionBranchesUnavailable">Ana çözüm hazır. Bazı alternatif devam yolları yüklenemedi. Yüklemek için Tekrar dene’yi seçin.</string>
+  <string name="findTheBestMoveForRed">Kırmızı için en iyi hamleyi bulun.</string>
+  <string name="noQualifyingThemes">Seçilen dönemde bu karşılaştırmaya uygun tema yok.</string>
 </resources>

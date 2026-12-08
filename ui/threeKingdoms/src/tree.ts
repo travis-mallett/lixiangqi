@@ -8,6 +8,7 @@ export interface Node {
   action: string;
   actor: Color;
   comment: string;
+  glyphs?: number[];
   marks: readonly BoardMark[];
   state: State;
   collapsed?: boolean;
@@ -80,11 +81,12 @@ export class Tree {
       rules: 'threeKingdoms-v1',
       initial: this.initial,
       nodes: this.nodes.map(
-        ({ parent, action, actor, comment, marks, collapsed, forceVariation, evaluation }) => ({
+        ({ parent, action, actor, comment, glyphs, marks, collapsed, forceVariation, evaluation }) => ({
           parent,
           action,
           actor,
           comment,
+          glyphs,
           marks,
           collapsed,
           forceVariation,
@@ -135,6 +137,9 @@ export class Tree {
       )
         throw new Error('Invalid annotations');
       tree.nodes[i].comment = node.comment;
+      tree.nodes[i].glyphs = Array.isArray(node.glyphs)
+        ? node.glyphs.filter(g => Number.isInteger(g) && g > 0 && g <= 146)
+        : undefined;
       if (node.evaluation !== undefined) {
         if (!validEvaluation(node.evaluation)) throw new Error('Invalid evaluation');
         tree.nodes[i].evaluation = { shares: [...node.evaluation.shares], depth: node.evaluation.depth };

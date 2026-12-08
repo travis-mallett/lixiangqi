@@ -1,9 +1,11 @@
 // Filter artwork consistently across rectangular and graph renderers.
 body:not(.simple-board) cg-board::before,
 body:not(.simple-board) .graph-board__artwork {
-  filter: brightness(calc(var(---board-brightness, 100) / 100))
+  --board-adjustments: brightness(calc(var(---board-brightness, 100) / 100))
     contrast(calc(var(---board-contrast, 100) / 100)) saturate(calc(var(---board-saturation, 100) / 100))
     hue-rotate(calc(var(---board-hue, 0) * 3.6deg));
+
+  filter: var(--board-adjustments);
   opacity: calc(var(---board-opacity, 100) / 100);
 }
 

@@ -37,9 +37,6 @@
   <string name="durationFormula">(घड़ी प्रारंभिक समय) + 40 × (घड़ी की वृद्धि)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">लिचेस पर मैं कौन से संस्करण खेल सकता हूं?</string>
-  <string name="lichessSupportChessAnd">लिचेस मानक शतरंज और%1$s का समर्थन करता है।</string>
-  <string name="eightVariants">8 शतरंज वेरिएंट</string>
   <string name="whatIsACPL">औसत सेंटीपोन हानि (एसीपीएल) क्या है?</string>
   <string name="acplExplanation">सेंटपिपेन, शतरंज में इस्तेमाल की जाने वाली माप की इकाई है जो कि लाभ का प्रतिनिधित्व करती है। एक सेंटिपोन एक मोहरे के 1/100 वें हिस्से के बराबर है। इसलिए 100 सेंटीपोन्स = 1 मोहरा। ये मूल्य खेल में कोई औपचारिक भूमिका नहीं निभाते हैं, लेकिन खिलाड़ियों के लिए उपयोगी होते हैं, और पदों के मूल्यांकन के लिए कंप्यूटर शतरंज में आवश्यक हैं।
 

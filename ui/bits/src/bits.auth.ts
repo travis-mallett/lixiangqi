@@ -1,4 +1,5 @@
 import { debounce } from 'lib/async';
+import { escapeHtml } from 'lib/common';
 import { addPasswordVisibilityToggleListener, spinnerHtml, alert } from 'lib/view';
 import turnstile from 'lib/view/turnstile';
 import * as xhr from 'lib/xhr';
@@ -82,7 +83,9 @@ function signupStart() {
     if (res.ok) $exists.toggleClass('none', !body);
     else if (res.status === 400) {
       $exists.addClass('none');
-      $group.append(`<div class="error error-validation">${body.error || 'Invalid'}</div>`);
+      $group.append(
+        `<div class="error error-validation">${body.error || escapeHtml(i18n.site.invalidUsernameFallback)}</div>`,
+      );
     } else console.warn('Username check failed', res);
   }, 300);
 
@@ -101,7 +104,7 @@ function signupStart() {
   $form.on('submit', () => {
     const responseEl = $form.find('[name="cf-turnstile-response"]');
     if (!responseEl.length || responseEl.val())
-      $form.find('button.submit').prop('disabled', true).addClass('button-empty').html(spinnerHtml);
+      $form.find('button.submit').prop('disabled', true).addClass('button-empty').html(spinnerHtml());
     else return false;
   });
 

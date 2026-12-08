@@ -15,25 +15,10 @@
 	<plurals name="nbMovesPlayed">
 		<item quantity="other">%s 말 이동 횟수</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">%s만큼의 나무를 옮기셨네요!</string>
-	<string name="movesStandardPiecesWeight">표준 기물은 개당 무게가 40g 정도입니다</string>
 	<plurals name="nbMoves">
 		<item quantity="other">%s수</item>
 	</plurals>
-	<string name="chessFoes">최고의 체스 상대</string>
-	<plurals name="nbGrams">
-		<item quantity="other">%s그램</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="other">%s킬로그램</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">로 백으로 둔 %s 경기를 시작했습니다</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="other">백으로 가장 많이 둔 오프닝이며, %s번의 대국에서 두었습니다</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="other"> 흑으로 가장 많이 둔 오프닝이며, %s번의 대국에서 두었습니다</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="other">%s개의 퍼즐에 투표해주셔서 감사합니다.</item>
 	</plurals>
@@ -48,8 +33,6 @@
 	<string name="malwareNoAbuse">Lichess는 당신의 디바이스를 악용하지 않았습니다</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">그러나 다른 웹사이트들은 그러기 때문에, %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">주의하세요</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s 번의 대국이 %2$s년 Lichess에서 진행되었습니다</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s가 당신의 대국이었습니다.</string>
 	<string name="thanksTitle">Lichess에서 플레이해주셔서 감사합니다!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">와주셔서 기쁩니다. 행복한 %s년 보내세요!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">올해 Lichess의 %1$s은 %2$s였습니다.</string>

@@ -378,3 +378,63 @@ test('Study desktop navigation scrolls the outer move panel', () => {
   assert.equal(panel.scrollTop, 80);
   assert.equal(element.scrollTop, 0);
 });
+
+test('latest position precedes the recorded move and never edits comments', () => {
+  const original = globalThis.i18n,
+    media = window.matchMedia;
+  Object.assign(globalThis, {
+    i18n: { site: { notebookLatestMove: 'Latest Move', notebookLatestPosition: 'Latest Position:' } },
+  });
+  window.matchMedia = () => ({ matches: false }) as MediaQueryList;
+  try {
+    const tree = createMoveTree(state('red', 0, 1));
+    const first = addOrSelectChild(tree, '', {
+      uci: 'c4c5',
+      notation: 'P7+1',
+      state: state('black', 1, 1, 1),
+    });
+    const second = addOrSelectChild(tree, first.path, {
+      uci: 'h10g8',
+      notation: 'H8+7',
+      state: state('red', 2, 2, 2),
+    });
+    const saved = JSON.stringify(tree.root);
+    const element = document.createElement('div');
+    let latest = first.path;
+    const view = new MoveTreeView({
+      element,
+      tree: () => tree,
+      activePath: () => first.path,
+      latestMove: n => n.path === latest,
+      navigate() {},
+      commit() {},
+      setActivePath() {},
+    });
+    for (latest of [first.path, second.path]) {
+      view.render({ scrollToActive: false });
+      assert.equal(element.querySelectorAll('.latest-move').length, 1);
+      const move = element.querySelector<HTMLElement>('.latest-move')!;
+      assert.equal(move.title, 'Latest Move');
+      assert.equal(move.dataset.path, latest);
+      assert.equal(move.classList.contains('latest-move-cell'), true);
+      assert.equal(element.querySelectorAll('.xiangqi-analysis__inline-title').length, 1);
+      assert.equal(move.parentElement!.previousElementSibling?.textContent, 'Latest Position:');
+    }
+    assert.equal(JSON.stringify(tree.root), saved);
+    addOrSelectChild(tree, first.path, {
+      uci: 'b10c8',
+      notation: 'H2+3',
+      state: state('red', 2, 2, 3),
+    });
+    view.render({ scrollToActive: false });
+    const groupedMove = element.querySelector<HTMLElement>('.latest-move')!;
+    const cell = groupedMove.closest('.xiangqi-analysis__move-group')!;
+    assert.ok(cell);
+    assert.equal(cell.classList.contains('latest-move-cell'), true);
+    assert.equal(groupedMove.classList.contains('latest-move-cell'), false);
+    assert.equal(element.querySelectorAll('.latest-move-cell').length, 1);
+  } finally {
+    globalThis.i18n = original;
+    window.matchMedia = media;
+  }
+});

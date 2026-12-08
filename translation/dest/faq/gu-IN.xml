@@ -35,9 +35,6 @@
   <string name="durationFormula">(ઘડિયાળનો શરૂઆતનો સમય સેકન્ડમાં) $+ 40 \times$ (ઘડિયાળનો વધારો/ઇન્ક્રિમેન્ટ)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Lichess પર હું કયા વેરિઅન્ટ્સ (Variants) રમી શકું?</string>
-  <string name="lichessSupportChessAnd">Lichess સ્ટાન્ડર્ડ ચેસ (Standard Chess) અને %1$s ને સપોર્ટ કરે છે.</string>
-  <string name="eightVariants">8 ચેસ વેરિઅન્ટ્સ</string>
   <string name="whatIsACPL">એવરેજ સેન્ટિપોન લોસ (Average Centipawn Loss - ACPL) શું છે?</string>
   <string name="acplExplanation">સેન્ટિપોન એ ફાયદાના પ્રતિનિધિત્વ તરીકે ચેસમાં ઉપયોગમાં લેવાતું માપનનું એકમ છે. એક સેન્ટિપોન એક પ્યાદાના $1/100$ મા ભાગ બરાબર છે. તેથી $100$ સેન્ટિપોન $= 1$ પ્યાદો. આ મૂલ્યો રમતમાં કોઈ ઔપચારિક ભૂમિકા ભજવતા નથી, પરંતુ તે ખેલાડીઓ માટે ઉપયોગી છે, અને પોઝિશનનું મૂલ્યાંકન કરવા માટે કમ્પ્યુટર ચેસમાં આવશ્યક છે.ટોચની કમ્પ્યુટર ચાલ શૂન્ય સેન્ટિપોન ગુમાવશે, પરંતુ ઓછી સારી ચાલના પરિણામે પોઝિશનમાં બગાડ થશે, જે સેન્ટિપોનમાં માપવામાં આવે છે.આ મૂલ્યનો ઉપયોગ રમતની ગુણવત્તાના સૂચક તરીકે થઈ શકે છે. પ્રતિ ચાલ જેટલા ઓછા સેન્ટિપોન ગુમાવવામાં આવે, તેટલી મજબૂત રમત ગણાય.Lichess પરનું કમ્પ્યુટર વિશ્લેષણ સ્ટોકફિશ દ્વારા સંચાલિત છે.</string>
   <string name="insufficientMaterial">સમય પર હાર, ડ્રો અને અપૂરતી સામગ્રી</string>
@@ -88,7 +85,7 @@ LM ટાઇટલ માટે પૂછશો નહીં.</string>
   <string name="guidelines">માર્ગદર્શિકા</string>
   <string name="canIChangeMyUsername">શું હું મારું યુઝરનેમ બદલી શકું?</string>
   <string name="usernamesCannotBeChanged">ના, ટેકનિકલ અને વ્યવહારિક કારણોસર યુઝરનેમ બદલી શકાતા નથી. યુઝરનેમ ઘણી બધી જગ્યાએ મૂર્ત સ્વરૂપ પામેલા હોય છે: ડેટાબેસેસ, નિકાસ, લોગ્સ અને લોકોના મનમાં. તમે એકવાર કેપિટલાઇઝેશનને સમાયોજિત કરી શકો છો.</string>
-  <string name="uniqueTrophies">અનન્ય ટ્રોફી </string>
+  <string name="uniqueTrophies">અનન્ય ટ્રોફી</string>
   <string name="ownerUniqueTrophies">તે ટ્રોફી Lichess ના ઇતિહાસમાં અનન્ય છે, %1$s સિવાય અન્ય કોઈને તે ક્યારેય મળશે નહીં.</string>
   <string name="aHourlyBulletTournament">એક કલાકની બુલેટ ટુર્નામેન્ટ</string>
   <string name="goldenZeeExplanation">ZugAddict સ્ટ્રીમિંગ કરી રહ્યો હતો અને છેલ્લા 2 કલાકથી તે 1+0 ગેમમાં A.I. લેવલ 8 ને હરાવવાનો પ્રયાસ કરી રહ્યો હતો, પણ સફળ થયો નહોતો. Thibault એ તેને કહ્યું કે જો તે સ્ટ્રીમ પર સફળતાપૂર્વક આમ કરશે, તો તેને એક અનન્ય ટ્રોફી મળશે. એક કલાક પછી, તેણે Stockfish ને હરાવ્યું, અને વચનનું સન્માન કરવામાં આવ્યું.</string>
@@ -115,8 +112,8 @@ LM ટાઇટલ માટે પૂછશો નહીં.</string>
 રેટિંગ્સને \"સંબંધિત\" આંકડાઓ (વિરુદ્ધ \"સંપૂર્ણ\" આંકડાઓ) તરીકે વિચારવું શ્રેષ્ઠ છે: ખેલાડીઓના સમૂહની અંદર, તેમના રેટિંગ્સમાં સંબંધિત તફાવતો તમને કોણ જીતશે/ડ્રો કરશે/હારશે અને કેટલી વાર, તેનો અંદાજ લગાવવામાં મદદ કરશે. \"મારી પાસે X રેટિંગ છે\" એમ કહેવું કંઈ કહેતું નથી સિવાય કે તે રેટિંગની તુલના કરવા માટે અન્ય ખેલાડીઓ હોય.</string>
   <string name="howToHideRatingWhilePlaying">રમતી વખતે રેટિંગ્સ કેવી રીતે છુપાવવા?</string>
   <string name="enableZenMode">%1$s માં ઝેન-મોડ (Zen-mode) સક્ષમ કરો, અથવા રમત દરમિયાન %2$s દબાવો.</string>
-  <string name="displayPreferences">ડિસ્પ્લે પસંદગીઓ </string>
-  <string name="connexionLostCanIGetMyRatingBack">હું લેગ/ડિસ્કનેક્શનને કારણે રમત હારી ગયો. શું હું મારા રેટિંગ પોઇન્ટ્સ પાછા મેળવી શકું? </string>
+  <string name="displayPreferences">ડિસ્પ્લે પસંદગીઓ</string>
+  <string name="connexionLostCanIGetMyRatingBack">હું લેગ/ડિસ્કનેક્શનને કારણે રમત હારી ગયો. શું હું મારા રેટિંગ પોઇન્ટ્સ પાછા મેળવી શકું?</string>
   <string name="weCannotDoThatEvenIfItIsServerSideButThatsRare">દુર્ભાગ્યે, લેગ અથવા ડિસ્કનેક્શનને કારણે હારેલી રમતો માટે અમે રેટિંગ પોઇન્ટ્સ પાછા આપી શકતા નથી, ભલે સમસ્યા તમારા છેડે હોય કે અમારા છેડે. જોકે, પછીનું કારણ ખૂબ જ દુર્લભ છે. એ પણ નોંધ લો કે જ્યારે Lichess પુનઃપ્રારંભ થાય છે અને તમે તેના કારણે સમયસર હારી જાઓ છો, ત્યારે અમે અયોગ્ય હારને રોકવા માટે રમતને એબોર્ટ કરીએ છીએ.</string>
   <string name="howToThreeDots">કેવી રીતે...</string>
   <string name="enableDisableNotificationPopUps">નોટિફિકેશન પોપઅપ્સ સક્ષમ અથવા નિષ્ક્રિય કરવા?</string>

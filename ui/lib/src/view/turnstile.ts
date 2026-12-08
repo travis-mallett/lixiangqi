@@ -12,7 +12,7 @@ export default function turnstile($form: Cash): void {
     const options = Object.assign({}, turnstileDiv.dataset);
     const showError = (message: string | false) => {
       const $err = $form.find('.cf-turnstile-error');
-      if (message) $err.html(`<p>${message}</p>`).removeClass('none');
+      if (message) $err.empty().append($('<p>').text(message)).removeClass('none');
       else $err.addClass('none');
     };
     requestIdleCallbackSafe(() => {
@@ -24,19 +24,17 @@ export default function turnstile($form: Cash): void {
           showError(false);
         },
         'error-callback': (errorCode: string) => {
-          showError(`Captcha error: ${errorCode} - ${troubleshooting(errorCode)}`);
+          showError(i18n.site.captchaErrorDetail(errorCode, troubleshooting(errorCode)));
         },
         'expired-callback': () => {
-          showError('Captcha expired, please try again');
+          showError(i18n.site.captchaExpired);
         },
         'timeout-callback': () => {
-          showError('Captcha timed out');
+          showError(i18n.site.captchaTimedOut);
         },
         'unsupported-callback': () => {
-          alert(
-            'Unfortunately, your browser does not support the captcha required to log in. Please use a different browser or device to access your account.',
-          );
-          showError('Captcha is not supported in this browser. Please use a different browser or device.');
+          alert(i18n.site.captchaUnsupportedBrowserLogin);
+          showError(i18n.site.captchaUnsupportedBrowser);
         },
       });
     });
@@ -48,16 +46,16 @@ function troubleshooting(code: string): string {
   switch (code) {
     case '110600': // Challenge timed out
     case '200100': // Clock or cache problem
-      return 'Please check your system clock and clear your browser cache.';
+      return i18n.site.captchaCheckSystemClock;
     case '200500': // Iframe load error
-      return 'Failed to load the captcha. Check if "challenges.cloudflare.com" is blocked.';
+      return i18n.site.captchaFailedToLoad;
     case '110100': // Invalid sitekey
     case '110110': // Sitekey not found
     case '110200': // Domain not authorized
     case '400020': // Invalid sitekey
     case '400070': // Sitekey disabled
-      return 'Please report this issue to the site administrator.';
+      return i18n.site.captchaReportIssue;
     default:
-      return 'An unknown error occurred. Please access https://browser-compat.turnstile.workers.dev/ for more information.';
+      return i18n.site.captchaUnknownError;
   }
 }

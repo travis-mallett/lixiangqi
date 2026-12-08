@@ -3,7 +3,7 @@
   <string name="community">社区</string>
   <string name="byMonth">按月份</string>
   <string name="byTopic">按主题</string>
-  <string name="byLichess">Lichess 官方</string>
+  <string name="byLichess">LiXiangQi 官方</string>
   <string name="myFriends">我的好友</string>
   <string name="myLikes">我的点赞</string>
   <string name="myBlog">我的博客</string>
@@ -12,7 +12,7 @@
     <item quantity="other">%s 篇博客文章</item>
   </plurals>
   <string name="continueReadingPost">继续阅读此文章</string>
-  <string name="lichessBlogPostsFromXYear">%s 年的 Lichess 博客文章</string>
+  <string name="lichessBlogPostsFromXYear">%s 年的 LiXiangQi 博客文章</string>
   <string name="previousBlogPosts">之前的博客文章</string>
   <string name="xBlog">%s 的博客</string>
   <string name="newPost">新建文章</string>
@@ -50,7 +50,7 @@
   <string name="deleteBlog">永久删除此博客文章</string>
   <string name="safeToUseImages">可以安全使用以下网站的图片：</string>
   <string name="selectPostTopics">请选择您文章涉及的主题</string>
-  <string name="useImagesYouMadeYourself">您也可以使用自己制作的图片、拍摄的照片、Lichess 的截图…任何非他人拥有版权的内容。</string>
+  <string name="useImagesYouMadeYourself">您也可以使用自己制作的图片、拍摄的照片、LiXiangQi 的截图…任何非他人拥有版权的内容。</string>
   <string name="safeAndRespectfulContent">请仅发布安全且尊重他人的内容。请勿复制他人的内容。</string>
   <string name="inappropriateContentAccountClosed">任何不当内容都可能导致您的账户被封禁。</string>
   <string name="blogTips">我们撰写优秀博客文章的简单技巧</string>
@@ -71,4 +71,9 @@
   <string name="unpublishTranslation">撤回译文</string>
   <string name="translationConflict">原文或译文已更改，请重新加载编辑器后再保存。</string>
   <string name="translationReviewRequired">请先复核本译文，再发布。</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">LiXiangQi 官方博文</string>
+  <string name="publishAsOfficial">作为 LiXiangQi 官方博文发布</string>
+  <string name="publishAsOfficialHelp">发布后，文章将出现在 LiXiangQi 博客中。原作者署名会保留，其他官方发布者无法编辑此文。</string>
+  <string name="officialPostPermissionRequired">博客管理员可以将社区博文推荐为官方博文。更改已有的官方标记或发布官方草稿，要求作者拥有官方发文权限。</string>
 </resources>

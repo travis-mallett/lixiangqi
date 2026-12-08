@@ -8,6 +8,8 @@ import scalalib.data.LazyFu
 import lila.common.Markdown
 import lila.core.config.RouteUrl
 import lila.core.id.{ ClasId, ClasInviteId, StudentId }
+import lila.core.i18n.Translator
+import lila.core.i18n.I18nKey.web as tr
 import lila.core.msg.MsgApi
 import lila.db.dsl.{ *, given }
 import lila.rating.{ Perf, PerfType, UserPerfs }
@@ -25,7 +27,7 @@ final class ClasApi(
     msgApi: MsgApi,
     authenticator: lila.core.security.Authenticator,
     routeUrl: RouteUrl
-)(using Executor, lila.core.i18n.Translator):
+)(using Executor)(using translator: Translator):
 
   import BsonHandlers.given
   import colls.selectArchived
@@ -210,15 +212,12 @@ final class ClasApi(
         _ <- inactiveClasses.sequentiallyVoid: from =>
           for
             clas <- doArchiveOnly(from, true)(using UserId.lichessAsMe)
-            _ <- clas.teachers.toList.sequentiallyVoid:
-              msgApi.systemPost(_, autoArchiveMsg(clas))
+            text = tr.classAutomaticallyArchivedMessage.txt(clas.name, routeUrl(routes.Clas.show(clas.id)))(
+              using translator.toDefault
+            )
+            _ <- clas.teachers.toList.sequentiallyVoid(msgApi.systemPost(_, text))
           yield teamSync(clas)(using None)
       yield ()
-
-  private def autoArchiveMsg(clas: Clas) =
-    s"""The class "${clas.name}" has been automatically archived due to inactivity.
-
-You can re-open it at ${routeUrl(routes.Clas.show(clas.id))}"""
 
   object student:
 

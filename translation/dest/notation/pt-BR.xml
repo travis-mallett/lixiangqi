@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="black">Pretas</string>
+  <string name="xiangqiNotation">Notação de Xiangqi</string>
+  <string name="notationTrainer">Treinador de notação</string>
+  <string name="xiangqiNotationTraining">Treino de notação de Xiangqi</string>
+  <string name="averageScoreFromRedX">Pontuação média pelo lado das vermelhas: %s</string>
+  <string name="averageScoreFromBlackX">Pontuação média pelo lado das pretas: %s</string>
+  <string name="averageScoreFromBothX">Pontuação média pelas duas perspectivas: %s</string>
+  <string name="notationIntroduction">A notação é a linguagem usada para registrar, estudar e discutir partidas de Xiangqi.</string>
+  <string name="notationStructure">Um lance em notação identifica a peça, sua coluna ou ordem inicial, a direção e o destino.</string>
+  <string name="moveFromNotationExplanation">Mover pela notação mostra um lance legal; faça esse lance no tabuleiro.</string>
+  <string name="writeNotationExplanation">Escrever a notação apresenta um lance legal; digite a notação correspondente.</string>
+  <string name="youHaveThirtySeconds">Você tem 30 segundos para resolver o maior número possível de exercícios de notação.</string>
+  <string name="goAsLongAsYouWant">Pratique sem limite de tempo.</string>
+  <string name="startTraining">Começar o treino</string>
+  <string name="moveFromNotation">Mover pela notação</string>
+  <string name="writeNotation">Escrever a notação</string>
+  <string name="trainingMode">Modo de treino</string>
+  <string name="notationSystem">Sistema de notação</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">WXF chinês (炮二平五)</string>
+  <string name="playThisMove">Faça este lance</string>
+  <string name="nameTheMove">Qual lance foi feito?</string>
+  <string name="yourNotation">Sua notação</string>
+  <string name="checkAnswer">Conferir</string>
+  <string name="boardPerspective">Perspectiva do tabuleiro</string>
+  <string name="showBoardCoordinates">Mostrar coordenadas do tabuleiro</string>
+  <string name="sideToMove">Lado a jogar</string>
+  <string name="red">Vermelhas</string>
+  <string name="redSide">Lado das vermelhas</string>
+  <string name="blackSide">Lado das pretas</string>
+  <string name="both">Ambos</string>
+  <string name="practiceTime">Tempo de prática</string>
+  <string name="notationBoard">Tabuleiro de treino de notação de Xiangqi</string>
+</resources>

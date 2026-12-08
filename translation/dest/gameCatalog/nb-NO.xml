@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="gameCatalogNoStandings">Det kan ikke beregnes noen resultatliste for de valgte kildene.</string>
+  <string name="gameCatalogRedWins">Rød vinner</string>
+  <string name="gameCatalogDraws">Remis</string>
+  <string name="gameCatalogBlackWins">Svart vinner</string>
+  <string name="gameCatalogNoOpenings">Ingen åpningsklassifiseringer er tilgjengelige.</string>
+  <string name="gameCatalogNoVenues">Ingen informasjon om spillested er tilgjengelig.</string>
+  <string name="gameCatalogUnspecifiedRound">Uspesifisert runde</string>
+  <string name="gameCatalogUnrecordedDate">Dato ikke registrert</string>
+  <string name="gameCatalogRoundSummary">%1$s registrerte runder · %2$s partier</string>
+  <string name="gameCatalogNoMatchingRounds">Ingen rundenavn eller partier samsvarer med de valgte kildene.</string>
+  <string name="gameCatalogOutcome">Resultat</string>
+  <string name="gameCatalogGameColumn">Parti</string>
+  <string name="gameCatalogAnalysisLink">Analyse ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Åpne partiet mellom %1$s og %2$s i analysen</string>
+  <string name="gameCatalogUnavailable">Partidatabasen er utilgjengelig.</string>
+  <string name="gameCatalogEventNotFound">Ingen hendelse i databasen samsvarer med «%1$s».</string>
+  <string name="gameCatalogTitleWithName">%1$s — partidatabase</string>
+  <string name="gameCatalogNoGamesForSources">Ingen partier samsvarer med de valgte kildene.</string>
+  <string name="gameCatalogEventLoaded">Hendelsesstatistikk lastet inn</string>
+  <string name="gameCatalogUpdatingEvent">Oppdaterer hendelsesstatistikk …</string>
+  <string name="gameCatalogNoEventSelected">Ingen hendelse fra databasen er valgt.</string>
+  <string name="gameCatalogUndatedMatches">%1$s partier som samsvarer, har ingen nøyaktig dato.</string>
+  <string name="gameCatalogNoDatedMatches">Ingen partier med dato samsvarer med de gjeldende filtrene.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s partier</string>
+  <string name="gameCatalogUndatedSuffix">%1$s uten nøyaktig dato</string>
+  <string name="gameCatalogDatedSummary">%1$s daterte partier · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s partier med dato som samsvarer, fra %2$s til %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Åpne profilsiden til %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Åpne profilsiden til %1$s i databasen</string>
+  <string name="gameCatalogOpenEventStats">Åpne statistikk for %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Ingen partier samsvarer med disse filtrene.</string>
+  <string name="gameCatalogSelectSource">Velg minst én kilde.</string>
+  <string name="gameCatalogFirstPage">Side 1</string>
+  <string name="gameCatalogLoading">Laster inn partier …</string>
+  <string name="gameCatalogNotAvailableYet">Partidatabasen er ikke tilgjengelig ennå.</string>
+  <string name="gameCatalogPageOf">Side %1$s av %2$s</string>
+  <string name="gameCatalogNoOpponents">Ingen motstandernavn er tilgjengelige.</string>
+  <string name="gameCatalogUndatedGames">%1$s partier har ingen nøyaktig dato.</string>
+  <string name="gameCatalogNoDatedGames">Ingen daterte partier er tilgjengelige for disse kildene.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s daterte partier · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Ingen partier er tilgjengelige for de valgte kildene.</string>
+  <string name="gameCatalogPlayerNotFound">Ingen spiller i databasen samsvarer med «%1$s».</string>
+  <string name="gameCatalogPlayerLoaded">Spillerstatistikk lastet inn</string>
+  <string name="gameCatalogUpdatingPlayer">Oppdaterer spillerstatistikk …</string>
+  <string name="gameCatalogReturnToPositionAfter">Gå tilbake til stillingen etter %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Viser partier der denne spilleren hadde %1$s. På spillerens trekk viser radene valgene deres; på motstanderens trekk viser radene variantene som førte til svarene.</string>
+  <string name="gameCatalogNoPlayerSelected">Ingen spiller fra databasen er valgt.</string>
+  <string name="gameCatalogMasterGames">Mesterpartier</string>
+  <string name="gameCatalogAncientManuals">Klassiske håndbøker</string>
+  <string name="gameCatalogOnlineTournaments">Nettturneringer</string>
+  <string name="gameCatalogTopGames">Beste partier</string>
+  <string name="gameCatalogTopBlitzGames">Beste lynpartier</string>
+  <string name="gameCatalogOtherGames">Andre partier</string>
+  <string name="gameCatalogUnder24Moves">Under 24 trekk</string>
+  <string name="gameCatalogPlayerUploads">Spilleropplastinger</string>
+  <string name="gameCatalogUnassignedGames">Partier uten kategori</string>
+  <string name="gameCatalogShowingGames">Viser %1$s–%2$s av %3$s partier</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s registrerte partier · %2$s–%3$s · %4$s</string>
+  <string name="gameCatalogEventRecordSummary">%1$s registrerte partier · %2$s · %3$s spillere</string>
+  <string name="gameCatalogNumberedRound">Runde %s</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">Nytt parti lagt til denne uken!</item>
+    <item quantity="other">Nye partier lagt til denne uken!</item>
+  </plurals>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s hendelse</item>
+    <item quantity="other">%2$s hendelser</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s parti</item>
+    <item quantity="other">%2$s · %3$s partier</item>
+  </plurals>
+</resources>

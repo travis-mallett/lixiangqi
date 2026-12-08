@@ -31,7 +31,7 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
         form3.group(
           form("text"),
           "",
-          help = frag("Please be concise. Maximum 1000 chars.").some
+          help = frag(trans.web.appealPleaseBeConciseMaximum1000Chars.txt()).some
         )(f =>
           form3.textarea(f)(
             rows := 6,
@@ -42,7 +42,7 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
       )
 
   def userShow(status: UserStatus, appeal: Appeal, form: Form[?], appeals: List[Appeal])(using Context, Me) =
-    ui.page("Appeal"):
+    ui.page(trans.web.appealAppeal.txt()):
       main(cls := "page-small appeal")(
         div(cls := "box box-pad")(
           h1(cls := "box__top")(
@@ -57,10 +57,12 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
             userAppealMessages(appeal),
             if appeal.isClosed then appealIsClosed(appeal)
             else if !appeal.canAddMsg then
-              p(cls := "line-center-text")("You can't add messages to this appeal at the moment.")
+              p(cls := "line-center-text")(trans.web.appealYouCantAddMessagesToThisAppeal.txt())
             else
               frag(
-                appeal.isUnread.option(p(cls := "line-center-text")("Please wait for a moderator to reply.")),
+                appeal.isUnread.option(
+                  p(cls := "line-center-text")(trans.web.appealPleaseWaitForAModeratorToReply.txt())
+                ),
                 userForm(appeal.topic, form, isNew = false)
               )
           ),
@@ -68,7 +70,7 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
             postForm(cls := "appeal__withdraw", action := routes.Appeal.withdraw(appeal.topic))(
               submitButton(
                 cls := "button button-red button-empty yes-no-confirm",
-                title := "Withdraw this appeal? This cannot be undone."
+                title := trans.web.appealWithdrawThisAppealThisCannotBeUndone.txt()
               )("Withdraw appeal")
             )
         ),
@@ -76,7 +78,7 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
       )
 
   private def appealIsClosed(appeal: Appeal)(using Translate) = p(cls := "line-center-text")(
-    appeal.closedUntil.fold(frag("This appeal is now closed")): until =>
+    appeal.closedUntil.fold(frag(trans.web.appealThisAppealIsNowClosed.txt())): until =>
       frag("Appeal paused until ", showDate(until))
   )
 
@@ -183,7 +185,7 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
                   form3.submit(trans.site.send())(cls := "button-empty"),
                   form3.submit("Send & dismiss", nameValue = ("dismiss", "true").some)(
                     cls := "button-green",
-                    title := "Dismiss the appeal as processed"
+                    title := trans.web.appealDismissTheAppealAsProcessed.txt()
                   )
                 )
               )
@@ -199,12 +201,12 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
                 frag(
                   postForm(action := routes.Appeal.toggleClosed(appeal.user, appeal.topic, appeal.isOpen))(
                     if appeal.isClosed then
-                      submitButton("Re-open")(
+                      submitButton(trans.web.appealReOpen.txt())(
                         cls := "button button-green button-empty"
                       )
                     else
-                      submitButton("Close")(
-                        title := "Close this appeal",
+                      submitButton(trans.site.close.txt())(
+                        title := trans.web.appealCloseThisAppeal.txt(),
                         cls := "button button-red button-empty"
                       )
                   ),
@@ -213,21 +215,26 @@ final class AppealDiscussionUi(helpers: Helpers, ui: AppealUi)(using NetDomain):
                   ),
                   postForm(action := routes.Appeal.toggleMute(appeal.user, appeal.topic, !muted))(
                     if muted then
-                      submitButton("Un-mute")(
+                      submitButton(trans.web.appealUnMute.txt())(
                         cls := "button button-green button-empty"
                       )
                     else
-                      submitButton("Mute")(
-                        title := "Mute all appeals of this user",
+                      submitButton(trans.web.appealMute.txt())(
+                        title := trans.web.appealMuteAllAppealsOfThisUser.txt(),
                         cls := "button button-red button-empty"
                       )
                   ),
                   if appeal.topic == AppealTopic.blog
-                  then a(href := routes.Ublog.index(user.username), cls := "button button-empty")("View blog")
+                  then
+                    a(href := routes.Ublog.index(user.username), cls := "button button-empty")(
+                      trans.web.appealViewBlog.txt()
+                    )
                   else
                     AppealTopicApi.unmark(status, appeal.topic) match
                       case None =>
-                        button(cls := "button button-green button-empty", disabled)("Nothing to un-mark")
+                        button(cls := "button button-green button-empty", disabled)(
+                          trans.web.appealNothingToUnMark.txt()
+                        )
                       case Some((text, call)) =>
                         val actionUrl = addQueryParam(call.url, "referrer", appeal.modShowUrl)
                         postForm(action := actionUrl):

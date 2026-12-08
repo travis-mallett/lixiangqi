@@ -118,7 +118,7 @@ test('analysis completion keeps the finished player on the round with Analysis a
   );
 });
 
-test('an analysis completion message cannot expose analysis controls or navigate an active timed player', () => {
+test('only correspondence and unlimited players can open the notebook', () => {
   const ctrl = controller();
   ctrl.data.game.status = statusOf('started');
   ctrl.socket = make(mock.fn(), ctrl);
@@ -130,6 +130,18 @@ test('an analysis completion message cannot expose analysis controls or navigate
     tree: { ply: 7, eval: { cp: 35 }, children: [] },
   });
   assert.equal(analysisButton(ctrl), false);
+  ctrl.data.opponent.ai = 2;
+  assert.equal(analysisButton(ctrl), false);
+  delete ctrl.data.clock;
+  const open = mock.fn();
+  ctrl.toggleGameAnalysis = open;
+  const button = analysisButton(ctrl);
+  assert.ok(button);
+  assert.equal(button.sel, 'button.fbt.analysis');
+  button.elm = document.createElement('button');
+  button.data?.hook?.insert?.(button);
+  (button.elm as HTMLButtonElement).click();
+  assert.equal(open.mock.callCount(), 1);
   assert.equal(children(followUp(ctrl)).length, 0);
   assert.equal(ctrl.data.game.status.name, 'started');
   assert.equal(location.href, '/abcd1234wxyz');

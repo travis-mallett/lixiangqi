@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">سیاه</string>
+  <string name="xiangqiNotation">ثبت حرکات شیانگ‌چی</string>
+  <string name="notationTrainer">تمرین ثبت حرکات</string>
+  <string name="xiangqiNotationTraining">تمرین ثبت حرکات شیانگ‌چی</string>
+  <string name="averageScoreFromRedX">میانگین امتیاز از دید قرمز: %s</string>
+  <string name="averageScoreFromBlackX">میانگین امتیاز از دید سیاه: %s</string>
+  <string name="averageScoreFromBothX">میانگین امتیاز از هر دو دید: %s</string>
+  <string name="notationIntroduction">نشانه‌گذاری حرکات، زبانی برای ثبت، بررسی و گفتگو دربارهٔ بازی‌های شیانگ‌چی است.</string>
+  <string name="notationStructure">در ثبت هر حرکت، مهره، ستون آغازین یا ترتیب آن، جهت حرکت و مقصد مشخص می‌شود.</string>
+  <string name="moveFromNotationExplanation">در «اجرای حرکت از روی نشانه‌ها»، یک حرکت مجاز نمایش داده می‌شود. آن را روی صفحه اجرا کنید.</string>
+  <string name="writeNotationExplanation">در «نوشتن حرکت»، یک حرکت مجاز اجرا می‌شود. نشانه‌های آن را وارد کنید.</string>
+  <string name="youHaveThirtySeconds">۳۰ ثانیه فرصت دارید تا هر تعداد تمرین ثبت حرکت که می‌توانید حل کنید.</string>
+  <string name="goAsLongAsYouWant">بدون محدودیت زمانی تمرین کنید.</string>
+  <string name="startTraining">شروع تمرین</string>
+  <string name="moveFromNotation">اجرای حرکت از روی نشانه‌ها</string>
+  <string name="writeNotation">نوشتن حرکت</string>
+  <string name="trainingMode">حالت تمرین</string>
+  <string name="notationSystem">روش ثبت حرکت</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">روش چینی WXF (炮二平五)</string>
+  <string name="playThisMove">این حرکت را اجرا کنید</string>
+  <string name="nameTheMove">چه حرکتی انجام شد؟</string>
+  <string name="yourNotation">حرکت به قلم شما</string>
+  <string name="checkAnswer">بررسی</string>
+  <string name="boardPerspective">جهت نمایش صفحه</string>
+  <string name="showBoardCoordinates">نمایش مختصات صفحه</string>
+  <string name="sideToMove">طرفی که نوبت اوست</string>
+  <string name="red">قرمز</string>
+  <string name="redSide">سمت قرمز</string>
+  <string name="blackSide">سمت سیاه</string>
+  <string name="both">هر دو</string>
+  <string name="practiceTime">مدت تمرین</string>
+  <string name="notationBoard">صفحهٔ تمرین ثبت حرکات شیانگ‌چی</string>
+</resources>

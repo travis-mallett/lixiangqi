@@ -66,7 +66,7 @@ async function initExample(root: HTMLElement, example: Example, animationDuratio
       headers: { 'X-Requested-With': 'XMLHttpRequest' },
     });
     if (!response.ok)
-      throw new Error(text('Unable to load the example. Try again.', '示例加载失败，请重试。'));
+      throw new Error(text(i18n.site.specialRulesExampleLoadFailed, '示例加载失败，请重试。'));
     return response.json();
   }, render);
   const movesResizeObserver =
@@ -130,14 +130,11 @@ async function initExample(root: HTMLElement, example: Example, animationDuratio
     status.textContent =
       playback.error ??
       (playback.pending
-        ? text('Checking moves…', '正在判定着法……')
+        ? text(i18n.site.specialRulesCheckingMoves, '正在判定着法……')
         : data?.rejected
-          ? text(
-              'Move rejected. The board remains at the last permitted position.',
-              '着法被拒绝，棋盘停留在最后允许的局面。',
-            )
+          ? text(i18n.site.specialRulesMoveRejectedBoardPosition, '着法被拒绝，棋盘停留在最后允许的局面。')
           : data
-            ? text(`${data.acceptedPly} moves played.`, `已走${data.acceptedPly}个半回合。`)
+            ? text(i18n.site.specialRulesMovesPlayed(data.acceptedPly), `已走${data.acceptedPly}个半回合。`)
             : '');
   }
 
@@ -174,7 +171,9 @@ async function initExample(root: HTMLElement, example: Example, animationDuratio
               ...(node.ply === acceptedPly ? { 'aria-current': 'step' } : {}),
               'aria-label':
                 rejectedPly === node.ply
-                  ? `${node.notation}: ${text('move rejected', '着法被拒绝')}`
+                  ? chinese
+                    ? `${node.notation}: 着法被拒绝`
+                    : i18n.site.specialRulesMoveRejected(node.notation)
                   : node.notation,
             },
             class: {

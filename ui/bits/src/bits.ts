@@ -162,7 +162,7 @@ function faq() {
 function importer() {
   const $form: Cash = $('main.importer form');
 
-  $form.on('submit', () => setTimeout(() => $form.html(spinnerHtml), 50));
+  $form.on('submit', () => setTimeout(() => $form.html(spinnerHtml()), 50));
 
   $form.find('input[type=file]').on('change', function (this: HTMLInputElement) {
     const file = this.files?.[0];
@@ -238,16 +238,16 @@ function titleRequest() {
 function thanksReport() {
   const $button = $('button.report-block');
   $button.one('click', function () {
-    $button.find('span').text('Blocking...');
+    $button.find('span').text(i18n.site.blockingUser);
     fetch($button.data('action'), { method: 'post' }).then(async res =>
-      $button.find('span').text(res.ok ? 'Blocked!' : 'Block error'),
+      $button.find('span').text(res.ok ? i18n.site.blockedUser : i18n.site.blockUserFailed),
     );
   });
 }
 
 function validateEmail() {
   const email = document.getElementById('new-email') as HTMLInputElement;
-  const currentError = 'This is already your current email.';
+  const currentError = i18n.site.emailAlreadyCurrent;
   email.setCustomValidity(currentError);
   email.addEventListener('input', function () {
     email.setCustomValidity(email.validity.patternMismatch ? currentError : '');
@@ -260,7 +260,9 @@ function emailErrorCheck() {
     if (error) {
       $('.email-confirm-banner')
         .addClass('error')
-        .html(`<a href="/signup/check-your-email">We sent the email, but it was rejected.</a><code></code>`);
+        .empty()
+        .append($('<a href="/signup/check-your-email">').text(i18n.site.emailDeliveryRejected))
+        .append($('<code>'));
       $('.email-confirm-banner code').text(error);
     } else setTimeout(() => fetchError(backoff * 1.5), backoff);
   };

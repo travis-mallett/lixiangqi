@@ -24,7 +24,7 @@ final class ChallengeUi(helpers: Helpers):
       .graph(
         title = title,
         url = routeUrl(routes.Round.watcher(c.gameId, Color.white)),
-        description = "Join the challenge or watch the game here."
+        description = trans.web.challengeJoinTheChallengeOrWatchTheGame.txt()
       )
       .js(Esm("bits.qrcode"))
       .js(
@@ -86,7 +86,7 @@ final class ChallengeUi(helpers: Helpers):
       ),
       c.rules.nonEmpty.option(
         div(cls := "rules")(
-          h2("Custom rules:"),
+          h2(trans.web.challengeCustomRules.txt()),
           div(fragList(c.rules.toList.map(showRule), "/"))
         )
       )
@@ -148,7 +148,9 @@ final class ChallengeUi(helpers: Helpers):
                     )
                   else
                     div(cls := "invite")(
-                      button(cls := "mobile-instructions button none")("Tap here to share"),
+                      button(cls := "mobile-instructions button none")(
+                        trans.web.challengeTapHereToShare.txt()
+                      ),
                       div(cls := "invite__url")(
                         h2(cls := "ninja-title", trans.site.toInviteSomeoneToPlayGiveThisUrl()),
                         br,
@@ -258,7 +260,7 @@ final class ChallengeUi(helpers: Helpers):
               c.notableInitialFen.map: fen =>
                 div(cls := "board-preview", chessgroundMini(fen.board, !c.finalColor)(div)),
               failureFlash,
-              if relation.has(Relation.Block) then badTag("You have blocked this player.")
+              if relation.has(Relation.Block) then badTag(trans.web.challengeYouHaveBlockedThisPlayer.txt())
               else if c.open.exists(!_.canJoin) then
                 div(
                   "Waiting for ",

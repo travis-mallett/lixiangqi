@@ -1,6 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="voiceCommands">Perintah suara</string>
   <string name="watchTheVideoTutorial">Tonton tutorial video</string>
   <string name="instructions1">Gunakan Tombol %1$s untuk menyalakan pengenalan suara, Tombol %2$s untuk membuka dialog bantuan, dan %3$s untuk menu setting suara.</string>
+  <string name="instructions2">Kami menampilkan panah untuk beberapa langkah jika belum yakin. Sebutkan warna atau nomor panah untuk memilihnya.</string>
+  <string name="instructions3">Jika panah menampilkan pengatur waktu melingkar, langkah akan dimainkan saat lingkaran penuh. Selama itu, kamu hanya dapat mengatakan %1$s untuk langsung memainkan langkah, %2$s untuk membatalkan, atau menyebut warna/nomor panah lain. Pengatur waktu ini dapat disesuaikan atau dimatikan di pengaturan.</string>
+  <string name="instructions4">Aktifkan %s di tempat bising. Tahan Shift saat mengucapkan perintah ketika opsi ini aktif.</string>
+  <string name="instructions5">Gunakan alfabet fonetik agar pengenalan kolom papan Xiangqi lebih akurat.</string>
+  <string name="instructions6">%s menjelaskan pengaturan perintah suara secara terperinci.</string>
+  <string name="thisBlogPost">Tulisan blog ini</string>
+  <string name="moveToE4OrSelectE4Piece">Pindah ke e4 atau pilih buah di e4</string>
+  <string name="selectOrCaptureABishop">Pilih atau tangkap gajah</string>
+  <string name="takeRookWithQueen">Tangkap kereta dengan menteri</string>
+  <string name="castle">Rokade (ke sisi mana pun)</string>
+  <string name="phoneticAlphabetIsBest">Alfabet fonetik adalah pilihan terbaik</string>
+  <string name="cancelTimerOrDenyARequest">Batalkan pengatur waktu atau tolak permintaan</string>
+  <string name="playPreferredMoveOrConfirmSomething">Mainkan langkah pilihan atau konfirmasikan sesuatu</string>
+  <string name="sleep">Tidur (jika kata pemicu diaktifkan)</string>
+  <string name="turnOffVoiceRecognition">Matikan pengenalan suara</string>
+  <string name="showPuzzleSolution">Tampilkan solusi teka-teki</string>
 </resources>

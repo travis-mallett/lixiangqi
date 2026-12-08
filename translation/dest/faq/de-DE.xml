@@ -36,9 +36,6 @@ Zum Beispiel berechnet sich die erwartete Spieldauer einer 5+3 Partie zu 5 × 60
   <string name="durationFormula">(Anfangszeit in Sekunden) + 40 × (Zug-Inkrement)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Welche Varianten kann ich auf Lichess spielen?</string>
-  <string name="lichessSupportChessAnd">Lichess unterstützt Standardschach und %1$s.</string>
-  <string name="eightVariants">8 Schachvarianten</string>
   <string name="whatIsACPL">Was ist durchschnittlicher Hundertstelbauer-Verlust (ACPL)?</string>
   <string name="acplExplanation">Der Centibauer oder Hundertstelbauer ist die Maßeinheit im Schach für den Vorteil eines Spielers. Der Centibauer entspricht dabei dem Wert von 1/100 eines regulären Bauern. Also gilt: 100 Centibauern = 1 Bauer. Diese Werte spielen während der Partie keine besondere Rolle, sind jedoch für Spieler nützlich und spielen im Computerschach eine essentielle Rolle bei der Bewertung von Stellungen.
 
@@ -174,4 +171,17 @@ Wir zeigen das rote Symbol an, um darauf aufmerksam zu machen, wenn dies geschie
 Während Lichess Spieler nicht sperrt oder blockiert (außer bei Verstößen gegen die Nutzungsbedingungen), empfehlen wir die Verwendung externer Tools, um übermäßiges Spielverhalten einzuschränken. Einige häufige Vorschläge für Website-Blocker sind %1$s, %2$s und %3$s. Wenn Du die Website weiterhin nutzen möchtest, sich aber nicht von schnellen Zeitkontrollen verleiten lassen möchtest, kannst Du auch an %4$s interessiert sein, hier ist eines mit %5$s.
 
 Manche Spieler haben möglicherweise das Gefühl, dass ihr Spielverhalten zur Sucht wird. Tatsächlich klassifiziert die WHO die Computerspielsucht (gaming disorder) als %6$s, wobei die wesentlichen Merkmale (1) eine verminderte Kontrolle über das Spielen, (2) eine zunehmende Priorisierung des Spielens und (3) eine Steigerung des Spielens trotz negativer Folgen sind. Wenn Du der Meinung bist, dass Dein Schachspielverhalten diesem Muster folgt, empfehlen wir Dir, mit einem Freund, einem Familienmitglied und/oder einem Fachmann darüber zu sprechen.</string>
+  <string name="willJanggiBeIncluded">Wird Janggi angeboten?</string>
+  <string name="janggiNotPlanned">Vorerst nicht. LiXiangQi konzentriert sich auf Xiangqi und chinesische Varianten. Janggi hat eigene Regeln, eine eigene Darstellung und eine eigenständige koreanische Tradition. Eine angemessene Unterstützung würde laufende Arbeit erfordern. Du kannst es auf %1$s spielen. %2$s.</string>
+  <string name="janggiReadWhy">Lies im Blog, warum</string>
+  <string name="mostBrowsersPreventSoundAutoplay">Die meisten Browser blockieren zum Schutz der Nutzer die automatische Tonwiedergabe auf neu geöffneten Seiten.
+
+Das Stummschaltsymbol erscheint, wenn dein Browser LiXiangQi an der Tonwiedergabe hindert. Meist hebt der Browser die Sperre nach dem ersten Klick auf.
+Bei einigen mobilen Browsern zählt das Ziehen einer Figur nicht als Klick. Dann musst du zu Beginn jeder Partie auf das Brett tippen, um Ton zu erlauben.
+
+Das rote Stummschaltsymbol weist dich darauf hin. In den meisten Browsern kannst du LiXiangQi die Tonwiedergabe ausdrücklich erlauben. So geht es in neueren Versionen gängiger Browser:</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Öffne lixiangqi.com
+2. Klicke in der Adressleiste auf das Symbol für Website-Informationen
+3. Öffne die Website-Einstellungen
+4. Erlaube die Tonwiedergabe</string>
 </resources>

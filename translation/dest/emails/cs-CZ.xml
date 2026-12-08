@@ -25,4 +25,82 @@
   <string name="welcome_viewProfile">Zobrazit profil</string>
   <string name="welcome_editProfile">Upravit profil</string>
   <string name="welcome_closing">Užijte si příští partii. Uvidíme se u desky!</string>
+  <string name="mobileVerificationSubject">Ověřovací kód LiXiangQi</string>
+  <string name="mobileVerificationBody">Zadejte tento kód v aplikaci LiXiangQi: %s
+
+Kód vyprší za 10 minut. Nikomu ho nesdělujte. Pokud jste o něj nežádali, tento e-mail ignorujte.</string>
+  <string name="common_linkNotWorking">(Odkaz nefunguje? Zkuste ho zkopírovat do prohlížeče.)</string>
+  <string name="emailAlreadyInUse_body">S touto e-mailovou adresou nelze zaregistrovat nový účet.
+Pokud už máte účet s touto adresou propojený, můžete se přihlásit nebo si obnovit zapomenuté heslo.</string>
+  <string name="alreadyConfirmed_body">Váš nový účet LiXiangQi je již ověřen. Můžete se přihlásit a rovnou začít hrát.</string>
+  <string name="emailAlreadyInUse_subject">Nový účet LiXiangQi se nepodařilo ověřit</string>
+  <string name="alreadyConfirmed_subject">Váš účet je ověřen a připraven k použití</string>
+  <string name="titleConfirmed_body">Dobrý den,
+
+Děkujeme za potvrzení titulu %1$s na LiXiangQi.
+Nyní se zobrazuje na vašem profilu: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Titul %s potvrzen na LiXiangQi</string>
+  <string name="coachUnlocked_body">Dobrý den,
+
+Vítáme vás mezi trenéry LiXiangQi.
+Váš trenérský profil najdete zde: %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Trenérský profil na LiXiangQi je aktivní</string>
+  <string name="fishnetKey_body">Dobrý den,
+
+Tato zpráva obsahuje váš soukromý klíč Fishnet. Chraňte ho stejně jako heslo. Stejný klíč můžete používat na více počítačích současně, ale nikomu ho nesdělujte.
+
+Děkujeme za vaši pomoc! Díky vám si hráči xiangqi po celém světě užijí rychlou a výkonnou analýzu partií.
+
+Váš klíč:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Váš soukromý klíč Fishnet</string>
+  <string name="appealReply_body">Dobrý den,
+
+Moderátorský tým odpověděl na vaše odvolání. Zobrazíte ho zde: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Odpověď na odvolání na LiXiangQi</string>
+  <string name="accountDeletion_body">Dobrý den,
+
+Na základě vaší žádosti bude účet LiXiangQi „%1$s“ za 7 dní odstraněn.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Odstranění účtu LiXiangQi</string>
+  <string name="newPatron_message">Děkujeme za podporu LiXiangQi!
+
+Děkujeme za váš dar. Vaše podpora pomáhá udržovat web v provozu a přinášet nové funkce. LiXiangQi je financováno výhradně z darů hráčů, jako jste vy, a vaší pomoci si velmi vážíme.
+Jako malé poděkování nyní váš účet zdobí odznak Patron.</string>
+  <string name="stopPatron_message">Konec předplatného Patron LiXiangQi
+
+Děkujeme za vaši podporu v uplynulém měsíci.
+Vážíme si všech darů; jsme malý tým, který spoléhá výhradně na štědré podporovatele.
+Pokud nás chcete podpořit jinak, zde najdete možnosti nefinanční pomoci: %1$s.
+Chcete-li přispět znovu, přejděte na %2$s.</string>
+  <string name="freePatron_message">Děkujeme, že jste aktivní součástí naší komunity!
+Jako projev vděčnosti získáváte na měsíc odznak Patron.
+%s</string>
+  <string name="dailyCorrespondence_hello">Dobrý den a děkujeme, že hrajete korespondenční xiangqi na LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Tento e-mail dostáváte, protože máte zapnutá e-mailová upozornění na korespondenční partie. Vypnout je můžete v nastavení:</string>
+  <string name="dailyCorrespondence_subject">Denní upozornění na korespondenční partii</string>
+  <string name="dailyCorrespondence_yourTurn">Ve vaší partii s hráčem %s jste na tahu:</string>
+  <string name="dailyCorrespondence_remainingTime">Ve vaší partii s hráčem %2$s vám zbývá %1$s:</string>
+  <string name="regards">S pozdravem,
+
+Tým LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Darovali jste uživateli @%s doživotní odznak Patron. Moc děkujeme!</string>
+  <string name="giftPatronSenderMonth_message">Darovali jste uživateli @%s odznak Patron na jeden měsíc. Moc děkujeme!</string>
+  <string name="giftPatronRecipientLifetime_message">Uživatel @%s vám daroval doživotní odznak Patron!</string>
+  <string name="giftPatronRecipientMonth_message">Uživatel @%s vám daroval odznak Patron na jeden měsíc!</string>
+  <string name="emailConfirm_action">Aktivovat účet</string>
+  <string name="emailChange_action">Změnit e-mailovou adresu</string>
+  <string name="logIn_action">Přihlásit se</string>
+  <string name="reopen_subject">Znovu otevřít účet LiXiangQi: %s</string>
+  <string name="passwordReset_action">Obnovit heslo</string>
 </resources>

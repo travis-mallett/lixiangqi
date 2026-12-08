@@ -238,9 +238,9 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
           main(cls := "page-menu")(modMenu, body)
 
     def create(form: Form[?])(using Context) =
-      page("New tournament").css("mod.form"):
+      page(trans.web.tournamentNewTournament.txt()).css("mod.form"):
         div(cls := "crud page-menu__content box box-pad")(
-          h1(cls := "box__top")("New tournament"),
+          h1(cls := "box__top")(trans.web.tournamentNewTournament.txt()),
           postForm(cls := "form3", action := routes.TournamentCrud.create)(
             spotlightAndTeamBattle(form, none),
             errMsg(form("setup")),
@@ -250,12 +250,12 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
         )
 
     def index(tours: Paginator[Tournament])(using Context) =
-      page("Tournament manager")
+      page(trans.web.tournamentTournamentManager.txt())
         .css("mod.misc")
         .js(infiniteScrollEsmInit):
           div(cls := "crud page-menu__content box")(
             boxTop(
-              h1("Tournament manager"),
+              h1(trans.web.tournamentTournamentManager.txt()),
               div(cls := "box__top__actions")(
                 a(
                   cls := "button button-green",
@@ -268,9 +268,9 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
               thead(
                 tr(
                   th(),
-                  th("Variant"),
-                  th("Clock"),
-                  th("Duration"),
+                  th(trans.web.tournamentVariant.txt()),
+                  th(trans.web.tournamentClock.txt()),
+                  th(trans.web.tournamentDuration.txt()),
                   th(utcLink, " Date"),
                   th()
                 )
@@ -293,7 +293,7 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
                       a(
                         href := routes.Tournament.show(tour.id),
                         dataIcon := Icon.Eye,
-                        title := "View on site"
+                        title := trans.web.tournamentViewOnSite.txt()
                       )
                     )
                   ),

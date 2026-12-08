@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="arena">Arena</string>
   <string name="arenaTournaments">Arena turnamen</string>
@@ -62,4 +62,16 @@ Misalnya, menjadi peringkat 3 dalam turnamen yang terdiri dari 100 pemain = 3%. 
   <string name="tournamentWinners">Pemenang turnamen</string>
   <string name="onlyTitled">Hanya pemain yang memiliki gelar</string>
   <string name="onlyTitledHelp">Diperlukan sebuah gelar resmi untuk mengikuti turnamen</string>
+  <string name="drawStreakStandard">Rangkaian remis: Jika pemain mendapat remis berturut-turut dalam arena, hanya remis pertama yang menghasilkan poin, kecuali jika permainan berlangsung lebih dari %s langkah. Rangkaian ini hanya terputus oleh kemenangan, bukan kekalahan atau remis.</string>
+  <string name="drawStreakVariants">Panjang minimum permainan remis agar mendapat poin berbeda-beda menurut varian. Tabel berikut mencantumkan batas untuk setiap varian.</string>
+  <string name="minimumGameLength">Panjang minimum permainan</string>
+  <string name="noBerserkAllowed">Berserk tidak diizinkan</string>
+  <string name="rankAverageHelp">Peringkat rata-ratamu menunjukkan posisi akhir yang biasanya kamu capai dibandingkan dengan jumlah seluruh pemain di setiap turnamen.
+Ini mengukur posisi turnamenmu, bukan rating umum.
+
+Contohnya, peringkat rata-rata 3% berarti kamu biasanya finis di 3% teratas (misalnya peringkat ke-30 dari 1.000 pemain).</string>
+  <string name="allAveragesAreX">Semua rata-rata di halaman ini adalah %s.</string>
+  <string name="tournamentShields">Lencana turnamen</string>
+  <string name="tournamentPairingsAreNowClosed">Pemasangan lawan turnamen telah ditutup.</string>
+  <string name="berserkRate">Tingkat Berserk</string>
 </resources>

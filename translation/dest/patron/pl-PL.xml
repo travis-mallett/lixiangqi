@@ -79,4 +79,26 @@ Patroni zyskują jedynie unikalną ikonę profilu (skrzydełka).</string>
   <string name="paymentDetails">Szczegóły płatności</string>
   <string name="updatePaymentMethod">Aktualizuj metodę płatności</string>
   <string name="coverFees">Dodam %s, aby pomóc pokryć koszty realizacji tej transakcji</string>
+  <string name="communityProject">LiXiangQi to projekt społecznościowy rozwijany przez wolontariuszy. Uważamy, że każdy powinien mieć dostęp do bezpłatnej platformy xiangqi na światowym poziomie.</string>
+  <string name="paymentOptions">Wybierz poniżej metodę płatności. Dostępność zależy od urządzenia i waluty.</string>
+  <string name="fundingPriorities">Nasze koszty i priorytety będą się zmieniać wraz z rozwojem projektu:</string>
+  <string name="alphaStage">Etap alfa (obecny)</string>
+  <string name="alphaServers">Koszty serwerów.</string>
+  <string name="alphaTools">Narzędzia programistyczne, takie jak subskrypcja Codex. Cała praca programistyczna jest wolontariacka; na tym etapie nie płacimy programistom wynagrodzeń.</string>
+  <string name="alphaAdministration">Rejestracja domeny, opłaty związane z założeniem organizacji non-profit i inne koszty początkowe.</string>
+  <string name="betaStage">Etap beta</string>
+  <string name="betaServers">Większa pojemność serwerów w miarę rozwoju społeczności.</string>
+  <string name="betaTools">Dalsze finansowanie narzędzi programistycznych.</string>
+  <string name="betaOutreach">Reklama, która pomoże zbudować aktywną bazę graczy, w tym dotrzeć do społeczności wietnamskiej.</string>
+  <string name="betaApps">Rozwój aplikacji i powiązane opłaty, na przykład członkostwo w Apple Developer Program.</string>
+  <string name="futureStage">Przyszłość</string>
+  <string name="futureServers">Większe serwery — mamy nadzieję, że będą potrzebne, bo oznaczałoby to, że wiele osób gra w xiangqi!</string>
+  <string name="futureChina">Starania o publikację aplikacji w Chinach, co może wymagać znacznych środków na wynajęcie wyspecjalizowanej firmy.</string>
+  <string name="futureDeveloper">Programista na pełen etat.</string>
+  <string name="nonProfitPlans">Jeszcze nie. W przyszłości planujemy utworzyć organizację non-profit.</string>
+  <string name="paymentsUnavailable">Darowizny w tej walucie są obecnie niedostępne. Spróbuj wybrać inną walutę lub wróć później.</string>
+  <string name="paymentPending">Twoja subskrypcja została zatwierdzona. PayPal nadal przetwarza pierwszą płatność. Odznaka Patrona pojawi się po jej zakończeniu.</string>
+  <string name="giftLifetimeConfirmation">dzięki tobie dołącza teraz do Patronów LiXiangQi na całe życie!</string>
+  <string name="giftMonthConfirmation">dzięki tobie dołącza teraz do Patronów LiXiangQi na miesiąc!</string>
+  <string name="paymentError">Nie udało się potwierdzić płatności. Przed ponowną próbą sprawdź aktywność na koncie PayPal. Jeśli płatność została zrealizowana, status Patrona zaktualizuje się automatycznie.</string>
 </resources>

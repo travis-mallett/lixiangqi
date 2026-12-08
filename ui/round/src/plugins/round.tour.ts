@@ -1,5 +1,7 @@
 import Shepherd from 'shepherd.js';
 
+import { escapeHtml } from 'lib/common';
+
 import type { RoundTour } from '../interfaces';
 
 export function initModule(): RoundTour {
@@ -11,8 +13,8 @@ export function initModule(): RoundTour {
     const tour = new Shepherd.Tour();
 
     tour.addStep({
-      title: 'Challenged to a rematch',
-      text: 'Your opponent is offline, but they can accept this challenge later!',
+      title: escapeHtml(i18n.site.roundTourChallengedToRematch),
+      text: escapeHtml(i18n.site.roundTourOfflineRematchHelp),
       attachTo: {
         element: 'button.rematch',
         on: 'bottom',
@@ -22,7 +24,7 @@ export function initModule(): RoundTour {
           action() {
             return this.next();
           },
-          text: 'Ok, got it',
+          text: escapeHtml(i18n.site.roundTourAcknowledgeRematch),
         },
       ],
     });

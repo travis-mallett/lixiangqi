@@ -37,9 +37,6 @@
   <string name="durationFormula">(tiempo inicial del reloj) + 40 × (incremento)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$s s = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s s = %2$s</string>
-  <string name="whatVariantsCanIplay">¿Qué variantes puedo jugar en Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess soporta ajedrez estándar y %1$s.</string>
-  <string name="eightVariants">otras 8 variantes</string>
   <string name="whatIsACPL">¿Qué es la pérdida media en centipeones (PMC)?</string>
   <string name="acplExplanation">El centipeón es la unidad de medida utilizada en el ajedrez como representación de la ventaja. Un centipeón es igual a una centésima parte de un peón. Por lo tanto, 100 centipeones = 1 peón. Estos valores no juegan ningún papel formal en el juego, pero son útiles para los jugadores y esenciales en el ajedrez por ordenador para evaluar las posiciones.
 
@@ -175,4 +172,15 @@ Mostramos el icono rojo para avisarte cuando esto suceda. A menudo, puedes permi
 Aunque Lichess no prohibe ni bloquea a los jugadores, excepto si se trata de violaciones de los Terminos de Servicio, recomendamos el uso de herramientas de terceros para limitar el comportamiento de juego excesivo. Algunas sugerencias de bloqueadores de sitios web son %1$s, %2$s, y %3$s. Si lo que deseas es seguir usando el sitio, pero no los controles de tiempo más rápidos, te podría interesar %4$s y %5$s.
 
 Algunos jugadores pueden pensar que su comportamiento de juego se acerca a una adicción. De hecho, la OMS califica como desorden de juego a %6$s, cuyas características principales son: 1) control deficiente sobre el juego, 2) aumento de la prioridad del juego, y 3) mayor aumento del juego, a pesar de consecuencias negativas. Si piensas que tu comportamiento en el juego de ajedrez se parece a este patrón, te aconsejamos que hables de ello con algún familiar o amigo, o con un profesional dedicado, si es necesario.</string>
+  <string name="willJanggiBeIncluded">¿Se incluirá alguna vez el janggi?</string>
+  <string name="janggiNotPlanned">No a corto plazo. LiXiangQi se centra en el xiangqi y las variantes chinas. El janggi tiene sus propias reglas, presentación e identidad coreana, y ofrecerlo bien exigiría un mantenimiento continuo. Puedes jugarlo en %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Lee los motivos en el artículo del blog</string>
+  <string name="mostBrowsersPreventSoundAutoplay">La mayoría de los navegadores impiden que se reproduzca sonido automáticamente en páginas nuevas para proteger a los usuarios.
+
+El icono de silencio aparece cuando el navegador impide que LiXiangQi reproduzca sonido. Esta restricción suele desaparecer cuando haces clic en algún elemento.
+En algunos navegadores móviles, arrastrar una pieza con el dedo no cuenta como un clic.</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Ve a lixiangqi.com
+2. Haz clic en el icono de información del sitio, junto a la barra de direcciones
+3. Haz clic en «Configuración del sitio»
+4. Permite el sonido</string>
 </resources>

@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="standard">Κανονικό</string>
-  <string name="standardTitle">Πρότυποι κανόνες του σκακιού (FIDE)</string>
-  <string name="chess960">Σκάκι960</string>
+  <string name="standardTitle">Κινέζικο σκάκι</string>
+  <string name="chess960">Σιανγκτσί με τυχαία αρχική θέση</string>
   <string name="chess960Title">Η αρχική θέση των κομματιών της πρώτης και τελευταίας γραμμής είναι τυχαία.</string>
   <string name="kingOfTheHill">Βασιλιάς του λόφου</string>
   <string name="kingOfTheHillTitle">Φέρτε τον βασιλιά στο κέντρο της σκακιέρας για να κερδίσετε την παρτίδα.</string>
   <string name="threeCheck">Τριών σαχ</string>
   <string name="threeCheckTitle">Κάντε σαχ 3 φορές για να κερδίσετε την παρτίδα.</string>
-  <string name="antichess">Φάτο</string>
+  <string name="antichess">Σιανγκτσί με στόχο την απώλεια κομματιών</string>
   <string name="antichessTitle">Η πλευρά που χάνει πρώτη όλα τα κομμάτια της ή δεν μπορεί να παίξει καμία κίνηση (πατ) κερδίζει την παρτίδα.</string>
   <string name="atomic">Πυρηνικό</string>
   <string name="atomicTitle">Ανατινάξτε τον αντίπαλο βασιλιά για να κερδίσετε.</string>
@@ -19,5 +19,5 @@
   <string name="crazyhouse">Τρελάδικο</string>
   <string name="crazyhouseTitle">Τα αιχμαλωτισμένα κομμάτια μπορούν να «φυτευτούν» πάλι στη σκακιέρα.</string>
   <string name="fromPosition">Από συγκεκριμένη θέση</string>
-  <string name="fromPositionTitle">Κανονικό σκάκι από καθορισμένη θέση</string>
+  <string name="fromPositionTitle">Κλασικό σιανγκτσί από προσαρμοσμένη θέση</string>
 </resources>

@@ -230,7 +230,9 @@ export default class EditorView {
   private pieceButton(piece: VisiblePiece, name: string): HTMLElement {
     const button = element('button', 'no-square');
     button.type = 'button';
-    button.title = piece.participant ? `${this.colorName(piece.participant as Color)} ${name}` : name;
+    button.title = piece.participant
+      ? i18n.site.editorPieceWithColor(this.colorName(piece.participant as Color), name)
+      : name;
     button.setAttribute('aria-label', button.title);
     button.dataset.selection = selectionKey(piece);
     if (piece.participant) button.dataset.army = piece.participant;

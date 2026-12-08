@@ -35,7 +35,7 @@
   <string name="imageAlt">ijo pi sitelen ni</string>
   <string name="imageCredit">tan sitelen</string>
   <string name="deleteBlog">o weka e lipu ni lon tenpo ale</string>
-  <string name="safeToUseImages">sina ken kepeken sitelen ni: </string>
+  <string name="safeToUseImages">sina ken kepeken sitelen ni:</string>
   <string name="selectPostTopics">lipu sina li toki lon seme? o pana e nimi</string>
   <string name="useImagesYouMadeYourself">sina ken kepeken e sitelen pi pali sina e sitelen pi ilo Lichess. sina ken ala kepeken sitelen pi jo sina ala</string>
   <string name="safeAndRespectfulContent">o sitelen ala e ijo jaki e ijo ike. o lanpan ala e lipu pi jan ante</string>

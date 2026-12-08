@@ -49,4 +49,5 @@
   <string name="forExample">Örnek olarak: %s</string>
   <string name="ticksTheScopes">%1$s ve %2$s kapsamlarını işaretler ve belirteç açıklamasını ayarlar.</string>
   <string name="givingPrefilledUrls">Kullanıcılarınıza bu önceden doldurulmuş URL\'leri vermek, doğru belirteç kapsamlarını elde etmelerine yardımcı olacaktır.</string>
+  <string name="puzzlePublish">Bulmaca içeriği yayımla</string>
 </resources>

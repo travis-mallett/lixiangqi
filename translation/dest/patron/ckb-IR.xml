@@ -23,7 +23,7 @@
   <string name="lifetimePatron">تەمەنی بەخشەری Lichess</string>
   <string name="monthly">مانگانە</string>
   <string name="recurringBilling">دووبارەبوونەوەی هەژمارکردن، نوێکردنەوەی هێمای باڵەکانی بەخشینەکانت هەموو مانگێک.</string>
-  <string name="onetime"> یەک جار</string>
+  <string name="onetime">یەک جار</string>
   <string name="singleDonation">یەک بەخشین کە هێمای باڵەکانی بەخشینت پێدەبەخشێت بۆ ماوەی مانگێک.</string>
   <string name="otherAmount">ئەوانی تر</string>
   <string name="pleaseEnterAmountInX">تکایە بڕە پارەیەک بە %s بنووسە</string>

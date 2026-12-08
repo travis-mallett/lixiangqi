@@ -37,9 +37,6 @@
   <string name="durationFormula">(initial klocktid) + 40 · (tidstillägg)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Vilka varianter kan jag spela på Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess stöder standardschack och %1$s.</string>
-  <string name="eightVariants">8 schackvarianter</string>
   <string name="whatIsACPL">Vad är \"genomsnittlig centipawn-förlust\" (average centipawn loss)/ACPL?</string>
   <string name="acplExplanation">Centipawn är den måttenhet som används i schack som representation av fördel. En centipawn är lika med  1/100-del av en bonde. Därav följer att 100 centipawns = 1 bonde. Dessa värden spelar ingen formell roll i spelet men är användbara för spelare, och viktiga i datorschack, för att utvärdera positioner.
 

@@ -1,11 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="xChessInsights">رؤى الشطرنج %s</string>
-  <string name="xHasNoChessInsights">%s ليس لديه رؤى شطرنج حتى الآن!</string>
-  <string name="insightsAreProtected">%sرؤى الشطرنج محمية</string>
-  <string name="cantSeeInsights">عذراً، لا يمكنك رؤية رؤى الشطرنج الخاصة ب %s.</string>
-  <string name="generateInsights">توليد رؤى الشطرنج لـ %s.</string>
+  <string name="xChessInsights">إحصاءات الشيانغ تشي للاعب %s</string>
+  <string name="xHasNoChessInsights">لا تتوفّر إحصاءات شيانغ تشي للاعب %s بعد!</string>
+  <string name="insightsAreProtected">إحصاءات الشيانغ تشي للاعب %s محميّة</string>
+  <string name="cantSeeInsights">عذرًا، لا يمكنك الاطّلاع على إحصاءات الشيانغ تشي للاعب %s.</string>
+  <string name="generateInsights">أنشئ إحصاءات الشيانغ تشي للاعب %s</string>
   <string name="crunchingData">الآن تحطيم البيانات من أجلك فقط!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">ربما نطلب منهم تغيير %s؟</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">إعدادات الرؤى</string>
+  <string name="insightCrunchingData">الآن تحطيم البيانات من أجلك فقط!</string>
+  <string name="xiangqiInsights">تحليلات الشيانغ تشي الإحصائية</string>
+  <string name="insightsHeading">التحليلات الإحصائية</string>
+  <string name="insightPresets">إعدادات مسبقة</string>
+  <string name="insightFilters">عوامل التصفية</string>
+  <string name="clearAllFilters">إزالة كل عوامل التصفية</string>
+  <string name="insightsUnavailable">التحليلات الإحصائية غير متاحة.</string>
+  <string name="tryAgainLater">يرجى إعادة المحاولة لاحقًا.</string>
+  <string name="gamesUsedForInsight">بعض المباريات التي استُخدمت لإعداد هذا التحليل</string>
+  <string name="newGamesToLearnFrom">لديك مباريات جديدة تتعلّم منها!</string>
+  <string name="updateInsights">تحديث التحليلات الإحصائية</string>
+  <string name="tryOutTutor">جرّب المعلّم</string>
+  <string name="compareToYourPeers">قارن أداءك بأقرانك!</string>
+  <string name="insightDefinitions">تعريفات</string>
+  <string name="insightCountsSelected">حُدّد %1$s من أصل %2$s</string>
+  <string name="insightPresetRatingGain">هل أكسب نقاط تقييم أكثر أمام الخصوم الأضعف أم الأقوى؟</string>
+  <string name="insightPresetMoveSpeed">ما سرعة تحريكي لكل قطعة في مباريات الرصاصة والخاطف؟</string>
+  <string name="insightPresetSideAccuracy">ما مدى دقّة لعبي بالأحمر أو الأسود؟</string>
+  <string name="insightPresetPunishBlunders">كم مرة أستغلّ أخطاء خصمي الفادحة في كل مرحلة من المباراة؟</string>
+  <string name="insightPresetMaterialImbalance">كيف يؤثّر تفاوت قيمة القطع في نتائجي؟</string>
+  <string name="insightPresetTimePressure">ما مدى دقّة نقلاتي تحت ضغط الوقت؟</string>
+  <string name="insightPresetOpponentRating">ما متوسط تقييم خصومي في كل نمط؟</string>
+  <string name="insightPresetOpeningAccuracy">ما مدى جودة تحريكي لكل قطعة في الافتتاح؟</string>
+  <string name="insightPresetAcplByDate">متوسط الخسارة بأجزاء المئة من بيدق حسب التاريخ</string>
+  <string name="insightPresetBlursByDate">مرّات مغادرة نافذة اللعب حسب التاريخ</string>
+  <string name="insightPresetAcplByBlur">متوسط الخسارة بأجزاء المئة من بيدق حسب مغادرة النافذة</string>
+  <string name="insightPresetBlursByResult">مرّات مغادرة نافذة اللعب حسب النتيجة</string>
+  <string name="insightPresetAcplByTimeVariance">متوسط الخسارة بأجزاء المئة من بيدق حسب تباين الوقت</string>
+  <string name="insightPresetBlurByTimeVariance">مغادرة نافذة اللعب حسب تباين الوقت</string>
+  <string name="insightPresetTimeVarianceByDate">تباين الوقت حسب التاريخ</string>
+  <string name="insightSelectAll">تحديد الكل</string>
+  <string name="insightAllSelected">حُدّد الكل</string>
+  <string name="insightNoMatchesFound">لم يُعثر على نتائج مطابقة</string>
 </resources>

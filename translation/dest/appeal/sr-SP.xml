@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="cleanAllGood">Твој налог нема ознаке прекршаја ни ограничења. Све је у реду!</string>
+  <string name="engineMarked">Твој налог је ограничен због коришћења помоћи са стране током партија.</string>
+  <string name="engineMarkedInfo">Под тим подразумевамо било какву помоћ са стране којом допуњујеш своје знање или способност прорачуна да стекнеш неправедну предност над противником. За више детаља погледај страницу %s.</string>
+  <string name="arenaBanned">Твом налогу је забрањено учешће на турнирима у арени.</string>
+  <string name="prizeBanned">Твом налогу је забрањено учешће на турнирима са стварним наградама.</string>
+  <string name="boosterMarked">Твој налог је означен због манипулације рејтингом.</string>
+  <string name="boosterMarkedInfo">Под тим подразумевамо намерно мењање рејтинга губљењем партија с намером или играњем против другог налога који намерно губи партије.</string>
+  <string name="accountMuted">Твом налогу је онемогућена комуникација.</string>
+  <string name="accountMutedInfo">Прочитај наше %s. Непоштовање смерница за комуникацију може довести до забране комуникације на твом налогу.</string>
+  <string name="excludedFromLeaderboards">Твој налог је искључен са ранг-листа.</string>
+  <string name="excludedFromLeaderboardsInfo">Под тим подразумевамо коришћење било којег непоштеног начина да се доспе на ранг-листу.</string>
+  <string name="closedByModerators">Модератори су затворили твој налог.</string>
+  <string name="hiddenBlog">Модератори су сакрили твоје блогове.</string>
+  <string name="hiddenBlogInfo">Обавезно поново прочитај наше %s.</string>
+  <string name="playTimeout">Имаш привремену забрану играња.</string>
+  <string name="temporarilyRestrictedFromPlaying">Твом налогу је привремено онемогућено играње.</string>
+  <string name="communicationGuidelines">смернице за комуникацију</string>
+  <string name="blogRules">правила блога</string>
+  <string name="fairPlay">Фер-плеј</string>
+</resources>

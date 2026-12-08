@@ -359,7 +359,6 @@
   <string name="viewTournament">Sien toernooi</string>
   <string name="backToTournament">Terug na toernooi</string>
   <string name="noDrawBeforeSwissLimit">Geen gelykop voor 30 skuiwe tydens \'n Switserse toernooi nie.</string>
-  <string name="thematic">Tematies</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s gegradeerde spel</item>
     <item quantity="other">≥ %s gegradeerde spelle</item>

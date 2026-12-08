@@ -351,7 +351,6 @@
   <string name="viewTournament">ნახეთ ტურნირი</string>
   <string name="backToTournament">ტურნირში დაბრუნება</string>
   <string name="noDrawBeforeSwissLimit">შვეიცარიულ ტურნირზე არ შეგიძლიათ ყაიმი, სანამ 30 სვლა არაა ნათამაშები.</string>
-  <string name="thematic">თემატური</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s რეიტინგული პარტია</item>
     <item quantity="other">≥ %s რეიტინგიანი პარტია</item>

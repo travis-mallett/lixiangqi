@@ -125,4 +125,5 @@ Wat het meest in de buurt komt van een online round-robin is een Zwitsers toerno
   <string name="byes">Oneven</string>
   <string name="absences">Afwezigheden</string>
   <string name="tieBreak">Tiebreak</string>
+  <string name="predefinedUsersHelp">Je kunt hier gebruikersnamen, teams of markeringen invoeren.</string>
 </resources>

@@ -36,9 +36,6 @@ Til dæmis er áætluð tímalengd 5+3 skákar 5 × 60 + 40 × 3 = 420 sekúndur
   <string name="durationFormula">(upphafstími klukku í sekúndum) + 40 × (viðbótartími á klukku)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Hvaða afbrigði get ég teflt á Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess býður upp á hefðbundna skák og %1$s.</string>
-  <string name="eightVariants">8 skákafbrigði</string>
   <string name="whatIsACPL">Hvert er meðaltalstap á sentipeði (ACPL)?</string>
   <string name="acplExplanation">Svokallaða sentipeð (e. centipawn) er sú mælieining sem notuð er í skák til að lýsa forskoti. Eitt sentipeð er jafnt og 1/100 af peði. Þar af leiðandi 100 sentipeð = 1 peð. Þessar tölur hafa ekki fest sig í sessi í beinlínis skák en eru nytsamlegar fyrir skákmenn, og nauðsynlegar í tölvuskák, til að meta stöður á taflborðinu.
 

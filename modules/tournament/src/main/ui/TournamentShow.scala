@@ -147,7 +147,7 @@ final class TournamentShow(helpers: Helpers, gathering: GatheringUi)(using NetDo
                     " ",
                     a(
                       href := routes.Tournament.moderation(tour.id, "recentlyCreated"),
-                      title := "Moderation"
+                      title := trans.web.tournamentModeration.txt()
                     )(iconTag(Icon.Agent))
                   )
                 )
@@ -195,18 +195,22 @@ final class TournamentShow(helpers: Helpers, gathering: GatheringUi)(using NetDo
         chat
       )
 
-    private def sideBotsWarning(tour: Tournament) =
+    private def sideBotsWarning(tour: Tournament)(using Translate) =
       tour.conditions.allowsBots.option:
         div(cls := "tour__bots-warning")(
           img(src := staticAssetUrl("images/icons/bot.webp")),
           div(
-            h2("Bot tournament"),
+            h2(trans.web.tournamentBotTournament.txt()),
             p(
               "The organizer has decided to let ",
               userTitleTag(lila.core.AccountTitle.BOT),
               " accounts play in this tournament."
             ),
-            p("You will have to face ", strong("chess engines"), " in some of your games.")
+            p(
+              "You will have to face ",
+              strong(trans.web.tournamentChessEngines.txt()),
+              " in some of your games."
+            )
           )
         )
 
@@ -256,8 +260,8 @@ final class TournamentShow(helpers: Helpers, gathering: GatheringUi)(using NetDo
             p(trans.arena.shareUrl(routeUrl(routes.Tournament.show(id))))
           ),
         p(trans.arena.willBeNotified()),
-        h2("Do tournament games affect my Xiangqi rank?"),
-        p("No. Tournament games are casual and do not change Xiangqi rank points."),
+        h2(trans.web.tournamentDoTournamentGamesAffectMyXiangqiRank.txt()),
+        p(trans.web.tournamentNoTournamentGamesAreCasualAndDo.txt()),
         h2(tra.howAreScoresCalculated()),
         p(tra.howAreScoresCalculatedAnswer()),
         h2(tra.berserk()),

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="contact">Обратная связь</string>
-  <string name="contactLichess">Связаться с Lichess</string>
+  <string name="contactLichess">Связаться с LiXiangQi</string>
   <string name="whatCanWeHelpYouWith">Чем мы можем вам помочь?</string>
   <string name="visitThisPage">Посетите эту страницу для решения проблемы</string>
   <string name="iCantLogIn">Не могу войти</string>
@@ -12,8 +12,8 @@
   <string name="lost2FA">Я потерял доступ к моим кодам двухфакторной аутентификации</string>
   <string name="doPasswordReset">Сделайте сброс пароля, чтобы удалить двухфакторную аутентификацию</string>
   <string name="accountSupport">Мне нужна помощь с аккаунтом</string>
-  <string name="wantTitle">Я хочу, чтобы мой титул отображался на Lichess</string>
-  <string name="visitTitleConfirmation">Чтобы добавить титул в ваш профиль на Lichess и участвовать в Титулованной арене, посетите страницу подтверждения титула</string>
+  <string name="wantTitle">Я хочу, чтобы мой титул отображался на LiXiangQi</string>
+  <string name="visitTitleConfirmation">Чтобы добавить титул в ваш профиль на LiXiangQi и участвовать в Титулованной арене, посетите страницу подтверждения титула</string>
   <string name="wantCloseAccount">Я хочу закрыть свою учётную запись</string>
   <string name="closeYourAccount">Вы можете закрыть свою учетную запись на этой странице</string>
   <string name="doNotAskByEmail">Не просите нас закрыть аккаунт по электронной почте, мы не будем этого делать.</string>
@@ -34,10 +34,10 @@
   <string name="doNotMessageModerators">Не отправляйте личные сообщения модераторам.</string>
   <string name="onlyReports">Сообщайте об игроках только через форму жалоб — это наиболее эффективно.</string>
   <string name="wantReportBug">Я хочу сообщить об ошибке</string>
-  <string name="reportBugInForum">В разделе Обратная связь форума Lichess</string>
-  <string name="reportWebsiteIssue">На странице проблем сайта Lichess на Github</string>
-  <string name="reportMobileIssue">На странице проблем мобильного приложения Lichess на Github</string>
-  <string name="reportBugInDiscord">На сервере Lichess в Discord</string>
+  <string name="reportBugInForum">В разделе Обратная связь форума LiXiangQi</string>
+  <string name="reportWebsiteIssue">На странице проблем сайта LiXiangQi на Github</string>
+  <string name="reportMobileIssue">На странице проблем мобильного приложения LiXiangQi на Github</string>
+  <string name="reportBugInDiscord">На сервере LiXiangQi в Discord</string>
   <string name="howToReportBug">Пожалуйста, опишите, как выглядит ошибка, что вы ожидаете вместо нее, и шаги по ее воспроизведению.</string>
   <string name="illegalPawnCapture">Неправильное взятие пешки</string>
   <string name="calledEnPassant">Это называется \"взятие на проходе\" и является одним из правил шахмат.</string>
@@ -55,7 +55,7 @@
   <string name="botRatingAbuse">В рейтинговых играх против ботов в некоторых случаях очки рейтинга не начисляются, если система считает, что игрок эксплуатирует слабости бота для набивания рейтинга.</string>
   <string name="errorPage">Сообщение об ошибке</string>
   <string name="reportErrorPage">Если вы столкнулись с сообщением об ошибке, вы можете сообщить об этом:</string>
-  <string name="learnHowToMakeBroadcasts">Узнайте, как создавать свои собственные стримы на Lichess</string>
+  <string name="learnHowToMakeBroadcasts">Узнайте, как создавать свои собственные стримы на LiXiangQi</string>
   <string name="banAppeal">Обжалование бана аккаунта или ограничения IP-адреса</string>
   <string name="engineAppeal">Отметка об использовании шахматных движков или читерстве</string>
   <string name="sendAppealTo">Вы можете отправить апелляцию на %s.</string>
@@ -65,13 +65,22 @@
   <string name="doNotDeny">Не отрицайте факт читерства. Если вы хотите иметь возможность создать новую учетную запись, просто признайте, что вы сделали, и покажите, что вы поняли, что это была ошибка с вашей стороны.</string>
   <string name="otherRestriction">Другие ограничения</string>
   <string name="collaboration">Сотрудничество, юридическое, коммерческое</string>
-  <string name="monetizing">Монетизация Lichess</string>
-  <string name="buyingLichess">Покупка Lichess</string>
-  <string name="authorizationToUse">Разрешение на использование Lichess</string>
-  <string name="welcomeToUse">Вы можете использовать Lichess для вашей деятельности, даже коммерческой.</string>
-  <string name="videosAndBooks">Вы можете использовать нашу платформу в своих видео или распечатывать скриншоты с Lichess в ваших книгах.</string>
+  <string name="monetizing">Монетизация LiXiangQi</string>
+  <string name="buyingLichess">Покупка LiXiangQi</string>
+  <string name="authorizationToUse">Разрешение на использование LiXiangQi</string>
+  <string name="welcomeToUse">Вы можете использовать LiXiangQi для вашей деятельности, даже коммерческой.</string>
+  <string name="videosAndBooks">Вы можете использовать нашу платформу в своих видео или распечатывать скриншоты с LiXiangQi в ваших книгах.</string>
   <string name="creditAppreciated">Запись об использовании Lichess приветствуется, но не является обязательной.</string>
   <string name="noneOfTheAbove">Ничего из перечисленного</string>
   <string name="sendEmailAt">Отправьте нам электронное письмо на %s.</string>
   <string name="explainYourRequest">Пожалуйста, подробно опишите ваш запрос. Напишите ваше имя пользователя и любую другую информацию, которая поможет нам помочь вам.</string>
+  <string name="monetiseNotInterested">Мы не заинтересованы ни в каких способах монетизации LiXiangQi.</string>
+  <string name="monetiseNoAdsTrackingOrTraffic">Мы не показываем рекламу, не отслеживаем игроков в рекламных целях и не продаём и не покупаем трафик или пользователей.</string>
+  <string name="monetiseNoMarketingEmail">Не присылайте нам письма о маркетинге, отслеживании и рекламе.</string>
+  <string name="monetiseEncourageEveryoneTo">Мы призываем всех %s.</string>
+  <string name="monetiseBlockAllAdsAndTrackers">блокировать рекламу и средства отслеживания</string>
+  <string name="broadcastTournamentOnLichess">Транслировать турнир на LiXiangQi</string>
+  <string name="ifYouWantToBroadcastClause1">Если вы хотите провести официальную трансляцию турнира на LiXiangQi или у вас есть вопросы о трансляциях:</string>
+  <string name="ifYouWantToBroadcastClause2">Свяжитесь с командой трансляций по адресу %1$s или через %2$s.</string>
+  <string name="ourDiscordServer">наш сервер Discord</string>
 </resources>

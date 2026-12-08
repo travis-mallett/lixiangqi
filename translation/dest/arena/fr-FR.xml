@@ -84,4 +84,8 @@ Par exemple, être classé 3e dans un tournoi de 100 joueurs = 3 %. Être class
   <string name="onlyTitledHelp">Un titre officiel est requis pour participer au tournoi</string>
   <string name="tournamentPairingsAreNowClosed">Les appariements sont terminés.</string>
   <string name="berserkRate">Taux de berserk</string>
+  <string name="rankAverageHelp">Votre rang moyen indique votre place habituelle par rapport au nombre de participants dans chaque tournoi.
+Il mesure vos résultats en tournoi, indépendamment de votre classement général.
+
+Un rang moyen de 3 % signifie que vous terminez généralement dans les 3 % premiers, par exemple à la 30e place sur 1 000.</string>
 </resources>

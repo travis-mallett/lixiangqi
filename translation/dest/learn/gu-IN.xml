@@ -84,7 +84,7 @@
   <string name="captureAndDefendPieces">ટુકડાઓ કેપ્ચર કરો અને બચાવો</string>
   <string name="combatIntro">એક સારો યોદ્ધા હુમલો અને બચાવ બંને જાણે છે!</string>
   <string name="combatComplete">અભિનંદન! તમને ખબર છે કે ચેસના ટુકડાઓ સાથે કેવી રીતે લડવું!</string>
-  <string name="checkInOne">એક ચેક વારા માં છે </string>
+  <string name="checkInOne">એક ચેક વારા માં છે</string>
   <string name="attackTheOpponentsKing">વિરોધીના રાજા પર હુમલો કરો</string>
   <string name="checkInOneIntro">તમારા વિરોધીને ચકાસવા માટે, તેમના રાજા પર હુમલો કરો. તેમણે તેનો બચાવ કરવો જ જોઇએ!</string>
   <string name="checkInOneGoal">એક જ ચાલમાં વિરોધીના રાજા પર નિશાન સાધો!</string>
@@ -100,7 +100,7 @@
   <string name="thisKnightIsCheckingThroughYourDefenses">આ ઘોડેસવાર તમારા બચાવની તપાસ કરી રહ્યો છે!</string>
   <string name="escapeOrBlock">રાજા સાથે ભાગી જાઓ - અથવા હુમલો રોકો!</string>
   <string name="outOfCheckComplete">અભિનંદન! તમારા રાજાને ક્યારેય છીનવી શકાશે નહીં, ખાતરી કરો કે તમે ચેક સામે બચાવ કરી શકો છો!</string>
-  <string name="mateInOne">એક જ ચાલમાં મેટ </string>
+  <string name="mateInOne">એક જ ચાલમાં મેટ</string>
   <string name="defeatTheOpponentsKing">વિરોધીના રાજાને હરાવો</string>
   <string name="mateInOneIntro">જ્યારે તમારો વિરોધી ચેક સામે બચાવ ન કરી શકે ત્યારે તમે જીતો છો.</string>
   <string name="attackYourOpponentsKing">તમારા વિરોધીના રાજા પર એવી રીતે હુમલો કરો કે તેનો બચાવ ન થઈ શકે!</string>
@@ -179,8 +179,8 @@
 ઊંટ = 3
 ઘોડો = 3
 પ્યાદુ = 1</string>
-  <string name="checkInTwo">બે ચાલમાં ચેક </string>
-  <string name="twoMovesToGiveCheck">બે ચાલમાં ચેક </string>
+  <string name="checkInTwo">બે ચાલમાં ચેક</string>
+  <string name="twoMovesToGiveCheck">બે ચાલમાં ચેક</string>
   <string name="checkInTwoIntro">વિરોધીના રાજાને ચકાસતી બે ચાલનું યોગ્ય સંયોજન શોધો!</string>
   <string name="checkInTwoGoal">બે ચાલમાં વિરોધીના રાજાને ધમકાવવો!</string>
   <string name="checkInTwoComplete">અભિનંદન! તમે તમારા વિરોધીને ચકમો આપી, તેમને તેમના રાજાનો બચાવ કરવા મજબૂર કર્યા!</string>
@@ -188,8 +188,6 @@
   <string name="youKnowHowToPlayChess">તમને ચેસ કેવી રીતે રમવું તે ખબર છે, અભિનંદન! શું તમે વધુ મજબૂત ખેલાડી બનવા માંગો છો?</string>
   <string name="register">નોંધણી કરો</string>
   <string name="getAFreeLichessAccount">મફત લિચેસ એકાઉન્ટ મેળવો</string>
-  <string name="practice">પ્રેક્ટિસ</string>
-  <string name="learnCommonChessPositions">સામાન્ય ચેસ પોઝિશન શીખો</string>
   <string name="puzzles">કોયડા</string>
   <string name="exerciseYourTacticalSkills">તમારી વ્યૂહાત્મક કુશળતા વાપરો</string>
   <string name="videos">વિડિયોઝ</string>

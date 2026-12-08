@@ -27,7 +27,7 @@ export default function (ctrl: RoundController): LooseVNode {
       'vibrate' in navigator &&
         cmnToggleWrap({
           id: 'haptics',
-          name: 'Vibration feedback',
+          name: i18n.site.roundVibrationFeedback,
           checked: ctrl.vibration(),
           change: v => ctrl.vibration(v),
           redraw: ctrl.redraw,
@@ -35,7 +35,7 @@ export default function (ctrl: RoundController): LooseVNode {
       portraitMobile &&
         cmnToggleWrap({
           id: 'swapClock',
-          name: 'Show clock on left',
+          name: i18n.site.roundClockOnLeft,
           checked: swapClockStorage.get(),
           change: v => swapClockStorage.set(v),
           redraw: ctrl.redraw,

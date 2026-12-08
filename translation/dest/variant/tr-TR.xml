@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="standard">Standart</string>
-  <string name="standardTitle">Satrancın standart kuralları (FIDE)</string>
-  <string name="chess960">Satranç960</string>
+  <string name="standardTitle">Çin satrancı</string>
+  <string name="chess960">Rastgele dizilişli Xiangqi</string>
   <string name="chess960Title">Kendi sıranızdaki taşlarınızın başlangıç ​​pozisyonu rastgele belirlenir.</string>
   <string name="kingOfTheHill">Merkezin Şahı</string>
   <string name="kingOfTheHillTitle">Oyunu kazanmak için şahınızı merkeze getirin.</string>
   <string name="threeCheck">Üç-Şah</string>
   <string name="threeCheckTitle">Oyunu kazanmak için rakibinize 3 kez şah çekin.</string>
-  <string name="antichess">Antisatranç</string>
+  <string name="antichess">Taş verme Xiangqi’si</string>
   <string name="antichessTitle">Oyunu kazanmak için tüm taşlarınızı kaybedin (veya pat olun).</string>
   <string name="atomic">Atomik</string>
   <string name="atomicTitle">Kazanmak için rakibinizin şahını patlatın.</string>
@@ -19,5 +19,5 @@
   <string name="crazyhouse">Çılgın Satranç</string>
   <string name="crazyhouseTitle">Hamle yapmak yerine yediğiniz taşları tahtaya koyabilirsiniz.</string>
   <string name="fromPosition">Konumdan</string>
-  <string name="fromPositionTitle">Özel pozisyondan standart satranç</string>
+  <string name="fromPositionTitle">Özel bir konumdan başlayan standart Xiangqi</string>
 </resources>

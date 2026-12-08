@@ -1,2 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="zeroAdsAndNoTracking">Без реклама и праћења</string>
+  <string name="correspondenceWithConditionalPremoves">Дописни сјангћи са условним потезима унапред</string>
+  <string name="nativeXiangqiGames">Партије сјангћија на самом сајту</string>
+  <string name="deepXServerAnalysis">Дубинска анализа на серверу помоћу програма %s</string>
+  <plurals name="gamesPerDay">
+    <item quantity="one">%s партија дневно</item>
+    <item quantity="few">%s партије дневно</item>
+    <item quantity="other">%s партија дневно</item>
+  </plurals>
+  <string name="boardEditorAndAnalysisBoardWithEngine">Уређивач табле и табла за анализу уз %s</string>
+  <string name="cloudEngineAnalysis">Рачунарска анализа у облаку</string>
+  <string name="studies">Студије (трајно сачуване анализе које можеш да делиш)</string>
+  <string name="chessInsights">Статистика сјангћија (детаљна анализа твоје игре)</string>
+  <string name="allChessBasicsLessons">Све лекције о основама сјангћија</string>
+  <string name="tacticalPuzzlesFromUserGames">Тактички задаци из партија корисника</string>
+  <string name="personalOpeningExplorerX">%1$s (ради и на %2$s)</string>
+  <string name="personalOpeningExplorer">Лични истраживач отварања</string>
+  <string name="globalOpeningExplorerInNbGames">Глобални истраживач отварања (број партија: %s!)</string>
+  <string name="endgameTablebase">База завршница са 7 фигура</string>
+  <string name="downloadOrUploadAnyGameAsPgn">Преузимање и отпремање било које партије у формату PGN</string>
+  <string name="tvForumBlogTeamsMessagingFriendsChallenges">Блог, форум, тимови, ТВ, поруке, пријатељи и изазови</string>
+  <string name="lightOrDarkThemeCustomBoardsPiecesAndBackground">Светла и тамна тема, табле, фигуре и позадина по избору</string>
+  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">Ултрабрзи, метак, блиц, убрзани, класични и дописни сјангћи</string>
+  <string name="allFeaturesToCome">Све будуће могућности, заувек!</string>
+  <string name="landscapeSupportOnApp">iPhone и Android телефони и таблети, уз подршку за водоравни приказ</string>
+  <string name="everybodyGetsAllFeaturesForFree">Да, обе врсте налога имају исте могућности!</string>
+  <string name="weBelieveEveryChessPlayerDeservesTheBest">Верујемо да сваки играч сјангћија заслужује најбоље и зато:</string>
+  <string name="allFeaturesAreFreeForEverybody">Све могућности су бесплатне за све, заувек!</string>
+  <string name="ifYouLoveLichess">Ако волиш LiXiangQi,</string>
+  <string name="supportUsWithAPatronAccount">подржи нас као покровитељ!</string>
+</resources>

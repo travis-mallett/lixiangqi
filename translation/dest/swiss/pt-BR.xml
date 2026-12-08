@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="swiss">Suíço</string>
   <string name="swissTournaments">Torneios Suíços</string>
@@ -127,4 +127,6 @@ O mais próximo que se pode ter de um round robin online, é jogar um torneio su
   <string name="byes">Byes</string>
   <string name="absences">Ausências</string>
   <string name="tieBreak">Desempate</string>
+  <string name="predefinedUsersHelp">Digite um nome de usuário por linha. Apenas esses jogadores poderão entrar.
+Deixe em branco para permitir todos os jogadores elegíveis.</string>
 </resources>

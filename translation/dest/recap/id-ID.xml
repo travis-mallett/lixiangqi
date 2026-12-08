@@ -1,2 +1,57 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="hiUser">Hai, %s</string>
+  <string name="awaitQuestion">Apa yang kamu lakukan tahun ini?</string>
+  <string name="initTitle">Tahun yang luar biasa untuk Xiangqi!</string>
+  <string name="noGamesText">Kamu tidak memainkan permainan tahun ini.</string>
+  <string name="noGamesCta">Mau bermain sekarang?</string>
+  <string name="gamesYouWon">Dan kamu menang %s!</string>
+  <string name="gamesNextQuestion">Apa yang membawamu ke sana?</string>
+  <string name="timeSpentPlayingExclam">%s dihabiskan untuk bermain!</string>
+  <string name="timeTooMuch">Kamu bermain Xiangqi terlalu lama.</string>
+  <string name="timeALot">Kamu cukup banyak bermain Xiangqi.</string>
+  <string name="timeReasonable">Waktu bermainmu tampaknya masih wajar.</string>
+  <string name="timeHowManyMoves">Berapa banyak langkah yang kamu mainkan selama waktu itu?</string>
+  <string name="xiangqiFoes">Lawan Xiangqi yang paling sering kamu hadapi</string>
+  <string name="firstMoveStats">adalah awal dari %s permainanmu sebagai Merah</string>
+  <string name="puzzlesHelpedTagging">Kamu juga membantu memberi tag pada %s di antaranya.</string>
+  <string name="puzzlesNone">Kamu tidak menyelesaikan teka-teki tahun ini.</string>
+  <string name="puzzlesTryNow">Mau mencoba sekarang?</string>
+  <string name="puzzlesYouWonOnFirstTry">Kamu menyelesaikan %s di antaranya pada percobaan pertama!</string>
+  <string name="sourcesTitle">Dari mana kamu menemukan permainan?</string>
+  <string name="perfsTitle">Kontrol waktu apa yang kamu mainkan?</string>
+  <string name="malwareNoneLoaded">%s iklan dan pelacak yang dimuat</string>
+  <string name="malwareNoSell">Kami tidak menjual data pribadimu</string>
+  <string name="malwareNoAbuse">Kami tidak menyalahgunakan perangkatmu</string>
+  <string name="malwareWarningPrefix">Namun, situs lain bisa melakukannya. Jadi, %s.</string>
+  <string name="malwareWarningCta">berhati-hatilah</string>
+  <string name="thanksTitle">Terima kasih telah bermain di LiXiangQi!</string>
+  <string name="thanksHaveAGreat">Senang kamu bergabung. Semoga %s-mu menyenangkan!</string>
+  <string name="patronCostsThisYear">%1$s LiXiangQi tahun ini berjumlah %2$s.</string>
+  <string name="patronCosts">biaya</string>
+  <string name="patronCharity">LiXiangQi adalah proyek komunitas yang didukung oleh donasi.</string>
+  <string name="patronConsiderDonating">Jika kami telah menghiburmu tahun ini atau kamu mendukung tujuan kami, pertimbangkan untuk %s!</string>
+  <string name="patronMakeDonation">mendukung kami dengan donasi</string>
+  <string name="shareableTitle">Rekap %s-ku</string>
+  <string name="shareableSpentPlaying">waktu bermain</string>
+  <string name="shareableMostPlayedOpponent">lawan yang paling sering dihadapi</string>
+  <string name="shareableFavouriteVariant">varian favorit</string>
+  <string name="shareableFavouriteTimeControl">kontrol waktu favorit</string>
+  <string name="recapReady">Rekap %s-mu siap!</string>
+  <plurals name="nbMovesPlayed">
+    <item quantity="one">%s langkah dimainkan</item>
+    <item quantity="other">%s langkah dimainkan</item>
+  </plurals>
+  <plurals name="nbMoves">
+    <item quantity="one">%s langkah</item>
+    <item quantity="other">%s langkah</item>
+  </plurals>
+  <plurals name="puzzlesThanksVoting">
+    <item quantity="one">Terima kasih telah memberi suara untuk %s teka-teki.</item>
+    <item quantity="other">Terima kasih telah memberi suara untuk %s teka-teki.</item>
+  </plurals>
+  <plurals name="shareableNbPuzzlesSolved">
+    <item quantity="one">%s teka-teki diselesaikan</item>
+    <item quantity="other">%s teka-teki diselesaikan</item>
+  </plurals>
+</resources>

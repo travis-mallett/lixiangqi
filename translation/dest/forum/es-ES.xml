@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="sections">Secciones</string>
+  <string name="introduction">Elige una sección para ver temas o iniciar un debate.</string>
+  <string name="newTopic">Nuevo tema</string>
+  <string name="chooseSection">Elige una sección para tu tema</string>
+  <string name="viewTopics">Ver temas</string>
+  <string name="latestDiscussion">Debate más reciente</string>
+  <string name="noDiscussions">Todavía no hay debates</string>
+  <string name="firstTopic">Inicia el primer tema de esta sección.</string>
+  <string name="teamBoards">Secciones de tus equipos</string>
+  <string name="moderatorBoards">Foros de moderación</string>
+  <string name="privateDiscussions">Debates privados</string>
+  <string name="moderatorBoardsDescription">Los debates del blog y los informes de diagnóstico se mantienen separados de las secciones comunitarias.</string>
+  <string name="topic">Tema</string>
+  <string name="blogDiscussions">Debates del blog comunitario</string>
+  <string name="blogDiscussionsDescription">Debate las publicaciones del blog de la comunidad.</string>
+  <string name="diagnostics">Diagnósticos</string>
+  <string name="diagnosticsDescription">Tus informes de diagnóstico</string>
+  <string name="xiangqiDiscussion">Debate sobre xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Debate sobre estrategia, noticias y eventos de xiangqi.</string>
+  <string name="gameAnalysis">Análisis de partidas</string>
+  <string name="gameAnalysisDescription">Comparte partidas y analiza posiciones con la comunidad.</string>
+  <string name="feedback">Comentarios sobre LiXiangQi</string>
+  <string name="feedbackDescription">Informa de problemas y sugiere mejoras para LiXiangQi.</string>
+  <string name="offTopic">Otros temas</string>
+  <string name="offTopicDescription">Debates de la comunidad sobre temas ajenos al xiangqi.</string>
+  <string name="diagnosticPrivacy">Solo tú y los moderadores de LiXiangQi podéis ver este foro.</string>
+</resources>

@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">Погледајте профил</string>
   <string name="welcome_editProfile">Уредите профил</string>
   <string name="welcome_closing">Уживајте у следећој партији. Видимо се за таблом!</string>
+  <string name="mobileVerificationSubject">Твој код за верификацију на сајту LiXiangQi</string>
+  <string name="mobileVerificationBody">Унеси овај код у апликацију LiXiangQi: %s
+
+Код истиче за 10 минута. Немој га делити ни са ким. Ако ниси затражио овај код, занемари ову поруку.</string>
+  <string name="common_linkNotWorking">(Линк не ради? Покушај да га налепиш у прегледач!)</string>
+  <string name="emailAlreadyInUse_body">Жао нам је, али није могуће регистровати нови налог са овом имејл адресом.
+Ако већ имаш налог повезан са овом адресом, покушај да се пријавиш помоћу ње или ресетуј лозинку ако је се не сећаш.</string>
+  <string name="alreadyConfirmed_body">Твој нови налог на сајту LiXiangQi већ је потврђен. Можеш одмах да се пријавиш и почнеш да играш.</string>
+  <string name="emailAlreadyInUse_subject">Није могуће потврдити твој нови налог на сајту LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">Твој налог је потврђен и спреман за употребу</string>
+  <string name="titleConfirmed_body">Здраво,
+
+Хвала ти на потврди титуле %1$s на сајту LiXiangQi.
+Титула је сада видљива на твом профилу: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Титула %s је потврђена на сајту LiXiangQi</string>
+  <string name="coachUnlocked_body">Здраво,
+
+Драго нам је што можемо да ти пожелимо добродошлицу међу тренере на сајту LiXiangQi.
+Твој тренерски профил те чека на %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Тренерски профил на сајту LiXiangQi је откључан</string>
+  <string name="fishnetKey_body">Здраво,
+
+Ова порука садржи твој приватни кључ за fishnet. Чувај га као лозинку. Исти кључ можеш да користиш на више рачунара, чак и истовремено, али га немој делити ни са ким.
+
+Хвала ти много на помоћи! Захваљујући теби, љубитељи сјангћија широм света моћи ће брзо и темељно да анализирају своје партије.
+
+Твој кључ је:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Твој приватни кључ за fishnet</string>
+  <string name="appealReply_body">Здраво,
+
+Тим модератора је одговорио на твоју жалбу. Да видиш одговор, кликни овде: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Одговор на жалбу на сајту LiXiangQi</string>
+  <string name="accountDeletion_body">Здраво,
+
+На твој захтев, налог „%1$s“ на сајту LiXiangQi биће обрисан за 7 дана од данас.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Брисање налога на сајту LiXiangQi</string>
+  <string name="newPatron_message">Хвала ти што подржаваш LiXiangQi!
+
+Хвала ти на донацији за LiXiangQi. Твоја подршка се непосредно користи за одржавање сајта и развој нових могућности.
+LiXiangQi се у потпуности финансира донацијама корисника попут тебе и заиста ценимо помоћ коју добијамо.
+У знак захвалности, на твом налогу су сада крила покровитеља!</string>
+  <string name="stopPatron_message">Завршетак покровитељске претплате на сајту LiXiangQi
+
+Хвала ти на подршци током протеклог месеца.
+Као мали тим који се у потпуности ослања на великодушне донаторе попут тебе, ценимо сваку донацију!
+Ако желиш да нас подржиш на други начин, овде можеш видети како да помогнеш без новчаног прилога: %1$s.
+За нову донацију посети %2$s.</string>
+  <string name="freePatron_message">Хвала ти на активном учешћу у нашој заједници!
+У знак захвалности поклањамо ти крила покровитеља на месец дана.
+%s</string>
+  <string name="dailyCorrespondence_hello">Здраво и хвала ти што играш дописни сјангћи на сајту LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Ову поруку добијаш јер су ти укључена имејл обавештења о дописним партијама. Можеш их искључити у подешавањима:</string>
+  <string name="dailyCorrespondence_subject">Дневно обавештење о дописним партијама</string>
+  <string name="dailyCorrespondence_yourTurn">На потезу си у партији против %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Преостало ти је %1$s у партији против %2$s:</string>
+  <string name="regards">Срдачан поздрав,
+
+Тим LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Твој поклон за @%s су доживотна крила покровитеља. Хвала ти много!</string>
+  <string name="giftPatronSenderMonth_message">Твој поклон за @%s су крила покровитеља на месец дана. Хвала ти много!</string>
+  <string name="giftPatronRecipientLifetime_message">Од @%s си добио на поклон доживотна крила покровитеља!</string>
+  <string name="giftPatronRecipientMonth_message">Од @%s си добио на поклон крила покровитеља на месец дана!</string>
+  <string name="emailConfirm_action">Активирај налог</string>
+  <string name="emailChange_action">Промени имејл адресу</string>
+  <string name="logIn_action">Пријави се</string>
+  <string name="reopen_subject">Поново отвори налог на сајту LiXiangQi: %s</string>
+  <string name="passwordReset_action">Ресетуј лозинку</string>
 </resources>

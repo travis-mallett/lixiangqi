@@ -82,7 +82,7 @@ final class RelayTourUi(helpers: Helpers, ui: RelayUi, card: RelayCardUi, pageMe
     yield (card, errors)
     errored.nonEmpty.option:
       div(cls := "relay-index__admin")(
-        h2("Ongoing broadcasts with errors"),
+        h2(trans.web.relayOngoingBroadcastsWithErrors.txt()),
         st.section(cls := "relay-cards"):
           errored.map: (tr, errors) =>
             card.render(
@@ -135,13 +135,13 @@ final class RelayTourUi(helpers: Helpers, ui: RelayUi, card: RelayCardUi, pageMe
 
   def allPrivate(pager: Paginator[RelayTour | WithLastRound])(using Context) =
     listLayout("Private Broadcasts", pageMenu("allPrivate"))(
-      boxTop(h1("Private Broadcasts")),
+      boxTop(h1(trans.web.relayPrivateBroadcasts.txt())),
       renderPager(pager)(routes.RelayTour.pager("all-private", _))
     )
 
   def nonOfficial(pager: Paginator[RelayTour | WithLastRound])(using Context) =
     listLayout("Non-Official Broadcasts", pageMenu("nonOfficial"))(
-      boxTop(h1("Non-Official Broadcasts")),
+      boxTop(h1(trans.web.relayNonOfficialBroadcasts.txt())),
       renderPager(pager)(routes.RelayTour.pager("non-official", _))
     )
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="preferences">Tuỳ chỉnh</string>
   <string name="display">Hiển thị</string>
@@ -35,8 +35,8 @@
   <string name="premovesPlayingDuringOpponentTurn">Nước cờ dự đoán (được thực hiện khi đang đến lượt đi của đối phương)</string>
   <string name="takebacksWithOpponentApproval">Hoãn nước đi (với sự chấp thuận của đối thủ)</string>
   <string name="inCasualGamesOnly">Chỉ trong các ván đấu không tính Elo</string>
-  <string name="promoteToQueenAutomatically">Tự động phong cấp thành quân Hậu</string>
-  <string name="explainPromoteToQueenAutomatically">Giữ nút &lt;ctrl&gt; trong khi phong cấp để tạm thời hủy bỏ việc phong cấp tự động</string>
+  <string name="promoteToQueenAutomatically">Tự động phong cấp khi có thể</string>
+  <string name="explainPromoteToQueenAutomatically">Giữ phím Ctrl để tạm thời tắt chế độ phong cấp tự động</string>
   <string name="whenPremoving">Khi đi trước</string>
   <string name="claimDrawOnThreefoldRepetitionAutomatically">Tự động hoà khi lặp cờ ba lần</string>
   <string name="whenTimeRemainingLessThanThirtySeconds">Khi thời gian còn lại &lt; 30 giây</string>
@@ -63,8 +63,8 @@
   <string name="notifyChallenge">Các lời thách đấu</string>
   <string name="notifyTournamentSoon">Giải đấu sắp bắt đầu</string>
   <string name="notifyTimeAlarm">Thời gian đánh cờ qua thư sắp hết</string>
-  <string name="notifyBell">Chuông thông báo khi đang truy cập Lichess</string>
-  <string name="notifyPush">Thông báo tới thiết bị của bạn khi bạn không truy cập Lichess</string>
+  <string name="notifyBell">Chuông thông báo khi đang truy cập LiXiangQi</string>
+  <string name="notifyPush">Thông báo tới thiết bị của bạn khi bạn không truy cập LiXiangQi</string>
   <string name="notifyWeb">Trình duyệt</string>
   <string name="notifyDevice">Thiết bị</string>
   <string name="bellNotificationSound">Âm thanh chuông báo</string>
@@ -82,4 +82,39 @@
   <string name="moveListSettings">Biên bản ván đấu</string>
   <string name="boardSettings">Bàn cờ</string>
   <string name="analysisSettings">Cài đặt phân tích</string>
+  <string name="boardAnimationsCustom">Tuỳ chỉnh</string>
+  <string name="captureAnimation">Ăn quân</string>
+  <string name="checkmateAnimation">Chiếu hết</string>
+  <string name="wxfEnglishNotation">WXF (tiếng Anh)</string>
+  <string name="showUndefendedPiecesHelp">Tô sáng quân mà đối thủ có thể ăn để giành lợi thế quân số.</string>
+  <string name="openingAnimation">Khai cuộc</string>
+  <string name="notifyDirectMessage">Tin nhắn trực tiếp mới</string>
+  <string name="checkAnimation">Chiếu</string>
+  <string name="notifyStudyInvites">Lời mời nghiên cứu</string>
+  <string name="inlineHelp">Hiện các nước đi trên cùng một dòng, gồm cả biến thể và bình luận.</string>
+  <string name="showStaticAnalysisHelp">Hiện đánh giá bộ máy đã lưu, biểu đồ đánh giá và chú giải.</string>
+  <string name="wxfChineseNotation">WXF (tiếng Trung)</string>
+  <string name="maneuverArrowsHelp">Chuỗi nước đi của bộ máy cho cùng một quân</string>
+  <string name="disclosureMode">Bật ẩn biến thể</string>
+  <string name="showManeuverMoveArrowsHelp">Hiện các nước đi liên tiếp của cùng một quân theo phân tích bộ máy.</string>
+  <string name="showCheckableGeneral">Hiện Tướng có thể bị chiếu</string>
+  <string name="boardAnimationsOff">Tắt</string>
+  <string name="showGaugeHelp">Đồng hồ đánh giá cho biết bộ máy ưu thế bên nào: Đỏ hay Đen.</string>
+  <string name="showCheckableGeneralHelp">Tô sáng Tướng có thể bị chiếu, kèm mũi tên chỉ nước chiếu.</string>
+  <string name="showLiveAnnotationsHelp">Hiện ký hiệu chất lượng nước đi từ phân tích bộ máy hiện tại.</string>
+  <string name="notifyTournamentStartReminders">Nhắc giải đấu sắp bắt đầu</string>
+  <string name="showManeuverArrows">Hiện mũi tên mô tả đường đi</string>
+  <string name="showVariationArrowsHelp">Hiện mũi tên chỉ các nước đi thay thế của bộ máy. Dùng Shift để chuyển qua chúng.</string>
+  <string name="automaticNotation">Tự động (theo ngôn ngữ trang)</string>
+  <string name="showCheckableKing">Hiện Tướng có thể bị chiếu</string>
+  <string name="disclosureModeHelp">Mở rộng hoặc thu gọn các nhánh nước đi để tập trung vào biến đang nghiên cứu.</string>
+  <string name="showBestMoveArrowsHelp">Hiện mũi tên chỉ nước đi được bộ máy xếp hạng cao nhất.</string>
+  <string name="boardAnimationsOn">Bật</string>
+  <string name="hoverOverSettingLabelsForHelp">Di chuột qua nhãn cài đặt để xem trợ giúp</string>
+  <string name="showMoveAnnotationsOnBoardHelp">Hiện ký hiệu chú giải bên cạnh quân vừa đi.</string>
+  <string name="boardEventAnimations">Hoạt ảnh khai cuộc, ăn quân, chiếu và chiếu bí</string>
+  <string name="showPinnedPiecesHelp">Tô sáng quân đang che chắn cho quân giá trị hơn khỏi bị tấn công.</string>
+  <string name="notifyForumMentions">Lượt nhắc trên diễn đàn</string>
+  <string name="showLiveGlyphs">Chú giải trực tiếp từ bộ máy</string>
+  <string name="notifyBroadcasts">Buổi phát sóng</string>
 </resources>

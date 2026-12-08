@@ -13,7 +13,7 @@
   <string name="liveBroadcasts">ટુર્નામેન્ટનું લાઈવ પ્રસારણ</string>
   <string name="broadcastCalendar">બ્રોડકાસ્ટ કેલેન્ડર</string>
   <string name="newBroadcast">નવું લાઇવ પ્રસારણ</string>
-  <string name="subscribedBroadcasts">સબ્સ્ક્રાઇબ કરેલા પ્રસારણ </string>
+  <string name="subscribedBroadcasts">સબ્સ્ક્રાઇબ કરેલા પ્રસારણ</string>
   <string name="aboutBroadcasts">પ્રસારણ વિશે</string>
   <string name="howToUseLichessBroadcasts">Lichess પ્રસારણ ઉપયોગ કેવી રીતે કરવો.</string>
   <string name="theNewRoundHelp">નવા રાઉન્ડમાં અગાઉના રાઉન્ડ જેટલા જ સભ્યો અને ફાળો આપનારાઓ હશે.</string>

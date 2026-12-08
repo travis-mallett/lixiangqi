@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Zero advertisement, no tracking</string>
   <string name="correspondenceWithConditionalPremoves">Correspondence Xiangqi with conditional premoves</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standard Xiangqi and %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Deep %s server analysis</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s game per day</item>

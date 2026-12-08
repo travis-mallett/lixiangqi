@@ -425,7 +425,6 @@
   <string name="viewTournament">Vizualizați turneul</string>
   <string name="backToTournament">Înapoi la turneu</string>
   <string name="noDrawBeforeSwissLimit">Nu poți declara remiză înainte ca 30 de mutări să fie jucate într-un turneu elvețian.</string>
-  <string name="thematic">Tematică</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ o partidă oficială jucată</item>
     <item quantity="few">≥ %s partide oficiale</item>

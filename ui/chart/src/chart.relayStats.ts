@@ -83,7 +83,7 @@ const makeDataset = (data: RoundStats, el: HTMLCanvasElement): chart.ChartDatase
         align: 'top',
         offset: -5,
         display: 'auto',
-        formatter: (value: chart.Point) => (value.y === 0 ? '' : 'Round Start'),
+        formatter: (value: chart.Point) => (value.y === 0 ? '' : i18n.site.relayRoundStart),
         color: pink,
       },
       pointRadius: 0,
@@ -106,7 +106,7 @@ const makeDataset = (data: RoundStats, el: HTMLCanvasElement): chart.ChartDatase
         align: 'top',
         offset: -5,
         display: 'auto',
-        formatter: (value: chart.Point) => (value.y === 0 ? '' : 'Round Finish'),
+        formatter: (value: chart.Point) => (value.y === 0 ? '' : i18n.site.relayRoundFinish),
         color: pink,
       },
       pointRadius: 0,
@@ -151,7 +151,7 @@ const makeChart = ($el: Cash, data: RoundStats) => {
           },
           title: {
             display: true,
-            text: 'Time',
+            text: i18n.site.time,
             color: fontColor,
           },
           time: {
@@ -172,7 +172,7 @@ const makeChart = ($el: Cash, data: RoundStats) => {
           },
           title: {
             display: true,
-            text: 'Spectators',
+            text: i18n.site.spectators,
             color: fontColor,
           },
           min: 0,
@@ -197,7 +197,7 @@ const makeChart = ($el: Cash, data: RoundStats) => {
         },
         title: {
           display: true,
-          text: data.viewers[0] ? titleText(data) : 'No viewership stats yet',
+          text: data.viewers[0] ? titleText(data) : i18n.site.noViewershipStats,
           color: fontColor,
         },
       },
@@ -213,7 +213,7 @@ const makeChart = ($el: Cash, data: RoundStats) => {
 };
 
 const titleText = (data: RoundStats): string =>
-  `${data.round.name} • Start - ${dateFormat()(data.round.startsAt)}`;
+  i18n.site.relayViewershipChartTitle(data.round.name, dateFormat()(data.round.startsAt));
 
 const fillData = (viewers: RoundStats['viewers']) => {
   const points: chart.Point[] = [];

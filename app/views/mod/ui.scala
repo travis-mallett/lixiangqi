@@ -22,15 +22,18 @@ private def publicLineSource(source: PublicSource)(using Translate, ClientName):
   case PublicSource.Tournament(id) => views.tournament.ui.tournamentLink(id)
   case PublicSource.Simul(id) => views.simul.ui.link(id)
   case PublicSource.Team(id) => teamLink(id)
-  case PublicSource.Watcher(id) => a(href := routes.Round.watcher(id, Color.white))("Game #", id)
-  case PublicSource.Player(id) => a(href := routes.Round.watcher(id, Color.white))("Game #", id)
+  case PublicSource.Watcher(id) =>
+    a(href := routes.Round.watcher(id, Color.white))(trans.web.modGame.txt(), id)
+  case PublicSource.Player(id) =>
+    a(href := routes.Round.watcher(id, Color.white))(trans.web.modGame.txt(), id)
   case PublicSource.ThreeKingdoms(id) =>
     a(href := routes.ThreeKingdoms.game(id))(trans.site.threeKingdoms(), " #", id)
-  case PublicSource.Study(id) => a(href := routes.Study.show(id))("Study #", id)
+  case PublicSource.Study(id) => a(href := routes.Study.show(id))(trans.web.modStudy.txt(), id)
   case PublicSource.Swiss(id) => views.swiss.ui.link(id)
-  case PublicSource.Forum(id) => a(href := routes.ForumPost.redirect(id))("Forum #", id)
-  case PublicSource.Ublog(id) => a(href := routes.Ublog.redirect(id))("User blog #", id)
-  case PublicSource.Relay(id) => a(href := routes.RelayRound.show("-", "-", id))("Broadcast #", id)
+  case PublicSource.Forum(id) => a(href := routes.ForumPost.redirect(id))(trans.web.modForum.txt(), id)
+  case PublicSource.Ublog(id) => a(href := routes.Ublog.redirect(id))(trans.web.modUserBlog.txt(), id)
+  case PublicSource.Relay(id) =>
+    a(href := routes.RelayRound.show("-", "-", id))(trans.web.modBroadcast.txt(), id)
 
 def permissions(u: User)(using Context, Me) =
   ui.permissions(u, lila.security.Permission.categorized)

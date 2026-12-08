@@ -24,7 +24,7 @@ function renderVoiceChat(ctrl: ChatCtrl) {
   return p.instance
     ? p.instance.render()
     : hl('button.mchat__tab.voicechat.voicechat-slot', {
-        attrs: { 'data-icon': licon.Handset, title: 'Voice chat' },
+        attrs: { 'data-icon': licon.Handset, title: i18n.site.voiceChat },
         hook: bind('click', () => {
           if (!p.loaded) {
             p.loaded = true;

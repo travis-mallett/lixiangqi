@@ -289,4 +289,9 @@
   <string name="variationNumber" comment="%s is a variation number">Variation %s</string>
   <string name="clickToJump">Click to jump</string>
   <string name="currentMove">Current move</string>
+  <string name="invalidSocketData">Invalid %s data</string>
+  <string name="invalidDrawingAnnotations">Invalid drawing annotations or more than 32 shapes</string>
+  <string name="invalidCommentText">Invalid comment text</string>
+  <string name="invalidCommentTitle">Invalid comment title</string>
+  <string name="maximumNodeCountExceeded">Study exceeds maximum node count</string>
 </resources>

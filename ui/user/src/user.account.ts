@@ -111,11 +111,7 @@ site.load.then(() => {
       clean = serialize();
     });
     window.addEventListener('beforeunload', e => {
-      if (
-        clean !== serialize() &&
-        !window.confirm('You have unsaved changes. Are you sure you want to leave?')
-      )
-        e.preventDefault();
+      if (clean !== serialize() && !window.confirm(i18n.site.confirmLeaveUnsavedChanges)) e.preventDefault();
     });
   });
 });

@@ -16,7 +16,35 @@
   <string name="upVote">Voter pour ce problème</string>
   <string name="downVote">Voter contre ce problème</string>
   <string name="yourPuzzleRatingWillNotChange">Votre classement ne changera pas. Notez que les problèmes ne sont pas une compétition. Le classement aide à sélectionner les meilleurs problèmes en fonction de votre niveau.</string>
-  <string name="findTheBestMoveForWhite">Trouvez le meilleur coup pour les Blancs.</string>
+  <string name="findTheBestMoveForWhite">Trouvez le meilleur coup pour les Rouges.</string>
+  <string name="findTheBestMoveForRed">Trouvez le meilleur coup pour les Rouges.</string>
+  <string name="evaluatingMove">Évaluation du coup…</string>
+  <string name="restart">Recommencer</string>
+  <string name="analyze">Analyser</string>
+  <string name="hint">Indice</string>
+  <string name="mateExceedsAllowance">La position reste gagnante, mais le mat prend trop de coups</string>
+  <string name="mateAllowanceDetail">La position reste gagnante, mais le mat prend trop de coups : M%1$s → M%2$s</string>
+  <string name="lineDrawn">Cette variante mène à la nulle</string>
+  <string name="lineLost">Cette variante mène à la défaite</string>
+  <string name="restartPuzzle">Recommencer le problème</string>
+  <string name="tryAnotherMove">Essayez un autre coup</string>
+  <string name="advantageLost">Perte d’avantage trop importante</string>
+  <string name="tryAgain">Réessayer</string>
+  <string name="thisIsTheBestMove">C’est le meilleur coup</string>
+  <string name="continuationAllowed">Ce coup est moins efficace, mais vous pouvez continuer.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Problème résolu en %s coup.</item>
+    <item quantity="other">Problème résolu en %s coups.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Solution de référence : %s coup.</item>
+    <item quantity="other">Solution de référence : %s coups.</item>
+  </plurals>
+  <string name="forcedMateLost">Mat forcé perdu</string>
+  <string name="moveAllowanceExceeded">Limite de coups atteinte</string>
+  <string name="alternativeEvaluationUnavailable">Impossible de vérifier ce coup. Réessayez ou choisissez un autre coup. Aucun résultat n’a été enregistré.</string>
+  <string name="solutionBranchesUnavailable">La solution principale est disponible. Impossible de charger certaines variantes. Sélectionnez Réessayer pour les charger.</string>
+  <string name="noQualifyingThemes">Aucun thème ne remplit les conditions de cette comparaison pour la période choisie.</string>
   <string name="findTheBestMoveForBlack">Trouvez le meilleur coup pour les Noirs.</string>
   <string name="toGetPersonalizedPuzzles">Pour obtenir des problèmes personnalisés :</string>
   <string name="puzzleId">Problème %s</string>

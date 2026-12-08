@@ -220,12 +220,12 @@ export function view(ctrl: StudyForm): VNode {
             href: `/broadcast/${ctrl.relay.data.tour.id}/edit`,
           },
         },
-        'Tournament settings',
+        i18n.site.studyTournamentSettings,
       ),
       hl(
         'a.text',
         { attrs: { 'data-icon': licon.RadioTower, href: `/broadcast/round/${data.id}/edit` } },
-        'Round settings',
+        i18n.site.studyRoundSettings,
       ),
     ]);
   const deleteForms = hl('div', { attrs: { style: 'display: flex' } }, [

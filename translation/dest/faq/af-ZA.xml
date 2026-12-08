@@ -37,9 +37,6 @@ Die geskatte duur van \'n 5 + 3-speletjie is byvoorbeeld 5 × 60 + 40 × 3 = 420
   <string name="durationFormula">(clock initial time) + 40 × (clock increment)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Watter variante kan ek op Lichess speel?</string>
-  <string name="lichessSupportChessAnd">Lichess ondersteun standaard skaak en %1$s.</string>
-  <string name="eightVariants">Agt skaak variante</string>
   <string name="whatIsACPL">Wat is die gemiddelde duisendpootverlies (ACPL)?</string>
   <string name="acplExplanation">Die honderdpion is die meeteenheid wat in skaak gebruik word as voorstelling van die voordeel. \'N Duisendpion is gelyk aan 1/100 van \'n pion. Daarom is 100 duisendpionne = 1 pion. Hierdie waardes speel geen formele rol in die spel nie, maar is nuttig vir spelers en noodsaaklik in rekenaarskaak om posisies te evalueer.
 

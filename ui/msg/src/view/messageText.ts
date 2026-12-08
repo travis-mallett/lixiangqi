@@ -27,9 +27,9 @@ export const renderText = (text: string, teamSubscription = false) =>
     : h('t', text);
 
 const teamUnsub = async (form: HTMLFormElement) => {
-  if (await confirm('Unsubscribe?'))
+  if (await confirm(i18n.site.unsubscribePrompt))
     xhrJson(form.action, {
       method: 'post',
       body: xhrForm({ subscribe: false }),
-    }).then(() => alert('Done!'));
+    }).then(() => alert(i18n.site.unsubscribeDone));
 };

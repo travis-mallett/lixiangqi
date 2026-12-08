@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="perfStats">Izibalo ze-%s</string>
+  <string name="viewTheGames">Buka imidlalo</string>
+  <string name="provisional">okwesikhashana</string>
+  <string name="notEnoughRatedGames">Ayikadlaliwe imidlalo eyanele ebalwa emaphuzwini ukuze kutholakale isilinganiso esithembekile.</string>
+  <string name="progressOverLastXGames">Inqubekela phambili emidlalweni yokugcina engu-%s:</string>
+  <string name="ratingDeviation">Ukuchezuka kwesilinganiso: %s.</string>
+  <string name="ratingDeviationTooltip">Inani eliphansi lisho ukuthi isilinganiso sizinze kakhulu. Uma inani lingaphezu kuka-%1$s, isilinganiso sithathwa njengesesikhashana. Ukuze ufakwe ohlwini lwamazinga, leli nani kufanele libe ngaphansi kuka-%2$s (i-xiangqi evamile) noma kuka-%3$s (eminye imidlalo).</string>
+  <string name="totalGames">Ingqikithi yemidlalo</string>
+  <string name="ratedGames">Imidlalo ebalwa emaphuzwini</string>
+  <string name="tournamentGames">Imidlalo yemiqhudelwano</string>
+  <string name="berserkedGames">Imidlalo esetshenziswe kuyo i-Berserk</string>
+  <string name="timeSpentPlaying">Isikhathi esichithwe kudlalwa</string>
+  <string name="averageOpponent">Isilinganiso salabo odlala nabo</string>
+  <string name="victories">Ukunqoba</string>
+  <string name="defeats">Ukuhlulwa</string>
+  <string name="disconnections">Ukunqamuka koxhumano</string>
+  <string name="notEnoughGames">Ayikadlaliwe imidlalo eyanele</string>
+  <string name="highestRating">Amaphuzu aphezulu kakhulu: %s</string>
+  <string name="lowestRating">Amaphuzu aphansi kakhulu: %s</string>
+  <string name="fromXToY">kusuka ku-%1$s kuya ku-%2$s</string>
+  <string name="winningStreak">Ukunqoba okulandelanayo</string>
+  <string name="losingStreak">Ukuhlulwa okulandelanayo</string>
+  <string name="longestStreak">Uchungechunge olude kunawo wonke: %s</string>
+  <string name="currentStreak">Uchungechunge lwamanje: %s</string>
+  <string name="bestRated">Ukunqoba abadlali abanamaphuzu aphezulu kakhulu</string>
+  <string name="gamesInARow">Imidlalo edlalwe ilandelana</string>
+  <string name="lessThanOneHour">Kungaphansi kwehora phakathi kwemidlalo</string>
+  <string name="maxTimePlaying">Isikhathi eside kunazo zonke esichithwe kudlalwa</string>
+  <string name="now">manje</string>
+</resources>

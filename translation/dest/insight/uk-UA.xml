@@ -8,4 +8,37 @@
   <string name="crunchingData">Тепер аналітика оброблюється лише для вас!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Можливо, попросіть їх змінити %s?</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">налаштування аналітики</string>
+  <string name="insightCrunchingData">Тепер аналітика оброблюється лише для вас!</string>
+  <string name="xiangqiInsights">Статистика сянці</string>
+  <string name="insightsHeading">Статистика</string>
+  <string name="insightPresets">Готові звіти</string>
+  <string name="insightFilters">Фільтри</string>
+  <string name="clearAllFilters">Скинути всі фільтри</string>
+  <string name="insightsUnavailable">Статистика недоступна.</string>
+  <string name="tryAgainLater">Спробуйте пізніше.</string>
+  <string name="gamesUsedForInsight">Кілька партій, використаних для формування звіту</string>
+  <string name="newGamesToLearnFrom">Є нові партії для вивчення!</string>
+  <string name="updateInsights">Оновити статистику</string>
+  <string name="tryOutTutor">Спробувати наставника</string>
+  <string name="compareToYourPeers">Порівняйте себе з гравцями близького рейтингу!</string>
+  <string name="insightDefinitions">Визначення</string>
+  <string name="insightCountsSelected">Вибрано %1$s із %2$s</string>
+  <string name="insightPresetRatingGain">З ким я набираю більше очок рейтингу: зі слабшими чи сильнішими суперниками?</string>
+  <string name="insightPresetMoveSpeed">Як швидко я ходжу кожною фігурою в кулі та бліці?</string>
+  <string name="insightPresetSideAccuracy">Наскільки точно я граю за червоних або за чорних?</string>
+  <string name="insightPresetPunishBlunders">Як часто я користуюся грубими помилками суперника на кожній стадії партії?</string>
+  <string name="insightPresetMaterialImbalance">Як нерівність матеріалу впливає на мої результати?</string>
+  <string name="insightPresetTimePressure">Наскільки точні мої ходи за браку часу?</string>
+  <string name="insightPresetOpponentRating">Який середній рейтинг моїх суперників у кожному варіанті?</string>
+  <string name="insightPresetOpeningAccuracy">Наскільки добре я ходжу кожною фігурою в дебюті?</string>
+  <string name="insightPresetAcplByDate">Середня втрата сотих часток пішака за датою</string>
+  <string name="insightPresetBlursByDate">Втрати фокусу за датою</string>
+  <string name="insightPresetAcplByBlur">Середня втрата сотих часток пішака залежно від втрати фокусу</string>
+  <string name="insightPresetBlursByResult">Втрати фокусу за результатом</string>
+  <string name="insightPresetAcplByTimeVariance">Середня втрата сотих часток пішака за розкидом часу ходів</string>
+  <string name="insightPresetBlurByTimeVariance">Втрати фокусу за розкидом часу ходів</string>
+  <string name="insightPresetTimeVarianceByDate">Розкид часу ходів за датою</string>
+  <string name="insightSelectAll">Вибрати все</string>
+  <string name="insightAllSelected">Вибрано все</string>
+  <string name="insightNoMatchesFound">Збігів не знайдено</string>
 </resources>

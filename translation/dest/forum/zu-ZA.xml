@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Izigaba</string>
+  <string name="introduction">Khetha isigaba ukuze uphequlule izihloko noma uqale ingxoxo.</string>
+  <string name="newTopic">Isihloko esisha</string>
+  <string name="chooseSection">Khetha isigaba sesihloko sakho</string>
+  <string name="viewTopics">Buka izihloko</string>
+  <string name="latestDiscussion">Ingxoxo yakamuva</string>
+  <string name="noDiscussions">Azikabi khona izingxoxo</string>
+  <string name="firstTopic">Qala isihloko sokuqala kulesi sigaba.</string>
+  <string name="teamBoards">Izigaba zamaqembu akho</string>
+  <string name="moderatorBoards">Izinkundla zabaphathi</string>
+  <string name="privateDiscussions">Izingxoxo eziyimfihlo</string>
+  <string name="moderatorBoardsDescription">Izingxoxo zamabhulogi nemibiko yokuxilonga kugcinwa ngokwehlukana nezigaba zomphakathi.</string>
+  <string name="topic">Isihloko</string>
+  <string name="blogDiscussions">Izingxoxo zamabhulogi omphakathi</string>
+  <string name="blogDiscussionsDescription">Xoxani ngezindatshana zamabhulogi omphakathi.</string>
+  <string name="diagnostics">Ukuxilonga</string>
+  <string name="diagnosticsDescription">Imibiko yakho yokuxilonga</string>
+  <string name="xiangqiDiscussion">Ingxoxo ye-xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Xoxani ngamasu, izindaba nemicimbi ye-xiangqi.</string>
+  <string name="gameAnalysis">Ukuhlaziya imidlalo</string>
+  <string name="gameAnalysisDescription">Yabelana ngemidlalo uhlaziye nezimo nabanye emphakathini.</string>
+  <string name="feedback">Imibono nge-LiXiangQi</string>
+  <string name="feedbackDescription">Bika izinkinga bese uphakamisa izindlela zokuthuthukisa i-LiXiangQi.</string>
+  <string name="offTopic">Ezinye izihloko</string>
+  <string name="offTopicDescription">Izingxoxo zomphakathi ngezinto ezingaphathelene ne-xiangqi.</string>
+  <string name="diagnosticPrivacy">Nguwe kuphela nabaphathi be-LiXiangQi eningabona le nkundla.</string>
+</resources>

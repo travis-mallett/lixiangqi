@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">рекомендації для спілкування</string>
   <string name="blogRules">правила допису</string>
   <string name="fairPlay">Чесна гра</string>
+  <string name="temporarilyRestrictedFromPlaying">Можливість грати з вашого облікового запису тимчасово обмежено.</string>
 </resources>

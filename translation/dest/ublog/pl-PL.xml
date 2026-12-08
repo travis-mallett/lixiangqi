@@ -60,7 +60,7 @@
   <string name="imageAlt">Tekst alternatywny obrazu</string>
   <string name="imageCredit">Prawa autorskie</string>
   <string name="deleteBlog">Usuń bezpowrotnie ten wpis na blogu</string>
-  <string name="safeToUseImages">Można bezpieczne korzystać z obrazków dostępnych na następujących stronach internetowych: </string>
+  <string name="safeToUseImages">Można bezpieczne korzystać z obrazków dostępnych na następujących stronach internetowych:</string>
   <string name="selectPostTopics">Wybierz tematy, których dotyczy Twój post</string>
   <string name="useImagesYouMadeYourself">Możesz również używać obrazów, które sam stworzyłeś, zdjęć, które zrobiłeś, zrzutów ekranu Lichess... czegokolwiek co nie jest chronione prawem autorskim kogoś innego.</string>
   <string name="safeAndRespectfulContent">Publikuj proszę wyłącznie wyważone i taktowne treści. Nie kopiuj materiałów od innych.</string>
@@ -68,4 +68,24 @@
   <string name="blogTips">Nasze proste rady dotyczące pisania dobrych wpisów na blogu</string>
   <string name="discussThisBlogPostInTheForum">Omów ten wpis na forum</string>
   <string name="youBlockedByBlogAuthor">Jesteś zablokowany przez autora bloga.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Oficjalny wpis LiXiangQi</string>
+  <string name="publishAsOfficial">Opublikuj jako oficjalny wpis LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Opublikowane wpisy pojawią się na blogu LiXiangQi. Zachowujemy pierwotnego autora; inni oficjalni wydawcy nie mogą edytować wpisu.</string>
+  <string name="officialPostPermissionRequired">Moderatorzy bloga mogą promować wpisy społeczności. Zmiana istniejącego statusu oficjalnego wpisu lub publikacja oficjalnego szkicu wymaga zgody autora na oficjalną publikację.</string>
+  <string name="articleLanguage">Język artykułu</string>
+  <string name="translations">Tłumaczenia</string>
+  <string name="originalArticle">Oryginalny artykuł</string>
+  <string name="translationUnavailable">Ten artykuł nie jest dostępny w preferowanym języku. Wybierz jedną z dostępnych wersji poniżej.</string>
+  <string name="translationNeedsReview">Oryginał uległ zmianie. To tłumaczenie oczekuje na sprawdzenie.</string>
+  <string name="translatedBy">Tłumaczenie: %s</string>
+  <string name="reviewedBy">Recenzja: %s</string>
+  <string name="translator">Tłumacz</string>
+  <string name="translationPublished">Data pierwszej publikacji tłumaczenia</string>
+  <string name="translationUpdated">Zaktualizowano tłumaczenie</string>
+  <string name="translationReviewed">Sprawdziłem/-am tę wersję pod kątem zgodności językowej i technicznej z aktualnym oryginałem oraz poprawnego wyświetlania.</string>
+  <string name="publishTranslation">Opublikuj tłumaczenie</string>
+  <string name="unpublishTranslation">Wycofaj tłumaczenie</string>
+  <string name="translationConflict">Artykuł lub tłumaczenie uległy zmianie. Przed zapisaniem wczytaj ponownie edytor.</string>
+  <string name="translationReviewRequired">Sprawdź tę wersję przed publikacją.</string>
 </resources>

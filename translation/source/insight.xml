@@ -8,4 +8,37 @@
   <string name="crunchingData">Now crunching data just for you!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Maybe ask them to change their %s?</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">insights settings</string>
+  <string name="xiangqiInsights">Xiangqi Insights</string>
+  <string name="insightsHeading">Insights</string>
+  <string name="insightPresets">Presets</string>
+  <string name="insightFilters">Filters</string>
+  <string name="clearAllFilters">Clear all filters</string>
+  <string name="insightsUnavailable">Insights are unavailable.</string>
+  <string name="tryAgainLater">Please try again later.</string>
+  <string name="gamesUsedForInsight">Some of the games used to generate this insight</string>
+  <string name="newGamesToLearnFrom">There are new games to learn from!</string>
+  <string name="updateInsights">Update insights</string>
+  <string name="tryOutTutor">Try out Tutor</string>
+  <string name="compareToYourPeers">Compare to your peers!</string>
+  <string name="insightCrunchingData">Now crunching data just for you!</string>
+  <string name="insightDefinitions">Definitions</string>
+  <string name="insightCountsSelected">%1$s of %2$s selected</string>
+  <string name="insightPresetRatingGain">Do I gain more rating points against weaker or stronger opponents?</string>
+  <string name="insightPresetMoveSpeed">How quickly do I move each piece in bullet and blitz games?</string>
+  <string name="insightPresetSideAccuracy">How accurate am I when playing Red or Black?</string>
+  <string name="insightPresetPunishBlunders">How often do I punish blunders made by my opponent during each game phase?</string>
+  <string name="insightPresetMaterialImbalance">How does material imbalance affect my results?</string>
+  <string name="insightPresetTimePressure">How accurate are my moves under time pressure?</string>
+  <string name="insightPresetOpponentRating">What is the average rating of my opponents across each variant?</string>
+  <string name="insightPresetOpeningAccuracy">How well do I move each piece in the opening?</string>
+  <string name="insightPresetAcplByDate">ACPL by date</string>
+  <string name="insightPresetBlursByDate">Blurs by date</string>
+  <string name="insightPresetAcplByBlur">ACPL by blur</string>
+  <string name="insightPresetBlursByResult">Blurs by result</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL by time variance</string>
+  <string name="insightPresetBlurByTimeVariance">Blur by time variance</string>
+  <string name="insightPresetTimeVarianceByDate">Time variance by date</string>
+  <string name="insightSelectAll">Select all</string>
+  <string name="insightAllSelected">All selected</string>
+  <string name="insightNoMatchesFound">No matches found</string>
 </resources>

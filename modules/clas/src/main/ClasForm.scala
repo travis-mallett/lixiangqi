@@ -23,7 +23,7 @@ final class ClasForm(
         "name" -> cleanText(minLength = 3, maxLength = 100),
         "desc" -> cleanText(minLength = 0, maxLength = 2000),
         "teachers" -> nonEmptyText.verifying(
-          "Invalid teacher list",
+          "validation:invalidTeacherList",
           str =>
             val ids = readTeacherIds(str)
             ids.nonEmpty && ids.sizeIs <= 10 && ids.forall: id =>
@@ -65,8 +65,8 @@ final class ClasForm(
     def invite(c: Clas) = Form:
       mapping(
         "username" -> lila.common.Form.username.historicalField
-          .verifying("Unknown username", { blockingFetchUser(_).exists(!_.isBot) })
-          .verifying("This is a teacher", u => !c.teachers.contains(u.id)),
+          .verifying("validation:unknownUsername", { blockingFetchUser(_).exists(!_.isBot) })
+          .verifying("validation:thisIsATeacher", u => !c.teachers.contains(u.id)),
         "realName" -> cleanNonEmptyText.into[RealName]
       )(InviteStudent.apply)(unapply)
 
@@ -85,8 +85,10 @@ final class ClasForm(
       mapping(
         "realNames" -> cleanNonEmptyText
       )(ManyNewStudent.apply)(_.realNamesText.some).verifying(
-        s"There can't be more than ${lila.clas.Clas.maxStudents} per class. Split the students into more classes.",
-        _.realNames.lengthIs <= max
+        lila.common.Form
+          .localizedError[ManyNewStudent]("validation:tooManyStudentsInClass", lila.clas.Clas.maxStudents)(
+            _.realNames.lengthIs <= max
+          )
       )
 
   private def blockingFetchUser(username: UserStr) =

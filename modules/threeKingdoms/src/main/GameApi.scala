@@ -8,7 +8,8 @@ final class GameApi(
     repo: GameRepo,
     streams: GameStreams,
     variantStats: lila.user.VariantStatsApi,
-    accounting: GameAccounting
+    accounting: GameAccounting,
+    conditionalMoves: ConditionalMoves
 )(using Executor, Scheduler):
   private val queue = AsyncActorSequencers[GameId](
     Max(32),
@@ -51,7 +52,40 @@ final class GameApi(
         case true =>
           streams.publish(next)
           lila.common.Bus.pub(MatchUpdated(next))
-          if next.position.finished then settle(next) else fuccess(next)
+          if next.position.finished then conditionalMoves.clear(next) >> settle(next)
+          else if next.events.size < previous.events.size then conditionalMoves.clear(next).inject(next)
+          else if next.events.size > previous.events.size then playConditional(next)
+          else fuccess(next)
+
+  def saveConditional(
+      id: GameId,
+      user: UserId,
+      revision: Int,
+      lines: ConditionalMoves.Lines,
+      expected: Long
+  ): Fu[Long] =
+    queue(id):
+      repo
+        .byId(id)
+        .flatMap:
+          case Some(game) if game.revision == revision && game.userIds.contains(user) =>
+            conditionalMoves.save(game, user, lines, expected)
+          case _ => fufail(ConditionalMoves.StalePlan)
+
+  private def playConditional(game: KingdomGame): Fu[KingdomGame] =
+    game
+      .seats(game.position.turn.ordinal)
+      .userId
+      .fold(fuccess(game)): user =>
+        conditionalMoves
+          .snapshot(game, user)
+          .flatMap: (version, lines) =>
+            lines.headOption.flatMap(_.headOption) match
+              case Some(step) if step.actor == game.position.turn.color =>
+                game.move(user, step.action, nowMillis) match
+                  case Right(next) => persist(game, next)
+                  case Left(_) => conditionalMoves.save(game, user, Nil, version).inject(game)
+              case _ => fuccess(game)
 
   def tick(): Funit =
     repo.expired(nowMillis).flatMap { games =>

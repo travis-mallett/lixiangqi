@@ -39,9 +39,6 @@ For instance, the estimated duration of a 5+3 game is 5 × 60 + 40 × 3 = 420 se
   <string name="durationFormula">(clock initial time in seconds) + 40 × (clock increment)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">What variants can I play on Lixiangqi?</string>
-  <string name="lichessSupportChessAnd">Lixiangqi supports standard Xiangqi and %1$s.</string>
-  <string name="eightVariants">8 Xiangqi variants</string>
   <string name="whatIsACPL">What is the average centipawn loss (ACPL)?</string>
   <string name="acplExplanation">The centipawn is the unit of measure used in Xiangqi as representation of the advantage. A centipawn is equal to 1/100th of a pawn. Therefore 100 centipawns = 1 pawn. These values play no formal role in the game but are useful to players, and essential in computer Xiangqi, for evaluating positions.
 

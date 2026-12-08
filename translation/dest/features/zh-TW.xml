@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">零廣告與追蹤</string>
   <string name="correspondenceWithConditionalPremoves">可以預先移動的通訊棋局</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">基本西洋棋與其他 %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">%s 深度分析</string>
   <plurals name="gamesPerDay">
     <item quantity="other">每天 %s 局</item>

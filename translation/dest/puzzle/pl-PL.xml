@@ -106,4 +106,36 @@ Graj partie szybkie i klasyczne, aby zwiększyć swoje szanse na dodanie zadania
   <string name="noPuzzlesToShow">Nic do pokazania, najpierw rozwiąż kilka zadań!</string>
   <string name="improvementAreasDescription">Trenuj, aby zoptymalizować swoje postępy!</string>
   <string name="strengthDescription">Najlepiej sobie radzisz z tymi motywami</string>
+  <string name="evaluatingMove">Ocena ruchu</string>
+  <string name="restart">Rozpocznij od nowa</string>
+  <string name="analyze">Analizuj</string>
+  <string name="hint">Podpowiedź</string>
+  <string name="mateExceedsAllowance">Nadal wygrywasz, ale potrzeba za wielu ruchów</string>
+  <string name="mateAllowanceDetail">Nadal wygrywasz, ale potrzeba za wielu ruchów: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Ten wariant prowadzi do remisu</string>
+  <string name="lineLost">Ten wariant prowadzi do przegranej</string>
+  <string name="restartPuzzle">Rozpocznij zadanie od nowa</string>
+  <string name="tryAnotherMove">Spróbuj innego ruchu</string>
+  <string name="advantageLost">Utrata zbyt dużej przewagi</string>
+  <string name="tryAgain">Spróbuj ponownie</string>
+  <string name="thisIsTheBestMove">To najlepszy ruch</string>
+  <string name="continuationAllowed">To nie najskuteczniejszy ruch, ale można kontynuować.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Zadanie rozwiązane w %s ruchu.</item>
+    <item quantity="few">Zadanie rozwiązane w %s ruchach.</item>
+    <item quantity="many">Zadanie rozwiązane w %s ruchach.</item>
+    <item quantity="other">Zadanie rozwiązane w %s ruchach.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Rozwiązanie wzorcowe: %s ruch.</item>
+    <item quantity="few">Rozwiązanie wzorcowe: %s ruchy.</item>
+    <item quantity="many">Rozwiązanie wzorcowe: %s ruchów.</item>
+    <item quantity="other">Rozwiązanie wzorcowe: %s ruchów.</item>
+  </plurals>
+  <string name="forcedMateLost">Wymuszony mat utracony</string>
+  <string name="moveAllowanceExceeded">Wykorzystano limit ruchów</string>
+  <string name="alternativeEvaluationUnavailable">Nie udało się zweryfikować tego ruchu. Spróbuj ponownie lub wybierz inny. Wynik nie został zapisany.</string>
+  <string name="solutionBranchesUnavailable">Główne rozwiązanie jest gotowe, ale nie udało się wczytać części wariantów. Wybierz „Spróbuj ponownie”, aby je wczytać.</string>
+  <string name="findTheBestMoveForRed">Znajdź najlepszy ruch czerwonych.</string>
+  <string name="noQualifyingThemes">W wybranym okresie żaden motyw nie kwalifikuje się do tego porównania.</string>
 </resources>

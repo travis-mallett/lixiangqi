@@ -414,7 +414,6 @@
   </plurals>
   <string name="viewTournament">Sellet ouzh an tournamant</string>
   <string name="backToTournament">Distreiñ d\'an tournamant</string>
-  <string name="thematic">Tematek</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s c\'hrogad renket</item>
     <item quantity="two">≥ %s grogad renket</item>

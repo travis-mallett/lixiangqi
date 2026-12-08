@@ -1,2 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="challengesX">Izinselelo: %1$s</string>
+  <string name="challengeToPlay">Phonsela inselelo</string>
+  <string name="challengeDeclined">Inselelo yenqatshiwe.</string>
+  <string name="challengeAccepted">Inselelo yamukelwe!</string>
+  <string name="challengeCanceled">Inselelo ikhanseliwe.</string>
+  <string name="registerToSendChallenges">Bhalisa ukuze ukwazi ukuthumela izinselelo kulo msebenzisi.</string>
+  <string name="youCannotChallengeX">Awukwazi ukuphonsela u-%s inselelo.</string>
+  <string name="xDoesNotAcceptChallenges">U-%s akazamukeli izinselelo.</string>
+  <string name="yourXRatingIsTooFarFromY">Kunomehluko omkhulu phakathi kwamaphuzu akho e-%1$s namaphuzu ka-%2$s.</string>
+  <string name="cannotChallengeDueToProvisionalXRating">Awukwazi ukuphonsela inselelo ngoba amaphuzu e-%s awakazinzi.</string>
+  <string name="xOnlyAcceptsChallengesFromFriends">U-%s wamukela izinselelo zabangani kuphela.</string>
+  <string name="declineGeneric">Okwamanje angizamukeli izinselelo.</string>
+  <string name="declineLater">Isikhathi asingivumeli manje. Ngicela uphinde ungibuze kamuva.</string>
+  <string name="declineTooFast">Lesi sikhathi sifushane kakhulu kimi. Ngicela uphinde ungiphonsele inselelo yomdlalo onesikhathi eside.</string>
+  <string name="declineTooSlow">Lesi sikhathi side kakhulu kimi. Ngicela uphinde ungiphonsele inselelo yomdlalo osheshayo.</string>
+  <string name="declineTimeControl">Angizamukeli izinselelo ezinalesi sikhathi sokudlala.</string>
+  <string name="declineRated">Ngicela ungithumelele inselelo ebalwa emaphuzwini.</string>
+  <string name="declineCasual">Ngicela ungithumelele inselelo engabalwa emaphuzwini.</string>
+  <string name="declineStandard">Okwamanje angizamukeli izinselelo zezinye izinhlobo zomdlalo.</string>
+  <string name="declineVariant">Okwamanje angifuni ukudlala lolu hlobo lomdlalo.</string>
+  <string name="declineNoBot">Angizamukeli izinselelo zamarobhothi.</string>
+  <string name="declineOnlyBot">Ngamukela izinselelo zamarobhothi kuphela.</string>
+  <string name="inviteLichessUser">Noma umeme umsebenzisi we-LiXiangQi:</string>
+</resources>

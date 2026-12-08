@@ -309,10 +309,10 @@ final class AccountPref(helpers: Helpers, helper: PrefHelper, bits: AccountUi):
     )
 
   def network(cfRouting: Boolean)(using ctx: Context) =
-    AccountPage("Network", "network"):
+    AccountPage(trans.web.prefNetwork.txt(), "network"):
       div(cls := "box box-pad")(
         standardFlash,
-        h1(cls := "box__top")("Network"),
+        h1(cls := "box__top")(trans.web.prefNetwork.txt()),
         flashMessage("quiet")(
           "You are currently using ",
           if cfRouting then "Content Delivery Network (CDN) routing."

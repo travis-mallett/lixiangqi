@@ -40,7 +40,7 @@ object mod:
     charges.nonEmpty.option(
       mzSection("plan")(
         strong(cls := "text inline", dataIcon := patronIconChar)(
-          "Patron payments",
+          trans.web.userPatronPayments.txt(),
           Granter.opt(_.PayPal).option {
             charges.find(_.giftTo.isEmpty).flatMap(_.payPal).flatMap(_.subId).map { subId =>
               frag(
@@ -56,8 +56,9 @@ object mod:
           charges.map { c =>
             li(
               c.giftTo match
-                case Some(giftedId) if u.is(giftedId) => frag("Gift from", userIdLink(c.userId), " ")
-                case Some(giftedId) => frag("Gift to", userIdLink(giftedId.some), " ")
+                case Some(giftedId) if u.is(giftedId) =>
+                  frag(trans.web.userGiftFrom.txt(), userIdLink(c.userId), " ")
+                case Some(giftedId) => frag(trans.web.userGiftTo.txt(), userIdLink(giftedId.some), " ")
                 case _ => emptyFrag
               ,
               c.money.display,
@@ -88,20 +89,20 @@ object mod:
             th(dataSortAsc)(
               pluralize("linked user", userLogins.otherUsers.size),
               ((max < 1000 || othersPartiallyLoaded) && !readOnly).option:
-                frag(nbsp, a(cls := "more-others")("Load more"))
+                frag(nbsp, a(cls := "more-others")(trans.web.userLoadMore.txt()))
             ),
-            Granter.opt(_.Admin).option(th(dataSortAsc)("Email")),
-            thSortNumber(dataSortDefault)("Same"),
-            th("Games"),
-            thSortNumber(playban)(cls := "i", title := "Playban"),
-            thSortNumber(alt)(cls := "i", title := "Alt"),
-            thSortNumber(shadowban)(cls := "i", title := "Shadowban"),
-            thSortNumber(boosting)(cls := "i", title := "Boosting"),
-            thSortNumber(engine)(cls := "i", title := "Engine"),
-            thSortNumber(closed)(cls := "i", title := "Closed"),
-            thSortNumber(reportban)(cls := "i", title := "Reportban"),
-            thSortNumber(notesText)(cls := "i", title := "Notes"),
-            thSortNumber(iconTag(Icon.InkQuill))(cls := "i", title := "Appeals"),
+            Granter.opt(_.Admin).option(th(dataSortAsc)(trans.site.email.txt())),
+            thSortNumber(dataSortDefault)(trans.web.userSame.txt()),
+            th(trans.site.games.txt()),
+            thSortNumber(playban)(cls := "i", title := trans.web.userPlayban.txt()),
+            thSortNumber(alt)(cls := "i", title := trans.web.userAlt.txt()),
+            thSortNumber(shadowban)(cls := "i", title := trans.web.userShadowban.txt()),
+            thSortNumber(boosting)(cls := "i", title := trans.web.userBoosting.txt()),
+            thSortNumber(engine)(cls := "i", title := trans.web.userEngine.txt()),
+            thSortNumber(closed)(cls := "i", title := trans.web.userClosed.txt()),
+            thSortNumber(reportban)(cls := "i", title := trans.web.userReportban.txt()),
+            thSortNumber(notesText)(cls := "i", title := trans.web.userNotes.txt()),
+            thSortNumber(iconTag(Icon.InkQuill))(cls := "i", title := trans.web.userAppeals.txt()),
             thSortNumber("Created"),
             thSortNumber("Active"),
             readOnly.not.option(ModUserTableUi.selectAltAll)
@@ -221,10 +222,10 @@ object mod:
           table(cls := "slist slist--sort spy_filter")(
             thead(
               tr(
-                th("Country"),
-                th("Proxy"),
-                th("Region"),
-                th("City"),
+                th(trans.web.userCountry.txt()),
+                th(trans.web.userProxy.txt()),
+                th(trans.web.userRegion.txt()),
+                th(trans.web.userCity.txt()),
                 thSortNumber("Date")
               )
             ),
@@ -234,7 +235,9 @@ object mod:
                 .map: l =>
                   tr(dataValue := l.value.location.id)(
                     td(l.value.location.country),
-                    td(l.value.proxy.name.map { proxy => span(cls := "proxy", title := "Proxy")(proxy) }),
+                    td(l.value.proxy.name.map { proxy =>
+                      span(cls := "proxy", title := trans.web.userProxy.txt())(proxy)
+                    }),
                     td(l.value.location.region),
                     td(l.value.location.city),
                     td(dataSort := l.date.toMillis)(pastMomentServer(l.date))
@@ -251,9 +254,9 @@ object mod:
               tr(
                 th(pluralize("Device", logins.uas.size)),
                 th("OS"),
-                th("Client"),
+                th(trans.web.userClient.txt()),
                 thSortNumber("Date"),
-                th("Type")
+                th(trans.web.userType.txt())
               )
             ),
             tbody(
@@ -283,7 +286,7 @@ object mod:
                 th(pluralize("IP", logins.ips.size)),
                 thSortNumber("Alts"),
                 th,
-                th("Client"),
+                th(trans.web.userClient.txt()),
                 thSortNumber("Date"),
                 canIpBan.option(thSortNumber)
               )
@@ -294,7 +297,9 @@ object mod:
                 tr(cls := ip.blocked.option("blocked"), dataValue := renderedIp, dataTags := ip.location.id)(
                   td(a(href := routes.Mod.singleIp(renderedIp))(renderedIp)),
                   td(dataSort := ip.alts.score)(altMarks(ip.alts)),
-                  td(ip.proxy.name.map { proxy => span(cls := "proxy", title := "Proxy")(proxy) }),
+                  td(ip.proxy.name.map { proxy =>
+                    span(cls := "proxy", title := trans.web.userProxy.txt())(proxy)
+                  }),
                   td(ip.clients.toList.map(_.toString).sorted.mkString(", ")),
                   td(dataSort := ip.ip.date.toMillis)(pastMomentServer(ip.ip.date)),
                   canIpBan.option(
@@ -321,7 +326,7 @@ object mod:
               tr(
                 th(pluralize("Print", logins.prints.size)),
                 thSortNumber("Alts"),
-                th("Client"),
+                th(trans.web.userClient.txt()),
                 thSortNumber("Date"),
                 canFpBan.option(thSortNumber)
               )

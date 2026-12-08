@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">οδηγίες επικοινωνίας με άλλους χρήστες</string>
   <string name="blogRules">κανόνες που διέπουν τη λειτουργία των ιστολογίων</string>
   <string name="fairPlay">ευγενής άμιλλα</string>
+  <string name="temporarilyRestrictedFromPlaying">Ο λογαριασμός σας έχει προσωρινό περιορισμό συμμετοχής σε παρτίδες.</string>
 </resources>

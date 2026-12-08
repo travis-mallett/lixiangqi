@@ -31,17 +31,17 @@ final class RelayMenuUi(helpers: Helpers):
       ),
       a(href := routes.RelayTour.calendar, cls := menu.activeO("calendar"))(trc.broadcastCalendar()),
       a(href := routes.RelayTour.help, cls := menu.activeO("help"))(trc.aboutBroadcasts()),
-      a(href := routes.RelayTour.app, cls := menu.activeO("app"))("Broadcaster App"),
+      a(href := routes.RelayTour.app, cls := menu.activeO("app"))(trans.web.relayBroadcasterApp.txt()),
       Granter
         .opt(_.StudyAdmin)
         .option:
           frag(
             div(cls := "sep"),
             a(href := routes.RelayTour.pager("all-private"), cls := menu.activeO("allPrivate"))(
-              "Private Broadcasts"
+              trans.web.relayPrivateBroadcasts.txt()
             ),
             a(href := routes.RelayTour.pager("non-official"), cls := menu.activeO("nonOfficial"))(
-              "Non-Official Broadcasts"
+              trans.web.relayNonOfficialBroadcasts.txt()
             )
           )
       ,

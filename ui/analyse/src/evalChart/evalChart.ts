@@ -92,7 +92,7 @@ export class EvalChart {
     this.svg = svgEl('svg', {
       class: 'study-eval-svg',
       role: 'img',
-      'aria-label': 'Evaluation graph',
+      'aria-label': i18n.site.analysisEvaluationGraph,
     });
     this.tooltip = document.createElement('div');
     this.tooltip.className = 'study-eval-tooltip';

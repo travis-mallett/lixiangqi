@@ -49,4 +49,5 @@
   <string name="forExample">例如：%s</string>
   <string name="ticksTheScopes">会勾选 %1$s 和 %2$s 权限范围，并设置令牌描述。</string>
   <string name="givingPrefilledUrls">向您的用户提供这些预填链接将有助于他们获取正确权限范围的令牌。</string>
+  <string name="puzzlePublish">发布谜题内容</string>
 </resources>

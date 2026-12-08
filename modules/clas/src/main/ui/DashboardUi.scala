@@ -140,9 +140,9 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
       val doubleHelp: Tag =
         div(cls := "clas-show__bulk__helps form-group")(
           div(cls := "clas-show__bulk__help")(
-            strong("Important! Make sure you understand how this works:"),
+            strong(trans.web.classImportantMakeSureYouUnderstandHowThis.txt()),
             p(
-              "Edit the list above to keep some students selected for a bulk action.",
+              trans.web.classEditTheListAboveToKeepSome.txt(),
               br,
               "All the students remaining in the list will be affected by the action.",
               br,
@@ -150,7 +150,7 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
             )
           ),
           div(cls := "clas-show__bulk__help")(
-            "Choose the action to perform on the students listed above:"
+            trans.web.classChooseTheActionToPerformOnThe.txt()
           )
         )
       TeacherPage(c, all.filter(_.student.isActive), "students")():
@@ -159,7 +159,7 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
             form3.fieldset("Active students", toggle = true.some)(cls := "box-pad")(
               form3.group(
                 form("activeStudents"),
-                frag("Active students")
+                frag(trans.web.classActiveStudents.txt())
               )(form3.textarea(_)(rows := 12)),
               doubleHelp,
               div(cls := "form-group")(
@@ -175,7 +175,7 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
             )(
               form3.group(
                 form("archivedStudents"),
-                frag("Archived students")
+                frag(trans.web.classArchivedStudents.txt())
               )(form3.textarea(_)(rows := 7)),
               doubleHelp(
                 "BEWARE: removing a student with managed account will close the account permanently."
@@ -194,7 +194,7 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
             )(
               form3.group(
                 form("invites"),
-                frag("Invites")
+                frag(trans.web.classInvites.txt())
               )(form3.textarea(_)(rows := 7)),
               div(cls := "form-group")(
                 form3.submit("Delete", icon = Icon.Trash.some, ("action", "delete-invites").some)(
@@ -230,7 +230,7 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
                   href := routes.Clas.bulkActions(c.id),
                   cls := "button button-clas text",
                   dataIcon := Icon.Tools
-                )("Bulk actions"),
+                )(trans.web.classBulkActions.txt()),
                 postForm(action := routes.Clas.loginCreate(c.id))(
                   submitButton(cls := "button button-clas text", dataIcon := Icon.Group)(
                     trans.clas.quickLoginCodes()

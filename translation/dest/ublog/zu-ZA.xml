@@ -1,2 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="community">Umphakathi</string>
+  <string name="byMonth">Ngenyanga</string>
+  <string name="byTopic">Ngesihloko</string>
+  <string name="byLichess">Okubhalwe yi-LiXiangQi</string>
+  <string name="myFriends">Abangani bami</string>
+  <string name="myLikes">Engikuthandile</string>
+  <string name="myBlog">Ibhulogi yami</string>
+  <string name="likedBlogs">Izindatshana zebhulogi ozithandile</string>
+  <plurals name="blogPosts">
+    <item quantity="one">Indatshana yebhulogi engu-%s</item>
+    <item quantity="other">Izindatshana zebhulogi ezingu-%s</item>
+  </plurals>
+  <string name="continueReadingPost">Qhubeka ufunda le ndatshana</string>
+  <string name="lichessBlogPostsFromXYear">Izindatshana zebhulogi ye-LiXiangQi ngo-%s</string>
+  <string name="previousBlogPosts">Izindatshana zebhulogi zangaphambili</string>
+  <string name="xBlog">Ibhulogi ka-%s</string>
+  <string name="newPost">Indatshana entsha</string>
+  <string name="editYourBlogPost">Hlela indatshana yakho yebhulogi</string>
+  <string name="saveDraft">Londoloza uhlaka</string>
+  <string name="postTitle">Isihloko sendatshana</string>
+  <string name="postIntro">Isingeniso sendatshana</string>
+  <string name="postBody">Umbhalo wendatshana</string>
+  <string name="drafts">Izinhlaka</string>
+  <string name="published">Kushicilelwe</string>
+  <string name="createBlogDiscussion">Vumela amazwana</string>
+  <string name="createBlogDiscussionHelp">Kuzodalwa isihloko enkundleni ukuze abantu baphawule ngendatshana yakho</string>
+  <string name="publishOnYourBlog">Shicilela kubhulogi yakho</string>
+  <string name="publishHelp">Uma kukhethiwe, indatshana izovela ohlwini lwebhulogi yakho. Uma kungakhethiwe, izoba yimfihlo ihlale ezinhlakeni zakho.</string>
+  <string name="stickyPost">Phina indatshana</string>
+  <string name="stickyPostHelp">Uma kukhethiwe, le ndatshana izovela kuqala kubhulogi yakho nakuphrofayela yakho.</string>
+  <plurals name="publishedNbBlogPosts">
+    <item quantity="one">Ushicilele indatshana yebhulogi</item>
+    <item quantity="other">Ushicilele izindatshana zebhulogi ezingu-%s</item>
+  </plurals>
+  <plurals name="nbViews">
+    <item quantity="one">Kubukwe kanye</item>
+    <item quantity="other">Kubukwe izikhathi ezingu-%s</item>
+  </plurals>
+  <string name="xPublishedY">U-%1$s ushicilele u-%2$s</string>
+  <string name="thisPostIsPublished">Le ndatshana ishicilelwe</string>
+  <string name="thisIsADraft">Lolu uhlaka</string>
+  <string name="noPostsInThisBlogYet">Azikabi khona izindatshana kule bhulogi.</string>
+  <string name="noDrafts">Azikho izinhlaka ezingaboniswa.</string>
+  <string name="latestBlogPosts">Izindatshana zebhulogi zakamuva</string>
+  <plurals name="viewAllNbPosts">
+    <item quantity="one">Buka indatshana eyodwa</item>
+    <item quantity="other">Buka zonke izindatshana ezingu-%s</item>
+  </plurals>
+  <string name="uploadAnImageForYourPost">Layisha isithombe sendatshana yakho</string>
+  <string name="imageAlt">Umbhalo ochaza isithombe</string>
+  <string name="imageCredit">Umnikazi wesithombe</string>
+  <string name="deleteBlog">Susa le ndatshana yebhulogi unomphela</string>
+  <string name="safeToUseImages">Kuphephile ukusebenzisa izithombe ezivela kulawa masayithi:</string>
+  <string name="selectPostTopics">Khetha izihloko indatshana yakho ekhuluma ngazo</string>
+  <string name="useImagesYouMadeYourself">Ungasebenzisa nezithombe ozenzele zona, ozithwebule, ezesikrini se-LiXiangQi... nanoma yini amalungelo ayo okukopisha okungewona awomunye umuntu.</string>
+  <string name="safeAndRespectfulContent">Sicela ushicilele kuphela okuqukethwe okuphephile nokuhloniphekile. Ungakopishi okubhalwe ngomunye umuntu.</string>
+  <string name="inappropriateContentAccountClosed">Noma yini engafanele ingaholela ekuvalweni kwe-akhawunti yakho.</string>
+  <string name="blogTips">Amacebiso ethu alula okubhala izindatshana zebhulogi ezinhle</string>
+  <string name="discussThisBlogPostInTheForum">Xoxani ngale ndatshana yebhulogi enkundleni</string>
+  <string name="youBlockedByBlogAuthor">Umbhali webhulogi ukuvimbile.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Indatshana esemthethweni ye-LiXiangQi</string>
+  <string name="publishAsOfficial">Shicilela njengendatshana esemthethweni ye-LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Izindatshana ezishicilelwe zivela kubhulogi ye-LiXiangQi. Igama lombhali wokuqala liyagcinwa futhi abanye abashicileli abasemthethweni abakwazi ukuhlela indatshana.</string>
+  <string name="officialPostPermissionRequired">Abaphathi bamabhulogi bangenza izindatshana zomphakathi zibe ezisemthethweni. Ukuze kushintshwe isimo sendatshana esivele isemthethweni noma kushicilelwe uhlaka olusemthethweni, umbhali kufanele abe nemvume yokushicilela ngokusemthethweni.</string>
+  <string name="articleLanguage">Ulimi lwendatshana</string>
+  <string name="translations">Izinguqulo</string>
+  <string name="originalArticle">Indatshana yokuqala</string>
+  <string name="translationUnavailable">Le ndatshana ayitholakali ngolimi oluncamelayo. Khetha inguqulo etholakalayo ngezansi.</string>
+  <string name="translationNeedsReview">Indatshana yokuqala isishintshile. Le nguqulo isalindele ukubuyekezwa.</string>
+  <string name="translatedBy">Inguqulo: %s</string>
+  <string name="reviewedBy">Ukubuyekeza: %s</string>
+  <string name="translator">Umhumushi</string>
+  <string name="translationPublished">Inguqulo yashicilelwa okokuqala</string>
+  <string name="translationUpdated">Inguqulo ibuyekeziwe</string>
+  <string name="translationReviewed">Ngiyiqhathanisile le nguqulo nendatshana yokuqala yamanje, ngahlola ulimi, ukunemba kwemininingwane yobuchwepheshe nendlela okuqukethwe okuboniswa ngayo.</string>
+  <string name="publishTranslation">Shicilela inguqulo</string>
+  <string name="unpublishTranslation">Hoxisa ukushicilelwa kwenguqulo</string>
+  <string name="translationConflict">Indatshana noma inguqulo ishintshile. Layisha isihleli kabusha ngaphambi kokulondoloza.</string>
+  <string name="translationReviewRequired">Buyekeza le nguqulo ngaphambi kokuyishicilela.</string>
+</resources>

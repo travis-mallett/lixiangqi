@@ -20,19 +20,19 @@ site.load.then(() => {
 
     const must = [
       {
-        html: '<a href="/account/profile">Complete your Lichess profile</a>',
+        content: $('<a href="/account/profile">').text(i18n.site.coachCompleteProfile),
         check() {
           return $el.data('profile');
         },
       },
       {
-        html: 'Upload a profile picture',
+        content: i18n.site.coachUploadProfilePicture,
         check() {
           return $editor.find('img.picture').length;
         },
       },
       {
-        html: 'Fill in basic information',
+        content: i18n.site.coachFillBasicInformation,
         check() {
           for (const name of ['profile.headline', 'languages']) {
             if (!$editor.find('[name="' + name + '"]').val()) return false;
@@ -41,7 +41,7 @@ site.load.then(() => {
         },
       },
       {
-        html: 'Fill at least 3 description texts',
+        content: i18n.site.coachFillThreeDescriptions,
         check() {
           return (
             $editor.find('.panel.texts textarea').filter(function (this: HTMLTextAreaElement) {
@@ -53,7 +53,11 @@ site.load.then(() => {
     ];
 
     return () => {
-      const points: Cash[] = must.filter(o => !o.check()).map(o => $('<li>').html(o.html));
+      const points = must
+        .filter(o => !o.check())
+        .map(({ content }) =>
+          typeof content === 'string' ? $('<li>').text(content) : $('<li>').append(content),
+        );
       const $ul = $el.find('ul').empty();
       points.forEach(p => $ul.append(p));
       const fail = !!points.length;
@@ -101,7 +105,7 @@ site.load.then(() => {
   }, 1000);
 
   $('.coach_picture form.upload input[type=file]').on('change', function (this: HTMLInputElement) {
-    $('.picture_wrap').html(spinnerHtml);
+    $('.picture_wrap').html(spinnerHtml());
     ($(this).parents('form')[0] as HTMLFormElement).submit();
   });
 

@@ -395,7 +395,6 @@
   <string name="viewTournament">Pêşbirkê bibîne</string>
   <string name="backToTournament">Vegere turnuwayê</string>
   <string name="noDrawBeforeSwissLimit">Di turnuvaya Swîsreyê de berî 30 hemleyan tu nikarî beranberîyê teklîf bikî.</string>
-  <string name="thematic">Pêngavên destpêkê ên cuda</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s lîstika bipuan</item>
     <item quantity="other">≥ %s lîstikên bipuan</item>
@@ -1018,7 +1017,7 @@ Ji bo destpêkirina lîstikan ji pozîsyona normal ya destpêkê, vala bihêle.<
   <string name="ourEventTips">Rênîşanderên me ji bo rêkxistina çalakiyan</string>
   <string name="instructions">Rênima</string>
   <string name="showMeEverything">Her tiştî nîanî min bide</string>
-  <string name="lichessPatronInfo">Lichess saziyeke xêrxwaziyê ye û bi tevahî nermalaveke çavkanî-vekirî ya azad û bêpere ye. Em pişta xwe bi bexşên bikarhêneran ve girêdidin ji bo dabînkirina xerviyên birêvebirinê, geşepêdanê û naverokê. Bêyî civaka me ya dilvekirî, me nedikarî vê malperê berdewam bikin. Spas ji bo tevlêbûna we!  </string>
+  <string name="lichessPatronInfo">Lichess saziyeke xêrxwaziyê ye û bi tevahî nermalaveke çavkanî-vekirî ya azad û bêpere ye. Em pişta xwe bi bexşên bikarhêneran ve girêdidin ji bo dabînkirina xerviyên birêvebirinê, geşepêdanê û naverokê. Bêyî civaka me ya dilvekirî, me nedikarî vê malperê berdewam bikin. Spas ji bo tevlêbûna we!</string>
   <string name="nothingToSeeHere">Vê gavê tiştek ji bo dîtinê tu ne.</string>
   <string name="stats">Amar</string>
   <string name="accessibility">Hêsaniya gihîştinê</string>

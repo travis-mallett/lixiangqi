@@ -104,7 +104,11 @@ function nextRound(ctrl: SwissCtrl): VNode | undefined {
     },
     [
       hl('input', {
-        attrs: { name: 'date', placeholder: 'Schedule the next round', value: ctrl.data.nextRound?.at || '' },
+        attrs: {
+          name: 'date',
+          placeholder: i18n.site.scheduleSwissNextRound,
+          value: ctrl.data.nextRound?.at || '',
+        },
         hook: onInsert((el: HTMLInputElement) =>
           flatpickr(el, {
             minDate: 'today',
@@ -223,7 +227,7 @@ function stats(ctrl: SwissCtrl) {
       hl(
         'a.text',
         { attrs: { 'data-icon': licon.Download, href: `/swiss/${ctrl.data.id}.trf`, download: true } },
-        'Download TRF file',
+        i18n.site.downloadTrf,
       ),
       hl(
         'a.text',
@@ -235,7 +239,7 @@ function stats(ctrl: SwissCtrl) {
         {
           attrs: { 'data-icon': licon.Download, href: `/api/swiss/${ctrl.data.id}/results`, download: true },
         },
-        'Download results as NDJSON',
+        i18n.site.downloadResultsNdjson,
       ),
       hl(
         'a.text',
@@ -246,7 +250,7 @@ function stats(ctrl: SwissCtrl) {
             download: true,
           },
         },
-        'Download results as CSV',
+        i18n.site.downloadResultsCsv,
       ),
       hl('br'),
       hl(
@@ -254,7 +258,7 @@ function stats(ctrl: SwissCtrl) {
         {
           attrs: { 'data-icon': licon.InfoCircle, href: '/api#tag/swiss-tournaments' },
         },
-        'Swiss API documentation',
+        i18n.site.swissApiDocumentation,
       ),
     ]),
   ]);

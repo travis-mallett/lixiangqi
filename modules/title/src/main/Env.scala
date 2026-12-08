@@ -16,7 +16,7 @@ final class Env(
 )(using
     ec: Executor,
     scheduler: Scheduler
-):
+)(using lila.core.i18n.Translator):
 
   private val requestColl = db(CollName("title_request"))
 

@@ -1,2 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="lichessStreamers">Abasakazi be-LiXiangQi</string>
+  <string name="lichessStreamer">Umsakazi we-LiXiangQi</string>
+  <string name="live">BUKHOMA!</string>
+  <string name="offline">AKAKHO KU-INTHANETHI</string>
+  <string name="currentlyStreaming">Kusakazwa manje: %s</string>
+  <string name="lastStream">Ukusakaza kokugcina %s</string>
+  <string name="becomeStreamer">Yiba umsakazi we-LiXiangQi</string>
+  <string name="doYouHaveStream">Unaso isiteshi se-Twitch noma se-YouTube?</string>
+  <string name="hereWeGo">Asiqale!</string>
+  <string name="allStreamers">Bonke abasakazi</string>
+  <string name="editPage">Hlela ikhasi lomsakazi</string>
+  <string name="yourPage">Ikhasi lakho lomsakazi</string>
+  <string name="downloadKit">Landa izinsiza zomsakazi</string>
+  <string name="xIsStreaming">U-%s usakaza bukhoma</string>
+  <string name="rules">Imithetho yokusakaza</string>
+  <string name="rule1">Faka igama elithi “lixiangqi” esihlokweni sokusakaza kwakho bese usebenzisa isigaba esithi “Xiangqi” lapho usakaza ku-LiXiangQi.</string>
+  <string name="rule2">Susa leli gama uma usakaza izinto ezingahlobene ne-LiXiangQi.</string>
+  <string name="rule3">I-LiXiangQi izobona ukusakaza kwakho ngokuzenzakalela ikunike lezi zinzuzo:</string>
+  <string name="rule4">Funda %s yethu ukuze uqinisekise ukuthi bonke badlala ngobulungisa lapho usakaza.</string>
+  <string name="streamingFairplayFAQ">imibuzo evame ukubuzwa ngokudlala ngobulungisa lapho usakaza</string>
+  <string name="perks">Izinzuzo zokusakaza usebenzisa igama elingukhiye</string>
+  <string name="perk1">Thola isithonjana somsakazi esinelangabi kuphrofayela yakho ye-LiXiangQi.</string>
+  <string name="perk2">Yenyukela phezulu ohlwini lwabasakazi.</string>
+  <string name="perk3">Yazisa abalandeli bakho ku-LiXiangQi.</string>
+  <string name="perk4">Bonisa ukusakaza kwakho emidlalweni, emiqhudelwaneni nasezifundweni zakho.</string>
+  <string name="approved">Ukusakaza kwakho kugunyaziwe.</string>
+  <string name="pendingReview">Abaphathi basahlola ukusakaza kwakho.</string>
+  <string name="pleaseFillIn">Sicela ugcwalise imininingwane yakho yomsakazi bese ulayisha isithombe.</string>
+  <string name="whenReady">Uma usulungele ukufakwa ohlwini lwabasakazi be-LiXiangQi, %s</string>
+  <string name="submitForReview">Thumela ukuze kuhlolwe</string>
+  <string name="streamerLanguageSettings">Ikhasi labasakazi be-LiXiangQi lifinyelela ezibukelini zakho ngolimi olunikezwa yinkundla osakaza kuyo. Setha ulimi olufanele lokusakaza kwakho i-xiangqi njengolimi oluzenzakalelayo ohlelweni noma kusevisi oyisebenzisela ukusakaza.</string>
+  <string name="pleaseAllow">Sicela ulinde kuze kuphele amahora angu-72 ukuze kugunyazwe ibheji lakho lomsakazi nokufakwa kwakho ohlwini.</string>
+  <string name="chooseYoutubeChannel">Khetha isiteshi se-YouTube ozosisebenzisa ku-LiXiangQi.</string>
+  <string name="connect">Xhuma</string>
+  <string name="disconnect">Nqamula uxhumano</string>
+  <string name="streamerName">Igama lakho lomsakazi ku-LiXiangQi</string>
+  <plurals name="keepItShort">
+    <item quantity="one">Bhala kafushane, ungadluli ohlamvwini olulodwa (%s)</item>
+    <item quantity="other">Bhala kafushane, ungadluli ezinhlamvwini ezingu-%s</item>
+  </plurals>
+  <string name="visibility">Kubonakala ekhasini labasakazi</string>
+  <string name="whenApproved">Uma sekugunyazwe abaphathi</string>
+  <string name="headline">Isihloko</string>
+  <string name="tellUsAboutTheStream">Sitshele ngokusakaza kwakho ngomusho owodwa</string>
+  <string name="longDescription">Incazelo ende</string>
+  <string name="xStreamerPicture">Isithombe somsakazi u-%s</string>
+  <string name="changePicture">Shintsha noma ususe isithombe sakho</string>
+  <string name="uploadPicture">Layisha isithombe</string>
+  <string name="maxSize">Usayizi omkhulu: %s</string>
+</resources>

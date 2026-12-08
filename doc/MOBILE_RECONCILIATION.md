@@ -1,5 +1,30 @@
 # Website and mobile reconciliation
 
+## Private in-game analysis — December 7, 2026
+
+Desktop panel height follows the board with a minimum for short boards. Verified at 1654, 1024 and 390 pixels. Web CSS deployment only. Adult mobile uses native layout and Kids has no notebook.
+
+The review follow-up ports exact pre-move endpoints, computer games, the live position marker, branch controls, artwork glow and return to play on deviation. Verification covers server forecast tests, web rendering, Flutter analysis and native notebook widgets. Deploy the web service and assets before the adult binary. The scoped receipt records source hashes. Xiangqi Kids has no private analysis surface and needs no change. Neither broad checkpoint advances.
+
+Adult mobile supports private analysis. Both native playing pages
+open isolated analysis with private comments, titles, glyphs and explicitly
+committed conditional lines. Recorded moves remain protected, matching variations
+become the actual line without losing annotations, and completed-game analysis
+receives the owner's notebook. Private replay caches are separated by account.
+The app retains its native controls and long-press interaction. See
+[the feature contract](GAME_NOTEBOOK.md) and the adult app's scoped `gameNotebook`
+receipt in `doc/website-reconciliation.json` for exact source fingerprints.
+
+Xiangqi Kids is **not applicable**: its product has no analysis workspace or
+conditional-plan interface. Shared rules, ordinary move transport, puzzles and
+account permissions are unchanged. Its instructions, feature scope and existing
+game consumer were reviewed. Neither app's broad checkpoint or unrelated review
+queue advances. The reconciliation scanner was run for both applications.
+
+Deploy the website backend and rebuilt assets before releasing the adult binary.
+The new private collections require no data migration or deployment-script edit.
+Validation and runtime limits are recorded in the adult reconciliation report.
+
 ## Team Swiss tournaments — December 7, 2026
 
 Adult mobile **ported** by request. The native tournament hub and links open Swiss
@@ -1849,3 +1874,254 @@ Website base `d302d1819dc526a35838e66d1492acb55b0896ad`. Working-tree SHA-256 pr
 The website places the sender above attachments in group conversations and the homepage global chat. Six Chromium album cases measured the sender and first image at 320, 768 and 1440 pixels. Deploy the compiled web assets. Working-tree Git blob prefixes are 8dd5a4d8 (conversation), 73c0ae8f (homepage) and 2232f37e (attachment styles). Adult mobile already renders the sender before InboxMedia in its message column. Xiangqi Kids has no chat. Neither app needs a change.
 
 Web inbox media dialogs now open outside the message row so browser image commands are available. Attachment viewer blob b8d7b0930bbb. Seven Chromium gallery cases cover image context-menu dispatch, album navigation and video playback. Deploy the web messaging assets. Adult mobile presents its touch gallery on a separate route. Kids has no chat.
+
+## Conditional plan uncommit label — December 7, 2026
+
+Renamed the existing clear-plan action to "Uncommit Conditional Pre-moves" on the
+website and adult native app, including ordinary and Three Kingdoms notebooks.
+The owning forecast writers already modify only the plan, not the notebook tree.
+A web regression now commits two branches, uncommits both, checks highlights
+are off, and compares the complete tree including comments, titles and glyphs.
+Local preview DNI6K61D verified the renamed button and retained every speculative
+move after clicking it. No new snapshot or backend deployment is needed.
+Ship rebuilt web translations/assets and the adult app's regenerated localizations.
+Kids is not applicable: no notebook or conditional-plan UI. No checkpoints advance.
+
+Source fingerprints (SHA-256):
+
+- website translation/source/site.xml: F63CAB1E5AEC6AC9256CC8011DD06DB9FA1FC06EC1E0CB7406A4F88E6E65E312
+- website ui/analyse/tests/gameNotebook.test.ts: 2ADA0C7B64DE1304285687872FCF17002DAA13833CE1D0A3DF3DF2B70D48309A
+- adult lib/l10n/app_en.arb: D0C126B74EEE56A12CB7A7347940053F702950B978B91F8E0EA22CBED4DA7115
+
+Verification: production asset build/type checking, frontend lint, all 901 web
+tests, repeatable translation generation/key check, Flutter fatal-info analysis,
+generated Dart formatting, and 923 mobile tests passed (19 existing skips).
+The repository-wide format check reports the pre-existing unformatted
+ui/analyse/css/_game-notebook.scss; this label-only change did not edit that file.
+No native Android/iOS changes or builds.
+
+## Notebook action buttons — December 7, 2026
+
+The website notebook hides the redundant move-comment header and uses shared
+filled site buttons with existing Back, X and Trash icons for exit, uncommit
+and clear-comment actions. Ordinary and Three Kingdoms notebooks share the
+exit/uncommit button helper. Study's comment header and lesson controls stay intact.
+Desktop dark/light and 1048px/390px layouts were reviewed; long labels wrap.
+
+Adult mobile: not applicable to this web presentation change. Its Flutter
+notebook panels retain their independent native controls and unchanged comment
+and forecast contracts. Kids: not applicable, no notebook or analysis workspace.
+Both sibling instructions and feature scope were reviewed; reconciliation scanner
+run; no checkpoints or queues advanced. Deploy web assets only, no backend change.
+
+Source SHA-256: shared notebook helper
+58C51E45A5D8F942747AE665B65E03BD65939D60BDB7484D260BCE9F391A2FED;
+comment rail D1827E23CE3CC736FE3229B274AA695C65325779FBBAE0FA98A30D9BDBBFF1F5;
+notebook stylesheet 0AE682AE7AAC34CE916947F40F958463CB55B9879F81593E3BFA6F6439B45111.
+Production asset build and type checking, all 901 frontend tests and lint passed.
+
+## Latest-position whole-cell outline — December 7, 2026
+
+The shared move-tree renderer assigns the notebook highlight to the containing
+move group when a variation control is present, or to the move button otherwise.
+The tooltip remains on the move. This fixes the text-only outline without changing
+stored annotations. Regression coverage checks grouped and ungrouped moves.
+
+Adult mobile needs no port: its latest-position Container already wraps the full
+native move child, including its controls. Kids has no notebook or analysis
+workspace, so this change is not applicable. Reconciliation scanner completed;
+checkpoints remain unchanged. Deployment requires rebuilt web assets only.
+
+Working-tree SHA-256: move-tree renderer
+D646DBC76C688D1E13E9A78C6BB3D1AF84AD68B6D53067CA3F5031CE4EBAF685;
+notebook stylesheet
+174BE139B93A7886E1018BE7E8F2306CEF5D6E4B8A6EC26D66120650A36BF91F.
+Production asset build/type checking, all 901 frontend tests, lint and format
+checks passed. Both notation layouts and light/dark themes were reviewed in the
+local preview.
+
+## Notebook activation gate — December 7, 2026
+
+The web header reuses the shared engine header styles and switch with an exit
+icon. Right-click now stages a plan without activation. The gate activates it or
+pauses server replies while retaining the plan. Plan edits pause first; failures
+retain the previous active plan. Staged plans persist with an actual-move anchor
+and rebase on reopen. There is no data migration or new server compute.
+
+Adult mobile implemented now within the session's authorization: ordinary and
+Three Kingdoms notebooks share the persisted plan contract and native switches,
+with active/paused labels and translated actions in all eight app locales. Kids
+is not applicable: it has no notebook or conditional-plan interface, and shared
+gameplay transport/rules are unchanged. Both sibling instructions and reconciliation
+records were reviewed and the scanner ran. Broad checkpoints remain unchanged.
+
+Deploy rebuilt web assets and the adult app update. Existing active server
+forecasts retain their meaning; no backend or deployment-script change is needed.
+
+Working-tree SHA-256:
+
+- `ui/analyse/src/gameNotebook.ts`: `d59347561914707260ed6b90530b6eae92b140af58a93998a98e76b8e443f359`
+- `ui/round/src/variants/kingdomNotebook.ts`: `af133bd7a59b203a3f8aead90b37e7040846ebf5a9a67329da3c5a8bd99994b6`
+- `ui/lib/src/game/premovePlan.ts`: `7ce512c585394d71c59b7de3e40be1ec687b4119eab11c8737c24c5900a32691`
+
+Web production build/type checking, 904 frontend tests, lint and format checks
+passed. Translation XML validation and translation lint passed (existing warnings
+only). The live local game verified staging, activation, automatic pause on plan
+edits and reopen persistence; desktop, intermediate and phone layouts were reviewed
+in dark/light themes. Native validation is recorded
+in the sibling reconciliation report.
+
+## Notebook comment action removal — December 7, 2026
+
+The in-game notebook omits the comment action row, including Clear Comment.
+The textarea remains editable; Study and ordinary analysis retain their controls.
+Removed the superseded notebook action spacing and icon branch. Production asset
+build/type checking, lint and formatting passed; live preview confirms no clear
+button.
+
+Adult mobile: no change needed, its native notebook already uses editable comment
+fields without a separate clear button. Kids: not applicable, no analysis notebook.
+Reconciliation scanner ran; checkpoints unchanged. Web assets only, no backend or
+data change. Source commentForm SHA-256: 34A6ADE824C81BF333E46C8AE29E4133DE86A0735A250937A944D2B89C1D9DA9.
+
+## Notebook review fixes, December 8, 2026
+
+Website base `ffdb846b5a3d861535657cd02797eaef04791cde` and adult base
+`58ebaa2ba201aaf4559e0235b2b7a75b204c980a`. See the scoped SHA-256 entries
+under `gameNotebook` in the adult app's reconciliation receipt.
+
+Both clients restrict the live notebook to correspondence and unlimited games,
+including bot opponents. They remove staged descendants on branch deletion,
+check queue versions, distinguish note and plan failures, and use the shared
+Jieqi hypothetical picker without odds. Only an explicit exit can confirm
+discarding a conflicting note. Study transfer and indefinite retention are unchanged.
+The scrolled menu and Three Kingdoms clock fixes are web layout changes.
+Kids has no notebook or pre-move plan surface. Its live game and puzzle contracts
+are unaffected. Neither broad checkpoint advances.
+
+Deploy server and assets together before the adult app. Earlier clients need
+a refresh or update to change a queue. No database migration is required.
+Verification covers 11 focused Scala tests, 907 web tests with a final 43-test
+focused rerun, mobile static analysis and 11 native tests. Chromium checks used
+the local preview with simulated write failures and variant fixtures.
+
+## Website localization source audit, December 8, 2026
+
+Added 2,561 English source entries for website pages, gameplay and analysis,
+the games catalogue and learning materials, moderation, forms, account emails,
+notifications and study messages. Browser and Scala keys use the existing
+generation pipeline. Account validation codes and response fields retain their
+previous meanings. Existing destination locale files were preserved.
+
+Adult mobile **inherits server copy** in account email, inbox and push delivery.
+Its native interface uses Flutter ARB resources, and its authentication and
+notification consumers already use the stable codes and payload structure.
+Xiangqi Kids **inherits account emails**. Its authentication messages use the
+same stable error codes, and its game, puzzles and account screens have separate
+native ARB copy. Website catalogue, analysis, study and moderation UI do not
+apply to Kids. Neither app needs a Dart change or a release for this pass.
+The reconciliation scanner ran for both checkouts. The checkpoints and queues
+stay at their existing reviewed revisions.
+
+Website base `ffdb846b5a3d861535657cd02797eaef04791cde`. SHA-256 of the eight
+changed English source XML files concatenated in namespace order with a newline
+separator is `ec13acaa86edd5c29af828e01e46593fea945dc4607d37547079b656decbd35d`.
+Deploy the rebuilt website server and browser assets together. No data migration
+is required. Verified the original English at 936 server call sites, generated
+English and French-fallback browser resources, 6,099 XML files against the
+translation DTD, and 907 frontend tests. Native runtime tests did not run.
+
+Remaining audit items include standalone outage pages, text emitted by some
+third-party controls and raw import diagnostics, and a residual pass over
+inherited administration and long-form copy. Editorial material such as blog
+posts and CMS pages uses its existing content workflow. The audit did not
+exercise every signed-in route in a browser.
+
+## Localization review fixes, December 8, 2026
+
+Website base `ffdb846b5a3d861535657cd02797eaef04791cde`. The eight English XML sources in
+namespace order, joined with a newline, now have SHA-256
+`ec8c94e1470e897cba6921eeb6e4ae9dc75961fe854441e87c738361c904b90c`.
+
+Adult mobile inherits the notification fixes. Newly keyed English notifications
+require no extra recipient read. Private message text, inbox routing fields,
+correspondence data, authentication codes and validation responses retain their
+original contracts. Kids inherits account message fallback and keeps its native
+authentication handling. Neither app needs a Dart change. Website course metadata,
+catalog filters, accessibility and browser formatting have no native counterpart
+to update. The scanner ran for both apps without advancing either checkpoint.
+
+Scala compile, nine translation tests, TypeScript checking, 907 frontend tests,
+XML validation and generated browser checks in six locales passed. Translation
+lint reported warnings only. No native runtime or live push delivery tests ran.
+Deploy the server and rebuilt browser resources together. No data migration or
+historical notification rewrite is needed.
+
+## Browser localization payloads, December 8, 2026
+
+Website base `ffdb846b5a3d861535657cd02797eaef04791cde`. The ten English XML
+sources (ancientManuals, broadcast, gameCatalog, insight, jungleLearn, learn,
+nvui, site, web, xiangqiLearn), joined with a newline in that order, have SHA-256
+`37cfee24505a332868bc24bd2ac1f1c5ff297b29a43588ea68e948b8e414c433`.
+
+The main app uses its own localization resources and receives the same rendered
+notification content. Kids also uses native resources and does not load the
+website lesson, manual, database or accessibility bundles. Neither app needs
+code changes. The reconciliation scan ran for both without moving checkpoints.
+
+Generated output matched for 1,066 relocated keys across 150 locales. All 907
+frontend tests and 10 Scala translation tests passed. No native tests ran.
+Deploy the server and browser assets together. No API or data migration is needed.
+
+## Translation catalog cleanup, December 8, 2026
+
+Website base `ffdb846b5a3d861535657cd02797eaef04791cde`. The 580 changed
+destination XML files, concatenated in Windows path sort order, have SHA-256
+`6db60dd9338b9d0ecc7cfa353850a9549bade1c4cc28aa1643695e28175df07e`.
+
+The adult app snapshots only active English puzzle themes and Jungle-specific
+messages from the relevant catalogs. None of the removed entries are included.
+Kids uses its own localization resources. Neither app consumes the website's
+study tour or these browser labels. No native changes or API updates are needed.
+The scanner ran for both apps without advancing either checkpoint.
+
+Verified all 580 compiled catalogs, XML validity, production asset generation,
+907 frontend tests, 10 translation tests and 4 puzzle theme tests. The Hungarian
+study links and Esperanto PGN step were checked in Chromium. No native tests ran.
+Deploy server templates and rebuilt translations together. No migration is needed.
+
+## Website destination translations, December 8, 2026
+
+Adult mobile now includes the Vietnamese Jungle Chess setup, rules, appearance
+and result labels and the Simplified Chinese title from the website. The existing
+snapshot refreshed 37 Vietnamese entries and one Chinese entry and reproduced
+all 79 playable lessons. The snapshot also uses the website's short variant
+name for the existing native `playersJungle` label in Simplified Chinese and
+Vietnamese. The Traditional Chinese catalog supplies its own `鬥獸棋` label.
+Flutter regenerated the localized getters. The app
+also receives the server's localized Opening Trainer responses, account emails
+and notification text through its existing clients.
+
+Xiangqi Kids receives the localized account emails through the shared server.
+Its game, puzzle and account interface uses its own Flutter catalogs. Kids has
+no Jungle Chess, Opening Trainer, or adult analysis and catalogue screens.
+The reconciliation scanner ran for both checkouts. The adult app's broad
+checkpoint remains at its reviewed revision. The Kids checkpoint was already
+unset and this narrow review leaves its pending baseline work open.
+
+Website base `ffdb846b5a3d861535657cd02797eaef04791cde` and adult base
+`58ebaa2ba201aaf4559e0235b2b7a75b204c980a`. Snapshot source SHA-256 values
+for `site/zh-CN.xml` and `site/vi-VN.xml` were
+`64f168e9b23da6a96cd90c1f7d9e01362834551e5cad98afa668f6e8824b93a2` and
+`2ca794c40f95ca2dc1bf6c2456c3917e336b24e0a4db9f551f6743d1888738c6`.
+The later Vietnamese color and special-move labels changed the source fingerprint.
+Regeneration and `--check` confirmed the native lesson and label payloads were
+byte-for-byte identical after updating their provenance.
+
+The Jungle snapshot check, generated Dart formatting, fatal-info analysis
+and 36 focused Flutter tests passed across the Jungle course, Opening Trainer,
+play pages and player profiles. Two visual widget tests confirmed that the
+native Vietnamese rules screen shows its localized title and rules in light
+and dark themes. Deploy the
+website server and translation assets for server-rendered messages. Ship the
+adult binary for its refreshed native strings. No data migration is needed.

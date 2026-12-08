@@ -76,11 +76,11 @@ final class TournamentForm:
       prev.fold(m): tour =>
         m
           .verifying(
-            "Can't change ruleset after players have joined or play has started",
+            "validation:cannotChangeTournamentRulesAfterPlayersJoin",
             d => d.ruleset.forall(_ == tour.ruleset.key) || tour.canChangeGame
           )
           .verifying(
-            "Can't change variant after players have joined",
+            "validation:canTChangeVariantAfterPlayersHaveJoined",
             d =>
               tour.canChangeGame || (
                 d.variant.forall(v => guessVariant(v).contains(tour.variant)) &&
@@ -88,28 +88,28 @@ final class TournamentForm:
               )
           )
           .verifying(
-            "Can't change time control after players have joined",
+            "validation:canTChangeTimeControlAfterPlayersHaveJoined",
             d => d.clockConfig == tour.clock || tour.canChangeGame
           )
           .verifying(
-            "Can't change position after players have joined or play has started",
+            "validation:cannotChangeTournamentPositionAfterPlayersJoin",
             d =>
               d.position.forall(p =>
                 tour.position.contains(TournamentPosition.stored(p))
               ) || tour.canChangeGame
           )
           .verifying(
-            "Can't change scoring rules after play has started",
+            "validation:canTChangeScoringRulesAfterPlayHasStarted",
             d =>
               tour.isCreated || (d.berserkable.forall(_ == tour.berserkable) &&
                 d.streakable.forall(_ == tour.streakable))
           )
           .verifying(
-            "Can't change bot entry condition after the tournament started",
+            "validation:cannotChangeTournamentBotConditionAfterStart",
             d => (d.conditions.allowsBots == tour.conditions.allowsBots) || tour.isCreated
           )
           .verifying(
-            "Can't change start date of a team battle after 10 players have joined",
+            "validation:cannotChangeTeamBattleStartAfterTenPlayersJoin",
             d =>
               d.startDate.isEmpty ||
                 d.startDate.contains(tour.startsAt) ||
@@ -132,7 +132,7 @@ final class TournamentForm:
       "waitMinutes" -> optional(numberIn(waitMinuteChoices)),
       "startDate" -> optional(
         ISOInstantOrTimestamp.mapping.verifying(
-          "Must be in the future",
+          "validation:mustBeInTheFuture",
           date => date.isAfter(nowInstant) || prev.exists(_.startsAt == date)
         )
       ),
@@ -153,12 +153,12 @@ final class TournamentForm:
         text.verifying(v => GameVariant.fromKey(v).exists(lila.xiangqi.VariantPolicy.communityContent))
       )
     )(TournamentSetup.apply)(unapply)
-      .verifying("Invalid clock", _.validClock(prev))
-      .verifying("Invalid clock for bot games", _.validClockForBots(prev))
-      .verifying("Increase tournament duration, or decrease game clock", _.sufficientDuration(prev))
-      .verifying("Reduce tournament duration, or increase game clock", _.excessiveDuration(prev))
+      .verifying("validation:invalidClock", _.validClock(prev))
+      .verifying("validation:invalidClockForBotGames", _.validClockForBots(prev))
+      .verifying("validation:increaseTournamentDurationOrDecreaseGameClock", _.sufficientDuration(prev))
+      .verifying("validation:reduceTournamentDurationOrIncreaseGameClock", _.excessiveDuration(prev))
       .verifying(
-        "This variant does not support a custom position",
+        "validation:thisVariantDoesNotSupportACustomPosition",
         d =>
           val variant = d.effectiveGameVariant(prev)
           d.position.forall(fen =>
@@ -167,7 +167,7 @@ final class TournamentForm:
           )
       )
       .verifying(
-        "Repetition rules do not apply to this variant",
+        "validation:repetitionRulesDoNotApplyToThisVariant",
         d => d.ruleset.forall(key => d.effectiveGameVariant(prev).selectableRulesets.exists(_.key == key))
       )
 
@@ -183,7 +183,7 @@ private[tournament] object TournamentPosition:
   // The outer form also checks the board against the selected tournament variant.
   lazy val field = lila.common.Form.fen.mapping
     .verifying(
-      "Invalid position",
+      "validation:invalidPosition",
       fen =>
         if isMini(fen) then XiangqiRules.validateEditorPosition(fen.value, GameVariant.MiniXiangqi).isRight
         else Fen.read(fen).exists(_.playable(true))

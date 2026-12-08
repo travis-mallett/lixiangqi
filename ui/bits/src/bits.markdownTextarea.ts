@@ -51,7 +51,7 @@ function wireMarkdownTextarea(markdown: HTMLElement) {
     previewTab.classList.add('active');
     if (moderated) return;
     if (markdownPicfitRegex().test(textarea.value) && !localStorage.getItem('markdown.rtfm')) {
-      await info('Drag a side or bottom edge to resize an image.');
+      await info(i18n.site.markdownResizeImageHint);
       localStorage.setItem('markdown.rtfm', '1');
     }
     await wireMarkdownImgResizers({
@@ -104,9 +104,9 @@ function wireMarkdownTextarea(markdown: HTMLElement) {
       const count =
         textarea.value?.match(markdownPicfitRegex(markdown.dataset.imageDownloadOrigin))?.length ?? 0;
       if (count >= Number(markdown.dataset.imageCountMax)) {
-        throw `You can only upload ${markdown.dataset.imageCountMax} images here.`;
+        throw i18n.site.markdownImageUploadLimit(markdown.dataset.imageCountMax!);
       }
-      preview.innerHTML = `<div class="uploading"><span>Uploading image...</span>${spinnerHtml}</div>`;
+      preview.innerHTML = `<div class="uploading"><span>${escapeHtml(i18n.site.markdownUploadingImage)}</span>${spinnerHtml()}</div>`;
       preview.classList.remove('none');
       const { width, height } = await naturalSize(image);
       const body = new FormData();
@@ -125,7 +125,7 @@ function wireMarkdownTextarea(markdown: HTMLElement) {
       textarea.value = `${before}${maybeNewline}![${image.name}](${imageUrl})\n${after}`;
       textarea.selectionStart = textarea.selectionEnd = textarea.value.length - after.length;
     } catch (e) {
-      alert(e instanceof ValidationError ? e.message : `Image upload failed: ${e}`);
+      alert(e instanceof ValidationError ? e.message : i18n.site.markdownUploadFailed(String(e)));
     } finally {
       preview.classList.add('none');
       preview.innerHTML = '';

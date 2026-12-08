@@ -12,6 +12,7 @@ import {
   resetTrialStorage,
   Engine,
   Tree,
+  reconcileNotebook,
   colors,
   balanceShares,
   terminalShares,
@@ -20,6 +21,9 @@ import {
   type Rules,
   type EngineResult,
   type Game,
+  KingdomAnalysisTree,
+  kingdomTreePresentation,
+  type KingdomNode,
 } from 'threeKingdoms';
 
 import {
@@ -47,7 +51,6 @@ import {
   type KingdomTab,
   findKingdomGameTab,
 } from './analysisThreeKingdomsTabs';
-import { KingdomAnalysisTree, kingdomTreePresentation, type KingdomNode } from './analysisThreeKingdomsTree';
 import { analysisVariantPicker } from './analysisVariant';
 
 const required = <T extends HTMLElement = HTMLElement>(selector: string): T =>
@@ -60,6 +63,7 @@ export async function initThreeKingdomsAnalysis(preferences: BoardPreferences): 
     const query = new URLSearchParams(location.search);
     let tree: Tree | undefined;
     let sourceGameId: string | undefined;
+    let privateNotebook = false;
     if (query.has('game')) {
       const id = (sourceGameId = query.get('game')!);
       const game = id.startsWith('local-')
@@ -69,7 +73,21 @@ export async function initThreeKingdomsAnalysis(preferences: BoardPreferences): 
           ].find((g: Game | null) => g?.id === id) as Game | undefined)
         : await request<Game>(`game/${encodeURIComponent(id)}?history=true`);
       if (!game) throw new Error('gameNotFound');
-      tree = Tree.fromEvents(rules, game.initial, game.events);
+      const response =
+        !id.startsWith('local-') &&
+        (await fetch(`/api/three-kingdoms/game/${encodeURIComponent(id)}/notebook`));
+      const saved = response && response.ok ? await response.json() : undefined;
+      privateNotebook = !!saved?.data;
+      if ((saved || (response && response.status === 403)) && !rules.inspect(game.position).ending) {
+        location.replace(`/three-kingdoms/game/${id}`);
+        return;
+      }
+      tree = reconcileNotebook(
+        rules,
+        game.initial,
+        game.events,
+        saved?.data ? Tree.import(rules, JSON.stringify(saved.data.root)) : undefined,
+      );
     } else if (query.has('position')) tree = new Tree(rules, query.get('position')!);
 
     new Analysis(
@@ -77,6 +95,7 @@ export async function initThreeKingdomsAnalysis(preferences: BoardPreferences): 
       rules,
       { mode: query.has('editor') ? 'editor' : 'analysis', me: null, preferences },
       sourceGameId,
+      privateNotebook,
     );
   } catch (error) {
     required('#xiangqi-status').textContent = errorText(error);
@@ -114,16 +133,28 @@ class Analysis {
     private readonly rules: Rules,
     private readonly bootstrap: Bootstrap,
     sourceGameId?: string,
+    privateNotebook = false,
   ) {
     const t = i18n.threeKingdoms;
     const stored = loadKingdomTabs(rules);
     this.tabs = stored.tabs;
     this.activeId = stored.activeId;
     if (tree) {
-      const existing = sourceGameId && findKingdomGameTab(this.tabs, sourceGameId, tree);
-      if (existing) this.activeId = existing.id;
-      else {
-        if (this.tabs.length >= MAX_ANALYSIS_TABS) throw new Error('Too many analysis tabs');
+      const existing =
+        sourceGameId &&
+        (privateNotebook
+          ? this.tabs.find(
+              tab =>
+                tab.gameId === sourceGameId &&
+                tab.tree.initial === tree.initial &&
+                JSON.stringify(tab.tree.export().nodes) === JSON.stringify(tree.export().nodes),
+            )
+          : findKingdomGameTab(this.tabs, sourceGameId, tree));
+      if (existing) {
+        this.activeId = existing.id;
+        if (privateNotebook) existing.tree.cursor = tree.cursor;
+      } else {
+        if (this.tabs.length >= MAX_ANALYSIS_TABS) throw new Error('error');
         const tab = newKingdomTab(tree, sourceGameId);
         this.tabs.push(tab);
         this.activeId = tab.id;
@@ -592,7 +623,7 @@ class Analysis {
         await Promise.all(
           [...assets].map(async path => {
             const response = await fetch(site.asset.url(path));
-            if (!response.ok) throw new Error('Image unavailable');
+            if (!response.ok) throw new Error('error');
             const blob = await response.blob();
             const url = await new Promise<string>((resolve, reject) => {
               const reader = new FileReader();

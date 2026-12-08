@@ -10,7 +10,7 @@ final class TutorQueueUi(helpers: Helpers, bits: TutorBits):
   def waitingText(a: TutorQueue.Awaiting)(using Translate) =
     frag(
       p(bits.reportTime(a.config)),
-      p(strong(cls := "tutor__intro")("Here's the plan:")),
+      p(strong(cls := "tutor__intro")(trans.web.tutorHeresThePlan.txt())),
       examinationMethod,
       p(eta(a))
     )
@@ -27,21 +27,21 @@ final class TutorQueueUi(helpers: Helpers, bits: TutorBits):
             div(cls := "tutor__waiting-game is2d")
           )
 
-  def whatTutorIsAbout = frag(
-    h2("What are your strengths and weaknesses?"),
-    p("Lixiangqi can examine your games and compare your playstyle to other players with similar rating."),
+  def whatTutorIsAbout(using Translate) = frag(
+    h2(trans.web.tutorWhatAreYourStrengthsAndWeaknesses.txt()),
+    p(trans.web.tutorLixiangqiCanExamineYourGamesAndCompare.txt()),
     br,
     p(
-      "Tutor is all about statistical analysis and comparison to peers.",
+      trans.web.tutorTutorIsAllAboutStatisticalAnalysisAnd.txt(),
       br,
       "No AI nonsense and no gimmicks; just concrete data about key metrics of your playstyle."
     )
   )
 
-  def examinationMethod = ol(
+  def examinationMethod(using Translate) = ol(
     li("Analyse many of your games with ", lila.ui.bits.engineFullName),
-    li("Build detailed insight reports for each of your games"),
-    li("Compare these insights to other players with the same rating")
+    li(trans.web.tutorBuildDetailedInsightReportsForEachOf.txt()),
+    li(trans.web.tutorCompareTheseInsightsToOtherPlayersWith.txt())
   )
 
   private def eta(a: TutorQueue.Awaiting)(using Translate) =

@@ -74,7 +74,7 @@ final class RelayRoundForm(using Mode):
           bd => CustomPoints(bd.setScale(2, BigDecimal.RoundingMode.HALF_DOWN).toFloat),
           p => BigDecimal.decimal(p.value.toDouble).setScale(2, BigDecimal.RoundingMode.HALF_DOWN)
         )
-        .verifying("Must be between 0 and 10", p => p.value >= 0 && p.value <= 10)
+        .verifying("validation:mustBeBetween0And10", p => p.value >= 0 && p.value <= 10)
     val customScoringMapping: Mapping[CustomScoring] =
       mapping("win" -> customPointMapping, "draw" -> customPointMapping)(CustomScoring.apply)(unapply)
     mapping(
@@ -108,15 +108,16 @@ final class RelayRoundForm(using Mode):
   def create(trs: RelayTour.WithRounds)(using Me) = Form(
     roundMapping(trs.tour, none)
       .verifying(
-        s"Maximum rounds per tournament: ${RelayTour.maxRelays}",
-        _ => trs.rounds.sizeIs < RelayTour.maxRelays.value
+        lila.common.Form.localizedError[Data]("validation:tooManyBroadcastRounds", RelayTour.maxRelays.value)(
+          _ => trs.rounds.sizeIs < RelayTour.maxRelays.value
+        )
       )
   ).fill(fillFromPrevRounds(trs.rounds))
 
   def edit(t: RelayTour, r: RelayRound)(using Me) = Form(
     roundMapping(t, r.some)
       .verifying(
-        "The round source cannot be itself",
+        "validation:theRoundSourceCannotBeItself",
         d => d.syncSource.forall(_ != "url") || d.syncUrl.forall(_.roundId.forall(_ != r.id))
       )
   ).fill(Data.make(r))

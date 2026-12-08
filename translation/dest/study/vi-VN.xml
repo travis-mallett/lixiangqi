@@ -130,25 +130,25 @@
   <string name="brilliantMove">Nước đi thiên tài</string>
   <string name="blunder">Sai lầm nghiêm trọng</string>
   <string name="interestingMove">Nước đi hay</string>
-  <string name="dubiousMove" comment="dubiousMove&#10;A questionable move.">Nước đi mơ hồ</string>
-  <string name="onlyMove" comment="onlyMove&#10;The only possible move. This is a label that can be placed in a study of a past game. It may not technically be the only move, but the only feasible one.">Nước duy nhất</string>
-  <string name="zugzwang" comment="zugzwang&#10;What zugzwang is: https://lichess.org/practice/intermediate-tactics/zugzwang/9cKgYrHb/ybYJ9gNa&#10;&#10;This specific string is a label that can be applied to a position in a study, to indicate one side is in zugzwang.">Zugzwang</string>
+  <string name="dubiousMove" comment="dubiousMove&#xA;A questionable move.">Nước đi mơ hồ</string>
+  <string name="onlyMove" comment="onlyMove&#xA;The only possible move. This is a label that can be placed in a study of a past game. It may not technically be the only move, but the only feasible one.">Nước duy nhất</string>
+  <string name="zugzwang" comment="zugzwang&#xA;What zugzwang is: https://lichess.org/practice/intermediate-tactics/zugzwang/9cKgYrHb/ybYJ9gNa&#xA;&#xA;This specific string is a label that can be applied to a position in a study, to indicate one side is in zugzwang.">Zugzwang</string>
   <string name="equalPosition">Thế trận cân bằng</string>
-  <string name="unclearPosition" comment="unclearPosition&#10;It is unclear who is winning or losing.">Thế cờ không rõ ràng</string>
+  <string name="unclearPosition" comment="unclearPosition&#xA;It is unclear who is winning or losing.">Thế cờ không rõ ràng</string>
   <string name="whiteIsSlightlyBetter">Bên trắng có một chút lợi thế</string>
   <string name="blackIsSlightlyBetter">Bên đen có một chút lợi thế</string>
   <string name="whiteIsBetter">Bên trắng lợi thế hơn</string>
   <string name="blackIsBetter">Bên đen lợi thế hơn</string>
   <string name="whiteIsWinning">Bên trắng đang thắng dần</string>
   <string name="blackIsWinning">Bên đen đang thắng dần</string>
-  <string name="novelty" comment="novelty&#10;&#10;A move in the opening that has not been played before.&#10;https://en.wikipedia.org/wiki/Glossary_of_chess#theoretical_novelty">Mới lạ</string>
-  <string name="development" comment="development&#10;Used in studies - shows that the player made a developing move (e.g. pushing pawns to open their bishops in the opening).">Phát triển</string>
+  <string name="novelty" comment="novelty&#xA;&#xA;A move in the opening that has not been played before.&#xA;https://en.wikipedia.org/wiki/Glossary_of_chess#theoretical_novelty">Mới lạ</string>
+  <string name="development" comment="development&#xA;Used in studies - shows that the player made a developing move (e.g. pushing pawns to open their bishops in the opening).">Phát triển</string>
   <string name="initiative">Chủ động</string>
-  <string name="attack" comment="attack&#10;A label that can be applied to a position in a Lichess study. Noun.">Tấn công</string>
-  <string name="counterplay" comment="counterplay&#10;A label that can be applied to a position in a Lichess study. Noun.&#10;&#10;Generally describes a defending player who is under attack, and makes an attacking move elsewhere.">Phản công</string>
-  <string name="timeTrouble" comment="timeTrouble&#10;A label that can be applied to a position in a Lichess study. Noun. Indicates that a player had little time to think and make this move (clock was running low).">Sắp hết thời gian</string>
-  <string name="withCompensation" comment="withCompensation&#10;&#10;Compensation is the short-term positional advantage a player has in exchange for typically material disadvantage. Short term advantages involve initiative and attack.&#10;https://en.wikipedia.org/wiki/Compensation_(chess)">Có bù đắp</string>
-  <string name="withTheIdea" comment="withTheIdea&#10;A label that can be applied to a position in a Lichess study. Noun.&#10;&#10;Shows that the player was following the theory around an opening, even after the initial opening moves.">Với ý tưởng</string>
+  <string name="attack" comment="attack&#xA;A label that can be applied to a position in a Lichess study. Noun.">Tấn công</string>
+  <string name="counterplay" comment="counterplay&#xA;A label that can be applied to a position in a Lichess study. Noun.&#xA;&#xA;Generally describes a defending player who is under attack, and makes an attacking move elsewhere.">Phản công</string>
+  <string name="timeTrouble" comment="timeTrouble&#xA;A label that can be applied to a position in a Lichess study. Noun. Indicates that a player had little time to think and make this move (clock was running low).">Sắp hết thời gian</string>
+  <string name="withCompensation" comment="withCompensation&#xA;&#xA;Compensation is the short-term positional advantage a player has in exchange for typically material disadvantage. Short term advantages involve initiative and attack.&#xA;https://en.wikipedia.org/wiki/Compensation_(chess)">Có bù đắp</string>
+  <string name="withTheIdea" comment="withTheIdea&#xA;A label that can be applied to a position in a Lichess study. Noun.&#xA;&#xA;Shows that the player was following the theory around an opening, even after the initial opening moves.">Với ý tưởng</string>
   <string name="nextChapter">Chương tiếp theo</string>
   <string name="prevChapter">Chương trước</string>
   <string name="studyActions">Các thao tác trong nghiên cứu</string>
@@ -162,7 +162,7 @@
   <string name="youCompletedThisLesson">Chúc mừng! Bạn đã hoàn thành bài học này.</string>
   <string name="perPage">%s mỗi trang</string>
   <string name="getTheTour">Cần giúp đỡ? Khám phá nào!</string>
-  <string name="welcomeToLichessStudyTitle">Chào mừng đến với Lichess Study!</string>
+  <string name="welcomeToLichessStudyTitle">Chào mừng đến với LiXiangQi Study!</string>
   <string name="welcomeToLichessStudyText">Đây là một bàn cờ phân tích được chia sẻ.&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Sử dụng nó để phân tích và chú thích các trò chơi,&lt;br&gt;thảo luận về các vị trí với bạn bè, &lt;br&gt;và tất nhiên cho các bài học cờ vua!&lt;br&gt;&lt;br&gt;Đó là một công cụ mạnh mẽ, hãy dành một chút thời gian để xem nó hoạt động như thế nào.</string>
   <string name="sharedAndSaveTitle" comment="As in: shared with other members and saved to database">Đã lưu và chia sẻ</string>
   <string name="sharedAndSavedText">Các thành viên khác có thể thấy các nước đi của bạn trong thời gian thực!&lt;br&gt;Ngoài ra, mọi thứ được lưu mãi mãi.</string>
@@ -183,7 +183,7 @@
   <string name="fromInitialPositionText">Chỉ là một bàn cờ được thiết lập cho một ván cờ mới.&lt;br&gt;Phù hợp để khám phá khai cuộc.</string>
   <string name="customPositionTitle">Thế cờ tùy chỉnh</string>
   <string name="customPositionText">Thiết lập bàn cờ theo cách của bạn.&lt;br&gt;phù hợp để khám phá cờ tàn, tàn cuộc.</string>
-  <string name="loadExistingLichessGameTitle">Tải một ván cờ Lichess hiện có</string>
+  <string name="loadExistingLichessGameTitle">Tải một ván cờ LiXiangQi hiện có</string>
   <string name="loadExistingLichessGameText">Dán URL một ván cờ trên lichess&lt;br&gt;(kiểu như lichess.org/7fhiu0xi)&lt;br&gt;để tải các nước cờ trong chương.</string>
   <string name="fromFenStringTitle">Từ một chuỗi FEN</string>
   <string name="fromFenStringText">Dán một thế cờ ở định dạng FEN&lt;br&gt;&lt;i&gt;4K3/4RB2/8/7P/8/5Q2/1PP5/1K6 W&lt;/i&gt;&lt;br&gt;để bắt đầu chương từ một thế cờ.</string>
@@ -195,4 +195,99 @@
   <string name="doubleDefeat">Đôi bại</string>
   <string name="blackDefeatWhiteCanNotWin">Bên Đen thua, nhưng bên Trắng không thể thắng</string>
   <string name="whiteDefeatBlackCanNotWin">Bên Trắng thua, nhưng bên Đen không thể thắng</string>
+  <string name="tablebaseDraw">Hoà</string>
+  <string name="lessonIntroLabel">Giới thiệu</string>
+  <string name="expandAnalysis">Phân tích từ máy tính</string>
+  <string name="commentOnMove">Bình luận về %s</string>
+  <string name="lessonFeedbackOnMove">Phản hồi (%s)</string>
+  <string name="lessonCorrectMoveComment">Bình luận về nước đi đúng của người học, hoặc để trống để chuyển sang nước tiếp theo.</string>
+  <string name="tablebaseWin">Thắng</string>
+  <string name="lessonInitialComment">Thêm bình luận giúp người học tìm nước đi đầu tiên.</string>
+  <string name="glyphsFailedToLoad">Không thể tải ký hiệu chú giải.</string>
+  <string name="endgameTablebase">Cơ sở dữ liệu tàn cuộc</string>
+  <string name="analyzeAllVariations">Phân tích mọi biến thể</string>
+  <string name="lessonGuideVariations">Biến thể: các nước sai cụ thể mà người học có thể thử, mỗi nước kèm lời giải thích riêng.</string>
+  <string name="noBookPosition">Không có thế cờ phù hợp trong cơ sở dữ liệu.</string>
+  <string name="openingBook">Sách khai cuộc</string>
+  <string name="removeInlineTitle">Xóa tiêu đề</string>
+  <string name="redIsBetter">Đỏ ưu thế hơn</string>
+  <string name="editInlineTitle">Sửa tiêu đề nội tuyến</string>
+  <string name="evalGraphAllVariants">Mọi biến thể</string>
+  <string name="lessonGuideHints">Gợi ý và nước sai: dùng Gợi ý trước lượt người học để đưa gợi ý theo yêu cầu, và dùng Nước sai sau lượt của họ cho mọi nước chưa liệt kê.</string>
+  <string name="xiangqiCloudDatabase">Cơ sở dữ liệu cờ tướng trên đám mây</string>
+  <string name="lessonWrongMoves">Nước đi sai</string>
+  <string name="lessonPromoteCorrectMove">Hoặc đưa nước này lên làm biến chính nếu đó là nước đúng.</string>
+  <string name="invalidDrawingAnnotations">Chú giải hình vẽ không hợp lệ hoặc có quá 32 hình</string>
+  <string name="redIsSlightlyBetter">Đỏ nhỉnh hơn một chút</string>
+  <string name="maximumNodeCountExceeded">Nghiên cứu vượt quá số nút tối đa</string>
+  <string name="evaluating">Đang đánh giá…</string>
+  <string name="distanceToConversion">Số nước đến khi đổi thành thắng</string>
+  <string name="blackDefeatRedCanNotWin">Đen bị xử thua, dù Đỏ không thể thắng</string>
+  <string name="reanalyzeCurrentLine">Phân tích lại biến hiện tại</string>
+  <string name="reanalyzeAll">Phân tích lại tất cả</string>
+  <string name="insertChapter">Chèn thành chương</string>
+  <string name="lessonOtherWrongMoves">Khi người học đi một nước sai khác:</string>
+  <string name="hasHint">Có gợi ý</string>
+  <string name="invalidSocketData">Dữ liệu %s không hợp lệ</string>
+  <string name="lessonPromptLabel">Câu hỏi</string>
+  <string name="recordedResult">Kết quả được ghi nhận</string>
+  <string name="invalidCommentText">Văn bản bình luận không hợp lệ</string>
+  <string name="olderPgnExportExplanation">Một số tệp xuất cũ đặt dấu xuống dòng bên trong phần mô tả có dấu ngoặc kép. Không thể nhập chúng an toàn: thiếu dấu ngoặc kép đóng có thể khiến nước đi của ván khác bị hiểu nhầm là văn bản mô tả. Nội dung bạn nhập vẫn được giữ lại.</string>
+  <string name="saveAndClose">Lưu và đóng</string>
+  <string name="showHiddenVariations">Hiện các biến thể đang ẩn</string>
+  <string name="redIsWinning">Đỏ đang thắng</string>
+  <string name="olderPgnExport">Tệp PGN xuất theo định dạng cũ có mô tả nhiều dòng?</string>
+  <string name="collapseAnalysis">Thu gọn phần phân tích</string>
+  <string name="savingAnalysis">Đang lưu phân tích…</string>
+  <string name="olderPgnExportInstructions">Hãy giữ tệp gốc. Mở nghiên cứu ban đầu rồi tải lại PGN nghiên cứu hoặc PGN chương; sau đó chọn tệp mới tại đây. Bạn cũng có thể nhập URL nghiên cứu hoặc chương gốc bên dưới để tải trực tiếp.</string>
+  <string name="originalStudyUrlHelp">Nhập URL một nghiên cứu hoặc chương trên trang này.</string>
+  <string name="collapseSidebar">Thu gọn thanh bên</string>
+  <string name="expandSidebar">Hiện chương và trò chuyện</string>
+  <string name="clickToJump">Nhấp để chuyển đến</string>
+  <string name="lessonOptionalHint">Gợi ý tùy chọn, chỉ hiện khi người học yêu cầu:</string>
+  <string name="currentLine">Biến hiện tại</string>
+  <string name="tablebaseRulesExplanation">Đánh giá cơ sở dữ liệu dùng luật AXF. Luật của chương và toàn bộ lịch sử nước đi quyết định nước đi hợp lệ và kết quả ván cờ.</string>
+  <string name="lessonOpponentFirstMove">Đưa nước đi đầu tiên của đối thủ lên bàn cờ.</string>
+  <string name="reanalyzeMainLine">Phân tích lại biến chính</string>
+  <string name="lessonNextMoveComment">Giải thích nước đi của đối thủ rồi dùng bình luận gợi ý nước tiếp theo.</string>
+  <string name="localAnalysisFailed">Không thể hoàn tất hoặc lưu phân tích. Hãy kiểm tra kết nối và khả năng hỗ trợ của trình duyệt, rồi thử lại. Nếu chương đã thay đổi, hãy hủy và bắt đầu lại.</string>
+  <string name="redDefeatBlackCanNotWin">Đỏ bị xử thua, dù Đen không thể thắng</string>
+  <string name="lessonHintPlaceholder">Đưa ra một gợi ý giúp người học tìm được nước đúng.</string>
+  <string name="deletePinnedComment">Xóa bình luận đã ghim?</string>
+  <string name="dragToResizeOrCollapse">Kéo để đổi kích thước (kéo qua mép để thu gọn)</string>
+  <string name="lessonIntroduction">Giới thiệu bài học bằng một bình luận.</string>
+  <string name="keepOriginalPgnFile">Tải xuống tệp gốc chưa chỉnh sửa</string>
+  <string name="currentMove">Nước hiện tại</string>
+  <string name="lessonPromptOnMove">Câu hỏi (%s)</string>
+  <string name="inlineTitlePlaceholder">Tiêu đề ngắn hiển thị trong danh sách nước đi…</string>
+  <string name="lessonGuideMainline">Biến chính: chuỗi nước đi đúng. Viết câu hỏi sau nước đối thủ và phản hồi sau nước người học.</string>
+  <string name="studySidebar">Chương và trò chuyện</string>
+  <string name="allVariations">Tất cả</string>
+  <string name="lessonHint">Gợi ý</string>
+  <string name="tablebaseLoss">Thua</string>
+  <string name="lessonWrongMoveOnMove">Nước đi sai (%s)</string>
+  <string name="clearComment">Xóa bình luận</string>
+  <string name="hasComment">Có bình luận</string>
+  <string name="analyzeMainLine">Phân tích biến chính</string>
+  <string name="insertLine">Chèn vào chương này</string>
+  <string name="analysisSettings">Cài đặt phân tích</string>
+  <string name="originalStudyUrl">URL nghiên cứu hoặc chương gốc</string>
+  <string name="distanceToMate">Số nước đến chiếu bí</string>
+  <string name="previousPgnImportCompleted">Lần nhập trước đã hoàn tất. Nội dung mới hơn đang hiển thị tại đây chưa được gửi.</string>
+  <string name="previousPgnImportUnconfirmed">Lần nhập trước thất bại hoặc chưa xác nhận được. Nội dung hiện tại của bạn đã được giữ lại. Hãy kiểm tra các chương trong nghiên cứu trước khi gửi lại, nhất là khi mất kết nối.</string>
+  <string name="evalGraphMainLine">Biến chính</string>
+  <string name="initialPosition">Thế cờ ban đầu</string>
+  <string name="olderPgnWithoutOriginal">Nếu nghiên cứu gốc không còn, hãy nhờ tác giả xuất tệp mới. Biểu mẫu này không thể tự khôi phục tệp cũ đã mất liên kết. Hãy giữ tệp để xem xét thủ công; đừng xóa dấu xuống dòng để ép nhập.</string>
+  <string name="autoSaves">Tự động lưu</string>
+  <string name="lessonAddVariations">Thêm các biến thể để giải thích vì sao một số nước khác là sai.</string>
+  <string name="lessonMakeCorrectMove">Đặt làm nước đi đúng</string>
+  <string name="variationNumber">Biến thể %s</string>
+  <string name="invalidCommentTitle">Tiêu đề bình luận không hợp lệ</string>
+  <string name="reanalyze">Phân tích lại</string>
+  <string name="lessonAddWrongMove">Thêm nước đi sai</string>
+  <string name="lessonGuideTitle">Hướng dẫn bài học tương tác</string>
+  <string name="browserAnalysisDescription">Phân tích biến chính bằng Pikafish trên thiết bị của bạn. Giữ chương này mở cho đến khi lưu xong kết quả.</string>
+  <string name="lessonExplainOtherMoves">Giải thích vì sao tất cả các nước khác đều sai.</string>
+  <string name="addInlineTitle">Thêm tiêu đề nội tuyến</string>
+  <string name="lessonWrongMoveComment">Giải thích trong bình luận vì sao nước này sai.</string>
 </resources>

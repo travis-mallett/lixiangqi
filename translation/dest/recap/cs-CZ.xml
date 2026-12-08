@@ -16,25 +16,11 @@
 		<item quantity="many">%s zahraných tahů</item>
 		<item quantity="other">%s zahraných tahů</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">To je, jakoby jste táhli %s dřeva!</string>
-	<string name="movesStandardPiecesWeight">Běžné figurky váží asi 40g každá</string>
 	<plurals name="nbMoves">
 		<item quantity="one">%s tah</item>
 		<item quantity="few">%s tahy</item>
 		<item quantity="many">%s tahů</item>
 		<item quantity="other">%s tahy</item>
-	</plurals>
-	<plurals name="nbGrams">
-		<item quantity="one">%s gram</item>
-		<item quantity="few">%s gramů</item>
-		<item quantity="many">%s gram</item>
-		<item quantity="other">%s gram</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">%s kilogram</item>
-		<item quantity="few">%s kilogramů</item>
-		<item quantity="many">%s kilogramů</item>
-		<item quantity="other">%s kilogramů</item>
 	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Děkujeme za hlasování o %s úloze.</item>
@@ -52,9 +38,7 @@
 	<string name="malwareNoAbuse">Nepoužili jsme vaše zařízení proti vám</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">Ale ostatní webové stránky ano, tak prosím, %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">dávejte si pozor</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s her zahraných na Lichessu v roce %2$s</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s z nich bylo vašich.</string>
-	<string name="thanksTitle">Děkujeme za hraní na Lichess!</string>
+	<string name="thanksTitle">Děkujeme za hraní na LiXiangQi!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Jsme moc rádi, že jste tady. Mějte krásný %s!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">%1$s Lichessu byly tento rok %2$s.</string>
 	<string name="patronCosts" comment="It is a link to lichess.org/costs">Náklady</string>
@@ -73,4 +57,9 @@
 		<item quantity="other">%s úloh vyřešeno</item>
 	</plurals>
 	<string name="recapReady" comment="%s is the year of the recap">Váš recap %s je připraven!</string>
+  <string name="awaitQuestion">Čemu jste se letos věnovali?</string>
+  <string name="gamesNextQuestion">Co bylo potřeba k dosažení tohoto výsledku?</string>
+  <string name="xiangqiFoes">Vaši nejčastější soupeři v xiangqi</string>
+  <string name="firstMoveStats">takto jste začínali %s svých partií jako červený</string>
+  <string name="perfsTitle">Jaké časové kontroly jste hráli?</string>
 </resources>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="search">Søk</string>
   <string name="advancedSearch">Avansert søk</string>
@@ -36,4 +36,19 @@
     <item quantity="other">%s partier funnet</item>
   </plurals>
   <string name="ratingExplanation">Gjennomsnittet av begge spillernes rating</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSwiss">Sveitser</string>
+<string name="invalidDateRange">Startdatoen og -klokkeslettet må være før sluttdatoen og -klokkeslettet.</string>
+  <string name="all">Alle</string>
+  <string name="sourceFriend">Venn</string>
+  <string name="sourceAi">KI</string>
+  <string name="sourcePosition">Stilling</string>
+  <string name="sourceSimul">Simultan</string>
+  <string name="sourcePool">Gruppe</string>
+  <string name="computerLevel">nivå %s</string>
+  <string name="resultClockFlag">Seier på tid</string>
+  <string name="resultVariantEnd">Variantavslutning</string>
+  <string name="resultInsufficientMaterialClaim">Påstand om utilstrekkelig materiell</string>
+  <string name="resultMate">Matt</string>
+  <string name="resultResign">Oppgitt</string>
 </resources>

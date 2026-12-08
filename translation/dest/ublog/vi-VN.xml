@@ -3,7 +3,7 @@
   <string name="community">Cộng đồng</string>
   <string name="byMonth">Theo tháng</string>
   <string name="byTopic">Theo chủ đề</string>
-  <string name="byLichess">Bởi Lichess</string>
+  <string name="byLichess">Bởi LiXiangQi</string>
   <string name="myFriends">Của bạn bè</string>
   <string name="myLikes">Đã thích</string>
   <string name="myBlog">Blog của tôi</string>
@@ -12,7 +12,7 @@
     <item quantity="other">%s bài đăng blog</item>
   </plurals>
   <string name="continueReadingPost">Tiếp tục đọc bài đăng này</string>
-  <string name="lichessBlogPostsFromXYear">Bài blog của Lichess đăng trong năm %s</string>
+  <string name="lichessBlogPostsFromXYear">Bài blog của LiXiangQi đăng trong năm %s</string>
   <string name="previousBlogPosts">Những bài blog trước</string>
   <string name="xBlog">Bài viết của %s</string>
   <string name="newPost">Bài đăng mới</string>
@@ -48,9 +48,9 @@
   <string name="imageAlt">Văn bản thay thế cho hình ảnh</string>
   <string name="imageCredit">Nguồn ảnh</string>
   <string name="deleteBlog">Xóa dứt khoát bài blog này</string>
-  <string name="safeToUseImages">Sử dụng các hình ảnh an toàn từ các trang web: </string>
+  <string name="safeToUseImages">Sử dụng các hình ảnh an toàn từ các trang web:</string>
   <string name="selectPostTopics">Chọn các chủ đề mà bài đăng của bạn liên quan</string>
-  <string name="useImagesYouMadeYourself">Bạn cũng có thể dùng hình ảnh của riêng bạn, những bức ảnh bạn chụp, ảnh chụp màn hình của Lichess... bất kỳ thứ gì miễn là không vi phạm bản quyền của ai.</string>
+  <string name="useImagesYouMadeYourself">Bạn cũng có thể dùng hình ảnh của riêng bạn, những bức ảnh bạn chụp, ảnh chụp màn hình của LiXiangQi... bất kỳ thứ gì miễn là không vi phạm bản quyền của ai.</string>
   <string name="safeAndRespectfulContent">Vui lòng chỉ đăng những nội dung an toàn và có tính tôn trọng. Không được phép sao chép nội dung của bất kì ai.</string>
   <string name="inappropriateContentAccountClosed">Chỉ một hành động không phù hợp, tài khoản của bạn có thể bị đóng.</string>
   <string name="blogTips">Vài mẹo đơn giản để giúp viết ra một bài blog tuyệt vời</string>
@@ -71,4 +71,9 @@
   <string name="unpublishTranslation">Gỡ bản dịch</string>
   <string name="translationConflict">Bài gốc hoặc bản dịch đã thay đổi. Hãy tải lại trình soạn thảo trước khi lưu.</string>
   <string name="translationReviewRequired">Hãy rà soát bản dịch trước khi đăng.</string>
+  <string name="officialPostPermissionRequired">Người kiểm duyệt blog có thể nâng bài cộng đồng thành bài chính thức. Để đổi trạng thái chính thức hiện có hoặc đăng bản nháp chính thức, cần có quyền đăng bài chính thức của tác giả.</string>
+  <string name="publishAsOfficial">Đăng với tư cách bài chính thức</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Bài đã đăng sẽ xuất hiện trên blog LiXiangQi. Tác giả gốc được giữ nguyên; các biên tập viên chính thức khác không thể sửa bài.</string>
+  <string name="officialPost">Bài đăng chính thức của LiXiangQi</string>
 </resources>

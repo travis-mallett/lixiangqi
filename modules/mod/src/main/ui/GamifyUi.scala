@@ -10,14 +10,14 @@ final class GamifyUi(helpers: Helpers)(modMenu: Context ?=> Frag):
   import helpers.{ *, given }
 
   def index(leaderboards: Gamify.Leaderboards, history: List[Gamify.HistoryMonth])(using ctx: Context) =
-    val title = "Moderator hall of fame"
+    val title = trans.web.modModeratorHallOfFame.txt()
     def yearHeader(year: Int) =
       tr(cls := "year")(
         th(year),
-        th("Champions of the past"),
-        th("Score"),
-        th("Actions taken"),
-        th("Report points")
+        th(trans.web.modChampionsOfThePast.txt()),
+        th(trans.web.modScore.txt()),
+        th(trans.web.modActionsTaken.txt()),
+        th(trans.web.modReportPoints.txt())
       )
 
     Page(title).css("mod.gamify"):
@@ -69,9 +69,9 @@ final class GamifyUi(helpers: Helpers)(modMenu: Context ?=> Frag):
               thead(
                 tr(
                   th(colspan := "2"),
-                  th("Actions"),
-                  th("Reports"),
-                  th("Score")
+                  th(trans.web.modActions.txt()),
+                  th(trans.web.modReports.txt()),
+                  th(trans.web.modScore.txt())
                 )
               ),
               tbody(
@@ -100,15 +100,15 @@ final class GamifyUi(helpers: Helpers)(modMenu: Context ?=> Frag):
             table(
               tbody(
                 tr(
-                  th("Total score"),
+                  th(trans.web.modTotalScore.txt()),
                   td(m.score)
                 ),
                 tr(
-                  th("Actions taken"),
+                  th(trans.web.modActionsTaken.txt()),
                   td(m.action)
                 ),
                 tr(
-                  th("Report points"),
+                  th(trans.web.modReportPoints.txt()),
                   td(m.report)
                 )
               )

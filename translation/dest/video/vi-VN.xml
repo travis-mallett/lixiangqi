@@ -19,4 +19,23 @@
   <string name="videoNotFound">Không tìm thấy video!</string>
   <string name="xByY">%1$s bởi %2$s</string>
   <string name="allNbVideoTags">Tất cả %s thẻ video</string>
+  <string name="editTag">Chỉnh sửa thẻ</string>
+  <string name="seeAll">Xem tất cả</string>
+  <string name="uploadOldest">Ngày tải lên (cũ nhất)</string>
+  <string name="tagOrderHelp">Sắp xếp các mục trên trang Video. Kéo các hàng bằng tay nắm hoặc dùng nút mũi tên. Chọn thẻ để chỉnh sửa mô tả và thứ tự video.</string>
+  <string name="titleOrder">Tiêu đề</string>
+  <string name="moveUp">Di chuyển lên</string>
+  <string name="curatedOrder">Thứ tự đề xuất</string>
+  <string name="mostViewed">Được xem nhiều nhất trên LiXiangQi</string>
+  <string name="backToVideos">Trở về video</string>
+  <string name="libraryViewsHelp">Số lượt xem tính những người xem đã đăng nhập trên LiXiangQi.</string>
+  <string name="browseByLevel">Khám phá video theo cấp độ và chủ đề.</string>
+  <string name="saveOrder">Lưu thứ tự</string>
+  <string name="moveDown">Di chuyển xuống</string>
+  <string name="reorderVideos">Sắp xếp lại video</string>
+  <string name="uploadDateHelp">Video không rõ ngày tải lên sẽ xuất hiện cuối cùng.</string>
+  <string name="manageTags">Quản lý thẻ</string>
+  <string name="uploadNewest">Ngày tải lên (mới nhất)</string>
+  <string name="videoOrderHelp">Đặt thứ tự đề xuất cho thẻ này. Kéo các hàng bằng tay nắm hoặc dùng nút mũi tên.</string>
+  <string name="tagDescription">Mô tả thẻ</string>
 </resources>

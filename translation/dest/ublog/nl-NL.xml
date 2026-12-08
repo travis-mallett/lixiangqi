@@ -3,7 +3,7 @@
   <string name="community">Gemeenschap</string>
   <string name="byMonth">Per maand</string>
   <string name="byTopic">Per onderwerp</string>
-  <string name="byLichess">Door Lichess</string>
+  <string name="byLichess">Door LiXiangQi</string>
   <string name="myFriends">Mijn vrienden</string>
   <string name="myLikes">Mijn vind-ik-leuks</string>
   <string name="myBlog">Mijn blog</string>
@@ -13,7 +13,7 @@
     <item quantity="other">%s blogberichten</item>
   </plurals>
   <string name="continueReadingPost">Doorgaan met lezen van dit bericht</string>
-  <string name="lichessBlogPostsFromXYear">Lichess blogberichten uit %s</string>
+  <string name="lichessBlogPostsFromXYear">LiXiangQi blogberichten uit %s</string>
   <string name="previousBlogPosts">Eerdere blogberichten</string>
   <string name="xBlog">Blog van %s</string>
   <string name="newPost">Nieuw blogbericht</string>
@@ -52,12 +52,32 @@
   <string name="imageAlt">Alternatieve tekst voor afbeelding</string>
   <string name="imageCredit">Foto</string>
   <string name="deleteBlog">Dit blogbericht definitief verwijderen</string>
-  <string name="safeToUseImages">Het is veilig om afbeeldingen van de volgende websites te gebruiken: </string>
+  <string name="safeToUseImages">Het is veilig om afbeeldingen van de volgende websites te gebruiken:</string>
   <string name="selectPostTopics">Selecteer de onderwerpen waar je bericht over gaat</string>
-  <string name="useImagesYouMadeYourself">Je kunt ook afbeeldingen gebruiken die je zelf hebt gemaakt, foto\'s die je hebt gemaakt, screenshots van Lichess... alles waar geen auteursrechten van iemand anders op berusten.</string>
+  <string name="useImagesYouMadeYourself">Je kunt ook afbeeldingen gebruiken die je zelf hebt gemaakt, foto\'s die je hebt gemaakt, screenshots van LiXiangQi... alles waar geen auteursrechten van iemand anders op berusten.</string>
   <string name="safeAndRespectfulContent">Plaats alleen veilige en respectvolle inhoud. Kopieer geen inhoud van iemand anders.</string>
   <string name="inappropriateContentAccountClosed">Alles wat ongepast is kan sluiting van je account tot gevolg hebben.</string>
   <string name="blogTips">Onze simpele tips om geweldige blogberichten te schrijven</string>
   <string name="discussThisBlogPostInTheForum">Bespreek dit blogbericht in het forum</string>
   <string name="youBlockedByBlogAuthor">U bent geblokkeerd door de auteur van de blog.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Officieel LiXiangQi-bericht</string>
+  <string name="publishAsOfficial">Als officieel LiXiangQi-bericht publiceren</string>
+  <string name="publishAsOfficialHelp">Gepubliceerde berichten verschijnen op de LiXiangQi-blog. De oorspronkelijke auteur blijft vermeld; andere officiële uitgevers kunnen het bericht niet bewerken.</string>
+  <string name="officialPostPermissionRequired">Blogmoderatoren kunnen communityberichten promoveren. Voor het wijzigen van een bestaande officiële status of het publiceren van een officiële conceptversie is toestemming van de auteur nodig.</string>
+  <string name="articleLanguage">Artikeltaal</string>
+  <string name="translations">Vertalingen</string>
+  <string name="originalArticle">Oorspronkelijk artikel</string>
+  <string name="translationUnavailable">Dit artikel is niet beschikbaar in je voorkeurstaal. Kies hieronder een beschikbare editie.</string>
+  <string name="translationNeedsReview">Het origineel is gewijzigd. Deze vertaling wacht op beoordeling.</string>
+  <string name="translatedBy">Vertaling: %s</string>
+  <string name="reviewedBy">Beoordeling: %s</string>
+  <string name="translator">Vertaler</string>
+  <string name="translationPublished">Vertaling voor het eerst gepubliceerd</string>
+  <string name="translationUpdated">Vertaling bijgewerkt</string>
+  <string name="translationReviewed">Ik heb deze editie vergeleken met het huidige origineel op taal, technische juistheid en weergave.</string>
+  <string name="publishTranslation">Vertaling publiceren</string>
+  <string name="unpublishTranslation">Publicatie van vertaling ongedaan maken</string>
+  <string name="translationConflict">Het artikel of de vertaling is gewijzigd. Laad de editor opnieuw voordat je opslaat.</string>
+  <string name="translationReviewRequired">Beoordeel deze editie voordat je haar publiceert.</string>
 </resources>

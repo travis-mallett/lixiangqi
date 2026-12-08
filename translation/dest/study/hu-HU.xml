@@ -181,7 +181,7 @@ Használd játszmák elemzésére és jegyzetek készítésére,&lt;br&gt;beszé
   <string name="annotatePositionTitle">Jegyezd le az állást</string>
   <string name="annotatePositionText">Kattints a !? gombra, vagy jobb klikk a jobb oldali lépéslistára.&lt;br&gt;Így a jelöléseket megosztod és elmented.</string>
   <string name="conclusionTitle">Köszönjük az idődet</string>
-  <string name="conclusionText">Megtalálod&lt;a href=\'/study/mine/hot\'&gt;korábbi tanulmányaidat&lt;/a&gt;a profilod oldalán.&lt;br&gt;Van egy &lt;ahref=\'//lichess.org/blog/V0KrLSkAAMo3hsi4/study-chess-the-lichess-way\'&gt;blog poszt is a tanulmányokról&lt;/a&gt;.&lt;br&gt;A haladó felhasználók a \"?\" megnyomásával megnézhetik a billentyűparancsokat.&lt;br&gt;Jó szórakozást!</string>
+  <string name="conclusionText">Megtalálod &lt;a href=\'/study/mine/hot\'&gt;korábbi tanulmányaidat&lt;/a&gt; a profilod oldalán.&lt;br&gt;Van egy &lt;a href=\'/study/what-are-studies\'&gt;blog poszt is a tanulmányokról&lt;/a&gt;.&lt;br&gt;A haladó felhasználók a \"?\" megnyomásával megnézhetik a billentyűparancsokat.&lt;br&gt;Jó szórakozást!</string>
   <string name="createChapterTitle">Hozzunk létre egy tanulmány fejezetet</string>
   <string name="createChapterText">Egy tanulmány több fejezetet is tartalmazhat.&lt;br&gt;Minden fejezetnek különböző lépésváltozatai vannak,&lt;br&gt;és számos módon hozhatók létre.</string>
   <string name="fromInitialPositionTitle">Kezdőállásból</string>

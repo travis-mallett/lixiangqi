@@ -19,7 +19,7 @@ final class ModUi(helpers: Helpers):
       div(cls := "meat")("You are impersonating ", userLink(user, withOnline = false)),
       div(cls := "actions"):
         postForm(action := routes.Mod.impersonate("-")):
-          submitButton(cls := "button button-empty")("Quit")
+          submitButton(cls := "button button-empty")(trans.web.modQuit.txt())
     )
 
   def gdprEraseButton(u: User)(using Context) =
@@ -42,12 +42,12 @@ final class ModUi(helpers: Helpers):
   )(using
       Context
   ) =
-    Page("Mod logs").css("mod.misc"):
+    Page(trans.web.modModLogs.txt()).css("mod.misc"):
       main(cls := "page-menu modMenu")(
         menu("log"),
         div(id := "modlog_table", cls := "page-menu__content box")(
           boxTop(cls := "box__top")(
-            h1(mod.fold(frag("All logs"))(of => span("Logs of ", userLink(of.user)))),
+            h1(mod.fold(frag(trans.web.modAllLogs.txt()))(of => span("Logs of ", userLink(of.user)))),
             Granter
               .opt(_.Admin)
               .option:
@@ -56,14 +56,14 @@ final class ModUi(helpers: Helpers):
                     input(
                       st.name := "id",
                       value := artifactId,
-                      placeholder := "filter by id"
+                      placeholder := trans.web.modFilterById.txt()
                     )
                   ),
                   st.form(cls := "search", action := routes.Mod.log())(
                     input(
                       st.name := "mod",
                       value := whichMod,
-                      placeholder := "filter by mod"
+                      placeholder := trans.web.modFilterByMod.txt()
                     )
                   )
                 )
@@ -71,10 +71,10 @@ final class ModUi(helpers: Helpers):
           table(cls := "slist slist-pad")(
             thead(
               tr(
-                th("Date"),
-                th("User"),
-                th("Action"),
-                th("Details")
+                th(trans.web.modDate.txt()),
+                th(trans.web.modUser.txt()),
+                th(trans.web.modAction.txt()),
+                th(trans.web.modDetails.txt())
               )
             ),
             tbody(
@@ -109,7 +109,7 @@ final class ModUi(helpers: Helpers):
         boxTop(h1(userLink(u), " permissions")),
         standardFlash,
         postForm(cls := "form3", action := routes.Mod.permissions(u.username))(
-          p(cls := "granted")("In green, permissions enabled manually or by a package."),
+          p(cls := "granted")(trans.web.modInGreenPermissionsEnabledManuallyOrBy.txt()),
           div(cls := "permission-list")(
             permissions
               .map: (categ, perms) =>
@@ -166,7 +166,7 @@ final class ModUi(helpers: Helpers):
               form("v"),
               raw(""),
               help = frag(
-                "First line is the permissions needed to use the preset (If a list, separated by commas is given, any user having at least one of these permissions will be able to send it), second is the preset name, next lines are the content. Separate presets with a line of 3 or more dashes: ---."
+                trans.web.modFirstLineIsThePermissionsNeededTo.txt()
               ).some
             )(form3.textarea(_)(rows := 20)),
             form3.action(
@@ -177,15 +177,15 @@ final class ModUi(helpers: Helpers):
       )
 
   def emailConfirm(query: String, user: Option[UserWithPerfs], email: Option[EmailAddress])(using Context) =
-    Page("Email confirmation")
+    Page(trans.web.modEmailConfirmation.txt())
       .css("mod.misc")
       .js(Esm("mod.emailConfirmation")):
         main(cls := "page-menu modMenu")(
           menu("email"),
           div(cls := "mod-confirm page-menu__content box box-pad")(
-            h1(cls := "box__top")("Confirm a user email"),
+            h1(cls := "box__top")(trans.web.modConfirmAUserEmail.txt()),
             p(
-              "If you provide an email, it will confirm the corresponding account, if any.",
+              trans.web.modIfYouProvideAnEmailItWill.txt(),
               br,
               "If you provide an email and a username, it will set the email to that user, ",
               "but only if the user has not yet confirmed their email."
@@ -197,13 +197,13 @@ final class ModUi(helpers: Helpers):
               table(cls := "slist")(
                 thead:
                   tr(
-                    th("User"),
-                    th("Email"),
-                    th("Games"),
-                    th("Marks"),
-                    th("Created"),
-                    th("Active"),
-                    th("Confirmed")
+                    th(trans.web.modUser.txt()),
+                    th(trans.site.email.txt()),
+                    th(trans.site.games.txt()),
+                    th(trans.web.modMarks.txt()),
+                    th(trans.web.modCreated.txt()),
+                    th(trans.web.modActive.txt()),
+                    th(trans.web.modConfirmed.txt())
                   )
                 ,
                 tbody:
@@ -233,7 +233,7 @@ final class ModUi(helpers: Helpers):
   def menu(active: String)(using ctx: Context): Frag = ctx.me.foldUse(emptyFrag): me ?=>
     bits.pageMenuSubnav(
       Granter(_.SeeReport)
-        .option(a(cls := itemCls(active, "report"), href := routes.Report.list)("Reports")),
+        .option(a(cls := itemCls(active, "report"), href := routes.Report.list)(trans.web.modReports.txt())),
       Granter(_.ViewTrafficStats)
         .option(
           a(cls := itemCls(active, "traffic"), href := "/report/traffic")(
@@ -241,55 +241,100 @@ final class ModUi(helpers: Helpers):
           )
         ),
       Granter(_.PublicChatView)
-        .option(a(cls := itemCls(active, "public-chat"), href := routes.Mod.publicChat)("Public Chats")),
+        .option(
+          a(cls := itemCls(active, "public-chat"), href := routes.Mod.publicChat)(
+            trans.web.modPublicChats.txt()
+          )
+        ),
       Granter(_.SeeReport).option:
         a(targetBlank, href := "https://monitor.lichess.ovh/d/ad7cldm/mod-queue-and-closed-report-charts"):
           "Queue charts"
       ,
       Granter(_.GamifyView)
-        .option(a(cls := itemCls(active, "gamify"), href := routes.Mod.gamify)("Hall of fame")),
+        .option(
+          a(cls := itemCls(active, "gamify"), href := routes.Mod.gamify)(trans.web.modHallOfFame.txt())
+        ),
       Granter(_.GamifyView)
-        .option(a(cls := itemCls(active, "log"), href := routes.Mod.log(me.username.some))("Mod logs")),
+        .option(
+          a(cls := itemCls(active, "log"), href := routes.Mod.log(me.username.some))(
+            trans.web.modModLogs.txt()
+          )
+        ),
       Granter(_.UserSearch)
-        .option(a(cls := itemCls(active, "search"), href := routes.Mod.search)("Search users")),
-      Granter(_.Admin).option(a(cls := itemCls(active, "notes"), href := routes.Mod.notes())("Mod notes")),
+        .option(
+          a(cls := itemCls(active, "search"), href := routes.Mod.search)(trans.web.modSearchUsers.txt())
+        ),
+      Granter(_.Admin)
+        .option(a(cls := itemCls(active, "notes"), href := routes.Mod.notes())(trans.web.modModNotes.txt())),
       Granter(_.SetEmail)
-        .option(a(cls := itemCls(active, "email"), href := routes.Mod.emailConfirmGet)("Email confirm")),
-      Granter(_.Pages).option(a(cls := itemCls(active, "cms"), href := routes.Cms.index)("Pages")),
+        .option(
+          a(cls := itemCls(active, "email"), href := routes.Mod.emailConfirmGet)(
+            trans.web.modEmailConfirm.txt()
+          )
+        ),
+      Granter(_.Pages)
+        .option(a(cls := itemCls(active, "cms"), href := routes.Cms.index)(trans.web.modPages.txt())),
       Granter(_.ManageTournament)
-        .option(a(cls := itemCls(active, "tour"), href := routes.TournamentCrud.index(1))("Tournaments")),
+        .option(
+          a(cls := itemCls(active, "tour"), href := routes.TournamentCrud.index(1))(
+            trans.web.modTournaments.txt()
+          )
+        ),
       Granter(_.ManageEvent)
-        .option(a(cls := itemCls(active, "event"), href := routes.Event.manager())("Events")),
+        .option(
+          a(cls := itemCls(active, "event"), href := routes.Event.manager())(trans.web.modEvents.txt())
+        ),
       Granter(_.ModerateBlog)
-        .option(a(cls := itemCls(active, "carousel"), href := routes.Ublog.modShowCarousel)("Blog carousel")),
+        .option(
+          a(cls := itemCls(active, "carousel"), href := routes.Ublog.modShowCarousel)(
+            trans.web.modBlogCarousel.txt()
+          )
+        ),
       Granter(_.MarkEngine)
-        .option(a(cls := itemCls(active, "irwin"), href := routes.Irwin.dashboard)("Irwin dashboard")),
+        .option(
+          a(cls := itemCls(active, "irwin"), href := routes.Irwin.dashboard)(
+            trans.web.modIrwinDashboard.txt()
+          )
+        ),
       Granter(_.MarkEngine)
-        .option(a(cls := itemCls(active, "kaladin"), href := routes.Irwin.kaladin)("Kaladin dashboard")),
-      Granter(_.Admin).option(a(cls := itemCls(active, "mods"), href := routes.Mod.table)("Mods")),
+        .option(
+          a(cls := itemCls(active, "kaladin"), href := routes.Irwin.kaladin)(
+            trans.web.modKaladinDashboard.txt()
+          )
+        ),
+      Granter(_.Admin)
+        .option(a(cls := itemCls(active, "mods"), href := routes.Mod.table)(trans.web.modMods.txt())),
       Granter(_.Presets)
-        .option(a(cls := itemCls(active, "presets"), href := routes.Mod.presets("PM"))("Msg presets")),
+        .option(
+          a(cls := itemCls(active, "presets"), href := routes.Mod.presets("PM"))(
+            trans.web.modMsgPresets.txt()
+          )
+        ),
       Granter(_.IpTiers)
-        .option(a(cls := itemCls(active, "ip-tiers"), href := routes.Dev.ipTiers)("IP limit tiers")),
+        .option(
+          a(cls := itemCls(active, "ip-tiers"), href := routes.Dev.ipTiers)(trans.web.modIPLimitTiers.txt())
+        ),
       Granter(_.Settings)
-        .option(a(cls := itemCls(active, "setting"), href := routes.Dev.settings)("Settings")),
+        .option(
+          a(cls := itemCls(active, "setting"), href := routes.Dev.settings)(trans.web.modSettings.txt())
+        ),
       Granter(_.Cli).option(a(cls := itemCls(active, "cli"), href := routes.Dev.cli)("CLI"))
     )
 
   private def itemCls(active: String, item: String) = if active == item then "active" else ""
 
-  def modUserSearchResult(r: ModUserSearchResult) =
+  def modUserSearchResult(r: ModUserSearchResult)(using Translate) =
     div(cls := "box__pad")(
       p(
-        if r.regexMatch then frag("✅ Correctly formed username")
-        else frag("❌ Incorrectly formed username")
+        if r.regexMatch then frag(trans.web.modCorrectlyFormedUsername.txt())
+        else frag(trans.web.modIncorrectlyFormedUsername.txt())
       ),
       p(
-        if r.exists then frag("❌ Not available: already exists in the user database")
-        else frag("✅ Available, doesn't exist in the user database")
+        if r.exists then frag(trans.web.modNotAvailableAlreadyExistsInTheUser.txt())
+        else frag(trans.web.modAvailableDoesntExistInTheUserDatabase.txt())
       ),
       p(
         r.lameNameMatch
-          .fold(frag("✅ Doesn't seem too lame of a name"))(lame => frag("❌ ", lame))
+          .fold(frag(trans.web.modDoesntSeemTooLameOfAName.txt()))(lame => frag("❌ ", lame))
       )
     )

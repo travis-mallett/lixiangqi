@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">Profilinizi görüntüleyin</string>
   <string name="welcome_editProfile">Profilinizi düzenleyin</string>
   <string name="welcome_closing">Bir sonraki oyununuzun tadını çıkarın. Tahtada görüşmek üzere!</string>
+  <string name="mobileVerificationSubject">LiXiangQi doğrulama kodunuz</string>
+  <string name="mobileVerificationBody">Bu kodu LiXiangQi uygulamasına girin: %s
+
+Kodun geçerlilik süresi 10 dakikadır. Kodu kimseyle paylaşmayın. Bu kodu siz istemediyseniz bu e-postayı dikkate almayın.</string>
+  <string name="common_linkNotWorking">(Bağlantı çalışmıyor mu? Tarayıcınıza yapıştırmayı deneyin!)</string>
+  <string name="emailAlreadyInUse_body">Üzgünüz, bu e-posta adresiyle yeni bir hesap açılamıyor.
+Bu e-posta adresine bağlı bir hesabınız varsa onunla oturum açmayı deneyebilir veya şifrenizi unuttuysanız sıfırlayabilirsiniz.</string>
+  <string name="alreadyConfirmed_body">Yeni LiXiangQi hesabınız zaten doğrulandı. Hemen oturum açıp oynamaya başlayabilirsiniz.</string>
+  <string name="emailAlreadyInUse_subject">Yeni LiXiangQi hesabınız doğrulanamadı</string>
+  <string name="alreadyConfirmed_subject">Hesabınız doğrulandı ve kullanıma hazır</string>
+  <string name="titleConfirmed_body">Merhaba,
+
+LiXiangQi’de %1$s unvanınızı doğruladığınız için teşekkür ederiz.
+Unvanınız artık profil sayfanızda görünüyor: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">LiXiangQi’de %s unvanınız doğrulandı</string>
+  <string name="coachUnlocked_body">Merhaba,
+
+Sizi LiXiangQi antrenörleri arasında görmekten mutluluk duyuyoruz.
+Antrenör profiliniz %1$s adresinde sizi bekliyor.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">LiXiangQi’de antrenör profiliniz açıldı</string>
+  <string name="fishnetKey_body">Merhaba,
+
+Bu mesaj kişisel fishnet anahtarınızı içeriyor. Lütfen anahtarınızı şifreniz gibi koruyun. Aynı anahtarı birden fazla bilgisayarda, hatta aynı anda kullanabilirsiniz. Ancak anahtarınızı kimseyle paylaşmayın.
+
+Yardımınız için çok teşekkür ederiz! Sayenizde dünyanın dört bir yanındaki satrançseverler oyunlarını hızlı ve güçlü bir analiz aracıyla inceleyebilecek.
+
+Anahtarınız:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Kişisel fishnet anahtarınız</string>
+  <string name="appealReply_body">Merhaba,
+
+Moderasyon ekibi itirazınızı yanıtladı. Yanıtı görmek için buraya tıklayın: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">LiXiangQi’deki itirazınıza yanıt</string>
+  <string name="accountDeletion_body">Merhaba,
+
+Talebiniz üzerine «%1$s» adlı LiXiangQi hesabı bugünden 7 gün sonra silinecek.
+
+%2$s</string>
+  <string name="accountDeletion_subject">LiXiangQi hesabının silinmesi</string>
+  <string name="newPatron_message">LiXiangQi’yi desteklediğiniz için teşekkür ederiz!
+
+LiXiangQi’ye yaptığınız bağış doğrudan sitenin çalışmasını sürdürmek ve yeni özellikler geliştirmek için kullanılacak.
+LiXiangQi tamamen sizin gibi kullanıcıların bağışlarıyla finanse ediliyor. Desteğiniz bizim için çok değerli.
+Teşekkürümüzün küçük bir göstergesi olarak hesabınıza harika Destekçi kanatları ekledik!</string>
+  <string name="stopPatron_message">LiXiangQi Destekçi aboneliğiniz sona erdi
+
+Geçtiğimiz ay verdiğiniz destek için teşekkür ederiz.
+Tamamen sizin gibi cömert bağışçıların desteğine güvenen küçük bir ekibiz. Her bağış bizim için değerli!
+Bizi başka yollarla desteklemek isterseniz maddi katkı gerektirmeyen seçenekleri burada bulabilirsiniz: %1$s.
+Yeni bir bağış yapmak için %2$s adresine gidin.</string>
+  <string name="freePatron_message">Topluluğumuzun etkin bir üyesi olduğunuz için teşekkür ederiz!
+Teşekkürümüzün bir göstergesi olarak size bir aylık Destekçi kanatları hediye edildi.
+%s</string>
+  <string name="dailyCorrespondence_hello">Merhaba, LiXiangQi’de yazışmalı satranç oynadığınız için teşekkür ederiz!</string>
+  <string name="dailyCorrespondence_optOut">Yazışmalı oyunlar için e-posta bildirimlerini açtığınızdan bu e-postayı alıyorsunuz. Bildirimleri ayarlarınızdan kapatabilirsiniz:</string>
+  <string name="dailyCorrespondence_subject">Günlük yazışmalı oyun bildirimi</string>
+  <string name="dailyCorrespondence_yourTurn">%s ile oynadığınız oyunda sıra sizde:</string>
+  <string name="dailyCorrespondence_remainingTime">%2$s ile oynadığınız oyunda kalan süreniz: %1$s</string>
+  <string name="regards">Saygılarımızla,
+
+LiXiangQi ekibi</string>
+  <string name="giftPatronSenderLifetime_message">@%s adlı kullanıcıya ömür boyu Destekçi kanatları hediye ettiniz. Çok teşekkür ederiz!</string>
+  <string name="giftPatronSenderMonth_message">@%s adlı kullanıcıya bir aylık Destekçi kanatları hediye ettiniz. Çok teşekkür ederiz!</string>
+  <string name="giftPatronRecipientLifetime_message">@%s size ömür boyu Destekçi kanatları hediye etti!</string>
+  <string name="giftPatronRecipientMonth_message">@%s size bir aylık Destekçi kanatları hediye etti!</string>
+  <string name="emailConfirm_action">Hesabı etkinleştir</string>
+  <string name="emailChange_action">E-posta adresini değiştir</string>
+  <string name="logIn_action">Oturum aç</string>
+  <string name="reopen_subject">LiXiangQi hesabınızı yeniden açın: %s</string>
+  <string name="passwordReset_action">Şifreyi sıfırla</string>
 </resources>

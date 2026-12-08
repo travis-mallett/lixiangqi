@@ -21,6 +21,7 @@ final class Env(
   val streams = wire[GameStreams]
   val maker = wire[GameMaker]
   private val accounting = wire[GameAccounting]
+  val conditionalMoves = ConditionalMoves(db(CollName("three_kingdoms_forecast")))
   val api = wire[GameApi]
   val challenges =
     ChallengeApi(

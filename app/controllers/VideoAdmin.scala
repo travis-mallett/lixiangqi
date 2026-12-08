@@ -6,6 +6,7 @@ import play.api.data.Forms.*
 import play.api.libs.json.Json
 
 import lila.app.*
+import lila.core.i18n.I18nKey
 import lila.mod.Modlog
 import lila.video.{ Video, VideoForm, VideoStatus }
 
@@ -24,7 +25,9 @@ final class VideoAdmin(env: Env) extends LilaController(env):
 
   def tagsReorder = SecureBody(_.ManageVideos) { _ ?=> me ?=>
     bindForm(reorderForm)(
-      _ => Redirect(routes.VideoAdmin.tags).flashFailure("Invalid tag order."),
+      _ =>
+        Redirect(routes.VideoAdmin.tags)
+          .flashFailure(I18nKey.web.flashVideoAdminInvalidTagOrder.txt()(using ctx.translate)),
       order =>
         adminApi
           .reorderTags(order.split(',').map(_.trim).filter(_.nonEmpty).toList)
@@ -108,7 +111,11 @@ final class VideoAdmin(env: Env) extends LilaController(env):
             case Right(video) =>
               env.mod.logApi
                 .video(Modlog.videoCreate, video.id, video.title)
-                .inject(Redirect(routes.Video.index).flashSuccess("Video added to the library."))
+                .inject(
+                  Redirect(routes.Video.index).flashSuccess(
+                    I18nKey.web.flashVideoAdminVideoAddedToTheLibrary.txt()(using ctx.translate)
+                  )
+                )
     )
   }
 
@@ -133,7 +140,10 @@ final class VideoAdmin(env: Env) extends LilaController(env):
               case Right(updated) =>
                 env.mod.logApi
                   .video(Modlog.videoEdit, updated.id, updated.title)
-                  .inject(Redirect(routes.VideoAdmin.edit(updated.id)).flashSuccess("Changes saved."))
+                  .inject(
+                    Redirect(routes.VideoAdmin.edit(updated.id))
+                      .flashSuccess(I18nKey.web.flashVideoAdminChangesSaved.txt()(using ctx.translate))
+                  )
       )
   }
 
@@ -145,7 +155,9 @@ final class VideoAdmin(env: Env) extends LilaController(env):
           for
             _ <- adminApi.changeStatus(video, status)
             _ <- env.mod.logApi.video(Modlog.videoStatus, video.id, s"${video.title} -> ${status.label}")
-          yield Redirect(routes.VideoAdmin.index()).flashSuccess(s"Video marked ${status.label.toLowerCase}.")
+          yield Redirect(routes.VideoAdmin.index()).flashSuccess(
+            I18nKey.web.flashVideoAdminStatusChanged.txt(status.label.toLowerCase)(using ctx.translate)
+          )
   }
 
   def preview = Secure(_.ManageVideos) { _ ?=> _ ?=>
@@ -181,7 +193,11 @@ final class VideoAdmin(env: Env) extends LilaController(env):
           case Right(_) =>
             env.mod.logApi
               .video(Modlog.videoRefresh, video.id, video.title)
-              .inject(Redirect(routes.VideoAdmin.edit(id)).flashSuccess("External metadata refreshed."))
+              .inject(
+                Redirect(routes.VideoAdmin.edit(id)).flashSuccess(
+                  I18nKey.web.flashVideoAdminExternalMetadataRefreshed.txt()(using ctx.translate)
+                )
+              )
   }
 
   def reorder = Secure(_.ManageVideos) { _ ?=> _ ?=>
@@ -190,7 +206,9 @@ final class VideoAdmin(env: Env) extends LilaController(env):
 
   def reorderApply = SecureBody(_.ManageVideos) { _ ?=> me ?=>
     bindForm(reorderForm)(
-      _ => Redirect(routes.VideoAdmin.reorder).flashFailure("Invalid video order."),
+      _ =>
+        Redirect(routes.VideoAdmin.reorder)
+          .flashFailure(I18nKey.web.flashVideoAdminInvalidVideoOrder.txt()(using ctx.translate)),
       order =>
         val ids = order.split(',').map(_.trim).filter(_.nonEmpty).toList
         adminApi
@@ -200,6 +218,9 @@ final class VideoAdmin(env: Env) extends LilaController(env):
             case Right(_) =>
               env.mod.logApi
                 .video(Modlog.videoReorder, "library", s"${ids.size} videos")
-                .inject(Redirect(routes.VideoAdmin.reorder).flashSuccess("Video order saved."))
+                .inject(
+                  Redirect(routes.VideoAdmin.reorder)
+                    .flashSuccess(I18nKey.web.flashVideoAdminVideoOrderSaved.txt()(using ctx.translate))
+                )
     )
   }

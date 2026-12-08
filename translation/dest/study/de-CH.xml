@@ -41,7 +41,6 @@
   <string name="youAreNowASpectator">Du bisch jetzt Zueschauer</string>
   <string name="pgnTags">PGN Tags</string>
   <string name="like">Gfallt mir</string>
-  <string name="unlike">Gfallt mir nümme</string>
   <string name="newTag">Neue Tag</string>
   <string name="commentThisPosition">Kommentier die Schtellig</string>
   <string name="commentThisMove">Kommentier de Zug</string>
@@ -53,14 +52,10 @@
   <string name="allSyncMembersRemainOnTheSamePosition">Alli synchronisierte Mitgliider gsehnd die gliich Schtellig</string>
   <string name="shareChanges">Teil Änderige mit de Zueschauer und speicher sie uf em Server</string>
   <string name="playing">Laufend</string>
-  <string name="first">zur erschte Site</string>
-  <string name="previous">zrugg</string>
   <string name="next">nächschti</string>
-  <string name="last">zur letschte Site</string>
   <string name="shareAndExport">Teile &amp; exportiere</string>
   <string name="cloneStudy">Klone</string>
   <string name="studyPgn">Schtudie PGN</string>
-  <string name="downloadAllGames">Lad alli Partie abe</string>
   <string name="chapterPgn">Kapitel PGN</string>
   <string name="downloadGame">Lad die Partie abe</string>
   <string name="studyUrl">Schtudie URL</string>
@@ -105,7 +100,6 @@
     <item quantity="other">Füäg din PGN Tegscht do ii, bis zu %s Partiiä</item>
   </plurals>
   <string name="urlOfTheGame">URL vodä Partii</string>
-  <string name="loadAGameFromXOrY">Partii vo %1$s oder %2$s ladä</string>
   <string name="createChapter">Kapitäl ärschtelä</string>
   <string name="createStudy">Schtuudiä ärschtelä</string>
   <string name="editStudy">Schtuudiä bearbeitä</string>

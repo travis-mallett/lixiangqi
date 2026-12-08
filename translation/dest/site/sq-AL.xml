@@ -395,7 +395,6 @@
   <string name="viewTournament">Shihni turneun</string>
   <string name="backToTournament">Kthehu në turne</string>
   <string name="noDrawBeforeSwissLimit">Në një turne zviceran, s’mund të dilni barazim para se të jenë luajtur 30 lëvizje.</string>
-  <string name="thematic">Tematik</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">Lojë e vlerësuar me ≥ %s</item>
     <item quantity="other">Lojëra të vlerësuara me ≥ %s</item>

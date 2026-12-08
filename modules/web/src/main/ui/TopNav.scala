@@ -68,7 +68,7 @@ final class TopNav(helpers: Helpers):
         frag(
           linkTitle(tvUrl, trans.site.watch()),
           div(role := "group")(
-            a(href := tvUrl)("Lixiangqi TV"),
+            a(href := tvUrl)(trans.web.topNavLixiangqiTV.txt()),
             a(href := routes.Tv.games)(trans.site.currentGames()),
             ctx.noBot.option(a(href := langHref(routes.Video.index))(trans.site.videoLibrary()))
           )
@@ -92,7 +92,7 @@ final class TopNav(helpers: Helpers):
         div(role := "group")(
           a(href := langHref(routes.UserAnalysis.index))(trans.site.analysis()),
           a(href := langHref(routes.Editor.index))(trans.site.boardEditor()),
-          a(href := langHref(routes.GameCatalog.index))("Games Database"),
+          a(href := langHref(routes.GameCatalog.index))(trans.web.topNavGamesDatabase.txt()),
           a(href := routes.Importer.importGame)(trans.site.importGame()),
           a(href := routes.Search.index())(trans.search.advancedSearch())
         )

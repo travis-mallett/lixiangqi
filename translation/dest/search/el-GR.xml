@@ -3,8 +3,8 @@
   <string name="search">Αναζήτηση</string>
   <string name="advancedSearch">Προχωρημένη αναζήτηση</string>
   <plurals name="searchInXGames">
-    <item quantity="one">Αναζήτηση σε %s παρτίδα</item>
-    <item quantity="other">Αναζήτηση σε %s παρτίδες</item>
+    <item quantity="one">Αναζήτηση σε %s παρτίδα σιανγκτσί</item>
+    <item quantity="other">Αναζήτηση σε %s παρτίδες σιανγκτσί</item>
   </plurals>
   <plurals name="xGamesFound">
     <item quantity="one">Μία παρτίδα βρέθηκε</item>
@@ -36,4 +36,19 @@
     <item quantity="other">%s παρτίδες βρέθηκαν</item>
   </plurals>
   <string name="ratingExplanation">Η μέση βαθμολογία και των δύο παικτών</string>
+  <string name="sourceArena">Αρένα</string>
+  <string name="sourceSwiss">Ελβετικό</string>
+  <string name="invalidDateRange">Η ημερομηνία και η ώρα έναρξης πρέπει να προηγούνται της ημερομηνίας και της ώρας λήξης.</string>
+  <string name="all">Όλα</string>
+  <string name="sourceFriend">Φίλος</string>
+  <string name="sourceAi">Τεχνητή νοημοσύνη</string>
+  <string name="sourcePosition">Θέση</string>
+  <string name="sourceSimul">Σιμουλτανέ</string>
+  <string name="sourcePool">Αίθουσα αυτόματης αντιστοίχισης</string>
+  <string name="computerLevel">επίπεδο %s</string>
+  <string name="resultClockFlag">Πτώση σημαίας</string>
+  <string name="resultVariantEnd">Τέλος βάσει κανόνων παραλλαγής</string>
+  <string name="resultInsufficientMaterialClaim">Αίτημα ισοπαλίας λόγω ανεπαρκούς υλικού</string>
+  <string name="resultMate">Ματ</string>
+  <string name="resultResign">Εγκατάλειψη</string>
 </resources>

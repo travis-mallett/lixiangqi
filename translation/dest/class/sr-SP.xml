@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="lichessClasses">Часови</string>
-  <string name="teachClassesOfChessStudents">Предавај разредима шаховских ученика са Lichess Часови алаткама.</string>
+  <string name="teachClassesOfChessStudents">Држи наставу сјангћија уз алатке за часове на сајту LiXiangQi.</string>
   <string name="features">Карактеристике</string>
   <string name="quicklyGenerateSafeUsernames">Брзо генериши безбедна корисничка имена и лозинке за ученике</string>
   <string name="trackStudentProgress">Прати напредак ученика у партијама и проблемима</string>
   <string name="messageAllStudents">Обавести све ученике о новом наставном садржају</string>
   <string name="freeForAllForever">100% бесплатно за све, заувек, без реклама или праћења</string>
-  <string name="applyToBeLichessTeacher">Пријави се да будеш Lichess Наставник</string>
+  <string name="applyToBeLichessTeacher">Пријави се за наставника на сајту LiXiangQi</string>
   <string name="noClassesYet">Још нема часова.</string>
   <string name="teachersX">Наставници: %s</string>
   <string name="newClass">Нови час</string>
@@ -23,7 +23,7 @@
   <string name="classDescription">Опис часа</string>
   <string name="visibleByBothStudentsAndTeachers">Видљиво и учитељима и ученицима часа</string>
   <string name="teachersOfTheClass">Учитељи часа</string>
-  <string name="addLichessUsernames">Додај Lichess корисничка имена да их позовеш као учитеље. Једно по линији.</string>
+  <string name="addLichessUsernames">Унеси корисничка имена са сајта LiXiangQi да позовеш наставнике. У сваки ред упиши по једно име.</string>
   <string name="resetPassword">Промени лозинку</string>
   <string name="makeSureToCopy">Потруди се да копираш или запишеш лозинку сада. Никада више је нећеш моћи видети!</string>
   <string name="passwordX">Лозинка: %s</string>
@@ -32,29 +32,29 @@
   <string name="realName">Право име</string>
   <string name="privateWillNeverBeShown">Приватно. Никада неће бити приказано изван учионице. Помаже ти да запамтиш ко је ученик.</string>
   <string name="addStudent">Додај ученика</string>
-  <string name="lichessProfileXCreatedForY">Lichess профил %1$s направљен за %2$s.</string>
+  <string name="lichessProfileXCreatedForY">Профил %1$s на сајту LiXiangQi направљен је за %2$s.</string>
   <string name="studentCredentials">Ученик: %1$s
 Корисничко име: %2$s
 Лозинка: %3$s</string>
-  <string name="inviteALichessAccount">Позови Lichess налог</string>
-  <string name="inviteDesc1">Ако ученик већ има Lichess налог, можеш га/је позвати у час.</string>
-  <string name="inviteDesc2">Примиће поруку на Lichess-у са линком да се придруже часу.</string>
+  <string name="inviteALichessAccount">Позови корисника сајта LiXiangQi</string>
+  <string name="inviteDesc1">Ако ученик већ има налог на сајту LiXiangQi, можеш га позвати у разред.</string>
+  <string name="inviteDesc2">На сајту LiXiangQi добиће поруку са везом за приступ разреду.</string>
   <string name="inviteDesc3">Важно: само позивај ученике које знаш и који активно желе да се придруже часу.</string>
   <string name="inviteDesc4">Никада немој слати нежељене позиве насумичним играчима.</string>
-  <string name="createANewLichessAccount">Направи нови Lichess налог</string>
-  <string name="createDesc1">Ако ученик још увек нема Lichess налог, овде можеш направити један за њега/њу.</string>
+  <string name="createANewLichessAccount">Направи нови налог на сајту LiXiangQi</string>
+  <string name="createDesc1">Ако ученик још нема налог на сајту LiXiangQi, овде можеш да му га направиш.</string>
   <string name="createDesc2">Имејл адреса није потребна. Лозинка ће бити генерисана и ти ћеш морати да је проследиш ученику да би он/а могао/ла да се пријави.</string>
   <string name="createDesc3">Важно: ученик не сме имате више налога.</string>
   <string name="createDesc4">Ако већ има један, уместо овог, користи образац за позив.</string>
   <string name="createStudentWarning">Искључиво правите налоге стварним ученицима. Немојте ово користите да правите више налога за себе. Добићете забрану приступа.</string>
-  <string name="lichessUsername">Lichess корисничко име</string>
+  <string name="lichessUsername">Корисничко име на сајту LiXiangQi</string>
   <string name="generateANewUsername">Генериши ново корисничко име</string>
   <string name="welcomeToClass">Добродошао/ла на свој час: %s.
 Овде је линк за приступ часу.</string>
   <string name="invitationToClass">Позван/а си да се придружиш разреду \"%s\" као ученик.</string>
   <string name="clickToViewInvitation">Кликни линк да погледаш позивницу:</string>
   <plurals name="nbPendingInvitations">
-    <item quantity="one">Један позив на чекању</item>
+    <item quantity="one">%s позив на чекању</item>
     <item quantity="few">%s позива на чекању</item>
     <item quantity="other">%s позива на чекању</item>
   </plurals>
@@ -65,7 +65,7 @@
   <string name="upgradeFromManaged">Унапреди са вођеног на аутономни</string>
   <string name="release">Дипломирај</string>
   <string name="releaseTheAccount">Дипломирај налог како би ученик могао самостално управљати њим.</string>
-  <string name="releaseDesc1">Дипломиран налог се више не може управљати. Ученик ће сам моћи да укључи/искључи дечији режим и промени лозинку.</string>
+  <string name="releaseDesc1">Када ученик преузме управљање налогом, налог више не може да се врати под &lt;i&gt;управљање наставника&lt;/i&gt;. Ученик ће моћи самостално да искључи дечји режим и ресетује лозинку.</string>
   <string name="releaseDesc2">Ученик ће остати у часу након што му/јој је налог дипломиран.</string>
   <string name="realUniqueEmail">Стварна, јединствена имејл адреса ученика. Послаћемо имејл за потврду на њу, са линком за дипломирање налога.</string>
   <string name="closeStudent">Затворите налог</string>
@@ -74,12 +74,12 @@
   <string name="closeDesc2">Можда желите да дате ученику контролу над њиховим налогом, како би могли да наставе да га користе.</string>
   <string name="teachers">Учитељи</string>
   <plurals name="nbTeachers">
-    <item quantity="one">Учитељ</item>
-    <item quantity="few">%s учитеља</item>
-    <item quantity="other">%s учитеља</item>
+    <item quantity="one">%s наставник</item>
+    <item quantity="few">%s наставника</item>
+    <item quantity="other">%s наставника</item>
   </plurals>
   <plurals name="nbStudents">
-    <item quantity="one">Ученик</item>
+    <item quantity="one">%s ученик</item>
     <item quantity="few">%s ученика</item>
     <item quantity="other">%s ученика</item>
   </plurals>
@@ -107,8 +107,8 @@
   <string name="youAcceptedThisInvitation">Прихватили сте ову позивиницу.</string>
   <string name="youDeclinedThisInvitation">Одбили сте ову позивницу.</string>
   <string name="orSeparator" comment="Used as separator between invite sections. Shown as large '~ or ~'.">или</string>
-  <string name="createMultipleAccounts">Направите неколико Lichess налога одједном</string>
-  <string name="multipleAccsFormDescription" comment="%s is a link and will be replaced with the translation of useThisForm. Make sure both strings fit together.">Такође можете да %s како бисте направили неколико Lichess налога на основу списка имена ученика.</string>
+  <string name="createMultipleAccounts">Направи више налога на сајту LiXiangQi одједном</string>
+  <string name="multipleAccsFormDescription" comment="%s is a link and will be replaced with the translation of useThisForm. Make sure both strings fit together.">Можеш и да %s како би од списка имена ученика направио више налога на сајту LiXiangQi.</string>
   <string name="useThisForm" comment="Link text in multipleAccsFromDescription">користите овај образац</string>
   <string name="maxStudentsNote" comment="%1$s will be replaced with a large number (currently 100).\n%2$s is a link and will be replaced with the translation of createMoreClasses. Make sure both strings fit together.">Имајте на уму да разред може имати највише %1$s ученика. Да бисте имали више ученика, %2$s.</string>
   <string name="createMoreClasses" comment="Link text in maxStudentsNote">направите више разреда</string>
@@ -117,4 +117,15 @@
   <string name="anInvitationHasBeenSentToX">Позивница је послата %s</string>
   <string name="xAlreadyHasAPendingInvitation">%s већ има активну позивницу</string>
   <string name="xIsAKidAccountWarning">%1$s је дечји налог и не може да прима поруке. Морате им ручно послати линк: %2$s</string>
+  <string name="pending">На чекању</string>
+  <string name="declined">Одбијено</string>
+  <string name="moveToClass">Премести у %s</string>
+  <string name="moveToAnotherClass">Премести у друго одељење</string>
+  <string name="allowMessagingBetweenStudents">Дозволи ученицима да међусобно размењују поруке</string>
+  <string name="allowMessagingBetweenStudentsDesc">Ово важи само за налоге које си направио за своје ученике.</string>
+  <string name="quickLoginCode">Код за брзу пријаву</string>
+  <string name="quickLoginCodes">Кодови за брзу пријаву</string>
+  <string name="quickLoginCodesDesc1">Унеси ове кодове на %s да пријавиш ученике на LiXiangQi.</string>
+  <string name="quickLoginCodesDesc2">По истеку кодова ученици остају пријављени док се сами не одјаве.</string>
+  <string name="expirationInMomentFromNow">Истиче %s</string>
 </resources>

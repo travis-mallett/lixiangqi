@@ -30,11 +30,11 @@ final class ModerationUi(helpers: Helpers, ui: TournamentUi):
           table(cls := "slist tournament__moderation")(
             thead(
               tr(
-                th("User"),
-                th("Games"),
-                th("Created"),
-                th("Xiangqi rank"),
-                th("Points")
+                th(trans.web.tournamentUser.txt()),
+                th(trans.site.games.txt()),
+                th(trans.web.tournamentCreated.txt()),
+                th(trans.web.tournamentXiangqiRank.txt()),
+                th(trans.web.tournamentPoints.txt())
               )
             ),
             tbody(

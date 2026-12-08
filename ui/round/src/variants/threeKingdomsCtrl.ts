@@ -21,6 +21,7 @@ import { toggle } from 'lib';
 import { randomId } from 'lib/algo';
 import { createXiangqiBoard, websiteBoardPresentation, makeBoardResizable } from 'lib/board';
 import { formatClockTimeVerbal } from 'lib/game/clock/clockView';
+import { retractGameNotebook } from 'lib/game/gameNotebook';
 import { licon, type LiconValue } from 'lib/licon';
 import { wsSetActivity } from 'lib/socket';
 import { hl, bind, onInsert, bindReplayEvents, toggleButton, type VNode, type LooseVNodes } from 'lib/view';
@@ -31,10 +32,53 @@ import { roomBoardMenu } from '../view/boardMenu';
 import { scrollSelectedEvent } from '../view/eventScroll';
 import { replayNavigation, replayMoves, bindReplayKeyboard, replayWheel } from '../view/navigation';
 import { mountRoom, roomView, tableView } from '../view/room';
+import { KingdomNotebook } from './kingdomNotebook';
 import { Chat } from './threeKingdomsChat';
 import { kingdomMoveRows } from './threeKingdomsMoves';
 
 export class Round {
+  private notebook?: KingdomNotebook;
+  private notesActive = false;
+  private notesLoading = false;
+  private get notebookEligible() {
+    return this.game.clock.timeMode === 'correspondence' || this.game.clock.timeMode === 'unlimited';
+  }
+  private readonly toggleNotes = async () => {
+    if (this.notesLoading) return;
+    this.notesLoading = true;
+    try {
+      if (this.notesActive) {
+        const saved = await this.notebook!.flushPlan();
+        if (saved || (this.notebook!.notesConflict && window.confirm(i18n.site.notebookDiscard))) {
+          await retractGameNotebook();
+          if (!saved) this.notebook = undefined;
+          this.notesActive = false;
+        }
+      } else {
+        if (!this.myColor() || !this.bootstrap.me || this.state.ending || !this.notebookEligible) return;
+        try {
+          await site.asset.loadCssPath('analyse.gameNotebook');
+          if (this.notebook) await this.notebook.refresh();
+          else {
+            this.notebook = new KingdomNotebook(
+              this.game,
+              this.rules,
+              this.myColor()!,
+              () => this.render(),
+              this.toggleNotes,
+            );
+            await this.notebook.load();
+          }
+          this.notesActive = true;
+        } catch {
+          this.error = i18n.site.notebookLoadFailed;
+        }
+      }
+    } finally {
+      this.notesLoading = false;
+    }
+    this.render();
+  };
   private game: Game;
   private readonly localOwner;
   private readonly guestColor?: Color;
@@ -86,10 +130,10 @@ export class Round {
       if (side) this.chat = new Chat(side, game.id, bootstrap.me);
     }
     this.unbindKeyboard = bindReplayKeyboard({
-      previous: () => this.select(this.cursor - 1),
-      next: () => this.select(this.cursor + 1),
-      first: () => this.select(0),
-      last: () => this.select(this.states.length - 1),
+      previous: () => (this.notesActive ? this.notebook!.navigate('previous') : this.select(this.cursor - 1)),
+      next: () => (this.notesActive ? this.notebook!.navigate('next') : this.select(this.cursor + 1)),
+      first: () => (this.notesActive ? this.notebook!.navigate('first') : this.select(0)),
+      last: () => (this.notesActive ? this.notebook!.navigate('last') : this.select(this.states.length - 1)),
       flip: this.rotate,
     });
     this.serverOffset = local ? 0 : game.serverTime - Date.now();
@@ -177,6 +221,19 @@ export class Round {
     const cursor = this.cursor;
     if (this.missedSnapshot && next.revision >= this.missedSnapshot.revision) this.missedSnapshot = undefined;
     this.game = next;
+    if (this.notesActive && !this.notebook!.follows(next)) {
+      this.notesActive = false;
+      void this.notebook!.flushPlan().then(saved => {
+        if (!saved) {
+          this.error = i18n.site.notebookSaveFailed;
+          this.render();
+        }
+      });
+    } else if (this.notesActive)
+      void this.notebook!.refresh().catch(() => {
+        this.error = i18n.site.notebookLoadFailed;
+        this.render();
+      });
     this.serverOffset = this.local ? 0 : next.serverTime - Date.now();
     this.state = this.rules.inspect(next.position);
     if (!consecutive || next.eventCount + 1 < this.states.length || next.eventCount > this.states.length)
@@ -231,7 +288,7 @@ export class Round {
       interaction(
         this.state,
         move => void this.act(move),
-        this.cursor === this.states.length - 1 && active && !this.busy ? me : undefined,
+        !this.notesActive && this.cursor === this.states.length - 1 && active && !this.busy ? me : undefined,
         this.bootstrap.preferences,
       ),
     );
@@ -241,6 +298,7 @@ export class Round {
 
   private readonly rotate = (): void => {
     this.perspective = colors[(colors.indexOf(this.perspective) + 1) % 3];
+    this.notebook?.rotate(this.perspective);
     this.board.setPresentation(
       websiteBoardPresentation(this.bootstrap.preferences, 'interactive', this.perspective),
     );
@@ -299,6 +357,10 @@ export class Round {
     }
     if (this.state.ending || !active)
       followUp.push(link(t.analysis, `/analysis/threeKingdoms?game=${this.game.id}`));
+    if (me && !this.state.ending && this.bootstrap.me && this.notebookEligible)
+      followUp.push(
+        button(this.notesActive ? i18n.site.exitAnalysis : t.analysis, this.toggleNotes, licon.Microscope),
+      );
     if (this.game.tournamentId)
       followUp.push(link(i18n.site.backToTournament, `/tournament/${this.game.tournamentId}`));
     followUp.push(
@@ -362,14 +424,20 @@ export class Round {
       hl(
         'div.round__app__board',
         {
+          class: { 'game-analysis-active': this.notesActive },
           hook: replayWheel(
-            () => this.select(this.cursor - 1),
-            () => this.select(this.cursor + 1),
-            () => !!this.myColor() && this.state.active.includes(this.myColor()!) && !this.state.ending,
+            () => (this.notesActive ? this.notebook!.navigate('previous') : this.select(this.cursor - 1)),
+            () => (this.notesActive ? this.notebook!.navigate('next') : this.select(this.cursor + 1)),
+            () =>
+              !this.notesActive &&
+              !!this.myColor() &&
+              this.state.active.includes(this.myColor()!) &&
+              !this.state.ending,
           ),
         },
         [
           hl('div.round__graph-board', {
+            class: { 'notebook-hidden': this.notesActive },
             hook: onInsert(element => {
               this.board = createXiangqiBoard(
                 element,
@@ -379,64 +447,68 @@ export class Round {
               makeBoardResizable(this.board);
             }),
           }),
+          this.notesActive && this.notebook!.board(),
         ],
       ),
       tableView([
         hl('div.round__seats.ruser-top', colors.filter(c => c !== this.perspective).map(seat)),
         hl('div.round__seats.ruser-bottom', [seat(this.perspective)]),
-        hl('i5d', [
-          replayNavigation(
-            0,
-            this.cursor,
-            this.states.length - 1,
-            bindReplayEvents(event => {
-              const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-ply]');
-              if (target && !target.disabled) this.select(Number(target.dataset.ply));
-            }),
-            button(t.rotate, this.rotate, licon.ChasingArrows),
-            toggleButton(this.menu, i18n.site.menu),
-          ),
-          roomBoardMenu(() => this.render(), this.menu, this.perspective !== this.myColor(), this.rotate),
-          replayMoves(
-            hl(
-              'div.round__event-moves',
-              {
-                attrs: { 'data-cursor': this.cursor },
-                hook: {
-                  insert: scrollSelectedEvent,
-                  postpatch: (old, vnode) => {
-                    if (old.data?.attrs?.['data-cursor'] !== vnode.data?.attrs?.['data-cursor'])
-                      scrollSelectedEvent(vnode);
-                  },
-                },
-              },
-              kingdomMoveRows(this.rules, this.game.events, this.states, this.cursor, index =>
-                this.select(index),
+        this.notesActive
+          ? this.notebook!.panel()
+          : hl('i5d', [
+              replayNavigation(
+                0,
+                this.cursor,
+                this.states.length - 1,
+                bindReplayEvents(event => {
+                  const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-ply]');
+                  if (target && !target.disabled) this.select(Number(target.dataset.ply));
+                }),
+                button(t.rotate, this.rotate, licon.ChasingArrows),
+                toggleButton(this.menu, i18n.site.menu),
               ),
-            ),
-            this.cursor,
-            0,
-            this.states.length - 1,
-            bindReplayEvents(event => {
-              const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-ply]');
-              if (target && !target.disabled) this.select(Number(target.dataset.ply));
-            }),
-          ),
-        ]),
-        hl('div.rcontrols', [
-          hl('p.status', { attrs: { role: 'status' } }, status),
-          hl('p.error', { attrs: { role: 'alert' } }, this.error),
-          this.engineFailed &&
-            button(t.retry, () => {
-              clearTimeout(this.botTimer);
-              this.botTimer = undefined;
-              this.engineFailed = false;
-              this.bot();
-            }),
-          hl('div.ricons', [actions, toggleButton(this.menu, i18n.site.menu)]),
-          notices,
-          hl('div.follow-up', followUp),
-        ]),
+              roomBoardMenu(() => this.render(), this.menu, this.perspective !== this.myColor(), this.rotate),
+              replayMoves(
+                hl(
+                  'div.round__event-moves',
+                  {
+                    attrs: { 'data-cursor': this.cursor },
+                    hook: {
+                      insert: scrollSelectedEvent,
+                      postpatch: (old, vnode) => {
+                        if (old.data?.attrs?.['data-cursor'] !== vnode.data?.attrs?.['data-cursor'])
+                          scrollSelectedEvent(vnode);
+                      },
+                    },
+                  },
+                  kingdomMoveRows(this.rules, this.game.events, this.states, this.cursor, index =>
+                    this.select(index),
+                  ),
+                ),
+                this.cursor,
+                0,
+                this.states.length - 1,
+                bindReplayEvents(event => {
+                  const target = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-ply]');
+                  if (target && !target.disabled) this.select(Number(target.dataset.ply));
+                }),
+              ),
+            ]),
+        !this.notesActive &&
+          hl('div.rcontrols', [
+            hl('p.status', { attrs: { role: 'status' } }, status),
+            hl('p.error', { attrs: { role: 'alert' } }, this.error),
+            this.engineFailed &&
+              button(t.retry, () => {
+                clearTimeout(this.botTimer);
+                this.botTimer = undefined;
+                this.engineFailed = false;
+                this.bot();
+              }),
+            hl('div.ricons', [actions, toggleButton(this.menu, i18n.site.menu)]),
+            notices,
+            hl('div.follow-up', followUp),
+          ]),
       ]),
     ]);
   }

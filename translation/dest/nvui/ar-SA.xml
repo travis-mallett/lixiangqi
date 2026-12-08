@@ -23,36 +23,36 @@
   <string name="moveToPieceByType">انتقل إلى المربعات باستخدام أسماء القطع. على سبيل المثال: k المكررة ستنقل إلى كل مربع حيث يتواجد حصان. استخدم الحروف الكبيرة لعكس الترتيب.</string>
   <string name="moveToRank">انتقل إلى الصفوف 1 إلى 8.</string>
   <string name="moveToFile">انتقل إلى الملفات a إلى h.</string>
-  <string name="announcePieceLocations">اعلن عن مواقع القطع. مثال: p capital N للأحصنة البيضاء، p lowercase k للملك الأسود، p capital A لجميع القطع البيضاء.</string>
+  <string name="announcePieceLocations">أعلن مواقع القطع. مثال: p ثم N كبير لخيول الأحمر، وp ثم k صغير لملك الأسود، وp ثم A كبير لجميع قطع الأحمر.</string>
   <string name="announcePiecesOnRankOrFile">أعلن عن القطع في صف أوز ملف. مثال: s a, s 1.</string>
   <string name="goToBoard">اذهب إلى الرقعة. المربع الافتراضي هو e-4. يمكنك تحديد مربع: board a-1 أو b a-1 ستأخذك إلى المربع a-1.</string>
   <string name="movePiece">لتحريك قطعة، استخدم التدوين الجبري القياسي.</string>
   <string name="promotion">لترقية أي شيء آخر غير الوزير، استخدم equals. على سبيل المثال a-8-equals-n يقوم بترقية لحصان.</string>
   <string name="king">ملك</string>
-  <string name="whiteKing">الملك الأبيض</string>
+  <string name="whiteKing">الملك الأحمر</string>
   <string name="blackKing">الملك الأسود</string>
   <string name="queen">وزير</string>
-  <string name="whiteQueen">الوزير الأبيض</string>
+  <string name="whiteQueen">الوزير الأحمر</string>
   <string name="blackQueen">الوزير الأسود</string>
-  <string name="rook">قلعه</string>
-  <string name="whiteRook">قلعة بيضاء</string>
-  <string name="blackRook">قلعة سوداء</string>
+  <string name="rook">رخّ</string>
+  <string name="whiteRook">رخّ أحمر</string>
+  <string name="blackRook">رخّ أسود</string>
   <string name="bishop">فيل</string>
-  <string name="whiteBishop">فيل أبيض</string>
+  <string name="whiteBishop">فيل أحمر</string>
   <string name="blackBishop">فيل أسود</string>
   <string name="knight">حصان</string>
-  <string name="whiteKnight">حصان أبيض</string>
+  <string name="whiteKnight">حصان أحمر</string>
   <string name="blackKnight">حصان أسود</string>
   <string name="pawn">جندي</string>
-  <string name="whitePawn">جندي أبيض</string>
+  <string name="whitePawn">جندي أحمر</string>
   <string name="blackPawn">جندي أسود</string>
   <string name="sanSymbols" comment="Keep this order: king queen rook bishop knight takes">K Q R B N x</string>
   <string name="sanTakes" comment="x in standard notation">يأكل</string>
   <string name="sanCheck" comment="+ in standard notation">كش ملك</string>
   <string name="sanCheckmate" comment="# in standard notation">كش مات</string>
   <string name="sanPromotesTo" comment="= in standard notation">ترقية إلى</string>
-  <string name="sanShortCastling" comment="O-O in standard notation">تبييت قصير</string>
-  <string name="sanLongCastling" comment="O-O-O in standard notation">تبييت طويل</string>
+  <string name="sanShortCastling" comment="O-O in standard notation">نقلة قصيرة</string>
+  <string name="sanLongCastling" comment="O-O-O in standard notation">نقلة طويلة</string>
   <string name="sanDroppedOn" comment="crazyhouse @">تم إسقاطها في</string>
   <string name="invalidMove">حركة غير ممكنة</string>
   <string name="premoveCancelled">تم إلغاء النقلة المسبقة</string>
@@ -61,4 +61,83 @@
   <string name="copyToClipboard">نسخ %s إلى الحافظة</string>
   <string name="copiedToClipboard">%s نُسخ إلى الحافظة</string>
   <string name="pgnAndFen">PGN و FEN</string>
+  <string name="accessibleMoveNotation">تدوين النقلة</string>
+  <string name="accessibleSpectating">تفرج</string>
+  <string name="accessibleTourOverview">نظرة عامة</string>
+  <string name="accessibleTourPlayers">اللاعبون</string>
+  <string name="general">قائد</string>
+  <string name="advisor">مستشار</string>
+  <string name="elephant">فيل</string>
+  <string name="horse">حصان</string>
+  <string name="chariot">عربة</string>
+  <string name="cannon">مدفع</string>
+  <string name="soldier">جندي</string>
+  <string name="concealedPiece">قطعة مقلوبة</string>
+  <string name="emptyLocation">فارغ</string>
+  <string name="pieceLetter">حرف القطعة</string>
+  <string name="pieceName">اسم القطعة</string>
+  <string name="redUppercaseLetter">حرف كبير للأحمر</string>
+  <string name="redUppercaseName">الاسم بأحرف كبيرة للأحمر</string>
+  <string name="sideLetter">حرف الطرف</string>
+  <string name="sideName">اسم الطرف</string>
+  <string name="positionBefore">الإحداثيات قبل القطعة</string>
+  <string name="positionAfter">الإحداثيات بعد القطعة</string>
+  <string name="plainBoard">تنسيق رقعة بسيط</string>
+  <string name="tableBoard">جدول بعناوين للصفوف والأعمدة</string>
+  <string name="moveFromTo">من %1$s إلى %2$s</string>
+  <string name="accessiblePageLayout">تنسيق الصفحة</string>
+  <string name="accessibleMoveInput">نقلة (مثل h3h6 أو a10a9)</string>
+  <string name="accessiblePlayMove">تنفيذ النقلة</string>
+  <string name="accessibleYouPlaySide">تلعب باللون %1$s</string>
+  <string name="accessibleMistakeOf">الخطأ %1$s من %2$s</string>
+  <string name="accessibleServerAnalysisComplete">اكتمل التحليل على الخادم</string>
+  <string name="accessibleBoardSettings">إعدادات الرقعة</string>
+  <string name="accessiblePieceStyle">نمط القطع</string>
+  <string name="accessiblePiecePrefixStyle">نمط بادئة القطعة</string>
+  <string name="accessibleShowPosition">عرض الوضعية</string>
+  <string name="accessibleBoardLayout">تنسيق الرقعة</string>
+  <string name="accessibleUseArrowKeys">استخدم مفاتيح الأسهم للتنقّل في المباراة.</string>
+  <string name="accessibleCommandInstructions">اكتب هذه الأوامر في حقل الأوامر.</string>
+  <string name="accessiblePreviousMove">النقلة السابقة</string>
+  <string name="accessibleNextMove">النقلة التالية</string>
+  <string name="accessibleTopEngineMove">أفضل نقلة للمحرّك</string>
+  <string name="accessibleFirstMove">النقلة الأولى</string>
+  <string name="accessibleLastMove">النقلة الأخيرة</string>
+  <string name="accessibleLocalEvalEnabled">التقييم على الجهاز مفعّل</string>
+  <string name="accessibleMateForSide">مات في %1$s نقلة لصالح %2$s</string>
+  <string name="accessibleLocalEvalNotAllowed">التقييم على الجهاز غير مسموح به</string>
+  <string name="accessibleLocalEvalNotEnabled">التقييم على الجهاز غير مفعّل</string>
+  <string name="accessibleAnnounceLastMoveEval">نطق تقييم الحاسوب للنقلة الأخيرة</string>
+  <string name="accessibleAnnounceTopEngineMove">نطق أفضل نقلة يقترحها المحرّك</string>
+  <string name="accessibleReturnToPreviousMove">العودة إلى النقلة السابقة</string>
+  <string name="accessibleGoToNextMove">الانتقال إلى النقلة التالية</string>
+  <string name="accessibleSwitchPreviousVariation">الانتقال إلى التفرّع السابق</string>
+  <string name="accessibleSwitchNextVariation">الانتقال إلى التفرّع التالي</string>
+  <string name="accessibleTourDetails">تفاصيل البطولة</string>
+  <string name="accessibleLoadPlayerList">تحميل قائمة اللاعبين</string>
+  <string name="accessibleStudyDetails">تفاصيل الدراسة</string>
+  <string name="accessibleStudyTitleAndOwner">العنوان: %1$s. إعداد: %2$s</string>
+  <string name="accessibleCurrentGroup">المجموعة الحالية:</string>
+  <string name="accessibleCurrentRound">الجولة الحالية:</string>
+  <string name="accessibleCurrentChapter">الفصل الحالي:</string>
+  <string name="accessibleEditCurrentChapter">تعديل الفصل الحالي</string>
+  <string name="accessibleAddNewChapter">إضافة فصل جديد</string>
+  <string name="accessibleRetrospectPlayedMove">الدور %1$s، لعب %2$s النقلة %3$s، %4$s</string>
+  <string name="accessibleAnnounceComputerEvaluation">نطق تقييم الحاسوب</string>
+  <string name="accessibleEvaluationButton">التقييم</string>
+  <string name="accessibleClocksButton">الساعات</string>
+  <string name="accessibleRedLower">الأحمر</string>
+  <string name="accessibleBlackLower">الأسود</string>
+  <string name="nvuiInvalidPromotionPiece">قطعة ترقية غير صالحة. q للوزير، وn للحصان، وr للرخ، وb للفيل</string>
+  <string name="nvuiPromotionCancelled">أُلغيت الترقية</string>
+  <string name="nvuiInvalidAntichessPromotionPiece">قطعة ترقية غير صالحة. q للوزير، وn للحصان، وr للرخ، وb للفيل، وk للملك</string>
+  <string name="nvuiSquareNotSelectable">لا يمكن اختيار %s</string>
+  <string name="nvuiSquareSelected">اختير %s</string>
+  <string name="nvuiAntichessPromotion">للترقية، اختر q للوزير، وn للحصان، وr للرخ، وb للفيل، وk للملك</string>
+  <string name="nvuiPromotion">للترقية، اختر q للوزير، وn للحصان، وr للرخ، وb للفيل</string>
+  <string name="nvuiPromoteQueen">الترقية إلى وزير</string>
+  <string name="nvuiPromoteKnight">الترقية إلى حصان</string>
+  <string name="nvuiPromoteRook">الترقية إلى رخ</string>
+  <string name="nvuiPromoteBishop">الترقية إلى فيل</string>
+  <string name="nvuiPromoteKing">الترقية إلى ملك</string>
 </resources>

@@ -3,7 +3,7 @@
   <string name="community">المجتمع</string>
   <string name="byMonth">حسب الشهر</string>
   <string name="byTopic">حسب الموضوع</string>
-  <string name="byLichess">بواسطة ليشيس</string>
+  <string name="byLichess">بواسطة LiXiangQi</string>
   <string name="myFriends">أصدقائي</string>
   <string name="myLikes">ما أعجبني</string>
   <string name="myBlog">مدونتي</string>
@@ -17,7 +17,7 @@
     <item quantity="other">%s منشورات في المدونة</item>
   </plurals>
   <string name="continueReadingPost">تابع قراءة هذا المنشور</string>
-  <string name="lichessBlogPostsFromXYear">تجد منشورات مدونة ليشيس %s</string>
+  <string name="lichessBlogPostsFromXYear">تجد منشورات مدونة LiXiangQi %s</string>
   <string name="previousBlogPosts">مشاركات المدونة السابقة</string>
   <string name="xBlog">مدونة %s</string>
   <string name="newPost">منشور جديد</string>
@@ -35,20 +35,20 @@
   <string name="stickyPost" comment="Label for the toggle that can make this blog post sticky.">منشور مثبت</string>
   <string name="stickyPostHelp">إذا تم الاختيار، سيتم إدراج هذا المنشور أولاً في منشورات ملفك الشخصية الحديثة وعلى مدونتك.</string>
   <plurals name="publishedNbBlogPosts">
-    <item quantity="zero">نشر %s منشور مدونة</item>
-    <item quantity="one">نشر %s منشور مدونة</item>
-    <item quantity="two">نشر %s منشور مدونة</item>
-    <item quantity="few">نشر %s منشور مدونة</item>
-    <item quantity="many">نشر %s منشور مدونة</item>
-    <item quantity="other">نشر %s مشاركات المدونة</item>
+    <item quantity="zero">لم ينشر أي تدوينة</item>
+    <item quantity="one">نشر تدوينة واحدة</item>
+    <item quantity="two">نشر تدوينتين</item>
+    <item quantity="few">نشر %s تدوينات</item>
+    <item quantity="many">نشر %s تدوينة</item>
+    <item quantity="other">نشر %s تدوينة</item>
   </plurals>
   <plurals name="nbViews">
-    <item quantity="zero">مشاهدة واحدة %s</item>
-    <item quantity="one">%s مشاهدات</item>
-    <item quantity="two">%s مشاهدات</item>
+    <item quantity="zero">لا مشاهدات</item>
+    <item quantity="one">مشاهدة واحدة</item>
+    <item quantity="two">مشاهدتان</item>
     <item quantity="few">%s مشاهدات</item>
-    <item quantity="many">%s مشاهدات</item>
-    <item quantity="other">%s مشاهدات</item>
+    <item quantity="many">%s مشاهدة</item>
+    <item quantity="other">%s مشاهدة</item>
   </plurals>
   <string name="xPublishedY">%1$s نشر %2$s</string>
   <string name="thisPostIsPublished">المقال تم نشره</string>
@@ -57,23 +57,43 @@
   <string name="noDrafts">لا يوجد مسودات لعرضها.</string>
   <string name="latestBlogPosts">أخر منشورات المدونة</string>
   <plurals name="viewAllNbPosts">
-    <item quantity="zero">عرض كل %s المنشورات</item>
-    <item quantity="one">عرض مقالة</item>
-    <item quantity="two">عرض مقالتين %s</item>
-    <item quantity="few">عرض %s مقالات</item>
-    <item quantity="many">عرض %s مقالات</item>
-    <item quantity="other">عرض %s مقال</item>
+    <item quantity="zero">عرض التدوينات (%s)</item>
+    <item quantity="one">عرض تدوينة واحدة</item>
+    <item quantity="two">عرض التدوينتين</item>
+    <item quantity="few">عرض التدوينات الـ%s كلها</item>
+    <item quantity="many">عرض التدوينات كلها (%s تدوينة)</item>
+    <item quantity="other">عرض التدوينات كلها (%s تدوينة)</item>
   </plurals>
   <string name="uploadAnImageForYourPost">تحميل صورة لمقالتك</string>
   <string name="imageAlt">نص بديل الصورة</string>
   <string name="imageCredit">حقوق الصورة</string>
   <string name="deleteBlog">حذف مشاركة المدونة هذه بشكل قاطع</string>
-  <string name="safeToUseImages">من الآمن استخدام الصور من المواقع التالية على الإنترنت: </string>
+  <string name="safeToUseImages">من الآمن استخدام الصور من المواقع التالية على الإنترنت:</string>
   <string name="selectPostTopics">حدد الموضوع الذي تدور مقالتك حوله</string>
-  <string name="useImagesYouMadeYourself">يمكنك أيضًا استخدام الصور التي قمت بإنشائها بنفسك، والصور التي التقطها، ولقطات شاشة من موقعنا... وأي شيء لا يخضع لحقوق النشر لأي شخص أخر.</string>
+  <string name="useImagesYouMadeYourself">يمكنك أيضًا استخدام صور من صنعك أو صور التقطتها أو لقطات لشاشة LiXiangQi أو أيّ مادة لا يملك شخص آخر حقوق نشرها.</string>
   <string name="safeAndRespectfulContent">يرجى نشر المحتوى الحصري و المفيد فقط. لا تنسخ محتوى احد أخر.</string>
   <string name="inappropriateContentAccountClosed">أي شيء غير لائق من الممكن أن يتسبب بإغلاق حسابك.</string>
   <string name="blogTips">نصائحنا البسيطة لكتابة مقالة رائعة</string>
   <string name="discussThisBlogPostInTheForum">ناقش منشور المدونة هذا في المنتدى</string>
   <string name="youBlockedByBlogAuthor">تم حظرك من قبل مؤلف المدونة.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">تدوينة رسمية من LiXiangQi</string>
+  <string name="publishAsOfficial">نشر كتدوينة رسمية من LiXiangQi</string>
+  <string name="publishAsOfficialHelp">تظهر التدوينات المنشورة في مدوّنة LiXiangQi باسم كاتبها الأصلي. لا يستطيع الناشرون الرسميون الآخرون تعديل التدوينة.</string>
+  <string name="officialPostPermissionRequired">يستطيع مشرفو المدوّنة ترقية تدوينات المجتمع. يتطلّب تغيير الصفة الرسمية لتدوينة أو نشر مسوّدة رسمية أن يكون كاتبها مخوّلًا بالنشر الرسمي.</string>
+  <string name="articleLanguage">لغة المقال</string>
+  <string name="translations">الترجمات</string>
+  <string name="originalArticle">المقال الأصلي</string>
+  <string name="translationUnavailable">هذا المقال غير متاح بلغتك المفضّلة. اختر إحدى النسخ المتاحة أدناه.</string>
+  <string name="translationNeedsReview">تغيّر النص الأصلي. هذه الترجمة بانتظار المراجعة.</string>
+  <string name="translatedBy">ترجمة: %s</string>
+  <string name="reviewedBy">مراجعة: %s</string>
+  <string name="translator">المترجم</string>
+  <string name="translationPublished">تاريخ أول نشر للترجمة</string>
+  <string name="translationUpdated">تاريخ تحديث الترجمة</string>
+  <string name="translationReviewed">راجعت هذه النسخة بمقارنتها مع النص الأصلي الحالي من حيث اللغة والدقّة التقنية وطريقة عرض المحتوى.</string>
+  <string name="publishTranslation">نشر الترجمة</string>
+  <string name="unpublishTranslation">إلغاء نشر الترجمة</string>
+  <string name="translationConflict">تغيّر المقال أو الترجمة. أعد تحميل المحرّر قبل الحفظ.</string>
+  <string name="translationReviewRequired">راجع هذه النسخة قبل نشرها.</string>
 </resources>

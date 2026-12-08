@@ -2,7 +2,7 @@
 <resources>
   <string name="emailConfirm_subject">Xác nhận tài khoản lixiangqi.com của bạn, %s</string>
   <string name="emailConfirm_intro">Cảm ơn bạn đã tham gia LiXiangQi!</string>
-  <string name="emailConfirm_click" comment="emailConfirm_click&#10;&#10;Part of the confirmation email upon registering for a LiXiangQi account.&#10;&#10;The unique reset link is presented just after this string.">Nhấn vào liên kết để kích hoạt tài khoản LiXiangQi của bạn:</string>
+  <string name="emailConfirm_click" comment="emailConfirm_click&#xA;&#xA;Part of the confirmation email upon registering for a LiXiangQi account.&#xA;&#xA;The unique reset link is presented just after this string.">Nhấn vào liên kết để kích hoạt tài khoản LiXiangQi của bạn:</string>
   <string name="emailConfirm_justIgnore">Nếu bạn không đăng ký với LiXiangQi, bạn có thể bỏ qua tin nhắn này một cách an toàn. Tài khoản chưa được xác nhận và tất cả các dấu vết địa chỉ thư điện tử của bạn sẽ bị xóa khỏi hệ thống của chúng tôi sau 48 giờ.</string>
   <string name="passwordReset_subject">Đặt lại mật khẩu lixiangqi.com, %s</string>
   <string name="passwordReset_intro">Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.</string>
@@ -25,4 +25,82 @@
   <string name="welcome_viewProfile">Xem hồ sơ</string>
   <string name="welcome_editProfile">Chỉnh sửa hồ sơ</string>
   <string name="welcome_closing">Chúc bạn có một ván cờ thú vị. Hẹn gặp bạn trên bàn cờ!</string>
+  <string name="alreadyConfirmed_body">Tài khoản LiXiangQi mới của bạn đã được xác minh. Bạn có thể đăng nhập và bắt đầu chơi ngay.</string>
+  <string name="emailChange_action">Đổi địa chỉ email</string>
+  <string name="fishnetKey_body">Xin chào,
+
+Thư này chứa khóa fishnet riêng của bạn. Hãy giữ kín như mật khẩu. Bạn có thể dùng cùng một khóa trên nhiều máy (kể cả cùng lúc), nhưng đừng chia sẻ với ai.
+
+Cảm ơn bạn đã giúp đỡ! Nhờ bạn, người chơi cờ tướng trên khắp thế giới sẽ được phân tích ván cờ nhanh và mạnh.
+
+Khóa của bạn là:
+
+%1$s
+
+%2$s</string>
+  <string name="giftPatronSenderLifetime_message">Bạn đã tặng @%s biểu tượng Cánh Nhà tài trợ trọn đời. Cảm ơn bạn rất nhiều!</string>
+  <string name="dailyCorrespondence_optOut">Bạn nhận được email này vì đã bật thông báo qua email cho các ván cờ qua thư. Bạn có thể tắt thông báo trong cài đặt:</string>
+  <string name="freePatron_message">Cảm ơn bạn đã là thành viên tích cực của cộng đồng!
+Để bày tỏ sự trân trọng, chúng tôi tặng bạn biểu tượng Cánh Nhà tài trợ trong một tháng.
+%s</string>
+  <string name="dailyCorrespondence_remainingTime">Bạn còn %1$s trong ván cờ với %2$s:</string>
+  <string name="giftPatronRecipientLifetime_message">@%s đã tặng bạn biểu tượng Cánh Nhà tài trợ trọn đời!</string>
+  <string name="stopPatron_message">Kết thúc gói Nhà tài trợ LiXiangQi
+
+Cảm ơn bạn đã ủng hộ trong tháng qua.
+Chúng tôi trân trọng mọi khoản đóng góp. Nhóm nhỏ của chúng tôi hoàn toàn dựa vào sự hào phóng của nhà tài trợ!
+Nếu bạn vẫn muốn hỗ trợ theo cách khác, hãy xem các cách hỗ trợ phi tài chính tại đây %1$s.
+Để đóng góp lần nữa, truy cập %2$s.</string>
+  <string name="accountDeletion_body">Xin chào,
+
+Theo yêu cầu của bạn, tài khoản LiXiangQi %1$s sẽ bị xóa sau 7 ngày.
+
+%2$s</string>
+  <string name="newPatron_message">Cảm ơn bạn đã ủng hộ LiXiangQi!
+
+Khoản đóng góp của bạn giúp duy trì trang web và phát triển các tính năng mới. LiXiangQi hoàn toàn dựa vào những khoản đóng góp như của bạn, và chúng tôi thực sự trân trọng sự giúp đỡ này.
+Lời cảm ơn nhỏ của chúng tôi: tài khoản của bạn hiện có biểu tượng Cánh Nhà tài trợ thật đẹp!</string>
+  <string name="appealReply_body">Xin chào,
+
+Nhóm kiểm duyệt đã phản hồi khiếu nại của bạn. Nhấp vào đây để xem: %1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Khóa fishnet riêng của bạn</string>
+  <string name="logIn_action">Đăng nhập</string>
+  <string name="giftPatronRecipientMonth_message">@%s đã tặng bạn biểu tượng Cánh Nhà tài trợ trong một tháng!</string>
+  <string name="passwordReset_action">Đặt lại mật khẩu</string>
+  <string name="alreadyConfirmed_subject">Tài khoản của bạn đã được xác minh và sẵn sàng sử dụng</string>
+  <string name="giftPatronSenderMonth_message">Bạn đã tặng @%s biểu tượng Cánh Nhà tài trợ trong một tháng. Cảm ơn bạn rất nhiều!</string>
+  <string name="appealReply_subject">Phản hồi khiếu nại trên LiXiangQi</string>
+  <string name="dailyCorrespondence_subject">Thông báo cờ qua thư hằng ngày</string>
+  <string name="accountDeletion_subject">Xóa tài khoản LiXiangQi</string>
+  <string name="titleConfirmed_body">Xin chào,
+
+Cảm ơn bạn đã xác nhận danh hiệu %1$s trên LiXiangQi.
+Danh hiệu hiện đã hiển thị trên trang hồ sơ của bạn: %2$s.
+
+%3$s</string>
+  <string name="emailConfirm_action">Kích hoạt tài khoản</string>
+  <string name="coachUnlocked_body">Xin chào,
+
+Chúng tôi rất vui được chào đón bạn với tư cách huấn luyện viên LiXiangQi.
+Hồ sơ huấn luyện viên của bạn đã sẵn sàng tại %1$s.
+
+%2$s</string>
+  <string name="reopen_subject">Mở lại tài khoản LiXiangQi của bạn: %s</string>
+  <string name="regards">Thân mến,
+
+Nhóm LiXiangQi</string>
+  <string name="dailyCorrespondence_yourTurn">Đến lượt bạn trong ván cờ với %s:</string>
+  <string name="mobileVerificationSubject">Mã xác minh LiXiangQi của bạn</string>
+  <string name="titleConfirmed_subject">Đã xác nhận danh hiệu %s trên LiXiangQi</string>
+  <string name="emailAlreadyInUse_subject">Không thể xác minh tài khoản LiXiangQi mới của bạn</string>
+  <string name="common_linkNotWorking">(Liên kết không hoạt động? Hãy thử dán vào trình duyệt!)</string>
+  <string name="emailAlreadyInUse_body">Rất tiếc, không thể đăng ký tài khoản mới bằng địa chỉ email này.
+Nếu email này đã liên kết với tài khoản hiện có, bạn có thể đăng nhập vào tài khoản đó hoặc đặt lại mật khẩu nếu quên.</string>
+  <string name="coachUnlocked_subject">Đã mở khóa hồ sơ huấn luyện viên trên LiXiangQi</string>
+  <string name="dailyCorrespondence_hello">Xin chào, cảm ơn bạn đã chơi cờ tướng qua thư trên LiXiangQi!</string>
+  <string name="mobileVerificationBody">Nhập mã này trong ứng dụng LiXiangQi: %s
+
+Mã sẽ hết hạn sau 10 phút. Đừng chia sẻ mã với ai. Nếu bạn không yêu cầu mã này, hãy bỏ qua email.</string>
 </resources>

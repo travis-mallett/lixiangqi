@@ -1,14 +1,131 @@
 package controllers
 package analysisApi
 
-import play.api.libs.json.{ Json, JsError, JsValue, Reads, Writes }
+import play.api.libs.json.{ Json, JsError, JsObject, JsValue, Reads, Writes }
+import play.api.mvc.Result
 
-import lila.app.{ *, given }
-import lila.common.Json.given
+import lila.app.*
 import lila.xiangqi.{ Xiangqi, XiangqiRules, XiangqiNotation }
 import lila.xiangqi.XiangqiJson.given
 
 final class AnalysisApi(env: Env) extends LilaController(env):
+
+  def kingdomNotebookGet(gameId: GameId) = AuthOrScoped(_.Web.Mobile) { _ ?=> me ?=>
+    Found(env.threeKingdoms.repo.byId(gameId)): game =>
+      if !game.userIds.contains(me.userId) then notFound
+      else if !game.position.finished && game.clock.config.realTime then fuccess(Forbidden)
+      else
+        for
+          saved <- env.analyse.gameNotebook.get(gameId, me.userId)
+          snapshot <- env.threeKingdoms.conditionalMoves.snapshot(game, me.userId)
+        yield
+          import lila.threeKingdoms.ConditionalMoves.given
+          Ok(
+            saved ++ Json.obj(
+              "game" -> env.threeKingdoms.json(game, history = true),
+              "forecast" -> snapshot._2,
+              "forecastVersion" -> snapshot._1,
+              "canForecast" -> env.threeKingdoms.conditionalMoves.available(game)
+            )
+          ).noCache
+  }
+
+  def kingdomForecastPut(gameId: GameId) = AuthOrScopedBodyWithParser(parse.json(100_000))(_.Web.Mobile) {
+    ctx ?=> me ?=>
+      import lila.threeKingdoms.ConditionalMoves.{ given, * }
+      val body = ctx.body.body
+      (
+        (body \ "revision").asOpt[Int],
+        (body \ "lines").asOpt[Lines],
+        (body \ "forecastVersion").asOpt[Long]
+      ) match
+        case (Some(revision), Some(lines), Some(version)) =>
+          env.threeKingdoms.api
+            .saveConditional(gameId, me.userId, revision, lines, version)
+            .map(next => Ok(Json.obj("lines" -> lines, "forecastVersion" -> next)).noCache)
+            .recover:
+              case StalePlan => Conflict(jsonError("staleRevision"))
+              case InvalidLine => BadRequest(jsonError("Invalid conditional line"))
+        case _ => fuccess(BadRequest(jsonError("Invalid conditional line")))
+  }
+
+  def kingdomNotebookPut(gameId: GameId) = AuthOrScopedBodyWithParser(parse.json(1024 * 1024))(_.Web.Mobile) {
+    ctx ?=> me ?=>
+      Found(env.threeKingdoms.repo.byId(gameId)): game =>
+        if !game.userIds.contains(me.userId) then notFound
+        else if game.clock.config.realTime then fuccess(Forbidden)
+        else
+          saveNotebook(
+            gameId,
+            me.userId,
+            ctx.body.body,
+            lila.analyse.GameNotebook.validKingdom(
+              _,
+              lila.threeKingdoms.PositionCodec.write(game.initial),
+              game.initial.turn.color,
+              action => lila.threeKingdoms.Move.parse(action).isDefined
+            )
+          )
+  }
+
+  private def saveNotebook(
+      gameId: GameId,
+      userId: UserId,
+      body: JsValue,
+      valid: JsObject => Boolean
+  ): Fu[Result] =
+    ((body \ "revision").asOpt[Int], (body \ "data").asOpt[JsObject]) match
+      case (Some(revision), Some(data)) if revision >= 0 && valid(data) =>
+        env.analyse.gameNotebook
+          .save(gameId, userId, revision, data)
+          .map:
+            case true => Ok(Json.obj("revision" -> (revision + 1))).noCache
+            case false => Conflict(jsonError("Notes changed in another session. Reload before saving."))
+      case _ => fuccess(BadRequest(jsonError("Invalid game notebook")))
+
+  def notebookGet(gameId: GameId) = AuthOrScoped(_.Web.Mobile) { ctx ?=> me ?=>
+    Found(env.round.proxyRepo.game(gameId).orElse(env.game.gameRepo.game(gameId))): game =>
+      game.players.find(_.isUser(me.userId)) match
+        case None => notFound
+        case Some(_) if game.playable && !game.notebookEligible => fuccess(Forbidden)
+        case Some(player) =>
+          val pov = Pov(game, player)
+          val data = env.round.jsonView.userAnalysisJson(
+            pov,
+            ctx.pref,
+            Some(chess.format.Fen.Full(game.xiangqi.initialFen)),
+            if player.color.white then lila.xiangqi.Xiangqi.Side.Red else lila.xiangqi.Xiangqi.Side.Black,
+            owner = true,
+            notationStyle = ctx.pref.xiangqiNotationStyle(ctx.lang)
+          ) ++ Json.obj("tree" -> lila.tree.XiangqiTreeJson(game, none, lila.tree.ExportOptions()))
+          import lila.round.Forecast.given
+          for
+            saved <- env.analyse.gameNotebook.get(gameId, me.userId)
+            forecast <- env.round.forecastApi.snapshot(pov)
+          yield Ok(
+            saved ++ Json.obj(
+              "analysis" -> data,
+              "forecast" -> forecast.filter(_.steps.nonEmpty),
+              "forecastVersion" -> forecast.fold(0L)(_.version),
+              "canForecast" -> game.forecastable,
+              "onMyTurn" -> (game.turnColor == player.color)
+            )
+          ).noCache
+  }
+
+  def notebookPut(gameId: GameId) = AuthOrScopedBodyWithParser(parse.json(1024 * 1024))(_.Web.Mobile) {
+    ctx ?=> me ?=>
+      Found(env.round.proxyRepo.game(gameId).orElse(env.game.gameRepo.game(gameId))): game =>
+        if !game.players.exists(_.isUser(me.userId)) then notFound
+        else if !game.notebookEligible then fuccess(Forbidden)
+        else
+          saveNotebook(
+            gameId,
+            me.userId,
+            ctx.body.body,
+            lila.analyse.GameNotebook.validTree(_, game.xiangqi.initialFen)
+          )
+  }
 
   def catalogAnalysis(id: String) = Open:
     if !lila.analyse.GameAnalysisImport.validCatalogId(id) then BadRequest(jsonError("Invalid catalog ID"))

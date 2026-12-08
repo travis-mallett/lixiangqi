@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="mobileVerificationSubject">Votre code de vérification LiXiangQi</string>
+  <string name="mobileVerificationBody">Saisissez ce code dans l’application LiXiangQi : %s
+
+Ce code expire dans 10 minutes. Gardez-le pour vous. Si vous n’avez pas demandé ce code, ignorez ce message.</string>
   <string name="emailConfirm_subject">Confirmez votre compte lixiangqi.com, %s</string>
   <string name="emailConfirm_intro">Merci de votre inscription à LiXiangQi !</string>
   <string name="emailConfirm_click" comment="emailConfirm_click&#10;&#10;Part of the confirmation email upon registering for a LiXiangQi account.&#10;&#10;The unique reset link is presented just after this string.">Cliquez sur le lien pour activer votre compte LiXiangQi :</string>
@@ -13,6 +17,7 @@
   <string name="welcome_subject">Bienvenue sur lixiangqi.com, %s</string>
   <string name="logInToLichess">Connectez-vous à lixiangqi.com, %s</string>
   <string name="common_orPaste">(Le lien ne fonctionne pas ? Essayez de le coller dans votre navigateur !)</string>
+  <string name="common_linkNotWorking">(Le lien ne fonctionne pas ? Essayez de le coller dans votre navigateur !)</string>
   <string name="common_note">Ceci est un email automatique lié à votre utilisation de %s.</string>
   <string name="common_contact">Pour nous contacter : %s</string>
   <string name="welcome_intro">Votre compte LiXiangQi est prêt. Que vous découvriez les règles ou retrouviez le plateau, nous sommes ravis de vous accueillir.</string>
@@ -25,4 +30,78 @@
   <string name="welcome_viewProfile">Voir votre profil</string>
   <string name="welcome_editProfile">Modifier votre profil</string>
   <string name="welcome_closing">Bonne partie et à bientôt sur le plateau !</string>
+  <string name="emailAlreadyInUse_body">Il est impossible de créer un nouveau compte avec cette adresse email.
+  Si un compte est déjà associé à cette adresse, vous pouvez vous connecter ou réinitialiser votre mot de passe si vous l’avez oublié.</string>
+  <string name="alreadyConfirmed_body">Votre nouveau compte LiXiangQi a déjà été vérifié. Vous pouvez vous connecter et commencer à jouer.</string>
+  <string name="emailAlreadyInUse_subject">Impossible de vérifier votre nouveau compte LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">Votre compte est vérifié et prêt à l’emploi</string>
+  <string name="titleConfirmed_body">Bonjour,
+
+Merci d’avoir fait vérifier votre titre %1$s sur LiXiangQi.
+Il est désormais visible sur votre profil : %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Titre %s vérifié sur LiXiangQi</string>
+  <string name="coachUnlocked_body">Bonjour,
+
+Nous sommes ravis de vous accueillir parmi les entraîneurs de LiXiangQi.
+Votre profil d’entraîneur est disponible sur %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Votre profil d’entraîneur est disponible sur LiXiangQi</string>
+  <string name="fishnetKey_body">Bonjour,
+
+Ce message contient votre clé privée fishnet. Traitez-la comme un mot de passe. Vous pouvez utiliser la même clé sur plusieurs machines, même simultanément. Ne la communiquez à personne.
+
+Merci pour votre aide ! Grâce à vous, les amateurs de xiangqi du monde entier pourront analyser leurs parties rapidement et en profondeur.
+
+Voici votre clé :
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Votre clé privée fishnet</string>
+  <string name="appealReply_body">Bonjour,
+
+L’équipe de modération a répondu à votre recours. Consultez sa réponse ici : %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Réponse à votre recours sur LiXiangQi</string>
+  <string name="accountDeletion_body">Bonjour,
+
+À votre demande, le compte LiXiangQi « %1$s » sera supprimé dans 7 jours.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Suppression de votre compte LiXiangQi</string>
+  <string name="newPatron_message">Merci de soutenir LiXiangQi !
+
+Votre don contribue directement au fonctionnement du site et au développement de nouvelles fonctionnalités.
+LiXiangQi est entièrement financé par les dons de personnes comme vous. Nous vous remercions sincèrement pour votre aide.
+En signe de reconnaissance, les ailes de mécène s’affichent désormais sur votre compte !</string>
+  <string name="stopPatron_message">Fin de votre abonnement de mécène LiXiangQi
+
+Merci pour votre soutien au cours du mois écoulé.
+Notre petite équipe compte entièrement sur la générosité des donateurs et apprécie chaque don.
+Si vous souhaitez continuer à nous soutenir, vous trouverez d’autres façons de nous aider sans donner d’argent ici : %1$s.
+Pour faire un nouveau don, rendez-vous sur %2$s.</string>
+  <string name="freePatron_message">Merci pour votre participation à la vie de notre communauté !
+Pour vous remercier, nous vous offrons les ailes de mécène pendant un mois.
+%s</string>
+  <string name="dailyCorrespondence_hello">Bonjour et merci de jouer au xiangqi par correspondance sur LiXiangQi !</string>
+  <string name="dailyCorrespondence_optOut">Vous recevez ce message parce que les notifications par email pour les parties par correspondance sont activées. Vous pouvez les désactiver dans vos paramètres :</string>
+  <string name="dailyCorrespondence_subject">Récapitulatif quotidien des parties par correspondance</string>
+  <string name="dailyCorrespondence_yourTurn">C’est à vous de jouer dans votre partie contre %s :</string>
+  <string name="dailyCorrespondence_remainingTime">Il vous reste %1$s dans votre partie contre %2$s :</string>
+  <string name="regards">Cordialement,
+
+L’équipe LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Vous avez offert les ailes de mécène à vie à @%s. Merci beaucoup !</string>
+  <string name="giftPatronSenderMonth_message">Vous avez offert un mois d’ailes de mécène à @%s. Merci beaucoup !</string>
+  <string name="giftPatronRecipientLifetime_message">@%s vous a offert les ailes de mécène à vie !</string>
+  <string name="giftPatronRecipientMonth_message">@%s vous a offert les ailes de mécène pendant un mois !</string>
+  <string name="emailConfirm_action">Activer le compte</string>
+  <string name="emailChange_action">Modifier l’adresse email</string>
+  <string name="logIn_action">Se connecter</string>
+  <string name="reopen_subject">Réactivez votre compte LiXiangQi : %s</string>
+  <string name="passwordReset_action">Réinitialiser le mot de passe</string>
 </resources>

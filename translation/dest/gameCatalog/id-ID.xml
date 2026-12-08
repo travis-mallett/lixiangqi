@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="gameCatalogNoStandings">Klasemen tidak dapat dihitung dari sumber yang dipilih.</string>
+  <string name="gameCatalogRedWins">Kemenangan merah</string>
+  <string name="gameCatalogDraws">Remis</string>
+  <string name="gameCatalogBlackWins">Kemenangan hitam</string>
+  <string name="gameCatalogNoOpenings">Tidak ada klasifikasi pembukaan yang tersedia.</string>
+  <string name="gameCatalogNoVenues">Tidak ada informasi lokasi yang tersedia.</string>
+  <string name="gameCatalogUnspecifiedRound">Ronde tidak ditentukan</string>
+  <string name="gameCatalogUnrecordedDate">Tanggal tidak tercatat</string>
+  <string name="gameCatalogRoundSummary">%1$s ronde tercatat · %2$s permainan</string>
+  <string name="gameCatalogNoMatchingRounds">Tidak ada label ronde atau permainan yang cocok dengan sumber yang dipilih.</string>
+  <string name="gameCatalogOutcome">Hasil</string>
+  <string name="gameCatalogGameColumn">Permainan</string>
+  <string name="gameCatalogAnalysisLink">Analisis ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Buka analisis %1$s melawan %2$s</string>
+  <string name="gameCatalogUnavailable">Basis data permainan tidak tersedia.</string>
+  <string name="gameCatalogEventNotFound">Tidak ada acara dalam basis data yang cocok dengan “%1$s”.</string>
+  <string name="gameCatalogTitleWithName">%1$s — Basis Data Permainan</string>
+  <string name="gameCatalogNoGamesForSources">Tidak ada permainan yang cocok dengan sumber ini.</string>
+  <string name="gameCatalogEventLoaded">Statistik acara dimuat</string>
+  <string name="gameCatalogUpdatingEvent">Memperbarui statistik acara…</string>
+  <string name="gameCatalogNoEventSelected">Tidak ada acara basis data yang dipilih.</string>
+  <string name="gameCatalogUndatedMatches">%1$s permainan yang cocok tidak memiliki tanggal pasti.</string>
+  <string name="gameCatalogNoDatedMatches">Tidak ada permainan bertanggal yang cocok dengan filter saat ini.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s permainan</string>
+  <string name="gameCatalogUndatedSuffix">%1$s tanpa tanggal pasti</string>
+  <string name="gameCatalogDatedSummary">%1$s permainan bertanggal · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s permainan bertanggal yang cocok, dari %2$s hingga %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Buka halaman pemain %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Buka halaman pemain di basis data untuk %1$s</string>
+  <string name="gameCatalogOpenEventStats">Buka statistik untuk %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Tidak ada permainan yang cocok dengan filter ini.</string>
+  <string name="gameCatalogSelectSource">Pilih setidaknya satu sumber.</string>
+  <string name="gameCatalogFirstPage">Halaman 1</string>
+  <string name="gameCatalogLoading">Memuat permainan…</string>
+  <string name="gameCatalogNotAvailableYet">Basis data permainan belum tersedia.</string>
+  <string name="gameCatalogPageOf">Halaman %1$s dari %2$s</string>
+  <string name="gameCatalogNoOpponents">Tidak ada nama lawan yang tersedia.</string>
+  <string name="gameCatalogUndatedGames">%1$s permainan tidak memiliki tanggal pasti.</string>
+  <string name="gameCatalogNoDatedGames">Tidak ada permainan bertanggal dari sumber ini.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s permainan bertanggal · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Tidak ada permainan dari sumber yang dipilih.</string>
+  <string name="gameCatalogPlayerNotFound">Tidak ada pemain di basis data yang cocok dengan “%1$s”.</string>
+  <string name="gameCatalogPlayerLoaded">Statistik pemain dimuat</string>
+  <string name="gameCatalogUpdatingPlayer">Memperbarui statistik pemain…</string>
+  <string name="gameCatalogReturnToPositionAfter">Kembali ke posisi setelah %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Menampilkan permainan saat pemain ini bermain sebagai %1$s. Pada giliran pemain tersebut, baris menunjukkan pilihannya; pada giliran lawan, baris menunjukkan variasi yang menghasilkan balasan itu.</string>
+  <string name="gameCatalogNoPlayerSelected">Tidak ada pemain basis data yang dipilih.</string>
+  <string name="gameCatalogMasterGames">Permainan Para Master</string>
+  <string name="gameCatalogAncientManuals">Naskah Kuno</string>
+  <string name="gameCatalogOnlineTournaments">Turnamen Online</string>
+  <string name="gameCatalogTopGames">Permainan Terbaik</string>
+  <string name="gameCatalogTopBlitzGames">Permainan Blitz Terbaik</string>
+  <string name="gameCatalogOtherGames">Permainan Lain</string>
+  <string name="gameCatalogUnder24Moves">Di Bawah 24 Langkah</string>
+  <string name="gameCatalogPlayerUploads">Unggahan Pemain</string>
+  <string name="gameCatalogUnassignedGames">Permainan Belum Dikategorikan</string>
+  <string name="gameCatalogShowingGames">Menampilkan %1$s–%2$s dari %3$s permainan</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s permainan tercatat · %2$s–%3$s · %4$s</string>
+  <string name="gameCatalogEventRecordSummary">%1$s permainan tercatat · %2$s · %3$s pemain</string>
+  <string name="gameCatalogNumberedRound">Ronde %s</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">permainan baru ditambahkan minggu ini!</item>
+    <item quantity="other">permainan baru ditambahkan minggu ini!</item>
+  </plurals>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s acara</item>
+    <item quantity="other">%2$s acara</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s permainan</item>
+    <item quantity="other">%2$s · %3$s permainan</item>
+  </plurals>
+</resources>

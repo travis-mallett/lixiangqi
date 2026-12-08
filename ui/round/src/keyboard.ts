@@ -5,9 +5,11 @@ import { snabDialog } from 'lib/view';
 import type RoundController from './ctrl';
 import { bindReplayKeyboard } from './view/navigation';
 
-export const prev = (ctrl: RoundController): void => ctrl.userJump(ctrl.ply - 1);
+export const prev = (ctrl: RoundController): void =>
+  ctrl.analysisActive ? ctrl.gameAnalysis!.navigate('previous') : ctrl.userJump(ctrl.ply - 1);
 
-export const next = (ctrl: RoundController): void => ctrl.userJump(ctrl.ply + 1);
+export const next = (ctrl: RoundController): void =>
+  ctrl.analysisActive ? ctrl.gameAnalysis!.navigate('next') : ctrl.userJump(ctrl.ply + 1);
 
 export const init = (ctrl: RoundController): LichessMousetrap => {
   bindReplayKeyboard({
@@ -20,11 +22,11 @@ export const init = (ctrl: RoundController): LichessMousetrap => {
       ctrl.redraw();
     },
     first: () => {
-      ctrl.userJump(0);
+      ctrl.analysisActive ? ctrl.gameAnalysis!.navigate('first') : ctrl.userJump(0);
       ctrl.redraw();
     },
     last: () => {
-      ctrl.userJump(ctrl.data.steps.length - 1);
+      ctrl.analysisActive ? ctrl.gameAnalysis!.navigate('last') : ctrl.userJump(ctrl.data.steps.length - 1);
       ctrl.redraw();
     },
     flip: ctrl.flipNow,

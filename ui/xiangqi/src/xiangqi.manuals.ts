@@ -19,12 +19,20 @@ function textElement<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-function quantity(count: number, singular: string, plural = `${singular}s`): string {
-  return `${count.toLocaleString()} ${count === 1 ? singular : plural}`;
+function gameCountLabel(count: number, chinese: boolean): string {
+  return chinese
+    ? count.toLocaleString() + ' 局'
+    : i18n.ancientManuals.manualGameCount(count, count.toLocaleString());
+}
+
+function chapterCountLabel(count: number, chinese: boolean): string {
+  return chinese
+    ? count.toLocaleString() + ' 章'
+    : i18n.ancientManuals.manualChapterCount(count, count.toLocaleString());
 }
 
 function localized(text: LocalizedText, chinese: boolean): string {
-  return chinese ? text.zh : text.en;
+  return chinese ? text.zh : text.translated();
 }
 
 function renderGames(container: HTMLElement, chapter: AncientManualChapter, chinese: boolean): void {
@@ -59,11 +67,7 @@ function renderChapter(chapter: AncientManualChapter, chinese: boolean): HTMLDet
   const summary = document.createElement('summary');
   summary.append(
     textElement('span', localized(chapter.title, chinese), 'ancient-manual-chapter__title'),
-    textElement(
-      'span',
-      quantity(chapter.games.length, chinese ? '局' : 'game', chinese ? '局' : 'games'),
-      'ancient-manual-chapter__count',
-    ),
+    textElement('span', gameCountLabel(chapter.games.length, chinese), 'ancient-manual-chapter__count'),
   );
 
   const games = document.createElement('div');
@@ -115,24 +119,28 @@ function renderManualDetail(
   heading.className = 'ancient-manual-detail__heading';
   const titleGroup = document.createElement('div');
   titleGroup.append(
-    textElement('p', chinese ? '所选古谱' : 'Selected manual', 'ancient-manual-detail__eyebrow'),
+    textElement(
+      'p',
+      chinese ? '所选古谱' : i18n.ancientManuals.manualSelected,
+      'ancient-manual-detail__eyebrow',
+    ),
     textElement('h2', localized(manual.title, chinese)),
     textElement(
       'p',
-      chinese
-        ? '展开章节以查看各局终局图与棋局名称。'
-        : 'Expand a chapter to browse its games by final position.',
+      chinese ? '展开章节以查看各局终局图与棋局名称。' : i18n.ancientManuals.manualBrowseByFinalPosition,
     ),
   );
   heading.append(
     titleGroup,
     textElement(
       'span',
-      `${quantity(manual.chapters.length, chinese ? '章' : 'chapter', chinese ? '章' : 'chapters')} · ${quantity(
-        manual.chapters.reduce((count, chapter) => count + chapter.games.length, 0),
-        chinese ? '局' : 'game',
-        chinese ? '局' : 'games',
-      )}`,
+      i18n.ancientManuals.manualDetailCount(
+        chapterCountLabel(manual.chapters.length, chinese),
+        gameCountLabel(
+          manual.chapters.reduce((count, chapter) => count + chapter.games.length, 0),
+          chinese,
+        ),
+      ),
       'ancient-manual-detail__count',
     ),
   );
@@ -140,7 +148,7 @@ function renderManualDetail(
   const back = document.createElement('button');
   back.className = 'ancient-manual-detail__back';
   back.type = 'button';
-  back.textContent = chinese ? '← 返回典籍目录' : '← Back to collection';
+  back.textContent = chinese ? '← 返回典籍目录' : i18n.ancientManuals.manualBackToCollection;
   back.addEventListener('click', () => showLibrary(library, detail, selectedCard));
 
   const chapters = document.createElement('div');

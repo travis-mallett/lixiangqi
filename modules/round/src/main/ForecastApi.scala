@@ -7,84 +7,58 @@ import lila.db.dsl.{ *, given }
 import Forecast.Step
 import lila.xiangqi.Xiangqi
 
-final class ForecastApi(coll: Coll, roundApi: lila.core.round.RoundApi)(using Executor):
+final class ForecastApi(coll: Coll, roundApi: => lila.core.round.RoundApi)(using Executor):
 
   private given BSONDocumentHandler[Step] = Macros.handler
   private given BSONDocumentHandler[Forecast] = Macros.handler
 
-  private def saveSteps(pov: Pov, steps: Forecast.Steps): Funit =
-    lila.mon.round.forecast.create.increment()
-    coll.update
-      .one(
-        $id(pov.fullId),
-        Forecast(
-          _id = pov.fullId,
-          steps = steps.filter(_.nonEmpty),
-          date = nowInstant
-        ).truncate,
-        upsert = true
-      )
-      .void
+  // All mutations, including activation and cancellation, run in the same actor as play.
+  def save(pov: Pov, steps: Forecast.Steps, expected: Long): Fu[Forecast] =
+    roundApi.ask[Forecast](pov.gameId)(RoundAsyncActor.SaveForecast(pov.color, steps, expected, _))
 
-  def save(pov: Pov, steps: Forecast.Steps): Funit =
-    firstStep(steps) match
-      case None => coll.delete.one($id(pov.fullId)).void
-      case Some(step) if pov.game.ply == step.ply - 1 => saveSteps(pov, steps)
-      case _ => fufail(Forecast.OutOfSync)
-
-  def playAndSave(
-      pov: Pov,
-      uciMove: String,
-      steps: Forecast.Steps
-  ): Funit =
-    if !pov.game.playableBy(pov.color) then funit
+  private[round] def saveInRound(pov: Pov, steps: Forecast.Steps, expected: Long): Fu[Forecast] =
+    if !pov.game.forecastable || !Forecast.valid(steps, pov.game.ply) then fufail(Forecast.OutOfSync)
     else
-      Xiangqi.Uci
-        .from(uciMove)
-        .fold(
-          error => fufail(lila.core.round.ClientError(s"$error on $pov")),
-          uci =>
-            val promise = Promise[Unit]()
-            roundApi.tell(
-              pov.gameId,
-              HumanPlay(
-                playerId = pov.playerId,
-                uci = uci,
-                blur = true,
-                promise = promise.some
-              )
-            )
-            saveSteps(pov, steps) >> promise.future
+      coll
+        .byId[Forecast](pov.fullId)
+        .flatMap: current =>
+          if current.fold(0L)(_.version) != expected then fufail(Forecast.OutOfSync)
+          else
+            lila.mon.round.forecast.create.increment()
+            store(Forecast(pov.fullId, steps, Forecast.nextDate(expected)))
+
+  // Keep a version even while paused so a stale session cannot re-arm an old plan.
+  private def store(fc: Forecast): Fu[Forecast] =
+    coll.update.one($id(fc._id), fc, upsert = true).inject(fc)
+
+  def snapshot(pov: Pov): Fu[Option[Forecast]] =
+    pov.game.forecastable
+      .so(coll.byId[Forecast](pov.fullId))
+      .map:
+        _.map(
+          _.remaining(
+            pov.game.ply + 1,
+            pov.game.xiangqi.moves.lastOption,
+            Option.when(pov.game.xiangqi.isJieqi)(pov.game.position.fen)
+          )
         )
 
   def loadForDisplay(pov: Pov): Fu[Option[Forecast]] =
-    pov.forecastable
-      .so(coll.byId[Forecast](pov.fullId))
-      .flatMapz: fc =>
-        if firstStep(fc.steps).exists(_.ply != pov.game.ply + 1) then clearPov(pov).inject(none)
-        else fuccess(fc.some)
-
-  def loadForPlay(pov: Pov): Fu[Option[Forecast]] =
-    pov.game.forecastable
-      .so(coll.byId[Forecast](pov.fullId))
-      .flatMap:
-        case None => fuccess(none)
-        case Some(fc) =>
-          if firstStep(fc.steps).exists(_.ply != pov.game.ply) then clearPov(pov).inject(none)
-          else fuccess(fc.some)
+    snapshot(pov).map(_.filter(_.steps.nonEmpty))
 
   def nextMove(g: Game, last: Xiangqi.Uci): Fu[Option[Xiangqi.Uci]] =
-    g.forecastable.so:
+    (g.forecastable && g.xiangqi.moves.lastOption.contains(last)).so:
       val pov = Pov(g, g.turnColor)
-      loadForPlay(pov).flatMapz: fc =>
-        fc(g, last) match
-          case Some(newFc, uciMove) if newFc.steps.nonEmpty =>
-            coll.update.one($id(fc._id), newFc).inject(uciMove.some)
-          case Some(_, uciMove) => clearPov(pov).inject(uciMove.some)
-          case _ => clearPov(pov).inject(none)
-
-  private def firstStep(steps: Forecast.Steps) = steps.headOption.flatMap(_.headOption)
-
-  def clearGame(g: Game) = coll.delete.one($inIds(Color.all.map(g.fullIdOf))).void
-
-  def clearPov(pov: Pov) = coll.delete.one($id(pov.fullId)).void
+      coll
+        .byId[Forecast](pov.fullId)
+        .flatMapz: saved =>
+          val fc = saved.remaining(
+            g.ply,
+            g.xiangqi.moves.dropRight(1).lastOption,
+            g.xiangqi.states.dropRight(1).lastOption.filter(_ => g.xiangqi.isJieqi).map(_.fen)
+          )
+          fc(g, last) match
+            case Some((next, move)) => store(next).inject(move.some)
+            case None if saved.steps.nonEmpty && !saved.steps.exists(_.headOption.exists(_.ply > g.ply)) =>
+              store(saved.copy(steps = Nil, date = Forecast.nextDate(saved.version))).inject(none)
+            case _ => fuccess(none)

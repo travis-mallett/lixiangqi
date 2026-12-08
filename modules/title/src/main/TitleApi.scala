@@ -5,6 +5,8 @@ import reactivemongo.api.bson.*
 import lila.core.playerDirectory.PlayerId
 import lila.core.config.BaseUrl
 import lila.core.id.TitleRequestId
+import lila.core.i18n.{ Translate, Translator }
+import lila.core.i18n.I18nKey.web as tr
 import lila.core.msg.SystemMsg
 import lila.core.perm.Granter
 import lila.db.dsl.{ *, given }
@@ -18,7 +20,9 @@ final class TitleApi(
     cacheApi: CacheApi,
     baseUrl: BaseUrl,
     userApi: UserApi
-)(using Executor):
+)(using Executor)(using translator: Translator):
+
+  private given Translate = translator.toDefault
 
   import TitleRequest.*
 
@@ -132,15 +136,9 @@ final class TitleApi(
       (user.title.isDefined && !user.isBot).so(cache.get(user.id))
 
   private def sendFeedback(to: UserId, feedback: String): Unit =
-    val pm = s"""
-Your title request has been reviewed by the LiXiangQi team.
-Here is the feedback provided:
-
-$feedback
-
-$baseUrl/verify-title
-"""
-    lila.common.Bus.pub(SystemMsg(to, pm))
+    lila.common.Bus.pub(
+      SystemMsg(to, tr.titleRequestFeedbackMessage.txt(feedback, s"$baseUrl/verify-title"))
+    )
 
   object image:
     def ref(req: TitleRequest, tag: String) =

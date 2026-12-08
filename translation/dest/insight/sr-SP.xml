@@ -1,11 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="xChessInsights">Увиди у шаховске партије играча %s</string>
-  <string name="xHasNoChessInsights">%s тренутно нема шаховских увида!</string>
-  <string name="insightsAreProtected">Шаховски увиди играча %s су под заштитом</string>
-  <string name="cantSeeInsights">Извињавамо се, али не можете видети шаховске увиде играча %s.</string>
-  <string name="generateInsights">Генериши увиде у шаховске партије играча %s.</string>
+  <string name="xChessInsights">Статистика сјангћија за корисника %s</string>
+  <string name="xHasNoChessInsights">Корисник %s још нема статистику сјангћија!</string>
+  <string name="insightsAreProtected">Статистика сјангћија корисника %s је заштићена</string>
+  <string name="cantSeeInsights">Жао нам је, не можеш да видиш статистику сјангћија корисника %s.</string>
+  <string name="generateInsights">Израчунај статистику сјангћија за корисника %s</string>
   <string name="crunchingData">Прикупљамо податке само за Вас!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Можда бисте могли их питате да промене своја %s?</string>
-  <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">подешавања шаховских увида</string>
+  <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">подешавања статистике</string>
+  <string name="insightCrunchingData">Прикупљамо податке само за Вас!</string>
+  <string name="xiangqiInsights">Статистика сјангћија</string>
+  <string name="insightsHeading">Статистика игре</string>
+  <string name="insightPresets">Готови упити</string>
+  <string name="insightFilters">Филтери</string>
+  <string name="clearAllFilters">Уклони све филтере</string>
+  <string name="insightsUnavailable">Статистика игре није доступна.</string>
+  <string name="tryAgainLater">Покушај поново касније.</string>
+  <string name="gamesUsedForInsight">Неке од партија коришћених за ову статистику</string>
+  <string name="newGamesToLearnFrom">Има нових партија из којих можеш да учиш!</string>
+  <string name="updateInsights">Ажурирај статистику</string>
+  <string name="tryOutTutor">Испробај ментора</string>
+  <string name="compareToYourPeers">Упореди се са играчима сличне снаге!</string>
+  <string name="insightDefinitions">Дефиниције</string>
+  <string name="insightCountsSelected">Изабрано %1$s од %2$s</string>
+  <string name="insightPresetRatingGain">Да ли добијам више рејтинг бодова против слабијих или јачих противника?</string>
+  <string name="insightPresetMoveSpeed">Колико брзо померам сваку фигуру у партијама метка и блица?</string>
+  <string name="insightPresetSideAccuracy">Колико прецизно играм црвеним, а колико црним фигурама?</string>
+  <string name="insightPresetPunishBlunders">Колико често користим противничке превиде у свакој фази партије?</string>
+  <string name="insightPresetMaterialImbalance">Како материјална неравнотежа утиче на моје резултате?</string>
+  <string name="insightPresetTimePressure">Колико су ми прецизни потези кад имам мало времена?</string>
+  <string name="insightPresetOpponentRating">Колики је просечан рејтинг мојих противника у свакој варијанти?</string>
+  <string name="insightPresetOpeningAccuracy">Колико добро играм сваком фигуром у отварању?</string>
+  <string name="insightPresetAcplByDate">Просечан губитак у стотинкама војника (ACPL) по датуму</string>
+  <string name="insightPresetBlursByDate">Губици фокуса странице по датуму</string>
+  <string name="insightPresetAcplByBlur">ACPL према губитку фокуса странице</string>
+  <string name="insightPresetBlursByResult">Губици фокуса странице по резултату</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL према варијанси времена</string>
+  <string name="insightPresetBlurByTimeVariance">Губици фокуса странице према варијанси времена</string>
+  <string name="insightPresetTimeVarianceByDate">Варијанса времена по датуму</string>
+  <string name="insightSelectAll">Изабери све</string>
+  <string name="insightAllSelected">Све је изабрано</string>
+  <string name="insightNoMatchesFound">Нема подударања</string>
 </resources>

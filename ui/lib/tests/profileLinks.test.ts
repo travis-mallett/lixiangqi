@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { useEnglishSiteStrings } from '../../.test/englishSite.mts';
 import { expandProfileLinks, profileLinkName } from '../src/view/profileLinks';
 
 test('profile links recognize account names without decorating prose or external links', () => {
@@ -62,6 +63,7 @@ test('repeated mentions share a lookup and render current identity through the s
 });
 
 test('lookup failures preserve usable profile links', async t => {
+  useEnglishSiteStrings(t);
   const root = document.createElement('div');
   root.innerHTML = '<a href="/@/Lunps28">Lunps28</a>';
   t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 429 }));

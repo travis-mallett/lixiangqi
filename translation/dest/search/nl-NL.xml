@@ -36,4 +36,19 @@
     <item quantity="other">%s partijen gevonden</item>
   </plurals>
   <string name="ratingExplanation">De gemiddelde rating van beide spelers</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSwiss">Zwitsers</string>
+  <string name="invalidDateRange">Ongeldig datumbereik</string>
+  <string name="all">Alle</string>
+  <string name="sourceFriend">Vriend</string>
+  <string name="sourceAi">Computer</string>
+  <string name="sourcePosition">Stelling</string>
+  <string name="sourceSimul">Simultaan</string>
+  <string name="sourcePool">Speelpool</string>
+  <string name="computerLevel">niveau %s</string>
+  <string name="resultClockFlag">Vlag na tijd</string>
+  <string name="resultVariantEnd">Variantainde</string>
+  <string name="resultInsufficientMaterialClaim">Claim: onvoldoende materiaal</string>
+  <string name="resultMate">Mat</string>
+  <string name="resultResign">Opgegeven</string>
 </resources>

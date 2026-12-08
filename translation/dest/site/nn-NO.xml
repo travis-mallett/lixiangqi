@@ -397,7 +397,6 @@
   <string name="viewTournament">Vis turnering</string>
   <string name="backToTournament">Attende til turneringa</string>
   <string name="noDrawBeforeSwissLimit">I sveitsarturneringer må det spelast minst 30 trekk før det er lov å tilby remis.</string>
-  <string name="thematic">Tematisk</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s rangert parti</item>
     <item quantity="other">≥ %s rangerte parti</item>

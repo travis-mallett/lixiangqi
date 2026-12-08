@@ -393,7 +393,6 @@
   <string name="viewTournament">Verseny megtekintése</string>
   <string name="backToTournament">Vissza a versenyhez</string>
   <string name="noDrawBeforeSwissLimit">Nem ajánlhatsz döntetlent 30 lépés előtt egy svájci rendszerű versenyen.</string>
-  <string name="thematic">Tematikus</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s értékelt játszma</item>
     <item quantity="other">≥ %s értékelt játszma</item>

@@ -1,2 +1,22 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="cleanAllGood">Akun Anda tidak ditandai atau dibatasi. Semuanya baik-baik saja!</string>
+  <string name="engineMarked">Akun Anda dibatasi karena menggunakan bantuan eksternal dalam permainan.</string>
+  <string name="engineMarkedInfo">Ini termasuk penggunaan bantuan eksternal apa pun untuk memperkuat pengetahuan dan/atau kemampuan menghitung langkah demi keuntungan yang tidak adil atas lawan. Baca halaman %s untuk informasi lebih lanjut.</string>
+  <string name="arenaBanned">Akun Anda dilarang mengikuti turnamen Arena.</string>
+  <string name="prizeBanned">Akun Anda dilarang mengikuti turnamen dengan hadiah uang.</string>
+  <string name="boosterMarked">Akun Anda ditandai karena manipulasi peringkat.</string>
+  <string name="boosterMarkedInfo">Ini berarti sengaja memanipulasi peringkat dengan mengalah dalam permainan atau bermain melawan akun lain yang sengaja mengalah.</string>
+  <string name="accountMuted">Akun Anda dibisukan.</string>
+  <string name="accountMutedInfo">Baca %s. Pelanggaran terhadap pedoman komunikasi dapat menyebabkan akun Anda dibisukan.</string>
+  <string name="excludedFromLeaderboards">Akun Anda dikeluarkan dari papan peringkat.</string>
+  <string name="excludedFromLeaderboardsInfo">Ini berarti menggunakan cara yang tidak adil untuk masuk ke papan peringkat.</string>
+  <string name="closedByModerators">Akun Anda ditutup oleh moderator.</string>
+  <string name="hiddenBlog">Blog Anda disembunyikan oleh moderator.</string>
+  <string name="hiddenBlogInfo">Pastikan Anda membaca kembali %s.</string>
+  <string name="playTimeout">Anda dikenai jeda bermain.</string>
+  <string name="temporarilyRestrictedFromPlaying">Akun Anda sementara dibatasi dari bermain.</string>
+  <string name="communicationGuidelines">pedoman komunikasi</string>
+  <string name="blogRules">aturan blog</string>
+  <string name="fairPlay">Permainan Adil</string>
+</resources>

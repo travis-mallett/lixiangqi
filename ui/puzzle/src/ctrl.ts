@@ -813,7 +813,7 @@ export default class PuzzleCtrl {
     }
     this.redraw();
     if (!next && !this.data.replay) {
-      await alert('No more puzzles available! Try another theme.');
+      await alert(i18n.site.puzzleThemeExhausted);
       site.redirect('/training/themes');
     }
   };

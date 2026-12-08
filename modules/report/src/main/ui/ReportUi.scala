@@ -81,7 +81,7 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
                 .option(
                   p(
                     "Here for DMCA or Intellectual Property Take Down Notice? ",
-                    a(href := "/dmca")("Complete this form instead"),
+                    a(href := "/dmca")(trans.web.reportCompleteThisFormInstead.txt()),
                     "."
                   )
                 )
@@ -159,12 +159,12 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
     )
 
   def thanks(userId: UserId, blocked: Boolean)(using ctx: Context) =
-    val title = "Thanks for the report"
+    val title = trans.web.reportThanksForTheReport.txt()
     Page(title)
       .js(esmInitBit("thanksReport")):
         main(cls := "page-small box box-pad")(
           h1(cls := "box__top")(title),
-          p("The moderators will review it very soon, and take appropriate action."),
+          p(trans.web.reportTheModeratorsWillReviewItVerySoon.txt()),
           br,
           br,
           (!blocked).option(
@@ -179,7 +179,7 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
           ),
           br,
           br,
-          p(a(href := routes.Lobby.home)("Return to Lichess homepage"))
+          p(a(href := routes.Lobby.home)(trans.web.reportReturnToLichessHomepage.txt()))
         )
 
   object list:
@@ -270,7 +270,7 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
       table(cls := "slist slist-pad see")(
         thead(
           tr(
-            th("Report"),
+            th(trans.web.reportReport.txt()),
             th("By"),
             th
           )

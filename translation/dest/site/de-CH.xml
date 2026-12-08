@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="playWithAFriend">Schpill mit eme Fründ</string>
-  <string name="playWithTheMachine">Schpill mit em Computer</string>
   <string name="toInviteSomeoneToPlayGiveThisUrl">Wottsch öpper zum Schpille iilade - schick die URL</string>
   <string name="gameOver">Schpiil verbii</string>
   <string name="waitingForOpponent">Uf de Gägner warte</string>
@@ -107,10 +105,8 @@
   <string name="replayMode">Widergabemodus</string>
   <string name="realtimeReplay">Ächtziit</string>
   <string name="byCPL">Nach CPL</string>
-  <string name="openStudy">Studiä eröffnä</string>
   <string name="enable">Iischaltä</string>
   <string name="bestMoveArrow">Pfiil für de bescht Zug</string>
-  <string name="evaluationGauge">Bewertigs-Massschtab</string>
   <string name="multipleLines">Mehreri Variantä</string>
   <string name="cpus">Prozässore</string>
   <string name="memory">Arbetsschpeicher</string>
@@ -222,7 +218,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="blackTimeOut">Schwarz hät d\'Ziit überschritte</string>
   <string name="drawOfferSent">Remis-Aagebot gsändet</string>
   <string name="drawOfferAccepted">Remis-Aagebot akzeptiert</string>
-  <string name="drawOfferCanceled">Remis-Aagebot zruggzoge</string>
   <string name="whiteOffersDraw">Wiss offeriert Remis</string>
   <string name="blackOffersDraw">Schwarz offeriert Remis</string>
   <string name="whiteDeclinesDraw">Wiss lähnt sRemis ab</string>
@@ -283,7 +278,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
     <item quantity="other">%s laufendi Partie</item>
   </plurals>
   <string name="exportGames">Partie exportiere</string>
-  <string name="ratingRange">Wertigsbereich</string>
   <plurals name="giveNbSeconds">
     <item quantity="one">Em Gägner %s Sekundä gä</item>
     <item quantity="other">Em Gägner %s Sekundä gä</item>
@@ -293,9 +287,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="takeback">Zugsrücknahm</string>
   <string name="proposeATakeback">Zugsrücknahm vorschlah</string>
   <string name="takebackPropositionSent">Vorschlag zur Zugsrücknahm gsändet</string>
-  <string name="takebackPropositionDeclined">Zugrücknahm abglehnt</string>
-  <string name="takebackPropositionAccepted">Zugsrücknahm akzeptiert</string>
-  <string name="takebackPropositionCanceled">Zugsrücknahm zruggzoge</string>
   <string name="yourOpponentProposesATakeback">Din Gägner wott de letscht Zug zruggneh</string>
   <string name="bookmarkThisGame">Das Schpiil mit Läsezeiche markiere</string>
   <string name="tournament">Turnier</string>
@@ -311,7 +302,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   </plurals>
   <string name="viewTournament">Turnier zueluege</string>
   <string name="backToTournament">Zrugg zum Turniär</string>
-  <string name="thematic">Thematisch</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s gwertets Schpiil</item>
     <item quantity="other">≥ %s gwerteti Schpiil</item>
@@ -353,7 +343,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="pasteTheFenStringHere">Füeg de FEN-Tegscht da ii</string>
   <string name="pasteThePgnStringHere">Füeg de PGN-Tegscht da ii</string>
   <string name="orUploadPgnFile">Oder lad e PGN-Datei ufe</string>
-  <string name="fromPosition">Ab Schtellig</string>
   <string name="continueFromHere">Vu da us wiiter schpille</string>
   <string name="toStudy">Schtudie</string>
   <string name="importGame">Partie importiere</string>
@@ -383,7 +372,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="block">Blockiärä</string>
   <string name="blocked">Blockiärt</string>
   <string name="unblock">Nümä blockiärä</string>
-  <string name="followsYou">Folgt dir</string>
   <string name="xStartedFollowingY">%1$s folgt jetzt %2$s</string>
   <plurals name="nbFollowers">
     <item quantity="one">%s Follower</item>
@@ -399,15 +387,10 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="player">Schpiller</string>
   <string name="list">Lischtä</string>
   <string name="graph">Grafik</string>
-  <plurals name="lessThanNbMinutes">
-    <item quantity="one">Wenigär als %s Minutä</item>
-    <item quantity="other">Wenigär als %s Minutä</item>
-  </plurals>
   <string name="required">Pflichtfäld.</string>
   <string name="openTournaments">Offeni Turniär</string>
   <string name="duration">Duur</string>
   <string name="winner">Sieger</string>
-  <string name="standing">Tabällä</string>
   <string name="createANewTournament">Erschtell es neus Turnier</string>
   <string name="tournamentCalendar">Turnier Kaländer</string>
   <string name="conditionOfEntry">Teilnahmebedingigä:</string>
@@ -421,22 +404,17 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="points">Pünkt</string>
   <string name="wins">Sieg</string>
   <string name="losses">Niederlage</string>
-  <string name="createdBy">Erschtellt vo</string>
-  <string name="tournamentIsStarting">S\'Turniär fangt aa</string>
-  <string name="tournamentPairingsAreNowClosed">Es werded kei Turnierschpiil meh gschpillt.</string>
   <string name="standByX">Stand by %s, Paarige werded gmacht, mach dich bereit!</string>
   <string name="pause" comment="pause&#10;When you are in an ongoing tournament, clicking this will temporarily stop you from getting into new games.">underbräche</string>
   <string name="resume" comment="resume&#10;Allows you to resume playing in a tournament after you have paused your participation or navigated away from it.">wieder ischtiige</string>
   <string name="youArePlaying">Dis Schpiil fangt aa!</string>
   <string name="winRate">Gwünn Rate</string>
-  <string name="berserkRate">Bärsärkratä</string>
   <string name="performance">Leischtig</string>
   <string name="tournamentComplete">Das Turnier isch fertig</string>
   <string name="movesPlayed">Gschpillti Züg</string>
   <string name="whiteWins">Sieg mit Wiss</string>
   <string name="blackWins">Sieg mit Schwarz</string>
   <string name="draws">Remis</string>
-  <string name="nextXTournament">Nächschts %s Turnier:</string>
   <string name="averageOpponent">Durchschnittlichä Gägnär</string>
   <string name="boardEditor">Schtellig ufbaue</string>
   <string name="setTheBoard">Brätt ufbaue</string>
@@ -670,22 +648,12 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="sessions">Sitzige</string>
   <string name="revokeAllSessions">alli Sitzige beände</string>
   <string name="playChessEverywhere">Schpill überall Schach</string>
-  <string name="asFreeAsLichess">So gratis wie Lichess</string>
-  <string name="builtForTheLoveOfChessNotMoney">Erschaffe us Liebi zum Schach, nöd zum Gäld</string>
   <string name="everybodyGetsAllFeaturesForFree">Jede chann alli Funktione gratis nutze</string>
-  <string name="zeroAdvertisement">Null Werbig</string>
-  <string name="fullFeatured">Alli Funktione</string>
-  <string name="phoneAndTablet">Smart Phone und Tablet</string>
-  <string name="bulletBlitzClassical">Bullet, Blitz, Klassisch</string>
-  <string name="correspondenceChess">Fernschach</string>
-  <string name="onlineAndOfflinePlay">Online und offline schpille</string>
   <string name="viewTheSolution">Lueg d\'Lösig aa</string>
-  <string name="followAndChallengeFriends">Folg Fründe und forder sie zum Schpiil</string>
   <plurals name="availableInNbLanguages">
     <item quantity="one">Verfüegbar i %s Schprach!</item>
     <item quantity="other">Verfüegbar i %s Schprache!</item>
   </plurals>
-  <string name="gameAnalysis">Schpiil-Analyse</string>
   <string name="xHostsY">%1$s hät %2$s erschtellt</string>
   <string name="xJoinsY">%1$s isch %2$s biiträte</string>
   <string name="xLikesY">%1$s gfallt %2$s</string>
@@ -786,7 +754,6 @@ Au vum Erschtelle vu mehrere Konte wird dringend abgrate - übermässigs Multiko
   <string name="agreementAssistance">Ich schtimme zue, dass ich zum Schpille, kei Hilfe nutze - wie z. B. Schach-Computer, Büecher, Datäbanke oder Drittpersone.</string>
   <string name="agreementNice">Ich schtimme zue, dass ich mit andere Schpiller immer reschpäktvoll umgang.</string>
   <string name="agreementMultipleAccounts" comment="%s will be replaced with the translation of 'termsOfService'">Ich bi demit iiverschtande, dass ich kei Mehrfachkonti mache wird (usser us de Gründ, wo i de %s aageh sind).</string>
-  <string name="agreementPolicy">Ich schtimme zue, dass ich alli Lichess-Richtlinie befolge.</string>
   <string name="searchOrStartNewDiscussion">Suech e Underhaltig oder fang e Neui aa</string>
   <string name="edit">Bearbeite</string>
   <string name="rapid">Schnällschach</string>
@@ -851,7 +818,6 @@ iifüege oder das Fäld leer lah und all Schpiil normal schtarte.</string>
   <string name="simulFeaturedHelp">Zeig allne uf %s dis Simultanschach. Privats Simultanschach deaktiviert.</string>
   <string name="simulDescription">Simultanschach Beschriibig</string>
   <string name="simulDescriptionHelp">Wottsch de Teilnehmer öppis mitteile?</string>
-  <string name="markdownAvailable">%s isch für erwitereti Syntax verfüegbar.</string>
   <string name="embedsAvailable">Füeg zum Ibette e Spiil-URL oder e Schtudiekapitel-URL ii.</string>
   <string name="inYourLocalTimezone">I dinere lokale Ziitzone</string>
   <string name="tournChat">Turnier Chat</string>
@@ -867,9 +833,6 @@ iifüege oder das Fäld leer lah und all Schpiil normal schtarte.</string>
   <string name="focusChat">Chat fokussiere</string>
   <string name="showHelpDialog">Zeig de Hilfsdialog</string>
   <string name="reopenYourAccount">Konto wider eröffne</string>
-  <string name="closedAccountChangedMind">Wänn du s\'Konto gschlosse häsch und das bereusch, dänn gits no 1 Chance dis Konto wider zrugg z\'hole.</string>
-  <string name="onlyWorksOnce">Das funktioniert aber nur eimal.</string>
-  <string name="cantDoThisTwice">Wänn du dis Konto es 2. Mal schlüssisch, gits kei Möglichkeit meh das rückgängig z\'mache.</string>
   <string name="emailAssociatedToaccount">Mit dim Konto verbundeni E-Mail-Adrässe</string>
   <string name="sentEmailWithLink">Mir hän dir e E-Mail mit eme Link gschickt.</string>
   <string name="tournamentEntryCode">Turnier-Biitrittscode</string>

@@ -90,7 +90,7 @@ object embed:
 
   def notFound(using EmbedContext) =
     views.base.embed.minimal(
-      title = "404 - Game not found",
+      title = trans.web.analyse404GameNotFound.txt(),
       cssKeys = List("viewer.embed")
     ):
-      div(cls := "not-found")(h1("Game not found"))
+      div(cls := "not-found")(h1(trans.web.analyseGameNotFound.txt()))

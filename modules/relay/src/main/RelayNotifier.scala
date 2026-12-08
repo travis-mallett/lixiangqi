@@ -6,6 +6,8 @@ import lila.study.StudyPgnTags
 import scalalib.cache.OnceEvery
 import scalalib.StringOps.addQueryParam
 
+import lila.core.i18n.{ Translate, Translator }
+import lila.core.i18n.I18nKey.broadcast as tr
 import lila.core.notify.{ NotifyApi, NotificationContent }
 import lila.study.Chapter
 
@@ -13,7 +15,9 @@ final private class RelayNotifier(
     notifyApi: NotifyApi,
     tourRepo: RelayTourRepo,
     getPlayerFollowers: lila.core.playerDirectory.GetPlayerFollowers
-)(using Executor):
+)(using Executor)(using translator: Translator):
+
+  private given Translate = translator.toDefault
 
   private object notifyPlayerFollowers:
 
@@ -30,16 +34,14 @@ final private class RelayNotifier(
           unique.so:
             for
               followers <- getPlayerFollowers(playerId)
-              opponent = StudyPgnTags
-                .names(chapter.tags)(!color)
-                .map(name => s" against ${name} ")
-                .getOrElse(" ")
+              opponent = StudyPgnTags.names(chapter.tags)(!color)
               _ <- notifyApi.notifyMany(
                 followers,
                 NotificationContent.BroadcastRound(
                   url = addQueryParam(rt.call(chapter.id).url, "pov", color.key),
                   title = rt.tour.name.value,
-                  text = s"${name} is playing${opponent}in ${rt.round.name}"
+                  text = opponent.fold(tr.followedPlayerInRound.txt(name, rt.round.name)): opponent =>
+                    tr.followedPlayerAgainstInRound.txt(name, opponent, rt.round.name)
                 )
               )
             yield ()
@@ -63,7 +65,7 @@ final private class RelayNotifier(
                   NotificationContent.BroadcastRound(
                     rt.path,
                     rt.tour.name.value,
-                    s"${rt.round.name} has begun"
+                    tr.broadcastRoundHasBegun.txt(rt.round.name)
                   )
                 )
             yield ()

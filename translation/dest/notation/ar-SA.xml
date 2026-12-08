@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">أسود</string>
+  <string name="xiangqiNotation">تدوين نقلات الشيانغ تشي</string>
+  <string name="notationTrainer">مدرّب التدوين</string>
+  <string name="xiangqiNotationTraining">التدرّب على تدوين نقلات الشيانغ تشي</string>
+  <string name="averageScoreFromRedX">متوسط النتيجة من جهة الأحمر: %s</string>
+  <string name="averageScoreFromBlackX">متوسط النتيجة من جهة الأسود: %s</string>
+  <string name="averageScoreFromBothX">متوسط النتيجة من الجهتين: %s</string>
+  <string name="notationIntroduction">تدوين النقلات هو اللغة التي نستخدمها لتسجيل مباريات الشيانغ تشي ودراستها ومناقشتها.</string>
+  <string name="notationStructure">يحدّد تدوين النقلة القطعة وعمود انطلاقها أو ترتيبها واتجاهها ووجهتها.</string>
+  <string name="moveFromNotationExplanation">في تمرين «نفّذ النقلة المدوّنة» تُعرض نقلة قانونية. نفّذها على الرقعة.</string>
+  <string name="writeNotationExplanation">في تمرين «دوّن النقلة» تُنفَّذ نقلة قانونية. أدخل التدوين الذي يصفها.</string>
+  <string name="youHaveThirtySeconds">لديك 30 ثانية لحلّ أكبر عدد ممكن من تمارين التدوين.</string>
+  <string name="goAsLongAsYouWant">تدرّب دون حدّ زمني.</string>
+  <string name="startTraining">بدء التدريب</string>
+  <string name="moveFromNotation">نفّذ النقلة المدوّنة</string>
+  <string name="writeNotation">دوّن النقلة</string>
+  <string name="trainingMode">نمط التدريب</string>
+  <string name="notationSystem">نظام التدوين</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">تدوين WXF الصيني (炮二平五)</string>
+  <string name="playThisMove">نفّذ هذه النقلة</string>
+  <string name="nameTheMove">ما النقلة التي لُعبت؟</string>
+  <string name="yourNotation">تدوينك</string>
+  <string name="checkAnswer">تحقّق</string>
+  <string name="boardPerspective">اتجاه الرقعة</string>
+  <string name="showBoardCoordinates">عرض إحداثيات الرقعة</string>
+  <string name="sideToMove">صاحب الدور</string>
+  <string name="red">الأحمر</string>
+  <string name="redSide">جهة الأحمر</string>
+  <string name="blackSide">جهة الأسود</string>
+  <string name="both">كلاهما</string>
+  <string name="practiceTime">مدة التدريب</string>
+  <string name="notationBoard">رقعة التدريب على تدوين نقلات الشيانغ تشي</string>
+</resources>

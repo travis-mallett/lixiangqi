@@ -18,14 +18,14 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
   private def providerButtons(using Translate, Option[ValidReferrer]) =
     lila.ui.ProviderUi(helpers).buttons(providers(), id => addReferrer(routes.ExternalAuth.start(id).url))
 
-  private def logoOrConnection(using custom: Option[AuthCustomUi]) = custom match
+  private def logoOrConnection(using custom: Option[AuthCustomUi], translate: Translate) = custom match
     case None =>
       div(cls := "auth__brand")(
         span(cls := "auth__brand__logo", aria.hidden := "true"),
         span(cls := "auth__brand__name")("lixiangqi")
       )
     case Some(c) =>
-      frag(customLogo(c), h2(cls := "oauth__connection__to-lichess")("Connect to lixiangqi"))
+      frag(customLogo(c), h2(cls := "oauth__connection__to-lichess")(trans.web.authConnectToLixiangqi.txt()))
 
   def customLogo(c: AuthCustomUi) =
     div(cls := "oauth__connection")(
@@ -127,7 +127,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
                   pattern := "[0-9]{6}"
                 )
               ),
-              p(cls := "error none")("Invalid code.")
+              p(cls := "error none")(trans.web.authInvalidCode.txt())
             ),
             turnstile.widget(hidden = true),
             turnstile.submit(trans.site.signIn())(testId("login-submit"))
@@ -193,7 +193,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
                   form3.passwordRevealButton
                 ),
                 simple.option:
-                  div(cls := "password-generator")(button("Generate a random password"))
+                  div(cls := "password-generator")(button(trans.web.authGenerateARandomPassword.txt()))
                 ,
                 form3.passwordComplexityMeter(trans.site.newPasswordStrength())(
                   cls := f.value.orZero.isEmpty.option("none")
@@ -256,7 +256,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
       email: Option[EmailAddress],
       form: Option[Form[?]] = None
   )(using Context, Option[ValidReferrer]) =
-    Page("Check your email")
+    Page(trans.web.authCheckYourEmail.txt())
       .css("bits.email-confirm")
       .js(esmInitBit("validateEmail")):
         main(
@@ -266,12 +266,12 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
         )(
           boxTop(h1(cls := "is-green text", dataIcon := Icon.Checkmark)(trans.site.checkYourEmail())),
           p(trans.site.weHaveSentYouAnEmailClickTheLink()),
-          h2("Not receiving it?"),
+          h2(trans.web.authNotReceivingIt.txt()),
           ol(
             li(h3(trans.site.ifYouDoNotSeeTheEmailCheckOtherPlaces())),
             email.map { email =>
               li(
-                h3("Make sure your email address is correct:"),
+                h3(trans.web.authMakeSureYourEmailAddressIsCorrect.txt()),
                 br,
                 br,
                 postForm(action := addReferrer(routes.Auth.fixEmail.url))(
@@ -285,27 +285,27 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
                     size := 40
                   ),
                   " ",
-                  submitButton(cls := "button")("Change it"),
+                  submitButton(cls := "button")(trans.web.authChangeEmail.txt()),
                   form.map: f =>
                     errMsg(f("email"))
                 )
               )
             },
             li(
-              h3("Wait up to 5 minutes."),
+              h3(trans.web.authWaitUpTo5Minutes.txt()),
               br,
-              "Depending on your email provider, it can take a while to arrive."
+              trans.web.authDeliveryTime.txt()
             ),
             li(
-              h3("Still not getting it?"),
+              h3(trans.web.authStillNotGettingIt.txt()),
               br,
-              "Did you make sure your email address is correct?",
+              trans.web.authConfirmAddressPrompt.txt(),
               br,
-              "Did you wait 5 minutes?",
+              trans.web.authWaitedPrompt.txt(),
               br,
-              "If so, ",
-              a(href := routes.Account.emailConfirmHelp)("proceed to this page to solve the issue"),
-              "."
+              trans.web.authProceedIfConfirmed(
+                a(href := routes.Account.emailConfirmHelp)(trans.web.authProceedToThisPageToSolveThe.txt())
+              )
             )
           )
         )
@@ -391,17 +391,17 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
         )
 
   def magicLink(form: Form[?], fail: Boolean)(using Context, TurnstilePublicConfig, Option[ValidReferrer]) =
-    Page("Log in by email")
+    Page(trans.web.authLogInByEmail.txt())
       .css("bits.auth")
       .csp(_.withTurnstile):
         main(cls := "auth auth-signup box box-pad")(
           boxTop(
             h1(
               fail.option(iconTag(Icon.X)(cls := "is-red")),
-              "Log in by email"
+              trans.web.authLogInByEmail.txt()
             )
           ),
-          p("We will send you an email containing a link to log you in."),
+          p(trans.web.authWeWillSendYouAnEmailContaining.txt()),
           postForm(cls := "form3", action := addReferrer(routes.Auth.magicLinkApply.url))(
             form3.group(form("email"), trans.site.email())(
               form3.input(_, typ = "email")(autofocus, required, autocomplete := "email")
@@ -420,29 +420,29 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
       )
 
   def tokenLoginConfirmation(user: User, token: String)(using Context, Option[ValidReferrer]) =
-    Page(s"Log in as ${user.username}").css("bits.form3"):
+    Page(trans.web.authConfirmLoginAs.txt(user.username)).css("bits.form3"):
       main(cls := "page-small box box-pad")(
-        boxTop(h1("Log in as ", userLink(user))),
+        boxTop(h1(trans.web.authConfirmLoginAs(userLink(user)))),
         postForm(action := addReferrer(routes.Auth.loginWithTokenPost(token).url))(
           form3.actions(
             a(href := routes.Lobby.home)(trans.site.cancel()),
-            submitButton(cls := "button")(s"${user.username} is my Lixiangqi username, log me in")
+            submitButton(cls := "button")(trans.web.authConfirmUsername.txt(user.username))
           )
         )
       )
 
-  def checkYourEmailBanner(user: UserName, email: EmailAddress) =
+  def checkYourEmailBanner(user: UserName, email: EmailAddress)(using Translate) =
     div(cls := "email-confirm-banner")(
-      span(s"Almost there, ${user}! Now check your email (${email.conceal}) for signup confirmation."),
-      a(href := routes.Auth.checkYourEmail)("Need help?")
+      span(trans.web.authSignupEmailBanner.txt(user, email.conceal)),
+      a(href := routes.Auth.checkYourEmail)(trans.web.authNeedHelp.txt())
     )
 
-  def pubOrTor =
-    Page("Public proxy"):
+  def pubOrTor(using Translate) =
+    Page(trans.web.authPublicProxy.txt()):
       main(cls := "page-small box box-pad")(
-        boxTop(h1(cls := "text")("Ooops")),
-        p("Sorry, you can't signup to Lixiangqi through Tor or public proxies!"),
-        p("You can play, train and use almost all Lixiangqi features as an anonymous user.")
+        boxTop(h1(cls := "text")(trans.web.authOoops.txt())),
+        p(trans.web.authSorryYouCantSignupToLixiangqiThrough.txt()),
+        p(trans.web.authYouCanPlayTrainAndUseAlmost.txt())
       )
 
   def logout(using Context) =
@@ -458,7 +458,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
     div(cls := "form-group agreement")(
       error.option(p:
         strong(cls := "error"):
-          "You must agree to the Lixiangqi policies listed below:"),
+          trans.web.authAgreementRequired.txt()),
       agreements.map: (field, text) =>
         form3.checkboxGroup(form(field), text)
     )

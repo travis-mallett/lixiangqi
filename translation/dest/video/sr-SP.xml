@@ -1,2 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="chessVideos">Видео-снимци о сјангћију</string>
+  <string name="allVideosAreFree">Сви снимци су бесплатни за све.</string>
+  <string name="selectTagsToFilter">Изабери ознаке да филтрираш снимке.</string>
+  <string name="weHaveCarefullySelectedX">Досад смо пажљиво одабрали %s снимака!</string>
+  <string name="freeChessVideos">Бесплатни видео-снимци о сјангћију</string>
+  <string name="xFreeCarefullyCurated">Бесплатни, пажљиво одабрани снимци о сјангћију (%s)</string>
+  <string name="xCuratedChessVideos">Одабрани снимци о сјангћију (%s)</string>
+  <string name="xWithTagsY">%1$s са ознакама %2$s</string>
+  <string name="freeForAll">бесплатно за све</string>
+  <plurals name="nbVideosFound">
+    <item quantity="one">Пронађен је %s снимак</item>
+    <item quantity="few">Пронађена су %s снимка</item>
+    <item quantity="other">Пронађено је %s снимака</item>
+  </plurals>
+  <string name="noVideosForTheseTags">Нема снимака са овим ознакама:</string>
+  <string name="thatsAllWeGotForTheseTags">То су сви снимци са овим ознакама:</string>
+  <string name="thatsAllWeGotForThisSearchX">То су сви резултати за упит „%s“</string>
+  <string name="viewMoreTags">Погледај више ознака</string>
+  <string name="videoNotFound">Снимак није пронађен!</string>
+  <string name="xByY">%1$s, аутор: %2$s</string>
+  <string name="allNbVideoTags">Све ознаке снимака (%s)</string>
+  <string name="seeAll">Погледај све</string>
+  <string name="curatedOrder">Препоручени редослед</string>
+  <string name="uploadNewest">Датум отпремања (прво најновији)</string>
+  <string name="uploadOldest">Датум отпремања (прво најстарији)</string>
+  <string name="mostViewed">Најгледаније на сајту LiXiangQi</string>
+  <string name="titleOrder">Наслов</string>
+  <string name="libraryViewsHelp">Рачунају се прегледи пријављених гледалаца на сајту LiXiangQi.</string>
+  <string name="browseByLevel">Истражи снимке по нивоу знања и теми.</string>
+  <string name="manageTags">Управљај ознакама</string>
+  <string name="tagDescription">Опис ознаке</string>
+  <string name="editTag">Уреди ознаку</string>
+  <string name="tagOrderHelp">Распореди одељке на страници са снимцима. Превуци редове помоћу ручица или користи дугмад са стрелицама. Изабери ознаку да уредиш њен опис и редослед снимака.</string>
+  <string name="saveOrder">Сачувај редослед</string>
+  <string name="backToVideos">Назад на снимке</string>
+  <string name="reorderVideos">Промени редослед снимака</string>
+  <string name="videoOrderHelp">Одреди препоручени редослед за ову ознаку. Превуци редове помоћу ручица или користи дугмад са стрелицама.</string>
+  <string name="moveUp">Помери нагоре</string>
+  <string name="moveDown">Помери надоле</string>
+  <string name="uploadDateHelp">Снимци без познатог датума отпремања приказују се на крају.</string>
+</resources>

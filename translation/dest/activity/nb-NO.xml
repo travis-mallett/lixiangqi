@@ -6,10 +6,6 @@
     <item quantity="one">Har støttet lichess.org i %1$s måned som %2$s</item>
     <item quantity="other">Har støttet lichess.org i %1$s måneder som %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Praktiserte %1$s stilling på %2$s</item>
-    <item quantity="other">Har trent %1$s stillinger på %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Har løst %s sjakknøtt</item>
     <item quantity="other">Har løst %s sjakknøtter</item>

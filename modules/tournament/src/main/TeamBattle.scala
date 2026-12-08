@@ -57,10 +57,11 @@ object TeamBattle:
       "teams" -> nonEmptyText,
       "nbLeaders" -> number(min = 1, max = 20)
     )(Setup.apply)(lila.common.unapply)
-      .verifying("We need at least 2 teams", s => s.potentialTeamIds.sizeIs > 1)
+      .verifying("validation:weNeedAtLeast2Teams", s => s.potentialTeamIds.sizeIs > 1)
       .verifying(
-        s"In this version of team battles, no more than $maxTeams teams can be allowed.",
-        s => s.potentialTeamIds.sizeIs <= maxTeams
+        lila.common.Form.localizedError[Setup]("validation:tooManyBattleTeams", maxTeams)(s =>
+          s.potentialTeamIds.sizeIs <= maxTeams
+        )
       )
 
     def edit(teams: List[String], nbLeaders: Int) =

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="emailConfirm_subject">Bekreft lixiangqi.com-kontoen din, %s</string>
   <string name="emailConfirm_intro">Takk for at du opprettet konto hos LiXiangQi!</string>
@@ -25,4 +25,81 @@
   <string name="welcome_viewProfile">Se profilen din</string>
   <string name="welcome_editProfile">Rediger profilen din</string>
   <string name="welcome_closing">Kos deg med neste parti. Vi sees ved brettet!</string>
+<string name="mobileVerificationSubject">Bekreftelseskode for LiXiangQi</string>
+  <string name="mobileVerificationBody">Skriv inn denne koden i LiXiangQi-appen: %s
+
+Koden utløper om 10 minutter. Ikke del den med noen. Hvis du ikke ba om koden, kan du se bort fra denne e-posten.</string>
+  <string name="common_linkNotWorking">(Fungerer ikke lenken? Prøv å lime den inn i nettleseren!)</string>
+  <string name="emailAlreadyInUse_body">Beklager, det er ikke mulig å registrere en ny konto med denne e-postadressen.
+Hvis du allerede har en konto som er koblet til denne adressen, kan du logge inn med den eller tilbakestille passordet hvis du har glemt det.</string>
+  <string name="alreadyConfirmed_body">Den nye LiXiangQi-kontoen din er allerede bekreftet. Du kan logge inn og begynne å spille med en gang.</string>
+  <string name="emailAlreadyInUse_subject">Kunne ikke bekrefte den nye LiXiangQi-kontoen din</string>
+  <string name="alreadyConfirmed_subject">Kontoen din er bekreftet og klar til bruk</string>
+  <string name="titleConfirmed_body">Hei,
+
+Takk for at du bekreftet Xiangqi-tittelen %1$s på LiXiangQi.
+Den vises nå på profilsiden din: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Tittelen %s er bekreftet på LiXiangQi</string>
+  <string name="coachUnlocked_body">Hei,
+
+Det gleder oss å ønske deg velkommen som Xiangqi-trener på LiXiangQi.
+Trenerprofilen din er klar på %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Trenerprofilen er aktivert på LiXiangQi</string>
+  <string name="fishnetKey_body">Hei,
+
+Denne meldingen inneholder din private Fishnet-nøkkel. Behandle den som et passord. Du kan bruke samme nøkkel på flere maskiner, også samtidig, men du må ikke dele den med noen.
+
+Tusen takk for hjelpen! Takket være deg får Xiangqi-spillere over hele verden rask og kraftig analyse av partiene sine.
+
+Nøkkelen din er:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Din private Fishnet-nøkkel</string>
+  <string name="appealReply_body">Hei,
+
+Modereringsteamet har svart på klagen din. Klikk her for å lese svaret: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Svar på klagen din hos LiXiangQi</string>
+  <string name="accountDeletion_body">Hei,
+
+Etter ønske fra deg blir LiXiangQi-kontoen «%1$s» slettet om sju dager.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Sletting av LiXiangQi-kontoen din</string>
+  <string name="newPatron_message">Takk for at du støtter LiXiangQi!
+
+Takk for bidraget ditt. Støtten din går direkte til å holde nettstedet i gang og utvikle nye funksjoner. LiXiangQi finansieres fullt og helt av bidrag fra brukerne, og vi setter stor pris på hjelpen.
+Som en liten takk har kontoen din nå fått det flotte støttespillermerket!</string>
+  <string name="stopPatron_message">Støtteabonnementet ditt hos LiXiangQi er avsluttet
+
+Takk for støtten den siste måneden. Vi setter pris på alle bidrag; vi er et lite team som helt og holdent er avhengig av gavmilde støttespillere som deg!
+Hvis du fortsatt vil støtte oss på andre måter, finner du forslag her: %1$s.
+Hvis du vil gi et nytt bidrag, går du til %2$s.</string>
+  <string name="freePatron_message">Takk for at du er et aktivt medlem av fellesskapet vårt!
+Som takk har du fått støttespillermerket i én måned.
+%s</string>
+  <string name="dailyCorrespondence_hello">Hei, og takk for at du spiller korrespondansepartier på LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Du får denne e-posten fordi varsler om korrespondansepartier via e-post er slått på. Du kan slå dem av i innstillingene:</string>
+  <string name="dailyCorrespondence_subject">Daglig varsel om korrespondansepartier</string>
+  <string name="dailyCorrespondence_yourTurn">Det er din tur i partiet mot %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Du har %1$s igjen i partiet mot %2$s:</string>
+  <string name="regards">Vennlig hilsen,
+
+LiXiangQi-teamet</string>
+  <string name="giftPatronSenderLifetime_message">Du ga @%s støttespillermerket for alltid. Tusen takk!</string>
+  <string name="giftPatronSenderMonth_message">Du ga @%s støttespillermerket i én måned. Tusen takk!</string>
+  <string name="giftPatronRecipientLifetime_message">@%s ga deg støttespillermerket for alltid!</string>
+  <string name="giftPatronRecipientMonth_message">@%s ga deg støttespillermerket i én måned!</string>
+  <string name="emailConfirm_action">Aktiver konto</string>
+  <string name="emailChange_action">Endre e-postadresse</string>
+  <string name="logIn_action">Logg inn</string>
+  <string name="reopen_subject">Gjenåpne LiXiangQi-kontoen din: %s</string>
+  <string name="passwordReset_action">Tilbakestill passord</string>
 </resources>

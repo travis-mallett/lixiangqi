@@ -19,4 +19,26 @@
   <string name="thatsAllWeGotForTheseTags">Vše, co máme pod těmito štítky:</string>
   <string name="viewMoreTags">Zobrazit více štítků</string>
   <string name="videoNotFound">Video nenalezeno!</string>
+  <string name="thatsAllWeGotForThisSearchX">Pro toto hledání už nemáme další výsledky: „%s“</string>
+  <string name="xByY">%1$s od %2$s</string>
+  <string name="allNbVideoTags">Všechna video témata (%s)</string>
+  <string name="seeAll">Zobrazit vše</string>
+  <string name="curatedOrder">Doporučené pořadí</string>
+  <string name="uploadNewest">Datum nahrání (nejnovější)</string>
+  <string name="uploadOldest">Datum nahrání (nejstarší)</string>
+  <string name="mostViewed">Nejsledovanější na LiXiangQi</string>
+  <string name="titleOrder">Název</string>
+  <string name="libraryViewsHelp">Počet zhlédnutí zahrnuje přihlášené diváky na LiXiangQi.</string>
+  <string name="browseByLevel">Procházejte videa podle úrovně a tématu.</string>
+  <string name="manageTags">Spravovat témata</string>
+  <string name="tagDescription">Popis tématu</string>
+  <string name="editTag">Upravit téma</string>
+  <string name="tagOrderHelp">Uspořádejte části stránky Videa. Přetahujte řádky pomocí úchytů nebo šipek. Výběrem tématu upravíte jeho popis a pořadí videí.</string>
+  <string name="saveOrder">Uložit pořadí</string>
+  <string name="backToVideos">Zpět na videa</string>
+  <string name="reorderVideos">Změnit pořadí videí</string>
+  <string name="videoOrderHelp">Nastavte doporučené pořadí v tomto tématu. Přetahujte řádky pomocí úchytů nebo šipek.</string>
+  <string name="moveUp">Posunout nahoru</string>
+  <string name="moveDown">Posunout dolů</string>
+  <string name="uploadDateHelp">Videa s neznámým datem nahrání se zobrazí jako poslední.</string>
 </resources>

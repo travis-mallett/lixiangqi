@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">无法根据所选来源计算排名。</string>
+  <string name="gameCatalogRedWins">红胜</string>
+  <string name="gameCatalogDraws">和棋</string>
+  <string name="gameCatalogBlackWins">黑胜</string>
+  <string name="gameCatalogNoOpenings">暂无开局分类。</string>
+  <string name="gameCatalogNoVenues">暂无赛场信息。</string>
+  <string name="gameCatalogUnspecifiedRound">未注明轮次</string>
+  <string name="gameCatalogUnrecordedDate">未记录日期</string>
+  <string name="gameCatalogRoundSummary">已记录 %1$s 轮 · %2$s 局</string>
+  <string name="gameCatalogNoMatchingRounds">未找到与所选来源匹配的轮次标签或对局。</string>
+  <string name="gameCatalogOutcome">结果</string>
+  <string name="gameCatalogGameColumn">对局</string>
+  <string name="gameCatalogAnalysisLink">分析 ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">在分析棋盘中打开 %1$s 对 %2$s 的棋局</string>
+  <string name="gameCatalogUnavailable">棋谱库暂时不可用。</string>
+  <string name="gameCatalogEventNotFound">棋谱库中没有与“%1$s”匹配的赛事。</string>
+  <string name="gameCatalogTitleWithName">%1$s — 棋谱库</string>
+  <string name="gameCatalogNoGamesForSources">没有符合所选来源的对局。</string>
+  <string name="gameCatalogEventLoaded">赛事统计已加载</string>
+  <string name="gameCatalogUpdatingEvent">正在更新赛事统计…</string>
+  <string name="gameCatalogNoEventSelected">尚未选择棋谱库中的赛事。</string>
+  <string name="gameCatalogUndatedMatches">符合条件的对局中有 %1$s 局没有确切日期。</string>
+  <string name="gameCatalogNoDatedMatches">没有符合当前筛选条件且带日期的对局。</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s：%2$s 局</string>
+  <string name="gameCatalogUndatedSuffix">%1$s 局没有确切日期</string>
+  <string name="gameCatalogDatedSummary">%1$s 局有日期 · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%2$s 至 %3$s 期间有 %1$s 局符合条件且带日期的对局</string>
+  <string name="gameCatalogViewNamedPlayer">打开 %1$s 的棋手页面</string>
+  <string name="gameCatalogOpenPlayerPage">打开棋谱库中 %1$s 的棋手页面</string>
+  <string name="gameCatalogOpenEventStats">打开 %1$s 的统计页面</string>
+  <string name="gameCatalogNoGamesForFilters">没有符合这些筛选条件的对局。</string>
+  <string name="gameCatalogSelectSource">请至少选择一个来源。</string>
+  <string name="gameCatalogFirstPage">第1页</string>
+  <string name="gameCatalogLoading">正在加载对局…</string>
+  <string name="gameCatalogNotAvailableYet">棋谱库尚未开放。</string>
+  <string name="gameCatalogPageOf">第 %1$s 页，共 %2$s 页</string>
+  <string name="gameCatalogNoOpponents">暂无对手姓名。</string>
+  <string name="gameCatalogUndatedGames">%1$s 局没有确切日期。</string>
+  <string name="gameCatalogNoDatedGames">这些来源中没有带日期的对局。</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s 局有日期 · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">所选来源中暂无对局。</string>
+  <string name="gameCatalogPlayerNotFound">棋谱库中没有与“%1$s”匹配的棋手。</string>
+  <string name="gameCatalogPlayerLoaded">棋手统计已加载</string>
+  <string name="gameCatalogUpdatingPlayer">正在更新棋手统计…</string>
+  <string name="gameCatalogReturnToPositionAfter">返回走完 %1$s 后的局面</string>
+  <string name="gameCatalogSideFilterHelp">当前显示该棋手执%1$s的对局。轮到该棋手时，每行显示其选择的着法；轮到对手时，每行显示引出这些应着的变化。</string>
+  <string name="gameCatalogNoPlayerSelected">尚未选择棋谱库中的棋手。</string>
+  <string name="gameCatalogMasterGames">大师对局</string>
+  <string name="gameCatalogAncientManuals">古谱</string>
+  <string name="gameCatalogOnlineTournaments">网络比赛</string>
+  <string name="gameCatalogTopGames">高水平对局</string>
+  <string name="gameCatalogTopBlitzGames">高水平快棋对局</string>
+  <string name="gameCatalogOtherGames">其他对局</string>
+  <string name="gameCatalogUnder24Moves">少于24步</string>
+  <string name="gameCatalogPlayerUploads">棋手上传</string>
+  <string name="gameCatalogUnassignedGames">未分类对局</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="other">局本周新增对局！</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">正在显示第 %1$s–%2$s 局，共 %3$s 局</string>
+  <string name="gameCatalogPlayerRecordSummary">已记录 %1$s 局 · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="other">%2$s 场赛事</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="other">%2$s · %3$s 局</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">已记录 %1$s 局 · %2$s · %3$s 名棋手</string>
+  <string name="gameCatalogNumberedRound">第 %s 轮</string>
+</resources>

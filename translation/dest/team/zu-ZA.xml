@@ -1,2 +1,76 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="team">Iqembu</string>
+  <string name="teams">Amaqembu</string>
+  <plurals name="nbMembers">
+    <item quantity="one">Ilungu elingu-%s</item>
+    <item quantity="other">Amalungu angu-%s</item>
+  </plurals>
+  <string name="allTeams">Wonke amaqembu</string>
+  <string name="leaderTeams">Amaqembu engiwaholayo</string>
+  <string name="newTeam">Iqembu elisha</string>
+  <string name="myTeams">Amaqembu ami</string>
+  <string name="noTeamFound">Alikho iqembu elitholakele</string>
+  <string name="joinTeam">Joyina iqembu</string>
+  <string name="onlyLeaderLeavesTeam">Sicela wengeze umholi omusha weqembu ngaphambi kokulishiya, noma ulivale.</string>
+  <string name="quitTeam">Shiya iqembu</string>
+  <string name="manuallyReviewAdmissionRequests">Zihlolele izicelo zokujoyina</string>
+  <string name="manuallyReviewAdmissionRequestsHelp">Uma kukhethiwe, abadlali bazodinga ukucela ukujoyina iqembu futhi ungazamukela noma uzenqabe izicelo zabo.</string>
+  <plurals name="teamLeaders">
+    <item quantity="one">Umholi weqembu</item>
+    <item quantity="other">Abaholi beqembu</item>
+  </plurals>
+  <string name="teamRecentMembers">Amalungu amasha</string>
+  <string name="kickSomeone">Khipha umuntu eqenjini</string>
+  <string name="whoToKick">Ubani ofuna ukumkhipha eqenjini?</string>
+  <plurals name="xJoinRequests">
+    <item quantity="one">Isicelo sokujoyina esingu-%s</item>
+    <item quantity="other">Izicelo zokujoyina ezingu-%s</item>
+  </plurals>
+  <string name="willBeReviewed">Isicelo sakho sokujoyina sizohlolwa umholi weqembu.</string>
+  <string name="beingReviewed">Isicelo sakho sokujoyina sisahlolwa umholi weqembu.</string>
+  <string name="requestDeclined">Umholi weqembu usenqabile isicelo sakho sokujoyina.</string>
+  <string name="subToTeamMessages">Bhalisela imiyalezo yeqembu</string>
+  <string name="teamBattle">Umncintiswano wamaqembu</string>
+  <string name="teamBattleOverview">Umncintiswano wamaqembu amaningana lapho umdlali ngamunye ezuzela iqembu lakhe amaphuzu</string>
+  <string name="teamTournament">Umqhudelwano weqembu</string>
+  <string name="teamTournamentOverview">Umqhudelwano we-Arena ongajoyinwa amalungu eqembu lakho kuphela</string>
+  <string name="swissTournamentOverview">Umqhudelwano wohlobo lwaseSwitzerland ongajoyinwa amalungu eqembu lakho kuphela</string>
+  <string name="messageAllMembers">Thumelela wonke amalungu umlayezo</string>
+  <string name="messageAllMembersOverview">Thumela umlayezo oyimfihlo kulungu ngalinye leqembu</string>
+  <string name="messageAllMembersLongDescription">Thumela umlayezo oyimfihlo KUWO WONKE amalungu eqembu.
+Ungasebenzisa lokhu ukumema abadlali ukuba bajoyine umqhudelwano noma umncintiswano wamaqembu.
+Abadlali abangakuthandi ukuthola imiyalezo yakho bangase balishiye iqembu.</string>
+  <string name="teamsIlead">Amaqembu engiwaholayo</string>
+  <string name="youWayWantToLinkOneOfTheseTournaments">Mhlawumbe ungathanda ukufaka isixhumanisi somunye wale miqhudelwano ezayo?</string>
+  <string name="leadersChat">Ingxoxo yabaholi</string>
+  <string name="introduction">Isingeniso</string>
+  <string name="teamIntroductionHelp">Incazelo emfushane ebonakala ezinhlwini zamaqembu. Ungadluli ezinhlamvwini ezingu-200.</string>
+  <string name="teamDescriptionHelp">Incazelo ephelele ebonakala ekhasini leqembu.</string>
+  <string name="closeTeam">Vala iqembu</string>
+  <string name="closeTeamDescription">Kuvala iqembu unomphela.</string>
+  <string name="entryCode">Ikhodi yokujoyina iqembu</string>
+  <string name="entryCodeDescriptionForLeader">Ikhodi okufanele amalungu amasha ayazi ukuze ajoyine leli qembu (akuphoqelekile ukuyibeka).</string>
+  <string name="incorrectEntryCode">Ikhodi yokujoyina ayilungile.</string>
+  <string name="teamAlreadyExists">Leli qembu selikhona.</string>
+  <string name="upcomingTournaments">Imiqhudelwano ezayo</string>
+  <string name="completedTourns">Imiqhudelwano eqediwe</string>
+  <string name="declinedRequests">Izicelo ezinqatshiwe</string>
+  <string name="joinLichessVariantTeam">Joyina iqembu elisemthethweni le-%s ukuze uthole izindaba nemicimbi</string>
+  <string name="thisTeamBattleIsOver">Lo mqhudelwano usuphelile futhi amaqembu awasakwazi ukubuyekezwa.</string>
+  <string name="listTheTeamsThatWillCompete">Bhala uhlu lwamaqembu azoqhudelana kulo mncintiswano.</string>
+  <string name="oneTeamPerLine">Iqembu elilodwa emgqeni ngamunye. Sebenzisa ukuqedela okuzenzakalelayo.</string>
+  <string name="oneTeamPerLineHelp">Ungakopisha lolu hlu komunye umqhudelwano ulunamathisele komunye!
+
+Awukwazi ukususa iqembu uma umdlali walo esewujoyinile umqhudelwano.</string>
+  <string name="numberOfLeadsPerTeam">Inani labadlali abahamba phambili eqenjini ngalinye. Isamba samaphuzu abo sakha amaphuzu eqembu.</string>
+  <string name="numberOfLeadsPerTeamHelp">Akufanele ngempela ushintshe leli nani ngemva kokuba umqhudelwano usuqalile!</string>
+  <string name="innerTeam">Ngaphakathi kweqembu</string>
+  <plurals name="battleOfNbTeams">
+    <item quantity="one">Umncintiswano weqembu elingu-%s</item>
+    <item quantity="other">Umncintiswano wamaqembu angu-%s</item>
+  </plurals>
+  <plurals name="nbLeadersPerTeam">
+    <item quantity="one">Oyedwa ohamba phambili eqenjini ngalinye</item>
+    <item quantity="other">Abahamba phambili abangu-%s eqenjini ngalinye</item>
+  </plurals>
+</resources>

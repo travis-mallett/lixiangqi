@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">قواعد التواصل</string>
   <string name="blogRules">قواعد المدونة</string>
   <string name="fairPlay">اللعب العادل</string>
+  <string name="temporarilyRestrictedFromPlaying">فُرض على حسابك قيد مؤقت يمنعك من اللعب.</string>
 </resources>

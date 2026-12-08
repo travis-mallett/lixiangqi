@@ -83,15 +83,41 @@
   </plurals>
   <string name="puzzleDashboardDescription">Entrena, analiza, mejora</string>
   <plurals name="nbPlayed">
-    <item quantity="one">%s ejercicio</item>
-    <item quantity="other">%s ejercicios</item>
+    <item quantity="other">%s resueltos</item>
   </plurals>
   <plurals name="nbToReplay">
-    <item quantity="one">%s a repetir</item>
-    <item quantity="other">%s a repetir</item>
+    <item quantity="other">%s por repetir</item>
   </plurals>
   <string name="percentSolved">%s correctos</string>
   <string name="noPuzzlesToShow">Aún no hay nada que mostrar aquí. ¡Ve y haz algunos ejercicios!</string>
   <string name="improvementAreasDescription">¡Entrena estas áreas para progresar!</string>
   <string name="strengthDescription">Estas son las áreas en las que eres más fuerte</string>
+  <string name="evaluatingMove">Evaluando la jugada</string>
+  <string name="restart">Reiniciar</string>
+  <string name="analyze">Analizar</string>
+  <string name="hint">Pista</string>
+  <string name="mateExceedsAllowance">La posición sigue ganada, pero requiere demasiadas jugadas</string>
+  <string name="mateAllowanceDetail">La posición sigue ganada, pero requiere demasiadas jugadas: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Esta línea acaba en tablas</string>
+  <string name="lineLost">Esta línea pierde</string>
+  <string name="restartPuzzle">Reiniciar el problema</string>
+  <string name="tryAnotherMove">Prueba otra jugada</string>
+  <string name="advantageLost">Se ha perdido demasiada ventaja</string>
+  <string name="tryAgain">Inténtalo de nuevo</string>
+  <string name="thisIsTheBestMove">Esta es la mejor jugada</string>
+  <string name="continuationAllowed">No es la continuación más eficaz, pero se permite.</string>
+  <string name="forcedMateLost">Se ha perdido el mate forzado</string>
+  <string name="moveAllowanceExceeded">Se ha alcanzado el límite de jugadas</string>
+  <string name="alternativeEvaluationUnavailable">No se ha podido verificar esta jugada. Vuelve a intentarlo o elige otra. No se ha registrado ningún resultado.</string>
+  <string name="solutionBranchesUnavailable">La solución principal está lista. No se han podido cargar algunas variantes. Selecciona «Reintentar» para cargarlas.</string>
+  <string name="findTheBestMoveForRed">Encuentra la mejor jugada para las piezas rojas.</string>
+  <string name="noQualifyingThemes">Ningún tema cumple los requisitos para esta comparación en el periodo seleccionado.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Problema resuelto en %s jugada.</item>
+    <item quantity="other">Problema resuelto en %s jugadas.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Solución de referencia: %s jugada.</item>
+    <item quantity="other">Solución de referencia: %s jugadas.</item>
+  </plurals>
 </resources>

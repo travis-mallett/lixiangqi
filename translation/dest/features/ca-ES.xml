@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Sense publicitat ni seguiment</string>
   <string name="correspondenceWithConditionalPremoves">Escacs per correspondència amb moviments anticipats condicionals</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Escacs estàndard i %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Anàlisis %s profund en el servidor</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partida per dia</item>

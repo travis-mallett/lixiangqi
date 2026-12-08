@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="black">Nero</string>
+  <string name="xiangqiNotation">Notazione dello xiangqi</string>
+  <string name="notationTrainer">Allenamento di notazione</string>
+  <string name="xiangqiNotationTraining">Allenamento alla notazione dello xiangqi</string>
+  <string name="averageScoreFromRedX">Punteggio medio dal punto di vista del Rosso: %s</string>
+  <string name="averageScoreFromBlackX">Punteggio medio dal punto di vista del Nero: %s</string>
+  <string name="averageScoreFromBothX">Punteggio medio da entrambe le prospettive: %s</string>
+  <string name="notationIntroduction">La notazione è il linguaggio usato per registrare, studiare e discutere le partite di xiangqi.</string>
+  <string name="notationStructure">Una mossa in notazione indica il pezzo, la sua colonna o il suo ordine di partenza, la direzione e la destinazione.</string>
+  <string name="moveFromNotationExplanation">Con «Esegui la mossa» viene mostrata una mossa valida: riproducila sulla scacchiera.</string>
+  <string name="writeNotationExplanation">Con «Scrivi la notazione» viene eseguita una mossa valida: inserisci la notazione che la descrive.</string>
+  <string name="youHaveThirtySeconds">Hai 30 secondi per risolvere più esercizi di notazione possibile.</string>
+  <string name="goAsLongAsYouWant">Allenati senza limiti di tempo.</string>
+  <string name="startTraining">Inizia l’allenamento</string>
+  <string name="moveFromNotation">Esegui la mossa</string>
+  <string name="writeNotation">Scrivi la notazione</string>
+  <string name="trainingMode">Modalità di allenamento</string>
+  <string name="notationSystem">Sistema di notazione</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">WXF cinese (炮二平五)</string>
+  <string name="playThisMove">Esegui questa mossa</string>
+  <string name="nameTheMove">Quale mossa è stata giocata?</string>
+  <string name="yourNotation">La tua notazione</string>
+  <string name="checkAnswer">Verifica</string>
+  <string name="boardPerspective">Prospettiva della scacchiera</string>
+  <string name="showBoardCoordinates">Mostra le coordinate della scacchiera</string>
+  <string name="sideToMove">Al tratto</string>
+  <string name="red">Rosso</string>
+  <string name="redSide">Lato Rosso</string>
+  <string name="blackSide">Lato Nero</string>
+  <string name="both">Entrambi</string>
+  <string name="practiceTime">Tempo di allenamento</string>
+  <string name="notationBoard">Scacchiera per l’allenamento alla notazione dello xiangqi</string>
+</resources>

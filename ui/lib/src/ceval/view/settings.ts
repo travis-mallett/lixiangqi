@@ -197,7 +197,7 @@ export function engineSelection({ ceval }: CevalHandler): VNode {
   const external = ceval.engines.external;
 
   return hl('div.setting', [
-    hl('label', { attrs: { for: 'select-engine' } }, 'Engine:'),
+    hl('label', { attrs: { for: 'select-engine' } }, i18n.site.engineSelectorLabel),
     hl(
       'select#select-engine',
       {
@@ -212,10 +212,10 @@ export function engineSelection({ ceval }: CevalHandler): VNode {
     ),
     external &&
       hl('button.button.button-red.button-empty', {
-        attrs: { ...dataIcon(licon.Trash), title: 'Delete external engine' },
+        attrs: { ...dataIcon(licon.Trash), title: i18n.site.deleteExternalEngine },
         hook: bind('click', async e => {
           (e.currentTarget as HTMLElement).blur();
-          if (await confirm('Remove external engine?'))
+          if (await confirm(i18n.site.removeExternalEnginePrompt))
             ceval.engines.deleteExternal(external.id).then(ok => ok && ceval.opts.redraw());
         }),
       }),

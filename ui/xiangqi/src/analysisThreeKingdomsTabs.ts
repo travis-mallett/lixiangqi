@@ -12,6 +12,8 @@ export interface KingdomTab {
   tree: Tree;
 }
 export const kingdomTabsKey = 'threeKingdoms.analysis.tabs.v1';
+const accountTabsKey = () =>
+  document.body.dataset.user ? `${kingdomTabsKey}:${document.body.dataset.user}` : kingdomTabsKey;
 const oldDraftKey = 'threeKingdoms.analysis.v1';
 export const newKingdomTab = (tree: Tree, gameId?: string): KingdomTab => ({
   id: randomId(),
@@ -45,7 +47,7 @@ export function findKingdomGameTab(
 
 export function saveKingdomTabs(tabs: KingdomTab[], activeId: string): void {
   localStorage.setItem(
-    kingdomTabsKey,
+    accountTabsKey(),
     JSON.stringify({
       activeId,
       tabs: tabs.map(({ id, title, kind, gameId, tree }) => ({
@@ -60,7 +62,8 @@ export function saveKingdomTabs(tabs: KingdomTab[], activeId: string): void {
 }
 
 export function loadKingdomTabs(rules: Rules): { tabs: KingdomTab[]; activeId: string } {
-  const saved = localStorage.getItem(kingdomTabsKey);
+  // Older public drafts remain recoverable; private imports are only saved in the account's store.
+  const saved = localStorage.getItem(accountTabsKey()) ?? localStorage.getItem(kingdomTabsKey);
   if (saved) {
     const stored = JSON.parse(saved);
     if (!Array.isArray(stored.tabs) || !stored.tabs.length || stored.tabs.length > MAX_ANALYSIS_TABS)

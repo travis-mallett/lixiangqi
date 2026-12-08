@@ -6,10 +6,6 @@
     <item quantity="one">Ha col.laborat amb lichess.org durant %1$s mes com %2$s</item>
     <item quantity="other">Ha col.laborat amb lichess.org durant %1$s mesos com %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Has practicat %1$s posició en %2$s</item>
-    <item quantity="other">Ha practicat %1$s posicions en %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Ha resolt %s exercici de tàctica</item>
     <item quantity="other">Ha resolt %s exercicis de tàctica</item>

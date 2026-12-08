@@ -19,7 +19,9 @@ final class AppealQueueUi(helpers: Helpers):
         tr(
           th(topicFilter(topic)),
           th,
-          th(Granter(_.Presets).option(a(href := routes.Mod.presets("appeal"))("Presets")))
+          th(
+            Granter(_.Presets).option(a(href := routes.Mod.presets("appeal"))(trans.web.appealPresets.txt()))
+          )
         )
       ),
       tbody(
@@ -31,7 +33,9 @@ final class AppealQueueUi(helpers: Helpers):
               br,
               span(cls := "appeal-topic")(appeal.topic.key),
               mine.option(
-                span(dataIcon := Icon.BubbleSpeech, cls := "participated text")("Participated")
+                span(dataIcon := Icon.BubbleSpeech, cls := "participated text")(
+                  trans.web.appealParticipated.txt()
+                )
               ),
               markedByMe
                 .contains(appeal.user)
@@ -39,7 +43,7 @@ final class AppealQueueUi(helpers: Helpers):
                   span(
                     dataIcon := Icon.CautionTriangle,
                     cls := "marked-by-me text"
-                  )("My mark")
+                  )(trans.web.appealMyMark.txt())
                 )
             ),
             td(appeal.msgs.lastOption.map: msg =>
@@ -50,7 +54,7 @@ final class AppealQueueUi(helpers: Helpers):
                 p(shorten(msg.text, 200))
               )),
             td(
-              a(href := appeal.modShowUrl, cls := "button button-empty")("View"),
+              a(href := appeal.modShowUrl, cls := "button button-empty")(trans.web.appealView.txt()),
               for modId <- inquiries.get(appeal.user)
               yield frag(userIdLink(modId.some), nbsp, "is handling this")
             )

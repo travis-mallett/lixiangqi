@@ -40,7 +40,10 @@ export function render(ctrl: ExplorerCtrl): void {
   );
   if (ctrl.options.configurationEnabled !== false && ctrl.config.mode === 'games') {
     const settings = button('', () => ctrl.toggleConfig(), 'fbt toconf');
-    settings.setAttribute('aria-label', ctrl.configOpen ? 'Close configuration' : 'Open configuration');
+    settings.setAttribute(
+      'aria-label',
+      ctrl.configOpen ? i18n.site.explorerCloseConfiguration : i18n.site.explorerOpenConfiguration,
+    );
     settings.dataset.icon = ctrl.configOpen ? '\ue02a' : '\ue005';
     modes.append(settings);
   }
@@ -49,16 +52,16 @@ export function render(ctrl: ExplorerCtrl): void {
 function titleView(ctrl: ExplorerCtrl): HTMLDivElement {
   const title = element('div', 'explorer-title');
   const entries: [ExplorerDb, string][] = ctrl.options.lockedPlayer
-    ? [['player', 'Player']]
+    ? [['player', i18n.site.player]]
     : ctrl.options.lockedEvent
-      ? [['event', 'Event']]
+      ? [['event', i18n.site.explorerEvent]]
       : [
-          ['masters', 'Masters'],
-          ['all', 'All'],
+          ['masters', i18n.site.explorerMasters],
+          ['all', i18n.site.explorerAll],
           ['dpxq', 'DPXQ'],
           ['gdchess', '01xq'],
           ['xqdao', 'XQDao'],
-          ['player', 'Player'],
+          ['player', i18n.site.player],
         ];
   for (const [db, name] of entries) {
     if (ctrl.config.db === db) {
@@ -71,15 +74,18 @@ function titleView(ctrl: ExplorerCtrl): HTMLDivElement {
           : db === 'event' && ctrl.config.event
             ? ctrl.config.event
             : name;
-      active.append(
-        strong,
-        document.createTextNode(
-          db === 'player' ? playerSuffix(ctrl) : db === 'event' ? ' games' : ' database',
-        ),
-      );
+      const activeLabel =
+        db === 'event'
+          ? i18n.site.explorerEventGames
+          : db !== 'player' || !ctrl.config.player
+            ? i18n.site.explorerNamedDatabase
+            : ctrl.config.color === 'red'
+              ? i18n.site.explorerPlayerAsRed
+              : i18n.site.explorerPlayerAsBlack;
+      active.append(...activeLabel.asArray(strong).filter(Boolean));
       if (db === 'player' && ctrl.config.player && !ctrl.options.lockedPlayer) {
         active.classList.add('player');
-        active.title = 'Switch sides';
+        active.title = i18n.site.explorerSwitchSides;
         active.addEventListener('click', () => ctrl.toggleColor());
       }
       title.append(active);
@@ -90,11 +96,6 @@ function titleView(ctrl: ExplorerCtrl): HTMLDivElement {
   return title;
 }
 
-function playerSuffix(ctrl: ExplorerCtrl): string {
-  if (!ctrl.config.player) return ' database';
-  return ctrl.config.color === 'red' ? ' as Red' : ' as Black';
-}
-
 function dataView(ctrl: ExplorerCtrl): HTMLDivElement {
   const wrapper = element('div', 'data');
   wrapper.append(titleView(ctrl));
@@ -103,16 +104,16 @@ function dataView(ctrl: ExplorerCtrl): HTMLDivElement {
   if (!data?.available) {
     const empty = element('div', 'message');
     const heading = element('strong');
-    heading.textContent = data?.error || 'No game found';
+    heading.textContent = data?.error || i18n.site.explorerNoGameFound;
     const explanation = element('p', 'explanation');
     explanation.textContent =
       ctrl.config.db === 'masters'
-        ? 'The DPXQ master-game export has not been installed.'
+        ? i18n.site.explorerDpxqExportUnavailable
         : ctrl.config.db === 'player' && !ctrl.config.player
-          ? 'Choose a Lixiangqi player in the preferences menu.'
+          ? i18n.site.explorerChoosePlayer
           : ctrl.config.db === 'event' && !ctrl.config.event
-            ? 'No event was selected.'
-            : `No game found in the ${data?.source || ctrl.config.db} database for these filters.`;
+            ? i18n.site.explorerNoEventSelected
+            : i18n.site.explorerNoGamesMatchingFilters(data?.source || ctrl.config.db);
     empty.append(heading, explanation);
     wrapper.append(empty);
     return wrapper;
@@ -120,16 +121,16 @@ function dataView(ctrl: ExplorerCtrl): HTMLDivElement {
   if (!data.moves.length) {
     const empty = element('div', 'message');
     const heading = element('strong');
-    heading.textContent = 'No game found';
+    heading.textContent = i18n.site.explorerNoGameFound;
     const explanation = element('p', 'explanation');
-    explanation.textContent = 'Try including more games from the preferences menu.';
+    explanation.textContent = i18n.site.explorerTryMoreGames;
     empty.append(heading, explanation);
     wrapper.append(empty);
     return wrapper;
   }
   wrapper.append(moveTable(ctrl, data));
-  if (data.topGames.length) wrapper.append(gameTable(ctrl, 'Top games', data.topGames));
-  if (data.recentGames.length) wrapper.append(gameTable(ctrl, 'Recent games', data.recentGames));
+  if (data.topGames.length) wrapper.append(gameTable(ctrl, 'top', data.topGames));
+  if (data.recentGames.length) wrapper.append(gameTable(ctrl, 'recent', data.recentGames));
   return wrapper;
 }
 
@@ -137,7 +138,7 @@ function moveTable(ctrl: ExplorerCtrl, data: ExplorerData): HTMLTableElement {
   const table = element('table', 'moves');
   const head = element('thead');
   const header = element('tr');
-  for (const name of ['Move', 'Games', 'Red / Draw / Black']) {
+  for (const name of [i18n.site.move, i18n.site.games, i18n.site.explorerOutcomeColumns]) {
     const cell = element('th');
     cell.textContent = name;
     header.append(cell);
@@ -154,7 +155,7 @@ function moveTable(ctrl: ExplorerCtrl, data: ExplorerData): HTMLTableElement {
 function moveRow(ctrl: ExplorerCtrl, move: ExplorerMove, total: number): HTMLTableRowElement {
   const row = element('tr');
   row.dataset.uci = move.move;
-  row.title = `Play ${move.notation} (${move.move})`;
+  row.title = i18n.site.explorerPlayMove(move.notation, move.move);
   row.tabIndex = 0;
   row.addEventListener('click', () => ctrl.play(move.move));
   row.addEventListener('keydown', event => {
@@ -188,14 +189,14 @@ function sumRow(data: ExplorerData, total: number): HTMLTableRowElement {
   return row;
 }
 
-function gameTable(ctrl: ExplorerCtrl, title: string, games: ExplorerGame[]): HTMLTableElement {
+function gameTable(ctrl: ExplorerCtrl, list: 'top' | 'recent', games: ExplorerGame[]): HTMLTableElement {
   const table = element('table', 'games');
-  table.dataset.gameList = title === 'Top games' ? 'top' : 'recent';
+  table.dataset.gameList = list;
   const head = element('thead');
   const header = element('tr');
   const cell = element('th', 'title');
   cell.colSpan = 4;
-  cell.textContent = title;
+  cell.textContent = list === 'top' ? i18n.site.topGames : i18n.site.recentGames;
   header.append(cell);
   head.append(header);
   const body = element('tbody');
@@ -203,7 +204,7 @@ function gameTable(ctrl: ExplorerCtrl, title: string, games: ExplorerGame[]): HT
     const row = element('tr');
     row.tabIndex = 0;
     row.dataset.gameId = game.id;
-    row.title = `Open ${game.red.name} – ${game.black.name} in a new analysis tab`;
+    row.title = i18n.site.explorerOpenGameInAnalysis(game.red.name, game.black.name);
     const load = () => ctrl.loadGame(game);
     row.addEventListener('click', load);
     row.addEventListener('keydown', event => {
@@ -248,14 +249,14 @@ function configView(ctrl: ExplorerCtrl): HTMLDivElement {
   if (ctrl.config.db === 'player') {
     const player = element('section', 'name');
     const label = element('label');
-    label.textContent = 'Player';
+    label.textContent = i18n.site.player;
     const line = element('div');
     const input = element('input');
     input.type = 'text';
     input.maxLength = 100;
-    input.placeholder = 'Lixiangqi username';
+    input.placeholder = i18n.site.explorerUsernamePlaceholder;
     input.value = ctrl.config.player;
-    const select = button('Select', () => ctrl.setPlayer(input.value), 'button');
+    const select = button(i18n.site.explorerSelectPlayer, () => ctrl.setPlayer(input.value), 'button');
     input.addEventListener('keydown', event => {
       if (event.key === 'Enter') ctrl.setPlayer(input.value);
     });
@@ -263,28 +264,36 @@ function configView(ctrl: ExplorerCtrl): HTMLDivElement {
     player.append(
       label,
       line,
-      choice('Color', ['red', 'black'], ctrl.config.color, value => ctrl.setColor(value)),
+      choice(
+        i18n.site.explorerColor,
+        [
+          ['red', i18n.site.explorerColorRed],
+          ['black', i18n.site.explorerColorBlack],
+        ],
+        ctrl.config.color,
+        value => ctrl.setColor(value),
+      ),
     );
     wrapper.append(player);
   }
   const dates = element('section', 'date');
   const label = element('label');
-  label.textContent = 'Date';
+  label.textContent = i18n.site.explorerDate;
   dates.append(
     label,
-    monthInput('Since', ctrl.config.since, value => ctrl.setDate('since', value)),
-    monthInput('Until', ctrl.config.until, value => ctrl.setDate('until', value)),
+    monthInput(i18n.site.since, ctrl.config.since, value => ctrl.setDate('since', value)),
+    monthInput(i18n.site.until, ctrl.config.until, value => ctrl.setDate('until', value)),
   );
   wrapper.append(dates);
   const save = element('section', 'save');
-  save.append(button('Use these preferences', () => ctrl.applyConfig(), 'button'));
+  save.append(button(i18n.site.explorerUsePreferences, () => ctrl.applyConfig(), 'button'));
   wrapper.append(save);
   return wrapper;
 }
 
 function choice<T extends string>(
   labelText: string,
-  values: T[],
+  values: [T, string][],
   selected: T,
   update: (value: T) => void,
 ): HTMLElement {
@@ -292,8 +301,8 @@ function choice<T extends string>(
   const label = element('label');
   label.textContent = labelText;
   const choices = element('div', 'choices');
-  for (const value of values) {
-    const item = button(value, () => update(value));
+  for (const [value, label] of values) {
+    const item = button(label, () => update(value));
     item.setAttribute('aria-pressed', String(value === selected));
     choices.append(item);
   }

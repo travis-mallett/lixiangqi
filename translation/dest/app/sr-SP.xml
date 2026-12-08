@@ -1,2 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="lichessMobileApp">Мобилна апликација LiXiangQi</string>
+  <string name="returningToApp">Повратак у апликацију LiXiangQi</string>
+  <string name="ifAppDoesNotOpenAutomatically">Ако се апликација не отвори аутоматски, додирни дугме „%s“.</string>
+  <string name="openTheApp">Отвори апликацију LiXiangQi</string>
+  <string name="viewAllReleases">Погледај %s на GitHub-у</string>
+  <string name="allReleases">сва издања</string>
+  <string name="downloadOnAppleAppStore">Преузми са Apple App Store-а</string>
+  <string name="downloadOnGooglePlay">Преузми са Google Play-а</string>
+  <string name="downloadOnFdroid">Преузми са F-Droid-а</string>
+  <string name="lichessMobileScreen">Екран мобилне апликације LiXiangQi</string>
+</resources>

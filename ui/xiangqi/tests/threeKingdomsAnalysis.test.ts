@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Tree, type Rules } from 'threeKingdoms';
+import {
+  Tree,
+  reconcileNotebook,
+  type Rules,
+  KingdomAnalysisTree,
+  kingdomTreePresentation,
+  type KingdomNode,
+} from 'threeKingdoms';
 
 import { MoveTreeView } from 'lib/treeView';
 
@@ -12,17 +19,36 @@ import {
   newKingdomTab,
   findKingdomGameTab,
 } from '../src/analysisThreeKingdomsTabs';
-import {
-  KingdomAnalysisTree,
-  kingdomTreePresentation,
-  type KingdomNode,
-} from '../src/analysisThreeKingdomsTree';
 import { analysisVariantPicker } from '../src/analysisVariant';
 import { kingdomVariationFixture, quietKingdomLine } from './threeKingdomsVariationFixture';
 
 const rules: Rules = (
   await import(new URL('../../../public/three-kingdoms-engine/main.js', import.meta.url).href)
 ).ThreeKingdoms;
+
+test('private notebook promotes the actual branch without losing titles, glyphs or other variations', () => {
+  const saved = new Tree(rules, rules.initial());
+  const [first, alternate] = saved.current.state.moves;
+  saved.play(first);
+  saved.cursor = 0;
+  saved.play(alternate);
+  saved.current.comment = '[%title Actual line] Private note';
+  saved.current.glyphs = [3];
+  saved.play(saved.current.state.moves[0]);
+  const merged = reconcileNotebook(
+    rules,
+    saved.initial,
+    [{ action: alternate, actor: 'red', at: 0, clocks: [] }],
+    saved,
+  );
+  assert.equal(merged.cursor, 1);
+  assert.equal(merged.current.action, alternate);
+  assert.equal(merged.current.comment, '[%title Actual line] Private note');
+  assert.deepEqual(merged.current.glyphs, [3]);
+  assert.equal(merged.children(0).length, 2);
+  assert.equal(merged.children(1).length, 1);
+  assert.deepEqual(Tree.import(rules, JSON.stringify(merged.export())).nodes[1].glyphs, [3]);
+});
 
 (globalThis as any).i18n = {
   site: {
@@ -328,6 +354,23 @@ test('invalid saved tabs fail without replacing the original data', () => {
   localStorage.setItem(kingdomTabsKey, invalid);
   assert.throws(() => loadKingdomTabs(rules), /Invalid saved/);
   assert.equal(localStorage.getItem(kingdomTabsKey), invalid);
+  localStorage.clear();
+});
+
+test('private game imports remain scoped to the signed-in account', () => {
+  localStorage.clear();
+  document.body.dataset.user = 'owner';
+  const tree = new Tree(rules, rules.initial());
+  tree.current.comment = 'Private thought';
+  const tab = newKingdomTab(tree, 'private-game');
+  saveKingdomTabs([tab], tab.id);
+  document.body.dataset.user = 'other';
+  assert.equal(loadKingdomTabs(rules).tabs[0].tree.current.comment, '');
+  delete document.body.dataset.user;
+  assert.equal(loadKingdomTabs(rules).tabs[0].tree.current.comment, '');
+  document.body.dataset.user = 'owner';
+  assert.equal(loadKingdomTabs(rules).tabs[0].tree.current.comment, 'Private thought');
+  delete document.body.dataset.user;
   localStorage.clear();
 });
 

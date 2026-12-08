@@ -98,7 +98,7 @@ export const registerMultipleSelect = () => {
             '<label>',
             `<input type="checkbox" ${this.selectAllName} /> `,
             this.options.selectAllDelimiter?.[0] || '',
-            this.options.selectAllText,
+            escapeHtml(this.options.selectAllText ?? ''),
             this.options.selectAllDelimiter?.[1] || '',
             '</label>',
             '</li>',
@@ -108,7 +108,7 @@ export const registerMultipleSelect = () => {
       $.each(this.$el.children(), function (i, elm) {
         $ul.append(that.optionToHtml(i, elm!));
       });
-      $ul.append(`<li class="ms-no-results">${this.options.noMatchesFound}</li>`);
+      $ul.append($('<li class="ms-no-results">').text(this.options.noMatchesFound ?? ''));
       this.$drop.append($ul);
       this.$drop.find('ul').css('max-height', this.options.maxHeight + 'px');
       this.$drop.find('.multiple').css('width', this.options.multipleWidth + 'px');
@@ -333,7 +333,7 @@ export const registerMultipleSelect = () => {
       if (sl === 0) {
         $span.addClass('placeholder').html(this.options.placeholder!);
       } else if (this.options.allSelected && sl === this.$selectItems.length + this.$disableItems.length) {
-        $span.removeClass('placeholder').html(this.options.allSelected);
+        $span.removeClass('placeholder').text(this.options.allSelected);
       } else if (this.options.ellipsis && sl > this.options.minimumCountSelected!) {
         $span
           .removeClass('placeholder')
@@ -341,10 +341,8 @@ export const registerMultipleSelect = () => {
       } else if (this.options.countSelected && sl > this.options.minimumCountSelected!) {
         $span
           .removeClass('placeholder')
-          .html(
-            this.options.countSelected
-              .replace('#', String(selects.length))
-              .replace('%', String(this.$selectItems.length + this.$disableItems.length)),
+          .text(
+            this.options.countSelected(selects.length, this.$selectItems.length + this.$disableItems.length),
           );
       } else {
         $span.removeClass('placeholder').text(selects.join(this.options.delimiter));
@@ -573,10 +571,10 @@ export const registerMultipleSelect = () => {
     addTitle: false,
     filterAcceptOnEnter: false,
     hideOptgroupCheckboxes: false,
-    selectAllText: 'Select all',
-    allSelected: 'All selected',
-    countSelected: '# of % selected',
-    noMatchesFound: 'No matches found',
+    selectAllText: i18n.insight.insightSelectAll,
+    allSelected: i18n.insight.insightAllSelected,
+    countSelected: i18n.insight.insightCountsSelected,
+    noMatchesFound: i18n.insight.insightNoMatchesFound,
     styler() {
       return null;
     },

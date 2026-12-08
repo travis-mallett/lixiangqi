@@ -23,36 +23,36 @@
   <string name="moveToPieceByType">Taş isimlerini kullanarak karelere gidin. Örneğin: tekrarlanan a, bir at bulunan her kareye hareket edecektir. Sırayı tersine çevirmek için büyük harf kullanın.</string>
   <string name="moveToRank">Sırayı 1\'den 8\'e taşı.</string>
   <string name="moveToFile">Sırayı a\'dan h\'ye taşı.</string>
-  <string name="announcePieceLocations">Taşların yerlerini bildir. Örnek: beyaz atlar için p büyük A, siyah şah için p küçük ş, tüm beyaz taşlar için p büyük T.</string>
+  <string name="announcePieceLocations">Taşların yerlerini seslendir. Örnek: Kırmızının atları için p ve büyük N, Siyahın şahı için p ve küçük k, tüm kırmızı taşlar için p ve büyük A.</string>
   <string name="announcePiecesOnRankOrFile">Taşları bir sıra veya bir sütun üzerinde duyur. Örnek: s a, s 1.</string>
   <string name="goToBoard">Tahtaya gidin. Varsayılan kare e-4\'tür. Bir kare belirtebilirsiniz: tahta a-1 veya b a-1 sizi a-1 karesine götürecektir.</string>
   <string name="movePiece">Bir taşı oynatmak için, standart cebirsel notasyon kullanın.</string>
   <string name="promotion">Vezirden başka bir şeye terfi etmek için eşittir kullanın. Örneğin a-8-eşittir-n bir ata terfi eder.</string>
   <string name="king">şah</string>
-  <string name="whiteKing">beyaz şah</string>
+  <string name="whiteKing">kırmızı şah</string>
   <string name="blackKing">siyah şah</string>
   <string name="queen">vezir</string>
-  <string name="whiteQueen">beyaz vezir</string>
+  <string name="whiteQueen">kırmızı vezir</string>
   <string name="blackQueen">siyah vezir</string>
   <string name="rook">kale</string>
-  <string name="whiteRook">beyaz kale</string>
+  <string name="whiteRook">kırmızı kale</string>
   <string name="blackRook">siyah kale</string>
   <string name="bishop">fil</string>
-  <string name="whiteBishop">beyaz fil</string>
+  <string name="whiteBishop">kırmızı fil</string>
   <string name="blackBishop">siyah fil</string>
   <string name="knight">at</string>
-  <string name="whiteKnight">beyaz at</string>
+  <string name="whiteKnight">kırmızı at</string>
   <string name="blackKnight">siyah at</string>
   <string name="pawn">piyon</string>
-  <string name="whitePawn">beyaz piyon</string>
+  <string name="whitePawn">kırmızı piyon</string>
   <string name="blackPawn">siyah piyon</string>
   <string name="sanSymbols" comment="Keep this order: king queen rook bishop knight takes">Ş V K F A x</string>
   <string name="sanTakes" comment="x in standard notation">alır</string>
   <string name="sanCheck" comment="+ in standard notation">şah</string>
   <string name="sanCheckmate" comment="# in standard notation">şah mat</string>
   <string name="sanPromotesTo" comment="= in standard notation">terfi eder</string>
-  <string name="sanShortCastling" comment="O-O in standard notation">kısa rok</string>
-  <string name="sanLongCastling" comment="O-O-O in standard notation">uzun rok</string>
+  <string name="sanShortCastling" comment="O-O in standard notation">kısa hamle</string>
+  <string name="sanLongCastling" comment="O-O-O in standard notation">uzun hamle</string>
   <string name="sanDroppedOn" comment="crazyhouse @">bırakıldı</string>
   <string name="invalidMove">Geçersiz hamle</string>
   <string name="premoveCancelled">Ön hamle iptal edildi</string>
@@ -61,4 +61,83 @@
   <string name="copyToClipboard">Panoya kopyala %s</string>
   <string name="copiedToClipboard">%s panoya kopyalandı</string>
   <string name="pgnAndFen">PGN ve FEN</string>
+  <string name="accessibleMoveNotation">Notasyonda taşların simgesi</string>
+  <string name="accessibleSpectating">İzleyici modu</string>
+  <string name="accessibleTourOverview">Genel Bakış</string>
+  <string name="accessibleTourPlayers">Oyuncular</string>
+  <string name="general">general</string>
+  <string name="advisor">danışman</string>
+  <string name="elephant">fil</string>
+  <string name="horse">at</string>
+  <string name="chariot">araba</string>
+  <string name="cannon">top</string>
+  <string name="soldier">asker</string>
+  <string name="concealedPiece">kapalı taş</string>
+  <string name="emptyLocation">boş</string>
+  <string name="pieceLetter">Taşın harfi</string>
+  <string name="pieceName">Taşın adı</string>
+  <string name="redUppercaseLetter">Kırmızı taşların harfi büyük</string>
+  <string name="redUppercaseName">Kırmızı taşların adı büyük harfle</string>
+  <string name="sideLetter">Tarafın harfi</string>
+  <string name="sideName">Tarafın adı</string>
+  <string name="positionBefore">Koordinat taştan önce</string>
+  <string name="positionAfter">Koordinat taştan sonra</string>
+  <string name="plainBoard">Sade tahta düzeni</string>
+  <string name="tableBoard">Sıra ve sütun başlıkları olan tablo</string>
+  <string name="moveFromTo">%1$s konumundan %2$s konumuna</string>
+  <string name="accessiblePageLayout">Sayfa düzeni</string>
+  <string name="accessibleMoveInput">Hamle (örneğin h3h6 veya a10a9)</string>
+  <string name="accessiblePlayMove">Hamleyi oyna</string>
+  <string name="accessibleYouPlaySide">Oynadığınız taraf: %1$s</string>
+  <string name="accessibleMistakeOf">%2$s hatanın %1$s. hatası</string>
+  <string name="accessibleServerAnalysisComplete">Sunucudaki analiz tamamlandı</string>
+  <string name="accessibleBoardSettings">Tahta ayarları</string>
+  <string name="accessiblePieceStyle">Taşların gösterimi</string>
+  <string name="accessiblePiecePrefixStyle">Taş ön eklerinin gösterimi</string>
+  <string name="accessibleShowPosition">Konumu göster</string>
+  <string name="accessibleBoardLayout">Tahta düzeni</string>
+  <string name="accessibleUseArrowKeys">Oyunda gezinmek için ok tuşlarını kullanın.</string>
+  <string name="accessibleCommandInstructions">Bu komutları komut alanına yazın.</string>
+  <string name="accessiblePreviousMove">önceki hamle</string>
+  <string name="accessibleNextMove">sonraki hamle</string>
+  <string name="accessibleTopEngineMove">motorun en iyi hamlesi</string>
+  <string name="accessibleFirstMove">ilk hamle</string>
+  <string name="accessibleLastMove">son hamle</string>
+  <string name="accessibleLocalEvalEnabled">yerel değerlendirme açık</string>
+  <string name="accessibleMateForSide">%2$s için %1$s hamlede mat</string>
+  <string name="accessibleLocalEvalNotAllowed">yerel değerlendirmeye izin verilmiyor</string>
+  <string name="accessibleLocalEvalNotEnabled">yerel değerlendirme açık değil</string>
+  <string name="accessibleAnnounceLastMoveEval">son hamlenin bilgisayar değerlendirmesini seslendir</string>
+  <string name="accessibleAnnounceTopEngineMove">motorun en iyi hamlesini seslendir</string>
+  <string name="accessibleReturnToPreviousMove">önceki hamleye dön</string>
+  <string name="accessibleGoToNextMove">sonraki hamleye git</string>
+  <string name="accessibleSwitchPreviousVariation">önceki varyanta geç</string>
+  <string name="accessibleSwitchNextVariation">sonraki varyanta geç</string>
+  <string name="accessibleTourDetails">Turnuva ayrıntıları</string>
+  <string name="accessibleLoadPlayerList">Oyuncu listesini yükle</string>
+  <string name="accessibleStudyDetails">Çalışma ayrıntıları</string>
+  <string name="accessibleStudyTitleAndOwner">Başlık: %1$s. Hazırlayan: %2$s</string>
+  <string name="accessibleCurrentGroup">Geçerli grup:</string>
+  <string name="accessibleCurrentRound">Geçerli tur:</string>
+  <string name="accessibleCurrentChapter">Geçerli bölüm:</string>
+  <string name="accessibleEditCurrentChapter">Geçerli bölümü düzenle</string>
+  <string name="accessibleAddNewChapter">Yeni bölüm ekle</string>
+  <string name="accessibleRetrospectPlayedMove">%1$s. hamle, %2$s tarafı %3$s oynadı, %4$s</string>
+  <string name="accessibleAnnounceComputerEvaluation">bilgisayar değerlendirmesini seslendir</string>
+  <string name="accessibleEvaluationButton">değerlendirme</string>
+  <string name="accessibleClocksButton">saatler</string>
+  <string name="accessibleRedLower">kırmızı</string>
+  <string name="accessibleBlackLower">siyah</string>
+  <string name="nvuiInvalidPromotionPiece">Geçersiz terfi taşı. Vezir için q, at için n, kale için r, fil için b</string>
+  <string name="nvuiPromotionCancelled">terfi iptal edildi</string>
+  <string name="nvuiInvalidAntichessPromotionPiece">Geçersiz terfi taşı. Vezir için q, at için n, kale için r, fil için b, şah için k</string>
+  <string name="nvuiSquareNotSelectable">%s seçilemez</string>
+  <string name="nvuiSquareSelected">%s seçildi</string>
+  <string name="nvuiAntichessPromotion">Terfi taşı: vezir için q, at için n, kale için r, fil için b, şah için k</string>
+  <string name="nvuiPromotion">Terfi taşı: vezir için q, at için n, kale için r, fil için b</string>
+  <string name="nvuiPromoteQueen">vezire terfi et</string>
+  <string name="nvuiPromoteKnight">ata terfi et</string>
+  <string name="nvuiPromoteRook">kaleye terfi et</string>
+  <string name="nvuiPromoteBishop">file terfi et</string>
+  <string name="nvuiPromoteKing">şaha terfi et</string>
 </resources>

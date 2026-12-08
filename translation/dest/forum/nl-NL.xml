@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="sections">Rubrieken</string>
+  <string name="introduction">Kies een rubriek om onderwerpen te bekijken of een discussie te starten.</string>
+  <string name="newTopic">Nieuw onderwerp</string>
+  <string name="chooseSection">Kies een rubriek voor je onderwerp</string>
+  <string name="viewTopics">Onderwerpen bekijken</string>
+  <string name="latestDiscussion">Nieuwste discussie</string>
+  <string name="noDiscussions">Nog geen discussies</string>
+  <string name="firstTopic">Start de eerste discussie in deze rubriek.</string>
+  <string name="teamBoards">Rubrieken van je team</string>
+  <string name="moderatorBoards">Moderatorborden</string>
+  <string name="privateDiscussions">Privédiscussies</string>
+  <string name="moderatorBoardsDescription">Blogdiscussies en diagnostische rapporten staan apart van de communityrubrieken.</string>
+  <string name="topic">Onderwerp</string>
+  <string name="blogDiscussions">Discussies over de communityblog</string>
+  <string name="blogDiscussionsDescription">Bespreek berichten op de communityblog.</string>
+  <string name="diagnostics">Diagnostiek</string>
+  <string name="diagnosticsDescription">Je diagnostische rapporten</string>
+  <string name="xiangqiDiscussion">Xiangqi-discussie</string>
+  <string name="xiangqiDiscussionDescription">Bespreek xiangqi-strategie, nieuws en evenementen.</string>
+  <string name="gameAnalysis">Partijanalyse</string>
+  <string name="gameAnalysisDescription">Deel partijen en analyseer stellingen met de community.</string>
+  <string name="feedback">Feedback over LiXiangQi</string>
+  <string name="feedbackDescription">Meld problemen en stel verbeteringen voor LiXiangQi voor.</string>
+  <string name="offTopic">Overige onderwerpen</string>
+  <string name="offTopicDescription">Discussies buiten xiangqi.</string>
+  <string name="diagnosticPrivacy">Alleen jij en de LiXiangQi-moderatoren kunnen dit forum zien.</string>
+</resources>

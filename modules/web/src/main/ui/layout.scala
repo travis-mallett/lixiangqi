@@ -86,9 +86,9 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
       a(dataIcon := Icon.Mute, targetBlank, href := s"${routes.Main.faq}#autoplay")
     )
 
-  def botImage = img(
+  def botImage(using Translate) = img(
     src := staticAssetUrl("images/icons/bot.webp"),
-    title := "Robot Xiangqi",
+    title := trans.web.layoutRobotXiangqi.txt(),
     style := "display:inline;width:34px;height:34px;vertical-align:top;margin-right:5px;vertical-align:text-top"
   )
 
@@ -188,9 +188,9 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
       .filter(100 >=)
   } | 80
 
-  val dailyNewsAtom = link(
+  def dailyNewsAtom(using Translate) = link(
     href := routes.Feed.atom,
-    st.title := "Lixiangqi Updates Feed",
+    st.title := trans.web.layoutLixiangqiUpdatesFeed.txt(),
     tpe := "application/atom+xml",
     rel := "alternate"
   )
@@ -258,7 +258,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
             "report-maxScore--high" -> (maxScore > threshold.high),
             "report-maxScore--low" -> (maxScore <= threshold.mid)
           ),
-          title := "Moderation",
+          title := trans.web.layoutModeration.txt(),
           href := routes.Report.list,
           dataCount := maxScore,
           dataIcon := Icon.Agent
@@ -266,7 +266,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
       else if Granter.opt(_.PublicChatView) then
         a(
           cls := "link",
-          title := "Moderation",
+          title := trans.web.layoutModeration.txt(),
           href := routes.Mod.publicChat,
           dataIcon := Icon.Agent
         ).some
@@ -274,7 +274,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
         (Granter.opt(_.Pages) || Granter.opt(_.ManageEvent)).option(
           a(
             cls := "link",
-            title := "Content",
+            title := trans.web.layoutContent.txt(),
             href := Granter.opt(_.Pages).option(routes.Cms.index).orElse(routes.Event.manager().some),
             dataIcon := Icon.InkQuill
           )
@@ -306,11 +306,11 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
             div(cls := "site-icon")(lila.ui.bits.logo),
             div(cls := "site-name")(
               span(cls := "site-name__primary")(siteName),
-              span(cls := "site-name__subtitle")("li象棋")
+              span(cls := "site-name__subtitle")(trans.web.layoutLi.txt())
             )
           ),
           (!isAppealUser).option(topnav),
-          ctx.blind.option(h2("Navigation"))
+          ctx.blind.option(h2(trans.web.layoutNavigation.txt()))
         ),
         div(cls := "site-buttons")(
           warnNoAutoplay,

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="puzzles">Problemas</string>
   <string name="puzzleThemes">Temas de Problemas</string>
@@ -95,4 +95,32 @@ Jogue partidas rápidas e clássicas para aumentar suas chances de ter um proble
   <string name="noPuzzlesToShow">Não há nada para mostrar aqui, jogue alguns problemas primeiro!</string>
   <string name="improvementAreasDescription">Treine estes para otimizar o seu progresso!</string>
   <string name="strengthDescription">Sua perfomance é melhor nesses temas</string>
+  <string name="evaluatingMove">Avaliando o lance</string>
+  <string name="restart">Reiniciar</string>
+  <string name="analyze">Analisar</string>
+  <string name="hint">Dica</string>
+  <string name="mateExceedsAllowance">Ainda está ganho, mas exige lances demais</string>
+  <string name="mateAllowanceDetail">Ainda está ganho, mas exige lances demais: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Esta linha empata</string>
+  <string name="lineLost">Esta linha perde</string>
+  <string name="restartPuzzle">Reiniciar problema</string>
+  <string name="tryAnotherMove">Tente outro lance</string>
+  <string name="advantageLost">Vantagem perdida demais</string>
+  <string name="tryAgain">Tente novamente</string>
+  <string name="thisIsTheBestMove">Este é o melhor lance</string>
+  <string name="continuationAllowed">Não é o lance mais eficiente, mas a continuação é permitida.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Problema resolvido em %s lance.</item>
+    <item quantity="other">Problema resolvido em %s lances.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Solução de referência: %s lance.</item>
+    <item quantity="other">Solução de referência: %s lances.</item>
+  </plurals>
+  <string name="forcedMateLost">Mate forçado perdido</string>
+  <string name="moveAllowanceExceeded">Limite de lances atingido</string>
+  <string name="alternativeEvaluationUnavailable">Não foi possível verificar este lance. Tente novamente ou escolha outro lance. Nenhum resultado foi registrado.</string>
+  <string name="solutionBranchesUnavailable">A solução principal está pronta. Algumas linhas alternativas não puderam ser carregadas. Selecione Tentar novamente para carregá-las.</string>
+  <string name="findTheBestMoveForRed">Encontre o melhor lance para as vermelhas.</string>
+  <string name="noQualifyingThemes">Nenhum tema se qualifica para esta comparação no período selecionado.</string>
 </resources>

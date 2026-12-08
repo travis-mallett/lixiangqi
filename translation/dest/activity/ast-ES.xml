@@ -6,10 +6,6 @@
     <item quantity="one">Collaboró con *lichess.*org mientres %1$s mes como %2$s</item>
     <item quantity="other">Collaboró con *lichess.org mientres %1$s meses como %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Practicó %1$s posición en %2$s</item>
-    <item quantity="other">Practicó %1$s posiciones en %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Resolvió %s exerciciu de táctica</item>
     <item quantity="other">Resolvió %s exercicios de táctica</item>

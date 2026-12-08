@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Omnyama</string>
+  <string name="xiangqiNotation">Ukubhala iminyakazo ye-xiangqi</string>
+  <string name="notationTrainer">Umqeqeshi wokubhala iminyakazo</string>
+  <string name="xiangqiNotationTraining">Ukuzijwayeza ukubhala iminyakazo ye-xiangqi</string>
+  <string name="averageScoreFromRedX">Isilinganiso samaphuzu uma ubuka ngasohlangothini olubomvu: %s</string>
+  <string name="averageScoreFromBlackX">Isilinganiso samaphuzu uma ubuka ngasohlangothini olumnyama: %s</string>
+  <string name="averageScoreFromBothX">Isilinganiso samaphuzu uma ubuka nhlangothi zombili: %s</string>
+  <string name="notationIntroduction">Izimpawu zeminyakazo ziwulimi esilusebenzisela ukubhala, ukufunda nokuxoxa ngemidlalo ye-xiangqi.</string>
+  <string name="notationStructure">Umbhalo womnyakazo usho uhlamvu, ikholomu olusuka kuyo noma ukuhleleka kwalo, ukuthi lubhekephi nokuthi lugcinaphi.</string>
+  <string name="moveFromNotationExplanation">Uma ukhetha ukudlala okubhaliwe, uzobona umnyakazo ovumelekile. Wudlale ebhodini.</string>
+  <string name="writeNotationExplanation">Uma ukhetha ukubhala umnyakazo, kuzodlalwa umnyakazo ovumelekile. Bhala izimpawu eziwuchazayo.</string>
+  <string name="youHaveThirtySeconds">Unemizuzwana engu-30 yokwenza izivivinyo eziningi ngangokunokwenzeka.</string>
+  <string name="goAsLongAsYouWant">Ziqeqeshe ngaphandle komkhawulo wesikhathi.</string>
+  <string name="startTraining">Qala ukuzilolonga</string>
+  <string name="moveFromNotation">Dlala okubhaliwe</string>
+  <string name="writeNotation">Bhala umnyakazo</string>
+  <string name="trainingMode">Indlela yokuqeqesha</string>
+  <string name="notationSystem">Uhlelo lokubhala iminyakazo</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">I-WXF yesiShayina (炮二平五)</string>
+  <string name="playThisMove">Dlala lo mnyakazo</string>
+  <string name="nameTheMove">Yimuphi umnyakazo odlaliwe?</string>
+  <string name="yourNotation">Umbhalo wakho</string>
+  <string name="checkAnswer">Hlola</string>
+  <string name="boardPerspective">Indlela ibhodi elibukwa ngayo</string>
+  <string name="showBoardCoordinates">Bonisa izinkomba zezindawo ebhodini</string>
+  <string name="sideToMove">Uhlangothi oluzodlala</string>
+  <string name="red">Obomvu</string>
+  <string name="redSide">Uhlangothi olubomvu</string>
+  <string name="blackSide">Uhlangothi olumnyama</string>
+  <string name="both">Zombili</string>
+  <string name="practiceTime">Isikhathi sokuzilolonga</string>
+  <string name="notationBoard">Ibhodi lokuzijwayeza ukubhala iminyakazo ye-xiangqi</string>
+</resources>

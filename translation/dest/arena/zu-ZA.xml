@@ -1,2 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="arena">I-Arena</string>
+  <string name="arenaTournaments">Imiqhudelwano ye-Arena</string>
+  <string name="isItRated">Ingabe ubalwa emaphuzwini ezinga?</string>
+  <string name="willBeNotified">Uzokwaziswa lapho umqhudelwano uqala, ngakho ungashiya le thebhu ivuliwe ungenzi lutho.</string>
+  <string name="isRated">Lo mqhudelwano ubalwa emaphuzwini futhi uzothinta amaphuzu ezinga lakho.</string>
+  <string name="isNotRated">Lo mqhudelwano *awubalwa* emaphuzwini futhi *ngeke* uthinte amaphuzu ezinga lakho.</string>
+  <string name="someRated">Eminye imiqhudelwano ibalwa emaphuzwini futhi izothinta amaphuzu ezinga lakho.</string>
+  <string name="howAreScoresCalculated">Amaphuzu abalwa kanjani?</string>
+  <string name="howAreScoresCalculatedAnswer">Ngokuvamile ukunqoba kunika amaphuzu ama-2, ukulingana iphuzu eli-1, kanti ukuhlulwa akuniki phuzu.
+Uma unqoba imidlalo emibili ilandelana, uqala uchungechunge lwamaphuzu aphindwe kabili olumelwa isithonjana selangabi.
+Amaphuzu emidlalo elandelayo azophindeka kabili kuze kube umdlalo ongawunqobi.
+Lokhu kusho ukuthi ukunqoba kuzokunika amaphuzu ama-4, ukulingana ama-2, kanti ukuhlulwa kusalokhu kunganiki phuzu.
+
+Ngokwesibonelo, ukunqoba kabili kulandelwe ukulingana kunika amaphuzu ayisi-6: 2 + 2 + (2 x 1)</string>
+  <string name="berserk">I-Berserk</string>
+  <string name="berserkAnswer">Uma umdlali echofoza inkinobho ye-Berserk ekuqaleni komdlalo, ulahlekelwa uhhafu wesikhathi sewashi lakhe, kodwa uma enqoba uthola iphuzu elilodwa elengeziwe lomqhudelwano.
+
+Ukusebenzisa i-Berserk emidlalweni enesikhathi esengezwa ngemva komnyakazo kuphinde kukhansele lokho kwengezwa (ngaphandle kuka-1+2 oshintsha abe u-1+0).
+
+I-Berserk ayitholakali emidlalweni eqala ngesikhathi esinguziro (0+1, 0+2).
+
+I-Berserk ikunika iphuzu elengeziwe kuphela uma udlala okungenani iminyakazo eyi-7 emdlalweni.</string>
+  <string name="howIsTheWinnerDecided">Unqunywa kanjani onqobile?</string>
+  <string name="howIsTheWinnerDecidedAnswer">Lapho isikhathi somqhudelwano siphela, umdlali onamaphuzu amaningi kunabo bonke umenyezelwa njengonqobile.
+
+Abadlali abalingana ngamaphuzu bahlelwa ngezinga labo le-xiangqi ngesikhathi bengena. Abalingana nangalelo zinga babelana ngendawo. Ngokwesibonelo, uma ababili belingana endaweni yokuqala, olandelayo uba sendaweni yesithathu.</string>
+  <string name="howDoesPairingWork">Ukumatanisa kusebenza kanjani?</string>
+  <string name="howDoesPairingWorkAnswer">Ekuqaleni komqhudelwano abadlali bamataniswa ngokwamaphuzu ezinga labo.
+Uma uqeda umdlalo ubuyela egumbini lokulinda lomqhudelwano, uzomataniswa nembangi entsha eseduze nawe ngezinga emqhudelwaneni. Lokhu kunciphisa ukulinda. Kungenzeka ungabhekani nabo bonke abanye abadlali emqhudelwaneni.
+Dlala ngokushesha ukuze udlale imidlalo eminingi uthole namaphuzu amaningi.</string>
+  <string name="howDoesItEnd">Uphela kanjani?</string>
+  <string name="howDoesItEndAnswer">Umqhudelwano unewashi elibala isikhathi esisele. Uma lifika kuziro, amazinga omqhudelwano ayama ukushintsha bese kumenyezelwa onqobile. Imidlalo esaqhubeka kufanele iqedwe kodwa ayibalwa emqhudelwaneni.</string>
+  <string name="otherRules">Eminye imithetho ebalulekile</string>
+  <string name="thereIsACountdown">Kunesikhathi esinqunyiwe sokwenza umnyakazo wakho wokuqala. Uma unganyakazi ngalesi sikhathi, imbangi yakho izonqoba.</string>
+  <plurals name="drawingWithinNbMoves">
+    <item quantity="one">Uma kulinganwa emnyakazweni wokuqala ongu-%s, akekho umdlali ozothola amaphuzu.</item>
+    <item quantity="other">Uma kulinganwa ingakapheli iminyakazo yokuqala engu-%s, akekho umdlali ozothola amaphuzu.</item>
+  </plurals>
+  <string name="thisIsPrivate">Lona umqhudelwano oyimfihlo</string>
+  <string name="shareUrl">Yabelana ngale URL ukuze abanye bajoyine: %s</string>
+  <string name="drawStreakStandard">Ukulingana okulandelanayo: uma umdlali elingana emidlalweni elandelanayo ye-Arena, ukulingana kokuqala kuphela okunika iphuzu ngaphandle uma umdlalo udlula iminyakazo engu-%s. Ukunqoba kuphela okunqamula uchungechunge lokulingana. Ukuhlulwa noma ukulingana akulunqamuli.</string>
+  <string name="drawStreakVariants">Ubude obuncane bomdlalo odinga ukufinyelela kubo ukuze uthole amaphuzu ngokulingana buyahluka ngohlobo lomdlalo. Ithebula elingezansi libonisa umkhawulo wohlobo ngalunye.</string>
+  <string name="variant">Uhlobo lomdlalo</string>
+  <string name="minimumGameLength">Ubude obuncane bomdlalo</string>
+  <string name="history">Umlando we-Arena</string>
+  <plurals name="viewAllXTeams">
+    <item quantity="one">Buka iqembu</item>
+    <item quantity="other">Buka wonke amaqembu angu-%s</item>
+  </plurals>
+  <string name="newTeamBattle">Umncintiswano omusha wamaqembu</string>
+  <string name="customStartDate">Usuku lokuqala olwenziwe ngokwezifiso</string>
+  <string name="customStartDateHelp">Ngokwesikhathi sendawo yakho. Lokhu kuthatha indawo yesilungiselelo esithi “Isikhathi esisele ngaphambi kokuqala komqhudelwano”</string>
+  <string name="allowBerserk">Vumela i-Berserk</string>
+  <string name="allowBerserkHelp">Vumela abadlali banciphise isikhathi sewashi labo ngesigamu ukuze bathole iphuzu elengeziwe</string>
+  <string name="allowChatHelp">Vumela abadlali baxoxe egumbini lengxoxo</string>
+  <string name="arenaStreaks">Ukunqoba okulandelanayo kwe-Arena</string>
+  <string name="arenaStreaksHelp">Ngemva kokunqoba kabili, ukunqoba okulandelanayo kunika amaphuzu ama-4 esikhundleni sama-2.</string>
+  <string name="noBerserkAllowed">I-Berserk ayivunyelwe</string>
+  <string name="noArenaStreaks">Awekho amabhonasi okunqoba okulandelanayo kwe-Arena</string>
+  <string name="averagePerformance">Isilinganiso sokudlala</string>
+  <string name="averageScore">Isilinganiso samaphuzu</string>
+  <string name="myTournaments">Imiqhudelwano yami</string>
+  <string name="editTournament">Hlela umqhudelwano</string>
+  <string name="editTeamBattle">Hlela umncintiswano wamaqembu</string>
+  <string name="defender">Umvikeli</string>
+  <string name="pickYourTeam">Khetha iqembu lakho</string>
+  <string name="whichTeamWillYouRepresentInThisBattle">Uzomela liphi iqembu kulo mncintiswano?</string>
+  <string name="youMustJoinOneOfTheseTeamsToParticipate">Kufanele ujoyine elinye lala maqembu ukuze ubambe iqhaza!</string>
+  <string name="created">Kudalwe</string>
+  <string name="recentlyPlayed">Kugcine ukudlalwa</string>
+  <string name="bestResults">Imiphumela emihle kakhulu</string>
+  <string name="tournamentStats">Izibalo zomqhudelwano</string>
+  <string name="rankAvgHelp">Isilinganiso sendawo siyiphesenti lendawo oyitholile. Eliphansi lingcono.
+
+Ngokwesibonelo, indawo yesi-3 kubadlali abayi-100 = 3%. Indawo ye-10 kubadlali abayi-1000 = 1%.</string>
+  <string name="rankAverageHelp">Isilinganiso sendawo simelela indawo ovame ukuqeda kuyo uma kuqhathaniswa nengqikithi yabadlali emqhudelwaneni ngamunye.
+Lesi silinganiso sikala indawo yakho emqhudelwaneni, asiwona amaphuzu akho ajwayelekile.
+
+Ngokwesibonelo, isilinganiso esingu-3% sisho ukuthi uvame ukuqeda phakathi kwabaphambili abangu-3% (njengendawo yama-30 kubadlali abayi-1,000).</string>
+  <string name="medians">amanani aphakathi nendawo</string>
+  <string name="allAveragesAreX">Zonke izilinganiso ezikuleli khasi zisebenzisa %s.</string>
+  <string name="total">Ingqikithi</string>
+  <string name="pointsAvg">Isilinganiso samaphuzu</string>
+  <string name="pointsSum">Isamba samaphuzu</string>
+  <string name="rankAvg">Isilinganiso sendawo</string>
+  <string name="tournamentWinners">Abanqobe imiqhudelwano</string>
+  <string name="tournamentShields">Izihlangu zemiqhudelwano</string>
+  <string name="onlyTitled">Abadlali abaneziqu kuphela</string>
+  <string name="onlyTitledHelp">Dinga isiqu esisemthethweni ukuze umdlali ajoyine umqhudelwano</string>
+  <string name="tournamentPairingsAreNowClosed">Ukumataniswa kwabadlali kulo mqhudelwano sekuvaliwe.</string>
+  <string name="berserkRate">Izinga lokusebenzisa i-Berserk</string>
+</resources>

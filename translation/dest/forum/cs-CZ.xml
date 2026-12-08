@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Sekce</string>
+  <string name="introduction">Vyberte sekci a prohlédněte si témata nebo začněte diskusi.</string>
+  <string name="newTopic">Nové téma</string>
+  <string name="chooseSection">Vyberte sekci pro své téma</string>
+  <string name="viewTopics">Zobrazit témata</string>
+  <string name="latestDiscussion">Poslední diskuse</string>
+  <string name="noDiscussions">Zatím tu nejsou žádné diskuse</string>
+  <string name="firstTopic">Založte první téma v této sekci.</string>
+  <string name="teamBoards">Sekce vašeho týmu</string>
+  <string name="moderatorBoards">Sekce moderátorů</string>
+  <string name="privateDiscussions">Soukromé diskuse</string>
+  <string name="moderatorBoardsDescription">Diskuse k blogu a diagnostické zprávy jsou oddělené od komunitních sekcí.</string>
+  <string name="topic">Téma</string>
+  <string name="blogDiscussions">Diskuse o komunitním blogu</string>
+  <string name="blogDiscussionsDescription">Diskutujte o příspěvcích na komunitním blogu.</string>
+  <string name="diagnostics">Diagnostika</string>
+  <string name="diagnosticsDescription">Vaše diagnostické zprávy</string>
+  <string name="xiangqiDiscussion">Diskuse o xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Diskutujte o strategii, novinkách a událostech v xiangqi.</string>
+  <string name="gameAnalysis">Rozbor partií</string>
+  <string name="gameAnalysisDescription">Sdílejte partie a rozebírejte pozice s komunitou.</string>
+  <string name="feedback">Ohlasy k LiXiangQi</string>
+  <string name="feedbackDescription">Nahlašujte problémy a navrhujte vylepšení LiXiangQi.</string>
+  <string name="offTopic">Mimo téma</string>
+  <string name="offTopicDescription">Komunitní diskuse, které se netýkají xiangqi.</string>
+  <string name="diagnosticPrivacy">Tuto sekci vidíte pouze vy a moderátoři LiXiangQi.</string>
+</resources>

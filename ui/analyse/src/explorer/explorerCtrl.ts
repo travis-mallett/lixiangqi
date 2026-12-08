@@ -21,6 +21,7 @@ export default class ExplorerCtrl {
     previous?: ExplorerCtrl,
   ) {
     if (previous) this.allowed(previous.allowed());
+    if (root.opts.inGame) this.allowed(false);
   }
   mount(element: HTMLElement): void {
     this.destroy();

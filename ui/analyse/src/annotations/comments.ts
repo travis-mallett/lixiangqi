@@ -51,10 +51,10 @@ export function currentComments(ctrl: AnalyseCtrl, includingMine: boolean): VNod
       return h('div.study__comment.' + comment.id, [
         canWrite && commentForm
           ? h('a.edit', {
-              attrs: { 'data-icon': licon.Trash, title: 'Delete' },
+              attrs: { 'data-icon': licon.Trash, title: i18n.site.delete },
               hook: bind('click', async () => {
                 if (
-                  (await confirm('Delete ' + authorText(by) + "'s comment?")) &&
+                  (await confirm(i18n.site.studyDeleteAuthorComment(authorText(by)))) &&
                   ctrl.tree.pathExists(path) &&
                   ctrl.tree.nodeAtPath(path) === node
                 ) {

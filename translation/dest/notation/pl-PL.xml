@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Czarne</string>
+  <string name="xiangqiNotation">Zapis xiangqi</string>
+  <string name="notationTrainer">Trening zapisu</string>
+  <string name="xiangqiNotationTraining">Trening zapisu xiangqi</string>
+  <string name="averageScoreFromRedX">Średni wynik z perspektywy czerwonych: %s</string>
+  <string name="averageScoreFromBlackX">Średni wynik z perspektywy czarnych: %s</string>
+  <string name="averageScoreFromBothX">Średni wynik z obu perspektyw: %s</string>
+  <string name="notationIntroduction">Zapis ruchów to język służący do utrwalania, analizowania i omawiania partii xiangqi.</string>
+  <string name="notationStructure">Ruch w zapisie wskazuje bierkę, linię lub kolejność początkową, kierunek oraz pole docelowe.</string>
+  <string name="moveFromNotationExplanation">Odczyt ruchu z zapisu pokazuje prawidłowy ruch; wykonaj go na planszy.</string>
+  <string name="writeNotationExplanation">Zapis ruchu wykonuje prawidłowy ruch; wpisz opisujący go zapis.</string>
+  <string name="youHaveThirtySeconds">Masz 30 sekund, aby rozwiązać jak najwięcej ćwiczeń z zapisu.</string>
+  <string name="goAsLongAsYouWant">Ćwicz bez limitu czasu.</string>
+  <string name="startTraining">Rozpocznij trening</string>
+  <string name="moveFromNotation">Odczyt ruchu z zapisu</string>
+  <string name="writeNotation">Zapisz ruch</string>
+  <string name="trainingMode">Tryb treningu</string>
+  <string name="notationSystem">System zapisu</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Chiński zapis WXF (炮二平五)</string>
+  <string name="playThisMove">Wykonaj ten ruch</string>
+  <string name="nameTheMove">Jaki ruch został wykonany?</string>
+  <string name="yourNotation">Twój zapis</string>
+  <string name="checkAnswer">Sprawdź</string>
+  <string name="boardPerspective">Perspektywa planszy</string>
+  <string name="showBoardCoordinates">Pokaż współrzędne planszy</string>
+  <string name="sideToMove">Strona na ruchu</string>
+  <string name="red">Czerwoni</string>
+  <string name="redSide">Strona czerwona</string>
+  <string name="blackSide">Strona czarna</string>
+  <string name="both">Obie</string>
+  <string name="practiceTime">Czas ćwiczeń</string>
+  <string name="notationBoard">Plansza do treningu zapisu xiangqi</string>
+</resources>

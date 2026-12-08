@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="chessVideos">Sjakkvideoer</string>
   <string name="allVideosAreFree">Alle videoene er fritt tilgjengelige for alle.</string>
@@ -20,4 +20,23 @@
   <string name="videoNotFound">Finner ikke videoen!</string>
   <string name="xByY">%1$s av %2$s</string>
   <string name="allNbVideoTags">Alle %s videomerkelapper</string>
+<string name="seeAll">Vis alle</string>
+  <string name="curatedOrder">Anbefalt rekkefølge</string>
+  <string name="uploadNewest">Opplastingsdato (nyeste først)</string>
+  <string name="uploadOldest">Opplastingsdato (eldste først)</string>
+  <string name="mostViewed">Mest sett på LiXiangQi</string>
+  <string name="titleOrder">Tittel</string>
+  <string name="libraryViewsHelp">Visningstall teller innloggede brukere på LiXiangQi.</string>
+  <string name="browseByLevel">Utforsk videoer etter nivå og tema.</string>
+  <string name="manageTags">Administrer emneknagger</string>
+  <string name="tagDescription">Beskrivelse av emneknagg</string>
+  <string name="editTag">Rediger emneknagg</string>
+  <string name="tagOrderHelp">Ordne seksjonene på videosiden. Dra i håndtakene eller bruk pilknappene. Velg en emneknagg for å redigere beskrivelsen og videorekkefølgen.</string>
+  <string name="saveOrder">Lagre rekkefølgen</string>
+  <string name="backToVideos">Tilbake til videoer</string>
+  <string name="reorderVideos">Endre videorekkefølgen</string>
+  <string name="videoOrderHelp">Angi anbefalt rekkefølge i denne emneknaggen. Dra i håndtakene eller bruk pilknappene.</string>
+  <string name="moveUp">Flytt opp</string>
+  <string name="moveDown">Flytt ned</string>
+  <string name="uploadDateHelp">Videoer uten kjent opplastingsdato vises sist.</string>
 </resources>

@@ -164,10 +164,10 @@ final class StudyBits(helpers: Helpers):
       )
     )
 
-  private def unfeatureForm(s: Study.WithChaptersAndLiked) =
+  private def unfeatureForm(s: Study.WithChaptersAndLiked)(using Translate) =
     postForm(cls := "study-unfeature", action := s"${routes.Study.admin(s.study.id)}?unfeature=1"):
       submitButton(
         cls := "button button-red button-empty yes-no-confirm",
         dataIcon := Icon.Trash,
-        title := "Unfeature trash study"
+        title := trans.web.studyUnfeatureTrashStudy.txt()
       )

@@ -3,7 +3,7 @@
   <string name="community">Спільнота</string>
   <string name="byMonth">За місяцем</string>
   <string name="byTopic">За темою</string>
-  <string name="byLichess">Від Lichess</string>
+  <string name="byLichess">Від LiXiangQi</string>
   <string name="myFriends">Мої друзі</string>
   <string name="myLikes">Сподобалися мені</string>
   <string name="myBlog">Мій блог</string>
@@ -15,7 +15,7 @@
     <item quantity="other">%s публікацій у блозі</item>
   </plurals>
   <string name="continueReadingPost">Продовжити читання цієї історії</string>
-  <string name="lichessBlogPostsFromXYear">Дописи блогу Lichess за %s</string>
+  <string name="lichessBlogPostsFromXYear">Дописи блогу LiXiangQi за %s</string>
   <string name="previousBlogPosts">Попередні дописи блогу</string>
   <string name="xBlog">Блог %s</string>
   <string name="newPost">Новий допис</string>
@@ -60,12 +60,32 @@
   <string name="imageAlt">Текстовий опис зображення</string>
   <string name="imageCredit">Права на зображення</string>
   <string name="deleteBlog">Остаточно видалити цей допис</string>
-  <string name="safeToUseImages">Можна безпечно використовувати зображення з наступних сайтів: </string>
+  <string name="safeToUseImages">Можна безпечно використовувати зображення з наступних сайтів:</string>
   <string name="selectPostTopics">Виберіть тему вашого допису</string>
-  <string name="useImagesYouMadeYourself">Також, ви можете використовувати зображення, які ви зробили власноруч, знімок з екрана Lichess. Все що немає авторських прав.</string>
+  <string name="useImagesYouMadeYourself">Також, ви можете використовувати зображення, які ви зробили власноруч, знімок з екрана LiXiangQi. Все що немає авторських прав.</string>
   <string name="safeAndRespectfulContent">Будь ласка, публікуйте тільки безпечний і шанобливий контент. Не копіюйте чужий контент.</string>
   <string name="inappropriateContentAccountClosed">Невідповідності в дописі можуть спричинити блокування профілю.</string>
   <string name="blogTips">Наші прості поради для написання хороших дописів</string>
   <string name="discussThisBlogPostInTheForum">Обговорити цей допис блогу на форумі</string>
   <string name="youBlockedByBlogAuthor">Ви заблоковані автором блогу.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Офіційний допис LiXiangQi</string>
+  <string name="publishAsOfficial">Опублікувати як офіційний допис LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Опубліковані дописи з’являються в блозі LiXiangQi. Авторство зберігається, а інші користувачі з правом офіційної публікації не можуть редагувати допис.</string>
+  <string name="officialPostPermissionRequired">Модератори блогів можуть робити дописи спільноти офіційними. Щоб змінити вже наданий офіційний статус або опублікувати офіційну чернетку, автор мусить мати дозвіл на офіційну публікацію.</string>
+  <string name="articleLanguage">Мова статті</string>
+  <string name="translations">Переклади</string>
+  <string name="originalArticle">Оригінал статті</string>
+  <string name="translationUnavailable">Ця стаття недоступна вибраною мовою. Виберіть один із доступних варіантів нижче.</string>
+  <string name="translationNeedsReview">Оригінал змінився. Переклад чекає на перевірку.</string>
+  <string name="translatedBy">Переклад: %s</string>
+  <string name="reviewedBy">Перевірка: %s</string>
+  <string name="translator">Перекладач</string>
+  <string name="translationPublished">Переклад уперше опубліковано</string>
+  <string name="translationUpdated">Переклад оновлено</string>
+  <string name="translationReviewed">Я звірив цю версію з поточним оригіналом і перевірив мову, технічну точність та відображення статті.</string>
+  <string name="publishTranslation">Опублікувати переклад</string>
+  <string name="unpublishTranslation">Зняти переклад із публікації</string>
+  <string name="translationConflict">Статтю або переклад змінено. Оновіть редактор перед збереженням.</string>
+  <string name="translationReviewRequired">Перевірте цю версію перед публікацією.</string>
 </resources>

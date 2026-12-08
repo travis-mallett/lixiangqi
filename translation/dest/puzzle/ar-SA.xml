@@ -16,7 +16,7 @@
   <string name="upVote">أعجبني اللغز</string>
   <string name="downVote">لم يعجبني اللغز</string>
   <string name="yourPuzzleRatingWillNotChange">تقييم الألغاز الخاص بك لن يتغير. لاحظ أن الألغاز ليست مسابقة. التقييم يساعد على اختيار أفضل الألغاز لمهاراتك الحالية.</string>
-  <string name="findTheBestMoveForWhite">جد أفضل نقلة للأبيض.</string>
+  <string name="findTheBestMoveForWhite">جد أفضل نقلة للأحمر.</string>
   <string name="findTheBestMoveForBlack">جد أفضل نقلة للأسود.</string>
   <string name="toGetPersonalizedPuzzles">للحصول على ألغاز خصيصة لك:</string>
   <string name="puzzleId">لغز %s</string>
@@ -87,15 +87,15 @@
   <string name="fromMyGames">من مبارياتي</string>
   <string name="lookupOfPlayer">ابحث عن ألغاز في مباريات لاعبين آخريين</string>
   <string name="searchPuzzles">ابحث عن ألغاز</string>
-  <string name="fromMyGamesNone">ليس لديك أي ألغز في قاعدة البيانات، لكن Lichess تحبك جداً.
+  <string name="fromMyGamesNone">ليس لديك أي ألغز في قاعدة البيانات، لكن LiXiangQi تحبك جداً.
 إلعب مبارايات سريعة أو مبارايات كلاسيكية لزيادة فرصك في الحصول على ألغازك الخاصة!</string>
   <plurals name="puzzlesFoundInUserGames">
-    <item quantity="zero">يوجد %1$s لُغز في مباريات اللاعب %2$s</item>
-    <item quantity="one">يوجد لُغز واحد في مباريات اللاعب %2$s</item>
-    <item quantity="two">يوجد %1$s لُغز في مباريات اللاعب %2$s</item>
-    <item quantity="few">يوجد %1$s لُغز في مباريات اللاعب %2$s</item>
-    <item quantity="many">يوجد %1$s لُغز في مباريات اللاعب %2$s</item>
-    <item quantity="other">يوجد %1$s لُغز في مباريات اللاعب %2$s</item>
+    <item quantity="zero">لم يُعثر على ألغاز في مباريات %2$s</item>
+    <item quantity="one">عُثر على لغز واحد في مباريات %2$s</item>
+    <item quantity="two">عُثر على لغزين في مباريات %2$s</item>
+    <item quantity="few">عُثر على %1$s ألغاز في مباريات %2$s</item>
+    <item quantity="many">عُثر على %1$s لغزًا في مباريات %2$s</item>
+    <item quantity="other">عُثر على %1$s لغز في مباريات %2$s</item>
   </plurals>
   <string name="puzzleDashboardDescription">تـدرب، حـلل، تـطور</string>
   <plurals name="nbPlayed">
@@ -118,4 +118,40 @@
   <string name="noPuzzlesToShow">لا شيء لإظهاره، اذهب والعب بعض الألغاز!</string>
   <string name="improvementAreasDescription">تدرب بهذه لتحسين تقدمك!</string>
   <string name="strengthDescription">أنت تقوم بهذه المهارة بأفضل شكل</string>
+  <string name="evaluatingMove">جارٍ تقييم النقلة</string>
+  <string name="restart">البدء من جديد</string>
+  <string name="analyze">تحليل</string>
+  <string name="hint">تلميح</string>
+  <string name="mateExceedsAllowance">لا تزال في وضع فائز، لكنك تحتاج إلى نقلات أكثر من المسموح</string>
+  <string name="mateAllowanceDetail">لا تزال في وضع فائز، لكنك تحتاج إلى نقلات أكثر من المسموح: M%1$s → M%2$s</string>
+  <string name="lineDrawn">يؤدي هذا التفرّع إلى التعادل</string>
+  <string name="lineLost">يؤدي هذا التفرّع إلى الخسارة</string>
+  <string name="restartPuzzle">بدء اللغز من جديد</string>
+  <string name="tryAnotherMove">جرّب نقلة أخرى</string>
+  <string name="advantageLost">فقدت قدرًا كبيرًا من أفضليتك</string>
+  <string name="tryAgain">حاول مجددًا</string>
+  <string name="thisIsTheBestMove">هذه أفضل نقلة</string>
+  <string name="continuationAllowed">ليست النقلة الأكثر كفاءة، لكن يمكنك المتابعة.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="zero">حُلّ اللغز في %s نقلة.</item>
+    <item quantity="one">حُلّ اللغز في نقلة واحدة (%s).</item>
+    <item quantity="two">حُلّ اللغز في نقلتين (%s).</item>
+    <item quantity="few">حُلّ اللغز في %s نقلات.</item>
+    <item quantity="many">حُلّ اللغز في %s نقلة.</item>
+    <item quantity="other">حُلّ اللغز في %s نقلة.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="zero">الحلّ المرجعي: %s نقلة.</item>
+    <item quantity="one">الحلّ المرجعي: نقلة واحدة (%s).</item>
+    <item quantity="two">الحلّ المرجعي: نقلتان (%s).</item>
+    <item quantity="few">الحلّ المرجعي: %s نقلات.</item>
+    <item quantity="many">الحلّ المرجعي: %s نقلة.</item>
+    <item quantity="other">الحلّ المرجعي: %s نقلة.</item>
+  </plurals>
+  <string name="forcedMateLost">ضاعت فرصة المات الإجباري</string>
+  <string name="moveAllowanceExceeded">بلغت الحدّ المسموح به للنقلات</string>
+  <string name="alternativeEvaluationUnavailable">تعذّر التحقّق من هذه النقلة. أعد المحاولة أو اختر نقلة أخرى. لم تُسجّل أي نتيجة.</string>
+  <string name="solutionBranchesUnavailable">الحلّ الرئيسي جاهز. تعذّر تحميل بعض التفرّعات البديلة. اختر «إعادة المحاولة» لتحميلها.</string>
+  <string name="findTheBestMoveForRed">جد أفضل نقلة للأحمر.</string>
+  <string name="noQualifyingThemes">لا توجد مواضيع تستوفي شروط هذه المقارنة خلال الفترة المحدّدة.</string>
 </resources>

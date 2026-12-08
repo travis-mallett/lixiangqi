@@ -60,7 +60,7 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
               a(href := routes.Tournament.help)(trans.site.tournamentFAQ()),
               br,
               a(href := routes.Cms.lonePage(lila.core.id.CmsPageKey("leagues-and-battles")))(
-                "Leagues & Streamer Battles"
+                trans.web.tournamentLeaguesStreamerBattles.txt()
               )
             ),
             h2(trans.site.tournaments()),
@@ -118,7 +118,7 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
         )
 
   def history(freq: Freq, pager: Paginator[Tournament])(using Context) =
-    Page("Tournament history")
+    Page(trans.web.tournamentTournamentHistory.txt())
       .js(infiniteScrollEsmInit)
       .css("tournament.history"):
         main(cls := "page-menu arena-history")(
@@ -142,7 +142,7 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
         )
 
   def calendar(json: play.api.libs.json.JsObject)(using Context) =
-    Page("Tournament calendar")
+    Page(trans.web.tournamentTournamentCalendar.txt())
       .js(PageModule("tournament.calendar", Json.obj("data" -> json)))
       .css("tournament.calendar"):
         main(cls := "box")(
@@ -229,7 +229,7 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
     private val section = st.section(cls := "tournament-leaderboards__item")
 
     def apply(winners: AllWinners)(using Context) =
-      Page("Tournament leaderboard")
+      Page(trans.web.tournamentTournamentLeaderboard.txt())
         .css("tournament.leaderboard")
         .flag(_.fullScreen):
           main(cls := "page-menu")(
@@ -238,7 +238,9 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
               h1(cls := "box__top")(trans.arena.tournamentWinners()),
               div(cls := "tournament-leaderboards")(
                 section(
-                  h2(cls := "text", dataIcon := Icon.Trophy)("Recent Xiangqi tournament winners"),
+                  h2(cls := "text", dataIcon := Icon.Trophy)(
+                    trans.web.tournamentRecentXiangqiTournamentWinners.txt()
+                  ),
                   ul(
                     winners.recent
                       .take(30)
@@ -260,7 +262,7 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
     private val section = st.section(cls := "tournament-shields__item")
 
     def apply(history: TournamentShield.History)(using Context) =
-      Page("Tournament shields")
+      Page(trans.web.tournamentTournamentShields.txt())
         .css("tournament.leaderboard")
         .flag(_.fullScreen):
           main(cls := "page-menu")(
@@ -289,7 +291,7 @@ final class TournamentList(helpers: Helpers, ui: TournamentUi)(
           )
 
     def byCateg(categ: TournamentShield.Category, awards: List[TournamentShield.Award])(using Context) =
-      Page("Tournament shields")
+      Page(trans.web.tournamentTournamentShields.txt())
         .css("tournament.leaderboard", "slist"):
           main(cls := "page-menu page-small tournament-categ-shields")(
             shieldMenu,

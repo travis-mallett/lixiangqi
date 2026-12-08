@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Sekcje</string>
+  <string name="introduction">Wybierz sekcję, aby przeglądać wątki lub rozpocząć dyskusję.</string>
+  <string name="newTopic">Nowy wątek</string>
+  <string name="chooseSection">Wybierz sekcję dla swojego wątku</string>
+  <string name="viewTopics">Zobacz wątki</string>
+  <string name="latestDiscussion">Najnowsze dyskusje</string>
+  <string name="noDiscussions">Brak dyskusji</string>
+  <string name="firstTopic">Rozpocznij pierwszy wątek w tej sekcji.</string>
+  <string name="teamBoards">Sekcje twoich drużyn</string>
+  <string name="moderatorBoards">Sekcje moderatorów</string>
+  <string name="privateDiscussions">Prywatne dyskusje</string>
+  <string name="moderatorBoardsDescription">Dyskusje blogowe i raporty diagnostyczne są oddzielone od sekcji społecznościowych.</string>
+  <string name="topic">Wątek</string>
+  <string name="blogDiscussions">Dyskusje o blogach społeczności</string>
+  <string name="blogDiscussionsDescription">Rozmawiaj o wpisach na blogu społeczności.</string>
+  <string name="diagnostics">Diagnostyka</string>
+  <string name="diagnosticsDescription">Twoje raporty diagnostyczne</string>
+  <string name="xiangqiDiscussion">Dyskusje o xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Rozmawiaj o strategii, wiadomościach i wydarzeniach związanych z xiangqi.</string>
+  <string name="gameAnalysis">Analiza partii</string>
+  <string name="gameAnalysisDescription">Udostępniaj partie i analizuj pozycje ze społecznością.</string>
+  <string name="feedback">Opinie o LiXiangQi</string>
+  <string name="feedbackDescription">Zgłaszaj problemy i proponuj ulepszenia LiXiangQi.</string>
+  <string name="offTopic">Poza tematem</string>
+  <string name="offTopicDescription">Dyskusje społecznościowe niezwiązane z xiangqi.</string>
+  <string name="diagnosticPrivacy">Tylko ty i moderatorzy LiXiangQi widzicie tę sekcję forum.</string>
+</resources>

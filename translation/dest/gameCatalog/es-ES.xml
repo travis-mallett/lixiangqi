@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">No se puede calcular la clasificación con las fuentes seleccionadas.</string>
+  <string name="gameCatalogRedWins">Gana el rojo</string>
+  <string name="gameCatalogDraws">Tablas</string>
+  <string name="gameCatalogBlackWins">Gana el negro</string>
+  <string name="gameCatalogNoOpenings">No hay clasificaciones de aperturas disponibles.</string>
+  <string name="gameCatalogNoVenues">No hay información sobre las sedes.</string>
+  <string name="gameCatalogUnspecifiedRound">Ronda sin especificar</string>
+  <string name="gameCatalogUnrecordedDate">Fecha no registrada</string>
+  <string name="gameCatalogRoundSummary">%1$s rondas registradas · %2$s partidas</string>
+  <string name="gameCatalogNoMatchingRounds">No hay etiquetas de ronda ni partidas que coincidan con las fuentes seleccionadas.</string>
+  <string name="gameCatalogOutcome">Resultado</string>
+  <string name="gameCatalogGameColumn">Partida</string>
+  <string name="gameCatalogAnalysisLink">Análisis ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Abrir %1$s contra %2$s en el análisis</string>
+  <string name="gameCatalogUnavailable">La base de datos de partidas no está disponible.</string>
+  <string name="gameCatalogEventNotFound">No hay ningún evento en la base de datos que coincida con «%1$s».</string>
+  <string name="gameCatalogTitleWithName">%1$s — Base de datos de partidas</string>
+  <string name="gameCatalogNoGamesForSources">No hay partidas que coincidan con las fuentes seleccionadas.</string>
+  <string name="gameCatalogEventLoaded">Estadísticas del evento cargadas</string>
+  <string name="gameCatalogUpdatingEvent">Actualizando las estadísticas del evento…</string>
+  <string name="gameCatalogNoEventSelected">No se ha seleccionado ningún evento de la base de datos.</string>
+  <string name="gameCatalogUndatedMatches">%1$s partidas coincidentes no tienen una fecha exacta.</string>
+  <string name="gameCatalogNoDatedMatches">Ninguna partida con fecha coincide con los filtros actuales.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s partidas</string>
+  <string name="gameCatalogUndatedSuffix">%1$s sin fecha exacta</string>
+  <string name="gameCatalogDatedSummary">%1$s partidas con fecha · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s partidas con fecha coincidentes, del %2$s al %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Abrir la página del jugador %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Abrir la página del jugador %1$s en la base de datos</string>
+  <string name="gameCatalogOpenEventStats">Abrir las estadísticas de %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Ninguna partida coincide con estos filtros.</string>
+  <string name="gameCatalogSelectSource">Selecciona al menos una fuente.</string>
+  <string name="gameCatalogFirstPage">Página 1</string>
+  <string name="gameCatalogLoading">Cargando partidas…</string>
+  <string name="gameCatalogNotAvailableYet">La base de datos de partidas aún no está disponible.</string>
+  <string name="gameCatalogPageOf">Página %1$s de %2$s</string>
+  <string name="gameCatalogNoOpponents">No hay nombres de rivales disponibles.</string>
+  <string name="gameCatalogUndatedGames">%1$s partidas no tienen una fecha exacta.</string>
+  <string name="gameCatalogNoDatedGames">No hay partidas con fecha para estas fuentes.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s partidas con fecha · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">No hay partidas disponibles para las fuentes seleccionadas.</string>
+  <string name="gameCatalogPlayerNotFound">No hay ningún jugador en la base de datos que coincida con «%1$s».</string>
+  <string name="gameCatalogPlayerLoaded">Estadísticas del jugador cargadas</string>
+  <string name="gameCatalogUpdatingPlayer">Actualizando las estadísticas del jugador…</string>
+  <string name="gameCatalogReturnToPositionAfter">Volver a la posición después de %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Se muestran las partidas en las que este jugador jugó con %1$s. En sus turnos, las filas muestran sus opciones; en los turnos del rival, muestran las líneas que llevaron a esas respuestas.</string>
+  <string name="gameCatalogNoPlayerSelected">No se ha seleccionado ningún jugador de la base de datos.</string>
+  <string name="gameCatalogMasterGames">Partidas magistrales</string>
+  <string name="gameCatalogAncientManuals">Manuales antiguos</string>
+  <string name="gameCatalogOnlineTournaments">Torneos en línea</string>
+  <string name="gameCatalogTopGames">Mejores partidas</string>
+  <string name="gameCatalogTopBlitzGames">Mejores partidas relámpago</string>
+  <string name="gameCatalogOtherGames">Otras partidas</string>
+  <string name="gameCatalogUnder24Moves">Menos de 24 jugadas</string>
+  <string name="gameCatalogPlayerUploads">Partidas subidas por jugadores</string>
+  <string name="gameCatalogUnassignedGames">Partidas sin asignar</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">¡nueva partida añadida esta semana!</item>
+    <item quantity="other">¡nuevas partidas añadidas esta semana!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">Mostrando %1$s–%2$s de %3$s partidas</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s partidas registradas · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s evento</item>
+    <item quantity="other">%2$s eventos</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s partida</item>
+    <item quantity="other">%2$s · %3$s partidas</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s partidas registradas · %2$s · %3$s jugadores</string>
+  <string name="gameCatalogNumberedRound">Ronda %s</string>
+</resources>

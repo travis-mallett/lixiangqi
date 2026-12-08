@@ -61,19 +61,20 @@ final class TeamSecurity(memberRepo: TeamMemberRepo, userApi: lila.core.user.Use
       single:
         "name" -> lila.common.Form.username.historicalField
           .verifying(
-            s"No more than ${Team.maxLeaders} leaders, please",
-            _ => t.leaders.sizeIs < Team.maxLeaders.value
+            lila.common.Form.localizedError[UserStr]("validation:tooManyTeamLeaders", Team.maxLeaders.value)(
+              _ => t.leaders.sizeIs < Team.maxLeaders.value
+            )
           )
           .verifying(
-            "You can't make Lixiangqi a leader",
+            "validation:youCanTMakeLixiangqiALeader",
             n => Granter(_.ManageTeam) || n.isnt(UserId.lichess)
           )
           .verifying(
-            "This user is already a team leader",
+            "validation:thisUserIsAlreadyATeamLeader",
             n => !t.leaders.exists(_.is(n))
           )
           .verifying(
-            "This user is not part of the team",
+            "validation:thisUserIsNotPartOfTheTeam",
             n => memberRepo.exists(t.id, n).await(1.second, "team member exists")
           )
 
@@ -89,35 +90,37 @@ final class TeamSecurity(memberRepo: TeamMemberRepo, userApi: lila.core.user.Use
     def permissions(t: Team.WithLeaders)(using me: Me): Form[List[LeaderData]] = Form(
       single("leaders" -> list(permissionsForm))
         .verifying(
-          "You can't make Lixiangqi a leader",
+          "validation:youCanTMakeLixiangqiALeader",
           Granter(_.ManageTeam) ||
             !_.exists(_.name.is(UserId.lichess)) ||
             t.leaders.exists(_.is(UserId.lichess))
         )
         .verifying(
-          "There must be at least one leader able to manage permissions",
+          "validation:thereMustBeAtLeastOneLeaderAbleToManagePermissions",
           _.exists(_.perms(Permission.Admin))
         )
         .verifying(
-          "Illegal adding/removing leaders through permissions form",
+          "validation:illegalAddingRemovingLeadersThroughPermissionsForm",
           _.map(_.name.id).toSet == t.leaders.map(_.user).toSet
         )
         .verifying(
-          s"No more than ${Team.maxLeaders} leaders, please",
-          _.sizeIs <= Team.maxLeaders.value
+          lila.common.Form
+            .localizedError[List[LeaderData]]("validation:tooManyTeamLeaders", Team.maxLeaders.value)(
+              _.sizeIs <= Team.maxLeaders.value
+            )
         )
         .verifying(
-          "Duplicated leader name",
+          "validation:duplicatedLeaderName",
           d => d.map(_.name).distinct.sizeIs == d.size
         )
         .verifying(
-          "You cannot evict the team creator",
+          "validation:youCannotEvictTheTeamCreator",
           d =>
             Granter(_.ManageTeam) || !t.hasAdminCreator || d.exists: l =>
               l.name.is(t.createdBy) && l.perms(Permission.Admin)
         )
         .verifying(
-          "Kid accounts cannot manage leader permissions",
+          "validation:kidAccountsCannotManageLeaderPermissions",
           d =>
             userApi
               .filterKid(d.filter(_.perms(Permission.Admin)).map(_.name))
@@ -125,7 +128,7 @@ final class TeamSecurity(memberRepo: TeamMemberRepo, userApi: lila.core.user.Use
               .isEmpty
         )
         .verifying(
-          "There can only be 3 admins",
+          "validation:thereCanOnlyBe3Admins",
           _.count(_.perms(Permission.Admin)) <= 3
         )
     ).fill(t.leaders.map(m => LeaderData(m.user.into(UserStr), m.perms)))

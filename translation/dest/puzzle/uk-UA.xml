@@ -106,4 +106,36 @@
   <string name="noPuzzlesToShow">Немає що показати, спочатку вирішіть кілька задач!</string>
   <string name="improvementAreasDescription">Тренуйтеся, щоб покращити ваш прогрес!</string>
   <string name="strengthDescription">Ви показуєте найкращий результат в наступних темах</string>
+  <string name="evaluatingMove">Оцінюємо хід</string>
+  <string name="restart">Почати знову</string>
+  <string name="analyze">Аналізувати</string>
+  <string name="hint">Підказка</string>
+  <string name="mateExceedsAllowance">Перемога ще можлива, але потрібно забагато ходів</string>
+  <string name="mateAllowanceDetail">Перемога ще можлива, але ходів забагато: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Цей варіант веде до нічиєї</string>
+  <string name="lineLost">Цей варіант веде до поразки</string>
+  <string name="restartPuzzle">Почати задачу знову</string>
+  <string name="tryAnotherMove">Спробуйте інший хід</string>
+  <string name="advantageLost">Втрачено забагато переваги</string>
+  <string name="tryAgain">Спробувати ще раз</string>
+  <string name="thisIsTheBestMove">Це найкращий хід</string>
+  <string name="continuationAllowed">Хід не найефективніший, але розв’язання можна продовжити.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Задачу розв’язано за %s хід.</item>
+    <item quantity="few">Задачу розв’язано за %s ходи.</item>
+    <item quantity="many">Задачу розв’язано за %s ходів.</item>
+    <item quantity="other">Задачу розв’язано за %s ходу.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Ходів у зразковому розв’язку: %s.</item>
+    <item quantity="few">Ходів у зразковому розв’язку: %s.</item>
+    <item quantity="many">Ходів у зразковому розв’язку: %s.</item>
+    <item quantity="other">Ходів у зразковому розв’язку: %s.</item>
+  </plurals>
+  <string name="forcedMateLost">Втрачено вимушений мат</string>
+  <string name="moveAllowanceExceeded">Досягнуто межі ходів</string>
+  <string name="alternativeEvaluationUnavailable">Не вдалося перевірити цей хід. Повторіть спробу або виберіть інший хід. Результат не записано.</string>
+  <string name="solutionBranchesUnavailable">Основний розв’язок готовий, але деякі варіанти не завантажилися. Натисніть «Повторити», щоб їх завантажити.</string>
+  <string name="findTheBestMoveForRed">Знайдіть найкращий хід за червоних.</string>
+  <string name="noQualifyingThemes">За вибраний період немає тем для цього порівняння.</string>
 </resources>

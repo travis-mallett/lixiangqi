@@ -60,8 +60,8 @@ export function renderNvui(ctx: RoundNvuiContext): VNode {
     ),
     hl('h2', i18n.nvui.pieces),
     hl('p', positionText(ctrl.board)),
-    hl('label', [noTrans('Move notation'), renderSetting(moveStyle, ctrl.redraw)]),
-    hl('label', [noTrans('Page layout'), renderSetting(pageStyle, ctrl.redraw)]),
+    hl('label', [i18n.nvui.accessibleMoveNotation, renderSetting(moveStyle, ctrl.redraw)]),
+    hl('label', [i18n.nvui.accessiblePageLayout, renderSetting(pageStyle, ctrl.redraw)]),
     notify.render(),
   ]);
 }
@@ -102,7 +102,7 @@ function inputForm(ctx: RoundNvuiContext): VNode {
       }),
     },
     [
-      hl('label', { attrs: { for: 'nvui-move' } }, noTrans('Move (for example h3h6 or a10a9)')),
+      hl('label', { attrs: { for: 'nvui-move' } }, i18n.nvui.accessibleMoveInput),
       hl('input#nvui-move.move.mousetrap', {
         attrs: {
           name: 'move',
@@ -113,7 +113,7 @@ function inputForm(ctx: RoundNvuiContext): VNode {
           pattern: '[a-iA-I](10|[1-9])[a-iA-I](10|[1-9])',
         },
       }),
-      hl('button', { attrs: { type: 'submit' } }, noTrans('Play move')),
+      hl('button', { attrs: { type: 'submit' } }, i18n.nvui.accessiblePlayMove),
     ],
   );
 }
@@ -251,8 +251,8 @@ function gameText(ctrl: RoundController): string {
   return [
     ctrl.data.game.status.name === 'started'
       ? ctrl.isPlaying()
-        ? `You play ${playerSide}`
-        : 'Spectating'
+        ? i18n.nvui.accessibleYouPlaySide(playerSide)
+        : i18n.nvui.accessibleSpectating
       : i18n.site.gameOver,
     ctrl.data.game.ranked ? i18n.site.ranked : i18n.site.casual,
     transGamePerf(ctrl.data.game.perf),
@@ -260,4 +260,3 @@ function gameText(ctrl: RoundController): string {
 }
 
 const transGamePerf = (perf: string): string => (i18n.site[perf as keyof typeof i18n.site] as string) || perf;
-const noTrans = (text: string): string => text;

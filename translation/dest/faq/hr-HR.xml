@@ -37,9 +37,6 @@ Na primjer, procijenjeno trajanje 5+3 računa se kao 5 × 60 + 40 × 3 i iznosi 
   <string name="durationFormula">(inicijalno vrijeme sata) + 40 x (pomak sata)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Koje varijente šaha mogu da igram na Lichess-u?</string>
-  <string name="lichessSupportChessAnd">Lichess podržava standardni šah i %1$s.</string>
-  <string name="eightVariants">Osmerostruka varijanta šaha</string>
   <string name="whatIsACPL">Što je prosječan gubitak centi-pješaka (ACPL)?</string>
   <string name="acplExplanation">Centipawn je mjerna jedinica koja se koristi u šahu kao prikaz prednosti. Centipawn je jednak 1/100 pijuna. Prema tome 100 centipawn-a = 1 pijun. Te vrijednosti ne igraju formalnu ulogu u igri, ali su korisne igračima i ključne su u računalnom šahu za procjenu pozicija.
 

@@ -36,9 +36,6 @@ Par exemple, la durée estimée d\'un jeu 5+3 est de 5 × 60 + 40 × 3 = 420 sec
   <string name="durationFormula">(temps initial de l\'horloge) + 40 × (incrément de l\'horloge)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Quelles variantes puis-je jouer sur Lichess ?</string>
-  <string name="lichessSupportChessAnd">Lichess propose des échecs standards et des %1$s.</string>
-  <string name="eightVariants">8 variantes d\'échecs</string>
   <string name="whatIsACPL">Qu\'est-ce que la perte moyenne de centipion (ACPL) ?</string>
   <string name="acplExplanation">Le centipion est l\'unité de mesure utilisée aux échecs comme représentation de l\'avantage. Un centipion est égal à 1/100ème d\'un pion. Donc 100 centipions = 1 pion. Ces valeurs ne jouent aucun rôle formel dans le jeu mais sont utiles aux joueurs, et essentielles aux échecs informatiques, pour évaluer les positions.
 

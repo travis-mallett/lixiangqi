@@ -24,7 +24,6 @@ import type {
 } from 'lib/tree/types';
 
 import type { ExplorerOpts } from './explorer/interfaces';
-import type { ForecastData } from './forecast/interfaces';
 import type { AnalyseSocketSend } from './socket';
 import type { StudyDataFromServer } from './study/interfaces';
 import type { RelayData } from './study/relay/interfaces';
@@ -53,7 +52,7 @@ export interface AnalyseData {
   moretimeable: boolean;
   analysis?: Analysis;
   userAnalysis: boolean;
-  forecast?: ForecastData;
+  notebook?: { root: TreeNodeLite };
   tree: TreeNodeBase;
   clock?: Clock;
   pref: AnalysePref;
@@ -147,6 +146,7 @@ export interface AnalysisSide {
 }
 
 export interface AnalyseOpts {
+  inGame?: boolean;
   element: HTMLElement;
   data: AnalyseData;
   userId?: string;
@@ -158,7 +158,7 @@ export interface AnalyseOpts {
   relay?: RelayData;
   $side?: Cash;
   $underboard?: Cash;
-  chat: ChatOpts & {
+  chat?: ChatOpts & {
     plugin: ChatPlugin;
     enhance: EnhanceOpts;
     instance?: ChatCtrl;

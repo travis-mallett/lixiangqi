@@ -24,8 +24,8 @@ def games(
           h1(userLink(user, params = "?mod"), " games"),
           div(cls := "box__top__actions")(
             form(method := "get", action := routes.GameMod.index(user.id), cls := "mod-games__filter-form")(
-              form3.input(filterForm("opponents"))(placeholder := "Opponents"),
-              form3.input(filterForm("nbGamesOpt"))(placeholder := "Nb games"),
+              form3.input(filterForm("opponents"))(placeholder := trans.web.modOpponents.txt()),
+              form3.input(filterForm("nbGamesOpt"))(placeholder := trans.web.modNbGames.txt()),
               form3.select(
                 filterForm("arena"),
                 arenas.map: t =>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">بخش‌ها</string>
+  <string name="introduction">برای مرور موضوع‌ها یا آغاز گفتگو، بخشی را انتخاب کنید.</string>
+  <string name="newTopic">موضوع جدید</string>
+  <string name="chooseSection">بخشی برای موضوع خود انتخاب کنید</string>
+  <string name="viewTopics">مشاهدهٔ موضوع‌ها</string>
+  <string name="latestDiscussion">تازه‌ترین گفتگو</string>
+  <string name="noDiscussions">هنوز گفتگویی نیست</string>
+  <string name="firstTopic">اولین موضوع این بخش را ایجاد کنید.</string>
+  <string name="teamBoards">بخش‌های تیم‌های شما</string>
+  <string name="moderatorBoards">انجمن‌های ناظران</string>
+  <string name="privateDiscussions">گفتگوهای خصوصی</string>
+  <string name="moderatorBoardsDescription">گفتگوهای وبلاگ و گزارش‌های عیب‌یابی از بخش‌های عمومی جدا نگه داشته می‌شوند.</string>
+  <string name="topic">موضوع</string>
+  <string name="blogDiscussions">گفتگو دربارهٔ وبلاگ کاربران</string>
+  <string name="blogDiscussionsDescription">دربارهٔ نوشته‌های وبلاگ کاربران گفتگو کنید.</string>
+  <string name="diagnostics">عیب‌یابی</string>
+  <string name="diagnosticsDescription">گزارش‌های عیب‌یابی شما</string>
+  <string name="xiangqiDiscussion">گفتگو دربارهٔ شیانگ‌چی</string>
+  <string name="xiangqiDiscussionDescription">دربارهٔ راهبردها، اخبار و رویدادهای شیانگ‌چی گفتگو کنید.</string>
+  <string name="gameAnalysis">تحلیل بازی</string>
+  <string name="gameAnalysisDescription">بازی‌ها را به اشتراک بگذارید و موقعیت‌ها را با دیگران تحلیل کنید.</string>
+  <string name="feedback">بازخورد دربارهٔ LiXiangQi</string>
+  <string name="feedbackDescription">مشکلات را گزارش دهید و برای بهبود LiXiangQi پیشنهاد بدهید.</string>
+  <string name="offTopic">موضوعات متفرقه</string>
+  <string name="offTopicDescription">گفتگوهای کاربران دربارهٔ موضوعاتی خارج از شیانگ‌چی.</string>
+  <string name="diagnosticPrivacy">فقط شما و ناظران LiXiangQi می‌توانید این انجمن را ببینید.</string>
+</resources>

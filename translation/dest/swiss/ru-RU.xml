@@ -138,4 +138,6 @@ PlayerE 1
   <string name="byes">Автопобеды</string>
   <string name="absences">Отсутствие</string>
   <string name="tieBreak">Тай-брейк</string>
+  <string name="predefinedUsersHelp">Укажите по одному имени пользователя на строку. Вступить смогут только эти игроки.
+Оставьте пустым, чтобы допустить всех игроков, отвечающих условиям.</string>
 </resources>

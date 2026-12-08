@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="broadcasts">Overføringer</string>
   <string name="myBroadcasts">Mine overføringer</string>
@@ -104,4 +104,73 @@
   <string name="knockouts">Utslagsrunder</string>
   <string name="underXAgeTournament" comment="%s is the maximum age set by the organiser for a tournament. e.g.    'U18' will mean it is an tournament for under-18 years.    Please use your language's conventions in sporting activities for how the 'U' should be translated and keep it short.">U%s</string>
   <string name="underXEloTournament" comment="%s is the maximum Elo rating set by the organiser for a tournament.     e.g. 'U2000' will mean it is an tournament for players with Elo under 2000.    Please use your language's conventions in sporting activities for how the 'U' should be translated and keep it short.">U%s</string>
-</resources>
+  <string name="playerSource">Kilde</string>
+  <string name="playerSourceDate">Publisert</string>
+  <string name="catalogGames">Partier</string>
+  <string name="catalogScore">Poengsum</string>
+  <string name="catalogLastSeen">Nylig spilt</string>
+  <string name="biography">Biografi</string>
+  <string name="broadcastTimeControlLabel">Tidskontroll</string>
+<string name="noPlayersFound">Fant ingen spillere.</string>
+  <string name="permanentlyDeleteTournament">Slette denne turneringen permanent, inkludert alle runder og partier?</string>
+  <string name="playerFederations">Spillerforbund</string>
+  <string name="directoryPlayers">Profesjonelle spillere</string>
+  <string name="directoryPlayerNotFound">Fant ikke Xiangqi-spilleren</string>
+  <string name="directoryProfile">Spillerprofil i katalogen</string>
+  <string name="ratingCategory">Ratingkategori</string>
+  <string name="directoryUnavailable">Ingen tilsvarende spilleroppføring i Xiangqi-katalogen er tilgjengelig.</string>
+  <string name="catalogPlayerDescription">Tittelholdere og registrerte partier. Statistikken gjenspeiler dekningen i katalogen vår.</string>
+  <string name="recordedTitle">Registrert tittel</string>
+  <string name="revokedTitle">Tilbakekalt tittel</string>
+  <string name="registeredTeam">Registrert tilhørighet</string>
+  <string name="lastRecordedTeam">Sist registrerte lag</string>
+  <string name="born">Født</string>
+  <string name="searchPlayers">Søk etter spillere</string>
+  <string name="editProfile">Rediger spillerprofil</string>
+  <string name="biographySources">Kildeadresser for biografi (én per linje)</string>
+  <string name="followedPlayerInRound">%1$s spiller i %2$s</string>
+  <string name="followedPlayerAgainstInRound">%1$s spiller mot %2$s i %3$s</string>
+  <string name="broadcastRoundHasBegun">%s har startet</string>
+  <string name="broadcastUnknownPlayer">Ukjent spiller</string>
+  <string name="broadcastManagerHeading">Administrer sending</string>
+  <string name="broadcastManagerNothingNew">Ingenting nytt</string>
+  <string name="broadcastManagerPolling">Henter fra kilden …</string>
+  <string name="broadcastManagerSingleUrl">enkeltkilde med nettadresse</string>
+  <string name="broadcastManagerConnect">Koble til kilden</string>
+  <string name="broadcastAppName">App for kringkastere</string>
+  <string name="broadcastOpenRoundInApp">Åpne denne runden i appen</string>
+  <string name="broadcastPinPlayer">Fest spiller</string>
+  <string name="broadcastStarPlayersLabel">Merk spillere med stjerne</string>
+  <string name="broadcastShareByUrl">Del denne sendingen med en nettadresse</string>
+  <string name="broadcastDownloadPgn">Last ned PGN</string>
+  <string name="broadcastAllPgnsAvailable">Vi tilbyr fullstendige PGN-nedlastinger for alle sendingene våre.</string>
+  <string name="broadcastPgnAllRounds">Alle partier fra alle rundene i denne turneringen. Det kan ta litt tid å laste dem ned.</string>
+  <string name="broadcastPgnPerGame">Du kan laste ned enkeltpartier fra siden for hvert parti.</string>
+  <string name="broadcastFollowOngoing">Følg pågående turnering</string>
+  <string name="broadcastPreviousRoundLower">forrige runde</string>
+  <string name="broadcastContributorsNote">Dette notatet vises bare for bidragsytere.</string>
+  <string name="broadcastMoveDelayOrganizerRequest">Turneringsarrangørene har bedt om at trekkene forsinkes.</string>
+  <string name="broadcastThisRound">Denne runden: %s</string>
+  <string name="broadcastThisTournament">Denne turneringen: %s</string>
+  <string name="broadcastTransmissionWillStart">Sendingen starter</string>
+  <string name="broadcastRoundViewerCount">Unike seere av runden: %s</string>
+  <string name="broadcastSynchronizeOngoing">For å synkronisere pågående partier med fantastisk hastighet og effektivitet, bruk %s.</string>
+  <string name="broadcastStreamingApiLink">vårt gratis strømmings-API</string>
+  <string name="broadcastDownloadAll">Bruk %s for å laste ned alle sendingene.</string>
+  <string name="broadcastDatabaseExportsLink">våre fullstendige databaseeksporter</string>
+  <string name="broadcastPgnQueryHelp">Du kan fjerne klokker og vurderinger fra PGN ved å legge til spørringsparametere, for eksempel: %1$s%2$s</string>
+  <string name="broadcastMomentarily">om et øyeblikk</string>
+  <string name="broadcastListeningTo">Lytter til %s</string>
+  <string name="broadcastConnected">Tilkoblet</string>
+  <string name="broadcastDelay">med %ss forsinkelse</string>
+  <string name="broadcastTarget">til%1$s%2$s</string>
+  <string name="broadcastGameCount">%s parti(er)</string>
+  <string name="broadcastUserCount">%s brukere</string>
+  <string name="broadcastSourceCount">%s kilder</string>
+  <string name="broadcastRoundFilter">(runde %s)</string>
+  <string name="broadcastSliceFilter">(utsnitt %s)</string>
+  <plurals name="broadcastManagerNewMoves">
+    <item quantity="one">%s nytt trekk</item>
+    <item quantity="other">%s nye trekk</item>
+  </plurals>
+  </resources>

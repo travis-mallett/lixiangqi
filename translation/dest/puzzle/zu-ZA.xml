@@ -1,2 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="evaluatingMove">Kuhlolwa umnyakazo</string>
+  <string name="restart">Qala phansi</string>
+  <string name="analyze">Hlaziya</string>
+  <string name="hint">Umkhondo</string>
+  <string name="mateExceedsAllowance">Usenganqoba, kodwa sekudingeka iminyakazo eminingi kakhulu</string>
+  <string name="mateAllowanceDetail">Usenganqoba, kodwa sekudingeka iminyakazo eminingi kakhulu: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Le ndlela igcina ngokulingana</string>
+  <string name="lineLost">Le ndlela izokwenza uhlulwe</string>
+  <string name="restartPuzzle">Qala iphazili kabusha</string>
+  <string name="tryAnotherMove">Zama omunye umnyakazo</string>
+  <string name="advantageLost">Ulahlekelwe kakhulu yinzuzo obunayo</string>
+  <string name="tryAgain">Zama futhi</string>
+  <string name="thisIsTheBestMove">Yilo mnyakazo ongcono kakhulu</string>
+  <string name="continuationAllowed">Kukhona indlela esheshayo, kodwa uvunyelwe ukuqhubeka.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Uxazulule iphazili ngomnyakazo ongu-%s.</item>
+    <item quantity="other">Uxazulule iphazili ngeminyakazo engu-%s.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Isixazululo esiyisibonelo: umnyakazo ongu-%s.</item>
+    <item quantity="other">Isixazululo esiyisibonelo: iminyakazo engu-%s.</item>
+  </plurals>
+  <string name="forcedMateLost">Ulahlekelwe yithuba lokuphoqa ujenene avaleleke ehlaselwa</string>
+  <string name="moveAllowanceExceeded">Usufinyelele emkhawulweni weminyakazo</string>
+  <string name="alternativeEvaluationUnavailable">Lo mnyakazo awuqinisekisekanga. Zama futhi noma ukhethe omunye. Awukho umphumela obhaliwe.</string>
+  <string name="solutionBranchesUnavailable">Isixazululo esiyinhloko sesilungile. Ezinye izindlela azilayishekanga. Khetha okuthi Zama futhi ukuze uzilayishe.</string>
+  <string name="puzzles">Amaphazili</string>
+  <string name="puzzleThemes">Izindikimba zamaphazili</string>
+  <string name="recommended">Okunconyiwe</string>
+  <string name="phases">Izigaba zomdlalo</string>
+  <string name="motifs">Amaqhinga avamile</string>
+  <string name="advanced">Okusezingeni eliphezulu</string>
+  <string name="lengths">Ubude</string>
+  <string name="mates">Ukuvalela ujenene ngokumhlasela</string>
+  <string name="mateThemes">Izindlela zokuvalela ujenene ngokumhlasela</string>
+  <string name="goals">Izinhloso</string>
+  <string name="origin">Umsuka</string>
+  <string name="specialMoves">Iminyakazo ekhethekile</string>
+  <string name="didYouLikeThisPuzzle">Ulithandile leli phazili?</string>
+  <string name="upVote">Lihle kakhulu leli phazili!</string>
+  <string name="downVote">Alilihle leli phazili!</string>
+  <string name="yourPuzzleRatingWillNotChange">Amaphuzu akho amaphazili ngeke ashintshe. Khumbula ukuthi amaphazili awawona umncintiswano. Amaphuzu akho asiza ekukhetheleni amaphazili afanele ikhono lakho.</string>
+  <string name="findTheBestMoveForWhite">Thola umnyakazo ongcono kakhulu woBomvu.</string>
+  <string name="findTheBestMoveForBlack">Thola umnyakazo ongcono kakhulu woMnyama.</string>
+  <string name="toGetPersonalizedPuzzles">Ukuze uthole amaphazili akhethelwe wena:</string>
+  <string name="puzzleId">Iphazili %s</string>
+  <string name="puzzleOfTheDay">Iphazili lanamuhla</string>
+  <string name="dailyPuzzle">Iphazili lansuku zonke</string>
+  <string name="clickToSolve">Chofoza ukuze uxazulule</string>
+  <string name="goodMove">Umnyakazo omuhle</string>
+  <string name="bestMove">Umnyakazo ongcono kakhulu!</string>
+  <string name="keepGoing">Qhubeka.</string>
+  <string name="puzzleSuccess">Uphumelele!</string>
+  <string name="puzzleComplete">Uliqedile iphazili!</string>
+  <string name="byOpenings">Ngokweziqalo zomdlalo</string>
+  <string name="puzzlesByOpenings">Amaphazili ngokweziqalo zomdlalo</string>
+  <string name="openingsYouPlayedTheMost">Iziqalo ozisebenzise kakhulu emidlalweni ebalwa emaphuzwini</string>
+  <string name="useFindInPage">Sebenzisa okuthi “Thola ekhasini” kumenyu yesiphequluli ukuze uthole isiqalo osithandayo!</string>
+  <string name="useCtrlF">Sebenzisa u-Ctrl+f ukuze uthole isiqalo osithandayo!</string>
+  <string name="notTheMove">Akusiwo lowo mnyakazo!</string>
+  <string name="trySomethingElse">Zama enye indlela.</string>
+  <string name="ratingX">Amaphuzu: %s</string>
+  <string name="hidden">kufihliwe</string>
+  <plurals name="playedXTimes">
+    <item quantity="one">Lidlalwe isikhathi esingu-%s</item>
+    <item quantity="other">Lidlalwe izikhathi ezingu-%s</item>
+  </plurals>
+  <string name="fromGameLink">Livela emdlalweni %s</string>
+  <string name="continueTraining">Qhubeka nokuziqeqesha</string>
+  <string name="difficultyLevel">Izinga lobunzima</string>
+  <string name="normal">Okuvamile</string>
+  <string name="easier">Lula kakhudlwana</string>
+  <string name="easiest">Lula kakhulu</string>
+  <plurals name="nbPointsBelowYourPuzzleRating">
+    <item quantity="one">Iphuzu elilodwa ngaphansi kwamaphuzu akho amaphazili</item>
+    <item quantity="other">Amaphuzu angu-%s ngaphansi kwamaphuzu akho amaphazili</item>
+  </plurals>
+  <string name="harder">Kunzima ngokwengeziwe</string>
+  <string name="hardest">Kunzima kakhulu</string>
+  <plurals name="nbPointsAboveYourPuzzleRating">
+    <item quantity="one">Iphuzu elilodwa ngaphezu kwamaphuzu akho amaphazili</item>
+    <item quantity="other">Amaphuzu angu-%s ngaphezu kwamaphuzu akho amaphazili</item>
+  </plurals>
+  <string name="example">Isibonelo</string>
+  <string name="addAnotherTheme">Engeza enye indikimba</string>
+  <string name="nextPuzzle">Iphazili elilandelayo</string>
+  <string name="jumpToNextPuzzleImmediately">Dlulela ephazilini elilandelayo ngokushesha</string>
+  <string name="puzzleDashboard">Iphaneli yamaphazili</string>
+  <string name="improvementAreas">Okudinga ukuthuthukiswa</string>
+  <string name="strengths">Lapho wenza kahle khona</string>
+  <string name="history">Umlando wamaphazili</string>
+  <string name="solved">lixazululiwe</string>
+  <string name="failed">akuyikho</string>
+  <string name="streakDescription">Xazulula amaphazili aya eba nzima ukuze unqobe ngokulandelana. Alikho iwashi, ngakho ungasheshi. Uma wenza umnyakazo owodwa ongalungile, umdlalo uyaphela! Nokho, ungawudlula umnyakazo owodwa esiwombeni ngasinye.</string>
+  <string name="yourStreakX">Ukunqoba kwakho okulandelanayo: %s</string>
+  <string name="streakSkipExplanation">Dlula lo mnyakazo ukuze ungaqedi uchungechunge lwakho lokunqoba! Ungakwenza kanye kuphela emzuliswaneni ngamunye.</string>
+  <string name="continueTheStreak">Qhubeka nokunqoba ngokulandelana</string>
+  <string name="newStreak">Qala uchungechunge olusha</string>
+  <string name="fromMyGames">Emidlalweni yami</string>
+  <string name="lookupOfPlayer">Buka amaphazili avela emidlalweni yomdlali</string>
+  <string name="searchPuzzles">Sesha amaphazili</string>
+  <string name="fromMyGamesNone">Awekho amaphazili akho esizindalwazini, kodwa i-LiXiangQi isakuthanda kakhulu.
+
+Dlala imidlalo ye-Rapid neye-Classical ukuze kwande amathuba okuthi kufakwe iphazili elivela emidlalweni yakho!</string>
+  <plurals name="puzzlesFoundInUserGames">
+    <item quantity="one">Kutholakele iphazili elilodwa emidlalweni ka-%2$s</item>
+    <item quantity="other">Kutholakele amaphazili angu-%1$s emidlalweni ka-%2$s</item>
+  </plurals>
+  <string name="puzzleDashboardDescription">Ziqeqeshe, hlaziya, uthuthuke</string>
+  <plurals name="nbPlayed">
+    <item quantity="one">Okudlaliwe: %s</item>
+    <item quantity="other">Okudlaliwe: %s</item>
+  </plurals>
+  <plurals name="nbToReplay">
+    <item quantity="one">Okusazophindwa: %s</item>
+    <item quantity="other">Okusazophindwa: %s</item>
+  </plurals>
+  <string name="percentSolved">Okuxazululiwe: %s</string>
+  <string name="noPuzzlesToShow">Akukho okuzoboniswa. Qala ngokudlala amaphazili ambalwa!</string>
+  <string name="improvementAreasDescription">Ziqeqeshe kulezi zindikimba ukuze uthuthuke kahle!</string>
+  <string name="strengthDescription">Lezi yizindikimba owenza kahle kakhulu kuzo</string>
+  <string name="findTheBestMoveForRed">Thola umnyakazo ongcono kakhulu woBomvu.</string>
+  <string name="noQualifyingThemes">Azikho izindikimba ezifanele lokhu kuqhathanisa kulesi sikhathi esikhethiwe.</string>
+</resources>

@@ -1,5 +1,7 @@
 package lila.ui
 
+import lila.core.i18n.{ I18nKey as trans, Translate }
+
 import ScalatagsTemplate.{ *, given }
 
 object navTree:
@@ -10,7 +12,7 @@ object navTree:
     case Branch(id: String, name: Frag, children: List[Node], content: Option[Frag] = None)
     case Leaf(id: String, name: Frag, content: Frag)
 
-  def renderNode(node: Node, parent: Option[Node], forceLtr: Boolean = false): Frag =
+  def renderNode(node: Node, parent: Option[Node], forceLtr: Boolean = false)(using Translate): Frag =
     node match
       case Node.Leaf(id, name, content) =>
         List(
@@ -37,10 +39,10 @@ object navTree:
 
   private def makeLink(id: String) = href := s"#help-$id"
 
-  private def goBack(parent: Node, forceLtr: Boolean): Frag =
+  private def goBack(parent: Node, forceLtr: Boolean)(using Translate): Frag =
     a(
       makeLink(parent.id),
       cls := List("back" -> true, "no-mirror" -> forceLtr),
       dataIcon := Icon.LessThan,
-      title := "Go back"
+      title := trans.web.uiGoBack.txt()
     )

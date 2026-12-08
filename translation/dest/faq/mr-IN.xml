@@ -36,9 +36,6 @@
   <string name="durationFormula">(घड्याळाची सुरुवातीची वेळ सेकंदांमध्ये) + 40 × (वेळेची वाढ)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$sसे = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$sसेकंद = %2$s</string>
-  <string name="whatVariantsCanIplay">मी Lichess वर कोणते बुद्धिबळाचे प्रकार खेळू शकतो?</string>
-  <string name="lichessSupportChessAnd">Lichess वर पारंपारिक बुद्धिबळ आणि %1$s खेळता येतात.</string>
-  <string name="eightVariants">८ बुद्धिबळांचे भिन्न प्रकार</string>
   <string name="whatIsACPL">सरासरी शतप्यादा तोटा (ACPL) म्हणजे काय?</string>
   <string name="acplExplanation">शतप्यादा हा एक बुद्धिबळात आघाडी दर्शवण्यासाठी वापरला जाणारा एकक आहे. एक शतप्यादा हा एका प्याद्याच्या १/१०० व्या भागाएवढा असतो. म्हणून १०० शतप्यादे = १ प्यादे. या मूल्यांची खेळात कोणतीही औपचारिक भूमिका नसते, परंतु ती खेळाडूंसाठी उपयुक्त आहेत आणि संगणकीय बुद्धिबळात स्थितीचे मूल्यांकन करण्यासाठी अत्यावश्यक आहेत.
 

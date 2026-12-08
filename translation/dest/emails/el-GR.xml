@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">Δείτε το προφίλ σας</string>
   <string name="welcome_editProfile">Επεξεργαστείτε το προφίλ σας</string>
   <string name="welcome_closing">Καλή διασκέδαση στην επόμενη παρτίδα. Θα τα πούμε στη σκακιέρα!</string>
+  <string name="mobileVerificationSubject">Ο κωδικός επαλήθευσής σας για το LiXiangQi</string>
+  <string name="mobileVerificationBody">Εισαγάγετε αυτόν τον κωδικό στην εφαρμογή LiXiangQi: %s
+
+Ο κωδικός λήγει σε 10 λεπτά. Μην τον κοινοποιήσετε σε κανέναν. Αν δεν ζητήσατε τον κωδικό, αγνοήστε αυτό το μήνυμα.</string>
+  <string name="common_linkNotWorking">(Δεν λειτουργεί ο σύνδεσμος; Δοκιμάστε να τον επικολλήσετε στο πρόγραμμα περιήγησής σας!)</string>
+  <string name="emailAlreadyInUse_body">Λυπούμαστε, αλλά δεν μπορείτε να δημιουργήσετε νέο λογαριασμό με αυτή τη διεύθυνση email.
+Αν έχετε ήδη λογαριασμό συνδεδεμένο με αυτή τη διεύθυνση, δοκιμάστε να συνδεθείτε με αυτήν ή να επαναφέρετε τον κωδικό πρόσβασής σας αν τον ξεχάσατε.</string>
+  <string name="alreadyConfirmed_body">Ο νέος λογαριασμός σας στο LiXiangQi έχει ήδη επαληθευτεί. Μπορείτε να συνδεθείτε και να αρχίσετε να παίζετε αμέσως.</string>
+  <string name="emailAlreadyInUse_subject">Δεν ήταν δυνατή η επαλήθευση του νέου λογαριασμού σας στο LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">Ο λογαριασμός σας επαληθεύτηκε και είναι έτοιμος για χρήση</string>
+  <string name="titleConfirmed_body">Γεια σας,
+
+Σας ευχαριστούμε που επιβεβαιώσατε τον τίτλο %1$s στο LiXiangQi.
+Είναι πλέον ορατός στη σελίδα του προφίλ σας: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Ο τίτλος %s επιβεβαιώθηκε στο LiXiangQi</string>
+  <string name="coachUnlocked_body">Γεια σας,
+
+Σας καλωσορίζουμε με χαρά στην ομάδα προπονητών του LiXiangQi.
+Το προφίλ προπονητή σας περιμένει στο %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Το προφίλ προπονητή σας ενεργοποιήθηκε στο LiXiangQi</string>
+  <string name="fishnetKey_body">Γεια σας,
+
+Αυτό το μήνυμα περιέχει το ιδιωτικό σας κλειδί fishnet. Προφυλάξτε το όπως έναν κωδικό πρόσβασης. Μπορείτε να χρησιμοποιείτε το ίδιο κλειδί σε πολλούς υπολογιστές, ακόμη και ταυτόχρονα, αλλά δεν πρέπει να το κοινοποιήσετε σε κανέναν.
+
+Σας ευχαριστούμε θερμά για τη βοήθειά σας! Χάρη σε εσάς, οι φίλοι του σιανγκτσί σε όλο τον κόσμο θα έχουν γρήγορη και ισχυρή ανάλυση των παρτίδων τους.
+
+Το κλειδί σας είναι:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Το ιδιωτικό σας κλειδί fishnet</string>
+  <string name="appealReply_body">Γεια σας,
+
+Η ομάδα συντονιστών απάντησε στην ένστασή σας. Για να δείτε την απάντηση, πατήστε εδώ: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Απάντηση στην ένστασή σας στο LiXiangQi</string>
+  <string name="accountDeletion_body">Γεια σας,
+
+Σύμφωνα με το αίτημά σας, ο λογαριασμός «%1$s» στο LiXiangQi θα διαγραφεί σε 7 ημέρες από σήμερα.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Διαγραφή λογαριασμού στο LiXiangQi</string>
+  <string name="newPatron_message">Σας ευχαριστούμε που υποστηρίζετε το LiXiangQi!
+
+Η δωρεά σας στο LiXiangQi συμβάλλει άμεσα στη λειτουργία του ιστοτόπου και στην ανάπτυξη νέων δυνατοτήτων.
+Το LiXiangQi χρηματοδοτείται αποκλειστικά από δωρεές χρηστών όπως εσείς και εκτιμούμε πραγματικά τη βοήθεια που λαμβάνουμε.
+Ως μικρό δείγμα ευγνωμοσύνης, ο λογαριασμός σας απέκτησε τα υπέροχα φτερά Υποστηρικτή!</string>
+  <string name="stopPatron_message">Λήξη της συνδρομής Υποστηρικτή του LiXiangQi
+
+Σας ευχαριστούμε για την υποστήριξη τον τελευταίο μήνα.
+Είμαστε μια μικρή ομάδα που βασίζεται αποκλειστικά σε γενναιόδωρους δωρητές όπως εσείς και εκτιμούμε κάθε δωρεά!
+Αν θέλετε να συνεχίσετε να μας στηρίζετε με άλλους τρόπους, θα βρείτε επιλογές μη οικονομικής συνεισφοράς εδώ: %1$s.
+Για νέα δωρεά, μεταβείτε στο %2$s.</string>
+  <string name="freePatron_message">Σας ευχαριστούμε για την ενεργή συμμετοχή σας στην κοινότητά μας!
+Ως ένδειξη της εκτίμησής μας, σας προσφέρουμε φτερά Υποστηρικτή για έναν μήνα.
+%s</string>
+  <string name="dailyCorrespondence_hello">Γεια σας και ευχαριστούμε που παίζετε σιανγκτσί δι’ αλληλογραφίας στο LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Λαμβάνετε αυτό το email επειδή έχετε ενεργοποιήσει τις ειδοποιήσεις μέσω email για παρτίδες δι’ αλληλογραφίας. Μπορείτε να τις απενεργοποιήσετε στις ρυθμίσεις σας:</string>
+  <string name="dailyCorrespondence_subject">Ημερήσια ειδοποίηση για παρτίδες δι’ αλληλογραφίας</string>
+  <string name="dailyCorrespondence_yourTurn">Είναι η σειρά σας στην παρτίδα με τον χρήστη %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Σας απομένει χρόνος %1$s στην παρτίδα με τον χρήστη %2$s:</string>
+  <string name="regards">Με εκτίμηση,
+
+Η ομάδα του LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Χαρίσατε στον χρήστη @%s ισόβια φτερά Υποστηρικτή. Σας ευχαριστούμε πολύ!</string>
+  <string name="giftPatronSenderMonth_message">Χαρίσατε στον χρήστη @%s φτερά Υποστηρικτή για έναν μήνα. Σας ευχαριστούμε πολύ!</string>
+  <string name="giftPatronRecipientLifetime_message">Ο χρήστης @%s σας χάρισε ισόβια φτερά Υποστηρικτή!</string>
+  <string name="giftPatronRecipientMonth_message">Ο χρήστης @%s σας χάρισε φτερά Υποστηρικτή για έναν μήνα!</string>
+  <string name="emailConfirm_action">Ενεργοποίηση λογαριασμού</string>
+  <string name="emailChange_action">Αλλαγή διεύθυνσης email</string>
+  <string name="logIn_action">Είσοδος</string>
+  <string name="reopen_subject">Επαναφορά του λογαριασμού σας στο LiXiangQi: %s</string>
+  <string name="passwordReset_action">Επαναφορά κωδικού πρόσβασης</string>
 </resources>

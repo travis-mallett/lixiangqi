@@ -107,4 +107,6 @@ export default function (ctrl: TournamentController): VNode {
 }
 
 const berserkTd = (b: boolean) =>
-  b ? hl('td.berserk', { attrs: { ...dataIcon(licon.Berserk), title: 'Berserk' } }) : hl('td.berserk');
+  b
+    ? hl('td.berserk', { attrs: { ...dataIcon(licon.Berserk), title: i18n.site.arenaBerserkLabel } })
+    : hl('td.berserk');

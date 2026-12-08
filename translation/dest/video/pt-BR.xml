@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="chessVideos">Vídeos de xadrez</string>
   <string name="allVideosAreFree">Todos os vídeos são gratuitos para todos.</string>
@@ -20,4 +20,23 @@
   <string name="videoNotFound">Vídeo não encontrado!</string>
   <string name="xByY">%1$s por %2$s</string>
   <string name="allNbVideoTags">Todas as etiquetas de vídeo %s</string>
+  <string name="seeAll">Ver todos</string>
+  <string name="curatedOrder">Ordem recomendada</string>
+  <string name="uploadNewest">Data de envio (mais recente)</string>
+  <string name="uploadOldest">Data de envio (mais antiga)</string>
+  <string name="mostViewed">Mais vistos no LiXiangQi</string>
+  <string name="titleOrder">Título</string>
+  <string name="libraryViewsHelp">As visualizações contam quem está conectado ao LiXiangQi.</string>
+  <string name="browseByLevel">Explore vídeos por nível e tema.</string>
+  <string name="manageTags">Gerenciar tags</string>
+  <string name="tagDescription">Descrição da tag</string>
+  <string name="editTag">Editar tag</string>
+  <string name="tagOrderHelp">Organize as seções da página Vídeos. Arraste as linhas pelas alças ou use as setas. Selecione uma tag para editar sua descrição e a ordem dos vídeos.</string>
+  <string name="saveOrder">Salvar ordem</string>
+  <string name="backToVideos">Voltar aos vídeos</string>
+  <string name="reorderVideos">Reordenar vídeos</string>
+  <string name="videoOrderHelp">Defina a ordem recomendada nesta tag. Arraste as linhas pelas alças ou use as setas.</string>
+  <string name="moveUp">Mover para cima</string>
+  <string name="moveDown">Mover para baixo</string>
+  <string name="uploadDateHelp">Vídeos com data de envio desconhecida aparecem por último.</string>
 </resources>

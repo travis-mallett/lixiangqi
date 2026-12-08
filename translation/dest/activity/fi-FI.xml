@@ -6,10 +6,6 @@
     <item quantity="one">On tukenut lichess.orgia %1$s kuukauden ajan %2$sina</item>
     <item quantity="other">On tukenut lichess.orgia %1$s kuukauden ajan %2$sina</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Harjoitteli %1$s %2$s -tilannetta</item>
-    <item quantity="other">Harjoitteli %1$s %2$s -tilannetta</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Ratkaisi %s taktiikkatehtävän</item>
     <item quantity="other">Ratkaisi %s taktiikkatehtävää</item>

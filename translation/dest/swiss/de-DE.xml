@@ -124,4 +124,6 @@ Das, was einem online Rundenturnier am nächsten kommt, ist, ein Schweizer Turni
   <string name="byes">Freilose</string>
   <string name="absences">Abwesend</string>
   <string name="tieBreak">Tiebreak</string>
+  <string name="predefinedUsersHelp">Gib einen Benutzernamen pro Zeile ein. Nur diese Spieler dürfen teilnehmen.
+Lass das Feld leer, um alle berechtigten Spieler zuzulassen.</string>
 </resources>

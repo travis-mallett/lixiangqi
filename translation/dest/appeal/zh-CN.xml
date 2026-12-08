@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">沟通准则</string>
   <string name="blogRules">博客规则</string>
   <string name="fairPlay">公平竞赛</string>
+  <string name="temporarilyRestrictedFromPlaying">您的账号暂时无法参加对局。</string>
 </resources>

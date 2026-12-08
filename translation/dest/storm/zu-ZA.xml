@@ -1,2 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="moveToStart">Nyakaza ukuze uqale</string>
+  <string name="youPlayTheWhitePiecesInAllPuzzles">Udlala ngezinhlamvu ezibomvu kuwo wonke amaphazili</string>
+  <string name="youPlayTheBlackPiecesInAllPuzzles">Udlala ngezinhlamvu ezimnyama kuwo wonke amaphazili</string>
+  <string name="puzzlesSolved">amaphazili axazululiwe</string>
+  <string name="newDailyHighscore">Irekhodi elisha losuku!</string>
+  <string name="newWeeklyHighscore">Irekhodi elisha lesonto!</string>
+  <string name="newMonthlyHighscore">Irekhodi elisha lenyanga!</string>
+  <string name="newAllTimeHighscore">Irekhodi elisha laso sonke isikhathi!</string>
+  <string name="previousHighscoreWasX">Irekhodi eledlule bekungu-%s</string>
+  <string name="playAgain">Dlala futhi</string>
+  <plurals name="xRuns">
+    <item quantity="one">Umzamo owodwa</item>
+    <item quantity="other">Imizamo engu-%s</item>
+  </plurals>
+  <plurals name="playedNbRunsOfPuzzleStorm">
+    <item quantity="one">Udlale umzamo owodwa we-%2$s</item>
+    <item quantity="other">Udlale imizamo engu-%1$s ye-%2$s</item>
+  </plurals>
+  <string name="highscoreX">Amaphuzu aphezulu: %s</string>
+  <string name="score">Amaphuzu</string>
+  <string name="moves">Iminyakazo</string>
+  <string name="accuracy">Ukunemba</string>
+  <string name="combo">Uchungechunge lwempumelelo</string>
+  <string name="time">Isikhathi</string>
+  <string name="timePerMove">Isikhathi ngomnyakazo</string>
+  <string name="highestSolved">Iphazili enzima kakhulu exazululiwe</string>
+  <string name="puzzlesPlayed">Amaphazili adlaliwe</string>
+  <string name="newRun">Umzamo omusha (isinqamuleli: Space)</string>
+  <string name="endRun">Qeda umzamo (isinqamuleli: Enter)</string>
+  <string name="highscores">Amarekhodi amaphuzu</string>
+  <string name="viewBestRuns">Buka imizamo ehamba phambili</string>
+  <string name="bestRunOfDay">Umzamo omuhle kakhulu wosuku</string>
+  <string name="runs">Imizamo</string>
+  <string name="getReady">Lungela!</string>
+  <string name="waitingForMorePlayers">Kusalindwe abanye abadlali ukuba bajoyine...</string>
+  <string name="raceComplete">Umjaho usuphelile!</string>
+  <string name="spectating">Ubukele</string>
+  <string name="joinTheRace">Ngenela umjaho!</string>
+  <string name="startTheRace">Qala umjaho</string>
+  <string name="yourRankX">Indawo yakho: %s</string>
+  <string name="waitForRematch">Lindela ukuphinda nidlale</string>
+  <string name="nextRace">Umjaho olandelayo</string>
+  <string name="joinRematch">Joyina umjaho wokuphindelana</string>
+  <string name="waitingToStart">Kusalindwe ukuqala</string>
+  <string name="createNewGame">Dala umdlalo omusha</string>
+  <string name="joinPublicRace">Ngenela umjaho womphakathi</string>
+  <string name="raceYourFriends">Qhudelana nabangani bakho</string>
+  <string name="skip">yeqa</string>
+  <string name="skipHelp">Ungeqa umnyakazo owodwa emjahweni ngamunye:</string>
+  <string name="skipExplanation">Yeqa lo mnyakazo ukuze ugcine uchungechunge lwakho lwempumelelo! Kusebenza kanye kuphela emjahweni ngamunye.</string>
+  <string name="failedPuzzles">Amaphazili ongawaxazululanga</string>
+  <string name="slowPuzzles">Amaphazili athathe isikhathi</string>
+  <string name="skippedPuzzle">Iphazili eyeqiwe</string>
+  <string name="thisWeek">Kuleli sonto</string>
+  <string name="thisMonth">Kule nyanga</string>
+  <string name="allTime">Kuso sonke isikhathi</string>
+  <string name="clickToReload">Chofoza ukuze ulayishe kabusha</string>
+  <string name="thisRunHasExpired">Isikhathi salo mzamo sesiphelile!</string>
+  <string name="thisRunWasOpenedInAnotherTab">Lo mzamo uvulwe kwenye ithebhu!</string>
+</resources>

@@ -1,2 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="standard">Okuvamile</string>
+  <string name="standardTitle">I-xiangqi, umdlalo webhodi waseShayina</string>
+  <string name="chess960">I-xiangqi ehlelwa ngenhlanhla</string>
+  <string name="chess960Title">Izindawo zokuqala zezinhlamvu ezisemgqeni ongemuva zikhethwa ngenhlanhla.</string>
+  <string name="kingOfTheHill">Inkosi Yegquma</string>
+  <string name="kingOfTheHillTitle">Hambisa inkosi yakho iye phakathi nendawo ukuze unqobe.</string>
+  <string name="threeCheck">Ukuhlasela inkosi kathathu</string>
+  <string name="threeCheckTitle">Hlasela inkosi yalowo odlala naye kathathu ukuze unqobe.</string>
+  <string name="antichess">I-xiangqi yokudela izinhlamvu</string>
+  <string name="antichessTitle">Uyanqoba uma ulahlekelwa yizo zonke izinhlamvu zakho noma ungasekho umnyakazo osemthethweni ongawenza.</string>
+  <string name="atomic">I-Atomic</string>
+  <string name="atomicTitle">Qhumisa inkosi yalowo odlala naye ukuze unqobe.</string>
+  <string name="horde">Isixuku</string>
+  <string name="hordeTitle">Olunye uhlangothi lunamasosha amaningi, olunye lunebutho elivamile.</string>
+  <string name="racingKings">Umjaho wamakhosi</string>
+  <string name="racingKingsTitle">Fikisa inkosi yakho kolunye unqenqema lwebhodi ukuze unqobe.</string>
+  <string name="crazyhouse">Crazyhouse</string>
+  <string name="crazyhouseTitle">Esikhundleni sokuhambisa uhlamvu, ungabuyisela ebhodini uhlamvu oludliwe.</string>
+  <string name="fromPosition">Qala esimweni esikhethiwe</string>
+  <string name="fromPositionTitle">I-xiangqi evamile eqala esimweni ozihlelele sona</string>
+</resources>

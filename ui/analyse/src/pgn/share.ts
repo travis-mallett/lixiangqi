@@ -100,7 +100,7 @@ export function renderSaveToStudyForm(
       attrs: { method: 'post', action: '/study/as' },
       hook: bind('submit', e => {
         const pgnInput = (e.target as HTMLElement).querySelector<HTMLInputElement>('input[name=pgn]');
-        if (pgnInput && (ctrl.synthetic || ctrl.idbTree.movesDirty)) {
+        if (pgnInput && (ctrl.synthetic || ctrl.data.notebook || ctrl.idbTree.movesDirty)) {
           pgnInput.value = renderFullTxt(ctrl);
         }
       }),
@@ -367,14 +367,14 @@ export function view(ctrl: StudyShare): VNode {
             ),
             ctrl.relay
               ? hl('div.form-group', [
-                  hl('label.form-label', 'Embed this particular game'),
+                  hl('label.form-label', i18n.site.studyEmbedThisGame),
                   copyMeInput(relayIframe(`${ctrl.relay.roundPath()}/${chapter.id}`), {
                     inputAttrs: { readonly: true },
                   }),
                   hl(
                     'a.form-help.text',
                     { attrs: { ...dataIcon(licon.InfoCircle), href: `${ctrl.relay.roundPath()}#overview` } },
-                    'More options for embedding a broadcast',
+                    i18n.site.studyBroadcastEmbedOptions,
                   ),
                 ])
               : isPrivate || // study embed
@@ -409,6 +409,6 @@ export function view(ctrl: StudyShare): VNode {
             copyMeInput(ctrl.currentNode().fen, { inputAttrs: { readonly: true } }),
           ]),
         ]
-      : hl('div', 'Sharing and exporting were disabled by the study owner.'),
+      : hl('div', i18n.site.studyOwnerDisabledSharing),
   );
 }

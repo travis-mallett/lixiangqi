@@ -397,7 +397,6 @@
   <string name="viewTournament">Txapelketa ikusi</string>
   <string name="backToTournament">Txapelketara itzuli</string>
   <string name="noDrawBeforeSwissLimit">Ezin duzu 30 jokaldi baino lehen berdinketa egin Txapelketa Suitzar baten.</string>
-  <string name="thematic">Hasiera finkoduna</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">Sailkapenerako partida %s baino gehiago</item>
     <item quantity="other">Sailkapenerako %s partida baino gehiago</item>

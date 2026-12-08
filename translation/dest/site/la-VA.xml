@@ -323,7 +323,6 @@
   </plurals>
   <string name="viewTournament">Certamen videre</string>
   <string name="backToTournament">Referre ad torneamento</string>
-  <string name="thematic">Thematicus</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s censitus ludus</item>
     <item quantity="other">≥ %s censiti ludi</item>

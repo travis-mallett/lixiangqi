@@ -36,4 +36,19 @@
     <item quantity="other">%s Partien gefunden</item>
   </plurals>
   <string name="ratingExplanation">Die durchschnittliche Wertungszahl beider Spieler</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSwiss">Schweizer System</string>
+  <string name="invalidDateRange">Das Startdatum mit Uhrzeit muss vor dem Enddatum mit Uhrzeit liegen.</string>
+  <string name="all">Alle</string>
+  <string name="sourceFriend">Freund</string>
+  <string name="sourceAi">Computer</string>
+  <string name="sourcePosition">Aus vorgegebener Stellung</string>
+  <string name="sourceSimul">Simultan</string>
+  <string name="sourcePool">Spielersuche</string>
+  <string name="computerLevel">Stufe %s</string>
+  <string name="resultClockFlag">Zeitüberschreitung</string>
+  <string name="resultVariantEnd">Ende nach Variantenregeln</string>
+  <string name="resultInsufficientMaterialClaim">Remis wegen unzureichenden Materials</string>
+  <string name="resultMate">Matt</string>
+  <string name="resultResign">Aufgabe</string>
 </resources>

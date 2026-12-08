@@ -4,6 +4,7 @@ import play.api.libs.json.*
 import play.api.mvc.*
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.common.HTTPRequest
 import lila.common.Json.given
 import lila.core.id.SessionId
@@ -246,7 +247,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
 
   def clasLogin = OpenBody:
     Firewall:
-      val failRedir = Redirect(routes.Clas.index).flashFailure("Invalid or expired login code")
+      val failRedir = Redirect(routes.Clas.index)
+        .flashFailure(I18nKey.web.flashAuthInvalidOrExpiredLoginCode.txt()(using ctx.translate))
       bindForm(lila.clas.ClasForm.login)(
         _ => failRedir,
         code =>
@@ -465,7 +467,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       .flatMap: sessionId =>
         authenticateCookie(sessionId, remember = true):
           Redirect(referrerOr(routes.User.show(user.username)))
-            .flashSuccess("Welcome! Your account is now active.")
+            .flashSuccess(I18nKey.web.flashAuthWelcomeYourAccountIsNowActive.txt()(using ctx.translate))
       .recoverWith(authRecovery)
 
   def setFingerPrint(fp: String, ms: Int) = Auth { ctx ?=> me ?=>

@@ -106,4 +106,36 @@ Hrajte rapid a klasické hry ke zvýšení šance na přidání vlastní úlohy!
   <string name="noPuzzlesToShow">Nic k zobrazení, jděte nejdříve zkusit nějaké úlohy!</string>
   <string name="improvementAreasDescription">Tyto procvičujte pro zlepšení!</string>
   <string name="strengthDescription">V těchto tématech se vám daří nejvíc</string>
+  <string name="evaluatingMove">Vyhodnocuji tah</string>
+  <string name="restart">Restartovat</string>
+  <string name="analyze">Analyzovat</string>
+  <string name="hint">Nápověda</string>
+  <string name="mateExceedsAllowance">Výhra stále platí, ale s příliš mnoha tahy</string>
+  <string name="mateAllowanceDetail">Výhra stále platí, ale s příliš mnoha tahy: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Tato varianta končí remízou</string>
+  <string name="lineLost">Tato varianta prohrává</string>
+  <string name="restartPuzzle">Restartovat úlohu</string>
+  <string name="tryAnotherMove">Zkuste jiný tah</string>
+  <string name="advantageLost">Ztratili jste příliš velkou výhodu</string>
+  <string name="tryAgain">Zkuste to znovu</string>
+  <string name="thisIsTheBestMove">Toto je nejlepší tah</string>
+  <string name="continuationAllowed">Není to nejúčinnější tah, ale pokračovat lze.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Úloha vyřešena na %s tah.</item>
+    <item quantity="few">Úloha vyřešena na %s tahy.</item>
+    <item quantity="many">Úloha vyřešena na %s tahů.</item>
+    <item quantity="other">Úloha vyřešena na %s tahů.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Referenční řešení: %s tah.</item>
+    <item quantity="few">Referenční řešení: %s tahy.</item>
+    <item quantity="many">Referenční řešení: %s tahů.</item>
+    <item quantity="other">Referenční řešení: %s tahů.</item>
+  </plurals>
+  <string name="forcedMateLost">Vynucený mat unikl</string>
+  <string name="moveAllowanceExceeded">Dosažen limit tahů</string>
+  <string name="alternativeEvaluationUnavailable">Tento tah se nepodařilo ověřit. Zkuste to znovu nebo vyberte jiný tah. Výsledek se nezaznamenal.</string>
+  <string name="solutionBranchesUnavailable">Hlavní řešení je připraveno, ale některé vedlejší varianty se nenačetly. Klepnutím na Opakovat je načtete.</string>
+  <string name="findTheBestMoveForRed">Najděte nejlepší tah za červeného.</string>
+  <string name="noQualifyingThemes">Pro toto srovnání ve zvoleném období nevyhovuje žádné téma.</string>
 </resources>

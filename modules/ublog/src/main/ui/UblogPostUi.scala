@@ -174,7 +174,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
             ),
             (~post.ads).option(
               div(dataIcon := Icon.InfoCircle, cls := "ublog-post__ads-disclosure text")(
-                "Contains sponsored content, affiliate links or commercial advertisement"
+                trans.web.ublogContainsSponsoredContentAffiliateLinksOrCommercial.txt()
               )
             ),
             strong(cls := "ublog-post__intro")(edition.intro),
@@ -201,7 +201,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
               ),
               (others.length > 0).option(
                 div(
-                  h2("You may also like"),
+                  h2(trans.web.ublogYouMayAlsoLike.txt()),
                   div(cls := "ublog-post-cards")(
                     others.map:
                       ui.card(_, showAuthor = ui.ShowAt.top, showIntro = true)
@@ -287,7 +287,7 @@ ${edition.markdown}
       span(cls := "button-label", attr("data-username") := user.titleUsername)(text(user.titleUsername))
     )
 
-  def modTools(post: UblogPost, isInCarousel: Boolean) =
+  def modTools(post: UblogPost, isInCarousel: Boolean)(using Translate) =
     val am = post.automod
     val evergreen = ~am.flatMap(_.evergreen)
     val flagged = ~am.flatMap(_.flagged)
@@ -303,8 +303,12 @@ ${edition.markdown}
             )(q.name.capitalize)
         ),
         fieldset(cls := "carousel-fields")(
-          legend(a(href := routes.Ublog.modShowCarousel)("Edit Carousel"), isInCarousel.option("(live)")),
-          if isInCarousel then button(cls := "button button-metal carousel-remove-btn")("Remove")
+          legend(
+            a(href := routes.Ublog.modShowCarousel)(trans.web.ublogEditCarousel.txt()),
+            isInCarousel.option("(live)")
+          ),
+          if isInCarousel then
+            button(cls := "button button-metal carousel-remove-btn")(trans.web.ublogRemove.txt())
           else
             span(
               button(cls := "button button-metal carousel-add-btn")("add"),
@@ -320,9 +324,12 @@ ${edition.markdown}
         )
       ),
       fieldset(cls := "submit-fields")(
-        legend("Tags", button(cls := "button button-empty none submit")("Submit")),
+        legend(
+          trans.web.ublogTags.txt(),
+          button(cls := "button button-empty none submit")(trans.web.ublogSubmit.txt())
+        ),
         span(
-          "Evergreen",
+          trans.web.ublogEvergreen.txt(),
           input(id := "evergreen", tpe := "checkbox", evergreen.option(checked)),
           "(for recommendations)"
         ),

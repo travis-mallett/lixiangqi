@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="xBlog">Blog dari %s</string>
   <string name="newPost">Postingan baru</string>
@@ -31,8 +31,50 @@
   <string name="imageAlt">Teks alternatif gambar</string>
   <string name="imageCredit">Kredit gambar</string>
   <string name="deleteBlog">Hapus blog post ini</string>
-  <string name="safeToUseImages">Aman untuk menggunakan gambar dari website ini: </string>
+  <string name="safeToUseImages">Aman untuk menggunakan gambar dari website ini:</string>
   <string name="selectPostTopics">Pilih topik yang sesuai untuk post Anda</string>
   <string name="inappropriateContentAccountClosed">Apapun yang tidak senonoh dapat membuat akun Anda ditutup.</string>
   <string name="blogTips">Tips untuk menulis blog post yang bagus</string>
+  <string name="community">Komunitas</string>
+  <string name="byMonth">Menurut bulan</string>
+  <string name="byTopic">Menurut topik</string>
+  <string name="byLichess">Menurut LiXiangQi</string>
+  <string name="myFriends">Teman saya</string>
+  <string name="myLikes">Saya suka</string>
+  <string name="myBlog">Blog saya</string>
+  <string name="likedBlogs">Tulisan blog yang disukai</string>
+  <string name="continueReadingPost">Lanjutkan membaca tulisan ini</string>
+  <string name="previousBlogPosts">Tulisan blog sebelumnya</string>
+  <string name="createBlogDiscussionHelp">Topik forum akan dibuat agar orang dapat mengomentari tulisanmu.</string>
+  <string name="stickyPost">Sematkan tulisan</string>
+  <string name="stickyPostHelp">Jika dipilih, tulisan ini akan muncul di urutan pertama pada blog dan profilmu.</string>
+  <string name="useImagesYouMadeYourself">Kamu juga dapat menggunakan gambar buatanmu sendiri, foto yang kamu ambil, tangkapan layar LiXiangQi... apa pun yang tidak dilindungi hak cipta orang lain.</string>
+  <string name="safeAndRespectfulContent">Hanya kirim konten yang aman dan sopan. Jangan menyalin konten orang lain.</string>
+  <string name="discussThisBlogPostInTheForum">Diskusikan tulisan blog ini di forum</string>
+  <string name="youBlockedByBlogAuthor">Penulis blog ini memblokirmu.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Tulisan resmi LiXiangQi</string>
+  <string name="publishAsOfficial">Terbitkan sebagai tulisan resmi</string>
+  <string name="publishAsOfficialHelp">Tulisan yang diterbitkan akan muncul di blog LiXiangQi. Penulis aslinya tetap tercantum; penerbit resmi lain tidak dapat mengedit tulisan tersebut.</string>
+  <string name="officialPostPermissionRequired">Moderator blog dapat menjadikan tulisan komunitas sebagai tulisan resmi. Mengubah status resmi yang sudah ada atau menerbitkan draf resmi memerlukan izin penerbitan resmi dari penulis.</string>
+  <string name="articleLanguage">Bahasa artikel</string>
+  <string name="translations">Terjemahan</string>
+  <string name="originalArticle">Artikel asli</string>
+  <string name="translationUnavailable">Artikel ini tidak tersedia dalam bahasa pilihanmu. Pilih edisi yang tersedia di bawah.</string>
+  <string name="translationNeedsReview">Artikel asli telah berubah. Terjemahan ini menunggu peninjauan.</string>
+  <string name="translatedBy">Terjemahan: %s</string>
+  <string name="reviewedBy">Ditinjau: %s</string>
+  <string name="translator">Penerjemah</string>
+  <string name="translationPublished">Terjemahan pertama kali diterbitkan</string>
+  <string name="translationUpdated">Terjemahan diperbarui</string>
+  <string name="translationReviewed">Saya telah meninjau edisi ini dengan membandingkannya dengan naskah asli terbaru untuk memastikan bahasa, ketepatan teknis, dan tampilan hasilnya.</string>
+  <string name="publishTranslation">Terbitkan terjemahan</string>
+  <string name="unpublishTranslation">Batalkan penerbitan terjemahan</string>
+  <string name="translationConflict">Artikel atau terjemahan telah berubah. Muat ulang editor sebelum menyimpan.</string>
+  <string name="translationReviewRequired">Tinjau edisi ini sebelum menerbitkannya.</string>
+  <plurals name="blogPosts">
+    <item quantity="one">%s tulisan blog</item>
+    <item quantity="other">%s tulisan blog</item>
+  </plurals>
+<string name="lichessBlogPostsFromXYear">Tulisan blog LiXiangQi tahun %s</string>
 </resources>

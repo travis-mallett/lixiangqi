@@ -8,20 +8,20 @@
   <string name="materialDifference">Διαφορά υλικού</string>
   <string name="boardHighlights">Φωτισμός σκακιέρας (τελευταία κίνηση και σαχ)</string>
   <string name="pieceDestinations">Προορισμοί κομματιών (έγκυρες κινήσεις και προκινήσεις)</string>
-  <string name="boardCoordinates">Συντεταγμένες σκακιέρας (A-H, 1-8)</string>
+  <string name="boardCoordinates">Συντεταγμένες σκακιέρας (1-9, 一-九)</string>
   <string name="moveListWhilePlaying">Λίστα κινήσεων κατά τη διάρκεια της παρτίδας</string>
   <string name="pgnPieceNotation">Εμφάνιση κινήσεων</string>
-  <string name="chessPieceSymbol">Σύμβολο κομματιού</string>
+  <string name="chessPieceSymbol">Σύμβολο κομματιού σιανγκτσί</string>
   <string name="pgnLetter">Γράμμα (K, Q, R, B, N)</string>
   <string name="zenMode" comment="zenMode&#10;&#10;This is not the religious meaning. Turning this option on takes away make elements of the user interface.&#10;&#10;Can also translate as 'Focus mode' as one example.">Λειτουργία Zεν</string>
   <string name="showPlayerRatings">Εμφάνιση αξιολογήσεων παικτών</string>
   <string name="showFlairs">Εμφάνιση διακριτικών παικτών</string>
-  <string name="explainShowPlayerRatings">Αυτό αποκρύπτει όλες τις βαθμολογίες από την ιστοσελίδα, έτσι ώστε να μπορείτε να επικεντρωθείτε στο σκάκι. Τα παιχνίδια θα εξακολουθούν να αξιολογούνται — η ρύθμιση αυτή επηρεάζει μόνο την εμφάνιση.</string>
+  <string name="explainShowPlayerRatings">Αποκρύπτει τους τίτλους βαθμίδων των παικτών στο LiXiangQi για να συγκεντρώνεστε στο παιχνίδι. Αυτή η ρύθμιση επηρεάζει μόνο όσα βλέπετε εσείς. Οι παρτίδες κατάταξης εξακολουθούν να επηρεάζουν τη βαθμίδα σας στο σιανγκτσί.</string>
   <string name="displayBoardResizeHandle">Εμφάνιση χειριστηρίου αλλαγής μεγέθους σκακιέρας</string>
   <string name="onlyOnInitialPosition">Μόνο στην αρχική θέση</string>
   <string name="inGameOnly">Μόνο κατά τη διάρκεια της παρτίδας</string>
   <string name="exceptInGame">Όχι κατά τη διάρκεια της παρτίδας</string>
-  <string name="chessClock">Σκακιστικό χρονόμετρο</string>
+  <string name="chessClock">Ρολόι σιανγκτσί</string>
   <string name="tenthsOfSeconds">Δέκατα του δευτερολέπτου</string>
   <string name="whenTimeRemainingLessThanTenSeconds" comment="whenTimeRemainingLessThanTenSeconds&#10;&#10;The &amp;lt; symbol is not required (you can write it as a word), just do NOT use &lt; in its place.&#10;&#10;Technical information: &lt; is a reserved character in HTML, which is why it cannot be used.">Όταν απομένουν &lt; 10 δευτερόλεπτα</string>
   <string name="horizontalGreenProgressBars">Οριζόντιες πράσινες γραμμές προόδου</string>
@@ -35,8 +35,8 @@
   <string name="premovesPlayingDuringOpponentTurn">Προκινήσεις (παιγμένες κατά τον χρόνο σκέψης του αντιπάλου)</string>
   <string name="takebacksWithOpponentApproval">Ανακλήσεις (με έγκριση του αντιπάλου)</string>
   <string name="inCasualGamesOnly">Μόνο σε φιλικά παιχνίδια</string>
-  <string name="promoteToQueenAutomatically">Αυτόματη προαγωγή σε βασίλισσα</string>
-  <string name="explainPromoteToQueenAutomatically">Κρατήστε πατημένο το πλήκτρο &lt;ctrl&gt; ενώ κάνετε την προαγωγή για να απενεργοποιήσετε προσωρινά την αυτόματη προαγωγή</string>
+  <string name="promoteToQueenAutomatically">Αυτόματη προαγωγή όταν είναι δυνατή</string>
+  <string name="explainPromoteToQueenAutomatically">Κρατήστε πατημένο το πλήκτρο Ctrl ενώ κάνετε την προαγωγή για να απενεργοποιήσετε προσωρινά την αυτόματη προαγωγή</string>
   <string name="whenPremoving">Μόνο στις προκινήσεις</string>
   <string name="claimDrawOnThreefoldRepetitionAutomatically">Διεκδικήστε ισοπαλία αυτόματα σε τριπλή επανάληψη</string>
   <string name="whenTimeRemainingLessThanThirtySeconds">Όταν απομένουν &lt; 30 δευτερόλεπτα</string>
@@ -45,9 +45,9 @@
   <string name="inCorrespondenceGames">Στις παρτίδες δι\' αλληλογραφίας</string>
   <string name="correspondenceAndUnlimited">Δι\' αλληλογραφίας και απεριορίστου χρόνου</string>
   <string name="confirmResignationAndDrawOffers">Επιβεβαίωση παραίτησης και προσφοράς ισοπαλίας</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Μέθοδος ροκέ</string>
-  <string name="castleByMovingTwoSquares">Ροκέ μετακινώντας τον βασιλιά δύο τετράγωνα</string>
-  <string name="castleByMovingOntoTheRook">Ροκέ μετακινώντας τον βασιλιά πάνω στον πύργο</string>
+  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Τρόπος εκτέλεσης ειδικών κινήσεων</string>
+  <string name="castleByMovingTwoSquares">Μετακίνηση του βασιλιά κατά δύο τετράγωνα</string>
+  <string name="castleByMovingOntoTheRook">Μετακίνηση πάνω στο κομμάτι-στόχο</string>
   <string name="inputMovesWithTheKeyboard">Κάντε κινήσεις με το πληκτρολόγιο</string>
   <string name="inputMovesWithVoice">Εισαγωγή κινήσεων με τη φωνή σας</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Αγκύρωση βελών σε έγκυρες κινήσεις</string>
@@ -64,9 +64,9 @@
   <string name="notifyTournamentSoon">Το τουρνουά ξεκινά σύντομα</string>
   <string name="notifyBroadcasts">Μεταδόσεις</string>
   <string name="notifyTimeAlarm">Λίγος χρόνος σε παρτίδα δι\' αλληλογραφίας</string>
-  <string name="notifyBell">Ειδοποίηση με καμπανάκι εντός του Lichess</string>
-  <string name="notifyPush">Ειδοποίηση συσκευής όταν δεν είστε στο Lichess</string>
-  <string name="notifyWeb">Browser</string>
+  <string name="notifyBell">Ειδοποίηση με καμπανάκι εντός του LiXiangQi</string>
+  <string name="notifyPush">Ειδοποίηση συσκευής όταν δεν είστε στο LiXiangQi</string>
+  <string name="notifyWeb">Πρόγραμμα περιήγησης</string>
   <string name="notifyDevice">Συσκευή</string>
   <string name="bellNotificationSound">Ειδοποίηση με ήχο από καμπανάκι</string>
   <string name="blindfold" comment="As in Blindfold chess">Τυφλό</string>
@@ -89,4 +89,32 @@
   <string name="analysisSettings">Ρυθμίσεις ανάλυσης</string>
   <string name="maneuverArrowsHelp">Ακολουθία κινήσεων μηχανής για το κομμάτι</string>
   <string name="hoverOverSettingLabelsForHelp">Τοποθετήστε τον δείκτη πάνω από τις ετικέτες των ρυθμίσεων για βοήθεια</string>
+  <string name="boardAnimationsCustom">Προσαρμογή</string>
+  <string name="captureAnimation">Αιχμαλώτιση</string>
+  <string name="checkmateAnimation">Ματ</string>
+  <string name="boardEventAnimations">Εφέ κίνησης για το άνοιγμα, το πάρσιμο, το σαχ και το ματ</string>
+  <string name="boardAnimationsOn">Ναι</string>
+  <string name="boardAnimationsOff">Όχι</string>
+  <string name="openingAnimation">Άνοιγμα</string>
+  <string name="checkAnimation">Σαχ</string>
+  <string name="automaticNotation">Αυτόματα (βάσει της γλώσσας του ιστοτόπου)</string>
+  <string name="wxfEnglishNotation">WXF (αγγλικά)</string>
+  <string name="wxfChineseNotation">WXF (κινεζικά)</string>
+  <string name="notifyDirectMessage">Νέο προσωπικό μήνυμα</string>
+  <string name="notifyForumMentions">Αναφορές στο φόρουμ</string>
+  <string name="notifyStudyInvites">Προσκλήσεις σε μελέτες</string>
+  <string name="notifyTournamentStartReminders">Υπενθυμίσεις έναρξης τουρνουά</string>
+  <string name="showCheckableGeneral">Επισήμανση στρατηγού που μπορεί να δεχτεί σαχ</string>
+  <string name="showStaticAnalysisHelp">Εμφάνιση αποθηκευμένων αξιολογήσεων της μηχανής, γραφήματος αξιολόγησης και σχολίων.</string>
+  <string name="showGaugeHelp">Ο δείκτης δείχνει ποια πλευρά θεωρεί ισχυρότερη η μηχανή, τα κόκκινα ή τα μαύρα.</string>
+  <string name="inlineHelp">Εμφάνιση κινήσεων σε συνεχή ροή, μαζί με τις βαριάντες και τα σχόλια.</string>
+  <string name="disclosureModeHelp">Αναπτύξτε ή συμπτύξτε τους κλάδους κινήσεων για να εστιάσετε στη συνέχεια που μελετάτε.</string>
+  <string name="showLiveAnnotationsHelp">Εμφάνιση συμβόλων ποιότητας κινήσεων από την τρέχουσα ανάλυση της μηχανής.</string>
+  <string name="showBestMoveArrowsHelp">Εμφάνιση της καλύτερης κίνησης της μηχανής με βέλος στη σκακιέρα.</string>
+  <string name="showVariationArrowsHelp">Εμφάνιση βελών για εναλλακτικές κινήσεις της μηχανής. Πατήστε Shift για εναλλαγή.</string>
+  <string name="showManeuverMoveArrowsHelp">Εμφάνιση διαδοχικών κινήσεων της μηχανής με το ίδιο κομμάτι.</string>
+  <string name="showMoveAnnotationsOnBoardHelp">Εμφάνιση συμβόλων σχολιασμού δίπλα στο κομμάτι που κινήθηκε.</string>
+  <string name="showUndefendedPiecesHelp">Επισήμανση κομματιών που ο αντίπαλος μπορεί να πάρει κερδίζοντας υλικό.</string>
+  <string name="showPinnedPiecesHelp">Επισήμανση κομματιών που προστατεύουν ένα πολυτιμότερο κομμάτι από επίθεση.</string>
+  <string name="showCheckableGeneralHelp">Επισήμανση στρατηγών που μπορούν να δεχτούν σαχ, με βέλος για την κίνηση που δίνει σαχ.</string>
 </resources>

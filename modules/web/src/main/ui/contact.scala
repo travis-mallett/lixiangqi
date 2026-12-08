@@ -183,8 +183,8 @@ object contact:
               "casual",
               "Why didn't my Xiangqi rank change?",
               frag(
-                p("Only completed games from the ranked 15-minute home-page room affect Xiangqi rank."),
-                p("Challenges, custom games, rematches, AI games, API games, and tournaments are casual.")
+                p(trans.web.contactOnlyCompletedGamesFromTheRanked15.txt()),
+                p(trans.web.contactChallengesCustomGamesRematchesAIGamesAPI.txt())
               )
             ),
             Leaf(
@@ -200,7 +200,9 @@ object contact:
               "Security vulnerability",
               p(
                 "Please refer to our ",
-                a(href := "https://github.com/travis-mallett/lixiangqi/security/policy")("Security policy"),
+                a(href := "https://github.com/travis-mallett/lixiangqi/security/policy")(
+                  trans.web.contactSecurityPolicy.txt()
+                ),
                 "."
               )
             ),
@@ -208,7 +210,7 @@ object contact:
               "other-bug",
               "Other bug",
               frag(
-                p("If you found a new bug, you may report it:"),
+                p(trans.web.contactIfYouFoundANewBugYou.txt()),
                 howToReportBugs
               )
             )
@@ -256,14 +258,16 @@ object contact:
               "GDPR erasure",
               p(
                 "You may request the ",
-                a(href := routes.Account.delete)("complete deletion of your Lixiangqi account.")
+                a(href := routes.Account.delete)(
+                  trans.web.contactCompleteDeletionOfYourLixiangqiAccount.txt()
+                )
               )
             ),
             Leaf(
               "dmca",
               "DMCA / Intellectual Property Take Down Notice",
               p(
-                a(href := "/dmca")("Complete this form"),
+                a(href := "/dmca")(trans.web.contactCompleteThisForm.txt()),
                 " ",
                 "if you are the original copyright holder, or an agent acting on behalf of the copyright holder, and believe Lixiangqi is hosting work(s) you hold the copyright to."
               )
@@ -280,7 +284,7 @@ object contact:
                   "Please contact our Broadcast Team at ",
                   contactEmailLink("broadcast@lixiangqi.com"),
                   " or on ",
-                  a(href := "https://discord.gg/rUFqhX7SzJ")("our discord"),
+                  a(href := "https://discord.gg/rUFqhX7SzJ")(trans.web.contactOurDiscord.txt()),
                   "."
                 )
               )
@@ -298,7 +302,7 @@ object contact:
               "monetize",
               monetizing(),
               frag(
-                p("We are not interested in any way of monetizing Lixiangqi."),
+                p(trans.web.contactWeAreNotInterestedInAnyWay.txt()),
                 p(
                   monetiseNoAdsTrackingOrTraffic()
                 ),
@@ -312,7 +316,7 @@ object contact:
             Leaf(
               "buy",
               buyingLichess(),
-              p("We are not selling, to anyone, for any price. Ever.")
+              p(trans.web.contactWeAreNotSellingToAnyoneFor.txt())
             ),
             Leaf(
               "contact-other",

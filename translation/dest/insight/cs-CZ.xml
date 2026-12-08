@@ -8,4 +8,37 @@
   <string name="crunchingData">Právě pro vás zpracováváme data!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Můžete je požádat o změnu %s</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">nastavení šachových postřehů</string>
+  <string name="insightCrunchingData">Právě pro vás zpracováváme data!</string>
+  <string name="xiangqiInsights">Přehledy xiangqi</string>
+  <string name="insightsHeading">Přehledy</string>
+  <string name="insightPresets">Předvolby</string>
+  <string name="insightFilters">Filtry</string>
+  <string name="clearAllFilters">Vymazat všechny filtry</string>
+  <string name="insightsUnavailable">Přehledy nejsou dostupné.</string>
+  <string name="tryAgainLater">Zkuste to znovu později.</string>
+  <string name="gamesUsedForInsight">Některé partie použité k vytvoření tohoto přehledu</string>
+  <string name="newGamesToLearnFrom">Máte nové partie k rozboru!</string>
+  <string name="updateInsights">Aktualizovat přehledy</string>
+  <string name="tryOutTutor">Vyzkoušet průvodce</string>
+  <string name="compareToYourPeers">Porovnat s ostatními hráči!</string>
+  <string name="insightDefinitions">Vysvětlivky</string>
+  <string name="insightCountsSelected">Vybráno %1$s z %2$s</string>
+  <string name="insightPresetRatingGain">Získávám více ratingových bodů proti slabším, nebo silnějším soupeřům?</string>
+  <string name="insightPresetMoveSpeed">Jak rychle táhnu jednotlivými figurami v bulletu a bleskových partiích?</string>
+  <string name="insightPresetSideAccuracy">Jak přesně hraji za červeného a za černého?</string>
+  <string name="insightPresetPunishBlunders">Jak často potrestám soupeřovy hrubé chyby v jednotlivých fázích partie?</string>
+  <string name="insightPresetMaterialImbalance">Jak materiální nerovnováha ovlivňuje mé výsledky?</string>
+  <string name="insightPresetTimePressure">Jak přesné jsou mé tahy pod časovým tlakem?</string>
+  <string name="insightPresetOpponentRating">Jaký je průměrný rating mých soupeřů v jednotlivých variantách?</string>
+  <string name="insightPresetOpeningAccuracy">Jak dobře táhnu jednotlivými figurami v zahájení?</string>
+  <string name="insightPresetAcplByDate">ACPL podle data</string>
+  <string name="insightPresetBlursByDate">Přehlédnutí podle data</string>
+  <string name="insightPresetAcplByBlur">ACPL podle přehlédnutí</string>
+  <string name="insightPresetBlursByResult">Přehlédnutí podle výsledku</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL podle odchylky v čase</string>
+  <string name="insightPresetBlurByTimeVariance">Přehlédnutí podle odchylky v čase</string>
+  <string name="insightPresetTimeVarianceByDate">Odchylka v čase podle data</string>
+  <string name="insightSelectAll">Vybrat vše</string>
+  <string name="insightAllSelected">Vybráno vše</string>
+  <string name="insightNoMatchesFound">Nic nenalezeno</string>
 </resources>

@@ -33,4 +33,19 @@
     <item quantity="other">Đã tìm được %s ván cờ</item>
   </plurals>
   <string name="ratingExplanation">Hệ số trung bình của cả hai kỳ thủ</string>
+  <string name="sourceArena">Đấu trường</string>
+  <string name="sourceSwiss">Hệ Thụy Sĩ</string>
+  <string name="resultVariantEnd">Kết thúc theo luật biến thể</string>
+  <string name="resultInsufficientMaterialClaim">Khiếu nại không đủ quân</string>
+  <string name="resultClockFlag">Hết giờ</string>
+  <string name="sourcePosition">Thế cờ</string>
+  <string name="invalidDateRange">Thời điểm bắt đầu phải trước thời điểm kết thúc.</string>
+  <string name="sourcePool">Nhóm ghép cặp</string>
+  <string name="sourceSimul">Đấu đồng thời</string>
+  <string name="sourceFriend">Bạn bè</string>
+  <string name="sourceAi">Máy tính</string>
+  <string name="all">Tất cả</string>
+  <string name="resultResign">Đầu hàng</string>
+  <string name="resultMate">Chiếu bí</string>
+  <string name="computerLevel">cấp %s</string>
 </resources>

@@ -1,2 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="xChessInsights">Izibalo ze-xiangqi zika-%s</string>
+  <string name="xHasNoChessInsights">U-%s akakabi nazo izibalo ze-xiangqi!</string>
+  <string name="insightsAreProtected">Izibalo ze-xiangqi zika-%s zivikelekile</string>
+  <string name="cantSeeInsights">Siyaxolisa, awukwazi ukubona izibalo ze-xiangqi zika-%s.</string>
+  <string name="generateInsights">Khiqiza izibalo ze-xiangqi zika-%s</string>
+  <string name="crunchingData">Sikucubungulela idatha yakho manje!</string>
+  <string name="maybeAskThemToChangeTheir">Mhlawumbe ungamcela ashintshe %s zakhe?</string>
+  <string name="insightsSettings">izilungiselelo zezibalo</string>
+  <string name="xiangqiInsights">Izibalo ze-xiangqi</string>
+  <string name="insightsHeading">Ukuhlaziywa kwezibalo</string>
+  <string name="insightPresets">Okuhlelwe kusengaphambili</string>
+  <string name="insightFilters">Izihlungi</string>
+  <string name="clearAllFilters">Sula zonke izihlungi</string>
+  <string name="insightsUnavailable">Ukuhlaziywa kwezibalo akutholakali.</string>
+  <string name="tryAgainLater">Sicela uzame futhi kamuva.</string>
+  <string name="gamesUsedForInsight">Eminye yemidlalo esetshenziselwe ukukhiqiza lezi zibalo</string>
+  <string name="newGamesToLearnFrom">Kunemidlalo emisha ongafunda kuyo!</string>
+  <string name="updateInsights">Buyekeza izibalo</string>
+  <string name="tryOutTutor">Zama Umfundisi</string>
+  <string name="compareToYourPeers">Ziqhathanise nontanga yakho!</string>
+  <string name="insightCrunchingData">Sikucubungulela idatha yakho manje!</string>
+  <string name="insightDefinitions">Izincazelo</string>
+  <string name="insightCountsSelected">Kukhethwe okungu-%1$s kokungu-%2$s</string>
+  <string name="insightPresetRatingGain">Ngithola amaphuzu amaningi ezinga uma ngidlala nezimbangi ezibuthakathaka noma ezinamandla kunami?</string>
+  <string name="insightPresetMoveSpeed">Ngisheshisa kangakanani ukuhambisa uhlamvu ngalunye emidlalweni ye-Bullet ne-Blitz?</string>
+  <string name="insightPresetSideAccuracy">Nginemba kangakanani uma ngidlala ngoBomvu noma ngoMnyama?</string>
+  <string name="insightPresetPunishBlunders">Ngivame kangakanani ukusebenzisa amaphutha amakhulu embangi yami esigabeni ngasinye somdlalo?</string>
+  <string name="insightPresetMaterialImbalance">Ukungalingani kwenani lezinhlamvu kuyithinta kanjani imiphumela yami?</string>
+  <string name="insightPresetTimePressure">Inembe kangakanani iminyakazo yami uma isikhathi singicindezela?</string>
+  <string name="insightPresetOpponentRating">Singakanani isilinganiso samaphuzu ezimbangi zami ohlotsheni ngalunye lomdlalo?</string>
+  <string name="insightPresetOpeningAccuracy">Ngiluhambisa kahle kangakanani uhlamvu ngalunye ekuvuleni?</string>
+  <string name="insightPresetAcplByDate">I-ACPL ngosuku</string>
+  <string name="insightPresetBlursByDate">Ukusuka ekhasini ngosuku</string>
+  <string name="insightPresetAcplByBlur">I-ACPL ngokusuka ekhasini</string>
+  <string name="insightPresetBlursByResult">Ukusuka ekhasini ngomphumela</string>
+  <string name="insightPresetAcplByTimeVariance">I-ACPL ngokwehluka kwesikhathi</string>
+  <string name="insightPresetBlurByTimeVariance">Ukusuka ekhasini ngokwehluka kwesikhathi</string>
+  <string name="insightPresetTimeVarianceByDate">Ukwehluka kwesikhathi ngosuku</string>
+  <string name="insightSelectAll">Khetha konke</string>
+  <string name="insightAllSelected">Konke kukhethiwe</string>
+  <string name="insightNoMatchesFound">Akutholakalanga okufanayo</string>
+</resources>

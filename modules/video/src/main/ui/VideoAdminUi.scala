@@ -28,28 +28,30 @@ final class VideoAdminUi(helpers: Helpers):
       needsAttention: Boolean,
       query: Option[String]
   )(using Context) =
-    page("Manage video library"):
+    page(trans.web.videoManageVideoLibrary.txt()):
       frag(
         boxTop(
           div(cls := "video-admin-heading")(
-            span(cls := "video-admin-heading__eyebrow")("Content manager"),
-            h1("Video library"),
-            p("Review, organize, and publish externally hosted videos.")
+            span(cls := "video-admin-heading__eyebrow")(trans.web.videoContentManager.txt()),
+            h1(trans.site.videoLibrary.txt()),
+            p(trans.web.videoReviewOrganizeAndPublishExternallyHostedVideos.txt())
           ),
           div(cls := "box__top__actions")(
-            a(cls := "button button-empty", href := routes.Video.index, dataIcon := Icon.Eye)("View library"),
-            a(cls := "button button-empty", href := routes.VideoAdmin.reorder)("Reorder"),
+            a(cls := "button button-empty", href := routes.Video.index, dataIcon := Icon.Eye)(
+              trans.web.videoViewLibrary.txt()
+            ),
+            a(cls := "button button-empty", href := routes.VideoAdmin.reorder)(trans.web.videoReorder.txt()),
             a(cls := "button button-empty", href := routes.VideoAdmin.tags)(trv.manageTags()),
             a(
               cls := "button button-green text",
               dataIcon := Icon.PlusButton,
               href := routes.VideoAdmin.form
-            )("Add video")
+            )(trans.web.videoAddVideo.txt())
           )
         ),
         standardFlash,
         div(cls := "video-admin-workspace")(
-          st.nav(cls := "video-admin-tabs", aria.label := "Video status")(
+          st.nav(cls := "video-admin-tabs", aria.label := trans.web.videoVideoStatus.txt())(
             filterLink("All", none, attention = false, activeStatus.isEmpty && !needsAttention),
             VideoStatus.values.map: status =>
               filterLink(status.label, status.some, attention = false, activeStatus.contains(status)),
@@ -64,13 +66,17 @@ final class VideoAdminUi(helpers: Helpers):
                 tpe := "search",
                 name := "q",
                 value := query,
-                aria.label := "Search videos",
-                placeholder := "Search by title, channel, or tag"
+                aria.label := trans.web.videoSearchVideos.txt(),
+                placeholder := trans.web.videoSearchByTitleChannelOrTag.txt()
               ),
               query.map(_ =>
-                a(cls := "video-admin-search__clear", href := routes.VideoAdmin.index())("Clear")
+                a(cls := "video-admin-search__clear", href := routes.VideoAdmin.index())(
+                  trans.web.videoClear.txt()
+                )
               ),
-              button(cls := "button text", tpe := "submit", dataIcon := Icon.Search)("Search")
+              button(cls := "button text", tpe := "submit", dataIcon := Icon.Search)(
+                trans.web.videoSearch.txt()
+              )
             ),
             span(cls := "video-admin-result-count")(
               strong(videos.nbResults),
@@ -89,7 +95,7 @@ final class VideoAdminUi(helpers: Helpers):
                 dataIcon := Icon.PlusButton,
                 href := routes.VideoAdmin.form
               )(
-                "Add video"
+                trans.web.videoAddVideo.txt()
               )
             )
           else
@@ -97,11 +103,11 @@ final class VideoAdminUi(helpers: Helpers):
               table(cls := "slist video-admin-list")(
                 thead(
                   tr(
-                    th("Video"),
-                    th(cls := "video-admin-list__provider-column")("Provider"),
-                    th(cls := "video-admin-list__status-column")("Status"),
-                    th(cls := "video-admin-list__updated-column")("Updated"),
-                    th(cls := "video-admin-list__actions-column")("Actions")
+                    th(trans.web.videoVideo.txt()),
+                    th(cls := "video-admin-list__provider-column")(trans.web.videoProvider.txt()),
+                    th(cls := "video-admin-list__status-column")(trans.web.videoStatus.txt()),
+                    th(cls := "video-admin-list__updated-column")(trans.web.videoUpdated.txt()),
+                    th(cls := "video-admin-list__actions-column")(trans.web.videoActions.txt())
                   )
                 ),
                 tbody(cls := "infinite-scroll")(
@@ -140,12 +146,14 @@ final class VideoAdminUi(helpers: Helpers):
       )
     )(label)
 
-  private def videoRow(video: Video) =
+  private def videoRow(video: Video)(using Translate) =
     tr(
       td(
         div(cls := "video-admin-list__video")(
           div(cls := "video-admin-list__thumbnail")(
-            video.thumbnail.fold[Frag](span("No thumbnail"))(url => img(src := url, alt := ""))
+            video.thumbnail.fold[Frag](span(trans.web.videoNoThumbnail.txt()))(url =>
+              img(src := url, alt := "")
+            )
           ),
           div(cls := "video-admin-list__copy")(
             a(cls := "video-admin-list__title", href := routes.VideoAdmin.edit(video.id))(video.title),
@@ -176,9 +184,11 @@ final class VideoAdminUi(helpers: Helpers):
       td(cls := "video-admin-list__actions-column")(
         div(cls := "video-admin-list__actions")(
           a(cls := "button button-empty", href := routes.VideoAdmin.edit(video.id), dataIcon := Icon.Pencil)(
-            "Edit"
+            trans.web.videoEdit.txt()
           ),
-          a(cls := "button button-empty", href := routes.Video.show(video.id), dataIcon := Icon.Eye)("View"),
+          a(cls := "button button-empty", href := routes.Video.show(video.id), dataIcon := Icon.Eye)(
+            trans.web.videoView.txt()
+          ),
           video.status match
             case VideoStatus.Published => statusForm(video, VideoStatus.Draft, "Unpublish")
             case VideoStatus.Draft => statusForm(video, VideoStatus.Published, "Publish")
@@ -222,15 +232,17 @@ final class VideoAdminUi(helpers: Helpers):
             )
           ),
           div(cls := "box__top__actions")(
-            a(cls := "button button-empty", href := routes.VideoAdmin.index())("Back to videos"),
+            a(cls := "button button-empty", href := routes.VideoAdmin.index())(
+              trans.web.videoBackToVideos.txt()
+            ),
             video.map: current =>
               a(cls := "button button-empty", href := routes.Video.show(current.id), dataIcon := Icon.Eye)(
-                "Preview"
+                trans.web.videoPreview.txt()
               ),
             video.map: current =>
               postForm(cls := "inline", action := routes.VideoAdmin.refresh(current.id))(
                 button(cls := "button button-empty", tpe := "submit", dataIcon := Icon.Reload)(
-                  "Refresh metadata"
+                  trans.web.videoRefreshMetadata.txt()
                 )
               )
           )
@@ -242,8 +254,8 @@ final class VideoAdminUi(helpers: Helpers):
             st.section(cls := "video-editor-card video-editor-source")(
               div(cls := "video-editor-card__heading")(
                 div(
-                  h2("Video source"),
-                  p("Paste the public video URL, then import its available details.")
+                  h2(trans.web.videoVideoSource.txt()),
+                  p(trans.web.videoPasteThePublicVideoURLThenImport.txt())
                 ),
                 span(cls := "video-editor-step")("1")
               ),
@@ -259,33 +271,38 @@ final class VideoAdminUi(helpers: Helpers):
                     cls := "button video-metadata-preview",
                     tpe := "button",
                     dataPreviewUrl := routes.VideoAdmin.preview.url
-                  )("Fetch details")
+                  )(trans.web.videoFetchDetails.txt())
                 ),
               div(cls := "video-metadata-result", aria.live := "polite")(
                 video match
                   case Some(current) =>
                     frag(
-                      current.thumbnail.map(url => img(src := url, alt := "Video thumbnail")),
+                      current.thumbnail.map(url =>
+                        img(src := url, alt := trans.web.videoVideoThumbnail.txt())
+                      ),
                       div(cls := "video-metadata-result__copy")(
                         strong(s"${current.source.provider.label} video connected"),
                         span("Metadata last checked ", momentFromNow(current.metadata.refreshedAt)),
                         current.metadata.error.map(error => span(cls := "error")(error)),
                         (!current.metadata.available).option(
-                          span(cls := "error")("Provider reports unavailable")
+                          span(cls := "error")(trans.web.videoProviderReportsUnavailable.txt())
                         )
                       )
                     )
                   case None =>
                     div(cls := "video-metadata-result__empty")(
-                      strong("No preview yet"),
-                      span("Fetch details to verify the link and fill in available metadata.")
+                      strong(trans.web.videoNoPreviewYet.txt()),
+                      span(trans.web.videoFetchDetailsToVerifyTheLinkAnd.txt())
                     )
               )
             ),
             div(cls := "video-editor-layout")(
               st.section(cls := "video-editor-card video-editor-details")(
                 div(cls := "video-editor-card__heading")(
-                  div(h2("Details"), p("Describe the video so people can find the right lesson quickly.")),
+                  div(
+                    h2(trans.web.videoDetails.txt()),
+                    p(trans.web.videoDescribeTheVideoSoPeopleCanFind.txt())
+                  ),
                   span(cls := "video-editor-step")("2")
                 ),
                 form3.split(
@@ -295,12 +312,12 @@ final class VideoAdminUi(helpers: Helpers):
                 form3.group(
                   form("description"),
                   "Description",
-                  help = frag("Optional. If left blank, the provider description is shown.").some
+                  help = frag(trans.web.videoOptionalIfLeftBlankTheProviderDescription.txt()).some
                 )(form3.textarea(_)(rows := 7)),
                 form3.group(
                   form("tags"),
                   "Tags",
-                  help = frag("Add up to 20 tags with commas, or choose from existing library tags.").some
+                  help = frag(trans.web.videoAddUpTo20TagsWithCommas.txt()).some
                 ): field =>
                   div(cls := "video-tag-picker")(
                     div(cls := "video-tag-picker__selected", aria.live := "polite")(
@@ -315,10 +332,10 @@ final class VideoAdminUi(helpers: Helpers):
                           )("×")
                         )
                     ),
-                    form3.input(field)(placeholder := "Type a tag, then add a comma"),
+                    form3.input(field)(placeholder := trans.web.videoTypeATagThenAddAComma.txt()),
                     tags.nonEmpty.option:
                       div(cls := "video-tag-picker__popular")(
-                        span(cls := "video-tag-picker__label")("Existing tags"),
+                        span(cls := "video-tag-picker__label")(trans.web.videoExistingTags.txt()),
                         div(cls := "video-tag-picker__options")(
                           tags
                             .sortBy(tag => (-tag.nb, tag.tag))
@@ -337,14 +354,17 @@ final class VideoAdminUi(helpers: Helpers):
               st.aside(cls := "video-editor-sidebar")(
                 st.section(cls := "video-editor-card")(
                   div(cls := "video-editor-card__heading")(
-                    div(h2("Audience & playback"), p("Control where this lesson fits in the library.")),
+                    div(
+                      h2(trans.web.videoAudiencePlayback.txt()),
+                      p(trans.web.videoControlWhereThisLessonFitsInThe.txt())
+                    ),
                     span(cls := "video-editor-step")("3")
                   ),
                   form3.group(
                     form("targets"),
                     "Skill levels",
                     klass = "video-target-options",
-                    help = frag("Choose every level that benefits from this video.").some
+                    help = frag(trans.web.videoChooseEveryLevelThatBenefitsFromThis.txt()).some
                   ): field =>
                     checkboxes(
                       field,
@@ -357,19 +377,22 @@ final class VideoAdminUi(helpers: Helpers):
                       form("lang"),
                       "Language",
                       half = true,
-                      help = frag("Example: en, zh, or vi.").some
+                      help = frag(trans.web.videoExampleEnZhOrVi.txt()).some
                     )(form3.input(_)),
                     form3.group(
                       form("startTime"),
                       "Start at",
                       half = true,
-                      help = frag("Seconds from the beginning.").some
+                      help = frag(trans.web.videoSecondsFromTheBeginning.txt()).some
                     )(form3.input(_, typ = "number"))
                   )
                 ),
                 st.section(cls := "video-editor-card")(
                   div(cls := "video-editor-card__heading")(
-                    div(h2("Visibility"), p("Choose whether the video is ready for the public library.")),
+                    div(
+                      h2(trans.web.videoVisibility.txt()),
+                      p(trans.web.videoChooseWhetherTheVideoIsReadyFor.txt())
+                    ),
                     span(cls := "video-editor-step")("4")
                   ),
                   form3.group(form("status"), "Status")(
@@ -378,13 +401,13 @@ final class VideoAdminUi(helpers: Helpers):
                   form3.checkboxGroup(
                     form("ads"),
                     "Contains paid promotion",
-                    help = frag("Label externally sponsored or promotional content.").some
+                    help = frag(trans.web.videoLabelExternallySponsoredOrPromotionalContent.txt()).some
                   )
                 )
               )
             ),
             form3.actions(
-              a(cls := "button button-empty", href := routes.VideoAdmin.index())("Cancel"),
+              a(cls := "button button-empty", href := routes.VideoAdmin.index())(trans.site.cancel.txt()),
               form3.submit(video.fold("Add video")(_ => "Save changes"))
             )
           ),
@@ -393,16 +416,16 @@ final class VideoAdminUi(helpers: Helpers):
             .map: current =>
               div(cls := "video-danger-zone")(
                 div(
-                  strong("Archive video"),
-                  p("Remove this video from normal management views without deleting its record.")
+                  strong(trans.web.videoArchiveVideo.txt()),
+                  p(trans.web.videoRemoveThisVideoFromNormalManagementViews.txt())
                 ),
                 postForm(action := routes.VideoAdmin.status(current.id, VideoStatus.Archived.key))(
                   button(
                     cls := "button button-red button-empty yes-no-confirm",
                     tpe := "submit",
                     dataIcon := Icon.Trash,
-                    title := "Archive this video?"
-                  )("Archive video")
+                    title := trans.web.videoArchiveThisVideo.txt()
+                  )(trans.web.videoArchiveVideo.txt())
                 )
               )
         )
@@ -504,24 +527,26 @@ final class VideoAdminUi(helpers: Helpers):
     )
 
   def reorder(videos: List[Video])(using Context) =
-    page("Reorder video library"):
+    page(trans.web.videoReorderVideoLibrary.txt()):
       frag(
         boxTop(
           div(cls := "video-admin-heading")(
-            span(cls := "video-admin-heading__eyebrow")("Library organization"),
-            h1("Reorder videos"),
-            p("Set the default order visitors see in the published library.")
+            span(cls := "video-admin-heading__eyebrow")(trans.web.videoLibraryOrganization.txt()),
+            h1(trans.web.videoReorderVideos.txt()),
+            p(trans.web.videoSetTheDefaultOrderVisitorsSeeIn.txt())
           ),
           div(cls := "box__top__actions")(
-            a(cls := "button button-empty", href := routes.VideoAdmin.index())("Back to videos"),
-            a(cls := "button button-empty", href := routes.Video.index)("View library")
+            a(cls := "button button-empty", href := routes.VideoAdmin.index())(
+              trans.web.videoBackToVideos.txt()
+            ),
+            a(cls := "button button-empty", href := routes.Video.index)(trans.web.videoViewLibrary.txt())
           )
         ),
         standardFlash,
         div(cls := "video-admin-reorder box-pad")(
           div(cls := "video-admin-reorder__intro")(
-            strong("Published videos"),
-            p("Drag each row by its handle, or use the arrow buttons for keyboard-friendly ordering.")
+            strong(trans.web.videoPublishedVideos.txt()),
+            p(trans.web.videoDragEachRowByItsHandleOr.txt())
           ),
           postForm(action := routes.VideoAdmin.reorderApply)(
             input(
@@ -535,7 +560,9 @@ final class VideoAdminUi(helpers: Helpers):
                 li(dataVideoId := video.id)(
                   span(cls := "video-reorder-handle", dataIcon := Icon.Move, aria.hidden := "true"),
                   div(cls := "video-reorder-thumbnail")(
-                    video.thumbnail.fold[Frag](span("No thumbnail"))(url => img(src := url, alt := ""))
+                    video.thumbnail.fold[Frag](span(trans.web.videoNoThumbnail.txt()))(url =>
+                      img(src := url, alt := "")
+                    )
                   ),
                   span(cls := "video-reorder-copy")(strong(video.title), small(video.author)),
                   span(cls := "video-reorder-buttons")(
@@ -555,7 +582,9 @@ final class VideoAdminUi(helpers: Helpers):
                 )
             ),
             div(cls := "form-actions single")(
-              button(cls := "button submit text", dataIcon := Icon.Checkmark, tpe := "submit")("Save order")
+              button(cls := "button submit text", dataIcon := Icon.Checkmark, tpe := "submit")(
+                trans.web.videoSaveOrder.txt()
+              )
             )
           )
         )

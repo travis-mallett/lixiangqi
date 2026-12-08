@@ -8,4 +8,37 @@
   <string name="crunchingData">Dữ liệu bạn yêu cầu đang được phân nhỏ ngay bây giờ!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Có thể bảo họ thay đổi %s?</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">cài đặt phân tích chi tiết</string>
+  <string name="insightCrunchingData">Dữ liệu bạn yêu cầu đang được phân nhỏ ngay bây giờ!</string>
+  <string name="compareToYourPeers">So sánh với những người chơi khác!</string>
+  <string name="updateInsights">Cập nhật thông tin</string>
+  <string name="insightPresetBlursByDate">Nước đi thiếu chính xác theo ngày</string>
+  <string name="insightPresetAcplByDate">ACPL theo ngày</string>
+  <string name="insightSelectAll">Chọn tất cả</string>
+  <string name="insightPresetBlurByTimeVariance">Nước đi thiếu chính xác theo độ chênh lệch thời gian</string>
+  <string name="insightNoMatchesFound">Không tìm thấy kết quả</string>
+  <string name="insightCountsSelected">%1$s / %2$s đã chọn</string>
+  <string name="tryAgainLater">Vui lòng thử lại sau.</string>
+  <string name="insightPresetTimeVarianceByDate">Độ chênh lệch thời gian theo ngày</string>
+  <string name="insightPresetSideAccuracy">Tôi đi chính xác đến đâu khi cầm Đỏ hoặc Đen?</string>
+  <string name="insightAllSelected">Đã chọn tất cả</string>
+  <string name="tryOutTutor">Dùng thử Gia sư</string>
+  <string name="insightPresetTimePressure">Các nước đi của tôi chính xác đến đâu khi bị áp lực thời gian?</string>
+  <string name="insightPresetOpponentRating">Điểm hạng trung bình của đối thủ ở mỗi biến thể là bao nhiêu?</string>
+  <string name="insightsHeading">Thông tin</string>
+  <string name="insightPresetPunishBlunders">Tôi tận dụng sai lầm của đối thủ ở từng giai đoạn ván đấu thường xuyên ra sao?</string>
+  <string name="insightsUnavailable">Không thể xem thông tin lúc này.</string>
+  <string name="insightPresets">Mẫu</string>
+  <string name="insightPresetMaterialImbalance">Chênh lệch quân số ảnh hưởng đến kết quả của tôi thế nào?</string>
+  <string name="gamesUsedForInsight">Một số ván được dùng để tạo thông tin này</string>
+  <string name="newGamesToLearnFrom">Có ván mới để học hỏi!</string>
+  <string name="insightPresetOpeningAccuracy">Tôi đi từng quân chính xác đến đâu trong khai cuộc?</string>
+  <string name="insightPresetMoveSpeed">Tôi đi từng quân nhanh đến mức nào trong cờ chớp và cờ siêu chớp?</string>
+  <string name="clearAllFilters">Xóa mọi bộ lọc</string>
+  <string name="xiangqiInsights">Thông tin cờ tướng</string>
+  <string name="insightPresetRatingGain">Tôi tăng điểm hạng nhiều hơn khi đấu với đối thủ yếu hay mạnh?</string>
+  <string name="insightFilters">Bộ lọc</string>
+  <string name="insightPresetAcplByBlur">ACPL theo mức độ thiếu chính xác</string>
+  <string name="insightPresetBlursByResult">Nước đi thiếu chính xác theo kết quả</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL theo độ chênh lệch thời gian</string>
+  <string name="insightDefinitions">Định nghĩa</string>
 </resources>

@@ -362,7 +362,6 @@
   <string name="viewTournament">பந்தயத்தைக் காண்க</string>
   <string name="backToTournament">பந்தயத்திற்குத் திரும்பு</string>
   <string name="noDrawBeforeSwissLimit">சுவிசு விளையாட்டுப் பந்தயங்களில் 30 நகர்த்தல்களுக்கு முன் ஆட்டத்தைச் இழுபறி கோர முடியாது.</string>
-  <string name="thematic">கரு</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">%s மதிப்பிட்ட ஆட்டம்</item>
     <item quantity="other">%s மதிப்பிட்ட ஆட்டங்கள்</item>

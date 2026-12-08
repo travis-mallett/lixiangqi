@@ -42,10 +42,10 @@ export function userHtml(ctrl: RoundController, player: Player, position: TopOrB
             : {},
           attrs: {
             title: connecting
-              ? 'Connecting to the game'
+              ? i18n.site.roundConnectingToGame
               : player.onGame
-                ? 'Joined the game'
-                : 'Left the game',
+                ? i18n.site.roundJoinedGame
+                : i18n.site.roundLeftGame,
           },
         }),
         userLink({
@@ -73,7 +73,11 @@ export function userHtml(ctrl: RoundController, player: Player, position: TopOrB
     [
       hl('icon.line', {
         attrs: {
-          title: connecting ? 'Connecting to the game' : player.onGame ? 'Joined the game' : 'Left the game',
+          title: connecting
+            ? i18n.site.roundConnectingToGame
+            : player.onGame
+              ? i18n.site.roundJoinedGame
+              : i18n.site.roundLeftGame,
         },
       }),
       hl('name', player.name || i18n.site.anonymous),

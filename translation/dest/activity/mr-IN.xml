@@ -6,10 +6,6 @@
     <item quantity="one">Lichess.org ला %2$s यांनी %1$s महिन्यासाठी सहकार्य केले</item>
     <item quantity="other">Lichess.org ला %2$s यांनी %1$s महिन्यांसाठी सहकार्य केले</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">%2$s या स्थितीचा %1$s वेळा सराव केला</item>
-    <item quantity="other">%2$s या स्थितीचा %1$s वेळ सराव केला</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s कोडे सोडवले</item>
     <item quantity="other">%s कोडी सोडवली</item>

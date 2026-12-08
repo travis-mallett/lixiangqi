@@ -82,10 +82,10 @@ async function showModBlogSubmitDlg(e: Event) {
       },
     ],
     htmlText: $html`
-      <textarea class="note" rows="5" cols="50" placeholder="Mod notes" maxlength="800">${noteHtml}</textarea>
+      <textarea class="note" rows="5" cols="50" placeholder="${escapeHtml(i18n.site.modBlogNotes)}" maxlength="800">${noteHtml}</textarea>
       <span>
-        <button class="button button-empty button-red cancel">cancel</button>
-        <button class="button button-metal submit">submit</button>
+        <button class="button button-empty button-red cancel">${escapeHtml(i18n.site.dialogCancelLowercase)}</button>
+        <button class="button button-metal submit">${escapeHtml(i18n.site.dialogSubmitLowercase)}</button>
       </span>`,
   });
   if (res.returnValue === 'cancel')
@@ -144,11 +144,11 @@ function rewireModPost() {
     .querySelector<HTMLElement>('.carousel-remove-btn')
     ?.addEventListener('click', () => submit({ featured: false }));
   modTools.querySelector<HTMLElement>('.carousel-pin-btn')?.addEventListener('click', async () => {
-    const days = await prompt('How many days?', '7', (n: string) => Number(n) > 0 && Number(n) < 31);
+    const days = await prompt(i18n.site.howManyDays, '7', (n: string) => Number(n) > 0 && Number(n) < 31);
     if (days) await submit({ featured: true, featuredUntil: Number(days) });
   });
   assessBtn.addEventListener('click', async () => {
-    assessBtn.insertAdjacentHTML('afterend', spinnerHtml);
+    assessBtn.insertAdjacentHTML('afterend', spinnerHtml());
     assessBtn.disabled = true;
     assessBtn.classList.add('disabled');
     const rsp = await xhr.textRaw(assessBtn.dataset.url!, { method: 'POST' });

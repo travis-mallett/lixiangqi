@@ -2,6 +2,9 @@
 <resources>
   <string name="settings">Izilungiselelo</string>
   <string name="closeAccount">Vala i-akhawunti</string>
-  <string name="cantOpenSimilarAccount">Ngeke uvunyelwe ukuvula i-akhawunti entsha enegama elifanayo, noma ngabe icala lihlukile.</string>
+  <string name="cantOpenSimilarAccount">Ngeke uvunyelwe ukuvula enye i-akhawunti enegama elifanayo, ngisho noma ushintsha izinhlamvu ezinkulu nezincane.</string>
   <string name="thisAccountIsClosed">Le akhawunti ivaliwe.</string>
+  <string name="managedAccountCannotBeClosed">I-akhawunti yakho iphethwe omunye umuntu, ngakho ayikwazi ukuvalwa.</string>
+  <string name="cancelKeepAccount">Khansela, ugcine i-akhawunti yami</string>
+  <string name="closeAccountAreYouSure">Uqinisekile ukuthi ufuna ukuvala i-akhawunti yakho?</string>
 </resources>

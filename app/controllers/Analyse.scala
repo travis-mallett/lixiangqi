@@ -37,6 +37,12 @@ final class Analyse(
       pov: Pov,
       userTv: Option[lila.user.User]
   )(using ctx: Context): Fu[Result] =
+    if pov.game.playable && ctx.userId.exists(id => pov.game.players.exists(_.isUser(id))) then
+      val player = pov.game.players.find(p => ctx.userId.exists(p.isUser)).get
+      fuccess(Redirect(s"/${pov.game.fullIdOf(player.color).value}"))
+    else replayPage(pov, userTv)
+
+  private def replayPage(pov: Pov, userTv: Option[lila.user.User])(using ctx: Context): Fu[Result] =
     val owner = ctx.userId.exists(pov.player.isUser)
     val initialFen = Some[chess.format.Fen.Full](chess.format.Fen.Full(pov.game.xiangqi.initialFen))
     for
@@ -71,7 +77,12 @@ final class Analyse(
         metadata(if pov.game.isBanqi then "First" else "Red"),
         metadata(if pov.game.isBanqi then "Second" else "Black")
       )
+      notes <- ctx.userId
+        .filter(id => pov.game.players.exists(_.isUser(id)))
+        .traverse:
+          env.analyse.gameNotebook.get(pov.gameId, _)
       data = buildReplayAnalyseData(pov, names, metadata, owner, reviewBase)
+        .add("notebook" -> notes.flatMap(n => (n \ "data").asOpt[JsObject]))
       analysisRequestUrl = (analysis.isEmpty && lila.game.GameExt.analysable(pov.game)).option(
         routes.Analyse.requestAnalysis(pov.gameId).url
       )

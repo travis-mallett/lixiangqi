@@ -22,4 +22,23 @@
   <string name="videoNotFound">Nie znaleziono filmu!</string>
   <string name="xByY">%1$s utworzony przez %2$s</string>
   <string name="allNbVideoTags">Wszystkie %s tagów filmów</string>
+  <string name="seeAll">Zobacz wszystkie</string>
+  <string name="curatedOrder">Zalecana kolejność</string>
+  <string name="uploadNewest">Data przesłania (od najnowszych)</string>
+  <string name="uploadOldest">Data przesłania (od najstarszych)</string>
+  <string name="mostViewed">Najczęściej oglądane w LiXiangQi</string>
+  <string name="titleOrder">Tytuł</string>
+  <string name="libraryViewsHelp">Liczba wyświetleń obejmuje zalogowanych użytkowników LiXiangQi.</string>
+  <string name="browseByLevel">Przeglądaj filmy według poziomu i tematu.</string>
+  <string name="manageTags">Zarządzaj tagami</string>
+  <string name="tagDescription">Opis tagu</string>
+  <string name="editTag">Edytuj tag</string>
+  <string name="tagOrderHelp">Ustaw kolejność sekcji na stronie Filmów. Przeciągaj wiersze za uchwyty lub użyj przycisków strzałek. Wybierz tag, aby edytować jego opis i kolejność filmów.</string>
+  <string name="saveOrder">Zapisz kolejność</string>
+  <string name="backToVideos">Wróć do filmów</string>
+  <string name="reorderVideos">Zmień kolejność filmów</string>
+  <string name="videoOrderHelp">Ustaw zalecaną kolejność w ramach tego tagu. Przeciągaj wiersze za uchwyty lub użyj przycisków strzałek.</string>
+  <string name="moveUp">Przenieś w górę</string>
+  <string name="moveDown">Przenieś w dół</string>
+  <string name="uploadDateHelp">Filmy bez znanej daty przesłania są wyświetlane na końcu.</string>
 </resources>

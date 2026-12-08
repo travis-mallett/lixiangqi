@@ -62,7 +62,7 @@
   <string name="downloadGame">下载对局</string>
   <string name="studyUrl">研习链接</string>
   <string name="currentChapterUrl">当前章节链接</string>
-  <string name="youCanPasteThisInTheForumToEmbed">您可以将此链接粘贴到论坛或您的 Lichess 博客中以嵌入</string>
+  <string name="youCanPasteThisInTheForumToEmbed">您可以将此链接粘贴到论坛或您的 LiXiangQi 博客中以嵌入</string>
   <string name="startAtInitialPosition">从初始局面开始</string>
   <string name="startAtX">从 %s 开始</string>
   <string name="embedInYourWebsite">嵌入您的网站</string>
@@ -98,7 +98,7 @@
   <string name="loadAGameFromPgn">从 PGN 加载对局</string>
   <string name="automatic">自动</string>
   <plurals name="pasteYourPgnTextHereUpToNbGames" comment="It is possible to create multiple chapters in one go. Please try to convey this using a short translation.">
-    <item quantity="other">在此处以 PGN 文本格式粘贴对局。每个对局将创建一个新章节。研习最多可包含 %s 个章节。</item>
+    <item quantity="other">在此粘贴象棋棋谱。每局将创建一个新章节。研习最多可包含 %s 章。</item>
   </plurals>
   <string name="urlOfTheGame">对局的链接，每行一个</string>
   <string name="createChapter">创建章节</string>
@@ -132,14 +132,14 @@
   <string name="interestingMove">趣味着法</string>
   <string name="dubiousMove" comment="dubiousMove&#10;A questionable move.">可疑着法</string>
   <string name="onlyMove" comment="onlyMove&#10;The only possible move. This is a label that can be placed in a study of a past game. It may not technically be the only move, but the only feasible one.">唯一着法</string>
-  <string name="zugzwang" comment="zugzwang&#10;What zugzwang is: https://lichess.org/practice/intermediate-tactics/zugzwang/9cKgYrHb/ybYJ9gNa&#10;&#10;This specific string is a label that can be applied to a position in a study, to indicate one side is in zugzwang.">楚茨文格</string>
+  <string name="zugzwang" comment="zugzwang&#10;What zugzwang is: https://lichess.org/practice/intermediate-tactics/zugzwang/9cKgYrHb/ybYJ9gNa&#10;&#10;This specific string is a label that can be applied to a position in a study, to indicate one side is in zugzwang.">欠行</string>
   <string name="equalPosition">均势局面</string>
   <string name="unclearPosition" comment="unclearPosition&#10;It is unclear who is winning or losing.">局面不明</string>
-  <string name="whiteIsSlightlyBetter">白方稍优</string>
+  <string name="whiteIsSlightlyBetter">红方稍优</string>
   <string name="blackIsSlightlyBetter">黑方稍优</string>
-  <string name="whiteIsBetter">白方优势</string>
+  <string name="whiteIsBetter">红方优势</string>
   <string name="blackIsBetter">黑方优势</string>
-  <string name="whiteIsWinning">白方胜势</string>
+  <string name="whiteIsWinning">红方胜势</string>
   <string name="blackIsWinning">黑方胜势</string>
   <string name="novelty" comment="novelty&#10;&#10;A move in the opening that has not been played before.&#10;https://en.wikipedia.org/wiki/Glossary_of_chess#theoretical_novelty">创新着法</string>
   <string name="development" comment="development&#10;Used in studies - shows that the player made a developing move (e.g. pushing pawns to open their bishops in the opening).">子力发展</string>
@@ -162,7 +162,7 @@
   <string name="youCompletedThisLesson">恭喜！您已完成本课程。</string>
   <string name="perPage">每页 %s 条</string>
   <string name="getTheTour">需要帮助？开始引导！</string>
-  <string name="welcomeToLichessStudyTitle">欢迎来到 Lichess 研习！</string>
+  <string name="welcomeToLichessStudyTitle">欢迎来到 LiXiangQi 研习！</string>
   <string name="welcomeToLichessStudyText">这是一个共享分析棋盘。&lt;br&gt;&lt;br&gt;用它来分析和对局评注，&lt;br&gt;与朋友讨论局面，&lt;br&gt;当然，还可以用于象棋课程！&lt;br&gt;&lt;br&gt;这是一个强大的工具，让我们花点时间看看它是如何工作的。</string>
   <string name="sharedAndSaveTitle" comment="As in: shared with other members and saved to database">共享与保存</string>
   <string name="sharedAndSavedText">其他成员可以实时看到您的着法！&lt;br&gt;此外，所有内容都会被永久保存。</string>
@@ -176,23 +176,118 @@
   <string name="annotatePositionTitle">评注某个局面</string>
   <string name="annotatePositionText">点击 !? 按钮，或者右键点击右侧的着法列表。&lt;br&gt;评注符号是共享并保存的。</string>
   <string name="conclusionTitle">感谢您抽出宝贵的时间</string>
-  <string name="conclusionText">您可以在个人资料页找到您&lt;a href=\'/study/mine/hot\'&gt;之前的研习&lt;/a&gt;。&lt;br&gt;还有一篇&lt;a href=\'//lichess.org/blog/V0KrLSkAAMo3hsi4/study-chess-the-lichess-way\'&gt;关于研习的博客文章&lt;/a&gt;。&lt;br&gt;高级用户可以按\"?\"键查看键盘快捷键。&lt;br&gt;祝您研习愉快！</string>
+  <string name="conclusionText">您可以在个人资料页找到&lt;a href='/study/mine/hot'&gt;以前的研习&lt;/a&gt;。&lt;br&gt;这里还有一份&lt;a href='/study/what-are-studies'&gt;LiXiangQi 研习指南&lt;/a&gt;。&lt;br&gt;熟悉操作后，可以按“?”查看键盘快捷键。&lt;br&gt;祝您研习愉快！</string>
   <string name="createChapterTitle">让我们创建一个研习章节</string>
   <string name="createChapterText">一个研习可以有多个章节。&lt;br&gt;每个章节都有独立的着法树，&lt;br&gt;并且可以通过多种方式创建。</string>
   <string name="fromInitialPositionTitle">从初始局面开始</string>
   <string name="fromInitialPositionText">仅为新对局设置棋盘。&lt;br&gt;适合探索开局。</string>
   <string name="customPositionTitle">自定义局面</string>
   <string name="customPositionText">按您的方式设置棋盘。&lt;br&gt;适合探索残局。</string>
-  <string name="loadExistingLichessGameTitle">加载已有的 Lichess 对局</string>
-  <string name="loadExistingLichessGameText">粘贴一个 Lichess 对局链接&lt;br&gt;（例如 lichess.org/7fHIU0XI）&lt;br&gt;以将对局着法加载到章节中。</string>
+  <string name="loadExistingLichessGameTitle">加载已有的 LiXiangQi 对局</string>
+  <string name="loadExistingLichessGameText">粘贴一个 LiXiangQi 对局链接&lt;br&gt;（例如 lixiangqi.com/7fHIU0XI）&lt;br&gt;以将对局着法加载到章节中。</string>
   <string name="fromFenStringTitle">导入 FEN 代码</string>
   <string name="fromFenStringText">粘贴 FEN 格式的局面&lt;br&gt;&lt;i&gt;4k3/4rb2/8/7p/8/5Q2/1PP5/1K6 w&lt;/i&gt;&lt;br&gt;以从某个局面开始章节。</string>
   <string name="fromPgnGameTitle">导入 PGN 代码</string>
-  <string name="fromPgnGameText">粘贴 PGN 格式的对局。&lt;br&gt;以加载章节中的着法、评论和变着。</string>
+  <string name="fromPgnGameText">粘贴一份象棋棋谱，&lt;br&gt;即可将着法、评论和变化载入本章。</string>
   <string name="variantsAreSupportedTitle">研习支持变体</string>
-  <string name="variantsAreSupportedText">是的，您可以研习 Crazyhouse&lt;br&gt;以及所有 Lichess 变体！</string>
+  <string name="variantsAreSupportedText">是的，您可以研习 Crazyhouse&lt;br&gt;以及所有 LiXiangQi 变体！</string>
   <string name="chapterConclusionText">章节会被永久保存。&lt;br&gt;祝您愉快地组织您的象棋内容！</string>
   <string name="doubleDefeat">双方负</string>
-  <string name="blackDefeatWhiteCanNotWin">黑方负，但白方无法获胜</string>
-  <string name="whiteDefeatBlackCanNotWin">白方负，但黑方无法获胜</string>
+  <string name="blackDefeatWhiteCanNotWin">黑方负，但红方无法获胜</string>
+  <string name="whiteDefeatBlackCanNotWin">红方负，但黑方无法获胜</string>
+  <string name="glyphsFailedToLoad">无法加载评注符号。</string>
+  <string name="browserAnalysisDescription">在您的设备上使用 Pikafish 分析主线。请保持本章打开，直到结果保存完毕。</string>
+  <string name="evaluating">正在评估…</string>
+  <string name="savingAnalysis">正在保存分析…</string>
+  <string name="localAnalysisFailed">无法完成或保存分析。请检查网络连接和浏览器支持情况，然后重试。若本章已有更改，请取消并重新开始。</string>
+  <string name="lessonInitialComment">写一条评论，帮助学员找到第一着。</string>
+  <string name="lessonIntroduction">写一条评论介绍本课。</string>
+  <string name="lessonOpponentFirstMove">在棋盘上走出对手的第一着。</string>
+  <string name="lessonNextMoveComment">在评论中解释对手的着法，帮助学员找到下一着。</string>
+  <string name="lessonCorrectMoveComment">点评学员走出的正确着法，也可以留空，继续下一步。</string>
+  <string name="lessonAddVariations">添加变化，说明其他特定着法为何不正确。</string>
+  <string name="lessonWrongMoveComment">在评论中解释这步棋为何不正确。</string>
+  <string name="lessonPromoteCorrectMove">如果这才是正确着法，也可以将其提升为主线。</string>
+  <string name="lessonOtherWrongMoves">学员走出其他错误着法时：</string>
+  <string name="lessonExplainOtherMoves">说明为什么其余着法都不正确。</string>
+  <string name="lessonOptionalHint">可选，供学员按需查看的提示：</string>
+  <string name="lessonHintPlaceholder">给学员一点提示，帮助他们找到正确着法。</string>
+  <string name="deletePinnedComment">删除置顶评论？</string>
+  <string name="saveAndClose">保存并关闭</string>
+  <string name="insertChapter">作为新章节插入</string>
+  <string name="insertLine">插入本章</string>
+  <string name="blackDefeatRedCanNotWin">黑方判负，但红方无法取胜</string>
+  <string name="redDefeatBlackCanNotWin">红方判负，但黑方无法取胜</string>
+  <string name="redIsSlightlyBetter">红方稍优</string>
+  <string name="redIsBetter">红方占优</string>
+  <string name="redIsWinning">红方胜势</string>
+  <string name="recordedResult">记录的结果</string>
+  <string name="openingBook">开局库</string>
+  <string name="endgameTablebase">残局库</string>
+  <string name="distanceToMate">距将死步数</string>
+  <string name="distanceToConversion">距转换步数</string>
+  <string name="tablebaseRulesExplanation">棋库按亚洲象棋联合会（AXF）规则评估。合法着法和对局结果由本章采用的规则及完整行棋记录决定。</string>
+  <string name="xiangqiCloudDatabase">象棋云库</string>
+  <string name="noBookPosition">棋库中没有匹配的局面。</string>
+  <string name="tablebaseWin">胜</string>
+  <string name="tablebaseLoss">负</string>
+  <string name="tablebaseDraw">和</string>
+  <string name="olderPgnExport">这是包含多行说明的旧版 PGN 导出文件吗？</string>
+  <string name="olderPgnExportExplanation">部分旧版导出文件在引号内的说明文字中包含换行。这些文件无法安全导入，因为一旦缺少结束引号，另一盘棋的着法就可能被当成说明文字。您输入的内容已保留。</string>
+  <string name="olderPgnExportInstructions">请保留原始文件。打开原研习，重新下载研习 PGN 或章节 PGN，然后在这里选择新文件。您也可在下方输入原研习或章节的网址，直接下载。</string>
+  <string name="originalStudyUrl">原研习或章节网址</string>
+  <string name="originalStudyUrlHelp">请输入本站的研习或章节网址。</string>
+  <string name="olderPgnWithoutOriginal">如果无法访问原研习，请向作者索取新导出的文件。此表单无法自动修复找不到原研习的旧版文件。请保留文件以供人工检查，切勿为了强行导入而删除换行。</string>
+  <string name="keepOriginalPgnFile">下载未经修改的原始文件</string>
+  <string name="previousPgnImportCompleted">上一次导入已完成。此处显示的后续输入尚未提交。</string>
+  <string name="previousPgnImportUnconfirmed">上一次导入失败或无法确认是否成功。您当前输入的内容已保留。再次提交前请先检查研习章节，尤其是在发生过断线的情况下。</string>
+  <string name="addInlineTitle">添加行内标题</string>
+  <string name="editInlineTitle">编辑行内标题</string>
+  <string name="removeInlineTitle">移除标题</string>
+  <string name="inlineTitlePlaceholder">在着法列表中随文显示的简短标题…</string>
+  <string name="clearComment">清空评论</string>
+  <string name="commentOnMove">评论 %s</string>
+  <string name="initialPosition">初始局面</string>
+  <string name="lessonHint">提示</string>
+  <string name="lessonWrongMoves">错误着法</string>
+  <string name="lessonPromptLabel">引导语</string>
+  <string name="lessonIntroLabel">简介</string>
+  <string name="lessonPromptOnMove">引导语（%s）</string>
+  <string name="lessonFeedbackOnMove">反馈（%s）</string>
+  <string name="lessonWrongMoveOnMove">错误着法（%s）</string>
+  <string name="lessonAddWrongMove">添加错误着法</string>
+  <string name="lessonMakeCorrectMove">走出正确着法</string>
+  <string name="lessonGuideTitle">互动课程指南</string>
+  <string name="lessonGuideMainline">主线：正确的着法序列。对手走棋后写引导语，学员走棋后写反馈。</string>
+  <string name="lessonGuideVariations">变化：学员可能尝试的特定错误着法，每着都有相应的解释。</string>
+  <string name="lessonGuideHints">提示与错误着法：学员走棋前，用“提示”提供可按需查看的线索；学员走棋后，用“错误着法”回应未单独列出的着法。</string>
+  <string name="hasComment">有评论</string>
+  <string name="hasHint">有提示</string>
+  <string name="showHiddenVariations">显示隐藏的变化</string>
+  <string name="studySidebar">章节与聊天</string>
+  <string name="autoSaves">自动保存</string>
+  <string name="collapseSidebar">收起侧栏</string>
+  <string name="expandSidebar">显示章节与聊天</string>
+  <string name="collapseAnalysis">收起分析</string>
+  <string name="expandAnalysis">电脑分析</string>
+  <string name="dragToResizeOrCollapse">拖动以调整大小（拖过边缘可收起）</string>
+  <string name="analyzeMainLine">分析主线</string>
+  <string name="analyzeAllVariations">分析所有变化</string>
+  <string name="analysisSettings">分析设置</string>
+  <string name="evalGraphMainLine">主线</string>
+  <string name="evalGraphAllVariants">所有变化</string>
+  <string name="reanalyze">重新分析</string>
+  <string name="reanalyzeMainLine">重新分析主线</string>
+  <string name="reanalyzeCurrentLine">重新分析当前变化</string>
+  <string name="reanalyzeAll">全部重新分析</string>
+  <string name="currentLine">当前变化</string>
+  <string name="allVariations">全部</string>
+  <string name="variationNumber">变化 %s</string>
+  <string name="clickToJump">点击跳转</string>
+  <string name="currentMove">当前着法</string>
+  <string name="invalidSocketData">%s 数据无效</string>
+  <string name="invalidDrawingAnnotations">图形标注无效或图形数量超过32个</string>
+  <string name="invalidCommentText">评论内容无效</string>
+  <string name="invalidCommentTitle">评论标题无效</string>
+  <string name="maximumNodeCountExceeded">研习超出节点数量上限</string>
 </resources>

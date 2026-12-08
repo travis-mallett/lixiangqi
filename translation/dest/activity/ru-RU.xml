@@ -8,12 +8,6 @@
     <item quantity="many">Поддерживает lichess.org %1$s месяцев (%2$s)</item>
     <item quantity="other">Поддерживает lichess.org %1$s месяцев (%2$s)</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Выполнено %1$s упражнение в %2$s</item>
-    <item quantity="few">Выполнено %1$s упражнения в %2$s</item>
-    <item quantity="many">Выполнено %1$s упражнений в %2$s</item>
-    <item quantity="other">Выполнено %1$s упражнений в %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Решена %s тактическая задача</item>
     <item quantity="few">Решены %s тактические задачи</item>

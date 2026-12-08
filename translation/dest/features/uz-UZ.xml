@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Mutlaqo reklamarsiz va kuzatuvlarsiz</string>
   <string name="correspondenceWithConditionalPremoves">Shartli oldindan yurishi bor yozishmali shaxmat</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standart shaxmat va %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Chuqur %s server tahlili</string>
   <plurals name="gamesPerDay">
     <item quantity="one">Kuniga %s ta oʻyin</item>

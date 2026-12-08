@@ -36,9 +36,6 @@ Pavyzdžiui, spėjama žaidimo 5+3 trukmė yra 5 × 60 + 40 × 3 = 420 sekundži
   <string name="durationFormula">(pradinis laiko kiekis) + 40 × (pridėtinės sekundės)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Kokius variantus galiu žaisti Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess palaiko standartinius šachmatus ir %1$s.</string>
-  <string name="eightVariants">aštuonis šachmatų variantus</string>
   <string name="whatIsACPL">Kas yra vidutinių pėstininko šimtųjų pralaimėjimas (average centipawn loss, ACPL)?</string>
   <string name="acplExplanation">Pėstininkų šimtosios yra matavimo vienetas skirtas įvertinti pranašumui. Pėstininko šimtoji lygi 1/100 pėstininko. Todėl 100 pėstininkų šimtosios = 1 pėstininkas. Šios reikšmės neturi jokios formalios prasmės žaidime, tačiau yra naudingos žaidėjams ir būtinos šachmatų kompiuteriams įvertinant pozicijas.
 

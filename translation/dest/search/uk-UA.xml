@@ -42,4 +42,19 @@
     <item quantity="other">%s гри знайдено</item>
   </plurals>
   <string name="ratingExplanation">Середній рейтинг обох гравців</string>
+  <string name="sourceArena">Арена</string>
+  <string name="sourceSwiss">Швейцарський</string>
+  <string name="invalidDateRange">Дата й час початку мають передувати даті й часу завершення.</string>
+  <string name="all">Усі</string>
+  <string name="sourceFriend">Друг</string>
+  <string name="sourceAi">Комп’ютер</string>
+  <string name="sourcePosition">З позиції</string>
+  <string name="sourceSimul">Сеанс одночасної гри</string>
+  <string name="sourcePool">Черга підбору</string>
+  <string name="computerLevel">рівень %s</string>
+  <string name="resultClockFlag">Вичерпання часу</string>
+  <string name="resultVariantEnd">Завершення за правилами варіанта</string>
+  <string name="resultInsufficientMaterialClaim">Заявлено нічию через брак матеріалу</string>
+  <string name="resultMate">Мат</string>
+  <string name="resultResign">Здача</string>
 </resources>

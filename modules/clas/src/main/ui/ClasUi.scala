@@ -98,7 +98,7 @@ final class ClasUi(helpers: lila.ui.Helpers)(searchMenu: Context ?=> Frag):
   object search:
 
     def clas(c: Clas, userTable: Frag)(using Context) =
-      Page("IP address")
+      Page(trans.web.classIPAddress.txt())
         .css("mod.misc")
         .js(Esm("mod.search")):
           main(cls := "page-menu")(
@@ -115,12 +115,12 @@ final class ClasUi(helpers: lila.ui.Helpers)(searchMenu: Context ?=> Frag):
           )
 
     def teacher(teacherId: UserId, classes: List[Clas])(using Context) =
-      Page("Classes").css("mod.misc"):
+      Page(trans.web.classClasses.txt()).css("mod.misc"):
         main(cls := "page-menu")(
           searchMenu,
           div(cls := "mod-search page-menu__content box")(
             boxTop(
-              h1("Classes from", userIdLink(teacherId.some))
+              h1(trans.web.classClassesFrom.txt(), userIdLink(teacherId.some))
             ),
             br,
             br,
@@ -129,10 +129,10 @@ final class ClasUi(helpers: lila.ui.Helpers)(searchMenu: Context ?=> Frag):
                 thead(
                   tr(
                     th(dataSortAsc)("Id"),
-                    th(dataSortAsc)("Name"),
-                    th("Created"),
-                    th("Archived"),
-                    th(dataSortAsc)("Teachers (first is owner)")
+                    th(dataSortAsc)(trans.web.className.txt()),
+                    th(trans.web.classCreated.txt()),
+                    th(trans.web.classArchived.txt()),
+                    th(dataSortAsc)(trans.web.classTeachersFirstIsOwner.txt())
                   )
                 ),
                 tbody(

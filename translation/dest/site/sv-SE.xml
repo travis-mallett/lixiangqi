@@ -372,7 +372,6 @@
   <string name="viewTournament">Visa turnering</string>
   <string name="backToTournament">Tillbaka till turnering</string>
   <string name="noDrawBeforeSwissLimit">Ni kan inte ta remi innan drag 30 i en schweizer-turnering.</string>
-  <string name="thematic">Tema</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s rankat parti</item>
     <item quantity="other">≥ %s rankade partier</item>

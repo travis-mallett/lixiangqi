@@ -38,7 +38,7 @@
 若想给予棋手轮空（1 分）而非配对，请添加如下一行：
 棋手E 1
 未列出的棋手将被视为缺席并获得零分。
-留空此字段，将由 lichess 自动创建配对。</string>
+留空此字段，将由 LiXiangQi 自动创建配对。</string>
   <string name="mustHavePlayedTheirLastSwissGame">必须已完成其上一场瑞士制对局</string>
   <string name="mustHavePlayedTheirLastSwissGameHelp">仅允许已完成其上一场瑞士制对局的棋手加入。如果他们在最近的瑞士制赛事中缺席，他们将无法进入您的赛事。这将为实际到场的棋手带来更好的瑞士制体验。</string>
   <string name="newSwiss">新建瑞士制锦标赛</string>
@@ -72,7 +72,7 @@
 他们可以随时重新加入锦标赛。</string>
   <string name="protectionAgainstNoShowQ">如何处理缺席情况？</string>
   <string name="protectionAgainstNoShowA">报名瑞士制赛事但不进行对局的棋手可能会造成问题。
-为缓解此问题，Lichess 会阻止未能完成对局的棋手在一定时间内加入新的瑞士制赛事。
+为缓解此问题，LiXiangQi 会阻止未能完成对局的棋手在一定时间内加入新的瑞士制赛事。
 瑞士制赛事的创建者可以选择允许他们加入。</string>
   <string name="lateJoinQ">棋手可以中途加入吗？</string>
   <string name="lateJoinA">可以，在超过一半轮次开始之前；例如，在一个 11 轮的瑞士制赛事中，棋手可以在第 6 轮开始前加入；在 12 轮赛事中，则可在第 7 轮开始前加入。
@@ -84,7 +84,7 @@
 原因在于，它没有公平的方式处理棋手提前离开锦标赛的情况。我们不能指望所有棋手都在线上赛事中完成所有对局。这根本不会发生，结果导致大多数循环赛制锦标赛会出现缺陷和不公，这违背了其存在的初衷。
 您能在线上获得最接近循环赛体验的方法是举办一个轮次非常多的瑞士制锦标赛。这样，在锦标赛结束前，所有可能的配对都将完成。</string>
   <string name="otherSystemsQ">其他锦标赛系统呢？</string>
-  <string name="otherSystemsA">目前我们没有计划在 Lichess 中添加更多的锦标赛系统。</string>
+  <string name="otherSystemsA">目前我们没有计划在 LiXiangQi 中添加更多的锦标赛系统。</string>
   <string name="swissDescription">在瑞士制锦标赛 %1$s 中，每位参赛者不一定与其他所有参赛者对战。每轮中参赛者进行一对一比赛，并采用一套规则进行配对，以确保每位参赛者与累计得分相近的对手相遇，但不会与同一对手对战超过一次。获胜者是在所有轮次中获得总积分最高的参赛者。除非棋手人数为奇数，否则所有参赛者均参与每轮比赛。</string>
   <string name="teamOnly">瑞士制锦标赛只能由团队领导创建，且只能由团队成员参加。
 %1$s 以开始在瑞士制锦标赛中对弈。</string>
@@ -120,4 +120,6 @@
   <string name="byes">轮空</string>
   <string name="absences">缺席</string>
   <string name="tieBreak">破同分</string>
+  <string name="predefinedUsersHelp">每行输入一个用户名。只有这些棋手可以加入。
+留空则允许所有符合条件的棋手加入。</string>
 </resources>

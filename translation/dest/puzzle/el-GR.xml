@@ -16,7 +16,7 @@
   <string name="upVote">Μου άρεσε το τακτικό</string>
   <string name="downVote">Δε μου άρεσε το τακτικό</string>
   <string name="yourPuzzleRatingWillNotChange">Η βαθμολογία τακτικών σας δε θα αλλάξει. Σημειώνουμε πως η επίλυση τακτικών δεν είναι διαγωνιστική διαδικασία — η βαθμολογία σας, άλλωστε, χρησιμοποιείται ως μέτρο για την επιλογή τακτικών δυσκολίας αντίστοιχης με το επίπεδο στο οποίο βρίσκεστε.</string>
-  <string name="findTheBestMoveForWhite">Βρείτε την καλύτερη κίνηση για τα λευκά.</string>
+  <string name="findTheBestMoveForWhite">Βρείτε την καλύτερη κίνηση για τα κόκκινα.</string>
   <string name="findTheBestMoveForBlack">Βρείτε την καλύτερη κίνηση για τα μαύρα.</string>
   <string name="toGetPersonalizedPuzzles">Για να λύνετε εξατομικευμένα τακτικά, κάντε:</string>
   <string name="puzzleId">Τακτικό %s</string>
@@ -75,8 +75,9 @@
   <string name="fromMyGames">Από τις παρτίδες μου</string>
   <string name="lookupOfPlayer">Αναζητήστε τακτικά από τις παρτίδες ενός παίκτη</string>
   <string name="searchPuzzles">Αναζήτηση τακτικών</string>
-  <string name="fromMyGamesNone">Δεν υπάρχουν τακτικά από τις παρτίδες σας στη βάση δεδομένων.
-Παίξτε κλασικές ή rapid παρτίδες για να αυξηθούν οι πιθανότητες προσθήκης τακτικών από τις παρτίδες σας στη βάση δεδομένων!</string>
+  <string name="fromMyGamesNone">Δεν υπάρχουν γρίφοι από τις παρτίδες σας στη βάση δεδομένων, αλλά το LiXiangQi εξακολουθεί να σας αγαπά πολύ.
+
+Παίξτε παρτίδες ράπιντ και κλασικού χρόνου για να αυξήσετε τις πιθανότητες να προστεθεί γρίφος από δική σας παρτίδα!</string>
   <plurals name="puzzlesFoundInUserGames">
     <item quantity="one">Ένα τακτικό βρέθηκε στις παρτίδες του χρήστη %2$s</item>
     <item quantity="other">%1$s τακτικά βρέθηκαν στις παρτίδες του χρήστη %2$s</item>
@@ -94,4 +95,32 @@
   <string name="noPuzzlesToShow">Δεν υπάρχουν δεδομένα για εμφάνιση — δοκιμάστε να λύσετε μερικά τακτικά πρώτα!</string>
   <string name="improvementAreasDescription">Εξασκηθείτε στους ακόλουθους τομείς για να βελτιώσετε την απόδοσή σας!</string>
   <string name="strengthDescription">Τα πάτε καλύτερα στις εξής κατηγορίες</string>
+  <string name="evaluatingMove">Αξιολόγηση κίνησης</string>
+  <string name="restart">Επανεκκίνηση</string>
+  <string name="analyze">Ανάλυση</string>
+  <string name="hint">Υπόδειξη</string>
+  <string name="mateExceedsAllowance">Η θέση παραμένει κερδισμένη, αλλά χρειάζονται υπερβολικά πολλές κινήσεις</string>
+  <string name="mateAllowanceDetail">Η θέση παραμένει κερδισμένη, αλλά χρειάζονται υπερβολικά πολλές κινήσεις: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Η συνέχεια οδηγεί σε ισοπαλία</string>
+  <string name="lineLost">Η συνέχεια οδηγεί σε ήττα</string>
+  <string name="restartPuzzle">Επανεκκίνηση γρίφου</string>
+  <string name="tryAnotherMove">Δοκιμάστε άλλη κίνηση</string>
+  <string name="advantageLost">Χάθηκε πολύ μεγάλο μέρος του πλεονεκτήματος</string>
+  <string name="tryAgain">Δοκιμάστε ξανά</string>
+  <string name="thisIsTheBestMove">Αυτή είναι η καλύτερη κίνηση</string>
+  <string name="continuationAllowed">Υπάρχει πιο αποτελεσματική κίνηση, αλλά μπορείτε να συνεχίσετε.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Λύσατε τον γρίφο σε %s κίνηση.</item>
+    <item quantity="other">Λύσατε τον γρίφο σε %s κινήσεις.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Λύση αναφοράς: %s κίνηση.</item>
+    <item quantity="other">Λύση αναφοράς: %s κινήσεις.</item>
+  </plurals>
+  <string name="forcedMateLost">Χάθηκε το αναγκαστικό ματ</string>
+  <string name="moveAllowanceExceeded">Φτάσατε το όριο κινήσεων</string>
+  <string name="alternativeEvaluationUnavailable">Δεν ήταν δυνατή η επαλήθευση της κίνησης. Δοκιμάστε ξανά ή επιλέξτε άλλη κίνηση. Δεν καταγράφηκε αποτέλεσμα.</string>
+  <string name="solutionBranchesUnavailable">Η κύρια λύση είναι έτοιμη. Ορισμένες εναλλακτικές συνέχειες δεν φορτώθηκαν. Επιλέξτε «Δοκιμάστε ξανά» για να τις φορτώσετε.</string>
+  <string name="findTheBestMoveForRed">Βρείτε την καλύτερη κίνηση για τα κόκκινα.</string>
+  <string name="noQualifyingThemes">Κανένα θέμα δεν πληροί τις προϋποθέσεις για αυτή τη σύγκριση στην επιλεγμένη περίοδο.</string>
 </resources>

@@ -22,7 +22,12 @@ export function playerArmy(ctrl: RoundController): string {
 
 export function interaction(ctrl: RoundController, playing: boolean = ctrl.isPlaying()): BoardInteraction {
   const { data } = ctrl;
-  return playing && !data.janggiSetup && !ctrl.replaying() && !ctrl.myTimeIsUp()
+  return playing &&
+    !ctrl.analysisActive &&
+    !ctrl.analysisLoading &&
+    !data.janggiSetup &&
+    !ctrl.replaying() &&
+    !ctrl.myTimeIsUp()
     ? {
         mode: 'play',
         participant: playerArmy(ctrl),

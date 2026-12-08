@@ -29,7 +29,7 @@ function register(el: HTMLElement, selector: string, backoff = 500) {
         );
     })
       .then(() => {
-        nav.innerHTML = spinnerHtml;
+        nav.innerHTML = spinnerHtml();
         return xhr.text(nextUrl);
       })
       .then(

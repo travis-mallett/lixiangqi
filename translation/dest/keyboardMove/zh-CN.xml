@@ -15,7 +15,7 @@
   <string name="tips">提示</string>
   <string name="ifTheAboveMoveNotationIsUnfamiliar">如果您对上述着法记谱方式不熟悉，可以在这里了解更多：</string>
   <string name="includingAXToIndicateACapture">记谱时包含 \"x\" 表示吃子是可选的</string>
-  <string name="bothTheLetterOAndTheDigitZero">进行王车易位时，字母 \"o\" 和数字 \"0\" 均可使用</string>
+  <string name="bothTheLetterOAndTheDigitZero">请严格按显示的记谱格式输入着法</string>
   <string name="ifItIsLegalToCastleBothWays">如果两种方向的王车易位都合法，按回车键将执行短易位</string>
   <string name="capitalizationOnlyMattersInAmbiguousSituations">大写字母仅在与象和 b 线兵相关的模糊局面中需要区分</string>
   <string name="toPremoveSimplyTypeTheDesiredPremove">要进行预走棋，只需在轮到您走棋前输入您想走的着法即可</string>

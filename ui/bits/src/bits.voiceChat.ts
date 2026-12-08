@@ -34,11 +34,22 @@ type PeerConnectionsMap = Record<string, PeerConnectionLike[]>;
 export function initModule(opts: VoiceChatOpts): VoiceChat | undefined {
   const devices = navigator.mediaDevices;
   if (!devices) {
-    alert('Voice chat requires navigator.mediaDevices');
+    alert(i18n.site.voiceChatRequiresMediaDevices);
     return;
   }
 
   let state: State = 'off';
+  const statusLabels: Record<State, string> = {
+    off: i18n.site.voiceChatOff,
+    opening: i18n.site.voiceChatOpening,
+    'getting-media': i18n.site.voiceChatGettingMedia,
+    ready: i18n.site.voiceChatReady,
+    calling: i18n.site.voiceChatCalling,
+    answering: i18n.site.voiceChatAnswering,
+    'getting-stream': i18n.site.voiceChatGettingStream,
+    on: i18n.site.voiceChatOn,
+    stopping: i18n.site.voiceChatStopping,
+  };
   let peer: Peer | undefined;
   let myStream: MediaStream | undefined;
 
@@ -53,7 +64,7 @@ export function initModule(opts: VoiceChatOpts): VoiceChat | undefined {
             (s: MediaStream) => {
               myStream = s;
               setState('ready');
-              site.sound.say('Voice chat is ready.', true, true);
+              site.sound.say(i18n.site.voiceChatReadyAnnouncement, true, true);
               ping();
             },
             function (err) {
@@ -88,7 +99,7 @@ export function initModule(opts: VoiceChatOpts): VoiceChat | undefined {
       .on('stream', () => {
         log('call.stream');
         setState('on', call.peer);
-        site.sound.say('Connected', true, true);
+        site.sound.say(i18n.site.voiceChatConnected, true, true);
       })
       .on('close', () => {
         log('call.close');
@@ -224,7 +235,7 @@ export function initModule(opts: VoiceChatOpts): VoiceChat | undefined {
             {
               attrs: {
                 'data-icon': licon.Handset,
-                title: `Voice chat: ${state}`,
+                title: statusLabels[state],
                 'data-count': state === 'on' ? connections.length + 1 : 0,
               },
               hook: onInsert(el => el.addEventListener('click', () => (peer ? stop() : start()))),

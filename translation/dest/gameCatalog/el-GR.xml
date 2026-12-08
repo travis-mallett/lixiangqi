@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">Δεν είναι δυνατός ο υπολογισμός της κατάταξης για τις επιλεγμένες πηγές.</string>
+  <string name="gameCatalogRedWins">Νίκες κόκκινων</string>
+  <string name="gameCatalogDraws">Ισοπαλίες</string>
+  <string name="gameCatalogBlackWins">Νίκες μαύρων</string>
+  <string name="gameCatalogNoOpenings">Δεν υπάρχουν διαθέσιμες ταξινομήσεις ανοιγμάτων.</string>
+  <string name="gameCatalogNoVenues">Δεν υπάρχουν στοιχεία για τον χώρο διεξαγωγής.</string>
+  <string name="gameCatalogUnspecifiedRound">Απροσδιόριστος γύρος</string>
+  <string name="gameCatalogUnrecordedDate">Δεν έχει καταγραφεί ημερομηνία</string>
+  <string name="gameCatalogRoundSummary">%1$s καταγεγραμμένοι γύροι · %2$s παρτίδες</string>
+  <string name="gameCatalogNoMatchingRounds">Δεν βρέθηκαν ονομασίες γύρων ή παρτίδες που να ταιριάζουν στις επιλεγμένες πηγές.</string>
+  <string name="gameCatalogOutcome">Αποτέλεσμα</string>
+  <string name="gameCatalogGameColumn">Παρτίδα</string>
+  <string name="gameCatalogAnalysisLink">Ανάλυση ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Άνοιγμα της παρτίδας %1$s εναντίον %2$s στην ανάλυση</string>
+  <string name="gameCatalogUnavailable">Η βάση παρτίδων δεν είναι διαθέσιμη.</string>
+  <string name="gameCatalogEventNotFound">Καμία διοργάνωση στη βάση δεν αντιστοιχεί στο «%1$s».</string>
+  <string name="gameCatalogTitleWithName">%1$s — Βάση παρτίδων</string>
+  <string name="gameCatalogNoGamesForSources">Δεν βρέθηκαν παρτίδες για τις επιλεγμένες πηγές.</string>
+  <string name="gameCatalogEventLoaded">Τα στατιστικά της διοργάνωσης φορτώθηκαν</string>
+  <string name="gameCatalogUpdatingEvent">Ενημέρωση στατιστικών διοργάνωσης…</string>
+  <string name="gameCatalogNoEventSelected">Δεν επιλέχθηκε διοργάνωση από τη βάση.</string>
+  <string name="gameCatalogUndatedMatches">Για %1$s παρτίδες που ταιριάζουν δεν υπάρχει ακριβής ημερομηνία.</string>
+  <string name="gameCatalogNoDatedMatches">Καμία παρτίδα με ημερομηνία δεν ταιριάζει στα τρέχοντα φίλτρα.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s παρτίδες</string>
+  <string name="gameCatalogUndatedSuffix">%1$s χωρίς ακριβή ημερομηνία</string>
+  <string name="gameCatalogDatedSummary">%1$s παρτίδες με ημερομηνία · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s παρτίδες που ταιριάζουν με ημερομηνία από %2$s έως %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Άνοιγμα της σελίδας του παίκτη %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Άνοιγμα της σελίδας του παίκτη %1$s στη βάση</string>
+  <string name="gameCatalogOpenEventStats">Άνοιγμα στατιστικών για %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Δεν βρέθηκαν παρτίδες με αυτά τα φίλτρα.</string>
+  <string name="gameCatalogSelectSource">Επιλέξτε τουλάχιστον μία πηγή.</string>
+  <string name="gameCatalogFirstPage">Σελίδα 1</string>
+  <string name="gameCatalogLoading">Φόρτωση παρτίδων…</string>
+  <string name="gameCatalogNotAvailableYet">Η βάση παρτίδων δεν είναι ακόμη διαθέσιμη.</string>
+  <string name="gameCatalogPageOf">Σελίδα %1$s από %2$s</string>
+  <string name="gameCatalogNoOpponents">Δεν υπάρχουν διαθέσιμα ονόματα αντιπάλων.</string>
+  <string name="gameCatalogUndatedGames">Για %1$s παρτίδες δεν υπάρχει ακριβής ημερομηνία.</string>
+  <string name="gameCatalogNoDatedGames">Δεν υπάρχουν παρτίδες με ημερομηνία για αυτές τις πηγές.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s παρτίδες με ημερομηνία · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Δεν υπάρχουν παρτίδες για τις επιλεγμένες πηγές.</string>
+  <string name="gameCatalogPlayerNotFound">Κανένας παίκτης στη βάση δεν αντιστοιχεί στο «%1$s».</string>
+  <string name="gameCatalogPlayerLoaded">Τα στατιστικά του παίκτη φορτώθηκαν</string>
+  <string name="gameCatalogUpdatingPlayer">Ενημέρωση στατιστικών παίκτη…</string>
+  <string name="gameCatalogReturnToPositionAfter">Επιστροφή στη θέση μετά την κίνηση %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Εμφανίζονται οι παρτίδες στις οποίες ο παίκτης είχε τα %1$s. Στη σειρά του παίκτη οι γραμμές δείχνουν τις επιλογές του. Στη σειρά του αντιπάλου δείχνουν τις συνέχειες που οδήγησαν σε αυτές τις απαντήσεις.</string>
+  <string name="gameCatalogNoPlayerSelected">Δεν επιλέχθηκε παίκτης από τη βάση.</string>
+  <string name="gameCatalogMasterGames">Παρτίδες μετρ</string>
+  <string name="gameCatalogAncientManuals">Παλαιά εγχειρίδια</string>
+  <string name="gameCatalogOnlineTournaments">Διαδικτυακά τουρνουά</string>
+  <string name="gameCatalogTopGames">Κορυφαίες παρτίδες</string>
+  <string name="gameCatalogTopBlitzGames">Κορυφαίες παρτίδες Blitz</string>
+  <string name="gameCatalogOtherGames">Άλλες παρτίδες</string>
+  <string name="gameCatalogUnder24Moves">Κάτω από 24 κινήσεις</string>
+  <string name="gameCatalogPlayerUploads">Μεταφορτώσεις παικτών</string>
+  <string name="gameCatalogUnassignedGames">Παρτίδες χωρίς κατηγορία</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">νέα παρτίδα προστέθηκε αυτή την εβδομάδα!</item>
+    <item quantity="other">νέες παρτίδες προστέθηκαν αυτή την εβδομάδα!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">Εμφάνιση %1$s–%2$s από %3$s παρτίδες</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s καταγεγραμμένες παρτίδες · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s διοργάνωση</item>
+    <item quantity="other">%2$s διοργανώσεις</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s παρτίδα</item>
+    <item quantity="other">%2$s · %3$s παρτίδες</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s καταγεγραμμένες παρτίδες · %2$s · %3$s παίκτες</string>
+  <string name="gameCatalogNumberedRound">Γύρος %s</string>
+</resources>

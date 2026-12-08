@@ -23,6 +23,7 @@ test('initial and subsequent profile renders measure the timeline after revealin
     const context = {
       document: { querySelector: () => ({}) },
       playerNameElement: element(),
+      i18n,
       playerRangeElement: element(),
       gamesSummary: element(),
       pageLabel: element(),

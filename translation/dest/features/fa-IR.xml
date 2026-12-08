@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="zeroAdsAndNoTracking">بدون تبلیغ، بدون ردگیری</string>
-  <string name="correspondenceWithConditionalPremoves">شطرنج مکاتبه‌ای با پیش‌حرکت‌های شرطی</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">شطرنج معیار و %s</string>
+  <string name="correspondenceWithConditionalPremoves">شیانگ‌چی مکاتبه‌ای با پیش‌حرکت‌های شرطی</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">عمق تحلیل کارساز %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s بازی در روز</item>
@@ -11,8 +10,8 @@
   <string name="boardEditorAndAnalysisBoardWithEngine" comment="%s is the engine name (Stockfish, Fairy-Stockfish)">مهره‌چینی و تحلیل بازی با %s</string>
   <string name="cloudEngineAnalysis">تحلیل موتور اَبری</string>
   <string name="studies">مطالعه‌ها (واکاوی ماندگار و همرسانی‌شوا)</string>
-  <string name="chessInsights">درون‌دید‌ شطرنجی (تحلیل جز‌ئی بازی‌تان)</string>
-  <string name="allChessBasicsLessons">همه درس‌های پایه‌ای شطرنج</string>
+  <string name="chessInsights">درون‌دید‌ شیانگ‌چیی (تحلیل جز‌ئی بازی‌تان)</string>
+  <string name="allChessBasicsLessons">همه درس‌های پایه‌ای شیانگ‌چی</string>
   <string name="tacticalPuzzlesFromUserGames">معماهای راهکنشی از بازی‌های کاربر</string>
   <string name="personalOpeningExplorerX">%1$s (روی %2$s هم کار می‌کند)</string>
   <string name="personalOpeningExplorer">پویشگر شخصی گشایش</string>
@@ -21,12 +20,13 @@
   <string name="downloadOrUploadAnyGameAsPgn">بارگیری/بارگذاری هر بازی‌ای به شکل PGN</string>
   <string name="tvForumBlogTeamsMessagingFriendsChallenges">وبنوشت، انجمن، تیم‌ها، تماشا، پیام‌دهی، دوستان، پیشنهاد‌بازی/چالش‌ها</string>
   <string name="lightOrDarkThemeCustomBoardsPiecesAndBackground">پوستهٔ روشن/تاریک، تخته، مهره‌ها و پس‌زمینه دلخواه</string>
-  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">شطرنج اولاگلوله، گلوله، برق‌آسا، سریع، فکری، مکاتبه‌ای</string>
+  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">شیانگ‌چی اولاگلوله، گلوله، برق‌آسا، سریع، فکری، مکاتبه‌ای</string>
   <string name="allFeaturesToCome">همه‌ی ویژگی‌ها همیشگی‌اند!</string>
   <string name="landscapeSupportOnApp">پشتیبانی افق‌دید در رایانک‌ها، گوشی‌های آیفون و اندروید</string>
   <string name="everybodyGetsAllFeaturesForFree">بله، هردو حساب ویژگی‌های یکسانی دارند!</string>
-  <string name="weBelieveEveryChessPlayerDeservesTheBest">باور داریم که هر شطرنج‌بازی شایسته بهترین‌هاست، و بنابراین:</string>
+  <string name="weBelieveEveryChessPlayerDeservesTheBest">باور داریم که هر شیانگ‌چی‌بازی شایسته بهترین‌هاست، و بنابراین:</string>
   <string name="allFeaturesAreFreeForEverybody">همه‌ی ویژگی‌ها برای همیشه و همه‌کس، رایگان‌اند!</string>
-  <string name="ifYouLoveLichess">اگر دوستدار Lichessید،</string>
-  <string name="supportUsWithAPatronAccount">با حسابِ یاور، از ما حمایت کنید!</string>
+  <string name="ifYouLoveLichess">اگر LiXiangQi را دوست دارید،</string>
+  <string name="supportUsWithAPatronAccount">با حسابِ حامی، از ما حمایت کنید!</string>
+  <string name="nativeXiangqiGames">بازی‌های بومی شیانگ‌چی</string>
 </resources>

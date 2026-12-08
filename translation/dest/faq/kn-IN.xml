@@ -36,9 +36,6 @@
   <string name="durationFormula">(ಗಡಿಯಾರ ಆರಂಭಿಕ ಸಮಯ ಸೆಕೆಂಡುಗಳಲ್ಲಿ) + 40 × (ಗಡಿಯಾರ ಹೆಚ್ಚಳ)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Lichess ನಲ್ಲಿ ನಾನು ಯಾವ ರೂಪಾಂತರಗಳನ್ನು ಆಡಬಹುದು?</string>
-  <string name="lichessSupportChessAnd">ಲಿಚೆಸ್ ಪ್ರಮಾಣಿತ ಚೆಸ್ ಮತ್ತು %1$s ಅನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ.</string>
-  <string name="eightVariants">8 ಚೆಸ್ ರೂಪಾಂತರಗಳು</string>
   <string name="whatIsACPL">ಸರಾಸರಿ ಸೆಂಟಿಪಾನ್ ನಷ್ಟ (ACPL) ಎಂದರೇನು?</string>
   <string name="acplExplanation">ಸೆಂಟಿಪಾನ್ ಎನ್ನುವುದು ಚೆಸ್‌ನಲ್ಲಿ ಅನುಕೂಲದ ಪ್ರತಿನಿಧಿಯಾಗಿ ಬಳಸುವ ಅಳತೆಯ ಘಟಕವಾಗಿದೆ. ಒಂದು ಸೆಂಟಿಪಾನ್ ಒಂದು ಪ್ಯಾದೆಯ 1/100 ಭಾಗಕ್ಕೆ ಸಮಾನವಾಗಿರುತ್ತದೆ. ಆದ್ದರಿಂದ 100 ಸೆಂಟಿಪಾನ್ = 1 ಪ್ಯಾದೆ. ಈ ಮೌಲ್ಯಗಳು ಆಟದಲ್ಲಿ ಯಾವುದೇ ಔಪಚಾರಿಕ ಪಾತ್ರವನ್ನು ವಹಿಸುವುದಿಲ್ಲ ಆದರೆ ಆಟಗಾರರಿಗೆ ಉಪಯುಕ್ತವಾಗಿದೆ ಮತ್ತು ಸ್ಥಾನಗಳನ್ನು ಮೌಲ್ಯಮಾಪನ ಮಾಡಲು ಕಂಪ್ಯೂಟರ್ ಚೆಸ್‌ನಲ್ಲಿ ಅತ್ಯಗತ್ಯವಾಗಿರುತ್ತದೆ.
 

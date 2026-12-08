@@ -52,7 +52,7 @@ const autoScroll = throttle(100, (movesEl: HTMLElement, ctrl: RoundController) =
   }),
 );
 
-const renderDrawOffer = () => hl('draw', { attrs: { title: 'Draw offer' } }, '½?');
+const renderDrawOffer = () => hl('draw', { attrs: { title: i18n.site.roundDrawOffer } }, '½?');
 
 const renderMove = (step: Step, curPly: number, orEmpty: boolean, drawOffers: Set<number>) =>
   step
@@ -124,6 +124,20 @@ function renderMoves(ctrl: RoundController): LooseVNodes {
 }
 
 export function analysisButton(ctrl: RoundController): LooseVNode {
+  if (!ctrl.data.player.spectator && playable(ctrl.data) && ctrl.data.player.user) {
+    if (ctrl.data.clock) return false;
+    return hl('button.fbt.analysis', {
+      attrs: {
+        title: i18n.site.analysis,
+        'aria-label': i18n.site.analysis,
+        'data-icon': licon.Microscope,
+        disabled: ctrl.analysisLoading,
+      },
+      hook: bind('click', () => {
+        void ctrl.toggleGameAnalysis();
+      }),
+    });
+  }
   const forecastCount = ctrl.data.forecastCount;
   return (
     userAnalysable(ctrl.data) &&
@@ -183,7 +197,7 @@ function renderButtons(ctrl: RoundController) {
 function recordedClockPlaybackButton(ctrl: RoundController): LooseVNode {
   if (!ctrl.canToggleRecordedClockPlayback()) return;
   const playing = ctrl.recordedClockPlayback?.isPlaying() ?? false;
-  const label = playing ? 'Stop realtime replay' : 'Play realtime replay';
+  const label = playing ? i18n.site.roundStopRealtimeReplay : i18n.site.roundPlayRealtimeReplay;
   return hl('button.fbt.recorded-clock-playback', {
     class: { playing },
     attrs: {

@@ -1,2 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="isLichessLagging">Ingabe i-LiXiangQi iyabambezeleka?</string>
+  <string name="measurementInProgressThreeDot">Kusalinganiswa...</string>
+  <string name="noAndYourNetworkIsGood">Cha. Nenethiwekhi yakho isebenza kahle.</string>
+  <string name="noAndYourNetworkIsBad">Cha. Inethiwekhi yakho ayisebenzi kahle.</string>
+  <string name="yesItWillBeFixedSoon">Yebo. Kuzolungiswa maduze!</string>
+  <string name="andNowTheLongAnswerLagComposedOfTwoValues">Nansi impendulo eningiliziwe! Ukubambezeleka komdlalo kwakhiwa izikhathi ezimbili ezingahlobene. Uma zimfushane, kuba ngcono:</string>
+  <string name="lichessServerLatency">Ukubambezeleka kweseva ye-LiXiangQi</string>
+  <string name="lichessServerLatencyExplanation">Isikhathi esithathwa yiseva ukucubungula umnyakazo. Siyefana kubo bonke abantu futhi sincike kuphela emthwalweni weseva. Siyanda uma abadlali banda, kodwa abathuthukisi be-LiXiangQi benza konke abangakwenza ukuze sisifushane. Akuvamile ukuba sidlule ku-10 ms.</string>
+  <string name="serverLatencyAndLoadExplanation">Isikhathi esithathwa yiseva ukucubungula umnyakazo. Siyefana kubo bonke abantu futhi sincike kuphela emthwalweni weseva. Uma abadlali banda nomthwalo uyanda, kodwa senza konke esingakwenza ukuze siwunciphise. Akuvamile ukuba lesi sikhathi sidlule ku-10 ms.</string>
+  <string name="networkBetweenLichessAndYou">Inethiwekhi ephakathi kwakho ne-LiXiangQi</string>
+  <string name="networkBetweenLichessAndYouExplanation">Isikhathi esithathwa ukuthumela umnyakazo usuka kukhompyutha yakho uye kuseva ye-LiXiangQi nokuthola impendulo. Sincike ebangeni eliphakathi kwakho ne-LiXiangQi (eFrance) nasezingeni loxhumano lwakho lwe-inthanethi. Abathuthukisi be-LiXiangQi abakwazi ukulungisa i-Wi-Fi yakho noma ukwenza ukukhanya kuhambe ngokushesha okukhulu.</string>
+  <string name="youCanFindTheseValuesAtAnyTimeByClickingOnYourUsername">Ungabona zombili lezi zikhathi noma nini ngokuchofoza igama lakho lomsebenzisi emgqeni ongaphezulu.</string>
+  <string name="lagCompensation">Ukubuyiselwa kwesikhathi esilahlekile</string>
+  <string name="lagCompensationExplanation">I-LiXiangQi ibuyisela isikhathi esilahleka ngenxa yokubambezeleka kwenethiwekhi, kungaba okuqhubekayo noma okwanda ngokuzumayo ngezikhathi ezithile. Imikhawulo nemithetho yokubuyisela isikhathi incike esilinganisweni sesikhathi somdlalo nasesikhathini esesibuyiselwe, ukuze kube nobulungisa kubo bobabili abadlali. Ngakho uma inethiwekhi yakho ibambezeleka kuneyodlala naye, awubi sesimweni esibi ngenxa yalokho!</string>
+</resources>

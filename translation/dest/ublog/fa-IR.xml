@@ -3,7 +3,7 @@
   <string name="community">همدارگان</string>
   <string name="byMonth">ماهانه</string>
   <string name="byTopic">موضوعی</string>
-  <string name="byLichess">وبنوشته‌های Lichess</string>
+  <string name="byLichess">وبنوشته‌های LiXiangQi</string>
   <string name="myFriends">دوستانِ من</string>
   <string name="myLikes">پسندهای من</string>
   <string name="myBlog">وبنوشتِ من</string>
@@ -13,7 +13,7 @@
     <item quantity="other">%s وبنوشته</item>
   </plurals>
   <string name="continueReadingPost">ادامهٔ خواندن این فرسته</string>
-  <string name="lichessBlogPostsFromXYear">وبنوشته‌های لیچس در %s</string>
+  <string name="lichessBlogPostsFromXYear">وبنوشته‌های LiXiangQi در %s</string>
   <string name="previousBlogPosts">وبنوشته‌های پیشین</string>
   <string name="xBlog">وبنوشتِ %s</string>
   <string name="newPost">نوشتهٔ جدید</string>
@@ -52,12 +52,32 @@
   <string name="imageAlt">متنِ جایگزینِ تصویر</string>
   <string name="imageCredit">منبع عکس</string>
   <string name="deleteBlog">بی‌دریغ این وبنوشته را پاک کنید</string>
-  <string name="safeToUseImages">استفاده از تصویرهای وبگاه‌های زیر، ایمن است: </string>
+  <string name="safeToUseImages">استفاده از تصویرهای وبگاه‌های زیر، ایمن است:</string>
   <string name="selectPostTopics">موضوع‌هایی که فرسته‌تان دربارهٔ آن‌ها است را، برگزینید</string>
-  <string name="useImagesYouMadeYourself">همچنین می‌توانید از تصویرهایی که خودتان ساخته‌اید، عکس‌هایی که گرفته‌اید، عکس‌پرده‌های Lichess... هر چیزی که حق‌نشرش برای دیگری نیست، بَهرید.</string>
+  <string name="useImagesYouMadeYourself">همچنین می‌توانید از تصویرهایی که خودتان ساخته‌اید، عکس‌هایی که گرفته‌اید، عکس‌پرده‌های LiXiangQi... هر چیزی که حق‌نشرش برای دیگری نیست، بَهرید.</string>
   <string name="safeAndRespectfulContent">لطفا فقط محتوای ایمن و محترمانه منتشر کنید. محتوای دیگران را رونویسی نکنید.</string>
   <string name="inappropriateContentAccountClosed">هر چیز نامناسبی می تواند حساب شما را ببندد.</string>
   <string name="blogTips">نکته‌های ساده‌ٔ ما، برای نوشتن وبنوشته‌های عالی</string>
   <string name="discussThisBlogPostInTheForum">درباره این وبنوشته در انجمن بحث کنید</string>
   <string name="youBlockedByBlogAuthor">نویسندهٔ وبنوشت، شما را مسدود کرده است.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">نوشتهٔ رسمی LiXiangQi</string>
+  <string name="publishAsOfficial">انتشار به‌عنوان نوشتهٔ رسمی LiXiangQi</string>
+  <string name="publishAsOfficialHelp">نوشته‌های منتشرشده در وبلاگ LiXiangQi ظاهر می‌شوند. نام نویسندهٔ اصلی حفظ می‌شود و دیگر ناشران رسمی نمی‌توانند نوشته را ویرایش کنند.</string>
+  <string name="officialPostPermissionRequired">ناظران وبلاگ می‌توانند نوشته‌های کاربران را به بخش رسمی ببرند. برای تغییر وضعیت رسمی یک نوشته یا انتشار پیش‌نویس رسمی، نویسنده باید مجوز انتشار رسمی داشته باشد.</string>
+  <string name="articleLanguage">زبان مقاله</string>
+  <string name="translations">ترجمه‌ها</string>
+  <string name="originalArticle">اصل مقاله</string>
+  <string name="translationUnavailable">این مقاله به زبان دلخواه شما در دسترس نیست. یکی از نسخه‌های زیر را انتخاب کنید.</string>
+  <string name="translationNeedsReview">متن اصلی تغییر کرده است. این ترجمه در انتظار بازبینی است.</string>
+  <string name="translatedBy">ترجمه: %s</string>
+  <string name="reviewedBy">بازبینی: %s</string>
+  <string name="translator">مترجم</string>
+  <string name="translationPublished">نخستین انتشار ترجمه</string>
+  <string name="translationUpdated">آخرین به‌روزرسانی ترجمه</string>
+  <string name="translationReviewed">این نسخه را با متن اصلی فعلی تطبیق داده‌ام و زبان، دقت فنی و نحوهٔ نمایش محتوا را بررسی کرده‌ام.</string>
+  <string name="publishTranslation">انتشار ترجمه</string>
+  <string name="unpublishTranslation">لغو انتشار ترجمه</string>
+  <string name="translationConflict">مقاله یا ترجمه تغییر کرده است. پیش از ذخیره، ویرایشگر را دوباره بارگذاری کنید.</string>
+  <string name="translationReviewRequired">پیش از انتشار، این نسخه را بازبینی کنید.</string>
 </resources>

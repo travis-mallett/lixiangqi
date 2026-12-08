@@ -21,7 +21,11 @@ export class LinksCtrl extends PaneCtrl {
             hl(
               'button.text',
               {
-                attrs: { 'data-icon': licon.DiscBigOutline, title: 'Keyboard: z', type: 'button' },
+                attrs: {
+                  'data-icon': licon.DiscBigOutline,
+                  title: i18n.site.zenModeKeyboardShortcut,
+                  type: 'button',
+                },
                 hook: bind('click', () => pubsub.emit('zen')),
               },
               i18n.preferences.zenMode,

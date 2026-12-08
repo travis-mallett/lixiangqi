@@ -51,7 +51,7 @@ export const userLine = (u: Pick<AnyUser, 'line' | 'patronColor' | 'moderator'>)
           moderator: !!u.moderator,
           ...(u.patronColor ? { [`paco${u.patronColor}`]: true } : {}),
         },
-        attrs: u.patronColor ? { title: 'Lixiangqi Patron' } : {},
+        attrs: u.patronColor ? { title: i18n.site.lixiangqiPatronLabel } : {},
       })
     : undefined;
 

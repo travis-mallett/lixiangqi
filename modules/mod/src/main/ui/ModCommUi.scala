@@ -29,7 +29,7 @@ final class ModCommUi(helpers: Helpers)(highlightBad: String => Frag):
             a(
               cls := "priv button",
               href := routes.Mod.communicationPrivate(u.username),
-              title := "View private messages. This will be logged in #commlog"
+              title := trans.web.modViewPrivateMessagesThisWillBeLogged.txt()
             )("PMs")
         ,
         (priv && Granter(_.FullCommsExport)).option:
@@ -50,7 +50,7 @@ final class ModCommUi(helpers: Helpers)(highlightBad: String => Frag):
   ) =
     publicLines.nonEmpty.option:
       frag(
-        h2("Recent public chats"),
+        h2(trans.web.modRecentPublicChats.txt()),
         div(cls := "player_chats"):
           publicLines
             .groupBy(_.from)
@@ -75,7 +75,7 @@ final class ModCommUi(helpers: Helpers)(highlightBad: String => Frag):
       )
 
   def privateChats(u: User, players: List[(Pov, MixedChat)])(using Context) = frag(
-    h2("Recent private chats"),
+    h2(trans.web.modRecentPrivateChats.txt()),
     players.nonEmpty.option:
       div(cls := "player_chats")(
         players.map: (pov, chat) =>

@@ -6,10 +6,6 @@
     <item quantity="one">Piştgirî daye lichess.org-ê bo %1$s mehî wek %2$sek</item>
     <item quantity="other">Piştgirî daye lichess.org-ê bo %1$s mehan wek %2$sek</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Pozîsyona %1$s li ser %2$s praktîk kir</item>
-    <item quantity="other">Pozîsyonên %1$s li ser %2$s praktîk kir</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s pazila taktîkî ceriband</item>
     <item quantity="other">%s pazilên taktîkî ceriband</item>

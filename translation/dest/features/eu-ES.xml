@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Iragarkirik ez, jarraipenik ere ez</string>
   <string name="correspondenceWithConditionalPremoves">Posta bidezko xakea, baldintzapeko jokaldiekin</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Xake estandarra eta %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">%s erabiliz sakoneko analisiak</string>
   <plurals name="gamesPerDay">
     <item quantity="one">Partida %s egunean</item>

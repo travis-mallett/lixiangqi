@@ -10,9 +10,12 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
   import helpers.{ *, given }
 
   def RoundPage(@annotation.unused variant: Variant, title: String)(using
-      @annotation.unused ctx: Context
+      ctx: Context
   ) =
     Page(title)
+      .i18n(_.study)
+      .i18n(_.preferences)
+      .i18nOpt(ctx.blind, _.nvui)
       .css("round")
       .flag(_.zoom)
       .flag(_.crossSiteIsolation)

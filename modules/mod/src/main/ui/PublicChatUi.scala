@@ -14,7 +14,7 @@ final class PublicChatUi(helpers: Helpers)(modMenu: Context ?=> Frag, highlightB
       swissChats: PublicChats[lila.core.swiss.IdName],
       relayChats: PublicChats[lila.core.relay.RoundIdName]
   )(using Context) =
-    Page("Public Chats")
+    Page(trans.web.modPublicChats.txt())
       .css("mod.publicChats")
       .js(Esm("bits.publicChats")):
         main(cls := "page-menu")(
@@ -22,21 +22,21 @@ final class PublicChatUi(helpers: Helpers)(modMenu: Context ?=> Frag, highlightB
           div(id := "comm-wrap")(
             div(id := "communication", cls := "page-menu__content public-chat box box-pad")(
               div(
-                h2("Tournament Chats"),
+                h2(trans.web.modTournamentChats.txt()),
                 div(cls := "player_chats"):
                   tourChats.map: (tournament, chat) =>
                     div(cls := "game", dataChan := "tournament", dataRoom := tournament.id):
                       chatOf(tournamentTitle(tournament), chat)
               ),
               div(
-                h2("Broadcast Chats"),
+                h2(trans.web.modBroadcastChats.txt()),
                 div(cls := "player_chats"):
                   relayChats.map: (relay, chat) =>
                     div(cls := "game", dataChan := "study", dataRoom := relay.id):
                       chatOf(relayTitle(relay), chat)
               ),
               div(
-                h2("Swiss Chats"),
+                h2(trans.web.modSwissChats.txt()),
                 div(cls := "player_chats"):
                   swissChats.map: (swiss, chat) =>
                     div(cls := "game", dataChan := "swiss", dataRoom := swiss.id):

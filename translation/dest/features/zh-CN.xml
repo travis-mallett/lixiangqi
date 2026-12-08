@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">零广告，无跟踪</string>
   <string name="correspondenceWithConditionalPremoves">通过条件预先走子的通讯棋</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">标准棋和 %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">深度 %s 服务器分析</string>
   <plurals name="gamesPerDay">
     <item quantity="other">每日 %s 场对局</item>
@@ -11,7 +10,7 @@
   <string name="cloudEngineAnalysis">云引擎分析</string>
   <string name="studies">研习模式（可分享、可长期保存的分析）</string>
   <string name="chessInsights">对局洞察（对您的对局进行详细分析）</string>
-  <string name="allChessBasicsLessons">全部国际象棋基础课程</string>
+  <string name="allChessBasicsLessons">全部象棋基础课程</string>
   <string name="tacticalPuzzlesFromUserGames">基于用户对局的战术谜题</string>
   <string name="personalOpeningExplorerX">%1$s（同时支持 %2$s）</string>
   <string name="personalOpeningExplorer">个人开局探索器</string>
@@ -26,6 +25,7 @@
   <string name="everybodyGetsAllFeaturesForFree">是的，两个账户享有完全相同的功能！</string>
   <string name="weBelieveEveryChessPlayerDeservesTheBest">我们相信每一位棋手都值得拥有最好的体验，因此：</string>
   <string name="allFeaturesAreFreeForEverybody">所有功能对所有人永久免费！</string>
-  <string name="ifYouLoveLichess">如果您喜爱 Lichess，</string>
+  <string name="ifYouLoveLichess">如果您喜爱 LiXiangQi，</string>
   <string name="supportUsWithAPatronAccount">请成为赞助者以此支持我们！</string>
+  <string name="nativeXiangqiGames">原生象棋对局</string>
 </resources>

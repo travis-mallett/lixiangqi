@@ -30,7 +30,7 @@
   <string name="youPlayTheWhitePieces">QujwI\' lIw chIS tIlo\'</string>
   <string name="youPlayTheBlackPieces">QujwI\' lIw Hurgh tIlo\'</string>
   <string name="itsYourTurn">yIjop!</string>
-  <string name="cheatDetected">ngor \'e\' jemlu\' </string>
+  <string name="cheatDetected">ngor \'e\' jemlu\'</string>
   <string name="kingInTheCenter">botlh \'el ta\'</string>
   <string name="threeChecks">wej ta\' buQlu\'</string>
   <string name="raceFinished">rIn Do qaD</string>
@@ -113,7 +113,7 @@
   <string name="threefoldRepetition">tu\'lu\'chugh Segh</string>
   <string name="claimADraw">tlhol</string>
   <string name="drawClaimed">tlhol</string>
-  <string name="offerDraw"> \'oS tlhol</string>
+  <string name="offerDraw">\'oS tlhol</string>
   <string name="draw">tlhol</string>
   <string name="logOut">ngaQmoH</string>
   <string name="signIn">ngaQHa\'moH</string>
@@ -128,7 +128,7 @@
   <string name="changeUsernameDescription">bangloDnI\'lIj. Ha\'DIbaH \'ej chaw\'lIjDaq Qotchu\'mo\' \'e\' nIDchu\' \'e\' DaQoylaHchu\'mo\' \'e\' DachIDqanglaH.</string>
   <string name="signupUsernameHint">beq ghItlh moj jachlaHbogh ghu\'vam. naDevvo\' yISaHbe\'!</string>
   <string name="password">chaw\' ngoq</string>
-  <string name="blankedPassword">Ghu\'vam\'e\' DaleghlaHchu\'pu\'. wa\' Dujmey SopmeH ghoSpu\'lI\' boSaHpu\'Di\'. Su\'Ijpu\'mo\' Satlho\'.. </string>
+  <string name="blankedPassword">Ghu\'vam\'e\' DaleghlaHchu\'pu\'. wa\' Dujmey SopmeH ghoSpu\'lI\' boSaHpu\'Di\'. Su\'Ijpu\'mo\' Satlho\'..</string>
   <string name="play">Quj</string>
   <string name="send">ngeH</string>
   <string name="tournaments">qaD mIrmey</string>

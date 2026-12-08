@@ -53,7 +53,7 @@ interface MultiSelectOpts {
   hideOptgroupCheckboxes?: boolean;
   selectAllText?: string;
   allSelected?: string;
-  countSelected?: string;
+  countSelected?: (selected: number, total: number) => string;
   noMatchesFound?: string;
   styler?(value?: string): string | null;
   textTemplate?($elm: Cash): string;

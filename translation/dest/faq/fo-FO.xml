@@ -27,9 +27,6 @@
   <string name="durationFormula">(byrjanartíð á klokkuni) + 40 × (tíð løgd afturat)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Hvørji avbrigdi kann eg telva á Lichess?</string>
-  <string name="lichessSupportChessAnd">Á Lichess ber til at telva vanlig talv og %1$s.</string>
-  <string name="eightVariants">8 talvavbrigdi</string>
   <string name="whatIsACPL">Hvat er centifinnutapið (ACPL) í miðal?</string>
   <string name="insufficientMaterial">At tapa upp á tíð, telva javnt og at hava ov fá talvfólk</string>
   <string name="fideHandbookX">FIDE handbók %s</string>

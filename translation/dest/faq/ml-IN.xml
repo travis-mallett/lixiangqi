@@ -33,9 +33,6 @@
   <string name="durationFormula">(ക്ലോക്ക് പ്രാരംഭ സമയം സെക്കൻഡിൽ) + 40 x (ക്ലോക്ക് ഇങ്ക്രിമെന്‍റ്)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Lichess-ൽ എനിക്ക് എന്ത് വേരിയന്റ്റുകൾ കളിക്കാനാകും?</string>
-  <string name="lichessSupportChessAnd">Lichess സ്റ്റാൻഡേർഡ് ചെസ്സ് പിന്തുണയ്ക്കുന്നു ഒപ്പം %1$s.</string>
-  <string name="eightVariants">8 ചെസ്സ് വേറിയന്‍റുകള്‍</string>
   <string name="whatIsACPL">Average centipawn loss (ACPL) എന്നു വെച്ചാല്‍ എന്ത്?</string>
   <string name="acplExplanation">നേട്ടത്തിന്‍റെ പ്രതിനിധാനമായി ചെസിൽ ഉപയോഗിക്കുന്ന അളവിന്‍റെ യൂണിറ്റാണ് centipawn. ഒരു കേണ്ടിപ്പവ്ന് ഒരു pawn -ഇന്‍റെ 1/100-ന് തുല്യമാണ്. അതിനാൽ 100 ​​centipawn = 1 pawn. ഈ മൂല്യങ്ങൾ ഗെയിമിൽ ഔപചാരികമായ പങ്ക് വഹിക്കുന്നില്ല, എന്നാൽ കളിക്കാർക്ക് ഉപയോഗപ്രദമാണ്, കൂടാതെ സ്ഥാനങ്ങൾ വിലയിരുത്തുന്നതിന് കമ്പ്യൂട്ടർ ചെസിൽ അത്യന്താപേക്ഷിതവുമാണ്.
 മുകളിലെ കമ്പ്യൂട്ടർ നീക്കത്തിന് പൂജ്യം centipawn നഷ്ടപ്പെടും, എന്നാൽ അതില്‍ താഴെയുള്ള നീക്കങ്ങൾ ചെസ്സ്ബോയര്‍ഡിലെ സ്ഥാനത്തിന്‍റെ അപചയത്തിന് കാരണമാകും, അതു centipawn -കളില്‍ അളക്കപ്പെടുന്നു.

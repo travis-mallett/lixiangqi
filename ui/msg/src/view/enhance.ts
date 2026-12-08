@@ -24,7 +24,9 @@ const expandTeamMessage = (html: string) =>
       anchor +
       ' <form action="' +
       team.pathname +
-      '/subscribe" class="unsub" method="post"><button type="submit" class="button button-empty button-thin button-red">Unsubscribe from these messages</button></form>'
+      '/subscribe" class="unsub" method="post"><button type="submit" class="button button-empty button-thin button-red">' +
+      escapeHtml(i18n.site.unsubscribeFromTeamMessages) +
+      '</button></form>'
     );
   });
 
@@ -85,7 +87,7 @@ function expandGames(games: Expandable[]): void {
   if (games.length < 3) games.forEach(expandGame);
   else
     games.forEach(game => {
-      game.element.title = 'Click to expand';
+      game.element.title = i18n.site.clickToExpand;
       game.element.classList.add('text');
       game.element.setAttribute('data-icon', licon.Expand);
       game.element.addEventListener('click', e => {

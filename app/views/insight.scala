@@ -13,6 +13,7 @@ def index(
     stale: Boolean
 )(using ctx: Context) =
   Page(trans.insight.xChessInsights.txt(u.username))
+    .i18n(_.insight)
     .js(Esm("insight.refresh"))
     .js(
       PageModule(

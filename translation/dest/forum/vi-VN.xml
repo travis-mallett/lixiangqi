@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="xiangqiDiscussionDescription">Thảo luận về chiến lược, tin tức và sự kiện cờ tướng.</string>
+  <string name="gameAnalysis">Phân tích ván cờ</string>
+  <string name="privateDiscussions">Thảo luận riêng</string>
+  <string name="introduction">Chọn chuyên mục để xem các chủ đề hoặc bắt đầu thảo luận.</string>
+  <string name="firstTopic">Bắt đầu chủ đề đầu tiên trong chuyên mục này.</string>
+  <string name="teamBoards">Chuyên mục của đội bạn</string>
+  <string name="chooseSection">Chọn chuyên mục cho chủ đề của bạn</string>
+  <string name="diagnosticsDescription">Báo cáo chẩn đoán của bạn</string>
+  <string name="topic">Chủ đề</string>
+  <string name="latestDiscussion">Thảo luận mới nhất</string>
+  <string name="xiangqiDiscussion">Thảo luận về cờ tướng</string>
+  <string name="moderatorBoards">Chuyên mục kiểm duyệt</string>
+  <string name="diagnosticPrivacy">Chỉ bạn và người kiểm duyệt LiXiangQi mới xem được diễn đàn này.</string>
+  <string name="moderatorBoardsDescription">Thảo luận blog và báo cáo chẩn đoán được tách riêng khỏi các chuyên mục cộng đồng.</string>
+  <string name="noDiscussions">Chưa có thảo luận nào.</string>
+  <string name="blogDiscussions">Thảo luận blog cộng đồng</string>
+  <string name="viewTopics">Xem chủ đề</string>
+  <string name="feedback">Phản hồi về LiXiangQi</string>
+  <string name="feedbackDescription">Báo sự cố và đề xuất cải tiến cho LiXiangQi.</string>
+  <string name="offTopicDescription">Các thảo luận cộng đồng ngoài cờ tướng.</string>
+  <string name="sections">Chuyên mục</string>
+  <string name="blogDiscussionsDescription">Thảo luận về các bài blog cộng đồng.</string>
+  <string name="diagnostics">Chẩn đoán</string>
+  <string name="offTopic">Ngoài chủ đề</string>
+  <string name="gameAnalysisDescription">Chia sẻ ván cờ và phân tích thế cờ cùng cộng đồng.</string>
+  <string name="newTopic">Chủ đề mới</string>
+</resources>

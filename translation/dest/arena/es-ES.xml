@@ -86,4 +86,8 @@ Por ejemplo, ocupar el puesto 3 en un torneo de 100 jugadores = 3%. Estar en el 
   <string name="onlyTitledHelp">Exigir un título oficial para participar en el torneo</string>
   <string name="tournamentPairingsAreNowClosed">Los emparejamientos del torneo están cerrados.</string>
   <string name="berserkRate">Tasa de berserk</string>
+  <string name="rankAverageHelp">Tu media de puesto refleja tu posición habitual al terminar, en relación con el número total de jugadores de cada torneo.
+Es una medida de tu clasificación en torneos, no de tu puntuación general.
+
+Por ejemplo, una media del 3 % significa que sueles quedar entre el 3 % mejor clasificado (por ejemplo, en el puesto 30 de 1000).</string>
 </resources>

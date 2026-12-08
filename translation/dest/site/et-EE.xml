@@ -138,7 +138,7 @@
   <string name="multipleLinesDescription">Määra laual hindamisjoonte ja käigunoolte arv</string>
   <string name="searchTime">Otsingu aeg</string>
   <string name="searchTimeDescription">Määra aeg uute seisude hindamiseks</string>
-  <string name="threads">Lõimed </string>
+  <string name="threads">Lõimed</string>
   <string name="threadsDescription">Määra see väärtus väiksemaks CPU lõimede arvust, märgitud väärtused on hea ja turvaline valik</string>
   <string name="threadsDescriptionMobile">Rohkem lõime kasutab parema analüüsi jaoks rohkem akut</string>
   <string name="cpus">CPU-d</string>
@@ -397,7 +397,6 @@
   <string name="viewTournament">Vaata turniiri</string>
   <string name="backToTournament">Tagasi turniirile</string>
   <string name="noDrawBeforeSwissLimit">Šveitsi turniiril ei saa viiki teha enne, kui on tehtud 30 käiku.</string>
-  <string name="thematic">Temaatiline</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s reitinguga mäng</item>
     <item quantity="other">≥ %s reitinguga mängu</item>

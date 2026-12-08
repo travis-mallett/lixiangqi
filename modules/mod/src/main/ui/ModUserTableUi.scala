@@ -45,12 +45,12 @@ final class ModUserTableUi(helpers: Helpers, modUi: ModUi):
       table(cls := "slist slist-pad mod-user-table")(
         thead(
           tr(
-            th(dataSortAsc)("User"),
+            th(dataSortAsc)(trans.web.modUser.txt()),
             thSortNumber("Games"),
-            th("Marks"),
-            th("Closed"),
-            th("Created"),
-            th("Active"),
+            th(trans.web.modMarks.txt()),
+            th(trans.web.modClosed.txt()),
+            th(trans.web.modCreated.txt()),
+            th(trans.web.modActive.txt()),
             eraseButton.option(th),
             selectAltAll
           )
@@ -88,17 +88,17 @@ final class ModUserTableUi(helpers: Helpers, modUi: ModUi):
     )
 
   def mods(users: List[User])(using Context) =
-    Page("All mods").css("mod.misc"):
+    Page(trans.web.modAllMods.txt()).css("mod.misc"):
       main(cls := "page-menu")(
         modUi.menu("mods"),
         div(id := "mod_table", cls := "page-menu__content box")(
-          h1(cls := "box__top")("All mods"),
+          h1(cls := "box__top")(trans.web.modAllMods.txt()),
           st.table(cls := "slist slist-pad sortable")(
             thead(
               tr(
-                th("Mod"),
-                th("Permissions"),
-                th("Last seen at")
+                th(trans.web.modMod.txt()),
+                th(trans.web.modPermissions.txt()),
+                th(trans.web.modLastSeenAt.txt())
               )
             ),
             tbody(

@@ -36,7 +36,7 @@ import { renderResult, viewContext, type RelayViewContext } from '../view/compon
 export function initNvui(ctx: AnalyseNvuiContext): void {
   const { ctrl, notify } = ctx;
   pubsub.on('analysis.server.progress', (data: AnalyseData) => {
-    if (data.analysis && !data.analysis.partial) notify.set('Server-side analysis complete');
+    if (data.analysis && !data.analysis.partial) notify.set(i18n.nvui.accessibleServerAnalysisComplete);
   });
   site.mousetrap.unbind('c');
   site.mousetrap.bind('c', () => notify.set(renderEvalAndDepth(ctrl)));
@@ -157,21 +157,21 @@ export function renderNvui(ctx: AnalyseNvuiContext): VNode {
         }),
       }),
       hl('h2', i18n.site.advancedSettings),
-      hl('label', ['Move notation', renderSetting(moveStyle, ctrl.redraw)]),
-      hl('h3', 'Board settings'),
-      hl('label', ['Piece style', renderSetting(pieceStyle, ctrl.redraw)]),
-      hl('label', ['Piece prefix style', renderSetting(prefixStyle, ctrl.redraw)]),
-      hl('label', ['Show position', renderSetting(positionStyle, ctrl.redraw)]),
-      hl('label', ['Board layout', renderSetting(boardStyle, ctrl.redraw)]),
+      hl('label', [i18n.nvui.accessibleMoveNotation, renderSetting(moveStyle, ctrl.redraw)]),
+      hl('h3', i18n.nvui.accessibleBoardSettings),
+      hl('label', [i18n.nvui.accessiblePieceStyle, renderSetting(pieceStyle, ctrl.redraw)]),
+      hl('label', [i18n.nvui.accessiblePiecePrefixStyle, renderSetting(prefixStyle, ctrl.redraw)]),
+      hl('label', [i18n.nvui.accessibleShowPosition, renderSetting(positionStyle, ctrl.redraw)]),
+      hl('label', [i18n.nvui.accessibleBoardLayout, renderSetting(boardStyle, ctrl.redraw)]),
       hl('h2', i18n.site.keyboardShortcuts),
       hl(
         'p',
         [
-          'Use arrow keys to navigate in the game.',
+          i18n.nvui.accessibleUseArrowKeys,
           `l: ${i18n.site.toggleLocalAnalysis}`,
           `z: ${i18n.site.toggleAllAnalysis}`,
           `space: ${i18n.site.playComputerMove}`,
-          'c: announce computer evaluation',
+          'c: ' + i18n.nvui.accessibleAnnounceComputerEvaluation,
           `x: ${i18n.site.showThreat}`,
         ].reduce(addBreaks, []),
       ),
@@ -179,7 +179,7 @@ export function renderNvui(ctx: AnalyseNvuiContext): VNode {
       hl(
         'p',
         [
-          'Type these commands in the command input.',
+          i18n.nvui.accessibleCommandInstructions,
           ...inputCommands
             .filter(c => !c.invalid?.(ctrl))
             .flatMap(command => [noTrans(`${command.cmd}: `), command.help]),
@@ -188,7 +188,7 @@ export function renderNvui(ctx: AnalyseNvuiContext): VNode {
           [],
         ),
       ),
-      hl('h2', 'Chat'),
+      hl('h2', i18n.site.chat),
       ctrl.chatCtrl && renderChat(ctrl.chatCtrl),
       deps && ctrl.study?.relay && tourDetails(ctx),
     ]),
@@ -199,13 +199,17 @@ function renderTouchDeviceCommands(ctx: AnalyseNvuiContext): LooseVNodes {
   const { notify, ctrl, moveStyle } = ctx;
   return [
     hl('div.actions', [
-      hl('button', { hook: bind('click', ctrl.navigate.prev) }, 'previous move'),
-      hl('button', { hook: bind('click', ctrl.navigate.next) }, 'next move'),
-      hl('button', { hook: bind('click', () => notify.set(renderEvalAndDepth(ctrl))) }, 'evaluation'),
+      hl('button', { hook: bind('click', ctrl.navigate.prev) }, i18n.nvui.accessiblePreviousMove),
+      hl('button', { hook: bind('click', ctrl.navigate.next) }, i18n.nvui.accessibleNextMove),
+      hl(
+        'button',
+        { hook: bind('click', () => notify.set(renderEvalAndDepth(ctrl))) },
+        i18n.nvui.accessibleEvaluationButton,
+      ),
       hl(
         'button',
         { hook: bind('click', () => notify.set(renderBestMove({ ctrl, moveStyle } as AnalyseNvuiContext))) },
-        'top engine move',
+        i18n.nvui.accessibleTopEngineMove,
       ),
       hl(
         'button',
@@ -214,14 +218,14 @@ function renderTouchDeviceCommands(ctx: AnalyseNvuiContext): LooseVNodes {
             notify.set(`${$('.nvui .botc').text()} - ${$('.nvui .topc').text()}`);
           }),
         },
-        'clocks',
+        i18n.nvui.accessibleClocksButton,
       ),
-      hl('button', { hook: bind('click', ctrl.navigate.first) }, 'first move'),
-      hl('button', { hook: bind('click', ctrl.navigate.last) }, 'last move'),
+      hl('button', { hook: bind('click', ctrl.navigate.first) }, i18n.nvui.accessibleFirstMove),
+      hl('button', { hook: bind('click', ctrl.navigate.last) }, i18n.nvui.accessibleLastMove),
       hl(
         'button',
         { hook: bind('click', () => toggleLocalEvaluation(ctrl)) },
-        noEvalStr(ctrl) ? noEvalStr(ctrl) : 'local evaluation is enabled',
+        noEvalStr(ctrl) ? noEvalStr(ctrl) : i18n.nvui.accessibleLocalEvalEnabled,
       ),
     ]),
   ];
@@ -239,7 +243,10 @@ const evalInfo = (bestEv: EvalScore | undefined): string =>
   defined(bestEv?.cp)
     ? renderEval(bestEv.cp).replace('-', '−')
     : defined(bestEv?.mate)
-      ? `mate in ${Math.abs(bestEv.mate)} for ${bestEv.mate > 0 ? 'red' : 'black'}`
+      ? i18n.nvui.accessibleMateForSide(
+          Math.abs(bestEv.mate),
+          bestEv.mate > 0 ? i18n.nvui.accessibleRedLower : i18n.nvui.accessibleBlackLower,
+        )
       : '';
 
 const depthInfo = (clientEv: ClientEval | undefined, isCloud: boolean): string =>
@@ -247,9 +254,9 @@ const depthInfo = (clientEv: ClientEval | undefined, isCloud: boolean): string =
 
 const noEvalStr = (ctrl: AnalyseCtrl) =>
   !ctrl.isCevalAllowed()
-    ? 'local evaluation not allowed'
+    ? i18n.nvui.accessibleLocalEvalNotAllowed
     : !ctrl.cevalEnabled()
-      ? 'local evaluation not enabled'
+      ? i18n.nvui.accessibleLocalEvalNotEnabled
       : '';
 
 function toggleLocalEvaluation(ctrl: AnalyseCtrl): void {
@@ -322,32 +329,32 @@ const inputCommands: InputCommand[] = [
   })),
   {
     cmd: 'eval',
-    help: noTrans("announce last move's computer evaluation"),
+    help: hl('span', i18n.nvui.accessibleAnnounceLastMoveEval),
     cb: ({ ctrl, notify }) => notify.set(renderEvalAndDepth(ctrl)),
   },
   {
     cmd: 'best',
-    help: noTrans('announce the top engine move'),
+    help: hl('span', i18n.nvui.accessibleAnnounceTopEngineMove),
     cb: ctx => ctx.notify.set(renderBestMove(ctx)),
   },
   {
     cmd: 'prev',
-    help: noTrans('return to the previous move'),
+    help: hl('span', i18n.nvui.accessibleReturnToPreviousMove),
     cb: ({ ctrl }) => doAndRedraw(ctrl, ctrl.navigate.prev),
   },
   {
     cmd: 'next',
-    help: noTrans('go to the next move'),
+    help: hl('span', i18n.nvui.accessibleGoToNextMove),
     cb: ({ ctrl }) => doAndRedraw(ctrl, ctrl.navigate.next),
   },
   {
     cmd: 'prev line',
-    help: noTrans('switch to the previous variation'),
+    help: hl('span', i18n.nvui.accessibleSwitchPreviousVariation),
     cb: ({ ctrl }) => doAndRedraw(ctrl, jumpPrevLine),
   },
   {
     cmd: 'next line',
-    help: noTrans('switch to the next variation'),
+    help: hl('span', i18n.nvui.accessibleSwitchNextVariation),
     cb: ({ ctrl }) => doAndRedraw(ctrl, jumpNextLine),
   },
 ];
@@ -488,14 +495,14 @@ function tourDetails({ ctrl, deps }: AnalyseNvuiContext): VNode[] {
   ctx.relay.redraw = ctrl.redraw;
 
   return [
-    hl('h1', 'Tour details'),
-    hl('h2', 'Overview'),
+    hl('h1', i18n.nvui.accessibleTourDetails),
+    hl('h2', i18n.nvui.accessibleTourOverview),
     hl('div', tourOverview(tour.info, tour.dates)),
-    hl('h2', 'Players'),
+    hl('h2', i18n.nvui.accessibleTourPlayers),
     hl(
       'button.tournament-players',
       clickHook(() => ctx.relay.tab('players'), ctrl.redraw),
-      'Load player list',
+      i18n.nvui.accessibleLoadPlayerList,
     ),
     hl('div', ctx.relay.tab() === 'players' && playersView(ctx.relay.players)),
   ];
@@ -509,14 +516,14 @@ function studyDetails({ study, redraw }: AnalyseCtrl) {
   return (
     study &&
     hl('div.study-details', [
-      hl('h2', 'Study details'),
-      hl('span', `Title: ${study.data.name}. By: ${study.data.ownerId}`),
+      hl('h2', i18n.nvui.accessibleStudyDetails),
+      hl('span', i18n.nvui.accessibleStudyTitleAndOwner(study.data.name, study.data.ownerId)),
       hl('br'),
       relayGroups &&
         hl(
           'div.relay-groups',
           hl('label', [
-            'Current group:',
+            i18n.nvui.accessibleCurrentGroup,
             hl(
               'select',
               {
@@ -538,7 +545,7 @@ function studyDetails({ study, redraw }: AnalyseCtrl) {
         hl(
           'div.relay-rounds',
           hl('label', [
-            'Current round:',
+            i18n.nvui.accessibleCurrentRound,
             hl(
               'select',
               {
@@ -562,7 +569,7 @@ function studyDetails({ study, redraw }: AnalyseCtrl) {
         ),
       hl('div.chapters', [
         hl('label', [
-          'Current chapter:',
+          i18n.nvui.accessibleCurrentChapter,
           hl(
             'select',
             {
@@ -591,7 +598,7 @@ function studyDetails({ study, redraw }: AnalyseCtrl) {
                 'button.edit-chapter',
                 clickHook(() => study.chapters.editForm.toggle(study.currentChapter()), redraw),
                 [
-                  'Edit current chapter',
+                  i18n.nvui.accessibleEditCurrentChapter,
                   study.chapters.editForm.current() && chapterEditFormView(study.chapters.editForm),
                 ],
               ),
@@ -599,7 +606,7 @@ function studyDetails({ study, redraw }: AnalyseCtrl) {
                 'button.create-chapter',
                 clickHook(() => study.chapters.newForm.toggle(), redraw),
                 [
-                  'Add new chapter',
+                  i18n.nvui.accessibleAddNewChapter,
                   study.chapters.newForm.isOpen() ? chapterNewFormView(study.chapters.newForm) : undefined,
                 ],
               ),

@@ -3,7 +3,7 @@
   <string name="community">Communauté</string>
   <string name="byMonth">Par mois</string>
   <string name="byTopic">Par sujet</string>
-  <string name="byLichess">Par Lichess</string>
+  <string name="byLichess">Par LiXiangQi</string>
   <string name="myFriends">Mes ami·es</string>
   <string name="myLikes">Articles que j\'ai aimés</string>
   <string name="myBlog">Mon blogue</string>
@@ -13,7 +13,7 @@
     <item quantity="other">%s articles de blogue</item>
   </plurals>
   <string name="continueReadingPost">Continuer à lire cet article</string>
-  <string name="lichessBlogPostsFromXYear">Articles de blogue de Lichess publiés en %s</string>
+  <string name="lichessBlogPostsFromXYear">Articles de blogue de LiXiangQi publiés en %s</string>
   <string name="previousBlogPosts">Articles de blogue précédents</string>
   <string name="xBlog">Blogue de %s</string>
   <string name="newPost">Nouvel article</string>
@@ -52,12 +52,32 @@
   <string name="imageAlt">Description de l\'image</string>
   <string name="imageCredit">Source de l\'image</string>
   <string name="deleteBlog">Supprimer définitivement ce message</string>
-  <string name="safeToUseImages">Il est sécuritaire d\'utiliser des images des sites Web suivants : </string>
+  <string name="safeToUseImages">Il est sécuritaire d\'utiliser des images des sites Web suivants :</string>
   <string name="selectPostTopics">Choisir les sujets de votre message</string>
-  <string name="useImagesYouMadeYourself">Vous pouvez également utiliser des images que vous avez faites vous-même, des photos que vous avez prises, des captures d\'écran de Lichess... tout ce qui n\'est pas protégé par des droits d\'auteur.</string>
+  <string name="useImagesYouMadeYourself">Vous pouvez également utiliser des images que vous avez faites vous-même, des photos que vous avez prises, des captures d\'écran de LiXiangQi... tout ce qui n\'est pas protégé par des droits d\'auteur.</string>
   <string name="safeAndRespectfulContent">Veuillez ne publier que du contenu sûr et respectueux. Ne copiez pas le contenu de quelqu\'un d\'autre.</string>
   <string name="inappropriateContentAccountClosed">Toute conduite inappropriée peut aboutir à la fermeture de votre compte.</string>
   <string name="blogTips">Conseils pratiques pour rédiger de bons messages</string>
   <string name="discussThisBlogPostInTheForum">Discuter de cet article de blogue dans le forum</string>
   <string name="youBlockedByBlogAuthor">Vous êtes bloqué par l\'auteur du blogue.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Article officiel de LiXiangQi</string>
+  <string name="publishAsOfficial">Publier comme article officiel de LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Les articles publiés apparaissent dans le blog de LiXiangQi. La mention de l’auteur d’origine est conservée. Les autres personnes autorisées à publier sur le blog officiel ne peuvent pas modifier l’article.</string>
+  <string name="officialPostPermissionRequired">Les modérateurs du blog peuvent mettre en avant des articles de la communauté. Pour modifier le statut officiel d’un article ou publier un brouillon officiel, l’auteur doit avoir l’autorisation de publier des articles officiels.</string>
+  <string name="articleLanguage">Langue de l’article</string>
+  <string name="translations">Traductions</string>
+  <string name="originalArticle">Article d’origine</string>
+  <string name="translationUnavailable">Cet article n’est pas disponible dans votre langue préférée. Choisissez une version disponible ci-dessous.</string>
+  <string name="translationNeedsReview">L’original a changé. Cette traduction est en attente de relecture.</string>
+  <string name="translatedBy">Traduction : %s</string>
+  <string name="reviewedBy">Relecture : %s</string>
+  <string name="translator">Traducteur</string>
+  <string name="translationPublished">Première publication de la traduction</string>
+  <string name="translationUpdated">Traduction mise à jour</string>
+  <string name="translationReviewed">J’ai comparé cette version à l’original actuel pour vérifier la langue, l’exactitude technique et le rendu.</string>
+  <string name="publishTranslation">Publier la traduction</string>
+  <string name="unpublishTranslation">Retirer la traduction</string>
+  <string name="translationConflict">L’article ou la traduction a changé. Rechargez l’éditeur avant d’enregistrer.</string>
+  <string name="translationReviewRequired">Relisez cette version avant de la publier.</string>
 </resources>

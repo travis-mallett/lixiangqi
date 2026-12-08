@@ -53,7 +53,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
             p(
               trf.whyIsLilaCalledLila(
                 a(href := "https://github.com/lichess-org/lila")("lila"),
-                a(href := "https://scala-lang.org/")("Scala")
+                a(href := "https://scala-lang.org/")(trans.web.faqScala.txt())
               )
             )
           ),
@@ -80,11 +80,15 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
               )
             ),
             ul(
-              li(a(href := "https://blitztactics.com/about")("Blitz Tactics")),
-              li(a(href := "https://tailuge.github.io/chess-o-tron/html/blunder-bomb.html")("Blunder Bomb")),
-              li(a(href := "https://lidraughts.org")("lidraughts.org")),
-              li(a(href := "https://playstrategy.org")("playstrategy.org")),
-              li(a(href := "https://lishogi.org")("lishogi.org"))
+              li(a(href := "https://blitztactics.com/about")(trans.web.faqBlitzTactics.txt())),
+              li(
+                a(href := "https://tailuge.github.io/chess-o-tron/html/blunder-bomb.html")(
+                  trans.web.faqBlunderBomb.txt()
+                )
+              ),
+              li(a(href := "https://lidraughts.org")(trans.web.faqLidraughtsOrg.txt())),
+              li(a(href := "https://playstrategy.org")(trans.web.faqPlaystrategyOrg.txt())),
+              li(a(href := "https://lishogi.org")(trans.web.faqLishogiOrg.txt()))
             )
           ),
           question(
@@ -176,14 +180,14 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
               )
             ),
             ul(
-              li("Grandmaster"),
-              li("International Master"),
-              li("Xiangqi Master"),
-              li("National Master"),
-              li("Woman Grandmaster"),
-              li("Woman International Master"),
-              li("Woman Xiangqi Master"),
-              li("Woman National Master")
+              li(trans.web.faqGrandmaster.txt()),
+              li(trans.web.faqInternationalMaster.txt()),
+              li(trans.web.faqXiangqiMaster.txt()),
+              li(trans.web.faqNationalMaster.txt()),
+              li(trans.web.faqWomanGrandmaster.txt()),
+              li(trans.web.faqWomanInternationalMaster.txt()),
+              li(trans.web.faqWomanXiangqiMaster.txt()),
+              li(trans.web.faqWomanNationalMaster.txt())
             ),
             p(
               trf.showYourTitle(
@@ -212,7 +216,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
             trf.canIChangeMyUsername.txt(),
             p(trf.usernamesCannotBeChanged.txt())
           ),
-          h2("Xiangqi ranks"),
+          h2(trans.web.faqXiangqiRanks.txt()),
           question(
             "xiangqi-ranks",
             "How does the Lixiangqi rank system work?",
@@ -228,9 +232,9 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
           question(
             "ranked-games",
             "Which games affect my rank?",
-            p("Only games entered through the ranked 15-minute room affect Xiangqi rank."),
+            p(trans.web.faqOnlyGamesEnteredThroughTheRanked15.txt()),
             p(
-              "Challenges, custom and correspondence games, rematches, AI games, API games, and tournaments are casual."
+              trans.web.faqChallengesCustomAndCorrespondenceGamesRematchesAI.txt()
             )
           ),
           question(
@@ -238,7 +242,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
             "How does the leaderboard work?",
             p(
               "There is one ",
-              a(href := routes.User.list)("Xiangqi leaderboard"),
+              a(href := routes.User.list)(trans.web.faqXiangqiLeaderboard.txt()),
               ". Eligible accounts appear after establishing a rank in the ranked room."
             )
           ),
@@ -257,7 +261,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
           question(
             "puzzle-rating",
             "Do puzzles use Xiangqi ranks?",
-            p("No. Puzzle difficulty and puzzle performance remain an independent Glicko rating system.")
+            p(trans.web.faqNoPuzzleDifficultyAndPuzzlePerformanceRemain.txt())
           ),
           h2(trf.howToThreeDots()),
           question(
@@ -277,19 +281,19 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
             "autoplay",
             trf.enableAutoplayForSoundsQ.txt(),
             p(trf.enableAutoplayForSoundsA()),
-            h3("Mozilla Firefox (", trf.desktop(), ")"),
+            h3(trans.web.faqMozillaFirefox.txt(), trf.desktop(), ")"),
             p(trf.enableAutoplayForSoundsFirefox()),
-            h3("Google Chrome (", trf.desktop(), ")"),
+            h3(trans.web.faqGoogleChrome.txt(), trf.desktop(), ")"),
             p(trf.enableAutoplayForSoundsChrome()),
-            h3("Safari (", trf.desktop(), ")"),
+            h3(trans.web.faqSafari.txt(), trf.desktop(), ")"),
             p(trf.enableAutoplayForSoundsSafari()),
-            h3("Microsoft Edge (", trf.desktop(), ")"),
+            h3(trans.web.faqMicrosoftEdge.txt(), trf.desktop(), ")"),
             p(trf.enableAutoplayForSoundsMicrosoftEdge())
           ),
           question(
             "make-a-bot",
             "Make a Lixiangqi bot?",
-            p("Bot play is not part of the initial Lixiangqi release.")
+            p(trans.web.faqBotPlayIsNotPartOfThe.txt())
           ),
           question(
             "stop-chess-addiction",
@@ -297,7 +301,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
             p(
               trf.adviceOnMitigatingAddiction(
                 a(href := "https://getcoldturkey.com")("ColdTurkey"),
-                a(href := "https://freedom.to")("Freedom"),
+                a(href := "https://freedom.to")(trans.web.faqFreedom.txt()),
                 a(href := "https://www.proginosko.com/leechblock")("LeechBlock"),
                 a(href := cmsPageUrl("userstyles"))(trf.lichessUserstyles()),
                 a(href := cmsPageUrl("userstyles"))(

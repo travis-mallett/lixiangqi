@@ -61,7 +61,7 @@
   <string name="studyPgn">PGN de la studo</string>
   <string name="chapterPgn">PGN de la ĉapitro</string>
   <string name="copyChapterPgn">Kopii PGN</string>
-  <string name="copyRawChapterPgn">Kopii PNG sen notoj</string>
+  <string name="copyRawChapterPgn">Kopii PGN sen notoj</string>
   <string name="downloadGame">Elŝuti ludon</string>
   <string name="studyUrl">URL de la studo</string>
   <string name="currentChapterUrl">URL de tiu ĉi ĉapitro</string>
@@ -174,5 +174,5 @@
   <string name="fromInitialPositionTitle">Ekde komenca pozicio</string>
   <string name="customPositionTitle">Personecigita pozicio</string>
   <string name="fromFenStringTitle">El teksto FEN</string>
-  <string name="fromPgnGameTitle">El ludo en PNG</string>
+  <string name="fromPgnGameTitle">El ludo en PGN</string>
 </resources>

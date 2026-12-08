@@ -31,17 +31,17 @@
     <item quantity="one">%s સદસ્ય</item>
     <item quantity="other">%s સદસ્યો</item>
   </plurals>
-  <string name="inviteToTheStudy">અભ્યાસ માટે આમંત્રણ </string>
+  <string name="inviteToTheStudy">અભ્યાસ માટે આમંત્રણ</string>
   <string name="pleaseOnlyInvitePeopleYouKnow">કૃપા કરીને ફક્ત એવા લોકોને જ આમંત્રણ આપો જેઓ તમને ઓળખે છે, અને જેઓ આ અભ્યાસમાં સક્રિયપણે જોડાવા માંગે છે.</string>
   <string name="searchByUsername">વપરાશકર્તા નામ દ્વારા શોધો</string>
   <string name="spectator">દર્શક</string>
-  <string name="contributor">યોગદાનકર્તા </string>
+  <string name="contributor">યોગદાનકર્તા</string>
   <string name="kick">બહાર કાઢો</string>
   <string name="leaveTheStudy">અભ્યાસ છોડી દો</string>
   <string name="youAreNowAContributor">તમે હવે યોગદાનકર્તા છો</string>
   <string name="youAreNowASpectator">તમે હવે દર્શક છો</string>
-  <string name="pgnTags">PGN ટૅગ્સ </string>
-  <string name="like">પસંદ </string>
+  <string name="pgnTags">PGN ટૅગ્સ</string>
+  <string name="like">પસંદ</string>
   <string name="newTag">નવો ટૅગ</string>
   <string name="commentThisPosition">આ પદ પર ટિપ્પણી કરો</string>
   <string name="commentThisMove">આ પગલા પર ટિપ્પણી કરો</string>
@@ -57,7 +57,7 @@
   <string name="showEvalBar">મૂલ્યાંકન</string>
   <string name="next">આગલુ</string>
   <string name="shareAndExport">&amp; રિપોર્ટ શેર કરો</string>
-  <string name="cloneStudy">નકલ </string>
+  <string name="cloneStudy">નકલ</string>
   <string name="studyPgn">અભ્યાસ PGN</string>
   <string name="chapterPgn">પ્રકરણ PGN</string>
   <string name="copyChapterPgn">PGN ની નકલ કરો</string>

@@ -27,7 +27,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           "I want to appeal for another account",
           frag(
             p(
-              "Sorry we don't take appeals from other accounts. The appeal should come from nowhere else, but the concerned account."
+              trans.web.appealSorryWeDontTakeAppealsFromOther.txt()
             )
           )
         ).some,
@@ -37,7 +37,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
             "I want to discuss a warning I received",
             frag(
               p(
-                "Please note that warnings are only warnings, and that your account has not been restricted currently.",
+                trans.web.appealPleaseNoteThatWarningsAreOnlyWarnings.txt(),
                 br,
                 "If you still want to file an appeal, use the following form:"
               ),
@@ -51,7 +51,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
             "I want to discuss a chat timeout I received",
             frag(
               p(
-                "Please note that chat timeouts are only temporary restrictions, and that your account has not been permanently restricted currently.",
+                trans.web.appealPleaseNoteThatChatTimeoutsAreOnly.txt(),
                 br,
                 "If you still want to file an appeal, use the following form:"
               ),
@@ -63,16 +63,16 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           "clean-other-issue",
           "I have another issue to discuss",
           p(
-            "This channel of communication is for appealing moderation related issues.",
+            trans.web.appealThisChannelOfCommunicationIsForAppealing.txt(),
             br,
-            "Please use ",
-            a(href := routes.Main.contact)("the contact page"),
-            " or ",
-            a(href := "https://discord.gg/rUFqhX7SzJ")("our Discord server"),
-            " to contact us about other issues.",
+            trans.web.appealOtherContactOptions(
+              a(href := routes.Main.contact)(trans.web.appealTheContactPage.txt()),
+              a(href := "https://discord.gg/rUFqhX7SzJ")(trans.web.appealOurDiscordServer.txt())
+            ),
             br,
-            "You can also ",
-            a(href := cmsPageUrl("appeal"))("find here more information about appeals.")
+            trans.web.appealFurtherInformation(
+              a(href := cmsPageUrl("appeal"))(trans.web.appealFindHereMoreInformationAboutAppeals.txt())
+            )
           )
         ).some
       ).flatten
@@ -104,17 +104,17 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           "engine-deny",
           deny,
           frag(
-            p("You may send us an appeal, and a moderator will review it as soon as possible."),
-            p(strong("What should I write in my appeal?")),
-            p("Be honest and tell us the truth."),
+            p(trans.web.appealYouMaySendUsAnAppealAnd.txt()),
+            p(strong(trans.web.appealWhatShouldIWriteInMyAppeal.txt())),
+            p(trans.web.appealBeHonestAndTellUsTheTruth.txt()),
             p(
-              "Include everything that you think matters for your case. Only send your appeal once, and don't send any additional messages if they don't add anything important to your appeal. Sending additional messages will not get your appeal dealt with any sooner."
+              trans.web.appealIncludeEverythingThatYouThinkMattersFor.txt()
             ),
             p(
-              "It is important to be honest from the start. If at first you deny doing anything wrong, we'll treat your appeal accordingly, and we will simply disregard any changes in your position. In other words, don't try to deny things at first only to confess to something later on."
+              trans.web.appealItIsImportantToBeHonestFrom.txt()
             ),
             p(
-              "Note that if your appeal is denied, you are not permitted to open additional accounts on Lichess."
+              trans.web.appealNoteThatIfYourAppealIsDenied.txt()
             ),
             newAppealFieldset(newAppeal(AppealTopic.cheat)(deny))
           )
@@ -172,7 +172,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
             p(
               "I accept that I have not followed the ",
               a(href := cmsPageUrl("communication-guidelines"))(
-                "communication guidelines"
+                trans.web.appealCommunicationGuidelines.txt()
               ),
               ". I will behave better in future, please give me another chance."
             ),
@@ -324,16 +324,16 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           "For having aborted too many games.",
           frag(
             p(
-              "We understand your frustration, but temporary play bans for aborting too many games are necessary. It's very annoying for your opponent when the game gets aborted and we have to discourage it."
+              trans.web.appealWeUnderstandYourFrustrationButTemporaryPlay.txt()
             ),
-            p("A few things we can suggest are:"),
+            p(trans.web.appealAFewThingsWeCanSuggestAre.txt()),
             ul(
-              li("Don't send a challenge if you don't want to play and then abort the game."),
+              li(trans.web.appealDontSendAChallengeIfYouDont.txt()),
               li(
-                "The ranked room only pairs players at the same or an adjacent rank. Use a casual challenge when you want to choose a particular opponent."
+                trans.web.appealTheRankedRoomOnlyPairsPlayersAt.txt()
               ),
               li(
-                "Don't abort games if you want to have a particular color, you have to play with both colors."
+                trans.web.appealDontAbortGamesIfYouWantTo.txt()
               )
             )
           )
@@ -342,7 +342,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           "playban-timeout",
           "For letting my game clock time run out.",
           p(
-            "We understand your frustration, but temporary play bans for stalling in games are necessary, it can be very frustrating for opponents to waste time in lost positions before resigning."
+            trans.web.appealWeUnderstandYourFrustrationButTemporaryPlay2.txt()
           )
         ),
         Leaf(
@@ -350,10 +350,10 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           "For frequently disconnecting from games.",
           frag(
             p(
-              "We understand your frustration, but temporary play bans for losing connection are necessary, even if you don't disconnect on purpose. It's very annoying to suddenly lose your opponent during a game and we have to discourage it."
+              trans.web.appealWeUnderstandYourFrustrationButTemporaryPlay3.txt()
             ),
             p(
-              "The only thing we can suggest to you is that you try to get a better connection or play longer time-control games that are more forgiving of disconnections."
+              trans.web.appealTheOnlyThingWeCanSuggestTo.txt()
             )
           )
         )
@@ -363,23 +363,23 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
   private def altScreen(using Context) = div(cls := "leaf")(
     h2(tap.closedByModerators()),
     div(cls := "content")(
-      p("Did you create multiple accounts? If so, remember that you promised not to, on the sign up page."),
+      p(trans.web.appealDidYouCreateMultipleAccountsIfSo.txt()),
       p(
         "If you violated the terms of service on a previous account, then you are not allowed to make a new one, ",
         "unless it was explicitly allowed by the moderation team during an appeal."
       ),
       p(
-        "If you never violated the terms of service, and didn't make several accounts, then you can appeal this account closure:"
+        trans.web.appealIfYouNeverViolatedTheTermsOf.txt()
       )
     ),
     newAppeal(AppealTopic.close)("")
   )
 
   def page(topic: Option[AppealTopic], status: UserStatus, appeals: UserAppeals)(using Context, Me) =
-    ui.page("Appeal a moderation decision"):
+    ui.page(trans.web.appealAppealAModerationDecision.txt()):
       main(cls := "page page-small appeal force-ltr")(
         div(cls := "box box-pad")(
-          h1(cls := "box__top")("Appeal"),
+          h1(cls := "box__top")(trans.web.appealAppeal.txt()),
           div(
             cls := List(
               "nav-tree" -> true,
@@ -400,11 +400,13 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
             p(cls := "text", dataIcon := Icon.InfoCircle)(trans.contact.doNotMessageModerators()),
             p(
               a(cls := "text", dataIcon := Icon.InfoCircle, href := cmsPageUrl("appeal"))(
-                "Read more about the appeal process"
+                trans.web.appealReadMoreAboutTheAppealProcess.txt()
               )
             ),
             p(
-              a(cls := "text", dataIcon := Icon.Download, href := routes.Account.data)("Export personal data")
+              a(cls := "text", dataIcon := Icon.Download, href := routes.Account.data)(
+                trans.web.appealExportPersonalData.txt()
+              )
             )
           )
         ),
@@ -422,8 +424,8 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
     AppealTopic.blog -> hiddenBlogMenu
   )
 
-  private val sendUsAnAppeal = frag(
-    p("Send us an appeal, and a moderator will review it as soon as possible."),
-    p("Add any relevant information that could help us process your appeal."),
-    p("Please be honest, concise, and on point.")
+  private def sendUsAnAppeal(using Translate) = frag(
+    p(trans.web.appealSendUsAnAppealAndAModerator.txt()),
+    p(trans.web.appealAddAnyRelevantInformationThatCouldHelp.txt()),
+    p(trans.web.appealPleaseBeHonestConciseAndOnPoint.txt())
   )

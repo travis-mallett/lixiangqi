@@ -128,7 +128,7 @@ object DirectoryPlayer:
         "sources" -> optional(text(maxLength = 4000))
       )(Edit.apply)(e => Some((e.credit, e.biography, e.sources)))
         .verifying(
-          "A biography requires HTTP source URLs",
+          "validation:aBiographyRequiresHttpSourceUrls",
           e =>
             val urls = e.sources.toList.flatMap(_.linesIterator.map(_.trim).filter(_.nonEmpty))
             (urls.nonEmpty || (e.biography.isEmpty && (p.biography - language).isEmpty)) &&
@@ -143,7 +143,7 @@ object DirectoryPlayer:
             )
         )
         .verifying(
-          "External portraits require a credit",
+          "validation:externalPortraitsRequireACredit",
           e => !p.photo.exists(_.url.isDefined) || e.credit.exists(_.trim.nonEmpty)
         )
       Form(fields).fill(

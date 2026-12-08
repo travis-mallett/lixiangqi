@@ -107,9 +107,10 @@ export class Mic implements Microphone {
       this.micTrack!.enabled = listen;
       this.busy = false;
       site.sound.listeners.add(this.soundListener);
-      this.broadcast(listen ? 'Listening...' : '', 'start');
+      this.broadcast(listen ? i18n.site.voiceListening : '', 'start');
     } catch (e: any) {
-      if (e instanceof DOMException && e.name === 'NotAllowedError') this.stop(['No permission', 'error']);
+      if (e instanceof DOMException && e.name === 'NotAllowedError')
+        this.stop([i18n.site.voiceNoPermission, 'error']);
       else this.stop([e.toString(), 'error']);
       if (e !== '') throw e;
     }
@@ -163,7 +164,7 @@ export class Mic implements Microphone {
       await this.initAudio();
       return;
     }
-    this.broadcast('Loading...');
+    this.broadcast(i18n.site.voiceLoading);
 
     const modelUrl = site.asset.url(models.get(this.lang)!);
     const downloadAsync = this.downloadModel(`/vosk/${modelUrl.replace(/[\W]/g, '_')}`);
@@ -222,23 +223,27 @@ export class Mic implements Microphone {
       this.download = new XMLHttpRequest();
       this.download.open('GET', site.asset.url(models.get(this.lang)!), true);
       this.download.responseType = 'arraybuffer';
-      this.download.onerror = _ => reject(new Error('Failed. See console'));
-      this.download.onabort = _ => reject(new Error('Aborted'));
+      this.download.onerror = _ => reject(new Error(i18n.site.voiceMicrophoneFailed));
+      this.download.onabort = _ => reject(new Error(i18n.site.voiceMicrophoneDownloadAborted));
       this.download.onprogress = (e: ProgressEvent) => {
         this.broadcast(
           e.total <= 0
-            ? 'Downloading...'
-            : `Downloaded ${Math.round((100 * e.loaded) / e.total)}% of ${Math.round(e.total / 1000000)}MB`,
+            ? i18n.site.voiceDownloading
+            : i18n.site.voiceDownloadProgress(
+                Math.round((100 * e.loaded) / e.total) + '%',
+                Math.round(e.total / 1000000),
+              ),
         );
       };
 
       this.download.onload = _ => {
-        if (this.download?.status !== 200) reject(new Error(`${this.download?.status} Failed`));
+        if (this.download?.status !== 200)
+          reject(new Error(i18n.site.voiceDownloadFailedWithStatus(String(this.download?.status))));
         else resolve(this.download?.response);
       };
       this.download.send();
     });
-    this.broadcast('Extracting...');
+    this.broadcast(i18n.site.voiceExtracting);
     const now = new Date();
     await voskStore.put(emscriptenPath, { timestamp: now, mode: 16877 });
     await voskStore.put(`${emscriptenPath}/downloaded.ok`, {

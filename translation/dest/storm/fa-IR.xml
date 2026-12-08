@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="moveToStart">شروع کنید</string>
-  <string name="youPlayTheWhitePiecesInAllPuzzles">شما در همه معماها با مهره سفید بازی می‌کنید</string>
+  <string name="youPlayTheWhitePiecesInAllPuzzles">شما در همه معماها با مهره قرمز بازی می‌کنید</string>
   <string name="youPlayTheBlackPiecesInAllPuzzles">شما در همه معماها با مهره سیاه بازی می‌کنید</string>
   <string name="puzzlesSolved">معما حل شد</string>
   <string name="newDailyHighscore">رکورد جدید روزانه!</string>

@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Fară reclame, zero tracking</string>
   <string name="correspondenceWithConditionalPremoves">Șah de corespondență cu mutări prealabile condiționate</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Șah standard și %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Analiză %s în profunzime</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partidă pe zi</item>

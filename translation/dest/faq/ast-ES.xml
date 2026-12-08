@@ -30,16 +30,13 @@
   <string name="pleaseReadFairPlayPage">Pa más información, llei nuestra %s</string>
   <string name="fairPlayPage">páxina de xuegu llimpiu</string>
   <string name="youCanUseOpeningBookNoEngine">En Lichess, la principal diferencia nes riegles del axedrez per correspondencia ye que se dexa un llibru d\'apertures. L\'usu de motores sigue tando prohibíu y va dar llugar a que s\'etiquete al usuariu como tramposu. Anque la ICCF dexa l\'usu del motor en partíes per correspondencia, Lichess nun lo dexa.</string>
-  <string name="gameplay">Mecánica de xuegu </string>
+  <string name="gameplay">Mecánica de xuegu</string>
   <string name="howBulletBlitzEtcDecided">¿Cómo se deciden los controles de tiempu en Bullet, Blitz y otros?</string>
   <string name="basedOnGameDuration">Los controles de tiempu de Lichess basar na duración envalorada d\'una partida = %1$s
 Por ejemplu, la duración envalorada d\'una partida de 5+3 ye 5 * 60 + 40 * 3 = 420 segundos.</string>
   <string name="durationFormula">(tiempu inicial del reló) + 40 × (incrementu)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">¿Qué variantes puedo xugar en Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess soporta axedrez estándar y %1$s.</string>
-  <string name="eightVariants">otres 8 variantes</string>
   <string name="whatIsACPL">¿Qué ye la perdida media en centipeones (PMC)?</string>
   <string name="acplExplanation">El centipeón ye la unidá de midida utilizada nel axedrez como representación de la ventaya. Un centipeón ye igual a una centésima parte d\'un peón. Por lo tanto, 100 centipeones = 1 peón. Estos valores nun xueguen nengún papel formal nel xuegu, pero son útiles pa el xugadores y esenciales nel axedrez por ordenador pa evaluar les posiciones.
 

@@ -62,7 +62,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
   )(using Context, Option[AuthCustomUi]) =
     given Translate = oauthClientLanguage
     val blankedPasswordError = form.globalError.exists(_.messages.contains("blankedPassword"))
-    Page("Sign in")
+    Page(trans.site.signIn.txt())
       .js(esmInit("bits.auth", "login"))
       .css("bits.auth")
       .css("bits.auth-takex3")
@@ -70,7 +70,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
       .hrefLangs(Option.empty[LangPath])
       .flag(_.noHeader):
         main(cls := authClasses("auth auth-login box box-pad"))(
-          connectionHeader("Login to Lixiangqi"),
+          connectionHeader(trans.web.authTakex3LoginToLixiangqi.txt()),
           postForm(
             cls := "form3",
             action := addReferrer(routes.Auth.authenticateTakex3.url)
@@ -87,23 +87,25 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
                   )
                 )
               else authGlobalError(form),
-              form3.group(form("username"), "Username or email"): f =>
+              form3.group(form("username"), trans.site.usernameOrEmail.txt()): f =>
                 div(cls := "text-wrapper")(
                   form3.input(f)(
                     required,
                     autocomplete := "username",
-                    placeholder := "Username or email",
+                    placeholder := trans.web.authTakex3UsernameOrEmail.txt(),
                     testId("username")
                   ),
                   clearFieldButton
                 ),
-              form3.passwordModified(form("password"), "Password")(
+              form3.passwordModified(form("password"), trans.site.password.txt())(
                 autocomplete := "current-password",
-                placeholder := "Password",
+                placeholder := trans.site.password.txt(),
                 testId("password")
               ),
               div(cls := "password-reset")(
-                a(href := addReferrer(routes.Auth.passwordResetTakex3.url))("Forgot your password?")
+                a(href := addReferrer(routes.Auth.passwordResetTakex3.url))(
+                  trans.web.authTakex3ForgotYourPassword.txt()
+                )
               ),
               form3.hidden("remember", isRememberMe)
             ),
@@ -119,10 +121,10 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
                   pattern := "[0-9]{6}"
                 )
               ),
-              p(cls := "error none")("Invalid code.")
+              p(cls := "error none")(trans.web.authTakex3InvalidCode.txt())
             ),
             turnstile.widget(hidden = true),
-            turnstile.submit("Sign in")(testId("login-submit"))
+            turnstile.submit(trans.site.signIn.txt())(testId("login-submit"))
           )
         )
 
@@ -134,7 +136,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
       Option[AuthCustomUi]
   ) =
     given Translate = oauthClientLanguage
-    Page("Create Lixiangqi account")
+    Page(trans.web.authTakex3CreateLixiangqiAccount.txt())
       .js(esmInit("bits.auth", "signup"))
       .js(fingerprintTag)
       .css("bits.auth")
@@ -145,7 +147,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
         main(
           cls := authClasses("auth auth-signup box box-pad")
         )(
-          connectionHeader("Create Lixiangqi account"),
+          connectionHeader(trans.web.authTakex3CreateLixiangqiAccount.txt()),
           postForm(
             id := "signup-form",
             enctype := "multipart/form-data",
@@ -154,33 +156,33 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
             autocomplete := "off"
           )(
             authGlobalError(form),
-            form3.group(form("username"), "Username"): f =>
+            form3.group(form("username"), trans.site.username.txt()): f =>
               frag(
                 div(cls := "text-wrapper")(
                   form3.input(f)(
                     autofocus,
                     required,
                     autocomplete := "username",
-                    placeholder := "Username"
+                    placeholder := trans.site.username.txt()
                   ),
                   clearFieldButton
                 ),
                 p(cls := "error username-exists none")(trans.site.usernameAlreadyUsed())
               ),
-            form3.group(form("password"), "Password"): f =>
+            form3.group(form("password"), trans.site.password.txt()): f =>
               frag(
                 div(cls := "password-wrapper")(
                   form3.input(f, typ = "password")(required)(
                     autocomplete := "new-password",
-                    placeholder := "Password"
+                    placeholder := trans.site.password.txt()
                   ),
                   form3.passwordRevealButton
                 ),
-                div(cls := "password-generator")(button("Generate a random password"))
+                div(cls := "password-generator")(button(trans.web.authTakex3GenerateARandomPassword.txt()))
               ),
-            form3.group(form("email"), "Email"): f =>
+            form3.group(form("email"), trans.site.email.txt()): f =>
               div(cls := "text-wrapper")(
-                form3.input(f, typ = "email")(required, placeholder := "Email"),
+                form3.input(f, typ = "email")(required, placeholder := trans.site.email.txt()),
                 clearFieldButton
               ),
             input(id := "signup-fp-input", name := "fp", tpe := "hidden"),
@@ -188,10 +190,11 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
             SignupPictureUi(helpers)(form),
             hiddenAcceptedAgreements,
             simple.not.option(turnstile.widget(hidden = true)),
-            turnstile.submit("Create account"),
+            turnstile.submit(trans.web.authTakex3CreateAccount.txt()),
             small(cls := "form-help")(
-              "By registering you accept Lixiangqi's ",
-              a(href := routes.Cms.tos)("Terms and conditions")
+              trans.web.authTakex3AcceptTerms(
+                a(href := routes.Cms.tos)(trans.web.authTakex3TermsAndConditions.txt())
+              )
             )
           )
         )
@@ -203,25 +206,25 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
       Option[ValidReferrer]
   ) =
     given Translate = oauthClientLanguage
-    Page("Forgot your password?")
+    Page(trans.web.authTakex3ForgotYourPassword.txt())
       .css("bits.auth")
       .css("bits.auth-takex3")
       .csp(_.withTurnstile)
       .flag(_.noHeader):
         main(cls := authClasses("auth auth-password-reset box box-pad"))(
-          connectionHeader("Forgot your password?"),
+          connectionHeader(trans.web.authTakex3ForgotYourPassword.txt()),
           postForm(cls := "form3", action := addReferrer(routes.Auth.passwordResetApplyTakex3.url))(
             fail.map(p(cls := "error")(_)),
-            form3.group(form("email"), "Email")(
+            form3.group(form("email"), trans.site.email.txt())(
               form3.input(_, typ = "email")(
                 autofocus,
                 required,
                 autocomplete := "email",
-                placeholder := "Email"
+                placeholder := trans.site.email.txt()
               )
             ),
             turnstile.widget(),
-            form3.action(form3.submit("Email me a link", icon = Option.empty[Icon]))
+            form3.action(form3.submit(trans.site.emailMeALink.txt(), icon = Option.empty[Icon]))
           )
         )
 
@@ -232,7 +235,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
       .css("bits.auth-takex3")
       .flag(_.noHeader):
         main(cls := authClasses("auth auth-password-reset auth-password-reset--sent box box-pad"))(
-          connectionHeader("Check your email"),
+          connectionHeader(trans.web.authCheckYourEmail.txt()),
           p(cls := "auth__reset-copy")(trans.site.weHaveSentYouAnEmailTo(email)),
           p(cls := "auth__reset-copy")(trans.site.ifYouDoNotGetTheEmail()),
           ul(cls := "auth__reset-checklist")(
@@ -243,7 +246,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
             cls := "button button-empty auth__secondary-action",
             href := addReferrer(routes.Auth.loginTakex3.url)
           )(
-            "Back to login"
+            trans.web.authTakex3BackToLogin.txt()
           )
         )
 
@@ -252,23 +255,23 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
       form: Form[?]
   )(using Context, Option[AuthCustomUi]) =
     given Translate = oauthClientLanguage
-    val title = "Reset your Lixiangqi password"
+    val title = trans.web.authTakex3ResetYourLixiangqiPassword.txt()
     def confirmForm =
       postForm(cls := "form3", action := routes.Auth.passwordResetConfirmApplyTakex3(token))(
         form3.hidden(form("token")),
-        form3.passwordModified(form("newPasswd1"), "New password")(
+        form3.passwordModified(form("newPasswd1"), trans.web.authTakex3NewPassword.txt())(
           autofocus,
           autocomplete := "new-password",
-          placeholder := "New password"
+          placeholder := trans.web.authTakex3NewPassword.txt()
         ),
-        form3.passwordModified(form("newPasswd2"), "New password again")(
+        form3.passwordModified(form("newPasswd2"), trans.web.authTakex3NewPasswordAgain.txt())(
           autocomplete := "new-password",
-          placeholder := "New password again"
+          placeholder := trans.web.authTakex3NewPasswordAgain.txt()
         ),
         form3.globalError(form),
         form3.action(
           form3.submit(
-            "Reset password",
+            trans.web.authTakex3ResetPassword.txt(),
             icon = Option.empty[Icon]
           )
         )
@@ -283,18 +286,18 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
           confirmForm
         )
 
-  def passwordResetSuccess(using Option[AuthCustomUi]) =
-    Page("Password reset")
+  def passwordResetSuccess(using Option[AuthCustomUi], Context) =
+    Page(trans.web.authTakex3PasswordReset.txt())
       .css("bits.auth")
       .css("bits.auth-takex3")
       .flag(_.noHeader):
         main(cls := authClasses("auth auth-password-reset auth-password-reset--success box box-pad"))(
-          connectionHeader("Password reset"),
+          connectionHeader(trans.web.authTakex3PasswordReset.txt()),
           p(cls := "auth__reset-copy")(
-            "Your Lixiangqi password has been updated. Return to Take Take Take to log in with your new password."
+            trans.web.authTakex3YourLixiangqiPasswordHasBeenUpdatedReturn.txt()
           ),
           a(cls := "button auth__open-app", href := openAppLichessLoginUrl)(
-            "Return to Take Take Take"
+            trans.web.authTakex3ReturnToTakeTakeTake.txt()
           )
         )
 

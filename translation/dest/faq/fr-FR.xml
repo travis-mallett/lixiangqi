@@ -36,9 +36,6 @@ Par exemple, la durée estimée d\'un jeu 5+3 est de 5 × 60 + 40 × 3 = 420 sec
   <string name="durationFormula">(temps initial de l\'horloge) + 40 × (incrément de l\'horloge)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Quelles variantes puis-je jouer sur Lichess ?</string>
-  <string name="lichessSupportChessAnd">Lichess propose des échecs standards et des %1$s.</string>
-  <string name="eightVariants">8 variantes d\'échecs</string>
   <string name="whatIsACPL">Qu\'est-ce que la perte moyenne de centipion (ACPL) ?</string>
   <string name="acplExplanation">Le centipion est l\'unité de mesure utilisée aux échecs comme représentation de l\'avantage. Un centipion est égal à 1/100ème d\'un pion. Donc 100 centipions = 1 pion. Ces valeurs ne jouent aucun rôle formel dans le jeu mais sont utiles aux joueurs, et essentielles aux échecs informatiques, pour évaluer les positions.
 
@@ -174,4 +171,17 @@ Nous affichons l\'icône rouge pour vous avertir lorsque cela se produit. Souven
 Lichess ne suspend ou ne bloque un compte d\'utilisateur qu\'en cas de violation des conditions d\'utilisation. Mais nous recommandons d\'utiliser des ressources externes pour limiter les problèmes de dépendance au jeu. Parmi les bloqueurs de site Web suggérés, il y a par exemple %1$s, %2$s, et %3$s. Vous souhaitez continuer d\'utiliser le site, mais voulez éviter les contrôles de temps rapides? Vous pourriez considérer les %4$s; par exemple celui-ci avec %5$s.
 
 Certains utilisateurs peuvent avoir l\'impression qu\'ils sont devenus des joueur compulsifs. En fait, l\'OMS classifie les troubles liés au jeu comme un %6$s, dont les caractéristiques essentielles sont : 1) une absence de contrôle, 2) une priorité croissante accordée au jeu, et 3) une tendance à jouer de plus en plus malgré des conséquences négatives. Si vous pensez être un joueur compulsif, nous vous encourageons à en parler avec un ami, un membre de votre famille ou un professionnel.</string>
+  <string name="willJanggiBeIncluded">Le janggi est-il disponible ?</string>
+  <string name="janggiNotPlanned">Pas dans l’immédiat. LiXiangQi se concentre sur le xiangqi et ses variantes chinoises. Le janggi possède ses propres règles et sa propre présentation, et fait partie de la culture coréenne. Une prise en charge de qualité demanderait un travail continu. Vous pouvez y jouer sur %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Lire les raisons dans l’article du blog</string>
+  <string name="mostBrowsersPreventSoundAutoplay">La plupart des navigateurs bloquent la lecture automatique du son sur les pages que vous venez d’ouvrir.
+
+L’icône de son coupé apparaît quand le navigateur empêche LiXiangQi de jouer un son. Il suffit généralement de cliquer sur la page pour lever cette restriction.
+Sur certains navigateurs mobiles, faire glisser une pièce avec le doigt ne compte pas comme un clic. Dans ce cas, touchez l’échiquier au début de chaque partie pour activer le son.
+
+L’icône rouge de son coupé vous signale ce blocage. La plupart des navigateurs permettent d’autoriser explicitement le son sur LiXiangQi. Voici la marche à suivre sur les versions récentes de quelques navigateurs courants :</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Ouvrez lixiangqi.com
+2. Cliquez sur l’icône d’information du site dans la barre d’adresse
+3. Cliquez sur Paramètres des sites
+4. Autorisez le son</string>
 </resources>

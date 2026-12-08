@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">الأقسام</string>
+  <string name="introduction">اختر قسمًا لتصفّح المواضيع أو بدء نقاش.</string>
+  <string name="newTopic">موضوع جديد</string>
+  <string name="chooseSection">اختر قسمًا لموضوعك</string>
+  <string name="viewTopics">عرض المواضيع</string>
+  <string name="latestDiscussion">أحدث نقاش</string>
+  <string name="noDiscussions">لا توجد نقاشات بعد</string>
+  <string name="firstTopic">ابدأ أول موضوع في هذا القسم.</string>
+  <string name="teamBoards">أقسام فرقك</string>
+  <string name="moderatorBoards">منتديات المشرفين</string>
+  <string name="privateDiscussions">نقاشات خاصة</string>
+  <string name="moderatorBoardsDescription">تُحفظ نقاشات المدوّنة وتقارير التشخيص منفصلة عن أقسام المجتمع.</string>
+  <string name="topic">الموضوع</string>
+  <string name="blogDiscussions">نقاشات مدوّنة المجتمع</string>
+  <string name="blogDiscussionsDescription">ناقش تدوينات أعضاء المجتمع.</string>
+  <string name="diagnostics">التشخيص</string>
+  <string name="diagnosticsDescription">تقارير التشخيص الخاصة بك</string>
+  <string name="xiangqiDiscussion">نقاشات الشيانغ تشي</string>
+  <string name="xiangqiDiscussionDescription">ناقش استراتيجيات الشيانغ تشي وأخبارها وفعالياتها.</string>
+  <string name="gameAnalysis">تحليل المباريات</string>
+  <string name="gameAnalysisDescription">شارك مبارياتك وحلّل الوضعيات مع المجتمع.</string>
+  <string name="feedback">ملاحظات حول LiXiangQi</string>
+  <string name="feedbackDescription">أبلغ عن المشكلات واقترح تحسينات على LiXiangQi.</string>
+  <string name="offTopic">خارج الموضوع</string>
+  <string name="offTopicDescription">نقاشات مجتمعية في مواضيع أخرى غير الشيانغ تشي.</string>
+  <string name="diagnosticPrivacy">لا يمكن لأحد رؤية هذا المنتدى سواك ومشرفي LiXiangQi.</string>
+</resources>

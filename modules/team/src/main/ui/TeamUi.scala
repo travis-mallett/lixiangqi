@@ -32,7 +32,7 @@ final class TeamUi(helpers: Helpers, markdownCache: lila.memo.MarkdownCache):
       tab
         .contains("requests")
         .option:
-          a(cls := tab.active("requests"), href := routes.Team.requests)("Join requests")
+          a(cls := tab.active("requests"), href := routes.Team.requests)(trans.web.teamJoinRequests.txt())
       ,
       ctx.isAuth.option(
         a(cls := tab.active("mine"), href := routes.Team.mine)(trt.myTeams())

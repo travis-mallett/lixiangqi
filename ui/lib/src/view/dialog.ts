@@ -70,7 +70,8 @@ export async function domDialog(o: DomDialogOpts): Promise<Dialog> {
 
   if (!o.noCloseButton) {
     const anchor = frag<Element>('<div class="close-button-anchor">');
-    anchor.innerHTML = `<button class="close-button" aria-label="Close" data-icon="${licon.X}">`;
+    anchor.innerHTML = `<button class="close-button" data-icon="${licon.X}">`;
+    anchor.firstElementChild!.setAttribute('aria-label', i18n.site.close);
     dialog.appendChild(anchor);
   }
 

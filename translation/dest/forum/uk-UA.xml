@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Розділи</string>
+  <string name="introduction">Виберіть розділ, щоб переглянути теми або почати обговорення.</string>
+  <string name="newTopic">Нова тема</string>
+  <string name="chooseSection">Виберіть розділ для своєї теми</string>
+  <string name="viewTopics">Переглянути теми</string>
+  <string name="latestDiscussion">Останнє обговорення</string>
+  <string name="noDiscussions">Обговорень іще немає</string>
+  <string name="firstTopic">Створіть першу тему в цьому розділі.</string>
+  <string name="teamBoards">Розділи ваших команд</string>
+  <string name="moderatorBoards">Розділи модерації</string>
+  <string name="privateDiscussions">Закриті обговорення</string>
+  <string name="moderatorBoardsDescription">Обговорення блогів і діагностичні звіти відокремлено від розділів спільноти.</string>
+  <string name="topic">Тема</string>
+  <string name="blogDiscussions">Обговорення блогів спільноти</string>
+  <string name="blogDiscussionsDescription">Обговорюйте дописи в блогах спільноти.</string>
+  <string name="diagnostics">Діагностика</string>
+  <string name="diagnosticsDescription">Ваші діагностичні звіти</string>
+  <string name="xiangqiDiscussion">Обговорення сянці</string>
+  <string name="xiangqiDiscussionDescription">Обговорюйте стратегію, новини та події сянці.</string>
+  <string name="gameAnalysis">Аналіз партій</string>
+  <string name="gameAnalysisDescription">Діліться партіями й аналізуйте позиції разом зі спільнотою.</string>
+  <string name="feedback">Відгуки про LiXiangQi</string>
+  <string name="feedbackDescription">Повідомляйте про проблеми й пропонуйте покращення для LiXiangQi.</string>
+  <string name="offTopic">Інші теми</string>
+  <string name="offTopicDescription">Спілкування на теми поза сянці.</string>
+  <string name="diagnosticPrivacy">Цей форум бачите лише ви й модератори LiXiangQi.</string>
+</resources>

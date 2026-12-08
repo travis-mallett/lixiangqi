@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Không quảng cáo, không theo dõi</string>
   <string name="correspondenceWithConditionalPremoves">Cờ qua thư với nước đi dự đoán có điều kiện</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Cờ vua tiêu chuẩn và %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Máy chủ phân tích sâu %s</string>
   <plurals name="gamesPerDay">
     <item quantity="other">%s ván mỗi ngày</item>
@@ -26,6 +25,7 @@
   <string name="everybodyGetsAllFeaturesForFree">Vâng, cả hai tài khoản đều có các tính năng như nhau!</string>
   <string name="weBelieveEveryChessPlayerDeservesTheBest">Chúng tôi tin rằng mọi người chơi cờ đều xứng đáng với điều tốt nhất, và vì vậy:</string>
   <string name="allFeaturesAreFreeForEverybody">Tất cả các tính năng đều miễn phí cho mọi người, mãi mãi!</string>
-  <string name="ifYouLoveLichess">Nếu bạn yêu Lichess,</string>
+  <string name="ifYouLoveLichess">Nếu bạn yêu LiXiangQi,</string>
   <string name="supportUsWithAPatronAccount">Ủng hộ chúng tôi bằng một tài khoản Người bảo trợ!</string>
+  <string name="nativeXiangqiGames">Các ván cờ tướng nguyên bản</string>
 </resources>

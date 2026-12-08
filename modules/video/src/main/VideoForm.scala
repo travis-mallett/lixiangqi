@@ -15,7 +15,7 @@ object VideoForm:
       "author" -> cleanNonEmptyText(minLength = 2, maxLength = 120),
       "description" -> optional(cleanTextWithSymbols(maxLength = 20_000)),
       "targets" -> list(number(min = Target.BEGINNER, max = Target.EXPERT))
-        .verifying("Select at least one skill level", _.nonEmpty),
+        .verifying("validation:selectAtLeastOneSkillLevel", _.nonEmpty),
       "tags" -> cleanTextWithSymbols(maxLength = 1_000),
       "lang" -> text(maxLength = 12).verifying(
         Constraints.pattern("^[A-Za-z]{2,3}(?:-[A-Za-z]{2})?$".r, "Enter a valid language code")

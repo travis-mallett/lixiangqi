@@ -12,14 +12,18 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
 
   def queue(reqs: List[TitleRequest])(using ctx: Context): Frag =
     table(cls := "slist slist-pad see title-queue")(
-      thead(tr(th("By"), th("As"), th("Date"), th)),
+      thead(tr(th("By"), th("As"), th(trans.web.titleDate.txt()), th)),
       tbody(
         reqs.map: r =>
           tr(
             td(userIdLink(r.userId.some, params = "?mod")),
             td(userTitleTag(r.data.title), " ", r.data.realName),
             td(momentFromNow(r.history.head.at)),
-            td(a(href := routes.TitleVerify.show(r.id), cls := "button button-empty")("View"))
+            td(
+              a(href := routes.TitleVerify.show(r.id), cls := "button button-empty")(
+                trans.web.titleView.txt()
+              )
+            )
           )
       )
     )
@@ -55,7 +59,7 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
           standardFlash,
           modZone,
           div(cls := "title-mod__history")(
-            h2("History"),
+            h2(trans.web.titleHistory.txt()),
             table(cls := "slist")(
               req.history.toList.reverse.map: h =>
                 tr(
@@ -66,54 +70,65 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
             )
           ),
           div(cls := "title-mod__similar")(
-            h2("Similar requests"),
+            h2(trans.web.titleSimilarRequests.txt()),
             table(cls := "slist")(
               similar.map: r =>
                 tr(
                   td(userIdLink(r.userId.some, params = "?mod")),
                   td(userTitleTag(r.data.title), " ", r.data.realName),
                   td(showStatus(r.status), nbsp, momentFromNow(r.history.head.at)),
-                  td(a(href := routes.TitleVerify.show(r.id), cls := "button button-empty")("View request"))
+                  td(
+                    a(href := routes.TitleVerify.show(r.id), cls := "button button-empty")(
+                      trans.web.titleViewRequest.txt()
+                    )
+                  )
                 )
             )
           ),
           div(cls := "title-mod__data")(
-            h2("Application"),
+            h2(trans.web.titleApplication.txt()),
             table(cls := "slist")(
-              tr(th("Status"), td(showStatus(req.status))),
-              tr(th("Requested title"), td(userTitleTag(req.data.title))),
-              req.approved.option(tr(th("Awarded title"), td(userTitleTag(req.confirmedTitle)))),
-              tr(th("Public"), td(if req.data.public then goodTag("Yes") else badTag("No"))),
-              tr(th("Coach"), td(if req.data.coach then goodTag("Yes") else badTag("No"))),
-              tr(th("Real name"), td(req.data.realName)),
+              tr(th(trans.web.titleStatus.txt()), td(showStatus(req.status))),
+              tr(th(trans.web.titleRequestedTitle.txt()), td(userTitleTag(req.data.title))),
+              req.approved
+                .option(tr(th(trans.web.titleAwardedTitle.txt()), td(userTitleTag(req.confirmedTitle)))),
               tr(
-                th("Xiangqi player profile"),
+                th(trans.web.titlePublic.txt()),
+                td(if req.data.public then goodTag(trans.site.yes.txt()) else badTag(trans.site.no.txt()))
+              ),
+              tr(
+                th(trans.web.titleCoach.txt()),
+                td(if req.data.coach then goodTag(trans.site.yes.txt()) else badTag(trans.site.no.txt()))
+              ),
+              tr(th(trans.web.titleRealName.txt()), td(req.data.realName)),
+              tr(
+                th(trans.web.titleXiangqiPlayerProfile.txt()),
                 td(
                   req.data.playerId match
                     case Some(id) =>
                       directory match
                         case Some(found) => found
-                        case None => badTag("Invalid Xiangqi player ID: ", strong(id))
-                    case None => "None"
+                        case None => badTag(trans.web.titleInvalidPlayerId(strong(id)))
+                    case None => trans.web.titleNoPlayerId.txt()
                 )
               ),
               tr(
-                th("National federation"),
+                th(trans.web.titleNationalFederation.txt()),
                 td(req.data.federationUrl match
                   case Some(url) => a(href := url.toString, targetBlank)(url.toString)
-                  case None => "None")
+                  case None => trans.web.titleNoPlayerId.txt())
               ),
               pictureIfGranted(req.idDocument).map: idPic =>
                 tr(
-                  th("ID document"),
+                  th(trans.web.titleIDDocument.txt()),
                   td(idPic)
                 ),
               pictureIfGranted(req.selfie).map: selfiePic =>
                 tr(
-                  th("Selfie"),
+                  th(trans.web.titleSelfie.txt()),
                   td(selfiePic)
                 ),
-              tr(th("Comment"), td(req.data.comment.map(richText(_))))
+              tr(th(trans.web.titleComment.txt()), td(req.data.comment.map(richText(_))))
             )
           ),
           Granter

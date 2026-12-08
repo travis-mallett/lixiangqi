@@ -438,7 +438,6 @@
   <string name="viewTournament">Stebėti turnyrą</string>
   <string name="backToTournament">Grįžti į turnyrą</string>
   <string name="noDrawBeforeSwissLimit">Šveicariškame turnyre negalite skelbti lygiųjų neatlikę bent 30 ėjimų.</string>
-  <string name="thematic">Tematinis</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s vertinama partija</item>
     <item quantity="few">≥ %s vertinamos partijos</item>

@@ -41,7 +41,7 @@ final class TutorReportsUi(helpers: Helpers, bits: TutorBits):
         bits.reportTime(p.config),
         bits.reportMeta(p.stats.totalNbGames, p.stats.meanRating)
       ),
-      if p.perfs.isEmpty then badTag(cls := "tutor-preview__empty")("Not enough games!")
+      if p.perfs.isEmpty then badTag(cls := "tutor-preview__empty")(trans.web.tutorNotEnoughGames.txt())
       else
         span(cls := "tutor-preview__perfs"):
           p.perfs

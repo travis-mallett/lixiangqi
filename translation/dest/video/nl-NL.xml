@@ -20,4 +20,23 @@
   <string name="videoNotFound">Video niet gevonden!</string>
   <string name="xByY">%1$s van %2$s</string>
   <string name="allNbVideoTags">Alle %s video-tags</string>
+  <string name="seeAll">Alles bekijken</string>
+  <string name="curatedOrder">Aanbevolen volgorde</string>
+  <string name="uploadNewest">Uploaddatum (nieuwste eerst)</string>
+  <string name="uploadOldest">Uploaddatum (oudste eerst)</string>
+  <string name="mostViewed">Meest bekeken op LiXiangQi</string>
+  <string name="titleOrder">Titel</string>
+  <string name="libraryViewsHelp">Weergaven tellen ingelogde bezoekers op LiXiangQi.</string>
+  <string name="browseByLevel">Ontdek video’s op niveau en onderwerp.</string>
+  <string name="manageTags">Tags beheren</string>
+  <string name="tagDescription">Tagbeschrijving</string>
+  <string name="editTag">Tag bewerken</string>
+  <string name="tagOrderHelp">Rangschik de onderdelen op de videopagina. Sleep rijen aan hun handvat of gebruik de pijlknoppen. Selecteer een tag om de beschrijving en volgorde van video’s te bewerken.</string>
+  <string name="saveOrder">Volgorde opslaan</string>
+  <string name="backToVideos">Terug naar video’s</string>
+  <string name="reorderVideos">Video’s opnieuw rangschikken</string>
+  <string name="videoOrderHelp">Stel de aanbevolen volgorde binnen deze tag in. Sleep rijen aan hun handvat of gebruik de pijlknoppen.</string>
+  <string name="moveUp">Omhoog</string>
+  <string name="moveDown">Omlaag</string>
+  <string name="uploadDateHelp">Video’s waarvan de uploaddatum onbekend is, staan achteraan.</string>
 </resources>

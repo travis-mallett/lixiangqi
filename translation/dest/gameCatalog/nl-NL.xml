@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">Er kan geen stand worden berekend voor de geselecteerde bronnen.</string>
+  <string name="gameCatalogRedWins">Winst voor Rood</string>
+  <string name="gameCatalogDraws">Remises</string>
+  <string name="gameCatalogBlackWins">Winst voor Zwart</string>
+  <string name="gameCatalogNoOpenings">Er zijn geen openingsclassificaties beschikbaar.</string>
+  <string name="gameCatalogNoVenues">Er is geen informatie over speellocaties beschikbaar.</string>
+  <string name="gameCatalogUnspecifiedRound">Ronde niet vermeld</string>
+  <string name="gameCatalogUnrecordedDate">Datum niet vastgelegd</string>
+  <string name="gameCatalogRoundSummary">%1$s vastgelegde ronden · %2$s partijen</string>
+  <string name="gameCatalogNoMatchingRounds">Geen rondelabels of partijen komen overeen met de geselecteerde bronnen.</string>
+  <string name="gameCatalogOutcome">Resultaat</string>
+  <string name="gameCatalogGameColumn">Partij</string>
+  <string name="gameCatalogAnalysisLink">Analyse ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Open %1$s tegen %2$s in Analyse</string>
+  <string name="gameCatalogUnavailable">De partijendatabase is niet beschikbaar.</string>
+  <string name="gameCatalogEventNotFound">Geen database-evenement gevonden voor “%1$s”.</string>
+  <string name="gameCatalogTitleWithName">%1$s — Partijendatabase</string>
+  <string name="gameCatalogNoGamesForSources">Geen partijen gevonden in de geselecteerde bronnen.</string>
+  <string name="gameCatalogEventLoaded">Evenementstatistieken geladen</string>
+  <string name="gameCatalogUpdatingEvent">Evenementstatistieken bijwerken…</string>
+  <string name="gameCatalogNoEventSelected">Er is geen database-evenement geselecteerd.</string>
+  <string name="gameCatalogUndatedMatches">%1$s overeenkomende partijen hebben geen exacte datum.</string>
+  <string name="gameCatalogNoDatedMatches">Geen partijen met datum komen overeen met de huidige filters.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s partijen</string>
+  <string name="gameCatalogUndatedSuffix">%1$s zonder exacte datum</string>
+  <string name="gameCatalogDatedSummary">%1$s gedateerde partijen · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s overeenkomende gedateerde partijen van %2$s tot %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Open de spelerspagina van %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Open de databasespelerspagina van %1$s</string>
+  <string name="gameCatalogOpenEventStats">Open de statistieken van %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Geen partijen komen overeen met deze filters.</string>
+  <string name="gameCatalogSelectSource">Selecteer ten minste één bron.</string>
+  <string name="gameCatalogFirstPage">Pagina 1</string>
+  <string name="gameCatalogLoading">Partijen laden…</string>
+  <string name="gameCatalogNotAvailableYet">De partijendatabase is nog niet beschikbaar.</string>
+  <string name="gameCatalogPageOf">Pagina %1$s van %2$s</string>
+  <string name="gameCatalogNoOpponents">Er zijn geen namen van tegenstanders beschikbaar.</string>
+  <string name="gameCatalogUndatedGames">%1$s partijen hebben geen exacte datum.</string>
+  <string name="gameCatalogNoDatedGames">Er zijn geen gedateerde partijen voor deze bronnen.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s gedateerde partijen · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Er zijn geen partijen beschikbaar voor de geselecteerde bronnen.</string>
+  <string name="gameCatalogPlayerNotFound">Geen speler in de database gevonden met de naam “%1$s”.</string>
+  <string name="gameCatalogPlayerLoaded">Spelerstatistieken geladen</string>
+  <string name="gameCatalogUpdatingPlayer">Spelerstatistieken bijwerken…</string>
+  <string name="gameCatalogReturnToPositionAfter">Terug naar de stelling na %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Toont partijen waarin deze speler %1$s was. Tijdens de zetten van de speler zijn de rijen diens keuzes; tijdens de zetten van de tegenstander tonen de rijen de varianten die tot die antwoorden leidden.</string>
+  <string name="gameCatalogNoPlayerSelected">Er is geen databasespeler geselecteerd.</string>
+  <string name="gameCatalogMasterGames">Meesterpartijen</string>
+  <string name="gameCatalogAncientManuals">Klassieke handleidingen</string>
+  <string name="gameCatalogOnlineTournaments">Online toernooien</string>
+  <string name="gameCatalogTopGames">Toppartijen</string>
+  <string name="gameCatalogTopBlitzGames">Beste blitzpartijen</string>
+  <string name="gameCatalogOtherGames">Overige partijen</string>
+  <string name="gameCatalogUnder24Moves">Minder dan 24 zetten</string>
+  <string name="gameCatalogPlayerUploads">Door spelers geüpload</string>
+  <string name="gameCatalogUnassignedGames">Niet-toegewezen partijen</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">Deze week is er een partij toegevoegd!</item>
+    <item quantity="other">Deze week zijn er partijen toegevoegd!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">Toont %1$s–%2$s van %3$s partijen</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s vastgelegde partijen · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s evenement</item>
+    <item quantity="other">%2$s evenementen</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s partij</item>
+    <item quantity="other">%2$s · %3$s partijen</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s vastgelegde partijen · %2$s · %3$s spelers</string>
+  <string name="gameCatalogNumberedRound">Ronde %s</string>
+</resources>

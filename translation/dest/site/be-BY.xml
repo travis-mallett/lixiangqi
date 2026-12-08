@@ -415,7 +415,6 @@
   <string name="viewTournament">Адкрыць турнір</string>
   <string name="backToTournament">Вярнуцца да турніру</string>
   <string name="noDrawBeforeSwissLimit">У турніры па швейцарская сістэме вы не можаце згуляць унічыю раней, чым будзе зроблена 30 хадоў.</string>
-  <string name="thematic">Тэматычны</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥%s рэйтынгавая гульня</item>
     <item quantity="few">≥%s рэйтынгавыя гульні</item>

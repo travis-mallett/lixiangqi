@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="cleanAllGood">Kontoen din har ingen anmerkninger eller begrensninger. Alt er i orden!</string>
   <string name="engineMarked">Kontoen din har en anmerkning for ekstern assistanse i partier.</string>
@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">retningslinjer for kommunikasjon</string>
   <string name="blogRules">bloggregler</string>
   <string name="fairPlay">sportslig opptreden</string>
+<string name="temporarilyRestrictedFromPlaying">Kontoen din har midlertidig spillebegrensning.</string>
 </resources>

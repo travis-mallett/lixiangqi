@@ -1,6 +1,7 @@
 package lila.gameSearch
 
 import chess.Status
+import lila.core.game.Source
 
 object FormHelpers:
 
@@ -48,9 +49,19 @@ object FormHelpers:
 
   def winnerColors(using Translate) = List(1 -> trans.site.white.txt(), 2 -> trans.site.black.txt())
 
-  val sources = lila.core.game.Source.searchable.map { v =>
-    v.id -> v.name.capitalize
-  }
+  def sources(using Translate) =
+    Source.searchable.map: source =>
+      val label = source match
+        case Source.Lobby => trans.site.lobby
+        case Source.Friend => trans.search.sourceFriend
+        case Source.Ai => trans.search.sourceAi
+        case Source.Position => trans.search.sourcePosition
+        case Source.Arena => trans.search.sourceArena
+        case Source.Simul => trans.search.sourceSimul
+        case Source.Pool => trans.search.sourcePool
+        case Source.Swiss => trans.search.sourceSwiss
+        case _ => trans.search.source
+      source.id -> label.txt()
 
   def modes(using Translate) = List(0 -> trans.site.casual.txt(), 1 -> trans.site.ranked.txt())
 
@@ -61,22 +72,19 @@ object FormHelpers:
 
   def hasAis(using Translate) = List(0 -> trans.site.human.txt(), 1 -> trans.site.computer.txt())
 
-  val aiLevels = lila.core.game.AiLevel.levels.map { l =>
-    l -> s"level $l"
-  }
+  def aiLevels(using Translate) =
+    lila.core.game.AiLevel.levels.map(level => level -> trans.search.computerLevel.txt(level))
 
-  val dates = List("0d" -> "Now") ++
-    options(List(1, 2, 6), "h", "%d hour{s} ago") ++
-    options(1 to 6, "d", "%d day{s} ago") ++
-    options(1 to 3, "w", "%d week{s} ago") ++
-    options(1 to 6, "m", "%d month{s} ago") ++
-    options(1 to 5, "y", "%d year{s} ago")
-
-  val statuses = Status.finishedNotCheated.flatMap:
-    case s if s.is(_.Timeout) => none
-    case s if s.is(_.NoStart) => none
-    case s if s.is(_.UnknownFinish) => none
-    case s if s.is(_.Outoftime) => Some(s.id -> "Clock Flag")
-    case s if s.is(_.VariantEnd) => Some(s.id -> "Variant End")
-    case s if s.is(_.InsufficientMaterialClaim) => Some(s.id -> "Insufficient Material Claim")
-    case s => Some(s.id -> s.toString)
+  def statuses(using Translate) = Status.finishedNotCheated.flatMap:
+    case Status.Timeout | Status.NoStart | Status.UnknownFinish => none
+    case s =>
+      val label = s match
+        case Status.Outoftime => trans.search.resultClockFlag.txt()
+        case Status.VariantEnd => trans.search.resultVariantEnd.txt()
+        case Status.InsufficientMaterialClaim => trans.search.resultInsufficientMaterialClaim.txt()
+        case Status.Mate => trans.search.resultMate.txt()
+        case Status.Resign => trans.search.resultResign.txt()
+        case Status.Stalemate => trans.site.stalemate.txt()
+        case Status.Draw => trans.site.draw.txt()
+        case _ => s.toString
+      Some(s.id -> label)

@@ -403,7 +403,6 @@
   <string name="viewTournament">Pogledajte turnir</string>
   <string name="backToTournament">Povratak na turnir</string>
   <string name="noDrawBeforeSwissLimit">Ne možete ponuditi remi u turniru po švicarskom sistemu prije nego što bude odigrano 30 poteza.</string>
-  <string name="thematic">Tematski</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partije za bodove</item>
     <item quantity="few">≥ %s partije za bodove</item>

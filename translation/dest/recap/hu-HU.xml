@@ -16,30 +16,11 @@
 		<item quantity="one">%s lépés</item>
 		<item quantity="other">%s lépés</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">Ez %s fa mozgatása!</string>
-	<string name="movesStandardPiecesWeight">Az átlagos bábuk körülbelül 40g-ot nyomnak</string>
 	<plurals name="nbMoves">
 		<item quantity="one">%s lépés</item>
 		<item quantity="other">%s lépés</item>
 	</plurals>
-	<string name="chessFoes">Leggyakoribb ellenfeleid</string>
-	<plurals name="nbGrams">
-		<item quantity="one">%s gramm</item>
-		<item quantity="other">%s gramm</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">%s kilogramm</item>
-		<item quantity="other">%s kilogramm</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">lépéssel kezdted %s játszmádat világossal</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="one">Legtöbbet játszott megnyitásod %s játszmával, világossal</item>
-		<item quantity="other">Legtöbbet játszott megnyitásod %s játszmával, világossal</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="one">Legtöbbet játszott megnyitásod %s játszmával, sötéttel</item>
-		<item quantity="other">Legtöbbet játszott megnyitásod %s játszmával, sötéttel</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Köszönjük, hogy szavaztál %s feladványra.</item>
 		<item quantity="other">Köszönjük, hogy szavaztál %s feladványra.</item>
@@ -55,8 +36,6 @@
 	<string name="malwareNoAbuse">Nem használtuk az eszközöd ellened</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">De más weboldalak igen, így kérjük, %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">légy óvatos</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s játszma Lichessen %2$s-ben</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s a tiéd volt.</string>
 	<string name="thanksTitle">Köszönjük, hogy Lichessen játszol!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Örülünk, hogy itt vagy. Legyen jó %s-os éved!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Lichess %1$s ebben az évben %2$s volt.</string>

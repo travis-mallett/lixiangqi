@@ -1,6 +1,6 @@
 package views.report
 
-import lila.app.UiEnv.*
+import lila.app.UiEnv.{ *, given }
 import lila.report.ui.PendingCounts
 import lila.rating.{ UserPerfsExt, XiangqiRank }
 import lila.report.Report.WithSuspect
@@ -35,9 +35,9 @@ def evidence(e: lila.report.Evidence, images: Set[String])(using Context, Me): P
   val i = e.item
   val review = i.status == "review requested"
   val handles = if review then List(i.parent) else i.attachments
-  Page("Reported item").css("mod.report"):
+  Page(trans.web.reportReportedItem.txt()).css("mod.report"):
     main(cls := "page-small box box-pad")(
-      h1("Reported item"),
+      h1(trans.web.reportReportedItem.txt()),
       p(i.resource, " · ", i.status, " · @", i.suspect.value),
       p("Item ", code(i.parent), " · Revision ", i.revision.toString),
       (!review).option(pre(i.text)),
@@ -45,9 +45,11 @@ def evidence(e: lila.report.Evidence, images: Set[String])(using Context, Me): P
         val url = s"/report/evidence/${e.id}?media=$id"
         details(cls := "reported-attachment")(
           summary("Show reported attachment"),
-          images(id).option(img(src := url, alt := "Blurred evidence preview", attr("loading") := "lazy")),
+          images(id).option(
+            img(src := url, alt := trans.web.reportBlurredEvidencePreview.txt(), attr("loading") := "lazy")
+          ),
           a(href := url, target := "_blank", rel := "noreferrer")(
-            "Open attachment"
+            trans.web.reportOpenAttachment.txt()
           )
         )
       ,

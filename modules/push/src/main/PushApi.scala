@@ -3,6 +3,7 @@ package lila.push
 import lila.core.rank.RankCode.*
 
 import org.apache.pekko.actor.*
+import play.api.i18n.Lang
 import play.api.libs.json.*
 import scalalib.data.LazyFu
 
@@ -10,6 +11,8 @@ import lila.common.LilaFuture
 import lila.common.String.shorten
 import lila.core.LightUser
 import lila.core.challenge.Challenge
+import lila.core.i18n.{ Translate, Translator, defaultLang }
+import lila.core.i18n.I18nKey.{ site as tr, web }
 import lila.core.misc.push.TourSoon
 import lila.core.notify.{ NotificationContent, PrefEvent, NotifyAllows }
 import lila.core.round.{ Tell, RoundBus, MoveEvent }
@@ -27,10 +30,13 @@ final private class PushApi(
     postApi: lila.core.forum.ForumPostApi,
     lightUser: lila.core.LightUser.GetterFallback,
     userApi: lila.core.user.UserApi
-)(using Executor, Scheduler)(using translator: lila.core.i18n.Translator):
+)(using Executor, Scheduler)(using translator: Translator):
 
   import PushApi.*
   import PushApi.Data.payload
+
+  // Keep previously English notifications independent of recipient profile reads.
+  private given Translate = translator.toDefault
 
   private[push] def notifyPush(to: Iterable[NotifyAllows], content: NotificationContent): Funit =
     import NotificationContent.*
@@ -41,9 +47,9 @@ final private class PushApi(
             val data = LazyFu: () =>
               userApi
                 .langOf(recipient.userId)
+                .recover { case scala.util.control.NonFatal(_) => None }
                 .map: lang =>
-                  given lila.core.i18n.Translate = translator.to(play.api.i18n.Lang(lang.getOrElse("en")))
-                  val tr = lila.core.i18n.I18nKey.site
+                  given Translate = translator.to(lang.flatMap(Lang.get).getOrElse(defaultLang))
                   Data(
                     title = tr.threeKingdoms.txt(),
                     body = if started then tr.threeKingdomsReady.txt()
@@ -90,11 +96,11 @@ final private class PushApi(
               opponent <- asyncOpponentName(pov)
             yield Data(
               title = pov.win match
-                case Some(true) => "You won!"
-                case Some(false) => "You lost."
-                case _ => "It's a draw."
+                case Some(true) => web.pushGameWon.txt()
+                case Some(false) => web.pushGameLost.txt()
+                case _ => web.pushGameDrawn.txt()
               ,
-              body = s"Your game with $opponent is over.",
+              body = web.pushGameOver.txt(opponent),
               key = Key.gameFinish,
               urgency = Urgency.VeryLow,
               payload = payload(userId)(
@@ -130,8 +136,8 @@ final private class PushApi(
                       opponent <- asyncOpponentName(pov)
                       payload <- corresGamePayload(pov, "gameMove", userId)
                     yield Data(
-                      title = "It's your turn!",
-                      body = s"$opponent played $sanMove",
+                      title = web.pushYourTurn.txt(),
+                      body = web.pushOpponentPlayed.txt(opponent, sanMove),
                       key = Key.gameMove,
                       urgency = if pov.isMyTurn then Urgency.Normal else Urgency.Low,
                       payload = payload,
@@ -161,8 +167,8 @@ final private class PushApi(
                       opponent <- asyncOpponentName(pov)
                       payload <- corresGamePayload(pov, "gameTakebackOffer", userId)
                     yield Data(
-                      title = "Takeback offer",
-                      body = s"$opponent proposes a takeback",
+                      title = web.pushTakebackOffer.txt(),
+                      body = web.pushOpponentProposesTakeback.txt(opponent),
                       key = Key.gameTakebackOffer,
                       urgency = Urgency.Normal,
                       payload = payload,
@@ -189,8 +195,8 @@ final private class PushApi(
                       opponent <- asyncOpponentName(pov)
                       payload <- corresGamePayload(pov, "gameDrawOffer", userId)
                     yield Data(
-                      title = "Draw offer",
-                      body = s"$opponent offers a draw",
+                      title = web.pushDrawOffer.txt(),
+                      body = web.pushOpponentOffersDraw.txt(opponent),
                       key = Key.gameDrawOffer,
                       urgency = Urgency.Normal,
                       payload = payload,
@@ -208,8 +214,8 @@ final private class PushApi(
           opponent <- asyncOpponentName(pov)
           payload <- corresGamePayload(pov, "corresAlarm", userId)
         yield Data(
-          title = "Time is almost up!",
-          body = s"You are about to lose on time against $opponent",
+          title = web.pushTimeAlmostUp.txt(),
+          body = web.pushAboutToLoseOnTime.txt(opponent),
           key = Key.gameMove,
           urgency = Urgency.High,
           payload = payload,
@@ -256,7 +262,7 @@ final private class PushApi(
       LazyFu.sync:
         Data(
           title = studyName.value,
-          body = s"$invitedBy invited you to $studyName",
+          body = web.pushInvitedToStudy.txt(invitedBy, studyName),
           key = Key.invitedStudy,
           urgency = Urgency.Normal,
           mobileCompatible = None,
@@ -282,8 +288,8 @@ final private class PushApi(
               PrefEvent.challenge,
               LazyFu.sync:
                 Data(
-                  title =
-                    s"${lightChallenger.titleName} (${challenger.rank.fold("Unranked")(_.value)}) challenges you!",
+                  title = web.pushChallengedYou
+                    .txt(lightChallenger.titleName, challenger.rank.fold(tr.unranked.txt())(_.value)),
                   body = describeChallenge(c),
                   key = Key.challengeCreate,
                   urgency = Urgency.Normal,
@@ -308,7 +314,8 @@ final private class PushApi(
               PrefEvent.challenge,
               LazyFu.sync:
                 Data(
-                  title = s"${lightJoiner.fold("A player")(_.titleName)} accepts your challenge!",
+                  title = web.pushAcceptedChallenge
+                    .txt(lightJoiner.fold(web.pushChallengeAnonymous.txt())(_.titleName)),
                   body = describeChallenge(c),
                   key = Key.challengeAccept,
                   urgency = Urgency.Normal,
@@ -330,7 +337,7 @@ final private class PushApi(
         LazyFu.sync:
           Data(
             title = tour.tourName,
-            body = "The tournament is about to start!",
+            body = web.pushTournamentSoon.txt(),
             key = Key.challengeAccept,
             urgency = Urgency.Normal,
             mobileCompatible = None,
@@ -371,7 +378,7 @@ final private class PushApi(
     val pushData = LazyFu.sync:
       Data(
         title = streamerName,
-        body = streamerName + " started streaming",
+        body = web.pushStartedStreaming.txt(streamerName),
         key = Key.streamStart,
         urgency = Urgency.Low,
         payload = payload(
@@ -434,13 +441,13 @@ final private class PushApi(
     firebasePush(userId, data.dmap(_.copy(firebaseMod = Data.FirebaseMod.DataOnly.some))).addEffects: res =>
       monitor(lila.mon.push.send)("firebaseData", res.isSuccess, 1)
 
-  private def describeChallenge(c: Challenge) =
+  private def describeChallenge(c: Challenge)(using Translate) =
     import lila.core.challenge.Challenge.TimeControl.*
     List(
-      "Casual",
+      tr.casual.txt(),
       c.timeControl match
-        case Unlimited => "Unlimited"
-        case Correspondence(d) => s"$d days"
+        case Unlimited => tr.unlimited.txt()
+        case Correspondence(d) => web.pushChallengeDays.txt(d)
         case c: Clock => c.show
       ,
       c.variant.name

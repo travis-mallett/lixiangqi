@@ -6,10 +6,6 @@
     <item quantity="one">%2$s sifatida lichess.orgʼni %1$s oy davomida qoʻllab‑quvvatladi</item>
     <item quantity="other">%2$s sifatida lichess.orgʼni %1$s oy davomida qoʻllab‑quvvatladi</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">%2$s boʻlimida %1$s ta pozitsiyani mashq qildi</item>
-    <item quantity="other">%2$s boʻlimida %1$s ta pozitsiyani mashq qildi</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s ta masala yechdi</item>
     <item quantity="other">%s ta masala yechdi</item>

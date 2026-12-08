@@ -3,6 +3,7 @@ package controllers
 import play.api.mvc.*
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.core.perm.Granter
 import lila.streamer.{ Streamer as StreamerModel, StreamerForm, Platform }
 
@@ -119,10 +120,11 @@ final class Streamer(env: Env, apiC: => Api) extends LilaController(env):
     val uid = streamer.id
     val redir = Redirect(routes.Streamer.show(uid).url)
     if !env.socket.isOnline.exec(uid)
-    then redir.flashFailure("That player is not currently online.")
+    then
+      redir.flashFailure(I18nKey.web.flashStreamerThatPlayerIsNotCurrentlyOnline.txt()(using ctx.translate))
     else
       for _ <- limit.streamerOnlineCheck(uid -> ctx.ip, rateLimited)(api.forceCheck(uid))
-      yield redir.flashSuccess(s"Please wait one minute while we check, then reload the page.")
+      yield redir.flashSuccess(I18nKey.web.flashStreamerAwaitVerification.txt()(using ctx.translate))
   }
 
   def onTwitchEventSub = AnonBodyOf(parse.tolerantText): body =>

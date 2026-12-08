@@ -68,10 +68,10 @@ final class SecurityApi(
             Invalid(Seq(ValidationError("blankedPassword")))
           case WeakPassword =>
             Invalid(
-              Seq(ValidationError("This password is too easy to guess. Request a password reset email."))
+              Seq(ValidationError("validation:weakPasswordNeedsReset"))
             )
           case Must2fa =>
-            Invalid(Seq(ValidationError("2-Factor Authentication is required to log in from this network.")))
+            Invalid(Seq(ValidationError("validation:twoFactorRequiredOnNetwork")))
           case err => Invalid(Seq(ValidationError(err.toString)))
       })
     )

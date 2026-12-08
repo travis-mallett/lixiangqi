@@ -313,7 +313,7 @@ function stripeStart(
   $checkout.find('.service .stripe').on('click', function () {
     const amount = getAmount();
     if (!amount) return;
-    $checkout.find('.service').html(spinnerHtml);
+    $checkout.find('.service').html(spinnerHtml());
 
     xhr
       .jsonAnyResponse(`/patron/stripe/checkout?currency=${pricing.currency}`, {

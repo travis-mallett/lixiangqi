@@ -23,8 +23,12 @@ object xiangqi:
       input(id := idValue, tpe := "checkbox")
     )
 
-  private def notationLayoutSettings =
-    div(cls := "xiangqi-setting-radios", role := "radiogroup", attr("aria-label") := "Notation layout")(
+  private def notationLayoutSettings(using Context) =
+    div(
+      cls := "xiangqi-setting-radios",
+      role := "radiogroup",
+      attr("aria-label") := trans.web.gameCatalogNotationLayout.txt()
+    )(
       label(attr("for") := "xiangqi-notation-layout-two-column")(
         input(
           id := "xiangqi-notation-layout-two-column",
@@ -32,7 +36,7 @@ object xiangqi:
           name := "xiangqi-notation-layout",
           value := "two-column"
         ),
-        span("Two column notation")
+        span(trans.web.gameCatalogTwoColumnNotation.txt())
       ),
       label(attr("for") := "xiangqi-notation-layout-compact")(
         input(
@@ -41,7 +45,7 @@ object xiangqi:
           name := "xiangqi-notation-layout",
           value := "compact"
         ),
-        span("Compact notation")
+        span(trans.web.gameCatalogCompactNotation.txt())
       )
     )
 
@@ -94,7 +98,7 @@ object xiangqi:
       )(labelText)
     )
 
-  private def playerOutcome(idValue: String, titleText: String, description: String) =
+  private def playerOutcome(idValue: String, titleText: String, description: String)(using Context) =
     st.article(cls := "player-database__outcome")(
       div(cls := "player-database__outcome-heading")(
         div(
@@ -107,16 +111,22 @@ object xiangqi:
         id := s"player-$idValue-bar",
         cls := "player-database__outcome-bar",
         role := "img",
-        attr("aria-label") := s"$titleText win, draw, and loss percentages"
+        attr("aria-label") := trans.web.gameCatalogOutcomePercentages.txt(titleText)
       )(
         span(cls := "wins"),
         span(cls := "draws"),
         span(cls := "losses")
       ),
       div(cls := "player-database__outcome-legend")(
-        span(cls := "wins")(strong(id := s"player-$idValue-wins")("—"), " win"),
-        span(cls := "draws")(strong(id := s"player-$idValue-draws")("—"), " draw"),
-        span(cls := "losses")(strong(id := s"player-$idValue-losses")("—"), " loss")
+        span(cls := "wins")(strong(id := s"player-$idValue-wins")("—"), " " + trans.web.gameCatalogWin.txt()),
+        span(cls := "draws")(
+          strong(id := s"player-$idValue-draws")("—"),
+          " " + trans.web.gameCatalogDraw.txt()
+        ),
+        span(cls := "losses")(
+          strong(id := s"player-$idValue-losses")("—"),
+          " " + trans.web.gameCatalogLoss.txt()
+        )
       )
     )
 
@@ -126,7 +136,7 @@ object xiangqi:
     Page(trans.site.xiangqiDatabaseTitle.txt())
       .hrefLangs(lila.ui.LangPath(routes.GameCatalog.index))
       .css("xiangqi")
-      .i18n(_.study)
+      .i18n(_.study, _.gameCatalog)
       .js(
         PageModule(
           "xiangqi.games",
@@ -152,7 +162,7 @@ object xiangqi:
                 attr("aria-atomic") := "true"
               )(
                 strong(id := "games-database-total-unique")("—"),
-                span("total unique games")
+                span(trans.web.gameCatalogTotalUniqueGames.txt())
               ),
               p(cls := "games-database__description")(
                 trans.site.xiangqiDatabaseDescription()
@@ -166,23 +176,25 @@ object xiangqi:
             div(
               id := "games-database-weekly",
               cls := "games-database__weekly",
-              title := "Counts new catalog records and Lixiangqi games since Sunday at midnight Pacific time",
+              title := trans.web.gameCatalogCountsNewCatalogRecordsAndLixiangqiGames.txt(),
               attr("aria-live") := "polite",
               attr("aria-atomic") := "true"
             )(
               strong(id := "games-database-weekly-count")(nativeWeeklyAdded.toString),
               span(id := "games-database-weekly-label")(
-                if nativeWeeklyAdded == 1 then "new game added this week!"
-                else "new games added this week!"
+                trans.gameCatalog.catalogWeeklyAdded.pluralTxt(nativeWeeklyAdded)
               ),
-              small("Resets weekly · Pacific time")
+              small(trans.web.gameCatalogWeeklyReset.txt())
             )
           ),
           div(cls := "games-database__layout")(
-            st.aside(cls := "games-database__filters", attr("aria-label") := "Game sources")(
-              h2("Sources"),
-              catalogSource("m", "Master Games"),
-              catalogSource("am", "Ancient Manuals"),
+            st.aside(
+              cls := "games-database__filters",
+              attr("aria-label") := trans.web.gameCatalogGameSources.txt()
+            )(
+              h2(trans.web.gameCatalogSources.txt()),
+              catalogSource("m", trans.gameCatalog.gameCatalogMasterGames.txt()),
+              catalogSource("am", trans.gameCatalog.gameCatalogAncientManuals.txt()),
               label(cls := "games-database__source parent", attr("for") := "games-source-online")(
                 input(
                   id := "games-source-online",
@@ -196,36 +208,39 @@ object xiangqi:
                 )("DPXQ Online Games")
               ),
               div(cls := "games-database__source-children")(
-                catalogSource("n", "Online Tournaments", nested = true),
-                catalogSource("t", "Top Games", nested = true),
-                catalogSource("k", "Top Blitz Games", nested = true),
-                catalogSource("o", "Other Games", nested = true),
-                catalogSource("b", "Games Under 24 Moves", nested = true),
-                catalogSource("u", "Player Uploads", nested = true),
-                catalogSource("w", "Unassigned Games", nested = true)
+                catalogSource("n", trans.gameCatalog.gameCatalogOnlineTournaments.txt(), nested = true),
+                catalogSource("t", trans.gameCatalog.gameCatalogTopGames.txt(), nested = true),
+                catalogSource("k", trans.gameCatalog.gameCatalogTopBlitzGames.txt(), nested = true),
+                catalogSource("o", trans.gameCatalog.gameCatalogOtherGames.txt(), nested = true),
+                catalogSource("b", trans.web.gameCatalogShortGamesFilter.txt(), nested = true),
+                catalogSource("u", trans.gameCatalog.gameCatalogPlayerUploads.txt(), nested = true),
+                catalogSource("w", trans.gameCatalog.gameCatalogUnassignedGames.txt(), nested = true)
               ),
               catalogSource("gd", "GDChess / 01xq"),
               catalogSource("xqd", "XQDao"),
               catalogSource("ec", "Elephantchess.io")
             ),
-            st.section(cls := "games-database__results", attr("aria-label") := "Game records")(
+            st.section(
+              cls := "games-database__results",
+              attr("aria-label") := trans.web.gameCatalogGameRecords.txt()
+            )(
               st.section(
                 cls := "games-database__timeline",
                 attr("aria-labelledby") := "games-database-timeline-title"
               )(
                 div(cls := "games-database__timeline-header")(
                   div(
-                    h2(id := "games-database-timeline-title")("Game timeline"),
+                    h2(id := "games-database-timeline-title")(trans.web.gameCatalogGameTimeline.txt()),
                     p(id := "games-database-timeline-summary")(
-                      "Loading the distribution of matching games…"
+                      trans.web.gameCatalogLoadingTheDistributionOfMatchingGames.txt()
                     )
                   ),
                   label(cls := "games-database__timeline-unit", attr("for") := "games-database-time-unit")(
-                    span("Time unit"),
+                    span(trans.web.gameCatalogTimeUnit.txt()),
                     select(id := "games-database-time-unit")(
-                      option(value := "month")("Month"),
-                      option(value := "year", selected := true)("Year"),
-                      option(value := "decade")("Decade")
+                      option(value := "month")(trans.web.gameCatalogMonth.txt()),
+                      option(value := "year", selected := true)(trans.web.gameCatalogYear.txt()),
+                      option(value := "decade")(trans.web.gameCatalogDecade.txt())
                     )
                   )
                 ),
@@ -233,57 +248,88 @@ object xiangqi:
                   id := "games-database-timeline-chart",
                   cls := "games-database__timeline-chart",
                   role := "img",
-                  attr("aria-label") := "Timeline of games matching the current source and search filters"
+                  attr("aria-label") := trans.web.gameCatalogTimelineOfGamesMatchingTheCurrentSource.txt()
                 ),
                 p(
                   id := "games-database-timeline-empty",
                   cls := "games-database__timeline-empty",
                   attr("hidden") := true
-                )("No dated games match these filters.")
+                )(trans.web.gameCatalogNoDatedGamesMatchTheseFilters.txt())
               ),
               form(id := "games-database-search", cls := "games-database__search")(
                 input(
                   id := "games-database-query",
                   tpe := "search",
                   maxlength := 100,
-                  placeholder := "Search players, events, openings, places…",
-                  attr("aria-label") := "Search games"
+                  placeholder := trans.web.gameCatalogSearchPlayersEventsOpeningsPlaces.txt(),
+                  attr("aria-label") := trans.web.gameCatalogSearchGames.txt()
                 ),
-                button(cls := "button", tpe := "submit")("Search")
+                button(cls := "button", tpe := "submit")(trans.web.gameCatalogSearch.txt())
               ),
               div(
                 id := "games-database-status",
                 cls := "games-database__status",
                 attr("aria-live") := "polite",
                 attr("aria-atomic") := "true"
-              )("Loading games…"),
+              )(trans.web.gameCatalogLoadingGames.txt()),
               div(cls := "games-database__table-wrap")(
                 table(id := "games-database-table", cls := "slist games-database__table")(
                   thead(
                     tr(
-                      th(button(tpe := "button", attr("data-sort") := "source")("Source")),
-                      th(button(tpe := "button", attr("data-sort") := "date")("Date")),
-                      th(button(tpe := "button", attr("data-sort") := "red")("Red Player")),
-                      th(button(tpe := "button", attr("data-sort") := "black")("Black Player")),
-                      th(button(tpe := "button", attr("data-sort") := "result")("Result")),
-                      th(button(tpe := "button", attr("data-sort") := "event")("Event")),
-                      th(cls := "games-database__optional")(
-                        button(tpe := "button", attr("data-sort") := "round")("Round")
+                      th(
+                        button(tpe := "button", attr("data-sort") := "source")(
+                          trans.web.gameCatalogSource.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-sort") := "date")(trans.web.gameCatalogDate.txt())
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-sort") := "red")(
+                          trans.web.gameCatalogRedPlayer.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-sort") := "black")(
+                          trans.web.gameCatalogBlackPlayer.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-sort") := "result")(
+                          trans.web.gameCatalogResult.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-sort") := "event")(
+                          trans.web.gameCatalogEvent.txt()
+                        )
                       ),
                       th(cls := "games-database__optional")(
-                        button(tpe := "button", attr("data-sort") := "moves")("Moves")
+                        button(tpe := "button", attr("data-sort") := "round")(
+                          trans.web.gameCatalogRound.txt()
+                        )
+                      ),
+                      th(cls := "games-database__optional")(
+                        button(tpe := "button", attr("data-sort") := "moves")(
+                          trans.web.gameCatalogMoves.txt()
+                        )
                       )
                     )
                   ),
                   tbody(id := "games-database-rows")
                 )
               ),
-              st.nav(cls := "games-database__pagination", attr("aria-label") := "Games pages")(
+              st.nav(
+                cls := "games-database__pagination",
+                attr("aria-label") := trans.web.gameCatalogGamesPages.txt()
+              )(
                 button(id := "games-database-previous", cls := "button button-empty", tpe := "button")(
-                  "Previous"
+                  trans.web.gameCatalogPrevious.txt()
                 ),
-                span(id := "games-database-page")("Page 1"),
-                button(id := "games-database-next", cls := "button button-empty", tpe := "button")("Next")
+                span(id := "games-database-page")(trans.web.gameCatalogPage1.txt()),
+                button(id := "games-database-next", cls := "button button-empty", tpe := "button")(
+                  trans.web.gameCatalogNext.txt()
+                )
               )
             )
           )
@@ -306,7 +352,7 @@ object xiangqi:
       .js(esmInit("directoryPlayerFollow"))
       .js(Granter.opt(_.DirectoryPlayer).option(esmInit("directoryPlayerForm")))
       .css(Granter.opt(_.DirectoryPlayer).option("directoryPlayerForm"))
-      .i18n(_.study)
+      .i18n(_.study, _.gameCatalog)
       .js(
         PageModule(
           "xiangqi.player",
@@ -320,16 +366,17 @@ object xiangqi:
         )
       )
       .graph(
-        title = s"${displayName.getOrElse(player)} — Xiangqi player database",
+        title = trans.web.gameCatalogPlayerMetadataTitle.txt(displayName.getOrElse(player)),
         url = routeUrl(canonical.getOrElse(routes.GameCatalog.player(player))),
-        description =
-          s"Games, results, timeline, opponents, and opening repertoire for ${displayName.getOrElse(player)}."
+        description = trans.web.gameCatalogPlayerMetadataDescription.txt(displayName.getOrElse(player))
       )
       .body(
         main(cls := "player-database box")(
           header(cls := "player-database__header")(
             div(
-              a(cls := "player-database__back", href := routes.GameCatalog.index.url)("← Games Database"),
+              a(cls := "player-database__back", href := routes.GameCatalog.index.url)(
+                trans.web.gameCatalogGamesDatabase.txt()
+              ),
               profile.map(_ =>
                 a(cls := "pro-player-profile__back", href := routes.PlayerDirectory.index())(
                   trans.broadcast.directoryPlayers()
@@ -346,33 +393,36 @@ object xiangqi:
               role := "status",
               attr("aria-live") := "polite",
               attr("aria-atomic") := "true"
-            )("Loading player statistics…")
+            )(trans.web.gameCatalogLoadingPlayerStatistics.txt())
           ),
           profile,
           div(id := "player-database-content", attr("hidden") := true)(
-            st.section(cls := "player-database__metrics", attr("aria-label") := "Player summary")(
+            st.section(
+              cls := "player-database__metrics",
+              attr("aria-label") := trans.web.gameCatalogPlayerSummary.txt()
+            )(
               st.article(
-                span("Games"),
+                span(trans.site.games.txt()),
                 strong(id := "player-metric-games")("—"),
-                small("recorded games")
+                small(trans.web.gameCatalogRecordedGames.txt())
               ),
               st.article(
-                span("Score"),
+                span(trans.web.gameCatalogScore.txt()),
                 strong(id := "player-metric-score")("—"),
-                small("points won")
+                small(trans.web.gameCatalogPointsWon.txt())
               ),
               st.article(
-                span("Opponents"),
+                span(trans.web.gameCatalogOpponents.txt()),
                 strong(id := "player-metric-opponents")("—"),
-                small("distinct opponents")
+                small(trans.web.gameCatalogDistinctOpponents.txt())
               ),
               st.article(
-                span("Average rating"),
+                span(trans.web.gameCatalogAverageRating.txt()),
                 strong(id := "player-metric-rating")("—"),
-                small("when recorded")
+                small(trans.web.gameCatalogWhenRecorded.txt())
               ),
               st.article(
-                span("Average length"),
+                span(trans.web.gameCatalogAverageLength.txt()),
                 strong(id := "player-metric-moves")("—"),
                 small("half-moves")
               )
@@ -383,21 +433,29 @@ object xiangqi:
             )(
               div(cls := "player-database__section-heading")(
                 div(
-                  h2(id := "player-results-title")("Results by side"),
-                  p("Every percentage is from the selected player’s perspective.")
+                  h2(id := "player-results-title")(trans.web.gameCatalogResultsBySide.txt()),
+                  p(trans.web.gameCatalogEveryPercentageIsFromTheSelectedPlayers.txt())
                 )
               ),
               div(cls := "player-database__outcomes")(
-                playerOutcome("red", "Playing as Red", "The player made the first move"),
-                playerOutcome("black", "Playing as Black", "The player responded to Red")
+                playerOutcome(
+                  "red",
+                  trans.web.gameCatalogPlayingAsRed.txt(),
+                  trans.web.gameCatalogRedFirstMove.txt()
+                ),
+                playerOutcome(
+                  "black",
+                  trans.web.gameCatalogPlayingAsBlack.txt(),
+                  trans.web.gameCatalogBlackResponds.txt()
+                )
               )
             ),
             div(cls := "player-database__insights")(
               st.section(attr("aria-labelledby") := "player-opponents-title")(
                 div(cls := "player-database__section-heading")(
                   div(
-                    h2(id := "player-opponents-title")("Frequent opponents"),
-                    p("Most common matchups and results from this player’s perspective.")
+                    h2(id := "player-opponents-title")(trans.web.gameCatalogFrequentOpponents.txt()),
+                    p(trans.web.gameCatalogMostCommonMatchupsAndResultsFromThis.txt())
                   )
                 ),
                 div(id := "player-opponents", cls := "player-database__ranked-list")
@@ -405,8 +463,8 @@ object xiangqi:
               st.section(attr("aria-labelledby") := "player-openings-title")(
                 div(cls := "player-database__section-heading")(
                   div(
-                    h2(id := "player-openings-title")("Recorded openings"),
-                    p("Most frequent source-supplied opening classifications.")
+                    h2(id := "player-openings-title")(trans.web.gameCatalogRecordedOpenings.txt()),
+                    p(trans.web.gameCatalogMostFrequentSourceSuppliedOpeningClassifications.txt())
                   )
                 ),
                 div(id := "player-openings", cls := "player-database__ranked-list")
@@ -418,15 +476,15 @@ object xiangqi:
             )(
               div(cls := "player-database__section-heading player-database__timeline-heading")(
                 div(
-                  h2(id := "player-timeline-title")("Game timeline"),
-                  p(id := "player-timeline-summary")("Loading dated games…")
+                  h2(id := "player-timeline-title")(trans.web.gameCatalogGameTimeline.txt()),
+                  p(id := "player-timeline-summary")(trans.web.gameCatalogLoadingDatedGames.txt())
                 ),
                 label(attr("for") := "player-timeline-unit")(
-                  span("Time unit"),
+                  span(trans.web.gameCatalogTimeUnit.txt()),
                   select(id := "player-timeline-unit")(
-                    option(value := "month")("Month"),
-                    option(value := "year", selected := true)("Year"),
-                    option(value := "decade")("Decade")
+                    option(value := "month")(trans.web.gameCatalogMonth.txt()),
+                    option(value := "year", selected := true)(trans.web.gameCatalogYear.txt()),
+                    option(value := "decade")(trans.web.gameCatalogDecade.txt())
                   )
                 )
               ),
@@ -434,10 +492,10 @@ object xiangqi:
                 id := "player-timeline-chart",
                 cls := "player-database__timeline-chart",
                 role := "img",
-                attr("aria-label") := "Timeline of this player’s recorded games"
+                attr("aria-label") := trans.web.gameCatalogTimelineOfThisPlayersRecordedGames.txt()
               ),
               p(id := "player-timeline-empty", attr("hidden") := true)(
-                "No precisely dated games are available."
+                trans.web.gameCatalogNoPreciselyDatedGamesAreAvailable.txt()
               )
             ),
             st.section(
@@ -446,27 +504,27 @@ object xiangqi:
             )(
               div(cls := "player-database__section-heading player-database__repertoire-heading")(
                 div(
-                  h2(id := "player-repertoire-title")("Opening repertoire explorer"),
+                  h2(id := "player-repertoire-title")(trans.web.gameCatalogOpeningRepertoireExplorer.txt()),
                   p(id := "player-repertoire-explanation")(
-                    "Choose a side, then play moves to explore this player’s games."
+                    trans.web.gameCatalogChooseASideThenPlayMovesTo.txt()
                   )
                 ),
                 div(
                   cls := "player-database__side-picker",
                   role := "group",
-                  attr("aria-label") := "Player side"
+                  attr("aria-label") := trans.web.gameCatalogPlayerSide.txt()
                 )(
                   button(
                     id := "player-side-red",
                     cls := "active",
                     tpe := "button",
                     attr("aria-pressed") := "true"
-                  )("As Red"),
+                  )(trans.web.gameCatalogAsRed.txt()),
                   button(
                     id := "player-side-black",
                     tpe := "button",
                     attr("aria-pressed") := "false"
-                  )("As Black")
+                  )(trans.web.gameCatalogAsBlack.txt())
                 )
               ),
               div(cls := "player-database__explorer-layout")(
@@ -475,37 +533,38 @@ object xiangqi:
                 ),
                 st.aside(cls := "player-database__explorer-panel")(
                   div(cls := "player-database__move-header")(
-                    strong("Move list"),
+                    strong(trans.web.gameCatalogMoveList.txt()),
                     div(
                       button(
                         id := "player-explorer-back",
                         tpe := "button",
-                        title := "Previous position",
-                        attr("aria-label") := "Previous position"
+                        title := trans.web.gameCatalogPreviousPosition.txt(),
+                        attr("aria-label") := trans.web.gameCatalogPreviousPosition.txt()
                       )("←"),
                       button(
                         id := "player-explorer-reset",
                         tpe := "button",
-                        title := "Reset position"
-                      )("Reset")
+                        title := trans.web.gameCatalogResetPosition.txt()
+                      )(trans.web.gameCatalogReset.txt())
                     )
                   ),
                   ol(
                     id := "player-explorer-moves",
                     cls := "player-database__move-list",
-                    attr("aria-label") := "Explored move sequence"
+                    attr("data-empty-label") := trans.web.gameCatalogNoMovesPlayed.txt(),
+                    attr("aria-label") := trans.web.gameCatalogExploredMoveSequence.txt()
                   ),
                   st.section(
                     id := "player-opening-explorer",
                     cls := "explorer-box sub-box",
-                    attr("aria-label") := "Player opening explorer"
+                    attr("aria-label") := trans.web.gameCatalogPlayerOpeningExplorer.txt()
                   ),
                   button(
                     id := "player-opening-explorer-toggle",
                     tpe := "button",
                     attr("hidden") := true,
                     attr("aria-pressed") := "false"
-                  )("Opening explorer")
+                  )(trans.web.gameCatalogOpeningExplorer.txt())
                 )
               )
             ),
@@ -515,11 +574,14 @@ object xiangqi:
             )(
               div(cls := "player-database__section-heading player-database__games-heading")(
                 div(
-                  h2(id := "player-games-title")("Games"),
-                  p(id := "player-games-summary")("Loading games…")
+                  h2(id := "player-games-title")(trans.site.games.txt()),
+                  p(id := "player-games-summary")(trans.web.gameCatalogLoadingGames.txt())
                 ),
-                div(cls := "player-database__sources", attr("aria-label") := "Game sources")(
-                  playerCatalogSource("m", "m", "Masters"),
+                div(
+                  cls := "player-database__sources",
+                  attr("aria-label") := trans.web.gameCatalogGameSources.txt()
+                )(
+                  playerCatalogSource("m", "m", trans.web.gameCatalogMasters.txt()),
                   playerCatalogSource("online", "n,t,k,o,b,u,w", "DPXQ Online"),
                   playerCatalogSource("gd", "gd", "GDChess / 01xq"),
                   playerCatalogSource("xqd", "xqd", "XQDao"),
@@ -530,29 +592,62 @@ object xiangqi:
                 table(cls := "slist games-database__table player-database__table")(
                   thead(
                     tr(
-                      th(button(tpe := "button", attr("data-player-sort") := "source")("Source")),
-                      th(button(tpe := "button", attr("data-player-sort") := "date")("Date")),
-                      th(button(tpe := "button", attr("data-player-sort") := "red")("Red Player")),
-                      th(button(tpe := "button", attr("data-player-sort") := "black")("Black Player")),
-                      th(button(tpe := "button", attr("data-player-sort") := "result")("Result")),
-                      th(button(tpe := "button", attr("data-player-sort") := "event")("Event")),
-                      th(cls := "games-database__optional")(
-                        button(tpe := "button", attr("data-player-sort") := "round")("Round")
+                      th(
+                        button(tpe := "button", attr("data-player-sort") := "source")(
+                          trans.web.gameCatalogSource.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-player-sort") := "date")(
+                          trans.web.gameCatalogDate.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-player-sort") := "red")(
+                          trans.web.gameCatalogRedPlayer.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-player-sort") := "black")(
+                          trans.web.gameCatalogBlackPlayer.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-player-sort") := "result")(
+                          trans.web.gameCatalogResult.txt()
+                        )
+                      ),
+                      th(
+                        button(tpe := "button", attr("data-player-sort") := "event")(
+                          trans.web.gameCatalogEvent.txt()
+                        )
                       ),
                       th(cls := "games-database__optional")(
-                        button(tpe := "button", attr("data-player-sort") := "moves")("Moves")
+                        button(tpe := "button", attr("data-player-sort") := "round")(
+                          trans.web.gameCatalogRound.txt()
+                        )
+                      ),
+                      th(cls := "games-database__optional")(
+                        button(tpe := "button", attr("data-player-sort") := "moves")(
+                          trans.web.gameCatalogMoves.txt()
+                        )
                       )
                     )
                   ),
                   tbody(id := "player-games-rows")
                 )
               ),
-              st.nav(cls := "games-database__pagination", attr("aria-label") := "Player games pages")(
+              st.nav(
+                cls := "games-database__pagination",
+                attr("aria-label") := trans.web.gameCatalogPlayerGamesPages.txt()
+              )(
                 button(id := "player-games-previous", cls := "button button-empty", tpe := "button")(
-                  "Previous"
+                  trans.web.gameCatalogPrevious.txt()
                 ),
-                span(id := "player-games-page")("Page 1"),
-                button(id := "player-games-next", cls := "button button-empty", tpe := "button")("Next")
+                span(id := "player-games-page")(trans.web.gameCatalogPage1.txt()),
+                button(id := "player-games-next", cls := "button button-empty", tpe := "button")(
+                  trans.web.gameCatalogNext.txt()
+                )
               )
             )
           )
@@ -571,9 +666,9 @@ object xiangqi:
     )
 
   def databaseEvent(explorerEndpoint: String, event: String, record: CatalogRecord)(using ctx: Context) =
-    Page(s"$event — Games Database")
+    Page(trans.web.gameCatalogEventTitle.txt(event))
       .css("xiangqi")
-      .i18n(_.study)
+      .i18n(_.study, _.gameCatalog)
       .js(
         PageModule(
           "xiangqi.event",
@@ -587,15 +682,17 @@ object xiangqi:
         )
       )
       .graph(
-        title = s"$event — Xiangqi event database",
+        title = trans.web.gameCatalogEventMetadataTitle.txt(event),
         url = routeUrl(routes.GameCatalog.event(event)),
-        description = s"Standings, rounds, games, results, and opening statistics for $event."
+        description = trans.web.gameCatalogEventMetadataDescription.txt(event)
       )
       .body(
         main(cls := "player-database event-database box")(
           header(cls := "player-database__header")(
             div(
-              a(cls := "player-database__back", href := routes.GameCatalog.index.url)("← Games Database"),
+              a(cls := "player-database__back", href := routes.GameCatalog.index.url)(
+                trans.web.gameCatalogGamesDatabase.txt()
+              ),
               h1(id := "event-database-name")(record.name),
               p(id := "event-database-range", cls := "player-database__range")(
                 catalogRecordRange(record)
@@ -607,34 +704,37 @@ object xiangqi:
               role := "status",
               attr("aria-live") := "polite",
               attr("aria-atomic") := "true"
-            )("Loading event statistics…")
+            )(trans.web.gameCatalogLoadingEventStatistics.txt())
           ),
           div(id := "event-database-content", attr("hidden") := true)(
-            st.section(cls := "player-database__metrics", attr("aria-label") := "Event summary")(
+            st.section(
+              cls := "player-database__metrics",
+              attr("aria-label") := trans.web.gameCatalogEventSummary.txt()
+            )(
               st.article(
-                span("Games"),
+                span(trans.site.games.txt()),
                 strong(id := "event-metric-games")("—"),
-                small("canonical records")
+                small(trans.web.gameCatalogCanonicalRecords.txt())
               ),
               st.article(
-                span("Players"),
+                span(trans.web.gameCatalogPlayers.txt()),
                 strong(id := "event-metric-players")("—"),
-                small("distinct competitors")
+                small(trans.web.gameCatalogDistinctCompetitors.txt())
               ),
               st.article(
-                span("Rounds"),
+                span(trans.web.gameCatalogRounds.txt()),
                 strong(id := "event-metric-rounds")("—"),
-                small("recorded rounds")
+                small(trans.web.gameCatalogRecordedRounds.txt())
               ),
               st.article(
-                span("Average length"),
+                span(trans.web.gameCatalogAverageLength.txt()),
                 strong(id := "event-metric-moves")("—"),
-                small("plies per game")
+                small(trans.web.gameCatalogPliesPerGame.txt())
               ),
               st.article(
-                span("Openings"),
+                span(trans.web.gameCatalogOpenings.txt()),
                 strong(id := "event-metric-openings")("—"),
-                small("recorded classifications")
+                small(trans.web.gameCatalogRecordedClassifications.txt())
               )
             ),
             st.section(
@@ -642,12 +742,15 @@ object xiangqi:
               attr("aria-labelledby") := "event-sources-title"
             )(
               div(
-                h2(id := "event-sources-title")("Included sources"),
-                p("The event overview, standings, and round cards update together.")
+                h2(id := "event-sources-title")(trans.web.gameCatalogIncludedSources.txt()),
+                p(trans.web.gameCatalogTheEventOverviewStandingsAndRoundCards.txt())
               ),
-              div(cls := "player-database__sources", attr("aria-label") := "Event game sources")(
-                eventCatalogSource("m", "m", "Masters"),
-                eventCatalogSource("am", "am", "Ancient manuals"),
+              div(
+                cls := "player-database__sources",
+                attr("aria-label") := trans.web.gameCatalogEventGameSources.txt()
+              )(
+                eventCatalogSource("m", "m", trans.web.gameCatalogMasters.txt()),
+                eventCatalogSource("am", "am", trans.web.gameCatalogAncientManualsShort.txt()),
                 eventCatalogSource("online", "n,t,k,o,b,u,w", "DPXQ Online"),
                 eventCatalogSource("gd", "gd", "GDChess / 01xq"),
                 eventCatalogSource("xqd", "xqd", "XQDao"),
@@ -661,8 +764,8 @@ object xiangqi:
               )(
                 div(cls := "player-database__section-heading")(
                   div(
-                    h2(id := "event-standings-title")("Standings"),
-                    p("Ranked by 2–1–0 score, then wins. Equal scores and wins share a rank.")
+                    h2(id := "event-standings-title")(trans.web.gameCatalogStandings.txt()),
+                    p(trans.web.gameCatalogRankedBy210ScoreThen.txt())
                   )
                 ),
                 div(cls := "games-database__table-wrap")(
@@ -670,12 +773,12 @@ object xiangqi:
                     thead(
                       tr(
                         th("#"),
-                        th("Player"),
-                        th("Games"),
+                        th(trans.web.gameCatalogPlayer.txt()),
+                        th(trans.site.games.txt()),
                         th("W"),
                         th("D"),
                         th("L"),
-                        th("Score")
+                        th(trans.web.gameCatalogScore.txt())
                       )
                     ),
                     tbody(id := "event-standings-rows")
@@ -686,15 +789,15 @@ object xiangqi:
                 st.section(attr("aria-labelledby") := "event-results-title")(
                   div(cls := "player-database__section-heading")(
                     div(
-                      h2(id := "event-results-title")("Results"),
-                      p("Recorded outcomes by winning side.")
+                      h2(id := "event-results-title")(trans.web.gameCatalogResults.txt()),
+                      p(trans.web.gameCatalogRecordedOutcomesByWinningSide.txt())
                     )
                   ),
                   div(
                     id := "event-results-bar",
                     cls := "event-database__result-bar",
                     role := "img",
-                    attr("aria-label") := "Red wins, draws, and Black wins"
+                    attr("aria-label") := trans.web.gameCatalogRedWinsDrawsAndBlackWins.txt()
                   )(
                     span(cls := "red"),
                     span(cls := "draws"),
@@ -705,8 +808,8 @@ object xiangqi:
                 st.section(attr("aria-labelledby") := "event-openings-title")(
                   div(cls := "player-database__section-heading")(
                     div(
-                      h2(id := "event-openings-title")("Recorded openings"),
-                      p("Most frequent source-supplied classifications.")
+                      h2(id := "event-openings-title")(trans.web.gameCatalogRecordedOpenings.txt()),
+                      p(trans.web.gameCatalogMostFrequentSourceSuppliedClassifications.txt())
                     )
                   ),
                   div(id := "event-openings", cls := "player-database__ranked-list")
@@ -714,8 +817,8 @@ object xiangqi:
                 st.section(attr("aria-labelledby") := "event-places-title")(
                   div(cls := "player-database__section-heading")(
                     div(
-                      h2(id := "event-places-title")("Venues"),
-                      p("Locations attached to event records.")
+                      h2(id := "event-places-title")(trans.web.gameCatalogVenues.txt()),
+                      p(trans.web.gameCatalogLocationsAttachedToEventRecords.txt())
                     )
                   ),
                   div(id := "event-places", cls := "event-database__places")
@@ -728,8 +831,8 @@ object xiangqi:
             )(
               div(cls := "player-database__section-heading")(
                 div(
-                  h2(id := "event-explorer-title")("Event opening explorer"),
-                  p("Play moves to explore only the games recorded for this event.")
+                  h2(id := "event-explorer-title")(trans.web.gameCatalogEventOpeningExplorer.txt()),
+                  p(trans.web.gameCatalogPlayMovesToExploreOnlyTheGames.txt())
                 )
               ),
               div(cls := "player-database__explorer-layout")(
@@ -738,37 +841,38 @@ object xiangqi:
                 ),
                 st.aside(cls := "player-database__explorer-panel")(
                   div(cls := "player-database__move-header")(
-                    strong("Move list"),
+                    strong(trans.web.gameCatalogMoveList.txt()),
                     div(
                       button(
                         id := "event-explorer-back",
                         tpe := "button",
-                        title := "Previous position",
-                        attr("aria-label") := "Previous position"
+                        title := trans.web.gameCatalogPreviousPosition.txt(),
+                        attr("aria-label") := trans.web.gameCatalogPreviousPosition.txt()
                       )("←"),
                       button(
                         id := "event-explorer-reset",
                         tpe := "button",
-                        title := "Reset position"
-                      )("Reset")
+                        title := trans.web.gameCatalogResetPosition.txt()
+                      )(trans.web.gameCatalogReset.txt())
                     )
                   ),
                   ol(
                     id := "event-explorer-moves",
                     cls := "player-database__move-list",
-                    attr("aria-label") := "Explored move sequence"
+                    attr("data-empty-label") := trans.web.gameCatalogNoMovesPlayed.txt(),
+                    attr("aria-label") := trans.web.gameCatalogExploredMoveSequence.txt()
                   ),
                   st.section(
                     id := "event-opening-explorer",
                     cls := "explorer-box sub-box",
-                    attr("aria-label") := "Event opening explorer"
+                    attr("aria-label") := trans.web.gameCatalogEventOpeningExplorer.txt()
                   ),
                   button(
                     id := "event-opening-explorer-toggle",
                     tpe := "button",
                     attr("hidden") := true,
                     attr("aria-pressed") := "false"
-                  )("Opening explorer")
+                  )(trans.web.gameCatalogOpeningExplorer.txt())
                 )
               )
             ),
@@ -778,8 +882,8 @@ object xiangqi:
             )(
               div(cls := "player-database__section-heading")(
                 div(
-                  h2(id := "event-rounds-title")("Rounds"),
-                  p(id := "event-rounds-summary")("Loading round-by-round results…")
+                  h2(id := "event-rounds-title")(trans.web.gameCatalogRounds.txt()),
+                  p(id := "event-rounds-summary")(trans.web.gameCatalogLoadingRoundByRoundResults.txt())
                 )
               ),
               div(id := "event-round-list", cls := "event-database__round-list")
@@ -820,7 +924,9 @@ object xiangqi:
           st.aside(cls := "xiangqi-analysis-panel box")(
             st.section(cls := "xiangqi-engine"),
             div(cls := "xiangqi-analysis__position-status")(
-              span(id := "xiangqi-status", attr("aria-live") := "polite")("Loading position…"),
+              span(id := "xiangqi-status", attr("aria-live") := "polite")(
+                trans.web.gameCatalogLoadingPosition.txt()
+              ),
               span(
                 id := "xiangqi-save-status",
                 cls := "xiangqi-analysis__substatus",
@@ -830,16 +936,19 @@ object xiangqi:
             div(
               id := "xiangqi-moves",
               cls := "xiangqi-analysis__moves",
-              attr("aria-label") := "Move variation tree"
+              attr("aria-label") := trans.web.gameCatalogMoveVariationTree.txt()
             ),
-            div(cls := "xiangqi-analysis__nav", attr("aria-label") := "Analysis controls")(
+            div(
+              cls := "xiangqi-analysis__nav",
+              attr("aria-label") := trans.web.gameCatalogAnalysisControls.txt()
+            )(
               button(
                 id := "xiangqi-explorer-toggle",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
                 attr("hidden") := true,
-                title := "Opening explorer",
-                attr("aria-label") := "Opening explorer",
+                title := trans.web.gameCatalogOpeningExplorer.txt(),
+                attr("aria-label") := trans.web.gameCatalogOpeningExplorer.txt(),
                 attr("aria-pressed") := "false",
                 dataIcon := Icon.Book
               ),
@@ -847,40 +956,40 @@ object xiangqi:
                 id := "xiangqi-first",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
-                title := "First position",
-                attr("aria-label") := "First position",
+                title := trans.web.gameCatalogFirstPosition.txt(),
+                attr("aria-label") := trans.web.gameCatalogFirstPosition.txt(),
                 dataIcon := Icon.JumpFirst
               ),
               button(
                 id := "xiangqi-previous",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
-                title := "Previous move",
-                attr("aria-label") := "Previous move",
+                title := trans.web.gameCatalogPreviousMove.txt(),
+                attr("aria-label") := trans.web.gameCatalogPreviousMove.txt(),
                 dataIcon := Icon.LessThan
               ),
               button(
                 id := "xiangqi-next",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
-                title := "Next move in this line",
-                attr("aria-label") := "Next move in this line",
+                title := trans.web.gameCatalogNextMoveInThisLine.txt(),
+                attr("aria-label") := trans.web.gameCatalogNextMoveInThisLine.txt(),
                 dataIcon := Icon.GreaterThan
               ),
               button(
                 id := "xiangqi-last",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
-                title := "End of this line",
-                attr("aria-label") := "End of this line",
+                title := trans.web.gameCatalogEndOfThisLine.txt(),
+                attr("aria-label") := trans.web.gameCatalogEndOfThisLine.txt(),
                 dataIcon := Icon.JumpLast
               ),
               button(
                 id := "xiangqi-interface-settings-button",
                 cls := "xiangqi-icon-button xiangqi-analysis__menu-button",
                 attr("type") := "button",
-                title := "Board and interface settings",
-                attr("aria-label") := "Board and interface settings",
+                title := trans.web.gameCatalogBoardAndInterfaceSettings.txt(),
+                attr("aria-label") := trans.web.gameCatalogBoardAndInterfaceSettings.txt(),
                 dataIcon := Icon.Gear
               )
             )
@@ -888,7 +997,7 @@ object xiangqi:
           st.nav(
             id := "xiangqi-analysis-tabs",
             cls := "xiangqi-analysis__tabs box",
-            attr("aria-label") := "Open analyses",
+            attr("aria-label") := trans.web.gameCatalogOpenAnalyses.txt(),
             role := "tablist"
           ),
           st.section(cls := "xiangqi-analysis__underboard box")(
@@ -907,12 +1016,14 @@ object xiangqi:
                 attr("aria-describedby") := "xiangqi-fen-error"
               ),
               div(cls := "xiangqi-analysis__fen-actions")(
-                button(id := "xiangqi-load-fen", cls := "button", attr("type") := "button")("Load position"),
+                button(id := "xiangqi-load-fen", cls := "button", attr("type") := "button")(
+                  trans.web.gameCatalogLoadPosition.txt()
+                ),
                 button(id := "xiangqi-copy-fen", cls := "button button-empty", attr("type") := "button")(
-                  "Copy FEN"
+                  trans.web.gameCatalogCopyFEN.txt()
                 ),
                 button(id := "xiangqi-reset", cls := "button button-empty", attr("type") := "button")(
-                  "Starting position"
+                  trans.web.gameCatalogStartingPosition.txt()
                 )
               ),
               p(id := "xiangqi-fen-error", cls := "error", role := "alert", attr("hidden") := true)
@@ -927,13 +1038,13 @@ object xiangqi:
               ),
               div(cls := "xiangqi-analysis__fen-actions")(
                 button(id := "xiangqi-import-notation", cls := "button", attr("type") := "button")(
-                  "Load moves"
+                  trans.web.gameCatalogLoadMoves.txt()
                 ),
                 button(id := "xiangqi-copy-notation", cls := "button button-empty", attr("type") := "button")(
-                  "Copy all lines"
+                  trans.web.gameCatalogCopyAllLines.txt()
                 ),
                 button(id := "xiangqi-clear-draft", cls := "button button-empty", attr("type") := "button")(
-                  "Clear saved draft"
+                  trans.web.gameCatalogClearSavedDraft.txt()
                 )
               ),
               p(id := "xiangqi-notation-error", cls := "error", role := "alert", attr("hidden") := true)
@@ -945,19 +1056,19 @@ object xiangqi:
             attr("hidden") := true
           )(
             div(cls := "xiangqi-interface-settings__header")(
-              h2(id := "xiangqi-interface-settings-title")("Analysis board"),
+              h2(id := "xiangqi-interface-settings-title")(trans.web.gameCatalogAnalysisBoard.txt()),
               button(
                 id := "xiangqi-interface-settings-close",
                 cls := "xiangqi-icon-button",
                 attr("type") := "button",
-                attr("aria-label") := "Close settings",
+                attr("aria-label") := trans.web.gameCatalogCloseSettings.txt(),
                 dataIcon := Icon.X
               )
             ),
             div(cls := "xiangqi-interface-settings__actions")(
               button(id := "xiangqi-flip", attr("type") := "button")(
                 strong(dataIcon := Icon.ChasingArrows),
-                span("Flip board")
+                span(trans.site.flipBoard.txt())
               ),
               button(id := "xiangqi-edit-position", attr("type") := "button")(
                 strong(dataIcon := Icon.Pencil),
@@ -965,27 +1076,27 @@ object xiangqi:
               ),
               button(id := "xiangqi-continue-here", attr("type") := "button")(
                 strong(dataIcon := Icon.Swords),
-                span("Continue from here")
+                span(trans.web.gameCatalogContinueFromHere.txt())
               ),
               button(id := "xiangqi-share-position", attr("type") := "button")(
                 strong(dataIcon := Icon.ArrowUpRight),
-                span("Share position")
+                span(trans.web.gameCatalogSharePosition.txt())
               )
             ),
             div(cls := "xiangqi-interface-settings__groups")(
               fieldset(
-                legend("Move list"),
+                legend(trans.web.gameCatalogMoveList.txt()),
                 notationLayoutSettings,
-                settingToggle("xiangqi-setting-inline", "Inline notation"),
-                settingToggle("xiangqi-setting-annotations", "Move evaluations")
+                settingToggle("xiangqi-setting-inline", trans.web.gameCatalogInlineNotation.txt()),
+                settingToggle("xiangqi-setting-annotations", trans.web.gameCatalogMoveEvaluations.txt())
               ),
               fieldset(
-                legend("Board"),
-                settingToggle("xiangqi-setting-gauge", "Evaluation gauge"),
-                settingToggle("xiangqi-setting-lock-panels", "Lock panels"),
-                settingToggle("xiangqi-setting-best-arrow", "Best move arrow"),
-                settingToggle("xiangqi-setting-variation-arrows", "Variation arrows"),
-                settingToggle("xiangqi-setting-coordinates", "Board coordinates")
+                legend(trans.web.gameCatalogBoard.txt()),
+                settingToggle("xiangqi-setting-gauge", trans.web.gameCatalogEvaluationGauge.txt()),
+                settingToggle("xiangqi-setting-lock-panels", trans.web.gameCatalogLockPanels.txt()),
+                settingToggle("xiangqi-setting-best-arrow", trans.web.gameCatalogBestMoveArrow.txt()),
+                settingToggle("xiangqi-setting-variation-arrows", trans.web.gameCatalogVariationArrows.txt()),
+                settingToggle("xiangqi-setting-coordinates", trans.web.gameCatalogBoardCoordinates.txt())
               )
             )
           )

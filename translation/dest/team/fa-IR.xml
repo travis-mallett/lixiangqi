@@ -67,7 +67,7 @@
   <string name="numberOfLeadsPerTeamHelp">واقعا نباید این مقدار را پس از شروع مسابقه تغییر دهید!</string>
   <string name="innerTeam">تیم داخلی</string>
   <plurals name="battleOfNbTeams">
-    <item quantity="one">نبرد یک تیم</item>
+    <item quantity="one">نبرد %s تیم</item>
     <item quantity="other">نبرد %s تیم</item>
   </plurals>
   <plurals name="nbLeadersPerTeam">

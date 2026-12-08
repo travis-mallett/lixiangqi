@@ -1,2 +1,239 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="learnChess">Funda i-xiangqi</string>
+  <string name="byPlaying">ngokudlala!</string>
+  <string name="menu">Imenyu</string>
+  <string name="progressX">Inqubekela phambili: %s</string>
+  <string name="resetMyProgress">Qala inqubekela phambili yami phansi</string>
+  <string name="youWillLoseAllYourProgress">Uzolahlekelwa yiyo yonke inqubekela phambili yakho!</string>
+  <string name="play">dlala!</string>
+  <string name="chessPieces">Izinhlamvu ze-xiangqi</string>
+  <string name="theRook">Umbhoshongo</string>
+  <string name="itMovesInStraightLines">Uhamba emigqeni eqondile</string>
+  <string name="rookIntro">Umbhoshongo uwuhlamvu olunamandla. Usukulungele ukuwulawula?</string>
+  <string name="rookGoal">Chofoza umbhoshongo
+ukuze uwuyise enkanyezini!</string>
+  <string name="grabAllTheStars">Qoqa zonke izinkanyezi!</string>
+  <string name="theFewerMoves">Uma wenza iminyakazo embalwa,
+uzuza amaphuzu amaningi!</string>
+  <string name="useTwoRooks">Sebenzisa imibhoshongo emibili
+ukuze usheshise!</string>
+  <string name="rookComplete">Halala! Usukwazi kahle ukusebenzisa umbhoshongo.</string>
+  <string name="theBishop">Umbhishobhi</string>
+  <string name="itMovesDiagonally">Uhamba ngokutsheka</string>
+  <string name="bishopIntro">Ngokulandelayo sizofunda ukunyakazisa umbhishobhi!</string>
+  <string name="youNeedBothBishops">Umbhishobhi oyedwa wezikwele ezikhanyayo,
+omunye wezikwele ezimnyama.
+Ubadinga bobabili!</string>
+  <string name="bishopComplete">Halala! Usungakwazi ukulawula umbhishobhi.</string>
+  <string name="theQueen">Indlovukazi</string>
+  <string name="queenCombinesRookAndBishop">Indlovukazi = umbhoshongo + umbhishobhi</string>
+  <string name="queenIntro">Nalu uhlamvu olunamandla kunazo zonke. UNdlunkulu, indlovukazi!</string>
+  <string name="queenComplete">Halala! Usukwazi konke ngendlovukazi.</string>
+  <string name="theKing">Inkosi</string>
+  <string name="theMostImportantPiece">Uhlamvu olubaluleke kunazo zonke</string>
+  <string name="kingIntro">Nguwe inkosi. Uma uwe empini, uyahlulwa emdlalweni.</string>
+  <string name="theKingIsSlow">Inkosi ihamba kancane.</string>
+  <string name="lastOne">Eyokugcina!</string>
+  <string name="kingComplete">Manje usungakwazi ukulawula umkhuzi!</string>
+  <string name="theKnight">Ihhashi</string>
+  <string name="itMovesInAnLShape">Lihamba ngendlela efana no-L</string>
+  <string name="knightIntro">Nansi inselele yakho. Ihhashi liwuhlamvu oludidayo...</string>
+  <string name="knightsHaveAFancyWay">Amahhashi anendlela emangalisayo
+yokugxumagxuma!</string>
+  <string name="knightsCanJumpOverObstacles">Amahhashi angeqa izithiyo!
+Phunyuka unqobe izinkanyezi!</string>
+  <string name="knightComplete">Halala! Usukwazi kahle ukusebenzisa ihhashi.</string>
+  <string name="thePawn">Isosha</string>
+  <string name="itMovesForwardOnly">Liya phambili kuphela</string>
+  <string name="pawnIntro">Amasosha abuthakathaka kodwa anekhono elikhulu elicashile.</string>
+  <string name="pawnsMoveOneSquareOnly">Amasosha ahamba isikwele esisodwa kuphela.
+Kodwa uma efika ngaphesheya kwebhodi, aphenduka izinhlamvu ezinamandla kakhulu!</string>
+  <string name="mostOfTheTimePromotingToAQueenIsBest">Ngokuvamile kungcono ukukhushulelwa ekubeni indlovukazi.
+Kodwa ngezinye izikhathi ihhashi lingaba usizo!</string>
+  <string name="pawnsMoveForward">Amasosha aya phambili
+kodwa adla ngokutsheka!</string>
+  <string name="captureThenPromote">Yidla, bese ukhuphula isosha!</string>
+  <string name="useAllThePawns">Sebenzisa wonke amasosha!
+Asikho isidingo sokuwakhuphula.</string>
+  <string name="aPawnOnTheSecondRank">Isosha elisemgqeni wesibili lingahamba izikwele ezimbili ngesikhathi esisodwa!</string>
+  <string name="grabAllTheStarsNoNeedToPromote">Qoqa zonke izinkanyezi!
+Asikho isidingo sokukhuphula isosha.</string>
+  <string name="pawnComplete">Halala! Usukwazi konke ngamasosha.</string>
+  <string name="pawnPromotion">Ukukhushulwa kwesosha</string>
+  <string name="yourPawnReachedTheEndOfTheBoard">Isosha lakho lifike ekugcineni kwebhodi!</string>
+  <string name="itNowPromotesToAStrongerPiece">Manje selikhushulelwa ekubeni uhlamvu olunamandla kakhulu.</string>
+  <string name="selectThePieceYouWant">Khetha uhlamvu olufunayo!</string>
+  <string name="fundamentals">Izisekelo</string>
+  <string name="capture">Ukudla uhlamvu</string>
+  <string name="takeTheEnemyPieces">Yidla izinhlamvu zesitha</string>
+  <string name="captureIntro">Khomba izinhlamvu zesitha ezingavikelekile, bese uzidla!</string>
+  <string name="takeTheBlackPieces">Yidla izinhlamvu ezimnyama!</string>
+  <string name="takeTheBlackPiecesAndDontLoseYours">Yidla izinhlamvu ezimnyama!
+Ungalahlekelwa ezakho.</string>
+  <string name="captureComplete">Halala! Usuyakwazi ukulwa ngezinhlamvu ze-xiangqi!</string>
+  <string name="protection">Ukuvikela</string>
+  <string name="keepYourPiecesSafe">Gcina izinhlamvu zakho ziphephile</string>
+  <string name="protectionIntro">Thola izinhlamvu ezihlaselwa imbangi yakho, uzivikele!</string>
+  <string name="protectionComplete">Halala! Uhlamvu ongalulahlekelwanga luyinzuzo kuwe!</string>
+  <string name="escape">Uyahlaselwa!
+Balekela ingozi!</string>
+  <string name="noEscape">Ayikho indlela yokubaleka,
+kodwa ungazivikela!</string>
+  <string name="dontLetThemTakeAnyUndefendedPiece">Ungabavumeli badle
+noma yiluphi uhlamvu olungavikelekile!</string>
+  <string name="combat">Ukulwa</string>
+  <string name="captureAndDefendPieces">Yidla futhi uvikele izinhlamvu</string>
+  <string name="combatIntro">Iqhawe elihle liyakwazi ukuhlasela nokuvikela!</string>
+  <string name="combatComplete">Halala! Usuyakwazi ukulwa ngezinhlamvu ze-xiangqi!</string>
+  <string name="checkInOne">Ukuhlasela inkosi ngomnyakazo owodwa</string>
+  <string name="attackTheOpponentsKing">Hlasela inkosi yembangi</string>
+  <string name="checkInOneIntro">Ukuze uphoqe imbangi ukuthi ivikele inkosi yayo, yihlasele!</string>
+  <string name="checkInOneGoal">Hlasela inkosi yembangi
+ngomnyakazo owodwa!</string>
+  <string name="checkInOneComplete">Halala! Uhlasele inkosi yembangi yakho wayiphoqa ukuba iyivikele!</string>
+  <string name="outOfCheck">Ukubalekela ukuhlaselwa kwenkosi</string>
+  <string name="defendYourKing">Vikela inkosi yakho</string>
+  <string name="outOfCheckIntro">Inkosi yakho iyahlaselwa! Kufanele uyibalekise noma uvimbe ukuhlasela.</string>
+  <string name="escapeWithTheKing">Baleka nenkosi!</string>
+  <string name="theKingCannotEscapeButBlock">Inkosi ayikwazi ukubaleka,
+kodwa ungavimba ukuhlasela!</string>
+  <string name="youCanGetOutOfCheckByTaking">Ungasindisa inkosi yakho ekuhlaselweni
+ngokudla uhlamvu oluyihlaselayo.</string>
+  <string name="thisKnightIsCheckingThroughYourDefenses">Leli hhashi lihlasela inkosi
+lidlula kubavikeli bakho!</string>
+  <string name="escapeOrBlock">Baleka nenkosi
+noma uvimbe ukuhlasela!</string>
+  <string name="outOfCheckComplete">Halala! Inkosi yakho akufanele idliwe, ngakho qiniseka ukuthi ungayivikela ekuhlaselweni!</string>
+  <string name="mateInOne">Ukuvalela inkosi ngomnyakazo owodwa</string>
+  <string name="defeatTheOpponentsKing">Nqoba inkosi yembangi</string>
+  <string name="mateInOneIntro">Uyanqoba uma imbangi yakho ingakwazi ukuvikela inkosi yayo ekuhlaselweni.</string>
+  <string name="attackYourOpponentsKing">Hlasela inkosi yembangi yakho
+ngendlela engenakuvikelwa!</string>
+  <string name="mateInOneComplete">Halala! Yileyo ndlela onqoba ngayo emidlalweni ye-xiangqi!</string>
+  <string name="intermediate">Izinga eliphakathi</string>
+  <string name="boardSetup">Ukuhlela ibhodi</string>
+  <string name="howTheGameStarts">Indlela umdlalo oqala ngayo</string>
+  <string name="boardSetupIntro">Amabutho amabili abhekene, alungele impi.</string>
+  <string name="thisIsTheInitialPosition">Lesi yisimo sokuqala
+sawo wonke umdlalo we-xiangqi!
+Yenza noma yimuphi umnyakazo ukuze uqhubeke.</string>
+  <string name="firstPlaceTheRooks">Qala ngokubeka imibhoshongo!
+Ima emakhoneni.</string>
+  <string name="thenPlaceTheKnights">Bese ubeka amahhashi!
+Ama eduze kwemibhoshongo.</string>
+  <string name="placeTheBishops">Beka ababhishobhi!
+Bama eduze kwamahhashi.</string>
+  <string name="placeTheQueen">Beka indlovukazi!
+Ima esikweleni esinombala wayo.</string>
+  <string name="placeTheKing">Beka inkosi!
+Eduze kwendlovukazi yayo.</string>
+  <string name="pawnsFormTheFrontLine">Amasosha akha umugqa ongaphambili.
+Yenza noma yimuphi umnyakazo ukuze uqhubeke.</string>
+  <string name="boardSetupComplete">Halala! Usuyakwazi ukuhlela ibhodi le-xiangqi.</string>
+  <string name="castling">Ukuphepha kukajenene</string>
+  <string name="theSpecialKingMove">Umnyakazo okhethekile wenkosi</string>
+  <string name="castlingIntro">Vikela ujenene wakho ngenkathi ulungiselela izinhlamvu zakho ukuhlasela!</string>
+  <string name="castleKingSide">Hambisa inkosi yakho izikwele ezimbili
+ukuze ihambe nombhoshongo ngasohlangothini lwenkosi!</string>
+  <string name="castleQueenSide">Hambisa inkosi yakho izikwele ezimbili
+ukuze ihambe nombhoshongo ngasohlangothini lwendlovukazi!</string>
+  <string name="theKnightIsInTheWay">Ihhashi livimbe indlela!
+Lisuse, bese uhambisa inkosi nombhoshongo ngasohlangothini lwenkosi.</string>
+  <string name="castleKingSideMovePiecesFirst">Hambisa inkosi nombhoshongo ngasohlangothini lwenkosi!
+Kufanele uqale ukhiphe ezinye izinhlamvu.</string>
+  <string name="castleQueenSideMovePiecesFirst">Hambisa inkosi nombhoshongo ngasohlangothini lwendlovukazi!
+Kufanele uqale ukhiphe ezinye izinhlamvu.</string>
+  <string name="youCannotCastleIfMoved">Awukwazi ukuhambisa inkosi nombhoshongo ndawonye
+uma inkosi noma umbhoshongo
+sewake wanyakaza.</string>
+  <string name="youCannotCastleIfAttacked">Awukwazi ukuhambisa inkosi nombhoshongo ndawonye
+uma inkosi ihlaselwa endleleni.
+Vimba ukuhlasela, bese wenza lo mnyakazo!</string>
+  <string name="findAWayToCastleKingSide">Thola indlela yokuhambisa inkosi nombhoshongo
+ngasohlangothini lwenkosi!</string>
+  <string name="findAWayToCastleQueenSide">Thola indlela yokuhambisa inkosi nombhoshongo
+ngasohlangothini lwendlovukazi!</string>
+  <string name="castlingComplete">Halala! Usuyakwazi ukuvikela ujenene.</string>
+  <string name="theSpecialPawnMove">Umnyakazo okhethekile wesosha</string>
+  <string name="enPassantIntro">Uma isosha lembangi lihamba izikwele ezimbili, usengalidla njengokungathi lihambe isikwele esisodwa kuphela.</string>
+  <string name="blackJustMovedThePawnByTwoSquares">Omnyama usanda kuhambisa isosha
+izikwele ezimbili!
+Wela umfula uqhubekele phambili.</string>
+  <string name="enPassantOnlyWorksImmediately">Leli qhinga lisebenza kuphela
+ngokushesha ngemva kokuba imbangi
+ihambise isosha.</string>
+  <string name="enPassantOnlyWorksOnFifthRank">Leli qhinga lisebenza kuphela
+uma isosha lakho lisemgqeni wesi-5.</string>
+  <string name="takeAllThePawnsEnPassant">Sebenzisa wonke amaqhinga amasosha!</string>
+  <string name="enPassantComplete">Halala! Usuliqonda leli qhinga lesosha.</string>
+  <string name="stalemate">Ukuvaleleka ngaphandle kokuhlaselwa</string>
+  <string name="theGameIsADraw">Umdlalo uphela ngokulingana</string>
+  <string name="stalemateIntro">Uma inkosi yomdlali ingahlaselwa kodwa umdlali engenamnyakazo ovumelekile, uvalelekile engahlaselwa. Umdlalo uphela ngokulingana, akunqobi muntu futhi akuhlulwa muntu.</string>
+  <string name="stalemateGoal">Ukuze uvalele oMnyama ngaphandle kokuhlasela inkosi:
+- Omnyama akakwazi ukuya ndawo
+- Inkosi yakhe ayihlaselwa.</string>
+  <string name="stalemateComplete">Halala! Kungcono ukuvaleleka ungahlaselwa kunokuvaleleka uhlaselwa!</string>
+  <string name="advanced">Izinga eliphakeme</string>
+  <string name="pieceValue">Inani lohlamvu</string>
+  <string name="evaluatePieceStrength">Hlola amandla ezinhlamvu</string>
+  <string name="pieceValueIntro">Izinhlamvu ezikwazi ukuya ezindaweni eziningi zinenani eliphezulu!
+Indlovukazi = 9
+Umbhoshongo = 5
+Umbhishobhi = 3
+Ihhashi = 3
+Isosha = 1
+Inkosi ayinakulinganiswa! Ukulahlekelwa yiyo kusho ukuhlulwa emdlalweni.</string>
+  <string name="queenOverBishop">&gt;Yidla uhlamvu
+olunenani eliphezulu kakhulu!
+Indlovukazi  Umbhishobhi</string>
+  <string name="pieceValueExchange">Yidla uhlamvu olunenani eliphezulu kakhulu!
+Ungashintshi uhlamvu olunenani eliphezulu
+ngolunenani eliphansi.</string>
+  <string name="pieceValueLegal">Yidla uhlamvu
+olunenani eliphezulu kakhulu!
+Qiniseka ukuthi umnyakazo wakho uvumelekile!</string>
+  <string name="takeThePieceWithTheHighestValue">Yidla uhlamvu
+olunenani eliphezulu kakhulu!</string>
+  <string name="pieceValueComplete">Halala! Usuwazi amanani ezinhlamvu!
+Indlovukazi = 9
+Umbhoshongo = 5
+Umbhishobhi = 3
+Ihhashi = 3
+Isosha = 1</string>
+  <string name="checkInTwo">Ukuhlasela inkosi ngeminyakazo emibili</string>
+  <string name="twoMovesToGiveCheck">Iminyakazo emibili yokuhlasela inkosi</string>
+  <string name="checkInTwoIntro">Thola iminyakazo emibili efanele ehlangene ehlasela inkosi yembangi!</string>
+  <string name="checkInTwoGoal">Songela inkosi yembangi
+ngeminyakazo emibili!</string>
+  <string name="checkInTwoComplete">Halala! Uhlasele inkosi yembangi yakho wayiphoqa ukuba iyivikele!</string>
+  <string name="whatNext">Yini elandelayo?</string>
+  <string name="youKnowHowToPlayChess">Halala, usuyakwazi ukudlala i-xiangqi! Uyafuna ukuba umdlali onekhono elithe xaxa?</string>
+  <string name="register">Bhalisa</string>
+  <string name="getAFreeLichessAccount">Thola i-akhawunti yamahhala ye-LiXiangQi</string>
+  <string name="puzzles">Amaphazili</string>
+  <string name="exerciseYourTacticalSkills">Zilolonge ngamaqhinga</string>
+  <string name="videos">Amavidiyo</string>
+  <string name="watchInstructiveChessVideos">Buka amavidiyo afundisa i-xiangqi</string>
+  <string name="playPeople">Dlala nabantu</string>
+  <string name="opponentsFromAroundTheWorld">Izimbangi ezivela emhlabeni wonke</string>
+  <string name="playMachine">Dlala nomshini</string>
+  <string name="testYourSkillsWithTheComputer">Hlola ikhono lakho ngekhompyutha</string>
+  <string name="letsGo">Asihambe!</string>
+  <string name="stageX">Isigaba %s</string>
+  <string name="awesome">Kuyancomeka!</string>
+  <string name="excellent">Kuhle kakhulu!</string>
+  <string name="greatJob">Usebenze kahle!</string>
+  <string name="perfect">Akunaphutha!</string>
+  <string name="outstanding">Uvelele!</string>
+  <string name="wayToGo">Qhubeka njalo!</string>
+  <string name="yesYesYes">Yebo, yebo, yebo!</string>
+  <string name="youreGoodAtThis">Unekhono kulokhu!</string>
+  <string name="nailedIt">Ushaye khona.</string>
+  <string name="rightOn">Yikhona kanye!</string>
+  <string name="stageXComplete">Isigaba %s sesiqediwe</string>
+  <string name="next">Okulandelayo</string>
+  <string name="nextX">Okulandelayo: %s</string>
+  <string name="backToMenu">Buyela kumenyu</string>
+  <string name="puzzleFailed">Awuyixazululanga iphazili!</string>
+  <string name="retry">Zama futhi</string>
+</resources>

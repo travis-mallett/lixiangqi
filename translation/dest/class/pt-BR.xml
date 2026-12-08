@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="lichessClasses">Turmas do Lichess</string>
   <string name="teachClassesOfChessStudents">Ensine turmas de estudantes de xadrez com o pacote Turmas do Lichess.</string>
@@ -66,7 +66,7 @@ Aqui está o link para acessar a turma.</string>
   <string name="upgradeFromManaged">Atualizar de gerido para autónomo</string>
   <string name="release">Libertar</string>
   <string name="releaseTheAccount">Liberte a conta para que o aluno possa geri-la com autonomia.</string>
-  <string name="releaseDesc1">Uma conta libertada não pode ser administrada novamente. O aluno será capaz de alternar o modo de criança e redefinir a palavra-passe para si mesmo.</string>
+  <string name="releaseDesc1">Uma conta que concluiu o curso não pode voltar ao modo &lt;i&gt;gerenciado&lt;/i&gt;. O aluno poderá desativar o modo infantil e redefinir a própria senha.</string>
   <string name="releaseDesc2">O aluno permanecerá na aula após a libertação da sua conta.</string>
   <string name="realUniqueEmail">Endereço de e-mail real e exclusivo do aluno. Enviaremos um e-mail de confirmação para ele, com um link para libertar a conta.</string>
   <string name="closeStudent">Encerrar conta</string>
@@ -122,6 +122,6 @@ Aqui está o link para acessar a turma.</string>
   <string name="quickLoginCode">Código de acesso rápido</string>
   <string name="quickLoginCodes">Códigos de acesso rápido</string>
   <string name="quickLoginCodesDesc1" comment="String is a URL">Use esses códigos no %s para registrar seus alunos no Lichess.</string>
-  <string name="quickLoginCodesDesc2">Quando </string>
+  <string name="quickLoginCodesDesc2">Quando</string>
   <string name="expirationInMomentFromNow" comment="String is the translation of, for example, 'in 2 hours'">Expiração %s</string>
 </resources>

@@ -355,7 +355,6 @@
   <string name="viewTournament">Turnirə baxmaq</string>
   <string name="backToTournament">Turnirə qayıt</string>
   <string name="noDrawBeforeSwissLimit">İsveçrə turnirində 30 hərəkət oynanmazdan əvvəl heç-heçə edə bilməzsiniz.</string>
-  <string name="thematic">Tematik</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s reytinqli oyun</item>
     <item quantity="other">≥ %s reytinqli oyun</item>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="swissTournaments">Turnamen Swiss</string>
   <plurals name="viewAllXRounds" comment="viewAllXRounds [one] [other]&#10;&#10;%s is the number of rounds in the Swiss tournament.">
@@ -59,4 +59,66 @@ Peserta yang terlambat mendapatkan satu \"bye\", bahkan jika mereka melewatkan b
   <string name="similarToOTB">Sama dengan turnamen OTB</string>
   <string name="unlimitedAndFree">Tidak terbatas dan gratis</string>
   <string name="playYourGames">Mainkan permainanmu</string>
+  <string name="swiss">Swiss</string>
+  <string name="forbiddenPairingsHelp">Nama pengguna pemain yang tidak boleh dipasangkan (misalnya saudara kandung). Tulis dua nama pengguna per baris, pisahkan dengan spasi.</string>
+  <string name="manualPairings">Pasangan manual untuk babak berikutnya</string>
+  <string name="manualPairingsHelp">Tentukan semua pasangan untuk babak berikutnya secara manual. Satu pasangan per baris. Contoh:
+PemainA PemainB
+PemainC PemainD
+Untuk memberi pemain bye (1 poin), tambahkan baris seperti ini:
+PemainE 1
+Pemain yang tidak tercantum akan dianggap absen dan mendapat nol poin.
+Kosongkan kolom ini agar LiXiangQi membuat pasangan secara otomatis.</string>
+  <string name="mustHavePlayedTheirLastSwissGame">Harus memainkan permainan Swiss terakhirnya</string>
+  <string name="mustHavePlayedTheirLastSwissGameHelp">Pemain hanya dapat bergabung jika mereka memainkan permainan Swiss terakhirnya. Jika mereka tidak hadir di acara Swiss baru-baru ini, mereka tidak dapat mengikuti turnamenmu. Ini membuat pengalaman Swiss lebih baik bagi pemain yang benar-benar hadir.</string>
+  <string name="pointsCalculationA">Kemenangan bernilai satu poin, remis setengah poin, dan kekalahan nol poin.
+Jika sistem tidak dapat menemukan pasangan untuk pemain pada suatu babak, pemain itu mendapat bye senilai satu poin.</string>
+  <string name="tiebreaksCalculationA">Dengan %s.
+Jumlahkan skor setiap lawan yang dikalahkan pemain dan setengah skor setiap lawan yang remis dengannya.</string>
+  <string name="pairingsQ">Bagaimana pasangan ditentukan?</string>
+  <string name="dutchSystem">sistem Belanda</string>
+  <string name="pairingsA">Dengan %1$s, yang diterapkan oleh %2$s, sesuai dengan %3$s.</string>
+  <string name="moreRoundsThanPlayersQ">Apa yang terjadi jika jumlah babak melebihi jumlah pemain?</string>
+  <string name="moreRoundsThanPlayersA">Setelah semua pasangan yang mungkin dimainkan, turnamen akan berakhir dan pemenang diumumkan.</string>
+  <string name="restrictedToTeamsQ">Mengapa turnamen ini khusus untuk tim?</string>
+  <string name="restrictedToTeamsA">Turnamen Swiss tidak dirancang untuk Xiangqi daring. Pemain harus tepat waktu, berdedikasi, dan sabar.
+Kami menganggap hal ini lebih mungkin terpenuhi dalam sebuah tim daripada di turnamen terbuka.</string>
+  <string name="numberOfByesQ">Berapa kali seorang pemain bisa mendapat bye?</string>
+  <string name="numberOfByesA">Pemain mendapat bye senilai satu poin setiap kali sistem pemasangan tidak menemukan pasangan untuknya.
+Selain itu, satu bye senilai setengah poin diberikan jika pemain terlambat bergabung dengan turnamen.</string>
+  <string name="earlyDrawsQ">Apa yang terjadi jika permainan remis terlalu cepat?</string>
+  <string name="earlyDrawsAnswer">Dalam permainan Swiss, pemain tidak dapat remis sebelum 30 langkah dimainkan. Cara ini tidak mencegah remis yang telah direncanakan, tetapi membuat kesepakatan remis spontan lebih sulit.</string>
+  <string name="whatIfOneDoesntPlayQ">Apa yang terjadi jika pemain tidak memainkan permainan?</string>
+  <string name="whatIfOneDoesntPlayA">Jam pemain akan berjalan sampai waktunya habis dan ia kalah.
+Sistem kemudian mengeluarkannya dari turnamen agar tidak kalah lagi.
+Pemain dapat bergabung kembali kapan saja.</string>
+  <string name="protectionAgainstNoShowQ">Bagaimana LiXiangQi menangani pemain yang tidak hadir?</string>
+  <string name="protectionAgainstNoShowA">Pemain yang mendaftar acara Swiss tetapi tidak memainkan permainan dapat menimbulkan masalah.
+Untuk mengurangi hal ini, LiXiangQi membatasi mereka sementara waktu agar tidak bergabung ke acara Swiss baru.
+Penyelenggara acara Swiss dapat mengizinkan mereka bergabung.</string>
+  <string name="willSwissReplaceArenasQ">Apakah turnamen Swiss akan menggantikan arena?</string>
+  <string name="willSwissReplaceArenasA">Tidak. Keduanya saling melengkapi.</string>
+  <string name="roundRobinQ">Bagaimana dengan sistem setengah kompetisi?</string>
+  <string name="roundRobinA">Kami ingin menambahkannya, tetapi sistem setengah kompetisi tidak cocok dimainkan daring.
+Sistem ini tidak memiliki cara yang adil untuk menangani pemain yang meninggalkan turnamen lebih awal. Dalam acara daring, kita tidak bisa mengharapkan semua peserta memainkan seluruh permainan. Akibatnya, kebanyakan turnamen setengah kompetisi akan cacat dan tidak adil, sehingga tujuan penyelenggaraannya hilang.
+Alternatif terdekatnya adalah turnamen Swiss dengan jumlah babak yang sangat banyak. Semua pasangan yang mungkin akan dimainkan sebelum turnamen berakhir.</string>
+  <string name="otherSystemsQ">Bagaimana dengan sistem turnamen lainnya?</string>
+  <string name="otherSystemsA">Saat ini kami tidak berencana menambahkan sistem turnamen lain ke LiXiangQi.</string>
+  <string name="teamOnly">Turnamen Swiss hanya dapat dibuat oleh pemimpin tim dan hanya dapat diikuti anggota tim.
+%1$s untuk mulai bermain di turnamen Swiss.</string>
+  <string name="predefinedDuration">Durasi yang ditentukan sebelumnya dalam menit</string>
+  <string name="durationUnknown">Jumlah babak maksimum ditentukan sebelumnya, tetapi durasinya tidak diketahui</string>
+  <string name="numberOfGamesAsManyAsPossible">Sebanyak mungkin permainan dalam durasi yang tersedia</string>
+  <string name="numberOfGamesPreDefined">Ditentukan sebelumnya dan sama untuk semua pemain</string>
+  <string name="pairingSystemArena">Lawan tersedia dengan peringkat serupa</string>
+  <string name="pairingSystemSwiss">Pasangan terbaik berdasarkan poin dan nilai pemecah seri</string>
+  <string name="lateJoinUntil">Bisa, sampai lebih dari separuh babak dimulai</string>
+  <string name="pauseSwiss">Bisa, tetapi jumlah babak mungkin berkurang</string>
+  <string name="predefinedUsers">Izinkan hanya pemain tertentu untuk bergabung</string>
+  <string name="forbiddedUsers">Jika daftar ini tidak kosong, pengguna yang tidak tercantum tidak diizinkan bergabung. Satu nama pengguna per baris.</string>
+  <string name="predefinedUsersHelp">Masukkan satu nama pengguna per baris. Hanya pemain ini yang diizinkan bergabung.
+Kosongkan untuk mengizinkan semua pemain yang memenuhi syarat.</string>
+  <string name="byes">Bye</string>
+  <string name="absences">Ketidakhadiran</string>
+  <string name="tieBreak">Pemecah seri</string>
 </resources>

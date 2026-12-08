@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Без рекламы, без отслеживания</string>
   <string name="correspondenceWithConditionalPremoves">Шахматы по переписке с условными предходами</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Обычные шахматы и %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Серверный анализ с %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s игра в день</item>
@@ -29,6 +28,7 @@
   <string name="everybodyGetsAllFeaturesForFree">Да, оба варианта имеют одинаковые возможности!</string>
   <string name="weBelieveEveryChessPlayerDeservesTheBest">Мы верим, что каждый шахматист заслуживает лучшего, поэтому:</string>
   <string name="allFeaturesAreFreeForEverybody">Все функции бесплатны для всех, навсегда!</string>
-  <string name="ifYouLoveLichess">Если вам нравится Lichess,</string>
+  <string name="ifYouLoveLichess">Если вам нравится LiXiangQi,</string>
   <string name="supportUsWithAPatronAccount">Поддержите нас как Patron!</string>
+  <string name="nativeXiangqiGames">Партии в сянци</string>
 </resources>

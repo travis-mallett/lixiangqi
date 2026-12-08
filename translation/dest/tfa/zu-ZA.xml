@@ -1,2 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="twoFactorAuth">Ukuqinisekiswa ngezinyathelo ezimbili</string>
+  <string name="twoFactorHelp">Ukuqinisekiswa ngezinyathelo ezimbili kwengeza esinye isigaba sokuvikela i-akhawunti yakho.</string>
+  <string name="twoFactorAppRecommend">Thola uhlelo lokuqinisekisa ngezinyathelo ezimbili. Sincoma lezi zinhlelo:</string>
+  <string name="scanTheCode">Skena ikhodi ye-QR ngohlelo.</string>
+  <string name="enterPassword">Faka iphasiwedi yakho nekhodi yokuqinisekisa ekhiqizwe uhlelo ukuze uqedele ukusetha. Uzodinga ikhodi yokuqinisekisa njalo uma ungena.</string>
+  <string name="ifYouCannotScanEnterX">Uma ungakwazi ukuskena ikhodi, faka wena ukhiye oyimfihlo othi %s ohlelweni lwakho.</string>
+  <string name="authenticationCode">Ikhodi yokuqinisekisa</string>
+  <string name="ifYouLoseAccessTwoFactor">Qaphela: Uma ungasakwazi ukuthola amakhodi akho okuqinisekisa ngezinyathelo ezimbili, ungenza %s nge-imeyili.</string>
+  <string name="enableTwoFactor">Vula ukuqinisekiswa ngezinyathelo ezimbili</string>
+  <string name="disableTwoFactor">Vala ukuqinisekiswa ngezinyathelo ezimbili</string>
+  <string name="twoFactorEnabled">Ukuqinisekiswa ngezinyathelo ezimbili kuvuliwe</string>
+  <string name="twoFactorToDisable">Udinga iphasiwedi yakho nekhodi yokuqinisekisa ephuma ohlelweni lwakho lokuqinisekisa ukuze uvale ukuqinisekiswa ngezinyathelo ezimbili.</string>
+  <string name="openTwoFactorApp">Vula uhlelo lokuqinisekisa ngezinyathelo ezimbili kudivayisi yakho ukuze ubone ikhodi yokuqinisekisa futhi uqinisekise ukuthi ungubani.</string>
+  <string name="setupReminder">Sicela uvule ukuqinisekiswa ngezinyathelo ezimbili ukuze uvikele i-akhawunti yakho ku-https://lixiangqi.com/account/twofactor.
+Uthole lo mlayezo ngoba i-akhawunti yakho inezibopho ezikhethekile, njengokuba umdlali onesiqu, umholi weqembu, umqeqeshi, uthisha noma umsakazi.</string>
+</resources>

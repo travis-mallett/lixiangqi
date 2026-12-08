@@ -103,13 +103,13 @@ export default function correspondenceDeck(ctrl: LobbyController) {
 
   return hl('section.lobby__correspondence', { attrs: { 'aria-labelledby': 'lobby-correspondence-title' } }, [
     hl('header.lobby__correspondence-header', [
-      hl('h2#lobby-correspondence-title', 'Correspondence games'),
+      hl('h2#lobby-correspondence-title', i18n.site.correspondenceGamesHeading),
       hl('span', pending.length ? String(count) : `${count} active`),
     ]),
     hl(
       'div.lobby__correspondence-track',
       {
-        attrs: { 'aria-label': 'Active correspondence games' },
+        attrs: { 'aria-label': i18n.site.activeCorrespondenceGames },
         hook: enableMouseDragging,
       },
       [

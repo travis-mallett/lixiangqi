@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">فيديوهات شطرنج</string>
+  <string name="chessVideos">مقاطع فيديو الشيانغ تشي</string>
   <string name="allVideosAreFree">كل الفيديوهات مجانية للجميع.</string>
   <string name="selectTagsToFilter">أدخل تصنيفات لتصفية الفيديوهات.</string>
   <string name="weHaveCarefullySelectedX">لقد اخترنا %s فيديوهات مختارة بحذر لحد الآن!</string>
-  <string name="freeChessVideos">فيديوهات شطرنج مجانية</string>
-  <string name="xFreeCarefullyCurated">%s مقاطع فيديو شطرنج مجانية ومنسقة بعناية</string>
-  <string name="xCuratedChessVideos">%s مقاطع شطرنج منسقة</string>
+  <string name="freeChessVideos">مقاطع فيديو مجانية للشيانغ تشي</string>
+  <string name="xFreeCarefullyCurated">%s من مقاطع فيديو الشيانغ تشي المجانية المختارة بعناية</string>
+  <string name="xCuratedChessVideos">%s من مقاطع فيديو الشيانغ تشي المختارة</string>
   <string name="xWithTagsY">%1$s مع وسوم %2$s</string>
   <string name="freeForAll">مجاني للجميع</string>
   <plurals name="nbVideosFound">
@@ -24,4 +24,23 @@
   <string name="videoNotFound">لم يتم العثور على الفيديو!</string>
   <string name="xByY">%1$s في %2$s</string>
   <string name="allNbVideoTags">جميع علامات فيديو %s</string>
+  <string name="seeAll">عرض الكل</string>
+  <string name="curatedOrder">الترتيب المقترح</string>
+  <string name="uploadNewest">تاريخ الرفع (الأحدث)</string>
+  <string name="uploadOldest">تاريخ الرفع (الأقدم)</string>
+  <string name="mostViewed">الأكثر مشاهدة على LiXiangQi</string>
+  <string name="titleOrder">العنوان</string>
+  <string name="libraryViewsHelp">يقتصر عدد المشاهدات على المشاهدين المسجّلين دخولهم إلى LiXiangQi.</string>
+  <string name="browseByLevel">تصفّح مقاطع الفيديو حسب المستوى والموضوع.</string>
+  <string name="manageTags">إدارة الوسوم</string>
+  <string name="tagDescription">وصف الوسم</string>
+  <string name="editTag">تعديل الوسم</string>
+  <string name="tagOrderHelp">رتّب أقسام صفحة الفيديو. اسحب الصفوف من مقابضها أو استخدم أزرار الأسهم. اختر وسمًا لتعديل وصفه وترتيب مقاطع الفيديو فيه.</string>
+  <string name="saveOrder">حفظ الترتيب</string>
+  <string name="backToVideos">العودة إلى مقاطع الفيديو</string>
+  <string name="reorderVideos">إعادة ترتيب مقاطع الفيديو</string>
+  <string name="videoOrderHelp">حدّد الترتيب المقترح داخل هذا الوسم. اسحب الصفوف من مقابضها أو استخدم أزرار الأسهم.</string>
+  <string name="moveUp">نقل إلى أعلى</string>
+  <string name="moveDown">نقل إلى أسفل</string>
+  <string name="uploadDateHelp">تظهر مقاطع الفيديو ذات تاريخ الرفع المجهول في النهاية.</string>
 </resources>

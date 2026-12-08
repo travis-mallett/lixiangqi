@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="newAccessToken">Ny tilgangsnøkkel for API</string>
   <string name="tokenGrantsPermission">En tilgangsnøkkel gir andre lov til å bruke kontoen din.</string>
@@ -49,4 +49,5 @@
   <string name="forExample">For eksempel: %s</string>
   <string name="ticksTheScopes">aktiverer omfangskodene %1$s og %2$s, og setter beskrivelsen for tilgangsnøkkelen.</string>
   <string name="givingPrefilledUrls">Hvis du gir disse forhåndsutfylte URL-ene til brukerne dine, hjelper du dem med å få de riktige omfangene for tilgangsnøkkelen.</string>
+<string name="puzzlePublish">Publiser sjakknøttinnhold</string>
 </resources>

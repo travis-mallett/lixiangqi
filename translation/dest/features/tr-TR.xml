@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="zeroAdsAndNoTracking">Reklam ve takip yok</string>
-  <string name="correspondenceWithConditionalPremoves">Koşullu ön hamlelerle yazışmalı satranç</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standart satranç ve %s</string>
+  <string name="correspondenceWithConditionalPremoves">Koşullu ön hamlelerle yazışmalı Xiangqi</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Derin %s sunucu analizi</string>
   <plurals name="gamesPerDay">
     <item quantity="one">Günde %s oyun</item>
@@ -11,8 +10,8 @@
   <string name="boardEditorAndAnalysisBoardWithEngine" comment="%s is the engine name (Stockfish, Fairy-Stockfish)">%s ile tahta düzenleyici ve analiz panosu</string>
   <string name="cloudEngineAnalysis">Bulut tabanlı analizler</string>
   <string name="studies">Çalışmalar (paylaşılabilir ve kalıcı analiz)</string>
-  <string name="chessInsights">Satranç içgörüleri (Oyununuzun detaylı analizi)</string>
-  <string name="allChessBasicsLessons">Tüm temel satranç dersleri</string>
+  <string name="chessInsights">Xiangqi istatistikleri (oyununuzun ayrıntılı analizi)</string>
+  <string name="allChessBasicsLessons">Tüm temel Xiangqi dersleri</string>
   <string name="tacticalPuzzlesFromUserGames">Kullanıcı oyunlarından taktiksel bulmacalar</string>
   <string name="personalOpeningExplorerX">%1$s(Ayrıca %2$s ile de çalışır)</string>
   <string name="personalOpeningExplorer">Kişisel açılış gezgini</string>
@@ -21,12 +20,13 @@
   <string name="downloadOrUploadAnyGameAsPgn">Herhangi bir oyunu PGN olarak indirin/yükleyin</string>
   <string name="tvForumBlogTeamsMessagingFriendsChallenges">Blog, forum, takımlar, TV, mesajlaşma, arkadaşlar, zorluklar</string>
   <string name="lightOrDarkThemeCustomBoardsPiecesAndBackground">Açık/Koyu tema, özel panolar, taşlar ve arka plan</string>
-  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">UltraBullet, Bullet, Blitz, Rapid, Klasik, Yazışmalı Satranç</string>
+  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">UltraBullet, Bullet, yıldırım, hızlı, klasik ve yazışmalı Xiangqi</string>
   <string name="allFeaturesToCome">Gelecek bütün özellikler, sonsuza dek!</string>
   <string name="landscapeSupportOnApp">iPhone &amp; Android telefonlar ve tabletler, yatay mod desteği</string>
   <string name="everybodyGetsAllFeaturesForFree">Evet, iki hesap ta aynı özelliklere sahip!</string>
-  <string name="weBelieveEveryChessPlayerDeservesTheBest">Biz bütün satranç oyuncularının en iyisini hak ettiğine inanıyoruz, bu nedenle:</string>
+  <string name="weBelieveEveryChessPlayerDeservesTheBest">Her Xiangqi oyuncusunun en iyisini hak ettiğine inanıyoruz. Bu yüzden:</string>
   <string name="allFeaturesAreFreeForEverybody">Bütün özellikler herkes için ve sonsuza dek ücretsiz!</string>
-  <string name="ifYouLoveLichess">Eğer Lichess\'i seviyorsan,</string>
+  <string name="ifYouLoveLichess">Eğer LiXiangQi’yi seviyorsan,</string>
   <string name="supportUsWithAPatronAccount">Destekçi hesabıyla bizi destekle!</string>
+  <string name="nativeXiangqiGames">Yerleşik Xiangqi oyunları</string>
 </resources>

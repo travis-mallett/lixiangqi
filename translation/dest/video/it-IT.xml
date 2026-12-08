@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="chessVideos">Video di scacchi</string>
   <string name="allVideosAreFree">Tutti i video sono gratuiti per tutti.</string>
@@ -20,4 +20,23 @@
   <string name="videoNotFound">Video non trovato!</string>
   <string name="xByY">%1$s di %2$s</string>
   <string name="allNbVideoTags">Tutti i %s tag video</string>
+  <string name="seeAll">Mostra tutto</string>
+  <string name="curatedOrder">Ordine consigliato</string>
+  <string name="uploadNewest">Data di caricamento (più recenti)</string>
+  <string name="uploadOldest">Data di caricamento (meno recenti)</string>
+  <string name="mostViewed">Più visti su LiXiangQi</string>
+  <string name="titleOrder">Titolo</string>
+  <string name="libraryViewsHelp">Le visualizzazioni conteggiano gli utenti registrati su LiXiangQi.</string>
+  <string name="browseByLevel">Esplora i video per livello e argomento.</string>
+  <string name="manageTags">Gestisci le etichette</string>
+  <string name="tagDescription">Descrizione dell’etichetta</string>
+  <string name="editTag">Modifica etichetta</string>
+  <string name="tagOrderHelp">Disponi le sezioni della pagina Video. Trascina le righe usando le maniglie o i pulsanti freccia. Seleziona un’etichetta per modificarne la descrizione e l’ordine dei video.</string>
+  <string name="saveOrder">Salva ordine</string>
+  <string name="backToVideos">Torna ai video</string>
+  <string name="reorderVideos">Riordina i video</string>
+  <string name="videoOrderHelp">Imposta l’ordine consigliato per questa etichetta. Trascina le righe usando le maniglie o i pulsanti freccia.</string>
+  <string name="moveUp">Sposta su</string>
+  <string name="moveDown">Sposta giù</string>
+  <string name="uploadDateHelp">I video senza una data di caricamento nota vengono mostrati per ultimi.</string>
 </resources>

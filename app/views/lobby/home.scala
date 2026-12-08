@@ -202,6 +202,6 @@ object home:
             a(href := "/privacy")(trans.site.privacy()),
             a(href := routes.Cms.source)(trans.site.sourceCode()),
             a(href := "/ads")(trans.site.blockAds()),
-            a(href := "https://discord.gg/rUFqhX7SzJ", target := "_blank")("Discord")
+            a(href := "https://discord.gg/rUFqhX7SzJ", target := "_blank")(trans.web.lobbyDiscord.txt())
           )
         )

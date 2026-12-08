@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="swiss">Svizzero</string>
   <string name="swissTournaments">Tornei svizzeri</string>
@@ -126,4 +126,6 @@ Un modo per simulare un Round Robin online è giocare un torneo svizzero con un 
   <string name="byes">Byes</string>
   <string name="absences">Assenza</string>
   <string name="tieBreak">Spareggio</string>
+  <string name="predefinedUsersHelp">Inserisci un nome utente per riga. Solo questi giocatori potranno partecipare.
+Lascia vuoto per consentire l’accesso a tutti i giocatori idonei.</string>
 </resources>

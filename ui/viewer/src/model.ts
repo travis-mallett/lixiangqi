@@ -113,7 +113,7 @@ export async function loadViewerTree(source: ViewerSource, signal?: AbortSignal)
         move => typeof move !== 'string' || !/^[a-i](?:10|[1-9])[a-i](?:10|[1-9])$/.test(move),
       ))
   )
-    throw new Error('Invalid recorded Xiangqi moves');
+    throw new Error(i18n.site.viewerInvalidRecordedMoves);
   // A diagram is a visible placement, not a claim that this is a legal game position.
   // In particular, teaching diagrams may intentionally omit both generals.
   if (source.pgn === undefined && !source.moves?.length) {
@@ -142,7 +142,7 @@ export async function loadViewerTree(source: ViewerSource, signal?: AbortSignal)
     );
   }
   const notation = source.pgn ?? source.moves?.join(' ') ?? '*';
-  if (notation.length > 500000) throw new Error('Notation is too large');
+  if (notation.length > 500000) throw new Error(i18n.site.viewerNotationTooLarge);
   return importedViewerTree(
     await importXiangqiNotation(notation || '*', source.initialFen || XIANGQI_START_FEN, signal),
     source,

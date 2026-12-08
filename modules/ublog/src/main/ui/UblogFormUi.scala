@@ -229,6 +229,7 @@ final class UblogFormUi(helpers: Helpers, ui: UblogUi)(
                 p(strong(trans.ublog.uploadAnImageForYourPost())),
                 p(
                   trans.ublog.safeToUseImages(),
+                  " ",
                   fragList(
                     List(
                       "unsplash.com" -> "https://unsplash.com",
@@ -266,7 +267,7 @@ final class UblogFormUi(helpers: Helpers, ui: UblogUi)(
           href := routes.Cms.lonePage(CmsPageKey("blog-etiquette")),
           cls := "text",
           targetBlank
-        )("Ranking your blog")
+        )(trans.web.ublogRankingYourBlog.txt())
       ),
       p(tips)
     )
@@ -278,9 +279,9 @@ final class UblogFormUi(helpers: Helpers, ui: UblogUi)(
     targetBlank
   )(trans.ublog.blogTips())
 
-  val ads = a(
+  private def ads(using Translate) = a(
     dataIcon := Icon.InfoCircle,
     href := routes.Cms.lonePage(CmsPageKey("blog-etiquette")),
     cls := "text",
     targetBlank
-  )("Mandatory for sponsored content, affiliate links or commercial advertisement")
+  )(trans.web.ublogMandatoryForSponsoredContentAffiliateLinksOr.txt())

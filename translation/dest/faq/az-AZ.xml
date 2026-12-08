@@ -33,9 +33,6 @@ Məsələn, 5+3 blitz oyununun təxmini vaxtı 5 × 60 + 40 × 3 = 420 saniyəy�
   <string name="durationFormula">(başlanğıc vaxt) + 40 × (əlavə vaxt)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Lichessdə hansı variantları oynaya bilərəm?</string>
-  <string name="lichessSupportChessAnd">Lichess standart şahmatı və daha %1$s dəstəkləyir.</string>
-  <string name="eightVariants">8 şahmat variantını</string>
   <string name="whatIsACPL">Ortalama santipiyada itkisi nədir(OSPİ)?</string>
   <string name="acplExplanation">Santipiyada şahmatda üstünlüyü təmsil edən ölçü vahididir. Bir santipiyada piyadanın 1/100 hissəsinə bərabərdir. Bu səbəbdən 100 santipiyada = 1 piyada. Bu dəyərlər oyunda heç bir rəsmi rol oynamır, ancaq oyunçular üçün faydalıdır və pozisiyaları qiymətləndirmək üçün kompüter şahmatında vacibdir.
 

@@ -1,0 +1,202 @@
+.game-notebook {
+  grid-area: moves;
+  min-width: 0;
+  background: $c-bg-box;
+  border-radius: $box-radius-size;
+  display: flex;
+  flex-direction: column;
+  animation: notebook-expand 350ms ease-out;
+
+  &__header {
+    border-top: 3px solid $c-good;
+    padding-top: 0;
+
+    .xiangqi-engine__identity {
+      overflow-wrap: anywhere;
+    }
+
+    small {
+      color: $c-font-dim;
+    }
+
+    .xiangqi-engine__switch:has(input:disabled) {
+      cursor: default;
+      opacity: 0.45;
+    }
+  }
+
+  .analyse__moves {
+    flex: 0 0 auto;
+    height: 20em;
+    overflow: auto;
+    padding: 0.5em;
+  }
+
+  .study__comments-rail {
+    min-height: 10em;
+    padding: 0.5em;
+  }
+
+  @media (max-width: 799px) {
+    .analyse__moves:not(.xiangqi-analysis__moves--columns) {
+      height: clamp(10rem, 25vh, 16rem);
+    }
+
+    .analyse__moves > .xiangqi-analysis__moves {
+      display: block;
+      overflow: visible;
+      white-space: normal;
+      box-shadow: none;
+    }
+  }
+
+  textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 7em;
+  }
+
+  .game-notebook__title {
+    width: 100%;
+    margin-bottom: 0.5em;
+  }
+
+  .error {
+    padding: 0.5em;
+  }
+
+  .xiangqi-analysis__move.conditional:not(.context-menu, .pending-deletion) {
+    color: $c-font-clearer;
+    background: color-mix(in oklab, $c-brag 28%, $c-bg-box);
+    border-bottom: 2px dashed $c-brag;
+  }
+
+  &.premoves-active .xiangqi-analysis__move.conditional:not(.context-menu, .pending-deletion) {
+    border-bottom-style: solid;
+    box-shadow: inset 0 -2px $c-brag;
+  }
+}
+
+.game-analysis-active {
+  position: relative;
+}
+
+.game-notebook__board {
+  position: absolute;
+  inset: 0;
+
+  // Filter only the painted artwork. The asset alpha includes rounded corners,
+  // bevels and transparent margins that a wrapper shadow cannot represent.
+  cg-board,
+  cg-board::before {
+    box-shadow: none;
+  }
+
+  .graph-board__surface {
+    overflow: visible;
+  }
+
+  cg-board::before,
+  .graph-board__artwork-frame {
+    animation: notebook-glow 8s linear infinite;
+    filter: var(--board-adjustments, brightness(1)) drop-shadow(0 0 5px $c-link) drop-shadow(0 0 15px $c-link);
+  }
+}
+
+.game-analysis-active > .cg-wrap,
+.notebook-hidden {
+  visibility: hidden;
+}
+
+.game-notebook {
+  .analyse__controls {
+    padding-inline: 0.5rem;
+
+    .jumps {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .jumps .fbt {
+      min-width: 0;
+    }
+
+    [data-act='menu'] {
+      flex: 0 0 2.5rem;
+    }
+  }
+
+  &__info {
+    margin-inline-start: 0.4em;
+    color: $c-font-dim;
+    cursor: help;
+  }
+
+  .latest-move-cell {
+    position: relative;
+    z-index: 1;
+    border-radius: $box-radius-size;
+    box-shadow:
+      inset 0 0 0 2px $c-good,
+      0 0 5px $c-good;
+    animation: latest-glow 8s linear infinite;
+  }
+}
+
+@keyframes notebook-glow {
+  0%,
+  75%,
+  100% {
+    filter: var(--board-adjustments, brightness(1)) drop-shadow(0 0 5px $c-link) drop-shadow(0 0 15px $c-link);
+  }
+
+  25%,
+  50% {
+    filter: var(--board-adjustments, brightness(1)) drop-shadow(0 0 10px $c-link)
+      drop-shadow(0 0 24px $c-link);
+  }
+}
+
+@keyframes latest-glow {
+  25%,
+  50% {
+    box-shadow:
+      inset 0 0 0 2px $c-good,
+      0 0 10px $c-good;
+  }
+}
+
+@keyframes notebook-expand {
+  from {
+    max-height: 8em;
+    opacity: 0;
+  }
+
+  to {
+    max-height: 60em;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-notebook,
+  .game-notebook .latest-move-cell,
+  .game-notebook__board cg-board::before,
+  .game-notebook__board .graph-board__artwork-frame {
+    animation: none;
+  }
+}
+
+@include mq-at-least-col2 {
+  .round__app:has(> .game-notebook) {
+    // Only the moves track absorbs surplus board height. Its intrinsic minimum
+    // keeps the notebook usable when the board is shorter than the controls.
+    grid-template-rows: 0 repeat(5, max-content) 1fr repeat(7, max-content);
+
+    > .game-notebook > .analyse__moves {
+      flex: 1 1 0;
+      height: auto;
+      min-height: clamp(6em, 14dvh, 12em);
+    }
+  }
+}

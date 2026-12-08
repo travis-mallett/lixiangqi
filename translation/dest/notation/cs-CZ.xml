@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Černý</string>
+  <string name="xiangqiNotation">Zápis xiangqi</string>
+  <string name="notationTrainer">Trenér zápisu</string>
+  <string name="xiangqiNotationTraining">Procvičování zápisu xiangqi</string>
+  <string name="averageScoreFromRedX">Průměrné skóre z pohledu červeného: %s</string>
+  <string name="averageScoreFromBlackX">Průměrné skóre z pohledu černého: %s</string>
+  <string name="averageScoreFromBothX">Průměrné skóre z obou pohledů: %s</string>
+  <string name="notationIntroduction">Zápis tahů je jazyk, kterým se partie xiangqi zaznamenávají, studují a rozebírají.</string>
+  <string name="notationStructure">Zápis tahu určuje figuru, její výchozí sloupec nebo pořadí, směr a cílové pole.</string>
+  <string name="moveFromNotationExplanation">Režim „Táhni podle zápisu“ ukáže platný tah; zahrajte ho na desce.</string>
+  <string name="writeNotationExplanation">Režim „Zapiš tah“ provede platný tah; zadejte jeho zápis.</string>
+  <string name="youHaveThirtySeconds">Máte 30 sekund na vyřešení co největšího počtu úloh se zápisem.</string>
+  <string name="goAsLongAsYouWant">Procvičujte bez časového limitu.</string>
+  <string name="startTraining">Začít trénink</string>
+  <string name="moveFromNotation">Táhni podle zápisu</string>
+  <string name="writeNotation">Zapiš tah</string>
+  <string name="trainingMode">Režim tréninku</string>
+  <string name="notationSystem">Systém zápisu</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Čínský zápis WXF (炮二平五)</string>
+  <string name="playThisMove">Zahrát tento tah</string>
+  <string name="nameTheMove">Jaký tah byl zahrán?</string>
+  <string name="yourNotation">Váš zápis</string>
+  <string name="checkAnswer">Zkontrolovat</string>
+  <string name="boardPerspective">Orientace desky</string>
+  <string name="showBoardCoordinates">Zobrazit souřadnice desky</string>
+  <string name="sideToMove">Strana na tahu</string>
+  <string name="red">Červený</string>
+  <string name="redSide">Strana červeného</string>
+  <string name="blackSide">Strana černého</string>
+  <string name="both">Obě</string>
+  <string name="practiceTime">Čas na procvičování</string>
+  <string name="notationBoard">Deska pro trénink zápisu xiangqi</string>
+</resources>

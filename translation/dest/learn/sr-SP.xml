@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="learnChess">Научи шах</string>
+  <string name="learnChess">Научи сјангћи</string>
   <string name="byPlaying">играјући!</string>
   <string name="menu">Мени</string>
   <string name="progressX">Напредак: %s</string>
   <string name="resetMyProgress">Ресетуј мој напредак</string>
   <string name="youWillLoseAllYourProgress">Изгубићеш сав свој напредак!</string>
   <string name="play">играј!</string>
-  <string name="chessPieces">Шаховске фигуре</string>
+  <string name="chessPieces">Фигуре сјангћија</string>
   <string name="theRook">Топ</string>
   <string name="itMovesInStraightLines">Креће се у равним линијама</string>
   <string name="rookIntro">Топ је моћна фигура. Да ли си спреман/на командовати њиме?</string>
@@ -71,7 +71,7 @@
   <string name="takeTheBlackPieces">Узми црне фигуре!</string>
   <string name="takeTheBlackPiecesAndDontLoseYours">Узми црне фигуре!
 И немој изгубити своје.</string>
-  <string name="captureComplete">Честитке! Знаш како да се бориш шаховским фигурама!</string>
+  <string name="captureComplete">Честитамо! Умеш да се бориш фигурама сјангћија!</string>
   <string name="protection">Заштита</string>
   <string name="keepYourPiecesSafe">Чувај своје фигуре</string>
   <string name="protectionIntro">Пронађи фигуре које твој противник напада и одбрани их!</string>
@@ -85,7 +85,7 @@
   <string name="combat">Борба</string>
   <string name="captureAndDefendPieces">Узми и одбрани фигуре</string>
   <string name="combatIntro">Добар ратник зна и напад и одбрану!</string>
-  <string name="combatComplete">Честитке! Знаш како да се бориш са шаховским фигурама!</string>
+  <string name="combatComplete">Честитамо! Умеш да се бориш фигурама сјангћија!</string>
   <string name="checkInOne">Шах у један</string>
   <string name="attackTheOpponentsKing">Нападни противничког краља</string>
   <string name="checkInOneIntro">Да би дао/ла шах противнику, нападни му краља. Мора га одбранити!</string>
@@ -110,14 +110,14 @@
   <string name="mateInOneIntro">Побеђујеш када твој противник не може да се одбрани од шаха.</string>
   <string name="attackYourOpponentsKing">Нападни противничког краља
 на начин који се не може одбранити!</string>
-  <string name="mateInOneComplete">Честитке! Овако се побеђују шаховске партије!</string>
+  <string name="mateInOneComplete">Честитамо! Тако се побеђује у сјангћију!</string>
   <string name="intermediate">Средње</string>
   <string name="boardSetup">Поставка табле</string>
   <string name="howTheGameStarts">Како партија почиње</string>
   <string name="boardSetupIntro">Две армије се суочавају, спремне за битку.</string>
   <string name="thisIsTheInitialPosition">Ово је почетна позиција
-сваке шаховске партије!
-Направи било који потез да наставиш.</string>
+сваке партије сјангћија!
+Одиграј било који потез да наставиш.</string>
   <string name="firstPlaceTheRooks">Прво стави топове!
 Они иду у ћошкове.</string>
   <string name="thenPlaceTheKnights">Затим стави скакаче!
@@ -130,7 +130,7 @@
 Одмах поред његове даме.</string>
   <string name="pawnsFormTheFrontLine">Пешаци формирају линију фронта.
 Направи било који потез да наставиш.</string>
-  <string name="boardSetupComplete">Честитке! Знаш како да поставиш шаховску таблу.</string>
+  <string name="boardSetupComplete">Честитамо! Знаш како се поставља табла за сјангћи.</string>
   <string name="castling">Рокадирање</string>
   <string name="theSpecialKingMove">Посебан потез краља</string>
   <string name="castlingIntro">Доведи свог краља на сигурно и развиј свог топа за напад!</string>
@@ -202,15 +202,13 @@
 у два потеза!</string>
   <string name="checkInTwoComplete">Честитке! Дао/ла си шах твом противнику, терајући га да одбрани свог краља!</string>
   <string name="whatNext">Шта даље?</string>
-  <string name="youKnowHowToPlayChess">Знаш како да играш шах, честитке! Да ли желиш постати јачи играч?</string>
+  <string name="youKnowHowToPlayChess">Честитамо, знаш да играш сјангћи! Желиш ли да постанеш бољи играч?</string>
   <string name="register">Региструј се</string>
-  <string name="getAFreeLichessAccount">Набави бесплатан Lichess налог</string>
-  <string name="practice">Вежбај</string>
-  <string name="learnCommonChessPositions">Научи честе шаховске позиције</string>
+  <string name="getAFreeLichessAccount">Направи бесплатан налог на сајту LiXiangQi</string>
   <string name="puzzles">Проблеми</string>
   <string name="exerciseYourTacticalSkills">Вежбај своје тактичке вештине</string>
   <string name="videos">Видео снимци</string>
-  <string name="watchInstructiveChessVideos">Гледај поучне шаховске видео снимке</string>
+  <string name="watchInstructiveChessVideos">Гледај поучне видео-снимке о сјангћију</string>
   <string name="playPeople">Играј против људи</string>
   <string name="opponentsFromAroundTheWorld">Противници из целог света</string>
   <string name="playMachine">Играј против машине</string>
@@ -233,4 +231,10 @@
   <string name="backToMenu">Назад на мени</string>
   <string name="puzzleFailed">Проблем неуспешно решен!</string>
   <string name="retry">Покушај поново</string>
+  <string name="pieceValueExchange">Узми највреднију фигуру!
+Не мењај вреднију фигуру
+за мање вредну.</string>
+  <string name="pieceValueLegal">Узми фигуру
+највеће вредности!
+Провери да ли је потез дозвољен!</string>
 </resources>

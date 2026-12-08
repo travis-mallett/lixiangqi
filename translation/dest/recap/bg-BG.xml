@@ -16,30 +16,11 @@
 		<item quantity="one">%s изигран ход</item>
 		<item quantity="other">%s изиграни хода</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">Това са %s преместени дървени фигури!</string>
-	<string name="movesStandardPiecesWeight">Стандартните фигури тежат по около 40 г</string>
 	<plurals name="nbMoves">
 		<item quantity="one">%s ход</item>
 		<item quantity="other">%s хода</item>
 	</plurals>
-	<string name="chessFoes">Най-силнте ти съперници</string>
-	<plurals name="nbGrams">
-		<item quantity="one">%s грам</item>
-		<item quantity="other">%s грама</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">%s килограм</item>
-		<item quantity="other">%s килограма</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">така започна %s от партиите си с белите</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="one">Твоят най-игран дебют с белите с %s партия</item>
-		<item quantity="other">Твоят най-игран дебют с белите с %s партии</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="one"> Твоят най-игран дебют с черните с %s партия</item>
-		<item quantity="other"> Твоят най-игран дебют с черните с %s партии</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Благодаря, че гласува за %s задача.</item>
 		<item quantity="other">Благодаря, че гласува за %s задачи.</item>
@@ -55,8 +36,6 @@
 	<string name="malwareNoAbuse">Не използвахме устройството ви срещу вас</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">Но други сайтове го правят, затова, моля, %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">внимавай</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s изиграни партии в Lichess през %2$s</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s от тях бяха твои.</string>
 	<string name="thanksTitle">Благодарим ти, че играеш в Lichess!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Радваме се, че си тук. Желаем ти страхотна %s!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">%1$s на Lichess за тази година бяха %2$s.</string>

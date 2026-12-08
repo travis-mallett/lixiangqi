@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Zero reklama, pa ndjekje</string>
   <string name="correspondenceWithConditionalPremoves">Shah me korrespondencë, me lëvizje paraprake të kushtëzuara</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Shah standard dhe %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Analizim i thellë nga shërbyes %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s lojë në ditë</item>

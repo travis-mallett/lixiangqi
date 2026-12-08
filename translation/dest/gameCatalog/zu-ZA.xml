@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">Awakwazi ukubalwa amazinga emithombeni ekhethiwe.</string>
+  <string name="gameCatalogRedWins">Ukunqoba koBomvu</string>
+  <string name="gameCatalogDraws">Ukulingana</string>
+  <string name="gameCatalogBlackWins">Ukunqoba koMnyama</string>
+  <string name="gameCatalogNoOpenings">Azikho izigaba zezindlela zokuvula ezitholakalayo.</string>
+  <string name="gameCatalogNoVenues">Ayikho imininingwane yendawo etholakalayo.</string>
+  <string name="gameCatalogUnspecifiedRound">Umzuliswano ongacacisiwe</string>
+  <string name="gameCatalogUnrecordedDate">Usuku alurekhodwanga</string>
+  <string name="gameCatalogRoundSummary">Imizuliswano erekhodiwe engu-%1$s · Imidlalo engu-%2$s</string>
+  <string name="gameCatalogNoMatchingRounds">Awekho amagama emizuliswano noma imidlalo ehambisana nemithombo ekhethiwe.</string>
+  <string name="gameCatalogOutcome">Umphumela</string>
+  <string name="gameCatalogGameColumn">Umdlalo</string>
+  <string name="gameCatalogAnalysisLink">Ukuhlaziya ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Vula umdlalo ka-%1$s no-%2$s ebhodini lokuhlaziya</string>
+  <string name="gameCatalogUnavailable">Isizindalwazi semidlalo asitholakali.</string>
+  <string name="gameCatalogEventNotFound">Awukho umcimbi esizindalwazini ofana nokuthi “%1$s”.</string>
+  <string name="gameCatalogTitleWithName">%1$s — Isizindalwazi semidlalo</string>
+  <string name="gameCatalogNoGamesForSources">Ayikho imidlalo ehambisana nemithombo ekhethiwe.</string>
+  <string name="gameCatalogEventLoaded">Izibalo zomcimbi zilayishiwe</string>
+  <string name="gameCatalogUpdatingEvent">Kubuyekezwa izibalo zomcimbi…</string>
+  <string name="gameCatalogNoEventSelected">Awukho umcimbi okhethiwe esizindalwazini.</string>
+  <string name="gameCatalogUndatedMatches">Imidlalo engu-%1$s ehambisana nosesho ayinalo usuku oluqondile.</string>
+  <string name="gameCatalogNoDatedMatches">Ayikho imidlalo enezinsuku ehambisana nezihlungi zamanje.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: imidlalo engu-%2$s</string>
+  <string name="gameCatalogUndatedSuffix">Engenalo usuku oluqondile: %1$s</string>
+  <string name="gameCatalogDatedSummary">Imidlalo enezinsuku engu-%1$s · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">Imidlalo ehambisana nosesho engu-%1$s enezinsuku ezisukela ku-%2$s kuya ku-%3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Vula ikhasi lomdlali u-%1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Vula ikhasi lomdlali u-%1$s esizindalwazini</string>
+  <string name="gameCatalogOpenEventStats">Vula izibalo zika-%1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Ayikho imidlalo ehambisana nalezi zihlungi.</string>
+  <string name="gameCatalogSelectSource">Khetha okungenani umthombo owodwa.</string>
+  <string name="gameCatalogFirstPage">Ikhasi loku-1</string>
+  <string name="gameCatalogLoading">Kulayishwa imidlalo…</string>
+  <string name="gameCatalogNotAvailableYet">Isizindalwazi semidlalo asikatholakali.</string>
+  <string name="gameCatalogPageOf">Ikhasi %1$s kwangu-%2$s</string>
+  <string name="gameCatalogNoOpponents">Awekho amagama ezimbangi atholakalayo.</string>
+  <string name="gameCatalogUndatedGames">Imidlalo engu-%1$s ayinalo usuku oluqondile.</string>
+  <string name="gameCatalogNoDatedGames">Ayikho imidlalo enezinsuku etholakalayo kule mithombo.</string>
+  <string name="gameCatalogPlayerDatedSummary">Imidlalo enezinsuku engu-%1$s · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Ayikho imidlalo etholakalayo emithombeni ekhethiwe.</string>
+  <string name="gameCatalogPlayerNotFound">Akekho umdlali esizindalwazini ofana nokuthi “%1$s”.</string>
+  <string name="gameCatalogPlayerLoaded">Izibalo zomdlali zilayishiwe</string>
+  <string name="gameCatalogUpdatingPlayer">Kubuyekezwa izibalo zomdlali…</string>
+  <string name="gameCatalogReturnToPositionAfter">Buyela esimweni esingemva kuka-%1$s</string>
+  <string name="gameCatalogSideFilterHelp">Kuboniswa imidlalo lapho lo mdlali ebedlala khona ngo-%1$s. Uma kuyithuba lalo mdlali, imigqa ibonisa lokho akukhethile. Uma kuyithuba lembangi yakhe, imigqa ibonisa izindlela eziholele kulezo zimpendulo.</string>
+  <string name="gameCatalogNoPlayerSelected">Akekho umdlali okhethiwe esizindalwazini.</string>
+  <string name="gameCatalogMasterGames">Imidlalo yongoti</string>
+  <string name="gameCatalogAncientManuals">Izincwadi zakudala</string>
+  <string name="gameCatalogOnlineTournaments">Imiqhudelwano eku-inthanethi</string>
+  <string name="gameCatalogTopGames">Imidlalo ehamba phambili</string>
+  <string name="gameCatalogTopBlitzGames">Imidlalo ye-Blitz ehamba phambili</string>
+  <string name="gameCatalogOtherGames">Eminye imidlalo</string>
+  <string name="gameCatalogUnder24Moves">Ngaphansi kweminyakazo engu-24</string>
+  <string name="gameCatalogPlayerUploads">Imidlalo elayishwe abadlali</string>
+  <string name="gameCatalogUnassignedGames">Imidlalo engakabelwa sigaba</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">imidlalo emisha engezwe kuleli sonto!</item>
+    <item quantity="other">imidlalo emisha engezwe kuleli sonto!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">Kuboniswa imidlalo %1$s–%2$s kwengu-%3$s</string>
+  <string name="gameCatalogPlayerRecordSummary">Imidlalo erekhodiwe engu-%1$s · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">Imicimbi engu-%2$s</item>
+    <item quantity="other">Imicimbi engu-%2$s</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · imidlalo engu-%3$s</item>
+    <item quantity="other">%2$s · imidlalo engu-%3$s</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">Imidlalo erekhodiwe engu-%1$s · %2$s · abadlali abangu-%3$s</string>
+  <string name="gameCatalogNumberedRound">Umzuliswano %s</string>
+</resources>

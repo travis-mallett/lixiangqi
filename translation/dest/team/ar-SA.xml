@@ -87,11 +87,11 @@
     <item quantity="other">معركة %s فريقا</item>
   </plurals>
   <plurals name="nbLeadersPerTeam">
-    <item quantity="zero">%s قائدا لكل فريق</item>
+    <item quantity="zero">لا قادة لكل فريق</item>
     <item quantity="one">قائد واحد لكل فريق</item>
-    <item quantity="two">قائدين للفريق</item>
-    <item quantity="few">%s قادة للفريق الواحد</item>
-    <item quantity="many">%s قائد للفريق الواحد</item>
-    <item quantity="other">%s قائد للفريق الواحد</item>
+    <item quantity="two">قائدان لكل فريق</item>
+    <item quantity="few">%s قادة لكل فريق</item>
+    <item quantity="many">%s قائدًا لكل فريق</item>
+    <item quantity="other">%s قائد لكل فريق</item>
   </plurals>
 </resources>

@@ -96,7 +96,7 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
                   href: '/@/' + data.name + '?mod',
                 },
               },
-              'profile',
+              i18n.site.modProfileLink,
             ),
           ])
           .concat(
@@ -109,7 +109,7 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
                         href: '/mod/' + data.name + '/communication',
                       },
                     },
-                    'coms',
+                    i18n.site.modCommunicationsLink,
                   ),
                 ]
               : [],
@@ -120,7 +120,7 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
   const timeout =
     perms.timeout || perms.broadcast
       ? h('div.timeout.block', [
-          h('strong', 'Timeout 15 minutes for'),
+          h('strong', i18n.site.timeoutForFifteenMinutes),
           ...ctrl.opts.reasons.map(r =>
             h(
               'a.text',
@@ -133,14 +133,14 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
           ),
         ])
       : h('div.timeout.block', [
-          h('strong', 'Moderation'),
+          h('strong', i18n.site.moderation),
           h(
             'a.text',
             {
               attrs: dataIcon(licon.Clock),
               hook: bind('click', () => ctrl.timeout(ctrl.opts.reasons[0], data.text)),
             },
-            'Timeout 15 minutes',
+            i18n.site.timeoutFifteenMinutes,
           ),
           h(
             'a.text',
@@ -151,13 +151,13 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
                 ctrl.timeout(ctrl.opts.reasons[0], data.text);
               }),
             },
-            'Timeout and report to Lichess',
+            i18n.site.timeoutAndReport,
           ),
         ]);
 
   const history = data.history
     ? h('div.history.block', [
-        h('strong', 'Timeout history'),
+        h('strong', i18n.site.timeoutHistory),
         h(
           'table',
           h(

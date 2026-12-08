@@ -170,15 +170,12 @@
   <string name="chariotHorseCannonSoldierMatingMethods">車馬炮兵</string>
   <string name="chariotHorseCannonSoldierMatingMethodsDescription">練習運用車、馬、炮、兵的殺法。</string>
   <string name="otherNamedBasicKills">其他有名殺法</string>
-  <string name="bachelorChariotAttack">單車耳</string>
   <string name="boldChariotAttack">大膽車</string>
   <string name="pawnTripleAdvancementAttack">三進兵</string>
   <string name="eunuchChasingEmperorKill">太監追皇帝</string>
-  <string name="chariotPawnZugzwang">花心採蜜</string>
   <string name="oldPawnSearchingMountain">老卒搜山</string>
   <string name="threeImmortalsRefiningTheElixir">三仙煉丹</string>
   <string name="whiteHorseMate">白馬現蹄</string>
-  <string name="chariotHorseZugzwang">車馬冷著</string>
   <string name="cannonChariotDiscoveredAttack">車炮抽扯</string>
   <string name="detonatingMineAttack">炮輾丹沙</string>
   <string name="headhunterCannonAttack">空頭炮殺法</string>
@@ -192,7 +189,6 @@
   <string name="tripleCheckMate">三照將</string>
   <string name="quadrupleCheckMate">四照將</string>
   <string name="crossCheckAttack">解殺還殺</string>
-  <string name="hidingBehindLeavesAttack">葉底藏花</string>
   <string name="generalDisrobingAttack">三把手</string>
   <string name="assistingKingAttack">御駕親征</string>
 </resources>

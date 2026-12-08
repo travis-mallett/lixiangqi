@@ -38,4 +38,17 @@
   <string name="ratingExplanation">The average rating of both players</string>
   <string name="invalidDateRange">The start date and time must be before the end date and time.</string>
   <string name="all">All</string>
+  <string name="sourceFriend">Friend</string>
+  <string name="sourceAi">Ai</string>
+  <string name="sourcePosition">Position</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSimul">Simul</string>
+  <string name="sourcePool">Pool</string>
+  <string name="sourceSwiss">Swiss</string>
+  <string name="computerLevel">level %s</string>
+  <string name="resultClockFlag">Clock Flag</string>
+  <string name="resultVariantEnd">Variant End</string>
+  <string name="resultInsufficientMaterialClaim">Insufficient Material Claim</string>
+  <string name="resultMate">Mate</string>
+  <string name="resultResign">Resign</string>
 </resources>

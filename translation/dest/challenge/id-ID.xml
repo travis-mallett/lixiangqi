@@ -1,7 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="challengeToPlay">Menantang ke permainan</string>
-  <string name="challengeDeclined">Tantangan ditolak</string>
+  <string name="challengeDeclined">Tantangan ditolak.</string>
   <string name="challengeAccepted">Tantangan diterima!</string>
   <string name="challengeCanceled">Tantangan dibatalkan.</string>
   <string name="registerToSendChallenges">Harap mendaftar untuk mengirim tantangan.</string>
@@ -21,5 +21,6 @@
   <string name="declineVariant">Saya tidak ingin bermain variasi ini sekarang.</string>
   <string name="declineNoBot">Saya tidak menerima tantangan dari bot.</string>
   <string name="declineOnlyBot">Saya hanya menerima tantangan dari bot.</string>
-  <string name="inviteLichessUser">Atau undang pengguna Lichess lain:</string>
+  <string name="inviteLichessUser">Atau undang pengguna LiXiangQi lain:</string>
+  <string name="challengesX">Tantangan: %1$s</string>
 </resources>

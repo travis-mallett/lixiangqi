@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="lichessCoaches">مدربوا الموقع</string>
-  <string name="lichessCoach">مدرب</string>
-  <string name="areYouCoach">هل أنت مدرب شطرنج رائع و %s؟</string>
-  <string name="nmOrFideTitle" comment="nmOrFideTitle&#10;&#10;Part of sentence &quot;Are you a great chess coach with a NM or FIDE title?&quot;&#10;&#10;The text links to our title verification page: https://lichess.org/help/master">لقب بطل وطني أو لقب من الاتحاد الدولي للشطرنج</string>
+  <string name="lichessCoaches">مدرّبو LiXiangQi</string>
+  <string name="lichessCoach">مدرّب LiXiangQi</string>
+  <string name="areYouCoach">هل أنت مدرّب شيانغ تشي متميّز وتحمل %s؟</string>
+  <string name="nmOrFideTitle" comment="nmOrFideTitle&#10;&#10;Part of sentence &quot;Are you a great chess coach with a NM or FIDE title?&quot;&#10;&#10;The text links to our title verification page: https://lichess.org/help/master">لقب معترف به في الشيانغ تشي</string>
   <string name="confirmTitle">قم بتأكيد لقبك هنا وسنراجع طلبك.</string>
   <string name="sendApplication" comment="sendApplication&#10;&#10;%s is the lichess email address">أرسل لنا بريدًا إلكترونيًا إلى %s وسنراجع طلبك.</string>
   <string name="location">الموقع</string>
@@ -13,8 +13,8 @@
   <string name="availability">حالة التوفر</string>
   <string name="accepting">قبول الطلاب</string>
   <string name="notAccepting">عدم قبول الطلاب في الوقت الراهن</string>
-  <string name="xCoachesStudents">%s يدرب الطلاب الشطرنج</string>
-  <string name="viewXProfile">عرض ملف Lichess الخاص بـ %s</string>
+  <string name="xCoachesStudents">يدرّب %s طلّاب الشيانغ تشي</string>
+  <string name="viewXProfile">عرض ملف LiXiangQi الخاص بـ %s</string>
   <string name="sendPM">أرسل رسالة خاصة</string>
   <string name="aboutMe">معلومات عني</string>
   <string name="playingExperience">تجربة اللعب</string>
@@ -26,5 +26,6 @@
   <string name="youtubeVideos">فيديوهات اليوتيوب</string>
   <string name="allCountries">كافة الدول</string>
   <string name="lastLogin">آخر تواجد</string>
-  <string name="lichessRating">تقييم Lichess</string>
+  <string name="lichessRating">تصنيف LiXiangQi</string>
+  <string name="noCoachesFound">لم يُعثر على مدرّبين.</string>
 </resources>

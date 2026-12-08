@@ -19,8 +19,9 @@
 المخاطرة غير متاحة للمباريات بتوقيت صفر (٠+١, ٠+٢).
 المخاطرة تضمن النقطة الإضافية إذا لعبت على الأقل ٧ نقلات.</string>
   <string name="howIsTheWinnerDecided">كيف يحدد الفائز؟</string>
-  <string name="howIsTheWinnerDecidedAnswer">اللاعب (اللاعبون) ذو النقاط الأعلى في نهاية الوقت المحدد للبطولة يتم إعلانه/م فائز/ين.
-عندما يحصل لاعبان أو أكثر على نفس عدد النقاط، يكون معدل الأداء في البطولة هو كسر التعادل.</string>
+  <string name="howIsTheWinnerDecidedAnswer">عند انتهاء وقت البطولة يفوز صاحب أكبر عدد من النقاط.
+
+يُرتّب المتساوون في النقاط بحسب رتبتهم في الشيانغ تشي عند دخول البطولة. ومن تساووا في الرتبة أيضًا يتشاركون المركز نفسه. فإذا تقاسم لاعبان المركز الأول مثلًا جاء بعدهما المركز الثالث.</string>
   <string name="howDoesPairingWork">كيف يتم تحديد الخصوم؟</string>
   <string name="howDoesPairingWorkAnswer">في بداية البطولة، يتم إزواج اللاعبين على أساس تقييمهم. بمجرد الانتهاء من مباراتك، والعودة إلى بهو البطولة: سيتم ازواجك مع لاعب قريب من ترتيبك. وهذا ما يضمن وقت إنتظار أقل،بأي حال قد لا تواجه سائر اللاعبين في هذه البطولة. العب سريعًا وعد إلى المسابقة للعب مباريات أكثر واكسب المزيد من النقاط.</string>
   <string name="howDoesItEnd">كيف تنتهي البطولة؟</string>
@@ -43,12 +44,12 @@
   <string name="minimumGameLength">الحد الادنى لطول المباراة</string>
   <string name="history">سجل الساحة</string>
   <plurals name="viewAllXTeams" comment="viewAllXTeams [one] [other]&#10;&#10;%s is the number of teams that can be viewed">
-    <item quantity="zero">%s عرض للفرق</item>
+    <item quantity="zero">عرض الفرق (%s)</item>
     <item quantity="one">عرض الفريق</item>
-    <item quantity="two">عرض %s فرق</item>
-    <item quantity="few">عرض %s الفرق</item>
-    <item quantity="many">عرض %s فرق</item>
-    <item quantity="other">عرض %s فرق</item>
+    <item quantity="two">عرض الفريقين</item>
+    <item quantity="few">عرض الفرق الـ%s كلها</item>
+    <item quantity="many">عرض الفرق كلها (%s فريقًا)</item>
+    <item quantity="other">عرض الفرق كلها (%s فريق)</item>
   </plurals>
   <string name="newTeamBattle">معركة فريق جديدة</string>
   <string name="customStartDate">تاريخ بدأ مخصص</string>
@@ -88,4 +89,8 @@
   <string name="onlyTitledHelp">يتطلب لقب رسمي للمشاركة</string>
   <string name="tournamentPairingsAreNowClosed">انتهت منافسات البطولة.</string>
   <string name="berserkRate">معدل المخاطرة</string>
+  <string name="rankAverageHelp">يبيّن متوسط ترتيبك المركز الذي تنهي فيه البطولات عادةً نسبةً إلى إجمالي عدد المشاركين في كل بطولة.
+يقيس هذا المؤشر ترتيبك في البطولات، وهو مستقل عن تقييمك العام.
+
+فمثلًا، إذا كان متوسط ترتيبك 3٪، فهذا يعني أنك تنهي البطولات عادةً ضمن أفضل 3٪ من اللاعبين، كأن تحلّ في المركز الثلاثين من بين 1000 لاعب.</string>
 </resources>

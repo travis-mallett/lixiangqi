@@ -1,2 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="chessVideos">Amavidiyo e-xiangqi</string>
+  <string name="allVideosAreFree">Wonke amavidiyo amahhala kubo bonke abantu.</string>
+  <string name="selectTagsToFilter">Khetha omaka ukuze uhlunge amavidiyo.</string>
+  <string name="weHaveCarefullySelectedX">Kuze kube manje sesikhethe ngokucophelela amavidiyo angu-%s!</string>
+  <string name="freeChessVideos">Amavidiyo amahhala e-xiangqi</string>
+  <string name="xFreeCarefullyCurated">Amavidiyo amahhala e-xiangqi angu-%s akhethwe ngokucophelela</string>
+  <string name="xCuratedChessVideos">Amavidiyo e-xiangqi angu-%s akhethiwe</string>
+  <string name="xWithTagsY">%1$s anomaka abathi %2$s</string>
+  <string name="freeForAll">mahhala kubo bonke</string>
+  <plurals name="nbVideosFound">
+    <item quantity="one">Kutholwe ividiyo engu-%s</item>
+    <item quantity="other">Kutholwe amavidiyo angu-%s</item>
+  </plurals>
+  <string name="noVideosForTheseTags">Awekho amavidiyo analaba omaka:</string>
+  <string name="thatsAllWeGotForTheseTags">Yilokho kuphela esinakho ngalaba omaka:</string>
+  <string name="thatsAllWeGotForThisSearchX">Yilokho kuphela esinakho ngalolu sesho: “%s”</string>
+  <string name="viewMoreTags">Buka abanye omaka</string>
+  <string name="videoNotFound">Ividiyo ayitholakali!</string>
+  <string name="xByY">%1$s eyenziwe u-%2$s</string>
+  <string name="allNbVideoTags">Bonke omaka bamavidiyo abangu-%s</string>
+  <string name="seeAll">Bona konke</string>
+  <string name="curatedOrder">Ukulandelana okunconyiwe</string>
+  <string name="uploadNewest">Usuku lokulayishwa (olwakamuva kuqala)</string>
+  <string name="uploadOldest">Usuku lokulayishwa (oludala kuqala)</string>
+  <string name="mostViewed">Okubukwe kakhulu ku-LiXiangQi</string>
+  <string name="titleOrder">Isihloko</string>
+  <string name="libraryViewsHelp">Ekubalweni kokubukwa kubalwa izibukeli ezingene kuma-akhawunti azo ku-LiXiangQi.</string>
+  <string name="browseByLevel">Hlola amavidiyo ngokwezinga nangesihloko.</string>
+  <string name="manageTags">Phatha omaka</string>
+  <string name="tagDescription">Incazelo yomaka</string>
+  <string name="editTag">Hlela umaka</string>
+  <string name="tagOrderHelp">Hlela izigaba ekhasini lamavidiyo. Hudula imigqa ngezibambo zayo noma usebenzise izinkinobho zemicibisholo. Khetha umaka ukuze uhlele incazelo yawo nokulandelana kwamavidiyo.</string>
+  <string name="saveOrder">Londoloza ukulandelana</string>
+  <string name="backToVideos">Buyela kumavidiyo</string>
+  <string name="reorderVideos">Shintsha ukulandelana kwamavidiyo</string>
+  <string name="videoOrderHelp">Setha ukulandelana okunconyiwe ngaphansi kwalo maka. Hudula imigqa ngezibambo zayo noma usebenzise izinkinobho zemicibisholo.</string>
+  <string name="moveUp">Yisa phezulu</string>
+  <string name="moveDown">Yisa phansi</string>
+  <string name="uploadDateHelp">Amavidiyo angaziwa usuku alayishwe ngalo avela ekugcineni.</string>
+</resources>

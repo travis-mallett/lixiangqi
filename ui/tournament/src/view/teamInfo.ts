@@ -30,11 +30,11 @@ export default function (ctrl: TournamentController): VNode | undefined {
       h('h2', h('a', { attrs: { href: `/team/${data.id}` } }, teamTag)),
       h('table', [
         numberRow(i18n.site.players, data.nbPlayers),
-        data.rank ? numberRow('Average Xiangqi rank', data.rank, 'raw') : null,
+        data.rank ? numberRow(i18n.site.averageXiangqiRank, data.rank, 'raw') : null,
         numberRow(i18n.arena.averageScore, data.score, 'raw'),
       ]),
       data.joined
-        ? 'You are part of this team'
+        ? i18n.site.youArePartOfTeam
         : h(
             'form',
             {

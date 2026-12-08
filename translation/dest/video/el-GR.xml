@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Σκακιστικά βίντεο</string>
+  <string name="chessVideos">Βίντεο σιανγκτσί</string>
   <string name="allVideosAreFree">Όλα τα βίντεο είναι διαθέσιμα δωρεάν για όλους.</string>
   <string name="selectTagsToFilter">Μπορείτε να αναζητήσετε βίντεο επιλέγοντας ετικέτες από την αριστερή στήλη.</string>
   <string name="weHaveCarefullySelectedX">Έχουμε επιλέξει προσεκτικά %s βίντεο μέχρι στιγμής!</string>
-  <string name="freeChessVideos">Δωρεάν σκακιστικά βίντεο</string>
-  <string name="xFreeCarefullyCurated">%s δωρεάν, προσεκτικά επιλεγμένα σκακιστικά βίντεο</string>
-  <string name="xCuratedChessVideos">%s προσεκτικά επιλεγμένα σκακιστικά βίντεο</string>
+  <string name="freeChessVideos">Δωρεάν βίντεο σιανγκτσί</string>
+  <string name="xFreeCarefullyCurated">%s δωρεάν, προσεκτικά επιλεγμένα βίντεο σιανγκτσί</string>
+  <string name="xCuratedChessVideos">%s προσεκτικά επιλεγμένα βίντεο σιανγκτσί</string>
   <string name="xWithTagsY">%1$s με ετικέτες %2$s</string>
   <string name="freeForAll">δωρεάν για όλους</string>
   <plurals name="nbVideosFound">
@@ -20,4 +20,23 @@
   <string name="videoNotFound">Δεν ήταν δυνατή η εύρεση του βίντεο!</string>
   <string name="xByY">%1$s από τον/την %2$s</string>
   <string name="allNbVideoTags">Όλες οι ετικέτες βίντεο (%s συνολικά)</string>
+  <string name="seeAll">Δείτε όλα</string>
+  <string name="curatedOrder">Προτεινόμενη σειρά</string>
+  <string name="uploadNewest">Ημερομηνία μεταφόρτωσης (νεότερα πρώτα)</string>
+  <string name="uploadOldest">Ημερομηνία μεταφόρτωσης (παλαιότερα πρώτα)</string>
+  <string name="mostViewed">Με τις περισσότερες προβολές στο LiXiangQi</string>
+  <string name="titleOrder">Τίτλος</string>
+  <string name="libraryViewsHelp">Στις προβολές υπολογίζονται οι συνδεδεμένοι θεατές στο LiXiangQi.</string>
+  <string name="browseByLevel">Εξερευνήστε βίντεο ανά επίπεδο και θέμα.</string>
+  <string name="manageTags">Διαχείριση ετικετών</string>
+  <string name="tagDescription">Περιγραφή ετικέτας</string>
+  <string name="editTag">Επεξεργασία ετικέτας</string>
+  <string name="tagOrderHelp">Τακτοποιήστε τις ενότητες στη σελίδα βίντεο. Σύρετε τις γραμμές από τις λαβές τους ή χρησιμοποιήστε τα κουμπιά με τα βέλη. Επιλέξτε ετικέτα για να αλλάξετε την περιγραφή και τη σειρά των βίντεο.</string>
+  <string name="saveOrder">Αποθήκευση σειράς</string>
+  <string name="backToVideos">Επιστροφή στα βίντεο</string>
+  <string name="reorderVideos">Αλλαγή σειράς βίντεο</string>
+  <string name="videoOrderHelp">Ορίστε την προτεινόμενη σειρά για αυτή την ετικέτα. Σύρετε τις γραμμές από τις λαβές τους ή χρησιμοποιήστε τα κουμπιά με τα βέλη.</string>
+  <string name="moveUp">Μετακίνηση πάνω</string>
+  <string name="moveDown">Μετακίνηση κάτω</string>
+  <string name="uploadDateHelp">Τα βίντεο με άγνωστη ημερομηνία μεταφόρτωσης εμφανίζονται τελευταία.</string>
 </resources>

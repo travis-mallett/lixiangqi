@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="contact">Contattaci</string>
   <string name="contactLichess">Contatta Lichess</string>
@@ -74,4 +74,13 @@
   <string name="noneOfTheAbove">Nessuno dei precedenti</string>
   <string name="sendEmailAt">Inviaci una email a %s.</string>
   <string name="explainYourRequest">Spiega la tua richiesta in modo chiaro e approfondito. Indica il tuo nome utente di Lichess e tutte le informazioni che potrebbero aiutare.</string>
+  <string name="monetiseNotInterested">Non ci interessa monetizzare LiXiangQi in alcun modo.</string>
+  <string name="monetiseNoAdsTrackingOrTraffic">Non mostreremo mai pubblicità, non tracceremo i giocatori e non compreremo né venderemo traffico o utenti.</string>
+  <string name="monetiseNoMarketingEmail">Non inviarci email relative a marketing, tracciamento o pubblicità.</string>
+  <string name="monetiseEncourageEveryoneTo">Invitiamo tutti a %s.</string>
+  <string name="monetiseBlockAllAdsAndTrackers">bloccare tutte le pubblicità e i tracker</string>
+  <string name="broadcastTournamentOnLichess">Trasmettere un torneo su LiXiangQi</string>
+  <string name="ifYouWantToBroadcastClause1">Se vuoi trasmettere ufficialmente un torneo su LiXiangQi o hai domande sulle nostre trasmissioni:</string>
+  <string name="ifYouWantToBroadcastClause2">Contatta il team Trasmissioni all’indirizzo %1$s oppure su %2$s.</string>
+  <string name="ourDiscordServer">il nostro server Discord</string>
 </resources>

@@ -36,9 +36,6 @@ Por exemplo, a duración estimada dunha partida de 5+3 é de (5 * 60) + (40 * 3)
   <string name="durationFormula">(tempo inicial do reloxo, en segundos) + 40 * (incremento)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Que variantes podo xogar en Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess admite xadrez estándar e %1$s.</string>
-  <string name="eightVariants">outras 8 variantes</string>
   <string name="whatIsACPL">Que é a perda media de centipeóns (PMC)? (average centipawn loss, ACPL, en inglés)</string>
   <string name="acplExplanation">O centipeón é a unidade de medida empregada no xadrez como representación da vantaxe. Un centipeón é igual a unha centésima parte dun peón. Polo tanto, 100 centipeóns = 1 peón. Estes valores non desempeñan ningún papel formal no xogo, pero son útiles para os xogadores e esenciais no xadrez por ordenador para avaliar as posicións.
 

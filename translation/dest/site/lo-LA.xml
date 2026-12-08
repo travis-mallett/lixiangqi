@@ -349,7 +349,6 @@
   <string name="viewTournament">ເບິ່ງການແຂ່ງຂັນ</string>
   <string name="backToTournament">ກັບຄືນສູ່ການແຂ່ງຂັນ</string>
   <string name="noDrawBeforeSwissLimit">ທ່ານບໍ່ສາມາດສະເໝີກັນໄດ້ກ່ອນທີ່ຈະເດີນຄົບ 30 ຕາ ໃນການແຂ່ງຂັນລະບົບ Swiss.</string>
-  <string name="thematic">ຕາມຫົວຂໍ້</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">≥ %s ເກມທີ່ມີການຈັດອັນດັບ</item>
   </plurals>

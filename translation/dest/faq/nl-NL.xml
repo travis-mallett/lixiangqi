@@ -37,9 +37,6 @@ Bijvoorbeeld, de geschatte duur van een 5+3 partij is 5 × 60 + 40 × 3 = 420 se
   <string name="durationFormula">(initiële kloktijd) + 40 × (extra tijd per zet)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Welke varianten kan ik spelen op Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess ondersteunt standaard schaak en %1$s.</string>
-  <string name="eightVariants">acht schaakvarianten</string>
   <string name="whatIsACPL">Wat is het gemiddelde centipionverlies (ACPL)?</string>
   <string name="acplExplanation">De centipion is de maateenheid die in schaken wordt gebruikt als een voordeel. Eén centipion is gelijk aan 1/100 van een pion. Dus 100 centipionnen = 1 pion. Deze waarden spelen formeel geen rol in het spel, maar zijn nuttig voor spelers en essentieel voor computerschaak om posities te beoordelen.
 
@@ -175,4 +172,17 @@ Wij laten het rode icoon zien om je te waarschuwen wanneer dit gebeurt. Vaak kun
 Hoewel Lichess geen spelers in de ban doet of blokkeert behalve voor het schenden van de gebruiksvoorwaarden, raden we het gebruik af van externe middelen om excessief speelgedrag te beperken. Enkele eenvoudige suggesties voor website-blockers zijn %1$s, %2$s en %3$s. Als je de site wilt blijven gebruiken, maar niet in de verleiding wilt komen van snelle speeltempo\'s, zou %4$s interessant kunnen zijn, hier is er een met %5$s.
 
 Sommige spelers kunnen het gevoel hebben dat hun speelgedrag verandert in een verslaving. In feite classificeert de WHO gokstoornis als een %6$s, waarbij essentiële functies 1) verminderde controle over gaming, 2) het vergroten van de prioriteit aan gokken en 3) het escaleren van gokken, ondanks de negatieve gevolgen. Als je denkt dat je schaakgedrag dit patroon volgt, raden we je aan hierover te praten met een vriend of familielid en/of met een professional.</string>
+  <string name="willJanggiBeIncluded">Wordt janggi ooit toegevoegd?</string>
+  <string name="janggiNotPlanned">Niet op korte termijn. LiXiangQi richt zich op xiangqi en Chinese varianten. Janggi heeft eigen regels, presentatie en Koreaanse identiteit; goede ondersteuning vraagt om doorlopend werk. Je kunt het spelen op %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Lees waarom in het blogbericht</string>
+  <string name="mostBrowsersPreventSoundAutoplay">De meeste browsers voorkomen dat geluid automatisch wordt afgespeeld op pagina’s die je voor het eerst bezoekt, om je te beschermen.
+
+Het dempsymbool verschijnt wanneer je browser verhindert dat LiXiangQi geluid afspeelt. Deze beperking verdwijnt meestal zodra je ergens op klikt.
+Op sommige mobiele browsers telt het slepen van een stuk met je vinger niet als klikken. Tik dan aan het begin van elke partij op het bord om geluid toe te staan.
+
+Het rode dempsymbool waarschuwt je hiervoor. In de meeste browsers kun je LiXiangQi toestemming geven om geluid af te spelen. Hieronder lees je hoe je dit instelt in recente versies van enkele populaire browsers:</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Ga naar lixiangqi.com
+2. Klik op het site-informatiesymbool in de adresbalk
+3. Klik op Site-instellingen
+4. Sta geluid toe</string>
 </resources>

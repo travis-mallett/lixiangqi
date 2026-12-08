@@ -43,8 +43,9 @@ export const statsView = (ctrl: RelayStats) =>
       ? [
           ctrl.data.unique
             ? h('div.relay-tour__stats__unique.box', [
-                'Round unique viewers: ',
-                h('strong', numberFormat(ctrl.data.unique)),
+                ...i18n.broadcast.broadcastRoundViewerCount.asArray(
+                  h('strong', numberFormat(ctrl.data.unique)),
+                ),
               ])
             : null,
           h('div', [h('canvas')]),

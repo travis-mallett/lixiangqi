@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="keyboardInputCommands">Imiyalo yekhibhodi</string>
+  <string name="performAMove">Yenza umnyakazo</string>
+  <string name="movePieceFromE2ToE4">Susa uhlamvu ku-e2 uluyise ku-e4</string>
+  <string name="moveKnightToC3">Yisa ihhashi ku-c3</string>
+  <string name="kingsideCastle">Nyakazisa inkosi nombhoshongo ndawonye ngasohlangothini lwenkosi</string>
+  <string name="queensideCastle">Nyakazisa inkosi nombhoshongo ndawonye ngasohlangothini lwendlovukazi</string>
+  <string name="promoteC8ToQueen">Khuphula isosha eliku-c8 libe indlovukazi</string>
+  <string name="dropARookAtB4">Beka umbhoshongo ku-b4 (ku-Crazyhouse kuphela)</string>
+  <string name="offerOrAcceptDraw">Phakamisa noma wamukele ukulingana</string>
+  <string name="readOutClocks">Funda izikhathi zamawashi ngokuzwakalayo</string>
+  <string name="readOutOpponentName">Funda igama losuke udlala naye ngokuzwakalayo</string>
+  <string name="otherCommands">Eminye imiyalo</string>
+  <string name="tips">Amacebiso</string>
+  <string name="ifTheAboveMoveNotationIsUnfamiliar">Uma ungayazi indlela yokubhala iminyakazo engenhla, funda kabanzi lapha:</string>
+  <string name="includingAXToIndicateACapture">Ungafaka u-“x” ukuze ubonise ukuthi kudliwe uhlamvu, kodwa akuphoqelekile</string>
+  <string name="bothTheLetterOAndTheDigitZero">Uma ufaka iminyakazo sebenzisa izimpawu zayo njengoba zibonisiwe</string>
+  <string name="ifItIsLegalToCastleBothWays">Uma inkosi nombhoshongo benganyakaziswa ndawonye nhlangothi zombili, cindezela u-Enter ukuze ukhethe uhlangothi lwenkosi</string>
+  <string name="capitalizationOnlyMattersInAmbiguousSituations">Ukuhlukanisa phakathi kosonhlamvukazi nezinhlamvu ezincane kubalulekile kuphela uma kungacaci ukuthi kushiwo umbhishobhi noma isosha elikukholomu u-b</string>
+  <string name="toPremoveSimplyTypeTheDesiredPremove">Ukuze uhlele umnyakazo kusengaphambili, wubhale ungakafiki isikhathi sakho sokudlala</string>
+</resources>

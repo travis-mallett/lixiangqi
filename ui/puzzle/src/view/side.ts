@@ -155,9 +155,12 @@ export function replay(ctrl: PuzzleCtrl): MaybeVNode {
   const { replay, angle } = ctrl.data;
   if (!replay) return;
   const i = replay.i + (ctrl.mode === 'play' ? 0 : 1);
-  const text = i18n.puzzleTheme[angle.key] || angle.name;
+  const text = String(i18n.puzzleTheme[angle.key] || angle.name);
   return hl('div.puzzle__side__replay', [
-    hl('a', { attrs: { href: `/training/dashboard/${replay.days}` } }, ['« ', `Replaying ${text} puzzles`]),
+    hl('a', { attrs: { href: `/training/dashboard/${replay.days}` } }, [
+      '« ',
+      i18n.site.puzzleReplayingTheme(text),
+    ]),
     hl('div.puzzle__side__replay__bar', {
       attrs: {
         style: `---p:${replay.of ? Math.round((100 * i) / replay.of) : 1}%`,

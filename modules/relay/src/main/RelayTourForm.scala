@@ -36,7 +36,7 @@ final class RelayTourForm(langList: lila.core.i18n.LangList, groupForm: RelayGro
   private val pinnedStreamMapping = mapping(
     "name" -> cleanNonEmptyText(maxLength = 100),
     "url" -> url.field
-      .verifying("Invalid stream URL", url => RelayPinnedStream("", url, None).upstream.isDefined),
+      .verifying("validation:invalidStreamUrl", url => RelayPinnedStream("", url, None).upstream.isDefined),
     "text" -> optional(cleanText(maxLength = 100))
   )(RelayPinnedStream.apply)(unapply)
 
@@ -48,7 +48,7 @@ final class RelayTourForm(langList: lila.core.i18n.LangList, groupForm: RelayGro
 
   private val tiebreaksMapping: Mapping[List[Tiebreak]] = list(optional(typeIn(Tiebreak.preset.toSet)))
     .transform[List[Tiebreak]](_.flatten, _.map(some))
-    .verifying("Too many tiebreaks", _.sizeIs <= 5)
+    .verifying("validation:tooManyTiebreaks", _.sizeIs <= 5)
 
   val form = Form(
     mapping(
@@ -64,7 +64,7 @@ final class RelayTourForm(langList: lila.core.i18n.LangList, groupForm: RelayGro
       "players" -> optional(
         of(using formatter.stringFormatter[RelayPlayersTextarea](_.sortedText, RelayPlayersTextarea(_)))
           .verifying(
-            "Invalid native player override: check namespaced IDs, Xiangqi titles, ratings, duplicate names and the 1000-line limit",
+            "validation:invalidNativePlayerOverride",
             _.validation.isRight
           )
       ),
@@ -79,11 +79,11 @@ final class RelayTourForm(langList: lila.core.i18n.LangList, groupForm: RelayGro
       "orphanWarn" -> boolean
     )(Data.apply)(unapply)
       .verifying(
-        "Tiebreaks submitted without automatic scoring enabled",
+        "validation:tiebreaksSubmittedWithoutAutomaticScoringEnabled",
         tour => tour.tiebreaks.forall(_ => tour.showScores)
       )
       .verifying(
-        "Team scores can only be shown if team table is enabled",
+        "validation:teamScoresCanOnlyBeShownIfTeamTableIsEnabled",
         tour => !tour.showTeamScores || tour.teamTable
       )
   ).fill(Data.empty)

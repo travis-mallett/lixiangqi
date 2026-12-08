@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="lichessCoaches">Allenatori di lichess</string>
   <string name="lichessCoach">Allenatore di lichess</string>
@@ -27,4 +27,5 @@
   <string name="allCountries">Tutti i Paesi</string>
   <string name="lastLogin">Ultimo accesso</string>
   <string name="lichessRating">Punteggio Lichess</string>
+  <string name="noCoachesFound">Nessun allenatore trovato.</string>
 </resources>

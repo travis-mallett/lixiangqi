@@ -352,7 +352,6 @@
   <string name="viewTournament">Погледнете го турнирот</string>
   <string name="backToTournament">Врати се на турнир</string>
   <string name="noDrawBeforeSwissLimit">Во турнир со швајцарски систем не можете да ремизирате пред 30-тиот потег.</string>
-  <string name="thematic">Тематски</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s рангирана партија</item>
     <item quantity="other">≥ %s рангирани партии</item>

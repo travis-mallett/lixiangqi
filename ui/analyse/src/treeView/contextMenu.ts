@@ -10,6 +10,10 @@ import { patch, nodeFullName } from '@/view/util';
 
 let dismissMenu: (() => void) | undefined;
 
+export function closeContextMenu(): void {
+  dismissMenu?.();
+}
+
 export function renderContextMenu(e: MouseEvent, ctrl: AnalyseCtrl, path: TreePath): void {
   let pos = getPosition(e);
   if (pos === null) {
@@ -26,6 +30,8 @@ export function renderContextMenu(e: MouseEvent, ctrl: AnalyseCtrl, path: TreePa
   const close = () => {
     document.removeEventListener('click', onClick);
     ctrl.contextMenuPath = undefined;
+    ctrl.pendingCopyPath(null);
+    ctrl.pendingDeletionPath(null);
     menu.remove();
     dismissMenu = undefined;
     ctrl.redraw();
@@ -75,18 +81,12 @@ function getPosition(e: MouseEvent | TouchEvent): Coords | null {
 }
 
 function positionMenu(menu: HTMLElement, coords: Coords): void {
-  const menuWidth = menu.offsetWidth + 4,
-    menuHeight = menu.offsetHeight + 4,
-    windowWidth = window.innerWidth,
-    windowHeight = window.innerHeight;
-
+  const left = window.scrollX + 4,
+    top = window.scrollY + 4;
   menu.style.left =
-    windowWidth - coords.x < menuWidth ? windowWidth - menuWidth + 'px' : (menu.style.left = coords.x + 'px');
-
+    Math.max(left, Math.min(coords.x, window.scrollX + window.innerWidth - menu.offsetWidth - 4)) + 'px';
   menu.style.top =
-    windowHeight - coords.y < menuHeight
-      ? windowHeight - menuHeight + 'px'
-      : (menu.style.top = coords.y + 'px');
+    Math.max(top, Math.min(coords.y, window.scrollY + window.innerHeight - menu.offsetHeight - 4)) + 'px';
 }
 
 function action(
@@ -125,7 +125,7 @@ function view(ctrl: AnalyseCtrl, path: TreePath, coords: Coords): VNode {
   const node = tree.nodeAtPath(path),
     onMainline = tree.pathIsMainline(path) && !tree.pathIsForcedVariation(path),
     extendedPath = tree.extendPath(path, onMainline);
-  let canPromote = !onMainline;
+  let canPromote = !onMainline && !ctrl.notebook;
   for (let iter = tree.lastMainlineNode(path).children[1]; canPromote && iter; iter = iter.children[0]) {
     if (iter === node) canPromote = false;
   }
@@ -143,18 +143,36 @@ function view(ctrl: AnalyseCtrl, path: TreePath, coords: Coords): VNode {
     },
     [
       hl('p.title', nodeFullName(node)),
+      ctrl.notebook?.conditional(path) &&
+        action(licon.X, i18n.site.removeConditionalLine, () => {
+          void ctrl.notebook!.removeLine(path);
+        }),
+      ctrl.notebook &&
+        ctrl.notebook.candidate(path).length > 0 &&
+        action(
+          licon.Checkmark,
+          i18n.site.makeConditionalLine,
+          () => {
+            void ctrl.notebook!.commitLine(path);
+          },
+          () => ctrl.pendingCopyPath(path),
+          () => ctrl.pendingCopyPath(null),
+        ),
       canPromote && action(licon.UpTriangle, i18n.site.promoteVariation, () => ctrl.promote(path, false)),
-      !onMainline && action(licon.Checkmark, i18n.site.makeMainLine, () => ctrl.promote(path, true)),
+      !ctrl.notebook &&
+        !onMainline &&
+        action(licon.Checkmark, i18n.site.makeMainLine, () => ctrl.promote(path, true)),
       path && renderAnnotationContextMenu(ctrl, path, node),
 
       path &&
+        !ctrl.notebook?.protected(path) &&
         onMainline &&
         action(licon.InternalArrow, i18n.site.forceVariation, () => ctrl.forceVariation(path, true)),
 
       idbTree.someCollapsedOf(false) &&
-        action(licon.MinusButton, 'Collapse all', () => idbTree.setCollapsedFrom('', true)),
+        action(licon.MinusButton, i18n.site.analysisCollapseAll, () => idbTree.setCollapsedFrom('', true)),
       idbTree.someCollapsedOf(true) &&
-        action(licon.PlusButton, 'Expand all', () => idbTree.setCollapsedFrom('', false)),
+        action(licon.PlusButton, i18n.site.analysisExpandAll, () => idbTree.setCollapsedFrom('', false)),
 
       action(
         licon.Clipboard,
@@ -165,6 +183,7 @@ function view(ctrl: AnalyseCtrl, path: TreePath, coords: Coords): VNode {
       ),
 
       path &&
+        !ctrl.notebook?.protected(path) &&
         action(
           licon.Trash,
           i18n.site.deleteFromHere,

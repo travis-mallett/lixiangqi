@@ -83,7 +83,7 @@ const gamesList = (study: StudyCtrl, relay: RelayCtrl, pinned: boolean, cloudEva
                           ? hl(coloredResult.tag, [coloredResult.points])
                           : showResults && hl('span', clocks[i]),
                       ]
-                    : [hl('span.mini-game__user', hl('span.name', 'Unknown player'))],
+                    : [hl('span.mini-game__user', hl('span.name', i18n.broadcast.broadcastUnknownPlayer))],
                 );
               }),
             ),

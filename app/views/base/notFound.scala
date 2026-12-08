@@ -2,32 +2,29 @@ package views.base
 
 import lila.app.UiEnv.{ *, given }
 
-def notFound(msg: Option[String]) =
-  Page(msg | "Page not found").css("bits.not-found"):
+def notFound(msg: Option[String])(using Context) =
+  Page(msg | trans.web.basePageNotFoundTitle.txt()).css("bits.not-found"):
     main(cls := "not-found page-small box box-pad")(
       header(
         h1("404"),
         div(
-          strong("Page not found!"),
+          strong(trans.web.basePageNotFound.txt()),
           msg.map(em(_)),
-          p(
-            "Return to ",
-            a(href := routes.Lobby.home)("the homepage"),
-            "."
-          )
+          p(trans.web.baseReturnToHomepage(a(href := routes.Lobby.home)(trans.web.baseTheHomepage.txt())))
         )
       )
     )
 
 def notFoundEmbed(msg: Option[String])(using EmbedContext) =
-  views.base.embed.site(title = msg | "Page not found", cssKeys = List("bits.embed-not-found"))(
-    main(cls := "not-found page-small box box-pad")(
-      header(
-        h1("404"),
-        div(
-          strong("Page not found!"),
-          msg.map(em(_))
+  views.base.embed
+    .site(title = msg | trans.web.basePageNotFoundTitle.txt(), cssKeys = List("bits.embed-not-found"))(
+      main(cls := "not-found page-small box box-pad")(
+        header(
+          h1("404"),
+          div(
+            strong(trans.web.basePageNotFound.txt()),
+            msg.map(em(_))
+          )
         )
       )
     )
-  )

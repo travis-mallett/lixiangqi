@@ -120,7 +120,7 @@ export class ChatCtrl {
     if (!text) return false;
     if (text === 'You too!' && !this.data.lines.some(l => l.u !== this.data.userId)) return false;
     if (text.length > 140) {
-      alert('Max length: 140 chars. ' + text.length + ' chars used.');
+      alert(i18n.site.chatMessageTooLong(140, text.length));
       return false;
     }
     if (this.opts.post) return this.opts.post(text);

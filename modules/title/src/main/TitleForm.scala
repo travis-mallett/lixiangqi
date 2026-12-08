@@ -8,7 +8,7 @@ import lila.common.Form.{ cleanNonEmptyText, directoryPlayerId, playerTitle, str
 object TitleForm:
 
   private val professionalTitle =
-    playerTitle.field.verifying("Invalid Xiangqi title", availableTitles.contains)
+    playerTitle.field.verifying("validation:invalidXiangqiTitle", availableTitles.contains)
 
   val create = Form:
     mapping(
@@ -22,11 +22,11 @@ object TitleForm:
       "playerId" -> optional(directoryPlayerId.field)
     )(TitleRequest.FormData.apply)(unapply)
       .verifying(
-        "Missing Xiangqi player ID or federation URL.",
+        "validation:missingXiangqiPlayerIdOrFederationUrl",
         d => d.playerId.isDefined || d.federationUrl.isDefined
       )
       .verifying(
-        "The coach profile requires a public title.",
+        "validation:theCoachProfileRequiresAPublicTitle",
         d => !d.coach || d.public
       )
 
@@ -38,7 +38,7 @@ object TitleForm:
       "action" -> stringIn(Set("approve", "reject", "feedback")),
       "award" -> optional(professionalTitle)
     )(ProcessData.apply)(unapply)
-      .verifying("Select the verified title", d => d.action != "approve" || d.award.isDefined)
+      .verifying("validation:selectTheVerifiedTitle", d => d.action != "approve" || d.award.isDefined)
 
   case class ProcessData(text: Option[String], action: String, award: Option[lila.core.AccountTitle]):
     def status =

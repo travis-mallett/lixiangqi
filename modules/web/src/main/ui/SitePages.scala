@@ -22,7 +22,7 @@ final class SitePages(helpers: Helpers):
     def activeCls(c: String) = cls := active.activeO(c)
     lila.ui.bits.pageMenuSubnav(
       a(activeCls("about"), href := "/about")(trans.site.aboutX("lixiangqi")),
-      a(activeCls("news"), href := routes.Feed.index(1))("Lixiangqi updates"),
+      a(activeCls("news"), href := routes.Feed.index(1))(trans.web.sitePagesLixiangqiUpdates.txt()),
       a(activeCls("faq"), href := routes.Main.faq)(trans.faq.faqAbbreviation()),
       a(activeCls("contact"), href := routes.Main.contact)(trans.contact.contact()),
       a(activeCls("tos"), href := routes.Cms.tos)(trans.site.termsOfService()),
@@ -34,7 +34,9 @@ final class SitePages(helpers: Helpers):
       sep,
       a(activeCls("source"), href := routes.Cms.source)(trans.site.sourceCode()),
       a(activeCls("help"), href := routes.Cms.help)(trans.site.contribute()),
-      a(activeCls("changelog"), href := routes.Cms.menuPage(CmsPageKey("changelog")))("Changelog"),
+      a(activeCls("changelog"), href := routes.Cms.menuPage(CmsPageKey("changelog")))(
+        trans.web.sitePagesChangelog.txt()
+      ),
       a(activeCls("thanks"), href := "/thanks")(trans.site.thankYou()),
       sep,
       a(activeCls("webmasters"), href := routes.Main.webmasters)(trans.site.webmasters()),
@@ -47,7 +49,7 @@ final class SitePages(helpers: Helpers):
 
   def webmasters(pieceNames: List[String])(using Context) =
     def parameters(extra: Modifier*) = frag(
-      p("Parameters:"),
+      p(trans.web.sitePagesParameters.txt()),
       ul(
         li(strong("boardTheme"), ": xiangqi"),
         li(strong("pieceSet"), ": ", pieceNames.mkString(", ")),
@@ -56,7 +58,7 @@ final class SitePages(helpers: Helpers):
       )
     )
     SitePage(
-      title = "Webmasters",
+      title = trans.site.webmasters.txt(),
       active = "webmasters",
       contentCls = "page force-ltr"
     ).css("bits.page")
@@ -76,13 +78,13 @@ final class SitePages(helpers: Helpers):
               """style="width: 400px; max-width: 100%; height: 520px; border: 0;""""
             frag(
               a(href := "#embed-tv")(
-                h1(cls := "box__top", id := "embed-tv")("Embed Lixiangqi TV in your site")
+                h1(cls := "box__top", id := "embed-tv")(trans.web.sitePagesEmbedLixiangqiTVInYourSite.txt())
               ),
               div(cls := "body")(
                 div(cls := "center")(
                   raw(s"""<iframe src="/tv/frame?boardTheme=xiangqi&uiTheme=dark" $args></iframe>""")
                 ),
-                p("Add the following HTML to your site:"),
+                p(trans.web.sitePagesAddTheFollowingHTMLToYourSite.txt()),
                 copyMeInput(
                   s"""<iframe src="$netBaseUrl/tv/frame?boardTheme=xiangqi&uiTheme=dark" $args></iframe>"""
                 ),
@@ -104,18 +106,20 @@ final class SitePages(helpers: Helpers):
               """style="width: 400px; max-width: 100%; height: 520px; border: 0;""""
             frag(
               a(href := "#embed-puzzle")(
-                h1(cls := "box__top", id := "embed-puzzle")("Embed the daily puzzle in your site")
+                h1(cls := "box__top", id := "embed-puzzle")(
+                  trans.web.sitePagesEmbedTheDailyPuzzleInYourSite.txt()
+                )
               ),
               div(cls := "body")(
                 div(cls := "center")(
                   raw(s"""<iframe src="/training/frame?boardTheme=xiangqi&uiTheme=dark" $args></iframe>""")
                 ),
-                p("Add the following HTML to your site:"),
+                p(trans.web.sitePagesAddTheFollowingHTMLToYourSite.txt()),
                 copyMeInput(
                   s"""<iframe src="$netBaseUrl/training/frame?boardTheme=xiangqi&uiTheme=dark" $args></iframe>"""
                 ),
                 parameters(),
-                p("The text is automatically translated to your visitor's language.")
+                p(trans.web.sitePagesTheTextIsAutomaticallyTranslatedToYour.txt())
               )
             )
           },
@@ -123,16 +127,18 @@ final class SitePages(helpers: Helpers):
           st.section(cls := "box box-pad developers") {
             frag(
               a(href := "#embed-study")(
-                h1(cls := "box__top", id := "embed-study")("Embed a Xiangqi analysis in your site")
+                h1(cls := "box__top", id := "embed-study")(
+                  trans.web.sitePagesEmbedAXiangqiAnalysisInYourSite.txt()
+                )
               ),
               div(cls := "body")(
                 p(
                   "Create ",
-                  a(href := routes.Study.allDefault())("a study"),
+                  a(href := routes.Study.allDefault())(trans.web.sitePagesAStudy.txt()),
                   ", then click the share button to get the HTML code for the current chapter."
                 ),
                 parameters(),
-                p("The text is automatically translated to your visitor's language.")
+                p(trans.web.sitePagesTheTextIsAutomaticallyTranslatedToYour.txt())
               )
             )
           },
@@ -140,7 +146,9 @@ final class SitePages(helpers: Helpers):
           st.section(cls := "box box-pad developers") {
             frag(
               a(href := "#embed-game")(
-                h1(cls := "box__top", id := "embed-game")("Embed a Xiangqi game in your site")
+                h1(cls := "box__top", id := "embed-game")(
+                  trans.web.sitePagesEmbedAXiangqiGameInYourSite.txt()
+                )
               ),
               div(cls := "body")(
                 p(
@@ -151,7 +159,7 @@ final class SitePages(helpers: Helpers):
                   em(trans.site.embedInYourWebsite(), "\".")
                 ),
                 parameters(),
-                p("The text is automatically translated to your visitor's language.")
+                p(trans.web.sitePagesTheTextIsAutomaticallyTranslatedToYour.txt())
               )
             )
           },
@@ -159,14 +167,16 @@ final class SitePages(helpers: Helpers):
           st.section(cls := "box box-pad developers", id := "broadcast") {
             frag(
               a(href := "#embed-broadcast")(
-                h1(cls := "box__top", id := "embed-broadcast")("Embed a broadcast in your site")
+                h1(cls := "box__top", id := "embed-broadcast")(
+                  trans.web.sitePagesEmbedABroadcastInYourSite.txt()
+                )
               ),
               div(cls := "body")(
                 p(
-                  "On a broadcast page, select the embed iframe code, then optionally add query parameters to customize the appearance."
+                  trans.web.sitePagesOnABroadcastPageSelectTheEmbed.txt()
                 ),
                 parameters(),
-                p("The text is automatically translated to your visitor's language.")
+                p(trans.web.sitePagesTheTextIsAutomaticallyTranslatedToYour.txt())
               )
             )
           },
@@ -177,13 +187,13 @@ final class SitePages(helpers: Helpers):
               s"""<iframe src="$netBaseUrl/embed/xiangqi" $args></iframe>"""
             frag(
               a(href := "#embed-analysis")(
-                h1(cls := "box__top", id := "embed-analysis")("Embed an analysis board")
+                h1(cls := "box__top", id := "embed-analysis")(trans.web.sitePagesEmbedAnAnalysisBoard.txt())
               ),
               div(cls := "body")(
                 div(cls := "center")(raw(s"""<iframe src="/embed/xiangqi" $args></iframe>""")),
                 p(
                   "Embeds the ",
-                  a(href := routes.UserAnalysis.index)("Xiangqi analysis board"),
+                  a(href := routes.UserAnalysis.index)(trans.web.sitePagesXiangqiAnalysisBoard.txt()),
                   " as a standalone viewer."
                 ),
                 copyMeInput(iframe),
@@ -196,7 +206,7 @@ final class SitePages(helpers: Helpers):
                   copyMeInput:
                     s"""<iframe src="$netBaseUrl/embed/xiangqi?fen=rnbakab1r/9/1c4nc1/p1p1p1p1p/9/9/P1P1P1P1P/1C2C4/9/RNBAKABNR%20w%20-%20-%202%202" $args></iframe>"""
                 ),
-                p("The text is automatically translated to your visitor's language.")
+                p(trans.web.sitePagesTheTextIsAutomaticallyTranslatedToYour.txt())
               )
             )
           }
@@ -214,7 +224,7 @@ final class SitePages(helpers: Helpers):
             table(cls := "slist slist-pad", id := "version")(
               thead(
                 tr(
-                  th("Current versions"),
+                  th(trans.web.sitePagesCurrentVersions.txt()),
                   th(colspan := 2)("Last boot: ", momentFromNow(lila.common.Uptime.startedAt))
                 )
               ),
@@ -222,7 +232,7 @@ final class SitePages(helpers: Helpers):
                 version.map: v =>
                   tr(
                     td(
-                      span("Server"),
+                      span(trans.web.sitePagesServer.txt()),
                       timeTag(v.date),
                       span(a(href := s"https://github.com/travis-mallett/lixiangqi/commits/${v.commit}"):
                         pre(v.commit.take(7)))
@@ -234,7 +244,7 @@ final class SitePages(helpers: Helpers):
                   ),
                 tr(
                   td(
-                    "Assets",
+                    trans.web.sitePagesAssets.txt(),
                     timeTag(id := "asset-version-date"),
                     span(a(id := "asset-version-commit")(pre))
                   ),
@@ -249,7 +259,7 @@ final class SitePages(helpers: Helpers):
 
   def lag(using Context) =
     import trans.lag as trl
-    SitePage(title = "Is Lixiangqi lagging?", active = "lag")
+    SitePage(title = trans.web.sitePagesIsLixiangqiLagging.txt(), active = "lag")
       .css("bits.lag")
       .js(esmInit("chart.lag")):
         div(cls := "box box-pad lag")(
@@ -288,8 +298,8 @@ final class SitePages(helpers: Helpers):
           )
         )
 
-  def getFishnet =
-    Page("fishnet API key request")
+  def getFishnet(using Translate) =
+    Page(trans.web.sitePagesFishnetAPIKeyRequest.txt())
       .csp(_.withGoogleForm):
         main:
           iframe(
@@ -299,13 +309,13 @@ final class SitePages(helpers: Helpers):
             frame.credentialless
           )(spinner)
 
-  def errorPage =
-    Page("Internal server error"):
+  def errorPage(using Translate) =
+    Page(trans.web.sitePagesInternalServerError.txt()):
       main(cls := "page-small box box-pad")(
-        h1(cls := "box__top")("Something went wrong on this page"),
+        h1(cls := "box__top")(trans.web.sitePagesSomethingWentWrongOnThisPage.txt()),
         p(
-          "If the problem persists, please ",
-          a(href := s"${routes.Main.contact}#help-error-page")("report the bug"),
-          "."
+          trans.web.sitePagesReportIfProblemPersists(
+            a(href := s"${routes.Main.contact}#help-error-page")(trans.web.sitePagesReportTheBug.txt())
+          )
         )
       )

@@ -163,21 +163,6 @@ export interface EventDatabaseResult {
   error?: string;
 }
 
-export const sourceLabels: Record<CatalogSource, string> = {
-  m: 'Master Games',
-  am: 'Ancient Manuals',
-  n: 'Online Tournaments',
-  t: 'Top Games',
-  k: 'Top Blitz Games',
-  o: 'Other Games',
-  b: 'Under 24 Moves',
-  u: 'Player Uploads',
-  w: 'Unassigned Games',
-  gd: 'GDChess/01xq',
-  xqd: 'XQDao',
-  ec: 'Elephantchess.io',
-};
-
 export function isCatalogSource(value: string): value is CatalogSource {
   return catalogSources.includes(value as CatalogSource);
 }

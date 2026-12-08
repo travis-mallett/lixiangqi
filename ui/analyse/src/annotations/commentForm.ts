@@ -3,7 +3,7 @@ import { h, type VNode } from 'snabbdom';
 import { blurOnEscape, prop } from 'lib';
 import { throttleWithFlush } from 'lib/async';
 import { extractInlineTitles, formatMoveComment, hasCommentBody, parseMoveComment } from 'lib/notation';
-import type { TreeNode, TreePath } from 'lib/tree/types';
+import type { TreeComment, TreeNode, TreePath } from 'lib/tree/types';
 import { bind, dataIcon } from 'lib/view';
 
 import type AnalyseCtrl from '../ctrl';
@@ -129,7 +129,7 @@ export class CommentForm {
     parseMoveComment(this.rawTextFor(current.chapterId, current.path, current.node)).body;
 
   /** Inline title for the given position (if any). */
-  titleComment = (node: TreeNode) => {
+  titleComment = (node: TreeNode): TreeComment | undefined => {
     const titles = extractInlineTitles(node.comments);
     return (titles.find(({ comment }) => this.root.persistence.isMyComment(comment)) ?? titles[0])?.comment;
   };
@@ -192,7 +192,7 @@ export function view(root: AnalyseCtrl): VNode {
   const persistence = root.persistence;
   const ctrl = root.commentForm;
   const current = ctrl.current();
-  if (!current) return viewDisabled(root, 'Select a move to comment');
+  if (!current) return viewDisabled(root, i18n.site.analysisSelectMoveToComment);
 
   const setupTextarea = (vnode: VNode, old?: VNode) => {
     const el = vnode.elm as HTMLTextAreaElement;
@@ -313,7 +313,7 @@ export function viewRail(root: AnalyseCtrl): VNode {
   const header = h('div.study__comment-rail-header', [
     headerTitle,
     h('div.study__comment-rail-right', [
-      canWrite && (study || root.idbTree.canAutoSave)
+      !root.opts.inGame && canWrite && (study || root.idbTree.canAutoSave)
         ? h('span.study__comment-rail-status', i18n.study.autoSaves)
         : null,
       isLessonEdit && study
@@ -385,26 +385,33 @@ export function viewRail(root: AnalyseCtrl): VNode {
           destroy: ctrl.flush,
         },
       }),
-      h('div.study__comment-rail-actions', [
-        h(
-          'button.button.button-empty.study__clear-comment',
-          {
-            attrs: { type: 'button', disabled: !currentBody.trim() },
-            hook: bind(
-              'click',
-              () => {
-                ctrl.clearBody();
-                const ta = document.getElementById('comment-text') as HTMLTextAreaElement | null;
-                if (ta) ta.value = '';
+      !root.opts.inGame
+        ? h('div.study__comment-rail-actions', [
+            h(
+              'button.button.button-empty.study__clear-comment',
+              {
+                attrs: {
+                  type: 'button',
+                  disabled: !currentBody.trim(),
+                },
+                hook: bind(
+                  'click',
+                  () => {
+                    ctrl.clearBody();
+                    const ta = document.getElementById('comment-text') as HTMLTextAreaElement | null;
+                    if (ta) ta.value = '';
+                  },
+                  root.redraw,
+                ),
               },
-              root.redraw,
+              i18n.study.clearComment,
             ),
-          },
-          i18n.study.clearComment,
-        ),
-        lessonActionButton,
-        !lessonActionButton && lessonCtx?.hintNote ? h('span.study__lesson-cue', lessonCtx.hintNote) : null,
-      ]),
+            lessonActionButton,
+            !lessonActionButton && lessonCtx?.hintNote
+              ? h('span.study__lesson-cue', lessonCtx.hintNote)
+              : null,
+          ])
+        : null,
     ]);
   } else {
     const otherComments = currentComments(root, true);
@@ -417,7 +424,7 @@ export function viewRail(root: AnalyseCtrl): VNode {
 
   return h('section#panel-comments.study__comments-rail', [
     guideOpen ? gbEdit.renderLessonGuidePopover(root) : null,
-    header,
+    root.opts.inGame ? null : header,
     body,
   ]);
 }

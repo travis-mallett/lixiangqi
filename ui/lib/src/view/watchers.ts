@@ -17,9 +17,9 @@ export function watchers(element: HTMLElement, withUserList = true): void {
   if (element.dataset.watched) return;
   element.dataset.watched = '1';
   const $innerElement = $('<div class="chat__members__inner">').appendTo(element);
-  const $numberEl = $(
-    `<div class="chat__members__number" data-icon="${licon.User}" title="Spectators"></div>`,
-  ).appendTo($innerElement);
+  const $numberEl = $(`<div class="chat__members__number" data-icon="${licon.User}"></div>`)
+    .attr('title', i18n.site.spectators)
+    .appendTo($innerElement);
   const $listEl = $('<div>').appendTo($innerElement);
   const listEl = $listEl[0] as HTMLElement;
 

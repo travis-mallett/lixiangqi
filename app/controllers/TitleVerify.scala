@@ -110,7 +110,7 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
   def process(id: TitleRequestId) = SecureBody(_.TitleRequest) { ctx ?=> me ?=>
     Found(api.getForMe(id)): req =>
       bindForm(env.title.form.process)(
-        err => Redirect(routes.TitleVerify.show(req.id)).flashFailure(err.toString),
+        err => Redirect(routes.TitleVerify.show(req.id)).flashFailure(localizedFormDetails(err)),
         data =>
           for
             req <- api.process(req, data)

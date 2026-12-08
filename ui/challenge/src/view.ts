@@ -139,7 +139,7 @@ function timeControl(c: TimeControl): string {
 }
 
 const renderUser = (u: ChallengeUser | undefined): VNode =>
-  u ? userLink({ ...u, line: true, attrs: { 'data-pt-pos': 'w' } }) : h('span', 'Open challenge');
+  u ? userLink({ ...u, line: true, attrs: { 'data-pt-pos': 'w' } }) : h('span', i18n.site.openChallenge);
 
 const renderLag = (u?: ChallengeUser) =>
   u &&

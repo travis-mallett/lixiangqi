@@ -6,10 +6,6 @@
     <item quantity="one">به عنوان %2$s برای %1$s ماه از lichess.org حمایت کرد</item>
     <item quantity="other">به عنوان %2$s برای %1$s ماه از lichess.org حمایت کرد</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">%1$s وضعیت تمرین‌شده در %2$s</item>
-    <item quantity="other">%1$s وضعیت تمرین‌شده در %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s معمای آموزشی را حل کرد</item>
     <item quantity="other">%s مساله تاکتیکی را حل کرد</item>
@@ -71,7 +67,7 @@
     <item quantity="other">در %s مسابقه سوئیسی رقابت کرد</item>
   </plurals>
   <string name="rankedInSwissTournament">رتبه #%1$s را در %2$s به دست آورد</string>
-  <string name="signedUp">در lichess.org نام‌نوشت</string>
+  <string name="signedUp">در lixiangqi.com نام‌نوشت</string>
   <plurals name="joinedNbTeams">
     <item quantity="one">به %s تیم پیوست</item>
     <item quantity="other">به %s تیم پیوست</item>

@@ -93,7 +93,12 @@ final class ModTimelineUi(helpers: Helpers)(
       case Some(reportId) =>
         postForm(action := s"${routes.Report.inquiry(reportId.value)}?onlyOpen=1")(
           cls := "mod-timeline__report-form mod-timeline__report-form--open"
-        )(submitButton("Chat flag")(cls := "button button-thin", title := "Open"))
+        )(
+          submitButton(trans.web.apiChatFlag.txt())(
+            cls := "button button-thin",
+            title := trans.web.apiOpen.txt()
+          )
+        )
       case _ => "Chat flag",
     publicLineSource(r.line.from),
     div(cls := "mod-timeline__texts")(
@@ -154,7 +159,7 @@ final class ModTimelineUi(helpers: Helpers)(
           "mod-timeline__event__action--undo" -> Modlog.isUndo(e.action)
         )
       ):
-        if Modlog.isWarning(e) then strong("sends warning")
+        if Modlog.isWarning(e) then strong(trans.web.apiSendsWarning.txt())
         else e.showAction
       ,
       div(cls := "mod-timeline__text"):

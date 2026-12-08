@@ -1,2 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="lichessCoaches">Abaqeqeshi be-LiXiangQi</string>
+  <string name="lichessCoach">Umqeqeshi we-LiXiangQi</string>
+  <string name="areYouCoach">Ingabe ungumqeqeshi we-xiangqi ovelele one-%s?</string>
+  <string name="nmOrFideTitle">isiqu se-xiangqi esaziwayo</string>
+  <string name="confirmTitle">Qinisekisa isiqu sakho lapha bese sihlola isicelo sakho.</string>
+  <string name="sendApplication">Sithumelele i-imeyili ku-%s bese sihlola isicelo sakho.</string>
+  <string name="location">Indawo</string>
+  <string name="languages">Izilimi</string>
+  <string name="rating">Amaphuzu ezinga</string>
+  <string name="hourlyRate">Inani lokukhokha ngehora</string>
+  <string name="availability">Ukutholakala</string>
+  <string name="accepting">Wamukela abafundi</string>
+  <string name="notAccepting">Akabamukeli abafundi okwamanje</string>
+  <string name="xCoachesStudents">U-%s uqeqesha abafundi be-xiangqi</string>
+  <string name="viewXProfile">Buka iphrofayela ka-%s ku-LiXiangQi</string>
+  <string name="sendPM">Thumela umlayezo oyimfihlo</string>
+  <string name="aboutMe">Mayelana nami</string>
+  <string name="playingExperience">Isipiliyoni sokudlala</string>
+  <string name="teachingExperience">Isipiliyoni sokufundisa</string>
+  <string name="otherExperiences">Okunye engikwenzile</string>
+  <string name="bestSkills">Amakhono aphambili</string>
+  <string name="teachingMethod">Indlela yokufundisa</string>
+  <string name="publicStudies">Izifundo zomphakathi</string>
+  <string name="youtubeVideos">Amavidiyo e-YouTube</string>
+  <string name="allCountries">Wonke amazwe</string>
+  <string name="lastLogin">Ugcine ukungena</string>
+  <string name="lichessRating">Amaphuzu ezinga le-LiXiangQi</string>
+  <string name="noCoachesFound">Abekho abaqeqeshi abatholakele.</string>
+</resources>

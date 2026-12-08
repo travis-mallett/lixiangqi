@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Nulová reklama, žiadne sledovanie</string>
   <string name="correspondenceWithConditionalPremoves">Korešpondenčný šach s podmienenými predťahmi</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Štandardný šach a %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Hĺbková serverová %s analýza</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partia denne</item>

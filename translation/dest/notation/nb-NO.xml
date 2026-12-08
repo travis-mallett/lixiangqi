@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="black">Sort</string>
+<string name="xiangqiNotation">Xiangqi-notasjon</string>
+  <string name="notationTrainer">Notasjontrener</string>
+  <string name="xiangqiNotationTraining">Trening i Xiangqi-notasjon</string>
+  <string name="averageScoreFromRedX">Gjennomsnittlig poengsum fra røds side: %s</string>
+  <string name="averageScoreFromBlackX">Gjennomsnittlig poengsum fra svarts side: %s</string>
+  <string name="averageScoreFromBothX">Gjennomsnittlig poengsum fra begge perspektiver: %s</string>
+  <string name="notationIntroduction">Trekknotasjon er språket som brukes til å registrere, studere og diskutere Xiangqi-partier.</string>
+  <string name="notationStructure">Et notert trekk angir brikken, startlinjen eller rekkefølgen, retningen og målet.</string>
+  <string name="moveFromNotationExplanation">«Trekk fra notasjon» viser et lovlig trekk. Spill trekket på brettet.</string>
+  <string name="writeNotationExplanation">«Skriv notasjon» spiller et lovlig trekk. Skriv inn notasjonen som beskriver det.</string>
+  <string name="youHaveThirtySeconds">Du har 30 sekunder til å løse så mange noteringsøvelser som mulig.</string>
+  <string name="goAsLongAsYouWant">Øv uten tidsbegrensning.</string>
+  <string name="startTraining">Start treningen</string>
+  <string name="moveFromNotation">Trekk fra notasjon</string>
+  <string name="writeNotation">Skriv notasjon</string>
+  <string name="trainingMode">Treningsmodus</string>
+  <string name="notationSystem">Notasjonssystem</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Kinesisk WXF (炮二平五)</string>
+  <string name="playThisMove">Spill dette trekket</string>
+  <string name="nameTheMove">Hvilket trekk ble spilt?</string>
+  <string name="yourNotation">Notasjonen din</string>
+  <string name="checkAnswer">Kontroller</string>
+  <string name="boardPerspective">Brettperspektiv</string>
+  <string name="showBoardCoordinates">Vis brettkoordinater</string>
+  <string name="sideToMove">Spiller i trekket</string>
+  <string name="red">Rød</string>
+  <string name="redSide">Rød side</string>
+  <string name="blackSide">Svart side</string>
+  <string name="both">Begge</string>
+  <string name="practiceTime">Øvingstid</string>
+  <string name="notationBoard">Brett for Xiangqi-notasjonstrening</string>
+</resources>

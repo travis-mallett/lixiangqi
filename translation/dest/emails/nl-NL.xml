@@ -25,4 +25,81 @@
   <string name="welcome_viewProfile">Je profiel bekijken</string>
   <string name="welcome_editProfile">Je profiel bewerken</string>
   <string name="welcome_closing">Veel plezier met je volgende partij. Tot aan het bord!</string>
+  <string name="mobileVerificationSubject">Je verificatiecode voor LiXiangQi</string>
+  <string name="mobileVerificationBody">Voer deze code in de LiXiangQi-app in: %s
+
+De code verloopt over 10 minuten. Deel hem met niemand. Heb je deze code niet aangevraagd, negeer deze e-mail dan.</string>
+  <string name="common_linkNotWorking">(Werkt de link niet? Plak hem dan in je browser.)</string>
+  <string name="emailAlreadyInUse_body">Sorry, je kunt geen nieuw account registreren met dit e-mailadres.
+Als er al een account aan dit adres is gekoppeld, kun je daarmee inloggen of een nieuw wachtwoord aanvragen als je het bent vergeten.</string>
+  <string name="alreadyConfirmed_body">Je nieuwe LiXiangQi-account is al geverifieerd. Je kunt meteen inloggen en spelen.</string>
+  <string name="emailAlreadyInUse_subject">Je nieuwe LiXiangQi-account kon niet worden geverifieerd</string>
+  <string name="alreadyConfirmed_subject">Je account is geverifieerd en klaar voor gebruik</string>
+  <string name="titleConfirmed_body">Hallo,
+
+Bedankt voor het bevestigen van je titel %1$s op LiXiangQi.
+Deze is nu zichtbaar op je profielpagina: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Titel %s bevestigd op LiXiangQi</string>
+  <string name="coachUnlocked_body">Hallo,
+
+Welkom als LiXiangQi-coach.
+Je coachprofiel staat klaar op %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Coachprofiel geactiveerd op LiXiangQi</string>
+  <string name="fishnetKey_body">Hallo,
+
+Dit bericht bevat je persoonlijke fishnet-sleutel. Behandel deze als een wachtwoord. Je kunt dezelfde sleutel op meerdere computers gebruiken, ook tegelijk, maar deel hem met niemand.
+
+Hartelijk dank voor je hulp! Dankzij jou kunnen xiangqi-liefhebbers overal ter wereld hun partijen snel en krachtig analyseren.
+
+Je sleutel is:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Je persoonlijke fishnet-sleutel</string>
+  <string name="appealReply_body">Hallo,
+
+Het moderatieteam heeft op je bezwaar gereageerd. Klik hier om het te bekijken: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Reactie op je bezwaar op LiXiangQi</string>
+  <string name="accountDeletion_body">Hallo,
+
+Op je verzoek wordt het LiXiangQi-account “%1$s” over 7 dagen verwijderd.
+
+%2$s</string>
+  <string name="accountDeletion_subject">LiXiangQi-account verwijderen</string>
+  <string name="newPatron_message">Bedankt voor je steun aan LiXiangQi!
+
+Je bijdrage helpt de site draaiende te houden en nieuwe functies te ontwikkelen. LiXiangQi wordt volledig gefinancierd door bijdragen van gebruikers zoals jij; we waarderen je hulp enorm.
+Als klein bedankje heeft je account nu de Patron-vleugels!</string>
+  <string name="stopPatron_message">Einde van je LiXiangQi Patron-abonnement
+
+Bedankt voor je steun in de afgelopen maand. We waarderen alle bijdragen enorm; ons kleine team is volledig afhankelijk van gulle donateurs.
+Wil je ons op een andere manier steunen? Bekijk dan de niet-financiële mogelijkheden via %1$s.
+Een nieuwe bijdrage doen kan hier: %2$s.</string>
+  <string name="freePatron_message">Bedankt dat je actief deel uitmaakt van onze community!
+Als blijk van waardering krijg je een maand lang Patron-vleugels.
+%s</string>
+  <string name="dailyCorrespondence_hello">Hallo, bedankt dat je correspondentiepartijen speelt op LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Je ontvangt deze e-mail omdat meldingen over correspondentiepartijen zijn ingeschakeld. Je kunt dit aanpassen in je instellingen:</string>
+  <string name="dailyCorrespondence_subject">Dagelijkse melding over correspondentiepartijen</string>
+  <string name="dailyCorrespondence_yourTurn">Jij bent aan zet in je partij tegen %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Je hebt nog %1$s in je partij tegen %2$s:</string>
+  <string name="regards">Met vriendelijke groet,
+
+Het LiXiangQi-team</string>
+  <string name="giftPatronSenderLifetime_message">Je hebt @%s Patron-vleugels voor altijd cadeau gedaan. Hartelijk dank!</string>
+  <string name="giftPatronSenderMonth_message">Je hebt @%s Patron-vleugels voor één maand cadeau gedaan. Hartelijk dank!</string>
+  <string name="giftPatronRecipientLifetime_message">@%s heeft je Patron-vleugels voor altijd cadeau gedaan!</string>
+  <string name="giftPatronRecipientMonth_message">@%s heeft je Patron-vleugels voor één maand cadeau gedaan!</string>
+  <string name="emailConfirm_action">Account activeren</string>
+  <string name="emailChange_action">E-mailadres wijzigen</string>
+  <string name="logIn_action">Inloggen</string>
+  <string name="reopen_subject">Je LiXiangQi-account opnieuw openen: %s</string>
+  <string name="passwordReset_action">Wachtwoord opnieuw instellen</string>
 </resources>

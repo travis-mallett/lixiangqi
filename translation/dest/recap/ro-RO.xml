@@ -17,35 +17,12 @@
 		<item quantity="few">%s mutări jucate</item>
 		<item quantity="other">%s mutări jucate</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">Asta înseamnă %s de lemn ridicat!</string>
-	<string name="movesStandardPiecesWeight">Piesele standard cântăresc aproximativ 40g fiecare</string>
 	<plurals name="nbMoves">
 		<item quantity="one">%s mutare</item>
 		<item quantity="few">%s mutări</item>
 		<item quantity="other">%s de mutări</item>
 	</plurals>
-	<string name="chessFoes">Cei mai buni adversari ai tăi la șah</string>
-	<plurals name="nbGrams">
-		<item quantity="one">un gram</item>
-		<item quantity="few">%s grame</item>
-		<item quantity="other">%s de grame</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">un kilogram</item>
-		<item quantity="few">%s kilograme</item>
-		<item quantity="other">%s de kilograme</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">așa ai început %s din jocurile tale ca alb</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="one">Cea mai jucată deschidere a ta ca alb într-un singur joc</item>
-		<item quantity="few">Cea mai jucată deschidere a ta ca alb în %s jocuri</item>
-		<item quantity="other">Cea mai jucată deschidere a ta ca alb în %s de jocuri</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="one">Cea mai jucată deschidere a ta ca negru într-un singur joc</item>
-		<item quantity="few">Cea mai jucată deschidere a ta ca negru în %s jocuri</item>
-		<item quantity="other">Cea mai jucată deschidere a ta ca negru în %s de jocuri</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Îți mulțumim ca ai votat o problemă de șah.</item>
 		<item quantity="few">Îți mulțumim ca ai votat %s probleme de șah.</item>
@@ -62,8 +39,6 @@
 	<string name="malwareNoAbuse">Noi nu ți-am folosit dispozitivul împotriva ta</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">Dar alte site-uri o fac, deci te rugăm %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">ai grijă</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s partide jucate pe Lichess în %2$s</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s dintre ele au fost ale tale.</string>
 	<string name="thanksTitle">Îți mulțumim că ai jucat pe Lichess!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Ne bucurăm că ești aici. Să ai un %s grozav!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">%1$sle de la Lichess din acest an au fost %2$s.</string>

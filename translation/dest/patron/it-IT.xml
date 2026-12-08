@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="donate">Fai una donazione</string>
   <string name="donateAsX">Dona come %s</string>
@@ -75,4 +75,26 @@ Tuttavia, i Mecenati possono vantare una fantastica icona di profilo.</string>
   <string name="paymentDetails">Dettagli del pagamento</string>
   <string name="updatePaymentMethod">Aggiorna il metodo di pagamento</string>
   <string name="coverFees">Aggiungerò %s per coprire il costo di questa transazione</string>
+  <string name="communityProject">LiXiangQi è un progetto comunitario realizzato da volontari. Crediamo che tutti debbano poter accedere gratuitamente a una piattaforma Xiangqi di alto livello.</string>
+  <string name="paymentOptions">Scegli un metodo di pagamento qui sotto. La disponibilità dipende dal dispositivo e dalla valuta.</string>
+  <string name="fundingPriorities">I costi e le priorità cambieranno man mano che il progetto crescerà:</string>
+  <string name="alphaStage">Fase alfa (attuale)</string>
+  <string name="alphaServers">Costi dei server.</string>
+  <string name="alphaTools">Strumenti di sviluppo, come un abbonamento a Codex. Tutto lo sviluppo è volontario: in questa fase gli sviluppatori non ricevono uno stipendio.</string>
+  <string name="alphaAdministration">Registrazione del dominio, costi per costituire un’organizzazione senza scopo di lucro e altre spese iniziali.</string>
+  <string name="betaStage">Fase beta</string>
+  <string name="betaServers">Più capacità dei server con la crescita della comunità.</string>
+  <string name="betaTools">Continuare a finanziare gli strumenti di sviluppo.</string>
+  <string name="betaOutreach">Pubblicità per creare una comunità di giocatori attiva, anche con iniziative rivolte alla comunità vietnamita.</string>
+  <string name="betaApps">Sviluppo delle app e spese correlate, come l’iscrizione all’Apple Developer Program.</string>
+  <string name="futureStage">Futuro</string>
+  <string name="futureServers">Server più potenti: speriamo di averne bisogno perché significherebbe che tante persone giocano a Xiangqi!</string>
+  <string name="futureChina">Lavorare alla pubblicazione dell’app in Cina, che potrebbe richiedere fondi significativi per assumere un’azienda specializzata.</string>
+  <string name="futureDeveloper">Uno sviluppatore a tempo pieno.</string>
+  <string name="nonProfitPlans">Non ancora. In futuro prevediamo di costituire un’organizzazione senza scopo di lucro.</string>
+  <string name="paymentsUnavailable">Al momento le donazioni non sono disponibili in questa valuta. Prova un’altra valuta o ripassa più tardi.</string>
+  <string name="paymentPending">L’abbonamento è stato approvato. PayPal sta ancora elaborando il primo pagamento. Le ali Patron appariranno al completamento del pagamento.</string>
+  <string name="giftLifetimeConfirmation">ora è un Patron LiXiangQi a vita, grazie a te!</string>
+  <string name="giftMonthConfirmation">ora è un Patron LiXiangQi per un mese, grazie a te!</string>
+  <string name="paymentError">Non siamo riusciti a confermare il pagamento. Controlla le attività PayPal prima di riprovare. Se il pagamento è stato completato, lo stato Patron verrà aggiornato automaticamente.</string>
 </resources>

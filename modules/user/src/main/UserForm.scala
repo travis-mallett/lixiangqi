@@ -78,6 +78,7 @@ object UserForm:
   val title = Form:
     single(
       "title" -> optional(
-        playerTitle.field.verifying("Invalid account title", lila.core.AccountTitle.acronyms.contains)
+        playerTitle.field
+          .verifying("validation:invalidAccountTitle", lila.core.AccountTitle.acronyms.contains)
       )
     )

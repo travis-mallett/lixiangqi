@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Nula reklama, bez praćenja</string>
   <string name="correspondenceWithConditionalPremoves">Dopisni šah s uvjetnim pretpotezima</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standardni šah i %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Duboka %s serverska analiza</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s igra na dan</item>

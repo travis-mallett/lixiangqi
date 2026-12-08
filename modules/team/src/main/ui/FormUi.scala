@@ -75,7 +75,7 @@ final class FormUi(helpers: Helpers, bits: TeamUi)(
                 submitButton(
                   dataIcon := Icon.Trash,
                   cls := "text button button-empty button-red explain",
-                  st.title := "Deletes the team and its memberships. Cannot be reverted!"
+                  st.title := trans.web.teamDeletesTheTeamAndItsMembershipsCannot.txt()
                 )(trans.site.delete())
               )
             ),
@@ -84,7 +84,7 @@ final class FormUi(helpers: Helpers, bits: TeamUi)(
               explainInput,
               submitButton(
                 cls := "button button-empty explain",
-                st.title := "Re-enables the team and restores memberships"
+                st.title := trans.web.teamReEnablesTheTeamAndRestoresMemberships.txt()
               )("Re-enable")
             )
           )
@@ -136,7 +136,11 @@ final class FormUi(helpers: Helpers, bits: TeamUi)(
         disabled = team.exists(_.isClas)
       ),
       form3.split(
-        form3.group(form("chat"), frag("Team chat"), help = frag("Who can use the team chat?").some) { f =>
+        form3.group(
+          form("chat"),
+          frag(trans.web.teamTeamChat.txt()),
+          help = frag(trans.web.teamWhoCanUseTheTeamChat.txt()).some
+        ) { f =>
           form3.select(
             f,
             Seq(
@@ -148,9 +152,9 @@ final class FormUi(helpers: Helpers, bits: TeamUi)(
         },
         form3.group(
           form("forum"),
-          frag("Team forum"),
+          frag(trans.web.teamTeamForum.txt()),
           help = frag(
-            "Who can see the team forum on the team page?",
+            trans.web.teamWhoCanSeeTheTeamForumOn.txt(),
             br,
             "Only team members can post in the team forum."
           ).some
@@ -187,6 +191,6 @@ final class FormUi(helpers: Helpers, bits: TeamUi)(
           )(form3.input(_))
         )
 
-  private def teamDescTextarea(field: play.api.data.Field)(modifiers: Modifier*)(using Me) =
+  private def teamDescTextarea(field: play.api.data.Field)(modifiers: Modifier*)(using Me, Translate) =
     lila.ui.bits.markdownTextarea(s"team${field.name.capitalize}".some):
       form3.textarea(field)(rows := 10)(modifiers)

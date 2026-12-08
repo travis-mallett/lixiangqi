@@ -40,9 +40,6 @@ Na przykład, szacowany czas trwania gry 5+3 wynosi 5 * 60 + 40 * 3 = 420 sekund
   <string name="durationFormula">(czas podstawowy) + 40 * (czas dodatkowy)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">W jakie warianty szachów mogę zagrać na Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess umożliwia grę w standardowe szachy oraz %1$s.</string>
-  <string name="eightVariants">8 wariantów szachów</string>
   <string name="whatIsACPL">Czym jest średnia strata centypiona (ŚSCP, z ang. ACPL)?</string>
   <string name="acplExplanation">Centypion to jednostka miary używana w szachach jako reprezentacja przewagi. Centypion jest równy 1/100 piona. Zatem 100 centypionów = 1 pion. Wartość ta nie odgrywa żadnej formalnej roli podczas rozgrywania partii, ale jest użyteczna dla graczy podczas jej analizy. Silniki szachowe wykorzystują ją natomiast do oceny pozycji.
 
@@ -181,4 +178,17 @@ Pokazujemy czerwoną ikonę, aby Cię ostrzec, kiedy to się wydarzy. W wielu pr
 Lichess nikomu nie zakazuje ani nie blokuje możliwości gry z wyjątkiem przypadków naruszenia Warunków użytkowania. W celu ograniczenia czasu spędzanego na grze w szachy zalecamy użycie zewnętrznych narzędzi takich jak %1$s, %2$s i %3$s. Jeśli chcesz nadal korzystać z witryny, ale nie ulegać pokusie rozgrywania kolejnych szybkich partii, może Cię również zainteresować możliwość modyfikacji naszych stron za pomocą stylów CSS: %4$s, oto jeden z przydatnych stylów, który możesz zastosować: %5$s.
 
 Niektórzy gracze mogą mieć wrażenie, że ich zachowanie staje się uzależnieniem. I rzeczywiście, WHO klasyfikuje uzależnienie od gier komputerowych jako %6$s, którego istotnymi objawami są 1) nadmierne zaabsorbowanie grami komputerowymi, 2) ciągły wzrost zaangażowania w gry komputerowe i 3) dalsze granie w gry mimo wiedzy o szkodliwości tej czynności. Jeśli uważasz, że Twoje zachowania pasują do tego wzorca, zachęcamy Cię do rozmowy na ten temat z przyjacielem lub członkiem rodziny i/lub specjalistą.</string>
+  <string name="willJanggiBeIncluded">Czy janggi kiedykolwiek zostanie dodane?</string>
+  <string name="janggiNotPlanned">Nie w najbliższym czasie. LiXiangQi skupia się na xiangqi i chińskich wariantach. Janggi ma własne zasady, sposób prezentacji i koreańską tożsamość, a jego właściwa obsługa wymagałaby stałej pracy. Możesz grać na %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Przeczytaj na blogu, dlaczego</string>
+  <string name="mostBrowsersPreventSoundAutoplay">Większość przeglądarek blokuje automatyczne odtwarzanie dźwięku na nowo odwiedzonych stronach, aby chronić użytkowników.
+
+Ikona wyciszenia pojawia się, gdy przeglądarka nie pozwala LiXiangQi odtworzyć dźwięku. Ograniczenie zwykle znika po kliknięciu.
+W niektórych przeglądarkach mobilnych przeciągnięcie bierki dotykiem nie jest uznawane za kliknięcie. W takim przypadku na początku każdej partii trzeba dotknąć planszy, aby włączyć dźwięk.
+
+Czerwona ikona wyciszenia informuje o tej sytuacji. W większości przeglądarek możesz jawnie zezwolić stronie na odtwarzanie dźwięku. Oto instrukcje dla nowszych wersji popularnych przeglądarek:</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Otwórz lixiangqi.com
+2. Kliknij ikonę informacji o witrynie na pasku adresu
+3. Kliknij „Ustawienia witryny”
+4. Zezwól na dźwięk</string>
 </resources>

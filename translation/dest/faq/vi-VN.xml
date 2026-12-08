@@ -39,9 +39,6 @@ Ví dụ: thời lượng ước tính của một ván cờ 5+3 là 5 × 60 + 4
   <string name="durationFormula">(thời gian ban đầu tính bằng giây) + 40 × (thời gian gia tăng)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$s giây = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s = %2$s</string>
-  <string name="whatVariantsCanIplay">Tôi có thể chơi những loại biến thể nào trên Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess hỗ trợ cờ vua tiêu chuẩn và %1$s.</string>
-  <string name="eightVariants">8 biến thể cờ vua khác</string>
   <string name="whatIsACPL">Tỉ lệ mất tốt trung bình (ACPL) là gì?</string>
   <string name="acplExplanation">Phần trăm tốt là đơn vị đo lường được sử dụng trong cờ vua để đại diện cho lợi thế. Một phần trăm tốt bằng 1/100 tốt. Do đó 100 phần trăm tốt = 1 tốt. Những giá trị này không đóng vai trò chính thức trong ván đấu nhưng hữu ích cho người chơi, và rất cần thiết trong cờ vua trên máy tính, để đánh giá các thế cờ.
 
@@ -177,4 +174,13 @@ Chúng tôi hiển thị biểu tượng màu đỏ để cảnh báo bạn khi 
 Mặc dù Lichess không cấm hoặc chặn người chơi ngoại trừ các vi phạm Điều khoản Dịch vụ, chúng tôi khuyên bạn nên sử dụng các công cụ bên ngoài để hạn chế hành vi chơi quá mức. Một số đề xuất phổ biến cho trình chặn trang web bao gồm %1$s, %2$s và %3$s. Nếu bạn muốn tiếp tục sử dụng trang web nhưng không bị cám dỗ bởi các kiểu thời gian ván đấu nhanh, bạn cũng có thể quan tâm đến %4$s, đây là một kiểu có %5$s.
 
 Một số người chơi có thể cảm thấy như hành vi chơi của họ đang biến thành nghiện. Trên thực tế, WHO phân loại rối loạn chơi game là %6$s, với các đặc điểm cơ bản như là 1) giảm khả năng kiểm soát chơi game, 2) tăng ưu tiên cho chơi game và 3) không ngừng chơi game bất chấp hậu quả tiêu cực. Nếu bạn nghĩ rằng hành vi chơi cờ của bạn theo mô hình này, chúng tôi khuyến khích bạn nói điều đó với một người bạn hoặc thành viên gia đình và/hoặc với một chuyên gia.</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Mở lixiangqi.com
+2. Nhấp vào biểu tượng thông tin trang web trên thanh địa chỉ
+3. Nhấp vào Cài đặt trang web
+4. Cho phép âm thanh</string>
+  <string name="mostBrowsersPreventSoundAutoplay">Hầu hết trình duyệt ngăn âm thanh tự phát trên trang vừa mở để bảo vệ người dùng.
+
+Biểu tượng tắt tiếng xuất hiện khi trình duyệt ngăn LiXiangQi phát âm thanh. Thường thì hạn chế này được gỡ bỏ sau khi bạn nhấp vào một thứ gì đó. Trên một số trình duyệt di động, chạm và kéo quân không được tính là nhấp chuột. Khi đó, bạn cần chạm vào bàn cờ để bật âm thanh vào đầu mỗi ván.
+
+Chúng tôi hiện biểu tượng tắt tiếng màu đỏ để báo khi gặp trường hợp này. Hầu hết trình duyệt đều cho phép bạn bật âm thanh cho LiXiangQi. Dưới đây là hướng dẫn bật âm thanh trên các phiên bản gần đây của một số trình duyệt phổ biến:</string>
 </resources>

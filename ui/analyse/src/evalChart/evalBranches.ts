@@ -128,8 +128,8 @@ export function extractEvalBranches(
   mode: EvalChartDisplayMode = 'all',
   notationStyle: EvalNotationStyle = 'english',
   labels: { mainLine: string; variation: (n: number) => string } = {
-    mainLine: 'Main line',
-    variation: n => `Variation ${n}`,
+    mainLine: i18n.site.analysisMainLine,
+    variation: n => i18n.site.analysisVariationNumber(n),
   },
   activePath: TreePath = rootPath,
 ): EvalGraphData {

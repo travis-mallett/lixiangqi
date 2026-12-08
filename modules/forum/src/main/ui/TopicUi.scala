@@ -18,7 +18,7 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
   import helpers.{ *, given }
 
   def form(categ: lila.forum.ForumCateg, form: Form[?], captcha: Captcha)(using Context, Me) =
-    Page("New forum topic")
+    Page(trans.web.forumNewForumTopic.txt())
       .csp(_.withInlineIconFont)
       .markdownTextarea
       .css("bits.forum")
@@ -78,7 +78,7 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
                 .opt(_.PublicMod)
                 .option(
                   form3.submit(
-                    frag("Create as a mod"),
+                    frag(trans.web.forumCreateAsAMod.txt()),
                     nameValue = (form("post")("modIcon").name, "true").some,
                     icon = Icon.Agent.some
                   )
@@ -148,7 +148,7 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
             h1(a(href := backUrl, dataIcon := Icon.LessThan, cls := "text"), headerText),
             isDiagnostic.option(
               postForm(action := routes.ForumTopic.clearDiagnostic(topic.slug))(
-                button(cls := "button button-red")("erase diagnostics")
+                button(cls := "button button-red")(trans.web.forumEraseDiagnostics.txt())
               )
             )
           ),
@@ -177,7 +177,7 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
                     trans.site.joinTheTeamXToPost:
                       a(href := routes.Team.show(teamId))(trans.site.teamNamedX(teamLink(teamId, true)))
                 .orElse:
-                  if ctx.me.exists(_.isBot) then p("Bots cannot post in the forum.").some
+                  if ctx.me.exists(_.isBot) then p(trans.web.forumBotsCannotPostInTheForum.txt()).some
                   else if replyBlocked then p(trans.ublog.youBlockedByBlogAuthor()).some
                   else ctx.isAuth.option(p(trans.site.youCannotPostYetPlaySomeGames()))
             ,
@@ -203,8 +203,8 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
               (canModCateg || Granter.opt(_.StickyPosts)).option:
                 postForm(action := routes.ForumTopic.sticky(categ.id, topic.slug))(
                   button(cls := "button button-empty button-brag"):
-                    topic.sticky.fold(frag("Sticky")): by =>
-                      span(title := trans.site.by.txt(usernameOrId(by)))("Unsticky")
+                    topic.sticky.fold(frag(trans.web.forumSticky.txt())): by =>
+                      span(title := trans.site.by.txt(usernameOrId(by)))(trans.web.forumUnsticky.txt())
                 )
               ,
               (canModCateg || ctx.me.exists(topic.isAuthor)).option(deleteModal),
@@ -263,17 +263,17 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
       text: String,
       plaintext: Boolean
   )(using Context)(using me: Me) =
-    Page("Diagnostic report")
+    Page(trans.web.forumDiagnosticReport.txt())
       .css("bits.forum")
       .markdownTextarea
       .js(Esm("bits.forum"))
       .js(esmInitBit("autoForm", "selector" -> ".post-text-area", "ops" -> "focus begin"))
       .js(captchaEsm):
         main(cls := "forum forum-topic topic-form page-small box box-pad")(
-          boxTop(h1(dataIcon := Icon.BubbleConvo, cls := "text")("Diagnostics")),
+          boxTop(h1(dataIcon := Icon.BubbleConvo, cls := "text")(trans.web.forumDiagnostics.txt())),
           st.section(cls := "warning")(
             h2(dataIcon := Icon.CautionTriangle, cls := "text")(trans.site.important()),
-            p("Describe your issue above the report. Unsolicited diagnostics will be ignored."),
+            p(trans.web.forumDescribeYourIssueAboveTheReportUnsolicited.txt()),
             p(trans.forum.diagnosticPrivacy())
           ),
           postForm(cls := "form3", action := routes.ForumTopic.create(categ.id))(
@@ -294,15 +294,15 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
           )
         )
 
-  private def deleteModal =
+  private def deleteModal(using Translate) =
     div(cls := "forum-delete-modal none")(
-      p("Delete the post"),
+      p(trans.web.forumDeleteThePost.txt()),
       st.form(method := "post", cls := "form3")(
         form3.selectLowLevel("reason", deletionPresets.map(pairOf), default = "no message".some),
         form3.actions(
-          button(cls := "cancel button button-empty", tpe := "button")("Cancel"),
+          button(cls := "cancel button button-empty", tpe := "button")(trans.site.cancel.txt()),
           form3.submit(
-            frag("Delete the post")
+            frag(trans.web.forumDeleteThePost.txt())
           )(value := "default", cls := "button-red")
         )
       )
@@ -312,12 +312,12 @@ final class TopicUi(helpers: Helpers, bits: ForumBits, postUi: PostUi)(
     val options = lila.forum.ForumCateg.publicBoards.collect:
       case categ if categ.id != from.id => (categ.id.value, bits.categName(categ))
     div(cls := "forum-relocate-modal none")(
-      p("Move the entire thread to another forum"),
+      p(trans.web.forumMoveTheEntireThreadToAnotherForum.txt()),
       st.form(method := "post", cls := "form3")(
         form3.selectLowLevel("categ", options),
         form3.actions(
-          button(cls := "cancel button button-empty", tpe := "button")("Cancel"),
-          form3.submit(frag("Relocate the thread"))(cls := "button-red")
+          button(cls := "cancel button button-empty", tpe := "button")(trans.site.cancel.txt()),
+          form3.submit(frag(trans.web.forumRelocateTheThread.txt()))(cls := "button-red")
         )
       )
     )

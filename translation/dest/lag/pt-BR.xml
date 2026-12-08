@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="isLichessLagging">O Lichess está com atraso?</string>
   <string name="measurementInProgressThreeDot">Medições em andamento...</string>
@@ -13,4 +13,5 @@
   <string name="youCanFindTheseValuesAtAnyTimeByClickingOnYourUsername">Você pode encontrar ambos os valores a qualquer momento, clicando em seu nome de usuário na barra superior.</string>
   <string name="lagCompensation">Compensação do atraso</string>
   <string name="lagCompensationExplanation">O Lichess compensa os atrasos da rede. Isto inclui atrasos constantes e ocasionais. Existem limites e heurística baseados no controle de tempo e no atraso compensado até o momento, para que o resultado seja razoável para ambos os jogadores. Assim, ter mais atraso de rede do que seu oponente não é uma desvantagem!</string>
+  <string name="serverLatencyAndLoadExplanation">O tempo que o servidor leva para processar um lance. É igual para todos e depende apenas da carga do servidor. Quanto mais jogadores, maior a carga, mas fazemos o possível para mantê-la baixa. Raramente ultrapassa 10 ms.</string>
 </resources>

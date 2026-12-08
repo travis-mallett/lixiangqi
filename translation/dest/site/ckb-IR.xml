@@ -370,7 +370,6 @@
   <string name="viewTournament">بینینی پاڵەوانیەتیەکان</string>
   <string name="backToTournament">گەڕانەوە بۆ پاڵەوانێتی</string>
   <string name="noDrawBeforeSwissLimit">ناتوانیت یەکسان بیت بەر لە 30 جوڵە لە تۆرنەمێنتی سویس.</string>
-  <string name="thematic">بابەتیی</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s یاری هەڵسەنگێنراو</item>
     <item quantity="other">≥ %s یاریە هەڵسەنگێنراواکان</item>

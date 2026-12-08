@@ -20,7 +20,7 @@ for (const [variant, fen] of [
         termination: 'no-attacking-material',
       },
     } as GameData;
-    assert.equal(status(data), 'Draw: neither side has attacking material.');
+    assert.equal(String(status(data)), 'site.adjudicationNoAttackingMaterial');
     data.game.termination = undefined;
     assert.equal(String(status(data)), 'site.draw');
   });
@@ -29,20 +29,23 @@ for (const [variant, fen] of [
 test('Xiangqi repetition, no-capture and move limits use their actual reasons', () => {
   document.documentElement.lang = 'en';
   assert.equal(
-    statusOf({ status: 'draw', ply: 140, termination: 'no-capture' }),
-    'Draw: 120 counted plies without a capture.',
+    String(statusOf({ status: 'draw', ply: 140, termination: 'no-capture' })),
+    'site.adjudicationNoCapture',
   );
   assert.equal(
-    statusOf({ status: 'draw', ply: 80, termination: 'repetition' }),
-    'Draw: fivefold repetition.',
+    String(statusOf({ status: 'draw', ply: 80, termination: 'repetition' })),
+    'site.adjudicationRepetition',
   );
-  assert.equal(statusOf({ status: 'draw', ply: 400, termination: 'move-limit' }), 'Draw: 400 plies played.');
+  assert.equal(
+    String(statusOf({ status: 'draw', ply: 400, termination: 'move-limit' })),
+    'site.adjudicationMoveLimit',
+  );
 });
 
 test('stalemate is a win and agreement remains a distinct draw', () => {
   assert.equal(
     statusOf({ status: 'mate', winner: 'white', ply: 40, termination: 'stalemate' }),
-    'Win by stalemate. • site.whiteIsVictorious',
+    'site.adjudicationStalemate • site.whiteIsVictorious',
   );
   assert.equal(String(statusOf({ status: 'draw', ply: 40, drawOffers: [40] })), 'site.drawByMutualAgreement');
 });

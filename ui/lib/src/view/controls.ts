@@ -2,7 +2,7 @@
 
 import { h, type Hooks, type VNode, type Attrs, type On } from 'snabbdom';
 
-import { toggle as baseToggle, type Toggle } from '@/index';
+import { escapeHtml, toggle as baseToggle, type Toggle } from '@/index';
 import { licon } from '@/licon';
 import { onInsert } from '@/view/snabbdom';
 import * as xhr from '@/xhr';
@@ -67,6 +67,8 @@ export const addPasswordVisibilityToggleListener = (): void => {
   });
 };
 
-export const spinnerHtml: string = $html`<div class="spinner" aria-label="loading"></div>`;
+export const spinnerHtml = (): string =>
+  `<div class="spinner" aria-label="${escapeHtml(i18n.site.spinnerLoading)}"></div>`;
 
-export const spinnerVdom = (): VNode => h('div.spinner', { attrs: { 'aria-label': 'loading' } });
+export const spinnerVdom = (): VNode =>
+  h('div.spinner', { attrs: { 'aria-label': i18n.site.spinnerLoading } });

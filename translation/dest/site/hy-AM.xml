@@ -358,7 +358,6 @@
   <string name="viewTournament">Դիտել մրցաշարը</string>
   <string name="backToTournament">Վերադարձ դեպի մրցաշարը</string>
   <string name="noDrawBeforeSwissLimit">Դուք չեք կարող ոչ-ոքի առաջարկել մինչև 30-րդ քայլը շվեյցարական համակարգով մրցաշարում։</string>
-  <string name="thematic">Թեմատիկա</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">Վարկանիշային խաղերը՝ ≥ %s</item>
     <item quantity="other">Վարկանիշային խաղերը՝ ≥ %s</item>
@@ -885,7 +884,7 @@
   <string name="streamerManager">Սթրիմերների համար</string>
   <string name="cancelTournament">Չեղարկել մրցաշարը</string>
   <string name="tournDescription">Մրցաշարի նկարագրությունը</string>
-  <string name="tournDescriptionHelp">Անկանու՞մ եք ինչ-որ բան ասել օգտվողներին: Փորձեք լինել հակիրճ. Markdown ձևաչափով հղումները [name](https://url) մատչելի են: </string>
+  <string name="tournDescriptionHelp">Անկանու՞մ եք ինչ-որ բան ասել օգտվողներին: Փորձեք լինել հակիրճ. Markdown ձևաչափով հղումները [name](https://url) մատչելի են:</string>
   <string name="ratedFormHelp">Խաղերն ընթանում են վարկանիշի հաշվարկով և ազդում են խաղացողների վարկանիշի վրա</string>
   <string name="onlyMembersOfTeam">Միայն ակումբի անդամների համար</string>
   <string name="noRestriction">Առանց սահմանափակումների</string>

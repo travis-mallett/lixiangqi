@@ -448,7 +448,6 @@ GET   /game/analysis/$gameId<\w{8}>/$color<white|black> controllers.UserAnalysis
 GET   /$gameId<\w{8}>/$color<white|black>/analysis controllers.UserAnalysis.game(gameId: GameId, color: Color)
 GET   /$fullId<\w{12}>/forecasts                 controllers.UserAnalysis.forecastsGet(fullId: GameFullId)
 POST  /$fullId<\w{12}>/forecasts                 controllers.UserAnalysis.forecastsPost(fullId: GameFullId)
-POST  /$fullId<\w{12}>/forecasts/:uci            controllers.UserAnalysis.forecastsOnMyTurn(fullId: GameFullId, uci)
 POST  /round/:fullId/janggi-formation/:choice  controllers.Round.janggiFormation(fullId: GameFullId, choice: Int)
 POST  /round/:fullId/banqi-computer/:ply/:move  controllers.Round.banqiComputer(fullId: GameFullId, ply: Int, move: String)
 POST  /$fullId<\w{12}>/resign                    controllers.Round.resign(fullId: GameFullId)

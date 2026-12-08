@@ -12,7 +12,7 @@ export async function prepareViewerAppearance(
   const family = definition.pieceFamily ?? definition.id;
   const pieces = boardAssets.pieceSets.find(theme => theme.key === pieceKey)?.variants[family];
   const artwork = board?.geometries[definition.geometry.id];
-  if (!board || !pieces || !artwork) throw new Error('Unknown board or piece theme');
+  if (!board || !pieces || !artwork) throw new Error(i18n.site.viewerUnknownTheme);
   const texture = board.textures?.[definition.geometry.id];
   const assets: Record<string, string> = {
     '---board-image': artwork,

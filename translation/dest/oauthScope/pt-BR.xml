@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="newAccessToken">Nova chave pessoal de acesso à API</string>
   <string name="tokenGrantsPermission">Uma chave permite que outras pessoas usem sua conta.</string>
@@ -49,4 +49,5 @@
   <string name="forExample">Por exemplo: %s</string>
   <string name="ticksTheScopes">marca os escopos de %1$s e %2$s, e define a descrição da chave.</string>
   <string name="givingPrefilledUrls">As URLs pré-preenchidas ajudam seus usuários a obterem os escopos de chave certos.</string>
+  <string name="puzzlePublish">Publicar conteúdo de problemas</string>
 </resources>

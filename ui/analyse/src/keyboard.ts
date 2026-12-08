@@ -13,6 +13,66 @@ export const keyToMouseEvent = (key: string, eventName: string, selector: string
     }),
   );
 
+/** Only position/navigation shortcuts are active over a playing board. */
+export function bindNotebookKeys(ctrl: AnalyseCtrl, settings: () => void) {
+  const abort = new AbortController();
+  let shiftOnly = false;
+  const options = { capture: true, signal: abort.signal };
+  document.addEventListener(
+    'pointerdown',
+    () => {
+      shiftOnly = false;
+    },
+    options,
+  );
+  document.addEventListener(
+    'keydown',
+    event => {
+      shiftOnly = false;
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        ctrl.notebook?.loading ||
+        document.querySelector('dialog[open]') ||
+        (event.target as Element)?.closest?.('input,textarea,select,[contenteditable=true]')
+      )
+        return;
+      const key = event.key.toLowerCase();
+      if (key === 'shift') {
+        shiftOnly = !event.repeat;
+        return;
+      }
+      if (event.shiftKey && key === 'i') ctrl.settings.set('inline', !ctrl.settings.inline);
+      else if (event.shiftKey && ['arrowleft', 'k'].includes(key)) ctrl.navigate.previousBranch();
+      else if (event.shiftKey && ['arrowright', 'j'].includes(key)) ctrl.navigate.nextBranch();
+      else if (key === 'v') ctrl.settings.set('showVariationArrows', !ctrl.settings.showVariationArrows);
+      else if (key === 'f') ctrl.flip();
+      else if (key === '?' || key === 'h') settings();
+      else if (/^[1-9]$/.test(key)) {
+        const child = ctrl.visibleChildren()[Number(key) - 1];
+        if (child) ctrl.userJumpIfCan(treePath.append(ctrl.path, child.id));
+      } else return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      ctrl.redraw();
+    },
+    options,
+  );
+  document.addEventListener(
+    'keyup',
+    e => {
+      if (e.key === 'Shift' && shiftOnly && ctrl.fork.select('next')) {
+        ctrl.setAutoShapes();
+        ctrl.redraw();
+      }
+      shiftOnly = false;
+    },
+    options,
+  );
+  return () => abort.abort();
+}
+
 export const bind = (ctrl: AnalyseCtrl) => {
   addModifierKeyListeners(ctrl);
   const kbd = window.site.mousetrap;

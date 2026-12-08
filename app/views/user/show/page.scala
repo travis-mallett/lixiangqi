@@ -92,13 +92,13 @@ object page:
       ++ withSearch.so(Esm("bits.gameSearch"))
       ++ isGranted(_.UserModView).so(Esm("mod.user"))
 
-  def deleted(canCreate: Boolean) =
-    Page("No such player"):
+  def deleted(canCreate: Boolean)(using Context) =
+    Page(trans.web.userNoSuchPlayer.txt()):
       main(cls := "page-small box box-pad page")(
-        h1(cls := "box__top")("No such player"),
+        h1(cls := "box__top")(trans.web.userNoSuchPlayer.txt()),
         div(
-          p("This username doesn't match any Lixiangqi player."),
-          canCreate.not.option(p("It cannot be used to create a new account."))
+          p(trans.web.userThisUsernameDoesntMatchAnyLixiangqiPlayer.txt()),
+          canCreate.not.option(p(trans.web.userItCannotBeUsedToCreateA.txt()))
         )
       )
 

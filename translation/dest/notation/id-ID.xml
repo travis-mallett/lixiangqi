@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="black">Hitam</string>
+  <string name="xiangqiNotation">Notasi Xiangqi</string>
+  <string name="notationTrainer">Pelatih Notasi</string>
+  <string name="xiangqiNotationTraining">Latihan notasi Xiangqi</string>
+  <string name="averageScoreFromRedX">Skor rata-rata dari sisi Merah: %s</string>
+  <string name="averageScoreFromBlackX">Skor rata-rata dari sisi Hitam: %s</string>
+  <string name="averageScoreFromBothX">Skor rata-rata dari kedua perspektif: %s</string>
+  <string name="notationIntroduction">Notasi langkah adalah bahasa untuk mencatat, mempelajari, dan membahas permainan Xiangqi.</string>
+  <string name="notationStructure">Satu notasi langkah menyebutkan buah, kolom atau urutan awalnya, arah, dan tujuan langkah.</string>
+  <string name="moveFromNotationExplanation">Mode Langkah dari Notasi menampilkan langkah yang sah; mainkan langkah itu di papan.</string>
+  <string name="writeNotationExplanation">Mode Tulis Notasi memainkan langkah yang sah; masukkan notasi yang menjelaskannya.</string>
+  <string name="youHaveThirtySeconds">Kamu punya 30 detik untuk menyelesaikan sebanyak mungkin latihan notasi.</string>
+  <string name="goAsLongAsYouWant">Berlatih tanpa batas waktu.</string>
+  <string name="startTraining">Mulai latihan</string>
+  <string name="moveFromNotation">Langkah dari Notasi</string>
+  <string name="writeNotation">Tulis Notasi</string>
+  <string name="trainingMode">Mode latihan</string>
+  <string name="notationSystem">Sistem notasi</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">WXF Tionghoa (炮二平五)</string>
+  <string name="playThisMove">Mainkan langkah ini</string>
+  <string name="nameTheMove">Langkah apa yang dimainkan?</string>
+  <string name="yourNotation">Notasimu</string>
+  <string name="checkAnswer">Periksa</string>
+  <string name="boardPerspective">Perspektif papan</string>
+  <string name="showBoardCoordinates">Tampilkan koordinat papan</string>
+  <string name="sideToMove">Giliran melangkah</string>
+  <string name="red">Merah</string>
+  <string name="redSide">Sisi Merah</string>
+  <string name="blackSide">Sisi Hitam</string>
+  <string name="both">Keduanya</string>
+  <string name="practiceTime">Waktu latihan</string>
+  <string name="notationBoard">Papan latihan notasi Xiangqi</string>
+</resources>

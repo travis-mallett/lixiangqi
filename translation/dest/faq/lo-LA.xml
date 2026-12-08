@@ -35,9 +35,6 @@
   <string name="durationFormula">(ເວລາເລີ່ມຕົ້ນຂອງໂມງເປັນວິນາທີ) + 40 × (ເວລາທີ່ເພີ່ມຂຶ້ນຂອງໂມງ)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$s ວິນາທີ = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s ວິນາທີ = %2$s</string>
-  <string name="whatVariantsCanIplay">ຂ້ອຍສາມາດຫຼິ້ນຮູບແບບ (Variants) ໃດແດ່ໃນ Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess ຮອງຮັບໝາກຮຸກມາດຕະຖານ ແລະ %1$s.</string>
-  <string name="eightVariants">ຮູບແບບໝາກຮຸກ 8 ຮູບແບບ</string>
   <string name="whatIsACPL">ຄ່າເສຍປຽບສະເລ່ຍ (Average Centipawn Loss - ACPL) ແມ່ນຫຍັງ?</string>
   <string name="acplExplanation">Centipawn ແມ່ນຫົວໜ່ວຍວັດແທກທີ່ໃຊ້ໃນໝາກຮຸກເພື່ອສະແດງເຖິງຄວາມໄດ້ປຽບ. 1 centipawn ມີຄ່າເທົ່າກັບ 1/100 ຂອງໂຕໝາກເບ້ຍ (Pawn). ດັ່ງນັ້ນ 100 centipawns = 1 ໂຕໝາກເບ້ຍ. ຄ່າເຫຼົ່ານີ້ບໍ່ມີບົດບາດເປັນທາງການໃນເກມ ແຕ່ມີປະໂຫຍດຕໍ່ຜູ້ຫຼິ້ນ ແລະ ມີຄວາມຈຳເປັນໃນໝາກຮຸກຄອມພິວເຕີ ສຳລັບການປະເມີນສະຖານະພາບ.
 

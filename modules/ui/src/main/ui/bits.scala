@@ -5,7 +5,7 @@ import java.time.YearMonth
 import chess.format.Fen
 import scalalib.StringOps.addQueryParams
 
-import lila.core.i18n.Translate
+import lila.core.i18n.{ I18nKey as trans, Translate }
 import lila.core.config.ImageGetOrigin
 import lila.ui.ScalatagsTemplate.{ *, given }
 
@@ -117,7 +117,7 @@ object bits:
 
   def markdownTextarea(picfitIdPrefix: Option[String])(textareaTag: Tag)(using
       imageGetOrigin: ImageGetOrigin
-  )(using Me) =
+  )(using Me, Translate) =
     val canUploadImages = lila.core.security.canUploadImages(~picfitIdPrefix)
     div(
       cls := "markdown-textarea",
@@ -132,13 +132,15 @@ object bits:
       picfitIdPrefix.flatMap(imageDesignWidth).map(dw => attr("data-image-design-width") := dw)
     )(
       div(cls := "comment-header")(
-        button(cls := "header-tab write active", tpe := "button")("Write"),
+        button(cls := "header-tab write active", tpe := "button")(trans.web.uiWrite.txt()),
         button(
           cls := "header-tab preview",
           tpe := "button",
-          canUploadImages.option(title := "Preview and resize images")
-        )("Preview"),
-        canUploadImages.option(button(cls := "upload-image", tpe := "button", title := "Upload image"))
+          canUploadImages.option(title := trans.web.uiPreviewAndResizeImages.txt())
+        )(trans.web.uiPreview.txt()),
+        canUploadImages.option(
+          button(cls := "upload-image", tpe := "button", title := trans.web.uiUploadImage.txt())
+        )
       ),
       div(cls := "comment-content")(
         textareaTag,

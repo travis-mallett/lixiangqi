@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">محاسبهٔ رده‌بندی برای منابع انتخاب‌شده ممکن نیست.</string>
+  <string name="gameCatalogRedWins">بردهای قرمز</string>
+  <string name="gameCatalogDraws">تساوی‌ها</string>
+  <string name="gameCatalogBlackWins">بردهای سیاه</string>
+  <string name="gameCatalogNoOpenings">دسته‌بندی گشایش‌ها در دسترس نیست.</string>
+  <string name="gameCatalogNoVenues">اطلاعات محل برگزاری در دسترس نیست.</string>
+  <string name="gameCatalogUnspecifiedRound">دور نامشخص</string>
+  <string name="gameCatalogUnrecordedDate">تاریخ ثبت نشده است</string>
+  <string name="gameCatalogRoundSummary">%1$s دور ثبت‌شده · %2$s بازی</string>
+  <string name="gameCatalogNoMatchingRounds">هیچ نام دور یا بازی‌ای با منابع انتخاب‌شده مطابقت ندارد.</string>
+  <string name="gameCatalogOutcome">نتیجه</string>
+  <string name="gameCatalogGameColumn">بازی</string>
+  <string name="gameCatalogAnalysisLink">تحلیل ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">باز کردن بازی %1$s مقابل %2$s در بخش تحلیل</string>
+  <string name="gameCatalogUnavailable">پایگاه دادهٔ بازی‌ها در دسترس نیست.</string>
+  <string name="gameCatalogEventNotFound">رویدادی مطابق با «%1$s» در پایگاه داده پیدا نشد.</string>
+  <string name="gameCatalogTitleWithName">%1$s — پایگاه دادهٔ بازی‌ها</string>
+  <string name="gameCatalogNoGamesForSources">هیچ بازی‌ای با منابع انتخاب‌شده مطابقت ندارد.</string>
+  <string name="gameCatalogEventLoaded">آمار رویداد بارگذاری شد</string>
+  <string name="gameCatalogUpdatingEvent">در حال به‌روزرسانی آمار رویداد…</string>
+  <string name="gameCatalogNoEventSelected">رویدادی از پایگاه داده انتخاب نشده است.</string>
+  <string name="gameCatalogUndatedMatches">%1$s بازی از نتایج، تاریخ دقیق ندارند.</string>
+  <string name="gameCatalogNoDatedMatches">هیچ بازی تاریخ‌داری با فیلترهای فعلی مطابقت ندارد.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s بازی</string>
+  <string name="gameCatalogUndatedSuffix">%1$s مورد بدون تاریخ دقیق</string>
+  <string name="gameCatalogDatedSummary">%1$s بازی تاریخ‌دار · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s بازی تاریخ‌دار مطابق با جستجو، از %2$s تا %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">باز کردن صفحهٔ بازیکن %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">باز کردن صفحهٔ %1$s در پایگاه دادهٔ بازیکنان</string>
+  <string name="gameCatalogOpenEventStats">مشاهدهٔ آمار %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">هیچ بازی‌ای با این فیلترها مطابقت ندارد.</string>
+  <string name="gameCatalogSelectSource">دست‌کم یک منبع را انتخاب کنید.</string>
+  <string name="gameCatalogFirstPage">صفحهٔ ۱</string>
+  <string name="gameCatalogLoading">در حال بارگذاری بازی‌ها…</string>
+  <string name="gameCatalogNotAvailableYet">پایگاه دادهٔ بازی‌ها هنوز در دسترس نیست.</string>
+  <string name="gameCatalogPageOf">صفحهٔ %1$s از %2$s</string>
+  <string name="gameCatalogNoOpponents">نام حریفان در دسترس نیست.</string>
+  <string name="gameCatalogUndatedGames">%1$s بازی تاریخ دقیق ندارند.</string>
+  <string name="gameCatalogNoDatedGames">در این منابع هیچ بازی تاریخ‌داری موجود نیست.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s بازی تاریخ‌دار · %2$s تا %3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">برای منابع انتخاب‌شده بازی‌ای موجود نیست.</string>
+  <string name="gameCatalogPlayerNotFound">بازیکنی مطابق با «%1$s» در پایگاه داده پیدا نشد.</string>
+  <string name="gameCatalogPlayerLoaded">آمار بازیکن بارگذاری شد</string>
+  <string name="gameCatalogUpdatingPlayer">در حال به‌روزرسانی آمار بازیکن…</string>
+  <string name="gameCatalogReturnToPositionAfter">بازگشت به موقعیت پس از %1$s</string>
+  <string name="gameCatalogSideFilterHelp">بازی‌هایی نمایش داده می‌شوند که این بازیکن با مهره‌های %1$s بازی کرده است. در نوبت این بازیکن، هر ردیف یکی از انتخاب‌های او را نشان می‌دهد. در نوبت حریف، ردیف‌ها مسیرهایی را نشان می‌دهند که به آن پاسخ‌ها انجامیده‌اند.</string>
+  <string name="gameCatalogNoPlayerSelected">بازیکنی از پایگاه داده انتخاب نشده است.</string>
+  <string name="gameCatalogMasterGames">بازی‌های استادان</string>
+  <string name="gameCatalogAncientManuals">رساله‌های کهن</string>
+  <string name="gameCatalogOnlineTournaments">مسابقات آنلاین</string>
+  <string name="gameCatalogTopGames">بازی‌های برتر</string>
+  <string name="gameCatalogTopBlitzGames">برترین بازی‌های برق‌آسا</string>
+  <string name="gameCatalogOtherGames">سایر بازی‌ها</string>
+  <string name="gameCatalogUnder24Moves">کمتر از ۲۴ حرکت</string>
+  <string name="gameCatalogPlayerUploads">بارگذاری‌های بازیکنان</string>
+  <string name="gameCatalogUnassignedGames">بازی‌های دسته‌بندی‌نشده</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">بازی جدید این هفته اضافه شد!</item>
+    <item quantity="other">بازی جدید این هفته اضافه شد!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">نمایش بازی‌های %1$s تا %2$s از %3$s بازی</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s بازی ثبت‌شده · %2$s تا %3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s رویداد</item>
+    <item quantity="other">%2$s رویداد</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s بازی</item>
+    <item quantity="other">%2$s · %3$s بازی</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s بازی ثبت‌شده · %2$s · %3$s بازیکن</string>
+  <string name="gameCatalogNumberedRound">دور %s</string>
+</resources>

@@ -206,8 +206,6 @@
   <string name="youKnowHowToPlayChess">ທ່ານຮູ້ວິທີຫຼິ້ນໝາກຮຸກແລ້ວ, ຂໍສະແດງຄວາມຍິນດີ! ທ່ານຢາກເກັ່ງຂຶ້ນກວ່າເກົ່າບໍ?</string>
   <string name="register">ລົງທະບຽນ</string>
   <string name="getAFreeLichessAccount">ສະໝັກບັນຊີ Lichess ຟຣີ</string>
-  <string name="practice">ຝຶກຝົນ</string>
-  <string name="learnCommonChessPositions">ຮຽນຮູ້ຕຳແໜ່ງໝາກຮຸກທີ່ພົບເຫັນທົ່ວໄປ</string>
   <string name="puzzles">ປິດສະໜາ</string>
   <string name="exerciseYourTacticalSkills">ຝຶກທັກສະການວາງແຜນ (Tactics) ຂອງທ່ານ</string>
   <string name="videos">ວິດີໂອ</string>

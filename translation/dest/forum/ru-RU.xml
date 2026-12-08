@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Разделы</string>
+  <string name="introduction">Выберите раздел, чтобы посмотреть темы или начать обсуждение.</string>
+  <string name="newTopic">Новая тема</string>
+  <string name="chooseSection">Выберите раздел для своей темы</string>
+  <string name="viewTopics">Посмотреть темы</string>
+  <string name="latestDiscussion">Последнее обсуждение</string>
+  <string name="noDiscussions">Пока нет обсуждений</string>
+  <string name="firstTopic">Создайте первую тему в этом разделе.</string>
+  <string name="teamBoards">Разделы ваших команд</string>
+  <string name="moderatorBoards">Разделы модерации</string>
+  <string name="privateDiscussions">Закрытые обсуждения</string>
+  <string name="moderatorBoardsDescription">Обсуждения блогов и отчёты диагностики отделены от общих разделов.</string>
+  <string name="topic">Тема</string>
+  <string name="blogDiscussions">Обсуждения блогов сообщества</string>
+  <string name="blogDiscussionsDescription">Обсуждайте записи в блогах сообщества.</string>
+  <string name="diagnostics">Диагностика</string>
+  <string name="diagnosticsDescription">Ваши отчёты диагностики</string>
+  <string name="xiangqiDiscussion">Обсуждение сянци</string>
+  <string name="xiangqiDiscussionDescription">Обсуждайте стратегию, новости и события сянци.</string>
+  <string name="gameAnalysis">Разбор партий</string>
+  <string name="gameAnalysisDescription">Делитесь партиями и разбирайте позиции вместе с сообществом.</string>
+  <string name="feedback">Отзывы о LiXiangQi</string>
+  <string name="feedbackDescription">Сообщайте о проблемах и предлагайте улучшения для LiXiangQi.</string>
+  <string name="offTopic">Другие темы</string>
+  <string name="offTopicDescription">Общение на темы, не связанные с сянци.</string>
+  <string name="diagnosticPrivacy">Этот форум виден только вам и модераторам LiXiangQi.</string>
+</resources>

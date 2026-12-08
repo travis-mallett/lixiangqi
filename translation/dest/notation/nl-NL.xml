@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Zwart</string>
+  <string name="xiangqiNotation">Xiangqi-notatie</string>
+  <string name="notationTrainer">Notatietrainer</string>
+  <string name="xiangqiNotationTraining">Training in xiangqi-notatie</string>
+  <string name="averageScoreFromRedX">Gemiddelde score vanuit Rood: %s</string>
+  <string name="averageScoreFromBlackX">Gemiddelde score vanuit Zwart: %s</string>
+  <string name="averageScoreFromBothX">Gemiddelde score vanuit beide perspectieven: %s</string>
+  <string name="notationIntroduction">Zetnotatie is de taal waarin xiangqi-partijen worden vastgelegd, bestudeerd en besproken.</string>
+  <string name="notationStructure">Een notatiezet vermeldt het stuk, de beginlijn of volgorde, de richting en de bestemming.</string>
+  <string name="moveFromNotationExplanation">Bij Zet uit notatie staat een geldige zet; voer die uit op het bord.</string>
+  <string name="writeNotationExplanation">Bij Notatie schrijven wordt een geldige zet gedaan; voer de notatie in die deze beschrijft.</string>
+  <string name="youHaveThirtySeconds">Je hebt 30 seconden om zo veel mogelijk notatieoefeningen op te lossen.</string>
+  <string name="goAsLongAsYouWant">Oefen zonder tijdslimiet.</string>
+  <string name="startTraining">Training starten</string>
+  <string name="moveFromNotation">Zet uit notatie</string>
+  <string name="writeNotation">Notatie schrijven</string>
+  <string name="trainingMode">Trainingsmodus</string>
+  <string name="notationSystem">Notatiesysteem</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Chinese WXF-notatie (炮二平五)</string>
+  <string name="playThisMove">Speel deze zet</string>
+  <string name="nameTheMove">Welke zet is er gespeeld?</string>
+  <string name="yourNotation">Jouw notatie</string>
+  <string name="checkAnswer">Controleren</string>
+  <string name="boardPerspective">Bordperspectief</string>
+  <string name="showBoardCoordinates">Toon bordcoördinaten</string>
+  <string name="sideToMove">Aan zet</string>
+  <string name="red">Rood</string>
+  <string name="redSide">Rode kant</string>
+  <string name="blackSide">Zwarte kant</string>
+  <string name="both">Beide</string>
+  <string name="practiceTime">Oefentijd</string>
+  <string name="notationBoard">Trainingsbord voor xiangqi-notatie</string>
+</resources>

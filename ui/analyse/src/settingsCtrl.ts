@@ -22,10 +22,15 @@ const defaultSettings = Object.freeze(new Settings());
 export type SettingKey = keyof Settings;
 
 export class SettingsCtrl extends Settings {
-  private readonly key = ['analyse', myUserId(), 'settings'].filter(Boolean).join('.');
+  private get key() {
+    return ['analyse', myUserId(), this.inGame ? 'notebook' : 'settings'].filter(Boolean).join('.');
+  }
   private readonly throttledSave = throttle(1000, () => this.save());
 
-  constructor(public readonly redraw?: () => void) {
+  constructor(
+    public readonly redraw?: () => void,
+    readonly inGame = false,
+  ) {
     super();
     const local = localStorage.getItem(this.key);
     try {
@@ -33,6 +38,22 @@ export class SettingsCtrl extends Settings {
     } catch {
       localStorage.removeItem(this.key);
     }
+    if (inGame)
+      Object.assign(
+        this,
+        Object.fromEntries(
+          this.keys()
+            .filter(key => !this.allowed(key))
+            .map(key => [key, false]),
+        ),
+      );
+  }
+
+  allowed(key: SettingKey): boolean {
+    return (
+      !this.inGame ||
+      ['inline', 'disclosureMode', 'showVariationArrows', 'showMoveAnnotationsOnBoard'].includes(key)
+    );
   }
 
   keys(): SettingKey[] {
@@ -40,6 +61,7 @@ export class SettingsCtrl extends Settings {
   }
 
   set<K extends SettingKey>(key: K, value: Settings[K]) {
+    if (!this.allowed(key)) return;
     const oldValue = this[key];
     if (oldValue === value) return;
     this[key] = value;

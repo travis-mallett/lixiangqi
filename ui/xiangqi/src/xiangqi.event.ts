@@ -101,7 +101,7 @@ function playerSearchTerm(player: CatalogPlayer): string {
 function playerLink(player: CatalogPlayer): HTMLAnchorElement {
   const link = document.createElement('a');
   link.className = 'games-database__player';
-  link.textContent = player.name || 'Unknown';
+  link.textContent = player.name || i18n.site.unknown;
   link.href = databasePlayerUrl(playerSearchTerm(player));
   return link;
 }
@@ -121,7 +121,7 @@ function renderStandings(summary: EventDatabaseSummary): void {
     const cell = document.createElement('td');
     cell.colSpan = 7;
     cell.className = 'games-database__empty';
-    cell.textContent = 'No standings can be calculated for the selected sources.';
+    cell.textContent = i18n.gameCatalog.gameCatalogNoStandings;
     row.append(cell);
     standingsRows.replaceChildren(row);
     return;
@@ -171,9 +171,9 @@ function rankedRow(name: string, games: number, total: number): HTMLDivElement {
 function renderInsights(summary: EventDatabaseSummary): void {
   const total = summary.totalGames;
   const outcomes: Array<[string, number, string]> = [
-    ['red', summary.redWins, 'Red wins'],
-    ['draws', summary.draws, 'Draws'],
-    ['black', summary.blackWins, 'Black wins'],
+    ['red', summary.redWins, i18n.gameCatalog.gameCatalogRedWins],
+    ['draws', summary.draws, i18n.gameCatalog.gameCatalogDraws],
+    ['black', summary.blackWins, i18n.gameCatalog.gameCatalogBlackWins],
   ];
   const bar = required('#event-results-bar');
   const legend = required('#event-results-legend');
@@ -197,16 +197,20 @@ function renderInsights(summary: EventDatabaseSummary): void {
   openingsList.replaceChildren(
     ...summary.topOpenings.map(opening => rankedRow(opening.name, opening.games, total)),
   );
-  if (!summary.topOpenings.length) openingsList.textContent = 'No opening classifications are available.';
+  if (!summary.topOpenings.length) openingsList.textContent = i18n.gameCatalog.gameCatalogNoOpenings;
 
   placesList.replaceChildren(
     ...summary.places.map(place => {
       const item = document.createElement('span');
-      item.textContent = `${place.name} · ${place.games.toLocaleString()} ${place.games === 1 ? 'game' : 'games'}`;
+      item.textContent = i18n.gameCatalog.gameCatalogPlaceGameCount(
+        place.games,
+        place.name,
+        place.games.toLocaleString(),
+      );
       return item;
     }),
   );
-  if (!summary.places.length) placesList.textContent = 'No venue information is available.';
+  if (!summary.places.length) placesList.textContent = i18n.gameCatalog.gameCatalogNoVenues;
 }
 
 function eventResultLabel(result: number): string {
@@ -216,14 +220,14 @@ function eventResultLabel(result: number): string {
 }
 
 function roundTitle(name: string): string {
-  if (!name) return 'Unspecified round';
+  if (!name) return i18n.gameCatalog.gameCatalogUnspecifiedRound;
   if (/^round\b/i.test(name) || !/^\d/.test(name)) return name;
-  return `Round ${name}`;
+  return i18n.gameCatalog.gameCatalogNumberedRound(name);
 }
 
 function roundDate(dates: string[]): string {
   const labels = [...new Set(dates.map(date => formatRecordedDate(date)))];
-  if (!labels.length) return 'Date not recorded';
+  if (!labels.length) return i18n.gameCatalog.gameCatalogUnrecordedDate;
   if (labels.length === 1) return labels[0];
   return `${labels[0]} – ${labels[labels.length - 1]}`;
 }
@@ -242,8 +246,11 @@ function roundPlayerCell(game: CatalogGame, color: 'red' | 'black'): HTMLTableCe
 function renderRounds(result: EventDatabaseResult): void {
   const gameCount = result.rounds.reduce((total, round) => total + round.games.length, 0);
   roundsSummary.textContent = result.rounds.length
-    ? `${result.rounds.length.toLocaleString()} recorded rounds · ${gameCount.toLocaleString()} games`
-    : 'No round labels or games match the selected sources.';
+    ? i18n.gameCatalog.gameCatalogRoundSummary(
+        result.rounds.length.toLocaleString(),
+        gameCount.toLocaleString(),
+      )
+    : i18n.gameCatalog.gameCatalogNoMatchingRounds;
   roundList.replaceChildren(
     ...result.rounds.map(round => {
       const card = document.createElement('article');
@@ -260,7 +267,12 @@ function renderRounds(result: EventDatabaseResult): void {
       table.className = 'slist event-database__round-table';
       const thead = document.createElement('thead');
       const headingRow = document.createElement('tr');
-      for (const label of ['Red', 'Outcome', 'Black', 'Game']) {
+      for (const label of [
+        i18n.site.red,
+        i18n.gameCatalog.gameCatalogOutcome,
+        i18n.site.black,
+        i18n.gameCatalog.gameCatalogGameColumn,
+      ]) {
         const cell = document.createElement('th');
         cell.textContent = label;
         headingRow.append(cell);
@@ -276,8 +288,11 @@ function renderRounds(result: EventDatabaseResult): void {
         const link = document.createElement('a');
         link.className = 'event-database__game-link';
         link.href = analysisGameUrl(game.id);
-        link.textContent = 'Analysis ↗';
-        link.setAttribute('aria-label', `Open ${game.red.name} versus ${game.black.name} in Analysis`);
+        link.textContent = i18n.gameCatalog.gameCatalogAnalysisLink;
+        link.setAttribute(
+          'aria-label',
+          i18n.gameCatalog.gameCatalogOpenGameAnalysis(game.red.name, game.black.name),
+        );
         action.append(link);
         row.append(roundPlayerCell(game, 'red'), outcome, roundPlayerCell(game, 'black'), action);
         tbody.append(row);
@@ -300,10 +315,10 @@ function renderSourceCounts(result: EventDatabaseResult): void {
 }
 
 function renderEvent(result: EventDatabaseResult): void {
-  if (!result.available) throw new Error(result.error || 'The games database is unavailable.');
-  if (!result.event) throw new Error(`No database event matches “${requestedEvent}”.`);
+  if (!result.available) throw new Error(result.error || i18n.gameCatalog.gameCatalogUnavailable);
+  if (!result.event) throw new Error(i18n.gameCatalog.gameCatalogEventNotFound(requestedEvent));
   eventNameElement.textContent = result.event.name;
-  document.title = `${result.event.name} — Games Database`;
+  document.title = i18n.gameCatalog.gameCatalogTitleWithName(result.event.name);
   renderSourceCounts(result);
   if (result.summary?.totalGames) {
     renderMetrics(result.summary);
@@ -313,9 +328,11 @@ function renderEvent(result: EventDatabaseResult): void {
     const first = formatRecordedDate(result.summary.firstPlayedAt);
     const last = formatRecordedDate(result.summary.lastPlayedAt);
     const dateRange = first === last ? first : `${first}–${last}`;
-    eventRangeElement.textContent =
-      `${result.summary.totalGames.toLocaleString()} recorded games · ${dateRange} · ` +
-      `${result.summary.players.toLocaleString()} players`;
+    eventRangeElement.textContent = i18n.gameCatalog.gameCatalogEventRecordSummary(
+      result.summary.totalGames.toLocaleString(),
+      dateRange,
+      result.summary.players.toLocaleString(),
+    );
   } else {
     const emptySummary: EventDatabaseSummary = {
       totalGames: 0,
@@ -333,9 +350,9 @@ function renderEvent(result: EventDatabaseResult): void {
     renderStandings(emptySummary);
     renderInsights(emptySummary);
     renderRounds(result);
-    eventRangeElement.textContent = 'No games match the selected sources.';
+    eventRangeElement.textContent = i18n.gameCatalog.gameCatalogNoGamesForSources;
   }
-  pageStatus.textContent = 'Event statistics loaded';
+  pageStatus.textContent = i18n.gameCatalog.gameCatalogEventLoaded;
   pageStatus.classList.remove('error');
   pageContent.hidden = false;
 }
@@ -345,7 +362,7 @@ async function loadEvent(): Promise<void> {
   controller = new AbortController();
   const signal = controller.signal;
   saveUrlState();
-  pageStatus.textContent = 'Updating event statistics…';
+  pageStatus.textContent = i18n.gameCatalog.gameCatalogUpdatingEvent;
   pageStatus.classList.remove('error');
   try {
     const result = await requestXiangqi<EventDatabaseResult>(
@@ -480,7 +497,7 @@ export default function init(bootstrap: EventPageBootstrap = {}): void {
   endpoint = bootstrap.explorerEndpoint || '';
   requestedEvent = bootstrap.event?.trim() || '';
   if (!requestedEvent) {
-    pageStatus.textContent = 'No database event was selected.';
+    pageStatus.textContent = i18n.gameCatalog.gameCatalogNoEventSelected;
     pageStatus.classList.add('error');
     return;
   }

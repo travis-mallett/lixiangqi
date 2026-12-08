@@ -90,6 +90,7 @@ export interface MoveTreeViewOptions<N extends MoveTreeNode = XiangqiTreeNode> {
   hideMoveDisclosure?: boolean;
   glyphs?: (node: N) => Glyph[];
   evaluation?: (node: N) => { cp?: number; mate?: number } | undefined;
+  latestMove?: (node: N) => boolean;
   moveClasses?: (node: N) => Record<string, boolean>;
   reorderSibling?: (path: string, target: string) => void;
   canReorder?: () => boolean;
@@ -151,7 +152,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     if (!children.length) {
       const empty = document.createElement('span');
       empty.className = 'xiangqi-analysis__empty';
-      empty.textContent = this.opts.emptyText ?? 'Play a move on the board to begin analysis.';
+      empty.textContent = this.opts.emptyText ?? i18n.site.moveTreeStartAnalysis;
       this.opts.element.replaceChildren(
         this.inlineTitleBlock(this.opts.tree().root),
         this.commentBlock(this.opts.tree().root),
@@ -165,6 +166,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       this.opts.element.replaceChildren(
         renderPlayerColumnTree(this.opts.tree().root, {
           columns: this.opts.playerColumns,
+          beforeMove: node => this.positionMarker(node),
           children: node => this.children(node),
           move: node => this.moveElement(node, false),
           comments: node => {
@@ -183,7 +185,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       return;
     }
 
-    if (isMobileMoveTreeLayout()) {
+    if (isMobileMoveTreeLayout() && !this.opts.latestMove) {
       this.renderHorizontalMoves(scrollToActive);
       return;
     }
@@ -199,7 +201,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     const element = this.opts.element;
     const active = element.querySelector<HTMLElement>('.active');
     if (!active) return;
-    if (isMobileMoveTreeLayout() && !this.opts.playerColumns) {
+    if (isMobileMoveTreeLayout() && !this.opts.playerColumns && !this.opts.latestMove) {
       element.scrollLeft = horizontalMoveListScrollPosition(element, active);
     } else {
       const scroller = this.opts.verticalScrollContainer ?? element;
@@ -287,6 +289,8 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     while (node) {
       if (this.opts.conceal?.(node, isMainline) === 'hide') break;
       branch.append(this.inlineTitleBlock(node));
+      const marker = this.positionMarker(node);
+      if (marker) branch.append(marker);
       branch.append(this.moveElement(node, firstInLine));
       const comment = this.commentBlock(node);
       const hasComment = comment.childNodes.length > 0;
@@ -335,10 +339,12 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       const parityClass = move.number % 2 === 0 ? 'move-parity-even' : 'move-parity-odd';
       const titleBlock = this.inlineTitleBlock(node);
       const expanded = siblings.length > 0 && !this.opts.tree().parentNode(node.path).collapsed;
-      if (titleBlock.childNodes.length) {
+      const marker = this.positionMarker(node);
+      if (titleBlock.childNodes.length || marker) {
         if (row && rowNumber === move.number && move.mover === 'black')
           row.append(this.moveEllipsis('black'));
         branch.append(titleBlock);
+        if (marker) branch.append(marker);
         row = undefined;
       }
       if (!row || rowNumber !== move.number) {
@@ -388,9 +394,11 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       : undefined;
     const grouped = indicators.length > 0 || Boolean(disclosureTarget);
     const move = this.moveButton(node, firstInLine, !grouped);
+    move.classList.toggle('latest-move-cell', !grouped && move.classList.contains('latest-move'));
     if (!grouped) return move;
     const group = document.createElement('span');
     group.className = `xiangqi-analysis__move-group ${this.moveMeta(node).mover}-move`;
+    group.classList.toggle('latest-move-cell', move.classList.contains('latest-move'));
     group.classList.toggle('active', this.opts.activePath() === node.path);
     group.classList.toggle(
       'conceal',
@@ -481,7 +489,11 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     for (const [name, enabled] of Object.entries(this.opts.moveClasses?.(node) ?? {}))
       button.classList.toggle(name, enabled);
     button.dataset.path = node.path;
-    button.title = this.opts.moveTitle?.(node) ?? `${this.moveNotation(node)} (${node.uci})`;
+    const latest = this.opts.latestMove?.(node) ?? false;
+    button.classList.toggle('latest-move', latest);
+    button.title = latest
+      ? i18n.site.notebookLatestMove
+      : (this.opts.moveTitle?.(node) ?? `${this.moveNotation(node)} (${node.uci})`);
     button.setAttribute('aria-label', button.title);
     if (this.opts.activePath() === node.path) button.setAttribute('aria-current', 'step');
 
@@ -568,8 +580,13 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     return extractInlineTitles(comments).map(({ title }) => ({ text: title }));
   }
 
-  private inlineTitleBlock(node: N): HTMLElement | DocumentFragment {
-    const titles = this.resolveInlineTitles(node);
+  private positionMarker(node: N) {
+    return this.opts.latestMove?.(node)
+      ? this.inlineTitleBlock(node, [{ text: i18n.site.notebookLatestPosition }])
+      : undefined;
+  }
+
+  private inlineTitleBlock(node: N, titles = this.resolveInlineTitles(node)): HTMLElement | DocumentFragment {
     if (!titles.length) return document.createDocumentFragment();
     const wrapper = document.createElement('div');
     wrapper.className = 'xiangqi-analysis__inline-titles';
@@ -686,8 +703,8 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       this.menu?.append(button);
     };
     if (!onMainline) action('Promote variation', () => tree.promoteAt(path, false));
-    if (!onMainline) action('Make main line', () => tree.promoteAt(path, true));
-    if (onMainline) action('Convert to variation', () => tree.forceVariationAt(path, true));
+    if (!onMainline) action(i18n.site.moveTreeMakeMainline, () => tree.promoteAt(path, true));
+    if (onMainline) action(i18n.site.moveTreeConvertToVariation, () => tree.forceVariationAt(path, true));
     if (moveNode.children.length > 1)
       action(moveNode.collapsed ? 'Expand variations' : 'Collapse variations', () => {
         moveNode.collapsed = !moveNode.collapsed;

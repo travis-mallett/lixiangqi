@@ -1,2 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="hiUser">Здраво, %s</string>
+  <string name="awaitQuestion">Шта се код тебе дешавало ове године?</string>
+  <string name="initTitle">Каква година сјангћија за тобом!</string>
+  <string name="noGamesText">Ове године немаш ниједну одиграну партију.</string>
+  <string name="noGamesCta">Хоћеш ли сада да играш?</string>
+  <string name="gamesYouWon">А победа је било %s!</string>
+  <string name="gamesNextQuestion">Колико је требало за тај успех?</string>
+  <string name="timeSpentPlayingExclam">Време проведено у игри: %s!</string>
+  <string name="timeTooMuch">То је стварно превише сјангћија.</string>
+  <string name="timeALot">То је баш много сјангћија.</string>
+  <string name="timeReasonable">То делује као разумна количина сјангћија.</string>
+  <string name="timeHowManyMoves">Колико је потеза стало у све то време?</string>
+  <plurals name="nbMovesPlayed">
+    <item quantity="one">Одигран је %s потез</item>
+    <item quantity="few">Одиграна су %s потеза</item>
+    <item quantity="other">Одиграно је %s потеза</item>
+  </plurals>
+  <plurals name="nbMoves">
+    <item quantity="one">%s потез</item>
+    <item quantity="few">%s потеза</item>
+    <item quantity="other">%s потеза</item>
+  </plurals>
+  <string name="xiangqiFoes">Твоји најчешћи противници у сјангћију</string>
+  <string name="firstMoveStats">је био твој први потез у %s партија црвеним фигурама</string>
+  <plurals name="puzzlesThanksVoting">
+    <item quantity="one">Хвала ти на оцени за %s задатак.</item>
+    <item quantity="few">Хвала ти на оценама за %s задатка.</item>
+    <item quantity="other">Хвала ти на оценама за %s задатака.</item>
+  </plurals>
+  <string name="puzzlesHelpedTagging">Уз твоју помоћ означено је и %s од њих.</string>
+  <string name="puzzlesNone">Ове године немаш решених задатака.</string>
+  <string name="puzzlesTryNow">Хоћеш ли сада да пробаш неки?</string>
+  <string name="puzzlesYouWonOnFirstTry">Из првог покушаја успешно је решено %s задатака!</string>
+  <string name="sourcesTitle">Где си налазио партије?</string>
+  <string name="perfsTitle">С којим темпом игре су одигране твоје партије?</string>
+  <string name="malwareNoneLoaded">Учитане рекламе и алатке за праћење: %s</string>
+  <string name="malwareNoSell">Нисмо продавали твоје личне податке</string>
+  <string name="malwareNoAbuse">Нисмо користили твој уређај против тебе</string>
+  <string name="malwareWarningPrefix">Други сајтови то ипак раде, зато %s.</string>
+  <string name="malwareWarningCta">буди опрезан</string>
+  <string name="thanksTitle">Хвала ти што играш на сајту LiXiangQi!</string>
+  <string name="thanksHaveAGreat">Драго нам је што си овде. Желимо ти сјајну %s!</string>
+  <string name="patronCostsThisYear">Овогодишњи %1$s сајта LiXiangQi износили су %2$s.</string>
+  <string name="patronCosts">трошкови</string>
+  <string name="patronCharity">Ми смо пројекат заједнице који се у потпуности финансира донацијама.</string>
+  <string name="patronConsiderDonating">Ако смо ти ове године пружили забаву или верујеш у наш рад, размисли о томе да нас %s!</string>
+  <string name="patronMakeDonation">подржиш донацијом</string>
+  <string name="shareableTitle">Мој преглед за %s</string>
+  <string name="shareableSpentPlaying">проведено у игри</string>
+  <string name="shareableMostPlayedOpponent">најчешћи противник</string>
+  <string name="shareableFavouriteVariant">омиљена варијанта</string>
+  <string name="shareableFavouriteTimeControl">омиљени темпо игре</string>
+  <plurals name="shareableNbPuzzlesSolved">
+    <item quantity="one">Решен је %s задатак</item>
+    <item quantity="few">Решена су %s задатка</item>
+    <item quantity="other">Решено је %s задатака</item>
+  </plurals>
+  <string name="recapReady">Твој преглед за %s је спреман!</string>
+</resources>

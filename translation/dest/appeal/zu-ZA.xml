@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="cleanAllGood">I-akhawunti yakho ayimakiwe futhi ayinamingcele. Konke kuhamba kahle!</string>
+  <string name="engineMarked">I-akhawunti yakho ibekelwe imingcele ngenxa yokusebenzisa usizo lwangaphandle emidlalweni.</string>
+  <string name="engineMarkedInfo">Lokhu sikuchaza njengokusebenzisa noma yiluphi usizo lwangaphandle ukwengeza ulwazi lwakho noma ikhono lakho lokubala iminyakazo, noma kokubili, ukuze uthole inzuzo engafanele ngaphezu kwembangi yakho. Bheka ikhasi elithi %s ukuze uthole imininingwane eyengeziwe.</string>
+  <string name="arenaBanned">I-akhawunti yakho ivinjelwe ukujoyina imiqhudelwano ye-Arena.</string>
+  <string name="prizeBanned">I-akhawunti yakho ivinjelwe emiqhudelwaneni enemiklomelo yangempela.</string>
+  <string name="boosterMarked">I-akhawunti yakho imakwe ngenxa yokuguqula amaphuzu ezinga ngokungafanele.</string>
+  <string name="boosterMarkedInfo">Lokhu sikuchaza njengokushintsha amaphuzu ezinga ngamabomu ngokuhlulwa emidlalweni ngenhloso noma ngokudlala nenye i-akhawunti ehlulwa ngenhloso.</string>
+  <string name="accountMuted">I-akhawunti yakho ivinjelwe ukuxhumana nabanye.</string>
+  <string name="accountMutedInfo">Funda %s yethu. Ukwephula imihlahlandlela yokuxhumana kungaholela ekutheni i-akhawunti yakho ivinjelwe ukuxhumana nabanye.</string>
+  <string name="excludedFromLeaderboards">I-akhawunti yakho ikhishiwe ezinhlwini zabaphambili.</string>
+  <string name="excludedFromLeaderboardsInfo">Lokhu sikuchaza njengokusebenzisa noma iyiphi indlela engafanele ukuze ungene ohlwini lwabaphambili.</string>
+  <string name="closedByModerators">I-akhawunti yakho ivalwe abaphathi.</string>
+  <string name="hiddenBlog">Amabhulogi akho afihlwe abaphathi.</string>
+  <string name="hiddenBlogInfo">Qiniseka ukuthi uphinde ufunde %s yethu.</string>
+  <string name="playTimeout">Uvinjelwe ukudlala okwesikhashana.</string>
+  <string name="temporarilyRestrictedFromPlaying">I-akhawunti yakho ivinjelwe ukudlala okwesikhashana.</string>
+  <string name="communicationGuidelines">imihlahlandlela yokuxhumana</string>
+  <string name="blogRules">imithetho yamabhulogi</string>
+  <string name="fairPlay">Ukudlala ngobulungisa</string>
+</resources>

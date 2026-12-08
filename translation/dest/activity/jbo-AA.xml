@@ -5,9 +5,6 @@
   <plurals name="supportedNbMonths">
     <item quantity="other">sarji la .litces. ze\'a nu\'i la\'u lo masti be li %1$s ta\'i lo nu me %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="other">crezenzu\'e se pi\'o %1$s lo nabmi be se ra\'a %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="other">dafyfa\'i %s lo nabmi be se ra\'a kavytadji</item>
   </plurals>

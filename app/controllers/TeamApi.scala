@@ -96,7 +96,7 @@ final class TeamApi(env: Env, apiC: => Api) extends LilaController(env):
         .get(name)
         .fold(fuccess(ApiResult.ClientError("incorrect setting key"))): change =>
           bindForm(change.form)(
-            form => fuccess(ApiResult.ClientError(form.errors.flatMap(_.messages).mkString("\n"))),
+            form => fuccess(ApiResult.ClientError(form.errors.flatMap(rawFormMessages).mkString("\n"))),
             v =>
               for
                 automodText <- api.update(change.update(v)(team))

@@ -90,4 +90,31 @@ Hãy chơi thêm nhiều ván cờ nhanh và cờ chậm để có cơ hội có
   <string name="noPuzzlesToShow">Chưa có gì cả, hãy giải một vài câu đố trước đã!</string>
   <string name="improvementAreasDescription">Luyện tập chúng để tối ưu hóa tiến trình của bạn!</string>
   <string name="strengthDescription">Bạn thể hiện tốt nhất ở những lĩnh vực này</string>
+  <string name="continuationAllowed">Nước đi chưa tối ưu nhất, nhưng được phép tiếp tục.</string>
+  <string name="hint">Gợi ý</string>
+  <string name="lineDrawn">Biến này hòa</string>
+  <string name="advantageLost">Đã mất quá nhiều lợi thế</string>
+  <string name="restartPuzzle">Chơi lại câu đố</string>
+  <string name="restart">Khởi động lại</string>
+  <string name="findTheBestMoveForRed">Tìm nước đi tốt nhất cho bên Đỏ.</string>
+  <string name="thisIsTheBestMove">Đây là nước đi tốt nhất</string>
+  <string name="alternativeEvaluationUnavailable">Không thể xác minh nước đi này. Hãy thử lại hoặc chọn nước khác. Không ghi nhận kết quả.</string>
+  <string name="lineLost">Biến này thua</string>
+  <string name="mateExceedsAllowance">Vẫn thắng, nhưng vượt quá số nước cho phép</string>
+  <string name="evaluatingMove">Đang đánh giá nước đi</string>
+  <string name="forcedMateLost">Đã mất thế chiếu bí bắt buộc</string>
+  <string name="tryAnotherMove">Thử nước đi khác</string>
+  <string name="moveAllowanceExceeded">Đã đạt giới hạn số nước đi</string>
+  <string name="mateAllowanceDetail">Vẫn thắng, nhưng vượt quá số nước cho phép: M%1$s → M%2$s</string>
+  <string name="analyze">Phân tích</string>
+  <string name="tryAgain">Thử lại</string>
+  <string name="noQualifyingThemes">Không có chủ đề nào đáp ứng tiêu chí so sánh trong khoảng thời gian đã chọn.</string>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Lời giải mẫu: %s nước đi.</item>
+    <item quantity="other">Lời giải mẫu: %s nước đi.</item>
+  </plurals>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Giải câu đố trong %s nước đi.</item>
+    <item quantity="other">Giải câu đố trong %s nước đi.</item>
+  </plurals>
 </resources>

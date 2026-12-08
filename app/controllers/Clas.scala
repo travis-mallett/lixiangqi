@@ -7,6 +7,7 @@ import play.api.mvc.*
 import scalalib.model.Days
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.clas.ClasForm.ClasData
 import lila.clas.{ ClasBulk, ClasBulkForm, Student }
 import lila.core.id.{ ClasId, ClasInviteId }
@@ -213,7 +214,10 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
             redirect = Redirect(routes.Clas.bulkActions(id))
             res <- done match
               case Done => redirect.flashSuccess.toFuccess
-              case Fail => redirect.flashFailure(s"Action ${data.action} not supported.").toFuccess
+              case Fail =>
+                redirect
+                  .flashFailure(I18nKey.web.flashClasUnsupportedAction.txt(data.action)(using ctx.translate))
+                  .toFuccess
               case CloseAccounts(users) =>
                 users
                   .sequentiallyVoid(env.api.accountTermination.disable(_, forever = false))

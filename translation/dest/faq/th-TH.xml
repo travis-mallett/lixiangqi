@@ -37,9 +37,6 @@
   <string name="durationFormula">(เวลาเริ่มต้นของนาฬิกา) + 40 × (เวลาเสริมของนาฬิกา)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤%1$sวิ = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$sวิ= %2$s</string>
-  <string name="whatVariantsCanIplay">เราเล่นหมากรุกได้กี่รูปแบบใน Lichess</string>
-  <string name="lichessSupportChessAnd">หมากรุกทั่วไป และ %1$s</string>
-  <string name="eightVariants">หมากรุก 8 รูปแบบ</string>
   <string name="whatIsACPL">\"การสูญเสียหนึ่งร้อยเปอร์เซ็นต์โดยเฉลี่ย\"คืออะไร</string>
   <string name="acplExplanation">การเสียเบี้ยร้อยละโดยเฉลี่ยคือหน่วยการวัดในหมากรุกที่แสดงถึงความเป็นต่อ เบี้ยเซนติ(centipawn) มีค่าเท่ากับ 1/100 ของเบี้ย ดังนั้น 100 เบี้ยเซนติจะเท่ากับเบี้ย 1 ตัว ค่านี้ไม่มีผลต่อเกมแต่มีประโยชน์ต่อผู้เล่นมาก 
  

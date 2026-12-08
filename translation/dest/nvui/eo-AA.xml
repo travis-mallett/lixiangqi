@@ -37,5 +37,5 @@
   <string name="sanLongCastling" comment="O-O-O in standard notation">longa aroko</string>
   <string name="invalidMove">Nevalida movo</string>
   <string name="premoveCancelled">Nuligita antaŭmovo</string>
-  <string name="pgnAndFen">PNG kaj FEN</string>
+  <string name="pgnAndFen">PGN kaj FEN</string>
 </resources>

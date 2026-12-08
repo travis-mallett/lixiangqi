@@ -23,7 +23,7 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
   private def invalid(form: Form[?]) = BadRequest(
     Json.obj(
       "error" -> "validation_error",
-      "fields" -> form.errors.groupMap(_.key)(_.message)
+      "fields" -> form.errors.groupMap(_.key)(rawFormMessage)
     )
   )
 
@@ -180,9 +180,11 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
                               case _ if form.errors.exists(_.message == "blankedPassword") =>
                                 "password_reset_required"
                               case _
-                                  if form.errors.exists(_.message.startsWith("This password is too easy")) =>
+                                  if form.errors.exists(_.message == "validation:weakPasswordNeedsReset") =>
                                 "password_reset_required"
-                              case _ if form.errors.exists(_.message.startsWith("2-Factor Authentication")) =>
+                              case _
+                                  if form.errors
+                                    .exists(_.message == "validation:twoFactorRequiredOnNetwork") =>
                                 "two_factor_required"
                               case _ => "invalid_credentials"
                             fuccess(error(401, code))

@@ -6,10 +6,6 @@
     <item quantity="one">%2$s ಆಗಿ lichess.org ಅನ್ನು %1$s ತಿಂಗಳು ಪ್ರೋತ್ಸಾಹಿಸಿದ್ದಾರೆ</item>
     <item quantity="other">%2$s ಆಗಿ lichess.org ಅನ್ನು %1$s ತಿಂಗಳುಗಳಷ್ಟು ಪ್ರೋತ್ಸಾಹಿಸಿದ್ದಾರೆ</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">%2$s ವಿಭಾಗದಲ್ಲಿ %1$s ಸನ್ನಿವೇಶವನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿದ್ದಾರೆ</item>
-    <item quantity="other">%2$s ವಿಭಾಗದಲ್ಲಿ %1$s ಸನ್ನಿವೇಶಗಳನ್ನು ಅಭ್ಯಾಸ ಮಾಡಿದ್ದಾರೆ</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s ಚತುರ ಒಗಟಗನ್ನು ಬಿಡಿಸಿದ್ದಾರೆ</item>
     <item quantity="other">%s ಚತುರ ಒಗಟುಗಳನ್ನು ಬಿಡಿಸಿದ್ದಾರೆ</item>

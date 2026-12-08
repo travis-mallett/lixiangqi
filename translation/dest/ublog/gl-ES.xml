@@ -52,7 +52,7 @@
   <string name="imageAlt">Texto alternativo da imaxe</string>
   <string name="imageCredit">Créditos da imaxe</string>
   <string name="deleteBlog">Borra para sempre esta publicación</string>
-  <string name="safeToUseImages">É seguro usar imaxes das seguintes webs: </string>
+  <string name="safeToUseImages">É seguro usar imaxes das seguintes webs:</string>
   <string name="selectPostTopics">Selecciona os temas dos que trata este artigo</string>
   <string name="useImagesYouMadeYourself">Tamén podes usar imaxes deseñadas por ti, as túas fotos, capturas de pantalla de Lichess... calquera cousa que non teña dereitos de autor doutra persoa.</string>
   <string name="safeAndRespectfulContent">Por favor, publica só contido seguro e respectuoso. Non copies o contido doutra persoa.</string>

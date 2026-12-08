@@ -397,7 +397,6 @@
   <string name="viewTournament">Veyer torneyo</string>
   <string name="backToTournament">Tornar a lo torneyo</string>
   <string name="noDrawBeforeSwissLimit">No se puet ofrir taulas antes de fer 30 movimientos en os torneyos suizos.</string>
-  <string name="thematic">Tematico</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partida per puntos</item>
     <item quantity="other">≥ %s partidas per puntos</item>

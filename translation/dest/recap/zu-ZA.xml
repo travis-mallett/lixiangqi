@@ -1,2 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="hiUser">Sawubona, %s</string>
+  <string name="awaitQuestion">Yini obuyenza kulo nyaka?</string>
+  <string name="initTitle">Yaze yaba yinhle imidlalo yakho ye-xiangqi kulo nyaka!</string>
+  <string name="noGamesText">Awudlalanga mdlalo kulo nyaka.</string>
+  <string name="noGamesCta">Uyafuna ukudlala manje?</string>
+  <string name="gamesYouWon">Futhi unqobe kwengu-%s!</string>
+  <string name="gamesNextQuestion">Kudingekeni ukuze ufike lapho?</string>
+  <string name="timeSpentPlayingExclam">Uchithe u-%s udlala!</string>
+  <string name="timeTooMuch">Usuyidlale ngokweqile i-xiangqi.</string>
+  <string name="timeALot">Udlale i-xiangqi kakhulu.</string>
+  <string name="timeReasonable">Leso sibonakala siyisikhathi esikahle sokudlala i-xiangqi.</string>
+  <string name="timeHowManyMoves">Mingaki iminyakazo oyidlale kuso sonke leso sikhathi?</string>
+  <plurals name="nbMovesPlayed">
+    <item quantity="one">Kudlalwe umnyakazo ongu-%s</item>
+    <item quantity="other">Kudlalwe iminyakazo engu-%s</item>
+  </plurals>
+  <plurals name="nbMoves">
+    <item quantity="one">Umnyakazo ongu-%s</item>
+    <item quantity="other">Iminyakazo engu-%s</item>
+  </plurals>
+  <string name="xiangqiFoes">Abadlali ovame ukudlala nabo i-xiangqi</string>
+  <string name="firstMoveStats">yindlela oqale ngayo imidlalo yakho engu-%s udlala ngoBomvu</string>
+  <plurals name="puzzlesThanksVoting">
+    <item quantity="one">Siyabonga ngokuvotela iphazili engu-%s.</item>
+    <item quantity="other">Siyabonga ngokuvotela amaphazili angu-%s.</item>
+  </plurals>
+  <string name="puzzlesHelpedTagging">Usize nokufaka omaka kwangu-%s awo.</string>
+  <string name="puzzlesNone">Awuxazululanga phazili kulo nyaka.</string>
+  <string name="puzzlesTryNow">Ungathanda ukuzama amanye manje?</string>
+  <string name="puzzlesYouWonOnFirstTry">Uxazulule angu-%s awo emzamweni wokuqala!</string>
+  <string name="sourcesTitle">Uyithole kuphi imidlalo?</string>
+  <string name="perfsTitle">Udlale ngaziphi izilinganiso zesikhathi?</string>
+  <string name="malwareNoneLoaded">Inani lezikhangiso namathuluzi okulandelela alayishiwe: %s</string>
+  <string name="malwareNoSell">Asizange sidayise idatha yakho yomuntu siqu</string>
+  <string name="malwareNoAbuse">Asizange sisebenzise idivayisi yakho ngendlela ekulimazayo</string>
+  <string name="malwareWarningPrefix">Kodwa amanye amasayithi ayakwenza lokho, ngakho sicela %s.</string>
+  <string name="malwareWarningCta">uqaphele</string>
+  <string name="thanksTitle">Siyabonga ngokudlala ku-LiXiangQi!</string>
+  <string name="thanksHaveAGreat">Siyajabula ngokuba nawe. Ube nonyaka omuhle ka-%s!</string>
+  <string name="patronCostsThisYear">%1$s ze-LiXiangQi kulo nyaka zibe ngu-%2$s.</string>
+  <string name="patronCosts">izindleko</string>
+  <string name="patronCharity">Lona ngumsebenzi womphakathi oxhaswa ngokuphelele ngeminikelo.</string>
+  <string name="patronConsiderDonating">Uma sikusize wazijabulisa kulo nyaka noma ukholelwa emsebenzini wethu, sicela ucabange %s!</string>
+  <string name="patronMakeDonation">ukusisekela ngomnikelo</string>
+  <string name="shareableTitle">Isifinyezo sami sika-%s</string>
+  <string name="shareableSpentPlaying">okuchithwe kudlalwa</string>
+  <string name="shareableMostPlayedOpponent">engidlale naye kakhulu</string>
+  <string name="shareableFavouriteVariant">uhlobo lomdlalo engiluthandayo</string>
+  <string name="shareableFavouriteTimeControl">isilinganiso sesikhathi engisithandayo</string>
+  <plurals name="shareableNbPuzzlesSolved">
+    <item quantity="one">Kuxazululwe iphazili engu-%s</item>
+    <item quantity="other">Kuxazululwe amaphazili angu-%s</item>
+  </plurals>
+  <string name="recapReady">Isifinyezo sakho sika-%s sesilungile!</string>
+</resources>

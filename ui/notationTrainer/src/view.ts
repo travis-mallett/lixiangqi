@@ -27,9 +27,9 @@ const prompt = (ctrl: NotationTrainerCtrl): VNode | false => {
   if (ctrl.error)
     return hl('div.notation-prompt.box.error', [
       hl('p', ctrl.error),
-      hl('button.button', { hook: bind('click', () => void ctrl.loadExercise()) }, 'Retry'),
+      hl('button.button', { hook: bind('click', () => void ctrl.loadExercise()) }, i18n.site.retry),
     ]);
-  if (ctrl.loading) return hl('div.notation-prompt.box.loading', 'Loading…');
+  if (ctrl.loading) return hl('div.notation-prompt.box.loading', i18n.site.loading);
   return hl('div.notation-prompt.box', [
     hl(
       'span.prompt-label',

@@ -58,8 +58,8 @@ import * as ground from './board';
 import EvalCache from './evalCache';
 import LocalAnalysis from './evalChart/localAnalysis';
 import ExplorerCtrl from './explorer/explorerCtrl';
-import ForecastCtrl from './forecast/forecastCtrl';
 import { ForkCtrl } from './fork';
+import { GameNotebook } from './gameNotebook';
 import { IdbTree } from './idbTree';
 import type { AnalyseOpts, AnalyseData, Player, ServerEvalData, NvuiPlugin } from './interfaces';
 import * as keyboard from './keyboard';
@@ -70,6 +70,7 @@ import { nextGlyphSymbol } from './nodeFinder';
 import notationImport from './notationImport';
 import { LocalAnalysisPersistence, StudyPersistence, type AnalysisPersistence } from './persistence';
 import { draftUrl, positionUrl } from './persistence/draftLocation';
+import { restoreReplayDraft } from './persistence/replayDraft';
 import { fetchCatalogAnalyseData } from './pgn/catalogGame';
 import { PgnImportInput } from './pgn/pgnImport';
 import { AnalysisShare } from './pgn/share';
@@ -83,7 +84,6 @@ import type GamebookPlayCtrl from './study/gamebook/gamebookPlayCtrl';
 import type { AnaMove } from './study/interfaces';
 import type StudyCtrl from './study/studyCtrl';
 import { TreeView } from './treeView/treeView';
-import { plural } from './view/util';
 import type { InlineTitleTarget, WorkspaceModal } from './workspace/workspaceView';
 
 export default class AnalyseCtrl implements CevalHandler {
@@ -121,7 +121,7 @@ export default class AnalyseCtrl implements CevalHandler {
   // sub controllers
   autoplay: Autoplay;
   explorer: ExplorerCtrl;
-  forecast?: ForecastCtrl;
+  notebook?: GameNotebook;
   retro?: RetroCtrl;
   fork: ForkCtrl;
   practice?: PracticeCtrl;
@@ -202,7 +202,7 @@ export default class AnalyseCtrl implements CevalHandler {
     this.settings = new SettingsCtrl(() => {
       this.setAutoShapes();
       this.redraw();
-    });
+    }, !!opts.inGame);
     this.treeView = new TreeView(this);
     this.navigate = new Navigate(this);
     this.motif = new MotifCtrl(this.settings, () => {
@@ -210,7 +210,6 @@ export default class AnalyseCtrl implements CevalHandler {
       this.redraw();
     });
 
-    if (this.data.forecast) this.forecast = new ForecastCtrl(this.data.forecast, this.data, redraw);
     if (site.blindMode)
       site.asset.loadEsm<NvuiPlugin>('analyse.nvui', { init: this }).then(nvui => {
         this.nvui = nvui;
@@ -259,6 +258,7 @@ export default class AnalyseCtrl implements CevalHandler {
     }
 
     this.initialize(this.data, false);
+    if (opts.inGame) this.notebook = new GameNotebook(this);
     this.initCeval();
     this.pendingCopyPath = propWithEffect(null, this.redraw);
     this.pendingDeletionPath = propWithEffect(null, this.redraw);
@@ -278,7 +278,7 @@ export default class AnalyseCtrl implements CevalHandler {
     if (this.study || this.isEmbed) keyboard.bind(this);
 
     const urlEngine = searchParams.get('engine');
-    if (urlEngine) {
+    if (urlEngine && !opts.inGame) {
       try {
         this.ceval.selectEngine(urlEngine);
         this.cevalEnabled(true);
@@ -320,6 +320,7 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   async startWorkspace(): Promise<void> {
+    if (this.opts.inGame) return this.notebook!.load();
     const params = new URLSearchParams(location.search);
     const catalog = this.synthetic && !this.study && !this.isEmbed && params.get('game')?.trim();
     if (this.opts.inlinePgn) await this.changePgn(this.opts.inlinePgn, true);
@@ -336,6 +337,8 @@ export default class AnalyseCtrl implements CevalHandler {
     this.treeView.hidden = true;
     const prevTree = merge && this.tree.root;
     this.tree = makeTree(completeNode(this.data.tree));
+    if (data.notebook)
+      this.tree = makeTree(restoreReplayDraft(this.tree.root, completeNode(data.notebook.root)));
     if (prevTree && prevTree.fen === this.tree.root.fen && prevTree.ruleset === this.tree.root.ruleset)
       treeOps.mergeBranches(this.tree.root, prevTree, child => !!this.study?.privateMoves.has(child));
     treeOps.updateAll(this.tree.root, this.ensureServerEvalNodes);
@@ -463,7 +466,7 @@ export default class AnalyseCtrl implements CevalHandler {
   });
 
   private readonly updateHref: () => void = debounce(() => {
-    if (!this.opts.study && !location.hash.startsWith('#analysis=')) {
+    if (!this.opts.inGame && !this.opts.study && !location.hash.startsWith('#analysis=')) {
       const hash = this.synthetic && this.node.ply === this.tree.root.ply ? '' : '#' + this.node.ply;
       window.history.replaceState(null, '', location.pathname + location.search + hash);
     }
@@ -762,11 +765,13 @@ export default class AnalyseCtrl implements CevalHandler {
         : parent.state.variant === 'jieqi'
           ? revealChoices(parent.state, move)
           : [];
-    const reveal = choices.length ? await chooseReveal(choices, parent.state.turn) : undefined;
+    const reveal = choices.length
+      ? await chooseReveal(choices, parent.state.turn, !this.notebook || parent.state.variant !== 'jieqi')
+      : undefined;
     if (parent !== this.node || (choices.length && !reveal)) return this.reset();
     const captureChoices = parent.state.variant === 'jieqi' ? revealChoices(parent.state, move, true) : [];
     const captureReveal = captureChoices.length
-      ? await chooseReveal(captureChoices, opposite(parent.state.turn))
+      ? await chooseReveal(captureChoices, opposite(parent.state.turn), !this.notebook)
       : undefined;
     if (parent !== this.node || (captureChoices.length && !captureReveal)) return this.reset();
     this.sendMove(orig, dest, reveal, captureReveal);
@@ -811,6 +816,7 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   async deleteNode(path: TreePath): Promise<void> {
+    if (this.notebook?.protected(path)) return;
     this.pendingDeletionPath(null);
     const node = this.tree.nodeAtPath(path);
     if (!node) return;
@@ -818,30 +824,42 @@ export default class AnalyseCtrl implements CevalHandler {
     if (
       (count.nodes >= 10 || count.comments > 0) &&
       !(await confirm(
-        'Delete ' +
-          plural('move', count.nodes) +
-          (count.comments ? ' and ' + plural('comment', count.comments) : '') +
-          '?',
+        count.comments
+          ? i18n.site.analysisDeleteMovesAndComments(
+              i18n.site.analysisMoveCount(count.nodes),
+              i18n.site.analysisCommentCount(count.comments),
+            )
+          : i18n.site.analysisDeleteMoves(i18n.site.analysisMoveCount(count.nodes)),
       ))
     )
       return;
     if (!this.tree.pathExists(path) || this.tree.nodeAtPath(path) !== node) return;
-    this.commentForm.flush();
-    this.tree.deleteNodeAt(path);
-    if (treePath.contains(this.path, path)) this.userJump(treePath.init(path));
-    else this.jump(this.path);
-    this.persistence.deleteNode(path);
-    this.redraw();
+    const remove = () => {
+      if (!this.tree.pathExists(path) || this.tree.nodeAtPath(path) !== node) return;
+      this.commentForm.flush();
+      this.tree.deleteNodeAt(path);
+      if (treePath.contains(this.path, path)) this.userJump(treePath.init(path));
+      else this.jump(this.path);
+      if (!this.notebook) this.persistence.deleteNode(path);
+      this.redraw();
+    };
+    if (this.notebook?.conditional(path)) await this.notebook.removeLine(path, remove);
+    else {
+      remove();
+      if (this.notebook) await this.notebook.save();
+    }
   }
 
   allowedEval(node: TreeNode = this.node): ClientEval | ServerEval | false | undefined {
     return (this.cevalEnabled() && node.ceval) || (this.settings.showStaticAnalysis && node.eval);
   }
 
-  motifAllowed = (): boolean => this.study?.isCevalAllowed() !== false && !this.retro?.isSolving();
+  motifAllowed = (): boolean =>
+    !this.opts.inGame && this.study?.isCevalAllowed() !== false && !this.retro?.isSolving();
   motifEnabled = (): boolean => this.motifAllowed();
 
   reorderSibling(path: TreePath, target: TreePath): void {
+    if (this.notebook && (this.notebook.protected(path) || this.notebook.protected(target))) return;
     if (!this.persistence.canWrite()) return;
     if (this.study) {
       this.study.makeChange('reorderSibling', this.study.addChapterId({ path, target }));
@@ -854,12 +872,14 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   promote(path: TreePath, toMainline: boolean): void {
+    if (this.notebook) return;
     this.tree.promoteAt(path, toMainline);
     this.jump(path);
     this.persistence.promote(path, toMainline);
   }
 
   forceVariation(path: TreePath, force: boolean): void {
+    if (this.notebook?.protected(path)) return;
     this.tree.forceVariationAt(path, force);
     this.jump(path);
     this.persistence.forceVariation(path, force);
@@ -962,6 +982,7 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   isCevalAllowed = () =>
+    !this.opts.inGame &&
     !this.ongoing &&
     (!this.study || this.study.isCevalAllowed()) &&
     (this.synthetic || !playable(this.data)) &&
@@ -1124,10 +1145,21 @@ export default class AnalyseCtrl implements CevalHandler {
 
   openInlineTitle = (path: TreePath, commentId?: string): void => {
     if (this.study) this.study.openInlineTitle(path, commentId);
+    else if (this.opts.inGame) {
+      this.inlineTitleTarget = { chapterId: this.persistence.scopeId(), path, commentId };
+      this.activeWorkspaceModal('inlineTitle');
+      this.redraw();
+    }
   };
 
   focusComment = (path?: TreePath): void => {
     if (this.study) this.study.focusComment(path);
+    else if (this.opts.inGame) {
+      this.userJump(path ?? this.path);
+      this.commentForm.start(this.persistence.scopeId(), this.path, this.node);
+      this.redraw();
+      requestAnimationFrame(() => document.getElementById('comment-text')?.focus());
+    }
   };
 
   showMoveGlyphs = (): boolean =>

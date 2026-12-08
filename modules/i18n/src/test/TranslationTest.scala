@@ -13,7 +13,7 @@ class TranslationTest extends munit.FunSuite:
   given lila.core.i18n.Translator = lila.i18n.Translator
 
   test("packaged forum namespace resolves labels and falls back for untranslated languages"):
-    for lang <- List(defaultLang, Lang("en", "US"), Lang("fr", "FR"), Lang("zh", "CN")) do
+    for lang <- List(defaultLang, Lang("en", "US"), Lang("ja", "JP")) do
       given Lang = lang
       assertEquals(I18nKey.forum.xiangqiDiscussion.txt(), "Xiangqi Discussion")
       assertEquals(I18nKey.forum.gameAnalysis.txt(), "Game Analysis")
@@ -21,6 +21,16 @@ class TranslationTest extends munit.FunSuite:
       assertEquals(I18nKey.forum.offTopic.txt(), "Off-Topic")
       assertEquals(I18nKey.forum.sections.txt(), "Sections")
       assertEquals(I18nKey.forum.noDiscussions.txt(), "No discussions yet")
+
+  test("packaged forum namespace resolves localized labels"):
+    for (lang, discussion, empty) <- List(
+        (Lang("es", "ES"), "Debate sobre xiangqi", "Todavía no hay debates"),
+        (Lang("zh", "CN"), "象棋讨论", "暂无讨论")
+      )
+    do
+      given Lang = lang
+      assertEquals(I18nKey.forum.xiangqiDiscussion.txt(), discussion)
+      assertEquals(I18nKey.forum.noDiscussions.txt(), empty)
 
   test("be valid"):
     val en = Registry.getAll(defaultLang).get
@@ -59,6 +69,36 @@ class TranslationTest extends munit.FunSuite:
     assertEquals(I18nKey.site.depthX("string"), RawFrag("Depth string"))
     assertEquals(I18nKey.site.depthX("<string>"), RawFrag("Depth &lt;string&gt;"))
     assertEquals(I18nKey.site.depthX(Html("<html>")), RawFrag("Depth &lt;html&gt;"))
+
+  test("course, manual and server-only notification catalogs preserve English copy"):
+    given Lang = defaultLang
+    assertEquals(I18nKey.xiangqiLearn.xiangqiCourseTitle.txt(), "Fundamentals of Xiangqi")
+    assertEquals(
+      I18nKey.ancientManuals.ancientManualZichudonglaiwudishouTitle.txt(),
+      "The Invincible Xiangqi Manual"
+    )
+    assertEquals(I18nKey.web.pushOpponentPlayed.txt("Red", "C2=5"), "Red played C2=5")
+
+  test("website messages preserve English copy and fall back for untranslated locales"):
+    for lang <- List(defaultLang, Lang("kab", "DZ"), Lang("ja", "JP"), Lang("be", "BY")) do
+      given Lang = lang
+      assertEquals(I18nKey.gameCatalog.catalogWeeklyAdded.pluralTxt(0), "new games added this week!")
+      assertEquals(I18nKey.gameCatalog.catalogWeeklyAdded.plural(21).render, "new games added this week!")
+      assertEquals(I18nKey.web.gameCatalogEventTitle.txt("Championship"), "Championship — Games Database")
+      assertEquals(I18nKey.gameCatalog.catalogWeeklyAdded.pluralTxt(1), "new game added this week!")
+      assertEquals(I18nKey.gameCatalog.catalogWeeklyAdded.pluralTxt(2), "new games added this week!")
+
+  test("localized game catalog uses French plural forms"):
+    given Lang = Lang("fr", "FR")
+    assertEquals(
+      I18nKey.gameCatalog.catalogWeeklyAdded.pluralTxt(0),
+      "nouvelle partie ajoutée cette semaine !"
+    )
+    assertEquals(
+      I18nKey.gameCatalog.catalogWeeklyAdded.pluralTxt(2),
+      "nouvelles parties ajoutées cette semaine !"
+    )
+
   test("quotes"):
     given Lang = Lang("fr", "FR")
     assertEquals(
@@ -72,11 +112,8 @@ Il est décrit dans la section 3.7 (d) des link2 :
 Voir les link3 sur ce coup pour vous entraîner."""
     )
   test("user backslashes"):
-    given Lang = Lang("ar", "SA")
-    assertEquals(
-      I18nKey.faq.lichessCombinationLiveLightLibrePronounced.txt("link1"),
-      """كلمة Lichess مزيج من live/light/libre (مباشر\خفيف\حر) و chess (شطرنج). تنطق link1."""
-    )
+    given Lang = Lang("ur", "PK")
+    assertEquals(I18nKey.site.keyMoveBackwardOrForward.txt(), """چال اگلی\پچھلی""")
 
   test("xiangqi puzzle theme names use their localized titles"):
     def assertTitles(lang: Lang, centroid: String, horse: String) =
@@ -92,7 +129,7 @@ Voir les link3 sur ce coup pour vous entraîner."""
     for (lang, title) <- List(
         Lang("en", "GB") -> "White Faced General (白脸将)",
         Lang("en", "US") -> "White Faced General (白脸将)",
-        Lang("fr", "FR") -> "White Faced General (白脸将)",
+        Lang("ja", "JP") -> "White Faced General (白脸将)",
         Lang("zh", "CN") -> "白脸将",
         Lang("zh", "TW") -> "白臉將"
       )
@@ -104,7 +141,7 @@ Voir les link3 sur ce coup pour vous entraîner."""
     for (lang, title) <- List(
         Lang("en", "GB") -> "Double Cannons (重炮杀)",
         Lang("en", "US") -> "Double Cannons (重炮杀)",
-        Lang("fr", "FR") -> "Double Cannons (重炮杀)",
+        Lang("ja", "JP") -> "Double Cannons (重炮杀)",
         Lang("zh", "CN") -> "重炮杀",
         Lang("zh", "TW") -> "重炮殺"
       )

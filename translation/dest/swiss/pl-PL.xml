@@ -141,4 +141,6 @@ Najbardziej zbliżoną formą do systemu kołowego jest właśnie system szwajca
   <string name="byes">Punkty bez gry</string>
   <string name="absences">Nieobecności</string>
   <string name="tieBreak">Tie break</string>
+  <string name="predefinedUsersHelp">Wpisz jedną nazwę użytkownika w każdym wierszu. Dołączyć będą mogli tylko ci gracze.
+Pozostaw puste, aby zezwolić wszystkim uprawnionym graczom.</string>
 </resources>

@@ -1,8 +1,9 @@
 import { h, type VNode } from 'snabbdom';
 
 import { blurIfPrimaryClick, prop } from 'lib';
+import { renderGlyphPicker } from 'lib/notation/glyphPicker';
 import type { Glyph, GlyphId, TreeNode, TreePath } from 'lib/tree/types';
-import { bind, hl } from 'lib/view';
+import { bind } from 'lib/view';
 import { json as xhrJson } from 'lib/xhr';
 
 import type AnalyseCtrl from '../ctrl';
@@ -45,33 +46,6 @@ const DEFAULT_GLYPHS_BY_ID: Record<number, Glyph> = {
   44: { id: 44, symbol: '=∞', name: 'With compensation' },
   140: { id: 140, symbol: '∆', name: 'With the idea' },
 };
-
-const CONTEXT_MENU_GLYPHS = (): { id: GlyphId; symbol: string; name: string }[] => [
-  { id: 3, symbol: '!!', name: i18n.study.brilliantMove },
-  { id: 1, symbol: '!', name: i18n.study.goodMove },
-  { id: 5, symbol: '!?', name: i18n.study.interestingMove },
-  { id: 6, symbol: '?!', name: i18n.study.dubiousMove },
-  { id: 2, symbol: '?', name: i18n.study.mistake },
-  { id: 4, symbol: '??', name: i18n.study.blunder },
-  { id: 7, symbol: '□', name: i18n.study.onlyMove },
-  { id: 22, symbol: '⨀', name: i18n.study.zugzwang },
-  { id: 18, symbol: '+-', name: i18n.study.redIsWinning },
-  { id: 16, symbol: '±', name: i18n.study.redIsBetter },
-  { id: 14, symbol: '⩲', name: i18n.study.redIsSlightlyBetter },
-  { id: 10, symbol: '=', name: i18n.study.equalPosition },
-  { id: 13, symbol: '∞', name: i18n.study.unclearPosition },
-  { id: 15, symbol: '⩱', name: i18n.study.blackIsSlightlyBetter },
-  { id: 17, symbol: '∓', name: i18n.study.blackIsBetter },
-  { id: 19, symbol: '-+', name: i18n.study.blackIsWinning },
-  { id: 146, symbol: 'N', name: i18n.study.novelty },
-  { id: 32, symbol: '↑↑', name: i18n.study.development },
-  { id: 36, symbol: '↑', name: i18n.study.initiative },
-  { id: 40, symbol: '→', name: i18n.study.attack },
-  { id: 132, symbol: '⇆', name: i18n.study.counterplay },
-  { id: 138, symbol: '⊕', name: i18n.study.timeTrouble },
-  { id: 44, symbol: '=∞', name: i18n.study.withCompensation },
-  { id: 140, symbol: '∆', name: i18n.study.withTheIdea },
-];
 
 const renderGlyph = (ctrl: GlyphForm, node: TreeNode) => (glyph: Glyph) =>
   h(
@@ -132,29 +106,8 @@ export class GlyphForm {
 }
 
 export function renderContextMenuGlyphs(ctrl: GlyphForm, path: TreePath, node: TreeNode): VNode {
-  const activeIds = new Set((node.glyphs ?? []).map(g => g.id));
-  return hl(
-    'div.study-cm-glyphs',
-    { attrs: { role: 'group', 'aria-label': i18n.study.annotateWithGlyphs } },
-    CONTEXT_MENU_GLYPHS().map(glyph =>
-      hl(
-        'button.study-cm-glyph',
-        {
-          class: { active: activeIds.has(glyph.id) },
-          attrs: {
-            type: 'button',
-            title: glyph.name,
-            'aria-label': glyph.name,
-            'aria-pressed': String(activeIds.has(glyph.id)),
-          },
-          hook: bind('click', () => ctrl.toggleGlyphAt(glyph.id, path)),
-        },
-        glyph.symbol,
-      ),
-    ),
-  );
+  return renderGlyphPicker(new Set((node.glyphs ?? []).map(g => g.id)), id => ctrl.toggleGlyphAt(id, path));
 }
-
 export const viewDisabled = (why: string): VNode => h('div.study__glyphs', [h('div.study__message', why)]);
 
 export function view(ctrl: GlyphForm): VNode {

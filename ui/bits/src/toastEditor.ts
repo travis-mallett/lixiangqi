@@ -17,6 +17,10 @@ export function makeToastEditor(el: HTMLTextAreaElement, text = '', height = '60
       origin: el.dataset.imageDownloadOrigin!,
     });
   const editor = newToast(el, text, rewire, height);
+  el.querySelector('.toastui-editor-popup')?.setAttribute(
+    'data-resize-hint',
+    i18n.site.toastEditorResizeHint,
+  );
   rewire();
 
   // in a modal, <Enter> should complete the action, not submit the post form
@@ -146,11 +150,11 @@ function toastImageUploadHook(el: HTMLElement) {
   return async (image: Blob, setUrlCallback: (url: string, name?: string) => void) => {
     try {
       if (el.querySelectorAll('.markdown-img-resizer').length >= Number(el.dataset.imageCountMax)) {
-        throw `You can only upload ${el.dataset.imageCountMax} images here.`;
+        throw i18n.site.markdownImageUploadLimit(el.dataset.imageCountMax!);
       }
       const name = image instanceof File ? image.name : 'image';
       const { width, height } = await naturalSize(image);
-      if (!width || !height) throw `Unsupported image '${name}'`;
+      if (!width || !height) throw i18n.site.toastEditorUnsupportedImage(name);
       const formData = new FormData();
       formData.append('context', el.dataset.imageContext ?? location.href);
       formData.append('dim.width', String(width));
@@ -163,7 +167,7 @@ function toastImageUploadHook(el: HTMLElement) {
       setUrlCallback(imageUrl, name);
     } catch (e) {
       setUrlCallback('');
-      alert(e instanceof ValidationError ? e.message : `Image upload failed: ${e}`);
+      alert(e instanceof ValidationError ? e.message : i18n.site.markdownUploadFailed(String(e)));
     }
   };
 }

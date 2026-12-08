@@ -56,6 +56,978 @@ interface I18n {
     /** Supported lixiangqi for %1$s months as a %2$s */
     supportedNbMonths: I18nPlural;
   };
+  ancientManuals: {
+    /** Opposite Direction Cannons */
+    ancientManualChongbentangChapter1Game1: string;
+    /** Ranked Chariot and Horse-Clipping Cannon Break Single Horse Defense */
+    ancientManualChongbentangChapter1Game2: string;
+    /** Ranked Chariot Breaks Right Chariot, Single Horse Defense */
+    ancientManualChongbentangChapter1Game3: string;
+    /** Ranked Chariot and Twin Horses Break the Right Single Horse Defense */
+    ancientManualChongbentangChapter1Game4: string;
+    /** Filed Chariot vs. Filed Chariot Variation (Horse Opening—Central Cannon) */
+    ancientManualChongbentangChapter1Game5: string;
+    /** Filed Chariot Breaks Single Horse Defense */
+    ancientManualChongbentangChapter1Game6: string;
+    /** Filed Chariot, Horse, and Cannon Formation */
+    ancientManualChongbentangChapter1Game7: string;
+    /** Same Direction Cannons, Ranked Chariot Breaks the Advisor’s Corner Cannon */
+    ancientManualChongbentangChapter1Game8: string;
+    /** Same Direction Cannons, Filed Chariot Breaks the Ranked Chariot */
+    ancientManualChongbentangChapter1Game9: string;
+    /** Red to Move */
+    ancientManualChongbentangChapter1Title: string;
+    /** Screen Horse Defense Becomes Edge Horse Formation */
+    ancientManualChongbentangChapter2Game1: string;
+    /** Handicap Left Horse Gains the Initiative in the Filed Chariot Opening */
+    ancientManualChongbentangChapter2Game10: string;
+    /** Same Direction Cannons, Ranked Chariot Transposes into Tandem Cannons */
+    ancientManualChongbentangChapter2Game11: string;
+    /** Screen Horse Defense */
+    ancientManualChongbentangChapter2Game2: string;
+    /** Screen Horse Defense, Filed Chariot Opening */
+    ancientManualChongbentangChapter2Game3: string;
+    /** Screen Horse Defense Breaks a Filed Chariot */
+    ancientManualChongbentangChapter2Game4: string;
+    /** Screen Horse Defense Against the Central Cannon */
+    ancientManualChongbentangChapter2Game5: string;
+    /** Give Three Moves to Red — Screen Horse Defense Breaks the Central Cannon and Releases the Horse */
+    ancientManualChongbentangChapter2Game6: string;
+    /** Even Odds — Same Direction Cannons Become Palcorner Cannons */
+    ancientManualChongbentangChapter2Game7: string;
+    /** Let Left Horse With First Move, Ranked Chariot Same Direction Cannons */
+    ancientManualChongbentangChapter2Game8: string;
+    /** Let Left Horse With First Move, Same Direction Cannons, Ranked Chariot Breaks the Palcorner Cannon */
+    ancientManualChongbentangChapter2Game9: string;
+    /** Black Gives the First Move */
+    ancientManualChongbentangChapter2Title: string;
+    /** Chong Ben Tang Plum Flower Manual */
+    ancientManualChongbentangTitle: string;
+    /** Game 1: Central Cannon, Filed Chariot, Breaks Screen Horse Defense */
+    ancientManualFanmeihuapuChapter1Game1: string;
+    /** Game 2: Central Cannon Breaks Screen Horse; Opening Pawn Advance */
+    ancientManualFanmeihuapuChapter1Game2: string;
+    /** Game 3: Same Direction Cannons, Filed Chariot Breaks Ranked Chariot Line */
+    ancientManualFanmeihuapuChapter1Game3: string;
+    /** Game 4: Soft Screen Horse Breaks the Central Cannon Line */
+    ancientManualFanmeihuapuChapter1Game4: string;
+    /** Game 5: Ranked Chariot, Turtle Back Cannons, Breaking Central Cannon and Screen Horse */
+    ancientManualFanmeihuapuChapter1Game5: string;
+    /** Game 6: Ranked Chariot and Turtle Back Cannons Break the Central Cannon Opening */
+    ancientManualFanmeihuapuChapter1Game6: string;
+    /** Game 7: Ranked Chariot and Elephant Shift to a Cannon to Break the Central Cannon Line */
+    ancientManualFanmeihuapuChapter1Game7: string;
+    /** Game 8: Ranked Chariot Breaks the Filed Chariot and Advisor-Elephant Formation */
+    ancientManualFanmeihuapuChapter1Game8: string;
+    /** Anti-Plum Flower Manual */
+    ancientManualFanmeihuapuChapter1Title: string;
+    /** Anti-Plum Flower Manual */
+    ancientManualFanmeihuapuTitle: string;
+    /** N01: Same Direction Cannons, Ranked Chariot Break the Filed Chariot, Horse Sacrifice Opening */
+    ancientManualJinpengshibabianChapter1Game1: string;
+    /** N10 Same Direction Cannons: Filed Chariot Breaks Ranked Chariot Line */
+    ancientManualJinpengshibabianChapter1Game10: string;
+    /** N11: Same Direction Cannons, Filed Chariot Breaks Ranked Chariot and Horse Formation */
+    ancientManualJinpengshibabianChapter1Game11: string;
+    /** N12 Same Direction Cannons: Filed Chariot Breaks Left Single Horse Defense */
+    ancientManualJinpengshibabianChapter1Game12: string;
+    /** N13 Same Direction Cannons Break the Right Single Horse Defense and Elephant Formation */
+    ancientManualJinpengshibabianChapter1Game13: string;
+    /** N14: Same Direction Cannons, Ranked Chariot Break the Elephant Formation */
+    ancientManualJinpengshibabianChapter1Game14: string;
+    /** N15: Cannon Opening Breaks Elephant Opening */
+    ancientManualJinpengshibabianChapter1Game15: string;
+    /** N16 Opposite Direction Cannons */
+    ancientManualJinpengshibabianChapter1Game16: string;
+    /** N17 Small Opposite Direction Cannons Break the Large Opposite Direction Cannons */
+    ancientManualJinpengshibabianChapter1Game17: string;
+    /** N18 Opposite-Direction Cannons Break the Advisor; First to Yield the Cannon */
+    ancientManualJinpengshibabianChapter1Game18: string;
+    /** N19 Opposite Direction Cannons, Filed Chariot Breaks the Palcorner Cannon */
+    ancientManualJinpengshibabianChapter1Game19: string;
+    /** N02: Same Direction Cannons, Ranked Chariot Breaks Filed Chariot; He First Develops the Horse and Sacrifices It */
+    ancientManualJinpengshibabianChapter1Game2: string;
+    /** N20 Screen Horse Defense Against the Central Cannon */
+    ancientManualJinpengshibabianChapter1Game20: string;
+    /** N21 Same Direction Cannons: Ranked Chariot Breaks Ranked Chariot */
+    ancientManualJinpengshibabianChapter1Game21: string;
+    /** N03 Same Direction Cannons, Ranked Chariot Breaks Filed Chariot, Sacrificed Horse; He Declines to Play */
+    ancientManualJinpengshibabianChapter1Game3: string;
+    /** N04 Same Direction Cannons: Ranked Chariot Breaks Filed Chariot, Abandoned Chariot Line */
+    ancientManualJinpengshibabianChapter1Game4: string;
+    /** N05 Same Direction Cannons: Ranked Chariot Breaks Filed Chariot, Sacrificing Both Chariots */
+    ancientManualJinpengshibabianChapter1Game5: string;
+    /** N06 Same Direction Cannons, Ranked Chariot Breaks the Rear-Backing Advisor Formation */
+    ancientManualJinpengshibabianChapter1Game6: string;
+    /** N07 Same Direction Cannons: Ranked Chariot Breaks Supplemental Palcorner Cannon */
+    ancientManualJinpengshibabianChapter1Game7: string;
+    /** N08 Heart Cannon Breaks the Rear-Guard Palcorner Cannon Formation */
+    ancientManualJinpengshibabianChapter1Game8: string;
+    /** N09 Same Direction Cannons: Ranked Chariot Breaks Horse-Clipping Cannon */
+    ancientManualJinpengshibabianChapter1Game9: string;
+    /** Red to Move */
+    ancientManualJinpengshibabianChapter1Title: string;
+    /** N46 Handicap Game: Double Horses, First to Break the Right Single Horse Defense */
+    ancientManualJinpengshibabianChapter2Game1: string;
+    /** N47 Handicap Double Horses - Gain the Initiative by Breaking the Screen Horse Defense */
+    ancientManualJinpengshibabianChapter2Game2: string;
+    /** N48: Even Odds — Double Horses Gain the Initiative and Break the Elephant Formation */
+    ancientManualJinpengshibabianChapter2Game3: string;
+    /** N49 Let Two Horses - Same Direction Cannons, First-Move Advantage */
+    ancientManualJinpengshibabianChapter2Game4: string;
+    /** N50 Handicap Game: Double Horses — First to Use the Cannon */
+    ancientManualJinpengshibabianChapter2Game5: string;
+    /** N51 Two-Horse Handicap: Break the River-Patrol Cannon */
+    ancientManualJinpengshibabianChapter2Game6: string;
+    /** Black Gives Both Horses */
+    ancientManualJinpengshibabianChapter2Title: string;
+    /** N22: Letting Red Move First — Same Direction Cannons, Ranked Chariot Breaks the Filed Chariot and Seizes the Initiative */
+    ancientManualJinpengshibabianChapter3Game1: string;
+    /** N31 Handicap Game - Same Direction Cannons, Filed Chariot, Breaking the Ranked Chariot, Riverbank Chariot */
+    ancientManualJinpengshibabianChapter3Game10: string;
+    /** N32: Letting Red Move First — Same Direction Cannons, Filed Chariot Breaks the Ranked Chariot */
+    ancientManualJinpengshibabianChapter3Game11: string;
+    /** N33: Even Odds — Same Direction Cannons, Filed Chariot, and Cramped Horse Formation */
+    ancientManualJinpengshibabianChapter3Game12: string;
+    /** N34 Handicap Game—Cannon Breaks the Elephant-Entangled Corner Horse Line */
+    ancientManualJinpengshibabianChapter3Game13: string;
+    /** N35 Handicap - Same Direction Cannons, Ranked Chariot Seizes the Initiative */
+    ancientManualJinpengshibabianChapter3Game14: string;
+    /** N23: Even Odds — Same Direction Cannons, Ranked Chariot Breaks the Filed Chariot, Sacrificed Horse Formation */
+    ancientManualJinpengshibabianChapter3Game2: string;
+    /** N24: Even Odds — Same Direction Cannons, Ranked Chariot Breaks the Filed Chariot, Submerged Cannon Formation */
+    ancientManualJinpengshibabianChapter3Game3: string;
+    /** N25 One-Move Handicap: Opposite Direction Cannons */
+    ancientManualJinpengshibabianChapter3Game4: string;
+    /** N26: Letting Red Move First — Opposite Direction Cannons, Cannon-Sinking Variation */
+    ancientManualJinpengshibabianChapter3Game5: string;
+    /** N27 Give Red the Move — Small Opposite Direction Cannons Break Large Opposite Direction Cannons and a Filed Chariot Formation */
+    ancientManualJinpengshibabianChapter3Game6: string;
+    /** N28 Give Red the Move — Small Opposite Direction Cannons */
+    ancientManualJinpengshibabianChapter3Game7: string;
+    /** N29 Give Red the Move — Screen Horse Defense Breaks the Central Cannon Formation */
+    ancientManualJinpengshibabianChapter3Game8: string;
+    /** N30 Handicap - Same Direction Cannons, Filed Chariot Flanks the Horse, Begins the Elephant, Protects the Horse, Wins the Chariot Game */
+    ancientManualJinpengshibabianChapter3Game9: string;
+    /** Black Gives the First Move */
+    ancientManualJinpengshibabianChapter3Title: string;
+    /** N36 Handicap Left Horse - Gain the Initiative in Same Direction Cannons */
+    ancientManualJinpengshibabianChapter4Game1: string;
+    /** N45 Give Black the Move — Filed Chariot Breaks Same Direction Cannons */
+    ancientManualJinpengshibabianChapter4Game10: string;
+    /** N37: Letting Red’s Left Horse — Same Direction Cannons Break Through Against a Horse Opening */
+    ancientManualJinpengshibabianChapter4Game2: string;
+    /** N38: Let the Left Horse Move First; Break the Palcorner Cannon */
+    ancientManualJinpengshibabianChapter4Game3: string;
+    /** N39: Even Odds — Left Horse Breaks the Flank Horse, Opposite Direction Cannons, Palcorner Cannon Formation */
+    ancientManualJinpengshibabianChapter4Game4: string;
+    /** N40 Handicap Left Horse - Gaining the Initiative with Horse Play */
+    ancientManualJinpengshibabianChapter4Game5: string;
+    /** N41 Handicap Game: Left Horse, Same Direction Cannons, and a Filed Chariot Break the Single Horse Defense */
+    ancientManualJinpengshibabianChapter4Game6: string;
+    /** N42: Let the Left Horse Move First; Filed Chariot Breaks the Single Horse Defense */
+    ancientManualJinpengshibabianChapter4Game7: string;
+    /** N43 Handicap Left Horse - Breaking Opposite Direction Cannons, Horse-Pinching Formation */
+    ancientManualJinpengshibabianChapter4Game8: string;
+    /** N44 Handicap Game: Left Horse, First to Move, Opposite-Direction Cannon */
+    ancientManualJinpengshibabianChapter4Game9: string;
+    /** Black Gives the Left Horse */
+    ancientManualJinpengshibabianChapter4Title: string;
+    /** The 18 Stances of the Golden Roc */
+    ancientManualJinpengshibabianTitle: string;
+    /** Same Direction Cannons, Ranked Chariot Breaks Filed Chariot, Sacrificing the Horse 001 */
+    ancientManualJuzhongmiChapter1Game1: string;
+    /** Same Direction Cannons: Filed Chariot, Left Cannon Patrols the River, Breaking Ranked Chariot 010 */
+    ancientManualJuzhongmiChapter1Game10: string;
+    /** Same Direction Cannons, Filed Chariot, Left Cannon, Riverbank Cannon, Break the Ranked Chariot, Flank Horse, 011 */
+    ancientManualJuzhongmiChapter1Game11: string;
+    /** Right Cannon, Filed Chariot Breaks Left Single Horse Defense and Elephant Formation 012 */
+    ancientManualJuzhongmiChapter1Game12: string;
+    /** Right Cannon, Filed Chariot, Breaks the Right Single Horse Defense and Advisor-Elephant Line 013 */
+    ancientManualJuzhongmiChapter1Game13: string;
+    /** Right Cannon, Ranked Chariot Breaks the Elephant Formation 014 */
+    ancientManualJuzhongmiChapter1Game14: string;
+    /** Right Cannon, Ranked Chariot Breaks Entwined Horse-Elephant Formation 015 */
+    ancientManualJuzhongmiChapter1Game15: string;
+    /** Opposite Direction Cannons 016 */
+    ancientManualJuzhongmiChapter1Game16: string;
+    /** Small Opposite Direction Cannons Break Large Opposite Direction Cannons, 017 */
+    ancientManualJuzhongmiChapter1Game17: string;
+    /** Opposite Direction Cannons Break the Constricted Cannon 018 */
+    ancientManualJuzhongmiChapter1Game18: string;
+    /** Opposite Direction Cannons Break Supplemental Palcorner Cannon 019 */
+    ancientManualJuzhongmiChapter1Game19: string;
+    /** Same Direction Cannons, Ranked Chariot, Breaking a Filed Chariot: He First Develops the Horse and Sacrifices a Horse 002 */
+    ancientManualJuzhongmiChapter1Game2: string;
+    /** Screen Horse Defense Breaks the Central Cannon 020 */
+    ancientManualJuzhongmiChapter1Game20: string;
+    /** Same Direction Cannons, Ranked Chariot Breaks Filed Chariot Without Capturing, Sacrificing the Horse 003 */
+    ancientManualJuzhongmiChapter1Game3: string;
+    /** Same Direction Cannons, Ranked Chariot, Breaking a Filed Chariot with a Horse 004 */
+    ancientManualJuzhongmiChapter1Game4: string;
+    /** Same Direction Cannons: Ranked Chariot Breaks Filed Chariot, Using the Horse 005 */
+    ancientManualJuzhongmiChapter1Game5: string;
+    /** Same Direction Cannons, Ranked Chariot, Break Rear-Guard Palcorner Cannon 006 */
+    ancientManualJuzhongmiChapter1Game6: string;
+    /** Same Direction Cannons, Ranked Chariot Breaks the Advanced Rear-Backing Palcorner Cannon 007 */
+    ancientManualJuzhongmiChapter1Game7: string;
+    /** Same Direction Cannons, Heart-Filed Ranked Chariot Breaks Palcorner Cannon 008 */
+    ancientManualJuzhongmiChapter1Game8: string;
+    /** Same Direction Cannons, Ranked Chariot, Break Horse-Mounted Cannon 009 */
+    ancientManualJuzhongmiChapter1Game9: string;
+    /** Red to Move */
+    ancientManualJuzhongmiChapter1Title: string;
+    /** Let Two Horses - Riverbank Cannon Breaks the Central Cannon and Wins a Pawn 001 */
+    ancientManualJuzhongmiChapter2Game1: string;
+    /** Two-Horse Handicap: River-Patrol Cannon Breaks Central Cannon Without Capturing the Pawn 002 */
+    ancientManualJuzhongmiChapter2Game2: string;
+    /** Handicap Double Horses - Riverbank Cannon Breaks the Right Single Horse Defense 003 */
+    ancientManualJuzhongmiChapter2Game3: string;
+    /** Two-Horse Handicap: River-Patrol Cannon Defeats Left Single Horse Defense J004 */
+    ancientManualJuzhongmiChapter2Game4: string;
+    /** Let Two Horses - Break the River Patrol Cannon 005 */
+    ancientManualJuzhongmiChapter2Game5: string;
+    /** 006 Handicap Game: Double Horses — Riverbank Cannon Breaks the Elephant Formation */
+    ancientManualJuzhongmiChapter2Game6: string;
+    /** Handicap Two Horses - Riverbank Cannon Breaking the Screen Horse 007 */
+    ancientManualJuzhongmiChapter2Game7: string;
+    /** Handicap Double Horses - Heart Cannon Breaks the Right Single Horse Defense 008 */
+    ancientManualJuzhongmiChapter2Game8: string;
+    /** Black Gives Both Horses */
+    ancientManualJuzhongmiChapter2Title: string;
+    /** Handicap Game - Same Direction Cannons, Ranked Chariot Breaking a Filed Chariot, Seizing the Initiative 001 */
+    ancientManualJuzhongmiChapter3Game1: string;
+    /** Red to Move First: Opposite Direction Cannons Exchange Chariots and Pressure the Horse 010 */
+    ancientManualJuzhongmiChapter3Game10: string;
+    /** 011 Handicap Game: Small Opposite-Direction Cannon, Sacrifices an Elephant, and Traps a Chariot */
+    ancientManualJuzhongmiChapter3Game11: string;
+    /** Red to Move First: Screen Horse Defense Breaks Central Cannon 012 */
+    ancientManualJuzhongmiChapter3Game12: string;
+    /** Give Red the Move — Central Cannon Breaks the Advisor-and-Elephant Corner Horse Formation 013 */
+    ancientManualJuzhongmiChapter3Game13: string;
+    /** One-Move Handicap: Same Direction Cannons, Ranked Chariot Breaks Filed Chariot, Sacrificing the Horse 002 */
+    ancientManualJuzhongmiChapter3Game2: string;
+    /** Handicap - Same Direction Cannons, Ranked Chariot Breaks Filed Chariot, Cannon-Sinking 003 */
+    ancientManualJuzhongmiChapter3Game3: string;
+    /** Even Odds — Same Direction Cannons, Filed Chariot Break the Ranked Chariot, 004 */
+    ancientManualJuzhongmiChapter3Game4: string;
+    /** Handicap Game - Same Direction Cannons, Filed Chariot, Riverbank Chariot Breaking the Ranked Chariot 005 */
+    ancientManualJuzhongmiChapter3Game5: string;
+    /** Even Odds — Same Direction Cannons, Filed Chariot, Horse Cannon, Elephant Development, Horse Protection, Break the Ranked Chariot, 006 */
+    ancientManualJuzhongmiChapter3Game6: string;
+    /** 007 Handicap Game: Same Direction Cannons, Filed Chariot, and a Horse at the Corner */
+    ancientManualJuzhongmiChapter3Game7: string;
+    /** Let First Move - Large Opposite Direction Cannons 008 */
+    ancientManualJuzhongmiChapter3Game8: string;
+    /** 009 Handicap Game: Small Opposite-Direction Cannons Break a Large Opposite-Direction Cannon */
+    ancientManualJuzhongmiChapter3Game9: string;
+    /** Black Gives the First Move */
+    ancientManualJuzhongmiChapter3Title: string;
+    /** Give Black the Move — Same Direction Cannons, Ranked Chariot, Break Filed Chariot 001 */
+    ancientManualJuzhongmiChapter4Game1: string;
+    /** Handicap Left Horse - Opposite Direction Cannons 010 */
+    ancientManualJuzhongmiChapter4Game10: string;
+    /** Let Left Horse - Same Direction Cannons, Ranked Chariot Breaks the Opponent’s First Horse 002 */
+    ancientManualJuzhongmiChapter4Game2: string;
+    /** Let Left Horse - Same Direction Cannons, Ranked Chariot Breaks the Advance and Supplemental Advisor’s Corner Cannon 003 */
+    ancientManualJuzhongmiChapter4Game3: string;
+    /** Left Horse Handicap: Same Direction Cannons, Ranked Chariot Breaks Horse-Clipping Cannon 004 */
+    ancientManualJuzhongmiChapter4Game4: string;
+    /** 005 Handicap Game: Left Horse First, Cannon Then Ranked Chariot */
+    ancientManualJuzhongmiChapter4Game5: string;
+    /** Left Horse Handicap: Ranked Chariot and Cannon Break the Right Single Horse Defense 006 */
+    ancientManualJuzhongmiChapter4Game6: string;
+    /** Handicap Left Horse - Filed Chariot Breaks the Advisor and Elephant, Right Single Horse Defense 007 */
+    ancientManualJuzhongmiChapter4Game7: string;
+    /** 008 Handicap Game: Left Horse, Same Direction Cannons, Filed Chariot Break Ranked Chariot */
+    ancientManualJuzhongmiChapter4Game8: string;
+    /** Handicap Left Horse—Opposite Direction Cannons Break the Sandwiched Horse 009 */
+    ancientManualJuzhongmiChapter4Game9: string;
+    /** Black Gives the Left Horse */
+    ancientManualJuzhongmiChapter4Title: string;
+    /** Secret in the Tangerine */
+    ancientManualJuzhongmiTitle: string;
+    /** Game 1: Letting Red Move First, Screen Horse Defense Against the Central Cannon */
+    ancientManualMeihuabianfaChapter1Game1: string;
+    /** Game 10: Handicap Opposite Direction Cannons, Counterattack with Double Filed Chariots */
+    ancientManualMeihuabianfaChapter1Game10: string;
+    /** Game 11: Gain the Initiative with a Front Pawn, Counterattack with One Pawn, Seize Three Tempi */
+    ancientManualMeihuabianfaChapter1Game11: string;
+    /** Game 12: Red to Move First; Screen Horse Defense Faces Off Against Cross-Palace Horse */
+    ancientManualMeihuabianfaChapter1Game12: string;
+    /** Game 2: Letting Red Move First, Screen Horse Defense Against the Central Cannon */
+    ancientManualMeihuabianfaChapter1Game2: string;
+    /** Game 3: Central Cannon Attack Against Screen Horse Defense */
+    ancientManualMeihuabianfaChapter1Game3: string;
+    /** Game 4: Counter the Screen Horse Defense with the Central Cannon */
+    ancientManualMeihuabianfaChapter1Game4: string;
+    /** Game 5: Red to Move First; Same Direction Cannons, Filed Chariot Attacks Ranked Chariot */
+    ancientManualMeihuabianfaChapter1Game5: string;
+    /** Game 6: Handicap Game, Same Direction Cannons, Filed Chariot Attacks a Ranked Chariot */
+    ancientManualMeihuabianfaChapter1Game6: string;
+    /** Game 7: Handicap, Same Direction Cannons, Ranked Chariot Attacks the Filed Chariot */
+    ancientManualMeihuabianfaChapter1Game7: string;
+    /** Game 8: Handicap Same Direction Cannons, Ranked Chariot Attacks with a Ranked Chariot */
+    ancientManualMeihuabianfaChapter1Game8: string;
+    /** Game 9: Gain the First Move; Opposite Direction Cannons Attack the Filed and Ranked Chariots */
+    ancientManualMeihuabianfaChapter1Game9: string;
+    /** Plum Flower Variations Manual */
+    ancientManualMeihuabianfaChapter1Title: string;
+    /** Plum Flower Variations Manual */
+    ancientManualMeihuabianfaTitle: string;
+    /** Game 1: Ranked Chariot Breaks Riverbank Chariot, Ranks to the Seventh File and Captures a Pawn */
+    ancientManualMeihuapuChapter1Game1: string;
+    /** Game 2: Ranked Chariot Breaks a Left Cannon, Ranks Seven Files, and Captures a Horse */
+    ancientManualMeihuapuChapter1Game2: string;
+    /** Game 3: Ranked Chariot and Horse Break the Cross-Palace Cannon and Shift to the Center */
+    ancientManualMeihuapuChapter1Game3: string;
+    /** Game 4: Ranked Chariot Retreats the Cannon to Break the Eight-Route Cannon Crossing the River */
+    ancientManualMeihuapuChapter1Game4: string;
+    /** Game 5: Ranked Chariot Breaks the Riverbank Chariot, Captures a Pawn, and Presses the Horse */
+    ancientManualMeihuapuChapter1Game5: string;
+    /** Central Cannon Breaks Cross-Palace Cannon */
+    ancientManualMeihuapuChapter1Title: string;
+    /** Game 1: Central Pawn Presses the Horse to Break the Upper Right Advisor */
+    ancientManualMeihuapuChapter2Game1: string;
+    /** Game 2: Central Pawn Presses the Horse to Break the Left Advisor, Exchanging Cannons */
+    ancientManualMeihuapuChapter2Game2: string;
+    /** Game 3: Advance the Central Pawn to Pressure the Horse and Break the Left Advisor Cannon */
+    ancientManualMeihuapuChapter2Game3: string;
+    /** Central Cannon Breaks Corner Horse */
+    ancientManualMeihuapuChapter2Title: string;
+    /** Game 1: Riverbank Chariot Attacks, Chariot Defends the River Mouth and Trades Pawns */
+    ancientManualMeihuapuChapter3Game1: string;
+    /** Game 2: Attack the Right Chariot, Guard the River Mouth, Then Advance the Horse to Attack the Chariot */
+    ancientManualMeihuapuChapter3Game2: string;
+    /** Game 3: Attack the Right Chariot, Defend the River Mouth, Then Exchange Cannons for Chariots */
+    ancientManualMeihuapuChapter3Game3: string;
+    /** Game 4: After Attacking, the Right Chariot Crosses the River and the Cannon Tries to Trade Chariots */
+    ancientManualMeihuapuChapter3Game4: string;
+    /** Game 5: Before the Attack Advances, the Right Chariot First Trades by Cannon */
+    ancientManualMeihuapuChapter3Game5: string;
+    /** Opposite Direction Cannons */
+    ancientManualMeihuapuChapter3Title: string;
+    /** Game 1: Break the Riverbank Chariot, Capture the Pawn, and Use the Cannon to Attack the Elephant */
+    ancientManualMeihuapuChapter4Game1: string;
+    /** Game 2: Break the Cannon First, Then Retreat the Elephant and Bring Up the Third-Rank Horse */
+    ancientManualMeihuapuChapter4Game2: string;
+    /** Game 3: After Breaking the Cannon and Capturing the Elephant, Reposition the Advisor and Develop the Right Horse */
+    ancientManualMeihuapuChapter4Game3: string;
+    /** Game 4: Retreat the Cannon to Break the Riverbank Chariot, Then Advance the Pawn to Trade Pawns */
+    ancientManualMeihuapuChapter4Game4: string;
+    /** Game 5: Retreat Cannon, Ranked Chariot Breaks the Riverbank Chariot and Horse */
+    ancientManualMeihuapuChapter4Game5: string;
+    /** Game 6: Retreating Right Cannon Breaks the River-Crossing Chariot by Greedy Pawn Capture */
+    ancientManualMeihuapuChapter4Game6: string;
+    /** Game 7: Elephant Opening and Horse Advance Break the River-Crossing Chariot and Flank Horse */
+    ancientManualMeihuapuChapter4Game7: string;
+    /** Game 8: Horse Pawn Advances to Break the Filed and Ranked Chariots, Edge Horse */
+    ancientManualMeihuapuChapter4Game8: string;
+    /** Screen Horse Defense Breaks Central Cannon */
+    ancientManualMeihuapuChapter4Title: string;
+    /** Game 1: Attack with a Filed Chariot, Cross the River, Capture the Horse, Palcorner Cannon */
+    ancientManualMeihuapuChapter5Game1: string;
+    /** Game 2: Attack the Filed Chariot, Defend the River Mouth, and Exchange Pawns for Pawns */
+    ancientManualMeihuapuChapter5Game2: string;
+    /** Game 3: Attack the Filed Chariot, Defend the River, Then Add the Palcorner Cannon */
+    ancientManualMeihuapuChapter5Game3: string;
+    /** Game 4: Flank Pawn Advances and Flank Horse Jumps to Attack the Left Advisor */
+    ancientManualMeihuapuChapter5Game4: string;
+    /** Game 5: Left Cannon Crosses the River to Attack, the Upper Horse Develops, and the Chariot Comes Out */
+    ancientManualMeihuapuChapter5Game5: string;
+    /** Same Direction Cannons, Ranked Chariot Breaks Filed Chariot */
+    ancientManualMeihuapuChapter5Title: string;
+    /** Game 1: Riverbank Chariot Attack with a Pursuing Chariot and Horse Capture */
+    ancientManualMeihuapuChapter6Game1: string;
+    /** Game 2: Riverbank Cannon Attacks; Ranked Chariot Blocks the River and Trades Pawns */
+    ancientManualMeihuapuChapter6Game2: string;
+    /** Game 3: Riverbank Cannon Attacks the Ranked Chariot, Then Advances Again */
+    ancientManualMeihuapuChapter6Game3: string;
+    /** Game 4: Riverbank Cannon Attacks the Ranked Chariot, Blocking the River and Crushing the Cannon */
+    ancientManualMeihuapuChapter6Game4: string;
+    /** Game 5: Attack with the Riverbank Cannon, Then Advance the Edge Pawn */
+    ancientManualMeihuapuChapter6Game5: string;
+    /** Same Direction Cannons, Filed Chariot Breaks Ranked Chariot */
+    ancientManualMeihuapuChapter6Title: string;
+    /** Plum Flower Manual */
+    ancientManualMeihuapuTitle: string;
+    /** Game 1: Central Cannon, Ranked Chariot, Tandem Horses */
+    ancientManualMeihuaquanChapter1Game1: string;
+    /** Game 10: Screen Horse Defense, Ranked Chariot, Left Cannon Patrols the River */
+    ancientManualMeihuaquanChapter1Game10: string;
+    /** Game 11: Screen Horse Defense, Filed Chariot, Right Cannon Patrols the River */
+    ancientManualMeihuaquanChapter1Game11: string;
+    /** Game 12: Single Horse Defense, Central Cannon Transforms into a Heart Cannon */
+    ancientManualMeihuaquanChapter1Game12: string;
+    /** Game 13: Pincer-Pawn Cannon, Left Filed Chariot, Right Ranked Chariot */
+    ancientManualMeihuaquanChapter1Game13: string;
+    /** Game 14: Screen Horse Defense, Filed Chariot Advances to the Third-Rank Pawn */
+    ancientManualMeihuaquanChapter1Game14: string;
+    /** Game 15: Screen Horse Defense Transforms into Side Horse and Filed Chariot */
+    ancientManualMeihuaquanChapter1Game15: string;
+    /** Game 2: Central Cannon, Right Ranked Chariot, Left Filed Chariot */
+    ancientManualMeihuaquanChapter1Game2: string;
+    /** Game 03: Central Cannon, Ranked Chariot, and Tandem Horses */
+    ancientManualMeihuaquanChapter1Game3: string;
+    /** Game 4: Horse-Mounted Cannon, Ranked Chariot, Tandem Horses */
+    ancientManualMeihuaquanChapter1Game4: string;
+    /** Game 05: Screen Horse Defense, Filed Chariot, Sacrificed Pawn, Fight for the Initiative */
+    ancientManualMeihuaquanChapter1Game5: string;
+    /** Game 06: Screen Horse Defense, Double Riverbank Cannons, Filed Chariot */
+    ancientManualMeihuaquanChapter1Game6: string;
+    /** Game 07: Screen Horse Defense, Right Riverbank Cannon, Ranked Chariot */
+    ancientManualMeihuaquanChapter1Game7: string;
+    /** Game 08: Screen Horse Defense, Double Riverbank Cannons, Filed Chariot */
+    ancientManualMeihuaquanChapter1Game8: string;
+    /** Game 9: Single Horse Defense, C2=3 */
+    ancientManualMeihuaquanChapter1Game9: string;
+    /** Volume I */
+    ancientManualMeihuaquanChapter1Title: string;
+    /** Game 1: Two-Move Handicap — Same Direction Cannons, Palcorner Cannon, and Filed Chariot */
+    ancientManualMeihuaquanChapter2Game1: string;
+    /** Game 10: Left-Horse and One-Move Handicap — Single Horse Defense Transposes into Same Direction Cannons */
+    ancientManualMeihuaquanChapter2Game10: string;
+    /** Game 11: Right-Horse and One-Move Handicap — Same Direction Cannons and Ranked Chariot */
+    ancientManualMeihuaquanChapter2Game11: string;
+    /** Game 12: Two-Horse Handicap — Meeting the Central Pawn Without Capturing, Then Developing the Chariot */
+    ancientManualMeihuaquanChapter2Game12: string;
+    /** Game 13: Two-Horse Handicap — Two Filed Chariots, as in the Previous Game */
+    ancientManualMeihuaquanChapter2Game13: string;
+    /** Game 14: Two-Horse Handicap — Meeting the Central Pawn Without Capturing, Then Developing the Chariot */
+    ancientManualMeihuaquanChapter2Game14: string;
+    /** Game 15: Handicap with Two Horses, Riverbank Cannon Breaking the Duelling Riverbank Cannons */
+    ancientManualMeihuaquanChapter2Game15: string;
+    /** Game 16: Two-Horse Handicap — Right Riverbank Cannon and Left Central Cannon */
+    ancientManualMeihuaquanChapter2Game16: string;
+    /** Game 17: Two-Horse Handicap — Right Riverbank Cannon Defeats Opposite Direction Cannons */
+    ancientManualMeihuaquanChapter2Game17: string;
+    /** Game 18: Left-Chariot Handicap — Same Direction Cannons, Filed Chariot Defeats Ranked Chariot */
+    ancientManualMeihuaquanChapter2Game18: string;
+    /** Game 19: Left-Chariot Handicap — Central Cannon, Ranked Chariot Defeats Filed Chariot */
+    ancientManualMeihuaquanChapter2Game19: string;
+    /** Game 2: Two-Move Handicap — Same Direction Cannons, Filed Chariot, and Riverbank Chariot */
+    ancientManualMeihuaquanChapter2Game2: string;
+    /** Game 20: Left-Chariot Handicap — Central Cannon and Ranked Chariot Advance the Central Pawn */
+    ancientManualMeihuaquanChapter2Game20: string;
+    /** Game 21: Left-Chariot Handicap — Filed Chariot on the Riverbank Transposes into a Smothered Cannon */
+    ancientManualMeihuaquanChapter2Game21: string;
+    /** Game 3: Right-Cannon Handicap — Filed Chariot Defeats Central Cannon */
+    ancientManualMeihuaquanChapter2Game3: string;
+    /** Game 4: Left-Horse Handicap — Central Cannon, Ranked Chariot, and Central Horse */
+    ancientManualMeihuaquanChapter2Game4: string;
+    /** Game 5: Left-Horse Handicap — Same Direction Cannons, Ranked Chariot Defeats Filed Chariot */
+    ancientManualMeihuaquanChapter2Game5: string;
+    /** Game 6: Left-Horse Handicap — Same Direction Cannons, Filed Chariot Defeats Ranked Chariot */
+    ancientManualMeihuaquanChapter2Game6: string;
+    /** Game 7: Left-Horse Handicap — Same Direction Cannons and Ranked Chariot */
+    ancientManualMeihuaquanChapter2Game7: string;
+    /** Game 8: Left-Horse Handicap — Opposite Direction Cannons, Filed Chariot, and Cannon Pinning the Horse */
+    ancientManualMeihuaquanChapter2Game8: string;
+    /** Game 9: Left-Horse and One-Move Handicap — Central Cannon and Ranked Chariot */
+    ancientManualMeihuaquanChapter2Game9: string;
+    /** Volume III */
+    ancientManualMeihuaquanChapter2Title: string;
+    /** Game 1: Pincer-Horse Cannon, Ranked Chariot, Twin Horses */
+    ancientManualMeihuaquanChapter3Game1: string;
+    /** Game 10: Opposite Direction Cannons Strike the Central Pawn */
+    ancientManualMeihuaquanChapter3Game10: string;
+    /** Game 11: Same Direction Cannons, Ranked Chariot Advances the Seventh Pawn */
+    ancientManualMeihuaquanChapter3Game11: string;
+    /** Game 12: Same Direction Cannons, Chariot Advances to the Seventh Pawn */
+    ancientManualMeihuaquanChapter3Game12: string;
+    /** Game 13: Horse-Clipping Cannon, Filed Chariot Advances the Central Pawn */
+    ancientManualMeihuaquanChapter3Game13: string;
+    /** Game 14: Same Direction Cannons, Filed Chariot, Break Jinpeng */
+    ancientManualMeihuaquanChapter3Game14: string;
+    /** Game 2: Central Cannon, Horse at the Head, Advancing Central Pawn */
+    ancientManualMeihuaquanChapter3Game2: string;
+    /** Game 03: Central Cannon, Tandem Horses, Advance the Central Pawn */
+    ancientManualMeihuaquanChapter3Game3: string;
+    /** Game 4: Same Direction Cannons, Ranked Chariot, Left Cannon, Riverbank Chariot */
+    ancientManualMeihuaquanChapter3Game4: string;
+    /** Game 5: Horse-Mounted Cannon, Filed Chariot, Advance the Central Pawn */
+    ancientManualMeihuaquanChapter3Game5: string;
+    /** Game 06: Horse-Joining Cannon, Ranked Chariot Advances the Central Pawn */
+    ancientManualMeihuaquanChapter3Game6: string;
+    /** Game 07: Screen Horse Defense, Filed Chariot Breaks the Central Cannon */
+    ancientManualMeihuaquanChapter3Game7: string;
+    /** Game 08: Screen Horse Defense, Ranked Chariot Breaks Central Cannon */
+    ancientManualMeihuaquanChapter3Game8: string;
+    /** Game 9: Screen Horse Defense, Riverbank Cannon, Filed Chariot */
+    ancientManualMeihuaquanChapter3Game9: string;
+    /** Volume II */
+    ancientManualMeihuaquanChapter3Title: string;
+    /** Plum Flower Springs Manual */
+    ancientManualMeihuaquanTitle: string;
+    /** Game 1: Central Cannon and Filed Chariot Break Screen Horse Defense */
+    ancientManualShanqingtangChapter1Game1: string;
+    /** Game 2: Central Cannon, Ranked Chariot Breaks Screen Horse */
+    ancientManualShanqingtangChapter1Game2: string;
+    /** Game 3: Central Cannon Breaks the Screen Horse Defense and Filed Chariot */
+    ancientManualShanqingtangChapter1Game3: string;
+    /** Game 4: Central Cannon, Ranked Chariot Breaks Screen Horse, Advancing Cannon */
+    ancientManualShanqingtangChapter1Game4: string;
+    /** Game 5: Filed Chariot Breaks Screen Horse Defense and Stalls the Advisors */
+    ancientManualShanqingtangChapter1Game5: string;
+    /** Red to Move */
+    ancientManualShanqingtangChapter1Title: string;
+    /** Game 1: Screen Horse Defense Broken by Central Cannon and Ranked Chariot */
+    ancientManualShanqingtangChapter2Game1: string;
+    /** Game 2: Screen Horse Defense Breaks Central Cannon, Capturing the Chariot */
+    ancientManualShanqingtangChapter2Game2: string;
+    /** Game 3: Screen Horse Defense Breaks the Central Cannon and Wins a Chariot */
+    ancientManualShanqingtangChapter2Game3: string;
+    /** Game 4: Screen Horse Defense Breaks a Central Cannon with a Filed Chariot */
+    ancientManualShanqingtangChapter2Game4: string;
+    /** Game 5: Screen Horse Defense Against the Riverbank Chariot */
+    ancientManualShanqingtangChapter2Game5: string;
+    /** Game 6: Screen Horse Defense Breaks the River-Crossing Cannon to Attack the Pawn */
+    ancientManualShanqingtangChapter2Game6: string;
+    /** Black Gives the First Move */
+    ancientManualShanqingtangChapter2Title: string;
+    /** Game 1: Single Horse Defense Breaks Screen Horse Defense */
+    ancientManualShanqingtangChapter3Game1: string;
+    /** Game 2: Break the Elephant and Pawn Opening */
+    ancientManualShanqingtangChapter3Game2: string;
+    /** Game 3: Breaking the Pawn-Advance Formation */
+    ancientManualShanqingtangChapter3Game3: string;
+    /** Game 4: Break the Cross-Palace Cannon Opening */
+    ancientManualShanqingtangChapter3Game4: string;
+    /** Game 5: Right Cannon Against Same Direction Cannons and Central Cannon */
+    ancientManualShanqingtangChapter3Game5: string;
+    /** Game 6: Right Cannon in a Same Direction Cannons Palcorner Cannon Setup */
+    ancientManualShanqingtangChapter3Game6: string;
+    /** Miscellaneous Games */
+    ancientManualShanqingtangChapter3Title: string;
+    /** Shan Qing Tang Revised Plum Flower Variations */
+    ancientManualShanqingtangTitle: string;
+    /** Handicap Opposite Direction Cannons, Winning Line */
+    ancientManualShilinguangjiChapter1Game1: string;
+    /** First-Move Handicap: Same Direction Cannons Win */
+    ancientManualShilinguangjiChapter1Game2: string;
+    /** Expanded Records of Affairs */
+    ancientManualShilinguangjiChapter1Title: string;
+    /** Encyclopedia of Everything */
+    ancientManualShilinguangjiTitle: string;
+    /** Handicap Screen Horse Defense Breaks the Filed Chariot Opening, Game 1 */
+    ancientManualWushimeihuapuChapter1Game1: string;
+    /** Even Odds — Screen Horse Defense Breaks the Central Cannon, Ranked Chariot Formation, Game 2 */
+    ancientManualWushimeihuapuChapter1Game2: string;
+    /** Handicap Screen Horse Defense Breaks the Advisor’s Corner Cannon with Horse and Cannon, Game 3 */
+    ancientManualWushimeihuapuChapter1Game3: string;
+    /** Letting Red Take the First Move: Screen Horse Defense Breaks the Central Cannon with Flanking Horses, Game Four */
+    ancientManualWushimeihuapuChapter1Game4: string;
+    /** Wu's Plum Flower Manual */
+    ancientManualWushimeihuapuChapter1Title: string;
+    /** Wu's Plum Flower Manual */
+    ancientManualWushimeihuapuTitle: string;
+    /** Game 1: A Method of Breaking the Central Cannon and River-Crossing Chariot by Retreating the Pawn One Move */
+    ancientManualWushuangpinmeihuapuChapter1Game1: string;
+    /** Game 2: Break the Central Cannon and, After the River Crossing Chariot Captures the Pawn, Play the Second-Move Line */
+    ancientManualWushuangpinmeihuapuChapter1Game2: string;
+    /** Game 3: Break the Central Cannon and the River-Crossing Chariot, Then Retreat the Pawn in Two Moves */
+    ancientManualWushuangpinmeihuapuChapter1Game3: string;
+    /** Game 4: Break the Central Cannon and River-Crossing Chariot, Then Equalize at Two */
+    ancientManualWushuangpinmeihuapuChapter1Game4: string;
+    /** Unparalleled Plum Flower Manual */
+    ancientManualWushuangpinmeihuapuChapter1Title: string;
+    /** Unparalleled Plum Flower Manual */
+    ancientManualWushuangpinmeihuapuTitle: string;
+    /** Game 1: Shen Wenying vs. Zhang Jinrong — Black Wins */
+    ancientManualYichengChapter10Game1: string;
+    /** Game 11: Zhang Jinrong vs. Zhou Deyu — Red Wins */
+    ancientManualYichengChapter10Game10: string;
+    /** Game 12: Zhang Jinrong vs. Zhou Deyu — Black Wins */
+    ancientManualYichengChapter10Game11: string;
+    /** Game 14: Zhou Deyu vs. Zhang Jinrong — Red Wins */
+    ancientManualYichengChapter10Game12: string;
+    /** Game 15: Dou Guozhu vs. Luo Tianyang — Red Wins */
+    ancientManualYichengChapter10Game13: string;
+    /** Game 16: Dou Guozhu vs. Deng Chunlin — Black Wins */
+    ancientManualYichengChapter10Game14: string;
+    /** Game 17: Luo Tianyang vs. Zhang Jinrong — Red Wins */
+    ancientManualYichengChapter10Game15: string;
+    /** Game 18: Zhang Jinrong — Red Wins vs. Luo Tianyang */
+    ancientManualYichengChapter10Game16: string;
+    /** Game 19: Wu Songting vs. Zhang Jinrong — Draw */
+    ancientManualYichengChapter10Game17: string;
+    /** Game 20: Dou Guozhu vs. Wu Songting — Black Wins */
+    ancientManualYichengChapter10Game18: string;
+    /** Game 21: Dou Guozhu vs. Wu Songting — Red Wins */
+    ancientManualYichengChapter10Game19: string;
+    /** Game 2: Lin Yixian Defeats Shen Wenying */
+    ancientManualYichengChapter10Game2: string;
+    /** Game 23: Wan Qiyou vs. Shen Wenying — Red Wins */
+    ancientManualYichengChapter10Game20: string;
+    /** Game 24: Zhu Jintang vs. Zhang Jinrong — Black Wins */
+    ancientManualYichengChapter10Game21: string;
+    /** Game 25: Dou Guozhu — Red Wins vs. Deng Chunlin */
+    ancientManualYichengChapter10Game22: string;
+    /** Game 3: Zhang Jinrong — Red, Wang Haoran — Black Wins */
+    ancientManualYichengChapter10Game3: string;
+    /** Game 4: Zhang Jinrong vs. Wang Haoran — Black Wins */
+    ancientManualYichengChapter10Game4: string;
+    /** Game 5: Zhang Jinrong vs. Zhou Huanwen — Draw */
+    ancientManualYichengChapter10Game5: string;
+    /** Game 6: Zhang Jinrong vs. Zhang Guanyun */
+    ancientManualYichengChapter10Game6: string;
+    /** Game 7: Zhang Jinrong vs. Zhang Guanyun — Red Wins */
+    ancientManualYichengChapter10Game7: string;
+    /** Game 8: Ding Zhihong (Two-Move Handicap) vs. Wan Qiyou — Black Wins */
+    ancientManualYichengChapter10Game8: string;
+    /** Game 9: Yang Wanyuan — Red, Wan Qiyou — Black Wins */
+    ancientManualYichengChapter10Game9: string;
+    /** Yicheng—Selected Excerpts from the Sequel to Xiangqi Essence */
+    ancientManualYichengChapter10Title: string;
+    /** Yang Wanyuan vs. Zhang Jinrong — Black Wins */
+    ancientManualYichengChapter11Game1: string;
+    /** Game 10: Zhang Jinrong vs. Wu Haoran */
+    ancientManualYichengChapter11Game10: string;
+    /** Zhang Jinrong vs. Wan Qiyou — Red Wins */
+    ancientManualYichengChapter11Game11: string;
+    /** Game 12: Zhou Huanwen vs. Wang Haoran — Draw */
+    ancientManualYichengChapter11Game12: string;
+    /** Game 13: Wang Haoran vs. Zhou Huanwen — Draw */
+    ancientManualYichengChapter11Game13: string;
+    /** Game 14: Zhou Huanwen vs. Wang Haoran — Draw */
+    ancientManualYichengChapter11Game14: string;
+    /** Game 15: Wang Haoran vs. Zhou Huanwen — Draw */
+    ancientManualYichengChapter11Game15: string;
+    /** Game 16: Zhou Huanwen vs. Wang Haoran — Draw */
+    ancientManualYichengChapter11Game16: string;
+    /** Game 17: Zhu Jintang vs. Dou Guozhu — Red Wins */
+    ancientManualYichengChapter11Game17: string;
+    /** Game 18: Zhang Jinrong vs. Lei Haishan — Black Wins */
+    ancientManualYichengChapter11Game18: string;
+    /** Game 19: Wan Qiyou vs. Zhang Jinrong — Black Wins */
+    ancientManualYichengChapter11Game19: string;
+    /** Game 2: Yang Wanyuan vs. Zhang Jinrong — Black Wins */
+    ancientManualYichengChapter11Game2: string;
+    /** Game 20: Zhang Jinrong vs. Wan Qiyou — Red Wins */
+    ancientManualYichengChapter11Game20: string;
+    /** Game 21: Zhang Jinrong vs. Zhou Deyu — Black Wins */
+    ancientManualYichengChapter11Game21: string;
+    /** Game 22: Zhang Jinrong vs. Zhou Deyu — Red Wins */
+    ancientManualYichengChapter11Game22: string;
+    /** Game 3: Deng Chunlin — Red, Lin Yixian — Black Wins */
+    ancientManualYichengChapter11Game3: string;
+    /** Game 4: Shen Wenying vs. Lin Yixian — Black Wins */
+    ancientManualYichengChapter11Game4: string;
+    /** Game 5: Yang Wanyuan vs. Wang Haoran — Red Wins */
+    ancientManualYichengChapter11Game5: string;
+    /** Game 6: Shen Wenying — Red, Wang Haoran — Black Wins */
+    ancientManualYichengChapter11Game6: string;
+    /** Game 7: Zhang Jinrong — Red Wins vs. Zhou Deyu */
+    ancientManualYichengChapter11Game7: string;
+    /** Game 8: Zhou Huanwen vs. Wang Haoran — Red Wins */
+    ancientManualYichengChapter11Game8: string;
+    /** Game 9: Wang Haoran vs. Zhou Huanwen — Red Wins */
+    ancientManualYichengChapter11Game9: string;
+    /** Yicheng—Selected Excerpts from Xiangqi Essence */
+    ancientManualYichengChapter11Title: string;
+    /** Game 1: Wang Haoran of Zhenjiang vs. Lin Yixian of Yongjia — Red Wins */
+    ancientManualYichengChapter12Game1: string;
+    /** Game 2: Lin Yixian of Yongjia Defeats Wang Haoran of Zhenjiang */
+    ancientManualYichengChapter12Game2: string;
+    /** Yicheng—Selected Excerpts from "Master Match" Games */
+    ancientManualYichengChapter12Title: string;
+    /** Game 1: Zhou Deyu of Jiangdu Defeats Luo Tianyang of Huanggang */
+    ancientManualYichengChapter13Game1: string;
+    /** Game 2: Luo Tianyang of Huanggang Defeats Zhou Deyu of Jiangdu */
+    ancientManualYichengChapter13Game2: string;
+    /** Yicheng—A Record of Watching a Xiangqi Competition */
+    ancientManualYichengChapter13Title: string;
+    /** Game 2: Jiangdu Zhou Deyu vs. Huanggang Luo Tianyang — Draw */
+    ancientManualYichengChapter1Game1: string;
+    /** Game 3: Jiangdu Zhou Deyu — Red, Huanggang Luo Tianyang — Black Wins */
+    ancientManualYichengChapter1Game2: string;
+    /** Game 4: Wu Songting of Jiangling vs. Luo Tianyang of Huanggang — Black Wins */
+    ancientManualYichengChapter1Game3: string;
+    /** Game 5: Dou Guozhu of Yangzhou vs. Lin Yixian of Yongjia — Black Wins */
+    ancientManualYichengChapter1Game4: string;
+    /** Yicheng—Collected Selections of Haizhou */
+    ancientManualYichengChapter1Title: string;
+    /** Game 2: Zhang Danru of Wuxian vs. Zhou Huanwen of Jiangdu — Red Wins */
+    ancientManualYichengChapter2Game1: string;
+    /** Game 3: Lin Yixian of Yongjia vs. Zhou Huanwen of Jiangdu — Draw */
+    ancientManualYichengChapter2Game2: string;
+    /** Game 4: Lei Haishan of Hanyang vs. Zhou Deyu of Jiangdu */
+    ancientManualYichengChapter2Game3: string;
+    /** Game 6: Wujin Fei Mianqin vs. Xiangshan Zeng Zhanhong — Red Wins */
+    ancientManualYichengChapter2Game4: string;
+    /** Yicheng—Selected Excerpts from Lanke Congchao */
+    ancientManualYichengChapter2Title: string;
+    /** Game 1: Huanggang Luo Tianyang vs. Yangzhou Dou Guozhu — Red Wins */
+    ancientManualYichengChapter3Game1: string;
+    /** Yicheng—Copied and Preserved by Linsheng */
+    ancientManualYichengChapter3Title: string;
+    /** Liu Xieru of Jingzhao vs. Qian Mengwu of Jiaochuan — Red Wins */
+    ancientManualYichengChapter4Game1: string;
+    /** Game 2: Tianjin's Pang Yeting Defeats Tianjin's Chen Kaitai */
+    ancientManualYichengChapter4Game2: string;
+    /** Game 3: Qian Mengwu of Jiaochuan vs. Meng Heling of Jingzhao — Draw */
+    ancientManualYichengChapter4Game3: string;
+    /** Yicheng—Mengwu Xiangji */
+    ancientManualYichengChapter4Title: string;
+    /** Lin Yixian vs. Wang Haoran — Red Wins */
+    ancientManualYichengChapter5Game1: string;
+    /** Game 2: Wang Haoran vs. Lin Yixian — Red Wins */
+    ancientManualYichengChapter5Game2: string;
+    /** Game 3: Lin Yixian — Red, Wang Haoran — Black Wins */
+    ancientManualYichengChapter5Game3: string;
+    /** Game 4: Lin Yixian vs. Wang Haoran — Draw */
+    ancientManualYichengChapter5Game4: string;
+    /** Game 5: Lin Yixian Defeats Zhang Jinrong */
+    ancientManualYichengChapter5Game5: string;
+    /** Game 6: Zhang Jinrong vs. Lin Yixian — Red Wins */
+    ancientManualYichengChapter5Game6: string;
+    /** Li Zhiying vs. Zhang Jinrong — Red Wins */
+    ancientManualYichengChapter5Game7: string;
+    /** Yicheng—Selected Excerpts from a Compilation of Famous Masters' Games */
+    ancientManualYichengChapter5Title: string;
+    /** Game 1: Hang County Guan Chunlin — Red, Pingyang Xie Xiasun — Draw */
+    ancientManualYichengChapter6Game1: string;
+    /** Game 11: Wuxian Pan Minggang — Second to Move, Pingyang Xie Xiasun — Draw */
+    ancientManualYichengChapter6Game10: string;
+    /** Game 12: Jiangling Wu Songting — Second to Move, Pingyang Xie Xiasun — Wins */
+    ancientManualYichengChapter6Game11: string;
+    /** Game 13: Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game12: string;
+    /** Game 14: Lin Yixian of Yongjia Defeats Xie Xiaxun of Pingyang */
+    ancientManualYichengChapter6Game13: string;
+    /** Game 15: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game14: string;
+    /** Game 16: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game15: string;
+    /** Game 17: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game16: string;
+    /** Game 18: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game17: string;
+    /** Game 19: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game18: string;
+    /** Game 20: Jiangning Wan Qiyou vs. Pingyang Xie Xiaxun — Draw */
+    ancientManualYichengChapter6Game19: string;
+    /** Game 2: Luo Tianyang of Huanggang vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game2: string;
+    /** Game 21: Wan Qiyou of Jiangning (Two-Move Handicap) vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game20: string;
+    /** Game 22: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Two-Move Handicap */
+    ancientManualYichengChapter6Game21: string;
+    /** Game 23: Wan Qiyou of Jiangning, Two-Move Handicap — Red Wins Over Xie Xiaxun of Pingyang */
+    ancientManualYichengChapter6Game22: string;
+    /** Game 3: Luo Tianyang of Huanggang vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game3: string;
+    /** Game 4: Lian Xuezheng of Putian Defeats Xie Xiaxun of Pingyang */
+    ancientManualYichengChapter6Game4: string;
+    /** Game 5: Wu Zhiqian of Hangxian vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter6Game5: string;
+    /** Game 6: Wu Zhiqian of Hangxian Defeats Xie Xiaxun of Pingyang */
+    ancientManualYichengChapter6Game6: string;
+    /** Game 8: Feng Meisun of Hangxian vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game7: string;
+    /** Lei Haishan of Hanyang vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter6Game8: string;
+    /** Game 10: Bao Zibo of Jiangning vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter6Game9: string;
+    /** Yicheng—Inner Compilation */
+    ancientManualYichengChapter6Title: string;
+    /** Game 1: Zhao Shutian of Shaoxian vs. Xie Xiaxun of Pingyang — Red Wins (Handicap Left Horse) */
+    ancientManualYichengChapter7Game1: string;
+    /** Game 15: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang — Black Wins */
+    ancientManualYichengChapter7Game10: string;
+    /** Game 18: Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang — Black Wins */
+    ancientManualYichengChapter7Game11: string;
+    /** Game 19: Yangzhou Zhang Jinrong — Red, Pingyang Xie Xiasun — Black Wins */
+    ancientManualYichengChapter7Game12: string;
+    /** Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang — Black Wins */
+    ancientManualYichengChapter7Game13: string;
+    /** Zhang Jinrong of Yangzhou vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter7Game14: string;
+    /** Game 23: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter7Game15: string;
+    /** Game 24: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter7Game16: string;
+    /** Game 25: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter7Game17: string;
+    /** Game 26: Jiangning Wan Qiyou vs. Pingyang Xie Xiaxun — Red Wins */
+    ancientManualYichengChapter7Game18: string;
+    /** Game 27: Wan Qiyou of Jiangning vs. Xie Xiaxun of Pingyang — Black Wins */
+    ancientManualYichengChapter7Game19: string;
+    /** Wu Songting of Jiangling vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter7Game2: string;
+    /** Game 3: Wu Songting of Jiangling vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter7Game3: string;
+    /** Game 6: Xu Zhenbao of Wuxian vs. Xie Xiaxun of Pingyang — Black Wins */
+    ancientManualYichengChapter7Game4: string;
+    /** Cai Mingyang of Yin County vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter7Game5: string;
+    /** Game 8: Dou Guozhu of Yangzhou vs. Xie Xiaxun of Pingyang */
+    ancientManualYichengChapter7Game6: string;
+    /** Game 12: Lin Yixian of Yongjia vs. Xie Xiaxun of Pingyang — Black Wins */
+    ancientManualYichengChapter7Game7: string;
+    /** Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang — Draw */
+    ancientManualYichengChapter7Game8: string;
+    /** Game 14: Zhou Deyu of Jiangdu vs. Xie Xiaxun of Pingyang — Red Wins */
+    ancientManualYichengChapter7Game9: string;
+    /** Yicheng—Selected Games by Xie Xiaxun of Pingyang */
+    ancientManualYichengChapter7Title: string;
+    /** Game 1: Screen Horse Defense, Riverbank Cannon Against Central Cannon — Draw */
+    ancientManualYichengChapter8Game1: string;
+    /** Game 11: Pawn Against Pawn — Red Wins */
+    ancientManualYichengChapter8Game10: string;
+    /** Game 12: Pawn Against Pawn Game (Red Breaks the Central Pawn and Wins) */
+    ancientManualYichengChapter8Game11: string;
+    /** Game 2: Screen Horse Defense Counters the Left Central Cannon Formation — Draw */
+    ancientManualYichengChapter8Game2: string;
+    /** Game 3: Screen Horse Defense Against the Left Central Cannon Opening — Draw */
+    ancientManualYichengChapter8Game3: string;
+    /** Game 4: Screen Horse Defense Against Right Central Cannon — Draw */
+    ancientManualYichengChapter8Game4: string;
+    /** Game 5: Screen Horse Defense Against Right Central Cannon — Draw */
+    ancientManualYichengChapter8Game5: string;
+    /** Game 7: Screen Horse Defense Against the Right Central Cannon — Draw */
+    ancientManualYichengChapter8Game6: string;
+    /** Game 8: Left Single Horse Defense Against the Right Central Cannon Opening — Draw */
+    ancientManualYichengChapter8Game7: string;
+    /** Game 9: Right Single Horse Defense Against Right Central Cannon — Draw */
+    ancientManualYichengChapter8Game8: string;
+    /** Game 10: Central Cannon Against Central Cannon Opening — Draw */
+    ancientManualYichengChapter8Game9: string;
+    /** Yicheng—Shiyang's Surviving Games */
+    ancientManualYichengChapter8Title: string;
+    /** Game 1: Liu Shangling Takes the First Move in Game 1 (Wu Wins) */
+    ancientManualYichengChapter9Game1: string;
+    /** Game 11: Shi Jiamo Takes the Lead in Game 4 (Shi Wins) */
+    ancientManualYichengChapter9Game10: string;
+    /** Game 12: Handicap Shi Jiamo, Single-First Game 5 (Wu Wins) */
+    ancientManualYichengChapter9Game11: string;
+    /** Game 13: Shi Jiamo, First in Game 6, Wu Wins */
+    ancientManualYichengChapter9Game12: string;
+    /** Game 14: Shi Jiamo Given the First Move in Game 7 — Wu Wins */
+    ancientManualYichengChapter9Game13: string;
+    /** Game 15: Shi Jiamo, First in Game 8, Wu Wins */
+    ancientManualYichengChapter9Game14: string;
+    /** Game 16: Handicap Xuan Caibao, Single-First Game 1 (Wu Wins) */
+    ancientManualYichengChapter9Game15: string;
+    /** Game 2: Liu Shangling Given a Single-Move Handicap — Wu Wins */
+    ancientManualYichengChapter9Game2: string;
+    /** Game 4: Chen Taifeng Given a Single-Move Handicap, First Game — Wu Wins */
+    ancientManualYichengChapter9Game3: string;
+    /** Game 5: Fu Ruitian Given the First-Move Advantage — Wu Wins */
+    ancientManualYichengChapter9Game4: string;
+    /** Game 6: Fu Ruitian Given a Double Handicap, First Game — Wu Wins */
+    ancientManualYichengChapter9Game5: string;
+    /** Game 7: Allowing Fu Ruitian Two-Move Handicap, Second Game — Fu Wins */
+    ancientManualYichengChapter9Game6: string;
+    /** Game 8: Shi Jiamo Takes the First Move in Game 1 (Wu Wins) */
+    ancientManualYichengChapter9Game7: string;
+    /** Game 9: Shi Jiamo Given the First Move in Game 2 — Shi Wins */
+    ancientManualYichengChapter9Game8: string;
+    /** Game 10: Allowing Shi Jiamo to Take the Third Game — Shi Wins */
+    ancientManualYichengChapter9Game9: string;
+    /** Yicheng—Selected Xiangqi Manuals by Wu Zhaolong */
+    ancientManualYichengChapter9Title: string;
+    /** Yicheng */
+    ancientManualYichengTitle: string;
+    /** “Zi” Character, Game 1 */
+    ancientManualZichudonglaiwudishouChapter1Game1: string;
+    /** “Zi” Character, Game 2 */
+    ancientManualZichudonglaiwudishouChapter1Game2: string;
+    /** “Zi” Character, Game 3 */
+    ancientManualZichudonglaiwudishouChapter1Game3: string;
+    /** “Zi” Character, Game 4 */
+    ancientManualZichudonglaiwudishouChapter1Game4: string;
+    /** “Zi” Character, Game 5 */
+    ancientManualZichudonglaiwudishouChapter1Game5: string;
+    /** 1. "Zi" Character Casual Cannon (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter1Title: string;
+    /** "Chu" Character: First Game */
+    ancientManualZichudonglaiwudishouChapter2Game1: string;
+    /** "Out" Character, Second Game */
+    ancientManualZichudonglaiwudishouChapter2Game2: string;
+    /** "Chu" Character: Third Game */
+    ancientManualZichudonglaiwudishouChapter2Game3: string;
+    /** The “Chu” Character, Game 4 */
+    ancientManualZichudonglaiwudishouChapter2Game4: string;
+    /** “Out” Character: Game 5 */
+    ancientManualZichudonglaiwudishouChapter2Game5: string;
+    /** 2 "Chu" Character Opposite Direction Cannons (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter2Title: string;
+    /** "Cave" Character, First Game */
+    ancientManualZichudonglaiwudishouChapter3Game1: string;
+    /** "Dong" Character, Game 2 */
+    ancientManualZichudonglaiwudishouChapter3Game2: string;
+    /** "Dong" Character: Third Game */
+    ancientManualZichudonglaiwudishouChapter3Game3: string;
+    /** "Dong" Character: Fourth Game */
+    ancientManualZichudonglaiwudishouChapter3Game4: string;
+    /** "Cave" Character, Fifth Game */
+    ancientManualZichudonglaiwudishouChapter3Game5: string;
+    /** 3 "Dong" Character Entering Cannon (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter3Title: string;
+    /** The “Lai” Character, Game 1 */
+    ancientManualZichudonglaiwudishouChapter4Game1: string;
+    /** "Lai" Character: Second Game */
+    ancientManualZichudonglaiwudishouChapter4Game2: string;
+    /** "Lai" Character, Game 3 */
+    ancientManualZichudonglaiwudishouChapter4Game3: string;
+    /** The “Lai” Character, Game 4 */
+    ancientManualZichudonglaiwudishouChapter4Game4: string;
+    /** “Lai” Character, Game 5 */
+    ancientManualZichudonglaiwudishouChapter4Game5: string;
+    /** 4 "Lai" Character Same Direction Cannon (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter4Title: string;
+    /** The “Wu” Character, Game 1 */
+    ancientManualZichudonglaiwudishouChapter5Game1: string;
+    /** The “Wu” Character, Game 2 */
+    ancientManualZichudonglaiwudishouChapter5Game2: string;
+    /** "Wu" Character: Third Game */
+    ancientManualZichudonglaiwudishouChapter5Game3: string;
+    /** “Wu” Character, Game 4 */
+    ancientManualZichudonglaiwudishouChapter5Game4: string;
+    /** "Wu" Character, Game 5 */
+    ancientManualZichudonglaiwudishouChapter5Game5: string;
+    /** 5 "Wu" Character Arms-Folded Cannon (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter5Title: string;
+    /** “Enemy” Character, Game 1 */
+    ancientManualZichudonglaiwudishouChapter6Game1: string;
+    /** "Di" Character, Game 2 */
+    ancientManualZichudonglaiwudishouChapter6Game2: string;
+    /** “Enemy” Character, Game 3 */
+    ancientManualZichudonglaiwudishouChapter6Game3: string;
+    /** “Enemy” Character, Game 4 */
+    ancientManualZichudonglaiwudishouChapter6Game4: string;
+    /** “Enemy” Character, Game 5 */
+    ancientManualZichudonglaiwudishouChapter6Game5: string;
+    /** 6 "Di" Character Offensive Cannon (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter6Title: string;
+    /** “Hand” Character: Game 1 */
+    ancientManualZichudonglaiwudishouChapter7Game1: string;
+    /** “Hand” Character, Game 2 */
+    ancientManualZichudonglaiwudishouChapter7Game2: string;
+    /** "Shou" Character, Game 3 */
+    ancientManualZichudonglaiwudishouChapter7Game3: string;
+    /** “Hand” Character, Game 4 */
+    ancientManualZichudonglaiwudishouChapter7Game4: string;
+    /** “Hand” Character, Game 5 */
+    ancientManualZichudonglaiwudishouChapter7Game5: string;
+    /** 7. "Shou" Character Response Cannon (Five Games Total) */
+    ancientManualZichudonglaiwudishouChapter7Title: string;
+    /** The Invincible Xiangqi Manual */
+    ancientManualZichudonglaiwudishouTitle: string;
+    /** ← Back to collection */
+    manualBackToCollection: string;
+    /** Expand a chapter to browse its games by final position. */
+    manualBrowseByFinalPosition: string;
+    /** %2$s chapters */
+    manualChapterCount: I18nPlural;
+    /** %1$s · %2$s */
+    manualDetailCount: I18nFormat;
+    /** %2$s games */
+    manualGameCount: I18nPlural;
+    /** Selected manual */
+    manualSelected: string;
+  };
   app: {
     /** all releases */
     allReleases: string;
@@ -277,10 +1249,92 @@ interface I18n {
     boysTournament: string;
     /** Boys U%s */
     boysUnderXAgeTournament: I18nFormat;
+    /** We offer full PGN downloads for all our broadcasts. */
+    broadcastAllPgnsAvailable: string;
+    /** Broadcaster App */
+    broadcastAppName: string;
     /** Broadcast calendar */
     broadcastCalendar: string;
+    /** Connected */
+    broadcastConnected: string;
+    /** This note is visible to contributors only. */
+    broadcastContributorsNote: string;
+    /** our full database exports */
+    broadcastDatabaseExportsLink: string;
+    /** with %ss delay */
+    broadcastDelay: I18nFormat;
+    /** To download all the broadcasts, use %s. */
+    broadcastDownloadAll: I18nFormat;
+    /** Download PGN */
+    broadcastDownloadPgn: string;
+    /** Follow ongoing tournament */
+    broadcastFollowOngoing: string;
+    /** %s game(s) */
+    broadcastGameCount: I18nFormat;
+    /** Listening to %s */
+    broadcastListeningTo: I18nFormat;
+    /** Connect to source */
+    broadcastManagerConnect: string;
+    /** Broadcast manager */
+    broadcastManagerHeading: string;
+    /** %s new moves */
+    broadcastManagerNewMoves: I18nPlural;
+    /** Nothing new */
+    broadcastManagerNothingNew: string;
+    /** Polling source... */
+    broadcastManagerPolling: string;
+    /** single URL source */
+    broadcastManagerSingleUrl: string;
+    /** momentarily */
+    broadcastMomentarily: string;
+    /** The tournament organizers have requested that moves be delayed. */
+    broadcastMoveDelayOrganizerRequest: string;
+    /** Open this round in the app */
+    broadcastOpenRoundInApp: string;
+    /** All games of all rounds of this tournament. It may take a while to download. */
+    broadcastPgnAllRounds: string;
+    /** Individual game download is available on each game page. */
+    broadcastPgnPerGame: string;
+    /** You can remove clocks and evals from the PGN by adding query parameters, for example: %1$s%2$s */
+    broadcastPgnQueryHelp: I18nFormat;
+    /** Pin player */
+    broadcastPinPlayer: string;
+    /** the previous round */
+    broadcastPreviousRoundLower: string;
+    /** (round %s) */
+    broadcastRoundFilter: I18nFormat;
+    /** %s has begun */
+    broadcastRoundHasBegun: I18nFormat;
+    /** Round unique viewers: %s */
+    broadcastRoundViewerCount: I18nFormat;
     /** Broadcasts */
     broadcasts: string;
+    /** Share this broadcast by URL */
+    broadcastShareByUrl: string;
+    /** (slice %s) */
+    broadcastSliceFilter: I18nFormat;
+    /** %s sources */
+    broadcastSourceCount: I18nFormat;
+    /** Star players */
+    broadcastStarPlayersLabel: string;
+    /** our free streaming API */
+    broadcastStreamingApiLink: string;
+    /** To synchronize ongoing games, use %s for stupendous speed and efficiency. */
+    broadcastSynchronizeOngoing: I18nFormat;
+    /** to%1$s%2$s */
+    broadcastTarget: I18nFormat;
+    /** This round: %s */
+    broadcastThisRound: I18nFormat;
+    /** This tournament: %s */
+    broadcastThisTournament: I18nFormat;
+    /** Time control */
+    broadcastTimeControlLabel: string;
+    /** Transmission will start */
+    broadcastTransmissionWillStart: string;
+    /** Unknown player */
+    broadcastUnknownPlayer: string;
+    /** %s users */
+    broadcastUserCount: I18nFormat;
     /** Games */
     catalogGames: string;
     /** Last played */
@@ -327,6 +1381,10 @@ interface I18n {
     federation: string;
     /** Finals */
     finals: string;
+    /** %1$s is playing against %2$s in %3$s */
+    followedPlayerAgainstInRound: I18nFormat;
+    /** %1$s is playing in %2$s */
+    followedPlayerInRound: I18nFormat;
     /** Full event description */
     fullDescription: string;
     /** Optional long description of the event. You can use %1$s for additional formatting options. Length must be less than %2$s characters. */
@@ -995,6 +2053,22 @@ interface I18n {
     youCanLoginWithEmail: string;
   };
   emails: {
+    /** Hello, */
+    accountDeletion_body: I18nFormat;
+    /** lixiangqi account deletion */
+    accountDeletion_subject: string;
+    /** Your new LiXiangQi account has already been verified, so you can log in and start playing right away. */
+    alreadyConfirmed_body: string;
+    /** Your account is verified and ready to use */
+    alreadyConfirmed_subject: string;
+    /** Hello, */
+    appealReply_body: I18nFormat;
+    /** Appeal response on lixiangqi */
+    appealReply_subject: string;
+    /** Hello, */
+    coachUnlocked_body: I18nFormat;
+    /** Coach profile unlocked on lixiangqi */
+    coachUnlocked_subject: string;
     /** To contact us, please use %s. */
     common_contact: I18nFormat;
     /** (Link not working? Try pasting it into your browser!) */
@@ -1003,12 +2077,30 @@ interface I18n {
     common_note: I18nFormat;
     /** (Clicking not working? Try pasting it into your browser!) */
     common_orPaste: string;
+    /** Hello and thank you for playing correspondence chess on Lichess! */
+    dailyCorrespondence_hello: string;
+    /** You are receiving this email because you have correspondence email notification turned on. You can turn it off in your settings: */
+    dailyCorrespondence_optOut: string;
+    /** You have %1$s remaining in your game with %2$s: */
+    dailyCorrespondence_remainingTime: I18nFormat;
+    /** Daily correspondence notice */
+    dailyCorrespondence_subject: string;
+    /** It's your turn in your game with %s: */
+    dailyCorrespondence_yourTurn: I18nFormat;
+    /** Sorry, but it's not possible to register a new account with this email address. */
+    emailAlreadyInUse_body: string;
+    /** Could not verify your new LiXiangQi account */
+    emailAlreadyInUse_subject: string;
+    /** Change email address */
+    emailChange_action: string;
     /** To confirm you have access to this email, please click the link below: */
     emailChange_click: string;
     /** You have requested to change your email address. */
     emailChange_intro: string;
     /** Confirm new email address, %s */
     emailChange_subject: I18nFormat;
+    /** Activate account */
+    emailConfirm_action: string;
     /** Click the link to enable your LiXiangQi account: */
     emailConfirm_click: string;
     /** Thanks for registering with LiXiangQi! */
@@ -1017,18 +2109,48 @@ interface I18n {
     emailConfirm_justIgnore: string;
     /** Confirm your lixiangqi.com account, %s */
     emailConfirm_subject: I18nFormat;
+    /** Hello, */
+    fishnetKey_body: I18nFormat;
+    /** Your private fishnet key */
+    fishnetKey_subject: string;
+    /** Thank you for being an active member of our community! */
+    freePatron_message: I18nFormat;
+    /** @%s gifted you Lifetime Patron wings! */
+    giftPatronRecipientLifetime_message: I18nFormat;
+    /** @%s gifted you Patron wings for one month! */
+    giftPatronRecipientMonth_message: I18nFormat;
+    /** You gifted @%s Lifetime Patron wings. Thank you so much! */
+    giftPatronSenderLifetime_message: I18nFormat;
+    /** You gifted @%s Patron wings for one month. Thank you so much! */
+    giftPatronSenderMonth_message: I18nFormat;
+    /** Log in */
+    logIn_action: string;
     /** Log in to lixiangqi.com, %s */
     logInToLichess: I18nFormat;
     /** Enter this code in the LiXiangQi app: %s */
     mobileVerificationBody: I18nFormat;
     /** Your LiXiangQi verification code */
     mobileVerificationSubject: string;
+    /** Thank you for supporting Lichess! */
+    newPatron_message: string;
+    /** Reset password */
+    passwordReset_action: string;
     /** If you made this request, click the link below. If not, you can ignore this email. */
     passwordReset_clickOrIgnore: string;
     /** We received a request to reset the password for your account. */
     passwordReset_intro: string;
     /** Reset your lixiangqi.com password, %s */
     passwordReset_subject: I18nFormat;
+    /** Regards, */
+    regards: string;
+    /** Reopen your lixiangqi account: %s */
+    reopen_subject: I18nFormat;
+    /** End of Lichess Patron subscription */
+    stopPatron_message: I18nFormat;
+    /** Hello, */
+    titleConfirmed_body: I18nFormat;
+    /** %s title confirmed on LiXiangQi */
+    titleConfirmed_subject: I18nFormat;
     /** Enjoy your next game. See you across the board! */
     welcome_closing: string;
     /** Edit your profile */
@@ -1398,6 +2520,134 @@ interface I18n {
     /** Discuss xiangqi strategy, news, and events. */
     xiangqiDiscussionDescription: string;
   };
+  gameCatalog: {
+    /** new games added this week! */
+    catalogWeeklyAdded: I18nPlural;
+    /** Analysis ↗ */
+    gameCatalogAnalysisLink: string;
+    /** Ancient Manuals */
+    gameCatalogAncientManuals: string;
+    /** Black wins */
+    gameCatalogBlackWins: string;
+    /** %1$s dated games · %2$s%3$s */
+    gameCatalogDatedSummary: I18nFormat;
+    /** %1$s matching dated games from %2$s to %3$s */
+    gameCatalogDateRangeAria: I18nFormat;
+    /** Draws */
+    gameCatalogDraws: string;
+    /** %2$s events */
+    gameCatalogEventCount: I18nPlural;
+    /** Event statistics loaded */
+    gameCatalogEventLoaded: string;
+    /** No database event matches “%1$s”. */
+    gameCatalogEventNotFound: I18nFormat;
+    /** %1$s recorded games · %2$s · %3$s players */
+    gameCatalogEventRecordSummary: I18nFormat;
+    /** Page 1 */
+    gameCatalogFirstPage: string;
+    /** Game */
+    gameCatalogGameColumn: string;
+    /** Loading games… */
+    gameCatalogLoading: string;
+    /** Master Games */
+    gameCatalogMasterGames: string;
+    /** No dated games are available for these sources. */
+    gameCatalogNoDatedGames: string;
+    /** No dated games match the current filters. */
+    gameCatalogNoDatedMatches: string;
+    /** No database event was selected. */
+    gameCatalogNoEventSelected: string;
+    /** No games are available for the selected sources. */
+    gameCatalogNoGamesAvailable: string;
+    /** No games match these filters. */
+    gameCatalogNoGamesForFilters: string;
+    /** No games match the selected sources. */
+    gameCatalogNoGamesForSources: string;
+    /** No round labels or games match the selected sources. */
+    gameCatalogNoMatchingRounds: string;
+    /** No opening classifications are available. */
+    gameCatalogNoOpenings: string;
+    /** No opponent names are available. */
+    gameCatalogNoOpponents: string;
+    /** No database player was selected. */
+    gameCatalogNoPlayerSelected: string;
+    /** No standings can be calculated for the selected sources. */
+    gameCatalogNoStandings: string;
+    /** The games database is not available yet. */
+    gameCatalogNotAvailableYet: string;
+    /** No venue information is available. */
+    gameCatalogNoVenues: string;
+    /** Round %s */
+    gameCatalogNumberedRound: I18nFormat;
+    /** Online Tournaments */
+    gameCatalogOnlineTournaments: string;
+    /** Open statistics for %1$s */
+    gameCatalogOpenEventStats: I18nFormat;
+    /** Open %1$s versus %2$s in Analysis */
+    gameCatalogOpenGameAnalysis: I18nFormat;
+    /** Open database player page for %1$s */
+    gameCatalogOpenPlayerPage: I18nFormat;
+    /** Other Games */
+    gameCatalogOtherGames: string;
+    /** Outcome */
+    gameCatalogOutcome: string;
+    /** Page %1$s of %2$s */
+    gameCatalogPageOf: I18nFormat;
+    /** %2$s · %3$s games */
+    gameCatalogPlaceGameCount: I18nPlural;
+    /** %1$s dated games · %2$s–%3$s%4$s */
+    gameCatalogPlayerDatedSummary: I18nFormat;
+    /** Player statistics loaded */
+    gameCatalogPlayerLoaded: string;
+    /** No database player matches “%1$s”. */
+    gameCatalogPlayerNotFound: I18nFormat;
+    /** %1$s recorded games · %2$s–%3$s · %4$s */
+    gameCatalogPlayerRecordSummary: I18nFormat;
+    /** Player Uploads */
+    gameCatalogPlayerUploads: string;
+    /** Red wins */
+    gameCatalogRedWins: string;
+    /** Return to position after %1$s */
+    gameCatalogReturnToPositionAfter: I18nFormat;
+    /** %1$s recorded rounds · %2$s games */
+    gameCatalogRoundSummary: I18nFormat;
+    /** Select at least one source. */
+    gameCatalogSelectSource: string;
+    /** Showing %1$s–%2$s of %3$s games */
+    gameCatalogShowingGames: I18nFormat;
+    /** Showing games where this player was %1$s. On the player’s turns, the rows are their choices; on the opponent’s turns, the rows show the lines that led to those replies. */
+    gameCatalogSideFilterHelp: I18nFormat;
+    /** %1$s: %2$s games */
+    gameCatalogTimelinePointLabel: I18nFormat;
+    /** %1$s — Games Database */
+    gameCatalogTitleWithName: I18nFormat;
+    /** Top Blitz Games */
+    gameCatalogTopBlitzGames: string;
+    /** Top Games */
+    gameCatalogTopGames: string;
+    /** Unassigned Games */
+    gameCatalogUnassignedGames: string;
+    /** The games database is unavailable. */
+    gameCatalogUnavailable: string;
+    /** %1$s games do not have a precise date. */
+    gameCatalogUndatedGames: I18nFormat;
+    /** %1$s matching games do not have a precise date. */
+    gameCatalogUndatedMatches: I18nFormat;
+    /** %1$s without a precise date */
+    gameCatalogUndatedSuffix: I18nFormat;
+    /** Under 24 Moves */
+    gameCatalogUnder24Moves: string;
+    /** Date not recorded */
+    gameCatalogUnrecordedDate: string;
+    /** Unspecified round */
+    gameCatalogUnspecifiedRound: string;
+    /** Updating event statistics… */
+    gameCatalogUpdatingEvent: string;
+    /** Updating player statistics… */
+    gameCatalogUpdatingPlayer: string;
+    /** Open %1$s's player page */
+    gameCatalogViewNamedPlayer: I18nFormat;
+  };
   inbox: {
     /** Add emoji */
     addEmoji: string;
@@ -1705,20 +2955,86 @@ interface I18n {
   insight: {
     /** Sorry, you cannot see %s's Xiangqi insights. */
     cantSeeInsights: I18nFormat;
+    /** Clear all filters */
+    clearAllFilters: string;
+    /** Compare to your peers! */
+    compareToYourPeers: string;
     /** Now crunching data just for you! */
     crunchingData: string;
+    /** Some of the games used to generate this insight */
+    gamesUsedForInsight: string;
     /** Generate %s's Xiangqi insights */
     generateInsights: I18nFormat;
+    /** All selected */
+    insightAllSelected: string;
+    /** %1$s of %2$s selected */
+    insightCountsSelected: I18nFormat;
+    /** Now crunching data just for you! */
+    insightCrunchingData: string;
+    /** Definitions */
+    insightDefinitions: string;
+    /** Filters */
+    insightFilters: string;
+    /** No matches found */
+    insightNoMatchesFound: string;
+    /** ACPL by blur */
+    insightPresetAcplByBlur: string;
+    /** ACPL by date */
+    insightPresetAcplByDate: string;
+    /** ACPL by time variance */
+    insightPresetAcplByTimeVariance: string;
+    /** Blur by time variance */
+    insightPresetBlurByTimeVariance: string;
+    /** Blurs by date */
+    insightPresetBlursByDate: string;
+    /** Blurs by result */
+    insightPresetBlursByResult: string;
+    /** How does material imbalance affect my results? */
+    insightPresetMaterialImbalance: string;
+    /** How quickly do I move each piece in bullet and blitz games? */
+    insightPresetMoveSpeed: string;
+    /** How well do I move each piece in the opening? */
+    insightPresetOpeningAccuracy: string;
+    /** What is the average rating of my opponents across each variant? */
+    insightPresetOpponentRating: string;
+    /** How often do I punish blunders made by my opponent during each game phase? */
+    insightPresetPunishBlunders: string;
+    /** Do I gain more rating points against weaker or stronger opponents? */
+    insightPresetRatingGain: string;
+    /** Presets */
+    insightPresets: string;
+    /** How accurate am I when playing Red or Black? */
+    insightPresetSideAccuracy: string;
+    /** How accurate are my moves under time pressure? */
+    insightPresetTimePressure: string;
+    /** Time variance by date */
+    insightPresetTimeVarianceByDate: string;
     /** %s's Xiangqi insights are protected */
     insightsAreProtected: I18nFormat;
+    /** Select all */
+    insightSelectAll: string;
+    /** Insights */
+    insightsHeading: string;
     /** insights settings */
     insightsSettings: string;
+    /** Insights are unavailable. */
+    insightsUnavailable: string;
     /** Maybe ask them to change their %s? */
     maybeAskThemToChangeTheir: I18nFormat;
+    /** There are new games to learn from! */
+    newGamesToLearnFrom: string;
+    /** Please try again later. */
+    tryAgainLater: string;
+    /** Try out Tutor */
+    tryOutTutor: string;
+    /** Update insights */
+    updateInsights: string;
     /** %s's Xiangqi insights */
     xChessInsights: I18nFormat;
     /** %s has no Xiangqi insights yet! */
     xHasNoChessInsights: I18nFormat;
+    /** Xiangqi Insights */
+    xiangqiInsights: string;
   };
   jungleLearn: {
     /** Replay Red’s final move, e8f8. */
@@ -3647,6 +4963,100 @@ interface I18n {
     yourNotation: string;
   };
   nvui: {
+    /** Add new chapter */
+    accessibleAddNewChapter: string;
+    /** announce computer evaluation */
+    accessibleAnnounceComputerEvaluation: string;
+    /** announce last move's computer evaluation */
+    accessibleAnnounceLastMoveEval: string;
+    /** announce the top engine move */
+    accessibleAnnounceTopEngineMove: string;
+    /** black */
+    accessibleBlackLower: string;
+    /** Board layout */
+    accessibleBoardLayout: string;
+    /** Board settings */
+    accessibleBoardSettings: string;
+    /** clocks */
+    accessibleClocksButton: string;
+    /** Type these commands in the command input. */
+    accessibleCommandInstructions: string;
+    /** Current chapter: */
+    accessibleCurrentChapter: string;
+    /** Current group: */
+    accessibleCurrentGroup: string;
+    /** Current round: */
+    accessibleCurrentRound: string;
+    /** Edit current chapter */
+    accessibleEditCurrentChapter: string;
+    /** evaluation */
+    accessibleEvaluationButton: string;
+    /** first move */
+    accessibleFirstMove: string;
+    /** go to the next move */
+    accessibleGoToNextMove: string;
+    /** last move */
+    accessibleLastMove: string;
+    /** Load player list */
+    accessibleLoadPlayerList: string;
+    /** local evaluation is enabled */
+    accessibleLocalEvalEnabled: string;
+    /** local evaluation not allowed */
+    accessibleLocalEvalNotAllowed: string;
+    /** local evaluation not enabled */
+    accessibleLocalEvalNotEnabled: string;
+    /** mate in %1$s for %2$s */
+    accessibleMateForSide: I18nFormat;
+    /** Mistake %1$s of %2$s */
+    accessibleMistakeOf: I18nFormat;
+    /** Move (for example h3h6 or a10a9) */
+    accessibleMoveInput: string;
+    /** Move notation */
+    accessibleMoveNotation: string;
+    /** next move */
+    accessibleNextMove: string;
+    /** Page layout */
+    accessiblePageLayout: string;
+    /** Piece prefix style */
+    accessiblePiecePrefixStyle: string;
+    /** Piece style */
+    accessiblePieceStyle: string;
+    /** Play move */
+    accessiblePlayMove: string;
+    /** previous move */
+    accessiblePreviousMove: string;
+    /** red */
+    accessibleRedLower: string;
+    /** Turn %1$s, %2$s played %3$s, %4$s */
+    accessibleRetrospectPlayedMove: I18nFormat;
+    /** return to the previous move */
+    accessibleReturnToPreviousMove: string;
+    /** Server-side analysis complete */
+    accessibleServerAnalysisComplete: string;
+    /** Show position */
+    accessibleShowPosition: string;
+    /** Spectating */
+    accessibleSpectating: string;
+    /** Study details */
+    accessibleStudyDetails: string;
+    /** Title: %1$s. By: %2$s */
+    accessibleStudyTitleAndOwner: I18nFormat;
+    /** switch to the next variation */
+    accessibleSwitchNextVariation: string;
+    /** switch to the previous variation */
+    accessibleSwitchPreviousVariation: string;
+    /** top engine move */
+    accessibleTopEngineMove: string;
+    /** Tour details */
+    accessibleTourDetails: string;
+    /** Overview */
+    accessibleTourOverview: string;
+    /** Players */
+    accessibleTourPlayers: string;
+    /** Use arrow keys to navigate in the game. */
+    accessibleUseArrowKeys: string;
+    /** You play %1$s */
+    accessibleYouPlaySide: I18nFormat;
     /** Actions */
     actions: string;
     /** advisor */
@@ -3737,6 +5147,30 @@ interface I18n {
     moveToRank: string;
     /** Move to adjacent square left, right, up or down. */
     moveWithArrows: string;
+    /** Promote to: q for queen, n for knight, r for rook, b for bishop, k for king */
+    nvuiAntichessPromotion: string;
+    /** Invalid promotion piece. q for queen, n for knight, r for rook, b for bishop, k for king */
+    nvuiInvalidAntichessPromotionPiece: string;
+    /** Invalid promotion piece. q for queen, n for knight, r for rook, b for bishop */
+    nvuiInvalidPromotionPiece: string;
+    /** promote to bishop */
+    nvuiPromoteBishop: string;
+    /** promote to king */
+    nvuiPromoteKing: string;
+    /** promote to knight */
+    nvuiPromoteKnight: string;
+    /** promote to queen */
+    nvuiPromoteQueen: string;
+    /** promote to rook */
+    nvuiPromoteRook: string;
+    /** Promote to: q for queen, n for knight, r for rook, b for bishop */
+    nvuiPromotion: string;
+    /** promotion cancelled */
+    nvuiPromotionCancelled: string;
+    /** %s not selectable */
+    nvuiSquareNotSelectable: I18nFormat;
+    /** %s selected */
+    nvuiSquareSelected: I18nFormat;
     /** Opponent clock */
     opponentClock: string;
     /** pawn */
@@ -5979,6 +7413,8 @@ interface I18n {
     ascending: string;
     /** Colour */
     color: string;
+    /** level %s */
+    computerLevel: I18nFormat;
     /** Date */
     date: string;
     /** Descending */
@@ -6011,6 +7447,16 @@ interface I18n {
     ratingExplanation: string;
     /** Result */
     result: string;
+    /** Clock Flag */
+    resultClockFlag: string;
+    /** Insufficient Material Claim */
+    resultInsufficientMaterialClaim: string;
+    /** Mate */
+    resultMate: string;
+    /** Resign */
+    resultResign: string;
+    /** Variant End */
+    resultVariantEnd: string;
     /** Search */
     search: string;
     /** Search in %s Xiangqi games */
@@ -6019,6 +7465,20 @@ interface I18n {
     sortBy: string;
     /** Source */
     source: string;
+    /** Ai */
+    sourceAi: string;
+    /** Arena */
+    sourceArena: string;
+    /** Friend */
+    sourceFriend: string;
+    /** Pool */
+    sourcePool: string;
+    /** Position */
+    sourcePosition: string;
+    /** Simul */
+    sourceSimul: string;
+    /** Swiss */
+    sourceSwiss: string;
     /** To */
     to: string;
     /** Winner colour */
@@ -6077,14 +7537,42 @@ interface I18n {
     accountRegisteredWithoutEmail: I18nFormat;
     /** Accuracy */
     accuracy: string;
+    /** Active correspondence games */
+    activeCorrespondenceGames: string;
     /** Active players */
     activePlayers: string;
     /** Site activity and support */
     activityAndSupport: string;
+    /** Add another score group */
+    addAnotherScoreGroup: string;
     /** Add current variation */
     addCurrentVariation: string;
     /** Add password */
     addPassword: string;
+    /** Add to note */
+    addToModerationNote: string;
+    /** Alternating check/chase limit reached. Choose a different continuation. */
+    adjudicationAlternatingCheckChase: string;
+    /** Loss: no permitted continuation after the forced variation limit. */
+    adjudicationForcedVariation: string;
+    /** Draw: 400 plies played. */
+    adjudicationMoveLimit: string;
+    /** Draw: mutual perpetual chase. */
+    adjudicationMutualChase: string;
+    /** Draw: mutual perpetual check. */
+    adjudicationMutualCheck: string;
+    /** Draw: neither side has attacking material. */
+    adjudicationNoAttackingMaterial: string;
+    /** Draw: 120 counted plies without a capture. */
+    adjudicationNoCapture: string;
+    /** Perpetual chase limit reached. Choose a different continuation. */
+    adjudicationPerpetualChase: string;
+    /** Perpetual check limit reached. Choose a different continuation. */
+    adjudicationPerpetualCheck: string;
+    /** Draw: fivefold repetition. */
+    adjudicationRepetition: string;
+    /** Win by stalemate. */
+    adjudicationStalemate: string;
     /** Advanced settings */
     advancedSettings: string;
     /** Advantage */
@@ -6115,18 +7603,82 @@ interface I18n {
     amateurRank: string;
     /** Amateur Shogi Rank */
     amateurShogiRank: string;
+    /** Analyse selected line */
+    analyseSelectedLine: string;
     /** Analysis board */
     analysis: string;
+    /** Close learn window */
+    analysisCloseLearnWindow: string;
+    /** Close %1$s */
+    analysisCloseNamedTab: I18nFormat;
+    /** Cloud eval */
+    analysisCloudEval: string;
+    /** Collapse all */
+    analysisCollapseAll: string;
+    /** %s comments */
+    analysisCommentCount: I18nPlural;
+    /** Comments are disabled while the game is in progress */
+    analysisCommentsDisabledWhilePlaying: string;
+    /** Database game: %1$s */
+    analysisDatabaseGameTab: I18nFormat;
+    /** Delete %s? */
+    analysisDeleteMoves: I18nFormat;
+    /** Delete %1$s and %2$s? */
+    analysisDeleteMovesAndComments: I18nFormat;
     /** Engine */
     analysisEngine: string;
+    /** %1$s %2$s */
+    analysisEngineError: I18nFormat;
+    /** error */
+    analysisEngineErrorBadge: string;
+    /** %1$s · %2$s nodes searched */
+    analysisEvalNodes: I18nFormat;
+    /** Evaluation graph */
+    analysisEvaluationGraph: string;
+    /** Evaluation graph view */
+    analysisEvaluationGraphView: string;
+    /** Expand all */
+    analysisExpandAll: string;
+    /** Hotkey: f */
+    analysisFlipHotkey: string;
+    /** Initial position */
+    analysisInitialPosition: string;
+    /** Local eval */
+    analysisLocalEval: string;
+    /** Main line */
+    analysisMainLine: string;
+    /** %s moves */
+    analysisMoveCount: I18nPlural;
+    /** New analysis tab */
+    analysisNewTab: string;
+    /** Analysis Notebook */
+    analysisNotebook: string;
     /** Analysis options */
     analysisOptions: string;
     /** Position (FEN) */
     analysisPositionFen: string;
+    /** Position link copied */
+    analysisPositionLinkCopied: string;
     /** Game notation (variations in parentheses) */
     analysisRecordLabel: string;
+    /** Rename %1$s */
+    analysisRenameNamedTab: I18nFormat;
+    /** Drag to resize comment box */
+    analysisResizeCommentBox: string;
+    /** Drag to resize panel width */
+    analysisResizePanel: string;
+    /** Select a move to comment */
+    analysisSelectMoveToComment: string;
+    /** Server eval · About %1$s nodes searched */
+    analysisServerEvalNodes: I18nFormat;
     /** Press right-click (or shift+click) to draw circles and arrows on the board. For other colours, combine the following with right-click: */
     analysisShapesHowTo: string;
+    /** Toggle difficulty */
+    analysisToggleDifficulty: string;
+    /** Unknown strength */
+    analysisUnknownEngineStrength: string;
+    /** Variation %1$s */
+    analysisVariationNumber: I18nFormat;
     /** Classical Xiangqi Manuals */
     ancientXiangqiManuals: string;
     /** and save %s premove lines */
@@ -6135,10 +7687,16 @@ interface I18n {
     anonymous: string;
     /** Another was %s */
     anotherWasX: I18nFormat;
+    /** Sent! */
+    appealSent: string;
     /** Could not save the theme. Please try again. */
     appearanceSaveFailed: string;
     /** Submit */
     apply: string;
+    /** Arena API documentation */
+    arenaApiDocumentation: string;
+    /** Berserk */
+    arenaBerserkLabel: string;
     /** Arrow updates */
     arrowUpdates: string;
     /** Show arrows after depth 5, then at evenly spaced depths up to the target; 1 update shows arrows only at the final depth */
@@ -6153,6 +7711,8 @@ interface I18n {
     asWhite: string;
     /** Add an attachment */
     attachMedia: string;
+    /** No results. */
+    autocompleteNoResults: string;
     /** Automatically proceed to next game after moving */
     automaticallyProceedToNextGameAfterMoving: string;
     /** Auto switch */
@@ -6167,6 +7727,8 @@ interface I18n {
     averageOpponent: string;
     /** Average rating: %s */
     averageRatingX: I18nFormat;
+    /** Average Xiangqi rank */
+    averageXiangqiRank: string;
     /** Background */
     background: string;
     /** Background Image */
@@ -6271,6 +7833,8 @@ interface I18n {
     banqiWinner: I18nFormat;
     /** Under the 2014 Taiwanese competition rules, losing all your pieces or having no legal action loses the game. Capturing a general alone does not win. A position appearing three times with the same seat to move, or 30 individual turns without a capture or flip, draws the game. */
     banqiWinningText: string;
+    /** You just became a Lixiangqi Patron. */
+    becamePatronNotification: string;
     /** Best move arrow */
     bestMoveArrow: string;
     /** Best was %s */
@@ -6331,8 +7895,14 @@ interface I18n {
     blockAds: string;
     /** Blocked */
     blocked: string;
+    /** Blocked! */
+    blockedUser: string;
+    /** Blocking... */
+    blockingUser: string;
     /** %s blocks */
     blocks: I18nPlural;
+    /** Block error */
+    blockUserFailed: string;
     /** Blog */
     blog: string;
     /** Blunder */
@@ -6355,8 +7925,14 @@ interface I18n {
     botLevelLocked: I18nFormat;
     /** Brightness */
     brightness: string;
+    /** Federation: %s */
+    broadcastFederationLabel: I18nFormat;
     /** Explore All */
     browseAllVariants: string;
+    /** Browser does not support notification popups */
+    browserNotificationPopupsUnsupported: string;
+    /** Your browser is out of date. */
+    browserUpgradeNotice: string;
     /** Bullet */
     bullet: string;
     /** Very fast games: less than 3 minutes */
@@ -6377,8 +7953,28 @@ interface I18n {
     cancelSimul: string;
     /** Cancel the tournament */
     cancelTournament: string;
+    /** Illegal positions cannot be analyzed */
+    cannotAnalyzeIllegalPositions: string;
     /** Please solve the Xiangqi captcha. */
     'captcha.fail': string;
+    /** Please check your system clock and clear your browser cache. */
+    captchaCheckSystemClock: string;
+    /** Captcha error: %1$s - %2$s */
+    captchaErrorDetail: I18nFormat;
+    /** Captcha expired, please try again */
+    captchaExpired: string;
+    /** Failed to load the captcha. Check if "challenges.cloudflare.com" is blocked. */
+    captchaFailedToLoad: string;
+    /** Please report this issue to the site administrator. */
+    captchaReportIssue: string;
+    /** Captcha timed out */
+    captchaTimedOut: string;
+    /** An unknown error occurred. Please access https://browser-compat.turnstile.workers.dev/ for more information. */
+    captchaUnknownError: string;
+    /** Captcha is not supported in this browser. Please use a different browser or device. */
+    captchaUnsupportedBrowser: string;
+    /** Unfortunately, your browser does not support the captcha required to log in. Please use a different browser or device to access your account. */
+    captchaUnsupportedBrowserLogin: string;
     /** Capture */
     capture: string;
     /** Capture, Check, and Checkmate Sounds */
@@ -6409,8 +8005,14 @@ interface I18n {
     changeUsernameNotSame: string;
     /** Chat */
     chat: string;
+    /** Chat input */
+    chatInput: string;
+    /** Max length: %1$s chars. %2$s chars used. */
+    chatMessageTooLong: I18nFormat;
     /** Chat Notifications */
     chatNotificationSounds: string;
+    /** Chat */
+    chatPlaceholder: string;
     /** Chat room */
     chatRoom: string;
     /** Cheat */
@@ -6421,12 +8023,16 @@ interface I18n {
     checkableKing: string;
     /** Check all junk, spam, and other folders */
     checkAllEmailFolders: string;
+    /** Checking the external provider… */
+    checkingExternalVideoProvider: string;
     /** Checkmate */
     checkmate: string;
     /** Also check your spam folder, it might end up there. If so, mark it as not spam. */
     checkSpamFolder: string;
     /** If you do not receive a confirmation email, check your Spam or Junk folder. Be sure to indicate messages from lichess.org as safe and "not spam", so you can stay informed of important communications. */
     checkSpamOrJunkFolder: string;
+    /** Check the URL and try again. */
+    checkVideoUrl: string;
     /** Check your Email */
     checkYourEmail: string;
     /** Randomized start position: %s */
@@ -6447,6 +8053,8 @@ interface I18n {
     clearBoard: string;
     /** Clear field */
     clearField: string;
+    /** Clear */
+    clearNotifications: string;
     /** Clear moves */
     clearSavedMoves: string;
     /** Clear search */
@@ -6455,6 +8063,8 @@ interface I18n {
     clickHereToReadIt: string;
     /** Click on the board to make your move, and prove you are human. */
     clickOnTheBoardToMakeYourMove: string;
+    /** Click to expand */
+    clickToExpand: string;
     /** [Click to reveal email address] */
     clickToRevealEmailAddress: string;
     /** Clock */
@@ -6465,18 +8075,44 @@ interface I18n {
     clockInitialTime: string;
     /** Close */
     close: string;
+    /** Close alt account? */
+    closeAlternateAccountPrompt: string;
     /** Closing your account will withdraw your appeal */
     closingAccountWithdrawAppeal: string;
     /** Cloud analysis */
     cloudAnalysis: string;
+    /** Complete your Lichess profile */
+    coachCompleteProfile: string;
     /** Coaches */
     coaches: string;
+    /** Fill in basic information */
+    coachFillBasicInformation: string;
+    /** Fill at least 3 description texts */
+    coachFillThreeDescriptions: string;
     /** Coach manager */
     coachManager: string;
+    /** Upload a profile picture */
+    coachUploadProfilePicture: string;
     /** Collapse variations */
     collapseVariations: string;
     /** Coming Soon */
     comingSoon: string;
+    /** Challenge someone to play */
+    commandChallengeSomeone: string;
+    /** Close modals like this one */
+    commandCloseModals: string;
+    /** Focus the chat input */
+    commandFocusChat: string;
+    /** Commands */
+    commandHelpHeading: string;
+    /** Select a UI theme */
+    commandSelectTheme: string;
+    /** Search for a user */
+    commandUserSearch: string;
+    /** Watch someone play */
+    commandWatchSomeonePlay: string;
+    /** Watch someone stream */
+    commandWatchStream: string;
     /** Community */
     community: string;
     /** Community highlights */
@@ -6507,8 +8143,12 @@ interface I18n {
     confirmIdentity: string;
     /** Verify using a sign-in method already connected to your LiXiangQi account. */
     confirmIdentityHelp: string;
+    /** You have unsaved changes. Are you sure you want to leave? */
+    confirmLeaveUnsavedChanges: string;
     /** Confirm move */
     confirmMove: string;
+    /** Confirm this action? */
+    confirmThisAction: string;
     /** Or confirm your identity with a linked account */
     confirmWithLinkedAccount: string;
     /** Congratulations, you won! */
@@ -6531,6 +8171,14 @@ interface I18n {
     correspondence: string;
     /** Correspondence games: one or several days per move */
     correspondenceDesc: string;
+    /** Correspondence games */
+    correspondenceGamesHeading: string;
+    /** Could not fetch this video */
+    couldNotFetchVideo: string;
+    /** Could not load a notation exercise */
+    couldNotLoadNotationExercise: string;
+    /** Could not load a notation exercise (%s) */
+    couldNotLoadNotationExerciseWithStatus: I18nFormat;
     /** Country or region */
     countryRegion: string;
     /** CPUs */
@@ -6559,6 +8207,8 @@ interface I18n {
     createTheTopic: string;
     /** Creating a simul lets you play against multiple opponents at the same time. */
     creatingASimul: string;
+    /** Crop image to desired shape */
+    cropImageToShape: string;
     /** Crosstable */
     crosstable: string;
     /** Cumulative */
@@ -6585,6 +8235,14 @@ interface I18n {
     dark: string;
     /** Dark / Flip Xiangqi */
     darkFlipXiangqi: string;
+    /** PING */
+    dasherPing: string;
+    /** PING: %s */
+    dasherPingTooltip: I18nFormat;
+    /** SERVER */
+    dasherServer: string;
+    /** SERVER: %s */
+    dasherServerTooltip: I18nFormat;
     /** Database */
     database: string;
     /** Days per turn */
@@ -6597,6 +8255,8 @@ interface I18n {
     defeatVsYInZ: I18nFormat;
     /** Delete */
     delete: string;
+    /** Delete external engine */
+    deleteExternalEngine: string;
     /** Delete from here */
     deleteFromHere: string;
     /** Delete this imported game? */
@@ -6611,6 +8271,22 @@ interface I18n {
     description: string;
     /** Device theme */
     deviceTheme: string;
+    /** Changes applied */
+    diagnosticChangesApplied: string;
+    /** clear logs */
+    diagnosticClearLogs: string;
+    /** COPIED */
+    diagnosticCopied: string;
+    /** copy */
+    diagnosticCopy: string;
+    /** Diagnostics */
+    diagnosticHeader: string;
+    /** send to Lixiangqi */
+    diagnosticSend: string;
+    /** cancel */
+    dialogCancelLowercase: string;
+    /** submit */
+    dialogSubmitLowercase: string;
     /** Different limit for opening moves */
     differentLimitForOpeningMoves: string;
     /** Difficulty */
@@ -6637,8 +8313,16 @@ interface I18n {
     downloadAnnotated: string;
     /** Download imported */
     downloadImported: string;
+    /** Download my games */
+    downloadMyGames: string;
     /** Download raw */
     downloadRaw: string;
+    /** Download results as CSV */
+    downloadResultsCsv: string;
+    /** Download results as NDJSON */
+    downloadResultsNdjson: string;
+    /** Download TRF file */
+    downloadTrf: string;
     /** Draw */
     draw: string;
     /** The game has been drawn by the fifty-move rule. */
@@ -6717,6 +8401,8 @@ interface I18n {
     editorPiece_tiger: string;
     /** Wolf */
     editorPiece_wolf: string;
+    /** %1$s %2$s */
+    editorPieceWithColor: I18nFormat;
     /** Valid position with legal moves */
     editorPlayable: string;
     /** Remove pieces */
@@ -6731,6 +8417,8 @@ interface I18n {
     editProfilePicture: string;
     /** Email */
     email: string;
+    /** This is already your current email. */
+    emailAlreadyCurrent: string;
     /** Email address associated to the account */
     emailAssociatedToaccount: string;
     /** It can take some time to arrive. */
@@ -6739,6 +8427,8 @@ interface I18n {
     emailConfirmHelp: string;
     /** Didn't receive your confirmation email after signing up? */
     emailConfirmNotReceived: string;
+    /** We sent the email, but it was rejected. */
+    emailDeliveryRejected: string;
     /** Email me a link */
     emailMeALink: string;
     /** Email me a sign-in link */
@@ -6747,6 +8437,10 @@ interface I18n {
     emailSent: I18nFormat;
     /** Do not set an email address suggested by someone else. They can use it to steal your account. */
     emailSuggestion: string;
+    /** Example is too large */
+    embeddedExampleTooLarge: string;
+    /** Xiangqi game */
+    embeddedXiangqiGameTitle: string;
     /** Embed your game */
     embedGame: string;
     /** Embed HTML */
@@ -6775,6 +8469,8 @@ interface I18n {
     engineCalculating: I18nFormat;
     /** Candidate moves */
     engineCandidateMoves: string;
+    /** Engine cannot analyze this position */
+    engineCannotAnalyzePosition: string;
     /** Downloading engine: %1$s (%2$s / %3$s MB) */
     engineDownloadProgress: I18nFormat;
     /** Downloading engine: %s MB */
@@ -6793,14 +8489,34 @@ interface I18n {
     engineRedEvaluation: I18nFormat;
     /** Refreshing cached %s evaluation… */
     engineRefreshing: I18nFormat;
+    /** Engine running outside of the browser */
+    engineRunningOutsideBrowser: string;
     /** Search complete */
     engineSearchComplete: string;
+    /** Search depth */
+    engineSearchDepth: string;
     /** %1$s · %2$s nodes */
     engineSearchStatus: I18nFormat;
+    /** Engine: */
+    engineSelectorLabel: string;
+    /** Engine settings */
+    engineSettings: string;
     /** %s settings */
     engineSettingsName: I18nFormat;
+    /** Clear site data for lixiangqi.com */
+    engineTroubleshootingClearSiteData: string;
+    /** Decrease memory slider in engine settings */
+    engineTroubleshootingDecreaseMemory: string;
+    /** Things to try */
+    engineTroubleshootingHints: string;
+    /** Select another engine */
+    engineTroubleshootingSelectEngine: string;
+    /** Update your browser */
+    engineTroubleshootingUpdateBrowser: string;
     /** Special move rights */
     enPassant: string;
+    /** Enter a YouTube or Bilibili link first. */
+    enterExternalVideoUrl: string;
     /** Enter a coordinate, WXF, or Chinese move */
     enterXiangqiMove: string;
     /** This email address is invalid */
@@ -6845,22 +8561,104 @@ interface I18n {
     eventInProgress: string;
     /** Everybody gets all features for free */
     everybodyGetsAllFeaturesForFree: string;
+    /** Exit Analysis */
+    exitAnalysis: string;
     /** Expand variations */
     expandVariations: string;
+    /** Please explain the reason for this action */
+    explainReasonForAction: string;
+    /** All */
+    explorerAll: string;
+    /** Choose a Lixiangqi player in the preferences menu. */
+    explorerChoosePlayer: string;
+    /** Close configuration */
+    explorerCloseConfiguration: string;
+    /** Color */
+    explorerColor: string;
+    /** black */
+    explorerColorBlack: string;
+    /** red */
+    explorerColorRed: string;
+    /** Date */
+    explorerDate: string;
+    /** The DPXQ master-game export has not been installed. */
+    explorerDpxqExportUnavailable: string;
+    /** Event */
+    explorerEvent: string;
+    /** %s games */
+    explorerEventGames: I18nFormat;
+    /** Masters */
+    explorerMasters: string;
+    /** %s database */
+    explorerNamedDatabase: I18nFormat;
+    /** No event was selected. */
+    explorerNoEventSelected: string;
+    /** No game found */
+    explorerNoGameFound: string;
+    /** No game found in the %s database for these filters. */
+    explorerNoGamesMatchingFilters: I18nFormat;
+    /** Open configuration */
+    explorerOpenConfiguration: string;
+    /** Open %1$s – %2$s in a new analysis tab */
+    explorerOpenGameInAnalysis: I18nFormat;
+    /** Red / Draw / Black */
+    explorerOutcomeColumns: string;
+    /** %s as Black */
+    explorerPlayerAsBlack: I18nFormat;
+    /** %s as Red */
+    explorerPlayerAsRed: I18nFormat;
+    /** Play %1$s (%2$s) */
+    explorerPlayMove: I18nFormat;
+    /** Select */
+    explorerSelectPlayer: string;
+    /** Switch sides */
+    explorerSwitchSides: string;
+    /** Try including more games from the preferences menu. */
+    explorerTryMoreGames: string;
+    /** Use these preferences */
+    explorerUsePreferences: string;
+    /** Lixiangqi username */
+    explorerUsernamePlaceholder: string;
     /** Export games */
     exportGames: string;
+    /** Your external engine does not appear to be connected. */
+    externalEngineDisconnected: string;
+    /** Please check the network and restart your provider if possible. */
+    externalEngineReconnectHint: string;
     /** Unable to complete sign-in */
     externalLoginFailed: string;
     /** Please start again. The request may have expired, the account may be closed, or this provider account may already belong to another LiXiangQi user. */
     externalLoginFailedHelp: string;
     /** Your public name on LiXiangQi. No password needed. */
     externalSignupHelp: string;
+    /** External video thumbnail */
+    externalVideoThumbnail: string;
+    /** Failed to send challenge cancellation */
+    failedToCancelChallenge: string;
+    /** Failed to clear notifications */
+    failedToClearNotifications: string;
+    /** Failed to send challenge decline */
+    failedToDeclineChallenge: string;
+    /** Failed to fetch broadcast details. */
+    failedToFetchBroadcastDetails: string;
+    /** Failed to load challenges */
+    failedToLoadChallenges: string;
+    /** Failed to load notifications */
+    failedToLoadNotifications: string;
     /** Failed to save %s preference */
     failedToSaveAppearancePreference: I18nFormat;
+    /** Failed to send forum post reaction */
+    failedToSendForumReaction: string;
+    /** Failed to unlink. Try reloading the page. */
+    failedToUnlinkStreamer: string;
     /** Fast */
     fast: string;
     /** Favourite opponents */
     favoriteOpponents: string;
+    /** Fetching… */
+    fetchingVideo: string;
+    /** Fetching video details */
+    fetchingVideoDetails: string;
     /** Fifty moves without progress */
     fiftyMovesWithoutProgress: string;
     /** Filter games */
@@ -6883,6 +8681,8 @@ interface I18n {
     flair: string;
     /** Flip board */
     flipBoard: string;
+    /** Hotkey: f */
+    flipBoardHotkey: string;
     /** Focus chat */
     focusChat: string;
     /** Press m to enter a move */
@@ -6909,6 +8709,8 @@ interface I18n {
     gameAborted: string;
     /** Game as GIF */
     gameAsGIF: string;
+    /** Sorry, we encountered an error while creating your game. Please try again. */
+    gameCreationError: string;
     /** Game history */
     gameHistory: string;
     /** You have a game in progress with %s. */
@@ -6933,6 +8735,8 @@ interface I18n {
     giveNbSeconds: I18nPlural;
     /** Glicko-2 rating */
     glicko2Rating: string;
+    /** Global hotkeys */
+    globalHotkeys: string;
     /** Go deeper */
     goDeeper: string;
     /** To that effect, we must ensure that all players follow good practice. */
@@ -6947,6 +8751,8 @@ interface I18n {
     hangOn: string;
     /** Help: */
     help: string;
+    /** Help translate Lichess */
+    helpTranslateLichess: string;
     /** Hide best move */
     hideBestMove: string;
     /** Higher rank beats an adjacent rank: +5 / −5 */
@@ -6975,6 +8781,8 @@ interface I18n {
     hostANewSimul: string;
     /** Host colour: %s */
     hostColorX: I18nFormat;
+    /** How many days? */
+    howManyDays: string;
     /** How to avoid this? */
     howToAvoidThis: string;
     /** Hue */
@@ -6995,6 +8803,12 @@ interface I18n {
     ifYouDoNotGetTheEmail: string;
     /** If you don't see the email, check other places it might be, like your junk, spam, social, or other folders. */
     ifYouDoNotSeeTheEmailCheckOtherPlaces: string;
+    /** Cancelled */
+    imageCropCancelled: string;
+    /** Rendering failed */
+    imageCropRenderingFailed: string;
+    /** Image load failed: %1$s %2$s */
+    imageLoadFailed: I18nFormat;
     /** Important */
     important: string;
     /** Imported by %s */
@@ -7013,6 +8827,8 @@ interface I18n {
     inappropriateNameWarning: string;
     /** Inbox */
     inbox: string;
+    /** Inconsistent recorded game */
+    inconsistentEmbeddedGame: string;
     /** Incorrect password */
     incorrectPassword: string;
     /** Increment */
@@ -7031,6 +8847,8 @@ interface I18n {
     insideTheBoard: string;
     /** Instructions */
     instructions: string;
+    /** Insufficient permissions to group this broadcast */
+    insufficientBroadcastGroupPermissions: string;
     /** Insufficient material */
     insufficientMaterial: string;
     /** in the FAQ */
@@ -7039,8 +8857,14 @@ interface I18n {
     invalidAuthenticationCode: string;
     /** Invalid FEN */
     invalidFen: string;
+    /** Invalid image file */
+    invalidImageFile: string;
+    /** Invalid note, is it too short or too long? */
+    invalidNoteLength: string;
     /** Invalid PGN */
     invalidPgn: string;
+    /** Invalid */
+    invalidUsernameFallback: string;
     /** Invalid username or password */
     invalidUsernameOrPassword: string;
     /** invited you to "%1$s". */
@@ -7255,6 +9079,10 @@ interface I18n {
     kidModeIsEnabled: string;
     /** King in the centre */
     kingInTheCenter: string;
+    /** Ping in milliseconds */
+    lagPingInMilliseconds: string;
+    /** Server latency in milliseconds */
+    lagServerLatencyInMilliseconds: string;
     /** Language */
     language: string;
     /** Last */
@@ -7321,6 +9149,8 @@ interface I18n {
     livePlay: string;
     /** Live ranked games */
     liveRatedGames: string;
+    /** Lixiangqi Patron */
+    lixiangqiPatronLabel: string;
     /** Loading… */
     loading: string;
     /** Loading engine... */
@@ -7359,6 +9189,8 @@ interface I18n {
     lowerRankWin: string;
     /** For safekeeping and sharing, consider making a study. */
     makeAStudy: string;
+    /** Stage pre-moves to this point */
+    makeConditionalLine: string;
     /** Make main line */
     makeMainLine: string;
     /** Make the tournament private, and restrict access with a password */
@@ -7387,8 +9219,16 @@ interface I18n {
     manchuTitle: string;
     /** Checkmate and stalemate both win. Three repetitions draw unless exactly one side gives perpetual check, in which case that side loses. Fifty moves by each player without a capture also draw. Manchu+ does not use Tiantian chasing adjudication. */
     manchuWinningText: string;
+    /** You can only upload %s images here. */
+    markdownImageUploadLimit: I18nFormat;
     /** %s is available for formatting. */
     markdownIsAvailable: I18nFormat;
+    /** Drag a side or bottom edge to resize an image. */
+    markdownResizeImageHint: string;
+    /** Image upload failed: %s */
+    markdownUploadFailed: I18nFormat;
+    /** Uploading image... */
+    markdownUploadingImage: string;
     /** OTB games of %1$s+ WXF-rated players from %2$s to %3$s */
     masterDbExplanation: I18nFormat;
     /** Matching opponent */
@@ -7507,8 +9347,22 @@ interface I18n {
     mobile: string;
     /** Mobile App */
     mobileApp: string;
+    /** Sent */
+    modAnalysisRequestSent: string;
+    /** Mod notes */
+    modBlogNotes: string;
+    /** coms */
+    modCommunicationsLink: string;
     /** Mode */
     mode: string;
+    /** Moderation */
+    moderation: string;
+    /** %s job complete! */
+    moderatorJobComplete: I18nFormat;
+    /** %1$s: %2$s job complete! */
+    moderatorUserJobComplete: I18nFormat;
+    /** profile */
+    modProfileLink: string;
     /** More */
     more: string;
     /** ≥ %1$s rated %2$s games */
@@ -7537,12 +9391,20 @@ interface I18n {
     moveTimeLimitShort: I18nFormat;
     /** Move times */
     moveTimes: string;
+    /** Convert to variation */
+    moveTreeConvertToVariation: string;
+    /** Make main line */
+    moveTreeMakeMainline: string;
+    /** Play a move on the board to begin analysis. */
+    moveTreeStartAnalysis: string;
     /** Multiple lines */
     multipleLines: string;
     /** Set number of evaluation lines and move arrows on the board */
     multipleLinesDescription: string;
     /** Must be in team %s */
     mustBeInTeam: I18nFormat;
+    /** Must be logged in */
+    mustBeLoggedIn: string;
     /** My performance against %s */
     myPerformanceAgainst: I18nFormat;
     /** Name */
@@ -7671,6 +9533,8 @@ interface I18n {
     noNetwork: string;
     /** No note yet */
     noNoteYet: string;
+    /** No notifications. */
+    noNotifications: string;
     /** No restriction */
     noRestriction: string;
     /** Normal */
@@ -7683,14 +9547,48 @@ interface I18n {
     noSimulFound: string;
     /** Not a checkmate */
     notACheckmate: string;
+    /** Please don't advertise teams in the chat. */
+    noTeamAdvertisingInChat: string;
+    /** Another session changed this notebook. Download your copy before reloading the page. */
+    notebookConflict: string;
+    /** Close the notebook and discard your unsaved changes? The other session’s saved notes will remain. */
+    notebookDiscard: string;
+    /** Explore moves and add private notes without playing them. Right-click a move to annotate it or set a pre-move where available. */
+    notebookHint: string;
+    /** Latest Move */
+    notebookLatestMove: string;
+    /** Latest Position: */
+    notebookLatestPosition: string;
+    /** Could not load your private game analysis. Please try again. */
+    notebookLoadFailed: string;
+    /** Pre-moves active */
+    notebookPlanActive: string;
+    /** Could not confirm the pre-move change. Check the plan before continuing. */
+    notebookPlanFailed: string;
+    /** A pre-move plan can contain up to 30 lines of 30 moves each. */
+    notebookPlanLimit: string;
+    /** Pre-moves paused */
+    notebookPlanPaused: string;
+    /** Conditional pre-moves */
+    notebookPremoves: string;
+    /** Activate staged pre-moves. Turn off to pause automatic replies without removing your plan. Changing the plan pauses it. */
+    notebookPremovesHint: string;
+    /** Your notes have not been saved. Keep this page open and retry. If another session changed them, export your notes before reloading. */
+    notebookSaveFailed: string;
     /** Notes */
     notes: string;
     /** Nothing to see here at the moment. */
     nothingToSeeHere: string;
+    /** Notification popups disabled by browser setting */
+    notificationPopupsDisabledByBrowser: string;
     /** Notifications */
     notifications: string;
+    /** Notification Settings */
+    notificationSettingsLabel: string;
     /** Notifications: %1$s */
     notificationsX: I18nFormat;
+    /** No viewership stats yet */
+    noViewershipStats: string;
     /** %s Blunders */
     numberBlunders: I18nPlural;
     /** %s Inaccuracies */
@@ -7727,6 +9625,8 @@ interface I18n {
     onSlowGames: string;
     /** Opacity */
     opacity: string;
+    /** Open challenge */
+    openChallenge: string;
     /** Open games available */
     openGamesAvailable: string;
     /** Opening */
@@ -7747,6 +9647,8 @@ interface I18n {
     opponentLeftChoices: string;
     /** Your opponent left the game. You can claim victory in %s seconds. */
     opponentLeftCounter: I18nPlural;
+    /** Reason (optional): */
+    optionalReasonPrompt: string;
     /** Or let your opponent scan this QR code */
     orLetYourOpponentScanQrCode: string;
     /** Or */
@@ -7791,6 +9693,8 @@ interface I18n {
     pasteTheFenStringHere: string;
     /** Paste the PGN text here */
     pasteThePgnStringHere: string;
+    /** Patron account expired */
+    patronAccountExpired: string;
     /** Pause */
     pause: string;
     /** How do soldiers capture? */
@@ -7805,6 +9709,12 @@ interface I18n {
     permanentLinkForAnyoneToChallengeYou: string;
     /** Piece set */
     pieceSet: string;
+    /** Pikafish analysis */
+    pikafishAnalysis: string;
+    /** Pikafish evaluation from Red’s perspective */
+    pikafishRedPerspectiveEvaluation: string;
+    /** Pikafish settings */
+    pikafishSettings: string;
     /** Pinned pieces */
     pinnedPieces: string;
     /** Place */
@@ -7929,10 +9839,18 @@ interface I18n {
     providerLinked: string;
     /** Not linked */
     providerNotLinked: string;
+    /** The provider reports that this video cannot currently be played. */
+    providerReportsVideoCannotPlay: string;
+    /** About puzzle themes */
+    puzzleAboutThemes: string;
     /** Xiangqi tactics trainer */
     puzzleDesc: string;
+    /** Replaying %s puzzles */
+    puzzleReplayingTheme: I18nFormat;
     /** Puzzles */
     puzzles: string;
+    /** No more puzzles available! Try another theme. */
+    puzzleThemeExhausted: string;
     /** Quick pairing */
     quickPairing: string;
     /** Quote */
@@ -7981,6 +9899,18 @@ interface I18n {
     ratedXiangqi: string;
     /** Rating */
     rating: string;
+    /** all */
+    ratingChartAllTime: string;
+    /** 1m */
+    ratingChartOneMonth: string;
+    /** 1y */
+    ratingChartOneYear: string;
+    /** 6m */
+    ratingChartSixMonths: string;
+    /** 3m */
+    ratingChartThreeMonths: string;
+    /** YTD */
+    ratingChartYearToDate: string;
     /** Rating filter */
     ratingFilter: string;
     /** How Xiangqi ratings change */
@@ -8003,6 +9933,10 @@ interface I18n {
     realtimeReplay: string;
     /** Reason */
     reason: string;
+    /** What have you been up to this year? */
+    recapNotificationQuestion: string;
+    /** Your %s recap is ready! */
+    recapNotificationReady: I18nFormat;
     /** Receive notifications when mentioned in the forum */
     receiveForumNotifications: string;
     /** Recent games */
@@ -8023,6 +9957,14 @@ interface I18n {
     refundXpointsTimeControlY: I18nFormat;
     /** Restored: %s Xiangqi rank points. */
     refundXrankPoints: I18nFormat;
+    /** Round Finish */
+    relayRoundFinish: string;
+    /** Round Start */
+    relayRoundStart: string;
+    /** %1$s • Start - %2$s */
+    relayViewershipChartTitle: I18nFormat;
+    /** Analysis completed. Reload the page? */
+    reloadAfterAnalysisPrompt: string;
     /** You can still sign in using: */
     remainingLoginMethods: string;
     /** Rematch */
@@ -8037,6 +9979,10 @@ interface I18n {
     rematchOfferSent: string;
     /** Keep me logged in */
     rememberMe: string;
+    /** Remove from pre-move plan */
+    removeConditionalLine: string;
+    /** Remove external engine? */
+    removeExternalEnginePrompt: string;
     /** Removes the depth limit, and keeps your computer warm */
     removesTheDepthLimit: string;
     /** Reopen */
@@ -8055,6 +10001,8 @@ interface I18n {
     replyToThisTopic: string;
     /** Report a user */
     reportAUser: string;
+    /** Report */
+    reportChatMessage: string;
     /** Paste the link to the game(s) and explain what is wrong about this user's behaviour. Don't just say "they cheat", but tell us how you came to this conclusion. */
     reportCheatBoostHelp: string;
     /** Your report will be processed faster if written in English. */
@@ -8101,6 +10049,44 @@ interface I18n {
     reviewWhiteMistakes: string;
     /** revoke all sessions */
     revokeAllSessions: string;
+    /** Back to %s simul */
+    roundBackToSimul: I18nFormat;
+    /** GO BERSERK! Half the time, no increment, bonus point */
+    roundBerserkTooltip: string;
+    /** Show clock on left */
+    roundClockOnLeft: string;
+    /** Connecting to the game */
+    roundConnectingToGame: string;
+    /** Draw offer */
+    roundDrawOffer: string;
+    /** Joined the game */
+    roundJoinedGame: string;
+    /** Left the game */
+    roundLeftGame: string;
+    /** Your opponent */
+    roundOpponent: string;
+    /** %1$s */
+    roundOpponentJoined: I18nFormat;
+    /** Play realtime replay */
+    roundPlayRealtimeReplay: string;
+    /** Simul complete! */
+    roundSimulComplete: string;
+    /** Stop realtime replay */
+    roundStopRealtimeReplay: string;
+    /** Ok, got it */
+    roundTourAcknowledgeRematch: string;
+    /** Challenged to a rematch */
+    roundTourChallengedToRematch: string;
+    /** Current tournament rank */
+    roundTournamentRank: string;
+    /** Your opponent is offline, but they can accept this challenge later! */
+    roundTourOfflineRematchHelp: string;
+    /** Games cannot be played through a web proxy. Please use %1$s instead. */
+    roundUnavailableThroughProxy: I18nFormat;
+    /** Vibration feedback */
+    roundVibrationFeedback: string;
+    /** Yeet! Reload the page */
+    roundYeetReload: string;
     /** Pick a very safe name for the tournament. */
     safeTournamentName: string;
     /** Same-rank win: +10 / −10 */
@@ -8111,10 +10097,14 @@ interface I18n {
     save: string;
     /** Save password */
     savePassword: string;
+    /** Schedule the next round */
+    scheduleSwissNextRound: string;
     /** Screenshot current position */
     screenshotCurrentPosition: string;
     /** Scroll over computer variations to preview them. */
     scrollOverComputerVariationsToPreviewThem: string;
+    /** Scroll to your player */
+    scrollToYourPlayer: string;
     /** Search */
     search: string;
     /** Search or start new conversation */
@@ -8123,6 +10113,8 @@ interface I18n {
     searchTime: string;
     /** Set time to evaluate fresh positions */
     searchTimeDescription: string;
+    /** Search tournament players */
+    searchTournamentPlayers: string;
     /** seconds */
     seconds: string;
     /** seconds each */
@@ -8157,10 +10149,16 @@ interface I18n {
     shogiRatings: string;
     /** Show all */
     showAll: string;
+    /** Show engine lines preview */
+    showEngineLinesPreview: string;
+    /** Show fewer cloud moves */
+    showFewerCloudMoves: string;
     /** View this help overlay */
     showHelpDialog: string;
     /** Show me everything */
     showMeEverything: string;
+    /** Show more cloud moves */
+    showMoreCloudMoves: string;
     /** Show threat */
     showThreat: string;
     /** You have received a private message from Lixiangqi. */
@@ -8247,8 +10245,22 @@ interface I18n {
     soundEffects: string;
     /** Source Code */
     sourceCode: string;
+    /** Checking moves… */
+    specialRulesCheckingMoves: string;
+    /** Unable to load the example. Try again. */
+    specialRulesExampleLoadFailed: string;
+    /** %s: move rejected */
+    specialRulesMoveRejected: I18nFormat;
+    /** Move rejected. The board remains at the last permitted position. */
+    specialRulesMoveRejectedBoardPosition: string;
+    /** %1$s moves played. */
+    specialRulesMovesPlayed: I18nFormat;
     /** Spectator room */
     spectatorRoom: string;
+    /** Spectators */
+    spectators: string;
+    /** loading */
+    spinnerLoading: string;
     /** Stalemate */
     stalemate: string;
     /** Standard */
@@ -8279,22 +10291,76 @@ interface I18n {
     statisticsUnavailable: string;
     /** Stats */
     stats: string;
+    /** Server error: %s */
+    streamerChannelServerError: I18nFormat;
+    /** Not yet available, please try again soon! */
+    streamerLinkUnavailable: string;
     /** Streamer manager */
     streamerManager: string;
     /** Streamers */
     streamersMenu: string;
+    /** Could not find a channel. Did you pick your YouTube brand account on the "Sign in with Google" screen? */
+    streamerYoutubeChannelNotFound: string;
     /** Strength */
     strength: string;
     /** Student Rank */
     studentRank: string;
+    /** All teams */
+    studyAllTeams: string;
+    /** More options for embedding a broadcast */
+    studyBroadcastEmbedOptions: string;
+    /** You have reached the limit of 64 chapters per study. Please create a new study. */
+    studyChapterLimitReached: string;
+    /** This chapter is too big to add moves. */
+    studyChapterTooLarge: string;
+    /** Delete %s's comment? */
+    studyDeleteAuthorComment: I18nFormat;
+    /** Embed this particular game */
+    studyEmbedThisGame: string;
+    /** Enter as admin */
+    studyEnterAsAdmin: string;
+    /** Invalid game ID(s) or URL(s) */
+    studyInvalidGameIdsOrUrls: string;
+    /** Only the study members can comment on moves */
+    studyMembersCanComment: string;
     /** Study */
     studyMenu: string;
+    /** Sharing and exporting were disabled by the study owner. */
+    studyOwnerDisabledSharing: string;
+    /** Pin broadcast players to show only their games here */
+    studyPinBroadcastPlayers: string;
+    /** Press REC to annotate moves */
+    studyRecordToAnnotate: string;
+    /** Press REC to comment moves */
+    studyRecordToComment: string;
+    /** Round settings */
+    studyRoundSettings: string;
+    /** Search chapters */
+    studySearchChapters: string;
+    /** Search in %1$s */
+    studySearchIn: I18nFormat;
+    /** Ongoing */
+    studySearchOngoing: string;
+    /** Select a move to annotate */
+    studySelectMoveToAnnotate: string;
+    /** Tournament settings */
+    studyTournamentSettings: string;
     /** Subject */
     subject: string;
     /** Subscribe */
     subscribe: string;
     /** Success */
     success: string;
+    /** SVG images are not supported. */
+    svgImagesUnsupported: string;
+    /** Swiss API documentation */
+    swissApiDocumentation: string;
+    /** Bye */
+    swissBye: string;
+    /** Late */
+    swissLate: string;
+    /** Absent */
+    swissPlayerAbsent: string;
     /** Switch sides */
     switchSides: string;
     /** Tactic */
@@ -8377,16 +10443,32 @@ interface I18n {
     timeControls: string;
     /** Timeline */
     timeline: string;
+    /** Timeout and report to Lichess */
+    timeoutAndReport: string;
+    /** Timeout 15 minutes */
+    timeoutFifteenMinutes: string;
+    /** Timeout 15 minutes for */
+    timeoutForFifteenMinutes: string;
+    /** Timeout history */
+    timeoutHistory: string;
     /** Time per move */
     timePerMove: string;
     /** Time to process a move on Lixiangqi's server */
     timeToProcessAMoveOnLichessServer: string;
+    /** Lixiangqi Titled Arena */
+    titledArenaNotification: string;
     /** Title verification */
     titleVerification: string;
+    /** Drag an edge to resize your image. */
+    toastEditorResizeHint: string;
+    /** Unsupported image '%s' */
+    toastEditorUnsupportedImage: I18nFormat;
     /** Today */
     today: string;
     /** Toggle all computer analysis */
     toggleAllAnalysis: string;
+    /** Toggle line wrapping */
+    toggleAnalysisLineWrapping: string;
     /** Toggle move annotations */
     toggleGlyphAnnotations: string;
     /** Toggle local computer analysis */
@@ -8405,6 +10487,8 @@ interface I18n {
     toInviteSomeoneToPlayGiveThisUrl: string;
     /** Tools */
     tools: string;
+    /** Too many requests */
+    tooManyRequests: string;
     /** Top games */
     topGames: string;
     /** Topics */
@@ -8439,6 +10523,8 @@ interface I18n {
     tournamentPoints: string;
     /** Tournaments */
     tournaments: string;
+    /** The tournament is starting! */
+    tournamentStartingAnnouncement: string;
     /** Tournament chat */
     tournChat: string;
     /** Tournament description */
@@ -8465,6 +10551,8 @@ interface I18n {
     tryTheContactPage: string;
     /** Try to win (or at least draw) every game you play. */
     tryToWin: string;
+    /** Type a command */
+    typeACommand: string;
     /** Type private notes here */
     typePrivateNotesHere: string;
     /** UI Theme */
@@ -8499,10 +10587,22 @@ interface I18n {
     unranked: string;
     /** Unsubscribe */
     unsubscribe: string;
+    /** Done! */
+    unsubscribeDone: string;
+    /** Unsubscribe from these messages */
+    unsubscribeFromTeamMessages: string;
+    /** Unsubscribe? */
+    unsubscribePrompt: string;
+    /** Unsupported embedded variant */
+    unsupportedEmbeddedVariant: string;
     /** Until */
     until: string;
     /** Updates */
     updates: string;
+    /** The uploaded file is too large */
+    uploadedFileTooLarge: string;
+    /** Use Cloud Database */
+    useCloudDatabase: string;
     /** User */
     user: string;
     /** %1$s is better than %2$s of %3$s players. */
@@ -8567,6 +10667,14 @@ interface I18n {
     victoryVsYInZ: I18nFormat;
     /** Video library */
     videoLibrary: string;
+    /** Video URL required */
+    videoUrlRequired: string;
+    /** Invalid recorded Xiangqi moves */
+    viewerInvalidRecordedMoves: string;
+    /** Notation is too large */
+    viewerNotationTooLarge: string;
+    /** Unknown board or piece theme */
+    viewerUnknownTheme: string;
     /** View in full size */
     viewInFullSize: string;
     /** View rematch */
@@ -8579,12 +10687,70 @@ interface I18n {
     viewTournament: string;
     /** Visual motifs */
     visualMotifs: string;
+    /** Voice chat */
+    voiceChat: string;
+    /** Voice chat: answering */
+    voiceChatAnswering: string;
+    /** Voice chat: calling */
+    voiceChatCalling: string;
+    /** Connected */
+    voiceChatConnected: string;
+    /** Voice chat: getting-media */
+    voiceChatGettingMedia: string;
+    /** Voice chat: getting-stream */
+    voiceChatGettingStream: string;
+    /** Voice chat: off */
+    voiceChatOff: string;
+    /** Voice chat: on */
+    voiceChatOn: string;
+    /** Voice chat: opening */
+    voiceChatOpening: string;
+    /** Voice chat: ready */
+    voiceChatReady: string;
+    /** Voice chat is ready. */
+    voiceChatReadyAnnouncement: string;
+    /** Voice chat requires navigator.mediaDevices */
+    voiceChatRequiresMediaDevices: string;
+    /** Voice chat: stopping */
+    voiceChatStopping: string;
+    /** %s Failed */
+    voiceDownloadFailedWithStatus: I18nFormat;
+    /** Downloading... */
+    voiceDownloading: string;
+    /** Downloaded %1$s of %2$sMB */
+    voiceDownloadProgress: I18nFormat;
+    /** Extracting... */
+    voiceExtracting: string;
+    /** Voice help */
+    voiceHelp: string;
+    /** Hold the shift key while speaking */
+    voiceHoldShiftToSpeak: string;
+    /** Listening... */
+    voiceListening: string;
+    /** Loading... */
+    voiceLoading: string;
+    /** Microphone */
+    voiceMicrophone: string;
+    /** Aborted */
+    voiceMicrophoneDownloadAborted: string;
+    /** Failed. See console */
+    voiceMicrophoneFailed: string;
+    /** None selected */
+    voiceNoMicrophoneSelected: string;
+    /** No permission */
+    voiceNoPermission: string;
+    /** Push %s key to talk */
+    voicePushToTalk: I18nFormat;
+    /** Voice settings */
+    voiceSettings: string;
     /** Waiting */
     waiting: string;
     /** Waiting for analysis */
     waitingForAnalysis: string;
     /** Waiting for opponent */
     waitingForOpponent: string;
+    /** Waiting to be able to re-join the tournament */
+    waitingToRejoinTournament: string;
     /** Watch */
     watch: string;
     /** Watch games */
@@ -8755,6 +10921,8 @@ interface I18n {
     youAreNotInTeam: I18nFormat;
     /** You are now part of the team. */
     youAreNowPartOfTeam: string;
+    /** You are part of this team */
+    youArePartOfTeam: string;
     /** You are playing! */
     youArePlaying: string;
     /** You browsed away */
@@ -8811,6 +10979,8 @@ interface I18n {
     yourTopWeeklyPerfRatingIsTooHigh: I18nFormat;
     /** Your turn */
     yourTurn: string;
+    /** Keyboard: z */
+    zenModeKeyboardShortcut: string;
     /** Ratings are zero-sum: points gained by one player are lost by the other. */
     zeroSumRatings: string;
   };
@@ -9243,6 +11413,14 @@ interface I18n {
     interactiveLesson: string;
     /** Interesting move */
     interestingMove: string;
+    /** Invalid comment text */
+    invalidCommentText: string;
+    /** Invalid comment title */
+    invalidCommentTitle: string;
+    /** Invalid drawing annotations or more than 32 shapes */
+    invalidDrawingAnnotations: string;
+    /** Invalid %s data */
+    invalidSocketData: I18nFormat;
     /** Invite only */
     inviteOnly: string;
     /** Invite to the study */
@@ -9321,6 +11499,8 @@ interface I18n {
     makeSureTheChapterIsComplete: string;
     /** Manage topics */
     manageTopics: string;
+    /** Study exceeds maximum node count */
+    maximumNodeCountExceeded: string;
     /** Members */
     members: string;
     /** Mistake */
@@ -10826,6 +13006,236 @@ interface I18n {
     /** You are blocked by the blog author. */
     youBlockedByBlogAuthor: string;
   };
+  validation: {
+    /** A biography requires HTTP source URLs */
+    aBiographyRequiresHttpSourceUrls: string;
+    /** At least one theme */
+    atLeastOneTheme: string;
+    /** Both firstMoves and firstSeconds are required */
+    bothFirstmovesAndFirstsecondsAreRequired: string;
+    /** Can't change start date of a team battle after 10 players have joined */
+    cannotChangeTeamBattleStartAfterTenPlayersJoin: string;
+    /** Can't change bot entry condition after the tournament started */
+    cannotChangeTournamentBotConditionAfterStart: string;
+    /** Can't change position after players have joined or play has started */
+    cannotChangeTournamentPositionAfterPlayersJoin: string;
+    /** Can't change ruleset after players have joined or play has started */
+    cannotChangeTournamentRulesAfterPlayersJoin: string;
+    /** Can't change scoring rules after play has started */
+    canTChangeScoringRulesAfterPlayHasStarted: string;
+    /** Can't change time control after players have joined */
+    canTChangeTimeControlAfterPlayersHaveJoined: string;
+    /** Can't change variant after players have joined */
+    canTChangeVariantAfterPlayersHaveJoined: string;
+    /** Can't create rated unlimited game */
+    canTCreateRatedUnlimitedGame: string;
+    /** Can't play that time control from a position */
+    canTPlayThatTimeControlFromAPosition: string;
+    /** The message must contain {game}, which will be replaced with the game URL. */
+    challengeMessageRequiresGameUrl: string;
+    /** Date cannot be in the future */
+    dateCannotBeInTheFuture: string;
+    /** The date must be set before %s */
+    dateMustBeSetBefore: I18nFormat;
+    /** Duplicated leader name */
+    duplicatedLeaderName: string;
+    /** External portraits require a credit */
+    externalPortraitsRequireACredit: string;
+    /** From date must be before to date */
+    fromDateMustBeBeforeToDate: string;
+    /** From date must be after %s */
+    fromDateTooEarly: I18nFormat;
+    /** IDs must be made of ASCII letters and numbers */
+    idsMustBeMadeOfAsciiLettersAndNumbers: string;
+    /** Illegal adding/removing leaders through permissions form */
+    illegalAddingRemovingLeadersThroughPermissionsForm: string;
+    /** Increase tournament duration, or decrease game clock */
+    increaseTournamentDurationOrDecreaseGameClock: string;
+    /** Invalid account title */
+    invalidAccountTitle: string;
+    /** Invalid clock */
+    invalidClock: string;
+    /** Invalid clock for bot games */
+    invalidClockForBotGames: string;
+    /** Invalid currency precision */
+    invalidCurrencyPrecision: string;
+    /** Invalid donation frequency */
+    invalidDonationFrequency: string;
+    /** Invalid characters; only letters, numbers, and common punctuation marks are accepted. */
+    invalidEventNameCharacters: string;
+    /** Invalid value: %s */
+    invalidFormValue: I18nFormat;
+    /** Invalid native player override: check namespaced IDs, Xiangqi titles, ratings, duplicate names and the 1000-line limit */
+    invalidNativePlayerOverride: string;
+    /** Invalid pairings, maybe a player is paired twice? */
+    invalidPairingsMaybeAPlayerIsPairedTwice: string;
+    /** Invalid position */
+    invalidPosition: string;
+    /** Invalid ratings */
+    invalidRatings: string;
+    /** Invalid rules for this variant */
+    invalidRulesForThisVariant: string;
+    /** Invalid characters; only letters, numbers, and dashes are accepted. */
+    invalidSlugCharacters: string;
+    /** Invalid speed */
+    invalidSpeed: string;
+    /** Invalid stream URL */
+    invalidStreamUrl: string;
+    /** Invalid teacher list */
+    invalidTeacherList: string;
+    /** Invalid time control */
+    invalidTimeControl: string;
+    /** Invalid timestamp */
+    invalidTimestamp: string;
+    /** Invalid value */
+    invalidValue: string;
+    /** Invalid Xiangqi position */
+    invalidXiangqiPosition: string;
+    /** Invalid Xiangqi title */
+    invalidXiangqiTitle: string;
+    /** It's an important point. */
+    itSAnImportantPoint: string;
+    /** Kid accounts cannot manage leader permissions */
+    kidAccountsCannotManageLeaderPermissions: string;
+    /** Lobby games use the variant’s default rules */
+    lobbyGamesUseTheVariantSDefaultRules: string;
+    /** Maximum report length is 3000 characters */
+    maxReportLength: string;
+    /** Missing Xiangqi player ID or federation URL. */
+    missingXiangqiPlayerIdOrFederationUrl: string;
+    /** Must be 2 usernames, white and black */
+    mustBe2UsernamesWhiteAndBlack: string;
+    /** Must be between 0 and 10 */
+    mustBeBetween0And10: string;
+    /** Must be in the future */
+    mustBeInTheFuture: string;
+    /** Must be one of: %s */
+    mustBeOneOf: I18nFormat;
+    /** Must not contain "lichess" */
+    mustNotContainLichess: string;
+    /** No more than 500 */
+    noMoreThan500: string;
+    /** Only the 15-minute Xiangqi pool is ranked */
+    onlyThe15MinuteXiangqiPoolIsRanked: string;
+    /** Open challenges must expire within 2 weeks */
+    openChallengesMustExpireWithin2Weeks: string;
+    /** Rated challenges require a member and the variant pool settings */
+    ratedChallengesRequireAMemberAndTheVariantPoolSettings: string;
+    /** Receiver is already a Patron */
+    receiverIsAlreadyAPatron: string;
+    /** Reduce tournament duration, or increase game clock */
+    reduceTournamentDurationOrIncreaseGameClock: string;
+    /** This account is already active. */
+    reopenAlreadyActive: string;
+    /** Sorry, that account can no longer be reopened. */
+    reopenClosedByModerator: string;
+    /** Sorry, but you explicitly requested that your account could never be reopened. */
+    reopenClosedForever: string;
+    /** That account has a different email address. */
+    reopenDifferentEmail: string;
+    /** This email address is already in use by an active account. */
+    reopenEmailAlreadyInUse: string;
+    /** No account found with this username. */
+    reopenNoAccount: string;
+    /** That account doesn't have any associated email, and cannot be reopened. */
+    reopenNoEmail: string;
+    /** Repetition rules do not apply to this variant */
+    repetitionRulesDoNotApplyToThisVariant: string;
+    /** Don't report Lichess. Use lixiangqi.com/contact instead. */
+    reportSiteAccount: string;
+    /** Request message required */
+    requestMessageRequired: string;
+    /** Score groups cannot contain broadcasts not present in this group */
+    scoreGroupsCannotContainBroadcastsNotPresentInThisGroup: string;
+    /** Score groups cannot have overlapping broadcasts */
+    scoreGroupsCannotHaveOverlappingBroadcasts: string;
+    /** Select at least one skill level */
+    selectAtLeastOneSkillLevel: string;
+    /** Select the verified title */
+    selectTheVerifiedTitle: string;
+    /** Team scores can only be shown if team table is enabled */
+    teamScoresCanOnlyBeShownIfTeamTableIsEnabled: string;
+    /** That player doesn't want to be gifted Patron */
+    thatPlayerDoesnTWantToBeGiftedPatron: string;
+    /** The coach profile requires a public title. */
+    theCoachProfileRequiresAPublicTitle: string;
+    /** The date must be set in the future */
+    theDateMustBeSetInTheFuture: string;
+    /** The ID cannot be changed now */
+    theIdCannotBeChangedNow: string;
+    /** The `noAbort` rule is now restricted to challenge administrators */
+    theNoabortRuleIsNowRestrictedToChallengeAdministrators: string;
+    /** There can only be 3 admins */
+    thereCanOnlyBe3Admins: string;
+    /** There must be at least one leader able to manage permissions */
+    thereMustBeAtLeastOneLeaderAbleToManagePermissions: string;
+    /** The round source cannot be itself */
+    theRoundSourceCannotBeItself: string;
+    /** This ID is already in use */
+    thisIdIsAlreadyInUse: string;
+    /** This is a teacher */
+    thisIsATeacher: string;
+    /** This user is already a team leader */
+    thisUserIsAlreadyATeamLeader: string;
+    /** This user is not part of the team */
+    thisUserIsNotPartOfTheTeam: string;
+    /** This variant does not support a custom position */
+    thisVariantDoesNotSupportACustomPosition: string;
+    /** Tiebreaks submitted without automatic scoring enabled */
+    tiebreaksSubmittedWithoutAutomaticScoringEnabled: string;
+    /** Time per move requires a clock */
+    timePerMoveRequiresAClock: string;
+    /** Time per move requires a real-time clock */
+    timePerMoveRequiresARealTimeClock: string;
+    /** In this version of team battles, no more than %s teams can be allowed. */
+    tooManyBattleTeams: I18nFormat;
+    /** Maximum rounds per tournament: %s */
+    tooManyBroadcastRounds: I18nFormat;
+    /** Maximum forbidden pairings: %s */
+    tooManyForbiddenPairings: I18nFormat;
+    /** Maximum manual pairings: %s */
+    tooManyManualPairings: I18nFormat;
+    /** Too many score groups (max 10) */
+    tooManyScoreGroupsMax10: string;
+    /** There can't be more than %s per class. Split the students into more classes. */
+    tooManyStudentsInClass: I18nFormat;
+    /** Must not contain more than %s emojis or other symbols */
+    tooManySymbols: I18nFormat;
+    /** No more than %s leaders, please */
+    tooManyTeamLeaders: I18nFormat;
+    /** Too many tiebreaks */
+    tooManyTiebreaks: string;
+    /** No more than %s users */
+    tooManyUsers: I18nFormat;
+    /** 2-Factor Authentication is required to log in from this network. */
+    twoFactorRequiredOnNetwork: string;
+    /** Unknown receiver */
+    unknownReceiver: string;
+    /** Unknown username */
+    unknownUsername: string;
+    /** Unsupported difficulty */
+    unsupportedDifficulty: string;
+    /** Unsupported two-player game variant */
+    unsupportedTwoPlayerGameVariant: string;
+    /** Unsupported variant level */
+    unsupportedVariantLevel: string;
+    /** URL must use https */
+    urlMustUseHttps: string;
+    /** Username doesn't match the currently logged-in account. */
+    usernameDoesnTMatchTheCurrentlyLoggedInAccount: string;
+    /** This password is too easy to guess. Request a password reset email. */
+    weakPasswordNeedsReset: string;
+    /** We need at least 2 teams */
+    weNeedAtLeast2Teams: string;
+    /** You cannot evict the team creator */
+    youCannotEvictTheTeamCreator: string;
+    /** You cannot report yourself */
+    youCannotReportYourself: string;
+    /** You can't make Lixiangqi a leader */
+    youCanTMakeLixiangqiALeader: string;
+    /** You have reached the daily maximum for links in forum posts. */
+    youHaveReachedTheDailyMaximumForLinksInForumPosts: string;
+  };
   variant: {
     /** Giveaway Xiangqi */
     antichess: string;
@@ -10981,5 +13391,2797 @@ interface I18n {
     voiceCommands: string;
     /** Watch the video tutorial */
     watchTheVideoTutorial: string;
+  };
+  web: {
+    /** 404 - Game not found */
+    analyse404GameNotFound: string;
+    /** Game not found */
+    analyseGameNotFound: string;
+    /** 13 manuals · 419 games */
+    ancientManuals13Manuals419Games: string;
+    /** Ancient Manuals */
+    ancientManualsAncientManuals: string;
+    /** Ancient manuals preserve the strategic ideas, named patterns, and annotated examples through which generations learned Xiangqi. Their analysis predates modern engines and current opening theory, but studying them remains invaluable for understanding the game's tactical language, classical principles, and history. */
+    ancientManualsAncientManualsPreserveTheStrategicIdeas: string;
+    /** %1$s · %2$s */
+    ancientManualsCardCounts: I18nFormat;
+    /** %s chapters */
+    ancientManualsChapterCount: I18nPlural;
+    /** chapters */
+    ancientManualsChapters: string;
+    /** Choose a manual to explore its chapters and games. */
+    ancientManualsChooseAManualToExploreIts: string;
+    /** Classical Xiangqi Manuals */
+    ancientManualsClassicalXiangqiManuals: string;
+    /** %s games */
+    ancientManualsGameCount: I18nPlural;
+    /** games */
+    ancientManualsGames: string;
+    /** Ancient manuals */
+    ancientManualsListLabel: string;
+    /** Study classical Chinese chess manuals by chapter and annotated game. */
+    ancientManualsStudyClassicalChineseChessManualsBy: string;
+    /** The classical Xiangqi library */
+    ancientManualsTheClassicalXiangqiLibrary: string;
+    /** The collection */
+    ancientManualsTheCollection: string;
+    /** Chat flag */
+    apiChatFlag: string;
+    /** Open */
+    apiOpen: string;
+    /** sends warning */
+    apiSendsWarning: string;
+    /** Add any relevant information that could help us process your appeal. */
+    appealAddAnyRelevantInformationThatCouldHelp: string;
+    /** A few things we can suggest are: */
+    appealAFewThingsWeCanSuggestAre: string;
+    /** Appeal */
+    appealAppeal: string;
+    /** Appeal a moderation decision */
+    appealAppealAModerationDecision: string;
+    /** Appeal status */
+    appealAppealStatus: string;
+    /** Be honest and tell us the truth. */
+    appealBeHonestAndTellUsTheTruth: string;
+    /** Close this appeal */
+    appealCloseThisAppeal: string;
+    /** communication guidelines */
+    appealCommunicationGuidelines: string;
+    /** Created */
+    appealCreated: string;
+    /** Did you create multiple accounts? If so, remember that you promised not to, on the sign up page. */
+    appealDidYouCreateMultipleAccountsIfSo: string;
+    /** Dismiss the appeal as processed */
+    appealDismissTheAppealAsProcessed: string;
+    /** Don't abort games if you want to have a particular color, you have to play with both colors. */
+    appealDontAbortGamesIfYouWantTo: string;
+    /** Don't send a challenge if you don't want to play and then abort the game. */
+    appealDontSendAChallengeIfYouDont: string;
+    /** Export personal data */
+    appealExportPersonalData: string;
+    /** find here more information about appeals. */
+    appealFindHereMoreInformationAboutAppeals: string;
+    /** You can also %s */
+    appealFurtherInformation: I18nFormat;
+    /** If you never violated the terms of service, and didn't make several accounts, then you can appeal this account closure: */
+    appealIfYouNeverViolatedTheTermsOf: string;
+    /** Include everything that you think matters for your case. Only send your appeal once, and don't send any additional messages if they don't add anything important to your appeal. Sending additional messages will not get your appeal dealt with any sooner. */
+    appealIncludeEverythingThatYouThinkMattersFor: string;
+    /** It is important to be honest from the start. If at first you deny doing anything wrong, we'll treat your appeal accordingly, and we will simply disregard any changes in your position. In other words, don't try to deny things at first only to confess to something later on. */
+    appealItIsImportantToBeHonestFrom: string;
+    /** Messages */
+    appealMessages: string;
+    /** Mods */
+    appealMods: string;
+    /** Mute */
+    appealMute: string;
+    /** Mute all appeals of this user */
+    appealMuteAllAppealsOfThisUser: string;
+    /** My mark */
+    appealMyMark: string;
+    /** Note that if your appeal is denied, you are not permitted to open additional accounts on Lichess. */
+    appealNoteThatIfYourAppealIsDenied: string;
+    /** Nothing to un-mark */
+    appealNothingToUnMark: string;
+    /** Please use %1$s or %2$s to contact us about other issues. */
+    appealOtherContactOptions: I18nFormat;
+    /** our Discord server */
+    appealOurDiscordServer: string;
+    /** Participated */
+    appealParticipated: string;
+    /** Please be concise. Maximum 1000 chars. */
+    appealPleaseBeConciseMaximum1000Chars: string;
+    /** Please be honest, concise, and on point. */
+    appealPleaseBeHonestConciseAndOnPoint: string;
+    /** Please note that chat timeouts are only temporary restrictions, and that your account has not been permanently restricted currently. */
+    appealPleaseNoteThatChatTimeoutsAreOnly: string;
+    /** Please note that warnings are only warnings, and that your account has not been restricted currently. */
+    appealPleaseNoteThatWarningsAreOnlyWarnings: string;
+    /** Please wait for a moderator to reply. */
+    appealPleaseWaitForAModeratorToReply: string;
+    /** Presets */
+    appealPresets: string;
+    /** Read more about the appeal process */
+    appealReadMoreAboutTheAppealProcess: string;
+    /** Re-open */
+    appealReOpen: string;
+    /** Send us an appeal, and a moderator will review it as soon as possible. */
+    appealSendUsAnAppealAndAModerator: string;
+    /** Sorry we don't take appeals from other accounts. The appeal should come from nowhere else, but the concerned account. */
+    appealSorryWeDontTakeAppealsFromOther: string;
+    /** Status */
+    appealStatus: string;
+    /** the contact page */
+    appealTheContactPage: string;
+    /** The only thing we can suggest to you is that you try to get a better connection or play longer time-control games that are more forgiving of disconnections. */
+    appealTheOnlyThingWeCanSuggestTo: string;
+    /** The ranked room only pairs players at the same or an adjacent rank. Use a casual challenge when you want to choose a particular opponent. */
+    appealTheRankedRoomOnlyPairsPlayersAt: string;
+    /** This appeal is now closed */
+    appealThisAppealIsNowClosed: string;
+    /** This channel of communication is for appealing moderation related issues. */
+    appealThisChannelOfCommunicationIsForAppealing: string;
+    /** Topic */
+    appealTopic: string;
+    /** Un-mute */
+    appealUnMute: string;
+    /** Updated */
+    appealUpdated: string;
+    /** View */
+    appealView: string;
+    /** View blog */
+    appealViewBlog: string;
+    /** We understand your frustration, but temporary play bans for aborting too many games are necessary. It's very annoying for your opponent when the game gets aborted and we have to discourage it. */
+    appealWeUnderstandYourFrustrationButTemporaryPlay: string;
+    /** We understand your frustration, but temporary play bans for stalling in games are necessary, it can be very frustrating for opponents to waste time in lost positions before resigning. */
+    appealWeUnderstandYourFrustrationButTemporaryPlay2: string;
+    /** We understand your frustration, but temporary play bans for losing connection are necessary, even if you don't disconnect on purpose. It's very annoying to suddenly lose your opponent during a game and we have to discourage it. */
+    appealWeUnderstandYourFrustrationButTemporaryPlay3: string;
+    /** What should I write in my appeal? */
+    appealWhatShouldIWriteInMyAppeal: string;
+    /** Withdraw this appeal? This cannot be undone. */
+    appealWithdrawThisAppealThisCannotBeUndone: string;
+    /** You can't add messages to this appeal at the moment. */
+    appealYouCantAddMessagesToThisAppeal: string;
+    /** You may send us an appeal, and a moderator will review it as soon as possible. */
+    appealYouMaySendUsAnAppealAnd: string;
+    /** You must agree to the Lixiangqi policies listed below: */
+    authAgreementRequired: string;
+    /** Change it */
+    authChangeEmail: string;
+    /** Check your email */
+    authCheckYourEmail: string;
+    /** Did you make sure your email address is correct? */
+    authConfirmAddressPrompt: string;
+    /** Log in as %s */
+    authConfirmLoginAs: I18nFormat;
+    /** %s is my Lixiangqi username, log me in */
+    authConfirmUsername: I18nFormat;
+    /** Connect to lixiangqi */
+    authConnectToLixiangqi: string;
+    /** Depending on your email provider, it can take a while to arrive. */
+    authDeliveryTime: string;
+    /** Generate a random password */
+    authGenerateARandomPassword: string;
+    /** Invalid code. */
+    authInvalidCode: string;
+    /** Log in by email */
+    authLogInByEmail: string;
+    /** Make sure your email address is correct: */
+    authMakeSureYourEmailAddressIsCorrect: string;
+    /** Need help? */
+    authNeedHelp: string;
+    /** Not receiving it? */
+    authNotReceivingIt: string;
+    /** Ooops */
+    authOoops: string;
+    /** If so, %s. */
+    authProceedIfConfirmed: I18nFormat;
+    /** proceed to this page to solve the issue */
+    authProceedToThisPageToSolveThe: string;
+    /** Public proxy */
+    authPublicProxy: string;
+    /** Almost there, %1$s! Now check your email (%2$s) for signup confirmation. */
+    authSignupEmailBanner: I18nFormat;
+    /** Sorry, you can't signup to Lixiangqi through Tor or public proxies! */
+    authSorryYouCantSignupToLixiangqiThrough: string;
+    /** Still not getting it? */
+    authStillNotGettingIt: string;
+    /** By registering you accept Lixiangqi's %s */
+    authTakex3AcceptTerms: I18nFormat;
+    /** Back to login */
+    authTakex3BackToLogin: string;
+    /** Create account */
+    authTakex3CreateAccount: string;
+    /** Create Lixiangqi account */
+    authTakex3CreateLixiangqiAccount: string;
+    /** Forgot your password? */
+    authTakex3ForgotYourPassword: string;
+    /** Generate a random password */
+    authTakex3GenerateARandomPassword: string;
+    /** Invalid code. */
+    authTakex3InvalidCode: string;
+    /** Login to Lixiangqi */
+    authTakex3LoginToLixiangqi: string;
+    /** New password */
+    authTakex3NewPassword: string;
+    /** New password again */
+    authTakex3NewPasswordAgain: string;
+    /** Password reset */
+    authTakex3PasswordReset: string;
+    /** Reset password */
+    authTakex3ResetPassword: string;
+    /** Reset your Lixiangqi password */
+    authTakex3ResetYourLixiangqiPassword: string;
+    /** Return to Take Take Take */
+    authTakex3ReturnToTakeTakeTake: string;
+    /** Terms and conditions */
+    authTakex3TermsAndConditions: string;
+    /** Username or email */
+    authTakex3UsernameOrEmail: string;
+    /** Your Lixiangqi password has been updated. Return to Take Take Take to log in with your new password. */
+    authTakex3YourLixiangqiPasswordHasBeenUpdatedReturn: string;
+    /** Did you wait 5 minutes? */
+    authWaitedPrompt: string;
+    /** Wait up to 5 minutes. */
+    authWaitUpTo5Minutes: string;
+    /** We will send you an email containing a link to log you in. */
+    authWeWillSendYouAnEmailContaining: string;
+    /** You can play, train and use almost all Lixiangqi features as an anonymous user. */
+    authYouCanPlayTrainAndUseAlmost: string;
+    /** Page not found! */
+    basePageNotFound: string;
+    /** Page not found */
+    basePageNotFoundTitle: string;
+    /** Return to %s. */
+    baseReturnToHomepage: I18nFormat;
+    /** the homepage */
+    baseTheHomepage: string;
+    /** Custom rules: */
+    challengeCustomRules: string;
+    /** Join the challenge or watch the game here. */
+    challengeJoinTheChallengeOrWatchTheGame: string;
+    /** Tap here to share */
+    challengeTapHereToShare: string;
+    /** You have blocked this player. */
+    challengeYouHaveBlockedThisPlayer: string;
+    /** Active students */
+    classActiveStudents: string;
+    /** Archived */
+    classArchived: string;
+    /** Archived students */
+    classArchivedStudents: string;
+    /** The class "%1$s" has been automatically archived due to inactivity. */
+    classAutomaticallyArchivedMessage: I18nFormat;
+    /** Bulk actions */
+    classBulkActions: string;
+    /** Choose the action to perform on the students listed above: */
+    classChooseTheActionToPerformOnThe: string;
+    /** Classes */
+    classClasses: string;
+    /** Classes from */
+    classClassesFrom: string;
+    /** Created */
+    classCreated: string;
+    /** Edit the list above to keep some students selected for a bulk action. */
+    classEditTheListAboveToKeepSome: string;
+    /** Fully erase the student from the class archives. */
+    classFullyEraseTheStudentFromTheClass: string;
+    /** Important! Make sure you understand how this works: */
+    classImportantMakeSureYouUnderstandHowThis: string;
+    /** Invites */
+    classInvites: string;
+    /** IP address */
+    classIPAddress: string;
+    /** Lichess teams can organize tournaments. Your class students will automatically join the team and its tournaments. */
+    classLichessTeamsCanOrganizeTournamentsYourClass: string;
+    /** Make a Lichess team for this class */
+    classMakeALichessTeamForThisClass: string;
+    /** Name */
+    className: string;
+    /** Teachers (first is owner) */
+    classTeachersFirstIsOwner: string;
+    /** Basics */
+    coachBasics: string;
+    /** Contents */
+    coachContents: string;
+    /** Drag file or */
+    coachDragFileOr: string;
+    /** Edit my coach profile */
+    coachEditMyCoachProfile: string;
+    /** Preview coach page */
+    coachPreviewCoachPage: string;
+    /** Texts */
+    coachTexts: string;
+    /** This page is now public. */
+    coachThisPageIsNowPublic: string;
+    /** Your changes have been saved. */
+    coachYourChangesHaveBeenSaved: string;
+    /** Challenges, custom games, rematches, AI games, API games, and tournaments are casual. */
+    contactChallengesCustomGamesRematchesAIGamesAPI: string;
+    /** complete deletion of your Lixiangqi account. */
+    contactCompleteDeletionOfYourLixiangqiAccount: string;
+    /** Complete this form */
+    contactCompleteThisForm: string;
+    /** If you found a new bug, you may report it: */
+    contactIfYouFoundANewBugYou: string;
+    /** Only completed games from the ranked 15-minute home-page room affect Xiangqi rank. */
+    contactOnlyCompletedGamesFromTheRanked15: string;
+    /** our discord */
+    contactOurDiscord: string;
+    /** Security policy */
+    contactSecurityPolicy: string;
+    /** We are not interested in any way of monetizing Lixiangqi. */
+    contactWeAreNotInterestedInAnyWay: string;
+    /** We are not selling, to anyone, for any price. Ever. */
+    contactWeAreNotSellingToAnyoneFor: string;
+    /** Command examples: */
+    devCommandExamples: string;
+    /** Command Line Interface */
+    devCommandLineInterface: string;
+    /** IP limit tiers */
+    devIPLimitTiers: string;
+    /** Run arbitrary lila commands. */
+    devRunArbitraryLilaCommands: string;
+    /** Same thing but with a textarea for multiline commands: */
+    devSameThingButWithATextareaFor: string;
+    /** Save and reload nginx */
+    devSaveAndReloadNginx: string;
+    /** Settings */
+    devSettings: string;
+    /** Submit */
+    devSubmit: string;
+    /** Upgrade rate limits for specific IP addresses. */
+    devUpgradeRateLimitsForSpecificIPAddresses: string;
+    /** Displayed on the homepage button */
+    eventDisplayedOnTheHomepageButton: string;
+    /** Event manager */
+    eventEventManager: string;
+    /** Icon */
+    eventIcon: string;
+    /** New event */
+    eventNewEvent: string;
+    /** Show a countdown on the event page before start. Unselect to redirect to the event URL immediately, even before the event has started. */
+    eventShowACountdownOnTheEventPage: string;
+    /** Show countdown */
+    eventShowCountdown: string;
+    /** The event is finished. */
+    eventTheEventIsFinished: string;
+    /** Blitz Tactics */
+    faqBlitzTactics: string;
+    /** Blunder Bomb */
+    faqBlunderBomb: string;
+    /** Bot play is not part of the initial Lixiangqi release. */
+    faqBotPlayIsNotPartOfThe: string;
+    /** Challenges, custom and correspondence games, rematches, AI games, API games, and tournaments are casual. */
+    faqChallengesCustomAndCorrespondenceGamesRematchesAI: string;
+    /** Freedom */
+    faqFreedom: string;
+    /** Google Chrome ( */
+    faqGoogleChrome: string;
+    /** Grandmaster */
+    faqGrandmaster: string;
+    /** International Master */
+    faqInternationalMaster: string;
+    /** lidraughts.org */
+    faqLidraughtsOrg: string;
+    /** lishogi.org */
+    faqLishogiOrg: string;
+    /** Microsoft Edge ( */
+    faqMicrosoftEdge: string;
+    /** Mozilla Firefox ( */
+    faqMozillaFirefox: string;
+    /** National Master */
+    faqNationalMaster: string;
+    /** No. Puzzle difficulty and puzzle performance remain an independent Glicko rating system. */
+    faqNoPuzzleDifficultyAndPuzzlePerformanceRemain: string;
+    /** Only games entered through the ranked 15-minute room affect Xiangqi rank. */
+    faqOnlyGamesEnteredThroughTheRanked15: string;
+    /** playstrategy.org */
+    faqPlaystrategyOrg: string;
+    /** Safari ( */
+    faqSafari: string;
+    /** Scala */
+    faqScala: string;
+    /** Woman Grandmaster */
+    faqWomanGrandmaster: string;
+    /** Woman International Master */
+    faqWomanInternationalMaster: string;
+    /** Woman National Master */
+    faqWomanNationalMaster: string;
+    /** Woman Xiangqi Master */
+    faqWomanXiangqiMaster: string;
+    /** Xiangqi leaderboard */
+    faqXiangqiLeaderboard: string;
+    /** Xiangqi Master */
+    faqXiangqiMaster: string;
+    /** Xiangqi ranks */
+    faqXiangqiRanks: string;
+    /** Currently processed by %s */
+    flashAppealCurrentModerator: I18nFormat;
+    /** Reply sent */
+    flashAppealReplySent: string;
+    /** You cannot post an appeal for this topic */
+    flashAppealYouCannotPostAnAppealFor: string;
+    /** Invalid or expired login code */
+    flashAuthInvalidOrExpiredLoginCode: string;
+    /** Welcome! Your account is now active. */
+    flashAuthWelcomeYourAccountIsNowActive: string;
+    /** Action %s not supported. */
+    flashClasUnsupportedAction: I18nFormat;
+    /** Erasure scheduled */
+    flashModErasureScheduled: string;
+    /** Free patron month granted */
+    flashModFreePatronMonthGranted: string;
+    /** Password blanked */
+    flashModPasswordBlanked: string;
+    /** No more puzzles available! Try another theme. */
+    flashPuzzleNoMorePuzzlesAvailableTryAnother: string;
+    /** Please wait one minute while we check, then reload the page. */
+    flashStreamerAwaitVerification: string;
+    /** That player is not currently online. */
+    flashStreamerThatPlayerIsNotCurrentlyOnline: string;
+    /** You cannot join this team. */
+    flashTeamYouCannotJoinThisTeam: string;
+    /** Changes saved. */
+    flashVideoAdminChangesSaved: string;
+    /** External metadata refreshed. */
+    flashVideoAdminExternalMetadataRefreshed: string;
+    /** Invalid tag order. */
+    flashVideoAdminInvalidTagOrder: string;
+    /** Invalid video order. */
+    flashVideoAdminInvalidVideoOrder: string;
+    /** Video marked %s. */
+    flashVideoAdminStatusChanged: I18nFormat;
+    /** Video added to the library. */
+    flashVideoAdminVideoAddedToTheLibrary: string;
+    /** Video order saved. */
+    flashVideoAdminVideoOrderSaved: string;
+    /** Bots cannot post in the forum. */
+    forumBotsCannotPostInTheForum: string;
+    /** Create as a mod */
+    forumCreateAsAMod: string;
+    /** Date */
+    forumDate: string;
+    /** Delete the post */
+    forumDeleteThePost: string;
+    /** Describe your issue above the report. Unsolicited diagnostics will be ignored. */
+    forumDescribeYourIssueAboveTheReportUnsolicited: string;
+    /** Diagnostic report */
+    forumDiagnosticReport: string;
+    /** Diagnostics */
+    forumDiagnostics: string;
+    /** erase diagnostics */
+    forumEraseDiagnostics: string;
+    /** Mod feed */
+    forumModFeed: string;
+    /** Move the entire thread to another forum */
+    forumMoveTheEntireThreadToAnotherForum: string;
+    /** New forum topic */
+    forumNewForumTopic: string;
+    /** Post */
+    forumPost: string;
+    /** Relocate */
+    forumRelocate: string;
+    /** Relocate the thread */
+    forumRelocateTheThread: string;
+    /** Show blocked message */
+    forumShowBlockedMessage: string;
+    /** Sticky */
+    forumSticky: string;
+    /** Topic */
+    forumTopic: string;
+    /** Unsticky */
+    forumUnsticky: string;
+    /** User */
+    forumUser: string;
+    /** [You can't access this team forum post] */
+    forumYouCantAccessThisTeamForumPost: string;
+    /** Analysis board */
+    gameCatalogAnalysisBoard: string;
+    /** Analysis controls */
+    gameCatalogAnalysisControls: string;
+    /** Ancient manuals */
+    gameCatalogAncientManualsShort: string;
+    /** As Black */
+    gameCatalogAsBlack: string;
+    /** As Red */
+    gameCatalogAsRed: string;
+    /** Average length */
+    gameCatalogAverageLength: string;
+    /** Average rating */
+    gameCatalogAverageRating: string;
+    /** Best move arrow */
+    gameCatalogBestMoveArrow: string;
+    /** Black Player */
+    gameCatalogBlackPlayer: string;
+    /** The player responded to Red */
+    gameCatalogBlackResponds: string;
+    /** Board */
+    gameCatalogBoard: string;
+    /** Board and interface settings */
+    gameCatalogBoardAndInterfaceSettings: string;
+    /** Board coordinates */
+    gameCatalogBoardCoordinates: string;
+    /** canonical records */
+    gameCatalogCanonicalRecords: string;
+    /** Choose a side, then play moves to explore this player’s games. */
+    gameCatalogChooseASideThenPlayMovesTo: string;
+    /** Clear saved draft */
+    gameCatalogClearSavedDraft: string;
+    /** Close settings */
+    gameCatalogCloseSettings: string;
+    /** Compact notation */
+    gameCatalogCompactNotation: string;
+    /** Continue from here */
+    gameCatalogContinueFromHere: string;
+    /** Copy all lines */
+    gameCatalogCopyAllLines: string;
+    /** Copy FEN */
+    gameCatalogCopyFEN: string;
+    /** Counts new catalog records and Lixiangqi games since Sunday at midnight Pacific time */
+    gameCatalogCountsNewCatalogRecordsAndLixiangqiGames: string;
+    /** Date */
+    gameCatalogDate: string;
+    /** Decade */
+    gameCatalogDecade: string;
+    /** distinct competitors */
+    gameCatalogDistinctCompetitors: string;
+    /** distinct opponents */
+    gameCatalogDistinctOpponents: string;
+    /** draw */
+    gameCatalogDraw: string;
+    /** End of this line */
+    gameCatalogEndOfThisLine: string;
+    /** Evaluation gauge */
+    gameCatalogEvaluationGauge: string;
+    /** Event */
+    gameCatalogEvent: string;
+    /** Event game sources */
+    gameCatalogEventGameSources: string;
+    /** Standings, rounds, games, results, and opening statistics for %s. */
+    gameCatalogEventMetadataDescription: I18nFormat;
+    /** %s — Xiangqi event database */
+    gameCatalogEventMetadataTitle: I18nFormat;
+    /** Event opening explorer */
+    gameCatalogEventOpeningExplorer: string;
+    /** Event summary */
+    gameCatalogEventSummary: string;
+    /** %s — Games Database */
+    gameCatalogEventTitle: I18nFormat;
+    /** Every percentage is from the selected player’s perspective. */
+    gameCatalogEveryPercentageIsFromTheSelectedPlayers: string;
+    /** Explored move sequence */
+    gameCatalogExploredMoveSequence: string;
+    /** First position */
+    gameCatalogFirstPosition: string;
+    /** Frequent opponents */
+    gameCatalogFrequentOpponents: string;
+    /** Game records */
+    gameCatalogGameRecords: string;
+    /** ← Games Database */
+    gameCatalogGamesDatabase: string;
+    /** Game sources */
+    gameCatalogGameSources: string;
+    /** Games pages */
+    gameCatalogGamesPages: string;
+    /** Game timeline */
+    gameCatalogGameTimeline: string;
+    /** Included sources */
+    gameCatalogIncludedSources: string;
+    /** Inline notation */
+    gameCatalogInlineNotation: string;
+    /** Loading dated games… */
+    gameCatalogLoadingDatedGames: string;
+    /** Loading event statistics… */
+    gameCatalogLoadingEventStatistics: string;
+    /** Loading games… */
+    gameCatalogLoadingGames: string;
+    /** Loading player statistics… */
+    gameCatalogLoadingPlayerStatistics: string;
+    /** Loading position… */
+    gameCatalogLoadingPosition: string;
+    /** Loading round-by-round results… */
+    gameCatalogLoadingRoundByRoundResults: string;
+    /** Loading the distribution of matching games… */
+    gameCatalogLoadingTheDistributionOfMatchingGames: string;
+    /** Load moves */
+    gameCatalogLoadMoves: string;
+    /** Load position */
+    gameCatalogLoadPosition: string;
+    /** Locations attached to event records. */
+    gameCatalogLocationsAttachedToEventRecords: string;
+    /** Lock panels */
+    gameCatalogLockPanels: string;
+    /** loss */
+    gameCatalogLoss: string;
+    /** Masters */
+    gameCatalogMasters: string;
+    /** Month */
+    gameCatalogMonth: string;
+    /** Most common matchups and results from this player’s perspective. */
+    gameCatalogMostCommonMatchupsAndResultsFromThis: string;
+    /** Most frequent source-supplied classifications. */
+    gameCatalogMostFrequentSourceSuppliedClassifications: string;
+    /** Most frequent source-supplied opening classifications. */
+    gameCatalogMostFrequentSourceSuppliedOpeningClassifications: string;
+    /** Move evaluations */
+    gameCatalogMoveEvaluations: string;
+    /** Move list */
+    gameCatalogMoveList: string;
+    /** Moves */
+    gameCatalogMoves: string;
+    /** Move variation tree */
+    gameCatalogMoveVariationTree: string;
+    /** Next */
+    gameCatalogNext: string;
+    /** Next move in this line */
+    gameCatalogNextMoveInThisLine: string;
+    /** No dated games match these filters. */
+    gameCatalogNoDatedGamesMatchTheseFilters: string;
+    /** No moves played */
+    gameCatalogNoMovesPlayed: string;
+    /** No precisely dated games are available. */
+    gameCatalogNoPreciselyDatedGamesAreAvailable: string;
+    /** Notation layout */
+    gameCatalogNotationLayout: string;
+    /** Open analyses */
+    gameCatalogOpenAnalyses: string;
+    /** Opening explorer */
+    gameCatalogOpeningExplorer: string;
+    /** Opening repertoire explorer */
+    gameCatalogOpeningRepertoireExplorer: string;
+    /** Openings */
+    gameCatalogOpenings: string;
+    /** Opponents */
+    gameCatalogOpponents: string;
+    /** %s win, draw, and loss percentages */
+    gameCatalogOutcomePercentages: I18nFormat;
+    /** Page 1 */
+    gameCatalogPage1: string;
+    /** Player */
+    gameCatalogPlayer: string;
+    /** Player games pages */
+    gameCatalogPlayerGamesPages: string;
+    /** Games, results, timeline, opponents, and opening repertoire for %s. */
+    gameCatalogPlayerMetadataDescription: I18nFormat;
+    /** %s — Xiangqi player database */
+    gameCatalogPlayerMetadataTitle: I18nFormat;
+    /** Player opening explorer */
+    gameCatalogPlayerOpeningExplorer: string;
+    /** Players */
+    gameCatalogPlayers: string;
+    /** Player side */
+    gameCatalogPlayerSide: string;
+    /** Player summary */
+    gameCatalogPlayerSummary: string;
+    /** Playing as Black */
+    gameCatalogPlayingAsBlack: string;
+    /** Playing as Red */
+    gameCatalogPlayingAsRed: string;
+    /** Play moves to explore only the games recorded for this event. */
+    gameCatalogPlayMovesToExploreOnlyTheGames: string;
+    /** plies per game */
+    gameCatalogPliesPerGame: string;
+    /** points won */
+    gameCatalogPointsWon: string;
+    /** Previous */
+    gameCatalogPrevious: string;
+    /** Previous move */
+    gameCatalogPreviousMove: string;
+    /** Previous position */
+    gameCatalogPreviousPosition: string;
+    /** Ranked by 2–1–0 score, then wins. Equal scores and wins share a rank. */
+    gameCatalogRankedBy210ScoreThen: string;
+    /** recorded classifications */
+    gameCatalogRecordedClassifications: string;
+    /** recorded games */
+    gameCatalogRecordedGames: string;
+    /** Recorded openings */
+    gameCatalogRecordedOpenings: string;
+    /** Recorded outcomes by winning side. */
+    gameCatalogRecordedOutcomesByWinningSide: string;
+    /** recorded rounds */
+    gameCatalogRecordedRounds: string;
+    /** The player made the first move */
+    gameCatalogRedFirstMove: string;
+    /** Red Player */
+    gameCatalogRedPlayer: string;
+    /** Red wins, draws, and Black wins */
+    gameCatalogRedWinsDrawsAndBlackWins: string;
+    /** Reset */
+    gameCatalogReset: string;
+    /** Reset position */
+    gameCatalogResetPosition: string;
+    /** Result */
+    gameCatalogResult: string;
+    /** Results */
+    gameCatalogResults: string;
+    /** Results by side */
+    gameCatalogResultsBySide: string;
+    /** Round */
+    gameCatalogRound: string;
+    /** Rounds */
+    gameCatalogRounds: string;
+    /** Score */
+    gameCatalogScore: string;
+    /** Search */
+    gameCatalogSearch: string;
+    /** Search games */
+    gameCatalogSearchGames: string;
+    /** Search players, events, openings, places… */
+    gameCatalogSearchPlayersEventsOpeningsPlaces: string;
+    /** Share position */
+    gameCatalogSharePosition: string;
+    /** Games Under 24 Moves */
+    gameCatalogShortGamesFilter: string;
+    /** Source */
+    gameCatalogSource: string;
+    /** Sources */
+    gameCatalogSources: string;
+    /** Standings */
+    gameCatalogStandings: string;
+    /** Starting position */
+    gameCatalogStartingPosition: string;
+    /** The event overview, standings, and round cards update together. */
+    gameCatalogTheEventOverviewStandingsAndRoundCards: string;
+    /** Timeline of games matching the current source and search filters */
+    gameCatalogTimelineOfGamesMatchingTheCurrentSource: string;
+    /** Timeline of this player’s recorded games */
+    gameCatalogTimelineOfThisPlayersRecordedGames: string;
+    /** Time unit */
+    gameCatalogTimeUnit: string;
+    /** total unique games */
+    gameCatalogTotalUniqueGames: string;
+    /** Two column notation */
+    gameCatalogTwoColumnNotation: string;
+    /** Variation arrows */
+    gameCatalogVariationArrows: string;
+    /** Venues */
+    gameCatalogVenues: string;
+    /** Resets weekly · Pacific time */
+    gameCatalogWeeklyReset: string;
+    /** when recorded */
+    gameCatalogWhenRecorded: string;
+    /** win */
+    gameCatalogWin: string;
+    /** Year */
+    gameCatalogYear: string;
+    /** Draw by fivefold repetition */
+    gameDrawByFivefoldRepetition: string;
+    /** Draw by mutual perpetual chase */
+    gameDrawByMutualPerpetualChase: string;
+    /** Draw by mutual perpetual check */
+    gameDrawByMutualPerpetualCheck: string;
+    /** Draw after 120 counted plies without a capture */
+    gameDrawByNaturalMoveLimit: string;
+    /** Draw at 400 plies */
+    gameDrawByTotalMoveLimit: string;
+    /** No permitted continuation after forced variation */
+    gameNoContinuationAfterForcedVariation: string;
+    /** Paste PGN chess game */
+    gamePastePGNChessGame: string;
+    /** Titled players bypass this restriction. */
+    gatheringTitledPlayersBypassThisRestriction: string;
+    /** Algebraic notation */
+    helpAlgebraicNotation: string;
+    /** Push to Talk */
+    helpPushToTalk: string;
+    /** Content */
+    layoutContent: string;
+    /** li象棋 */
+    layoutLi: string;
+    /** Lixiangqi Updates Feed */
+    layoutLixiangqiUpdatesFeed: string;
+    /** Moderation */
+    layoutModeration: string;
+    /** Navigation */
+    layoutNavigation: string;
+    /** Robot Xiangqi */
+    layoutRobotXiangqi: string;
+    /** Adjacent ranks, higher-ranked player wins: +5 / −5. */
+    learnAdjacentRanksHigherRankedPlayerWins5: string;
+    /** Adjacent ranks, lower-ranked player wins: +15 / −15. */
+    learnAdjacentRanksLowerRankedPlayerWins15: string;
+    /** Crossing a threshold changes the title. */
+    learnCrossingAThresholdChangesTheTitle: string;
+    /** Draw: no rating change. */
+    learnDrawNoRatingChange: string;
+    /** Learn Xiangqi by playing */
+    learnFundamentalsGraphTitle: string;
+    /** Fundamentals of Xiangqi - learn by playing */
+    learnFundamentalsPageTitle: string;
+    /** How do Xiangqi ranks compare with Western Elo? */
+    learnHowDoXiangqiRanksCompareWithWestern: string;
+    /** How ratings change */
+    learnHowRatingsChange: string;
+    /** How Xiangqi rank titles relate to rating points, practical skill, and Western Elo. */
+    learnHowXiangqiRankTitlesRelateToRating: string;
+    /** Infographic offering an unofficial comparison between Tiantian Xiangqi ranks and practical playing levels */
+    learnInfographicOfferingAnUnofficialComparisonBetweenTiantian: string;
+    /** Learn the board, pieces, rules, notation, tactics, and classical checkmating patterns of Xiangqi. */
+    learnLearnTheBoardPiecesRulesNotationTactics: string;
+    /** Lixiangqi uses a simple zero-sum calculation for ranked games: */
+    learnLixiangqiUsesASimpleZeroSumCalculation: string;
+    /** Major Chinese-language Xiangqi apps, including Tiantian Xiangqi (天天象棋) and JJ Xiangqi, use broadly similar named ranks instead of presenting strength only as a Western-style rating. These apps account for a large share of online Xiangqi, although no audited cross-platform data supports a precise percentage and the details vary by app. */
+    learnMajorChineseLanguageXiangqiAppsIncludingTiantian: string;
+    /** Minimum rating for each Lixiangqi rank title */
+    learnMinimumRatingForEachLixiangqiRankTitle: string;
+    /** No direct formal conversion is possible. Elo measures results within a particular player pool; app ranks use their own pools, thresholds, matchmaking, and scoring rules. A number from one system is therefore not mathematically interchangeable with a number from the other. */
+    learnNoDirectFormalConversionIsPossibleElo: string;
+    /** On this page */
+    learnOnThisPage: string;
+    /** original Tiantian post */
+    learnOriginalTiantianPost: string;
+    /** Quick summary */
+    learnQuickSummary: string;
+    /** Rank */
+    learnRank: string;
+    /** One rough approach is to translate a rank into a description such as “solid tournament competitor,” then ask which Western chess rating might fit the same description relative to the neighboring levels. The video %s discusses that idea. It remains a theoretical, subjective, and unverifiable comparison—not a conversion table. */
+    learnRankComparison: I18nFormat;
+    /** The %s and its replies discuss descriptions such as: */
+    learnRankDiscussion: I18nFormat;
+    /** Ranked matchmaking permits players in the same or an adjacent rank. The rating floor is −250. Ratings can rise above 7000, but 专3-3 remains the highest title. */
+    learnRankedMatchmakingPermitsPlayersInTheSame: string;
+    /** 业1-1 to 业9-3 */
+    learnRankingAmateurRange: string;
+    /** Amateur Rank */
+    learnRankingAmateurRank: string;
+    /** An unofficial practical comparison. Select the image to view the full-resolution version. */
+    learnRankingFigureCaption: string;
+    /** Overview */
+    learnRankingOverview: string;
+    /** 专1-1 to 专3-3 */
+    learnRankingProfessionalRange: string;
+    /** Professional Rank */
+    learnRankingProfessionalRank: string;
+    /** Rank ladder */
+    learnRankingRankLadder: string;
+    /** Ratings */
+    learnRankingRatings: string;
+    /** 学1-1 to 学3-3 */
+    learnRankingStudentRange: string;
+    /** Student Rank */
+    learnRankingStudentRank: string;
+    /** Ranking System */
+    learnRankingSystem: string;
+    /** Table */
+    learnRankingTable: string;
+    /** Rank is the title attached to a rating range. */
+    learnRankIsTheTitleAttachedToA: string;
+    /** %1$s — “%2$s” */
+    learnRankMeaning: I18nFormat;
+    /** Can Sweep Casual Opponents */
+    learnRankMeaningCasual: string;
+    /** Elite Master / Grandmaster / National Champion */
+    learnRankMeaningElite: string;
+    /** Entering the Scene */
+    learnRankMeaningEntering: string;
+    /** Provincial Champion / Women’s Grandmaster */
+    learnRankMeaningProvincial: string;
+    /** Solid Tournament Competitor */
+    learnRankMeaningTournament: string;
+    /** Rating */
+    learnRating: string;
+    /** Rating is the number that changes after ranked games. */
+    learnRatingIsTheNumberThatChangesAfter: string;
+    /** Rating points and rank titles */
+    learnRatingPointsAndRankTitles: string;
+    /** Same rank: the winner gains 10 points and the loser loses 10. */
+    learnSameRankTheWinnerGains10Points: string;
+    /** Some respondents considered the comparison broadly accurate; others placed the same ranks noticeably higher or lower. Region, competition strength, time control, and online play all affect the comparison. */
+    learnSomeRespondentsConsideredTheComparisonBroadlyAccurate: string;
+    /** The number that changes after each ranked game. */
+    learnTheNumberThatChangesAfterEachRanked: string;
+    /** The rank ladder */
+    learnTheRankLadder: string;
+    /** There is no formal real-world definition for these app ranks. In a May 2025 post, the official Tiantian Xiangqi account asked players on the Chess Player’s Home (棋友之家) forum whether a circulated rank-to-skill comparison was accurate. That question—and the varied replies—make the status clear: these are community interpretations, not official titles or qualifications. */
+    learnThereIsNoFormalRealWorldDefinition: string;
+    /** The title attached to a rating range. Crossing a threshold changes the title. */
+    learnTheTitleAttachedToARatingRange: string;
+    /** This page explains the difference between rating points and rank titles, how ratings change after ranked games, and how the full rank ladder is organized. */
+    learnThisPageExplainsTheDifferenceBetweenRating: string;
+    /** Tiantian Xiangqi divides its ranks into three broad groups, and Lixiangqi uses the same set of rank titles. */
+    learnTiantianXiangqiDividesItsRanksIntoThree: string;
+    /** Tiantian Xiangqi Rankings Explained */
+    learnTiantianXiangqiRankingsExplained: string;
+    /** View the full-resolution ranking infographic */
+    learnViewTheFullResolutionRankingInfographic: string;
+    /** What do the ranks mean? */
+    learnWhatDoTheRanksMean: string;
+    /** Xiangqi Ranks and Ratings */
+    learnXiangqiRanksAndRatings: string;
+    /** Discord */
+    lobbyDiscord: string;
+    /** Action */
+    modAction: string;
+    /** Actions */
+    modActions: string;
+    /** Actions taken */
+    modActionsTaken: string;
+    /** Activate kid mode if not already the case */
+    modActivateKidModeIfNotAlreadyThe: string;
+    /** Active */
+    modActive: string;
+    /** Add URL */
+    modAddURL: string;
+    /** Aggregate match */
+    modAggregateMatch: string;
+    /** All logs */
+    modAllLogs: string;
+    /** All mods */
+    modAllMods: string;
+    /** And stay on this report */
+    modAndStayOnThisReport: string;
+    /** Automatically open next report */
+    modAutomaticallyOpenNextReport: string;
+    /** ✅ Available, doesn't exist in the user database */
+    modAvailableDoesntExistInTheUserDatabase: string;
+    /** Blank the password */
+    modBlankThePassword: string;
+    /** Blog carousel */
+    modBlogCarousel: string;
+    /** Blurs */
+    modBlurs: string;
+    /** Bot */
+    modBot: string;
+    /** Bot detection using grid click analysis. */
+    modBotDetectionUsingGridClickAnalysis: string;
+    /** Broadcast # */
+    modBroadcast: string;
+    /** Broadcast Chats */
+    modBroadcastChats: string;
+    /** Cancel the inquiry, re-instore the report */
+    modCancelTheInquiryReInstoreTheReport: string;
+    /** Centi-Pawn */
+    modCentiPawn: string;
+    /** Champions of the past */
+    modChampionsOfThePast: string;
+    /** Close alt account */
+    modCloseAltAccount: string;
+    /** Closed */
+    modClosed: string;
+    /** Collect data and ask irwin and Kaladin */
+    modCollectDataAndAskIrwinAndKaladin: string;
+    /** Comms */
+    modComms: string;
+    /** Confirm a user email */
+    modConfirmAUserEmail: string;
+    /** Confirmed */
+    modConfirmed: string;
+    /** copy current URL to note */
+    modCopyCurrentURLToNote: string;
+    /** ✅ Correctly formed username */
+    modCorrectlyFormedUsername: string;
+    /** Costello the Inquiry Octopus */
+    modCostelloTheInquiryOctopus: string;
+    /** Created */
+    modCreated: string;
+    /** Date */
+    modDate: string;
+    /** Delete all PMs and public chat messages */
+    modDeleteAllPMsAndPublicChatMessages: string;
+    /** Details */
+    modDetails: string;
+    /** Disables this account. */
+    modDisablesThisAccount: string;
+    /** Disables two-factor authentication for this account. */
+    modDisablesTwoFactorAuthenticationForThisAccount: string;
+    /** Dismiss this report as processed. (Hotkey: d) */
+    modDismissThisReportAsProcessedHotkeyD: string;
+    /** ✅ Doesn't seem too lame of a name */
+    modDoesntSeemTooLameOfAName: string;
+    /** Email address */
+    modEmailAddress: string;
+    /** Email confirm */
+    modEmailConfirm: string;
+    /** Email confirmation */
+    modEmailConfirmation: string;
+    /** Enable/disable communication features for this user. */
+    modEnableDisableCommunicationFeaturesForThisUser: string;
+    /** Enable/disable the report feature for this user. */
+    modEnableDisableTheReportFeatureForThis: string;
+    /** Enable/disable this user from joining all arenas. */
+    modEnableDisableThisUserFromJoiningAll: string;
+    /** Enable/disable this user from joining prized tournaments. */
+    modEnableDisableThisUserFromJoiningPrized: string;
+    /** Events */
+    modEvents: string;
+    /** filter by id */
+    modFilterById: string;
+    /** filter by mod */
+    modFilterByMod: string;
+    /** Fingerprint */
+    modFingerprint: string;
+    /** First line is the permissions needed to use the preset (If a list, separated by commas is given, any user having at least one of these permissions will be able to send it), second is the preset name, next lines are the content. Separate presets with a line of 3 or more dashes: ---. */
+    modFirstLineIsThePermissionsNeededTo: string;
+    /** Forum # */
+    modForum: string;
+    /** Game # */
+    modGame: string;
+    /** Game */
+    modGame2: string;
+    /** Games view */
+    modGamesView: string;
+    /** Give free Patron wings for a month */
+    modGiveFreePatronWingsForAMonth: string;
+    /** Hall of fame */
+    modHallOfFame: string;
+    /** Hotkey: i */
+    modHotkeyI: string;
+    /** If you provide an email, it will confirm the corresponding account, if any. */
+    modIfYouProvideAnEmailItWill: string;
+    /** Include/exclude this user from the rankings. */
+    modIncludeExcludeThisUserFromTheRankings: string;
+    /** ❌ Incorrectly formed username */
+    modIncorrectlyFormedUsername: string;
+    /** In green, permissions enabled manually or by a package. */
+    modInGreenPermissionsEnabledManuallyOrBy: string;
+    /** IP address */
+    modIPAddress: string;
+    /** IP limit tiers */
+    modIPLimitTiers: string;
+    /** Irwin dashboard */
+    modIrwinDashboard: string;
+    /** is following this user */
+    modIsFollowingThisUser: string;
+    /** Isolate user by preventing all PMs, follows and challenges */
+    modIsolateUserByPreventingAllPMsFollows: string;
+    /** Kaladin dashboard */
+    modKaladinDashboard: string;
+    /** keyboard moves */
+    modKeyboardMoves: string;
+    /** Last seen at */
+    modLastSeenAt: string;
+    /** Mark as booster or sandbagger */
+    modMarkAsBoosterOrSandbagger: string;
+    /** Mark as cheat */
+    modMarkAsCheat: string;
+    /** Marks */
+    modMarks: string;
+    /** Marks the user as a booster or sandbagger. */
+    modMarksTheUserAsABoosterOr: string;
+    /** Mod */
+    modMod: string;
+    /** Moderator hall of fame */
+    modModeratorHallOfFame: string;
+    /** Mod logs */
+    modModLogs: string;
+    /** Mod notes */
+    modModNotes: string;
+    /** Mods */
+    modMods: string;
+    /** Move Times */
+    modMoveTimes: string;
+    /** Msg presets */
+    modMsgPresets: string;
+    /** Nb games */
+    modNbGames: string;
+    /** Notable preferences */
+    modNotablePreferences: string;
+    /** ❌ Not available: already exists in the user database */
+    modNotAvailableAlreadyExistsInTheUser: string;
+    /** Opponents */
+    modOpponents: string;
+    /** Pages */
+    modPages: string;
+    /** Permissions */
+    modPermissions: string;
+    /** Preemptively close unauthorized alt. */
+    modPreemptivelyCloseUnauthorizedAlt: string;
+    /** Public Chats */
+    modPublicChats: string;
+    /** Quit */
+    modQuit: string;
+    /** Ragesits / playbans */
+    modRagesitsPlaybans: string;
+    /** Re-activates this account. */
+    modReActivatesThisAccount: string;
+    /** Recent inbox messages */
+    modRecentInboxMessages: string;
+    /** Recent private chats */
+    modRecentPrivateChats: string;
+    /** Recent public chats */
+    modRecentPublicChats: string;
+    /** Report points */
+    modReportPoints: string;
+    /** Reports */
+    modReports: string;
+    /** Score */
+    modScore: string;
+    /** Search by IP, email, or username (exact match only) */
+    modSearchByIPEmailOrUsernameExact: string;
+    /** Search users */
+    modSearchUsers: string;
+    /** Settings */
+    modSettings: string;
+    /** Start an inquiry */
+    modStartAnInquiry: string;
+    /** Study # */
+    modStudy: string;
+    /** Swiss Chats */
+    modSwissChats: string;
+    /** The frequency of which the user leaves the game page. */
+    modTheFrequencyOfWhichTheUserLeaves: string;
+    /** Then open profile */
+    modThenOpenProfile: string;
+    /** This user is clearly cheating. */
+    modThisUserIsClearlyCheating: string;
+    /** Total score */
+    modTotalScore: string;
+    /** Tournament Chats */
+    modTournamentChats: string;
+    /** Tournaments */
+    modTournaments: string;
+    /** User */
+    modUser: string;
+    /** User agents */
+    modUserAgents: string;
+    /** User blog # */
+    modUserBlog: string;
+    /** View */
+    modView: string;
+    /** View communications */
+    modViewCommunications: string;
+    /** View email history */
+    modViewEmailHistory: string;
+    /** View games */
+    modViewGames: string;
+    /** View private messages. This will be logged in #commlog */
+    modViewPrivateMessagesThisWillBeLogged: string;
+    /** voice moves */
+    modVoiceMoves: string;
+    /** Write a mod note */
+    modWriteAModNote: string;
+    /** to access your %s account */
+    oauthAccessAccount: I18nFormat;
+    /** Allow */
+    oauthAllow: string;
+    /** Allow %s */
+    oauthAllowApp: I18nFormat;
+    /** Authorization */
+    oauthAuthorization: string;
+    /** Authorize */
+    oauthAuthorize: string;
+    /** The website %s will get access to your Lixiangqi account. Continue? */
+    oauthClientAccessConfirmation: I18nFormat;
+    /** Does not use a secure connection */
+    oauthDoesNotUseASecureConnection: string;
+    /** Log in as %s */
+    oauthLogInAs: I18nFormat;
+    /** Not using %1$s? %2$s */
+    oauthNotUsingClient: I18nFormat;
+    /** Not %1$s? %2$s */
+    oauthNotYourAccount: I18nFormat;
+    /** Only public data */
+    oauthOnlyPublicData: string;
+    /** All set! You can now close this page and return to the app. */
+    oauthReturnToApp: string;
+    /** Sign in with %s */
+    oauthSignInWithClient: I18nFormat;
+    /** Not owned or operated by lixiangqi */
+    oauthThirdPartyNotice: string;
+    /** New wing unlocked! %s */
+    patronNewWingUnlocked: I18nFormat;
+    /** All Lixiangqi features are free for everyone, forever. We do it for Xiangqi! */
+    planAllLixiangqiFeaturesAreFreeForEveryone: string;
+    /** Gifts */
+    planGifts: string;
+    /** Lixiangqi features */
+    planLixiangqiFeatures: string;
+    /** Aegis Authenticator */
+    prefAegisAuthenticator: string;
+    /** close your account */
+    prefCloseYourAccount: string;
+    /** Delete your account */
+    prefDeleteYourAccount: string;
+    /** Mastodon, Facebook, GitHub, Chess.com, ... */
+    prefMastodonFacebookGitHubChessCom: string;
+    /** My personal data */
+    prefMyPersonalData: string;
+    /** Network */
+    prefNetwork: string;
+    /** Note about GDPR erasure and TOS violations */
+    prefNoteAboutGDPRErasureAndTOSViolations: string;
+    /** Once you delete your account, it’s removed from Lichess and our administrators won’t be able to bring it back for you. */
+    prefOnceYouDeleteYourAccountItsRemoved: string;
+    /** One of the rights GDPR grants to European citizens is the right to erasure of their personal information, also known as the "right to be forgotten". */
+    prefOneOfTheRightsGDPRGrantsTo: string;
+    /** Privacy Policy */
+    prefPrivacyPolicy: string;
+    /** Stratum */
+    prefStratum: string;
+    /** Terms of Service */
+    prefTermsOfService: string;
+    /** That is because the GDPR allows for exceptions in certain cases, and one of those is where an organisation's overriding legitimate interests would be compromised by erasing the data. In short, by deleting your data, it would make it harder for us to keep Lichess safe and secure from people who have broken our rules. */
+    prefThatIsBecauseTheGDPRAllowsFor: string;
+    /** We're sorry to see you go. */
+    prefWereSorryToSeeYouGo: string;
+    /** When you delete your account, your personal data will be hidden from the public, and only accessible by admins. */
+    prefWhenYouDeleteYourAccountYourPersonal: string;
+    /** Your account is managed. Ask your teacher to graduate it. */
+    prefYourAccountIsManagedAskYourTeacher: string;
+    /** You are about to lose on time against %s */
+    pushAboutToLoseOnTime: I18nFormat;
+    /** %s accepts your challenge! */
+    pushAcceptedChallenge: I18nFormat;
+    /** A player */
+    pushChallengeAnonymous: string;
+    /** %s days */
+    pushChallengeDays: I18nFormat;
+    /** %1$s (%2$s) challenges you! */
+    pushChallengedYou: I18nFormat;
+    /** Draw offer */
+    pushDrawOffer: string;
+    /** It's a draw. */
+    pushGameDrawn: string;
+    /** You lost. */
+    pushGameLost: string;
+    /** Your game with %s is over. */
+    pushGameOver: I18nFormat;
+    /** You won! */
+    pushGameWon: string;
+    /** %1$s invited you to %2$s */
+    pushInvitedToStudy: I18nFormat;
+    /** %s offers a draw */
+    pushOpponentOffersDraw: I18nFormat;
+    /** %1$s played %2$s */
+    pushOpponentPlayed: I18nFormat;
+    /** %s proposes a takeback */
+    pushOpponentProposesTakeback: I18nFormat;
+    /** %s started streaming */
+    pushStartedStreaming: I18nFormat;
+    /** Takeback offer */
+    pushTakebackOffer: string;
+    /** Time is almost up! */
+    pushTimeAlmostUp: string;
+    /** The tournament is about to start! */
+    pushTournamentSoon: string;
+    /** It's your turn! */
+    pushYourTurn: string;
+    /** lixiangqi Xiangqi puzzle */
+    puzzleLixiangqiXiangqiPuzzle: string;
+    /** Check back at the end of the year! */
+    recapCheckBackAtTheEndOfThe: string;
+    /** Recap not available yet */
+    recapRecapNotAvailableYet: string;
+    /** Back to broadcast */
+    relayBackToBroadcast: string;
+    /** Broadcaster App */
+    relayBroadcasterApp: string;
+    /** broadcast page */
+    relayBroadcastPage: string;
+    /** Clone as broadcast admin */
+    relayCloneAsBroadcastAdmin: string;
+    /** Clone this broadcast, its rounds, and their studies */
+    relayCloneThisBroadcastItsRoundsAndTheir: string;
+    /** Compute and show match points (MP) and game points (GP) for teams. */
+    relayComputeAndShowMatchPointsMPAnd: string;
+    /** Embed a live stream in the broadcast. Examples: */
+    relayEmbedALiveStreamInTheBroadcast: string;
+    /** External regulations URL */
+    relayExternalRegulationsURL: string;
+    /** External website URL */
+    relayExternalWebsiteURL: string;
+    /** External website URL, e.g. chess-results.com, info64.org */
+    relayExternalWebsiteURLEGChessResults: string;
+    /** Include this round when calculating players' rating changes */
+    relayIncludeThisRoundWhenCalculatingPlayersRating: string;
+    /** Insufficient permissions */
+    relayInsufficientPermissions: string;
+    /** Lixiangqi Broadcaster App */
+    relayLixiangqiBroadcasterApp: string;
+    /** Lixiangqi can usually detect the round status, but you can also set it manually if needed. */
+    relayLixiangqiCanUsuallyDetectTheRoundStatus: string;
+    /** Markdown */
+    relayMarkdown: string;
+    /** Name of the overall group. Example: Dutch Championships 2025 */
+    relayNameOfTheOverallGroupExampleDutch: string;
+    /** Non-Official Broadcasts */
+    relayNonOfficialBroadcasts: string;
+    /** Ongoing broadcasts with errors */
+    relayOngoingBroadcastsWithErrors: string;
+    /** Optional, how long to delay moves coming from the source. */
+    relayOptionalHowLongToDelayMovesComing: string;
+    /** Optional, how long to wait between requests. Min 2s, max 60s. Defaults to automatic based on the number of viewers. */
+    relayOptionalHowLongToWaitBetweenRequests: string;
+    /** Optional, only keep games from the source that match a round number. */
+    relayOptionalOnlyKeepGamesFromTheSource: string;
+    /** Optional. Override the WXF rating category for this round */
+    relayOptionalOverrideTheWXFRatingCategoryFor: string;
+    /** Optional. Select games based on their position in the source. */
+    relayOptionalSelectGamesBasedOnTheirPosition: string;
+    /** Optional. Show a label on the image link to your live stream. */
+    relayOptionalShowALabelOnTheImage: string;
+    /** Private Broadcasts */
+    relayPrivateBroadcasts: string;
+    /** It uses the PGN %s tag. These would match round 3: */
+    relayRoundTagExample: I18nFormat;
+    /** If you set a round number, then games without a %s tag are dropped. */
+    relayRoundTagRequired: I18nFormat;
+    /** Show a team table. Requires RedTeam and BlackTeam PGN tags. */
+    relayShowATeamTableRequiresRedTeamAnd: string;
+    /** The event logo or promo picture is preferred. Please ensure that you have the rights to use the image. */
+    relayTheEventLogoOrPromoPictureIs: string;
+    /** The games will be combined in the order of the URLs. */
+    relayTheGamesWillBeCombinedInThe: string;
+    /** The image must be twice as wide as it is tall. Recommended resolution: 1000x500. */
+    relayTheImageMustBeTwiceAsWide: string;
+    /** The start date is unknown, and the round will start automatically when the previous round completes. */
+    relayTheStartDateIsUnknownAndThe: string;
+    /** Upload a beautiful image to represent your tournament. */
+    relayUploadABeautifulImageToRepresentYour: string;
+    /** Up to 4 players, separated by commas */
+    relayUpTo4PlayersSeparatedByCommas: string;
+    /** Used to set round dates using their local time */
+    relayUsedToSetRoundDatesUsingTheir: string;
+    /** Warning: a source uses an insecure http:// protocol: */
+    relayWarningASourceUsesAnInsecureHttp: string;
+    /** Which WXF ratings to use */
+    relayWhichWXFRatingsToUse: string;
+    /** You are not allowed to edit this broadcast. */
+    relayYouAreNotAllowedToEditThis: string;
+    /** Blurred evidence preview */
+    reportBlurredEvidencePreview: string;
+    /** Complete this form instead */
+    reportCompleteThisFormInstead: string;
+    /** Open attachment */
+    reportOpenAttachment: string;
+    /** Report */
+    reportReport: string;
+    /** Reported item */
+    reportReportedItem: string;
+    /** Return to Lichess homepage */
+    reportReturnToLichessHomepage: string;
+    /** Thanks for the report */
+    reportThanksForTheReport: string;
+    /** The moderators will review it very soon, and take appropriate action. */
+    reportTheModeratorsWillReviewItVerySoon: string;
+    /** change your password */
+    securityChangeYourPassword: string;
+    /** check your recovery email address */
+    securityCheckYourRecoveryEmailAddress: string;
+    /** Personal access tokens */
+    securityPersonalAccessTokens: string;
+    /** Revoke */
+    securityRevoke: string;
+    /** Third party application using only public data. */
+    securityThirdPartyApplicationUsingOnlyPublicData: string;
+    /** 403 - Access denied! */
+    siteMessageAccessDenied: string;
+    /** Cannot create a team */
+    siteMessageCannotCreateTeam: string;
+    /** Cannot join the team */
+    siteMessageCannotJoinTeam: string;
+    /** Disabled while streaming */
+    siteMessageDisabledWhileStreaming: string;
+    /** No booster area */
+    siteMessageNoBooster: string;
+    /** No bot area */
+    siteMessageNoBot: string;
+    /** No engine area */
+    siteMessageNoEngine: string;
+    /** Before using Xiangqi insights,%s has to play at least one ranked Xiangqi game. */
+    siteMessageNoRankedGamesDescription: I18nFormat;
+    /** %s has not played ranked Xiangqi yet! */
+    siteMessageNoRankedGamesTitle: I18nFormat;
+    /** Not yet available */
+    siteMessageNotYetAvailable: string;
+    /** This tournament is private */
+    siteMessagePrivateTournament: string;
+    /** Restricted area */
+    siteMessageRestricted: string;
+    /** Something went wrong */
+    siteMessageServerError: string;
+    /** Sorry, boosters and sandbaggers are not allowed here. */
+    siteMessageSorryBoostersAndSandbaggersAreNotAllowed: string;
+    /** Sorry, bot accounts are not allowed here. */
+    siteMessageSorryBotAccountsAreNotAllowedHere: string;
+    /** Sorry, engine assisted players are not allowed here. */
+    siteMessageSorryEngineAssistedPlayersAreNotAllowed: string;
+    /** Sorry, the access to this resource is restricted. */
+    siteMessageSorryTheAccessToThisResourceIs: string;
+    /** Sorry, this feature is temporarily disabled while we figure out a way to bring it back. */
+    siteMessageSorryThisFeatureIsTemporarilyDisabledWhile: string;
+    /** Sorry, this tournament is private, or maybe it doesn't exist. */
+    siteMessageSorryThisTournamentIsPrivateOrMaybe: string;
+    /** This moderation feature is disabled while streaming, to avoid leaking sensible information. */
+    siteMessageStreamingPrivacy: string;
+    /** Temporarily disabled */
+    siteMessageTemporarilyDisabled: string;
+    /** Too many requests */
+    siteMessageTooManyRequests: string;
+    /** You have already created a team this week. */
+    siteMessageYouHaveAlreadyCreatedATeamThis: string;
+    /** You have already joined too many teams. */
+    siteMessageYouHaveAlreadyJoinedTooManyTeams: string;
+    /** Your device or network has sent too many requests in a short amount of time. Please try again later. */
+    siteMessageYourDeviceOrNetworkHasSentToo: string;
+    /** You tried to visit a page you're not authorized to access. */
+    siteMessageYouTriedToVisitAPageYoure: string;
+    /** Add the following HTML to your site: */
+    sitePagesAddTheFollowingHTMLToYourSite: string;
+    /** Assets */
+    sitePagesAssets: string;
+    /** a study */
+    sitePagesAStudy: string;
+    /** Changelog */
+    sitePagesChangelog: string;
+    /** Current versions */
+    sitePagesCurrentVersions: string;
+    /** Embed a broadcast in your site */
+    sitePagesEmbedABroadcastInYourSite: string;
+    /** Embed an analysis board */
+    sitePagesEmbedAnAnalysisBoard: string;
+    /** Embed a Xiangqi analysis in your site */
+    sitePagesEmbedAXiangqiAnalysisInYourSite: string;
+    /** Embed a Xiangqi game in your site */
+    sitePagesEmbedAXiangqiGameInYourSite: string;
+    /** Embed Lixiangqi TV in your site */
+    sitePagesEmbedLixiangqiTVInYourSite: string;
+    /** Embed the daily puzzle in your site */
+    sitePagesEmbedTheDailyPuzzleInYourSite: string;
+    /** fishnet API key request */
+    sitePagesFishnetAPIKeyRequest: string;
+    /** Internal server error */
+    sitePagesInternalServerError: string;
+    /** Is Lixiangqi lagging? */
+    sitePagesIsLixiangqiLagging: string;
+    /** Lixiangqi updates */
+    sitePagesLixiangqiUpdates: string;
+    /** On a broadcast page, select the embed iframe code, then optionally add query parameters to customize the appearance. */
+    sitePagesOnABroadcastPageSelectTheEmbed: string;
+    /** Parameters: */
+    sitePagesParameters: string;
+    /** If the problem persists, please %s. */
+    sitePagesReportIfProblemPersists: I18nFormat;
+    /** report the bug */
+    sitePagesReportTheBug: string;
+    /** Server */
+    sitePagesServer: string;
+    /** Something went wrong on this page */
+    sitePagesSomethingWentWrongOnThisPage: string;
+    /** The text is automatically translated to your visitor's language. */
+    sitePagesTheTextIsAutomaticallyTranslatedToYour: string;
+    /** Xiangqi analysis board */
+    sitePagesXiangqiAnalysisBoard: string;
+    /** After 120 counted individual moves without a capture (60 moves by each side), the game is automatically drawn. Each side’s first ten non-capturing checks may count toward this limit; checks beyond that allowance do not advance the counter. A capture resets this count and the forcing-sequence counts. If the last move checkmates or stalemates, the game is not drawn by this limit. */
+    specialRulesAfter120CountedIndividualMovesWithout: string;
+    /** After one earlier check, the checked side captures; that defender capture resets the counters before checking resumes. */
+    specialRulesAfterOneEarlierCheckTheChecked: string;
+    /** After six checks, Red makes a quiet move, then six fresh checks are allowed; the seventh check of the new sequence is rejected. */
+    specialRulesAfterSixChecksRedMakesA: string;
+    /** After twelve old alternating forcing moves, a quiet move resets the sequence. Twelve fresh moves then begin with a chase; the thirteenth new forcing move is rejected. */
+    specialRulesAfterTwelveOldAlternatingForcingMoves: string;
+    /** Alternating Checks and Chases */
+    specialRulesAlternatingChecksAndChases: string;
+    /** Alternating sequence restart */
+    specialRulesAlternatingSequenceRestart: string;
+    /** A position is automatically drawn when the same side is to move and the same quiet position occurs five times. For this rule, the repeated sequence must contain no check, no chase, and no move responding to a check or chase. Checking and chasing are handled by their own limits instead. */
+    specialRulesAPositionIsAutomaticallyDrawnWhen: string;
+    /** A quiet move breaks the consecutive checking sequence, so checking may begin again. The capture examples show that a capture resets the counters. A seventh check that checkmates is accepted because checkmate takes priority over the variation restriction; this is the behavior implemented here, without claiming parity with any unpublished platform rule. */
+    specialRulesAQuietMoveBreaksTheConsecutive: string;
+    /** A quiet move breaks the first chase sequence. The same target is then chased six fresh times, and the seventh chase is rejected. */
+    specialRulesAQuietMoveBreaksTheFirst: string;
+    /** A side may continue checking only up to the limit for the checking pieces involved. The count is per checking side: six checks with one checking piece, twelve checks when two checking pieces are used, and eighteen checks when three or more checking pieces are used. The next prohibited check must be changed; it is not accepted as a legal continuation. */
+    specialRulesASideMayContinueCheckingOnly: string;
+    /** A side may repeatedly threaten to capture the same opposing piece for up to six turns. This limit applies even when more than one of that side’s pieces is making the chase. The seventh continuing chase must be changed. A capture resets the forcing sequence. */
+    specialRulesASideMayRepeatedlyThreatenTo: string;
+    /** Both red horses participate. The first horse accounts for ten checks and the second for two; the attempted H5+3 is the latter horse's third check, proving the aggregate twelve-check boundary rather than a single-piece seventh-check limit. */
+    specialRulesBothRedHorsesParticipateTheFirst: string;
+    /** Both sides chase the same physical opposing piece without checks or captures. The fifth chase by each side remains ongoing; the sixth each completes the mutual-chase draw. */
+    specialRulesBothSidesChaseTheSamePhysical: string;
+    /** Chase sequence restart */
+    specialRulesChaseSequenceRestart: string;
+    /** Checking capture restart */
+    specialRulesCheckingCaptureRestart: string;
+    /** Checkmate at the boundary */
+    specialRulesCheckmateAtTheBoundary: string;
+    /** Check sequence restart */
+    specialRulesCheckSequenceRestart: string;
+    /** Check sequence restart and terminal priority */
+    specialRulesCheckSequenceRestartAndTerminalPriority: string;
+    /** Defender capture restart */
+    specialRulesDefenderCaptureRestart: string;
+    /** Each side gives six legal checks without captures. The fifth check by each side remains ongoing; the sixth each completes the mutual-check draw, below either side’s individual twelve-check limit. */
+    specialRulesEachSideGivesSixLegalChecks: string;
+    /** %s example. Use the previous and next buttons to play the moves. */
+    specialRulesExampleAccessibilityLabel: I18nFormat;
+    /** Example moves */
+    specialRulesExampleMoves: string;
+    /** Explore the Chinese chess rules for repeated checks, chasing, repeated positions and move limits, with playable examples. */
+    specialRulesExploreTheChineseChessRulesFor: string;
+    /** Five occurrences of the same quiet position produce an automatic draw; checks, chases, and responses are excluded from this sequence. */
+    specialRulesFiveOccurrencesOfTheSameQuiet: string;
+    /** Follow Red’s chariot: six checks are accepted, then its seventh continuing check is rejected. */
+    specialRulesFollowRedsChariotSixChecksAre: string;
+    /** If one side alternates checking and chasing, the sequence may continue for up to twelve turns when one piece is involved, or eighteen turns when multiple pieces are involved. The next continuing move in the prohibited sequence must be changed. */
+    specialRulesIfOneSideAlternatesCheckingAnd: string;
+    /** Last attacker captured */
+    specialRulesLastAttackerCaptured: string;
+    /** Loading example… */
+    specialRulesLoadingExample: string;
+    /** Multiple-piece alternating sequence */
+    specialRulesMultiplePieceAlternatingSequence: string;
+    /** Mutual chase boundary */
+    specialRulesMutualChaseBoundary: string;
+    /** Mutual check boundary */
+    specialRulesMutualCheckBoundary: string;
+    /** Natural move limit */
+    specialRulesNaturalMoveLimit: string;
+    /** No captures */
+    specialRulesNoCaptures: string;
+    /** One checking piece may give up to six consecutive checks. Its seventh continuing check is prohibited. The example below shows this case: the six checks are accepted, and the seventh attempted check is displayed but rejected by the same rules engine used in live games. */
+    specialRulesOneCheckingPieceMayGiveUp: string;
+    /** One physical piece alternates checking and chasing; the twelfth forcing move is accepted and the next continuation is rejected. */
+    specialRulesOnePhysicalPieceAlternatesCheckingAnd: string;
+    /** Online platforms commonly use a fourth practical category: platform rules that simplify or adapt an official ruleset for online play. Lixiangqi’s default playable games use the Tiantian Xiangqi (天天象棋) ruleset. Under those rules, a single checking piece may give six consecutive checks, two checking pieces may give twelve, and three or more checking pieces may give eighteen. Other limits cover repeated quiet positions, repeated chasing, no-capture sequences, and total game length. A custom game set to Unrestricted does not apply these limits. Select a section on the left to see the exact rule and the live rules-engine example. */
+    specialRulesOnlinePlatformsCommonlyUseAFourth: string;
+    /** Other automatic draws */
+    specialRulesOtherAutomaticDraws: string;
+    /** Overview */
+    specialRulesOverview: string;
+    /** Quiet-position repetition */
+    specialRulesQuietPositionRepetition: string;
+    /** Red’s cannon is the sole physical checker; the alternating horse only changes the screen. The ordinary seventh check is prohibited, but moving the other horse creates a distinct checkmate and is accepted. This records the current policy behavior; parity with Tencent’s private implementation is unverified. */
+    specialRulesRedsCannonIsTheSolePhysical: string;
+    /** Red’s chariot, horse, and cannon all give check. Watch for discovered cannon checks when another piece moves. Eighteen checks are accepted; the nineteenth is rejected. */
+    specialRulesRedsChariotHorseAndCannonAll: string;
+    /** Red starts in check and captures Black’s last attacking soldier. The resulting no-attacking-material draw is visible after one move. */
+    specialRulesRedStartsInCheckAndCaptures: string;
+    /** Repeated chase */
+    specialRulesRepeatedChase: string;
+    /** Repeated chasing */
+    specialRulesRepeatedChasing: string;
+    /** Repeated checks */
+    specialRulesRepeatedChecks: string;
+    /** Repeated Checks with a Single Piece */
+    specialRulesRepeatedChecksWithASinglePiece: string;
+    /** Repeated Checks with Three or More Pieces */
+    specialRulesRepeatedChecksWithThreeOrMore: string;
+    /** Repeated Checks with Two Pieces */
+    specialRulesRepeatedChecksWithTwoPieces: string;
+    /** Repeated positions */
+    specialRulesRepeatedPositions: string;
+    /** Restarting a chase */
+    specialRulesRestartingAChase: string;
+    /** Single-piece alternating sequence */
+    specialRulesSinglePieceAlternatingSequence: string;
+    /** Single-piece repeated check */
+    specialRulesSinglePieceRepeatedCheck: string;
+    /** Special Rules */
+    specialRulesSpecialRules: string;
+    /** Special rules prevent a game from continuing indefinitely through repeated checks, repeated chasing, or repeated positions. They also provide move limits for games in which neither side makes progress. Depending on the rule being reached, the result may be a draw or the continuing move may be prohibited; the exact result is shown by the same rules system used in live games. */
+    specialRulesSpecialRulesPreventAGameFrom: string;
+    /** Special Rules sections */
+    specialRulesSpecialRulesSections: string;
+    /** The checking capture itself resets both forcing counters and the no-capture counter to zero; six later non-capturing checks are accepted before the next one is rejected. */
+    specialRulesTheCheckingCaptureItselfResetsBoth: string;
+    /** The full history includes captures at the marked reset points. Captures reset the natural counter, but they do not reset the total played-ply counter; ply 400 is drawn by the move limit. */
+    specialRulesTheFullHistoryIncludesCapturesAt: string;
+    /** The full prior history is shown from counter zero. One hundred twenty counted quiet plies reach the draw; the coprime routes avoid an earlier fivefold repetition. */
+    specialRulesTheFullPriorHistoryIsShown: string;
+    /** The game is also drawn when neither side has an attacking piece (chariot, horse, cannon, or soldier), after 400 individual moves (200 moves by each side), when both sides have each maintained six checks, or when both sides have each chased the same opposing piece for six turns. Checkmate and stalemate take priority over the move-limit draws; in Xiangqi, stalemate is a win. */
+    specialRulesTheGameIsAlsoDrawnWhen: string;
+    /** The same target is chased six times; the seventh continuing chase is rejected. */
+    specialRulesTheSameTargetIsChasedSix: string;
+    /** Three-piece repeated check */
+    specialRulesThreePieceRepeatedCheck: string;
+    /** Total move limit */
+    specialRulesTotalMoveLimit: string;
+    /** Two physical pieces alternate checking and chasing; the eighteen-move boundary is visible. */
+    specialRulesTwoPhysicalPiecesAlternateCheckingAnd: string;
+    /** Two-piece repeated check */
+    specialRulesTwoPieceRepeatedCheck: string;
+    /** When three or more different checking pieces are involved, the allowance is eighteen checks by that side. The nineteenth continuing check is prohibited. */
+    specialRulesWhenThreeOrMoreDifferentChecking: string;
+    /** When two distinct physical checking pieces participate in the sequence, the allowance is twelve checks by that side. The thirteenth continuing check is prohibited. */
+    specialRulesWhenTwoDistinctPhysicalCheckingPieces: string;
+    /** Xiangqi is played under several related rulesets. The Chinese National Rules (中国象棋竞赛规则) are the detailed domestic competition rules, currently published in a 2020 edition. The Asian Xiangqi Federation rules (亚洲象棋联合会规则, often called “Asian rules”) were developed for international competition. The World Xiangqi Federation’s World Xiangqi Rules (世界象棋规则) are a later world ruleset based on the fourth revision of the Asian rules, with its own revisions; “Asian rules” and “WXF rules” are therefore related, but not simply two names for one identical document. */
+    specialRulesXiangqiIsPlayedUnderSeveralRelated: string;
+    /** Xiangqi Repetition and Draw Rules */
+    specialRulesXiangqiRepetitionAndDrawRules: string;
+    /** Active approval request */
+    streamerActiveApprovalRequest: string;
+    /** Streamer application approved */
+    streamerApplicationApprovedNotice: string;
+    /** Streamer application declined */
+    streamerApplicationDeclinedNotice: string;
+    /** Drag image above or */
+    streamerDragImageAboveOr: string;
+    /** Embed stream chat too */
+    streamerEmbedStreamChatToo: string;
+    /** Higher tier has more chance to hit homepage. Set to zero to unfeature. */
+    streamerHigherTierHasMoreChanceToHit: string;
+    /** Ignore further approval requests */
+    streamerIgnoreFurtherApprovalRequests: string;
+    /** Moderation history */
+    streamerModerationHistory: string;
+    /** Moderator notes */
+    streamerModeratorNotes: string;
+    /** Your streamer page is now visible to others */
+    streamerPageVisibleNotice: string;
+    /** Publish on the streamers list */
+    streamerPublishOnTheStreamersList: string;
+    /** See instructions before submitting again */
+    streamerSeeInstructionsBeforeSubmittingAgain: string;
+    /** Streamer community */
+    streamerStreamerCommunity: string;
+    /** You have been selected for frontpage featuring! */
+    streamerYouHaveBeenSelectedForFrontpageFeaturing: string;
+    /** You must provide an image, a streamer name, and connect with Twitch or YouTube. */
+    streamerYouMustProvideAnImageAStreamer: string;
+    /** Sorry! This study is private, you cannot access it. */
+    studySorryThisStudyIsPrivateYouCannot: string;
+    /** Staff picks */
+    studyStaffPicks: string;
+    /** The two studies can be updated separately. */
+    studyTheTwoStudiesCanBeUpdatedSeparately: string;
+    /** This will create a new private study with the same chapters. */
+    studyThisWillCreateANewPrivateStudy: string;
+    /** Unfeature trash study */
+    studyUnfeatureTrashStudy: string;
+    /** View as admin */
+    studyViewAsAdmin: string;
+    /** You will be the owner of that new study. */
+    studyYouWillBeTheOwnerOfThat: string;
+    /** Edit tournament */
+    swissEditTournament: string;
+    /** (wiki) */
+    swissWiki: string;
+    /** Add a new leader */
+    teamAddANewLeader: string;
+    /** Deletes the team and its memberships. Cannot be reverted! */
+    teamDeletesTheTeamAndItsMembershipsCannot: string;
+    /** Give your team a short introduction text! */
+    teamGiveYourTeamAShortIntroductionText: string;
+    /** Join requests */
+    teamJoinRequests: string;
+    /** List of usernames who cannot join the team. One per line. */
+    teamListOfUsernamesWhoCannotJoinThe: string;
+    /** Mod log */
+    teamModLog: string;
+    /** Re-enables the team and restores memberships */
+    teamReEnablesTheTeamAndRestoresMemberships: string;
+    /** Team chat */
+    teamTeamChat: string;
+    /** Team Etiquette */
+    teamTeamEtiquette: string;
+    /** Team forum */
+    teamTeamForum: string;
+    /** To remove a leader, remove all permissions. */
+    teamToRemoveALeaderRemoveAllPermissions: string;
+    /** Who can see the team forum on the team page? */
+    teamWhoCanSeeTheTeamForumOn: string;
+    /** Who can use the team chat? */
+    teamWhoCanUseTheTeamChat: string;
+    /** All set! Your request is pending. */
+    titleAllSetYourRequestIsPending: string;
+    /** Application */
+    titleApplication: string;
+    /** Awarded title */
+    titleAwardedTitle: string;
+    /** Coach */
+    titleCoach: string;
+    /** coach directory */
+    titleCoachDirectory: string;
+    /** Comment */
+    titleComment: string;
+    /** Create a coach profile */
+    titleCreateACoachProfile: string;
+    /** Date */
+    titleDate: string;
+    /** History */
+    titleHistory: string;
+    /** ID card, passport or driver's license. */
+    titleIDCardPassportOrDriversLicense: string;
+    /** ID document */
+    titleIDDocument: string;
+    /** If you have one. */
+    titleIfYouHaveOne: string;
+    /** Invalid Xiangqi player ID: %s */
+    titleInvalidPlayerId: I18nFormat;
+    /** Make a new title request */
+    titleMakeANewTitleRequest: string;
+    /** Makes your real name and Xiangqi player ID public in your profile. Required for coaching. */
+    titleMakesYourRealNameAndXiangqiPlayer: string;
+    /** Moderator feedback: */
+    titleModeratorFeedback: string;
+    /** National federation */
+    titleNationalFederation: string;
+    /** None */
+    titleNoPlayerId: string;
+    /** Optional additional information for the moderators. */
+    titleOptionalAdditionalInformationForTheModerators: string;
+    /** Please upload the required documents to confirm your identity. */
+    titlePleaseUploadTheRequiredDocumentsToConfirm: string;
+    /** Public */
+    titlePublic: string;
+    /** Public account */
+    titlePublicAccount: string;
+    /** Real name */
+    titleRealName: string;
+    /** Requested title */
+    titleRequestedTitle: string;
+    /** Your title request has been reviewed by the LiXiangQi team. */
+    titleRequestFeedbackMessage: I18nFormat;
+    /** Selfie */
+    titleSelfie: string;
+    /** Similar requests */
+    titleSimilarRequests: string;
+    /** Status */
+    titleStatus: string;
+    /** Verify your title */
+    titleVerifyYourTitle: string;
+    /** View */
+    titleView: string;
+    /** View request */
+    titleViewRequest: string;
+    /** Xiangqi player profile */
+    titleXiangqiPlayerProfile: string;
+    /** Your request has been archived. */
+    titleYourRequestHasBeenArchived: string;
+    /** Your request has been rejected. */
+    titleYourRequestHasBeenRejected: string;
+    /** Games Database */
+    topNavGamesDatabase: string;
+    /** Lixiangqi TV */
+    topNavLixiangqiTV: string;
+    /** Average Xiangqi rank */
+    tournamentAverageXiangqiRank: string;
+    /** Bot tournament */
+    tournamentBotTournament: string;
+    /** chess engines */
+    tournamentChessEngines: string;
+    /** Clock */
+    tournamentClock: string;
+    /** Created */
+    tournamentCreated: string;
+    /** Do tournament games affect my Xiangqi rank? */
+    tournamentDoTournamentGamesAffectMyXiangqiRank: string;
+    /** Duration */
+    tournamentDuration: string;
+    /** Leagues & Streamer Battles */
+    tournamentLeaguesStreamerBattles: string;
+    /** Moderation */
+    tournamentModeration: string;
+    /** New tournament */
+    tournamentNewTournament: string;
+    /** No. Tournament games are casual and do not change Xiangqi rank points. */
+    tournamentNoTournamentGamesAreCasualAndDo: string;
+    /** Players */
+    tournamentPlayers: string;
+    /** Points */
+    tournamentPoints: string;
+    /** Recent Xiangqi tournament winners */
+    tournamentRecentXiangqiTournamentWinners: string;
+    /** Tournament calendar */
+    tournamentTournamentCalendar: string;
+    /** Tournament history */
+    tournamentTournamentHistory: string;
+    /** Tournament leaderboard */
+    tournamentTournamentLeaderboard: string;
+    /** Tournament manager */
+    tournamentTournamentManager: string;
+    /** Tournament shields */
+    tournamentTournamentShields: string;
+    /** User */
+    tournamentUser: string;
+    /** Variant */
+    tournamentVariant: string;
+    /** View on site */
+    tournamentViewOnSite: string;
+    /** Xiangqi rank */
+    tournamentXiangqiRank: string;
+    /** Build detailed insight reports for each of your games */
+    tutorBuildDetailedInsightReportsForEachOf: string;
+    /** Click on any of them to see the details and insights about your playstyle at the time of the report. */
+    tutorClickOnAnyOfThemToSee: string;
+    /** Click to see more... */
+    tutorClickToSeeMore: string;
+    /** Compare these insights to other players with the same rating */
+    tutorCompareTheseInsightsToOtherPlayersWith: string;
+    /** Each aspect of your playstyle is compared to other players of similar rating, called "peers". */
+    tutorEachAspectOfYourPlaystyleIsCompared: string;
+    /** Each aspect of your playstyle is compared to that of your peers, giving you a concrete idea of how you perform in each area compared to players of similar strength. */
+    tutorEachAspectOfYourPlaystyleIsCompared2: string;
+    /** Here's the plan: */
+    tutorHeresThePlan: string;
+    /** Here you can find all the reports that have been generated for your account. */
+    tutorHereYouCanFindAllTheReports: string;
+    /** Lixiangqi can examine your games and compare your playstyle to other players with similar rating. */
+    tutorLixiangqiCanExamineYourGamesAndCompare: string;
+    /** Lixiangqi Tutor */
+    tutorLixiangqiTutor: string;
+    /** Not applicable. */
+    tutorNotApplicable: string;
+    /** Not enough games! */
+    tutorNotEnoughGames: string;
+    /** Not enough ranked games to examine! */
+    tutorNotEnoughRankedGamesToExamine: string;
+    /** Players with a rating similar to yours, in a given time control. */
+    tutorPlayersWithARatingSimilarToYours: string;
+    /** %s games analyzed */
+    tutorReportGamesAnalyzed: I18nFormat;
+    /** Not enough games in the time range */
+    tutorReportNotEnoughGames: string;
+    /** Tutor report ready */
+    tutorReportReadyNotification: string;
+    /** small sample! */
+    tutorSmallSample: string;
+    /** Tutor */
+    tutorTutor: string;
+    /** Tutor concepts */
+    tutorTutorConcepts: string;
+    /** Tutor is all about statistical analysis and comparison to peers. */
+    tutorTutorIsAllAboutStatisticalAnalysisAnd: string;
+    /** What are your strengths and weaknesses? */
+    tutorWhatAreYourStrengthsAndWeaknesses: string;
+    /** When you get a winning position ( */
+    tutorWhenYouGetAWinningPosition: string;
+    /** Your Glicko2 rating if it was computed from these games only. */
+    tutorYourGlicko2RatingIfItWas: string;
+    /** your peers' */
+    tutorYourPeers: string;
+    /** lixiangqi TV */
+    tvLixiangqiTV: string;
+    /** lixiangqi Xiangqi TV */
+    tvLixiangqiXiangqiTV: string;
+    /** All blog topics */
+    ublogAllBlogTopics: string;
+    /** Blog carousel */
+    ublogBlogCarousel: string;
+    /** Blog posts by friends */
+    ublogBlogPostsByFriends: string;
+    /** Contains sponsored content, affiliate links or commercial advertisement */
+    ublogContainsSponsoredContentAffiliateLinksOrCommercial: string;
+    /** Edit Carousel */
+    ublogEditCarousel: string;
+    /** Edit this blog's moderation note */
+    ublogEditThisBlogsModerationNote: string;
+    /** Evergreen */
+    ublogEvergreen: string;
+    /** Lichess community blogs */
+    ublogLichessCommunityBlogs: string;
+    /** Mandatory for sponsored content, affiliate links or commercial advertisement */
+    ublogMandatoryForSponsoredContentAffiliateLinksOr: string;
+    /** No results */
+    ublogNoResults: string;
+    /** Nothing to show. */
+    ublogNothingToShow: string;
+    /** Ranking your blog */
+    ublogRankingYourBlog: string;
+    /** Remove */
+    ublogRemove: string;
+    /** Search */
+    ublogSearch: string;
+    /** Show */
+    ublogShow: string;
+    /** Sort */
+    ublogSort: string;
+    /** Submit */
+    ublogSubmit: string;
+    /** Tags */
+    ublogTags: string;
+    /** Timeless */
+    ublogTimeless: string;
+    /** You may also like */
+    ublogYouMayAlsoLike: string;
+    /** Atom RSS feed */
+    uiAtomRSSFeed: string;
+    /** Go back */
+    uiGoBack: string;
+    /** Preview */
+    uiPreview: string;
+    /** Preview and resize images */
+    uiPreviewAndResizeImages: string;
+    /** Upload image */
+    uiUploadImage: string;
+    /** Write */
+    uiWrite: string;
+    /** About bots */
+    userAboutBots: string;
+    /** Alt */
+    userAlt: string;
+    /** Appeals */
+    userAppeals: string;
+    /** Boosting */
+    userBoosting: string;
+    /** City */
+    userCity: string;
+    /** Client */
+    userClient: string;
+    /** Closed */
+    userClosed: string;
+    /** Community bots */
+    userCommunityBots: string;
+    /** Country */
+    userCountry: string;
+    /** Date */
+    userDate: string;
+    /** Engine */
+    userEngine: string;
+    /** Featured bots */
+    userFeaturedBots: string;
+    /** Gift from */
+    userGiftFrom: string;
+    /** Gift to */
+    userGiftTo: string;
+    /** It cannot be used to create a new account. */
+    userItCannotBeUsedToCreateA: string;
+    /** Load more */
+    userLoadMore: string;
+    /** Moderator */
+    userModerator: string;
+    /** Mod notes */
+    userModNotes: string;
+    /** More Xiangqi engines created by the Lixiangqi community. They are hosted by their creators, and as such might not always be online. */
+    userMoreXiangqiEnginesCreatedByTheLixiangqi: string;
+    /** No such player */
+    userNoSuchPlayer: string;
+    /** Note */
+    userNote: string;
+    /** Notes */
+    userNotes: string;
+    /** Or download imported games as PGN */
+    userOrDownloadImportedGamesAsPGN: string;
+    /** Patron payments */
+    userPatronPayments: string;
+    /** Playban */
+    userPlayban: string;
+    /** Player */
+    userPlayer: string;
+    /** Proxy */
+    userProxy: string;
+    /** Region */
+    userRegion: string;
+    /** Reportban */
+    userReportban: string;
+    /** Same */
+    userSame: string;
+    /** Save Dox Note */
+    userSaveDoxNote: string;
+    /** Save Mod Note */
+    userSaveModNote: string;
+    /** Shadowban */
+    userShadowban: string;
+    /** The native Xiangqi rank leaderboard, from 学1-1 through 专3-3 */
+    userTheNativeXiangqiRankLeaderboardFrom1: string;
+    /** This username doesn't match any Lixiangqi player. */
+    userThisUsernameDoesntMatchAnyLixiangqiPlayer: string;
+    /** Toggle Dox */
+    userToggleDox: string;
+    /** Try playing these innovative Xiangqi engines! These are our favourites. */
+    userTryPlayingTheseInnovativeXiangqiEnginesThese: string;
+    /** Type */
+    userType: string;
+    /** Actions */
+    videoActions: string;
+    /** Add up to 20 tags with commas, or choose from existing library tags. */
+    videoAddUpTo20TagsWithCommas: string;
+    /** Add video */
+    videoAddVideo: string;
+    /** Archive this video? */
+    videoArchiveThisVideo: string;
+    /** Archive video */
+    videoArchiveVideo: string;
+    /** Audience & playback */
+    videoAudiencePlayback: string;
+    /** Back to videos */
+    videoBackToVideos: string;
+    /** Choose every level that benefits from this video. */
+    videoChooseEveryLevelThatBenefitsFromThis: string;
+    /** Choose whether the video is ready for the public library. */
+    videoChooseWhetherTheVideoIsReadyFor: string;
+    /** Clear */
+    videoClear: string;
+    /** Content manager */
+    videoContentManager: string;
+    /** Control where this lesson fits in the library. */
+    videoControlWhereThisLessonFitsInThe: string;
+    /** Describe the video so people can find the right lesson quickly. */
+    videoDescribeTheVideoSoPeopleCanFind: string;
+    /** Details */
+    videoDetails: string;
+    /** Drag each row by its handle, or use the arrow buttons for keyboard-friendly ordering. */
+    videoDragEachRowByItsHandleOr: string;
+    /** Edit */
+    videoEdit: string;
+    /** Edit video */
+    videoEditVideo: string;
+    /** Example: en, zh, or vi. */
+    videoExampleEnZhOrVi: string;
+    /** Existing tags */
+    videoExistingTags: string;
+    /** Fetch details */
+    videoFetchDetails: string;
+    /** Fetch details to verify the link and fill in available metadata. */
+    videoFetchDetailsToVerifyTheLinkAnd: string;
+    /** Label externally sponsored or promotional content. */
+    videoLabelExternallySponsoredOrPromotionalContent: string;
+    /** Library organization */
+    videoLibraryOrganization: string;
+    /** Manage video library */
+    videoManageVideoLibrary: string;
+    /** Manage videos */
+    videoManageVideos: string;
+    /** No preview yet */
+    videoNoPreviewYet: string;
+    /** No thumbnail */
+    videoNoThumbnail: string;
+    /** Optional. If left blank, the provider description is shown. */
+    videoOptionalIfLeftBlankTheProviderDescription: string;
+    /** Paste the public video URL, then import its available details. */
+    videoPasteThePublicVideoURLThenImport: string;
+    /** Preview */
+    videoPreview: string;
+    /** Provider */
+    videoProvider: string;
+    /** Provider reports unavailable */
+    videoProviderReportsUnavailable: string;
+    /** Published videos */
+    videoPublishedVideos: string;
+    /** Refresh metadata */
+    videoRefreshMetadata: string;
+    /** Remove this video from normal management views without deleting its record. */
+    videoRemoveThisVideoFromNormalManagementViews: string;
+    /** Reorder */
+    videoReorder: string;
+    /** Reorder video library */
+    videoReorderVideoLibrary: string;
+    /** Reorder videos */
+    videoReorderVideos: string;
+    /** Review, organize, and publish externally hosted videos. */
+    videoReviewOrganizeAndPublishExternallyHostedVideos: string;
+    /** Save order */
+    videoSaveOrder: string;
+    /** Search */
+    videoSearch: string;
+    /** Search by title, channel, or tag */
+    videoSearchByTitleChannelOrTag: string;
+    /** Search videos */
+    videoSearchVideos: string;
+    /** Seconds from the beginning. */
+    videoSecondsFromTheBeginning: string;
+    /** Set the default order visitors see in the published library. */
+    videoSetTheDefaultOrderVisitorsSeeIn: string;
+    /** Status */
+    videoStatus: string;
+    /** Type a tag, then add a comma */
+    videoTypeATagThenAddAComma: string;
+    /** Updated */
+    videoUpdated: string;
+    /** Video */
+    videoVideo: string;
+    /** Video library administration */
+    videoVideoLibraryAdministration: string;
+    /** Video source */
+    videoVideoSource: string;
+    /** Video status */
+    videoVideoStatus: string;
+    /** Video thumbnail */
+    videoVideoThumbnail: string;
+    /** View */
+    videoView: string;
+    /** View library */
+    videoViewLibrary: string;
+    /** Visibility */
+    videoVisibility: string;
+  };
+  xiangqiLearn: {
+    /** You can move an Advisor along the palace diagonals. */
+    xiangqiCourseAdvisorComplete: string;
+    /** The two Advisors guard their General along the palace diagonals. */
+    xiangqiCourseAdvisorIntro: string;
+    /** An Advisor moves exactly one point diagonally and must remain inside its own palace. */
+    xiangqiCourseAdvisorLevel1Explanation: string;
+    /** Move the Advisor across three palace diagonals. */
+    xiangqiCourseAdvisorLevel1Goal: string;
+    /** Guard the command tent */
+    xiangqiCourseAdvisorLevel1Title: string;
+    /** One diagonal point inside the palace */
+    xiangqiCourseAdvisorSubtitle: string;
+    /** The Advisors · 仕 / 士 */
+    xiangqiCourseAdvisorTitle: string;
+    /** All lessons */
+    xiangqiCourseAllLessons: string;
+    /** Xiangqi board with river and palaces */
+    xiangqiCourseAlt: string;
+    /** Read the battlefield: intersections, river, and palaces. */
+    xiangqiCourseBoardDescription: string;
+    /** You can now read the Xiangqi battlefield: 90 intersections, two palaces, and the river between them. */
+    xiangqiCourseBoardLayoutComplete: string;
+    /** Xiangqi is played on the intersections of a 9 × 10 grid. The river divides the armies and each General commands from a palace. */
+    xiangqiCourseBoardLayoutIntro: string;
+    /** Pieces stand on line intersections—not inside squares. Files run a through i; ranks run 1 through 10 from Red’s side. */
+    xiangqiCourseBoardLayoutLevel1Explanation: string;
+    /** Study the full 9 × 10 board, then continue. */
+    xiangqiCourseBoardLayoutLevel1Goal: string;
+    /** Ninety intersections */
+    xiangqiCourseBoardLayoutLevel1Title: string;
+    /** 楚河漢界 (Chǔ hé Hàn jiè) recalls the frontier between the rival Chu and Han kingdoms. */
+    xiangqiCourseBoardLayoutLevel2Culture: string;
+    /** The river changes the battlefield. Soldiers gain sideways movement after crossing it, while Elephants may never cross. */
+    xiangqiCourseBoardLayoutLevel2Explanation: string;
+    /** Find the 楚河 / 漢界 river between ranks 5 and 6. */
+    xiangqiCourseBoardLayoutLevel2Goal: string;
+    /** Why the River Matters */
+    xiangqiCourseBoardLayoutLevel2Title: string;
+    /** The palace is a command center, not a castle: the General’s power is constrained, so coordination matters. */
+    xiangqiCourseBoardLayoutLevel3Culture: string;
+    /** Generals and Advisors remain inside their 3 × 3 palaces. The crossed diagonals are the Advisors’ routes. */
+    xiangqiCourseBoardLayoutLevel3Explanation: string;
+    /** Trace the nine points of each palace and its diagonal lines. */
+    xiangqiCourseBoardLayoutLevel3Goal: string;
+    /** The Palace Explained */
+    xiangqiCourseBoardLayoutLevel3Title: string;
+    /** The battlefield has 90 points */
+    xiangqiCourseBoardLayoutSubtitle: string;
+    /** Xiangqi Board Layout */
+    xiangqiCourseBoardLayoutTitle: string;
+    /** 学1.1 · The Xiangqi Board */
+    xiangqiCourseBoardName: string;
+    /** You understand the Cannon’s two distinct movement modes. */
+    xiangqiCourseCannonComplete: string;
+    /** Without capturing, a Cannon moves like a Chariot. To capture, it must jump exactly one intervening piece—the screen. */
+    xiangqiCourseCannonIntro: string;
+    /** You recognize eight essential Cannon mating batteries. */
+    xiangqiCourseCannonKillsComplete: string;
+    /** Cannon mating methods are built around screens: creating them, removing them, and stacking batteries through the palace. */
+    xiangqiCourseCannonKillsIntro: string;
+    /** The front Cannon becomes the rear Cannon’s screen. */
+    xiangqiCourseCannonKillsLevel1Explanation: string;
+    /** Stack the rear Cannon behind the front Cannon. */
+    xiangqiCourseCannonKillsLevel1Goal: string;
+    /** Double Cannons · 重炮杀 */
+    xiangqiCourseCannonKillsLevel1Title: string;
+    /** One Cannon attacks from “heaven” and the other from “earth,” controlling perpendicular palace lines. */
+    xiangqiCourseCannonKillsLevel2Explanation: string;
+    /** Place the second Cannon on the lower palace line. */
+    xiangqiCourseCannonKillsLevel2Goal: string;
+    /** Heaven and Earth Cannons · 天地炮 */
+    xiangqiCourseCannonKillsLevel2Title: string;
+    /** The screen on e9 and the sealed side exits leave the General smothered inside the palace. */
+    xiangqiCourseCannonKillsLevel3Explanation: string;
+    /** Slide the Cannon to e8 and fire through the palace screen. */
+    xiangqiCourseCannonKillsLevel3Goal: string;
+    /** Smothered Cannon · 闷宫 */
+    xiangqiCourseCannonKillsLevel3Title: string;
+    /** The central Cannon pins both Advisors: capturing the Chariot would merely replace its screen and preserve the Cannon check. */
+    xiangqiCourseCannonKillsLevel4Explanation: string;
+    /** Bolt the palace with the Chariot on e9. */
+    xiangqiCourseCannonKillsLevel4Goal: string;
+    /** Iron Bolt · 铁门栓 */
+    xiangqiCourseCannonKillsLevel4Title: string;
+    /** The Horse covers d10 and f10, the Chariot seals e9, and the Cannon checks through the Horse. */
+    xiangqiCourseCannonKillsLevel5Explanation: string;
+    /** Slide the Cannon behind the Horse. */
+    xiangqiCourseCannonKillsLevel5Goal: string;
+    /** Horse Cannon Checkmate · 马后炮 */
+    xiangqiCourseCannonKillsLevel5Title: string;
+    /** The two Cannons and Chariot crowd the same wing; the central Cannon pins the palace defenders while the Chariot checks. */
+    xiangqiCourseCannonKillsLevel6Explanation: string;
+    /** Move the Chariot into the Cannon net at e9. */
+    xiangqiCourseCannonKillsLevel6Goal: string;
+    /** Cannons Sandwiching Chariot · 夹车炮 */
+    xiangqiCourseCannonKillsLevel6Title: string;
+    /** The Cannon caps the palace through the e9 screen while every royal exit is covered. */
+    xiangqiCourseCannonKillsLevel7Explanation: string;
+    /** Raise the Cannon to the flat crown at e8. */
+    xiangqiCourseCannonKillsLevel7Goal: string;
+    /** Crowning Checkmate · 平顶冠 */
+    xiangqiCourseCannonKillsLevel7Title: string;
+    /** The two Cannons form the paired cups: the front Cannon is the screen for the rear Cannon’s mate. */
+    xiangqiCourseCannonKillsLevel8Explanation: string;
+    /** Offer the rear Cannon behind its partner. */
+    xiangqiCourseCannonKillsLevel8Goal: string;
+    /** Double Toast · 双杯献酒 */
+    xiangqiCourseCannonKillsLevel8Title: string;
+    /** Eight screen-and-battery patterns */
+    xiangqiCourseCannonKillsSubtitle: string;
+    /** Cannon Killing Methods */
+    xiangqiCourseCannonKillsTitle: string;
+    /** A non-capturing Cannon cannot jump. It follows an open rank or file just like a Chariot. */
+    xiangqiCourseCannonLevel1Explanation: string;
+    /** Glide to both stars without jumping. */
+    xiangqiCourseCannonLevel1Goal: string;
+    /** Move without a screen */
+    xiangqiCourseCannonLevel1Title: string;
+    /** The piece at b6 is the screen. The Cannon leaps over it and captures the target at b9. */
+    xiangqiCourseCannonLevel2Explanation: string;
+    /** Capture the black piece beyond exactly one screen. */
+    xiangqiCourseCannonLevel2Goal: string;
+    /** Fire across the screen */
+    xiangqiCourseCannonLevel2Title: string;
+    /** Glide freely; capture over one screen */
+    xiangqiCourseCannonSubtitle: string;
+    /** The Cannons · 炮 / 砲 */
+    xiangqiCourseCannonTitle: string;
+    /** You can distinguish ordinary captures from the Cannon’s screen capture. */
+    xiangqiCourseCaptureMechanicsComplete: string;
+    /** Most pieces capture exactly as they move. The Cannon alone changes its geometry when capturing. */
+    xiangqiCourseCaptureMechanicsIntro: string;
+    /** Chariot, Horse, Soldier, Advisor, Elephant, and General capture on a point they could legally move to. */
+    xiangqiCourseCaptureMechanicsLevel1Explanation: string;
+    /** Capture the black Chariot with your Chariot. */
+    xiangqiCourseCaptureMechanicsLevel1Goal: string;
+    /** Ordinary capturing mechanics */
+    xiangqiCourseCaptureMechanicsLevel1Title: string;
+    /** A Cannon capture requires exactly one piece—of either color—between Cannon and target. */
+    xiangqiCourseCaptureMechanicsLevel2Explanation: string;
+    /** Use the red Soldier as a screen and capture the target. */
+    xiangqiCourseCaptureMechanicsLevel2Goal: string;
+    /** How the Cannon captures */
+    xiangqiCourseCaptureMechanicsLevel2Title: string;
+    /** After each capture, re-read the open lines before choosing the next one. */
+    xiangqiCourseCaptureMechanicsLevel3Explanation: string;
+    /** Sweep both targets with the Chariot. */
+    xiangqiCourseCaptureMechanicsLevel3Goal: string;
+    /** Multi-move capture example */
+    xiangqiCourseCaptureMechanicsLevel3Title: string;
+    /** Ordinary captures and the Cannon’s screen */
+    xiangqiCourseCaptureMechanicsSubtitle: string;
+    /** How Pieces Capture */
+    xiangqiCourseCaptureMechanicsTitle: string;
+    /** You can drive a Chariot along open ranks and files. */
+    xiangqiCourseChariotComplete: string;
+    /** The Chariot is the strongest mobile piece, racing along ranks and files until another piece blocks it. */
+    xiangqiCourseChariotIntro: string;
+    /** You recognize four foundational Chariot killing methods. */
+    xiangqiCourseChariotKillsComplete: string;
+    /** Chariots dominate open ranks and files. These patterns show how they coordinate with each other and the palace geometry. */
+    xiangqiCourseChariotKillsIntro: string;
+    /** The Chariot on e9 seals the escape and protects the Chariot that checks from d9. */
+    xiangqiCourseChariotKillsLevel1Explanation: string;
+    /** Advance the checking Chariot beside its partner. */
+    xiangqiCourseChariotKillsLevel1Goal: string;
+    /** Double Chariots · 双车错 */
+    xiangqiCourseChariotKillsLevel1Title: string;
+    /** The central Chariot checks through the throat while the advanced Soldiers and Red General remove every reply. */
+    xiangqiCourseChariotKillsLevel2Explanation: string;
+    /** Drive the Chariot into the throat of the palace. */
+    xiangqiCourseChariotKillsLevel2Goal: string;
+    /** Throat Cutting · 大刀剜心 */
+    xiangqiCourseChariotKillsLevel2Title: string;
+    /** One Chariot checks while the other controls the adjacent palace point and protects its partner. */
+    xiangqiCourseChariotKillsLevel3Explanation: string;
+    /** Interlock the two Chariots across the palace eyes. */
+    xiangqiCourseChariotKillsLevel3Goal: string;
+    /** Two E-Eye Chariot Attack · 双车胁士 */
+    xiangqiCourseChariotKillsLevel3Title: string;
+    /** The Chariot “scoops the moon from the sea floor”; the General’s long support and the Soldiers finish the net. */
+    xiangqiCourseChariotKillsLevel4Explanation: string;
+    /** Lift the Chariot from below into the palace center. */
+    xiangqiCourseChariotKillsLevel4Goal: string;
+    /** Moon Scooping · 海底捞月 */
+    xiangqiCourseChariotKillsLevel4Title: string;
+    /** Four palace-breaking patterns */
+    xiangqiCourseChariotKillsSubtitle: string;
+    /** Chariot Killing Methods */
+    xiangqiCourseChariotKillsTitle: string;
+    /** The Chariot travels any number of unobstructed points horizontally or vertically. */
+    xiangqiCourseChariotLevel1Explanation: string;
+    /** Collect every star in three straight moves. */
+    xiangqiCourseChariotLevel1Goal: string;
+    /** Command the open lines */
+    xiangqiCourseChariotLevel1Title: string;
+    /** Any distance along an open line */
+    xiangqiCourseChariotSubtitle: string;
+    /** The Chariots · 车 */
+    xiangqiCourseChariotTitle: string;
+    /** Check again */
+    xiangqiCourseCheckAgain: string;
+    /** You have met six core Xiangqi mating patterns and their traditional names. */
+    xiangqiCourseCheckmateFoundationsComplete: string;
+    /** You win by checkmating the opposing General—or by leaving the opponent with no legal move. Xiangqi has no drawn stalemate. */
+    xiangqiCourseCheckmateFoundationsIntro: string;
+    /** 小鬼坐龙廷—“the little ghost sits in the dragon court”—places an advanced Soldier at the heart of the palace. */
+    xiangqiCourseCheckmateFoundationsLevel1Culture: string;
+    /** The central Chariot checks; the two advanced Soldiers seal the side exits, and the Red General protects the Chariot through the open file. */
+    xiangqiCourseCheckmateFoundationsLevel1Explanation: string;
+    /** Advance the Chariot into the palace center at e9. */
+    xiangqiCourseCheckmateFoundationsLevel1Goal: string;
+    /** Centroid Pawn Attack · Chariot method */
+    xiangqiCourseCheckmateFoundationsLevel1Title: string;
+    /** 双车错 describes the interlocking action of two Chariots. */
+    xiangqiCourseCheckmateFoundationsLevel2Culture: string;
+    /** The Chariot on e9 seals the escape and protects the Chariot that checks from d9. */
+    xiangqiCourseCheckmateFoundationsLevel2Explanation: string;
+    /** Advance the checking Chariot beside its partner. */
+    xiangqiCourseCheckmateFoundationsLevel2Goal: string;
+    /** Double Chariot Checkmate */
+    xiangqiCourseCheckmateFoundationsLevel2Title: string;
+    /** 重炮杀 literally means a “stacked cannon” kill. */
+    xiangqiCourseCheckmateFoundationsLevel3Culture: string;
+    /** The rear Cannon uses the front Cannon as its screen, creating a powerful palace battery. */
+    xiangqiCourseCheckmateFoundationsLevel3Explanation: string;
+    /** Stack the Cannons on the central file. */
+    xiangqiCourseCheckmateFoundationsLevel3Goal: string;
+    /** Double Cannon Checkmate */
+    xiangqiCourseCheckmateFoundationsLevel3Title: string;
+    /** 马后炮—“Cannon behind the Horse” in common English naming—pairs the two pieces into a classic mating battery. */
+    xiangqiCourseCheckmateFoundationsLevel4Culture: string;
+    /** The Cannon checks through the Horse; the Horse covers d10 and f10, while the Chariot seals e9. */
+    xiangqiCourseCheckmateFoundationsLevel4Explanation: string;
+    /** Slide the Cannon behind the Horse to complete the battery. */
+    xiangqiCourseCheckmateFoundationsLevel4Goal: string;
+    /** Horse-behind-Cannon Checkmate */
+    xiangqiCourseCheckmateFoundationsLevel4Title: string;
+    /** 小鬼坐龙廷 gives a humble Soldier an imperial seat—the pattern’s poetry is part of Xiangqi culture. */
+    xiangqiCourseCheckmateFoundationsLevel5Culture: string;
+    /** The Soldier gives check from the dragon court. The rear Chariot protects it, and the two far-bank Soldiers seal d10 and f10. */
+    xiangqiCourseCheckmateFoundationsLevel5Explanation: string;
+    /** Advance the Soldier into the palace center at e9. */
+    xiangqiCourseCheckmateFoundationsLevel5Goal: string;
+    /** Centroid Pawn Attack · Soldier method */
+    xiangqiCourseCheckmateFoundationsLevel5Title: string;
+    /** 卧槽马—“the Horse lying by the trough”—names the Horse’s post beside the enemy palace. */
+    xiangqiCourseCheckmateFoundationsLevel6Culture: string;
+    /** The Horse checks the General on d9. Three advanced Soldiers cover every palace escape without blocking the Horse’s leg. */
+    xiangqiCourseCheckmateFoundationsLevel6Explanation: string;
+    /** Jump the Horse to b8—the elbow post beside the palace. */
+    xiangqiCourseCheckmateFoundationsLevel6Goal: string;
+    /** Elbow Horse Checkmate */
+    xiangqiCourseCheckmateFoundationsLevel6Title: string;
+    /** Six classical mating patterns */
+    xiangqiCourseCheckmateFoundationsSubtitle: string;
+    /** How to Win · Checkmate */
+    xiangqiCourseCheckmateFoundationsTitle: string;
+    /** Choose the answer */
+    xiangqiCourseChooseAnswerChip: string;
+    /** Development, key lines and points, symmetry, imbalance, and tempo */
+    xiangqiCourseComing2Subtitle: string;
+    /** Opening Principles */
+    xiangqiCourseComing2Title: string;
+    /** Initiative, combinations, sacrifices, interference, deflection, and disruption */
+    xiangqiCourseComing3Subtitle: string;
+    /** Midgame Tactics */
+    xiangqiCourseComing3Title: string;
+    /** Fundamental Chariot, Horse, Cannon, and Soldier endgames */
+    xiangqiCourseComing4Subtitle: string;
+    /** Endgame Basics */
+    xiangqiCourseComing4Title: string;
+    /** Continuous check, delayed mate, and defense-to-countermate */
+    xiangqiCourseComing5Subtitle: string;
+    /** Advanced Checkmating Patterns */
+    xiangqiCourseComing5Title: string;
+    /** Plans, breakthroughs, coordination, simplification, and evaluation */
+    xiangqiCourseComing6Subtitle: string;
+    /** Midgame Strategy */
+    xiangqiCourseComing6Title: string;
+    /** Common single- and double-Chariot, mixed-piece, and Soldier endings */
+    xiangqiCourseComing7Subtitle: string;
+    /** Practical Endgames */
+    xiangqiCourseComing7Title: string;
+    /** Aggressive, slow, and dynamic Cannon and Horse systems */
+    xiangqiCourseComing8Subtitle: string;
+    /** Opening Structures */
+    xiangqiCourseComing8Title: string;
+    /** Coming Soon */
+    xiangqiCourseComingSoon: string;
+    /** Complete */
+    xiangqiCourseCompleteLabel: string;
+    /** Culture & language */
+    xiangqiCourseCultureHeading: string;
+    /** Xiangqi curriculum */
+    xiangqiCourseCurriculumLabel: string;
+    /** That path does not match this example. */
+    xiangqiCourseDefaultMistake: string;
+    /** You can trace the Elephant’s defensive lattice. */
+    xiangqiCourseElephantComplete: string;
+    /** An Elephant moves exactly two points diagonally. Its midpoint—the elephant eye—must be clear, and it stays on its own side of the river. */
+    xiangqiCourseElephantIntro: string;
+    /** Move two points diagonally each time. Notice how the route reaches the riverbank but never crosses it. */
+    xiangqiCourseElephantLevel1Explanation: string;
+    /** Follow the Elephant’s three legal destinations. */
+    xiangqiCourseElephantLevel1Goal: string;
+    /** Trace the defensive lattice */
+    xiangqiCourseElephantLevel1Title: string;
+    /** 象 means elephant; 相 can mean a minister. The two armies use distinct characters for corresponding pieces. */
+    xiangqiCourseElephantLevel2Culture: string;
+    /** A piece on the midpoint stops the Elephant. This is called blocking the elephant eye (塞象眼). */
+    xiangqiCourseElephantLevel2Explanation: string;
+    /** Use the open diagonal; the Horse at d2 blocks the other eye. */
+    xiangqiCourseElephantLevel2Goal: string;
+    /** The blocked elephant eye */
+    xiangqiCourseElephantLevel2Title: string;
+    /** Two diagonal points; never cross the river */
+    xiangqiCourseElephantSubtitle: string;
+    /** The Elephants · 相 / 象 */
+    xiangqiCourseElephantTitle: string;
+    /** You can name three strategic reasons to exchange pieces. */
+    xiangqiCourseExchangesComplete: string;
+    /** An exchange is good only when the resulting position serves your plan. */
+    xiangqiCourseExchangesIntro: string;
+    /** Calculate beyond the first capture: the second capture determines the material result. */
+    xiangqiCourseExchangesLevel1Explanation: string;
+    /** Exchange the Chariot and win the loose Cannon behind it. */
+    xiangqiCourseExchangesLevel1Goal: string;
+    /** Trade to win material · 兑子得子 */
+    xiangqiCourseExchangesLevel1Title: string;
+    /** A simplifying capture can gain time when it opens a forcing line against the palace. */
+    xiangqiCourseExchangesLevel2Explanation: string;
+    /** Exchange the defender and open the attacking file. */
+    xiangqiCourseExchangesLevel2Goal: string;
+    /** Trade to gain initiative · 兑子争先 */
+    xiangqiCourseExchangesLevel2Title: string;
+    /** When under pressure, removing the attacker can be more valuable than preserving every piece. */
+    xiangqiCourseExchangesLevel3Explanation: string;
+    /** Exchange the attacking Cannon before it builds a battery. */
+    xiangqiCourseExchangesLevel3Goal: string;
+    /** Trade to relieve pressure · 兑子解围 */
+    xiangqiCourseExchangesLevel3Title: string;
+    /** Trade for material, initiative, or relief */
+    xiangqiCourseExchangesSubtitle: string;
+    /** Exchanges · 兑换 */
+    xiangqiCourseExchangesTitle: string;
+    /** You can spot flying-General checks, pins, and mating nets. */
+    xiangqiCourseFlyingGeneralComplete: string;
+    /** The two Generals may not face each other on the same file without a piece between them. A move that exposes the file is illegal; the General can also capture along that open file. */
+    xiangqiCourseFlyingGeneralIntro: string;
+    /** 白脸将 / 对面笑—“white-faced General” or “smile across the board”—describes the exposed face-to-face command line. */
+    xiangqiCourseFlyingGeneralLevel1Culture: string;
+    /** The General protects through the open file: Black cannot capture the Chariot without illegally facing the Red General. The Soldiers seal both side exits. */
+    xiangqiCourseFlyingGeneralLevel1Explanation: string;
+    /** Advance the Chariot to e9 under the Red General’s protection. */
+    xiangqiCourseFlyingGeneralLevel1Goal: string;
+    /** Flying General & White-Faced General · Chariot */
+    xiangqiCourseFlyingGeneralLevel1Title: string;
+    /** The General’s open-file pressure combines with a stacked Cannon battery. */
+    xiangqiCourseFlyingGeneralLevel2Explanation: string;
+    /** Shift the rear Cannon onto the central file. */
+    xiangqiCourseFlyingGeneralLevel2Goal: string;
+    /** White-Faced General · Double Cannon */
+    xiangqiCourseFlyingGeneralLevel2Title: string;
+    /** 挂角马 places the Horse at the “hanging corner” of the palace. */
+    xiangqiCourseFlyingGeneralLevel3Culture: string;
+    /** The Horse gives the decisive check while the advanced Soldiers seal the palace. In full positions, a flying-General pin commonly prevents the central defender from answering this jump. */
+    xiangqiCourseFlyingGeneralLevel3Explanation: string;
+    /** Jump the Horse to the palace-corner attack point at b8. */
+    xiangqiCourseFlyingGeneralLevel3Goal: string;
+    /** Palcorner Horse enabled by a flying-General pin */
+    xiangqiCourseFlyingGeneralLevel3Title: string;
+    /** 老卒搜山—“the old Soldier searches the mountain”—celebrates a far-advanced Soldier that keeps hunting. */
+    xiangqiCourseFlyingGeneralLevel4Culture: string;
+    /** The Soldier checks; the Red General protects it through the file, and the far-bank Soldiers close both side exits. */
+    xiangqiCourseFlyingGeneralLevel4Explanation: string;
+    /** Advance the veteran Soldier into the dragon court at e9. */
+    xiangqiCourseFlyingGeneralLevel4Goal: string;
+    /** Old Soldier Searches the Mountain */
+    xiangqiCourseFlyingGeneralLevel4Title: string;
+    /** The Generals may never face unobstructed */
+    xiangqiCourseFlyingGeneralSubtitle: string;
+    /** Flying General Rule */
+    xiangqiCourseFlyingGeneralTitle: string;
+    /** Follow the arrow to the gold star. */
+    xiangqiCourseFollowGoldStar: string;
+    /** Capture correctly, give check, and recognize six essential mating shapes. */
+    xiangqiCourseFundamentalsDescription: string;
+    /** 学1.3–1.4 · Capture & Victory */
+    xiangqiCourseFundamentalsName: string;
+    /** You can command the General inside the palace. */
+    xiangqiCourseGeneralComplete: string;
+    /** The General moves one point horizontally or vertically and may never leave the palace. */
+    xiangqiCourseGeneralIntro: string;
+    /** You can recognize the White-Faced General killing method. */
+    xiangqiCourseGeneralKillsComplete: string;
+    /** The General is confined, but its long open-file relation to the opposing General can decide the game. */
+    xiangqiCourseGeneralKillsIntro: string;
+    /** Its names evoke commanders facing across a thousand li, or smiling at each other across the battlefield. */
+    xiangqiCourseGeneralKillsLevel1Culture: string;
+    /** The Red General protects the checking Chariot through the open file, so Black cannot capture it; the two Soldiers close the remaining exits. */
+    xiangqiCourseGeneralKillsLevel1Explanation: string;
+    /** Advance the Chariot to e9 under the Red General’s gaze. */
+    xiangqiCourseGeneralKillsLevel1Goal: string;
+    /** White-Faced General · 白脸将 / 对面笑 / 千里照面 */
+    xiangqiCourseGeneralKillsLevel1Title: string;
+    /** The open-file command weapon */
+    xiangqiCourseGeneralKillsSubtitle: string;
+    /** General Killing Methods */
+    xiangqiCourseGeneralKillsTitle: string;
+    /** Move one orthogonal point at a time. Diagonal movement and leaving the palace are forbidden. */
+    xiangqiCourseGeneralLevel1Explanation: string;
+    /** Follow the four highlighted palace points. */
+    xiangqiCourseGeneralLevel1Goal: string;
+    /** Patrol the palace */
+    xiangqiCourseGeneralLevel1Title: string;
+    /** One orthogonal point inside the palace */
+    xiangqiCourseGeneralSubtitle: string;
+    /** The General · 帅 / 将 */
+    xiangqiCourseGeneralTitle: string;
+    /** Guided reading */
+    xiangqiCourseGuidedReadingChip: string;
+    /** You can maneuver a Horse and recognize a blocked horse leg. */
+    xiangqiCourseHorseComplete: string;
+    /** The Horse moves one point orthogonally, then one point diagonally outward. It does not jump: a piece on the first point blocks it. */
+    xiangqiCourseHorseIntro: string;
+    /** You recognize eight classical Horse mating posts. */
+    xiangqiCourseHorseKillsComplete: string;
+    /** Horse patterns are named for the post the Horse occupies and the silhouette its control points create. */
+    xiangqiCourseHorseKillsIntro: string;
+    /** The Horse checks directly while the three advanced Soldiers close every palace exit. */
+    xiangqiCourseHorseKillsLevel1Explanation: string;
+    /** Ride the Horse to d8 for the decisive check. */
+    xiangqiCourseHorseKillsLevel1Goal: string;
+    /** Single Horse Captures the King · 单马擒王 */
+    xiangqiCourseHorseKillsLevel1Title: string;
+    /** The Horse checks the General on d9; the Soldiers cover d10, d8, and e9 without blocking its leg. */
+    xiangqiCourseHorseKillsLevel2Explanation: string;
+    /** Jump the Horse to b8—the elbow beside the palace. */
+    xiangqiCourseHorseKillsLevel2Goal: string;
+    /** Elbow Horse · 卧槽马 */
+    xiangqiCourseHorseKillsLevel2Title: string;
+    /** The corner Horse checks while the far-bank Soldiers and central Soldier seal the palace. */
+    xiangqiCourseHorseKillsLevel3Explanation: string;
+    /** Hang the Horse on the palace corner at d8. */
+    xiangqiCourseHorseKillsLevel3Goal: string;
+    /** Palcorner Horse · 挂角马 */
+    xiangqiCourseHorseKillsLevel3Title: string;
+    /** The c8 Horse protects e9 and covers d10; the advanced Soldier closes the other side. */
+    xiangqiCourseHorseKillsLevel4Explanation: string;
+    /** Finish with the Chariot while the Horse “fishes” from c8. */
+    xiangqiCourseHorseKillsLevel4Goal: string;
+    /** Angler Horse · 钓鱼马 */
+    xiangqiCourseHorseKillsLevel4Title: string;
+    /** The Horse on d7 protects e9 while the two far-bank Soldiers close the side exits. */
+    xiangqiCourseHorseKillsLevel5Explanation: string;
+    /** Finish with the Chariot beside the tiger Horse. */
+    xiangqiCourseHorseKillsLevel5Goal: string;
+    /** High Angler Horse / Tiger Silhouette · 高钓马 / 侧面虎 */
+    xiangqiCourseHorseKillsLevel5Title: string;
+    /** The d8 Horse delivers check from a palace corner—the characteristic octagonal post. */
+    xiangqiCourseHorseKillsLevel6Explanation: string;
+    /** Reach the palace corner whose control radiates outward. */
+    xiangqiCourseHorseKillsLevel6Goal: string;
+    /** Octagonal Horse · 八角马 */
+    xiangqiCourseHorseKillsLevel6Title: string;
+    /** The Horse jumps to c8, uncovering the Chariot’s check while also controlling d10 and e9. */
+    xiangqiCourseHorseKillsLevel7Explanation: string;
+    /** Release the Horse from e9 like a spring. */
+    xiangqiCourseHorseKillsLevel7Goal: string;
+    /** Spring Horse · 拔簧马 */
+    xiangqiCourseHorseKillsLevel7Title: string;
+    /** The Horses on c8 and g8 cover both side exits and protect the checking Chariot. */
+    xiangqiCourseHorseKillsLevel8Explanation: string;
+    /** Advance the Chariot between the two Horses. */
+    xiangqiCourseHorseKillsLevel8Goal: string;
+    /** Double Horses · 双马饮泉 */
+    xiangqiCourseHorseKillsLevel8Title: string;
+    /** Eight ways to seal the palace */
+    xiangqiCourseHorseKillsSubtitle: string;
+    /** Horse Killing Methods */
+    xiangqiCourseHorseKillsTitle: string;
+    /** Unlike a western knight, the Horse can be blocked at the first orthogonal step. */
+    xiangqiCourseHorseLevel1Explanation: string;
+    /** Follow the three bent moves to the far bank. */
+    xiangqiCourseHorseLevel1Goal: string;
+    /** Ride the horse path */
+    xiangqiCourseHorseLevel1Title: string;
+    /** 蹩马腿—“hobbling the horse’s leg”—is a foundational Xiangqi blocking idea. */
+    xiangqiCourseHorseLevel2Culture: string;
+    /** From b1 the Horse must first step through b2 to reach a3 or c3, so those destinations are blocked. The route to d2 begins through c1 and remains open. */
+    xiangqiCourseHorseLevel2Explanation: string;
+    /** Reach d2. The Chariot on b2 blocks routes through b2. */
+    xiangqiCourseHorseLevel2Goal: string;
+    /** The blocked horse leg */
+    xiangqiCourseHorseLevel2Title: string;
+    /** One orthogonal point, then one diagonal */
+    xiangqiCourseHorseSubtitle: string;
+    /** The Horses · 马 / 馬 */
+    xiangqiCourseHorseTitle: string;
+    /** I understand */
+    xiangqiCourseIUnderstand: string;
+    /** One interactive example for every named classical pattern. */
+    xiangqiCourseKillingMethodsDescription: string;
+    /** 学3 · Basic Killing Methods */
+    xiangqiCourseKillingMethodsName: string;
+    /** Lesson complete */
+    xiangqiCourseLessonComplete: string;
+    /** %1$s / %2$s lessons */
+    xiangqiCourseLessonCount: I18nFormat;
+    /** Lesson %1$s of %2$s */
+    xiangqiCourseLessonKicker: I18nFormat;
+    /** You can identify four common ways to win material. */
+    xiangqiCourseMaterialGainComplete: string;
+    /** Basic tactics turn coordination and geometry into a concrete material advantage. */
+    xiangqiCourseMaterialGainIntro: string;
+    /** A trapped piece has no safe point. Restrict first; capture next. */
+    xiangqiCourseMaterialGainLevel1Explanation: string;
+    /** Close the last escape route with the Chariot. */
+    xiangqiCourseMaterialGainLevel1Goal: string;
+    /** Winning a trapped piece · 困子得子 */
+    xiangqiCourseMaterialGainLevel1Title: string;
+    /** The pinned piece cannot move without exposing its General. */
+    xiangqiCourseMaterialGainLevel2Explanation: string;
+    /** Pin the defender to the General’s file. */
+    xiangqiCourseMaterialGainLevel2Goal: string;
+    /** Winning by pinning · 牵制得子 */
+    xiangqiCourseMaterialGainLevel2Title: string;
+    /** The General on d10 must answer the check; the Chariot on e10 is then left behind on the same rank. */
+    xiangqiCourseMaterialGainLevel3Explanation: string;
+    /** Check the General and line up the loose Chariot behind it. */
+    xiangqiCourseMaterialGainLevel3Goal: string;
+    /** Winning by skewer · 串打 */
+    xiangqiCourseMaterialGainLevel3Title: string;
+    /** From d8 the Horse checks the General on e10 and also attacks the Chariot on f9. */
+    xiangqiCourseMaterialGainLevel4Explanation: string;
+    /** Fork the General and Chariot with the Horse. */
+    xiangqiCourseMaterialGainLevel4Goal: string;
+    /** Fork / double attack · 捉双得子 */
+    xiangqiCourseMaterialGainLevel4Title: string;
+    /** Traps, pins, skewers, and forks */
+    xiangqiCourseMaterialGainSubtitle: string;
+    /** Material Gain · 得子 */
+    xiangqiCourseMaterialGainTitle: string;
+    /** Play the gold-star move */
+    xiangqiCourseMoveStarChip: string;
+    /** Next lesson */
+    xiangqiCourseNextLesson: string;
+    /** Next section */
+    xiangqiCourseNextSection: string;
+    /** You can read the building blocks of Xiangqi notation from both sides. */
+    xiangqiCourseNotationComplete: string;
+    /** WXF notation names a piece and file, then uses + to advance, − to retreat, or = to move horizontally. */
+    xiangqiCourseNotationIntro: string;
+    /** Piece + origin file + action/destination. Red counts files from its right; Black also counts from its own right, so each side sees file 1 on its right. */
+    xiangqiCourseNotationLevel1Explanation: string;
+    /** Learn the three-part move sentence. */
+    xiangqiCourseNotationLevel1Goal: string;
+    /** Notation explained */
+    xiangqiCourseNotationLevel1Title: string;
+    /** C names the Cannon, 8 is its origin file, = means horizontal, and 5 is the destination file. */
+    xiangqiCourseNotationLevel2Explanation: string;
+    /** Move the Cannon horizontally from file 8 to file 5. */
+    xiangqiCourseNotationLevel2Goal: string;
+    /** Notation example · C8=5 */
+    xiangqiCourseNotationLevel2Title: string;
+    /** For a Horse, the final digit is the destination file. */
+    xiangqiCourseNotationLevel3Explanation: string;
+    /** Advance the Horse from file 7 toward file 6. */
+    xiangqiCourseNotationLevel3Goal: string;
+    /** Notation example · H7+6 */
+    xiangqiCourseNotationLevel3Title: string;
+    /** E names the Elephant in WXF notation, followed by its origin and destination files. */
+    xiangqiCourseNotationLevel4Explanation: string;
+    /** Advance the Elephant from file 3 to file 5. */
+    xiangqiCourseNotationLevel4Goal: string;
+    /** Notation example · E3+5 */
+    xiangqiCourseNotationLevel4Title: string;
+    /** When identical pieces share a file, front/rear markers disambiguate them. Here the rear Chariot advances two points. */
+    xiangqiCourseNotationLevel5Explanation: string;
+    /** Advance the rear Chariot two points. */
+    xiangqiCourseNotationLevel5Goal: string;
+    /** Front and rear pieces · −R+2 */
+    xiangqiCourseNotationLevel5Title: string;
+    /** A4+5 is diagonal; K5=4 is horizontal. Destination files are always stated for these pieces. */
+    xiangqiCourseNotationLevel6Explanation: string;
+    /** Advance the Advisor to file 5, then shift the General to file 4. */
+    xiangqiCourseNotationLevel6Goal: string;
+    /** Advisor and General · A4+5 / K5=4 */
+    xiangqiCourseNotationLevel6Title: string;
+    /** Black numbers files from Black’s own right. The coordinate view rotates conceptually even when the board stays Red-side-up. */
+    xiangqiCourseNotationLevel7Explanation: string;
+    /** Move Black’s right-side Horse toward the center. */
+    xiangqiCourseNotationLevel7Goal: string;
+    /** Notation from Black’s side */
+    xiangqiCourseNotationLevel7Title: string;
+    /** Traditional game records connect modern learners to centuries of Xiangqi study and commentary. */
+    xiangqiCourseNotationLevel8Culture: string;
+    /** 弃马十三着 is studied as a compact attacking classic. Read each move as a sentence: piece, file, and action. A later lesson can add the full annotated score without changing this notation system. */
+    xiangqiCourseNotationLevel8Explanation: string;
+    /** Recognize how notation preserves a complete game record. */
+    xiangqiCourseNotationLevel8Goal: string;
+    /** Famous game · Sacrificing the Horse in Thirteen Moves */
+    xiangqiCourseNotationLevel8Title: string;
+    /** Read WXF move language */
+    xiangqiCourseNotationSubtitle: string;
+    /** Xiangqi Notation */
+    xiangqiCourseNotationTitle: string;
+    /** Command each Chinese-character piece and learn its limits. */
+    xiangqiCoursePiecesDescription: string;
+    /** 学1.2 · Xiangqi Pieces */
+    xiangqiCoursePiecesName: string;
+    /** You have a practical routine for improving tactical vision. */
+    xiangqiCoursePracticeTacticsComplete: string;
+    /** Good practice is deliberate: scan forcing moves, calculate replies, then review what you missed. */
+    xiangqiCoursePracticeTacticsIntro: string;
+    /** 棋谱 study—replaying and annotating game records—has long been central to Xiangqi improvement. */
+    xiangqiCoursePracticeTacticsLevel1Culture: string;
+    /** First list all checks. Then inspect profitable captures. Finally look for threats such as pins, forks, and trapped pieces. Calculate the opponent’s strongest reply before moving. */
+    xiangqiCoursePracticeTacticsLevel1Explanation: string;
+    /** Use Checks → Captures → Threats on every position. */
+    xiangqiCoursePracticeTacticsLevel1Goal: string;
+    /** The three-pass method */
+    xiangqiCoursePracticeTacticsLevel1Title: string;
+    /** A repeatable thinking method */
+    xiangqiCoursePracticeTacticsSubtitle: string;
+    /** How to Practice Tactics */
+    xiangqiCoursePracticeTacticsTitle: string;
+    /** %s complete */
+    xiangqiCourseProgressComplete: I18nFormat;
+    /** Replay */
+    xiangqiCourseReplayLesson: string;
+    /** Reset all Fundamentals of Xiangqi progress? */
+    xiangqiCourseResetConfirm: string;
+    /** Reset position */
+    xiangqiCourseResetPosition: string;
+    /** The complete learning path is mapped; these courses are being prepared. */
+    xiangqiCourseRoadAheadDescription: string;
+    /** 业2–8 · The Road Ahead */
+    xiangqiCourseRoadAheadName: string;
+    /** Master the flying-General law and read Xiangqi notation. */
+    xiangqiCourseRulesDescription: string;
+    /** 学2 · Rules & Language */
+    xiangqiCourseRulesName: string;
+    /** Course section complete */
+    xiangqiCourseSectionComplete: string;
+    /** Select the target square */
+    xiangqiCourseSelectSquareChip: string;
+    /** Select the target point on the board. */
+    xiangqiCourseSelectTargetSquare: string;
+    /** You know how a Soldier changes after crossing the river. */
+    xiangqiCourseSoldierComplete: string;
+    /** A Soldier advances one point. After crossing the river it may also move one point sideways—but never backward. */
+    xiangqiCourseSoldierIntro: string;
+    /** You recognize four advanced-Soldier killing formations. */
+    xiangqiCourseSoldierKillsComplete: string;
+    /** Across the river, Soldiers can take away palace exits with remarkable economy. */
+    xiangqiCourseSoldierKillsIntro: string;
+    /** The checking Soldier is protected by the Chariot; its partner closes f10 while the far-bank Soldier closes d10. */
+    xiangqiCourseSoldierKillsLevel1Explanation: string;
+    /** Move the left Soldier to e9 and knock on both palace doors. */
+    xiangqiCourseSoldierKillsLevel1Goal: string;
+    /** Double Ghosts Knocking · 二鬼拍门 */
+    xiangqiCourseSoldierKillsLevel1Title: string;
+    /** Two literal Chariots frame the attack while the palace Soldier delivers the check under central Chariot protection. */
+    xiangqiCourseSoldierKillsLevel2Explanation: string;
+    /** Advance the Soldier—the army’s third Chariot—into e9. */
+    xiangqiCourseSoldierKillsLevel2Goal: string;
+    /** Three Chariots Harassing Advisor · 三车闹士 */
+    xiangqiCourseSoldierKillsLevel2Title: string;
+    /** The Soldier occupies the dragon court, gives check, and is protected by the rear Chariot while the side exits are sealed. */
+    xiangqiCourseSoldierKillsLevel3Explanation: string;
+    /** Seat the Soldier in the palace center at e9. */
+    xiangqiCourseSoldierKillsLevel3Goal: string;
+    /** Centroid Pawn Attack · 小鬼坐龙廷 */
+    xiangqiCourseSoldierKillsLevel3Title: string;
+    /** The Red General supports the Soldier through the open file and sends the enemy General “back to the hall” with no legal exit. */
+    xiangqiCourseSoldierKillsLevel4Explanation: string;
+    /** Escort the veteran Soldier into e9. */
+    xiangqiCourseSoldierKillsLevel4Goal: string;
+    /** Repatriation of the Buddha · 送佛归殿 */
+    xiangqiCourseSoldierKillsLevel4Title: string;
+    /** Four advanced-Soldier nets */
+    xiangqiCourseSoldierKillsSubtitle: string;
+    /** Soldier Killing Methods */
+    xiangqiCourseSoldierKillsTitle: string;
+    /** 兵 and 卒 were ranks for foot soldiers. Their growing mobility evokes an army pressing deep into enemy territory. */
+    xiangqiCourseSoldierLevel1Culture: string;
+    /** Before the river, only forward. Across it, forward or sideways. A Soldier never retreats and never promotes. */
+    xiangqiCourseSoldierLevel1Explanation: string;
+    /** Advance twice, then maneuver sideways beyond the river. */
+    xiangqiCourseSoldierLevel1Goal: string;
+    /** Cross the river */
+    xiangqiCourseSoldierLevel1Title: string;
+    /** Advance; after the river, move sideways */
+    xiangqiCourseSoldierSubtitle: string;
+    /** The Soldiers · 兵 / 卒 */
+    xiangqiCourseSoldierTitle: string;
+    /** Learn by playing */
+    xiangqiCourseSubtitle: string;
+    /** Win material, trade with purpose, and build a practice habit. */
+    xiangqiCourseTacticsDescription: string;
+    /** 业1 · Basic Tactics */
+    xiangqiCourseTacticsName: string;
+    /** Fundamentals of Xiangqi */
+    xiangqiCourseTitle: string;
+    /** Checking this lesson with the Xiangqi rules engine… */
+    xiangqiCourseValidatingHeading: string;
+    /** Validating position… */
+    xiangqiCourseValidatingInline: string;
+    /** This lesson position was rejected */
+    xiangqiCourseValidationRejectedHeading: string;
+    /** Lesson unavailable until its position passes Xiangqi validation. */
+    xiangqiCourseValidationUnavailable: string;
   };
 }

@@ -5,9 +5,6 @@
   <plurals name="supportedNbMonths">
     <item quantity="other">Telah menyokong lichess.org sebagai %2$s untuk %1$s bulan</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="other">%1$s posisi di %2$s dilatih</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="other">%s soalan latihan selesai</item>
   </plurals>

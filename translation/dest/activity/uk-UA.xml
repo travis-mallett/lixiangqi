@@ -3,113 +3,107 @@
   <string name="activity">Активність</string>
   <string name="hostedALiveStream">Проведено пряму трансляцію</string>
   <plurals name="supportedNbMonths">
-    <item quantity="one">Підтримує lichess.org протягом %1$s місяця як %2$s</item>
-    <item quantity="few">Підтримує lichess.org протягом %1$s місяців як %2$s</item>
-    <item quantity="many">Підтримує lichess.org протягом %1$s місяців як %2$s</item>
-    <item quantity="other">Підтримує lichess.org протягом %1$s місяців як %2$s</item>
-  </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Виконано %1$s вправу в %2$s</item>
-    <item quantity="few">Виконано %1$s вправи в %2$s</item>
-    <item quantity="many">Виконано %1$s вправ в %2$s</item>
-    <item quantity="other">Виконано %1$s вправ в %2$s</item>
+    <item quantity="one">Підтримує LiXiangQi у статусі «%2$s» уже %1$s місяць</item>
+    <item quantity="few">Підтримує LiXiangQi у статусі «%2$s» уже %1$s місяці</item>
+    <item quantity="many">Підтримує LiXiangQi у статусі «%2$s» уже %1$s місяців</item>
+    <item quantity="other">Підтримує LiXiangQi у статусі «%2$s» уже %1$s місяця</item>
   </plurals>
   <plurals name="solvedNbPuzzles">
-    <item quantity="one">Вирішено %s тактичну задачу</item>
-    <item quantity="few">Вирішено %s тактичні задачі</item>
-    <item quantity="many">Вирішено %s тактичних задач</item>
-    <item quantity="other">Вирішено %s тактичних задач</item>
+    <item quantity="one">Розв’язано %s тренувальну задачу</item>
+    <item quantity="few">Розв’язано %s тренувальні задачі</item>
+    <item quantity="many">Розв’язано %s тренувальних задач</item>
+    <item quantity="other">Розв’язано %s тренувальної задачі</item>
   </plurals>
   <plurals name="playedNbGames">
-    <item quantity="one">Зіграно %1$s гру в %2$s</item>
-    <item quantity="few">Зіграно %1$s гри в %2$s</item>
-    <item quantity="many">Зіграно %1$s ігор в %2$s</item>
-    <item quantity="other">Зіграно %1$s ігор в %2$s</item>
+    <item quantity="one">Зіграно %1$s партію у %2$s</item>
+    <item quantity="few">Зіграно %1$s партії у %2$s</item>
+    <item quantity="many">Зіграно %1$s партій у %2$s</item>
+    <item quantity="other">Зіграно %1$s партії у %2$s</item>
   </plurals>
   <plurals name="postedNbMessages">
-    <item quantity="one">Опубліковано %1$s повідомлення в %2$s</item>
-    <item quantity="few">Опубліковано %1$s повідомлення в %2$s</item>
-    <item quantity="many">Опубліковано %1$s повідомлень в %2$s</item>
-    <item quantity="other">Опубліковано %1$s повідомлень в %2$s</item>
+    <item quantity="one">Опубліковано %1$s повідомлення в темі «%2$s»</item>
+    <item quantity="few">Опубліковано %1$s повідомлення в темі «%2$s»</item>
+    <item quantity="many">Опубліковано %1$s повідомлень в темі «%2$s»</item>
+    <item quantity="other">Опубліковано %1$s повідомлення в темі «%2$s»</item>
   </plurals>
   <plurals name="playedNbMoves">
     <item quantity="one">Зроблено %1$s хід</item>
     <item quantity="few">Зроблено %1$s ходи</item>
     <item quantity="many">Зроблено %1$s ходів</item>
-    <item quantity="other">Зроблено %1$s ходів</item>
+    <item quantity="other">Зроблено %1$s ходу</item>
   </plurals>
   <plurals name="inNbCorrespondenceGames">
-    <item quantity="one">у %1$s заочній грі</item>
-    <item quantity="few">у %1$s заочних іграх</item>
-    <item quantity="many">у %1$s заочних іграх</item>
-    <item quantity="other">у %1$s заочних ігор</item>
+    <item quantity="one">у %1$s заочній партії</item>
+    <item quantity="few">у %1$s заочних партіях</item>
+    <item quantity="many">у %1$s заочних партіях</item>
+    <item quantity="other">у %1$s заочної партії</item>
   </plurals>
   <plurals name="completedNbGames">
-    <item quantity="one">Зіграно %s заочну гру</item>
-    <item quantity="few">Зіграно %s заочні гри</item>
-    <item quantity="many">Зіграно %s заочних ігор</item>
-    <item quantity="other">Зіграно %s заочних ігор</item>
+    <item quantity="one">Завершено %s заочну партію</item>
+    <item quantity="few">Завершено %s заочні партії</item>
+    <item quantity="many">Завершено %s заочних партій</item>
+    <item quantity="other">Завершено %s заочної партії</item>
   </plurals>
   <plurals name="completedNbVariantGames">
-    <item quantity="one">Зіграно %1$s %2$s заочну гру</item>
-    <item quantity="few">Зіграно %1$s %2$s заочні гри</item>
-    <item quantity="many">Зіграно %1$s %2$s заочних ігор</item>
-    <item quantity="other">Зіграно %1$s %2$s заочних ігор</item>
+    <item quantity="one">Завершено %1$s заочну партію (%2$s)</item>
+    <item quantity="few">Завершено %1$s заочні партії (%2$s)</item>
+    <item quantity="many">Завершено %1$s заочних партій (%2$s)</item>
+    <item quantity="other">Завершено %1$s заочної партії (%2$s)</item>
   </plurals>
   <plurals name="followedNbPlayers">
-    <item quantity="one">Підписався на %s гравця</item>
-    <item quantity="few">Почав спостерігати за %s гравцями</item>
-    <item quantity="many">Почав спостерігати за %s гравцями</item>
-    <item quantity="other">Почав спостерігати за %s гравцями</item>
+    <item quantity="one">Підписка на %s гравця</item>
+    <item quantity="few">Підписка на %s гравців</item>
+    <item quantity="many">Підписка на %s гравців</item>
+    <item quantity="other">Підписка на %s гравця</item>
   </plurals>
   <plurals name="gainedNbFollowers">
-    <item quantity="one">Отримав %s нового підписника</item>
-    <item quantity="few">Отримав %s нових підписників</item>
-    <item quantity="many">Отримав %s нових підписників</item>
-    <item quantity="other">Отримав %s нових підписників</item>
+    <item quantity="one">%s новий підписник</item>
+    <item quantity="few">%s нові підписники</item>
+    <item quantity="many">%s нових підписників</item>
+    <item quantity="other">%s нового підписника</item>
   </plurals>
   <plurals name="hostedNbSimuls">
-    <item quantity="one">Провів %s сеанс одночасної гри</item>
-    <item quantity="few">Провів %s сеанси одночасної гри</item>
-    <item quantity="many">Провів %s сеансів одночасної гри</item>
-    <item quantity="other">Провів %s сеансів одночасної гри</item>
+    <item quantity="one">Проведено %s сеанс одночасної гри</item>
+    <item quantity="few">Проведено %s сеанси одночасної гри</item>
+    <item quantity="many">Проведено %s сеансів одночасної гри</item>
+    <item quantity="other">Проведено %s сеансу одночасної гри</item>
   </plurals>
   <plurals name="joinedNbSimuls">
-    <item quantity="one">Брав участь у %s сеансі одночасної гри</item>
-    <item quantity="few">Брав участь в %s сеансах одночасної гри</item>
-    <item quantity="many">Брав участь в %s сеансах одночасної гри</item>
-    <item quantity="other">Брав участь в %s сеансів одночасної гри</item>
+    <item quantity="one">Участь у %s сеансі одночасної гри</item>
+    <item quantity="few">Участь у %s сеансах одночасної гри</item>
+    <item quantity="many">Участь у %s сеансах одночасної гри</item>
+    <item quantity="other">Участь у %s сеансу одночасної гри</item>
   </plurals>
   <plurals name="createdNbStudies">
     <item quantity="one">Створено %s нове дослідження</item>
     <item quantity="few">Створено %s нові дослідження</item>
     <item quantity="many">Створено %s нових досліджень</item>
-    <item quantity="other">Створено %s нових досліджень</item>
+    <item quantity="other">Створено %s нового дослідження</item>
   </plurals>
   <plurals name="competedInNbTournaments">
-    <item quantity="one">Змагався в %s турнірі</item>
-    <item quantity="few">Змагався в %s турнірах</item>
-    <item quantity="many">Змагався в %s турнірах</item>
-    <item quantity="other">Змагався в %s турнірів</item>
+    <item quantity="one">Участь у %s турнірі Арени</item>
+    <item quantity="few">Участь у %s турнірах Арени</item>
+    <item quantity="many">Участь у %s турнірах Арени</item>
+    <item quantity="other">Участь у %s турніру Арени</item>
   </plurals>
   <plurals name="rankedInTournament">
-    <item quantity="one">Досяг #%1$s місця (кращі %2$s%%), зіграна %3$s гра, в турнірі: %4$s</item>
-    <item quantity="few">Досяг #%1$s місця (кращі %2$s%%), зіграно %3$s гри, турнір: %4$s</item>
-    <item quantity="many">Досяг #%1$s місця (кращі %2$s%%), зіграно %3$s ігор, турнір: %4$s</item>
-    <item quantity="other">Досяг #%1$s місця (кращі %2$s%%), зіграно %3$s ігор, турнір: %4$s</item>
+    <item quantity="one">Місце №%1$s (серед найкращих %2$s%%) у турнірі «%4$s», зіграно %3$s партію</item>
+    <item quantity="few">Місце №%1$s (серед найкращих %2$s%%) у турнірі «%4$s», зіграно %3$s партії</item>
+    <item quantity="many">Місце №%1$s (серед найкращих %2$s%%) у турнірі «%4$s», зіграно %3$s партій</item>
+    <item quantity="other">Місце №%1$s (серед найкращих %2$s%%) у турнірі «%4$s», зіграно %3$s партії</item>
   </plurals>
   <plurals name="competedInNbSwissTournaments">
-    <item quantity="one">Завершив %s турнір за швейцарською системою</item>
-    <item quantity="few">Завершив %s турніри за швейцарською системою</item>
-    <item quantity="many">Завершив %s турнірів за швейцарською системою</item>
-    <item quantity="other">Завершив %s турніри за швейцарською системою</item>
+    <item quantity="one">Участь у %s турнірі за швейцарською системою</item>
+    <item quantity="few">Участь у %s турнірах за швейцарською системою</item>
+    <item quantity="many">Участь у %s турнірах за швейцарською системою</item>
+    <item quantity="other">Участь у %s турніру за швейцарською системою</item>
   </plurals>
-  <string name="rankedInSwissTournament">Зайняв #%1$s місце в %2$s</string>
-  <string name="signedUp">Зареєструвався на lichess.org</string>
+  <string name="rankedInSwissTournament">Місце №%1$s у турнірі «%2$s»</string>
+  <string name="signedUp">Реєстрація на LiXiangQi</string>
   <plurals name="joinedNbTeams">
-    <item quantity="one">Приєднався до %s команди</item>
-    <item quantity="few">Приєднався до %s команд</item>
-    <item quantity="many">Приєднався до %s команд</item>
-    <item quantity="other">Приєднався до %s команд</item>
+    <item quantity="one">Приєднання до %s команди</item>
+    <item quantity="few">Приєднання до %s команд</item>
+    <item quantity="many">Приєднання до %s команд</item>
+    <item quantity="other">Приєднання до %s команди</item>
   </plurals>
 </resources>

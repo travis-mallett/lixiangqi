@@ -1,2 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="zeroAdsAndNoTracking">Azikho izikhangiso, akukho ukulandelelwa</string>
+  <string name="correspondenceWithConditionalPremoves">I-xiangqi yokubhalelana eneminyakazo ehlelwa kusengaphambili ngokwemibandela</string>
+  <string name="nativeXiangqiGames">Imidlalo ye-xiangqi yomdabu</string>
+  <string name="deepXServerAnalysis">Ukuhlaziya okujulile kwe-%s kuseva</string>
+  <plurals name="gamesPerDay">
+    <item quantity="one">Umdlalo ongu-%s ngosuku</item>
+    <item quantity="other">Imidlalo engu-%s ngosuku</item>
+  </plurals>
+  <string name="boardEditorAndAnalysisBoardWithEngine">Isihleli sebhodi nebhodi lokuhlaziya okune-%s</string>
+  <string name="cloudEngineAnalysis">Ukuhlaziya ngenjini esefwini</string>
+  <string name="studies">Izifundo (ukuhlaziya okulondolozwayo nokwabelwana ngakho)</string>
+  <string name="chessInsights">Izibalo ze-xiangqi (ukuhlaziywa kwendlela odlala ngayo ngokuningiliziwe)</string>
+  <string name="allChessBasicsLessons">Zonke izifundo zezisekelo ze-xiangqi</string>
+  <string name="tacticalPuzzlesFromUserGames">Amaphazili amaqhinga avela emidlalweni yabasebenzisi</string>
+  <string name="personalOpeningExplorerX">%1$s (kusebenza naku-%2$s)</string>
+  <string name="personalOpeningExplorer">Ukuhlola izindlela zakho zokuvula</string>
+  <string name="globalOpeningExplorerInNbGames">Ukuhlola izindlela zokuvula zomhlaba wonke (imidlalo engu-%s!)</string>
+  <string name="endgameTablebase">Isizindalwazi seziphetho ezinezinhlamvu eziyisikhombisa</string>
+  <string name="downloadOrUploadAnyGameAsPgn">Landa noma ulayishe noma yimuphi umdlalo ngefomethi ye-PGN</string>
+  <string name="tvForumBlogTeamsMessagingFriendsChallenges">Ibhulogi, inkundla, amaqembu, i-TV, imiyalezo, abangani, izinselele</string>
+  <string name="lightOrDarkThemeCustomBoardsPiecesAndBackground">Itimu ekhanyayo noma emnyama, amabhodi, izinhlamvu nengemuva okwenziwe ngokwezifiso</string>
+  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">I-xiangqi ye-UltraBullet, Bullet, Blitz, Rapid, yakudala neyokubhalelana</string>
+  <string name="allFeaturesToCome">Zonke izici ezisazofika, kuze kube phakade!</string>
+  <string name="landscapeSupportOnApp">Amafoni namathebulethi e-iPhone ne-Android, nokusekelwa kokubuka ngokuvundlile</string>
+  <string name="everybodyGetsAllFeaturesForFree">Yebo, womabili ama-akhawunti anezici ezifanayo!</string>
+  <string name="weBelieveEveryChessPlayerDeservesTheBest">Sikholelwa ukuthi wonke umdlali we-xiangqi ufanelwe okungcono kakhulu, ngakho-ke:</string>
+  <string name="allFeaturesAreFreeForEverybody">Zonke izici zimahhala kuwo wonke umuntu, kuze kube phakade!</string>
+  <string name="ifYouLoveLichess">Uma uthanda i-LiXiangQi,</string>
+  <string name="supportUsWithAPatronAccount">Sisekele nge-akhawunti yomxhasi!</string>
+</resources>

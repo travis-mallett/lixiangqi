@@ -15,7 +15,7 @@ export default async function initModule(): Promise<DasherCtrl> {
   let vnode: VNode,
     ctrl: DasherCtrl | undefined = undefined;
 
-  const $el = $('#dasher_app').html(`<div class="initiating">${spinnerHtml}</div>`);
+  const $el = $('#dasher_app').html(`<div class="initiating">${spinnerHtml()}</div>`);
   const element = $el.empty()[0] as HTMLElement;
 
   const redraw: Redraw = () => {

@@ -3,12 +3,8 @@
   <string name="activity">Δραστηριότητα</string>
   <string name="hostedALiveStream">Μεταδίδει ζωντανά</string>
   <plurals name="supportedNbMonths">
-    <item quantity="one">Υποστήριξε το lichess για %1$s μήνα ως %2$s</item>
-    <item quantity="other">Υποστήριξε το lichess για %1$s μήνες ως %2$s</item>
-  </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Εξασκήθηκε %1$s θέση σε %2$s</item>
-    <item quantity="other">Εξασκήθηκε %1$s θέσεις σε %2$s</item>
+    <item quantity="one">Υποστήριξε το LiXiangQi για %1$s μήνα ως %2$s</item>
+    <item quantity="other">Υποστήριξε το LiXiangQi για %1$s μήνες ως %2$s</item>
   </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Έλυσε %s τακτικό γρίφο</item>
@@ -71,7 +67,7 @@
     <item quantity="other">Αγωνίστηκε σε %s ελβετικά τουρνουά</item>
   </plurals>
   <string name="rankedInSwissTournament">Κατατάχθηκε #%1$s στο τουρνουά %2$s</string>
-  <string name="signedUp">Έκανε εγγραφή στο lichess.org</string>
+  <string name="signedUp">Έγινε μέλος του LiXiangQi</string>
   <plurals name="joinedNbTeams">
     <item quantity="one">Έγινε μέλος %s ομάδας</item>
     <item quantity="other">Έγινε μέλος %s ομαδών</item>

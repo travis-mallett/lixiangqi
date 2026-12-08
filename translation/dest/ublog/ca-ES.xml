@@ -10,7 +10,7 @@
   <string name="likedBlogs">Entrades del blog que t\'han agradat</string>
   <plurals name="blogPosts">
     <item quantity="one">%s entrada del blog</item>
-    <item quantity="other"> %s entrades del blog</item>
+    <item quantity="other">%s entrades del blog</item>
   </plurals>
   <string name="continueReadingPost">Continua llegint aquesta entrada</string>
   <string name="lichessBlogPostsFromXYear">Entrades del blog de lichess de %s</string>
@@ -52,7 +52,7 @@
   <string name="imageAlt">Text alternatiu de la imatge</string>
   <string name="imageCredit">Crèdits de la imatge</string>
   <string name="deleteBlog">Elimina aquesta entrada del blog definitivament</string>
-  <string name="safeToUseImages">Es segur utilitzar imatges dels següents llocs web: </string>
+  <string name="safeToUseImages">Es segur utilitzar imatges dels següents llocs web:</string>
   <string name="selectPostTopics">Seleccioneu els temes dels quals tracta la vostra entrada</string>
   <string name="useImagesYouMadeYourself">També podeu utilitzar imatges que heu fet vosaltres mateixos, fotos que heu fet, captures del lichess... Qualsevol cosa que no té drets de còpia d\'algú altre.</string>
   <string name="safeAndRespectfulContent">Si us plau, compartiu només contingut segur i respectuós. No copieu el contingut d\'algú altre.</string>

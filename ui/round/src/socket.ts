@@ -1,6 +1,6 @@
 import { COLORS } from 'chessops';
 
-import { defined } from 'lib';
+import { defined, escapeHtml } from 'lib';
 import { throttle } from 'lib/async';
 import { actionColor, type Simul, setOnGame, isPlayerTurn, plyColor } from 'lib/game';
 import { pubsub } from 'lib/pubsub';
@@ -135,8 +135,8 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
       domDialog({
         easyClose: 'clickOutside',
         htmlText:
-          '<div><p>Simul complete!</p><br /><br />' +
-          `<a class="button" href="/simul/${simul.id}">Back to ${simul.name} simul</a></div>`,
+          `<div><p>${escapeHtml(i18n.site.roundSimulComplete)}</p><br /><br />` +
+          `<a class="button" href="/simul/${simul.id}">${escapeHtml(i18n.site.roundBackToSimul(simul.name))}</a></div>`,
       });
     },
   };

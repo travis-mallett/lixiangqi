@@ -273,7 +273,6 @@
   </plurals>
   <string name="viewTournament">zgana lo grinunjvi</string>
   <string name="backToTournament">xruti tu\'a lo grinunjvi</string>
-  <string name="thematic">rirci lo cfari keltcini</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">su\'o %s nunjvi je ke nilcre cnegau</item>
   </plurals>

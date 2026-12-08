@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">Lignes directrices de communication</string>
   <string name="blogRules">Règles relatives aux blogues</string>
   <string name="fairPlay">Esprit sportif</string>
+  <string name="temporarilyRestrictedFromPlaying">Votre compte est temporairement soumis à une restriction de jeu.</string>
 </resources>

@@ -1,2 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="lichessMobileApp">App mobile LiXiangQi</string>
+  <string name="returningToApp">Ritorno all’app LiXiangQi</string>
+  <string name="ifAppDoesNotOpenAutomatically">Se l’app non si apre automaticamente, tocca il pulsante “%s”.</string>
+  <string name="openTheApp">Apri l’app LiXiangQi</string>
+  <string name="viewAllReleases">Vedi %s su GitHub</string>
+  <string name="allReleases">tutte le versioni</string>
+  <string name="downloadOnAppleAppStore">Scarica dall’App Store</string>
+  <string name="downloadOnGooglePlay">Scarica da Google Play</string>
+  <string name="downloadOnFdroid">Scarica da F-Droid</string>
+  <string name="lichessMobileScreen">Schermata dell’app mobile LiXiangQi</string>
+</resources>

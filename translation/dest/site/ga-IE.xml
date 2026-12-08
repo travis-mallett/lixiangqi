@@ -416,7 +416,6 @@
   <string name="viewTournament">Féach ar chomórtas</string>
   <string name="backToTournament">Fill ar an chomórtas</string>
   <string name="noDrawBeforeSwissLimit">Ní féidir cluiche cothroma a aontú sula n-imrítear 30 beart i gcomórtas Eilvéiseach.</string>
-  <string name="thematic">Téamach</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s cluiche rátáilte</item>
     <item quantity="two">≥ %s cluichí rátáilte</item>

@@ -85,10 +85,10 @@ export default function makeRenderers(): Renderers {
     titledTourney: {
       html: n =>
         generic(n, '/tournament/' + n.content.id, licon.Trophy, [
-          h('span', [h('strong', 'Lixiangqi Titled Arena'), drawTime(n)]),
+          h('span', [h('strong', i18n.site.titledArenaNotification), drawTime(n)]),
           h('span', n.content.text),
         ]),
-      text: _ => 'Lixiangqi Titled Arena',
+      text: _ => i18n.site.titledArenaNotification,
     },
     reportedBanned: {
       html: n =>
@@ -134,14 +134,16 @@ export default function makeRenderers(): Renderers {
     planStart: {
       html: n =>
         generic(n, '/patron', licon.Wings, [
-          h('span', [h('strong', 'You just became a Lixiangqi Patron.'), drawTime(n)]),
+          h('span', [h('strong', i18n.site.becamePatronNotification), drawTime(n)]),
         ]),
-      text: _ => 'You just became a Lixiangqi Patron.',
+      text: _ => i18n.site.becamePatronNotification,
     },
     planExpire: {
       html: n =>
-        generic(n, '/patron', licon.Wings, [h('span', [h('strong', 'Patron account expired'), drawTime(n)])]),
-      text: _ => 'Patron account expired',
+        generic(n, '/patron', licon.Wings, [
+          h('span', [h('strong', i18n.site.patronAccountExpired), drawTime(n)]),
+        ]),
+      text: _ => i18n.site.patronAccountExpired,
     },
     rankRefund: {
       html: n =>
@@ -173,13 +175,14 @@ export default function makeRenderers(): Renderers {
     recap: {
       html: n => {
         site.asset.loadI18n('recap');
-        const title = i18n.recap?.recapReady?.(n.content.year) || `Your ${n.content.year} recap is ready!`;
-        const text = i18n.recap?.awaitQuestion || 'What have you been up to this year?';
+        const title =
+          i18n.recap?.recapReady?.(n.content.year) || i18n.site.recapNotificationReady(n.content.year);
+        const text = i18n.recap?.awaitQuestion || i18n.site.recapNotificationQuestion;
         return generic(n, '/recap', licon.Logo, [h('span', h('strong', title)), h('span', text)]);
       },
       text: n => {
         site.asset.loadI18n('recap');
-        return i18n.recap?.recapReady?.(n.content.year) || `Your ${n.content.year} recap is ready!`;
+        return i18n.recap?.recapReady?.(n.content.year) || i18n.site.recapNotificationReady(n.content.year);
       },
     },
   };
@@ -189,9 +192,9 @@ const jobDone = (name: string): Renderer => ({
   html: n =>
     generic(n, '/@/' + n.content.user!.name + '?mod', licon.Agent, [
       h('span', [h('strong', userFullName(n.content.user)), drawTime(n)]),
-      h('span', `${name} job complete!`),
+      h('span', i18n.site.moderatorJobComplete(name)),
     ]),
-  text: n => `${n.content.user!.name}: ${name} job complete!`,
+  text: n => i18n.site.moderatorUserJobComplete(n.content.user!.name, name),
 });
 
 function generic(n: Notification, url: string | undefined, licon: DataIcon, content: VNode[]): VNode {
@@ -211,6 +214,6 @@ function drawTime(n: Notification) {
 }
 
 function userFullName(u?: LightUser) {
-  if (!u) return 'Anonymous';
+  if (!u) return i18n.site.anonymous;
   return u.title ? u.title + ' ' + u.name : u.name;
 }

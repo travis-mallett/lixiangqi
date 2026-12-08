@@ -6,10 +6,6 @@
     <item quantity="one">გახდა lichess.org-ის %2$s %1$s თვით</item>
     <item quantity="other">გახდა lichess.org-ის %2$s %1$s თვით</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">გაიარა პრაქტიკა %2$s-ის %1$s პოზიციაში</item>
-    <item quantity="other">გაიარა პრაქტიკა %2$s-ის %1$s პოზიციაში</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">გაიარა პრაქტიკა %s პოზიციაში</item>
     <item quantity="other">გაიარა პრაქტიკა %s პოზიციაში</item>

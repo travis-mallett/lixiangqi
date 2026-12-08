@@ -42,4 +42,19 @@
     <item quantity="other">Nalezeno %s her</item>
   </plurals>
   <string name="ratingExplanation">Průměrné hodnocení obou hráčů</string>
+  <string name="sourceArena">Aréna</string>
+  <string name="sourceSwiss">Švýcarský</string>
+  <string name="invalidDateRange">Datum a čas začátku musí předcházet datu a času konce.</string>
+  <string name="all">Vše</string>
+  <string name="sourceFriend">Přítel</string>
+  <string name="sourceAi">AI</string>
+  <string name="sourcePosition">Pozice</string>
+  <string name="sourceSimul">Simultánka</string>
+  <string name="sourcePool">Volná hra</string>
+  <string name="computerLevel">úroveň %s</string>
+  <string name="resultClockFlag">Prohra na čas</string>
+  <string name="resultVariantEnd">Konec varianty</string>
+  <string name="resultInsufficientMaterialClaim">Uplatnění nedostatečného materiálu</string>
+  <string name="resultMate">Mat</string>
+  <string name="resultResign">Vzdání</string>
 </resources>

@@ -37,7 +37,7 @@ export class AnalysisTabsView<T extends Pick<AnalysisTab, 'id' | 'title' | 'kind
       select.id = `xiangqi-analysis-tab-${tab.id}`;
       select.role = 'tab';
       select.textContent = tab.title;
-      select.title = tab.kind === 'game' ? `Database game: ${tab.title}` : tab.title;
+      select.title = tab.kind === 'game' ? i18n.site.analysisDatabaseGameTab(tab.title) : tab.title;
       select.disabled = pending;
       select.setAttribute('aria-selected', String(tab.id === activeId));
       select.tabIndex = tab.id === activeId ? 0 : -1;
@@ -73,8 +73,8 @@ export class AnalysisTabsView<T extends Pick<AnalysisTab, 'id' | 'title' | 'kind
         close.type = 'button';
         close.className = 'xiangqi-analysis__tab-close';
         close.dataset.icon = licon.X;
-        close.title = `Close ${tab.title}`;
-        close.setAttribute('aria-label', `Close ${tab.title}`);
+        close.title = i18n.site.analysisCloseNamedTab(tab.title);
+        close.setAttribute('aria-label', i18n.site.analysisCloseNamedTab(tab.title));
         close.disabled = pending;
         close.addEventListener('click', () => this.options.close(tab.id));
         wrapper.append(close);
@@ -86,8 +86,8 @@ export class AnalysisTabsView<T extends Pick<AnalysisTab, 'id' | 'title' | 'kind
     add.type = 'button';
     add.className = 'xiangqi-analysis__tab-add';
     add.dataset.icon = licon.PlusButton;
-    add.title = 'New analysis tab';
-    add.setAttribute('aria-label', 'New analysis tab');
+    add.title = i18n.site.analysisNewTab;
+    add.setAttribute('aria-label', i18n.site.analysisNewTab);
     add.disabled = pending || tabs.length >= MAX_ANALYSIS_TABS;
     add.addEventListener('click', this.options.add);
     this.options.element.replaceChildren(...elements, add);
@@ -102,7 +102,7 @@ export class AnalysisTabsView<T extends Pick<AnalysisTab, 'id' | 'title' | 'kind
     input.value = tab.title;
     input.maxLength = MAX_ANALYSIS_TAB_TITLE_LENGTH;
     input.spellcheck = false;
-    input.setAttribute('aria-label', `Rename ${tab.title}`);
+    input.setAttribute('aria-label', i18n.site.analysisRenameNamedTab(tab.title));
 
     let finished = false;
     const finish = (commit: boolean): void => {

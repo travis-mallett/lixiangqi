@@ -23,7 +23,9 @@ final class AuthorizeUi(helpers: Helpers)(
     val cssClass = customUi.map(_.cssClass)
     val logo = customUi.map(customLogo) |
       lila.ui.bits.logo
-    Page(signedClient.fold("Authorization")(c => s"Allow ${c.displayName}"))
+    Page(
+      signedClient.fold(trans.web.oauthAuthorization.txt())(c => trans.web.oauthAllowApp.txt(c.displayName))
+    )
       .css("bits.oauth")
       .js(Esm("bits.oauth"))
       .flag(_.noHeader)
@@ -34,21 +36,22 @@ final class AuthorizeUi(helpers: Helpers)(
           div(cls := "oauth__top")(
             logo,
             signedClient match
-              case Some(client) => h2("Allow ", span(cls := "oauth__client-name")(client.displayName))
-              case None => frag(h2("Allow"), strong(code(prompt.redirectUri.origin)))
+              case Some(client) =>
+                h2(trans.web.oauthAllowApp(span(cls := "oauth__client-name")(client.displayName)))
+              case None => frag(h2(trans.web.oauthAllow.txt()), strong(code(prompt.redirectUri.origin)))
           ),
-          prompt.redirectUri.insecure.option(flashMessage("warning")("Does not use a secure connection")),
+          prompt.redirectUri.insecure
+            .option(flashMessage("warning")(trans.web.oauthDoesNotUseASecureConnection.txt())),
           postForm(
             id := "oauth-authorize",
+            attr("data-success-message") := trans.web.oauthReturnToApp.txt(),
             action := s"${routes.OAuth.authorizeApply}?${ctx.req.rawQueryString}"
           )(
             p(cls := "oauth__access-text")(
-              "to access your ",
-              strong(otherUserRequested.fold(me.username)(_.name)),
-              " account"
+              trans.web.oauthAccessAccount(strong(otherUserRequested.fold(me.username)(_.name)))
             ),
             if signedClient.isDefined then emptyFrag
-            else if prompt.scopes.isEmpty then ul(li("Only public data"))
+            else if prompt.scopes.isEmpty then ul(li(trans.web.oauthOnlyPublicData.txt()))
             else
               ul(cls := "oauth__scopes"):
                 prompt.scopes.value.map: scope =>
@@ -58,8 +61,7 @@ final class AuthorizeUi(helpers: Helpers)(
               otherUserRequested match
                 case Some(otherUser) =>
                   a(cls := "button", href := switchLoginUrl(switchLoginRoute, otherUser.name.some))(
-                    "Log in as ",
-                    otherUser.name
+                    trans.web.oauthLogInAs.txt(otherUser.name)
                   )
                 case None =>
                   val danger = prompt.isDanger && signedClient.isEmpty
@@ -75,12 +77,13 @@ final class AuthorizeUi(helpers: Helpers)(
                     ),
                     dataIcon := danger.option(Icon.CautionTriangle),
                     signedClient.isEmpty.option(disabled),
-                    title := s"The website ${prompt.redirectUri.host | prompt.redirectUri.withoutQuery} will get access to your Lixiangqi account. Continue?"
+                    title := trans.web.oauthClientAccessConfirmation
+                      .txt(prompt.redirectUri.host | prompt.redirectUri.withoutQuery)
                   ):
-                    signedClient.fold("Authorize"): c =>
-                      s"Sign in with ${c.displayName}"
+                    signedClient.fold(trans.web.oauthAuthorize.txt()): c =>
+                      trans.web.oauthSignInWithClient.txt(c.displayName)
             ),
-            footer(prompt, signedClient, otherUserRequested, switchLoginRoute)
+            footer(prompt, signedClient, otherUserRequested, switchLoginRoute)(using ctx, summon[Translate])
           )
         )
 
@@ -92,21 +95,25 @@ final class AuthorizeUi(helpers: Helpers)(
       signedClient: Option[OAuthSignedClient],
       otherUserRequested: Option[LightUser],
       switchLoginRoute: play.api.mvc.Call
-  )(using ctx: Context) =
+  )(using ctx: Context, t: Translate) =
     div(cls := "oauth__footer")(
       ctx.me.ifTrue(otherUserRequested.isEmpty).map { me =>
         p(
-          "Not ",
-          me.username,
-          "? ",
-          a(href := switchLoginUrl(switchLoginRoute, none))(trans.site.signIn())
+          trans.web.oauthNotYourAccount(
+            me.username,
+            a(href := switchLoginUrl(switchLoginRoute, none))(trans.site.signIn())
+          )
         )
       },
       signedClient match
-        case Some(client) => p(s"Not using ${client.displayName}? ", a(href := prompt.cancelUrl)("Cancel"))
+        case Some(client) =>
+          p(
+            trans.web
+              .oauthNotUsingClient(client.displayName, a(href := prompt.cancelUrl)(trans.site.cancel.txt()))
+          )
         case None =>
           prompt.trusted.not.option:
-            p(cls := List("danger" -> prompt.isDanger))("Not owned or operated by lixiangqi")
+            p(cls := List("danger" -> prompt.isDanger))(trans.web.oauthThirdPartyNotice.txt())
     )
 
   private def oauthClientLanguage(using orig: Translate, custom: Option[AuthCustomUi]): Translate =

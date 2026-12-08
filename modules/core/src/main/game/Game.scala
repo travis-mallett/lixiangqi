@@ -327,8 +327,10 @@ case class Game(
 
   def isBeingPlayed = !isPgnImport && !finishedOrAborted
 
+  def notebookEligible = isCorrespondence || isUnlimited
+
   def forecastable =
-    !isBanqi && xiangqi.janggiSetup.isEmpty && started && playable && isCorrespondence && !hasAi
+    notebookEligible && !isBanqi && xiangqi.janggiSetup.isEmpty && started && playable
 
   def userIds: List[UserId] = players.flatMap(_.userId)
 

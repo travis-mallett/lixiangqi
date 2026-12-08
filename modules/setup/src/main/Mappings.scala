@@ -43,7 +43,7 @@ private object Mappings:
       "firstMoves" -> optional(number.verifying(MoveTimeLimit.validFirstMoves)),
       "firstSeconds" -> optional(number.verifying(MoveTimeLimit.validSeconds))
     )(MoveTimeLimitData.apply)(data => Some((data.seconds, data.firstMoves, data.firstSeconds)))
-      .verifying("Both firstMoves and firstSeconds are required", _.complete)
+      .verifying("validation:bothFirstmovesAndFirstsecondsAreRequired", _.complete)
       .transform[MoveTimeLimit](_.toDomain, MoveTimeLimitData.fromDomain)
   val daysChoices = Days.from(List(1, 2, 3, 5, 7, 10, 14))
   val days = typeIn(daysChoices.toSet)

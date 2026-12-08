@@ -9,7 +9,6 @@ import { type VNode, bind, onInsert, hl } from 'lib/view';
 import { watchers } from 'lib/view/watchers';
 
 import type AnalyseCtrl from '@/ctrl';
-import forecastView from '@/forecast/forecastView';
 import { view as keyboardView } from '@/keyboard';
 import { relayView } from '@/study/relay/relayView';
 import type * as studyDeps from '@/study/studyDeps';
@@ -84,7 +83,7 @@ function analyseView(ctrl: AnalyseCtrl, deps?: typeof studyDeps): VNode {
         hl('aside#analysis-sidebar.analyse__side', [
           renderLocalWorkspaceSide(
             ctrl,
-            [ctrl.forecast && forecastView(ctrl, ctrl.forecast), backToGame],
+            [backToGame],
             [
               ctrl.chatCtrl && renderChat(ctrl.chatCtrl),
               hl('div.chat__members.none', { hook: onInsert(watchers) }),
@@ -115,7 +114,7 @@ function analyseView(ctrl: AnalyseCtrl, deps?: typeof studyDeps): VNode {
           }
         }),
       },
-      [ctrl.forecast && forecastView(ctrl, ctrl.forecast), backToGame],
+      [backToGame],
     ),
     ctrl.chatCtrl && renderChat(ctrl.chatCtrl, { insert: v => fixChatHeight(v.elm) }),
     hl('div.chat__members.none', { hook: onInsert(watchers) }),

@@ -30,7 +30,7 @@ object boardViewer:
     views.base.embed.minimal(
       title = "LiXiangQi",
       cssKeys = List("viewer.embed"),
-      i18nModules = List(_.site),
+      i18nModules = List(_.site, _.study),
       csp = _.withExternalEngine(env.fishnet.explorerEndpoint),
       modules = esmInitObj(
         "viewer.embed",

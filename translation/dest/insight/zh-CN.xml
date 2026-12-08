@@ -8,4 +8,37 @@
   <string name="crunchingData">正在为您处理数据，请稍候！</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">或许可以请他们更改 %s？</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">洞察设置</string>
+  <string name="xiangqiInsights">象棋数据分析</string>
+  <string name="insightsHeading">数据分析</string>
+  <string name="insightPresets">预设</string>
+  <string name="insightFilters">筛选条件</string>
+  <string name="clearAllFilters">清除所有筛选条件</string>
+  <string name="insightsUnavailable">数据分析暂时不可用。</string>
+  <string name="tryAgainLater">请稍后重试。</string>
+  <string name="gamesUsedForInsight">生成此分析结果所用的部分对局</string>
+  <string name="newGamesToLearnFrom">有新对局可供分析了！</string>
+  <string name="updateInsights">更新分析</string>
+  <string name="tryOutTutor">试用棋力指导</string>
+  <string name="compareToYourPeers">与同水平棋手比一比！</string>
+  <string name="insightCrunchingData">正在为您处理数据！</string>
+  <string name="insightDefinitions">术语解释</string>
+  <string name="insightCountsSelected">已选择 %1$s / %2$s 项</string>
+  <string name="insightPresetRatingGain">与较弱还是较强的对手对弈时，我能赢得更多等级分？</string>
+  <string name="insightPresetMoveSpeed">在超快棋和快棋中，我走各种棋子的速度如何？</string>
+  <string name="insightPresetSideAccuracy">我执红和执黑时的着法准确率如何？</string>
+  <string name="insightPresetPunishBlunders">在对局各阶段，对方出现严重失误时，我有多大把握抓住机会？</string>
+  <string name="insightPresetMaterialImbalance">子力不平衡如何影响我的战绩？</string>
+  <string name="insightPresetTimePressure">时间紧张时，我的着法准确率如何？</string>
+  <string name="insightPresetOpponentRating">各变体中，我的对手平均等级分是多少？</string>
+  <string name="insightPresetOpeningAccuracy">开局阶段，我运用各种棋子的表现如何？</string>
+  <string name="insightPresetAcplByDate">按日期统计的平均厘兵损失</string>
+  <string name="insightPresetBlursByDate">按日期统计的页面失焦次数</string>
+  <string name="insightPresetAcplByBlur">按页面失焦情况统计的平均厘兵损失</string>
+  <string name="insightPresetBlursByResult">按对局结果统计的页面失焦次数</string>
+  <string name="insightPresetAcplByTimeVariance">按用时方差统计的平均厘兵损失</string>
+  <string name="insightPresetBlurByTimeVariance">按用时方差统计的页面失焦情况</string>
+  <string name="insightPresetTimeVarianceByDate">按日期统计的用时方差</string>
+  <string name="insightSelectAll">全选</string>
+  <string name="insightAllSelected">已全选</string>
+  <string name="insightNoMatchesFound">未找到匹配项</string>
 </resources>

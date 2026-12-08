@@ -1,4 +1,4 @@
-import { attributesModule, classModule, init } from 'snabbdom';
+import { attributesModule, classModule, propsModule, init } from 'snabbdom';
 
 import { displayColumns, isTouchDevice } from 'lib/device';
 import menuHover from 'lib/menuHover';
@@ -31,7 +31,7 @@ export function mountRoom(
   onResize: () => void = () => {},
 ): { redraw: () => void; destroy: () => void } {
   element.replaceChildren();
-  const patch = init([classModule, attributesModule]);
+  const patch = init([classModule, attributesModule, propsModule]);
   let vnode = patch(element, view());
   let destroyed = false;
   const redraw = () => {

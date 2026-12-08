@@ -397,7 +397,6 @@
   <string name="viewTournament">Se turneringen</string>
   <string name="backToTournament">Tilbage til turneringen</string>
   <string name="noDrawBeforeSwissLimit">Du kan ikke spille remis i en schweizerturnering, før der er lavet 30 træk.</string>
-  <string name="thematic">Tematisk</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s ratet parti</item>
     <item quantity="other">≥ %s ratede partier</item>

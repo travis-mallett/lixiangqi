@@ -30,7 +30,7 @@ export async function initModule(): Promise<void> {
             .formToXhr(form, this)
             .then(html => $zone.replaceWith(html))
             .then(() => loadNoteZone())
-            .catch(() => alert('Invalid note, is it too short or too long?')),
+            .catch(() => alert(i18n.site.invalidNoteLength)),
         );
       return false;
     });

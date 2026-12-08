@@ -371,7 +371,6 @@
   <string name="viewTournament">ดูทัวร์นาเมนต์</string>
   <string name="backToTournament">กลับสู่ทัวร์นาเมนต์</string>
   <string name="noDrawBeforeSwissLimit">คุณไม่สามารถขอเสมอได้ก่อนตาเดินที่ 30 ในทัวร์นาเมนต์สวิส</string>
-  <string name="thematic">ธีมาติก</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">≥ %s เกมที่คิดคะแนน</item>
   </plurals>

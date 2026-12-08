@@ -60,7 +60,7 @@
   <string name="studyPgn">Studioni PGN</string>
   <string name="chapterPgn">PGN e kapitullit</string>
   <string name="copyChapterPgn">Kopjo PGN</string>
-  <string name="copyRawChapterPgn">Kopjo PNG të Papërpunuar</string>
+  <string name="copyRawChapterPgn">Kopjo PGN të Papërpunuar</string>
   <string name="downloadGame">Shkarko lojën</string>
   <string name="studyUrl">URL Mësimi</string>
   <string name="currentChapterUrl">URL e Kapitullit Aktual</string>

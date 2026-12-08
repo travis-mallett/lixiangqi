@@ -15,7 +15,6 @@
   <string name="keyboardShortcuts">Anong mga keyboard shortcuts ang meron?</string>
   <string name="fairPlay">Patas na Laro</string>
   <string name="pleaseReadFairPlayPage">Para sa higit pang impormasyon, pakibasa ang aming %s</string>
-  <string name="whatVariantsCanIplay">Anong mga baryasyon ang puwede kong malaro sa Lichess?</string>
   <string name="explainingEnPassant">Itong legal na tira ay kilala bilang \"en passant\". Ang artikulong ito sa Wikipedia ay nagbibigay ng %1$s.
 
 Ito ay inilarawn sa panig 3.7.4.1 at 3.7.3.2 ng %2$s.

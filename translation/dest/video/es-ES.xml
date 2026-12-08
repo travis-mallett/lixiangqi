@@ -20,4 +20,23 @@
   <string name="videoNotFound">¡Vídeo no encontrado!</string>
   <string name="xByY">%1$s por %2$s</string>
   <string name="allNbVideoTags">Todas las etiquetas de vídeo %s</string>
+  <string name="seeAll">Ver todos</string>
+  <string name="curatedOrder">Orden recomendado</string>
+  <string name="uploadNewest">Fecha de subida (más recientes)</string>
+  <string name="uploadOldest">Fecha de subida (más antiguos)</string>
+  <string name="mostViewed">Más vistos en LiXiangQi</string>
+  <string name="titleOrder">Título</string>
+  <string name="libraryViewsHelp">Las visualizaciones cuentan a los usuarios que han iniciado sesión en LiXiangQi.</string>
+  <string name="browseByLevel">Explora los vídeos por nivel y tema.</string>
+  <string name="manageTags">Gestionar etiquetas</string>
+  <string name="tagDescription">Descripción de la etiqueta</string>
+  <string name="editTag">Editar etiqueta</string>
+  <string name="tagOrderHelp">Organiza las secciones de la página de vídeos. Arrastra las filas desde el controlador o usa los botones de flecha. Selecciona una etiqueta para editar su descripción y el orden de los vídeos.</string>
+  <string name="saveOrder">Guardar orden</string>
+  <string name="backToVideos">Volver a los vídeos</string>
+  <string name="reorderVideos">Reordenar vídeos</string>
+  <string name="videoOrderHelp">Establece el orden recomendado de esta etiqueta. Arrastra las filas desde el controlador o usa los botones de flecha.</string>
+  <string name="moveUp">Subir</string>
+  <string name="moveDown">Bajar</string>
+  <string name="uploadDateHelp">Los vídeos cuya fecha de subida se desconoce aparecen al final.</string>
 </resources>

@@ -6,10 +6,6 @@
     <item quantity="one">সাপোর্ট করেছেন lichess.org সাইটকে %1$s মাসের জন্য %2$s হিসেবে</item>
     <item quantity="other">সাপোর্ট করেছেন lichess.org সাইটকে %1$s মাসের জন্য %2$s হিসেবে</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">অভ্যস্ত %1$s অবস্থান করত %2$s</item>
-    <item quantity="other">অভ্যস্ত %1$s অবস্থান গুলো করত %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">সমাধান %s কৌশলগত ধাঁধা</item>
     <item quantity="other">সমাধান %s কৌশলগত ধাঁধাগুলো</item>

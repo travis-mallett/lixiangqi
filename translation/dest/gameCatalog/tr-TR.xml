@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">Seçili kaynaklardan puan durumu hesaplanamıyor.</string>
+  <string name="gameCatalogRedWins">Kırmızının galibiyetleri</string>
+  <string name="gameCatalogDraws">Beraberlikler</string>
+  <string name="gameCatalogBlackWins">Siyahın galibiyetleri</string>
+  <string name="gameCatalogNoOpenings">Açılış sınıflandırması yok.</string>
+  <string name="gameCatalogNoVenues">Oyun yeri bilgisi yok.</string>
+  <string name="gameCatalogUnspecifiedRound">Tur belirtilmemiş</string>
+  <string name="gameCatalogUnrecordedDate">Tarih kaydedilmemiş</string>
+  <string name="gameCatalogRoundSummary">%1$s kayıtlı tur · %2$s oyun</string>
+  <string name="gameCatalogNoMatchingRounds">Seçili kaynaklarla eşleşen tur etiketi veya oyun yok.</string>
+  <string name="gameCatalogOutcome">Sonuç</string>
+  <string name="gameCatalogGameColumn">Oyun</string>
+  <string name="gameCatalogAnalysisLink">Analiz ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">%1$s – %2$s oyununu analiz tahtasında aç</string>
+  <string name="gameCatalogUnavailable">Oyun veritabanına ulaşılamıyor.</string>
+  <string name="gameCatalogEventNotFound">Veritabanında “%1$s” ile eşleşen etkinlik yok.</string>
+  <string name="gameCatalogTitleWithName">%1$s — Oyun veritabanı</string>
+  <string name="gameCatalogNoGamesForSources">Seçili kaynaklarla eşleşen oyun yok.</string>
+  <string name="gameCatalogEventLoaded">Etkinlik istatistikleri yüklendi</string>
+  <string name="gameCatalogUpdatingEvent">Etkinlik istatistikleri güncelleniyor…</string>
+  <string name="gameCatalogNoEventSelected">Veritabanından etkinlik seçilmedi.</string>
+  <string name="gameCatalogUndatedMatches">Eşleşen %1$s oyunun kesin tarihi bilinmiyor.</string>
+  <string name="gameCatalogNoDatedMatches">Geçerli filtrelerle eşleşen tarihli oyun yok.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s oyun</string>
+  <string name="gameCatalogUndatedSuffix">Kesin tarihi bilinmeyen %1$s oyun</string>
+  <string name="gameCatalogDatedSummary">%1$s tarihli oyun · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%2$s ile %3$s arasında eşleşen %1$s tarihli oyun</string>
+  <string name="gameCatalogViewNamedPlayer">%1$s adlı oyuncunun sayfasını aç</string>
+  <string name="gameCatalogOpenPlayerPage">%1$s adlı oyuncunun veritabanındaki sayfasını aç</string>
+  <string name="gameCatalogOpenEventStats">%1$s için istatistikleri aç</string>
+  <string name="gameCatalogNoGamesForFilters">Bu filtrelerle eşleşen oyun yok.</string>
+  <string name="gameCatalogSelectSource">En az bir kaynak seçin.</string>
+  <string name="gameCatalogFirstPage">Sayfa 1</string>
+  <string name="gameCatalogLoading">Oyunlar yükleniyor…</string>
+  <string name="gameCatalogNotAvailableYet">Oyun veritabanı henüz kullanıma hazır değil.</string>
+  <string name="gameCatalogPageOf">Sayfa %1$s / %2$s</string>
+  <string name="gameCatalogNoOpponents">Rakip adları bilinmiyor.</string>
+  <string name="gameCatalogUndatedGames">%1$s oyunun kesin tarihi bilinmiyor.</string>
+  <string name="gameCatalogNoDatedGames">Bu kaynaklarda tarihli oyun yok.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s tarihli oyun · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Seçili kaynaklarda oyun yok.</string>
+  <string name="gameCatalogPlayerNotFound">Veritabanında “%1$s” ile eşleşen oyuncu yok.</string>
+  <string name="gameCatalogPlayerLoaded">Oyuncu istatistikleri yüklendi</string>
+  <string name="gameCatalogUpdatingPlayer">Oyuncu istatistikleri güncelleniyor…</string>
+  <string name="gameCatalogReturnToPositionAfter">%1$s sonrasındaki konuma dön</string>
+  <string name="gameCatalogSideFilterHelp">Oyuncunun %1$s tarafında oynadığı oyunlar gösteriliyor. Sıra bu oyuncudayken satırlarda seçtiği hamleler, rakipteyken ise bu yanıtlara götüren devam yolları gösterilir.</string>
+  <string name="gameCatalogNoPlayerSelected">Veritabanından oyuncu seçilmedi.</string>
+  <string name="gameCatalogMasterGames">Usta oyunları</string>
+  <string name="gameCatalogAncientManuals">Klasik el kitapları</string>
+  <string name="gameCatalogOnlineTournaments">Çevrim içi turnuvalar</string>
+  <string name="gameCatalogTopGames">En iyi oyunlar</string>
+  <string name="gameCatalogTopBlitzGames">En iyi yıldırım oyunları</string>
+  <string name="gameCatalogOtherGames">Diğer oyunlar</string>
+  <string name="gameCatalogUnder24Moves">24 hamleden kısa oyunlar</string>
+  <string name="gameCatalogPlayerUploads">Oyuncuların yüklediği oyunlar</string>
+  <string name="gameCatalogUnassignedGames">Sınıflandırılmamış oyunlar</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">yeni oyun bu hafta eklendi!</item>
+    <item quantity="other">yeni oyun bu hafta eklendi!</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">%3$s oyundan %1$s–%2$s arası gösteriliyor</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s kayıtlı oyun · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s etkinlik</item>
+    <item quantity="other">%2$s etkinlik</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s oyun</item>
+    <item quantity="other">%2$s · %3$s oyun</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s kayıtlı oyun · %2$s · %3$s oyuncu</string>
+  <string name="gameCatalogNumberedRound">%s. tur</string>
+</resources>

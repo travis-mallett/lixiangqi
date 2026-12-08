@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="lichessClasses">Lezioni Lichess</string>
   <string name="teachClassesOfChessStudents">Insegna a classi di studenti con lo strumento Lezioni di Lichess.</string>
@@ -66,7 +66,7 @@ Questo è il link per accedere alla lezione.</string>
   <string name="upgradeFromManaged">Cambia da gestito ad autonomo</string>
   <string name="release">Rilascia</string>
   <string name="releaseTheAccount">Rilascia l\'account in modo che lo studente possa gestirlo in autonomia.</string>
-  <string name="releaseDesc1">Un account rilasciato non può essere nuovamente gestito. Lo studente sarà in grado di cambiare la modalità bambino e resettare la password.</string>
+  <string name="releaseDesc1">Un account non più gestito non può essere impostato di nuovo come &lt;i&gt;gestito&lt;/i&gt;. Lo studente potrà disattivare la modalità bambino e reimpostare la password autonomamente.</string>
   <string name="releaseDesc2">Lo studente rimarrà in classe dopo il rilascio del suo account.</string>
   <string name="realUniqueEmail">Reale e univoco indirizzo email dello studente. Invieremo una email di conferma con un link di rilascio dell\'account.</string>
   <string name="closeStudent">Chiudi profilo</string>

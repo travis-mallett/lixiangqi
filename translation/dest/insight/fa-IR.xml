@@ -1,11 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="xChessInsights">بینش شطرنج %s</string>
-  <string name="xHasNoChessInsights">%s تا الان درون شطرنج نداشته است!</string>
-  <string name="insightsAreProtected">درون شطرنج %s محافظت شده هستند</string>
-  <string name="cantSeeInsights">متاسفیم، شما نمی توانید درون شطرنج %s را ببینید.</string>
-  <string name="generateInsights">آزانیدنِ بینش‌های شطرنجی %s.</string>
+  <string name="xChessInsights">بینش شیانگ‌چی %s</string>
+  <string name="xHasNoChessInsights">%s تا الان درون شیانگ‌چی نداشته است!</string>
+  <string name="insightsAreProtected">درون شیانگ‌چی %s محافظت شده هستند</string>
+  <string name="cantSeeInsights">متاسفیم، شما نمی توانید درون شیانگ‌چی %s را ببینید.</string>
+  <string name="generateInsights">آزانیدنِ بینش‌های شیانگ‌چیی %s.</string>
   <string name="crunchingData">و حالا اطلاعات خرد کننده فقط برای شما!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">شاید از او تغییر %s را بخواهد؟</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">تنظیمات درون شطرنج</string>
+  <string name="insightCrunchingData">و حالا اطلاعات خرد کننده فقط برای شما!</string>
+  <string name="xiangqiInsights">آمار تحلیلی شیانگ‌چی</string>
+  <string name="insightsHeading">آمار تحلیلی</string>
+  <string name="insightPresets">پیش‌تنظیم‌ها</string>
+  <string name="insightFilters">فیلترها</string>
+  <string name="clearAllFilters">پاک کردن همهٔ فیلترها</string>
+  <string name="insightsUnavailable">آمار تحلیلی در دسترس نیست.</string>
+  <string name="tryAgainLater">لطفاً بعداً دوباره تلاش کنید.</string>
+  <string name="gamesUsedForInsight">برخی از بازی‌های استفاده‌شده در این تحلیل</string>
+  <string name="newGamesToLearnFrom">بازی‌های تازه‌ای برای یادگیری دارید!</string>
+  <string name="updateInsights">به‌روزرسانی آمار تحلیلی</string>
+  <string name="tryOutTutor">مربی را امتحان کنید</string>
+  <string name="compareToYourPeers">خودتان را با هم‌سطح‌هایتان مقایسه کنید!</string>
+  <string name="insightDefinitions">تعریف‌ها</string>
+  <string name="insightCountsSelected">%1$s از %2$s مورد انتخاب شده است</string>
+  <string name="insightPresetRatingGain">از بازی با حریفان ضعیف‌تر امتیاز بیشتری می‌گیرم یا قوی‌تر؟</string>
+  <string name="insightPresetMoveSpeed">در بازی‌های فوق‌سریع و برق‌آسا، هر مهره را با چه سرعتی حرکت می‌دهم؟</string>
+  <string name="insightPresetSideAccuracy">دقت بازی من با مهره‌های قرمز و سیاه چقدر است؟</string>
+  <string name="insightPresetPunishBlunders">در هر مرحلهٔ بازی، چند بار از اشتباه‌های فاحش حریف استفاده می‌کنم؟</string>
+  <string name="insightPresetMaterialImbalance">نابرابری ارزش مهره‌ها چه تأثیری بر نتایجم دارد؟</string>
+  <string name="insightPresetTimePressure">وقتی وقت کم می‌آورم، حرکاتم چقدر دقیق‌اند؟</string>
+  <string name="insightPresetOpponentRating">میانگین امتیاز حریفانم در هر گونهٔ بازی چقدر است؟</string>
+  <string name="insightPresetOpeningAccuracy">در گشایش، هر مهره را چقدر خوب حرکت می‌دهم؟</string>
+  <string name="insightPresetAcplByDate">میانگین افت امتیاز به صدم پیاده بر حسب تاریخ</string>
+  <string name="insightPresetBlursByDate">دفعات خروج از پنجرهٔ بازی بر حسب تاریخ</string>
+  <string name="insightPresetAcplByBlur">میانگین افت امتیاز به صدم پیاده بر حسب خروج از پنجرهٔ بازی</string>
+  <string name="insightPresetBlursByResult">دفعات خروج از پنجرهٔ بازی بر حسب نتیجه</string>
+  <string name="insightPresetAcplByTimeVariance">میانگین افت امتیاز به صدم پیاده بر حسب واریانس زمان</string>
+  <string name="insightPresetBlurByTimeVariance">خروج از پنجرهٔ بازی بر حسب واریانس زمان</string>
+  <string name="insightPresetTimeVarianceByDate">واریانس زمان بر حسب تاریخ</string>
+  <string name="insightSelectAll">انتخاب همه</string>
+  <string name="insightAllSelected">همه انتخاب شدند</string>
+  <string name="insightNoMatchesFound">موردی پیدا نشد</string>
 </resources>

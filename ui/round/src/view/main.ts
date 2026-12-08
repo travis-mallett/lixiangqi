@@ -31,6 +31,7 @@ export function main(ctrl: RoundController): VNode {
               (banqi ? '.banqi-frame' : jieqi ? '.jieqi-round-board' : '.main-board.xiangqi9x10') +
               (hideBoard ? '.blindfold' : ''),
             {
+              class: { 'game-analysis-active': ctrl.analysisActive },
               hook: replayWheel(
                 () => {
                   prev(ctrl);
@@ -55,7 +56,14 @@ export function main(ctrl: RoundController): VNode {
                   ),
                 ),
               banqi && banqiRail(fen, bottom, true),
-              jieqi || banqi ? hl('div.main-board.xiangqi9x10', renderGround(ctrl)) : renderGround(ctrl),
+              jieqi || banqi
+                ? hl(
+                    'div.main-board.xiangqi9x10.game-live-board',
+                    { class: { 'game-analysis-active': ctrl.analysisActive } },
+                    [renderGround(ctrl), ctrl.analysisActive && ctrl.gameAnalysis!.board()],
+                  )
+                : renderGround(ctrl),
+              !jieqi && !banqi && ctrl.analysisActive && ctrl.gameAnalysis!.board(),
               janggiFormationHint(ctrl),
               banqi && banqiRail(fen, bottom, false),
               banqi && hl('p.banqi-turn', banqiTurn(fen)),

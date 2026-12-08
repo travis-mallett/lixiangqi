@@ -1,6 +1,7 @@
 package lila.tutor
 package ui
 
+import lila.core.i18n.I18nKey as trans
 import lila.insight.InsightPosition
 import lila.ui.*
 import lila.ui.ScalatagsTemplate.{ *, given }
@@ -45,7 +46,7 @@ final class TutorPerfUi(helpers: Helpers, bits: TutorBits):
             (report.perf.key != PerfKey.correspondence).option:
               full.url.angle(report.perf, "time")
           )(
-            if report.perf.key == PerfKey.correspondence then p("Not applicable.")
+            if report.perf.key == PerfKey.correspondence then p(trans.web.tutorNotApplicable.txt())
             else
               frag(
                 grade.peerGrade(concept.speed, report.globalClock),

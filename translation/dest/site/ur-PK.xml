@@ -300,7 +300,6 @@
   </plurals>
   <string name="viewTournament">مسابقہ ملاحظہ فرمائیں</string>
   <string name="backToTournament">واپس مسابقے کی جانب</string>
-  <string name="thematic">موضوعاتی</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s سنجیدہ بازی</item>
     <item quantity="other">≥ %s سنجیدہ بازیاں</item>

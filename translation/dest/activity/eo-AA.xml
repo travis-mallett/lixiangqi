@@ -6,10 +6,6 @@
     <item quantity="one">Subtenis lichess.org dum %1$s monato kiel %2$s</item>
     <item quantity="other">Subtenis lichess.org dum %1$s monatoj kiel %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Praktikis %1$s pozicion %2$s</item>
-    <item quantity="other">Praktikis %1$s poziciojn %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Solvis %s taktikan puzlon</item>
     <item quantity="other">Solvis %s taktikajn puzlojn</item>

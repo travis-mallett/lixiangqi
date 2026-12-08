@@ -250,7 +250,7 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
           topic.value
         )
       ,
-      a(activeCls(StudyGroup.staffPicks), href := routes.Study.staffPicks)("Staff picks"),
+      a(activeCls(StudyGroup.staffPicks), href := routes.Study.staffPicks)(trans.web.studyStaffPicks.txt()),
       a(
         cls := infoActive.option("active"),
         dataIcon := Icon.InfoCircle,

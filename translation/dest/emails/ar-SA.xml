@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">عرض ملفك الشخصي</string>
   <string name="welcome_editProfile">تعديل ملفك الشخصي</string>
   <string name="welcome_closing">استمتع بمباراتك القادمة. نراك على الرقعة!</string>
+  <string name="mobileVerificationSubject">رمز التحقّق الخاص بك على LiXiangQi</string>
+  <string name="mobileVerificationBody">أدخل هذا الرمز في تطبيق LiXiangQi: %s
+
+تنتهي صلاحية الرمز بعد 10 دقائق. لا تشاركه مع أحد. إذا لم تطلب هذا الرمز فتجاهل هذه الرسالة.</string>
+  <string name="common_linkNotWorking">(الرابط لا يعمل؟ جرّب لصقه في شريط عناوين المتصفح.)</string>
+  <string name="emailAlreadyInUse_body">عذرًا، لا يمكن تسجيل حساب جديد بعنوان البريد الإلكتروني هذا.
+إذا كان لديك حساب مرتبط بهذا البريد، فجرّب تسجيل الدخول به أو إعادة تعيين كلمة المرور إن نسيتها.</string>
+  <string name="alreadyConfirmed_body">سبق التحقّق من حسابك الجديد على LiXiangQi، فيمكنك تسجيل الدخول وبدء اللعب فورًا.</string>
+  <string name="emailAlreadyInUse_subject">تعذّر التحقّق من حسابك الجديد على LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">تم التحقّق من حسابك وأصبح جاهزًا للاستخدام</string>
+  <string name="titleConfirmed_body">مرحبًا،
+
+شكرًا لتأكيد لقبك %1$s على LiXiangQi.
+يظهر اللقب الآن على صفحة ملفك الشخصي: %2$s
+
+%3$s</string>
+  <string name="titleConfirmed_subject">تأكّد لقب %s على LiXiangQi</string>
+  <string name="coachUnlocked_body">مرحبًا،
+
+يسرّنا الترحيب بك مدرّبًا على LiXiangQi.
+ملفك التدريبي بانتظارك على %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">أُتيح لك الملف التدريبي على LiXiangQi</string>
+  <string name="fishnetKey_body">مرحبًا،
+
+تحتوي هذه الرسالة على مفتاحك الخاص لخدمة fishnet. احرص على حمايته كما تحمي كلمة المرور. يمكنك استخدام المفتاح نفسه على أجهزة متعددة، حتى في الوقت نفسه، لكن لا تشاركه مع أي شخص.
+
+شكرًا جزيلًا لمساعدتك! بفضلك سيستمتع محبّو الشيانغ تشي حول العالم بتحليل سريع وقوي لمبارياتهم.
+
+مفتاحك هو:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">مفتاحك الخاص لخدمة fishnet</string>
+  <string name="appealReply_body">مرحبًا،
+
+ردّ فريق الإشراف على اعتراضك. للاطلاع على الرد انقر هنا: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">الرد على اعتراضك في LiXiangQi</string>
+  <string name="accountDeletion_body">مرحبًا،
+
+بناءً على طلبك، سيُحذف حساب LiXiangQi المسمّى «%1$s» بعد 7 أيام من الآن.
+
+%2$s</string>
+  <string name="accountDeletion_subject">حذف حساب LiXiangQi</string>
+  <string name="newPatron_message">شكرًا لدعمك LiXiangQi!
+
+نشكرك على تبرّعك لـ LiXiangQi. يساهم دعمك مباشرة في استمرار تشغيل الموقع وإضافة مزايا جديدة.
+تعتمد ميزانية LiXiangQi بالكامل على تبرّعات مستخدمين مثلك، ونحن نقدّر هذه المساعدة حقًا.
+وتعبيرًا بسيطًا عن شكرنا أضفنا إلى حسابك جناحَي الداعم المميّزين!</string>
+  <string name="stopPatron_message">انتهاء اشتراكك في دعم LiXiangQi
+
+شكرًا لدعمك خلال الشهر الماضي.
+نحن فريق صغير نعتمد كليًا على كرم متبرّعين مثلك، ونقدّر كل تبرّع!
+إذا رغبت في مواصلة دعمنا بوسائل أخرى، يمكنك الاطلاع على طرق الدعم غير المالي هنا: %1$s
+للتبرّع من جديد، توجّه إلى %2$s.</string>
+  <string name="freePatron_message">شكرًا لكونك عضوًا نشطًا في مجتمعنا!
+تقديرًا لمساهمتك، أهديناك جناحَي الداعم لمدة شهر.
+%s</string>
+  <string name="dailyCorrespondence_hello">مرحبًا، وشكرًا للعب الشيانغ تشي بالمراسلة على LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">تصلك هذه الرسالة لأنك فعّلت إشعارات مباريات المراسلة بالبريد الإلكتروني. يمكنك إيقافها من إعداداتك:</string>
+  <string name="dailyCorrespondence_subject">تذكير يومي بمباريات المراسلة</string>
+  <string name="dailyCorrespondence_yourTurn">حان دورك في مباراتك مع %s:</string>
+  <string name="dailyCorrespondence_remainingTime">تبقّى لك %1$s في مباراتك مع %2$s:</string>
+  <string name="regards">مع أطيب التحيات،
+
+فريق LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">أهديت @%s جناحَي الداعم مدى الحياة. شكرًا جزيلًا!</string>
+  <string name="giftPatronSenderMonth_message">أهديت @%s جناحَي الداعم لمدة شهر. شكرًا جزيلًا!</string>
+  <string name="giftPatronRecipientLifetime_message">أهداك @%s جناحَي الداعم مدى الحياة!</string>
+  <string name="giftPatronRecipientMonth_message">أهداك @%s جناحَي الداعم لمدة شهر!</string>
+  <string name="emailConfirm_action">تفعيل الحساب</string>
+  <string name="emailChange_action">تغيير عنوان البريد الإلكتروني</string>
+  <string name="logIn_action">تسجيل الدخول</string>
+  <string name="reopen_subject">إعادة فتح حسابك على LiXiangQi باسم %s</string>
+  <string name="passwordReset_action">إعادة تعيين كلمة المرور</string>
 </resources>

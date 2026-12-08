@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="xChessInsights">Insights de xadrez de %s</string>
   <string name="xHasNoChessInsights">%s não tem insights de xadrez ainda!</string>
@@ -8,4 +8,37 @@
   <string name="crunchingData">Processando os dados para você!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Você pode lhe pedir para que mude as %s.</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">configurações de insights</string>
+  <string name="insightCrunchingData">Processando os dados para você!</string>
+  <string name="xiangqiInsights">Percepções de Xiangqi</string>
+  <string name="insightsHeading">Percepções</string>
+  <string name="insightPresets">Predefinições</string>
+  <string name="insightFilters">Filtros</string>
+  <string name="clearAllFilters">Limpar todos os filtros</string>
+  <string name="insightsUnavailable">As percepções estão indisponíveis.</string>
+  <string name="tryAgainLater">Tente novamente mais tarde.</string>
+  <string name="gamesUsedForInsight">Algumas partidas usadas para gerar esta percepção</string>
+  <string name="newGamesToLearnFrom">Há novas partidas para aprender!</string>
+  <string name="updateInsights">Atualizar percepções</string>
+  <string name="tryOutTutor">Experimente o Tutor</string>
+  <string name="compareToYourPeers">Compare seu desempenho com o de outros jogadores!</string>
+  <string name="insightDefinitions">Definições</string>
+  <string name="insightCountsSelected">%1$s de %2$s selecionados</string>
+  <string name="insightPresetRatingGain">Ganhos mais pontos de rating contra oponentes mais fracos ou mais fortes?</string>
+  <string name="insightPresetMoveSpeed">Com que rapidez movo cada peça em partidas bullet e blitz?</string>
+  <string name="insightPresetSideAccuracy">Qual é minha precisão jogando com as vermelhas ou com as pretas?</string>
+  <string name="insightPresetPunishBlunders">Com que frequência aproveito os erros do meu oponente em cada fase da partida?</string>
+  <string name="insightPresetMaterialImbalance">Como o desequilíbrio material afeta meus resultados?</string>
+  <string name="insightPresetTimePressure">Qual é a precisão dos meus lances sob pressão de tempo?</string>
+  <string name="insightPresetOpponentRating">Qual é o rating médio dos meus oponentes em cada variante?</string>
+  <string name="insightPresetOpeningAccuracy">Qual é a precisão dos meus lances de cada peça na abertura?</string>
+  <string name="insightPresetAcplByDate">ACPL por data</string>
+  <string name="insightPresetBlursByDate">Lances imprecisos por data</string>
+  <string name="insightPresetAcplByBlur">ACPL por lance impreciso</string>
+  <string name="insightPresetBlursByResult">Lances imprecisos por resultado</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL por variação de tempo</string>
+  <string name="insightPresetBlurByTimeVariance">Lances imprecisos por variação de tempo</string>
+  <string name="insightPresetTimeVarianceByDate">Variação de tempo por data</string>
+  <string name="insightSelectAll">Selecionar tudo</string>
+  <string name="insightAllSelected">Tudo selecionado</string>
+  <string name="insightNoMatchesFound">Nenhuma correspondência encontrada</string>
 </resources>

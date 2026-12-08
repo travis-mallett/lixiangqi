@@ -16,7 +16,7 @@ export default function (ctrl: RelayCtrl, study: StudyCtrl): MaybeVNode {
         contributor &&
           hl('div.relay-admin', { hook: onInsert(_ => site.asset.loadCssPath('analyse.relay-admin')) }, [
             hl('h2', [
-              hl('span.text', { attrs: dataIcon(licon.RadioTower) }, 'Broadcast manager'),
+              hl('span.text', { attrs: dataIcon(licon.RadioTower) }, i18n.broadcast.broadcastManagerHeading),
               hl('a', {
                 attrs: { href: `/broadcast/round/${study.data.id}/edit`, 'data-icon': licon.Gear },
               }),
@@ -32,7 +32,9 @@ export default function (ctrl: RelayCtrl, study: StudyCtrl): MaybeVNode {
 }
 
 const logSuccess = (e: LogEvent) =>
-  e.moves ? [hl('strong', e.moves), ` new move${e.moves > 1 ? 's' : ''}`] : ['Nothing new'];
+  e.moves
+    ? i18n.broadcast.broadcastManagerNewMoves.asArray(e.moves, hl('strong', e.moves))
+    : [i18n.broadcast.broadcastManagerNothingNew];
 
 function renderLog(ctrl: RelayCtrl) {
   const url = ctrl.data.sync?.url;
@@ -48,7 +50,8 @@ function renderLog(ctrl: RelayCtrl) {
         [hl('div', [err ? [err] : logSuccess(e), hl('time', dateFormatter()(new Date(e.at)))])],
       );
     });
-  if (ctrl.loading()) logLines.unshift(hl('div.load', [hl('icon.ddloader'), 'Polling source...']));
+  if (ctrl.loading())
+    logLines.unshift(hl('div.load', [hl('icon.ddloader'), i18n.broadcast.broadcastManagerPolling]));
   return hl('div.log', logLines);
 }
 
@@ -59,22 +62,24 @@ function stateOn(ctrl: RelayCtrl) {
     { hook: bind('click', _ => ctrl.setSync(false)), attrs: dataIcon(licon.ChasingArrows) },
     [
       hl('span', [
-        'Connected ',
+        i18n.broadcast.broadcastConnected + ' ',
         sync && [
-          !!sync.delay && `with ${sync.delay}s delay `,
-          sync.url
-            ? ['to', hl('br'), 'single URL source']
-            : sync.ids
-              ? ['to', hl('br'), sync.ids.length, ' game(s)']
-              : sync.users
-                ? [
-                    'to',
-                    hl('br'),
-                    sync.users.length > 4 ? `${sync.users.length} users` : sync.users.join(' '),
-                  ]
-                : sync.urls && ['to', hl('br'), sync.urls.length, ' sources'],
-          !!sync.filter && ` (round ${sync.filter})`,
-          !!sync.slices && ` (slice ${sync.slices})`,
+          !!sync.delay && i18n.broadcast.broadcastDelay(sync.delay) + ' ',
+          (sync.url || sync.ids || sync.users || sync.urls) &&
+            i18n.broadcast.broadcastTarget.asArray<string | MaybeVNode>(
+              hl('br'),
+              sync.url
+                ? i18n.broadcast.broadcastManagerSingleUrl
+                : sync.ids
+                  ? i18n.broadcast.broadcastGameCount(sync.ids.length)
+                  : sync.users
+                    ? sync.users.length > 4
+                      ? i18n.broadcast.broadcastUserCount(sync.users.length)
+                      : sync.users.join(' ')
+                    : i18n.broadcast.broadcastSourceCount(sync.urls!.length),
+            ),
+          !!sync.filter && ' ' + i18n.broadcast.broadcastRoundFilter(sync.filter),
+          !!sync.slices && ' ' + i18n.broadcast.broadcastSliceFilter(sync.slices),
         ],
       ]),
     ],
@@ -85,17 +90,22 @@ const stateOff = (ctrl: RelayCtrl) =>
   hl(
     'button.state.off.clickable',
     { hook: bind('click', _ => ctrl.setSync(true)), attrs: dataIcon(licon.PlayTriangle) },
-    [hl('span.fat', 'Connect to source')],
+    [hl('span.fat', i18n.broadcast.broadcastManagerConnect)],
   );
 
 const statePush = (ctrl: RelayCtrl) =>
   hl('div.state.push', { attrs: dataIcon(licon.UploadCloud) }, [
     hl('span', [
-      'Listening to ',
-      hl('a', { attrs: { href: '/broadcast/app' } }, 'Broadcaster App'),
+      ...i18n.broadcast.broadcastListeningTo.asArray(
+        hl('a', { attrs: { href: '/broadcast/app' } }, i18n.broadcast.broadcastAppName),
+      ),
       hl('br'),
       hl('small', [
-        hl('a', { attrs: { href: broadcasterDeepLink(ctrl.round.url) } }, 'Open this round in the app'),
+        hl(
+          'a',
+          { attrs: { href: broadcasterDeepLink(ctrl.round.url) } },
+          i18n.broadcast.broadcastOpenRoundInApp,
+        ),
       ]),
     ]),
   ]);

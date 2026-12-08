@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="twoFactorAuth">Autentikasi dua-langkah</string>
   <string name="twoFactorHelp">Autentikasi dua langkah menambahkan lapisan keamanan lain ke akun Anda.</string>
@@ -10,5 +10,8 @@
   <string name="disableTwoFactor">Non-aktifkan otentikasi dua-langkah</string>
   <string name="twoFactorEnabled">Otentikasi dua-langkah telah diaktifkan</string>
   <string name="openTwoFactorApp">Buka aplikasi otentikasi dua faktor di perangkat anda untuk melihat kode otentikasi dan verifikasi identitas anda.</string>
-  <string name="setupReminder">Mohon aktifkan autentikasi dua faktor untuk mengamankan akun anda pada https://lichess.org/account/twofactor. Anda menerima pesan ini dikarenakan akun anda memiliki tanggung jawab khusus seperti pemimpin tim, pelatih, guru, atau penyiar</string>
+  <string name="setupReminder">Mohon aktifkan autentikasi dua faktor untuk mengamankan akun anda pada https://lixiangqi.com/account/twofactor. Anda menerima pesan ini dikarenakan akun Anda memiliki tanggung jawab khusus seperti pemimpin tim, pelatih, guru, atau penyiar.</string>
+  <string name="twoFactorAppRecommend">Pasang aplikasi autentikasi dua faktor. Kami merekomendasikan aplikasi berikut:</string>
+  <string name="ifYouLoseAccessTwoFactor">Catatan: Jika Anda kehilangan akses ke kode autentikasi dua faktor, Anda dapat melakukan %s melalui email.</string>
+  <string name="twoFactorToDisable">Untuk menonaktifkan autentikasi dua faktor, Anda memerlukan kata sandi dan kode autentikasi dari aplikasi autentikator.</string>
 </resources>

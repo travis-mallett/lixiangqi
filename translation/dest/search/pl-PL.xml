@@ -42,4 +42,19 @@
     <item quantity="other">znaleziono %s partii</item>
   </plurals>
   <string name="ratingExplanation">Średni ranking obu graczy</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSwiss">Szwajcarski</string>
+  <string name="invalidDateRange">Data i godzina początkowa muszą poprzedzać datę i godzinę końcową.</string>
+  <string name="all">Wszystkie</string>
+  <string name="sourceFriend">Znajomy</string>
+  <string name="sourceAi">SI</string>
+  <string name="sourcePosition">Pozycja</string>
+  <string name="sourceSimul">Symultana</string>
+  <string name="sourcePool">Pula</string>
+  <string name="computerLevel">poziom %s</string>
+  <string name="resultClockFlag">Przekroczenie czasu</string>
+  <string name="resultVariantEnd">Koniec wariantu</string>
+  <string name="resultInsufficientMaterialClaim">Roszczenie o remis z powodu niewystarczającego materiału</string>
+  <string name="resultMate">Mat</string>
+  <string name="resultResign">Poddanie</string>
 </resources>

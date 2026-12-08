@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="voiceCommands">Гласовне команде</string>
+  <string name="watchTheVideoTutorial">Погледај видео-упутство</string>
+  <string name="instructions1">Дугметом %1$s укључујеш и искључујеш препознавање говора, дугметом %2$s отвараш ову помоћ, а у менију %3$s мењаш подешавања говора.</string>
+  <string name="instructions2">Кад нисмо сигурни који потез желиш, приказујемо више стрелица. Изговори боју или број стрелице да изабереш потез.</string>
+  <string name="instructions3">Ако се на стрелици види радар који кружи, потез ће бити одигран кад се круг затвори. У међувремену можеш само да кажеш %1$s да одмах одиграш потез, %2$s да га откажеш или боју или број друге стрелице. Тајмер можеш подесити или искључити у подешавањима.</string>
+  <string name="instructions4">У бучном окружењу укључи %s. Док је ова опција активна, држи Shift док изговараш команде.</string>
+  <string name="instructions5">Користи фонетски алфабет за поузданије препознавање линија на табли за сјангћи.</string>
+  <string name="instructions6">%s детаљно објашњава подешавања за гласовни унос потеза.</string>
+  <string name="thisBlogPost">Ова објава на блогу</string>
+  <string name="moveToE4OrSelectE4Piece">Помери фигуру на e4 или изабери фигуру на e4</string>
+  <string name="selectOrCaptureABishop">Изабери или узми ловца</string>
+  <string name="takeRookWithQueen">Узми топа дамом</string>
+  <string name="castle">Рокирај на било коју страну</string>
+  <string name="phoneticAlphabetIsBest">Најбоље ради фонетски алфабет</string>
+  <string name="cancelTimerOrDenyARequest">Откажи тајмер или одбиј захтев</string>
+  <string name="playPreferredMoveOrConfirmSomething">Одиграј први предложени потез или потврди избор</string>
+  <string name="sleep">Успавај препознавање говора (ако је укључена реч за буђење)</string>
+  <string name="turnOffVoiceRecognition">Искључи препознавање говора</string>
+  <string name="showPuzzleSolution">Прикажи решење задатка</string>
+</resources>

@@ -86,4 +86,8 @@ Ein Beispiel: Wenn man in einem Turnier von 100 Spielern Platz 3 erreicht hat = 
   <string name="onlyTitledHelp">Für die Teilnahme am Turnier ist ein offizieller Titel erforderlich</string>
   <string name="tournamentPairingsAreNowClosed">Die Turnierpaarungen sind jetzt geschlossen.</string>
   <string name="berserkRate">Berserker-Rate</string>
+  <string name="rankAverageHelp">Der durchschnittliche Rang beschreibt deinen üblichen Platz im Verhältnis zur Teilnehmerzahl des jeweiligen Turniers.
+Er misst deine Turnierplatzierung unabhängig von deiner allgemeinen Wertungszahl.
+
+Bei einem durchschnittlichen Rang von 3 % landest du üblicherweise unter den besten 3 %, also zum Beispiel auf Platz 30 von 1.000.</string>
 </resources>

@@ -308,7 +308,6 @@
   </plurals>
   <string name="viewTournament">Бәйгене күрү</string>
   <string name="backToTournament">Бәйгегә кайту</string>
-  <string name="thematic">Тематик</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="other">≥ %s рейтинглы уен</item>
   </plurals>

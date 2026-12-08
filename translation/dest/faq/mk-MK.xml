@@ -30,9 +30,6 @@
   <string name="durationFormula">(почетното време на часовникот во секунди) + 40 × (зголемување на времето)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$s = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s = %2$s</string>
-  <string name="whatVariantsCanIplay">Кои варијации можам да ги играм на Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess поддржува класичен шах и %1$s.</string>
-  <string name="eightVariants">8 шаховски варијации</string>
   <string name="goodIntroduction">добар вовед</string>
   <string name="accounts">Сметки</string>
   <string name="noUpperCaseDot">Не.</string>

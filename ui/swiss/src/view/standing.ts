@@ -20,7 +20,7 @@ function playerTr(ctrl: SwissCtrl, player: Player) {
       h(
         'td.rank',
         player.absent && ctrl.data.status !== 'finished'
-          ? icon(licon.Pause)({ title: 'Absent' })
+          ? icon(licon.Pause)({ title: i18n.site.swissPlayerAbsent })
           : player.rank,
       ),
       h('td.player', renderPlayer(player, false, ctrl.opts.showRatings)),
@@ -31,11 +31,11 @@ function playerTr(ctrl: SwissCtrl, player: Player) {
           player.sheet
             .map(p =>
               p === 'absent'
-                ? h(p, title('Absent'), '-')
+                ? h(p, title(i18n.site.swissPlayerAbsent), '-')
                 : p === 'bye'
-                  ? h(p, title('Bye'), '1')
+                  ? h(p, title(i18n.site.swissBye), '1')
                   : p === 'late'
-                    ? h(p, title('Late'), '½')
+                    ? h(p, title(i18n.site.swissLate), '½')
                     : h(
                         'a.glpt.' + (p.o ? 'ongoing' : p.w ? 'win' : p.w === false ? 'loss' : 'draw'),
                         { attrs: { key: p.g, href: `/${p.g}` }, hook: onInsert(site.powertip.manualGame) },

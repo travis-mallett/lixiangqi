@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/p
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 
 test('localized bundles refresh source fallbacks even when the source bundle is already current', async t => {
   const root = await mkdtemp(join(tmpdir(), 'lixiangqi-i18n-'));
@@ -18,7 +19,8 @@ test('localized bundles refresh source fallbacks even when the source bundle is 
   };
   for (const folder of ['source', 'dest/site', 'dest/puzzle', 'js', 'types/lichess'])
     await mkdir(join(root, folder), { recursive: true });
-  const old = new Date(Date.now() - 20000);
+  // Keep simulated XML edits newer than the generator itself.
+  const old = new Date(Date.now() + 1000);
   const updated = new Date(old.getTime() + 10000);
   const fixture = async (path: string, content: string, time = old) => {
     await writeFile(join(root, path), content);
@@ -30,7 +32,16 @@ test('localized bundles refresh source fallbacks even when the source bundle is 
       .map(([key, text]) => `<string name="${key}">${text}</string>`)
       .join('') +
     '</resources>';
-  await fixture('source/site.xml', xml({ yourTurn: 'Your turn' }));
+  const count =
+    '<plurals name="moves"><item quantity="one">%s move</item><item quantity="other">%s moves</item></plurals>';
+  await fixture(
+    'source/site.xml',
+    xml({ yourTurn: 'Your turn', title: 'Title: %1$s. By: %2$s' }).replace(
+      '</resources>',
+      count + '</resources>',
+    ),
+  );
+  await fixture('dest/site/ja-JP.xml', xml({ yourTurn: 'Your turn' }));
   await fixture('dest/site/en-US.xml', xml({ yourTurn: 'Your turn' }));
   await fixture('source/puzzle.xml', xml({ restart: 'Restart', analyze: 'Analyze' }), updated);
   await fixture('dest/puzzle/en-US.xml', xml({ puzzles: 'Puzzles' }));
@@ -46,6 +57,16 @@ test('localized bundles refresh source fallbacks even when the source bundle is 
   });
   const { i18n } = await import('../src/i18n.ts');
   await i18n();
+  const context = { window: {} } as {
+    window: {
+      i18n: { site: { moves: (n: number) => string; title: (name: string, author: string) => string } };
+    };
+  };
+  runInNewContext(await readFile(join(root, 'js/site.ja-JP.js'), 'utf8'), context);
+  const site = context.window.i18n.site;
+  assert.equal(site.moves(1), '1 move');
+  assert.equal(site.moves(2), '2 moves');
+  assert.equal(site.title('%2$s', 'alice'), 'Title: %2$s. By: alice');
   const output = join(root, 'js/puzzle.en-US.js');
   const built = await readFile(output, 'utf8');
   assert.match(built, /Restart/);

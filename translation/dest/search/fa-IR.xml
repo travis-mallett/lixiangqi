@@ -36,4 +36,19 @@
     <item quantity="other">%s بازی یافت شد</item>
   </plurals>
   <string name="ratingExplanation">میانگین درجه‌بندی دو بازیکن</string>
+  <string name="sourceArena">راوان</string>
+  <string name="sourceSwiss">سؤيسى</string>
+  <string name="invalidDateRange">تاریخ و ساعت شروع باید پیش از تاریخ و ساعت پایان باشد.</string>
+  <string name="all">همه</string>
+  <string name="sourceFriend">دوست</string>
+  <string name="sourceAi">هوش مصنوعی</string>
+  <string name="sourcePosition">موقعیت دلخواه</string>
+  <string name="sourceSimul">بازی هم‌زمان</string>
+  <string name="sourcePool">حریف‌یابی خودکار</string>
+  <string name="computerLevel">سطح %s</string>
+  <string name="resultClockFlag">اتمام وقت</string>
+  <string name="resultVariantEnd">پایان طبق قوانین گونهٔ بازی</string>
+  <string name="resultInsufficientMaterialClaim">ادعای ناکافی بودن مهره‌ها</string>
+  <string name="resultMate">مات</string>
+  <string name="resultResign">تسلیم</string>
 </resources>

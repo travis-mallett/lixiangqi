@@ -28,7 +28,7 @@ function localEvalNodes(ctrl: CevalHandler, evs: NodeEvals): Array<VNode | strin
     status = ceval.opts.custom?.statusNode?.();
   if (status) return [status];
   if (!evs.client) {
-    if (!ceval.analysable) return ['Engine cannot analyze this position'];
+    if (!ceval.analysable) return [i18n.site.engineCannotAnalyzePosition];
     if (state === CevalState.Failed) return [i18n.site.engineFailed];
     const localEvalText = state === CevalState.Loading ? loadingText(ctrl) : i18n.site.calculatingMoves;
     return [evs.server && ctrl.nextNodeBest() ? i18n.site.usingServerAnalysis : localEvalText];
@@ -97,7 +97,7 @@ function engineName(ctrl: CevalCtrl): VNode[] {
   if (!engine) return [];
   const [good, title] =
     engine.tech === 'EXTERNAL'
-      ? [true, 'Engine running outside of the browser']
+      ? [true, i18n.site.engineRunningOutsideBrowser]
       : engine.requires.includes('relaxedSimd')
         ? [true, 'Multi-threaded WebAssembly with relaxed SIMD']
         : engine.requires.includes('simd')
@@ -222,12 +222,12 @@ export function renderCeval(ctrl: CevalHandler): VNode[] {
         hl('div.engine', [
           engineName(ceval),
           hl('br'),
-          ceval.analysable ? i18n.site.inLocalBrowser : 'Illegal positions cannot be analyzed',
+          ceval.analysable ? i18n.site.inLocalBrowser : i18n.site.cannotAnalyzeIllegalPositions,
         ]),
       ];
 
   const settingsGear = hl('button.settings-gear', {
-    attrs: { role: 'button', 'data-icon': licon.Gear, title: 'Engine settings' },
+    attrs: { role: 'button', 'data-icon': licon.Gear, title: i18n.site.engineSettings },
     class: { active: ceval.showEnginePrefs() },
     hook: bind(
       'click',

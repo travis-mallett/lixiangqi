@@ -21,9 +21,9 @@ final class EventUi(helpers: Helpers)(modMenu: Context ?=> Frag):
         main(cls := "page-menu")(modMenu, body)
 
   def create(form: Form[?])(using Context) =
-    page(title = "New event", css = "mod.form"):
+    page(title = trans.web.eventNewEvent.txt(), css = "mod.form"):
       div(cls := "crud page-menu__content box box-pad")(
-        h1(cls := "box__top")("New event"),
+        h1(cls := "box__top")(trans.web.eventNewEvent.txt()),
         postForm(cls := "form3", action := routes.Event.create)(inForm(form))
       )
 
@@ -65,7 +65,7 @@ final class EventUi(helpers: Helpers)(modMenu: Context ?=> Frag):
             )
           ),
           description.map(div(cls := "desc")(_)),
-          if e.isFinished then p(cls := "desc")("The event is finished.")
+          if e.isFinished then p(cls := "desc")(trans.web.eventTheEventIsFinished.txt())
           else if e.isNow then a(href := e.url, cls := "button button-fat")(trans.site.eventInProgress())
           else
             ul(cls := "countdown", dataSeconds := (~e.secondsToStart + 1)):
@@ -74,7 +74,7 @@ final class EventUi(helpers: Helpers)(modMenu: Context ?=> Frag):
         )
 
   def manager(pager: Paginator[Event])(using Context) =
-    val title = "Event manager"
+    val title = trans.web.eventEventManager.txt()
     page(title = title):
       div(cls := "crud page-menu__content box")(
         boxTop(
@@ -135,9 +135,9 @@ final class EventUi(helpers: Helpers)(modMenu: Context ?=> Frag):
         )(form3.input(_)),
         form3.group(
           form("icon"),
-          frag("Icon"),
+          frag(trans.web.eventIcon.txt()),
           half = true,
-          help = frag("Displayed on the homepage button").some
+          help = frag(trans.web.eventDisplayedOnTheHomepageButton.txt()).some
         )(form3.select(_, EventForm.icon.choices))
       ),
       form3.group(
@@ -158,9 +158,9 @@ final class EventUi(helpers: Helpers)(modMenu: Context ?=> Frag):
         )(form3.input(_)),
         form3.checkboxGroup(
           form("countdown"),
-          frag("Show countdown"),
+          frag(trans.web.eventShowCountdown.txt()),
           help = frag(
-            "Show a countdown on the event page before start. Unselect to redirect to the event URL immediately, even before the event has started."
+            trans.web.eventShowACountdownOnTheEventPage.txt()
           ).some,
           half = true
         )

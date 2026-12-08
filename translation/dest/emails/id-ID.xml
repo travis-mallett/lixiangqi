@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="emailConfirm_subject">Konfirmasi akun lixiangqi.com Anda, %s</string>
   <string name="emailConfirm_click" comment="emailConfirm_click&#10;&#10;Part of the confirmation email upon registering for a LiXiangQi account.&#10;&#10;The unique reset link is presented just after this string.">Klik link untuk mengaktifkan akun LiXiangQi Anda:</string>
@@ -24,4 +24,84 @@
   <string name="welcome_viewProfile">Lihat profil Anda</string>
   <string name="welcome_editProfile">Edit profil Anda</string>
   <string name="welcome_closing">Selamat menikmati permainan berikutnya. Sampai jumpa di papan!</string>
+  <string name="mobileVerificationSubject">Kode verifikasi LiXiangQi Anda</string>
+  <string name="mobileVerificationBody">Masukkan kode ini di aplikasi LiXiangQi: %s
+
+Kode ini kedaluwarsa dalam 10 menit. Jangan bagikan kepada siapa pun. Jika Anda tidak meminta kode ini, abaikan email ini.</string>
+  <string name="emailConfirm_intro">Terima kasih telah mendaftar di LiXiangQi!</string>
+  <string name="common_linkNotWorking">(Tautan tidak berfungsi? Coba tempelkan ke peramban Anda!)</string>
+  <string name="emailAlreadyInUse_body">Maaf, alamat email ini tidak dapat digunakan untuk mendaftarkan akun baru.
+  Jika Anda sudah memiliki akun yang terhubung dengan email ini, coba masuk menggunakan akun tersebut atau atur ulang kata sandi jika Anda lupa.</string>
+  <string name="alreadyConfirmed_body">Akun LiXiangQi baru Anda sudah terverifikasi. Anda dapat langsung masuk dan mulai bermain.</string>
+  <string name="emailAlreadyInUse_subject">Akun LiXiangQi baru Anda tidak dapat diverifikasi</string>
+  <string name="alreadyConfirmed_subject">Akun Anda sudah terverifikasi dan siap digunakan</string>
+  <string name="titleConfirmed_body">Halo,
+
+Terima kasih telah mengonfirmasi gelar %1$s di LiXiangQi.
+Gelar tersebut kini tampil di halaman profil Anda: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Gelar %s dikonfirmasi di LiXiangQi</string>
+  <string name="coachUnlocked_body">Halo,
+
+Dengan senang hati kami menyambut Anda sebagai pelatih LiXiangQi.
+Profil pelatih Anda dapat dibuka di %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Profil pelatih tersedia di LiXiangQi</string>
+  <string name="fishnetKey_body">Halo,
+
+Pesan ini berisi kunci fishnet pribadi Anda. Jaga kunci ini seperti kata sandi. Anda dapat menggunakan kunci yang sama di beberapa mesin sekaligus, tetapi jangan membagikannya kepada siapa pun.
+
+Terima kasih banyak atas bantuan Anda! Berkat Anda, para penggemar Xiangqi di seluruh dunia dapat menikmati analisis permainan yang cepat dan andal.
+
+Kunci Anda:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Kunci fishnet pribadi Anda</string>
+  <string name="appealReply_body">Halo,
+
+Tim moderasi telah membalas banding Anda. Klik di sini untuk melihat balasannya: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Balasan banding di LiXiangQi</string>
+  <string name="accountDeletion_body">Halo,
+
+Sesuai permintaan Anda, akun LiXiangQi "%1$s" akan dihapus dalam 7 hari.
+
+%2$s</string>
+  <string name="accountDeletion_subject">penghapusan akun LiXiangQi</string>
+  <string name="newPatron_message">Terima kasih telah mendukung LiXiangQi!
+
+Donasi Anda membantu menjaga situs tetap berjalan dan menghadirkan fitur baru.
+LiXiangQi sepenuhnya didanai oleh donasi dari pengguna seperti Anda, dan kami sangat menghargai dukungan tersebut.
+Sebagai tanda terima kasih, akun Anda kini mendapat lencana Patron!</string>
+  <string name="stopPatron_message">Akhir langganan Patron LiXiangQi
+
+Terima kasih atas dukungan Anda selama sebulan terakhir.
+Kami menghargai setiap donasi; tim kecil kami sepenuhnya mengandalkan kemurahan hati para pendukung.
+Jika Anda masih ingin mendukung kami dengan cara lain, lihat pilihan nonfinansial di sini: %1$s.
+Untuk berdonasi lagi, kunjungi %2$s.</string>
+  <string name="freePatron_message">Terima kasih telah menjadi anggota aktif komunitas kami!
+Sebagai tanda penghargaan, Anda menerima lencana Patron selama satu bulan.
+%s</string>
+  <string name="dailyCorrespondence_hello">Halo, terima kasih telah bermain Xiangqi korespondensi di LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Anda menerima email ini karena notifikasi email untuk permainan korespondensi diaktifkan. Anda dapat menonaktifkannya di pengaturan:</string>
+  <string name="dailyCorrespondence_subject">Pemberitahuan harian permainan korespondensi</string>
+  <string name="dailyCorrespondence_yourTurn">Giliran Anda dalam permainan melawan %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Sisa waktu Anda dalam permainan melawan %2$s adalah %1$s:</string>
+  <string name="regards">Salam,
+
+Tim LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Anda menghadiahkan lencana Patron seumur hidup kepada @%s. Terima kasih banyak!</string>
+  <string name="giftPatronSenderMonth_message">Anda menghadiahkan lencana Patron selama satu bulan kepada @%s. Terima kasih banyak!</string>
+  <string name="giftPatronRecipientLifetime_message">@%s menghadiahkan lencana Patron seumur hidup kepada Anda!</string>
+  <string name="giftPatronRecipientMonth_message">@%s menghadiahkan lencana Patron selama satu bulan kepada Anda!</string>
+  <string name="emailConfirm_action">Aktifkan akun</string>
+  <string name="emailChange_action">Ubah alamat email</string>
+  <string name="logIn_action">Masuk</string>
+  <string name="reopen_subject">Aktifkan kembali akun LiXiangQi Anda: %s</string>
+  <string name="passwordReset_action">Atur ulang kata sandi</string>
 </resources>

@@ -1,2 +1,42 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="chessVideos">Video Xiangqi</string>
+  <string name="allVideosAreFree">Semua video gratis untuk siapa saja.</string>
+  <string name="selectTagsToFilter">Pilih tag untuk menyaring video.</string>
+  <string name="weHaveCarefullySelectedX">Kami telah memilih %s video dengan cermat!</string>
+  <string name="freeChessVideos">Video Xiangqi gratis</string>
+  <string name="xFreeCarefullyCurated">%s video Xiangqi gratis pilihan</string>
+  <string name="xCuratedChessVideos">%s video Xiangqi pilihan</string>
+  <string name="xWithTagsY">%1$s dengan tag %2$s</string>
+  <string name="freeForAll">gratis untuk semua</string>
+  <string name="noVideosForTheseTags">Tidak ada video dengan tag ini:</string>
+  <string name="thatsAllWeGotForTheseTags">Hanya itu video yang tersedia dengan tag ini:</string>
+  <string name="thatsAllWeGotForThisSearchX">Hanya itu hasil untuk pencarian ini: "%s"</string>
+  <string name="viewMoreTags">Lihat tag lainnya</string>
+  <string name="videoNotFound">Video tidak ditemukan!</string>
+  <string name="xByY">%1$s oleh %2$s</string>
+  <string name="allNbVideoTags">Semua %s tag video</string>
+  <string name="seeAll">Lihat semua</string>
+  <string name="curatedOrder">Urutan rekomendasi</string>
+  <string name="uploadNewest">Tanggal unggah (terbaru)</string>
+  <string name="uploadOldest">Tanggal unggah (terlama)</string>
+  <string name="mostViewed">Paling banyak ditonton di LiXiangQi</string>
+  <string name="titleOrder">Judul</string>
+  <string name="libraryViewsHelp">Jumlah tayangan menghitung penonton yang masuk ke LiXiangQi.</string>
+  <string name="browseByLevel">Jelajahi video berdasarkan level dan topik.</string>
+  <string name="manageTags">Kelola tag</string>
+  <string name="tagDescription">Deskripsi tag</string>
+  <string name="editTag">Ubah tag</string>
+  <string name="tagOrderHelp">Atur bagian-bagian di halaman Video. Seret baris menggunakan pegangannya atau tombol panah. Pilih tag untuk mengedit deskripsi dan urutan videonya.</string>
+  <string name="saveOrder">Simpan urutan</string>
+  <string name="backToVideos">Kembali ke video</string>
+  <string name="reorderVideos">Atur ulang video</string>
+  <string name="videoOrderHelp">Tentukan urutan rekomendasi untuk tag ini. Seret baris menggunakan pegangannya atau tombol panah.</string>
+  <string name="moveUp">Pindahkan ke atas</string>
+  <string name="moveDown">Pindahkan ke bawah</string>
+  <string name="uploadDateHelp">Video yang tanggal unggahnya tidak diketahui akan ditampilkan paling akhir.</string>
+  <plurals name="nbVideosFound">
+    <item quantity="one">%s video ditemukan</item>
+    <item quantity="other">%s video ditemukan</item>
+  </plurals>
+</resources>

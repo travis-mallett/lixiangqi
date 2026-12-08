@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Sen anuncios nin rastrexadores</string>
   <string name="correspondenceWithConditionalPremoves">Xadrez postal con premovementos condicionais</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Xadrez estándar e %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Análise profunda no servidor de %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partida por día</item>

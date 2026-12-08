@@ -37,9 +37,6 @@
   <string name="durationFormula">(starttid på uret) + 40 * (tillægstid)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Hvilke varianter kan jeg spille på Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess understøtter standardskak og %1$s.</string>
-  <string name="eightVariants">8 skakvarianter</string>
   <string name="whatIsACPL">Hvad er \"Gennemsnitligt centibonde-tab\"/GCBT?</string>
   <string name="acplExplanation">En centibonde er et mål, som bruges i skak som en repræsentation af fordelen. En centibonde svarer til en hundrededel (1/100) af en bonde. Derfor er 100 centibønder = 1 bonde. Disse værdier spiller ingen formel rolle i partiet, men er nyttige for spillerne og essentielle i computerskak ved evalueringen af stillinger.
 

@@ -92,7 +92,7 @@ export default function initModule(opts: { studyAdmin: boolean; broadcaster: boo
               !opts.studyAdmin ||
               (!opts.broadcaster && !tour.tier && tour.communityOwner?.id !== myUserId())
             )
-              replaceErrTag('Insufficient permissions to group this broadcast');
+              replaceErrTag(i18n.site.insufficientBroadcastGroupPermissions);
             else {
               const newTag = { value: tour.id, name: tour.name };
               group.whitelist = [
@@ -103,7 +103,7 @@ export default function initModule(opts: { studyAdmin: boolean; broadcaster: boo
             }
           },
           () => {
-            replaceErrTag('Failed to fetch broadcast details.');
+            replaceErrTag(i18n.site.failedToFetchBroadcastDetails);
           },
         )
         .finally(() => {
@@ -123,7 +123,7 @@ export default function initModule(opts: { studyAdmin: boolean; broadcaster: boo
   const plusButton = document.createElement('button');
   plusButton.type = 'button';
   plusButton.className = 'button button-thin';
-  plusButton.textContent = 'Add another score group';
+  plusButton.textContent = i18n.site.addAnotherScoreGroup;
   const plusWrap = document.createElement('div');
   plusWrap.className = 'relay-score-group-plus';
   plusWrap.appendChild(plusButton);

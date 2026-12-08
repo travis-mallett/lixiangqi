@@ -418,7 +418,7 @@ export default class SetupController {
     } catch (_) {
       this.loading = false;
       this.root.redraw();
-      await alert('Sorry, we encountered an error while creating your game. Please try again.');
+      await alert(i18n.site.gameCreationError);
       return;
     }
 

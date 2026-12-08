@@ -33,9 +33,6 @@
   <string name="durationFormula">(райдайæн рæстæг) + 40 × (уæлæмхасæн)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$s с = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s с = %2$s</string>
-  <string name="whatVariantsCanIplay">Цавæр шахмæтты хуызтæ мæ бон у хъазын Lichess-ы?</string>
-  <string name="lichessSupportChessAnd">Lichess-мæ ис классикон шахмæттæ æмæ %1$s.</string>
-  <string name="eightVariants">8 шахмæтты хуызты</string>
   <string name="whatIsACPL">«Рæстæмбис сантипешкæты сæфт» (ACPL) та ци у?</string>
   <string name="acplExplanation">Сантипешкæ у барынады иуæг, кæй пайда у æвдисын уæлидзинад шахмæтты. Сантипешкæ у ¹/₁₀₀ пешкæйы аргъы. 100 сантипешкæты æмбæрц у 1 пешкæмæ. Ацы нысаниуæгтæ ницы давынц хъазты, фæлæ сты пайдаджын компьютерон шахмæтты æмæ позицийы аргъкæнынады компьютерон анализы.
 

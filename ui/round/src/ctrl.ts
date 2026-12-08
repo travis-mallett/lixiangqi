@@ -25,6 +25,7 @@ import {
 import { recordGuestAiWin } from 'lib/game/aiProgress';
 import { plyToTurn, plyColor } from 'lib/game/chess';
 import { ClockCtrl, type ClockOpts } from 'lib/game/clock/clockCtrl';
+import { retractGameNotebook, type InGameAnalysis } from 'lib/game/gameNotebook';
 import type { MoveRootCtrl } from 'lib/game/moveRootCtrl';
 import {
   isRecordedClockTimeline,
@@ -74,6 +75,53 @@ import * as xhr from './xhr';
 type GoneBerserk = Partial<ByColor<boolean>>;
 
 export default class RoundController implements MoveRootCtrl {
+  gameAnalysis?: InGameAnalysis;
+  analysisActive = false;
+  analysisLoading = false;
+  toggleGameAnalysis = async (): Promise<void> => {
+    if (
+      this.analysisLoading ||
+      this.data.player.spectator ||
+      (!this.analysisActive && (this.data.clock || !game.playable(this.data)))
+    )
+      return;
+    this.analysisLoading = true;
+    this.board.setInteraction(ground.interaction(this));
+    this.redraw();
+    try {
+      if (this.analysisActive) {
+        const saved = await this.gameAnalysis!.close();
+        if (saved || (this.gameAnalysis!.notesConflict && window.confirm(i18n.site.notebookDiscard))) {
+          await retractGameNotebook();
+          if (!saved) this.gameAnalysis = undefined;
+          this.analysisActive = false;
+        }
+      } else {
+        this.board.cancelInput();
+        this.board.cancelPremove();
+        if (this.toSubmit) this.submitMove(false);
+        if (this.gameAnalysis) await this.gameAnalysis.refresh();
+        else {
+          await site.asset.loadCssPath('analyse.gameNotebook');
+          this.gameAnalysis = await site.asset.loadEsm<InGameAnalysis>('analyse.gameNotebook', {
+            init: {
+              gameId: this.data.game.id,
+              userId: this.data.player.user?.id,
+              redraw: this.redraw,
+              exit: this.toggleGameAnalysis,
+            },
+          });
+        }
+        this.analysisActive = true;
+      }
+    } catch {
+      window.alert(i18n.site.notebookLoadFailed);
+    } finally {
+      this.analysisLoading = false;
+      this.board.setInteraction(ground.interaction(this));
+      this.redraw();
+    }
+  };
   data: RoundData;
   socket: RoundSocket;
   board: BoardView;
@@ -363,6 +411,7 @@ export default class RoundController implements MoveRootCtrl {
   };
 
   sendMove = (orig: string, dest: string, meta: MoveMetadata): void => {
+    if (this.analysisActive || this.analysisLoading) return;
     const move: SocketMove = { u: orig + dest };
     if (blur.get()) move.b = 1;
     this.resign(false);
@@ -382,8 +431,10 @@ export default class RoundController implements MoveRootCtrl {
   showYourMoveNotification = (): void => {
     if (this.data.local) return;
     const d = this.data;
-    const opponent = $('body').hasClass('zen') ? 'Your opponent' : userTxt(d.opponent, d.game.variant.key);
-    const joined = `${opponent}\njoined the game.`;
+    const opponent = $('body').hasClass('zen')
+      ? i18n.site.roundOpponent
+      : userTxt(d.opponent, d.game.variant.key);
+    const joined = i18n.site.roundOpponentJoined(opponent);
     if (game.isPlayerTurn(d))
       notify(() => {
         let txt = d.janggiSetup ? i18n.site.janggiFormation : i18n.site.yourTurn;
@@ -457,6 +508,16 @@ export default class RoundController implements MoveRootCtrl {
       this.data.game.captures = step.captures;
     }
     d.steps.push(step);
+    if (this.analysisActive) {
+      const follows = this.gameAnalysis!.follows(o.ply, o.uci, o.fen);
+      if (activeColor && !follows) {
+        this.analysisActive = false;
+        void this.gameAnalysis!.close().then(saved => {
+          if (!saved) window.alert(i18n.site.notebookSaveFailed);
+        });
+        this.board.setInteraction(ground.interaction(this));
+      } else void this.gameAnalysis!.refresh().catch(() => this.redraw());
+    }
     this.reconcileBanqiBot();
     game.setOnGame(d, playedColor, true);
     this.data.forecastCount = undefined;

@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">Kommunikationsrichtlinien</string>
   <string name="blogRules">Blog-Regeln</string>
   <string name="fairPlay">Fair Play</string>
+  <string name="temporarilyRestrictedFromPlaying">Dein Konto ist vorübergehend für Partien gesperrt.</string>
 </resources>

@@ -6,10 +6,6 @@
     <item quantity="one">%1$s மாதத்திற்கு %2$s ஆக lichess.org ஆதரிக்கப்படுகிறது</item>
     <item quantity="other">%1$s மாதங்களுக்கு %2$s ஆக lichess.org ஆதரிக்கப்படுகிறது</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">%2$s இல் %1$s நிலையைப் பயிற்சி செய்தேன்</item>
-    <item quantity="other">%2$s இல் %1$s பதவிகளைப் பயிற்சி செய்தேன்</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">%s பயிற்சி புதிர் தீர்க்கப்பட்டது</item>
     <item quantity="other">%s பயிற்சி புதிர்கள் தீர்க்கப்பட்டன</item>

@@ -24,11 +24,11 @@ final class RecapUi(helpers: Helpers):
         main(cls := "recap"):
           div(id := "recap-swiper", cls := "swiper")
 
-  def notAvailable(year: Int) =
-    Page("Recap not available yet"):
+  def notAvailable(year: Int)(using Translate) =
+    Page(trans.web.recapRecapNotAvailableYet.txt()):
       main(cls := "page-small box box-pad page")(
         h1(cls := "box__top")(s"Lixiangqi Recap $year will be available soon."),
         div(
-          p("Check back at the end of the year!")
+          p(trans.web.recapCheckBackAtTheEndOfThe.txt())
         )
       )

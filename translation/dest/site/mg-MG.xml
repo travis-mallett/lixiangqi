@@ -245,7 +245,6 @@
   </plurals>
   <string name="viewTournament">Jereo ny fifaninanana</string>
   <string name="backToTournament">Hiverina amin\'ny fifaninanana</string>
-  <string name="thematic">Lohahevitra</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s lalao misy naoty</item>
     <item quantity="other">≥ %s lalao misy naoty</item>

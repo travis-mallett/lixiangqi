@@ -3,8 +3,8 @@
   <string name="search">Ara</string>
   <string name="advancedSearch">Gelişmiş Arama</string>
   <plurals name="searchInXGames">
-    <item quantity="one">%s satranç maçı içinde ara</item>
-    <item quantity="other">%s satranç maçı içinde ara</item>
+    <item quantity="one">%s Xiangqi oyununda ara</item>
+    <item quantity="other">%s Xiangqi oyununda ara</item>
   </plurals>
   <plurals name="xGamesFound">
     <item quantity="one">Bir oyun bulundu</item>
@@ -36,4 +36,19 @@
     <item quantity="other">%s oyun bulundu</item>
   </plurals>
   <string name="ratingExplanation">Her iki oyuncunun ortalama puanı</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSwiss">İsviçre Sistemi</string>
+  <string name="invalidDateRange">Başlangıç tarihi ve saati, bitiş tarihi ve saatinden önce olmalıdır.</string>
+  <string name="all">Tümü</string>
+  <string name="sourceFriend">Arkadaş</string>
+  <string name="sourceAi">Yapay zekâ</string>
+  <string name="sourcePosition">Konum</string>
+  <string name="sourceSimul">Simültane</string>
+  <string name="sourcePool">Havuz</string>
+  <string name="computerLevel">%s. seviye</string>
+  <string name="resultClockFlag">Süre doldu</string>
+  <string name="resultVariantEnd">Oyun çeşidine özgü bitiş</string>
+  <string name="resultInsufficientMaterialClaim">Yetersiz taş nedeniyle beraberlik talebi</string>
+  <string name="resultMate">Mat</string>
+  <string name="resultResign">Terk</string>
 </resources>

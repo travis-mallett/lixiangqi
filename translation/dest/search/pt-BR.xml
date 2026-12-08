@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="search">Buscar</string>
   <string name="advancedSearch">Busca avançada</string>
@@ -36,4 +36,19 @@
     <item quantity="other">%s partidas encontradas</item>
   </plurals>
   <string name="ratingExplanation">O rating médio entre ambos os jogadores</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSwiss">Suíço</string>
+  <string name="invalidDateRange">A data e a hora iniciais devem ser anteriores às finais.</string>
+  <string name="all">Todos</string>
+  <string name="sourceFriend">Amigo</string>
+  <string name="sourceAi">IA</string>
+  <string name="sourcePosition">Posição</string>
+  <string name="sourceSimul">Simultânea</string>
+  <string name="sourcePool">Modalidade</string>
+  <string name="computerLevel">nível %s</string>
+  <string name="resultClockFlag">Tempo esgotado</string>
+  <string name="resultVariantEnd">Fim da variante</string>
+  <string name="resultInsufficientMaterialClaim">Reivindicação de material insuficiente</string>
+  <string name="resultMate">Xeque-mate</string>
+  <string name="resultResign">Desistência</string>
 </resources>

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { useEnglishSiteStrings } from '../../.test/englishSite.mts';
 import { isXiangqiMate } from '../src/game/adjudication';
 import { renderAdjudication } from '../src/game/view/adjudication';
 
-test('live and example notice uses current state, ending precedence and shared localization', () => {
+test('live and example notice uses current state, ending precedence and shared localization', t => {
+  useEnglishSiteStrings(t);
   document.documentElement.lang = 'en';
   const warning = renderAdjudication({ variation: 'perpetual-check' });
   assert.equal(warning?.text, 'Perpetual check limit reached. Choose a different continuation.');

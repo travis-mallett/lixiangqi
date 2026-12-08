@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Црни</string>
+  <string name="xiangqiNotation">Нотација сјангћија</string>
+  <string name="notationTrainer">Вежбање нотације</string>
+  <string name="xiangqiNotationTraining">Вежбање нотације сјангћија</string>
+  <string name="averageScoreFromRedX">Просечан резултат са стране црвеног: %s</string>
+  <string name="averageScoreFromBlackX">Просечан резултат са стране црног: %s</string>
+  <string name="averageScoreFromBothX">Просечан резултат из обе перспективе: %s</string>
+  <string name="notationIntroduction">Нотација је језик којим бележимо и проучавамо партије сјангћија и разговарамо о њима.</string>
+  <string name="notationStructure">Запис потеза одређује фигуру, њену полазну линију или редослед, смер кретања и одредиште.</string>
+  <string name="moveFromNotationExplanation">У вежби „Одиграј по запису“ приказан је запис дозвољеног потеза. Одиграј га на табли.</string>
+  <string name="writeNotationExplanation">У вежби „Запиши потез“ на табли се одиграва дозвољени потез. Унеси његов запис.</string>
+  <string name="youHaveThirtySeconds">Имаш 30 секунди да решиш што више задатака из нотације.</string>
+  <string name="goAsLongAsYouWant">Вежбај без временског ограничења.</string>
+  <string name="startTraining">Почни вежбање</string>
+  <string name="moveFromNotation">Одиграј по запису</string>
+  <string name="writeNotation">Запиши потез</string>
+  <string name="trainingMode">Начин вежбања</string>
+  <string name="notationSystem">Систем нотације</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Кинеска нотација WXF (炮二平五)</string>
+  <string name="playThisMove">Одиграј овај потез</string>
+  <string name="nameTheMove">Који је потез одигран?</string>
+  <string name="yourNotation">Твој запис</string>
+  <string name="checkAnswer">Провери</string>
+  <string name="boardPerspective">Поглед на таблу</string>
+  <string name="showBoardCoordinates">Прикажи координате на табли</string>
+  <string name="sideToMove">Страна на потезу</string>
+  <string name="red">Црвени</string>
+  <string name="redSide">Страна црвеног</string>
+  <string name="blackSide">Страна црног</string>
+  <string name="both">Обе</string>
+  <string name="practiceTime">Време за вежбање</string>
+  <string name="notationBoard">Табла за вежбање нотације сјангћија</string>
+</resources>

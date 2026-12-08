@@ -47,7 +47,7 @@ ${trans.common_orPaste.txt()}"""),
           htmlBody = emailMessage(
             pDesc(trans.passwordReset_intro()),
             p(trans.passwordReset_clickOrIgnore()),
-            potentialAction(metaName("Reset password"), Mailer.html.url(url)),
+            potentialAction(metaName(trans.passwordReset_action.txt()), Mailer.html.url(url)),
             serviceNote
           ).some
         )

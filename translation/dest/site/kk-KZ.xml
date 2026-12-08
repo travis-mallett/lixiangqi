@@ -365,7 +365,6 @@
   <string name="viewTournament">Жарысты қарап шығу</string>
   <string name="backToTournament">Жарысқа оралу</string>
   <string name="noDrawBeforeSwissLimit">Швейцарлық жарыста 30 қадам болмай тепе-теңдік те болмайды.</string>
-  <string name="thematic">Тақырыптық</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s бағалы ойын</item>
     <item quantity="other">≥ %s бағалы ойын</item>

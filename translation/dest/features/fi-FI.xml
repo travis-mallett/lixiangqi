@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Ei mainoksia eikä seurantaa</string>
   <string name="correspondenceWithConditionalPremoves">Kirjeshakki ehdollisine ennakkosiirtoineen</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Perusshakki ja %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Syväanalyysi %s-palvelimella</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s peli päivässä</item>

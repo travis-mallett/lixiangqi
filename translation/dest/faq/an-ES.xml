@@ -37,9 +37,6 @@
   <string name="durationFormula">(tiempo inicial d\'o reloch) + 40 × (incremento d\'o reloch)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Qué variants puedo chugar en Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess suporta escaques standards y %1$s.</string>
-  <string name="eightVariants">8 variants d\'escaques</string>
   <string name="whatIsACPL">Qué ye la \"perdua meya de centipeón\"?</string>
   <string name="acplExplanation">Lo centipeón ye la unidat de medida utilizada en os escaques como representación de l\'avantache. Un centipeón ye igual a 1/100 d\'un peón. Per tanto 100 centipeons = 1 peón. Estas valors no chugan garra papel formal en o chuego, pero son utils pa los chugadors y esencials en os escaques per ordinador pa avaluar las posicions.
 

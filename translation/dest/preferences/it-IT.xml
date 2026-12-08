@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="preferences">Preferenze</string>
   <string name="display">Impostazioni visive</string>
@@ -8,7 +8,7 @@
   <string name="materialDifference">Differenza di materiale</string>
   <string name="boardHighlights">Segnalazioni sulla scacchiera (ultima mossa e scacco)</string>
   <string name="pieceDestinations">Destinazioni del pezzo (mosse e pre-mosse valide)</string>
-  <string name="boardCoordinates">Coordinate della scacchiera (A-H, 1-8)</string>
+  <string name="boardCoordinates">Coordinate della scacchiera (1-9, 一-九)</string>
   <string name="moveListWhilePlaying">Lista delle mosse mentre giochi</string>
   <string name="pgnPieceNotation">Notazione mossa</string>
   <string name="chessPieceSymbol">Simbolo del pezzo</string>
@@ -35,8 +35,8 @@
   <string name="premovesPlayingDuringOpponentTurn">Pre-mosse (mentre tocca all\'avversario)</string>
   <string name="takebacksWithOpponentApproval">Ritiro della mossa (su accordo dell\'avversario)</string>
   <string name="inCasualGamesOnly">Solo nelle partite amichevoli</string>
-  <string name="promoteToQueenAutomatically">Promuovi a Donna automaticamente</string>
-  <string name="explainPromoteToQueenAutomatically">Tieni premuto il tasto &lt;ctrl&gt; durante la promozione per disabilitare temporaneamente la promozione automatica</string>
+  <string name="promoteToQueenAutomatically">Promuovi automaticamente quando possibile</string>
+  <string name="explainPromoteToQueenAutomatically">Tieni premuto il tasto Ctrl durante la promozione per disabilitare temporaneamente la promozione automatica</string>
   <string name="whenPremoving">Quando preseleziono una mossa</string>
   <string name="claimDrawOnThreefoldRepetitionAutomatically">Reclama patta automaticamente dopo triplice ripetizione</string>
   <string name="whenTimeRemainingLessThanThirtySeconds">Quando il tempo rimanente è &lt; 30 secondi</string>
@@ -70,4 +70,51 @@
   <string name="bellNotificationSound">Tono notifica</string>
   <string name="blindfold" comment="As in Blindfold chess">Alla cieca</string>
   <string name="showClockOnTheLeft" comment="During the game on a mobile device, show the clock on the left side of the screen. Only applies to mobile devices.">Mostra sulla sinistra nei dispositivi mobili</string>
+  <string name="boardAnimationsCustom">Personalizza</string>
+  <string name="captureAnimation">Cattura</string>
+  <string name="checkmateAnimation">Scacco matto</string>
+  <string name="boardEventAnimations">Animazioni di apertura, cattura, scacco e scacco matto</string>
+  <string name="boardAnimationsOn">Attivate</string>
+  <string name="boardAnimationsOff">Disattivate</string>
+  <string name="openingAnimation">Apertura</string>
+  <string name="checkAnimation">Scacco</string>
+  <string name="automaticNotation">Automatica (in base alla lingua del sito)</string>
+  <string name="wxfEnglishNotation">WXF (inglese)</string>
+  <string name="wxfChineseNotation">WXF (cinese)</string>
+  <string name="notifyDirectMessage">Nuovo messaggio diretto</string>
+  <string name="notifyForumMentions">Menzioni nel forum</string>
+  <string name="notifyStudyInvites">Inviti agli studi</string>
+  <string name="notifyTournamentStartReminders">Promemoria di inizio torneo</string>
+  <string name="notifyBroadcasts">Trasmissioni</string>
+  <string name="inlineNotation">Notazione in linea</string>
+  <string name="showServerAnalysis">Mostra l’analisi del server</string>
+  <string name="showBestMoveArrows">Mostra le frecce della mossa migliore</string>
+  <string name="showManeuverArrows">Mostra le frecce delle manovre</string>
+  <string name="showGauge">Mostra la barra di valutazione</string>
+  <string name="showMoveAnnotationsOnBoard">Mostra le annotazioni delle mosse sulla scacchiera</string>
+  <string name="showVariationArrows">Mostra le frecce delle varianti</string>
+  <string name="showLiveGlyphs">Annotazioni in tempo reale del motore</string>
+  <string name="showUndefendedPieces">Mostra i pezzi indifesi</string>
+  <string name="showPinnedPieces">Mostra i pezzi inchiodati</string>
+  <string name="showCheckableKing">Mostra il generale attaccabile</string>
+  <string name="disclosureMode">Attiva la visualizzazione a rami</string>
+  <string name="generalSettings">Generale</string>
+  <string name="moveListSettings">Lista delle mosse</string>
+  <string name="boardSettings">Scacchiera</string>
+  <string name="analysisSettings">Impostazioni di analisi</string>
+  <string name="maneuverArrowsHelp">Sequenza di mosse del motore con lo stesso pezzo</string>
+  <string name="hoverOverSettingLabelsForHelp">Passa il cursore sulle etichette per visualizzare la guida</string>
+  <string name="showCheckableGeneral">Mostra il generale attaccabile</string>
+  <string name="showStaticAnalysisHelp">Mostra le valutazioni salvate del motore, il grafico di valutazione e le annotazioni.</string>
+  <string name="showGaugeHelp">La barra indica quale lato preferisce il motore: Rosso o Nero.</string>
+  <string name="inlineHelp">Mostra le mosse in una riga continua, comprese varianti e commenti.</string>
+  <string name="disclosureModeHelp">Espandi o comprimi i rami delle mosse per concentrarti sulla variante che stai studiando.</string>
+  <string name="showLiveAnnotationsHelp">Mostra i simboli di qualità delle mosse dall’analisi corrente del motore.</string>
+  <string name="showBestMoveArrowsHelp">Mostra sulla scacchiera con una freccia la mossa più quotata dal motore.</string>
+  <string name="showVariationArrowsHelp">Mostra le frecce delle alternative del motore. Usa Maiusc per scorrerle.</string>
+  <string name="showManeuverMoveArrowsHelp">Mostra le mosse consecutive dello stesso pezzo suggerite dal motore.</string>
+  <string name="showMoveAnnotationsOnBoardHelp">Mostra i simboli di annotazione accanto al pezzo che ha mosso.</string>
+  <string name="showUndefendedPiecesHelp">Evidenzia i pezzi che l’avversario può catturare guadagnando materiale.</string>
+  <string name="showPinnedPiecesHelp">Evidenzia i pezzi che proteggono un pezzo di maggior valore da un attacco.</string>
+  <string name="showCheckableGeneralHelp">Evidenzia i generali che possono subire scacco e indica con una freccia la mossa che lo dà.</string>
 </resources>

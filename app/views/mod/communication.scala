@@ -32,7 +32,7 @@ def communication(
         priv.option(
           frag(
             commUi.privateChats(u, players),
-            h2("Recent inbox messages"),
+            h2(trans.web.modRecentInboxMessages.txt()),
             div(cls := "threads")(
               convos.nonEmpty.option:
                 convos.map: modConvo =>
@@ -46,7 +46,7 @@ def communication(
                         .exists(_.isFollow)
                         .option:
                           span(cls := "friend_title")(
-                            "is following this user",
+                            trans.web.modIsFollowingThisUser.txt(),
                             br
                           )
                     ),

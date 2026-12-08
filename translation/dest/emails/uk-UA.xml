@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">Переглянути профіль</string>
   <string name="welcome_editProfile">Редагувати профіль</string>
   <string name="welcome_closing">Приємної гри! До зустрічі за дошкою!</string>
+  <string name="mobileVerificationSubject">Ваш код підтвердження LiXiangQi</string>
+  <string name="mobileVerificationBody">Введіть цей код у застосунку LiXiangQi: %s
+
+Код дійсний 10 хвилин. Нікому його не повідомляйте. Якщо ви не запитували код, проігноруйте цей лист.</string>
+  <string name="common_linkNotWorking">(Посилання не працює? Спробуйте вставити його в адресний рядок браузера!)</string>
+  <string name="emailAlreadyInUse_body">З цією адресою електронної пошти не можна створити новий обліковий запис.
+Якщо до адреси вже прив’язано ваш обліковий запис, спробуйте увійти до нього або скиньте пароль, якщо ви його забули.</string>
+  <string name="alreadyConfirmed_body">Ваш новий обліковий запис LiXiangQi вже підтверджено. Ви можете увійти й одразу почати грати.</string>
+  <string name="emailAlreadyInUse_subject">Не вдалося підтвердити ваш новий обліковий запис LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">Ваш обліковий запис підтверджено, і ним можна користуватися</string>
+  <string name="titleConfirmed_body">Вітаємо!
+
+Дякуємо, що підтвердили свій титул %1$s на LiXiangQi.
+Тепер його видно на сторінці вашого профілю: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Титул %s підтверджено на LiXiangQi</string>
+  <string name="coachUnlocked_body">Вітаємо!
+
+Раді вітати вас як тренера LiXiangQi.
+Ваш профіль тренера доступний за адресою %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Профіль тренера відкрито на LiXiangQi</string>
+  <string name="fishnetKey_body">Вітаємо!
+
+У цьому листі міститься ваш приватний ключ fishnet. Поводьтеся з ним як із паролем. Той самий ключ можна використовувати на кількох пристроях, навіть одночасно. Нікому його не передавайте.
+
+Щиро дякуємо за допомогу! Завдяки вам любителі сянці по всьому світу зможуть швидко й докладно аналізувати свої партії.
+
+Ваш ключ:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">Ваш приватний ключ fishnet</string>
+  <string name="appealReply_body">Вітаємо!
+
+Команда модерації відповіла на вашу апеляцію. Відповідь можна прочитати тут: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Відповідь на апеляцію на LiXiangQi</string>
+  <string name="accountDeletion_body">Вітаємо!
+
+За вашим запитом обліковий запис LiXiangQi «%1$s» буде видалено через 7 днів.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Видалення облікового запису LiXiangQi</string>
+  <string name="newPatron_message">Дякуємо, що підтримуєте LiXiangQi!
+
+Ваша пожертва допомагає утримувати сайт і розробляти нові можливості.
+LiXiangQi працює завдяки пожертвам користувачів, і ми дуже вдячні за вашу підтримку.
+На знак подяки до вашого облікового запису додано крила спонсора!</string>
+  <string name="stopPatron_message">Завершення спонсорської підписки LiXiangQi
+
+Дякуємо за підтримку протягом останнього місяця.
+Наша невелика команда працює завдяки таким щедрим людям, як ви. Ми цінуємо кожну пожертву!
+Якщо хочете допомогти в інший спосіб, про нефінансову підтримку можна дізнатися тут: %1$s.
+Зробити нову пожертву можна тут: %2$s.</string>
+  <string name="freePatron_message">Дякуємо за активну участь у нашій спільноті!
+На знак подяки ми даруємо вам крила спонсора на місяць.
+%s</string>
+  <string name="dailyCorrespondence_hello">Вітаємо й дякуємо, що граєте в заочні сянці на LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Ви отримали цей лист, бо ввімкнули сповіщення про заочні партії електронною поштою. Їх можна вимкнути в налаштуваннях:</string>
+  <string name="dailyCorrespondence_subject">Щоденне сповіщення про заочні партії</string>
+  <string name="dailyCorrespondence_yourTurn">Ваш хід у партії з %s:</string>
+  <string name="dailyCorrespondence_remainingTime">У партії з %2$s у вас залишилося часу: %1$s.</string>
+  <string name="regards">З повагою,
+
+Команда LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Ви подарували @%s довічні крила спонсора. Щиро дякуємо!</string>
+  <string name="giftPatronSenderMonth_message">Ви подарували @%s крила спонсора на місяць. Щиро дякуємо!</string>
+  <string name="giftPatronRecipientLifetime_message">Від @%s ви отримали в подарунок довічні крила спонсора!</string>
+  <string name="giftPatronRecipientMonth_message">Від @%s ви отримали в подарунок крила спонсора на місяць!</string>
+  <string name="emailConfirm_action">Активувати обліковий запис</string>
+  <string name="emailChange_action">Змінити електронну адресу</string>
+  <string name="logIn_action">Увійти</string>
+  <string name="reopen_subject">Відновлення вашого облікового запису LiXiangQi: %s</string>
+  <string name="passwordReset_action">Скинути пароль</string>
 </resources>

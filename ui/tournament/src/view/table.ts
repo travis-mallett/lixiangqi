@@ -15,7 +15,7 @@ function featuredPlayer(game: FeaturedGame, color: Color) {
     hl('span.mini-game__user', [
       hl('strong', '#' + player.rank),
       renderPlayer(player, true, false),
-      player.berserk && icon(licon.Berserk)('.berserk', { title: 'Berserk' }),
+      player.berserk && icon(licon.Berserk)('.berserk', { title: i18n.site.arenaBerserkLabel }),
     ]),
     game.c
       ? hl(`span.mini-game__clock.mini-game__clock--${color}`, {

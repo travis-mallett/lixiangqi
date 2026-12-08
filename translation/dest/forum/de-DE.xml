@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Bereiche</string>
+  <string name="introduction">Wähle einen Bereich, um Themen zu lesen oder eine Diskussion zu starten.</string>
+  <string name="newTopic">Neues Thema</string>
+  <string name="chooseSection">Wähle einen Bereich für dein Thema</string>
+  <string name="viewTopics">Themen ansehen</string>
+  <string name="latestDiscussion">Neueste Diskussion</string>
+  <string name="noDiscussions">Noch keine Diskussionen</string>
+  <string name="firstTopic">Starte das erste Thema in diesem Bereich.</string>
+  <string name="teamBoards">Deine Teamforen</string>
+  <string name="moderatorBoards">Moderationsforen</string>
+  <string name="privateDiscussions">Private Diskussionen</string>
+  <string name="moderatorBoardsDescription">Blogdiskussionen und Diagnoseberichte werden getrennt von den öffentlichen Foren geführt.</string>
+  <string name="topic">Thema</string>
+  <string name="blogDiscussions">Diskussionen zu Community-Blogs</string>
+  <string name="blogDiscussionsDescription">Diskutiere Blogbeiträge aus der Community.</string>
+  <string name="diagnostics">Diagnose</string>
+  <string name="diagnosticsDescription">Deine Diagnoseberichte</string>
+  <string name="xiangqiDiscussion">Xiangqi-Diskussion</string>
+  <string name="xiangqiDiscussionDescription">Diskutiere Xiangqi-Strategie, Neuigkeiten und Veranstaltungen.</string>
+  <string name="gameAnalysis">Partieanalyse</string>
+  <string name="gameAnalysisDescription">Teile Partien und analysiere Stellungen mit der Community.</string>
+  <string name="feedback">Feedback zu LiXiangQi</string>
+  <string name="feedbackDescription">Melde Probleme und schlage Verbesserungen für LiXiangQi vor.</string>
+  <string name="offTopic">Abseits des Bretts</string>
+  <string name="offTopicDescription">Diskussionen der Community zu anderen Themen als Xiangqi.</string>
+  <string name="diagnosticPrivacy">Dieses Forum können nur du und das LiXiangQi-Moderationsteam sehen.</string>
+</resources>

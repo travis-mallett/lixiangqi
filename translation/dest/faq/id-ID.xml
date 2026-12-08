@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="faqAbbreviation">Pertanyaan Umum</string>
   <string name="frequentlyAskedQuestions">Pertanyaan yang Sering Diajukan</string>
@@ -27,7 +27,7 @@
   <string name="isCorrespondenceDifferent">Apakah catur korespondensi berbeda dengan catur standar ?</string>
   <string name="pleaseReadFairPlayPage">Untuk informasi lebih lanjut, baca %s</string>
   <string name="fairPlayPage">halaman fair play</string>
-  <string name="youCanUseOpeningBookNoEngine">Di Lichess, perbedaan utama dalam aturan catur korespondensi adalah bahwa buku pembukaan diperbolehkan. Penggunaan mesin masih dilarang dan akan mengakibatkan plat merah untuk bantuan mesin. Meskipun ICCF mengizinkan penggunaan mesin dalam catur korespondensi, Lichess tidak</string>
+  <string name="youCanUseOpeningBookNoEngine">Di Lichess, perbedaan utama dalam aturan catur korespondensi adalah bahwa buku pembukaan diperbolehkan. Penggunaan mesin masih dilarang dan akan mengakibatkan plat merah untuk bantuan mesin. Meskipun ICCF mengizinkan penggunaan mesin dalam catur korespondensi, Lichess tidak.</string>
   <string name="gameplay">Aspek permainan</string>
   <string name="howBulletBlitzEtcDecided">Bagaimana pengaturan waktu catur kilat, peluru, dan lainya ditentukan?</string>
   <string name="basedOnGameDuration">Kontrol waktu Lichess berdasarkan pada perkiraan durasi permainan = %1$s
@@ -35,9 +35,6 @@ Misalnya, perkiraan durasi permainan 5+3 adalah 5 × 60 + 40 × 3 = 420 detik.</
   <string name="durationFormula">(waktu awal jam) + 40 x (kenaikan jam)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt;%1$s = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Varian apa saja yang dapat saya mainkan di Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess mendukung permainan catur standar dan %1$s.</string>
-  <string name="eightVariants">8 varian catur</string>
   <string name="whatIsACPL">Apa itu average centiawn loss (ACPL)?</string>
   <string name="acplExplanation">Centipawn adalah satuan ukuran yang digunakan dalam catur sebagai representasi keunggulan. Centipawn sama dengan 1/100 pion. Oleh karena itu 100 centipawn = 1 pion. Nilai-nilai ini tidak memainkan peran formal dalam permainan tetapi berguna bagi pemain, dan penting dalam catur komputer, untuk mengevaluasi posisi.
 
@@ -53,7 +50,7 @@ Dalam kasus yang jarang terjadi, ini akan menjadi sulit untuk diputuskan secara 
 
 Perhatikan bahwa itu bisa memungkinkan skakmat dengan satu kuda atau gajah jika lawan memiliki bidak yang bisa menghalangi raja.</string>
   <string name="fideHandbookX">pedoman FIDE %s</string>
-  <string name="discoveringEnPassant">Mengapa sebuah bidak dapat memakan bidak lain meski bidak tersebut sudah lewat? (en passant)</string>
+  <string name="discoveringEnPassant">Mengapa sebuah bidak dapat memakan bidak lain meski bidak tersebut sudah lewat? (en passant).</string>
   <string name="explainingEnPassant">Ini merupakan gerakan legal yang dinamakan \"en passant\". Artikel Wikipedia memberikan sebuah %1$s.
 
 Gerakan ini dijelaskan dalam bagian 3.7 (d) dari %2$s:
@@ -137,4 +134,51 @@ Yang terbaik adalah menganggap rating sebagai angka \"relatif\" (sebagai lawan a
 Klik ikon kunci di sebelah alamat lichess.org di bilah URL browser Anda.
 
 Kemudian pilih apakah akan mengizinkan atau memblokir pemberitahuan dari Lichess.</string>
+  <string name="willJanggiBeIncluded">Apakah janggi akan ditambahkan?</string>
+  <string name="janggiNotPlanned">Belum dalam waktu dekat. LiXiangQi berfokus pada Xiangqi dan varian Tiongkok. Janggi memiliki aturan, tampilan, dan identitas Korea sendiri; dukungan yang baik memerlukan pekerjaan berkelanjutan. Kamu dapat memainkannya di %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Baca alasannya di tulisan blog</string>
+  <string name="keyboardShortcutsExplanation">Beberapa halaman LiXiangQi memiliki pintasan papan ketik. Tekan tombol “?” di halaman studi, analisis, teka-teki, atau permainan untuk melihat daftar pintasan yang tersedia.</string>
+  <string name="fideHandbook">Aturan WXF</string>
+  <string name="enableAutoplayForSoundsQ">Aktifkan pemutaran suara otomatis?</string>
+  <string name="enableAutoplayForSoundsA">Sebagian besar browser dapat mencegah suara diputar saat halaman baru dimuat demi melindungi pengguna. Bayangkan jika setiap situs langsung memutar iklan audio tanpa izin.
+
+Ikon bisu merah muncul ketika browser mencegah LiXiangQi memutar suara. Biasanya, pembatasan ini hilang setelah kamu mengeklik sesuatu. Di beberapa browser seluler, menyeret buah dengan sentuhan tidak dianggap sebagai klik. Jika begitu, ketuk papan agar suara diizinkan di awal setiap permainan.
+
+Ikon merah memberi tahu saat hal ini terjadi. Biasanya, kamu dapat secara khusus mengizinkan suara dari LiXiangQi. Berikut petunjuk untuk melakukannya di versi terbaru beberapa browser populer.</string>
+  <string name="mostBrowsersPreventSoundAutoplay">Sebagian besar browser mencegah suara diputar di halaman yang baru dikunjungi demi melindungi pengguna.
+
+Ikon bisu muncul saat browser mencegah LiXiangQi memutar suara. Pembatasan ini biasanya hilang setelah kamu mengeklik sesuatu. Di beberapa browser seluler, menyeret buah dengan sentuhan tidak dianggap sebagai klik. Jika begitu, ketuk papan agar suara diizinkan di awal setiap permainan.
+
+Ikon bisu merah memberi tahu saat hal ini terjadi. Kamu dapat mengizinkan suara situs di sebagian besar browser. Berikut petunjuk untuk mengizinkan audio di versi terbaru beberapa browser populer:</string>
+  <string name="desktop">komputer</string>
+  <string name="enableAutoplayForSoundsFirefox">1. Buka lixiangqi.com
+2. Tekan Ctrl+i di Linux/Windows atau ⌘+i di macOS
+3. Klik tab Izin
+4. Izinkan Audio dan Video di lixiangqi.com</string>
+  <string name="enableAutoplayForSoundsChrome">1. Buka lixiangqi.com
+2. Klik ikon gembok di bilah alamat
+3. Klik Setelan situs
+4. Izinkan Suara</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Buka lixiangqi.com
+2. Klik ikon informasi situs di bilah alamat
+3. Klik Setelan situs
+4. Izinkan Suara</string>
+  <string name="enableAutoplayForSoundsSafari">1. Buka lixiangqi.com
+2. Klik Safari di bilah menu
+3. Klik Pengaturan untuk lixiangqi.com ...
+4. Izinkan Putar Otomatis</string>
+  <string name="enableAutoplayForSoundsMicrosoftEdge">1. Klik tiga titik di kanan atas
+2. Klik Pengaturan
+3. Klik Cookie dan izin situs
+4. Gulir ke bawah dan klik Pemutaran otomatis media
+5. Tambahkan lixiangqi.com ke daftar Izinkan</string>
+  <string name="stopMyselfFromPlaying">Berhenti bermain?</string>
+  <string name="mentalHealthCondition">kondisi kesehatan mental tersendiri</string>
+  <string name="lichessUserstyles">gaya pengguna LiXiangQi</string>
+  <string name="fewerLobbyPools">lebih sedikit antrean lobi</string>
+  <string name="adviceOnMitigatingAddiction">Kami sering menerima pesan dari pengguna yang meminta bantuan agar tidak bermain terlalu lama.
+
+LiXiangQi tidak melarang atau memblokir pemain kecuali karena pelanggaran Ketentuan Layanan. Namun, kami menyarankan penggunaan alat eksternal untuk membatasi kebiasaan bermain berlebihan. Beberapa pemblokir situs yang umum disarankan adalah %1$s, %2$s, dan %3$s. Jika kamu ingin tetap memakai situs ini tanpa tergoda kontrol waktu yang cepat, kamu juga bisa mencoba %4$s; berikut salah satu yang memiliki %5$s.
+
+Sebagian pemain mungkin merasa kebiasaan bermainnya mulai menyerupai kecanduan. WHO menggolongkan gangguan bermain gim sebagai %6$s, dengan ciri utama: 1) kesulitan mengendalikan permainan, 2) permainan makin diprioritaskan, dan 3) permainan terus meningkat meskipun berdampak negatif. Jika kebiasaan bermain Xiangqimu terasa seperti ini, cobalah membicarakannya dengan teman, keluarga, atau tenaga profesional.</string>
 </resources>

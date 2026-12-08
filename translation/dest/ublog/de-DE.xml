@@ -3,7 +3,7 @@
   <string name="community">Gemeinschaft</string>
   <string name="byMonth">Nach Monat</string>
   <string name="byTopic">Nach Thema</string>
-  <string name="byLichess">Von Lichess</string>
+  <string name="byLichess">Von LiXiangQi</string>
   <string name="myFriends">Meine Freunde</string>
   <string name="myLikes">Meine Likes</string>
   <string name="myBlog">Mein Blog</string>
@@ -13,7 +13,7 @@
     <item quantity="other">%s Blog-Beiträge</item>
   </plurals>
   <string name="continueReadingPost">Diesen Beitrag weiterlesen</string>
-  <string name="lichessBlogPostsFromXYear">Blogbeiträge von Lichess in %s</string>
+  <string name="lichessBlogPostsFromXYear">Blogbeiträge von LiXiangQi in %s</string>
   <string name="previousBlogPosts">Frühere Blogeinträge</string>
   <string name="xBlog">Blog von %s</string>
   <string name="newPost">Neuer Beitrag</string>
@@ -52,12 +52,32 @@
   <string name="imageAlt">Alternativer Bildtext</string>
   <string name="imageCredit">Bildherkunft</string>
   <string name="deleteBlog">Lösche diesen Blog-Beitrag unwiderruflich</string>
-  <string name="safeToUseImages">Es ist sicher Bilder von den folgenden Webseiten zu verwenden: </string>
+  <string name="safeToUseImages">Es ist sicher Bilder von den folgenden Webseiten zu verwenden:</string>
   <string name="selectPostTopics">Wähle die Themen deines Beitrags aus</string>
-  <string name="useImagesYouMadeYourself">Du kannst auch Bilder verwenden, die du selbst erstellt oder geschossen hast, sowie Screenshots von Lichess... Alles, was nicht von jemand anderem urheberrechtlich geschützt ist.</string>
+  <string name="useImagesYouMadeYourself">Du kannst auch Bilder verwenden, die du selbst erstellt oder geschossen hast, sowie Screenshots von LiXiangQi... Alles, was nicht von jemand anderem urheberrechtlich geschützt ist.</string>
   <string name="safeAndRespectfulContent">Bitte poste nur sichere und respektvolle Inhalte. Kopiere nicht den Inhalt anderer Personen.</string>
   <string name="inappropriateContentAccountClosed">Jegliche unangemessenen Inhalte können zur Schließung deines Benutzerkontos führen.</string>
   <string name="blogTips">Unsere einfachen Tipps, um tolle Blog-Beiträge zu schreiben</string>
   <string name="discussThisBlogPostInTheForum">Diesen Blog-Beitrag im Forum diskutieren</string>
   <string name="youBlockedByBlogAuthor">Du wurdest vom Blog-Author gesperrt.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Offizieller Beitrag von LiXiangQi</string>
+  <string name="publishAsOfficial">Als offiziellen Beitrag von LiXiangQi veröffentlichen</string>
+  <string name="publishAsOfficialHelp">Veröffentlichte Beiträge erscheinen im LiXiangQi-Blog. Die ursprüngliche Autorschaft bleibt erhalten. Andere berechtigte Redaktionsmitglieder können den Beitrag nicht bearbeiten.</string>
+  <string name="officialPostPermissionRequired">Die Blogmoderation kann Community-Beiträge als offiziell kennzeichnen. Um eine bestehende offizielle Kennzeichnung zu ändern oder einen offiziellen Entwurf zu veröffentlichen, braucht der Autor die Berechtigung für offizielle Veröffentlichungen.</string>
+  <string name="articleLanguage">Sprache des Artikels</string>
+  <string name="translations">Übersetzungen</string>
+  <string name="originalArticle">Originalartikel</string>
+  <string name="translationUnavailable">Dieser Artikel ist in deiner bevorzugten Sprache nicht verfügbar. Wähle unten eine verfügbare Fassung.</string>
+  <string name="translationNeedsReview">Das Original wurde geändert. Diese Übersetzung muss überprüft werden.</string>
+  <string name="translatedBy">Übersetzung: %s</string>
+  <string name="reviewedBy">Geprüft von: %s</string>
+  <string name="translator">Übersetzer</string>
+  <string name="translationPublished">Übersetzung erstmals veröffentlicht</string>
+  <string name="translationUpdated">Übersetzung aktualisiert</string>
+  <string name="translationReviewed">Ich habe diese Fassung mit dem aktuellen Original verglichen und Sprache, fachliche Richtigkeit sowie Darstellung geprüft.</string>
+  <string name="publishTranslation">Übersetzung veröffentlichen</string>
+  <string name="unpublishTranslation">Veröffentlichung der Übersetzung zurücknehmen</string>
+  <string name="translationConflict">Der Artikel oder die Übersetzung wurde geändert. Lade den Editor neu, bevor du speicherst.</string>
+  <string name="translationReviewRequired">Prüfe diese Fassung vor der Veröffentlichung.</string>
 </resources>

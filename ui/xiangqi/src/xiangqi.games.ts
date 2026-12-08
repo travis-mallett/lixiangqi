@@ -1,5 +1,6 @@
 import { requestXiangqi } from 'lib/game/xiangqiApi';
 
+import { sourceLabels } from './catalogSourceLabels';
 import {
   analysisGameUrl,
   catalogSources,
@@ -9,7 +10,6 @@ import {
   isCatalogSource,
   resultLabel,
   sortSourceKeysByCount,
-  sourceLabels,
   type CatalogDirection,
   type CatalogCountSource,
   type CatalogGame,
@@ -138,7 +138,7 @@ function renderTotalUniqueGames(count: number): void {
 function renderWeeklyAdded(catalogWeeklyAdded = 0): void {
   const count = nativeWeeklyAdded + Math.max(0, catalogWeeklyAdded);
   weeklyCount.textContent = count.toLocaleString('en-US');
-  weeklyLabel.textContent = count === 1 ? 'new game added this week!' : 'new games added this week!';
+  weeklyLabel.textContent = i18n.gameCatalog.catalogWeeklyAdded(count);
 }
 
 function timelineOrdinal(start: string, unit: CatalogTimelineUnit): number {
@@ -190,8 +190,8 @@ function renderTimeline(timeline: CatalogResult['timeline']): void {
   if (!points.length) {
     timelineChart.replaceChildren();
     timelineSummary.textContent = timeline.undated
-      ? `${timeline.undated.toLocaleString('en-US')} matching games do not have a precise date.`
-      : 'No dated games match the current filters.';
+      ? i18n.gameCatalog.gameCatalogUndatedMatches(timeline.undated.toLocaleString('en-US'))
+      : i18n.gameCatalog.gameCatalogNoDatedMatches;
     return;
   }
 
@@ -244,7 +244,10 @@ function renderTimeline(timeline: CatalogResult['timeline']): void {
     });
     bar.classList.add('games-database__timeline-bar');
     const title = svgElement('title');
-    title.textContent = `${timelineLabel(point.ordinal, timeline.unit)}: ${exactNumber.format(point.count)} games`;
+    title.textContent = i18n.gameCatalog.gameCatalogTimelinePointLabel(
+      timelineLabel(point.ordinal, timeline.unit),
+      exactNumber.format(point.count),
+    );
     bar.append(title);
     svg.append(bar);
   });
@@ -280,15 +283,20 @@ function renderTimeline(timeline: CatalogResult['timeline']): void {
       ? timelineLabel(first, timeline.unit)
       : `${timelineLabel(first, timeline.unit)}–${timelineLabel(last, timeline.unit)}`;
   const undated = timeline.undated
-    ? ` · ${timeline.undated.toLocaleString('en-US')} without a precise date`
+    ? ' · ' + i18n.gameCatalog.gameCatalogUndatedSuffix(timeline.undated.toLocaleString('en-US'))
     : '';
-  timelineSummary.textContent = `${dated.toLocaleString('en-US')} dated games · ${range}${undated}`;
+  timelineSummary.textContent = i18n.gameCatalog.gameCatalogDatedSummary(
+    dated.toLocaleString('en-US'),
+    range,
+    undated,
+  );
   timelineChart.setAttribute(
     'aria-label',
-    `${dated.toLocaleString('en-US')} matching dated games from ${timelineLabel(
-      first,
-      timeline.unit,
-    )} to ${timelineLabel(last, timeline.unit)}`,
+    i18n.gameCatalog.gameCatalogDateRangeAria(
+      dated.toLocaleString('en-US'),
+      timelineLabel(first, timeline.unit),
+      timelineLabel(last, timeline.unit),
+    ),
   );
 }
 
@@ -350,10 +358,10 @@ function playerCell(game: CatalogGame, color: 'red' | 'black'): HTMLTableCellEle
   const name = document.createElement('a');
   const search = playerSearchTerm(player);
   name.className = 'games-database__player';
-  name.textContent = player.name || 'Unknown';
+  name.textContent = player.name || i18n.site.unknown;
   name.href = databasePlayerUrl(search);
-  name.title = `Open ${search}'s player page`;
-  name.setAttribute('aria-label', `Open database player page for ${search}`);
+  name.title = i18n.gameCatalog.gameCatalogViewNamedPlayer(search);
+  name.setAttribute('aria-label', i18n.gameCatalog.gameCatalogOpenPlayerPage(search));
   cell.append(name);
   if (player.rating) {
     const rating = document.createElement('small');
@@ -373,7 +381,7 @@ function eventCell(event?: string): HTMLTableCellElement {
   link.className = 'games-database__event';
   link.textContent = event;
   link.href = databaseEventUrl(event);
-  link.title = `Open statistics for ${event}`;
+  link.title = i18n.gameCatalog.gameCatalogOpenEventStats(event);
   cell.append(link);
   return cell;
 }
@@ -399,7 +407,7 @@ function renderGames(games: CatalogGame[]): void {
     const cell = document.createElement('td');
     cell.colSpan = 8;
     cell.className = 'games-database__empty';
-    cell.textContent = 'No games match these filters.';
+    cell.textContent = i18n.gameCatalog.gameCatalogNoGamesForFilters;
     row.append(cell);
     rows.replaceChildren(row);
     return;
@@ -409,7 +417,10 @@ function renderGames(games: CatalogGame[]): void {
       const row = document.createElement('tr');
       row.tabIndex = 0;
       row.dataset.gameId = game.id;
-      row.setAttribute('aria-label', `Open ${game.red.name} versus ${game.black.name} in Analysis`);
+      row.setAttribute(
+        'aria-label',
+        i18n.gameCatalog.gameCatalogOpenGameAnalysis(game.red.name, game.black.name),
+      );
       row.append(
         renderSourceCell(game),
         textCell(game.playedAt ?? (game.year ? String(game.year) : undefined)),
@@ -453,12 +464,12 @@ async function loadGames(scrollToResults = false): Promise<void> {
     total = 0;
     renderGames([]);
     renderTimeline({ unit: timelineUnit, buckets: [], undated: 0 });
-    status.textContent = 'Select at least one source.';
-    pageLabel.textContent = 'Page 1';
+    status.textContent = i18n.gameCatalog.gameCatalogSelectSource;
+    pageLabel.textContent = i18n.gameCatalog.gameCatalogFirstPage;
     previous.disabled = next.disabled = true;
     return;
   }
-  status.textContent = 'Loading games…';
+  status.textContent = i18n.gameCatalog.gameCatalogLoading;
   status.classList.remove('error');
   rows.setAttribute('aria-busy', 'true');
   previous.disabled = next.disabled = true;
@@ -490,9 +501,12 @@ async function loadGames(scrollToResults = false): Promise<void> {
     const first = total ? (page - 1) * result.pageSize + 1 : 0;
     const last = Math.min(page * result.pageSize, total);
     status.textContent = result.available
-      ? `Showing ${first}–${last} of ${total.toLocaleString()} games`
-      : 'The games database is not available yet.';
-    pageLabel.textContent = `Page ${page} of ${Math.max(1, Math.ceil(total / result.pageSize))}`;
+      ? i18n.gameCatalog.gameCatalogShowingGames(first, last, total.toLocaleString())
+      : i18n.gameCatalog.gameCatalogNotAvailableYet;
+    pageLabel.textContent = i18n.gameCatalog.gameCatalogPageOf(
+      page,
+      Math.max(1, Math.ceil(total / result.pageSize)),
+    );
     previous.disabled = page <= 1;
     next.disabled = page * result.pageSize >= total;
     if (scrollToResults) {

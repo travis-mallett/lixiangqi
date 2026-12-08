@@ -16,30 +16,11 @@
 		<item quantity="one">Jokaldi %s mugitu duzu</item>
 		<item quantity="other">%s jokaldi mugitu dituzu</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">Hori %s egun mugitzea da!</string>
-	<string name="movesStandardPiecesWeight">Pieza arruntek, bakoitzak 40g inguru pisatzen dute</string>
 	<plurals name="nbMoves">
 		<item quantity="one">Jokaldi %s</item>
 		<item quantity="other">%s jokaldi</item>
 	</plurals>
-	<string name="chessFoes">Zure aurkari gogorrenak</string>
-	<plurals name="nbGrams">
-		<item quantity="one">Gramo %s</item>
-		<item quantity="other">%s gramo</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">Kilogramo %s</item>
-		<item quantity="other">%s kilogramo</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">eginez hasi dituzu zure %s partida</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="one">Zuriekin gehien jokatu duzun irekiera partida %sekin</item>
-		<item quantity="other">Gehien jokatu duzun irekiera %s partidarekin</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="one">Zuriekin gehien jokatu duzun irekiera partida %sekin</item>
-		<item quantity="other">Beltzekin gehien jokatu duzun irekiera %s partidarekin</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Eskerrik asko ariketa %si emandako botoagatik.</item>
 		<item quantity="other">Eskerrik asko %s ariketari emandako botoengatik.</item>
@@ -55,8 +36,6 @@
 	<string name="malwareNoAbuse">Ez dugu zure gailua zure aurka erabili</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">Beste webgune batzuk egiten dute, beraz %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">kontuz ibili</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s partida jokatu dira Lichessen %2$s urtean</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">Zureak %s izan dira.</string>
 	<string name="thanksTitle">Eskerrik asko Lichessen jokatzeagatik!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Asko pozten gara zu gurekin izateaz. %s urte berri on!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Aurtengo Lichessen %1$s %2$s izan dira.</string>

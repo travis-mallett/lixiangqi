@@ -48,4 +48,19 @@
     <item quantity="other">تم إيجاد %s لعبة</item>
   </plurals>
   <string name="ratingExplanation">معدل التقييم لكلا اللاعبين</string>
+  <string name="sourceArena">ساحة</string>
+  <string name="sourceSwiss">النظام السويسري</string>
+  <string name="invalidDateRange">يجب أن يسبق تاريخ ووقت البدء تاريخ ووقت الانتهاء.</string>
+  <string name="all">الكل</string>
+  <string name="sourceFriend">صديق</string>
+  <string name="sourceAi">ذكاء اصطناعي</string>
+  <string name="sourcePosition">وضعية محدّدة</string>
+  <string name="sourceSimul">عرض متزامن</string>
+  <string name="sourcePool">اقتران تلقائي</string>
+  <string name="computerLevel">المستوى %s</string>
+  <string name="resultClockFlag">نفاد الوقت</string>
+  <string name="resultVariantEnd">نهاية بحسب قواعد النمط</string>
+  <string name="resultInsufficientMaterialClaim">المطالبة بالتعادل لعدم كفاية القطع</string>
+  <string name="resultMate">كش مات</string>
+  <string name="resultResign">استسلام</string>
 </resources>

@@ -20,6 +20,7 @@ final class Env(
 ):
 
   lazy val repo = AnalysisRepo(db(CollName("analysis2")))
+  lazy val gameNotebook = GameNotebook(db(CollName("game_notebook")))
 
   lazy val requesterApi = RequesterApi(db(CollName("analysis_requester")))
 

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="sections">Sezioni</string>
+  <string name="introduction">Scegli una sezione per sfogliare gli argomenti o avviare una discussione.</string>
+  <string name="newTopic">Nuovo argomento</string>
+  <string name="chooseSection">Scegli una sezione per il tuo argomento</string>
+  <string name="viewTopics">Vedi gli argomenti</string>
+  <string name="latestDiscussion">Discussioni recenti</string>
+  <string name="noDiscussions">Non ci sono ancora discussioni</string>
+  <string name="firstTopic">Avvia la prima discussione in questa sezione.</string>
+  <string name="teamBoards">Sezioni della tua squadra</string>
+  <string name="moderatorBoards">Sezioni dei moderatori</string>
+  <string name="privateDiscussions">Discussioni private</string>
+  <string name="moderatorBoardsDescription">Le discussioni sul blog e le segnalazioni diagnostiche sono separate dalle sezioni della community.</string>
+  <string name="topic">Argomento</string>
+  <string name="blogDiscussions">Discussioni sul blog della community</string>
+  <string name="blogDiscussionsDescription">Discuti i post del blog della community.</string>
+  <string name="diagnostics">Diagnostica</string>
+  <string name="diagnosticsDescription">Le tue segnalazioni diagnostiche</string>
+  <string name="xiangqiDiscussion">Discussioni sullo xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Discuti di strategia, notizie ed eventi di xiangqi.</string>
+  <string name="gameAnalysis">Analisi delle partite</string>
+  <string name="gameAnalysisDescription">Condividi le partite e analizza le posizioni con la community.</string>
+  <string name="feedback">Feedback su LiXiangQi</string>
+  <string name="feedbackDescription">Segnala problemi e suggerisci miglioramenti per LiXiangQi.</string>
+  <string name="offTopic">Fuori tema</string>
+  <string name="offTopicDescription">Discussioni della community non legate allo xiangqi.</string>
+  <string name="diagnosticPrivacy">Solo tu e i moderatori di LiXiangQi potete vedere questa sezione.</string>
+</resources>

@@ -317,7 +317,6 @@
   </plurals>
   <string name="viewTournament">Vede a ghjustra</string>
   <string name="backToTournament">Turnà in a ghjustra</string>
-  <string name="thematic">Tema</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partita classificata</item>
     <item quantity="other">≥ %s partite classificate</item>

@@ -313,7 +313,6 @@
   <string name="tournamentPoints">Pwyntiau wedi\'u ennill mewn cystadleuaethau</string>
   <string name="viewTournament">Gwylio cystadleuaeth</string>
   <string name="backToTournament">Nôl at y cystadleuaeth</string>
-  <string name="thematic">Ar thema</string>
   <string name="yourPerfRatingIsProvisional">Mae dy raddfa %s yn un dros dro</string>
   <string name="yourPerfRatingIsTooHigh">Mae dy raddfa %1$s (%2$s) yn rhy uchel</string>
   <string name="yourTopWeeklyPerfRatingIsTooHigh">Mae eich graddfa %1$s wythnosol (%2$s) yn rhy uchel</string>
@@ -336,7 +335,7 @@
   <string name="gameAsGIF">Gêm fel GIF</string>
   <string name="pasteTheFenStringHere">Gludwch FEN yma</string>
   <string name="pasteThePgnStringHere">Gludwch PGN yma</string>
-  <string name="orUploadPgnFile">Neu uwchlwytho ffeil PNG</string>
+  <string name="orUploadPgnFile">Neu uwchlwytho ffeil PGN</string>
   <string name="continueFromHere">Parhau o fan ma</string>
   <string name="toStudy">Astudio</string>
   <string name="importGame">Mewnforio gêm</string>

@@ -9,10 +9,10 @@ import ScalatagsTemplate.{ *, given }
 import lila.common.RawHtml.nl2br
 
 final class DevUi(helpers: Helpers)(modMenu: String => Context ?=> Frag):
-  import helpers.*
+  import helpers.{ *, given }
 
   def settings(settings: List[(String, List[lila.memo.SettingStore[?]])])(using Context) =
-    val title = "Settings"
+    val title = trans.web.devSettings.txt()
     Page(title).css("mod.misc"):
       main(cls := "page-menu")(
         modMenu("setting"),
@@ -36,7 +36,7 @@ final class DevUi(helpers: Helpers)(modMenu: String => Context ?=> Frag):
       )
 
   def ipTiers(form: Either[String, Form[?]])(using Context) =
-    val title = "IP limit tiers"
+    val title = trans.web.devIPLimitTiers.txt()
     Page(title)
       .css("mod.misc")
       .css("bits.form3"):
@@ -45,7 +45,7 @@ final class DevUi(helpers: Helpers)(modMenu: String => Context ?=> Frag):
           div(id := "ip-tiers", cls := "page-menu__content box box-pad")(
             h1(cls := "box__top")(title),
             p(
-              "Upgrade rate limits for specific IP addresses.",
+              trans.web.devUpgradeRateLimitsForSpecificIPAddresses.txt(),
               br,
               "Only necessary when more than 20 devices connect from the same IP at the same time.",
               br,
@@ -75,14 +75,14 @@ final class DevUi(helpers: Helpers)(modMenu: String => Context ?=> Frag):
                         p(cls := "error")(nl2br(err.message))
                     ),
                     br,
-                    form3.submit(frag("Save and reload nginx"))
+                    form3.submit(frag(trans.web.devSaveAndReloadNginx.txt()))
                   )
             )
           )
         )
 
   def cli(form: Form[?], res: Option[String])(using Context) =
-    val title = "Command Line Interface"
+    val title = trans.web.devCommandLineInterface.txt()
     Page(title)
       .css("mod.misc")
       .css("bits.form3"):
@@ -91,7 +91,7 @@ final class DevUi(helpers: Helpers)(modMenu: String => Context ?=> Frag):
           div(id := "dev-cli", cls := "page-menu__content box box-pad")(
             h1(cls := "box__top")(title),
             p(
-              "Run arbitrary lila commands.",
+              trans.web.devRunArbitraryLilaCommands.txt(),
               br,
               "Only use if you know exactly what you're doing."
             ),
@@ -99,16 +99,16 @@ final class DevUi(helpers: Helpers)(modMenu: String => Context ?=> Frag):
             postForm(action := routes.Dev.cliPost)(
               form3.input(form("command"))(autofocus),
               br,
-              form3.submit(frag("Submit"))
+              form3.submit(frag(trans.web.devSubmit.txt()))
             ),
             hr,
             postForm(action := routes.Dev.cliPost)(
-              p("Same thing but with a textarea for multiline commands:"),
+              p(trans.web.devSameThingButWithATextareaFor.txt()),
               form3.textarea(form("command"))(style := "height:8em"),
               br,
-              form3.submit(frag("Submit"))
+              form3.submit(frag(trans.web.devSubmit.txt()))
             ),
-            h2("Command examples:"),
+            h2(trans.web.devCommandExamples.txt()),
             pre(cliExamples)
           )
         )

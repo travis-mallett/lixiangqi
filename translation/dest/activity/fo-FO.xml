@@ -6,10 +6,6 @@
     <item quantity="one">Stuðlaði lichess.org í %1$s mánaða sum ein %2$s</item>
     <item quantity="other">Stuðlaði lichess.org í %1$s mánaðir sum ein %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Vandi %1$s støðu í %2$s</item>
-    <item quantity="other">Vandi %1$s støður í %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Loysti %s taktiska uppgávu</item>
     <item quantity="other">Loysti %s taktiskar uppgávur</item>

@@ -1,7 +1,6 @@
 import { requestXiangqi } from 'lib/game/xiangqiApi';
 import type { RulesState } from 'lib/game/xiangqiNotation';
 import { completeNode } from 'lib/tree/node';
-import { ops as treeOps } from 'lib/tree/tree';
 import type { Shape } from 'lib/tree/types';
 import { alert } from 'lib/view';
 
@@ -18,14 +17,6 @@ interface MoveOpts {
 export interface ReqPosition {
   ch: string;
   path: string;
-}
-
-interface GameUpdate {
-  id: string;
-  fen: FEN;
-  lm: Uci;
-  wc?: number;
-  bc?: number;
 }
 
 export interface StudySocketSendParams {
@@ -85,17 +76,7 @@ export interface Socket {
 }
 
 export function make(send: AnalyseSocketSend, ctrl: AnalyseCtrl): Socket {
-  // forecast mode: reload when opponent moves
-  if (!ctrl.synthetic)
-    setTimeout(function () {
-      send('startWatching', ctrl.data.game.id);
-    }, 1000);
-
   const handlers = {
-    fen(e: GameUpdate) {
-      if (ctrl.forecast && e.id === ctrl.data.game.id && !treeOps.last(ctrl.mainline)!.fen.startsWith(e.fen))
-        ctrl.forecast.reloadToLastPly();
-    },
     analysisProgress(data: ServerEvalData) {
       ctrl.mergeAnalysisData(data);
     },

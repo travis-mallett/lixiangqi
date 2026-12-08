@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Одељци</string>
+  <string name="introduction">Изабери одељак да прегледаш теме или покренеш дискусију.</string>
+  <string name="newTopic">Нова тема</string>
+  <string name="chooseSection">Изабери одељак за своју тему</string>
+  <string name="viewTopics">Погледај теме</string>
+  <string name="latestDiscussion">Најновија дискусија</string>
+  <string name="noDiscussions">Још нема дискусија</string>
+  <string name="firstTopic">Покрени прву тему у овом одељку.</string>
+  <string name="teamBoards">Одељци твојих тимова</string>
+  <string name="moderatorBoards">Форуми модератора</string>
+  <string name="privateDiscussions">Приватне дискусије</string>
+  <string name="moderatorBoardsDescription">Дискусије о блоговима и дијагностички извештаји одвојени су од одељака заједнице.</string>
+  <string name="topic">Тема</string>
+  <string name="blogDiscussions">Дискусије о блоговима заједнице</string>
+  <string name="blogDiscussionsDescription">Разговарај о објавама на блоговима заједнице.</string>
+  <string name="diagnostics">Дијагностика</string>
+  <string name="diagnosticsDescription">Твоји дијагностички извештаји</string>
+  <string name="xiangqiDiscussion">Разговори о сјангћију</string>
+  <string name="xiangqiDiscussionDescription">Разговарај о стратегији, новостима и догађајима у сјангћију.</string>
+  <string name="gameAnalysis">Анализа партија</string>
+  <string name="gameAnalysisDescription">Подели партије и анализирај позиције са заједницом.</string>
+  <string name="feedback">Предлози и примедбе за LiXiangQi</string>
+  <string name="feedbackDescription">Пријави проблеме и предложи побољшања за LiXiangQi.</string>
+  <string name="offTopic">Разно</string>
+  <string name="offTopicDescription">Разговори заједнице о темама ван сјангћија.</string>
+  <string name="diagnosticPrivacy">Овај форум видите само ти и модератори сајта LiXiangQi.</string>
+</resources>

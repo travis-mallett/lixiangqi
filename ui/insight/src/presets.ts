@@ -25,13 +25,17 @@ export default function (ctrl: Ctrl) {
 
 const basePresets: Preset[] = [
   {
-    name: 'Do I gain more rating points against weaker or stronger opponents?',
+    get name() {
+      return i18n.insight.insightPresetRatingGain;
+    },
     dimension: 'opponentStrength',
     metric: 'ratingDiff',
     filters: {},
   },
   {
-    name: 'How quickly do I move each piece in bullet and blitz games?',
+    get name() {
+      return i18n.insight.insightPresetMoveSpeed;
+    },
     dimension: 'piece',
     metric: 'movetime',
     filters: {
@@ -39,37 +43,49 @@ const basePresets: Preset[] = [
     },
   },
   {
-    name: 'How accurate am I when playing Red or Black?',
+    get name() {
+      return i18n.insight.insightPresetSideAccuracy;
+    },
     dimension: 'color',
     metric: 'accuracy',
     filters: {},
   },
   {
-    name: 'How often do I punish blunders made by my opponent during each game phase?',
+    get name() {
+      return i18n.insight.insightPresetPunishBlunders;
+    },
     dimension: 'phase',
     metric: 'awareness',
     filters: {},
   },
   {
-    name: 'How does material imbalance affect my results?',
+    get name() {
+      return i18n.insight.insightPresetMaterialImbalance;
+    },
     dimension: 'material',
     metric: 'result',
     filters: {},
   },
   {
-    name: 'How accurate are my moves under time pressure?',
+    get name() {
+      return i18n.insight.insightPresetTimePressure;
+    },
     dimension: 'clockPercent',
     metric: 'accuracy',
     filters: {},
   },
   {
-    name: 'What is the average rating of my opponents across each variant?',
+    get name() {
+      return i18n.insight.insightPresetOpponentRating;
+    },
     dimension: 'variant',
     metric: 'opponentRating',
     filters: {},
   },
   {
-    name: 'How well do I move each piece in the opening?',
+    get name() {
+      return i18n.insight.insightPresetOpeningAccuracy;
+    },
     dimension: 'piece',
     metric: 'accuracy',
     filters: {
@@ -80,43 +96,57 @@ const basePresets: Preset[] = [
 
 const modPresets: Preset[] = [
   {
-    name: 'ACPL by date',
+    get name() {
+      return i18n.insight.insightPresetAcplByDate;
+    },
     dimension: 'date',
     metric: 'acpl',
     filters: {},
   },
   {
-    name: 'Blurs by date',
+    get name() {
+      return i18n.insight.insightPresetBlursByDate;
+    },
     dimension: 'date',
     metric: 'blurs',
     filters: {},
   },
   {
-    name: 'ACPL by blur',
+    get name() {
+      return i18n.insight.insightPresetAcplByBlur;
+    },
     dimension: 'blur',
     metric: 'acpl',
     filters: {},
   },
   {
-    name: 'Blurs by result',
+    get name() {
+      return i18n.insight.insightPresetBlursByResult;
+    },
     dimension: 'result',
     metric: 'blurs',
     filters: {},
   },
   {
-    name: 'ACPL by time variance',
+    get name() {
+      return i18n.insight.insightPresetAcplByTimeVariance;
+    },
     dimension: 'timeVariance',
     metric: 'acpl',
     filters: {},
   },
   {
-    name: 'Blur by time variance',
+    get name() {
+      return i18n.insight.insightPresetBlurByTimeVariance;
+    },
     dimension: 'timeVariance',
     metric: 'blurs',
     filters: {},
   },
   {
-    name: 'Time variance by date',
+    get name() {
+      return i18n.insight.insightPresetTimeVarianceByDate;
+    },
     dimension: 'date',
     metric: 'timeVariance',
     filters: {},

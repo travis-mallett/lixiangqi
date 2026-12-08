@@ -1,5 +1,7 @@
 package lila.streamer
 
+import lila.core.i18n.{ Translate, Translator }
+import lila.core.i18n.I18nKey.web as tr
 import lila.db.dsl.{ *, given }
 import lila.memo.CacheApi.*
 import lila.memo.PicfitApi
@@ -12,7 +14,9 @@ final class StreamerApi(
     subsRepo: lila.core.relation.SubscriptionRepo,
     ytApi: YoutubeApi,
     twitchApi: TwitchApi
-)(using Executor):
+)(using Executor)(using translator: Translator):
+
+  private given Translate = translator.toDefault
 
   def forSubscriber(streamerName: UserStr)(using me: Option[MyId]): Fu[Option[Streamer.WithContext]] =
     me.foldLeft(find(streamerName)): (streamerFu, me) =>
@@ -112,7 +116,7 @@ final class StreamerApi(
         current,
         lila.core.notify.NotificationContent.GenericLink(
           url = streamerPageActivationRoute.url,
-          title = "Streamer application declined".some,
+          title = tr.streamerApplicationDeclinedNotice.txt().some,
           text = current.approval.reason,
           icon = lila.ui.Icon.Mic.value
         )
@@ -122,8 +126,8 @@ final class StreamerApi(
         current,
         lila.core.notify.NotificationContent.GenericLink(
           url = routes.Streamer.edit.url,
-          title = "Streamer application approved".some,
-          text = "Your streamer page is now visible to others".some,
+          title = tr.streamerApplicationApprovedNotice.txt().some,
+          text = tr.streamerPageVisibleNotice.txt().some,
           icon = lila.ui.Icon.Mic.value
         )
       )

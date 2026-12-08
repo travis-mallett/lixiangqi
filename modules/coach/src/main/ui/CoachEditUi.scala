@@ -39,7 +39,7 @@ final class CoachEditUi(helpers: Helpers, ui: CoachUi):
                 href := routes.Coach.show(c.user.username),
                 cls := "button button-empty text",
                 dataIcon := Icon.Eye
-              )("Preview coach page")
+              )(trans.web.coachPreviewCoachPage.txt())
             ),
             div(cls := "overview")(
               div(cls := "todo", attr("data-profile") := c.user.profileOrDefault.nonEmptyRealName.isDefined)(
@@ -49,16 +49,16 @@ final class CoachEditUi(helpers: Helpers, ui: CoachUi):
               form3.fieldset("Picture", toggle = true.some)(
                 div(cls := "form-group coach-edit-picture")(
                   ui.thumbnail(c, 250)(attr("draggable") := "true", cls := "drop-target"),
-                  div(label("Drag file or"), " ", form3.file.selectImage())
+                  div(label(trans.web.coachDragFileOr.txt()), " ", form3.file.selectImage())
                 )
               )
             )
           ),
           postForm(cls := "box__pad form3 async", action := routes.Coach.edit)(
             div(cls := "tabs")(
-              div(dataTab := "basics", cls := "active")("Basics"),
-              div(dataTab := "texts")("Texts"),
-              div(dataTab := "contents")("Contents")
+              div(dataTab := "basics", cls := "active")(trans.web.coachBasics.txt()),
+              div(dataTab := "texts")(trans.web.coachTexts.txt()),
+              div(dataTab := "contents")(trans.web.coachContents.txt())
             ),
             div(cls := "panels")(
               div(cls := "panel basics active")(
@@ -147,6 +147,8 @@ final class CoachEditUi(helpers: Helpers, ui: CoachUi):
                 )(form3.textarea(_)(rows := 6))
               )
             ),
-            div(cls := "status text", dataIcon := Icon.Checkmark)("Your changes have been saved.")
+            div(cls := "status text", dataIcon := Icon.Checkmark)(
+              trans.web.coachYourChangesHaveBeenSaved.txt()
+            )
           )
         )

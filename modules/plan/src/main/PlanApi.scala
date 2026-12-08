@@ -5,6 +5,8 @@ import play.api.i18n.Lang
 import lila.common.Bus
 import lila.core.config.{ RouteUrl, Secret }
 import lila.core.net.IpAddress
+import lila.core.i18n.{ Translate, Translator, defaultLang }
+import lila.core.i18n.I18nKey.web as tr
 import lila.db.dsl.{ *, given }
 import lila.memo.CacheApi.*
 import scalalib.paginator.Paginator
@@ -27,7 +29,7 @@ final class PlanApi(
     pricingApi: PlanPricingApi,
     ip2proxy: lila.core.security.Ip2ProxyApi,
     routeUrl: RouteUrl
-)(using Executor, Scheduler):
+)(using Executor, Scheduler)(using translator: Translator):
 
   import BsonHandlers.given
   import BsonHandlers.PatronHandlers.given
@@ -464,7 +466,10 @@ final class PlanApi(
   private def maybeNotifyColorUnlock(before: User, after: User): Unit =
     (before, after).pairMap(_.patronTier.map(_.color.id)) match
       case (Some(tierBefore), Some(tierAfter)) if tierAfter > tierBefore =>
-        Bus.pub(lila.core.msg.SystemMsg(after.id, s"New wing unlocked! ${routeUrl(routes.Plan.index())}"))
+        given Translate = translator.to(after.realLang.getOrElse(defaultLang))
+        Bus.pub(
+          lila.core.msg.SystemMsg(after.id, tr.patronNewWingUnlocked.txt(routeUrl(routes.Plan.index())))
+        )
       case _ =>
 
   import PlanApi.SyncResult.{ ReloadUser, Synced }

@@ -30,16 +30,16 @@ function wireMetadataPreview(): void {
   button.addEventListener('click', async () => {
     const endpoint = button.dataset.previewUrl;
     if (!endpoint || !source.value.trim()) {
-      renderPreviewMessage(result, 'Video URL required', 'Enter a YouTube or Bilibili link first.', true);
+      renderPreviewMessage(result, i18n.site.videoUrlRequired, i18n.site.enterExternalVideoUrl, true);
       return;
     }
 
     const originalLabel = button.textContent;
     button.disabled = true;
-    button.textContent = 'Fetching…';
+    button.textContent = i18n.site.fetchingVideo;
     button.setAttribute('aria-busy', 'true');
     result.classList.add('loading');
-    renderPreviewMessage(result, 'Fetching video details', 'Checking the external provider…');
+    renderPreviewMessage(result, i18n.site.fetchingVideoDetails, i18n.site.checkingExternalVideoProvider);
     try {
       const preview = await xhrJson<MetadataPreview>(xhrUrl(endpoint, { url: source.value.trim() }));
       source.value = preview.canonicalUrl;
@@ -50,8 +50,8 @@ function wireMetadataPreview(): void {
     } catch (error) {
       renderPreviewMessage(
         result,
-        'Could not fetch this video',
-        error instanceof Error ? error.message : 'Check the URL and try again.',
+        i18n.site.couldNotFetchVideo,
+        error instanceof Error ? error.message : i18n.site.checkVideoUrl,
         true,
       );
     } finally {
@@ -73,7 +73,7 @@ function renderPreview(result: HTMLElement, preview: MetadataPreview): void {
   if (preview.thumbnail) {
     const image = document.createElement('img');
     image.src = preview.thumbnail;
-    image.alt = 'External video thumbnail';
+    image.alt = i18n.site.externalVideoThumbnail;
     result.append(image);
   }
   const text = document.createElement('div');
@@ -86,7 +86,7 @@ function renderPreview(result: HTMLElement, preview: MetadataPreview): void {
     : `${preview.provider} video unavailable`;
   detail.textContent = preview.available
     ? `Details imported${duration}. Review them before saving.`
-    : 'The provider reports that this video cannot currently be played.';
+    : i18n.site.providerReportsVideoCannotPlay;
   text.append(heading, detail);
   result.append(text);
 }

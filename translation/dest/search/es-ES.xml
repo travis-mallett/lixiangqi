@@ -7,7 +7,7 @@
     <item quantity="other">Busca en %s partidas</item>
   </plurals>
   <plurals name="xGamesFound">
-    <item quantity="one">Se ha encontrado %s partida</item>
+    <item quantity="one">Se ha encontrado una partida</item>
     <item quantity="other">Se han encontrado %s partidas</item>
   </plurals>
   <string name="opponentName">Nombre del oponente</string>
@@ -36,4 +36,19 @@
     <item quantity="other">%s partidas encontradas</item>
   </plurals>
   <string name="ratingExplanation">La puntuación promedio de ambos jugadores</string>
+  <string name="invalidDateRange">La fecha y hora de inicio deben ser anteriores a las de fin.</string>
+  <string name="all">Todos</string>
+  <string name="sourceFriend">Amigo</string>
+  <string name="sourceAi">IA</string>
+  <string name="sourcePosition">Posición</string>
+  <string name="sourceArena">Arena</string>
+  <string name="sourceSimul">Simultánea</string>
+  <string name="sourcePool">Grupo</string>
+  <string name="sourceSwiss">Suizo</string>
+  <string name="computerLevel">nivel %s</string>
+  <string name="resultClockFlag">Agotamiento del tiempo</string>
+  <string name="resultVariantEnd">Fin de la variante</string>
+  <string name="resultInsufficientMaterialClaim">Reclamación de material insuficiente</string>
+  <string name="resultMate">Mate</string>
+  <string name="resultResign">Abandono</string>
 </resources>

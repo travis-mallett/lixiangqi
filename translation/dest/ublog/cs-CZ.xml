@@ -15,7 +15,7 @@
     <item quantity="other">%s blogových příspěvků</item>
   </plurals>
   <string name="continueReadingPost">Pokračovat ve čtení tohoto příspěvku</string>
-  <string name="lichessBlogPostsFromXYear">Příspěvky blogu Lichess v %s</string>
+  <string name="lichessBlogPostsFromXYear">Příspěvky blogu LiXiangQi v %s</string>
   <string name="previousBlogPosts">Předchozí příspěvky blogu</string>
   <string name="xBlog">Blog hráče %s</string>
   <string name="newPost">Nový příspěvek</string>
@@ -60,7 +60,7 @@
   <string name="imageAlt">Alternativní text obrázku</string>
   <string name="imageCredit">Zdroj obrázku</string>
   <string name="deleteBlog">Definitivně smazat tento blogový příspěvek</string>
-  <string name="safeToUseImages">Je bezpečné používat obrázky z těchto stránek: </string>
+  <string name="safeToUseImages">Je bezpečné používat obrázky z těchto stránek:</string>
   <string name="selectPostTopics">Zvolte témata vašeho příspěvku</string>
   <string name="useImagesYouMadeYourself">Můžete také přidat obrázky, vytvořené vámi, screenshoty... cokoliv na co se nevztahují autorská práva.</string>
   <string name="safeAndRespectfulContent">Publikuje prosím jenom svůj vlastní a bezpečný obsah. Nekopírujte obsah někoho jiného.</string>
@@ -68,4 +68,24 @@
   <string name="blogTips">Naše jednoduché rady, jak psát skvělé příspěvky do blogu</string>
   <string name="discussThisBlogPostInTheForum">Diskutujte o tomto příspěvku blogu ve fóru</string>
   <string name="youBlockedByBlogAuthor">Jste zablokováni autorem blogu.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Oficiální příspěvek LiXiangQi</string>
+  <string name="publishAsOfficial">Publikovat jako oficiální příspěvek LiXiangQi</string>
+  <string name="publishAsOfficialHelp">Publikované příspěvky se zobrazují na blogu LiXiangQi. Původní autor zůstává uveden; jiní vydavatelé oficiálních příspěvků nemohou příspěvek upravovat.</string>
+  <string name="officialPostPermissionRequired">Moderátoři blogu mohou povýšit komunitní příspěvky. Ke změně stávajícího oficiálního označení nebo publikování oficiálního konceptu je potřeba oprávnění autora k oficiálnímu publikování.</string>
+  <string name="articleLanguage">Jazyk článku</string>
+  <string name="translations">Překlady</string>
+  <string name="originalArticle">Původní článek</string>
+  <string name="translationUnavailable">Tento článek není dostupný ve vašem preferovaném jazyce. Níže vyberte dostupné vydání.</string>
+  <string name="translationNeedsReview">Původní text se změnil. Tento překlad čeká na kontrolu.</string>
+  <string name="translatedBy">Překlad: %s</string>
+  <string name="reviewedBy">Kontrola: %s</string>
+  <string name="translator">Překladatel</string>
+  <string name="translationPublished">Překlad poprvé publikován</string>
+  <string name="translationUpdated">Překlad aktualizován</string>
+  <string name="translationReviewed">Zkontroloval(a) jsem toto vydání podle aktuálního originálu z hlediska jazyka, technické přesnosti a výsledného zobrazení.</string>
+  <string name="publishTranslation">Publikovat překlad</string>
+  <string name="unpublishTranslation">Zrušit publikování překladu</string>
+  <string name="translationConflict">Článek nebo překlad se změnil. Před uložením znovu načtěte editor.</string>
+  <string name="translationReviewRequired">Před publikováním toto vydání zkontrolujte.</string>
 </resources>

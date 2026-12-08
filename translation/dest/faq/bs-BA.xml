@@ -37,9 +37,6 @@ Primjerice, procijenjeno trajanje igre 5+3 je 5 × 60 + 40 × 3 = 420 sekundi.</
   <string name="durationFormula">(početno vrijeme u sekundama) + 40 × ( uvećanja sata)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Koje varijante šaha mogu igrati na Lichessu?</string>
-  <string name="lichessSupportChessAnd">Lichess podržava standardni šah i još osam %1$s.</string>
-  <string name="eightVariants">8 varijanti šaha</string>
   <string name="whatIsACPL">Šta je prosječni gubitak centipješaka (ACPL)?</string>
   <string name="acplExplanation">Centipješak je mjerna jedinica koja se koristi u šahu radi prikazivanja prednosti, a jednaka je stotom dijelu pješaka; dakle, 100 centipješaka = 1 pješak. Ove vrijednosti nemaju formalnu ulogu u partiji, ali su korisne igračima i ključne u računarskom šahu za vrednovanje pozicija.
 

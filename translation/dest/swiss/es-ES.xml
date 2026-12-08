@@ -127,4 +127,6 @@ El formato más próximo a un torneo en línea de todos contra todos es un torne
   <string name="byes">Libranzas</string>
   <string name="absences">Ausencias</string>
   <string name="tieBreak">Desempate</string>
+  <string name="predefinedUsersHelp">Escribe un nombre de usuario por línea. Solo se permitirá participar a estos jugadores.
+Déjalo en blanco para permitir la entrada a todos los jugadores que cumplan los requisitos.</string>
 </resources>

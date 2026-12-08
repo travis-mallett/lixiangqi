@@ -261,7 +261,6 @@
   </plurals>
   <string name="viewTournament">Bäsleşige tomaşa et</string>
   <string name="backToTournament">Bäsleşige dolan</string>
-  <string name="thematic">Tematiç</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ reýtingli %s oýun</item>
     <item quantity="other">≥ reýtingli %s oýun</item>

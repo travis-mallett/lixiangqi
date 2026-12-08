@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="preferences">Preferências</string>
   <string name="display">Exibição</string>
@@ -8,7 +8,7 @@
   <string name="materialDifference">Diferença material</string>
   <string name="boardHighlights">Destacar casas do tabuleiro (último movimento e xeque)</string>
   <string name="pieceDestinations">Destino das peças (movimentos válidos e pré-movimentos)</string>
-  <string name="boardCoordinates">Coordenadas do tabuleiro (A-H, 1-8)</string>
+  <string name="boardCoordinates">Coordenadas do tabuleiro (1–9, 一–九)</string>
   <string name="moveListWhilePlaying">Lista de movimentos durante a partida</string>
   <string name="pgnPieceNotation">Modo de notação das jogadas</string>
   <string name="chessPieceSymbol">Símbolo da peça</string>
@@ -35,8 +35,8 @@
   <string name="premovesPlayingDuringOpponentTurn">Pré-movimentos (jogadas durante o turno do oponente)</string>
   <string name="takebacksWithOpponentApproval">Voltar jogada (com aprovação do oponente)</string>
   <string name="inCasualGamesOnly">Somente em jogos casuais</string>
-  <string name="promoteToQueenAutomatically">Promover a Dama automaticamente</string>
-  <string name="explainPromoteToQueenAutomatically">Mantenha a tecla &lt;ctrl&gt; pressionada enquanto promove para desativar temporariamente a autopromoção</string>
+  <string name="promoteToQueenAutomatically">Promover automaticamente quando possível</string>
+  <string name="explainPromoteToQueenAutomatically">Mantenha a tecla Ctrl pressionada enquanto promove para desativar temporariamente a autopromoção</string>
   <string name="whenPremoving">Quando pré-mover</string>
   <string name="claimDrawOnThreefoldRepetitionAutomatically">Reivindicar empate sobre a repetição tripla automaticamente</string>
   <string name="whenTimeRemainingLessThanThirtySeconds">Quando o tempo restante &lt; 30 segundos</string>
@@ -89,4 +89,32 @@
   <string name="analysisSettings">Configurações de análise</string>
   <string name="maneuverArrowsHelp">Sequência de lances de computador para uma peça</string>
   <string name="hoverOverSettingLabelsForHelp">Passe o mouse sobre as etiquetas de configuração para obter ajuda</string>
+  <string name="boardAnimationsCustom">Personalizado</string>
+  <string name="captureAnimation">Captura</string>
+  <string name="checkmateAnimation">Xeque-mate</string>
+  <string name="boardEventAnimations">Animações de abertura, captura, xeque e xeque-mate</string>
+  <string name="boardAnimationsOn">Ativadas</string>
+  <string name="boardAnimationsOff">Desativadas</string>
+  <string name="openingAnimation">Abertura</string>
+  <string name="checkAnimation">Xeque</string>
+  <string name="automaticNotation">Automática (com base no idioma do site)</string>
+  <string name="wxfEnglishNotation">WXF (inglês)</string>
+  <string name="wxfChineseNotation">WXF (chinês)</string>
+  <string name="notifyDirectMessage">Nova mensagem direta</string>
+  <string name="notifyForumMentions">Menções no fórum</string>
+  <string name="notifyStudyInvites">Convites para estudos</string>
+  <string name="notifyTournamentStartReminders">Lembretes de início de torneios</string>
+  <string name="showCheckableGeneral">Mostrar General sujeito a xeque</string>
+  <string name="showStaticAnalysisHelp">Mostrar avaliações salvas do mecanismo, o gráfico de avaliação e as anotações.</string>
+  <string name="showGaugeHelp">O indicador mostra qual lado o mecanismo favorece: vermelhas ou pretas.</string>
+  <string name="inlineHelp">Exibir os lances em uma linha contínua, incluindo variações e comentários.</string>
+  <string name="disclosureModeHelp">Expandir ou recolher ramificações de lances para se concentrar na linha que está estudando.</string>
+  <string name="showLiveAnnotationsHelp">Mostrar símbolos de qualidade dos lances da análise atual do mecanismo.</string>
+  <string name="showBestMoveArrowsHelp">Mostrar o lance mais bem avaliado pelo mecanismo como uma seta no tabuleiro.</string>
+  <string name="showVariationArrowsHelp">Mostrar setas para alternativas do mecanismo. Use Shift para percorrê-las.</string>
+  <string name="showManeuverMoveArrowsHelp">Mostrar lances consecutivos da mesma peça.</string>
+  <string name="showMoveAnnotationsOnBoardHelp">Mostrar símbolos de anotação ao lado da peça que se moveu.</string>
+  <string name="showUndefendedPiecesHelp">Destacar peças que o oponente pode capturar com ganho de material.</string>
+  <string name="showPinnedPiecesHelp">Destacar peças que protegem outra peça de maior valor contra um ataque.</string>
+  <string name="showCheckableGeneralHelp">Destacar Generais que podem receber xeque e indicar o lance que o dá com uma seta.</string>
 </resources>

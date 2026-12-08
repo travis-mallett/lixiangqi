@@ -1,2 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="activity">Okwenziwe</string>
+  <string name="hostedALiveStream">Usakaze bukhoma</string>
+  <plurals name="supportedNbMonths">
+    <item quantity="one">Usekele i-LiXiangQi inyanga engu-%1$s njengo-%2$s</item>
+    <item quantity="other">Usekele i-LiXiangQi izinyanga ezingu-%1$s njengo-%2$s</item>
+  </plurals>
+  <plurals name="solvedNbPuzzles">
+    <item quantity="one">Uxazulule iphazili yokuqeqesha engu-%s</item>
+    <item quantity="other">Uxazulule amaphazili okuqeqesha angu-%s</item>
+  </plurals>
+  <plurals name="playedNbGames">
+    <item quantity="one">Udlale umdlalo ongu-%1$s wohlobo lwe-%2$s</item>
+    <item quantity="other">Udlale imidlalo engu-%1$s yohlobo lwe-%2$s</item>
+  </plurals>
+  <plurals name="postedNbMessages">
+    <item quantity="one">Ubhale umlayezo ongu-%1$s ku-%2$s</item>
+    <item quantity="other">Ubhale imiyalezo engu-%1$s ku-%2$s</item>
+  </plurals>
+  <plurals name="playedNbMoves">
+    <item quantity="one">Udlale umnyakazo ongu-%1$s</item>
+    <item quantity="other">Udlale iminyakazo engu-%1$s</item>
+  </plurals>
+  <plurals name="inNbCorrespondenceGames">
+    <item quantity="one">emdlalweni wokubhalelana ongu-%1$s</item>
+    <item quantity="other">emidlalweni yokubhalelana engu-%1$s</item>
+  </plurals>
+  <plurals name="completedNbGames">
+    <item quantity="one">Uqede umdlalo wokubhalelana ongu-%s</item>
+    <item quantity="other">Uqede imidlalo yokubhalelana engu-%s</item>
+  </plurals>
+  <plurals name="completedNbVariantGames">
+    <item quantity="one">Uqede umdlalo wokubhalelana ongu-%1$s wohlobo lwe-%2$s</item>
+    <item quantity="other">Uqede imidlalo yokubhalelana engu-%1$s yohlobo lwe-%2$s</item>
+  </plurals>
+  <plurals name="followedNbPlayers">
+    <item quantity="one">Uqale ukulandela umdlali ongu-%s</item>
+    <item quantity="other">Uqale ukulandela abadlali abangu-%s</item>
+  </plurals>
+  <plurals name="gainedNbFollowers">
+    <item quantity="one">Uthole umlandeli omusha ongu-%s</item>
+    <item quantity="other">Uthole abalandeli abasha abangu-%s</item>
+  </plurals>
+  <plurals name="hostedNbSimuls">
+    <item quantity="one">Usingathe umbukiso wokudlala nabaningi ngesikhathi esisodwa ongu-%s</item>
+    <item quantity="other">Usingathe imibukiso yokudlala nabaningi ngesikhathi esisodwa engu-%s</item>
+  </plurals>
+  <plurals name="joinedNbSimuls">
+    <item quantity="one">Ubambe iqhaza embukisweni wokudlala nabaningi ngesikhathi esisodwa ongu-%s</item>
+    <item quantity="other">Ubambe iqhaza emibukisweni yokudlala nabaningi ngesikhathi esisodwa engu-%s</item>
+  </plurals>
+  <plurals name="createdNbStudies">
+    <item quantity="one">Udale isifundo esisha esingu-%s</item>
+    <item quantity="other">Udale izifundo ezintsha ezingu-%s</item>
+  </plurals>
+  <plurals name="competedInNbTournaments">
+    <item quantity="one">Uqhudelane emqhudelwaneni we-Arena ongu-%s</item>
+    <item quantity="other">Uqhudelane emiqhudelwaneni ye-Arena engu-%s</item>
+  </plurals>
+  <plurals name="rankedInTournament">
+    <item quantity="one">Uthole indawo #%1$s (kwabaphambili abangu-%2$s%%) ngomdlalo ongu-%3$s ku-%4$s</item>
+    <item quantity="other">Uthole indawo #%1$s (kwabaphambili abangu-%2$s%%) ngemidlalo engu-%3$s ku-%4$s</item>
+  </plurals>
+  <plurals name="competedInNbSwissTournaments">
+    <item quantity="one">Uqhudelane emqhudelwaneni wohlobo lwaseSwitzerland ongu-%s</item>
+    <item quantity="other">Uqhudelane emiqhudelwaneni yohlobo lwaseSwitzerland engu-%s</item>
+  </plurals>
+  <string name="rankedInSwissTournament">Uthole indawo #%1$s ku-%2$s</string>
+  <string name="signedUp">Ujoyine i-LiXiangQi</string>
+  <plurals name="joinedNbTeams">
+    <item quantity="one">Ujoyine iqembu elingu-%s</item>
+    <item quantity="other">Ujoyine amaqembu angu-%s</item>
+  </plurals>
+</resources>

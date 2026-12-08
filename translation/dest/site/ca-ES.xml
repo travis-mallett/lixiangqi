@@ -397,7 +397,6 @@
   <string name="viewTournament">Mirar el torneig</string>
   <string name="backToTournament">Torna al torneig</string>
   <string name="noDrawBeforeSwissLimit">No es pot fer taules abans dels 30 moviments en un torneig suís.</string>
-  <string name="thematic">Temàtics</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partida per punts</item>
     <item quantity="other">≥ %s partides per punts</item>
@@ -636,7 +635,7 @@
   <string name="defeatVsYInZ">%1$s contra %2$s en %3$s</string>
   <string name="drawVsYInZ">%1$s contra %2$s en %3$s</string>
   <string name="timeline">Cronologia</string>
-  <string name="starting">Comença a les </string>
+  <string name="starting">Comença a les</string>
   <string name="allInformationIsPublicAndOptional">Tota la informació és pública i opcional.</string>
   <string name="biographyDescription">Parla sobre tu, què t\'agrada dels escacs, les teves obertures preferides, jugadors, ...</string>
   <plurals name="maximumNbCharacters">

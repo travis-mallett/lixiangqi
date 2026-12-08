@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="isLichessLagging">Lagger Lichess?</string>
   <string name="measurementInProgressThreeDot">Målinger pågår...</string>
@@ -13,4 +13,5 @@
   <string name="youCanFindTheseValuesAtAnyTimeByClickingOnYourUsername">Du kan finne begge disse verdiene når som helst ved å klikke på brukernavnet ditt øverst på siden.</string>
   <string name="lagCompensation">Kompensasjon for forsinkelse</string>
   <string name="lagCompensationExplanation">Lichess kompenserer for nettverksforsinkelse. Dette omfatter vedvarende forsinkelser og tilfeldige topper. Det fins grenser og heuristikk basert på tidskontrollen og oppnådd kompensasjon slik at resultatet blir rimelig for begge spillerne. Dermed er det ikke et handikap å ha høyere nettverksforsinkelse enn motspilleren din!</string>
+<string name="serverLatencyAndLoadExplanation">Tiden det tar å behandle et trekk på serveren. Den er lik for alle og avhenger bare av belastningen på serveren. Flere spillere gir større belastning, men vi gjør vårt beste for å holde den lav. Den overstiger sjelden 10 ms.</string>
 </resources>

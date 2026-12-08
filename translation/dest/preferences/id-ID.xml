@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="preferences">Pengaturan</string>
   <string name="display">Tampilan</string>
@@ -8,7 +8,7 @@
   <string name="materialDifference">Perbedaan materi</string>
   <string name="boardHighlights">Sorotan papan (langkah terakhir dan skak)</string>
   <string name="pieceDestinations">Jejak buah catur (langkah sah dan pra-langkah)</string>
-  <string name="boardCoordinates">Koordinat Papan (A-H, 1-8)</string>
+  <string name="boardCoordinates">Koordinat papan (1-9, 一-九)</string>
   <string name="moveListWhilePlaying">Daftar langkah ketika bermain</string>
   <string name="pgnPieceNotation">Catatan langkah</string>
   <string name="chessPieceSymbol">Simbol bidak catur</string>
@@ -35,8 +35,8 @@
   <string name="premovesPlayingDuringOpponentTurn">Pra-langkah (siapkan langkah saat giliran lawan)</string>
   <string name="takebacksWithOpponentApproval">Langkah batal (dengan persetujuan lawan)</string>
   <string name="inCasualGamesOnly">Hanya pada permainan santai (tanpa di-rating)</string>
-  <string name="promoteToQueenAutomatically">Otomatis promosikan Menteri</string>
-  <string name="explainPromoteToQueenAutomatically">Tahan tombol &lt;ctrl&gt; saat promosi untuk sementara membatalkan promosi otomatis</string>
+  <string name="promoteToQueenAutomatically">Promosikan otomatis jika tersedia</string>
+  <string name="explainPromoteToQueenAutomatically">Tahan tombol Ctrl untuk sementara menonaktifkan promosi otomatis</string>
   <string name="whenPremoving">Ketika pra-langkah</string>
   <string name="claimDrawOnThreefoldRepetitionAutomatically">Langsung Remis pada pengulangan ketiga kali</string>
   <string name="whenTimeRemainingLessThanThirtySeconds">Ketika waktu tersisa &lt; 30 detik</string>
@@ -63,10 +63,58 @@
   <string name="notifyChallenge">Tantangan</string>
   <string name="notifyTournamentSoon">Turnamen akan segera dimulai</string>
   <string name="notifyTimeAlarm">Waktu korespondensi akan habis</string>
-  <string name="notifyBell">Notifikasi bel didalam Lichess</string>
-  <string name="notifyPush">Notifikasi perangkat saat anda tidak di Lichess</string>
+  <string name="notifyBell">Notifikasi bel didalam LiXiangQi</string>
+  <string name="notifyPush">Notifikasi perangkat saat anda tidak di LiXiangQi</string>
   <string name="notifyWeb">Browser</string>
   <string name="notifyDevice">Perangkat</string>
   <string name="bellNotificationSound">Suara pemberitahuan</string>
   <string name="blindfold" comment="As in Blindfold chess">Menutup mata</string>
+  <string name="boardAnimationsCustom">Atur</string>
+  <string name="captureAnimation">Makan</string>
+  <string name="checkmateAnimation">Skakmat</string>
+  <string name="boardEventAnimations">Animasi pembukaan, penangkapan, skak, dan skakmat</string>
+  <string name="boardAnimationsOn">Aktif</string>
+  <string name="boardAnimationsOff">Nonaktif</string>
+  <string name="openingAnimation">Pembukaan</string>
+  <string name="checkAnimation">Skak</string>
+  <string name="automaticNotation">Otomatis (berdasarkan bahasa situs)</string>
+  <string name="wxfEnglishNotation">WXF (Inggris)</string>
+  <string name="wxfChineseNotation">WXF (Tionghoa)</string>
+  <string name="notifyDirectMessage">Pesan langsung baru</string>
+  <string name="notifyForumMentions">Sebutan di forum</string>
+  <string name="notifyStudyInvites">Undangan studi</string>
+  <string name="notifyTournamentStartReminders">Pengingat awal turnamen</string>
+  <string name="notifyBroadcasts">Siaran</string>
+  <string name="showClockOnTheLeft">Tampilkan jam di sisi kiri pada perangkat seluler</string>
+  <string name="inlineNotation">Notasi sejajar</string>
+  <string name="showServerAnalysis">Tampilkan analisis server</string>
+  <string name="showBestMoveArrows">Tampilkan panah langkah terbaik</string>
+  <string name="showManeuverArrows">Tampilkan panah manuver</string>
+  <string name="showGauge">Tampilkan indikator evaluasi</string>
+  <string name="showMoveAnnotationsOnBoard">Tampilkan anotasi langkah di papan</string>
+  <string name="showVariationArrows">Tampilkan panah variasi</string>
+  <string name="showLiveGlyphs">Anotasi mesin langsung</string>
+  <string name="showUndefendedPieces">Tampilkan buah yang tidak terlindungi</string>
+  <string name="showPinnedPieces">Tampilkan buah yang terpaku</string>
+  <string name="showCheckableKing">Tampilkan jenderal yang dapat diskak</string>
+  <string name="disclosureMode">Aktifkan penyembunyian variasi</string>
+  <string name="generalSettings">Umum</string>
+  <string name="moveListSettings">Daftar langkah</string>
+  <string name="boardSettings">Papan</string>
+  <string name="analysisSettings">Pengaturan analisis</string>
+  <string name="maneuverArrowsHelp">Rangkaian langkah mesin untuk satu buah</string>
+  <string name="hoverOverSettingLabelsForHelp">Arahkan kursor ke label pengaturan untuk melihat bantuan</string>
+  <string name="showCheckableGeneral">Tampilkan jenderal yang dapat diskak</string>
+  <string name="showStaticAnalysisHelp">Tampilkan evaluasi mesin tersimpan, grafik evaluasi, dan anotasi.</string>
+  <string name="showGaugeHelp">Indikator menunjukkan pihak yang diunggulkan mesin: merah atau hitam.</string>
+  <string name="inlineHelp">Tampilkan langkah secara beruntun, termasuk variasi dan komentar.</string>
+  <string name="disclosureModeHelp">Buka atau tutup cabang variasi agar Anda dapat berfokus pada variasi yang sedang dipelajari.</string>
+  <string name="showLiveAnnotationsHelp">Tampilkan simbol kualitas langkah dari analisis mesin saat ini.</string>
+  <string name="showBestMoveArrowsHelp">Tampilkan langkah dengan peringkat tertinggi dari mesin sebagai panah di papan.</string>
+  <string name="showVariationArrowsHelp">Tampilkan panah untuk alternatif mesin. Gunakan Shift untuk berpindah di antaranya.</string>
+  <string name="showManeuverMoveArrowsHelp">Tampilkan rangkaian langkah mesin berurutan oleh buah yang sama.</string>
+  <string name="showMoveAnnotationsOnBoardHelp">Tampilkan simbol anotasi di samping buah yang melangkah.</string>
+  <string name="showUndefendedPiecesHelp">Sorot buah yang dapat ditangkap lawan sehingga memberi keuntungan materi.</string>
+  <string name="showPinnedPiecesHelp">Sorot buah yang melindungi buah lebih berharga dari serangan.</string>
+  <string name="showCheckableGeneralHelp">Sorot jenderal yang dapat diskak, beserta panah langkah yang memberi skak.</string>
 </resources>

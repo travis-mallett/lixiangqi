@@ -6,10 +6,6 @@
     <item quantity="one">Aiuta lichess.org dapoi %1$s mese tale un %2$s</item>
     <item quantity="other">Aiuta lichess.org dapoi %1$s mesi tale un %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Hà risoltu %1$s pusizione in %2$s</item>
-    <item quantity="other">Hà risoltu %1$s pusizioni in %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Hà risoltu %s  di tattica</item>
     <item quantity="other">Hà risoltu %s prublemi di tattica</item>

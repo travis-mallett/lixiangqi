@@ -28,7 +28,7 @@ final class UserList(helpers: Helpers, bits: UserBits):
       .graph(
         title = trans.site.leaderboard.txt(),
         url = routeUrl(routes.User.list),
-        description = "The native Xiangqi rank leaderboard, from 学1-1 through 专3-3"
+        description = trans.web.userTheNativeXiangqiRankLeaderboardFrom1.txt()
       ):
         main(cls := "page-menu")(
           bits.communityMenu("leaderboard"),
@@ -137,7 +137,8 @@ final class UserList(helpers: Helpers, bits: UserBits):
 
   def bots(users: List[UserWithPerfs])(using Context) =
     val title = s"${users.size} Online bots"
-    val aboutLink = a(href := routes.Cms.lonePage(lila.core.id.CmsPageKey("bot-accounts")))("About bots")
+    val aboutLink =
+      a(href := routes.Cms.lonePage(lila.core.id.CmsPageKey("bot-accounts")))(trans.web.userAboutBots.txt())
     val (featured, community) = users.partition(_.isVerified)
     Page(title)
       .css("bits.slist")
@@ -147,14 +148,14 @@ final class UserList(helpers: Helpers, bits: UserBits):
           bits.communityMenu("bots"),
           div(cls := "bots page-menu__content")(
             div(cls := "box box-pad bots__categ")(
-              boxTop(h1("Featured bots")),
-              h3("Try playing these innovative Xiangqi engines! These are our favourites."),
+              boxTop(h1(trans.web.userFeaturedBots.txt())),
+              h3(trans.web.userTryPlayingTheseInnovativeXiangqiEnginesThese.txt()),
               div(cls := "bots__featured")(botGrid(featured))
             ),
             div(cls := "box box-pad bots__categ")(
-              boxTop(h1("Community bots"), aboutLink),
+              boxTop(h1(trans.web.userCommunityBots.txt()), aboutLink),
               h3(
-                "More Xiangqi engines created by the Lixiangqi community. They are hosted by their creators, and as such might not always be online."
+                trans.web.userMoreXiangqiEnginesCreatedByTheLixiangqi.txt()
               ),
               botGrid(community)
             )

@@ -15,6 +15,7 @@ type PluralMode = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
 type Plural = Record<PluralMode, string>;
 type Dict = Map<string, string | Plural>;
 
+const generator = fs.statSync(import.meta.filename);
 const formatStringRe = /%(?:[\d]\$)?s/;
 
 let dicts = new Map<string, Dict>();
@@ -136,7 +137,7 @@ async function writeJavascript(cat: string, locale?: string, xstat: fs.Stats | f
         ([k, v]) =>
           `i['${k}']=` +
           (typeof v !== 'string'
-            ? `p(${JSON.stringify(v)})`
+            ? `p(${JSON.stringify(v)}${localeSpecific.has(k) ? '' : ',true'})`
             : formatStringRe.test(v)
               ? `s(${JSON.stringify(v)})`
               : JSON.stringify(v)),
@@ -163,7 +164,7 @@ async function updated(cat: string, locale?: string): Promise<fs.Stats | false> 
   if (locale && !localized) return js ? source : false;
   // Every localized bundle includes source fallbacks. Its timestamp must track
   // both inputs, even if the source bundle was already rebuilt separately.
-  const xml = localized && localized.mtimeMs > source.mtimeMs ? localized : source;
+  const xml = [source, localized ?? source, generator].reduce((a, b) => (a.mtimeMs > b.mtimeMs ? a : b));
   return js && isClose(xml.mtimeMs, js.mtimeMs) ? false : xml;
 }
 
@@ -248,27 +249,22 @@ const jsPrelude =
     // s(...) is the standard format function, p(...) is the plural format function.
     // both have an asArray method for vdom.
     `
-    function p(t) {
-      let r = (n, ...e) => l(o(t, n), n, ...e).join('');
-      return (r.asArray = (n, ...e) => l(o(t, n), ...e)), r;
+    function p(t, english) {
+      let r = (n, ...e) => l(o(t, n, english), n, ...e).join('');
+      return (r.asArray = (n, ...e) => l(o(t, n, english), ...e)), r;
     }
     function s(t) {
       let r = (...n) => l(t, ...n).join('');
       return (r.asArray = (...n) => l(t, ...n)), r;
     }
-    function o(t, n) {
-      return t[i18n.quantity(n)] || t.other || t.one || '';
+    function o(t, n, english) {
+      return t[english ? (n === 1 ? 'one' : 'other') : i18n.quantity(n)] || t.other || t.one || '';
     }
     function l(t, ...r) {
       let n = t.split(/(%(?:\\d\\$)?s)/);
-      if (r.length) {
-        let e = n.indexOf('%s');
-        if (e != -1) n[e] = r[0];
-        else
-          for (let i = 0; i < r.length; i++) {
-            let s = n.indexOf('%' + (i + 1) + '$s');
-            s != -1 && (n[s] = r[i]);
-          }
+      for (let i = 1; i < n.length; i += 2) {
+        const index = n[i] === '%s' ? 0 : Number(n[i][1]) - 1;
+        if (index >= 0 && index < r.length) n[i] = r[index];
       }
       return n;
     }`,

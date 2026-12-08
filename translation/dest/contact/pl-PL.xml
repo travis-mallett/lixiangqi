@@ -74,4 +74,13 @@
   <string name="noneOfTheAbove">Żadne z powyższych</string>
   <string name="sendEmailAt">Wyślij nam e-mail na %s.</string>
   <string name="explainYourRequest">Prosimy o jasne i dokładne wyjaśnienie Twojego wniosku. Podaj swoją nazwę użytkownika Lichess oraz wszelkie informacje, które pomogą nam pomóc Tobie.</string>
+  <string name="monetiseNotInterested">Nie zamierzamy w żaden sposób zarabiać na LiXiangQi.</string>
+  <string name="monetiseNoAdsTrackingOrTraffic">Nigdy nie wyświetlimy żadnych reklam, nie będziemy śledzić graczy ani kupować lub sprzedawać ruchu czy użytkowników.</string>
+  <string name="monetiseNoMarketingEmail">Nie wysyłaj nam wiadomości na temat marketingu, śledzenia ani reklam.</string>
+  <string name="monetiseEncourageEveryoneTo">Zachęcamy wszystkich do: %s.</string>
+  <string name="monetiseBlockAllAdsAndTrackers">blokowania wszystkich reklam i elementów śledzących</string>
+  <string name="broadcastTournamentOnLichess">Transmitowania turnieju w LiXiangQi</string>
+  <string name="ifYouWantToBroadcastClause1">Jeśli chcesz oficjalnie transmitować turniej w LiXiangQi lub masz pytania dotyczące transmisji:</string>
+  <string name="ifYouWantToBroadcastClause2">Skontaktuj się z naszym zespołem transmisji: %1$s lub %2$s.</string>
+  <string name="ourDiscordServer">naszym serwerze Discord</string>
 </resources>

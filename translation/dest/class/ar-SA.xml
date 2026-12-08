@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="lichessClasses">فصول</string>
-  <string name="teachClassesOfChessStudents">قم بتدريس فصول من تلامذة الشطرنج باستخدام مجموعة أدوات فصول ليتشيس.</string>
+  <string name="teachClassesOfChessStudents">درّس صفوفًا من طلّاب الشيانغ تشي باستخدام مجموعة أدوات الصفوف في LiXiangQi.</string>
   <string name="features">مزايا</string>
   <string name="quicklyGenerateSafeUsernames">أنشئ أسماء مستخدمين آمنة وكلمات مرور للطلاب بسرعة</string>
   <string name="trackStudentProgress">تابع مستوي تقدم الطلبة في الألعاب و الألغاز</string>
   <string name="messageAllStudents">أرسل جميع الطلاب عن مواد دراسية جديدة</string>
   <string name="freeForAllForever">100% مجانية للجميع، للأبد، بدون إعلانات أو متتبعيت</string>
-  <string name="applyToBeLichessTeacher">تقدم بطلب لتكون معلماً في ليتشيس</string>
+  <string name="applyToBeLichessTeacher">تقدم بطلب لتكون معلماً في LiXiangQi</string>
   <string name="noClassesYet">لا يوجد حصص.</string>
   <string name="teachersX">المعلمون: %s</string>
   <string name="newClass">فصل جديد</string>
@@ -23,7 +23,7 @@
   <string name="classDescription">وصف الفصل</string>
   <string name="visibleByBothStudentsAndTeachers">مرئي من قبل المدرسين وطلاب الفصل</string>
   <string name="teachersOfTheClass">مدرسون الفصل</string>
-  <string name="addLichessUsernames">أضف أسماء مستخدمي ليتشيس لدعوتهم كمعلمين. واحد فى كل سطر.</string>
+  <string name="addLichessUsernames">أضف أسماء مستخدمي LiXiangQi لدعوتهم كمعلمين. واحد فى كل سطر.</string>
   <string name="resetPassword">إعاده تعيين كلمة المرور</string>
   <string name="makeSureToCopy">تأكد من حفظ أو كتابه كلمه المرور. لن تتمكن من رؤيتها مجددا!</string>
   <string name="passwordX">كلمة المرور: %s</string>
@@ -32,22 +32,22 @@
   <string name="realName">الاسم الحقيقي</string>
   <string name="privateWillNeverBeShown">خاص. لن يظهر أبداً خارج الصف الدراسي. يساعد في تذكر من هو الطالب.</string>
   <string name="addStudent">أضف طالب</string>
-  <string name="lichessProfileXCreatedForY">حساب ليتشيس %1$s تم إنشاؤه ل%2$s.</string>
+  <string name="lichessProfileXCreatedForY">حساب LiXiangQi %1$s تم إنشاؤه ل%2$s.</string>
   <string name="studentCredentials">التلميذ:  %1$s
 اسم المستخدم: %2$s
 كلمة المرور: %3$s</string>
-  <string name="inviteALichessAccount">دعوة حساب ليتشيس</string>
-  <string name="inviteDesc1">إذا كان لدى الطالب حساب ليتشيس، يمكنك دعوته إلى الصف.</string>
-  <string name="inviteDesc2">سيتلقون رسالة على ليتشيس مع رابط للانضمام إلى الفصل.</string>
+  <string name="inviteALichessAccount">دعوة حساب LiXiangQi</string>
+  <string name="inviteDesc1">إذا كان لدى الطالب حساب LiXiangQi، يمكنك دعوته إلى الصف.</string>
+  <string name="inviteDesc2">سيتلقون رسالة على LiXiangQi مع رابط للانضمام إلى الفصل.</string>
   <string name="inviteDesc3">هام: فقط قم بدعوة الطلاب الذين تعرفهم، والذين يرغبون في الانضمام إلى الفصل.</string>
   <string name="inviteDesc4">لا ترسل دعوات غير مطلوبة إلى لاعبين عشوائيين.</string>
-  <string name="createANewLichessAccount">إنشاء حساب مستخدم جديد</string>
-  <string name="createDesc1">إذا لم يكن لدى الطالب حساب ليتشيس حتى الآن، يمكنك إنشاء حساب لهم هنا.</string>
+  <string name="createANewLichessAccount">أنشئ حسابًا جديدًا على LiXiangQi</string>
+  <string name="createDesc1">إذا لم يكن لدى الطالب حساب LiXiangQi حتى الآن، يمكنك إنشاء حساب لهم هنا.</string>
   <string name="createDesc2">لا يطلب عنوان بريد إلكتروني. سيتم إنشاء كلمة مرور، وعليك إرسالها إلى الطالب، حتى يمكنهم تسجيل الدخول.</string>
   <string name="createDesc3">هام: يجب ألا يملك للطالب حسابات متعددة.</string>
   <string name="createDesc4">إذا كان لديهم واحد، استخدم نموذج الدعوة بدلاً من ذلك.</string>
   <string name="createStudentWarning">فقط قم بإنشاء حسابات للطلاب الحقيقين. لا تقم بإنشاء حسابات متتعدة لنفسك و إلا ستتعرض للحظر.</string>
-  <string name="lichessUsername">اسم المستخدم على ليتشيس</string>
+  <string name="lichessUsername">اسم المستخدم على LiXiangQi</string>
   <string name="generateANewUsername">إنشاء اسم مستخدم جديد</string>
   <string name="welcomeToClass">مرحبا بك في فصلك: %s.
 إليك الرابط للوصول إلى الفصل.</string>
@@ -70,8 +70,8 @@
   <string name="upgradeFromManaged">الترقية من حساب مدار إلى مستقل</string>
   <string name="release">أطلق</string>
   <string name="releaseTheAccount">اطلق الحساب حتى يستطيع الطالب ادارة الحساب بشكل مستقل.</string>
-  <string name="releaseDesc1">لا يمكن إدارة حساب نم إطلاقه مرة اخرى. سيستطيع الطالب تبديل وضع الأطفال وتغيير كلمة المرور بنفسه.</string>
-  <string name="releaseDesc2">سيبقى الطالب في الفصل بعد إطلاق حسابه.</string>
+  <string name="releaseDesc1">بمجرد نقل إدارة الحساب إلى الطالب لا يمكن إعادته إلى وضع &lt;i&gt;الحساب المُدار&lt;/i&gt;. سيتمكن الطالب من تعطيل وضع الأطفال وإعادة تعيين كلمة المرور بنفسه.</string>
+  <string name="releaseDesc2">يبقى الطالب في الصفّ بعد تحويل حسابه إلى حساب مستقلّ.</string>
   <string name="realUniqueEmail">عنوان بريد إلكتروني حقيقي وفريد من نوعه للطالب. سوف نرسل له رسالة تأكيد بالبريد الإلكتروني، مع رابط لإطلاق الحساب.</string>
   <string name="closeStudent">اغلاق الحساب</string>
   <string name="closeTheAccount">أغلق حساب التلميذ بشكل دائم.</string>
@@ -118,8 +118,8 @@
   <string name="youAcceptedThisInvitation">لقد قمت بقبول هذه الدعوة.</string>
   <string name="youDeclinedThisInvitation">لقد رفضت هذه الدعوة.</string>
   <string name="orSeparator" comment="Used as separator between invite sections. Shown as large '~ or ~'.">أو</string>
-  <string name="createMultipleAccounts">إنشاء حسابات Lichess متعددة في وقت واحد</string>
-  <string name="multipleAccsFormDescription" comment="%s is a link and will be replaced with the translation of useThisForm. Make sure both strings fit together.">يمكنك أيضا %s إنشاء حسابات Lichess متعددة من قائمة أسماء التلاميذ.</string>
+  <string name="createMultipleAccounts">إنشاء حسابات LiXiangQi متعددة في وقت واحد</string>
+  <string name="multipleAccsFormDescription" comment="%s is a link and will be replaced with the translation of useThisForm. Make sure both strings fit together.">يمكنك أيضا %s إنشاء حسابات LiXiangQi متعددة من قائمة أسماء التلاميذ.</string>
   <string name="useThisForm" comment="Link text in multipleAccsFromDescription">استخدام هذا النموذج</string>
   <string name="maxStudentsNote" comment="%1$s will be replaced with a large number (currently 100).\n%2$s is a link and will be replaced with the translation of createMoreClasses. Make sure both strings fit together.">لاحظ أن الفصل يمكن أن يحتوي على عدد يصل إلى %1$s طالب. لإدارة المزيد من الطلاب، %2$s.</string>
   <string name="createMoreClasses" comment="Link text in maxStudentsNote">إنشاء المزيد من الصفوف</string>
@@ -134,7 +134,7 @@
   <string name="allowMessagingBetweenStudentsDesc">هذا ينطبق على الحسابات التي أنشأنها من أجل الدراسة فقط</string>
   <string name="quickLoginCode">رمز تسجيل الدخول السريع</string>
   <string name="quickLoginCodes">رموز تسجيل الدخول السريع</string>
-  <string name="quickLoginCodesDesc1" comment="String is a URL">استخدم هذه الرموز على %s لتسجيل طلابك في Lichess.</string>
+  <string name="quickLoginCodesDesc1" comment="String is a URL">استخدم هذه الرموز على %s لتسجيل طلابك في LiXiangQi.</string>
   <string name="quickLoginCodesDesc2">عند انتهاء صَلاحِيَة الرموز، سيبقى طلابك مسجلين الدخول، حتى يسجلوا الخروج يدويا.</string>
   <string name="expirationInMomentFromNow" comment="String is the translation of, for example, 'in 2 hours'">انتهاء الصَّلاحِيَة %s</string>
 </resources>

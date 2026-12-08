@@ -20,7 +20,7 @@ object PrefForm:
     val uiTheme = "uiTheme" -> text.verifying(UiThemes.contains)
     val background = "background" -> text.verifying(Backgrounds.contains)
     val backgroundUrl = "backgroundUrl" -> text(maxLength = 400).verifying(
-      "URL must use https",
+      "validation:urlMustUseHttps",
       url => url.isBlank || url.startsWith("https://") || url.startsWith("//") || url.startsWith("/assets/")
     )
     val boardTheme = "boardTheme" -> text.verifying(BoardThemes.contains)

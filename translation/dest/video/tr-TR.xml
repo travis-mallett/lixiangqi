@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Satranç videoları</string>
+  <string name="chessVideos">Xiangqi videoları</string>
   <string name="allVideosAreFree">Tüm videolar tamamen ücretsiz.</string>
   <string name="selectTagsToFilter">Videoları filtrelemek için etiket seç.</string>
   <string name="weHaveCarefullySelectedX">Şu ana kadar özenle %s video seçtik!</string>
-  <string name="freeChessVideos">Ücretsiz satranç videoları</string>
-  <string name="xFreeCarefullyCurated">%s ücretsiz, küratör onaylı satranç videoları</string>
-  <string name="xCuratedChessVideos">%s küratör onaylı satranç videoları</string>
+  <string name="freeChessVideos">Ücretsiz Xiangqi videoları</string>
+  <string name="xFreeCarefullyCurated">Özenle seçilmiş %s ücretsiz Xiangqi videosu</string>
+  <string name="xCuratedChessVideos">Seçilmiş %s Xiangqi videosu</string>
   <string name="xWithTagsY">%2$s etiketleriyle %1$s</string>
   <string name="freeForAll">herkese ucretsiz</string>
   <plurals name="nbVideosFound">
@@ -20,4 +20,23 @@
   <string name="videoNotFound">Video bulunamadı!</string>
   <string name="xByY">%2$s den %1$s</string>
   <string name="allNbVideoTags">Tüm %s video etiketleri</string>
+  <string name="seeAll">Tümünü gör</string>
+  <string name="curatedOrder">Önerilen sıralama</string>
+  <string name="uploadNewest">Yükleme tarihi (önce en yeni)</string>
+  <string name="uploadOldest">Yükleme tarihi (önce en eski)</string>
+  <string name="mostViewed">LiXiangQi’de en çok izlenenler</string>
+  <string name="titleOrder">Başlık</string>
+  <string name="libraryViewsHelp">İzlenme sayısına yalnızca LiXiangQi’de oturum açan izleyiciler dâhildir.</string>
+  <string name="browseByLevel">Videoları düzeye ve konuya göre keşfedin.</string>
+  <string name="manageTags">Etiketleri yönet</string>
+  <string name="tagDescription">Etiket açıklaması</string>
+  <string name="editTag">Etiketi düzenle</string>
+  <string name="tagOrderHelp">Videolar sayfasındaki bölümleri sıralayın. Satırları tutamaçlarından sürükleyin veya ok düğmelerini kullanın. Açıklamayı ve video sırasını düzenlemek için bir etiket seçin.</string>
+  <string name="saveOrder">Sıralamayı kaydet</string>
+  <string name="backToVideos">Videolara dön</string>
+  <string name="reorderVideos">Videoları yeniden sırala</string>
+  <string name="videoOrderHelp">Bu etiket için önerilen sıralamayı belirleyin. Satırları tutamaçlarından sürükleyin veya ok düğmelerini kullanın.</string>
+  <string name="moveUp">Yukarı taşı</string>
+  <string name="moveDown">Aşağı taşı</string>
+  <string name="uploadDateHelp">Yükleme tarihi bilinmeyen videolar en sonda gösterilir.</string>
 </resources>

@@ -20,7 +20,7 @@ final class ModInquiryUi(helpers: Helpers)(
   def apply(in: Inquiry)(using Context, Me, ClientName) =
     val presets = getPmPresets.byTags
     div(id := "inquiry", data("username") := in.user.user.username)(
-      iconTag(title := "Costello the Inquiry Octopus", cls := "costello"),
+      iconTag(title := trans.web.modCostelloTheInquiryOctopus.txt(), cls := "costello"),
       div(cls := "meat")(
         userLink(in.user.user, withPerfRating = in.user.perfs.some, params = "?mod"),
         div(cls := "docs reports")(
@@ -50,16 +50,16 @@ final class ModInquiryUi(helpers: Helpers)(
     div(
       postForm(cls := "note", action := s"${routes.User.writeNote(u.username)}?inquiry=1")(
         form3.textarea(lila.user.UserForm.note("text"))(
-          placeholder := "Write a mod note"
+          placeholder := trans.web.modWriteAModNote.txt()
         ),
         div(cls := "submission")(
-          submitButton(cls := "button", name := "noteType", value := "mod")("Save"),
+          submitButton(cls := "button", name := "noteType", value := "mod")(trans.site.save.txt()),
           button(
             cls := "button",
             name := "noteType",
             value := "copy-url",
-            title := "copy current URL to note"
-          )("Add URL"),
+            title := trans.web.modCopyCurrentURLToNote.txt()
+          )(trans.web.modAddURL.txt()),
           Granter
             .opt(_.Admin)
             .option:
@@ -132,11 +132,11 @@ final class ModInquiryUi(helpers: Helpers)(
       )
     )
 
-  private def links(in: Inquiry)(using Me) = div(cls := "links")(
+  private def links(in: Inquiry)(using Me, Translate) = div(cls := "links")(
     Granter(_.MarkBooster).option:
       val searchUrl = routes.User.games(in.user.username, "search")
       div(cls := "dropper view-games")(
-        a(href := routes.GameMod.index(in.user.username))("View", br, "Games"),
+        a(href := routes.GameMod.index(in.user.username))(trans.web.modView.txt(), br, "Games"),
         div(cls := "view-games-dropdown")(
           a(
             cls := "fbt",
@@ -157,20 +157,20 @@ final class ModInquiryUi(helpers: Helpers)(
     ,
     Granter(_.Shadowban).option:
       a(href := routes.Mod.communicationPublic(in.user.id))(
-        "View",
+        trans.web.modView.txt(),
         br,
         "Comms"
       )
     ,
     in.report.appealTopic.map: topic =>
-      a(href := routes.Appeal.modShow(in.user.id, topic))("View", br, "Appeal")
+      a(href := routes.Appeal.modShow(in.user.id, topic))(trans.web.modView.txt(), br, "Appeal")
   )
 
-  private def markButtons(in: Inquiry, presets: Map[Permission, List[PmPreset]])(using Me) = frag(
+  private def markButtons(in: Inquiry, presets: Map[Permission, List[PmPreset]])(using Me, Translate) = frag(
     Granter(_.MarkEngine).option:
       val url = routes.Mod.engine(in.user.username, !in.user.marks.engine).url
       div(cls := "dropper engine buttons")(
-        postForm(action := url, cls := "main", title := "Mark as cheat")(
+        postForm(action := url, cls := "main", title := trans.web.modMarkAsCheat.txt())(
           markButton(in.user.marks.engine, Left(Icon.Cogs)),
           autoNextInput
         ),
@@ -182,7 +182,7 @@ final class ModInquiryUi(helpers: Helpers)(
     Granter(_.MarkBooster).option:
       val url = routes.Mod.booster(in.user.username, !in.user.marks.boost).url
       div(cls := "dropper booster buttons")(
-        postForm(action := url, cls := "main", title := "Mark as booster or sandbagger")(
+        postForm(action := url, cls := "main", title := trans.web.modMarkAsBoosterOrSandbagger.txt())(
           markButton(in.user.marks.boost, Left(Icon.LineGraph)),
           autoNextInput
         ),
@@ -210,7 +210,7 @@ final class ModInquiryUi(helpers: Helpers)(
     Granter(_.CloseAccount).option:
       val url = routes.Mod.alt(in.user.username, !in.user.marks.alt).url
       div(cls := "dropper alt buttons")(
-        postForm(action := url, cls := "main", title := "Close alt account")(
+        postForm(action := url, cls := "main", title := trans.web.modCloseAltAccount.txt())(
           markButton(in.user.marks.alt, Right("A")),
           autoNextInput
         ),
@@ -252,12 +252,14 @@ final class ModInquiryUi(helpers: Helpers)(
       )
     )
 
-  private def closeInquiry(in: Inquiry) =
+  private def closeInquiry(in: Inquiry)(using Translate) =
     div(cls := "actions close")(
-      form3.cmnToggle("auto-next", "auto-next", checked = true)(title := "Automatically open next report"),
+      form3.cmnToggle("auto-next", "auto-next", checked = true)(
+        title := trans.web.modAutomaticallyOpenNextReport.txt()
+      ),
       postForm(
         action := routes.Report.process(in.report.id),
-        title := "Dismiss this report as processed. (Hotkey: d)",
+        title := trans.web.modDismissThisReportAsProcessedHotkeyD.txt(),
         cls := "process"
       )(
         submitButton(dataIcon := Icon.Checkmark, cls := "fbt"),
@@ -265,7 +267,7 @@ final class ModInquiryUi(helpers: Helpers)(
       ),
       postForm(
         action := routes.Report.inquiry(in.report.id.value),
-        title := "Cancel the inquiry, re-instore the report",
+        title := trans.web.modCancelTheInquiryReInstoreTheReport.txt(),
         cls := "cancel"
       ):
         submitButton(dataIcon := Icon.X, cls := "fbt")(in.alreadyMarked.option(disabled))
@@ -334,16 +336,16 @@ final class ModInquiryUi(helpers: Helpers)(
           )
       )
 
-  private def thenForms(url: String, button: Tag) =
+  private def thenForms(url: String, button: Tag)(using Translate) =
     div(
       postForm(
         action := url,
-        button("And stay on this report"),
+        button(trans.web.modAndStayOnThisReport.txt()),
         form3.hidden("next", "0")
       ),
       postForm(
         action := url,
-        button("Then open profile"),
+        button(trans.web.modThenOpenProfile.txt()),
         form3.hidden("then", "profile")
       )
     )

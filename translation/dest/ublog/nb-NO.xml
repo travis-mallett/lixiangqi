@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="community">Fellesskap</string>
   <string name="byMonth">Etter måned</string>
@@ -52,7 +52,7 @@
   <string name="imageAlt">Alternativ tekst for bildet</string>
   <string name="imageCredit">Bildekreditering</string>
   <string name="deleteBlog">Slett dette blogginnlegget for godt</string>
-  <string name="safeToUseImages">Det er trygt å bruke bilder fra disse nettstedene: </string>
+  <string name="safeToUseImages">Det er trygt å bruke bilder fra disse nettstedene:</string>
   <string name="selectPostTopics">Velg emnene for innlegget ditt</string>
   <string name="useImagesYouMadeYourself">Du kan også bruke bilder du har laget selv, fotografier du har tatt, skjermbilder fra Lichess... alt som andre ikke har opphavsretten til.</string>
   <string name="safeAndRespectfulContent">Legg bare ut innlegg som er trygge og respektfulle. Ikke kopier andres innhold.</string>
@@ -60,4 +60,24 @@
   <string name="blogTips">Våre enkle tips for å skrive gode blogginnlegg</string>
   <string name="discussThisBlogPostInTheForum">Diskuter dette blogginnlegget i forumet</string>
   <string name="youBlockedByBlogAuthor">Bloggforfatteren har blokkert deg.</string>
+<string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Offisielt LiXiangQi-innlegg</string>
+  <string name="publishAsOfficial">Publiser som et offisielt LiXiangQi-innlegg</string>
+  <string name="publishAsOfficialHelp">Publiserte innlegg vises på LiXiangQi-bloggen. Den opprinnelige forfatteren beholdes; andre som publiserer offisielle innlegg, kan ikke redigere det.</string>
+  <string name="officialPostPermissionRequired">Bloggmoderatorer kan gjøre fellesskapsinnlegg offisielle. For å endre en eksisterende offisiell status eller publisere et offisielt utkast kreves tillatelse fra forfatteren.</string>
+  <string name="articleLanguage">Artikkelspråk</string>
+  <string name="translations">Oversettelser</string>
+  <string name="originalArticle">Originalartikkel</string>
+  <string name="translationUnavailable">Artikkelen er ikke tilgjengelig på språket du foretrekker. Velg en tilgjengelig utgave nedenfor.</string>
+  <string name="translationNeedsReview">Originalen er endret. Denne oversettelsen venter på gjennomgang.</string>
+  <string name="translatedBy">Oversettelse: %s</string>
+  <string name="reviewedBy">Gjennomgått av: %s</string>
+  <string name="translator">Oversetter</string>
+  <string name="translationPublished">Oversettelse først publisert</string>
+  <string name="translationUpdated">Oversettelse oppdatert</string>
+  <string name="translationReviewed">Jeg har sammenlignet denne utgaven med den gjeldende originalen med hensyn til språk, faglig nøyaktighet og hvordan innholdet vises.</string>
+  <string name="publishTranslation">Publiser oversettelse</string>
+  <string name="unpublishTranslation">Avpubliser oversettelse</string>
+  <string name="translationConflict">Artikkelen eller oversettelsen er endret. Last redigeringsverktøyet på nytt før du lagrer.</string>
+  <string name="translationReviewRequired">Gå gjennom denne utgaven før du publiserer den.</string>
 </resources>

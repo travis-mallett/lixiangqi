@@ -122,8 +122,8 @@ private final class RelayGroupForm:
     list(optional(scoreGroupMapping))
       .transform(_.flatten, _.map(some))
       .transform(_.toNel, _.so(_.toList))
-      .verifying("Too many score groups (max 10)", _.forall(_.size <= 10))
-      .verifying("Score groups cannot have overlapping broadcasts", _.forall(noOverlappingScoreGroups))
+      .verifying("validation:tooManyScoreGroupsMax10", _.forall(_.size <= 10))
+      .verifying("validation:scoreGroupsCannotHaveOverlappingBroadcasts", _.forall(noOverlappingScoreGroups))
 
   val mapping = Forms
     .mapping(
@@ -131,7 +131,7 @@ private final class RelayGroupForm:
       "scoreGroups" -> scoreGroupsMapping
     )(RelayGroupData.apply)(unapply)
     .verifying(
-      "Score groups cannot contain broadcasts not present in this group",
+      "validation:scoreGroupsCannotContainBroadcastsNotPresentInThisGroup",
       data => data.scoreGroups.forall(allIdsFromGroup(data.tourIds, _))
     )
 

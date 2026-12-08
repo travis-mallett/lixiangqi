@@ -25,7 +25,7 @@ private object PlanCheckout:
     .verifying(Constraints.max(pricing.max.amount))
     .verifying(Constraints.min(pricing.min.amount))
     .verifying(
-      "Invalid currency precision",
+      "validation:invalidCurrencyPrecision",
       _.bigDecimal.stripTrailingZeros.scale <= pricing.fractionDigits
     )
 
@@ -55,12 +55,13 @@ final class PlanCheckoutForm(
     mapping(
       "email" -> optional(email),
       "amount" -> PlanCheckout.amountField(pricing),
-      "freq" -> nonEmptyText.verifying("Invalid donation frequency", Set("monthly", "onetime", "lifetime")),
+      "freq" -> nonEmptyText
+        .verifying("validation:invalidDonationFrequency", Set("monthly", "onetime", "lifetime")),
       "gift" -> optional(lila.common.Form.username.historicalField)
-        .verifying("That player doesn't want to be gifted Patron", _.forall(u => !blockingIsBlockedBy(u)))
-        .verifying("Unknown receiver", n => n.forall { blockingFetchUser(_).isDefined })
+        .verifying("validation:thatPlayerDoesnTWantToBeGiftedPatron", _.forall(u => !blockingIsBlockedBy(u)))
+        .verifying("validation:unknownReceiver", n => n.forall { blockingFetchUser(_).isDefined })
         .verifying(
-          "Receiver is already a Patron",
+          "validation:receiverIsAlreadyAPatron",
           n => n.forall { blockingFetchUser(_).fold(true)(!_.isPatron) }
         ),
       "coverFees" -> optional(boolean)

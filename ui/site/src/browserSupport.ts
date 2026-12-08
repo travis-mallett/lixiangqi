@@ -39,8 +39,6 @@ export function fixBrowserStyle() {
 
 export function upgradeNag() {
   if (isWebkit({ below: '15.4' }) && once('upgrade.nag', { days: 14 })) {
-    pubsub
-      .after('polyfill.dialog')
-      .then(() => alert('Your browser is out of date.\nLichess may not work properly.'));
+    pubsub.after('polyfill.dialog').then(() => alert(i18n.site.browserUpgradeNotice));
   }
 }

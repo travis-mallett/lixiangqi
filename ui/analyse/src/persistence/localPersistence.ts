@@ -89,7 +89,7 @@ export class LocalAnalysisPersistence implements AnalysisPersistence {
   }
 
   canContribute(): boolean {
-    return !this.ctrl.ongoing && !this.ctrl.isEmbed;
+    return (!!this.ctrl.opts.inGame || !this.ctrl.ongoing) && !this.ctrl.isEmbed;
   }
 
   canWrite(): boolean {
@@ -97,7 +97,7 @@ export class LocalAnalysisPersistence implements AnalysisPersistence {
   }
 
   readOnlyCommentReason(): string {
-    return this.ctrl.ongoing ? 'Comments are disabled while the game is in progress' : '';
+    return this.ctrl.ongoing ? i18n.site.analysisCommentsDisabledWhilePlaying : '';
   }
 
   private myCommentId(): string {

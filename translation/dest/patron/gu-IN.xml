@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="donate">દાન </string>
+  <string name="donate">દાન</string>
   <string name="donateAsX">%s તરીકે દાન કરો</string>
   <string name="lichessPatron">Lichess પેટ્રોન</string>
   <string name="patronSince" comment="string is a date">%s થી આશ્રયદાતા</string>

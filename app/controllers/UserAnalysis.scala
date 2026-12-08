@@ -8,7 +8,6 @@ import lila.app.{ *, given }
 import lila.common.Json.given
 import lila.core.id.GameFullId
 import lila.xiangqi.{ Xiangqi, XiangqiRules }
-import lila.xiangqi.XiangqiJson.given
 
 final class UserAnalysis(
     env: Env,
@@ -110,54 +109,26 @@ final class UserAnalysis(
       if game.state.turn.red then Color.White else Color.Black
     )
 
-  private def forecastReload = JsonOk(Json.obj("reload" -> true))
-
-  def forecastsPost(fullId: GameFullId) = AuthOrScopedBodyWithParser(parse.json)(_.Web.Mobile) { ctx ?=> _ ?=>
-    import lila.round.Forecast
-    Found(env.round.proxyRepo.pov(fullId)): pov =>
-      if isTheft(pov) then theftResponse
-      else
-        ctx.body.body
-          .validate[Forecast.Steps]
-          .fold(
-            err => BadRequest(err.toString),
-            forecasts =>
-              val fu = for
-                _ <- env.round.forecastApi.save(pov, forecasts)
-                res <- env.round.forecastApi.loadForDisplay(pov)
-              yield res.fold(JsonOk(Json.obj("none" -> true)))(JsonOk(_))
-              fu.recover:
-                case Forecast.OutOfSync => forecastReload
-                case _: lila.core.round.ClientError => forecastReload
-          )
+  def forecastsPost(fullId: GameFullId) = AuthOrScopedBodyWithParser(parse.json(1024 * 1024))(_.Web.Mobile) {
+    ctx ?=> _ ?=>
+      import lila.round.Forecast
+      Found(env.round.proxyRepo.pov(fullId)): pov =>
+        if isTheft(pov) then theftResponse
+        else
+          val body = ctx.body.body
+          ((body \ "forecastVersion").asOpt[Long], (body \ "steps").asOpt[Forecast.Steps]) match
+            case (Some(version), Some(steps)) =>
+              env.round.forecastApi
+                .save(pov, steps, version)
+                .map(fc => JsonOk(Json.obj("steps" -> fc.steps, "forecastVersion" -> fc.version)))
+                .recover { case Forecast.OutOfSync => Conflict(jsonError("staleForecast")) }
+            case _ => fuccess(BadRequest(jsonError("Invalid forecast")))
   }
 
   def forecastsGet(fullId: GameFullId) = Scoped(_.Web.Mobile) { _ ?=> _ ?=>
     Found(env.round.proxyRepo.pov(fullId)): pov =>
       JsonOk(env.round.mobile.forecast(pov.game, pov.fullId.anyId))
   }
-
-  def forecastsOnMyTurn(fullId: GameFullId, uci: String) =
-    AuthOrScopedBodyWithParser(parse.json)(_.Web.Mobile) { ctx ?=> _ ?=>
-      import lila.round.Forecast
-      Found(env.round.proxyRepo.pov(fullId)): pov =>
-        if isTheft(pov) then theftResponse
-        else
-          ctx.body.body
-            .validate[Forecast.Steps]
-            .fold(
-              err => BadRequest(err.toString),
-              forecasts =>
-                for
-                  _ <- env.round.forecastApi
-                    .playAndSave(pov, uci, forecasts)
-                    .recover:
-                      case _: Exception => ()
-                  wait = (1 + Forecast.maxPlies(forecasts).min(10)) * 50
-                  _ <- lila.common.LilaFuture.sleep(wait.millis)
-                yield forecastReload
-            )
-    }
 
 object UserAnalysis:
 

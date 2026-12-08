@@ -215,7 +215,7 @@ export function renderLeftPanelWidthHandle(onCollapse: () => void): VNode {
 
 export function renderRightRailWidthHandle(): VNode {
   return hl('div.study__rail-width-resize', {
-    attrs: { role: 'separator', 'aria-orientation': 'vertical', title: 'Drag to resize panel width' },
+    attrs: { role: 'separator', 'aria-orientation': 'vertical', title: i18n.site.analysisResizePanel },
     hook: panelResize('.study__right-rail', '--study-right-width', 'right', handle => {
       const main = handle.closest<HTMLElement>('main.analyse.is-workspace');
       const side = main?.querySelector<HTMLElement>('.analyse__side');
@@ -239,7 +239,7 @@ export function renderRightRailResizeHandle(): VNode {
   return hl(
     'div.vertical-resize.study__right-resize',
     {
-      attrs: { title: 'Drag to resize comment box' },
+      attrs: { title: i18n.site.analysisResizeCommentBox },
       hook: resizeHandle(
         'row-resize',
         (handle, start) => {
@@ -416,8 +416,8 @@ export function renderGlyphsModal(ctrl: AnalyseCtrl, onClose: () => void): VNode
   const body = ctrl.path
     ? persistence.canWrite()
       ? glyphForm.view(ctrl.glyphForm)
-      : glyphForm.viewDisabled('Press REC to annotate moves')
-    : glyphForm.viewDisabled('Select a move to annotate');
+      : glyphForm.viewDisabled(i18n.site.studyRecordToAnnotate)
+    : glyphForm.viewDisabled(i18n.site.studySelectMoveToAnnotate);
   return snabDialog({
     class: 'study-modal study-modal--glyphs',
     modal: true,

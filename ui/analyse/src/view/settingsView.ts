@@ -8,8 +8,9 @@ import { licon } from 'lib/licon';
 import { domDialog, type Dialog } from 'lib/view';
 
 import type AnalyseCtrl from '@/ctrl';
-import { renderKeyboardHelpHtml } from '@/keyboard';
 import type { SettingsCtrl, SettingKey } from '@/settingsCtrl';
+
+import { renderKeyboardHelpHtml } from '../keyboard';
 
 type Listener = (e: Event, ctrl: SettingsCtrl, key: SettingKey) => void;
 
@@ -130,25 +131,27 @@ export function settingsView(ctrl: SettingsCtrl): HTMLElement {
       <fieldset>
         <legend>${i18n.preferences[group]}</legend>
         ${Object.keys(settings)
-          .filter((key: SettingKey): key is SettingKey => settings[key].group === i18n.preferences[group])
+          .filter(
+            (key: SettingKey): key is SettingKey =>
+              ctrl.allowed(key) && settings[key].group === i18n.preferences[group],
+          )
           .map(key => (settings[key].renderHtml ?? defaultToggleHtml)(ctrl, key))
           .join('')}
       </fieldset>`;
   };
   const view = frag<HTMLElement>($html`
     <div class="analysis-settings-view">
-      <div class="column">
-        ${helpHtml()}
-        ${groupedHtml('generalSettings')}
-      </div>
+      ${ctrl.inGame ? notebookShortcuts() : `<div class="column">${helpHtml()}${groupedHtml('generalSettings')}</div>`}
       <div class="column">
         ${groupedHtml('moveListSettings')}
         ${groupedHtml('boardSettings')}
       </div>
     </div>`);
 
-  if (isTouchDevice()) setupTouchHelp(view);
-  else setupHoverHelp(view);
+  if (!ctrl.inGame) {
+    if (isTouchDevice()) setupTouchHelp(view);
+    else setupHoverHelp(view);
+  }
 
   view.querySelectorAll<HTMLInputElement>('.setting input').forEach(input => {
     const key = input.dataset.key as SettingKey;
@@ -233,11 +236,12 @@ function setupHoverHelp(view: HTMLElement) {
 function defaultToggleHtml(ctrl: SettingsCtrl, key: SettingKey) {
   const settings = getSettings();
   const setting = settings[key];
-  const label = setting.helpHtml
-    ? isTouchDevice()
-      ? `<button class="help-button" data-key="${key}" data-icon="${licon.InfoCircle}">${setting.label}</button>`
-      : `<span class="hover-help" data-key="${key}">${setting.label}</span>`
-    : setting.label;
+  const label =
+    setting.helpHtml && !ctrl.inGame
+      ? isTouchDevice()
+        ? `<button class="help-button" data-key="${key}" data-icon="${licon.InfoCircle}">${setting.label}</button>`
+        : `<span class="hover-help" data-key="${key}">${setting.label}</span>`
+      : setting.label;
   return $html`
     <span class="setting">
       ${label}
@@ -250,6 +254,22 @@ function defaultToggleHtml(ctrl: SettingsCtrl, key: SettingKey) {
 
 function defaultToggleListener(e: Event, ctrl: SettingsCtrl, key: SettingKey) {
   ctrl.set(key, (e.target as HTMLInputElement).checked);
+}
+
+function notebookShortcuts() {
+  const shortcuts = [
+    [i18n.site.previousMove + ' / ' + i18n.site.nextMove, '← / →'],
+    [i18n.site.keyPreviousBranch + ' / ' + i18n.site.keyNextBranch, 'Shift + ← / →'],
+    [i18n.site.keyEnterOrExitVariation, '1–9'],
+    [i18n.site.keyCycleSelectedVariation, 'Shift'],
+    [i18n.preferences.showVariationArrows, 'V'],
+    [i18n.preferences.inlineNotation, 'Shift + I'],
+    [i18n.site.flipBoard, 'F'],
+    [i18n.site.settings, '?'],
+  ];
+  return $html`<div class="column"><fieldset><legend>${i18n.site.keyboardShortcuts}</legend>
+    ${shortcuts.map(([label, key]) => `<div class="setting inert">${label}<kbd>${key}</kbd></div>`).join('')}
+    </fieldset></div>`;
 }
 
 function helpHtml() {

@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Alls engar auglýsingar, engar njósnir</string>
   <string name="correspondenceWithConditionalPremoves">Bréfskák með skilyrtum forleikjum</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Hefðbundin skák og %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Ýtarleg greining á netþjóni með aðstoð %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s skák á dag</item>

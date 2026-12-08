@@ -10,6 +10,8 @@ import monocle.syntax.all.*
 import alleycats.Zero
 
 import lila.common.Bus
+import lila.core.i18n.Translator
+import lila.core.i18n.I18nKey.study as tr
 import lila.core.perm.Granter
 import lila.core.socket.Sri
 import lila.core.study as hub
@@ -41,7 +43,8 @@ final class StudyApi(
     lila.core.playerDirectory.Federation.GetName
 )(using
     scheduler: Scheduler
-) extends lila.core.study.StudyApi:
+)(using translator: Translator)
+    extends lila.core.study.StudyApi:
 
   import sequencer.*
 
@@ -279,7 +282,9 @@ final class StudyApi(
               else if position.chapter.isOverweight && !fromNode.children.hasNode(node.id) then
                 logger.info(s"Overweight chapter ${study.id}/${position.chapter.id}")
                 reloadSriBecauseOf(study, who.sri, position.chapter.id, "overweight".some)
-                sendTo(study.id)(_.validationError("Study exceeds maximum node count", who.sri))
+                sendTo(study.id)(
+                  _.validationError(tr.maximumNodeCountExceeded.txt()(using translator.toDefault), who.sri)
+                )
                 fufail("Study exceeds maximum node count")
               else
                 position.chapter.addNode(node, position.path, relay) match

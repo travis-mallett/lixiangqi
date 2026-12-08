@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">ללא פרסומות וללא כלי מעקב</string>
   <string name="correspondenceWithConditionalPremoves">שחמט בהתכתבות עם קדם־מהלכים מותנים</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">שחמט סטנדרטי ו%s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">ניתוח צד־שרת של %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">משחק %s כל יום</item>

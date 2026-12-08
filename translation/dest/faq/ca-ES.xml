@@ -37,9 +37,6 @@ Per exemple, la duració estimada d\'una partida de 5+3 és 5 × 60 + 40 × 3 = 
   <string name="durationFormula">(temps inicial del rellotge) + 40 × (increment)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$s s = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s s = %2$s</string>
-  <string name="whatVariantsCanIplay">Quines variants puc jugar a Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess suporta els escacs estàndard i %1$s.</string>
-  <string name="eightVariants">8 variants més</string>
   <string name="whatIsACPL">Què és la pèrdua mitja en centipeons (PMC)?</string>
   <string name="acplExplanation">El centipeó és la unitat de mesura utilitzada als escacs com a representació de l\'avantatge. Un centipeó és igual a una centèsima part d\'un peó. Llavors, 100 centipeons = 1 peó. Aquests valors no tenen cap paper formal al joc, però son útils pels jugadors i essencials pels motor d\'anàlisi per avaluar posicions.
 

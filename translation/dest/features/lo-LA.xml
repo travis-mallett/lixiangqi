@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">ບໍ່ມີໂຄສະນາ, ບໍ່ມີການຕິດຕາມ</string>
   <string name="correspondenceWithConditionalPremoves">ໝາກຮຸກທາງໄກ ພ້ອມການຕັ້ງເດີນລ່ວງໜ້າແບບມີເງື່ອນໄຂ</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">ໝາກຮຸກມາດຕະຖານ ແລະ %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">ການວິເຄາະຜ່ານເຊີເວີ %s ແບບລະອຽດ</string>
   <plurals name="gamesPerDay">
     <item quantity="other">%s ເກມຕໍ່ມື້</item>

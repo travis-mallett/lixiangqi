@@ -35,7 +35,7 @@ site.load.then(() => {
   }
 
   function loadZone() {
-    $zone.html(spinnerHtml).removeClass('none');
+    $zone.html(spinnerHtml()).removeClass('none');
     updateMainWrap(true);
     $zone.html('');
     streamLoad();
@@ -82,7 +82,7 @@ site.load.then(() => {
         .find('input.confirm, button.confirm')
         .on('click', async function (this: HTMLElement, e: Event) {
           e.preventDefault();
-          if (await confirm(this.title || 'Confirm this action?')) this.closest('form')?.submit();
+          if (await confirm(this.title || i18n.site.confirmThisAction)) this.closest('form')?.submit();
         });
 
     $('.mz-section--menu > a:not(.available)').each(function (this: HTMLAnchorElement) {
@@ -153,7 +153,7 @@ site.load.then(() => {
           $(table)
             .find('td.ips-prints')
             .addClass('add-to-note text')
-            .attr('title', 'Add to note')
+            .attr('title', i18n.site.addToModerationNote)
             .attr('data-icon', licon.Clipboard);
         }
       }

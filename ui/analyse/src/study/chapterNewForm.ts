@@ -355,7 +355,7 @@ export function view(ctrl: StudyChapterNewForm): VNode {
                       .every(line =>
                         line.trim().match(new RegExp(`^((.*${location.host}/\\w{8,12}.*)|\\w{8}|\\w{12}|)$`)),
                       );
-                    el.setCustomValidity(ok ? '' : 'Invalid game ID(s) or URL(s)');
+                    el.setCustomValidity(ok ? '' : i18n.site.studyInvalidGameIdsOrUrls);
                   });
                 }),
               }),
@@ -376,7 +376,7 @@ export function view(ctrl: StudyChapterNewForm): VNode {
                       el.setCustomValidity('');
                       ctrl.editorFen(el.value);
                     } catch {
-                      el.setCustomValidity('Invalid FEN');
+                      el.setCustomValidity(i18n.site.invalidFen);
                     }
                   });
                 }),

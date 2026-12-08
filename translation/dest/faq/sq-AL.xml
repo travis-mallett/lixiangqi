@@ -37,9 +37,6 @@ Për shembull, kohëzgjatja e përafërt e një loje 5+3 është 5 x 60 + 40 x 3
   <string name="durationFormula">(koha fillestare e sahatit, në sekonda) + 40 x (shtim kohe)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Cilat variante mund të luaj në Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess-i mbulon shah standard dhe %1$s.</string>
-  <string name="eightVariants">8 variante shahu</string>
   <string name="whatIsACPL">Ç’është humbja mesatare në centiushtarë (ACPL)?</string>
   <string name="acplExplanation">Një centiushtar është njësia matëse e përdorur në shah si përfaqësuese e avantazhit. Një centiushtar është baras me 1/100 e një ushtari. Ndaj 100 centiushtarë = 1 ushtar. Këto vlera nuk luajnë rol formal në lojë, por janë të dobishme për lojtarët dhe thelbësore në shah kompjuteri, për vlerësim pozicionesh.
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="emailConfirm_subject">Conferma il tuo account su lixiangqi.com, %s</string>
   <string name="emailConfirm_intro">Grazie per esserti registrato a LiXiangQi!</string>
@@ -25,4 +25,82 @@
   <string name="welcome_viewProfile">Visualizza il tuo profilo</string>
   <string name="welcome_editProfile">Modifica il tuo profilo</string>
   <string name="welcome_closing">Buon divertimento con la prossima partita. Ci vediamo sulla scacchiera!</string>
+  <string name="mobileVerificationSubject">Il tuo codice di verifica LiXiangQi</string>
+  <string name="mobileVerificationBody">Inserisci questo codice nell’app LiXiangQi: %s
+
+Il codice scade tra 10 minuti. Non condividerlo. Se non l’hai richiesto tu, ignora questa email.</string>
+  <string name="common_linkNotWorking">(Il link non funziona? Prova a copiarlo nella barra degli indirizzi del browser!)</string>
+  <string name="emailAlreadyInUse_body">Spiacenti, non è possibile creare un nuovo account con questo indirizzo email.
+  Se hai già un account associato a questo indirizzo, puoi accedervi oppure reimpostare la password se l’hai dimenticata.</string>
+  <string name="alreadyConfirmed_body">Il tuo nuovo account LiXiangQi è già stato verificato: puoi accedere e iniziare subito a giocare.</string>
+  <string name="emailAlreadyInUse_subject">Impossibile verificare il tuo nuovo account LiXiangQi</string>
+  <string name="alreadyConfirmed_subject">Il tuo account è verificato e pronto all’uso</string>
+  <string name="titleConfirmed_body">Ciao,
+
+Grazie per aver confermato il tuo titolo %1$s su LiXiangQi.
+Ora è visibile nella pagina del tuo profilo: %2$s.
+
+%3$s</string>
+  <string name="titleConfirmed_subject">Titolo %s confermato su LiXiangQi</string>
+  <string name="coachUnlocked_body">Ciao,
+
+Siamo lieti di darti il benvenuto come allenatore su LiXiangQi.
+Il tuo profilo da allenatore ti aspetta qui: %1$s.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">Profilo da allenatore attivato su LiXiangQi</string>
+  <string name="fishnetKey_body">Ciao,
+
+Questa email contiene la tua chiave privata Fishnet. Trattala come una password. Puoi usare la stessa chiave su più computer, anche contemporaneamente, ma non condividerla con nessuno.
+
+Grazie di cuore per il tuo aiuto! Grazie a te, gli appassionati di Xiangqi di tutto il mondo potranno analizzare le proprie partite in modo rapido ed efficace.
+
+La tua chiave è:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">La tua chiave privata Fishnet</string>
+  <string name="appealReply_body">Ciao,
+
+Il team di moderazione ha risposto al tuo ricorso. Per leggere la risposta, fai clic qui: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">Risposta al ricorso su LiXiangQi</string>
+  <string name="accountDeletion_body">Ciao,
+
+Come richiesto, l’account LiXiangQi «%1$s» verrà eliminato tra 7 giorni.
+
+%2$s</string>
+  <string name="accountDeletion_subject">Eliminazione dell’account LiXiangQi</string>
+  <string name="newPatron_message">Grazie per il tuo sostegno a LiXiangQi!
+
+Grazie per la tua donazione: il tuo contributo aiuta a mantenere attivo il sito e a sviluppare nuove funzionalità. LiXiangQi è un progetto comunitario gratuito e open source, sostenuto dalle donazioni. Apprezziamo davvero il tuo aiuto.
+Come piccolo segno della nostra gratitudine, il tuo account ora sfoggia le ali Patron!</string>
+  <string name="stopPatron_message">Fine dell’abbonamento Patron LiXiangQi
+
+Grazie per il tuo sostegno nell’ultimo mese.
+Apprezziamo ogni donazione: siamo una piccola squadra che conta sul sostegno generoso della comunità.
+Se vuoi continuare a sostenerci in altri modi, qui trovi le opzioni non economiche: %1$s.
+Per fare una nuova donazione, vai qui: %2$s.</string>
+  <string name="freePatron_message">Grazie per essere una parte attiva della nostra comunità!
+Come segno della nostra gratitudine, ti abbiamo regalato le ali Patron per un mese.
+%s</string>
+  <string name="dailyCorrespondence_hello">Ciao e grazie per giocare a Xiangqi per corrispondenza su LiXiangQi!</string>
+  <string name="dailyCorrespondence_optOut">Ricevi questa email perché hai attivato le notifiche via email per le partite per corrispondenza. Puoi disattivarle nelle impostazioni:</string>
+  <string name="dailyCorrespondence_subject">Notifica giornaliera delle partite per corrispondenza</string>
+  <string name="dailyCorrespondence_yourTurn">Tocca a te nella partita con %s:</string>
+  <string name="dailyCorrespondence_remainingTime">Hai ancora %1$s per la partita con %2$s:</string>
+  <string name="regards">Cordiali saluti,
+
+Il team LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">Hai regalato le ali Patron a vita a @%s. Grazie di cuore!</string>
+  <string name="giftPatronSenderMonth_message">Hai regalato a @%s le ali Patron per un mese. Grazie di cuore!</string>
+  <string name="giftPatronRecipientLifetime_message">@%s ti ha regalato le ali Patron a vita!</string>
+  <string name="giftPatronRecipientMonth_message">@%s ti ha regalato le ali Patron per un mese!</string>
+  <string name="emailConfirm_action">Attiva account</string>
+  <string name="emailChange_action">Modifica indirizzo email</string>
+  <string name="logIn_action">Accedi</string>
+  <string name="reopen_subject">Riapri il tuo account LiXiangQi: %s</string>
+  <string name="passwordReset_action">Reimposta password</string>
 </resources>

@@ -6,10 +6,6 @@
     <item quantity="one">Подкрепи lichess.org за %1$s месец като %2$s</item>
     <item quantity="other">Подкрепи lichess.org за %1$s месеца като %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Упражнил %1$s позиция на %2$s</item>
-    <item quantity="other">Упражнил %1$s позиции на %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Реши %s тактически пъзел</item>
     <item quantity="other">Реши %s тактически пъзела</item>

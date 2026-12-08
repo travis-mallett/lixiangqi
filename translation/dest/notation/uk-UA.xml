@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Чорні</string>
+  <string name="xiangqiNotation">Нотація сянці</string>
+  <string name="notationTrainer">Тренажер нотації</string>
+  <string name="xiangqiNotationTraining">Тренування нотації сянці</string>
+  <string name="averageScoreFromRedX">Середній результат за червоних: %s</string>
+  <string name="averageScoreFromBlackX">Середній результат за чорних: %s</string>
+  <string name="averageScoreFromBothX">Середній результат за обидва боки: %s</string>
+  <string name="notationIntroduction">Нотація ходів потрібна для запису, вивчення й обговорення партій у сянці.</string>
+  <string name="notationStructure">У записі ходу вказують фігуру, її початкову вертикаль або порядок серед однойменних фігур, напрямок і пункт призначення.</string>
+  <string name="moveFromNotationExplanation">У режимі «Хід за записом» показано нотацію дозволеного ходу. Зробіть його на дошці.</string>
+  <string name="writeNotationExplanation">У режимі «Записати хід» на дошці показано дозволений хід. Запишіть його у вибраній нотації.</string>
+  <string name="youHaveThirtySeconds">У вас 30 секунд, щоб виконати якомога більше вправ із нотації.</string>
+  <string name="goAsLongAsYouWant">Тренуйтеся без обмеження часу.</string>
+  <string name="startTraining">Почати тренування</string>
+  <string name="moveFromNotation">Хід за записом</string>
+  <string name="writeNotation">Записати хід</string>
+  <string name="trainingMode">Режим тренування</string>
+  <string name="notationSystem">Система нотації</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Китайська WXF (炮二平五)</string>
+  <string name="playThisMove">Зробіть цей хід</string>
+  <string name="nameTheMove">Який хід зроблено?</string>
+  <string name="yourNotation">Ваш запис</string>
+  <string name="checkAnswer">Перевірити</string>
+  <string name="boardPerspective">Орієнтація дошки</string>
+  <string name="showBoardCoordinates">Показувати координати дошки</string>
+  <string name="sideToMove">Чий хід</string>
+  <string name="red">Червоні</string>
+  <string name="redSide">За червоних</string>
+  <string name="blackSide">За чорних</string>
+  <string name="both">За обидва боки</string>
+  <string name="practiceTime">Час тренування</string>
+  <string name="notationBoard">Дошка тренажера нотації сянці</string>
+</resources>

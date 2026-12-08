@@ -2,7 +2,7 @@
 <resources>
   <string name="emailConfirm_subject">حساب خود را در lixiangqi.com تایید کنید،%s</string>
   <string name="emailConfirm_intro">از نام‌نویسی‌تان در LiXiangQi سپاسگزاریم!</string>
-  <string name="emailConfirm_click" comment="emailConfirm_click&#10;&#10;Part of the confirmation email upon registering for a LiXiangQi account.&#10;&#10;The unique reset link is presented just after this string.">بر روی این پیوند کلیک کنید تا حساب کاربری لیچس شما پویا گردد:</string>
+  <string name="emailConfirm_click" comment="emailConfirm_click&#10;&#10;Part of the confirmation email upon registering for a LiXiangQi account.&#10;&#10;The unique reset link is presented just after this string.">بر روی این پیوند کلیک کنید تا حساب کاربری LiXiangQi شما پویا گردد:</string>
   <string name="emailConfirm_justIgnore">اگر در LiXiangQi نام‌نویسی نکرده‌اید، می‌توانید آسوده این پیام را نادیده گیرید. حساب تأیید نشده و تمام ردپاهای نشانیِ رایانامه‌تان پس از ۴۸ ساعت از سامانهٔ ما خواهد حذفید.</string>
   <string name="passwordReset_subject">%s، رمز عبور خود در lixiangqi.com را دوباره تعریف نمایید.</string>
   <string name="passwordReset_intro">ما یک درخواست برای تغییر رمز عبور حساب کاربری شما دریافت کرده ایم.</string>
@@ -25,4 +25,83 @@
   <string name="welcome_viewProfile">مشاهدهٔ نمایه</string>
   <string name="welcome_editProfile">ویرایش نمایه</string>
   <string name="welcome_closing">از بازی بعدی لذت ببرید. پای صفحهٔ بازی می‌بینیمتان!</string>
+  <string name="mobileVerificationSubject">کد تأیید شما در LiXiangQi</string>
+  <string name="mobileVerificationBody">این کد را در برنامهٔ LiXiangQi وارد کنید: %s
+
+کد تا ۱۰ دقیقه معتبر است. آن را در اختیار کسی نگذارید. اگر این کد را درخواست نکرده‌اید، این ایمیل را نادیده بگیرید.</string>
+  <string name="common_linkNotWorking">(پیوند کار نمی‌کند؟ آن را در نوار نشانی مرورگر خود جای‌گذاری کنید.)</string>
+  <string name="emailAlreadyInUse_body">متأسفانه نمی‌توان با این نشانی ایمیل حساب تازه‌ای ساخت.
+اگر از قبل حسابی با این ایمیل دارید، می‌توانید با آن وارد شوید یا اگر گذرواژهٔ خود را فراموش کرده‌اید، آن را بازنشانی کنید.</string>
+  <string name="alreadyConfirmed_body">حساب جدید شما در LiXiangQi قبلاً تأیید شده است. همین حالا می‌توانید وارد شوید و بازی کنید.</string>
+  <string name="emailAlreadyInUse_subject">تأیید حساب جدید شما در LiXiangQi ممکن نشد</string>
+  <string name="alreadyConfirmed_subject">حساب شما تأیید شده و آمادهٔ استفاده است</string>
+  <string name="titleConfirmed_body">سلام،
+
+از اینکه عنوان %1$s خود را در LiXiangQi تأیید کردید سپاسگزاریم.
+این عنوان اکنون در نمایهٔ شما دیده می‌شود: %2$s
+
+%3$s</string>
+  <string name="titleConfirmed_subject">عنوان %s در LiXiangQi تأیید شد</string>
+  <string name="coachUnlocked_body">سلام،
+
+خوشحالیم که به‌عنوان مربی به LiXiangQi پیوسته‌اید.
+نمایهٔ مربیگری شما در %1$s آماده است.
+
+%2$s</string>
+  <string name="coachUnlocked_subject">دسترسی به نمایهٔ مربیگری در LiXiangQi فعال شد</string>
+  <string name="fishnetKey_body">سلام،
+
+این پیام حاوی کلید خصوصی fishnet شماست. لطفاً مانند گذرواژه از آن محافظت کنید. می‌توانید از همین کلید روی چند دستگاه، حتی به‌طور هم‌زمان، استفاده کنید اما نباید آن را با کسی به اشتراک بگذارید.
+
+از کمکتان بسیار سپاسگزاریم! به لطف شما دوستداران شیانگ‌چی در سراسر جهان از تحلیل سریع و قدرتمند بازی‌هایشان بهره‌مند می‌شوند.
+
+کلید شما:
+
+%1$s
+
+%2$s</string>
+  <string name="fishnetKey_subject">کلید خصوصی fishnet شما</string>
+  <string name="appealReply_body">سلام،
+
+تیم نظارت به اعتراض شما پاسخ داده است. برای مشاهدهٔ پاسخ روی این پیوند کلیک کنید: %1$s
+
+%2$s</string>
+  <string name="appealReply_subject">پاسخ به اعتراض شما در LiXiangQi</string>
+  <string name="accountDeletion_body">سلام،
+
+بنا به درخواست شما، حساب «%1$s» در LiXiangQi هفت روز دیگر حذف خواهد شد.
+
+%2$s</string>
+  <string name="accountDeletion_subject">حذف حساب LiXiangQi</string>
+  <string name="newPatron_message">از حمایت شما از LiXiangQi سپاسگزاریم!
+
+کمک مالی شما به LiXiangQi مستقیماً صرف ادامهٔ کار سایت و افزودن امکانات تازه می‌شود.
+تمام هزینه‌های LiXiangQi از کمک‌های مالی کاربرانی مثل شما تأمین می‌شود و ما واقعاً قدردان این کمک‌ها هستیم.
+به نشانهٔ سپاس، بال‌های زیبای حامی را به حساب شما افزودیم!</string>
+  <string name="stopPatron_message">پایان اشتراک حمایت از LiXiangQi
+
+از حمایت شما در ماه گذشته سپاسگزاریم.
+ما تیم کوچکی هستیم که کاملاً به سخاوت حامیانی مثل شما تکیه داریم و قدردان همهٔ کمک‌های مالی هستیم.
+اگر همچنان مایلید از راه‌های دیگری از ما حمایت کنید، راه‌های حمایت غیرمالی را در اینجا ببینید: %1$s
+برای کمک مالی دوباره به %2$s بروید.</string>
+  <string name="freePatron_message">از اینکه عضو فعال جامعهٔ ما هستید سپاسگزاریم!
+به پاس قدردانی، بال‌های حامی برای یک ماه به شما هدیه داده شده است.
+%s</string>
+  <string name="dailyCorrespondence_hello">سلام، از اینکه در LiXiangQi شیانگ‌چی مکاتبه‌ای بازی می‌کنید سپاسگزاریم!</string>
+  <string name="dailyCorrespondence_optOut">این ایمیل را به این دلیل دریافت می‌کنید که اعلان‌های ایمیلی بازی‌های مکاتبه‌ای را فعال کرده‌اید. می‌توانید آن‌ها را در تنظیمات خود غیرفعال کنید:</string>
+  <string name="dailyCorrespondence_subject">یادآوری روزانهٔ بازی‌های مکاتبه‌ای</string>
+  <string name="dailyCorrespondence_yourTurn">در بازی با %s نوبت شماست:</string>
+  <string name="dailyCorrespondence_remainingTime">در بازی شما %1$s زمان برای بازی با %2$s باقی مانده است:</string>
+  <string name="regards">با احترام،
+
+تیم LiXiangQi</string>
+  <string name="giftPatronSenderLifetime_message">شما بال‌های مادام‌العمر حامی را به @%s هدیه دادید. بسیار سپاسگزاریم!</string>
+  <string name="giftPatronSenderMonth_message">شما بال‌های حامی را برای یک ماه به @%s هدیه دادید. بسیار سپاسگزاریم!</string>
+  <string name="giftPatronRecipientLifetime_message">@%s بال‌های مادام‌العمر حامی را به شما هدیه داد!</string>
+  <string name="giftPatronRecipientMonth_message">@%s بال‌های حامی را برای یک ماه به شما هدیه داد!</string>
+  <string name="emailConfirm_action">فعال‌سازی حساب</string>
+  <string name="emailChange_action">تغییر نشانی ایمیل</string>
+  <string name="logIn_action">ورود</string>
+  <string name="reopen_subject">بازگشایی حساب شما در LiXiangQi با نام %s</string>
+  <string name="passwordReset_action">بازنشانی گذرواژه</string>
 </resources>

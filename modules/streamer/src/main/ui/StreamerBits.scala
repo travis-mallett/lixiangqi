@@ -127,7 +127,7 @@ final class StreamerBits(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
         cls := "text",
         href := routes.Cms.lonePage(lila.core.id.CmsPageKey("streamer-community"))
       )(
-        "Streamer community"
+        trans.web.streamerStreamerCommunity.txt()
       ),
       a(href := "/about")(trs.downloadKit())
     )

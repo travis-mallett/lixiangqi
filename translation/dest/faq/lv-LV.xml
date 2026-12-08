@@ -37,9 +37,6 @@
   <string name="durationFormula">(sākotnējais laiks) + 40 * (gājiena pieaugums)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Kādus variantus varu spēlēt Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess atbalsta standarta šahu un %1$s.</string>
-  <string name="eightVariants">8 šaha varianti</string>
   <string name="whatIsACPL">Kas ir vidējā centibandinieka kļūda (ACPL)?</string>
   <string name="acplExplanation">Centibandinieks ir šaha vienība, kas izsaka pārākumu. Centibandinieks ir vienāds ar bandinieka simtdaļu. Tātad 100 centibandinieki = 1 bandinieks. Šīm vērtībām nav oficiālas nozīmes spēlē, taču tās ir noderīgas spēlētājiem un nepieciešamas, lai izvērtētu pozīciju datoršahā.
 

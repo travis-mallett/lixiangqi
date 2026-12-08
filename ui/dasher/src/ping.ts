@@ -36,13 +36,13 @@ export class PingCtrl {
       this.signalBars(),
       h(
         'span.ping',
-        { attrs: { title: 'PING: ' + i18n.site.networkLagBetweenYouAndLichess } },
-        this.showMillis('PING', this.ping),
+        { attrs: { title: i18n.site.dasherPingTooltip(i18n.site.networkLagBetweenYouAndLichess) } },
+        this.showMillis(i18n.site.dasherPing, this.ping),
       ),
       h(
         'span.server',
-        { attrs: { title: 'SERVER: ' + i18n.site.timeToProcessAMoveOnLichessServer } },
-        this.showMillis('SERVER', this.server),
+        { attrs: { title: i18n.site.dasherServerTooltip(i18n.site.timeToProcessAMoveOnLichessServer) } },
+        this.showMillis(i18n.site.dasherServer, this.server),
       ),
     ]);
 

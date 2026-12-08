@@ -75,7 +75,7 @@ final class GatheringFormUi(helpers: Helpers):
   import helpers.*
   import play.api.data.Field
 
-  val titleBypass = frag("Titled players bypass this restriction.")
+  private def titleBypass(using Translate) = frag(trans.web.gatheringTitledPlayersBypassThisRestriction.txt())
 
   def nbRatedGame(field: Field)(using Translate) =
     form3.group(

@@ -26,7 +26,7 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                 div(cls := "picture-edit", attr("draggable") := "true")(
                   bits.thumbnail(s.streamer, s.user)(attr("draggable") := "true", cls := "drop-target"),
                   span(
-                    label("Drag image above or"),
+                    label(trans.web.streamerDragImageAboveOr.txt()),
                     form3.file.selectImage()
                   )
                 ),
@@ -56,7 +56,7 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                           (s.streamer.approval.tier > 0).option:
                             frag(
                               br,
-                              strong("You have been selected for frontpage featuring!"),
+                              strong(trans.web.streamerYouHaveBeenSelectedForFrontpageFeaturing.txt()),
                               p(
                                 "Note that we can only show a limited number of streams on the homepage, ",
                                 "so yours may not always appear."
@@ -71,7 +71,7 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                             .filter(_.trim.nonEmpty)
                             .so(r => frag(strong("Reason: "), r, br)),
                           a(href := streamerPageActivationRoute)(
-                            "See instructions before submitting again"
+                            trans.web.streamerSeeInstructionsBeforeSubmittingAgain.txt()
                           )
                         )
                       else trs.pleaseFillIn()
@@ -90,12 +90,12 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                         form3.split(
                           form3.checkboxGroup(
                             form("approval.granted"),
-                            frag("Publish on the streamers list"),
+                            frag(trans.web.streamerPublishOnTheStreamersList.txt()),
                             half = true
                           ),
                           form3.checkboxGroup(
                             form("approval.requested"),
-                            frag("Active approval request"),
+                            frag(trans.web.streamerActiveApprovalRequest.txt()),
                             half = true
                           )
                         ),
@@ -103,7 +103,7 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                         form3.split(
                           form3.checkboxGroup(
                             form("approval.chat"),
-                            frag("Embed stream chat too"),
+                            frag(trans.web.streamerEmbedStreamChatToo.txt()),
                             half = true
                           ),
                           if granted then
@@ -111,14 +111,14 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                               form("approval.tier"),
                               raw("Homepage tier"),
                               help = frag(
-                                "Higher tier has more chance to hit homepage. Set to zero to unfeature."
+                                trans.web.streamerHigherTierHasMoreChanceToHit.txt()
                               ).some,
                               half = true
                             )(form3.select(_, lila.streamer.Streamer.tierChoices))
                           else
                             form3.checkboxGroup(
                               form("approval.ignored"),
-                              frag("Ignore further approval requests"),
+                              frag(trans.web.streamerIgnoreFurtherApprovalRequests.txt()),
                               half = true
                             )
                         ),
@@ -188,7 +188,7 @@ final class StreamerEdit(helpers: Helpers, bits: StreamerBits):
                     button(
                       tpe := "submit",
                       cls := "submit button text approval-request-submit",
-                      title := "You must provide an image, a streamer name, and connect with Twitch or YouTube."
+                      title := trans.web.streamerYouMustProvideAnImageAStreamer.txt()
                     )(trs.submitForReview())
                   )
                 )

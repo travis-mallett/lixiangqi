@@ -18,7 +18,7 @@ object SetupForm:
 
   private val nativeVariant = "gameVariant" -> optional(
     text.verifying(
-      "Unsupported two-player game variant",
+      "validation:unsupportedTwoPlayerGameVariant",
       v => lila.xiangqi.GameVariant.fromKey(v).exists(_.playerCount == 2)
     )
   )
@@ -41,14 +41,14 @@ object SetupForm:
       adjudicationRules,
       nativeVariant
     )(AiConfig.from)(_.>>)
-      .verifying("Invalid rules for this variant", _.resolvedRuleset.isRight)
+      .verifying("validation:invalidRulesForThisVariant", _.resolvedRuleset.isRight)
       .verifying("invalidFen", _.validFen)
       .verifying(
-        "Unsupported variant level",
+        "validation:unsupportedVariantLevel",
         c => c.gameVariant == lila.xiangqi.GameVariant.Xiangqi || (1 to 10).contains(c.level)
       )
-      .verifying("Time per move requires a real-time clock", _.validMoveTimeLimit)
-      .verifying("Can't play that time control from a position", _.timeControlFromPosition)
+      .verifying("validation:timePerMoveRequiresARealTimeClock", _.validMoveTimeLimit)
+      .verifying("validation:canTPlayThatTimeControlFromAPosition", _.timeControlFromPosition)
 
   def friendFilled(fen: Option[Fen.Full])(using Option[Me]): Form[FriendConfig] =
     friend.fill(fen.foldLeft(FriendConfig.default): (config, f) =>
@@ -57,12 +57,12 @@ object SetupForm:
   lazy val mobileAi = Form:
     ai.mapping
       .verifying(
-        "Unsupported difficulty",
+        "validation:unsupportedDifficulty",
         c =>
           if c.gameVariant != lila.xiangqi.GameVariant.Xiangqi then (1 to 10).contains(c.level)
           else lila.core.game.AiLevel.customLevels.contains(c.level)
       )
-      .verifying("Invalid clock", _.validClock)
+      .verifying("validation:invalidClock", _.validClock)
 
   def friend(using me: Option[Me]) = Form:
     mapping(
@@ -79,14 +79,14 @@ object SetupForm:
       "rated" -> boolean.into[Rated]
     )(FriendConfig.from)(_.>>)
       .verifying(
-        "Rated challenges require a member and the variant pool settings",
+        "validation:ratedChallengesRequireAMemberAndTheVariantPoolSettings",
         c => c.rated.no || (me.exists(m => m.rankable && !m.isBot) && c.validRated)
       )
-      .verifying("Invalid clock", _.validClock)
-      .verifying("Time per move requires a real-time clock", _.validMoveTimeLimit)
-      .verifying("Invalid speed", _.validSpeed(me.exists(_.isBot)))
-      .verifying("Can't create rated unlimited game", !_.isRatedUnlimited)
-      .verifying("Invalid rules for this variant", _.resolvedRuleset.isRight)
+      .verifying("validation:invalidClock", _.validClock)
+      .verifying("validation:timePerMoveRequiresARealTimeClock", _.validMoveTimeLimit)
+      .verifying("validation:invalidSpeed", _.validSpeed(me.exists(_.isBot)))
+      .verifying("validation:canTCreateRatedUnlimitedGame", !_.isRatedUnlimited)
+      .verifying("validation:invalidRulesForThisVariant", _.resolvedRuleset.isRight)
       .verifying("invalidFen", _.validFen)
 
   def hookFilled(timeModeString: Option[String])(using me: Option[Me]): Form[HookConfig] =
@@ -107,13 +107,13 @@ object SetupForm:
       pair._1.>>.map(_ :* pair._2)
     )
       .verifying(
-        "Lobby games use the variant’s default rules",
+        "validation:lobbyGamesUseTheVariantSDefaultRules",
         (c, rules) => rules.forall(_ == c.gameVariant.defaultRuleset.key)
       )
       .transform[HookConfig](_._1, _ -> None)
-      .verifying("Invalid clock", _.validClock)
-      .verifying("Time per move requires a real-time clock", _.validMoveTimeLimit)
-      .verifying("Can't create rated unlimited game", !_.isRatedUnlimited)
+      .verifying("validation:invalidClock", _.validClock)
+      .verifying("validation:timePerMoveRequiresARealTimeClock", _.validMoveTimeLimit)
+      .verifying("validation:canTCreateRatedUnlimitedGame", !_.isRatedUnlimited)
 
   private lazy val boardApiHookBase: Mapping[HookConfig] =
     mapping(
@@ -136,12 +136,12 @@ object SetupForm:
         color = lila.lobby.TriColor.orDefault(c)
       )
     )(_ => none)
-      .verifying("Invalid clock", _.validClock)
-      .verifying("Time per move requires a real-time clock", _.validMoveTimeLimit)
+      .verifying("validation:invalidClock", _.validClock)
+      .verifying("validation:timePerMoveRequiresARealTimeClock", _.validMoveTimeLimit)
 
   def boardApiHook(allowFastGames: Boolean) = Form:
     boardApiHookBase.verifying(
-      "Invalid time control",
+      "validation:invalidTimeControl",
       hook =>
         allowFastGames || hook.makeClock.exists(
           lila.core.game.isBoardCompatible
@@ -157,7 +157,7 @@ object SetupForm:
         "limit" -> number.into[Clock.LimitSeconds].verifying(ApiConfig.clockLimitSeconds.contains),
         "increment" -> increment
       )(Clock.Config.apply)(unapply)
-        .verifying("Invalid clock", _.estimateTotalTime.nonZero)
+        .verifying("validation:invalidClock", _.estimateTotalTime.nonZero)
 
     lazy val clock = "clock" -> optional(clockMapping)
 
@@ -170,7 +170,7 @@ object SetupForm:
 
     lazy val message = "message" -> optional(
       nonEmptyText(maxLength = 8_000).verifying(
-        "The message must contain {game}, which will be replaced with the game URL.",
+        "validation:challengeMessageRequiresGameUrl",
         _.contains("{game}")
       )
     )
@@ -183,7 +183,7 @@ object SetupForm:
         .transform[Set[GameRule]](rs => rs.flatMap(GameRule.byKey.get).toSet, _.map(_.toString).toList)
 
     def user(using from: Me) =
-      Form(challengeMapping.verifying("Invalid speed", _.validSpeed(from.isBot)))
+      Form(challengeMapping.verifying("validation:invalidSpeed", _.validSpeed(from.isBot)))
 
     def admin = Form(challengeMapping)
 
@@ -203,9 +203,9 @@ object SetupForm:
         adjudicationRules,
         nativeVariant
       )(ApiConfig.from)(_ => none)
-        .verifying("Invalid rules for this variant", _.resolvedRuleset.isRight)
+        .verifying("validation:invalidRulesForThisVariant", _.resolvedRuleset.isRight)
         .verifying("invalidFen", _.validFen)
-        .verifying("Time per move requires a clock", _.validMoveTimeLimit)
+        .verifying("validation:timePerMoveRequiresAClock", _.validMoveTimeLimit)
         .verifying("can't be rated", _.validRated)
 
     lazy val ai = Form:
@@ -221,16 +221,16 @@ object SetupForm:
         nativeVariant
       )(ApiAiConfig.from)(_ => none)
         .verifying(
-          "Unsupported variant level",
+          "validation:unsupportedVariantLevel",
           c => c.gameVariant == lila.xiangqi.GameVariant.Xiangqi || (1 to 10).contains(c.level)
         )
-        .verifying("Invalid rules for this variant", _.resolvedRuleset.isRight)
+        .verifying("validation:invalidRulesForThisVariant", _.resolvedRuleset.isRight)
         .verifying("invalidFen", _.validFen)
-        .verifying("Time per move requires a clock", _.validMoveTimeLimit)
+        .verifying("validation:timePerMoveRequiresAClock", _.validMoveTimeLimit)
 
     def open(isAdmin: Boolean) = Form:
       openMapping.verifying(
-        "The `noAbort` rule is now restricted to challenge administrators",
+        "validation:theNoabortRuleIsNowRestrictedToChallengeAdministrators",
         d => !d.rules.contains(lila.core.game.GameRule.noAbort) || isAdmin
       )
 
@@ -245,18 +245,18 @@ object SetupForm:
       "users" -> optional:
         LilaForm.strings
           .separator(",")
-          .verifying("Must be 2 usernames, white and black", _.sizeIs == 2)
+          .verifying("validation:mustBe2UsernamesWhiteAndBlack", _.sizeIs == 2)
           .transform[List[UserStr]](UserStr.from(_), UserStr.raw(_))
       ,
       rules,
       "expiresAt" -> optional:
         inTheFuture(ISOInstantOrTimestamp.mapping)
-          .verifying("Open challenges must expire within 2 weeks", _.isBefore(nowInstant.plusWeeks(2)))
+          .verifying("validation:openChallengesMustExpireWithin2Weeks", _.isBefore(nowInstant.plusWeeks(2)))
       ,
       adjudicationRules,
       nativeVariant
     )(OpenConfig.from)(_ => none)
-      .verifying("Invalid rules for this variant", _.resolvedRuleset.isRight)
+      .verifying("validation:invalidRulesForThisVariant", _.resolvedRuleset.isRight)
       .verifying("invalidFen", _.validFen)
-      .verifying("Time per move requires a clock", _.validMoveTimeLimit)
-      .verifying("Only the 15-minute Xiangqi pool is ranked", _.rated.no)
+      .verifying("validation:timePerMoveRequiresAClock", _.validMoveTimeLimit)
+      .verifying("validation:onlyThe15MinuteXiangqiPoolIsRanked", _.rated.no)

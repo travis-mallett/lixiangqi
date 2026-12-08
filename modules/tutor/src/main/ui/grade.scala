@@ -2,7 +2,7 @@ package lila.tutor
 package ui
 import scalatags.Text
 
-import lila.core.i18n.Translate
+import lila.core.i18n.{ I18nKey as trans, Translate }
 import lila.insight.InsightPosition
 import lila.ui.ScalatagsTemplate.{ *, given }
 
@@ -50,7 +50,7 @@ object grade:
             (!metric.mine.reliableEnough).option(
               frag(
                 " (",
-                em(cls := "text", dataIcon := lila.ui.Icon.CautionTriangle)("small sample!"),
+                em(cls := "text", dataIcon := lila.ui.Icon.CautionTriangle)(trans.web.tutorSmallSample.txt()),
                 ")"
               )
             )

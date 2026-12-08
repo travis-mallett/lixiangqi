@@ -15,7 +15,7 @@ export const TITLE_ICON_SVG =
 
 export function renderAnnotationContextMenu(ctrl: AnalyseCtrl, path: TreePath, node: TreeNode): VNode[] {
   const persistence = ctrl.persistence;
-  if (!persistence.canWrite() || !ctrl.study) return [];
+  if (!persistence.canWrite() || (!ctrl.study && !ctrl.opts.inGame)) return [];
 
   if (ctrl.study?.relay || ctrl.isEmbed) {
     if (!ctrl.study) return [];

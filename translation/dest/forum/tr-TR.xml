@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="sections">Bölümler</string>
+  <string name="introduction">Konulara göz atmak veya tartışma başlatmak için bir bölüm seçin.</string>
+  <string name="newTopic">Yeni konu</string>
+  <string name="chooseSection">Konunuz için bir bölüm seçin</string>
+  <string name="viewTopics">Konuları gör</string>
+  <string name="latestDiscussion">Son tartışma</string>
+  <string name="noDiscussions">Henüz tartışma yok</string>
+  <string name="firstTopic">Bu bölümde ilk konuyu siz açın.</string>
+  <string name="teamBoards">Takımlarınızın bölümleri</string>
+  <string name="moderatorBoards">Moderatör panoları</string>
+  <string name="privateDiscussions">Özel tartışmalar</string>
+  <string name="moderatorBoardsDescription">Blog tartışmaları ve tanılama raporları topluluk bölümlerinden ayrı tutulur.</string>
+  <string name="topic">Konu</string>
+  <string name="blogDiscussions">Topluluk blogu tartışmaları</string>
+  <string name="blogDiscussionsDescription">Topluluk blogundaki yazıları tartışın.</string>
+  <string name="diagnostics">Tanılama</string>
+  <string name="diagnosticsDescription">Tanılama raporlarınız</string>
+  <string name="xiangqiDiscussion">Xiangqi tartışmaları</string>
+  <string name="xiangqiDiscussionDescription">Xiangqi stratejilerini, haberlerini ve etkinliklerini tartışın.</string>
+  <string name="gameAnalysis">Oyun analizi</string>
+  <string name="gameAnalysisDescription">Oyunları paylaşın ve konumları toplulukla birlikte analiz edin.</string>
+  <string name="feedback">LiXiangQi geri bildirimleri</string>
+  <string name="feedbackDescription">Sorunları bildirin ve LiXiangQi’yi geliştirmek için önerilerde bulunun.</string>
+  <string name="offTopic">Konu dışı</string>
+  <string name="offTopicDescription">Xiangqi dışındaki topluluk tartışmaları.</string>
+  <string name="diagnosticPrivacy">Bu forumu yalnızca siz ve LiXiangQi moderatörleri görebilirsiniz.</string>
+</resources>

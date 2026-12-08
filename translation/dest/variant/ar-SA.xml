@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="standard">الأساسي</string>
-  <string name="standardTitle">قواعد الشطرنج القياسية (FIDE)</string>
-  <string name="chess960">شطرنج960</string>
+  <string name="standardTitle">الشطرنج الصيني</string>
+  <string name="chess960">الشيانغ تشي العشوائية</string>
   <string name="chess960Title">يتم توزيع قطع الصف الخلفي عشوائيًا في وضعية البداية.</string>
   <string name="kingOfTheHill">ملك التل</string>
   <string name="kingOfTheHillTitle">أحضر الملك إلى المركز للفوز باللعبة.</string>
   <string name="threeCheck">كش ملك ثلاث مرات</string>
   <string name="threeCheckTitle">تفوز بالمباراة إذا نجحت في إعطاء كش لملك خصمك 3 مرات.</string>
-  <string name="antichess">الشطرنج العكسية</string>
+  <string name="antichess">الشيانغ تشي العكسية</string>
   <string name="antichessTitle">افقد جميع القطع الخاصة بك (أو الحصول على تعادل) للفوز باللعبة.</string>
   <string name="atomic">ذري</string>
   <string name="atomicTitle">فجّر ملك خصمك لتنتصر.</string>
@@ -19,5 +19,5 @@
   <string name="crazyhouse">البيت المجنون</string>
   <string name="crazyhouseTitle">يمكنك إلقاء القطع المصطادة مرة أخرى على اللوحة بدلا من تحريك قطعة.</string>
   <string name="fromPosition">من وضع</string>
-  <string name="fromPositionTitle">الشطرنج الطبيعي من موضع مخصص</string>
+  <string name="fromPositionTitle">الشيانغ تشي القياسية من وضع مخصّص</string>
 </resources>

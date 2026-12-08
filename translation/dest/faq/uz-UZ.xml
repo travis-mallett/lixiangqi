@@ -38,9 +38,6 @@ Masalan, 5+3 vaqt nazoratidagi oʻyinning taxminiy davomiyligi: 5 × 60 + 40 × 
   <string name="durationFormula">(soatdagi boshlangʻich vaqt, sekundlarda) + 40 × (qoʻshimcha vaqt)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$s s = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s s = %2$s</string>
-  <string name="whatVariantsCanIplay">Lichessʼda shaxmatning qanday variantlarini oʻynay olaman?</string>
-  <string name="lichessSupportChessAnd">Lichess standart shaxmatni va yana %1$s qoʻllab‑quvvatlaydi.</string>
-  <string name="eightVariants">8 ta shaxmat variantini</string>
   <string name="whatIsACPL">Oʻrtacha santipiyoda yoʻqotish (ACPL) nima?</string>
   <string name="acplExplanation">Santipiyoda — shaxmatda ustunlikni oʻlchash uchun ishlatiladigan birlikdir. Bir santipiyoda piyodaning 1/100 qismiga teng. Demak, 100 santipiyoda = 1 piyoda. Bu qiymatlar oʻyinda rasmiy rol oʻynamaydi, ammo vaziyatni baholashda shaxmatchilar uchun foydali va kompyuter shaxmati uchun zarurdir.
 

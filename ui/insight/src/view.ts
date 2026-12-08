@@ -49,9 +49,9 @@ const renderMain = (ctrl: Ctrl, _cacheKey: string | boolean) => {
   } else if (ctrl.vm.broken) {
     return hl('div.broken', [
       icon(licon.DiscBig)(),
-      'Insights are unavailable.',
+      i18n.insight.insightsUnavailable,
       hl('br'),
-      'Please try again later.',
+      i18n.insight.tryAgainLater,
     ]);
   }
   const sizer = widthStyle(mainW());
@@ -72,10 +72,10 @@ const viewTabData = (ctrl: Ctrl, view: ViewTab) => ({
 function header(ctrl: Ctrl) {
   return hl('header', widthStyle(mainW()), [
     isAtLeastXSmall(mainW())
-      ? hl('h2.text', { attrs: dataIcon(licon.Target) }, 'Xiangqi Insights')
+      ? hl('h2.text', { attrs: dataIcon(licon.Target) }, i18n.insight.xiangqiInsights)
       : isAtLeastXXSmall(mainW())
-        ? hl('h2.text', { attrs: dataIcon(licon.Target) }, 'Insights')
-        : mainW() >= 460 && hl('h2.text', 'Insights'),
+        ? hl('h2.text', { attrs: dataIcon(licon.Target) }, i18n.insight.insightsHeading)
+        : mainW() >= 460 && hl('h2.text', i18n.insight.insightsHeading),
     axis(ctrl, mainW() < 460 ? { attrs: { style: 'justify-content: space-evenly;' } } : null),
   ]);
 }
@@ -87,8 +87,8 @@ function landscapeView(ctrl: Ctrl) {
         info(ctrl),
         tutor(),
         hl('div.panel-tabs', [
-          hl('a.tab.preset', panelTabData(ctrl, 'preset'), 'Presets'),
-          hl('a.tab.filter', panelTabData(ctrl, 'filter'), 'Filters'),
+          hl('a.tab.preset', panelTabData(ctrl, 'preset'), i18n.insight.insightPresets),
+          hl('a.tab.filter', panelTabData(ctrl, 'filter'), i18n.insight.insightFilters),
           !!Object.keys(ctrl.vm.filters).length && clearBtn(ctrl),
         ]),
         ctrl.vm.panel === 'filter' && filters(ctrl),
@@ -107,9 +107,9 @@ function landscapeView(ctrl: Ctrl) {
 function portraitView(ctrl: Ctrl) {
   return hl('main#insight', containerStyle(), [
     hl('div.view-tabs', [
-      hl('div.tab', viewTabData(ctrl, 'presets'), 'Presets'),
-      hl('div.tab', viewTabData(ctrl, 'filters'), 'Filters'),
-      hl('div.tab', viewTabData(ctrl, 'insights'), 'Insights'),
+      hl('div.tab', viewTabData(ctrl, 'presets'), i18n.insight.insightPresets),
+      hl('div.tab', viewTabData(ctrl, 'filters'), i18n.insight.insightFilters),
+      hl('div.tab', viewTabData(ctrl, 'insights'), i18n.insight.insightsHeading),
     ]),
     hl(
       'div',
@@ -130,7 +130,7 @@ function clearBtn(ctrl: Ctrl) {
     hl(
       'a.clear',
       {
-        attrs: { title: 'Clear all filters', 'data-icon': licon.X },
+        attrs: { title: i18n.insight.clearAllFilters, 'data-icon': licon.X },
         hook: bind('click', ctrl.clearFilters.bind(ctrl)),
       },
       isLandscapeLayout() ? 'CLEAR' : 'CLEAR FILTERS',

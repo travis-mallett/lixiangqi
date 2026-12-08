@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="learnChess">یادگیری شطرنج</string>
+  <string name="learnChess">یادگیری شیانگ‌چی</string>
   <string name="byPlaying">با بازی کردن!</string>
   <string name="menu">نام‌چین</string>
   <string name="progressX">پیشرفت: %s</string>
   <string name="resetMyProgress">پیشروی را از نو می‌آغازم</string>
   <string name="youWillLoseAllYourProgress">پیشروی‌تان صفر خواهد شد!</string>
   <string name="play">بازی کن!</string>
-  <string name="chessPieces">مُهره‌های شطرنج</string>
+  <string name="chessPieces">مُهره‌های شیانگ‌چی</string>
   <string name="theRook">رُخ</string>
   <string name="itMovesInStraightLines">در خط‌های راست حرکت می‌کند</string>
   <string name="rookIntro">رُخ مهره نیرومندیست. آماده‌اید که به آن دستور دهید؟</string>
@@ -71,7 +71,7 @@
   <string name="takeTheBlackPieces">مهره‌های سیاه را بزنید!</string>
   <string name="takeTheBlackPiecesAndDontLoseYours">مهره‌های سیاه را بزنید!
 و مهره‌های خودتان را از دست ندهید.</string>
-  <string name="captureComplete">تبریک! شما می‌دانید چگونه با مهره‌های شطرنج بجنگید!</string>
+  <string name="captureComplete">تبریک! شما می‌دانید چگونه با مهره‌های شیانگ‌چی بجنگید!</string>
   <string name="protection">محافظت</string>
   <string name="keepYourPiecesSafe">مهره های خود را امن نگه دارید</string>
   <string name="protectionIntro">مهره هایی که حریفتان حمله میکند را شناسایی کنید، و از آن ها دفاع کنید!</string>
@@ -85,7 +85,7 @@
   <string name="combat">مبارزه</string>
   <string name="captureAndDefendPieces">زدن و دفاع کردن مهره‌ها</string>
   <string name="combatIntro">یک جنگجوی خوب هر دو را بلد است، دفاع و حمله!</string>
-  <string name="combatComplete">شادباش! شما بلدید چطور با مهره‌های شطرنج بجنگید!</string>
+  <string name="combatComplete">شادباش! شما بلدید چطور با مهره‌های شیانگ‌چی بجنگید!</string>
   <string name="checkInOne">کیش در یک حرکت</string>
   <string name="attackTheOpponentsKing">به شاه حریف حمله کن</string>
   <string name="checkInOneIntro">برای کیش دادن به حریف، به شاهش حمله کن. اون باید دفاع کنه!</string>
@@ -109,13 +109,13 @@
   <string name="mateInOneIntro">شما زمانی برنده می شوید که حریفتان در برابر کیش نمی تواند از خودش دفاع کند.</string>
   <string name="attackYourOpponentsKing">به شاه حریف حمله کنید
 طوری که نتواند دفاع کند!</string>
-  <string name="mateInOneComplete">شادباش! اینگونه بازی شطرنج را می‌برید!</string>
+  <string name="mateInOneComplete">شادباش! اینگونه بازی شیانگ‌چی را می‌برید!</string>
   <string name="intermediate">متوسط</string>
   <string name="boardSetup">بَرپایِشِ تخته</string>
   <string name="howTheGameStarts">بازی چگونه می‌آغازد</string>
   <string name="boardSetupIntro">دو لشکر باهم رودررو می‌شوند و آماده نَبَردند.</string>
   <string name="thisIsTheInitialPosition">این وضعیت آغازینِ هر
-بازی شطرنج است!
+بازی شیانگ‌چی است!
 برای ادامه حرکتی کنید.</string>
   <string name="firstPlaceTheRooks">نخست، رُخ‌ها را می‌گذاریم!
 آنها به گوشه‌ها می‌روند.</string>
@@ -129,10 +129,10 @@
 درست در کنار وزیر.</string>
   <string name="pawnsFormTheFrontLine">پیاده‌ها خط جلو را می‌سازند.
 برای ادامه حرکتی کنید.</string>
-  <string name="boardSetupComplete">شادبادش! شما می‌دانید چطور میزِ شطرنج را بچینید.</string>
-  <string name="castling">قلعه‌روی</string>
+  <string name="boardSetupComplete">شادبادش! شما می‌دانید چطور میزِ شیانگ‌چی را بچینید.</string>
+  <string name="castling">امنیت فرمانده</string>
   <string name="theSpecialKingMove">حرکت ویژه شاه</string>
-  <string name="castlingIntro">شاه‌تان را جای امنی ببرید و رخ‌تان را برای حمله به پا دارید!</string>
+  <string name="castlingIntro">در حالی که مهره‌هایتان را برای حمله آماده می‌کنید، فرمانده را در امان نگه دارید!</string>
   <string name="castleKingSide">برای قلعه‌ی کوچک
 شاه‌تان را دو خانه حرکت دهید!</string>
   <string name="castleQueenSide">برای قلعه‌ی بزرگ
@@ -153,19 +153,19 @@
 راهی بیابید!</string>
   <string name="findAWayToCastleQueenSide">برای قلعه‌ی بزرگ
 راهی بیابید!</string>
-  <string name="castlingComplete">شادباش! تقریبا همیشه، بهتر است در بازی قلعه روید.</string>
+  <string name="castlingComplete">آفرین! اکنون می‌دانید چگونه از فرمانده محافظت کنید.</string>
   <string name="theSpecialPawnMove">حرکت ویژه پیاده</string>
   <string name="enPassantIntro">هنگامی که پیاده حریف دو خانه حرکت می‌کند، می‌توانید آن را بزنید، مانند آن است که یک خانه رفته است.</string>
-  <string name="blackJustMovedThePawnByTwoSquares">سیاه پیاده را
-دو خانه حرکت می‌دهد!
-آن را هنگام عبور بزنید.</string>
+  <string name="blackJustMovedThePawnByTwoSquares">سیاه همین حالا پیاده را
+دو خانه حرکت داد!
+از رودخانه بگذرید و پیشروی کنید.</string>
   <string name="enPassantOnlyWorksImmediately">گرفتن هنگام عبور، فقط بلافاصله
 پس از حرکت پیاده حریف
 کار می‌کند.</string>
   <string name="enPassantOnlyWorksOnFifthRank">گرفتن هنگام عبور، فقط زمانی که 
 پیاده‌تان در عرض پنجم باشد، کار می‌کند.</string>
-  <string name="takeAllThePawnsEnPassant">همه پیاده‌ها را هنگام عبور بزنید!</string>
-  <string name="enPassantComplete">شادباش! اکنون می‌توانید هنگام عبور بزنید.</string>
+  <string name="takeAllThePawnsEnPassant">همهٔ تاکتیک‌های سرباز را به کار ببرید!</string>
+  <string name="enPassantComplete">آفرین! این تاکتیک سرباز را یاد گرفتید.</string>
   <string name="stalemate">پات</string>
   <string name="theGameIsADraw">بازی مساوی است</string>
   <string name="stalemateIntro">وقتی که بازیکن کیش نیست و هیچ حرکت قانونی ندارد بازی پات شده است. این بازی مساوی است.</string>
@@ -206,15 +206,13 @@
 را تهدید کنید!</string>
   <string name="checkInTwoComplete">شادباش! شما به حریف‌تان کیش دادید و آنها را مجبور به دفاع از شاه‌شان کردید!</string>
   <string name="whatNext">گام بعدی چیست؟</string>
-  <string name="youKnowHowToPlayChess">اکنون شما می دانید چطور شطرنج بازی کنید, تبریک می گوییم! ایا می خواهید تبدیل به یک بازیکن قوی شوید؟</string>
+  <string name="youKnowHowToPlayChess">اکنون شما می دانید چطور شیانگ‌چی بازی کنید, تبریک می گوییم! ایا می خواهید تبدیل به یک بازیکن قوی شوید؟</string>
   <string name="register">نام نویسی</string>
-  <string name="getAFreeLichessAccount">گرفتن یک حساب Lichess رایگان</string>
-  <string name="practice">تمرین</string>
-  <string name="learnCommonChessPositions">یادگیریِ وضعیت‌های رایج شطرنج</string>
+  <string name="getAFreeLichessAccount">گرفتن یک حساب LiXiangQi رایگان</string>
   <string name="puzzles">معماها</string>
   <string name="exerciseYourTacticalSkills">مهارت‌های راهکنشی‌تان را تمرین کنید</string>
   <string name="videos">ویدیو ها</string>
-  <string name="watchInstructiveChessVideos">تماشای فیلم آموزندهٔ شطرنج</string>
+  <string name="watchInstructiveChessVideos">تماشای فیلم آموزندهٔ شیانگ‌چی</string>
   <string name="playPeople">با مردم بازی کنید</string>
   <string name="opponentsFromAroundTheWorld">حریف هایی از سراسر دنیا</string>
   <string name="playMachine">بازی در برابر رایانه</string>

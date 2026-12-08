@@ -59,16 +59,17 @@ object TutorConfig:
     def dates = Form:
       mapping(
         "from" -> ISODate.mapping.verifying(
-          s"From date must be after ${format(minFrom)}",
-          _.isAfter(minFrom.minusDays(1))
+          lila.common.Form.localizedError[LocalDate]("validation:fromDateTooEarly", format(minFrom))(
+            _.isAfter(minFrom.minusDays(1))
+          )
         ),
         "to" -> ISODate.mapping.verifying(
-          "Date cannot be in the future",
+          "validation:dateCannotBeInTheFuture",
           _.isBefore(LocalDate.now.plusDays(1))
         )
       )(LocalDates.apply)(lila.common.extensions.unapply)
         .verifying(
-          "From date must be before to date",
+          "validation:fromDateMustBeBeforeToDate",
           config => config.from.isBefore(config.to)
         )
 

@@ -29,24 +29,31 @@ export const sharedWasmMemory = (lo: number, hi = 32767): WebAssembly.Memory => 
 };
 
 export function showEngineError(engine: string, error: string): void {
+  const heading = i18n.site.analysisEngineError
+    .asArray(
+      { html: escapeHtml(engine) },
+      { html: `<bad>${escapeHtml(i18n.site.analysisEngineErrorBadge)}</bad>` },
+    )
+    .map(part => (typeof part === 'string' ? escapeHtml(part) : part.html))
+    .join('');
   domDialog({
     class: 'engine-error',
     modal: true,
     easyClose: 'clickOutside',
     htmlText:
-      `<h2>${escapeHtml(engine)} <bad>error</bad></h2>` +
+      `<h2>${heading}</h2>` +
       (error.includes('Status 503')
         ? $html`
-          <p>Your external engine does not appear to be connected.</p>
-          <p>Please check the network and restart your provider if possible.</p>`
+          <p>${escapeHtml(i18n.site.externalEngineDisconnected)}</p>
+          <p>${escapeHtml(i18n.site.externalEngineReconnectHint)}</p>`
         : $html`
           <pre>${escapeHtml(error)}</pre>
-          <h2>Things to try</h2>
+          <h2>${escapeHtml(i18n.site.engineTroubleshootingHints)}</h2>
           <ul>
-            <li>Decrease memory slider in engine settings</li>
-            <li>Clear site data for lixiangqi.com</li>
-            <li>Select another engine</li>
-            <li>Update your browser</li>
+            <li>${escapeHtml(i18n.site.engineTroubleshootingDecreaseMemory)}</li>
+            <li>${escapeHtml(i18n.site.engineTroubleshootingClearSiteData)}</li>
+            <li>${escapeHtml(i18n.site.engineTroubleshootingSelectEngine)}</li>
+            <li>${escapeHtml(i18n.site.engineTroubleshootingUpdateBrowser)}</li>
           </ul>`),
   }).then(dlg => {
     const select = () =>

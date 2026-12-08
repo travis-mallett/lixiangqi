@@ -49,4 +49,5 @@
   <string name="forExample">برای نمونه: %s</string>
   <string name="ticksTheScopes">گستره‌های %1$s و %2$s را علامت زده و توضیحات نِموداَفزار را مقداردهی می‌کند.</string>
   <string name="givingPrefilledUrls">دادن این وب‌نشانی‌های پیش‌پُریده به کاربرهای‌تان، به آن‌ها در دریافت محدوده‌های نمودافزاری درست، کمک خواهد کرد.</string>
+  <string name="puzzlePublish">انتشار محتوای معماها</string>
 </resources>

@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Reklámmentes, követés sincs</string>
   <string name="correspondenceWithConditionalPremoves">Levelező sakk feltételes előlépésekkel</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Hagyományos sakk és %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Mély %s szerverelemzés</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s játszma naponta</item>

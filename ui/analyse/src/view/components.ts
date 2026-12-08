@@ -195,7 +195,7 @@ export function renderInputs(ctrl: AnalyseCtrl): VNode | undefined {
                 positionFromFen(el.value.trim(), boardDefinitionForFen(el.value));
                 el.setCustomValidity('');
               } catch {
-                el.setCustomValidity('Invalid FEN');
+                el.setCustomValidity(i18n.site.invalidFen);
               }
             });
           }),
@@ -326,10 +326,10 @@ export function renderMoveNodes(
 
 function evalInfo(ev: ClientEval | ServerEval): string {
   if ('knodes' in ev && ev.knodes !== undefined)
-    return `Server eval · About ${(ev.knodes * 1000).toLocaleString()} nodes searched`;
-  if (!('nodes' in ev) || ev.nodes === undefined) return 'Unknown strength';
-  const prelude = 'cloud' in ev && ev.cloud ? 'Cloud eval' : 'Local eval';
-  return `${prelude} · ${ev.nodes.toLocaleString()} nodes searched`;
+    return i18n.site.analysisServerEvalNodes((ev.knodes * 1000).toLocaleString());
+  if (!('nodes' in ev) || ev.nodes === undefined) return i18n.site.analysisUnknownEngineStrength;
+  const prelude = 'cloud' in ev && ev.cloud ? i18n.site.analysisCloudEval : i18n.site.analysisLocalEval;
+  return i18n.site.analysisEvalNodes(prelude, ev.nodes.toLocaleString());
 }
 
 export const addChapterId = (study: StudyCtrl | undefined, cssClass: string) =>

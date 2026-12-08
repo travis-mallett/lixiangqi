@@ -271,7 +271,6 @@
   </plurals>
   <string name="viewTournament">Vider torneo</string>
   <string name="backToTournament">Retro al torneo</string>
-  <string name="thematic">Thematic</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partitas classificatori</item>
     <item quantity="other">≥ %s partitas classificatori</item>

@@ -398,7 +398,6 @@
   <string name="viewTournament">Ver o torneio</string>
   <string name="backToTournament">Voltar ao torneio</string>
   <string name="noDrawBeforeSwissLimit">Num torneio suíço não pode empatar antes de 30 jogadas.</string>
-  <string name="thematic">Temático</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s partida a valer pontos</item>
     <item quantity="other">≥ %s partidas a valer pontos</item>

@@ -131,10 +131,10 @@ def privateStudy(study: lila.study.Study)(using Context) =
     back = routes.Study.allDefault().url.some
   ):
     frag(
-      "Sorry! This study is private, you cannot access it.",
+      trans.web.studySorryThisStudyIsPrivateYouCannot.txt(),
       isGranted(_.StudyAdmin).option(
         postForm(action := routes.Study.admin(study.id))(
-          submitButton("View as admin")(cls := "button button-red")
+          submitButton(trans.web.studyViewAsAdmin.txt())(cls := "button button-red")
         )
       )
     )

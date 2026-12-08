@@ -12,7 +12,7 @@
   <string name="origin">Порекло</string>
   <string name="specialMoves">Специјални потези</string>
   <string name="didYouLikeThisPuzzle">Да ли ти се свидео овај проблем?</string>
-  <string name="findTheBestMoveForWhite">Нађи најбољи потез за белог.</string>
+  <string name="findTheBestMoveForWhite">Нађи најбољи потез за црвеног.</string>
   <string name="findTheBestMoveForBlack">Нађи најбољи потез за црног.</string>
   <string name="toGetPersonalizedPuzzles">Да би добио/ла персонализоване проблеме:</string>
   <string name="puzzleId">Проблем %s</string>
@@ -47,4 +47,88 @@
   <string name="strengths">Снага</string>
   <string name="solved">решено</string>
   <string name="failed">неуспело</string>
+  <string name="evaluatingMove">Процена потеза</string>
+  <string name="restart">Почни изнова</string>
+  <string name="analyze">Анализирај</string>
+  <string name="hint">Наговештај</string>
+  <string name="mateExceedsAllowance">Позиција је и даље добијена, али је потребно превише потеза</string>
+  <string name="mateAllowanceDetail">Позиција је и даље добијена, али је потребно превише потеза: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Ова варијанта води у реми</string>
+  <string name="lineLost">Ова варијанта губи</string>
+  <string name="restartPuzzle">Почни задатак изнова</string>
+  <string name="tryAnotherMove">Пробај други потез</string>
+  <string name="advantageLost">Изгубљено је превише предности</string>
+  <string name="tryAgain">Покушај поново</string>
+  <string name="thisIsTheBestMove">Ово је најбољи потез</string>
+  <string name="continuationAllowed">Има ефикаснијих потеза, али можеш да наставиш.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Задатак је решен у %s потезу.</item>
+    <item quantity="few">Задатак је решен у %s потеза.</item>
+    <item quantity="other">Задатак је решен у %s потеза.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Референтно решење: %s потез.</item>
+    <item quantity="few">Референтно решење: %s потеза.</item>
+    <item quantity="other">Референтно решење: %s потеза.</item>
+  </plurals>
+  <string name="forcedMateLost">Пропуштен је форсирани мат</string>
+  <string name="moveAllowanceExceeded">Достигнут је дозвољени број потеза</string>
+  <string name="alternativeEvaluationUnavailable">Потез није могао да се провери. Покушај поново или изабери други потез. Резултат није забележен.</string>
+  <string name="solutionBranchesUnavailable">Главно решење је спремно. Неке споредне варијанте нису учитане. Изабери „Покушај поново“ да их учиташ.</string>
+  <string name="mateThemes">Матне теме</string>
+  <string name="upVote">Одличан задатак!</string>
+  <string name="downVote">Лош задатак!</string>
+  <string name="yourPuzzleRatingWillNotChange">Твој рејтинг за задатке неће се променити. Имај у виду да решавање задатака није такмичење. Рејтинг помаже да добијеш задатке који највише одговарају твом нивоу.</string>
+  <string name="dailyPuzzle">Задатак дана</string>
+  <string name="byOpenings">По отварањима</string>
+  <string name="puzzlesByOpenings">Задаци по отварањима</string>
+  <string name="openingsYouPlayedTheMost">Отварања која најчешће играш у рејтингованим партијама</string>
+  <string name="useFindInPage">Пронађи омиљено отварање опцијом „Пронађи на страници“ у менију прегледача!</string>
+  <string name="useCtrlF">Притисни Ctrl+f да пронађеш омиљено отварање!</string>
+  <plurals name="nbPointsBelowYourPuzzleRating">
+    <item quantity="one">%s поен испод твог рејтинга за задатке</item>
+    <item quantity="few">%s поена испод твог рејтинга за задатке</item>
+    <item quantity="other">%s поена испод твог рејтинга за задатке</item>
+  </plurals>
+  <plurals name="nbPointsAboveYourPuzzleRating">
+    <item quantity="one">%s поен изнад твог рејтинга за задатке</item>
+    <item quantity="few">%s поена изнад твог рејтинга за задатке</item>
+    <item quantity="other">%s поена изнад твог рејтинга за задатке</item>
+  </plurals>
+  <string name="nextPuzzle">Следећи задатак</string>
+  <string name="improvementAreas">Области за напредак</string>
+  <string name="history">Историја задатака</string>
+  <string name="streakDescription">Решавај све теже задатке и нижи успехе. Нема сата, зато не жури. Један погрешан потез и игра је готова! Ипак, једном у сваком покушају можеш прескочити један потез.</string>
+  <string name="yourStreakX">Твој низ: %s</string>
+  <string name="streakSkipExplanation">Прескочи овај потез да сачуваш низ! Можеш то само једном по покушају.</string>
+  <string name="continueTheStreak">Настави низ</string>
+  <string name="newStreak">Нови низ</string>
+  <string name="fromMyGames">Из мојих партија</string>
+  <string name="lookupOfPlayer">Прикажи задатке из партија неког играча</string>
+  <string name="searchPuzzles">Претражи задатке</string>
+  <string name="fromMyGamesNone">У бази нема задатака из твојих партија, али те LiXiangQi и даље много воли.
+
+Играј убрзане и класичне партије да повећаш изгледе да неки задатак настане из твоје игре!</string>
+  <plurals name="puzzlesFoundInUserGames">
+    <item quantity="one">У партијама играча %2$s пронађен је %1$s задатак</item>
+    <item quantity="few">У партијама играча %2$s пронађена су %1$s задатка</item>
+    <item quantity="other">У партијама играча %2$s пронађено је %1$s задатака</item>
+  </plurals>
+  <string name="puzzleDashboardDescription">Вежбај, анализирај, напредуј</string>
+  <plurals name="nbPlayed">
+    <item quantity="one">Одиграно: %s</item>
+    <item quantity="few">Одиграно: %s</item>
+    <item quantity="other">Одиграно: %s</item>
+  </plurals>
+  <plurals name="nbToReplay">
+    <item quantity="one">За поновно решавање: %s</item>
+    <item quantity="few">За поновно решавање: %s</item>
+    <item quantity="other">За поновно решавање: %s</item>
+  </plurals>
+  <string name="percentSolved">Решено: %s</string>
+  <string name="noPuzzlesToShow">Још нема шта да се прикаже. Прво реши неколико задатака!</string>
+  <string name="improvementAreasDescription">Вежбај ове теме да брже напредујеш!</string>
+  <string name="strengthDescription">У овим темама постижеш најбоље резултате</string>
+  <string name="findTheBestMoveForRed">Пронађи најбољи потез за црвеног.</string>
+  <string name="noQualifyingThemes">У изабраном периоду ниједна тема не испуњава услове за поређење.</string>
 </resources>

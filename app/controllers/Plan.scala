@@ -190,7 +190,7 @@ final class Plan(env: Env) extends LilaController(env):
           bindForm(env.plan.checkoutForm.form(pricing))(
             err =>
               logger.info(s"Plan.stripeCheckout 400: $err")
-              BadRequest(jsonError(err.errors.map(_.message).mkString(", ")))
+              BadRequest(jsonError(err.errors.map(rawFormMessage).mkString(", ")))
             ,
             data =>
               val checkout = data.fixFreq
@@ -250,7 +250,7 @@ final class Plan(env: Env) extends LilaController(env):
         bindForm(env.plan.checkoutForm.form(pricing))(
           err =>
             logger.info(s"Plan.payPalCheckout 400: $err")
-            BadRequest(jsonError(err.errors.map(_.message).mkString(", ")))
+            BadRequest(jsonError(err.errors.map(rawFormMessage).mkString(", ")))
           ,
           data =>
             val checkout = data.fixFreq

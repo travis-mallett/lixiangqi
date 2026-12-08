@@ -1,8 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="zeroAdsAndNoTracking">Sem anúncio, sem rastreamento</string>
   <string name="correspondenceWithConditionalPremoves">Xadrez por correspondência com pré-lances condicionas</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Xadrez padrão e %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Análise profunda do servidor %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partida por dia</item>
@@ -29,4 +28,5 @@
   <string name="allFeaturesAreFreeForEverybody">Todos os recursos são gratuitos para todos, para sempre!</string>
   <string name="ifYouLoveLichess">Se você ama Lichess,</string>
   <string name="supportUsWithAPatronAccount">Ajude-nos com uma conta de Patrono!</string>
+  <string name="nativeXiangqiGames">Partidas nativas de Xiangqi</string>
 </resources>

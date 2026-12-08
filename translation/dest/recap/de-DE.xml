@@ -16,30 +16,11 @@
 		<item quantity="one">%s Zug gespielt</item>
 		<item quantity="other">%s Züge gespielt</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">Das sind %s an Holz, welches du bewegt hast!</string>
-	<string name="movesStandardPiecesWeight">Standardfiguren wiegen je ca. 40g</string>
 	<plurals name="nbMoves">
 		<item quantity="one">%s Zug</item>
 		<item quantity="other">%s Züge</item>
 	</plurals>
-	<string name="chessFoes">Deine größten Schachfeinde</string>
-	<plurals name="nbGrams">
-		<item quantity="one">%s Gramm</item>
-		<item quantity="other">%s Gramm</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="one">%s Kilogramm</item>
-		<item quantity="other">%s Kilogramm</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">ist der Zug, mit dem du %s deiner Partien mit Weiß begonnen hast</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="one">Deine meistgespielte Eröffnung mit Weiß mit %s Partie</item>
-		<item quantity="other">Deine meistgespielte Eröffnung mit Weiß mit %s Partien</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="one">Deine meistgespielte Eröffnung mit Schwarz mit %s Partie</item>
-		<item quantity="other">Deine meistgespielte Eröffnung mit Schwarz mit %s Partien</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="one">Danke für das Abstimmen bei %s Aufgabe.</item>
 		<item quantity="other">Danke für das Abstimmen bei %s Partien.</item>
@@ -55,13 +36,11 @@
 	<string name="malwareNoAbuse">Wir haben dein Gerät nicht gegen dich verwendet</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">Andere Webseiten setzen diese Praktiken ein, deshalb %s.</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">sei vorsichtig</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s Partien auf Lichess in %2$s gespielt</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s der Partien waren deine.</string>
-	<string name="thanksTitle">Vielen Dank, dass du auf Lichess spielst!</string>
+	<string name="thanksTitle">Vielen Dank, dass du auf LiXiangQi spielst!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Wir sind froh, dass du hier bist. Hab\' ein fantastisches %s!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Die %1$s von Lichess betrugen dieses Jahr %2$s.</string>
 	<string name="patronCosts" comment="It is a link to lichess.org/costs">Betriebskosten</string>
-	<string name="patronCharity">Wir sind eine Wohltätigkeitsorganisation, die ausschließlich spendenbasiert operiert.</string>
+	<string name="patronCharity">Wir sind ein Gemeinschaftsprojekt und finanzieren uns ausschließlich durch Spenden.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Falls wir dazu beitragen konnten dich dieses Jahr zu unterhalten oder du an unsere Arbeit glaubst, bitte %s!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">unterstütze unsere Arbeit durch eine Spende</string>
 	<string name="shareableTitle" comment="%s is the current year">Deine %s Zusammenfassung</string>
@@ -74,4 +53,5 @@
 		<item quantity="other">%s Aufgaben gelöst</item>
 	</plurals>
 	<string name="recapReady" comment="%s is the year of the recap">Deine %s Zusammenfassung ist da!</string>
+  <string name="xiangqiFoes">Deine häufigsten Xiangqi-Gegner</string>
 </resources>

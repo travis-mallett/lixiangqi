@@ -11,7 +11,7 @@ test('lifetime checkout defaults to $250 and submits larger custom donations wit
   let subscription: any;
   mock.module('lib', { namedExports: { myUserId: () => 'donor' } });
   mock.module('lib/view', {
-    namedExports: { prompt: async () => customAmount, spinnerHtml: '' },
+    namedExports: { prompt: async () => customAmount, spinnerHtml: () => '' },
   });
   mock.module(new URL('../src/bits.ts', import.meta.url).href, {
     namedExports: { contactEmail: () => {} },

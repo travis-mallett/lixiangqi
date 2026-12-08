@@ -36,9 +36,6 @@ De exemplu, durata estimată a unui meci 5+3 este 5 × 60 + 40 × 3 = 420 de sec
   <string name="durationFormula">(timpul inițial pe ceas) + 40 × (crestere pe ceas)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Ce variantă pot juca pe Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess suportă șah standard și %1$s.</string>
-  <string name="eightVariants">8 variante de șah</string>
   <string name="whatIsACPL">Care este pierderea in medie de centipawns (ACPL)?</string>
   <string name="acplExplanation">Centipawn este unitatea de măsură utilizată în șah ca reprezentare a avantajului. Un centipawn este egal cu 1/100 a dintr-un pion. Prin urmare, 100 de centipawns = 1 pion. Aceste valori nu joacă nici un rol formal în joc, dar sunt utile jucătorilor și esențiale în șahul calculatorului, pentru evaluarea pozițiilor.
 

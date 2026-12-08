@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="arena">Arena</string>
   <string name="arenaTournaments">Tornei arena</string>
@@ -92,4 +92,8 @@ Per esempio, essere classificato in 3ª posizione in un torneo di 100 giocatori 
   <string name="onlyTitledHelp">Richiedi un titolo ufficiale per partecipare al torneo</string>
   <string name="tournamentPairingsAreNowClosed">Gli abbinamenti del torneo sono ora chiusi.</string>
   <string name="berserkRate">Percentuale Berserk</string>
+  <string name="rankAverageHelp">La tua posizione media indica il piazzamento tipico rispetto al numero totale di partecipanti a ciascun torneo.
+Misura il piazzamento nei tornei, non la tua valutazione generale.
+
+Per esempio, una media del 3% significa che di solito ti classifichi tra il 3% dei migliori (per esempio, al 30º posto su 1.000 partecipanti).</string>
 </resources>

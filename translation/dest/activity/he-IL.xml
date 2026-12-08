@@ -8,12 +8,6 @@
     <item quantity="many">תמכ/ה בליצ\'ס במשך %1$s חודשים כ%2$s</item>
     <item quantity="other">תמכ/ה בליצ\'ס במשך %1$s חודשים כ%2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">התאמן/ה על עמדה %1$s ב%2$s</item>
-    <item quantity="two">התאמן/ה על %1$s עמדות ב%2$s</item>
-    <item quantity="many">התאמן/ה על %1$s עמדות ב%2$s</item>
-    <item quantity="other">התאמן/ה על %1$s עמדות ב%2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">פתר/ה חידה טקטית %s</item>
     <item quantity="two">פתר/ה %s חידות טקטיות</item>

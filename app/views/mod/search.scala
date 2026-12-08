@@ -14,18 +14,18 @@ import lila.mod.ModUserSearchResult
 object search:
 
   def apply(form: Form[?], res: Option[ModUserSearchResult])(using Context) =
-    Page("Search users")
+    Page(trans.web.modSearchUsers.txt())
       .css("mod.misc")
       .js(Esm("mod.search")):
         main(cls := "page-menu")(
           views.mod.ui.menu("search"),
           div(cls := "mod-search page-menu__content box")(
-            h1(cls := "box__top")("Search users"),
+            h1(cls := "box__top")(trans.web.modSearchUsers.txt()),
             st.form(cls := "search box__pad", action := routes.Mod.search, method := "GET")(
               input(
                 name := "q",
                 autofocus,
-                placeholder := "Search by IP, email, or username (exact match only)",
+                placeholder := trans.web.modSearchByIPEmailOrUsernameExact.txt(),
                 value := form("q").value
               )
             ),
@@ -43,7 +43,7 @@ object search:
       uas: List[String],
       blocked: Boolean
   )(using Context) =
-    Page("Fingerprint")
+    Page(trans.web.modFingerprint.txt())
       .css("mod.misc")
       .js(Esm("mod.search")):
         main(cls := "page-menu")(
@@ -71,7 +71,7 @@ object search:
   private def userAgentsBox(uas: List[String])(using Context) =
     isGranted(_.Admin).option(
       div(cls := "box__pad")(
-        h2("User agents"),
+        h2(trans.web.modUserAgents.txt()),
         ul(cls := "mod-search__user-agents")(uas.map(li(_)))
       )
     )
@@ -82,7 +82,7 @@ object search:
       data: IpTrust.IpData,
       blocked: Boolean
   )(using Context, Me)(using renderIp: RenderIp) =
-    Page("IP address")
+    Page(trans.web.modIPAddress.txt())
       .css("mod.misc")
       .js(Esm("mod.search")):
         main(cls := "page-menu")(

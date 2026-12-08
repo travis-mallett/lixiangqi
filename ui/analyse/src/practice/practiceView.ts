@@ -98,7 +98,7 @@ export const renderCustomStatus = ({ ceval }: AnalyseCtrl, hardMode: Prop<boolea
     : hl(
         'button.status.button-link',
         { hook: bind('click', () => hardMode(!hardMode())) },
-        'Toggle difficulty',
+        i18n.site.analysisToggleDifficulty,
       );
 
 export default function (root: AnalyseCtrl): VNode | undefined {

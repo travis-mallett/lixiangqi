@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Nul reklame, ingen sporing</string>
   <string name="correspondenceWithConditionalPremoves">Korrespondance-skak med betingede forhåndstræk</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standardskak og %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Dyb %s serveranalyse</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s parti pr. dag</item>

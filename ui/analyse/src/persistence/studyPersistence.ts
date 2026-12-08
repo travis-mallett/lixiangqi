@@ -30,9 +30,7 @@ export class StudyPersistence implements AnalysisPersistence {
   }
 
   readOnlyCommentReason(): string {
-    return this.canContribute()
-      ? 'Press REC to comment moves'
-      : 'Only the study members can comment on moves';
+    return this.canContribute() ? i18n.site.studyRecordToComment : i18n.site.studyMembersCanComment;
   }
 
   isMyComment(comment: TreeComment): boolean {

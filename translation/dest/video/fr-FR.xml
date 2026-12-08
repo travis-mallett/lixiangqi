@@ -20,4 +20,23 @@
   <string name="videoNotFound">Vidéo introuvable !</string>
   <string name="xByY">%1$s Par %2$s</string>
   <string name="allNbVideoTags">Les %s étiquettes vidéos</string>
+  <string name="seeAll">Tout voir</string>
+  <string name="curatedOrder">Ordre recommandé</string>
+  <string name="uploadNewest">Date de mise en ligne (les plus récentes)</string>
+  <string name="uploadOldest">Date de mise en ligne (les plus anciennes)</string>
+  <string name="mostViewed">Les plus regardées sur LiXiangQi</string>
+  <string name="titleOrder">Titre</string>
+  <string name="libraryViewsHelp">Le compteur de vues comptabilise les utilisateurs connectés à LiXiangQi qui ont regardé la vidéo.</string>
+  <string name="browseByLevel">Découvrez les vidéos par niveau et par sujet.</string>
+  <string name="manageTags">Gérer les étiquettes</string>
+  <string name="tagDescription">Description de l’étiquette</string>
+  <string name="editTag">Modifier l’étiquette</string>
+  <string name="tagOrderHelp">Organisez les sections de la page Vidéos. Faites glisser les lignes par leur poignée ou utilisez les flèches. Sélectionnez une étiquette pour modifier sa description et l’ordre de ses vidéos.</string>
+  <string name="saveOrder">Enregistrer l’ordre</string>
+  <string name="backToVideos">Retour aux vidéos</string>
+  <string name="reorderVideos">Réorganiser les vidéos</string>
+  <string name="videoOrderHelp">Définissez l’ordre recommandé pour cette étiquette. Faites glisser les lignes par leur poignée ou utilisez les flèches.</string>
+  <string name="moveUp">Monter</string>
+  <string name="moveDown">Descendre</string>
+  <string name="uploadDateHelp">Les vidéos dont la date de mise en ligne est inconnue s’affichent en dernier.</string>
 </resources>

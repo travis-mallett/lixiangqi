@@ -5,66 +5,6 @@ $analyse-form-dialog: '.dialog-content' !default;
    Does not alter Broadcasts (relays) or Embeds.
    ========================================================================== */
 
-/* Monochrome SVG icon alignment in right-click move context menu */
-#analyse-cm a.study-cm-svg {
-  &::before {
-    display: none;
-  }
-
-  .study-cm-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 2em;
-    flex-shrink: 0;
-    color: currentcolor;
-
-    svg {
-      width: 1em;
-      height: 1em;
-    }
-  }
-}
-
-#analyse-cm .study-cm-glyphs {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.15rem;
-  margin-top: 0.35rem;
-  padding: 0.45rem 0.5rem 0.35rem;
-  border-top: 1px solid color-mix(in oklab, $c-border 65%, transparent);
-}
-
-#analyse-cm .study-cm-glyph {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.95rem;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: $c-font;
-  font-size: 0.98rem;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background 0.12s ease,
-    color 0.12s ease;
-
-  &:hover {
-    background: color-mix(in oklab, $c-primary 22%, transparent);
-    color: $c-font-clearer;
-  }
-
-  &.active {
-    background: color-mix(in oklab, $c-primary 32%, transparent);
-    color: $c-font-clearer;
-    font-weight: 700;
-  }
-}
-
 /* Custom right-aligned chevron & overflow-safe layout for Study form <select> controls */
 #{$analyse-form-dialog} .form3 .form-split > .form-group {
   min-width: 0;

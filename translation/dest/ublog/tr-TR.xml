@@ -3,7 +3,7 @@
   <string name="community">Topluluk</string>
   <string name="byMonth">Aya göre</string>
   <string name="byTopic">Konuya göre</string>
-  <string name="byLichess">Lichess\'ten</string>
+  <string name="byLichess">LiXiangQi’den</string>
   <string name="myFriends">Arkadaşlarım</string>
   <string name="myLikes">Beğenilerim</string>
   <string name="myBlog">Bloğum</string>
@@ -13,7 +13,7 @@
     <item quantity="other">%s blog gönderisi</item>
   </plurals>
   <string name="continueReadingPost">Bu gönderiyi okumaya devam et</string>
-  <string name="lichessBlogPostsFromXYear">%s yılından Lichess blog gönderileri</string>
+  <string name="lichessBlogPostsFromXYear">%s yılından LiXiangQi blog gönderileri</string>
   <string name="previousBlogPosts">Önceki blog gönderileri</string>
   <string name="xBlog">%s Bloğu</string>
   <string name="newPost">Yeni gönderi</string>
@@ -52,12 +52,32 @@
   <string name="imageAlt">Alternatif resim metni</string>
   <string name="imageCredit">Resim kaynağı</string>
   <string name="deleteBlog">Bu blog gönderisini kalıcı olarak sil</string>
-  <string name="safeToUseImages">Aşağıda verilen sitelerde bulunan resimleri dilediğiniz gibi kullanabilirsiniz: </string>
+  <string name="safeToUseImages">Aşağıda verilen sitelerde bulunan resimleri dilediğiniz gibi kullanabilirsiniz:</string>
   <string name="selectPostTopics">Gönderinizin ilgili olduğu konuları seçin</string>
-  <string name="useImagesYouMadeYourself">Kendi oluşturduğunuz görseller, çektiğiniz fotoğraflar veya Lichess ekran görüntüleri gibi telif hakkı başkasına ait olmayan herhangi bir resmi de kullanabilirsiniz.</string>
+  <string name="useImagesYouMadeYourself">Kendi oluşturduğunuz görseller, çektiğiniz fotoğraflar veya LiXiangQi ekran görüntüleri gibi telif hakkı başkasına ait olmayan herhangi bir resmi de kullanabilirsiniz.</string>
   <string name="safeAndRespectfulContent">Paylaştığınız içeriklerin uygun ve orijinal olmasına lütfen dikkat edin. Başka bir kullanıcının içeriğini kopyalamayın.</string>
   <string name="inappropriateContentAccountClosed">Uygunsuz herhangi bir içerik paylaşmak hesabınızın kapatılmasına yol açacaktır.</string>
   <string name="blogTips">Harika blog gönderileri yazmanın püf noktaları</string>
   <string name="discussThisBlogPostInTheForum">Bu blog gönderisini forumda tartış</string>
   <string name="youBlockedByBlogAuthor">Blog yazarı tarafından engellendiniz.</string>
+  <string name="officialBlog">LiXiangQi</string>
+  <string name="officialPost">Resmî LiXiangQi yazısı</string>
+  <string name="publishAsOfficial">Resmî LiXiangQi yazısı olarak yayımla</string>
+  <string name="publishAsOfficialHelp">Yayımlanan yazılar LiXiangQi blogunda görünür. Asıl yazar bilgisi korunur. Resmî yayın yetkisine sahip diğer kişiler yazıyı düzenleyemez.</string>
+  <string name="officialPostPermissionRequired">Blog moderatörleri topluluk yazılarını öne çıkarabilir. Mevcut resmî yazı statüsünü değiştirmek veya resmî bir taslağı yayımlamak için yazarın resmî yazı yayımlama yetkisine sahip olması gerekir.</string>
+  <string name="articleLanguage">Yazının dili</string>
+  <string name="translations">Çeviriler</string>
+  <string name="originalArticle">Özgün yazı</string>
+  <string name="translationUnavailable">Bu yazı tercih ettiğiniz dilde mevcut değil. Aşağıdaki sürümlerden birini seçin.</string>
+  <string name="translationNeedsReview">Özgün yazı değişti. Bu çeviri incelenmeyi bekliyor.</string>
+  <string name="translatedBy">Çeviri: %s</string>
+  <string name="reviewedBy">İnceleme: %s</string>
+  <string name="translator">Çevirmen</string>
+  <string name="translationPublished">Çevirinin ilk yayın tarihi</string>
+  <string name="translationUpdated">Çevirinin güncellenme tarihi</string>
+  <string name="translationReviewed">Bu sürümü güncel özgün metinle karşılaştırarak dil, teknik doğruluk ve ekranda görünen içerik açısından inceledim.</string>
+  <string name="publishTranslation">Çeviriyi yayımla</string>
+  <string name="unpublishTranslation">Çeviriyi yayından kaldır</string>
+  <string name="translationConflict">Yazı veya çeviri değişti. Kaydetmeden önce düzenleyiciyi yeniden yükleyin.</string>
+  <string name="translationReviewRequired">Yayımlamadan önce bu sürümü inceleyin.</string>
 </resources>

@@ -112,7 +112,7 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
   def playerUpdate(id: lila.core.playerDirectory.PlayerId) = SecureBody(_.DirectoryPlayer) { ctx ?=> _ ?=>
     Found(env.playerDirectory.repo.player.fetch(id)): p =>
       bindForm(DirectoryPlayer.form.edit(p, ctx.lang.code))(
-        errors => fuccess(BadRequest(errors.errors.map(_.message).mkString("; "))),
+        errors => fuccess(BadRequest(errors.errors.map(rawFormMessage).mkString("; "))),
         edit => env.playerDirectory.playerApi.edit(p, ctx.lang.code, edit).inject(Redirect(playerUrl(p)))
       )
   }

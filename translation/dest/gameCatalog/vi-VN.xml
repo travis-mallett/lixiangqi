@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gameCatalogOpenGameAnalysis">Mở ván %1$s gặp %2$s trong phần Phân tích</string>
+  <string name="gameCatalogNoPlayerSelected">Chưa chọn kỳ thủ trong cơ sở dữ liệu.</string>
+  <string name="gameCatalogNoGamesForSources">Không có ván cờ nào khớp với các nguồn đã chọn.</string>
+  <string name="gameCatalogEventLoaded">Đã tải thống kê sự kiện</string>
+  <string name="gameCatalogReturnToPositionAfter">Quay lại thế cờ sau %1$s</string>
+  <string name="gameCatalogDraws">Hòa</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s ván có ngày · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogUndatedMatches">%1$s ván phù hợp không có ngày chính xác.</string>
+  <string name="gameCatalogSelectSource">Chọn ít nhất một nguồn.</string>
+  <string name="gameCatalogUpdatingEvent">Đang cập nhật thống kê sự kiện…</string>
+  <string name="gameCatalogUnspecifiedRound">Vòng chưa xác định</string>
+  <string name="gameCatalogNoMatchingRounds">Không có nhãn vòng hoặc ván nào khớp với các nguồn đã chọn.</string>
+  <string name="gameCatalogUndatedGames">%1$s ván không có ngày chính xác.</string>
+  <string name="gameCatalogTopGames">Các ván hay nhất</string>
+  <string name="gameCatalogAnalysisLink">Phân tích ↗</string>
+  <string name="gameCatalogNoOpponents">Không có tên đối thủ.</string>
+  <string name="gameCatalogShowingGames">Đang hiển thị ván %1$s–%2$s trong tổng số %3$s</string>
+  <string name="gameCatalogNoOpenings">Không có phân loại khai cuộc.</string>
+  <string name="gameCatalogNoVenues">Không có thông tin địa điểm.</string>
+  <string name="gameCatalogUnavailable">Cơ sở dữ liệu ván cờ hiện không khả dụng.</string>
+  <string name="gameCatalogGameColumn">Ván</string>
+  <string name="gameCatalogUnder24Moves">Dưới 24 nước</string>
+  <string name="gameCatalogSideFilterHelp">Đang hiển thị các ván mà kỳ thủ này cầm %1$s. Trong lượt của kỳ thủ, mỗi hàng là lựa chọn của họ; trong lượt đối thủ, mỗi hàng là biến thể dẫn đến nước đáp trả đó.</string>
+  <string name="gameCatalogPlayerNotFound">Không có kỳ thủ nào trong cơ sở dữ liệu khớp với “%1$s”.</string>
+  <string name="gameCatalogEventNotFound">Không có sự kiện nào trong cơ sở dữ liệu khớp với “%1$s”.</string>
+  <string name="gameCatalogNoEventSelected">Chưa chọn sự kiện trong cơ sở dữ liệu.</string>
+  <string name="gameCatalogOpenEventStats">Mở thống kê cho %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Không có ván nào khớp với các bộ lọc này.</string>
+  <string name="gameCatalogNotAvailableYet">Cơ sở dữ liệu ván cờ chưa khả dụng.</string>
+  <string name="gameCatalogPlayerUploads">Ván do người chơi tải lên</string>
+  <string name="gameCatalogFirstPage">Trang 1</string>
+  <string name="gameCatalogLoading">Đang tải ván cờ…</string>
+  <string name="gameCatalogUnassignedGames">Ván chưa được phân loại</string>
+  <string name="gameCatalogRedWins">Đỏ thắng</string>
+  <string name="gameCatalogOtherGames">Các ván khác</string>
+  <string name="gameCatalogNoGamesAvailable">Không có ván nào từ các nguồn đã chọn.</string>
+  <string name="gameCatalogNumberedRound">Vòng %s</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s: %2$s ván</string>
+  <string name="gameCatalogOpenPlayerPage">Mở trang kỳ thủ trong cơ sở dữ liệu: %1$s</string>
+  <string name="gameCatalogEventRecordSummary">%1$s ván đã ghi nhận · %2$s · %3$s kỳ thủ</string>
+  <string name="gameCatalogViewNamedPlayer">Mở trang kỳ thủ của %1$s</string>
+  <string name="gameCatalogUnrecordedDate">Chưa ghi ngày</string>
+  <string name="gameCatalogTopBlitzGames">Các ván chớp hay nhất</string>
+  <string name="gameCatalogNoDatedGames">Các nguồn này không có ván nào ghi ngày.</string>
+  <string name="gameCatalogNoStandings">Không thể tính bảng xếp hạng từ các nguồn đã chọn.</string>
+  <string name="gameCatalogBlackWins">Đen thắng</string>
+  <string name="gameCatalogRoundSummary">%1$s vòng đã ghi nhận · %2$s ván</string>
+  <string name="gameCatalogNoDatedMatches">Không có ván đề ngày nào khớp với bộ lọc hiện tại.</string>
+  <string name="gameCatalogDatedSummary">%1$s ván có ngày · %2$s%3$s</string>
+  <string name="gameCatalogTitleWithName">%1$s — Cơ sở dữ liệu ván cờ</string>
+  <string name="gameCatalogUpdatingPlayer">Đang cập nhật thống kê kỳ thủ…</string>
+  <string name="gameCatalogAncientManuals">Sách cờ cổ</string>
+  <string name="gameCatalogOutcome">Kết quả</string>
+  <string name="gameCatalogPageOf">Trang %1$s / %2$s</string>
+  <string name="gameCatalogMasterGames">Ván đấu của các danh thủ</string>
+  <string name="gameCatalogOnlineTournaments">Giải đấu trực tuyến</string>
+  <string name="gameCatalogDateRangeAria">%1$s ván có ngày khớp từ %2$s đến %3$s</string>
+  <string name="gameCatalogUndatedSuffix">%1$s ván không có ngày chính xác</string>
+  <string name="gameCatalogPlayerLoaded">Đã tải thống kê kỳ thủ</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s ván đã ghi nhận · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s ván</item>
+    <item quantity="other">%2$s · %3$s ván</item>
+  </plurals>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s sự kiện</item>
+    <item quantity="other">%2$s sự kiện</item>
+  </plurals>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">ván mới được thêm trong tuần này!</item>
+    <item quantity="other">ván mới được thêm trong tuần này!</item>
+  </plurals>
+</resources>

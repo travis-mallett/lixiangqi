@@ -189,7 +189,7 @@ object help:
                 li(
                   ifTheAboveMoveNotationIsUnfamiliar(),
                   a(targetBlank, href := "https://en.wikipedia.org/wiki/Algebraic_notation_(chess)")(
-                    "Algebraic notation"
+                    trans.web.helpAlgebraicNotation.txt()
                   )
                 ),
                 li(includingAXToIndicateACapture()),
@@ -224,7 +224,7 @@ object help:
                 li(instructions2()),
                 li(instructions3(voice("yes"), voice("no"))),
                 li(
-                  instructions4(strong("Push to Talk")),
+                  instructions4(strong(trans.web.helpPushToTalk.txt())),
                   strong(" Shift"),
                   " also cancels any ongoing speech."
                 ),
@@ -234,7 +234,7 @@ object help:
                   " in Settings, set timer off, and set clarity to clear if you are playing blindfolded",
                   " with speech synthesis. This enables spoken move confirmation."
                 ),
-                li(instructions5(), phonetics)
+                li(instructions5(), " ", phonetics)
               )
             )
           )

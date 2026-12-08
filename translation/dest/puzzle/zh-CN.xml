@@ -17,7 +17,7 @@
   <string name="upVote">赞</string>
   <string name="downVote">踩</string>
   <string name="yourPuzzleRatingWillNotChange">您的谜题等级分不会改变。请注意，谜题并非竞赛。您的等级分有助于根据您当前水平筛选最佳题目。</string>
-  <string name="findTheBestMoveForWhite">找出白方的最佳着法</string>
+  <string name="findTheBestMoveForWhite">找出红方的最佳着法</string>
   <string name="findTheBestMoveForBlack">找出黑方的最佳着法</string>
   <string name="toGetPersonalizedPuzzles">获取个性化谜题</string>
   <string name="puzzleId">谜题编号：%s</string>
@@ -73,7 +73,7 @@
   <string name="fromMyGames">来自我的对局</string>
   <string name="lookupOfPlayer">查找特定棋手对局中的谜题</string>
   <string name="searchPuzzles">搜索谜题</string>
-  <string name="fromMyGamesNone">您的对局数据库中暂无谜题，但 Lichess 依然记得您走过的每一着。
+  <string name="fromMyGamesNone">您的对局数据库中暂无谜题，但 LiXiangQi 依然记得您走过的每一着。
 
 多进行快棋和慢棋对局，会增加您的对局被收录为谜题的机会！</string>
   <plurals name="puzzlesFoundInUserGames">
@@ -91,4 +91,28 @@
   <string name="improvementAreasDescription">训练这些主题以提升您的棋艺！</string>
   <string name="strengthDescription">您在这些主题中表现最佳</string>
   <string name="noQualifyingThemes">所选时段内没有符合比较条件的主题。</string>
+  <string name="evaluatingMove">正在评估着法</string>
+  <string name="restart">重新开始</string>
+  <string name="analyze">分析</string>
+  <string name="hint">提示</string>
+  <string name="mateExceedsAllowance">仍是胜势，但步数过多</string>
+  <string name="mateAllowanceDetail">仍是胜势，但步数过多：M%1$s → M%2$s</string>
+  <string name="lineDrawn">此变化为和棋</string>
+  <string name="lineLost">此变化会输棋</string>
+  <string name="restartPuzzle">重新解题</string>
+  <string name="tryAnotherMove">试试其他着法</string>
+  <string name="advantageLost">损失的优势过多</string>
+  <string name="tryAgain">再试一次</string>
+  <string name="thisIsTheBestMove">这是最佳着法</string>
+  <string name="continuationAllowed">这不是最高效的着法，但可以继续。</string>
+  <plurals name="solvedInMoves">
+    <item quantity="other">用了 %s 步解开谜题。</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="other">参考解法：%s 步。</item>
+  </plurals>
+  <string name="forcedMateLost">错过必杀</string>
+  <string name="moveAllowanceExceeded">已达到步数上限</string>
+  <string name="alternativeEvaluationUnavailable">无法验证此着法。请重试或选择其他着法。此次未记录结果。</string>
+  <string name="findTheBestMoveForRed">找出红方的最佳着法。</string>
 </resources>

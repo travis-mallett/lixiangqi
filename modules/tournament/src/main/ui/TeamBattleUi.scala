@@ -85,8 +85,8 @@ final class TeamBattleUi(helpers: Helpers):
           ),
           table(cls := "slist slist-pad")(
             tbody(
-              tr(th("Players"), td(info.nbPlayers)),
-              info.avgRank.map(rank => tr(th("Average Xiangqi rank"), td(rank.value))),
+              tr(th(trans.web.tournamentPlayers.txt()), td(info.nbPlayers)),
+              info.avgRank.map(rank => tr(th(trans.web.tournamentAverageXiangqiRank.txt()), td(rank.value))),
               tr(th(trans.arena.averageScore()), td(info.avgScore))
             )
           ),
@@ -96,7 +96,7 @@ final class TeamBattleUi(helpers: Helpers):
                 th(trans.site.rank()),
                 th(trans.site.player()),
                 th(trans.site.tournamentPoints()),
-                th("Xiangqi rank")
+                th(trans.web.tournamentXiangqiRank.txt())
               )
             ),
             tbody(

@@ -65,7 +65,7 @@
   <string name="downloadGame">Λήψη παρτίδας</string>
   <string name="studyUrl">Διεύθυνση URL μελέτης</string>
   <string name="currentChapterUrl">Διεύθυνση URL τρέχοντος κεφαλαίου</string>
-  <string name="youCanPasteThisInTheForumToEmbed">Επικολλήστε την παραπάνω διεύθυνση URL στο φόρουμ ή στο ιστολόγιό σας στο Lichess αν θέλετε να ενσωματώσετε το κεφάλαιο</string>
+  <string name="youCanPasteThisInTheForumToEmbed">Επικολλήστε την παραπάνω διεύθυνση URL στο φόρουμ ή στο ιστολόγιό σας στο LiXiangQi αν θέλετε να ενσωματώσετε το κεφάλαιο</string>
   <string name="startAtInitialPosition">Εκκίνηση από την αρχική θέση του κεφαλαίου</string>
   <string name="startAtX">Έναρξη από την κίνηση %s</string>
   <string name="embedInYourWebsite">Ενσωμάτωση στην ιστοσελίδα σας ή το ιστολόγιό σας</string>
@@ -101,8 +101,8 @@
   <string name="loadAGameFromPgn">Φόρτωση μιας παρτίδας από ένα αρχείο PGN</string>
   <string name="automatic">Να οριστεί αυτόματα</string>
   <plurals name="pasteYourPgnTextHereUpToNbGames" comment="It is possible to create multiple chapters in one go. Please try to convey this using a short translation.">
-    <item quantity="one">Επικολλήστε το αρχείο PGN εδώ (μέχρι %s παρτίδα επιτρέπεται)</item>
-    <item quantity="other">Επικολλήστε το PGN εδώ. Για κάθε παρτίδα θα δημιουργηθεί νέο κεφάλαιο. Μια μελέτη μπορεί να έχει μέχρι %s κεφάλαια.</item>
+    <item quantity="one">Επικολλήστε εδώ τη σημειογραφία σιανγκτσί για έως %s παρτίδα</item>
+    <item quantity="other">Επικολλήστε εδώ τις παρτίδες σε σημειογραφία σιανγκτσί. Για κάθε παρτίδα δημιουργείται νέο κεφάλαιο. Η μελέτη μπορεί να έχει έως %s κεφάλαια.</item>
   </plurals>
   <string name="urlOfTheGame">Διεύθύνσεις URL παρτίδων (μία σε κάθε γραμμή)</string>
   <string name="createChapter">Δημιουργία κεφαλαίου</string>
@@ -139,13 +139,13 @@
   <string name="zugzwang" comment="zugzwang&#10;What zugzwang is: https://lichess.org/practice/intermediate-tactics/zugzwang/9cKgYrHb/ybYJ9gNa&#10;&#10;This specific string is a label that can be applied to a position in a study, to indicate one side is in zugzwang.">Τσούγκσβανγκ</string>
   <string name="equalPosition">Ισόπαλη θέση</string>
   <string name="unclearPosition" comment="unclearPosition&#10;It is unclear who is winning or losing.">Ασαφής θέση</string>
-  <string name="whiteIsSlightlyBetter">Το λευκά είναι ελαφρώς καλύτερα</string>
+  <string name="whiteIsSlightlyBetter">Μικρή υπεροχή των κόκκινων</string>
   <string name="blackIsSlightlyBetter">Το μαύρα είναι ελαφρώς καλύτερα</string>
-  <string name="whiteIsBetter">Τα λευκά είναι καλύτερα</string>
+  <string name="whiteIsBetter">Υπεροχή των κόκκινων</string>
   <string name="blackIsBetter">Τα μαύρα είναι καλύτερα</string>
-  <string name="whiteIsWinning">Τα λευκά κερδίζουν</string>
+  <string name="whiteIsWinning">Τα κόκκινα έχουν κερδισμένη θέση</string>
   <string name="blackIsWinning">Τα μαύρα κερδίζουν</string>
-  <string name="novelty" comment="novelty&#10;&#10;A move in the opening that has not been played before.&#10;https://en.wikipedia.org/wiki/Glossary_of_chess#theoretical_novelty">Novelty</string>
+  <string name="novelty" comment="novelty&#10;&#10;A move in the opening that has not been played before.&#10;https://en.wikipedia.org/wiki/Glossary_of_chess#theoretical_novelty">Καινοτομία</string>
   <string name="development" comment="development&#10;Used in studies - shows that the player made a developing move (e.g. pushing pawns to open their bishops in the opening).">Ανάπτυξη</string>
   <string name="initiative">Πρωτοβουλία</string>
   <string name="attack" comment="attack&#10;A label that can be applied to a position in a Lichess study. Noun.">Επίθεση</string>
@@ -166,8 +166,8 @@
   <string name="youCompletedThisLesson">Συγχαρητήρια! Ολοκληρώσατε αυτό το μάθημα.</string>
   <string name="perPage">%s ανά σελίδα</string>
   <string name="getTheTour">Χρειάζεστε βοήθεια; Ξεναγηθείτε!</string>
-  <string name="welcomeToLichessStudyTitle">Καλώς ήρθατε στις μελέτες του Lichess!</string>
-  <string name="welcomeToLichessStudyText">Αυτή είναι η κοινή σκακιέρα ανάλυσης.&lt;br&gt;&lt;br&gt;Χρησιμοποιήστε την για να αναλύσετε και να σχολιάσετε παρτίδες,&lt;br&gt;για να συζητήσετε συγκεκριμένες θέσεις με φίλους&lt;br&gt;και φυσικά για να δημιουργήσετε σκακιστικά μαθήματα!&lt;br&gt;&lt;br&gt;Η σκακιέρα ανάλυσης είναι πολύ ισχυρό εργαλείο — ας δούμε, λοιπόν, πώς λειτουργεί.</string>
+  <string name="welcomeToLichessStudyTitle">Καλώς ήρθατε στις μελέτες του LiXiangQi!</string>
+  <string name="welcomeToLichessStudyText">Αυτή είναι μια κοινόχρηστη σκακιέρα ανάλυσης.&lt;br&gt;&lt;br&gt;Χρησιμοποιήστε τη για να αναλύετε και να σχολιάζετε παρτίδες,&lt;br&gt;να συζητάτε θέσεις με φίλους&lt;br&gt;και φυσικά για μαθήματα σιανγκτσί!&lt;br&gt;&lt;br&gt;Είναι ένα ισχυρό εργαλείο. Ας δούμε πώς λειτουργεί.</string>
   <string name="sharedAndSaveTitle" comment="As in: shared with other members and saved to database">Κοινοποιήθηκε και αποθηκεύτηκε</string>
   <string name="sharedAndSavedText">Τα άλλα μέλη της μελέτης μπορούν να δουν τις κινήσεις που κάνετε σε πραγματικό χρόνο!&lt;br&gt;Και βέβαια, οτιδήποτε εισάγετε αποθηκεύεται για πάντα.</string>
   <string name="studyMembersTitle">Μέλη μελέτης</string>
@@ -180,7 +180,7 @@
   <string name="annotatePositionTitle">Δημιουργία σχολίου με σύμβολα σε μία θέση</string>
   <string name="annotatePositionText">Κάντε κλικ στο κουμπί !? ή δεξί κλικ στη λίστα των κινήσεων δεξιά.&lt;br&gt;Τα σχόλια με σύμβολα κοινοποιούνται και αποθηκεύονται.</string>
   <string name="conclusionTitle">Σας ευχαριστούμε για τον χρόνο σας</string>
-  <string name="conclusionText">Μπορείτε να βρείτε τις&lt;a href=\'/study/mine/hot\'&gt;προηγούμενες μελέτες σας&lt;/a&gt; στη σελίδα προφίλ σας.&lt;br&gt;Έχουμε επίσης δημοσιεύσει μια &lt;a href=\'//lichess.org/blog/V0KrLSkAAMo3hsi4/study-chess-the-lichess-way\'&gt;ανάρτηση για τις μελέτες στο ιστολόγιό μας&lt;/a&gt;.&lt;br&gt;Οι έμπειροι χρήστες μπορούν να πατήσουν το πλήκτρο «?» για να δουν τους διαθέσιμους συνδυασμούς πλήκτρων.&lt;br&gt;Καλή διασκέδαση!</string>
+  <string name="conclusionText">Θα βρείτε τις &lt;a href='/study/mine/hot'&gt;προηγούμενες μελέτες σας&lt;/a&gt; στη σελίδα του προφίλ σας.&lt;br&gt;Υπάρχει επίσης ένας &lt;a href='/study/what-are-studies'&gt;οδηγός για τις μελέτες του LiXiangQi&lt;/a&gt;.&lt;br&gt;Πατήστε «?» για να δείτε τις συντομεύσεις πληκτρολογίου.&lt;br&gt;Καλή διασκέδαση!</string>
   <string name="createChapterTitle">Ας δημιουργήσουμε μαζί ένα νέο κεφάλαιο</string>
   <string name="createChapterText">Μια μελέτη μπορεί να περιέχει παραπάνω από ένα κεφάλαια.&lt;br&gt;Κάθε κεφάλαιο έχει το δικό του δέντρο κινήσεων&lt;br&gt;και μπορεί να δημιουργηθεί με πολλούς τρόπους.</string>
   <string name="fromInitialPositionTitle">Αρχική θέση</string>
@@ -188,16 +188,111 @@
   <string name="customPositionTitle">Προσαρμοσμένη θέση</string>
   <string name="customPositionText">Στήστε τη σκακιέρα όπως εσείς θέλετε.&lt;br&gt;
 Ιδανική επιλογή για την εξερεύνηση και τη μελέτη φινάλε.</string>
-  <string name="loadExistingLichessGameTitle">Φόρτωση παρτίδας από το lichess</string>
-  <string name="loadExistingLichessGameText">Επικολλήστε τη διεύθυνση URL μιας παρτίδας στο Lichess&lt;br&gt;(π.χ. lichess.org/7fHIU0XI)&lt;br&gt;για να φορτώσετε τις κινήσεις της σε αυτό το κεφάλαιο.</string>
+  <string name="loadExistingLichessGameTitle">Φόρτωση παρτίδας από το LiXiangQi</string>
+  <string name="loadExistingLichessGameText">Επικολλήστε τη διεύθυνση URL μιας παρτίδας στο LiXiangQi&lt;br&gt;(π.χ. lixiangqi.com/7fHIU0XI)&lt;br&gt;για να φορτώσετε τις κινήσεις της σε αυτό το κεφάλαιο.</string>
   <string name="fromFenStringTitle">Θέση από FEN</string>
-  <string name="fromFenStringText">Φορτώστε μία θέση επικολλώντας το αντίστοιχο FEN&lt;br&gt;&lt;i&gt;(π.χ. 4k3/4rb2/8/7p/8/5Q2/1PP5/1K6 w)&lt;/i&gt;&lt;br&gt;αν θέλετε το κεφάλαιο της μελέτης να ξεκινά από αυτή τη θέση.</string>
+  <string name="fromFenStringText">Επικολλήστε μια θέση σε μορφή FEN&lt;br&gt;&lt;i&gt;4k4/9/9/9/9/4P4/9/9/9/4K4 w - - 0 1&lt;/i&gt;&lt;br&gt;για να ξεκινήσετε το κεφάλαιο από συγκεκριμένη θέση.</string>
   <string name="fromPgnGameTitle">Παρτίδα από αρχείο PGN</string>
-  <string name="fromPgnGameText">Φορτώστε μια παρτίδα επικολλώντας το αντίστοιχο&lt;br&gt;αρχείο PGN για να φορτώσετε τις κινήσεις, τα σχόλια και τις βαριάντες στο κεφάλαιο.</string>
+  <string name="fromPgnGameText">Επικολλήστε μια παρτίδα σε σημειογραφία σιανγκτσί&lt;br&gt;για να φορτώσετε στο κεφάλαιο τις κινήσεις, τα σχόλια και τις βαριάντες.</string>
   <string name="variantsAreSupportedTitle">Οι μελέτες υποστηρίζουν τις παραλλαγές</string>
-  <string name="variantsAreSupportedText">Μπορείτε να δημιουργήσετε μία μελέτη Crazyhouse&lt;br&gt;η μία μελέτη με οποιαδήποτε άλλη παραλλαγή υποστηρίζει το Lichess!</string>
-  <string name="chapterConclusionText">Τα κεφάλαια αποθηκεύονται για πάντα&lt;br&gt;Ευχόμαστε καλή διασκέδαση και καλή επιτυχία στην οργάνωση του σκακιστικού σας περιεχομένου!</string>
+  <string name="variantsAreSupportedText">Μπορείτε να δημιουργήσετε μία μελέτη Crazyhouse&lt;br&gt;η μία μελέτη με οποιαδήποτε άλλη παραλλαγή υποστηρίζει το LiXiangQi!</string>
+  <string name="chapterConclusionText">Τα κεφάλαια αποθηκεύονται για πάντα.&lt;br&gt;Καλή διασκέδαση οργανώνοντας το υλικό σας για το σιανγκτσί!</string>
   <string name="doubleDefeat">Διπλή ήττα</string>
-  <string name="blackDefeatWhiteCanNotWin">Τα μαύρα χάνουν, αλλά τα λευκά δεν μπορούν να κερδίσουν</string>
-  <string name="whiteDefeatBlackCanNotWin">Τα λευκά χάνουν, αλλά τα μαύρα δεν μπορούν να κερδίσουν</string>
+  <string name="blackDefeatWhiteCanNotWin">Τα μαύρα χάνουν, αλλά τα κόκκινα δεν μπορούν να κερδίσουν</string>
+  <string name="whiteDefeatBlackCanNotWin">Τα κόκκινα χάνουν, αλλά τα μαύρα δεν μπορούν να κερδίσουν</string>
+  <string name="tablebaseDraw">Ισοπαλία</string>
+  <string name="lessonIntroLabel">Εισαγωγή</string>
+  <string name="expandAnalysis">Ανάλυση υπολογιστή</string>
+  <string name="glyphsFailedToLoad">Δεν ήταν δυνατή η φόρτωση των συμβόλων σχολιασμού.</string>
+  <string name="browserAnalysisDescription">Αναλύστε την κύρια συνέχεια με το Pikafish στη συσκευή σας. Κρατήστε αυτό το κεφάλαιο ανοιχτό ώσπου να αποθηκευτούν τα αποτελέσματα.</string>
+  <string name="evaluating">Αξιολόγηση…</string>
+  <string name="savingAnalysis">Αποθήκευση ανάλυσης…</string>
+  <string name="localAnalysisFailed">Δεν ήταν δυνατή η ολοκλήρωση ή η αποθήκευση της ανάλυσης. Ελέγξτε τη σύνδεσή σας και τη συμβατότητα του προγράμματος περιήγησης και δοκιμάστε ξανά. Αν το κεφάλαιο άλλαξε, ακυρώστε την ανάλυση και ξεκινήστε από την αρχή.</string>
+  <string name="lessonInitialComment">Βοηθήστε τον παίκτη με ένα σχόλιο να βρει την πρώτη κίνηση.</string>
+  <string name="lessonIntroduction">Παρουσιάστε το μάθημα με ένα σχόλιο.</string>
+  <string name="lessonOpponentFirstMove">Παίξτε την πρώτη κίνηση του αντιπάλου στη σκακιέρα.</string>
+  <string name="lessonNextMoveComment">Εξηγήστε σε ένα σχόλιο την κίνηση του αντιπάλου και βοηθήστε τον παίκτη να βρει την επόμενη κίνηση.</string>
+  <string name="lessonCorrectMoveComment">Σχολιάστε τη σωστή κίνηση του παίκτη ή αφήστε το πεδίο κενό για να προχωρήσετε στην επόμενη κίνηση.</string>
+  <string name="lessonAddVariations">Προσθέστε βαριάντες για να εξηγήσετε γιατί ορισμένες άλλες κινήσεις είναι λανθασμένες.</string>
+  <string name="lessonWrongMoveComment">Εξηγήστε σε ένα σχόλιο γιατί αυτή η κίνηση είναι λανθασμένη.</string>
+  <string name="lessonPromoteCorrectMove">Αν είναι η σωστή κίνηση, ορίστε τη βαριάντα της ως κύρια συνέχεια.</string>
+  <string name="lessonOtherWrongMoves">Αν παιχτεί οποιαδήποτε άλλη λανθασμένη κίνηση:</string>
+  <string name="lessonExplainOtherMoves">Εξηγήστε γιατί όλες οι άλλες κινήσεις είναι λανθασμένες.</string>
+  <string name="lessonOptionalHint">Προαιρετική υπόδειξη που μπορεί να ζητήσει ο παίκτης:</string>
+  <string name="lessonHintPlaceholder">Δώστε στον παίκτη ένα στοιχείο που θα τον βοηθήσει να βρει τη σωστή κίνηση.</string>
+  <string name="deletePinnedComment">Να διαγραφεί το καρφιτσωμένο σχόλιο;</string>
+  <string name="saveAndClose">Αποθήκευση και κλείσιμο</string>
+  <string name="insertChapter">Εισαγωγή ως κεφάλαιο</string>
+  <string name="insertLine">Εισαγωγή σε αυτό το κεφάλαιο</string>
+  <string name="blackDefeatRedCanNotWin">Τα μαύρα χάνουν, αλλά τα κόκκινα δεν μπορούν να κερδίσουν</string>
+  <string name="redDefeatBlackCanNotWin">Τα κόκκινα χάνουν, αλλά τα μαύρα δεν μπορούν να κερδίσουν</string>
+  <string name="redIsSlightlyBetter">Μικρή υπεροχή των κόκκινων</string>
+  <string name="redIsBetter">Υπεροχή των κόκκινων</string>
+  <string name="redIsWinning">Τα κόκκινα έχουν κερδισμένη θέση</string>
+  <string name="recordedResult">Καταγεγραμμένο αποτέλεσμα</string>
+  <string name="openingBook">Βιβλίο ανοιγμάτων</string>
+  <string name="endgameTablebase">Βάση δεδομένων φινάλε</string>
+  <string name="distanceToMate">Απόσταση μέχρι το ματ</string>
+  <string name="distanceToConversion">Απόσταση μέχρι τη μετατροπή της θέσης</string>
+  <string name="tablebaseRulesExplanation">Οι αξιολογήσεις της βάσης δεδομένων ακολουθούν τους κανόνες της AXF. Οι κανόνες του κεφαλαίου σας και το πλήρες ιστορικό κινήσεων καθορίζουν τις νόμιμες κινήσεις και την έκβαση της παρτίδας.</string>
+  <string name="xiangqiCloudDatabase">Διαδικτυακή βάση δεδομένων σιανγκτσί</string>
+  <string name="noBookPosition">Δεν βρέθηκε αντίστοιχη θέση στη βάση δεδομένων.</string>
+  <string name="tablebaseWin">Νίκη</string>
+  <string name="tablebaseLoss">Ήττα</string>
+  <string name="olderPgnExport">Παλιότερη εξαγωγή PGN με περιγραφή σε πολλές γραμμές;</string>
+  <string name="olderPgnExportExplanation">Σε ορισμένες παλιότερες εξαγωγές υπάρχουν αλλαγές γραμμής μέσα σε περιγραφές σε εισαγωγικά. Η εισαγωγή τους δεν είναι ασφαλής. Αν λείπει το τελικό εισαγωγικό, οι κινήσεις μιας άλλης παρτίδας μπορεί να εκληφθούν ως κείμενο της περιγραφής. Τα δεδομένα που καταχωρίσατε διατηρήθηκαν.</string>
+  <string name="olderPgnExportInstructions">Κρατήστε το αρχικό αρχείο. Ανοίξτε την αρχική μελέτη, κατεβάστε ξανά το PGN της μελέτης ή του κεφαλαίου και επιλέξτε εδώ το νέο αρχείο. Μπορείτε επίσης να εισαγάγετε παρακάτω τη διεύθυνση URL της αρχικής μελέτης ή του κεφαλαίου για απευθείας λήψη.</string>
+  <string name="originalStudyUrl">Διεύθυνση URL της αρχικής μελέτης ή του κεφαλαίου</string>
+  <string name="originalStudyUrlHelp">Εισαγάγετε μια διεύθυνση URL μελέτης ή κεφαλαίου από αυτόν τον ιστότοπο.</string>
+  <string name="olderPgnWithoutOriginal">Αν η αρχική μελέτη δεν είναι διαθέσιμη, ζητήστε νέα εξαγωγή από τον δημιουργό της. Η φόρμα δεν μπορεί να ανακτήσει αυτόματα ένα αρχείο παλιάς μορφής χωρίς την αρχική μελέτη. Κρατήστε το για έλεγχο με το χέρι. Μην αφαιρέσετε τις αλλαγές γραμμής για να αναγκάσετε το σύστημα να το εισαγάγει.</string>
+  <string name="keepOriginalPgnFile">Λήψη του αρχικού αρχείου χωρίς αλλαγές</string>
+  <string name="previousPgnImportCompleted">Η προηγούμενη εισαγωγή ολοκληρώθηκε. Τυχόν νεότερα δεδομένα που εμφανίζονται εδώ δεν έχουν υποβληθεί.</string>
+  <string name="previousPgnImportUnconfirmed">Η προηγούμενη εισαγωγή απέτυχε ή δεν ήταν δυνατή η επιβεβαίωσή της. Τα τρέχοντα δεδομένα σας διατηρήθηκαν. Ελέγξτε τα κεφάλαια της μελέτης πριν υποβάλετε ξανά τα δεδομένα, ιδίως αν διακόπηκε η σύνδεση.</string>
+  <string name="addInlineTitle">Προσθήκη τίτλου στη λίστα κινήσεων</string>
+  <string name="editInlineTitle">Επεξεργασία τίτλου στη λίστα κινήσεων</string>
+  <string name="removeInlineTitle">Αφαίρεση τίτλου</string>
+  <string name="inlineTitlePlaceholder">Σύντομος τίτλος που εμφανίζεται μέσα στη λίστα κινήσεων…</string>
+  <string name="clearComment">Εκκαθάριση σχολίου</string>
+  <string name="commentOnMove">Σχόλιο στην κίνηση %s</string>
+  <string name="initialPosition">Αρχική θέση</string>
+  <string name="lessonHint">Υπόδειξη</string>
+  <string name="lessonWrongMoves">Λανθασμένες κινήσεις</string>
+  <string name="lessonPromptLabel">Προτροπή</string>
+  <string name="lessonPromptOnMove">Προτροπή (%s)</string>
+  <string name="lessonFeedbackOnMove">Ανατροφοδότηση (%s)</string>
+  <string name="lessonWrongMoveOnMove">Λανθασμένη κίνηση (%s)</string>
+  <string name="lessonAddWrongMove">Προσθήκη λανθασμένης κίνησης</string>
+  <string name="lessonMakeCorrectMove">Παίξτε τη σωστή κίνηση</string>
+  <string name="lessonGuideTitle">Οδηγός διαδραστικού μαθήματος</string>
+  <string name="lessonGuideMainline">Κύρια συνέχεια: η σωστή σειρά κινήσεων. Γράψτε προτροπές μετά τις κινήσεις του αντιπάλου και σχόλια ανατροφοδότησης μετά τις κινήσεις του παίκτη.</string>
+  <string name="lessonGuideVariations">Βαριάντες: συγκεκριμένες λανθασμένες κινήσεις που μπορεί να δοκιμάσει ο παίκτης, καθεμιά με τη δική της εξήγηση.</string>
+  <string name="lessonGuideHints">Υποδείξεις και λανθασμένες κινήσεις: πριν παίξει ο παίκτης, προσθέστε μια «Υπόδειξη» που μπορεί να ζητήσει. Αφού παίξει, χρησιμοποιήστε τις «Λανθασμένες κινήσεις» για κάθε κίνηση που δεν περιλαμβάνεται στη λίστα.</string>
+  <string name="hasComment">Υπάρχει σχόλιο</string>
+  <string name="hasHint">Υπάρχει υπόδειξη</string>
+  <string name="showHiddenVariations">Εμφάνιση κρυφών βαριαντών</string>
+  <string name="studySidebar">Κεφάλαια και συνομιλία</string>
+  <string name="autoSaves">Αυτόματη αποθήκευση</string>
+  <string name="collapseSidebar">Σύμπτυξη πλαϊνής στήλης</string>
+  <string name="expandSidebar">Εμφάνιση κεφαλαίων και συνομιλίας</string>
+  <string name="collapseAnalysis">Σύμπτυξη ανάλυσης</string>
+  <string name="dragToResizeOrCollapse">Σύρετε για αλλαγή μεγέθους ή πέρα από την άκρη για σύμπτυξη</string>
+  <string name="analyzeMainLine">Ανάλυση κύριας συνέχειας</string>
+  <string name="analyzeAllVariations">Ανάλυση όλων των βαριαντών</string>
+  <string name="analysisSettings">Ρυθμίσεις ανάλυσης</string>
+  <string name="evalGraphMainLine">Κύρια συνέχεια</string>
+  <string name="evalGraphAllVariants">Όλες οι παραλλαγές</string>
+  <string name="reanalyze">Νέα ανάλυση</string>
+  <string name="reanalyzeMainLine">Νέα ανάλυση κύριας συνέχειας</string>
+  <string name="reanalyzeCurrentLine">Νέα ανάλυση τρέχουσας συνέχειας</string>
+  <string name="reanalyzeAll">Νέα ανάλυση όλων</string>
+  <string name="currentLine">Τρέχουσα συνέχεια</string>
+  <string name="allVariations">Όλα</string>
+  <string name="variationNumber">Βαριάντα %s</string>
+  <string name="clickToJump">Κάντε κλικ για μετάβαση</string>
+  <string name="currentMove">Τρέχουσα κίνηση</string>
+  <string name="invalidSocketData">Μη έγκυρα δεδομένα %s</string>
+  <string name="invalidDrawingAnnotations">Μη έγκυρες επισημάνσεις στη σκακιέρα ή περισσότερα από 32 σχήματα</string>
+  <string name="invalidCommentText">Μη έγκυρο κείμενο σχολίου</string>
+  <string name="invalidCommentTitle">Μη έγκυρος τίτλος σχολίου</string>
+  <string name="maximumNodeCountExceeded">Η μελέτη υπερβαίνει τον μέγιστο αριθμό κόμβων</string>
 </resources>

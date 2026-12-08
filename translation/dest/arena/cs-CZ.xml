@@ -88,4 +88,8 @@ Například, umístíte se 3 v turnaji o 100 hráčích tak rank je 3%. Umístí
   <string name="onlyTitledHelp">Požadovat oficiální titul k připojení se do turnaje</string>
   <string name="tournamentPairingsAreNowClosed">Turnajové rozlosování je nyní uzavřeno.</string>
   <string name="berserkRate">Berserkův mat</string>
+  <string name="rankAverageHelp">Průměrné umístění udává vaše obvyklé pořadí vzhledem k celkovému počtu hráčů v každém turnaji.
+Jde o měřítko umístění v turnajích, nikoli vašeho obecného ratingu.
+
+Například průměrné umístění 3 % znamená, že obvykle skončíte mezi nejlepšími 3 % (například 30. z 1 000 hráčů).</string>
 </resources>

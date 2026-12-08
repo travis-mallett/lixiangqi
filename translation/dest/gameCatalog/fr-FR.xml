@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="gameCatalogNoStandings">Impossible de calculer un classement à partir des sources sélectionnées.</string>
+  <string name="gameCatalogRedWins">Victoires des Rouges</string>
+  <string name="gameCatalogDraws">Parties nulles</string>
+  <string name="gameCatalogBlackWins">Victoires des Noirs</string>
+  <string name="gameCatalogNoOpenings">Aucune classification d’ouverture n’est disponible.</string>
+  <string name="gameCatalogNoVenues">Aucune information sur les lieux de jeu.</string>
+  <string name="gameCatalogUnspecifiedRound">Ronde non précisée</string>
+  <string name="gameCatalogUnrecordedDate">Date non renseignée</string>
+  <string name="gameCatalogRoundSummary">%1$s rondes recensées · %2$s parties</string>
+  <string name="gameCatalogNoMatchingRounds">Aucune ronde ni partie ne correspond aux sources sélectionnées.</string>
+  <string name="gameCatalogOutcome">Résultat</string>
+  <string name="gameCatalogGameColumn">Partie</string>
+  <string name="gameCatalogAnalysisLink">Analyse ↗</string>
+  <string name="gameCatalogOpenGameAnalysis">Ouvrir l’analyse de la partie %1$s contre %2$s</string>
+  <string name="gameCatalogUnavailable">La base de parties est indisponible.</string>
+  <string name="gameCatalogEventNotFound">Aucun événement dans la base ne correspond à « %1$s ».</string>
+  <string name="gameCatalogTitleWithName">%1$s — Base de parties</string>
+  <string name="gameCatalogNoGamesForSources">Aucune partie ne correspond aux sources sélectionnées.</string>
+  <string name="gameCatalogEventLoaded">Statistiques de l’événement chargées</string>
+  <string name="gameCatalogUpdatingEvent">Mise à jour des statistiques de l’événement…</string>
+  <string name="gameCatalogNoEventSelected">Aucun événement de la base n’a été sélectionné.</string>
+  <string name="gameCatalogUndatedMatches">%1$s parties correspondantes n’ont pas de date précise.</string>
+  <string name="gameCatalogNoDatedMatches">Aucune partie datée ne correspond aux filtres actuels.</string>
+  <string name="gameCatalogTimelinePointLabel">%1$s : %2$s parties</string>
+  <string name="gameCatalogUndatedSuffix">%1$s sans date précise</string>
+  <string name="gameCatalogDatedSummary">%1$s parties datées · %2$s%3$s</string>
+  <string name="gameCatalogDateRangeAria">%1$s parties datées correspondant aux filtres, du %2$s au %3$s</string>
+  <string name="gameCatalogViewNamedPlayer">Ouvrir la fiche de %1$s</string>
+  <string name="gameCatalogOpenPlayerPage">Ouvrir la fiche de %1$s dans la base</string>
+  <string name="gameCatalogOpenEventStats">Ouvrir les statistiques de %1$s</string>
+  <string name="gameCatalogNoGamesForFilters">Aucune partie ne correspond à ces filtres.</string>
+  <string name="gameCatalogSelectSource">Sélectionnez au moins une source.</string>
+  <string name="gameCatalogFirstPage">Page 1</string>
+  <string name="gameCatalogLoading">Chargement des parties…</string>
+  <string name="gameCatalogNotAvailableYet">La base de parties n’est pas encore disponible.</string>
+  <string name="gameCatalogPageOf">Page %1$s sur %2$s</string>
+  <string name="gameCatalogNoOpponents">Aucun nom d’adversaire n’est disponible.</string>
+  <string name="gameCatalogUndatedGames">%1$s parties n’ont pas de date précise.</string>
+  <string name="gameCatalogNoDatedGames">Ces sources ne contiennent aucune partie datée.</string>
+  <string name="gameCatalogPlayerDatedSummary">%1$s parties datées · %2$s–%3$s%4$s</string>
+  <string name="gameCatalogNoGamesAvailable">Aucune partie n’est disponible pour les sources sélectionnées.</string>
+  <string name="gameCatalogPlayerNotFound">Aucun joueur dans la base ne correspond à « %1$s ».</string>
+  <string name="gameCatalogPlayerLoaded">Statistiques du joueur chargées</string>
+  <string name="gameCatalogUpdatingPlayer">Mise à jour des statistiques du joueur…</string>
+  <string name="gameCatalogReturnToPositionAfter">Revenir à la position après %1$s</string>
+  <string name="gameCatalogSideFilterHelp">Seules les parties où ce joueur avait les %1$s sont affichées. Quand c’est à lui de jouer, chaque ligne présente un de ses coups. Quand c’est à l’adversaire de jouer, elle montre la suite qui a mené à sa réponse.</string>
+  <string name="gameCatalogNoPlayerSelected">Aucun joueur de la base n’a été sélectionné.</string>
+  <string name="gameCatalogMasterGames">Parties de maîtres</string>
+  <string name="gameCatalogAncientManuals">Manuels anciens</string>
+  <string name="gameCatalogOnlineTournaments">Tournois en ligne</string>
+  <string name="gameCatalogTopGames">Meilleures parties</string>
+  <string name="gameCatalogTopBlitzGames">Meilleures parties de blitz</string>
+  <string name="gameCatalogOtherGames">Autres parties</string>
+  <string name="gameCatalogUnder24Moves">Moins de 24 coups</string>
+  <string name="gameCatalogPlayerUploads">Parties importées par les joueurs</string>
+  <string name="gameCatalogUnassignedGames">Parties sans catégorie</string>
+  <plurals name="catalogWeeklyAdded">
+    <item quantity="one">nouvelle partie ajoutée cette semaine !</item>
+    <item quantity="other">nouvelles parties ajoutées cette semaine !</item>
+  </plurals>
+  <string name="gameCatalogShowingGames">Parties %1$s à %2$s sur %3$s</string>
+  <string name="gameCatalogPlayerRecordSummary">%1$s parties recensées · %2$s–%3$s · %4$s</string>
+  <plurals name="gameCatalogEventCount">
+    <item quantity="one">%2$s événement</item>
+    <item quantity="other">%2$s événements</item>
+  </plurals>
+  <plurals name="gameCatalogPlaceGameCount">
+    <item quantity="one">%2$s · %3$s partie</item>
+    <item quantity="other">%2$s · %3$s parties</item>
+  </plurals>
+  <string name="gameCatalogEventRecordSummary">%1$s parties recensées · %2$s · %3$s joueurs</string>
+  <string name="gameCatalogNumberedRound">Ronde %s</string>
+</resources>

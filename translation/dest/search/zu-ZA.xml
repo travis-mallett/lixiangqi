@@ -1,19 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="search">Sesha</string>
-  <string name="advancedSearch">Ucwaningo Olujulile</string>
-  <string name="opponentName">Igama eliphikisayo</string>
-  <string name="loser">Isahluleki</string>
+  <string name="advancedSearch">Ukusesha okuthuthukile</string>
+  <string name="opponentName">Igama lalowo odlala naye</string>
+  <string name="loser">Ohluliwe</string>
   <string name="from">Kusuka</string>
-  <string name="to">To</string>
+  <string name="to">Kuya</string>
   <string name="humanOrComputer">Ukuthi ophikisana naye womdlali wayengumuntu noma eyikhompyutha</string>
-  <string name="aiLevel">A.I. izinga</string>
+  <string name="aiLevel">Izinga lekhompyutha</string>
   <string name="source">Umthombo</string>
-  <string name="nbTurns">Inani lokushintshana</string>
+  <string name="nbTurns">Inani lamathuba okudlala</string>
   <string name="result">Umphumela</string>
-  <string name="winnerColor">Umbala wokuwina</string>
+  <string name="winnerColor">Umbala wonqobile</string>
   <string name="date">Usuku</string>
   <string name="sortBy">Hlunga nge</string>
   <string name="analysis">Ukuhlaziywa</string>
   <string name="onlyAnalysed">Imidlalo kuphela lapho ukuhlaziywa kwekhompyutha kutholakala khona</string>
+  <plurals name="searchInXGames">
+    <item quantity="one">Sesha emdlalweni we-xiangqi ongu-%s</item>
+    <item quantity="other">Sesha emidlalweni ye-xiangqi engu-%s</item>
+  </plurals>
+  <plurals name="xGamesFound">
+    <item quantity="one">Kutholakele umdlalo owodwa</item>
+    <item quantity="other">Kutholakele imidlalo engu-%s</item>
+  </plurals>
+  <string name="color">Umbala</string>
+  <string name="evaluation">Ukuhlola</string>
+  <string name="maxNumber">Inani eliphezulu</string>
+  <string name="maxNumberExplanation">Inani eliphezulu lemidlalo ezovela emiphumeleni</string>
+  <string name="include">Faka</string>
+  <string name="descending">Kusukela kokukhulu kuya kokuncane</string>
+  <string name="ascending">Kusukela kokuncane kuya kokukhulu</string>
+  <plurals name="gamesFound">
+    <item quantity="one">Kutholakele umdlalo ongu-%s</item>
+    <item quantity="other">Kutholakele imidlalo engu-%s</item>
+  </plurals>
+  <string name="ratingExplanation">Isilinganiso samaphuzu abadlali bobabili</string>
+  <string name="invalidDateRange">Usuku nesikhathi sokuqala kumelwe kwandulele usuku nesikhathi sokuphela.</string>
+  <string name="all">Konke</string>
+  <string name="sourceFriend">Umngani</string>
+  <string name="sourceAi">Ikhompyutha</string>
+  <string name="sourcePosition">Isimo sebhodi</string>
+  <string name="sourceArena">Inkundla</string>
+  <string name="sourceSimul">Ukudlala nabaningi kanyekanye</string>
+  <string name="sourcePool">Iqembu lokumatanisa</string>
+  <string name="sourceSwiss">Uhlelo lwaseSwitzerland</string>
+  <string name="computerLevel">izinga %s</string>
+  <string name="resultClockFlag">Isikhathi siphelile</string>
+  <string name="resultVariantEnd">Isiphetho ngokwemithetho yohlobo lomdlalo</string>
+  <string name="resultInsufficientMaterialClaim">Isimangalo sokuthi izinhlamvu azanele ukunqoba</string>
+  <string name="resultMate">Ujenene uhlaselwe wavaleleka</string>
+  <string name="resultResign">Ukuvuma ukuhlulwa</string>
 </resources>

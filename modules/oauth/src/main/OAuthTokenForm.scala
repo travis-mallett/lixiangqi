@@ -23,7 +23,9 @@ object OAuthTokenForm:
   def adminChallengeTokens(max: Int = 1000) = Form(
     mapping(
       "description" -> descriptionField,
-      "users" -> cleanText.verifying(s"No more than $max users", _.split(',').sizeIs <= max)
+      "users" -> cleanText.verifying(
+        lila.common.Form.localizedError[String]("validation:tooManyUsers", max)(_.split(',').sizeIs <= max)
+      )
     )(AdminChallengeTokensData.apply)(unapply)
   )
 

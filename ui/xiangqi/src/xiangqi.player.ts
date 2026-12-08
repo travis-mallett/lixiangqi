@@ -10,6 +10,7 @@ import {
 } from 'lib/board';
 import { requestXiangqi } from 'lib/game/xiangqiApi';
 
+import { sourceLabels } from './catalogSourceLabels';
 import {
   analysisGameUrl,
   catalogSources,
@@ -17,7 +18,6 @@ import {
   databasePlayerUrl,
   formatRecordedDate,
   resultLabel,
-  sourceLabels,
   type CatalogDirection,
   type CatalogGame,
   type CatalogPlayer,
@@ -217,7 +217,7 @@ function renderInsights(summary: PlayerDatabaseSummary): void {
       ),
     ),
   );
-  if (!summary.topOpponents.length) opponents.textContent = 'No opponent names are available.';
+  if (!summary.topOpponents.length) opponents.textContent = i18n.gameCatalog.gameCatalogNoOpponents;
 
   const openings = required('#player-openings');
   openings.replaceChildren(
@@ -225,7 +225,7 @@ function renderInsights(summary: PlayerDatabaseSummary): void {
       rankedRow(opening.name, opening.games, `${percentage(opening.games, summary.totalGames)}%`),
     ),
   );
-  if (!summary.topOpenings.length) openings.textContent = 'No opening classifications are available.';
+  if (!summary.topOpenings.length) openings.textContent = i18n.gameCatalog.gameCatalogNoOpenings;
 
   for (const list of [opponents, openings]) {
     const counts = [...list.querySelectorAll<HTMLElement>('.player-database__ranked-row strong')].map(
@@ -308,8 +308,8 @@ function renderTimeline(timeline: PlayerDatabaseResult['timeline']): void {
   if (!points.length) {
     timelineChart.replaceChildren();
     timelineSummary.textContent = timeline.undated
-      ? `${timeline.undated.toLocaleString()} games do not have a precise date.`
-      : 'No dated games are available for these sources.';
+      ? i18n.gameCatalog.gameCatalogUndatedGames(timeline.undated.toLocaleString())
+      : i18n.gameCatalog.gameCatalogNoDatedGames;
     return;
   }
 
@@ -374,11 +374,15 @@ function renderTimeline(timeline: PlayerDatabaseResult['timeline']): void {
   timelineChart.replaceChildren(svg);
   timelineChart.scrollLeft = timelineChart.scrollWidth;
   const dated = points.reduce((sum, point) => sum + point.count, 0);
-  const undated = timeline.undated ? ` · ${timeline.undated.toLocaleString()} without a precise date` : '';
-  timelineSummary.textContent = `${dated.toLocaleString()} dated games · ${timelineLabel(
-    first,
-    timeline.unit,
-  )}–${timelineLabel(last, timeline.unit)}${undated}`;
+  const undated = timeline.undated
+    ? ' · ' + i18n.gameCatalog.gameCatalogUndatedSuffix(timeline.undated.toLocaleString())
+    : '';
+  timelineSummary.textContent = i18n.gameCatalog.gameCatalogPlayerDatedSummary(
+    dated.toLocaleString(),
+    timelineLabel(first, timeline.unit),
+    timelineLabel(last, timeline.unit),
+    undated,
+  );
 }
 
 function playerSearchTerm(player: CatalogPlayer): string {
@@ -391,7 +395,7 @@ function playerCell(game: CatalogGame, color: 'red' | 'black'): HTMLTableCellEle
   if (game.playerColor === color) cell.classList.add('player-database__selected-player');
   const link = document.createElement('a');
   link.className = 'games-database__player';
-  link.textContent = player.name || 'Unknown';
+  link.textContent = player.name || i18n.site.unknown;
   link.href = databasePlayerUrl(playerSearchTerm(player));
   cell.append(link);
   if (player.rating) {
@@ -440,7 +444,7 @@ function renderGames(games: CatalogGame[]): void {
     const cell = document.createElement('td');
     cell.colSpan = 8;
     cell.className = 'games-database__empty';
-    cell.textContent = 'No games are available for the selected sources.';
+    cell.textContent = i18n.gameCatalog.gameCatalogNoGamesAvailable;
     row.append(cell);
     gameRows.replaceChildren(row);
     return;
@@ -449,7 +453,10 @@ function renderGames(games: CatalogGame[]): void {
     ...games.map(game => {
       const row = document.createElement('tr');
       row.tabIndex = 0;
-      row.setAttribute('aria-label', `Open ${game.red.name} versus ${game.black.name} in Analysis`);
+      row.setAttribute(
+        'aria-label',
+        i18n.gameCatalog.gameCatalogOpenGameAnalysis(game.red.name, game.black.name),
+      );
       row.append(
         sourceCell(game),
         textCell(game.playedAt ?? (game.year ? String(game.year) : undefined)),
@@ -494,11 +501,11 @@ function renderSourceCounts(result: PlayerDatabaseResult): void {
 }
 
 function renderProfile(result: PlayerDatabaseResult): void {
-  if (!result.available) throw new Error(result.error || 'The games database is unavailable.');
-  if (!result.player) throw new Error(`No database player matches “${requestedPlayer}”.`);
+  if (!result.available) throw new Error(result.error || i18n.gameCatalog.gameCatalogUnavailable);
+  if (!result.player) throw new Error(i18n.gameCatalog.gameCatalogPlayerNotFound(requestedPlayer));
   playerNameElement.textContent = result.player.name;
   if (!document.querySelector('.pro-player-profile'))
-    document.title = `${result.player.name} — Games Database`;
+    document.title = i18n.gameCatalog.gameCatalogTitleWithName(result.player.name);
   renderSourceCounts(result);
   renderGames(result.games);
   renderSort();
@@ -506,9 +513,16 @@ function renderProfile(result: PlayerDatabaseResult): void {
   const first = total ? (page - 1) * result.pageSize + 1 : 0;
   const last = Math.min(page * result.pageSize, total);
   gamesSummary.textContent = total
-    ? `Showing ${first.toLocaleString()}–${last.toLocaleString()} of ${total.toLocaleString()} games`
-    : 'No games match the selected sources.';
-  pageLabel.textContent = `Page ${page} of ${Math.max(1, Math.ceil(total / result.pageSize))}`;
+    ? i18n.gameCatalog.gameCatalogShowingGames(
+        first.toLocaleString(),
+        last.toLocaleString(),
+        total.toLocaleString(),
+      )
+    : i18n.gameCatalog.gameCatalogNoGamesForSources;
+  pageLabel.textContent = i18n.gameCatalog.gameCatalogPageOf(
+    page,
+    Math.max(1, Math.ceil(total / result.pageSize)),
+  );
   previousButton.disabled = page <= 1;
   nextButton.disabled = page * result.pageSize >= total;
 
@@ -517,13 +531,17 @@ function renderProfile(result: PlayerDatabaseResult): void {
     renderInsights(result.summary);
     const firstDate = formatRecordedDate(result.summary.firstPlayedAt);
     const lastDate = formatRecordedDate(result.summary.lastPlayedAt);
-    const eventLabel = result.summary.events === 1 ? 'event' : 'events';
-    playerRangeElement.textContent = `${result.summary.totalGames.toLocaleString()} recorded games · ${firstDate}–${lastDate} · ${result.summary.events.toLocaleString()} ${eventLabel}`;
+    playerRangeElement.textContent = i18n.gameCatalog.gameCatalogPlayerRecordSummary(
+      result.summary.totalGames.toLocaleString(),
+      firstDate,
+      lastDate,
+      i18n.gameCatalog.gameCatalogEventCount(result.summary.events, result.summary.events.toLocaleString()),
+    );
   } else {
     renderEmptySummary();
-    playerRangeElement.textContent = 'No games match the selected sources.';
+    playerRangeElement.textContent = i18n.gameCatalog.gameCatalogNoGamesForSources;
   }
-  pageStatus.textContent = 'Player statistics loaded';
+  pageStatus.textContent = i18n.gameCatalog.gameCatalogPlayerLoaded;
   pageStatus.classList.remove('error');
   pageContent.hidden = false;
   renderTimeline(result.timeline);
@@ -534,7 +552,7 @@ async function loadProfile(): Promise<void> {
   const controller = new AbortController();
   profileController = controller;
   saveUrlState();
-  pageStatus.textContent = 'Updating player statistics…';
+  pageStatus.textContent = i18n.gameCatalog.gameCatalogUpdatingPlayer;
   pageStatus.classList.remove('error');
   gameRows.setAttribute('aria-busy', 'true');
   try {
@@ -635,7 +653,7 @@ async function initializeExplorer(initialSide: ExplorerColor, bootstrap: PlayerP
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = entry.notation || entry.move || '';
-        button.title = `Return to position after ${button.textContent}`;
+        button.title = i18n.gameCatalog.gameCatalogReturnToPositionAfter(button.textContent);
         button.addEventListener('click', () => {
           if (pending) return;
           positions.splice(index + 2);
@@ -681,9 +699,9 @@ async function initializeExplorer(initialSide: ExplorerColor, bootstrap: PlayerP
     blackSideButton.classList.toggle('active', side === 'black');
     redSideButton.setAttribute('aria-pressed', String(side === 'red'));
     blackSideButton.setAttribute('aria-pressed', String(side === 'black'));
-    const actor = side === 'red' ? 'Red' : 'Black';
+    const actor = side === 'red' ? i18n.site.red : i18n.site.black;
     required('#player-repertoire-explanation').textContent =
-      `Showing games where this player was ${actor}. On the player’s turns, the rows are their choices; on the opponent’s turns, the rows show the lines that led to those replies.`;
+      i18n.gameCatalog.gameCatalogSideFilterHelp(actor);
     saveUrlState(side);
   }
 
@@ -708,7 +726,7 @@ export default function init(bootstrap: PlayerPageBootstrap = {}): void {
   endpoint = bootstrap.explorerEndpoint || '';
   requestedPlayer = bootstrap.player?.trim() || '';
   if (!requestedPlayer) {
-    pageStatus.textContent = 'No database player was selected.';
+    pageStatus.textContent = i18n.gameCatalog.gameCatalogNoPlayerSelected;
     pageStatus.classList.add('error');
     return;
   }

@@ -138,4 +138,6 @@ Nejvíce se tomu blíží Švýcarský systém s velkým počtem kol, kdy je mo�
   <string name="byes">Propustky</string>
   <string name="absences">Absence</string>
   <string name="tieBreak">Tiebreak</string>
+  <string name="predefinedUsersHelp">Zadejte jedno uživatelské jméno na řádek. Připojit se budou moci pouze tito hráči.
+Ponechte prázdné, chcete-li umožnit připojení všem způsobilým hráčům.</string>
 </resources>

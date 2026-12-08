@@ -20,4 +20,23 @@
   <string name="videoNotFound">Video nicht gefunden!</string>
   <string name="xByY">%1$s von %2$s</string>
   <string name="allNbVideoTags">Alle %s Video-Schlagworte</string>
+  <string name="seeAll">Alle anzeigen</string>
+  <string name="curatedOrder">Empfohlene Reihenfolge</string>
+  <string name="uploadNewest">Upload-Datum (neueste zuerst)</string>
+  <string name="uploadOldest">Upload-Datum (älteste zuerst)</string>
+  <string name="mostViewed">Meistgesehen auf LiXiangQi</string>
+  <string name="titleOrder">Titel</string>
+  <string name="libraryViewsHelp">Es zählen Aufrufe von angemeldeten LiXiangQi-Nutzern.</string>
+  <string name="browseByLevel">Entdecke Videos nach Niveau und Thema.</string>
+  <string name="manageTags">Schlagwörter verwalten</string>
+  <string name="tagDescription">Beschreibung des Schlagworts</string>
+  <string name="editTag">Schlagwort bearbeiten</string>
+  <string name="tagOrderHelp">Ordne die Abschnitte auf der Videoseite an. Ziehe Zeilen an ihrem Griff oder verwende die Pfeilschaltflächen. Wähle ein Schlagwort, um die Beschreibung und die Videoreihenfolge zu bearbeiten.</string>
+  <string name="saveOrder">Reihenfolge speichern</string>
+  <string name="backToVideos">Zurück zu den Videos</string>
+  <string name="reorderVideos">Videos neu anordnen</string>
+  <string name="videoOrderHelp">Lege die empfohlene Reihenfolge innerhalb dieses Schlagworts fest. Ziehe Zeilen an ihrem Griff oder verwende die Pfeilschaltflächen.</string>
+  <string name="moveUp">Nach oben verschieben</string>
+  <string name="moveDown">Nach unten verschieben</string>
+  <string name="uploadDateHelp">Videos ohne bekanntes Upload-Datum erscheinen zuletzt.</string>
 </resources>

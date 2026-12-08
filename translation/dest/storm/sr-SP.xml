@@ -9,14 +9,14 @@
   <string name="previousHighscoreWasX">Претходни рекорд је био %s</string>
   <string name="playAgain">Играј опет</string>
   <plurals name="xRuns">
-    <item quantity="one">1 рунда</item>
+    <item quantity="one">%s рунда</item>
     <item quantity="few">%s рунде</item>
     <item quantity="other">%s рунди</item>
   </plurals>
   <plurals name="playedNbRunsOfPuzzleStorm">
-    <item quantity="one">Одиграли једну рунду %2$s-а</item>
-    <item quantity="few">Одиграли %1$s рунде %2$s-а</item>
-    <item quantity="other">Одиграли %1$s рунди %2$s-а</item>
+    <item quantity="one">Одиграна %1$s рунда у игри %2$s</item>
+    <item quantity="few">Одигране %1$s рунде у игри %2$s</item>
+    <item quantity="other">Одиграно %1$s рунди у игри %2$s</item>
   </plurals>
   <string name="highscoreX">Рекорд: %s</string>
   <string name="score">Резултат</string>
@@ -33,4 +33,32 @@
   <string name="viewBestRuns">Погледајте најбоље рунде</string>
   <string name="bestRunOfDay">Најбоља рунда дана</string>
   <string name="runs">Рунде</string>
+  <string name="youPlayTheWhitePiecesInAllPuzzles">У свим задацима играш црвеним фигурама</string>
+  <string name="youPlayTheBlackPiecesInAllPuzzles">У свим задацима играш црним фигурама</string>
+  <string name="getReady">Припреми се!</string>
+  <string name="waitingForMorePlayers">Чекамо да се придружи још играча…</string>
+  <string name="raceComplete">Трка је завршена!</string>
+  <string name="spectating">Посматраш</string>
+  <string name="joinTheRace">Придружи се трци!</string>
+  <string name="startTheRace">Покрени трку</string>
+  <string name="yourRankX">Твој пласман: %s</string>
+  <string name="waitForRematch">Сачекај реванш</string>
+  <string name="nextRace">Следећа трка</string>
+  <string name="joinRematch">Придружи се реваншу</string>
+  <string name="waitingToStart">Чека се почетак</string>
+  <string name="createNewGame">Направи нову партију</string>
+  <string name="joinPublicRace">Придружи се јавној трци</string>
+  <string name="raceYourFriends">Тркај се с пријатељима</string>
+  <string name="skip">прескочи</string>
+  <string name="skipHelp">Можеш да прескочиш један потез по трци:</string>
+  <string name="skipExplanation">Прескочи овај потез да сачуваш низ! То можеш само једном по трци.</string>
+  <string name="failedPuzzles">Нерешени задаци</string>
+  <string name="slowPuzzles">Задаци који су трајали дуго</string>
+  <string name="skippedPuzzle">Прескочени задатак</string>
+  <string name="thisWeek">Ове недеље</string>
+  <string name="thisMonth">Овог месеца</string>
+  <string name="allTime">Од почетка</string>
+  <string name="clickToReload">Кликни да поново учиташ</string>
+  <string name="thisRunHasExpired">Ова рунда је истекла!</string>
+  <string name="thisRunWasOpenedInAnotherTab">Ова рунда је отворена на другој картици!</string>
 </resources>

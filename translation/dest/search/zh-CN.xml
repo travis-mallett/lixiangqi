@@ -33,4 +33,19 @@
     <item quantity="other">找到 %s 场对局</item>
   </plurals>
   <string name="ratingExplanation">双方棋手的平均等级分</string>
+  <string name="invalidDateRange">开始日期和时间必须早于结束日期和时间。</string>
+  <string name="all">全部</string>
+  <string name="sourceFriend">好友</string>
+  <string name="sourceAi">电脑</string>
+  <string name="sourcePosition">指定局面</string>
+  <string name="sourceArena">竞技场</string>
+  <string name="sourceSimul">车轮战</string>
+  <string name="sourcePool">匹配池</string>
+  <string name="sourceSwiss">瑞士制</string>
+  <string name="computerLevel">第 %s 级</string>
+  <string name="resultClockFlag">超时</string>
+  <string name="resultVariantEnd">变体规则终局</string>
+  <string name="resultInsufficientMaterialClaim">子力不足申诉</string>
+  <string name="resultMate">将死</string>
+  <string name="resultResign">认输</string>
 </resources>

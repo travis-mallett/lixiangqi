@@ -28,9 +28,9 @@ final class AccountSecurity(helpers: Helpers)(
           div(cls := "box__pad")(
             p(
               "This is a list of devices and applications that are logged into your account. If you notice any suspicious activity, make sure to ",
-              a(href := routes.Account.email)("check your recovery email address"),
+              a(href := routes.Account.email)(trans.web.securityCheckYourRecoveryEmailAddress.txt()),
               " and ",
-              a(href := routes.Account.passwd)("change your password"),
+              a(href := routes.Account.passwd)(trans.web.securityChangeYourPassword.txt()),
               "."
             ),
             (sessions.sizeIs > 1).option(
@@ -102,7 +102,7 @@ final class AccountSecurity(helpers: Helpers)(
                   "Third party application with permissions: ",
                   client.scopes.map(_.name.txt()).mkString(", ")
                 )
-              else frag("Third party application using only public data.")
+              else frag(trans.web.securityThirdPartyApplicationUsingOnlyPublicData.txt())
             ),
             client.usedAt.map { usedAt =>
               p(cls := "date")(
@@ -114,7 +114,11 @@ final class AccountSecurity(helpers: Helpers)(
           td(
             postForm(action := routes.OAuth.revokeClient)(
               form3.hidden("origin", client.origin),
-              submitButton(cls := "button button-red", title := "Revoke", dataIcon := Icon.X)
+              submitButton(
+                cls := "button button-red",
+                title := trans.web.securityRevoke.txt(),
+                dataIcon := Icon.X
+              )
             )
           )
         )
@@ -123,7 +127,7 @@ final class AccountSecurity(helpers: Helpers)(
         tr(
           td(cls := "icon")(span(cls := "is-green", dataIcon := Icon.Tools)),
           td(cls := "info")(
-            strong("Personal access tokens"),
+            strong(trans.web.securityPersonalAccessTokens.txt()),
             " can be used to access your account. Revoke any that you do not recognize."
           ),
           td(

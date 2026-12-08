@@ -1,11 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="xChessInsights">%s adlı oyuncunun satranç verileri</string>
-  <string name="xHasNoChessInsights">%s adlı oyuncunun satranç verileri henüz analiz edilmemiş!</string>
-  <string name="insightsAreProtected">%s adlı oyuncunun satranç verileri gizli</string>
-  <string name="cantSeeInsights">Maalesef %s adlı oyuncunun satranç verilerini göremezsiniz.</string>
-  <string name="generateInsights">%s adlı oyuncunun satranç verilerini oluştur.</string>
+  <string name="xChessInsights">%s adlı oyuncunun Xiangqi istatistikleri</string>
+  <string name="xHasNoChessInsights">%s adlı oyuncunun henüz Xiangqi istatistikleri yok!</string>
+  <string name="insightsAreProtected">%s adlı oyuncunun Xiangqi istatistikleri korumalı</string>
+  <string name="cantSeeInsights">%s adlı oyuncunun Xiangqi istatistiklerini göremezsiniz.</string>
+  <string name="generateInsights">%s adlı oyuncunun Xiangqi istatistiklerini oluştur</string>
   <string name="crunchingData">Verileri tam şimdi senin için toparlıyoruz!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Bir ihtimal %s değiştirmesini talep edebilirsiniz.</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">veri ayarlarını</string>
+  <string name="insightCrunchingData">Verileri tam şimdi senin için toparlıyoruz!</string>
+  <string name="xiangqiInsights">Xiangqi istatistikleri</string>
+  <string name="insightsHeading">İstatistikler</string>
+  <string name="insightPresets">Hazır ayarlar</string>
+  <string name="insightFilters">Filtreler</string>
+  <string name="clearAllFilters">Tüm filtreleri temizle</string>
+  <string name="insightsUnavailable">İstatistiklere erişilemiyor.</string>
+  <string name="tryAgainLater">Lütfen daha sonra tekrar deneyin.</string>
+  <string name="gamesUsedForInsight">Bu istatistiği oluşturmak için kullanılan oyunlardan bazıları</string>
+  <string name="newGamesToLearnFrom">İnceleyebileceğiniz yeni oyunlar var!</string>
+  <string name="updateInsights">İstatistikleri güncelle</string>
+  <string name="tryOutTutor">Eğitmeni dene</string>
+  <string name="compareToYourPeers">Kendinizi benzer düzeydeki oyuncularla karşılaştırın!</string>
+  <string name="insightDefinitions">Tanımlar</string>
+  <string name="insightCountsSelected">%2$s seçenekten %1$s tanesi seçildi</string>
+  <string name="insightPresetRatingGain">Daha zayıf rakiplere karşı mı yoksa daha güçlü rakiplere karşı mı daha çok puan kazanıyorum?</string>
+  <string name="insightPresetMoveSpeed">Kurşun ve yıldırım oyunlarında her taşı ne kadar hızlı oynuyorum?</string>
+  <string name="insightPresetSideAccuracy">Kırmızı veya Siyah ile oynarken doğruluk oranım nedir?</string>
+  <string name="insightPresetPunishBlunders">Oyunun her aşamasında rakibimin ciddi hatalarını ne sıklıkta değerlendiriyorum?</string>
+  <string name="insightPresetMaterialImbalance">Taş dengesizliği sonuçlarımı nasıl etkiliyor?</string>
+  <string name="insightPresetTimePressure">Zaman baskısı altında hamlelerim ne kadar isabetli?</string>
+  <string name="insightPresetOpponentRating">Her oyun çeşidinde rakiplerimin ortalama puanı nedir?</string>
+  <string name="insightPresetOpeningAccuracy">Açılışta her taşı ne kadar iyi oynuyorum?</string>
+  <string name="insightPresetAcplByDate">Tarihe göre ortalama santipiyon kaybı</string>
+  <string name="insightPresetBlursByDate">Tarihe göre odak kaybı</string>
+  <string name="insightPresetAcplByBlur">Odak kaybına göre ortalama santipiyon kaybı</string>
+  <string name="insightPresetBlursByResult">Sonuca göre odak kaybı</string>
+  <string name="insightPresetAcplByTimeVariance">Süre varyansına göre ortalama santipiyon kaybı</string>
+  <string name="insightPresetBlurByTimeVariance">Süre varyansına göre odak kaybı</string>
+  <string name="insightPresetTimeVarianceByDate">Tarihe göre süre varyansı</string>
+  <string name="insightSelectAll">Tümünü seç</string>
+  <string name="insightAllSelected">Tümü seçildi</string>
+  <string name="insightNoMatchesFound">Eşleşme bulunamadı</string>
 </resources>

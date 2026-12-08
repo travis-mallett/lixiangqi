@@ -230,7 +230,7 @@ final class GameUi(helpers: Helpers):
             case _ => ()
     game.status match
       case S.VariantEnd if game.position.termination.contains("forced-variation") =>
-        "No permitted continuation after forced variation"
+        trans.web.gameNoContinuationAfterForcedVariation.txt()
       case S.Mate if game.position.termination.contains("stalemate") => trans.site.stalemate.txt()
       case S.Aborted => abortReason(game).txt()
       case S.Mate => trans.site.checkmate.txt()
@@ -253,11 +253,11 @@ final class GameUi(helpers: Helpers):
             trans.site.insufficientMaterial.txt() + " • " + trans.site.draw.txt()
           case _ =>
             game.position.termination match
-              case Some("repetition") => "Draw by fivefold repetition"
-              case Some("mutual-check") => "Draw by mutual perpetual check"
-              case Some("mutual-chase") => "Draw by mutual perpetual chase"
-              case Some("no-capture") => "Draw after 120 counted plies without a capture"
-              case Some("move-limit") => "Draw at 400 plies"
+              case Some("repetition") => trans.web.gameDrawByFivefoldRepetition.txt()
+              case Some("mutual-check") => trans.web.gameDrawByMutualPerpetualCheck.txt()
+              case Some("mutual-chase") => trans.web.gameDrawByMutualPerpetualChase.txt()
+              case Some("no-capture") => trans.web.gameDrawByNaturalMoveLimit.txt()
+              case Some("move-limit") => trans.web.gameDrawByTotalMoveLimit.txt()
               case _ => trans.site.draw.txt()
       case S.InsufficientMaterialClaim =>
         trans.site.drawClaimed.txt() + " • " + trans.site.insufficientMaterial.txt()
@@ -342,7 +342,7 @@ final class GameUi(helpers: Helpers):
         .css("bits.importer")
         .js(esmInitBit("importer"))
         .graph(
-          title = "Paste PGN chess game",
+          title = trans.web.gamePastePGNChessGame.txt(),
           url = routeUrl(routes.Importer.importGame),
           description = trans.site.importGameExplanation.txt()
         ):

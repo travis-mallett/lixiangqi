@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Μαύρα</string>
+  <string name="xiangqiNotation">Σημειογραφία σιανγκτσί</string>
+  <string name="notationTrainer">Εξάσκηση στη σημειογραφία</string>
+  <string name="xiangqiNotationTraining">Εξάσκηση στη σημειογραφία σιανγκτσί</string>
+  <string name="averageScoreFromRedX">Μέση επίδοση από την πλευρά των κόκκινων: %s</string>
+  <string name="averageScoreFromBlackX">Μέση επίδοση από την πλευρά των μαύρων: %s</string>
+  <string name="averageScoreFromBothX">Μέση επίδοση και από τις δύο πλευρές: %s</string>
+  <string name="notationIntroduction">Η σημειογραφία κινήσεων είναι η γλώσσα με την οποία καταγράφουμε, μελετάμε και συζητάμε παρτίδες σιανγκτσί.</string>
+  <string name="notationStructure">Η καταγραφή μιας κίνησης δηλώνει το κομμάτι, την αρχική του στήλη ή τη σειρά του, την κατεύθυνση και τον προορισμό του.</string>
+  <string name="moveFromNotationExplanation">Στην «Κίνηση από σημειογραφία» εμφανίζεται μια νόμιμη κίνηση. Παίξτε την στη σκακιέρα.</string>
+  <string name="writeNotationExplanation">Στην «Καταγραφή κίνησης» εκτελείται μια νόμιμη κίνηση. Γράψτε την αντίστοιχη σημειογραφία.</string>
+  <string name="youHaveThirtySeconds">Έχετε 30 δευτερόλεπτα για να λύσετε όσο περισσότερες ασκήσεις σημειογραφίας μπορείτε.</string>
+  <string name="goAsLongAsYouWant">Εξασκηθείτε χωρίς χρονικό όριο.</string>
+  <string name="startTraining">Έναρξη εξάσκησης</string>
+  <string name="moveFromNotation">Κίνηση από σημειογραφία</string>
+  <string name="writeNotation">Καταγραφή κίνησης</string>
+  <string name="trainingMode">Τρόπος εξάσκησης</string>
+  <string name="notationSystem">Σύστημα σημειογραφίας</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Κινεζική WXF (炮二平五)</string>
+  <string name="playThisMove">Παίξτε αυτή την κίνηση</string>
+  <string name="nameTheMove">Ποια κίνηση παίχτηκε;</string>
+  <string name="yourNotation">Η σημειογραφία σας</string>
+  <string name="checkAnswer">Έλεγχος</string>
+  <string name="boardPerspective">Οπτική γωνία σκακιέρας</string>
+  <string name="showBoardCoordinates">Εμφάνιση συντεταγμένων σκακιέρας</string>
+  <string name="sideToMove">Πλευρά που έχει σειρά</string>
+  <string name="red">Κόκκινα</string>
+  <string name="redSide">Πλευρά των κόκκινων</string>
+  <string name="blackSide">Πλευρά των μαύρων</string>
+  <string name="both">Και οι δύο</string>
+  <string name="practiceTime">Χρόνος εξάσκησης</string>
+  <string name="notationBoard">Σκακιέρα εξάσκησης στη σημειογραφία σιανγκτσί</string>
+</resources>

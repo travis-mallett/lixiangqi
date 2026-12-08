@@ -115,7 +115,7 @@ final class Pref(env: Env) extends LilaController(env):
         .get(name)
         .so: change =>
           bindForm(change.form)(
-            form => fuccess(BadRequest(form.errors.flatMap(_.messages).mkString("\n"))),
+            form => fuccess(BadRequest(form.errors.flatMap(rawFormMessages).mkString("\n"))),
             v =>
               val cookie =
                 if lila.pref.Appearance.sessionKeys.contains(name) then

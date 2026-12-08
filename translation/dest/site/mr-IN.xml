@@ -356,7 +356,7 @@
   </plurals>
   <plurals name="nbPlaying">
     <item quantity="one">%s खेळतोय</item>
-    <item quantity="other">%s खेळताहेत </item>
+    <item quantity="other">%s खेळताहेत</item>
   </plurals>
   <string name="exportGames">खेळ निर्यात करा</string>
   <string name="ratingFilter">मानांकन श्रेणी</string>
@@ -397,7 +397,6 @@
   <string name="viewTournament">क्रीडासत्र पहा</string>
   <string name="backToTournament">क्रीडासत्रात परत जा</string>
   <string name="noDrawBeforeSwissLimit">स्विस स्पर्धेमध्ये तुम्ही ३० चाली खेळल्याशिवाय डाव परस्पर संमतीने बरोबरीत सोडवू शकत नाही.</string>
-  <string name="thematic">विषयगत</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s मानांकित खेळ</item>
     <item quantity="other">≥ %s मानांकित खेळ</item>
@@ -599,8 +598,8 @@
   <string name="typePrivateNotesHere">गुप्त नोंदी इथे लिहा</string>
   <string name="writeAPrivateNoteAboutThisUser">ह्या खेळाडूबद्दल एक गुप्त नोंद लिहा</string>
   <string name="noNoteYet">आतापर्यंत एकही नोंद नाही</string>
-  <string name="invalidUsernameOrPassword">चुकीचे नाव किंवा परवलीचा शब्द </string>
-  <string name="incorrectPassword">चुकीचा परवलीचा शब्द </string>
+  <string name="invalidUsernameOrPassword">चुकीचे नाव किंवा परवलीचा शब्द</string>
+  <string name="incorrectPassword">चुकीचा परवलीचा शब्द</string>
   <string name="invalidAuthenticationCode">अवैध प्रमाणीकरण कोड</string>
   <string name="clearField">क्षेत्र मिटवा</string>
   <string name="orSeparator">किंवा</string>
@@ -1009,7 +1008,7 @@
   <string name="focusChat">गप्पांवर लक्ष्य केंद्रित करा</string>
   <string name="showHelpDialog">येथील मदत पर्याय दाखवा</string>
   <string name="reopenYourAccount">आपले खाते पुन्हा उघडा</string>
-  <string name="reopenYourAccountDescription">जर तुम्ही तुमचे खाते बंद केले असेल, परंतु त्यानंतर तुमचा विचार बदलला असेल, तर तुम्हाला तुमचे खाते परत मिळण्याची संधी मिळेल </string>
+  <string name="reopenYourAccountDescription">जर तुम्ही तुमचे खाते बंद केले असेल, परंतु त्यानंतर तुमचा विचार बदलला असेल, तर तुम्हाला तुमचे खाते परत मिळण्याची संधी मिळेल</string>
   <string name="emailAssociatedToaccount">खात्याशी संबंधित ईमेल पत्ता</string>
   <string name="sentEmailWithLink">आम्ही आपल्याला लिंक सहित एक ई-मेल पाठवला आहे.</string>
   <string name="tournamentEntryCode">स्पर्धेचा प्रवेश संकेतशब्द</string>

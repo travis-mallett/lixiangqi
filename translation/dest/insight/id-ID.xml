@@ -1,2 +1,44 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="xChessInsights">Insight Xiangqi milik %s</string>
+  <string name="xHasNoChessInsights">%s belum memiliki insight Xiangqi!</string>
+  <string name="insightsAreProtected">Insight Xiangqi milik %s dilindungi</string>
+  <string name="cantSeeInsights">Maaf, kamu tidak dapat melihat insight Xiangqi milik %s.</string>
+  <string name="generateInsights">Buat insight Xiangqi untuk %s</string>
+  <string name="crunchingData">Data sedang diolah khusus untukmu!</string>
+  <string name="maybeAskThemToChangeTheir">Mungkin minta mereka mengubah %s?</string>
+  <string name="insightsSettings">pengaturan insight</string>
+  <string name="xiangqiInsights">Insight Xiangqi</string>
+  <string name="insightsHeading">Insight</string>
+  <string name="insightPresets">Prasetel</string>
+  <string name="insightFilters">Filter</string>
+  <string name="clearAllFilters">Hapus semua filter</string>
+  <string name="insightsUnavailable">Insight tidak tersedia.</string>
+  <string name="tryAgainLater">Coba lagi nanti.</string>
+  <string name="gamesUsedForInsight">Beberapa permainan yang digunakan untuk membuat insight ini</string>
+  <string name="newGamesToLearnFrom">Ada permainan baru untuk dipelajari!</string>
+  <string name="updateInsights">Perbarui insight</string>
+  <string name="tryOutTutor">Coba Tutor</string>
+  <string name="compareToYourPeers">Bandingkan dengan pemain lain!</string>
+  <string name="insightCrunchingData">Data sedang diolah khusus untukmu!</string>
+  <string name="insightDefinitions">Definisi</string>
+  <string name="insightCountsSelected">%1$s dari %2$s dipilih</string>
+  <string name="insightPresetRatingGain">Apakah aku mendapat lebih banyak poin rating saat melawan lawan yang lebih lemah atau lebih kuat?</string>
+  <string name="insightPresetMoveSpeed">Seberapa cepat aku melangkahkan setiap buah dalam permainan bullet dan blitz?</string>
+  <string name="insightPresetSideAccuracy">Seberapa akurat permainanku saat menjadi Merah atau Hitam?</string>
+  <string name="insightPresetPunishBlunders">Seberapa sering aku menghukum blunder lawan di setiap fase permainan?</string>
+  <string name="insightPresetMaterialImbalance">Bagaimana ketidakseimbangan materi memengaruhi hasil permainanku?</string>
+  <string name="insightPresetTimePressure">Seberapa akurat langkahku saat tertekan waktu?</string>
+  <string name="insightPresetOpponentRating">Berapa rating rata-rata lawanku di setiap varian?</string>
+  <string name="insightPresetOpeningAccuracy">Seberapa baik aku melangkahkan setiap buah di pembukaan?</string>
+  <string name="insightPresetAcplByDate">ACPL berdasarkan tanggal</string>
+  <string name="insightPresetBlursByDate">Langkah meleset berdasarkan tanggal</string>
+  <string name="insightPresetAcplByBlur">ACPL berdasarkan langkah meleset</string>
+  <string name="insightPresetBlursByResult">Langkah meleset berdasarkan hasil</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL berdasarkan variasi waktu</string>
+  <string name="insightPresetBlurByTimeVariance">Langkah meleset berdasarkan variasi waktu</string>
+  <string name="insightPresetTimeVarianceByDate">Variasi waktu berdasarkan tanggal</string>
+  <string name="insightSelectAll">Pilih semua</string>
+  <string name="insightAllSelected">Semua dipilih</string>
+  <string name="insightNoMatchesFound">Tidak ada hasil yang cocok</string>
+</resources>

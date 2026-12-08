@@ -93,7 +93,7 @@ function renderInput(ctrl: ChatCtrl): VNode | undefined {
     });
   let placeholder: string;
   if (ctrl.vm.timeout) placeholder = i18n.site.youHaveBeenTimedOut;
-  else if (ctrl.opts.blind) placeholder = 'Chat';
+  else if (ctrl.opts.blind) placeholder = i18n.site.chatPlaceholder;
   else placeholder = i18n.site.talkInChat;
   return h('input.mchat__say', {
     attrs: {
@@ -102,7 +102,7 @@ function renderInput(ctrl: ChatCtrl): VNode | undefined {
       enterkeyhint: 'send',
       maxlength: 140,
       disabled: ctrl.vm.timeout || !ctrl.vm.writeable,
-      'aria-label': 'Chat input',
+      'aria-label': i18n.site.chatInput,
     },
     hook: onInsert<HTMLInputElement>(el => setupHooks(ctrl, el)),
   });
@@ -159,7 +159,7 @@ const setupHooks = (ctrl: ChatCtrl, chatEl: HTMLInputElement) => {
           });
         else {
           if (!ctrl.opts.kobold) spam.selfReport(txt);
-          if (pub && spam.hasTeamUrl(txt)) alert("Please don't advertise teams in the chat.");
+          if (pub && spam.hasTeamUrl(txt)) alert(i18n.site.noTeamAdvertisingInChat);
           else {
             scrollState.pinToBottom = true;
             ctrl.post(txt);
@@ -258,14 +258,18 @@ const actionIcons = (ctrl: ChatCtrl, line: Line): Array<VNode | null> => {
   if (ctrl.canPostArbitraryText() && !ctrl.data.resourceId.startsWith('game'))
     icons.push(
       h('action.reply', {
-        attrs: { 'data-icon': licon.Back, title: 'Reply' },
+        attrs: { 'data-icon': licon.Back, title: i18n.site.reply },
       }),
     );
   icons.push(
     ctrl.moderation
       ? modLineAction()
       : h('action.flag', {
-          attrs: { 'data-icon': licon.CautionTriangle, title: 'Report', 'data-text': line.t },
+          attrs: {
+            'data-icon': licon.CautionTriangle,
+            title: i18n.site.reportChatMessage,
+            'data-text': line.t,
+          },
         }),
   );
   return icons;

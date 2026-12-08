@@ -6,6 +6,7 @@ import play.api.libs.json.*
 import play.api.mvc.*
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.core.i18n.Language
 import lila.core.id.PuzzleId
 import lila.puzzle.{
@@ -159,8 +160,9 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
           _.fold(redirectNoPuzzle):
             renderShow(_, angle, langPath = LangPath(routes.Puzzle.home).some)
 
-  private def redirectNoPuzzle: Fu[Result] =
-    Redirect(routes.Puzzle.themes).flashFailure("No more puzzles available! Try another theme.")
+  private def redirectNoPuzzle(using Context): Fu[Result] =
+    Redirect(routes.Puzzle.themes)
+      .flashFailure(I18nKey.web.flashPuzzleNoMorePuzzlesAvailableTryAnother.txt()(using ctx.translate))
 
   def complete(angleStr: String, id: PuzzleId) = OpenBody:
     NoBot:

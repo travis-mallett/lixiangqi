@@ -19,7 +19,7 @@ import duration from 'dayjs/plugin/duration';
 import utc from 'dayjs/plugin/utc';
 import { create as createSlider, type Options, PipsMode } from 'nouislider';
 
-import { memoize } from 'lib';
+import { escapeHtml, memoize } from 'lib';
 import { pubsub } from 'lib/pubsub';
 
 import { fontColor, fontFamily, gridColor, hoverBorderColor, tooltipBgColor } from './index';
@@ -259,8 +259,16 @@ export function initModule({ data, singlePerfName }: Opts): void {
     });
     $el[0]!.style.touchAction = 'pan-y';
     const activeIfDuration = (d: duration.Duration) => (initial.isSame(endDate.subtract(d)) ? 'active' : '');
+    const rangeLabels: Record<TimeButton, string> = {
+      '1m': i18n.site.ratingChartOneMonth,
+      '3m': i18n.site.ratingChartThreeMonths,
+      '6m': i18n.site.ratingChartSixMonths,
+      YTD: i18n.site.ratingChartYearToDate,
+      '1y': i18n.site.ratingChartOneYear,
+      all: i18n.site.ratingChartAllTime,
+    };
     const timeBtn = (b: { t: TimeButton; duration: duration.Duration }) =>
-      `<button class = "btn-rack__btn ${activeIfDuration(b.duration)}">${b.t}</button>`;
+      `<button class = "btn-rack__btn ${activeIfDuration(b.duration)}" data-range="${b.t}">${escapeHtml(rangeLabels[b.t])}</button>`;
 
     const buttons: { t: TimeButton; duration: duration.Duration }[] = [
       { t: '1m', duration: dayjs.duration(1, 'months') },
@@ -283,7 +291,7 @@ export function initModule({ data, singlePerfName }: Opts): void {
           .join(''),
       )
       .on('mousedown', 'button', function (this: HTMLButtonElement) {
-        const min = buttons.find(b => b.t === this.textContent);
+        const min = buttons.find(b => b.t === this.dataset.range);
         if (min) btnClick(Math.max(startDate.valueOf(), endDate.subtract(min.duration).valueOf()));
         this.classList.add('active');
       });

@@ -132,6 +132,6 @@ export async function initModule(): Promise<void> {
 }
 
 const makeTitle = (index: number, lat: number) => [
-  (index ? 'Ping' : 'Server latency') + ' in milliseconds',
+  index ? i18n.site.lagPingInMilliseconds : i18n.site.lagServerLatencyInMilliseconds,
   `${lat}`,
 ];

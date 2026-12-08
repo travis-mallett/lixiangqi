@@ -2,17 +2,17 @@
 <resources>
   <string name="logInAsUsername">تسجيل الدخول كـ %s</string>
   <string name="welcome">مرحبا!</string>
-  <string name="welcomeToLichess">مرحبًا بك في ليتشيس!</string>
+  <string name="welcomeToLichess">مرحبًا بك في LiXiangQi!</string>
   <string name="thisIsYourProfilePage">هذه هي صفحتك الشخصية.</string>
   <string name="enabledKidModeSuggestion">هل يستخدم هذا الحساب طفل؟ قد ترغب في تمكين %s.</string>
   <string name="whatNowSuggestions">ماذا الآن؟ فيما يلي بعض الاقتراحات:</string>
-  <string name="learnChessRules">تعلم قواعد الشطرنج</string>
-  <string name="improveWithChessTacticsPuzzles">تحسن عن طريق ألغاز الشطرنج التكتيكية.</string>
+  <string name="learnChessRules">تعلّم قواعد الشيانغ تشي.</string>
+  <string name="improveWithChessTacticsPuzzles">طوّر مستواك بألغاز تكتيكات الشيانغ تشي.</string>
   <string name="playTheArtificialIntelligence">العب ضد الذكاء الاصطناعي.</string>
   <string name="playOpponentsFromAroundTheWorld">العب ضد خصوم من جميع أنحاء العالم.</string>
-  <string name="followYourFriendsOnLichess">تابع اصدقائك على ليتشيس.</string>
+  <string name="followYourFriendsOnLichess">تابع اصدقائك على LiXiangQi.</string>
   <string name="playInTournaments">شارك في بطولات.</string>
   <string name="learnFromXAndY">تعلم من %1$s و%2$s.</string>
-  <string name="configureLichess">إضبط ليتشيس حسب تفضيلاتك.</string>
+  <string name="configureLichess">إضبط LiXiangQi حسب تفضيلاتك.</string>
   <string name="exploreTheSiteAndHaveFun">استكشف الموقع و استمتع :)</string>
 </resources>

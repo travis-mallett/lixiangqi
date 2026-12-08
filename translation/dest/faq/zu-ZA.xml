@@ -1,2 +1,184 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="willJanggiBeIncluded">Ingabe i-janggi iyoke ifakwe?</string>
+  <string name="janggiNotPlanned">Hhayi esikhathini esiseduze. I-LiXiangQi igxile ku-xiangqi nasezinhlotsheni zayo zaseShayina. I-janggi inemithetho yayo, indlela yayo yokuboniswa nobunjalo bayo baseKorea, futhi ukuyisekela kahle kungadinga umsebenzi oqhubekayo. Ungayidlala ku-%1$s. %2$s.</string>
+  <string name="janggiReadWhy">Funda isizathu endatshaneni yebhulogi</string>
+  <string name="faqAbbreviation">Imibuzo evamile</string>
+  <string name="frequentlyAskedQuestions">Imibuzo evame ukubuzwa</string>
+  <string name="whyIsLichessCalledLichess">Kungani i-LiXiangQi ibizwa nge-LiXiangQi?</string>
+  <string name="lichessCombinationLiveLightLibrePronounced">Igama elithi LiXiangQi lihlanganisa amagama athi live, light, libre nelithi Xiangqi. Libizwa ngokuthi %1$s.</string>
+  <string name="leechess">li-shyang-chi</string>
+  <string name="hearItPronouncedBySpecialist">Yizwa uchwepheshe elibiza.</string>
+  <string name="whyLiveLightLibre">Elithi “live” lisho ukuthi imidlalo idlalwa futhi ibukelwe bukhoma imini nobusuku, nsuku zonke. Elithi “light” nelithi “libre” asho ukuthi ikhodi ye-LiXiangQi ivulekile futhi ayisindwa yizinhlelo ezilawulwa abanikazi bazo ezihlupha amanye amasayithi.</string>
+  <string name="whyIsLilaCalledLila">Ngokufanayo, igama lekhodi yomthombo ye-LiXiangQi elithi %1$s lifushanisa elithi li[xiangqi in sca]la, njengoba ingxenye enkulu ye-LiXiangQi ibhalwe nge-%2$s, ulimi lokuhlela izinhlelo oluqondakala kalula.</string>
+  <string name="howCanIContributeToLichess">Ngingasiza kanjani ku-LiXiangQi?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">I-LiXiangQi isebenza ngeminikelo yabaxhasi nangemizamo yethimba lamavolontiya.</string>
+  <string name="findMoreAndSeeHowHelp">Ungafunda kabanzi ngokuthi kusho ukuthini %1$s (kuhlanganise %2$s). Uma ufuna ukusiza i-LiXiangQi ngokunikela ngesikhathi nangamakhono akho, kukhona %3$s eziningi.</string>
+  <string name="beingAPatron">ukuba umxhasi</string>
+  <string name="breakdownOfOurCosts">nokuchazwa kwezindleko zethu</string>
+  <string name="otherWaysToHelp">ezinye izindlela zokusiza</string>
+  <string name="areThereWebsitesBasedOnLichess">Akhona yini amasayithi asekelwe ku-LiXiangQi?</string>
+  <string name="yesLichessInspiredOtherOpenSourceWebsites">Yebo. I-LiXiangQi yakhelwe kubuchwepheshe obunekhodi evulekile be-Lila futhi ihlanganyela emoyeni wokuphinda kusetshenziswe i-%1$s, i-%2$s ne-%3$s.</string>
+  <string name="keyboardShortcuts">Yiziphi izinqamuleli zekhibhodi ezikhona?</string>
+  <string name="keyboardShortcutsExplanation">Amanye amakhasi e-LiXiangQi anezinqamuleli zekhibhodi ongazisebenzisa. Zama ukucindezela ukhiye othi “?” ekhasini lesifundo, lokuhlaziya, lephazili noma lomdlalo ukuze ubone uhlu lwezinqamuleli ezitholakalayo.</string>
+  <string name="fairPlay">Ukudlala ngobulungisa</string>
+  <string name="whenAmIEligibleRatinRefund">Amaphuzu ezinga le-xiangqi abuyiselwa nini ngokuzenzakalela ngemva kwesinyathelo sokuvikela ukudlala ngobulungisa?</string>
+  <string name="ratingRefundExplanation">Ngemva komzuzu owodwa umdlali emakiwe, kuhlolwa imidlalo yakhe yamazinga engu-40 yakamuva yezinsuku ezi-5 ezedlule. Wonke amaphuzu ezinga le-xiangqi leyo midlalo ewaphuce ngempela imbangi ayabuyiselwa. Uma imbangi ingalahlekelwanga phuzu ngenxa yomkhawulo ongezansi, akukho okudinga ukubuyiselwa.</string>
+  <string name="preventLeavingGameWithoutResigning">Kwenziwani ngabadlali abashiya imidlalo bengavumanga ukuhlulwa?</string>
+  <string name="leavingGameWithoutResigningExplanation">Uma imbangi yakho ivame ukukhansela noma ukushiya imidlalo, iyavinjelwa ukudlala okwesikhashana. Lokhu akuvezwa esidlangalaleni kuphrofayela yayo. Uma iqhubeka nalo mkhuba, isikhathi sokuvinjelwa siyanda. Ukuqhubeka isikhathi eside kungaholela ekuvalweni kwe-akhawunti.</string>
+  <string name="howCanIBecomeModerator">Ngingaba kanjani umphathi?</string>
+  <string name="youCannotApply">Awukwazi ukufaka isicelo sokuba umphathi. Uma sibona umuntu esicabanga ukuthi angaba umphathi omuhle, sizoxhumana naye ngqo.</string>
+  <string name="isCorrespondenceDifferent">Ingabe i-xiangqi yokubhalelana ihlukile kweyejwayelekile?</string>
+  <string name="pleaseReadFairPlayPage">Ukuze uthole imininingwane eyengeziwe, sicela ufunde %s lethu</string>
+  <string name="fairPlayPage">ikhasi lokudlala ngobulungisa</string>
+  <string name="youCanUseOpeningBookNoEngine">Ku-LiXiangQi umehluko oyinhloko emithethweni ye-xiangqi yokubhalelana ukuthi uvunyelwe ukusebenzisa isizindalwazi sezindlela zokuvula. Ukusebenzisa izinjini kusenqatshelwe futhi kuzoholela ekumakweni kwakho njengosebenzise usizo lwenjini.</string>
+  <string name="gameplay">Ukudlala</string>
+  <string name="howBulletBlitzEtcDecided">Zinqunywa kanjani izilinganiso zesikhathi ze-Bullet, i-Blitz nezinye?</string>
+  <string name="basedOnGameDuration">Izilinganiso zesikhathi ze-LiXiangQi zisekelwe esikhathini esilinganiselwe somdlalo = %1$s.
+Ngokwesibonelo, isikhathi esilinganiselwe somdlalo we-5+3 ngu-5 × 60 + 40 × 3 = imizuzwana engu-420.</string>
+  <string name="durationFormula">(isikhathi sokuqala sewashi ngemizuzwana) + 40 × (isikhathi esengezwa ewashini ngomnyakazo)</string>
+  <string name="inferiorThanXsEqualYtimeControl">≤ %1$ss = %2$s</string>
+  <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
+  <string name="whatIsACPL">Kuyini ukulahlekelwa okumaphakathi ngezingxenye zekhulu zenani lesosha (ACPL)?</string>
+  <string name="acplExplanation">Ingxenye yekhulu yenani lesosha iyiyunithi esetshenziswa ukuhlaziya kwenjini ye-xiangqi ukuveza inzuzo yohlangothi oluthile. Iyunithi eyodwa ilingana no-1/100 wenani lesosha. Ngakho amayunithi ayi-100 = isosha eli-1. La manani awanayo indima esemthethweni emdlalweni kodwa asiza abadlali nezinjini ekuhloleni izimo.
+
+Umnyakazo ongcono kakhulu ngokwekhompyutha awulahlekelwa ngisho iyunithi eyodwa. Iminyakazo engaphansi kwawo yenza isimo sibe sibi, okukalwa ngalezi zingxenye zekhulu.
+
+Leli nani lingabonisa izinga lokudlala. Uma umdlali elahlekelwa amayunithi ambalwa ngomnyakazo ngamunye, udlala kangcono.
+
+I-LiXiangQi isebenzisa i-Pikafish ekuhlaziyeni ngekhompyutha.</string>
+  <string name="insufficientMaterial">Ukuhlulwa ngokuphelelwa isikhathi, ukulingana nokunganeli kwezinhlamvu</string>
+  <string name="lichessFollowFIDErules">Uma umdlali ephelelwa isikhathi, ngokuvamile uyahlulwa. Nokho umdlalo uphela ngokulingana uma isimo singakuvumeli ukuba imbangi ihlasele ujenene walowo mdlali imvalele nganoma yiluphi uchungechunge lweminyakazo evumelekile (%1$s).
+
+Ezimweni ezingavamile kungaba nzima ukunquma lokhu ngokuzenzakalela, njengalapho kuneminyakazo ephoqelekile noma ukuzivikela okungagqekezeki. Ngokuvamile sinikeza ithuba umdlali ongaphelelwanga isikhathi.
+
+Qaphela ukuthi ku-xiangqi isimo sezinhlamvu nokuzivikela okungagqekezeki kungaba nzima ukwahlulela, ikakhulukazi uma kukhona izinganono, abeluleki, izindlovu nojenene abavinjelwe.</string>
+  <string name="fideHandbook">Imithetho ye-WXF</string>
+  <string name="fideHandbookX">Imithetho ye-WXF %s</string>
+  <string name="discoveringEnPassant">Kungani ojenene bengavunyelwe ukubhekana?</string>
+  <string name="explainingEnPassant">Lona umthetho kajenene ondizayo ku-xiangqi. Indatshana ye-Wikipedia inikeza %1$s.
+
+Uchazwe ku-%2$s. Ojenene ababili abavunyelwe ukubhekana kukholomu efanayo kungekho zinhlamvu phakathi kwabo.
+
+Bheka %3$s ukuze uzilolonge ngemithetho nezindlela eziyisisekelo ze-xiangqi.</string>
+  <string name="goodIntroduction">isingeniso esihle</string>
+  <string name="lichessTraining">ukuqeqeshwa kwe-LiXiangQi</string>
+  <string name="watchIMRosenCheckmate">Funda ukuthi lo mthetho ukuthinta kanjani ukuhlasela okuqondile ku-%s.</string>
+  <string name="threefoldRepetition">Ukuphindeka kathathu</string>
+  <string name="threefoldRepetitionExplanation">Ku-xiangqi, %1$s kungase kulawulwe yimithetho yokuhlasela ujenene ngokungapheli nokujaha ngokungapheli esikhundleni sokulingana okuzenzakalelayo. I-LiXiangQi ilandela imithetho esemthethweni ye-WXF echazwe ku-%2$s.</string>
+  <string name="threefoldRepetitionLowerCase">ukuphindeka kathathu</string>
+  <string name="notRepeatedMoves">Asiyiphindanga iminyakazo. Kungani umdlalo uphele ngokulingana ngenxa yokuphindaphinda?</string>
+  <string name="repeatedPositionsThatMatters">Ekuphindekeni kathathu kubhekwa ukuphindeka kwe-%1$s, hhayi kweminyakazo. Akudingeki ukuthi lokhu kuphindeka kulandelane.</string>
+  <string name="positions">izimo</string>
+  <string name="weRepeatedthreeTimesPosButNoDraw">Siphinde isimo kathathu. Kungani umdlalo ungaphelanga ngokulingana?</string>
+  <string name="threeFoldHasToBeClaimed">Indlela okusingathwa ngayo ukuphindaphinda incike ekutheni iminyakazo ephindekayo ihlasela ujenene, iyajaha noma ithule. Ungaphinde %1$s i-LiXiangQi ukuba icele ukulingana ngokuzenzakalela lapho izimo ziphindeka uma imithetho ikuvumela.</string>
+  <string name="configure">ulungiselele</string>
+  <string name="accounts">Ama-akhawunti</string>
+  <string name="titlesAvailableOnLichess">Yiziphi iziqu ezikhona ku-LiXiangQi?</string>
+  <string name="lichessRecognizeAllOTBtitles">I-LiXiangQi yamukela iziqu ze-xiangqi ezitholwe ngokudlala ubuso nobuso kanye %1$s. Nazi ezinye zeziqu ezivamile ze-xiangqi:</string>
+  <string name="showYourTitle">Uma unesiqu sokudlala ubuso nobuso, ungacela ukuba sivezwe ku-akhawunti yakho ngokugcwalisa %1$s, ufake isithombe esicacile sedokhumenti noma ikhadi likamazisi nesithombe ozishuthe sona uliphethe.
+
+Ukuqinisekiswa njengomdlali onesiqu ku-LiXiangQi kukuvumela ukuba ubambe iqhaza emicimbini yabadlali abaneziqu.
+
+Kukhona nesiqu sokuhlonipha esithi %2$s.</string>
+  <string name="asWellAsManyNMtitles">neziqu eziningi zongoti kazwelonke</string>
+  <string name="verificationForm">ifomu lokuqinisekisa</string>
+  <string name="canIbecomeLM">Ngingasithola yini isiqu se-LiXiangQi Master (LM)?</string>
+  <string name="noUpperCaseDot">Cha.</string>
+  <string name="lMtitleComesToYouDoNotRequestIt">Lesi siqu sokuhlonipha asisemthethweni futhi sitholakala ku-LiXiangQi kuphela.
+
+Sisinika ngokungavamile abadlali abavelele kakhulu abaziphatha kahle emphakathini we-LiXiangQi, ngokubona kwethu. Isiqu se-LM yiso esikufunayo, akuwena osifunayo. Uma ufaneleka, sizokuthumelela umlayezo ngaso bese ukhetha ukusamukela noma ukusenqaba.
+
+Ungasiceli isiqu se-LM.</string>
+  <string name="whatUsernameCanIchoose">Ngingakhetha liphi igama lomsebenzisi?</string>
+  <string name="usernamesNotOffensive">Ngokuvamile amagama abasebenzisi akufanele acasule abanye, azenze awomunye umuntu noma akhangise. Ungafunda kabanzi nge-%1$s.</string>
+  <string name="guidelines">imihlahlandlela</string>
+  <string name="canIChangeMyUsername">Ngingalishintsha igama lami lomsebenzisi?</string>
+  <string name="usernamesCannotBeChanged">Cha, amagama abasebenzisi awakwazi ukushintshwa ngezizathu zobuchwepheshe nezokusebenza. Igama lakho lomsebenzisi ligcinwa ezindaweni eziningi kakhulu, ezizindalwazini, emafayeleni akhishiwe, emarekhodini nasezingqondweni zabantu. Nokho sikuvumela ukuba ushintshe osonhlamvukazi nezinhlamvu ezincane kanye kuphela.</string>
+  <string name="uniqueTrophies">Izindebe eziyingqayizivele</string>
+  <string name="ownerUniqueTrophies">Leyo ndebe iyingqayizivele emlandweni we-LiXiangQi. Akekho omunye oyoke abe nayo ngaphandle kuka-%1$s.</string>
+  <string name="aHourlyBulletTournament">umqhudelwano we-Bullet wamahora onke</string>
+  <string name="goldenZeeExplanation">UZugAddict wayesakaza futhi kwase kuphele amahora amabili ezama ukunqoba i-AI yezinga lesi-8 emdlalweni we-1+0 kodwa ehluleka. UThibault wamtshela ukuthi uma ekwenza ngempumelelo esakaza, uzothola indebe eyingqayizivele. Ngemva kwehora wawunqoba umdlalo, nesithembiso safezwa.</string>
+  <string name="lichessRatings">Amaphuzu ezinga le-LiXiangQi</string>
+  <string name="whichRatingSystemUsedByLichess">I-LiXiangQi isebenzisa luphi uhlelo lokubala amaphuzu ezinga?</string>
+  <string name="ratingSystemUsedByLichess">Amaphuzu ezinga abalwa ngendlela ye-Glicko-2 eyakhiwe uMark Glickman. Le ndlela idume kakhulu futhi isetshenziswa izinhlangano eziningi zemidlalo yamabhodi.
+
+Ngokuyisisekelo, i-Glicko isebenzisa “izikhawu zokuqiniseka” lapho ibala futhi ibonisa amaphuzu akho. Uma usaqala ukusebenzisa isayithi, uqala ku-1500 ± 1000. U-1500 umelela amaphuzu akho, u-1000 amele isikhawu sokuqiniseka.
+
+Lokhu kusho ukuthi uhlelo luqiniseka ngo-95% ukuthi amaphuzu akho aphakathi kuka-500 no-2500. Kusenkulu kakhulu ingxenye engaqinisekile. Ngenxa yalokho, amaphuzu omdlali osaqala ashintsha kakhulu, ngezinye izikhathi ngamakhulu amaphuzu ngesikhathi esisodwa. Nokho, ngemva kwemidlalo ethile nabadlali abanamaphuzu asezinzile, isikhawu sokuqiniseka siyancipha, kunciphe namaphuzu azuzwayo noma alahlekayo ngemva komdlalo ngamunye.
+
+Okunye okufanele ukuqaphele ukuthi njengoba isikhathi sihamba isikhawu sokuqiniseka siyakhula. Lokhu kukuvumela ukuba uzuze noma ulahlekelwe amaphuzu ngokushesha ukuze ahambisane nezinguquko ekhonweni lakho ngaleso sikhathi.</string>
+  <string name="whatIsProvisionalRating">Kungani kunophawu lombuzo (?) eduze kwamaphuzu ezinga?</string>
+  <string name="provisionalRatingExplanation">Uphawu lombuzo lusho ukuthi amaphuzu ezinga awesikhashana. Izizathu zihlanganisa lezi:</string>
+  <string name="notPlayedEnoughRatedGamesAgainstX">Umdlali akakaqedi imidlalo eyanele ebalwa emaphuzwini edlala %1$s kulesi sigaba samaphuzu.</string>
+  <string name="similarOpponents">nezimbangi ezinekhono eliseduze nelakhe</string>
+  <string name="notPlayedRecently">Umdlali akadlali ngokwanele kamuva nje. Kuye ngokuthi usudlale imidlalo emingaki, kungathatha cishe unyaka ungadlali ngaphambi kokuba amaphuzu akho aphinde abe awesikhashana.</string>
+  <string name="ratingDeviationMorethanOneHundredTen">Ngokuqondile, kusho ukuthi ukuchezuka kwe-Glicko-2 kungaphezu kuka-110. Ukuchezuka kubonisa izinga lokuqiniseka kohlelo ngamaphuzu. Lapho ukuchezuka kuncane, amaphuzu azinza kakhudlwana.</string>
+  <string name="howDoLeaderoardsWork">Asebenza kanjani amazinga nezinhlu zabaphambili?</string>
+  <string name="inOrderToAppearsYouMust">Ukuze ungene ku-%1$s kufanele:</string>
+  <string name="ratingLeaderboards">uhlu lwabaphambili ngamaphuzu ezinga</string>
+  <string name="havePlayedMoreThanThirtyGamesInThatRating">ube usudlale okungenani imidlalo engu-30 ebalwa emaphuzwini esigabeni esithile,</string>
+  <string name="havePlayedARatedGameAtLeastOneWeekAgo">ube udlale umdlalo obalwa emaphuzwini kuleso sigaba phakathi nesonto eledlule,</string>
+  <string name="ratingDeviationLowerThanXinChessYinVariants">ukuchezuka kwamaphuzu akho kube ngaphansi kuka-%1$s ku-xiangqi evamile nangaphansi kuka-%2$s kwezinye izinhlobo zomdlalo,</string>
+  <string name="beInTopTen">ube phakathi kwabayishumi abaphambili kuleso sigaba.</string>
+  <string name="secondRequirementToStopOldPlayersTrustingLeaderboards">Umbandela wesibili wenzelwe ukuba abadlali abangasawasebenzisi ama-akhawunti abo bangalokhu begcwele ezinhlwini zabaphambili.</string>
+  <string name="whyAreRatingHigher">Kungani amaphuzu ezinga ephakeme kunakwamanye amasayithi nezinhlangano ze-xiangqi?</string>
+  <string name="whyAreRatingHigherExplanation">Kungcono ungawathathi amaphuzu ezinga njengezinombolo ezizimele noma uwaqhathanise nawezinye izinhlangano. Izinhlangano ezihlukahlukene zinabadlali bamazinga angafani futhi zisebenzisa izinhlelo ezihlukene zamaphuzu (i-Elo, i-Glicko, i-Glicko-2 noma uhlobo olushintshiwe lwanoma iyiphi yalezi). Lokhu kungawathinta kakhulu amanani amaphuzu.
+
+Kungcono ukucabanga ngamaphuzu njengezinombolo zokuqhathanisa. Eqenjini elithile labadlali, umehluko wamaphuzu usiza ukulinganisela ukuthi ubani ozonqoba, ozolingana noma ozohlulwa, nokuthi kangaki. Ukuthi “nginamaphuzu angu-X” akusho lutho uma bengekho abanye abadlali ongaqhathanisa nabo lawo maphuzu.</string>
+  <string name="howToHideRatingWhilePlaying">Ngiwafihla kanjani amaphuzu ezinga lapho ngidlala?</string>
+  <string name="enableZenMode">Vula imodi ye-Zen ku-%1$s noma ucindezele u-%2$s phakathi nomdlalo.</string>
+  <string name="displayPreferences">okuncamelayo kokubonisa</string>
+  <string name="connexionLostCanIGetMyRatingBack">Ngihlulwe ngenxa yokubambezeleka noma ukunqamuka koxhumano. Ngingawabuyiselwa yini amaphuzu ami ezinga?</string>
+  <string name="weCannotDoThatEvenIfItIsServerSideButThatsRare">Ngeshwa, asikwazi ukubuyisela amaphuzu ezinga emidlalweni ohlulwe kuyo ngenxa yokubambezeleka noma ukunqamuka koxhumano, kungakhathaliseki ukuthi inkinga ibikini noma ibikithi. Nokho akuvamile ukuba inkinga ibe ngakithi. Qaphela nokuthi uma i-LiXiangQi iqala kabusha bese uphelelwa isikhathi ngenxa yalokho, siyawukhansela umdlalo ukuze ungahlulwa ngokungafanele.</string>
+  <string name="howToThreeDots">Ngenzenjani ukuze...</string>
+  <string name="enableDisableNotificationPopUps">Ngivule noma ngivale izaziso ezivelayo?</string>
+  <string name="viewSiteInformationPopUp">Buka iwindi lemininingwane yesayithi</string>
+  <string name="lichessCanOptionnalySendPopUps">Uma uthanda, i-LiXiangQi ingakuthumelela izaziso ezivelayo, ngokwesibonelo uma kuyithuba lakho lokudlala noma uthole umlayezo oyimfihlo.
+
+Chofoza isithonjana sengidi eduze kwekheli elithi lixiangqi.com emgqeni we-URL wesiphequluli sakho.
+
+Bese ukhetha ukuthi uyazivumela noma uyazivimba yini izaziso ze-LiXiangQi.</string>
+  <string name="enableAutoplayForSoundsQ">Ngivumele ukudlala kwemisindo ngokuzenzakalela?</string>
+  <string name="enableAutoplayForSoundsA">Iziphequluli eziningi zingavimba umsindo ekhasini elisanda kulayishwa ukuze zivikele abasebenzisi. Cabanga nje ukube wonke amasayithi abengakuhlasela ngemisindo yezikhangiso ngokushesha.
+
+Isithonjana esibomvu sokuthulisa sivela lapho isiphequluli sivimba i-LiXiangQi ukuba idlale umsindo. Ngokuvamile lo mkhawulo uyasuswa uma uchofoza okuthile. Kwezinye iziphequluli zeselula, ukuhudula uhlamvu ngomunwe akubalwa njengokuchofoza. Uma kunjalo, kufanele uthephe ibhodi ekuqaleni komdlalo ngamunye ukuze uvumele umsindo.
+
+Sibonisa isithonjana esibomvu ukuze sikwazise uma lokhu kwenzeka. Ngokuvamile ungayinika i-LiXiangQi imvume ecacile yokudlala imisindo. Nansi indlela yokwenza lokho ezinguqulweni zakamuva zezinye iziphequluli ezidumile.</string>
+  <string name="mostBrowsersPreventSoundAutoplay">Iziphequluli eziningi zivimba umsindo emakhasini asanda kuvakashelwa ukuze zivikele abasebenzisi.
+
+Isithonjana sokuthulisa sivela lapho isiphequluli sivimba i-LiXiangQi ukuba idlale umsindo. Ngokuvamile lo mkhawulo uyasuswa uma uchofoza okuthile.
+Kwezinye iziphequluli zeselula, ukuhudula uhlamvu ngomunwe akubalwa njengokuchofoza. Uma kunjalo, kufanele uthephe ibhodi ekuqaleni komdlalo ngamunye ukuze uvumele umsindo.
+
+Sibonisa isithonjana esibomvu sokuthulisa ukuze sikwazise uma lokhu kwenzeka. Ezipheqululini eziningi ungayinika i-LiXiangQi imvume ecacile yokudlala imisindo. Nansi indlela yokuvumela isayithi lidlale umsindo ezinguqulweni zakamuva zezinye iziphequluli ezidumile:</string>
+  <string name="desktop">ikhompyutha</string>
+  <string name="enableAutoplayForSoundsFirefox">1. Yiya ku-lixiangqi.com
+2. Cindezela u-Ctrl+i ku-Linux/Windows noma u-⌘+i ku-macOS
+3. Chofoza ithebhu ethi Izimvume
+4. Vumela umsindo nevidiyo ku-lixiangqi.com</string>
+  <string name="enableAutoplayForSoundsChrome">1. Yiya ku-lixiangqi.com
+2. Chofoza isithonjana sengidi emgqeni wekheli
+3. Chofoza Izilungiselelo zesayithi
+4. Vumela umsindo</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Yiya ku-lixiangqi.com
+2. Chofoza isithonjana semininingwane yesayithi emgqeni wekheli
+3. Chofoza Izilungiselelo zesayithi
+4. Vumela umsindo</string>
+  <string name="enableAutoplayForSoundsSafari">1. Yiya ku-lixiangqi.com
+2. Chofoza u-Safari emgqeni wemenyu
+3. Chofoza Izilungiselelo ze-lixiangqi.com ...
+4. Vumela konke ukudlala okuzenzakalelayo</string>
+  <string name="enableAutoplayForSoundsMicrosoftEdge">1. Chofoza amachashazi amathathu ekhoneni eliphezulu kwesokudla
+2. Chofoza Izilungiselelo
+3. Chofoza Amakhukhi nezimvume zesayithi
+4. Skrolela phansi bese uchofoza Ukudlala kwemidiya okuzenzakalelayo
+5. Engeza i-lixiangqi.com kokuthi Vumela</string>
+  <string name="stopMyselfFromPlaying">Ngizinqande ekudlaleni?</string>
+  <string name="mentalHealthCondition">isimo sempilo yengqondo esizimele</string>
+  <string name="lichessUserstyles">izitayela zabasebenzisi ze-LiXiangQi</string>
+  <string name="fewerLobbyPools">amagumbi ambalwa okumatanisa</string>
+  <string name="adviceOnMitigatingAddiction">Sivame ukuthola imiyalezo evela kubasebenzisi abasicela ukuba sibasize bayeke ukudlala ngokweqile.
+
+Nakuba i-LiXiangQi ingabavimbeli abadlali ngaphandle kwalapho bephule imigomo yesevisi, sincoma ukusebenzisa amathuluzi angaphandle ukuze unciphise ukudlala ngokweqile. Amanye amathuluzi avame ukunconywa okuvimba amasayithi yi-%1$s, i-%2$s ne-%3$s. Uma ufuna ukuqhubeka nokusebenzisa isayithi kodwa ungalingeki udlale imidlalo esheshayo, ungase uthande %4$s. Nasi esisodwa esinokuthi %5$s.
+
+Abanye abadlali bangase bezwe sengathi indlela abadlala ngayo isiphenduka umlutha. Empeleni i-WHO ibheka ukuphazamiseka okubangelwa ukudlala njengokuthi %6$s. Izimpawu eziyinhloko yilezi: 1) ukuncipha kokukwazi ukulawula ukudlala, 2) ukubeka ukudlala phambili kakhulu kunezinye izinto, no-3) ukwandisa ukudlala naphezu kwemiphumela emibi. Uma ucabanga ukuthi indlela odlala ngayo i-xiangqi ilandela lesi sibonelo, sikukhuthaza ukuba uxoxe ngalokhu nomngani noma ilungu lomndeni, noma uchwepheshe, noma kokubili.</string>
+</resources>

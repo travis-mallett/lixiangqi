@@ -37,9 +37,6 @@
   <string name="durationFormula">(пачатковы час) + 40 * (прыбаўка часу)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$s с = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s с = %2$s</string>
-  <string name="whatVariantsCanIplay">У якія разнастайнасці шахмат магчыма згуляць на Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess падтрымлівае класічныя шахматы і %1$s.</string>
-  <string name="eightVariants">8 разнастайнасцей гэтай гульні</string>
   <string name="whatIsACPL">Што такое сярэдняя страта санціпешкі (ACPL)?</string>
   <string name="acplExplanation">Санціпешка - адзінка вымярэння, якая выкарыстоўваецца ў шахматах для адлюстравання перавагі. Санціпешка = 1/100 пешкі. Таму 100 санціпешак = 1 пешка. Гэтыя значэнні не граюць аніякай афіцыйнай ролі ў гульні, але карысныя гульцам і асабліва ў кампутарных шахматах, каб ацаніць пазіцыю.
 

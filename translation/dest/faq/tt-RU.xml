@@ -33,9 +33,6 @@
   <string name="durationFormula">(сәгатьнең башлангыч вакыты) + 40 × (сәгать арту)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$s с = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s с = %2$s</string>
-  <string name="whatVariantsCanIplay">Ни вариантлар Мин уйный алам Lichess та?</string>
-  <string name="lichessSupportChessAnd">Lichess гадәти шаһматны һәм %1$s ярдәм итә.</string>
-  <string name="eightVariants">8 шаһмат варианты</string>
   <string name="whatIsACPL">Ни ул уртача урнашу-матерьялы җиңүлүше (ACPL)?</string>
   <string name="fideHandbook">FIDE кулланмасы</string>
   <string name="fideHandbookX">FIDE кулланмасы %s</string>

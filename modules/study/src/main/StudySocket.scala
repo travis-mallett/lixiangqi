@@ -11,6 +11,7 @@ import scalalib.actor.SyncActorMap
 
 import lila.common.Bus
 import lila.common.Json.{ *, given }
+import lila.core.i18n.I18nKey.study as tr
 import lila.room.RoomSocket.{ Protocol as RP, * }
 import lila.core.socket.{ protocol as P, * }
 import lila.tree.Branch
@@ -25,7 +26,7 @@ final private class StudySocket(
     socketKit: SocketKit,
     socketRequest: SocketRequester,
     chatApi: lila.core.chat.ChatApi
-)(using Executor, Scheduler):
+)(using Executor, Scheduler)(using translator: lila.core.i18n.Translator):
 
   import StudySocket.{ *, given }
 
@@ -66,7 +67,8 @@ final private class StudySocket(
       def reading[A: Reads](value: JsValue)(f: A => Unit): Unit =
         (value \ "d").validate[A] match
           case JsSuccess(data, _) => f(data)
-          case JsError(_) => validationError(s"Invalid $tpe data", sri)(studyId)
+          case JsError(_) =>
+            validationError(tr.invalidSocketData.txt(tpe)(using translator.toDefault), sri)(studyId)
 
       tpe match
         case "setPath" =>
@@ -134,7 +136,8 @@ final private class StudySocket(
             (o \ "d" \ "shapes").validate[List[Shape]] match
               case JsSuccess(shapes, _) if shapes.size <= 32 =>
                 applyWho(api.setShapes(studyId, position.ref, Shapes(shapes)))
-              case _ => validationError("Invalid drawing annotations or more than 32 shapes", sri)(studyId)
+              case _ =>
+                validationError(tr.invalidDrawingAnnotations.txt()(using translator.toDefault), sri)(studyId)
 
         case "addChapter" =>
           reading[ChapterMaker.Data](o): data =>
@@ -205,14 +208,16 @@ final private class StudySocket(
                     error => validationError(error.getMessage, sri)(studyId),
                     comment => applyWho(api.setComment(studyId, position.ref, comment))
                   )
-              case None => validationError("Invalid comment text", sri)(studyId)
+              case None =>
+                validationError(tr.invalidCommentText.txt()(using translator.toDefault), sri)(studyId)
 
         case "setComment" =>
           reading[AtPosition](o): position =>
             ((o \ "d" \ "id").asOpt[String], (o \ "d" \ "title").asOpt[String]) match
               case (Some(id), Some(title)) if title.length <= 120 =>
                 applyWho(api.setCommentTitle(studyId, position.ref, Comment.Id(id), title))
-              case _ => validationError("Invalid comment title", sri)(studyId)
+              case _ =>
+                validationError(tr.invalidCommentTitle.txt()(using translator.toDefault), sri)(studyId)
 
         case "deleteComment" =>
           reading[AtPosition](o): position =>

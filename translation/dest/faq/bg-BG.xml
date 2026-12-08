@@ -36,9 +36,6 @@
   <string name="durationFormula">(начално време на часовника в секунди) + 40 × (увеличение на часовника)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$sсек = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Какви варианти мога да играя на Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess поддържа стандартен шах и %1$s.</string>
-  <string name="eightVariants">8 варианта на шах</string>
   <string name="whatIsACPL">Каква е средната загуба на сантипешки (ACPL)?</string>
   <string name="acplExplanation">Сантипешката е мерната единица, използвана в шаха като представяне на предимството. Сантипешка е равна на 1/100 от пешка. Следователно 100 сантипиони = 1 пешка. Тези стойности не играят официална роля в играта, но са полезни за играчите и са от съществено значение в компютърния шах за оценка на позициите.
 

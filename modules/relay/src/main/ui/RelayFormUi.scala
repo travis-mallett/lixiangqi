@@ -79,16 +79,16 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
           )
     )
 
-  def noAccess(rt: RelayRound | RelayTour) =
+  def noAccess(rt: RelayRound | RelayTour)(using Translate) =
     val call = rt match
       case r: RelayRound => routes.RelayRound.show("-", "-", r.id)
       case t: RelayTour => routes.RelayTour.show("-", t.id)
-    Page("Insufficient permissions").css("bits.relay.form"):
+    Page(trans.web.relayInsufficientPermissions.txt()).css("bits.relay.form"):
       main(cls := "page page-small")(
         div(cls := "box box-pad")(
-          boxTop(h1("Insufficient permissions")),
-          p("You are not allowed to edit this broadcast."),
-          p(a(href := call)("Back to broadcast"))
+          boxTop(h1(trans.web.relayInsufficientPermissions.txt())),
+          p(trans.web.relayYouAreNotAllowedToEditThis.txt()),
+          p(a(href := call)(trans.web.relayBackToBroadcast.txt()))
         )
       )
 
@@ -174,7 +174,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
         upstream <- round.sync.upstream
         if upstream.hasLcc
       yield flashMessage("box relay-form__warning")(
-        p(strong("Please use the ", a(href := broadcasterUrl)("Lixiangqi Broadcaster App"))),
+        p(strong("Please use the ", a(href := broadcasterUrl)(trans.web.relayLixiangqiBroadcasterApp.txt()))),
         p(
           "LiveChessCloud support is deprecated and will be removed soon.",
           br,
@@ -187,7 +187,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
         flashMessage("box relay-form__contact-us")(
           p(
             "Is this a tournament you organize? Do you want Lixiangqi to feature it on the ",
-            a(href := routes.RelayTour.index(1))("broadcast page"),
+            a(href := routes.RelayTour.index(1))(trans.web.relayBroadcastPage.txt()),
             "?"
           ),
           p(trans.contact.sendEmailAt(broadcastEmailContact))
@@ -199,7 +199,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
         https = http.withScheme("https").withPort(-1) // else it adds :80 for some reason
       yield flashMessage("box relay-form__warning")(
         p(
-          strong("Warning: a source uses an insecure http:// protocol:"),
+          strong(trans.web.relayWarningASourceUsesAnInsecureHttp.txt()),
           br,
           a(href := http.toString)(http.toString)
         ),
@@ -260,7 +260,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
           form3.group(
             form("syncUrls"),
             "Multiple source URLs, one per line.",
-            help = frag("The games will be combined in the order of the URLs.").some,
+            help = frag(trans.web.relayTheGamesWillBeCombinedInThe.txt()).some,
             half = false
           )(field =>
             frag(
@@ -282,7 +282,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
             contactUsForOfficial,
             p(
               "Send your local games to Lixiangqi using the ",
-              a(href := broadcasterUrl)("Lixiangqi Broadcaster App"),
+              a(href := broadcasterUrl)(trans.web.relayLixiangqiBroadcasterApp.txt()),
               "."
             )
           ),
@@ -291,18 +291,14 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
               form("onlyRound"),
               raw("Filter games by round number"),
               help = frag(
-                "Optional, only keep games from the source that match a round number.",
+                trans.web.relayOptionalOnlyKeepGamesFromTheSource.txt(),
                 br,
-                "It uses the PGN ",
-                strong("Round"),
-                " tag. These would match round 3:",
+                trans.web.relayRoundTagExample(strong("Round")),
                 pre(
                   """[Round "3"]
 [Round "3.1"]"""
                 ),
-                "If you set a round number, then games without a ",
-                strong("Round"),
-                " tag are dropped."
+                trans.web.relayRoundTagRequired(strong("Round"))
               ).some,
               half = true
             )(form3.input(_)),
@@ -310,7 +306,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
               form("slices"),
               raw("Select slices of the games"),
               help = frag(
-                "Optional. Select games based on their position in the source.",
+                trans.web.relayOptionalSelectGamesBasedOnTheirPosition.txt(),
                 br,
                 pre("""
 1           only select the first board
@@ -338,7 +334,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
               "When the previous round completes",
               half = true,
               help = frag(
-                "The start date is unknown, and the round will start automatically when the previous round completes."
+                trans.web.relayTheStartDateIsUnknownAndThe.txt()
               ).some
             )
           )
@@ -349,7 +345,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
               form("delay"),
               raw("Delay in seconds"),
               help = frag(
-                "Optional, how long to delay moves coming from the source.",
+                trans.web.relayOptionalHowLongToDelayMovesComing.txt(),
                 br,
                 "Add this delay to the start date of the event. E.g. if a tournament starts at 20:00 with a delay of 15 minutes, set the start date to 20:15."
               ).some,
@@ -359,7 +355,7 @@ final class RelayFormUi(helpers: Helpers, ui: RelayUi, pageMenu: RelayMenuUi):
               form("status"),
               "Current status",
               help = frag(
-                "Lixiangqi can usually detect the round status, but you can also set it manually if needed."
+                trans.web.relayLixiangqiCanUsuallyDetectTheRoundStatus.txt()
               ).some,
               half = true
             ):
@@ -396,14 +392,14 @@ Hanna Marie ; Kozul, Zdenko"""),
                   form3.checkboxGroup(
                     withDefault,
                     "Rated round",
-                    help = frag("Include this round when calculating players' rating changes").some,
+                    help = frag(trans.web.relayIncludeThisRoundWhenCalculatingPlayersRating.txt()).some,
                     half = true
                   )
                 ,
                 form3.group(
                   form("ratingCategoryOverride"),
                   trb.ratingCategory(),
-                  help = frag("Optional. Override the WXF rating category for this round").some,
+                  help = frag(trans.web.relayOptionalOverrideTheWXFRatingCategoryFor.txt()).some,
                   half = true
                 ):
                   form3.select(
@@ -456,7 +452,7 @@ Hanna Marie ; Kozul, Zdenko"""),
                   form("period"),
                   "Period in seconds",
                   help = frag(
-                    "Optional, how long to wait between requests. Min 2s, max 60s. Defaults to automatic based on the number of viewers."
+                    trans.web.relayOptionalHowLongToWaitBetweenRequests.txt()
                   ).some,
                   half = true
                 )(form3.input(_, typ = "number"))
@@ -533,8 +529,8 @@ Hanna Marie ; Kozul, Zdenko"""),
                   submitButton(
                     cls := "button button-green button-empty yes-no-confirm"
                   )(
-                    strong("Clone as broadcast admin"),
-                    em("Clone this broadcast, its rounds, and their studies")
+                    strong(trans.web.relayCloneAsBroadcastAdmin.txt()),
+                    em(trans.web.relayCloneThisBroadcastItsRoundsAndTheir.txt())
                   )
                 )
               )
@@ -588,13 +584,13 @@ Hanna Marie ; Kozul, Zdenko"""),
             form3.group(
               form("info.players"),
               trb.topPlayers(),
-              help = frag("Up to 4 players, separated by commas").some,
+              help = frag(trans.web.relayUpTo4PlayersSeparatedByCommas.txt()).some,
               half = true
             )(form3.input(_)),
             form3.group(
               form("info.timeZone"),
               trb.timezone(),
-              help = frag("Used to set round dates using their local time").some,
+              help = frag(trans.web.relayUsedToSetRoundDatesUsingTheir.txt()).some,
               half = true
             ):
               form3.select(_, timeZone.translatedChoices)
@@ -609,7 +605,7 @@ Hanna Marie ; Kozul, Zdenko"""),
             form3.group(
               form("info.ratingCategory"),
               trb.ratingCategory(),
-              help = frag("Which WXF ratings to use").some,
+              help = frag(trans.web.relayWhichWXFRatingsToUse.txt()).some,
               half = true
             ):
               form3.select(
@@ -622,13 +618,13 @@ Hanna Marie ; Kozul, Zdenko"""),
             form3.group(
               form("info.website"),
               trb.officialWebsite(),
-              help = frag("External website URL").some,
+              help = frag(trans.web.relayExternalWebsiteURL.txt()).some,
               half = true
             )(form3.input(_)),
             form3.group(
               form("info.standings"),
               trb.officialStandings(),
-              help = frag("External website URL, e.g. chess-results.com, info64.org").some,
+              help = frag(trans.web.relayExternalWebsiteURLEGChessResults.txt()).some,
               half = true
             )(form3.input(_))
           ),
@@ -636,7 +632,7 @@ Hanna Marie ; Kozul, Zdenko"""),
             form3.group(
               form("info.regulations"),
               trb.regulations(),
-              help = frag("External regulations URL").some,
+              help = frag(trans.web.relayExternalRegulationsURL.txt()).some,
               half = true
             )(form3.input(_))
           ),
@@ -648,7 +644,7 @@ Hanna Marie ; Kozul, Zdenko"""),
                 a(
                   href := "https://guides.github.com/features/mastering-markdown/",
                   targetBlank
-                )("Markdown"),
+                )(trans.web.relayMarkdown.txt()),
                 20000.localize
               )
               .some
@@ -681,13 +677,13 @@ Hanna Marie ; Kozul, Zdenko"""),
               form3.checkboxGroup(
                 form("teamTable"),
                 trans.team.teamTournament(),
-                help = frag("Show a team table. Requires RedTeam and BlackTeam PGN tags.").some,
+                help = frag(trans.web.relayShowATeamTableRequiresRedTeamAnd.txt()).some,
                 half = true
               ),
               form3.checkboxGroup(
                 form("showTeamScores"),
                 "Show team scores based on game results",
-                help = frag("Compute and show match points (MP) and game points (GP) for teams.").some,
+                help = frag(trans.web.relayComputeAndShowMatchPointsMPAnd.txt()).some,
                 half = true
               )
             )
@@ -822,7 +818,7 @@ Team Dogs ; Scooby Doo"""),
                 form("pinnedStream.url"),
                 "Stream URL",
                 help = frag(
-                  p("Embed a live stream in the broadcast. Examples:"),
+                  p(trans.web.relayEmbedALiveStreamInTheBroadcast.txt()),
                   ul(
                     li("https://www.youtube.com/live/Lg0askmGqvo"),
                     li("https://www.twitch.tv/channel")
@@ -841,7 +837,7 @@ Team Dogs ; Scooby Doo"""),
                 form("pinnedStream.text"),
                 "Stream link label",
                 help = frag(
-                  "Optional. Show a label on the image link to your live stream.",
+                  trans.web.relayOptionalShowALabelOnTheImage.txt(),
                   br,
                   "Example: 'Watch us live on YouTube!'"
                 ).some
@@ -870,10 +866,10 @@ Team Dogs ; Scooby Doo"""),
           attr("draggable") := "true"
         ),
         div(
-          p("Upload a beautiful image to represent your tournament."),
-          p("The image must be twice as wide as it is tall. Recommended resolution: 1000x500."),
+          p(trans.web.relayUploadABeautifulImageToRepresentYour.txt()),
+          p(trans.web.relayTheImageMustBeTwiceAsWide.txt()),
           p(
-            "The event logo or promo picture is preferred. Please ensure that you have the rights to use the image."
+            trans.web.relayTheEventLogoOrPromoPictureIs.txt()
           ),
           p(trans.streamer.maxSize(s"${lila.memo.PicfitApi.uploadMaxMb}MB.")),
           form3.file.selectImage()
@@ -891,7 +887,7 @@ Team Dogs ; Scooby Doo"""),
       form3.group(
         form("grouping.info.name"),
         "Optional: Group name",
-        help = frag("Name of the overall group. Example: Dutch Championships 2025").some
+        help = frag(trans.web.relayNameOfTheOverallGroupExampleDutch.txt()).some
       )(
         form3.input(_)(disabledGroup)
       ),

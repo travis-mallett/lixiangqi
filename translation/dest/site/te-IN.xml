@@ -80,8 +80,8 @@
   <string name="promoteVariation">ఈ శాఖను ప్రచారించండి</string>
   <string name="makeMainLine">దీనినే ప్రధాన శాఖగా మార్చండి</string>
   <string name="deleteFromHere">ఇక్కడినుంచి తీసివెయ్యండి</string>
-  <string name="collapseVariations">వేరియేషన్స్నీ కలప్స్ చేయ్ </string>
-  <string name="expandVariations">వేరియేషన్స్నీ ఎక్సపండ్ చేయ్  </string>
+  <string name="collapseVariations">వేరియేషన్స్నీ కలప్స్ చేయ్</string>
+  <string name="expandVariations">వేరియేషన్స్నీ ఎక్సపండ్ చేయ్</string>
   <string name="forceVariation">మీ శాఖను ప్రచారం చెయ్యండి</string>
   <string name="copyVariationPgn">PGNని కాపీ చేయండి</string>
   <string name="copyMainLinePgn">ప్రధాన లైన్ pgn ని కాపీ చేయండి</string>
@@ -191,15 +191,15 @@
   <string name="currentGames">ఇప్పటి ఆటలు</string>
   <string name="joinedX">జాయిన్ అయ్యాడు %s</string>
   <plurals name="nbGames">
-    <item quantity="one">%s ఆట </item>
+    <item quantity="one">%s ఆట</item>
     <item quantity="other">%s ఆటలు</item>
   </plurals>
   <plurals name="ratingXOverYGames">
-    <item quantity="one">%1$s గేమ్ కంటే %2$s రేటింగ్ </item>
+    <item quantity="one">%1$s గేమ్ కంటే %2$s రేటింగ్</item>
     <item quantity="other">%1$s గేమ్‌ల కంటే %2$s రేటింగ్</item>
   </plurals>
   <plurals name="nbBookmarks">
-    <item quantity="one">%s పుస్తకగుర్తు </item>
+    <item quantity="one">%s పుస్తకగుర్తు</item>
     <item quantity="other">%s పుస్తకగుర్తులు</item>
   </plurals>
   <string name="viewInFullSize">పూర్తి పరిమాణంలో చూడండి</string>
@@ -215,7 +215,7 @@
   <string name="latestForumPosts">తాజా సమావేశ ప్రదేశ అంశాలు</string>
   <string name="players">ఆటగాళ్లు</string>
   <string name="friends">స్నేహితులు</string>
-  <string name="otherPlayers">వేరే ఆటగాళ్లు </string>
+  <string name="otherPlayers">వేరే ఆటగాళ్లు</string>
   <string name="discussions">సంభాషణలు</string>
   <string name="today">ఈరోజు</string>
   <string name="yesterday">నిన్న</string>
@@ -237,8 +237,8 @@
     <item quantity="other">%s hours</item>
   </plurals>
   <plurals name="nbMinutes">
-    <item quantity="one">%s నిమిషం </item>
-    <item quantity="other">%s నిమిషాలు </item>
+    <item quantity="one">%s నిమిషం</item>
+    <item quantity="other">%s నిమిషాలు</item>
   </plurals>
   <string name="time">సమయం</string>
   <string name="rating">నైపుణ్యం</string>
@@ -258,8 +258,7 @@
   <string name="forgotPassword">పాస్వర్డ్ మర్చిపోయారా?</string>
   <string name="error.weakPassword">ఈ పాస్‌వర్డ్ చాలా సాధారణమైనది మరియు ఊహించడం చాలా సులభం.</string>
   <string name="error.namePassword">మీ  యూజర్నేం పాస్వర్డ్ గా పెట్టకు.</string>
-  <string name="blankedPassword">ఇదే పాస్వర్డ్ ఇంకొక సైట్లో వాడేశావు, కానీ ఆ సైట్ కాంప్రమైజ్ అయ్యింది. మీ లీచెస్స్ అకౌంట్ సురక్షితం కోసం, ఇంకొక కొత్త పాస్వర్డ్  పెట్టాలి. మీ అవగాహన వల్ల ధన్యవాదాలు.
-</string>
+  <string name="blankedPassword">ఇదే పాస్వర్డ్ ఇంకొక సైట్లో వాడేశావు, కానీ ఆ సైట్ కాంప్రమైజ్ అయ్యింది. మీ లీచెస్స్ అకౌంట్ సురక్షితం కోసం, ఇంకొక కొత్త పాస్వర్డ్  పెట్టాలి. మీ అవగాహన వల్ల ధన్యవాదాలు.</string>
   <string name="youAreLeavingLichess">మీరు లిచెస్‌ని విడిచిపెడుతున్నారు</string>
   <string name="neverTypeYourPassword">మీ లీచెస్స్ పాస్వర్డ్ ఇంకొక సైట్లో ఎప్పడు పెట్టకూడదు!</string>
   <string name="proceedToX">%sకి వెళ్లండి</string>
@@ -270,7 +269,7 @@
   <string name="whatSignupUsername">సైన్ అప్ చెయ్యడానికి ఏం యూజర్నేం వాడారు?</string>
   <string name="usernameNotFound">మేము ఈ యూజర్నేంతో ఎవ్వరు కనిపెట్టలేకపోయాము
 : %s</string>
-  <string name="usernameCanBeUsedForNewAccount">కొత్త అకౌంట్ని తయ్యరు చెయ్యడానికి ఈ యూజర్నేంనీ వాడచ్చు  </string>
+  <string name="usernameCanBeUsedForNewAccount">కొత్త అకౌంట్ని తయ్యరు చెయ్యడానికి ఈ యూజర్నేంనీ వాడచ్చు</string>
   <string name="emailSent">మేము %sకి ఒక ఈమెయిల్ పంపించాము.</string>
   <string name="emailCanTakeSomeTime">రావడానికి కొంచం సమయం పడుతుంది.</string>
   <string name="refreshInboxAfterFiveMinutes">ఐదు నిమిషాలు ఆగి మీ ఈమెయిల్ ఇంబాక్స్ని రిఫ్రెష్ చేయ్.</string>
@@ -296,7 +295,7 @@
     <item quantity="one">నీతో ఆడిన %sవ ఆట</item>
     <item quantity="other">నీతో ఆడిన మొత్తం %s ఆటలు</item>
   </plurals>
-  <string name="ok">సరే </string>
+  <string name="ok">సరే</string>
   <string name="cancel">రద్దు చేయండి</string>
   <string name="whiteTimeOut">తెల్ల రంగు ఆడుతున్నవాడికి టైం లేదు.</string>
   <string name="blackTimeOut">నలుపు సమయం సమాప్తి</string>
@@ -401,7 +400,6 @@
   <string name="viewTournament">టోర్నమెంట్ చూడండి</string>
   <string name="backToTournament">తిరిగి టోర్నమెంట్‌కు</string>
   <string name="noDrawBeforeSwissLimit">స్విస్ టోర్నమెంట్‌లో 30 మూవ్స్ ఆడటానికి ముందు మీరు డ్రా చేయలేరు.</string>
-  <string name="thematic">నేపథ్య</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s రేట్ చేసిన గేమ్</item>
     <item quantity="other">≥ %s రేట్ చేసిన ఆటలు</item>
@@ -439,8 +437,8 @@
   <string name="apply">సమర్పించండి</string>
   <string name="save">సేవ్</string>
   <string name="leaderboard">లీడర్‌బోర్డు</string>
-  <string name="screenshotCurrentPosition">ప్రస్తుత పొజిషన్ నీ స్క్రీన్షాట్ చేయ్ </string>
-  <string name="gameAsGIF">గేమ్ జీ.ఐ.యఫ్ గా </string>
+  <string name="screenshotCurrentPosition">ప్రస్తుత పొజిషన్ నీ స్క్రీన్షాట్ చేయ్</string>
+  <string name="gameAsGIF">గేమ్ జీ.ఐ.యఫ్ గా</string>
   <string name="playerNames">ఆటగాళ్ల పేర్లు</string>
   <string name="moveAnnotations">ఎత్తుల వ్యాఖ్యానాలు</string>
   <string name="pasteTheFenStringHere">FEN వచనాన్ని ఇక్కడ అతికించండి</string>
@@ -466,7 +464,7 @@
   <string name="reconnecting">మళ్లీ కనెక్ట్ అవుతోంది</string>
   <string name="noNetwork">ఆఫ్లైన్</string>
   <plurals name="nbFriendsOnline">
-    <item quantity="one">%s స్నేహితుడు ఆన్లైన్ </item>
+    <item quantity="one">%s స్నేహితుడు ఆన్లైన్</item>
     <item quantity="other">%s స్నేహితులు ఆన్లైన్</item>
   </plurals>
   <string name="favoriteOpponents">ఇష్టమైన ప్రత్యర్థులు</string>
@@ -480,7 +478,7 @@
   <string name="unblock">నిరోనిరోధించబడిందిబడింది</string>
   <string name="xStartedFollowingY">%1$s %2$sని అనుసరించడం ప్రారంభించారు</string>
   <plurals name="nbFollowers">
-    <item quantity="one">%s అనుచరుడు </item>
+    <item quantity="one">%s అనుచరుడు</item>
     <item quantity="other">%s అనుచరులు</item>
   </plurals>
   <plurals name="nbFollowing">
@@ -522,7 +520,7 @@
   <string name="movesPlayed">కదలికలు ఆడారు</string>
   <string name="whiteWins">తెలుపు విజయాలు</string>
   <string name="blackWins">బ్లాక్ విజయాలు</string>
-  <string name="drawRate">డ్రా రేటు </string>
+  <string name="drawRate">డ్రా రేటు</string>
   <string name="draws">డ్రాలు</string>
   <string name="averageOpponent">సగటు ప్రత్యర్థి</string>
   <string name="boardEditor">బోర్డు ఎడిటర్</string>

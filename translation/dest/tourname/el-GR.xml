@@ -35,11 +35,11 @@
   <string name="yearlyXArena">Ετήσια %s Αρένα</string>
   <string name="yearlyX">Ετήσιο %s</string>
   <string name="rapidShieldArena">Rapid Shield Αρένα</string>
-  <string name="rapidShield">Rapid Shield</string>
+  <string name="rapidShield">Ασπίδα ράπιντ</string>
   <string name="classicalShieldArena">Κλασική Shield Αρένα</string>
   <string name="classicalShield">Κλασικό Shield</string>
-  <string name="xShieldArena">%s Shield Arena</string>
-  <string name="xShield">%s Shield</string>
+  <string name="xShieldArena">Αρένα ασπίδας %s</string>
+  <string name="xShield">Ασπίδα %s</string>
   <string name="xTeamBattle">Ομαδική μάχη %s</string>
   <string name="eliteXArena">Ελίτ %s Αρένα</string>
   <string name="eliteX">Ελίτ %s</string>

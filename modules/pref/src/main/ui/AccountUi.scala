@@ -189,7 +189,7 @@ final class AccountUi(helpers: Helpers)(confirmed: Context => Boolean):
           ),
           div(cls := "sep"),
           a(activeCls("network"), href := routes.Pref.network)(
-            "Network"
+            trans.web.prefNetwork.txt()
           ),
           div(cls := "sep"),
           a(activeCls("close"), href := routes.Account.close)(

@@ -47,7 +47,7 @@ const gamePowertip = (el: HTMLElement) =>
   $(el)
     .removeClass('glpt')
     .powerTip({
-      preRender: onPowertipPreRender('miniGame', () => spinnerHtml),
+      preRender: onPowertipPreRender('miniGame', () => spinnerHtml()),
       placement: inCrosstable(el) ? 'n' : 'w',
       defaultSize: [264, 264],
       popupId: 'miniGame',

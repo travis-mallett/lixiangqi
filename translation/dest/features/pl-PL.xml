@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Brak reklam, brak śledzenia</string>
   <string name="correspondenceWithConditionalPremoves">Szachy korespondencyjne z ruchami warunkowymi</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Szachy i %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Głęboka analiza poprzez %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partia dziennie</item>
@@ -31,4 +30,5 @@
   <string name="allFeaturesAreFreeForEverybody">Pełna funkcjonalność jest darmowa dla wszystkich, po wieki !</string>
   <string name="ifYouLoveLichess">Jeśli kochasz Lichess,</string>
   <string name="supportUsWithAPatronAccount">Wspomóż nas kontem Patrona!</string>
+  <string name="nativeXiangqiGames">Partie xiangqi</string>
 </resources>

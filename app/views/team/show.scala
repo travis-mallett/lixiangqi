@@ -82,7 +82,7 @@ object show:
                       dataIcon := Icon.InfoCircle,
                       href := routes.Cms.lonePage(lila.core.id.CmsPageKey("team-etiquette")),
                       cls := "text"
-                    )("Team Etiquette")
+                    )(trans.web.teamTeamEtiquette.txt())
                   )
                 )
               ),
@@ -100,7 +100,7 @@ object show:
               (t.intro.isEmpty && havePerm(_.Settings)).option(
                 div(cls := "flash flash-warning")(
                   div(cls := "flash__content"):
-                    a(href := routes.Team.edit(t.id))("Give your team a short introduction text!")
+                    a(href := routes.Team.edit(t.id))(trans.web.teamGiveYourTeamAShortIntroductionText.txt())
                 )
               ),
               log.nonEmpty.option(renderLog(log)),
@@ -154,7 +154,7 @@ object show:
         )
 
   private def renderLog(entries: List[Modlog])(using Context) = div(cls := "team-show__log")(
-    h2("Mod log"),
+    h2(trans.web.teamModLog.txt()),
     ul(
       entries.map: e =>
         li(

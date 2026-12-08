@@ -395,7 +395,6 @@
   <string name="viewTournament">Виж турнира</string>
   <string name="backToTournament">Продължи турнира</string>
   <string name="noDrawBeforeSwissLimit">В турнир по швейцарската система не можете да предложите реми при по-малко от 30 хода.</string>
-  <string name="thematic">Тематичен</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="one">≥ %s оценена игра</item>
     <item quantity="other">≥ %s оценени игри</item>

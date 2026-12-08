@@ -16,7 +16,7 @@
   <string name="upVote">رأیِ مثبت به معما</string>
   <string name="downVote">رأیِ منفی به معما</string>
   <string name="yourPuzzleRatingWillNotChange">درجه‌بندی معمایی شما تغییری نخواهد کرد. توجه داشته باشید که معماها یک رقابت نیستند. درجه‌بندی‌تان به انتخاب بهترین معماها برای سطح مهارت فعلی‌تان کمک می‌کند.</string>
-  <string name="findTheBestMoveForWhite">بهترین حرکت سفید را بیابید.</string>
+  <string name="findTheBestMoveForWhite">بهترین حرکت قرمز را بیابید.</string>
   <string name="findTheBestMoveForBlack">بهترین حرکت سیاه را بیابید.</string>
   <string name="toGetPersonalizedPuzzles">دریافت معماهای شخصی‌سازی‌شده:</string>
   <string name="puzzleId">معمای %s</string>
@@ -75,7 +75,7 @@
   <string name="fromMyGames">از بازی‌های من</string>
   <string name="lookupOfPlayer">به دنبال معماهای برگرفته از بازی‌های یک بازیکن مشخص، بگردید</string>
   <string name="searchPuzzles">جستجوی معما</string>
-  <string name="fromMyGamesNone">شما هیچ معمایی در دادگان ندارید، اما Lichess همچنان شما را بسیار دوست دارد.
+  <string name="fromMyGamesNone">شما هیچ معمایی در دادگان ندارید، اما LiXiangQi همچنان شما را بسیار دوست دارد.
 
 بازی‌های سریع و فکری را انجام دهید تا بخت‌تان را برای افزودن معمایی از خودتان بیفزایید!</string>
   <plurals name="puzzlesFoundInUserGames">
@@ -95,4 +95,32 @@
   <string name="noPuzzlesToShow">چیزی برای نمایش نیست، نخست بروید و چند معما حل کنید!</string>
   <string name="improvementAreasDescription">برای بهینیدن پیشرفت‌تان، این‌ها را بیاموزید!</string>
   <string name="strengthDescription">شما در این زمینه‌ها بهترین عملکرد را دارید</string>
+  <string name="evaluatingMove">در حال ارزیابی حرکت</string>
+  <string name="restart">شروع دوباره</string>
+  <string name="analyze">تحلیل</string>
+  <string name="hint">راهنمایی</string>
+  <string name="mateExceedsAllowance">هنوز برنده‌اید، اما با حرکت‌های بیش از حد</string>
+  <string name="mateAllowanceDetail">هنوز برنده‌اید، اما با حرکت‌های بیش از حد: M%1$s → M%2$s</string>
+  <string name="lineDrawn">این شاخه به تساوی می‌انجامد</string>
+  <string name="lineLost">این شاخه به باخت می‌انجامد</string>
+  <string name="restartPuzzle">شروع دوبارهٔ معما</string>
+  <string name="tryAnotherMove">حرکت دیگری را امتحان کنید</string>
+  <string name="advantageLost">بخش زیادی از برتری از دست رفت</string>
+  <string name="tryAgain">دوباره تلاش کنید</string>
+  <string name="thisIsTheBestMove">این بهترین حرکت است</string>
+  <string name="continuationAllowed">این حرکت کارآمدترین گزینه نیست، اما می‌توانید ادامه دهید.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">معما در %s حرکت حل شد.</item>
+    <item quantity="other">معما در %s حرکت حل شد.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">راه‌حل مرجع: %s حرکت.</item>
+    <item quantity="other">راه‌حل مرجع: %s حرکت.</item>
+  </plurals>
+  <string name="forcedMateLost">مات اجباری از دست رفت</string>
+  <string name="moveAllowanceExceeded">به سقف حرکت‌های مجاز رسیدید</string>
+  <string name="alternativeEvaluationUnavailable">بررسی این حرکت ممکن نشد. دوباره تلاش کنید یا حرکت دیگری برگزینید. نتیجه‌ای ثبت نشد.</string>
+  <string name="solutionBranchesUnavailable">راه‌حل اصلی آماده است. بعضی شاخه‌های جایگزین بارگذاری نشدند. برای بارگذاری آن‌ها «تلاش دوباره» را انتخاب کنید.</string>
+  <string name="findTheBestMoveForRed">بهترین حرکت قرمز را پیدا کنید.</string>
+  <string name="noQualifyingThemes">در بازهٔ انتخاب‌شده هیچ موضوعی شرایط لازم برای این مقایسه را ندارد.</string>
 </resources>

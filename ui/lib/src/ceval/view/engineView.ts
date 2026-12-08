@@ -214,21 +214,21 @@ export function createSharedAnalysisSettings(options: SharedAnalysisSettingsOpti
   const panel = createAnalysisSettings([
     {
       name: 'use-cloud',
-      label: 'Use Cloud Database',
+      label: i18n.site.useCloudDatabase,
       type: 'checkbox',
       value: values.useCloud,
       change: value => options.onChange?.('useCloud', Boolean(value)),
     },
     {
       name: 'lines-preview',
-      label: 'Show engine lines preview',
+      label: i18n.site.showEngineLinesPreview,
       type: 'checkbox',
       value: values.showLinesPreview,
       change: value => options.onChange?.('showLinesPreview', Boolean(value)),
     },
     {
       name: 'depth',
-      label: 'Search depth',
+      label: i18n.site.engineSearchDepth,
       type: 'range',
       min: 10,
       max: 30,
@@ -283,7 +283,7 @@ export function createSharedAnalysisSettings(options: SharedAnalysisSettingsOpti
     button.className = 'button button-empty';
     button.type = 'button';
     button.dataset.action = 'analyse-line';
-    button.textContent = 'Analyse selected line';
+    button.textContent = i18n.site.analyseSelectedLine;
     button.disabled = Boolean(options.analyseLine.disabled);
     if (options.analyseLine.onClick) button.addEventListener('click', options.analyseLine.onClick);
     panel.append(button);
@@ -296,7 +296,7 @@ export function createAnalysisGauge(): HTMLElement {
   const gauge = document.createElement('div');
   gauge.className = 'xiangqi-eval';
   gauge.setAttribute('role', 'meter');
-  gauge.setAttribute('aria-label', 'Pikafish evaluation from Red’s perspective');
+  gauge.setAttribute('aria-label', i18n.site.pikafishRedPerspectiveEvaluation);
   gauge.setAttribute('aria-valuemin', '0');
   gauge.setAttribute('aria-valuemax', '100');
   gauge.setAttribute('aria-valuenow', '50');
@@ -307,7 +307,7 @@ export function createAnalysisGauge(): HTMLElement {
 export function createAnalysisEngineView(): HTMLElement {
   const engine = document.createElement('section');
   engine.className = 'xiangqi-engine';
-  engine.setAttribute('aria-label', 'Pikafish analysis');
+  engine.setAttribute('aria-label', i18n.site.pikafishAnalysis);
   engine.innerHTML = `<div class="bar" aria-hidden="true"><span></span></div>
     <div class="xiangqi-engine__summary">
       <label class="xiangqi-engine__switch"><input type="checkbox" checked><span aria-hidden="true"></span></label>
@@ -323,7 +323,7 @@ export function createAnalysisEngineView(): HTMLElement {
   engine.querySelector('input')!.setAttribute('aria-label', i18n.site.toggleLocalEvaluation);
   const settings = engine.querySelector<HTMLButtonElement>('.xiangqi-icon-button')!;
   settings.dataset.icon = licon.Gear;
-  settings.title = settings.ariaLabel = 'Pikafish settings';
+  settings.title = settings.ariaLabel = i18n.site.pikafishSettings;
   return engine;
 }
 

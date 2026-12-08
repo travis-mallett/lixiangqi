@@ -126,4 +126,6 @@ Ce qui se rapproche le plus d\'un tournoi en rondes complètes, c\'est un tourno
   <string name="byes">Byes</string>
   <string name="absences">Absences</string>
   <string name="tieBreak">Départage</string>
+  <string name="predefinedUsersHelp">Saisissez un nom d’utilisateur par ligne. Seuls ces joueurs pourront participer.
+Laissez ce champ vide pour accepter tous les joueurs admissibles.</string>
 </resources>

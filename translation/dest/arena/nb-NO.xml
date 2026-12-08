@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="arena">Arena</string>
   <string name="arenaTournaments">Arenaturneringer</string>
@@ -79,4 +79,8 @@ For eksempel tilsvarer en tredjeplass i en turnering med 100 spillere 3 %. En ti
   <string name="onlyTitledHelp">Krev en offisiell sjakktittel for å kunne bli med i turneringen</string>
   <string name="tournamentPairingsAreNowClosed">Turneringsparingene er nå lukket.</string>
   <string name="berserkRate">Berserkrate</string>
+<string name="rankAverageHelp">Gjennomsnittsplasseringen din viser den vanlige plasseringen din sammenlignet med antall spillere i hver turnering.
+Dette måler turneringsplasseringen din, ikke den generelle ratingen.
+
+Et gjennomsnitt på 3 % betyr for eksempel at du vanligvis havner blant de tre prosent beste (for eksempel på 30. plass av 1000 spillere).</string>
 </resources>

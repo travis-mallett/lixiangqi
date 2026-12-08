@@ -1383,7 +1383,7 @@
     &:empty::before {
       margin-inline-start: -1.5rem;
       color: $c-font-dimmer;
-      content: 'No moves played';
+      content: attr(data-empty-label);
       font-size: 0.85rem;
       list-style: none;
     }

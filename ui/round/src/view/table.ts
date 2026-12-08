@@ -133,6 +133,7 @@ const prompt = (ctrl: RoundController) => {
 };
 
 export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
+  if (ctrl.analysisActive) return [ctrl.gameAnalysis!.panel()];
   const passSquare = () => {
     const play = interaction(ctrl);
     return play.mode === 'play'
@@ -226,11 +227,13 @@ export const renderTable = (ctrl: RoundController): LooseVNodes =>
   tableView([
     renderExpiration(ctrl),
     renderPlayer(ctrl, 'top'),
-    ctrl.data.player.spectator
-      ? renderTableWatch(ctrl)
-      : playable(ctrl.data)
-        ? renderTablePlay(ctrl)
-        : renderTableEnd(ctrl),
+    ctrl.analysisActive
+      ? [ctrl.gameAnalysis!.panel()]
+      : ctrl.data.player.spectator
+        ? renderTableWatch(ctrl)
+        : playable(ctrl.data)
+          ? renderTablePlay(ctrl)
+          : renderTableEnd(ctrl),
     renderPlayer(ctrl, 'bottom'),
     /* render clocks after players so they display on top of them in col1,
      * since they occupy the same grid cell. This is required to avoid

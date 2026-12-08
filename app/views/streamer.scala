@@ -68,7 +68,7 @@ object edit:
 
   private def modLog(log: List[lila.mod.Modlog])(using Context) = frag(
     strong(cls := "text", dataIcon := Icon.CautionTriangle)(
-      "Moderation history",
+      trans.web.streamerModerationHistory.txt(),
       log.isEmpty.option(": nothing to show.")
     ),
     log.nonEmpty.option:
@@ -88,7 +88,7 @@ object edit:
 
   private def modNotes(notes: List[lila.user.Note])(using Context) = frag(
     strong(cls := "text", dataIcon := Icon.CautionTriangle)(
-      "Moderator notes",
+      trans.web.streamerModeratorNotes.txt(),
       notes.isEmpty.option(": nothing to show.")
     ),
     notes.nonEmpty.option:

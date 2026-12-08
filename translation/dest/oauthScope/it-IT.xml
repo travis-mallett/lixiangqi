@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="newAccessToken">Nuovo token personale per l\'accesso all\'API</string>
   <string name="tokenGrantsPermission">Un token permette ad altre persone di usare il tuo account.</string>
@@ -49,4 +49,5 @@
   <string name="forExample">Per esempio: %s</string>
   <string name="ticksTheScopes">seleziona gli scope %1$s e %2$s ed imposta la descrizione del token.</string>
   <string name="givingPrefilledUrls">Con questi URL precompilati puoi aiutare i tuoi utenti ad impostare il giusto scope per i token.</string>
+  <string name="puzzlePublish">Pubblicare contenuti di problemi</string>
 </resources>

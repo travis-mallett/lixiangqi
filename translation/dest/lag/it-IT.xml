@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="isLichessLagging">Lichess hai dei lag (ritardi di rete)?</string>
   <string name="measurementInProgressThreeDot">Misure in corso...</string>
@@ -13,4 +13,5 @@
   <string name="youCanFindTheseValuesAtAnyTimeByClickingOnYourUsername">Puoi trovare entrambi questi valori in qualsiasi momento, cliccando sul tuo nome utente nella barra in alto.</string>
   <string name="lagCompensation">Compensazione del lag</string>
   <string name="lagCompensationExplanation">Lichess compensa il lag (ritardo) della rete. Questo include sia un lag prolungato che picchi occasionali. Vi sono limiti ed euristica basati sulla durata della partita e sul ritardo compensato in precedenza che dovrebbe risultare ragionevole per entrambe le parti. Di conseguenza, avere un lag (ritardo della rete) maggiore rispetto al tuo avversario non è un handicap!</string>
+  <string name="serverLatencyAndLoadExplanation">Il tempo necessario al server per elaborare una mossa. È uguale per tutti e dipende soltanto dal carico del server. Più giocatori ci sono, maggiore è il carico, ma facciamo del nostro meglio per mantenerlo basso. Raramente supera i 10 ms.</string>
 </resources>

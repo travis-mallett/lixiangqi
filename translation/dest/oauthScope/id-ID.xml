@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="newAccessToken">Token akses API pribadi baru</string>
   <string name="tokenGrantsPermission">Token memberikan orang lain izin untuk menggunakan akun Anda.</string>
@@ -31,4 +31,23 @@
   <string name="engineWrite">Buat dan perbarui komputer eksternal</string>
   <string name="webMod">Menggunakan alat moderator (dalam batasan izin Anda)</string>
   <string name="personalAccessTokens">Token Akses API Pribadi</string>
+  <string name="puzzlePublish">Terbitkan konten teka-teki</string>
+  <string name="canMakeOauthRequests">Kamu dapat membuat permintaan OAuth tanpa melalui %s.</string>
+  <string name="authorizationCodeFlow">alur kode otorisasi</string>
+  <string name="insteadGenerateToken">Sebagai gantinya, %s yang dapat langsung digunakan dalam permintaan API.</string>
+  <string name="generatePersonalToken">buat token akses pribadi</string>
+  <string name="guardTokensCarefully">Jaga token ini baik-baik! Token berfungsi seperti kata sandi. Keunggulan token dibandingkan memasukkan kata sandi ke dalam skrip adalah token dapat dicabut dan kamu dapat membuat banyak token.</string>
+  <string name="apiDocumentationLinks">Berikut %1$s dan %2$s.</string>
+  <string name="personalTokenAppExample">contoh aplikasi token pribadi</string>
+  <string name="apiDocumentation">dokumentasi API</string>
+  <string name="newToken">Token akses baru</string>
+  <string name="apiAccessTokens">Token akses API</string>
+  <string name="created">Dibuat %s</string>
+  <string name="lastUsed">Terakhir digunakan %s</string>
+  <string name="alreadyHavePlayedGames">Kamu sudah pernah bermain!</string>
+  <string name="attentionOfDevelopers">Catatan khusus untuk pengembang:</string>
+  <string name="possibleToPrefill">Formulir ini dapat diisi sebelumnya dengan mengubah parameter kueri pada URL.</string>
+  <string name="forExample">Contoh: %s</string>
+  <string name="ticksTheScopes">mencentang cakupan %1$s dan %2$s, serta menetapkan deskripsi token.</string>
+  <string name="givingPrefilledUrls">Memberikan URL yang sudah terisi ini kepada pengguna akan membantu mereka memilih cakupan token yang tepat.</string>
 </resources>

@@ -22,9 +22,7 @@ export const baseUrl = () => `${window.location.protocol}//${window.location.hos
 export const nodeFullName = (node: TreeNode): string =>
   node.notation
     ? plyToTurn(node.ply) + (node.ply % 2 === 1 ? '.' : '...') + ' ' + node.notation
-    : 'Initial position';
-
-export const plural = (noun: string, nb: number): string => nb + ' ' + (nb === 1 ? noun : noun + 's');
+    : i18n.site.analysisInitialPosition;
 
 export function titleNameToId(titleName: string): string {
   const split = titleName.split(' ');
@@ -39,6 +37,6 @@ export const playerFedFlag = (fed?: Federation) =>
   hl('img.mini-game__flag', {
     attrs: {
       src: site.asset.playerFederationSrc(fed.id),
-      title: `Federation: ${fed.i18nName}`,
+      title: i18n.site.broadcastFederationLabel(String(fed.i18nName)),
     },
   });

@@ -22,7 +22,7 @@ import lila.xiangqi.Xiangqi
 object StudyForm:
 
   private val xiangqiFen = lila.common.Form.fen.mapping
-    .verifying("Invalid Xiangqi position", fen => Xiangqi.Fen.isValid(fen.value))
+    .verifying("validation:invalidXiangqiPosition", fen => Xiangqi.Fen.isValid(fen.value))
 
   private given Formatter[ChapterMaker.Mode] =
     formatter.stringOptionFormatter(_.key, ChapterMaker.Mode.apply)

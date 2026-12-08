@@ -384,7 +384,6 @@
   <string name="viewTournament">Skatīt turnīru</string>
   <string name="backToTournament">Atgriezties turnīrā</string>
   <string name="noDrawBeforeSwissLimit">Šveices turnīrā neizšķirts nav iespējams pirms izdarīti 30 gājieni.</string>
-  <string name="thematic">Tematisks</string>
   <plurals name="moreThanNbRatedGames">
     <item quantity="zero">≥ %s vērtētas spēles</item>
     <item quantity="one">≥ %s vērtēta spēle</item>

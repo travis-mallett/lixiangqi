@@ -1,2 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="swiss">Uhlobo lwaseSwitzerland</string>
+  <string name="swissTournaments">Imiqhudelwano yohlobo lwaseSwitzerland</string>
+  <plurals name="viewAllXRounds">
+    <item quantity="one">Buka umzuliswano</item>
+    <item quantity="other">Buka yonke imizuliswano engu-%s</item>
+  </plurals>
+  <plurals name="nbRounds">
+    <item quantity="one">Umzuliswano ongu-%s</item>
+    <item quantity="other">Imizuliswano engu-%s</item>
+  </plurals>
+  <plurals name="xRoundsSwiss">
+    <item quantity="one">Umqhudelwano wohlobo lwaseSwitzerland onomzuliswano ongu-%s</item>
+    <item quantity="other">Umqhudelwano wohlobo lwaseSwitzerland onemizuliswano engu-%s</item>
+  </plurals>
+  <plurals name="oneRoundEveryXDays">
+    <item quantity="one">Umzuliswano owodwa ngosuku</item>
+    <item quantity="other">Umzuliswano owodwa njalo ezinsukwini ezingu-%s</item>
+  </plurals>
+  <string name="roundsAreStartedManually">Imizuliswano iqalwa ngesandla</string>
+  <plurals name="xSecondsBetweenRounds">
+    <item quantity="one">Umzuzwana ongu-%s phakathi kwemizuliswano</item>
+    <item quantity="other">Imizuzwana engu-%s phakathi kwemizuliswano</item>
+  </plurals>
+  <plurals name="xMinutesBetweenRounds">
+    <item quantity="one">Umzuzu ongu-%s phakathi kwemizuliswano</item>
+    <item quantity="other">Imizuzu engu-%s phakathi kwemizuliswano</item>
+  </plurals>
+  <string name="nextRound">Umzuliswano olandelayo</string>
+  <plurals name="ongoingGames">
+    <item quantity="one">Umdlalo oqhubekayo</item>
+    <item quantity="other">Imidlalo eqhubekayo</item>
+  </plurals>
+  <string name="tournStartDate">Usuku lokuqala komqhudelwano</string>
+  <string name="numberOfRounds">Inani lemizuliswano</string>
+  <string name="numberOfRoundsHelp">Inani lemizuliswano elingahlukaniseki ngokubili livumela imibala yabiwe ngokulingana okukhulu.</string>
+  <string name="roundInterval">Isikhawu phakathi kwemizuliswano</string>
+  <string name="forbiddenPairings">Ukumataniswa okungavunyelwe</string>
+  <string name="forbiddenPairingsHelp">Amagama abasebenzisi babadlali okungafanele bamataniswe (njengezelamani). Bhala amagama amabili emgqeni ngamunye, uwahlukanise ngesikhala.</string>
+  <string name="manualPairings">Ukumatanisa ngesandla emzuliswaneni olandelayo</string>
+  <string name="manualPairingsHelp">Zinqumele konke ukumataniswa komzuliswano olandelayo. Bhala abadlali ababili emgqeni ngamunye. Isibonelo:
+PlayerA PlayerB
+PlayerC PlayerD
+Ukuze unike umdlali ithuba lokweqa umzuliswano nephuzu elilodwa esikhundleni sokumataniswa, engeza umugqa onjengalona:
+PlayerE 1
+Abadlali abangabaliwe bazothathwa ngokuthi abekho futhi bathole amaphuzu angu-0.
+Shiya le nkambu ingenalutho ukuze i-LiXiangQi imatanise abadlali ngokuzenzakalela.</string>
+  <string name="mustHavePlayedTheirLastSwissGame">Kufanele babe bewudlalile umdlalo wabo wokugcina wohlobo lwaseSwitzerland</string>
+  <string name="mustHavePlayedTheirLastSwissGameHelp">Vumela kuphela abadlali abadlale umdlalo wabo wokugcina wohlobo lwaseSwitzerland. Uma bengafikanga emqhudelwaneni wakamuva walolu hlobo, ngeke bakwazi ukujoyina owakho. Lokhu kwenza imiqhudelwano ibe ngcono kubadlali abafikayo ngempela.</string>
+  <string name="newSwiss">Umqhudelwano omusha wohlobo lwaseSwitzerland</string>
+  <string name="swissVsArenaQ">Kufanele ngikhethe nini umqhudelwano wohlobo lwaseSwitzerland esikhundleni se-Arena?</string>
+  <string name="swissVsArenaA">Emqhudelwaneni wohlobo lwaseSwitzerland bonke ababambiqhaza badlala inani elifanayo lemidlalo, futhi abadlali ababili bangabhekana kanye kuphela.
+Kungaba ukukhetha okuhle kumakilabhu nasemiqhudelwaneni esemthethweni.</string>
+  <string name="pointsCalculationQ">Amaphuzu abalwa kanjani?</string>
+  <string name="pointsCalculationA">Ukunqoba kunika iphuzu elilodwa, ukulingana uhhafu wephuzu, ukuhlulwa amaphuzu angu-0.
+Uma umdlali engenakumataniswa emzuliswaneni othile, weqa lowo mzuliswano athole iphuzu elilodwa.</string>
+  <string name="tiebreaksCalculationQ">Bahlukaniswa kanjani abalingene?</string>
+  <string name="sonnebornBergerScore">Amaphuzu e-Sonneborn–Berger</string>
+  <string name="tiebreaksCalculationA">Kusetshenziswa i-%s.
+Hlanganisa amaphuzu azo zonke izimbangi umdlali azinqobile nohhafu wamaphuzu embangi ngayinye alingane nayo.</string>
+  <string name="pairingsQ">Kunqunywa kanjani ukumataniswa?</string>
+  <string name="dutchSystem">Uhlelo lwaseNetherlands</string>
+  <string name="FIDEHandbook">Incwadi yemithetho ye-WXF</string>
+  <string name="pairingsA">Kusetshenziswa i-%1$s, eyenziwe yasebenza yi-%2$s, ngokuvumelana ne-%3$s.</string>
+  <string name="moreRoundsThanPlayersQ">Kwenzekani uma umqhudelwano unemizuliswano eminingi kunabadlali?</string>
+  <string name="moreRoundsThanPlayersA">Lapho sekudlalwe konke ukumataniswa okungenzeka, umqhudelwano uzophela kumenyezelwe onqobile.</string>
+  <string name="restrictedToTeamsQ">Kungani kungamaqembu kuphela?</string>
+  <string name="restrictedToTeamsA">Imiqhudelwano yohlobo lwaseSwitzerland ayizange yakhelwe i-xiangqi ye-inthanethi. Idinga abadlali abagcina isikhathi, abazinikela nababekezelayo.
+Sicabanga ukuthi kulula ukufeza lezi zidingo eqenjini kunasemiqhudelwaneni evulekele umhlaba wonke.</string>
+  <string name="numberOfByesQ">Mingaki imizuliswano umdlali angayeqa athole amaphuzu?</string>
+  <string name="numberOfByesA">Njalo lapho uhlelo lungakwazi ukumtholela imbangi, umdlali weqa umzuliswano athole iphuzu elilodwa.
+Ngaphezu kwalokho, umdlali ojoyina umqhudelwano sekwephuzile unikezwa kanye uhhafu wephuzu ngokweqa umzuliswano.</string>
+  <string name="earlyDrawsQ">Kwenzekani uma kulinganwa kusenesikhathi?</string>
+  <string name="earlyDrawsAnswer">Emidlalweni yohlobo lwaseSwitzerland abadlali abakwazi ukuvumelana ngokulingana kungakadlalwa iminyakazo engu-30. Lokhu akuvimbeli ukulingana okuhlelwe kusengaphambili, kodwa kwenza kube nzima ukuvumelana ngokulingana khona lapho.</string>
+  <string name="whatIfOneDoesntPlayQ">Kwenzekani uma umdlali engawudlali umdlalo?</string>
+  <string name="whatIfOneDoesntPlayA">Iwashi lakhe lizoqala, aphelelwe isikhathi bese ehlulwa.
+Uhlelo luzobe selumkhipha emqhudelwaneni ukuze angahlulwa kweminye imidlalo.
+Angaphinde ajoyine umqhudelwano noma nini.</string>
+  <string name="protectionAgainstNoShowQ">Kwenziwani ngabangafiki?</string>
+  <string name="protectionAgainstNoShowA">Abadlali ababhalisela imiqhudelwano yohlobo lwaseSwitzerland kodwa bangayidlali imidlalo yabo bangadala izinkinga.
+Ukuze kuncishiswe le nkinga, i-LiXiangQi ibavimbela okwesikhashana ukujoyina imiqhudelwano emisha yalolu hlobo.
+Umhleli womqhudelwano anganquma ukubavumela bajoyine noma kunjalo.</string>
+  <string name="lateJoinQ">Abadlali bangajoyina sekwephuzile yini?</string>
+  <string name="lateJoinA">Yebo, kuze kube yilapho sekuqale imizuliswano engaphezu kwengxenye. Ngokwesibonelo, emqhudelwaneni wemizuliswano eyi-11 abadlali bangajoyina ngaphambi kokuqala komzuliswano wesi-6. Kweyemizuliswano eyi-12 bangajoyina ngaphambi kokuqala kowesi-7.
+Abajoyina sekwephuzile bathola amaphuzu okweqa umzuliswano owodwa kuphela, noma begeje imizuliswano eminingana.</string>
+  <string name="willSwissReplaceArenasQ">Ingabe imiqhudelwano yohlobo lwaseSwitzerland izothatha indawo ye-Arena?</string>
+  <string name="willSwissReplaceArenasA">Cha. Lezi zinhlobo ezimbili ziyaphelelisana.</string>
+  <string name="roundRobinQ">Kuthiwani ngemiqhudelwano lapho wonke umuntu edlala nawo wonke omunye?</string>
+  <string name="roundRobinA">Singathanda ukuyengeza, kodwa ngeshwa lolu hlobo lomqhudelwano alusebenzi ku-inthanethi.
+Isizathu siwukuthi ayikho indlela enobulungisa yokusingatha ukushiya kwabadlali umqhudelwano usephakathi. Asinakulindela ukuthi wonke umuntu adlale yonke imidlalo yakhe emqhudelwaneni we-inthanethi. Lokho akwenzeki, ngakho iningi lemiqhudelwano yalolu hlobo lingaba namaphutha futhi lingabi nabulungisa, kuphazamiseke injongo yalo.
+Okusondela kakhulu kulokho ku-inthanethi ukudlala umqhudelwano wohlobo lwaseSwitzerland onemizuliswano eminingi kakhulu. Konke ukumataniswa okungenzeka kuzodlalwa ngaphambi kokuphela komqhudelwano.</string>
+  <string name="otherSystemsQ">Kuthiwani ngezinye izinhlobo zemiqhudelwano?</string>
+  <string name="otherSystemsA">Okwamanje asihlele ukwengeza ezinye izinhlobo zemiqhudelwano ku-LiXiangQi.</string>
+  <string name="swissDescription">Emqhudelwaneni wohlobo lwaseSwitzerland %1$s akudingekile ukuba umdlali ngamunye adlale nabo bonke abanye. Abadlali babhekana ngababili emzuliswaneni ngamunye. Imithetho yokumatanisa ihlose ukuba umdlali ngamunye abhekane nezimbangi ezinamaphuzu asondelene nawakhe ngaleso sikhathi, angabhekani nembangi efanayo izikhathi ezingaphezu kwesisodwa. Onqobayo ngothole isamba esikhulu kunazo zonke samaphuzu kuyo yonke imizuliswano. Bonke abadlali badlala emzuliswaneni ngamunye ngaphandle uma inani labo lingahlukaniseki ngokubili.</string>
+  <string name="teamOnly">Abaholi bamaqembu kuphela abangadala imiqhudelwano yohlobo lwaseSwitzerland, futhi amalungu eqembu kuphela angadlala kuyo.
+%1$s ukuze uqale ukudlala emiqhudelwaneni yalolu hlobo.</string>
+  <string name="joinOrCreateTeam">Joyina noma udale iqembu</string>
+  <string name="nowPlaying">Kudlalwa manje</string>
+  <string name="startingSoon">Iqala maduze</string>
+  <string name="comparison">Ukuqhathanisa</string>
+  <string name="tournDuration">Ubude besikhathi somqhudelwano</string>
+  <string name="predefinedDuration">Isikhathi esinqunywe kusengaphambili ngemizuzu</string>
+  <string name="durationUnknown">Kwaziwa umkhawulo wemizuliswano, isikhathi asaziwa</string>
+  <string name="numberOfGames">Inani lemidlalo</string>
+  <string name="numberOfGamesAsManyAsPossible">Eminingi ngangokunokwenzeka ngesikhathi esibekiwe</string>
+  <string name="numberOfGamesPreDefined">Sinqunywa kusengaphambili, siyafana kubo bonke abadlali</string>
+  <string name="pairingSystem">Uhlelo lokumatanisa</string>
+  <string name="pairingSystemArena">Noma iyiphi imbangi etholakalayo esezingeni eliseduze</string>
+  <string name="pairingSystemSwiss">Ukumatanisa okuhle kakhulu ngokwamaphuzu nezindlela zokuhlukanisa abalingene</string>
+  <string name="pairingWaitTime">Isikhathi sokulinda ukumataniswa</string>
+  <string name="pairingWaitTimeArena">Kuyashesha, akulindi bonke abadlali</string>
+  <string name="pairingWaitTimeSwiss">Kuyanensa, kulinda bonke abadlali</string>
+  <string name="identicalPairing">Ukumataniswa nababhekane ngaphambili</string>
+  <string name="possibleButNotConsecutive">Kungenzeka, kodwa kungalandelani</string>
+  <string name="identicalForbidden">Akuvunyelwe</string>
+  <string name="lateJoin">Ukujoyina sekwephuzile</string>
+  <string name="lateJoinUntil">Yebo, kuze kube sekuqale imizuliswano engaphezu kwengxenye</string>
+  <string name="pause">Ukuma okwesikhashana</string>
+  <string name="pauseSwiss">Yebo, kodwa kunganciphisa inani lemizuliswano</string>
+  <string name="streaksAndBerserk">Ukunqoba okulandelanayo ne-Berserk</string>
+  <string name="similarToOTB">Kuyafana nemiqhudelwano yobuso nobuso</string>
+  <string name="unlimitedAndFree">Akunamkhawulo futhi kumahhala</string>
+  <string name="predefinedUsers">Vumela abadlali abathile kuphela ukujoyina</string>
+  <string name="forbiddedUsers">Uma lolu hlu lunamagama, abasebenzisi abangekho kulo ngeke bavunyelwe ukujoyina. Igama lomsebenzisi elilodwa emgqeni ngamunye.</string>
+  <string name="predefinedUsersHelp">Bhala igama lomsebenzisi elilodwa emgqeni ngamunye. Abadlali abakulolu hlu kuphela abazovunyelwa ukujoyina.
+Shiya kungenalutho ukuze uvumele bonke abafanelekayo.</string>
+  <string name="playYourGames">Dlala imidlalo yakho</string>
+  <string name="byes">Imizuliswano eyeqiwe kwanikezwa amaphuzu</string>
+  <string name="absences">Ukungafiki</string>
+  <string name="tieBreak">Ukuhlukanisa abalingene</string>
+</resources>

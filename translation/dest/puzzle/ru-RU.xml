@@ -106,4 +106,36 @@
   <string name="noPuzzlesToShow">Ничего нет, решите для начала несколько задач!</string>
   <string name="improvementAreasDescription">Потренируйте эти темы, чтобы улучшить свой прогресс!</string>
   <string name="strengthDescription">Вы показываете лучшие результаты в этих темах</string>
+  <string name="evaluatingMove">Оцениваем ход</string>
+  <string name="restart">Начать заново</string>
+  <string name="analyze">Анализировать</string>
+  <string name="hint">Подсказка</string>
+  <string name="mateExceedsAllowance">Победа возможна, но требуется слишком много ходов</string>
+  <string name="mateAllowanceDetail">Победа возможна, но ходов слишком много: M%1$s → M%2$s</string>
+  <string name="lineDrawn">Этот вариант ведёт к ничьей</string>
+  <string name="lineLost">Этот вариант ведёт к поражению</string>
+  <string name="restartPuzzle">Начать задачу заново</string>
+  <string name="tryAnotherMove">Попробуйте другой ход</string>
+  <string name="advantageLost">Потеряно слишком много преимущества</string>
+  <string name="tryAgain">Попробовать ещё раз</string>
+  <string name="thisIsTheBestMove">Это лучший ход</string>
+  <string name="continuationAllowed">Ход не самый эффективный, но решение можно продолжить.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Задача решена за %s ход.</item>
+    <item quantity="few">Задача решена за %s хода.</item>
+    <item quantity="many">Задача решена за %s ходов.</item>
+    <item quantity="other">Задача решена за %s хода.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Ходов в эталонном решении: %s.</item>
+    <item quantity="few">Ходов в эталонном решении: %s.</item>
+    <item quantity="many">Ходов в эталонном решении: %s.</item>
+    <item quantity="other">Ходов в эталонном решении: %s.</item>
+  </plurals>
+  <string name="forcedMateLost">Упущен вынужденный мат</string>
+  <string name="moveAllowanceExceeded">Достигнут предел ходов</string>
+  <string name="alternativeEvaluationUnavailable">Не удалось проверить этот ход. Повторите попытку или выберите другой ход. Результат не записан.</string>
+  <string name="solutionBranchesUnavailable">Основное решение готово, но некоторые варианты не загрузились. Нажмите «Повторить», чтобы загрузить их.</string>
+  <string name="findTheBestMoveForRed">Найдите лучший ход за красных.</string>
+  <string name="noQualifyingThemes">Нет тем, подходящих для сравнения за выбранный период.</string>
 </resources>

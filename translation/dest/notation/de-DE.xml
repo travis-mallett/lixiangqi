@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Schwarz</string>
+  <string name="xiangqiNotation">Xiangqi-Notation</string>
+  <string name="notationTrainer">Notationstrainer</string>
+  <string name="xiangqiNotationTraining">Xiangqi-Notation üben</string>
+  <string name="averageScoreFromRedX">Durchschnittliche Punktzahl aus Sicht von Rot: %s</string>
+  <string name="averageScoreFromBlackX">Durchschnittliche Punktzahl aus Sicht von Schwarz: %s</string>
+  <string name="averageScoreFromBothX">Durchschnittliche Punktzahl aus beiden Perspektiven: %s</string>
+  <string name="notationIntroduction">Mit der Zugnotation hältst du Xiangqi-Partien fest, analysierst sie und besprichst sie mit anderen.</string>
+  <string name="notationStructure">Die Notation eines Zugs nennt die Figur, ihre Ausgangslinie oder Reihenfolge, die Zugrichtung und das Ziel.</string>
+  <string name="moveFromNotationExplanation">Du erhältst die Notation eines erlaubten Zugs. Spiele den Zug auf dem Brett.</string>
+  <string name="writeNotationExplanation">Auf dem Brett wird ein erlaubter Zug vorgespielt. Gib seine Notation ein.</string>
+  <string name="youHaveThirtySeconds">Du hast 30 Sekunden Zeit, um möglichst viele Notationsaufgaben zu lösen.</string>
+  <string name="goAsLongAsYouWant">Übe ohne Zeitlimit.</string>
+  <string name="startTraining">Training starten</string>
+  <string name="moveFromNotation">Zug nach Notation spielen</string>
+  <string name="writeNotation">Zug notieren</string>
+  <string name="trainingMode">Trainingsmodus</string>
+  <string name="notationSystem">Notationssystem</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">Chinesisches WXF (炮二平五)</string>
+  <string name="playThisMove">Spiele diesen Zug</string>
+  <string name="nameTheMove">Welcher Zug wurde gespielt?</string>
+  <string name="yourNotation">Deine Notation</string>
+  <string name="checkAnswer">Prüfen</string>
+  <string name="boardPerspective">Brettansicht</string>
+  <string name="showBoardCoordinates">Brettkoordinaten anzeigen</string>
+  <string name="sideToMove">Seite am Zug</string>
+  <string name="red">Rot</string>
+  <string name="redSide">Aus Sicht von Rot</string>
+  <string name="blackSide">Aus Sicht von Schwarz</string>
+  <string name="both">Beide</string>
+  <string name="practiceTime">Übungszeit</string>
+  <string name="notationBoard">Xiangqi-Brett zum Üben der Notation</string>
+</resources>

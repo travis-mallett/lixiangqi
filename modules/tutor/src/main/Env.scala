@@ -21,7 +21,7 @@ final class Env(
     settingStore: lila.memo.SettingStore.Builder,
     cacheApi: CacheApi,
     notifyApi: lila.core.notify.NotifyApi
-)(using Executor, Scheduler, play.api.Mode, config.RateLimit):
+)(using Executor, Scheduler, play.api.Mode, config.RateLimit, lila.core.i18n.Translator):
 
   private val colls =
     TutorColls(insightDb(config.CollName("tutor_report")), insightDb(config.CollName("tutor_queue")))

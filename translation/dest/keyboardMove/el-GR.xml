@@ -15,7 +15,7 @@
   <string name="tips">Συμβουλές</string>
   <string name="ifTheAboveMoveNotationIsUnfamiliar">Αν δε γνωρίζετε τους παραπάνω συμβολισμούς, μπορείτε να μάθετε περισσότερα για αυτούς εδώ:</string>
   <string name="includingAXToIndicateACapture">Ο λατινικός χαρακτήρας «x» δηλώνει αιχμαλώτιση κομματιού και η χρήση του είναι προαιρετική</string>
-  <string name="bothTheLetterOAndTheDigitZero">Τόσο ο λατινικός χαρακτήρας «o» όσο και ο αριθμός «0» μπορούν να χρησιμοποιηθούν για το ροκέ</string>
+  <string name="bothTheLetterOAndTheDigitZero">Όταν εισάγετε κινήσεις, ακολουθείτε ακριβώς τη σημειογραφία που εμφανίζεται.</string>
   <string name="ifItIsLegalToCastleBothWays">Εάν μπορείτε να κάνετε και τα δύο ροκέ, πατήστε το πλήκτρο Enter για να κάνετε το μικρό</string>
   <string name="capitalizationOnlyMattersInAmbiguousSituations">Η χρήση κεφαλαίων γραμμάτων έχει σημασία μόνο σε κινήσεις που αφορούν αξιωματικό και πιόνι της b στήλης</string>
   <string name="toPremoveSimplyTypeTheDesiredPremove">Για να κάνετε premove, πληκτρολογήστε την αντίστοιχη κίνηση πριν τη σειρά σας</string>

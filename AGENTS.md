@@ -245,6 +245,10 @@ Show both light and dark themes for changes to elements, icons, colors, or visua
 For layout-only changes, such as spacing or alignment, a screenshot in either theme is enough.
 Changes with no visible UI impact, such as puzzle engine timing, require no screenshots.
 
+### Board artwork and private analysis
+
+Whenever adding or changing a board, variant, skin, texture, orientation or renderer, use the [board outline review skill](.agents/skills/board-outline-review/SKILL.md). Check the glow against the actual visible board edge across the catalogue, including rounded corners, transparent margins and irregular shapes. Verify the corresponding native renderer and include light and dark evidence.
+
 ## Internationalization
 
 LiXiangQi is multilingual.

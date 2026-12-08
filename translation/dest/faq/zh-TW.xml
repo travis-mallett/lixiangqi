@@ -38,9 +38,6 @@
   <string name="durationFormula">(初始時間) + 40 x (加時)</string>
   <string name="inferiorThanXsEqualYtimeControl">≤ %1$s秒屬於 %2$s 比賽</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">有哪些變體是在Lichess上玩得到的？</string>
-  <string name="lichessSupportChessAnd">Lichess上有標準國際象棋和%1$s</string>
-  <string name="eightVariants">8種變體</string>
   <string name="whatIsACPL">平均釐兵損失 (ACPL) 是什麼？</string>
   <string name="acplExplanation">釐兵是國際象棋計算優勢所用的計量單位。1釐兵等於兵價值的1/100。也就是說，100釐兵=1兵。這些價值在游戲中不起正式作用，但對玩家有用，對電腦來評估局面也很重要。
 
@@ -81,7 +78,6 @@ Lichess上的電腦分析是基於Stockfish的。</string>
   <string name="titlesAvailableOnLichess">Lichess 上有什麼頭銜?</string>
   <string name="lichessRecognizeAllOTBtitles">Lichess接受所有OTB (在棋盤上) 對局得到的國際象棋聯稱號，以及%1$s，以下列出：</string>
   <string name="showYourTitle">如果你有 OTB 頭銜（GM、IM、FM、CM）你可以完成%1$s以顯示在帳號中，包括上傳清晰的你與可辨識的身分卡、文件的照片。
-
 
 認證成為頭銜玩家有助於躋身於頭銜競技場並且取得 %2$s 頭銜。</string>
   <string name="asWellAsManyNMtitles">眾多國家大師頭銜</string>

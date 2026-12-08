@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
   <string name="preferences">Innstillinger</string>
   <string name="display">Visning</string>
@@ -35,8 +35,8 @@
   <string name="premovesPlayingDuringOpponentTurn">Forhåndstrekk (gjør trekk når det er motstanders trekk)</string>
   <string name="takebacksWithOpponentApproval">Angre trekk (med motstanders godkjennelse)</string>
   <string name="inCasualGamesOnly">Bare for uformelle partier</string>
-  <string name="promoteToQueenAutomatically">Forvandle til dronning automatisk</string>
-  <string name="explainPromoteToQueenAutomatically">Hold &lt;ctrl&gt;-tasten nede under bondeforvandlingen for å unngå auto-dronning</string>
+  <string name="promoteToQueenAutomatically">Forvandle automatisk når det er mulig</string>
+  <string name="explainPromoteToQueenAutomatically">Hold Ctrl-tasten nede for å slå av automatisk forvandling midlertidig</string>
   <string name="whenPremoving">Ved bruk av førtrekk</string>
   <string name="claimDrawOnThreefoldRepetitionAutomatically">Krev remis ved trekkgjentakelse automatisk</string>
   <string name="whenTimeRemainingLessThanThirtySeconds">Når gjenværende tid &lt; 30 sekunder</string>
@@ -63,11 +63,58 @@
   <string name="notifyChallenge">Utfordringer</string>
   <string name="notifyTournamentSoon">Turnering starter snart</string>
   <string name="notifyTimeAlarm">Fjernsjakkur i ferd med å løpe ut</string>
-  <string name="notifyBell">Bjellevarsel innenfor Lichess</string>
-  <string name="notifyPush">Enhetsvarsel utenfor Lichess</string>
+  <string name="notifyBell">Bjellevarsel innenfor LiXiangQi</string>
+  <string name="notifyPush">Enhetsvarsel utenfor LiXiangQi</string>
   <string name="notifyWeb">Nettleser</string>
   <string name="notifyDevice">Enhet</string>
   <string name="bellNotificationSound">Bjellevarsel med lyd</string>
   <string name="blindfold" comment="As in Blindfold chess">Blindsjakk</string>
   <string name="showClockOnTheLeft" comment="During the game on a mobile device, show the clock on the left side of the screen. Only applies to mobile devices.">Vis til venstre på mobile enheter</string>
+  <string name="boardAnimationsCustom">Tilpasset</string>
+  <string name="captureAnimation">Slag</string>
+  <string name="checkmateAnimation">Sjakk matt</string>
+  <string name="boardEventAnimations">Animasjoner ved åpning, slag, sjakk og matt</string>
+  <string name="boardAnimationsOn">På</string>
+  <string name="boardAnimationsOff">Av</string>
+  <string name="openingAnimation">Åpning</string>
+  <string name="checkAnimation">Sjakk</string>
+  <string name="automaticNotation">Automatisk (basert på nettstedets språk)</string>
+  <string name="wxfEnglishNotation">WXF (engelsk)</string>
+  <string name="wxfChineseNotation">WXF (kinesisk)</string>
+  <string name="notifyDirectMessage">Ny direktemelding</string>
+  <string name="notifyForumMentions">Omtaler i forum</string>
+  <string name="notifyStudyInvites">Invitasjoner til studier</string>
+  <string name="notifyTournamentStartReminders">Påminnelser om turneringsstart</string>
+  <string name="notifyBroadcasts">Sendinger</string>
+  <string name="inlineNotation">Innebygd notasjon</string>
+  <string name="showServerAnalysis">Vis serveranalyse</string>
+  <string name="showBestMoveArrows">Vis piler for beste trekk</string>
+  <string name="showManeuverArrows">Vis manøvreringspiler</string>
+  <string name="showGauge">Vis vurderingsmåler</string>
+  <string name="showMoveAnnotationsOnBoard">Vis trekkmerknader på brettet</string>
+  <string name="showVariationArrows">Vis variantpiler</string>
+  <string name="showLiveGlyphs">Løpende motormerknader</string>
+  <string name="showUndefendedPieces">Vis ubeskyttede brikker</string>
+  <string name="showPinnedPieces">Vis bundne brikker</string>
+  <string name="showCheckableKing">Vis generaler som kan settes i sjakk</string>
+  <string name="disclosureMode">Aktiver skjuling av varianter</string>
+  <string name="generalSettings">Generelt moveListSettings|Trekklist boardSettings|Brett</string>
+  <string name="analysisSettings">Analyseinnstillinger</string>
+  <string name="maneuverArrowsHelp">En serie motortrekk for én brikke</string>
+  <string name="hoverOverSettingLabelsForHelp">Hold pekeren over innstillingsnavnene for å få hjelp</string>
+  <string name="showCheckableGeneral">Vis generaler som kan settes i sjakk</string>
+  <string name="showStaticAnalysisHelp">Vis lagrede motorvurderinger, vurderingsgrafen og merknader.</string>
+  <string name="showGaugeHelp">Måleren viser hvilken side motoren foretrekker: rød eller svart.</string>
+  <string name="inlineHelp">Vis trekk på én sammenhengende linje, med varianter og kommentarer.</string>
+  <string name="disclosureModeHelp">Fold trekkvarianter ut eller sammen for å holde fokus på linjen du studerer.</string>
+  <string name="showLiveAnnotationsHelp">Vis symboler for trekkvalitet fra den gjeldende motoranalysen.</string>
+  <string name="showBestMoveArrowsHelp">Vis motorens høyest rangerte trekk som en pil på brettet.</string>
+  <string name="showVariationArrowsHelp">Vis piler for alternative motortrekk. Bruk Shift for å bla mellom dem.</string>
+  <string name="showManeuverMoveArrowsHelp">Vis etterfølgende motortrekk med samme brikke.</string>
+  <string name="showMoveAnnotationsOnBoardHelp">Vis merknadssymboler ved siden av brikken som flyttet.</string>
+  <string name="showUndefendedPiecesHelp">Uthev brikker motstanderen kan slå og vinne materiell på.</string>
+  <string name="showPinnedPiecesHelp">Uthev brikker som skjermer en mer verdifull brikke mot angrep.</string>
+  <string name="showCheckableGeneralHelp">Uthev generaler som kan settes i sjakk, med en pil for sjakktrekket.</string>
+  <string name="moveListSettings">Trekklist</string>
+  <string name="boardSettings">Brett</string>
 </resources>

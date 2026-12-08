@@ -15,25 +15,10 @@
 	<plurals name="nbMovesPlayed">
 		<item quantity="other">เดินไป %s ตา</item>
 	</plurals>
-	<string name="movesOfWoodPushed" comment="%s is a weight in grams or kilograms">นั้นคือไม้ถูกเคลื่อนไป %s</string>
-	<string name="movesStandardPiecesWeight">ตัวหมากปกติหนักประมาณ 40 กรัม</string>
 	<plurals name="nbMoves">
 		<item quantity="other">%s ตาเดิน</item>
 	</plurals>
-	<string name="chessFoes">คู่ต่อสู้หมากรุกที่ดีที่สุดของคุณ</string>
-	<plurals name="nbGrams">
-		<item quantity="other">%s กรัม</item>
-	</plurals>
-	<plurals name="nbKilograms">
-		<item quantity="other">%s กิโลกรัม</item>
-	</plurals>
 	<string name="firstMoveStats" comment="Subtitle to your most played move e.g. '1. e4'. %s is the number of games played and its percentage in parentheses. e.g. '50 (67%)'">เป็นตาที่คุณเดินใน %s เกมที่คุณเล่นเป็นสีขาว</string>
-	<plurals name="openingsMostPlayedAsWhite" comment="%s is the number of games">
-		<item quantity="other">คือการเปิดหมากที่คุณเล่นมากที่สุดใน %s เกมที่คุณเป็นสีขาว</item>
-	</plurals>
-	<plurals name="openingsMostPlayedAsBlack" comment="%s is the number of games">
-		<item quantity="other">คือการเปิดหมากที่คุณเล่นมากที่สุดใน %s เกมที่คุณเป็นสีดำ</item>
-	</plurals>
 	<plurals name="puzzlesThanksVoting" comment="%s is the number of puzzles. It is also translated.">
 		<item quantity="other">ขอบคุณที่ทายปริศนาหมากรุก %s กระดาน</item>
 	</plurals>
@@ -48,8 +33,6 @@
 	<string name="malwareNoAbuse">เราไม่ได้ใช้อุปกรณ์ของคุณทำร้ายคุณ</string>
 	<string name="malwareWarningPrefix" comment="%s is 'be careful'">แต่เว็บไซต์อื่นทำ ดังนั้นโปรด %s ด้วย</string>
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">ระวัง</string>
-	<string name="lichessGamesPlayedIn" comment="%1$s is the number of games, %2$s is the year">%1$s คือจำนวนเกมที่เล่นบน Lichess ในปี %2$s</string>
-	<string name="lichessGamesOfThemYours" comment="%s is the percentage of games that are yours">%s ของทั้งหมดคือเกมคุณ</string>
 	<string name="thanksTitle">ขอบคุณที่เล่นบน Lichess!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">เราดีใจที่คุณอยู่ ขอให้มีความสุขมากๆ ในปี %s น้า!</string>
 	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">%1$s ของ Lichess ปีนี้คือ %2$s</string>

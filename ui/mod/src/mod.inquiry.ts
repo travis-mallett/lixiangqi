@@ -42,7 +42,7 @@ site.load.then(() => {
             .then(html => $notes.replaceWith(html))
             .then(noteStore.remove)
             .then(() => loadNotes())
-            .catch(() => alert('Invalid note, is it too short or too long?')),
+            .catch(() => alert(i18n.site.invalidNoteLength)),
         );
       return false;
     });

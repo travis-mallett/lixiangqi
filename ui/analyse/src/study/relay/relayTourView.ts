@@ -140,9 +140,9 @@ export const showInfo = (i: RelayTourInfo, dates?: RelayTourDates) => {
   const contents = [
     ['dates', dates && showDates(dates), 'objects.spiral-calendar', 'Dates'],
     ['format', i.format, 'objects.crown', 'Format'],
-    ['tc', i.tc, 'objects.mantelpiece-clock', 'Time control'],
+    ['tc', i.tc, 'objects.mantelpiece-clock', i18n.broadcast.broadcastTimeControlLabel],
     ['location', i.location, 'travel-places.globe-showing-europe-africa', 'Location'],
-    ['players', i.players, 'activity.sparkles', 'Star players'],
+    ['players', i.players, 'activity.sparkles', i18n.broadcast.broadcastStarPlayersLabel],
     ['website', i.website, null, null, i18n.broadcast.officialWebsite],
     ['standings', i.standings, null, null, i18n.site.standings],
     ['regulations', i.regulations, null, null, i18n.broadcast.regulations],
@@ -215,52 +215,64 @@ const share = (ctx: RelayViewContext) => {
     },
     [
       hl('fieldset.relay-tour__share.toggle-box.toggle-box--toggle', [
-        hl('legend', { attrs: { tabindex: 0 } }, 'Share this broadcast by URL'),
+        hl('legend', { attrs: { tabindex: 0 } }, i18n.broadcast.broadcastShareByUrl),
         group && link(group.name, `/broadcast/${group.slug}/${group.id}`),
         link(tour.name, ctx.relay.tourPath()),
         link(tour.name + ' | ' + roundName, ctx.relay.roundPath()),
       ]),
       hl('fieldset.relay-tour__share.toggle-box.toggle-box--toggle.toggle-box--toggle-off', [
-        hl('legend', { attrs: { tabindex: 0 } }, 'Download PGN'),
+        hl('legend', { attrs: { tabindex: 0 } }, i18n.broadcast.broadcastDownloadPgn),
         hl('p.form-group', [
-          'We offer full PGN downloads for all our broadcasts.',
+          i18n.broadcast.broadcastAllPgnsAvailable,
           hl('br'),
-          'To synchronize ongoing games, use ',
-          hl(
-            'a',
-            { attrs: { href: '/api#tag/broadcasts/GET/api/stream/broadcast/round/{broadcastRoundId}.pgn' } },
-            'our free streaming API',
+          ...i18n.broadcast.broadcastSynchronizeOngoing.asArray(
+            hl(
+              'a',
+              {
+                attrs: { href: '/api#tag/broadcasts/GET/api/stream/broadcast/round/{broadcastRoundId}.pgn' },
+              },
+              i18n.broadcast.broadcastStreamingApiLink,
+            ),
           ),
-          ' for stupendous speed and efficiency.',
           hl('br'),
-          'To download all the broadcasts, use ',
-          hl(
-            'a',
-            { attrs: { href: 'https://database.lixiangqi.com/#broadcasts' } },
-            'our full database exports',
+          ...i18n.broadcast.broadcastDownloadAll.asArray(
+            hl(
+              'a',
+              { attrs: { href: 'https://database.lixiangqi.com/#broadcasts' } },
+              i18n.broadcast.broadcastDatabaseExportsLink,
+            ),
           ),
-          '.',
           hl('br'),
-          hl('p.form-help', [
-            'You can remove clocks and evals from the PGN by adding query parameters, for example: ',
-            hl('br'),
-            hl('code', '?clocks=false&comments=false'),
-          ]),
+          hl(
+            'p.form-help',
+            i18n.broadcast.broadcastPgnQueryHelp.asArray(
+              hl('br'),
+              hl('code', '?clocks=false&comments=false'),
+            ),
+          ),
         ]),
-        link('This round: ' + roundName, `${ctx.relay.roundPath()}.pgn`),
+        link(i18n.broadcast.broadcastThisRound(roundName), `${ctx.relay.roundPath()}.pgn`),
         link(
-          'This tournament: ' + tour.name,
+          i18n.broadcast.broadcastThisTournament(tour.name),
           `/api/broadcast/${tour.id}.pgn`,
-          hl('div.form-help', 'All games of all rounds of this tournament. It may take a while to download.'),
+          hl('div.form-help', i18n.broadcast.broadcastPgnAllRounds),
         ),
-        hl('p.form-group', 'Individual game download is available on each game page.'),
+        hl('p.form-group', i18n.broadcast.broadcastPgnPerGame),
       ]),
       hl('fieldset.relay-tour__share.toggle-box.toggle-box--toggle.toggle-box--toggle-off', [
         hl('legend', { attrs: { tabindex: 0 } }, i18n.broadcast.embedThisBroadcast),
         group &&
-          link('Follow ongoing tournament', relayIframe(`/broadcast/${group.slug}/${group.id}`), iframeHelp),
-        link('This tournament: ' + tour.name, relayIframe(ctx.relay.tourPath()), iframeHelp),
-        link('This round: ' + roundName, relayIframe(ctx.relay.roundPath()), iframeHelp),
+          link(
+            i18n.broadcast.broadcastFollowOngoing,
+            relayIframe(`/broadcast/${group.slug}/${group.id}`),
+            iframeHelp,
+          ),
+        link(
+          i18n.broadcast.broadcastThisTournament(tour.name),
+          relayIframe(ctx.relay.tourPath()),
+          iframeHelp,
+        ),
+        link(i18n.broadcast.broadcastThisRound(roundName), relayIframe(ctx.relay.roundPath()), iframeHelp),
       ]),
     ],
   );
@@ -400,7 +412,9 @@ const roundSelect = (relay: RelayCtrl, study: StudyCtrl) => {
                     ? commonDateFormat(new Date(round.startsAt))
                     : round.startsAfterPrevious &&
                         i18n.broadcast.startsAfter(
-                          relay.data.rounds[i - 1] ? relay.data.rounds[i - 1].name : 'the previous round',
+                          relay.data.rounds[i - 1]
+                            ? relay.data.rounds[i - 1].name
+                            : i18n.broadcast.broadcastPreviousRoundLower,
                         ),
                 ),
                 hl(
@@ -425,7 +439,7 @@ const games = (ctx: RelayViewContext) => [
           hl(
             'small',
             i18n.broadcast.boardsCanBeLoaded.asArray(
-              hl('a', { attrs: { href: '/broadcast/app' } }, 'Broadcaster App'),
+              hl('a', { attrs: { href: '/broadcast/app' } }, i18n.broadcast.broadcastAppName),
             ),
           ),
       )
@@ -480,7 +494,7 @@ const header = (ctx: RelayViewContext) => {
     d.note &&
       renderNote(
         hl('div', { hook: richHTML(d.note, false) }),
-        hl('small', 'This note is visible to contributors only.'),
+        hl('small', i18n.broadcast.broadcastContributorsNote),
       ),
     delayedUntil(ctx),
     hl('div.relay-tour__nav', [makeTabs(ctrl), subscribe(relay, ctrl)]),
@@ -492,8 +506,12 @@ const delayedUntil = (ctx: RelayViewContext) => {
   return (
     date &&
     renderNote(
-      hl('div', ['Transmission will start ', date > Date.now() ? timeago(date) : 'momentarily']),
-      hl('small', 'The tournament organizers have requested that moves be delayed.'),
+      hl('div', [
+        i18n.broadcast.broadcastTransmissionWillStart,
+        ' ',
+        date > Date.now() ? timeago(date) : i18n.broadcast.broadcastMomentarily,
+      ]),
+      hl('small', i18n.broadcast.broadcastMoveDelayOrganizerRequest),
     )
   );
 };

@@ -8,4 +8,37 @@
   <string name="crunchingData">Gegevens worden berekend!</string>
   <string name="maybeAskThemToChangeTheir" comment="The parameter is the translation for 'insights settings'">Vraag hun wellicht om hun %s te veranderen?</string>
   <string name="insightsSettings" comment="In the context of 'maybe ask them to change their insight settings'">instellingen voor schaakinzichten</string>
+  <string name="insightCrunchingData">Gegevens worden berekend!</string>
+  <string name="xiangqiInsights">Xiangqi-inzichten</string>
+  <string name="insightsHeading">Inzichten</string>
+  <string name="insightPresets">Voorkeuzes</string>
+  <string name="insightFilters">Filters</string>
+  <string name="clearAllFilters">Alle filters wissen</string>
+  <string name="insightsUnavailable">Inzichten zijn niet beschikbaar.</string>
+  <string name="tryAgainLater">Probeer het later opnieuw.</string>
+  <string name="gamesUsedForInsight">Enkele partijen die voor dit inzicht zijn gebruikt</string>
+  <string name="newGamesToLearnFrom">Er zijn nieuwe partijen om van te leren!</string>
+  <string name="updateInsights">Inzichten bijwerken</string>
+  <string name="tryOutTutor">Tutor proberen</string>
+  <string name="compareToYourPeers">Vergelijk jezelf met spelers van je niveau!</string>
+  <string name="insightDefinitions">Definities</string>
+  <string name="insightCountsSelected">%1$s van %2$s geselecteerd</string>
+  <string name="insightPresetRatingGain">Win ik meer rating tegen zwakkere of sterkere tegenstanders?</string>
+  <string name="insightPresetMoveSpeed">Hoe snel zet ik elk stuk in bullet- en blitzpartijen?</string>
+  <string name="insightPresetSideAccuracy">Hoe nauwkeurig speel ik met Rood of Zwart?</string>
+  <string name="insightPresetPunishBlunders">Hoe vaak straf ik blunders van mijn tegenstander af in elke fase van de partij?</string>
+  <string name="insightPresetMaterialImbalance">Welke invloed heeft materiaalverschil op mijn resultaten?</string>
+  <string name="insightPresetTimePressure">Hoe nauwkeurig zijn mijn zetten onder tijdsdruk?</string>
+  <string name="insightPresetOpponentRating">Wat is de gemiddelde rating van mijn tegenstanders per variant?</string>
+  <string name="insightPresetOpeningAccuracy">Hoe goed verplaats ik elk stuk in de opening?</string>
+  <string name="insightPresetAcplByDate">ACPL per datum</string>
+  <string name="insightPresetBlursByDate">Fouten per datum</string>
+  <string name="insightPresetAcplByBlur">ACPL per fout</string>
+  <string name="insightPresetBlursByResult">Fouten per resultaat</string>
+  <string name="insightPresetAcplByTimeVariance">ACPL per tijdsverschil</string>
+  <string name="insightPresetBlurByTimeVariance">Fouten per tijdsverschil</string>
+  <string name="insightPresetTimeVarianceByDate">Tijdsverschil per datum</string>
+  <string name="insightSelectAll">Alles selecteren</string>
+  <string name="insightAllSelected">Alles geselecteerd</string>
+  <string name="insightNoMatchesFound">Geen overeenkomsten gevonden</string>
 </resources>

@@ -1,2 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>  <string name="justNow">manje nje</string>
+  <plurals name="inNbSeconds">
+    <item quantity="one">emva komzuzwana ongu-%s</item>
+    <item quantity="other">emva kwemizuzwana engu-%s</item>
+  </plurals>
+  <plurals name="inNbMinutes">
+    <item quantity="one">emva komzuzu ongu-%s</item>
+    <item quantity="other">emva kwemizuzu engu-%s</item>
+  </plurals>
+  <plurals name="inNbHours">
+    <item quantity="one">emva kwehora elingu-%s</item>
+    <item quantity="other">emva kwamahora angu-%s</item>
+  </plurals>
+  <plurals name="inNbDays">
+    <item quantity="one">emva kosuku olungu-%s</item>
+    <item quantity="other">emva kwezinsuku ezingu-%s</item>
+  </plurals>
+  <plurals name="inNbWeeks">
+    <item quantity="one">emva kwesonto elingu-%s</item>
+    <item quantity="other">emva kwamasonto angu-%s</item>
+  </plurals>
+  <plurals name="inNbMonths">
+    <item quantity="one">emva kwenyanga engu-%s</item>
+    <item quantity="other">emva kwezinyanga ezingu-%s</item>
+  </plurals>
+  <plurals name="inNbYears">
+    <item quantity="one">emva konyaka ongu-%s</item>
+    <item quantity="other">emva kweminyaka engu-%s</item>
+  </plurals>
+  <string name="rightNow">khona manje</string>
+  <plurals name="nbMinutesAgo">
+    <item quantity="one">emzuzwini ongu-%s odlule</item>
+    <item quantity="other">emizuzwini engu-%s edlule</item>
+  </plurals>
+  <plurals name="nbHoursAgo">
+    <item quantity="one">ehoreni elingu-%s eledlule</item>
+    <item quantity="other">emahoreni angu-%s edlule</item>
+  </plurals>
+  <plurals name="nbDaysAgo">
+    <item quantity="one">osukwini olungu-%s olwedlule</item>
+    <item quantity="other">ezinsukwini ezingu-%s ezedlule</item>
+  </plurals>
+  <plurals name="nbWeeksAgo">
+    <item quantity="one">esontweni elingu-%s eledlule</item>
+    <item quantity="other">emasontweni angu-%s edlule</item>
+  </plurals>
+  <plurals name="nbMonthsAgo">
+    <item quantity="one">enyangeni engu-%s edlule</item>
+    <item quantity="other">ezinyangeni ezingu-%s ezedlule</item>
+  </plurals>
+  <plurals name="nbYearsAgo">
+    <item quantity="one">onyakeni ongu-%s odlule</item>
+    <item quantity="other">eminyakeni engu-%s edlule</item>
+  </plurals>
+  <plurals name="nbMinutesRemaining">
+    <item quantity="one">kusele umzuzu ongu-%s</item>
+    <item quantity="other">kusele imizuzu engu-%s</item>
+  </plurals>
+  <plurals name="nbHoursRemaining">
+    <item quantity="one">kusele ihora elingu-%s</item>
+    <item quantity="other">kusele amahora angu-%s</item>
+  </plurals>
+  <string name="completed">kuqediwe</string>
+</resources>

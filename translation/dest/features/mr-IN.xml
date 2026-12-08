@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">शून्य जाहिराती, पाठलाग नाही</string>
   <string name="correspondenceWithConditionalPremoves">पत्रव्यवहार बुद्धिबळ सशर्त पूर्व-चलांसोबत</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">पारंपारिक बुद्धिबळ व %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">खोल %s सर्व्हर विशलेषण</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s खेळ प्रति दिवस</item>

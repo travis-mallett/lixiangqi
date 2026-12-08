@@ -12,15 +12,20 @@ import lila.core.i18n.{ I18nKey, defaultLang }
 object Registry:
 
   private val empty: MessageMap = java.util.HashMap[MessageKey, Translation]()
-  private var all: Map[Lang, MessageMap] = Map[Lang, MessageMap]()
-  private var default: MessageMap = empty
+  // English is needed immediately, including for background jobs and API errors.
+  private val default = loadSerialized(defaultLang)
+  @volatile private var all = Map(defaultLang -> default)
 
-  def translation(lang: Lang, key: I18nKey): Option[Translation] =
-    all.get(lang).flatMap(t => Option(t.get(key))).orElse(Option(default.get(key)))
+  private[i18n] def resolve[A](lang: Lang, key: I18nKey)(
+      render: (Translation, Lang) => Option[A]
+  ): Option[A] =
+    def in(locale: Lang) = all.get(locale).flatMap(t => Option(t.get(key))).flatMap(render(_, locale))
+    if lang == defaultLang then in(defaultLang) else in(lang).orElse(in(defaultLang))
 
   def asyncLoadLanguages()(using Executor)(using scheduler: Scheduler, mode: Mode): Unit =
     scheduler.scheduleOnce(2.seconds):
       LangList.popular
+        .filterNot(_ == defaultLang)
         .grouped(10)
         .zipWithIndex
         .foreach: (langs, i) =>
@@ -31,12 +36,13 @@ object Registry:
   // for tests
   private[i18n] def getAll(lang: Lang): Option[MessageMap] = all.get(lang)
   private[i18n] def syncLoadLanguages(): Unit =
-    LangList.popular.foreach: lang =>
-      register(lang, loadSerialized(lang))
+    LangList.popular
+      .filterNot(_ == defaultLang)
+      .foreach: lang =>
+        register(lang, loadSerialized(lang))
 
-  private def register(lang: Lang, translations: MessageMap): Unit =
-    all = all + (lang -> translations)
-    if lang == defaultLang then default = translations
+  private def register(lang: Lang, translations: MessageMap): Unit = synchronized:
+    all = all.updated(lang, translations)
 
   private def loadSerialized(lang: Lang): MessageMap = try
     val file = s"i18n.${lang.code}.ser"

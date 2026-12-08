@@ -19,7 +19,7 @@ export function tutor() {
       h('img', {
         attrs: { src: site.asset.flairSrc('nature.octopus-howard') },
       }),
-      h('span', [h('strong', 'Try out Tutor'), h('em', 'Compare to your peers!')]),
+      h('span', [h('strong', i18n.insight.tryOutTutor), h('em', i18n.insight.compareToYourPeers)]),
     ],
   );
 }
@@ -50,7 +50,7 @@ export function info(ctrl: Ctrl) {
       'div.refresh',
       ctrl.env.user.stale
         ? h('div.insight-stale', [
-            h('p', 'There are new games to learn from!'),
+            h('p', i18n.insight.newGamesToLearnFrom),
             h(
               'form.insight-refresh',
               {
@@ -61,13 +61,13 @@ export function info(ctrl: Ctrl) {
                 hook: onInsert(registerFormHandler),
               },
               [
-                h('button.button.button-thin', 'Update insights'),
+                h('button.button.button-thin', i18n.insight.updateInsights),
                 h(
                   'div.crunching.none',
                   {
-                    hook: onInsert(el => el.insertAdjacentHTML('afterbegin', spinnerHtml)),
+                    hook: onInsert(el => el.insertAdjacentHTML('afterbegin', spinnerHtml())),
                   },
-                  [h('br'), h('p', h('strong', 'Now crunching data just for you!'))],
+                  [h('br'), h('p', h('strong', i18n.insight.insightCrunchingData))],
                 ),
               ],
             ),

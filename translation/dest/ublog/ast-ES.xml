@@ -52,7 +52,7 @@
   <string name="imageAlt">Testu alternativu de la imaxe</string>
   <string name="imageCredit">Creitos de la imaxe</string>
   <string name="deleteBlog">Esaniciar esta entrada del blog definitivamente</string>
-  <string name="safeToUseImages">Ye seguro usar imaxes de los siguientes sitios web: </string>
+  <string name="safeToUseImages">Ye seguro usar imaxes de los siguientes sitios web:</string>
   <string name="selectPostTopics">Escueye les temes sobro los que trata la to publicación</string>
   <string name="useImagesYouMadeYourself">Tamién puedes usar imaxes que fixisti tu mesmu, imaxes que tomasti, captures de pantalla de Lichess... cualquier cosa que nun tenga derechos d\'autor d\'otra persona.</string>
   <string name="safeAndRespectfulContent">Por favor, publica solu conteníu seguro y respetuosu. Nun copies el conteníu d\'otra persona.</string>

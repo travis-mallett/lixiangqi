@@ -13,4 +13,5 @@
   <string name="youCanFindTheseValuesAtAnyTimeByClickingOnYourUsername">Obie te wartości możesz odczytać w dowolnym momencie, klikając na swoją nazwę użytkownika w prawym górnym rogu.</string>
   <string name="lagCompensation">Kompensacja opóźnienia</string>
   <string name="lagCompensationExplanation">Lichess rekompensuje opóźnienia sieciowe. Zarówno stałe jak i opóźnienia chwilowe. Aby wynik rekompensaty był akceptowalny dla obu graczy, powstały specjalne ograniczenia i heurystyki oparte na kontroli czasu i zrekompensowanym opóźnieniu. W rezultacie opóźnienie sieci wyższe niż u Twojego przeciwnika nie jest już problemem!</string>
+  <string name="serverLatencyAndLoadExplanation">Czas przetwarzania ruchu na serwerze. Jest taki sam dla wszystkich i zależy wyłącznie od obciążenia serwera. Im więcej graczy, tym większe obciążenie, ale staramy się utrzymywać je na niskim poziomie. Rzadko przekracza 10 ms.</string>
 </resources>

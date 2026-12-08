@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="faqAbbreviation">Perguntas Frequentes</string>
   <string name="frequentlyAskedQuestions">Perguntas Frequentes</string>
@@ -36,9 +36,6 @@ Por exemplo, a duração estimada de um jogo 5+3 é 5 × 60 + 40 × 3 = 420 segu
   <string name="durationFormula">(tempo inicial no relógio) + 40 × (incremento no relógio)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Quais variantes eu posso jogar no Lichess?</string>
-  <string name="lichessSupportChessAnd">O Lichess suporta o xadrez normal e %1$s.</string>
-  <string name="eightVariants">8 variantes de xadrez</string>
   <string name="whatIsACPL">O que é a perda média de centésimas de peão (ACPL)?</string>
   <string name="acplExplanation">Uma centésima de peão é a unidade de medida usada no xadrez para a representação da vantagem. Uma centésima de peão é igual a 1/100 de um peão. Portanto, 100 centésimas de peão = 1 peão. Estes valores não têm um papel formal no jogo mas são úteis para os jogadores e essenciais para muitos computadores de xadrez ao avaliar posições.
 
@@ -175,4 +172,15 @@ O ícone serve para você saber quando isso acontece. Você também pode alterar
 Apesar de o Lichess só banir ou bloquear usuários por violações aos Termos de Serviço, recomendamos algumas ferramentas para limitar o tempo excessivo de jogo. Sugerimos alguns softwares conhecidos, como %1$s, %2$s e %3$s. Se não quiser ser incomodado por controles de tempo muito rápidos, talvez se interesse pelos %4$s. Por exemplo, este tem %5$s.
 
 Alguns jogadores podem pensar que estão ficando viciados. De fato, a OMS classifica o vício em jogos como um %6$s, cujos principais aspectos são: 1) vontade de jogar incontrolável; 2) maior prioridade dada aos jogos; e 3) aumento do tempo de jogo apesar das consequências negativas. Se você acredita que seu comportamento segue esses padrões, recomendamos que converse com alguém próximo e/ou com um profissional.</string>
+  <string name="willJanggiBeIncluded">O janggi será incluído algum dia?</string>
+  <string name="janggiNotPlanned">Não em um futuro próximo. O LiXiangQi se concentra no xiangqi e nas variantes chinesas. O janggi tem regras, apresentação e identidade coreana próprias; oferecer suporte adequado exigiria trabalho contínuo. Você pode jogar em %1$s. %2$s.</string>
+  <string name="janggiReadWhy">Leia o motivo na publicação do blog</string>
+  <string name="mostBrowsersPreventSoundAutoplay">A maioria dos navegadores impede a reprodução automática de som em páginas recém-visitadas para proteger os usuários.
+
+O ícone de mudo aparece quando o navegador impede o LiXiangQi de reproduzir um som. Em geral, a restrição acaba quando você clica em algo.
+Em alguns navegadores móveis, arrastar uma peça com o dedo não conta como clique.</string>
+  <string name="enableAutoplayForSoundsChromeSiteInformation">1. Acesse lixiangqi.com
+2. Clique no ícone de informações do site na barra de endereço
+3. Clique em Configurações do site
+4. Permita o som</string>
 </resources>

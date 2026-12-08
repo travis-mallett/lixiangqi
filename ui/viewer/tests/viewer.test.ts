@@ -377,9 +377,12 @@ test('embedded content stays in a URL fragment, HTML is escaped, and invalid mov
   assert.equal(url.pathname, '/embed/xiangqi');
   assert.deepEqual(JSON.parse(decodeURIComponent(url.hash.slice(1))), source);
   assert.doesNotMatch(embedCode(source, 'https://lixiangqi.com'), /<script>/);
-  await assert.rejects(loadViewerTree({ moves: ['a0a9'] }), /Invalid recorded/);
-  await assert.rejects(loadViewerTree({ moves: 'a4a5' as unknown as string[] }), /Invalid recorded/);
-  await assert.rejects(loadViewerTree({ pgn: 'x'.repeat(500001) }), /too large/);
+  await assert.rejects(loadViewerTree({ moves: ['a0a9'] }), /site\.viewerInvalidRecordedMoves/);
+  await assert.rejects(
+    loadViewerTree({ moves: 'a4a5' as unknown as string[] }),
+    /site\.viewerInvalidRecordedMoves/,
+  );
+  await assert.rejects(loadViewerTree({ pgn: 'x'.repeat(500001) }), /site\.viewerNotationTooLarge/);
 });
 
 test('teaching diagrams can omit generals and retain square/circle annotations without rules requests', async () => {
@@ -397,10 +400,10 @@ test('teaching diagrams can omit generals and retain square/circle annotations w
 test('external embeds reject catalogue diagrams and nested variations while internal replay retains them', async () => {
   const manchu = await loadViewerTree({ initialFen: MANCHU_START_FEN });
   assert.equal(manchu.position.board, 'manchu');
-  await assert.rejects(loadEmbedTree({ initialFen: MANCHU_START_FEN }), /Unsupported embedded variant/);
+  await assert.rejects(loadEmbedTree({ initialFen: MANCHU_START_FEN }), /site\.unsupportedEmbeddedVariant/);
   const root = importedViewerTree(fixture());
   root.children[0].children.push(manchu);
-  await assert.rejects(loadEmbedTree({ root }), /Unsupported embedded variant/);
+  await assert.rejects(loadEmbedTree({ root }), /site\.unsupportedEmbeddedVariant/);
   assert.equal((await loadEmbedTree({ tree: miniFixture() })).position.board, 'minixiangqi');
 });
 

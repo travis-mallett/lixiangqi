@@ -140,4 +140,6 @@
   <string name="byes">Пропуски</string>
   <string name="absences">Неявки</string>
   <string name="tieBreak">Тай-брейк</string>
+  <string name="predefinedUsersHelp">Введіть по одному імені користувача на рядок. Приєднатися зможуть лише ці гравці.
+Залиште поле порожнім, щоб допустити всіх, хто відповідає вимогам.</string>
 </resources>

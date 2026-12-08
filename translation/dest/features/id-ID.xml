@@ -1,2 +1,32 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+  <string name="zeroAdsAndNoTracking">Tanpa iklan, tanpa pelacakan</string>
+  <string name="correspondenceWithConditionalPremoves">Xiangqi korespondensi dengan langkah bersyarat</string>
+  <string name="nativeXiangqiGames">Permainan Xiangqi bawaan</string>
+  <string name="deepXServerAnalysis">Analisis mendalam di server %s</string>
+  <plurals name="gamesPerDay">
+    <item quantity="one">%s permainan per hari</item>
+    <item quantity="other">%s permainan per hari</item>
+  </plurals>
+  <string name="boardEditorAndAnalysisBoardWithEngine">Editor papan dan papan analisis dengan %s</string>
+  <string name="cloudEngineAnalysis">Analisis mesin cloud</string>
+  <string name="studies">Studi (analisis yang dapat dibagikan dan tersimpan)</string>
+  <string name="chessInsights">Analisis Xiangqi (tinjauan mendalam permainan Anda)</string>
+  <string name="allChessBasicsLessons">Semua pelajaran dasar Xiangqi</string>
+  <string name="tacticalPuzzlesFromUserGames">Soal taktik dari permainan pengguna</string>
+  <string name="personalOpeningExplorerX">%1$s (juga berfungsi di %2$s)</string>
+  <string name="personalOpeningExplorer">Penjelajah pembukaan pribadi</string>
+  <string name="globalOpeningExplorerInNbGames">Penjelajah pembukaan global (%s permainan!)</string>
+  <string name="endgameTablebase">Basis data akhir permainan 7 buah</string>
+  <string name="downloadOrUploadAnyGameAsPgn">Unduh atau unggah permainan dalam format PGN</string>
+  <string name="tvForumBlogTeamsMessagingFriendsChallenges">Blog, forum, tim, TV, pesan, teman, dan tantangan</string>
+  <string name="lightOrDarkThemeCustomBoardsPiecesAndBackground">Tema terang/gelap, papan, buah, dan latar khusus</string>
+  <string name="ultraBulletBulletBlitzRapidClassicalAndCorrespondenceChess">Xiangqi UltraBullet, Bullet, Blitz, Rapid, Klasik, dan Korespondensi</string>
+  <string name="allFeaturesToCome">Semua fitur akan tersedia selamanya!</string>
+  <string name="landscapeSupportOnApp">Ponsel dan tablet iPhone serta Android, mendukung tampilan lanskap</string>
+  <string name="everybodyGetsAllFeaturesForFree">Ya, kedua jenis akun memiliki fitur yang sama!</string>
+  <string name="weBelieveEveryChessPlayerDeservesTheBest">Kami percaya setiap pemain Xiangqi berhak mendapatkan yang terbaik, jadi:</string>
+  <string name="allFeaturesAreFreeForEverybody">Semua fitur gratis untuk semua orang, selamanya!</string>
+  <string name="ifYouLoveLichess">Jika Anda menyukai LiXiangQi,</string>
+  <string name="supportUsWithAPatronAccount">Dukung kami dengan menjadi Patron!</string>
+</resources>

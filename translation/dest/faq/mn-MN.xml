@@ -13,8 +13,6 @@
   <string name="fairPlay">Төгс тоглох</string>
   <string name="pleaseReadFairPlayPage">Илүү мэдээлэл авахыг хүсвэл, та %s-г уншина уу</string>
   <string name="gameplay">Тоглолт</string>
-  <string name="whatVariantsCanIplay">Би Lichess дээр ямар шатрын төрлүүдийг тоглож болох вэ?</string>
-  <string name="eightVariants">8 шатрын төрлүүд</string>
   <string name="fideHandbook">Олон улсын шатрын холбооны гарын авлага</string>
   <string name="fideHandbookX">Олон улсын шатрын холбооны гарын авлага%s</string>
   <string name="discoveringEnPassant">Нэг хүүг, нөгөө хүү нь өнгөрөөд явчихсан байхад яаж идээд байдаг юм бол? (en passant)</string>

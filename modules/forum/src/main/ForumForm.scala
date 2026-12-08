@@ -57,7 +57,7 @@ final private[forum] class ForumForm(
       .transform[String](lila.common.String.softCleanUp, identity)
       .verifying("unsafeLink", !lila.core.security.SubmissionPolicy.blocked(_))
       .verifying(
-        "You have reached the daily maximum for links in forum posts.",
+        "validation:youHaveReachedTheDailyMaximumForLinksInForumPosts",
         t => inOwnTeam || promotion.test(me, t, previousText)
       )
       .transform(_.replace("\r\n", "\n").replace('\r', '\n'), identity)

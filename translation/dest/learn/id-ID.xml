@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="learnChess">Materi pelajaran catur</string>
   <string name="byPlaying">dengan bermain!</string>
@@ -170,9 +170,7 @@ Pion = 1</string>
   <string name="whatNext">Apa selanjutnya?</string>
   <string name="youKnowHowToPlayChess">Anda tahu bagaimana cara bermain catur, selamat! Apakah anda ingin menjadi pemain yang lebih hebat?</string>
   <string name="register">Daftar</string>
-  <string name="getAFreeLichessAccount">Dapatkan akun Lichess gratis</string>
-  <string name="practice">Latihan</string>
-  <string name="learnCommonChessPositions">Belajar posisi umum catur</string>
+  <string name="getAFreeLichessAccount">Dapatkan akun LiXiangQi gratis</string>
   <string name="puzzles">Teka teki</string>
   <string name="exerciseYourTacticalSkills">Latih keterampilan taktis anda</string>
   <string name="videos">Video</string>
@@ -199,4 +197,10 @@ Pion = 1</string>
   <string name="backToMenu">Kembali ke menu</string>
   <string name="puzzleFailed">Teka-teki gagal!</string>
   <string name="retry">Coba lagi</string>
+  <string name="pieceValueExchange">Tangkap buah dengan nilai tertinggi!
+Jangan tukar
+buah bernilai lebih tinggi dengan buah bernilai lebih rendah.</string>
+  <string name="pieceValueLegal">Tangkap buah
+dengan nilai tertinggi!
+Pastikan langkah Anda sah!</string>
 </resources>

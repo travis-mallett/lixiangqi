@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="lichessClasses">Kelas Lichess</string>
   <string name="teachClassesOfChessStudents">Ajarkan siswa kelas catur dengan perangkat alat Kelas Lichess.</string>
@@ -7,7 +7,7 @@
   <string name="trackStudentProgress">Lacak kemajuan siswa dalam permainan dan teka-teki</string>
   <string name="messageAllStudents">Kirim pesan semua siswa tentang materi kelas baru</string>
   <string name="freeForAllForever">100% gratis untuk semua, selamanya, tanpa iklan atau pelacak</string>
-  <string name="applyToBeLichessTeacher">Terapkan menjadi Guru Lichess</string>
+  <string name="applyToBeLichessTeacher">Terapkan menjadi Guru LiXiangQi</string>
   <string name="noClassesYet">Tidak ada sesi kelas.</string>
   <string name="teachersX">Guru: %s</string>
   <string name="newClass">Kelas baru</string>
@@ -23,7 +23,7 @@
   <string name="classDescription">Deskripsi kelas</string>
   <string name="visibleByBothStudentsAndTeachers">Terlihat oleh guru dan siswa di kelas</string>
   <string name="teachersOfTheClass">Guru di kelas</string>
-  <string name="addLichessUsernames">Tambahkan nama pengguna Lichess untuk mengundang mereka sebagai guru. Satu per baris.</string>
+  <string name="addLichessUsernames">Tambahkan nama pengguna LiXiangQi untuk mengundang mereka sebagai guru. Satu per baris.</string>
   <string name="resetPassword">Atur ulang kata sandi</string>
   <string name="makeSureToCopy">Pastikan untuk menyalin atau menuliskan kata sandi sekarang. Anda tidak akan bisa melihatnya lagi nanti!</string>
   <string name="passwordX">Kata sandi: %s</string>
@@ -32,21 +32,21 @@
   <string name="realName">Nama asli</string>
   <string name="privateWillNeverBeShown">Pribadi. Tidak akan pernah ditampilkan di luar kelas. Membantu mengingat siapa siswa itu.</string>
   <string name="addStudent">Tambahkan siswa</string>
-  <string name="lichessProfileXCreatedForY">Profil Lichess %1$s dibuat untuk %2$s.</string>
+  <string name="lichessProfileXCreatedForY">Profil LiXiangQi %1$s dibuat untuk %2$s.</string>
   <string name="studentCredentials">Siswa: %1$s
 Nama pengguna: %2$s
 Kata sandi: %3$s</string>
-  <string name="inviteALichessAccount">Mengundang akun Lichess</string>
-  <string name="inviteDesc1">Jika siswa sudah memiliki akun Lichess, Anda dapat mengundang mereka ke kelas.</string>
-  <string name="inviteDesc2">Mereka akan menerima pesan di Lichess dengan tautan untuk bergabung di kelas.</string>
+  <string name="inviteALichessAccount">Mengundang akun LiXiangQi</string>
+  <string name="inviteDesc1">Jika siswa sudah memiliki akun LiXiangQi, Anda dapat mengundang mereka ke kelas.</string>
+  <string name="inviteDesc2">Mereka akan menerima pesan di LiXiangQi dengan tautan untuk bergabung di kelas.</string>
   <string name="inviteDesc3">Penting: hanya undang siswa yang Anda kenal, dan yang secara aktif ingin bergabung dengan kelas.</string>
   <string name="inviteDesc4">Jangan pernah mengirim undangan yang tidak diminta ke pemain yang sewenang-wenang.</string>
-  <string name="createANewLichessAccount">Buat akun Lichess baru</string>
-  <string name="createDesc1">Jika siswa belum memiliki akun Lichess, Anda dapat membuatnya di sini.</string>
+  <string name="createANewLichessAccount">Buat akun LiXiangQi baru</string>
+  <string name="createDesc1">Jika siswa belum memiliki akun LiXiangQi, Anda dapat membuatnya di sini.</string>
   <string name="createDesc2">Tidak memerlukan alamat email. Kata sandi akan dibuat, dan Anda harus mengirimkannya kepada siswa, sehingga mereka dapat masuk.</string>
   <string name="createDesc3">Penting: seorang siswa tidak boleh memiliki banyak akun.</string>
   <string name="createDesc4">Jika sudah memilikinya, gunakan kolom undangan sebagai gantinya.</string>
-  <string name="lichessUsername">Nama pengguna Lichess</string>
+  <string name="lichessUsername">Nama pengguna LiXiangQi</string>
   <string name="generateANewUsername">Buat nama pengguna baru</string>
   <string name="welcomeToClass">Selamat datang di kelas Anda: %s.
 Inilah tautan untuk mengakses kelas.</string>
@@ -62,7 +62,7 @@ Inilah tautan untuk mengakses kelas.</string>
   <string name="upgradeFromManaged">Peningkatan dari dikelola menjadi otonom</string>
   <string name="release">Bebaskan</string>
   <string name="releaseTheAccount">Lepaskan akun sehingga siswa dapat mengaturnya secara otonom.</string>
-  <string name="releaseDesc1">Akun yang dirilis tidak dapat dikelola lagi. Siswa akan dapat mengaktifkan mode anak dan mereset kata sandi sendiri.</string>
+  <string name="releaseDesc1">Akun yang telah dirilis tidak dapat kembali berstatus &lt;i&gt;managed&lt;/i&gt;. Siswa dapat menonaktifkan mode anak dan mengatur ulang kata sandi sendiri.</string>
   <string name="releaseDesc2">Siswa akan tetap berada di kelas setelah akun mereka dirilis.</string>
   <string name="realUniqueEmail">Alamat email siswa yang nyata dan unik. Kami akan mengirim email konfirmasi ke sana, dengan tautan untuk melepaskan akun.</string>
   <string name="closeStudent">Tutup akun</string>
@@ -99,4 +99,26 @@ Inilah tautan untuk mengakses kelas.</string>
   <string name="youAcceptedThisInvitation">Anda telah menerima undangan ini.</string>
   <string name="youDeclinedThisInvitation">Anda telah menolak undangan ini.</string>
   <string name="orSeparator" comment="Used as separator between invite sections. Shown as large '~ or ~'.">atau</string>
+  <string name="createStudentWarning">Buat akun hanya untuk siswa sungguhan. Jangan gunakan fitur ini untuk membuat beberapa akun bagi diri sendiri. Tindakan itu dapat membuat akunmu diblokir.</string>
+  <string name="pending">Menunggu</string>
+  <string name="declined">Ditolak</string>
+  <string name="createMultipleAccounts">Buat beberapa akun LiXiangQi sekaligus</string>
+  <string name="multipleAccsFormDescription">Kamu juga dapat %s untuk membuat beberapa akun LiXiangQi dari daftar nama siswa.</string>
+  <string name="useThisForm">menggunakan formulir ini</string>
+  <string name="maxStudentsNote">Satu kelas dapat memiliki hingga %1$s siswa. Untuk mengelola lebih banyak siswa, %2$s.</string>
+  <string name="createMoreClasses">buat kelas tambahan</string>
+  <string name="studentsRealNamesOnePerLine">Nama asli siswa, satu nama per baris</string>
+  <string name="xisNowAStudentOfTheClass">%s sekarang menjadi siswa di kelas ini</string>
+  <string name="anInvitationHasBeenSentToX">Undangan telah dikirim kepada %s</string>
+  <string name="xAlreadyHasAPendingInvitation">Undangan untuk %s masih menunggu tanggapan</string>
+  <string name="xIsAKidAccountWarning">%1$s memakai mode anak dan tidak dapat menerima pesan. Kirim tautan undangan secara manual: %2$s</string>
+  <string name="moveToClass">Pindahkan ke %s</string>
+  <string name="moveToAnotherClass">Pindahkan ke kelas lain</string>
+  <string name="allowMessagingBetweenStudents">Izinkan siswa saling berkirim pesan</string>
+  <string name="allowMessagingBetweenStudentsDesc">Pengaturan ini hanya berlaku untuk akun siswa yang kamu buat.</string>
+  <string name="quickLoginCode">Kode masuk cepat</string>
+  <string name="quickLoginCodes">Kode masuk cepat</string>
+  <string name="quickLoginCodesDesc1">Gunakan kode ini di %s agar siswa dapat masuk ke LiXiangQi.</string>
+  <string name="quickLoginCodesDesc2">Setelah kode kedaluwarsa, siswa tetap masuk sampai mereka keluar secara manual.</string>
+  <string name="expirationInMomentFromNow">Kedaluwarsa %s</string>
 </resources>

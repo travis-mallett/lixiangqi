@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="sections">Rubriques</string>
+  <string name="introduction">Choisissez une rubrique pour consulter les sujets ou lancer une discussion.</string>
+  <string name="newTopic">Nouveau sujet</string>
+  <string name="chooseSection">Choisissez une rubrique pour votre sujet</string>
+  <string name="viewTopics">Voir les sujets</string>
+  <string name="latestDiscussion">Dernière discussion</string>
+  <string name="noDiscussions">Pas encore de discussion</string>
+  <string name="firstTopic">Créez le premier sujet de cette rubrique.</string>
+  <string name="teamBoards">Rubriques de vos équipes</string>
+  <string name="moderatorBoards">Rubriques de modération</string>
+  <string name="privateDiscussions">Discussions privées</string>
+  <string name="moderatorBoardsDescription">Les discussions du blog et les rapports de diagnostic disposent de leurs propres rubriques, distinctes des rubriques communautaires.</string>
+  <string name="topic">Sujet</string>
+  <string name="blogDiscussions">Discussions du blog communautaire</string>
+  <string name="blogDiscussionsDescription">Discutez des articles du blog communautaire.</string>
+  <string name="diagnostics">Diagnostics</string>
+  <string name="diagnosticsDescription">Vos rapports de diagnostic</string>
+  <string name="xiangqiDiscussion">Discussions sur le xiangqi</string>
+  <string name="xiangqiDiscussionDescription">Discutez de stratégie, d’actualité et d’événements liés au xiangqi.</string>
+  <string name="gameAnalysis">Analyse de parties</string>
+  <string name="gameAnalysisDescription">Partagez des parties et analysez des positions avec la communauté.</string>
+  <string name="feedback">Vos retours sur LiXiangQi</string>
+  <string name="feedbackDescription">Signalez des problèmes et proposez des améliorations pour LiXiangQi.</string>
+  <string name="offTopic">Hors sujet</string>
+  <string name="offTopicDescription">Échangez avec la communauté sur d’autres sujets que le xiangqi.</string>
+  <string name="diagnosticPrivacy">Seuls vous et l’équipe de modération de LiXiangQi pouvez voir ce forum.</string>
+</resources>

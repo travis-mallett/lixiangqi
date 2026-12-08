@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="moveToStart">حَرِك لتبدأ</string>
-  <string name="youPlayTheWhitePiecesInAllPuzzles">أنت تلعب بالقطع البيضاء في جميع الألغاز</string>
+  <string name="youPlayTheWhitePiecesInAllPuzzles">أنت تلعب بالقطع الحمراء في جميع الألغاز</string>
   <string name="youPlayTheBlackPiecesInAllPuzzles">أنت تلعب بالقطع السوداء في جميع الألغاز</string>
   <string name="puzzlesSolved">الألغاز التي حللتها سابقا</string>
   <string name="newDailyHighscore">حققت نتيجة يومية جديدة!</string>

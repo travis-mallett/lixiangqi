@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Null Werbig, keis Tracking</string>
   <string name="correspondenceWithConditionalPremoves">Fernschach mit bedingte Voruszüg</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Standard - Schach und %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Tüfi %s Server - Analyse</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s Schpiel pro Tag</item>

@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">광고 및 추적 없음</string>
   <string name="correspondenceWithConditionalPremoves">조건부 미리두기를 사용할 수 있는 통신 체스</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">기본 체스와 %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">깊은 %s 서버 분석</string>
   <plurals name="gamesPerDay">
     <item quantity="other">일당 %s번의 경기</item>

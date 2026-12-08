@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="faqAbbreviation">Domande Frequenti</string>
   <string name="frequentlyAskedQuestions">Domande Frequenti</string>
@@ -37,9 +37,6 @@ Ad esempio, la durata stimata di una partita 5+3 è 5 × 60 + 40 × 3 = 420 seco
   <string name="durationFormula">(tempo iniziale dell\'orologio) + 40 × (incremento dell\'orologio)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$s = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$s = %2$s</string>
-  <string name="whatVariantsCanIplay">Quali varianti posso giocare su Lichess?</string>
-  <string name="lichessSupportChessAnd">Lichess supporta gli scacchi standard e %1$s.</string>
-  <string name="eightVariants">8 varianti di scacchi</string>
   <string name="whatIsACPL">Cosa sono i \"centesimi di pedone persi in media\" (ACPL)?</string>
   <string name="acplExplanation">Il centesimo di pedone è l\'unità di misura utilizzata negli scacchi come rappresentazione del vantaggio. Un centesimo di pedone equivale a 1/100 di un pedone. Pertanto 100 centesimi di pedone = 1 pedone. Questi valori non svolgono alcun ruolo formale nel gioco ma sono utili ai giocatori, ed essenziali negli scacchi per i computer, per la valutazione delle posizioni.
 
@@ -175,4 +172,12 @@ Ti mostriamo l\'icona rossa di muto per avvisarti quando questo succede. Spesso 
 Mentre Lichess non banna o blocca giocatori tranne per le violazioni dei Termini di Servizio, consigliamo l\'uso di strumenti esterni per limitare il comportamento di gioco eccessivo. Alcuni bloccanti di siti web suggeriti frequentemente sono %1$s, %2$s, e %3$s. Se desideri continuare a utilizzare il sito ma non venire tentato dalle partite ad alta cadenza di gioco, potresti anche essere interessato a degli %4$s, eccone uno con %5$s.
 
 Alcuni giocatori potrebbero ritenere che il loro comportamento di gioco si stia trasformando in dipendenza. Infatti, l\'OMS classifica il disturbo da gioco come una %6$s, con caratteristiche essenziali essere 1) scarso autocontrollo sul gioco, 2) aumento della priorità data al gioco e 3) continuare a giocare nonostante le conseguenze negative. Se pensi che il tuo comportamento di gioco a scacchi rientra in questi criteri, ti invitiamo a parlarne con un amico o un familiare e/o con un professionista.</string>
-</resources>
+<string name="willJanggiBeIncluded">È previsto di includere lo janggi?</string><string name="janggiNotPlanned">Non nel prossimo futuro. LiXiangQi si concentra sullo xiangqi e sulle varianti cinesi. Lo janggi ha regole, presentazione e identità coreana proprie; supportarlo adeguatamente richiederebbe un impegno continuativo. Puoi giocarci su %1$s. %2$s.</string><string name="janggiReadWhy">Scopri il perché nel post del blog</string><string name="mostBrowsersPreventSoundAutoplay">La maggior parte dei browser impedisce la riproduzione automatica dei suoni nelle pagine appena visitate per proteggere gli utenti.
+
+L’icona di disattivazione dell’audio appare quando il browser impedisce a LiXiangQi di riprodurre un suono. In genere questa limitazione viene rimossa dopo un clic.
+Su alcuni browser mobili, trascinare un pezzo con il tocco non viene considerato un clic. In tal caso, tocca la scacchiera per attivare i suoni all’inizio di ogni partita.
+
+L’icona rossa dell’audio disattivato ti avvisa quando succede. Nella maggior parte dei browser puoi consentire esplicitamente la riproduzione dei suoni. Ecco come permettere al sito di riprodurre l’audio nelle versioni recenti di alcuni browser diffusi:</string><string name="enableAutoplayForSoundsChromeSiteInformation">1. Vai su lixiangqi.com
+2. Fai clic sull’icona delle informazioni sul sito nella barra degli indirizzi
+3. Fai clic su Impostazioni sito
+4. Consenti l’audio</string></resources>

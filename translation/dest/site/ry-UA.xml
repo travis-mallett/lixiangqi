@@ -364,7 +364,6 @@
   </plurals>
   <string name="viewTournament">Побзерати турнір</string>
   <string name="backToTournament">Вернути ся од турнірови</string>
-  <string name="thematic">Тематічный</string>
   <string name="mustBeInTeam">Мусай быти у дружині %s</string>
   <string name="youAreNotInTeam">Вы не у дружині %s</string>
   <string name="backToGame">Вернути ся од бавцї</string>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="cleanAllGood">Sua conta não está marcada ou restrita. Sem problemas!</string>
   <string name="engineMarked">Sua conta está marcada por assistência externa em partidas.</string>
@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">diretrizes de comunicação</string>
   <string name="blogRules">regras do blog</string>
   <string name="fairPlay">Jogo Limpo</string>
+  <string name="temporarilyRestrictedFromPlaying">Sua conta está temporariamente impedida de jogar.</string>
 </resources>

@@ -2,7 +2,6 @@
 <resources>
   <string name="zeroAdsAndNoTracking">Aucune publicité, pas de pistage</string>
   <string name="correspondenceWithConditionalPremoves">Échecs par correspondance avec coups conditionnels</string>
-  <string name="standardChessAndX" comment="%s is 8 variants">Échecs standard et %s</string>
   <string name="deepXServerAnalysis" comment="%s is the engine name">Analyse approfondie sur le serveur avec %s</string>
   <plurals name="gamesPerDay">
     <item quantity="one">%s partie par jour</item>

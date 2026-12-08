@@ -1,6 +1,6 @@
 import Cropper from 'cropperjs';
 
-import { defined } from 'lib';
+import { defined, escapeHtml } from 'lib';
 import { domDialog, spinnerHtml } from 'lib/view';
 
 import { supported, mimeAccept } from './crop';
@@ -24,7 +24,7 @@ export async function initModule(o?: CropOpts): Promise<void> {
         ? URL.createObjectURL((opts.source = await (await fetch(opts.source)).blob()))
         : URL.createObjectURL((opts.source = await chooseImage()));
   if (!url) {
-    opts.onCropped?.(false, 'Cancelled');
+    opts.onCropped?.(false, i18n.site.imageCropCancelled);
     return;
   }
 
@@ -35,7 +35,7 @@ export async function initModule(o?: CropOpts): Promise<void> {
     image.onerror = reject;
   }).catch(e => {
     URL.revokeObjectURL(url);
-    opts.onCropped?.(false, `Image load failed: ${url} ${e.toString()}`);
+    opts.onCropped?.(false, i18n.site.imageLoadFailed(url, e.toString()));
   });
 
   const viewBounds = constrain(image.naturalWidth / image.naturalHeight, {
@@ -70,11 +70,11 @@ export async function initModule(o?: CropOpts): Promise<void> {
     modal: true,
     easyClose: 'clickOutside',
     htmlText: $html`
-      <h2>Crop image to desired shape</h2>
+      <h2>${escapeHtml(i18n.site.cropImageToShape)}</h2>
       <div class="crop-view"></div>
       <span class="dialog-actions">
-        <button class="button button-empty cancel">cancel</button>
-        <button class="button submit">submit</button>
+        <button class="button button-empty cancel">${escapeHtml(i18n.site.dialogCancelLowercase)}</button>
+        <button class="button submit">${escapeHtml(i18n.site.dialogSubmitLowercase)}</button>
       </span>`,
     append: [{ where: '.crop-view', node: container }],
     actions: [
@@ -83,7 +83,7 @@ export async function initModule(o?: CropOpts): Promise<void> {
     ],
     onClose: () => {
       URL.revokeObjectURL(url);
-      opts.onCropped?.(false, 'Cancelled');
+      opts.onCropped?.(false, i18n.site.imageCropCancelled);
     },
   });
 
@@ -93,7 +93,7 @@ export async function initModule(o?: CropOpts): Promise<void> {
     const view = dlg.view.querySelector('.crop-view') as HTMLElement;
     view.style.display = 'flex';
     view.style.alignItems = 'center';
-    view.innerHTML = spinnerHtml;
+    view.innerHTML = spinnerHtml();
     const canvas = cropper.getCroppedCanvas({
       imageSmoothingQuality: 'high',
       maxWidth: opts.max?.pixels,
@@ -104,7 +104,7 @@ export async function initModule(o?: CropOpts): Promise<void> {
         blob => {
           if (blob && blob.size < (opts.max?.megabytes ?? 100) * 1024 * 1024) submit(blob);
           else if (blob && quality > 0.05) tryQuality(quality * 0.9);
-          else submit(false, 'Rendering failed');
+          else submit(false, i18n.site.imageCropRenderingFailed);
         },
         `image/webp`,
         quality,
@@ -140,7 +140,7 @@ export async function initModule(o?: CropOpts): Promise<void> {
       input.onchange = () => {
         const file = input.files?.[0];
         if (file) resolve(file);
-        else reject(new Error('Invalid image file'));
+        else reject(new Error(i18n.site.invalidImageFile));
       };
       input.click();
     });

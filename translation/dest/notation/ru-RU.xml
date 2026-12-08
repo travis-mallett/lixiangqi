@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="black">Чёрные</string>
+  <string name="xiangqiNotation">Нотация сянци</string>
+  <string name="notationTrainer">Тренажёр нотации</string>
+  <string name="xiangqiNotationTraining">Тренировка нотации сянци</string>
+  <string name="averageScoreFromRedX">Средний результат за красных: %s</string>
+  <string name="averageScoreFromBlackX">Средний результат за чёрных: %s</string>
+  <string name="averageScoreFromBothX">Средний результат за обе стороны: %s</string>
+  <string name="notationIntroduction">Нотация ходов служит для записи, изучения и обсуждения партий в сянци.</string>
+  <string name="notationStructure">В записи хода указываются фигура, начальная вертикаль или порядок одноимённых фигур, направление и пункт назначения.</string>
+  <string name="moveFromNotationExplanation">В режиме «Ход по записи» показана нотация допустимого хода. Сделайте этот ход на доске.</string>
+  <string name="writeNotationExplanation">В режиме «Записать ход» на доске делается допустимый ход. Запишите его в выбранной нотации.</string>
+  <string name="youHaveThirtySeconds">У вас 30 секунд, чтобы выполнить как можно больше упражнений по нотации.</string>
+  <string name="goAsLongAsYouWant">Тренируйтесь без ограничения времени.</string>
+  <string name="startTraining">Начать тренировку</string>
+  <string name="moveFromNotation">Ход по записи</string>
+  <string name="writeNotation">Записать ход</string>
+  <string name="trainingMode">Режим тренировки</string>
+  <string name="notationSystem">Система нотации</string>
+  <string name="wxfNotation">WXF (C2=5)</string>
+  <string name="traditionalNotation">WXF на китайском (炮二平五)</string>
+  <string name="playThisMove">Сделайте этот ход</string>
+  <string name="nameTheMove">Какой ход был сделан?</string>
+  <string name="yourNotation">Ваша запись</string>
+  <string name="checkAnswer">Проверить</string>
+  <string name="boardPerspective">Разворот доски</string>
+  <string name="showBoardCoordinates">Показывать координаты доски</string>
+  <string name="sideToMove">Чей ход</string>
+  <string name="red">Красные</string>
+  <string name="redSide">За красных</string>
+  <string name="blackSide">За чёрных</string>
+  <string name="both">За обе стороны</string>
+  <string name="practiceTime">Время тренировки</string>
+  <string name="notationBoard">Доска тренажёра нотации сянци</string>
+</resources>

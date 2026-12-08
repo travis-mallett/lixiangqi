@@ -1,6 +1,6 @@
 package lila.tutor
 package ui
-import lila.core.i18n.Translate
+import lila.core.i18n.{ I18nKey as trans, Translate }
 import lila.insight.{ InsightDimension, Phase }
 import lila.rating.PerfType
 import lila.ui.ScalatagsTemplate.*
@@ -27,7 +27,7 @@ object compare:
       " ",
       comp.reference match
         case TutorCompare.Reference.DimAvg(_) => frag("in ", otherDims(comp.dimensionType))
-        case TutorCompare.Reference.Peers(_) => frag("your peers'")
+        case TutorCompare.Reference.Peers(_) => frag(trans.web.tutorYourPeers.txt())
       ,
       "."
     )

@@ -18,4 +18,5 @@
   <string name="communicationGuidelines">directrices de comunicación</string>
   <string name="blogRules">reglas del blog</string>
   <string name="fairPlay">Juego limpio</string>
+  <string name="temporarilyRestrictedFromPlaying">Tu cuenta tiene una restricción temporal para jugar.</string>
 </resources>

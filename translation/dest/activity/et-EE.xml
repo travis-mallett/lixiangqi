@@ -6,10 +6,6 @@
     <item quantity="one">Toeta Lichess.org\'i %1$s kuu %2$s</item>
     <item quantity="other">Toeta Lichess.org\'i %1$s kuud %2$s</item>
   </plurals>
-  <plurals name="practicedNbPositions">
-    <item quantity="one">Harjutas %1$s seisu teemas %2$s</item>
-    <item quantity="other">Harjutas %1$s seisu teemas %2$s</item>
-  </plurals>
   <plurals name="solvedNbPuzzles">
     <item quantity="one">Lahendas %s taktikalise pusle</item>
     <item quantity="other">Lahendas %s taktikalist puslet</item>

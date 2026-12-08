@@ -4,7 +4,24 @@ import { mock, test } from 'node:test';
 const indexUrl = new URL('../../lib/src/board.ts', import.meta.url).href;
 const specialRulesUrl = new URL('../src/xiangqi.specialRules.ts', import.meta.url).href;
 
-test('special rules initializes independent authoritative widgets', async () => {
+test('special rules initializes independent authoritative widgets', async t => {
+  const originalI18n = i18n;
+  globalThis.i18n = new Proxy(originalI18n, {
+    get(target, namespace, receiver) {
+      if (namespace !== 'site') return Reflect.get(target, namespace, receiver);
+      return new Proxy(target.site, {
+        get(site, key, receiver) {
+          if (key === 'adjudicationPerpetualCheck') return 'Perpetual check limit reached. Vary your move.';
+          if (key === 'specialRulesMoveRejectedBoardPosition')
+            return 'Move rejected. The board remains at the last permitted position.';
+          return Reflect.get(site, key, receiver);
+        },
+      });
+    },
+  });
+  t.after(() => {
+    globalThis.i18n = originalI18n;
+  });
   const examples = [
     { id: 'single-chariot-check', endpoint: '/special/single/', length: 13 },
     { id: 'two-piece-check', endpoint: '/special/two/', length: 25 },
@@ -185,7 +202,10 @@ test('special rules initializes independent authoritative widgets', async () => 
       root.querySelector<HTMLElement>('.special-rules__notice')!.textContent,
       /rejected|limit|禁止|规则/,
     );
-    assert.match(root.querySelector<HTMLElement>('.special-rules__status')!.textContent, /rejected|拒绝/);
+    assert.equal(
+      root.querySelector<HTMLElement>('.special-rules__status')!.textContent,
+      String(i18n.site.specialRulesMoveRejectedBoardPosition),
+    );
     assert.equal(root.querySelector('.special-rules__diagnostics'), null);
     assertUnchanged(beforeFinal);
     const previous = root.querySelector<HTMLButtonElement>('[data-act="prev"]')!;

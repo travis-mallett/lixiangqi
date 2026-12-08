@@ -94,4 +94,32 @@ Speel rapid en klassieke partijen om de kans te vergroten dat een puzzel uit jou
   <string name="noPuzzlesToShow">Niets te tonen, speel eerst wat puzzels!</string>
   <string name="improvementAreasDescription">Train deze om je voortgang te optimaliseren!</string>
   <string name="strengthDescription">Je presteert het beste in deze thema\'s</string>
+  <string name="evaluatingMove">Zet beoordelen</string>
+  <string name="restart">Opnieuw beginnen</string>
+  <string name="analyze">Analyseren</string>
+  <string name="hint">Hint</string>
+  <string name="mateExceedsAllowance">De matzet overschrijdt het toegestane aantal zetten.</string>
+  <string name="mateAllowanceDetail">Nog steeds gewonnen, maar te veel zetten: M%1$s → M%2$s</string>
+  <string name="lineDrawn">De variant leidt tot remise.</string>
+  <string name="lineLost">De variant leidt tot verlies.</string>
+  <string name="restartPuzzle">Puzzel opnieuw beginnen</string>
+  <string name="tryAnotherMove">Probeer een andere zet</string>
+  <string name="advantageLost">Te veel voordeel verloren</string>
+  <string name="tryAgain">Probeer opnieuw</string>
+  <string name="thisIsTheBestMove">Dit is de beste zet</string>
+  <string name="continuationAllowed">Niet de efficiëntste zet, maar je mag doorgaan.</string>
+  <plurals name="solvedInMoves">
+    <item quantity="one">Puzzel opgelost in %s zet.</item>
+    <item quantity="other">Puzzel opgelost in %s zetten.</item>
+  </plurals>
+  <plurals name="referenceSolutionMoves">
+    <item quantity="one">Referentieoplossing: %s zet.</item>
+    <item quantity="other">Referentieoplossing: %s zetten.</item>
+  </plurals>
+  <string name="forcedMateLost">Gedwongen mat verloren</string>
+  <string name="moveAllowanceExceeded">Zetlimiet bereikt</string>
+  <string name="alternativeEvaluationUnavailable">Deze zet kon niet worden gecontroleerd. Probeer het opnieuw of kies een andere zet. Er is geen resultaat opgeslagen.</string>
+  <string name="solutionBranchesUnavailable">De hoofdvariant is klaar. Enkele alternatieve varianten konden niet worden geladen. Selecteer Opnieuw proberen om ze te laden.</string>
+  <string name="findTheBestMoveForRed">Vind de beste zet voor Rood.</string>
+  <string name="noQualifyingThemes">In de geselecteerde periode komen geen thema’s in aanmerking voor deze vergelijking.</string>
 </resources>

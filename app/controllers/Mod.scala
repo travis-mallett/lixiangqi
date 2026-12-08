@@ -7,6 +7,7 @@ import play.api.libs.json.Json
 import play.api.mvc.*
 
 import lila.app.{ *, given }
+import lila.core.i18n.I18nKey
 import lila.common.HTTPRequest
 import lila.core.id.ImageId
 import lila.core.net.IpAddress
@@ -66,7 +67,7 @@ final class Mod(
 
   def publicChatTimeout = SecureOrScopedBody(_.ChatTimeout) { _ ?=> me ?=>
     bindForm(lila.chat.ChatTimeout.form)(
-      form => BadRequest(form.errors.mkString("\n")),
+      form => BadRequest(form.errors.map(rawFormError).mkString("\n")),
       data => env.chat.api.userChat.publicTimeout(data).inject(NoContent)
     )
   }
@@ -378,7 +379,8 @@ final class Mod(
   def gdprErase(username: UserStr) = Secure(_.GdprErase) { _ ?=> _ ?=>
     Found(env.user.repo.byId(username)): user =>
       for _ <- env.api.accountTermination.scheduleDelete(user)
-      yield Redirect(routes.User.show(username)).flashSuccess("Erasure scheduled")
+      yield Redirect(routes.User.show(username))
+        .flashSuccess(I18nKey.web.flashModErasureScheduled.txt()(using ctx.translate))
   }
 
   protected[controllers] def searchTerm(query: String)(using Context) =
@@ -433,7 +435,8 @@ final class Mod(
       _ <- env.mod.api.blankPassword(username)
       _ <- env.security.store.closeAllSessionsOf(username.id)
       _ <- env.oAuth.tokenApi.revokeAllByUser(username.id)
-    yield Redirect(routes.User.show(username)).flashSuccess("Password blanked")
+    yield Redirect(routes.User.show(username))
+      .flashSuccess(I18nKey.web.flashModPasswordBlanked.txt()(using ctx.translate))
   }
 
   def freePatron(username: UserStr) = Secure(_.FreePatron) { _ ?=> me ?=>
@@ -442,7 +445,8 @@ final class Mod(
         _ <- env.plan.api.freeMonths(dest, 1)
         _ <- env.mod.logApi.giftPatronMonth(me.modId, dest.id)
         _ = env.mailer.automaticEmail.onPatronFree(dest)
-      yield Redirect(routes.User.show(username)).flashSuccess("Free patron month granted")
+      yield Redirect(routes.User.show(username))
+        .flashSuccess(I18nKey.web.flashModFreePatronMonthGranted.txt()(using ctx.translate))
   }
 
   def chatUser(username: UserStr) = SecureOrScoped(_.ChatTimeout) { _ ?=> _ ?=>

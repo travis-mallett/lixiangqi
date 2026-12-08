@@ -37,9 +37,6 @@
   <string name="durationFormula">(erlojuaren hasierako denbora) + 40 * (denbora gehigarria)</string>
   <string name="inferiorThanXsEqualYtimeControl">&lt; %1$ss = %2$s</string>
   <string name="superiorThanXsEqualYtimeControl">≥ %1$ss = %2$s</string>
-  <string name="whatVariantsCanIplay">Zein aldaeratara jokatu dezaket Lichessen?</string>
-  <string name="lichessSupportChessAnd">Lichessen ohiko xakean eta %1$s jokatu dezakezu.</string>
-  <string name="eightVariants">xakearen 8 aldaeratan</string>
   <string name="whatIsACPL">Zer da Batazbesteko Peoi Ehunekoen Galera (BPEG, ACPL ingelesez)?</string>
   <string name="acplExplanation">Peoiaren ehunekoa xakean abantaila adierazteko erabiltzen den neurria da. Peoiaren ehunekoa peoi baten ehungarren zati baten balioa da. Beraz 100 peoi ehuneko = peoi 1. Balio honek ez du jokoan inongo eraginik, baina jokalarientzat lagungarri izan daiteke eta behar-beharrezkoa da ordenagailuentzat, posizioak baloratzeko erabiltzen baita.
 
