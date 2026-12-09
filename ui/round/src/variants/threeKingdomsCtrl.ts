@@ -40,9 +40,7 @@ export class Round {
   private notebook?: KingdomNotebook;
   private notesActive = false;
   private notesLoading = false;
-  private get notebookEligible() {
-    return this.game.clock.timeMode === 'correspondence' || this.game.clock.timeMode === 'unlimited';
-  }
+
   private readonly toggleNotes = async () => {
     if (this.notesLoading) return;
     this.notesLoading = true;
@@ -55,7 +53,7 @@ export class Round {
           this.notesActive = false;
         }
       } else {
-        if (!this.myColor() || !this.bootstrap.me || this.state.ending || !this.notebookEligible) return;
+        if (!this.myColor() || !this.bootstrap.me || this.state.ending) return;
         try {
           await site.asset.loadCssPath('analyse.gameNotebook');
           if (this.notebook) await this.notebook.refresh();
@@ -357,7 +355,7 @@ export class Round {
     }
     if (this.state.ending || !active)
       followUp.push(link(t.analysis, `/analysis/threeKingdoms?game=${this.game.id}`));
-    if (me && !this.state.ending && this.bootstrap.me && this.notebookEligible)
+    if (me && !this.state.ending && this.bootstrap.me)
       followUp.push(
         button(this.notesActive ? i18n.site.exitAnalysis : t.analysis, this.toggleNotes, licon.Microscope),
       );

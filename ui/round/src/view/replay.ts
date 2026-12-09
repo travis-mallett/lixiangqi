@@ -124,8 +124,7 @@ function renderMoves(ctrl: RoundController): LooseVNodes {
 }
 
 export function analysisButton(ctrl: RoundController): LooseVNode {
-  if (!ctrl.data.player.spectator && playable(ctrl.data) && ctrl.data.player.user) {
-    if (ctrl.data.clock) return false;
+  if (!ctrl.data.player.spectator && playable(ctrl.data) && !ctrl.data.local) {
     return hl('button.fbt.analysis', {
       attrs: {
         title: i18n.site.analysis,

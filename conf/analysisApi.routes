@@ -8,6 +8,7 @@ POST  /api/analysis/move-labels        controllers.analysisApi.AnalysisApi.moveL
 POST  /api/analysis/import             controllers.analysisApi.AnalysisApi.importNotation(strict: Boolean ?= false)
 GET   /api/analysis/catalog            controllers.analysisApi.AnalysisApi.catalogAnalysis(id: String)
 
+GET /api/game/:gameId/notebook/guest controllers.analysisApi.AnalysisApi.guestNotebook(gameId: lila.core.id.GameId)
 GET /api/game/:gameId/notebook controllers.analysisApi.AnalysisApi.notebookGet(gameId: lila.core.id.GameId)
 PUT /api/game/:gameId/notebook controllers.analysisApi.AnalysisApi.notebookPut(gameId: lila.core.id.GameId)
 GET /api/three-kingdoms/game/:gameId/notebook controllers.analysisApi.AnalysisApi.kingdomNotebookGet(gameId: lila.core.id.GameId)

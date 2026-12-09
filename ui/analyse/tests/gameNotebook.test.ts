@@ -292,3 +292,55 @@ test('a stale paused tab cannot delete a plan activated elsewhere or block indep
     globalThis.fetch = original;
   }
 });
+
+test('guest drafts survive reopen, never upload and reject stale writers', async () => {
+  const original = globalThis.fetch;
+  const key = 'guest-notebook:abcdefgh:red';
+  const open = () => {
+    const recorded = root();
+    const { notes, ctrl } = notebook(recorded);
+    const local = JSON.parse(localStorage.getItem(key) ?? 'null');
+    notes.restore({
+      guestKey: key,
+      revision: local?.revision ?? 0,
+      forecastVersion: 0,
+      canForecast: true,
+      onMyTurn: false,
+      analysis: { ...ctrl.data, tree: recorded },
+      data: local?.data,
+    });
+    return { notes, ctrl };
+  };
+  let requests = 0;
+  globalThis.fetch = async () => {
+    requests++;
+    throw Error('unexpected upload');
+  };
+  try {
+    const a = open(),
+      b = open();
+    a.ctrl.tree.root.comments = [{ id: 'local', by: { kind: 'unknown' }, text: 'private draft' }];
+    assert.equal(await a.notes.save(), true);
+    b.ctrl.tree.root.comments = [{ id: 'local', by: { kind: 'unknown' }, text: 'stale draft' }];
+    assert.equal(await b.notes.save(), false);
+    assert.equal(b.notes.notesConflict, true);
+    assert.equal(open().ctrl.tree.root.comments[0].text, 'private draft');
+    a.notes.staged = [
+      [
+        { ply: 1, uci: 'a1a2', san: 'a1a2', fen: 'one' },
+        { ply: 2, uci: 'b10c8', san: 'b10c8', fen: 'two' },
+      ],
+    ];
+    assert.equal(a.notes.localReply(1), undefined);
+    await a.notes.toggleForecasts();
+    assert.equal(a.notes.follows(1, 'a1a2'), true);
+    assert.equal(a.notes.localReply(1), 'b10c8');
+    assert.equal(open().notes.localReply(1), undefined);
+    assert.equal(a.notes.follows(2, 'b10a8'), false);
+    assert.equal(a.notes.localReply(1), undefined);
+    assert.equal(requests, 0);
+  } finally {
+    localStorage.removeItem(key);
+    globalThis.fetch = original;
+  }
+});

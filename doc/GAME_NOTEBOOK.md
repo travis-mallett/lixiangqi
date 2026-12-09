@@ -1,13 +1,12 @@
 # Private in-game analysis
 
-Signed-in participants can open the notebook in correspondence and unlimited
-games, against humans or bots. Real-time games exclude the live notebook. It reuses
+Participants can open the notebook in live games at every time control, against humans or bots. It reuses
 the analysis/Study tree, comment, title, glyph, board and appearance controls.
 There is no engine, opening explorer, practice mode or engine keyboard binding.
 The live controller owns network moves; the notebook owns speculative moves.
 Completed games and spectators keep the ordinary replay/analysis navigation.
 
-Each open fetches the authoritative game and merges the account's saved tree.
+Each open fetches the authoritative game and merges the participant's saved tree.
 Recorded moves come first and cannot be removed or reordered. Matching speculative
 branches become the actual line while keeping their comments and alternatives.
 The cursor starts on the latest recorded move. Hidden-information variants retain
@@ -16,6 +15,15 @@ hypothetical reveal picker with counts and probabilities hidden. Three Kingdoms 
 renderer with its actor-tagged rules adapter and a glow around the hexagonal frame.
 
 ## Persistence and privacy
+
+Guest seats use the read-only endpoint `GET /api/game/:gameId/notebook/guest`.
+The existing anonymous seat cookie proves ownership. The response carries the
+recorded position and no private annotations. Browser drafts are scoped by game
+and seat color in local storage. Native guest drafts use device secure storage.
+Clearing that storage removes guest notes. An active guest plan runs only in
+the open game session. Reopening restores staged lines with activation off.
+Account notebooks remain separate. Time controls govern automatic replies
+independently of editing access. Real-time games retain ordinary board premoves.
 
 `game_notebook` stores one document per game and participant (`gameId:userId`).
 It has no expiry. Both read and write endpoints check authenticated participation;

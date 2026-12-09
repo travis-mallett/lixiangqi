@@ -118,7 +118,7 @@ test('analysis completion keeps the finished player on the round with Analysis a
   );
 });
 
-test('only correspondence and unlimited players can open the notebook', () => {
+test('timed and unlimited participants share the notebook with guests', () => {
   const ctrl = controller();
   ctrl.data.game.status = statusOf('started');
   ctrl.socket = make(mock.fn(), ctrl);
@@ -129,9 +129,11 @@ test('only correspondence and unlimited players can open the notebook', () => {
     complete: true,
     tree: { ply: 7, eval: { cp: 35 }, children: [] },
   });
-  assert.equal(analysisButton(ctrl), false);
+  assert.equal((analysisButton(ctrl) as VNode).sel, 'button.fbt.analysis');
   ctrl.data.opponent.ai = 2;
-  assert.equal(analysisButton(ctrl), false);
+  delete ctrl.data.player.user;
+  ctrl.data.game.variant.key = 'jieqi';
+  assert.equal((analysisButton(ctrl) as VNode).sel, 'button.fbt.analysis');
   delete ctrl.data.clock;
   const open = mock.fn();
   ctrl.toggleGameAnalysis = open;

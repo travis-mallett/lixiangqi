@@ -73,6 +73,7 @@ export const notebookHeading = (): VNode =>
   ]);
 
 export interface InGameAnalysis {
+  localReply(ply: number): string | undefined;
   follows(ply: number, uci: string, fen: string): boolean;
   navigate(direction: 'first' | 'previous' | 'next' | 'last'): void;
   board(): VNode;
@@ -83,7 +84,7 @@ export interface InGameAnalysis {
 }
 export interface InGameAnalysisOptions {
   gameId: string;
-  userId: string;
+  userId?: string;
   redraw(): void;
   exit(): void;
 }

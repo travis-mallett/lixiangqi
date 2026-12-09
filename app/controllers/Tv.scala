@@ -86,11 +86,11 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
       Channel.byKey.get(chanKey).so { channel =>
         for
           champs <- env.tv.tv.getChampions
-          games <- env.tv.tv.getGames(channel, 15)
+          games <- env.tv.tv.currentGames(channel)
           corres <- env.game.gameRepo.activeCorrespondenceGames(50)
           recent <- env.tv.tv.getRecentGames(channel)
           corresLive = corres.filter(g => g.isBeingPlayed && channel.variant.forall(_ == g.nativeVariant))
-          live = (games.filter(g => g.isBeingPlayed && channel.isFresh(g)) ::: corresLive)
+          live = (games ::: corresLive)
             .distinctBy(_.id)
             .take(15)
           past = recent.filterNot(g => live.exists(_.id == g.id))
@@ -117,7 +117,7 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
   private def otherVariantGames(baseUrl: String)(using Context) =
     for
       champs <- env.tv.tv.getChampions
-      games <- env.tv.tv.getGames(Channel.OtherVariants, 15)
+      games <- env.tv.tv.currentGames(Channel.OtherVariants)
       corres <- env.game.gameRepo.activeCorrespondenceGames(50)
       recent <- env.tv.tv.getRecentGames(Channel.OtherVariants)
       kingdoms <- env.threeKingdoms.repo.recentFinished

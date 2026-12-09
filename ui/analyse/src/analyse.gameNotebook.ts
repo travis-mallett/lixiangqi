@@ -4,6 +4,7 @@ import { hl, bind } from 'lib/view';
 import { viewRail } from './annotations/commentForm';
 import { render } from './board';
 import AnalyseCtrl from './ctrl';
+import { loadNotebook } from './gameNotebook';
 import type { AnalyseOpts } from './interfaces';
 import { bindNotebookKeys } from './keyboard';
 import { closeContextMenu } from './treeView/contextMenu';
@@ -12,9 +13,7 @@ import { showSettingsDialog } from './view/settingsView';
 import { renderLocalWorkspaceModal } from './workspace';
 
 export async function initModule(options: InGameAnalysisOptions): Promise<InGameAnalysis> {
-  const response = await fetch(`/api/game/${options.gameId}/notebook`);
-  if (!response.ok) throw new Error(i18n.site.notebookLoadFailed);
-  const saved = await response.json();
+  const saved = await loadNotebook(options.gameId, !options.userId);
   const { analysis } = saved;
   const ctrl = new AnalyseCtrl(
     {
@@ -96,6 +95,7 @@ export async function initModule(options: InGameAnalysisOptions): Promise<InGame
           renderLocalWorkspaceModal(ctrl),
         ],
       ),
+    localReply: ply => ctrl.notebook!.localReply(ply),
     follows: (ply, uci, fen) => ctrl.notebook!.follows(ply, uci, fen),
     refresh: () => {
       closeContextMenu();

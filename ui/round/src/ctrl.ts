@@ -82,7 +82,7 @@ export default class RoundController implements MoveRootCtrl {
     if (
       this.analysisLoading ||
       this.data.player.spectator ||
-      (!this.analysisActive && (this.data.clock || !game.playable(this.data)))
+      (!this.analysisActive && !game.playable(this.data))
     )
       return;
     this.analysisLoading = true;
@@ -508,8 +508,9 @@ export default class RoundController implements MoveRootCtrl {
       this.data.game.captures = step.captures;
     }
     d.steps.push(step);
+    const follows = this.gameAnalysis?.follows(o.ply, o.uci, o.fen);
+    const reply = activeColor && follows && this.gameAnalysis?.localReply(o.ply);
     if (this.analysisActive) {
-      const follows = this.gameAnalysis!.follows(o.ply, o.uci, o.fen);
       if (activeColor && !follows) {
         this.analysisActive = false;
         void this.gameAnalysis!.close().then(saved => {
@@ -568,6 +569,10 @@ export default class RoundController implements MoveRootCtrl {
       setTimeout(() => {
         if (!this.canSubmitMove() || this.ply !== premovePly || this.stepAt(this.ply).fen !== premoveFen)
           return;
+        if (reply && this.gameAnalysis?.localReply(premovePly) === reply && !this.toSubmit) {
+          this.actualSendMove({ u: reply }, { premove: true });
+          return;
+        }
         if (this.nvui) this.nvui.playPremove();
         else if (!this.board.playPremove()) {
           this.showYourMoveNotification();

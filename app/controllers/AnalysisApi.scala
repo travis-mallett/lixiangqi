@@ -8,12 +8,11 @@ import lila.app.*
 import lila.xiangqi.{ Xiangqi, XiangqiRules, XiangqiNotation }
 import lila.xiangqi.XiangqiJson.given
 
-final class AnalysisApi(env: Env) extends LilaController(env):
+final class AnalysisApi(env: Env) extends LilaController(env) with lila.web.TheftPrevention:
 
   def kingdomNotebookGet(gameId: GameId) = AuthOrScoped(_.Web.Mobile) { _ ?=> me ?=>
     Found(env.threeKingdoms.repo.byId(gameId)): game =>
       if !game.userIds.contains(me.userId) then notFound
-      else if !game.position.finished && game.clock.config.realTime then fuccess(Forbidden)
       else
         for
           saved <- env.analyse.gameNotebook.get(gameId, me.userId)
@@ -53,7 +52,6 @@ final class AnalysisApi(env: Env) extends LilaController(env):
     ctx ?=> me ?=>
       Found(env.threeKingdoms.repo.byId(gameId)): game =>
         if !game.userIds.contains(me.userId) then notFound
-        else if game.clock.config.realTime then fuccess(Forbidden)
         else
           saveNotebook(
             gameId,
@@ -83,21 +81,34 @@ final class AnalysisApi(env: Env) extends LilaController(env):
             case false => Conflict(jsonError("Notes changed in another session. Reload before saving."))
       case _ => fuccess(BadRequest(jsonError("Invalid game notebook")))
 
+  private def notebookAnalysis(pov: Pov)(using ctx: Context) =
+    env.round.jsonView.userAnalysisJson(
+      pov,
+      ctx.pref,
+      Some(chess.format.Fen.Full(pov.game.xiangqi.initialFen)),
+      if pov.color.white then Xiangqi.Side.Red else Xiangqi.Side.Black,
+      owner = true,
+      notationStyle = ctx.pref.xiangqiNotationStyle(ctx.lang)
+    ) ++ Json.obj("tree" -> lila.tree.XiangqiTreeJson(pov.game, none, lila.tree.ExportOptions()))
+
+  def guestNotebook(gameId: GameId) = Open:
+    Found(env.round.proxyRepo.game(gameId).orElse(env.game.gameRepo.game(gameId))): game =>
+      ownedPovForReq(game).filterNot(_.player.hasUser) match
+        case None => notFound
+        case Some(pov) =>
+          Ok(Json.obj(
+            "analysis" -> notebookAnalysis(pov),
+            "canForecast" -> game.forecastable,
+            "onMyTurn" -> (game.turnColor == pov.color)
+          )).noCache.toFuccess
+
   def notebookGet(gameId: GameId) = AuthOrScoped(_.Web.Mobile) { ctx ?=> me ?=>
     Found(env.round.proxyRepo.game(gameId).orElse(env.game.gameRepo.game(gameId))): game =>
       game.players.find(_.isUser(me.userId)) match
         case None => notFound
-        case Some(_) if game.playable && !game.notebookEligible => fuccess(Forbidden)
         case Some(player) =>
           val pov = Pov(game, player)
-          val data = env.round.jsonView.userAnalysisJson(
-            pov,
-            ctx.pref,
-            Some(chess.format.Fen.Full(game.xiangqi.initialFen)),
-            if player.color.white then lila.xiangqi.Xiangqi.Side.Red else lila.xiangqi.Xiangqi.Side.Black,
-            owner = true,
-            notationStyle = ctx.pref.xiangqiNotationStyle(ctx.lang)
-          ) ++ Json.obj("tree" -> lila.tree.XiangqiTreeJson(game, none, lila.tree.ExportOptions()))
+          val data = notebookAnalysis(pov)
           import lila.round.Forecast.given
           for
             saved <- env.analyse.gameNotebook.get(gameId, me.userId)
@@ -117,7 +128,6 @@ final class AnalysisApi(env: Env) extends LilaController(env):
     ctx ?=> me ?=>
       Found(env.round.proxyRepo.game(gameId).orElse(env.game.gameRepo.game(gameId))): game =>
         if !game.players.exists(_.isUser(me.userId)) then notFound
-        else if !game.notebookEligible then fuccess(Forbidden)
         else
           saveNotebook(
             gameId,

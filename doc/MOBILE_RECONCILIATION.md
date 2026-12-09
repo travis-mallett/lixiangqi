@@ -1,5 +1,18 @@
 # Website and mobile reconciliation
 
+## December 8, 2026 — guest notebooks and Jieqi capture alignment
+
+Website working diff 052ea17302103c1a8853dd9e6ed12dfae50239aa. Deploy the web
+server and assets before the adult app. No database migration is needed.
+Adult mobile uses the authenticated notebook at every time control, local secure
+drafts for guest seats and the shared top-right and bottom-left Jieqi capture
+rail. Kids has neither private notebooks nor a Jieqi capture rail. No checkpoint
+advanced. Flutter analysis passed and 923 tests passed with 19 skips. The web
+build and 19 focused tests passed. Guest Jieqi was checked in both orientations
+at 1158, 960 and 390 pixels, including reload and spectator rejection.
+The corrected alignment (SCSS blob b6b5d9f5bb048208a2ea70cc62fdda45f41e0b2c)
+passed the same browser checks and 13 mobile board and analysis widget tests.
+
 ## December 8, 2026 — preferences, tournament reminders, openings and player identity
 
 Reviewed website 5300a5a9c3 with working diff 5493f9badf8d9d60d2b7b9efd74a8fa7749e37b3

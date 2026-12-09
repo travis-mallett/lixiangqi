@@ -12,6 +12,7 @@ export interface NotebookData {
   premoves?: PremovePlan<GameNotebook['forecasts'][number][number]>;
 }
 interface NotebookResponse {
+  guestKey?: string;
   revision: number;
   forecastVersion: number;
   canForecast: boolean;
@@ -21,11 +22,22 @@ interface NotebookResponse {
   data?: NotebookData;
 }
 
+export async function loadNotebook(gameId: string, guest: boolean): Promise<NotebookResponse> {
+  const response = await fetch('/api/game/' + gameId + '/notebook' + (guest ? '/guest' : ''));
+  if (!response.ok) throw new Error(i18n.site.notebookLoadFailed);
+  const snapshot = await response.json();
+  if (!guest) return snapshot;
+  const guestKey = 'guest-notebook:' + gameId + ':' + snapshot.analysis.player.color;
+  const local = JSON.parse(localStorage.getItem(guestKey) ?? 'null');
+  return { ...snapshot, guestKey, revision: local?.revision ?? 0, data: local?.data, forecastVersion: 0 };
+}
+
 /** Serialize writes; a stale tab must never overwrite a newer private record. */
 type Step = { ply: number; uci: string; san: string; fen: string };
 export class GameNotebook extends NotebookPlan<Step> {
   onMyTurn = false;
   private anchor: string[] = [];
+  private guestKey?: string;
   private revision = 0;
   private writes: Promise<boolean> = Promise.resolve(true);
   private lastSaved = '';
@@ -54,25 +66,26 @@ export class GameNotebook extends NotebookPlan<Step> {
   private async reload(): Promise<void> {
     this.ctrl.commentForm.flush();
     if (!(await this.flushPlan())) throw new Error(this.error);
-    const response = await fetch(`/api/game/${this.ctrl.data.game.id}/notebook`);
-    if (!response.ok) throw new Error(i18n.site.notebookLoadFailed);
-    this.restore(await response.json());
+    this.restore(await loadNotebook(this.ctrl.data.game.id, !!this.guestKey));
   }
 
   restore(saved: NotebookResponse): void {
+    this.guestKey = saved.guestKey;
     this.revision = saved.revision;
     this.canForecast = saved.canForecast;
     this.onMyTurn = saved.onMyTurn;
     const recorded = completeNode(saved.analysis.tree);
     const jieqi = saved.analysis.game.variant?.key === 'jieqi';
     const key = (n: { uci?: string; fen: string }) => (jieqi ? n.uci + ':' + n.fen : n.uci!);
+    const armed =
+      this.guestKey && this.forecasts.length ? { anchor: this.anchor, lines: this.forecasts } : undefined;
     this.anchor = treeOps
       .mainlineNodeList(recorded)
       .filter(n => n.uci)
       .map(key);
     this.restorePlan(
       saved.forecastVersion,
-      saved.forecast?.steps ?? [],
+      saved.forecast?.steps ?? remainingPlan<Step>(armed, this.anchor, key),
       remainingPlan<Step>(saved.data?.premoves, this.anchor, key),
     );
     this.ctrl.data = saved.analysis;
@@ -101,6 +114,23 @@ export class GameNotebook extends NotebookPlan<Step> {
       if (this.notesConflict) return false;
       if (this.lastSaved === encoded) return true;
       try {
+        if (this.guestKey) {
+          const key = this.guestKey;
+          const write = () => {
+            const current = JSON.parse(localStorage.getItem(key) ?? 'null');
+            if ((current?.revision ?? 0) !== this.revision) {
+              this.notesConflict = true;
+              return false;
+            }
+            const revision = this.revision + 1;
+            localStorage.setItem(key, JSON.stringify({ revision, data }));
+            this.revision = revision;
+            this.lastSaved = encoded;
+            this.saveError = '';
+            return true;
+          };
+          return navigator.locks ? await navigator.locks.request(key, write) : write();
+        }
         const response = await fetch(`/api/game/${this.ctrl.data.game.id}/notebook`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
@@ -193,7 +223,14 @@ export class GameNotebook extends NotebookPlan<Step> {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  localReply(ply: number): string | undefined {
+    if (!this.guestKey || this.conflicted || this.planChanging) return;
+    return this.forecasts[0]?.find(step => step.ply === ply + 1)?.uci;
+  }
+
   protected forecastRequest(steps: Step[][], forecastVersion: number): Promise<Response> {
+    // Activation is scoped to this live tab. Reloads restore only unarmed drafts.
+    if (this.guestKey) return Promise.resolve(Response.json({ forecastVersion: forecastVersion + 1 }));
     return fetch(`/${this.ctrl.data.game.id}${this.ctrl.data.player.id}/forecasts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

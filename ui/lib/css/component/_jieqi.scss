@@ -5,7 +5,13 @@
   display: flex;
   width: 100%;
   flex-wrap: wrap;
+  direction: ltr;
+  justify-content: flex-start;
   align-items: center;
+
+  &--top {
+    justify-content: flex-end;
+  }
 
   &[hidden] {
     display: none;

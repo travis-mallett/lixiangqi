@@ -115,14 +115,11 @@ final class Env(
   val relay: lila.relay.Env = wire[lila.relay.Env]
   val streamer: lila.streamer.Env = wire[lila.streamer.Env]
   val bot: lila.bot.Env = wire[lila.bot.Env]
-  lila.common.Bus.sub[lila.lobby.CountPlaying]: request =>
-    val boards = request.playerBoards ++ bot.gameStateStream.clocklessPlayers.values
-    game.gameRepo
-      .countInPlay(boards)
-      .zip(threeKingdoms.repo.countInPlay(threeKingdoms.streams.playerBoards.values))
+  lila.common.Bus.sub[lila.lobby.CountPlaying]: _ =>
+    tv.tv.currentGameCount
       .withTimeout(12.seconds, "lobby.countPlaying")
       .logFailure(lila.log("lobby"))
-      .foreach((native, kingdoms) => lobby.socket.playingRoundCount(native + kingdoms))
+      .foreach(count => lobby.socket.playingRoundCount(count + tv.threeKingdoms.live.size))
   val storm: lila.storm.Env = wire[lila.storm.Env]
   val racer: lila.racer.Env = wire[lila.racer.Env]
   val tutor: lila.tutor.Env = wire[lila.tutor.Env]
