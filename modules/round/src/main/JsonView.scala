@@ -98,8 +98,6 @@ final class JsonView(
               "coords" -> pref.coords,
               "resizeHandle" -> pref.resizeHandle,
               "replay" -> pref.replay,
-              "autoQueen" -> (if pov.game.variant == chess.variant.Antichess then Pref.AutoQueen.NEVER
-                              else pref.autoQueen),
               "clockTenths" -> pref.clockTenths,
               "moveEvent" -> pref.moveEvent,
               "notationStyle" -> notationStyle.key

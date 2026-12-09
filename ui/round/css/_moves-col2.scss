@@ -25,19 +25,14 @@
   }
 
   #{$index-tag} {
-    /* Edge 18: flex: 0 0 calc(100% / 6); causes wrap */
-    flex: 0 0 16.666%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    @include move-row-number;
+
+    flex: 0 0 $move-index-width;
     background: $c-bg-zebra;
-    color: $c-font-dim;
-    font-size: $move-index-font-size;
   }
 
   #{$move-tag} {
-    /* Edge 18: flex: 0 0 calc(100% * 5 / 12); causes wrap */
-    flex: 0 0 41.666%;
+    flex: 0 0 calc((100% - #{$move-index-width}) / 2);
     padding: $move-cell-padding-block $move-cell-padding-inline;
     cursor: pointer;
 

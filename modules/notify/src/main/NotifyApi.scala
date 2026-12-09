@@ -39,15 +39,17 @@ final class NotifyApi(
       colls.pref
         .byId[NotificationPref](me.id)
         .dmap(_ | default)
-        .map(NotificationPref.form.form.fill)
+        .map: pref =>
+          val mask = fromStorage(PrefEvent.tournamentSoon, pref.tournamentSoon)
+          NotificationPref.form.form.fill(pref.copy(tournamentSoon = mask))
 
     def set[U: UserIdOf](me: U, pref: NotificationPref) =
-      colls.pref.update.one($id(me.id), pref, upsert = true).void
+      colls.pref.update.one($id(me.id), forStorage(pref), upsert = true).void
 
     def allows(userId: UserId, event: PrefEvent): Fu[Allows] =
       colls.pref
         .primitiveOne[Allows]($id(userId), event.key)
-        .dmap(_ | default.allows(event))
+        .dmap(_.fold(default.allows(event))(fromStorage(event, _)))
 
     def getAllows(userIds: Iterable[UserId], event: PrefEvent): Fu[List[NotifyAllows]] =
       userIds.nonEmpty.so:
@@ -60,7 +62,7 @@ final class NotifyApi(
               doc <- docs
               userId <- doc.getAsOpt[UserId]("_id")
               allows <- doc.getAsOpt[Allows](event.key)
-            yield NotifyAllows(userId, allows)
+            yield NotifyAllows(userId, fromStorage(event, allows))
             val customIds = customAllows.view.map(_.userId).toSet
             val defaultAllows = userIds
               .filterNot(customIds.contains)
@@ -210,6 +212,11 @@ final class NotifyApi(
           )
       )
     )
+
+  def tournamentReminder(tour: lila.core.misc.push.TourSoon, message: String): Funit =
+    val path = if tour.swiss then "swiss" else "tournament"
+    val link = GenericLink(s"/$path/" + tour.tourId, tour.tourName.some, message.some, lila.ui.Icon.Trophy.value)
+    prefs.getAllows(tour.userIds, PrefEvent.tournamentSoon).flatMap(bellMany(_, link))
 
   private def bellMany(recips: Iterable[NotifyAllows], content: NotificationContent): Funit =
     val expiresIn = content match

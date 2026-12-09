@@ -1,6 +1,9 @@
 package lila.openingTrainer
 
 private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
+  private val guidedRedMoves = 3
+  private def guidedComplete(w: Workbook) = w.guided && w.path.size >= 2 * guidedRedMoves - 1
+
   private def invalid(): Nothing = throw IllegalArgumentException("This action is unavailable here")
   private def own(w: Workbook) = Position.side(Position.at(w.path)) == w.book.side
 
@@ -24,7 +27,7 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
         fuccess(if canSave && (joined || crossesGoal) then
           after.copy(screen = if joined then "rejoin" else "coverageReached")
         else after)
-      else if after.path.size >= 9 then fuccess(after.copy(screen = "save"))
+      else if guidedComplete(after) then fuccess(after.copy(screen = "save"))
       else
         lookup(Position.at(after.path)).flatMap: replies =>
           replies.moves.headOption match
@@ -169,6 +172,8 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
     def sync(next: => Workbook) = fuccess(next)
     def in(screens: String*) = screens.contains(w.screen)
     action match
+      // Keep every choice in a resumed draft even when the lesson has since shortened.
+      case "view" if in("build") && guidedComplete(w) => sync(w.copy(screen = "save"))
       case "view" => sync(w)
       case "move" if in("lead") =>
         val s = w.session.get

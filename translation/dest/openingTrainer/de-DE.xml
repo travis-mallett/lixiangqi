@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="title">Eröffnungstrainer</string>
-  <string name="welcome">Wähle fünf Züge für Rot. Du siehst, wie Meister darauf antworten, und spielst deine Variante anschließend aus dem Gedächtnis nach.</string>
+  <string name="welcome">Wähle drei Züge für Rot. Du siehst, wie Meister darauf antworten, und spielst deine Variante anschließend aus dem Gedächtnis nach.</string>
   <string name="source">Datenbank der Meisterpartien</string>
   <string name="start">Meine erste Variante vorbereiten</string>
   <string name="firstMove">Wie möchtest du eröffnen? Wähle unten einen Zug oder führe ihn auf dem Brett aus.</string>
   <string name="buildFirst">Deine erste Eröffnung</string>
-  <string name="opponentPlayed">Schwarz spielte %1$s. Wähle den %2$s. von 5 Zügen für Rot.</string>
+  <string name="opponentPlayed">Schwarz spielte %1$s. Wähle den %2$s. von 3 Zügen für Rot.</string>
   <string name="chooseOwn">Welchen Zug möchtest du für diese Stellung vorbereiten?</string>
   <string name="chooseOpponent">Wähle einen gegnerischen Zug, auf den du dich vorbereiten möchtest.</string>
   <string name="savedMove">In deinem Repertoire</string>

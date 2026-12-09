@@ -189,7 +189,6 @@ export interface ApiEnd {
 
 export interface Pref {
   animationDuration: number;
-  autoQueen: Prefs.AutoQueen;
   blindfold: boolean;
   clockBar: boolean;
   clockSound: boolean;

@@ -8,7 +8,6 @@ import lila.xiangqi.Xiangqi
 case class Pref(
     @Key("_id") id: UserId,
     appearance: Appearance,
-    autoQueen: Int,
     autoThreefold: Int,
     takeback: Int,
     moretime: Int,
@@ -139,17 +138,6 @@ object Pref:
       WHITE -> "Red",
       RANDOM -> "Random",
       BLACK -> "Black"
-    )
-
-  object AutoQueen:
-    val NEVER = 1
-    val PREMOVE = 2
-    val ALWAYS = 3
-
-    val choices = Seq(
-      NEVER -> "Never",
-      ALWAYS -> "Always",
-      PREMOVE -> "When premoving"
     )
 
   object SubmitMove:
@@ -429,7 +417,6 @@ object Pref:
   lazy val default = Pref(
     id = UserId(""),
     appearance = Appearance.default,
-    autoQueen = AutoQueen.PREMOVE,
     autoThreefold = AutoThreefold.ALWAYS,
     takeback = Takeback.ALWAYS,
     moretime = Moretime.ALWAYS,

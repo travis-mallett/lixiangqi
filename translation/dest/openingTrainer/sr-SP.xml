@@ -3,12 +3,12 @@
   <string name="practice">Вежбај</string>
   <string name="pause">Заустави</string>
   <string name="title">Вежбање отварања</string>
-  <string name="welcome">Изабери пет потеза за црвеног. Видећеш како мајстори одговарају, а затим ћеш одиграти своју варијанту по сећању.</string>
+  <string name="welcome">Изабери три потеза за црвеног. Видећеш како мајстори одговарају, а затим ћеш одиграти своју варијанту по сећању.</string>
   <string name="source">База мајсторских партија</string>
   <string name="start">Састави моју прву варијанту</string>
   <string name="firstMove">Како желиш да отвориш партију? Изабери потез испод или га одиграј на табли.</string>
   <string name="buildFirst">Твоје прво отварање</string>
-  <string name="opponentPlayed">Црни је одиграо %1$s. Изабери потез црвеног, %2$s од 5.</string>
+  <string name="opponentPlayed">Црни је одиграо %1$s. Изабери потез црвеног, %2$s од 3.</string>
   <string name="chooseOwn">Који потез желиш овде да припремиш?</string>
   <string name="chooseOpponent">Изабери противников одговор за који желиш да се припремиш.</string>
   <string name="savedMove">У твом репертоару</string>

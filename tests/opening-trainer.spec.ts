@@ -79,7 +79,7 @@ test('first line, assisted recall, return, add a gap and practice for Black', as
   await expect(action(page, 'move', 'c4c5')).toContainText('Immortal');
   await expect(action(page, 'move', 'g1e3')).toContainText('Elephant');
   const choices: string[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     const row = action(page, 'move');
     await expect(row).toBeVisible();
     const chosen = (await row.getAttribute('data-value'))!;
@@ -102,7 +102,7 @@ test('first line, assisted recall, return, add a gap and practice for Black', as
   await capture(page, 'web-review-dark');
   for (const choice of [...choices, choices[0]]) await move(page, choice);
   await expect(title).toHaveText('Practice complete');
-  await expect(page.locator('.opening-trainer__fact').filter({ hasText: '4 of 5' })).toBeVisible();
+  await expect(page.locator('.opening-trainer__fact').filter({ hasText: '2 of 3' })).toBeVisible();
   await capture(page, 'web-results-dark');
   await action(page, 'gapsIntro').click();
   await expect(title).toHaveText('Fill in the gaps');
@@ -129,7 +129,7 @@ test('first line, assisted recall, return, add a gap and practice for Black', as
   await action(page, 'finish').click();
   await action(page, 'save').click();
   await action(page, 'book', 'red').click();
-  await expect(action(page, 'build')).toContainText('Saved moves: 6');
+  await expect(action(page, 'build')).toContainText('Saved moves: 4');
   await action(page, 'home').click();
   await expect(action(page, 'review', 'daily').locator('[data-tone=due]')).toBeVisible();
   await capture(page, 'web-home-due-dark');

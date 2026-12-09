@@ -338,7 +338,7 @@ final private class PushApi(
           Data(
             title = tour.tourName,
             body = web.pushTournamentSoon.txt(),
-            key = Key.challengeAccept,
+            key = Key.tourSoon,
             urgency = Urgency.Normal,
             mobileCompatible = None,
             payload = payload(userId)(

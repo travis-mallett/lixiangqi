@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="title">Entrenador de aperturas</string>
-  <string name="welcome">Elige cinco jugadas para las rojas. Verás cómo responden los maestros y luego repetirás tu variante de memoria.</string>
+  <string name="welcome">Elige tres jugadas para las rojas. Verás cómo responden los maestros y luego repetirás tu variante de memoria.</string>
   <string name="source">Base de datos de partidas de maestros</string>
   <string name="start">Preparar mi primera variante</string>
   <string name="firstMove">¿Cómo quieres empezar? Elige una jugada abajo o hazla en el tablero.</string>
   <string name="buildFirst">Tu primera apertura</string>
-  <string name="opponentPlayed">Las negras jugaron %1$s. Elige la jugada %2$s de 5 para las rojas.</string>
+  <string name="opponentPlayed">Las negras jugaron %1$s. Elige la jugada %2$s de 3 para las rojas.</string>
   <string name="chooseOwn">¿Qué jugada quieres preparar en esta posición?</string>
   <string name="chooseOpponent">Elige una respuesta del rival para preparar cómo contestarla.</string>
   <string name="savedMove">En tu repertorio</string>

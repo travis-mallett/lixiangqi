@@ -83,7 +83,9 @@ jobs:
       - name: Tests
         run: ./ui/test
       - name: Test distributed BanqiFish and KingdomFish workers
-        run: node --test external/banqifish/*.test.mjs
+        # Node 24.15 can abort in UnregisterWasmAllocation during concurrent
+        # worker teardown. Keep this stress suite on baseline Wasm compilation.
+        run: node --liftoff-only --test external/banqifish/*.test.mjs
       - name: Compare Three Kingdoms legal moves and adjudication through complete games
         run: node scripts/kingdomfish/audit.mjs
       - name: Rebuild and test BanqiFish from source

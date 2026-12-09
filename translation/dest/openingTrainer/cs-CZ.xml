@@ -3,12 +3,12 @@
   <string name="practice">Procvičujte</string>
   <string name="pause">Pozastavit</string>
   <string name="title">Trénink zahájení</string>
-  <string name="welcome">Vyberte pět tahů za červené. Uvidíte odpovědi mistrů a pak svou variantu zahrajete z paměti.</string>
+  <string name="welcome">Vyberte tři tahy za červené. Uvidíte odpovědi mistrů a pak svou variantu zahrajete z paměti.</string>
   <string name="source">Databáze mistrovských partií</string>
   <string name="start">Sestavit první variantu</string>
   <string name="firstMove">Jak chcete zahájit partii? Vyberte tah níže nebo jej zahrajte na desce.</string>
   <string name="buildFirst">Vaše první zahájení</string>
-  <string name="opponentPlayed">Černí zahráli %1$s. Vyberte %2$s. tah červených z 5.</string>
+  <string name="opponentPlayed">Černí zahráli %1$s. Vyberte %2$s. tah červených z 3.</string>
   <string name="chooseOwn">Který tah si v této pozici chcete připravit?</string>
   <string name="chooseOpponent">Zvolte soupeřovu odpověď, na kterou se chcete připravit.</string>
   <string name="savedMove">Ve vašem repertoáru</string>

@@ -5657,7 +5657,7 @@ interface I18n {
     once: string;
     /** About 1 in %s games */
     oneIn: I18nFormat;
-    /** Black played %1$s. Choose Red’s move %2$s of 5. */
+    /** Black played %1$s. Choose Red’s move %2$s of 3. */
     opponentPlayed: I18nFormat;
     /** Black brings the cannon from the opposite flank to the center. */
     oppositeCannonIdea: string;
@@ -5823,7 +5823,7 @@ interface I18n {
     tryAgain: string;
     /** Frequently missed moves */
     weak: string;
-    /** Choose five moves for Red. You’ll see how masters reply, then play your line again from memory. */
+    /** Choose three moves for Red. You’ll see how masters reply, then play your line again from memory. */
     welcome: string;
     /** Play through the line every time */
     whole: string;

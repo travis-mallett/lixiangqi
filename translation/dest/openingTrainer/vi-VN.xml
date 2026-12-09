@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="title">Luyện khai cuộc</string>
-  <string name="welcome">Chọn năm nước đi cho bên Đỏ. Bạn sẽ xem các kỳ thủ bậc thầy đáp lại ra sao, rồi đi lại biến đó theo trí nhớ.</string>
+  <string name="welcome">Chọn ba nước đi cho bên Đỏ. Bạn sẽ xem các kỳ thủ bậc thầy đáp lại ra sao, rồi đi lại biến đó theo trí nhớ.</string>
   <string name="source">Cơ sở dữ liệu ván đấu kỳ thủ bậc thầy</string>
   <string name="start">Soạn biến đầu tiên</string>
   <string name="firstMove">Bạn muốn khai cuộc thế nào? Hãy chọn một nước ở dưới hoặc đi trực tiếp trên bàn cờ.</string>
   <string name="buildFirst">Khai cuộc đầu tiên của bạn</string>
-  <string name="opponentPlayed">Đen đi %1$s. Hãy chọn nước thứ %2$s trong 5 nước của Đỏ.</string>
+  <string name="opponentPlayed">Đen đi %1$s. Hãy chọn nước thứ %2$s trong 3 nước của Đỏ.</string>
   <string name="chooseOwn">Bạn muốn chuẩn bị nước nào ở thế cờ này?</string>
   <string name="chooseOpponent">Chọn một nước của đối thủ để chuẩn bị cách đối phó.</string>
   <string name="savedMove">Có trong bộ khai cuộc</string>

@@ -40,6 +40,18 @@ case class NotificationPref(
 object NotificationPref:
   export lila.core.notify.NotificationPref.*
 
+  // Legacy tournament masks only recorded push. Distinguish a deliberate bell opt-out.
+  private val tournamentBellOff = 8
+
+  def forStorage(pref: NotificationPref): NotificationPref =
+    if pref.tournamentSoon.bell then pref
+    else pref.copy(tournamentSoon = core.Allows(pref.tournamentSoon.value | tournamentBellOff))
+
+  def fromStorage(event: PrefEvent, mask: Allows): Allows =
+    if event != PrefEvent.tournamentSoon then mask
+    else if (mask.value & tournamentBellOff) != 0 then core.Allows(mask.value & ~tournamentBellOff)
+    else core.Allows(mask.value | BELL)
+
   val events = PrefEvent.values.mapBy(_.key) + ("threeKingdomsChallenge" -> PrefEvent.challenge)
 
   val default: NotificationPref = NotificationPref(
@@ -47,7 +59,7 @@ object NotificationPref:
     challenge = core.Allows(BELL | PUSH),
     mention = core.Allows(BELL | PUSH),
     streamStart = core.Allows(BELL | PUSH),
-    tournamentSoon = core.Allows(PUSH),
+    tournamentSoon = core.Allows(BELL | PUSH),
     gameEvent = core.Allows(PUSH),
     invitedStudy = core.Allows(BELL | PUSH),
     broadcastRound = core.Allows(BELL | PUSH),

@@ -3,12 +3,12 @@
   <string name="practice">Εξάσκηση</string>
   <string name="pause">Παύση</string>
   <string name="title">Προπόνηση στα ανοίγματα</string>
-  <string name="welcome">Επιλέξτε πέντε κινήσεις για τα κόκκινα. Θα δείτε πώς απαντούν οι μετρ και μετά θα ξαναπαίξετε τη συνέχειά σας από μνήμης.</string>
+  <string name="welcome">Επιλέξτε τρεις κινήσεις για τα κόκκινα. Θα δείτε πώς απαντούν οι μετρ και μετά θα ξαναπαίξετε τη συνέχειά σας από μνήμης.</string>
   <string name="source">Βάση παρτίδων μετρ</string>
   <string name="start">Δημιουργία της πρώτης μου συνέχειας</string>
   <string name="firstMove">Πώς θα θέλατε να ανοίξετε την παρτίδα; Επιλέξτε μια κίνηση παρακάτω ή παίξτε τη στη σκακιέρα.</string>
   <string name="buildFirst">Το πρώτο σας άνοιγμα</string>
-  <string name="opponentPlayed">Τα μαύρα έπαιξαν %1$s. Επιλέξτε κίνηση για τα κόκκινα (%2$s από 5).</string>
+  <string name="opponentPlayed">Τα μαύρα έπαιξαν %1$s. Επιλέξτε κίνηση για τα κόκκινα (%2$s από 3).</string>
   <string name="chooseOwn">Ποια κίνηση θα θέλατε να προετοιμάσετε εδώ;</string>
   <string name="chooseOpponent">Επιλέξτε την απάντηση του αντιπάλου που θέλετε να προετοιμαστείτε να αντιμετωπίσετε.</string>
   <string name="savedMove">Στο ρεπερτόριό σας</string>

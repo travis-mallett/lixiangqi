@@ -3,12 +3,12 @@
   <string name="practice">Oefenen</string>
   <string name="pause">Pauzeren</string>
   <string name="title">Openingscoach</string>
-  <string name="welcome">Kies vijf zetten voor rood. Je ziet hoe meesters antwoorden en speelt je eigen variant daarna uit het hoofd na.</string>
+  <string name="welcome">Kies drie zetten voor rood. Je ziet hoe meesters antwoorden en speelt je eigen variant daarna uit het hoofd na.</string>
   <string name="source">Partijendatabase van meesters</string>
   <string name="start">Mijn eerste variant opbouwen</string>
   <string name="firstMove">Hoe wil je openen? Kies hieronder een zet of speel die op het bord.</string>
   <string name="buildFirst">Je eerste opening</string>
-  <string name="opponentPlayed">Zwart speelde %1$s. Kies reds zet %2$s van 5.</string>
+  <string name="opponentPlayed">Zwart speelde %1$s. Kies reds zet %2$s van 3.</string>
   <string name="chooseOwn">Welke zet wil je hier voorbereiden?</string>
   <string name="chooseOpponent">Kies een antwoord van de tegenstander om op voor te bereiden.</string>
   <string name="savedMove">In je repertoire</string>

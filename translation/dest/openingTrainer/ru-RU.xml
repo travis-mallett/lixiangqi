@@ -3,12 +3,12 @@
   <string name="practice">Практика</string>
   <string name="pause">Приостановить</string>
   <string name="title">Тренажёр дебютов</string>
-  <string name="welcome">Выберите пять ходов за красных. Вы увидите ответы мастеров, а затем повторите свой вариант по памяти.</string>
+  <string name="welcome">Выберите три хода за красных. Вы увидите ответы мастеров, а затем повторите свой вариант по памяти.</string>
   <string name="source">База партий мастеров</string>
   <string name="start">Подготовить первый вариант</string>
   <string name="firstMove">С чего начнёте? Выберите ход в списке или сделайте его на доске.</string>
   <string name="buildFirst">Ваш первый дебют</string>
-  <string name="opponentPlayed">Чёрные сыграли %1$s. Выберите ход красных %2$s из 5.</string>
+  <string name="opponentPlayed">Чёрные сыграли %1$s. Выберите ход красных %2$s из 3.</string>
   <string name="chooseOwn">Какой ход хотите подготовить здесь?</string>
   <string name="chooseOpponent">Выберите ответ соперника, к которому хотите подготовиться.</string>
   <string name="savedMove">В вашем репертуаре</string>

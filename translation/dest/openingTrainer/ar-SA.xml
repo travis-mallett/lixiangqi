@@ -3,12 +3,12 @@
   <string name="practice">تدريب</string>
   <string name="pause">الإيقاف المؤقت</string>
   <string name="title">مدرّب الافتتاحيات</string>
-  <string name="welcome">اختر خمس نقلات للأحمر. سترى كيف يردّ الأساتذة، ثم تعيد لعب تفرّعك من الذاكرة.</string>
+  <string name="welcome">اختر ثلاث نقلات للأحمر. سترى كيف يردّ الأساتذة، ثم تعيد لعب تفرّعك من الذاكرة.</string>
   <string name="source">قاعدة بيانات مباريات الأساتذة</string>
   <string name="start">أنشئ أول تفرّع لي</string>
   <string name="firstMove">بمَ تودّ أن تفتتح؟ اختر نقلة أدناه أو العبها على الرقعة.</string>
   <string name="buildFirst">افتتاحيتك الأولى</string>
-  <string name="opponentPlayed">لعب الأسود %1$s. اختر للأحمر النقلة رقم %2$s من 5.</string>
+  <string name="opponentPlayed">لعب الأسود %1$s. اختر للأحمر النقلة رقم %2$s من 3.</string>
   <string name="chooseOwn">ما النقلة التي تودّ تحضيرها هنا؟</string>
   <string name="chooseOpponent">اختر ردًّا للخصم لتستعدّ لمواجهته.</string>
   <string name="savedMove">ضمن مجموعة افتتاحياتك</string>

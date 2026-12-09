@@ -2,12 +2,12 @@
 <resources>
   <string name="practice">Øvelser</string>
 <string name="title">Åpningstrener</string>
-  <string name="welcome">Velg fem trekk for rød. Se hvordan mestere svarer, og spill deretter varianten din på nytt fra hukommelsen.</string>
+  <string name="welcome">Velg tre trekk for rød. Se hvordan mestere svarer, og spill deretter varianten din på nytt fra hukommelsen.</string>
   <string name="source">Database med mesterpartier</string>
   <string name="start">Bygg min første variant</string>
   <string name="firstMove">Hvordan vil du åpne? Velg et trekk nedenfor eller spill på brettet.</string>
   <string name="buildFirst">Din første åpning</string>
-  <string name="opponentPlayed">Svart spilte %1$s. Velg røds trekk %2$s av 5.</string>
+  <string name="opponentPlayed">Svart spilte %1$s. Velg røds trekk %2$s av 3.</string>
   <string name="chooseOwn">Hvilket trekk vil du forberede her?</string>
   <string name="chooseOpponent">Velg et motstandersvar du vil forberede deg på.</string>
   <string name="savedMove">I repertoaret ditt</string>

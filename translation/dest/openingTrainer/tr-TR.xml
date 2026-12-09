@@ -3,12 +3,12 @@
   <string name="practice">Egzersizler</string>
   <string name="pause">Duraklat</string>
   <string name="title">Açılış antrenörü</string>
-  <string name="welcome">Kırmızı için beş hamle seçin. Ustaların nasıl yanıt verdiğini gördükten sonra kendi devam yolunuzu ezberden yeniden oynayacaksınız.</string>
+  <string name="welcome">Kırmızı için üç hamle seçin. Ustaların nasıl yanıt verdiğini gördükten sonra kendi devam yolunuzu ezberden yeniden oynayacaksınız.</string>
   <string name="source">Usta oyunları veritabanı</string>
   <string name="start">İlk devam yolumu oluştur</string>
   <string name="firstMove">Oyuna nasıl başlamak istersiniz? Aşağıdan bir hamle seçin veya tahtada oynayın.</string>
   <string name="buildFirst">İlk açılışınız</string>
-  <string name="opponentPlayed">Siyah %1$s oynadı. Kırmızının 5 hamlesinden %2$s. hamleyi seçin.</string>
+  <string name="opponentPlayed">Siyah %1$s oynadı. Kırmızının 3 hamlesinden %2$s. hamleyi seçin.</string>
   <string name="chooseOwn">Burada hangi hamleyi hazırlamak istersiniz?</string>
   <string name="chooseOpponent">Hazırlık yapmak istediğiniz rakip yanıtını seçin.</string>
   <string name="savedMove">Repertuvarınızda</string>

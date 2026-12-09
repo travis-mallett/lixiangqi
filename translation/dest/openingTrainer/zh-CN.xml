@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="title">开局训练</string>
-  <string name="welcome">为红方选择五步棋，看看大师们如何应对，然后凭记忆重走这条变化。</string>
+  <string name="welcome">为红方选择三步棋，看看大师们如何应对，然后凭记忆重走这条变化。</string>
   <string name="source">大师对局库</string>
   <string name="start">建立我的第一条变化</string>
   <string name="firstMove">你想怎样开局？可从下方选择，也可以直接在棋盘上走棋。</string>
   <string name="buildFirst">我的第一个开局</string>
-  <string name="opponentPlayed">黑方走了%1$s。请选红方的第%2$s步，共五步。</string>
+  <string name="opponentPlayed">黑方走了%1$s。请选红方的第%2$s步，共三步。</string>
   <string name="chooseOwn">你想为这个局面准备哪一步？</string>
   <string name="chooseOpponent">选择要准备应对的对方着法。</string>
   <string name="savedMove">已收入开局库</string>

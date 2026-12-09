@@ -85,13 +85,6 @@ trait PrefHelper:
       (Pref.Moretime.CASUAL, trans.preferences.inCasualGamesOnly.txt())
     )
 
-  def translatedAutoQueenChoices(using Translate) =
-    List(
-      (Pref.AutoQueen.NEVER, trans.site.never.txt()),
-      (Pref.AutoQueen.PREMOVE, trans.preferences.whenPremoving.txt()),
-      (Pref.AutoQueen.ALWAYS, trans.site.always.txt())
-    )
-
   def translatedAutoThreefoldChoices(using Translate) =
     List(
       (Pref.AutoThreefold.NEVER, trans.site.never.txt()),

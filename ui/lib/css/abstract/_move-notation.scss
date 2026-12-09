@@ -12,6 +12,16 @@ $move-cell-padding-inline: 0.65rem;
 $move-eval-font-size: 0.68em;
 $move-strip-height: 4rem;
 
+@mixin move-row-number {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  font-size: $move-index-font-size;
+  color: var(--move-tree-muted, #{$c-font-dim});
+  border-inline-end: 1px solid var(--move-tree-border, color-mix(in oklab, #{$c-border} 40%, transparent));
+}
+
 @mixin move-cell-hover($bg-base: $c-bg-box) {
   background: color-mix(in oklab, $c-primary 15%, $bg-base);
 }

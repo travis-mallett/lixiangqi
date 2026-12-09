@@ -4,7 +4,6 @@ import play.api.libs.json.*
 
 def toJson(p: Pref, lichobileCompat: Boolean) = Json.obj(
   "appearance" -> p.appearance,
-  "autoQueen" -> p.autoQueen,
   "autoThreefold" -> p.autoThreefold,
   "takeback" -> p.takeback,
   "moretime" -> p.moretime,

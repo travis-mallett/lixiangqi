@@ -39,8 +39,6 @@ object PrefSingleChange:
       _.copy(voice = v.some),
     changing(_.keyboardMove): v =>
       _.copy(keyboardMove = v | Pref.KeyboardMove.NO),
-    changing(_.autoQueen): v =>
-      _.copy(autoQueen = v),
     changing(_.boardAnimations): v =>
       _.copy(boardAnimations = v),
     changing(_.premove): v =>

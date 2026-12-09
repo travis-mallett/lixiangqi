@@ -38,7 +38,7 @@ final class UserList(helpers: Helpers, bits: UserBits):
               ol(cls := "user-top")(
                 online.map: u =>
                   li(
-                    userLink(u),
+                    playerLink(u.light, u.profileOrDefault.flag),
                     u.perfs.xiangqiRankCode.map(code => span(cls := "rank")(code.value))
                   )
               ),
@@ -87,6 +87,12 @@ final class UserList(helpers: Helpers, bits: UserBits):
           )
         )
 
+  private def playerLink(user: lila.core.LightUser, flag: Option[FlagCode])(using Context) =
+    lightUserLink(user)(
+      flag.map: code =>
+        img(cls := "flag", src := assetUrl(s"flags/${code.value}.webp"), alt := "", aria.hidden := true)
+    )
+
   private def leaderboard(
       track: RankTrackId,
       entries: List[LightRank],
@@ -97,12 +103,7 @@ final class UserList(helpers: Helpers, bits: UserBits):
     val extra = ranked.filterNot((_, entry) => entries.exists(_.user.id == entry.user.id))
     def row(entry: LightRank, place: Int) =
       li(st.value := place, cls := ranked.exists(_._2.user.id == entry.user.id).option("is-me"))(
-        lightUserLink(entry.user)(
-          flags
-            .get(entry.user.id)
-            .map: code =>
-              img(cls := "flag", src := assetUrl(s"flags/${code.value}.webp"), alt := "", aria.hidden := true)
-        ),
+        playerLink(entry.user, flags.get(entry.user.id)),
         span(cls := "rank")(entry.rank.value),
         span(cls := "rating")(entry.score.value)
       )

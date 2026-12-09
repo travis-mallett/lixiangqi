@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="title">Treinador de aberturas</string>
-  <string name="welcome">Escolha cinco lances para as vermelhas. Você vai ver como os mestres respondem e depois repetir sua variante de memória.</string>
+  <string name="welcome">Escolha três lances para as vermelhas. Você vai ver como os mestres respondem e depois repetir sua variante de memória.</string>
   <string name="source">Banco de dados de partidas de mestres</string>
   <string name="start">Montar minha primeira variante</string>
   <string name="firstMove">Como você quer começar? Escolha um lance abaixo ou jogue no tabuleiro.</string>
   <string name="buildFirst">Sua primeira abertura</string>
-  <string name="opponentPlayed">As pretas jogaram %1$s. Escolha o lance %2$s de 5 para as vermelhas.</string>
+  <string name="opponentPlayed">As pretas jogaram %1$s. Escolha o lance %2$s de 3 para as vermelhas.</string>
   <string name="chooseOwn">Que lance você quer preparar nesta posição?</string>
   <string name="chooseOpponent">Escolha um lance do adversário para preparar uma resposta.</string>
   <string name="savedMove">No seu repertório</string>

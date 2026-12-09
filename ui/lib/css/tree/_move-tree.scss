@@ -292,14 +292,10 @@ html.light {
     }
 
     > .move-row-number {
-      display: flex;
+      @include move-row-number;
+
       grid-column: 1;
-      align-items: center;
-      justify-content: center;
       background: transparent;
-      border-inline-end: 1px solid var(--move-tree-border);
-      color: var(--move-tree-muted);
-      font-size: $move-index-font-size;
     }
 
     > .move-row-ellipsis {

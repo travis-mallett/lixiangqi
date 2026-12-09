@@ -31,7 +31,6 @@ object PrefForm:
     val zen = "zen" -> checkedNumber(Pref.Zen.choices)
     val voice = "voice" -> booleanNumber
     val keyboardMove = "keyboardMove" -> booleanNumber
-    val autoQueen = "autoQueen" -> checkedNumber(Pref.AutoQueen.choices)
     val boardAnimations = "boardAnimations" -> number.verifying(Pref.BoardAnimation.valid)
     val premove = "premove" -> booleanNumber
     val takeback = "takeback" -> checkedNumber(Pref.Takeback.choices)
@@ -86,7 +85,6 @@ object PrefForm:
         "moveEvent" -> optional(numberIn(Set(0, 1, 2))),
         fields.premove,
         fields.takeback,
-        fields.autoQueen,
         fields.autoThreefold,
         fields.submitMove.map2: mapping =>
           if lichobile then
@@ -132,7 +130,6 @@ object PrefForm:
       moveEvent: Option[Int],
       premove: Int,
       takeback: Int,
-      autoQueen: Int,
       autoThreefold: Int,
       submitMove: Option[Int],
       confirmResign: Int,
@@ -164,7 +161,6 @@ object PrefForm:
 
     def apply(pref: Pref) =
       pref.copy(
-        autoQueen = behavior.autoQueen,
         autoThreefold = behavior.autoThreefold,
         takeback = behavior.takeback,
         moretime = clock.moretime,
@@ -217,7 +213,6 @@ object PrefForm:
           moveEvent = pref.moveEvent.some,
           premove = if pref.premove then 1 else 0,
           takeback = pref.takeback,
-          autoQueen = pref.autoQueen,
           autoThreefold = pref.autoThreefold,
           submitMove = pref.submitMove.some,
           confirmResign = pref.confirmResign,

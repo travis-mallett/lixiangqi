@@ -143,16 +143,6 @@ final class AccountPref(helpers: Helpers, helper: PrefHelper, bits: AccountUi):
               "takebacksWithOpponentApproval"
             ),
             setting(
-              trp.promoteToQueenAutomatically(),
-              frag(
-                radios(form("behavior.autoQueen"), translatedAutoQueenChoices),
-                div(cls := "help text shy", dataIcon := Icon.InfoCircle)(
-                  trp.explainPromoteToQueenAutomatically()
-                )
-              ),
-              "promoteToQueenAutomatically"
-            ),
-            setting(
               trp.claimDrawOnThreefoldRepetitionAutomatically(),
               radios(form("behavior.autoThreefold"), translatedAutoThreefoldChoices),
               "claimDrawOnThreefoldRepetitionAutomatically"
@@ -303,7 +293,6 @@ final class AccountPref(helpers: Helpers, helper: PrefHelper, bits: AccountUi):
 
     private val hiddenFields = Set(
       "privateMessage.bell",
-      "tournamentSoon.bell",
       "gameEvent.bell",
       "challenge.bell"
     )

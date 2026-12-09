@@ -18,7 +18,6 @@ class MobilePreferencesTest extends munit.FunSuite:
       "moveEvent",
       "premove",
       "takeback",
-      "autoQueen",
       "autoThreefold",
       "submitMove",
       "confirmResign",

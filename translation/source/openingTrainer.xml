@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
   <string name="title">Opening Trainer</string>
-  <string name="welcome">Choose five moves for Red. You’ll see how masters reply, then play your line again from memory.</string>
+  <string name="welcome">Choose three moves for Red. You’ll see how masters reply, then play your line again from memory.</string>
   <string name="source">Master Games Database</string>
   <string name="start">Build my first line</string>
   <string name="firstMove">How would you like to open? Choose a move below or play it on the board.</string>
   <string name="buildFirst">Your first opening</string>
-  <string name="opponentPlayed">Black played %1$s. Choose Red’s move %2$s of 5.</string>
+  <string name="opponentPlayed">Black played %1$s. Choose Red’s move %2$s of 3.</string>
   <string name="chooseOwn">Which move would you like to prepare here?</string>
   <string name="chooseOpponent">Choose an opponent reply to prepare against.</string>
   <string name="savedMove">In your repertoire</string>

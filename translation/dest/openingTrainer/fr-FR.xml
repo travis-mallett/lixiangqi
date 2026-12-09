@@ -2,12 +2,12 @@
 <resources>
   <string name="practice">S\'entraîner</string>
   <string name="title">Entraîneur d’ouvertures</string>
-  <string name="welcome">Choisissez cinq coups pour les Rouges. Voyez comment les maîtres répondent, puis rejouez votre variante de mémoire.</string>
+  <string name="welcome">Choisissez trois coups pour les Rouges. Voyez comment les maîtres répondent, puis rejouez votre variante de mémoire.</string>
   <string name="source">Base de parties de maîtres</string>
   <string name="start">Construire ma première variante</string>
   <string name="firstMove">Comment voulez-vous ouvrir ? Choisissez un coup ci-dessous ou jouez-le sur l’échiquier.</string>
   <string name="buildFirst">Votre première ouverture</string>
-  <string name="opponentPlayed">Les Noirs ont joué %1$s. Choisissez le coup %2$s sur 5 des Rouges.</string>
+  <string name="opponentPlayed">Les Noirs ont joué %1$s. Choisissez le coup %2$s sur 3 des Rouges.</string>
   <string name="chooseOwn">Quel coup voulez-vous préparer dans cette position ?</string>
   <string name="chooseOpponent">Choisissez une réponse adverse contre laquelle vous préparer.</string>
   <string name="savedMove">Dans votre répertoire</string>

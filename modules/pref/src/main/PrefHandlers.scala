@@ -97,7 +97,6 @@ private[lila] object PrefHandlers:
       Pref(
         id = r.get[UserId]("_id"),
         appearance = r.getD("appearance", d.appearance),
-        autoQueen = r.getD("autoQueen", d.autoQueen),
         autoThreefold = r.getD("autoThreefold", d.autoThreefold),
         takeback = r.getD("takeback", d.takeback),
         moretime = r.getD("moretime", d.moretime),
@@ -140,7 +139,6 @@ private[lila] object PrefHandlers:
       $doc(
         "_id" -> o.id,
         "appearance" -> o.appearance,
-        "autoQueen" -> o.autoQueen,
         "autoThreefold" -> o.autoThreefold,
         "takeback" -> o.takeback,
         "moretime" -> o.moretime,

@@ -3,12 +3,12 @@
   <string name="practice">Ćwiczenia</string>
   <string name="pause">Pauza</string>
   <string name="title">Trener debiutów</string>
-  <string name="welcome">Wybierz pięć ruchów czerwonych. Zobaczysz, jak odpowiadają mistrzowie, a potem powtórzysz swój wariant z pamięci.</string>
+  <string name="welcome">Wybierz trzy ruchy czerwonych. Zobaczysz, jak odpowiadają mistrzowie, a potem powtórzysz swój wariant z pamięci.</string>
   <string name="source">Baza partii mistrzowskich</string>
   <string name="start">Ułóż swój pierwszy wariant</string>
   <string name="firstMove">Jak chcesz rozpocząć? Wybierz ruch poniżej lub zagraj go na planszy.</string>
   <string name="buildFirst">Twój pierwszy debiut</string>
-  <string name="opponentPlayed">Czarne zagrały %1$s. Wybierz %2$s. ruch czerwonych z 5.</string>
+  <string name="opponentPlayed">Czarne zagrały %1$s. Wybierz %2$s. ruch czerwonych z 3.</string>
   <string name="chooseOwn">Jaki ruch chcesz tu przygotować?</string>
   <string name="chooseOpponent">Wybierz odpowiedź przeciwnika, na którą chcesz się przygotować.</string>
   <string name="savedMove">W repertuarze</string>

@@ -14,7 +14,7 @@ final class Env(
     getLightUserSync: lila.core.LightUser.GetterSync,
     cacheApi: lila.memo.CacheApi,
     subsRepo: lila.core.relation.SubscriptionRepo
-)(using Executor, org.apache.pekko.stream.Materializer):
+)(using executor: Executor, materializer: org.apache.pekko.stream.Materializer, translator: lila.core.i18n.Translator):
 
   lazy val jsonHandlers = wire[JSONHandlers]
 
@@ -27,6 +27,10 @@ final class Env(
   lazy val api = wire[NotifyApi]
 
   val getAllows = GetNotifyAllows(api.prefs.allows)
+
+  Bus.sub[lila.core.misc.push.TourSoon]: tour =>
+    given lila.core.i18n.Translate = translator.toDefault
+    api.tournamentReminder(tour, lila.core.i18n.I18nKey.web.pushTournamentSoon.txt())
 
   // api actor
   Bus.sub[lila.core.notify.NotifiedBatch]: batch =>

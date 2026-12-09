@@ -1,5 +1,20 @@
 # Website and mobile reconciliation
 
+## December 8, 2026 — preferences, tournament reminders, openings and player identity
+
+Reviewed website 5300a5a9c3 with working diff 5493f9badf8d9d60d2b7b9efd74a8fa7749e37b3
+and reminder test blob 912060bc1ccbfb7972a9eed7bbf3d383dc3741ec.
+Adult mobile removes auto-promotion, exposes the tournament bell beside push and passes
+online and ranked player flair and flags to PlayerName. The shared trainer API owns the
+three-choice introduction. Deploy the web backend and assets before releasing the app.
+Existing push choices survive. No bulk migration is required. Round number styling uses
+web CSS only. Kids has no corresponding promotion setting, community leaderboard,
+tournament reminder controls or repertoire trainer. Neither checkpoint advances.
+
+Flutter analysis passed with 923 tests passing and 19 skipped. Web checks passed for
+19 focused Scala tests, 907 frontend tests, trainer onboarding and saved bell preferences.
+The GitHub worker test configuration has no mobile runtime effect.
+
 ## Private in-game analysis — December 7, 2026
 
 Desktop panel height follows the board with a minimum for short boards. Verified at 1654, 1024 and 390 pixels. Web CSS deployment only. Adult mobile uses native layout and Kids has no notebook.

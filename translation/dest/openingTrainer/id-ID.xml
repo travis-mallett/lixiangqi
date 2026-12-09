@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
   <string name="title">Pelatih Pembukaan</string>
-  <string name="welcome">Pilih lima langkah untuk Merah. Lihat bagaimana para master membalas, lalu mainkan kembali variasi Anda dari ingatan.</string>
+  <string name="welcome">Pilih tiga langkah untuk Merah. Lihat bagaimana para master membalas, lalu mainkan kembali variasi Anda dari ingatan.</string>
   <string name="source">Basis Data Permainan Master</string>
   <string name="start">Susun variasi pertama saya</string>
   <string name="firstMove">Bagaimana Anda ingin membuka permainan? Pilih langkah di bawah atau mainkan di papan.</string>
   <string name="buildFirst">Pembukaan pertama Anda</string>
-  <string name="opponentPlayed">Hitam memainkan %1$s. Pilih langkah Merah ke-%2$s dari 5.</string>
+  <string name="opponentPlayed">Hitam memainkan %1$s. Pilih langkah Merah ke-%2$s dari 3.</string>
   <string name="chooseOwn">Langkah apa yang ingin Anda persiapkan di sini?</string>
   <string name="chooseOpponent">Pilih balasan lawan yang ingin Anda persiapkan.</string>
   <string name="savedMove">Sudah ada di repertoar Anda</string>

@@ -3,12 +3,12 @@
   <string name="practice">تمرین</string>
   <string name="pause">توقف</string>
   <string name="title">تمرین گشایش</string>
-  <string name="welcome">پنج حرکت برای قرمز انتخاب کنید. پاسخ استادان را می‌بینید و بعد همان شاخه را از حفظ بازی می‌کنید.</string>
+  <string name="welcome">سه حرکت برای قرمز انتخاب کنید. پاسخ استادان را می‌بینید و بعد همان شاخه را از حفظ بازی می‌کنید.</string>
   <string name="source">پایگاه دادهٔ بازی‌های استادان</string>
   <string name="start">ساخت اولین شاخهٔ من</string>
   <string name="firstMove">چطور می‌خواهید بازی را شروع کنید؟ از پایین یک حرکت انتخاب کنید یا آن را روی صفحه انجام دهید.</string>
   <string name="buildFirst">اولین گشایش شما</string>
-  <string name="opponentPlayed">سیاه %1$s بازی کرد. حرکت %2$s از ۵ حرکت قرمز را انتخاب کنید.</string>
+  <string name="opponentPlayed">سیاه %1$s بازی کرد. حرکت %2$s از ۳ حرکت قرمز را انتخاب کنید.</string>
   <string name="chooseOwn">اینجا می‌خواهید کدام حرکت را آماده کنید؟</string>
   <string name="chooseOpponent">یکی از پاسخ‌های حریف را انتخاب کنید تا برای رویارویی با آن آماده شوید.</string>
   <string name="savedMove">در مجموعهٔ گشایش‌های شما</string>

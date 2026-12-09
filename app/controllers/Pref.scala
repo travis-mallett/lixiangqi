@@ -148,7 +148,7 @@ final class Pref(env: Env) extends LilaController(env):
   }
 
   def apiNotificationsApply(name: String) = ScopedBody(_.Preference.Write) { ctx ?=> me ?=>
-    val fixed = Set("privateMessage.bell", "challenge.bell", "tournamentSoon.bell", "gameEvent.bell")
+    val fixed = Set("privateMessage.bell", "challenge.bell", "gameEvent.bell")
     env.notifyM.api.prefs
       .form(me)
       .flatMap: current =>

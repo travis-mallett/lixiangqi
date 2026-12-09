@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="title">Ukuqeqeshelwa ukuvula</string>
-  <string name="welcome">Khetha iminyakazo emihlanu yoBomvu. Uzobona ukuthi ongoti baphendula kanjani, bese uphinde udlale indlela yakho ngekhanda.</string>
+  <string name="welcome">Khetha iminyakazo emithathu yoBomvu. Uzobona ukuthi ongoti baphendula kanjani, bese uphinde udlale indlela yakho ngekhanda.</string>
   <string name="source">Isizindalwazi semidlalo yongoti</string>
   <string name="start">Yakha indlela yami yokuqala</string>
   <string name="firstMove">Ungathanda ukuvula kanjani? Khetha umnyakazo ngezansi noma uwudlale ebhodini.</string>
   <string name="buildFirst">Ukuvula kwakho kokuqala</string>
-  <string name="opponentPlayed">Omnyama udlale u-%1$s. Khetha umnyakazo woBomvu %2$s kwemi-5.</string>
+  <string name="opponentPlayed">Omnyama udlale u-%1$s. Khetha umnyakazo woBomvu %2$s kwemi-3.</string>
   <string name="chooseOwn">Yimuphi umnyakazo ongathanda ukuwulungiselela lapha?</string>
   <string name="chooseOpponent">Khetha impendulo yembangi ozoyilungiselela.</string>
   <string name="savedMove">Kuseqoqweni lakho lezindlela zokuvula</string>

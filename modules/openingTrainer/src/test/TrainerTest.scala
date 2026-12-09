@@ -16,7 +16,8 @@ class TrainerTest extends munit.FunSuite:
   private val start = 1700000000000L
   private def act(w: Workbook, id: String, value: String = ""): Workbook =
     Await.result(trainer.act(w, id, value, start), 10.seconds)
-  private def first = sequence.indices
+  private val guided = sequence.take(5)
+  private def first = guided.indices
     .filter(_ % 2 == 0)
     .foldLeft(act(Workbook(), "start"))((w, i) => act(w, "move", sequence(i)))
   private def complete = act(act(first, "save"), "recall")
@@ -26,26 +27,33 @@ class TrainerTest extends munit.FunSuite:
     val draft = first
     assertEquals(draft.screen, "save")
     assertEquals(draft.book.cards.size, 0)
-    assertEquals(draft.path.map(_.move), sequence)
+    assertEquals(draft.path.map(_.move), guided)
     val saved = Json.parse(Json.stringify(Json.toJson(complete))).as[Workbook]
-    assertEquals(saved.book.cards.size, 5)
+    assertEquals(saved.book.cards.size, 3)
     val retry = act(act(saved, "move", "c4c5"), "reveal")
     assertEquals(retry.session.get.assist, 2)
-    val round = sequence.indices.filter(_ % 2 == 0).foldLeft(retry)((w, i) => act(w, "move", sequence(i)))
+    val round = guided.indices.filter(_ % 2 == 0).foldLeft(retry)((w, i) => act(w, "move", sequence(i)))
     assertEquals(round.session.get.queue.size, 1)
     val result = act(round, "move", sequence.head)
     assertEquals(result.screen, "results")
-    assertEquals(result.session.get.graded.size, 5)
+    assertEquals(result.session.get.graded.size, 3)
     assertEquals(result.session.get.missed.size, 1)
-    assertEquals(result.session.get.successes, 6)
+    assertEquals(result.session.get.successes, 4)
     assertEquals(result.session.get.mistakes, 1)
-    assertEquals(result.memory.values.map(_.reviews).sum, 5)
+    assertEquals(result.memory.values.map(_.reviews).sum, 3)
     assertEquals(Scheduling.pick(result, result.cards, "due", start).size, 0)
     assertEquals(Scheduling.pick(result, result.cards, "due", start + Scheduling.day).size, 1)
     assert(result.memory.values.forall(_.mastery > 0))
     val repeated = act(result, "repeat")
     assert(!repeated.session.get.tutorial)
     assertEquals(repeated.session.get.selected, result.session.get.selected)
+
+  test("a longer in-progress guided draft can be saved without losing moves"):
+    val draft = Workbook(guided = true, screen = "build", path = trail(sequence.take(8)))
+    val resumed = act(draft, "view")
+    assertEquals(resumed.screen, "save")
+    assertEquals(resumed.path, draft.path)
+    assertEquals(act(resumed, "save").book.cards.size, 4)
 
   test("backtracking and short saves preserve only chosen responses"):
     val draft = act(act(Workbook(), "start"), "move", sequence.head)
@@ -123,15 +131,15 @@ class TrainerTest extends munit.FunSuite:
     val merged = account.merge(guest)
     assertEquals(merged.folders("red"), Vector("Studies"))
     assertEquals(merged.books.find(_.id == "custom").map(_.folder), Some("Studies"))
-    assertEquals(merged.book.cards.size, 6)
-    assertEquals(merged.merge(guest).book.cards.size, 6)
+    assertEquals(merged.book.cards.size, 4)
+    assertEquals(merged.merge(guest).book.cards.size, 4)
 
   test("finished game comparison finds the first unprepared response for the player's side"):
     val game = FinishedOpening("sample", "opponent", "red", Vector("h3e3", "b10c8", "c4c5"))
     val repertoire = complete.book
     assertEquals(game.departure(repertoire).map(_.answer.move), Some("c4c5"))
     assertEquals(game.departure(repertoire).get.path.map(_.move), Vector("h3e3", "b10c8"))
-    assert(game.copy(moves = sequence).departure(repertoire).isEmpty)
+    assert(game.copy(moves = guided).departure(repertoire).isEmpty)
     assert(game.departure(repertoire.copy(side = "black")).isEmpty)
 
   test("whole-line lead-ins and paused feedback never award extra reviews"):

@@ -3,12 +3,12 @@
   <string name="practice">Практика</string>
   <string name="pause">Пауза</string>
   <string name="title">Тренажер дебютів</string>
-  <string name="welcome">Виберіть п’ять ходів за червоних. Ви побачите відповіді майстрів, а потім відтворите свій варіант із пам’яті.</string>
+  <string name="welcome">Виберіть три ходи за червоних. Ви побачите відповіді майстрів, а потім відтворите свій варіант із пам’яті.</string>
   <string name="source">База партій майстрів</string>
   <string name="start">Підготувати перший варіант</string>
   <string name="firstMove">Як почнете? Виберіть хід нижче або зробіть його на дошці.</string>
   <string name="buildFirst">Ваш перший дебют</string>
-  <string name="opponentPlayed">Чорні зіграли %1$s. Виберіть хід червоних %2$s із 5.</string>
+  <string name="opponentPlayed">Чорні зіграли %1$s. Виберіть хід червоних %2$s із 3.</string>
   <string name="chooseOwn">Який хід ви хочете підготувати тут?</string>
   <string name="chooseOpponent">Виберіть хід суперника, на який готуватимете відповідь.</string>
   <string name="savedMove">У вашому репертуарі</string>
