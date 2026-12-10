@@ -11,6 +11,17 @@ private[openingTrainer] object OpeningIdeas:
     "h3d3" -> "palaceCannon",
     "h3f3" -> "advisorCannon"
   )
+  val blackStarters: Vector[(Vector[String], String)] = Vector(
+    Vector("h3e3", "h10g8", "h1g3", "i10h10", "i1h1", "b10c8") -> "screen",
+    Vector("h3e3", "h8e8") -> "sameCannon",
+    Vector("h3e3", "b8e8") -> "oppositeCannon",
+    Vector("h3e3", "h10g8", "h1g3", "b8d8") -> "palaceHorse",
+    Vector("c4c5", "b8c8") -> "pawnCannon",
+    Vector("c4c5", "g7g6") -> "counterPawn"
+  )
+  def startersFor(side: String): Vector[(String, Vector[String], String)] =
+    if side == "black" then blackStarters.map((moves, key) => (key, moves, key))
+    else starters.map((move, key) => (move, Vector(move), key))
   // ECCO A01–A08 describe these eight first moves explicitly.
   private val examples = starters ++ Vector(
     "f1e2" -> "advisorStart",

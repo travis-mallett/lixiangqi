@@ -5385,6 +5385,8 @@ interface I18n {
     addBook: string;
     /** Add folder */
     addFolder: string;
+    /** + Add */
+    addMoveShort: string;
     /** The cannon moves onto an advisor’s file at a palace corner. */
     advisorCannonIdea: string;
     /** Palace Corner Cannon */
@@ -5395,12 +5397,18 @@ interface I18n {
     advisorStartName: string;
     /** All moves */
     all: string;
+    /** All positions within your 1 in %s goal are covered. */
+    allGapsCovered: I18nFormat;
     /** The move appears in master games. Try the reply you prepared here. */
     alternate: string;
     /** Always pause */
     always: string;
     /** Analyze this position */
     analysis: string;
+    /** Analysis Mode */
+    analysisMode: string;
+    /** Analysis */
+    analysisShort: string;
     /** Anonymous opponent */
     anonymousOpponent: string;
     /** You replayed the prepared move. */
@@ -5409,14 +5417,26 @@ interface I18n {
     auto: string;
     /** Autofill from master games */
     autofill: string;
+    /** Autofill branch */
+    autofillBranch: string;
+    /** Auto-saved */
+    autoSaved: string;
     /** Take back */
     back: string;
     /** Back to repertoire */
     backToBook: string;
+    /** Back to Studio */
+    backToStudio: string;
     /** Black repertoire */
     black: string;
     /** Black Openings */
     blackOpenings: string;
+    /** Black */
+    blackSide: string;
+    /** Black (%s) */
+    blackTab: I18nFormat;
+    /** Black to move */
+    blackToMove: string;
     /** Opening training board */
     board: string;
     /** Try a bonus move */
@@ -5437,8 +5457,12 @@ interface I18n {
     branchHelp: string;
     /** Build repertoire */
     build: string;
+    /** Build & Explore */
+    buildExploreTab: string;
     /** Your first opening */
     buildFirst: string;
+    /** Cancel */
+    cancel: string;
     /** Candidate moves */
     candidates: string;
     /** You’re caught up. You can still practice or add a line. */
@@ -5475,6 +5499,12 @@ interface I18n {
     coverageCaption: string;
     /** Prepare for 1 in %s games */
     coverageGoal: I18nFormat;
+    /** Share of likely opponent replies (down to 1 in %s master games) where you have a prepared answer. */
+    coverageHelp: I18nFormat;
+    /** Coverage */
+    coverageShort: string;
+    /** Covered */
+    coveredBadge: string;
     /** Advance the cannon four ranks across the river. */
     crossRiverIdea: string;
     /** Cross-River Cannon */
@@ -5485,8 +5515,12 @@ interface I18n {
     dailyComplete: string;
     /** Daily practice · %s moves */
     dailyCount: I18nFormat;
+    /** Daily Goal: %1$s / %2$s moves */
+    dailyGoalProgress: I18nFormat;
     /** Review the moves due today, or choose a repertoire to build. */
     dailyIntro: string;
+    /** Daily Practice */
+    dailyPractice: string;
     /** Practiced today: %1$s of %2$s · Streak: %3$s */
     dailyProgress: I18nFormat;
     /** Practice goal */
@@ -5495,12 +5529,26 @@ interface I18n {
     dailyTasks: string;
     /** My openings */
     defaultFolder: string;
+    /** Delete folder */
+    deleteFolder: string;
+    /** Delete folder and openings */
+    deleteFolderAll: string;
+    /** Delete folder (keep openings) */
+    deleteFolderKeep: string;
+    /** Remove move & branch */
+    deleteMoveBranch: string;
+    /** Delete repertoire */
+    deleteRepertoire: string;
+    /** Delete “%s” and its saved lines? Review history for shared moves is kept. */
+    deleteRepertoireConfirm: I18nFormat;
     /** Inspect this position */
     details: string;
     /** The horse comes out toward the center and clears the file next to the chariot. */
     developHorseIdea: string;
     /** Develop the horse */
     developHorseName: string;
+    /** Deviations (%s) */
+    deviationsCount: I18nFormat;
     /** Bring the chariot onto the open file so it can enter play quickly. */
     directChariotIdea: string;
     /** Direct chariot */
@@ -5513,6 +5561,8 @@ interface I18n {
     due: string;
     /** Moves due now: %s */
     dueCount: I18nFormat;
+    /** %s due */
+    dueShort: I18nFormat;
     /** Review ahead */
     early: string;
     /** Move the cannon sideways to the edge file. */
@@ -5529,18 +5579,32 @@ interface I18n {
     edgeSoldierName: string;
     /** Build from here */
     editHere: string;
+    /** Edit in Studio */
+    editInStudio: string;
+    /** Exit practice session to edit this position in the Studio? */
+    editInStudioConfirm: string;
     /** Develop the elephant toward the center to consolidate before attacking. */
     elephantIdea: string;
     /** Elephant Opening */
     elephantName: string;
+    /** Pick a candidate move below, play on the board, or add a Starter Template. Moves for your side save automatically. */
+    emptyStudioHint: string;
     /** Enable this answer */
     enable: string;
+    /** Encountered in ~1 in %s games from start */
+    encounteredRoot: I18nFormat;
+    /** Starting position */
+    encounteredStart: string;
     /** The trainer couldn’t load. Your saved moves are safe. */
     error: string;
     /** Exclude this reply */
     exclude: string;
     /** Excluded from coverage */
     excluded: string;
+    /** Exit practice */
+    exitPractice: string;
+    /** Exit */
+    exitScratchpad: string;
     /** After each answer */
     feedbackMode: string;
     /** Fewer moves */
@@ -5555,18 +5619,28 @@ interface I18n {
     finish: string;
     /** How would you like to open? Choose a move below or play it on the board. */
     firstMove: string;
+    /** Fix Next Gap */
+    fixNextGap: string;
+    /** Flip board */
+    flipBoard: string;
     /** Folder */
     folder: string;
     /** Move %1$s · You played %2$s. Open the position to prepare a reply. */
     gameDeparture: I18nFormat;
     /** You played your prepared replies throughout this opening. */
     gameMatched: string;
+    /** Games (%s) */
+    gamesTab: I18nFormat;
     /** Find the biggest gap */
     gap: string;
+    /** Gap */
+    gapBadge: string;
     /** A gap is a likely opponent move you haven’t prepared for. Open a repertoire to find yours. */
     gapsIntro: string;
     /** Fill in the gaps */
     gapsTitle: string;
+    /** Global practice preferences */
+    globalPracticeSettings: string;
     /** Bring one cannon across to the soldier beside the other cannon. */
     goldenHookIdea: string;
     /** Golden Hook Cannon */
@@ -5589,20 +5663,34 @@ interface I18n {
     horseStartName: string;
     /** Individual moves */
     individual: string;
+    /** In your repertoire (%s) */
+    inYourRepertoireCount: I18nFormat;
+    /** Last */
+    lastMove: string;
     /** Play %s to reach the position you are practicing. */
     lead: I18nFormat;
     /** Prepared openings */
     library: string;
     /** Preview a short master line before adding it to your repertoire. */
     libraryText: string;
+    /** Loading Analysis… */
+    loadingAnalysis: string;
     /** Find a gap in this opening */
     localGap: string;
+    /** Master Database Candidates */
+    masterCandidates: string;
     /** %s%% mastered */
     masteredPercent: I18nFormat;
+    /** Master Games */
+    masterGamesShort: string;
     /** Mastery: %s%% */
     mastery: I18nFormat;
     /** Mastery */
     masteryCaption: string;
+    /** How strongly you remember your saved moves over time, based on spaced-repetition intervals (100% at a 100-day interval). */
+    masteryHelp: string;
+    /** Mastery */
+    masteryShort: string;
     /** Pause after a miss */
     miss: string;
     /** Missed moves: %s */
@@ -5627,24 +5715,36 @@ interface I18n {
     more: string;
     /** Moves: %s */
     moveCount: I18nFormat;
+    /** Move %s */
+    moveNumberLabel: I18nFormat;
+    /** Move to folder */
+    moveToFolder: string;
     /** My recent games */
     myGames: string;
     /** Repertoire name */
     name: string;
     /** New Black repertoire */
     newBlack: string;
+    /** New folder */
+    newFolder: string;
     /** Name your repertoire */
     newName: string;
     /** New Red repertoire */
     newRed: string;
+    /** New */
+    newShort: string;
     /** Next practice in %s days */
     nextDays: I18nFormat;
+    /** Next */
+    nextMove: string;
     /** Master continuations run out in %s branches. */
     noBookEvidence: I18nFormat;
     /** The master database has no continuation here. You can still play a legal move or save your line. */
     noData: string;
     /** There are no recent finished games with this side. */
     noFinishedGames: string;
+    /** No folder (top level) */
+    noFolderRoot: string;
     /** No recorded examples */
     noGames: string;
     /** There are no master games at this position. */
@@ -5659,6 +5759,8 @@ interface I18n {
     oneIn: I18nFormat;
     /** Black played %1$s. Choose Red’s move %2$s of 3. */
     opponentPlayed: I18nFormat;
+    /** Opponent turn · Select a reply to prepare against */
+    opponentTurnHint: string;
     /** Black brings the cannon from the opposite flank to the center. */
     oppositeCannonIdea: string;
     /** Opposite Direction Cannons */
@@ -5697,6 +5799,14 @@ interface I18n {
     playShown: I18nFormat;
     /** Practice */
     practice: string;
+    /** Practice Branch */
+    practiceBranchTab: string;
+    /** Practice Ahead */
+    practiceCaughtUpCta: string;
+    /** Practice Due (%s) */
+    practiceDueCta: I18nFormat;
+    /** Practice folder */
+    practiceFolder: string;
     /** Practice from here */
     practiceHere: string;
     /** Practice sequence */
@@ -5707,6 +5817,8 @@ interface I18n {
     preview: string;
     /** %1$s · %2$s new moves · %3$s already saved. Existing replies stay available. */
     previewText: I18nFormat;
+    /** Previous */
+    previousMove: string;
     /** %1$s of %2$s moves reviewed */
     progress: I18nFormat;
     /** Session progress */
@@ -5719,14 +5831,30 @@ interface I18n {
     red: string;
     /** Red Openings */
     redOpenings: string;
+    /** Red */
+    redSide: string;
+    /** Red (%s) */
+    redTab: I18nFormat;
+    /** Red to move */
+    redToMove: string;
     /** Remove autofilled lines */
     removeFill: string;
     /** Remove generated lines from this repertoire? Your hand-built lines and review history are kept. */
     removeFillHelp: string;
+    /** Rename */
+    renameAction: string;
+    /** Rename folder */
+    renameFolder: string;
     /** Repeat this session */
     repeat: string;
     /** Repertoires */
     repertoires: string;
+    /** Current repertoire */
+    repertoireSettings: string;
+    /** Drag to resize panel (double-click to reset) */
+    resizePanel: string;
+    /** Drag to resize sidebar (double-click to reset) */
+    resizeSidebar: string;
     /** Start over */
     restart: string;
     /** Include this reply */
@@ -5767,6 +5895,8 @@ interface I18n {
     saveText: string;
     /** Save this line? */
     saveTitle: string;
+    /** Scratchpad — repertoire unchanged */
+    scratchpadHint: string;
     /** The two developed horses protect Black’s central soldier. */
     screenIdea: string;
     /** Screen Horse Defense */
@@ -5783,6 +5913,8 @@ interface I18n {
     seventhHorseName: string;
     /** Learn this move. Play %s on the board, then recall it later in this session. */
     showFirst: I18nFormat;
+    /** Show %s more legal moves */
+    showMoreMovesCount: I18nFormat;
     /** Skip */
     skip: string;
     /** Place the cannon immediately behind a soldier. */
@@ -5795,14 +5927,28 @@ interface I18n {
     spaced: string;
     /** Play the computer from here */
     spar: string;
+    /** Spar Bot */
+    sparBotShort: string;
     /** Choose an opening */
     specific: string;
     /** Build my first line */
     start: string;
+    /** Start */
+    startChip: string;
+    /** Starter Templates */
+    starterTemplates: string;
     /** Show master statistics */
     stats: string;
+    /** OFF */
+    statsOff: string;
+    /** ON */
+    statsOn: string;
     /** Day streak: %s */
     streakDays: I18nFormat;
+    /** %sd */
+    streakShort: I18nFormat;
+    /** Study this Position */
+    studyPosition: string;
     /** Sign in to sync my repertoire */
     sync: string;
     /** Preparation goal */
@@ -5813,6 +5959,8 @@ interface I18n {
     title: string;
     /** Due now */
     today: string;
+    /** Toggle sidebar */
+    toggleSidebar: string;
     /** Next practice tomorrow */
     tomorrow: string;
     /** Repertoire tools */
@@ -5821,6 +5969,8 @@ interface I18n {
     transposed: string;
     /** Try your saved move again. */
     tryAgain: string;
+    /** W/D/L Stats */
+    wdlStats: string;
     /** Frequently missed moves */
     weak: string;
     /** Choose three moves for Red. You’ll see how masters reply, then play your line again from memory. */

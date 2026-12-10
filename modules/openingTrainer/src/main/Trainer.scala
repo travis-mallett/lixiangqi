@@ -6,6 +6,7 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
 
   private def invalid(): Nothing = throw IllegalArgumentException("This action is unavailable here")
   private def own(w: Workbook) = Position.side(Position.at(w.path)) == w.book.side
+  private def studioBase(w: Workbook) = w.copy(guided = false, session = None, model = None)
 
   private def append(w: Workbook, move: String): Fu[Workbook] =
     require(w.path.size < 64, "Opening line is too long")
@@ -169,6 +170,23 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
       now: Long,
       recent: Option[() => Fu[Vector[FinishedOpening]]] = None
   ): Fu[Workbook] =
+    transition(w, action, value, now, recent).map: next =>
+      val retained = next.parkedFills.filter((id, _) => next.books.exists(_.id == id))
+      if next.active == w.active then next.copy(parkedFills = retained)
+      else
+        val parked = w.fill
+          .filter(_ => next.books.exists(_.id == w.active))
+          .fold(retained): draft =>
+            retained.updated(w.active, draft.copy(running = false))
+        next.copy(fill = parked.get(next.active), parkedFills = parked - next.active)
+
+  private def transition(
+      w: Workbook,
+      action: String,
+      value: String,
+      now: Long,
+      recent: Option[() => Fu[Vector[FinishedOpening]]]
+  ): Fu[Workbook] =
     def sync(next: => Workbook) = fuccess(next)
     def in(screens: String*) = screens.contains(w.screen)
     action match
@@ -289,31 +307,45 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
           .getOrElse(invalid())
         require(w.path.size < 64)
         sync(w.copy(path = w.path :+ child.answer, more = false))
-      case "note" if in("build", "saved") =>
+      case "note" =>
         require(value.length <= 1500)
         val key = Position.key(Position.at(w.path))
-        sync(w.update(w.book.copy(notes = if value.trim.isEmpty then w.book.notes - key
-        else w.book.notes.updated(key, value.trim))))
-      case "exclude" if in("build") && !own(w) && !w.guided =>
+        sync(
+          w.update(
+            w.book.copy(notes =
+              if value.trim.isEmpty then w.book.notes - key
+              else w.book.notes.updated(key, value.trim)
+            )
+          )
+        )
+      case "exclude" if !own(w) =>
         require(Position.state(Position.at(w.path)).legalMoves.exists(_.value == value))
         val k = Position.key(Position.at(w.path)) + ":" + value
-        sync(w.update(w.book.copy(excluded = if w.book.excluded(k) then w.book.excluded - k
-        else w.book.excluded + k)))
+        sync(
+          w.copy(guided = false)
+            .update(
+              w.book.copy(excluded =
+                if w.book.excluded(k) then w.book.excluded - k
+                else w.book.excluded + k
+              )
+            )
+        )
       case "settings" if !w.guided => sync(w.copy(screen = "settings"))
-      case "practicePath" if in("settings") && Set("individual", "whole", "once")(value) =>
+      case "practicePath" if Set("individual", "whole", "once")(value) =>
         sync(w.copy(practicePath = value))
-      case "feedbackMode" if in("settings") && Set("auto", "always", "miss", "notes")(value) =>
+      case "feedbackMode" if Set("auto", "always", "miss", "notes")(value) =>
         sync(w.copy(feedbackMode = value))
-      case "toggleAnswer" if in("build") && own(w) && !w.guided =>
+      case "toggleAnswer" if own(w) =>
         val k = Position.key(Position.at(w.path)) + ":" + value
         require(w.book.moves.exists(_.id == k))
         sync(
-          w.update(w.book.copy(paused = if w.book.paused(k) then w.book.paused - k else w.book.paused + k))
+          w.copy(guided = false)
+            .update(w.book.copy(paused = if w.book.paused(k) then w.book.paused - k else w.book.paused + k))
         )
-      case "goal" if in("settings") =>
+      case "goal" =>
         val g = value.toIntOption.filter(n => Set(50, 100, 150, 300, 500)(n)).getOrElse(invalid())
         sync(w.update(w.book.copy(goal = g)))
-      case "dailyGoal" if in("settings") =>
+      case "dailyGoal" =>
         sync(w.copy(dailyGoal = value.toIntOption.filter(n => Set(10, 20, 50)(n)).getOrElse(invalid())))
       case "gapsIntro" if in("results") && w.session.exists(_.tutorial) => sync(w.copy(screen = "gapsIntro"))
       case "addFolder" if in("home") && Set("red", "black")(value) =>
@@ -370,17 +402,291 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
       case "copy" if in("preview") => sync(finish(w))
       case "autofill" if in("book", "build", "saved") && !w.guided =>
         sync(w.copy(screen = "fill", fill = Some(Fill(Vector(w.path), Vector.empty, Set.empty, 0))))
-      case "fillStep" if in("fill") =>
+      case "fillStep" if w.fill.isDefined =>
         Autofill.batch(w.book, w.fill.get.copy(running = true), lookup).map(f => w.copy(fill = Some(f)))
-      case "pause" if in("fill") => sync(w.copy(fill = w.fill.map(_.copy(running = false))))
-      case "applyFill" if in("fill") =>
+      case "pause" if w.fill.isDefined => sync(w.copy(fill = w.fill.map(_.copy(running = false))))
+      case "applyFill" if w.fill.isDefined =>
         val drafts = w.fill.get.drafts
+        val nextScreen = if in("fill") then "book" else "build"
         sync(
           w.update(w.book.copy(generated = (w.book.generated ++ drafts).distinct))
-            .copy(screen = "book", fill = None)
+            .copy(screen = nextScreen, fill = None)
         )
-      case "discardFill" if in("fill") => sync(w.copy(screen = "book", fill = None))
+      case "discardFill" if w.fill.isDefined =>
+        val nextScreen = if in("fill") then "book" else "build"
+        sync(w.copy(screen = nextScreen, fill = None))
       case "removeFill" if in("settings") => sync(w.copy(screen = "removeFill"))
       case "removeFill" if in("removeFill") =>
         sync(w.update(w.book.copy(generated = Vector.empty)).copy(screen = "book"))
+
+      // Unified Opening Studio actions
+      case "selectBook" =>
+        require(w.books.exists(_.id == value))
+        sync(studioBase(w).copy(active = value, screen = "build", path = Vector.empty, more = false))
+      case "selectSide" if Set("red", "black")(value) =>
+        if w.book.side == value then sync(studioBase(w).copy(screen = "build", more = false))
+        else
+          w.books.find(_.side == value) match
+            case Some(target) =>
+              sync(
+                studioBase(w).copy(active = target.id, screen = "build", path = Vector.empty, more = false)
+              )
+            case None =>
+              val created = Repertoire(java.util.UUID.randomUUID().toString, value)
+              sync(
+                studioBase(w).copy(
+                  books = w.books :+ created,
+                  active = created.id,
+                  screen = "build",
+                  path = Vector.empty,
+                  more = false
+                )
+              )
+      case "studioPlay" =>
+        val base = studioBase(w).copy(screen = "build")
+        val wasOwn = own(base)
+        append(base, value).map: after =>
+          if wasOwn then after.update(after.book.save(after.path))
+          else after
+      case "studioAddMove" =>
+        val base = studioBase(w).copy(screen = "build")
+        require(own(base), "Can only add repertoire answers on your side's turn")
+        append(base, value).map: after =>
+          base.update(base.book.save(after.path))
+      case "studioDeleteMove" =>
+        val base = studioBase(w).copy(screen = "build")
+        val posKey = Position.key(Position.at(base.path))
+        require(base.book.moves.exists(d => d.position == posKey && d.answer.move == value))
+        sync(base.update(base.book.deleteMove(posKey, value)))
+      case "setPath" =>
+        val moves = value.trim.split("\\s+").filter(_.nonEmpty).toVector
+        require(moves.size <= 64, "Opening line is too long")
+        val reset = studioBase(w).copy(screen = "build", path = Vector.empty, more = false)
+        moves.foldLeft(fuccess(reset))((curr, m) => curr.flatMap(append(_, m)))
+      case "studioMore" =>
+        sync(studioBase(w).copy(screen = "build", more = !w.more))
+      case "studioStats" =>
+        sync(studioBase(w).copy(screen = "build", statistics = !w.statistics))
+      case "studioGap" =>
+        val base = studioBase(w).copy(screen = "build")
+        Coverage
+          .inspect(base.book, if value == "local" then base.path else Vector.empty, lookup)
+          .map: coverage =>
+            coverage.gaps.headOption.fold(base)(g => base.copy(path = g.path, more = false))
+      case "studioCreateFolder" =>
+        val parts = if value.contains("\n") then value.split("\n", 2) else value.split(":", 2)
+        require(parts.length == 2 && Set("red", "black")(parts(0)))
+        val (side, rawName) = (parts(0), parts(1).trim)
+        require(rawName.nonEmpty && rawName.length <= 80)
+        val existing = w.folders.getOrElse(side, Vector.empty)
+        sync(
+          w.copy(
+            guided = false,
+            folders = w.folders.updated(side, (existing :+ rawName).distinct),
+            collapsedFolders = w.collapsedFolders - (side + ":" + rawName)
+          )
+        )
+      case "studioRenameFolder" =>
+        val parts = value.split("\n", 3)
+        require(parts.length == 3 && Set("red", "black")(parts(0)))
+        val (side, oldName, newName) = (parts(0), parts(1), parts(2).trim)
+        val existing = w.folders.getOrElse(side, Vector.empty)
+        require(oldName.nonEmpty && existing.contains(oldName) && newName.nonEmpty && newName.length <= 80)
+        if oldName == newName then sync(w)
+        else
+          val nextFolders = existing.map(f => if f == oldName then newName else f).distinct
+          val nextBooks =
+            w.books.map(b => if b.side == side && b.folder == oldName then b.copy(folder = newName) else b)
+          val oldKey = side + ":" + oldName
+          val newKey = side + ":" + newName
+          val nextCollapsed =
+            if w.collapsedFolders(oldKey) then (w.collapsedFolders - oldKey) + newKey else w.collapsedFolders
+          sync(
+            w.copy(
+              folders = w.folders.updated(side, nextFolders),
+              books = nextBooks,
+              collapsedFolders = nextCollapsed
+            )
+          )
+      case "studioDeleteFolder" =>
+        val parts = value.split("\n", 3)
+        require(parts.length == 3 && Set("red", "black")(parts(0)))
+        val (side, folderName, mode) = (parts(0), parts(1), parts(2))
+        val existing = w.folders.getOrElse(side, Vector.empty)
+        require(folderName.nonEmpty && existing.contains(folderName) && Set("keep", "deleteBooks")(mode))
+        val nextFolders = existing.filterNot(_ == folderName)
+        val nextCollapsed = w.collapsedFolders - (side + ":" + folderName)
+        if mode == "keep" then
+          val nextBooks =
+            w.books.map(b => if b.side == side && b.folder == folderName then b.copy(folder = "") else b)
+          sync(
+            w.copy(
+              folders = w.folders.updated(side, nextFolders),
+              books = nextBooks,
+              collapsedFolders = nextCollapsed
+            )
+          )
+        else
+          val remaining = w.books.filterNot(b => b.side == side && b.folder == folderName)
+          val ensured =
+            if remaining.exists(_.side == side) then remaining
+            else remaining :+ Repertoire(java.util.UUID.randomUUID().toString, side)
+          val activeStillExists = ensured.exists(_.id == w.active)
+          val nextActive =
+            if activeStillExists then w.active else ensured.find(_.side == side).getOrElse(ensured.head).id
+          sync(
+            studioBase(w).copy(
+              folders = w.folders.updated(side, nextFolders),
+              books = ensured,
+              active = nextActive,
+              screen = "build",
+              path = if activeStillExists then w.path else Vector.empty,
+              collapsedFolders = nextCollapsed
+            )
+          )
+      case "studioToggleFolder" =>
+        val parts = value.split(":", 2)
+        require(parts.length == 2 && Set("red", "black")(parts(0)))
+        val collapsed = w.collapsedFolders
+        sync(w.copy(collapsedFolders = if collapsed(value) then collapsed - value else collapsed + value))
+      case "studioCreateBook" =>
+        val parts = value.split("\n", 3)
+        require(parts.length == 3 && Set("red", "black")(parts(0)))
+        val (side, folder, rawName) = (parts(0), parts(1), parts(2).trim)
+        require(rawName.length <= 80)
+        require(folder.isEmpty || w.folders.getOrElse(side, Vector.empty).contains(folder))
+        val b = Repertoire(java.util.UUID.randomUUID().toString, side, rawName, folder = folder)
+        val nextCollapsed =
+          if folder.nonEmpty then w.collapsedFolders - (side + ":" + folder) else w.collapsedFolders
+        sync(
+          studioBase(w).copy(
+            books = w.books :+ b,
+            active = b.id,
+            screen = "build",
+            path = Vector.empty,
+            more = false,
+            collapsedFolders = nextCollapsed
+          )
+        )
+      case "studioRenameBook" =>
+        val parts = value.split("\n", 2)
+        require(parts.length == 2)
+        val (bookId, newName) = (parts(0), parts(1).trim)
+        require(newName.nonEmpty && newName.length <= 80)
+        val target = w.books.find(_.id == bookId).getOrElse(invalid())
+        sync(w.update(target.copy(name = newName)))
+      case "studioMoveBook" =>
+        val parts = value.split("\n", 2)
+        require(parts.length == 2)
+        val (bookId, folder) = (parts(0), parts(1))
+        val target = w.books.find(_.id == bookId).getOrElse(invalid())
+        require(folder.isEmpty || w.folders.getOrElse(target.side, Vector.empty).contains(folder))
+        val nextCollapsed =
+          if folder.nonEmpty then w.collapsedFolders - (target.side + ":" + folder) else w.collapsedFolders
+        sync(w.update(target.copy(folder = folder)).copy(collapsedFolders = nextCollapsed))
+      case "studioDeleteBook" =>
+        val target = w.books.find(_.id == value).getOrElse(invalid())
+        val remaining = w.books.filterNot(_.id == value)
+        val ensured =
+          if remaining.exists(_.side == target.side) then remaining
+          else remaining :+ Repertoire(java.util.UUID.randomUUID().toString, target.side)
+        val nextActive =
+          if w.active == value then ensured.find(_.side == target.side).getOrElse(ensured.head).id
+          else w.active
+        sync(
+          studioBase(w).copy(
+            books = ensured,
+            active = nextActive,
+            screen = "build",
+            path = if w.active == value then Vector.empty else w.path,
+            more = false
+          )
+        )
+      case "studioApplyStarter" =>
+        val base = studioBase(w).copy(screen = "build", path = Vector.empty, more = false)
+        val (_, seedMoves, _) =
+          OpeningIdeas.startersFor(base.book.side).find(_._1 == value).getOrElse(invalid())
+        val seeded = seedMoves.foldLeft(fuccess(base))((curr, m) => curr.flatMap(append(_, m)))
+        val targetPlies = if base.book.side == "red" then 9 else 10
+        seeded
+          .flatMap(curr => extend(curr, (targetPlies - curr.path.size).max(0)))
+          .map: extended =>
+            val trimmed =
+              if extended.path.nonEmpty && Position.side(Position.at(extended.path.init)) != base.book.side
+              then extended.path.init
+              else extended.path
+            val finalTrail = if trimmed.nonEmpty then trimmed else extended.path
+            extended.update(extended.book.save(finalTrail)).copy(path = finalTrail)
+      case "studioAutofill" =>
+        val startPath = if value == "branch" then w.path else Vector.empty
+        val initial = Fill(Vector(startPath), Vector.empty, Set.empty, 0, running = true)
+        val base = studioBase(w).copy(screen = "build", fill = Some(initial))
+        Autofill.batch(base.book, initial, lookup).map(f => base.copy(fill = Some(f)))
+      case "studioRemoveFill" =>
+        sync(w.update(w.book.copy(generated = Vector.empty)))
+      case "studioPractice" =>
+        val parts = value.split("\n", 2)
+        val (scope, mode) = if parts.length == 2 then (parts(0), parts(1)) else ("global", value)
+        require(Set("daily", "due", "early", "all", "line", "weak")(mode))
+        val candidates =
+          if scope == "global" then w.cards
+          else if scope == "book" then w.book.cards
+          else if scope == "branch" then
+            val posKey = Position.key(Position.at(w.path))
+            w.book.cardsFrom(posKey)
+          else if scope.startsWith("move:") then
+            val id = Position.key(Position.at(w.path)) + ":" + scope.stripPrefix("move:")
+            val card = w.book.moves.find(_.id == id).getOrElse(invalid())
+            (w.book.cards.filter(_.id == id) ++ w.book.cardsFrom(Position.key(card.answer.fen)))
+              .distinctBy(_.id)
+          else if scope.startsWith("folder:") then
+            val fParts = scope.stripPrefix("folder:").split(":", 2)
+            require(fParts.length == 2)
+            w.books
+              .filter(b => b.side == fParts(0) && b.folder == fParts(1))
+              .flatMap(_.cards)
+              .distinctBy(_.id)
+          else if w.books.exists(_.id == scope) then w.books.find(_.id == scope).get.cards
+          else invalid()
+        val picked = Scheduling.pick(w, candidates, mode, now)
+        if picked.isEmpty then sync(studioBase(w).copy(screen = "build"))
+        else
+          sync(
+            present(w.copy(guided = false, screen = "review", session = Some(Session(picked, picked))))
+          )
+      case "exitPractice" =>
+        val lastPath = w.session
+          .flatMap(s => Option(s.lastAnswer).filter(_.nonEmpty).orElse(s.queue.headOption))
+          .flatMap(w.byId.get)
+          .map(_.path)
+          .getOrElse(w.path)
+        sync(studioBase(w).copy(screen = "build", path = lastPath, more = false))
+      case "studioEditCard" =>
+        val cardOpt = w.session
+          .flatMap(_.queue.headOption)
+          .orElse(w.session.map(_.lastAnswer).filter(_.nonEmpty))
+          .flatMap(w.byId.get)
+        val cardBookId = cardOpt
+          .flatMap(c => w.books.find(_.cards.exists(_.id == c.id)).map(_.id))
+          .getOrElse(w.active)
+        sync(
+          studioBase(w).copy(
+            active = cardBookId,
+            screen = "build",
+            path = cardOpt.fold(w.path)(_.path),
+            more = false
+          )
+        )
+      case "studioGameGap" if recent.isDefined =>
+        recent.get
+          .apply()
+          .flatMap: games =>
+            val d = games.find(_.id == value).flatMap(_.departure(w.book)).getOrElse(invalid())
+            d.path.foldLeft(sync(studioBase(w).copy(screen = "build", path = Vector.empty, more = false)))(
+              (draft, ply) => draft.flatMap(append(_, ply.move))
+            )
+      case "studioOpenModel" =>
+        sync(w.copy(guided = false, screen = "model", model = None, menuOrigin = "build"))
+      case "studioCloseModel" =>
+        sync(studioBase(w).copy(screen = "build"))
       case _ => invalid()

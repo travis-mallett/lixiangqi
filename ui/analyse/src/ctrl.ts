@@ -147,16 +147,13 @@ export default class AnalyseCtrl implements CevalHandler {
   onMainline = true;
   synthetic: boolean; // false if coming from a real game
   ongoing: boolean; // true if real game is ongoing
-  private readonly cevalEnabledProp = storedBooleanProp('engine.enabled', false);
+  private readonly cevalEnabledProp: Prop<boolean>;
 
   // display flags
   flipped = false;
   showComments = true; // whether to display comments in the move tree
   settings: SettingsCtrl;
-  private readonly showCevalProp: Prop<boolean> = storedBooleanProp(
-    'analyse.show-engine',
-    this.cevalEnabledProp(),
-  );
+  private readonly showCevalProp: Prop<boolean>;
   keyboardHelp: boolean = location.hash === '#keyboard';
   threatMode: Prop<boolean> = prop(false);
 
@@ -198,6 +195,12 @@ export default class AnalyseCtrl implements CevalHandler {
     this.data = opts.data;
     this.element = opts.element;
     this.isEmbed = !!opts.embed;
+    this.cevalEnabledProp = opts.scratchpadLifetime
+      ? prop(false)
+      : storedBooleanProp('engine.enabled', false);
+    this.showCevalProp = opts.scratchpadLifetime
+      ? prop(false)
+      : storedBooleanProp('analyse.show-engine', this.cevalEnabledProp());
     this.serverAnalysisInProgress = Boolean(opts.analysisInProgress);
     this.settings = new SettingsCtrl(() => {
       this.setAutoShapes();
@@ -275,6 +278,10 @@ export default class AnalyseCtrl implements CevalHandler {
     else if (location.hash === '#menu') requestIdleCallbackSafe(this.actionMenu.toggle, 500);
     this.setCevalPracticeOpts();
     this.startCeval();
+    if (opts.scratchpadLifetime) {
+      keyboard.bind(this, opts.scratchpadLifetime);
+      return;
+    }
     if (this.study || this.isEmbed) keyboard.bind(this);
 
     const urlEngine = searchParams.get('engine');

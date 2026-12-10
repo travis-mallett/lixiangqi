@@ -55,6 +55,8 @@ export class CevalCtrl {
   showEnginePrefs: Toggle = toggle(false);
 
   private worker?: CevalEngine;
+  private readonly listeners = new AbortController();
+  private readonly stopListening: () => void;
 
   constructor(public opts: CevalOpts) {
     this.engines = new Engines(this);
@@ -62,21 +64,32 @@ export class CevalCtrl {
     this.init();
 
     // another tab has started ceval, we should stop:
-    storage.make('ceval.fen').listen(() => {
+    this.stopListening = storage.make('ceval.fen').listen(() => {
       this.worker?.destroy();
       this.worker = undefined; // release memory
       this.opts.redraw();
     });
 
-    document.addEventListener('visibilitychange', () => {
-      if (this.engines.external) return;
-      if (this.curEval?.bestmove) return;
-      if (!this.lastStarted) return;
-      if (!this.analysable) return;
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        if (this.engines.external) return;
+        if (this.curEval?.bestmove) return;
+        if (!this.lastStarted) return;
+        if (!this.analysable) return;
 
-      if (document.hidden) this.worker?.stop();
-      else if (this.curEval) this.doStart(this.lastStarted);
-    });
+        if (document.hidden) this.worker?.stop();
+        else if (this.curEval) this.doStart(this.lastStarted);
+      },
+      { signal: this.listeners.signal },
+    );
+  }
+
+  destroy(): void {
+    this.listeners.abort();
+    this.stopListening();
+    this.reset();
+    this.unload();
   }
 
   init(opts?: CevalOpts): void {

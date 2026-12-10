@@ -1,0 +1,158 @@
+@import '../analyse.abstract';
+@import '../analyse.base';
+@import '../../../lib/css/tree/column-tree';
+@import '../replay-controls';
+@import '../../../lib/css/ceval/engine-header';
+@import '../game-notebook';
+
+.ot-analysis-board-host {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ot-shared-analysis__stage {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.65rem;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  .eval-gauge,
+  .xiangqi-eval {
+    flex: 0 0 auto;
+    width: 1.5rem;
+    height: min(100cqh, calc((100cqw - 2.15rem) / 0.9));
+    align-self: center;
+  }
+
+  .ot-shared-analysis__board {
+    position: relative;
+    width: min(100cqw, calc(100cqh * 0.9));
+    align-self: center;
+    aspect-ratio: 9 / 10;
+
+    .cg-wrap {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &.has-gauge .ot-shared-analysis__board {
+    width: min(calc(100cqw - 2.15rem), calc(100cqh * 0.9));
+  }
+
+  &.ot-analysis-active {
+    cg-board,
+    cg-board::before {
+      box-shadow: none;
+    }
+
+    // Filter only the board background layer so the blue glow traces the visible
+    // board silhouette (rounded corners, bevels, transparent margins) without
+    // tinting pieces or UI overlays.
+    cg-board::before {
+      filter: var(--board-adjustments, brightness(1)) drop-shadow(0 0 5px $c-link)
+        drop-shadow(0 0 15px $c-link);
+      animation: ot-analysis-glow 2s ease-in-out infinite;
+      will-change: filter;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      cg-board::before {
+        animation: none;
+        filter: var(--board-adjustments, brightness(1)) drop-shadow(0 0 6px $c-link)
+          drop-shadow(0 0 16px $c-link);
+      }
+    }
+  }
+}
+
+.ot-analysis-panel-host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.ot-shared-analysis__panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ot-bg-rail);
+
+  .analyse__moves {
+    flex: 1 1 0;
+    min-height: 8rem;
+    overflow-y: auto;
+  }
+
+  .explorer-box {
+    flex: 1 1 0;
+    min-height: 10rem;
+    max-height: 45%;
+    overflow-y: auto;
+  }
+
+  .analyse__controls {
+    flex: 0 0 auto;
+    border-top: 1px solid var(--ot-border);
+  }
+}
+
+.ot-shared-analysis__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid rgb(56 147 232 / 0.35);
+  background: rgb(56 147 232 / 0.1);
+  flex: 0 0 auto;
+}
+
+.ot-shared-analysis__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.ot-shared-analysis__dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: $c-link;
+  box-shadow: 0 0 8px $c-link;
+  flex-shrink: 0;
+}
+
+.ot-shared-analysis__title-text {
+  display: grid;
+  gap: 0.05rem;
+  min-width: 0;
+
+  strong {
+    font-size: 0.86rem;
+    color: var(--ot-text);
+  }
+
+  span {
+    font-size: 0.72rem;
+    color: var(--ot-text-dim);
+  }
+}
+
+.ot-shared-analysis__exit {
+  flex-shrink: 0;
+}

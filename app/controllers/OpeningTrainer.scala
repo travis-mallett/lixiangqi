@@ -9,7 +9,11 @@ import lila.openingTrainer.FinishedOpening
 final class OpeningTrainer(env: Env) extends LilaController(env):
   def home = Open(serve)
 
-  private def serve(using Context): Fu[Result] = Ok.page(views.openingTrainer())
+  private def serve(using Context): Fu[Result] =
+    Ok.page(views.openingTrainer(env.fishnet.explorerEndpoint)).map(_.enforceCrossSiteIsolation)
+
+  private val recentOpenings = env.memo.cacheApi[UserId, Vector[FinishedOpening]](32, "openingTrainer.recentGames"):
+    _.maximumSize(256).expireAfterWrite(1.minute).buildAsyncFuture(recentGames)
 
   def action = OpenOrScopedBody(parse.json(maxLength = 8192))(_.Mobile.OpeningTrainer): ctx ?=>
     val json = ctx.body.body
@@ -27,9 +31,10 @@ final class OpeningTrainer(env: Env) extends LilaController(env):
       )(_ == "chinese")
     if !guest.matches("[0-9a-f]{64}") || value.length > 1500 then BadRequest
     else
-      val recent = ctx.userId.map(id => () => recentGames(id))
+      val recent = ctx.userId.map(id => () => recentOpenings.get(id))
+      val studio = (json \ "studio").asOpt[Boolean].contains(true)
       env.openingTrainer
-        .action(ctx.userId, guest, revision, command, value, chinese, recent)(using
+        .action(ctx.userId, guest, revision, command, value, chinese, studio, recent)(using
           lila.i18n.Translator.to(lang)
         )
         .map(result => Ok(result).withHeaders("Cache-Control" -> "no-store"))

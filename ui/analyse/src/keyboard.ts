@@ -73,9 +73,9 @@ export function bindNotebookKeys(ctrl: AnalyseCtrl, settings: () => void) {
   return () => abort.abort();
 }
 
-export const bind = (ctrl: AnalyseCtrl) => {
-  addModifierKeyListeners(ctrl);
-  const kbd = window.site.mousetrap;
+export const bind = (ctrl: AnalyseCtrl, signal?: AbortSignal) => {
+  addModifierKeyListeners(ctrl, signal);
+  const kbd = signal ? window.site.mousetrap.scoped(signal) : window.site.mousetrap;
   kbd
     .bind(['left', 'k'], () => {
       ctrl.navigate.prev();
@@ -221,23 +221,31 @@ export const view = (ctrl: AnalyseCtrl): VNode =>
     },
   });
 
-function addModifierKeyListeners(ctrl: AnalyseCtrl) {
+function addModifierKeyListeners(ctrl: AnalyseCtrl, signal?: AbortSignal) {
   let modifierOnly = false;
 
-  window.addEventListener('mousedown', () => (modifierOnly = false), { capture: true });
+  window.addEventListener('mousedown', () => (modifierOnly = false), { capture: true, signal });
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Shift' || e.key === 'Control') modifierOnly = !modifierOnly;
-    else modifierOnly = false;
-  });
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key === 'Shift' || e.key === 'Control') modifierOnly = !modifierOnly;
+      else modifierOnly = false;
+    },
+    { signal },
+  );
 
-  document.addEventListener('keyup', e => {
-    if (!modifierOnly) return;
-    modifierOnly = false;
-    const isShift = e.key === 'Shift' && !document.activeElement?.classList.contains('mchat__say');
+  document.addEventListener(
+    'keyup',
+    e => {
+      if (!modifierOnly) return;
+      modifierOnly = false;
+      const isShift = e.key === 'Shift' && !document.activeElement?.classList.contains('mchat__say');
 
-    if (isShift && ctrl.fork.select('next')) ctrl.setAutoShapes();
-    else if (e.key === 'Control') ctrl.toggleDiscloseOf();
-    ctrl.redraw();
-  });
+      if (isShift && ctrl.fork.select('next')) ctrl.setAutoShapes();
+      else if (e.key === 'Control') ctrl.toggleDiscloseOf();
+      ctrl.redraw();
+    },
+    { signal },
+  );
 }

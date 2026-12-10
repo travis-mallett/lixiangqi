@@ -1,5 +1,33 @@
 # Website and mobile reconciliation
 
+## December 10, 2026 — studio translations
+
+The studio and analysis scratchpad use the opening trainer catalog in all 22
+supported translations. The source catalog has Git blob `1c52026ea978309697b702489c056166770f16d3`
+and the browser trainer has blob `e76a485e4c0f1751e332b24140550148df42dec5`.
+All 22 catalogs have the same 300 keys and format arguments as English.
+Ship the server translations and rebuilt browser catalogs together.
+Adult mobile already sends its locale to the server and uses its own trainer
+controls. Xiangqi Kids has no opening trainer. Neither application needs a
+binary change, and there is no database migration.
+
+## December 10, 2026 — opening trainer redesign audit
+
+Reviewed the working tree on `bb6afad54b`. The trainer action implementation
+has Git blob `b12fe01c50fb902e4a2d01f6fb3286b7117793f0`. The browser opts
+into studio data. Adult mobile continues to use the standard trainer response
+and shares the server fix that keeps unfinished autofill drafts with their
+repertoire. Existing workbook JSON loads with an empty map of parked drafts.
+Deploy the Play server and browser assets together. No database migration or
+mobile binary release is required.
+
+The adult live regression now follows the existing three-choice introduction.
+Its trainer widget and live repository suites passed all 16 tests, including
+resuming from a second client. The web trainer passed 17 Scala tests and seven
+browser scenarios. Guest adoption, account synchronization and stale revision
+rejection passed against an isolated database. Xiangqi Kids has no repertoire
+trainer or analysis scratchpad. Neither broad checkpoint advanced.
+
 ## December 9, 2026 — live game recovery and delivery receipts
 
 The website changes are based on `e7c678d7717a15a0df8b986937c46cde820ed96c`.

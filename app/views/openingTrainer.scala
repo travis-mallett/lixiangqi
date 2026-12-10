@@ -4,9 +4,12 @@ import play.api.libs.json.Json
 import lila.app.UiEnv.{ *, given }
 
 object openingTrainer:
-  def apply()(using ctx: Context) =
+  def apply(explorerEndpoint: String)(using ctx: Context) =
     Page(trans.openingTrainer.title.txt())
       .css("openingTrainer")
+      .i18n(_.study, _.openingTrainer)
+      .csp(_.withWebAssembly)
+      .flag(_.crossSiteIsolation)
       .js(
         PageModule(
           "xiangqi.openingTrainer",
@@ -18,7 +21,8 @@ object openingTrainer:
             "board" -> trans.openingTrainer.board.txt(),
             "moveEvent" -> ctx.pref.moveEvent,
             "animationDuration" -> ctx.pref.animationMillis,
-            "highlight" -> ctx.pref.highlight
+            "highlight" -> ctx.pref.highlight,
+            "explorerEndpoint" -> explorerEndpoint
           )
         )
       )

@@ -76,9 +76,31 @@ private[openingTrainer] case class Repertoire(
             (i until line.size).map(j => Decision(line.take(j), line(j))).filter(d => active(d.id))
       .distinctBy(_.id)
   def save(path: Trail): Repertoire =
+    copy(lines = Repertoire.appendTrail(lines, path))
+
+  def deleteMove(posKey: String, uci: String): Repertoire =
+    def prune(source: Vector[Trail]): Vector[Trail] =
+      val trimmed = source.flatMap: line =>
+        line.indices.find(i => Position.key(Position.at(line.take(i))) == posKey && line(i).move == uci) match
+          case None => Vector(line)
+          case Some(i) =>
+            val prefix = line.take(i)
+            val hasOwn = prefix.indices.exists(j => Position.side(Position.at(prefix.take(j))) == side)
+            if hasOwn then Vector(prefix) else Vector.empty
+      trimmed.foldLeft(Vector.empty[Trail])(Repertoire.appendTrail)
+    val decisionId = posKey + ":" + uci
+    copy(
+      lines = prune(lines),
+      generated = prune(generated),
+      paused = paused - decisionId,
+      excluded = excluded - decisionId
+    )
+
+private[openingTrainer] object Repertoire:
+  def appendTrail(lines: Vector[Trail], path: Trail): Vector[Trail] =
     val sequence = path.map(_.move)
-    if path.isEmpty || lines.exists(_.map(_.move).startsWith(sequence)) then this
-    else copy(lines = lines.filterNot(p => sequence.startsWith(p.map(_.move))) :+ path)
+    if path.isEmpty || lines.exists(_.map(_.move).startsWith(sequence)) then lines
+    else lines.filterNot(p => sequence.startsWith(p.map(_.move))) :+ path
 
 private[openingTrainer] case class Session(
     selected: Vector[String],
@@ -116,7 +138,8 @@ private[openingTrainer] case class Workbook(
     menuOrigin: String = "book",
     folders: Map[String, Vector[String]] = Map.empty,
     collapsedFolders: Set[String] = Set.empty,
-    draftFolder: String = ""
+    draftFolder: String = "",
+    parkedFills: Map[String, Fill] = Map.empty
 ):
   def book = books.find(_.id == active).get
   def update(b: Repertoire) = copy(books = books.map(old => if old.id == b.id then b else old))

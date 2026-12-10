@@ -128,10 +128,14 @@ const getKeyInfo = (combination: string, action?: Action): KeyInfo => {
 export default class Mousetrap {
   private readonly bindings: Record<string, Binding[]> = {};
 
-  constructor(targetElement: HTMLElement | Document = document) {
-    targetElement.addEventListener('keypress', this.handleKeyEvent);
-    targetElement.addEventListener('keydown', this.handleKeyEvent);
-    targetElement.addEventListener('keyup', this.handleKeyEvent);
+  constructor(targetElement: HTMLElement | Document = document, signal?: AbortSignal) {
+    targetElement.addEventListener('keypress', this.handleKeyEvent, { signal });
+    targetElement.addEventListener('keydown', this.handleKeyEvent, { signal });
+    targetElement.addEventListener('keyup', this.handleKeyEvent, { signal });
+  }
+
+  scoped(signal: AbortSignal): Mousetrap {
+    return new Mousetrap(document, signal);
   }
 
   /**

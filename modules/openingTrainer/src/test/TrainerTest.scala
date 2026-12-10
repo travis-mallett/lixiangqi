@@ -176,3 +176,61 @@ class TrainerTest extends munit.FunSuite:
     val other = trail(Vector("h3e3", "h10g8", "c4c5", "b10c8"))
     assertEquals(model.at(Position.at(other)), Some(4))
     assertEquals(model.line(4).move, "h1g3")
+
+  test("studio auto-saves own moves, adds alternatives, jumps path, and prunes branches safely"):
+    val s1 = act(Workbook(), "studioPlay", "h3e3")
+    assert(!s1.guided)
+    assertEquals(s1.book.cards.map(_.answer.move), Vector("h3e3"))
+    val s2 = act(act(s1, "studioPlay", "h10g8"), "studioPlay", "h1g3")
+    assertEquals(s2.book.cards.size, 2)
+    val backToRoot = act(s2, "setPath", "")
+    assert(backToRoot.path.isEmpty)
+    val withAlt = act(backToRoot, "studioAddMove", "c4c5")
+    assert(withAlt.path.isEmpty)
+    assertEquals(withAlt.book.cards.size, 3)
+    val atMove2 = act(withAlt, "setPath", "h3e3 h10g8")
+    val pruned = act(atMove2, "studioDeleteMove", "h1g3")
+    assertEquals(pruned.book.cards.map(_.answer.move).sorted, Vector("c4c5", "h3e3"))
+
+  test("studio folder and repertoire CRUD supports rename, move, keep-on-delete, and black starters"):
+    val f1 = act(Workbook(), "studioCreateFolder", "red\nCannon Studies")
+    assertEquals(f1.folders("red"), Vector("Cannon Studies"))
+    val b1 = act(f1, "studioCreateBook", "red\nCannon Studies\nScreen Horse Defense")
+    assertEquals(b1.book.name, "Screen Horse Defense")
+    assertEquals(b1.book.folder, "Cannon Studies")
+    val renamedFolder = act(b1, "studioRenameFolder", "red\nCannon Studies\nCentral Cannon System")
+    assertEquals(renamedFolder.folders("red"), Vector("Central Cannon System"))
+    assertEquals(renamedFolder.book.folder, "Central Cannon System")
+    val renamedBook = act(renamedFolder, "studioRenameBook", s"${renamedFolder.active}\nRapid Chariot Prep")
+    assertEquals(renamedBook.book.name, "Rapid Chariot Prep")
+    val deletedKeep = act(renamedBook, "studioDeleteFolder", "red\nCentral Cannon System\nkeep")
+    assert(!deletedKeep.folders.getOrElse("red", Vector.empty).contains("Central Cannon System"))
+    assertEquals(deletedKeep.book.folder, "")
+    val blackSide = act(deletedKeep, "selectSide", "black")
+    assertEquals(blackSide.book.side, "black")
+    val blackStarter = act(blackSide, "studioApplyStarter", "screen")
+    assert(blackStarter.book.cards.nonEmpty)
+    assert(blackStarter.book.cards.forall(c => Position.side(c.fen) == "black"))
+
+  test("existing autofill drafts remain with their repertoire across a switch and reload"):
+    import Workbook.given
+    val red = act(Workbook(), "studioAutofill")
+    val legacy = (Json.toJsObject(red) - "parkedFills").as[Workbook]
+    val black = act(legacy, "selectSide", "black")
+    assert(black.fill.isEmpty)
+    val restored = act(Json.toJson(black).as[Workbook], "book", "red")
+    assertEquals(restored.fill, red.fill.map(_.copy(running = false)))
+    val applied = act(restored, "applyFill")
+    assert(applied.book.generated.nonEmpty)
+    assert(applied.books.find(_.side == "black").get.generated.isEmpty)
+    assert(act(black, "studioDeleteBook", "red").parkedFills.isEmpty)
+
+  test("practice a saved leaf and keep empty due and branch queues empty"):
+    val root = act(act(Workbook(), "studioAddMove", "h3e3"), "studioAddMove", "c4c5")
+    val card = root.book.cards.find(_.answer.move == "h3e3").get
+    val leaf = act(root, "studioPractice", "move:h3e3\nline")
+    assertEquals(leaf.session.get.selected, Vector(card.id))
+    assertEquals(leaf.path, root.path)
+    val scheduled = root.copy(memory = root.cards.map(_.id -> Scheduling.review(None, true, start)).toMap)
+    assert(act(scheduled, "studioPractice", "global\ndue").session.isEmpty)
+    assert(act(act(root, "setPath", "h3e3"), "studioPractice", "branch\nline").session.isEmpty)

@@ -65,6 +65,7 @@ type Redraw = () => void;
 type RedirectTo = string | { id: string; url: string; cookie?: Cookie };
 
 interface LichessMousetrap {
+  scoped(signal: AbortSignal): LichessMousetrap;
   // file://./../../site/src/mousetrap.ts
   unbind(key: string): void;
   bind(

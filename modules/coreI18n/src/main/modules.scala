@@ -6,6 +6,6 @@ enum I18nModule:
     broadcast, streamer, tfa, settings, preferences, team, perfStat, search, tourname, faq, lag, swiss,
     puzzle, puzzleTheme, challenge, storm, ublog, insight, keyboardMove, timeago, oauthScope,
     video, voiceCommands, onboarding, features, nvui, variant, recap, app, threeKingdoms, inbox, jungleLearn,
-    xiangqiLearn, ancientManuals, gameCatalog
+    xiangqiLearn, ancientManuals, gameCatalog, openingTrainer
 object I18nModule:
   type Selector = I18nModule.type => I18nModule

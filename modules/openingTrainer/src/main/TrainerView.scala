@@ -58,7 +58,8 @@ private[openingTrainer] final class TrainerView(
       side: String,
       interactive: Boolean = false,
       arrow: Option[String] = None,
-      origin: String = Position.root
+      origin: String = Position.root,
+      hintSquare: Option[String] = None
   ) =
     val current = trail.lastOption.fold(origin)(_.fen)
     Json.obj(
@@ -67,6 +68,7 @@ private[openingTrainer] final class TrainerView(
         "side" -> side,
         "lastMove" -> trail.lastOption.map(_.move),
         "arrow" -> arrow,
+        "hintSquare" -> hintSquare,
         "legal" -> (if interactive then Position.state(current).legalMoves.map(_.value)
                     else Vector.empty[String]),
         "opening" -> trailName(trail),
@@ -117,8 +119,420 @@ private[openingTrainer] final class TrainerView(
   private def trailName(p: Trail) =
     p.indices.reverseIterator.flatMap(i => nameFor(Position.at(p.take(i)), p(i))).nextOption()
 
-  def render(): Fu[JsObject] = content().map: result =>
-    if result.keys.contains("board") then result else result ++ board(path, book.side)
+  def render(studio: Boolean): Fu[JsObject] =
+    if studio then renderStudio() else content()
+
+  private def renderStudio(): Fu[JsObject] =
+    for
+      result <- content()
+      studio <- studioData()
+    yield
+      val withBoard = if result.keys.contains("board") then result else result ++ board(path, book.side)
+      val fillAdvance = Option.when(w.fill.exists(f => f.running && f.pending.nonEmpty))("fillStep")
+      val withAdvance =
+        if withBoard.keys.contains("advance") || fillAdvance.isEmpty then withBoard
+        else withBoard ++ Json.obj("advance" -> fillAdvance)
+      withAdvance ++ Json.obj("studio" -> studio)
+
+  private lazy val modelExamples = examples(fen)
+
+  private def studioData(): Fu[JsObject] =
+    val practiceScreens =
+      Set("review", "lead", "feedback", "reviewDetails", "results", "bonus", "bonusPlayed", "bonusEmpty")
+    val modelScreens = Set("model", "modelPlay")
+    val mode =
+      if practiceScreens(w.screen) then "practice"
+      else if modelScreens(w.screen) then "model"
+      else "studio"
+    val bookSummariesF = Future.traverse(w.books): b =>
+      val covF = if b.allLines.isEmpty then fuccess(Coverage(0, Vector.empty, 0)) else coverageFor(b)
+      covF.map(c => (b, c))
+    val countsF = lookup(fen)
+    val recentF = recent.fold(fuccess(Vector.empty[FinishedOpening]))(_.apply())
+    val modelListF = if w.screen == "model" then modelExamples else fuccess(Vector.empty[(String, String)])
+    for
+      bookSummaries <- bookSummariesF
+      counts <- countsF
+      recentGames <- recentF
+      modelList <- modelListF
+    yield
+      val activeCov = bookSummaries.find(_._1.id == book.id).map(_._2).getOrElse(Coverage(0, Vector.empty, 0))
+      val activeCards = book.cards
+      val activeMast = mastery(activeCards)
+      val activeDue = due(activeCards)
+      val reviewedToday =
+        w.memory.values.count(m =>
+          Math.floorDiv(m.last, Scheduling.day) == Math.floorDiv(now, Scheduling.day)
+        )
+      val dueGlobal = due(w.cards)
+      val recommendedGlobal = Scheduling.pick(w, w.cards, "daily", now).size
+      val weakGlobal = w.cards.count(c => w.memory.get(c.id).exists(_.lapses > 0))
+      val earlyGlobal = Scheduling.pick(w, w.cards, "early", now).size
+      val streakCount = Scheduling.streak(w, now)
+
+      def sideJson(side: String): JsObject =
+        val sBooks = bookSummaries.filter(_._1.side == side)
+        val folderList = w.folders
+          .getOrElse(side, Vector.empty)
+          .map: fname =>
+            val fid = side + ":" + fname
+            Json.obj(
+              "name" -> fname,
+              "id" -> fid,
+              "expanded" -> !w.collapsedFolders(fid)
+            )
+        val bookRows = sBooks.map: (b, cov) =>
+          val bCards = b.cards
+          val prepared = cov.answered > 0 && cov.gaps.isEmpty && cov.unknown == 0
+          val mast = mastery(bCards)
+          val pct = if prepared then mast else cov.percent
+          val bDue = due(bCards)
+          Json.obj(
+            "id" -> b.id,
+            "side" -> b.side,
+            "name" -> bookName(b),
+            "rawName" -> b.name,
+            "folder" -> b.folder,
+            "coverage" -> cov.percent,
+            "mastery" -> mast,
+            "percent" -> pct,
+            "tone" -> (if prepared then "mastery" else "coverage"),
+            "prepared" -> prepared,
+            "due" -> bDue,
+            "dueText" -> (if bDue > 0 then t("dueShort", bDue) else ""),
+            "savedMoves" -> bCards.size,
+            "detail" -> t(if prepared then "masteredPercent" else "preparedPercent", pct)
+          )
+        Json.obj(
+          "side" -> side,
+          "shortName" -> t(side + "Side"),
+          "tabLabel" -> t(side + "Tab", sBooks.size),
+          "count" -> sBooks.size,
+          "folders" -> folderList,
+          "books" -> bookRows
+        )
+
+      val legal = Position.state(fen).legalMoves.map(_.value)
+      val savedDecisions = book.from
+        .getOrElse(key, Vector.empty)
+        .distinctBy(_.answer.move)
+        .filter(d => legal.contains(d.answer.move))
+      val savedMovesSet = savedDecisions.map(_.answer.move).toSet
+
+      def moveResultsJson(move: String): (Int, Option[JsObject]) =
+        val (red, draws, black) = counts.outcomes.getOrElse(move, (0, 0, 0))
+        val sampleCount = red + draws + black
+        val share = if counts.total > 0 then ((sampleCount * 100d) / counts.total).round.toInt else 0
+        val resObj = Option.when(counts.total > 0 && sampleCount > 0)(
+          Json.obj(
+            "red" -> red,
+            "draws" -> draws,
+            "black" -> black,
+            "total" -> counts.total,
+            "sample" -> t("counts", sampleCount, counts.total),
+            "description" -> t("outcomes", red, draws, black)
+          )
+        )
+        (share, resObj)
+
+      val savedJson = savedDecisions.map: d =>
+        val uci = d.answer.move
+        val ply = Position.play(fen, uci)
+        val idea = OpeningIdeas(fen, uci)
+        val branchCards =
+          (book.cardsFrom(Position.key(ply.fen)) ++ Option.when(own && book.cards.exists(_.id == d.id))(d))
+            .distinctBy(_.id)
+        val (share, resObj) = moveResultsJson(uci)
+        val childKey = Position.key(ply.fen)
+        val covered =
+          if own then !book.paused(key + ":" + uci)
+          else book.from.getOrElse(childKey, Vector.empty).exists(cd => !book.paused(cd.id))
+        Json.obj(
+          "move" -> uci,
+          "notation" -> label(ply),
+          "name" -> idea.map(k => t(k + "Name")),
+          "idea" -> idea.map(k => t(k + "Idea")),
+          "previewFen" -> ply.fen,
+          "paused" -> book.paused(key + ":" + uci),
+          "excluded" -> book.excluded(key + ":" + uci),
+          "mastery" -> mastery(branchCards),
+          "due" -> due(branchCards),
+          "nextText" -> next(branchCards),
+          "share" -> share,
+          "covered" -> covered,
+          "results" -> resObj
+        )
+
+      val rawCandidateMoves = (counts.moves.map(_._1) ++ legal).distinct.filter(legal.contains)
+      val candidatePool =
+        if own then rawCandidateMoves.filterNot(savedMovesSet)
+        else rawCandidateMoves
+      val defaultLimit = if own && savedJson.nonEmpty then 4 else 6
+      val visibleCandidates = if w.more then candidatePool else candidatePool.take(defaultLimit)
+      val chance = book.chance(path)
+
+      val candidatesJson = visibleCandidates.map: uci =>
+        val ply = Position.play(fen, uci)
+        val idea = OpeningIdeas(fen, uci)
+        val (share, resObj) = moveResultsJson(uci)
+        val relFreq = counts.fraction(uci)
+        val childChance = chance * relFreq
+        val childKey = Position.key(ply.fen)
+        val isExcluded = book.excluded(key + ":" + uci)
+        val isCovered =
+          if own then savedMovesSet(uci) && !book.paused(key + ":" + uci)
+          else book.from.getOrElse(childKey, Vector.empty).exists(cd => !book.paused(cd.id))
+        val isGap = !own && !isExcluded && !isCovered && childChance + 1e-10 >= 1d / book.goal
+        Json.obj(
+          "move" -> uci,
+          "notation" -> label(ply),
+          "name" -> idea.map(k => t(k + "Name")),
+          "idea" -> idea.map(k => t(k + "Idea")),
+          "previewFen" -> ply.fen,
+          "saved" -> savedMovesSet(uci),
+          "paused" -> book.paused(key + ":" + uci),
+          "excluded" -> isExcluded,
+          "covered" -> isCovered,
+          "gap" -> isGap,
+          "share" -> share,
+          "encounterText" -> (if own then "" else frequency(childChance)),
+          "results" -> resObj
+        )
+
+      val trailJson = path.zipWithIndex.map: (p, idx) =>
+        val moveNum = idx / 2 + 1
+        val chip = if idx % 2 == 0 then s"$moveNum. ${label(p)}" else s"$moveNum... ${label(p)}"
+        Json.obj(
+          "ply" -> (idx + 1),
+          "move" -> p.move,
+          "notation" -> label(p),
+          "chip" -> chip,
+          "fen" -> p.fen
+        )
+
+      val sideGames = recentGames.filter(_.side == book.side)
+      val gameRows = sideGames.map: g =>
+        val opponent = if g.opponent.isEmpty then t("anonymousOpponent") else g.opponent
+        g.departure(book) match
+          case Some(d) =>
+            Json.obj(
+              "id" -> g.id,
+              "opponent" -> opponent,
+              "departed" -> true,
+              "move" -> label(d.answer),
+              "ply" -> (d.path.size / 2 + 1),
+              "detail" -> t("gameDeparture", d.path.size / 2 + 1, label(d.answer))
+            )
+          case None =>
+            Json.obj(
+              "id" -> g.id,
+              "opponent" -> opponent,
+              "departed" -> false,
+              "detail" -> t("gameMatched")
+            )
+      val deviationCount = gameRows.count(row => (row \ "departed").as[Boolean])
+
+      val branchCardsHere = book.cardsFrom(key)
+      val sideToMove = Position.side(fen)
+      val turnHeader = Vector(
+        Some(t(if sideToMove == "red" then "redToMove" else "blackToMove")),
+        Some(t("moveNumberLabel", path.size / 2 + 1)),
+        trailName(path)
+      ).flatten.mkString(" · ")
+      val encounterLine =
+        if path.isEmpty then t("encounteredStart")
+        else if chance <= 0 then t("noGames")
+        else t("encounteredRoot", (1d / chance).round.max(1))
+
+      val fillJson = w.fill.fold(Json.obj("active" -> false)): f =>
+        val pct = (100d * f.processed / (f.processed + f.pending.size).max(1)).round.toInt
+        Json.obj(
+          "active" -> true,
+          "running" -> f.running,
+          "processed" -> f.processed,
+          "drafts" -> f.drafts.size,
+          "pending" -> f.pending.size,
+          "percent" -> pct,
+          "done" -> f.pending.isEmpty,
+          "progressText" -> t("fillProgress", f.processed, f.drafts.size, f.pending.size)
+        )
+
+      Json.obj(
+        "mode" -> mode,
+        "activeBookId" -> book.id,
+        "activeSide" -> book.side,
+        "activeSideLabel" -> t(book.side + "Side"),
+        "activeFolder" -> book.folder,
+        "activeBookName" -> bookName(book),
+        "activeRawName" -> book.name,
+        "coverage" -> activeCov.percent,
+        "mastery" -> activeMast,
+        "savedMovesCount" -> activeCards.size,
+        "dueInBook" -> activeDue,
+        "dueInBranch" -> due(branchCardsHere),
+        "branchCardsCount" -> branchCardsHere.size,
+        "gapCount" -> activeCov.gaps.size,
+        "unknownBranches" -> activeCov.unknown,
+        "studioLegal" -> (if mode == "studio" then legal else Vector.empty[String]),
+        "daily" -> Json.obj(
+          "reviewedToday" -> reviewedToday,
+          "dailyGoal" -> w.dailyGoal,
+          "goalProgressText" -> t("dailyGoalProgress", reviewedToday, w.dailyGoal),
+          "streak" -> streakCount,
+          "streakShort" -> t("streakShort", streakCount),
+          "dueGlobal" -> dueGlobal,
+          "recommendedGlobal" -> recommendedGlobal,
+          "weakGlobal" -> weakGlobal,
+          "earlyGlobal" -> earlyGlobal,
+          "totalGlobal" -> w.cards.size,
+          "ctaText" -> (if dueGlobal > 0 then t("practiceDueCta", dueGlobal) else t("practiceCaughtUpCta"))
+        ),
+        "sides" -> Json.obj(
+          "red" -> sideJson("red"),
+          "black" -> sideJson("black")
+        ),
+        "trail" -> trailJson,
+        "position" -> Json.obj(
+          "fen" -> fen,
+          "sideToMove" -> sideToMove,
+          "ownTurn" -> own,
+          "moveNumber" -> (path.size / 2 + 1),
+          "turnHeader" -> turnHeader,
+          "opening" -> trailName(path),
+          "encounterText" -> encounterLine,
+          "opponentHint" -> (if !own then t("opponentTurnHint") else ""),
+          "belowGoal" -> (path.nonEmpty && chance > 0 && chance < 1d / book.goal),
+          "belowGoalText" -> t("threshold", book.goal),
+          "transposed" -> (savedDecisions.nonEmpty && !book.allLines
+            .exists(_.map(_.move).startsWith(path.map(_.move)))),
+          "transposedText" -> t("transposed"),
+          "noMasterData" -> (counts.total == 0),
+          "noMasterDataText" -> t("noData"),
+          "note" -> note
+        ),
+        "savedAtPosition" -> savedJson,
+        "candidates" -> candidatesJson,
+        "hiddenCandidatesCount" -> (candidatePool.size - visibleCandidates.size).max(0),
+        "moreExpanded" -> w.more,
+        "moreLabel" -> (if w.more then t("fewer")
+                        else t("showMoreMovesCount", (candidatePool.size - visibleCandidates.size).max(0))),
+        "settings" -> Json.obj(
+          "goal" -> book.goal,
+          "goalOptions" -> Vector(50, 100, 150, 300, 500).map(n =>
+            Json.obj("value" -> n, "label" -> t("coverageGoal", n))
+          ),
+          "dailyGoal" -> w.dailyGoal,
+          "dailyOptions" -> Vector(10, 20, 50).map(n =>
+            Json.obj("value" -> n, "label" -> t("dailyCount", n))
+          ),
+          "practicePath" -> w.practicePath,
+          "practicePathOptions" -> Vector("individual", "once", "whole").map(k =>
+            Json.obj("value" -> k, "label" -> t(k))
+          ),
+          "feedbackMode" -> w.feedbackMode,
+          "feedbackModeOptions" -> Vector("auto", "miss", "notes", "always").map(k =>
+            Json.obj("value" -> k, "label" -> t(k))
+          ),
+          "generatedCount" -> book.generated.size
+        ),
+        "starters" -> OpeningIdeas
+          .startersFor(book.side)
+          .map((id, _, k) => Json.obj("id" -> id, "name" -> t(k + "Name"), "idea" -> t(k + "Idea"))),
+        "games" -> Json.obj(
+          "signedIn" -> recent.isDefined,
+          "deviationCount" -> deviationCount,
+          "tabLabel" -> t("gamesTab", if recent.isDefined then deviationCount else 0),
+          "deviationsLabel" -> t("deviationsCount", deviationCount),
+          "items" -> gameRows
+        ),
+        "fill" -> fillJson,
+        "modelList" -> modelList.map((id, players) => Json.obj("id" -> id, "players" -> players)),
+        "i18n" -> Json.obj(
+          "title" -> t("title"),
+          "dailyPractice" -> t("dailyPractice"),
+          "repertoires" -> t("repertoires"),
+          "newShort" -> t("newShort"),
+          "newFolder" -> t("newFolder"),
+          "addBook" -> t("addBook"),
+          "addFolder" -> t("addFolder"),
+          "noFolderRoot" -> t("noFolderRoot"),
+          "renameAction" -> t("renameAction"),
+          "renameFolder" -> t("renameFolder"),
+          "moveToFolder" -> t("moveToFolder"),
+          "deleteRepertoire" -> t("deleteRepertoire"),
+          "deleteRepertoireConfirm" -> t("deleteRepertoireConfirm", bookName(book)),
+          "deleteFolder" -> t("deleteFolder"),
+          "deleteFolderKeep" -> t("deleteFolderKeep"),
+          "deleteFolderAll" -> t("deleteFolderAll"),
+          "practice" -> t("practice"),
+          "practiceFolder" -> t("practiceFolder"),
+          "practiceHere" -> t("practiceHere"),
+          "starterTemplates" -> t("starterTemplates"),
+          "libraryText" -> t("libraryText"),
+          "copy" -> t("copy"),
+          "sync" -> t("sync"),
+          "coverageShort" -> t("coverageShort"),
+          "masteryShort" -> t("masteryShort"),
+          "fixNextGap" -> t("fixNextGap"),
+          "allGapsCovered" -> t("allGapsCovered", book.goal),
+          "startChip" -> t("startChip"),
+          "analysisShort" -> t("analysisShort"),
+          "sparBotShort" -> t("sparBotShort"),
+          "masterGamesShort" -> t("masterGamesShort"),
+          "buildExploreTab" -> t("buildExploreTab"),
+          "practiceBranchTab" -> t("practiceBranchTab"),
+          "autoSaved" -> t("autoSaved"),
+          "inYourRepertoire" -> t("inYourRepertoireCount", savedJson.size),
+          "masterCandidates" -> t("masterCandidates"),
+          "wdlStats" -> t("wdlStats"),
+          "addMoveShort" -> t("addMoveShort"),
+          "coveredBadge" -> t("coveredBadge"),
+          "gapBadge" -> t("gapBadge"),
+          "autofillBranch" -> t("autofillBranch"),
+          "autofill" -> t("autofill"),
+          "fillHelp" -> t("fillHelp"),
+          "fillStep" -> t("fillStep"),
+          "pause" -> t("pause"),
+          "resume" -> t("resume"),
+          "discard" -> t("discard"),
+          "deleteMoveBranch" -> t("deleteMoveBranch"),
+          "note" -> t("note"),
+          "exitPractice" -> t("exitPractice"),
+          "editInStudio" -> t("editInStudio"),
+          "editInStudioConfirm" -> t("editInStudioConfirm"),
+          "backToStudio" -> t("backToStudio"),
+          "settings" -> t("settings"),
+          "repertoireSettings" -> t("repertoireSettings"),
+          "globalPracticeSettings" -> t("globalPracticeSettings"),
+          "name" -> t("name"),
+          "folder" -> t("folder"),
+          "targetCoverage" -> t("targetCoverage"),
+          "dailyTarget" -> t("dailyTarget"),
+          "practicePath" -> t("practicePath"),
+          "feedbackMode" -> t("feedbackMode"),
+          "removeFill" -> t("removeFill"),
+          "removeFillHelp" -> t("removeFillHelp"),
+          "flipBoard" -> t("flipBoard"),
+          "toggleSidebar" -> t("toggleSidebar"),
+          "cancel" -> t("cancel"),
+          "emptyStudioHint" -> t("emptyStudioHint"),
+          "daily" -> t("daily"),
+          "due" -> t("due"),
+          "weak" -> t("weak"),
+          "early" -> t("early"),
+          "all" -> t("all"),
+          "exclude" -> t("exclude"),
+          "restore" -> t("restore"),
+          "disable" -> t("disable"),
+          "enable" -> t("enable"),
+          "pausedMove" -> t("pausedMove"),
+          "excluded" -> t("excluded"),
+          "compareGames" -> t("compareGames"),
+          "noFinishedGames" -> t("noFinishedGames"),
+          "noModel" -> t("noModel"),
+          "source" -> source
+        )
+      )
 
   private def folderChoices(side: String, selected: String) =
     val names = w.folders.getOrElse(side, Vector.empty)
@@ -235,7 +649,7 @@ private[openingTrainer] final class TrainerView(
           Vector(primary("results", "bonusDone"))
         ) ++ board(path, book.side)
     case "model" =>
-      examples(fen).map: games =>
+      modelExamples.map: games =>
         page(
           t("model"),
           if games.isEmpty then t("noModel") else source,
@@ -622,8 +1036,8 @@ private[openingTrainer] final class TrainerView(
     val hint = idea.map(k => t(k + "Idea")).orElse(w.books.flatMap(_.notes.get(item.position)).headOption)
     val body = if show then t("showFirst", label(item.answer))
     else if reveal then t("playShown", label(item.answer))
-    else if s.assist > 0 then hint.getOrElse(t("originHint", Xiangqi.Uci.unsafe(item.answer.move).orig))
     else t("yourMove")
+    val hintSquare = Option.when(s.assist == 1 && !reveal)(Xiangqi.Uci.unsafe(item.answer.move).orig.toString)
     val actions = if reveal then Vector.empty
     else if s.assist == 1 then Vector(button("reveal", "reveal"))
     else Vector(primary("hint", "hint"))
@@ -640,7 +1054,13 @@ private[openingTrainer] final class TrainerView(
       ).map((icon, value, key) => Json.obj("icon" -> icon, "value" -> value, "text" -> t(key, value))),
       "recall" -> Json.obj(
         "notation" -> (s"${item.path.size / 2 + 1}. " + (if reveal then label(item.answer) else "___")),
-        "name" -> Option.when(reveal || s.assist > 0)(idea.map(k => t(k + "Name"))).flatten,
+        "name" -> Option.when(reveal)(idea.map(k => t(k + "Name"))).flatten,
         "detail" -> Option.when(reveal)(hint).flatten
       )
-    ) ++ board(item.path, Position.side(item.fen), true, Option.when(reveal)(item.answer.move))
+    ) ++ board(
+      item.path,
+      Position.side(item.fen),
+      true,
+      Option.when(reveal)(item.answer.move),
+      hintSquare = hintSquare
+    )

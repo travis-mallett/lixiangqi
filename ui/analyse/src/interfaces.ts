@@ -146,6 +146,7 @@ export interface AnalysisSide {
 }
 
 export interface AnalyseOpts {
+  scratchpadLifetime?: AbortSignal;
   inGame?: boolean;
   element: HTMLElement;
   data: AnalyseData;

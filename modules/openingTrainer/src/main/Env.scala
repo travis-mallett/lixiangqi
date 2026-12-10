@@ -61,6 +61,7 @@ final class Env(
       action: String,
       value: String,
       chinese: Boolean,
+      studio: Boolean,
       recent: Option[() => Fu[Vector[FinishedOpening]]]
   )(using Translate): Fu[JsObject] =
     require(guestToken.matches("[0-9a-f]{64}"), "Invalid guest session")
@@ -77,14 +78,18 @@ final class Env(
         if action != "view" && record.revision != expected then fufail(ConcurrentEdit())
         else
           val now = System.currentTimeMillis
+          val modelCommand =
+            (record.data.screen == "modelPlay" &&
+              Set("view", "model", "modelPrev", "modelNext", "modelHint", "move")(action)) ||
+              (record.data.screen == "model" && action == "modelOpen")
           val update =
-            if record.data.screen == "modelPlay" || (record.data.screen == "model" && action == "modelOpen")
+            if modelCommand
             then models.transition(record.data, action, value, master.examples)
             else trainer.act(record.data, action, value, now, recent)
           update
             .flatMap: next =>
               TrainerView(next, master.apply, coverage.get, master.examples, models.get, recent, chinese, now)
-                .render()
+                .render(studio)
                 .flatMap: view =>
                   val changed = next != record.data
                   (if changed then write(id, record, next) else fuccess(true)).flatMap: ok =>
