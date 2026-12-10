@@ -22,7 +22,6 @@ import lila.xiangqi.Xiangqi.{ NotationStyle, Side }
 final class JsonView(
     userJsonView: lila.user.JsonView,
     gameJsonView: lila.game.JsonView,
-    getSocketStatus: Game => Fu[SocketStatus],
     takebacker: Takebacker,
     moretimer: Moretimer,
     divider: lila.game.Divider,
@@ -53,6 +52,7 @@ final class JsonView(
 
   def playerJson(
       pov: Pov,
+      socket: SocketStatus,
       prefs: ByColor[Pref],
       users: GameUsers,
       initialFen: Option[Fen.Full],
@@ -61,7 +61,6 @@ final class JsonView(
   ): Fu[JsObject] = for
     takebackable <- takebacker.isAllowedIn(pov.game, Preload(prefs))
     moretimeable <- moretimer.isAllowedIn(pov.game, Preload(prefs), force = false)
-    socket <- getSocketStatus(pov.game)
     pref = prefs(pov.color)
   yield
     import pov.*
@@ -147,6 +146,7 @@ final class JsonView(
 
   def watcherJson(
       pov: Pov,
+      socket: SocketStatus,
       users: GameUsers,
       pref: Option[Pref],
       me: Option[UserId],
@@ -155,59 +155,58 @@ final class JsonView(
       initialFen: Option[Fen.Full] = None,
       flags: ExportOptions
   ) =
-    getSocketStatus(pov.game).map: socket =>
-      import pov.*
-      Json
-        .obj(
-          "game" -> gameJsonView
-            .baseWithPosition(game, initialFen)
-            .add("moveCentis" -> (flags.movetimes.so(game.moveTimes.map(_.map(_.centis)))))
-            .add("division" -> flags.division.option(divider.forGame(game)))
-            .add("importedBy" -> game.pgnImport.flatMap(_.user)),
-          "clock" -> game.clock.map(_ => clockJson(game)),
-          "correspondence" -> game.correspondenceClock,
-          "player" -> {
-            commonWatcherJson(game, player, users(pov.color), flags) ++ Json
-              .obj(
-                "version" -> socket.version,
-                "spectator" -> true
-              )
-              .add("id" -> flags.lichobileCompat.so(me.flatMap(game.player).map(_.id)))
-          }.add("onGame" -> (player.isAi || socket.onGame(player.color))),
-          "opponent" -> commonWatcherJson(game, opponent, users(pov.opponent.color), flags).add(
-            "onGame" -> (opponent.isAi || socket.onGame(opponent.color))
-          ),
-          "orientation" -> pov.color.name,
-          "url" -> flags.lichobileCompat.option:
-            Json.obj(
-              "socket" -> s"/watch/$gameId/${color.name}/v${ApiVersion.lichobile}",
-              "round" -> s"/$gameId/${color.name}"
+    import pov.*
+    Json
+      .obj(
+        "game" -> gameJsonView
+          .baseWithPosition(game, initialFen)
+          .add("moveCentis" -> (flags.movetimes.so(game.moveTimes.map(_.map(_.centis)))))
+          .add("division" -> flags.division.option(divider.forGame(game)))
+          .add("importedBy" -> game.pgnImport.flatMap(_.user)),
+        "clock" -> game.clock.map(_ => clockJson(game)),
+        "correspondence" -> game.correspondenceClock,
+        "player" -> {
+          commonWatcherJson(game, player, users(pov.color), flags) ++ Json
+            .obj(
+              "version" -> socket.version,
+              "spectator" -> true
             )
-          ,
-          "pref" -> pref.map: pref =>
-            Json
-              .obj(
-                "animationDuration" -> animationMillis(pov, pref),
-                "coords" -> pref.coords,
-                "resizeHandle" -> pref.resizeHandle,
-                "replay" -> pref.replay,
-                "clockTenths" -> pref.clockTenths,
-                "keyboardMove" -> pref.hasKeyboardMove,
-                "notationStyle" -> notationStyle.key
-              )
-              .add("clockBar" -> pref.clockBar)
-              .add("highlight" -> pref.highlight)
-              .add("destination" -> pref.destination)
-              .add("rookCastle" -> (pref.rookCastle == Pref.RookCastle.YES))
-              .add("showCaptured" -> pref.captured)
-        )
-        .add("janggiSetup" -> game.janggiSetupColor)
-        .add("tv" -> tv.collect { case OnTv.Lichess(channel, flip) =>
-          Json.obj("channel" -> channel, "flip" -> flip)
-        })
-        .add("userTv" -> tv.collect { case OnTv.User(userId) =>
-          Json.obj("id" -> userId)
-        })
+            .add("id" -> flags.lichobileCompat.so(me.flatMap(game.player).map(_.id)))
+        }.add("onGame" -> (player.isAi || socket.onGame(player.color))),
+        "opponent" -> commonWatcherJson(game, opponent, users(pov.opponent.color), flags).add(
+          "onGame" -> (opponent.isAi || socket.onGame(opponent.color))
+        ),
+        "orientation" -> pov.color.name,
+        "url" -> flags.lichobileCompat.option:
+          Json.obj(
+            "socket" -> s"/watch/$gameId/${color.name}/v${ApiVersion.lichobile}",
+            "round" -> s"/$gameId/${color.name}"
+          )
+        ,
+        "pref" -> pref.map: pref =>
+          Json
+            .obj(
+              "animationDuration" -> animationMillis(pov, pref),
+              "coords" -> pref.coords,
+              "resizeHandle" -> pref.resizeHandle,
+              "replay" -> pref.replay,
+              "clockTenths" -> pref.clockTenths,
+              "keyboardMove" -> pref.hasKeyboardMove,
+              "notationStyle" -> notationStyle.key
+            )
+            .add("clockBar" -> pref.clockBar)
+            .add("highlight" -> pref.highlight)
+            .add("destination" -> pref.destination)
+            .add("rookCastle" -> (pref.rookCastle == Pref.RookCastle.YES))
+            .add("showCaptured" -> pref.captured)
+      )
+      .add("janggiSetup" -> game.janggiSetupColor)
+      .add("tv" -> tv.collect { case OnTv.Lichess(channel, flip) =>
+        Json.obj("channel" -> channel, "flip" -> flip)
+      })
+      .add("userTv" -> tv.collect { case OnTv.User(userId) =>
+        Json.obj("id" -> userId)
+      })
 
   def userAnalysisJson(
       pov: Pov,

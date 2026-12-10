@@ -30,9 +30,17 @@ export function fitLeaderboard(card: HTMLElement): void {
 
 export function fitLeaderboards(): void {
   document.querySelectorAll<HTMLElement>('.lobby__leaderboard').forEach(card => {
-    const fit = () => fitLeaderboard(card);
-    const observer = new ResizeObserver(fit);
+    let frame = 0;
+    const scheduleFit = () => {
+      if (frame) return;
+      // Hiding rows changes this card's height. Apply the fit outside the resize notification.
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        fitLeaderboard(card);
+      });
+    };
+    const observer = new ResizeObserver(scheduleFit);
     observer.observe(card);
-    void document.fonts.ready.then(fit);
+    void document.fonts.ready.then(scheduleFit);
   });
 }

@@ -73,6 +73,9 @@ final class RoundSocket(
   def gameAndStatusIfPresent(gameId: GameId): Fu[Option[GameAndSocketStatus]] =
     rounds.askIfPresent[GameAndSocketStatus](gameId)(GetGameAndSocketStatus.apply)
 
+  def gameAndStatus(gameId: GameId): Fu[GameAndSocketStatus] =
+    rounds.ask(gameId)(GetGameAndSocketStatus.apply)
+
   def flushIfPresent(gameId: GameId): Funit =
     rounds.getIfPresent(gameId).so(_.flushGame())
 
@@ -153,7 +156,7 @@ final class RoundSocket(
     case P.In.Ping(id) => send(P.Out.pong(id))
     case Protocol.In.GetGame(reqId, anyId, me) =>
       for
-        game <- rounds.ask(anyId.gameId)(GetGameAndSocketStatus.apply)
+        game <- gameAndStatus(anyId.gameId)
         data <- mobileSocket.online(game.game, anyId, game.socket)(using me)
       yield sendForGameId(anyId.gameId).exec(Protocol.Out.respond(reqId, data))
 

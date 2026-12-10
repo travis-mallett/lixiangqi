@@ -12,7 +12,6 @@ import { text as xhrText } from 'lib/xhr';
 
 import RoundController from './ctrl';
 import type { RoundData, RoundOpts } from './interfaces';
-import type MoveOn from './moveOn';
 import { tourStandingCtrl, type TourStandingCtrl } from './tourStanding';
 import { main as view } from './view/main';
 import { mountPlayGuideSideCard } from './view/playGuide';
@@ -80,10 +79,10 @@ async function boot(
     });
   };
   opts.socketSend = wsConnect(socketUrl, data.player.version, {
-    options: { reloadOnResume: true },
     params: { userTv: data.userTv?.id },
+    onReconnect: () => ctrl.socket.recover(),
     receive(t: string, d: any) {
-      round.socketReceive(t, d);
+      ctrl.socket.receive(t, d);
     },
     events: {
       tvSelect({ channel, player }: TVOptions) {
@@ -120,7 +119,6 @@ async function boot(
   };
 
   const ctrl = await roundMain(opts);
-  const round: RoundApi = { socketReceive: ctrl.socket.receive, moveOn: ctrl.moveOn };
 
   if (chat) {
     if (data.tournament?.top) {
@@ -147,8 +145,8 @@ async function boot(
 
   startTournamentClock();
   $('#round-toggle-autoswitch')
-    .on('change', round.moveOn.toggle)
-    .prop('checked', round.moveOn.get())
+    .on('change', ctrl.moveOn.toggle)
+    .prop('checked', ctrl.moveOn.get())
     .on('click', 'a', () => {
       site.unload.expected = true;
       return true;
@@ -170,11 +168,6 @@ async function boot(
 
 const startsWithPrefix = (t: string, prefix: string) =>
   t.toLowerCase().startsWith(`${prefix}, ${myUserId()}`);
-
-type RoundApi = {
-  socketReceive: (typ: string, data: any) => boolean;
-  moveOn: MoveOn;
-};
 
 type TVOptions = {
   channel: string;

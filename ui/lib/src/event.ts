@@ -1,5 +1,5 @@
 export function idleTimer(delay: number, onIdle: () => void, onWakeUp: () => void): () => void {
-  const events = ['mousemove', 'touchstart'];
+  const events = ['mousemove', 'touchstart', 'keydown'];
 
   let listening = false,
     active = true,
@@ -14,10 +14,14 @@ export function idleTimer(delay: number, onIdle: () => void, onWakeUp: () => voi
     lastSeenActive = performance.now();
     stopListening();
   };
+  const onVisibilityChange = () => {
+    if (!document.hidden) onActivity();
+  };
 
   const startListening = () => {
     if (!listening) {
       events.forEach(e => document.addEventListener(e, onActivity));
+      document.addEventListener('visibilitychange', onVisibilityChange);
       listening = true;
     }
   };
@@ -25,6 +29,7 @@ export function idleTimer(delay: number, onIdle: () => void, onWakeUp: () => voi
   const stopListening = () => {
     if (listening) {
       events.forEach(e => document.removeEventListener(e, onActivity));
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       listening = false;
     }
   };

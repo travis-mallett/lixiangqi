@@ -1570,10 +1570,10 @@ index 04f2584..c3c2eda 100644
 +  )
 diff --git a/src/test/scala/MobilePlayAuthTest.scala b/src/test/scala/MobilePlayAuthTest.scala
 new file mode 100644
-index 0000000..4453dc1
+index 0000000..b6dd9be
 --- /dev/null
 +++ b/src/test/scala/MobilePlayAuthTest.scala
-@@ -0,0 +1,146 @@
+@@ -0,0 +1,167 @@
 +package lila.ws
 +
 +import com.typesafe.config.ConfigFactory
@@ -1707,6 +1707,27 @@ index 0000000..4453dc1
 +      assert(!second.active && kept.active && token.active)
 +      SocketAuth.revokeOwner(owner, None)
 +      assert(!kept.active && token.active)
++
++  test("a browser returning after its last socket went idle gets a newly verified lease"):
++    val sid = "fixture-idle-session"
++    val channel = Bus.channel.cookie(com.roundeights.hasher.Algo.sha256(sid).hex)
++    val expired = SocketAuth.acquire(channel, 0.seconds)(Future.successful(true))
++    val owner = User.Id("fixture-returning")
++    var lookups = 0
++    def reconnect = SocketAuth.cookie(sid):
++      lookups += 1
++      Future.successful(Some(owner))
++    for
++      first <- reconnect
++      second <- reconnect
++    yield
++      assertEquals(lookups, 2)
++      val current = first.get._2.lease
++      assert(!expired.active && current.active && (current eq second.get._2.lease))
++      expired.revoke()
++      assert(current.active)
++      SocketAuth.revokeCookie(com.roundeights.hasher.Algo.sha256(sid).hex)
++      assert(!current.active)
 +
 +  test("owner closure during an in-flight browser handshake rechecks the primary"):
 +    val owner = User.Id("fixture-race")
@@ -2119,10 +2140,10 @@ index e497f0c..c75e488 100644
 +          Behaviors.same
 diff --git a/src/main/scala/SocketAuth.scala b/src/main/scala/SocketAuth.scala
 new file mode 100644
-index 0000000..17bc62a
+index 0000000..ac84d08
 --- /dev/null
 +++ b/src/main/scala/SocketAuth.scala
-@@ -0,0 +1,112 @@
+@@ -0,0 +1,123 @@
 +package lila.ws
 +
 +import com.github.benmanes.caffeine.cache.Caffeine
@@ -2139,8 +2160,18 @@ index 0000000..17bc62a
 +  private val owners = Caffeine.newBuilder().weakValues().build[User.Id, CookieOwner]()
 +  private val ownerChanges = AtomicLong(0)
 +
++  // Without a live socket to recheck it, an expired lease can remain in the
++  // weak cache until GC. A new handshake has its own database verification.
++  private[ws] def acquire(channel: String, period: FiniteDuration)(verify: => Future[Boolean]): Lease =
++    leases.asMap().compute(channel, (key, previous) =>
++      if previous != null && previous.active then previous
++      else
++        // A delayed periodic check must never reactivate the replaced lease.
++        if previous != null then previous.retire()
++        new Lease(key, period, () => verify))
++
 +  def token(id: Auth.AccessTokenId)(verify: => Future[Boolean]): Lease =
-+    leases.get(Bus.channel.oauth(id), key => new Lease(key, 1.minute, () => verify))
++    acquire(Bus.channel.oauth(id), 1.minute)(verify)
 +
 +  def revokeToken(id: Auth.AccessTokenId): Unit = revoke(Bus.channel.oauth(id))
 +  def revokeCookie(digest: String): Unit = revoke(Bus.channel.cookie(digest))
@@ -2148,7 +2179,7 @@ index 0000000..17bc62a
 +
 +  def cookie(sessionId: String)(read: => Future[Option[User.Id]])(using Executor): Future[Option[(User.Id, Credential)]] =
 +    val channel = Bus.channel.cookie(Algo.sha256(sessionId).hex)
-+    val lease = leases.get(channel, key => new Lease(key, 5.minutes, () => read.map(_.isDefined)))
++    val lease = acquire(channel, 5.minutes)(read.map(_.isDefined))
 +    val before = ownerChanges.get()
 +    read.flatMap:
 +      case None => Future.successful(None)
@@ -2176,10 +2207,11 @@ index 0000000..17bc62a
 +    private val revoked = AtomicBoolean(false)
 +    def active: Boolean = !revoked.get() && System.nanoTime() - validUntil < 0
 +
++    private[SocketAuth] def retire(): Boolean = revoked.compareAndSet(false, true)
++
 +    def revoke(): Unit =
-+      if revoked.compareAndSet(false, true) then
++      if retire() && leases.asMap().remove(channel, this) then
 +        Bus.publish(channel, ipc.ClientCtrl.Disconnect("Authorization ended"))
-+        leases.asMap().remove(channel, this)
 +
 +    // Redis delivers ordinary revocations immediately. Recheck once per
 +    // distinct active token in case the publisher or subscriber was offline.

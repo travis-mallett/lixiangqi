@@ -42,6 +42,7 @@ test.beforeAll(async () => {
     powertip.watchMouse();
     pubsub.complete('polyfill.dialog');
     window.inboxEvent = (type, data) => pubsub.emit('socket.in.' + type, data);
+    window.inboxSocketOpen = () => pubsub.emit('socket.open');
     const card = document.querySelector('.lobby__global-chat__room');
     initModule(card ? { card } : { data: window.fixture });
   `,
@@ -212,11 +213,15 @@ test('a signed-in page acknowledges offline and live deliveries without opening 
 }) => {
   const batches: { path: string; ids: string; read: string }[] = [];
   let pending = 0;
-  await page.route('**/inbox/delivery/pending', route => {
+  let release!: () => void;
+  const secondPage = new Promise<void>(resolve => (release = resolve));
+  await page.route('**/inbox/delivery/pending', async route => {
+    const index = pending++;
     const msgs =
-      pending++ === 0
+      index === 0
         ? Array.from({ length: 100 }, (_, i) => ({ id: 'first-' + i, user: 'alice', text: 'offline' }))
-        : [{ id: 'next', user: 'bob', text: 'offline' }];
+        : [{ id: index === 1 ? 'next' : 'missed-before-open', user: 'bob', text: 'offline' }];
+    if (index === 1) await secondPage;
     return route.fulfill({ json: { msgs } });
   });
   await page.route('**/inbox/**/receipt', route => {
@@ -239,6 +244,7 @@ test('a signed-in page acknowledges offline and live deliveries without opening 
       import { initInboxDelivery } from './ui/site/src/inboxDelivery';
       import { pubsub } from './ui/lib/src/pubsub';
       initInboxDelivery('me');
+      window.inboxSocketOpen = () => pubsub.emit('socket.open');
       window.incoming = () => pubsub.emit('socket.in.msgChanged', { user: 'alice', kind: 'new', msg: {user:'alice', id:'live'} });
     `,
     },
@@ -248,11 +254,16 @@ test('a signed-in page acknowledges offline and live deliveries without opening 
     format: 'iife',
   });
   await page.addScriptTag({ content: bootstrap.outputFiles[0].text });
-  await expect.poll(() => batches.length).toBe(2);
-  await page.evaluate(() => (window as any).incoming());
+  await expect.poll(() => pending).toBe(2);
+  await page.evaluate(() => (window as any).inboxSocketOpen());
+  release();
   await expect.poll(() => batches.length).toBe(3);
+  await page.evaluate(() => (window as any).incoming());
+  await expect.poll(() => batches.length).toBe(4);
+  expect(batches[2].ids).toBe('missed-before-open');
   expect(batches.map(b => [b.path, b.ids.split(',').length, b.read])).toEqual([
     ['/inbox/alice/receipt', 100, 'false'],
+    ['/inbox/bob/receipt', 1, 'false'],
     ['/inbox/bob/receipt', 1, 'false'],
     ['/inbox/alice/receipt', 1, 'false'],
   ]);
@@ -260,6 +271,19 @@ test('a signed-in page acknowledges offline and live deliveries without opening 
 
 test.afterAll(async () => {
   await server?.[Symbol.asyncDispose]();
+});
+
+test('opening the inbox socket catches up receipts saved before the first connection', async ({ page }) => {
+  const { errors, deliver } = await inbox(page, 1100);
+  await page.getByTestId('msg-textarea').fill('Catch up this receipt');
+  await page.getByTestId('msg-send-button').click();
+  const row = page.locator('.msg-row').filter({ hasText: 'Catch up this receipt' });
+  const receipt = row.locator('.msg-receipt');
+  await expect(receipt).toHaveAttribute('aria-label', 'Sent');
+  deliver((await row.getAttribute('data-message-id'))!);
+  await page.evaluate(() => (window as any).inboxSocketOpen());
+  await expect(receipt).toHaveAttribute('aria-label', 'Delivered');
+  expect(errors).toEqual([]);
 });
 
 async function inbox(
@@ -567,7 +591,14 @@ async function inbox(
   await page.addScriptTag({ content: script });
   expect(errors, 'inbox initialization').toEqual([]);
   await expect(page.locator('.msg-row')).toHaveCount(card === 'guest' ? 3 : 2);
-  return { errors, requests };
+  return {
+    errors,
+    requests,
+    deliver: (id: string) => {
+      const message = messages.find(m => m.id === id);
+      message.deliveredAt = Date.now();
+    },
+  };
 }
 
 test('a conversation can send without relational selector support', async ({ page }) => {

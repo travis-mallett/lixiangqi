@@ -2,9 +2,9 @@ import { COLORS } from 'chessops';
 
 import { defined, escapeHtml } from 'lib';
 import { throttle } from 'lib/async';
-import { actionColor, type Simul, setOnGame, isPlayerTurn, plyColor } from 'lib/game';
+import { actionColor, type Simul, setOnGame, isPlayerTurn, playable, plyColor } from 'lib/game';
 import { pubsub } from 'lib/pubsub';
-import { wsSetActivity, wsSign, wsVersion } from 'lib/socket';
+import { wsAcceptSnapshot, wsSetActivity, wsSign } from 'lib/socket';
 import { domDialog } from 'lib/view';
 
 import type RoundController from './ctrl';
@@ -19,7 +19,8 @@ export interface RoundSocket {
   berserk(): void;
   sendLoading(typ: EventsWithoutPayload): void;
   receive(typ: string, data: any): boolean;
-  reload(o?: Incoming, isRetry?: boolean): void;
+  reload(o?: Incoming): void;
+  recover(): void;
 }
 
 interface Incoming {
@@ -30,24 +31,50 @@ interface Incoming {
 export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket {
   wsSign(ctrl.sign);
 
-  const reload = (o?: Incoming, isRetry?: boolean) => {
-    // avoid reload if possible!
+  let request = 0;
+  let retryTimer: Timeout | undefined;
+  let requestedVersionReset = false;
+  const loadSnapshot = (recovering: boolean, versionRetry = false, retryDelay = 1000): void => {
+    clearTimeout(retryTimer);
+    const current = ++request;
+    const retry = () => {
+      if (current === request)
+        retryTimer = setTimeout(
+          () => loadSnapshot(recovering, false, Math.min(retryDelay * 2, 15000)),
+          retryDelay,
+        );
+    };
+    xhrReload(ctrl.data).then(data => {
+      if (current !== request) return;
+      if (wsAcceptSnapshot(data.player.version)) {
+        requestedVersionReset = false;
+        wsSetActivity(data.presence, data.presenceGroup);
+        ctrl.reload(data, recovering);
+      } else if (!versionRetry) loadSnapshot(recovering, true, retryDelay);
+      else if (ctrl.toSubmit || ctrl.transientMove?.current !== undefined) {
+        // A restarted actor can have a lower cursor. A snapshot extending the
+        // board we played from (or finishing the game) settles our old preview.
+        const prior = ctrl.data.steps.length - 1;
+        const advanced =
+          data.steps.length > prior + 1 && data.steps[prior]?.fen === ctrl.data.steps[prior].fen;
+        if (advanced || !playable(data)) {
+          ctrl.reload(data, true);
+          queueMicrotask(() => site.reload());
+        } else if (!requestedVersionReset) {
+          // Let the native pending-move prompt offer a fresh document once.
+          // Cancelling keeps the socket, move, and manual navigation available.
+          requestedVersionReset = true;
+          location.reload();
+        }
+      } else site.reload();
+    }, retry);
+  };
+
+  const reload = (o?: Incoming): void => {
     if (o?.t) {
       ctrl.setLoading(false);
       handlers[o.t]!(o.d);
-    } else
-      xhrReload(ctrl.data).then(data => {
-        const version = wsVersion();
-        if (version !== false && version > data.player.version) {
-          // race condition! try to reload again
-          if (isRetry) site.reload();
-          // give up and reload the page
-          else reload(o, true);
-        } else {
-          wsSetActivity(data.presence, data.presenceGroup);
-          ctrl.reload(data);
-        }
-      }, site.reload);
+    } else loadSnapshot(false);
   };
 
   const handlers: SocketHandlers = {
@@ -162,5 +189,6 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
       return false;
     },
     reload,
+    recover: () => loadSnapshot(true),
   };
 }

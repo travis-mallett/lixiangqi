@@ -40,7 +40,7 @@ import { licon } from 'lib/licon';
 import notify from 'lib/notification';
 import { Replay } from 'lib/prefs';
 import { pubsub } from 'lib/pubsub';
-import { type SocketSendOpts } from 'lib/socket';
+import { wsHasPendingMove, type SocketSendOpts } from 'lib/socket';
 import { storage, once, storedBooleanProp, type LichessBooleanStorage } from 'lib/storage';
 import type { QuestionOpts } from 'lib/types';
 import * as wakeLock from 'lib/wakeLock';
@@ -151,7 +151,14 @@ export default class RoundController implements MoveRootCtrl {
   loadingTimeout: number;
   redirecting = false;
   transientMove?: TransientMove;
-  toSubmit?: SocketMove;
+  private proposedMove?: SocketMove;
+  get toSubmit(): SocketMove | undefined {
+    return this.proposedMove;
+  }
+  set toSubmit(move: SocketMove | undefined) {
+    this.proposedMove = move;
+    this.transientMove?.protectNavigation(!!move || this.transientMove.current !== undefined);
+  }
   goneBerserk: GoneBerserk = {};
   resignConfirm?: Timeout = undefined;
   private presentedResultFor?: string;
@@ -587,16 +594,23 @@ export default class RoundController implements MoveRootCtrl {
     return true; // prevents default socket pubsub
   };
 
-  reload = (d: RoundData): void => {
+  reload = (d: RoundData, recovering = false): void => {
     const newlyFinished = game.playable(this.data) && !game.playable(d);
     const posChanged = d.steps.length !== this.data.steps.length;
+    const samePosition = !posChanged && util.lastStep(d).fen === util.lastStep(this.data).fen;
     if (posChanged) this.ply = util.lastPly(d);
     util.upgradeServerData(d);
     this.data = d;
     this.reconcileBanqiBot();
-    this.transientMove?.clear();
-    this.optimisticMoveId = undefined;
-    this.toSubmit = undefined;
+    // A reconnect flushes queued moves before this snapshot request, but the server can answer it first.
+    if (
+      this.transientMove?.current !== undefined &&
+      samePosition &&
+      game.playable(d) &&
+      (recovering || wsHasPendingMove())
+    )
+      this.transientMove.register();
+    else if (this.transientMove?.current !== undefined) this.transientMove.clear();
     this.scheduleExpiration();
     recordGuestAiWin(d);
     this.shouldSendMoveTime = false;
@@ -620,7 +634,16 @@ export default class RoundController implements MoveRootCtrl {
       });
     if (this.corresClock) this.corresClock.update(d.correspondence!.white, d.correspondence!.black);
     this.inputExpired = this.myTimeIsUp();
-    if (posChanged || !this.replaying()) ground.reload(this);
+    const keepPreview =
+      samePosition &&
+      game.isPlayerTurn(d) &&
+      !this.inputExpired &&
+      (!!this.toSubmit || this.transientMove?.current !== undefined);
+    if (!keepPreview) {
+      this.optimisticMoveId = undefined;
+      this.toSubmit = undefined;
+      if (posChanged || !this.replaying()) ground.reload(this);
+    }
     if (posChanged) this.board.cancelPremove();
     this.setTitle();
     this.moveOn.next();

@@ -50,6 +50,7 @@ interface Params extends Record<string, any> {
 
 type Settings<T = Tpe> = {
   receive?: (t: T, d: Payload) => void;
+  onReconnect?: () => void;
   events: Record<string, (d: Payload | null, msg: MsgIn) => any>;
   params?: Partial<Params>;
   options?: Partial<Options>;
@@ -91,8 +92,13 @@ export function wsSign(s: string): void {
   siteSocket?.sign(s);
 }
 
-export function wsVersion(): number | false {
-  return siteSocket?.getVersion() ?? false;
+// A snapshot and the events replayed after it must share the same cursor.
+export function wsAcceptSnapshot(version: number): boolean {
+  return siteSocket?.acceptSnapshot(version) ?? true;
+}
+
+export function wsHasPendingMove(): boolean {
+  return siteSocket?.hasPendingMove() ?? false;
 }
 
 export function wsPingInterval(): number {
@@ -114,10 +120,11 @@ class WsSocket {
   private ws?: WebSocket;
   private pingSchedule: Timeout;
   private connectSchedule: Timeout;
-  private readonly ackable: Ackable = new Ackable((t, d, o) => this.send(t, d, o));
+  private readonly ackable = new Ackable((t, d, o) => this.send(t, d, o, true));
   private lastPingTime: number = performance.now();
   private pongCount = 0;
   private tryOtherUrl = false;
+  private disconnectedAt?: number;
   private idleCleanup?: () => void;
   private idleDisconnectTimeout?: Timeout;
   private readonly storage: LichessStorage = storage.make('surl18', 30 * 60 * 1000);
@@ -144,6 +151,7 @@ class WsSocket {
     };
     this.settings = {
       receive: settings.receive,
+      onReconnect: settings.onReconnect,
       events: settings.events || {},
       params: {
         sri: site.sri,
@@ -163,7 +171,10 @@ class WsSocket {
   };
 
   private readonly connect = (): void => {
-    this.destroy();
+    if (this.ws)
+      this.connectionLost(
+        this.ws.readyState === WebSocket.CONNECTING ? 'handshake timeout' : 'heartbeat timeout',
+      );
     this.lastUrl = xhr.url(this.options.protocol + '//' + this.nextBaseUrl() + this.url, {
       ...this.settings.params,
       activity: currentActivity,
@@ -176,10 +187,17 @@ class WsSocket {
       ws.onerror = e => this.onError(e);
       ws.onclose = this.onClose;
       ws.onopen = () => {
+        const reconnected = this.disconnectedAt !== undefined;
+        if (this.disconnectedAt !== undefined)
+          void log(
+            `Socket ${this.endpoint} transport reopened after ${Math.round(performance.now() - this.disconnectedAt)}ms`,
+          );
+        this.disconnectedAt = undefined;
         this.lastUrl = ws.url;
         this.debug('connected to ' + this.lastUrl);
         const cl = document.body.classList;
-        if (pubsub.past('socket.hasConnected')) cl.add('reconnected');
+        cl.toggle('reconnected', reconnected);
+        if (reconnected) $('#network-status').text(i18n.site.online);
         cl.remove('offline');
         cl.add('online');
         this.onSuccess();
@@ -194,6 +212,7 @@ class WsSocket {
         this.resendWhenOpen = [];
         pubsub.emit('socket.open');
         this.ackable.resend();
+        if (reconnected) this.settings.onReconnect?.();
       };
       ws.onmessage = e => {
         if (e.data === '0') return this.pong();
@@ -201,13 +220,17 @@ class WsSocket {
         if (m.t === 'n') this.pong();
         this.handle(m);
       };
+      this.scheduleConnect();
     } catch (e) {
       this.onClose({ code: 4000, reason: String(e) } as CloseEvent);
     }
-    this.scheduleConnect();
   };
 
   send = (t: string, d: Payload, o: Partial<SocketSendOpts> = {}, noRetry = false): void => {
+    if (this.ws?.readyState !== WebSocket.OPEN) {
+      if (!noRetry) this.resendWhenOpen.push([t, d, o]);
+      return;
+    }
     const msg: Partial<MsgOut> = { t };
     if (d !== undefined) {
       if (o.withLag) d.l = Math.round(this.averageLag);
@@ -237,9 +260,7 @@ class WsSocket {
       }
     }
     this.debug('send ' + message);
-    if (!this.ws || this.ws.readyState === WebSocket.CONNECTING) {
-      if (!noRetry) this.resendWhenOpen.push([t, msg.d, o]);
-    } else this.ws.send(message);
+    this.ws.send(message);
   };
 
   private readonly scheduleConnect = (delay: number = this.options.pongTimeout): void => {
@@ -307,7 +328,7 @@ class WsSocket {
           console.debug('version gap, retrying', m.v, this.version, retries);
           setTimeout(() => this.handle(m, retries - 1), 200);
         } else {
-          log(`${window.location.pathname}: version incoming ${m.v} vs current ${this.version}`);
+          log(`Socket ${this.endpoint} version incoming ${m.v} vs current ${this.version}`);
           site.reload();
         }
         return;
@@ -324,7 +345,7 @@ class WsSocket {
         this.ackable.onServerAck(m.d);
         break;
       case 'batch':
-        m.d.forEach(this.handle);
+        for (const event of m.d) this.handle(event);
         break;
       default:
         // return true in a receive handler to prevent pubsub and events
@@ -352,6 +373,7 @@ class WsSocket {
 
   dispose = (): void => {
     this.destroy();
+    this.ackable.dispose();
     this.idleCleanup?.();
     this.idleCleanup = undefined;
     clearTimeout(this.idleDisconnectTimeout);
@@ -373,16 +395,30 @@ class WsSocket {
   };
 
   private readonly onClose = (e: CloseEvent): void => {
-    pubsub.emit('socket.close');
+    this.connectionLost(`close ${e.code}`);
 
-    if (this.ws) {
-      this.debug('Will autoreconnect in ' + this.options.autoReconnectDelay);
-      this.scheduleConnect(this.options.autoReconnectDelay);
-    }
+    this.debug('Will autoreconnect in ' + this.options.autoReconnectDelay);
+    this.scheduleConnect(this.options.autoReconnectDelay);
     if (e.wasClean && e.code < 1002) return;
 
     if (isOnline()) this.tryOtherUrl = true;
     clearTimeout(this.pingSchedule);
+  };
+
+  // Player socket URLs contain a private seat ID. Record only the route family.
+  private get endpoint(): string {
+    return this.url.split('/')[1];
+  }
+
+  private readonly connectionLost = (reason: string): void => {
+    this.destroy();
+    if (this.disconnectedAt === undefined) {
+      this.disconnectedAt = performance.now();
+      void log(
+        `Socket ${this.endpoint} disconnected (${reason}, ${isOnline() ? 'online' : 'offline'}, ${document.visibilityState})`,
+      );
+      pubsub.emit('socket.close');
+    }
   };
 
   private readonly onSuccess = (): void => {
@@ -393,12 +429,15 @@ class WsSocket {
       10 * 60 * 1000,
       () => {
         this.options.idle = true;
-        this.idleDisconnectTimeout = setTimeout(this.destroy, 2 * 60 * 60 * 1000);
+        this.idleDisconnectTimeout = setTimeout(() => this.connectionLost('idle'), 2 * 60 * 60 * 1000);
       },
       () => {
         this.options.idle = false;
-        if (this.ws) clearTimeout(this.idleDisconnectTimeout);
-        else if (this.options.reloadOnResume) location.reload();
+        clearTimeout(this.idleDisconnectTimeout);
+        if (!this.ws) {
+          if (this.options.reloadOnResume) location.reload();
+          else this.connect();
+        }
       },
     );
   };
@@ -418,17 +457,27 @@ class WsSocket {
   };
 
   pingInterval = (): number => this.computePingDelay() + this.averageLag;
-  getVersion = (): number | false => this.version;
+  hasPendingMove = (): boolean =>
+    this.resendWhenOpen.some(([t]) => t === 'move') || this.ackable.messages.some(m => m.t === 'move');
+  acceptSnapshot(version: number): boolean {
+    if (this.version === false) return true;
+    if (version < this.version) return false;
+    this.version = version;
+    return true;
+  }
 }
 
 class Ackable {
   currentId = 1; // increment with each ackable message sent
   messages: MsgAck[] = [];
   private _sign: string;
+  private readonly timer: ReturnType<typeof setInterval>;
 
   constructor(readonly send: (t: string, d: Payload, o?: any) => void) {
-    setInterval(this.resend, 1200);
+    this.timer = setInterval(this.resend, 1200);
   }
+
+  dispose = (): void => clearInterval(this.timer);
 
   sign = (s: string): string => (this._sign = s);
 

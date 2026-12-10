@@ -58,7 +58,7 @@ final class Analyse(
         roundC.getWatcherChat(pov.game),
         env.bookmark.api.exists(pov.game, ctx.me),
         env.api.roundApi.review(
-          pov = pov,
+          ref = pov.ref,
           users = users,
           tv = userTv.map(u => lila.round.OnTv.User(u.id)),
           analysis = analysis,

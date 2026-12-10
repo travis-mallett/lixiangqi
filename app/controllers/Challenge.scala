@@ -7,6 +7,7 @@ import scalalib.net.Bearer
 import lila.app.{ *, given }
 import lila.challenge.{ Challenge as ChallengeModel, Direction }
 import lila.core.id.ChallengeId
+import lila.core.socket.SocketVersion
 import lila.game.AnonCookie
 import lila.oauth.{ EndpointScopes, OAuthScope, OAuthServer }
 import lila.setup.ApiConfig
@@ -29,7 +30,10 @@ final class Challenge(env: Env) extends LilaController(env):
     showId(id)
 
   def apiShow(id: ChallengeId) = AnonOrScoped(_.Mobile.Play, _.Challenge.Read, _.Web.Mobile) { ctx ?=>
-    Found(api.byId(id)): c =>
+    val data =
+      if ctx.isMobileOauth then env.challenge.byIdWithVersion(id).dmap2((c, v) => c -> v.some)
+      else api.byId(id).dmap2(_ -> none[SocketVersion])
+    Found(data): (c, socketVersion) =>
       val direction: Option[Direction] =
         if isMine(c) then Direction.Out.some
         else if isForMe(c) then Direction.In.some
@@ -50,27 +54,31 @@ final class Challenge(env: Env) extends LilaController(env):
                     ctx.req.cookies.get(AnonCookie.name).exists(_.value == pov.playerId.value)
                   owned.option(pov.fullId)
           )
-          socketVersion <- ctx.isMobileOauth.so(env.challenge.version(c.id).dmap(some))
           json = env.challenge.jsonView.apiAndMobile(c, socketVersion, dir.some, fullId)
         yield JsonOk(json)
   }
 
-  protected[controllers] def showId(id: ChallengeId)(using Context): Fu[Result] =
-    Found(api.byId(id))(showChallenge(_))
-
-  protected[controllers] def showChallenge(
-      c: ChallengeModel,
+  protected[controllers] def showId(
+      id: ChallengeId,
       error: Option[String] = None,
       justCreated: Boolean = false
-  )(using ctx: Context): Fu[Result] = for
-    version <- env.challenge.version(c.id)
-    mine = justCreated || isMine(c)
-    direction =
+  )(using Context): Fu[Result] =
+    Found(env.challenge.byIdWithVersion(id)): (c, version) =>
+      showChallenge(c, version, error, justCreated)
+
+  private def showChallenge(
+      c: ChallengeModel,
+      version: SocketVersion,
+      error: Option[String],
+      justCreated: Boolean
+  )(using ctx: Context): Fu[Result] =
+    val mine = justCreated || isMine(c)
+    val direction =
       if mine then Direction.Out.some
       else if isForMe(c) then Direction.In.some
       else none
-    json = env.challenge.jsonView.websiteAndLichobile(c, version, direction)
-    res <- negotiate(
+    val json = env.challenge.jsonView.websiteAndLichobile(c, version, direction)
+    negotiate(
       html =
         if mine then
           targetSuggestions.flatMap: targets =>
@@ -87,7 +95,7 @@ final class Challenge(env: Env) extends LilaController(env):
       ,
       json = Ok(json)
     ).flatMap(withChallengeAnonCookie(mine && c.challengerIsAnon, c, owner = true))
-  yield env.security.lilaCookie.ensure(ctx.req)(res)
+      .map(env.security.lilaCookie.ensure(ctx.req))
 
   private def targetSuggestions(using me: Option[Me]) = me.so: me =>
     for
@@ -122,7 +130,7 @@ final class Challenge(env: Env) extends LilaController(env):
               case Some(pov) =>
                 negotiateApi(
                   html = redirect,
-                  api = _ => env.api.roundApi.player(pov, scalalib.data.Preload.none, none).map { Ok(_) }
+                  api = _ => env.api.roundApi.player(pov.ref, scalalib.data.Preload.none, none).map { Ok(_) }
                 )
             .flatMap(withChallengeAnonCookie(ctx.isAnon, c, owner = false))
         .rescue: err =>
@@ -308,7 +316,7 @@ final class Challenge(env: Env) extends LilaController(env):
                 case Some(dest) =>
                   env.challenge.granter.isDenied(dest, c.perfType.key.some).flatMap {
                     case Some(denied) =>
-                      showChallenge(c, lila.challenge.ChallengeDenied.translated(denied).some)
+                      showId(c.id, lila.challenge.ChallengeDenied.translated(denied).some)
                     case None => api.setDestUser(c, dest).inject(redir)
                   }
               }

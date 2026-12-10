@@ -88,7 +88,7 @@ final class Setup(
             processor.ai(config).flatMap { pov =>
               negotiateApi(
                 html = redirectPov(pov),
-                api = _ => env.api.roundApi.player(pov, scalalib.data.Preload.none, none).map(Created(_))
+                api = _ => env.api.roundApi.player(pov.ref, scalalib.data.Preload.none, none).map(Created(_))
               )
             }
         )
@@ -177,7 +177,7 @@ final class Setup(
                           if _ then
                             negotiate(
                               Redirect(routes.Round.watcher(challenge.gameId, Color.white)),
-                              challengeC.showChallenge(challenge, justCreated = true)
+                              challengeC.showId(challenge.id, justCreated = true)
                             )
                           else
                             negotiate(

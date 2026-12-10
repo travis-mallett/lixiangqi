@@ -16,7 +16,7 @@ private class HumanPlay(
 private case class ByePlayer(playerId: GamePlayerId)
 private case class GetSocketStatus(promise: Promise[SocketStatus])
 private case class GetGameAndSocketStatus(val promise: Promise[GameAndSocketStatus])
-private class SocketStatus(
+final class SocketStatus(
     val version: SocketVersion,
     whiteOnGame: Boolean,
     whiteIsGone: Boolean,
@@ -28,5 +28,5 @@ private class SocketStatus(
   def colorsOnGame: Set[Color] = Color.all.filter(onGame).toSet
 private object SocketStatus:
   val default = SocketStatus(SocketVersion(0), false, false, false, false)
-private class GameAndSocketStatus(val game: Game, val socket: SocketStatus)
+final class GameAndSocketStatus(val game: Game, val socket: SocketStatus)
 private case class RoomCrowd(val white: Boolean, val black: Boolean)

@@ -7,14 +7,9 @@ import { env, errorMark, warnMark, c } from './env.ts';
 import { type Manifest, updateManifest } from './manifest.ts';
 import { makeTask, stopTask } from './task.ts';
 
-let esbuildCtx: es.BuildContext | undefined;
+let contexts: es.BuildContext[] = [];
 let coalescedEntries = new Set<string>();
-const standaloneEntries = new Set([
-  'serviceWorker.ts',
-  'site.tvEmbed.ts',
-  'site.puzzleEmbed.ts',
-  'viewer.embed.ts',
-]);
+const standaloneEntries = new Set(['site.tvEmbed.ts', 'site.puzzleEmbed.ts', 'viewer.embed.ts']);
 
 export async function esbuild(): Promise<[string, string] | undefined> {
   if (!env.begin('esbuild')) return;
@@ -23,8 +18,6 @@ export async function esbuild(): Promise<[string, string] | undefined> {
     bundle: true,
     metafile: true,
     treeShaking: true,
-    splitting: true,
-    format: 'esm',
     target: 'es2018',
     supported: { bigint: true },
     logLevel: 'silent',
@@ -34,7 +27,6 @@ export async function esbuild(): Promise<[string, string] | undefined> {
     entryNames: '[name].[hash]',
     chunkNames: 'lib.[hash]',
     conditions: ['source'],
-    plugins,
   };
 
   await fs.promises.mkdir(env.jsOutDir).catch(() => {});
@@ -52,20 +44,35 @@ export async function esbuild(): Promise<[string, string] | undefined> {
           path => ({ cwd: pkg.root, path }),
         ),
       ),
-      execute: async entryPoints => {
-        await esbuildCtx?.dispose();
+      execute: async (_, entryPoints) => {
+        await disposeContexts();
         entryPoints.sort();
+        const scripts = entryPoints.filter(entry => basename(entry) === 'serviceWorker.ts');
+        const modules = entryPoints.filter(entry => !scripts.includes(entry));
         coalescedEntries = new Set(
-          entryPoints
+          modules
             .filter(entry => !standaloneEntries.has(basename(entry)))
             .map(entry => entry.replaceAll('\\', '/')),
         );
-        esbuildCtx = await es.context({ ...options, entryPoints });
-        if (env.watch) await esbuildCtx.watch();
-        else {
-          await esbuildCtx.rebuild();
-          await esbuildCtx.dispose();
-        }
+        // A classic service worker must embed its imports even when a page uses the same modules.
+        const groups = (
+          [
+            { entryPoints: modules, format: 'esm', splitting: true },
+            { entryPoints: scripts, format: 'iife', splitting: false },
+          ] satisfies es.BuildOptions[]
+        ).filter(group => group.entryPoints.length);
+        const good = new Set<es.BuildOptions>();
+        for (const group of groups)
+          contexts.push(
+            await es.context({
+              ...options,
+              ...group,
+              plugins: [condensePlugin, bundleStatus(group, good, groups.length)],
+            }),
+          );
+        if (!groups.length) env.done('esbuild', 0);
+        await Promise.all(contexts.map(ctx => (env.watch ? ctx.watch() : ctx.rebuild())));
+        if (!env.watch) await disposeContexts();
       },
     }),
   ]);
@@ -73,8 +80,34 @@ export async function esbuild(): Promise<[string, string] | undefined> {
 
 export async function stopEsbuild(): Promise<void> {
   stopTask(['bundle', 'inline']);
-  await esbuildCtx?.dispose();
-  esbuildCtx = undefined;
+  await disposeContexts();
+}
+
+async function disposeContexts(): Promise<void> {
+  await Promise.all(contexts.map(ctx => ctx.dispose()));
+  contexts = [];
+}
+
+function bundleStatus(group: es.BuildOptions, good: Set<es.BuildOptions>, count: number): es.Plugin {
+  return {
+    name: 'bundleStatus',
+    setup(build) {
+      build.onStart(() => {
+        good.delete(group);
+        env.begin('esbuild');
+      });
+      build.onEnd(result => {
+        esbuildLog(result.errors, true);
+        esbuildLog(result.warnings);
+        if (result.errors.length) env.done('esbuild', -3);
+        else {
+          bundleManifest(result.metafile);
+          good.add(group);
+          if (good.size === count) env.done('esbuild', 0);
+        }
+      });
+    },
+  };
 }
 
 function inlineTask() {
@@ -171,34 +204,20 @@ function splitPath(path: string) {
 // <pre> or <code> blocks. it trims horizontal whitespace, strips single newlines, and condenses spans
 // of 3+ down to exactly 2 newlines.
 
-const plugins = [
-  {
-    name: 'condenseLiterals',
-    setup(build: es.PluginBuild) {
-      build.onLoad({ filter: /\.ts$/ }, async (args: es.OnLoadArgs) => {
-        const normalized = args.path.replaceAll('\\', '/');
-        const source = condenseLiterals(await fs.promises.readFile(args.path, 'utf8'));
-        const siteCorePath = join(env.rootDir, 'ui/lib/src/siteCore.ts').replaceAll('\\', '/');
-        const contents = coalescedEntries.has(normalized)
-          ? `import { _siteCore } from '${siteCorePath}'; void _siteCore;\n${source}`
-          : source;
-        return { loader: 'ts', contents };
-      });
-    },
+const condensePlugin: es.Plugin = {
+  name: 'condenseLiterals',
+  setup(build: es.PluginBuild) {
+    build.onLoad({ filter: /\.ts$/ }, async (args: es.OnLoadArgs) => {
+      const normalized = args.path.replaceAll('\\', '/');
+      const source = condenseLiterals(await fs.promises.readFile(args.path, 'utf8'));
+      const siteCorePath = join(env.rootDir, 'ui/lib/src/siteCore.ts').replaceAll('\\', '/');
+      const contents = coalescedEntries.has(normalized)
+        ? `import { _siteCore } from '${siteCorePath}'; void _siteCore;\n${source}`
+        : source;
+      return { loader: 'ts', contents };
+    });
   },
-  {
-    name: 'onBundleDone',
-    setup(build: es.PluginBuild) {
-      build.onEnd(async (result: es.BuildResult) => {
-        esbuildLog(result.errors, true);
-        esbuildLog(result.warnings);
-        env.begin('esbuild');
-        env.done('esbuild', result.errors.length > 0 ? -3 : 0);
-        if (result.errors.length === 0) bundleManifest(result.metafile);
-      });
-    },
-  },
-];
+};
 
 // use regex replace but gate with a procedural scanner (measured 2-12x faster than plain V8 regex).
 // note this code scans every byte of every typescript source, so performance does matter here

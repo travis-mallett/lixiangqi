@@ -23,6 +23,7 @@ import lila.mon.extensions.*
 
 final private[api] class RoundApi(
     jsonView: JsonView,
+    roundSocket: lila.round.RoundSocket,
     noteApi: lila.round.NoteApi,
     forecastApi: lila.round.ForecastApi,
     bookmarkApi: lila.bookmark.BookmarkApi,
@@ -40,11 +41,13 @@ final private[api] class RoundApi(
 )(using Executor):
 
   def player(
-      pov: Pov,
+      ref: lila.core.game.PovRef,
       users: Preload[GameUsers],
       tour: Option[TourView]
   )(using ctx: Context): Fu[JsObject] = {
     for
+      snapshot <- roundSocket.gameAndStatus(ref.gameId)
+      pov = snapshot.game.pov(ref.color)
       initialFen <- gameRepo.initialFen(pov.game)
       users <- users.orLoad(userApi.gamePlayers(pov.game.userIdPair, pov.game.perfKey))
       prefs <- prefApi.get(users.map(_.map(_.user)), pov.color, ctx.pref)
@@ -52,6 +55,7 @@ final private[api] class RoundApi(
         (
           jsonView.playerJson(
             pov,
+            snapshot.socket,
             prefs,
             users,
             initialFen,
@@ -77,32 +81,35 @@ final private[api] class RoundApi(
   }.mon(lila.mon.round.api.player)
 
   def watcher(
-      pov: Pov,
+      ref: lila.core.game.PovRef,
       users: GameUsers,
       tour: Option[TourView],
       tv: Option[lila.round.OnTv],
       initialFenO: Option[Option[Fen.Full]] = None // Preload[Option[Fen.Full]]?
   )(using ctx: Context): Fu[JsObject] = {
     for
+      snapshot <- roundSocket.gameAndStatus(ref.gameId)
+      pov = snapshot.game.pov(ref.color)
       initialFen <- initialFenO.fold(gameRepo.initialFen(pov.game))(fuccess)
       given Translate = ctx.translate
-      (json, simul, swiss, note, bookmarked) <-
+      (simul, swiss, note, bookmarked) <-
         (
-          jsonView.watcherJson(
-            pov,
-            users,
-            ctx.pref.some,
-            ctx.me,
-            tv,
-            ctx.pref.xiangqiNotationStyle(ctx.lang),
-            initialFen,
-            ctxFlags
-          ),
           pov.game.simulId.so(simulApi.find),
           swissApi.gameView(pov),
           ctx.me.ifTrue(ctx.isMobileApi).so(noteApi.get(pov.gameId, _)),
           bookmarkApi.exists(pov.game, ctx.me)
         ).tupled
+      json = jsonView.watcherJson(
+        pov,
+        snapshot.socket,
+        users,
+        ctx.pref.some,
+        ctx.me,
+        tv,
+        ctx.pref.xiangqiNotationStyle(ctx.lang),
+        initialFen,
+        ctxFlags
+      )
     yield (
       withTournament(pov, tour)
         .compose(withSwiss(swiss))
@@ -123,18 +130,29 @@ final private[api] class RoundApi(
     )
 
   def review(
-      pov: Pov,
+      ref: lila.core.game.PovRef,
       users: GameUsers,
       tv: Option[lila.round.OnTv] = None,
       analysis: Option[Analysis] = None,
       initialFen: Option[Fen.Full],
       withFlags: ExportOptions,
       owner: Boolean = false
-  )(using ctx: Context): Fu[JsObject] =
+  )(using ctx: Context): Fu[JsObject] = {
     given Translate = ctx.translate
-    (
-      jsonView.watcherJson(
+    for
+      snapshot <- roundSocket.gameAndStatus(ref.gameId)
+      pov = snapshot.game.pov(ref.color)
+      (tour, simul, swiss, note, fco, bookmarked) <- (
+        tourApi.gameView.analysis(pov.game),
+        pov.game.simulId.so(simulApi.find),
+        swissApi.gameView(pov),
+        ctx.me.ifTrue(ctx.isMobileApi).so(noteApi.get(pov.gameId, _)),
+        owner.so(forecastApi.loadForDisplay(pov)),
+        bookmarkApi.exists(pov.game, ctx.me)
+      ).tupled
+      json = jsonView.watcherJson(
         pov,
+        snapshot.socket,
         users,
         ctx.pref.some,
         ctx.me,
@@ -142,26 +160,18 @@ final private[api] class RoundApi(
         ctx.pref.xiangqiNotationStyle(ctx.lang),
         initialFen = initialFen,
         flags = withFlags.copy(blurs = Granter.opt(_.ViewBlurs))
-      ),
-      tourApi.gameView.analysis(pov.game),
-      pov.game.simulId.so(simulApi.find),
-      swissApi.gameView(pov),
-      ctx.me.ifTrue(ctx.isMobileApi).so(noteApi.get(pov.gameId, _)),
-      owner.so(forecastApi.loadForDisplay(pov)),
-      bookmarkApi.exists(pov.game, ctx.me)
-    ).mapN: (json, tour, simul, swiss, note, fco, bookmarked) =>
-      (
-        withTournament(pov, tour)
-          .compose(withSwiss(swiss))
-          .compose(withSimul(simul))
-          .compose(withNote(note))
-          .compose(withBookmark(bookmarked))
-          .compose(withTree(pov, analysis, initialFen, withFlags))
-          .compose(withAnalysis(pov.game, analysis))
-          .compose(withForecast(pov, fco))
-      )(json)
-    .flatMap(externalEngineApi.withExternalEngines)
-      .mon(lila.mon.round.api.watcher)
+      )
+    yield (
+      withTournament(pov, tour)
+        .compose(withSwiss(swiss))
+        .compose(withSimul(simul))
+        .compose(withNote(note))
+        .compose(withBookmark(bookmarked))
+        .compose(withTree(pov, analysis, initialFen, withFlags))
+        .compose(withAnalysis(pov.game, analysis))
+        .compose(withForecast(pov, fco))
+    )(json)
+  }.flatMap(externalEngineApi.withExternalEngines).mon(lila.mon.round.api.watcher)
 
   def userAnalysisJson(
       pov: Pov,

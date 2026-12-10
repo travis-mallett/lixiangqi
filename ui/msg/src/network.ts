@@ -177,11 +177,14 @@ export function websocketHandler(ctrl: MsgCtrl) {
     ctrl.redraw();
   });
   pubsub.on('socket.open', () => {
-    if (!connected) {
+    // The inbox HTML predates this stream. The embedded card fetches its own snapshot on demand.
+    if (!ctrl.compact || !connected) {
       connected = true;
       ctrl.onReconnect();
     }
   });
+  // A late-loaded inbox module may have missed the first open. Wait until its view is mounted.
+  if (!ctrl.compact && pubsub.past('socket.hasConnected')) queueMicrotask(ctrl.onReconnect);
 
   return () => connected;
 }

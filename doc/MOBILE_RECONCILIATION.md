@@ -1,5 +1,30 @@
 # Website and mobile reconciliation
 
+## December 9, 2026 — live game recovery and delivery receipts
+
+The website changes are based on `e7c678d7717a15a0df8b986937c46cde820ed96c`.
+The gateway patch, addressed-event routing and round recovery source files
+have SHA-256 prefixes `799283eefb1c`, `c0c527de0025` and `5ef02106107e`.
+The adult app's `inboxDeliveryReconnect` receipt in
+`doc/website-reconciliation.json` records exact web and native inbox fingerprints.
+
+Adult mobile now repeats the recipient's pending-message scan if a new
+connection opens while the previous scan is in flight. The open conversation
+already refreshes on reconnect. Flutter analysis passed, with 924 tests passing
+and 19 skipped. Release the adult binary for the inbox fix.
+
+Adult and Kids native games submit moves over HTTP, track pending moves and
+read back the authoritative position over the game stream. They already guard
+input while disconnected. Both benefit from the deployed gateway correction
+on their authenticated socket routes. Neither needs the browser move queue,
+navigation changes, push worker or leaderboard resize fix. Kids has no private
+inbox or inbox socket grant and needs no binary change.
+
+Deploy Play, the patched gateway and the rebuilt browser assets together. The
+changes require no data migration. Both reconciliation queues were inspected
+and neither broad checkpoint advanced. Game records, reproduction details and
+release verification are in the [incident report](REALTIME_INCIDENT_20261209.md).
+
 ## December 8, 2026 — guest notebooks and Jieqi capture alignment
 
 Website working diff 052ea17302103c1a8853dd9e6ed12dfae50239aa. Deploy the web

@@ -45,7 +45,7 @@ final class Round(
           ctx.noBlind.so(env.game.crosstableApi.withMatchup(pov.game)),
           pov.game.isSwitchable.so(otherPovs(pov.game)),
           env.bookmark.api.exists(pov.game, ctx.me),
-          env.api.roundApi.player(pov, users, tour)
+          env.api.roundApi.player(pov.ref, users, tour)
         ).tupled
     yield
       simul.foreach(env.simul.api.onPlayerConnection(pov.game, ctx.me))
@@ -83,7 +83,7 @@ final class Round(
           if isTheft(pov) then theftResponse
           else
             for
-              data <- env.api.roundApi.player(pov, Preload(users), tour)
+              data <- env.api.roundApi.player(pov.ref, Preload(users), tour)
               chat <- getPlayerChat(pov.game, none)
             yield Ok(data.add("chat", chat.flatMap(_.game).map(_.lines))).noCache
       )
@@ -215,7 +215,7 @@ final class Round(
                     bookmarked <- env.bookmark.api.exists(pov.game, ctx.me)
                     tv = userTv.map: u =>
                       lila.round.OnTv.User(u.id)
-                    data <- env.api.roundApi.watcher(pov, users, tour, tv)
+                    data <- env.api.roundApi.watcher(pov.ref, users, tour, tv)
                     page <- renderPage:
                       views.round.watcher(
                         pov,
@@ -233,7 +233,7 @@ final class Round(
                 for
                   users <- env.user.api.gamePlayers(pov.game.userIdPair, pov.game.perfKey)
                   tour <- env.tournament.api.gameView.watcher(pov.game)
-                  data <- env.api.roundApi.watcher(pov, users, tour, tv = none)
+                  data <- env.api.roundApi.watcher(pov.ref, users, tour, tv = none)
                   analysis <- env.analyse.analyser.get(pov.game)
                   chat <- getWatcherChat(pov.game)
                 yield Ok:

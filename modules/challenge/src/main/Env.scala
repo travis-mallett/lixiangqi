@@ -42,7 +42,11 @@ final class Env(
   private val colls = wire[ChallengeColls]
 
   def version(challengeId: ChallengeId): Fu[SocketVersion] =
-    socket.rooms.ask[SocketVersion](challengeId.into(RoomId))(GetVersion.apply)
+    socket.rooms.getIfPresent(challengeId.into(RoomId)).so(_.ask[SocketVersion](GetVersion.apply))
+
+  def byIdWithVersion(id: ChallengeId): Fu[Option[(Challenge, SocketVersion)]] =
+    // Changes persist before their reload event. Read the cursor first so acceptance cannot be skipped.
+    version(id).flatMap(v => api.byId(id).dmap2(_ -> v))
 
   private lazy val joiner = wire[ChallengeJoiner]
 

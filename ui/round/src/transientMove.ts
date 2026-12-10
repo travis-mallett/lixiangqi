@@ -1,31 +1,35 @@
 import type { RoundSocket } from './socket';
 
-/* Tracks moves that were played on the board,
- * sent to the server, possibly acked,
- * but without a move response from the server yet.
- * After a delay, it will trigger a reload.
- * This might fix bugs where the board is in a
- * transient, dirty state, where clocks don't tick,
- * eventually causing the player to flag.
- * It will also help with lila-ws restarts.
- */
+// A gateway acknowledgement precedes the authoritative round move. Reconcile if that event is missed.
 export default class TransientMove {
   constructor(readonly socket: RoundSocket) {}
 
   current: number | undefined = undefined;
 
+  private readonly beforeUnload = (event: BeforeUnloadEvent): void => {
+    event.preventDefault();
+    event.returnValue = true;
+  };
+
+  protectNavigation = (pending: boolean): void => {
+    site.unload.protectMove(pending ? this.socket.recover : undefined);
+    if (pending) window.addEventListener('beforeunload', this.beforeUnload);
+    else window.removeEventListener('beforeunload', this.beforeUnload);
+  };
+
   register = (): void => {
-    this.clear();
+    clearTimeout(this.current);
+    this.protectNavigation(true);
     this.current = setTimeout(this.expire, 10000);
   };
 
   clear = (): void => {
     clearTimeout(this.current);
     this.current = undefined;
+    this.protectNavigation(false);
   };
 
   expire = (): void => {
-    // xhrText('/statlog?e=roundTransientExpire', { method: 'post' }).catch(() => {});
     this.socket.reload();
   };
 }

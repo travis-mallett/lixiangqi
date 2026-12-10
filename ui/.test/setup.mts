@@ -45,6 +45,7 @@ define(
 );
 define('site', {
   sri: '_test_sri_',
+  unload: { expected: false, protectMove() {} },
   asset: { url: (path: string) => `/assets/${path}` },
 });
 

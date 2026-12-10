@@ -58,14 +58,15 @@ final class RemoteSocket(
       logger.warn("Remote socket boot")
       onlineUserIds.set(initialUserIds)
 
+  // The gateway owns connected sessions. Its presence updates can arrive after
+  // a client has already started receiving addressed events.
   Bus.sub[SendTos]:
     case SendTos(userIds, payload) =>
-      val connectedUsers = userIds.intersect(onlineUserIds.get)
-      if connectedUsers.nonEmpty then send.exec(Out.tellUsers(connectedUsers, payload))
+      if userIds.nonEmpty then send.exec(Out.tellUsers(userIds, payload))
 
   Bus.sub[SendTo]:
     case SendTo(userId, payload) =>
-      if onlineUserIds.get.contains(userId) then send.exec(Out.tellUser(userId, payload))
+      send.exec(Out.tellUser(userId, payload))
 
   Bus.sub[SendToOnlineUser]:
     case SendToOnlineUser(userId, makePayload) =>

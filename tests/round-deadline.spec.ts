@@ -21,6 +21,8 @@ test.beforeAll(async () => {
         import RoundController from './ui/round/src/ctrl';
         import { createRoundBoard } from './ui/round/src/board';
         import { statusOf, XIANGQI_START_FEN } from './ui/lib/src/game';
+        import { unload } from './ui/site/src/reload';
+        window.site.unload = unload;
         const data = {
           game: { id: 'testgame', player: 'white', turns: 0, source: 'arena', variant: {key: 'standard'},
             speed: 'rapid', status: statusOf('started'), fen: XIANGQI_START_FEN },
@@ -152,4 +154,66 @@ test('a bank flag blocks input and an authoritative time grant reopens it', asyn
     ctrl.pluginMove('b3', 'e3');
   });
   expect(await page.evaluate(() => window.sentMoves)).toEqual(['b3e3']);
+});
+
+test('an unconfirmed correspondence move protects navigation until the server confirms it', async ({
+  page,
+}) => {
+  await page.evaluate(() => {
+    const ctrl = window.roundFixture;
+    delete ctrl.data.clock;
+    delete ctrl.data.expiration;
+    ctrl.data.correspondence = {
+      daysPerTurn: 1,
+      showBar: true,
+      white: 86400,
+      black: 86400,
+      increment: 86400,
+    };
+    ctrl.confirmMoveToggle(true);
+    ctrl.pluginMove('b3', 'e3');
+  });
+  const canLeave = () =>
+    page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })));
+  expect(await cannon(page)).toBe('cannon');
+  expect(await canLeave()).toBe(false);
+  expect(await page.evaluate(() => window.sentMoves)).toEqual([]);
+  await page.route('**/testgame*', route => route.abort());
+  const stagedRead = page.waitForEvent('requestfailed', request => request.url().includes('testgame'));
+  await page.evaluate(() => window.roundFixture.socket.recover());
+  await stagedRead;
+  expect(await page.evaluate(() => window.roundFixture.toSubmit?.u)).toBe('b3e3');
+  expect(await canLeave()).toBe(false);
+  await page.evaluate(() => {
+    const ctrl = window.roundFixture;
+    ctrl.reload(structuredClone(ctrl.data), true);
+  });
+  expect(await cannon(page)).toBe('cannon');
+  expect(await canLeave()).toBe(false);
+  expect(await page.evaluate(() => window.roundFixture.toSubmit?.u)).toBe('b3e3');
+  await page.evaluate(() => window.roundFixture.submitMove(true));
+  expect(await page.evaluate(() => window.sentMoves)).toEqual(['b3e3']);
+
+  // The HTTP watchdog can fail while the outbound move is still waiting for a connection.
+  const failedRead = page.waitForEvent('requestfailed', request => request.url().includes('testgame'));
+  await page.evaluate(() => window.roundFixture.transientMove!.expire());
+  await failedRead;
+  expect(await canLeave()).toBe(false);
+
+  // On reconnect the snapshot can arrive before the resent move has reached the round actor.
+  await page.evaluate(() => {
+    const ctrl = window.roundFixture;
+    ctrl.reload(structuredClone(ctrl.data), true);
+  });
+  expect(await canLeave()).toBe(false);
+  await page.evaluate(() => {
+    window.roundFixture.socket.receive('move', {
+      ply: 1,
+      uci: 'b3e3',
+      san: 'C8=5',
+      fen: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/4C2C1/9/RNBAKABNR b - - 1 1',
+    });
+  });
+  expect(await canLeave()).toBe(true);
+  expect(await cannon(page)).toBe('cannon');
 });

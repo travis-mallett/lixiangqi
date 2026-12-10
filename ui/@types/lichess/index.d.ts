@@ -28,7 +28,7 @@ interface Site {
     loadEsm<T>(key: string, opts?: EsmModuleOpts): Promise<T>;
     loadI18n(catalog: string): Promise<void>;
   };
-  unload: { expected: boolean };
+  unload: { expected: boolean; protectMove(recover?: () => void): void };
   redirect(o: RedirectTo, beep?: boolean): void;
   reload(err?: any): void;
   announce(d: LichessAnnouncement): void;

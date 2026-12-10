@@ -15,6 +15,10 @@ export function initModule(opts: ChallengeOpts): void {
   let accepting: boolean;
 
   wsConnect(`/challenge/${opts.data.challenge.id}/socket/v5`, opts.data.socketVersion, {
+    // After a disconnect the room history may have restarted. Re-read both the challenge and its cursor.
+    onReconnect: () => {
+      if (!accepting) site.reload();
+    },
     events: {
       reload() {
         xhr.text(opts.xhrUrl).then(html => {

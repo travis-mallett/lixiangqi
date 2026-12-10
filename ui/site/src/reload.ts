@@ -1,13 +1,24 @@
 import { promiseTimeout } from 'lib/async';
-import { wsDestroy } from 'lib/socket';
 
-let redirectInProgress: false | string = false;
+let redirectInProgress = false;
+let recoverPendingMove: (() => void) | undefined;
+let deferredRedirect: (() => void) | undefined;
 
 export const redirect = async (opts: RedirectTo, beep?: boolean) => {
   try {
     if (beep) await promiseTimeout(site.sound.play('genericNotify'), 1000);
   } catch (e) {
     console.warn(e);
+  }
+  if (recoverPendingMove) {
+    const expected = unload.expected;
+    unload.expected = false;
+    deferredRedirect = () => {
+      unload.expected = expected;
+      void redirect(opts);
+    };
+    recoverPendingMove();
+    return;
   }
   let url: string;
   if (typeof opts === 'string') url = opts;
@@ -22,20 +33,36 @@ export const redirect = async (opts: RedirectTo, beep?: boolean) => {
       ].join('');
     }
   }
-  const href = '//' + location.host + '/' + url.replace(/^\//, '');
-  redirectInProgress = href;
-  location.href = href;
+  deferredRedirect = undefined;
+  redirectInProgress = true;
+  location.href = '//' + location.host + '/' + url.replace(/^\//, '');
 };
 
-export const unload = {
+export const unload: Site['unload'] = {
   expected: false,
+  protectMove(recover) {
+    recoverPendingMove = recover;
+    // Submitting a staged move transfers its protection to the outgoing socket
+    // move in this same turn. Wait until both operations have completed.
+    if (!recover && deferredRedirect)
+      queueMicrotask(() => {
+        if (recoverPendingMove) return;
+        const resume = deferredRedirect;
+        deferredRedirect = undefined;
+        resume?.();
+      });
+  },
 };
 
 export const reload = (err?: any) => {
   if (err) console.warn(err);
   if (redirectInProgress) return;
+  if (recoverPendingMove) {
+    unload.expected = false;
+    recoverPendingMove();
+    return;
+  }
   unload.expected = true;
-  wsDestroy();
   if (location.hash) location.reload();
   else location.assign(location.href);
 };

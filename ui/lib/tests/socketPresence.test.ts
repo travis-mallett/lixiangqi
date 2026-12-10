@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 
+import { pubsub } from '../src/pubsub';
+
 class FakeWebSocket {
   static CONNECTING = 0;
   static OPEN = 1;
@@ -16,7 +18,7 @@ class FakeWebSocket {
     FakeWebSocket.instances.push(this);
   }
   send(message: string) {
-    this.sent.push(message);
+    if (this.readyState === FakeWebSocket.OPEN) this.sent.push(message);
   }
   close() {
     this.readyState = FakeWebSocket.CLOSED;
@@ -29,12 +31,18 @@ class FakeWebSocket {
 
 Object.assign(globalThis, { WebSocket: FakeWebSocket });
 document.body.dataset.socketDomains = 'localhost';
-Object.assign(globalThis, { location: window.location });
-mock.module(new URL('../src/permalog.ts', import.meta.url).href, { namedExports: { log: () => {} } });
-const { wsConnect, wsDestroy, wsSetActivity } = await import('../src/socket');
+const cash = await import('../../../public/javascripts/vendor/cash.min.js');
+Object.assign(globalThis, { location: window.location, $: cash.default });
+const diagnostics: string[] = [];
+mock.module(new URL('../src/permalog.ts', import.meta.url).href, {
+  namedExports: { log: (message: string) => diagnostics.push(message) },
+});
+const { wsAcceptSnapshot, wsConnect, wsDestroy, wsHasPendingMove, wsSetActivity } =
+  await import('../src/socket');
 
 afterEach(() => {
   wsDestroy();
+  diagnostics.length = 0;
   FakeWebSocket.instances.length = 0;
   localStorage.clear();
   mock.timers.reset();
@@ -68,4 +76,131 @@ test('shared visitor id persists and reconnect URL uses latest activity', () => 
   const secondVisitor = new URL(FakeWebSocket.instances[1].url).searchParams.get('visitor');
   assert.equal(secondVisitor, firstVisitor);
   assert.match(FakeWebSocket.instances[1].url, /activity=ai/);
+});
+
+test('heartbeat expiry signals a disconnect and resumes from the last received version', t => {
+  const status = document.body.appendChild(document.createElement('a'));
+  status.id = 'network-status';
+  t.after(() => status.remove());
+  const events: string[] = [];
+  const opened = () => events.push('open');
+  const closed = () => events.push('close');
+  pubsub.on('socket.open', opened);
+  pubsub.on('socket.close', closed);
+  t.after(() => {
+    pubsub.off('socket.open', opened);
+    pubsub.off('socket.close', closed);
+  });
+  const onReconnect = t.mock.fn();
+  wsConnect('/play/test/v6', 4, { onReconnect });
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  assert.equal(onReconnect.mock.callCount(), 0);
+  first.onmessage({ data: JSON.stringify({ v: 5 }) } as MessageEvent);
+  mock.timers.tick(9000);
+  assert.equal(status.textContent, String(i18n.site.reconnecting));
+  assert.equal(first.readyState, FakeWebSocket.CLOSED);
+  const second = FakeWebSocket.instances[1];
+  assert.equal(new URL(second.url).searchParams.get('v'), '5');
+  second.open();
+  assert.equal(status.textContent, String(i18n.site.online));
+  second.close();
+  second.onclose({ wasClean: false, code: 1006 } as CloseEvent);
+  mock.timers.tick(3500);
+  FakeWebSocket.instances[2].open();
+  assert.deepEqual(events, ['open', 'close', 'open', 'close', 'open']);
+  assert.equal(onReconnect.mock.callCount(), 2);
+});
+
+test('failed handshakes require one catch-up on the first successful open', t => {
+  const onReconnect = t.mock.fn();
+  wsConnect('/play/test/v6', 0, { onReconnect });
+  mock.timers.tick(9000);
+  mock.timers.tick(9000);
+  assert.equal(onReconnect.mock.callCount(), 0);
+  FakeWebSocket.instances[2].open();
+  assert.equal(onReconnect.mock.callCount(), 1);
+  assert.equal(diagnostics.length, 2);
+  assert.match(diagnostics[0], /^Socket play disconnected \(handshake timeout,/);
+  assert.match(diagnostics[1], /^Socket play transport reopened after \d+ms$/);
+  assert.ok(diagnostics.every(line => !line.includes('/play/test/v6')));
+});
+
+test('a newer snapshot advances the cursor past duplicate events and stale snapshots', () => {
+  const received: string[] = [];
+  wsConnect('/play/test/v6', 1, { receive: (_, data: string) => received.push(data) });
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  assert.equal(wsAcceptSnapshot(3), true);
+  first.onmessage({ data: JSON.stringify({ t: 'move', d: 'duplicate', v: 3 }) } as MessageEvent);
+  first.onmessage({ data: JSON.stringify({ t: 'move', d: 'new', v: 4 }) } as MessageEvent);
+  assert.equal(wsAcceptSnapshot(3), false);
+  assert.deepEqual(received, ['new']);
+  mock.timers.tick(9000);
+  assert.equal(new URL(FakeWebSocket.instances[1].url).searchParams.get('v'), '4');
+});
+
+test('the first item of a batch can wait for a missing version just like a standalone event', () => {
+  const received: string[] = [];
+  wsConnect('/challenge/test/socket/v5', 1, { receive: t => received.push(t) });
+  const socket = FakeWebSocket.instances[0];
+  socket.open();
+  socket.onmessage({
+    data: JSON.stringify({
+      t: 'batch',
+      d: [
+        { t: 'later', v: 3 },
+        { t: 'earlier', v: 2 },
+      ],
+    }),
+  } as MessageEvent);
+  mock.timers.tick(200);
+  assert.deepEqual(received, ['earlier', 'later']);
+});
+
+test('moves queued before opening are registered once and stop retransmitting after acknowledgement', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const connection = wsConnect('/play/test/v6', 0);
+  const socket = FakeWebSocket.instances[0];
+  connection.send('move', { u: 'a1a2' }, { ackable: true });
+  assert.equal(wsHasPendingMove(), true);
+  now = 4000;
+  mock.timers.tick(4000);
+  socket.open();
+  const moves = () => socket.sent.filter(s => s.includes('"move"')).map(s => JSON.parse(s));
+  assert.equal(moves().length, 1);
+  assert.equal(wsHasPendingMove(), true);
+  socket.onmessage({ data: JSON.stringify({ t: 'ack', d: moves()[0].d.a }) } as MessageEvent);
+  assert.equal(wsHasPendingMove(), false);
+  now = 8000;
+  mock.timers.tick(4000);
+  assert.equal(moves().length, 1);
+});
+
+test('messages submitted after a native close wait for the replacement connection', () => {
+  const connection = wsConnect('/socket/v5', false);
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  first.close();
+  first.onclose({ code: 1006 } as CloseEvent);
+  connection.send('talk', 'hello');
+  mock.timers.tick(3500);
+  const second = FakeWebSocket.instances[1];
+  second.open();
+  assert.ok(second.sent.includes(JSON.stringify({ t: 'talk', d: 'hello' })));
+});
+
+test('returning to a long-idle inbox restores the default connection', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  wsConnect('/socket/v5', false, { options: { pongTimeout: 3 * 60 * 60 * 1000 } });
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  now = 11 * 60 * 1000;
+  mock.timers.tick(10_000);
+  mock.timers.tick(2 * 60 * 60 * 1000);
+  assert.equal(first.readyState, FakeWebSocket.CLOSED);
+  document.dispatchEvent(new window.Event('visibilitychange'));
+  assert.equal(FakeWebSocket.instances.length, 2);
 });

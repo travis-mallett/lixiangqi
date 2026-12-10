@@ -54,6 +54,39 @@ for (const width of [320, 390, 430, 540, 768, 1024, 1440])
     await page.screenshot({ path: testInfo.outputPath('header.png') });
   });
 
+test('the homepage leaderboard fits complete rows without resize loop errors', async ({ page }) => {
+  const bundle = await build({
+    entryPoints: ['ui/lobby/src/leaderboard.ts'],
+    bundle: true,
+    format: 'iife',
+    globalName: 'leaderboard',
+    write: false,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const rows = Array.from({ length: 15 }, (_, i) => `<tr><td>Player ${i + 1}</td></tr>`).join('');
+  await page.setContent(`<style>${css}</style><div class="lobby__right-rail" style="max-width:310px">
+    <section class="lobby__leaderboard"><header class="lobby__leaderboard__header">Leaderboard</header>
+    <div class="lobby__leaderboard__scroll"><table><thead><tr><th>Player</th></tr></thead>
+    <tbody>${rows}</tbody></table></div></section></div>`);
+  await page.evaluate(() => {
+    window.addEventListener('error', event => {
+      if (event.message.startsWith('ResizeObserver loop'))
+        document.documentElement.dataset.resizeWarning = event.message;
+    });
+  });
+  await page.addScriptTag({ content: bundle.outputFiles[0].text + '\nleaderboard.fitLeaderboards();' });
+  const visible = page.locator('tbody tr:not([hidden])');
+  await expect(visible).toHaveCount(15);
+  await page.setViewportSize({ width: 2048, height: 1280 });
+  await expect.poll(() => visible.count()).toBeLessThan(15);
+  const last = await visible.last().boundingBox();
+  const card = await page.locator('.lobby__leaderboard').boundingBox();
+  expect(last!.y + last!.height).toBeLessThanOrEqual(card!.y + card!.height);
+  await page.setViewportSize({ width: 768, height: 900 });
+  await expect(visible).toHaveCount(15);
+  await expect(page.locator('html')).not.toHaveAttribute('data-resize-warning', /.+/);
+});
+
 test('Three Kingdoms embed starts image readiness and reveals a populated board', async ({ page }) => {
   await page.route('http://homepage.test/', route => route.fulfill({ body: '<html lang="en"></html>' }));
   await page.route('http://homepage.test/assets/**', route =>
