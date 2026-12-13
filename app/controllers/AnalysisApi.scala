@@ -96,11 +96,13 @@ final class AnalysisApi(env: Env) extends LilaController(env) with lila.web.Thef
       ownedPovForReq(game).filterNot(_.player.hasUser) match
         case None => notFound
         case Some(pov) =>
-          Ok(Json.obj(
-            "analysis" -> notebookAnalysis(pov),
-            "canForecast" -> game.forecastable,
-            "onMyTurn" -> (game.turnColor == pov.color)
-          )).noCache.toFuccess
+          Ok(
+            Json.obj(
+              "analysis" -> notebookAnalysis(pov),
+              "canForecast" -> game.forecastable,
+              "onMyTurn" -> (game.turnColor == pov.color)
+            )
+          ).noCache.toFuccess
 
   def notebookGet(gameId: GameId) = AuthOrScoped(_.Web.Mobile) { ctx ?=> me ?=>
     Found(env.round.proxyRepo.game(gameId).orElse(env.game.gameRepo.game(gameId))): game =>

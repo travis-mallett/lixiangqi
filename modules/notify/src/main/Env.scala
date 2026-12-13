@@ -14,7 +14,11 @@ final class Env(
     getLightUserSync: lila.core.LightUser.GetterSync,
     cacheApi: lila.memo.CacheApi,
     subsRepo: lila.core.relation.SubscriptionRepo
-)(using executor: Executor, materializer: org.apache.pekko.stream.Materializer, translator: lila.core.i18n.Translator):
+)(using
+    executor: Executor,
+    materializer: org.apache.pekko.stream.Materializer,
+    translator: lila.core.i18n.Translator
+):
 
   lazy val jsonHandlers = wire[JSONHandlers]
 

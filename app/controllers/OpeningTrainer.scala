@@ -12,8 +12,9 @@ final class OpeningTrainer(env: Env) extends LilaController(env):
   private def serve(using Context): Fu[Result] =
     Ok.page(views.openingTrainer(env.fishnet.explorerEndpoint)).map(_.enforceCrossSiteIsolation)
 
-  private val recentOpenings = env.memo.cacheApi[UserId, Vector[FinishedOpening]](32, "openingTrainer.recentGames"):
-    _.maximumSize(256).expireAfterWrite(1.minute).buildAsyncFuture(recentGames)
+  private val recentOpenings =
+    env.memo.cacheApi[UserId, Vector[FinishedOpening]](32, "openingTrainer.recentGames"):
+      _.maximumSize(256).expireAfterWrite(1.minute).buildAsyncFuture(recentGames)
 
   def action = OpenOrScopedBody(parse.json(maxLength = 8192))(_.Mobile.OpeningTrainer): ctx ?=>
     val json = ctx.body.body

@@ -46,4 +46,3 @@ final class LobbyOffer(env: Env) extends LilaController(env):
               Ok(Json.obj("existing" -> game.map(kingdoms.json.preview(_, me.userId)))).noCache
         case _ => fuccess(NotFound.noCache)
   }
-

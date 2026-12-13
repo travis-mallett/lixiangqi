@@ -215,7 +215,8 @@ final class NotifyApi(
 
   def tournamentReminder(tour: lila.core.misc.push.TourSoon, message: String): Funit =
     val path = if tour.swiss then "swiss" else "tournament"
-    val link = GenericLink(s"/$path/" + tour.tourId, tour.tourName.some, message.some, lila.ui.Icon.Trophy.value)
+    val link =
+      GenericLink(s"/$path/" + tour.tourId, tour.tourName.some, message.some, lila.ui.Icon.Trophy.value)
     prefs.getAllows(tour.userIds, PrefEvent.tournamentSoon).flatMap(bellMany(_, link))
 
   private def bellMany(recips: Iterable[NotifyAllows], content: NotificationContent): Funit =

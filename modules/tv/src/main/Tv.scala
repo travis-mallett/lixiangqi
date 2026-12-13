@@ -46,7 +46,9 @@ final class Tv(
       _.map(gameProxy.game).parallel.map(_.flatten)
 
   def currentGames(channel: Channel): Fu[List[Game]] =
-    getGames(channel, 15).map(_.filter(g => g.isBeingPlayed && !g.hasCorrespondenceClock && channel.isFresh(g)))
+    getGames(channel, 15).map(
+      _.filter(g => g.isBeingPlayed && !g.hasCorrespondenceClock && channel.isFresh(g))
+    )
 
   def currentGameCount: Fu[Int] =
     Channel.navigation.traverse(currentGames).map(_.flatten.map(_.id).distinct.size)
