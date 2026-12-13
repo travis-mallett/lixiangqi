@@ -1472,7 +1472,7 @@
   <string name="jungleAnimalSounds">Ήχοι ζώων</string>
   <string name="jungleThemePresets">Θέμα</string>
   <string name="junglePieceRanks">Βαθμοί ισχύος κομματιών</string>
-  <string name="jungleStrongestToWeakest">8 ισχυρότερο → 1</string>
+  <string name="jungleStrongestToWeakest">Τα ισχυρότερα ζώα μπορούν να αιχμαλωτίσουν τα ασθενέστερα.</string>
   <string name="jungleObjectiveLabel">Στόχος:</string>
   <string name="jungleObjectiveText">Βάλτε οποιοδήποτε κομμάτι σας στη φωλιά του αντιπάλου.</string>
   <string name="jungleRuleRanksLead">Βαθμοί ισχύος:</string>

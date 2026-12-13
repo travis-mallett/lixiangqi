@@ -1422,7 +1422,7 @@ Kosongkan untuk memulai permainan dari posisi awal yang normal.</string>
   <string name="jungleAnimalSounds">Suara hewan</string>
   <string name="jungleThemePresets">Tema</string>
   <string name="junglePieceRanks">Pangkat hewan</string>
-  <string name="jungleStrongestToWeakest">8 terkuat → 1</string>
+  <string name="jungleStrongestToWeakest">Hewan yang lebih kuat dapat menangkap yang lebih lemah.</string>
   <string name="jungleObjectiveLabel">Tujuan:</string>
   <string name="jungleObjectiveText">Masukkan salah satu hewan Anda ke sarang lawan.</string>
   <string name="jungleRuleRanksLead">Pangkat:</string>

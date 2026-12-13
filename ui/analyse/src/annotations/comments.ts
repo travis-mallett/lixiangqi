@@ -72,5 +72,5 @@ export function currentComments(ctrl: AnalyseCtrl, includingMine: boolean): VNod
     })
     .filter((v): v is VNode => !!v);
   if (!rendered.length) return;
-  return h('div.study__comments-other', rendered);
+  return h('div.study__comments-other', { key: `${scopeId}:${path}` }, rendered);
 }

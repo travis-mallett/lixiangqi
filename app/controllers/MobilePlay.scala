@@ -29,7 +29,7 @@ final class MobilePlay(env: Env) extends LilaController(env):
   def home = AnonOrScoped(_.Mobile.Play): ctx ?=>
     for
       me <- ctx.me.traverse(me => env.user.api.withPerfs(me.value))
-      lobby <- env.api.lobbyApi.get(using me)
+      lobby <- env.api.lobbyApi.get(complete = getBool("allPlaying"))(using me)
     yield
       val socketDomain = env.net.socketDomains.headOption.getOrElse(ctx.req.host)
       val scheme = if env.net.baseUrl.value.startsWith("https:") then "wss" else "ws"
@@ -101,6 +101,33 @@ final class MobilePlay(env: Env) extends LilaController(env):
               .inject(jsonOkResult)
               .recover:
                 case error: lila.core.round.BenignError => BadRequest(jsonError(error.getMessage))
+
+  // The player room is keyed by the game, never by a recipient or the watcher suffix.
+  // Tournament, Swiss and simul games use event rooms instead.
+  private def withPlayerChat(id: GameAnyId)(f: Pov => Fu[Result])(using ctx: Context, me: Me): Fu[Result] =
+    import lila.round.RoundGame.hasChat
+    if ctx.kid.yes || ctx.oauth.exists(_.has(_.Kid.Enable)) then fuccess(Forbidden)
+    else
+      withPov(id): pov =>
+        if !pov.player.isUser(me.userId) || !pov.game.hasChat then notFoundJson("No player room")
+        else f(pov)
+
+  def playerChat(id: GameAnyId) = Scoped(_.Mobile.Play) { ctx ?=> me ?=>
+    withPlayerChat(id): pov =>
+      env.round.mobile
+        .getPlayerChat(pov.game, isAuth = true)
+        .map:
+          case Some(chat) => Ok(Json.obj("room" -> "player", "lines" -> chat.lines)).noCache
+          case None => NotFound
+  }
+
+  def playerChatWrite(id: GameAnyId) = ScopedBody(parse.anyContent)(Seq(_.Mobile.Play)) { ctx ?=> me ?=>
+    withPlayerChat(id): pov =>
+      val fields = ctx.body.body.asFormUrlEncoded.getOrElse(Map.empty)
+      MobilePlay.playerMessage(fields) match
+        case Some(text) => env.round.messenger.owner(pov.gameId, me.userId, text).inject(jsonOkResult)
+        case None => JsonBadRequest("Invalid player chat message")
+  }
 
   def command(id: GameAnyId, cmd: String) = AnonOrScopedBody(parse.anyContent)(_.Mobile.Play): ctx ?=>
     withPov(id): pov =>
@@ -210,6 +237,14 @@ final class MobilePlay(env: Env) extends LilaController(env):
       )
 
 private[controllers] object MobilePlay:
+  // Slash commands can redirect a message to spectators. This composer is player-only.
+  def playerMessage(fields: Map[String, Seq[String]]): Option[String] =
+    fields
+      .get("text")
+      .collect { case Seq(text) => text.trim }
+      .filter: text =>
+        text.nonEmpty && text.length <= lila.chat.Line.textMaxSize && !text.startsWith("/")
+
   def legacySocketToken(headers: Headers, authenticated: Boolean)(bearer: => Option[String]): Option[String] =
     if authenticated && !headers.get("X-Mobile-Socket-Auth").contains("bearer") then bearer
     else None

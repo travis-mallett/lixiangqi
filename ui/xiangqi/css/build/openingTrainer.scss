@@ -843,10 +843,10 @@ html:not(.dark, .transp) .ot-side-tab.is-active[data-side='red'] {
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.85rem;
-  border: 1px solid rgb(227 155 43 / 0.48);
+  border: 1px solid $c-link;
   border-radius: 7px;
-  background: rgb(227 155 43 / 0.1);
-  color: var(--ot-amber);
+  background: transparent;
+  color: $c-link;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -858,7 +858,7 @@ html:not(.dark, .transp) .ot-side-tab.is-active[data-side='red'] {
   }
 
   &:hover {
-    background: rgb(227 155 43 / 0.2);
+    background: var(--ot-bg-active);
   }
 }
 
@@ -1301,6 +1301,7 @@ html:not(.dark, .transp) .ot-chip.is-active {
 
 .ot-saved-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem;
   padding: 0.8rem 0.85rem;
@@ -1320,6 +1321,104 @@ html:not(.dark, .transp) .ot-chip.is-active {
   &.is-paused {
     opacity: 0.62;
   }
+}
+
+.ot-orders,
+.ot-branch,
+.ot-gap-list {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ot-branch {
+  grid-column: 1 / -1;
+  flex: 1 0 100%;
+  cursor: default;
+}
+
+.ot-orders {
+  background: var(--ot-bg-active);
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border-radius: 0.4rem;
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+.ot-line,
+.ot-orders strong,
+.ot-rejoins,
+.ot-branch-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ot-rejoins {
+  color: $c-good;
+}
+
+.ot-line,
+.ot-branch-summary {
+  justify-content: space-between;
+  font-size: 0.82rem;
+
+  .opening-trainer__meter {
+    color: var(--ot-green);
+    flex: 1;
+    min-width: 3rem;
+  }
+}
+
+.ot-route {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding: 0.35rem 0;
+  color: $c-link;
+  background: transparent;
+  cursor: pointer;
+  font-weight: 600;
+  text-align: start;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &[aria-expanded='true'] .ot-icon {
+    transform: rotate(180deg);
+  }
+}
+
+.ot-gap-list {
+  max-height: 16rem;
+  overflow: auto;
+  color: var(--ot-text-dim);
+
+  button {
+    justify-content: space-between;
+    border-top: 1px solid var(--ot-border);
+
+    small {
+      color: var(--ot-text-dim);
+    }
+  }
+}
+
+.ot-pos-alert.is-gap {
+  display: block;
+  color: $c-warn;
+}
+
+.ot-hint-help {
+  color: var(--ot-text-dim);
 }
 
 .ot-saved-check {
@@ -1679,6 +1778,7 @@ html:not(.dark, .transp) .ot-chip.is-active {
 .ot-practice-panel__meta,
 .ot-counters {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.55rem;
 }
@@ -2255,11 +2355,22 @@ html:not(.dark, .transp) .ot-chip.is-active {
     height: auto;
 
     &__top {
+      position: relative;
       padding: 0.55rem 0.75rem;
     }
 
     &__bottom {
       padding: 0.45rem 0.75rem 0.6rem;
+    }
+  }
+
+  // Anchor both metric explanations to the header. Either metric can
+  // wrap to the next line or sit against the edge of a narrow viewport.
+  .ot-info-tip {
+    position: static;
+
+    &__bubble {
+      width: min(20rem, 95%);
     }
   }
 

@@ -40,7 +40,7 @@
   <string name="black">Repertoár černých</string>
   <string name="bookStats">Tahů: %1$s · zvládnuto %2$s%% · k opakování: %3$s</string>
   <string name="build">Sestavit repertoár</string>
-  <string name="gap">Najít největší mezeru</string>
+  <string name="gap">Na největší mezeru</string>
   <string name="localGap">Najít mezeru v tomto zahájení</string>
   <string name="branches">Prozkoumat uložené varianty</string>
   <string name="autofill">Doplnit z mistrovských partií</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Uložené tahy: %s</string>
   <string name="tools">Nástroje repertoáru</string>
   <string name="sessionResults">Výsledky tréninku</string>
-  <string name="correctCount">Správné tahy: %s</string>
+  <string name="correctCount">Napoprvé %s</string>
   <string name="missedCount">Chybné tahy: %s</string>
   <string name="gapsTitle">Doplňte mezery</string>
   <string name="candidates">Možné tahy</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Odchylky (%s)</string>
   <string name="coverageShort">Pokrytí</string>
   <string name="masteryShort">Zvládnutí tahů</string>
-  <string name="fixNextGap">Připravte si další chybějící odpověď</string>
   <string name="allGapsCovered">Připravili jste každou pozici, která se objeví alespoň jednou v %s hrách.</string>
   <string name="startChip">Začněte</string>
   <string name="analysisShort">Analýza</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Režim analýzy</string>
   <string name="scratchpadHint">Vyzkoušejte tahy zde, aniž byste změnili svůj úvodní repertoár.</string>
   <string name="exitScratchpad">Konec</string>
+  <string name="remainingCount">Zbývá %s</string>
+  <string name="gapCount">Mezery · %s</string>
+  <string name="gapPrompt">Na %s není uložená odpověď. Vyberte tah.</string>
+  <string name="rejoinsLine">Přechází do uložené varianty</string>
+  <string name="transposition">Přehození tahů</string>
+  <string name="backToGaps">Zpět na mezery</string>
+  <string name="gapHelp">Otevření mezery nepřidá tahy.</string>
+  <string name="hintHelp">Nápověda se počítá jako chyba.</string>
+  <string name="replayLine">Přehrát variantu</string>
+  <string name="newLine">Nová varianta</string>
+  <string name="autoReplay">Automaticky přehrát při změně varianty</string>
 </resources>

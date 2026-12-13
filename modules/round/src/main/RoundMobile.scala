@@ -166,7 +166,7 @@ final class RoundMobile(
     .add("enablePremove", pref.premove)
     .add("submitMove", roundJson.submitMovePref(pref, game, nvui = false))
 
-  private def getPlayerChat(game: Game, isAuth: Boolean): Fu[Option[Chat.RestrictedLines]] =
+  def getPlayerChat(game: Game, isAuth: Boolean): Fu[Option[Chat.RestrictedLines]] =
     game.hasChat.so:
       for
         chat <- chatApi.playerChat.findIf(game.id.into(ChatId), !game.justCreated)

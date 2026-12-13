@@ -1276,7 +1276,7 @@ LiXiangQi risque de ne pas fonctionner correctement.</string>
   <string name="jungleAnimalSounds">Sons des animaux</string>
   <string name="jungleThemePresets">Thème</string>
   <string name="junglePieceRanks">Rangs des pièces</string>
-  <string name="jungleStrongestToWeakest">Du plus fort au plus faible : 8 → 1</string>
+  <string name="jungleStrongestToWeakest">Les animaux plus forts peuvent capturer les plus faibles.</string>
   <string name="jungleObjectiveLabel">Objectif :</string>
   <string name="jungleObjectiveText">Faites entrer l’une de vos pièces dans la tanière adverse.</string>
   <string name="jungleRuleRanksLead">Rangs :</string>

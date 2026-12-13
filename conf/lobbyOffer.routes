@@ -1,0 +1,3 @@
+GET   /lobby/seeks                           controllers.lobbyOffer.LobbyOffer.seeks
+GET   /lobby/seek/$id<\w{8}>/preview        controllers.lobbyOffer.LobbyOffer.seekPreview(id: String)
+GET   /lobby/kingdom-offer/$id<\w{8}>/preview controllers.lobbyOffer.LobbyOffer.kingdomPreview(id: GameId)

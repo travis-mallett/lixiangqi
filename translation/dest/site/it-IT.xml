@@ -1282,7 +1282,7 @@ Tutti i costi operativi, lo sviluppo e i contenuti sono finanziati esclusivament
   <string name="jungleAnimalSounds">Versi degli animali</string>
   <string name="jungleThemePresets">Tema</string>
   <string name="junglePieceRanks">Grado dei pezzi</string>
-  <string name="jungleStrongestToWeakest">Dal più forte (8) al più debole (1)</string>
+  <string name="jungleStrongestToWeakest">Gli animali più forti possono catturare quelli più deboli.</string>
   <string name="jungleObjectiveLabel">Obiettivo:</string>
   <string name="jungleObjectiveText">Porta uno dei tuoi pezzi nella tana avversaria.</string>
   <string name="jungleRuleRanksLead">Gradi:</string>

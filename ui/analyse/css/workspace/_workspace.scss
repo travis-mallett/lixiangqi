@@ -864,14 +864,14 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
     flex-direction: column;
     padding: 0.55rem 0.7rem 0.6rem;
     gap: 0.45rem;
-    overflow: hidden;
+    overflow-y: auto;
 
-    &.readonly {
-      overflow-y: auto;
+    &.readonly .study__comments-other {
+      max-height: none;
     }
 
     .study__comments-other {
-      flex: 0 1 auto;
+      flex: none;
       max-height: 45%;
       overflow-y: auto;
 

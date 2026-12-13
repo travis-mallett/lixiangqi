@@ -13,9 +13,9 @@ final class Pref(env: Env) extends LilaController(env):
   private def api = env.pref.api
   private def forms = lila.pref.PrefForm
 
-  def variantAppearance(variant: String) = AuthBody { ctx ?=> me ?=>
+  private def variantForm(variant: String) =
     import play.api.data.{ Form, Forms }
-    val form = Form(
+    Form(
       Forms
         .mapping(
           "boardTheme" -> Forms.text,
@@ -27,7 +27,9 @@ final class Pref(env: Env) extends LilaController(env):
         )
         .verifying("Invalid variant appearance", v => lila.pref.VariantAppearance.valid(variant, v))
     )
-    bindForm(form)(
+
+  def variantAppearance(variant: String) = AuthBody { ctx ?=> me ?=>
+    bindForm(variantForm(variant))(
       jsonFormError,
       value =>
         api
@@ -128,7 +130,21 @@ final class Pref(env: Env) extends LilaController(env):
           )
 
   def apiSet(name: String) = ScopedBody(_.Web.Mobile, _.Preference.Write) { ctx ?=> me ?=>
-    if name == "language" then
+    if name == "jungleAppearance" then
+      bindForm(variantForm("jungle"))(
+        jsonFormError,
+        value =>
+          api
+            .setPref(
+              me,
+              p =>
+                p.copy(appearance =
+                  p.appearance.copy(variants = p.appearance.variants.updated("jungle", value))
+                )
+            )
+            .inject(NoContent)
+      )
+    else if name == "language" then
       bindForm(lila.i18n.LangForm.select)(
         jsonFormError,
         code => env.user.repo.setLang(me, lila.i18n.LangPicker.byStr(code).get).inject(NoContent)

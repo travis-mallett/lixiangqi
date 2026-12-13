@@ -39,7 +39,7 @@
   <string name="black">Répertoire des Noirs</string>
   <string name="bookStats">%1$s coups · %2$s %% de maîtrise · %3$s à réviser</string>
   <string name="build">Construire le répertoire</string>
-  <string name="gap">Trouver la principale lacune</string>
+  <string name="gap">Voir la plus grande lacune</string>
   <string name="localGap">Trouver une lacune dans cette ouverture</string>
   <string name="branches">Parcourir les variantes enregistrées</string>
   <string name="autofill">Compléter à partir de parties de maîtres</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Coups enregistrés : %s</string>
   <string name="tools">Outils du répertoire</string>
   <string name="sessionResults">Résultats de la séance</string>
-  <string name="correctCount">Coups corrects : %s</string>
+  <string name="correctCount">Du premier coup %s</string>
   <string name="missedCount">Coups manqués : %s</string>
   <string name="gapsTitle">Combler les lacunes</string>
   <string name="candidates">Coups candidats</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Écarts (%s)</string>
   <string name="coverageShort">Couverture</string>
   <string name="masteryShort">Maîtrise</string>
-  <string name="fixNextGap">Préparer la prochaine réponse manquante</string>
   <string name="allGapsCovered">Vous avez préparé chaque position qui apparaît au moins une fois dans %s parties.</string>
   <string name="startChip">Commencer</string>
   <string name="analysisShort">Analyse</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Mode d'analyse</string>
   <string name="scratchpadHint">Essayez des mouvements ici sans changer votre répertoire d'ouverture.</string>
   <string name="exitScratchpad">Quitter</string>
+  <string name="remainingCount">Reste %s</string>
+  <string name="gapCount">Lacunes · %s</string>
+  <string name="gapPrompt">Aucune réponse enregistrée à %s. Choisissez votre coup.</string>
+  <string name="rejoinsLine">Rejoint une variante enregistrée</string>
+  <string name="transposition">Transposition</string>
+  <string name="backToGaps">Retour aux lacunes</string>
+  <string name="gapHelp">Consulter une lacune n’ajoute aucun coup.</string>
+  <string name="hintHelp">Utiliser un indice compte comme une erreur.</string>
+  <string name="replayLine">Rejouer la variante</string>
+  <string name="newLine">Nouvelle variante</string>
+  <string name="autoReplay">Rejouer automatiquement à chaque changement de variante</string>
 </resources>

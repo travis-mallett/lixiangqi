@@ -40,7 +40,7 @@
   <string name="black">Siyah repertuvarı</string>
   <string name="bookStats">%1$s hamle · %%%2$s ustalık · %3$s hamlenin tekrar zamanı geldi</string>
   <string name="build">Repertuvar oluştur</string>
-  <string name="gap">En büyük eksiği bul</string>
+  <string name="gap">En büyük eksiğe git</string>
   <string name="localGap">Bu açılışta bir eksik bul</string>
   <string name="branches">Kayıtlı devam yollarını incele</string>
   <string name="autofill">Usta oyunlarından otomatik doldur</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Kayıtlı hamleler: %s</string>
   <string name="tools">Repertuvar araçları</string>
   <string name="sessionResults">Oturum sonuçları</string>
-  <string name="correctCount">Doğru hamleler: %s</string>
+  <string name="correctCount">İlk denemede %s</string>
   <string name="missedCount">Kaçırılan hamleler: %s</string>
   <string name="gapsTitle">Eksikleri tamamla</string>
   <string name="candidates">Aday hamleler</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Sapmalar (%s)</string>
   <string name="coverageShort">Kapsam</string>
   <string name="masteryShort">Ustalık</string>
-  <string name="fixNextGap">Bir sonraki eksik yanıtı hazırlayın</string>
   <string name="allGapsCovered">%s oyunda en az bir kez meydana gelen her pozisyonu hazırladınız.</string>
   <string name="startChip">Başlat</string>
   <string name="analysisShort">Analiz</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Analiz Modu</string>
   <string name="scratchpadHint">Açılış repertuarınızı değiştirmeden buradaki hareketleri deneyin.</string>
   <string name="exitScratchpad">Çıkış</string>
+  <string name="remainingCount">Kalan %s</string>
+  <string name="gapCount">Eksikler · %s</string>
+  <string name="gapPrompt">%s için kayıtlı yanıt yok. Hamlenizi seçin.</string>
+  <string name="rejoinsLine">Kayıtlı varyanta döner</string>
+  <string name="transposition">Hamle sırası değişimi</string>
+  <string name="backToGaps">Eksiklere dön</string>
+  <string name="gapHelp">Eksiği açmak hamle eklemez.</string>
+  <string name="hintHelp">İpucu kullanmak hata sayılır.</string>
+  <string name="replayLine">Varyantı oynat</string>
+  <string name="newLine">Yeni varyant</string>
+  <string name="autoReplay">Varyant değişince otomatik oynat</string>
 </resources>

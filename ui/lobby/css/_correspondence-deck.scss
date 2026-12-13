@@ -196,3 +196,20 @@
     }
   }
 }
+.lobby__correspondence-dialog {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 28rem;
+
+  &-board {
+    width: min(100%, 15rem, 40vh);
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+}

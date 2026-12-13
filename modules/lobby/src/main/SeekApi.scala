@@ -7,6 +7,7 @@ final class SeekApi(
     userApi: lila.core.user.UserApi,
     config: SeekApi.Config,
     biter: Biter,
+    gameRepo: lila.core.game.GameRepo,
     relationApi: lila.core.relation.RelationApi,
     cacheApi: lila.memo.CacheApi
 )(using Executor):
@@ -56,6 +57,17 @@ final class SeekApi(
 
   def find(id: String): Fu[Option[Seek]] =
     coll.find($id(id)).one[Seek]
+
+  def findAutomaticMatch(seek: Seek): Fu[Option[Seek]] =
+    forUser(seek.user).flatMap: seeks =>
+      val candidates = seeks.filter(_.compatibleWith(seek))
+      (candidates, lila.xiangqi.GameVariant.fromKey(seek.gameVariant)) match
+        case (Nil, _) | (_, Left(_)) => fuccess(None)
+        case (_, Right(variant)) =>
+          gameRepo
+            .activeCorrespondenceOpponents(seek.user.id, variant)
+            .map: opponents =>
+              candidates.find(s => !opponents(s.user.id))
 
   def insert(seek: Seek) = for
     _ <- coll.insert.one(seek)

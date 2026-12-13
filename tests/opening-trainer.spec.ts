@@ -153,3 +153,93 @@ for (const [width, height, theme] of [
     }
   });
 }
+
+async function prepareLines(page: Page, path: string) {
+  await settled(page);
+  await page.evaluate(async path => {
+    let revision = 0;
+    const guest = localStorage.getItem('openingTrainer.guest');
+    async function send(action: string, value = '') {
+      const res = await fetch('/opening-trainer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+        body: JSON.stringify({ action, value, revision, guest, studio: true }),
+      });
+      if (!res.ok) throw Error(action + ' ' + res.status);
+      revision = (await res.json()).revision;
+    }
+    await send('view');
+    await send('setPath', 'h3e3 h10g8 c4c5 b10c8');
+    await send('studioAddMove', 'h1g3');
+    await send('setPath', 'c4c5 b10c8 h3e3 h10g8');
+    await send('studioAddMove', 'g4g5');
+    await send('setPath', path);
+  }, path);
+  await page.reload();
+  await settled(page);
+}
+
+test('saved transpositions share replies and navigating a branch gap leaves the repertoire intact', async ({
+  page,
+}) => {
+  await page.goto('/opening-trainer');
+  await prepareLines(page, 'h3e3 h10g8 c4c5 b10c8');
+  const orders = page.locator('.ot-orders');
+  await expect(orders).toContainText('Transposition');
+  await expect(page.locator('.ot-saved-card')).toHaveCount(2);
+  await orders.locator('button').first().click();
+  await settled(page);
+  await expect(orders).toContainText('C2=5');
+  await expect(page.locator('.ot-saved-card')).toHaveCount(2);
+  await page.locator('.ot-chip').first().click();
+  await settled(page);
+  const saved = page.locator('.ot-saved-card');
+  await expect(saved).toHaveCount(2);
+  await saved.first().locator('[data-gaps]').click();
+  await page.locator('.ot-gap-list:visible button').first().click();
+  await settled(page);
+  await expect(page.locator('.ot-pos-alert.is-gap')).toBeVisible();
+  await page.getByText('Back to gaps', { exact: true }).click();
+  await settled(page);
+  await expect(saved).toHaveCount(2);
+  await expect(page.locator('.ot-gap-list:visible')).toHaveCount(1);
+  await page.getByText('Go to biggest gap', { exact: true }).click();
+  await settled(page);
+  await expect(page.locator('.ot-pos-alert.is-gap')).toBeVisible();
+});
+
+test('phone review replays the selected move order locally, skips and counts a hint once', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/opening-trainer');
+  await prepareLines(page, 'c4c5 b10c8 h3e3 h10g8');
+  await page
+    .getByText(/Practice Branch/)
+    .first()
+    .click();
+  await settled(page);
+  const posted: string[] = [];
+  page.on('request', req => {
+    if (req.method() === 'POST' && req.url().endsWith('/opening-trainer'))
+      posted.push(req.postDataJSON().action);
+  });
+  await page.locator('.ot-practice-intro__btn').click();
+  await page.locator('[data-action=skipReplay]').click();
+  await expect(page.locator('.ot-trail-chips .ot-chip').nth(1)).toContainText('P7+1');
+  await page.locator('[data-action=replayLine]').click();
+  await expect(page.locator('[data-action=skipReplay]')).toBeVisible();
+  await expect(page.locator('[data-action=replayLine]')).toBeVisible();
+  expect(posted).toEqual([]);
+  await playBoardMove(page, 'h1g3');
+  await playBoardMove(page, 'g4g5');
+  await expect(page.locator('.ot-hint-help')).toBeVisible();
+  await page.locator('[data-action=hint]').click();
+  await settled(page);
+  await expect(page.locator('.ot-counters [data-tone=missed]')).toContainText('1');
+  await page.locator('[data-action=reveal]').click();
+  await settled(page);
+  await expect(page.locator('.ot-counters [data-tone=missed]')).toContainText('1');
+  await expect(page.locator('.ot-counters [data-tone=correct]')).toContainText('0');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
+});

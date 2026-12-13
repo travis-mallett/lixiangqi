@@ -34,7 +34,7 @@ const baseI18n = {
   jungleEmblems: 'Animal emblems',
   junglePortraits: 'Animal portraits',
   junglePieceRanks: 'Piece ranks',
-  jungleStrongestToWeakest: '8 strongest → 1',
+  jungleStrongestToWeakest: 'Stronger animals can capture weaker ones.',
   jungleObjectiveLabel: 'Objective:',
   jungleObjectiveText: 'Get any of your pieces into your opponent’s den.',
   jungleRuleRanksLead: 'Ranks:',

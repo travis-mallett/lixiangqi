@@ -53,6 +53,63 @@ private[openingTrainer] final class TrainerView(
       "actions" -> actions,
       "info" -> info.filter(_.nonEmpty)
     )
+  private def trailJson(line: Trail) = line.zipWithIndex.map: (p, idx) =>
+    val moveNum = idx / 2 + 1
+    val chip = if idx % 2 == 0 then s"$moveNum. ${label(p)}" else s"$moveNum... ${label(p)}"
+    Json.obj("ply" -> (idx + 1), "move" -> p.move, "notation" -> label(p), "chip" -> chip, "fen" -> p.fen)
+
+  private def route(line: Trail) = Json.obj(
+    "moves" -> line.map(_.move).mkString(" "),
+    "label" -> line
+      .grouped(2)
+      .zipWithIndex
+      .map((pair, i) => s"${i + 1}. ${pair.map(label).mkString(" ")}")
+      .mkString(" ")
+  )
+
+  private def previews(moves: Vector[String]) =
+    moves.distinct.map(move => move -> Position.play(fen, move)).toMap
+
+  private def guidance(cov: Coverage, moves: Map[String, Ply]) =
+    val branches = cov.branches(path)
+    val saved = book.from.getOrElse(key, Vector.empty).map(_.answer.move).toSet
+    val rows = moves.toVector.flatMap: (move, ply) =>
+      val id = key + ":" + move
+      val child = Position.key(ply.fen)
+      val rejoins = !saved(move) && !book.excluded(id) && book.from
+        .getOrElse(child, Vector.empty)
+        .exists(d => !book.paused(d.id) && !book.excluded(d.id))
+      val progress = branches
+        .get(move)
+        .map: c =>
+          val gaps = c.gaps.map(g => route(g.path) ++ Json.obj("frequency" -> frequency(g.chance)))
+          Json.obj(
+            "percent" -> Option.unless(c.unknown > 0)(c.percent),
+            "unknown" -> Option.when(c.unknown > 0)(t("noBookEvidence", c.unknown)),
+            "gaps" -> gaps,
+            "caption" -> t("gapCount", gaps.size)
+          )
+      Option.when(rejoins || progress.nonEmpty)(
+        move -> Json.obj("rejoins" -> rejoins, "progress" -> progress)
+      )
+    val orders = book.otherOrders(path)
+    val currentMoves = path.map(_.move)
+    val activeGap = own && path.nonEmpty && cov.visits.exists(v => v.gap.nonEmpty && v.path == currentMoves)
+    Json.obj(
+      "guide" -> Json.obj(
+        "rows" -> JsObject(rows),
+        "orders" -> orders.map(route),
+        "here" -> route(path),
+        "gap" -> Option.when(activeGap)(t("gapPrompt", label(path.last))),
+        "rejoin" -> t("rejoinsLine"),
+        "coverage" -> t("coverageShort"),
+        "transposition" -> t("transposition"),
+        "shared" -> t("transposed"),
+        "back" -> t("backToGaps"),
+        "help" -> t("gapHelp")
+      )
+    )
+
   private def board(
       trail: Trail,
       side: String,
@@ -77,6 +134,7 @@ private[openingTrainer] final class TrainerView(
           .zipWithIndex
           .map((pair, i) => s"${i + 1}. ${pair.map(label).mkString(" ")}")
           .mkString(" "),
+        "steps" -> Option.when(w.session.isDefined)(trailJson(trail)),
         "frames" -> trail.indices
           .takeRight(2)
           .map(i =>
@@ -124,7 +182,10 @@ private[openingTrainer] final class TrainerView(
 
   private def renderStudio(): Fu[JsObject] =
     for
-      result <- content()
+      result <-
+        if w.screen == "build" then
+          fuccess(board(path, book.side, true) ++ page(t("build"), "", Vector.empty))
+        else content()
       studio <- studioData()
     yield
       val withBoard = if result.keys.contains("board") then result else result ++ board(path, book.side)
@@ -132,7 +193,7 @@ private[openingTrainer] final class TrainerView(
       val withAdvance =
         if withBoard.keys.contains("advance") || fillAdvance.isEmpty then withBoard
         else withBoard ++ Json.obj("advance" -> fillAdvance)
-      withAdvance ++ Json.obj("studio" -> studio)
+      withAdvance ++ studio
 
   private lazy val modelExamples = examples(fen)
 
@@ -235,9 +296,14 @@ private[openingTrainer] final class TrainerView(
         )
         (share, resObj)
 
+      val rawCandidateMoves = (counts.moves.map(_._1) ++ legal).distinct.filter(legal.contains)
+      val candidatePool = if own then rawCandidateMoves.filterNot(savedMovesSet) else rawCandidateMoves
+      val defaultLimit = if own && savedDecisions.nonEmpty then 4 else 6
+      val visibleCandidates = if w.more then candidatePool else candidatePool.take(defaultLimit)
+      val preview = previews(savedMovesSet.toVector ++ visibleCandidates)
       val savedJson = savedDecisions.map: d =>
         val uci = d.answer.move
-        val ply = Position.play(fen, uci)
+        val ply = preview(uci)
         val idea = OpeningIdeas(fen, uci)
         val branchCards =
           (book.cardsFrom(Position.key(ply.fen)) ++ Option.when(own && book.cards.exists(_.id == d.id))(d))
@@ -263,16 +329,10 @@ private[openingTrainer] final class TrainerView(
           "results" -> resObj
         )
 
-      val rawCandidateMoves = (counts.moves.map(_._1) ++ legal).distinct.filter(legal.contains)
-      val candidatePool =
-        if own then rawCandidateMoves.filterNot(savedMovesSet)
-        else rawCandidateMoves
-      val defaultLimit = if own && savedJson.nonEmpty then 4 else 6
-      val visibleCandidates = if w.more then candidatePool else candidatePool.take(defaultLimit)
       val chance = book.chance(path)
 
       val candidatesJson = visibleCandidates.map: uci =>
-        val ply = Position.play(fen, uci)
+        val ply = preview(uci)
         val idea = OpeningIdeas(fen, uci)
         val (share, resObj) = moveResultsJson(uci)
         val relFreq = counts.fraction(uci)
@@ -297,17 +357,6 @@ private[openingTrainer] final class TrainerView(
           "share" -> share,
           "encounterText" -> (if own then "" else frequency(childChance)),
           "results" -> resObj
-        )
-
-      val trailJson = path.zipWithIndex.map: (p, idx) =>
-        val moveNum = idx / 2 + 1
-        val chip = if idx % 2 == 0 then s"$moveNum. ${label(p)}" else s"$moveNum... ${label(p)}"
-        Json.obj(
-          "ply" -> (idx + 1),
-          "move" -> p.move,
-          "notation" -> label(p),
-          "chip" -> chip,
-          "fen" -> p.fen
         )
 
       val sideGames = recentGames.filter(_.side == book.side)
@@ -357,7 +406,7 @@ private[openingTrainer] final class TrainerView(
           "progressText" -> t("fillProgress", f.processed, f.drafts.size, f.pending.size)
         )
 
-      Json.obj(
+      val data = Json.obj(
         "mode" -> mode,
         "activeBookId" -> book.id,
         "activeSide" -> book.side,
@@ -391,7 +440,7 @@ private[openingTrainer] final class TrainerView(
           "red" -> sideJson("red"),
           "black" -> sideJson("black")
         ),
-        "trail" -> trailJson,
+        "trail" -> trailJson(path),
         "position" -> Json.obj(
           "fen" -> fen,
           "sideToMove" -> sideToMove,
@@ -403,9 +452,6 @@ private[openingTrainer] final class TrainerView(
           "opponentHint" -> (if !own then t("opponentTurnHint") else ""),
           "belowGoal" -> (path.nonEmpty && chance > 0 && chance < 1d / book.goal),
           "belowGoalText" -> t("threshold", book.goal),
-          "transposed" -> (savedDecisions.nonEmpty && !book.allLines
-            .exists(_.map(_.move).startsWith(path.map(_.move)))),
-          "transposedText" -> t("transposed"),
           "noMasterData" -> (counts.total == 0),
           "noMasterDataText" -> t("noData"),
           "note" -> note
@@ -426,7 +472,7 @@ private[openingTrainer] final class TrainerView(
             Json.obj("value" -> n, "label" -> t("dailyCount", n))
           ),
           "practicePath" -> w.practicePath,
-          "practicePathOptions" -> Vector("individual", "once", "whole").map(k =>
+          "practicePathOptions" -> Vector("autoReplay", "individual", "once", "whole").map(k =>
             Json.obj("value" -> k, "label" -> t(k))
           ),
           "feedbackMode" -> w.feedbackMode,
@@ -473,7 +519,7 @@ private[openingTrainer] final class TrainerView(
           "sync" -> t("sync"),
           "coverageShort" -> t("coverageShort"),
           "masteryShort" -> t("masteryShort"),
-          "fixNextGap" -> t("fixNextGap"),
+          "goToGap" -> t("gap"),
           "allGapsCovered" -> t("allGapsCovered", book.goal),
           "startChip" -> t("startChip"),
           "analysisShort" -> t("analysisShort"),
@@ -533,6 +579,10 @@ private[openingTrainer] final class TrainerView(
           "source" -> source
         )
       )
+
+      val guide = if mode == "studio" then guidance(activeCov, preview)
+      else Json.obj()
+      Json.obj("studio" -> data) ++ guide
 
   private def folderChoices(side: String, selected: String) =
     val names = w.folders.getOrElse(side, Vector.empty)
@@ -680,7 +730,7 @@ private[openingTrainer] final class TrainerView(
           board(path, book.side, recorded.nonEmpty, recorded.filter(_ => cursor.hint).map(_.move), g.initial)
     case "build" =>
       val coverage =
-        if !w.guided && path.isEmpty then coverageFor(book).map(c => Some(c.percent)) else fuccess(None)
+        if !w.guided then coverageFor(book).map(c => Some(c)) else fuccess(None)
       lookup(fen).zip(coverage).map(build)
 
     case "book" =>
@@ -715,7 +765,7 @@ private[openingTrainer] final class TrainerView(
         )
     case _ => fuccess(simple())
 
-  private def build(counts: Counts, completion: Option[Int]): JsObject =
+  private def build(counts: Counts, completion: Option[Coverage]): JsObject =
     val saved = book.from.getOrElse(key, Vector.empty)
     val legal = Position.state(fen).legalMoves.map(_.value)
     val candidates = (saved.map(_.answer.move) ++ counts.moves.map(_._1)).distinct.filter(legal.contains)
@@ -723,8 +773,9 @@ private[openingTrainer] final class TrainerView(
     val rows = if showSaved then saved.map(_.answer.move).distinct
     else if w.more then candidates
     else candidates.take(if w.guided && path.isEmpty then 4 else if w.guided then 5 else 6)
+    val preview = previews(rows)
     val options = rows.flatMap: move =>
-      val ply = Position.play(fen, move)
+      val ply = preview(move)
       val idea = OpeningIdeas(fen, move)
       val excluded = book.excluded(key + ":" + move)
       val details = Vector(
@@ -789,24 +840,27 @@ private[openingTrainer] final class TrainerView(
       if counts.total == 0 then t("noData") else "",
       if !w.guided && path.nonEmpty && chance > 0 && chance < 1d / book.goal then t("threshold", book.goal)
       else "",
-      if !w.guided && saved.nonEmpty && !book.allLines.exists(_.map(_.move).startsWith(path.map(_.move))) then
-        t("transposed")
-      else ""
+      if !w.guided && path.isEmpty then t("gapHelp") else ""
     )
     page(
       if w.guided then t("buildFirst") else if path.isEmpty && own then t("build") else intro,
       if w.guided then intro else "",
       completion
-        .map(n => meter("coverageCaption", n, "coverage") ++ accessory(button("autofill", "autofill")))
+        .filter(_ => path.isEmpty)
+        .map(n =>
+          meter("coverageCaption", n.percent, "coverage") ++ accessory(button("autofill", "autofill"))
+        )
         .toVector ++ Vector(
         heading(if showSaved then "savedMove" else "candidates") ++ accessory(
           button("stats", if w.statistics then "hideStats" else "stats", w.statistics.toString)
         )
       ) ++
         options ++ auxiliary.result() ++ Option
-          .when(!w.guided && completion.isEmpty)(button("autofill", "autofill")),
+          .when(!w.guided && path.nonEmpty)(button("autofill", "autofill")),
       facts
-    ) ++ board(path, book.side, true)
+    ) ++ board(path, book.side, true) ++ completion.fold(Json.obj())(
+      guidance(_, preview)
+    )
 
   private def simple(): JsObject = w.screen match
     case "welcome" =>
@@ -924,7 +978,7 @@ private[openingTrainer] final class TrainerView(
     case "results" =>
       val s = w.session.get
       val total = s.graded.size
-      val correct = (s.graded -- s.missed).size
+      val correct = s.correct
       val cards = s.graded.toVector.flatMap(w.byId.get)
       val card = w.byId.get(s.lastAnswer)
       page(
@@ -970,7 +1024,12 @@ private[openingTrainer] final class TrainerView(
           a("goal", t("coverageGoal", n), n.toString, "") ++ Json.obj("selected" -> (n == book.goal))
         ) ++ Vector(heading("dailyTarget")) ++ Vector(10, 20, 50).map(n =>
           a("dailyGoal", t("dailyCount", n), n.toString, "") ++ Json.obj("selected" -> (n == w.dailyGoal))
-        ) ++ Vector(a("", t("practicePath"), "", kind = "heading")) ++ Vector("individual", "whole", "once")
+        ) ++ Vector(a("", t("practicePath"), "", kind = "heading")) ++ Vector(
+          "autoReplay",
+          "individual",
+          "whole",
+          "once"
+        )
           .map(k => a("practicePath", t(k), k, "", "row") ++ Json.obj("selected" -> (k == w.practicePath)))
           ++ Vector(a("", t("feedbackMode"), "", kind = "heading")) ++ Vector(
             "auto",
@@ -1047,10 +1106,20 @@ private[openingTrainer] final class TrainerView(
       actions ++ Vector(button("inspectReview", "details"), home),
       Vector(if s.feedback.nonEmpty then t(s.feedback) else "")
     ) ++ Json.obj(
+      "hintHelp" -> Option.when(!reveal && s.assist == 0)(t("hintHelp")),
+      "replay" -> Option.when(item.path.nonEmpty)(
+        Json.obj(
+          "root" -> Position.root,
+          "label" -> t("replayLine"),
+          "skip" -> t("skip"),
+          "auto" -> (w.practicePath == "autoReplay" && !s.tutorial),
+          "newLine" -> t("newLine")
+        )
+      ),
       "counters" -> Vector(
-        ("due", s.queue.size, "dueCount"),
-        ("correct", s.successes.max(s.graded.size), "correctCount"),
-        ("missed", s.mistakes, "missedCount")
+        ("due", s.queue.size, "remainingCount"),
+        ("correct", s.correct, "correctCount"),
+        ("missed", s.missed.size, "missedCount")
       ).map((icon, value, key) => Json.obj("icon" -> icon, "value" -> value, "text" -> t(key, value))),
       "recall" -> Json.obj(
         "notation" -> (s"${item.path.size / 2 + 1}. " + (if reveal then label(item.answer) else "___")),

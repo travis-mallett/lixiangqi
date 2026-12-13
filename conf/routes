@@ -2,7 +2,7 @@
 
 # Lobby
 GET   /                                controllers.Lobby.home
-GET   /lobby/seeks                     controllers.Lobby.seeks
+->    /lobby                           lobbyOffer.Routes
 
 # 2-letter routes, then lang route
 GET   /three-kingdoms                    controllers.ThreeKingdoms.page(mode = "home")
@@ -805,6 +805,8 @@ POST  /api/mobile/kids/bots/game/:id/result  controllers.Setup.kidsBotResult(id:
 DELETE /api/mobile/play/seek/:id       controllers.MobilePlay.cancelSeek(id)
 GET   /api/mobile/game/:id/stream       controllers.MobilePlay.gameStream(id: GameAnyId)
 POST  /api/mobile/game/:id/move/:uci    controllers.MobilePlay.move(id: GameAnyId, uci)
+GET   /api/mobile/game/:id/chat         controllers.MobilePlay.playerChat(id: GameAnyId)
+POST  /api/mobile/game/:id/chat         controllers.MobilePlay.playerChatWrite(id: GameAnyId)
 POST  /api/mobile/game/:id/*cmd         controllers.MobilePlay.command(id: GameAnyId, cmd)
 GET   /api/mobile/following            controllers.Relation.apiMobileFollowing
 

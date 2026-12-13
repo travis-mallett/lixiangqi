@@ -1571,7 +1571,7 @@
   <string name="jungleAnimalSounds">Голоса животных</string>
   <string name="jungleThemePresets">Тема</string>
   <string name="junglePieceRanks">Ранги фигур</string>
-  <string name="jungleStrongestToWeakest">8 (самый сильный) → 1</string>
+  <string name="jungleStrongestToWeakest">Более сильные животные могут брать более слабых.</string>
   <string name="jungleObjectiveLabel">Цель:</string>
   <string name="jungleObjectiveText">Заведите любую свою фигуру в логово соперника.</string>
   <string name="jungleRuleRanksLead">Ранги:</string>

@@ -95,16 +95,16 @@ function kingdomCard(id: string, players: string[], status: string, encoded?: st
   );
 }
 export default function correspondenceDeck(ctrl: LobbyController) {
-  const games = ctrl.data.nowPlaying.filter(g => g.speed === 'correspondence');
+  const games = ctrl.data.nowPlaying.filter(g => g.speed === 'correspondence' || g.speed === 'unlimited');
   const kingdoms = (ctrl.data.kingdomsPlaying ?? []).filter(g => !g.realTime);
   const pending = (ctrl.kingdomOffers ?? []).filter(o => o.timeMode !== 'realTime' && ctrl.myKingdomOffer(o));
-  const count = games.length + kingdoms.length + pending.length;
-  if (!count) return null;
+  const count = games.length + kingdoms.length;
+  if (!count && !pending.length) return null;
 
   return hl('section.lobby__correspondence', { attrs: { 'aria-labelledby': 'lobby-correspondence-title' } }, [
     hl('header.lobby__correspondence-header', [
       hl('h2#lobby-correspondence-title', i18n.site.correspondenceGamesHeading),
-      hl('span', pending.length ? String(count) : `${count} active`),
+      hl('span', { attrs: { title: i18n.site.activeCorrespondenceGames } }, String(count)),
     ]),
     hl(
       'div.lobby__correspondence-track',

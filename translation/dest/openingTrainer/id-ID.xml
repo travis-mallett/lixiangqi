@@ -38,7 +38,7 @@
   <string name="black">Repertoar Hitam</string>
   <string name="bookStats">%1$s langkah · %2$s%% penguasaan · %3$s perlu ditinjau</string>
   <string name="build">Susun repertoar</string>
-  <string name="gap">Cari kekurangan terbesar</string>
+  <string name="gap">Ke celah terbesar</string>
   <string name="localGap">Cari kekurangan dalam pembukaan ini</string>
   <string name="branches">Jelajahi variasi tersimpan</string>
   <string name="autofill">Isi otomatis dari permainan master</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Langkah tersimpan: %s</string>
   <string name="tools">Alat repertoar</string>
   <string name="sessionResults">Hasil sesi</string>
-  <string name="correctCount">Langkah benar: %s</string>
+  <string name="correctCount">Langsung benar %s</string>
   <string name="missedCount">Langkah keliru: %s</string>
   <string name="gapsTitle">Lengkapi kekurangan</string>
   <string name="candidates">Langkah kandidat</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Penyimpangan (%s)</string>
   <string name="coverageShort">Cakupan</string>
   <string name="masteryShort">Penguasaan</string>
-  <string name="fixNextGap">Siapkan respons hilang berikutnya</string>
   <string name="allGapsCovered">Anda telah mempersiapkan setiap posisi yang terjadi minimal satu kali dalam %s pertandingan.</string>
   <string name="startChip">Mulai</string>
   <string name="analysisShort">Analisis</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Modus Analisis</string>
   <string name="scratchpadHint">Cobalah gerakan di sini tanpa mengubah repertoar pembuka Anda.</string>
   <string name="exitScratchpad">Keluar</string>
+  <string name="remainingCount">Tersisa %s</string>
+  <string name="gapCount">Celah · %s</string>
+  <string name="gapPrompt">Belum ada jawaban untuk %s. Pilih langkah Anda.</string>
+  <string name="rejoinsLine">Kembali ke variasi tersimpan</string>
+  <string name="transposition">Transposisi</string>
+  <string name="backToGaps">Kembali ke celah</string>
+  <string name="gapHelp">Membuka celah tidak menambah langkah.</string>
+  <string name="hintHelp">Petunjuk dihitung sebagai kesalahan.</string>
+  <string name="replayLine">Putar ulang variasi</string>
+  <string name="newLine">Variasi baru</string>
+  <string name="autoReplay">Putar ulang otomatis saat berganti variasi</string>
 </resources>

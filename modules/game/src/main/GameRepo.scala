@@ -22,6 +22,28 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
   import lila.game.Game.BSONFields as F
   import lila.game.Player.{ BSONFields as PF, HoldAlert, given }
 
+  def activeCorrespondenceBetween(
+      user: UserId,
+      opponent: UserId,
+      variant: lila.xiangqi.GameVariant
+  ): Fu[List[Game]] =
+    coll
+      .find(Query.nowPlayingVs(user, opponent) ++ Query.clocklessInPlay ++ Query.nativeVariant(variant))
+      .sort(Query.sortAntiChronological)
+      .cursor[Game]()
+      .listAll()
+
+  def activeCorrespondenceOpponents(
+      user: UserId,
+      variant: lila.xiangqi.GameVariant
+  ): Fu[Set[UserId]] =
+    coll
+      .distinctEasy[UserId, List](
+        F.playingUids,
+        Query.nowPlaying(user) ++ Query.clocklessInPlay ++ Query.nativeVariant(variant)
+      )
+      .map(_.toSet - user)
+
   def game(gameId: GameId): Fu[Option[Game]] = coll.byId[Game](gameId)
 
   def markVariantStats(game: Game): Funit =

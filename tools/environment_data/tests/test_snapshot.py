@@ -21,7 +21,7 @@ class SnapshotTests(unittest.TestCase):
 
         rows = [
             {
-                "id": f"game000{index}",
+                "id": f"game{index:04d}",
                 "initialFen": puzzle()["fen"],
                 "moves": ["a4a5"],
                 "players": [],
@@ -35,6 +35,11 @@ class SnapshotTests(unittest.TestCase):
                     "jieqi-v1",
                     "minixiangqi-v1",
                     "threeKingdoms-v1",
+                    "jungle-v1",
+                    "banqi-taiwan-2014-v1",
+                    "janggi-v1",
+                    "manchu-v1",
+                    "future-variant-v1",
                 ]
             )
         ]

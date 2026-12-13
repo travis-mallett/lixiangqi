@@ -39,7 +39,7 @@
   <string name="bookStats">Jugadas: %1$s · Dominio: %2$s%% · Por repasar: %3$s</string>
   <string name="build">Preparar repertorio</string>
   <string name="practice">Practicar</string>
-  <string name="gap">Buscar la carencia más frecuente</string>
+  <string name="gap">Ir a la mayor laguna</string>
   <string name="localGap">Buscar una carencia en esta apertura</string>
   <string name="branches">Explorar variantes guardadas</string>
   <string name="autofill">Completar con partidas de maestros</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Jugadas guardadas: %s</string>
   <string name="tools">Herramientas del repertorio</string>
   <string name="sessionResults">Resultados de la sesión</string>
-  <string name="correctCount">Aciertos: %s</string>
+  <string name="correctCount">A la primera %s</string>
   <string name="missedCount">Errores: %s</string>
   <string name="gapsTitle">Completar las variantes que faltan</string>
   <string name="candidates">Jugadas candidatas</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Desviaciones (%s)</string>
   <string name="coverageShort">Cobertura</string>
   <string name="masteryShort">Dominio</string>
-  <string name="fixNextGap">Prepare la siguiente respuesta que falta</string>
   <string name="allGapsCovered">Has preparado cada posición que ocurre al menos una vez en %s juegos.</string>
   <string name="startChip">Empezar</string>
   <string name="analysisShort">Análisis</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Modo de análisis</string>
   <string name="scratchpadHint">Pruebe movimientos aquí sin cambiar su repertorio de aperturas.</string>
   <string name="exitScratchpad">Salir</string>
+  <string name="remainingCount">Quedan %s</string>
+  <string name="gapCount">Lagunas · %s</string>
+  <string name="gapPrompt">No hay respuesta guardada para %s. Elige tu jugada.</string>
+  <string name="rejoinsLine">Vuelve a una variante guardada</string>
+  <string name="transposition">Transposición</string>
+  <string name="backToGaps">Volver a las lagunas</string>
+  <string name="gapHelp">Abrir una laguna no añade jugadas.</string>
+  <string name="hintHelp">Usar una pista cuenta como fallo.</string>
+  <string name="replayLine">Reproducir variante</string>
+  <string name="newLine">Nueva variante</string>
+  <string name="autoReplay">Reproducir automáticamente al cambiar de variante</string>
 </resources>

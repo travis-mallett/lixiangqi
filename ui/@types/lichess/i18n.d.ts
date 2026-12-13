@@ -5419,12 +5419,16 @@ interface I18n {
     autofill: string;
     /** Autofill branch */
     autofillBranch: string;
+    /** Automatically replay when changing lines */
+    autoReplay: string;
     /** Auto-saved */
     autoSaved: string;
     /** Take back */
     back: string;
     /** Back to repertoire */
     backToBook: string;
+    /** Back to gaps */
+    backToGaps: string;
     /** Back to Studio */
     backToStudio: string;
     /** Black repertoire */
@@ -5485,7 +5489,7 @@ interface I18n {
     copy: string;
     /** You recalled this move. */
     correct: string;
-    /** Correct moves: %s */
+    /** First try %s */
     correctCount: I18nFormat;
     /** Black answers the soldier advance with an advance on the other wing. */
     counterPawnIdea: string;
@@ -5619,8 +5623,6 @@ interface I18n {
     finish: string;
     /** How would you like to open? Choose a move below or play it on the board. */
     firstMove: string;
-    /** Fix Next Gap */
-    fixNextGap: string;
     /** Flip board */
     flipBoard: string;
     /** Folder */
@@ -5631,10 +5633,16 @@ interface I18n {
     gameMatched: string;
     /** Games (%s) */
     gamesTab: I18nFormat;
-    /** Find the biggest gap */
+    /** Go to biggest gap */
     gap: string;
     /** Gap */
     gapBadge: string;
+    /** Gaps · %s */
+    gapCount: I18nFormat;
+    /** Opening a gap won’t add moves. */
+    gapHelp: string;
+    /** No saved reply to %s. Choose your move. */
+    gapPrompt: I18nFormat;
     /** A gap is a likely opponent move you haven’t prepared for. Open a repertoire to find yours. */
     gapsIntro: string;
     /** Fill in the gaps */
@@ -5649,6 +5657,8 @@ interface I18n {
     hideStats: string;
     /** Hint */
     hint: string;
+    /** Using a hint counts as a miss. */
+    hintHelp: string;
     /** Trainer home */
     home: string;
     /** Openings Trainer */
@@ -5727,6 +5737,8 @@ interface I18n {
     newBlack: string;
     /** New folder */
     newFolder: string;
+    /** New line */
+    newLine: string;
     /** Name your repertoire */
     newName: string;
     /** New Red repertoire */
@@ -5837,6 +5849,10 @@ interface I18n {
     redTab: I18nFormat;
     /** Red to move */
     redToMove: string;
+    /** Rejoins saved line */
+    rejoinsLine: string;
+    /** %s left */
+    remainingCount: I18nFormat;
     /** Remove autofilled lines */
     removeFill: string;
     /** Remove generated lines from this repertoire? Your hand-built lines and review history are kept. */
@@ -5851,6 +5867,8 @@ interface I18n {
     repertoires: string;
     /** Current repertoire */
     repertoireSettings: string;
+    /** Replay line */
+    replayLine: string;
     /** Drag to resize panel (double-click to reset) */
     resizePanel: string;
     /** Drag to resize sidebar (double-click to reset) */
@@ -5967,6 +5985,8 @@ interface I18n {
     tools: string;
     /** You already reach this position by another move order. Your saved replies are available here. */
     transposed: string;
+    /** Transposition */
+    transposition: string;
     /** Try your saved move again. */
     tryAgain: string;
     /** W/D/L Stats */
@@ -8323,6 +8343,8 @@ interface I18n {
     correspondenceDesc: string;
     /** Correspondence games */
     correspondenceGamesHeading: string;
+    /** This correspondence posting could not be checked. Please try again. */
+    correspondenceOfferUnavailable: string;
     /** Could not fetch this video */
     couldNotFetchVideo: string;
     /** Could not load a notation exercise */
@@ -8891,6 +8913,8 @@ interface I18n {
     goDeeper: string;
     /** To that effect, we must ensure that all players follow good practice. */
     goodPractice: string;
+    /** Go to Existing Game */
+    goToExistingGame: string;
     /** Graph */
     graph: string;
     /** Graphical Symbols */
@@ -9195,7 +9219,7 @@ interface I18n {
     jungleSetup: string;
     /** Show Play Guide & Settings */
     jungleShowPlayGuide: string;
-    /** 8 strongest → 1 */
+    /** Stronger animals can capture weaker ones. */
     jungleStrongestToWeakest: string;
     /** Theme */
     jungleThemePresets: string;
@@ -9825,6 +9849,8 @@ interface I18n {
     ourEventTips: string;
     /** Outside the board */
     outsideTheBoard: string;
+    /** You already have an active %1$s correspondence game with %2$s. Joining will create another parallel game. */
+    parallelCorrespondenceGame: I18nFormat;
     /** Pass rate */
     passRate: string;
     /** Pass */
@@ -10433,6 +10459,8 @@ interface I18n {
     startingIn: string;
     /** Start */
     startMatchmaking: string;
+    /** Start New Game */
+    startNewGame: string;
     /** Starting position */
     startPosition: string;
     /** Start the challenge */

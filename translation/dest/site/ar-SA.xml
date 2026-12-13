@@ -1669,7 +1669,7 @@
   <string name="jungleAnimalSounds">أصوات الحيوانات</string>
   <string name="jungleThemePresets">المظهر</string>
   <string name="junglePieceRanks">رتب القطع</string>
-  <string name="jungleStrongestToWeakest">من 8 (الأقوى) إلى 1</string>
+  <string name="jungleStrongestToWeakest">يمكن للحيوانات الأقوى أن تأسر الحيوانات الأضعف.</string>
   <string name="jungleObjectiveLabel">الهدف:</string>
   <string name="jungleObjectiveText">أدخِل أي قطعة من قطعك عرين خصمك.</string>
   <string name="jungleRuleRanksLead">الرتب:</string>

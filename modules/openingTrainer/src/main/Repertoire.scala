@@ -48,6 +48,14 @@ private[openingTrainer] case class Repertoire(
 ):
   lazy val allLines = lines ++ generated
   lazy val steps = allLines.flatMap(line => line.indices.map(i => Decision(line.take(i), line(i))))
+  lazy val routes = allLines
+    .flatMap(line => line.indices.map(i => line.take(i + 1)))
+    .distinctBy(_.map(_.move))
+    .groupBy(p => Position.key(Position.at(p)))
+  def otherOrders(path: Trail): Vector[Trail] =
+    routes
+      .getOrElse(Position.key(Position.at(path)), Vector.empty)
+      .filterNot(_.map(_.move) == path.map(_.move))
   lazy val moves = steps.distinctBy(_.id)
   lazy val from = moves.groupBy(_.position)
   def chance(path: Trail): Double = path.indices.foldLeft(1d): (probability, i) =>
@@ -115,9 +123,10 @@ private[openingTrainer] case class Session(
     led: Boolean = false,
     lastAnswer: String = "",
     lastAssisted: Boolean = false,
-    successes: Int = 0,
-    mistakes: Int = 0
-)
+    bookId: String = "",
+    branch: Trail = Vector.empty
+):
+  def correct = (graded -- missed).size
 
 private[openingTrainer] case class Workbook(
     books: Vector[Repertoire] = Vector(Repertoire("red", "red"), Repertoire("black", "black")),
@@ -131,7 +140,7 @@ private[openingTrainer] case class Workbook(
     session: Option[Session] = None,
     dailyGoal: Int = 10,
     fill: Option[Fill] = None,
-    practicePath: String = "individual",
+    practicePath: String = "autoReplay",
     feedbackMode: String = "auto",
     practiceDays: Set[Long] = Set.empty,
     model: Option[ModelCursor] = None,
@@ -144,7 +153,25 @@ private[openingTrainer] case class Workbook(
   def book = books.find(_.id == active).get
   def update(b: Repertoire) = copy(books = books.map(old => if old.id == b.id then b else old))
   lazy val cards = books.flatMap(_.cards).distinctBy(_.id)
-  lazy val byId = cards.map(c => c.id -> c).toMap
+  // A review identity is shared, but the route presented belongs to the
+  // selected repertoire and branch, including after resuming on another device.
+  lazy val reviewBook = session.flatMap(s => books.find(_.id == s.bookId)).getOrElse(book)
+  lazy val byId =
+    val preferred = session.toVector.flatMap: s =>
+      // Follow the chosen prefix and then splice on saved suffixes at the
+      // same position. Also keep the chosen move itself for "Practice here".
+      if s.branch.isEmpty then Vector.empty
+      else
+        val last = Decision(s.branch.init, s.branch.last)
+        val start = Position.key(Position.at(s.branch))
+        val suffix = reviewBook
+          .cardsFrom(start)
+          .flatMap: c =>
+            (0 to c.path.size)
+              .find(i => Position.key(Position.at(c.path.take(i))) == start)
+              .map(i => c.copy(path = s.branch ++ c.path.drop(i)))
+        Option.when(reviewBook.cards.exists(_.id == last.id))(last).toVector ++ suffix
+    (preferred ++ reviewBook.cards ++ cards).distinctBy(_.id).map(c => c.id -> c).toMap
   def merge(guest: Workbook): Workbook =
     if this == Workbook() then guest
     else

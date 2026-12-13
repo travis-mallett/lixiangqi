@@ -16,6 +16,7 @@ import {
 } from 'lib/board';
 import menuHover from 'lib/menuHover';
 
+import { continuesLine, showBranch, showOrders, type Guide, type Replay } from './trainerGuide';
 import {
   badge,
   element,
@@ -60,6 +61,7 @@ interface Board {
   opening?: string;
   legal: string[];
   frames: Frame[];
+  steps?: StudioTrailStep[];
 }
 
 interface Screen {
@@ -75,6 +77,9 @@ interface Screen {
   recall?: { notation: string; name?: string; detail?: string };
   board?: Board;
   studio?: StudioData;
+  guide?: Guide;
+  replay?: Replay;
+  hintHelp?: string;
 }
 
 type InspectorTab = 'build' | 'practice' | 'games';
@@ -238,6 +243,54 @@ export function initModule(config: Config): void {
   let noteDraftText = '';
   let draggedBookId: string | undefined;
 
+  let gapOrigin: { path: string; move: string } | undefined;
+  let expandMove: string | undefined;
+  let replayTimer: number | undefined;
+  let newLine = false;
+
+  function openGap(move: string, moves: string) {
+    gapOrigin = { path: screen!.guide!.here.moves, move };
+    void send('setPath', moves);
+  }
+
+  function endReplay() {
+    window.clearTimeout(replayTimer);
+    replayTimer = undefined;
+    if (screen?.board && screen.studio) {
+      syncBoard(screen.board);
+      renderStageChrome(screen.studio);
+      renderInspector(screen.studio);
+    }
+  }
+
+  function playLine() {
+    const scr = screen;
+    const board = scr?.board,
+      replay = scr?.replay,
+      st = scr?.studio;
+    if (!board?.steps?.length || !replay || !st || !ground || !animationDuration() || practiceIntroVisible)
+      return;
+    const steps = board.steps;
+    let i = 0;
+    ground.setInteraction({ mode: 'display' });
+    ground.setMarks([], 'annotation');
+    ground.display(xiangqiPosition(replay.root), { kind: 'jump' });
+    const advance = () => {
+      if (screen !== scr || !ground) return;
+      if (i === steps.length || !animationDuration()) return endReplay();
+      const step = steps[i++];
+      ground.display(xiangqiPosition(step.fen, step.move), { kind: 'forward' });
+      stageBottom.querySelectorAll('.ot-chip').forEach((chip, index) => {
+        chip.classList.toggle('is-active', index === i);
+        if (index === i) chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      });
+      replayTimer = window.setTimeout(advance, Math.max(animationDuration(), 320));
+    };
+    replayTimer = window.setTimeout(advance, 320);
+    renderStageChrome(st);
+    renderInspector(st);
+  }
+
   const animationDuration = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (config.animationDuration ?? 280);
 
@@ -325,6 +378,7 @@ export function initModule(config: Config): void {
       exitAnalysisMode(true);
       return;
     }
+    if (replayTimer !== undefined) endReplay();
     hidePracticeIntro();
     analysisLoading = true;
     analysisActive = true;
@@ -440,9 +494,7 @@ export function initModule(config: Config): void {
     const subtitle = element(
       'p',
       '',
-      dueCount > 0
-        ? `${dueCount} ${dueCount === 1 ? 'move' : 'moves'} ready to practice`
-        : scr.body || st.i18n.practice,
+      dueCount > 0 ? studioLabels().remainingCount(dueCount) : scr.body || st.i18n.practice,
     );
     const startBtn = element('button', 'ot-action-btn is-primary ot-practice-intro__btn');
     startBtn.type = 'button';
@@ -452,6 +504,8 @@ export function initModule(config: Config): void {
       practiceIntroOverlay.hidden = true;
       practiceIntroOverlay.replaceChildren();
       if (screen?.board) syncBoard(screen.board);
+      if (screen?.studio) renderStageChrome(screen.studio);
+      if (newLine && screen?.replay?.auto) playLine();
     };
     startBtn.onclick = dismiss;
     practiceIntroOverlay.onclick = e => {
@@ -1176,24 +1230,24 @@ export function initModule(config: Config): void {
         'coverage',
         studioLabels().coverageHelp(st.settings.goal),
       ),
-      buildMetricBlock(
-        i18n.masteryShort,
-        st.mastery,
-        'mastery',
-        studioLabels().masteryHelp,
-      ),
+      buildMetricBlock(i18n.masteryShort, st.mastery, 'mastery', studioLabels().masteryHelp),
     );
 
     const gapBtn = element('button', 'ot-gap-pill');
     gapBtn.type = 'button';
     gapBtn.dataset.action = 'studioGap';
-    gapBtn.append(svgIcon('bolt', 'ot-icon'), element('span', '', i18n.fixNextGap));
+    gapBtn.append(svgIcon('next', 'ot-icon'), element('span', '', i18n.goToGap));
+    gapBtn.title = screen?.guide?.help ?? '';
+    gapBtn.hidden = st.mode !== 'studio' || st.savedMovesCount === 0;
     gapBtn.onclick = () => {
       activeTab = 'build';
       if (st.gapCount === 0 && st.savedMovesCount > 0) {
-        showToast(i18n.allGapsCovered);
+        showToast(
+          st.unknownBranches ? studioLabels().noBookEvidence(st.unknownBranches) : i18n.allGapsCovered,
+        );
         return;
       }
+      gapOrigin = { path: screen?.guide?.here.moves ?? '', move: '' };
       void send('studioGap', '');
     };
     metricsGroup.append(gapBtn);
@@ -1211,6 +1265,7 @@ export function initModule(config: Config): void {
     chipsWrap.append(startChip);
 
     const displaySteps =
+      st.mode === 'studio' &&
       rememberedTrail.length > st.trail.length &&
       st.trail.every((step, idx) => rememberedTrail[idx]?.move === step.move)
         ? rememberedTrail
@@ -1262,7 +1317,8 @@ export function initModule(config: Config): void {
       boardFlipped = !boardFlipped;
       if (screen?.board) syncBoard(screen.board);
     });
-    transport.append(btnFirst, btnPrev, btnNext, btnLast, btnFlip);
+    if (st.mode === 'studio') transport.append(btnFirst, btnPrev, btnNext, btnLast);
+    transport.append(btnFlip);
     trailBar.append(chipsWrap, transport);
     trailBar.hidden = analysisActive;
 
@@ -1306,6 +1362,29 @@ export function initModule(config: Config): void {
 
     utilityRow.append(analysisBtn, sparBtn, masterGamesBtn);
     stageBottom.replaceChildren(trailBar, utilityRow);
+    const replay = screen?.replay;
+    if (replay && !analysisActive) {
+      const line = element('div', 'ot-line');
+      const name = [newLine ? replay.newLine : '', screen?.board?.opening].filter(Boolean).join(' · ');
+      line.append(element('strong', '', name));
+      if (animationDuration()) {
+        const playing = replayTimer !== undefined;
+        const button = element('button', 'ot-route', playing ? replay.skip : replay.label);
+        button.type = 'button';
+        button.dataset.action = playing ? 'skipReplay' : 'replayLine';
+        button.disabled = practiceIntroVisible;
+        button.onclick = playing ? endReplay : playLine;
+        line.append(button);
+      }
+      stageBottom.prepend(line);
+      utilityRow.hidden = replayTimer !== undefined;
+      if (replayTimer !== undefined) {
+        chipsWrap
+          .querySelectorAll('.ot-chip')
+          .forEach((chip, index) => chip.classList.toggle('is-active', index === 0));
+        btnFlip.disabled = true;
+      }
+    }
 
     // Keep current move chip scrolled into view
     window.requestAnimationFrame(() => {
@@ -1423,7 +1502,7 @@ export function initModule(config: Config): void {
     const posCard = element('div', 'ot-pos-card');
     posCard.append(element('h3', 'ot-pos-card__title', position.turnHeader));
     const subParts = [position.encounterText];
-    if (st.savedMovesCount > 0) subParts.push(i18n.autoSaved);
+    if (st.savedMovesCount > 0 && !screen?.guide?.gap) subParts.push(i18n.autoSaved);
     posCard.append(element('p', 'ot-pos-card__sub', subParts.join(' · ')));
 
     if (!position.ownTurn && position.opponentHint) {
@@ -1431,8 +1510,21 @@ export function initModule(config: Config): void {
     } else if (st.savedMovesCount === 0 && st.trail.length === 0) {
       posCard.append(element('p', 'ot-pos-card__hint', i18n.emptyStudioHint));
     }
-    if (position.transposed) {
-      posCard.append(element('div', 'ot-pos-alert', position.transposedText));
+    const guide = screen?.guide;
+    if (guide?.orders.length) posCard.append(showOrders(guide, moves => void send('setPath', moves)));
+    if (guide?.gap) {
+      posCard.append(element('strong', 'ot-pos-alert is-gap', guide.gap));
+      if (gapOrigin) {
+        const back = element('button', 'ot-route', guide.back);
+        back.type = 'button';
+        back.onclick = () => {
+          if (!gapOrigin) return;
+          expandMove = gapOrigin.move;
+          void send('setPath', gapOrigin.path);
+          gapOrigin = undefined;
+        };
+        posCard.append(back);
+      }
     }
     if (position.belowGoal) {
       posCard.append(element('div', 'ot-pos-alert is-muted', position.belowGoalText));
@@ -1464,7 +1556,11 @@ export function initModule(config: Config): void {
 
     const wdlToggleWrap = element('div', 'ot-wdl-toggle');
     wdlToggleWrap.append(
-      element('span', 'ot-wdl-label', `${i18n.wdlStats}: ${wdlStatsOn ? studioLabels().statsOn : studioLabels().statsOff}`),
+      element(
+        'span',
+        'ot-wdl-label',
+        `${i18n.wdlStats}: ${wdlStatsOn ? studioLabels().statsOn : studioLabels().statsOff}`,
+      ),
       toggleSwitch(wdlStatsOn, i18n.wdlStats, next => {
         wdlStatsOn = next;
         renderInspector(st);
@@ -1553,7 +1649,12 @@ export function initModule(config: Config): void {
       });
     };
 
-    card.append(checkIcon, copy, masteryBox, activeSwitch, moreBtn);
+    const guide = screen?.guide;
+    card.append(checkIcon, copy, activeSwitch, moreBtn);
+    if (guide?.rows[item.move]) {
+      card.title = i18n.masteryShort + ' ' + item.mastery + '%';
+      card.append(showBranch(guide, item.move, moves => openGap(item.move, moves), expandMove === item.move));
+    } else if (!item.paused) card.insertBefore(masteryBox, activeSwitch);
     return card;
   }
 
@@ -1611,7 +1712,7 @@ export function initModule(config: Config): void {
       };
       actionCol.append(addBtn);
     } else {
-      if (cand.covered) {
+      if (cand.covered && !screen?.guide?.rows[cand.move]?.progress) {
         actionCol.append(element('span', 'ot-status-pill is-covered', i18n.coveredBadge));
       } else if (cand.gap) {
         actionCol.append(element('span', 'ot-status-pill is-gap', i18n.gapBadge));
@@ -1629,6 +1730,9 @@ export function initModule(config: Config): void {
     }
 
     row.append(left, statsCol, actionCol);
+    const guide = screen?.guide;
+    if (guide?.rows[cand.move] && !cand.gap)
+      row.append(showBranch(guide, cand.move, moves => openGap(cand.move, moves), expandMove === cand.move));
     return row;
   }
 
@@ -1699,6 +1803,7 @@ export function initModule(config: Config): void {
     head.append(rightControls);
     wrap.append(head);
 
+    if (replayTimer !== undefined) return wrap;
     if (scr.body) {
       wrap.append(element('p', 'ot-practice-prompt', scr.body));
     }
@@ -1772,6 +1877,7 @@ export function initModule(config: Config): void {
     }
 
     wrap.append(actionsWrap);
+    if (scr.hintHelp) wrap.append(element('small', 'ot-hint-help', scr.hintHelp));
 
     if (scr.screen === 'review' || scr.screen === 'feedback') {
       const editStudioBtn = element('button', 'ot-edit-pos-link');
@@ -2189,6 +2295,26 @@ export function initModule(config: Config): void {
   async function paint(next: Screen, action: string) {
     window.clearTimeout(wrongMoveTimer);
     const before = screen;
+    if (next.studio?.mode === 'practice') next.studio.trail = next.board?.steps ?? [];
+    const changedQuestion =
+      action === 'studioPractice' ||
+      action === 'advanceReview' ||
+      action === 'repeat' ||
+      (action === 'move' && before?.board?.fen !== next.board?.fen);
+    newLine =
+      !!next.replay &&
+      changedQuestion &&
+      !(
+        before?.screen === 'lead' ||
+        (before?.board?.side === next.board?.side &&
+          (before?.screen === 'feedback' || before?.screen === 'review') &&
+          continuesLine(
+            before.board?.steps ?? [],
+            action === 'move' ? lastSubmittedMove : undefined,
+            next.board?.steps ?? [],
+          ))
+      );
+    if (action !== 'setPath' && action !== 'studioGap' && action !== 'studioMore') gapOrigin = undefined;
     screen = next;
     hoveredMove = undefined;
 
@@ -2286,6 +2412,13 @@ export function initModule(config: Config): void {
     }
 
     renderStudio();
+    if (expandMove)
+      inspectorBody
+        .querySelector<HTMLElement>('[data-gaps][aria-expanded=true]')
+        ?.scrollIntoView({ block: 'nearest' });
+    expandMove = undefined;
+    if (next.guide?.gap) inspectorBody.scrollTop = 0;
+    if (newLine && next.replay?.auto && !enteringPractice) playLine();
     statusBox.replaceChildren();
 
     if (action === 'studioAddMove' || action === 'studioApplyStarter') {
@@ -2299,6 +2432,7 @@ export function initModule(config: Config): void {
 
   async function send(action: string, value = ''): Promise<void> {
     if (pending) return;
+    if (replayTimer !== undefined) endReplay();
     if (analysisActive) exitAnalysisMode(false);
     lastSubmittedMove = action === 'move' || action === 'studioPlay' ? value : undefined;
     window.clearTimeout(advanceTimer);

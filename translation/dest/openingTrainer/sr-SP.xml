@@ -40,7 +40,7 @@
   <string name="black">Репертоар за црног</string>
   <string name="bookStats">Потеза %1$s · савладано %2$s%% · за понављање %3$s</string>
   <string name="build">Састави репертоар</string>
-  <string name="gap">Нађи највећи пропуст</string>
+  <string name="gap">На највећу празнину</string>
   <string name="localGap">Нађи пропуст у овом отварању</string>
   <string name="branches">Истражи сачуване варијанте</string>
   <string name="autofill">Аутоматски допуни из мајсторских партија</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Сачуваних потеза — %s</string>
   <string name="tools">Алатке за репертоар</string>
   <string name="sessionResults">Резултати вежбе</string>
-  <string name="correctCount">Тачних потеза — %s</string>
+  <string name="correctCount">Из прве %s</string>
   <string name="missedCount">Погрешних потеза — %s</string>
   <string name="gapsTitle">Попуни пропусте</string>
   <string name="candidates">Могући потези</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Одступања (%s)</string>
   <string name="coverageShort">Покривеност</string>
   <string name="masteryShort">Савладаност</string>
-  <string name="fixNextGap">Припремите следећи одговор који недостаје</string>
   <string name="allGapsCovered">Припремили сте сваку позицију која се појави бар једном у %s утакмице.</string>
   <string name="startChip">Почни</string>
   <string name="analysisShort">Анализа</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Режим анализе</string>
   <string name="scratchpadHint">Испробајте потезе овде без промене почетног репертоара.</string>
   <string name="exitScratchpad">Изађи</string>
+  <string name="remainingCount">Преостало %s</string>
+  <string name="gapCount">Празнине · %s</string>
+  <string name="gapPrompt">Нема сачуваног одговора на %s. Изаберите потез.</string>
+  <string name="rejoinsLine">Враћа се на сачувану варијанту</string>
+  <string name="transposition">Промена редоследа потеза</string>
+  <string name="backToGaps">Назад на празнине</string>
+  <string name="gapHelp">Отварање празнине не додаје потезе.</string>
+  <string name="hintHelp">Помоћ се рачуна као грешка.</string>
+  <string name="replayLine">Понови варијанту</string>
+  <string name="newLine">Нова варијанта</string>
+  <string name="autoReplay">Аутоматски понови при промени варијанте</string>
 </resources>

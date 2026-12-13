@@ -1487,7 +1487,7 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
   <string name="jungleAnimalSounds">Sons dos animais</string>
   <string name="jungleThemePresets">Tema</string>
   <string name="junglePieceRanks">Força das peças</string>
-  <string name="jungleStrongestToWeakest">8 mais forte → 1</string>
+  <string name="jungleStrongestToWeakest">Animais mais fortes podem capturar os mais fracos.</string>
   <string name="jungleObjectiveLabel">Objetivo:</string>
   <string name="jungleObjectiveText">Leve qualquer uma de suas peças até a toca adversária.</string>
   <string name="jungleRuleRanksLead">Hierarquia:</string>

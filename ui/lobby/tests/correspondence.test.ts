@@ -15,6 +15,36 @@ const offerVariants = {
   minixiangqi: { name: 'Mini Xiangqi', icon: '迷' },
 };
 
+test('the correspondence deck counts every active card and excludes pending offers', () => {
+  const ctrl = {
+    data: {
+      nowPlaying: Array.from({ length: 20 }, (_, index) => ({
+        gameId: `game${index}`,
+        fullId: `game${index}seat`,
+        speed: index < 18 ? 'correspondence' : index === 18 ? 'unlimited' : 'blitz',
+        fen: 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w',
+        color: 'white',
+        lastMove: '',
+        variant: { key: 'xiangqi' },
+        opponent: { username: 'Opponent' },
+      })),
+      kingdomsPlaying: [
+        { gameId: 'kingdom', realTime: false, players: ['Me', 'Two', 'Three'], position: '' },
+      ],
+    },
+    kingdomOffers: [{ id: 'pending1', timeMode: 'correspondence', users: ['me'] }],
+    myKingdomOffer: () => true,
+    opts: { waitingToStart: 'Waiting to start' },
+  } as unknown as LobbyController;
+  const element = init([attributesModule])(document.createElement('section'), correspondenceDeck(ctrl)!)
+    .elm as HTMLElement;
+  assert.equal(element.querySelector('.lobby__correspondence-header span')?.textContent, '20');
+  assert.equal(element.querySelectorAll('.lobby__correspondence-card').length, 21);
+  assert(element.querySelector('a[href="/game18seat"]'));
+  assert(element.querySelector('a[href="/three-kingdoms/game/kingdom"]'));
+  assert(!element.querySelector('a[href="/game19seat"]'));
+});
+
 test('a Janggi correspondence card follows formation selection through the first move', () => {
   const game: NowPlaying = {
     gameId: 'janggi01',

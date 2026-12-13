@@ -1568,7 +1568,7 @@ Nechte toto pole prázdné, pokud chcete začínat z běžného základního pos
   <string name="jungleAnimalSounds">Zvuky zvířat</string>
   <string name="jungleThemePresets">Motiv</string>
   <string name="junglePieceRanks">Hodnosti zvířat</string>
-  <string name="jungleStrongestToWeakest">8 nejsilnější → 1</string>
+  <string name="jungleStrongestToWeakest">Silnější zvířata mohou zajmout slabší.</string>
   <string name="jungleObjectiveLabel">Cíl:</string>
   <string name="jungleObjectiveText">Doveďte libovolné své zvíře do soupeřova doupěte.</string>
   <string name="jungleRuleRanksLead">Hodnosti:</string>

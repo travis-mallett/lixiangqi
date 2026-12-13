@@ -40,7 +40,7 @@
   <string name="black">مجموعهٔ گشایش‌های سیاه</string>
   <string name="bookStats">%1$s حرکت · %2$s%% تسلط · %3$s مورد برای مرور</string>
   <string name="build">ساخت مجموعهٔ گشایش‌ها</string>
-  <string name="gap">یافتن مهم‌ترین خلأ</string>
+  <string name="gap">رفتن به بزرگ‌ترین شکاف</string>
   <string name="localGap">یافتن خلأ در این گشایش</string>
   <string name="branches">بررسی شاخه‌های ذخیره‌شده</string>
   <string name="autofill">تکمیل خودکار از بازی‌های استادان</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">حرکات ذخیره‌شده: %s</string>
   <string name="tools">ابزارهای مجموعه</string>
   <string name="sessionResults">نتایج جلسه</string>
-  <string name="correctCount">حرکات درست: %s</string>
+  <string name="correctCount">در تلاش اول %s</string>
   <string name="missedCount">حرکات اشتباه: %s</string>
   <string name="gapsTitle">برطرف کردن خلأها</string>
   <string name="candidates">حرکات پیشنهادی</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">انحرافات (%s)</string>
   <string name="coverageShort">پوشش</string>
   <string name="masteryShort">تسلط</string>
-  <string name="fixNextGap">پاسخ گمشده بعدی را آماده کنید</string>
   <string name="allGapsCovered">شما هر موقعیتی را که حداقل یک بار در %s بازی رخ می دهد آماده کرده اید.</string>
   <string name="startChip">شروع کنید</string>
   <string name="analysisShort">تجزیه و تحلیل</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">حالت تحلیل</string>
   <string name="scratchpadHint">حرکت‌های اینجا را بدون تغییر کارنامه افتتاحیه خود امتحان کنید.</string>
   <string name="exitScratchpad">خارج شوید</string>
+  <string name="remainingCount">باقی‌مانده %s</string>
+  <string name="gapCount">شکاف‌ها · %s</string>
+  <string name="gapPrompt">پاسخی برای %s ذخیره نشده است. حرکت خود را انتخاب کنید.</string>
+  <string name="rejoinsLine">بازگشت به شاخهٔ ذخیره‌شده</string>
+  <string name="transposition">تغییر ترتیب حرکات</string>
+  <string name="backToGaps">بازگشت به شکاف‌ها</string>
+  <string name="gapHelp">باز کردن شکاف حرکتی اضافه نمی‌کند.</string>
+  <string name="hintHelp">استفاده از راهنمایی خطا محسوب می‌شود.</string>
+  <string name="replayLine">بازپخش شاخه</string>
+  <string name="newLine">شاخهٔ جدید</string>
+  <string name="autoReplay">بازپخش خودکار هنگام تغییر شاخه</string>
 </resources>

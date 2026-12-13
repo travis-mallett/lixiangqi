@@ -40,7 +40,7 @@
   <string name="black">Ρεπερτόριο με τα μαύρα</string>
   <string name="bookStats">%1$s κινήσεις · %2$s%% εμπέδωση · %3$s για επανάληψη</string>
   <string name="build">Δημιουργία ρεπερτορίου</string>
-  <string name="gap">Βρείτε το μεγαλύτερο κενό</string>
+  <string name="gap">Στο μεγαλύτερο κενό</string>
   <string name="localGap">Βρείτε κενό σε αυτό το άνοιγμα</string>
   <string name="branches">Εξερεύνηση αποθηκευμένων συνεχειών</string>
   <string name="autofill">Αυτόματη συμπλήρωση από παρτίδες μετρ</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Αποθηκευμένες κινήσεις: %s</string>
   <string name="tools">Εργαλεία ρεπερτορίου</string>
   <string name="sessionResults">Αποτελέσματα συνεδρίας</string>
-  <string name="correctCount">Σωστές κινήσεις: %s</string>
+  <string name="correctCount">Με την πρώτη %s</string>
   <string name="missedCount">Λανθασμένες κινήσεις: %s</string>
   <string name="gapsTitle">Συμπλήρωση κενών</string>
   <string name="candidates">Υποψήφιες κινήσεις</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Αποκλίσεις (%s)</string>
   <string name="coverageShort">Κάλυψη</string>
   <string name="masteryShort">Εμπέδωση</string>
-  <string name="fixNextGap">Προετοιμάστε την επόμενη απάντηση που λείπει</string>
   <string name="allGapsCovered">Έχετε προετοιμάσει κάθε θέση που εμφανίζεται τουλάχιστον μία φορά σε %s παιχνίδια.</string>
   <string name="startChip">Έναρξη</string>
   <string name="analysisShort">Ανάλυση</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Λειτουργία ανάλυσης</string>
   <string name="scratchpadHint">Δοκιμάστε μετακινήσεις εδώ χωρίς να αλλάξετε το αρχικό ρεπερτόριό σας.</string>
   <string name="exitScratchpad">Έξοδος</string>
+  <string name="remainingCount">Απομένουν %s</string>
+  <string name="gapCount">Κενά · %s</string>
+  <string name="gapPrompt">Δεν υπάρχει αποθηκευμένη απάντηση στο %s. Επιλέξτε κίνηση.</string>
+  <string name="rejoinsLine">Οδηγεί σε αποθηκευμένη συνέχεια</string>
+  <string name="transposition">Μετάθεση κινήσεων</string>
+  <string name="backToGaps">Πίσω στα κενά</string>
+  <string name="gapHelp">Το άνοιγμα κενού δεν προσθέτει κινήσεις.</string>
+  <string name="hintHelp">Η υπόδειξη μετρά ως λάθος.</string>
+  <string name="replayLine">Αναπαραγωγή συνέχειας</string>
+  <string name="newLine">Νέα συνέχεια</string>
+  <string name="autoReplay">Αυτόματη αναπαραγωγή όταν αλλάζει η συνέχεια</string>
 </resources>

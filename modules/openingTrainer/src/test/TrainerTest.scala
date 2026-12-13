@@ -38,8 +38,7 @@ class TrainerTest extends munit.FunSuite:
     assertEquals(result.screen, "results")
     assertEquals(result.session.get.graded.size, 3)
     assertEquals(result.session.get.missed.size, 1)
-    assertEquals(result.session.get.successes, 4)
-    assertEquals(result.session.get.mistakes, 1)
+    assertEquals(result.session.get.correct, 2)
     assertEquals(result.memory.values.map(_.reviews).sum, 3)
     assertEquals(Scheduling.pick(result, result.cards, "due", start).size, 0)
     assertEquals(Scheduling.pick(result, result.cards, "due", start + Scheduling.day).size, 1)
@@ -234,3 +233,59 @@ class TrainerTest extends munit.FunSuite:
     val scheduled = root.copy(memory = root.cards.map(_.id -> Scheduling.review(None, true, start)).toMap)
     assert(act(scheduled, "studioPractice", "global\ndue").session.isEmpty)
     assert(act(act(root, "setPath", "h3e3"), "studioPractice", "branch\nline").session.isEmpty)
+
+  test("hint, reveal and retry count one missed recall without awarding first-try credit"):
+    val prompted = act(complete, "hint")
+    val id = prompted.session.get.queue.head
+    assertEquals(prompted.session.get.missed, Set(id))
+    val revealed = act(prompted, "reveal")
+    val moved = act(revealed, "move", sequence.head)
+    assertEquals(moved.session.get.correct, 0)
+    assertEquals(moved.session.get.missed, Set(id))
+    assertEquals(moved.session.get.queue.last, id)
+    assertEquals(moved.memory(id).due, start + Scheduling.day)
+    val result = act(act(act(moved, "move", sequence(2)), "move", sequence(4)), "move", sequence.head)
+    assertEquals(result.session.get.correct, 2)
+    assertEquals(result.memory(id), moved.memory(id))
+
+  test("both saved move orders are discoverable and practice preserves the selected branch"):
+    import Workbook.given
+    val a = trail(Vector("h3e3", "h10g8", "c4c5", "b10c8", "h1g3"))
+    val b = trail(Vector("c4c5", "b10c8", "h3e3", "h10g8", "h1g3"))
+    val book = Repertoire("red", "red").save(a).save(b)
+    assertEquals(book.otherOrders(b.init), Vector(a.init))
+    assertEquals(book.otherOrders(a.init), Vector(b.init))
+    val base = Workbook(books = Vector(book), guided = false, screen = "build", path = b.init)
+    val reviews = Vector(
+      act(base, "review", "line"),
+      act(base, "studioPractice", "branch\nline"),
+      act(base, "studioPractice", "move:h1g3\nline")
+    )
+    reviews.foreach: review =>
+      val restored = Json.toJson(review).as[Workbook]
+      assertEquals(restored.byId(restored.session.get.queue.head).path, b.init)
+      assertEquals(restored.practicePath, "autoReplay")
+    assertEquals(act(base, "practicePath", "individual").practicePath, "individual")
+
+  test("a shared gap is counted once globally but navigates through each selected branch"):
+    val a = trail(Vector("h3e3", "h10g8", "c4c5", "b10c8"))
+    val b = trail(Vector("c4c5", "b10c8", "h3e3", "h10g8"))
+    val book = Repertoire("red", "red").save(a.init).save(b.init)
+    val rows = Vector(a, b)
+      .flatMap(line => Vector(1, 3).map(i => Position.key(Position.at(line.take(i))) -> line(i).move))
+      .toMap
+    val counts: Lookup = fen => fuccess(Counts(Vector(rows(Position.key(fen)) -> 1)))
+    val cov = Await.result(Coverage.inspect(book, Vector.empty, counts), 10.seconds)
+    assertEquals(cov.gaps.map(_.chance), Vector(1d))
+    val branches = cov.branches(Vector.empty)
+    for line <- Vector(a, b) do
+      val branch = branches(line.head.move)
+      assertEquals(branch.answered, 1)
+      assertEquals(branch.percent, 50)
+      assertEquals(branch.gaps.map(_.path), Vector(line))
+      assertEquals(branch.gaps.map(_.chance), Vector(.5))
+    val trainer = Trainer(counts)
+    val base = Workbook(books = Vector(book), guided = false, screen = "build")
+    val opened = Await.result(trainer.act(base, "studioGap", "", start), 10.seconds)
+    assertEquals(opened.book, book)
+    assertEquals(opened.path, cov.gaps.head.path)

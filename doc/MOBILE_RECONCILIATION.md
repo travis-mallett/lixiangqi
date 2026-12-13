@@ -1,5 +1,108 @@
 # Website and mobile reconciliation
 
+## December 12, 2026 — mobile game chat
+
+The adult gameplay footer opens the signed-in player's game room. Tournament
+games open the tournament chat. Three Kingdoms keeps its existing room.
+Xiangqi Kids excludes chat. The new GET and POST routes at
+`/api/mobile/game/:id/chat` require mobile gameplay access and a player seat.
+Deploy the server before releasing the adult app. No migration is needed.
+
+Flutter analysis, the mobile chat tests and the server's chat, stream and scope
+tests passed. The Android emulator showed the game sheet and retry state
+against the previous server. Verify shared history and delivery with test
+participants after deployment. The adult receipt records exact hashes in
+`gamePlayerChat` against d474361c12da9598cbdd91251fae14db0796b5ee. Shared checkpoints are unchanged.
+
+## December 12, 2026 — Correspondence auto-switch
+
+Web moveOn.ts (SHA-256 3833f2d10a0e) waits two seconds before looking up
+the next game. All 38 round tests passed. Neither adult mobile nor Xiangqi
+Kids implements correspondence auto-switch. Ship web assets only.
+
+## December 12, 2026 — Puzzle Studio bulk analysis publication
+
+Desktop game_analysis.py (SHA-256 e37a9320d65c) skips starting-position-only
+searches during bulk publication. All 19 publication tests passed, including
+progress tracking. Replaying the reported payload and retrying against a fake
+destination passed. Neither adult mobile nor Xiangqi Kids runs the desktop
+publisher. No API, deployment or mobile release changes are needed.
+
+## December 12, 2026 — Puzzle Studio snapshot import
+
+Desktop snapshot_import.py (SHA-256 2ae3bff53c7e) selects standard games for
+mining. Eight snapshot tests passed and two imports of bfd43dced95a into a
+temporary database retained 1,272 games. Neither adult mobile nor Xiangqi Kids
+runs this importer. Published puzzle data and APIs are unchanged. No deployment
+or mobile release is required.
+
+## December 12, 2026 — study comment card
+
+Web workspaceView.ts (SHA-256 3dbb4d897530) sizes the study rail independently
+of comment content. Web build and local Chrome navigation and scroll checks at
+1500, 1040 and 390 px passed. Neither native app uses this browser split pane
+or its resize logic. Web assets only, no API change or mobile release required.
+
+## December 12, 2026 — Jungle last moves
+
+Traditional and Hong Kong use the standard animated halo and origin marker tinted
+with Paper blue for every piece set.
+Bamboo Creek retains the standard halo. Web _themes.scss (SHA-256 4537d17e2f25)
+and adult xiangqi_board.dart (03cd77b2c8d6) were checked across all nine
+combinations in Chrome and Flutter. The web build, 18 board tests and Flutter
+analysis passed. Ship web assets and the adult client independently. Kids has
+no Jungle board. No migration or checkpoint change.
+
+## December 12, 2026 — opening trainer guidance and line replay
+
+The website and adult app show moves that rejoin a saved line, alternate move
+orders, branch coverage and gaps. Opening a gap leaves the repertoire intact.
+Hints and reveals count once per tested reply. A new practice setting replays
+the selected line locally and stops before the answer. Existing preferences
+are preserved. Xiangqi Kids has no opening trainer or review session consumer.
+
+The adult app records source SHA-256 hashes under `openingTrainerGuidance` in
+`doc/website-reconciliation.json` for website base `d474361c12da`
+and the working files (TrainerView `05500079407d`, Flutter page `75b3629f747a`).
+The shared checkpoints remain unchanged.
+
+Server staging, production assets, 20 trainer tests, 921 UI tests and nine
+Chromium tests passed. Flutter analysis, 933 tests (19 skipped), the live guest
+test across two clients and the Android debug build passed. Phone layouts
+were checked in Chromium and Flutter widgets. iOS and physical devices remain
+untested. Deploy the server and assets together before the adult app release.
+No data migration is required.
+
+## December 11, 2026 — correspondence previews, active games, and automatic pairing
+
+The play lobby uses the complete active-games snapshot on initial load and
+refresh. Its header counts active correspondence and unlimited games, including
+Three Kingdoms, while waiting offers remain visible as separate cards. The
+previous nine-game preview limit omitted ongoing games. The verified local
+snapshot held 19 active timed two-player correspondence games and one active
+clockless Three Kingdoms game for the account in the report.
+
+The lobby checks the posting owner and native variant before a manual join.
+When that player is already an opponent, the dialog previews the newest active
+game and lets the player open it or start another. Automatic same-time-control
+pairing skips current opponents of the posting's variant and leaves the new
+posting available when no eligible match remains.
+
+Website base `d474361c12da9598cbdd91251fae14db0796b5ee`. The complete snapshot and
+seek-queue SHA-256 prefixes are `57fff7e48f67`
+and `58b8357bcbca`. The adult app's
+`parallelCorrespondence` receipt contains exact source fingerprints. Deploy
+the backend and rebuilt browser assets before releasing the adult app.
+
+Adult mobile uses the complete active-games feed, its native confirmation and
+the same server-side pairing rule. Flutter analysis, 49 focused tests and the
+Android debug build passed. Xiangqi Kids has no public correspondence offer
+list and retains its existing bootstrap and account endpoints. No migration or
+Kids release is required. Neither broad checkpoint advances. The local browser
+showed both 14-day postings without a dialog or a new game and scrolled through
+all 20 fixture cards. The confirmation opened the existing 3-day game from a
+7-day offer and separately accepted a deliberate new game.
+
 ## December 10, 2026 — studio translations
 
 The studio and analysis scratchpad use the opening trainer catalog in all 22

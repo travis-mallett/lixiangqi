@@ -60,8 +60,19 @@ final class GameRepo(val coll: Coll)(using Executor):
 
   def playingLive(user: UserId): Fu[Boolean] =
     coll.exists($doc("playingUsers" -> user) ++ $or(realtimeClocks*))
-  def activeFor(user: UserId): Fu[List[KingdomGame]] =
-    coll.find($doc("playingUsers" -> user)).sort($sort.desc("createdAt")).cursor[KingdomGame]().list(20)
+  private def activeCursor(user: UserId) =
+    coll.find($doc("playingUsers" -> user)).sort($sort.desc("createdAt")).cursor[KingdomGame]()
+
+  def activeFor(user: UserId): Fu[List[KingdomGame]] = activeCursor(user).list(20)
+  def allActiveFor(user: UserId): Fu[List[KingdomGame]] = activeCursor(user).listAll()
+  def activeCorrespondenceBetween(user: UserId, opponent: UserId): Fu[Option[KingdomGame]] =
+    coll
+      .find(
+        $doc("playingUsers".$all(List(user, opponent))) ++ $nor(realtimeClocks*)
+      )
+      .sort($sort.desc("createdAt"))
+      .one[KingdomGame]
+
   def countWith(a: UserId, b: UserId): Fu[Int] =
     coll.countSel($doc("users" -> $doc("$all" -> List(a, b).distinct)))
 

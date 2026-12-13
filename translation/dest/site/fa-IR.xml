@@ -1475,7 +1475,7 @@
   <string name="jungleAnimalSounds">صدای حیوانات</string>
   <string name="jungleThemePresets">پوسته</string>
   <string name="junglePieceRanks">رتبهٔ مهره‌ها</string>
-  <string name="jungleStrongestToWeakest">از ۸ (قوی‌ترین) تا ۱</string>
+  <string name="jungleStrongestToWeakest">حیوانات قوی‌تر می‌توانند حیوانات ضعیف‌تر را بگیرند.</string>
   <string name="jungleObjectiveLabel">هدف:</string>
   <string name="jungleObjectiveText">یکی از مهره‌های خود را به لانهٔ حریف برسانید.</string>
   <string name="jungleRuleRanksLead">رتبه‌ها:</string>

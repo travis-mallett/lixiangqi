@@ -40,7 +40,7 @@
   <string name="black">Repertoire met zwart</string>
   <string name="bookStats">%1$s zetten · %2$s%% beheerst · %3$s te oefenen</string>
   <string name="build">Repertoire opbouwen</string>
-  <string name="gap">Grootste gat zoeken</string>
+  <string name="gap">Naar grootste hiaat</string>
   <string name="localGap">Een gat in deze opening zoeken</string>
   <string name="branches">Opgeslagen varianten verkennen</string>
   <string name="autofill">Aanvullen met partijen van meesters</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Opgeslagen zetten: %s</string>
   <string name="tools">Repertoirehulpmiddelen</string>
   <string name="sessionResults">Sessieresultaten</string>
-  <string name="correctCount">Juiste zetten: %s</string>
+  <string name="correctCount">Meteen goed %s</string>
   <string name="missedCount">Gemiste zetten: %s</string>
   <string name="gapsTitle">Vul de gaten op</string>
   <string name="candidates">Kandidaatzetten</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Afwijkingen (%s)</string>
   <string name="coverageShort">Dekking</string>
   <string name="masteryShort">Beheersing</string>
-  <string name="fixNextGap">Bereid het volgende ontbrekende antwoord voor</string>
   <string name="allGapsCovered">Je hebt elke positie voorbereid die minstens één keer voorkomt in %s spellen.</string>
   <string name="startChip">Begin</string>
   <string name="analysisShort">Analyse</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Analysemodus</string>
   <string name="scratchpadHint">Probeer hier zetten zonder je openingsrepertoire te veranderen.</string>
   <string name="exitScratchpad">Afsluiten</string>
+  <string name="remainingCount">Nog %s</string>
+  <string name="gapCount">Hiaten · %s</string>
+  <string name="gapPrompt">Geen antwoord op %s opgeslagen. Kies je zet.</string>
+  <string name="rejoinsLine">Komt uit op opgeslagen variant</string>
+  <string name="transposition">Zetverwisseling</string>
+  <string name="backToGaps">Terug naar hiaten</string>
+  <string name="gapHelp">Een hiaat openen voegt geen zetten toe.</string>
+  <string name="hintHelp">Een hint telt als fout.</string>
+  <string name="replayLine">Variant afspelen</string>
+  <string name="newLine">Nieuwe variant</string>
+  <string name="autoReplay">Automatisch afspelen bij wisseling van variant</string>
 </resources>

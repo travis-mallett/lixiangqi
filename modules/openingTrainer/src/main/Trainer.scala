@@ -35,10 +35,22 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
             case None => fuccess(after.copy(screen = "save"))
             case Some((reply, _)) => append(after, reply)
 
-  private def startReview(w: Workbook, ids: Vector[String], tutorial: Boolean = false): Workbook =
+  private def startReview(
+      w: Workbook,
+      ids: Vector[String],
+      tutorial: Boolean = false,
+      branch: Trail = Vector.empty,
+      bookId: String = ""
+  ): Workbook =
     val active = ids.filter(w.byId.contains)
     if active.isEmpty then w.copy(screen = "practice")
-    else present(w.copy(screen = "review", session = Some(Session(active, active, tutorial = tutorial))))
+    else
+      present(
+        w.copy(
+          screen = "review",
+          session = Some(Session(active, active, tutorial = tutorial, branch = branch, bookId = bookId))
+        )
+      )
 
   private def present(w: Workbook): Workbook =
     val s = w.session.get
@@ -60,14 +72,18 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
     val candidates = if w.screen == "home" then w.cards
     else if mode == "line" then w.book.cardsFrom(Position.key(Position.at(w.path)))
     else w.book.cards
-    startReview(w, Scheduling.pick(w, candidates, mode, now))
+    startReview(
+      w,
+      Scheduling.pick(w, candidates, mode, now),
+      branch = if mode == "line" then w.path else Vector.empty
+    )
 
   private def answer(w: Workbook, move: String, now: Long): Fu[Workbook] =
     val s = w.session.get
     val expected = w.byId(s.queue.head)
     require(Position.state(expected.fen).legalMoves.exists(_.value == move), "Illegal move")
     val repertoire = w.books
-      .find(b => b.id == w.active && b.cards.exists(_.id == expected.id))
+      .find(b => b.id == w.reviewBook.id && b.cards.exists(_.id == expected.id))
       .orElse(w.books.find(_.cards.exists(_.id == expected.id)))
       .get
     val alternatives = repertoire.cards.filter(_.position == expected.position)
@@ -84,7 +100,6 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
             w.copy(session =
               Some(
                 s.copy(
-                  mistakes = s.mistakes + 1,
                   assist = (s.assist + 1).min(2),
                   missed = s.missed + expected.id,
                   feedback = if recorded then "alternate" else "tryAgain"
@@ -127,7 +142,6 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
               missed = if good then s.missed else s.missed + card.id,
               assist = 0,
               feedback = "",
-              successes = s.successes + 1,
               lastAnswer = card.id,
               lastAssisted = !good || !first
             )
@@ -284,7 +298,13 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
             Some(s.copy(assist = if action == "hint" then 1 else 2, missed = s.missed + s.queue.head))
           )
         )
-      case "repeat" if in("results") => sync(startReview(w, w.session.get.selected))
+      case "repeat" if in("results") =>
+        val s = w.session.get
+        sync(
+          present(
+            w.copy(session = Some(Session(s.selected, s.selected, bookId = s.bookId, branch = s.branch)))
+          )
+        )
       case "bonus" if in("results") =>
         val card = w.byId(w.session.get.selected.last)
         val line = card.path :+ card.answer
@@ -331,7 +351,7 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
             )
         )
       case "settings" if !w.guided => sync(w.copy(screen = "settings"))
-      case "practicePath" if Set("individual", "whole", "once")(value) =>
+      case "practicePath" if Set("individual", "whole", "once", "autoReplay")(value) =>
         sync(w.copy(practicePath = value))
       case "feedbackMode" if Set("auto", "always", "miss", "notes")(value) =>
         sync(w.copy(feedbackMode = value))
@@ -649,11 +669,13 @@ private[openingTrainer] final class Trainer(lookup: Lookup)(using Executor):
           else if w.books.exists(_.id == scope) then w.books.find(_.id == scope).get.cards
           else invalid()
         val picked = Scheduling.pick(w, candidates, mode, now)
-        if picked.isEmpty then sync(studioBase(w).copy(screen = "build"))
-        else
-          sync(
-            present(w.copy(guided = false, screen = "review", session = Some(Session(picked, picked))))
-          )
+        val branch = if scope == "branch" then w.path
+        else if scope.startsWith("move:") then
+          w.path :+ Position.play(Position.at(w.path), scope.stripPrefix("move:"))
+        else Vector.empty
+        val selectedBook = w.books.find(_.id == scope).getOrElse(w.book)
+        sync(if picked.isEmpty then studioBase(w).copy(screen = "build")
+        else startReview(w.copy(guided = false), picked, branch = branch, bookId = selectedBook.id))
       case "exitPractice" =>
         val lastPath = w.session
           .flatMap(s => Option(s.lastAnswer).filter(_.nonEmpty).orElse(s.queue.headOption))

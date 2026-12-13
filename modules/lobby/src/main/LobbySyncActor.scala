@@ -1,6 +1,6 @@
 package lila.lobby
 
-import scalalib.actor.SyncActor
+import scalalib.actor.{ AsyncActorSequencer, SyncActor }
 
 import lila.common.Bus
 import lila.core.pool.HookThieve
@@ -14,13 +14,19 @@ final private class LobbySyncActor(
     hasCurrentPlayban: lila.core.playban.HasCurrentPlayban,
     poolApi: lila.core.pool.PoolApi,
     onStart: lila.core.game.OnStart
-)(using Executor)
+)(using Executor, Scheduler)
     extends SyncActor:
 
   import LobbySyncActor.*
 
   private val hookRepo = new HookRepo
   private val hookRequests = new HookRequests
+  private val seekQueue = AsyncActorSequencer(
+    maxSize = Max(64),
+    timeout = 10.seconds,
+    name = "lobbySeek",
+    lila.mon.asyncActorMonitor.full
+  )
 
   private var remoteDisconnectAllAt = nowInstant
 
@@ -59,13 +65,17 @@ final private class LobbySyncActor(
 
     case msg @ SetupBus.AddSeek(seek) =>
       lila.mon.lobby.seek.create.increment()
-      findCompatible(seek).foreach:
-        case Some(s) => this ! BiteSeek(s.id, seek.user)
-        case None => this ! SaveSeek(msg)
-
-    case SaveSeek(msg) =>
-      seekApi.insert(msg.seek)
-      socket ! msg
+      seekQueue:
+        seekApi
+          .findAutomaticMatch(seek)
+          .logFailure(logger, _ => "Could not check existing correspondence opponents")
+          .recover { case _ => None }
+          .flatMap:
+            case Some(s) =>
+              joinSeek(s.id, seek.user).flatMap:
+                case true => funit
+                case false => saveSeek(msg)
+            case None => saveSeek(msg)
 
     case CancelHook(sri) =>
       hookRepo
@@ -75,33 +85,24 @@ final private class LobbySyncActor(
           remove(hook)
 
     case CancelSeek(seekId, user) =>
-      seekApi.removeBy(seekId, user.id)
-      socket ! SeeksChanged
+      seekQueue:
+        seekApi.removeBy(seekId, user.id).map(_ => socket ! SeeksChanged)
 
     case BiteHook(hookId, sri, user) =>
       NoPlayban(user):
         biteHook(hookId, sri, user)
 
     case BiteSeek(seekId, user) =>
-      NoPlayban(user.some):
-        gameApi.nbPlaying(user.id).foreach { nbPlaying =>
-          if lila.core.game.maxPlaying > nbPlaying then
-            lila.mon.lobby.seek.join.increment()
-            seekApi
-              .find(seekId)
-              .foreach:
-                _.foreach: seek =>
-                  biter(seek, user).foreach(this.!)
-        }
+      seekQueue:
+        joinSeek(seekId, user)
 
     case msg @ JoinHook(_, hook, game, _) =>
       onStart.exec(game.id)
       socket ! msg
       remove(hook)
 
-    case msg @ JoinSeek(_, seek, game, _) =>
+    case msg @ JoinSeek(_, _, game, _) =>
       onStart.exec(game.id)
-      seekApi.archive(seek, game.id)
       socket ! msg
       socket ! SeeksChanged
 
@@ -184,6 +185,28 @@ final private class LobbySyncActor(
       .foreach:
         if _ then () else f
 
+  private def saveSeek(msg: SetupBus.AddSeek): Funit =
+    seekApi.insert(msg.seek).map(_ => socket ! msg)
+
+  private def joinSeek(seekId: String, user: LobbyUser): Fu[Boolean] =
+    hasCurrentPlayban(user.id)
+      .zip(gameApi.nbPlaying(user.id))
+      .flatMap:
+        case (false, count) if lila.core.game.maxPlaying > count =>
+          seekApi
+            .find(seekId)
+            .flatMap:
+              case Some(seek) if biter.canJoin(seek, user) =>
+                lila.mon.lobby.seek.join.increment()
+                biter(seek, user).flatMap: joined =>
+                  seekApi
+                    .archive(seek, joined.game.id)
+                    .logFailure(logger, _ => s"Could not archive joined seek ${seek.id}")
+                    .andThen { case _ => this ! joined }
+                    .inject(true)
+              case _ => fuccess(false)
+        case _ => fuccess(false)
+
   private def biteHook(hookId: String, sri: Sri, user: Option[LobbyUser], joining: Option[Hook] = None) =
     hookRepo.byId(hookId).foreach { hook =>
       val joiner = joining.orElse(hookRepo.bySri(sri))
@@ -217,12 +240,6 @@ final private class LobbySyncActor(
         if g.sourceIs(_.Lobby)
       do cache.put(makeKey(w, b))
     def exists(u1: UserId, u2: UserId) = cache.get(makeKey(u1, u2))
-
-  private def findCompatible(seek: Seek): Fu[Option[Seek]] =
-    seekApi
-      .forUser(seek.user)
-      .map:
-        _.find(_.compatibleWith(seek))
 
   private def remove(hook: Hook) =
     if hookRepo.exists(hook) then

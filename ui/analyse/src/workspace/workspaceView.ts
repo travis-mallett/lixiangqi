@@ -38,7 +38,7 @@ export interface InlineTitleTarget {
 const commentAlignCleanups = new WeakMap<HTMLElement, () => void>();
 
 /**
- * Keeps the top of the comment textarea (#comment-text) aligned with the bottom of the board
+ * Keeps the top of the comment card aligned with the bottom of the board
  * until the user manually drags the comment-panel resize handle (double-click re-links).
  */
 export function syncCommentHeightToBoard(rail: HTMLElement): void {
@@ -58,16 +58,10 @@ export function syncCommentHeightToBoard(rail: HTMLElement): void {
   const boardRect = board.getBoundingClientRect();
   if (toolsRect.height <= 0 || bottomRect.height <= 0 || boardRect.height <= 0) return;
 
-  const anchor =
-    bottom.querySelector<HTMLElement>('#comment-text, #lesson-field-text') ??
-    bottom.querySelector<HTMLElement>('.study__comment-rail-body');
-  const offsetAboveAnchor = anchor ? Math.max(0, anchor.getBoundingClientRect().top - bottomRect.top) : 0;
-
-  const desiredHeight = toolsRect.bottom - boardRect.bottom + offsetAboveAnchor;
-  const minHeight = Math.max(96, Math.round(offsetAboveAnchor + 72));
-  const maxHeight = Math.max(minHeight, Math.round(toolsRect.height - 170));
-  const nextHeight = Math.round(Math.max(minHeight, Math.min(maxHeight, desiredHeight)));
-
+  // Only board and rail geometry may move the notation controls.
+  const nextHeight = Math.round(
+    Math.max(120, Math.min(toolsRect.height - 220, toolsRect.bottom - boardRect.bottom)),
+  );
   const current = parseFloat(rail.style.getPropertyValue('--study-comment-height'));
   if (!Number.isFinite(current) || Math.abs(nextHeight - current) >= 1) {
     rail.style.setProperty('--study-comment-height', `${nextHeight}px`);
@@ -335,11 +329,6 @@ export function renderWorkspaceRightRail(ctx: ViewContext, onToggleDrawer: () =>
                   window.removeEventListener('resize', scheduleSync);
                 });
                 scheduleSync();
-              },
-              postpatch(_, vnode) {
-                const bottom = vnode.elm as HTMLElement;
-                const rail = bottom.closest<HTMLElement>('.study__right-rail');
-                if (rail) requestAnimationFrame(() => syncCommentHeightToBoard(rail));
               },
               destroy(vnode) {
                 const bottom = vnode.elm as HTMLElement | undefined;

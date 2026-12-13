@@ -1572,7 +1572,7 @@ Wszystkie koszty operacyjne, rozwój i treści są finansowane wyłącznie z dar
   <string name="jungleAnimalSounds">Odgłosy zwierząt</string>
   <string name="jungleThemePresets">Motyw</string>
   <string name="junglePieceRanks">Rangi zwierząt</string>
-  <string name="jungleStrongestToWeakest">Od najsilniejszego: 8 → 1</string>
+  <string name="jungleStrongestToWeakest">Silniejsze zwierzęta mogą zbijać słabsze.</string>
   <string name="jungleObjectiveLabel">Cel:</string>
   <string name="jungleObjectiveText">Wprowadź dowolną własną bierkę do legowiska przeciwnika.</string>
   <string name="jungleRuleRanksLead">Rangi:</string>

@@ -39,7 +39,7 @@
   <string name="bookStats">Züge: %1$s · Lernstand: %2$s %% · Fällig: %3$s</string>
   <string name="build">Repertoire aufbauen</string>
   <string name="practice">Üben</string>
-  <string name="gap">Häufigste Lücke finden</string>
+  <string name="gap">Zur größten Lücke</string>
   <string name="localGap">Lücke in dieser Eröffnung finden</string>
   <string name="branches">Gespeicherte Varianten ansehen</string>
   <string name="autofill">Mit Meisterpartien ergänzen</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Gespeicherte Züge: %s</string>
   <string name="tools">Repertoire verwalten</string>
   <string name="sessionResults">Ergebnis der Übung</string>
-  <string name="correctCount">Richtige Züge: %s</string>
+  <string name="correctCount">Erster Versuch %s</string>
   <string name="missedCount">Fehlversuche: %s</string>
   <string name="gapsTitle">Lücken schließen</string>
   <string name="candidates">Zugvorschläge</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Abweichungen (%s)</string>
   <string name="coverageShort">Abdeckung</string>
   <string name="masteryShort">Lernstand</string>
-  <string name="fixNextGap">Bereiten Sie die nächste fehlende Antwort vor</string>
   <string name="allGapsCovered">Sie haben jede Position vorbereitet, die in %s Spielen mindestens einmal vorkommt.</string>
   <string name="startChip">Starten</string>
   <string name="analysisShort">Analyse</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Analysemodus</string>
   <string name="scratchpadHint">Probieren Sie hier Züge aus, ohne Ihr Eröffnungsrepertoire zu ändern.</string>
   <string name="exitScratchpad">Ausstieg</string>
+  <string name="remainingCount">Noch %s</string>
+  <string name="gapCount">Lücken · %s</string>
+  <string name="gapPrompt">Keine Antwort auf %s gespeichert. Wähle deinen Zug.</string>
+  <string name="rejoinsLine">Führt zu gespeicherter Variante</string>
+  <string name="transposition">Zugumstellung</string>
+  <string name="backToGaps">Zurück zu den Lücken</string>
+  <string name="gapHelp">Beim Öffnen werden keine Züge hinzugefügt.</string>
+  <string name="hintHelp">Ein Hinweis zählt als Fehler.</string>
+  <string name="replayLine">Variante abspielen</string>
+  <string name="newLine">Neue Variante</string>
+  <string name="autoReplay">Beim Variantenwechsel automatisch abspielen</string>
 </resources>

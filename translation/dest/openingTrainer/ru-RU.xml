@@ -40,7 +40,7 @@
   <string name="black">Репертуар за чёрных</string>
   <string name="bookStats">Ходов: %1$s · освоено: %2$s%% · к повторению: %3$s</string>
   <string name="build">Составить репертуар</string>
-  <string name="gap">Найти самый большой пробел</string>
+  <string name="gap">К главному пробелу</string>
   <string name="localGap">Найти пробел в этом дебюте</string>
   <string name="branches">Изучить сохранённые варианты</string>
   <string name="autofill">Автозаполнение по партиям мастеров</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Сохранено ходов: %s</string>
   <string name="tools">Инструменты репертуара</string>
   <string name="sessionResults">Результаты занятия</string>
-  <string name="correctCount">Верных ходов: %s</string>
+  <string name="correctCount">Сразу верно %s</string>
   <string name="missedCount">Ошибок: %s</string>
   <string name="gapsTitle">Восполнить пробелы</string>
   <string name="candidates">Ходы-кандидаты</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Отклонения (%s)</string>
   <string name="coverageShort">Покрытие</string>
   <string name="masteryShort">Освоение</string>
-  <string name="fixNextGap">Подготовьте следующий недостающий ответ</string>
   <string name="allGapsCovered">Вы подготовили каждую позицию, которая встречается хотя бы один раз в %s играх.</string>
   <string name="startChip">Старт</string>
   <string name="analysisShort">Анализ</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Режим анализа</string>
   <string name="scratchpadHint">Попробуйте ходы здесь, не меняя дебютный репертуар.</string>
   <string name="exitScratchpad">Выход</string>
+  <string name="remainingCount">Осталось %s</string>
+  <string name="gapCount">Пробелы · %s</string>
+  <string name="gapPrompt">Нет сохранённого ответа на %s. Выберите ход.</string>
+  <string name="rejoinsLine">Возврат к сохранённому варианту</string>
+  <string name="transposition">Перестановка ходов</string>
+  <string name="backToGaps">К пробелам</string>
+  <string name="gapHelp">Просмотр пробела не добавляет ходов.</string>
+  <string name="hintHelp">Подсказка считается ошибкой.</string>
+  <string name="replayLine">Проиграть вариант</string>
+  <string name="newLine">Новый вариант</string>
+  <string name="autoReplay">Автоматически проигрывать при смене варианта</string>
 </resources>

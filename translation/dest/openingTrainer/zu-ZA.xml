@@ -39,7 +39,7 @@
   <string name="bookStats">Iminyakazo engu-%1$s · osuyazi kahle: %2$s%% · okufanele uyibuyekeze: %3$s</string>
   <string name="build">Yakha iqoqo lezindlela zokuvula</string>
   <string name="practice">Zilolonge</string>
-  <string name="gap">Thola isikhala esikhulu kunazo zonke</string>
+  <string name="gap">Yiya esikhaleni esikhulu</string>
   <string name="localGap">Thola isikhala kule ndlela yokuvula</string>
   <string name="branches">Hlola izindlela ezilondoloziwe</string>
   <string name="autofill">Gcwalisa ngokuzenzakalela usebenzisa imidlalo yongoti</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Iminyakazo elondoloziwe: %s</string>
   <string name="tools">Amathuluzi eqoqo</string>
   <string name="sessionResults">Imiphumela yokuzilolonga</string>
-  <string name="correctCount">Iminyakazo elungile: %s</string>
+  <string name="correctCount">Ngokokuqala %s</string>
   <string name="missedCount">Iminyakazo egejiwe: %s</string>
   <string name="gapsTitle">Gcwalisa izikhala</string>
   <string name="candidates">Iminyakazo ongayikhetha</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Ukuchezuka (%s)</string>
   <string name="coverageShort">Ukuhlanganisa</string>
   <string name="masteryShort">Izinga lokwazi kahle</string>
-  <string name="fixNextGap">Lungiselela impendulo elandelayo engekho</string>
   <string name="allGapsCovered">Ulungiselele zonke izikhundla ezenzeka okungenani kanye emidlalweni engu-%s.</string>
   <string name="startChip">Qala</string>
   <string name="analysisShort">Ukuhlaziya</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Imodi yokuhlaziya</string>
   <string name="scratchpadHint">Zama iminyakazo lapha ngaphandle kokushintsha izindlela zakho zokuvula umdlalo.</string>
   <string name="exitScratchpad">Phuma</string>
+  <string name="remainingCount">Kusele %s</string>
+  <string name="gapCount">Izikhala · %s</string>
+  <string name="gapPrompt">Ayikho impendulo egciniwe ku-%s. Khetha umnyakazo.</string>
+  <string name="rejoinsLine">Kubuyela egatsheni eligciniwe</string>
+  <string name="transposition">Ukushintsha ukulandelana</string>
+  <string name="backToGaps">Buyela ezikhaleni</string>
+  <string name="gapHelp">Ukuvula isikhala akufaki iminyakazo.</string>
+  <string name="hintHelp">Ukusebenzisa ukusikisela kubalwa njengephutha.</string>
+  <string name="replayLine">Dlala igatsha futhi</string>
+  <string name="newLine">Igatsha elisha</string>
+  <string name="autoReplay">Dlala ngokuzenzakalela uma kushintsha igatsha</string>
 </resources>

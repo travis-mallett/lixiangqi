@@ -39,7 +39,7 @@
   <string name="bookStats">%1$s moves · %2$s%% mastery · %3$s due</string>
   <string name="build">Build repertoire</string>
   <string name="practice">Practice</string>
-  <string name="gap">Find the biggest gap</string>
+  <string name="gap">Go to biggest gap</string>
   <string name="localGap">Find a gap in this opening</string>
   <string name="branches">Explore saved lines</string>
   <string name="autofill">Autofill from master games</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Saved moves: %s</string>
   <string name="tools">Repertoire tools</string>
   <string name="sessionResults">Session results</string>
-  <string name="correctCount">Correct moves: %s</string>
+  <string name="correctCount">First try %s</string>
   <string name="missedCount">Missed moves: %s</string>
   <string name="gapsTitle">Fill in the gaps</string>
   <string name="candidates">Candidate moves</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Deviations (%s)</string>
   <string name="coverageShort">Coverage</string>
   <string name="masteryShort">Mastery</string>
-  <string name="fixNextGap">Fix Next Gap</string>
   <string name="allGapsCovered">All positions within your 1 in %s goal are covered.</string>
   <string name="startChip">Start</string>
   <string name="analysisShort">Analysis</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Analysis Mode</string>
   <string name="scratchpadHint">Scratchpad — repertoire unchanged</string>
   <string name="exitScratchpad">Exit</string>
+  <string name="remainingCount">%s left</string>
+  <string name="gapCount">Gaps · %s</string>
+  <string name="gapPrompt">No saved reply to %s. Choose your move.</string>
+  <string name="rejoinsLine">Rejoins saved line</string>
+  <string name="transposition">Transposition</string>
+  <string name="backToGaps">Back to gaps</string>
+  <string name="gapHelp">Opening a gap won’t add moves.</string>
+  <string name="hintHelp">Using a hint counts as a miss.</string>
+  <string name="replayLine">Replay line</string>
+  <string name="newLine">New line</string>
+  <string name="autoReplay">Automatically replay when changing lines</string>
 </resources>

@@ -55,17 +55,43 @@ private[openingTrainer] class MasterBook(ws: StandaloneWSClient, endpoint: Strin
           .distinctBy(_._1)
 
 private[openingTrainer] case class Gap(path: Trail, chance: Double)
-private[openingTrainer] case class Coverage(answered: Int, gaps: Vector[Gap], unknown: Int):
-  val percent = if answered == 0 then 0 else (100d * answered / (answered + gaps.size)).round.toInt
+// Retain each route until summaries are scoped. A merged gap may be reachable
+// from multiple branches, with a different likelihood and move order in each.
+private[openingTrainer] case class Coverage(
+    answered: Int,
+    gaps: Vector[Gap],
+    unknown: Int,
+    visits: Vector[Coverage.Visit] = Vector.empty
+):
+  val percent = if answered == 0 then 0
+  else (100d * answered / (answered + gaps.size)).round.toInt.min(if gaps.isEmpty then 100 else 99)
+
+  def branches(path: Trail): Map[String, Coverage] =
+    val prefix = path.map(_.move)
+    visits.iterator
+      .filter(v => v.path.size > prefix.size && v.path.startsWith(prefix))
+      .toVector
+      .groupBy(_.path(prefix.size))
+      .view
+      .mapValues(v => Coverage.summary(v))
+      .toMap
 
 private[openingTrainer] object Coverage:
+  case class Visit(path: Vector[String], key: String, gap: Option[Gap] = None, unknown: Boolean = false)
+  private def summary(visits: Vector[Visit]): Coverage =
+    val gaps = visits.flatMap(v => v.gap.map(v.key -> _)).groupMapReduce(_._1)(_._2) { (a, b) =>
+      Gap(if a.path.size <= b.path.size then a.path else b.path, a.chance + b.chance)
+    }
+    Coverage(
+      visits.iterator.filter(v => !v.unknown && v.gap.isEmpty).map(_.key).toSet.size,
+      gaps.values.toVector.sortBy(g => (-g.chance, g.path.size, g.path.map(_.move).mkString)),
+      visits.iterator.filter(_.unknown).map(_.key).toSet.size
+    )
   // Follow saved answers. Only opponent decisions branch with empirical probabilities.
   // Repeated positions end the current variation; equivalent frontier positions share a gap.
   def inspect(book: Repertoire, start: Trail, lookup: Lookup)(using Executor): Fu[Coverage] =
-    val answered = scala.collection.mutable.Set.empty[String]
-    val gaps = scala.collection.mutable.Map.empty[String, Gap]
+    val visits = Vector.newBuilder[Visit]
     val expanded = scala.collection.mutable.Map.empty[String, Counts]
-    val unknown = scala.collection.mutable.Set.empty[String]
     def visit(path: Trail, chance: Double, ancestors: Set[String]): Funit =
       val fen = Position.at(path)
       val key = Position.key(fen)
@@ -75,18 +101,10 @@ private[openingTrainer] object Coverage:
         val saved = book.from.getOrElse(key, Vector.empty).filterNot(d => book.paused(d.id))
         if Position.side(fen) == book.side then
           if saved.isEmpty then
-            if !Position.state(fen).ended then
-              val previous = gaps.get(key)
-              gaps.update(
-                key,
-                Gap(
-                  previous.filter(_.path.size <= path.size).fold(path)(_.path),
-                  previous.fold(chance)(_.chance + chance)
-                )
-              )
+            if !Position.state(fen).ended then visits += Visit(path.map(_.move), key, Some(Gap(path, chance)))
             fuccess(())
           else
-            answered += key
+            visits += Visit(path.map(_.move), key)
             saved.foldLeft(fuccess(()))((work, decision) =>
               work.flatMap(_ => visit(path :+ decision.answer, chance / saved.size, next))
             )
@@ -96,7 +114,8 @@ private[openingTrainer] object Coverage:
             .fold(lookup(fen))(fuccess)
             .flatMap: counts =>
               expanded.update(key, counts)
-              if counts.total == 0 && !Position.state(fen).ended then unknown += key
+              if counts.total == 0 && !Position.state(fen).ended then
+                visits += Visit(path.map(_.move), key, unknown = true)
               counts.moves.foldLeft(fuccess(())): (work, row) =>
                 val (move, count) = row
                 val relative = count.toDouble / counts.total
@@ -110,10 +129,6 @@ private[openingTrainer] object Coverage:
                       .copy(frequency = relative)
                     visit(path :+ ply, chance * relative, next)
     val base = book.chance(start)
-    visit(start, base, Set.empty).map(_ =>
-      Coverage(
-        answered.size,
-        gaps.values.toVector.sortBy(g => (-g.chance, g.path.size, g.path.map(_.move).mkString)),
-        unknown.size
-      )
-    )
+    visit(start, base, Set.empty).map: _ =>
+      val routes = visits.result()
+      summary(routes).copy(visits = routes)

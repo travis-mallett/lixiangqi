@@ -44,7 +44,10 @@ def import_snapshot(
                     )
                 # Source mining targets standard Xiangqi. The full Mongo archive
                 # still preserves other variants for preview and future tools.
-                if v["ruleset"] in {"jieqi-v1", "minixiangqi-v1", "threeKingdoms-v1"}:
+                ruleset = v["ruleset"]
+                if not isinstance(ruleset, str) or not ruleset.strip():
+                    raise ValueError("invalid native source ruleset")
+                if ruleset not in {"unrestricted-v1", "tiantian-v1"}:
                     continue
                 if (
                     set(v)
@@ -72,7 +75,6 @@ def import_snapshot(
                     or not isinstance(v["players"], list)
                     or not all(isinstance(p, str) for p in v["players"])
                     or type(v["completedAt"]) is not int
-                    or v["ruleset"] not in {"unrestricted-v1", "tiantian-v1"}
                 ):
                     raise ValueError("invalid native source data")
                 seen.add(v["id"])

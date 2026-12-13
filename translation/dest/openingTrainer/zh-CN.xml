@@ -39,7 +39,7 @@
   <string name="bookStats">%1$s步棋 · 掌握度%2$s%% · %3$s步待复习</string>
   <string name="build">编排开局</string>
   <string name="practice">练习</string>
-  <string name="gap">寻找最常遇到的空缺</string>
+  <string name="gap">前往最大缺口</string>
   <string name="localGap">寻找该变化的空缺</string>
   <string name="branches">查看已存变化</string>
   <string name="autofill">用大师对局自动补充</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">已保存着法：%s</string>
   <string name="tools">开局库工具</string>
   <string name="sessionResults">本次练习成绩</string>
-  <string name="correctCount">走对次数：%s</string>
+  <string name="correctCount">首次答对 %s</string>
   <string name="missedCount">走错次数：%s</string>
   <string name="gapsTitle">补全开局</string>
   <string name="candidates">候选着法</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">偏差 (%s)</string>
   <string name="coverageShort">覆盖范围</string>
   <string name="masteryShort">掌握度</string>
-  <string name="fixNextGap">准备下一个缺失的回复</string>
   <string name="allGapsCovered">您已准备好 %s 场比赛中至少出现过一次的每个位置。</string>
   <string name="startChip">开始</string>
   <string name="analysisShort">分析</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">分析模式</string>
   <string name="scratchpadHint">在此试走，不会改动开局谱。</string>
   <string name="exitScratchpad">退出</string>
+  <string name="remainingCount">剩余 %s</string>
+  <string name="gapCount">缺口 · %s</string>
+  <string name="gapPrompt">尚未保存应对 %s 的走法。请选择走法。</string>
+  <string name="rejoinsLine">汇入已有变例</string>
+  <string name="transposition">殊途同归</string>
+  <string name="backToGaps">返回缺口列表</string>
+  <string name="gapHelp">查看缺口不会添加走法。</string>
+  <string name="hintHelp">使用提示算作一次失误。</string>
+  <string name="replayLine">重放变例</string>
+  <string name="newLine">新变例</string>
+  <string name="autoReplay">切换变例时自动重放</string>
 </resources>

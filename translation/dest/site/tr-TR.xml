@@ -1472,7 +1472,7 @@ Başlangıç pozisyonundan oynamak için boş bırakınız.</string>
   <string name="jungleAnimalSounds">Hayvan sesleri</string>
   <string name="jungleThemePresets">Tema</string>
   <string name="junglePieceRanks">Taşların güç dereceleri</string>
-  <string name="jungleStrongestToWeakest">8 en güçlü → 1</string>
+  <string name="jungleStrongestToWeakest">Daha güçlü hayvanlar daha zayıf olanları yakalayabilir.</string>
   <string name="jungleObjectiveLabel">Amaç:</string>
   <string name="jungleObjectiveText">Taşlarınızdan herhangi birini rakibinizin inine sokun.</string>
   <string name="jungleRuleRanksLead">Güç dereceleri:</string>

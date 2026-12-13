@@ -6,6 +6,7 @@ import { whatsNext } from './xhr';
 
 export default class MoveOn {
   private readonly storage = storage.boolean(this.key);
+  private pending?: ReturnType<typeof setTimeout>;
 
   constructor(
     private readonly ctrl: RoundController,
@@ -24,16 +25,28 @@ export default class MoveOn {
     window.location.href = href;
   };
 
-  next = (force?: boolean): void => {
+  private canSwitch(): boolean {
     const d = this.ctrl.data;
-    if (d.player.spectator || !isSwitchable(d) || isPlayerTurn(d) || !this.get()) return;
+    return !d.player.spectator && isSwitchable(d) && !isPlayerTurn(d) && this.get();
+  }
+
+  next = (force?: boolean): void => {
+    clearTimeout(this.pending);
+    this.pending = undefined;
+    if (!this.canSwitch()) return;
+    const d = this.ctrl.data;
     if (force) this.redirect('/round-next/' + d.game.id);
     else if (d.simul) {
       if (d.simul.hostId === this.ctrl.opts.userId && d.simul.nbPlaying > 1)
         this.redirect('/round-next/' + d.game.id);
-    } else
-      whatsNext(this.ctrl).then(data => {
-        if (data.next) this.redirect('/' + data.next);
-      });
+    } else {
+      // Let the move and any game-ending effects finish before leaving the board.
+      const timer = setTimeout(async () => {
+        if (!this.canSwitch()) return;
+        const { next } = await whatsNext(this.ctrl);
+        if (next && this.pending === timer && this.canSwitch()) this.redirect('/' + next);
+      }, 2000);
+      this.pending = timer;
+    }
   };
 }

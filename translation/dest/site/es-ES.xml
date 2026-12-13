@@ -1637,7 +1637,7 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
   <string name="editorPiece_lion">León</string>
   <string name="jungleAnimalSounds">Sonidos de animales</string>
   <string name="jungleThemePresets">Tema</string>
-  <string name="jungleStrongestToWeakest">8 (más fuerte) → 1</string>
+  <string name="jungleStrongestToWeakest">Los animales más fuertes pueden capturar a los más débiles.</string>
   <string name="jungleObjectiveLabel">Objetivo:</string>
   <string name="jungleObjectiveText">Lleva cualquiera de tus piezas a la guarida rival.</string>
   <string name="jungleRuleTrapsLead">Trampas:</string>

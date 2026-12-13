@@ -39,7 +39,7 @@
   <string name="bookStats">%1$s nước · Mức độ ghi nhớ %2$s%% · %3$s nước đến hạn ôn</string>
   <string name="build">Soạn bộ khai cuộc</string>
   <string name="practice">Luyện tập</string>
-  <string name="gap">Tìm lỗ hổng lớn nhất</string>
+  <string name="gap">Đến chỗ thiếu lớn nhất</string>
   <string name="localGap">Tìm lỗ hổng trong khai cuộc này</string>
   <string name="branches">Xem các biến đã lưu</string>
   <string name="autofill">Tự động bổ sung từ ván đấu bậc thầy</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Nước đã lưu: %s</string>
   <string name="tools">Công cụ khai cuộc</string>
   <string name="sessionResults">Kết quả buổi luyện</string>
-  <string name="correctCount">Số nước đúng: %s</string>
+  <string name="correctCount">Đúng lần đầu %s</string>
   <string name="missedCount">Số nước sai: %s</string>
   <string name="gapsTitle">Bổ sung các biến còn thiếu</string>
   <string name="candidates">Nước đi gợi ý</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Độ lệch (%s)</string>
   <string name="coverageShort">Bảo hiểm</string>
   <string name="masteryShort">Mức độ ghi nhớ</string>
-  <string name="fixNextGap">Chuẩn bị câu trả lời còn thiếu tiếp theo</string>
   <string name="allGapsCovered">Bạn đã chuẩn bị mọi vị trí xảy ra ít nhất một lần trong %s trận đấu.</string>
   <string name="startChip">Bắt đầu</string>
   <string name="analysisShort">Phân tích</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Chế độ phân tích</string>
   <string name="scratchpadHint">Hãy thử di chuyển ở đây mà không thay đổi tiết mục mở đầu của bạn.</string>
   <string name="exitScratchpad">Thoát</string>
+  <string name="remainingCount">Còn %s</string>
+  <string name="gapCount">Chỗ thiếu · %s</string>
+  <string name="gapPrompt">Chưa lưu nước đáp lại %s. Hãy chọn nước đi.</string>
+  <string name="rejoinsLine">Trở về biến đã lưu</string>
+  <string name="transposition">Chuyển thứ tự nước đi</string>
+  <string name="backToGaps">Quay lại chỗ thiếu</string>
+  <string name="gapHelp">Xem chỗ thiếu sẽ không thêm nước đi.</string>
+  <string name="hintHelp">Dùng gợi ý được tính là một lần sai.</string>
+  <string name="replayLine">Phát lại biến</string>
+  <string name="newLine">Biến mới</string>
+  <string name="autoReplay">Tự động phát lại khi đổi biến</string>
 </resources>

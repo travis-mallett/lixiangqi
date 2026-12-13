@@ -193,6 +193,8 @@ final class LilaComponents(
   private val analysisApiRouter: _root_.router.analysisApi.Routes = wire[_root_.router.analysisApi.Routes]
   private val appealRouter: _root_.router.appeal.Routes = wire[_root_.router.appeal.Routes]
   private val inboxRouter: _root_.router.inbox.Routes = wire[_root_.router.inbox.Routes]
+  private lazy val lobbyOfferController: lobbyOffer.LobbyOffer = wire[lobbyOffer.LobbyOffer]
+  private val lobbyOfferRouter: _root_.router.lobbyOffer.Routes = wire[_root_.router.lobbyOffer.Routes]
   private val openingsRouter: _root_.router.openings.Routes = wire[_root_.router.openings.Routes]
   private val reportRouter: _root_.router.report.Routes = wire[_root_.router.report.Routes]
   private val clasRouter: _root_.router.clas.Routes = wire[_root_.router.clas.Routes]

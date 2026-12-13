@@ -2,7 +2,6 @@ package lila.lobby
 
 import lila.core.socket.{ Sri, Sris }
 
-private case class SaveSeek(msg: SetupBus.AddSeek)
 private case class RemoveHook(hookId: String)
 private case object SeeksChanged
 private case class RemoveHooks(hooks: Set[Hook])

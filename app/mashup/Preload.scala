@@ -38,7 +38,8 @@ final class Preload(
     nbNotifications <- ctx.me.so(notifyApi.unreadCount(_))
     withPerfs <- ctx.user.traverse(perfsRepo.withPerfs)
     given Option[UserWithPerfs] = withPerfs
-    ((data, povs), ((gameStats, threeStats), nbRegistered)) <- lobbyApi.get
+    ((data, povs), ((gameStats, threeStats), nbRegistered)) <- lobbyApi
+      .get(complete = true)
       .mon(lila.mon.lobby.segment("lobbyApi"))
       .zip(gameCached.homepageStats.zip(threeKingdomsCached.homepageStats).zip(userCached.nbRegistered))
     dataWithStats = data + (

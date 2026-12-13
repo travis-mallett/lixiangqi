@@ -4,6 +4,7 @@ import { colors, type ColorChoice } from 'lib/setup/color';
 import { wsSetActivity } from 'lib/socket';
 import { storage, type LichessStorage } from 'lib/storage';
 
+import confirmParallelCorrespondence from './correspondenceDialog';
 import * as hookRepo from './hookRepo';
 import type {
   KingdomOffer,
@@ -47,6 +48,17 @@ export default class LobbyController {
         this.redraw();
         void this.fetchSeeks();
       } else if (!this.myKingdomOffer(current)) {
+        if (
+          this.me &&
+          current.timeMode !== 'realTime' &&
+          !(await this.confirmCorrespondence(async () => {
+            const { existing } = await xhr.kingdomOfferPreview(id);
+            return (
+              !existing || confirmParallelCorrespondence(existing, current.usernames?.[0] ?? current.creator)
+            );
+          }))
+        )
+          return;
         const offer = await xhr.joinKingdomOffer(id);
         if (offer.status === 'started') site.redirect('/three-kingdoms/game/' + id);
         else if (offer.status === 'pending') this.showKingdomOffer(offer);
@@ -87,6 +99,7 @@ export default class LobbyController {
   private readonly poolInStorage: LichessStorage;
   private flushHooksTimeout?: number;
   private seekRequest = 0;
+  private checkingCorrespondence = false;
   private readonly alreadyWatching: string[] = [];
   private readonly kingdomsWatching = new Map<string, EventSource>();
 
@@ -331,9 +344,32 @@ export default class LobbyController {
   clickSeek = async (id: string) => {
     const seek = seekRepo.find(this, id);
     if (!seek || this.redirecting) return;
-    if (seek.action === 'cancelSeek' || (await variantConfirm(seek.variant?.key)))
+    if (seek.action === 'cancelSeek') this.socket.send(seek.action, seek.id);
+    else if (
+      await this.confirmCorrespondence(async () => {
+        if (this.me) {
+          const { existing } = await xhr.seekPreview(id);
+          if (existing && !(await confirmParallelCorrespondence(existing, seek.username))) return false;
+        }
+        return variantConfirm(seek.variant?.key);
+      })
+    )
       this.socket.send(seek.action, seek.id);
   };
+
+  private async confirmCorrespondence(confirm: () => Promise<boolean>): Promise<boolean> {
+    if (this.checkingCorrespondence || this.redirecting) return false;
+    this.checkingCorrespondence = true;
+    try {
+      return (await confirm()) && !this.redirecting;
+    } catch {
+      site.announce({ msg: i18n.site.correspondenceOfferUnavailable });
+      void this.fetchSeeks();
+      return false;
+    } finally {
+      this.checkingCorrespondence = false;
+    }
+  }
 
   fetchSeeks = async () => {
     const request = ++this.seekRequest;
@@ -454,6 +490,7 @@ export default class LobbyController {
     this.data.nowPlaying.some(
       nowPlaying =>
         nowPlaying.speed !== 'correspondence' &&
+        nowPlaying.speed !== 'unlimited' &&
         (nowPlaying.isMyTurn || !requireTurn) &&
         !nowPlaying.opponent.ai,
     );
@@ -491,7 +528,11 @@ export default class LobbyController {
         };
         this.kingdomsWatching.set(id, source);
       }
-    const newIds = this.data.nowPlaying.map(p => p.gameId).filter(id => !this.alreadyWatching.includes(id));
+    // The gateway allows up to 16 watched positions per connection.
+    const newIds = this.data.nowPlaying
+      .slice(0, 16)
+      .map(p => p.gameId)
+      .filter(id => !this.alreadyWatching.includes(id));
     if (newIds.length) {
       setTimeout(() => this.socket.send('startWatching', newIds.join(' ')), 2000);
       newIds.forEach(id => this.alreadyWatching.push(id));

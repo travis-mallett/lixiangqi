@@ -39,7 +39,7 @@
   <string name="black">Svarts repertoar</string>
   <string name="bookStats">%1$s trekk · %2$s%% mestring · %3$s forfaller</string>
   <string name="build">Bygg repertoar</string>
-  <string name="gap">Finn det største hullet</string>
+  <string name="gap">Gå til største hull</string>
   <string name="localGap">Finn et hull i denne åpningen</string>
   <string name="branches">Utforsk lagrede varianter</string>
   <string name="autofill">Fyll automatisk fra mesterpartier</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Lagrede trekk: %s</string>
   <string name="tools">Repertoarverktøy</string>
   <string name="sessionResults">Resultater fra økten</string>
-  <string name="correctCount">Riktige trekk: %s</string>
+  <string name="correctCount">På første forsøk %s</string>
   <string name="missedCount">Feilslåtte trekk: %s</string>
   <string name="gapsTitle">Fyll hullene</string>
   <string name="candidates">Kandidatstrekk</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Avvik (%s)</string>
   <string name="coverageShort">Dekning</string>
   <string name="masteryShort">Mestring</string>
-  <string name="fixNextGap">Forbered neste manglende svar</string>
   <string name="allGapsCovered">Du har forberedt hver posisjon som forekommer minst én gang i %s kamper.</string>
   <string name="startChip">Start</string>
   <string name="analysisShort">Analyse</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Analysemodus</string>
   <string name="scratchpadHint">Prøv moves her uten å endre åpningsrepertoaret ditt.</string>
   <string name="exitScratchpad">Avslutt</string>
+  <string name="remainingCount">%s igjen</string>
+  <string name="gapCount">Hull · %s</string>
+  <string name="gapPrompt">Ingen svar på %s er lagret. Velg trekk.</string>
+  <string name="rejoinsLine">Går over i en lagret variant</string>
+  <string name="transposition">Trekkomstilling</string>
+  <string name="backToGaps">Tilbake til hull</string>
+  <string name="gapHelp">Å åpne et hull legger ikke til trekk.</string>
+  <string name="hintHelp">Et hint teller som feil.</string>
+  <string name="replayLine">Spill av variant</string>
+  <string name="newLine">Ny variant</string>
+  <string name="autoReplay">Spill av automatisk ved bytte av variant</string>
 </resources>

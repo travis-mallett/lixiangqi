@@ -164,6 +164,10 @@
   <string name="newOpponent">New opponent</string>
   <string name="yourOpponentWantsToPlayANewGameWithYou">Your opponent wants to play a new game with you</string>
   <string name="joinTheGame">Join the game</string>
+  <string name="parallelCorrespondenceGame">You already have an active %1$s correspondence game with %2$s. Joining will create another parallel game.</string>
+  <string name="startNewGame">Start New Game</string>
+  <string name="goToExistingGame">Go to Existing Game</string>
+  <string name="correspondenceOfferUnavailable">This correspondence posting could not be checked. Please try again.</string>
   <string name="whitePlays">Red to play</string>
   <string name="blackPlays">Black to play</string>
   <plurals name="opponentLeftCounter">
@@ -1464,7 +1468,7 @@ Leave empty to start games from the normal initial position.</string>
   <string name="jungleAnimalSounds">Animal sounds</string>
   <string name="jungleThemePresets">Theme</string>
   <string name="junglePieceRanks">Piece ranks</string>
-  <string name="jungleStrongestToWeakest">8 strongest → 1</string>
+  <string name="jungleStrongestToWeakest">Stronger animals can capture weaker ones.</string>
   <string name="jungleObjectiveLabel">Objective:</string>
   <string name="jungleObjectiveText">Get any of your pieces into your opponent’s den.</string>
   <string name="jungleRuleRanksLead">Ranks:</string>

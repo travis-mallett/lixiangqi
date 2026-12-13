@@ -39,7 +39,7 @@
   <string name="bookStats">Lances: %1$s · Domínio: %2$s%% · Para revisar: %3$s</string>
   <string name="build">Montar repertório</string>
   <string name="practice">Praticar</string>
-  <string name="gap">Encontrar a lacuna mais frequente</string>
+  <string name="gap">Ir à maior lacuna</string>
   <string name="localGap">Encontrar uma lacuna nesta abertura</string>
   <string name="branches">Explorar variantes salvas</string>
   <string name="autofill">Preencher com partidas de mestres</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Lances salvos: %s</string>
   <string name="tools">Ferramentas do repertório</string>
   <string name="sessionResults">Resultados da sessão</string>
-  <string name="correctCount">Acertos: %s</string>
+  <string name="correctCount">De primeira %s</string>
   <string name="missedCount">Erros: %s</string>
   <string name="gapsTitle">Completar as variantes que faltam</string>
   <string name="candidates">Lances candidatos</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Desvios (%s)</string>
   <string name="coverageShort">Cobertura</string>
   <string name="masteryShort">Domínio</string>
-  <string name="fixNextGap">Prepare a próxima resposta que falta</string>
   <string name="allGapsCovered">Você preparou todas as posições que ocorrem pelo menos uma vez em %s jogos.</string>
   <string name="startChip">Começar</string>
   <string name="analysisShort">Análise</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Modo de análise</string>
   <string name="scratchpadHint">Experimente movimentos aqui sem alterar seu repertório de abertura.</string>
   <string name="exitScratchpad">Sair</string>
+  <string name="remainingCount">Restam %s</string>
+  <string name="gapCount">Lacunas · %s</string>
+  <string name="gapPrompt">Nenhuma resposta salva para %s. Escolha seu lance.</string>
+  <string name="rejoinsLine">Retoma uma variante salva</string>
+  <string name="transposition">Transposição</string>
+  <string name="backToGaps">Voltar às lacunas</string>
+  <string name="gapHelp">Abrir uma lacuna não adiciona lances.</string>
+  <string name="hintHelp">Usar uma dica conta como erro.</string>
+  <string name="replayLine">Reproduzir variante</string>
+  <string name="newLine">Nova variante</string>
+  <string name="autoReplay">Reproduzir automaticamente ao mudar de variante</string>
 </resources>

@@ -40,7 +40,7 @@
   <string name="black">Репертуар за чорних</string>
   <string name="bookStats">Ходів: %1$s · засвоєно: %2$s%% · до повторення: %3$s</string>
   <string name="build">Створити репертуар</string>
-  <string name="gap">Знайти найбільшу прогалину</string>
+  <string name="gap">До найбільшої прогалини</string>
   <string name="localGap">Знайти прогалину в цьому дебюті</string>
   <string name="branches">Дослідити збережені варіанти</string>
   <string name="autofill">Автозаповнення за партіями майстрів</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Збережено ходів: %s</string>
   <string name="tools">Інструменти репертуару</string>
   <string name="sessionResults">Результати заняття</string>
-  <string name="correctCount">Правильних ходів: %s</string>
+  <string name="correctCount">З першої спроби %s</string>
   <string name="missedCount">Помилок: %s</string>
   <string name="gapsTitle">Заповнити прогалини</string>
   <string name="candidates">Ходи-кандидати</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Відхилення (%s)</string>
   <string name="coverageShort">Покриття</string>
   <string name="masteryShort">Засвоєння</string>
-  <string name="fixNextGap">Підготуйте наступну пропущену відповідь</string>
   <string name="allGapsCovered">Ви підготували кожну позицію, яка трапляється принаймні один раз у %s іграх.</string>
   <string name="startChip">старт</string>
   <string name="analysisShort">Аналіз</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Режим аналізу</string>
   <string name="scratchpadHint">Спробуйте тут рухи, не змінюючи початковий репертуар.</string>
   <string name="exitScratchpad">Вихід</string>
+  <string name="remainingCount">Залишилося %s</string>
+  <string name="gapCount">Прогалини · %s</string>
+  <string name="gapPrompt">Немає збереженої відповіді на %s. Виберіть хід.</string>
+  <string name="rejoinsLine">Повернення до збереженого варіанта</string>
+  <string name="transposition">Перестановка ходів</string>
+  <string name="backToGaps">До прогалин</string>
+  <string name="gapHelp">Перегляд прогалини не додає ходів.</string>
+  <string name="hintHelp">Підказка рахується як помилка.</string>
+  <string name="replayLine">Відтворити варіант</string>
+  <string name="newLine">Новий варіант</string>
+  <string name="autoReplay">Автоматично відтворювати при зміні варіанта</string>
 </resources>

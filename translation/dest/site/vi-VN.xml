@@ -1435,7 +1435,7 @@ Bỏ trống để bắt đầu tất cả ván đấu bằng thế trận ban �
   <string name="jungleRiver">Chỉ chuột mới bơi được. Chuột có thể ăn nhau dưới nước, nhưng không thể ăn quân qua bờ sông. Sư tử và hổ có thể nhảy thẳng qua sông nếu không có chuột của bên nào chặn đường.</string>
   <string name="jungleEmblems">Biểu tượng con vật</string>
   <string name="jungleCredits">Ghi công tác phẩm và âm thanh</string>
-  <string name="jungleStrongestToWeakest">Mạnh nhất: 8 → yếu nhất: 1</string>
+  <string name="jungleStrongestToWeakest">Con vật mạnh hơn có thể bắt con vật yếu hơn.</string>
   <string name="jungleRuleTrapsLead">Bẫy:</string>
   <string name="jungleCoordinates">Hiện tọa độ bàn cờ (a–g, 1–9)</string>
   <string name="jungleAnimalSounds">Âm thanh con vật</string>

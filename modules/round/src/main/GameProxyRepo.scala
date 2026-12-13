@@ -54,13 +54,19 @@ final class GameProxyRepo(
   def povIfPresent(playerRef: PlayerRef): Fu[Option[Pov]] =
     gameIfPresent(playerRef.gameId).dmap { _.flatMap { _.playerIdPov(playerRef.playerId) } }
 
-  def urgentGames[U: UserIdOf](user: U): Fu[UrgentGames] = for
-    inDb <- gameRepo.urgentPovsUnsorted(user)
+  def urgentGames[U: UserIdOf](user: U): Fu[UrgentGames] =
+    gameRepo.urgentPovsUnsorted(user).flatMap(sortActiveGames(user.id))
+
+  def allActiveGames(user: UserId): Fu[UrgentGames] =
+    gameRepo.allPlaying(user).flatMap(sortActiveGames(user))
+
+  private def sortActiveGames(user: UserId)(inDb: List[Pov]): Fu[UrgentGames] = for
     povs <- inDb.parallel: pov =>
       gameIfPresent(pov.gameId).dmap(_.fold(pov)(pov.withGame))
+    active = povs.filter(pov => pov.game.started && pov.game.playable)
   yield UrgentGames:
-    try povs.sortWith(lila.game.Pov.priority)
+    try active.sortWith(lila.game.Pov.priority)
     catch
       case e: IllegalArgumentException =>
-        lila.round.logger.error(s"Could not sort urgent games of ${user.id}", e)
-        povs.sortBy(-_.game.movedAt.toSeconds)
+        lila.round.logger.error(s"Could not sort urgent games of $user", e)
+        active.sortBy(-_.game.movedAt.toSeconds)

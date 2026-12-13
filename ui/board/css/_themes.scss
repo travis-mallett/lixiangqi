@@ -1,4 +1,10 @@
 // Last-move presentation belongs to the board theme, independently of pieces.
+$paper-blue: 62 161 195; // #3EA1C3
+
+.lixiangqi-board:is([data-board='jungle-traditional'], [data-board='jungle-hong-kong']) {
+  --xiangqi-last-move-rgb: #{$paper-blue};
+}
+
 body {
   --xiangqi-last-move-rgb: 255 255 255;
 }
@@ -10,7 +16,7 @@ body {
 [data-board='paper-board'] .lixiangqi-board:not([data-board]),
 .lixiangqi-board[data-board='paper-board'],
 .lixiangqi-board[data-board-definition='janggi'] {
-  --xiangqi-last-move-rgb: 62 161 195; // #3EA1C3
+  --xiangqi-last-move-rgb: #{$paper-blue};
 
   .xiangqi-last-move-connector {
     display: block;

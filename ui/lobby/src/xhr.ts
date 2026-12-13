@@ -7,6 +7,10 @@ import type { NowPlaying, KingdomsPlaying, KingdomOffer, Pool, Seek } from './in
 export const seeks: () => Promise<Seek[]> = debounce(() => xhrJson('/lobby/seeks'), 3000, { leading: true });
 
 export const kingdomOffers = () => xhrJson<KingdomOffer[]>('/api/three-kingdoms/offers');
+export const seekPreview = (id: string) =>
+  xhrJson<{ existing: NowPlaying | null }>(`/lobby/seek/${id}/preview`);
+export const kingdomOfferPreview = (id: string) =>
+  xhrJson<{ existing: KingdomsPlaying | null }>(`/lobby/kingdom-offer/${id}/preview`);
 export const joinKingdomOffer = (id: string) =>
   xhrJson<KingdomOffer>(`/api/three-kingdoms/offers/${id}/join`, { method: 'POST' });
 

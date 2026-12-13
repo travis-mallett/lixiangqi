@@ -1015,7 +1015,7 @@
   <string name="jungleAnimalSounds">動物音效</string>
   <string name="jungleThemePresets">主題</string>
   <string name="junglePieceRanks">棋子大小</string>
-  <string name="jungleStrongestToWeakest">8 最大 → 1</string>
+  <string name="jungleStrongestToWeakest">較強的動物可以吃掉較弱的動物。</string>
   <string name="jungleObjectiveLabel">目標：</string>
   <string name="jungleObjectiveText">將任意一枚己方棋子走入對方獸穴即可獲勝。</string>
   <string name="jungleRuleRanksLead">大小：</string>

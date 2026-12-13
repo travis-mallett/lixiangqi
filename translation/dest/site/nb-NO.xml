@@ -1465,7 +1465,7 @@ La feltet stå tomt for å begynne partiene fra den normale utgangsstillingen.</
   <string name="jungleShowPlayGuide">Vis spilleguide og innstillinger</string>
   <string name="jungleThemePresets">Tema</string>
   <string name="junglePieceRanks">Brikkerang</string>
-  <string name="jungleStrongestToWeakest">8 sterkest → 1</string>
+  <string name="jungleStrongestToWeakest">Sterkere dyr kan slå svakere dyr.</string>
   <string name="jungleObjectiveLabel">Mål:</string>
   <string name="jungleObjectiveText">Få en av brikkene dine inn i fiendens hi.</string>
   <string name="jungleRuleRanksLead">Rang:</string>

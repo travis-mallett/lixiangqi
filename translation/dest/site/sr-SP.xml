@@ -1519,7 +1519,7 @@
   <string name="jungleAnimalSounds">Звуци животиња</string>
   <string name="jungleThemePresets">Тема</string>
   <string name="junglePieceRanks">Рангови фигура</string>
-  <string name="jungleStrongestToWeakest">8 најјача → 1</string>
+  <string name="jungleStrongestToWeakest">Јаче животиње могу да ухвате слабије.</string>
   <string name="jungleObjectiveLabel">Циљ:</string>
   <string name="jungleObjectiveText">Уведи било коју своју фигуру у противничку јазбину.</string>
   <string name="jungleRuleRanksLead">Рангови:</string>

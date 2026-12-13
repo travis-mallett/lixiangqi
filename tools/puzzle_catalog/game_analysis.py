@@ -17,11 +17,17 @@ from tools.xiangqi_data.puzzle_mining.sources import is_native_source, native_or
 from tools.xiangqi_data.puzzle_mining.storage import open_database
 
 
+class NoPlayedMoves(ValueError):
+    """A starting-position search has no played moves to publish."""
+
+
 def publication_body(analysis, game):
     if analysis.get("format_version") != 1:
         raise ValueError("Unsupported saved game analysis format")
     depth = completed_depth(analysis)
-    if depth is None or not analysis["moves"]:
+    if analysis["moves"] == []:
+        raise NoPlayedMoves("No complete searched game to publish")
+    if depth is None:
         raise ValueError("No complete searched game to publish")
     positions = []
     for position in analysis["positions"]:
@@ -136,14 +142,14 @@ def sync_game_analyses(settings, publisher, report=print, *, source_origin=None)
                 selected.setdefault(key, (row["job_id"], row["depth"], game))
 
             items = list(selected.items())
-            uploaded = retained = 0
+            uploaded = retained = skipped = 0
 
             def progress():
                 report(
                     "PUBLICATION_PROGRESS "
                     + json.dumps(
                         {
-                            "completed": uploaded + retained,
+                            "completed": uploaded + retained + skipped,
                             "total": len(items),
                             "phase": "analysis",
                             "destination": (
@@ -177,20 +183,28 @@ def sync_game_analyses(settings, publisher, report=print, *, source_origin=None)
                     with publication_stage(
                         report, f"Publishing game analysis {key} at depth {depth}"
                     ):
-                        depth = upload_saved_analysis(
-                            db, publisher, job_id, key, game, catalog
-                        )
+                        try:
+                            depth = upload_saved_analysis(
+                                db, publisher, job_id, key, game, catalog
+                            )
+                        except NoPlayedMoves:
+                            # Historical searches can cover just the initial position.
+                            skipped += 1
+                            report(f"Skipping {key}: no moves played.")
+                            continue
                     acknowledge_analysis(db, job_id, settings.publication_origin, depth)
                     uploaded += 1
                     progress()
                 progress()
                 report(
                     f"Game analyses: {min(offset + 100, len(items)):,} / {len(items):,} checked; "
-                    f"{uploaded:,} uploaded, {retained:,} existing analyses retained.",
+                    f"{uploaded:,} uploaded, {retained:,} existing analyses retained, "
+                    f"{skipped:,} skipped.",
                     flush=True,
                 )
             report(
-                f"Game analysis publication complete: {uploaded:,} uploaded, {retained:,} retained.",
+                f"Game analysis publication complete: {uploaded:,} uploaded, "
+                f"{retained:,} retained, {skipped:,} skipped.",
                 flush=True,
             )
     finally:

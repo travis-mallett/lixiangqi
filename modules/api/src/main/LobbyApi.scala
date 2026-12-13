@@ -16,33 +16,37 @@ final class LobbyApi(
     lobbySocket: LobbySocket
 )(using Executor):
 
-  def get(using me: Option[UserWithPerfs]): Fu[(JsObject, List[Pov])] =
-    me.traverse(gameProxyRepo.urgentGames)
-      .mon(lila.mon.lobby.segment("urgentGames"))
-      .flatMap: urgent =>
-        val counters = lobbySocket.counters
-        val povs = urgent.so(_.value)
-        val displayedPovs = povs.take(9)
-        for
-          _ <- lightUserApi.preloadMany(displayedPovs.flatMap(_.opponent.userId))
-          kingdoms <- me.so(u => kingdomsRepo.activeFor(u.user.id))
-        yield Json
-          .obj(
-            "nowPlaying" -> displayedPovs.map(nowPlaying),
-            "kingdomsPlaying" -> kingdoms.map(g => kingdomsJson.preview(g, me.get.user.id)),
-            "nbNowPlaying" -> (povs.size + kingdoms.size),
-            "nbMyTurn" -> (povs.count(_.isMyTurn) + kingdoms
-              .count(g => g.playerOf(me.get.user.id).contains(g.position.turn))),
-            "counters" -> Json.obj(
-              "members" -> counters.members,
-              "rounds" -> counters.rounds
-            ),
-            "poolCounts" -> counters.poolCounts
-          )
-          .add(
-            "me",
-            me.map: u =>
-              Json.obj("username" -> u.username).add("isBot" -> u.isBot)
-          ) -> displayedPovs
+  def get(complete: Boolean)(using me: Option[UserWithPerfs]): Fu[(JsObject, List[Pov])] =
+    playing(me.map(_.user.id), complete).map: (games, povs) =>
+      val counters = lobbySocket.counters
+      (games ++ Json
+        .obj(
+          "counters" -> Json.obj("members" -> counters.members, "rounds" -> counters.rounds),
+          "poolCounts" -> counters.poolCounts
+        )
+        .add("me", me.map(u => Json.obj("username" -> u.username).add("isBot" -> u.isBot)))) -> povs
+
+  def allPlaying(user: UserId): Fu[JsObject] = playing(Some(user), complete = true).map(_._1)
+
+  private def playing(user: Option[UserId], complete: Boolean): Fu[(JsObject, List[Pov])] =
+    for
+      urgent <- user
+        .traverse(id => if complete then gameProxyRepo.allActiveGames(id) else gameProxyRepo.urgentGames(id))
+        .mon(lila.mon.lobby.segment("urgentGames"))
+      kingdoms <- user.so(id =>
+        if complete then kingdomsRepo.allActiveFor(id) else kingdomsRepo.activeFor(id)
+      )
+      povs = urgent.so(_.value)
+      displayed = if complete then povs else povs.take(9)
+      _ <- lightUserApi.preloadMany(displayed.flatMap(_.opponent.userId))
+    yield Json
+      .obj(
+        "nowPlaying" -> displayed.map(nowPlaying),
+        "kingdomsPlaying" -> user.toList.flatMap(id => kingdoms.map(kingdomsJson.preview(_, id))),
+        "nbNowPlaying" -> (povs.size + kingdoms.size),
+        "nbMyTurn" -> (povs.count(_.isMyTurn) + kingdoms.count(g =>
+          user.flatMap(g.playerOf).contains(g.position.turn)
+        ))
+      ) -> displayed
 
   def nowPlaying(pov: Pov): JsObject = gameJson.ownerPreview(pov)(using lightUserApi.sync)

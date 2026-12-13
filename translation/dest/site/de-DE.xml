@@ -1487,7 +1487,7 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
   <string name="jungleAnimalSounds">Tierlaute</string>
   <string name="jungleThemePresets">Design</string>
   <string name="junglePieceRanks">Ränge der Tiere</string>
-  <string name="jungleStrongestToWeakest">8 (stärkstes Tier) → 1</string>
+  <string name="jungleStrongestToWeakest">Stärkere Tiere können schwächere schlagen.</string>
   <string name="jungleObjectiveLabel">Ziel:</string>
   <string name="jungleObjectiveText">Ziehe eines deiner Tiere in die gegnerische Höhle.</string>
   <string name="jungleRuleRanksLead">Ränge:</string>

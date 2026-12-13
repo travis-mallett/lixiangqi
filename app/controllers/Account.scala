@@ -149,8 +149,8 @@ final class Account(
         .headerCacheSeconds(15)
   }
 
-  def nowPlaying = Auth { _ ?=> _ ?=>
-    negotiateJson(doNowPlaying)
+  def nowPlaying = AuthOrScoped(_.Mobile.Play) { _ ?=> me ?=>
+    negotiateJson(env.api.lobbyApi.allPlaying(me.userId).map(json => Ok(json).noCache))
   }
 
   val apiMe = Scoped() { ctx ?=> me ?=>

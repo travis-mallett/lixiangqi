@@ -114,6 +114,10 @@ abstract class GameRepo(val coll: BSONCollection):
   def insertDenormalized(g: Game, initialFen: Option[Fen.Full] = None): Funit
   def recentAnalysableGamesByUserId(userId: UserId, nb: Int): Fu[List[Game]]
   def lastGamesBetween(u1: User, u2: User, since: Instant, nb: Int): Fu[List[Game]]
+  def activeCorrespondenceOpponents(
+      user: UserId,
+      variant: lila.xiangqi.GameVariant
+  ): Fu[Set[UserId]]
   def analysed(id: GameId): Fu[Option[Game]]
   def setAnalysed(id: GameId, v: Boolean): Funit
   def finish(

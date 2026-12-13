@@ -40,7 +40,7 @@
   <string name="black">مجموعة افتتاحيات الأسود</string>
   <string name="bookStats">النقلات: %1$s · الإتقان: %2$s%% · حان موعد مراجعة %3$s</string>
   <string name="build">أنشئ مجموعة افتتاحيات</string>
-  <string name="gap">اعثر على أكبر ثغرة</string>
+  <string name="gap">انتقل إلى أكبر ثغرة</string>
   <string name="localGap">ابحث عن ثغرة في هذه الافتتاحية</string>
   <string name="branches">استكشف التفرّعات المحفوظة</string>
   <string name="autofill">إكمال تلقائي من مباريات الأساتذة</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">نقلات محفوظة: %s</string>
   <string name="tools">أدوات مجموعة الافتتاحيات</string>
   <string name="sessionResults">نتائج الجلسة</string>
-  <string name="correctCount">نقلات صحيحة: %s</string>
+  <string name="correctCount">من أول محاولة %s</string>
   <string name="missedCount">نقلات أخطأت فيها: %s</string>
   <string name="gapsTitle">سدّ الثغرات</string>
   <string name="candidates">النقلات المرشّحة</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">انحرافات (%s)</string>
   <string name="coverageShort">التغطية</string>
   <string name="masteryShort">الإتقان</string>
-  <string name="fixNextGap">قم بإعداد الرد المفقود التالي</string>
   <string name="allGapsCovered">لقد قمت بإعداد كل مركز يحدث مرة واحدة على الأقل في %s مباراة.</string>
   <string name="startChip">ابدأ</string>
   <string name="analysisShort">التحليل</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">وضع التحليل</string>
   <string name="scratchpadHint">جرب الحركات هنا دون تغيير ذخيرتك الافتتاحية.</string>
   <string name="exitScratchpad">خروج</string>
+  <string name="remainingCount">المتبقي %s</string>
+  <string name="gapCount">الثغرات · %s</string>
+  <string name="gapPrompt">لا يوجد رد محفوظ على %s. اختر نقلتك.</string>
+  <string name="rejoinsLine">يعود إلى تفرع محفوظ</string>
+  <string name="transposition">تبديل ترتيب النقلات</string>
+  <string name="backToGaps">العودة إلى الثغرات</string>
+  <string name="gapHelp">فتح الثغرة لا يضيف نقلات.</string>
+  <string name="hintHelp">يُحسب استخدام التلميح خطأً.</string>
+  <string name="replayLine">إعادة عرض التفرع</string>
+  <string name="newLine">تفرع جديد</string>
+  <string name="autoReplay">إعادة العرض تلقائيًا عند تغيير التفرع</string>
 </resources>

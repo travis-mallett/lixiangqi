@@ -66,3 +66,8 @@ package router.analysisApi:
 
   export lila.core.id.GameId
   export lila.ui.LilaRouter.given
+
+package router.lobbyOffer:
+
+  export lila.core.id.GameId
+  export lila.ui.LilaRouter.given

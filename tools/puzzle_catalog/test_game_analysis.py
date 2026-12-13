@@ -88,13 +88,21 @@ class GameAnalysisPublicationTest(unittest.TestCase):
             db.execute("INSERT INTO game_sources VALUES ('canonical','dpxq','old','m')")
             db.commit()
 
-    def save(self, depth, *, source="catalog", game="canonical", status="complete"):
+    def save(
+        self,
+        depth,
+        *,
+        source="catalog",
+        game="canonical",
+        status="complete",
+        analysis=None,
+    ):
         with closing(open_database(Path(self.settings.mining_db))) as db:
             # Seed at a new requested depth, then retain the actual search depth.
             version = str(db.execute("SELECT count(*) FROM game_jobs").fetchone()[0])
             seed_game_job(db, source, game, "", discovery_version=version, depth=255)
             job = claim_game_job(db, discovery_version=version)
-            apply_discovery_result(db, job, [], game_analysis=evidence(depth))
+            apply_discovery_result(db, job, [], game_analysis=analysis or evidence(depth))
             if status != "complete":
                 db.execute("UPDATE game_jobs SET status=? WHERE id=?", (status, job.id))
                 db.commit()
@@ -119,6 +127,31 @@ class GameAnalysisPublicationTest(unittest.TestCase):
         self.server.depths.clear()  # Preview restored from an earlier snapshot.
         self.sync()
         self.assertEqual(self.server.depths["catalog:canonical"], 30)
+
+    def test_starting_position_search_does_not_block_later_uploads(self):
+        analysis = evidence(20)
+        analysis["moves"] = []
+        analysis["positions"].pop()
+        self.save(
+            20,
+            source="lixiangqi:https://lixiangqi.com",
+            game="7yQJsXHd",
+            analysis=analysis,
+        )
+        self.save(15)
+        messages = []
+        sync_game_analyses(
+            self.settings, self.server, lambda msg, **kwargs: messages.append(msg)
+        )
+        self.assertEqual(self.server.depths, {"catalog:canonical": 15})
+        self.assertIn("Skipping 7yQJsXHd: no moves played.", messages)
+        progress = [
+            json.loads(msg.split(" ", 1)[1])
+            for msg in messages
+            if msg.startswith("PUBLICATION_PROGRESS ")
+        ]
+        self.assertEqual(progress[-1]["completed"], 2)
+        self.assertEqual(progress[-1]["total"], 2)
 
     def test_lost_response_reconciles_without_duplicate_upload(self):
         self.save(20)

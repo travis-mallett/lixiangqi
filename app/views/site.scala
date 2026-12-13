@@ -341,8 +341,7 @@ object variant:
                         input(tpe := "checkbox", id := "jungle-calls"),
                         " ",
                         trans.site.jungleAnimalCalls()
-                      ),
-                      a(href := assetUrl("images/jungle/credits.html"))(trans.site.jungleCredits())
+                      )
                     )
                   ),
                   janggi.option(

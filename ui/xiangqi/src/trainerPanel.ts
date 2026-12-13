@@ -163,7 +163,7 @@ export interface StudioI18n {
   sync: string;
   coverageShort: string;
   masteryShort: string;
-  fixNextGap: string;
+  goToGap: string;
   allGapsCovered: string;
   startChip: string;
   analysisShort: string;
@@ -269,8 +269,6 @@ export interface StudioData {
     opponentHint: string;
     belowGoal: boolean;
     belowGoalText: string;
-    transposed: boolean;
-    transposedText: string;
     noMasterData: boolean;
     noMasterDataText: string;
     note: string;
@@ -317,7 +315,6 @@ export type IconName =
   | 'doc'
   | 'dots'
   | 'pencil'
-  | 'bolt'
   | 'sparkles'
   | 'branch'
   | 'checkCircle'
@@ -397,9 +394,6 @@ const ICON_PATHS: Record<IconName, { paths: string[]; filled?: boolean }> = {
   },
   pencil: {
     paths: ['M16.5 3.8a2.1 2.1 0 0 1 3 3L7.5 18.8 3 20l1.2-4.5L16.5 3.8Z'],
-  },
-  bolt: {
-    paths: ['M13 2 4.5 13.5H12L11 22l8.5-11.5H12L13 2Z'],
   },
   sparkles: {
     paths: [
@@ -510,7 +504,7 @@ const icons: Record<string, string> = {
 
 export function badge(data: Badge | Counter): HTMLSpanElement {
   const compact = 'value' in data;
-  const node = element('span', 'opening-trainer__badge', compact ? String(data.value) : data.text);
+  const node = element('span', 'opening-trainer__badge', data.text);
   node.dataset.tone = data.icon;
   if (compact) {
     node.title = data.text;

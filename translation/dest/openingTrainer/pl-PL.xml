@@ -40,7 +40,7 @@
   <string name="black">Repertuar czarnych</string>
   <string name="bookStats">%1$s ruchów · opanowanie %2$s%% · %3$s do powtórki</string>
   <string name="build">Buduj repertuar</string>
-  <string name="gap">Znajdź największą lukę</string>
+  <string name="gap">Przejdź do największej luki</string>
   <string name="localGap">Znajdź lukę w tym debiucie</string>
   <string name="branches">Przeglądaj zapisane warianty</string>
   <string name="autofill">Uzupełnij z partii mistrzowskich</string>
@@ -208,7 +208,7 @@
   <string name="savedCount">Zapisane ruchy: %s</string>
   <string name="tools">Narzędzia repertuaru</string>
   <string name="sessionResults">Wyniki sesji</string>
-  <string name="correctCount">Poprawne ruchy: %s</string>
+  <string name="correctCount">Za pierwszym razem %s</string>
   <string name="missedCount">Błędne ruchy: %s</string>
   <string name="gapsTitle">Uzupełnij luki</string>
   <string name="candidates">Kandydackie ruchy</string>
@@ -251,7 +251,6 @@
   <string name="deviationsCount">Odchylenia (%s)</string>
   <string name="coverageShort">Zasięg</string>
   <string name="masteryShort">Opanowanie</string>
-  <string name="fixNextGap">Przygotuj następną brakującą odpowiedź</string>
   <string name="allGapsCovered">Przygotowałeś każdą pozycję, która pojawia się przynajmniej raz w %s grach.</string>
   <string name="startChip">Zacznij</string>
   <string name="analysisShort">Analiza</string>
@@ -300,4 +299,15 @@
   <string name="analysisMode">Tryb analizy</string>
   <string name="scratchpadHint">Wypróbuj tutaj ruchy bez zmiany repertuaru otwierającego.</string>
   <string name="exitScratchpad">Wyjdź</string>
+  <string name="remainingCount">Pozostało %s</string>
+  <string name="gapCount">Luki · %s</string>
+  <string name="gapPrompt">Brak zapisanej odpowiedzi na %s. Wybierz ruch.</string>
+  <string name="rejoinsLine">Łączy się z zapisanym wariantem</string>
+  <string name="transposition">Transpozycja</string>
+  <string name="backToGaps">Wróć do luk</string>
+  <string name="gapHelp">Otwarcie luki nie dodaje ruchów.</string>
+  <string name="hintHelp">Podpowiedź liczy się jako błąd.</string>
+  <string name="replayLine">Odtwórz wariant</string>
+  <string name="newLine">Nowy wariant</string>
+  <string name="autoReplay">Odtwarzaj automatycznie przy zmianie wariantu</string>
 </resources>
