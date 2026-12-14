@@ -59,6 +59,8 @@ type WithGround = <A>(f: (ground: PuzzleGround) => A) => A | undefined;
 export default class PuzzleCtrl {
   private trafficAttempt = trafficAttemptId();
   private trafficStarted = false;
+  private solveStartedAt?: number;
+  private solveElapsed = 0;
   data: PuzzleData;
   next: Deferred<PuzzleData | ReplayEnd> = defer<PuzzleData>();
   tree: TreeWrapper;
@@ -147,9 +149,12 @@ export default class PuzzleCtrl {
     // If the page loads while being hidden (like when changing settings),
     // chessground is not displayed, and the first move is not fully applied.
     // Make sure chessground is fully shown when the page goes back to being visible.
-    document.addEventListener('visibilitychange', () =>
-      requestIdleCallbackSafe(() => this.jump(this.path), 500),
-    );
+    document.addEventListener('visibilitychange', () => {
+      const now = performance.now();
+      if (this.solveStartedAt !== undefined) this.solveElapsed += now - this.solveStartedAt;
+      this.solveStartedAt = document.hidden || this.resultSent ? undefined : now;
+      requestIdleCallbackSafe(() => this.jump(this.path), 500);
+    });
 
     pubsub.on('zen', toggleZenMode);
     window.addEventListener('pagehide', () => {
@@ -256,6 +261,8 @@ export default class PuzzleCtrl {
   };
 
   initiate = (fromData: PuzzleData): void => {
+    this.solveElapsed = 0;
+    this.solveStartedAt = document.hidden ? undefined : performance.now();
     this.trafficAttempt = trafficAttemptId();
     this.trafficStarted = false;
     trafficActivity('puzzle.solve', this.trafficAttempt, { theme: fromData.angle.key });
@@ -785,6 +792,9 @@ export default class PuzzleCtrl {
 
   sendResult = async (win: boolean): Promise<void> => {
     if (this.resultSent) return Promise.resolve();
+    if (this.solveStartedAt !== undefined) this.solveElapsed += performance.now() - this.solveStartedAt;
+    this.solveStartedAt = undefined;
+    const plies = treePath.size(this.path) - treePath.size(this.initialPath);
     trafficActivity('puzzle.review', this.trafficAttempt, { theme: this.data.angle.key });
     trackTraffic('puzzle.review', { outcome: win ? 'won' : 'failed' }, {}, this.trafficAttempt);
     this.resultSent = true;
@@ -798,6 +808,8 @@ export default class PuzzleCtrl {
       this.streak,
       this.opts.settings.color,
       this.trafficAttempt,
+      Math.ceil(Math.max(0, plies) / 2),
+      Math.round(this.solveElapsed),
     );
     const next = res.next;
     if (next?.user && this.data.user) {

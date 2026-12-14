@@ -2,7 +2,25 @@
 $paper-blue: 62 161 195; // #3EA1C3
 
 .lixiangqi-board:is([data-board='jungle-traditional'], [data-board='jungle-hong-kong']) {
-  --xiangqi-last-move-rgb: #{$paper-blue};
+  // These marks belong to the cells. Keep the artwork visible at the origin
+  // and suppress the piece-owned halo, including on live theme changes.
+  .xiangqi-last-move-highlight {
+    display: none;
+  }
+
+  .board-marker.last-move-origin::after {
+    scale: none;
+    background: url('../images/jungle/last-move-origin.svg') center / 100% 100% no-repeat;
+  }
+
+  .board-marker.last-move-destination {
+    background: url('../images/jungle/last-move-destination.svg') center / 100% 100% no-repeat;
+
+    &.xiangqi-motion-underlay::before,
+    &.xiangqi-motion-underlay::after {
+      content: none;
+    }
+  }
 }
 
 body {

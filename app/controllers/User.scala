@@ -261,12 +261,15 @@ final class User(
 
   def list = OpenOrScoped(_.Mobile.Inbox):
     val correspondence = get("mode").contains("correspondence")
+    val puzzleMode = get("mode").contains("puzzle")
     val variant =
       get("variant").flatMap(lila.core.rank.RankTrackId.from).getOrElse(lila.core.rank.RankTrackId.xiangqi)
     val track = lila.core.rank.RankTrackId.forMode(lila.core.rank.RankTrackId.live(variant), correspondence)
     negotiateByAccept(
       html = for
+        puzzles <- Option.when(puzzleMode)(100).traverse(env.user.xiangqiRankingApi.topPuzzles)
         leaderboards <- lila.xiangqi.VariantPolicy.main
+          .filterNot(_ => puzzleMode)
           .map(lila.core.rank.RankTrackId.of)
           .map(lila.core.rank.RankTrackId.forMode(_, correspondence))
           .traverse: discipline =>
@@ -278,24 +281,17 @@ final class User(
           entries.map(_.user.id) ::: personal.collect { case XiangqiPersonalRank.Ranked(_, entry) =>
             entry.user.id
           }.toList
-        rankedUsers <- env.user.repo.byIds(rankedIds.distinct)
-        other <- env.user.variantStats.leaders
+        rankedUsers <- env.user.repo.byIds((rankedIds ::: puzzles.toList.flatten.map(_.user.id)).distinct)
+        other <- (!puzzleMode).so(env.user.variantStats.leaders)
         flags = rankedUsers.flatMap(u => u.profile.flatMap(_.flag).map(u.id -> _)).toMap
         presence = env.lobby.socket.counters
         online <- env.user.api.listWithPerfs(presence.onlineIds, includeClosed = false)
         sorted = online
           .sortBy(_.perfs.xiangqiRank.fold(Int.MinValue)(_.score.value))(using Ordering.Int.reverse)
         page <- renderPage:
-          views.user.list(sorted, presence.anonymous, leaderboards, flags, other)
+          views.user.list(sorted, presence.anonymous, leaderboards, puzzles, flags, other)
       yield Ok(page),
-      json = env.user.xiangqiRankingApi
-        .top(100, track)
-        .map: entries =>
-          JsonOk(
-            Json.obj(
-              lila.core.rank.RankTrackId.live(track).value -> entries.map(env.user.jsonView.lightRankIsOnline)
-            )
-          )
+      json = leaderboardJson(track, puzzleMode)
     )
 
   def apiList = Anon:
@@ -303,15 +299,23 @@ final class User(
     val variant =
       get("variant").flatMap(lila.core.rank.RankTrackId.from).getOrElse(lila.core.rank.RankTrackId.xiangqi)
     val track = lila.core.rank.RankTrackId.forMode(lila.core.rank.RankTrackId.live(variant), correspondence)
-    env.user.xiangqiRankingApi
-      .top(100, track)
-      .map(entries =>
-        JsonOk(
-          Json.obj(
-            lila.core.rank.RankTrackId.live(track).value -> entries.map(env.user.jsonView.lightRankIsOnline)
+    leaderboardJson(track, get("mode").contains("puzzle"))
+
+  private def leaderboardJson(track: lila.core.rank.RankTrackId, puzzles: Boolean) =
+    if puzzles then
+      env.user.xiangqiRankingApi
+        .topPuzzles(100)
+        .map: entries =>
+          JsonOk(Json.obj("puzzle" -> entries.map(env.user.jsonView.lightPerfIsOnline)))
+    else
+      env.user.xiangqiRankingApi
+        .top(100, track)
+        .map: entries =>
+          JsonOk(
+            Json.obj(
+              lila.core.rank.RankTrackId.live(track).value -> entries.map(env.user.jsonView.lightRankIsOnline)
+            )
           )
-        )
-      )
 
   def top(@annotation.unused perfKey: PerfKey, @annotation.unused page: Int) = Open:
     fuccess(Redirect(routes.User.list))

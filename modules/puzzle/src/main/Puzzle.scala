@@ -64,7 +64,13 @@ case class Puzzle(
 
 object Puzzle:
 
-  case class Playback(objective: String, solutions: Vector[Vector[String]], startingCp: Option[Int])
+  case class Playback(objective: String, solutions: Vector[Vector[String]], startingCp: Option[Int]):
+    // Published lines begin with the solver's turn and may end in a defender reply.
+    def shortestMoves: Option[Int] = Playback.shortestMoves(solutions)
+
+  object Playback:
+    def shortestMoves(solutions: Vector[Vector[String]]): Option[Int] =
+      solutions.iterator.filter(_.nonEmpty).map(line => (line.length + 1) / 2).minOption
 
   case class SourcePlayer(color: String, userId: Option[UserId], name: Option[String], rating: Option[Int])
   case class SourceSnapshot(

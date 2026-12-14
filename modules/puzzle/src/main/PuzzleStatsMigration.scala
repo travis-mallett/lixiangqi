@@ -242,6 +242,7 @@ object PuzzleStatsMigration:
         $doc(
           "_id" -> true,
           "w" -> true,
+          "first.win" -> true,
           "f" -> true,
           "d" -> true,
           "h" -> true
@@ -260,7 +261,7 @@ object PuzzleStatsMigration:
         RoundSnapshot(
           userId = UserId(parts(0)),
           puzzleId = PuzzleId(parts(1)),
-          firstWin = win && fixedAt.isEmpty,
+          firstWin = doc.child("first").flatMap(_.getAsOpt[Boolean]("win")).getOrElse(win && fixedAt.isEmpty),
           date = date,
           angle = angle
         )

@@ -1,3 +1,4 @@
+import { usesJungleMoveSquares } from '../catalog';
 import { janggiOctagonPoints, janggiOctagonRayDistance } from '../layout';
 import { janggiPieceLetter, span } from './appearance';
 import type { MotionHost } from './types';
@@ -129,6 +130,9 @@ export function syncIndicators(host: MotionHost): void {
 }
 
 export function destinationMarker(host: MotionHost, location: string): HTMLElement | undefined {
+  // Only piece halos travel. The printed Jungle themes mark the landing cell.
+  if (usesJungleMoveSquares(host.surface.closest<HTMLElement>('.lixiangqi-board')?.dataset.board))
+    return undefined;
   const marker = host.surface.querySelector<HTMLElement>('.board-marker.last-move-destination');
   return marker?.dataset.location === location ? marker : undefined;
 }

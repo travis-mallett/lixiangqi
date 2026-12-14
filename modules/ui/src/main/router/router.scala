@@ -62,6 +62,11 @@ package router.inbox:
   export lila.core.userId.UserStr
   export lila.ui.LilaRouter.given
 
+package router.puzzleProgress:
+
+  export scalalib.model.Days
+  export lila.ui.LilaRouter.given
+
 package router.analysisApi:
 
   export lila.core.id.GameId

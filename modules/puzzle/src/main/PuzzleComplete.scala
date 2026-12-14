@@ -59,52 +59,53 @@ final class PuzzleComplete(
         ctx.me match
           case Some(me) =>
             given Me = me
-            finisher(id, angle, data.win, data.rated, Some(traffic)).flatMapz { (round, perf) =>
-              val newMe = me.value.withPerf(perf)
-              for
-                _ <- session.onComplete(me.userId, angle)
-                json <-
-                  if mobileBc then
-                    fuccess:
-                      jsonView.bc.userJson(perf.intRating) ++ Json.obj(
-                        "round" -> Json.obj(
-                          "ratingDiff" -> 0,
-                          "win" -> data.win
-                        ),
-                        "voted" -> round.vote
-                      )
-                  else
-                    (data.replayDays, angle.asTheme) match
-                      case (Some(replayDays), Some(theme)) =>
-                        for
-                          _ <- replayApi.onComplete(round, replayDays, angle)
-                          next <- replayApi(replayDays.some, theme)
-                          json <- next match
-                            case None => fuccess(Json.obj("replayComplete" -> true))
-                            case Some(puzzle, replay) =>
-                              jsonView.analysis(puzzle, angle, replay.some).map { nextJson =>
-                                Json.obj(
-                                  "round" -> jsonView.roundJson.web(round, perf),
-                                  "next" -> nextJson
-                                )
-                              }
-                        yield json
-                      case _ =>
-                        for
-                          next <- selector.nextPuzzleFor(
-                            angle,
-                            none,
-                            PuzzleDifficulty.fromReqSession(ctx.req)
-                          )
-                          nextJson <- next.traverse:
-                            given Perf = perf
-                            jsonView.analysis(_, angle, none, Me.from(newMe.user.some))
-                        yield Json.obj(
-                          "round" -> jsonView.roundJson.web(round, perf),
-                          "next" -> nextJson
+            finisher(id, angle, data.win, data.rated, Some(traffic), data.moves, data.elapsedMillis)
+              .flatMapz { (round, perf) =>
+                val newMe = me.value.withPerf(perf)
+                for
+                  _ <- session.onComplete(me.userId, angle)
+                  json <-
+                    if mobileBc then
+                      fuccess:
+                        jsonView.bc.userJson(perf.intRating) ++ Json.obj(
+                          "round" -> Json.obj(
+                            "ratingDiff" -> 0,
+                            "win" -> data.win
+                          ),
+                          "voted" -> round.vote
                         )
-              yield json
-            }
+                    else
+                      (data.replayDays, angle.asTheme) match
+                        case (Some(replayDays), Some(theme)) =>
+                          for
+                            _ <- replayApi.onComplete(round, replayDays, angle)
+                            next <- replayApi(replayDays.some, theme)
+                            json <- next match
+                              case None => fuccess(Json.obj("replayComplete" -> true))
+                              case Some(puzzle, replay) =>
+                                jsonView.analysis(puzzle, angle, replay.some).map { nextJson =>
+                                  Json.obj(
+                                    "round" -> jsonView.roundJson.web(round, perf),
+                                    "next" -> nextJson
+                                  )
+                                }
+                          yield json
+                        case _ =>
+                          for
+                            next <- selector.nextPuzzleFor(
+                              angle,
+                              none,
+                              PuzzleDifficulty.fromReqSession(ctx.req)
+                            )
+                            nextJson <- next.traverse:
+                              given Perf = perf
+                              jsonView.analysis(_, angle, none, Me.from(newMe.user.some))
+                          yield Json.obj(
+                            "round" -> jsonView.roundJson.web(round, perf),
+                            "next" -> nextJson
+                          )
+                yield json
+              }
           case None =>
             finisher.incPuzzlePlays(id).addEffect(_ => lila.common.Bus.pub(traffic.copy(at = nowInstant)))
             if mobileBc then fuccess(Json.obj("user" -> false))

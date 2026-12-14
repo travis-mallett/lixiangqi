@@ -470,9 +470,6 @@ importers:
       '@lixiangqi/board':
         specifier: workspace:*
         version: link:../board
-      chart.js:
-        specifier: 4.5.1
-        version: 4.5.1
       lib:
         specifier: workspace:*
         version: link:../lib

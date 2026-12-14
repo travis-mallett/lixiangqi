@@ -108,6 +108,18 @@ test('Jungle frames export both perspectives, the selected artwork and independe
       const options = { ...jungle, theme: theme.key, piece: theme.matchingPieceSet, orientation };
       const show = bmp(renderImage(options, root)),
         hide = bmp(renderImage({ ...options, coordinates: false }, root));
+      const moved = bmp(
+        renderImage(
+          {
+            ...options,
+            frames: [{ fen: 'l5t/1d3c1/r1p1w1e/7/7/7/E1W1P1R/TC3D1/6L b jungle - 0 1', lastMove: 'a1a2' }],
+          },
+          root,
+        ),
+      );
+      const squares = theme.key !== 'jungle-bamboo';
+      assert.equal(Buffer.from(moved).includes(Buffer.from([0x35, 0xb7, 0xcf, 255])), squares, theme.key);
+      assert.equal(Buffer.from(moved).includes(Buffer.from([0x04, 0x5f, 0x77, 255])), squares, theme.key);
       const border = show.subarray(0, 20 * 420 * 4);
       assert.notDeepEqual(border, hide.subarray(0, border.length), theme.key + ' coordinate visibility');
       assert.equal(

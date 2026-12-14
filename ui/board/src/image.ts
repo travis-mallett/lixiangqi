@@ -1,4 +1,4 @@
-import { appearanceAssets, boardAssets } from './catalog';
+import { appearanceAssets, boardAssets, jungleMoveSquares, usesJungleMoveSquares } from './catalog';
 import { boardLayout, janggiShadowScale, pieceGeometry } from './layout';
 import { graphCoordinates } from './renderer/graphCoordinates';
 import { graphPoint } from './renderer/graphGeometry';
@@ -100,8 +100,14 @@ export function boardImageSvg(options: BoardImageOptions, assetUrl: (path: strin
       (reversed ? rank - 1 : rows - rank) * 100 + 50,
     ];
   };
-  for (const square of position.lastMove ?? []) {
+  for (const [index, square] of (position.lastMove ?? []).entries()) {
     const [x, y] = point(square);
+    if (usesJungleMoveSquares(board.key)) {
+      parts.push(
+        `<image href="${escapeXml(assetUrl(jungleMoveSquares[index]))}" x="${x - 50}" y="${y - 50}" width="100" height="100"/>`,
+      );
+      continue;
+    }
     const size = 96 * pieceGeometry.scale;
     parts.push(
       `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" rx="${10 * pieceGeometry.scale}" fill="#d4aa00" opacity=".3"/>`,

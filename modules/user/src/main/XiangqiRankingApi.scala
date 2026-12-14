@@ -4,7 +4,8 @@ import reactivemongo.api.bson.*
 
 import lila.core.rank.RankTrackId
 import lila.core.rank.RankTrackId.*
-import lila.core.user.LightRank
+import lila.core.perf.Perf
+import lila.core.user.{ LightPerf, LightRank }
 import lila.db.dsl.{ *, given }
 import lila.rating.{ UserPerfs, RankPolicy }
 
@@ -17,6 +18,30 @@ enum XiangqiPersonalRank:
 final class XiangqiRankingApi(perfsRepo: UserPerfsRepo, userRepo: UserRepo)(using Executor):
 
   import UserPerfs.rankPerfHandler
+
+  /** Use the same overall Glicko as the puzzle profile, independently of game ranks. Filtering after each
+    * batch keeps ineligible users out without leaving gaps.
+    */
+  def topPuzzles(nb: Int): Fu[List[LightPerf]] =
+    given BSONDocumentReader[(UserId, Perf)] = UserPerfs.idPerfReader(PerfKey.puzzle)
+    val batchSize = nb.max(100)
+    def loop(skip: Int, found: List[LightPerf]): Fu[List[LightPerf]] =
+      perfsRepo.coll
+        .find($doc("puzzle.nb" -> $doc("$gt" -> 0)), $doc("puzzle" -> true).some)
+        .sort($doc("puzzle.gl.r" -> -1, "puzzle.la" -> -1, "_id" -> 1))
+        .skip(skip)
+        .cursor[(UserId, Perf)](ReadPref.sec)
+        .list(batchSize)
+        .flatMap: ranked =>
+          userRepo
+            .byIdsSecondary(ranked.map(_._1))
+            .flatMap: users =>
+              val byId = users.filter(u => u.rankable && !u.lame).mapBy(_.id)
+              val next = found ::: ranked.flatMap: (id, perf) =>
+                byId.get(id).map(u => LightPerf(u.light, PerfKey.puzzle, perf.intRating, perf.progress))
+              if next.size >= nb || ranked.size < batchSize then fuccess(next.take(nb))
+              else loop(skip + ranked.size, next)
+    if nb <= 0 then fuccess(Nil) else loop(0, Nil)
 
   def top(nb: Int, track: RankTrackId = RankTrackId.xiangqi): Fu[List[LightRank]] =
     if nb <= 0 then fuccess(Nil)

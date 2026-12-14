@@ -1,0 +1,4 @@
+GET   /api/puzzle/activity             controllers.puzzleProgress.PuzzleProgress.activity
+GET   /api/puzzle/stats/me             controllers.puzzleProgress.PuzzleProgress.apiStats
+GET   /api/puzzle/history              controllers.puzzleProgress.PuzzleProgress.apiHistory(page: Int ?= 1)
+GET   /api/puzzle/dashboard/$days<\d+> controllers.puzzleProgress.PuzzleProgress.apiDashboard(days: Days)

@@ -2,7 +2,7 @@ package views.puzzle
 
 import scalalib.model.Days
 import lila.app.UiEnv.{ *, given }
-import lila.puzzle.{ PuzzleDashboard, PuzzleTheme }
+import lila.puzzle.PuzzleDashboard
 
 object dashboard:
 
@@ -18,14 +18,7 @@ object dashboard:
         else s"${user.username} ${trans.puzzle.puzzleDashboard.txt()}",
       subtitle = trans.puzzle.puzzleDashboardDescription.txt(),
       dashOpt = dashOpt
-    )(dash =>
-      Some(
-        div(cls := s"${baseClass}__global")(
-          metricsOf(days, PuzzleTheme.mix.key, dash.global),
-          dash.hasRadar.option(canvas(cls := s"${baseClass}__radar"))
-        )
-      )
-    ).js(pageModule(dashOpt))
+    )(dash => Some(overview(user, days, dash)))
 
   def improvementAreas(user: User, dashOpt: Option[PuzzleDashboard], days: Days)(using ctx: Context) =
     dashboardLayout(
@@ -38,7 +31,7 @@ object dashboard:
       subtitle = trans.puzzle.improvementAreasDescription.txt(),
       dashOpt = dashOpt
     ): dash =>
-      dash.weakThemes.nonEmpty.option(themeSelection(days, dash.weakThemes))
+      dash.weakThemes.nonEmpty.option(themeSelection(user, days, dash.weakThemes))
 
   def strengths(user: User, dashOpt: Option[PuzzleDashboard], days: Days)(using ctx: Context) =
     dashboardLayout(
@@ -51,7 +44,7 @@ object dashboard:
       subtitle = trans.puzzle.strengthDescription.txt(),
       dashOpt = dashOpt
     ): dash =>
-      dash.strongThemes.nonEmpty.option(themeSelection(days, dash.strongThemes))
+      dash.strongThemes.nonEmpty.option(themeSelection(user, days, dash.strongThemes))
 
   private def dashboardLayout(
       user: User,
@@ -71,7 +64,7 @@ object dashboard:
               strong(subtitle)
             ),
             lila.ui.bits.mselect(
-              s"${baseClass}__day-select box__top__actions",
+              s"${baseClass}__day-select",
               span(trans.site.nbDays.pluralSame(days.value)),
               PuzzleDashboard.dayChoices.map: d =>
                 a(

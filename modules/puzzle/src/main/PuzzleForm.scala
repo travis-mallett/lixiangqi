@@ -20,7 +20,9 @@ object PuzzleForm:
       streakId: Option[String],
       streakScore: Option[Int],
       color: Option[Color],
-      trafficAttempt: Option[String] = None
+      trafficAttempt: Option[String] = None,
+      moves: Option[Int] = None,
+      elapsedMillis: Option[Int] = None
   ):
     def streakPuzzleId = streakId.flatMap(Puzzle.toId)
 
@@ -44,7 +46,9 @@ object PuzzleForm:
       "streakId" -> optional(nonEmptyText),
       "streakScore" -> optional(number(min = 0, max = maxStreakScore)),
       "color" -> optional(lila.common.Form.color.mapping),
-      "trafficAttempt" -> optional(nonEmptyText.verifying(lila.core.traffic.TrafficEvent.validAttempt))
+      "trafficAttempt" -> optional(nonEmptyText.verifying(lila.core.traffic.TrafficEvent.validAttempt)),
+      "moves" -> optional(number(min = 0, max = 10000)),
+      "elapsedMillis" -> optional(number(min = 0))
     )(RoundData.apply)(unapply)
   )
 
@@ -86,13 +90,16 @@ object PuzzleForm:
         win: PuzzleWin,
         rated: Rated = Rated.Yes,
         solved: Option[Boolean] = None,
-        attempt: Option[String] = None
+        attempt: Option[String] = None,
+        moves: Option[Int] = None,
+        elapsedMillis: Option[Int] = None
     )
     case class SolveData(solutions: List[Solution])
     given Reads[Solution] = Json
       .reads[Solution]
-      .filter(JsonValidationError("Invalid puzzle attempt"))(
-        _.attempt.forall(_.matches("[0-9a-f]{32}"))
+      .filter(JsonValidationError("Invalid puzzle attempt"))(s =>
+        s.attempt.forall(_.matches("[0-9a-f]{32}")) &&
+          s.moves.forall(n => n >= 0 && n <= 10000) && s.elapsedMillis.forall(_ >= 0)
       )
     given Reads[SolveData] = Json.reads
     def isValid(js: JsValue): Boolean = js.arr("solutions").forall(_.value.sizeIs < 100)

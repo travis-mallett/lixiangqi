@@ -29,8 +29,6 @@ case class PuzzleDashboard(
       .reverse
     (weaks, strong)
 
-  def hasRadar = byTheme.size >= 3
-
   def mostPlayed = byTheme.toList.sortBy(-_._2.nb).take(9)
 
 object PuzzleDashboard:
@@ -49,7 +47,7 @@ object PuzzleDashboard:
 
     def winPercent = wins * 100 / nb
     def fixedPercent = fixed * 100 / nb
-    def firstWinPercent = firstWins * 100 / nb
+    def firstWinPercent = math.round(firstWins * 100f / nb)
 
     lazy val performance: IntRating =
       puzzleRatingAvg.map(_ - 500 + math.round(1000 * (firstWins.toFloat / nb)))
@@ -96,6 +94,9 @@ final class PuzzleDashboardApi(
 
   def apply(u: User, days: Days): Fu[Option[PuzzleDashboard]] = cache.get(u.id -> days)
 
+  def invalidate(userId: UserId): Unit =
+    dayChoices.foreach(days => cache.underlying.synchronous.invalidate(userId -> days))
+
   private val cache = cacheApi[(UserId, Days), Option[PuzzleDashboard]](32, "puzzle.dashboard"):
     _.expireAfterWrite(10.seconds).buildAsyncFuture(compute)
 
@@ -103,11 +104,16 @@ final class PuzzleDashboardApi(
     colls.round:
       _.aggregateOne(): framework =>
         import framework.*
+        // A later replay cannot undo an initial success. For older rounds use
+        // the latest result and the timestamp of a successful correction.
+        // A failed replay after a correction must not count as a negative win.
+        val solved = $doc("$or" -> $arr("$first.win", "$w"))
+        val fixed = $doc("$and" -> $arr("$w", "$f", $doc("$not" -> $arr("$first.win"))))
         val resultsGroup = List(
           "nb" -> SumAll,
-          "wins" -> Sum(countField("w")),
-          "fixes" -> Sum(countField("f")),
-          "rating" -> AvgField("puzzle.rating")
+          "wins" -> Sum($doc("$cond" -> $arr(solved, 1, 0))),
+          "fixes" -> Sum($doc("$cond" -> $arr(fixed, 1, 0))),
+          "rating" -> AvgField("rating")
         )
         Match($doc("u" -> userId, "d".$gt(nowInstant.minusDays(days.value)))) -> List(
           Sort(Descending("d")),
@@ -119,6 +125,13 @@ final class PuzzleDashboardApi(
             )
           ),
           Unwind("puzzle"),
+          PipelineOperator(
+            $doc(
+              "$addFields" -> $doc(
+                "rating" -> $doc("$ifNull" -> $arr("$first.rating", "$puzzle.rating"))
+              )
+            )
+          ),
           Facet(
             List(
               "global" -> List(Group(BSONNull)(resultsGroup*)),
@@ -149,8 +162,6 @@ final class PuzzleDashboardApi(
           byTheme = byTheme.toMap
         )
       .dmap(_.filter(_.global.nb > 0))
-
-  private def countField(field: String) = $doc("$cond" -> $arr("$" + field, 1, 0))
 
   private def readResults(doc: Bdoc) = for
     nb <- doc.int("nb")

@@ -6,7 +6,8 @@ case class PuzzleRound(
     fixedAt: Option[Instant], // date of first-replaying lost puzzle and winning it
     date: Instant, // date of first playing the puzzle
     vote: Option[Int] = None,
-    themes: List[PuzzleRound.Theme] = Nil
+    themes: List[PuzzleRound.Theme] = Nil,
+    first: Option[PuzzleRound.FirstAttempt] = None
 ):
   def userId = id.userId
 
@@ -27,6 +28,17 @@ object PuzzleRound:
     override def toString = s"${userId}$idSep${puzzleId}"
 
   case class Theme(theme: PuzzleTheme.Key, vote: Boolean)
+
+  // Unlike the latest win flag, the original answer never changes on replay.
+  // Only moves and elapsedMillis come from the client and neither affects scoring.
+  case class FirstAttempt(
+      win: Boolean,
+      rating: Int,
+      ratingDiff: Int,
+      shortest: Option[Int],
+      moves: Option[Int],
+      elapsedMillis: Option[Int]
+  )
 
   def themeVote(
       themes: List[PuzzleRound.Theme]
@@ -60,6 +72,7 @@ object PuzzleRound:
     val user = "u"
     val date = "d" // date of first playing the puzzle
     val angle = "h"
+    val initial = "first"
 
   import lila.db.dsl.*
   def puzzleLookup(colls: PuzzleColls, pipeline: List[Bdoc] = Nil) =

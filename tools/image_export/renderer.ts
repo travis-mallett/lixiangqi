@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parentPort, workerData } from 'node:worker_threads';
 
-import { appearanceAssets, boardAssets } from '../../ui/board/src/catalog';
+import { appearanceAssets, boardAssets, jungleMoveSquares } from '../../ui/board/src/catalog';
 import { boardDefinitionForFen, jungle, supportedBoards } from '../../ui/board/src/definitions';
 import { boardImageSvg } from '../../ui/board/src/image';
 import { coordinateMove, positionFromFen } from '../../ui/board/src/position';
@@ -33,6 +33,7 @@ export interface ImageRequest {
 }
 
 const resources = new Map<string, string>();
+const bundledMarkers = new Set<string>(jungleMoveSquares);
 const catalogues = [...new Set(supportedBoards.map(def => appearanceAssets(def.id)))];
 const allowedAssets = new Set([
   ...catalogues.flatMap(catalog =>
@@ -50,6 +51,7 @@ const allowedAssets = new Set([
       ]),
     ),
   jungle.coordinateImage!,
+  ...jungleMoveSquares,
   boardAssets.shadows.rest,
 ]);
 
@@ -60,7 +62,9 @@ function asset(reference: string, publicRoot: string): string {
   const key = `${publicRoot}/${reference}`;
   let data = resources.get(key);
   if (!data) {
-    let source = readFileSync(resolve(publicRoot, path));
+    let source = readFileSync(
+      bundledMarkers.has(path) ? new URL(path, import.meta.url) : resolve(publicRoot, path),
+    );
     // Raster images cannot carry an SVG fragment. Apply the selected view before rasterizing.
     if (view) {
       let svg = source.toString('utf8').replaceAll('#black:target', '#black');

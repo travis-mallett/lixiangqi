@@ -116,6 +116,8 @@ private object BsonHandlers:
     rt => BSONString(s"${if rt.vote then "+" else "-"}${rt.theme}")
   )
 
+  private given BSONDocumentHandler[PuzzleRound.FirstAttempt] = Macros.handler[PuzzleRound.FirstAttempt]
+
   given roundHandler: BSON[PuzzleRound] with
     import PuzzleRound.BSONFields.*
     def reads(r: BSON.Reader) = PuzzleRound(
@@ -124,7 +126,8 @@ private object BsonHandlers:
       fixedAt = r.dateO(fixedAt),
       date = r.date(date),
       vote = r.intO(vote),
-      themes = r.getsD[PuzzleRound.Theme](themes)
+      themes = r.getsD[PuzzleRound.Theme](themes),
+      first = r.getO[PuzzleRound.FirstAttempt](initial)
     )
     def writes(w: BSON.Writer, r: PuzzleRound) =
       $doc(
@@ -133,7 +136,8 @@ private object BsonHandlers:
         fixedAt -> r.fixedAt,
         date -> r.date,
         vote -> r.vote,
-        themes -> w.listO(r.themes)
+        themes -> w.listO(r.themes),
+        initial -> r.first
       )
 
   import PuzzlePath.given

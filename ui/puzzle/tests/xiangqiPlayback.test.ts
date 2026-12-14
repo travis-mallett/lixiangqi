@@ -73,11 +73,12 @@ function controller(
   preparation.mock.restore();
   initialSearch.mock.restore();
   const results: boolean[] = [];
+  const sendResult = ctrl.sendResult;
   ctrl.sendResult = async win => {
     results.push(win);
   };
   ctrl.autoNext(false);
-  return { ctrl, results };
+  return { ctrl, results, sendResult };
 }
 
 async function readyController(options = opts()) {
@@ -95,6 +96,37 @@ function optionsWithSourceHistory(): PuzzleOpts {
   };
   return options;
 }
+
+test('the first answer records solver moves and foreground time only', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let now = 100;
+  let hidden = false;
+  t.mock.method(performance, 'now', () => now);
+  t.mock.getter(document, 'hidden', () => hidden);
+  const { ctrl, sendResult } = await readyController(optionsWithSourceHistory());
+  t.mock.timers.tick(0);
+  now = 1300;
+  hidden = true;
+  document.dispatchEvent(new window.Event('visibilitychange'));
+  now = 6300;
+  hidden = false;
+  document.dispatchEvent(new window.Event('visibilitychange'));
+  ctrl.playUci('a1a2');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  t.mock.timers.tick(750);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.node.uci, 'e10d10');
+  now = 8200;
+  const post = t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const body = init!.body as FormData;
+    assert.equal(body.get('moves'), '1');
+    assert.equal(body.get('elapsedMillis'), '3100');
+    return new Response(JSON.stringify({ next: opts().data }));
+  });
+  await sendResult(false);
+  await sendResult(true);
+  assert.equal(post.mock.callCount(), 1);
+});
 
 for (const mode of ['play', 'try'] as const)
   test(`${mode}: historical input preserves source history and sends no move request`, async t => {

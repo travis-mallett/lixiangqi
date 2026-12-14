@@ -13,6 +13,8 @@ export const complete = (
   streak?: PuzzleStreak,
   color?: Color,
   trafficAttempt?: string,
+  moves?: number,
+  elapsedMillis?: number,
 ): Promise<PuzzleResult> =>
   xhrJson(`/training/complete/${theme}/${puzzleId}`, {
     method: 'POST',
@@ -23,6 +25,8 @@ export const complete = (
       rated,
       color,
       trafficAttempt,
+      moves,
+      elapsedMillis,
     }),
   });
 

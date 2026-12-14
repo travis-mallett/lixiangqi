@@ -7,6 +7,7 @@ import {
   boardPresentation,
   standardXiangqi,
   miniXiangqi,
+  jungle,
   janggi,
   banqi,
   threeKingdoms,
@@ -88,8 +89,16 @@ function mount(definition: BoardDefinition, reducedMotion = false) {
   const graph = definition.geometry.kind === 'graph';
   const from = graph ? 'wei:4:0' : 'a1',
     to = graph ? 'wei:4:1' : 'a2';
-  const piece = { face: 'up', participant: 'red', role: 'chariot' } as const;
-  const captured = { face: 'up', participant: 'black', role: 'soldier' } as const;
+  const piece = {
+    face: 'up',
+    participant: 'red',
+    role: definition === jungle ? 'tiger' : 'chariot',
+  } as const;
+  const captured = {
+    face: 'up',
+    participant: 'black',
+    role: definition === jungle ? 'cat' : 'soldier',
+  } as const;
   const before: BoardPosition = {
     board: definition.id,
     active: 'red',
@@ -117,6 +126,27 @@ function mount(definition: BoardDefinition, reducedMotion = false) {
   boards.push(board);
   return { board, before, after, from, to, cues };
 }
+
+test('printed Jungle boards keep the destination on its cell throughout travel', async () => {
+  for (const theme of ['jungle-hong-kong', 'jungle-traditional', 'jungle-bamboo']) {
+    const { board, after, to } = mount(jungle);
+    board.element.dataset.board = theme;
+    board.element.dataset.pieceSet = 'jungle-characters';
+    board.display(after, { kind: 'forward' });
+    const marker = board.element.querySelector<HTMLElement>('.board-marker.last-move-destination')!;
+    assert.equal(marker.dataset.location, to);
+    assert.ok(effects.some(effect => effect.pending && effect.element.tagName === 'PIECE'));
+    assert.equal(
+      effects.some(effect => effect.element === marker),
+      theme === 'jungle-bamboo',
+    );
+    await settle();
+    assert.equal(marker.style.transform, board.element.querySelector<HTMLElement>('piece')!.style.transform);
+    board.setPresentation({ ...board.getPresentation(), highlight: false });
+    await tick();
+    assert.equal(board.element.querySelector('.board-marker'), null);
+  }
+});
 
 test('Janggi shadows track each piece diameter on both the board and moving piece', async () => {
   const { board } = mount(janggi);

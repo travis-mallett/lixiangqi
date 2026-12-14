@@ -25,7 +25,7 @@ import scalalib.model.Days
 import lila.common.HTTPRequest
 import lila.common.Json.given
 
-final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with MobileDisplay:
+final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
 
   import env.puzzle.{ jsonView, selector }
 
@@ -378,21 +378,6 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
         _.fold(InternalServerError("No daily puzzle yet").toFuccess): p =>
           Ok.snip(views.puzzle.embed(p))
 
-  def activity = Scoped(_.Puzzle.Read, _.Web.Mobile) { ctx ?=> me ?=>
-    val config = lila.puzzle.PuzzleActivity.Config(
-      user = me,
-      max = getIntAs[Max]("max").map(_.atLeast(1)),
-      before = getTimestamp("before"),
-      since = getTimestamp("since")
-    )
-    apiC.GlobalConcurrencyLimitPerIpAndUserOption(me.some)(env.puzzle.activity.stream(config))(jsToNdJson)
-  }
-
-  def apiDashboard(days: Days) = AuthOrScoped(_.Puzzle.Read, _.Web.Mobile) { _ ?=> me ?=>
-    JsonOptionOk:
-      env.puzzle.dashboard(me, days).map2 { env.puzzle.jsonView.dashboardJson(_, days) }
-  }
-
   def dashboard(days: Days, path: String = "home", u: Option[UserStr]) =
     DashboardPage(u) { ctx ?=> user =>
       env.puzzle.dashboard(user, days).flatMap { dashboard =>
@@ -413,11 +398,20 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
   }
 
   def apiReplay(days: Days, themeKey: String) = Scoped(_.Puzzle.Read, _.Web.Mobile) { ctx ?=> me ?=>
-    replayOf(days, themeKey).map:
-      _.fold(notFoundJson("No puzzles to replay")):
-        case ((_, replay), angle) =>
-          import lila.puzzle.JsonView.given
-          JsonOk(Json.obj("replay" -> replay, "angle" -> angle))
+    fetchRateLimit(rateLimited, cost = 1):
+      val queue =
+        if get("fresh").contains("1") then
+          val theme = PuzzleTheme.findOrMix(themeKey)
+          lila.puzzle.PuzzleDashboard
+            .getClosestDay(days)
+            .so: period =>
+              env.puzzle.replay.snapshot(period, theme.key).map2(_ -> PuzzleAngle(theme))
+        else replayOf(days, themeKey).map2 { case ((_, replay), angle) => replay -> angle }
+      queue.map:
+        _.fold(notFoundJson("No puzzles to replay")):
+          case (replay, angle) =>
+            import lila.puzzle.JsonView.given
+            JsonOk(Json.obj("replay" -> replay, "angle" -> angle)).noCache
   }
 
   private def replayOf(days: Days, themeKey: String)(using Me) =
@@ -501,6 +495,7 @@ final class Puzzle(env: Env, apiC: => Api) extends LilaController(env) with Mobi
                           kids = me.kid.yes && get("client").contains("xiangqi-kids")
                         )
                         fresh = solves.count(_.fresh)
+                        _ = if fresh > 0 then env.puzzle.dashboard.invalidate(me.userId)
                         _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
                       yield (
                         solves.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),

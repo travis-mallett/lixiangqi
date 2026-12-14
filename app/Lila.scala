@@ -190,6 +190,10 @@ final class LilaComponents(
   lazy val titleVerify: TitleVerify = wire[TitleVerify]
 
   // eagerly wire up all controllers
+  private lazy val puzzleProgressController: puzzleProgress.PuzzleProgress =
+    wire[puzzleProgress.PuzzleProgress]
+  private val puzzleProgressRouter: _root_.router.puzzleProgress.Routes =
+    wire[_root_.router.puzzleProgress.Routes]
   private val analysisApiRouter: _root_.router.analysisApi.Routes = wire[_root_.router.analysisApi.Routes]
   private val appealRouter: _root_.router.appeal.Routes = wire[_root_.router.appeal.Routes]
   private val inboxRouter: _root_.router.inbox.Routes = wire[_root_.router.inbox.Routes]

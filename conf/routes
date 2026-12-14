@@ -826,8 +826,7 @@ POST  /api/puzzle/publication/analysis/inventory controllers.Puzzle.publicationA
 POST  /api/puzzle/publication/analysis controllers.Puzzle.publicationAnalysis
 GET   /api/puzzle/publication/inventory controllers.Puzzle.publicationInventory(after: String ?= "", ids: String ?= "")
 GET   /api/puzzle/publication/:id      controllers.Puzzle.publicationReceipt(id: String)
-GET   /api/puzzle/activity             controllers.Puzzle.activity
-GET   /api/puzzle/dashboard/$days<\d+> controllers.Puzzle.apiDashboard(days: Days)
+->    /api/puzzle                      puzzleProgress.Routes
 GET   /api/puzzle/$id<\w{5}>           controllers.Puzzle.apiShow(id: PuzzleId)
 GET   /api/puzzle/many                 controllers.Puzzle.apiMany(ids: String)
 GET   /api/puzzle/next                 controllers.Puzzle.apiNext

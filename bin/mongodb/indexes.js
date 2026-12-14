@@ -94,6 +94,10 @@ db.note.createIndex(
 db.irwin_report.createIndex({ date: -1 });
 db.user4.createIndex({ 'count.game': -1 });
 db.user_perf.createIndex(
+  { 'puzzle.gl.r': -1, 'puzzle.la': -1, _id: 1 },
+  { name: 'puzzle_leaderboard', partialFilterExpression: { 'puzzle.nb': { $gt: 0 } } },
+);
+db.user_perf.createIndex(
   { 'ranks.xiangqi.s': -1, 'ranks.xiangqi.la': -1 },
   {
     name: 'native_xiangqi_leaderboard',

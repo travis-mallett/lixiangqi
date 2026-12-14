@@ -39,6 +39,14 @@ export interface BoardAssetCatalog extends ThemeAssets {
 /** Shared by the asset build, server preference catalog, and standalone viewers. */
 export const boardAssets: BoardAssetCatalog = catalog;
 
+export const jungleMoveSquares = [
+  'images/jungle/last-move-origin.svg',
+  'images/jungle/last-move-destination.svg',
+] as const;
+
+export const usesJungleMoveSquares = (theme?: string): boolean =>
+  theme === 'jungle-traditional' || theme === 'jungle-hong-kong';
+
 export function appearanceAssets(id: string): ThemeAssets {
   return id === 'jungle' || id === 'janggi' ? boardAssets[id] : boardAssets;
 }

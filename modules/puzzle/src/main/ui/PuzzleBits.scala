@@ -4,7 +4,6 @@ package ui
 import play.api.libs.json.Json
 
 import lila.ui.*
-import lila.common.Json.given
 
 import ScalatagsTemplate.{ *, given }
 import scalalib.model.Days
@@ -76,73 +75,128 @@ final class PuzzleBits(helpers: Helpers):
 
   object dashboard:
     val baseClass = "puzzle-dashboard"
-    val metricClass = s"${baseClass}__metric"
-    val themeClass = s"${baseClass}__theme"
+    type ThemeResults = (PuzzleTheme.Key, PuzzleDashboard.Results)
 
-    def pageModule(dashOpt: Option[PuzzleDashboard])(using Translate) =
-      dashOpt
-        .filter(_.hasRadar)
-        .map: dash =>
-          val mostPlayed = dash.mostPlayed.sortBy { (key, _) => PuzzleTheme(key).name.txt() }
-          PageModule(
-            "puzzle.dashboard",
-            Json.obj(
-              "radar" -> Json.obj(
-                "labels" -> mostPlayed.map: (key, _) =>
-                  PuzzleTheme(key).name.txt(),
-                "datasets" -> Json.arr(
-                  Json.obj(
-                    "label" -> "Performance",
-                    "data" -> mostPlayed.map: (_, results) =>
-                      results.performance
-                  )
-                )
+    def overview(user: User, days: Days, dash: PuzzleDashboard)(using ctx: Context) =
+      val results = dash.global
+      val viewing = user.some.filterNot(ctx.is).map(_.username)
+      def focus(path: String, heading: Frag, entry: ThemeResults) =
+        val (key, stats) = entry
+        val theme = PuzzleTheme(key)
+        div(cls := s"${baseClass}__focus")(
+          h2(
+            a(href := routes.Puzzle.dashboard(days, path, viewing))(
+              heading,
+              iconTag(Icon.GreaterThan)
+            )
+          ),
+          a(cls := s"${baseClass}__practice", href := routes.Puzzle.show(key.value))(
+            illustration(theme),
+            span(
+              strong(theme.name()),
+              small(
+                trans.openingTrainer.correctCount(s"${stats.firstWinPercent}%"),
+                " · ",
+                trans.puzzle.nbPlayed.pluralSame(stats.nb)
               )
             )
           )
-
-    def themeSelection(days: Days, themes: List[(PuzzleTheme.Key, PuzzleDashboard.Results)])(using
-        ctx: Context
-    ) =
-      themes.map: (key, results) =>
-        div(cls := themeClass)(
-          div(cls := s"${themeClass}__meta")(
-            h3(cls := s"${themeClass}__name")(
-              a(href := routes.Puzzle.show(key.value))(PuzzleTheme(key).name())
-            ),
-            p(cls := s"${themeClass}__description")(PuzzleTheme(key).description())
-          ),
-          metricsOf(days, key, results)
         )
 
-    def metricsOf(days: Days, theme: PuzzleTheme.Key, results: PuzzleDashboard.Results)(using
-        ctx: Context
-    ) =
-      div(cls := s"${baseClass}__metrics")(
-        div(cls := s"$metricClass $metricClass--played")(
-          trans.puzzle.nbPlayed.plural(results.nb, strong(results.nb.localize))
-        ),
-        ctx.pref.showRatings.option(
-          div(cls := s"$metricClass $metricClass--perf")(
-            strong(results.performance, results.unclear.so("?")),
-            span(trans.site.performance())
+      frag(
+        div(cls := s"${baseClass}__summary")(
+          div(
+            span(cls := s"${baseClass}__score")(
+              trans.openingTrainer.correctCount(strong(s"${results.firstWinPercent}%"))
+            ),
+            small(trans.puzzle.percentSolved(s"${results.firstWins.localize}/${results.nb.localize}"))
+          ),
+          a(cls := s"${baseClass}__history", href := routes.Puzzle.history(1, viewing))(
+            trans.puzzle.nbPlayed.plural(results.nb, strong(results.nb.localize))
+          ),
+          performance(results),
+          results.canReplay.option(replay(user, days, PuzzleTheme.mix.key, results, primary = true)),
+          (!results.canReplay && ctx.is(user)).option(
+            a(cls := "button", href := routes.Puzzle.home)(trans.puzzle.continueTraining())
           )
         ),
-        div(
-          cls := s"$metricClass $metricClass--win",
-          style := s"---first:${results.firstWinPercent}%;---win:${results.winPercent}%"
-        )(
-          trans.puzzle.percentSolved(strong(s"${results.winPercent}%"))
+        (dash.weakThemes.nonEmpty || dash.strongThemes.nonEmpty).option(
+          div(cls := s"${baseClass}__recommendations")(
+            dash.weakThemes.headOption.map(focus("improvementAreas", trans.puzzle.improvementAreas(), _)),
+            dash.strongThemes.headOption.map(focus("strengths", trans.puzzle.strengths(), _))
+          )
         ),
-        a(
-          cls := s"$metricClass $metricClass--fix",
-          href := results.canReplay.option(routes.Puzzle.replay(days, theme.value).url)
-        )(
-          results.canReplay.option(
-            span(cls := s"$metricClass--fix__text")(
-              trans.puzzle.nbToReplay.plural(results.unfixed, strong(results.unfixed))
-            )
-          ),
-          iconTag(if results.canReplay then Icon.PlayTriangle else Icon.Checkmark)
+        dash.byTheme.nonEmpty.option(
+          frag(
+            h2(cls := s"${baseClass}__heading")(
+              a(href := routes.Puzzle.themes)(trans.puzzle.puzzleThemes(), iconTag(Icon.GreaterThan))
+            ),
+            themeSelection(user, days, dash.mostPlayed, detailed = false)
+          )
         )
       )
+
+    def themeSelection(user: User, days: Days, themes: List[ThemeResults], detailed: Boolean = true)(using
+        ctx: Context
+    ) =
+      div(cls := s"${baseClass}__themes")(
+        themes.map: (key, results) =>
+          val theme = PuzzleTheme(key)
+          div(cls := s"${baseClass}__theme")(
+            div(cls := s"${baseClass}__meta")(
+              a(cls := s"${baseClass}__practice", href := routes.Puzzle.show(key.value))(
+                illustration(theme),
+                span(
+                  strong(theme.name()),
+                  small(trans.puzzle.nbPlayed.pluralSame(results.nb))
+                )
+              ),
+              detailed.option(p(theme.description()))
+            ),
+            div(cls := s"${baseClass}__result")(
+              span(trans.openingTrainer.correctCount(strong(s"${results.firstWinPercent}%"))),
+              span(
+                cls := s"${baseClass}__track",
+                aria.hidden := "true"
+              )(span(style := s"width: ${results.firstWinPercent}%"))
+            ),
+            performance(results),
+            replay(user, days, key, results)
+          )
+      )
+
+    private def illustration(theme: PuzzleTheme) =
+      img(
+        src := assetUrl(s"images/puzzle-themes/${theme.iconFile}"),
+        alt := "",
+        widthA := 80,
+        heightA := 48,
+        attr("loading") := "lazy",
+        attr("decoding") := "async"
+      )
+
+    private def performance(results: PuzzleDashboard.Results)(using ctx: Context) =
+      ctx.pref.showRatings.option(
+        span(cls := s"${baseClass}__performance")(
+          strong(results.performance, results.unclear.so("?")),
+          " ",
+          trans.site.performance()
+        )
+      )
+
+    private def replay(
+        user: User,
+        days: Days,
+        key: PuzzleTheme.Key,
+        results: PuzzleDashboard.Results,
+        primary: Boolean = false
+    )(using ctx: Context) =
+      val label = trans.puzzle.nbToReplay.pluralSame(results.unfixed)
+      // The replay endpoint always serves the signed-in player's own mistakes.
+      if results.canReplay && ctx.is(user) then
+        a(
+          cls := (if primary then "button text" else s"${baseClass}__replay text"),
+          dataIcon := Icon.PlayTriangle,
+          href := routes.Puzzle.replay(days, key.value)
+        )(label)
+      else span(cls := s"${baseClass}__replay")(label)

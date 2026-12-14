@@ -4,7 +4,7 @@ package ui
 import lila.core.perf.UserWithPerfs
 import lila.core.rank.RankTrackId
 import lila.core.rank.RankScore.*
-import lila.core.user.{ FlagCode, LightRank }
+import lila.core.user.{ FlagCode, LightPerf, LightRank }
 import lila.rating.UserPerfsExt.*
 import lila.ui.*
 
@@ -17,10 +17,15 @@ final class UserList(helpers: Helpers, bits: UserBits):
       online: List[UserWithPerfs],
       anonymous: Int,
       leaderboards: List[(RankTrackId, List[LightRank], Option[XiangqiPersonalRank])],
+      puzzles: Option[List[LightPerf]],
       flags: Map[UserId, FlagCode],
       other: List[(lila.xiangqi.GameVariant, List[(lila.core.LightUser, lila.core.variantStats.Stats)])]
   )(using ctx: Context) =
-    val correspondence = leaderboards.headOption.exists(board => RankTrackId.isCorrespondence(board._1))
+    val currentMode =
+      if puzzles.isDefined then "puzzle"
+      else if leaderboards.headOption.exists(board => RankTrackId.isCorrespondence(board._1)) then
+        "correspondence"
+      else ""
     Page(trans.site.leaderboard.txt())
       .css("user.list")
       .css("bits.slist")
@@ -47,39 +52,60 @@ final class UserList(helpers: Helpers, bits: UserBits):
             div(cls := "community__leaders")(
               h2(trans.site.leaderboard()),
               st.nav(cls := "leaderboard-modes", aria.label := trans.site.gameMode.txt())(
-                List(false -> trans.site.livePlay, true -> trans.site.correspondence).map: (mode, label) =>
+                List(
+                  "" -> trans.site.livePlay,
+                  "correspondence" -> trans.site.correspondence,
+                  "puzzle" -> trans.site.puzzles
+                ).map: (mode, label) =>
                   a(
-                    href := (routes.User.list.url + (if mode then "?mode=correspondence" else "")),
-                    attr("aria-current") := (if mode == correspondence then "page" else "false")
+                    href := (routes.User.list.url + (if mode.isEmpty then "" else s"?mode=$mode")),
+                    attr("aria-current") := (if mode == currentMode then "page" else "false")
                   )(label())
               ),
               div(cls := "leaderboards")(
+                puzzles.map: entries =>
+                  st.section(cls := "leaderboard", id := "puzzle")(
+                    h3(iconTag(Icon.Target), " ", trans.site.puzzles()),
+                    ol(cls := "user-top")(
+                      entries.zipWithIndex.map: (entry, index) =>
+                        li(
+                          st.value := (index + 1),
+                          cls := ctx.user.exists(_.id == entry.user.id).option("is-me")
+                        )(
+                          span(cls := "place")(index + 1),
+                          playerLink(entry.user, flags.get(entry.user.id)),
+                          ctx.pref.showRatings.option(span(cls := "rating")(entry.rating))
+                        )
+                    )
+                  ),
                 leaderboards.map((track, entries, personal) => leaderboard(track, entries, personal, flags))
               ),
-              st.section(cls := "other-variant-leaders")(
-                div(cls := "other-variant-leaders__box")(
-                  h2(
-                    iconTag(Icon.List)(aria.hidden := true),
-                    trans.site.otherVariants(),
-                    VariantStatsUi(helpers).leaderboardHelp
-                  ),
-                  st.table(cls := "slist")(
-                    tbody(other.map: (variant, entries) =>
-                      tr(attr("data-variant-leaders") := variant.key)(
-                        th(VariantStatsUi(helpers).variantLink(variant)),
-                        td(entries.zipWithIndex.map: (entry, index) =>
-                          span(
-                            cls := "other-variant-leaders__entry",
-                            attr("data-estimate") := ctx.pref.showRatings
-                              .option(entry._2.estimate.displayed.get.toString)
-                          )(
-                            span(cls := "rank")(index + 1),
-                            " ",
-                            lightUserLink(entry._1)(),
-                            " ",
-                            ctx.pref.showRatings.option(strong(entry._2.estimate.displayed.get))
-                          ))
-                      ))
+              puzzles.isEmpty.option(
+                st.section(cls := "other-variant-leaders")(
+                  div(cls := "other-variant-leaders__box")(
+                    h2(
+                      iconTag(Icon.List)(aria.hidden := true),
+                      trans.site.otherVariants(),
+                      VariantStatsUi(helpers).leaderboardHelp
+                    ),
+                    st.table(cls := "slist")(
+                      tbody(other.map: (variant, entries) =>
+                        tr(attr("data-variant-leaders") := variant.key)(
+                          th(VariantStatsUi(helpers).variantLink(variant)),
+                          td(entries.zipWithIndex.map: (entry, index) =>
+                            span(
+                              cls := "other-variant-leaders__entry",
+                              attr("data-estimate") := ctx.pref.showRatings
+                                .option(entry._2.estimate.displayed.get.toString)
+                            )(
+                              span(cls := "rank")(index + 1),
+                              " ",
+                              lightUserLink(entry._1)(),
+                              " ",
+                              ctx.pref.showRatings.option(strong(entry._2.estimate.displayed.get))
+                            ))
+                        ))
+                    )
                   )
                 )
               )

@@ -46,7 +46,9 @@ final private[puzzle] class PuzzleFinisher(
             sol.rated,
             None,
             sol.attempt,
-            Option.when(kids)(sol.solved.getOrElse(sol.win.yes))
+            Option.when(kids)(sol.solved.getOrElse(sol.win.yes)),
+            sol.moves,
+            sol.elapsedMillis
           )(using me, perf).map:
             case Some(completed) => (completed.perf, completed :: rounds)
             case None => (perf, rounds)
@@ -58,9 +60,13 @@ final private[puzzle] class PuzzleFinisher(
       angle: PuzzleAngle,
       win: PuzzleWin,
       rated: Rated,
-      traffic: Option[lila.core.traffic.TrafficEvent] = None
+      traffic: Option[lila.core.traffic.TrafficEvent] = None,
+      moves: Option[Int] = None,
+      elapsedMillis: Option[Int] = None
   )(using me: Me, perf: Perf): Fu[Option[(PuzzleRound, Perf)]] =
-    finish(id, angle, win, rated, traffic, None).map(_.map(r => (r.round, r.perf)))
+    finish(id, angle, win, rated, traffic, None, None, moves, elapsedMillis).map(
+      _.map(r => (r.round, r.perf))
+    )
 
   private def finish(
       id: PuzzleId,
@@ -69,7 +75,9 @@ final private[puzzle] class PuzzleFinisher(
       rated: Rated,
       traffic: Option[lila.core.traffic.TrafficEvent],
       attempt: Option[String],
-      kidsSolved: Option[Boolean] = None
+      kidsSolved: Option[Boolean],
+      moves: Option[Int],
+      elapsedMillis: Option[Int]
   )(using me: Me, perf: Perf): Fu[Option[PuzzleFinisher.Completed]] =
     import PuzzleFinisher.Completed
     lazy val ratingUpdateAllowed = canUpdatePuzzleRating(me.userId, false)(true)
@@ -169,8 +177,22 @@ final private[puzzle] class PuzzleFinisher(
                   case (round, newPuzzleGlicko, userPerf, updatedObj) =>
                     import lila.rating.Glicko.glickoHandler
                     val diff = userPerf.intRating.value - perf.intRating.value
+                    val recorded = if prevRound.isDefined then round
+                    else
+                      round.copy(
+                        first = Some(
+                          PuzzleRound.FirstAttempt(
+                            win.yes,
+                            puzzle.glicko.intRating.value,
+                            diff,
+                            puzzle.playback.shortestMoves,
+                            moves,
+                            elapsedMillis
+                          )
+                        )
+                      )
                     for
-                      _ <- api.round.upsert(round, angle, db)
+                      _ <- api.round.upsert(recorded, angle, db)
                       _ <- prevRound.isEmpty.so(
                         statsApi.recordSolve(me.userId, puzzle.themes, win, updatedObj, db)
                       )
@@ -188,7 +210,7 @@ final private[puzzle] class PuzzleFinisher(
                         )
                       )
                     yield Some(
-                      Completed(round, userPerf, IntRatingDiff(diff), true, prevRound.isEmpty.option(perf))
+                      Completed(recorded, userPerf, IntRatingDiff(diff), true, prevRound.isEmpty.option(perf))
                     )
 
     def signedScore(db: reactivemongo.api.DB): Fu[Option[Completed]] =

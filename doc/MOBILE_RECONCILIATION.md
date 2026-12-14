@@ -1,5 +1,69 @@
 # Website and mobile reconciliation
 
+## December 13, 2026 — puzzle performance and retry sessions
+
+The adult app now shows first-try accuracy, replay outcomes, a playable
+recommendation and two strengths. Compare themes ranks all represented
+themes by first-try accuracy or initial misses in the same 7, 30 or 90 day
+period. The website retains its own dashboard, practice and replay links.
+Both use the same eligibility thresholds and difficulty-adjusted results.
+Kids uses its own garden progression and has no performance dashboard or
+account replay queue. Its reward contract is unchanged.
+
+Deploy the Play server before the adult app. An authenticated
+`GET /api/puzzle/replay/:days/mix?fresh=1` reads eligible positions without
+resuming or replacing the browser queue. The existing single-puzzle read
+and unrated batch submission deliver corrections. Fresh signed-in batch
+results invalidate the account’s cached dashboard periods. No new grant,
+migration, web UI deployment or Kids release is needed for this change.
+
+Verified the 25/68 example, five theme counts, range selection, history,
+finite replay, network recovery and the original result after correction.
+Flutter widget captures cover light and dark screens, enlarged text and
+landscape. The website puzzle suite passed with one skipped Lotus test.
+The adult receipt `puzzlePerformance` records reviewed sources. Verify a
+signed-in replay on the deployed service and iOS on macOS before release.
+Broad checkpoints and unrelated review items remain unchanged.
+
+## December 13, 2026 — puzzle progress, dashboard and rankings
+
+The adult app and website record solver moves and elapsed foreground time
+with the first attempt. The server snapshots the puzzle rating, shortest
+published line in solver moves, result and rating change. Replaying a puzzle
+preserves that record. Earlier rounds can use the current published rating
+and solution length, with unknown times, move counts and rating changes left
+empty. Scoring and engine settings are unchanged.
+
+The app's Performance tab and the site's dashboard, improvement and strengths
+views use first-try accuracy and the same difficulty-adjusted comparisons.
+The website keeps replay links. The app offers direct practice from a theme.
+The adult profile and Rated tab share the same chart. Kids retains its
+garden, map and reward flow. Its existing batch requests accept the server
+update without sending optional timing fields. It has no adult profile chart,
+dashboard or Community leaderboard.
+
+Deploy the server, web assets and the `puzzle_leaderboard` index in
+`bin/mongodb/indexes.js` before releasing mobile. No historical backfill is
+required. The new scoped progress endpoints are `/api/puzzle/stats/me` and
+`/api/puzzle/history`. Previous builds can still use activity and dashboard
+at their existing paths. Before deployment the app reads profile history,
+dashboard and activity, leaves highest solved blank and rejects a live board
+returned for puzzle rankings. See the adult app's `puzzleProgress` receipt.
+
+## December 13, 2026 — Jungle Chess last-move squares from mobile
+
+Traditional and Hong Kong now match the adult app in live play, replay,
+previews and exported images. The landing cell stays turquoise while the
+origin shows a light tint and outlined dashes. Bamboo Creek is unchanged.
+Xiangqi Kids has no Jungle board and filters this variant from mixed feeds.
+
+The production build, 923 UI tests and nine image export tests passed.
+Chrome checks covered all nine appearance combinations with normal and
+reduced motion. Ship the website assets and image export bundle together.
+The adult app's `jungleMoveSquares` receipt records both source trees against
+website base `32587ff024b2` and mobile base `58ebaa2ba201`. No checkpoint
+advance or Kids release is needed.
+
 ## December 12, 2026 — mobile game chat
 
 The adult gameplay footer opens the signed-in player's game room. Tournament
@@ -1520,6 +1584,16 @@ temporarily with the product, source changes, behavior and completion criteria, 
 them into that app's queue when accessible.
 
 ## Routine workflow
+
+Apply this process in both directions. A change reported on mobile may require
+a website implementation even when the website scanner reports no new commits.
+Trace the behavior from the originating product to each supported consumer.
+Shared board markers, playback, movement, puzzle engine budgets and icons for
+the same function should agree across products that implement them. Check
+effective behavior with the same scenario. Keep navigation, layout, gestures
+and device-specific interactions local unless the change concerns a shared
+feature. A mobile footer can stay unique while its playback actions match the
+website. Check Kids separately against its supported games and modes.
 
 1. Read the changed owning modules, callers and each app's actual feature coverage. Run
    `node scripts/mobile-reconciliation.mjs` before work and again before handoff. Include

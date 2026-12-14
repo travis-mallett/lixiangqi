@@ -63,16 +63,22 @@ final class PuzzleReplayApi(
             if replay.days == days && replay.theme == theme then
               replays.put(round.userId, fuccess(replay.step))
 
+  // Batch clients advance their own queue. Never resume or replace a browser's
+  // hour-long replay when starting a new mobile session.
+  def snapshot(days: Days, theme: PuzzleTheme.Key)(using me: Me): Fu[Option[PuzzleReplay]] =
+    createReplayFor(me, days, theme).map(r => Option.when(r.remaining.nonEmpty)(r))
+
   private def createReplayFor(user: User, days: Days, theme: PuzzleTheme.Key): Fu[PuzzleReplay] =
     colls
       .round:
-        _.aggregateOne(_.sec): framework =>
+        _.aggregateOne(_.pri): framework =>
           import framework.*
           Match(
             $doc(
               "u" -> user.id,
               "d".$gt(nowInstant.minusDays(days.value)),
-              "w".$ne(true)
+              "w".$ne(true),
+              "first.win".$ne(true)
             )
           ) -> List(
             Sort(Ascending("d")),
