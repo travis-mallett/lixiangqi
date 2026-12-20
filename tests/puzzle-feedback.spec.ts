@@ -1,6 +1,29 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
+test('pending feedback is readable immediately while the orbit and verdict keep their timing', async ({
+  page,
+}) => {
+  const { css } = JSON.parse(readFileSync('public/compiled/manifest.json', 'utf8'));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setContent(`<div class="puzzle__board"><svg>
+    <g class="puzzle-glyph evaluating"><g class="puzzle-glyph__orbit"></g></g>
+    <g class="puzzle-glyph published"></g>
+  </svg></div>`);
+  await page.addStyleTag({ path: `public/css/puzzle.${css.puzzle}.css` });
+  const pending = page.locator('.evaluating');
+  const orbit = page.locator('.puzzle-glyph__orbit');
+  const verdict = page.locator('.published');
+  await expect(pending).toHaveCSS('animation-name', 'none');
+  await expect(pending).toHaveCSS('opacity', '1');
+  await expect(orbit).toHaveCSS('animation-duration', '0.8s');
+  await expect(orbit).toHaveCSS('animation-iteration-count', 'infinite');
+  await expect(verdict).toHaveCSS('animation-duration', '0.28s');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(orbit).toHaveCSS('animation-name', 'none');
+  await expect(verdict).toHaveCSS('animation-name', 'none');
+});
+
 test('puzzle feedback stays readable without a scrollbar beside the move meter', async ({ page }) => {
   const { css } = JSON.parse(readFileSync('public/compiled/manifest.json', 'utf8'));
   await page.setContent(`<div class="puzzle__feedback fail">

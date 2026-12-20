@@ -13,6 +13,7 @@ export interface TreeWrapper {
   root: TreeNode;
   positionAt(path: TreePath): RulesPosition;
   lastPly(): number;
+  findNode(path: TreePath): MaybeNode;
   nodeAtPath(path: TreePath): TreeNode;
   getNodeList(path: TreePath): TreeNode[];
   longestValidPath(path: string): TreePath;
@@ -48,27 +49,28 @@ export interface TreeWrapper {
 export function makeTree(root: TreeNode): TreeWrapper {
   const lastNode = (): MaybeNode => ops.findInMainline(root, (node: TreeNode) => !ops.mainlineChild(node));
 
-  const nodeAtPath = (path: TreePath): TreeNode => nodeAtPathFrom(root, path);
-
-  function nodeAtPathFrom(node: TreeNode, path: TreePath): TreeNode {
-    if (path === '') return node;
-    const child = ops.childById(node, treePath.head(path));
-    if (!child) throw new Error(`Unknown Xiangqi tree path: ${path}`);
-    return nodeAtPathFrom(child, treePath.tail(path));
+  // Decode the variable-length IDs once. Splitting and revalidating each
+  // remaining suffix makes a single lookup quadratic in the game length.
+  function findNode(path: TreePath, nodes?: TreeNode[]): MaybeNode {
+    let current = root;
+    for (const id of treePath.ids(path)) {
+      const child = ops.childById(current, id);
+      if (!child) return;
+      current = child;
+      nodes?.push(child);
+    }
+    return current;
   }
 
-  const nodeAtPathOrNull = (path: TreePath): MaybeNode => nodeAtPathOrNullFrom(root, path);
-
-  function nodeAtPathOrNullFrom(node: TreeNode, path: TreePath): MaybeNode {
-    if (path === '') return node;
-    const child = ops.childById(node, treePath.head(path));
-    return child ? nodeAtPathOrNullFrom(child, treePath.tail(path)) : undefined;
+  function nodeAtPath(path: TreePath): TreeNode {
+    const node = findNode(path);
+    if (!node) throw new Error(`Unknown Xiangqi tree path: ${path}`);
+    return node;
   }
 
-  function longestValidPathFrom(node: TreeNode, path: TreePath): TreePath {
-    const id = treePath.head(path);
-    const child = ops.childById(node, id);
-    return child ? treePath.concat(id, longestValidPathFrom(child, treePath.tail(path))) : '';
+  function longestValidPath(path: TreePath): TreePath {
+    const nodes: TreeNode[] = [];
+    return findNode(path, nodes) ? path : treePath.fromNodeList(nodes);
   }
 
   function getCurrentNodesAfterPly(nodeList: TreeNode[], mainline: TreeNode[], ply: number): TreeNode[] {
@@ -81,76 +83,66 @@ export function makeTree(root: TreeNode): TreeWrapper {
     return nodes;
   }
 
-  const pathIsMainline = (path: TreePath): boolean => pathIsMainlineFrom(root, path);
-
-  function pathIsMainlineFrom(node: TreeNode, path: TreePath): boolean {
-    if (path === '') return true;
-    const child = ops.mainlineChild(node);
-    return child?.id === treePath.head(path) && pathIsMainlineFrom(child, treePath.tail(path));
+  function lastMainlineNode(path: TreePath): TreeNode {
+    let current = root;
+    for (const id of treePath.ids(path)) {
+      const child = ops.mainlineChild(current);
+      if (!child || child.id !== id) break;
+      current = child;
+    }
+    return current;
   }
 
-  const pathExists = (path: TreePath): boolean => !!nodeAtPathOrNull(path);
+  const pathIsMainline = (path: TreePath): boolean => lastMainlineNode(path).path === path;
+
+  const pathExists = (path: TreePath): boolean => !!findNode(path);
 
   const pathIsForcedVariation = (path: TreePath): boolean => getNodeList(path).some(n => n.forceVariation);
 
-  function lastMainlineNodeFrom(node: TreeNode, path: TreePath): TreeNode {
-    if (path === '') return node;
-    const pathId = treePath.head(path);
-    const child = ops.mainlineChild(node);
-    if (!child || child.id !== pathId) return node;
-    return lastMainlineNodeFrom(child, treePath.tail(path));
-  }
-
   const getNodeList = (path: TreePath): TreeNode[] => {
     const nodes = [root];
-    let current = root;
-    for (const id of treePath.ids(path)) {
-      const child = ops.childById(current, id);
-      if (!child) throw new Error(`Unknown Xiangqi tree path: ${path}`);
-      nodes.push(child);
-      current = child;
-    }
+    if (!findNode(path, nodes)) throw new Error(`Unknown Xiangqi tree path: ${path}`);
     return nodes;
   };
 
   const extendPath = (path: TreePath, isMainline: boolean): TreePath => {
-    let currNode = nodeAtPath(path);
+    let current = nodeAtPath(path);
     let child: TreeNode | undefined;
-    while ((child = isMainline ? ops.mainlineChild(currNode) : currNode.children[0])) {
-      currNode = child;
-      path = treePath.append(path, child.id);
-    }
-    return path;
+    while ((child = isMainline ? ops.mainlineChild(current) : current.children[0])) current = child;
+    return current.path;
   };
 
   function updateAt(path: TreePath, update: (node: TreeNode) => void): MaybeNode {
-    const node = nodeAtPathOrNull(path);
+    const node = findNode(path);
     if (node) update(node);
     return node;
   }
 
-  // returns new path
-  function addNode(node: TreeNode, path: TreePath): TreePath | undefined {
-    const newPath = treePath.append(path, node.id),
-      existing = nodeAtPathOrNull(newPath);
+  function addChild(parent: TreeNode, node: TreeNode): TreeNode {
+    if (!node.uci || !node.id) throw new Error('Invalid Xiangqi move identity');
+    const existing = ops.childById(parent, node.id);
     if (existing) {
       (['dests', 'clock'] as Array<keyof TreeNode>).forEach(key => {
         if (defined(node[key]) && !defined(existing[key])) existing[key] = node[key] as never;
       });
-      return newPath;
+      return existing;
     }
-    return updateAt(path, n => {
-      n.children.push(completeNode(node, path));
-    })
-      ? newPath
-      : undefined;
+    const child = completeNode(node, parent.path);
+    parent.children.push(child);
+    return child;
+  }
+
+  function addNode(node: TreeNode, path: TreePath): TreePath | undefined {
+    const parent = findNode(path);
+    return parent && addChild(parent, node).path;
   }
 
   function addNodes(nodes: TreeNode[], path: TreePath): TreePath | undefined {
-    const node = nodes[0];
-    if (!node) return path;
-    const newPath = addNode(node, path);
-    return newPath ? addNodes(nodes.slice(1), newPath) : undefined;
+    if (!nodes.length) return path;
+    let current = findNode(path);
+    if (!current) return;
+    for (const node of nodes) current = addChild(current, node);
+    return current.path;
   }
 
   const deleteNodeAt = (path: TreePath): void => ops.removeChild(parentNode(path), treePath.last(path));
@@ -233,7 +225,7 @@ export function makeTree(root: TreeNode): TreeWrapper {
       }
       return false;
     }
-    const n = nodeAtPathOrNull(from);
+    const n = findNode(from);
     return n ? traverse(n, pathIsMainline(from)) : false;
   }
 
@@ -241,8 +233,8 @@ export function makeTree(root: TreeNode): TreeWrapper {
     root,
     positionAt: (path: TreePath): RulesPosition => {
       if (!root.ruleset) throw new Error('Tree is missing its native ruleset');
-      if (!pathExists(path)) throw new Error(`Unknown tree position: ${path}`);
-      const nodes = getNodeList(path).slice(1);
+      const nodes: TreeNode[] = [];
+      if (!findNode(path, nodes)) throw new Error(`Unknown tree position: ${path}`);
       return {
         initialFen: root.fen,
         moves: nodes.map(n => n.uci!),
@@ -262,9 +254,10 @@ export function makeTree(root: TreeNode): TreeWrapper {
       };
     },
     lastPly: (): number => lastNode()?.ply || root.ply,
+    findNode: path => findNode(path),
     nodeAtPath,
     getNodeList,
-    longestValidPath: (path: string) => longestValidPathFrom(root, path),
+    longestValidPath,
     updateAt,
     addNode,
     addNodes,
@@ -281,7 +274,7 @@ export function makeTree(root: TreeNode): TreeWrapper {
       }),
     pathIsMainline,
     pathIsForcedVariation,
-    lastMainlineNode: (path: TreePath): TreeNode => lastMainlineNodeFrom(root, path),
+    lastMainlineNode,
     extendPath,
     pathExists,
     deleteNodeAt,

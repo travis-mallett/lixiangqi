@@ -110,16 +110,26 @@ export function createMoveTreeFromStates(
   if (states.length !== moves.length + 1 || moves.length !== notations.length)
     throw new Error('Native Xiangqi game data has inconsistent moves, notation, and positions');
   const tree = createMoveTree(states[0], ruleset);
-  let path = '';
+  let parent = tree.root;
   moves.forEach((uci, index) => {
-    path = addOrSelectChild(tree, path, {
-      uci,
-      notation: notations[index],
-      chineseNotation: chineseNotations[index],
-      state: states[index + 1],
-    }).path;
+    if (!uci) throw new Error('Invalid Xiangqi move identity');
+    const state = states[index + 1];
+    const child = completeNode(
+      {
+        uci,
+        notation: notations[index],
+        chineseNotation: chineseNotations[index],
+        state,
+        fen: state.fen,
+        ply: state.ply,
+        children: [],
+      },
+      parent.path,
+    );
+    parent.children.push(child);
+    parent = child;
   });
-  applyServerAnalysis(tree, analysis, analysisDepth);
+  if (analysis.length) applyServerAnalysis(tree, analysis, analysisDepth);
   return tree;
 }
 
@@ -131,9 +141,9 @@ export function applyServerAnalysis(
 ): void {
   const byPly = new Map(infos.map(info => [info.ply, info]));
   for (const node of positions) {
-    if (!tree.pathExists(node.path) || tree.nodeAtPath(node.path) !== node) continue;
     const info = byPly.get(node.ply);
     if (!info || (info.cp === undefined && info.mate === undefined)) continue;
+    if (tree.findNode(node.path) !== node) continue;
     node.eval = {
       cp: info.cp,
       mate: info.mate,
@@ -152,8 +162,7 @@ export function recordedPositions(tree: TreeWrapper, initialFen: string, moves: 
   return tree.getNodeList(tree.longestValidPath(path));
 }
 
-export const nodeAtPath = (tree: TreeWrapper, path: string): TreeNode | undefined =>
-  tree.pathExists(path) ? tree.nodeAtPath(path) : undefined;
+export const nodeAtPath = (tree: TreeWrapper, path: string): TreeNode | undefined => tree.findNode(path);
 export const parentPath: typeof pathOps.init = pathOps.init;
 export const getNodeList = (tree: TreeWrapper, path: string): TreeNode[] => tree.getNodeList(path);
 export const movesToPath = (tree: TreeWrapper, path: string): string[] => tree.positionAt(path).moves;

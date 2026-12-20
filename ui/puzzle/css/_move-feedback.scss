@@ -62,8 +62,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .puzzle__board .puzzle-glyph {
-    transform-origin: 91px 8px;
-    animation: puzzle-verdict 280ms ease-out;
+    // Show pending verification on its first frame. Its orbit continues while
+    // the rules and engine work, and the verdict keeps its usual entrance.
+    &:not(.evaluating) {
+      transform-origin: 91px 8px;
+      animation: puzzle-verdict 280ms ease-out;
+    }
 
     &__orbit {
       transform-origin: 50px 50px;

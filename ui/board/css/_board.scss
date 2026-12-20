@@ -1,5 +1,6 @@
-// Filter artwork consistently across rectangular and graph renderers.
-body:not(.simple-board) cg-board::before,
+// Keep this default below the private board's static filter. Under reduced
+// motion there are no glow keyframes to override it.
+:where(body:not(.simple-board)) cg-board::before,
 body:not(.simple-board) .graph-board__artwork {
   --board-adjustments: brightness(calc(var(---board-brightness, 100) / 100))
     contrast(calc(var(---board-contrast, 100) / 100)) saturate(calc(var(---board-saturation, 100) / 100))
@@ -80,6 +81,15 @@ $xiangqi-last-move-cycle: 3.3s;
   cg-container,
   .board-surface {
     will-change: transform;
+  }
+
+  // Lifting and landing change the stacking order of the pieces. Keep the
+  // filtered SVG and texture on a stable layer across those changes. Full
+  // play and replay boards retain their input bindings between turns.
+  @media (prefers-reduced-motion: no-preference) {
+    &.manipulable:not(.mini-board, .cg-static-preview) cg-board::before {
+      will-change: transform;
+    }
   }
 
   // One stacking context for all resting faces, with the rotating destination

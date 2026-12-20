@@ -1,6 +1,6 @@
 import { engineDownloadText, enginePreparing, engineProgress } from 'lib/ceval/engineProgress';
 import { hl, type VNode } from 'lib/view';
-import { progressBar, type ProgressBar } from 'lib/view/progressBar';
+import { progressBar, updateProgressBar, type ProgressBar } from 'lib/view/progressBar';
 
 import type PuzzleCtrl from '../ctrl';
 import { renderStreak, renderVote } from './after';
@@ -82,6 +82,19 @@ export default function feedback(ctrl: PuzzleCtrl): VNode {
   const general =
     kind === 'play' && hl('div.no-square', hl('piece.general.' + (ctrl.pov === 'white' ? 'red' : 'black')));
   const vote = (kind === 'win' || kind === 'review') && ctrl.data.user && !ctrl.autoNexting();
+  const bar = progress && progressBar(progress);
+  const description = detail && hl('em', { key: progress ? 'progress' : 'detail' }, detail);
+  if (bar && description) {
+    // The first visible reading mounts these nodes through the normal render.
+    // Subsequent readings leave the board, move list and controls alone.
+    ctrl.feedbackProgress.refresh = () => {
+      if (!bar.elm || !description.elm) return;
+      const next = message(ctrl);
+      if (!next.progress) return;
+      description.elm.textContent = next.text[1] ?? '';
+      updateProgressBar(bar.elm as HTMLElement, next.progress);
+    };
+  }
   return hl(
     'div.puzzle__feedback',
     {
@@ -96,12 +109,12 @@ export default function feedback(ctrl: PuzzleCtrl): VNode {
             class: { compact: title.length > 24 || (!!meter && title.length > 16) },
             attrs: { role: 'status' },
           },
-          [hl('strong', title), detail && hl('em', detail)],
+          [hl('strong', title), description],
         ),
         meter && general,
         hl('div.puzzle__indicators', [!meter && general, meter, vote && renderVote(ctrl)]),
       ]),
-      progress && progressBar(progress),
+      bar,
     ],
   );
 }

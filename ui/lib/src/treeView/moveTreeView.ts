@@ -107,6 +107,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     }
   };
   private dragging?: N;
+  private readonly horizontalButtons = new WeakMap<Element, { node: N; content: string }>();
   private closeListener?: (event: PointerEvent) => void;
 
   constructor(private readonly opts: MoveTreeViewOptions<N>) {}
@@ -192,7 +193,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
 
     const fragment = document.createDocumentFragment();
     fragment.append(this.inlineTitleBlock(this.opts.tree().root), this.commentBlock(this.opts.tree().root));
-    this.renderBranches(children, fragment, 0, true);
+    this.renderBranches(this.opts.tree().root, children, fragment, 0, true);
     this.opts.element.replaceChildren(fragment);
     if (scrollToActive) this.scrollToActive();
   }
@@ -224,23 +225,34 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
    * a variation never silently jumps back to the main line.
    */
   private renderHorizontalMoves(scrollToActive: boolean): void {
-    const list = document.createElement('div');
-    list.className = 'xiangqi-analysis__horizontal-moves';
+    const container = this.opts.element;
+    const list =
+      container.querySelector<HTMLElement>(':scope > .xiangqi-analysis__horizontal-moves') ??
+      document.createElement('div');
     const activePathParts = this.opts.activePath().split('/').filter(Boolean);
-    let children = this.children(this.opts.tree().root);
+    let parent = this.opts.tree().root;
+    let children = this.children(parent);
+    let mainline = true;
     let depth = 0;
-    let firstInLine = true;
 
     while (children.length) {
       const node = children.find(candidate => candidate.id === activePathParts[depth]) ?? children[0];
-      if (this.opts.conceal?.(node, this.opts.tree().pathIsMainline(node.path)) === 'hide') break;
-      list.append(this.moveElement(node, firstInLine));
+      mainline &&= parent.children.find(child => !child.forceVariation) === node;
+      const conceal = this.opts.conceal?.(node, mainline);
+      if (conceal === 'hide') break;
+      const previous = list.children.item(depth);
+      const cell = this.moveElement(node, depth === 0, parent, conceal === 'conceal', previous);
+      if (!previous) list.append(cell);
+      else if (previous !== cell) previous.replaceWith(cell);
+      parent = node;
       children = this.children(node);
       depth += 1;
-      firstInLine = false;
     }
-
-    this.opts.element.replaceChildren(list);
+    while (list.childElementCount > depth) list.lastElementChild!.remove();
+    if (!list.parentElement) {
+      list.className = 'xiangqi-analysis__horizontal-moves';
+      container.replaceChildren(list);
+    }
     if (scrollToActive) this.scrollToActive();
   }
 
@@ -257,6 +269,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
   }
 
   private renderBranches(
+    parent: N,
     children: N[],
     container: DocumentFragment | HTMLElement,
     depth: number,
@@ -265,13 +278,19 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     const [main, ...variations] = isMainline ? mainlineFirst(children) : children;
     if (!main) return;
     if (main.forceVariation && isMainline) {
-      children.forEach(child => container.append(this.renderBranch(child, depth + 1, false)));
+      children.forEach(child => container.append(this.renderBranch(child, depth + 1, false, parent)));
       return;
     }
-    container.append(this.renderBranch(main, depth, isMainline, variations));
+    container.append(this.renderBranch(main, depth, isMainline, parent, variations));
   }
 
-  private renderBranch(first: N, depth: number, isMainline: boolean, firstSiblings: N[] = []): HTMLElement {
+  private renderBranch(
+    first: N,
+    depth: number,
+    isMainline: boolean,
+    parent: N,
+    firstSiblings: N[] = [],
+  ): HTMLElement {
     const branch = document.createElement('div');
     branch.className = 'xiangqi-analysis__branch';
     branch.dataset.branchPath = first.path;
@@ -279,7 +298,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     branch.style.setProperty('--variation-depth', String(depth));
 
     if (isMainline && this.layout() === 'two-column') {
-      this.renderTwoColumnMainline(branch, first, depth, firstSiblings);
+      this.renderTwoColumnMainline(branch, first, depth, parent, firstSiblings);
       return branch;
     }
 
@@ -287,19 +306,23 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     let siblings = firstSiblings;
     let firstInLine = true;
     while (node) {
-      if (this.opts.conceal?.(node, isMainline) === 'hide') break;
+      const conceal = this.opts.conceal?.(node, isMainline);
+      if (conceal === 'hide') break;
       branch.append(this.inlineTitleBlock(node));
       const marker = this.positionMarker(node);
       if (marker) branch.append(marker);
-      branch.append(this.moveElement(node, firstInLine));
+      branch.append(this.moveElement(node, firstInLine, parent, conceal === 'conceal'));
       const comment = this.commentBlock(node);
       const hasComment = comment.childNodes.length > 0;
       branch.append(comment);
-      const expanded = siblings.length > 0 && !this.opts.tree().parentNode(node.path).collapsed;
-      if (expanded) siblings.forEach(sibling => branch.append(this.renderBranch(sibling, depth + 1, false)));
+      const expanded = siblings.length > 0 && !parent.collapsed;
+      if (expanded)
+        siblings.forEach(sibling => branch.append(this.renderBranch(sibling, depth + 1, false, parent)));
       const next: N[] = mainlineFirst(this.children(node));
+      parent = node;
       if (next[0]?.forceVariation) {
-        if (!node.collapsed) next.forEach(child => branch.append(this.renderBranch(child, depth + 1, false)));
+        if (!node.collapsed)
+          next.forEach(child => branch.append(this.renderBranch(child, depth + 1, false, parent)));
         break;
       }
       siblings = next.slice(1);
@@ -327,18 +350,25 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     return mark;
   }
 
-  private renderTwoColumnMainline(branch: HTMLElement, first: N, depth: number, firstSiblings: N[]): void {
+  private renderTwoColumnMainline(
+    branch: HTMLElement,
+    first: N,
+    depth: number,
+    parent: N,
+    firstSiblings: N[],
+  ): void {
     let node: N | undefined = first;
     let siblings = firstSiblings;
     let row: HTMLElement | undefined;
     let rowNumber: number | undefined;
 
     while (node) {
-      if (this.opts.conceal?.(node, true) === 'hide') break;
+      const conceal = this.opts.conceal?.(node, true);
+      if (conceal === 'hide') break;
       const move = this.moveMeta(node);
       const parityClass = move.number % 2 === 0 ? 'move-parity-even' : 'move-parity-odd';
       const titleBlock = this.inlineTitleBlock(node);
-      const expanded = siblings.length > 0 && !this.opts.tree().parentNode(node.path).collapsed;
+      const expanded = siblings.length > 0 && !parent.collapsed;
       const marker = this.positionMarker(node);
       if (titleBlock.childNodes.length || marker) {
         if (row && rowNumber === move.number && move.mover === 'black')
@@ -353,7 +383,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
         branch.append(row);
         rowNumber = move.number;
       }
-      row.append(this.moveElement(node, false));
+      row.append(this.moveElement(node, false, parent, conceal === 'conceal'));
       const comment = this.commentBlock(node);
       const hasComment = comment.childNodes.length > 0;
       if (move.mover === 'red' && (expanded || hasComment)) {
@@ -363,14 +393,16 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       branch.append(comment);
       if (expanded) {
         for (const sibling of siblings) {
-          const variation = this.renderBranch(sibling, depth + 1, false);
+          const variation = this.renderBranch(sibling, depth + 1, false, parent);
           variation.classList.add(parityClass);
           branch.append(variation);
         }
       }
       const next: N[] = mainlineFirst(this.children(node));
+      parent = node;
       if (next[0]?.forceVariation) {
-        if (!node.collapsed) next.forEach(child => branch.append(this.renderBranch(child, depth + 1, false)));
+        if (!node.collapsed)
+          next.forEach(child => branch.append(this.renderBranch(child, depth + 1, false, parent)));
         break;
       }
       siblings = next.slice(1);
@@ -378,32 +410,31 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     }
   }
 
-  private moveElement(node: N, firstInLine: boolean): HTMLElement {
+  private moveElement(
+    node: N,
+    firstInLine: boolean,
+    parent = this.opts.tree().parentNode(node.path),
+    concealed = this.opts.conceal?.(node, this.opts.tree().pathIsMainline(node.path)) === 'conceal',
+    previous?: Element | null,
+  ): HTMLElement {
     const indicators = this.opts.moveIndicators?.(node) ?? [];
-    const children = this.children(node);
-    const parent = this.opts.tree().parentNode(node.path);
-    const siblings = this.children(parent);
-    const hasSiblingVariations = siblings[0]?.id === node.id && siblings.length > 1;
-    const hasForcedChildren = Boolean(children[0]?.forceVariation);
-    const disclosureTarget = !this.hideDisclosure
-      ? hasForcedChildren
-        ? node
-        : hasSiblingVariations
-          ? parent
-          : undefined
-      : undefined;
+    let disclosureTarget: N | undefined;
+    if (!this.hideDisclosure) {
+      if (this.children(node)[0]?.forceVariation) disclosureTarget = node;
+      else if (parent.children.length > 1) {
+        const siblings = this.children(parent);
+        if (siblings.length > 1 && siblings[0]?.id === node.id) disclosureTarget = parent;
+      }
+    }
     const grouped = indicators.length > 0 || Boolean(disclosureTarget);
-    const move = this.moveButton(node, firstInLine, !grouped);
+    const move = this.moveButton(node, parent, firstInLine, !grouped, concealed, previous);
     move.classList.toggle('latest-move-cell', !grouped && move.classList.contains('latest-move'));
     if (!grouped) return move;
     const group = document.createElement('span');
     group.className = `xiangqi-analysis__move-group ${this.moveMeta(node).mover}-move`;
     group.classList.toggle('latest-move-cell', move.classList.contains('latest-move'));
     group.classList.toggle('active', this.opts.activePath() === node.path);
-    group.classList.toggle(
-      'conceal',
-      this.opts.conceal?.(node, this.opts.tree().pathIsMainline(node.path)) === 'conceal',
-    );
+    group.classList.toggle('conceal', concealed);
     for (const [name, enabled] of Object.entries(this.opts.moveClasses?.(node) ?? {}))
       group.classList.toggle(name, enabled);
     group.append(move);
@@ -440,7 +471,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
       });
       group.append(disclosure);
     }
-    const score = this.evalElement(node);
+    const score = this.evalElement(this.evaluationText(node));
     if (score) group.append(score);
     group.addEventListener('click', event => {
       if ((event.target as HTMLElement | null)?.closest('button')) return;
@@ -456,12 +487,17 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     return group;
   }
 
-  private evalElement(node: N): HTMLSpanElement | undefined {
+  private evaluationText(node: N): string | undefined {
     const evaluation = this.opts.evaluation ? this.opts.evaluation(node) : (node.ceval ?? node.eval);
-    if (!evaluation || (evaluation.cp === undefined && evaluation.mate === undefined)) return undefined;
+    if (!evaluation || (evaluation.cp === undefined && evaluation.mate === undefined)) return;
+    return formatEvaluation({ redCp: evaluation.cp, redMate: evaluation.mate });
+  }
+
+  private evalElement(text?: string): HTMLSpanElement | undefined {
+    if (!text) return;
     const score = document.createElement('span');
     score.className = 'move-eval';
-    score.textContent = formatEvaluation({ redCp: evaluation.cp, redMate: evaluation.mate });
+    score.textContent = text;
     return score;
   }
 
@@ -475,38 +511,85 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     );
   }
 
-  private moveButton(node: N, firstInLine: boolean, includeEval = true): HTMLButtonElement {
+  private moveButton(
+    node: N,
+    parent: N,
+    firstInLine: boolean,
+    includeEval: boolean,
+    concealed: boolean,
+    previous?: Element | null,
+  ): HTMLButtonElement {
+    const active = this.opts.activePath() === node.path;
+    const meta = this.moveMeta(node);
+    const number = formatMovePrefix(meta, firstInLine);
+    const label = this.moveNotation(node);
+    const latest = this.opts.latestMove?.(node) ?? false;
+    const title = latest
+      ? i18n.site.notebookLatestMove
+      : (this.opts.moveTitle?.(node) ?? `${label} (${node.uci})`);
+    const classes = this.opts.moveClasses?.(node);
+    const glyphs = this.opts.glyphs?.(node) ?? node.glyphs ?? [];
+    const evaluation = includeEval ? this.evaluationText(node) : undefined;
+    const branch = node.children.length > 1;
+    // Keep ordinary horizontal moves mounted as the cursor advances. Interactive
+    // groups, draggable variations and custom markup own their own listeners.
+    const reusable =
+      previous !== undefined &&
+      includeEval &&
+      !this.opts.notationElement &&
+      (this.isReadOnly || parent.children.length === 1);
+    const content = reusable
+      ? JSON.stringify([
+          meta.mover,
+          number,
+          label,
+          latest,
+          title,
+          classes,
+          glyphs,
+          evaluation,
+          branch,
+          concealed,
+        ])
+      : undefined;
+    const cached = previous && this.horizontalButtons.get(previous);
+    if (
+      content &&
+      cached?.node === node &&
+      cached.content === content &&
+      previous?.getAttribute('data-path') === node.path
+    ) {
+      const button = previous as HTMLButtonElement;
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+      return button;
+    }
     const button = document.createElement('button');
+    if (content) this.horizontalButtons.set(button, { node, content });
     button.type = 'button';
     button.className = 'xiangqi-analysis__move';
-    button.classList.toggle('active', this.opts.activePath() === node.path);
-    button.classList.toggle('branch-point', node.children.length > 1);
-    button.classList.add(`${this.moveMeta(node).mover}-move`);
-    button.classList.toggle(
-      'conceal',
-      this.opts.conceal?.(node, this.opts.tree().pathIsMainline(node.path)) === 'conceal',
-    );
-    for (const [name, enabled] of Object.entries(this.opts.moveClasses?.(node) ?? {}))
-      button.classList.toggle(name, enabled);
+    button.classList.toggle('active', active);
+    button.classList.toggle('branch-point', branch);
+    button.classList.add(`${meta.mover}-move`);
+    button.classList.toggle('conceal', concealed);
+    for (const [name, enabled] of Object.entries(classes ?? {})) button.classList.toggle(name, enabled);
     button.dataset.path = node.path;
-    const latest = this.opts.latestMove?.(node) ?? false;
     button.classList.toggle('latest-move', latest);
-    button.title = latest
-      ? i18n.site.notebookLatestMove
-      : (this.opts.moveTitle?.(node) ?? `${this.moveNotation(node)} (${node.uci})`);
-    button.setAttribute('aria-label', button.title);
-    if (this.opts.activePath() === node.path) button.setAttribute('aria-current', 'step');
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    if (active) button.setAttribute('aria-current', 'step');
 
     const prefix = document.createElement('span');
     prefix.className = 'move-number';
-    prefix.textContent = formatMovePrefix(this.moveMeta(node), firstInLine);
+    prefix.textContent = number;
     const notation = document.createElement('span');
     notation.className = 'move-notation';
     if (this.opts.notationElement) notation.append(this.opts.notationElement(node));
-    else notation.textContent = this.moveNotation(node);
+    else notation.textContent = label;
     button.append(prefix, notation);
 
-    for (const glyph of this.opts.glyphs?.(node) ?? node.glyphs ?? []) {
+    for (const glyph of glyphs) {
       const annotation = document.createElement('span');
       annotation.className = 'move-glyph';
       annotation.textContent = glyph.symbol;
@@ -515,7 +598,7 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     }
 
     if (includeEval) {
-      const score = this.evalElement(node);
+      const score = this.evalElement(evaluation);
       if (score) button.append(score);
     }
 
@@ -531,10 +614,9 @@ export class MoveTreeView<N extends MoveTreeNode = XiangqiTreeNode> {
     });
     if (this.isReadOnly) return button;
     const tree = this.opts.tree();
-    const parent = tree.parentNode(node.path);
     const main = parent.children.find(child => !child.forceVariation);
     const variations =
-      this.opts.reorderSibling && this.opts.canReorder?.()
+      parent.children.length > 1 && this.opts.reorderSibling && this.opts.canReorder?.()
         ? this.children(parent).filter(child => child !== main)
         : [];
     if (variations.length > 1 && variations.includes(node)) {

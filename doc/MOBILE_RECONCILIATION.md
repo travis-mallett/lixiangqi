@@ -1,5 +1,24 @@
 # Website and mobile reconciliation
 
+## December 20, 2026 — Browser board motion and puzzle feedback
+
+Website base `657860ac6cbf`. Working SHA-256 prefixes are `e465d1365a27`
+for the board stylesheet, `2c07230d2d36` for the shared tree and
+`236452094d20` for the puzzle controller. The website isolates static
+artwork during motion, preserves the private board outline with reduced
+motion, reuses move-list elements and shows pending verification only for
+unknown puzzle moves. The rules, puzzle payloads, engine budgets and
+defender deadlines are unchanged.
+
+The adult app and Xiangqi Kids draw their own Flutter boards. Neither
+consumes the browser compositor hints, DOM move list or web progress
+callbacks. Neither needs a port or queue item. Both checkpoints stay in
+place. The adult board, effects and notebook suites passed 27 tests and
+the Kids design suite passed 6. Browser checks covered Android Chrome
+with Pikafish, Chromium and Firefox, including replay and reduced motion.
+Roll out with the normal website assets. No database or mobile release is
+required.
+
 ## December 19, 2026 — Explorer migration dependencies
 
 Website base `a02ad75fa6`, working `pikafish_rules.py` SHA-256 prefix

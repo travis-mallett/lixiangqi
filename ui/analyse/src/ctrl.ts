@@ -843,9 +843,9 @@ export default class AnalyseCtrl implements CevalHandler {
       ))
     )
       return;
-    if (!this.tree.pathExists(path) || this.tree.nodeAtPath(path) !== node) return;
+    if (this.tree.findNode(path) !== node) return;
     const remove = () => {
-      if (!this.tree.pathExists(path) || this.tree.nodeAtPath(path) !== node) return;
+      if (this.tree.findNode(path) !== node) return;
       this.commentForm.flush();
       this.tree.deleteNodeAt(path);
       if (treePath.contains(this.path, path)) this.userJump(treePath.init(path));

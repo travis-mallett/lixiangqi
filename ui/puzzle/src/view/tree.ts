@@ -25,16 +25,30 @@ export function render(ctrl: PuzzleCtrl): VNode {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => view.scrollToActive());
     };
+    const media = window.matchMedia('(max-width: 799px)');
+    // The controller rebuilds mainline on navigation, retry and branch merge,
+    // including when the path itself stays unchanged.
+    let lastLine: PuzzleCtrl['mainline'] | undefined;
+    let lastStyle: PuzzleCtrl['pref']['notationStyle'] | undefined;
+    let lastMobile: boolean | undefined;
     const render = () => {
       const scroll = ctrl.autoScrollRequested || ctrl.autoScrollNow;
-      view.render({ scrollToActive: false });
+      if (
+        lastLine !== ctrl.mainline ||
+        lastStyle !== ctrl.pref.notationStyle ||
+        lastMobile !== media.matches
+      ) {
+        view.render({ scrollToActive: false });
+        lastLine = ctrl.mainline;
+        lastStyle = ctrl.pref.notationStyle;
+        lastMobile = media.matches;
+      }
       ctrl.autoScrollRequested = ctrl.autoScrollNow = false;
       if (scroll) reveal();
     };
     // Initial board/engine layout can settle after the tree's insert hook.
     const observer = new ResizeObserver(reveal);
     observer.observe(vnode.elm as HTMLElement);
-    const media = window.matchMedia('(max-width: 799px)');
     const resize = () => {
       render();
       reveal();

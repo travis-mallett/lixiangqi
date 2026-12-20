@@ -48,6 +48,65 @@ test('formatMoveNotation preserves English WXF soldier prefix, handles Chinese s
   assert.deepEqual(UNKNOWN_EVALUATION, {});
 });
 
+test('mobile navigation retains the current line and refreshes changes without looking up ancestors', t => {
+  const tree = createMoveTree(state('red', 0, 1));
+  const first = addOrSelectChild(tree, '', { uci: 'c4c5', notation: 'P7+1', state: state('black', 1, 1) });
+  const second = addOrSelectChild(tree, first.path, {
+    uci: 'h10g8',
+    notation: 'H8+7',
+    state: state('red', 2, 2),
+  });
+  const other = addOrSelectChild(tree, first.path, {
+    uci: 'b10c8',
+    notation: 'H2+3',
+    state: state('red', 2, 2),
+  });
+  const mount = document.createElement('div');
+  let active = first.path;
+  const view = new MoveTreeView({
+    element: mount,
+    tree: () => tree,
+    activePath: () => active,
+    preset: 'readonly',
+    conceal: (node, main) => {
+      assert.equal(main, node.path !== other.path);
+      return null;
+    },
+    navigate: path => {
+      active = path;
+    },
+  });
+  const render = () => view.render({ scrollToActive: false });
+  t.mock.method(tree, 'parentNode', () => assert.fail('parent lookup'));
+  t.mock.method(tree, 'pathIsMainline', () => assert.fail('mainline lookup'));
+  const original = window.matchMedia;
+  window.matchMedia = () => ({ matches: true }) as MediaQueryList;
+  try {
+    render();
+    const [a, b] = mount.querySelectorAll('button');
+    b.click();
+    render();
+    assert.equal(active, second.path);
+    assert.equal(mount.querySelector('[aria-current]'), b);
+    assert.equal(mount.querySelector('button'), a);
+    assert.ok(!a.classList.contains('active'));
+    tree.nodeAtPath(second.path).eval = { cp: 65 };
+    render();
+    assert.equal(mount.querySelector('.move-eval')?.textContent, '+0.65');
+    active = other.path;
+    render();
+    assert.equal(mount.querySelector('[aria-current]')?.getAttribute('data-path'), other.path);
+    assert.equal(mount.querySelector('.move-eval'), null);
+    tree.nodeAtPath(first.path).children = [];
+    active = first.path;
+    render();
+    assert.equal(mount.querySelectorAll('button').length, 1);
+    assert.equal(mount.querySelector('.branch-point'), null);
+  } finally {
+    window.matchMedia = original;
+  }
+});
+
 test('MoveTreeView renders 2-column mainline variation splits, parity classes, inline titles, and canonical evals', () => {
   (globalThis as any).i18n = {
     site: {

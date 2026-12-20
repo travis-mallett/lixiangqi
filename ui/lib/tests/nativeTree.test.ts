@@ -33,6 +33,17 @@ test('browser JSON parsing and canonical hydration preserve a 600-ply native wir
   assert.equal(mainlineNodeList(tree.root).length, 601);
   assert.equal(tree.nodeAtPath(path).ply, 600);
   assert.equal(tree.nodeAtPath(path).path, path);
+  assert.equal(tree.extendPath('', true), path);
+  assert.equal(tree.lastMainlineNode(path).ply, 600);
+  assert.equal(tree.pathIsMainline(path), true);
+  const missing = path + '/i10a10';
+  assert.equal(tree.findNode(missing), undefined);
+  assert.equal(tree.longestValidPath(missing), path);
+  assert.equal(tree.lastMainlineNode(missing).ply, 600);
+  assert.equal(tree.pathIsMainline(missing), false);
+  assert.throws(() => tree.nodeAtPath(missing), /Unknown Xiangqi tree path/);
+  assert.throws(() => tree.positionAt(missing), /Unknown tree position/);
+  assert.throws(() => tree.findNode(missing + '/bad'), /Invalid Xiangqi tree path/);
   assert.deepEqual(tree.positionAt(path), { initialFen: fen, moves, ruleset: 'tiantian-v1' });
   const restored = deserializeMoveTree(JSON.parse(JSON.stringify(serializeMoveTree(tree, fen, path))), fen);
   assert.equal(restored.activePath, path);
@@ -153,6 +164,17 @@ for (const toMainline of [false, true]) {
     }
   });
 }
+
+test('adding a line walks its existing prefix and keeps native identities', () => {
+  const tree = makeTree(completeNode(node(0)));
+  const line = () => ['a1a2', 'i10i9', 'a2a3'].map((uci, i) => completeNode(node(i + 1, uci)));
+  assert.equal(tree.addNodes(line().slice(0, 2), ''), 'a1a2/i10i9');
+  const parent = tree.nodeAtPath('a1a2/i10i9');
+  assert.equal(tree.addNodes(line(), ''), 'a1a2/i10i9/a2a3');
+  assert.equal(tree.parentNode('a1a2/i10i9/a2a3'), parent);
+  assert.equal(tree.addNodes(line(), 'a1a4'), undefined);
+  assert.throws(() => tree.addNode(tree.root, ''), /Invalid Xiangqi move identity/);
+});
 
 test('deserializeMoveTree migrates legacy evaluation fields onto canonical node.eval', () => {
   const root = node(0);

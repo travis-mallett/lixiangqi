@@ -160,6 +160,27 @@ test('a sustained download shows the actual transfer, without a starting message
   assert.match(visibleText(feedback(ctrl)), /Your turn/);
 });
 
+test('engine bursts refresh only the visible feedback and stop on reset', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const redraw = t.mock.fn();
+  const refresh = t.mock.fn();
+  const progress = new FeedbackProgress(redraw);
+  const update = (depth: number) => progress.update({ state: 'evaluating', depth, percent: depth });
+  update(1);
+  t.mock.timers.tick(300);
+  progress.refresh = refresh;
+  for (let depth = 2; depth <= 20; depth++) update(depth);
+  t.mock.timers.tick(100);
+  assert.equal(redraw.mock.callCount(), 1);
+  assert.equal(refresh.mock.callCount(), 1);
+  assert.deepEqual(progress.visible, { state: 'evaluating', depth: 20, percent: 20 });
+  update(21);
+  progress.clear();
+  t.mock.timers.tick(200);
+  assert.equal(refresh.mock.callCount(), 1);
+  assert.equal(progress.visible, undefined);
+});
+
 test('only sustained deviation searches replace the existing message with live depth', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   for (const lastFeedback of ['init', 'good', 'fail'] as const) {

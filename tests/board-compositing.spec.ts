@@ -230,6 +230,42 @@ test('a missing required face withholds the board and recovers without replaying
   await expect(board).not.toHaveClass(/board-assets-ready/);
 });
 
+test('only the moving full board reserves a separate artwork layer, including between turns', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mount(page);
+  const layer = () =>
+    page.evaluate(
+      () =>
+        window.getComputedStyle(window.boards[0].element.querySelector('cg-board')!, '::before').willChange,
+    );
+  expect(await layer()).toBe('auto');
+  await page.evaluate(() => window.boards[0].element.classList.remove('mini-board'));
+  expect(await layer()).toBe('transform');
+  await page.evaluate(() => {
+    const board = window.boards[0];
+    board.display(window.positions[0][1], { kind: 'forward' });
+    board.setInteraction({ mode: 'display' });
+  });
+  expect(await layer()).toBe('transform');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await layer()).toBe('auto');
+  const { css } = JSON.parse(readFileSync('public/compiled/manifest.json', 'utf8'));
+  await page.addStyleTag({ path: `public/css/analyse.gameNotebook.${css['analyse.gameNotebook']}.css` });
+  const outline = await page.evaluate(() => {
+    const board = window.boards[0].element;
+    board.parentElement!.classList.add('game-notebook__board');
+    board.style.setProperty('--c-link', '#4295e5');
+    board.style.setProperty('---board-brightness', '85');
+    const style = window.getComputedStyle(board.querySelector('cg-board')!, '::before');
+    return { animation: style.animationName, filter: style.filter };
+  });
+  expect(outline.animation).toBe('none');
+  expect(outline.filter).toContain('brightness(0.85)');
+  expect(outline.filter).toContain('drop-shadow');
+});
+
 test('resting multi-board pages do not reserve a compositor layer per piece or shadow', async ({
   page,
   browserName,

@@ -10,6 +10,7 @@ export class FeedbackProgress {
   private timer?: ReturnType<typeof setTimeout>;
   private latest?: Activity;
   visible?: Activity;
+  refresh?: () => void;
 
   constructor(private readonly redraw: () => void) {}
 
@@ -17,12 +18,20 @@ export class FeedbackProgress {
     if (this.latest?.state !== activity.state) {
       this.clear();
       this.timer = setTimeout(() => {
+        this.timer = undefined;
         this.visible = this.latest;
         this.redraw();
       }, 300);
     }
     this.latest = activity;
-    if (this.visible) this.visible = activity;
+    if (!this.visible) return;
+    this.visible = activity;
+    // Keep the latest reading for any normal render. A burst of engine info
+    // only needs one text and progress-bar update per 100 ms.
+    this.timer ??= setTimeout(() => {
+      this.timer = undefined;
+      this.refresh?.();
+    }, 100);
   }
 
   engine(status: PikafishStatus): void {
@@ -36,5 +45,6 @@ export class FeedbackProgress {
     clearTimeout(this.timer);
     this.timer = undefined;
     this.latest = this.visible = undefined;
+    this.refresh = undefined;
   }
 }

@@ -220,6 +220,76 @@ test('source history permits normal solving, automatic defense, and historical r
   assert.deepEqual(results, [true], 'review does not submit another result');
 });
 
+for (const source of [
+  'primary',
+  'other published',
+  'accepted continuation',
+  'cached verdict',
+  'unknown',
+] as const)
+  test(`the thinking glyph follows the verdict, not rules latency (${source})`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const options = opts();
+    const line = ['a1a4', 'e10d10', 'a4a5'];
+    if (source === 'other published') options.data.puzzle.playback.solutions.push(line);
+    const { ctrl } = await readyController(options);
+    t.mock.timers.tick(0);
+    if (source === 'accepted continuation') ctrl.solutions.add(line);
+    if (source === 'cached verdict')
+      (ctrl as any).alternatives.set(line[0], {
+        decision: { result: 'continue' },
+        evaluation: { bestMove: line[1], lines: [] },
+        bestMove: false,
+      });
+    const rules = Promise.withResolvers<Response>();
+    const fetch = t.mock.method(globalThis, 'fetch', () => rules.promise);
+    const seen: string[] = [];
+    const observer = t.mock.method(ctrl, 'setAutoShapes', () => {
+      const mark = ctrl.moveFeedback;
+      if (mark) seen.push(mark.glyph);
+    });
+    ctrl.ground({ playPremove() {} } as any);
+    t.mock.method(ctrl, 'showGround', () => ctrl.setAutoShapes());
+    t.mock.method(ctrl as any, 'playXiangqiSound', () => {});
+    const move = source === 'primary' ? 'a1a2' : line[0];
+    const work = (ctrl as any).playXiangqiUciAt(ctrl.path, move);
+    assert.equal(fetch.mock.callCount(), source === 'primary' ? 0 : 1);
+    assert.deepEqual(seen, source === 'unknown' ? ['evaluating'] : []);
+    t.mock.timers.tick(200);
+    if (source === 'unknown') {
+      observer.mock.restore();
+      let marks: { from: string; svg?: string }[] = [];
+      ctrl.ground({ setMarks: (next: typeof marks) => (marks = next) } as any);
+      ctrl.setAutoShapes();
+      assert.equal(marks[0].from, 'a4');
+      assert.match(marks[0].svg!, /puzzle-glyph evaluating/);
+      ctrl.moveAnnotations(false);
+      assert.deepEqual(marks, []);
+      ctrl.moveAnnotations(true);
+      (ctrl as any).cancelXiangqiWork();
+      assert.deepEqual(marks, []);
+    }
+    rules.resolve(
+      Response.json({
+        ...fixturePositions(fen, line)[1],
+        legalMoves: [line[1]],
+        notation: move,
+        chineseNotation: move,
+      }),
+    );
+    await work;
+    if (source === 'unknown') {
+      assert.equal(ctrl.moveFeedback, undefined);
+      assert.equal(ctrl.path, ctrl.initialPath);
+    } else {
+      assert.equal(seen.includes('evaluating'), false);
+      assert.equal(
+        seen.at(-1),
+        source === 'primary' || source === 'other published' ? 'published' : 'accepted',
+      );
+    }
+  });
+
 test('move annotations default on, follow the solver through a reply and leave hints alone', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { ctrl } = await readyController();
