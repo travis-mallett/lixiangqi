@@ -54,7 +54,7 @@ final class Swiss(
               Json.obj(
                 "values" -> form.data,
                 "teams" -> teams.map(t => Json.obj("id" -> t.id, "name" -> t.name)),
-                "clockLimits" -> SwissForm.clockLimitChoices.map(_._1),
+                "clockLimits" -> chess.Clock.LimitSeconds.raw(SwissForm.clockLimits),
                 "intervals" -> SwissForm.roundIntervals,
                 "started" -> event.exists(!_.isCreated)
               )

@@ -1,5 +1,27 @@
 # Website and mobile reconciliation
 
+## December 20, 2026 — Event forms and spectator chat
+
+Website base `fa7ef133bd34`, adult base `58ebaa2ba201`. Working SHA-256
+prefixes are `c2b4e99bf321` for GatheringClock, `eb75c8570db9` for the WebSocket
+patch and `76768e133fb1` for the mobile tournament widgets. The adult
+`eventFormsAndSpectators` receipt records the full hashes.
+
+The adult tournament and Swiss editors now localize time controls, account
+ages and event settings while preserving submitted values. There is no native
+simul editor or Swiss chat selector. Signed-in spectators keep chat live
+through lila-ws. The adult player socket needs no protocol change and Three
+Kingdoms chat uses separate HTTP endpoints. Xiangqi Kids has neither event
+administration nor chat.
+
+All three web forms passed valid and invalid submission checks in English,
+Spanish and both Chinese scripts. Live chat survived two minutes and both
+service restarts. All 256 spectator-only actors expired after disconnect.
+Flutter analysis, tracker and locale tests passed, with 1,037 tests passing
+and 19 skipped in the full suite. Deploy the website, assets and patched
+lila-ws. Rebuild the adult app independently. No migration or Kids release.
+The broader checkpoints are unchanged.
+
 ## December 20, 2026 — Browser board motion and puzzle feedback
 
 Website base `657860ac6cbf`. Working SHA-256 prefixes are `e465d1365a27`

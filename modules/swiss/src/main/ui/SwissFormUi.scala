@@ -83,14 +83,14 @@ final class SwissFormUi(helpers: Helpers)(
     private def disabledAfterStart = swiss.exists(!_.isCreated)
 
     def tournamentFields =
-      form3.fieldset("Tournament", toggle = true.some)(
+      form3.fieldset(trans.site.tournament(), toggle = true.some)(
         form3.split(name, nbRounds),
         form3.split(startsAt, description),
         gatheringFormUi.payouts(form("payouts"))
       )
 
     def gameFields =
-      form3.fieldset("Games", toggle = true.some)(
+      form3.fieldset(trans.site.games(), toggle = true.some)(
         clock,
         form3.split(variant, position)
       )
@@ -160,7 +160,10 @@ final class SwissFormUi(helpers: Helpers)(
       )(form3.flatpickr(_)(swiss.exists(!_.isCreated).option(disabled)))
 
     def conditionFields =
-      form3.fieldset("Entry conditions", toggle = swiss.exists(!_.settings.conditions.isDefault).some)(
+      form3.fieldset(
+        trans.site.entryRequirements(),
+        toggle = swiss.exists(!_.settings.conditions.isDefault).some
+      )(
         form3.split(
           gatheringFormUi.nbRatedGame(form("conditions.nbRatedGame.nb")),
           gatheringFormUi.accountAge(form("conditions.accountAge"))
@@ -186,19 +189,11 @@ final class SwissFormUi(helpers: Helpers)(
       )
 
     def featuresFields =
-      form3.fieldset("Features", toggle = false.some)(
+      form3.fieldset(trans.site.tournamentSettings(), toggle = false.some)(
         form3.split(
-          form3.group(form("chatFor"), trans.site.tournChat(), half = true) { f =>
-            form3.select(
-              f,
-              Seq(
-                Swiss.ChatFor.NONE -> trans.site.noChat.txt(),
-                Swiss.ChatFor.LEADERS -> trans.site.onlyTeamLeaders.txt(),
-                Swiss.ChatFor.MEMBERS -> trans.site.onlyTeamMembers.txt(),
-                Swiss.ChatFor.ALL -> trans.study.everyone.txt()
-              )
-            )
-          },
+          form3.group(form("chatFor"), trans.site.tournChat(), half = true)(
+            form3.select(_, SwissForm.chatForChoices)
+          ),
           form3.group(form("roundInterval"), trans.swiss.roundInterval(), half = true)(
             form3.select(_, SwissForm.roundIntervalChoices)
           )
@@ -206,7 +201,7 @@ final class SwissFormUi(helpers: Helpers)(
       )
 
     def pairingsFields =
-      form3.fieldset("Custom pairings", toggle = false.some)(
+      form3.fieldset(trans.site.customPairings(), toggle = false.some)(
         form3.split(forbiddenPairings, manualPairings)
       )
 

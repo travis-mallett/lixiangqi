@@ -983,6 +983,27 @@
 y afectan a la puntuación de los jugadores</string>
   <string name="onlyMembersOfTeam">Sólo miembros del equipo</string>
   <string name="noRestriction">Sin restricciones</string>
+  <string name="minimumAccountAge">Antigüedad mínima de la cuenta</string>
+  <string name="accountAgeAtLeast">La cuenta debe tener al menos %s de antigüedad</string>
+  <plurals name="nbRatedGames">
+    <item quantity="one">%s partida por puntos</item>
+    <item quantity="other">%s partidas por puntos</item>
+  </plurals>
+  <plurals name="nbMonths">
+    <item quantity="one">%s mes</item>
+    <item quantity="other">%s meses</item>
+  </plurals>
+  <plurals name="nbYears">
+    <item quantity="one">%s año</item>
+    <item quantity="other">%s años</item>
+  </plurals>
+  <plurals name="accountTooYoung">
+    <item quantity="one">A tu cuenta le falta %s día de antigüedad.</item>
+    <item quantity="other">A tu cuenta le faltan %s días de antigüedad.</item>
+  </plurals>
+  <string name="entryRequirements">Requisitos de inscripción</string>
+  <string name="tournamentSettings">Configuración del torneo</string>
+  <string name="customPairings">Emparejamientos personalizados</string>
   <string name="minimumRatedGames">Mínimo de partidas por puntos</string>
   <string name="minimumRating">Puntuación mínima</string>
   <string name="maximumWeeklyRating">Puntuación máxima semanal</string>

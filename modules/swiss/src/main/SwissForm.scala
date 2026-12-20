@@ -8,7 +8,9 @@ import play.api.data.*
 import play.api.data.Forms.*
 
 import lila.common.Form.{ *, given }
+import lila.core.i18n.{ I18nKey as trans, Translate }
 import lila.core.perm.Granter
+import lila.gathering.GatheringClock
 
 final class SwissForm(using mode: play.api.Mode):
 
@@ -35,7 +37,7 @@ final class SwissForm(using mode: play.api.Mode):
             fen => lila.xiangqi.XiangqiRules.validateStandardPosition(fen.value).isRight
           )
         ),
-        "chatFor" -> optional(numberIn(chatForChoices._1F)),
+        "chatFor" -> optional(numberIn(chatPermissions.map(_._1))),
         "roundInterval" -> optional(numberIn(roundIntervals)),
         "password" -> optional(cleanNonEmptyText),
         "conditions" -> SwissCondition.form.all,
@@ -115,13 +117,7 @@ object SwissForm:
     (120 to 480 by 60) ++ (600 to 2700 by 300) ++ (3000 to 10800 by 600)
   })
 
-  val clockLimitChoices = options(
-    LimitSeconds.raw(clockLimits),
-    l =>
-      s"${chess.Clock.Config(LimitSeconds(l), IncrementSeconds(0)).limitString}${
-          if l <= 1 then " minute" else " minutes"
-        }"
-  )
+  def clockLimitChoices(using Translate) = options(LimitSeconds.raw(clockLimits), GatheringClock.limitLabel)
 
   val roundIntervals: Seq[Int] =
     Seq(
@@ -147,23 +143,26 @@ object SwissForm:
       Swiss.RoundInterval.manual
     )
 
-  val roundIntervalChoices = options(
-    roundIntervals,
-    s =>
-      if s == Swiss.RoundInterval.auto then s"Automatic"
-      else if s == Swiss.RoundInterval.manual then s"Manually schedule each round"
-      else if s < 60 then s"$s seconds"
-      else if s < 3600 then s"${s / 60} minute(s)"
-      else if s < 24 * 3600 then s"${s / 3600} hour(s)"
-      else s"${s / 24 / 3600} days(s)"
-  )
+  def roundIntervalChoices(using Translate) =
+    options(
+      roundIntervals,
+      {
+        case Swiss.RoundInterval.auto => trans.study.automatic.txt()
+        case Swiss.RoundInterval.manual => trans.swiss.roundsAreStartedManually.txt()
+        case s if s < 60 => trans.site.nbSeconds.pluralSameTxt(s)
+        case s if s < 3600 => trans.site.nbMinutes.pluralSameTxt(s / 60)
+        case s if s < 86400 => trans.site.nbHours.pluralSameTxt(s / 3600)
+        case s => trans.site.nbDays.pluralSameTxt(s / 86400)
+      }
+    )
 
-  val chatForChoices = List(
-    Swiss.ChatFor.NONE -> "No chat",
-    Swiss.ChatFor.LEADERS -> "Team leaders only",
-    Swiss.ChatFor.MEMBERS -> "Team members only",
-    Swiss.ChatFor.ALL -> "Everyone"
+  private val chatPermissions = List(
+    Swiss.ChatFor.NONE -> trans.site.noChat,
+    Swiss.ChatFor.LEADERS -> trans.site.onlyTeamLeaders,
+    Swiss.ChatFor.MEMBERS -> trans.site.onlyTeamMembers,
+    Swiss.ChatFor.ALL -> trans.study.everyone
   )
+  def chatForChoices(using Translate) = chatPermissions.map((value, label) => value -> label.txt())
 
   case class SwissData(
       name: Option[String],

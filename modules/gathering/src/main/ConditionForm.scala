@@ -14,13 +14,15 @@ import lila.core.i18n.Translate
 object ConditionForm:
 
   val nbRatedGames = Seq(0, 5, 10, 15, 20, 30, 40, 50, 75, 100, 150, 200)
-  val nbRatedGameChoices = options(nbRatedGames, "%d rated game{s}").map:
-    case (0, _) => (0, "No restriction")
-    case x => x
+  def nbRatedGameChoices(using Translate) =
+    options(
+      nbRatedGames,
+      n => if n == 0 then trans.site.noRestriction.txt() else trans.site.nbRatedGames.pluralSameTxt(n)
+    )
 
   val nbRatedGame: Mapping[Option[NbRatedGame]] = optional(
     mapping(
-      "nb" -> numberIn(nbRatedGameChoices)
+      "nb" -> numberIn(nbRatedGames)
     )(NbRatedGame.apply)(_.nb.some)
   ).transform(_.filter(_.nb > 0), identity)
 
@@ -30,7 +32,7 @@ object ConditionForm:
   def maxRatingChoices(using Translate) =
     val choices = maxRatings.map: r =>
       (r.toString, trans.site.maxRatingX.txt(r))
-    ("", "No restriction") :: choices
+    ("", trans.site.noRestriction.txt()) :: choices
 
   val maxRating = optional:
     mapping("rating" -> numberIn(maxRatings).into[IntRating])(MaxRating.apply)(_.rating.some)
@@ -41,7 +43,7 @@ object ConditionForm:
   def minRatingChoices(using Translate) =
     val choices = minRatings.map: r =>
       (r.toString, trans.site.minRatingX.txt(r))
-    ("", "No restriction") :: choices
+    ("", trans.site.noRestriction.txt()) :: choices
 
   val minRating = optional:
     mapping("rating" -> numberIn(minRatings).into[IntRating])(MinRating.apply)(_.rating.some)
@@ -54,15 +56,8 @@ object ConditionForm:
 
   val accountAges = List(1, 3, 7, 14, 30, 60, 90, 180, 365, 365 * 2, 365 * 3)
 
-  val accountAgeChoices =
-    def pluralize(s: String, n: Int) = s"$n $s${if n != 1 then "s" else ""}"
-    ("", "No restriction") :: options(
-      accountAges,
-      format = days =>
-        if days < 30 then pluralize("day", days)
-        else if days < 365 then pluralize("month", days / 30)
-        else pluralize("year", days / 365)
-    ).toList
+  def accountAgeChoices(using Translate) =
+    ("", trans.site.noRestriction.txt()) :: accountAges.map(days => days.toString -> AccountAge.label(days))
 
   val accountAge: Mapping[Option[AccountAge]] = optional:
     numberIn(accountAges).into[Days].transform(AccountAge.apply, _.days)

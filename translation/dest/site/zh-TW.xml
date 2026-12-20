@@ -28,10 +28,10 @@
   <string name="checkmate">將死</string>
   <string name="stalemate">逼和</string>
   <string name="white">紅方</string>
-  <string name="black">執黑</string>
+  <string name="black">黑方</string>
   <string name="asWhite">作為白方</string>
   <string name="asBlack">作為黑方</string>
-  <string name="randomColor">隨機選色</string>
+  <string name="randomColor">隨機選邊</string>
   <string name="createAGame">開始對局</string>
   <string name="createTheGame">創建對局</string>
   <string name="whiteIsVictorious">白方勝</string>
@@ -913,11 +913,34 @@
 會影響到棋手的積分</string>
   <string name="onlyMembersOfTeam">只限隊員</string>
   <string name="noRestriction">沒有限制</string>
+  <string name="xiangqi">象棋</string>
+  <string name="jieqi">揭棋</string>
+  <string name="banqi">暗棋</string>
+  <string name="xiangqiRules">重複局面規則</string>
+  <string name="xiangqiRulesTiantian">LiXiangQi 預設規則</string>
+  <string name="xiangqiRulesUnrestricted">不裁決重複局面</string>
+  <string name="minimumAccountAge">最短註冊時間</string>
+  <string name="accountAgeAtLeast">帳號註冊時間須滿 %s</string>
+  <plurals name="nbRatedGames">
+    <item quantity="other">%s 場排位賽</item>
+  </plurals>
+  <plurals name="nbMonths">
+    <item quantity="other">%s 個月</item>
+  </plurals>
+  <plurals name="nbYears">
+    <item quantity="other">%s 年</item>
+  </plurals>
+  <plurals name="accountTooYoung">
+    <item quantity="other">帳號註冊時間還差 %s 天。</item>
+  </plurals>
+  <string name="entryRequirements">參賽條件</string>
+  <string name="tournamentSettings">比賽設定</string>
+  <string name="customPairings">自訂配對</string>
   <string name="minimumRatedGames">評分局遊玩次數下限</string>
   <string name="minimumRating">評分下限</string>
   <string name="maximumWeeklyRating">每週最高評分</string>
   <string name="positionInputHelp">將一個有效的 FEN 貼上於此作為所有對局的起始位置。
-僅適用於標準西洋棋，對變種無效。
+請使用所選棋種支援的局面。
 你可以試用 %s 來生成 FEN，然後將其貼上到這裡。
 置空表示以預設位置開始比賽。</string>
   <string name="cancelSimul">取消車輪戰</string>
@@ -932,7 +955,7 @@
   <string name="tournChat">錦標賽聊天室</string>
   <string name="noChat">無聊天室</string>
   <string name="onlyTeamLeaders">僅限各隊隊長</string>
-  <string name="onlyTeamMembers">僅限各隊伍</string>
+  <string name="onlyTeamMembers">僅限隊員</string>
   <string name="navigateMoveTree">定位</string>
   <string name="mouseTricks">滑鼠功能</string>
   <string name="toggleLocalAnalysis">切換本地計算機分析</string>

@@ -979,6 +979,23 @@
   <string name="ratedFormHelp">对局为排位对局，将影响棋手等级分</string>
   <string name="onlyMembersOfTeam">仅团队成员</string>
   <string name="noRestriction">无限制</string>
+  <string name="minimumAccountAge">最短注册时间</string>
+  <string name="accountAgeAtLeast">账号注册时间须满 %s</string>
+  <plurals name="nbRatedGames">
+    <item quantity="other">%s 局排位对局</item>
+  </plurals>
+  <plurals name="nbMonths">
+    <item quantity="other">%s 个月</item>
+  </plurals>
+  <plurals name="nbYears">
+    <item quantity="other">%s 年</item>
+  </plurals>
+  <plurals name="accountTooYoung">
+    <item quantity="other">账号注册时间还差 %s 天。</item>
+  </plurals>
+  <string name="entryRequirements">参赛条件</string>
+  <string name="tournamentSettings">比赛设置</string>
+  <string name="customPairings">自定义配对</string>
   <string name="minimumRatedGames">最少排位对局数</string>
   <string name="minimumRating">最低等级分</string>
   <string name="maximumWeeklyRating">最高周等级分</string>

@@ -7725,6 +7725,8 @@ interface I18n {
     accept: string;
     /** Accessibility */
     accessibility: string;
+    /** Account must be at least %s old */
+    accountAgeAtLeast: I18nFormat;
     /** You can login right now as %s. */
     accountCanLogin: I18nFormat;
     /** The account %s is closed. */
@@ -7735,6 +7737,8 @@ interface I18n {
     accountConfirmed: I18nFormat;
     /** The account %s was registered without an email. */
     accountRegisteredWithoutEmail: I18nFormat;
+    /** Your account needs to be %s days older. */
+    accountTooYoung: I18nPlural;
     /** Accuracy */
     accuracy: string;
     /** Active correspondence games */
@@ -8429,6 +8433,8 @@ interface I18n {
     customGame: string;
     /** Custom image URL */
     customImageUrl: string;
+    /** Custom pairings */
+    customPairings: string;
     /** Custom position */
     customPosition: string;
     /** Cycle previous/next variation */
@@ -8721,6 +8727,8 @@ interface I18n {
     enterExternalVideoUrl: string;
     /** Enter a coordinate, WXF, or Chinese move */
     enterXiangqiMove: string;
+    /** Entry requirements */
+    entryRequirements: string;
     /** This email address is invalid */
     'error.email': string;
     /** This email address is not acceptable. Please double-check it, and try again. */
@@ -9543,6 +9551,8 @@ interface I18n {
     message: string;
     /** Middlegame */
     middlegame: string;
+    /** Minimum account age */
+    minimumAccountAge: string;
     /** Minimum rated games */
     minimumRatedGames: string;
     /** Minimum rating */
@@ -9683,6 +9693,8 @@ interface I18n {
     nbMinutes: I18nPlural;
     /** %s mistakes */
     nbMistakes: I18nPlural;
+    /** %s months */
+    nbMonths: I18nPlural;
     /** %1$s %2$s players this week. */
     nbPerfTypePlayersThisWeek: I18nPlural;
     /** %s players */
@@ -9697,6 +9709,8 @@ interface I18n {
     nbRanked: I18nPlural;
     /** %s rated */
     nbRated: I18nPlural;
+    /** %s rated games */
+    nbRatedGames: I18nPlural;
     /** %s registered users */
     nbRegisteredUsers: I18nPlural;
     /** %s seconds */
@@ -9711,6 +9725,8 @@ interface I18n {
     nbTournamentPoints: I18nPlural;
     /** %s wins */
     nbWins: I18nPlural;
+    /** %s years */
+    nbYears: I18nPlural;
     /** You need to play %s more rated games */
     needNbMoreGames: I18nPlural;
     /** You need to play %1$s more %2$s rated games */
@@ -10761,6 +10777,8 @@ interface I18n {
     tournamentPoints: string;
     /** Tournaments */
     tournaments: string;
+    /** Tournament settings */
+    tournamentSettings: string;
     /** The tournament is starting! */
     tournamentStartingAnnouncement: string;
     /** Tournament chat */

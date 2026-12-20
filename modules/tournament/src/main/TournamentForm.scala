@@ -9,6 +9,7 @@ import play.api.libs.json.JsValue
 
 import lila.common.Form.{ *, given }
 import lila.common.Json.given
+import lila.core.i18n.{ I18nKey as trans, Translate }
 import lila.core.perm.Granter
 import lila.core.team.LightTeam
 import lila.gathering.GatheringClock
@@ -123,13 +124,13 @@ final class TournamentForm:
     val nameMaxLength = if me.isVerified || manager then 35 else 30
     mapping(
       "name" -> optional(eventName(2, nameMaxLength, manager || me.isVerified)),
-      "clockTime" -> numberInDouble(timeChoices),
-      "clockIncrement" -> numberIn(incrementChoices).into[IncrementSeconds],
+      "clockTime" -> numberInDouble(times),
+      "clockIncrement" -> numberIn(incrementValues).into[IncrementSeconds],
       "minutes" -> {
         if manager then number(min = 1, max = 7 * 24 * 60)
-        else numberIn(minuteChoicesKeepingCustom(prev))
+        else numberIn(minuteValues(prev))
       },
-      "waitMinutes" -> optional(numberIn(waitMinuteChoices)),
+      "waitMinutes" -> optional(numberIn(waitMinutes)),
       "startDate" -> optional(
         ISOInstantOrTimestamp.mapping.verifying(
           "validation:mustBeInTheFuture",
@@ -196,13 +197,13 @@ object TournamentForm:
 
   val minutes = (20 to 60 by 5) ++ (70 to 120 by 10) ++ (150 to 360 by 30) ++ (420 to 600 by 60) :+ 720
   val minuteDefault = 45
-  val minuteChoices = options(minutes, "%d minute{s}")
-  def minuteChoicesKeepingCustom(prev: Option[Tournament]) = prev.fold(minuteChoices): tour =>
-    if minuteChoices.exists(_._1 == tour.minutes) then minuteChoices
-    else minuteChoices ++ List(tour.minutes -> s"${tour.minutes} minutes")
+  def minuteValues(prev: Option[Tournament]): Seq[Int] =
+    minutes ++ prev.map(_.minutes).filterNot(minutes.contains)
+
+  def minuteChoices(using Translate) = options(minutes, trans.site.nbMinutes.pluralSameTxt(_))
 
   val waitMinutes = Seq(1, 2, 3, 5, 10, 15, 20, 30, 45, 60)
-  val waitMinuteChoices = options(waitMinutes, "%d minute{s}")
+  def waitMinuteChoices(using Translate) = options(waitMinutes, trans.site.nbMinutes.pluralSameTxt(_))
   val waitMinuteDefault = 5
 
   val validVariants = List(Standard)

@@ -56,18 +56,21 @@ object Condition:
     def name(pt: PerfType)(using Translate) =
       trans.site.moreThanNbPerfRatedGames.pluralTxt(nb, nb, pt.trans)
 
+  object AccountAge:
+    def label(days: Int)(using Translate): String =
+      if days % 365 == 0 then trans.site.nbYears.pluralSameTxt(days / 365)
+      else if days % 30 == 0 then trans.site.nbMonths.pluralSameTxt(days / 30)
+      else trans.site.nbDays.pluralSameTxt(days)
+
   case class AccountAge(days: Days) extends Condition:
     def name(perf: PerfType)(using Translate): String =
-      val d = days.value
-      if d < 30 then s"$d days old account"
-      else if d < 365 then s"${d / 30} months old account"
-      else s"${d / 365} years old account"
+      trans.site.accountAgeAtLeast.txt(AccountAge.label(days.value))
     def apply(using getAge: GetAge)(using Me, Executor): Fu[Verdict] =
       if summon[Me].title.isDefined then fuccess(Accepted)
       else
         getAge(summon[Me]).map:
           case age if age.value >= days.value => Accepted
-          case age => Refused(_ => s"Your account is too young, by ${days.value - age.value} days.")
+          case age => Refused(t => trans.site.accountTooYoung.pluralSameTxt(days.value - age.value)(using t))
 
   abstract trait RatingCondition:
     val rating: IntRating

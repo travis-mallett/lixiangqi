@@ -52,8 +52,8 @@ object Form:
   def numberIn(choices: Seq[Int]) =
     number.verifying(mustBeOneOf(choices)(choices.contains))
 
-  def numberInDouble(choices: Options[Double]) =
-    of[Double].verifying(mustBeOneOf(choices.map(_._1))(hasKey(choices, _)))
+  def numberInDouble(values: Seq[Double]) =
+    of[Double].verifying(mustBeOneOf(values)(values.contains))
 
   def stringIn[A](choices: Seq[A])(key: A => String): Mapping[A] =
     stringIn(choices.map(key).toSet).transform[A](str => choices.find(c => str == key(c)).get, key)

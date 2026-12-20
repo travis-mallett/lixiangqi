@@ -2383,3 +2383,83 @@ index 0000000..99899bc
 +    given Executor = system.executionContext
 +    client.future.foreach(_ ! ipc.ClientCtrl.Broom(0))
 +    stopped.future.andThen { case _ => system.terminate() }
+diff --git a/src/main/scala/RoundCrowd.scala b/src/main/scala/RoundCrowd.scala
+--- a/src/main/scala/RoundCrowd.scala
++++ b/src/main/scala/RoundCrowd.scala
+@@ -22,9 +22,10 @@
+   export rounds.size
+ 
+   def connect(roomId: RoomId, user: Option[User.Id], player: Option[Color]): Unit =
+-    rounds
+-      .compute(roomId)(_.getOrElse(RoundState()).connect(user, player).some)
+-      .foreach(publish(roomId, _))
++    rounds.compute(roomId): cur =>
++      val next = cur.getOrElse(RoundState()).connect(user, player)
++      publish(roomId, next)
++      next.some
+ 
+   def disconnect(roomId: RoomId, user: Option[User.Id], player: Option[Color]): Unit =
+     rounds.computeIfPresent(roomId): round =>
+@@ -48,11 +49,10 @@
+     getUsers(roomId).contains(userId)
+ 
+   def emitAllOnline(): Unit =
+-    val outputs = for
+-      (id, round) <- rounds.underlying.asScala
+-      if round.players.exists(_ > 0)
+-    yield OutputForLila(id, round.players.map(_ > 0))
+-    logger.info(s"Emitting rounds with online players: ${outputs.size}")
++    val outputs = rounds.underlying.asScala.iterator
++      .map((id, round) => outputOf(id, round).forLila)
++      .filterNot(_.isEmpty)
++    logger.info("Emitting rounds with players or signed-in spectators")
+     outputs
+       .grouped(1024)
+       .foreach: batch =>
+@@ -76,10 +76,11 @@
+ object RoundCrowd:
+ 
+   case class Output(room: RoomCrowd.Output, players: ByColor[Int]):
+-    def forLila = OutputForLila(room.roomId, players.map(_ > 0))
++    def forLila = OutputForLila(room.roomId, players.map(_ > 0), room.users.nonEmpty)
+ 
+-  case class OutputForLila(roomId: RoomId, players: ByColor[Boolean]):
+-    def isEmpty = !players.white && !players.black
++  case class OutputForLila(roomId: RoomId, players: ByColor[Boolean], hasWatchers: Boolean):
++    // A "--" suffix keeps chat delivery alive without reporting either player online.
++    def isEmpty = !hasWatchers && !players.white && !players.black
+ 
+   def outputOf(roomId: RoomId, round: RoundState) = Output(
+     room = RoomCrowd.outputOf(roomId, round.room),
+diff --git a/src/test/scala/RoundCrowdTest.scala b/src/test/scala/RoundCrowdTest.scala
+new file mode 100644
+--- /dev/null
++++ b/src/test/scala/RoundCrowdTest.scala
+@@ -0,0 +1,27 @@
++package lila.ws
++
++import chess.Color
++
++class RoundCrowdTest extends munit.FunSuite:
++  private val id = RoomId("testgame")
++  private val user = Some(User.Id("alice"))
++  private val empty = RoundCrowd.RoundState()
++
++  private def online(state: RoundCrowd.RoundState) =
++    ipc.LilaIn.RoundOnlines(List(RoundCrowd.outputOf(id, state).forLila)).write
++
++  test("a player becoming a spectator keeps chat alive without claiming a seat"):
++    val playing = empty.connect(user, Some(Color.White)).connect(None, Some(Color.Black))
++    assertEquals(online(playing), "r/ons testgame++")
++    val watching = playing.connect(user, None).disconnect(user, Some(Color.White))
++    assertEquals(online(watching), "r/ons testgame-+")
++    assertEquals(online(watching.disconnect(None, Some(Color.Black))), "r/ons testgame--")
++
++  test("only the last authenticated connection releases the round"):
++    val anon = empty.connect(None, None)
++    val watching = anon.connect(user, None).connect(user, None)
++    val last = watching.disconnect(user, None)
++    assertEquals(online(last), "r/ons testgame--")
++    assertEquals(online(last.disconnect(user, None)), "r/ons testgame")
++    assertEquals(online(anon), "r/ons testgame")
++    assert(anon.disconnect(None, None).isEmpty)

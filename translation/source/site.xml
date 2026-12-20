@@ -1216,6 +1216,27 @@
   <string name="ratedFormHelp">Games are rated and impact players ratings</string>
   <string name="onlyMembersOfTeam">Only members of team</string>
   <string name="noRestriction">No restriction</string>
+  <string name="minimumAccountAge">Minimum account age</string>
+  <string name="accountAgeAtLeast">Account must be at least %s old</string>
+  <plurals name="nbRatedGames">
+    <item quantity="one">%s rated game</item>
+    <item quantity="other">%s rated games</item>
+  </plurals>
+  <plurals name="nbMonths">
+    <item quantity="one">%s month</item>
+    <item quantity="other">%s months</item>
+  </plurals>
+  <plurals name="nbYears">
+    <item quantity="one">%s year</item>
+    <item quantity="other">%s years</item>
+  </plurals>
+  <plurals name="accountTooYoung">
+    <item quantity="one">Your account needs to be %s day older.</item>
+    <item quantity="other">Your account needs to be %s days older.</item>
+  </plurals>
+  <string name="entryRequirements">Entry requirements</string>
+  <string name="tournamentSettings">Tournament settings</string>
+  <string name="customPairings">Custom pairings</string>
   <string name="minimumRatedGames">Minimum rated games</string>
   <string name="minimumRating">Minimum rating</string>
   <string name="maximumWeeklyRating">Maximum weekly rating</string>

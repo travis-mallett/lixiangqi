@@ -22,6 +22,27 @@ class RulesetTest extends munit.FunSuite:
     startsAt = nowInstant.plusMinutes(10)
   )
 
+  test("organizer choices preserve raw values, fractional clocks and existing custom durations"):
+    given lila.core.i18n.Translate = lila.core.i18n.TranslatorStub.toDefault
+    val clock = lila.gathering.GatheringClock
+    val choices = clock.timeChoices.toMap
+    assertEquals(choices.keySet, clock.times.toSet)
+    assertEquals(choices(0.25), "nbSeconds")
+    assertEquals(choices(1.5), "nbSeconds")
+    assertEquals(choices(1d), "nbMinutes")
+    val time = lila.common.Form.numberInDouble(clock.times)
+    assertEquals(time.bind(Map("" -> "0.25")), Right(0.25))
+    assertEquals(time.bind(Map("" -> "0.3")).left.toOption.get.head.message, "validation:mustBeOneOf")
+    val ages = lila.gathering.ConditionForm
+    assertEquals(ages.accountAgeChoices.toMap.apply("1095"), "nbYears")
+    assert(ages.accountAge.bind(Map("" -> "1095")).isRight)
+    assert(ages.accountAge.bind(Map("" -> "1096")).isLeft)
+    assertEquals(TournamentForm.minuteValues(Some(tournament)), TournamentForm.minutes)
+    assertEquals(
+      TournamentForm.minuteValues(Some(tournament.copy(minutes = 47))),
+      TournamentForm.minutes :+ 47
+    )
+
   test("tournaments default to Tiantian and freeze selection before play"):
     val tour = tournament
     assertEquals(tour.ruleset, Ruleset.Tiantian)

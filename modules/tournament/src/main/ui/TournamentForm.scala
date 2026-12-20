@@ -88,12 +88,12 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
     val fields = tourFields(form, none)
     frag(
       form3.globalError(form),
-      form3.fieldset("Tournament", toggle = true.some, disabled = fields.frozen)(
+      form3.fieldset(trans.site.tournament(), toggle = true.some, disabled = fields.frozen)(
         form3.split(fields.name, fields.minutes),
         form3.split(fields.description),
         gatheringFormUi.payouts(form.prefix("payouts"))
       ),
-      form3.fieldset("Games", toggle = true.some, disabled = fields.frozen)(
+      form3.fieldset(trans.site.games(), toggle = true.some, disabled = fields.frozen)(
         fields.clock,
         form3.split(fields.variant, fields.startPosition),
         fields.ruleset,
@@ -109,12 +109,12 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
     val fields = tourFields(form, tour.some)
     frag(
       form3.globalError(form),
-      form3.fieldset("Tournament", toggle = true.some, disabled = fields.frozen)(
+      form3.fieldset(trans.site.tournament(), toggle = true.some, disabled = fields.frozen)(
         form3.split(fields.name, fields.minutes),
         form3.split(fields.description),
         gatheringFormUi.payouts(form.prefix("payouts"))
       ),
-      form3.fieldset("Games", toggle = false.some, disabled = fields.frozen)(
+      form3.fieldset(trans.site.games(), toggle = false.some, disabled = fields.frozen)(
         fields.clock,
         form3.split(fields.variant, fields.startPosition),
         fields.ruleset,
@@ -134,7 +134,7 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
       tour: Option[Tournament]
   )(using ctx: Context)(using FormPrefix) =
     form3.fieldset(
-      "Entry conditions",
+      trans.site.entryRequirements(),
       toggle = tour.exists(_.conditions.list.nonEmpty).some,
       disabled = fields.frozen
     )(
@@ -163,7 +163,7 @@ final class TournamentForm(val helpers: Helpers, showUi: TournamentShow)(
     )
 
   def featuresFields(form: Form[?], fields: TourFields)(using ctx: Context)(using FormPrefix) =
-    form3.fieldset("Features", toggle = false.some, disabled = fields.frozen)(
+    form3.fieldset(trans.site.tournamentSettings(), toggle = false.some, disabled = fields.frozen)(
       form3.split(
         form3.checkboxGroup(
           form.prefix("berserkable"),
@@ -409,13 +409,13 @@ final class TourFields(tourForm: TournamentForm)(form: Form[?], tour: Option[Tou
   def minutes =
     form3.group(form.prefix("minutes"), trans.site.duration(), half = true):
       if tour.forall(t => lila.tournament.TournamentForm.minutes contains t.minutes)
-      then form3.select(_, TournamentForm.minuteChoicesKeepingCustom(tour))
+      then form3.select(_, TournamentForm.minuteChoices)
       else form3.input(_)(tpe := "number")
   def waitMinutes =
     form3.group(form.prefix("waitMinutes"), trans.site.timeBeforeTournamentStarts(), half = true):
       form3.select(_, TournamentForm.waitMinuteChoices)
   def waitStart =
-    form3.fieldset("Start date", toggle = tour.forall(_.isCreated).some, disabled = frozen)(
+    form3.fieldset(trans.swiss.tournStartDate(), toggle = tour.forall(_.isCreated).some, disabled = frozen)(
       form3.split(waitMinutes, startDate)
     )
   def description =

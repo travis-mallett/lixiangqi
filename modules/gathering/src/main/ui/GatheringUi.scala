@@ -97,7 +97,7 @@ final class GatheringFormUi(helpers: Helpers):
   def accountAge(field: Field)(using Translate) =
     form3.group(
       field,
-      "Minimum account age",
+      trans.site.minimumAccountAge(),
       help = titleBypass.some,
       half = true
     ):
