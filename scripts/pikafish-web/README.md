@@ -1,6 +1,6 @@
 # Pikafish web build
 
-This produces the browser engine used for live Xiangqi analysis. It pins official
+This produces the browser engine for live Xiangqi analysis, puzzles and bots. It pins official
 Pikafish release `Pikafish-2026-09-06` at commit
 `4c17cee11f888ae1d48a9494f2e2239f019f0a1f` and follows the architecture of
 [`lichess-org/lila-stockfish-web`](https://github.com/lichess-org/lila-stockfish-web):
@@ -9,13 +9,14 @@ UCI command queue, and an NNUE buffer supplied by JavaScript. The bridge streams
 Pikafish's Zstandard-distributed network directly into the evaluator using bounded
 decompression windows. It supports the replication API's rewind operation and
 rejects incomplete frames, without retaining a full decompressed intermediate.
-This reduced the observed WASM heap from approximately 461 MiB to 320 MiB with the
-pinned full network. That measures WASM allocation, not total browser memory.
-The standalone bot uses one search thread and a 16 MiB hash table; the full
-network remains a substantial mobile cost.
+Streaming brought the observed WASM heap from approximately 461 MiB to 320 MiB.
+Compact rank and file attack tables brought it to about 274 MiB in the two-thread
+smoke test with the same network. Total browser memory also includes the page,
+workers and JavaScript buffers. The standalone bot uses one search thread and a
+16 MiB hash table.
 
 Install and activate Emscripten 5.0.7, place the matching `pikafish.nnue` at
-`.tools/pikafish/pikafish.nnue`, then run:
+`.runtime/pikafish/pikafish.nnue`, then run:
 
 ```console
 python scripts/pikafish-web/build.py
@@ -44,17 +45,60 @@ in Git; do not add the generated network or upload it to GitHub LFS.
 The universal native binaries select the available CPU instruction set themselves.
 Stop running engine workers before updating their executable and network.
 
-The browser build retains the full official evaluator and search, using the
-upstream WASM/SSE4.1 SIMD configuration and pthreads. The patch only adapts the
-UCI input queue, in-memory network loading and version identification. Unlike
-the previous integration, upstream network verification remains enabled. Invalid
-FEN/UCI commands in this release terminate the engine; callers must supply full
-six-field FENs and legal history, and surface engine errors.
+The browser build uses the official network, WASM/SSE4.1 SIMD and pthreads.
+`pikafish-web.patch` adapts the UCI input queue, network loading and version
+identification. Network verification stays enabled. Callers must supply full
+six-field FENs and legal history and surface any engine errors. Invalid commands
+can terminate the engine.
+
+## Bounded puzzle search
+
+The browser and adult mobile app compile the same `scripts/pikafish/mate`
+sources. Their compact attack tables implement the same geometry for all modes.
+Only ordinary off-tree mate adjudication requests the additional search mode.
+Normal analysis, hints and tactics use ordinary UCI search.
+
+For an unrestricted position after the player moves, use one principal variation,
+all legal defenses and `go movetime 2000 puzzlemate R`. In the clients,
+deduct elapsed time since submission and reserve time for the final rules
+replay. The reserve is twice the initial move latency, capped at 200 ms.
+Replace `R` with the
+number of **future player turns** (1 through 48). When supplying `searchmoves`,
+put it last and include every defense exactly once. A disagreement with the
+engine's legal move list leaves the position unscored. The engine reserves
+up to 60 ms for dispatch and returning the result.
+Both the solver and Pikafish share the configured workers and deadline.
+The first second is the normal display delay. The native search continues
+without a restart if it has no decision then. A counter-mate can only
+end an attempt early after the solver has verified all replies. If the
+ordinary search reaches its internal depth ceiling first, the solver can
+use the rest of the clock to finish the decision.
+
+The short solver can emit `score mate -N proved` with a terminal line, or
+`score nomate R proved` with one escaping defense. A verified escape rules
+out an in-budget win. A longer mate may still exist. An unfinished proof
+returns control to Pikafish. Its regular mate score still requires a matching
+best move and a legal terminal line. A centipawn score never establishes mate.
+Clients retain the last exact single-PV result matching the final move, even
+when the chosen worker reports a lower depth than the progress display.
+
+For `R <= 9`, the helpers or a lone worker enforce the turn limit once
+search depth is within six plies of the cutoff. With multiple workers the
+main worker can still find a longer mate for feedback. At any distance,
+if one worker finds a longer mate, all workers enforce the limit. A live position at the cutoff counts as
+survival for this search only. Workers use separate transposition table
+keys for different remaining move counts. They can exchange mate bounds
+that fit the allowance. A cutoff evaluation cannot serve as a proof.
+
+To recognize quiet attacks, the search also asks whether passing would
+expose the defender to a checking mate within two turns. That probe guides
+move selection and can extend a capture-only search to examine real replies.
+The hypothetical pass never counts as a defense or establishes a win.
 
 ## Redistribution
 
 Every browser build publishes `pikafish-source.tar.gz` beside the executable.
-It contains the exact patched upstream tree, bridge, patch, release manifest and
+It contains the exact patched upstream tree, bridge, patches, release manifest and
 build scripts. `AUTHORS`, `COPYING.txt`, `UPSTREAM-README.md`, `NNUE-License.md`,
 `SOURCE.txt` and `NOTICE.html` accompany the executable and network. The analysis
 engine name links to the notices. Preserve these files when deploying or mirroring.
@@ -73,8 +117,8 @@ python scripts/pikafish-web/build.py --source-dir Pikafish --nnue pikafish.nnue
 node scripts/pikafish-web/smoke.mjs
 ```
 
-Browser bridge files and modifications were updated by LiXiangQi contributors
-on 2026-11-03. No playing-strength reduction or smaller network is applied.
+LiXiangQi contributors updated the engine modifications on 2026-12-18.
+All modes use the full network.
 
 The loader uses the asset manifest's content hashes, so server restarts do not
 invalidate unchanged networks. Native network loading reports invalid data as an

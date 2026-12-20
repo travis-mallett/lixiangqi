@@ -6483,20 +6483,24 @@ interface I18n {
     addAnotherTheme: string;
     /** Advanced */
     advanced: string;
-    /** Too much advantage lost */
+    /** You’re still ahead. */
+    advantageHeld: string;
+    /** A stronger move exists */
     advantageLost: string;
-    /** Could not verify this move. Retry or choose another move. No result recorded. */
+    /** Couldn’t check move */
     alternativeEvaluationUnavailable: string;
     /** Analyze */
     analyze: string;
     /** Best move! */
     bestMove: string;
+    /** Best solution! */
+    bestSolution: string;
+    /** Best solution takes %s moves. */
+    bestSolutionMoves: I18nPlural;
     /** By openings */
     byOpenings: string;
     /** Click to solve */
     clickToSolve: string;
-    /** Not the most efficient move, but continuation allowed. */
-    continuationAllowed: string;
     /** Continue the streak */
     continueTheStreak: string;
     /** Continue training */
@@ -6513,7 +6517,13 @@ interface I18n {
     easier: string;
     /** Easiest */
     easiest: string;
-    /** Evaluating Move */
+    /** %1$s · %2$s / %3$s MB */
+    engineDownloadProgress: I18nFormat;
+    /** %s MB downloaded */
+    engineDownloadSize: I18nFormat;
+    /** Couldn’t load engine */
+    engineUnavailable: string;
+    /** Checking move… */
     evaluatingMove: string;
     /** Example */
     example: string;
@@ -6525,7 +6535,7 @@ interface I18n {
     findTheBestMoveForRed: string;
     /** Find the best move for red. */
     findTheBestMoveForWhite: string;
-    /** Forced mate lost */
+    /** No mate within remaining moves */
     forcedMateLost: string;
     /** From game %s */
     fromGameLink: I18nFormat;
@@ -6535,7 +6545,7 @@ interface I18n {
     fromMyGamesNone: string;
     /** Goals */
     goals: string;
-    /** Good move */
+    /** Good move! */
     goodMove: string;
     /** Harder */
     harder: string;
@@ -6545,6 +6555,8 @@ interface I18n {
     hidden: string;
     /** Hint */
     hint: string;
+    /** Couldn’t get hint */
+    hintUnavailable: string;
     /** Puzzle history */
     history: string;
     /** Improvement areas */
@@ -6565,16 +6577,24 @@ interface I18n {
     lookupOfPlayer: string;
     /** Still winning, but too many moves: M%1$s → M%2$s */
     mateAllowanceDetail: I18nFormat;
-    /** Still winning, but too many moves */
+    /** Mate too long */
     mateExceedsAllowance: string;
+    /** Mate in %s moves. */
+    mateInMoves: I18nPlural;
     /** Mates */
     mates: string;
+    /** Mate is still forced. */
+    mateStillForced: string;
     /** Mate themes */
     mateThemes: string;
     /** Motifs */
     motifs: string;
-    /** Move allowance reached */
+    /** Out of moves */
     moveAllowanceExceeded: string;
+    /** %s moves left */
+    movesLeft: I18nPlural;
+    /** Needs %s more moves */
+    movesNeeded: I18nPlural;
     /** %s played */
     nbPlayed: I18nPlural;
     /** %s points above your puzzle rating */
@@ -6587,14 +6607,20 @@ interface I18n {
     newStreak: string;
     /** Next puzzle */
     nextPuzzle: string;
+    /** No mate found */
+    noMateFound: string;
     /** Nothing to show, go play some puzzles first! */
     noPuzzlesToShow: string;
     /** No themes qualify for this comparison in the selected period. */
     noQualifyingThemes: string;
+    /** Unscored. Try again. */
+    noResultRecorded: string;
     /** Normal */
     normal: string;
-    /** That's not the move! */
+    /** Not quite! */
     notTheMove: string;
+    /** On your last move */
+    onLastMove: string;
     /** Openings you played the most in rated games */
     openingsYouPlayedTheMost: string;
     /** Origin */
@@ -6605,6 +6631,8 @@ interface I18n {
     phases: string;
     /** Played %s times */
     playedXTimes: I18nPlural;
+    /** Preparing puzzle… */
+    preparingPuzzle: string;
     /** Puzzle complete! */
     puzzleComplete: string;
     /** Puzzle Dashboard */
@@ -6629,19 +6657,21 @@ interface I18n {
     ratingX: I18nFormat;
     /** Recommended */
     recommended: string;
-    /** Reference solution: %s moves. */
-    referenceSolutionMoves: I18nPlural;
     /** Restart */
     restart: string;
     /** Restart puzzle */
     restartPuzzle: string;
+    /** Retry to continue. */
+    retryToContinue: string;
+    /** Review the best moves. */
+    reviewSolution: string;
     /** Search puzzles */
     searchPuzzles: string;
-    /** The main solution is ready. Some alternative lines could not load. Select Retry to load them. */
+    /** Some lines didn’t load. */
     solutionBranchesUnavailable: string;
     /** solved */
     solved: string;
-    /** Puzzle solved in %s moves. */
+    /** Solved in %s moves. */
     solvedInMoves: I18nPlural;
     /** Special moves */
     specialMoves: string;
@@ -6653,14 +6683,14 @@ interface I18n {
     strengthDescription: string;
     /** Strengths */
     strengths: string;
-    /** This is the best move */
-    thisIsTheBestMove: string;
     /** To get personalised puzzles: */
     toGetPersonalizedPuzzles: string;
     /** Try again */
     tryAgain: string;
     /** Try another move */
     tryAnotherMove: string;
+    /** Try a shorter line */
+    tryShorterLine: string;
     /** Try something else. */
     trySomethingElse: string;
     /** Great puzzle! */
@@ -9393,6 +9423,34 @@ interface I18n {
     manchuTitle: string;
     /** Checkmate and stalemate both win. Three repetitions draw unless exactly one side gives perpetual check, in which case that side loses. Fifty moves by each player without a capture also draw. Manchu+ does not use Tiantian chasing adjudication. */
     manchuWinningText: string;
+    /** Continuous mode */
+    mapContinuous: string;
+    /** Well done! */
+    mapCorrect: string;
+    /** Journey complete */
+    mapFinished: string;
+    /** Good for Beginners */
+    mapForBeginners: string;
+    /** Could not load the puzzle map. */
+    mapLoadError: string;
+    /** Finish the current step first. */
+    mapLocked: string;
+    /** New */
+    mapNew: string;
+    /** Could not save progress. Please try again. */
+    mapSaveError: string;
+    /** Map */
+    mapScroll: string;
+    /** Sign-In to Save Progress */
+    mapSignIn: string;
+    /** Solve Puzzles */
+    mapSolve: string;
+    /** Step */
+    mapStep: string;
+    /** Find the winning move. */
+    mapTurn: string;
+    /** View map */
+    mapWatch: string;
     /** You can only upload %s images here. */
     markdownImageUploadLimit: I18nFormat;
     /** %s is available for formatting. */
@@ -10021,6 +10079,8 @@ interface I18n {
     puzzleAboutThemes: string;
     /** Xiangqi tactics trainer */
     puzzleDesc: string;
+    /** Puzzle Map */
+    puzzleMap: string;
     /** Replaying %s puzzles */
     puzzleReplayingTheme: I18nFormat;
     /** Puzzles */
@@ -14055,6 +14115,8 @@ interface I18n {
     forumUser: string;
     /** [You can't access this team forum post] */
     forumYouCantAccessThisTeamForumPost: string;
+    /** Friendly sites */
+    friendlySites: string;
     /** Analysis board */
     gameCatalogAnalysisBoard: string;
     /** Analysis controls */

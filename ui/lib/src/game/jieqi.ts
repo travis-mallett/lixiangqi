@@ -82,5 +82,9 @@ export function randomReveal(
 /** Chance outcomes distinguish branches even when the board position is identical. */
 export function jieqiOutcomeSuffix(state: RulesState): string {
   const captured = state.captures?.find(c => c.ply === state.ply && c.concealed)?.role;
-  return (state.reveal || captured ? '~' + (state.reveal ?? '') : '') + (captured ? '~' + captured : '');
+  return revealSuffix(state.reveal, captured);
+}
+
+export function revealSuffix(reveal?: string | null, captured?: string | null): string {
+  return (reveal || captured ? '~' + (reveal ?? '') : '') + (captured ? '~' + captured : '');
 }

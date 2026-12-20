@@ -15,6 +15,24 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
 
   private val themeLesson = new PuzzleThemeLessonUi(helpers)
 
+  def course(pref: JsObject)(using ctx: Context) =
+    Page(trans.site.puzzleMap.txt())
+      .css("puzzle.map")
+      .csp(_.withWebAssembly)
+      .i18n(_.puzzle)
+      .js(
+        PageModule(
+          "puzzle.map",
+          Json.obj(
+            "pref" -> pref,
+            "user" -> ctx.me.map(_.userId.value),
+            "picture" -> ctx.me.flatMap(_.value.pictureUrl)
+          )
+        )
+      )
+      .hrefLangs(lila.ui.LangPath(routes.Puzzle.course)):
+        main(cls := "puzzle-map", id := "puzzle-map")(trans.site.puzzleMap())
+
   def show(
       puzzle: lila.puzzle.Puzzle,
       data: JsObject,

@@ -7,6 +7,7 @@ import type { EngineAnalysis, EngineScore } from 'lib/ceval/engines/pikafishProt
 import { PuzzleSolutions, defenderDelay } from '../src/solutions.ts';
 import {
   adjudicateAlternative,
+  hasUsableScore,
   makeObjective,
   playerScore,
   playerMoveAllowance,
@@ -16,6 +17,14 @@ import {
 import { fixturePositions } from './positionFixtures.ts';
 
 const fen = '4k4/9/9/9/4p4/9/9/9/9/R3K4 w - - 0 1';
+test('escape certificates must match the search horizon and cannot count as an evaluation', () => {
+  assert.equal(hasUsableScore(analysis({ noMate: 3 }), 3), true);
+  assert.equal(hasUsableScore(analysis({ noMate: 3 }), 2), false);
+  assert.equal(hasUsableScore(analysis({ noMate: 3 })), false);
+  assert.equal(hasUsableScore(analysis({ noMate: 3, redMate: 2 }), 3), false);
+  assert.equal(hasUsableScore(analysis({ noMate: 3, bound: 'lower' }), 3), false);
+});
+
 const state = (gameResult = '*'): RulesState => ({
   fen,
   gameResult,
@@ -62,8 +71,10 @@ test('root and nested alternatives share prefixes, preserve all leaves, and prov
   assert.equal(tree.at(a2)?.complete, true);
 });
 
-test('reply delay exceeds every configured animation and never falls below 750ms', () => {
-  for (const animation of [0, 120, 250, 500]) assert.equal(defenderDelay(animation), 750);
+test('reply delay exceeds every configured animation and never falls below 1000ms', () => {
+  for (const animation of [0, 120, 250, 500]) assert.equal(defenderDelay(animation), 1000);
+  assert.equal(defenderDelay(250, 650), 350);
+  assert.equal(defenderDelay(250, 1050), 0);
   assert.equal(defenderDelay(1000), 1100);
 });
 
@@ -111,11 +122,11 @@ test('mate beyond the remaining budget is distinct from losing mate', () => {
   });
   assert.deepEqual(adjudicateAlternative(objective(), state(), analysis({ redCp: 3000 }), 6), {
     result: 'fail',
-    reason: 'forcedMateLost',
+    reason: 'noMateFound',
   });
   assert.deepEqual(adjudicateAlternative(objective(), state(), analysis({ redMate: -2 }), 6), {
     result: 'fail',
-    reason: 'forcedMateLost',
+    reason: 'noMateFound',
   });
 });
 
@@ -174,7 +185,14 @@ test('native continuation validation preserves history and accepts wins for eith
   let result = '1-0';
   t.mock.method(globalThis, 'fetch', async (_url, init) => {
     requests.push(JSON.parse(init!.body as string));
-    return new Response(JSON.stringify(state(result)));
+    return new Response(
+      JSON.stringify({
+        moves: [
+          { move: 'e10d10', state: state() },
+          { move: 'a1a2', state: state(result) },
+        ],
+      }),
+    );
   });
   for (const player of ['red', 'black'] as const) {
     result = player === 'red' ? '1-0' : '0-1';
@@ -184,10 +202,11 @@ test('native continuation validation preserves history and accepts wins for eith
       { ...state(), turn: player === 'red' ? 'black' : 'red' },
       evaluation,
       2,
-      { initialFen: fen, moves: ['a1a4'] },
+      { initialFen: fen, moves: [player === 'red' ? 'a1a4' : 'a1a3'], ruleset: 'unrestricted-v1' },
     );
     assert.ok(continuation);
-    assert.deepEqual(requests.at(-1).moves, ['a1a4', 'e10d10', 'a1a2']);
+    assert.deepEqual(requests.at(-1).moves, [player === 'red' ? 'a1a4' : 'a1a3']);
+    assert.deepEqual(requests.at(-1).variation, ['e10d10', 'a1a2']);
     assert.equal(
       adjudicateAlternative(objective({ player }), state(), evaluation, 2, continuation).result,
       'continue',
@@ -202,10 +221,27 @@ test('unfinished, drawn, illegal, and inconsistent continuations remain unverifi
     globalThis,
     'fetch',
     async () =>
-      new Response(JSON.stringify(status === 200 ? state(result) : { error: 'invalid PV' }), { status }),
+      new Response(
+        JSON.stringify(
+          status === 200
+            ? {
+                moves: [
+                  { move: 'e10d10', state: state() },
+                  { move: 'a1a2', state: state(result) },
+                ],
+              }
+            : { error: 'invalid PV' },
+        ),
+        { status },
+      ),
   );
+  let moveNumber = 1;
   const validate = (evaluation = analysis({ redMate: 1 })) =>
-    winningContinuation(objective(), state(), evaluation, 1, { initialFen: fen, moves: [] });
+    winningContinuation(objective(), state(), evaluation, 1, {
+      initialFen: fen.replace(/1$/, String(++moveNumber)),
+      moves: ['a1a4'],
+      ruleset: 'unrestricted-v1',
+    });
   for (result of ['*', '1/2-1/2', '0-1']) assert.equal(await validate(), undefined);
   status = 400;
   assert.equal(await validate(), undefined);

@@ -203,6 +203,7 @@
   <string name="modNbGames">Кількість партій</string>
   <string name="modRecentInboxMessages">Нещодавні приватні повідомлення</string>
   <string name="modIsFollowingThisUser">стежить за цим користувачем</string>
+  <string name="friendlySites">Дружні сайти</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Сторінку не знайдено!</string>
   <string name="baseTheHomepage">головну сторінку</string>

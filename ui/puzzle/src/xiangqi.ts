@@ -10,6 +10,7 @@ import type { PuzzleData } from './interfaces';
 export type XiangqiPuzzleNode = TreeNode & {
   state: RulesState;
   chineseNotation?: string;
+  attempt?: { published: boolean; used: number; searched: boolean; allowanceActive: boolean };
 };
 
 export function buildSolutionTree({ puzzle }: PuzzleData) {

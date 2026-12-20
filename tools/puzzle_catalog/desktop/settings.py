@@ -9,6 +9,8 @@ from pathlib import Path
 import sys
 from uuid import uuid4
 
+from tools.xiangqi_data.pikafish import BUNDLED_EXECUTABLE
+
 ROOT = Path(__file__).resolve().parents[3]
 STATE = ROOT / "data/local/puzzle-studio"
 
@@ -46,11 +48,7 @@ class Settings:
     deployment_root: str = str(ROOT.with_name("lixiangqi-beta-deployment"))
     publication_origin: str = "https://lixiangqi.com"
     preview_publication_origin: str = "http://localhost:9663"
-    engine: str = str(
-        ROOT
-        / ".tools/pikafish"
-        / ("Windows/pikafish.exe" if os.name == "nt" else "Linux/pikafish")
-    )
+    engine: str = str(BUNDLED_EXECUTABLE)
     discovery_workers: int = max(1, min(4, (os.cpu_count() or 4) // 4))
     categorizer_workers: int = max(1, min(2, (os.cpu_count() or 4) // 4))
     verifier_workers: int = 1
@@ -73,20 +71,13 @@ class Settings:
         update_loopback = value.preview_publication_origin == "http://127.0.0.1:9663"
         if update_loopback:
             value.preview_publication_origin = "http://localhost:9663"
-        old_engine = (
-            ROOT
-            / ".tools/pikafish"
-            / (
-                "Windows/pikafish-avx2.exe"
-                if os.name == "nt"
-                else "Linux/pikafish-avx2"
-            )
-        )
-        update_engine = (
-            isinstance(value.engine, str) and Path(value.engine) == old_engine
-        )
+        old_engine = ROOT / ".tools" / BUNDLED_EXECUTABLE.relative_to(ROOT / ".runtime")
+        update_engine = isinstance(value.engine, str) and Path(value.engine) in {
+            old_engine,
+            old_engine.with_name("pikafish-avx2" + old_engine.suffix),
+        }
         if update_engine:
-            value.engine = cls().engine
+            value.engine = str(BUNDLED_EXECUTABLE)
         value.validate()
         if set(data) & RETIRED_PREFERENCES or update_loopback or update_engine:
             backup = path.with_name(

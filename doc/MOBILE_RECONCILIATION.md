@@ -1,5 +1,190 @@
 # Website and mobile reconciliation
 
+## December 19, 2026 — Explorer migration dependencies
+
+Website base `a02ad75fa6`, working `pikafish_rules.py` SHA-256 prefix
+`57cb5d7a4f8d`, sibling `push-local-live.ps1` prefix `bd5c618a4070`.
+Explorer now packages `pikafish.py` for puzzle publication and playback.
+Local release validation imports all staged migrations before upload.
+The adult app and Xiangqi Kids both use the unchanged puzzle batch API.
+Neither runs the Python migrations or needs a native update. Both
+checkpoints stay in place.
+
+The check rejected the failed package. Local preparation passed with the
+corrected package, as did 106 deployment tests and 21 migration tests.
+Both staged puzzle migrations ran twice against disposable MongoDB.
+The next normal deployment rebuilds Explorer automatically.
+
+## December 19, 2026 — Preview snapshot retention
+
+Website base `a02ad75fa6`, retention SHA-256 prefix `61453197049a`.
+Only the preview export and local recovery directories change. Neither
+the adult app nor Xiangqi Kids reads these directories. No API, mobile
+release, checkpoint or server deployment changes are needed. Verified
+with 24 environment-data tests, matching local and server manifests,
+and a repeat dry run after cleanup.
+
+## December 19, 2026 — Windows preview dependencies
+
+Website base `a02ad75fa6`, launcher SHA-256 prefix `3d475ddc8247`.
+The Windows launcher and local build tools use `.runtime/`. Neither the
+adult app nor Xiangqi Kids uses the checkout's Windows executables. Engine
+versions, gameplay and API contracts are unchanged. No native changes,
+checkpoint updates or server rollout are required. The sibling deployment
+scripts use the new local paths and retain the packaged Linux engine path.
+Verified 85 focused tests, a full launch without `.tools/`, HTTP 200 on
+the homepage, training and image health endpoints, and shutdown cleanup.
+
+## December 19, 2026 — Puzzle seed migration
+
+Website base `a02ad75fa6`, PuzzleFinisher SHA-256 prefix `9d50c7cc82ff`,
+replay `c5099b4587f7`, migration `4b921363fb6c`. The adult app reads server
+ratings and history deltas in the puzzle history and session chart. Kids uses
+account-aware batch selection without a rating panel. Both inherit the
+300 start and zero puzzle floor from the server. Neither API shape, offline
+result submission nor rewards change. No native release or checkpoint move.
+Verified the consumers by inspection, the Scala puzzle suite (one Lotus
+integration test skipped) and isolated replay with full path coverage.
+Deploy the matching server and push-local-live migration together.
+
+## December 19, 2026 — External Xiangqi records
+
+The [import guide](XIANGQI_IMPORT.md) covers PGN, Chinese text, coordinates,
+DhtmlXQ and Standard FEN. Adult analysis inherits the server parser through
+`/api/analysis/import`. The app sends tagged records and engine moves intact.
+Friend and computer setup normalize diagrams before local preview and submission.
+Kids has no external game, custom-position or analysis input. Its repository
+uses the same API contract for internal records and needs no release.
+
+Website base `a02ad75fa6f3`, importer SHA-256 prefix `6d5d05ee53c2`, move
+reader `d756116b24a4`. Adult base `58ebaa2ba201`, setup `91c5e9429f16`,
+analysis input `24f7565893af`. The adult `externalXiangqiImport` receipt
+pins the reviewed sources. All seven ElephantChess FAQ records round-tripped
+through English and Chinese notation. The website passed 964 frontend tests.
+Flutter analysis and tracker checks passed, with 1,033 tests passed and
+19 skipped. Physical devices and iOS were not tested. Deploy the server
+and assets and rebuild the adult app. No migration or checkpoint changes.
+
+## December 18, 2026 — Forced mates outside the puzzle tree
+
+Regular mate puzzles on the website and in the adult app now use the same
+local search. After a deviation, any forced win within the remaining turns
+qualifies. A stored reply, qualifying win or proved escape waits until the
+one-second mark. An undecided search keeps its work for up to four seconds
+in total. A later decision plays immediately. A timeout fails the attempt
+and allows a fresh search on a practice retry. Engine or rule errors stay
+unscored. The short solver checks every legal defense for a win. Both clients
+keep the final score with its matching move. With nine turns or fewer
+a lone worker also enforces the turn limit near the search horizon.
+For more than three remaining solver turns, both clients now use
+`max(1, logical CPUs - 1)` workers. The previous two-core exception and
+seven-worker boost limit are gone. The web evaluator (`1b4c09f15eb0`)
+and adult evaluator (`0f93730731d7`) agree at the three-turn boundary.
+The adult bridge reuses the network when resizing the worker pool.
+Xiangqi Kids plays strict solutions
+(`puzzle_player_page.dart` SHA-256 prefix `6545c0fd41f7`) and never calls
+the off-tree evaluator. No Kids release is needed.
+
+Website base `a02ad75fa6f3`, working SHA-256 prefixes `7012ca8a96cd`
+for the engine and `b8bc849c211d` for the protocol. The adult
+`puzzleMatePlayback` receipt includes both trees and the native bridge
+(`514fa2592f3e`). Neither broad checkpoint moved.
+
+The playback-only release passed its production build, formatting, lint,
+and 944 website tests. The shared checkout passed 116 focused web tests.
+Edge selected 31 and 16 workers on a 32-CPU device across the threshold.
+Rating controls and result submission are unchanged. Native libraries did
+not change. Flutter analysis and tracker checks passed. Flutter passed
+1,032 tests with 19 skipped. See the
+[timing and proof checks](../tools/mate_solver/RESULTS.md) for the limits
+of the emulator measurements. Physical phones and iOS remain untested.
+Ship the web bundle with the matching hashed engine and rebuild the adult
+app independently. No API change or data migration.
+
+## December 17, 2026 — Replaying Study moves on the board
+
+Playing an existing child navigates to its exact move and reveal outcome.
+With sync off, Study now follows the contributor's own new variation while
+they are still on its parent. The shared web analysis controller also serves
+standalone analysis and private game notebooks. Website base `a02ad75fa6f3`,
+working SHA-256 prefixes `a837657beb87` (socket.ts), `ab46a8e4da65`
+(studyCtrl.ts), `1c922682600f` (ctrl.ts) and `493ba1e60e7b` (jieqi.ts).
+
+The production build and 934 web tests passed. Local browser checks covered
+editable Studies in all seven supported variants, standalone analysis and
+timed and correspondence notebooks. Three Kingdoms uses its own tree and
+already follows an existing action by actor.
+
+Adult mobile opens Study on the website. Native BoardSession.submit already
+selects matching children by move and reveal suffix (board_session.dart
+`29fd1605ac87`). All 40 board session and analysis tests in the focused run
+passed. Kids has no Study or analysis workspace. Rebuild web assets only.
+No native release, server migration or checkpoint change.
+
+## December 17, 2026 — Overlapping variation arrows
+
+Study, relay and analysis boards now paint branch numbers after all arrows.
+ChessgroundX preserves that order when retaining existing SVG nodes during
+updates. Adult mobile paints the same numbers last in its board overlay.
+Xiangqi Kids has no study or analysis variations. No Kids change is needed.
+
+Website base `a02ad75fa6f3` with working SHA-256 prefixes `6cfe7f06d63a`
+for boardArrows.ts and `87345d676f2e` for the ChessgroundX patch. The adult
+overlay is `be2a0e18e557`. The adult `variationBadges` receipt records the
+full hashes. Neither broad checkpoint moved.
+
+The production build and 931 web tests passed. Chromium and Firefox showed
+R2+5 and R2+6 in both orientations at 390, 900 and 1440 pixels in light and
+dark themes. Checked both glow extremes on 33 catalogue entries and live
+Standard private analysis in both orientations with normal and reduced motion.
+Flutter analysis and the Android debug build passed. Adult tests passed
+1,023 with 19 skipped, including a pixel comparison in both orientations.
+Ship the rebuilt web assets and adult app independently. No API or migration.
+
+## December 17, 2026 — Complete board artwork
+
+The [renderer implementation and verification](board-renderer-review/implementation.md)
+cover the website at `a02ad75fa6f3` with the shared artwork gate `e7acba13ae51`
+and ChessgroundX patch `48a6d19209a5` (working file SHA-256 prefixes).
+The web renderer groups resting faces and only reveals a position after its
+required images are ready. The website changes to CSS, list scheduling and
+browser event handling have no Flutter counterpart.
+
+Adult mobile already guards its rectangular renderer. Three Kingdoms now
+waits for the graph artwork, faces and shadows before painting and accepting
+input (`kingdom_board.dart`, `90dcf4d433fb`). Kids now guards input, requests
+the visible images and supports retry (`xiangqi_board.dart`, `c5c80850d783`).
+Native analysis passed. Adult tests passed 1,022 with 19 skipped and Kids
+passed 256 with one skipped. Both Android debug builds passed. Both apps
+have light and dark widget captures. iOS builds require macOS.
+Both `rendererArtwork` receipts leave the broader checkpoints intact.
+Release each client independently. No API, asset, migration or variant additions.
+
+## December 15, 2026 — Banqi board stability
+
+Website `a02ad75fa6` with `ui/lib/src/boardLayout.ts` SHA-256 prefix
+`701321c3b2cc` uses the resolved CSS height of board captions. At 125% display
+scaling Firefox previously alternated between 43 and 44 pixels for the same
+turn label. The corrected desktop board stayed stable for 240 frames.
+Firefox and Chromium passed live correspondence and private analysis checks
+at 2048, 960 and 390 pixels in both orientations, including reduced motion.
+The light and dark outline review covered 33 catalogue entries at both glow
+extremes. The production build and all 924 UI tests passed.
+
+Adult mobile sizes Banqi with Flutter BoardGeometry and has no browser caption
+observer. Xiangqi Kids has no Banqi gameplay. Neither needs a change or release.
+Deploy web assets only. No API, artwork, migration or checkpoint changes.
+
+## 14 December 2026 — Puzzle Map
+
+The playback revision adds opt-in continuous play within each map to both native players and the website. The adult app and website remove manual pause and step suffixes. The website uses shared theme styles and a silent lobby link. Kids retains its own world controls. This is client-only and uses the same endpoints. Five browser cases cover persistence, regular returns and both map boundaries.
+
+The [course player](puzzle-map/playback.md) reads the first 135 lessons for the website and adult app and the first 90 for Kids. The adult artwork is isolated from the lobby. Kids retains its illustrated worlds. Both apps resume the same ordered lessons for an account. Automatic prompts differ from requested hints. Corrections advance the cursor and preserve the first reward decision. The website stores that cursor on the existing Kids decision records. Earlier wallet credit remains valid and spending does not change the cursor.
+
+The website passed 267 frontend tests and 12 focused Scala tests, including isolated MongoDB reads, duplicate decisions and corrected solves. The staged database matched the source SHA-256. The adult suite passed 1,020 tests with 19 skipped. Kids passed 256 with one skipped. Both analyzers and both Android debug builds passed. All 31 bundled artwork files matched the website. Four browser tests passed, including both map transitions with reduced motion enabled. The browser check exercised a corrected first group, the introductions of the later maps, review navigation and the last lesson. The two mobile receipts record source fingerprints under `puzzleMapCourse`. Neither broad checkpoint moved.
+
+Deploy the website, staged SQLite edition and public assets before releasing either app. No new wallet or account migration. No live deployment. Check iOS on macOS and a real signed-in account across devices before release.
+
 ## December 13, 2026 — puzzle performance and retry sessions
 
 The adult app now shows first-try accuracy, replay outcomes, a playable
@@ -2383,3 +2568,91 @@ native Vietnamese rules screen shows its localized title and rules in light
 and dark themes. Deploy the
 website server and translation assets for server-rendered messages. Ship the
 adult binary for its refreshed native strings. No data migration is needed.
+
+### Puzzle map playback preferences · 2026-12-14
+
+The adult player centers the portrait board and shares rated, continuous and
+background image preferences through the signed-in website account. Guests
+keep local choices. Kids uses its independent layout and local settings.
+Ship the website API and assets before the adult app. No migration is needed.
+See coursePreferences in both app receipts for fingerprints and verification.
+
+### Puzzle map website navigation · 2026-12-14
+
+Website a02ad75fa6 with working tree SHA-256 prefixes 1961f275e546 (map CSS)
+and 23557ac3e492 (map TypeScript) removes the map exit link and keeps the
+site dropdowns accessible. Neither native app uses the website header or
+its overflow rules. No mobile change or migration is needed. Rebuild web
+assets. Playwright checks the last menu item over both map and player.
+
+### Puzzle map desktop rails · 2026-12-14
+
+Website a02ad75fa6 with puzzle.map.scss SHA-256 prefix bab402f5d680
+mirrors the regular puzzle tools rail to center desktop playback. Verified
+the board midpoint at 1260, 1440 and 1722 pixels in Edge. Rebuild website
+assets only. Neither adult nor Kids native layouts consume desktop CSS.
+
+### Puzzle Map loss weights · 2026-12-14
+
+Website a02ad75fa6 with PuzzleMap.sqlite3 SHA-256 prefix e658b1c0bac9
+removes only the lesson multiplier from eligible losses. Both adult and
+Kids course sessions submit attempts to the same server scorer. Neither
+client computes the rating change. Ship the database with the server and
+restart to clear cached lessons. No app update or rerating is needed.
+The curriculum audit passed all 6,750 lessons. Comparison with the prior
+edition confirmed identical win weights and 438 unrated demonstrations.
+
+### Puzzle Map defense playback and guest entry · 2026-12-14
+
+Website a02ad75fa6 with puzzle.map.ts SHA-256 prefix 8738cb06f339 and
+shared course_player.dart 548f443524b9. Adult and Kids now run native
+Pikafish on a missed move and rewind the temporary defense. Both retain
+their existing sign-in navigation. The guest link belongs to the site.
+Ship the web page WebAssembly permission with the assets and translation
+and rebuild each app. No scoring migration. Both Dart analyses passed,
+along with 6 adult tests and 23 Kids tests. The browser exercised a real
+engine reply. The native tests cover recovery without a live engine.
+
+### Puzzle reply timing and settings · 2026-12-14
+
+Website a02ad75fa6 with SHA-256 prefixes baa3a1a7eb5f (solutions.ts)
+and c451ab8bfe82 (puzzle.map.ts). All three clients share a 1,000 ms
+puzzle search budget and count elapsed work toward reply timing. Kids
+passes the budget through the native bridge and preserves 3,500 ms for
+bot hints. Rebuild both mobile apps, including the Kids native library,
+and publish web assets. The shared website dialog only affects the web.
+Verified 70 web puzzle tests, 48 adult tests, 256 Kids tests with one skip,
+and a Kids Android debug build. No iOS build on Windows.
+
+The mobile website toolbar (puzzle.map.scss SHA-256 prefix cf58dd02bccb)
+uses the bottom edge below 940px. Checked 360, 390, 540 and landscape 844px
+in Edge. This website layout change does not affect either native app's
+independent navigation. Deploy with the same UI assets.
+
+## 2026-12-19 · Regular mate deviations
+
+Website base `a02ad75fa6f3ea6da73a62a67aab23bb27cd85ca`. SHA-256 prefixes are `31d3e0dfa817` for the WebAssembly engine, `102c7df59ef6` for the source archive and `eba3481f04f0` for the two-second timing in `ui/puzzle/src/solutions.ts`. Early results retain the one-second display floor. The existing scoring rule for a complete unresolved evaluation now applies at two seconds. Hints, tactics, Puzzle Map, the allowance and rating logic are unchanged.
+
+The adult app uses the same verified native solver snapshot and two-second controller deadline. The native snapshot check, production web build, 117 focused web tests, engine smoke tests and anonymous oam4K preview passed. No Flutter or phone run for this revision. Kids follows published solutions and has no off-tree mate evaluation to port. Ship the hashed web assets together and rebuild the adult application for its next release. No server migration or checkpoint change. The requested local preview remains available.
+
+## 2026-12-19 · Remaining-move feedback
+
+Website base `a02ad75fa6f3ea6da73a62a67aab23bb27cd85ca`. The regular mate fallback now says “No mate within remaining moves” in English, with corresponding web translations. The specific message still shows the required count when available. SHA-256 prefixes are `df9e8f052690` for translation/source/puzzle.xml and `5915b0cca711` for the adult app English catalogue. Adult localization sources and generated fallback strings match. Kids has no off-solution mate evaluation. The production web build, XML validation, translation lint, 117 focused tests and local preview check passed. No mobile build was run. Release with the ordinary web translations and next adult build. No migration or checkpoint change.
+
+## 2026-12-19 · Shortest published puzzle solution
+
+Website base `a02ad75fa6f3ea6da73a62a67aab23bb27cd85ca`. SHA-256 prefixes are `51022c0e2063` for solutions.ts, `90c36bbe5332` for ctrl.ts and `10bbd531136e` for the English puzzle catalogue. Regular puzzle success feedback compares player turns to the shortest published line, including alternative published solutions. The original primary line still sets the allowance. The adult app uses the same comparison in both panel sizes (puzzle_panel.dart `ca47cee25847`). Kids has its own solution-only reward flow and no regular solve comparison panel. Puzzle Map is unchanged.
+
+Production assets, translation generation and checks, scoped lint, 118 focused web tests, 36 adult app tests and scoped Dart analysis passed. The local preview showed tT6ym at 390, 1152 and 1440 pixels. Ship the web translations and bundle together and include the adult changes in the next app build. No schema, API or checkpoint change.
+
+## 2026-12-19 · Regular puzzle feedback
+
+Website base `a02ad75fa6f3ea6da73a62a67aab23bb27cd85ca`. SHA-256 prefixes are `09d13a1add53` for feedback.ts, `73c73d602ed9` for xiangqiAdjudication.ts and `dbe63e1493bd` for the English catalogue. The adult panel (`5c2968be44b7`) uses the same short encouragement and separates a proved defense from an inconclusive search. Download progress stays specific to the browser. No changes to ratings, deadlines or retry behavior. Kids uses a separate solution-only flow without these alternative evaluations. Puzzle Map is unaffected.
+
+The production asset build, scoped formatting and lint, translation validation, 119 focused web tests, 36 adult tests and scoped Dart analysis passed. Checked the ykfQ9 preview and English message widths at 320, 390, 1152 and 1440 pixels. Ship matching web translations, styles and scripts. Include the adult changes with the next app build. No migration or checkpoint change.
+
+## 2026-12-19 · Regular puzzle prompt scrollbar
+
+Website base `a02ad75fa6f3ea6da73a62a67aab23bb27cd85ca`, `ui/puzzle/css/_tools.scss` SHA-256 prefix `d0cfeadb8180`. Text in the puzzle feedback panel now sizes naturally. Reproduced the one-pixel overflow on 4w4VY at 946 and 1152 pixels. Verified the rebuilt preview at 320, 390, 946, 1152 and 1440 pixels with scrollbars enabled. Scoped formatting, Stylelint, production build and 119 focused tests passed. Adult and Kids use native layouts outside this web CSS scope. Deploy the standard web assets. No app, API, data or checkpoint change.
+
+The follow-up meter check used “No mate found” with eight moves left. The original stylesheet produced a six-pixel scrollbar. The first fix removed scrolling but the text still exceeded the line box by one pixel. The final shared instruction padding (`_tools.scss` SHA-256 prefix `4aea921eceb2`) eliminates the overflow. Verified with visible Edge scrollbars at all five widths and added a passing regression test in `tests/puzzle-feedback.spec.ts`. The same web-only release and mobile disposition apply.

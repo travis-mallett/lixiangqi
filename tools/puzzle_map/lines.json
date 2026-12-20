@@ -1,0 +1,379 @@
+{
+  "doubleCannons": {
+    "intro": "A cannon needs exactly one piece in the way to give check. That piece is its screen. Line up both cannons with the enemy general so the nearer cannon is the screen for the farther one.",
+    "cues": [
+      "Start at the enemy general. Look straight across and straight up and down.",
+      "Picture three pieces in a row. General, near cannon, far cannon.",
+      "The two cannons can be far apart. Count the pieces between them.",
+      "Look for a clear path from the nearer cannon to the general.",
+      "The cannon farther from the general gives the check.",
+      "Try to leave just your other cannon between the checking cannon and the general.",
+      "An extra piece on the line can get in the way. See what can move off it.",
+      "Check the squares beside the general before you settle on a line.",
+      "Imagine a defender stepping in. Count the screens for the nearer cannon too."
+    ],
+    "questions": [
+      "Which straight line could bring both cannons into play?",
+      "What could serve as the screen here?",
+      "Does the distance between your pieces matter?",
+      "Where would an extra piece spoil the check?",
+      "Which way would the general try to slip out?",
+      "What changes if a defender steps onto that line?",
+      "Can you make both pieces work on the same turn?"
+    ],
+    "finish": [
+      "The farther cannon gives check over the nearer one. The general has no escape.",
+      "From the general, the first two pieces on that line are both your cannons. Mate!",
+      "Exactly one screen for the checking cannon, and no safe step for the general.",
+      "One cannon supplies the screen its partner needs. Together they give mate."
+    ]
+  },
+  "whiteFacedGeneral": {
+    "intro": "The two generals can never face each other on an open file. A file is a line that runs from one end of the board to the other. Your general can rule out a sideways escape from far away.",
+    "cues": [
+      "Find your own general first. Trace its file toward the other palace.",
+      "Picture the enemy general taking one step sideways. Would the two generals face?",
+      "An open file can keep the enemy general out of a perfectly empty square.",
+      "Look for a way to leave your general a clear view of the far palace.",
+      "Check each sideways step inside the palace. Which one would your general rule out?",
+      "A piece between the generals can make a sideways escape safe again.",
+      "Once your general covers one exit, count the steps that are left.",
+      "Try closing the other exits without blocking your own general’s view.",
+      "After each move, trace the open file again. Even one blocker makes a difference."
+    ],
+    "questions": [
+      "How can your general help from its own palace?",
+      "Which empty square might be off limits?",
+      "What would the two generals see after a sideways step?",
+      "Could a piece get in the way of your plan?",
+      "Which escape can you leave to your general?",
+      "Where is the last safe step?",
+      "How can you close the palace from two directions?"
+    ],
+    "finish": [
+      "A sideways step would bring the generals face to face. That empty square is off limits.",
+      "Your general covers an escape all the way across the board. No legal move remains.",
+      "Trace the open file from your general. It reaches an empty square the other one needs.",
+      "Your general stayed in its palace and still helped trap the other general."
+    ]
+  },
+  "doubleChariotsMate": {
+    "intro": "Give your chariots two jobs. One attacks the general. The other watches an empty square the general would like to step onto. Picture that escape before you choose a check.",
+    "cues": [
+      "Find an empty square next to the enemy general, inside the palace.",
+      "Try giving one chariot the job of watching a way out.",
+      "Trace a straight path from one chariot to the general and another to an exit.",
+      "Look across the rows beside the general, then along the files.",
+      "Two chariots on neighboring lines can cut off a retreat.",
+      "Before choosing a check, see which escape your other chariot can cover.",
+      "Imagine the general stepping away. Which chariot would see it there?",
+      "A chariot can guard an exit from far away if the line stays clear.",
+      "Check what each chariot would cover after the general moves."
+    ],
+    "questions": [
+      "Which open square does the general need?",
+      "How could your chariots share the work?",
+      "Where could a check leave a gap?",
+      "What can the farther chariot reach?",
+      "Which line needs to stay clear?",
+      "If the general steps away, who is waiting?",
+      "What makes one check stronger than another?"
+    ],
+    "finish": [
+      "One chariot checks. The other controls an empty escape square all by itself.",
+      "The general cannot step off the checking line to safety. Your other chariot sees to that.",
+      "Look beside the general. An empty square is covered by the second chariot.",
+      "The chariots split the work. One gives check and its partner cuts off a way out."
+    ]
+  },
+  "smotheredCannon": {
+    "intro": "The enemy general’s own pieces can crowd it in. Even an advisor guarding the palace can help you. It can serve as the one screen your cannon needs to give check.",
+    "cues": [
+      "Count the palace steps that the general’s own pieces take up.",
+      "Find the enemy advisors. One can be a useful screen.",
+      "Trace a line through an advisor to the enemy general.",
+      "Look for a cannon check with just an enemy advisor in between.",
+      "A general cannot step onto one of its own pieces.",
+      "Leave room for a single screen on the checking line.",
+      "If there is a gap beside the general, see who can cover it.",
+      "Try the defense too. Could the advisor move away to end the check?",
+      "Before you take a defender, see whether it helps keep the general trapped."
+    ],
+    "questions": [
+      "How much room does the general have?",
+      "Which defender might be helping you?",
+      "Is there a useful screen inside the palace?",
+      "Could a capture give the general more room?",
+      "Where is the gap in that crowded palace?",
+      "Can the defense change the number of screens?",
+      "Which check leaves no way out?"
+    ],
+    "finish": [
+      "The enemy advisor serves as your screen. The cannon gives mate.",
+      "The general’s own defenders helped crowd it in. An advisor made the check possible.",
+      "Only the advisor stands between your cannon and the general. That is exactly enough.",
+      "The advisor helps your cannon give check, and the defense cannot break the line."
+    ]
+  },
+  "ironBolt": {
+    "intro": "Picture a cannon on the middle file with two enemy pieces between it and the general. If one leaves the line, the other becomes a screen. That makes it hard to answer a chariot check.",
+    "cues": [
+      "Follow the middle file through the enemy palace.",
+      "Look for two defenders that can stand between a cannon and the general.",
+      "Count what would be left on the file if one defender stepped away.",
+      "With two pieces in the way, the cannon waits. With just one, it checks.",
+      "Imagine a defender leaving the middle file to help against a chariot.",
+      "Look for a chariot attack that takes advantage of the crowded middle file.",
+      "Check the general’s sideways steps as well as the middle file.",
+      "A piece that seems ready to defend may have to stay on its file.",
+      "Try answering your own check. Would moving a defender uncover another one?"
+    ],
+    "questions": [
+      "What is keeping the middle file closed?",
+      "Which defender looks free to move?",
+      "What happens if one piece leaves that file?",
+      "How could a cannon help without giving the final check?",
+      "Where can you attack while the defenders are tied down?",
+      "What would prevent a block?",
+      "Which line matters after the first check?"
+    ],
+    "finish": [
+      "The chariot gives check. The two defenders on the middle file cannot save the general.",
+      "Two defenders stand in front of your cannon. Remove either one and the other is a screen.",
+      "The middle file is locked up, and the general has no answer to the chariot.",
+      "A defender leaving that line would let the cannon check. The chariot finishes the job."
+    ]
+  },
+  "horseCannonMate": {
+    "intro": "A horse can do two jobs at once. It can be the screen for a cannon check and cover a square the general needs. Look for both jobs before you decide where the attack belongs.",
+    "cues": [
+      "Look for a straight line through a horse to the enemy general.",
+      "Picture the horse as the only piece between cannon and general.",
+      "Trace the horse’s short straight step first. That step must be clear.",
+      "Look for an escape square a horse could reach in one move.",
+      "Check whether the screen can also stop a palace escape.",
+      "A piece next to the horse can block its first step. Check the path.",
+      "Imagine the enemy general trying to take a piece beside it. Who guards that square?",
+      "Try lining up a cannon check while keeping the horse’s path to an exit clear.",
+      "Count the cannon’s screens and then check the horse’s reach."
+    ],
+    "questions": [
+      "What else could the screen do?",
+      "Which exit is within a horse’s reach?",
+      "Where does the horse need a clear first step?",
+      "Could the general escape by capturing?",
+      "What would change if the horse were gone?",
+      "Can you find a straight attack and a bent one?",
+      "Which two threats fit together?"
+    ],
+    "finish": [
+      "The cannon checks over your horse. That same horse covers an escape.",
+      "Your horse is both the cannon’s screen and the guard on a way out.",
+      "The horse leaves the cannon a perfect line and keeps the general from slipping away.",
+      "Follow the cannon’s line to the horse. Then trace the horse’s path to a palace exit."
+    ]
+  },
+  "heavenAndEarthCannons": {
+    "intro": "One cannon looks down the middle file. The other looks across the enemy back row. Just before mate, each faces two defenders. Moving one away could leave the other as a screen.",
+    "cues": [
+      "Find the square where the middle file meets the enemy back row.",
+      "Picture one cannon facing the palace from the side and one from the front.",
+      "Count the defenders on each cannon line just before the finish.",
+      "Two defenders on a line can get in each other’s way.",
+      "Imagine one defender leaving its partner alone in front of a cannon.",
+      "Look at the squares just beside the general and directly in front.",
+      "A chariot or a soldier can give the last check from close up.",
+      "Think twice about a defender that seems able to capture. What would it uncover?",
+      "Test the final check against both cannon lines."
+    ],
+    "questions": [
+      "Which two lines meet at the general’s home square?",
+      "What could hold the palace defenders in place?",
+      "Which piece would be left as a screen?",
+      "How close could an attacker get?",
+      "What would a capture open up?",
+      "Can the defense handle both directions?",
+      "Where is there room to finish?"
+    ],
+    "finish": [
+      "The cannons lined up in two directions. The close check settled it.",
+      "One cannon watched the back row and the other watched the middle file. Mate!",
+      "Just before mate, each cannon faced two defenders. Neither line offered a way out.",
+      "The cannons kept pressure on the palace while another piece gave the final check."
+    ]
+  },
+  "crowningMate": {
+    "intro": "Picture the general between two advisors on the back row. Place your chariot or soldier right in front of it with a cannon behind. The piece in front gives check and serves as a screen too.",
+    "cues": [
+      "Find the center of the enemy palace, one step in from the back row.",
+      "Picture a crown on that middle square, right next to the general.",
+      "A soldier or a chariot can check from the center of the palace.",
+      "Look down the middle file for a cannon that can back up the crown.",
+      "Count the pieces the cannon needs between itself and the general.",
+      "Try to make the front piece give check and serve as a screen at the same time.",
+      "Notice where the advisors would stand on either side of the general.",
+      "If an advisor took the crown, what would be left in front of the cannon?",
+      "Check whether the general could safely take the piece in front."
+    ],
+    "questions": [
+      "Which square is closest to the general’s home square from the front?",
+      "What could check from the palace center?",
+      "How can a single piece help give two checks?",
+      "What would an advisor leave behind?",
+      "Who guards the center?",
+      "Where could the general step sideways?",
+      "Can one reply stop both attacks?"
+    ],
+    "finish": [
+      "Your piece in the center checks the general and gives the cannon its screen. Double check!",
+      "The advisors occupy the side squares. Your crown and cannon attack along the middle file.",
+      "The general faces two checks, one from right next door and one from the cannon behind it.",
+      "Even an advisor taking the crown would leave a screen for your cannon."
+    ]
+  },
+  "cannonsSandwichingChariot": {
+    "intro": "Think of the two cannons as a pair. Together they cover one line while a chariot covers the next. Either the pair or the chariot can give the final check.",
+    "cues": [
+      "Find both cannons and a chariot. Compare the lines they can reach.",
+      "Picture the two cannons working together, one as the other’s screen.",
+      "Look for neighboring rows or files near the general.",
+      "A chariot needs a clear line. A cannon needs one screen to attack.",
+      "See where a step away from a chariot check would take the general.",
+      "Now imagine a double-cannon check. What could the chariot guard?",
+      "Check the line a piece leaves as well as the line it joins.",
+      "Look for a way to cover one empty exit with the attack beside it.",
+      "Test both jobs for the chariot. It can give check or cut off a retreat."
+    ],
+    "questions": [
+      "Which two pieces can act as a pair?",
+      "Where do you need a clear line?",
+      "Where would a screen help?",
+      "What opens up when a piece changes lines?",
+      "Which way could the general step off the checking line?",
+      "Can the same three pieces trade jobs?",
+      "How could you keep control of two neighboring lines?"
+    ],
+    "finish": [
+      "The chariot and the paired cannons cover neighboring lines. There is no safe step across.",
+      "One line gives check. On the next, the other part of your attack covers an escape.",
+      "See how the cannons work as a pair while the chariot takes care of the line beside them.",
+      "The general needs a way off the checking line. Your three pieces have that covered."
+    ]
+  },
+  "doubleToastMate": {
+    "intro": "Two cannons take turns checking from the same square. The first captures there and is taken in reply. That puts a new target on the very square where the second cannon can give mate.",
+    "cues": [
+      "Look for a square worth visiting twice.",
+      "A defender that takes a checking cannon can become the next target.",
+      "Count exactly one screen on the way to a cannon capture.",
+      "After a capture, count the screens again. The first cannon may be gone.",
+      "Picture the last three captures all landing on one square.",
+      "To check after a capture, the cannon also needs a screen toward the general.",
+      "Compare the path to the capture with the line from there to the general.",
+      "Imagine who will stand on the checking square after the defense replies.",
+      "Work back from the last check. What must be available to capture there?"
+    ],
+    "questions": [
+      "Which square could be useful twice?",
+      "What might replace a captured piece?",
+      "Where would a defender be most exposed?",
+      "Is the next screen still there after the exchange?",
+      "What would make a sacrifice worthwhile?",
+      "Who can use the same checking line again?",
+      "Can you see past the first capture?"
+    ],
+    "finish": [
+      "Both cannons checked from the same spot. The second check was mate.",
+      "The defender that took the first cannon became the second cannon’s target.",
+      "Three captures, one square. Your last cannon arrived there with a check no one could stop.",
+      "The first cannon drew a defender onto the very square the other cannon needed."
+    ]
+  },
+  "throatCuttingMate": {
+    "intro": "The first chariot takes an advisor in the palace center. The other advisor takes that chariot in return. Now the remaining chariot has a chance to give mate. Notice which square the advisor left.",
+    "cues": [
+      "Find the center of the enemy palace and the diagonals leading into it.",
+      "Trace the path an advisor takes to reach the middle of the palace.",
+      "An advisor that takes in the center leaves another square behind.",
+      "Picture how the palace looks with just one advisor left in the center.",
+      "Look past the exchange to the checking line of the remaining chariot.",
+      "A chariot can be worth giving up if its partner can finish the attack.",
+      "Look for a straight route into the palace after the advisors change places.",
+      "Test whether the advisor in the center can still help its general.",
+      "Check the edge of the palace for a line the last chariot can use."
+    ],
+    "questions": [
+      "Where do the palace diagonals meet?",
+      "What changes when the center changes hands?",
+      "Which square does an advisor leave behind?",
+      "How much can one defender still cover?",
+      "Where could a straight attack get through?",
+      "What would make the exchange worthwhile?",
+      "Which check works after the dust settles?"
+    ],
+    "finish": [
+      "One chariot drew the remaining advisor into the center. The other delivered mate.",
+      "The advisor won a chariot back but could not stop the next check.",
+      "The exchange changed the palace defenses. Your remaining chariot found the winning line.",
+      "A chariot for an advisor looked costly. The checkmate that followed made it worthwhile."
+    ]
+  },
+  "doubleChariotsThreateningAdvisor": {
+    "intro": "Picture an advisor in the palace center with one of your chariots on each side. The two chariots can attack from either direction. Once an advisor falls, look for the winning chariot check.",
+    "cues": [
+      "Find the row through the center of the enemy palace.",
+      "Picture a chariot on each side of the palace center.",
+      "The middle advisor can come under attack from two sides.",
+      "Trace the lines that open up when an advisor comes off the board.",
+      "Compare the view from each side of the palace.",
+      "Remember that an advisor can only move along a palace diagonal.",
+      "Look for a chariot check that leaves the general no room to turn.",
+      "Keep track of the general’s exits as the palace defenders move.",
+      "After an advisor falls, check the route to the general again."
+    ],
+    "questions": [
+      "What can you reach from both sides of the palace?",
+      "Which defender gets in the way?",
+      "Which diagonal could an advisor use?",
+      "What would an exchange open up?",
+      "How much room is left in the palace?",
+      "Where would a straight check be strongest?",
+      "Which way could the general try to escape?"
+    ],
+    "finish": [
+      "The chariots put pressure on the center. An advisor fell and a chariot gave mate.",
+      "The advisor between the chariots was a warning sign. The palace could not hold.",
+      "The chariots attacked from both sides of the center. The final check got through.",
+      "The defense lost an advisor, and your chariot found a line the general could not escape."
+    ]
+  },
+  "moonScoopingMate": {
+    "intro": "A cannon behind the enemy general can use that general as a screen to attack a defending chariot. When the defender gives up the file, your chariot can take over. Your own general helps close the side exit.",
+    "cues": [
+      "Think back to the open file that lets your own general guard an exit.",
+      "Look at the file through the enemy general. Who can take control of it?",
+      "Picture a cannon behind the general, closer to the enemy back edge.",
+      "Even the enemy general can serve as a cannon screen.",
+      "A threat to a defending chariot can be the start of a mating attack.",
+      "Trace the file a defending chariot would leave open by moving aside.",
+      "Look for a way to take over the file with your own chariot.",
+      "If a defender comes back to block, see whether the attack can continue.",
+      "Check two lines at the finish. Your chariot needs one, your general the other."
+    ],
+    "questions": [
+      "Who could make an unusual screen?",
+      "Which defender matters most on this file?",
+      "What might draw a defender away?",
+      "How could a threat from behind help an attack from the front?",
+      "Which file would you like to take over?",
+      "Who can cover the sideways step?",
+      "How could you bring the two parts of the plan together?"
+    ],
+    "finish": [
+      "The cannon used the enemy general as a screen. Your chariot took over the file and mated.",
+      "Your chariot checks on the file the defender lost. Your general shuts a side exit.",
+      "The threat to the defending chariot cleared the way for a familiar White Faced General finish.",
+      "Follow the two files. Your chariot gives check on one, and your general guards the other."
+    ]
+  }
+}

@@ -11,3 +11,14 @@
 @import '../../../board/css/board';
 @import '../../../threeKingdoms/css/tv-board';
 @import '../lobby';
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0s;
+  }
+}

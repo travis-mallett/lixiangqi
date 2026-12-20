@@ -1,32 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <resources>
-  <string name="evaluatingMove">Evaluating Move</string>
+  <string name="noMateFound">No mate found</string>
+  <string name="preparingPuzzle">Preparing puzzle…</string>
+  <string name="engineUnavailable">Couldn’t load engine</string>
+  <string name="retryToContinue">Retry to continue.</string>
+  <string name="noResultRecorded">Unscored. Try again.</string>
+  <string name="hintUnavailable">Couldn’t get hint</string>
+  <string name="reviewSolution">Review the best moves.</string>
+  <string name="engineDownloadSize">%s MB downloaded</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="evaluatingMove">Checking move…</string>
   <string name="restart">Restart</string>
   <string name="analyze">Analyze</string>
   <string name="hint">Hint</string>
-  <string name="mateExceedsAllowance">Still winning, but too many moves</string>
+  <string name="mateExceedsAllowance">Mate too long</string>
   <string name="mateAllowanceDetail">Still winning, but too many moves: M%1$s → M%2$s</string>
   <string name="lineDrawn">This line draws</string>
   <string name="lineLost">This line loses</string>
   <string name="restartPuzzle">Restart puzzle</string>
   <string name="tryAnotherMove">Try another move</string>
-  <string name="advantageLost">Too much advantage lost</string>
+  <string name="advantageLost">A stronger move exists</string>
   <string name="tryAgain">Try again</string>
-  <string name="thisIsTheBestMove">This is the best move</string>
-  <string name="continuationAllowed">Not the most efficient move, but continuation allowed.</string>
+  <string name="mateStillForced">Mate is still forced.</string>
+  <string name="advantageHeld">You’re still ahead.</string>
+  <string name="tryShorterLine">Try a shorter line</string>
+  <string name="onLastMove">On your last move</string>
+  <plurals name="movesLeft">
+    <item quantity="one">%s move left</item>
+    <item quantity="other">%s moves left</item>
+  </plurals>
+  <plurals name="movesNeeded">
+    <item quantity="one">Needs %s more move</item>
+    <item quantity="other">Needs %s more moves</item>
+  </plurals>
   <plurals name="solvedInMoves">
-    <item quantity="one">Puzzle solved in %s move.</item>
-    <item quantity="other">Puzzle solved in %s moves.</item>
+    <item quantity="one">Solved in %s move.</item>
+    <item quantity="other">Solved in %s moves.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Reference solution: %s move.</item>
-    <item quantity="other">Reference solution: %s moves.</item>
+  <string name="bestSolution">Best solution!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mate in %s move.</item>
+    <item quantity="other">Mate in %s moves.</item>
   </plurals>
-  <string name="forcedMateLost">Forced mate lost</string>
-  <string name="moveAllowanceExceeded">Move allowance reached</string>
-  <string name="alternativeEvaluationUnavailable">Could not verify this move. Retry or choose another move. No result recorded.</string>
-  <string name="solutionBranchesUnavailable">The main solution is ready. Some alternative lines could not load. Select Retry to load them.</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Best solution takes %s move.</item>
+    <item quantity="other">Best solution takes %s moves.</item>
+  </plurals>
+  <string name="forcedMateLost">No mate within remaining moves</string>
+  <string name="moveAllowanceExceeded">Out of moves</string>
+  <string name="alternativeEvaluationUnavailable">Couldn’t check move</string>
+  <string name="solutionBranchesUnavailable">Some lines didn’t load.</string>
   <string name="puzzles">Puzzles</string>
   <string name="puzzleThemes">Puzzle Themes</string>
   <string name="recommended">Recommended</string>
@@ -50,7 +74,7 @@
   <string name="puzzleOfTheDay">Puzzle of the day</string>
   <string name="dailyPuzzle">Daily Puzzle</string>
   <string name="clickToSolve">Click to solve</string>
-  <string name="goodMove">Good move</string>
+  <string name="goodMove">Good move!</string>
   <string name="bestMove">Best move!</string>
   <string name="keepGoing">Keep going.</string>
   <string name="puzzleSuccess">Success!</string>
@@ -60,7 +84,7 @@
   <string name="openingsYouPlayedTheMost">Openings you played the most in rated games</string>
   <string name="useFindInPage">Use "Find in page" in the browser menu to find your favourite opening!</string>
   <string name="useCtrlF">Use Ctrl+f to find your favourite opening!</string>
-  <string name="notTheMove">That's not the move!</string>
+  <string name="notTheMove">Not quite!</string>
   <string name="trySomethingElse">Try something else.</string>
   <string name="ratingX">Rating: %s</string>
   <string name="hidden">hidden</string>

@@ -195,6 +195,7 @@
   <string name="modNbGames">Број партија</string>
   <string name="modRecentInboxMessages">Недавне примљене поруке</string>
   <string name="modIsFollowingThisUser">прати овог корисника</string>
+  <string name="friendlySites">Пријатељски сајтови</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Страница није пронађена!</string>
   <string name="baseTheHomepage">почетна страница</string>

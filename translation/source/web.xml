@@ -151,6 +151,7 @@
   <string name="modNbGames">Nb games</string>
   <string name="modRecentInboxMessages">Recent inbox messages</string>
   <string name="modIsFollowingThisUser">is following this user</string>
+  <string name="friendlySites">Friendly sites</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Page not found!</string>
   <string name="baseTheHomepage">the homepage</string>

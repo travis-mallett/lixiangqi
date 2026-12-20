@@ -13,3 +13,40 @@
     }
   }
 }
+
+.friendly-sites {
+  display: grid;
+  gap: 1em;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+    padding: 1em;
+    border: $border;
+    border-radius: $box-radius-size;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $c-link;
+    }
+  }
+
+  img {
+    width: 4em;
+    height: 4em;
+    object-fit: contain;
+    background: white;
+    padding: 0.4em;
+    border-radius: $box-radius-size;
+  }
+
+  strong {
+    display: block;
+    font-size: 1.25em;
+  }
+
+  small {
+    color: $c-font-dim;
+  }
+}

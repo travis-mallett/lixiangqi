@@ -22,6 +22,7 @@ import lila.xiangqi.Xiangqi
 object StudyForm:
 
   private val xiangqiFen = lila.common.Form.fen.mapping
+    .transform[Fen.Full](fen => Fen.Full(Xiangqi.Fen.fromExternal(fen.value)), identity)
     .verifying("validation:invalidXiangqiPosition", fen => Xiangqi.Fen.isValid(fen.value))
 
   private given Formatter[ChapterMaker.Mode] =

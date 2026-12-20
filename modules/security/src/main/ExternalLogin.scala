@@ -71,6 +71,18 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         ""
       )
     ),
+    Option.when(config.get[Boolean]("security.external.pychess.enabled"))(
+      Provider(
+        "pychess",
+        "PyChess",
+        "https://www.pychess.org/oauth",
+        "https://www.pychess.org/api/token",
+        "https://www.pychess.org/api/oauth/account",
+        net.domain.value.takeWhile(_ != ':'),
+        None,
+        ""
+      )
+    ),
     googleCredentials.map((id, secret) =>
       Provider(
         "google",
@@ -95,7 +107,7 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         ""
       )
     )
-  ).flatten.sortBy(p => List("google", "zalo", "lichess", "lishogi").indexOf(p.id))
+  ).flatten.sortBy(p => List("google", "zalo", "lichess", "lishogi", "pychess").indexOf(p.id))
 
   def provider(id: String): Option[Provider] = providers.find(_.id == id)
 
@@ -217,7 +229,8 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         yield Pending(identity, a.purpose, a.returnTo)
 
   def reportFailure(provider: String, failed: Failed): Unit =
-    val name = if Set("google", "zalo", "lichess", "lishogi").contains(provider) then provider else "unknown"
+    val name = if Set("google", "zalo", "lichess", "lishogi", "pychess").contains(provider) then provider
+    else "unknown"
     // Never attach the original exception, response body, URL, cookies, state, or provider messages.
     logger.warn(s"ExternalLogin provider=$name ${failed.getMessage}")
 
@@ -289,7 +302,7 @@ object ExternalLogin:
       scope: String
   ):
     def isZalo = id == "zalo"
-    // Chess-provider subjects are public handles; Google and Zalo subjects are opaque identifiers.
+    // Only Lichess and Lishogi use public handles as subjects.
     def linkedAccountName(linked: List[String]): String =
       if id == "lichess" || id == "lishogi" then
         linked.find(_.startsWith(s"$id:")).fold(name)(key => s"$name (${key.drop(id.length + 1)})")

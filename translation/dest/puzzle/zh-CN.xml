@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="solutionBranchesUnavailable">主解已可查看。部分变化未能加载，点击“重试”可重新加载。</string>
+  <string name="solutionBranchesUnavailable">部分变化未能加载。</string>
   <string name="puzzles">谜题</string>
   <string name="puzzleThemes">训练主题</string>
   <string name="recommended">我们推荐：</string>
@@ -24,7 +24,7 @@
   <string name="puzzleOfTheDay">每日棋谜</string>
   <string name="dailyPuzzle">每日棋谜</string>
   <string name="clickToSolve">点击解题</string>
-  <string name="goodMove">好着</string>
+  <string name="goodMove">好着！</string>
   <string name="bestMove">最佳着法！</string>
   <string name="keepGoing">请继续…</string>
   <string name="puzzleSuccess">解题成功！</string>
@@ -34,7 +34,7 @@
   <string name="openingsYouPlayedTheMost">您在排位对局中最常使用的开局</string>
   <string name="useFindInPage">使用浏览器菜单中的“在页面中查找”功能来定位您喜欢的开局！</string>
   <string name="useCtrlF">使用 Ctrl + F 查找您最爱的开局！</string>
-  <string name="notTheMove">不是最佳着法</string>
+  <string name="notTheMove">再想想！</string>
   <string name="trySomethingElse">试试其他着法</string>
   <string name="ratingX">等级分：%s</string>
   <string name="hidden">已隐藏</string>
@@ -91,28 +91,49 @@
   <string name="improvementAreasDescription">训练这些主题以提升您的棋艺！</string>
   <string name="strengthDescription">您在这些主题中表现最佳</string>
   <string name="noQualifyingThemes">所选时段内没有符合比较条件的主题。</string>
-  <string name="evaluatingMove">正在评估着法</string>
+  <string name="evaluatingMove">正在检查着法…</string>
   <string name="restart">重新开始</string>
   <string name="analyze">分析</string>
   <string name="hint">提示</string>
-  <string name="mateExceedsAllowance">仍是胜势，但步数过多</string>
+  <string name="mateExceedsAllowance">杀棋步数过多</string>
   <string name="mateAllowanceDetail">仍是胜势，但步数过多：M%1$s → M%2$s</string>
   <string name="lineDrawn">此变化为和棋</string>
   <string name="lineLost">此变化会输棋</string>
   <string name="restartPuzzle">重新解题</string>
   <string name="tryAnotherMove">试试其他着法</string>
-  <string name="advantageLost">损失的优势过多</string>
+  <string name="advantageLost">还有更强的着法</string>
   <string name="tryAgain">再试一次</string>
-  <string name="thisIsTheBestMove">这是最佳着法</string>
-  <string name="continuationAllowed">这不是最高效的着法，但可以继续。</string>
+  <string name="mateStillForced">仍可将杀。</string>
+  <string name="advantageHeld">你仍占优势。</string>
+  <string name="tryShorterLine">试试更短的路线</string>
+  <string name="onLastMove">恰好用完步数</string>
+  <plurals name="movesLeft">
+    <item quantity="other">还剩 %s 步</item>
+  </plurals>
+  <plurals name="movesNeeded">
+    <item quantity="other">还需 %s 步</item>
+  </plurals>
   <plurals name="solvedInMoves">
     <item quantity="other">用了 %s 步解开谜题。</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="other">参考解法：%s 步。</item>
+  <string name="bestSolution">最佳解法！</string>
+  <plurals name="mateInMoves">
+    <item quantity="other">%s 步将杀。</item>
   </plurals>
-  <string name="forcedMateLost">错过必杀</string>
-  <string name="moveAllowanceExceeded">已达到步数上限</string>
-  <string name="alternativeEvaluationUnavailable">无法验证此着法。请重试或选择其他着法。此次未记录结果。</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="other">最佳解法只需 %s 步。</item>
+  </plurals>
+  <string name="noMateFound">未找到杀法</string>
+  <string name="preparingPuzzle">正在准备棋题…</string>
+  <string name="engineUnavailable">引擎加载失败</string>
+  <string name="retryToContinue">请重试以继续。</string>
+  <string name="noResultRecorded">未计分，请重试。</string>
+  <string name="hintUnavailable">无法获取提示</string>
+  <string name="reviewSolution">回顾最佳着法。</string>
+  <string name="engineDownloadSize">已下载 %s MB</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">剩余步数内无法将杀</string>
+  <string name="moveAllowanceExceeded">步数已用完</string>
+  <string name="alternativeEvaluationUnavailable">无法验证着法</string>
   <string name="findTheBestMoveForRed">找出红方的最佳着法。</string>
 </resources>

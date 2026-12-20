@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>  <string name="evaluatingMove">Kuhlolwa umnyakazo</string>
+<resources>  <string name="evaluatingMove">Kuhlolwa umnyakazo…</string>
   <string name="restart">Qala phansi</string>
   <string name="analyze">Hlaziya</string>
   <string name="hint">Umkhondo</string>
@@ -9,22 +9,36 @@
   <string name="lineLost">Le ndlela izokwenza uhlulwe</string>
   <string name="restartPuzzle">Qala iphazili kabusha</string>
   <string name="tryAnotherMove">Zama omunye umnyakazo</string>
-  <string name="advantageLost">Ulahlekelwe kakhulu yinzuzo obunayo</string>
+  <string name="advantageLost">Kukhona ongcono</string>
   <string name="tryAgain">Zama futhi</string>
-  <string name="thisIsTheBestMove">Yilo mnyakazo ongcono kakhulu</string>
-  <string name="continuationAllowed">Kukhona indlela esheshayo, kodwa uvunyelwe ukuqhubeka.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Uxazulule iphazili ngomnyakazo ongu-%s.</item>
     <item quantity="other">Uxazulule iphazili ngeminyakazo engu-%s.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Isixazululo esiyisibonelo: umnyakazo ongu-%s.</item>
-    <item quantity="other">Isixazululo esiyisibonelo: iminyakazo engu-%s.</item>
+  <string name="bestSolution">Isixazululo esihle kakhulu!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Uvale ujenene ngomnyakazo ongu-%s.</item>
+    <item quantity="other">Uvale ujenene ngeminyakazo engu-%s.</item>
   </plurals>
-  <string name="forcedMateLost">Ulahlekelwe yithuba lokuphoqa ujenene avaleleke ehlaselwa</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Kwanele umnyakazo ongu-%s.</item>
+    <item quantity="other">Kwanele iminyakazo engu-%s.</item>
+  </plurals>
+  <string name="mateStillForced">Usengaphoqa ukunqoba.</string>
+  <string name="advantageHeld">Usahamba phambili.</string>
+  <string name="noMateFound">Akutholakalanga ukunqoba</string>
+  <string name="preparingPuzzle">Kulungiswa isiphicaphicwano…</string>
+  <string name="engineUnavailable">Injini ayilayishekanga</string>
+  <string name="retryToContinue">Zama futhi ukuze uqhubeke.</string>
+  <string name="noResultRecorded">Akubalwanga. Zama futhi.</string>
+  <string name="hintUnavailable">Iseluleko asitholakali</string>
+  <string name="reviewSolution">Bheka iminyakazo engcono.</string>
+  <string name="engineDownloadSize">Kulandwe %s MB</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Iminyakazo esele ayanele ukuvalela ujenene ohlaselwayo</string>
   <string name="moveAllowanceExceeded">Usufinyelele emkhawulweni weminyakazo</string>
-  <string name="alternativeEvaluationUnavailable">Lo mnyakazo awuqinisekisekanga. Zama futhi noma ukhethe omunye. Awukho umphumela obhaliwe.</string>
-  <string name="solutionBranchesUnavailable">Isixazululo esiyinhloko sesilungile. Ezinye izindlela azilayishekanga. Khetha okuthi Zama futhi ukuze uzilayishe.</string>
+  <string name="alternativeEvaluationUnavailable">Ukuhlola kuhlulekile</string>
+  <string name="solutionBranchesUnavailable">Eminye imigqa ayilayishekanga.</string>
   <string name="puzzles">Amaphazili</string>
   <string name="puzzleThemes">Izindikimba zamaphazili</string>
   <string name="recommended">Okunconyiwe</string>
@@ -48,8 +62,8 @@
   <string name="puzzleOfTheDay">Iphazili lanamuhla</string>
   <string name="dailyPuzzle">Iphazili lansuku zonke</string>
   <string name="clickToSolve">Chofoza ukuze uxazulule</string>
-  <string name="goodMove">Umnyakazo omuhle</string>
-  <string name="bestMove">Umnyakazo ongcono kakhulu!</string>
+  <string name="goodMove">Umnyakazo omuhle!</string>
+  <string name="bestMove">Umnyakazo omuhle kakhulu!</string>
   <string name="keepGoing">Qhubeka.</string>
   <string name="puzzleSuccess">Uphumelele!</string>
   <string name="puzzleComplete">Uliqedile iphazili!</string>
@@ -58,7 +72,7 @@
   <string name="openingsYouPlayedTheMost">Iziqalo ozisebenzise kakhulu emidlalweni ebalwa emaphuzwini</string>
   <string name="useFindInPage">Sebenzisa okuthi “Thola ekhasini” kumenyu yesiphequluli ukuze uthole isiqalo osithandayo!</string>
   <string name="useCtrlF">Sebenzisa u-Ctrl+f ukuze uthole isiqalo osithandayo!</string>
-  <string name="notTheMove">Akusiwo lowo mnyakazo!</string>
+  <string name="notTheMove">Cishe!</string>
   <string name="trySomethingElse">Zama enye indlela.</string>
   <string name="ratingX">Amaphuzu: %s</string>
   <string name="hidden">kufihliwe</string>

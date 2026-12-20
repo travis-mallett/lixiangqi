@@ -202,6 +202,7 @@
   <string name="modNbGames">Numero di partite</string>
   <string name="modRecentInboxMessages">Messaggi recenti in posta in arrivo</string>
   <string name="modIsFollowingThisUser">segue questo utente</string>
+  <string name="friendlySites">Siti amici</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Pagina non trovata!</string>
   <string name="baseTheHomepage">la pagina iniziale</string>

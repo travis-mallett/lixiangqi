@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">Задача дня</string>
   <string name="dailyPuzzle">Щоденна задача</string>
   <string name="clickToSolve">Натисніть, щоб вирішити</string>
-  <string name="goodMove">Хороший хід</string>
+  <string name="goodMove">Гарний хід!</string>
   <string name="bestMove">Найкращий хід!</string>
   <string name="keepGoing">Продовжуйте…</string>
   <string name="puzzleSuccess">Успіх!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Дебюти, які ви грали найбільше в рейтингових іграх</string>
   <string name="useFindInPage">Використайте \"Знайти на сторінці\" в меню браузера, щоб знайти свій улюблений дебют!</string>
   <string name="useCtrlF">Використайте Ctrl+F, щоб знайти свій улюблений дебют!</string>
-  <string name="notTheMove">Поганий хід!</string>
+  <string name="notTheMove">Майже!</string>
   <string name="trySomethingElse">Спробуйте щось інше.</string>
   <string name="ratingX">Рейтинг: %s</string>
   <string name="hidden">прихований</string>
@@ -106,7 +106,7 @@
   <string name="noPuzzlesToShow">Немає що показати, спочатку вирішіть кілька задач!</string>
   <string name="improvementAreasDescription">Тренуйтеся, щоб покращити ваш прогрес!</string>
   <string name="strengthDescription">Ви показуєте найкращий результат в наступних темах</string>
-  <string name="evaluatingMove">Оцінюємо хід</string>
+  <string name="evaluatingMove">Перевіряємо ваш хід…</string>
   <string name="restart">Почати знову</string>
   <string name="analyze">Аналізувати</string>
   <string name="hint">Підказка</string>
@@ -116,26 +116,42 @@
   <string name="lineLost">Цей варіант веде до поразки</string>
   <string name="restartPuzzle">Почати задачу знову</string>
   <string name="tryAnotherMove">Спробуйте інший хід</string>
-  <string name="advantageLost">Втрачено забагато переваги</string>
+  <string name="advantageLost">Є сильніший хід</string>
   <string name="tryAgain">Спробувати ще раз</string>
-  <string name="thisIsTheBestMove">Це найкращий хід</string>
-  <string name="continuationAllowed">Хід не найефективніший, але розв’язання можна продовжити.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Задачу розв’язано за %s хід.</item>
     <item quantity="few">Задачу розв’язано за %s ходи.</item>
     <item quantity="many">Задачу розв’язано за %s ходів.</item>
     <item quantity="other">Задачу розв’язано за %s ходу.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Ходів у зразковому розв’язку: %s.</item>
-    <item quantity="few">Ходів у зразковому розв’язку: %s.</item>
-    <item quantity="many">Ходів у зразковому розв’язку: %s.</item>
-    <item quantity="other">Ходів у зразковому розв’язку: %s.</item>
+  <string name="bestSolution">Найкращий розв’язок!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Мат за %s хід.</item>
+    <item quantity="few">Мат за %s ходи.</item>
+    <item quantity="many">Мат за %s ходів.</item>
+    <item quantity="other">Мат за %s ходів.</item>
   </plurals>
-  <string name="forcedMateLost">Втрачено вимушений мат</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Найкращий розв’язок за %s хід.</item>
+    <item quantity="few">Найкращий розв’язок за %s ходи.</item>
+    <item quantity="many">Найкращий розв’язок за %s ходів.</item>
+    <item quantity="other">Найкращий розв’язок за %s ходів.</item>
+  </plurals>
+  <string name="mateStillForced">Мат усе ще можливий.</string>
+  <string name="advantageHeld">Ви зберегли перевагу.</string>
+  <string name="noMateFound">Мат не знайдено</string>
+  <string name="preparingPuzzle">Підготовка задачі…</string>
+  <string name="engineUnavailable">Рушій не завантажено</string>
+  <string name="retryToContinue">Повторіть спробу.</string>
+  <string name="noResultRecorded">Без оцінки. Спробуйте ще.</string>
+  <string name="hintUnavailable">Підказка недоступна</string>
+  <string name="reviewSolution">Перегляньте найкращі ходи.</string>
+  <string name="engineDownloadSize">Завантажено %s МБ</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s МБ</string>
+  <string name="forcedMateLost">За решту ходів мату немає</string>
   <string name="moveAllowanceExceeded">Досягнуто межі ходів</string>
-  <string name="alternativeEvaluationUnavailable">Не вдалося перевірити цей хід. Повторіть спробу або виберіть інший хід. Результат не записано.</string>
-  <string name="solutionBranchesUnavailable">Основний розв’язок готовий, але деякі варіанти не завантажилися. Натисніть «Повторити», щоб їх завантажити.</string>
+  <string name="alternativeEvaluationUnavailable">Хід не перевірено</string>
+  <string name="solutionBranchesUnavailable">Не всі варіанти завантажено.</string>
   <string name="findTheBestMoveForRed">Знайдіть найкращий хід за червоних.</string>
   <string name="noQualifyingThemes">За вибраний період немає тем для цього порівняння.</string>
 </resources>

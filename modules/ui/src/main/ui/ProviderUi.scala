@@ -8,7 +8,7 @@ final class ProviderUi(helpers: Helpers):
 
   def icon(id: String) = img(
     cls := s"provider-icon provider-icon--$id",
-    src := assetUrl(s"images/auth/$id.${if id == "google" then "png" else "svg"}"),
+    src := assetUrl(s"images/auth/$id.${if id == "google" || id == "pychess" then "png" else "svg"}"),
     alt := "",
     widthA := 20,
     heightA := 20

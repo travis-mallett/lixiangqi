@@ -26,6 +26,8 @@ TAG = RELEASE["tag"]
 COMMIT = RELEASE["commit"]
 DEFAULT_BUILD_DIR = REPO_ROOT / ".tools" / "pikafish-web-build"
 DEFAULT_OUTPUT_DIR = REPO_ROOT / "public" / "pikafish-web"
+MATE = SCRIPT_DIR.parent / "pikafish/mate"
+MATE_HEADERS = ("puzzle_solver.h", "puzzle_search.h", "puzzle_fortress.h")
 
 
 def run(*command: str | Path, cwd: Path | None = None) -> None:
@@ -52,7 +54,7 @@ def main() -> None:
     parser.add_argument(
         "--nnue",
         type=Path,
-        default=REPO_ROOT / ".tools" / "pikafish" / "pikafish.nnue",
+        default=REPO_ROOT / ".runtime" / "pikafish" / "pikafish.nnue",
         help="The exact pikafish.nnue file shipped with the pinned native release.",
     )
     args = parser.parse_args()
@@ -93,6 +95,16 @@ def main() -> None:
             SCRIPT_DIR / "pikafish-web.patch",
             cwd=source,
         )
+        # Browser and native playback compile the same solver and worker hooks.
+        patch = MATE / "puzzle.patch"
+        if subprocess.run(
+            ["git", "apply", "--reverse", "--check", patch],
+            cwd=source, capture_output=True,
+        ).returncode:
+            run("git", "apply", patch, cwd=source)
+
+    for header in MATE_HEADERS:
+        shutil.copy2(MATE / header, source / "src" / header)
 
     with args.nnue.open("rb") as stream:
         if (
@@ -185,7 +197,7 @@ def main() -> None:
     )
     (args.build_dir / "SOURCE.txt").write_text(
         f"Pikafish source: {REPOSITORY}\nTag: {TAG}\nCommit: {COMMIT}\n"
-        "Modified by LiXiangQi contributors on 2026-11-03 for browser execution and bounded network loading.\n"
+        "Modified by LiXiangQi contributors on 2026-12-19 for browser execution, bounded network loading and puzzle search.\n"
         "Full corresponding source, patch and build instructions: pikafish-source.tar.gz (beside this file).\n"
         "Engine and browser modifications: GPL-3.0-or-later; see COPYING.txt and AUTHORS.\n"
         "Network: separate terms in NNUE-License.md; commercial use requires permission.\n",
@@ -219,7 +231,16 @@ def package_source(source: Path, destination: Path) -> None:
         ]
     files.extend(
         (source / "src" / name, f"Pikafish/src/{name}")
-        for name in ("glue.cpp", "glue.hpp")
+        for name in ("glue.cpp", "glue.hpp", *MATE_HEADERS)
+    )
+    files.extend(
+        (MATE / name, f"scripts/pikafish/mate/{name}")
+        for name in ("puzzle.patch", *MATE_HEADERS)
+    )
+    # Source of the small generated safety table, without its large scratch files.
+    files.extend(
+        (REPO_ROOT / "tools/mate_solver/verify" / name, f"tools/mate_solver/verify/{name}")
+        for name in ("FortressIndex.h", "Fortress.cpp", "FortressVerifier.cpp")
     )
     files.extend(
         (SCRIPT_DIR / name, f"scripts/pikafish-web/{name}")

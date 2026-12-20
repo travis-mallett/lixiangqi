@@ -128,7 +128,7 @@ object UserPerfs:
       correspondence = p,
       standard = p,
       ultraBullet = p,
-      puzzle = p,
+      puzzle = lila.rating.Perf.defaultPuzzle,
       storm = puzPerfDefault,
       racer = puzPerfDefault,
       streak = puzPerfDefault,
@@ -136,15 +136,13 @@ object UserPerfs:
     )
   def defaultManaged(id: UserId) =
     val managed = lila.rating.Perf.defaultManaged
-    val managedPuzzle = lila.rating.Perf.defaultManagedPuzzle
     default(id).copy(
       standard = managed,
       bullet = managed,
       blitz = managed,
       rapid = managed,
       classical = managed,
-      correspondence = managed,
-      puzzle = managedPuzzle
+      correspondence = managed
     )
 
   def defaultBot(id: UserId) =
@@ -259,7 +257,7 @@ object UserPerfs:
         rapid = perf("rapid"),
         classical = perf("classical"),
         correspondence = perf("correspondence"),
-        puzzle = perf("puzzle"),
+        puzzle = r.getO[Perf]("puzzle").getOrElse(lila.rating.Perf.defaultPuzzle),
         storm = r.getD[PuzPerf]("storm", puzPerfDefault),
         racer = r.getD[PuzPerf]("racer", puzPerfDefault),
         streak = r.getD[PuzPerf]("streak", puzPerfDefault),

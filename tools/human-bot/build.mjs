@@ -37,7 +37,7 @@ function run(command, args, cwd = root) {
 // the standalone package, including transitive dependencies such as the board.
 run(process.execPath, ['--no-warnings', 'ui/.build/src/main.ts', '--no-install', '--tsc', 'humanBot']);
 if (!process.argv.includes('--skip-rules')) {
-  const windowsJava = join(root, '.tools/jdk-21');
+  const windowsJava = join(root, '.runtime/jdk-21');
   const java = process.env.JAVA_HOME
     ? join(process.env.JAVA_HOME, 'bin', process.platform === 'win32' ? 'java.exe' : 'java')
     : existsSync(windowsJava)
@@ -47,7 +47,7 @@ if (!process.argv.includes('--skip-rules')) {
           'bin/java.exe',
         )
       : 'java';
-  const launcher = process.env.SBT_LAUNCHER ?? join(root, '.tools/sbt/sbt-launch-2.0.3.jar');
+  const launcher = process.env.SBT_LAUNCHER ?? join(root, '.runtime/sbt/sbt-launch-2.0.3.jar');
   const tasks = 'scalafmtCheckAll;scalafmtSbtCheck;fullLinkJS';
   if (existsSync(launcher))
     run(

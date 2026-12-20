@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { EngineAnalysis } from 'lib/ceval/engines/pikafishProtocol';
+import { replayXiangqiVariation } from 'lib/game/xiangqiNotation';
 
 import { evaluateAlternative } from '../src/alternative.ts';
 import type { PuzzleObjective } from '../src/xiangqiAdjudication.ts';
@@ -24,7 +25,7 @@ const objective: PuzzleObjective = {
   targetMaterial: 1,
   targetPosition: '',
 };
-const history = { initialFen: 'initial', moves: ['a1a4'] };
+const history = { initialFen: 'initial', moves: ['a1a4'], ruleset: 'unrestricted-v1' };
 const analysis = (depth: number, score = { redCp: 0 }): EngineAnalysis => ({
   engine: 'test',
   depth,
@@ -48,11 +49,12 @@ function engine(result: EngineAnalysis) {
   };
 }
 
-test('a shallow failure is adjudicated directly', async () => {
+test('a final centipawn score is an exhausted search, not proof of an escape', async () => {
   const h = engine(analysis(15));
   const result = await evaluateAlternative(h.evaluator, objective, state, 1, history, () => true);
   assert.equal(result?.evaluation.depth, 15);
-  assert.deepEqual(result?.decision, { result: 'fail', reason: 'forcedMateLost' });
+  assert.equal(result?.exhausted, true);
+  assert.deepEqual(result?.decision, { result: 'fail', reason: 'noMateFound' });
 });
 
 test('missing evidence is unscored', async () => {
@@ -60,6 +62,43 @@ test('missing evidence is unscored', async () => {
   await assert.rejects(
     evaluateAlternative(h.evaluator, objective, state, 1, history, () => true),
     /usable/,
+  );
+});
+
+test('only a mate deviation on the unrestricted defender turn requests a bounded search', async () => {
+  const requests: unknown[] = [];
+  const evaluator = {
+    evaluate: async (_fen: string, _branch: unknown, _progress: unknown, probe: unknown) => {
+      requests.push(probe);
+      return analysis(12);
+    },
+  } as unknown as XiangqiPuzzleEngine;
+  const current = () => true;
+  await evaluateAlternative(evaluator, objective, state, 3, history, current);
+  await evaluateAlternative(evaluator, { ...objective, mate: false }, state, 3, history, current);
+  await evaluateAlternative(evaluator, objective, state, 3, { ...history, ruleset: 'tiantian-v1' }, current);
+  await evaluateAlternative(evaluator, objective, { ...state, turn: 'red' }, 3, history, current);
+  const last = await evaluateAlternative(evaluator, objective, state, objective.allowance, history, current);
+  assert.deepEqual(last?.decision, { result: 'fail', reason: 'moveAllowanceExceeded' });
+  assert.equal(last?.exhausted, false);
+  assert.deepEqual(requests, [
+    { remaining: 6, legalMoves: state.legalMoves, startedAt: undefined },
+    undefined,
+    undefined,
+    undefined,
+    { remaining: 0, legalMoves: state.legalMoves, startedAt: undefined },
+  ]);
+});
+
+test('an escape needs a matching legal defense before a failure can be scored', async () => {
+  const evaluation = { ...analysis(6), score: { noMate: 3 }, bestMove: 'e10f10' };
+  const h = engine({
+    ...evaluation,
+    lines: [{ multipv: 1, depth: 6, score: evaluation.score, pvMoves: ['e10f10'], wxfMoves: [] }],
+  });
+  await assert.rejects(
+    evaluateAlternative(h.evaluator, objective, state, 6, history, () => true),
+    /legal escaping defense/,
   );
 });
 
@@ -85,14 +124,23 @@ test('a newly found mate requires native validation before it is accepted', asyn
     ],
   };
   const h = engine(rescued);
-  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+  const request = t.mock.method(globalThis, 'fetch', async (_url, init) => {
     assert.deepEqual(JSON.parse(init!.body as string), {
       initialFen: history.initialFen,
-      moves: [...history.moves, ...pvMoves],
+      moves: history.moves,
+      ruleset: history.ruleset,
+      variation: pvMoves,
     });
-    return new Response(JSON.stringify({ ...state, gameResult: '1-0' }));
+    return new Response(
+      JSON.stringify({
+        moves: pvMoves.map((move, i) => ({ move, state: { ...state, gameResult: i === 1 ? '1-0' : '*' } })),
+      }),
+    );
   });
+  await replayXiangqiVariation(history.initialFen, history.moves, history.ruleset, pvMoves);
   const result = await evaluateAlternative(h.evaluator, objective, state, 1, history, () => true);
+  assert.equal(request.mock.callCount(), 1);
   assert.equal(result?.decision.result, 'continue');
+  assert.equal(result?.exhausted, false);
   assert.deepEqual(result?.continuation?.moves, pvMoves);
 });

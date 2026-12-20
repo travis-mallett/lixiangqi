@@ -23,8 +23,8 @@
   <string name="puzzleOfTheDay">Problema do dia</string>
   <string name="dailyPuzzle">Problema diário</string>
   <string name="clickToSolve">Clique para resolver</string>
-  <string name="goodMove">Boa jogada</string>
-  <string name="bestMove">Melhor jogada!</string>
+  <string name="goodMove">Bom lance!</string>
+  <string name="bestMove">Melhor lance!</string>
   <string name="keepGoing">Continue…</string>
   <string name="puzzleSuccess">Sucesso!</string>
   <string name="puzzleComplete">Problema concluído!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Aberturas que você mais jogou em partidas valendo pontos</string>
   <string name="useFindInPage">Use a ferramenta \"Encontrar na página\" do navegador para encontrar sua abertura favorita!</string>
   <string name="useCtrlF">Aperte Ctrl + F para encontrar sua abertura favorita!</string>
-  <string name="notTheMove">Esse não é o lance!</string>
+  <string name="notTheMove">Quase!</string>
   <string name="trySomethingElse">Tenta outra coisa.</string>
   <string name="ratingX">Rating: %s</string>
   <string name="hidden">oculto</string>
@@ -95,7 +95,7 @@ Jogue partidas rápidas e clássicas para aumentar suas chances de ter um proble
   <string name="noPuzzlesToShow">Não há nada para mostrar aqui, jogue alguns problemas primeiro!</string>
   <string name="improvementAreasDescription">Treine estes para otimizar o seu progresso!</string>
   <string name="strengthDescription">Sua perfomance é melhor nesses temas</string>
-  <string name="evaluatingMove">Avaliando o lance</string>
+  <string name="evaluatingMove">Verificando seu lance…</string>
   <string name="restart">Reiniciar</string>
   <string name="analyze">Analisar</string>
   <string name="hint">Dica</string>
@@ -105,22 +105,36 @@ Jogue partidas rápidas e clássicas para aumentar suas chances de ter um proble
   <string name="lineLost">Esta linha perde</string>
   <string name="restartPuzzle">Reiniciar problema</string>
   <string name="tryAnotherMove">Tente outro lance</string>
-  <string name="advantageLost">Vantagem perdida demais</string>
+  <string name="advantageLost">Há um lance melhor</string>
   <string name="tryAgain">Tente novamente</string>
-  <string name="thisIsTheBestMove">Este é o melhor lance</string>
-  <string name="continuationAllowed">Não é o lance mais eficiente, mas a continuação é permitida.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Problema resolvido em %s lance.</item>
     <item quantity="other">Problema resolvido em %s lances.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Solução de referência: %s lance.</item>
-    <item quantity="other">Solução de referência: %s lances.</item>
+  <string name="bestSolution">Melhor solução!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mate em %s lance.</item>
+    <item quantity="other">Mate em %s lances.</item>
   </plurals>
-  <string name="forcedMateLost">Mate forçado perdido</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Melhor solução em %s lance.</item>
+    <item quantity="other">Melhor solução em %s lances.</item>
+  </plurals>
+  <string name="mateStillForced">Ainda há mate forçado.</string>
+  <string name="advantageHeld">Você mantém a vantagem.</string>
+  <string name="noMateFound">Nenhum mate encontrado</string>
+  <string name="preparingPuzzle">Preparando o problema…</string>
+  <string name="engineUnavailable">Falha ao carregar o motor</string>
+  <string name="retryToContinue">Tente de novo para continuar.</string>
+  <string name="noResultRecorded">Sem pontuação. Tente de novo.</string>
+  <string name="hintUnavailable">Dica indisponível</string>
+  <string name="reviewSolution">Reveja os melhores lances.</string>
+  <string name="engineDownloadSize">%s MB baixados</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Sem mate nos lances restantes</string>
   <string name="moveAllowanceExceeded">Limite de lances atingido</string>
-  <string name="alternativeEvaluationUnavailable">Não foi possível verificar este lance. Tente novamente ou escolha outro lance. Nenhum resultado foi registrado.</string>
-  <string name="solutionBranchesUnavailable">A solução principal está pronta. Algumas linhas alternativas não puderam ser carregadas. Selecione Tentar novamente para carregá-las.</string>
+  <string name="alternativeEvaluationUnavailable">Lance não verificado</string>
+  <string name="solutionBranchesUnavailable">Faltam algumas variantes.</string>
   <string name="findTheBestMoveForRed">Encontre o melhor lance para as vermelhas.</string>
   <string name="noQualifyingThemes">Nenhum tema se qualifica para esta comparação no período selecionado.</string>
 </resources>

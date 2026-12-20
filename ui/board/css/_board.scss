@@ -23,9 +23,19 @@ $xiangqi-last-move-cycle: 3.3s;
 // Reserve the server-rendered frame and the mounted board's geometry. Hide
 // the whole surface so a child with explicit visibility cannot paint early.
 .cg-wrap:not(.lixiangqi-board) > cg-container > cg-board:empty,
-.lixiangqi-board:not(.board-assets-ready) {
+.lixiangqi-board:not(.board-assets-ready, .board-assets-failed),
+.lixiangqi-board.board-assets-failed > :not(.board-retry) {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
+}
+
+.lixiangqi-board .board-retry {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  pointer-events: auto;
 }
 
 .main-board.xiangqi9x10 {
@@ -39,6 +49,7 @@ $xiangqi-last-move-cycle: 3.3s;
 
 // Each mounted board supplies its own artwork ratio, including mixed-variant previews.
 .main-board:has(> .lixiangqi-board),
+.mini-board.board-pending,
 .mini-board.lixiangqi-board,
 .mini-game .lixiangqi-board {
   padding-bottom: calc(100% / var(--board-aspect-ratio));
@@ -71,7 +82,21 @@ $xiangqi-last-move-cycle: 3.3s;
     will-change: transform;
   }
 
-  :is(cg-board, .board-surface) > piece {
+  // One stacking context for all resting faces, with the rotating destination
+  // marker beneath it. No extra compositor hint or per-piece surface. During
+  // play the existing lift/drag z-indices must reach above drawings and dots.
+  .board-pieces {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: $z-cg__piece-2;
+
+    &:has(> .dragging, > .xiangqi-motion-piece, > .anim) {
+      z-index: auto;
+    }
+  }
+
+  .board-pieces > piece {
     will-change: auto;
   }
 
@@ -134,14 +159,14 @@ $xiangqi-last-move-cycle: 3.3s;
     height: calc(100% / var(--board-rows, 10));
   }
 
-  :is(cg-board, .board-surface) > piece {
+  .board-pieces > piece {
     isolation: isolate;
     background-image: none !important;
     filter: none;
   }
 
   // Scale artwork inside each cell, never the renderer's translated piece node.
-  :is(cg-board, .board-surface) > piece::after,
+  .board-pieces > piece::after,
   .xiangqi-motion-camera,
   .xiangqi-motion-shadow-contact,
   .xiangqi-motion-shadow-airborne,
@@ -162,7 +187,7 @@ $xiangqi-last-move-cycle: 3.3s;
     background-size: calc(100% * var(--board-piece-scale, 1));
   }
 
-  :is(cg-board, .board-surface) > piece::after {
+  .board-pieces > piece::after {
     content: '';
     position: absolute;
     pointer-events: none;
@@ -207,7 +232,7 @@ $xiangqi-last-move-cycle: 3.3s;
     }
   }
 
-  :is(cg-board, .board-surface) > piece::after {
+  .board-pieces > piece::after {
     z-index: 2;
     inset: 0;
     background-image: var(--xiangqi-piece-image);
@@ -218,7 +243,7 @@ $xiangqi-last-move-cycle: 3.3s;
   }
 
   // Static and lifted faces keep the topology adapter's file/seat orientation.
-  :is(cg-board, .board-surface) > piece::after,
+  .board-pieces > piece::after,
   .xiangqi-motion-face {
     rotate: var(--board-face-rotation, 0deg);
   }
@@ -287,11 +312,11 @@ $xiangqi-last-move-cycle: 3.3s;
     inset: 0;
   }
 
-  :is(cg-board, .board-surface) > piece.xiangqi-motion-piece {
+  .board-pieces > piece.xiangqi-motion-piece {
     z-index: 30;
   }
 
-  :is(cg-board, .board-surface) > piece.xiangqi-motion-piece::after {
+  .board-pieces > piece.xiangqi-motion-piece::after {
     content: none;
   }
 
@@ -344,6 +369,7 @@ $xiangqi-last-move-cycle: 3.3s;
     inset: 0;
     width: 100%;
     height: 100%;
+    background-image: var(--xiangqi-piece-image);
     background-position: center;
     background-repeat: no-repeat;
     background-size: contain;
@@ -411,7 +437,7 @@ $xiangqi-last-move-cycle: 3.3s;
       background: none;
 
       // During carry this underlay travels with the piece. Once it lands, the
-      // equivalent glow is rebuilt inside the piece stack above its shadow.
+      // equivalent glow rests below the face group and above the contact shadows.
       &.xiangqi-motion-underlay::after {
         content: '';
         position: absolute;
@@ -494,7 +520,7 @@ $xiangqi-last-move-cycle: 3.3s;
 }
 
 .lixiangqi-board.graph-board {
-  .board-surface > piece,
+  .board-pieces > piece,
   .board-surface .xiangqi-piece-shadow {
     position: absolute;
     width: var(--graph-piece-width);
@@ -504,11 +530,11 @@ $xiangqi-last-move-cycle: 3.3s;
     pointer-events: none;
   }
 
-  :where(.board-surface) > piece {
+  :where(.board-pieces) > piece {
     z-index: $z-cg__piece-2;
   }
 
-  .board-surface > piece.dragging {
+  .board-pieces > piece.dragging {
     z-index: 40;
   }
 }

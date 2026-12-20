@@ -311,13 +311,10 @@ class XiangqiTest extends FunSuite:
       NotationImport(initialFen = fen, notation = "+R=8")
     )
     assertEquals(imported.map(_.children.head.move.value), Right("a6b6"))
-    assert(
-      XiangqiNotation
-        .importTree(
-          NotationImport(initialFen = fen, notation = "R+=8")
-        )
-        .isLeft
-    )
+    val alternate = XiangqiNotation.importTree(NotationImport(initialFen = fen, notation = "R+=8"))
+    assertEquals(alternate, imported)
+    assertEquals(alternate.map(_.children.head.notation), Right("+R=8"))
+    assert(XiangqiNotation.importTree(NotationImport(initialFen = fen, notation = "R9=8")).isLeft)
 
   test("native notation keeps diagram comments, variation comments, and glyphs"):
     val diagram =

@@ -1,15 +1,15 @@
 const extraChromeSelector = '.banqi-turn, .kingdom-balance, .learn-board-caption';
 
 function outerHeight(element: HTMLElement): number {
-  const height = element.getBoundingClientRect().height;
-  if (!height) return 0;
-  const style =
-    typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
-      ? window.getComputedStyle(element)
-      : undefined;
-  const marginTop = style ? Number.parseFloat(style.marginTop) || 0 : 0;
-  const marginBottom = style ? Number.parseFloat(style.marginBottom) || 0 : 0;
-  return height + marginTop + marginBottom;
+  if (!element.offsetHeight) return 0;
+  // Use the resolved border-box height. At fractional zoom, moving a caption can change its
+  // DOMRect by a tiny fraction of a pixel, toggling Math.ceil and resizing the board again.
+  const style = window.getComputedStyle(element);
+  return (
+    Number.parseFloat(style.height) +
+    (Number.parseFloat(style.marginTop) || 0) +
+    (Number.parseFloat(style.marginBottom) || 0)
+  );
 }
 
 /** Include rendered capture rows and frame-owned chrome in a full-size board's viewport budget.

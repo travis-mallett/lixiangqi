@@ -1,6 +1,8 @@
+import { revealSuffix } from 'lib/game/jieqi';
 import { requestXiangqi } from 'lib/game/xiangqiApi';
 import type { RulesState } from 'lib/game/xiangqiNotation';
 import { completeNode } from 'lib/tree/node';
+import { childById } from 'lib/tree/ops';
 import type { Shape } from 'lib/tree/types';
 import { alert } from 'lib/view';
 
@@ -85,14 +87,19 @@ export function make(send: AnalyseSocketSend, ctrl: AnalyseCtrl): Socket {
 
   let moveSequence = 0;
   async function sendAnaMove(req: AnaMove) {
-    const studyData = ctrl.study?.socketSendNodeData();
+    const sequence = ++moveSequence,
+      parent = ctrl.node,
+      studyData = ctrl.study?.socketSendNodeData(),
+      uci = req.orig + req.dest;
+    // Replaying a recorded outcome is navigation. A private branch still needs
+    // a study write when the contributor chooses to record it.
+    const child = childById(parent, uci + revealSuffix(req.reveal, req.captureReveal));
+    if (child && !(studyData && ctrl.study?.privateMoves.has(child))) return ctrl.finishMove(child.path);
     if (studyData) {
       send('anaMove', { ...req, ...studyData });
       return;
     }
-    const sequence = ++moveSequence,
-      tree = ctrl.tree,
-      parent = ctrl.node,
+    const tree = ctrl.tree,
       chapter = ctrl.study?.vm.chapterId;
     const current = () =>
       sequence === moveSequence &&
@@ -106,7 +113,7 @@ export function make(send: AnalyseSocketSend, ctrl: AnalyseCtrl): Socket {
           ...tree.positionAt(req.path),
           reveal: req.reveal,
           captureReveal: req.captureReveal,
-          move: req.orig + req.dest,
+          move: uci,
         },
       );
       if (!current()) return;
@@ -115,7 +122,7 @@ export function make(send: AnalyseSocketSend, ctrl: AnalyseCtrl): Socket {
           ply: state.ply,
           fen: state.fen,
           state,
-          uci: req.orig + req.dest,
+          uci,
           notation: state.notation,
           chineseNotation: state.chineseNotation,
         }),

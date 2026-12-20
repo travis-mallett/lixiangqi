@@ -30,7 +30,7 @@ export async function esbuild(): Promise<[string, string] | undefined> {
   };
 
   await fs.promises.mkdir(env.jsOutDir).catch(() => {});
-  return Promise.all([
+  const tasks = await Promise.all([
     inlineTask(),
     makeTask({
       key: 'bundle',
@@ -70,12 +70,16 @@ export async function esbuild(): Promise<[string, string] | undefined> {
               plugins: [condensePlugin, bundleStatus(group, good, groups.length)],
             }),
           );
-        if (!groups.length) env.done('esbuild', 0);
+        if (env.watch && !groups.length) env.done('esbuild', 0);
         await Promise.all(contexts.map(ctx => (env.watch ? ctx.watch() : ctx.rebuild())));
         if (!env.watch) await disposeContexts();
       },
     }),
   ]);
+  // In a one-shot build onEnd runs before the bundle task is marked
+  // successful. If it finishes last, the manifest would never be published.
+  if (!env.watch) env.done('esbuild', 0);
+  return tasks;
 }
 
 export async function stopEsbuild(): Promise<void> {
@@ -103,7 +107,7 @@ function bundleStatus(group: es.BuildOptions, good: Set<es.BuildOptions>, count:
         else {
           bundleManifest(result.metafile);
           good.add(group);
-          if (good.size === count) env.done('esbuild', 0);
+          if (env.watch && good.size === count) env.done('esbuild', 0);
         }
       });
     },

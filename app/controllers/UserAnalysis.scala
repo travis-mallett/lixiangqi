@@ -63,7 +63,8 @@ final class UserAnalysis(
     else
       val rawFen = pathFen.map(_.replace('_', ' ')).orElse(get("fen").map(_.trim).filter(_.nonEmpty))
       val fen = rawFen.map: f =>
-        if get("variant").contains("janggi") then lila.xiangqi.JanggiRules.nativeFen(f) else f
+        if get("variant").contains("janggi") then lila.xiangqi.JanggiRules.nativeFen(f)
+        else Xiangqi.Fen.fromExternal(f)
       val orientation = parseOrientation(get("color")).getOrElse(Xiangqi.Side.Red)
       XiangqiRules.game(Xiangqi.Position(initialFen = fen.getOrElse(Xiangqi.startFen))) match
         case Left(error) => fuccess(BadRequest(jsonError(error)))

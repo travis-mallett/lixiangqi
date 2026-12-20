@@ -94,12 +94,17 @@ export function registerVariantBoard(board: BoardView): void {
   });
 }
 
+const selections = new Map<string, object>();
+const writes = new Map<string, Promise<void>>();
+
 export async function saveVariantAppearance(
   variant: 'jungle' | 'janggi',
   appearance: VariantAppearance,
 ): Promise<void> {
   if (!supportsAppearance(boardDefinition(variant), appearance.boardTheme, appearance.pieceSet))
     throw new Error('Unsupported variant appearance');
+  const selection = {};
+  selections.set(variant, selection);
   await prepareScopedBoardAppearance(
     document,
     boardDefinition(variant),
@@ -107,8 +112,20 @@ export async function saveVariantAppearance(
     appearance.boardTheme,
     appearance.pieceSet,
   );
+  if (selections.get(variant) !== selection) return;
   if (document.body.dataset.user) {
-    await xhr.text('/pref/variant/' + variant, { method: 'POST', body: xhr.form(appearance) });
+    // A previous request can already be on the wire. Serialize persistence
+    // per variant while letting artwork preparation proceed concurrently.
+    const write = (writes.get(variant) ?? Promise.resolve()).then(async () => {
+      if (selections.get(variant) === selection)
+        await xhr.text('/pref/variant/' + variant, { method: 'POST', body: xhr.form(appearance) });
+    });
+    writes.set(
+      variant,
+      write.catch(() => undefined),
+    );
+    await write;
+    if (selections.get(variant) !== selection) return;
     const saved = JSON.parse(document.body.dataset.variantAppearance ?? '{}');
     saved[variant] = appearance;
     document.body.dataset.variantAppearance = JSON.stringify(saved);

@@ -1,6 +1,6 @@
 # External login and linked accounts
 
-LiXiangQi offers Google, Lichess, and Lishogi, in that order, as login methods. Existing users
+LiXiangQi offers Google, Lichess, Lishogi, and PyChess, in that order, as login methods. Existing users
 link providers at `/account/login-methods` after confirming their identity. A
 provider identity belongs to exactly one local account. Usernames and email
 addresses never automatically link or merge accounts.
@@ -22,6 +22,16 @@ The pending provider identity remains server-side during password login and any
 subsequent reauthentication. An explicit confirmation links it to the signed-in
 account. Completing password authentication grants the same five-minute identity
 confirmation used by account settings. Abandoned provider identities expire.
+
+## PyChess
+
+[PyChess OAuth](https://github.com/gbtami/pychess-variants/blob/master/docs/oauth-provider.md)
+uses a public domain client ID, S256 PKCE, empty scope and an HTTPS callback
+at `https://lixiangqi.com/auth/external/pychess/callback`. The HTTP preview
+cannot complete consent. Use the opaque ID from /api/oauth/account for linking.
+Keep it private even if the username changes. The switch is
+`security.external.pychess.enabled`. Deploy the server before either app.
+All clients use the [PyChess logo](https://github.com/gbtami/pychess-variants/blob/master/static/favicon/android-icon-192x192.png).
 
 ## Provider configuration
 

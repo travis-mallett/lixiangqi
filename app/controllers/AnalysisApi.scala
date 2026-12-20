@@ -148,7 +148,8 @@ final class AnalysisApi(env: Env) extends LilaController(env) with lila.web.Thef
           Ok(Json.obj("analysis" -> analysis.map(lila.analyse.XiangqiAnalysis.json))).noCache
 
   def position(strict: Boolean) = AnonBodyOf(parse.json): body =>
-    nativeJson[Xiangqi.Position, Xiangqi.State](body): input =>
+    nativeJson[Xiangqi.Position, Xiangqi.State](body): raw =>
+      val input = raw.copy(initialFen = Xiangqi.Fen.fromExternal(raw.initialFen))
       if strict then
         XiangqiRules.validateStandardPosition(input.initialFen).flatMap(_ => XiangqiRules.position(input))
       else XiangqiRules.position(input)

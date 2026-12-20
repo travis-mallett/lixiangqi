@@ -35,8 +35,10 @@ if [ -n "$ignored_paths" ]; then
   exit 1
 fi
 
+# The packaged read-only curriculum is the only versioned database.
 sensitive_paths=$(
   printf '%s\n' "$staged_paths" |
+    grep -Fvx 'modules/puzzle/curriculum/PuzzleMap.sqlite3' |
     grep -Ei '(^|/)(\.env($|\.)|\.envrc$|\.direnv/|\.netrc$|\.authinfo$|\.npmrc$|\.pypirc$|\.ssh/|known_hosts$|authorized_keys$|ssh_config$|conf/application\.conf$|conf/secrets\.conf$|data/local/|scripts/data/local/|music-review/|design-mockups/|project/\.boot/|project/\.cache/|target/|node_modules/|credentials\.json$|service-account[^/]*\.json$|id_(rsa|ed25519|ecdsa)$)|\.(db|sqlite|sqlite3|key|pem|p12|pfx|ppk)$' |
     grep -Eiv '(^|/)\.env\.(example|sample)$' || true
 )

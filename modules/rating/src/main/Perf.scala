@@ -55,9 +55,12 @@ object Perf:
 
   val default = new Perf(lila.rating.Glicko.default, 0, Nil, None)
 
+  val defaultPuzzle = default.copy(glicko = default.glicko.copy(rating = 300d))
+  def defaultFor(key: lila.core.perf.PerfKey): Perf =
+    if key == lila.core.perf.PerfKey.puzzle then defaultPuzzle else default
+
   /* Set a latest date as a hack so that these are written to the db even though there are no games */
   val defaultManaged = new Perf(lila.rating.Glicko.defaultManaged, 0, Nil, nowInstant.some)
-  val defaultManagedPuzzle = new Perf(lila.rating.Glicko.defaultManagedPuzzle, 0, Nil, nowInstant.some)
   val defaultBot = new Perf(lila.rating.Glicko.defaultBot, 0, Nil, nowInstant.some)
 
   val recentMaxSize = 12

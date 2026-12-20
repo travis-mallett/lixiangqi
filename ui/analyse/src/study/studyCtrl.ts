@@ -802,6 +802,12 @@ export default class StudyCtrl {
         this.ctrl.tree.promoteAt(d.relayPath, true);
       this.invalidateSourceGameAnalysis();
       if (sticky) this.data.position.path = newPath;
+      // Follow our own edit even off the main line with sync disabled. A late
+      // acknowledgement must not move us back after navigating elsewhere.
+      if (who?.s === site.sri) {
+        if (position.path === this.ctrl.path) return this.ctrl.finishMove(newPath);
+        return this.redraw();
+      }
       if (
         (sticky && this.vm.mode.sticky) ||
         (position.path === this.ctrl.path &&
@@ -928,6 +934,7 @@ export default class StudyCtrl {
       this.redraw();
     },
     validationError: d => {
+      if (this.ctrl.justPlayed) this.ctrl.reset();
       alert(d.error);
     },
     setComment: d => {

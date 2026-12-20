@@ -153,7 +153,7 @@ final class UserPerfsRepo(c: Coll)(using Executor) extends lila.core.user.PerfsR
     reactivemongo.api
       .TransactionCollection(db, coll)
       .one[Bdoc]($id(userId), $doc(pk.value -> true))
-      .map(_.flatMap(_.getAsOpt[Perf](pk.value)).getOrElse(lila.rating.Perf.default))
+      .map(_.flatMap(_.getAsOpt[Perf](pk.value)).getOrElse(lila.rating.Perf.defaultFor(pk)))
 
   def glicko(userId: UserId, perf: PerfKey): Fu[Option[Glicko]] =
     coll
@@ -187,7 +187,7 @@ final class UserPerfsRepo(c: Coll)(using Executor) extends lila.core.user.PerfsR
         _.flatMap { docPerf(_, perfKey) }
 
   def perfOf[U: UserIdOf](u: U, perfKey: PerfKey): Fu[Perf] =
-    perfOptionOf(u, perfKey).dmap(_ | Perf.default)
+    perfOptionOf(u, perfKey).dmap(_ | Perf.defaultFor(perfKey))
 
   def usingPerfOf[A, U: UserIdOf](u: U, perfKey: PerfKey)(f: Perf ?=> Fu[A]): Fu[A] =
     perfOf(u, perfKey)
@@ -211,7 +211,7 @@ final class UserPerfsRepo(c: Coll)(using Executor) extends lila.core.user.PerfsR
         yield id -> perf
       .map: pairs =>
         val h = pairs.toMap
-        ids.map(id => id -> h.getOrElse(id, Perf.default)).toMap
+        ids.map(id => id -> h.getOrElse(id, Perf.defaultFor(perfKey))).toMap
 
   def perfsOf(ids: Iterable[UserId]): Fu[Map[UserId, UserPerfs]] = ids.nonEmpty.so:
     coll.find($inIds(ids)).cursor[UserPerfs]().listAll().map(_.mapBy(_.id))
@@ -241,14 +241,14 @@ final class UserPerfsRepo(c: Coll)(using Executor) extends lila.core.user.PerfsR
   def perfOf[U: UserIdOf](us: PairOf[U], perfKey: PerfKey, readPref: ReadPref): Fu[PairOf[Perf]] =
     val (x, y) = us
     idsMap(List(x, y), perfKey, readPref).dmap: ps =>
-      ps.getOrElse(x.id, Perf.default) -> ps.getOrElse(y.id, Perf.default)
+      ps.getOrElse(x.id, Perf.defaultFor(perfKey)) -> ps.getOrElse(y.id, Perf.defaultFor(perfKey))
 
   def perfOf(userId: UserId, pk: PerfKey): Fu[Perf] =
     coll
       .find($id(userId), $doc(pk.value -> true).some)
       .one[Bdoc]
       .dmap:
-        _.flatMap(_.getAsOpt[Perf](pk.value)).getOrElse(Perf.default)
+        _.flatMap(_.getAsOpt[Perf](pk.value)).getOrElse(Perf.defaultFor(pk))
 
   def intRatingOf(userId: UserId, pk: PerfKey): Fu[IntRating] =
     perfOf(userId, pk).map(_.intRating)
@@ -275,7 +275,7 @@ final class UserPerfsRepo(c: Coll)(using Executor) extends lila.core.user.PerfsR
       perfs <- root.getAsOpt[List[Bdoc]]("perfs")
       perfs <- perfs.headOption
       perf <- perfs.getAsOpt[Perf](pk.value)
-    yield perf).getOrElse(Perf.default)
+    yield perf).getOrElse(Perf.defaultFor(pk))
 
     def readRank(root: Bdoc): RankSnapshot =
       val rank = for

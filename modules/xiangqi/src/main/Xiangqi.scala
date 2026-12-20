@@ -9,6 +9,26 @@ object Xiangqi:
   object Fen:
     private val pieces = "kabnrcpxmKABNRCPXM"
 
+    /** Normalize external Standard diagrams only at import boundaries. Internal FEN stays strict. */
+    def fromExternal(value: String): String =
+      val text = value.stripPrefix("\uFEFF").replace('_', ' ').trim.replaceAll("\\s+", " ")
+      val fields = text.split(" ")
+      val board = fields.head
+      if board.count(_ == '/') != 9 || !board.forall("rnbheakcpRNBHEAKCP123456789/".contains(_)) ||
+        fields.lift(2).exists(_ != "-")
+      then text
+      else
+        val placement = board.replace('h', 'n').replace('H', 'N').replace('e', 'b').replace('E', 'B')
+        val turn = fields.lift(1).getOrElse("w").toLowerCase(java.util.Locale.ROOT) match
+          case "r" => "w"
+          case side => side
+        fields.drop(2).toList match
+          case Nil | List("-", "-") => s"$placement $turn - - 0 1"
+          case List("-", "-", half, full) =>
+            val number = if full == "0" then "1" else full
+            s"$placement $turn - - $half $number"
+          case _ => text
+
     def isValid(value: String): Boolean =
       if JungleRules.isFen(value) then return JungleRules.readBoard(value).isDefined
       if Banqi.isFen(value) then return Banqi.read(value).isRight

@@ -30,7 +30,7 @@ Useful focused checks:
 ```powershell
 .venv\Scripts\python.exe -m unittest discover tools\xiangqi_data\tests
 node ui\.test\runner.mjs xiangqi
-& .tools\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .tools\sbt\sbt-launch-2.0.3.jar 'xiangqi/test'
+& .runtime\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .runtime\sbt\sbt-launch-2.0.3.jar 'xiangqi/test'
 ```
 
 ## Current scope

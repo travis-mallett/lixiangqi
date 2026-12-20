@@ -1,16 +1,14 @@
+import { syncBoardArtwork } from '../artwork';
 import {
   contactShadowFor,
   contactShadow,
-  prewarmMaterials,
-  pieceMaterial,
+  applyMaterial,
+  releaseMaterial,
   sidewallScaleFor,
-  computedBackgroundImage,
   span,
   syncXiangqiShadows,
+  syncXiangqiShadowPosition,
 } from './appearance';
-import { bambooTravelDuration } from './jungle';
-import { sidewallTransform } from './material';
-export { syncXiangqiShadows, syncXiangqiShadowPosition } from './appearance';
 import {
   syncIndicators,
   destinationMarker,
@@ -18,7 +16,10 @@ import {
   syncLastMovePresentation,
   clearLastMovePresentation,
   syncCheckPresentation,
+  followDraggedPiece,
 } from './indicators';
+import { bambooTravelDuration } from './jungle';
+import { sidewallTransform } from './material';
 // Extracted from LiXiangQi's maintained ChessgroundX motion patch.
 // Geometry, input and DOM reconciliation belong to the renderer adapters.
 import type { MotionHost, MotionPlan, Point } from './types';
@@ -207,12 +208,21 @@ export function animateJieqiReveal(state: MotionHost, plan: MotionPlan): void {
 function prepareReveal(state: MotionHost, active: ActivePiece, dest: string): void {
   if (active.reveal) return;
   const root = active.root;
+  // Adoption changes the piece class. Keep the outgoing back bound to its
+  // theme variable so even a theme switch mid-turn updates both sides.
+  const back = active.layers.stack.querySelector<HTMLElement>('.xiangqi-motion-face')!;
+  const side = root.closest('[data-board-definition="banqi"]')
+    ? 'neutral'
+    : root.classList.contains('black')
+      ? 'black'
+      : 'red';
+  back.dataset.revealBack = '--board-piece-back-' + side;
+  back.style.backgroundImage = `var(${back.dataset.revealBack})`;
   state.adopt(root, dest);
   active.reveal = true;
   active.revealReadyAt = motionTime(state);
   // Keep the concealed face throughout the ordinary lift, travel and landing.
   const front = span('xiangqi-motion-face jieqi-reveal-front');
-  front.style.backgroundImage = computedBackgroundImage(root);
   front.style.visibility = 'hidden';
   active.layers.stack.append(front);
 }
@@ -264,12 +274,17 @@ async function revealPiece(state: MotionHost, runtime: MotionRuntime, active: Ac
   );
 }
 
+export function syncDraggedPiece(root: HTMLElement): void {
+  syncXiangqiShadowPosition(root);
+  followDraggedPiece(root);
+}
+
 export function syncXiangqiMotion(state: MotionHost): void {
-  prewarmMaterials(state);
   syncIndicators(state);
   syncLastMovePresentation(state);
   syncCheckPresentation(state);
   syncXiangqiShadows(state);
+  syncBoardArtwork(state);
 
   const runtime = runtimeFor(state);
   if (!motionEnabled(state)) {
@@ -586,9 +601,8 @@ function activatePiece(state: MotionHost, root: HTMLElement, key: string): Activ
   const existing = [...runtime.active].find(active => active.root === root);
   if (existing) return existing;
 
-  const backgroundImage = computedBackgroundImage(root);
-  clearLastMovePresentation(root);
-  const contactShadow = contactShadowFor(root).firstElementChild as HTMLElement;
+  clearLastMovePresentation(state, root);
+  const contactShadow = contactShadowFor(state, root).firstElementChild as HTMLElement;
   const airborneShadow = span('xiangqi-motion-shadow-airborne');
   const camera = span('xiangqi-motion-camera');
   const stack = span('xiangqi-motion-stack');
@@ -596,7 +610,6 @@ function activatePiece(state: MotionHost, root: HTMLElement, key: string): Activ
   const face = span('xiangqi-motion-face');
   const cameraDistance = state.size()[0] * CAMERA_DISTANCE_PIECES;
 
-  face.style.backgroundImage = backgroundImage;
   stack.append(rim, face);
   camera.append(stack);
   root.append(airborneShadow, camera);
@@ -617,12 +630,7 @@ function activatePiece(state: MotionHost, root: HTMLElement, key: string): Activ
   };
   runtime.active.add(active);
 
-  void pieceMaterial(backgroundImage, root).then(({ color, image }) => {
-    if (root.isConnected && runtime.active.has(active)) {
-      root.style.setProperty('--xiangqi-piece-depth-color', color);
-      root.style.setProperty('--xiangqi-piece-depth-image', image);
-    }
-  });
+  void applyMaterial(root);
   return active;
 }
 
@@ -633,8 +641,7 @@ function cleanupActive(runtime: MotionRuntime, active: ActivePiece): void {
   cancelAnimations(active.animations);
   active.root.classList.remove('xiangqi-motion-piece', 'xiangqi-motion-held');
   active.root.style.removeProperty('--xiangqi-piece-perspective');
-  active.root.style.removeProperty('--xiangqi-piece-depth-color');
-  active.root.style.removeProperty('--xiangqi-piece-depth-image');
+  releaseMaterial(active.root);
   active.layers.airborneShadow.remove();
   const halo = active.layers.stack.querySelector('.xiangqi-check-halo');
   if (halo) active.root.prepend(halo);

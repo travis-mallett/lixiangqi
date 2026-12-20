@@ -122,6 +122,17 @@ export default function table(ctrl: LobbyController) {
           i18n.site.challengeAFriend,
         ],
       ),
+      hl(
+        'a.button.button-metal.lobby__action.lobby__action--map',
+        {
+          attrs: { href: '/training/map' },
+        },
+        [
+          hl('span.map-ribbon', i18n.site.mapNew),
+          hl('span', i18n.site.puzzleMap),
+          hl('span.map-badge', i18n.site.mapForBeginners),
+        ],
+      ),
     ]),
     correspondenceDeck(ctrl),
     renderSetupModal(ctrl),

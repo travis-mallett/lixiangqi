@@ -60,7 +60,6 @@ object Glicko:
 
   // managed is for students invited to a class
   val defaultManaged = new Glicko(800d, 400d, defaultVolatility)
-  val defaultManagedPuzzle = new Glicko(800d, 400d, defaultVolatility)
 
   // bot accounts (usually an engine instance)
   val defaultBot = new Glicko(3000d, maxDeviation, defaultVolatility)

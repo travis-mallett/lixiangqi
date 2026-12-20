@@ -4,6 +4,7 @@ import { displayColumns } from 'lib/device';
 import type { AnalysisVariant } from 'lib/game';
 import { formatJanggiPoints, janggiPointsFromFen } from 'lib/game/janggi';
 import { capturedPieces } from 'lib/game/view/captures';
+import { readNotationFile } from 'lib/game/xiangqiImport';
 import { licon } from 'lib/licon';
 import { MAX_INLINE_TITLE_LENGTH } from 'lib/notation';
 import type { TreePath } from 'lib/tree/types';
@@ -533,7 +534,7 @@ function renderPgnImportDialog(ctrl: AnalyseCtrl, onClose: () => void): VNode {
                 el.addEventListener('change', async () => {
                   const file = el.files?.[0];
                   if (!file) return;
-                  const read = input.load(file.text(), file);
+                  const read = input.load(readNotationFile(file), file);
                   ctrl.pgnError = '';
                   ctrl.redraw();
                   try {

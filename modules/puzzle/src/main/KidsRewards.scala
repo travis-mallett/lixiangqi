@@ -8,6 +8,49 @@ import lila.db.dsl.{ *, given }
   */
 final class KidsRewards(coll: AsyncColl)(using Executor):
 
+  // The !user:puzzle decision already identifies a unique first attempt.
+  // Course position belongs there, independently of spendable coin receipts.
+  def progress(user: UserId, db: Option[reactivemongo.api.DB] = None): Fu[PuzzleCourse.Progress] =
+    PuzzleMobileAttempts
+      .readWrite(coll, db)(
+        _.find($doc("_id" -> $doc("$regex" -> ("^!" + user + ":")), "course" -> $doc("$exists" -> true)))
+          .sort($sort.desc("course"))
+          .one[Bdoc]
+      )
+      .map:
+        case None => PuzzleCourse.Progress(0, false, false)
+        case Some(doc) =>
+          val n = doc.int("course").get
+          val done = doc.getAsOpt[Boolean]("courseDone").contains(true)
+          PuzzleCourse.Progress(
+            if done then n else n - 1,
+            !done && doc.getAsOpt[Boolean]("hint").contains(true),
+            !done && doc.int("courseBP").isDefined
+          )
+
+  private[puzzle] def course(
+      db: reactivemongo.api.DB,
+      user: UserId,
+      play: PuzzleCourse.Play,
+      bp: Int
+  ): Funit =
+    val id = "!" + PuzzleRound.Id(user, play.item.id).toString
+    val receipts = db.collection[Coll](coll.name.value)
+    val fields = $doc("course" -> play.item.no, "courseRev" -> play.item.revision) ++
+      (if play.hint then $doc("hint" -> true) else $doc("courseDone" -> play.solved))
+    for
+      _ <- receipts.update.one(
+        $id(id),
+        $doc("$set" -> fields, "$setOnInsert" -> $doc("at" -> nowInstant, "eligible" -> false)),
+        upsert = true
+      )
+      _ <- (!play.hint).so(
+        receipts.update
+          .one($id(id) ++ $doc("courseBP" -> $doc("$exists" -> false)), $set("courseBP" -> bp))
+          .void
+      )
+    yield ()
+
   private[puzzle] def record(db: reactivemongo.api.DB, round: PuzzleRound, qualified: Boolean): Funit =
     val receipts = db.collection[Coll](coll.name.value)
     val id = round.id.toString

@@ -28,7 +28,7 @@ test('static preview preserves pieces and shadows but cannot enable interaction 
   try {
     assert.ok(element.classList.contains('cg-static-preview'));
     assert.ok(!element.classList.contains('manipulable'));
-    assert.equal(element.querySelectorAll('cg-board > piece').length, 32);
+    assert.equal(element.querySelectorAll('cg-board > .board-pieces > piece').length, 32);
     assert.equal(element.querySelectorAll('.xiangqi-piece-shadow').length, 32);
     ground.set({
       animation: { enabled: true, duration: 250 },

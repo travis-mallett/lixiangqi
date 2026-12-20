@@ -75,6 +75,11 @@ lazy val root = Project("lila", file("."))
     // Adds the Play application directory to the command line args passed to Play
     bashScriptExtraDefines += "addJava \"-Duser.dir=$(realpath \"$(cd \"${app_home}/..\"; pwd -P)\"  $(is_cygwin && echo \"fix\"))\"\n",
     Universal / sourceDirectory := baseDirectory.value / "dist",
+    // Keep the curriculum outside the JAR so SQLite can seek directly to a step.
+    Universal / mappings += {
+      val course = baseDirectory.value / "modules/puzzle/curriculum/PuzzleMap.sqlite3"
+      fileConverter.value.toVirtualFile(course.toPath) -> "puzzle-map/PuzzleMap.sqlite3"
+    },
     Compile / resourceDirectory := baseDirectory.value / "conf",
     Compile / RoutesKeys.routes / sources ++= {
       val dirs = (Compile / unmanagedResourceDirectories).value
@@ -219,7 +224,7 @@ lazy val cms = module("cms",
 
 lazy val puzzle = module("puzzle",
   Seq(tree, memo, rating),
-  tests.bundle
+  tests.bundle :+ ("org.xerial" % "sqlite-jdbc" % "3.49.1.0")
 )
 
 lazy val storm = module("storm",

@@ -1,6 +1,10 @@
 # Live puzzle publication
 
-Puzzle Studio prepares content locally and publishes through the running LiXiangQi application. Production MongoDB is authoritative for published membership, author revisions, ratings, votes, and rounds. Ordinary website deployment contains no puzzle inventory or games database and does not install or restore puzzle collections.
+Puzzle Studio prepares content locally and publishes through the running LiXiangQi application. Production MongoDB is authoritative for published membership, author revisions, ratings, votes, and rounds. Ordinary website deployment does not install or restore live puzzle collections or the games database.
+
+The website package includes a separate, read-only [Puzzle Map curriculum](puzzle-map/README.md). Its frozen examples and lesson order are maintained in the website repository. Changes to the live puzzle inventory do not rewrite this file. See [Maintaining the shared puzzle course](puzzle-map/maintenance.md) for replacement and release checks.
+
+For the website and adult app, the [puzzle map design guidelines](puzzle-map/design-guidelines.md) cover art direction, navigation, motion and rendering. They include a still and a motion study of the approved first map.
 
 ## Operator workflow
 

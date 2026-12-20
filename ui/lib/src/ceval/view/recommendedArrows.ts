@@ -125,12 +125,15 @@ function flipSvg(style: ArrowStyle): string {
 </g>`;
 }
 
-function arrowSvg(route: Point[], style: ArrowStyle): string {
+function arrowHead(route: Point[]) {
   const tip = route[route.length - 1];
   const preceding = route[route.length - 2];
   const direction = unit(subtract(tip, preceding));
-  const perpendicular = normal(direction);
-  const headBase = add(tip, direction, -HEAD_OFFSET);
+  return { tip, perpendicular: normal(direction), headBase: add(tip, direction, -HEAD_OFFSET) };
+}
+
+function arrowSvg(route: Point[], style: ArrowStyle, head = arrowHead(route)): string {
+  const { tip, perpendicular, headBase } = head;
   const shaftRoute = [...route.slice(0, -1), headBase];
   const headLeft = add(headBase, perpendicular, HEAD_HALF_WIDTH);
   const headRight = add(headBase, perpendicular, -HEAD_HALF_WIDTH);
@@ -147,6 +150,22 @@ function arrowSvg(route: Point[], style: ArrowStyle): string {
 /** One analysis-board arrow, drawn in the shared Xiangqi arrow style. */
 export function moveArrowShape(from: string, to: string, orientation: string, style: ArrowStyle): BoardMark {
   return { from, svg: from === to ? flipSvg(style) : arrowSvg(routeForMove(from, to, orientation), style) };
+}
+
+/** Variation numbers occupy a separate paint layer above every arrow. */
+export function variationArrowShapes(
+  from: string,
+  to: string,
+  orientation: string,
+  color: string,
+  number: number,
+): { arrow: BoardMark; badge: BoardMark } {
+  const route = routeForMove(from, to, orientation);
+  const head = arrowHead(route);
+  return {
+    arrow: { from, svg: from === to ? flipSvg({ color }) : arrowSvg(route, { color }, head) },
+    badge: { from, svg: plyBadge(head.headBase, number) },
+  };
 }
 
 /** Graph boards provide rule-derived waypoints in artwork coordinates. Style stays shared. */

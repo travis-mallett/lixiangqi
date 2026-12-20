@@ -23,8 +23,8 @@
   <string name="puzzleOfTheDay">Problema del giorno</string>
   <string name="dailyPuzzle">Tattica di oggi</string>
   <string name="clickToSolve">Clicca per provare a risolverla</string>
-  <string name="goodMove">Buona mossa</string>
-  <string name="bestMove">La mossa migliore!</string>
+  <string name="goodMove">Buona mossa!</string>
+  <string name="bestMove">Mossa migliore!</string>
   <string name="keepGoing">Continua così…</string>
   <string name="puzzleSuccess">Risolto!</string>
   <string name="puzzleComplete">Problema completato!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Aperture che hai giocato di più nelle partite classificate</string>
   <string name="useFindInPage">Usa \"Trova nella pagina\" nel menu del browser per trovare la tua apertura preferita!</string>
   <string name="useCtrlF">Usa Ctrl+F per trovare la tua apertura preferita!</string>
-  <string name="notTheMove">Non è la mossa esatta!</string>
+  <string name="notTheMove">Quasi!</string>
   <string name="trySomethingElse">Prova qualcos\'altro.</string>
   <string name="ratingX">Punteggio: %s</string>
   <string name="hidden">nascosto</string>
@@ -94,7 +94,7 @@ Gioca altre partite rapide o classiche per aumentare le possibilità di avere un
   <string name="noPuzzlesToShow">Non c\'è niente qui. Prova prima a risolvere qualche problema!</string>
   <string name="improvementAreasDescription">Addestrali per ottimizzare il tuo progresso!</string>
   <string name="strengthDescription">Dai il meglio di te in questi temi</string>
-  <string name="evaluatingMove">Valutazione della mossa</string>
+  <string name="evaluatingMove">Verifica della mossa…</string>
   <string name="restart">Ricomincia</string>
   <string name="analyze">Analizza</string>
   <string name="hint">Suggerimento</string>
@@ -104,22 +104,36 @@ Gioca altre partite rapide o classiche per aumentare le possibilità di avere un
   <string name="lineLost">Questa variante porta alla sconfitta</string>
   <string name="restartPuzzle">Ricomincia il problema</string>
   <string name="tryAnotherMove">Prova un’altra mossa</string>
-  <string name="advantageLost">Hai perso troppo vantaggio</string>
+  <string name="advantageLost">C’è una mossa migliore</string>
   <string name="tryAgain">Riprova</string>
-  <string name="thisIsTheBestMove">È la mossa migliore</string>
-  <string name="continuationAllowed">Non è la continuazione più efficace, ma è consentita.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Problema risolto in %s mossa.</item>
     <item quantity="other">Problema risolto in %s mosse.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Soluzione di riferimento: %s mossa.</item>
-    <item quantity="other">Soluzione di riferimento: %s mosse.</item>
+  <string name="bestSolution">Soluzione migliore!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Matto in %s mossa.</item>
+    <item quantity="other">Matto in %s mosse.</item>
   </plurals>
-  <string name="forcedMateLost">Matto forzato mancato</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Soluzione migliore in %s mossa.</item>
+    <item quantity="other">Soluzione migliore in %s mosse.</item>
+  </plurals>
+  <string name="mateStillForced">Puoi ancora dare matto.</string>
+  <string name="advantageHeld">Sei ancora in vantaggio.</string>
+  <string name="noMateFound">Nessun matto trovato</string>
+  <string name="preparingPuzzle">Preparazione del problema…</string>
+  <string name="engineUnavailable">Motore non disponibile</string>
+  <string name="retryToContinue">Riprova per continuare.</string>
+  <string name="noResultRecorded">Nessun punteggio. Riprova.</string>
+  <string name="hintUnavailable">Aiuto non disponibile</string>
+  <string name="reviewSolution">Rivedi le mosse migliori.</string>
+  <string name="engineDownloadSize">%s MB scaricati</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Nessun matto nelle mosse rimaste</string>
   <string name="moveAllowanceExceeded">Limite di mosse raggiunto</string>
-  <string name="alternativeEvaluationUnavailable">Impossibile verificare questa mossa. Riprova o scegline un’altra. Non è stato registrato alcun risultato.</string>
-  <string name="solutionBranchesUnavailable">La soluzione principale è pronta. Non è stato possibile caricare alcune varianti. Seleziona «Riprova» per caricarle.</string>
+  <string name="alternativeEvaluationUnavailable">Mossa non verificata</string>
+  <string name="solutionBranchesUnavailable">Mancano alcune varianti.</string>
   <string name="findTheBestMoveForRed">Trova la mossa migliore per il Rosso.</string>
   <string name="noQualifyingThemes">Nel periodo selezionato non ci sono temi idonei per questo confronto.</string>
 </resources>

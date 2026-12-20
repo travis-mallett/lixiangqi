@@ -30,6 +30,7 @@ export class GraphBoardView implements BoardView {
   private readonly marks = document.createElementNS(svgNamespace, 'svg');
   private readonly coordinates = document.createElementNS(svgNamespace, 'svg');
   private coordinatePerspective?: string;
+  private layoutPerspective?: string;
   private readonly locations = new Map<Location, HTMLButtonElement>();
   private readonly cleanups: Array<() => void> = [];
   private readonly markListeners = new Set<(marks: readonly BoardMark[]) => void>();
@@ -155,8 +156,8 @@ export class GraphBoardView implements BoardView {
     else this.pieces.reset();
     this.current = { ...position, pieces: new Map(position.pieces) };
     this.displayedPosition = key;
+    this.updateSurface();
     this.pieces.display(previous, transition);
-    this.redraw();
     this.presentTransition(transition);
   }
 
@@ -171,7 +172,6 @@ export class GraphBoardView implements BoardView {
     this.element.classList.toggle('cg-static-preview', presentation.motion.duration === 0);
     this.cancelInput();
     this.feedback.clear();
-    this.redraw();
   }
 
   setInteraction(interaction: BoardInteraction): void {
@@ -188,6 +188,13 @@ export class GraphBoardView implements BoardView {
 
   redraw(): void {
     if (this.destroyed) return;
+    this.updateSurface();
+    this.pieces.redraw();
+  }
+
+  private updateSurface(): void {
+    const rotated = this.layoutPerspective !== this.presentation.perspective;
+    this.layoutPerspective = this.presentation.perspective;
     this.element.classList.toggle('cg-static-preview', !this.pieces.enabled);
     this.artwork.style.transform = `rotate(${this.geometry.rotations[this.presentation.perspective]}deg)`;
     this.coordinates.style.display = this.presentation.coordinates ? '' : 'none';
@@ -200,9 +207,11 @@ export class GraphBoardView implements BoardView {
     }
     const candidates = this.selected ? this.inputDestinations(this.selected) : [];
     for (const [location, node] of this.locations) {
-      const [x, y] = graphPoint(this.geometry, location, this.presentation.perspective);
-      node.style.left = `${(100 * x) / this.geometry.width}%`;
-      node.style.top = `${(100 * y) / this.geometry.height}%`;
+      if (rotated) {
+        const [x, y] = graphPoint(this.geometry, location, this.presentation.perspective);
+        node.style.left = `${(100 * x) / this.geometry.width}%`;
+        node.style.top = `${(100 * y) / this.geometry.height}%`;
+      }
       const piece = this.current.pieces.get(location);
       node.classList.toggle('occupied', !!piece);
       const controlled =
@@ -223,20 +232,19 @@ export class GraphBoardView implements BoardView {
           candidates.includes(location),
       );
       node.classList.toggle('current-premove', !!this.premove?.includes(location));
-      node.setAttribute(
-        'aria-label',
-        `${location}${piece ? ` ${piece.participant ?? ''} ${piece.face === 'up' ? piece.role : 'concealed'}` : ''}${controlled ? ` (${piece.controller ?? 'neutral'})` : ''}`,
-      );
-      node.setAttribute('aria-pressed', String(this.selected === location));
-      node.tabIndex =
+      const label = `${location}${piece ? ` ${piece.participant ?? ''} ${piece.face === 'up' ? piece.role : 'concealed'}` : ''}${controlled ? ` (${piece.controller ?? 'neutral'})` : ''}`;
+      if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
+      const pressed = String(this.selected === location);
+      if (node.getAttribute('aria-pressed') !== pressed) node.setAttribute('aria-pressed', pressed);
+      const tabIndex =
         this.interaction.mode === 'display'
           ? -1
           : location === (this.selected ?? this.locations.keys().next().value)
             ? 0
             : -1;
+      if (node.tabIndex !== tabIndex) node.tabIndex = tabIndex;
     }
-    this.pieces.redraw();
-    this.drawMarks();
+    if (rotated) this.drawMarks();
   }
 
   private inputDestinations(from: Location): readonly Location[] {

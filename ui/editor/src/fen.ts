@@ -1,5 +1,7 @@
 import { boardDefinition, positionFromFen, positionToFen } from '@lixiangqi/board';
 
+import { externalFen } from 'lib/game/xiangqiImport';
+
 import type { EditorVariant } from './interfaces';
 
 export const emptyFen = '9/9/9/9/9/9/9/9/9/9 w - - 0 1';
@@ -16,7 +18,7 @@ export function editorFen(raw: string, selected: EditorVariant = 'xiangqi'): str
         : selected === 'manchu'
           ? 'm'
           : '-';
-  const fields = raw.replace(/_/g, ' ').trim().split(/\s+/);
+  const fields = (selected === 'xiangqi' ? externalFen(raw) : raw.replace(/_/g, ' ').trim()).split(/\s+/);
   if (selected === 'banqi') {
     if (
       fields.length !== 7 ||

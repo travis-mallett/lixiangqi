@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">Zadanie dnia</string>
   <string name="dailyPuzzle">Zadanie dnia</string>
   <string name="clickToSolve">Kliknij, aby zobaczyć rozwiązanie</string>
-  <string name="goodMove">Dobry ruch</string>
+  <string name="goodMove">Dobry ruch!</string>
   <string name="bestMove">Najlepszy ruch!</string>
   <string name="keepGoing">Kontynuuj…</string>
   <string name="puzzleSuccess">Sukces!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Najczęściej grane otwarcia w partiach rankingowych</string>
   <string name="useFindInPage">Użyj \"Znajdź na stronie\" w menu przeglądarki, aby znaleźć swoje ulubione otwarcie!</string>
   <string name="useCtrlF">Użyj Ctrl+f, aby znaleźć swoje ulubione otwarcie!</string>
-  <string name="notTheMove">To nie jest właściwy ruch!</string>
+  <string name="notTheMove">Prawie!</string>
   <string name="trySomethingElse">Spróbuj czegoś innego.</string>
   <string name="ratingX">Ranking: %s</string>
   <string name="hidden">ukryty</string>
@@ -106,7 +106,7 @@ Graj partie szybkie i klasyczne, aby zwiększyć swoje szanse na dodanie zadania
   <string name="noPuzzlesToShow">Nic do pokazania, najpierw rozwiąż kilka zadań!</string>
   <string name="improvementAreasDescription">Trenuj, aby zoptymalizować swoje postępy!</string>
   <string name="strengthDescription">Najlepiej sobie radzisz z tymi motywami</string>
-  <string name="evaluatingMove">Ocena ruchu</string>
+  <string name="evaluatingMove">Sprawdzanie ruchu…</string>
   <string name="restart">Rozpocznij od nowa</string>
   <string name="analyze">Analizuj</string>
   <string name="hint">Podpowiedź</string>
@@ -116,26 +116,42 @@ Graj partie szybkie i klasyczne, aby zwiększyć swoje szanse na dodanie zadania
   <string name="lineLost">Ten wariant prowadzi do przegranej</string>
   <string name="restartPuzzle">Rozpocznij zadanie od nowa</string>
   <string name="tryAnotherMove">Spróbuj innego ruchu</string>
-  <string name="advantageLost">Utrata zbyt dużej przewagi</string>
+  <string name="advantageLost">Jest lepszy ruch</string>
   <string name="tryAgain">Spróbuj ponownie</string>
-  <string name="thisIsTheBestMove">To najlepszy ruch</string>
-  <string name="continuationAllowed">To nie najskuteczniejszy ruch, ale można kontynuować.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Zadanie rozwiązane w %s ruchu.</item>
     <item quantity="few">Zadanie rozwiązane w %s ruchach.</item>
     <item quantity="many">Zadanie rozwiązane w %s ruchach.</item>
     <item quantity="other">Zadanie rozwiązane w %s ruchach.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Rozwiązanie wzorcowe: %s ruch.</item>
-    <item quantity="few">Rozwiązanie wzorcowe: %s ruchy.</item>
-    <item quantity="many">Rozwiązanie wzorcowe: %s ruchów.</item>
-    <item quantity="other">Rozwiązanie wzorcowe: %s ruchów.</item>
+  <string name="bestSolution">Najlepsze rozwiązanie!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mat w %s ruchu.</item>
+    <item quantity="few">Mat w %s ruchach.</item>
+    <item quantity="many">Mat w %s ruchach.</item>
+    <item quantity="other">Mat w %s ruchach.</item>
   </plurals>
-  <string name="forcedMateLost">Wymuszony mat utracony</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Najlepsze rozwiązanie w %s ruchu.</item>
+    <item quantity="few">Najlepsze rozwiązanie w %s ruchach.</item>
+    <item quantity="many">Najlepsze rozwiązanie w %s ruchach.</item>
+    <item quantity="other">Najlepsze rozwiązanie w %s ruchach.</item>
+  </plurals>
+  <string name="mateStillForced">Nadal możesz wymusić mata.</string>
+  <string name="advantageHeld">Zachowujesz przewagę.</string>
+  <string name="noMateFound">Nie znaleziono mata</string>
+  <string name="preparingPuzzle">Przygotowanie zadania…</string>
+  <string name="engineUnavailable">Nie wczytano silnika</string>
+  <string name="retryToContinue">Spróbuj ponownie.</string>
+  <string name="noResultRecorded">Bez oceny. Spróbuj ponownie.</string>
+  <string name="hintUnavailable">Brak podpowiedzi</string>
+  <string name="reviewSolution">Przejrzyj najlepsze ruchy.</string>
+  <string name="engineDownloadSize">Pobrano %s MB</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Brak mata w pozostałych ruchach</string>
   <string name="moveAllowanceExceeded">Wykorzystano limit ruchów</string>
-  <string name="alternativeEvaluationUnavailable">Nie udało się zweryfikować tego ruchu. Spróbuj ponownie lub wybierz inny. Wynik nie został zapisany.</string>
-  <string name="solutionBranchesUnavailable">Główne rozwiązanie jest gotowe, ale nie udało się wczytać części wariantów. Wybierz „Spróbuj ponownie”, aby je wczytać.</string>
+  <string name="alternativeEvaluationUnavailable">Nie sprawdzono ruchu</string>
+  <string name="solutionBranchesUnavailable">Brak części wariantów.</string>
   <string name="findTheBestMoveForRed">Znajdź najlepszy ruch czerwonych.</string>
   <string name="noQualifyingThemes">W wybranym okresie żaden motyw nie kwalifikuje się do tego porównania.</string>
 </resources>

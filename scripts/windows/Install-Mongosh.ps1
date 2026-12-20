@@ -2,7 +2,7 @@
 param([string]$Destination = '')
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-if (!$Destination) { $Destination = Join-Path $projectRoot '.tools\mongodb\mongosh-2.10.0-win32-x64' }
+if (!$Destination) { $Destination = Join-Path $projectRoot '.runtime\mongodb\mongosh-2.10.0-win32-x64' }
 $url = 'https://github.com/mongodb-js/mongosh/releases/download/v2.10.0/mongosh-2.10.0-win32-x64.zip'
 $sha = '4f52b0bb5a08374b8ceec19d2b8da7544985aab377d5799642f31a198554562a'
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('lixiangqi-mongosh-' + [guid]::NewGuid().ToString('N'))

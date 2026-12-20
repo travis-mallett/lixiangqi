@@ -19,12 +19,12 @@
   <string name="puzzleOfTheDay">Teka-teki hari ini</string>
   <string name="dailyPuzzle">Teka-teki harian</string>
   <string name="clickToSolve">Klik untuk jawabannya</string>
-  <string name="goodMove">Langkah bagus</string>
-  <string name="bestMove">Langkah Baik!</string>
+  <string name="goodMove">Langkah bagus!</string>
+  <string name="bestMove">Langkah terbaik!</string>
   <string name="keepGoing">Lanjutkan.</string>
   <string name="puzzleSuccess">Berhasil!</string>
   <string name="puzzleComplete">Teka-teki terselesaikan!</string>
-  <string name="notTheMove">Itu bukan langkahnya!</string>
+  <string name="notTheMove">Hampir!</string>
   <string name="trySomethingElse">Coba lagi lainnya.</string>
   <string name="ratingX">Rating: %s</string>
   <string name="hidden">tersembunyi</string>
@@ -76,7 +76,7 @@ Mainkan permainan cepat dan klasik untuk meningkatkan kesempatan Anda agar sebua
   <string name="noPuzzlesToShow">Tidak ada apa apa, silahkan mainkan taktik terlebih dahulu!</string>
   <string name="improvementAreasDescription">Latih ini untuk mengoptimisasi kemajuan anda!</string>
   <string name="strengthDescription">Performa anda baik di tema-tema ini</string>
-  <string name="evaluatingMove">Mengevaluasi langkah</string>
+  <string name="evaluatingMove">Memeriksa langkah…</string>
   <string name="restart">Mulai ulang</string>
   <string name="analyze">Analisis</string>
   <string name="hint">Petunjuk</string>
@@ -86,14 +86,23 @@ Mainkan permainan cepat dan klasik untuk meningkatkan kesempatan Anda agar sebua
   <string name="lineLost">Variasi ini kalah</string>
   <string name="restartPuzzle">Ulangi soal</string>
   <string name="tryAnotherMove">Coba langkah lain</string>
-  <string name="advantageLost">Terlalu banyak keunggulan hilang</string>
+  <string name="advantageLost">Ada langkah lebih kuat</string>
   <string name="tryAgain">Coba lagi</string>
-  <string name="thisIsTheBestMove">Ini langkah terbaik</string>
-  <string name="continuationAllowed">Bukan langkah paling efisien, tetapi masih dapat dilanjutkan.</string>
-  <string name="forcedMateLost">Paksa mat telah hilang</string>
+  <string name="mateStillForced">Mat masih bisa dipaksakan.</string>
+  <string name="advantageHeld">Anda masih unggul.</string>
+  <string name="noMateFound">Mat tidak ditemukan</string>
+  <string name="preparingPuzzle">Menyiapkan teka-teki…</string>
+  <string name="engineUnavailable">Mesin gagal dimuat</string>
+  <string name="retryToContinue">Coba lagi untuk lanjut.</string>
+  <string name="noResultRecorded">Belum dinilai. Coba lagi.</string>
+  <string name="hintUnavailable">Petunjuk tidak tersedia</string>
+  <string name="reviewSolution">Tinjau langkah terbaik.</string>
+  <string name="engineDownloadSize">%s MB diunduh</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Tidak ada mat dalam sisa langkah</string>
   <string name="moveAllowanceExceeded">Batas jumlah langkah tercapai</string>
-  <string name="alternativeEvaluationUnavailable">Langkah ini tidak dapat diverifikasi. Coba lagi atau pilih langkah lain. Hasil tidak dicatat.</string>
-  <string name="solutionBranchesUnavailable">Solusi utama sudah siap. Beberapa variasi alternatif gagal dimuat. Pilih Coba lagi untuk memuatnya.</string>
+  <string name="alternativeEvaluationUnavailable">Langkah gagal diperiksa</string>
+  <string name="solutionBranchesUnavailable">Beberapa variasi gagal dimuat.</string>
   <string name="mateThemes">Tema mat</string>
   <string name="upVote">Soal yang bagus!</string>
   <string name="downVote">Soal yang buruk!</string>
@@ -109,9 +118,14 @@ Mainkan permainan cepat dan klasik untuk meningkatkan kesempatan Anda agar sebua
     <item quantity="one">Soal diselesaikan dalam %s langkah.</item>
     <item quantity="other">Soal diselesaikan dalam %s langkah.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Solusi acuan: %s langkah.</item>
-    <item quantity="other">Solusi acuan: %s langkah.</item>
+  <string name="bestSolution">Solusi terbaik!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mat dalam %s langkah.</item>
+    <item quantity="other">Mat dalam %s langkah.</item>
+  </plurals>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Solusi terbaik dalam %s langkah.</item>
+    <item quantity="other">Solusi terbaik dalam %s langkah.</item>
   </plurals>
   <plurals name="puzzlesFoundInUserGames">
     <item quantity="one">Satu soal ditemukan dalam permainan %2$s</item>

@@ -1,7 +1,8 @@
-import { requestXiangqi, XiangqiRequestError, type RulesState } from 'xiangqi';
+import { XiangqiRequestError, type RulesState } from 'xiangqi';
 
 import type { EngineAnalysis, EngineScore, PikafishHistory } from 'lib/ceval/engines/pikafishProtocol';
 import { xiangqiMaterialScore as material } from 'lib/game/material';
+import { replayXiangqiVariation } from 'lib/game/xiangqiNotation';
 
 export { material };
 
@@ -17,6 +18,7 @@ export const puzzleAdjudicationSettings = {
 export type PuzzleFailure =
   | 'advantageLost'
   | 'forcedMateLost'
+  | 'noMateFound'
   | 'moveAllowanceExceeded'
   | 'mateExceedsAllowance'
   | 'lineDrawn'
@@ -41,8 +43,10 @@ export function playerMoveAllowance(solution: string[], mating = false): number 
     : storedMoves * puzzleAdjudicationSettings.playerMoveAllowanceMultiplier;
 }
 
-export function hasUsableScore(analysis: EngineAnalysis): boolean {
-  const { redCp, redMate, bound } = analysis.score;
+export function hasUsableScore(analysis: EngineAnalysis, remaining?: number): boolean {
+  const { redCp, redMate, noMate, bound } = analysis.score;
+  if (noMate !== undefined)
+    return !bound && redCp === undefined && redMate === undefined && noMate > 0 && noMate === remaining;
   return (
     !bound &&
     ((redCp !== undefined && Number.isFinite(redCp)) || (redMate !== undefined && Number.isFinite(redMate)))
@@ -85,11 +89,14 @@ export async function winningContinuation(
   )
     return;
   try {
-    const finalState = await requestXiangqi<RulesState>('/api/analysis/position', {
-      initialFen: history.initialFen,
-      moves: [...history.moves, ...moves],
-      ruleset: history.ruleset,
-    });
+    // Reuse the exact native replay already performed by PikafishBrowserEngine.
+    // The cache key includes the ruleset, complete branch and proposed PV.
+    if (!history.ruleset) throw new Error('Missing puzzle ruleset');
+    const replay =
+      evaluation.replayed ??
+      (await replayXiangqiVariation(history.initialFen, history.moves, history.ruleset, moves)).moves;
+    if (replay.length !== moves.length || replay.some((step, i) => step.move !== moves[i])) return;
+    const finalState = replay[moves.length - 1].state;
     if (terminalDecision(finalState, objective.player, playerMoves + solverMoves, Infinity)?.result === 'win')
       return { moves, finalState };
   } catch (error) {
@@ -153,13 +160,18 @@ export function alternativeScoreFailure(
   evaluation: EngineAnalysis,
   playerMoves: number,
 ): Extract<PuzzleDecision, { result: 'fail' }> | undefined {
-  if (!hasUsableScore(evaluation)) throw new Error('Pikafish returned no usable score');
+  if (!hasUsableScore(evaluation, objective.mate ? objective.allowance - playerMoves : undefined))
+    throw new Error('Pikafish returned no usable score');
   if (objective.mate && playerMoves >= objective.allowance)
     return { result: 'fail', reason: 'moveAllowanceExceeded' };
   const score = playerScore(evaluation.score, objective.player);
   const forcedMate = score.mate !== undefined && score.mate > 0;
   if (objective.mate) {
-    if (!forcedMate) return { result: 'fail', reason: 'forcedMateLost' };
+    if (!forcedMate)
+      return {
+        result: 'fail',
+        reason: evaluation.score.noMate !== undefined ? 'forcedMateLost' : 'noMateFound',
+      };
     const remaining = objective.allowance - playerMoves;
     if (score.mate! > remaining)
       return { result: 'fail', reason: 'mateExceedsAllowance', needed: score.mate, remaining };

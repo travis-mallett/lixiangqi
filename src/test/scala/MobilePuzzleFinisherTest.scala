@@ -92,7 +92,7 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
         hasEmail = true
       )
     )
-    given initial: Perf = lila.rating.Perf.default
+    given initial: Perf = lila.rating.Perf.defaultPuzzle
     val angle = PuzzleAngle.mix
     sessions.set(
       PuzzleSession(PuzzleSettings.default, PuzzlePath.Id("mix|top|test"), 0, initial.intRating, Set.empty)

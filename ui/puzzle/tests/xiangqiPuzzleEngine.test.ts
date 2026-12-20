@@ -71,13 +71,141 @@ test('engine is lazy, sequential, and uses identical fixed settings for each pos
   assert.equal((await second).score.redCp, 400);
   for (const request of h.work) {
     assert.ok('movetime' in request.search);
-    assert.equal(request.search.movetime, 3500);
+    assert.equal(request.search.movetime, 1000);
     assert.equal(request.search.extension, undefined);
     assert.equal(request.multiPv, 1);
     assert.equal(request.threads, puzzleEngineThreads());
     assert.equal(request.hashSize, 16);
   }
   assert.equal(h.counts().created, 1);
+  h.evaluator.destroy();
+});
+
+test('a bounded escape applies only to the submitted unrestricted mate and its actual allowance', async () => {
+  const { evaluateAlternative } = await import('../src/alternative.ts');
+  const commands: string[] = [];
+  const protocol = new PikafishProtocol(undefined, undefined, {
+    threads: puzzleEngineThreads(undefined, 3),
+    hashSize: 16,
+  });
+  protocol.connected(cmd => commands.push(cmd));
+  protocol.received('uciok');
+  protocol.received('readyok');
+  const evaluator = new XiangqiPuzzleEngine(() => ({
+    prepare: () => Promise.resolve(),
+    start: work => protocol.compute({ ...work, stopRequested: false }),
+    stop: () => protocol.compute(),
+    destroy: () => protocol.compute(),
+  }));
+  const state: RulesState = {
+    fen: 'current b - - 1 31',
+    turn: 'black',
+    legalMoves: ['d9d10', 'f9f10'],
+    check: false,
+    gameResult: '*',
+    ply: 2,
+  };
+  const history = { initialFen: 'root b - - 127 30', moves: ['c3c4', 'h8g10'], ruleset: 'unrestricted-v1' };
+  const pending = evaluateAlternative(
+    evaluator,
+    {
+      mate: true,
+      player: 'red',
+      allowance: 4,
+      startingCp: 0,
+      startingMaterial: 0,
+      targetMaterial: 0,
+      targetPosition: '',
+    },
+    state,
+    1,
+    history,
+    () => true,
+  );
+  await setImmediate();
+  assert.equal(commands.at(-2), 'position fen root b - - 0 30 moves c2c3 h7g9');
+  assert.equal(commands.at(-1), 'go movetime 2000 puzzlemate 3 searchmoves d8d9 f8f9');
+  assert.equal(history.initialFen, 'root b - - 127 30');
+  protocol.received('info depth 17 nodes 50 time 2 score mate -2 pv f8f9 h6h9');
+  protocol.received('info depth 6 nodes 200 time 4 score nomate 3 proved pv d8d9');
+  protocol.received('bestmove d8d9');
+  const answer = await pending;
+  assert.equal(answer?.evaluation.bestMove, 'd9d10');
+  assert.deepEqual(answer?.evaluation.score, { noMate: 3 });
+  assert.equal(answer?.exhausted, false);
+  assert.deepEqual(answer?.decision, { result: 'fail', reason: 'forcedMateLost' });
+  assert.equal(commands.filter(cmd => cmd.startsWith('go ')).length, 1);
+  evaluator.destroy();
+});
+
+test('a mate deadline includes input validation, preparation and queueing without a second go', async t => {
+  let now = 100;
+  t.mock.method(performance, 'now', () => now);
+  const h = harness();
+  const mate = { remaining: 6, legalMoves: ['a2a3'], startedAt: now };
+  const first = h.evaluator.evaluate('current', undefined, undefined, mate);
+  now += 127;
+  await setImmediate();
+  assert.deepEqual(h.work[0].search, { movetime: 1873, puzzleMate: 6 });
+  const stalled = assert.rejects(h.evaluator.evaluate('late', undefined, undefined, mate), /deadline/);
+  now += 1000;
+  h.work[0].emit(result(-700), false);
+  assert.equal(h.counts().stopped, 0);
+  now += 500;
+  h.work[0].emit(result(), true);
+  await first;
+  await stalled;
+  assert.equal(h.work.length, 1);
+  assert.equal(h.counts().created, 1);
+  h.evaluator.destroy();
+});
+
+test('budget the final variation from move latency, excluding engine preparation and capping the reserve', async t => {
+  let now = 200;
+  t.mock.method(performance, 'now', () => now);
+  const h = harness();
+  for (const [inputMs, reserve] of [
+    [0, 0],
+    [45, 90],
+    [250, 200],
+    [800, 200],
+  ]) {
+    const pending = h.evaluator.evaluate('position', undefined, undefined, {
+      remaining: 7,
+      legalMoves: ['a2a3'],
+      startedAt: now - inputMs,
+    });
+    now += 50;
+    await setImmediate();
+    const request = h.work.at(-1)!;
+    assert.deepEqual(request.search, { movetime: 2000 - inputMs - 50 - reserve, puzzleMate: 7 });
+    assert.equal(request.validateFinalOnly, true);
+    request.emit(result(), true);
+    await pending;
+  }
+  h.evaluator.destroy();
+});
+
+test('a spent allowance needs only a first-second defense and never sends puzzlemate zero', async t => {
+  t.mock.method(performance, 'now', () => 500);
+  const h = harness();
+  for (const [inputMs, movetime] of [
+    [50, 790],
+    [250, 500],
+  ]) {
+    const pending = h.evaluator.evaluate('position', undefined, undefined, {
+      remaining: 0,
+      legalMoves: ['a2a3'],
+      startedAt: 500 - inputMs,
+    });
+    await setImmediate();
+    const request = h.work.at(-1)!;
+    assert.deepEqual(request.search, { movetime, puzzleMate: undefined });
+    assert.deepEqual(request.legalMoves, ['a2a3']);
+    assert.equal(request.validateFinalOnly, true);
+    request.emit(result(), true);
+    await pending;
+  }
   h.evaluator.destroy();
 });
 
@@ -212,18 +340,45 @@ test('preparation does not consume the search watchdog; a hung search is discard
   await assert.rejects(h.evaluator.evaluate('after destruction'), /destroyed/);
 });
 
-test('threads use half the reported logical CPUs with a minimum of one', () => {
-  for (const [cpus, threads] of [
-    [1, 1],
-    [2, 1],
-    [3, 1],
-    [8, 4],
-    [32, 16],
-  ])
+test('mate searches reserve one logical CPU above three remaining turns', () => {
+  for (const [cpus, threads, longer] of [
+    [1, 1, 1],
+    [2, 1, 1],
+    [3, 1, 2],
+    [4, 2, 3],
+    [6, 3, 5],
+    [8, 4, 7],
+    [12, 6, 11],
+    [16, 8, 15],
+    [32, 16, 31],
+  ]) {
     assert.equal(puzzleEngineThreads(cpus), threads);
+    assert.equal(puzzleEngineThreads(cpus, 3), threads);
+    assert.equal(puzzleEngineThreads(cpus, 4), longer);
+  }
 });
 
-test('zalD3 H4+3 uses a single 3.5-second search even for a shallow failure', async t => {
+test('the prepared pool and the first bounded search use the same thread count', async () => {
+  let prepared: number | undefined;
+  const evaluator = new XiangqiPuzzleEngine((_, threads) => {
+    prepared = threads;
+    return {
+      prepare: () => Promise.resolve(),
+      start: work => {
+        assert.equal(work.threads, prepared);
+        assert.equal(work.threads, puzzleEngineThreads(undefined, 6));
+        work.emit(result(), true);
+      },
+      stop: () => {},
+      destroy: () => {},
+    };
+  });
+  await evaluator.prepare(6);
+  await evaluator.evaluate('position', undefined, undefined, { remaining: 6, legalMoves: ['a1a2'] });
+  evaluator.destroy();
+});
+
+test('zalD3 H4+3 keeps the same search running past an inconclusive first second', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const fixture = JSON.parse(readFileSync(new URL('./fixtures/zalD3.json', import.meta.url), 'utf8')) as {
     initialFen: string;
@@ -246,7 +401,10 @@ test('zalD3 H4+3 uses a single 3.5-second search even for a shallow failure', as
   );
   {
     const commands: string[] = [];
-    const protocol = new PikafishProtocol();
+    const protocol = new PikafishProtocol(undefined, undefined, {
+      threads: puzzleEngineThreads(undefined, objective.allowance - 1),
+      hashSize: 16,
+    });
     protocol.connected(command => commands.push(command));
     protocol.received('uciok');
     protocol.received('readyok');
@@ -264,6 +422,7 @@ test('zalD3 H4+3 uses a single 3.5-second search even for a shallow failure', as
       {
         initialFen: fixture.initialFen,
         moves: fixture.moves,
+        ruleset: 'unrestricted-v1',
       },
       () => true,
     );
@@ -279,18 +438,19 @@ test('zalD3 H4+3 uses a single 3.5-second search even for a shallow failure', as
       protocol.received(info);
     };
     receive(0);
+    assert.match(commands.at(-1)!, /^go movetime 2000 puzzlemate \d+ searchmoves e9f9$/);
+    tickTo(1000);
+    assert.ok(!commands.includes('stop'));
     receive(1);
-    assert.equal(commands.at(-1), 'go movetime 3500');
-    tickTo(3500);
+    tickTo(2000);
     protocol.received('bestmove e9f9');
     const result = await evaluation;
     assert.equal(result?.evaluation.depth, 17);
     assert.equal(result?.evaluation.score.redCp, -886);
-    assert.deepEqual(result?.decision, { result: 'fail', reason: 'forcedMateLost' });
+    assert.equal(result?.exhausted, true);
+    assert.deepEqual(result?.decision, { result: 'fail', reason: 'noMateFound' });
     assert.equal(commands.filter(c => c.startsWith('go ')).length, 1, 'failure never starts another search');
-    assert.ok(
-      commands.some(c => c.startsWith(`position fen ${fixture.initialFen} moves `) && c.endsWith('f6g8')),
-    );
+    assert.ok(commands.some(c => c.startsWith('position fen ') && c.endsWith('f6g8')));
     evaluator.destroy();
   }
 });

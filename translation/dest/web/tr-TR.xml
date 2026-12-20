@@ -202,6 +202,7 @@
   <string name="modNbGames">Oyun sayısı</string>
   <string name="modRecentInboxMessages">Gelen kutusundaki son mesajlar</string>
   <string name="modIsFollowingThisUser">bu kullanıcıyı takip ediyor</string>
+  <string name="friendlySites">Dost siteler</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Sayfa bulunamadı!</string>
   <string name="baseTheHomepage">ana sayfa</string>

@@ -2,8 +2,121 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import type { CevalCtrl } from '../src/ceval/ctrl.ts';
-import { PikafishProtocol, toLocalEval, type EngineAnalysis } from '../src/ceval/engines/pikafishProtocol.ts';
+import {
+  parsePikafishInfo,
+  PikafishProtocol,
+  toLocalEval,
+  type EngineAnalysis,
+} from '../src/ceval/engines/pikafishProtocol.ts';
 import type { Work } from '../src/ceval/types.ts';
+
+test('a resized mate pool spends the original budget and cannot start stale requests', t => {
+  let now = 12,
+    startups = 0;
+  t.mock.method(performance, 'now', () => now);
+  const commands: string[] = [],
+    finals: EngineAnalysis[] = [];
+  const protocol = new PikafishProtocol(undefined, () => startups++, { threads: 16, hashSize: 16 });
+  protocol.connected(command => commands.push(command));
+  protocol.received('uciok');
+  protocol.received('readyok');
+  const submit = (threads: number, movetime = 3973) =>
+    protocol.compute({
+      fen: 'position b - - 0 1',
+      history: { initialFen: 'position b - - 0 1', moves: [], ruleset: 'unrestricted-v1' },
+      legalMoves: ['d10d9'],
+      search: { movetime, puzzleMate: threads === 31 ? 14 : 3 },
+      threads,
+      multiPv: 1,
+      hashSize: 16,
+      stopRequested: false,
+      emit: (analysis, final) => {
+        if (final) finals.push(analysis);
+      },
+    });
+  submit(31);
+  assert.deepEqual(commands.slice(-2), ['setoption name Threads value 31', 'isready']);
+  now += 235;
+  protocol.received('readyok');
+  assert.equal(commands.at(-1), 'go movetime 3738 puzzlemate 14 searchmoves d9d8');
+  protocol.received('info depth 28 nodes 1 time 1 score nomate 14 proved pv d9d8');
+  protocol.received('bestmove d9d8');
+  assert.equal(finals[0].score.noMate, 14);
+  submit(16);
+  now += 50;
+  protocol.compute();
+  protocol.received('readyok');
+  assert.equal(commands.at(-1), 'isready');
+  submit(31, 630);
+  now += 131;
+  protocol.received('readyok');
+  assert.equal(finals.length, 2);
+  assert.deepEqual(finals[1].lines, []);
+  assert.equal(finals[1].bestMove, undefined);
+  assert.equal(commands.filter(command => command.startsWith('go ')).length, 1);
+  assert.equal(startups, 1);
+  submit(31);
+  assert.equal(commands.at(-1), 'go movetime 3973 puzzlemate 14 searchmoves d9d8');
+});
+
+test('a refutation must specify one defense and an exact, proved horizon', () => {
+  const parse = (claim: string) =>
+    parsePikafishInfo('info depth 6 nodes 400 time 10 score nomate ' + claim, 'current b - - 0 1');
+  assert.deepEqual(parse('3 proved pv e9e8')?.score, { noMate: 3 });
+  for (const claim of [
+    '3 pv e9e8',
+    '3x proved pv e9e8',
+    '0 proved pv e9e8',
+    '49 proved pv e9e8',
+    '3 proved lowerbound pv e9e8',
+    '3 proved pv e9e8 h6h8',
+  ])
+    assert.equal(parse(claim), undefined, claim);
+});
+
+test('single-PV completion uses the selected worker even when progress went deeper', () => {
+  const protocol = new PikafishProtocol();
+  const results: EngineAnalysis[] = [];
+  protocol.connected(() => {});
+  protocol.received('uciok');
+  protocol.received('readyok');
+  const start = () =>
+    protocol.compute({
+      fen: 'current b - - 0 1',
+      search: { movetime: 1000 },
+      multiPv: 1,
+      threads: 4,
+      hashSize: 16,
+      stopRequested: false,
+      emit: analysis => results.push(analysis),
+    });
+  start();
+  protocol.received('info depth 20 nodes 100 time 55 score cp -1292 pv d8d9');
+  protocol.received('info depth 19 nodes 120 time 56 score mate -8 pv d8d9 e7e8');
+  assert.equal(results.length, 1);
+  assert.equal(results[0].score.redCp, 1292);
+  protocol.received('bestmove d8d9');
+  assert.equal(results[1].score.redMate, 8);
+  assert.equal(results[1].depth, 19);
+  assert.equal(results[1].nodes, 120);
+  assert.deepEqual(results[1].lines[0].pvMoves, ['d9d10', 'e8e9']);
+
+  start();
+  protocol.received('info depth 20 nodes 100 time 55 score mate -6 pv e9e8');
+  protocol.received('info depth 17 nodes 140 time 60 score cp -75 pv d8d9');
+  protocol.received('bestmove d8d9');
+  assert.equal(results.at(-1)?.score.redCp, 75, 'a later worker can also overturn a mate');
+  for (const info of [
+    undefined,
+    'info depth 18 nodes 150 time 64 score mate -6 pv e9e8',
+    'info depth 18 nodes 150 time 64 score mate -6 lowerbound pv d8d9',
+  ]) {
+    start();
+    if (info) protocol.received(info);
+    protocol.received('bestmove d8d9');
+    assert.deepEqual(results.at(-1)?.lines, [], 'never attach an unrelated or bounded result');
+  }
+});
 
 test('same-depth MultiPV updates cannot mix a promoted move with stale slots', () => {
   const results: EngineAnalysis[] = [];

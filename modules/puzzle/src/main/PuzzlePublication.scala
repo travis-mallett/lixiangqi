@@ -141,7 +141,17 @@ final class PuzzlePublication(colls: PuzzleColls, journal: AsyncColl)(using Exec
       )
 
   def refreshPaths(): Funit =
-    val id = "selection-" + (nowMillis / 3600000).toString
+    enqueueRefresh("selection-" + (nowMillis / 3600000).toString).addEffect(_ => tick())
+
+  /** Called only with application writers stopped and the journal drained. */
+  private[puzzle] def refreshOffline(id: String): Funit =
+    enqueueRefresh(id)
+      .flatMap(_ => recoverReady())
+      .flatMap: _ =>
+        journal(_.byId[Bdoc](controlId)).map: control =>
+          require(control.flatMap(_.string("version")).contains(id), "Puzzle paths failed to activate")
+
+  private def enqueueRefresh(id: String): Funit =
     val request = Json.obj("operationId" -> id, "changes" -> Json.arr())
     journal(
       _.update(writeConcern = durable).one(
@@ -156,7 +166,7 @@ final class PuzzlePublication(colls: PuzzleColls, journal: AsyncColl)(using Exec
         ),
         upsert = true
       )
-    ).void.addEffect(_ => tick())
+    ).void
 
   def tick(): Unit = if running.compareAndSet(false, true) then
     recover()
@@ -410,17 +420,18 @@ final class PuzzlePublication(colls: PuzzleColls, journal: AsyncColl)(using Exec
                   "ids" -> chunk.map(_._1),
                   "gen" -> nowMillis
                 )
+        // A new UUID namespaces every build. Failed batches stay invisible and retries
+        // use a fresh generation. Only publish after all majority writes succeed.
         paths
-          .foldLeft(funit)((prev, path) =>
-            prev
-              .flatMap(_ =>
-                colls.path(
-                  _.update(writeConcern = durable)
-                    .one($id(path.string("_id").get), $doc("$setOnInsert" -> path), upsert = true)
-                )
-              )
-              .void
-          )
+          .grouped(500)
+          .foldLeft(funit): (prev, batch) =>
+            prev.flatMap: _ =>
+              colls.path: coll =>
+                coll
+                  .insert(ordered = true, writeConcern = durable)
+                  .many(batch)
+                  .map: result =>
+                    require(result.n == batch.size, "Incomplete puzzle path batch")
           .flatMap: _ =>
             val generations = $doc(angles.map(a => a -> reactivemongo.api.bson.BSONString(generation)))
             // Competing or interrupted workers stage separate immutable generations.

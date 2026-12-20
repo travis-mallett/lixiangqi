@@ -2,3 +2,12 @@ GET   /api/puzzle/activity             controllers.puzzleProgress.PuzzleProgress
 GET   /api/puzzle/stats/me             controllers.puzzleProgress.PuzzleProgress.apiStats
 GET   /api/puzzle/history              controllers.puzzleProgress.PuzzleProgress.apiHistory(page: Int ?= 1)
 GET   /api/puzzle/dashboard/$days<\d+> controllers.puzzleProgress.PuzzleProgress.apiDashboard(days: Days)
+GET   /api/puzzle/map                  controllers.puzzleProgress.PuzzleProgress.courseProgress
+POST  /api/puzzle/map                  controllers.puzzleProgress.PuzzleProgress.courseSettings
+GET   /api/puzzle/map/:no              controllers.puzzleProgress.PuzzleProgress.courseLesson(no: Int)
+POST  /api/puzzle/map/:no              controllers.puzzleProgress.PuzzleProgress.coursePlay(no: Int)
+POST  /api/puzzle/publication          controllers.puzzleProgress.PuzzlePublication.publicationSubmit
+POST  /api/puzzle/publication/analysis/inventory controllers.puzzleProgress.PuzzlePublication.publicationAnalysisInventory
+POST  /api/puzzle/publication/analysis controllers.puzzleProgress.PuzzlePublication.publicationAnalysis
+GET   /api/puzzle/publication/inventory controllers.puzzleProgress.PuzzlePublication.publicationInventory(after: String ?= "", ids: String ?= "")
+GET   /api/puzzle/publication/:id      controllers.puzzleProgress.PuzzlePublication.publicationReceipt(id: String)

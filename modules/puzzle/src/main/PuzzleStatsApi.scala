@@ -69,7 +69,7 @@ final class PuzzleStatsApi(colls: PuzzleColls)(using Executor):
   ): Fu[Perf] =
     PuzzleMobileAttempts.readWrite(colls.userStats, db):
       _.one[Bdoc]($id(userId), $doc(objective.perfField -> true)).map:
-        _.flatMap(PuzzleStatsApi.readObjectivePerf(_, objective)).getOrElse(lila.rating.Perf.default)
+        _.flatMap(PuzzleStatsApi.readObjectivePerf(_, objective)).getOrElse(lila.rating.Perf.defaultPuzzle)
 
   def recordSolve(
       userId: UserId,

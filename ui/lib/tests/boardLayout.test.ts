@@ -79,8 +79,10 @@ test('frame-owned vertical chrome publishes --board-layout-extra-height and clea
   const turn = frame.querySelector<HTMLElement>('.banqi-turn')!;
   grid.getBoundingClientRect = () => ({ width: 496, height: 896 }) as DOMRect;
   let turnHeight = 20;
+  turn.style.height = '20px';
   turn.style.marginTop = '10px';
   turn.style.marginBottom = '0px';
+  Object.defineProperty(turn, 'offsetHeight', { get: () => Math.round(turnHeight) });
   turn.getBoundingClientRect = () => ({ height: turnHeight }) as DOMRect;
 
   const cleanup = observeCaptureFrame(grid.firstElementChild as HTMLElement, document.body);
@@ -88,13 +90,23 @@ test('frame-owned vertical chrome publishes --board-layout-extra-height and clea
   assert.equal(document.body.style.getPropertyValue('--board-layout-aspect-ratio'), '');
   assert.equal(document.body.style.getPropertyValue('--board-layout-extra-height'), '30px');
 
+  // At 125% scaling Firefox reports slightly different rects as the board above the caption resizes.
+  turn.style.height = '19.2px';
+  turn.style.marginTop = '9.8px';
+  turn.style.marginBottom = '14px';
+  for (turnHeight of [19.199996948242188, 19.20001220703125, 19.199996948242188]) {
+    resize();
+    assert.equal(document.body.style.getPropertyValue('--board-layout-extra-height'), '43px');
+  }
+
   turnHeight = 0;
   resize();
   assert.equal(document.body.style.getPropertyValue('--board-layout-extra-height'), '');
 
-  turnHeight = 24;
+  turnHeight = 38.4;
+  turn.style.height = '38.4px';
   resize();
-  assert.equal(document.body.style.getPropertyValue('--board-layout-extra-height'), '34px');
+  assert.equal(document.body.style.getPropertyValue('--board-layout-extra-height'), '63px');
 
   cleanup();
   assert.equal(document.body.style.getPropertyValue('--board-layout-extra-height'), '');

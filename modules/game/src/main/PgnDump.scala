@@ -1,6 +1,6 @@
 package lila.game
 
-import chess.format.pgn.{ InitialComments, Parser, Pgn, PgnTree, SanStr, Tag, Tags }
+import chess.format.pgn.{ InitialComments, Pgn, PgnTree, SanStr, Tag, Tags }
 import chess.format.{ Fen, pgn as chessPgn }
 import chess.{ ByColor, Centis, Color, Outcome, Ply, Tree }
 
@@ -26,14 +26,12 @@ final class PgnDump(
       flags: WithFlags,
       teams: Option[ByColor[TeamId]] = None
   ): Fu[Pgn] =
-    val imported = game.pgnImport.flatMap(pgni => Parser.tags(pgni.pgn).toOption)
-
     val tagsFuture =
       if flags.tags then
         tags(
           game,
           initialFen,
-          imported,
+          importedTags(game),
           withOpening = flags.opening,
           withRating = flags.rating,
           teams = teams
@@ -53,7 +51,7 @@ final class PgnDump(
       Pgn(ts, InitialComments.empty, tree, game.startedAtPly.next)
 
   def replayTags(game: Game, withRating: Boolean): Fu[Tags] =
-    tags(game, None, game.pgnImport.flatMap(i => Parser.tags(i.pgn).toOption), None, withRating)
+    tags(game, None, importedTags(game), None, withRating)
 
   private def gameUrl(id: GameId) = routeUrl(routes.Round.watcher(id, Color.White))
 
@@ -161,6 +159,14 @@ final class PgnDump(
 object PgnDump:
 
   export lila.core.game.PgnDump.*
+
+  private[game] def importedTags(game: Game): Option[Tags] =
+    game.pgnImport.flatMap: record =>
+      XiangqiNotation
+        .parseHeaders(record.pgn.value)
+        .toOption
+        .map: headers =>
+          Tags(headers.toList.map((key, value) => Tag(key, value)))
 
   private val delayMovesBy = 3
   private val delayKeepsFirstMoves = 5

@@ -315,13 +315,61 @@
 
   &__actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
     container-type: inline-size;
   }
 
   &__action.button {
     @include metal-action-button;
+  }
+
+  &__action.button.lobby__action--map {
+    position: relative;
+    gap: 0.28rem;
+    flex-direction: column;
+    min-height: 66px;
+    overflow: hidden;
+    padding: 0.55em 1.1em;
+
+    > span {
+      width: auto;
+      height: auto;
+      color: inherit;
+      font: inherit;
+      text-shadow: none;
+    }
+
+    .map-ribbon {
+      position: absolute;
+      inset: 6px -24px auto auto;
+      transform: rotate(40deg);
+      background: #a22f1d;
+      color: #fff6dc;
+      width: 85px;
+      font: bold 10px/1.55 sans-serif;
+      text-transform: uppercase;
+    }
+
+    .map-badge {
+      display: block;
+      border-radius: 1em;
+      padding: 0.18em 0.62em;
+      background: #205447;
+      color: #fff7e0;
+      font: 600 11px/1.25 sans-serif;
+      text-transform: none;
+      white-space: normal;
+    }
+
+    &:not(:disabled):hover > span {
+      color: inherit;
+
+      &.map-ribbon,
+      &.map-badge {
+        color: #fff7e0;
+      }
+    }
   }
 
   @container (max-width: 420px) {

@@ -34,6 +34,11 @@ export type PikafishStatus =
   | { state: 'computing' }
   | { state: 'error'; error: string };
 
+export type PikafishBrowserWork = Omit<PikafishWork, 'stopRequested'> & {
+  // For callers that display counters while searching and use only the final line.
+  validateFinalOnly?: boolean;
+};
+
 export class PikafishBrowserEngine {
   readonly protocol: PikafishProtocol;
 
@@ -79,7 +84,7 @@ export class PikafishBrowserEngine {
     return this.readiness.promise;
   }
 
-  start(work: Omit<PikafishWork, 'stopRequested'>): void {
+  start(work: PikafishBrowserWork): void {
     if (this.destroyed) throw new Error('Pikafish engine has been destroyed');
     if (this.failure) throw this.failure;
     this.cancelValidation();
@@ -134,6 +139,17 @@ export class PikafishBrowserEngine {
             if (!abort.signal.aborted) work.emit(analysis, final);
             return;
           }
+          if (work.validateFinalOnly) {
+            // Only the counters are used for progress. Never send a speculative
+            // line to the referee or hold the final one behind a debounce.
+            if (abort.signal.aborted) return;
+            if (!final) work.emit({ ...analysis, lines: [], bestMove: undefined, score: {} }, false);
+            else {
+              pendingEvaluation = { analysis, final };
+              void validate();
+            }
+            return;
+          }
           pendingEvaluation = { analysis, final };
           scheduleValidation();
         },
@@ -145,7 +161,7 @@ export class PikafishBrowserEngine {
       pendingEvaluation = undefined;
       validating = true;
       try {
-        await Promise.all(
+        const verified = await Promise.all(
           candidate.analysis.lines.map(line =>
             replayXiangqiVariation(
               position.initialFen,
@@ -156,8 +172,15 @@ export class PikafishBrowserEngine {
             ),
           ),
         );
-        if (generation === this.searchGeneration && !abort.signal.aborted)
-          work.emit(candidate.analysis, candidate.final);
+        if (generation === this.searchGeneration && !abort.signal.aborted) {
+          // Playback can use the validated position, including its notation,
+          // without issuing a second rules request when the reply is due.
+          const result =
+            work.validateFinalOnly && verified.length === 1
+              ? { ...candidate.analysis, replayed: verified[0].moves }
+              : candidate.analysis;
+          work.emit(result, candidate.final);
+        }
       } catch (error) {
         if (!abort.signal.aborted && candidate.final)
           this.status({ state: 'error', error: error instanceof Error ? error.message : String(error) });

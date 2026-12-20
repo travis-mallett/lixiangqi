@@ -74,7 +74,7 @@ object XiangqiJson:
   given OFormat[MoveLabels] = Json.format
   given OFormat[NotationMoveCommand] = Json.using[Json.WithDefaultValues].format
   given OFormat[AnalysisCommand] = Json.format
-  given OFormat[NotationImport] = Json.format
+  given OFormat[NotationImport] = Json.using[Json.WithDefaultValues].format
   given OFormat[Ending] = Json.format
   given OFormat[State] = Json.format
   given OFormat[VariationMove] = Json.format

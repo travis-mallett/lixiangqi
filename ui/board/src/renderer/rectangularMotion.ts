@@ -11,8 +11,7 @@ import {
   prepareXiangqiMutation,
   resetXiangqiMotion,
   syncXiangqiMotion,
-  syncXiangqiShadowPosition,
-  syncXiangqiShadows,
+  syncDraggedPiece,
 } from '../motion';
 import type { MotionHost, MotionPlan } from '../motion/types';
 
@@ -26,6 +25,9 @@ function host(state: State): MotionHost {
   result = {
     get surface() {
       return state.dom.elements.board;
+    },
+    get pieces() {
+      return state.dom.elements.pieces;
     },
     get enabled() {
       return state.animation.enabled;
@@ -52,6 +54,7 @@ function host(state: State): MotionHost {
     get animating() {
       return !!state.animation.current;
     },
+    cells: () => [state.dimensions.width, state.dimensions.height],
     size: () => [
       state.dom.bounds().width / state.dimensions.width,
       state.dom.bounds().height / state.dimensions.height,
@@ -62,12 +65,15 @@ function host(state: State): MotionHost {
         state.orientation === 'white',
       ),
     key: root => (root as PieceNode).cgKey,
+    faceId: root => (root as PieceNode).cgPiece,
     concealed: root => (root as PieceNode).cgPiece.includes('_-piece'),
-    findPiece: (key, fading = false) =>
-      Array.from(state.dom.elements.board.children).find(element => {
+    findPiece: (key, fading = false) => {
+      for (const element of state.dom.elements.pieces.children) {
         const node = element as PieceNode;
-        return node.tagName === 'PIECE' && node.cgKey === key && !!node.cgFading === fading;
-      }) as HTMLElement | undefined,
+        if (node.cgKey === key && !!node.cgFading === fading) return node;
+      }
+      return undefined;
+    },
     adopt: (element, location) => {
       const root = element as PieceNode;
       const name = pieceClasses(state.boardState.pieces.get(location as Key)!, state.orientation);
@@ -106,8 +112,7 @@ function motionPlan(plan: AnimPlan): MotionPlan {
 
 export const rectangularMotion: PieceMotion = {
   sync: state => syncXiangqiMotion(host(state)),
-  shadows: state => syncXiangqiShadows(host(state)),
-  shadow: syncXiangqiShadowPosition,
+  shadow: syncDraggedPiece,
   reset: state => resetXiangqiMotion(host(state)),
   prepare: state => prepareXiangqiMutation(host(state)),
   animate: (state, plan, mode) => {

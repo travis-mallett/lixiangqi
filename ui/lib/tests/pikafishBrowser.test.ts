@@ -72,6 +72,59 @@ test('browser analysis validates whole PV history before publishing and reports 
   engine.destroy();
 });
 
+test('bounded puzzle progress needs no speculative replay and the final line is verified once', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const h = moduleHarness();
+  download = async () => new Uint8Array(1);
+  const calls: string[][] = [];
+  const output: unknown[] = [];
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    assert.equal(url, '/api/analysis/variation');
+    const { moves, variation } = JSON.parse(init!.body as string);
+    assert.deepEqual(moves, ['i1i2']);
+    calls.push(variation);
+    return Response.json({ moves: variation.map((move: string) => ({ move, state: {} })) });
+  });
+  const engine = new PikafishBrowserEngine(() => {});
+  await setImmediate();
+  h.module.listen('uciok');
+  h.module.listen('readyok');
+  await engine.prepare();
+  engine.start({
+    fen: 'defender b - - 0 2',
+    history: { initialFen: 'origin w - - 0 1', moves: ['i1i2'], ruleset: 'unrestricted-v1' },
+    legalMoves: ['e10f10', 'e10d10'],
+    search: { movetime: 4000, puzzleMate: 3 },
+    validateFinalOnly: true,
+    multiPv: 1,
+    threads: 2,
+    hashSize: 16,
+    emit: ({ depth, score, bestMove, lines, replayed }, final) => {
+      assert.deepEqual(
+        replayed?.map(step => step.move),
+        final ? ['e10d10', 'i2i10'] : undefined,
+      );
+      output.push([depth, score, bestMove, lines.length, final]);
+    },
+  });
+  assert.equal(h.commands.at(-1), 'isready');
+  h.module.listen('readyok');
+  h.module.listen('info depth 18 nodes 100 time 10 score cp -750 pv e9f9');
+  assert.deepEqual(output, [[18, {}, undefined, 0, false]]);
+  t.mock.timers.tick(1100);
+  await setImmediate();
+  assert.equal(calls.length, 0);
+  assert.deepEqual(output, [[18, {}, undefined, 0, false]]);
+  assert.equal(h.commands.filter(cmd => cmd.startsWith('go ')).length, 1);
+  assert.ok(!h.commands.includes('stop'));
+  h.module.listen('info depth 2 nodes 250 time 1135 score mate -1 proved pv e9d9 i1i9');
+  h.module.listen('bestmove e9d9');
+  await setImmediate();
+  assert.deepEqual(calls, [['e10d10', 'i2i10']]);
+  assert.deepEqual(output.at(-1), [2, { mate: -1, redMate: 1 }, 'e10d10', 1, true]);
+  engine.destroy();
+});
+
 function moduleHarness() {
   const commands: string[] = [];
   const module = {

@@ -90,8 +90,10 @@ final class Cms(env: Env) extends LilaController(env):
 
   def menuPage(key: CmsPageKey) = Open:
     pageHit
-    negotiateCms(key): page =>
-      views.site.page.withMenu(key.value, page)
+    if key.value == "friendly-sites" then Ok.page(views.site.page.friendlySites)
+    else
+      negotiateCms(key): page =>
+        views.site.page.withMenu(key.value, page)
 
   def source = Open:
     pageHit

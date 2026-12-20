@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">Günün bulmacası</string>
   <string name="dailyPuzzle">Günlük Bulmaca</string>
   <string name="clickToSolve">Çözmek için tıklayın</string>
-  <string name="goodMove">İyi hamle</string>
+  <string name="goodMove">İyi hamle!</string>
   <string name="bestMove">En iyi hamle!</string>
   <string name="keepGoing">Devam et...</string>
   <string name="puzzleSuccess">Başarılı!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Dereceli oyunlarda en çok oynadığınız açılışlar</string>
   <string name="useFindInPage">Favori açılışlarınızı bulmak için tarayıcı menüsündeki \" Sayfa içinde bul\" seçeneğini kullanın!</string>
   <string name="useCtrlF">Favori açılışınızı bulmak bulmak için Ctrl+f kısayolunu kullanın!</string>
-  <string name="notTheMove">Olmadı!</string>
+  <string name="notTheMove">Neredeyse!</string>
   <string name="trySomethingElse">Başka bir şey dene.</string>
   <string name="ratingX">Puan: %s</string>
   <string name="hidden">gizli</string>
@@ -95,7 +95,7 @@ Oyunlarınızdan bir bulmaca eklenmesi olasılığını artırmak için hızlı 
   <string name="noPuzzlesToShow">Gösterilecek bir şey yok. Önce biraz bulmaca çöz!</string>
   <string name="improvementAreasDescription">Gelişiminizi optimize etmek için bunlar üzerine çalışın!</string>
   <string name="strengthDescription">En iyi performansı bu temalarda gösteriyorsunuz</string>
-  <string name="evaluatingMove">Hamle değerlendiriliyor</string>
+  <string name="evaluatingMove">Hamlen inceleniyor…</string>
   <string name="restart">Yeniden başlat</string>
   <string name="analyze">Analiz et</string>
   <string name="hint">İpucu</string>
@@ -105,22 +105,36 @@ Oyunlarınızdan bir bulmaca eklenmesi olasılığını artırmak için hızlı 
   <string name="lineLost">Bu devam yolu kaybeder</string>
   <string name="restartPuzzle">Bulmacayı yeniden başlat</string>
   <string name="tryAnotherMove">Başka bir hamle deneyin</string>
-  <string name="advantageLost">Çok fazla avantaj kaybettiniz</string>
+  <string name="advantageLost">Daha iyi bir hamle var</string>
   <string name="tryAgain">Tekrar dene</string>
-  <string name="thisIsTheBestMove">En iyi hamle bu</string>
-  <string name="continuationAllowed">En verimli hamle değil ama devam edebilirsiniz.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Bulmaca %s hamlede çözüldü.</item>
     <item quantity="other">Bulmaca %s hamlede çözüldü.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Örnek çözüm: %s hamle.</item>
-    <item quantity="other">Örnek çözüm: %s hamle.</item>
+  <string name="bestSolution">En iyi çözüm!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">%s hamlede mat.</item>
+    <item quantity="other">%s hamlede mat.</item>
   </plurals>
-  <string name="forcedMateLost">Zorunlu mat kaçtı</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">En iyi çözüm %s hamle sürer.</item>
+    <item quantity="other">En iyi çözüm %s hamle sürer.</item>
+  </plurals>
+  <string name="mateStillForced">Hâlâ mat edebilirsin.</string>
+  <string name="advantageHeld">Üstünlüğün sürüyor.</string>
+  <string name="noMateFound">Mat bulunamadı</string>
+  <string name="preparingPuzzle">Bulmaca hazırlanıyor…</string>
+  <string name="engineUnavailable">Motor yüklenemedi</string>
+  <string name="retryToContinue">Devam için tekrar dene.</string>
+  <string name="noResultRecorded">Puanlanmadı. Tekrar dene.</string>
+  <string name="hintUnavailable">İpucu alınamadı</string>
+  <string name="reviewSolution">En iyi hamleleri incele.</string>
+  <string name="engineDownloadSize">%s MB indirildi</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Kalan hamlelerde mat yok</string>
   <string name="moveAllowanceExceeded">İzin verilen hamle sınırına ulaşıldı</string>
-  <string name="alternativeEvaluationUnavailable">Bu hamle doğrulanamadı. Tekrar deneyin veya başka bir hamle seçin. Sonuç kaydedilmedi.</string>
-  <string name="solutionBranchesUnavailable">Ana çözüm hazır. Bazı alternatif devam yolları yüklenemedi. Yüklemek için Tekrar dene’yi seçin.</string>
+  <string name="alternativeEvaluationUnavailable">Hamle doğrulanamadı</string>
+  <string name="solutionBranchesUnavailable">Bazı varyantlar yüklenemedi.</string>
   <string name="findTheBestMoveForRed">Kırmızı için en iyi hamleyi bulun.</string>
   <string name="noQualifyingThemes">Seçilen dönemde bu karşılaştırmaya uygun tema yok.</string>
 </resources>

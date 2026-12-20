@@ -2,7 +2,7 @@
 param([string]$Destination = '')
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-if (!$Destination) { $Destination = Join-Path $projectRoot '.tools\mongodb\mongodb-database-tools-windows-x86_64-100.13.0' }
+if (!$Destination) { $Destination = Join-Path $projectRoot '.runtime\mongodb\mongodb-database-tools-windows-x86_64-100.13.0' }
 $url = 'https://fastdl.mongodb.org/tools/db/mongodb-database-tools-windows-x86_64-100.13.0.zip'
 $sha = '304735512a26efcfe818d78c082ca33f41ace11129f6f6a3e6966c0f1e13be0b'
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('lixiangqi-mongosh-' + [guid]::NewGuid().ToString('N'))

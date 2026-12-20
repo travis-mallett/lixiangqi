@@ -21,7 +21,7 @@ class NativeRulesError(RuntimeError):
 class NativeRules:
     def __init__(self, java: str | None = None, class_path: str | None = None):
         root = Path(__file__).resolve().parents[2]
-        bundled = sorted((root / ".tools/jdk-21").glob("*/bin/java.exe"))
+        bundled = sorted((root / ".runtime/jdk-21").glob("*/bin/java.exe"))
         self.java = java or (str(bundled[-1]) if bundled else shutil.which("java"))
         if not self.java:
             raise FileNotFoundError("Java 21 is required for the native rules bridge")

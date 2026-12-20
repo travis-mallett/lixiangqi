@@ -4,7 +4,7 @@ import {
   prepareXiangqiMutation,
   resetXiangqiMotion,
   syncXiangqiMotion,
-  syncXiangqiShadowPosition,
+  syncDraggedPiece,
 } from '../motion';
 import type { MotionHost, MotionPlan, Point } from '../motion/types';
 import type {
@@ -27,6 +27,7 @@ interface GraphState {
 
 /** Graph topology adapter: piece identity and geometry, with no animation choreography. */
 export class GraphPieces implements MotionHost {
+  readonly pieces: HTMLElement;
   private readonly nodes = new Map<string, HTMLElement>();
   private readonly fading = new Map<string, HTMLElement>();
   private plan?: MotionPlan;
@@ -36,7 +37,11 @@ export class GraphPieces implements MotionHost {
     readonly surface: HTMLElement,
     private readonly definition: BoardDefinition<GraphGeometry>,
     private readonly state: GraphState,
-  ) {}
+  ) {
+    this.pieces = surface.ownerDocument.createElement('div');
+    this.pieces.className = 'board-pieces';
+    surface.append(this.pieces);
+  }
 
   get enabled(): boolean {
     return this.duration > 0 && !this.state.reducedMotion();
@@ -70,6 +75,10 @@ export class GraphPieces implements MotionHost {
       (bounds.height * geometry.pieceSize) / geometry.height,
     ];
   }
+  cells(): Point {
+    const { width, height, pieceSize } = this.definition.geometry;
+    return [width / pieceSize, height / pieceSize];
+  }
   point(location: string): Point {
     const geometry = this.definition.geometry,
       bounds = this.bounds;
@@ -82,6 +91,12 @@ export class GraphPieces implements MotionHost {
   }
   key(root: HTMLElement): string {
     return root.dataset.pieceLocation!;
+  }
+  faceId(root: HTMLElement): string {
+    return (
+      root.style.getPropertyValue('--xiangqi-piece-image') +
+      root.style.getPropertyValue('--board-face-rotation')
+    );
   }
   concealed(root: HTMLElement): boolean {
     return root.dataset.concealed === 'true';
@@ -98,7 +113,6 @@ export class GraphPieces implements MotionHost {
     this.nodes.delete(this.key(root));
     this.nodes.set(location, root);
     root.dataset.pieceLocation = location;
-    this.face(root, location);
   }
   start(plan: MotionPlan): void {
     this.plan = plan;
@@ -166,7 +180,7 @@ export class GraphPieces implements MotionHost {
         ownership.className = 'graph-board__ownership';
         root.append(ownership);
         this.nodes.set(location, root);
-        this.surface.append(root);
+        this.pieces.append(root);
       }
       this.face(root, location);
       const point = this.point(this.plan?.moves.get(location) ?? location);
@@ -206,7 +220,7 @@ export class GraphPieces implements MotionHost {
     const point = this.point(location);
     root.style.transform = `translate3d(${point[0] + dx}px,${point[1] + dy}px,0)`;
     root.classList.add('dragging');
-    syncXiangqiShadowPosition(root);
+    syncDraggedPiece(root);
   }
   release(location: string): void {
     this.nodes.get(location)?.classList.remove('dragging');

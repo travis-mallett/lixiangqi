@@ -65,6 +65,42 @@ class KidsRewardsTest extends munit.FunSuite:
         waitFor(service.record(database, round("failed", owner = other), qualified = true))
         assertEquals(waitFor(service.earned(user)), 2L)
         assertEquals(waitFor(service.earned(other)), 1L)
+        // A wallet accumulated outside the course does not skip its first step.
+        def saved = waitFor(service.progress(user))
+        def exercise(n: Int) = waitFor(PuzzleCourse.lesson(n)).get
+        def submit(n: Int, win: Boolean, hint: Boolean = false) =
+          val item = exercise(n)
+          val line = if hint then Nil
+          else if win then item.lines.head
+          else List((item.states.head \ "legalMoves").as[List[String]].find(_ != item.lines.head.head).get)
+          val play = item
+            .check(
+              Json.obj(
+                "id" -> item.id.value,
+                "revision" -> item.revision,
+                "line" -> line,
+                "hint" -> hint,
+                "rated" -> true
+              )
+            )
+            .get
+          if !hint then waitFor(service.record(database, round(item.id.value, win), qualified = win))
+          waitFor(service.course(database, user, play, 0))
+        assertEquals(saved.completed, 0)
+        submit(1, true)
+        submit(1, true)
+        assertEquals(saved.completed, 1)
+        assertEquals(waitFor(service.earned(user)), 3L)
+        submit(2, false, hint = true)
+        assertEquals(saved, PuzzleCourse.Progress(1, true, false))
+        submit(2, true)
+        assertEquals(saved.completed, 2)
+        submit(3, false)
+        assertEquals(saved, PuzzleCourse.Progress(2, false, true))
+        submit(3, true)
+        assertEquals(saved, PuzzleCourse.Progress(3, false, false))
+        assertEquals(waitFor(service.earned(user)), 3L)
+        assertEquals(waitFor(service.progress(other)).completed, 0)
       finally
         waitFor(database.drop())
         waitFor(driver.close())

@@ -17,7 +17,7 @@ ARCHIVES = {
 def install(platform: str, destination: Path):
     extension, digest = ARCHIVES[platform]
     name = f"bbpPairings-{VERSION}-x86_64-pc-{platform}.{extension}"
-    cache = Path(__file__).resolve().parents[2] / ".tools" / name
+    cache = Path(__file__).resolve().parents[2] / ".runtime" / name
     if cache.exists():
         data = cache.read_bytes()
     else:

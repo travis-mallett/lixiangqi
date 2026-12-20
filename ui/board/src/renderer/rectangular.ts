@@ -25,6 +25,10 @@ import { annotationBrushes, renderAnnotation } from './annotations';
 import { boardLocation, rendererKey } from './coordinates';
 import { rectangularMotion } from './rectangularMotion';
 
+function placementKey(position: BoardPosition, fen: string): string {
+  return JSON.stringify([fen, position.active, position.lastMove, position.checked ?? []]);
+}
+
 /** The only owner of the rectangular renderer. Controllers never receive its mutable state. */
 export class RectangularBoardView {
   private renderer: Api;
@@ -40,6 +44,7 @@ export class RectangularBoardView {
   private displayedPosition?: string;
   private readonly cleanups: Array<() => void> = [];
   private readonly controls = new Set<HTMLElement>();
+  private keyboardCursor?: HTMLElement;
   private readonly markListeners = new Set<(marks: readonly BoardMark[]) => void>();
 
   constructor(
@@ -95,7 +100,7 @@ export class RectangularBoardView {
     element.style.setProperty('--board-aspect-ratio', String(layout.canvasWidth / layout.canvasHeight));
     element.style.setProperty('--board-columns', String(columns));
     element.style.setProperty('--board-rows', String(rows));
-    for (const [key, value] of Object.entries(boardLayout(this.definition.geometry).viewport))
+    for (const [key, value] of Object.entries(layout.viewport))
       element.style.setProperty(`--board-layout-${key}`, String(value));
     this.renderer = this.createRenderer(options.position);
     // A grid or sidebar can move the board without triggering a resize or scroll.
@@ -134,13 +139,16 @@ export class RectangularBoardView {
         this.jungle?.clear();
       });
     }
-    this.setInteraction(this.interaction);
-    this.display(options.position, { kind: 'initial' });
+    if (!this.renderer.state.viewOnly) this.setInteraction(this.interaction);
+    else if (this.definition.id === 'banqi') element.tabIndex = -1;
+    if (this.definition.id === 'banqi') this.previousBanqiPosition = options.position;
+    this.jungle?.display(options.position, { kind: 'initial' });
   }
 
   private bindBanqiKeyboard(): void {
     const root = this.element;
     const cursor = root.ownerDocument.createElement('span');
+    this.keyboardCursor = cursor;
     cursor.className = 'banqi-keyboard-cursor';
     cursor.setAttribute('aria-hidden', 'true');
     root.append(cursor);
@@ -205,8 +213,13 @@ export class RectangularBoardView {
 
   private createRenderer(position: BoardPosition): Api {
     const { columns, rows } = this.definition.geometry;
-    return Chessground(this.element, {
-      fen: this.placement(position),
+    const fen = this.placement(position);
+    const viewOnly = this.interaction.mode === 'display' && !this.presentation.drawing;
+    const renderer = Chessground(this.element, {
+      fen,
+      turnColor: this.color(position.active),
+      lastMove: position.lastMove?.map(location => rendererKey(location, this.definition.geometry)),
+      check: position.checked?.map(location => rendererKey(location, this.definition.geometry)) ?? false,
       dimensions: { width: columns, height: rows },
       notation: {
         xiangqi: Notation.XIANGQI_HANNUM,
@@ -219,27 +232,48 @@ export class RectangularBoardView {
       disableContextMenu: true,
       layeredPieces: true,
       pieceMotion: rectangularMotion,
-      events: { insert: elements => elements.container.append(...this.controls) },
-      staticPreview:
-        this.interaction.mode === 'display' &&
-        this.presentation.motion.duration === 0 &&
-        !this.presentation.drawing,
+      events: {
+        insert: elements => {
+          elements.container.append(...this.controls);
+          if (this.keyboardCursor) this.element.append(this.keyboardCursor);
+        },
+      },
+      viewOnly,
+      staticPreview: viewOnly && this.presentation.motion.duration === 0,
+      ...(viewOnly
+        ? { draggable: { enabled: false }, selectable: { enabled: false }, premovable: { enabled: false } }
+        : {}),
       ...this.presentationConfig(),
     });
+    this.rememberPosition(renderer, position, placementKey(position, fen));
+    return renderer;
   }
 
   private enableRendererCapabilities(): void {
+    // Animated thumbnails still need motion, but no document-wide input
+    // handlers. Bind those once, on promotion to drawing or play.
+    if (!this.renderer.state.staticPreview) {
+      if (
+        this.renderer.state.viewOnly &&
+        (this.interaction.mode !== 'display' || this.presentation.drawing)
+      ) {
+        this.renderer.set({
+          viewOnly: false,
+          draggable: { enabled: true, showGhost: this.presentation.highlight },
+        });
+        this.renderer.redrawAll();
+      }
+      return;
+    }
     if (
-      !this.renderer.state.staticPreview ||
-      (this.interaction.mode === 'display' &&
-        this.presentation.motion.duration === 0 &&
-        !this.presentation.drawing)
+      this.interaction.mode === 'display' &&
+      this.presentation.motion.duration === 0 &&
+      !this.presentation.drawing
     )
       return;
     const position = this.position();
     this.renderer.destroy();
     this.renderer = this.createRenderer(position);
-    this.display(position, { kind: 'initial' });
   }
 
   private color(participant: Participant): Color {
@@ -299,7 +333,7 @@ export class RectangularBoardView {
   display(position: BoardPosition, transition: BoardTransition = { kind: 'jump' }): void {
     if (this.destroyed) return;
     const fen = this.placement(position);
-    const positionKey = JSON.stringify([fen, position.active, position.lastMove, position.checked ?? []]);
+    const positionKey = placementKey(position, fen);
     const silentRefresh =
       transition.kind === 'jump' &&
       transition.effects === undefined &&
@@ -307,7 +341,6 @@ export class RectangularBoardView {
     if (this.definition.id === 'banqi' && !silentRefresh)
       this.updateCaptureFlight(position, transition, positionKey !== this.displayedPosition);
     this.jungle?.display(position, transition);
-    this.displayedPosition = positionKey;
     const turnColor = this.color(position.active);
     const animated =
       silentRefresh ||
@@ -334,24 +367,27 @@ export class RectangularBoardView {
         animation: { enabled: duration > 0, duration },
         fen,
         turnColor,
-        lastMove: position.lastMove?.map(location => rendererKey(location, this.definition.geometry)),
+        lastMove: move,
         check: position.checked?.map(location => rendererKey(location, this.definition.geometry)) ?? false,
       },
       { animation: transition.kind === 'backward' ? 'slide' : revealing ? 'reveal' : 'default' },
     );
-    for (const [location, piece] of position.pieces) {
-      if (piece.face === 'down') {
-        const rendered = this.renderer.state.boardState.pieces.get(
-          rendererKey(location, this.definition.geometry),
-        );
-        if (rendered) {
-          this.concealed.set(rendered, { ...piece });
-        }
-      }
-    }
-    this.renderer.set(this.presentationConfig());
+    this.rememberPosition(this.renderer, position, positionKey);
+    // Non-animated jumps temporarily disabled motion. Restore the input
+    // animation policy without reconfiguring drawings, orientation and brushes.
+    if (!animated && this.presentation.motion.duration && !this.options.services.reducedMotion?.())
+      this.renderer.set({ animation: { enabled: true, duration: this.presentation.motion.duration } });
     // Synchronizing an unchanged position must not interrupt feedback for its move.
     if (!silentRefresh) this.presentTransition(transition);
+  }
+
+  private rememberPosition(renderer: Api, position: BoardPosition, key: string): void {
+    this.displayedPosition = key;
+    for (const [location, piece] of position.pieces) {
+      if (piece.face !== 'down') continue;
+      const rendered = renderer.state.boardState.pieces.get(rendererKey(location, this.definition.geometry));
+      if (rendered) this.concealed.set(rendered, { ...piece });
+    }
   }
 
   private updateCaptureFlight(position: BoardPosition, transition: BoardTransition, changed: boolean): void {
@@ -405,9 +441,6 @@ export class RectangularBoardView {
         destinations.map(to => rendererKey(to, this.definition.geometry)),
       );
     this.renderer.set({
-      // Keep event bindings available when a display becomes interactive (e.g. CAPTCHA).
-      // Interaction is disabled through the independent input capabilities below.
-      viewOnly: false,
       movable: {
         free: editing,
         color: editing ? 'both' : play?.participant ? this.color(play.participant) : undefined,
@@ -618,6 +651,8 @@ export class RectangularBoardView {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    const container = this.renderer.state.dom.elements.container;
+    container.remove();
     this.stopCaptureFlight?.();
     this.feedback.destroy();
     for (const cleanup of this.cleanups.splice(0)) cleanup();

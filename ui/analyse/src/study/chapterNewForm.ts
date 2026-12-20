@@ -4,6 +4,7 @@ import type { XiangqiEditor } from 'editor';
 import { defined, prop, type Prop, toggle } from 'lib';
 import { analysisStartFen } from 'lib/game';
 import type { XiangqiSide as Color } from 'lib/game/xiangqi';
+import { externalFen, readNotationFile } from 'lib/game/xiangqiImport';
 import { licon } from 'lib/licon';
 import { pubsub } from 'lib/pubsub';
 import { storedProp } from 'lib/storage';
@@ -243,7 +244,8 @@ export function view(ctrl: StudyChapterNewForm): VNode {
               pgn: tab === 'pgn' ? ctrl.pgn.text : undefined,
               orientation: fieldValue(e, 'orientation') as Orientation,
               mode: fieldValue(e, 'mode') as ChapterMode,
-              fen: fieldValue(e, 'fen') || (tab === 'edit' ? ctrl.editorFen() : null),
+              fen:
+                tab === 'fen' ? externalFen(fieldValue(e, 'fen')) : tab === 'edit' ? ctrl.editorFen() : null,
               isDefaultName: ctrl.isDefaultName(),
             });
           }, ctrl.redraw),
@@ -372,9 +374,10 @@ export function view(ctrl: StudyChapterNewForm): VNode {
                   el.addEventListener('change', () => el.reportValidity());
                   el.addEventListener('input', _ => {
                     try {
-                      positionFromFen(el.value.trim(), boardDefinitionForFen(el.value));
+                      const fen = externalFen(el.value);
+                      positionFromFen(fen, boardDefinitionForFen(fen));
                       el.setCustomValidity('');
-                      ctrl.editorFen(el.value);
+                      ctrl.editorFen(fen);
                     } catch {
                       el.setCustomValidity(i18n.site.invalidFen);
                     }
@@ -427,7 +430,7 @@ export function view(ctrl: StudyChapterNewForm): VNode {
                   hook: bind('change', e => {
                     const file = (e.target as HTMLInputElement).files![0];
                     if (!file) return;
-                    void ctrl.loadPgn(file.text(), file);
+                    void ctrl.loadPgn(readNotationFile(file), file);
                   }),
                 }),
               pgnImportHelp(

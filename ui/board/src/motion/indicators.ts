@@ -35,8 +35,7 @@ export function syncJanggiHalo(container: HTMLElement, piece: HTMLElement | unde
 
 /** Check belongs to the visible piece, including its lifted face, never a board square. */
 export function syncCheckPresentation(host: MotionHost): void {
-  for (const element of host.surface.children) {
-    if (element.tagName !== 'PIECE') continue;
+  for (const element of host.pieces.children) {
     const root = element as HTMLElement;
     let halo = root.querySelector<HTMLElement>('.xiangqi-check-halo');
     const key = host.key(root);
@@ -104,8 +103,8 @@ export function syncIndicators(host: MotionHost): void {
     surface.prepend(connector);
   }
   // Cell-normalized units preserve the existing theme's dash and stroke sizes.
-  const bounds = surface.getBoundingClientRect();
-  connector.setAttribute('viewBox', `0 0 ${bounds.width / size[0] || 1} ${bounds.height / size[1] || 1}`);
+  const [columns, rows] = host.cells();
+  connector.setAttribute('viewBox', `0 0 ${columns} ${rows}`);
   const from = host.point(origin),
     to = host.point(destination);
   const x1 = from[0] / size[0] + 0.5,
@@ -141,32 +140,45 @@ export function syncLastMovePresentation(state: MotionHost): void {
   const janggi = isJanggiBoard(state.surface);
   const destination =
     state.highlight && state.lastMove ? state.lastMove[state.lastMove.length - 1] : undefined;
-  let element = state.surface.firstElementChild;
-  while (element) {
-    if (element.tagName === 'PIECE') {
-      const root = element as HTMLElement;
-      root.classList.toggle('xiangqi-last-move-destination', state.key(root) === destination);
-      if (state.key(root) === destination && !root.classList.contains('xiangqi-motion-piece')) {
-        ensureLastMovePresentation(root, janggi);
-      } else clearLastMovePresentation(root);
-    }
-    element = element.nextElementSibling;
+  const owner = destination ? state.findPiece(destination) : undefined;
+  const marker = state.surface.querySelector<HTMLElement>('.board-marker.last-move-destination');
+  const previous = highlights.get(state);
+  for (const element of state.pieces.children) {
+    const root = element as HTMLElement;
+    root.classList.toggle('xiangqi-last-move-destination', state.key(root) === destination);
   }
+  if (previous && (previous.owner !== owner || !marker || owner?.classList.contains('xiangqi-motion-piece')))
+    clearLastMovePresentation(state, previous.owner);
+  if (!owner || !marker || owner.classList.contains('xiangqi-motion-piece')) return;
+
+  // An animated child between resting faces splits the browser's paint order.
+  // Sliding and dragged pieces carry the highlight. Janggi's unanimated
+  // octagon stays with the role-specific silhouette.
+  const parent = janggi || state.animating || owner.classList.contains('dragging') ? owner : marker;
+  const highlight = highlights.get(state)?.highlight ?? span('xiangqi-last-move-highlight');
+  if (highlight.parentElement !== parent) parent.append(highlight);
+  if (previous?.owner !== owner) {
+    owner.classList.add('xiangqi-last-move-piece');
+    highlights.set(state, { owner, highlight });
+    pieceHighlights.set(owner, highlight);
+  }
+  if (janggi) syncJanggiHalo(highlight, owner);
 }
 
-function ensureLastMovePresentation(root: HTMLElement, janggi: boolean): void {
-  let highlight = root.querySelector<HTMLElement>(':scope > .xiangqi-last-move-highlight');
-  if (!highlight) {
-    highlight = span('xiangqi-last-move-highlight');
-    root.append(highlight);
-  }
-  root.classList.add('xiangqi-last-move-piece');
-  if (janggi) syncJanggiHalo(highlight, root);
-  else highlight.querySelector(':scope > .janggi-last-move-halo')?.remove();
+const highlights = new WeakMap<MotionHost, { owner: HTMLElement; highlight: HTMLElement }>();
+const pieceHighlights = new WeakMap<HTMLElement, HTMLElement>();
+
+// Pointer moves bypass reconciliation in both adapters.
+export function followDraggedPiece(root: HTMLElement): void {
+  const highlight = pieceHighlights.get(root);
+  if (highlight && highlight.parentElement !== root) root.append(highlight);
 }
 
-export function clearLastMovePresentation(root: HTMLElement): void {
-  if (!root.classList.contains('xiangqi-last-move-piece')) return;
+export function clearLastMovePresentation(state: MotionHost, root: HTMLElement): void {
+  const current = highlights.get(state);
+  if (current?.owner !== root) return;
   root.classList.remove('xiangqi-last-move-piece');
-  root.querySelector('.xiangqi-last-move-highlight')?.remove();
+  current.highlight.remove();
+  highlights.delete(state);
+  pieceHighlights.delete(root);
 }

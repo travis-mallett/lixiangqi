@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from tools.puzzle_catalog.desktop.settings import (
+    ROOT,
     Settings,
     current_snapshot,
     RETIRED_ENGINE_SETTINGS,
@@ -337,18 +338,23 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse(list(self.root.glob("*.bak")))
 
     def test_old_default_engine_is_migrated_with_recoverable_preferences(self):
-        path = self.root / "settings.json"
         current = Path(Settings().engine)
-        old = current.with_name("pikafish-avx2" + current.suffix)
+        old = ROOT / ".tools" / current.relative_to(ROOT / ".runtime")
+        for engine in (old, old.with_name("pikafish-avx2" + old.suffix)):
+            with self.subTest(engine=engine):
+                self.check_engine_migration(engine, current)
+
+    def check_engine_migration(self, old, current):
+        path = self.root / f"{old.name}.json"
         self.s.engine = str(old)
         self.s.save(path)
         original = path.read_bytes()
         self.assertEqual(Settings.load(path).engine, str(current))
-        backups = list(self.root.glob("settings.json.before-script-defaults-*.bak"))
+        backups = list(self.root.glob(f"{path.name}.before-script-defaults-*.bak"))
         self.assertEqual(len(backups), 1)
         self.assertEqual(backups[0].read_bytes(), original)
         Settings.load(path)
-        self.assertEqual(len(list(self.root.glob("*.bak"))), 1)
+        self.assertEqual(len(list(self.root.glob(f"{path.name}.*.bak"))), 1)
 
     def test_custom_engine_path_is_preserved(self):
         path = self.root / "settings.json"

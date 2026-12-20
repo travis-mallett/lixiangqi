@@ -206,6 +206,7 @@
   <string name="baseTheHomepage">strona główna</string>
   <string name="analyse404GameNotFound">404 — nie znaleziono partii</string>
   <string name="analyseGameNotFound">Nie znaleziono partii</string>
+  <string name="friendlySites">Zaprzyjaźnione strony</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="oauthAllow">Zezwól</string>
   <string name="oauthDoesNotUseASecureConnection">Nie korzysta z bezpiecznego połączenia</string>

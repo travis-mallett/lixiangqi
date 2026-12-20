@@ -32,6 +32,9 @@ final class SitePages(helpers: Helpers):
       ),
       a(activeCls("title"), href := routes.TitleVerify.index)(trans.site.titleVerification()),
       sep,
+      a(activeCls("friendly-sites"), href := routes.Cms.menuPage(CmsPageKey("friendly-sites")))(
+        trans.web.friendlySites()
+      ),
       a(activeCls("source"), href := routes.Cms.source)(trans.site.sourceCode()),
       a(activeCls("help"), href := routes.Cms.help)(trans.site.contribute()),
       a(activeCls("changelog"), href := routes.Cms.menuPage(CmsPageKey("changelog")))(

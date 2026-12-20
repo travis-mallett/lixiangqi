@@ -1,0 +1,125 @@
+.puzzle__allowance {
+  --life: color-mix(in oklab, var(--c-brilliant) 74%, var(--c-inaccuracy));
+
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+
+  &.low {
+    --life: var(--c-mistake);
+  }
+
+  &.last {
+    --life: var(--c-blunder);
+  }
+
+  .count {
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+
+    strong {
+      font-size: 1.55em;
+      color: color-mix(in oklab, var(--life) 65%, currentcolor);
+    }
+  }
+
+  .energy {
+    display: flex;
+    align-items: center;
+    gap: 0.45em;
+    margin-top: 0.35em;
+    color: var(--life);
+  }
+
+  .life {
+    font-size: 1.25em;
+    line-height: 1;
+  }
+
+  .track {
+    flex: 1;
+    height: 0.8em;
+    position: relative;
+    background: color-mix(in oklab, #{$c-font} 18%, transparent);
+    border-radius: 2px;
+    transform: skewX(-12deg);
+    mask: linear-gradient(to right, #000 calc(100% - 2px), transparent 0) 0 0 / calc(100% / var(--segments))
+      100%;
+
+    span {
+      position: absolute;
+      inset: 0;
+      transform-origin: left;
+      transform: scaleX(var(--left));
+      background: currentcolor;
+    }
+
+    .spent {
+      background: var(--c-blunder);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle__board .puzzle-glyph {
+    transform-origin: 91px 8px;
+    animation: puzzle-verdict 280ms ease-out;
+
+    &__orbit {
+      transform-origin: 50px 50px;
+      animation: puzzle-evaluating 800ms linear infinite;
+    }
+  }
+
+  .puzzle__allowance {
+    animation: puzzle-allowance-enter 240ms ease-out;
+
+    &.charged {
+      .life {
+        animation: puzzle-verdict 340ms ease-out;
+      }
+
+      .remaining {
+        animation: puzzle-spend 220ms ease-out;
+      }
+
+      .spent {
+        animation: puzzle-spend 320ms 140ms ease-out backwards;
+      }
+    }
+  }
+}
+
+@keyframes puzzle-verdict {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+
+  60% {
+    transform: scale(1.16);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes puzzle-spend {
+  from {
+    transform: scaleX(var(--previous));
+  }
+}
+
+@keyframes puzzle-evaluating {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes puzzle-allowance-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em);
+  }
+}

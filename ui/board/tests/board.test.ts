@@ -102,6 +102,27 @@ function mount(
   return board;
 }
 
+test('updated annotations keep new arrows below retained badges and respect reordering', async () => {
+  const board = mount();
+  const draw = async (...ids: string[]) => {
+    board.setMarks(
+      ids.map(id => ({ from: 'h1', svg: `<g data-mark="${id}"/>` })),
+      'annotation',
+    );
+    await new Promise(requestAnimationFrame);
+    const marks = [...board.element.querySelectorAll('[data-mark]')];
+    assert.deepEqual(
+      marks.map(mark => mark.getAttribute('data-mark')),
+      ids,
+    );
+    return marks;
+  };
+  const [, badge] = await draw('short', 'one');
+  assert.equal((await draw('short', 'long', 'one', 'two'))[2], badge);
+  await draw('long', 'short', 'two', 'one');
+  await draw('long', 'two');
+});
+
 test('pointer input uses the current board origin after a layout shift without resize', () => {
   const board = mount();
   const surface = board.element.querySelector('cg-board')!;
@@ -119,7 +140,7 @@ test('pointer input uses the current board origin after a layout shift without r
 test('a rectangular position preserves rank ten and snapshots cannot mutate board state', () => {
   const board = mount();
   assert.deepEqual(board.position().pieces.get('a10'), { face: 'up', participant: 'black', role: 'chariot' });
-  assert.equal(board.element.querySelectorAll('cg-board > piece').length, 32);
+  assert.equal(board.element.querySelectorAll('cg-board > .board-pieces > piece').length, 32);
   const snapshot = board.position();
   (snapshot.pieces as Map<string, unknown>).clear();
   assert.equal(board.position().pieces.size, 32);

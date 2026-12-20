@@ -40,7 +40,7 @@ final class Editor(env: Env) extends LilaController(env):
   def validate(variant: String) = AnonBodyOf(parse.json(12000)): body =>
     val result = for
       selected <- GameVariant.fromKey(variant)
-      fen <- (body \ "fen").asOpt[String].toRight("Missing position")
+      fen <- (body \ "fen").asOpt[String].map(Xiangqi.Fen.fromExternal).toRight("Missing position")
       _ <- XiangqiRules.validateEditorPosition(fen, selected)
       state <- XiangqiRules.position(Xiangqi.Position(initialFen = fen))
     yield Json.obj(

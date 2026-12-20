@@ -203,6 +203,7 @@
   <string name="modNbGames">عدد المباريات</string>
   <string name="modRecentInboxMessages">أحدث الرسائل الواردة</string>
   <string name="modIsFollowingThisUser">يتابع هذا المستخدم</string>
+  <string name="friendlySites">مواقع صديقة</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">لم نجد الصفحة!</string>
   <string name="baseTheHomepage">الصفحة الرئيسية</string>

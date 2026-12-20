@@ -58,7 +58,7 @@ def main() -> None:
     parser.add_argument(
         "--archive", type=Path, help="Use an already downloaded official archive"
     )
-    parser.add_argument("--target", type=Path, default=ROOT / ".tools/pikafish")
+    parser.add_argument("--target", type=Path, default=ROOT / ".runtime/pikafish")
     parser.add_argument(
         "--browser-dir",
         type=Path,

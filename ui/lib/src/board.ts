@@ -155,6 +155,7 @@ export function websiteBoardServices(): BoardServices {
           : Promise.allSettled(names.map(name => site.sound.play('jungle-' + name))));
     },
     inactivePieceLabel: i18n.threeKingdoms?.fallenGeneral,
+    retryLabel: i18n.site?.retry,
     reducedMotion: () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     sound: cue => {
       if (cue.move)

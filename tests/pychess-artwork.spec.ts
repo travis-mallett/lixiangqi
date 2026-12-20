@@ -82,7 +82,7 @@ for (const width of [1440, 768, 390])
       expect(rect).not.toBeNull();
       if (rect) expect(rect.width).toBeGreaterThan(15);
     }
-    const selected = page.locator('.board').first().locator('cg-board > piece.white.k-piece');
+    const selected = page.locator('.board').first().locator('cg-board > .board-pieces > piece.white.k-piece');
     await selected.click({ force: true }); // Chessground owns pointer events on cg-board.
     await expect(selected).toHaveClass(/xiangqi-motion-held/);
     await page.evaluate(() => {

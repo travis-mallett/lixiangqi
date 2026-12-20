@@ -200,6 +200,7 @@
   <string name="modNbGames">Antall partier</string>
   <string name="modRecentInboxMessages">Nylige innboksmeldinger</string>
   <string name="modIsFollowingThisUser">følger denne brukeren</string>
+  <string name="friendlySites">Vennlige nettsteder</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Fant ikke siden!</string>
   <string name="baseTheHomepage">hjemmesiden</string>

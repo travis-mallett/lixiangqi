@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { Resvg } from '@resvg/resvg-js';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -9,7 +10,7 @@ declare global {
   interface Window {
     boards: BoardView[];
     positions: [BoardPosition, BoardPosition][];
-    populate(): void;
+    populate(opening?: boolean): void;
   }
 }
 
@@ -25,7 +26,7 @@ test.beforeAll(async () => {
     stdin: {
       resolveDir: process.cwd(),
       contents: `
-        import { createBoard, standardXiangqi, miniXiangqi, threeKingdoms, boardPresentation, positionFromFen } from './ui/board/src';
+        import { createBoard, standardXiangqi, miniXiangqi, threeKingdoms, boardPresentation, positionFromFen, recordedPosition } from './ui/board/src';
         window.boards = [];
         window.positions = [];
         for (const [i, definition] of [standardXiangqi, miniXiangqi, threeKingdoms].entries()) {
@@ -40,12 +41,13 @@ test.beforeAll(async () => {
             services:{assetUrl:path=>'http://board.test/assets/'+path}});
           window.boards.push(board); window.positions.push([before, after]);
         }
-        window.populate = () => {
+        window.populate = (opening = false) => {
           const initial = positionFromFen('rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR', standardXiangqi);
+          const position = opening ? recordedPosition(initial, 'a4a5', 'black') : initial;
           for (let i=0; i<6; i++) {
             const frame = document.createElement('div'); frame.className = 'fixture-frame'; document.body.append(frame);
             const element = document.createElement('div'); element.className = 'fixture mini-board'; frame.append(element);
-            window.boards.push(createBoard(element, {definition:standardXiangqi, position:initial,
+            window.boards.push(createBoard(element, {definition:standardXiangqi, position,
               presentation:boardPresentation('replay','red'), interaction:{mode:'display'}, services:{assetUrl:path=>'http://board.test/assets/'+path}}));
           }
         };
@@ -80,6 +82,9 @@ for (const width of [1440, 900, 390]) {
     await page.setViewportSize({ width, height: 950 });
     await mount(page);
     await page.evaluate(() => window.populate());
+    // The three sparse fixtures no longer preload every role for the six
+    // additional full boards. Hit testing requires their actual publication.
+    await expect(page.locator('.board-assets-ready')).toHaveCount(9);
     // Hit testing reports actual paint order, including ancestor stacking contexts.
     await page.addStyleTag({ content: 'coords, piece { pointer-events: auto !important; }' });
     const orders = await page.evaluate(() => {
@@ -144,6 +149,87 @@ for (const width of [1440, 900, 390]) {
   });
 }
 
+test('an animated last move leaves every face painted above its contact plane', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await mount(page);
+  await page.evaluate(() => window.populate(true));
+  await expect(page.locator('.board-assets-ready')).toHaveCount(9);
+  const board = page.locator('.fixture').nth(3);
+  await board.scrollIntoViewIfNeeded();
+  await expect(board.locator('.board-pieces > piece')).toHaveCount(32);
+  await expect(board.locator('.xiangqi-shadow-layer > .xiangqi-piece-shadow')).toHaveCount(32);
+  const halo = board.locator('.last-move-destination.board-marker > .xiangqi-last-move-highlight');
+  await expect(halo).toHaveCount(1);
+  expect(
+    await halo.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.effect?.getTiming().duration)),
+  ).toEqual([3300, 3300, 3300]);
+
+  // Independent opening coordinates. An omitted piece must fail even if the
+  // other 31 pieces still paint and all computed background URLs look valid.
+  const centers = await board.evaluate(root => {
+    const b = root.getBoundingClientRect();
+    const grid = root.querySelector('cg-board')!.getBoundingClientRect();
+    return Array.from(window.boards[3].position().pieces.keys(), key => ({
+      key,
+      x: Math.round(grid.x - b.x + ((key.charCodeAt(0) - 97 + 0.5) * grid.width) / 9),
+      y: Math.round(grid.y - b.y + ((10.5 - Number(key.slice(1))) * grid.height) / 10),
+    }));
+  });
+  expect(centers).toHaveLength(32);
+  const snapshot = async () => {
+    const png = await board.screenshot({ scale: 'css' });
+    const { width, height } = await board.boundingBox().then(box => box!);
+    const w = Math.ceil(width),
+      h = Math.ceil(height);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}"><image width="${w}" height="${h}" xlink:href="data:image/png;base64,${png.toString('base64')}"/></svg>`;
+    const pixels = new Resvg(svg).render().pixels;
+    return centers.map(({ x, y }) => {
+      const sample: number[] = [];
+      for (let row = y - 9; row <= y + 9; row++)
+        for (let column = x - 9; column <= x + 9; column++) {
+          const i = 4 * (row * w + column);
+          sample.push(pixels[i], pixels[i + 1], pixels[i + 2]);
+        }
+      return sample;
+    });
+  };
+  const hidden = await page.addStyleTag({
+    content: '.board-pieces > piece::after { visibility: hidden !important }',
+  });
+  const shadowOnly = await snapshot();
+  await hidden.evaluate(el => el.remove());
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await board.scrollIntoViewIfNeeded();
+  const painted = await snapshot();
+  for (const [i, sample] of painted.entries()) {
+    const delta = sample.reduce((sum, value, j) => sum + Math.abs(value - shadowOnly[i][j]), 0);
+    expect(delta / sample.length, centers[i].key).toBeGreaterThan(12);
+  }
+});
+
+test('a missing required face withholds the board and recovers without replaying events', async ({
+  page,
+}) => {
+  await mount(page);
+  await page.evaluate(() => {
+    document.body.style.setProperty('---red-soldier', 'none');
+    window.populate();
+  });
+  const board = page.locator('.fixture').nth(3);
+  await expect(board.locator('.xiangqi-shadow-layer')).toBeHidden();
+  await expect(board.locator('cg-board')).toHaveJSProperty('inert', true);
+  await expect(board.locator('.board-retry')).toBeVisible({ timeout: 10000 });
+  await page.evaluate(() => document.body.style.removeProperty('---red-soldier'));
+  await board.locator('.board-retry').click();
+  await expect(board).toHaveClass(/board-assets-ready/);
+  await expect(board.locator('cg-board')).toHaveJSProperty('inert', false);
+  await expect(board.locator('.board-pieces > piece')).toHaveCount(32);
+  await expect(board.locator('.xiangqi-board-animation')).toHaveCount(0);
+  await page.evaluate(() => window.boards[3].destroy());
+  await expect(board.locator('piece, .xiangqi-piece-shadow')).toHaveCount(0);
+  await expect(board).not.toHaveClass(/board-assets-ready/);
+});
+
 test('resting multi-board pages do not reserve a compositor layer per piece or shadow', async ({
   page,
   browserName,
@@ -158,6 +244,7 @@ test('resting multi-board pages do not reserve a compositor layer per piece or s
   await client.send('LayerTree.enable');
   await mount(page);
   await page.evaluate(() => window.populate());
+  await expect(page.locator('.board-assets-ready')).toHaveCount(9);
   await expect.poll(() => layers.filter(layer => layer.drawsContent).length).toBeGreaterThan(1);
   // Six additional full boards contain 192 pieces and 192 contact shadows.
   await page.screenshot({ path: test.info().outputPath('resting-boards.png') });

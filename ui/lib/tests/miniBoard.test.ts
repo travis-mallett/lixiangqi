@@ -8,8 +8,15 @@ const sent: unknown[][] = [];
 mock.module(new URL('../src/socket.ts', import.meta.url).href, {
   namedExports: { wsSend: (...args: unknown[]) => sent.push(args) },
 });
-const { initMiniBoard, initMiniGames, initMiniGame, getBoard, updateMiniGame } =
-  await import('../src/view/miniBoard');
+const {
+  initMiniBoard,
+  initMiniGames,
+  initMiniGame,
+  getBoard,
+  updateMiniGame,
+  destroyMiniBoards,
+  initMiniBoardWhenNear,
+} = await import('../src/view/miniBoard');
 const { pubsub } = await import('../src/pubsub');
 // Load the same small DOM library shipped with the page.
 const cash = await import('../../../public/javascripts/vendor/cash.min.js');
@@ -25,6 +32,47 @@ afterEach(() => {
 });
 
 const movedFen = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/P8/2P1P1P1P/1C5C1/9/RNBAKABNR b - - 0 1';
+
+test('a deferred diagram preserves its size, mounts once on demand and can be disposed before entry', () => {
+  const observed = new Set<Element>();
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'IntersectionObserver');
+  class Observer {
+    observe(node: Element) {
+      observed.add(node);
+    }
+    unobserve(node: Element) {
+      observed.delete(node);
+    }
+  }
+  Object.defineProperty(globalThis, 'IntersectionObserver', { configurable: true, value: Observer });
+  const list = document.createElement('div');
+  document.body.append(list);
+  try {
+    const empty = document.createElement('span'),
+      first = document.createElement('span');
+    list.append(first, empty);
+    for (const node of [first, empty]) {
+      node.className = 'mini-board cg-wrap';
+      initMiniBoardWhenNear(node, { fen: XIANGQI_START_FEN });
+      assert.equal(node.style.getPropertyValue('--board-aspect-ratio'), '0.9');
+      assert.equal(node.childElementCount, 0);
+    }
+    assert.equal(observed.size, 2);
+    const board = getBoard(first)!;
+    assert.equal(board.position().pieces.size, 32);
+    assert.equal(getBoard(first), board);
+    assert.equal(observed.size, 1);
+    destroyMiniBoards(list);
+    assert.equal(observed.size, 0);
+    assert.equal(getBoard(first), undefined);
+    assert.equal(getBoard(empty), undefined);
+    assert.equal(list.querySelector('piece, .xiangqi-piece-shadow'), null);
+  } finally {
+    list.remove();
+    if (original) Object.defineProperty(globalThis, 'IntersectionObserver', original);
+    else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+  }
+});
 const flippedFen = 'n***/****/****/****/****/****/****/**** b banqi b 0 1 ' + banqiInventory.replace('n', '');
 
 for (const [fen, perspective, from, to, participant] of [

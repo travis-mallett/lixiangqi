@@ -341,7 +341,7 @@ final class Setup(
               case None => JsonBadRequest("Authentication required")
 
   def validateFen = Open:
-    get("fen").map(_.trim).filter(Xiangqi.Fen.isValid) match
+    get("fen").map(Xiangqi.Fen.fromExternal).filter(Xiangqi.Fen.isValid) match
       case None => fuccess(BadRequest)
       case Some(fen) =>
         lila.xiangqi.XiangqiRules

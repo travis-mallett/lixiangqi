@@ -51,8 +51,8 @@ Validation requires Java 21 and **current staged native rules**. On the prepared
 Windows checkout, discover the installed patch version and stage if needed:
 
 ```powershell
-$taskJava = Get-ChildItem '.tools/jdk-21/*/bin/java.exe' | Select-Object -Last 1 -ExpandProperty FullName
-& $taskJava '-Dsbt.server.autostart=false' -jar .tools/sbt/sbt-launch-2.0.3.jar stage
+$taskJava = Get-ChildItem '.runtime/jdk-21/*/bin/java.exe' | Select-Object -Last 1 -ExpandProperty FullName
+& $taskJava '-Dsbt.server.autostart=false' -jar .runtime/sbt/sbt-launch-2.0.3.jar stage
 if ($LASTEXITCODE -ne 0) { throw 'Native rules staging failed' }
 ```
 

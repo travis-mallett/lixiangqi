@@ -1,84 +1,107 @@
-import { h, type VNode } from 'snabbdom';
-
-import { engineLoadingText, enginePreparing, engineProgress } from 'lib/ceval/engineProgress';
-import type { MaybeVNode } from 'lib/view';
-import { progressBar } from 'lib/view/progressBar';
+import { engineDownloadText, enginePreparing, engineProgress } from 'lib/ceval/engineProgress';
+import { hl, type VNode } from 'lib/view';
+import { progressBar, type ProgressBar } from 'lib/view/progressBar';
 
 import type PuzzleCtrl from '../ctrl';
-import afterView from './after';
+import { renderStreak, renderVote } from './after';
+import { allowance } from './allowance';
 
-const initial = (ctrl: PuzzleCtrl): VNode =>
-  h('div.puzzle__feedback.play', [
-    h('div.player', [
-      h('div.no-square', h('piece.general.' + (ctrl.pov === 'white' ? 'red' : 'black'))),
-      h('div.instruction', [
-        h('strong', i18n.site.yourTurn),
-        h('em', i18n.puzzle[ctrl.pov === 'white' ? 'findTheBestMoveForRed' : 'findTheBestMoveForBlack']),
-      ]),
-    ]),
-  ]);
+interface Message {
+  kind: 'play' | 'good' | 'fail' | 'win' | 'review' | 'error' | 'engine-loading';
+  text: [string, string?];
+  progress?: ProgressBar;
+}
 
-const good = (ctrl: PuzzleCtrl): VNode =>
-  h('div.puzzle__feedback.good', [
-    h('div.player', [
-      h('div.icon', '✓'),
-      h('div.instruction', [
-        h('strong', i18n.puzzle[ctrl.xiangqiBestMove ? 'thisIsTheBestMove' : 'continuationAllowed']),
-        ctrl.xiangqiBestMove ? h('em', i18n.puzzle.keepGoing) : undefined,
-      ]),
-    ]),
-  ]);
-
-const fail = (ctrl: PuzzleCtrl): VNode =>
-  h('div.puzzle__feedback.fail', [
-    h('div.player', [h('div.icon', '✗'), h('div.instruction', [h('strong', ctrl.failureMessage())])]),
-  ]);
-
-export default function (ctrl: PuzzleCtrl): MaybeVNode {
-  if (ctrl.viewingSolution)
-    return ctrl.solutionBranchesUnavailable
-      ? h('div.puzzle__feedback', { attrs: { role: 'status' } }, [
-          h('div.instruction', i18n.puzzle.solutionBranchesUnavailable),
-        ])
-      : afterView(ctrl);
-  if (enginePreparing(ctrl.engineStatus) || ctrl.engineStatus.state === 'error')
-    return h('div.puzzle__feedback.engine-loading', [
-      enginePreparing(ctrl.engineStatus) ? progressBar(engineProgress(true, ctrl.engineStatus)) : undefined,
-      h('div.instruction', { attrs: { role: 'status', 'aria-live': 'polite' } }, [
-        h(
-          'strong',
-          ctrl.engineStatus.state === 'downloading'
-            ? i18n.site.loadingEngine
-            : engineLoadingText(ctrl.engineStatus),
-        ),
-        ctrl.engineStatus.state === 'downloading' ? h('em', engineLoadingText(ctrl.engineStatus)) : undefined,
-      ]),
-    ]);
+function message(ctrl: PuzzleCtrl): Message {
+  const t = i18n.puzzle;
+  const progress = ctrl.feedbackProgress.visible;
+  if (ctrl.viewingSolution && ctrl.solutionBranchesUnavailable)
+    return { kind: 'error', text: [i18n.site.solution, t.solutionBranchesUnavailable] };
+  if (ctrl.viewingSolution || ctrl.mode === 'view')
+    return ctrl.lastFeedback === 'win'
+      ? { kind: 'win', text: ctrl.solvedMessage() }
+      : { kind: 'review', text: [i18n.site.solution, t.reviewSolution] };
+  if (ctrl.engineStatus.state === 'error')
+    return { kind: 'error', text: [t.engineUnavailable, t.retryToContinue] };
+  if (progress?.state === 'downloading')
+    return {
+      kind: 'engine-loading',
+      text: [t.preparingPuzzle, engineDownloadText(progress, t)],
+      progress: engineProgress(true, progress),
+    };
   if (ctrl.xiangqiEngineError)
-    return h('div.puzzle__feedback', { attrs: { role: 'status', 'aria-live': 'polite' } }, [
-      h('div.instruction', i18n.puzzle.alternativeEvaluationUnavailable),
-    ]);
-  if (ctrl.mode === 'view') return afterView(ctrl);
-  if (ctrl.moveEvaluationDepth !== undefined)
-    return h('div.puzzle__feedback.engine-loading', [
-      progressBar({
-        percent: ctrl.moveEvaluationPercent,
-        active: true,
-        visible: true,
-        label: i18n.puzzle.evaluatingMove,
-      }),
-      h('div.instruction', { attrs: { role: 'status', 'aria-live': 'polite' } }, [
-        h('strong', i18n.puzzle.evaluatingMove),
-        h('em', i18n.site.depthX(ctrl.moveEvaluationDepth)),
-      ]),
-    ]);
-  switch (ctrl.lastFeedback) {
-    case 'init':
-      return initial(ctrl);
-    case 'good':
-      return good(ctrl);
-    case 'fail':
-      return fail(ctrl);
+    return ctrl.xiangqiRetry === ctrl.toggleHint
+      ? { kind: 'error', text: [t.hintUnavailable, t.tryAgain] }
+      : { kind: 'error', text: [t.alternativeEvaluationUnavailable, t.noResultRecorded] };
+  if (progress?.state === 'evaluating')
+    return {
+      kind: 'engine-loading',
+      text: [t.evaluatingMove, i18n.site.depthX(progress.depth)],
+      progress: { percent: progress.percent, active: true, visible: true, label: t.evaluatingMove },
+    };
+  const move = ctrl.panelMove;
+  if (ctrl.lastFeedback === 'fail') {
+    if (ctrl.xiangqiFailure === 'mateExceedsAllowance' && ctrl.xiangqiFailureDetail) {
+      const { needed, remaining } = ctrl.xiangqiFailureDetail;
+      const detail = t.movesNeeded(needed);
+      return {
+        kind: 'fail',
+        text: [t.mateExceedsAllowance, move?.allowance ? detail : `${detail} · ${t.movesLeft(remaining)}`],
+      };
+    }
+    return {
+      kind: 'fail',
+      text: [
+        ctrl.failureMessage(),
+        ctrl.xiangqiFailure === 'moveAllowanceExceeded' ? t.tryShorterLine : t.tryAnotherMove,
+      ],
+    };
   }
-  return undefined;
+  if (!ctrl.waitingForMove && (move?.glyph === 'published' || move?.glyph === 'accepted')) {
+    const mate = ctrl.data.puzzle.playback.objective === 'mate';
+    if (move.glyph === 'published' || (mate && ctrl.xiangqiBestMove))
+      return { kind: 'good', text: [t.bestMove, t.keepGoing] };
+    return { kind: 'good', text: [t.goodMove, mate ? t.mateStillForced : t.advantageHeld] };
+  }
+  return {
+    kind: 'play',
+    text: [i18n.site.yourTurn, ctrl.pov === 'white' ? t.findTheBestMoveForRed : t.findTheBestMoveForBlack],
+  };
+}
+
+export default function feedback(ctrl: PuzzleCtrl): VNode {
+  if (ctrl.streak && ctrl.mode === 'view' && ctrl.lastFeedback !== 'win')
+    return hl('div.puzzle__feedback.after', renderStreak(ctrl));
+
+  const {
+    kind,
+    text: [title, detail],
+    progress,
+  } = message(ctrl);
+  const meter = kind !== 'error' && kind !== 'review' && !ctrl.viewingSolution && allowance(ctrl);
+  const general =
+    kind === 'play' && hl('div.no-square', hl('piece.general.' + (ctrl.pov === 'white' ? 'red' : 'black')));
+  const vote = (kind === 'win' || kind === 'review') && ctrl.data.user && !ctrl.autoNexting();
+  return hl(
+    'div.puzzle__feedback',
+    {
+      class: { [kind]: true },
+      attrs: { 'aria-busy': String(!ctrl.viewingSolution && enginePreparing(ctrl.engineStatus)) },
+    },
+    [
+      hl('div.player', [
+        hl(
+          'div.instruction',
+          {
+            class: { compact: title.length > 24 || (!!meter && title.length > 16) },
+            attrs: { role: 'status' },
+          },
+          [hl('strong', title), detail && hl('em', detail)],
+        ),
+        meter && general,
+        hl('div.puzzle__indicators', [!meter && general, meter, vote && renderVote(ctrl)]),
+      ]),
+      progress && progressBar(progress),
+    ],
+  );
 }

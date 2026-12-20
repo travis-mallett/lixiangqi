@@ -57,5 +57,5 @@ private object Mappings:
   val level = number.verifying(AiConfig.levels contains _)
   val speed = number.verifying(Config.speeds contains _)
   val fenField = optional:
-    import lila.common.Form.fen.{ mapping, truncateMoveNumber }
-    mapping.transform[Fen.Full](truncateMoveNumber, identity)
+    lila.common.Form.fen.mapping
+      .transform[Fen.Full](fen => Fen.Full(lila.xiangqi.Xiangqi.Fen.fromExternal(fen.value)), identity)

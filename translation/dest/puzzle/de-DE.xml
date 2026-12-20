@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">Aufgabe des Tages</string>
   <string name="dailyPuzzle">Taktikaufgabe des Tages</string>
   <string name="clickToSolve">Zum Lösen klicken</string>
-  <string name="goodMove">Guter Zug</string>
+  <string name="goodMove">Guter Zug!</string>
   <string name="bestMove">Bester Zug!</string>
   <string name="keepGoing">Mach weiter…</string>
   <string name="puzzleSuccess">Korrekt!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Eröffnungen, die du am meisten in gewerteten Spielen gespielt hast</string>
   <string name="useFindInPage">Benutze \"Suche in Seite\" im Browser-Menü, um deine Lieblingseröffnung zu finden!</string>
   <string name="useCtrlF">Mit Strg+F findest du deine Lieblingseröffnung!</string>
-  <string name="notTheMove">Das ist nicht der Zug!</string>
+  <string name="notTheMove">Fast!</string>
   <string name="trySomethingElse">Versuche etwas anderes.</string>
   <string name="ratingX">Wertung: %s</string>
   <string name="hidden">versteckt</string>
@@ -95,7 +95,18 @@ Spiele Schnellschach und klassische Partien, um deine Chancen zu erhöhen, dass 
   <string name="noPuzzlesToShow">Es gibt nichts zu zeigen, löse zuerst ein paar Aufgaben!</string>
   <string name="improvementAreasDescription">Übe das, um deinen Fortschritt zu optimieren!</string>
   <string name="strengthDescription">Bei diesen Themen schneidest du am besten ab</string>
-  <string name="evaluatingMove">Zug wird bewertet</string>
+  <string name="mateStillForced">Du kannst noch mattsetzen.</string>
+  <string name="advantageHeld">Du stehst noch besser.</string>
+  <string name="noMateFound">Kein Matt gefunden</string>
+  <string name="preparingPuzzle">Aufgabe wird geladen…</string>
+  <string name="engineUnavailable">Engine nicht geladen</string>
+  <string name="retryToContinue">Erneut versuchen.</string>
+  <string name="noResultRecorded">Ungewertet. Erneut versuchen.</string>
+  <string name="hintUnavailable">Kein Tipp verfügbar</string>
+  <string name="reviewSolution">Sieh dir die besten Züge an.</string>
+  <string name="engineDownloadSize">%s MB geladen</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="evaluatingMove">Zug wird geprüft…</string>
   <string name="restart">Neu starten</string>
   <string name="analyze">Analysieren</string>
   <string name="hint">Hinweis</string>
@@ -105,22 +116,25 @@ Spiele Schnellschach und klassische Partien, um deine Chancen zu erhöhen, dass 
   <string name="lineLost">Diese Variante verliert</string>
   <string name="restartPuzzle">Aufgabe neu starten</string>
   <string name="tryAnotherMove">Versuche einen anderen Zug</string>
-  <string name="advantageLost">Zu viel Vorteil verloren</string>
+  <string name="advantageLost">Es gibt einen besseren Zug</string>
   <string name="tryAgain">Erneut versuchen</string>
-  <string name="thisIsTheBestMove">Das ist der beste Zug</string>
-  <string name="continuationAllowed">Es gibt einen schnelleren Weg. Du kannst mit diesem Zug fortfahren.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Aufgabe in %s Zug gelöst.</item>
     <item quantity="other">Aufgabe in %s Zügen gelöst.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Referenzlösung: %s Zug.</item>
-    <item quantity="other">Referenzlösung: %s Züge.</item>
+  <string name="bestSolution">Beste Lösung!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Matt in %s Zug.</item>
+    <item quantity="other">Matt in %s Zügen.</item>
   </plurals>
-  <string name="forcedMateLost">Erzwungenes Matt verpasst</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Beste Lösung in %s Zug.</item>
+    <item quantity="other">Beste Lösung in %s Zügen.</item>
+  </plurals>
+  <string name="forcedMateLost">Kein Matt in den verbleibenden Zügen</string>
   <string name="moveAllowanceExceeded">Zuglimit erreicht</string>
-  <string name="alternativeEvaluationUnavailable">Dieser Zug konnte nicht geprüft werden. Versuche es erneut oder wähle einen anderen Zug. Es wurde kein Ergebnis gespeichert.</string>
-  <string name="solutionBranchesUnavailable">Die Hauptlösung ist verfügbar. Einige Alternativen konnten nicht geladen werden. Wähle „Erneut versuchen“, um sie zu laden.</string>
+  <string name="alternativeEvaluationUnavailable">Zug nicht prüfbar</string>
+  <string name="solutionBranchesUnavailable">Einige Varianten fehlen.</string>
   <string name="findTheBestMoveForRed">Finde den besten Zug für Rot.</string>
   <string name="noQualifyingThemes">Im gewählten Zeitraum erfüllen keine Themen die Kriterien für diesen Vergleich.</string>
 </resources>

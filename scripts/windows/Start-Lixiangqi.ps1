@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $logsDir = Join-Path $projectRoot 'logs'
 $dataDir = Join-Path $projectRoot 'data\local'
-$toolsDir = Join-Path $projectRoot '.tools'
+$runtimeDir = Join-Path $projectRoot '.runtime'
 
 function Write-Step([string]$message) {
   Write-Host "[Lixiangqi] $message" -ForegroundColor Cyan
@@ -215,18 +215,23 @@ function Stop-ImageExporter([string]$nodeExecutable, [string]$serverPath) {
   }
 }
 
-function Remove-StaleSbtBackgroundJobs {
+function Remove-StaleSbtBackgroundJobs([string]$buildRoot) {
   # SBT creates an isolated target tree for every forked `run`. Force-stopping a
   # preview (which is necessary on Windows when restarting it) can prevent SBT
   # from deleting that tree. Repeated previews can otherwise fill the drive with
   # duplicate dependency jars and compiled classes.
-  $expectedPath = [IO.Path]::GetFullPath((Join-Path $projectRoot 'target\bg-jobs'))
+  $expectedPath = [IO.Path]::GetFullPath((Join-Path $buildRoot 'target\bg-jobs'))
   if (-not (Test-Path -LiteralPath $expectedPath)) { return }
 
   $resolvedPath = (Resolve-Path -LiteralPath $expectedPath).Path
   if (-not $resolvedPath.Equals($expectedPath, [StringComparison]::OrdinalIgnoreCase) -or
-      -not $resolvedPath.StartsWith("$projectRoot\target\", [StringComparison]::OrdinalIgnoreCase)) {
+      -not $resolvedPath.StartsWith("$projectRoot\", [StringComparison]::OrdinalIgnoreCase)) {
     throw "Refusing to remove unexpected SBT background-job path: $resolvedPath"
+  }
+  for ($dir = Get-Item -LiteralPath $resolvedPath; $dir.FullName -ne $projectRoot; $dir = $dir.Parent) {
+    if ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+      throw "Refusing to clean SBT jobs through a linked directory: $dir"
+    }
   }
 
   Write-Step 'Removing stale SBT background-job files'
@@ -234,7 +239,7 @@ function Remove-StaleSbtBackgroundJobs {
 }
 
 Set-Location $projectRoot
-$nodeDir = Join-Path $toolsDir 'node'
+$nodeDir = Join-Path $runtimeDir 'node'
 $node = if (Test-Path -LiteralPath $nodeDir -PathType Container) {
   Get-ChildItem -LiteralPath $nodeDir -Filter node.exe -Recurse |
     Select-Object -First 1 -ExpandProperty FullName
@@ -242,6 +247,7 @@ $node = if (Test-Path -LiteralPath $nodeDir -PathType Container) {
 if (-not $node) { $node = (Get-Command node.exe -ErrorAction SilentlyContinue).Source }
 $imageServer = Join-Path $projectRoot 'tools\image_export\dist\server.mjs'
 $lilaWsConf = Join-Path $PSScriptRoot 'lila-ws.conf'
+$lilaWsDir = Join-Path $runtimeDir 'lila-ws'
 
 # Cleanup needs only process identity paths, never installed startup dependencies.
 if (-not $StopOnly) {
@@ -257,32 +263,31 @@ for analysis, or put the LAN site behind trusted HTTPS.
   }
   $siteDomain = "${siteAddress}:9663"
 
-  $mongo = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongod.exe -Recurse -ErrorAction SilentlyContinue |
+  $mongo = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongod.exe -Recurse -ErrorAction SilentlyContinue |
     Select-Object -First 1 -ExpandProperty FullName
-  $mongosh = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongosh.exe -Recurse -ErrorAction SilentlyContinue |
+  $mongosh = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongosh.exe -Recurse -ErrorAction SilentlyContinue |
     Select-Object -First 1 -ExpandProperty FullName
-  $redis = Get-ChildItem (Join-Path $toolsDir 'redis') -Filter redis-server.exe -Recurse -ErrorAction SilentlyContinue |
+  $redis = Get-ChildItem (Join-Path $runtimeDir 'redis') -Filter redis-server.exe -Recurse -ErrorAction SilentlyContinue |
     Select-Object -First 1 -ExpandProperty FullName
-  $java = Get-ChildItem (Join-Path $toolsDir 'jdk-21') -Filter java.exe -Recurse -ErrorAction SilentlyContinue |
+  $java = Get-ChildItem (Join-Path $runtimeDir 'jdk-21') -Filter java.exe -Recurse -ErrorAction SilentlyContinue |
     Where-Object { $_.FullName -match '[\\/]bin[\\/]java\.exe$' } |
     Select-Object -First 1 -ExpandProperty FullName
-  $sbt = Join-Path $toolsDir 'sbt\sbt-launch-2.0.3.jar'
+  $sbt = Join-Path $runtimeDir 'sbt\sbt-launch-2.0.3.jar'
   $python = Join-Path $projectRoot '.venv\Scripts\python.exe'
-  $pikafish = Join-Path $toolsDir 'pikafish\Windows\pikafish.exe'
-  $lilaWsDir = Join-Path $toolsDir 'lila-ws'
+  $pikafish = Join-Path $runtimeDir 'pikafish\Windows\pikafish.exe'
   $lilaWsPatch = Join-Path $PSScriptRoot 'lila-ws-xiangqi.patch'
   $lilaWsPrepare = Join-Path $PSScriptRoot 'Prepare-LilaWs.ps1'
   $lilaWsMarker = Join-Path $dataDir 'lila-ws-applied.patch'
   $lilaWsCommit = 'cd3e2e9e5a38be76d89fa76136940f6a5c086437'
 
-  if (-not $mongo) { throw 'MongoDB is missing from .tools\mongodb. Run the Windows bootstrap first.' }
+  if (-not $mongo) { throw 'MongoDB is missing from .runtime\mongodb. Run the Windows bootstrap first.' }
   if (-not $mongosh) {
     & (Join-Path $PSScriptRoot 'Install-Mongosh.ps1')
-    $mongosh = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongosh.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+    $mongosh = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongosh.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
   }
   if (-not $mongosh) { throw 'MongoDB Shell installation failed.' }
-  if (-not $redis) { throw 'Redis is missing from .tools\redis. Run the Windows bootstrap first.' }
-  if (-not $java) { throw 'Temurin JDK 21 is missing from .tools\jdk-21.' }
+  if (-not $redis) { throw 'Redis is missing from .runtime\redis. Run the Windows bootstrap first.' }
+  if (-not $java) { throw 'Temurin JDK 21 is missing from .runtime\jdk-21.' }
   if (-not $node) { throw 'Node.js is missing. Install the version declared in .node-version.' }
   $requiredNodeMajor = (Get-Content (Join-Path $projectRoot '.node-version') -Raw).Trim().Split('.')[0].TrimStart('v')
   # Parse in PowerShell: Windows PowerShell strips embedded quotes in native arguments.
@@ -292,10 +297,11 @@ for analysis, or put the LAN site behind trusted HTTPS.
   }
   $nodeMajor = $nodeVersion.Trim().Split('.')[0]
   if ($nodeMajor -ne $requiredNodeMajor) { throw "Node.js $requiredNodeMajor is required; found $nodeMajor at $node." }
-  if (-not (Test-Path $sbt)) { throw 'The SBT launcher is missing from .tools\sbt.' }
+  if (-not (Test-Path $sbt)) { throw 'The SBT launcher is missing from .runtime\sbt.' }
   if (-not (Test-Path $python)) { throw 'The Python virtual environment is missing. Run: python -m venv .venv' }
-  & $python (Join-Path $projectRoot 'scripts\swiss\install.py') windows (Join-Path $toolsDir 'swiss')
+  & $python (Join-Path $projectRoot 'scripts\swiss\install.py') windows (Join-Path $runtimeDir 'swiss')
   if ($LASTEXITCODE) { throw 'Swiss pairing engine installation failed.' }
+  $env:SWISS_BBPAIRING = Join-Path $runtimeDir 'swiss\bbpPairings.exe'
   $pythonRequirements = Join-Path $PSScriptRoot 'requirements.txt'
   & $python -c 'import pymongo, paramiko' 2>$null
   if ($LASTEXITCODE) {
@@ -365,11 +371,10 @@ net.ratelimit = false
 # here would leave old Scala classes and the old asset manifest in memory even
 # though the files above were rebuilt.
 Stop-LocalService 9663 'Lichess/Lixiangqi web application' @(
-  '*lila.app.Lila*'
+  '*-Dlogger.file=conf/logger.dev.xml lila.app.Lila*'
 )
 Stop-LocalService 9664 'Lila websocket service' @(
-  '*lila.ws.LilaWs*'
-  '*lila-ws*'
+  "*-Dconfig.file=$lilaWsConf*"
 )
 Stop-LocalService 9002 'Xiangqi explorer' @('*external.xiangqi_explorer.server*')
 Stop-ImageExporter $node $imageServer
@@ -379,12 +384,11 @@ Stop-ImageExporter $node $imageServer
 # state, so also remove only launchers and children whose command lines and
 # executables identify them as belonging to this checkout.
 Stop-LocalProcess 'orphaned Lichess/Lixiangqi web application' @(
-  '*lila.app.Lila*'
+  '*-Dlogger.file=conf/logger.dev.xml lila.app.Lila*'
   '*-Xms512m*-Xmx6g*sbt-launch-2.0.3.jar*run*'
 )
 Stop-LocalProcess 'orphaned Lila websocket service' @(
   "*-Dconfig.file=$lilaWsConf*"
-  '*lila.ws.LilaWs*'
 )
 Stop-LocalProcess 'orphaned Xiangqi explorer' '*external.xiangqi_explorer.server*'
 Stop-LocalProcess 'Pikafish AI worker' '*external.pikafish_worker.ai*'
@@ -392,7 +396,8 @@ Stop-LocalProcess 'Pikafish analysis worker' '*external.pikafish_worker.analysis
 
 # All project-owned SBT launchers and forked JVMs are stopped at this point, so
 # none of these generated per-run directories can still be in use.
-Remove-StaleSbtBackgroundJobs
+Remove-StaleSbtBackgroundJobs $projectRoot
+Remove-StaleSbtBackgroundJobs $lilaWsDir
 
 if ($StopOnly) {
   Write-Step 'Project-owned application services are stopped'
@@ -466,12 +471,12 @@ $environmentSnapshot = Join-Path $snapshotStore $snapshotId
 $previewEnvironment = Join-Path $dataDir 'preview-environment'
 if (Test-Path (Join-Path $environmentSnapshot 'manifest.json')) {
   Write-Step 'Refreshing disposable preview environment from verified production snapshot'
-  $mongodump = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongodump.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
-  $mongorestore = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongorestore.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+  $mongodump = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongodump.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+  $mongorestore = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongorestore.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
   if (-not $mongodump -or -not $mongorestore) {
     & (Join-Path $PSScriptRoot 'Install-MongoTools.ps1')
-    $mongodump = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongodump.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
-    $mongorestore = Get-ChildItem (Join-Path $toolsDir 'mongodb') -Filter mongorestore.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+    $mongodump = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongodump.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
+    $mongorestore = Get-ChildItem (Join-Path $runtimeDir 'mongodb') -Filter mongorestore.exe -Recurse | Select-Object -First 1 -ExpandProperty FullName
     if (-not $mongodump -or -not $mongorestore) { throw 'MongoDB tools installation failed.' }
   }
   & $python -m tools.environment_data.snapshot refresh $environmentSnapshot $previewEnvironment --mongodump $mongodump --mongorestore $mongorestore
@@ -598,7 +603,6 @@ if (-not (Test-Port 9664)) {
     # launcher or a partially initialized replacement behind for the next run.
     Stop-LocalProcess 'failed Lila websocket service' @(
       "*-Dconfig.file=$lilaWsConf*"
-      '*lila.ws.LilaWs*'
     )
     throw
   }
@@ -671,6 +675,9 @@ if (-not $websiteReady) {
   throw "Website startup timed out after $startupTimeoutMinutes minutes. See $logsDir"
 }
 
+Write-Step 'Rotating local preview snapshots and backups'
+& $python -m tools.environment_data.retention $dataDir $snapshotId
+if ($LASTEXITCODE) { Write-Warning 'Preview is healthy, but local snapshot cleanup did not complete.' }
 Write-Host "Lixiangqi is ready: $siteUrl" -ForegroundColor Green
 if ($LanAccess) {
   Write-Host 'Devices must be connected to the same local network.' -ForegroundColor Green

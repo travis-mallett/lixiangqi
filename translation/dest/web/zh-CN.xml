@@ -151,6 +151,7 @@
   <string name="modNbGames">对局数</string>
   <string name="modRecentInboxMessages">最近的站内信</string>
   <string name="modIsFollowingThisUser">正在关注该用户</string>
+  <string name="friendlySites">友情链接</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">找不到页面！</string>
   <string name="baseTheHomepage">首页</string>

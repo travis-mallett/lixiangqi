@@ -2,9 +2,16 @@ import { fairyEngineFen } from '../../game/fairyFen';
 
 export type EngineVariant = 'xiangqi' | 'jieqi' | 'minixiangqi' | 'manchu' | 'jungle' | 'janggi';
 
+// Matches Puzzle::MaxTurns in the native proof search.
+const maxPuzzleTurns = 48;
+export const minPuzzleSearchMs = 500;
+
 export interface EngineScore {
   cp?: number;
   mate?: number;
+  // A verified escape within this many attacker turns. There is no cp
+  // evaluation, and no assertion about longer mates.
+  noMate?: number;
   redCp?: number;
   redMate?: number;
   bound?: 'lower' | 'upper';
@@ -22,6 +29,8 @@ export interface EngineLine {
 export interface EngineAnalysis {
   engine: string;
   bestMove?: string;
+  /** Final single-line replay supplied by the browser's rules validator. */
+  replayed?: readonly import('../../game/xiangqiNotation').VariationMove[];
   depth: number;
   nodes: number;
   nps: number;
@@ -52,6 +61,7 @@ export interface PikafishWork {
     | { nodes: number }
     | {
         movetime: number;
+        puzzleMate?: number;
         extension?: {
           // Additional search time after the initial budget. Only check
           // completion after the minimum; the maximum always stops the search.
@@ -79,10 +89,12 @@ export class PikafishProtocol {
 
   private work?: PikafishWork;
   private nextWork?: PikafishWork;
+  private puzzleQueuedAt?: number;
   private send?: (command: string) => void;
   private currentDepth = 0;
   private readonly lines = new Map<number, ParsedInfo>();
   private lastCompleteLines = new Map<number, ParsedInfo>();
+  private finalSinglePv?: ParsedInfo;
   private options = new Map<string, string>();
   private computing = false;
   private searchTimer?: ReturnType<typeof setTimeout>;
@@ -130,8 +142,10 @@ export class PikafishProtocol {
       this.send?.('isready');
     } else if (parts[0] === 'readyok' && this.awaitingReady) {
       this.awaitingReady = false;
-      this.ready = true;
-      this.onReady();
+      if (!this.ready) {
+        this.ready = true;
+        this.onReady();
+      }
       this.swapWork();
     } else if (parts[0] === 'id' && parts[1] === 'name') this.engineName = parts.slice(2).join(' ');
     else if (parts[0] === 'bestmove') this.finish(parts[1]);
@@ -142,6 +156,29 @@ export class PikafishProtocol {
     // Reject malformed history before stopping or replacing an active search.
     nextWork?.history?.moves.forEach(move => uiMoveToEngine(move, this.variant));
     nextWork?.legalMoves?.forEach(move => uiMoveToEngine(move, this.variant));
+    if (nextWork && 'movetime' in nextWork.search && nextWork.search.puzzleMate !== undefined) {
+      const { puzzleMate, extension } = nextWork.search;
+      if (
+        this.variant !== 'xiangqi' ||
+        nextWork.history?.ruleset !== 'unrestricted-v1' ||
+        nextWork.multiPv !== 1 ||
+        extension ||
+        !Number.isSafeInteger(puzzleMate) ||
+        puzzleMate < 1 ||
+        puzzleMate > maxPuzzleTurns
+      )
+        throw new Error('Invalid bounded puzzle search');
+    }
+    this.puzzleQueuedAt =
+      nextWork &&
+      'movetime' in nextWork.search &&
+      nextWork.search.puzzleMate &&
+      (!this.ready ||
+        this.awaitingReady ||
+        this.work ||
+        String(nextWork.threads) !== this.options.get('Threads'))
+        ? performance.now()
+        : undefined;
     this.nextWork = nextWork;
     this.stop();
     this.swapWork();
@@ -189,8 +226,17 @@ export class PikafishProtocol {
     }
     const line = parsePikafishInfo(command, work.fen, this.variant);
     if (!line) return;
+    if (
+      line.score.noMate !== undefined &&
+      (!('movetime' in search) || search.puzzleMate !== line.score.noMate)
+    )
+      return;
 
     if (line.multipv === 1) {
+      // The worker Pikafish elects at completion may be shallower than the
+      // thread reporting progress. Keep its score and move together without
+      // making the displayed depth jump backwards during search.
+      if (work.multiPv === 1 && !line.score.bound) this.finalSinglePv = line;
       if (line.depth < this.currentDepth) return;
       this.currentDepth = line.depth;
       // Pikafish can publish another MultiPV batch at the SAME depth (including
@@ -231,7 +277,13 @@ export class PikafishProtocol {
       : this.lastCompleteLines.size
         ? this.lastCompleteLines
         : this.lines;
-    const ordered = [...source.values()].sort((a, b) => a.multipv - b.multipv);
+    return this.analysis(
+      [...source.values()].sort((a, b) => a.multipv - b.multipv),
+      bestMove,
+    );
+  }
+
+  private analysis(ordered: ParsedInfo[], bestMove?: string): EngineAnalysis {
     const primary = ordered[0];
     return {
       engine: this.engineName,
@@ -257,7 +309,12 @@ export class PikafishProtocol {
           : undefined;
       // Completion without a usable PV is still completion. Consumers decide
       // whether the result qualifies; it must not masquerade as a timeout.
-      work.emit(this.snapshot(move), true);
+      const last = this.finalSinglePv;
+      const result =
+        work.multiPv === 1
+          ? this.analysis(last && last.pvMoves[0] === move ? [last] : [], move)
+          : this.snapshot(move);
+      work.emit(result, true);
     }
     this.swapWork();
   }
@@ -272,14 +329,25 @@ export class PikafishProtocol {
   }
 
   private swapWork(): void {
-    if (!this.send || !this.ready || this.work) return;
+    if (!this.send || !this.ready || this.awaitingReady || this.work || !this.nextWork) return;
+    // Changing Threads rebuilds the native pool on the UCI queue. Its time
+    // precedes the engine's "go" clock but belongs to this submitted move.
+    // Keep the request replaceable until the resize actually finishes.
+    if (this.puzzleQueuedAt !== undefined && String(this.nextWork.threads) !== this.options.get('Threads')) {
+      this.setOption('Threads', this.nextWork.threads);
+      this.awaitingReady = true;
+      this.send('isready');
+      return;
+    }
     this.work = this.nextWork;
     this.nextWork = undefined;
-    if (!this.work) return;
+    const queuedAt = this.puzzleQueuedAt;
+    this.puzzleQueuedAt = undefined;
 
     this.setComputing(true);
 
     this.currentDepth = 0;
+    this.finalSinglePv = undefined;
     this.budgetStarted = false;
     this.awaitingConfirmation = false;
     this.finishRequested = false;
@@ -290,11 +358,22 @@ export class PikafishProtocol {
     this.setOption('MultiPV', Math.max(1, this.work.multiPv));
     const history = this.work.engineFen ? undefined : this.work.history;
     const moves = history?.moves.map(move => uiMoveToEngine(move, this.variant));
-    const fen = this.work.engineFen ?? history?.initialFen ?? this.work.fen;
+    const { search } = this.work;
+    const remaining = 'movetime' in search ? search.puzzleMate : undefined;
+    const queuedMs = queuedAt === undefined ? 0 : Math.max(0, Math.floor(performance.now() - queuedAt));
+    if ('movetime' in search && remaining && search.movetime - queuedMs < minPuzzleSearchMs) {
+      // No usable search window. Complete without evidence so playback
+      // offers an unscored retry, just as for a slow initial rules call.
+      this.finish(undefined);
+      return;
+    }
+    const position = this.work.engineFen ?? history?.initialFen ?? this.work.fen;
+    // Unrestricted puzzles have no 60-move clock. Pikafish rejects larger
+    // counters before search. Preserve the original history for the referee.
+    const fen = remaining ? position.replace(/\s+\d+\s+(\d+)\s*$/, ' 0 $1') : position;
     this.send(
       `position fen ${this.variant === 'manchu' || this.variant === 'janggi' ? fairyEngineFen(fen) : fen}${moves?.length ? ` moves ${moves.join(' ')}` : ''}`,
     );
-    const { search } = this.work;
     const budget =
       'depth' in search
         ? `depth ${search.depth}`
@@ -302,7 +381,7 @@ export class PikafishProtocol {
           ? `nodes ${search.nodes}`
           : search.extension
             ? 'infinite'
-            : `movetime ${search.movetime}`;
+            : `movetime ${search.movetime - queuedMs}${remaining ? ' puzzlemate ' + remaining : ''}`;
     const allowed = this.work.legalMoves;
     if (allowed && !allowed.length) {
       const completed = this.work;
@@ -364,19 +443,30 @@ export function parsePikafishInfo(
   const scoreKind = tokens[scoreIndex + 1];
   const scoreValue = Number.parseInt(tokens[scoreIndex + 2] ?? '', 10);
   if (
-    !['cp', 'mate'].includes(scoreKind) ||
+    !['cp', 'mate', 'nomate'].includes(scoreKind) ||
     !Number.isFinite(scoreValue) ||
-    (scoreKind === 'mate' && !scoreValue)
+    (scoreKind === 'mate' && !scoreValue) ||
+    (scoreKind === 'nomate' &&
+      (variant !== 'xiangqi' ||
+        tokens[scoreIndex + 2] !== String(scoreValue) ||
+        tokens[scoreIndex + 3] !== 'proved' ||
+        scoreValue < 1 ||
+        scoreValue > maxPuzzleTurns))
   )
     return;
 
   const redValue = fen.trim().split(/\s+/)[1] === 'b' ? -scoreValue : scoreValue;
   const score: EngineScore =
-    scoreKind === 'mate' ? { mate: scoreValue, redMate: redValue } : { cp: scoreValue, redCp: redValue };
+    scoreKind === 'nomate'
+      ? { noMate: scoreValue }
+      : scoreKind === 'mate'
+        ? { mate: scoreValue, redMate: redValue }
+        : { cp: scoreValue, redCp: redValue };
   if (tokens.includes('lowerbound')) score.bound = 'lower';
   else if (tokens.includes('upperbound')) score.bound = 'upper';
 
   const pvIndex = tokens.indexOf('pv');
+  if (scoreKind === 'nomate' && (score.bound || tokens.length !== pvIndex + 2)) return;
   const pvMoves: string[] = [];
   for (const token of tokens.slice(pvIndex + 1)) {
     const move = engineMoveToUi(token, variant);

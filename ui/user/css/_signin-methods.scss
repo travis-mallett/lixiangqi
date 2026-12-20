@@ -93,7 +93,7 @@
     }
   }
 
-  .provider-icon:not(.provider-icon--google) {
+  .provider-icon:not(.provider-icon--google, .provider-icon--pychess) {
     filter: invert(1);
 
     @include if-light {

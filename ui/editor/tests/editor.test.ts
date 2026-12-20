@@ -33,6 +33,8 @@ function validation(t: TestContext, cfg = config) {
 
 test('Standard FEN keeps counters, rank ten and side; accepts editable diagrams', () => {
   assert.equal(editorFen(XIANGQI_START_FEN.replace(/ /g, '_')), XIANGQI_START_FEN);
+  assert.equal(editorFen(XIANGQI_START_FEN.replace('0 1', '0 0')), XIANGQI_START_FEN);
+  assert.equal(editorFen('rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR r'), XIANGQI_START_FEN);
   assert.equal(editorFen(emptyFen.split(' ')[0]), emptyFen);
   assert.equal(
     editorFen(emptyFen.replace('w - - 0 1', 'b - - 23 42')),
@@ -50,7 +52,7 @@ test('rejects variants, concealed pieces, wrong geometry and malformed metadata 
     emptyFen.replace('9/', 'M8/'),
     '7/7/7/7/7/7/7 w - - 0 1',
     emptyFen.replace('0 1', '-1 1'),
-    emptyFen.replace('0 1', '0 0'),
+    emptyFen.replace('0 1', '0 -1'),
     emptyFen.replace('0 1', '0 1junk'),
     emptyFen.replace('0 1', '0 999999999999'),
     `${emptyFen} extra`,

@@ -201,6 +201,9 @@ object home:
             a(href := routes.Cms.tos)(trans.site.termsOfService()),
             a(href := "/privacy")(trans.site.privacy()),
             a(href := routes.Cms.source)(trans.site.sourceCode()),
+            a(href := routes.Cms.menuPage(lila.core.id.CmsPageKey("friendly-sites")))(
+              trans.web.friendlySites()
+            ),
             a(href := "/ads")(trans.site.blockAds()),
             a(href := "https://discord.gg/rUFqhX7SzJ", target := "_blank")(trans.web.lobbyDiscord.txt())
           )

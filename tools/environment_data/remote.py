@@ -1,16 +1,17 @@
 """Capture production state over SSH. There is deliberately no upload-data action."""
 
 from __future__ import annotations
+
 import argparse
-from collections import deque
 import json
 import os
-from pathlib import Path
 import posixpath
 import re
 import shlex
 import tempfile
 import uuid
+from collections import deque
+from pathlib import Path
 
 from .snapshot import capture, verify_snapshot
 
@@ -63,9 +64,30 @@ for name in ('mongo.archive.gz','native-games.jsonl','puzzle-inventory.json'):
     return f"flock -n {q(remote + '.data.lock')} sh -c {q(body)}"
 
 
-def refresh(
-    destination: Path, deployment_root: Path, server: str, remote: str, origin: str
-) -> Path:
+def retention_command(remote: str, snapshot_id: str, *, dry_run=False) -> str:
+    if not re.fullmatch(r"/opt/[A-Za-z0-9_-]+", remote) or not re.fullmatch(
+        r"[0-9a-f]{32}", snapshot_id
+    ):
+        raise ValueError("invalid preview retention target")
+    # Run the same verifier as local retention without installing code on the host.
+    script = Path(__file__).with_name("retention.py").read_text(encoding="utf-8")
+    command = [
+        "flock",
+        "-n",
+        remote + ".data.lock",
+        "python3",
+        "-c",
+        script,
+        remote + "-snapshots",
+        snapshot_id,
+        "--server",
+    ]
+    if dry_run:
+        command.append("--dry-run")
+    return shlex.join(command)
+
+
+def connect(deployment_root: Path, server: str):
     import paramiko
 
     credentials = {}
@@ -91,10 +113,16 @@ def refresh(
         allow_agent=False,
         timeout=30,
     )
+    return client
+
+
+def refresh(
+    destination: Path, deployment_root: Path, server: str, remote: str, origin: str
+) -> Path:
     sid = uuid.uuid4().hex
     staging = remote + "-snapshots/" + sid
     destination.mkdir(parents=True, exist_ok=True)
-    try:
+    with connect(deployment_root, server) as client:
         run_remote(client, "umask 077; mkdir -p " + shlex.quote(staging))
         with client.open_sftp() as sftp:
             for name in ("export_snapshot.js", "capture_online.sh"):
@@ -121,9 +149,8 @@ def refresh(
             pointer = destination / "current.json.partial"
             pointer.write_text(json.dumps({"snapshotId": sid}) + "\n", encoding="utf-8")
             os.replace(pointer, destination / "current.json")
+            run_remote(client, retention_command(remote, sid))
             return completed
-    finally:
-        client.close()
 
 
 def main():

@@ -1,4 +1,4 @@
-import { initMiniBoardWith } from 'lib/view';
+import { destroyMiniBoards, initMiniBoardWhenNear } from 'lib/view';
 
 import {
   ancientManuals,
@@ -52,7 +52,7 @@ function renderGames(container: HTMLElement, chapter: AncientManualChapter, chin
     link.append(board, title);
     container.append(link);
 
-    initMiniBoardWith(board, {
+    initMiniBoardWhenNear(board, {
       fen: game.finalFen,
       orientation: 'red',
       purpose: 'preview',
@@ -155,6 +155,7 @@ function renderManualDetail(
   chapters.className = 'ancient-manual-chapters';
   manual.chapters.forEach(chapter => chapters.append(renderChapter(chapter, chinese)));
 
+  destroyMiniBoards(detail);
   detail.replaceChildren(back, heading, chapters);
   detail.hidden = false;
   library.hidden = true;

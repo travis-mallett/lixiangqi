@@ -23,8 +23,8 @@
   <string name="puzzleOfTheDay">Ejercicio del día</string>
   <string name="dailyPuzzle">Ejercicio del día</string>
   <string name="clickToSolve">Clic para resolver</string>
-  <string name="goodMove">Buen movimiento</string>
-  <string name="bestMove">¡El mejor movimiento!</string>
+  <string name="goodMove">¡Buena jugada!</string>
+  <string name="bestMove">¡La mejor jugada!</string>
   <string name="keepGoing">Continúa…</string>
   <string name="puzzleSuccess">¡Bien!</string>
   <string name="puzzleComplete">¡Ejercicio terminado!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Aperturas que más has jugado en partidas por puntos</string>
   <string name="useFindInPage">¡Usa \"Encontrar en la página\" en el menú del navegador para encontrar tu apertura favorita!</string>
   <string name="useCtrlF">¡Usa Ctrl+f para encontrar tu apertura favorita!</string>
-  <string name="notTheMove">¡Ese no es el movimiento!</string>
+  <string name="notTheMove">¡Casi!</string>
   <string name="trySomethingElse">Prueba algo distinto.</string>
   <string name="ratingX">Puntuación: %s</string>
   <string name="hidden">oculto</string>
@@ -92,7 +92,7 @@
   <string name="noPuzzlesToShow">Aún no hay nada que mostrar aquí. ¡Ve y haz algunos ejercicios!</string>
   <string name="improvementAreasDescription">¡Entrena estas áreas para progresar!</string>
   <string name="strengthDescription">Estas son las áreas en las que eres más fuerte</string>
-  <string name="evaluatingMove">Evaluando la jugada</string>
+  <string name="evaluatingMove">Comprobando tu jugada…</string>
   <string name="restart">Reiniciar</string>
   <string name="analyze">Analizar</string>
   <string name="hint">Pista</string>
@@ -102,22 +102,36 @@
   <string name="lineLost">Esta línea pierde</string>
   <string name="restartPuzzle">Reiniciar el problema</string>
   <string name="tryAnotherMove">Prueba otra jugada</string>
-  <string name="advantageLost">Se ha perdido demasiada ventaja</string>
+  <string name="advantageLost">Hay una jugada mejor</string>
   <string name="tryAgain">Inténtalo de nuevo</string>
-  <string name="thisIsTheBestMove">Esta es la mejor jugada</string>
-  <string name="continuationAllowed">No es la continuación más eficaz, pero se permite.</string>
-  <string name="forcedMateLost">Se ha perdido el mate forzado</string>
+  <string name="mateStillForced">Aún puedes forzar mate.</string>
+  <string name="advantageHeld">Conservas la ventaja.</string>
+  <string name="noMateFound">No se encontró mate</string>
+  <string name="preparingPuzzle">Preparando el problema…</string>
+  <string name="engineUnavailable">Error al cargar el motor</string>
+  <string name="retryToContinue">Reintenta para seguir.</string>
+  <string name="noResultRecorded">Sin puntuar. Reintenta.</string>
+  <string name="hintUnavailable">Pista no disponible</string>
+  <string name="reviewSolution">Repasa las mejores jugadas.</string>
+  <string name="engineDownloadSize">%s MB descargados</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">No hay mate en las jugadas restantes</string>
   <string name="moveAllowanceExceeded">Se ha alcanzado el límite de jugadas</string>
-  <string name="alternativeEvaluationUnavailable">No se ha podido verificar esta jugada. Vuelve a intentarlo o elige otra. No se ha registrado ningún resultado.</string>
-  <string name="solutionBranchesUnavailable">La solución principal está lista. No se han podido cargar algunas variantes. Selecciona «Reintentar» para cargarlas.</string>
+  <string name="alternativeEvaluationUnavailable">No se pudo comprobar</string>
+  <string name="solutionBranchesUnavailable">Faltan algunas variantes.</string>
   <string name="findTheBestMoveForRed">Encuentra la mejor jugada para las piezas rojas.</string>
   <string name="noQualifyingThemes">Ningún tema cumple los requisitos para esta comparación en el periodo seleccionado.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Problema resuelto en %s jugada.</item>
     <item quantity="other">Problema resuelto en %s jugadas.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Solución de referencia: %s jugada.</item>
-    <item quantity="other">Solución de referencia: %s jugadas.</item>
+  <string name="bestSolution">¡La mejor solución!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mate en %s jugada.</item>
+    <item quantity="other">Mate en %s jugadas.</item>
+  </plurals>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">La mejor solución lleva %s jugada.</item>
+    <item quantity="other">La mejor solución lleva %s jugadas.</item>
   </plurals>
 </resources>

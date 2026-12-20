@@ -14,6 +14,17 @@ class NativeStudyTest extends munit.FunSuite:
   private def imported(text: String) =
     StudyPgnImport.result(PgnStr(text), Nil).fold(e => fail(e.value), identity)
   private def path(text: String) = UciPath(text)
+
+  test("external algebraic PGN survives study import and native re-export"):
+    val chapter = imported("""[White "Alice"] [Black "Bob"] [Variant "Chinese Chess"]
+[FEN "rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR r"]
+1. Che3 (1. Cbe3 {alternative}) Nhg8 2. Nhg3 Rih10 1-0""")
+    assertEquals(chapter.tags("Red"), Some("Alice"))
+    assertEquals(chapter.root.children.toList.map(_.id.value), List("h3e3", "b3e3"))
+    assert(chapter.root.nodeAt(path("h3e3/h10g8/h1g3/i10h10")).isDefined)
+    val exported = PgnDump.rootToPgn(chapter.root, chapter.tags)(using PgnDump.fullFlags)
+    assertEquals(imported(exported.value).root, chapter.root)
+
   test("Banqi flips sharing a square retain independent branches through storage and export"):
     val chapter = imported("""[Variant "Banqi"]
 1. b3(n) (1. b3(P) {Alternative}) 1... c2(K) *""")

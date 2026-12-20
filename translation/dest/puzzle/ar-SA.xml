@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">لغز اليوم</string>
   <string name="dailyPuzzle">اللغز اليومي</string>
   <string name="clickToSolve">إضغط للحل</string>
-  <string name="goodMove">نقلة جيدة</string>
+  <string name="goodMove">نقلة جيدة!</string>
   <string name="bestMove">أفضل نقلة!</string>
   <string name="keepGoing">استمر…</string>
   <string name="puzzleSuccess">تم بنجاح!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">أكثر الإفتتاحات لعباً من مبارياتك المقيمة</string>
   <string name="useFindInPage">استخدم خاصية \"البحث في الصفحة\" في المتصفح للعثور على افتتاحك المفضل!</string>
   <string name="useCtrlF">أضغط Ctrl و f لتبحث عن افتتاحك المفضل!</string>
-  <string name="notTheMove">هذه ليست النقلة الصحيحة!</string>
+  <string name="notTheMove">كدت تصيب!</string>
   <string name="trySomethingElse">جرب شيئا آخر.</string>
   <string name="ratingX">التقييم: %s</string>
   <string name="hidden">مخفي</string>
@@ -118,7 +118,18 @@
   <string name="noPuzzlesToShow">لا شيء لإظهاره، اذهب والعب بعض الألغاز!</string>
   <string name="improvementAreasDescription">تدرب بهذه لتحسين تقدمك!</string>
   <string name="strengthDescription">أنت تقوم بهذه المهارة بأفضل شكل</string>
-  <string name="evaluatingMove">جارٍ تقييم النقلة</string>
+  <string name="mateStillForced">لا يزال المات إجباريًا.</string>
+  <string name="advantageHeld">ما زلت متفوقًا.</string>
+  <string name="noMateFound">لم نجد ماتًا</string>
+  <string name="preparingPuzzle">جارٍ تحضير المسألة…</string>
+  <string name="engineUnavailable">تعذر تحميل المحرك</string>
+  <string name="retryToContinue">أعد المحاولة للمتابعة.</string>
+  <string name="noResultRecorded">لم تُسجَّل نتيجة. حاول مجددًا.</string>
+  <string name="hintUnavailable">تعذر عرض التلميح</string>
+  <string name="reviewSolution">راجع أفضل النقلات.</string>
+  <string name="engineDownloadSize">تم تنزيل %s م.ب</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s م.ب</string>
+  <string name="evaluatingMove">جارٍ فحص نقلتك…</string>
   <string name="restart">البدء من جديد</string>
   <string name="analyze">تحليل</string>
   <string name="hint">تلميح</string>
@@ -128,10 +139,8 @@
   <string name="lineLost">يؤدي هذا التفرّع إلى الخسارة</string>
   <string name="restartPuzzle">بدء اللغز من جديد</string>
   <string name="tryAnotherMove">جرّب نقلة أخرى</string>
-  <string name="advantageLost">فقدت قدرًا كبيرًا من أفضليتك</string>
+  <string name="advantageLost">هناك نقلة أقوى</string>
   <string name="tryAgain">حاول مجددًا</string>
-  <string name="thisIsTheBestMove">هذه أفضل نقلة</string>
-  <string name="continuationAllowed">ليست النقلة الأكثر كفاءة، لكن يمكنك المتابعة.</string>
   <plurals name="solvedInMoves">
     <item quantity="zero">حُلّ اللغز في %s نقلة.</item>
     <item quantity="one">حُلّ اللغز في نقلة واحدة (%s).</item>
@@ -140,18 +149,27 @@
     <item quantity="many">حُلّ اللغز في %s نقلة.</item>
     <item quantity="other">حُلّ اللغز في %s نقلة.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="zero">الحلّ المرجعي: %s نقلة.</item>
-    <item quantity="one">الحلّ المرجعي: نقلة واحدة (%s).</item>
-    <item quantity="two">الحلّ المرجعي: نقلتان (%s).</item>
-    <item quantity="few">الحلّ المرجعي: %s نقلات.</item>
-    <item quantity="many">الحلّ المرجعي: %s نقلة.</item>
-    <item quantity="other">الحلّ المرجعي: %s نقلة.</item>
+  <string name="bestSolution">أفضل حلّ!</string>
+  <plurals name="mateInMoves">
+    <item quantity="zero">كش مات في %s نقلة.</item>
+    <item quantity="one">كش مات في نقلة واحدة (%s).</item>
+    <item quantity="two">كش مات في نقلتين (%s).</item>
+    <item quantity="few">كش مات في %s نقلات.</item>
+    <item quantity="many">كش مات في %s نقلة.</item>
+    <item quantity="other">كش مات في %s نقلة.</item>
   </plurals>
-  <string name="forcedMateLost">ضاعت فرصة المات الإجباري</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="zero">أفضل حلّ في %s نقلة.</item>
+    <item quantity="one">أفضل حلّ في نقلة واحدة (%s).</item>
+    <item quantity="two">أفضل حلّ في نقلتين (%s).</item>
+    <item quantity="few">أفضل حلّ في %s نقلات.</item>
+    <item quantity="many">أفضل حلّ في %s نقلة.</item>
+    <item quantity="other">أفضل حلّ في %s نقلة.</item>
+  </plurals>
+  <string name="forcedMateLost">لا يمكن تحقيق كش مات بالنقلات المتبقية</string>
   <string name="moveAllowanceExceeded">بلغت الحدّ المسموح به للنقلات</string>
-  <string name="alternativeEvaluationUnavailable">تعذّر التحقّق من هذه النقلة. أعد المحاولة أو اختر نقلة أخرى. لم تُسجّل أي نتيجة.</string>
-  <string name="solutionBranchesUnavailable">الحلّ الرئيسي جاهز. تعذّر تحميل بعض التفرّعات البديلة. اختر «إعادة المحاولة» لتحميلها.</string>
+  <string name="alternativeEvaluationUnavailable">تعذر فحص النقلة</string>
+  <string name="solutionBranchesUnavailable">تعذر تحميل بعض التفريعات.</string>
   <string name="findTheBestMoveForRed">جد أفضل نقلة للأحمر.</string>
   <string name="noQualifyingThemes">لا توجد مواضيع تستوفي شروط هذه المقارنة خلال الفترة المحدّدة.</string>
 </resources>

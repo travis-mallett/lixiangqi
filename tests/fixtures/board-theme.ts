@@ -10,6 +10,8 @@ export function boardThemeCss(base = '/assets/'): string {
   images['---board-image'] = board.geometries['xiangqi-9x10'];
   for (const [geometry, path] of Object.entries(board.geometries))
     images[`---board-image-${geometry}`] = path;
+  for (const [geometry, path] of Object.entries(board.textures ?? {}))
+    if (path) images[`---board-texture-${geometry}`] = path;
   const pieces = catalog.pieceSets.find(theme => theme.key === catalog.defaultPieces)!;
   for (const [family, variant] of Object.entries(pieces.variants)) {
     const prefix = family === 'xiangqi' ? '' : family + '-';

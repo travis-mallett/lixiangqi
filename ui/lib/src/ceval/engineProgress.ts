@@ -8,14 +8,21 @@ export function engineLoadingText(status: PikafishStatus): string {
   if (status.state === 'initializing') return i18n.site.startingEngine;
   if (status.state === 'error') return i18n.site.engineLoadingFailed;
   if (status.state !== 'downloading') return i18n.site.loadingEngine;
+  return engineDownloadText(status, i18n.site);
+}
+
+export function engineDownloadText(
+  status: Extract<PikafishStatus, { state: 'downloading' }>,
+  labels: Pick<typeof i18n.site, 'engineDownloadProgress' | 'engineDownloadSize'>,
+): string {
   const size = (bytes: number) => (bytes / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 1 });
   return status.total
-    ? i18n.site.engineDownloadProgress(
+    ? labels.engineDownloadProgress(
         `${Math.min(100, Math.round((status.bytes * 100) / status.total))}%`,
         size(status.bytes),
         size(status.total),
       )
-    : i18n.site.engineDownloadSize(size(status.bytes));
+    : labels.engineDownloadSize(size(status.bytes));
 }
 
 export function engineProgress(

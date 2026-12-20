@@ -17,7 +17,7 @@ for (const variant of ['xiangqi', 'jieqi', 'manchu', 'minixiangqi', 'threeKingdo
             <${location} class="xiangqi-move-dest ${graph ? 'graph-board__location' : ''}"></${location}>
             <span class="board-marker last-move-origin"></span>
             <span class="board-marker last-move-destination xiangqi-motion-underlay"></span>
-            <piece></piece>
+            <div class="board-pieces"><piece></piece></div>
           </${surface}>
         </div>`);
       const dot = page.locator('.xiangqi-move-dest');
@@ -31,10 +31,12 @@ for (const variant of ['xiangqi', 'jieqi', 'manchu', 'minixiangqi', 'threeKingdo
             origin: z('.last-move-origin'),
             destination: z('.last-move-destination'),
             piece: z('piece'),
+            faces: z('.board-pieces'),
           };
         });
         expect(layers.dot).toBeGreaterThan(layers.origin);
         expect(layers.dot).toBeGreaterThan(layers.destination);
         expect(layers.dot).toBeGreaterThan(layers.piece);
+        expect(layers.dot).toBeGreaterThan(layers.faces);
       }
     });

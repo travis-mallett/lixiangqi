@@ -65,6 +65,26 @@ class CredentialGuardTest(unittest.TestCase):
                     if blocked:
                         self.assertIn("high-confidence credential pattern", result.stderr)
 
+            course = "modules/puzzle/curriculum/PuzzleMap.sqlite3"
+            for path in (course, "other/PuzzleMap.sqlite3", "nested/" + course,
+                         course.replace("Map", "map"), course.replace("sqlite3", "db"),
+                         course.replace("sqlite3", "sqlite"), course.replace("Map", "MapCopy")):
+                with self.subTest(path=path):
+                    fixture = repository / path
+                    fixture.parent.mkdir(parents=True, exist_ok=True)
+                    fixture.write_bytes(b"SQLite format 3\0")
+                    git("add", "-f", "--", path)
+                    result = subprocess.run(
+                        [BASH, "-c", 'PATH="$1:$PATH"; export PATH; exec sh "$2"',
+                         "guard-test", command_path, HOOK.as_posix()],
+                        cwd=repository, env=env, capture_output=True, text=True,
+                    )
+                    self.assertEqual(result.returncode, 0 if path == course else 1, result.stderr)
+                    if path != course:
+                        self.assertIn("sensitive or generated path", result.stderr)
+                    git("rm", "--cached", "--", path)
+                    fixture.unlink()
+
 
 if __name__ == "__main__":
     unittest.main()

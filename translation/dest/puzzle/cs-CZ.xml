@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">Úloha dne</string>
   <string name="dailyPuzzle">Denní úloha</string>
   <string name="clickToSolve">Klikněte pro vyřešení</string>
-  <string name="goodMove">Dobrý tah</string>
+  <string name="goodMove">Dobrý tah!</string>
   <string name="bestMove">Nejlepší tah!</string>
   <string name="keepGoing">Pokračujte…</string>
   <string name="puzzleSuccess">Úspěch!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Zahájení, které jste hráli nejvíce v hodnocených hrách</string>
   <string name="useFindInPage">Použijte „Hledání na stránce“ v menu prohlížeče a najděte svoje oblíbené zahájení!</string>
   <string name="useCtrlF">Použijte Ctrl+F pro vyhledání vašeho oblíbeného zahájení!</string>
-  <string name="notTheMove">To není správný tah!</string>
+  <string name="notTheMove">Skoro!</string>
   <string name="trySomethingElse">Zkuste něco jiného.</string>
   <string name="ratingX">Rating: %s</string>
   <string name="hidden">skryté</string>
@@ -106,7 +106,18 @@ Hrajte rapid a klasické hry ke zvýšení šance na přidání vlastní úlohy!
   <string name="noPuzzlesToShow">Nic k zobrazení, jděte nejdříve zkusit nějaké úlohy!</string>
   <string name="improvementAreasDescription">Tyto procvičujte pro zlepšení!</string>
   <string name="strengthDescription">V těchto tématech se vám daří nejvíc</string>
-  <string name="evaluatingMove">Vyhodnocuji tah</string>
+  <string name="mateStillForced">Stále lze vynutit mat.</string>
+  <string name="advantageHeld">Stále máte výhodu.</string>
+  <string name="noMateFound">Mat nenalezen</string>
+  <string name="preparingPuzzle">Příprava úlohy…</string>
+  <string name="engineUnavailable">Motor se nenačetl</string>
+  <string name="retryToContinue">Zkuste to znovu.</string>
+  <string name="noResultRecorded">Bez hodnocení. Zkuste to znovu.</string>
+  <string name="hintUnavailable">Nápověda není dostupná</string>
+  <string name="reviewSolution">Projděte si nejlepší tahy.</string>
+  <string name="engineDownloadSize">Staženo %s MB</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="evaluatingMove">Kontrola tahu…</string>
   <string name="restart">Restartovat</string>
   <string name="analyze">Analyzovat</string>
   <string name="hint">Nápověda</string>
@@ -116,26 +127,31 @@ Hrajte rapid a klasické hry ke zvýšení šance na přidání vlastní úlohy!
   <string name="lineLost">Tato varianta prohrává</string>
   <string name="restartPuzzle">Restartovat úlohu</string>
   <string name="tryAnotherMove">Zkuste jiný tah</string>
-  <string name="advantageLost">Ztratili jste příliš velkou výhodu</string>
+  <string name="advantageLost">Existuje lepší tah</string>
   <string name="tryAgain">Zkuste to znovu</string>
-  <string name="thisIsTheBestMove">Toto je nejlepší tah</string>
-  <string name="continuationAllowed">Není to nejúčinnější tah, ale pokračovat lze.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Úloha vyřešena na %s tah.</item>
     <item quantity="few">Úloha vyřešena na %s tahy.</item>
     <item quantity="many">Úloha vyřešena na %s tahů.</item>
     <item quantity="other">Úloha vyřešena na %s tahů.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Referenční řešení: %s tah.</item>
-    <item quantity="few">Referenční řešení: %s tahy.</item>
-    <item quantity="many">Referenční řešení: %s tahů.</item>
-    <item quantity="other">Referenční řešení: %s tahů.</item>
+  <string name="bestSolution">Nejlepší řešení!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mat v %s tahu.</item>
+    <item quantity="few">Mat ve %s tazích.</item>
+    <item quantity="many">Mat ve %s tazích.</item>
+    <item quantity="other">Mat ve %s tazích.</item>
   </plurals>
-  <string name="forcedMateLost">Vynucený mat unikl</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Nejlepší řešení na %s tah.</item>
+    <item quantity="few">Nejlepší řešení na %s tahy.</item>
+    <item quantity="many">Nejlepší řešení na %s tahů.</item>
+    <item quantity="other">Nejlepší řešení na %s tahů.</item>
+  </plurals>
+  <string name="forcedMateLost">Na mat nezbývá dost tahů</string>
   <string name="moveAllowanceExceeded">Dosažen limit tahů</string>
-  <string name="alternativeEvaluationUnavailable">Tento tah se nepodařilo ověřit. Zkuste to znovu nebo vyberte jiný tah. Výsledek se nezaznamenal.</string>
-  <string name="solutionBranchesUnavailable">Hlavní řešení je připraveno, ale některé vedlejší varianty se nenačetly. Klepnutím na Opakovat je načtete.</string>
+  <string name="alternativeEvaluationUnavailable">Tah nelze ověřit</string>
+  <string name="solutionBranchesUnavailable">Některé varianty chybí.</string>
   <string name="findTheBestMoveForRed">Najděte nejlepší tah za červeného.</string>
   <string name="noQualifyingThemes">Pro toto srovnání ve zvoleném období nevyhovuje žádné téma.</string>
 </resources>

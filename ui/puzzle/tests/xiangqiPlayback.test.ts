@@ -113,7 +113,7 @@ test('the first answer records solver moves and foreground time only', async t =
   document.dispatchEvent(new window.Event('visibilitychange'));
   ctrl.playUci('a1a2');
   await new Promise<void>(resolve => setImmediate(resolve));
-  t.mock.timers.tick(750);
+  t.mock.timers.tick(1000);
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(ctrl.node.uci, 'e10d10');
   now = 8200;
@@ -190,9 +190,12 @@ test('source history permits normal solving, automatic defense, and historical r
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(ctrl.node.uci, 'a1a2');
   assert.equal(ctrl.node.notation, 'R9+1');
-  t.mock.timers.tick(750);
+  assert.equal(ctrl.moveFeedback?.glyph, 'published');
+  assert.equal(ctrl.moveFeedback?.allowance, undefined);
+  t.mock.timers.tick(1000);
   await new Promise<void>(resolve => setImmediate(resolve));
   assert.equal(ctrl.node.uci, 'e10d10', 'automatic defender reply is accepted');
+  assert.equal(ctrl.moveFeedback?.move, 'a1a2');
   assert.equal(ctrl.boardSetup().canMove, true);
   ctrl.playUci('a2a3');
   await new Promise<void>(resolve => setImmediate(resolve));
@@ -201,6 +204,7 @@ test('source history permits normal solving, automatic defense, and historical r
   assert.equal(ctrl.mode, 'view');
 
   ctrl.userJump('a1a2/e10d10');
+  assert.equal(ctrl.moveFeedback, undefined);
   const historicalNode = ctrl.node;
   const sourceContinuation = historicalNode.children[0];
   assert.equal(ctrl.boardSetup().canMove, true, 'review still permits historical moves');
@@ -214,6 +218,37 @@ test('source history permits normal solving, automatic defense, and historical r
   assert.equal(historicalNode.children[0], sourceContinuation, 'review retains the source continuation');
   assert.equal(historicalNode.children.length, 2);
   assert.deepEqual(results, [true], 'review does not submit another result');
+});
+
+test('move annotations default on, follow the solver through a reply and leave hints alone', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl } = await readyController();
+  t.mock.timers.tick(0);
+  assert.equal(ctrl.moveAnnotations(), true);
+  ctrl.playUci('a1a2');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  t.mock.timers.tick(1000);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.node.uci, 'e10d10');
+  let marks: { from: string; svg?: string; brush?: string }[] = [];
+  ctrl.ground({
+    setMarks(next: typeof marks, layer: string) {
+      assert.equal(layer, 'annotation');
+      marks = next;
+    },
+  } as any);
+  ctrl.showHint(true);
+  ctrl.setAutoShapes();
+  assert.equal(marks[1].from, 'a2');
+  assert.match(marks[1].svg!, /puzzle-glyph published/);
+  ctrl.moveAnnotations(false);
+  assert.deepEqual(marks, [{ from: 'a2', brush: 'green' }]);
+  ctrl.moveAnnotations(true);
+  assert.equal(marks.length, 2);
+  ctrl.blindfold(true);
+  assert.equal(marks.length, 1);
+  ctrl.blindfold(false);
+  assert.equal(marks.length, 2);
 });
 
 test('preparation locks every player input without searching or recording an attempt', async t => {
@@ -355,6 +390,57 @@ test('alternative playback caches the starting evaluation and continues with eng
   assert.deepEqual(results, []);
   await internal.adjudicateXiangqi();
   assert.deepEqual(evaluated, [position.fen]);
+});
+
+test('tactical detours open the meter on acceptance, refund a retry and reset on restart', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl, results } = await readyController();
+  t.mock.timers.tick(0);
+  const internal = ctrl as any;
+  const line = ['a1a4', 'e10d10', 'a4a5', 'd10e10'];
+  const states = fixturePositions(fen, line);
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const { move } = JSON.parse(init!.body as string);
+    const step = line.indexOf(move) + 1;
+    return Response.json({
+      ...states[step],
+      legalMoves: line.slice(step, step + 1),
+      notation: move,
+      chineseNotation: move,
+    });
+  });
+  internal.xiangqiEngine = {
+    stop() {},
+    evaluate: async (position: string) => {
+      const first = position === states[1].fen;
+      return {
+        ...matingAnalysis(),
+        score: { redCp: first ? 400 : 399 },
+        bestMove: first ? line[1] : line[3],
+        lines: [],
+      };
+    },
+  };
+  const reply = async () => {
+    t.mock.timers.tick(1000);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    t.mock.timers.tick(0);
+  };
+  await internal.playXiangqiUciAt(ctrl.path, line[0]);
+  assert.deepEqual(ctrl.panelMove?.allowance, { total: 6, left: 5 });
+  await reply();
+  assert.deepEqual(ctrl.panelMove?.allowance, { total: 6, left: 5 });
+  await internal.playXiangqiUciAt(ctrl.path, line[2]);
+  assert.deepEqual(ctrl.panelMove?.allowance, { total: 6, left: 5 });
+  await reply();
+  assert.equal(ctrl.xiangqiFailure, 'advantageLost');
+  assert.deepEqual(ctrl.panelMove?.allowance, { total: 6, left: 4 });
+  ctrl.retryFailedMove();
+  t.mock.timers.tick(250);
+  assert.deepEqual(ctrl.panelMove?.allowance, { total: 6, left: 5 });
+  ctrl.retryPuzzle();
+  assert.equal(ctrl.panelMove?.allowance, undefined);
+  assert.deepEqual(results, [false]);
 });
 
 test('a stale deviation evaluation cannot adjudicate the next puzzle', async t => {
@@ -516,6 +602,130 @@ const matingAnalysis = (pvMoves: string[] = []): EngineAnalysis => ({
   lines: [{ multipv: 1, depth: 18, score: { redMate: 2 }, pvMoves, wxfMoves: [] }],
 });
 
+function matingReplay(line: string[]): Response {
+  const states = fixturePositions(fen, line);
+  return Response.json({
+    moves: line.slice(1).map((move, i) => ({
+      move,
+      state: { ...states[i + 2], gameResult: i === line.length - 2 ? '1-0' : '*' },
+    })),
+  });
+}
+
+for (const [kind, ready, due] of [
+  ['win', 35, 1000],
+  ['win', 1000, 1000],
+  ['win', 1735, 1735],
+  ['win', 1999, 1999],
+  ['escape', 40, 1000],
+  ['escape', 1200, 1200],
+  ['cp', 1945, 2000],
+  ['long', 1950, 2000],
+] as const) {
+  test(`mate deviation ${kind} at ${ready}ms replies at ${due}ms using the validated state`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let now = 50;
+    t.mock.method(performance, 'now', () => now);
+    const advance = (ms: number) => {
+      now += ms;
+      t.mock.timers.tick(ms);
+    };
+    const options = opts();
+    options.pref.animation.duration = 1100;
+    options.data.puzzle.playback.objective = 'mate';
+    const { ctrl, results } = await readyController(options);
+    t.mock.timers.tick(0);
+    const internal = ctrl as any;
+    const line = ['a1a4', 'e10d10', 'a4a5'];
+    const states = fixturePositions(fen, line);
+    const request = t.mock.method(globalThis, 'fetch', async (_url, init) => {
+      assert.equal(JSON.parse(init!.body as string).move, line[0]);
+      return Response.json({
+        ...states[1],
+        legalMoves: [line[1]],
+        notation: line[0],
+        chineseNotation: line[0],
+      });
+    });
+    const pending = Promise.withResolvers<EngineAnalysis>();
+    let count = 0;
+    internal.xiangqiEngine = {
+      stop() {},
+      evaluate: (
+        _fen: string,
+        _history: unknown,
+        progress: (value: EngineAnalysis) => void,
+        probe: unknown,
+      ) => {
+        count++;
+        assert.deepEqual(probe, { remaining: 3, legalMoves: [line[1]], startedAt: 50 });
+        progress({ ...matingAnalysis(), score: { redCp: -500 }, timeMs: 10 });
+        return pending.promise;
+      },
+    };
+    const work = internal.playXiangqiUciAt(ctrl.path, line[0]);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(count, 1);
+    assert.deepEqual(ctrl.moveFeedback, {
+      glyph: 'evaluating',
+      move: line[0],
+      allowance: undefined,
+    });
+    advance(ready);
+    assert.deepEqual(results, []);
+    assert.equal(ctrl.node.uci, line[0]);
+    const winning = kind === 'win';
+    const moves = winning ? line.slice(1) : [line[1]];
+    const score = winning
+      ? { redMate: 1 }
+      : kind === 'escape'
+        ? { noMate: 3 }
+        : kind === 'long'
+          ? { redMate: 5 }
+          : { redCp: 800 };
+    pending.resolve({
+      ...matingAnalysis(moves),
+      score,
+      timeMs: ready,
+      replayed: moves.map((move, i) => ({
+        move,
+        notation: 'verified',
+        chineseNotation: '已核验',
+        state: { ...states[i + 2], legalMoves: i === 0 ? [line[2]] : [], gameResult: i ? '1-0' : '*' },
+      })),
+    });
+    await work;
+    if (ready < due) {
+      advance(due - ready - 1);
+      await new Promise<void>(resolve => setImmediate(resolve));
+      if (ready < 300) assert.equal(ctrl.feedbackProgress.visible, undefined);
+      assert.deepEqual(results, []);
+      assert.equal(ctrl.node.uci, line[0]);
+      advance(1);
+    } else advance(0);
+    await new Promise<void>(resolve => setImmediate(resolve));
+    assert.equal(now - 50, due);
+    assert.equal(ctrl.node.uci, line[1]);
+    assert.equal(internal.node.notation, 'verified');
+    assert.deepEqual(ctrl.moveFeedback, {
+      glyph: winning ? 'accepted' : 'failed',
+      move: line[0],
+      allowance: undefined,
+    });
+    assert.deepEqual(results, winning ? [] : [false]);
+    assert.equal(internal.alternatives.has(line[0]), winning || kind === 'escape');
+    if (kind === 'cp') assert.equal(ctrl.xiangqiFailure, 'noMateFound');
+    if (kind === 'escape') assert.equal(ctrl.xiangqiFailure, 'forcedMateLost');
+    if (kind === 'long') assert.equal(ctrl.xiangqiFailure, 'mateExceedsAllowance');
+    if (winning) {
+      await internal.playXiangqiUciAt(ctrl.path, line[2]);
+      assert.deepEqual(results, [true]);
+    }
+    assert.equal(request.mock.callCount(), 1);
+    assert.equal(count, 1);
+  });
+}
+
 test('accepted mating continuation supplies replies, hints, and completion without more searches', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const options = opts();
@@ -537,9 +747,9 @@ test('accepted mating continuation supplies replies, hints, and completion witho
   };
   const validations: unknown[] = [];
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    assert.equal(url, '/api/analysis/position');
+    assert.equal(url, '/api/analysis/variation');
     validations.push(JSON.parse(init!.body as string));
-    return new Response(JSON.stringify({ ...positions.at(-1), gameResult: '1-0' }));
+    return matingReplay(accepted);
   });
   for (let i = 0; i < accepted.length; i++) {
     if (i > 0) assert.equal(nextXiangqiMove(ctrl), accepted[i]);
@@ -558,9 +768,21 @@ test('accepted mating continuation supplies replies, hints, and completion witho
       ctrl.path,
     );
     await internal.adjudicateXiangqi();
+    assert.deepEqual(ctrl.moveFeedback, {
+      glyph: 'accepted',
+      move: accepted[i - (i % 2)],
+      allowance: { total: 4, left: 3 - Math.floor(i / 2) },
+    });
   }
   assert.equal(searches, 1);
-  assert.deepEqual(validations, [{ initialFen: fen, moves: accepted, ruleset: 'unrestricted-v1' }]);
+  assert.deepEqual(validations, [
+    {
+      initialFen: fen,
+      moves: accepted.slice(0, 1),
+      variation: accepted.slice(1),
+      ruleset: 'unrestricted-v1',
+    },
+  ]);
   assert.equal(internal.xiangqiObjective.allowance, 4);
   assert.ok(ctrl.solutions.at(accepted)?.complete);
   assert.deepEqual(results, [true]);
@@ -579,11 +801,7 @@ test('failed mating deviations and evaluation errors preserve the accepted conti
   const positions = linePositions(fen, accepted);
   let analysis = matingAnalysis(accepted.slice(1));
   internal.xiangqiEngine = { evaluate: async () => analysis };
-  t.mock.method(
-    globalThis,
-    'fetch',
-    async () => new Response(JSON.stringify({ ...positions[3], gameResult: '1-0' })),
-  );
+  t.mock.method(globalThis, 'fetch', async () => matingReplay(accepted));
   ctrl.addNode(makeXiangqiNode({ ...positions[1], legalMoves: ['e10d10'] }, 'a1a4', '', 0), ctrl.path);
   await internal.adjudicateXiangqi();
   ctrl.addNode(makeXiangqiNode(positions[2], 'e10d10', '', 0), ctrl.path);
@@ -631,12 +849,13 @@ test('a stale continuation validation cannot replace the next puzzle solution', 
         requested();
       }),
   );
-  internal.xiangqiEngine = { stop() {}, evaluate: async () => matingAnalysis(['e10d10', 'a4a5']) };
+  const variation = ['e10d10', 'a4a6'];
+  internal.xiangqiEngine = { stop() {}, evaluate: async () => matingAnalysis(variation) };
   ctrl.addNode(makeXiangqiNode({ ...position, legalMoves: ['e10d10'] }, 'a1a4', '', 0), ctrl.path);
   const pending = internal.adjudicateXiangqi();
   await requestStarted;
   ctrl.initiate({ ...opts().data, puzzle: { ...opts().data.puzzle, id: 'next' } });
-  resolve(new Response(JSON.stringify({ ...position, gameResult: '1-0' })));
+  resolve(matingReplay(['a1a4', ...variation]));
   await pending;
   assert.ok(ctrl.solutions.at(opts().data.puzzle.playback.solutions[0])?.complete);
   assert.deepEqual(results, []);
@@ -740,7 +959,7 @@ test('move allowance retry clears the attempt while preserving the rated result 
   assert.equal(ctrl.solvedMoves, 1, 'review navigation must not change the solve statistics');
 });
 
-test('failed deviations play defense after 750ms, reveal failure after animation, and retry both plies', async t => {
+test('proved failures show the defense and grade together at 1000ms and retry both plies', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   t.mock.method(performance, 'now', () => 0);
   const options = opts();
@@ -770,7 +989,7 @@ test('failed deviations play defense after 750ms, reveal failure after animation
     stop() {},
     evaluate: async () => {
       searches++;
-      return { ...matingAnalysis(['e10d10']), depth: 20, score: { redCp: 800 } };
+      return { ...matingAnalysis(['e10d10']), depth: 6, score: { noMate: 3 } };
     },
   };
   ctrl.lastFeedback = 'good';
@@ -779,18 +998,16 @@ test('failed deviations play defense after 750ms, reveal failure after animation
   assert.equal(ctrl.lastFeedback, 'init', 'a rejected move must not retain previous success feedback');
   assert.deepEqual(results, []);
   assert.equal(ctrl.xiangqiFailure, undefined);
-  t.mock.timers.tick(749);
-  assert.deepEqual(requests, ['a1a4']);
+  t.mock.timers.tick(999);
+  assert.deepEqual(requests, ['a1a4', 'e10d10']);
+  assert.equal(ctrl.node.uci, 'a1a4');
+  assert.deepEqual(results, []);
   t.mock.timers.tick(1);
   await new Promise<void>(r => setImmediate(r));
   assert.deepEqual(requests, ['a1a4', 'e10d10']);
-  assert.deepEqual(results, []);
-  t.mock.timers.tick(249);
-  assert.equal(ctrl.xiangqiFailure, undefined);
-  assert.equal(ctrl.lastFeedback, 'init', 'defense animation must not imply acceptance');
-  t.mock.timers.tick(1);
   assert.equal(ctrl.xiangqiFailure, 'forcedMateLost');
   assert.equal(ctrl.node.uci, 'e10d10');
+  assert.equal(ctrl.panelMove?.allowance, undefined, 'a direct failure never starts the meter');
   assert.deepEqual(results, [false]);
   const animations: unknown[] = [];
   ctrl.ground({
@@ -816,6 +1033,7 @@ test('failed deviations play defense after 750ms, reveal failure after animation
   assert.equal(ctrl.mode, 'try');
   assert.equal(ctrl.xiangqiFailure, undefined);
   assert.equal(ctrl.initialNode.children.length, 0);
+  assert.equal(ctrl.moveFeedback, undefined);
   await internal.playXiangqiUciAt(ctrl.path, 'a1a4');
   assert.equal(searches, 1, 'retry reuses the completed decision');
   ctrl.resultSent = true;
@@ -866,8 +1084,10 @@ test('saved root alternatives use no engine and reveal every nested variation', 
   });
   await internal.playXiangqiUciAt(ctrl.path, 'a1a5');
   assert.equal(ctrl.xiangqiBestMove, true);
+  assert.equal(ctrl.moveFeedback?.glyph, 'published');
+  assert.equal(ctrl.moveFeedback?.allowance, undefined);
   assert.equal(ctrl.lastFeedback, 'good');
-  t.mock.timers.tick(750);
+  t.mock.timers.tick(1000);
   await new Promise<void>(resolve => setImmediate(resolve));
   ctrl.applyProgress('fail');
   await ctrl.viewSolution();
@@ -893,7 +1113,7 @@ test('a native draw on the defender reply is announced only after its animation'
   };
   t.mock.method(globalThis, 'fetch', async () => assert.fail('published defense must play offline'));
   await internal.playXiangqiUciAt(ctrl.path, 'a1a2');
-  t.mock.timers.tick(750);
+  t.mock.timers.tick(1000);
   await new Promise<void>(r => setImmediate(r));
   assert.equal(ctrl.node.uci, 'e10d10');
   assert.deepEqual(results, []);

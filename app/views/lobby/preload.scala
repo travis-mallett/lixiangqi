@@ -59,6 +59,11 @@ object preload:
         button(cls := "button button-metal lobby__action", disabled, tpe := "button")(
           span(dataIcon := SvgIcon.Challenge, aria.hidden := "true"),
           trans.site.challengeAFriend()
+        ),
+        a(cls := "button button-metal lobby__action lobby__action--map", href := routes.Puzzle.course)(
+          span(cls := "map-ribbon")(trans.site.mapNew()),
+          span(trans.site.puzzleMap()),
+          span(cls := "map-badge")(trans.site.mapForBeginners())
         )
       )
     )

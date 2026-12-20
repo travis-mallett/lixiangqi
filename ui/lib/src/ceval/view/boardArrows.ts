@@ -1,7 +1,12 @@
 import { coordinateMove, type BoardMark } from '@lixiangqi/board';
 
 import { armyOfSeat } from '../../game/banqi';
-import { engineArrowMoves, moveArrowShape, recommendedArrowShapes } from './recommendedArrows';
+import {
+  engineArrowMoves,
+  moveArrowShape,
+  recommendedArrowShapes,
+  variationArrowShapes,
+} from './recommendedArrows';
 
 /**
  * Every arrow an analysis board draws from engine and navigation state. The
@@ -34,22 +39,18 @@ const MAX_VARIATION_ARROWS = 5;
 const MOVE_PATTERN = /^[a-i](?:10|[1-9])[a-i](?:10|[1-9])$/;
 
 export function analysisBoardArrows(state: AnalysisBoardArrowState): BoardMark[] {
-  // Painted in this order, so the numbered engine lines and the move under the
-  // cursor stay on top of the fainter support arrows.
+  // Keep branch numbering in move-list order even when an engine line covers a move.
   const engineMoves = new Set(engineArrowMoves(state.engineLines));
   const allChildren = dedupe(state.children ?? []);
   const arrows: BoardMark[] = [];
+  const badges: BoardMark[] = [];
   if (allChildren.length >= MIN_VARIATION_ARROWS) {
     allChildren.slice(0, MAX_VARIATION_ARROWS).forEach((move, index) => {
       if (engineMoves.has(move) || !MOVE_PATTERN.test(move)) return;
       const [from, to] = coordinateMove(move);
-      arrows.push(
-        moveArrowShape(from, to, state.orientation, {
-          color: VARIATION_COLOR,
-          opacity: 1,
-          badge: index + 1,
-        }),
-      );
+      const { arrow, badge } = variationArrowShapes(from, to, state.orientation, VARIATION_COLOR, index + 1);
+      arrows.push(arrow);
+      badges.push(badge);
     });
   }
   arrows.push(...supportArrows(state.threatMoves, THREAT_COLOR, state.orientation));
@@ -58,7 +59,7 @@ export function analysisBoardArrows(state: AnalysisBoardArrowState): BoardMark[]
   const turn = variant === 'banqi' ? (firstArmy === '-' ? 'unassigned' : armyOfSeat(state.fen, seat)) : seat;
   arrows.push(...recommendedArrowShapes(state.engineLines, turn, state.orientation));
   if (state.previewMove) arrows.push(...supportArrows([state.previewMove], PREVIEW_COLOR, state.orientation));
-  return arrows;
+  return arrows.concat(badges);
 }
 
 function supportArrows(

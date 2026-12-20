@@ -94,7 +94,7 @@ Run the Mongo test against an isolated disposable replica set:
 
 ```powershell
 $env:LIXIANGQI_PAYPAL_TEST_URI = 'mongodb://127.0.0.1:27029/?replicaSet=paypaltest'
-& .tools/jdk-21/jdk-21.0.11+10/bin/java.exe '-Dsbt.server.autostart=false' -jar .tools/sbt/sbt-launch-2.0.3.jar 'plan/test'
+& .runtime/jdk-21/jdk-21.0.11+10/bin/java.exe '-Dsbt.server.autostart=false' -jar .runtime/sbt/sbt-launch-2.0.3.jar 'plan/test'
 ```
 
 For this Windows host, Java's default Unix-domain temporary directory failed to

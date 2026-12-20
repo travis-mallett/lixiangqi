@@ -203,6 +203,7 @@
   <string name="modNbGames">Αριθμός παρτίδων</string>
   <string name="modRecentInboxMessages">Πρόσφατα μηνύματα εισερχομένων</string>
   <string name="modIsFollowingThisUser">ακολουθεί αυτόν τον χρήστη</string>
+  <string name="friendlySites">Φιλικοί ιστότοποι</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Η σελίδα δεν βρέθηκε!</string>
   <string name="baseTheHomepage">την αρχική σελίδα</string>

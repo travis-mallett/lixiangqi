@@ -23,8 +23,8 @@
   <string name="puzzleOfTheDay">Τακτικό της ημέρας</string>
   <string name="dailyPuzzle">Τακτικό της ημέρας</string>
   <string name="clickToSolve">Κάντε κλικ για να το λύσετε</string>
-  <string name="goodMove">Καλή κίνηση</string>
-  <string name="bestMove">Παίξατε την καλύτερη κίνηση!</string>
+  <string name="goodMove">Καλή κίνηση!</string>
+  <string name="bestMove">Καλύτερη κίνηση!</string>
   <string name="keepGoing">Συνεχίστε…</string>
   <string name="puzzleSuccess">Επιτυχία!</string>
   <string name="puzzleComplete">Το τακτικό ολοκληρώθηκε!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Ανοίγματα που παίξατε πιο συχνά σε βαθμολογημένες παρτίδες</string>
   <string name="useFindInPage">Πατήστε «Εύρεση στη σελίδα» στο μενού του προγράμματος περιήγησης, για να βρείτε το αγαπημένο σας άνοιγμα!</string>
   <string name="useCtrlF">Πατήστε Ctrl+f για να βρείτε το αγαπημένο σας άνοιγμα!</string>
-  <string name="notTheMove">Η κίνηση αυτή δεν είναι σωστή!</string>
+  <string name="notTheMove">Σχεδόν!</string>
   <string name="trySomethingElse">Δοκιμάστε κάποια άλλη.</string>
   <string name="ratingX">Βαθμολογία: %s</string>
   <string name="hidden">κρυφό</string>
@@ -95,7 +95,18 @@
   <string name="noPuzzlesToShow">Δεν υπάρχουν δεδομένα για εμφάνιση — δοκιμάστε να λύσετε μερικά τακτικά πρώτα!</string>
   <string name="improvementAreasDescription">Εξασκηθείτε στους ακόλουθους τομείς για να βελτιώσετε την απόδοσή σας!</string>
   <string name="strengthDescription">Τα πάτε καλύτερα στις εξής κατηγορίες</string>
-  <string name="evaluatingMove">Αξιολόγηση κίνησης</string>
+  <string name="mateStillForced">Υπάρχει ακόμα αναγκαστικό ματ.</string>
+  <string name="advantageHeld">Έχεις ακόμα το πάνω χέρι.</string>
+  <string name="noMateFound">Δεν βρέθηκε ματ</string>
+  <string name="preparingPuzzle">Ετοιμασία άσκησης…</string>
+  <string name="engineUnavailable">Η μηχανή δεν φορτώθηκε</string>
+  <string name="retryToContinue">Δοκίμασε ξανά.</string>
+  <string name="noResultRecorded">Χωρίς βαθμό. Δοκίμασε ξανά.</string>
+  <string name="hintUnavailable">Δεν υπάρχει υπόδειξη</string>
+  <string name="reviewSolution">Δες τις καλύτερες κινήσεις.</string>
+  <string name="engineDownloadSize">Λήφθηκαν %s MB</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="evaluatingMove">Έλεγχος κίνησης…</string>
   <string name="restart">Επανεκκίνηση</string>
   <string name="analyze">Ανάλυση</string>
   <string name="hint">Υπόδειξη</string>
@@ -105,22 +116,25 @@
   <string name="lineLost">Η συνέχεια οδηγεί σε ήττα</string>
   <string name="restartPuzzle">Επανεκκίνηση γρίφου</string>
   <string name="tryAnotherMove">Δοκιμάστε άλλη κίνηση</string>
-  <string name="advantageLost">Χάθηκε πολύ μεγάλο μέρος του πλεονεκτήματος</string>
+  <string name="advantageLost">Υπάρχει καλύτερη κίνηση</string>
   <string name="tryAgain">Δοκιμάστε ξανά</string>
-  <string name="thisIsTheBestMove">Αυτή είναι η καλύτερη κίνηση</string>
-  <string name="continuationAllowed">Υπάρχει πιο αποτελεσματική κίνηση, αλλά μπορείτε να συνεχίσετε.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Λύσατε τον γρίφο σε %s κίνηση.</item>
     <item quantity="other">Λύσατε τον γρίφο σε %s κινήσεις.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Λύση αναφοράς: %s κίνηση.</item>
-    <item quantity="other">Λύση αναφοράς: %s κινήσεις.</item>
+  <string name="bestSolution">Καλύτερη λύση!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Ματ σε %s κίνηση.</item>
+    <item quantity="other">Ματ σε %s κινήσεις.</item>
   </plurals>
-  <string name="forcedMateLost">Χάθηκε το αναγκαστικό ματ</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Καλύτερη λύση σε %s κίνηση.</item>
+    <item quantity="other">Καλύτερη λύση σε %s κινήσεις.</item>
+  </plurals>
+  <string name="forcedMateLost">Δεν υπάρχει ματ στις κινήσεις που απομένουν</string>
   <string name="moveAllowanceExceeded">Φτάσατε το όριο κινήσεων</string>
-  <string name="alternativeEvaluationUnavailable">Δεν ήταν δυνατή η επαλήθευση της κίνησης. Δοκιμάστε ξανά ή επιλέξτε άλλη κίνηση. Δεν καταγράφηκε αποτέλεσμα.</string>
-  <string name="solutionBranchesUnavailable">Η κύρια λύση είναι έτοιμη. Ορισμένες εναλλακτικές συνέχειες δεν φορτώθηκαν. Επιλέξτε «Δοκιμάστε ξανά» για να τις φορτώσετε.</string>
+  <string name="alternativeEvaluationUnavailable">Η κίνηση δεν ελέγχθηκε</string>
+  <string name="solutionBranchesUnavailable">Λείπουν μερικές βαριάντες.</string>
   <string name="findTheBestMoveForRed">Βρείτε την καλύτερη κίνηση για τα κόκκινα.</string>
   <string name="noQualifyingThemes">Κανένα θέμα δεν πληροί τις προϋποθέσεις για αυτή τη σύγκριση στην επιλεγμένη περίοδο.</string>
 </resources>

@@ -18,7 +18,7 @@
   <string name="yourPuzzleRatingWillNotChange">Votre classement ne changera pas. Notez que les problèmes ne sont pas une compétition. Le classement aide à sélectionner les meilleurs problèmes en fonction de votre niveau.</string>
   <string name="findTheBestMoveForWhite">Trouvez le meilleur coup pour les Rouges.</string>
   <string name="findTheBestMoveForRed">Trouvez le meilleur coup pour les Rouges.</string>
-  <string name="evaluatingMove">Évaluation du coup…</string>
+  <string name="evaluatingMove">Vérification du coup…</string>
   <string name="restart">Recommencer</string>
   <string name="analyze">Analyser</string>
   <string name="hint">Indice</string>
@@ -28,22 +28,36 @@
   <string name="lineLost">Cette variante mène à la défaite</string>
   <string name="restartPuzzle">Recommencer le problème</string>
   <string name="tryAnotherMove">Essayez un autre coup</string>
-  <string name="advantageLost">Perte d’avantage trop importante</string>
+  <string name="advantageLost">Il y a un meilleur coup</string>
   <string name="tryAgain">Réessayer</string>
-  <string name="thisIsTheBestMove">C’est le meilleur coup</string>
-  <string name="continuationAllowed">Ce coup est moins efficace, mais vous pouvez continuer.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Problème résolu en %s coup.</item>
     <item quantity="other">Problème résolu en %s coups.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Solution de référence : %s coup.</item>
-    <item quantity="other">Solution de référence : %s coups.</item>
+  <string name="bestSolution">Meilleure solution !</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Mat en %s coup.</item>
+    <item quantity="other">Mat en %s coups.</item>
   </plurals>
-  <string name="forcedMateLost">Mat forcé perdu</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Meilleure solution en %s coup.</item>
+    <item quantity="other">Meilleure solution en %s coups.</item>
+  </plurals>
+  <string name="mateStillForced">Le mat reste forcé.</string>
+  <string name="advantageHeld">Tu gardes l’avantage.</string>
+  <string name="noMateFound">Aucun mat trouvé</string>
+  <string name="preparingPuzzle">Préparation du problème…</string>
+  <string name="engineUnavailable">Moteur indisponible</string>
+  <string name="retryToContinue">Réessaie pour continuer.</string>
+  <string name="noResultRecorded">Non compté. Réessaie.</string>
+  <string name="hintUnavailable">Indice indisponible</string>
+  <string name="reviewSolution">Revois les meilleurs coups.</string>
+  <string name="engineDownloadSize">%s Mo téléchargés</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s Mo</string>
+  <string name="forcedMateLost">Pas de mat dans les coups restants</string>
   <string name="moveAllowanceExceeded">Limite de coups atteinte</string>
-  <string name="alternativeEvaluationUnavailable">Impossible de vérifier ce coup. Réessayez ou choisissez un autre coup. Aucun résultat n’a été enregistré.</string>
-  <string name="solutionBranchesUnavailable">La solution principale est disponible. Impossible de charger certaines variantes. Sélectionnez Réessayer pour les charger.</string>
+  <string name="alternativeEvaluationUnavailable">Coup non vérifié</string>
+  <string name="solutionBranchesUnavailable">Certaines variantes manquent.</string>
   <string name="noQualifyingThemes">Aucun thème ne remplit les conditions de cette comparaison pour la période choisie.</string>
   <string name="findTheBestMoveForBlack">Trouvez le meilleur coup pour les Noirs.</string>
   <string name="toGetPersonalizedPuzzles">Pour obtenir des problèmes personnalisés :</string>
@@ -51,8 +65,8 @@
   <string name="puzzleOfTheDay">Problème du jour</string>
   <string name="dailyPuzzle">Problème du jour</string>
   <string name="clickToSolve">Cliquez pour résoudre</string>
-  <string name="goodMove">Bon coup</string>
-  <string name="bestMove">Meilleur coup  !</string>
+  <string name="goodMove">Bon coup !</string>
+  <string name="bestMove">Meilleur coup !</string>
   <string name="keepGoing">Continuez…</string>
   <string name="puzzleSuccess">Succès !</string>
   <string name="puzzleComplete">Problème terminé !</string>
@@ -61,7 +75,7 @@
   <string name="openingsYouPlayedTheMost">Ouvertures que vous avez le plus jouées dans des parties classées</string>
   <string name="useFindInPage">Utilisez la fonction « Rechercher dans la page » du navigateur pour trouver votre ouverture préférée !</string>
   <string name="useCtrlF">Appuyez sur les touches Ctrl+f pour trouver votre ouverture préférée !</string>
-  <string name="notTheMove">Ce n\'est pas le coup !</string>
+  <string name="notTheMove">Presque !</string>
   <string name="trySomethingElse">Essayez autre chose.</string>
   <string name="ratingX">Classement : %s</string>
   <string name="hidden">masqué</string>

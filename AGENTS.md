@@ -314,12 +314,12 @@ These checks use the repository versions of Node 24 and pnpm 11 declared by `.no
 Frontend formatting uses Oxfmt (`pnpm format` / `pnpm run check-format`); Scala formatting uses Scalafmt and requires its own checks. On Windows, use the repository's bundled Java 21 and SBT launcher because global `sbt.bat` is unreliable when the checkout path contains spaces. The prepared checkout uses:
 
 ```powershell
-& .tools\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .tools\sbt\sbt-launch-2.0.3.jar scalafmtAll
-& .tools\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .tools\sbt\sbt-launch-2.0.3.jar scalafmtCheckAll
-& .tools\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .tools\sbt\sbt-launch-2.0.3.jar -Depoll=true 'test;stage'
+& .runtime\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .runtime\sbt\sbt-launch-2.0.3.jar scalafmtAll
+& .runtime\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .runtime\sbt\sbt-launch-2.0.3.jar scalafmtCheckAll
+& .runtime\jdk-21\jdk-21.0.11+10\bin\java.exe '-Dsbt.server.autostart=false' -jar .runtime\sbt\sbt-launch-2.0.3.jar -Depoll=true 'test;stage'
 ```
 
-If the bundled JDK directory has a different patch version, discover the current `java.exe` below `.tools\jdk-21` and preserve the same launcher form. `-Depoll=true` and `test;stage` are SBT arguments after `-jar` and the launcher path. `scalafmtCheckAll` must pass after formatting, and `test;stage` is the backend build parity check from `server.yml`. For broad release or GitHub preparation, run all applicable frontend and asset checks as well as the Scala checks above. Before committing, stage the intended files, then run the staged lint checks plus staged-diff validation:
+If the bundled JDK directory has a different patch version, discover the current `java.exe` below `.runtime\jdk-21` and preserve the same launcher form. `-Depoll=true` and `test;stage` are SBT arguments after `-jar` and the launcher path. `scalafmtCheckAll` must pass after formatting, and `test;stage` is the backend build parity check from `server.yml`. For broad release or GitHub preparation, run all applicable frontend and asset checks as well as the Scala checks above. Before committing, stage the intended files, then run the staged lint checks plus staged-diff validation:
 
 ```powershell
 pnpm exec lint-staged

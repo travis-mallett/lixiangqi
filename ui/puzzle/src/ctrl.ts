@@ -11,6 +11,7 @@ import { prop, type Prop, propWithEffect, type Toggle, toggle, requestIdleCallba
 import { type Deferred, defer } from 'lib/async';
 import { makeBoardResizable, websiteBoardPresentation, xiangqiPosition, xiangqiPlay } from 'lib/board';
 import type { PikafishStatus } from 'lib/ceval/engines/pikafishBrowser';
+import { puzzleGlyphs } from 'lib/game/glyphs';
 import { pubsub } from 'lib/pubsub';
 import { type StoredProp, storedBooleanProp, storedBooleanPropWithEffect, storage } from 'lib/storage';
 import { trafficActivity, trafficAttemptId, trackTraffic } from 'lib/traffic';
@@ -22,10 +23,17 @@ import { toggleZenMode } from 'lib/view/zen';
 
 import { evaluateAlternative, type AlternativeResult } from './alternative';
 import { evaluationPercent } from './evaluationProgress';
+import { FeedbackProgress } from './feedbackProgress';
 import type { PuzzleOpts, PuzzleData, ThemeKey, ReplayEnd, PuzzleRound, XiangqiMoveTest } from './interfaces';
 import keyboard from './keyboard';
 import PuzzleSession from './session';
-import { PuzzleSolutions, defenderDelay } from './solutions';
+import {
+  PuzzleSolutions,
+  defenderDelay,
+  puzzleMateDeadlineMs,
+  puzzleReplyMs,
+  solveFeedback,
+} from './solutions';
 import PuzzleStreak from './streak';
 import { parsePuzzleVariant } from './variant';
 import * as xhr from './xhr';
@@ -51,6 +59,12 @@ import XiangqiPuzzleEngine from './xiangqiPuzzleEngine';
 interface XiangqiMoveResponse extends RulesState {
   notation: string;
   chineseNotation: string;
+}
+
+interface MoveFeedback {
+  glyph: keyof typeof puzzleGlyphs;
+  move: string;
+  allowance?: { total: number; left: number };
 }
 
 type PuzzleGround = BoardView;
@@ -93,15 +107,19 @@ export default class PuzzleCtrl {
   autoScrollNow: boolean;
   isDaily: boolean;
   blindfolded: StoredProp<boolean>;
+  moveAnnotations: StoredProp<boolean>;
   cgVersion = 1;
   private xiangqiBusy = false;
   viewingSolution = false;
   private solutionAbort?: AbortController;
   solutionBranchesUnavailable = false;
   private readonly alternatives = new Map<string, AlternativeResult & { bestMove: boolean }>();
+  private readonly replayedMoves = new Map<string, XiangqiMoveResponse>();
   xiangqiEvaluating = false;
   moveEvaluationDepth?: number;
   moveEvaluationPercent = 0;
+  readonly feedbackProgress = new FeedbackProgress(() => this.redraw());
+  private previousFeedback?: MoveFeedback;
   xiangqiFailure?: PuzzleFailure;
   xiangqiBestMove = true;
   solvedMoves = 0;
@@ -134,6 +152,11 @@ export default class PuzzleCtrl {
       !!opts.data.streak,
     );
     this.blindfolded = storedBooleanProp(`puzzle.${myUserId() || 'anon'}.blindfolded`, false);
+    this.moveAnnotations = storedBooleanPropWithEffect(
+      `puzzle.${myUserId() || 'anon'}.moveAnnotations`,
+      true,
+      this.setAutoShapes,
+    );
     this.streak = opts.data.streak ? new PuzzleStreak(opts.data) : undefined;
     if (this.streak) {
       opts.data = { ...opts.data, ...this.streak.data.current };
@@ -181,17 +204,19 @@ export default class PuzzleCtrl {
     (this.xiangqiEngine ??= new XiangqiPuzzleEngine(undefined, status => {
       const wasReady = this.engineReady();
       this.engineStatus = status;
+      this.feedbackProgress.engine(status);
       if (wasReady !== this.engineReady()) this.withGround(this.showGround);
       this.redraw();
     }));
 
   private readonly prepareXiangqiEngine = async (): Promise<void> => {
+    this.feedbackProgress.clear();
     this.engineStatus = { state: 'loading' };
     this.withGround(this.showGround);
     this.redraw();
     const engine = this.getXiangqiEngine();
     try {
-      await engine.prepare();
+      await engine.prepare(this.xiangqiObjective?.mate ? this.xiangqiAllowance - 1 : undefined);
       if (engine !== this.xiangqiEngine) return;
       this.engineStatus = { state: 'ready' };
     } catch (error) {
@@ -199,6 +224,7 @@ export default class PuzzleCtrl {
       console.error(error);
       this.engineStatus = { state: 'error', error: String(error) };
     }
+    this.feedbackProgress.engine(this.engineStatus);
     this.withGround(this.showGround);
     this.redraw();
   };
@@ -271,6 +297,7 @@ export default class PuzzleCtrl {
     this.xiangqiObjective = undefined;
     this.viewingSolution = false;
     this.alternatives.clear();
+    this.replayedMoves.clear();
     this.xiangqiFailure = undefined;
     this.xiangqiBestMove = true;
     this.solvedMoves = 0;
@@ -303,11 +330,14 @@ export default class PuzzleCtrl {
     this.completed = false;
     this.voted = undefined;
 
-    this.setPath(site.blindMode ? initialPath : treePath.init(initialPath));
+    const setupPath = site.blindMode ? initialPath : treePath.init(initialPath);
+    this.setPath(setupPath);
     const generation = this.xiangqiGeneration;
     setTimeout(
       () => {
-        if (generation !== this.xiangqiGeneration) return;
+        // A player who can already move may have submitted the first answer
+        // before the setup animation ends. Never rewind an active attempt.
+        if (generation !== this.xiangqiGeneration || this.path !== setupPath || this.xiangqiBusy) return;
         this.jump(initialPath);
         this.redraw();
       },
@@ -400,6 +430,8 @@ export default class PuzzleCtrl {
   };
 
   private readonly cancelXiangqiWork = (): void => {
+    this.feedbackProgress.clear();
+    this.previousFeedback = undefined;
     this.solutionAbort?.abort();
     this.solutionAbort = undefined;
     this.solutionBranchesUnavailable = false;
@@ -416,6 +448,7 @@ export default class PuzzleCtrl {
     path: TreePath,
     uci: string,
     failure?: Extract<PuzzleDecision, { result: 'fail' }>,
+    prepared?: PromiseSettledResult<XiangqiMoveResponse>,
   ): Promise<void> => {
     if (
       !this.canPlayAt(path) ||
@@ -434,24 +467,14 @@ export default class PuzzleCtrl {
     if ((treePath.size(path) - treePath.size(this.initialPath)) % 2 === 0) {
       this.xiangqiPlayerMoveAt = performance.now();
       // Feedback belongs to this attempt, not the previously accepted move.
-      if (mode !== 'view') this.lastFeedback = 'init';
+      if (mode !== 'view') {
+        this.previousFeedback = this.lastFeedback === 'good' ? this.moveFeedback : undefined;
+        this.lastFeedback = 'init';
+      }
     }
     try {
-      const moves = this.tree
-        .getNodeList(path)
-        .slice(1)
-        .map(node => node.uci!);
-      const published = treePath.contains(path, this.initialPath)
-        ? this.publishedMove(moves.slice(treePath.size(this.initialPath)), parent.fen, uci)
-        : undefined;
-      const state =
-        published ??
-        (await requestXiangqi<XiangqiMoveResponse>('/api/analysis/move', {
-          initialFen: this.tree.root.fen,
-          moves,
-          move: uci,
-          ruleset: this.data.game.ruleset,
-        }));
+      if (prepared?.status === 'rejected') throw prepared.reason;
+      const state = prepared?.value ?? (await this.xiangqiStateAfter(path, uci));
       if (generation !== this.xiangqiGeneration || this.path !== path || this.mode !== mode) return;
       this.addNode(makeXiangqiNode(state, uci, state.notation), path);
       const playedNode = this.node as XiangqiPuzzleNode;
@@ -465,6 +488,8 @@ export default class PuzzleCtrl {
       if (this.mode === mode) this.jump(path);
       this.xiangqiReplyPending = false;
       this.xiangqiEngineError = true;
+      this.feedbackProgress.clear();
+      this.previousFeedback = undefined;
       this.xiangqiRetry = () => {
         if (generation === this.xiangqiGeneration && this.mode === mode) {
           this.jump(path);
@@ -482,6 +507,26 @@ export default class PuzzleCtrl {
     }
   };
 
+  private xiangqiStateAfter(path: TreePath, uci: string): XiangqiMoveResponse | Promise<XiangqiMoveResponse> {
+    const moves = this.tree
+      .getNodeList(path)
+      .slice(1)
+      .map(node => node.uci!);
+    if (treePath.contains(path, this.initialPath)) {
+      const played = moves.slice(treePath.size(this.initialPath));
+      const known =
+        this.publishedMove(played, this.tree.nodeAtPath(path).fen, uci) ??
+        this.replayedMoves.get([...played, uci].join(' '));
+      if (known) return known;
+    }
+    return requestXiangqi<XiangqiMoveResponse>('/api/analysis/move', {
+      initialFen: this.tree.root.fen,
+      moves,
+      move: uci,
+      ruleset: this.data.game.ruleset,
+    });
+  }
+
   private publishedMove(played: string[], fen: string, uci: string): XiangqiMoveResponse | undefined {
     const { playback, solutionStates, solutionLabels } = this.data.puzzle;
     const line = playback.solutions[0],
@@ -498,13 +543,26 @@ export default class PuzzleCtrl {
   private readonly adjudicateXiangqi = async (): Promise<void> => {
     if (this.mode === 'view' || !treePath.contains(this.path, this.initialPath)) return;
     const played = this.nodeList.slice(treePath.size(this.initialPath) + 1).map(node => node.uci!);
-    const state = (this.node as XiangqiPuzzleNode).state;
+    const node = this.node as XiangqiPuzzleNode;
+    const { state } = node;
     const stored = this.solutions.at(played);
     const playerMoved = played.length % 2 === 1;
+    const used = Math.ceil(played.length / 2);
+    if (playerMoved) {
+      // The preceding solver node owns the path's allowance, including after
+      // Retry. A rejected first deviation never opens the meter.
+      const previous = this.nodeList[this.nodeList.length - 3] as XiangqiPuzzleNode | undefined;
+      node.attempt = {
+        published: !!stored?.published,
+        used,
+        searched: false,
+        allowanceActive: !!previous?.attempt?.allowanceActive,
+      };
+    }
     const terminal = terminalDecision(
       state,
       this.pov === 'white' ? 'red' : 'black',
-      Math.ceil(played.length / 2),
+      used,
       this.xiangqiAllowance,
     );
     if (terminal) {
@@ -546,14 +604,17 @@ export default class PuzzleCtrl {
     const key = played.join(' ');
     let alternative = this.alternatives.get(key);
     if (!alternative) {
+      node.attempt!.searched = true;
       this.moveEvaluationDepth = 1;
       this.moveEvaluationPercent = 0;
+      this.feedbackProgress.update({ state: 'evaluating', depth: 1, percent: 0 });
+      this.setAutoShapes();
       this.redraw();
       const result = await evaluateAlternative(
         engine,
         objective,
         state,
-        Math.ceil(played.length / 2),
+        used,
         {
           initialFen: this.tree.root.fen,
           moves: this.nodeList.slice(1).map(node => node.uci!),
@@ -563,14 +624,23 @@ export default class PuzzleCtrl {
         analysis => {
           if (!current()) return;
           const depth = Math.max(this.moveEvaluationDepth ?? 1, analysis.depth);
-          const percent = Math.max(this.moveEvaluationPercent, evaluationPercent(analysis.timeMs));
+          const budget =
+            objective.mate && this.data.game.ruleset === 'unrestricted-v1' && used < objective.allowance
+              ? puzzleMateDeadlineMs
+              : puzzleReplyMs;
+          const percent = Math.max(this.moveEvaluationPercent, evaluationPercent(analysis.timeMs, budget));
           if (depth === this.moveEvaluationDepth && percent === this.moveEvaluationPercent) return;
           this.moveEvaluationDepth = depth;
           this.moveEvaluationPercent = percent;
+          this.feedbackProgress.update({ state: 'evaluating', depth, percent });
           this.redraw();
         },
+        this.xiangqiPlayerMoveAt,
       );
       if (!result || !current()) return;
+      // A fast search can finish before the defender replies. Don't start a
+      // progress message in that gap, or drop one that's already on screen.
+      if (!this.feedbackProgress.visible) this.feedbackProgress.clear();
       this.moveEvaluationDepth = undefined;
       const reply = result.evaluation.bestMove;
       if (!reply || !state.legalMoves.includes(reply)) throw new Error('Pikafish returned no legal reply');
@@ -584,7 +654,19 @@ export default class PuzzleCtrl {
             objective.player,
           ),
       };
-      this.alternatives.set(key, alternative);
+      // Keep verified board states by full history. Only accepted mates may
+      // supply later moves. An inconclusive miss must be searchable on retry.
+      const prefix = [...played];
+      for (const step of result.evaluation.replayed ?? []) {
+        prefix.push(step.move);
+        this.replayedMoves.set(prefix.join(' '), {
+          ...step.state,
+          notation: step.notation ?? step.move,
+          chineseNotation: step.chineseNotation ?? step.move,
+        });
+        if (!result.continuation) break;
+      }
+      if (!result.exhausted) this.alternatives.set(key, alternative);
     }
     const { evaluation, continuation, decision } = alternative;
     if (decision.result === 'continue') {
@@ -592,6 +674,7 @@ export default class PuzzleCtrl {
       if (!reply || !state.legalMoves.includes(reply)) throw new Error('Pikafish returned no legal reply');
       this.xiangqiFailure = undefined;
       this.xiangqiBestMove = alternative.bestMove;
+      if (!alternative.bestMove) node.attempt!.allowanceActive = true;
       if (continuation) this.solutions.add([...played, ...continuation.moves]);
       const recommendation = evaluation?.lines[0]?.pvMoves[1];
       if (recommendation) this.xiangqiHints.set([...played, reply].join(' '), recommendation);
@@ -601,7 +684,7 @@ export default class PuzzleCtrl {
       const reply = evaluation?.bestMove;
       if (!reply || !state.legalMoves.includes(reply)) throw new Error('Pikafish returned no legal defense');
       this.xiangqiFailedPath = treePath.init(path);
-      this.queueXiangqiReply({ uci: reply, path }, decision);
+      this.queueXiangqiReply({ uci: reply, path }, decision, alternative.exhausted);
     } else {
       this.node.puzzle = 'win';
       this.applyProgress('win');
@@ -630,7 +713,7 @@ export default class PuzzleCtrl {
       this.withGround(this.showGround);
       this.redraw();
     };
-    if (afterReply) {
+    if (afterReply && !this.xiangqiObjective?.mate) {
       this.xiangqiReplyPending = true;
       setTimeout(reveal, this.pref.animation.duration);
     } else reveal();
@@ -657,22 +740,24 @@ export default class PuzzleCtrl {
   private readonly queueXiangqiReply = (
     progress: XiangqiMoveTest,
     failure?: Extract<PuzzleDecision, { result: 'fail' }>,
+    exhausted = false,
   ): void => {
     const generation = this.xiangqiGeneration;
     const mode = this.mode;
     this.xiangqiReplyPending = true;
-    setTimeout(
-      () => {
-        if (generation !== this.xiangqiGeneration || mode !== this.mode || this.path !== progress.path)
-          return;
-        this.xiangqiReplyPending = false;
-        void this.playXiangqiUciAt(progress.path, progress.uci, failure);
-      },
-      Math.max(
-        0,
-        defenderDelay(this.pref.animation.duration) - (performance.now() - this.xiangqiPlayerMoveAt),
-      ),
-    );
+    // Prepare an uncached branch during the wait. A late proof has no
+    // additional animation or one-second delay. Report errors through the
+    // same retry path as a directly submitted move.
+    const due = exhausted ? puzzleMateDeadlineMs : puzzleReplyMs;
+    const delay = defenderDelay(0, performance.now() - this.xiangqiPlayerMoveAt, due);
+    void Promise.allSettled([
+      this.xiangqiStateAfter(progress.path, progress.uci),
+      new Promise<void>(resolve => setTimeout(resolve, delay)),
+    ]).then(([prepared]) => {
+      if (generation !== this.xiangqiGeneration || mode !== this.mode || this.path !== progress.path) return;
+      this.xiangqiReplyPending = false;
+      void this.playXiangqiUciAt(progress.path, progress.uci, failure, prepared);
+    });
   };
 
   addNode = (node: TreeNode, path: TreePath): void => {
@@ -751,6 +836,8 @@ export default class PuzzleCtrl {
   };
 
   applyProgress = (progress: undefined | 'fail' | 'win' | XiangqiMoveTest): void => {
+    this.feedbackProgress.clear();
+    this.previousFeedback = undefined;
     if (progress === 'fail' || progress === 'win')
       trafficActivity('puzzle.review', this.trafficAttempt, { theme: this.data.angle.key });
     if (progress === 'fail') {
@@ -768,7 +855,7 @@ export default class PuzzleCtrl {
     } else if (progress === 'win') {
       this.completed = true;
       this.solvedMoves = Math.ceil((treePath.size(this.path) - treePath.size(this.initialPath)) / 2);
-      site.sound.say(this.solvedMessage());
+      site.sound.say(this.solvedMessage().join(' '));
       if (this.streak) this.sound.good();
       this.lastFeedback = 'win';
       if (this.mode !== 'view') {
@@ -832,8 +919,8 @@ export default class PuzzleCtrl {
 
   private readonly isPuzzleData = (d: PuzzleData | ReplayEnd): d is PuzzleData => 'puzzle' in d;
 
-  solvedMessage = (): string =>
-    `${i18n.puzzle.solvedInMoves(this.solvedMoves)} ${i18n.puzzle.referenceSolutionMoves(Math.ceil(this.data.puzzle.playback.solutions[0].length / 2))}`;
+  solvedMessage = (): [string, string] =>
+    solveFeedback(this.data.puzzle.playback.objective, this.solvedMoves, this.solutions.shortestPublished);
 
   retryPuzzle = (): void => {
     if (!this.completed) return;
@@ -896,14 +983,62 @@ export default class PuzzleCtrl {
     }
   };
 
+  // Keep a verdict on the solver's move through the reply. History, hints,
+  // solution review and ungraded analysis moves have no attempt of their own.
+  get moveFeedback(): MoveFeedback | undefined {
+    if (this.viewingSolution || this.xiangqiEngineError) return;
+    const current = this.node as XiangqiPuzzleNode;
+    const solver = current.attempt
+      ? current
+      : (this.nodeList[this.nodeList.length - 2] as XiangqiPuzzleNode | undefined);
+    if (!solver?.attempt || !solver.uci || (solver !== current && solver.puzzle === 'win')) return;
+    const { published, used, searched, allowanceActive } = solver.attempt;
+    const pending = !solver.puzzle;
+    if (pending && (!searched || !(this.xiangqiBusy || this.xiangqiReplyPending))) return;
+    const glyph = pending
+      ? 'evaluating'
+      : solver.puzzle === 'fail'
+        ? 'failed'
+        : published
+          ? 'published'
+          : 'accepted';
+    return {
+      glyph,
+      move: solver.uci,
+      allowance: allowanceActive
+        ? {
+            total: this.xiangqiAllowance,
+            left: Math.max(0, this.xiangqiAllowance - used + (pending ? 1 : 0)),
+          }
+        : undefined,
+    };
+  }
+
+  get panelMove(): MoveFeedback | undefined {
+    return this.feedbackProgress.visible ? this.moveFeedback : (this.previousFeedback ?? this.moveFeedback);
+  }
+
+  get waitingForMove(): boolean {
+    return this.lastFeedback === 'init' && !this.previousFeedback;
+  }
+
   setAutoShapes = (): void =>
     this.withGround(g => {
       const move = this.showHint() ? nextXiangqiMove(this) : undefined;
       const squares = move && splitXiangqiUci(move);
-      g.setMarks(
-        [...(this.googlyEyes?.() ?? []), ...(squares ? [{ from: squares[0], brush: 'green' }] : [])],
-        'annotation',
-      );
+      const marks: BoardMark[] = [...(this.googlyEyes?.() ?? [])];
+      if (squares) marks.push({ from: squares[0], brush: 'green' });
+      const feedback = this.moveAnnotations() && !this.blindfold() && this.moveFeedback;
+      if (feedback) {
+        const dest = splitXiangqiUci(feedback.move)?.[1];
+        const reply = this.node.uci && this.node.uci !== feedback.move && splitXiangqiUci(this.node.uci);
+        if (dest && (!reply || reply[1] !== dest))
+          marks.push({
+            from: dest,
+            svg: `<g class="puzzle-glyph ${feedback.glyph}">${puzzleGlyphs[feedback.glyph](0)}</g>`,
+          });
+      }
+      g.setMarks(marks, 'annotation');
     });
 
   jump = (path: TreePath): void => {
@@ -1082,6 +1217,7 @@ export default class PuzzleCtrl {
   blindfold = (v?: boolean): boolean => {
     if (v !== undefined && v !== this.blindfolded()) {
       this.blindfolded(v);
+      this.setAutoShapes();
       this.redraw();
     }
     return this.blindfolded();

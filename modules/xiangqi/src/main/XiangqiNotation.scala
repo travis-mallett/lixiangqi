@@ -15,7 +15,7 @@ object XiangqiNotation:
   private val moveNumber = "^([0-9]+)\\.(\\.\\.)?".r
   private val suffixGlyphs = Map("!" -> 1, "?" -> 2, "!!" -> 3, "??" -> 4, "!?" -> 5, "?!" -> 6)
 
-  private enum Token:
+  private[xiangqi] enum Token:
     case Header(name: String, value: String)
     case Comment(text: String)
     case Word(text: String)
@@ -30,6 +30,8 @@ object XiangqiNotation:
   def splitDocuments(text: String, max: Int): Either[String, Vector[String]] =
     if max < 1 then Left("The chapter limit must be positive")
     else if text.length.toLong > maxCharacters.toLong * max then Left("Notation is too large")
+    else if DhtmlXq.accepts(text.stripPrefix("\uFEFF").trim) then
+      Either.cond(text.length <= maxCharacters, Vector(text.trim), "Notation is too large")
     else
       scan(text).flatMap: tokens =>
         val starts = mutable.ArrayBuffer(0)
@@ -71,6 +73,7 @@ object XiangqiNotation:
     else
       for
         tokens <- tokenize(command.notation)
+        _ <- Either.cond(tokens.nonEmpty, (), "Notation must be a non-empty string")
         headers <- readHeaders(tokens.takeWhile(_.isInstanceOf[Token.Header]))
         _ <- headers.get("variant") match
           case None => Right(())
@@ -104,7 +107,7 @@ object XiangqiNotation:
         initialFen =
           if headers.get("variant").exists(_.equalsIgnoreCase("janggi")) || ruleset == Ruleset.Janggi then
             JanggiRules.nativeFen(suppliedFen)
-          else suppliedFen
+          else Fen.fromExternal(suppliedFen)
         root <- XiangqiRules.game(Position(initialFen, ruleset = ruleset))
         _ <- Either.cond(
           headers
@@ -116,8 +119,19 @@ object XiangqiNotation:
           "The Variant tag conflicts with the position"
         )
         headerResult <- headers.get("result").map(RecordedResult.fromKey).sequence
-        parser = Parser(tokens.dropWhile(_.isInstanceOf[Token.Header]))
-        children = mutable.ArrayBuffer.empty[Builder]
+        tree <- replay(root, headers, tokens.dropWhile(_.isInstanceOf[Token.Header]), headerResult)
+      yield tree
+
+  private def replay(
+      root: Game,
+      headers: Map[String, String],
+      moves: Vector[Token],
+      headerResult: Option[RecordedResult]
+  ): Either[String, ImportedMoveTree] =
+    def run(reader: ImportMoves.Reader): Either[String, ImportedMoveTree] =
+      val parser = Parser(moves, reader)
+      val children = mutable.ArrayBuffer.empty[Builder]
+      for
         result <- parser.parseSequence(root, children, 0, 0)
         annotations <- XiangqiAnnotations.parse(parser.comments.toVector)
         _ <- Either.cond(annotations.nodeResult.isEmpty, (), "A node result must follow a move")
@@ -136,6 +150,16 @@ object XiangqiNotation:
         glyphs = parser.glyphs.toVector.distinct,
         ruleset = root.ruleset
       )
+
+    val reader = ImportMoves.Reader(ImportMoves.rankOffset(headers))
+    val first = run(reader)
+    if !reader.tryZeroBased then first
+    else
+      (first, run(ImportMoves.Reader(Some(1)))) match
+        case (Right(_), Right(_)) =>
+          Left("Ambiguous rank numbering. Specify [Format \"PGN-0\"] or [Format \"PGN-1\"].")
+        case (_, second @ Right(_)) => second
+        case _ => first
 
   /** Stored display labels can predate notation fixes; exports use the recorded move and position. */
   def exportMoves(game: Game): Vector[String] =
@@ -229,13 +253,33 @@ object XiangqiNotation:
     output.append(' ').append(result).append('\n').result()
 
   private def readHeaders(tokens: Vector[Token]): Either[String, Map[String, String]] =
+    val seen = mutable.Set.empty[String]
     tokens.foldLeft[Either[String, Map[String, String]]](Right(Map.empty)):
       case (acc, Token.Header(name, value)) =>
         acc.flatMap: headers =>
-          val key = name.toLowerCase(java.util.Locale.ROOT)
-          if headers.contains(key) then Left(s"Duplicate notation header: $name")
-          else Right(headers.updated(key, value))
+          val lower = name.toLowerCase(java.util.Locale.ROOT)
+          val key = if whiteTags(lower) then "red" + lower.drop(5) else lower
+          val normalized = key match
+            case "variant"
+                if Set("chinese chess", "中国象棋", "中國象棋")(value.trim.toLowerCase(java.util.Locale.ROOT)) =>
+              "Xiangqi"
+            case "fen" => Fen.fromExternal(value)
+            case "result" => resultKey(value.trim)
+            case _ => value
+          if !seen.add(lower) then Left(s"Duplicate notation header: $name")
+          else if headers.get(key).exists(_ != normalized) then Left(s"Conflicting notation header: $name")
+          else Right(headers.updated(key, normalized))
       case (acc, _) => acc
+
+  private val whiteTags =
+    Set("white", "whiteelo", "whitetitle", "whiteteam", "whiteplayerid", "whiteclock", "whitecountry")
+
+  private def resultKey(word: String): String = word match
+    case "红胜" | "紅勝" | "红方胜" | "紅方勝" => "1-0"
+    case "黑胜" | "黑勝" | "黑方胜" | "黑方勝" => "0-1"
+    case "和棋" | "和" | "平局" | "平" => "1/2-1/2"
+    case "未知" => "*"
+    case _ => word
 
   private final class Builder(result: MoveResult, var depth: Int):
     val move = result.move
@@ -272,7 +316,7 @@ object XiangqiNotation:
         next <- node.immutable
       yield previous :+ next
 
-  private final class Parser(tokens: Vector[Token]):
+  private final class Parser(tokens: Vector[Token], reader: ImportMoves.Reader):
     private var index = 0
     private var nodeCount = 0
     val comments = mutable.ArrayBuffer.empty[String]
@@ -359,7 +403,7 @@ object XiangqiNotation:
                         )
                         uci <-
                           if current.isBanqi then Banqi.readRecord(parts.head).map(_._1)
-                          else XiangqiRules.resolveNotation(current, parts.head)
+                          else reader.resolve(current, parts.head)
                         moved <-
                           if current.isBanqi then
                             Banqi
@@ -416,7 +460,54 @@ object XiangqiNotation:
 
   /** Scan headers and comments together so header-looking text inside a comment stays intact. */
   private def tokenize(text: String): Either[String, Vector[Token]] =
-    scan(text).map(_.map(_._2))
+    val input = text.stripPrefix("\uFEFF").trim
+    if DhtmlXq.accepts(input) then DhtmlXq.read(input, maxNodes, maxVariationDepth)
+    else if input.startsWith("FORMAT") && input.linesIterator.next().trim.matches("FORMAT\\s+WXF") then
+      val start = input.indexOf("START{")
+      if start < 0 || !input.endsWith("}END") then Left("Incomplete WXF document")
+      else
+        val tags = input
+          .take(start)
+          .linesIterator
+          .map(_.trim)
+          .filterNot(s => s.isEmpty || s == "GAME")
+          .map: line =>
+            val key = line.takeWhile(!_.isWhitespace)
+            key -> line.drop(key.length).trim.stripSuffix(";;;")
+          .toVector
+        if tags.exists(t => !t._1.matches("[A-Za-z][A-Za-z0-9_]*")) then Left("Invalid WXF header")
+        else
+          scan(input.substring(start + 6, input.length - 4)).map(tokens =>
+            tags.map(Token.Header.apply.tupled) ++ tokens.map(_._2)
+          )
+    else if input.startsWith("position ") || input.startsWith("fen ") ||
+      input.takeWhile(c => !c.isWhitespace && c != '_').count(_ == '/') == 9 && input.head.isLetterOrDigit
+    then
+      val parts = input.stripPrefix("position ").stripPrefix("fen ").split("\\s+moves\\s+", 2)
+      val fen = if parts.head == "startpos" then startFen else Fen.fromExternal(parts.head)
+      val tags = Vector(Token.Header("fen", fen)) ++
+        Option.when(input.startsWith("position "))(Token.Header("format", "UCCI"))
+      scan(parts.lift(1).getOrElse("")).map(tokens => tags ++ tokens.map(_._2))
+    else scan(text).map(_.map(_._2))
+
+  private val chineseMove =
+    """[前中后後一二三四五12345帅帥将將仕士相象馬马車车炮砲兵卒][一二三四五六七八九1-9帅帥将將仕士相象馬马車车炮砲兵卒][平进進退][一二三四五六七八九1-9]""".r
+
+  private def wordTokens(raw: String): Vector[Token] =
+    val word = raw.map:
+      case c if c >= '！' && c <= '～' => (c - 0xfee0).toChar
+      case '−' | '–' | '—' => '-'
+      case '。' => '.'
+      case c => c
+    val prefix = moveNumber.findPrefixOf(word).getOrElse("")
+    val rest = word.drop(prefix.length)
+    if rest.length > 4 && rest.length % 4 == 0 && rest.grouped(4).forall(chineseMove.matches) then
+      rest
+        .grouped(4)
+        .zipWithIndex
+        .map((move, i) => Token.Word(if i == 0 then prefix + move else move))
+        .toVector
+    else Vector(Token.Word(resultKey(word)))
 
   private def scan(text: String): Either[String, Vector[(Int, Token)]] =
     val tokens = mutable.ArrayBuffer.empty[(Int, Token)]
@@ -426,7 +517,8 @@ object XiangqiNotation:
     var error: Option[String] = None
     def emit(token: Token): Unit = tokens += tokenStart -> token
 
-    def skipSpace(): Unit = while index < text.length && text(index).isWhitespace do index += 1
+    def space(c: Char): Boolean = c.isWhitespace || c.isSpaceChar
+    def skipSpace(): Unit = while index < text.length && space(text(index)) do index += 1
     def consume(char: Char): Boolean =
       if index < text.length && text(index) == char then
         index += 1
@@ -438,6 +530,7 @@ object XiangqiNotation:
       if index < text.length then
         tokenStart = index
         text(index) match
+          case ',' | '，' | '、' => index += 1
           case '[' =>
             index += 1
             val start = index
@@ -503,7 +596,7 @@ object XiangqiNotation:
           case _ =>
             val start = index
             index += 1
-            while index < text.length && !text(index).isWhitespace && !"(){};[$".contains(text(index)) do
+            while index < text.length && !space(text(index)) && !"(){};[$,，、".contains(text(index)) do
               index += 1
             // Competition Banqi attaches its one-letter flip outcome to the square.
             if index + 2 < text.length && text(index) == '(' && text(index + 2) == ')' &&
@@ -512,7 +605,7 @@ object XiangqiNotation:
             then
               index += 3
               while index < text.length && "!?".contains(text(index)) do index += 1
-            emit(Token.Word(text.substring(start, index)))
+            wordTokens(text.substring(start, index)).foreach(emit)
     error.toLeft(tokens.toVector)
 
   extension [A](value: Option[Either[String, A]])

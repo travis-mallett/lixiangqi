@@ -384,12 +384,12 @@ test('renders the whole analysis arrow vocabulary from one shared module', () =>
     previewMove: 'a1a2',
     threatMoves: ['h10g8'],
   });
-  // Variations first, then the threat, the numbered engine pair and the preview.
+  // Variations, threat, engine pair and preview all paint below branch numbers.
   assert.deepEqual(
     arrows.map(arrow => arrow.from),
-    ['b1', 'c1', 'd1', 'f1', 'g1', 'h10', 'h1', 'h10', 'a1'],
+    ['b1', 'c1', 'd1', 'f1', 'g1', 'h10', 'h1', 'h10', 'a1', 'b1', 'c1', 'd1', 'f1', 'g1'],
   );
-  for (const arrow of arrows) {
+  for (const arrow of arrows.slice(0, 9)) {
     assert.match(arrow.svg ?? '', /class="xiangqi-recommended-arrow/);
     assert.equal(arrow.brush, undefined);
   }
@@ -399,7 +399,8 @@ test('renders the whole analysis arrow vocabulary from one shared module', () =>
   arrows.slice(0, 5).forEach((arrow, index) => {
     assert.match(arrow.svg ?? '', /fill="#ff7a00"/);
     assert.match(arrow.svg ?? '', /opacity="1"/);
-    assert.match(arrow.svg ?? '', new RegExp(`>${index + 1}</text>`));
+    assert.doesNotMatch(arrow.svg ?? '', /<text/);
+    assert.match(arrows[9 + index].svg ?? '', new RegExp(`>${index + 1}</text>`));
   });
   assert.match(arrows[6].svg ?? '', /fill="#e04b4d"/);
   assert.match(arrows[7].svg ?? '', /fill="#282828"/);
@@ -424,9 +425,9 @@ test('never draws a variation arrow that an engine line already covers', () => {
   });
   assert.deepEqual(
     arrows.map(arrow => arrow.from),
-    ['c1', 'b1', 'b10'],
+    ['c1', 'b1', 'b10', 'c1'],
   );
-  assert.match(arrows[0].svg ?? '', />2<\/text>/, 'uncovered variation preserves its branch number');
+  assert.match(arrows[3].svg ?? '', />2<\/text>/, 'uncovered variation preserves its branch number');
   assert.equal(
     analysisBoardArrows({
       engineLines: [['b1c3', 'b10c8']],
@@ -489,7 +490,7 @@ test('keeps one board-plane shadow per piece through redraws, flips, resize and 
   document.body.append(element);
   const ground = makeRenderer(element, { viewOnly: true, animationDuration: 0 });
   const verify = () => {
-    const pieces = [...element.querySelectorAll<HTMLElement>('cg-board > piece')];
+    const pieces = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')];
     const shadows = [
       ...element.querySelectorAll<HTMLElement>('cg-board > .xiangqi-shadow-layer > .xiangqi-piece-shadow'),
     ];
@@ -540,7 +541,7 @@ test('keeps the Lixiangqi lifted presentation for click-to-move', () => {
     ground.selectSquare('h1');
     ground.state.dom.redrawNow();
 
-    const selectedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > piece')].find(
+    const selectedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')].find(
       piece => (piece as HTMLElement & { cgKey?: string }).cgKey === 'h1',
     );
     assert.ok(selectedPiece);
@@ -643,7 +644,7 @@ test('moves a Xiangqi piece through the standard Chessground drag path in drag a
         const bounds = fixedBoardBounds();
         const orig = computeSquareCenter('h1', true, bounds, ground.state.dimensions);
         const dest = computeSquareCenter('g3', true, bounds, ground.state.dimensions);
-        const piece = [...element.querySelectorAll<HTMLElement>('cg-board > piece')].find(
+        const piece = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')].find(
           candidate => (candidate as HTMLElement & { cgKey?: string }).cgKey === 'h1',
         );
         assert.ok(piece);
@@ -737,7 +738,7 @@ test('uses the measured layered carry path and keeps its destination underlay at
     ground.move('h1', 'g3');
 
     const destination = element.querySelector<HTMLElement>('.board-marker.last-move-destination');
-    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > piece')].find(
+    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')].find(
       piece => (piece as HTMLElement & { cgKey?: string }).cgKey === 'g3',
     );
     assert.ok(destination);
@@ -803,7 +804,7 @@ test('carries a click-selected piece and preserves that motion through authorita
     ground.state.dom.redrawNow();
     ground.selectSquare('g3');
 
-    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > piece')].find(
+    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')].find(
       piece => (piece as HTMLElement & { cgKey?: string }).cgKey === 'g3',
     );
     assert.ok(movedPiece);
@@ -857,7 +858,7 @@ test('uses the measured flat slide only when requested for reverse navigation', 
 
     ground.set({ fen: initialFen, lastMove: undefined }, { animation: 'slide' });
 
-    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > piece')].find(
+    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')].find(
       piece => (piece as HTMLElement & { cgKey?: string }).cgKey === 'h1',
     );
     assert.ok(movedPiece);
@@ -944,16 +945,14 @@ test('stacks the destination shadow below its glow and piece face', async () => 
     ground.move('h1', 'g3');
     await new Promise(resolve => setTimeout(resolve, 0));
 
-    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > piece')].find(
+    const movedPiece = [...element.querySelectorAll<HTMLElement>('cg-board > .board-pieces > piece')].find(
       piece => (piece as HTMLElement & { cgKey?: string }).cgKey === 'g3',
     );
     assert.ok(movedPiece);
     assert.ok(movedPiece.classList.contains('xiangqi-last-move-piece'));
     assert.equal(element.querySelector('.xiangqi-motion-shadow-airborne'), null);
-    assert.deepEqual(
-      [...movedPiece.children].map(child => child.className),
-      ['xiangqi-last-move-highlight'],
-    );
+    assert.equal(movedPiece.children.length, 0);
+    assert.ok(element.querySelector('.board-marker.last-move-destination > .xiangqi-last-move-highlight'));
   } finally {
     ground.destroy();
     element.remove();

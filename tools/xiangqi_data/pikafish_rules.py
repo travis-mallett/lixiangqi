@@ -10,8 +10,8 @@ import threading
 from pathlib import Path
 from typing import Iterable
 
+from tools.xiangqi_data.pikafish import _default_executable as default_executable
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
 START_FEN = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
 UI_MOVE = re.compile(r"^([a-i])(10|[1-9])([a-i])(10|[1-9])$")
 ENGINE_MOVE = re.compile(r"^([a-i])([0-9])([a-i])([0-9])$")
@@ -20,15 +20,6 @@ PIECE_NAMES = {"r": "R", "n": "H", "b": "E", "a": "A", "k": "K", "c": "C", "p": 
 
 class PikafishUnavailable(RuntimeError):
     pass
-
-
-def default_executable() -> Path:
-    configured = os.environ.get("LIXIANGQI_PIKAFISH")
-    if configured:
-        return Path(configured).expanduser().resolve()
-    platform_dir = "Windows" if os.name == "nt" else "Linux"
-    executable = "pikafish.exe" if os.name == "nt" else "pikafish"
-    return PROJECT_ROOT / ".tools" / "pikafish" / platform_dir / executable
 
 
 def to_engine_move(move: str) -> str:

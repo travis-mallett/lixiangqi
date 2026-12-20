@@ -12,22 +12,31 @@
 
   flex: 0 0 auto;
   position: relative;
-  background: $c-bg-zebra;
   justify-content: center;
 
   &:not(.after) {
-    padding: 1em;
+    container-type: inline-size;
+    min-height: 7em;
+    box-sizing: border-box;
+    padding: 0.35em 1em;
   }
 
   .player {
     display: flex;
     align-items: center;
+    gap: 0.75em;
+    flex: 1 0 auto;
   }
 
   .no-square {
-    flex: 0 0 64px;
-    height: 64px;
-    margin-inline-end: 10px;
+    width: 3.7em;
+    height: 3.7em;
+    flex: none;
+  }
+
+  .player > .no-square {
+    width: 2.65em;
+    height: 2.65em;
   }
 
   piece {
@@ -37,30 +46,84 @@
     height: 100%;
   }
 
-  .icon {
-    display: block;
-    width: 64px;
-    height: 64px;
-    font-size: 50px;
-    line-height: 64px;
-    text-align: center;
+  &.fail .instruction strong,
+  &.error .instruction strong {
+    color: color-mix(in oklab, var(--c-blunder) 76%, currentcolor);
   }
 
-  &.good .icon,
-  .win .icon {
-    color: $c-good;
+  &.win .instruction strong {
+    color: color-mix(in oklab, var(--c-brilliant) 64%, currentcolor);
   }
 
-  &.fail .icon {
-    color: $c-bad;
-  }
+  .instruction {
+    flex: 1;
+    min-width: 0;
 
-  .instruction > * {
-    display: block;
+    // Leave room for glyphs that extend past a fractional line box.
+    padding-block: 0.15em;
+    overflow-wrap: anywhere;
+    text-align: start;
   }
 
   .instruction strong {
-    font-size: 1.5em;
+    display: block;
+    font-size: 1.35em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .instruction.compact strong {
+    font-size: 1.08em;
+  }
+
+  // Long verdicts get the full first row. Keep the move count beside the prompt.
+  .player:has(.instruction.compact):has(.puzzle__allowance) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    row-gap: 0.2em;
+
+    .instruction {
+      display: contents;
+    }
+
+    .instruction strong {
+      grid-column: 1 / -1;
+    }
+
+    .instruction em {
+      margin-top: 0;
+    }
+  }
+
+  .instruction em {
+    display: block;
+    font-style: normal;
+    font-size: 0.96em;
+    line-height: 1.25;
+    margin-top: 0.3em;
+  }
+}
+
+.puzzle__indicators {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35em;
+  flex: none;
+
+  &:empty {
+    display: none;
+  }
+
+  &:has(.puzzle__allowance) {
+    width: clamp(7em, 37cqi, 11em);
+  }
+
+  @include mq-at-least-col2 {
+    &:has(.puzzle__vote) {
+      max-width: clamp(7em, 37cqi, 11em);
+    }
   }
 }
 

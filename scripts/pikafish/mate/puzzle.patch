@@ -1,0 +1,1154 @@
+--- a/src/position.cpp
++++ b/src/position.cpp
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -426,11 +427,12 @@
+ // to indicate occupancy.
+ Bitboard Position::checkers_to(Color c, Square s, Bitboard occupied) const {
+ 
+-    return ((attacks_bb<PAWN_TO>(s, c) & pieces(PAWN))
+-            | (attacks_bb<KNIGHT_TO>(s, occupied) & pieces(KNIGHT))
+-            | (attacks_bb<ROOK>(s, occupied) & pieces(KING, ROOK))
+-            | (attacks_bb<CANNON>(s, occupied) & pieces(CANNON)))
+-         & pieces(c);
++    const Bitboard horses = pieces(c, KNIGHT), cannons = pieces(c, CANNON);
++    auto checkers = (attacks_bb<PAWN_TO>(s, c) & pieces(c, PAWN))
++                  | (attacks_bb<ROOK>(s, occupied) & pieces(c, KING, ROOK));
++    if (horses) checkers |= attacks_bb<KNIGHT_TO>(s, occupied) & horses;
++    if (cannons) checkers |= attacks_bb<CANNON>(s, occupied) & cannons;
++    return checkers;
+ }
+ 
+ 
+@@ -707,6 +709,35 @@
+     assert(dp.pc != NO_PIECE);
+     assert(!bool(captured) ^ (dp.remove_sq != SQ_NONE));
+     assert(dp.from != SQ_NONE && dp.to != SQ_NONE);
++}
++
++
++// LiXiangQi puzzle proof search uses only board geometry, legality and
++// a position key. It never evaluates these temporary nodes or adjudicates
++// repetition. undo_move restores the complete engine state on return.
++void Position::do_mate_move(Move m, StateInfo& next, bool leaf) {
++    ++filter[st->key];
++    ++gamePly;
++    const Square from = m.from_sq(), to = m.to_sq();
++    Piece pc = piece_on(from);
++    next.previous = st;
++    next.capturedPiece = piece_on(to);
++    next.key = st->key ^ Zobrist::side ^ Zobrist::psq[pc][from] ^ Zobrist::psq[pc][to];
++    next.move = m;
++    if (next.capturedPiece) {
++        next.key ^= Zobrist::psq[next.capturedPiece][to];
++        remove_piece(to);
++    }
++    move_piece(from, to);
++    st = &next;
++    st->checkersBB = checkers_to(sideToMove, king_square(~sideToMove));
++    sideToMove = ~sideToMove;
++    // At the horizon we need only one legal reply. Use the full
++    // king-safety check and omit the attack/pin tables for the next ply.
++    if (leaf)
++        st->needFullCheck = true;
++    else
++        set_check_info();
+ }
+ 
+ 
+@@ -1273,6 +1304,23 @@
+ }
+ 
+ 
++// The unrestricted puzzle referee permits perpetual checks/chases. A
++// repeated position inside a strategy cannot prove a bounded board win.
++// History before the submitted move does not constrain a new strategy.
++bool Position::puzzle_cycle(int ply) const {
++    const int end = std::min(ply, st->pliesFromNull);
++    if (end < 4 || !filter[st->key])
++        return false;
++    auto ancestor = st->previous->previous;
++    for (int i = 4; i <= end; i += 2) {
++        ancestor = ancestor->previous->previous;
++        if (ancestor->key == st->key)
++            return true;
++    }
++    return false;
++}
++
++
+ // Tests whether the position may end the game by rule 60, insufficient material, draw repetition,
+ // perpetual check repetition or perpetual chase repetition that allows a player to claim a game result.
+ bool Position::rule_judge(Value& result, int ply) {
+--- a/src/position.h
++++ b/src/position.h
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -148,6 +149,7 @@
+                  Dirties&                  dirties,
+                  const TranspositionTable* tt,
+                  const SharedHistories*    worker);
++    void do_mate_move(Move m, StateInfo& newSt, bool leaf = false);
+     void undo_move(Move m);
+     void do_null_move(StateInfo& newSt);
+     void undo_null_move();
+@@ -167,6 +169,7 @@
+     Color side_to_move() const;
+     int   game_ply() const;
+     bool  rule_judge(Value& result, int ply = 0);
++    bool  puzzle_cycle(int ply) const;
+     int   rule60_count() const;
+     u16   chased(Color c);
+     Value major_material(Color c) const;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -39,6 +40,7 @@
+ #include "position.h"
+ #include "thread.h"
+ #include "timeman.h"
++#include "puzzle_solver.h"
+ #include "tt.h"
+ #include "types.h"
+ #include "uci.h"
+@@ -173,14 +175,24 @@
+     (void) (network[numaAccessToken]);
+ }
+ 
++#include "puzzle_search.h"
++
+ void Search::Worker::start_searching() {
++    puzzleLine.clear();
++    puzzleDefender = rootPos.side_to_move();
++    puzzlePlyLimit = 0;
++    if (limits.puzzleTurns)
++        puzzleMisses.fill(0);
+ 
+     accumulatorStack.reset();
+ 
+     // Non-main threads go directly to iterative_deepening()
+     if (!is_mainthread())
+     {
+-        iterative_deepening();
++        if (limits.puzzleTurns > 3 && threadIdx == 1)
++            probe_puzzle();
++        if (!threads.stop)
++            iterative_deepening();
+         return;
+     }
+ 
+@@ -189,6 +201,21 @@
+     tt.new_search();
+     main_manager()->updates.onStart();
+ 
++    // A mate claim needs every defense. If the referee supplied a root
++    // list, a missing or duplicated reply must leave the puzzle unscored.
++    if (limits.puzzleTurns && !limits.searchmoves.empty())
++    {
++        const MoveList<LEGAL> legal(rootPos);
++        if (legal.size() != rootMoves.size() || legal.size() != limits.searchmoves.size()
++            || std::any_of(legal.begin(), legal.end(), [&](Move m) {
++                   return std::find(rootMoves.begin(), rootMoves.end(), m) == rootMoves.end();
++               }))
++        {
++            main_manager()->updates.onBestmove("(none)", "");
++            return;
++        }
++    }
++
+     if (rootMoves.empty())
+     {
+         main_manager()->updates.onUpdateNoMoves({0, {-VALUE_MATE, rootPos}});
+@@ -197,8 +224,16 @@
+     }
+ 
+     // Main thread starts non-main threads, and begins own search
++    // Keep short exact decisions independent of races between workers.
++    // Longer proofs share the original pool with iterative deepening.
++    if (limits.puzzleTurns)
++    {
++        probe_puzzle();
++        if (!puzzleLine.empty() && publish_proof())
++            return;
++    }
+     threads.start_searching();
+-    bool uciPvSent = iterative_deepening();
++    bool uciPvSent = !threads.stop && iterative_deepening();
+ 
+     // When we reach the maximum depth, we can arrive here without a raise of
+     // threads.stop. However, if we are pondering or in an infinite search,
+@@ -214,6 +249,8 @@
+ 
+     // Wait until all threads have finished
+     threads.wait_for_search_finished();
++    if (limits.puzzleTurns && publish_proof())
++        return;
+ 
+     // When playing in 'nodes as time' mode, subtract the searched nodes from
+     // the available ones before exiting.
+@@ -297,6 +334,14 @@
+ 
+     int  searchAgainCounter = 0;
+     bool uciPvSent          = false;
++    // In WebAssembly a console write may synchronously wait for the UI
++    // thread. Keep progress sparse. start_searching always sends the final
++    // score with bestmove if this iteration was not reported.
++    TimePoint nextProgress = limits.startTime + 80;
++    int checkedCounter = MAX_PLY;
++    int lastCounterDepth = 0;
++    bool checkedDefense = false;
++    bool awaitingDefense = false;
+ 
+     lowPlyHistory.fill(99);
+ 
+@@ -309,6 +354,16 @@
+            && !(limits.depth && mainThread && rootDepth >= limits.depth))
+     {
+         rootDepth++;
++
++        // Share early iterations. Near a short deadline, helpers and a
++        // lone worker focus on wins that fit. With a pool the main worker
++        // can still find a longer mate for feedback. Once any worker finds
++        // one, all enforce the cutoff. This flag never supplies a score.
++        if (limits.puzzleTurns
++            && (threads.puzzleHasLongMate.load(std::memory_order_relaxed)
++                || ((threadIdx != 0 || threads.size() == 1) && limits.puzzleTurns <= 9
++                    && rootDepth + 6 >= 2 * limits.puzzleTurns)))
++            puzzlePlyLimit = 2 * limits.puzzleTurns;
+ 
+         // Age out PV variability metric and signal the start of a new iteration
+         if (mainThread)
+@@ -460,8 +515,11 @@
+             // Sort the PV lines searched so far and update the GUI
+             std::stable_sort(rootMoves.begin() + pvFirst, rootMoves.begin() + pvIdx + 1);
+ 
+-            if (mainThread && !threads.stop && (pvIdx + 1 == multiPV || nodes > NODES_LIMIT_OUTPUT))
++            if (mainThread && !threads.stop && (pvIdx + 1 == multiPV || nodes > NODES_LIMIT_OUTPUT)
++                && (!limits.puzzleTurns || now() >= nextProgress))
+             {
++                if (limits.puzzleTurns)
++                    nextProgress = now() + 80;
+                 main_manager()->output_pv(*this, threads, tt, rootDepth);
+                 uciPvSent = (pvIdx + 1 == multiPV);
+             }
+@@ -469,6 +527,11 @@
+             if (threads.stop)
+                 break;
+         }
++
++        // Keep the completed line below until a shorter win replaces it.
++        if (limits.puzzleTurns && !threads.stop && rootMoves[0].is_exact_loss()
++            && rootMoves[0].score > mated_in(2 * limits.puzzleTurns))
++            threads.puzzleHasLongMate.store(true, std::memory_order_relaxed);
+ 
+         const bool forgottenMate = lastBestMoveScore != -VALUE_INFINITE
+                                 && is_decisive(lastBestMoveScore)
+@@ -481,7 +544,7 @@
+                 lastBestMoveDepth = rootDepth;
+ 
+             // Do not replace (shorter) mate scores from a previous iteration
+-            if (!forgottenMate)
++            if (!forgottenMate && (!limits.puzzleTurns || !rootMoves[0].is_inexact()))
+             {
+                 lastBestMovePV    = rootMoves[0].pv;
+                 lastBestMoveScore = rootMoves[0].score;
+@@ -495,7 +558,10 @@
+         // remaining root-moves. Thus here we roll back to the score from the
+         // previous iteration. We do the same if a search has failed to recover
+         // a mate score that was found in a previous iteration.
+-        if (abortedLossSearch || (rootMoves[0].score != -VALUE_INFINITE && forgottenMate))
++        // A partial iteration can only supply a bound. Complete puzzle
++        // searches with the last exact score and the move it describes.
++        if (abortedLossSearch || (limits.puzzleTurns && threads.stop && !lastBestMovePV.empty())
++            || (rootMoves[0].score != -VALUE_INFINITE && forgottenMate))
+         {
+             // Bring the last best move to the front for best thread selection
+             if (!lastBestMovePV.empty())
+@@ -512,6 +578,54 @@
+             // For an aborted d1 search we label the loss score as inexact
+             else if (abortedLossSearch)
+                 rootMoves[0].inexactLower = true;
++        }
++
++        if (limits.puzzleTurns && limits.movetime && !threads.stop
++            && rootMoves[0].is_exact_loss()
++            && rootMoves[0].pv.size() == usize(VALUE_MATE + rootMoves[0].score)
++            && rootMoves[0].pv.size() <= usize(2 * limits.puzzleTurns))
++            threads.stop = true;
++
++        // Never end a puzzle search early on an evaluation or on an
++        // overlong line. A counter-mate must withstand every legal evasion.
++        if (limits.puzzleTurns && limits.movetime && !threads.stop)
++        {
++            const auto& best = rootMoves[0];
++            const int turns = limits.puzzleTurns;
++            const bool solo = threads.size() == 1;
++            const bool counterWorker = solo || threadIdx == 2;
++            const bool estimate = !best.is_inexact() && !is_decisive(best.score);
++            const int cp = estimate ? UCIEngine::to_cp(best.score, rootPos) : 0;
++
++            // If the defending side appears to have the initiative, let
++            // one worker favor its forcing lines. This changes ordering,
++            // quiescence and the TT namespace, never the puzzle objective.
++            if (counterWorker && turns >= 6 && rootDepth >= 4 && cp > 180
++                && puzzleDefender == rootPos.side_to_move())
++                puzzleDefender = ~rootPos.side_to_move();
++
++            if ((mainThread || counterWorker) && is_win(best.score) && !best.is_inexact()
++                && int(best.pv.size()) == VALUE_MATE - best.score
++                && (int(best.pv.size()) < checkedCounter || rootDepth >= lastCounterDepth + 4))
++            {
++                lastCounterDepth = rootDepth;
++                checkedCounter = int(best.pv.size());
++                prove_counter(std::min(limits.startTime + limits.movetime, now() + 125));
++            }
++            else if (solo && !checkedDefense && turns >= 6 && turns <= 8
++                     && limits.movetime > 1300 && !best.is_inexact())
++            {
++                // At seven turns a large first estimate can reverse in just
++                // a few iterations. Only defer the previously skipped branch.
++                if (turns == 7 && estimate && cp >= 160 && rootDepth < 4)
++                    awaitingDefense = true;
++                if (!awaitingDefense || rootDepth >= 4)
++                {
++                    checkedDefense = true;
++                    if (estimate && (awaitingDefense ? cp >= 0 : cp > -240 && (turns <= 7 || cp < 160)))
++                        prove_defense(limits.startTime + (turns == 6 ? 840 : turns == 7 ? 740 : 510));
++                }
++            }
+         }
+ 
+         // Have we found a "mate in x" after a completed iteration?
+@@ -583,6 +697,9 @@
+     if (!mainThread)
+         return false;
+ 
++    if (limits.puzzleTurns && !threads.stop && rootDepth + 1 >= MAX_PLY)
++        probe_puzzle(true);
++
+     mainThread->previousTimeReduction = timeReduction;
+ 
+     return uciPvSent;
+@@ -681,7 +798,21 @@
+     constexpr bool PvNode   = nodeType != NonPV;
+     constexpr bool rootNode = nodeType == Root;
+     const bool     allNode  = !(PvNode || cutNode);
+-    const bool     seekMate = rootDepth >= 16 && std::abs(rootMoves[pvIdx].score) >= 2000;
++    const bool     seekMate = limits.puzzleTurns
++                         || (rootDepth >= 16 && std::abs(rootMoves[pvIdx].score) >= 2000);
++
++    // A quiet move can leave a threat that capture-only quiescence
++    // misses. Give the defender a real move before evaluating the first
++    // two candidates in such a line. A pass is never a legal defense.
++    bool answerThreat = false;
++    if (limits.puzzleTurns && !rootNode && depth <= 0 && pos.side_to_move() == puzzleDefender
++        && ss->ply + 4 < MAX_PLY && ss->ply + 2 <= 2 * limits.puzzleTurns
++        && ss->ply <= rootDepth + 5 && (ss - 1)->moveCount >= 1 && (ss - 1)->moveCount <= 2
++        && !pos.checkers() && !threads.stop && Puzzle::checking_threat(pos, puzzleMisses))
++    {
++        answerThreat = true;
++        depth = 1;
++    }
+ 
+     // Dive into quiescence search when the depth reaches zero
+     if (depth <= 0)
+@@ -735,7 +866,9 @@
+     {
+         // Step 2. Check for aborted search or repetition
+         Value result = VALUE_NONE;
+-        if (pos.rule_judge(result, ss->ply))
++        if (limits.puzzleTurns && pos.puzzle_cycle(ss->ply))
++            return VALUE_DRAW;
++        if (!limits.puzzleTurns && pos.rule_judge(result, ss->ply))
+             return result == VALUE_DRAW ? value_draw(nodes) : result;
+         if (result != VALUE_NONE)
+         {
+@@ -753,6 +886,9 @@
+ 
+         if (threads.stop.load(std::memory_order_relaxed) || ss->ply >= MAX_PLY)
+             return (ss->ply >= MAX_PLY && !ss->inCheck) ? evaluate(pos) : value_draw(nodes);
++
++        if (puzzlePlyLimit && ss->ply >= puzzlePlyLimit)
++            return Puzzle::at_limit(pos, ss->ply);
+ 
+         // Step 3. Mate distance pruning. Even if we mate at the next move our score
+         // would be at best mate_in(ss->ply + 1), but if alpha is already bigger because
+@@ -778,14 +914,42 @@
+ 
+     // Step 4. Transposition table lookup
+     excludedMove                   = ss->excludedMove;
+-    posKey                         = pos.key();
++    posKey = limits.puzzleTurns
++             ? Puzzle::search_key(pos, puzzleDefender, puzzlePlyLimit, ss->ply)
++             : pos.key();
+     auto [ttHit, ttData, ttWriter] = tt.probe(posKey);
++    if (puzzlePlyLimit)
++        Puzzle::import_mate(tt, pos, puzzleDefender, puzzlePlyLimit - ss->ply, ttHit, ttData);
+ 
+     ss->ttHit    = ttHit;
+     ttData.move  = rootNode ? rootMoves[pvIdx].pv[0] : ttHit ? ttData.move : Move::none();
+-    ttData.value = ttHit ? value_from_tt(ttData.value, ss->ply, pos.rule60_count()) : VALUE_NONE;
++    ttData.value = ttHit ? value_from_tt(ttData.value, ss->ply, limits.puzzleTurns ? 0 : pos.rule60_count()) : VALUE_NONE;
+     ss->ttPv     = excludedMove ? ss->ttPv : PvNode || (ttHit && ttData.is_pv);
+     ttCapture    = ttData.move && pos.capture(ttData.move);
++
++    // A real terminal bound does not expire as nominal depth grows.
++    // Respect its direction. A PV still needs a complete line.
++    const bool attacking = limits.puzzleTurns && !rootNode && pos.side_to_move() != puzzleDefender;
++    if (limits.puzzleTurns && !PvNode && !excludedMove && is_valid(ttData.value)
++        && ((attacking && is_win(ttData.value) && ttData.value >= beta && (ttData.bound & BOUND_LOWER))
++            || (!attacking && is_loss(ttData.value) && ttData.value <= alpha && (ttData.bound & BOUND_UPPER))))
++        return ttData.value;
++
++    // Check short forcing sequences before shallow pruning can discard
++    // a sacrifice. Only a successful proof changes the search.
++    if (attacking && !excludedMove && depth <= 3 && ss->ply + 4 < MAX_PLY)
++    {
++        const int turns = std::min(2, limits.puzzleTurns - ss->ply / 2);
++        int budget = 80;
++        if (turns > 0 && Puzzle::probe<true>(pos, turns, budget, pv, puzzleMisses))
++        {
++            if (PvNode)
++                Puzzle::copy_line(*ss->pv, pv);
++            ttWriter.write(posKey, mate_in(int(pv.size())), ss->ttPv, BOUND_LOWER, 10,
++                           pv.moves[0], VALUE_NONE, tt.generation());
++            return mate_in(ss->ply + int(pv.size()));
++        }
++    }
+ 
+     // Step 5. Static evaluation of the position
+     Value unadjustedStaticEval = VALUE_NONE;
+@@ -818,6 +982,13 @@
+         ttWriter.write(posKey, VALUE_NONE, ss->ttPv, BOUND_NONE, DEPTH_UNSEARCHED, Move::none(),
+                        unadjustedStaticEval, tt.generation());
+     }
++
++    // A quiet threat can matter more than a capture. A null move here
++    // tests urgency for ordering only. It cannot establish a win or replace
++    // a legal defense, and this adjustment never reaches the mate range.
++    if (limits.puzzleTurns && !attacking && !ss->inCheck && !excludedMove
++        && !is_decisive(eval) && (answerThreat || Puzzle::checking_threat(pos, puzzleMisses)))
++        eval = ss->staticEval = std::max(VALUE_MATED_IN_MAX_PLY + 1, ss->staticEval - 500);
+ 
+     // Set up the improving flag, which is true if current static evaluation is
+     // bigger than the previous static evaluation at our turn (if we were in
+@@ -855,13 +1026,15 @@
+ 
+         // Partial workaround for the graph history interaction problem.
+         // For high rule60 counts don't produce transposition table cutoffs.
+-        if (pos.rule60_count() < 116)
++        if (limits.puzzleTurns || pos.rule60_count() < 116)
+         {
+             if (depth >= 7 && ttData.move && pos.pseudo_legal(ttData.move) && pos.legal(ttData.move)
+                 && !is_decisive(ttData.value))
+             {
+                 pos.do_move(ttData.move, st);
+-                Key nextPosKey                             = pos.key();
++                Key nextPosKey = limits.puzzleTurns
++                                 ? Puzzle::search_key(pos, puzzleDefender, puzzlePlyLimit, ss->ply + 1)
++                                 : pos.key();
+                 auto [ttHitNext, ttDataNext, ttWriterNext] = tt.probe(nextPosKey);
+                 pos.undo_move(ttData.move);
+ 
+@@ -1264,6 +1437,12 @@
+         if (allNode)
+             r += r * 254 / (256 * depth + 255);
+ 
++        // Use a shallower first pass on late defensive moves. A move
++        // which improves on alpha still gets the full re-search below.
++        // After do_move the opposite side is on move.
++        if (limits.puzzleTurns && pos.side_to_move() != puzzleDefender && !ss->inCheck && moveCount > 1)
++            r += threadIdx % 2 ? (givesCheck ? 0 : 7 * 1024) : depth * 6 * 128;
++
+         // Apply the computed LMR
+         if (depth >= 2 && moveCount > 1)
+         {
+@@ -1437,6 +1616,10 @@
+                     break;
+                 }
+ 
++                // This win meets the budget. A shorter attack is unnecessary.
++                if (attacking && value >= mate_in(2 * limits.puzzleTurns))
++                    break;
++
+                 // Reduce other moves if we have found at least one score improvement
+                 if (depth > 3 && depth < 11 && !is_decisive(value))
+                     depth -= 3;
+@@ -1522,11 +1705,18 @@
+     if (bestValue <= alpha)
+         ss->ttPv = ss->ttPv || (ss - 1)->ttPv;
+ 
++    if (puzzlePlyLimit && attacking && bestMove && !excludedMove && !threads.stop
++        && bestValue >= mate_in(puzzlePlyLimit) && bestValue < mate_in(ss->ply)
++        && (bestValue >= beta || PvNode))
++        Puzzle::remember_attack(tt, pos, puzzleDefender, bestMove,
++                                VALUE_MATE - bestValue - ss->ply, depth);
++
+     // Step 24. Write gathered information in transposition table. Note that the
+     // static evaluation is saved as it was before correction history.
+     if (!excludedMove && !(rootNode && pvIdx))
+         ttWriter.write(posKey, value_to_tt(bestValue, ss->ply), ss->ttPv,
+-                       bestValue >= beta    ? BOUND_LOWER
++                       bestValue >= beta || (attacking && bestMove && bestValue >= mate_in(2 * limits.puzzleTurns))
++                         ? BOUND_LOWER
+                        : PvNode && bestMove ? BOUND_EXACT
+                                             : BOUND_UPPER,
+                        moveCount != 0 ? depth : std::min(MAX_PLY - 1, depth + 6), bestMove,
+@@ -1588,9 +1778,21 @@
+     if (PvNode && selDepth < ss->ply + 1)
+         selDepth = ss->ply + 1;
+ 
++    // Dense capture sequences can keep a slow worker in quiescence
++    // past the deadline. Only the main thread updates the shared clock.
++    if (limits.puzzleTurns && limits.movetime)
++    {
++        if (is_mainthread())
++            main_manager()->check_time(*this);
++        if (threads.stop.load(std::memory_order_relaxed))
++            return VALUE_ZERO;
++    }
++
+     // Step 2. Check for repetition or maximum ply reached
+     Value result = VALUE_NONE;
+-    if (pos.rule_judge(result, ss->ply))
++    if (limits.puzzleTurns && pos.puzzle_cycle(ss->ply))
++        return VALUE_DRAW;
++    if (!limits.puzzleTurns && pos.rule_judge(result, ss->ply))
+         return result;
+     if (result != VALUE_NONE)
+     {
+@@ -1614,19 +1816,48 @@
+ 
+     assert(0 <= ss->ply && ss->ply < MAX_PLY);
+ 
++    if (puzzlePlyLimit && ss->ply >= puzzlePlyLimit)
++        return Puzzle::at_limit(pos, ss->ply);
++
+     // Step 3. Transposition table lookup
+-    posKey                         = pos.key();
++    posKey = limits.puzzleTurns
++             ? Puzzle::search_key(pos, puzzleDefender, puzzlePlyLimit, ss->ply)
++             : pos.key();
+     auto [ttHit, ttData, ttWriter] = tt.probe(posKey);
++    if (puzzlePlyLimit)
++        Puzzle::import_mate(tt, pos, puzzleDefender, puzzlePlyLimit - ss->ply, ttHit, ttData);
+ 
+     ss->ttHit    = ttHit;
+     ttData.move  = ttHit ? ttData.move : Move::none();
+-    ttData.value = ttHit ? value_from_tt(ttData.value, ss->ply, pos.rule60_count()) : VALUE_NONE;
++    ttData.value = ttHit ? value_from_tt(ttData.value, ss->ply, limits.puzzleTurns ? 0 : pos.rule60_count()) : VALUE_NONE;
+     pvHit        = ttHit && ttData.is_pv;
+ 
+     // At non-PV nodes we check for an early TT cutoff
+     if (!PvNode && ttData.depth >= DEPTH_QS && is_valid(ttData.value)
+         && (ttData.bound & (ttData.value >= beta ? BOUND_LOWER : BOUND_UPPER)))
+         return ttData.value;
++
++    // A material evaluation at a quiet leaf misses a threat of mate in one.
++    // Probe both checks by the attacker and *all* replies to a quiet threat.
++    if (limits.puzzleTurns && ss->ply + 4 < MAX_PLY)
++    {
++        const bool attack = pos.side_to_move() != puzzleDefender;
++        const int horizon = attack || threadIdx % 4 == 3 ? 2 : 1;
++        const int turns = std::min(horizon, limits.puzzleTurns - ss->ply / 2);
++        int budget = attack ? 80 : 250;
++        if (turns > 0 && (attack ? Puzzle::probe<true>(pos, turns, budget, pv, puzzleMisses)
++                                : !ss->inCheck && Puzzle::probe<false>(pos, turns, budget, pv, puzzleMisses)))
++        {
++            if (PvNode)
++                Puzzle::copy_line(*ss->pv, pv);
++            const int length = int(pv.size());
++            ttWriter.write(posKey, attack ? mate_in(length) : mated_in(length), pvHit,
++                           attack ? BOUND_LOWER : BOUND_UPPER, 10,
++                           length ? pv.moves[0] : Move::none(), VALUE_NONE, tt.generation());
++            const int plies = ss->ply + int(pv.size());
++            return attack ? mate_in(plies) : mated_in(plies);
++        }
++    }
+ 
+     // Step 4. Static evaluation of the position
+     Value unadjustedStaticEval = VALUE_NONE;
+@@ -1744,6 +1975,9 @@
+         undo_move(pos, move);
+ 
+         assert(value > -VALUE_INFINITE && value < VALUE_INFINITE);
++
++        if (limits.puzzleTurns && threads.stop.load(std::memory_order_relaxed))
++            return VALUE_ZERO;
+ 
+         // Step 8. Check for a new best move
+         if (value > bestValue)
+@@ -1811,8 +2045,22 @@
+ // Evaluate the current position of the game tree, from the point of view of
+ // the side to move.
+ Value Search::Worker::evaluate(const Position& pos) {
+-    return Eval::evaluate(network[numaAccessToken], pos, accumulatorStack, refreshTable,
+-                          optimism[pos.side_to_move()]);
++    Value score = Eval::evaluate(network[numaAccessToken], pos, accumulatorStack, refreshTable,
++                                 optimism[pos.side_to_move()]);
++    if (!limits.puzzleTurns)
++        return score;
++
++    // Once a side is comfortably ahead, chasing additional material can
++    // hide a slower win or a sacrifice. Keep the sign and move ordering
++    // signal, compressing only the large static estimates in puzzle mode.
++    // A static estimate still cannot qualify as mate.
++    if (std::abs(score) > 900)
++        score = (score > 0 ? 1 : -1) * (900 + (std::abs(score) - 900) / 8);
++
++    // Quiet moves that close a king exit can lead to mate despite a lower
++    // material score. Mobility only guides search, never the decision.
++    const int exits = Puzzle::king_exits<false>(pos, puzzleDefender);
++    return score + (pos.side_to_move() == puzzleDefender ? 30 : -30) * exits;
+ }
+ 
+ namespace {
+@@ -1962,6 +2210,9 @@
+     // When using nodes, ensure checking rate is not lower than 0.1% of nodes
+     callsCnt = worker.limits.nodes ? std::min(512, int(worker.limits.nodes / 1024)) : 512;
+ 
++    if (worker.limits.puzzleTurns)
++        callsCnt = std::min(64, callsCnt);
++
+     static TimePoint lastInfoTime = now();
+ 
+     TimePoint elapsed = tm.elapsed([&worker]() { return worker.threads.nodes_searched(); });
+--- a/src/search.h
++++ b/src/search.h
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -178,6 +179,7 @@
+ 
+     bool use_time_management() const { return time[WHITE] || time[BLACK]; }
+ 
++    int puzzleTurns = 0;
+     std::vector<std::string> searchmoves;
+     TimePoint                time[COLOR_NB], inc[COLOR_NB], npmsec, movetime, startTime;
+     int                      movestogo, depth, mate, perft, infinite;
+@@ -223,6 +225,8 @@
+ };
+ 
+ struct InfoFull: InfoShort {
++    int noMate = 0;
++    bool proved = false;
+     int              selDepth;
+     usize            multiPV;
+     std::string_view wdl;
+@@ -326,6 +330,14 @@
+ 
+    private:
+     bool iterative_deepening();
++    void probe_puzzle(bool finish = false);
++    void prove_counter(TimePoint deadline);
++    void prove_defense(TimePoint deadline);
++    bool publish_proof();
++    RootPVMoves puzzleLine;
++    Color puzzleDefender = COLOR_NB;
++    int   puzzlePlyLimit = 0;
++    std::array<Key, 8192> puzzleMisses;
+ 
+     void do_move(Position& pos, const Move move, StateInfo& st, Stack* const ss);
+     void
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -88,7 +88,12 @@
+       [this](const auto& i) { on_update_full(i, engine.get_options()["UCI_ShowWDL"]); });
+     engine.set_on_start([]() {});
+     engine.set_on_bestmove([](const auto& bm, const auto& p) { on_bestmove(bm, p); });
+-    engine.set_on_verify_network([](const auto& s) { print_info_string(s); });
++    engine.set_on_verify_network([this](const auto& s) {
++        // Keep verification and error reporting. Skip the repeated network
++        // banner when the application only needs a timed puzzle decision.
++        if (!verifyingPuzzle || s.find("ERROR:") != std::string_view::npos)
++            print_info_string(s);
++    });
+ }
+ 
+ void UCIEngine::loop() {
+@@ -131,12 +136,7 @@
+         else if (token == "setoption")
+             setoption(is);
+         else if (token == "go")
+-        {
+-            // send info strings after the go command is sent for old GUIs and python-chess
+-            print_info_string(engine.numa_config_information_as_string());
+-            print_info_string(engine.thread_allocation_information_as_string());
+             go(is);
+-        }
+         else if (token == "position")
+             position(is);
+         else if (token == "ucinewgame")
+@@ -219,6 +219,9 @@
+             is >> limits.nodes;
+         else if (token == "movetime")
+             is >> limits.movetime;
++        // LiXiangQi, 2026-12-18. Off-tree mate search uses the remaining player turns.
++        else if (token == "puzzlemate")
++            is >> limits.puzzleTurns;
+         else if (token == "mate")
+             is >> limits.mate;
+         else if (token == "perft")
+@@ -238,11 +241,22 @@
+ void UCIEngine::go(std::istringstream& is) {
+ 
+     Search::LimitsType limits = parse_limits(is);
++    if (!limits.puzzleTurns)
++    {
++        const auto bannerStart = now();
++        print_info_string(engine.numa_config_information_as_string());
++        print_info_string(engine.thread_allocation_information_as_string());
++        limits.startTime += now() - bannerStart;
++    }
+ 
+     if (limits.perft)
+         perft(limits);
+     else
++    {
++        verifyingPuzzle = limits.puzzleTurns != 0;
+         engine.go(limits);
++        verifyingPuzzle = false;
++    }
+ }
+ 
+ void UCIEngine::bench(std::istream& args) {
+@@ -643,7 +657,9 @@
+     ss << " depth " << info.depth                 //
+        << " seldepth " << info.selDepth           //
+        << " multipv " << info.multiPV             //
+-       << " score " << format_score(info.score);  //
++       << " score " << (info.noMate ? "nomate " + std::to_string(info.noMate) : format_score(info.score));
++    if (info.proved)
++        ss << " proved";  //
+ 
+     if (!info.bound.empty())
+         ss << " " << info.bound;
+--- a/src/uci.h
++++ b/src/uci.h
+@@ -76,6 +76,9 @@
+ 
+     void init_search_update_listeners();
+ 
++    // LiXiangQi, 2026-12-18. Suppress repeated setup messages during go.
++    bool verifyingPuzzle = false;
++
+     [[noreturn]] void terminate_on_critical_error(const std::string& message);
+ };
+ 
+--- a/src/thread.cpp
++++ b/src/thread.cpp
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -36,6 +37,7 @@
+ #include "memory.h"
+ #include "movegen.h"
+ #include "search.h"
++#include "puzzle_solver.h"
+ #include "timeman.h"
+ #include "types.h"
+ #include "uci.h"
+@@ -295,6 +297,15 @@
+ 
+     main_thread()->wait_for_search_finished();
+ 
++    if (limits.puzzleTurns < 0 || limits.puzzleTurns > Puzzle::MaxTurns)
++        limits.puzzleTurns = 0;
++
++    // Reserve time for dispatch, scheduling jitter, worker joins and
++    // publishing the final move inside the original search budget.
++    if (limits.puzzleTurns && limits.movetime > 0)
++        limits.movetime -= std::min<TimePoint>(60, limits.movetime / 10);
++
++    puzzleHasLongMate.store(false, std::memory_order_relaxed);
+     main_manager()->stopOnPonderhit = stop = false;
+     main_manager()->ponder                 = limits.ponderMode;
+ 
+@@ -310,7 +321,7 @@
+             rootMoves.emplace_back(move);
+     }
+ 
+-    if (rootMoves.empty())
++    if (rootMoves.empty() && (!limits.puzzleTurns || limits.searchmoves.empty()))
+         for (const auto& m : MoveList<LEGAL>(pos))
+             rootMoves.emplace_back(m);
+ 
+--- a/src/thread.h
++++ b/src/thread.h
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -152,6 +153,7 @@
+     void ensure_network_replicated();
+ 
+     std::atomic_bool stop, increaseDepth;
++    std::atomic_bool puzzleHasLongMate{false};
+ 
+     auto cbegin() const noexcept { return threads.cbegin(); }
+     auto begin() noexcept { return threads.begin(); }
+--- a/src/movegen.h
++++ b/src/movegen.h
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -33,6 +34,7 @@
+     QUIETS,
+     EVASIONS,
+     PSEUDO_LEGAL,
++    CHECK_CANDIDATES,
+     LEGAL
+ };
+ 
+--- a/src/movegen.cpp
++++ b/src/movegen.cpp
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -40,10 +41,21 @@
+     while (bb)
+     {
+         Square   from = pop_lsb(bb);
++        // Discovered checks and a cannon moving along its own ray
++        // require the full list. Other moves must give a direct check.
++        Bitboard candidates = target;
++        if constexpr (Type == CHECK_CANDIDATES)
++            if (!(pos.blockers_for_king(~Us) & from)
++                && !(Pt == CANNON && (pos.check_squares(ROOK) & from)))
++            {
++                candidates &= pos.check_squares(Pt);
++                if (!candidates)
++                    continue;
++            }
+         Bitboard b    = 0;
+         if constexpr (Pt != CANNON)
+             b = (Pt != PAWN ? attacks_bb<Pt>(from, pos.pieces()) : attacks_bb<PAWN>(from, Us))
+-              & target;
++              & candidates;
+         else
+         {
+             // Generate cannon capture moves.
+@@ -54,9 +66,8 @@
+             if (Type != CAPTURES)
+                 b |= attacks_bb<ROOK>(from, pos.pieces()) & ~pos.pieces();
+ 
+-            // Restrict to target if in evasion generation
+-            if (Type == EVASIONS)
+-                b &= target;
++            if constexpr (Type == EVASIONS || Type == CHECK_CANDIDATES)
++                b &= candidates;
+         }
+ 
+         while (b)
+@@ -81,7 +92,7 @@
+ Move* generate_all(const Position& pos, Move* moveList) {
+ 
+     const Square ksq    = pos.king_square(Us);
+-    Bitboard     target = Type == PSEUDO_LEGAL ? ~pos.pieces(Us)
++    Bitboard     target = (Type == PSEUDO_LEGAL || Type == CHECK_CANDIDATES) ? ~pos.pieces(Us)
+                         : Type == CAPTURES     ? pos.pieces(~Us)
+                                                : ~pos.pieces();  // QUIETS
+ 
+@@ -118,6 +129,7 @@
+ template Move* generate<CAPTURES>(const Position&, Move*);
+ template Move* generate<QUIETS>(const Position&, Move*);
+ template Move* generate<PSEUDO_LEGAL>(const Position&, Move*);
++template Move* generate<CHECK_CANDIDATES>(const Position&, Move*);
+ 
+ 
+ // generate<EVASIONS> generates all pseudo-legal check evasions when the side
+--- a/src/attacks.h
++++ b/src/attacks.h
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -29,46 +30,36 @@
+ 
+ namespace Stockfish::Attacks {
+ 
+-#ifdef USE_PEXT
+-    #define IF_NOT_PEXT(...)
+-using MagicMask = u32;
+-#else
+-    #define IF_NOT_PEXT(...) __VA_ARGS__
+-using MagicMask = Bitboard;
+-#endif
+-
+-// Magic holds all magic bitboards relevant data for a single square
+-struct Magic {
+-    Bitboard   mask;
+-    MagicMask* attacks;
+-    unsigned   shift;
+-#ifdef USE_PEXT
+-    Bitboard pseudoAttacks;
+-#else
+-    Bitboard magic;
+-#endif
+-
+-    // Compute the attack's index using the 'magic bitboards' approach
+-    unsigned index(Bitboard occupied) const {
+-
+-#ifdef USE_PEXT
+-        return unsigned(pext(occupied, mask, shift));
+-#else
+-        return unsigned(((occupied & mask) * magic) >> shift);
+-#endif
+-    }
+-
+-    Bitboard attack_bb(Bitboard occupied) const {
+-#ifdef USE_PEXT
+-        return pdep(attacks[index(occupied)], pseudoAttacks);
+-#else
+-        return attacks[index(occupied)];
+-#endif
++// Small independent rank/file tables replace the wide sliding-piece index.
++// Only seven interior files and eight interior ranks can block a ray.
++struct Slider {
++    Bitboard rank[128];
++    Bitboard file[256];
++    Bitboard at(Square s, Bitboard occupied) const {
++        const auto r = unsigned(occupied >> (9 * rank_of(s) + 1)) & 127;
++        const auto v = u64(occupied >> (9 + file_of(s))) & 0x8040201008040201ULL;
++        const auto f = (v * 0x0101010101010101ULL) >> 56;
++        return rank[r] | file[f];
+     }
+ };
+-
+-void         init();
+-const Magic& magic(Square s, PieceType pt);
++extern Slider RookRays[SQUARE_NB], CannonRays[SQUARE_NB];
++
++template<PieceType Pt>
++struct Leaper {
++    // A knight's four legs are orthogonal. Incoming knight attacks and
++    // elephant eyes use the four diagonal neighbors. Pack into four bits.
++    static constexpr u32 mask = Pt == KNIGHT ? 0x80a02u : 0x140005u;
++    Bitboard board[16];
++    static unsigned index(Square s, Bitboard occupied) {
++        u32 local = u32((occupied << 10) >> s);
++        return ((local & mask) * (Pt == KNIGHT ? 0x20100201u : 0x20000403u)) >> 28;
++    }
++};
++extern Leaper<KNIGHT> Knights[SQUARE_NB];
++extern Leaper<KNIGHT_TO> Incoming[SQUARE_NB];
++extern Leaper<BISHOP> Bishops[SQUARE_NB];
++
++void init();
+ 
+ extern Bitboard LineBB[SQUARE_NB][SQUARE_NB];
+ extern Bitboard BetweenBB[SQUARE_NB][SQUARE_NB];
+@@ -285,12 +276,11 @@
+ 
+     switch (Pt)
+     {
+-    case ROOK :
+-    case CANNON :
+-    case BISHOP :
+-    case KNIGHT :
+-    case KNIGHT_TO :
+-        return magic(s, Pt).attack_bb(occupied);
++    case ROOK : return RookRays[s].at(s, occupied);
++    case CANNON : return CannonRays[s].at(s, occupied);
++    case BISHOP : return Bishops[s].board[Leaper<BISHOP>::index(s, occupied)];
++    case KNIGHT : return Knights[s].board[Leaper<KNIGHT>::index(s, occupied)];
++    case KNIGHT_TO : return Incoming[s].board[Leaper<KNIGHT_TO>::index(s, occupied)];
+     default :
+         return PseudoAttacks[Pt][s];
+     }
+--- a/src/attacks.cpp
++++ b/src/attacks.cpp
+@@ -1,3 +1,4 @@
++// Modified by LiXiangQi for bounded puzzle search, 2026-12-18.
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+@@ -20,10 +21,6 @@
+ 
+ #include <array>
+ 
+-#ifndef USE_PEXT
+-    #include "magics.h"
+-#endif
+-
+ #include "misc.h"
+ 
+ namespace Stockfish::Attacks {
+@@ -33,33 +30,45 @@
+ Bitboard RayPassBB[SQUARE_NB][SQUARE_NB];
+ Bitboard LeaperPassBB[SQUARE_NB][SQUARE_NB];
+ 
++Slider RookRays[SQUARE_NB], CannonRays[SQUARE_NB];
++Leaper<KNIGHT> Knights[SQUARE_NB];
++Leaper<KNIGHT_TO> Incoming[SQUARE_NB];
++Leaper<BISHOP> Bishops[SQUARE_NB];
++
+ namespace {
+-
+-Magic RookMagics[SQUARE_NB];
+-Magic CannonMagics[SQUARE_NB];
+-Magic BishopMagics[SQUARE_NB];
+-Magic KnightMagics[SQUARE_NB];
+-Magic KnightToMagics[SQUARE_NB];
+-
+-std::array<MagicMask, 0x108000> RookTable;      // To store rook attacks
+-std::array<MagicMask, 0x108000> CannonTable;    // To store cannon attacks
+-std::array<MagicMask, 0x228>    BishopTable;    // To store bishop attacks
+-std::array<MagicMask, 0x380>    KnightTable;    // To store knight attacks
+-std::array<MagicMask, 0x3E0>    KnightToTable;  // To store by knight attacks
+-
+-template<PieceType pt>
+-void init_magics(MagicMask table[], Magic magics[] IF_NOT_PEXT(, const Bitboard magicsInit[]));
+-
++template<PieceType Pt>
++void init_rays(Square s, Slider& table) {
++    for (unsigned r = 0; r < 128; ++r) {
++        Bitboard b = Bitboard(r) << (9 * rank_of(s) + 1);
++        table.rank[r] = sliding_attack<Pt>(s, b) & rank_bb(s);
++    }
++    for (unsigned f = 0; f < 256; ++f) {
++        Bitboard b = 0;
++        for (int i = 0; i < 8; ++i)
++            if ((f >> i) & 1)
++                b |= Bitboard(1) << (9 * (i + 1) + file_of(s));
++        table.file[f] = sliding_attack<Pt>(s, b) & file_bb(s);
++    }
+ }
++template<PieceType Pt>
++void init_leaper(Square s, Leaper<Pt>& table) {
++    u32 pattern = 0;
++    do {
++        const Bitboard b = (Bitboard(pattern) << s) >> 10;
++        table.board[table.index(s, b)] = lame_leaper_attack<Pt>(s, b);
++        pattern = (pattern - table.mask) & table.mask;
++    } while (pattern);
++}
++} // namespace
+ 
+ void init() {
+-
+-    init_magics<ROOK>(RookTable.data(), RookMagics IF_NOT_PEXT(, RookMagicsInit));
+-    init_magics<CANNON>(CannonTable.data(), CannonMagics IF_NOT_PEXT(, RookMagicsInit));
+-    init_magics<BISHOP>(BishopTable.data(), BishopMagics IF_NOT_PEXT(, BishopMagicsInit));
+-    init_magics<KNIGHT>(KnightTable.data(), KnightMagics IF_NOT_PEXT(, KnightMagicsInit));
+-    init_magics<KNIGHT_TO>(KnightToTable.data(), KnightToMagics IF_NOT_PEXT(, KnightToMagicsInit));
+-
++    for (Square s = SQ_A0; s <= SQ_I9; ++s) {
++        init_rays<ROOK>(s, RookRays[s]);
++        init_rays<CANNON>(s, CannonRays[s]);
++        init_leaper(s, Knights[s]);
++        init_leaper(s, Incoming[s]);
++        init_leaper(s, Bishops[s]);
++    }
+     for (Square s1 = SQ_A0; s1 <= SQ_I9; ++s1)
+     {
+         for (Square s2 = SQ_A0; s2 <= SQ_I9; ++s2)
+@@ -93,88 +102,4 @@
+     }
+ }
+ 
+-const Magic& magic(Square s, PieceType pt) {
+-
+-    assert(is_ok(s));
+-
+-    switch (pt)
+-    {
+-    case ROOK :
+-        return RookMagics[s];
+-    case CANNON :
+-        return CannonMagics[s];
+-    case BISHOP :
+-        return BishopMagics[s];
+-    case KNIGHT :
+-        return KnightMagics[s];
+-    case KNIGHT_TO :
+-        return KnightToMagics[s];
+-    default :
+-        sf_unreachable();
+-    }
+-}
+-
+-namespace {
+-
+-// Computes all rook, cannon, bishop and knight attacks at startup.
+-template<PieceType pt>
+-void init_magics(MagicMask table[], Magic magics[] IF_NOT_PEXT(, const Bitboard magicsInit[])) {
+-
+-    Bitboard edges, b;
+-    u64      size = 0;
+-
+-    for (Square s = SQ_A0; s <= SQ_I9; ++s)
+-    {
+-        // Board edges are not considered in the relevant occupancies
+-        edges = ((Rank0BB | Rank9BB) & ~rank_bb(s)) | ((FileABB | FileIBB) & ~file_bb(s));
+-
+-        // Given a square 's', the mask is the bitboard of sliding attacks from
+-        // 's' computed on an empty board. The index must be big enough to contain
+-        // all the attacks for each possible subset of the mask and so is 2 power
+-        // the number of 1s of the mask.
+-        Magic& m = magics[s];
+-        m.mask   = pt == ROOK   ? sliding_attack<pt>(s, 0)
+-                 : pt == CANNON ? RookMagics[s].mask
+-                                : lame_leaper_path<pt>(s);
+-        if (pt != KNIGHT_TO)
+-            m.mask &= ~edges;
+-
+-#ifdef USE_PEXT
+-        if constexpr (pt == ROOK || pt == CANNON)
+-            m.pseudoAttacks = sliding_attack<ROOK>(s, 0);
+-        else
+-            m.pseudoAttacks = lame_leaper_attack<pt>(s, 0);
+-
+-        m.shift = popcount(u64(m.mask));
+-#else
+-        m.magic = magicsInit[s];
+-        m.shift = 128 - popcount(m.mask);
+-#endif
+-
+-        // Set the offset for the attacks table of the square. We have individual
+-        // table sizes for each square with "Fancy Magic Bitboards".
+-        m.attacks = s == SQ_A0 ? table : magics[s - 1].attacks + size;
+-
+-        // Use Carry-Rippler trick to enumerate all subsets of masks[s] and
+-        // store the corresponding attack bitboard in m.attacks.
+-        b = size = 0;
+-        do
+-        {
+-            Bitboard attacks =
+-              pt == ROOK || pt == CANNON ? sliding_attack<pt>(s, b) : lame_leaper_attack<pt>(s, b);
+-
+-#ifdef USE_PEXT
+-            m.attacks[m.index(b)] = u32(pext(attacks, m.pseudoAttacks, 16));
+-#else
+-            m.attacks[m.index(b)] = attacks;
+-#endif
+-
+-            size++;
+-            b = (b - m.mask) & m.mask;
+-        } while (b);
+-    }
+-}
+-
+-}
+-
+ }  // namespace Stockfish::Attacks

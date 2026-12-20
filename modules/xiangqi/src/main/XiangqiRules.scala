@@ -307,12 +307,15 @@ object XiangqiRules:
           // Historical exports and offline analysis recovery contain these pawn aliases.
           // Keep every legal candidate; resolveNotation still rejects ambiguity.
           val legacyPawnSubject = expected.startsWith("+p") || expected.startsWith("-p")
+          // Advisors and elephants can share a file. Many scores still give the file
+          // because the direction alone distinguishes the two legal origins.
+          val byFile = expected.length == 4 && expected(1).isDigit && "ae仕士相象".contains(expected.head)
           legal.filter(uci =>
-            normalized(wxf(current.board, uci)) == expected ||
+            normalized(wxf(current.board, uci, forceFile = byFile)) == expected ||
               (legacyPawnSubject && normalized(
                 wxf(current.board, uci, legacyPawnPairs = true)
               ) == expected) ||
-              normalized(chinese(current.board, uci)) == expected
+              normalized(chinese(current.board, uci, forceFile = byFile)) == expected
           ) match
             case Vector() => Left(s"Unknown or illegal Xiangqi notation at ply ${game.state.ply + 1}: $token")
             case candidates => Right(candidates)
@@ -567,6 +570,9 @@ object XiangqiRules:
       fullMove = position.fullMove + position.turn.fold(0, 1)
     )
 
+  private[xiangqi] def diagramFen(board: Board, side: Side): String =
+    encode(Decoded(board, side, 0, 1))
+
   private def encode(position: Decoded): String =
     val ranks = (position.board.variant.ranks to 1 by -1).map: rank =>
       val encoded = StringBuilder()
@@ -591,7 +597,12 @@ object XiangqiRules:
     else "-"
     s"${ranks.mkString("/")} $turn $variant - ${position.halfMove} ${position.fullMove}"
 
-  private def wxf(board: Board, uci: Uci, legacyPawnPairs: Boolean = false): String =
+  private def wxf(
+      board: Board,
+      uci: Uci,
+      legacyPawnPairs: Boolean = false,
+      forceFile: Boolean = false
+  ): String =
     if board.variant == GameVariant.Jungle then return uci.value
     val orig = Square.fromKey(uci.orig).getOrElse(throw Error(s"Invalid Xiangqi origin: ${uci.orig}"))
     val dest = Square.fromKey(uci.dest).getOrElse(throw Error(s"Invalid Xiangqi destination: ${uci.dest}"))
@@ -626,7 +637,7 @@ object XiangqiRules:
       // WXF uses pawn order and file for three or more pawns, or multiple tandem pawn files.
       if piece.role == Role.Soldier && (sameFile.size >= 3 || multiplePawnFiles) then
         s"${sameFile.indexOf(orig) + 1}${fileNumber(orig.file, red, board.variant.files)}"
-      else if sameFile.size == 2 then
+      else if sameFile.size == 2 && !forceFile then
         val frontOrRear = if orig == sameFile.head then "+" else "-"
         s"$frontOrRear$roleName"
       else s"$roleName${fileNumber(orig.file, red, board.variant.files)}"
@@ -639,7 +650,7 @@ object XiangqiRules:
       else (if forward then "+" else "-") -> math.abs(dest.rank - orig.rank)
     s"$subject$action$target"
 
-  private def chinese(board: Board, uci: Uci): String =
+  private def chinese(board: Board, uci: Uci, forceFile: Boolean = false): String =
     if board.variant == GameVariant.Jungle then return uci.value
     val orig = Square.fromKey(uci.orig).getOrElse(throw Error(s"Invalid Xiangqi origin: ${uci.orig}"))
     val dest = Square.fromKey(uci.dest).getOrElse(throw Error(s"Invalid Xiangqi destination: ${uci.dest}"))
@@ -669,7 +680,7 @@ object XiangqiRules:
       .toVector
       .sortBy(_.rank)(using if red then Ordering.Int.reverse else Ordering.Int)
     val subject =
-      sameFile.size match
+      (if forceFile then 1 else sameFile.size) match
         case 1 => s"$pieceName${chineseNumber(fileNumber(orig.file, red, board.variant.files), red)}"
         case 2 => s"${if orig == sameFile.head then "前" else "后"}$pieceName"
         // In Jieqi, a covered starting slot can share a file with both revealed

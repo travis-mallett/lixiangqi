@@ -31,7 +31,7 @@ and the existing `target/universal/stage/lib/` JARs. Build those once with the
 repository's SBT `stage` command if missing or stale. On this Windows checkout:
 
 ```powershell
-& .tools/jdk-21/jdk-21.0.11+10/bin/java.exe '-Dsbt.server.autostart=false' -jar .tools/sbt/sbt-launch-2.0.3.jar stage
+& .runtime/jdk-21/jdk-21.0.11+10/bin/java.exe '-Dsbt.server.autostart=false' -jar .runtime/sbt/sbt-launch-2.0.3.jar stage
 ```
 
 Discover the installed JDK patch directory if it differs. `--java` and

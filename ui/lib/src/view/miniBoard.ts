@@ -1,6 +1,8 @@
 // no side effects allowed due to re-export by index.ts
 
 import {
+  boardDefinitionForFen,
+  boardLayout,
   boardPresentation,
   coordinateMove,
   recordedPosition,
@@ -194,14 +196,16 @@ const startMiniGameReplay = (
   schedule(nextMoveDelayMillis(0));
 };
 
-export const initMiniBoard = (node: HTMLElement): void => {
+function miniBoardOptions(node: HTMLElement): MiniBoardOptions {
   const [fen, orientation, lm] = node.getAttribute('data-state')!.split(',');
-  initMiniBoardWith(node, {
+  return {
     fen,
     orientation: orientation === 'black' ? 'black' : 'red',
     lastMove: lm ? coordinateMove(lm) : undefined,
-  });
-};
+  };
+}
+
+export const initMiniBoard = (node: HTMLElement): void => initMiniBoardWith(node, miniBoardOptions(node));
 
 export interface MiniBoardOptions {
   fen: string;
@@ -212,7 +216,8 @@ export interface MiniBoardOptions {
 }
 
 export const initMiniBoardWith = (node: HTMLElement, options: MiniBoardOptions): void => {
-  getBoard(node)?.destroy();
+  cancelDeferred(node);
+  domData.get(node, 'board')?.destroy();
   const position = xiangqiPosition(options.fen, options.lastMove?.join(''));
   const presentation = {
     ...boardPresentation(options.purpose ?? 'thumbnail', options.orientation === 'black' ? 'black' : 'red'),
@@ -221,11 +226,56 @@ export const initMiniBoardWith = (node: HTMLElement, options: MiniBoardOptions):
   domData.set(node, 'board', createXiangqiBoard(node, position, presentation));
 };
 
-export const initMiniBoards = (parent?: HTMLElement): void =>
-  Array.from((parent || document).getElementsByClassName('mini-board--init')).forEach((el: HTMLElement) => {
+// Only independent diagrams can defer their first mount. Live games and
+// recorded clocks start immediately and keep their original event timeline.
+const deferred = new WeakMap<HTMLElement, MiniBoardOptions>();
+let nearViewport: IntersectionObserver | undefined;
+
+function cancelDeferred(node: HTMLElement): void {
+  if (!deferred.delete(node)) return;
+  nearViewport?.unobserve(node);
+  node.classList.remove('board-pending');
+}
+
+export function initMiniBoardWhenNear(node: HTMLElement, options: MiniBoardOptions): void {
+  if (typeof IntersectionObserver === 'undefined' || domData.get(node, 'board'))
+    return initMiniBoardWith(node, options);
+  nearViewport ??= new IntersectionObserver(
+    entries => {
+      for (const entry of entries) {
+        const el = entry.target as HTMLElement;
+        const options = deferred.get(el);
+        if (options && entry.isIntersecting && el.isConnected) initMiniBoardWith(el, options);
+      }
+    },
+    { rootMargin: '1600px 0px' },
+  );
+  const layout = boardLayout(boardDefinitionForFen(options.fen).geometry);
+  node.style.setProperty('--board-aspect-ratio', String(layout.canvasWidth / layout.canvasHeight));
+  node.classList.add('board-pending');
+  deferred.set(node, options);
+  nearViewport.observe(node);
+}
+
+export function destroyMiniBoards(container: Element): void {
+  for (const el of container.querySelectorAll<HTMLElement>('.cg-wrap')) {
+    cancelDeferred(el);
+    const board: BoardView | undefined = domData.get(el, 'board');
+    if (board) {
+      board.destroy();
+      domData.set(el, 'board', undefined);
+    }
+  }
+}
+
+export const initMiniBoards = (parent?: HTMLElement): void => {
+  const nodes = Array.from((parent || document).getElementsByClassName('mini-board--init'));
+  nodes.forEach((el: HTMLElement, index) => {
     el.classList.remove('mini-board--init');
-    initMiniBoard(el);
+    if (index < 8) initMiniBoard(el);
+    else initMiniBoardWhenNear(el, miniBoardOptions(el));
   });
+};
 
 export const renderClock = (color: Color, time: number): VNode =>
   h(`span.mini-game__clock.mini-game__clock--${color}`, {
@@ -296,7 +346,11 @@ export const initMiniGame = (
   return node.getAttribute('data-live');
 };
 
-export const getBoard = (node: HTMLElement): BoardView | undefined => domData.get(node, 'board');
+export function getBoard(node: HTMLElement): BoardView | undefined {
+  const options = deferred.get(node);
+  if (options) initMiniBoardWith(node, options);
+  return domData.get(node, 'board');
+}
 
 export const initMiniGames = (parent?: HTMLElement): void => {
   const nodes = Array.from((parent || document).getElementsByClassName('mini-game--init')),

@@ -16,6 +16,7 @@ import {
   type BoardView,
 } from '../src';
 import { janggiOctagonPoints, janggiOctagonRayDistance } from '../src/layout';
+import { syncDraggedPiece } from '../src/motion';
 import { graphPoint } from '../src/renderer/graphGeometry';
 
 interface Effect {
@@ -127,6 +128,28 @@ function mount(definition: BoardDefinition, reducedMotion = false) {
   return { board, before, after, from, to, cues };
 }
 
+for (const definition of [standardXiangqi, threeKingdoms])
+  test(`${definition.id}: the destination and shadow follow a dragged face and return on release`, async () => {
+    const { board, after } = mount(definition);
+    board.display(after, { kind: 'jump' });
+    await tick();
+    const marker = board.element.querySelector('.board-marker.last-move-destination')!;
+    const highlight = marker.querySelector('.xiangqi-last-move-highlight')!;
+    const root = board.element.querySelector<HTMLElement>('piece.xiangqi-last-move-piece')!;
+    const shadow = board.element.querySelector<HTMLElement>('.xiangqi-piece-shadow')!;
+    root.classList.add('dragging');
+    root.style.transform = 'translate(81px, 63px)';
+    syncDraggedPiece(root);
+    assert.equal(highlight.parentElement, root);
+    assert.equal(shadow.style.transform, root.style.transform);
+    root.classList.remove('dragging');
+    // Both adapters redraw on pointer release without a new position.
+    board.redraw();
+    await tick();
+    assert.equal(board.element.querySelectorAll('.xiangqi-last-move-highlight').length, 1);
+    assert.ok(board.element.querySelector('.board-marker > .xiangqi-last-move-highlight'));
+  });
+
 test('printed Jungle boards keep the destination on its cell throughout travel', async () => {
   for (const theme of ['jungle-hong-kong', 'jungle-traditional', 'jungle-bamboo']) {
     const { board, after, to } = mount(jungle);
@@ -153,7 +176,7 @@ test('Janggi shadows track each piece diameter on both the board and moving piec
   for (const [role, diameter] of Object.entries({ general: 80, chariot: 66, soldier: 48 })) {
     board.display({ active: 'red', pieces: new Map([['a1', { face: 'up', role, participant: 'red' }]]) });
     await settle();
-    for (const selector of ['cg-board > piece', '.xiangqi-piece-shadow[data-key="a1"]']) {
+    for (const selector of ['cg-board > .board-pieces > piece', '.xiangqi-piece-shadow[data-key="a1"]']) {
       const element = board.element.querySelector<HTMLElement>(selector);
       assert.ok(element, selector);
       assert.ok(

@@ -31,7 +31,7 @@
       object-fit: contain;
     }
 
-    &:not(.auth-provider--google) img {
+    &:not(.auth-provider--google, .auth-provider--pychess) img {
       filter: invert(1);
 
       @include if-light {

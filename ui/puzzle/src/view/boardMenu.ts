@@ -4,6 +4,7 @@ import { toggle } from 'lib';
 import { licon } from 'lib/licon';
 import { renderNodesTxt } from 'lib/tree/notation';
 import { boardMenu as menuDropdown, hl } from 'lib/view';
+import { cmnToggleWrapProp } from 'lib/view/cmn-toggle';
 
 import type PuzzleCtrl from '../ctrl';
 
@@ -21,6 +22,12 @@ export default function (ctrl: PuzzleCtrl) {
         toggle(ctrl.blindfold(), v => ctrl.blindfold(v)),
         true,
       ),
+      cmnToggleWrapProp({
+        id: 'puzzle-move-annotations',
+        name: i18n.site.moveAnnotations,
+        prop: ctrl.moveAnnotations,
+        redraw: ctrl.redraw,
+      }),
     ]),
     studyButton(ctrl),
     h('section.board-menu__links', [

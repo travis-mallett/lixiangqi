@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">Dagens nøtt</string>
   <string name="dailyPuzzle">Dagens nøtt</string>
   <string name="clickToSolve">Klikk for å løse</string>
-  <string name="goodMove">Bra trekk</string>
+  <string name="goodMove">Godt trekk!</string>
   <string name="bestMove">Beste trekk!</string>
   <string name="keepGoing">Fortsett…</string>
   <string name="puzzleSuccess">Korrekt!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">Åpningene du spiller mest av i ratede partier</string>
   <string name="useFindInPage">Bruk søkefunksjonen i nettleseren for å finne favorittåpningen din!</string>
   <string name="useCtrlF">Bruk Ctrl+f for å finne favorittåpningen din!</string>
-  <string name="notTheMove">Det der er ikke trekket!</string>
+  <string name="notTheMove">Nesten!</string>
   <string name="trySomethingElse">Prøv noe annet.</string>
   <string name="ratingX">Rating: %s</string>
   <string name="hidden">skjult</string>
@@ -94,7 +94,7 @@ Spill partier i hurtigsjakk og klassisk sjakk for å øke sjansen for å få med
   <string name="noPuzzlesToShow">Ingenting å vise, løs noen sjakknøtter først!</string>
   <string name="improvementAreasDescription">Øv på disse for å optimalisere framgangen din!</string>
   <string name="strengthDescription">Du gjør det best i disse temaene</string>
-<string name="evaluatingMove">Vurderer trekket</string>
+
   <string name="restart">Start på nytt</string>
   <string name="analyze">Analyser</string>
   <string name="hint">Hint</string>
@@ -104,22 +104,37 @@ Spill partier i hurtigsjakk og klassisk sjakk for å øke sjansen for å få med
   <string name="lineLost">Denne varianten taper</string>
   <string name="restartPuzzle">Start nøtten på nytt</string>
   <string name="tryAnotherMove">Prøv et annet trekk</string>
-  <string name="advantageLost">For mye av fordelen er tapt</string>
+  <string name="advantageLost">Det finnes et bedre trekk</string>
   <string name="tryAgain">Prøv igjen</string>
-  <string name="thisIsTheBestMove">Dette er det beste trekket</string>
-  <string name="continuationAllowed">Ikke det mest effektive trekket, men du kan fortsette.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">Nøtten er løst på %s trekk.</item>
     <item quantity="other">Nøtten er løst på %s trekk.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Løsningsforslag: %s trekk.</item>
-    <item quantity="other">Løsningsforslag: %s trekk.</item>
+  <string name="bestSolution">Beste løsning!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Matt i %s trekk.</item>
+    <item quantity="other">Matt i %s trekk.</item>
   </plurals>
-  <string name="forcedMateLost">Tvunget matt er ikke lenger mulig</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Beste løsning på %s trekk.</item>
+    <item quantity="other">Beste løsning på %s trekk.</item>
+  </plurals>
+  <string name="mateStillForced">Du kan fortsatt sette matt.</string>
+  <string name="advantageHeld">Du har fortsatt overtaket.</string>
+  <string name="noMateFound">Fant ingen matt</string>
+  <string name="preparingPuzzle">Klargjør oppgave…</string>
+  <string name="evaluatingMove">Sjekker trekket…</string>
+  <string name="engineUnavailable">Kunne ikke laste motoren</string>
+  <string name="retryToContinue">Prøv igjen for å fortsette.</string>
+  <string name="noResultRecorded">Ikke vurdert. Prøv igjen.</string>
+  <string name="hintUnavailable">Kunne ikke hente hint</string>
+  <string name="reviewSolution">Se de beste trekkene.</string>
+  <string name="engineDownloadSize">%s MB lastet ned</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Ingen matt på gjenværende trekk</string>
   <string name="moveAllowanceExceeded">Trekkgrensen er nådd</string>
-  <string name="alternativeEvaluationUnavailable">Kunne ikke kontrollere dette trekket. Prøv igjen eller velg et annet trekk. Resultatet er ikke registrert.</string>
-  <string name="solutionBranchesUnavailable">Hovedvarianten er klar. Noen alternative varianter kunne ikke lastes inn. Velg «Prøv igjen» for å laste dem inn.</string>
+  <string name="alternativeEvaluationUnavailable">Kunne ikke sjekke trekket</string>
+  <string name="solutionBranchesUnavailable">Noen varianter mangler.</string>
   <string name="findTheBestMoveForRed">Finn det beste trekket for rød.</string>
   <string name="noQualifyingThemes">Ingen temaer oppfyller kriteriene for denne sammenligningen i den valgte perioden.</string>
 </resources>

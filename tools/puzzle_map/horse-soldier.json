@@ -1,0 +1,350 @@
+{
+  "singleHorseCapturesKing": {
+    "intro": "In xiangqi, you win if the other side has no legal move, even without check. One horse can guard the way out. Your own general can help from across the board.",
+    "cues": [
+      "Count the points the general could step to inside the palace.",
+      "Look for a horse that can guard an exit while leaving the general alone.",
+      "A horse needs a clear first step. Check that point before counting an exit as covered.",
+      "Trace a line from your general. The two generals can never face each other on an open file.",
+      "Cross off any exit already filled by the general’s own side.",
+      "Test a capture too. Would the general be safe after taking your piece?",
+      "Look beyond the palace. Even one legal move by another defender would spoil a stalemate.",
+      "Picture a finish where the general is safe only if it stays exactly where it is.",
+      "Try playing the other side in your head. Leave it without a legal move."
+    ],
+    "questions": [
+      "What would you play if you wanted to win without giving check?",
+      "Which point would the general most like to reach?",
+      "What can a horse guard from a little way off?",
+      "Could your own general help just by standing in the right place?",
+      "Which step looks safe until you trace the horse’s path?",
+      "If the general has to stay put, can anything else move?",
+      "What would the other side do if it were their turn next?"
+    ],
+    "finish": [
+      "Stalemate! The general is safe where it stands, but the other side has no legal move.",
+      "The horse guards a way out. With no move left anywhere on the board, the defender loses.",
+      "The horse took away an escape. The general is free of check and still loses.",
+      "One horse helped close the palace. In xiangqi, trapping every piece wins without check."
+    ]
+  },
+  "elbowHorse": {
+    "intro": "Look one point beyond either end of the palace’s middle row. A horse on this elbow point can reach the middle of the front row and the middle of the back row. Both paths start with the same step.",
+    "cues": [
+      "Find the middle row of the enemy palace. Look one point beyond either end.",
+      "Picture a horse beside the palace. Its first step goes straight in through the side.",
+      "Look down the center file. The elbow horse can reach two points on it.",
+      "Trace the two bends from the elbow, one toward the river and one toward the back edge.",
+      "Check the point just inside the palace. A piece there can block both horse paths.",
+      "Try the general’s forward and backward steps. See which ones run into the horse.",
+      "If the horse guards the exits, look for a teammate to attack the general.",
+      "If the general takes a piece on the center file, could the elbow horse reach it there?",
+      "Watch for a move that clears the way from the elbow into the palace."
+    ],
+    "questions": [
+      "Where could a horse stand to watch two points on the center file?",
+      "Which route into the palace needs just one clear step?",
+      "What happens to the general’s choices on the center file?",
+      "Is anything in the way of the horse’s first step?",
+      "How would the attack change if the general stepped toward the river?",
+      "Who could give check while a horse guards a way out?",
+      "Which part of the palace still needs attention?"
+    ],
+    "finish": [
+      "The horse helps deliver mate from just outside the middle row of the palace.",
+      "Trace the horse’s first step into the palace. Both bends lead to the center file.",
+      "The elbow horse reaches into the palace from the side. The general has no safe reply.",
+      "Follow the palace’s center file. Its front and back points lie within the horse’s reach."
+    ]
+  },
+  "palcornerHorse": {
+    "intro": "Imagine a horse on a corner of the enemy palace. It can reach the middle of each far side. Look for the clear first step on each route, then see where the general could go.",
+    "cues": [
+      "Start at a palace corner. Follow each edge one step, then bend inward like a horse.",
+      "Check all four corners, including the two nearest the river.",
+      "Picture the horse at a corner. Its two paths into the palace start in different directions.",
+      "Look halfway along the two sides across from the corner horse.",
+      "A blocked path along one edge can leave the other path open.",
+      "The palace has a diagonal line through its center. A horse still moves in an L.",
+      "Look for a corner that lets a horse attack the general or a way out.",
+      "Test the general’s captures. Taking a piece may put it within reach of the corner horse.",
+      "Check which palace points a corner horse misses. Look for help there."
+    ],
+    "questions": [
+      "Which palace corner would make a useful home for a horse?",
+      "Where do the two horse paths from a palace corner lead?",
+      "What changes if a piece on a palace edge moves away?",
+      "Which way would the general run from a corner attack?",
+      "Can a horse guard a piece on the far side of the palace?",
+      "What could cover the gap left by a blocked horse path?",
+      "Which point makes the corner so useful here?"
+    ],
+    "finish": [
+      "A horse in the palace corner helps complete the mate. Follow its L across the palace.",
+      "The corner horse can reach past the center to the far side. The general is trapped.",
+      "Look along the edges beside the horse. A clear first step lets it reach into the palace.",
+      "The horse works from inside the palace. Even from a corner it can reach a distant point."
+    ]
+  },
+  "anglerHorse": {
+    "intro": "Find the palace edge nearest the river. A horse just beyond either end of that row can reach the palace center and the nearer back corner. Each path needs its own clear first step.",
+    "cues": [
+      "Look one point outside either end of the front row of the enemy palace.",
+      "From the angler point, trace one horse path to the place where the palace diagonals meet.",
+      "From the angler point, trace a horse path toward the back corner on the same side.",
+      "For the path to the center, check the front corner of the palace for a blocker.",
+      "For the path to the back corner, check the point beside the palace’s middle row.",
+      "Picture a piece entering the palace center with a horse guarding it from outside.",
+      "Try the general’s step toward the center. Remember to check the horse’s first step.",
+      "If one path is blocked, test the other before giving up on the horse.",
+      "Check the far side of the palace for an exit beyond the angler horse’s reach."
+    ],
+    "questions": [
+      "What can a horse reach from beside the front of the palace?",
+      "Who could guard the point where the palace diagonals cross?",
+      "Is the back corner as safe as it looks?",
+      "Which path would open if the front corner were empty?",
+      "What changes if the general takes a piece near the center?",
+      "How can an attack from the side help a piece inside the palace?",
+      "Where does the general still have room to move?"
+    ],
+    "finish": [
+      "The angler horse helps trap the general from beside the front row of the palace.",
+      "Trace the routes to the center and near back corner. Which stayed open?",
+      "The general has no escape. Notice how far a horse can reach from outside the palace.",
+      "The horse attacks from beside a front corner. A clear first step makes that possible."
+    ]
+  },
+  "highAnglerHorse": {
+    "intro": "Start at a front corner of the enemy palace. Look one point diagonally out toward the river. A horse there can reach the middle of the front edge and the middle of the nearer side.",
+    "cues": [
+      "Look along the row where the enemy soldiers began. A horse there can reach the palace.",
+      "Find a point just outside the palace, one diagonal step from a front corner.",
+      "Picture a horse one row closer to the river than the usual angler point.",
+      "Trace a path from the high angler point to the middle of the front row.",
+      "Trace a path from the high angler point to the side of the palace, level with its center.",
+      "Check each first step separately. One goes toward the back edge and one goes sideways.",
+      "Look for a way to catch the general as it comes toward the river.",
+      "A horse can reach around a palace corner. Check the point beside the horse for a blocker.",
+      "Think about the back row too. The high angler horse needs help to cover it."
+    ],
+    "questions": [
+      "What can reach the palace from the soldiers’ starting row?",
+      "Which point on the front edge might be dangerous for the general?",
+      "How would you cover a step toward the river?",
+      "What changes when a horse stands one row farther from the back edge?",
+      "Which side of the palace is within reach?",
+      "If the general tries the back row, what else could stop it?",
+      "Where can two attackers meet the general from different directions?"
+    ],
+    "finish": [
+      "The high angler horse helps give mate from a full row beyond the front of the palace.",
+      "Look at the palace front and near side. The horse can reach around the corner between them.",
+      "From the row where the enemy soldiers began, the horse helps trap the general.",
+      "The horse ends up outside the palace. It can reach around the front corner from there."
+    ]
+  },
+  "octagonalHorse": {
+    "intro": "Picture the general in one palace corner and a horse in the opposite corner. The general has just two ways out. The horse can reach both of them if its first steps are clear.",
+    "cues": [
+      "Follow one long palace diagonal. Imagine a horse at one end and the general at the other.",
+      "From a corner, the general can try one step along either edge of the palace.",
+      "Picture the two exits beside the cornered general. Trace the horse’s path to each.",
+      "Check for a blocker next to the horse before counting a route as closed.",
+      "A cornered general may try to take a piece. Look for a horse guarding that piece.",
+      "The general cannot use the diagonal. Check the two straight steps instead.",
+      "Test each escape on its own. A defender may already fill one of the points.",
+      "Imagine lifting the horse away from its corner. See which escape would open.",
+      "Look for a way to leave the other side without a legal move. Stalemate wins too."
+    ],
+    "questions": [
+      "Which two corners belong together in this pattern?",
+      "How many directions can a general try from a corner?",
+      "Where could a horse reach both exits from a palace corner?",
+      "What might get in the way of the horse’s first step?",
+      "Could a capture get the general out of the corner?",
+      "What would the general gain if the horse vanished?",
+      "How can you keep the general at the far end of a palace diagonal?"
+    ],
+    "finish": [
+      "The horse and general sit at opposite ends of a palace diagonal. Both exits are closed.",
+      "Remove the horse in your mind. The general would have a way out of the corner.",
+      "A general in a corner has just two possible steps. The opposite horse helps close them.",
+      "The horse reaches beside the general from the far corner. Neither escape is safe."
+    ]
+  },
+  "springHorseMate": {
+    "intro": "A horse’s first straight step is called its leg. A chariot on that point blocks its own horse. When the chariot leaves, the horse gives check and the chariot can guard an escape.",
+    "cues": [
+      "Look for a horse that would attack the general if its first step were clear.",
+      "Check the points right beside the horse. One of your own pieces can block its path.",
+      "Picture the last move from the horse’s point of view. Its leg must be clear.",
+      "Think about both ends of a move. What opens up, and what comes under attack?",
+      "Find an empty point next to the general that a chariot could guard.",
+      "Picture a horse giving check. Look for a chariot line across an escape point.",
+      "A horse can give check without changing places. Trace the path that would make it work.",
+      "Try the general’s escape after the horse gives check. See where the chariot would help.",
+      "Test whether a defender could block the horse’s leg again."
+    ],
+    "questions": [
+      "Which piece could give check by standing still?",
+      "What could be hiding a horse attack?",
+      "Where would the general run if the horse’s path opened?",
+      "What job could a chariot do from a new point?",
+      "Which empty point beside the general matters most?",
+      "Could the defender put something back in the way?",
+      "How can one move change the attack in two places?"
+    ],
+    "finish": [
+      "The chariot freed the horse’s leg. The horse gives check and the chariot guards an exit.",
+      "The horse stayed put and gave check. The chariot now covers a point the general needs.",
+      "The chariot uncovered a horse check and now guards an empty point beside the general.",
+      "The horse’s first step is clear. The general cannot escape along the chariot’s line."
+    ]
+  },
+  "doubleHorsesMate": {
+    "intro": "Look for two jobs for your horses. One gives check. The other guards an empty point the general would like to use. Check the first step of each horse’s path.",
+    "cues": [
+      "Pick an empty point beside the general. Look for a horse path that ends there.",
+      "Try one horse as the checker and the other as the guard.",
+      "Switch the horses’ jobs in your mind. See which arrangement covers the way out.",
+      "Check the first straight step of both horses. They can get in each other’s way.",
+      "Look for a horse that could guard an exit without coming any closer.",
+      "Imagine the general stepping away from check. See where the second horse could meet it.",
+      "Remember that a defender might block a horse’s leg to stop the check.",
+      "Make sure the horse giving check cannot simply be taken.",
+      "After picturing a check, look for the empty point only the other horse can guard."
+    ],
+    "questions": [
+      "What job would you give each horse?",
+      "Which escape looks open at first glance?",
+      "Could one horse get in the way of the other?",
+      "Where would you want a guard if the general stepped aside?",
+      "How might the defender try to stop the checking horse?",
+      "Which point depends on just one of the horses?",
+      "What could make both horses useful at once?"
+    ],
+    "finish": [
+      "One horse gives check. The other is the only guard on an empty escape point.",
+      "The general cannot step away from the check. Its escape runs into the other horse.",
+      "Follow one L to the general and the other to a way out. The horses worked together.",
+      "The checking horse needed help. Its partner covers a point the general could have used."
+    ]
+  },
+  "doubleGhostsKnocking": {
+    "intro": "The two ghosts are soldiers. Picture one on each side of the palace center. Both attack sideways. One of the pair takes an advisor and leaves a gap in the palace defense.",
+    "cues": [
+      "Find the middle row of the enemy palace. Picture a soldier at each end of it.",
+      "A soldier across the river can step sideways or forward. Trace both kinds of attack.",
+      "Think about what an advisor guards at the center and corners of the palace.",
+      "Look for a path through the palace once an advisor is gone.",
+      "Imagine a soldier taking an advisor. Check which piece could take the soldier in return.",
+      "A soldier can guard another soldier standing right beside it.",
+      "Test each side of the palace. A threat on one side can leave an opening on the other.",
+      "Count the general’s choices after a trade. A newly empty point may still be dangerous.",
+      "Look for help from farther away once the soldiers have opened the palace."
+    ],
+    "questions": [
+      "What could two soldiers threaten from opposite sides of the palace center?",
+      "Where could a sideways step make a difference?",
+      "Which point is harder to defend with an advisor missing?",
+      "How would a trade change the routes into the palace?",
+      "Who could protect a piece that gets close to the general?",
+      "If the general took the nearest attacker, would it be safe?",
+      "Which opening in the palace can you use?"
+    ],
+    "finish": [
+      "The two soldiers opened the palace. One took an advisor, and the general ran out of room.",
+      "The soldiers attacked from opposite sides of the center. One broke through the defense.",
+      "One of the two soldiers took an advisor. Think of the points it used to guard.",
+      "The missing advisor leaves a gap. That is what two soldiers can do near the palace."
+    ]
+  },
+  "threeChariotsHarassingAdvisor": {
+    "intro": "How can you have three chariots? Near the palace, a soldier can do a chariot’s job at close range. Three attackers work together, and an advisor gets caught in a pin or taken.",
+    "cues": [
+      "Count a soldier near the palace as a close attacker. A single step can give check.",
+      "Look for the point beside the general that most needs a guard.",
+      "An advisor pinned to its general cannot step aside and leave the general in check.",
+      "Picture the defense with an advisor missing. Look for a way in.",
+      "Test how a soldier could cover an escape by attacking straight ahead or sideways.",
+      "Try giving one attacker the check and a different one the job of guarding a way out.",
+      "Look for an attack along a row or file. Check every piece in the way.",
+      "An attacker can help by taking an advisor, even if it gets taken in return.",
+      "Before choosing a check, see which palace defenders could still come to the rescue."
+    ],
+    "questions": [
+      "Where could a soldier do as much as a chariot?",
+      "What would an advisor have to do to save the general?",
+      "Could a defender really move away without exposing the general?",
+      "Which nearby point needs a guard?",
+      "What can a piece do for the attack before it gets taken?",
+      "How could two different pieces share the work at the finish?",
+      "Which line into the palace looks weakest?"
+    ],
+    "finish": [
+      "Three attackers had a hand in the mate. A soldier counted as one of the three.",
+      "A soldier joined the attack, and the defending advisor could not save the general.",
+      "One attacker gives check and another covers an exit. The advisor cannot stop them.",
+      "The name counts soldiers too. Near the palace, a short step can matter as much as a long run."
+    ]
+  },
+  "centroidPawnMate": {
+    "intro": "Picture a soldier where the palace diagonals cross and the general in a back corner. The soldier attacks straight ahead and sideways. Those are just the two ways out of that corner.",
+    "cues": [
+      "Find the point where the two diagonal lines cross inside the enemy palace.",
+      "Picture a soldier in the palace center. Look one point ahead and one to either side.",
+      "Choose a back corner. Follow the general’s two straight paths out of it.",
+      "A soldier in the center can guard both exits while the general sits diagonally away.",
+      "Look for a piece that could use the central soldier’s protection.",
+      "If the general tried a capture, would it land beside the soldier?",
+      "The center soldier has crossed the river. Remember its sideways reach.",
+      "Try keeping the center under control while closing the rest of the palace.",
+      "Test every legal reply. Even without check, a side with no move loses."
+    ],
+    "questions": [
+      "What makes the palace center so valuable to a soldier?",
+      "How could a soldier keep a general in a back corner?",
+      "Which points can a general reach in one step from a back corner?",
+      "Who can control the middle of the back row?",
+      "Could the general safely take a piece beside the soldier?",
+      "What would be left open if the center were empty?",
+      "How can you leave the whole defending side without a move?"
+    ],
+    "finish": [
+      "The central soldier keeps the general in a back corner. It guards the ways out.",
+      "Look one step ahead of the soldier and one to the side. The general needs those points.",
+      "The soldier sits diagonally from the general. Its straight attacks close the exits.",
+      "The palace center was the key. At least one escape has the soldier as its only guard."
+    ]
+  },
+  "repatriationOfBuddha": {
+    "intro": "In the full pattern one soldier gives three checks. The general ends up on its starting point, in the middle of the back row. The last check leaves it nowhere to go.",
+    "cues": [
+      "Find the general’s home point in the middle of the palace’s back row.",
+      "Picture the general back home. Look for the one-step attacks that could reach it there.",
+      "A soldier past the river can attack to either side as well as straight ahead.",
+      "Look for a close check the general cannot answer by taking the attacker.",
+      "Trace the support behind a soldier near the palace. Look across the board too.",
+      "Check each retreat. A sideways step can bring the general closer to its home point.",
+      "A soldier cannot go backward. Make sure the next point keeps the attack alive.",
+      "Compare a check from the side with one from directly in front of the general.",
+      "At the back edge, test both sideways escapes and the step toward the river."
+    ],
+    "questions": [
+      "Where did the general start the game?",
+      "Which points beside the general could be dangerous?",
+      "What keeps a nearby attacker safe?",
+      "How does the edge of the board change the general’s choices?",
+      "Could a sideways step help the attack?",
+      "Where would the general like to go after a close check?",
+      "What makes the general’s home point a trap?"
+    ],
+    "finish": [
+      "The general is back on its starting point. The soldier’s close check leaves no escape.",
+      "Three checks by the same soldier make up the full pattern. This is the last one.",
+      "The general is home, and the soldier gives mate. Trace the points on either side.",
+      "The soldier caught the general on the back row. Even taking the attacker cannot save it."
+    ]
+  }
+}

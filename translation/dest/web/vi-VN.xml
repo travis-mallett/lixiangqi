@@ -211,6 +211,7 @@
   <string name="modNbGames">Số ván</string>
   <string name="modRecentInboxMessages">Tin nhắn hộp thư gần đây</string>
   <string name="modIsFollowingThisUser">đang theo dõi người dùng này</string>
+  <string name="friendlySites">Trang web bạn bè</string>
   <string name="lobbyDiscord">Discord</string>
   <string name="basePageNotFound">Không tìm thấy trang!</string>
   <string name="baseTheHomepage">trang chủ</string>

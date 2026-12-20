@@ -1,5 +1,6 @@
 import { api } from 'lib/api';
 import { pubsub } from 'lib/pubsub';
+import { destroyMiniBoards } from 'lib/view/miniBoard';
 import * as xhr from 'lib/xhr';
 
 interface ReplacementResponse {
@@ -32,7 +33,9 @@ const requestReplacementGame = () => {
     xhr
       .json(url.toString())
       .then((data: ReplacementResponse) => {
-        main.find(`.tv-current .mini-game[href^="/${oldId}"]`).replaceWith(data.html);
+        const replaced = main.find(`.tv-current .mini-game[href^="/${oldId}"]`);
+        replaced.each((_, el) => destroyMiniBoards(el));
+        replaced.replaceWith(data.html);
         if (data.html.includes('mini-game__result')) api.overrides.tvGamesOnFinish(data.id);
         pubsub.emit('content-loaded');
       })
@@ -92,17 +95,25 @@ site.load.then(() => {
             position &&
             position.dataset.threeKingdomsPosition !==
               old.querySelector<HTMLElement>('[data-three-kingdoms-position]')?.dataset.threeKingdomsPosition
-          )
+          ) {
+            destroyMiniBoards(old);
             old.replaceWith(card);
+          }
         }
       }
-      for (const removed of oldCards.values()) removed.remove();
+      for (const removed of oldCards.values()) {
+        destroyMiniBoards(removed);
+        removed.remove();
+      }
       current.querySelector('[role="status"]')?.remove();
       const empty = incoming.querySelector('[role="status"]');
       if (empty) current.append(empty);
       const recent = document.querySelector('.tv-recent');
       const incomingRecent = page.querySelector('.tv-recent');
-      if (recent && incomingRecent) recent.replaceChildren(...incomingRecent.childNodes);
+      if (recent && incomingRecent) {
+        destroyMiniBoards(recent);
+        recent.replaceChildren(...incomingRecent.childNodes);
+      }
       pubsub.emit('content-loaded');
     } catch {
       // The next foreground refresh retries a temporarily unavailable channel.

@@ -42,6 +42,7 @@ target/
 dist/
 node_modules/
 .tools/
+.runtime/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -86,6 +87,9 @@ dump.rdb
 !/tools/xiangqi_data/puzzle_mining/puzzle_schema.sql
 !/tools/games_database/schema.sql
 !/tools/games_database/players.sql
+!/tools/puzzle_map/schema.sql
+# Versioned, read-only lesson content, separate from mutable local databases.
+!/modules/puzzle/curriculum/PuzzleMap.sqlite3
 
 # Local credentials and machine-specific deployment files
 .env
@@ -121,8 +125,19 @@ zalo-client-secret.json
 /* [Ss][Mm][Tt][Pp].txt
 /debug.log
 service-account*.json
+*.jks
+*.keystore
+*.mobileprovision
+*.p8
+.aws/
+.codex/
+**/secrets.local.*
 
 # Local research and generated working data
+/Research/
+/doc/design/lesson-completion/
+/doc/badges/
+/tools/pikafish_hash/
 /scripts/data/local/
 /design-mockups/
 /music-review/

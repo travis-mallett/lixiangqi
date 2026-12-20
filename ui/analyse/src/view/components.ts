@@ -9,6 +9,7 @@ import { adjudicationText } from 'lib/game/adjudication';
 import { plyToTurn } from 'lib/game/chess';
 import { banqiRail } from 'lib/game/view/banqiRail';
 import { gameWinnerText } from 'lib/game/view/status';
+import { externalFen } from 'lib/game/xiangqiImport';
 import { licon } from 'lib/licon';
 import * as Prefs from 'lib/prefs';
 import { storage } from 'lib/storage';
@@ -192,7 +193,8 @@ export function renderInputs(ctrl: AnalyseCtrl): VNode | undefined {
             el.addEventListener('input', () => {
               ctrl.fenInput = el.value;
               try {
-                positionFromFen(el.value.trim(), boardDefinitionForFen(el.value));
+                const fen = externalFen(el.value);
+                positionFromFen(fen, boardDefinitionForFen(fen));
                 el.setCustomValidity('');
               } catch {
                 el.setCustomValidity(i18n.site.invalidFen);

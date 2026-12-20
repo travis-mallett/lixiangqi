@@ -84,8 +84,27 @@ test('study board draws only the shared analysis arrows', () => {
   // The study board must not reimplement arrow rendering: what it draws for the
   // same state is exactly what the shared analysis module produces.
   assert.deepEqual(shapes, analysisBoardArrows(state));
-  assert.equal(shapes.length, 8, 'six engine arrows plus two variations');
+  assert.equal(shapes.length, 10, 'six engine arrows plus two variations and their badges');
   for (const shape of shapes) assert.equal(shape.brush, undefined, 'no legacy brush arrows');
+});
+
+test('overlapping variations keep their move-list numbers above every arrow in both orientations', () => {
+  for (const orientation of ['red', 'black'] as const)
+    for (const children of [
+      ['h1h6', 'h1h7'],
+      ['h1h7', 'h1h6'],
+    ]) {
+      const { ctrl } = makeCtrl({ orientation, children, hovering: 'h1h8', cevalEnabled: false });
+      const shapes = compute(ctrl);
+      const badges = shapes.slice(-2);
+      assert.equal(shapes.length, 5);
+      for (const [index, move] of children.entries()) {
+        const distance = (Number(move[3]) - 1) * 100 - 37.5;
+        const y = 50 + (orientation === 'red' ? -distance : distance);
+        assert.match(badges[index].svg!, new RegExp(`cy="${y}"`));
+        assert.match(badges[index].svg!, new RegExp(`>${index + 1}</text>`));
+      }
+    }
 });
 
 test('study board leaves continuations the engine lines already draw to those arrows', () => {
@@ -140,11 +159,12 @@ test('study board previews and continuations use the shared arrow style too', ()
   const single = compute(makeCtrl({ children: ['a1a2'] }).ctrl);
   assert.equal(single.length, 6, 'a lone continuation is the main line, not a variation');
   const variations = compute(makeCtrl({ children: ['a1a2', 'd1d2'] }).ctrl);
-  assert.equal(variations.length, 8);
+  assert.equal(variations.length, 10);
   variations.slice(0, 2).forEach((shape, index) => {
     assert.match(shape.svg ?? '', /fill="#ff7a00"/);
     assert.match(shape.svg ?? '', /opacity="1"/);
-    assert.match(shape.svg ?? '', new RegExp(`>${index + 1}</text>`));
+    assert.doesNotMatch(shape.svg ?? '', /<text/);
+    assert.match(variations[8 + index].svg ?? '', new RegExp(`>${index + 1}</text>`));
   });
 
   const threats = compute(makeCtrl({ threat: ['h10g8'] }).ctrl);
@@ -154,10 +174,10 @@ test('study board previews and continuations use the shared arrow style too', ()
 test('study board clears engine arrows immediately when engine is toggled off', () => {
   const { ctrl } = makeCtrl({ cevalEnabled: false, best: 'h1e1', children: ['a1a2', 'd1d2'] });
   const shapes = compute(ctrl);
-  assert.equal(shapes.length, 2, 'only variation arrows remain when engine is disabled');
-  shapes.forEach((shape, index) => {
+  assert.equal(shapes.length, 4, 'only variation arrows and badges remain when engine is disabled');
+  shapes.slice(0, 2).forEach((shape, index) => {
     assert.match(shape.svg ?? '', /fill="#ff7a00"/);
-    assert.match(shape.svg ?? '', new RegExp(`>${index + 1}</text>`));
+    assert.match(shapes[2 + index].svg ?? '', new RegExp(`>${index + 1}</text>`));
   });
   assert.deepEqual(compute(makeCtrl({ cevalEnabled: false, best: 'h1e1' }).ctrl), []);
 });

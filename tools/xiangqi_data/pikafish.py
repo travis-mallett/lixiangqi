@@ -14,6 +14,9 @@ from types import SimpleNamespace
 from typing import Any, Iterator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+BUNDLED_EXECUTABLE = PROJECT_ROOT / ".runtime/pikafish" / (
+    "Windows/pikafish.exe" if os.name == "nt" else "Linux/pikafish"
+)
 ENGINE_MOVE = re.compile(r"^([a-i])([0-9])([a-i])([0-9])$")
 UI_MOVE = re.compile(r"^([a-i])(10|[1-9])([a-i])(10|[1-9])$")
 
@@ -36,9 +39,7 @@ def _default_executable() -> Path:
     configured = os.environ.get("LIXIANGQI_PIKAFISH")
     if configured:
         return Path(configured).expanduser().resolve()
-    platform_dir = "Windows" if os.name == "nt" else "Linux"
-    executable = "pikafish.exe" if os.name == "nt" else "pikafish"
-    return PROJECT_ROOT / ".tools" / "pikafish" / platform_dir / executable
+    return BUNDLED_EXECUTABLE
 
 
 class EngineUnavailable(RuntimeError):

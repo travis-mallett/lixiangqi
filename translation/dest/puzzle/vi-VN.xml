@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="solutionBranchesUnavailable">Bạn đã có thể xem lời giải chính. Một số biến chưa tải được. Chọn Thử lại để tải các biến đó.</string>
+  <string name="solutionBranchesUnavailable">Thiếu một số biến thể.</string>
   <string name="puzzles">Câu đố</string>
   <string name="puzzleThemes">Chủ đề câu đố</string>
   <string name="recommended">Được đề xuất</string>
@@ -24,8 +24,8 @@
   <string name="puzzleOfTheDay">Câu đố của ngày</string>
   <string name="dailyPuzzle">Câu đố Hàng ngày</string>
   <string name="clickToSolve">Nhấn để giải</string>
-  <string name="goodMove">Nước đi tốt</string>
-  <string name="bestMove">Nước đi tối ưu!</string>
+  <string name="goodMove">Nước hay!</string>
+  <string name="bestMove">Nước hay nhất!</string>
   <string name="keepGoing">Hãy tiếp tục…</string>
   <string name="puzzleSuccess">Thành công!</string>
   <string name="puzzleComplete">Hoàn thành câu đố!</string>
@@ -34,7 +34,7 @@
   <string name="openingsYouPlayedTheMost">Những khai cuộc bạn thường chơi trong các ván đấu có xếp hạng</string>
   <string name="useFindInPage">Dùng \"Tìm kiếm trong trang\" trong mục lục trình duyệt để tìm khai cuộc yêu thích của bạn!</string>
   <string name="useCtrlF">Dùng Ctrl+f để tìm khai cuộc yêu thích của bạn!</string>
-  <string name="notTheMove">Đó chưa phải là nước đi tối ưu!</string>
+  <string name="notTheMove">Gần đúng!</string>
   <string name="trySomethingElse">Hãy thử nước đi khác.</string>
   <string name="ratingX">Hệ số: %s</string>
   <string name="hidden">ẩn</string>
@@ -90,28 +90,42 @@ Hãy chơi thêm nhiều ván cờ nhanh và cờ chậm để có cơ hội có
   <string name="noPuzzlesToShow">Chưa có gì cả, hãy giải một vài câu đố trước đã!</string>
   <string name="improvementAreasDescription">Luyện tập chúng để tối ưu hóa tiến trình của bạn!</string>
   <string name="strengthDescription">Bạn thể hiện tốt nhất ở những lĩnh vực này</string>
-  <string name="continuationAllowed">Nước đi chưa tối ưu nhất, nhưng được phép tiếp tục.</string>
   <string name="hint">Gợi ý</string>
   <string name="lineDrawn">Biến này hòa</string>
-  <string name="advantageLost">Đã mất quá nhiều lợi thế</string>
+  <string name="advantageLost">Có nước mạnh hơn</string>
   <string name="restartPuzzle">Chơi lại câu đố</string>
   <string name="restart">Khởi động lại</string>
   <string name="findTheBestMoveForRed">Tìm nước đi tốt nhất cho bên Đỏ.</string>
-  <string name="thisIsTheBestMove">Đây là nước đi tốt nhất</string>
-  <string name="alternativeEvaluationUnavailable">Không thể xác minh nước đi này. Hãy thử lại hoặc chọn nước khác. Không ghi nhận kết quả.</string>
+  <string name="alternativeEvaluationUnavailable">Không kiểm tra được</string>
   <string name="lineLost">Biến này thua</string>
   <string name="mateExceedsAllowance">Vẫn thắng, nhưng vượt quá số nước cho phép</string>
-  <string name="evaluatingMove">Đang đánh giá nước đi</string>
-  <string name="forcedMateLost">Đã mất thế chiếu bí bắt buộc</string>
+  <string name="evaluatingMove">Đang kiểm tra nước đi…</string>
+  <string name="mateStillForced">Vẫn có thể ép chiếu bí.</string>
+  <string name="advantageHeld">Bạn vẫn chiếm ưu thế.</string>
+  <string name="noMateFound">Chưa tìm thấy cách chiếu bí</string>
+  <string name="preparingPuzzle">Đang chuẩn bị thế cờ…</string>
+  <string name="engineUnavailable">Không tải được máy cờ</string>
+  <string name="retryToContinue">Thử lại để tiếp tục.</string>
+  <string name="noResultRecorded">Chưa tính điểm. Hãy thử lại.</string>
+  <string name="hintUnavailable">Không lấy được gợi ý</string>
+  <string name="reviewSolution">Xem lại các nước hay nhất.</string>
+  <string name="engineDownloadSize">Đã tải %s MB</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s MB</string>
+  <string name="forcedMateLost">Không thể chiếu bí trong số nước còn lại</string>
   <string name="tryAnotherMove">Thử nước đi khác</string>
   <string name="moveAllowanceExceeded">Đã đạt giới hạn số nước đi</string>
   <string name="mateAllowanceDetail">Vẫn thắng, nhưng vượt quá số nước cho phép: M%1$s → M%2$s</string>
   <string name="analyze">Phân tích</string>
   <string name="tryAgain">Thử lại</string>
   <string name="noQualifyingThemes">Không có chủ đề nào đáp ứng tiêu chí so sánh trong khoảng thời gian đã chọn.</string>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">Lời giải mẫu: %s nước đi.</item>
-    <item quantity="other">Lời giải mẫu: %s nước đi.</item>
+  <string name="bestSolution">Lời giải tốt nhất!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">Chiếu bí trong %s nước.</item>
+    <item quantity="other">Chiếu bí trong %s nước.</item>
+  </plurals>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">Lời giải tốt nhất cần %s nước.</item>
+    <item quantity="other">Lời giải tốt nhất cần %s nước.</item>
   </plurals>
   <plurals name="solvedInMoves">
     <item quantity="one">Giải câu đố trong %s nước đi.</item>

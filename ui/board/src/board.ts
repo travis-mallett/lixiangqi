@@ -1,4 +1,4 @@
-import { revealBoardWhenReady } from './appearance';
+import { BoardArtwork } from './artwork';
 import { pieceGeometry } from './layout';
 import { GraphBoardView } from './renderer/graph';
 import { RectangularBoardView } from './renderer/rectangular';
@@ -48,11 +48,11 @@ export function createBoard(element: HTMLElement, options: BoardOptions): BoardV
     '--board-piece-diameter',
     String(pieceGeometry.bodyDiameter / pieceGeometry.canvasSize),
   );
-  element.classList.remove('board-assets-ready');
+  const artwork = new BoardArtwork(element, options.services.retryLabel);
   const board =
     options.definition.geometry.kind === 'graph'
       ? new GraphBoardView(element, options)
       : new RectangularBoardView(element, options);
-  revealBoardWhenReady(board);
+  artwork.connect(board);
   return board;
 }

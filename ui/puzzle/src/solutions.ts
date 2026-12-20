@@ -6,19 +6,29 @@ export interface PuzzlePlayback {
 
 export interface SolutionNode {
   children: Map<string, SolutionNode>;
+  readonly published: boolean;
   complete: boolean;
   remaining: number;
 }
 
 // Prefixes, rather than board positions, preserve the rules history of each line.
 export class PuzzleSolutions {
-  readonly root: SolutionNode = { children: new Map(), complete: false, remaining: Infinity };
+  readonly shortestPublished: number;
+  readonly root: SolutionNode = {
+    children: new Map(),
+    published: true,
+    complete: false,
+    remaining: Infinity,
+  };
 
   constructor(lines: string[][]) {
-    lines.forEach(line => this.add(line));
+    lines.forEach(line => this.add(line, true));
+    // Later engine continuations can lower root.remaining during the attempt.
+    this.shortestPublished = this.root.remaining;
   }
 
-  add(line: string[]): void {
+  // Engine continuations extend the same index, without becoming published solutions.
+  add(line: string[], published = false): void {
     let node = this.root;
     for (let ply = 0; ply <= line.length; ply++) {
       node.remaining = Math.min(
@@ -31,7 +41,7 @@ export class PuzzleSolutions {
       }
       let child = node.children.get(line[ply]);
       if (!child) {
-        child = { children: new Map(), complete: false, remaining: Infinity };
+        child = { children: new Map(), published, complete: false, remaining: Infinity };
         node.children.set(line[ply], child);
       }
       node = child;
@@ -49,4 +59,17 @@ export class PuzzleSolutions {
   }
 }
 
-export const defenderDelay = (animation: number): number => Math.max(750, animation + 100);
+export function solveFeedback(
+  objective: PuzzlePlayback['objective'],
+  played: number,
+  shortestPublished: number,
+): [string, string] {
+  const t = i18n.puzzle;
+  if (played > shortestPublished) return [t.solvedInMoves(played), t.bestSolutionMoves(shortestPublished)];
+  return [t.bestSolution, objective === 'mate' ? t.mateInMoves(played) : t.solvedInMoves(played)];
+}
+
+export const puzzleReplyMs = 1000;
+export const puzzleMateDeadlineMs = 2000;
+export const defenderDelay = (animation: number, elapsed = 0, due = puzzleReplyMs): number =>
+  Math.max(0, Math.ceil(Math.max(due, animation + 100) - elapsed));

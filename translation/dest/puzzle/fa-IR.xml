@@ -23,7 +23,7 @@
   <string name="puzzleOfTheDay">معمای روز</string>
   <string name="dailyPuzzle">معمای روزانه</string>
   <string name="clickToSolve">برای حل کلیک کنید</string>
-  <string name="goodMove">حرکت خوب</string>
+  <string name="goodMove">حرکت خوب!</string>
   <string name="bestMove">بهترین حرکت!</string>
   <string name="keepGoing">ادامه دهید…</string>
   <string name="puzzleSuccess">موفق شدید!</string>
@@ -33,7 +33,7 @@
   <string name="openingsYouPlayedTheMost">گشایش‌هایی که بیش از همه در بازی‌های امتیازی کرده‌اید</string>
   <string name="useFindInPage">از گزینه «جستجو در صفحه» مرورگر استفاده کنید تا گشایش دلخواه‌تان را بیابید!</string>
   <string name="useCtrlF">از Ctrl+f برای یابیدن گشایش دلخواه‌تان استفاده کنید!</string>
-  <string name="notTheMove">این حرکت نیست!</string>
+  <string name="notTheMove">نزدیک بود!</string>
   <string name="trySomethingElse">چیز دیگری بیابید.</string>
   <string name="ratingX">درجه‌بندی: %s</string>
   <string name="hidden">پنهان</string>
@@ -95,7 +95,7 @@
   <string name="noPuzzlesToShow">چیزی برای نمایش نیست، نخست بروید و چند معما حل کنید!</string>
   <string name="improvementAreasDescription">برای بهینیدن پیشرفت‌تان، این‌ها را بیاموزید!</string>
   <string name="strengthDescription">شما در این زمینه‌ها بهترین عملکرد را دارید</string>
-  <string name="evaluatingMove">در حال ارزیابی حرکت</string>
+  <string name="evaluatingMove">بررسی حرکت…</string>
   <string name="restart">شروع دوباره</string>
   <string name="analyze">تحلیل</string>
   <string name="hint">راهنمایی</string>
@@ -105,22 +105,36 @@
   <string name="lineLost">این شاخه به باخت می‌انجامد</string>
   <string name="restartPuzzle">شروع دوبارهٔ معما</string>
   <string name="tryAnotherMove">حرکت دیگری را امتحان کنید</string>
-  <string name="advantageLost">بخش زیادی از برتری از دست رفت</string>
+  <string name="advantageLost">حرکت بهتری هست</string>
   <string name="tryAgain">دوباره تلاش کنید</string>
-  <string name="thisIsTheBestMove">این بهترین حرکت است</string>
-  <string name="continuationAllowed">این حرکت کارآمدترین گزینه نیست، اما می‌توانید ادامه دهید.</string>
   <plurals name="solvedInMoves">
     <item quantity="one">معما در %s حرکت حل شد.</item>
     <item quantity="other">معما در %s حرکت حل شد.</item>
   </plurals>
-  <plurals name="referenceSolutionMoves">
-    <item quantity="one">راه‌حل مرجع: %s حرکت.</item>
-    <item quantity="other">راه‌حل مرجع: %s حرکت.</item>
+  <string name="bestSolution">بهترین راه‌حل!</string>
+  <plurals name="mateInMoves">
+    <item quantity="one">مات در %s حرکت.</item>
+    <item quantity="other">مات در %s حرکت.</item>
   </plurals>
-  <string name="forcedMateLost">مات اجباری از دست رفت</string>
+  <plurals name="bestSolutionMoves">
+    <item quantity="one">بهترین راه‌حل در %s حرکت.</item>
+    <item quantity="other">بهترین راه‌حل در %s حرکت.</item>
+  </plurals>
+  <string name="mateStillForced">هنوز مات اجباری دارید.</string>
+  <string name="advantageHeld">هنوز برتری دارید.</string>
+  <string name="noMateFound">مات پیدا نشد</string>
+  <string name="preparingPuzzle">آماده‌سازی معما…</string>
+  <string name="engineUnavailable">موتور بارگیری نشد</string>
+  <string name="retryToContinue">دوباره تلاش کنید.</string>
+  <string name="noResultRecorded">ثبت نشد. دوباره تلاش کنید.</string>
+  <string name="hintUnavailable">راهنمایی در دسترس نیست</string>
+  <string name="reviewSolution">بهترین حرکت‌ها را مرور کنید.</string>
+  <string name="engineDownloadSize">%s مگابایت بارگیری شد</string>
+  <string name="engineDownloadProgress">%1$s · %2$s / %3$s مگابایت</string>
+  <string name="forcedMateLost">در حرکت‌های باقی‌مانده ماتی نیست</string>
   <string name="moveAllowanceExceeded">به سقف حرکت‌های مجاز رسیدید</string>
-  <string name="alternativeEvaluationUnavailable">بررسی این حرکت ممکن نشد. دوباره تلاش کنید یا حرکت دیگری برگزینید. نتیجه‌ای ثبت نشد.</string>
-  <string name="solutionBranchesUnavailable">راه‌حل اصلی آماده است. بعضی شاخه‌های جایگزین بارگذاری نشدند. برای بارگذاری آن‌ها «تلاش دوباره» را انتخاب کنید.</string>
+  <string name="alternativeEvaluationUnavailable">حرکت بررسی نشد</string>
+  <string name="solutionBranchesUnavailable">برخی شاخه‌ها بارگیری نشدند.</string>
   <string name="findTheBestMoveForRed">بهترین حرکت قرمز را پیدا کنید.</string>
   <string name="noQualifyingThemes">در بازهٔ انتخاب‌شده هیچ موضوعی شرایط لازم برای این مقایسه را ندارد.</string>
 </resources>

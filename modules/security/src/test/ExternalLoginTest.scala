@@ -16,6 +16,13 @@ import lila.core.config.*
 class ExternalLoginTest extends munit.FunSuite:
   import ExternalLogin.*
 
+  test("PyChess uses the stable ID and keeps it private"):
+    val profile = Json.obj("id" -> "opaque", "username" -> "player")
+    assertEquals(readIdentity("pychess", profile).map(_.key), Some("pychess:opaque"))
+    assertEquals(readIdentity("pychess", Json.obj("username" -> "player")), None)
+    val provider = Provider("pychess", "PyChess", "", "", "", "", None, "")
+    assertEquals(provider.linkedAccountName(List("pychess:opaque")), "PyChess")
+
   test("linked account labels identify chess handles without exposing opaque provider subjects"):
     def provider(id: String, name: String) = Provider(id, name, "", "", "", "", None, "")
     val linked = List("lichess:dweeberkitty", "lishogi:player", "google:private-subject", "zalo:private-id")
@@ -197,7 +204,8 @@ class ExternalLoginTest extends munit.FunSuite:
             "security.external.zalo.credentials_file" -> zaloFile,
             "security.external.zalo.enabled" -> enabled,
             "security.external.lichess.enabled" -> true,
-            "security.external.lishogi.enabled" -> true
+            "security.external.lishogi.enabled" -> true,
+            "security.external.pychess.enabled" -> true
           ),
           net,
           ws,
@@ -205,14 +213,14 @@ class ExternalLoginTest extends munit.FunSuite:
         )
         assertEquals(
           configured(credentials.toString).providers.map(_.id),
-          List("google", "zalo", "lichess", "lishogi")
+          List("google", "zalo", "lichess", "lishogi", "pychess")
         )
         assertEquals(
           configured(credentials.toString, enabled = false).providers.map(_.id),
-          List("google", "lichess", "lishogi")
+          List("google", "lichess", "lishogi", "pychess")
         )
         assertEquals(configured(credentials.toString, enabled = false).provider("zalo"), None)
-        assertEquals(configured("").providers.map(_.id), List("google", "lichess", "lishogi"))
+        assertEquals(configured("").providers.map(_.id), List("google", "lichess", "lishogi", "pychess"))
         java.nio.file.Files.writeString(credentials, """{"app_id":"invalid","secret_key":"private-value"}""")
         val invalid = intercept[IllegalArgumentException](configured(credentials.toString).providers)
         assertEquals(invalid.getMessage, "Invalid Zalo OAuth credential file")
@@ -246,6 +254,21 @@ class ExternalLoginTest extends munit.FunSuite:
       intercept[Failed](finish(begin()("state"), "other-browser"))
       intercept[Failed](finish(begin()("state"), p = provider.copy(id = "lishogi")))
       assertEquals(received.size(), 1)
+      val pychess = provider.copy(
+        id = "pychess",
+        name = "PyChess",
+        accountUrl = s"$base/api/oauth/account",
+        secret = None
+      )
+      val login = service.begin(pychess, "browser", Purpose.Login, "/oauth")
+      val request = query(URI.create(login).getRawQuery)
+      assertEquals(request("redirect_uri"), "https://local.test/auth/external/pychess/callback")
+      assertEquals(request("code_challenge_method"), "S256")
+      assertEquals(finish(request("state"), p = pychess).identity.key, "pychess:stable-user")
+      val exchange = received.asScala.last
+      assert(!exchange.contains("client_secret"))
+      assertEquals(exchange("redirect_uri"), request("redirect_uri"))
+      assertEquals(challenge(exchange("code_verifier")), request("code_challenge"))
       val zalo = provider.copy(
         id = "zalo",
         name = "Zalo",

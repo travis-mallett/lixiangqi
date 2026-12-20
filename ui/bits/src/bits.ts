@@ -1,3 +1,4 @@
+import { readNotationFile } from 'lib/game/xiangqiImport';
 import { spinnerHtml } from 'lib/view';
 import { text } from 'lib/xhr';
 
@@ -165,12 +166,23 @@ function importer() {
   $form.on('submit', () => setTimeout(() => $form.html(spinnerHtml()), 50));
 
   $form.find('input[type=file]').on('change', function (this: HTMLInputElement) {
+    this.setCustomValidity('');
     const file = this.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = e => $form.find('textarea').val(e.target?.result as string);
-    reader.readAsText(file);
+    void readNotationFile(file).then(
+      value => {
+        if (this.files?.[0] === file) $form.find('textarea').val(value);
+      },
+      () => {
+        if (this.files?.[0] === file) {
+          this.setCustomValidity(i18n.site.invalidPgn);
+          this.reportValidity();
+          this.value = '';
+          this.setCustomValidity('');
+        }
+      },
+    );
   });
 }
 

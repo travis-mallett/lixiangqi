@@ -83,7 +83,7 @@ def discover(args):
             node = str(candidate)
     java = args.java
     if not java:
-        bundled = sorted((ROOT / ".tools/jdk-21").glob("*/bin/java.exe"))
+        bundled = sorted((ROOT / ".runtime/jdk-21").glob("*/bin/java.exe"))
         java = str(bundled[-1]) if bundled else shutil.which("java")
     if not node or not java:
         raise ValueError("Node 24 and Java 21 are required; use --node and --java for explicit paths")

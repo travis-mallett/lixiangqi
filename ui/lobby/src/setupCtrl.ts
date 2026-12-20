@@ -3,6 +3,7 @@ import { debounce } from 'lib/async';
 import { boardDefinitionForFen } from 'lib/board';
 import { aiCustomLevel, aiCustomLevelIndex } from 'lib/game/aiLevel';
 import { guestAiProgress, highestBeatenAiLevel, nextAiLevel } from 'lib/game/aiProgress';
+import { externalFen } from 'lib/game/xiangqiImport';
 import type { ColorChoice, ColorProp } from 'lib/setup/color';
 import {
   allTimeModeKeys,
@@ -296,7 +297,7 @@ export default class SetupController {
   closeModal?: () => void; // managed by view/setup/modal.ts
 
   validateFen = debounce(() => {
-    const fen = this.fen();
+    const fen = externalFen(this.fen());
     if (!fen) return;
     xhr
       .text(

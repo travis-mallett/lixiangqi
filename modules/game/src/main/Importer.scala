@@ -27,7 +27,7 @@ final class Importer(gameRepo: lila.core.game.GameRepo)(using Executor):
               lila.xiangqi.XiangqiNotation
                 .importTree(Xiangqi.NotationImport(notation = pgn.value))
                 .fold(fufail, fuccess)
-            g = importedGame(tree, pgn, me)
+            g = Importer.importedGame(tree, pgn, me)
             game = forceId.fold(g.sloppy)(g.withId)
             _ <- gameRepo.insertDenormalized(game, initialFen = g.initialFen)
             _ <- game.pgnImport
@@ -39,7 +39,8 @@ final class Importer(gameRepo: lila.core.game.GameRepo)(using Executor):
             _ <- gameRepo.finish(game.id, game.winnerColor, None, game.status)
           yield game
 
-  private def importedGame(
+object Importer:
+  private[game] def importedGame(
       tree: Xiangqi.ImportedMoveTree,
       notation: PgnStr,
       user: Option[UserId]
@@ -64,7 +65,14 @@ final class Importer(gameRepo: lila.core.game.GameRepo)(using Executor):
       .sloppy
       .start
     val finished = game.state.gameResult match
-      case Xiangqi.Result.Ongoing => imported
+      // The final diagram often precedes resignation, agreement or a flag fall.
+      // Preserve the declared score without claiming that a mate occurred.
+      case Xiangqi.Result.Ongoing =>
+        tree.headers.get("result") match
+          case Some("1-0") => imported.finish(Status.UnknownFinish, Some(Color.White))
+          case Some("0-1") => imported.finish(Status.UnknownFinish, Some(Color.Black))
+          case Some("1/2-1/2") => imported.finish(Status.Draw, None)
+          case _ => imported
       case Xiangqi.Result.Draw => imported.finish(Status.Draw, None)
       case Xiangqi.Result.RedWin => imported.finish(Status.Mate, Some(Color.White))
       case Xiangqi.Result.BlackWin => imported.finish(Status.Mate, Some(Color.Black))

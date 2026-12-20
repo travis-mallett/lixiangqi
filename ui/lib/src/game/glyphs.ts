@@ -55,6 +55,9 @@ const blackIsWinning = composeGlyph(
   '<path fill="none" stroke="#fff" stroke-width="8" d="M71 27v46m23-23H48m-8 0H4"/>',
 );
 
+const questionMark =
+  '<path fill="#fff" d="M40.436 60.851q0-4.66 1.957-7.83 1.958-3.17 6.712-6.619 4.195-2.983 5.967-5.127 1.864-2.237 1.864-5.22 0-2.983-2.237-4.475-2.144-1.585-6.06-1.585-3.915 0-7.737 1.212t-7.83 3.263l-4.941-9.975q4.568-2.517 9.881-4.101 5.314-1.585 11.653-1.585 9.695 0 15.008 4.661 5.407 4.661 5.407 11.839 0 3.822-1.212 6.619-1.212 2.796-3.635 5.22-2.424 2.33-6.06 5.034-2.703 1.958-4.195 3.356-1.491 1.398-2.05 2.703-.467 1.305-.467 3.263v2.703H40.436zm-1.492 18.924q0-4.288 2.33-5.966 2.331-1.771 5.687-1.771 3.263 0 5.594 1.771 2.33 1.678 2.33 5.966 0 4.102-2.33 5.966-2.331 1.772-5.594 1.772-3.356 0-5.686-1.772-2.33-1.864-2.33-5.966z"/>';
+
 const glyphToSvg: Dictionary<(stackedNumber: number) => string> = {
   // Inaccuracy
   '?!': composeGlyph(
@@ -63,10 +66,7 @@ const glyphToSvg: Dictionary<(stackedNumber: number) => string> = {
   ),
 
   // Mistake
-  '?': composeGlyph(
-    '#e69f00',
-    '<path fill="#fff" d="M40.436 60.851q0-4.66 1.957-7.83 1.958-3.17 6.712-6.619 4.195-2.983 5.967-5.127 1.864-2.237 1.864-5.22 0-2.983-2.237-4.475-2.144-1.585-6.06-1.585-3.915 0-7.737 1.212t-7.83 3.263l-4.941-9.975q4.568-2.517 9.881-4.101 5.314-1.585 11.653-1.585 9.695 0 15.008 4.661 5.407 4.661 5.407 11.839 0 3.822-1.212 6.619-1.212 2.796-3.635 5.22-2.424 2.33-6.06 5.034-2.703 1.958-4.195 3.356-1.491 1.398-2.05 2.703-.467 1.305-.467 3.263v2.703H40.436zm-1.492 18.924q0-4.288 2.33-5.966 2.331-1.771 5.687-1.771 3.263 0 5.594 1.771 2.33 1.678 2.33 5.966 0 4.102-2.33 5.966-2.331 1.772-5.594 1.772-3.356 0-5.686-1.772-2.33-1.864-2.33-5.966z"/>',
-  ),
+  '?': composeGlyph('#e69f00', questionMark),
 
   // Blunder
   '??': composeGlyph(
@@ -234,6 +234,22 @@ const glyphToSvg: Dictionary<(stackedNumber: number) => string> = {
     '#c8c831',
     '<path fill="#fff" d="M22.95 85.7v-5.5l22.5-65.9h9l22.6 66v5.4h-54.1m9.6-7.9h34.6l-12.5-37.2q-3.3-9.9-4.8-16.5-1.3 4.9-2.4 8.9-1.1 4-2.2 7.2l-12.7 37.6"/>',
   ),
+};
+
+export const puzzleGlyphs: Record<
+  'published' | 'evaluating' | 'accepted' | 'failed',
+  (index: number) => string
+> = {
+  published: composeGlyph(
+    '#81b64c',
+    '<path fill="#fff" d="M47 16Q50 9 53 16L61 37 84 38Q91 38 85 43L67 57 73 79Q75 86 69 82L50 69 31 82Q25 86 27 79L33 57 15 43Q9 38 16 38L39 37Z"/>',
+  ),
+  evaluating: composeGlyph(
+    '#357fb8',
+    `<g class="puzzle-glyph__orbit"><path d="M50 6A44 44 0 0 1 94 50" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><circle fill="#fff" cx="94" cy="50" r="5"/></g><g transform="translate(6 2) scale(.88)">${questionMark}</g>`,
+  ),
+  accepted: glyphToSvg['✓']!,
+  failed: glyphToSvg['??']!,
 };
 
 export const analysisGlyphs: Record<string, (stackedNumber: number) => string> = {

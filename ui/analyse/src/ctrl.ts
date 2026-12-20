@@ -805,7 +805,7 @@ export default class AnalyseCtrl implements CevalHandler {
     const newPath = this.tree.addNode(node, path);
     if (!newPath) {
       console.log("Can't addNode", node, path);
-      return this.redraw();
+      return this.reset();
     }
 
     if (!existed) {
@@ -813,9 +813,12 @@ export default class AnalyseCtrl implements CevalHandler {
       else void this.idbTree.saveMoves();
     }
     const relayPath = this.study?.data.chapter.relayPath;
-    if (relayPath && relayPath === path) this.forceVariation(newPath, true);
-    else this.jump(newPath);
+    this.finishMove(newPath, !!relayPath && relayPath === path);
+  }
 
+  finishMove(path: TreePath, forceVariation = false): void {
+    if (forceVariation) this.forceVariation(path, true);
+    else this.jump(path);
     this.redraw();
     const queuedUci = this.pvUciQueue.shift();
     if (queuedUci) this.playUci(queuedUci, this.pvUciQueue);
@@ -904,6 +907,8 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   reset(): void {
+    this.justPlayed = undefined;
+    this.pvUciQueue = [];
     this.showGround();
     this.redraw();
   }

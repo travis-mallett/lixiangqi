@@ -143,6 +143,7 @@ export interface BoardServices {
   readonly sound?: (cue: { move: boolean; effects: readonly BoardEffect[] }) => void;
   readonly reducedMotion?: () => boolean;
   readonly inactivePieceLabel?: string;
+  readonly retryLabel?: string;
 }
 
 export interface BoardOptions {

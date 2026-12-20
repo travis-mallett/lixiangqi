@@ -10,6 +10,24 @@ object page:
 
   private val faqUi = lila.web.ui.FaqUi(helpers, ui)
 
+  def friendlySites(using Context) =
+    val title = trans.web.friendlySites.txt()
+    def site(name: String, domain: String, logo: String) =
+      a(href := s"https://$domain")(
+        img(src := assetUrl(s"images/auth/$logo"), alt := ""),
+        span(strong(name), small(domain))
+      )
+    ui.SitePage(title, "friendly-sites", "page box box-pad")
+      .css("bits.page"):
+        frag(
+          div(cls := "box__top")(h1(title)),
+          div(cls := "friendly-sites")(
+            site("PyChess", "www.pychess.org", "pychess.png"),
+            site("Lichess", "lichess.org", "lichess.svg"),
+            site("Lishogi", "lishogi.org", "lishogi.svg")
+          )
+        )
+
   def faq(using Context) = faqUi.apply.js(esmInitBit("faq"))
 
   def withMenu(active: String, p: CmsPage.Render)(using Context) =

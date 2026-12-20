@@ -15,10 +15,9 @@ import subprocess
 import threading
 import time
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
-from tools.xiangqi_data.pikafish import EngineUnavailable, read_uci_line
+from tools.xiangqi_data.pikafish import EngineUnavailable, _default_executable, read_uci_line
 
 from .opening import choose_opening_move
 from .selection import Candidate, candidate_snapshot, sample_candidate
@@ -289,7 +288,7 @@ class PikafishMoveEngine:
     )
 
     def __init__(self) -> None:
-        self.executable = self._default_executable()
+        self.executable = _default_executable()
         self.process: subprocess.Popen[str] | None = None
         self.output: queue.Queue[str | None] = queue.Queue()
         self.reader: threading.Thread | None = None
@@ -546,16 +545,6 @@ class PikafishMoveEngine:
         if not match:
             raise ValueError(f"Invalid Pikafish move: {move}")
         return f"{match[1]}{int(match[2]) + 1}{match[3]}{int(match[4]) + 1}"
-
-    @staticmethod
-    def _default_executable() -> Path:
-        configured = os.environ.get("LIXIANGQI_PIKAFISH")
-        if configured:
-            return Path(configured).expanduser().resolve()
-        project_root = Path(__file__).resolve().parents[2]
-        platform_dir = "Windows" if os.name == "nt" else "Linux"
-        executable = "pikafish.exe" if os.name == "nt" else "pikafish"
-        return project_root / ".tools" / "pikafish" / platform_dir / executable
 
 
 class AiWorker:

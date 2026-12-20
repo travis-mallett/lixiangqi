@@ -2,7 +2,7 @@ import { JSDOM } from 'jsdom';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { applyBoardAppearance, preloadBoardImages } from '../src/appearance';
+import { applyBoardAppearance, boardImage, preloadBoardImages } from '../src/appearance';
 
 function fixture() {
   const dom = new JSDOM('<body data-board="wood" data-piece-set="wood">', { url: 'https://board.test/' });
@@ -80,4 +80,27 @@ test('multiple boards share inflight and decoded images by resolved URL', async 
   await Promise.all([a, b]);
   await preloadBoardImages(doc, ['url(face.svg)']);
   assert.equal(requests.get('/face.svg'), request);
+});
+
+test('materials share the face decode locally and request anonymous access for remote samples', async () => {
+  const { doc, requests } = fixture();
+  const local = new URL('https://board.test/face.svg');
+  const remote = new URL('https://assets.test/texture.svg');
+  const face = boardImage(doc, local);
+  assert.equal(boardImage(doc, local, true), face);
+  requests.get(local.pathname)!.resolve();
+  await face;
+  const display = boardImage(doc, remote);
+  requests.get(remote.pathname)!.resolve();
+  const material = boardImage(doc, remote, true);
+  requests.get(remote.pathname)!.resolve();
+  assert.equal((await display).crossOrigin, null);
+  assert.equal((await material).crossOrigin, 'anonymous');
+});
+
+test('required artwork cannot be omitted, empty or a non-image CSS value', async () => {
+  const { doc, requests } = fixture();
+  for (const image of ['none', '', 'url("")', 'unset', 'url("https://[")'])
+    await assert.rejects(preloadBoardImages(doc, [image]), /Invalid board image/);
+  assert.equal(requests.size, 0);
 });

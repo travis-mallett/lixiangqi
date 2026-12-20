@@ -41,6 +41,7 @@ final class TopNav(helpers: Helpers):
           linkTitle(puzzlesUrl, trans.site.practice()),
           div(role := "group")(
             a(href := puzzlesUrl)(trans.site.puzzles()),
+            a(href := langHref(routes.Puzzle.course.url))(trans.site.puzzleMap()),
             a(href := routes.OpeningTrainer.home)(trans.openingTrainer.title()),
             a(href := langHref(routes.Notation.home))(trans.notation.notationTrainer())
           )
