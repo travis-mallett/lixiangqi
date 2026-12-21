@@ -33,6 +33,31 @@ Reload existing browser sessions and update both apps before playing.
 Move submissions without a revision are rejected. The deployment script
 already prepares the patch.
 
+## December 21, 2026 — Socket gaps and game clocks
+
+Reviewed website base `77c7bcb17380` and lichess-org/mobile
+[#4210](https://github.com/lichess-org/mobile/pull/4210),
+[#4224](https://github.com/lichess-org/mobile/pull/4224) and
+[#4196](https://github.com/lichess-org/mobile/pull/4196).
+The browser buffers up to 128 future events. After two seconds without the
+missing event, a round reconnects from the last applied version and requests
+a snapshot. Other pages retain their reload behavior. Mini clocks and Three
+Kingdoms measure elapsed time with the monotonic browser clock.
+
+Both apps already receive full game state over HTTP streams. Their gameplay
+lag estimates now stop at response headers. Switching Android WebSocket
+libraries would not change this path. Both apps use monotonic time for claim
+and rematch windows. The adult Three Kingdoms clock also resynchronizes on
+resume. Kids only has Standard play. No broad checkpoint advances.
+
+Working SHA-256 prefixes are `36e42a6c928d` for the socket,
+`273eda4b321a` for the browser room,
+`0c625044e2ba` for the adult game repository and
+`abd12bc759cc` for Kids. Tests cover reordered and missing batches,
+snapshot catch-up, clock changes and slow response bodies. No device latency
+benchmark was run. Ship rebuilt assets and both apps with the move revision
+rollout above. No additional API or database changes.
+
 ## December 21, 2026 — Website board resizing and scrolling
 
 Reviewed website `c785f330fd05` with working SHA-256 prefixes `6823e1f9af0b`

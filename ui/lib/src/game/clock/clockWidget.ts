@@ -33,20 +33,20 @@ class ClockWidget {
     readonly el: HTMLElement,
     private opts: Opts,
   ) {
-    this.target = opts.time * 1000 + Date.now();
+    this.target = opts.time * 1000 + performance.now();
     if (!opts.pause) this.interval = setInterval(this.render, 1000);
     this.render();
   }
   set = (opts: Opts) => {
     this.opts = opts;
-    this.target = opts.time * 1000 + Date.now();
+    this.target = opts.time * 1000 + performance.now();
     this.render();
     clearInterval(this.interval);
     if (!opts.pause) this.interval = setInterval(this.render, 1000);
   };
   private readonly render = () => {
     if (document.body.contains(this.el)) {
-      this.el.textContent = formatMs(this.target - Date.now());
+      this.el.textContent = formatMs(this.target - performance.now());
       this.el.classList.toggle('clock--run', !this.opts.pause);
     } else clearInterval(this.interval);
   };

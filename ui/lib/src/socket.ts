@@ -121,6 +121,8 @@ class WsSocket {
   private readonly settings: Settings;
   private readonly options: Options;
   private version: number | false;
+  private readonly pendingEvents = new Map<number, MsgIn>();
+  private gapTimer?: Timeout;
   private ws?: WebSocket;
   private pingSchedule: Timeout;
   private connectSchedule: Timeout;
@@ -323,25 +325,51 @@ class WsSocket {
     pubsub.emit('socket.lag', this.averageLag);
   };
 
-  private readonly handle = (m: MsgIn, retries = 10): void => {
-    if (m.v && this.version !== false) {
-      if (m.v <= this.version) {
-        this.debug('already has event ' + m.v);
+  private clearGap(): void {
+    clearTimeout(this.gapTimer);
+    this.gapTimer = undefined;
+  }
+
+  private readonly recoverGap = (): void => {
+    this.clearGap();
+    this.pendingEvents.clear();
+    void log(`Socket ${this.endpoint} missing event after version ${this.version}`);
+    // A round reconnect requests an authoritative snapshot and protects any
+    // outstanding move. Other pages without a recovery path reload as before.
+    if (this.settings.onReconnect) this.connect();
+    else site.reload();
+  };
+
+  private readonly drainEvents = (): void => {
+    while (this.version !== false && this.pendingEvents.size) {
+      const event = this.pendingEvents.get(this.version + 1);
+      if (!event) {
+        // Later events cannot postpone the deadline for the missing one.
+        this.gapTimer ??= setTimeout(this.recoverGap, 2000);
         return;
       }
-      // it's impossible but according to previous logging, it happens nonetheless
-      if (m.v > this.version + 1) {
-        if (retries > 0) {
-          console.debug('version gap, retrying', m.v, this.version, retries);
-          setTimeout(() => this.handle(m, retries - 1), 200);
-        } else {
-          log(`Socket ${this.endpoint} version incoming ${m.v} vs current ${this.version}`);
-          site.reload();
-        }
-        return;
-      }
-      this.version = m.v;
+      this.version++;
+      this.pendingEvents.delete(this.version);
+      this.dispatch(event);
     }
+  };
+
+  private readonly handle = (m: MsgIn): void => {
+    if (!m.v || this.version === false) return this.dispatch(m);
+    if (m.v <= this.version || this.pendingEvents.has(m.v)) return;
+    if (m.v > this.version + 1) {
+      if (this.pendingEvents.size >= 128) return this.recoverGap();
+      this.pendingEvents.set(m.v, m);
+      this.gapTimer ??= setTimeout(this.recoverGap, 2000);
+      return;
+    }
+    this.clearGap();
+    this.version = m.v;
+    this.dispatch(m);
+    this.drainEvents();
+  };
+
+  private dispatch(m: MsgIn): void {
     switch (m.t || false) {
       case false:
         break;
@@ -351,9 +379,14 @@ class WsSocket {
       case 'ack':
         this.ackable.onServerAck(m.d);
         break;
-      case 'batch':
-        for (const event of m.d) this.handle(event);
+      case 'batch': {
+        const socket = this.ws;
+        for (const event of m.d) {
+          if (this.ws !== socket) break;
+          this.handle(event);
+        }
         break;
+      }
       default:
         // return true in a receive handler to prevent pubsub and events
         if (!this.settings.receive?.(m.t, m.d)) {
@@ -365,7 +398,7 @@ class WsSocket {
           pubsub.emit(('socket.in.' + m.t) as PubsubEventKey, m.d, m);
         }
     }
-  };
+  }
 
   private readonly debug = (msg: unknown, always = false): void => {
     if (always || this.options.debug) console.debug(msg);
@@ -374,6 +407,8 @@ class WsSocket {
   destroy = (): void => {
     clearTimeout(this.pingSchedule);
     clearTimeout(this.connectSchedule);
+    this.clearGap();
+    this.pendingEvents.clear();
     this.disconnect();
     this.ws = undefined;
   };
@@ -474,7 +509,13 @@ class WsSocket {
   acceptSnapshot(version: number): boolean {
     if (this.version === false) return true;
     if (version < this.version) return false;
-    this.version = version;
+    if (version > this.version) {
+      this.clearGap();
+      this.version = version;
+      for (const v of this.pendingEvents.keys()) if (v <= version) this.pendingEvents.delete(v);
+      // The caller installs the snapshot synchronously after accepting it.
+      if (this.pendingEvents.size) queueMicrotask(this.drainEvents);
+    }
     return true;
   }
 }

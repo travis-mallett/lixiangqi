@@ -158,6 +158,67 @@ test('the first item of a batch can wait for a missing version just like a stand
   assert.deepEqual(received, ['earlier', 'later']);
 });
 
+test('fast events cannot postpone a gap and reconnect starts with the last applied cursor', t => {
+  const recover = t.mock.fn();
+  const received: string[] = [];
+  wsConnect('/play/test/v6', 4, { onReconnect: recover, receive: t => received.push(t) });
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  for (let v = 6; v <= 15; v++) {
+    first.onmessage({ data: JSON.stringify({ t: 'future', v }) } as MessageEvent);
+    mock.timers.tick(200);
+  }
+  assert.deepEqual(received, []);
+  const second = FakeWebSocket.instances[1];
+  assert.equal(new URL(second.url).searchParams.get('v'), '4');
+  second.open();
+  assert.equal(recover.mock.callCount(), 1);
+  second.onmessage({ data: JSON.stringify({ t: 'missing', v: 5 }) } as MessageEvent);
+  mock.timers.tick(2100);
+  assert.deepEqual(received, ['missing']);
+  assert.equal(FakeWebSocket.instances.length, 2);
+});
+
+test('a snapshot fills a version gap before queued events run and discards duplicates', async () => {
+  const received: string[] = [];
+  wsConnect('/watch/test/v6', 1, { receive: t => received.push(t) });
+  const socket = FakeWebSocket.instances[0];
+  socket.open();
+  for (const v of [5, 4, 3, 5])
+    socket.onmessage({ data: JSON.stringify({ t: String(v), v }) } as MessageEvent);
+  assert.equal(wsAcceptSnapshot(3), true);
+  received.push('snapshot');
+  await Promise.resolve();
+  assert.deepEqual(received, ['snapshot', '4', '5']);
+  mock.timers.tick(2200);
+  assert.equal(FakeWebSocket.instances.length, 1);
+});
+
+test('overflow recovers once and drops the remainder of the old transport batch', t => {
+  const onReconnect = t.mock.fn();
+  wsConnect('/play/test/v6', 1, { onReconnect });
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  const events = Array.from({ length: 300 }, (_, i) => ({ t: 'future', v: i + 3 }));
+  first.onmessage({ data: JSON.stringify({ t: 'batch', d: events }) } as MessageEvent);
+  FakeWebSocket.instances[1].open();
+  mock.timers.tick(2100);
+  assert.equal(onReconnect.mock.callCount(), 1);
+  assert.equal(FakeWebSocket.instances.length, 2);
+});
+
+test('an outstanding gap is cancelled when changing pages', t => {
+  const onReconnect = t.mock.fn();
+  wsConnect('/watch/test/v6', 1, { onReconnect });
+  const socket = FakeWebSocket.instances[0];
+  socket.open();
+  socket.onmessage({ data: JSON.stringify({ t: 'move', v: 3 }) } as MessageEvent);
+  wsConnect('/socket/v5', false);
+  mock.timers.tick(2100);
+  assert.equal(onReconnect.mock.callCount(), 0);
+  assert.equal(FakeWebSocket.instances.length, 2);
+});
+
 test('moves queued before opening are registered once and stop retransmitting after acknowledgement', t => {
   let now = 0;
   t.mock.method(performance, 'now', () => now);

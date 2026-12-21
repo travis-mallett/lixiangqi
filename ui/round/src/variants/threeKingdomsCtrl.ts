@@ -100,7 +100,13 @@ export class Round {
   private botTimer?: ReturnType<typeof setTimeout>;
   private retryDelay = 1000;
   private destroyed = false;
-  private serverOffset = 0;
+  // Server deadlines and saved guest events are epoch timestamps. Only
+  // resynchronize from a snapshot, never from subsequent device clock ticks.
+  private epochAtStart: number;
+
+  private now(): number {
+    return this.epochAtStart + Math.floor(performance.now());
+  }
   private bookmarked = false;
   private readonly chat?: Chat;
   private readonly unbindKeyboard: () => void;
@@ -113,6 +119,7 @@ export class Round {
     private readonly bootstrap: Bootstrap,
     private local = false,
   ) {
+    this.epochAtStart = (local ? Date.now() : game.serverTime) - Math.floor(performance.now());
     this.container = root.parentElement!;
     this.game = game;
     this.localOwner = local || localStorage.getItem('threeKingdoms.guestGame') === game.id;
@@ -134,7 +141,6 @@ export class Round {
       last: () => (this.notesActive ? this.notebook!.navigate('last') : this.select(this.states.length - 1)),
       flip: this.rotate,
     });
-    this.serverOffset = local ? 0 : game.serverTime - Date.now();
     if (this.localOwner) this.persistLocal();
     this.render();
     this.timer = setInterval(() => this.tick(), 200);
@@ -189,7 +195,14 @@ export class Round {
   }
 
   private async receive(next: Game): Promise<void> {
-    if (this.destroyed || next.revision <= this.game.revision) return;
+    if (this.destroyed || next.revision < this.game.revision) return;
+    if (next.revision === this.game.revision) {
+      if (!this.local && next.serverTime > this.game.serverTime) {
+        this.game.serverTime = next.serverTime;
+        this.epochAtStart = next.serverTime - Math.floor(performance.now());
+      }
+      return;
+    }
     const consecutive = next.revision === this.game.revision + 1;
     if (next.events.length !== next.eventCount) {
       if (consecutive && next.eventCount === this.game.eventCount + 1)
@@ -232,7 +245,7 @@ export class Round {
         this.error = i18n.site.notebookLoadFailed;
         this.render();
       });
-    this.serverOffset = this.local ? 0 : next.serverTime - Date.now();
+    if (!this.local) this.epochAtStart = next.serverTime - Math.floor(performance.now());
     this.state = this.rules.inspect(next.position);
     if (!consecutive || next.eventCount + 1 < this.states.length || next.eventCount > this.states.length)
       this.replay();
@@ -524,7 +537,7 @@ export class Round {
 
   private tick(): void {
     if (this.destroyed) return;
-    const now = Date.now() + this.serverOffset;
+    const now = this.now();
     const clock = this.game.clock;
     this.container.querySelectorAll<HTMLElement>('[data-clock]').forEach(element => {
       const color = element.dataset.clock as Color;
@@ -588,7 +601,7 @@ export class Round {
     if (this.busy) return;
     this.busy = true;
     try {
-      const now = Date.now();
+      const now = this.now();
       if (this.game.clock.deadline !== null && now >= this.game.clock.deadline) {
         action = 'timeout';
         actor = this.state.turn;
@@ -720,7 +733,7 @@ export class Round {
     if (!this.local && this.game.botHost !== this.bootstrap.me) {
       const takeover = this.game.botHostFallbackAt;
       if (takeover == null) return;
-      const wait = takeover - Date.now() - this.serverOffset;
+      const wait = takeover - this.now();
       if (wait > 0) return this.scheduleBot(wait, () => this.bot());
     }
     const position = this.game.position;
@@ -730,7 +743,9 @@ export class Round {
       .play(
         position,
         seat.aiLevel,
-        this.game.clock.deadline === null ? undefined : this.game.clock.deadline - this.serverOffset - 500,
+        this.game.clock.deadline === null
+          ? undefined
+          : Date.now() + (this.game.clock.deadline - this.now()) - 500,
       )
       .then(move => {
         if (!this.destroyed && revision === this.game.revision) {
@@ -741,8 +756,7 @@ export class Round {
           };
           // Search time counts toward each opponent's minimum response time.
           const clock = this.game.clock;
-          const timeLeft =
-            clock.deadline === null ? Infinity : clock.deadline - Date.now() - this.serverOffset;
+          const timeLeft = clock.deadline === null ? Infinity : clock.deadline - this.now();
           const remaining = Math.min(2000 - (performance.now() - startedAt), timeLeft - 500);
           if (remaining > 0) this.scheduleBot(remaining, play);
           else play();

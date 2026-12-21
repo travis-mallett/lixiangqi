@@ -137,6 +137,36 @@ test('local three-seat play uses round controls, preserves replay, and releases 
   assert.equal(destroyed, 1);
 });
 
+test('a device clock change cannot flag a Three Kingdoms player or refund elapsed time', t => {
+  let elapsed = 300;
+  let wall = 1_000_000;
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  t.mock.method(performance, 'now', () => elapsed);
+  t.mock.method(Date, 'now', () => wall);
+  document.body.innerHTML = '<main class="round"><div class="round__app"></div></main>';
+  const game = localGame(rules, 'red', 1, 900, 60);
+  const round = new Round(
+    document.querySelector('.round__app')!,
+    game,
+    rules,
+    { mode: 'local', me: null, preferences: {} },
+    true,
+  );
+  const clock = () => document.querySelector('[data-clock="red"]')?.textContent;
+  try {
+    wall += 3_600_000;
+    elapsed += 1250;
+    t.mock.timers.tick(200);
+    assert.equal(clock(), '14:59');
+    wall -= 7_200_000;
+    elapsed += 800;
+    t.mock.timers.tick(200);
+    assert.equal(clock(), '14:58');
+  } finally {
+    round.destroy();
+  }
+});
+
 test('server updates preserve a replay cursor and elimination switches the player to spectating', async () => {
   document.body.innerHTML =
     '<main class="round"><aside class="round__side"></aside><div class="round__app"></div></main>';
@@ -289,6 +319,7 @@ for (const searchTime of [0, 750, 2500])
   });
 
 test('friend rounds show correspondence time and omit the clock for unlimited', t => {
+  t.mock.method(performance, 'now', () => 0);
   t.mock.method(Date, 'now', () => 1_000_000);
   for (const timeMode of ['correspondence', 'unlimited'] as const) {
     document.body.innerHTML =
