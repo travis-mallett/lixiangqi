@@ -1,5 +1,38 @@
 # Website and mobile reconciliation
 
+## December 21, 2026 — Moves after reconnect
+
+Reviewed website base `9161f1d07352` and
+[lichess-org/mobile#4237](https://github.com/lichess-org/mobile/pull/4237).
+The browser now retires both unsent and unacknowledged moves on replacement
+or correction. Same-turn recovery retains the original timing, acknowledgement
+ID and navigation protection. The round actor checks the originating revision
+before recording lag or applying a player move. Each undo increments a sparse
+rewound-ply count so a repeated position cannot revive a stale request.
+Existing records start at zero. No migration or additional database write.
+
+Adult and Kids submit one HTTP request per move. Both send the revision
+from the authoritative game stream and reconcile interrupted submissions from
+a fresh full snapshot. Corrections also cancel queued input when the move
+list looks identical. Three Kingdoms already requires revisions and Banqi
+computer requests already require the ply and cannot take back moves.
+No new variants or checkpoint changes.
+
+Working SHA-256 prefixes are `49033992ec53` for the browser
+socket, `05a87d391982` for the actor,
+`27907a14ee77` for the gateway patch,
+`8bdf67237d21` for the
+adult controller and `71c373d4f90e`
+for Kids. Regression checks cover lost acknowledgements, legal delayed moves,
+premoves, correspondence, hidden pieces, takebacks and late HTTP errors.
+The isolated game smoke rejected the opening request after a reply and
+again after a double takeback.
+
+Deploy Play, the patched socket gateway and rebuilt web assets together.
+Reload existing browser sessions and update both apps before playing.
+Move submissions without a revision are rejected. The deployment script
+already prepares the patch.
+
 ## December 21, 2026 — Website board resizing and scrolling
 
 Reviewed website `c785f330fd05` with working SHA-256 prefixes `6823e1f9af0b`

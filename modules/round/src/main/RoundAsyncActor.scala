@@ -184,7 +184,8 @@ final private class RoundAsyncActor(
 
     case p: HumanPlay =>
       val played = handleMove(p.playerId, p.promise): pov =>
-        if pov.player.isAi then fufail(ClientError(s"player $pov can't play AI"))
+        if !p.isCurrent(pov.game) then fufail(ClientError("Stale move revision"))
+        else if pov.player.isAi then fufail(ClientError(s"player $pov can't play AI"))
         else
           recordLag(pov)
           player.human(p, this)(pov)
@@ -412,7 +413,7 @@ final private class RoundAsyncActor(
           .nextMove(game, lastMove)
           .map: mOpt =>
             mOpt.foreach: move =>
-              this ! HumanPlay(game.player.id, move, blur = false)
+              this ! HumanPlay(game.player.id, move, game.moveRevision, blur = false)
             Nil
 
     case LilaStop(promise) =>

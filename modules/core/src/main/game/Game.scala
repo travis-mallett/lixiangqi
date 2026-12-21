@@ -65,6 +65,10 @@ case class Game(
   def visibleCaptures = lila.xiangqi.Jieqi.captures(xiangqi, revealConcealed = finishedOrAborted)
   def visibleStates = lila.xiangqi.Jieqi.publicStates(xiangqi, revealConcealed = finishedOrAborted)
   def ply = Ply(xiangqi.state.ply)
+
+  // Each move and each undo advances the revision by one. Returning to the
+  // identical position must never make an old move request current again.
+  def moveRevision: Int = ply.value + 2 * metadata.rewoundPlies
   def sans = xiangqi.wxf.map(SanStr.apply)
   def turnColor = if xiangqi.state.turn == Xiangqi.Side.Red then Color.White else Color.Black
   def janggiSetupColor = xiangqi.janggiSetup.map(side => Color.fromWhite(side.red))

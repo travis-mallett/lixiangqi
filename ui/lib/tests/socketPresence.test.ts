@@ -37,7 +37,7 @@ const diagnostics: string[] = [];
 mock.module(new URL('../src/permalog.ts', import.meta.url).href, {
   namedExports: { log: (message: string) => diagnostics.push(message) },
 });
-const { wsAcceptSnapshot, wsConnect, wsDestroy, wsHasPendingMove, wsSetActivity } =
+const { wsAcceptSnapshot, wsCancelPendingMove, wsConnect, wsDestroy, wsHasPendingMove, wsSetActivity } =
   await import('../src/socket');
 
 afterEach(() => {
@@ -176,6 +176,73 @@ test('moves queued before opening are registered once and stop retransmitting af
   now = 8000;
   mock.timers.tick(4000);
   assert.equal(moves().length, 1);
+});
+
+test('a replacement move supersedes only the earlier move after a dropped connection', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const connection = wsConnect('/play/test/v6', 0);
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  connection.send('move', { u: 'a4a5', revision: 0 }, { ackable: true });
+  connection.send('berserk', {}, { ackable: true });
+  first.close();
+  first.onclose({ code: 1006 } as CloseEvent);
+  mock.timers.tick(3500);
+  const second = FakeWebSocket.instances[1];
+  second.open();
+  connection.send('move', { u: 'c4c5', revision: 0 }, { ackable: true });
+  const replacement = JSON.parse(second.sent.at(-1));
+  second.onmessage({ data: JSON.stringify({ t: 'ack', d: replacement.d.a }) } as MessageEvent);
+  now = 4000;
+  mock.timers.tick(3600);
+  assert.equal(
+    second.sent.some(s => s.includes('a4a5')),
+    false,
+  );
+  assert.equal(
+    second.sent.some(s => s.includes('berserk')),
+    true,
+  );
+  assert.equal(wsHasPendingMove(), false);
+});
+
+test('a lost acknowledgement retries the same turn until confirmed, even across reconnect', t => {
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const connection = wsConnect('/play/test/v6', 0);
+  const first = FakeWebSocket.instances[0];
+  first.open();
+  connection.send('move', { u: 'i10i9', revision: 7 }, { ackable: true, millis: 0 });
+  const original = first.sent.at(-1)!;
+  first.close();
+  first.onclose({ code: 1006 } as CloseEvent);
+  now = 3500;
+  mock.timers.tick(3500);
+  const second = FakeWebSocket.instances[1];
+  second.open();
+  assert.equal(second.sent.at(-1), original);
+  assert.equal(JSON.parse(original).d.s, '0');
+  // The round event can beat (or replace) the gateway ack.
+  wsCancelPendingMove();
+  now += 3600;
+  mock.timers.tick(3600);
+  assert.equal(second.sent.filter(s => s === original).length, 1);
+  assert.equal(wsHasPendingMove(), false);
+});
+
+test('a correction before open cancels an offline move without dropping chat', () => {
+  const connection = wsConnect('/play/test/v6', 0);
+  connection.send('move', { u: 'a1a1', revision: 4 }, { ackable: true });
+  connection.send('talk', 'hello');
+  wsCancelPendingMove();
+  const socket = FakeWebSocket.instances[0];
+  socket.open();
+  assert.equal(
+    socket.sent.some(s => s.includes('a1a1')),
+    false,
+  );
+  assert.ok(socket.sent.includes(JSON.stringify({ t: 'talk', d: 'hello' })));
 });
 
 test('messages submitted after a native close wait for the replacement connection', () => {

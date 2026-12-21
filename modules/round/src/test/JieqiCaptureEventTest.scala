@@ -27,7 +27,7 @@ class JieqiCaptureEventTest extends munit.FunSuite:
     assertEquals(game.visibleStates.last.captures.head.role, None)
     val event = lila.game.Event.Move(
       moved,
-      lila.game.Event.State(chess.Ply(1), None, None, false, false),
+      lila.game.Event.State(chess.Ply(1), game.moveRevision, None, None, false, false),
       None
     )
     assertEquals(((event.data \ "captures")(0) \ "role").asOpt[String], None)

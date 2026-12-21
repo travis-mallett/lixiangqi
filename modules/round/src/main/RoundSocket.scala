@@ -105,8 +105,8 @@ final class RoundSocket(
     roundActor
 
   private val roundHandler: SocketHandler =
-    case Protocol.In.PlayerMove(fullId, uci, blur, lag) if !stopping =>
-      rounds.tell(fullId.gameId, HumanPlay(fullId.playerId, uci, blur, lag, none))
+    case Protocol.In.PlayerMove(fullId, uci, revision, blur, lag) if !stopping =>
+      rounds.tell(fullId.gameId, HumanPlay(fullId.playerId, uci, revision, blur, lag, none))
     case Protocol.In.PlayerDo(fullId, tpe) if !stopping =>
       def forward(f: GamePlayerId => Any) = rounds.tell(fullId.gameId, f(fullId.playerId))
       tpe match
@@ -323,6 +323,7 @@ object RoundSocket:
       case class PlayerMove(
           fullId: GameFullId,
           uci: lila.xiangqi.Xiangqi.Uci,
+          revision: Int,
           blur: Boolean,
           lag: MoveMetrics
       ) extends P.In
@@ -358,17 +359,17 @@ object RoundSocket:
             yield PlayerDo(GameFullId(fullId), tpe)
           }
         case P.RawMsg("r/move", raw) =>
-          raw.get(6) { case Array(fullId, uciS, blurS, lagS, mtS, fraS) =>
-            lila.xiangqi.Xiangqi.Uci
-              .from(uciS)
-              .toOption
-              .map: uci =>
-                PlayerMove(
-                  GameFullId(fullId),
-                  uci,
-                  P.In.boolean(blurS),
-                  MoveMetrics(centis(lagS), centis(mtS), centis(fraS))
-                )
+          raw.get(7) { case Array(fullId, uciS, revisionS, blurS, lagS, mtS, fraS) =>
+            for
+              uci <- lila.xiangqi.Xiangqi.Uci.from(uciS).toOption
+              revision <- revisionS.toIntOption.filter(_ >= 0)
+            yield PlayerMove(
+              GameFullId(fullId),
+              uci,
+              revision,
+              P.In.boolean(blurS),
+              MoveMetrics(centis(lagS), centis(mtS), centis(fraS))
+            )
           }
         case P.RawMsg("chat/say", raw) =>
           raw.get(3) { case Array(roomId, author, msg) =>

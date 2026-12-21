@@ -68,6 +68,7 @@ final class JsonView(
     Json
       .obj(
         "game" -> gameJsonView.baseWithPosition(game, initialFen),
+        "moveRevision" -> game.moveRevision,
         "player" -> {
           commonPlayerJson(game, player, users(pov.color), flags) ++ Json
             .obj(

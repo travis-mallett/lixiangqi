@@ -827,6 +827,15 @@ diff --git a/src/main/scala/ipc/ClientOut.scala b/src/main/scala/ipc/ClientOut.s
  
    case class MsgType(dest: User.Id) extends ClientOutSite
  
+@@ -92,7 +80,7 @@
+   // round
+ 
+   case class RoundPlayerForward(payload: JsValue) extends ClientOutRound
+-  case class RoundMove(uci: Uci, blur: Boolean, lag: ClientMoveMetrics, ackId: Option[Int])
++  case class RoundMove(uci: Uci, revision: Int, blur: Boolean, lag: ClientMoveMetrics, ackId: Option[Int])
+       extends ClientOutRound
+   case class RoundHold(mean: Int, sd: Int) extends ClientOutRound
+   case class RoundBerserk(ackId: Option[Int]) extends ClientOutRound
 @@ -134,6 +122,8 @@
            o.str("t")
              .flatMap:
@@ -859,21 +868,25 @@ diff --git a/src/main/scala/ipc/ClientOut.scala b/src/main/scala/ipc/ClientOut.s
                case "evalGet" => o.obj("d").flatMap(evalCache.EvalCacheJsonHandlers.readGet)
                case "evalPut" => o.obj("d").flatMap(evalCache.EvalCacheJsonHandlers.readPut)
                case "evalGetMulti" => o.obj("d").flatMap(evalCache.EvalCacheJsonHandlers.readGetMulti)
-@@ -178,4 +155,4 @@
+@@ -176,7 +153,7 @@
+               case "cancel" | "joinSeek" | "cancelSeek" | "poolIn" | "poolOut" | "hookIn" | "hookOut" =>
+                 Some(LobbyForward(o))
                // study
 -              case "like" | "setPath" | "deleteNode" | "promote" | "forceVariation" | "setRole" | "kick" |
 +              case "like" | "setPath" | "deleteNode" | "promote" | "reorderSibling" | "forceVariation" | "setRole" | "kick" |
                    "leave" | "shapes" | "addChapter" | "setChapter" | "editChapter" | "descStudy" |
                    "descChapter" | "deleteChapter" | "clearAnnotations" | "sortChapters" | "editStudy" |
-@@ -186,19 +163,10 @@
+                   "setTag" | "setComment" | "deleteComment" | "setGamebook" | "toggleGlyph" | "explorerGame" |
+@@ -186,19 +163,11 @@
                case "move" =>
                  for
                    d <- o.obj("d")
 -                  move <- d.str("u").flatMap(Uci.Move.apply).orElse(parseOldMove(d))
 +                  move <- d.str("u").flatMap(Uci.from(_).toOption)
++                  revision <- d.int("revision").filter(_ >= 0)
                    blur = d.int("b") contains 1
                    ackId = d.int("a")
-                 yield RoundMove(move, blur, parseMetrics(d), ackId)
+-                yield RoundMove(move, blur, parseMetrics(d), ackId)
 -              case "drop" =>
 -                for
 -                  d <- o.obj("d")
@@ -883,10 +896,11 @@ diff --git a/src/main/scala/ipc/ClientOut.scala b/src/main/scala/ipc/ClientOut.s
 -                  blur = d.int("b") contains 1
 -                  ackId = d.int("a")
 -                yield RoundMove(drop, blur, parseMetrics(d), ackId)
++                yield RoundMove(move, revision, blur, parseMetrics(d), ackId)
                case "hold" =>
                  for
                    d <- o.obj("d")
-@@ -244,16 +212,6 @@
+@@ -244,16 +213,6 @@
  
    private val emptyPing: Try[ClientOut] = Success(Ping(None))
  
@@ -904,10 +918,9 @@ diff --git a/src/main/scala/ipc/ClientOut.scala b/src/main/scala/ipc/ClientOut.s
      ClientMoveMetrics(
        d.int("l").map { Centis.ofMillis(_) },
 diff --git a/src/main/scala/ipc/LilaIn.scala b/src/main/scala/ipc/LilaIn.scala
-index 894d01e..781fe80 100644
 --- a/src/main/scala/ipc/LilaIn.scala
 +++ b/src/main/scala/ipc/LilaIn.scala
-@@ -2,8 +2,8 @@ package lila.ws
+@@ -2,8 +2,8 @@
  
  package ipc
  
@@ -917,7 +930,7 @@ index 894d01e..781fe80 100644
  import play.api.libs.json.*
  
  sealed trait LilaIn extends Matchable:
-@@ -69,8 +69,12 @@ object LilaIn:
+@@ -69,8 +69,12 @@
    case class DisconnectSris(sris: Iterable[Sri]) extends Lobby:
      def write = s"disconnect/sris ${commas(sris)}"
  
@@ -932,12 +945,16 @@ index 894d01e..781fe80 100644
  
    case class KeepAlives(roomIds: Iterable[RoomId]) extends AnyRoom:
      def write = s"room/alives ${commas(roomIds)}"
-@@ -99,7 +103,7 @@ object LilaIn:
-   case class RoundMove(fullId: Game.FullId, uci: Uci, blur: Boolean, lag: MoveMetrics) extends Round:
+@@ -96,10 +100,10 @@
+   case class RoundPlayerDo(fullId: Game.FullId, payload: JsValue) extends Round:
+     def write = s"r/do $fullId ${Json.stringify(payload)}"
+ 
+-  case class RoundMove(fullId: Game.FullId, uci: Uci, blur: Boolean, lag: MoveMetrics) extends Round:
++  case class RoundMove(fullId: Game.FullId, uci: Uci, revision: Int, blur: Boolean, lag: MoveMetrics) extends Round:
      private def centis(c: Option[Centis]) = optional(c.map(_.centis.toString))
      def write =
 -      s"r/move $fullId ${uci.uci} ${boolean(blur)} ${centis(lag.clientLag)} ${centis(lag.clientMoveTime)} ${centis(lag.frameLag)}"
-+      s"r/move $fullId ${uci.value} ${boolean(blur)} ${centis(lag.clientLag)} ${centis(lag.clientMoveTime)} ${centis(lag.frameLag)}"
++      s"r/move $fullId ${uci.value} $revision ${boolean(blur)} ${centis(lag.clientLag)} ${centis(lag.clientMoveTime)} ${centis(lag.frameLag)}"
      override def critical = true
  
    case class RoundBerserk(gameId: Game.Id, userId: User.Id) extends Round:
@@ -1266,7 +1283,7 @@ diff --git a/src/test/scala/StudyProtocolTest.scala b/src/test/scala/StudyProtoc
 new file mode 100644
 --- /dev/null
 +++ b/src/test/scala/StudyProtocolTest.scala
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,34 @@
 +package lila.ws
 +
 +import ipc.ClientOut
@@ -1296,8 +1313,11 @@ new file mode 100644
 +      assert(move("i10", "i9", path).isInstanceOf[ClientOut.Unexpected])
 +
 +  test("round and study moves use the same canonical coordinate parser"):
-+    assert(ClientOut.parse("""{"t":"move","d":{"u":"i10i9"}}""").get.isInstanceOf[ClientOut.RoundMove])
-+    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9"}}""").get.isInstanceOf[ClientOut.Unexpected])
++    assert(ClientOut.parse("""{"t":"move","d":{"u":"i10i9","revision":42}}""").get.isInstanceOf[ClientOut.RoundMove])
++    for extra <- List(Json.obj(), Json.obj("revision" -> -1), Json.obj("revision" -> "1")) do
++      val input = Json.obj("t" -> "move", "d" -> (Json.obj("u" -> "a4a5") ++ extra))
++      assert(ClientOut.parse(Json.stringify(input)).get.isInstanceOf[ClientOut.Unexpected])
++    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9","revision":42}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
 index 80d2623..a043e54 100644
 --- a/src/main/scala/Auth.scala
@@ -2083,10 +2103,9 @@ index 42aea55..1a7beb1 100644
  
    private val visibilityNotPrivate = BSONDocument("visibility" -> BSONDocument("$ne" -> "private"))
 diff --git a/src/main/scala/actor/RoundClientActor.scala b/src/main/scala/actor/RoundClientActor.scala
-index 6ed59ca..a972b56 100644
 --- a/src/main/scala/actor/RoundClientActor.scala
 +++ b/src/main/scala/actor/RoundClientActor.scala
-@@ -39,6 +39,7 @@ object RoundClientActor:
+@@ -39,6 +39,7 @@
        import deps.*
        val state = State(roomState, player, userTv)
        onStart(deps, ctx)
@@ -2094,7 +2113,23 @@ index 6ed59ca..a972b56 100644
        req.user.foreach { users.connect(_, ctx.self) }
        state.busChans.foreach { Bus.subscribe(_, ctx.self) }
        roundCrowd.connect(roomState.room, req.user, player.map(_.color))
-@@ -202,6 +203,7 @@ object RoundClientActor:
+@@ -113,13 +114,13 @@
+             clientIn(in)
+             Behaviors.same
+ 
+-          case ClientOut.RoundMove(uci, blur, clientLag, ackId) =>
++          case ClientOut.RoundMove(uci, revision, blur, clientLag, ackId) =>
+             fullId.foreach: fid =>
+               clientIn(ClientIn.RoundPingFrameNoFlush)
+               clientIn(ClientIn.Ack(ackId))
+               val frameLagCentis = req.user.flatMap(deps.services.lag.sessionLag).map(Centis.ofMillis(_))
+               val lag = clientLag.withFrameLag(frameLagCentis)
+-              lilaIn.round(LilaIn.RoundMove(fid, uci, blur, lag))
++              lilaIn.round(LilaIn.RoundMove(fid, uci, revision, blur, lag))
+             Behaviors.same
+ 
+           case ClientOut.RoundPlayerForward(payload) =>
+@@ -202,6 +203,7 @@
        }
        .receiveSignal { case (ctx, PostStop) =>
          onStop(state.site, deps, ctx)

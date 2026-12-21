@@ -28,7 +28,7 @@ object Arbitraries:
       winner <- Gen.option(Gen.oneOf(Color.all))
       whiteOffersDraw <- Arbitrary.arbitrary[Boolean]
       blackOffersDraw <- Arbitrary.arbitrary[Boolean]
-    yield Event.State(turns, status, winner, whiteOffersDraw, blackOffersDraw)
+    yield Event.State(turns, turns.value, status, winner, whiteOffersDraw, blackOffersDraw)
 
   given Arbitrary[Event.ClockEvent] = Arbitrary:
     for

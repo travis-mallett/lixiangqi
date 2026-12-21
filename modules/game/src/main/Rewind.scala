@@ -35,6 +35,7 @@ object Rewind:
             .focus(_.drawOffers)
             .modify(_.beforePly(chess.Ply(rewinded.state.ply)))
             .copy(
+              rewoundPlies = game.metadata.rewoundPlies + 1,
               kidsBotAssisted = game.metadata.kidsBotAssisted || game.metadata.kidsBotProfile.isDefined
             )
         )

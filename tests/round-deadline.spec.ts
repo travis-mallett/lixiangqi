@@ -8,6 +8,7 @@ declare global {
   interface Window {
     roundFixture: RoundController;
     sentMoves: string[];
+    sentRevisions: number[];
   }
 }
 
@@ -24,6 +25,7 @@ test.beforeAll(async () => {
         import { unload } from './ui/site/src/reload';
         window.site.unload = unload;
         const data = {
+          moveRevision: 0,
           game: { id: 'testgame', player: 'white', turns: 0, source: 'arena', variant: {key: 'standard'},
             speed: 'rapid', status: statusOf('started'), fen: XIANGQI_START_FEN },
           steps: [{ply: 0, fen: XIANGQI_START_FEN, san: ''}],
@@ -33,9 +35,15 @@ test.beforeAll(async () => {
           possibleMoves: {b3: ['e3']}, pref: {animationDuration: 0}
         };
         window.sentMoves = [];
+        window.sentRevisions = [];
         const ctrl = window.roundFixture = new RoundController({
           data, noab: true,
-          socketSend: (kind, payload) => { if (kind === 'move') window.sentMoves.push(payload.u); },
+          socketSend: (kind, payload) => {
+            if (kind === 'move') {
+              window.sentMoves.push(payload.u);
+              window.sentRevisions.push(payload.revision);
+            }
+          },
         }, () => {});
         ctrl.setBoard(createRoundBoard(document.querySelector('.cg-wrap'), ctrl));
       `,
@@ -154,6 +162,24 @@ test('a bank flag blocks input and an authoritative time grant reopens it', asyn
     ctrl.pluginMove('b3', 'e3');
   });
   expect(await page.evaluate(() => window.sentMoves)).toEqual(['b3e3']);
+});
+
+test('reconnect preserves the preview until a takeback returns to the identical board', async ({ page }) => {
+  await page.evaluate(() => {
+    const ctrl = window.roundFixture;
+    ctrl.pluginMove('b3', 'e3', undefined, true);
+    ctrl.reload(structuredClone(ctrl.data), true);
+  });
+  expect(await cannon(page)).toBe('cannon');
+  expect(await page.evaluate(() => window.sentRevisions)).toEqual([0]);
+  await page.evaluate(() => {
+    const ctrl = window.roundFixture;
+    ctrl.reload({ ...structuredClone(ctrl.data), moveRevision: 4 }, true);
+  });
+  expect(await cannon(page)).toBeNull();
+  expect(await page.evaluate(() => window.roundFixture.transientMove?.current)).toBeUndefined();
+  await page.evaluate(() => window.roundFixture.pluginMove('b3', 'e3', undefined, true));
+  expect(await page.evaluate(() => window.sentRevisions)).toEqual([0, 4]);
 });
 
 test('an unconfirmed correspondence move protects navigation until the server confirms it', async ({

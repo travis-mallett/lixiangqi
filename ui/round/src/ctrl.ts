@@ -393,7 +393,7 @@ export default class RoundController implements MoveRootCtrl {
         }
       }
     }
-    this.socket.send('move', data, socketOpts);
+    this.socket.send('move', { ...data, revision: this.data.moveRevision }, socketOpts);
 
     this.transientMove?.register();
     this.redraw();
@@ -462,6 +462,7 @@ export default class RoundController implements MoveRootCtrl {
   apiMove = (o: ApiMove): true => {
     const d = this.data;
     const playing = this.isPlaying();
+    d.moveRevision = o.moveRevision;
     d.game.turns = o.ply;
     d.game.variation = o.variation;
     d.game.termination = o.termination;
@@ -596,19 +597,17 @@ export default class RoundController implements MoveRootCtrl {
 
   reload = (d: RoundData, recovering = false): void => {
     const newlyFinished = game.playable(this.data) && !game.playable(d);
-    const posChanged = d.steps.length !== this.data.steps.length;
-    const samePosition = !posChanged && util.lastStep(d).fen === util.lastStep(this.data).fen;
+    const posChanged =
+      d.moveRevision !== this.data.moveRevision ||
+      d.steps.length !== this.data.steps.length ||
+      util.lastStep(d).fen !== util.lastStep(this.data).fen;
+    const samePosition = !posChanged && game.isPlayerTurn(d);
     if (posChanged) this.ply = util.lastPly(d);
     util.upgradeServerData(d);
     this.data = d;
     this.reconcileBanqiBot();
     // A reconnect flushes queued moves before this snapshot request, but the server can answer it first.
-    if (
-      this.transientMove?.current !== undefined &&
-      samePosition &&
-      game.playable(d) &&
-      (recovering || wsHasPendingMove())
-    )
+    if (this.transientMove?.current !== undefined && samePosition && (recovering || wsHasPendingMove()))
       this.transientMove.register();
     else if (this.transientMove?.current !== undefined) this.transientMove.clear();
     this.scheduleExpiration();
@@ -635,10 +634,7 @@ export default class RoundController implements MoveRootCtrl {
     if (this.corresClock) this.corresClock.update(d.correspondence!.white, d.correspondence!.black);
     this.inputExpired = this.myTimeIsUp();
     const keepPreview =
-      samePosition &&
-      game.isPlayerTurn(d) &&
-      !this.inputExpired &&
-      (!!this.toSubmit || this.transientMove?.current !== undefined);
+      samePosition && !this.inputExpired && (!!this.toSubmit || this.transientMove?.current !== undefined);
     if (!keepPreview) {
       this.optimisticMoveId = undefined;
       this.toSubmit = undefined;

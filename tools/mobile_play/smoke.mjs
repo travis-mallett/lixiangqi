@@ -105,6 +105,7 @@ class Game {
     });
     const full = await this.event(x => x.type === 'gameFull');
     this.full = full;
+    this.revision = full.state.moveRevision;
     return full;
   }
   async read(res) {
@@ -129,17 +130,19 @@ class Game {
     }
     throw Error(`timeout game ${this.id} ${JSON.stringify(this.events).slice(0, 300)}`);
   }
-  state(predicate, timeout) {
-    return this.event(e => e.type === 'gameState' && predicate(e), timeout);
+  async state(predicate, timeout) {
+    const state = await this.event(e => e.type === 'gameState' && predicate(e), timeout);
+    this.revision = state.moveRevision;
+    return state;
   }
   post(command) {
     return request(`/api/mobile/game/${this.id}/${command}`, this.token, null, 'POST');
   }
-  move(uci, millis, lag) {
+  move(uci, millis, lag, revision = this.revision) {
     return request(
       `/api/mobile/game/${this.id}/move/${uci}`,
       this.token,
-      millis === undefined ? (lag === undefined ? null : { lag: String(lag) }) : { millis: String(millis) },
+      { revision, ...(millis === undefined ? (lag === undefined ? {} : { lag }) : { millis }) },
       'POST',
     );
   }
@@ -171,7 +174,15 @@ try {
   const home = await request('/api/mobile/play');
   assert.deepEqual(
     home.pools.map(p => p.id),
-    ['15+0-m90-30x3', '5+0-m60-30x3', '10+0-m60-30x3', '20+0-m60-30x3'],
+    [
+      '15+0-m90-30x3',
+      '5+0-m60-30x3',
+      '10+0-m60-30x3',
+      '20+0-m60-30x3',
+      'jieqi-v1-ranked-10+0-m60-30x3',
+      'banqi-v1-ranked-10+0-m60-30x3',
+      'minixiangqi-v1-ranked-10+0-m60-30x3',
+    ],
   );
   assert.equal(home.quickPools.length, 11);
   console.log('PASS canonical room bootstrap');
@@ -186,21 +197,24 @@ try {
   const invalidTiming = await fetch(base + `/api/mobile/game/${red.id}/move/a4a5`, {
     method: 'POST',
     headers: { ...headers(), 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ millis: '-1' }),
+    body: new URLSearchParams({ revision: red.revision, millis: '-1' }),
   });
   assert.equal(invalidTiming.status, 400);
   await invalidTiming.text();
   const invalidLag = await fetch(base + `/api/mobile/game/${red.id}/move/a4a5`, {
     method: 'POST',
     headers: { ...headers(), 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ lag: '-1' }),
+    body: new URLSearchParams({ revision: red.revision, lag: '-1' }),
   });
   assert.equal(invalidLag.status, 400);
   await invalidLag.text();
+  const opening = red.revision;
+  const delayed = () => red.move('c4c5', undefined, undefined, opening);
   await red.move('a4a5', undefined, 25);
   await black.state(s => s.moves === 'a4a5');
   await black.move('a7a6', 0);
   await red.state(s => s.moves === 'a4a5 a7a6');
+  await assert.rejects(delayed, /400.*stale move revision/);
   console.log('PASS guest ownership, legal moves, opponent stream updates');
   // Keep the game alive beyond an initial connection's age, then verify a
   // new disconnection receives a fresh grace period and reconnect clears it.
@@ -219,6 +233,8 @@ try {
   await black.post('takeback/true');
   await red.state(s => s.moves === '');
   await black.state(s => s.moves === '');
+  assert.equal(red.revision, opening + 4);
+  await assert.rejects(delayed, /400.*stale move revision/);
   console.log('PASS takeback offer and rollback streamed');
   await red.move('a4a5');
   await black.state(s => s.moves === 'a4a5');

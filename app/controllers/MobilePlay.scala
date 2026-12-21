@@ -77,11 +77,14 @@ final class MobilePlay(env: Env) extends LilaController(env):
 
   def move(id: GameAnyId, uci: String) = AnonOrScopedBody(parse.anyContent)(_.Mobile.Play): ctx ?=>
     withPov(id): pov =>
-      val rawMillis = ctx.body.body.asFormUrlEncoded.flatMap(_.get("millis").flatMap(_.headOption))
+      val fields = ctx.body.body.asFormUrlEncoded.getOrElse(Map.empty)
+      val revision = fields.get("revision").collect { case Seq(value) => value }.flatMap(_.toIntOption)
+      val rawMillis = fields.get("millis").flatMap(_.headOption)
       val millis = rawMillis.flatMap(_.toLongOption.filter(ms => ms >= 0 && ms <= Int.MaxValue))
-      val rawLag = ctx.body.body.asFormUrlEncoded.flatMap(_.get("lag").flatMap(_.headOption))
+      val rawLag = fields.get("lag").flatMap(_.headOption)
       val lag = rawLag.flatMap(_.toLongOption.filter(ms => ms >= 0 && ms <= Int.MaxValue))
-      if (rawMillis.isDefined && millis.isEmpty) || (rawLag.isDefined && lag.isEmpty) then
+      if !revision.contains(pov.game.moveRevision) then JsonBadRequest("Missing or stale move revision")
+      else if (rawMillis.isDefined && millis.isEmpty) || (rawLag.isDefined && lag.isEmpty) then
         JsonBadRequest("Invalid move time")
       else
         Xiangqi.Uci.from(uci) match
@@ -93,6 +96,7 @@ final class MobilePlay(env: Env) extends LilaController(env):
               .mobileMove(
                 pov,
                 move,
+                pov.game.moveRevision,
                 chess.MoveMetrics(
                   clientLag = lag.filter(_ => millis.isEmpty).map(chess.Centis.ofMillis),
                   clientMoveTime = millis.map(chess.Centis.ofMillis)
@@ -198,6 +202,7 @@ final class MobilePlay(env: Env) extends LilaController(env):
       tour <- tournament
     yield Json
       .obj(
+        "moveRevision" -> game.moveRevision,
         "presence" -> presence,
         "presenceGroup" -> presenceGroup,
         "tournamentId" -> game.tournamentId,

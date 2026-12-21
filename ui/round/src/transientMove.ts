@@ -1,3 +1,5 @@
+import { wsCancelPendingMove } from 'lib/socket';
+
 import type { RoundSocket } from './socket';
 
 // A gateway acknowledgement precedes the authoritative round move. Reconcile if that event is missed.
@@ -24,6 +26,7 @@ export default class TransientMove {
   };
 
   clear = (): void => {
+    wsCancelPendingMove();
     clearTimeout(this.current);
     this.current = undefined;
     this.protectNavigation(false);

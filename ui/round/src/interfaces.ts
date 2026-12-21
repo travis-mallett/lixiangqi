@@ -31,7 +31,7 @@ export interface SocketMove {
 export interface EventsWithPayload {
   rep: { n: string };
   flag: Color;
-  move: SocketMove;
+  move: SocketMove & { revision: number };
 }
 
 export type EventsWithoutPayload =
@@ -70,6 +70,7 @@ export interface RoundSocketSend {
 export type EncodedDests = Record<string, string[]>;
 
 export interface RoundData extends GameData {
+  moveRevision: number;
   presence?: string;
   presenceGroup?: string;
   clock?: ClockData;
@@ -130,6 +131,7 @@ export interface ChatOpts extends BaseChatOpts {
 }
 
 export interface ApiMove {
+  moveRevision: number;
   reveal?: string;
   captures?: import('lib/game/jieqi').JieqiCapture[];
   variation?: string | null;

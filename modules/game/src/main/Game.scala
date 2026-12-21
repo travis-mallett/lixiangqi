@@ -178,6 +178,7 @@ object GameExt:
 
       val state = Event.State(
         turns = Ply(game.state.ply),
+        moveRevision = updated.moveRevision,
         status = (g.status != updated.status).option(updated.status),
         winner = game.state.gameResult.winner.map:
           case lila.xiangqi.Xiangqi.Side.Red => Color.White

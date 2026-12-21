@@ -8,11 +8,14 @@ import lila.xiangqi.Xiangqi
 private class HumanPlay(
     val playerId: GamePlayerId,
     val uci: Xiangqi.Uci,
+    val expectedRevision: Int,
     val blur: Boolean,
     val moveMetrics: chess.MoveMetrics = chess.MoveMetrics(),
     val promise: Option[Promise[Unit]] = None
 ):
   val receivedAt: Long = nowMillis
+  def isCurrent(game: Game): Boolean = game.moveRevision == expectedRevision
+
 private case class ByePlayer(playerId: GamePlayerId)
 private case class GetSocketStatus(promise: Promise[SocketStatus])
 private case class GetGameAndSocketStatus(val promise: Promise[GameAndSocketStatus])

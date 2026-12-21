@@ -187,6 +187,7 @@ object BSONHandlers:
           rules = r.getD(F.rules, Set.empty),
           kidsBotProfile = r.strO("kidsBot"),
           kidsBotReceipt = r.strO("kidsReceipt"),
+          rewoundPlies = r.intD("rewound"),
           kidsBotAssisted = r.boolD("kidsHelp"),
           assisted = r.boolD("assisted"),
           integrityVersion = r.intD("integrityVersion")
@@ -233,6 +234,7 @@ object BSONHandlers:
         F.source -> o.metadata.source,
         "kidsBot" -> o.metadata.kidsBotProfile,
         "kidsReceipt" -> o.metadata.kidsBotReceipt,
+        "rewound" -> Option.when(o.metadata.rewoundPlies > 0)(o.metadata.rewoundPlies),
         "kidsHelp" -> Option.when(o.metadata.kidsBotAssisted)(true),
         "assisted" -> Option.when(o.metadata.assisted)(true),
         "integrityVersion" -> o.metadata.integrityVersion,

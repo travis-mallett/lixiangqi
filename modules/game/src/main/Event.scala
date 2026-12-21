@@ -33,6 +33,7 @@ object Event:
           "sanZh" -> result.chineseNotation,
           "fen" -> result.fen,
           "ply" -> state.turns,
+          "moveRevision" -> state.moveRevision,
           "dests" -> PossibleMoves.json(result.legalMoves),
           "legalMoves" -> result.legalMoves.map(_.value),
           "check" -> result.check,
@@ -199,6 +200,7 @@ object Event:
 
   case class State(
       turns: Ply,
+      moveRevision: Int,
       status: Option[Status],
       winner: Option[Color],
       whiteOffersDraw: Boolean,

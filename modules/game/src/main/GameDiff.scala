@@ -79,6 +79,7 @@ object GameDiff:
       dOpt(s"$name$proposeTakebackAt", player(_).proposeTakebackAt, ply => w.intO(ply.value))
       dTry(s"$name$blursBits", player(_).blurs, Blurs.blursHandler.writeTry)
     dTry(movedAt, _.movedAt, instantHandler.writeTry)
+    d("rewound", _.metadata.rewoundPlies, BSONInteger.apply)
     d("kidsHelp", _.metadata.kidsBotAssisted, BSONBoolean.apply)
     d("assisted", _.metadata.assisted, BSONBoolean.apply)
 

@@ -20,7 +20,8 @@ case class GameMetadata(
     kidsBotReceipt: Option[String] = None,
     kidsBotAssisted: Boolean = false,
     assisted: Boolean = false,
-    integrityVersion: Int = 0
+    integrityVersion: Int = 0,
+    rewoundPlies: Int = 0
 ):
   def pgnDate = pgnImport.flatMap(_.date)
   def pgnUser = pgnImport.flatMap(_.user)

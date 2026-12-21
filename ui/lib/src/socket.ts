@@ -97,6 +97,10 @@ export function wsAcceptSnapshot(version: number): boolean {
   return siteSocket?.acceptSnapshot(version) ?? true;
 }
 
+export function wsCancelPendingMove(): void {
+  siteSocket?.cancelPendingMove();
+}
+
 export function wsHasPendingMove(): boolean {
   return siteSocket?.hasPendingMove() ?? false;
 }
@@ -227,6 +231,9 @@ class WsSocket {
   };
 
   send = (t: string, d: Payload, o: Partial<SocketSendOpts> = {}, noRetry = false): void => {
+    // A new submission replaces both kinds of pending move. Retransmissions
+    // keep their original acknowledgement ID and timing.
+    if (t === 'move' && !noRetry) this.cancelPendingMove();
     if (this.ws?.readyState !== WebSocket.OPEN) {
       if (!noRetry) this.resendWhenOpen.push([t, d, o]);
       return;
@@ -457,6 +464,11 @@ class WsSocket {
   };
 
   pingInterval = (): number => this.computePingDelay() + this.averageLag;
+  cancelPendingMove(): void {
+    this.resendWhenOpen = this.resendWhenOpen.filter(([t]) => t !== 'move');
+    this.ackable.messages = this.ackable.messages.filter(m => m.t !== 'move');
+  }
+
   hasPendingMove = (): boolean =>
     this.resendWhenOpen.some(([t]) => t === 'move') || this.ackable.messages.some(m => m.t === 'move');
   acceptSnapshot(version: number): boolean {
