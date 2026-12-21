@@ -1,19 +1,176 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { attributesModule, classModule, h, init } from 'snabbdom';
 
+import * as domData from 'lib/data';
+import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
+import { pubsub } from 'lib/pubsub';
+
 import type LobbyController from '../src/ctrl';
-import type { NowPlaying } from '../src/interfaces';
+import type { KingdomsPlaying, NowPlaying } from '../src/interfaces';
 import correspondence from '../src/view/correspondence';
 import { render as realTime } from '../src/view/realTime/list';
 
 document.documentElement.lang = 'en';
 const { default: correspondenceDeck } = await import('../src/view/correspondenceDeck');
+Object.assign(site.asset, { loadEsm: async () => {} });
 
 const offerVariants = {
   xiangqi: { name: 'Xiangqi', icon: '帥' },
   minixiangqi: { name: 'Mini Xiangqi', icon: '迷' },
 };
+
+function scrollableDeck(t: TestContext, kingdomsPlaying: KingdomsPlaying[] = []) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'IntersectionObserver');
+  const pending = new Set<Element>();
+  let deliver: (node: Element) => void;
+  class Observer {
+    constructor(callback: IntersectionObserverCallback, options: IntersectionObserverInit) {
+      assert.ok((options.root as HTMLElement).classList.contains('lobby__correspondence-track'));
+      deliver = target =>
+        callback(
+          [{ target, isIntersecting: true } as IntersectionObserverEntry],
+          this as unknown as IntersectionObserver,
+        );
+    }
+    observe(node: Element) {
+      pending.add(node);
+    }
+    unobserve(node: Element) {
+      pending.delete(node);
+    }
+  }
+  Object.defineProperty(globalThis, 'IntersectionObserver', { configurable: true, value: Observer });
+  const nowPlaying: NowPlaying[] = Array.from({ length: 6 }, (_, i) => ({
+    gameId: 'game' + i,
+    fullId: 'game' + i + 'seat',
+    speed: 'correspondence',
+    color: 'black',
+    fen: XIANGQI_START_FEN,
+    lastMove: '',
+    variant: { key: 'xiangqi', name: 'Xiangqi' },
+    perf: 'xiangqi',
+    ranked: false,
+    hasMoved: false,
+    opponent: { id: 'han', username: 'Han' },
+    isMyTurn: i < 4,
+    secondsLeft: 100 + i,
+  }));
+  const ctrl = { data: { nowPlaying, kingdomsPlaying } } as unknown as LobbyController;
+  const patch = init([attributesModule, classModule]);
+  const host = document.body.appendChild(document.createElement('div'));
+  let vnode = patch(host.appendChild(document.createElement('section')), correspondenceDeck(ctrl)!);
+  const track = host.querySelector<HTMLElement>('.lobby__correspondence-track')!;
+  const redraw = () => {
+    vnode = patch(vnode, correspondenceDeck(ctrl)!);
+  };
+  const clear = () => {
+    vnode = patch(vnode, h('div'));
+  };
+  t.after(() => {
+    clear();
+    host.remove();
+    if (original) Object.defineProperty(globalThis, 'IntersectionObserver', original);
+    else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+  });
+  return { track, nowPlaying, pending, enter: (node: Element) => deliver(node), redraw, clear };
+}
+
+test('offscreen correspondence cards update turns and deadlines before their latest position mounts', t => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { track, nowPlaying, pending, enter, redraw, clear } = scrollableDeck(t);
+  const game = nowPlaying[5];
+  const card = track.querySelector<HTMLAnchorElement>('a[href="/game5seat"]')!;
+  const original = card.querySelector<HTMLElement>('.mini-board')!;
+  assert.equal(track.querySelectorAll('cg-board').length, 4);
+  assert(pending.has(original));
+  assert.equal(card.querySelector('time'), null);
+  game.isMyTurn = true;
+  redraw();
+  assert.equal(track.children[4], card);
+  assert.equal(card.getAttribute('aria-label'), `Han. ${i18n.site.yourTurn}`);
+  assert.equal(card.querySelector('time')!.dateTime, String(now + 105000));
+  assert(pending.has(original));
+  now += 5000;
+  redraw();
+  assert.equal(card.querySelector('time')!.dateTime, String(now + 100000));
+  game.fen = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/P8/2P1P1P1P/1C5C1/9/RNBAKABNR b - - 0 1';
+  game.lastMove = 'a4a5';
+  game.secondsLeft = 150;
+  redraw();
+  assert.equal(card.querySelector('time')!.dateTime, String(now + 150000));
+  const latest = card.querySelector<HTMLElement>('.mini-board')!;
+  assert.notEqual(latest, original);
+  assert(!pending.has(original));
+  assert(pending.has(latest));
+  enter(original);
+  assert.equal(original.childElementCount, 0);
+  enter(latest);
+  const view = domData.get(latest, 'board');
+  assert.deepEqual(view.position().lastMove, ['a4', 'a5']);
+  assert.equal(view.getPresentation().perspective, 'black');
+  game.isMyTurn = false;
+  redraw();
+  assert.equal(card.querySelector('time'), null);
+  assert.equal(domData.get(latest, 'board'), view);
+  clear();
+  assert.equal(pending.size, 0);
+  assert.equal(domData.get(latest, 'board'), undefined);
+});
+
+test('offscreen Three Kingdoms diagrams opt in only on entry and clean up before and after loading', async t => {
+  const load = Promise.withResolvers<void>();
+  const requested: string[] = [];
+  t.mock.method(site.asset, 'loadEsm', (name: string) => {
+    requested.push(name);
+    return load.promise;
+  });
+  const loaded: HTMLElement[] = [];
+  const onLoad = (scope?: HTMLElement) => {
+    if (scope) loaded.push(scope);
+  };
+  pubsub.on('content-loaded', onLoad);
+  t.after(() => pubsub.off('content-loaded', onLoad));
+  const kingdoms = ['one', 'two', 'three'].map(gameId => ({
+    gameId,
+    realTime: false,
+    players: ['Shu', 'Wei', 'Wu'],
+    position: 'initial-' + gameId,
+    isMyTurn: false,
+    hasBots: false,
+  }));
+  const { track, pending, enter, redraw, clear } = scrollableDeck(t, kingdoms);
+  const [first, second, third] = track.querySelectorAll<HTMLElement>('.lobby__correspondence-kingdom > span');
+  assert([first, second, third].every(node => pending.has(node)));
+  assert.equal(track.querySelector('[data-three-kingdoms-position]'), null);
+  assert.deepEqual(requested, []);
+  kingdoms[0].position = 'latest';
+  redraw();
+  const current = track.querySelector<HTMLElement>('.lobby__correspondence-kingdom > span')!;
+  assert(!pending.has(first));
+  assert(pending.has(current));
+  enter(first);
+  enter(current);
+  enter(second);
+  assert.equal(current.dataset.threeKingdomsPosition, 'latest');
+  assert.deepEqual(requested, ['threeKingdoms.mini', 'threeKingdoms.mini']);
+  kingdoms.splice(1);
+  redraw();
+  assert(!pending.has(third));
+  enter(third);
+  load.resolve();
+  await load.promise;
+  assert.equal(loaded.length, 1);
+  assert.equal(loaded[0], current.parentElement);
+  // The separately loaded Three Kingdoms renderer registers its view on the same node.
+  const destroy = t.mock.fn();
+  domData.set(current, 'board', { destroy });
+  clear();
+  assert.equal(destroy.mock.callCount(), 1);
+  assert.equal(domData.get(current, 'board'), undefined);
+  assert.equal(pending.size, 0);
+});
 
 test('the correspondence deck counts every active card and excludes pending offers', () => {
   const ctrl = {
@@ -114,7 +271,7 @@ test('a full correspondence lobby routes offer clicks by ID', () => {
   assert.deepEqual(actions, ['1', '0']);
 });
 
-test('a reserved seat moves to the participant deck and other players can still join', () => {
+test('a reserved seat moves to the participant deck and other players can still join', t => {
   const joined: string[] = [];
   const ctrl = {
     data: { seeks: [], nowPlaying: [] },
@@ -132,9 +289,11 @@ test('a reserved seat moves to the participant deck and other players can still 
     },
   };
   const lobby = ctrl as unknown as LobbyController;
+  const host = document.body.appendChild(document.createElement('div'));
+  t.after(() => host.remove());
   const mount = () =>
     init([attributesModule, classModule])(
-      document.createElement('section'),
+      host.appendChild(document.createElement('section')),
       h('div', [correspondence(lobby), ...(correspondenceDeck(lobby) ? [correspondenceDeck(lobby)!] : [])]),
     ).elm as HTMLElement;
   const member = mount();

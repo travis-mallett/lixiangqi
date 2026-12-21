@@ -1,5 +1,26 @@
 # Website and mobile reconciliation
 
+## December 21, 2026 — Jieqi capture rows and signed-in homepage
+
+Reviewed website base `9161f1d07352`. Working SHA-256 prefixes are
+`03c87e666003` for board frame measurement, `3742dfe87d17` for diagram
+mounting, `c601ada737b2` for the correspondence cards and `6c3f757af311`
+for strip sizing. Only capture trays directly above or below the main
+board reserve height. The homepage keeps all game links and deadlines,
+prioritizes nearby diagrams and prepares more during idle periods.
+Live game and replay clocks keep their original initialization.
+
+LiXiangQi Mobile already builds correspondence cards with a lazy Flutter
+list. Its Jieqi trays use native layout constraints. Xiangqi Kids has no
+Jieqi trays or correspondence strip and shares the native Standard renderer.
+Neither app consumes browser grids, idle callbacks or the site's duplicate
+stylesheet rules. No mobile changes, queue entries or checkpoint advances
+are needed. The adult outline and notebook tests (10) and Kids board tests
+(2) passed with unchanged native reference sheets. Web checks cover capture
+rows, rapid resizing, deferred board disposal, game updates and mixed-variant
+scrolling. Rebuild the website UI assets. No API, database, artwork or
+native deployment changes are required.
+
 ## December 21, 2026 — Moves after reconnect
 
 Reviewed website base `9161f1d07352` and

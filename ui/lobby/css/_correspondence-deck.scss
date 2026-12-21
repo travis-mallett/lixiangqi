@@ -28,6 +28,10 @@
   &-track {
     display: grid;
     min-width: 0;
+
+    // The rail supplies the width. Intrinsic sizing through nested grids
+    // would otherwise lay out every board repeatedly at different widths.
+    contain: inline-size;
     overflow-x: auto;
     grid-auto-columns: clamp(150px, 40vw, 190px);
     grid-auto-flow: column;

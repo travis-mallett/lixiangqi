@@ -36,13 +36,23 @@ test('viewport ratio includes both capture rows, wrapped groups and variant chan
   const grid = frame.querySelector<HTMLElement>('.main-board')!;
   let width = 900;
   let rowHeight = 80;
-  grid.getBoundingClientRect = () => ({ width, height: width / 0.9 }) as DOMRect;
+  grid.getBoundingClientRect = () => {
+    assert.ok(rowHeight, 'a board without visible trays needs no extra measurement');
+    return { width, height: width / 0.9 } as DOMRect;
+  };
   for (const row of frame.querySelectorAll('.jieqi-captures'))
     row.getBoundingClientRect = () => ({ height: rowHeight }) as DOMRect;
   const cleanup = observeCaptureFrame(grid.firstElementChild as HTMLElement, document.body);
   cleanups.push(cleanup);
   const ratio = () => Number(document.body.style.getPropertyValue('--board-layout-aspect-ratio'));
   assert.ok(Math.abs(ratio() - 900 / 1160) < 0.0001);
+  // A newly loaded history card has its own capture rows. Even if those rows
+  // wrap independently, they must never enter the full-size board's budget.
+  const history = document.createElement('aside');
+  history.innerHTML = '<div class="mini-game"><div class="jieqi-captures"></div></div>';
+  history.querySelector('.jieqi-captures')!.getBoundingClientRect = () =>
+    assert.fail('measured capture tray outside the board stack');
+  frame.append(history);
   width = 450;
   rowHeight = 40;
   resize();

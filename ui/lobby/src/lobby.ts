@@ -23,15 +23,16 @@ export function initModule(opts: LobbyOpts) {
       },
       reload_timeline() {
         xhr.text('/timeline').then(html => {
-          $('.timeline').html(html);
-          pubsub.emit('content-loaded');
+          $('.timeline')
+            .html(html)
+            .each((_, el) => pubsub.emit('content-loaded', el));
         });
       },
       featured(o: { html: string }) {
         $('.lobby__tv__game')
           .each((_, el) => destroyMiniBoards(el))
-          .html(o.html);
-        pubsub.emit('content-loaded');
+          .html(o.html)
+          .each((_, el) => pubsub.emit('content-loaded', el));
       },
       redirect(e: RedirectTo) {
         lobbyCtrl.setRedirecting();

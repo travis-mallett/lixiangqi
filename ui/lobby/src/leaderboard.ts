@@ -20,12 +20,15 @@ export function fitLeaderboard(card: HTMLElement): void {
   const separator = rows.find(row => row.classList.contains('lobby__leaderboard__ellipsis'));
   if (mine) available -= mine.getBoundingClientRect().height;
   if (separator) separator.hidden = true;
-  for (const row of rows) {
-    if (row === mine || row === separator) continue;
-    const height = row.getBoundingClientRect().height;
+  // Hiding a row invalidates the whole table. Measure the remaining rows
+  // together so a short card doesn't force layout once per hidden player.
+  const others = rows.filter(row => row !== mine && row !== separator);
+  const heights = others.map(row => row.getBoundingClientRect().height);
+  others.forEach((row, index) => {
+    const height = heights[index];
     row.hidden = height > available;
     if (!row.hidden) available -= height;
-  }
+  });
 }
 
 export function fitLeaderboards(): void {

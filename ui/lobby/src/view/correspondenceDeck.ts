@@ -1,7 +1,16 @@
 import { aiLevelName } from 'lib/game/aiLevel';
 import { timeago } from 'lib/i18n';
 import { pubsub } from 'lib/pubsub';
-import { hl, initMiniBoard, onInsert } from 'lib/view';
+import {
+  deferMiniBoard,
+  destroyMiniBoard,
+  hl,
+  initMiniBoard,
+  initMiniBoardWhenNear,
+  onInsert,
+  thunk,
+  type Hooks,
+} from 'lib/view';
 
 import type LobbyController from '@/ctrl';
 import type { NowPlaying } from '@/interfaces';
@@ -23,7 +32,34 @@ const deadline = (game: NowPlaying) => {
 
 const enableMouseDragging = onInsert<HTMLElement>(bindMouseDragging);
 
-const gameCard = (ctrl: LobbyController, game: NowPlaying) => {
+// Keep links, player names and deadlines available for every game. Only the
+// diagrams outside the initial row need to wait for the strip to approach them.
+function diagram(index: number, kingdom?: string): Hooks {
+  return {
+    insert({ elm }) {
+      const node = elm as HTMLElement;
+      const track = index >= 4 && node.closest<HTMLElement>('.lobby__correspondence-track');
+      if (kingdom === undefined) {
+        if (track) initMiniBoardWhenNear(node, undefined, track);
+        else initMiniBoard(node);
+        return;
+      }
+      const mount = () => {
+        if (!node.isConnected) return;
+        // The global Three Kingdoms initializer also looks for this attribute.
+        node.dataset.threeKingdomsPosition = kingdom;
+        void site.asset.loadEsm('threeKingdoms.mini').then(() => {
+          if (node.isConnected) pubsub.emit('content-loaded', node.parentElement!);
+        });
+      };
+      if (track) deferMiniBoard(node, mount, track);
+      else mount();
+    },
+    destroy: vnode => destroyMiniBoard(vnode.elm as HTMLElement),
+  };
+}
+
+const gameCard = (selector: string, user: string, game: NowPlaying, index: number, state: string) => {
   const opponent = game.opponent.ai
     ? aiLevelName(game.opponent.ai, game.variant.key)
     : game.opponent.username;
@@ -37,7 +73,7 @@ const gameCard = (ctrl: LobbyController, game: NowPlaying) => {
   const timeLeft = game.isMyTurn ? deadline(game) : null;
 
   return hl(
-    `a.lobby__correspondence-card.${game.variant.key}`,
+    selector,
     {
       key: game.gameId,
       class: { 'lobby__correspondence-card--my-turn': game.isMyTurn },
@@ -52,17 +88,24 @@ const gameCard = (ctrl: LobbyController, game: NowPlaying) => {
         game.opponent.rank ? hl('small', game.opponent.rank) : null,
       ]),
       hl('span.lobby__correspondence-board.mini-board.cg-wrap.is2d.xiangqi9x10', {
-        key: game.fen,
-        attrs: { 'data-state': `${game.fen},${game.orientation || game.color},${game.lastMove}` },
-        hook: onInsert(initMiniBoard),
+        key: state,
+        attrs: { 'data-state': state },
+        hook: diagram(index),
       }),
-      hl('span.lobby__correspondence-player.lobby__correspondence-player--me', ctrl.me?.username ?? 'You'),
+      hl('span.lobby__correspondence-player.lobby__correspondence-player--me', user),
       hl('span.lobby__correspondence-status', timeLeft ? [status, ' · ', timeLeft] : status),
     ],
   );
 };
 
-function kingdomCard(id: string, players: string[], status: string, encoded?: string, myTurn = false) {
+function kingdomCard(
+  index: number,
+  id: string,
+  players: string[],
+  status: string,
+  encoded?: string,
+  myTurn = false,
+) {
   const pending = encoded === undefined;
   return hl(
     'a.lobby__correspondence-card',
@@ -76,19 +119,9 @@ function kingdomCard(id: string, players: string[], status: string, encoded?: st
     },
     [
       hl('span.lobby__correspondence-player', hl('strong', i18n.site.threeKingdoms)),
-      hl(
-        'span.lobby__correspondence-board.lobby__correspondence-kingdom',
-        {
-          key: encoded ?? 'initial',
-          hook: onInsert<HTMLElement>(element => {
-            if (element.isConnected)
-              void site.asset
-                .loadEsm('threeKingdoms.mini')
-                .then(() => pubsub.emit('content-loaded', element));
-          }),
-        },
-        [hl('span', { attrs: { 'data-three-kingdoms-position': encoded ?? '' } })],
-      ),
+      hl('span.lobby__correspondence-board.lobby__correspondence-kingdom', { key: encoded ?? 'initial' }, [
+        hl('span', { hook: diagram(index, encoded ?? '') }),
+      ]),
       hl('span.lobby__correspondence-player.lobby__correspondence-player--me', players.join(' · ')),
       hl('span.lobby__correspondence-status', status),
     ],
@@ -119,19 +152,33 @@ export default function correspondenceDeck(ctrl: LobbyController) {
               Number(b.isMyTurn) - Number(a.isMyTurn) ||
               (a.secondsLeft ?? Infinity) - (b.secondsLeft ?? Infinity),
           )
-          .map(g =>
-            'position' in g
-              ? kingdomCard(
-                  g.gameId,
-                  g.players,
-                  g.isMyTurn ? i18n.site.yourTurn : i18n.site.waitingForOpponent,
-                  g.position,
-                  g.isMyTurn,
-                )
-              : gameCard(ctrl, g),
-          ),
-        ...pending.map(o =>
+          .map((g, index) => {
+            if ('position' in g)
+              return kingdomCard(
+                index,
+                g.gameId,
+                g.players,
+                g.isMyTurn ? i18n.site.yourTurn : i18n.site.waitingForOpponent,
+                g.position,
+                g.isMyTurn,
+              );
+            const selector = `a.lobby__correspondence-card.${g.variant.key}`;
+            // Counter and lobby updates do not change game snapshots. Include
+            // formation and turn changes even when the position stays the same.
+            return thunk(selector, g.gameId, gameCard, [
+              selector,
+              ctrl.me?.username ?? 'You',
+              g,
+              index,
+              `${g.fen},${g.orientation || g.color},${g.lastMove}`,
+              g.janggiSetup,
+              g.isMyTurn,
+              g.secondsLeft,
+            ]);
+          }),
+        ...pending.map((o, index) =>
           kingdomCard(
+            count + index,
             o.id,
             o.users,
             `${ctrl.opts.waitingToStart} · ${o.users.length + (o.botLevel ? 1 : 0)}/3`,

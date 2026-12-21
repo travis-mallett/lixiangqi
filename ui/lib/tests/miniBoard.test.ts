@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { afterEach, mock, test } from 'node:test';
+import { afterEach, mock, test, type TestContext } from 'node:test';
 
 import { BANQI_START_FEN, banqiInventory } from '../src/game/banqi';
 import { XIANGQI_START_FEN } from '../src/game/xiangqi';
@@ -25,7 +25,7 @@ Object.assign(globalThis, { $: cash.default });
 const boards: HTMLElement[] = [];
 afterEach(() => {
   for (const node of boards.splice(0)) {
-    getBoard(node.querySelector('.cg-wrap')!)?.destroy();
+    destroyMiniBoards(node);
     node.remove();
   }
   sent.length = 0;
@@ -33,18 +33,43 @@ afterEach(() => {
 
 const movedFen = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/P8/2P1P1P1P/1C5C1/9/RNBAKABNR b - - 0 1';
 
-test('a deferred diagram preserves its size, mounts once on demand and can be disposed before entry', () => {
-  const observed = new Set<Element>();
+function intersections(t: TestContext, enabled = true) {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'IntersectionObserver');
+  const observers: Observer[] = [];
   class Observer {
+    readonly observed = new Set<Element>();
+    constructor(
+      readonly callback: IntersectionObserverCallback,
+      readonly options: IntersectionObserverInit,
+    ) {
+      observers.push(this);
+    }
     observe(node: Element) {
-      observed.add(node);
+      this.observed.add(node);
     }
     unobserve(node: Element) {
-      observed.delete(node);
+      this.observed.delete(node);
+    }
+    deliver(target: Element, isIntersecting = true) {
+      this.callback(
+        [{ target, isIntersecting } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      );
     }
   }
-  Object.defineProperty(globalThis, 'IntersectionObserver', { configurable: true, value: Observer });
+  Object.defineProperty(globalThis, 'IntersectionObserver', {
+    configurable: true,
+    value: enabled ? Observer : undefined,
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'IntersectionObserver', original);
+    else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
+  });
+  return observers;
+}
+
+test('a deferred diagram preserves its size, mounts once on demand and can be disposed before entry', t => {
+  const observers = intersections(t);
   const list = document.createElement('div');
   document.body.append(list);
   try {
@@ -57,6 +82,8 @@ test('a deferred diagram preserves its size, mounts once on demand and can be di
       assert.equal(node.style.getPropertyValue('--board-aspect-ratio'), '0.9');
       assert.equal(node.childElementCount, 0);
     }
+    const { observed, options } = observers[0];
+    assert.equal(options.root, undefined);
     assert.equal(observed.size, 2);
     const board = getBoard(first)!;
     assert.equal(board.position().pieces.size, 32);
@@ -69,10 +96,100 @@ test('a deferred diagram preserves its size, mounts once on demand and can be di
     assert.equal(list.querySelector('piece, .xiangqi-piece-shadow'), null);
   } finally {
     list.remove();
-    if (original) Object.defineProperty(globalThis, 'IntersectionObserver', original);
-    else Reflect.deleteProperty(globalThis, 'IntersectionObserver');
   }
 });
+
+test('horizontal strips share an observer only within their own track and ignore stale entries', t => {
+  const observers = intersections(t);
+  const left = document.createElement('div'),
+    right = document.createElement('div');
+  document.body.append(left, right);
+  boards.push(left, right);
+  const add = (track: HTMLElement) => {
+    const node = document.createElement('span');
+    node.className = 'mini-board cg-wrap';
+    node.dataset.state = movedFen + ',black,a4a5';
+    track.append(node);
+    initMiniBoardWhenNear(node, undefined, track);
+    return node;
+  };
+  const first = add(left),
+    removed = add(left),
+    other = add(right);
+  assert.equal(observers.length, 2);
+  const [a, b] = observers;
+  assert.equal(a.options.root, left);
+  assert.equal(b.options.root, right);
+  assert.equal(a.options.rootMargin, '0px 100%');
+  assert.deepEqual([...a.observed], [first, removed]);
+  a.deliver(first, false);
+  assert(first.classList.contains('board-pending'));
+  assert.equal(first.childElementCount, 0);
+  a.deliver(first);
+  assert(!first.classList.contains('board-pending'));
+  assert.equal(a.observed.has(first), false);
+  const view = getBoard(first)!;
+  assert.equal(view.getPresentation().perspective, 'black');
+  assert.deepEqual(view.position().lastMove, ['a4', 'a5']);
+  a.deliver(first);
+  assert.equal(getBoard(first), view);
+  destroyMiniBoards(left);
+  a.deliver(removed);
+  assert.equal(getBoard(removed), undefined);
+  assert.equal(a.observed.size, 0);
+  assert(b.observed.has(other));
+  assert.equal(other.childElementCount, 0);
+  b.deliver(other);
+  assert.equal(other.querySelectorAll('cg-board piece').length, 32);
+});
+
+test('a horizontal strip warms one board per spare idle period and drops removed work', t => {
+  const observers = intersections(t);
+  const callbacks: IdleRequestCallback[] = [];
+  const idle = Object.getOwnPropertyDescriptor(window, 'requestIdleCallback');
+  Object.defineProperty(window, 'requestIdleCallback', {
+    configurable: true,
+    value: (f: IdleRequestCallback) => callbacks.push(f),
+  });
+  t.after(() => {
+    if (idle) Object.defineProperty(window, 'requestIdleCallback', idle);
+    else Reflect.deleteProperty(window, 'requestIdleCallback');
+  });
+  const track = document.body.appendChild(document.createElement('div'));
+  const nodes = Array.from({ length: 3 }, () => {
+    const node = track.appendChild(document.createElement('span'));
+    node.className = 'cg-wrap';
+    initMiniBoardWhenNear(node, { fen: XIANGQI_START_FEN }, track);
+    return node;
+  });
+  const tick = (ms: number) => callbacks.shift()!({ didTimeout: false, timeRemaining: () => ms });
+  assert.equal(callbacks.length, 1);
+  tick(1);
+  assert.equal(track.querySelectorAll('cg-board').length, 0);
+  tick(10);
+  assert.equal(track.querySelectorAll('cg-board').length, 1);
+  observers[0].deliver(nodes[2]);
+  assert.equal(track.querySelectorAll('cg-board').length, 2);
+  destroyMiniBoards(track);
+  tick(10);
+  assert.equal(callbacks.length, 0);
+  assert.equal(getBoard(nodes[1]), undefined);
+  track.remove();
+});
+
+test('track diagrams render immediately without IntersectionObserver', t => {
+  intersections(t, false);
+  const track = document.createElement('div');
+  const node = document.createElement('span');
+  node.className = 'cg-wrap';
+  track.append(node);
+  document.body.append(track);
+  boards.push(track);
+  initMiniBoardWhenNear(node, { fen: XIANGQI_START_FEN }, track);
+  assert.equal(node.querySelectorAll('cg-board piece').length, 32);
+  assert(!node.classList.contains('board-pending'));
+});
+
 const flippedFen = 'n***/****/****/****/****/****/****/**** b banqi b 0 1 ' + banqiInventory.replace('n', '');
 
 for (const [fen, perspective, from, to, participant] of [

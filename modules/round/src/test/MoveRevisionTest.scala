@@ -1,7 +1,7 @@
 package lila.round
 
 import lila.core.socket.protocol.RawMsg
-import lila.game.{ BSONHandlers, GameDiff, Rewind }
+import lila.game.{ BSONHandlers, GameDiff, Progress, Rewind }
 import lila.game.GameExt.applyMove
 import lila.xiangqi.{ Xiangqi, XiangqiRules }
 import scalalib.model.Days
@@ -43,6 +43,16 @@ class MoveRevisionTest extends munit.FunSuite:
     val recovered = codec.readTry(codec.write(back)).get
     assert(!delayed.isCurrent(recovered))
     assert(HumanPlay(start.player.id, delayed.uci, back.moveRevision, false).isCurrent(recovered))
+
+  test("flush a rollback before notifying clients even if it returns to the last stored board"):
+    val start = initial
+    val later = play(play(start, "c4c5"), "a7a6")
+    val once = Rewind(later).toOption.get.game
+    val back = Rewind(once).toOption.get.game
+    assert(!GameProxy.shouldFlushProgress(Progress(start, later)))
+    assert(GameProxy.shouldFlushProgress(Progress(later, once)))
+    assert(GameProxy.shouldFlushProgress(Progress(later, back)))
+    assert(GameDiff(start, back)._1.contains("rewound" -> reactivemongo.api.bson.BSONInteger(2)))
 
   test("gateway requires a revision and preserves variable coordinates and premove timing"):
     def read(payload: String) = RoundSocket.Protocol.In.reader(new RawMsg("r/move", s"abcdefghABCD $payload"))

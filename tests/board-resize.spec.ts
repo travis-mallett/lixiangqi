@@ -12,6 +12,7 @@ declare global {
     resizeMoves: MoveIntent[];
     makeBoardResizable: typeof import('../ui/lib/src/board').makeBoardResizable;
     resizeArrows: typeof import('../ui/lib/src/ceval/view/recommendedArrows');
+    captureTray(placement: 'top' | 'bottom'): HTMLElement;
   }
 }
 
@@ -19,16 +20,24 @@ const { build } = createRequire(resolve('ui/.build/package.json'))('esbuild');
 let script: string;
 let css: string;
 let analysisCss: string;
+let roundCss: string;
 test.beforeAll(async () => {
   const manifest = JSON.parse(readFileSync('public/compiled/manifest.json', 'utf8'));
   css = readFileSync(`public/css/site.${manifest.css.site}.css`, 'utf8');
   analysisCss = readFileSync(`public/css/analyse.free.${manifest.css['analyse.free']}.css`, 'utf8');
+  roundCss = readFileSync(`public/css/round.${manifest.css.round}.css`, 'utf8');
   const result = await build({
     stdin: {
       resolveDir: process.cwd(),
       contents: `import * as board from './ui/board/src';
         import { makeBoardResizable } from './ui/lib/src/board';
+        import { attributesModule, init } from 'snabbdom';
+        import { capturedPieces } from './ui/lib/src/game/view/captures';
         import * as arrows from './ui/lib/src/ceval/view/recommendedArrows';
+        const patch = init([attributesModule]);
+        window.captureTray = placement => patch(document.createElement('div'),
+          capturedPieces([], placement === 'top' ? 'black' : 'red', 0, placement,
+            { capturedPieces: '', concealedPiece: '', roles: {} }, path => '/' + path)).elm;
         window.resizeArrows = arrows;
         window.resizeApi = board;
         window.makeBoardResizable = makeBoardResizable;`,
@@ -488,6 +497,74 @@ test('history cards follow a fast handle drag and release independently on a new
   });
   expect(result).toEqual({ scaled: true, independent: true, restarted: true, target: 'b6', released: true });
 });
+
+for (const placement of ['workspace', 'round'])
+  test(`Jieqi ${placement} capture trays keep the board aligned at every zoom step`, async ({ page }) => {
+    await page.addStyleTag({ content: placement === 'round' ? roundCss : analysisCss });
+    await page.addStyleTag({ content: '.slot {display:none}' });
+    const result = await page.evaluate(async placement => {
+      const board = window.resizeBoards.find(b => b.getDefinition().id === 'xiangqi')!;
+      const root = board.element;
+      const grid = root.parentElement!;
+      grid.className = 'main-board';
+      const host = document.createElement('main');
+      const width =
+        'calc(700px * var(---board-scale) * var(--board-layout-aspect-ratio, var(--board-aspect-ratio)))';
+      const trays = [window.captureTray('top'), window.captureTray('bottom')];
+      const round = placement === 'round';
+      if (round) {
+        host.className = 'jieqi-round-board';
+        host.style.width = width;
+        const wrappers = trays.map((tray, index) => {
+          const wrapper = document.createElement('div');
+          wrapper.className = index ? 'jieqi-captures-bottom' : 'jieqi-captures-top';
+          wrapper.append(tray);
+          return wrapper;
+        });
+        host.append(wrappers[0], grid, wrappers[1]);
+      } else {
+        host.style.cssText = 'display:grid;align-items:start;grid-template-columns:' + width + ' 300px';
+        const panel = document.createElement('aside');
+        panel.className = 'workspace-jieqi-captures';
+        panel.append(...trays);
+        host.append(grid, panel);
+      }
+      document.body.append(host);
+      document.body.style.setProperty('---zoom', '80');
+      window.makeBoardResizable(board);
+      const handle = root.querySelector('cg-resize')!;
+      const send = (type: string, zoom: number) =>
+        handle.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: zoom * 10 }));
+      const frame = () => new Promise(requestAnimationFrame);
+      await frame();
+      await frame();
+      let edge = 0,
+        budget = 0;
+      send('mousedown', 80);
+      for (const zoom of [0, 0, 4, 6, 10, 40, 80, 100, 0, 100]) {
+        send('mousemove', zoom);
+        await frame();
+        await frame();
+        const box = root.getBoundingClientRect();
+        const target = grid.getBoundingClientRect();
+        const rows = trays.map(t => t.getBoundingClientRect());
+        if (rows.some(r => !r.height || Math.abs(r.width - (round ? target.width : 300)) > 1))
+          throw new Error('Capture tray escaped its column at zoom ' + zoom);
+        const height = target.height + (round ? rows[0].height + rows[1].height : 0);
+        budget = Math.max(budget, Math.abs(height - 700 * (0.25 + zoom * 0.0075)));
+        edge = Math.max(
+          edge,
+          ...(['left', 'top', 'width', 'height'] as const).map(k => Math.abs(box[k] - target[k])),
+        );
+      }
+      send('mouseup', 100);
+      const ratio = document.body.style.getPropertyValue('--board-layout-aspect-ratio');
+      return { edge, budget, includesCaptures: !!ratio };
+    }, placement);
+    expect(result.includesCaptures).toBe(placement === 'round');
+    expect(result.budget).toBeLessThan(1);
+    expect(result.edge).toBeLessThan(1);
+  });
 
 for (const variant of ['xiangqi', 'threeKingdoms'])
   test(`${variant} pieces and engine arrows stay on their intersections through full-range zoom swings`, async ({

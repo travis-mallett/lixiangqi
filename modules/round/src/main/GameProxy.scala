@@ -78,15 +78,18 @@ final private class GameProxy(
   private var dirtyProgress: Option[Progress] = None
   private var scheduledFlush: Cancellable = emptyCancellable
 
-  private def shouldFlushProgress(p: Progress) =
-    p.statusChanged || p.game.isSimul || (p.game.hasCorrespondenceClock && p.game.ranked)
-
   private def scheduleFlushProgress(): Unit =
     scheduledFlush.cancel()
     scheduledFlush = scheduler.scheduleOnce(scheduleDelay):
       flushProgress()
 
 private object GameProxy:
+
+  // A takeback can restore the last persisted board. Save its new revision
+  // before publishing the correction, even when the moves were still batched.
+  def shouldFlushProgress(p: Progress): Boolean =
+    p.origin.metadata.rewoundPlies != p.game.metadata.rewoundPlies ||
+    p.statusChanged || p.game.isSimul || (p.game.hasCorrespondenceClock && p.game.ranked)
 
   class Dependencies(
       val gameRepo: GameRepo,

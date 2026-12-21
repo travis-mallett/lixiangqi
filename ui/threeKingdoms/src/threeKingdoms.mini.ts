@@ -1,6 +1,7 @@
 import type { BoardView } from '@lixiangqi/board';
 
 import { createXiangqiBoard, websiteBoardPresentation } from 'lib/board';
+import * as domData from 'lib/data';
 import { pubsub } from 'lib/pubsub';
 
 import { position } from './board';
@@ -13,11 +14,7 @@ export function initModule(): void {
   if (initialized) return;
   initialized = true;
   const render = async (root: HTMLElement = document.body) => {
-    for (const [element, board] of boards)
-      if (!element.isConnected) {
-        board.view.destroy();
-        boards.delete(element);
-      }
+    for (const [element, board] of boards) if (!element.isConnected) board.view.destroy();
     const elements = [...root.querySelectorAll<HTMLElement>('[data-three-kingdoms-position]')].filter(
       e => boards.get(e)?.encoded !== e.dataset.threeKingdomsPosition,
     );
@@ -36,6 +33,11 @@ export function initModule(): void {
       }
       const board = createXiangqiBoard(element, state, websiteBoardPresentation({}, 'thumbnail', 'red'));
       boards.set(element, { view: board, encoded });
+      domData.set(element, 'board', board);
+      board.onDestroy(() => {
+        boards.delete(element);
+        domData.set(element, 'board', undefined);
+      });
     }
   };
   pubsub.on('content-loaded', render);

@@ -1,3 +1,7 @@
+// Only siblings of the board reserve vertical space. Analysis side panels and
+// history cards have independent widths, so counting their trays would feed
+// each board resize back into the page's aspect ratio.
+const captureRowSelector = '.jieqi-captures, .jieqi-captures-top, .jieqi-captures-bottom';
 const extraChromeSelector = '.banqi-turn, .kingdom-balance, .learn-board-caption';
 
 function outerHeight(element: HTMLElement): number {
@@ -33,13 +37,14 @@ export function observeCaptureFrame(element: HTMLElement, target: HTMLElement): 
     publishedExtraHeight = undefined;
   };
   const update = () => {
-    const rows = [...frame.querySelectorAll<HTMLElement>('.jieqi-captures')];
-    const rowHeight = rows.reduce((sum, row) => sum + row.getBoundingClientRect().height, 0);
-    const { width, height } = grid.getBoundingClientRect();
-    if (!rowHeight || !width || !height) {
+    let rowHeight = 0;
+    for (const child of frame.children)
+      if (child.matches(captureRowSelector)) rowHeight += child.getBoundingClientRect().height;
+    const bounds = rowHeight ? grid.getBoundingClientRect() : undefined;
+    if (!bounds?.width || !bounds.height) {
       clearRatio();
     } else {
-      const ratio = width / (height + rowHeight);
+      const ratio = bounds.width / (bounds.height + rowHeight);
       // Ignore subpixel layout noise so observing the frame cannot start a resize loop.
       if (publishedRatio === undefined || Math.abs(ratio - publishedRatio) > 0.0005) {
         publishedRatio = ratio;

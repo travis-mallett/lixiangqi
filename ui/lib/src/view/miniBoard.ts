@@ -234,44 +234,103 @@ export const initMiniBoardWith = (node: HTMLElement, options: MiniBoardOptions):
 
 // Only independent diagrams can defer their first mount. Live games and
 // recorded clocks start immediately and keep their original event timeline.
-const deferred = new WeakMap<HTMLElement, MiniBoardOptions>();
+interface DeferredBoard {
+  observer: IntersectionObserver;
+  mount: () => void;
+  queue?: Set<HTMLElement>;
+}
+const deferred = new WeakMap<HTMLElement, DeferredBoard>();
+const tracks = new WeakMap<HTMLElement, ReturnType<typeof diagramTrack>>();
 let nearViewport: IntersectionObserver | undefined;
 
 function cancelDeferred(node: HTMLElement): void {
-  if (!deferred.delete(node)) return;
-  nearViewport?.unobserve(node);
+  const pending = deferred.get(node);
+  if (!pending) return;
+  deferred.delete(node);
+  pending.queue?.delete(node);
+  pending.observer.unobserve(node);
   node.classList.remove('board-pending');
 }
 
-export function initMiniBoardWhenNear(node: HTMLElement, options: MiniBoardOptions): void {
-  if (typeof IntersectionObserver === 'undefined' || domData.get(node, 'board'))
-    return initMiniBoardWith(node, options);
-  nearViewport ??= new IntersectionObserver(
-    entries => {
-      for (const entry of entries) {
-        const el = entry.target as HTMLElement;
-        const options = deferred.get(el);
-        if (options && entry.isIntersecting && el.isConnected) initMiniBoardWith(el, options);
-      }
-    },
-    { rootMargin: '1600px 0px' },
-  );
+function mountDeferred(node: HTMLElement): void {
+  const pending = deferred.get(node);
+  if (!pending) return;
+  cancelDeferred(node);
+  pending.mount();
+}
+
+function mountNearby(entries: IntersectionObserverEntry[]): void {
+  for (const entry of entries) {
+    const node = entry.target as HTMLElement;
+    if (entry.isIntersecting && node.isConnected) mountDeferred(node);
+  }
+}
+
+function diagramTrack(root: HTMLElement) {
+  // A viewport margin cannot see through an overflow clip. Prioritize a
+  // screenful either side of this strip, regardless of the scroll direction.
+  const observer = new IntersectionObserver(mountNearby, { root, rootMargin: '0px 100%' });
+  const queue = new Set<HTMLElement>();
+  let scheduled = false;
+  // Prepare one further diagram per idle period. A fast flick can otherwise
+  // outpace the first decode of a different variant or the Three Kingdoms module.
+  function warm(deadline: IdleDeadline) {
+    scheduled = false;
+    if (!root.isConnected) return;
+    const node = queue.values().next().value;
+    if (node && deadline.timeRemaining() > 3) mountDeferred(node);
+    schedule();
+  }
+  function schedule() {
+    if (queue.size && !scheduled && typeof window.requestIdleCallback === 'function') {
+      scheduled = true;
+      window.requestIdleCallback(warm);
+    }
+  }
+  return { observer, queue, schedule };
+}
+
+export function deferMiniBoard(node: HTMLElement, mount: () => void, track?: HTMLElement): void {
+  cancelDeferred(node);
+  if (typeof IntersectionObserver === 'undefined' || domData.get(node, 'board')) return mount();
+  let strip = track && tracks.get(track);
+  if (track && !strip) {
+    strip = diagramTrack(track);
+    tracks.set(track, strip);
+  }
+  const observer =
+    strip?.observer ?? (nearViewport ??= new IntersectionObserver(mountNearby, { rootMargin: '1600px 0px' }));
+  deferred.set(node, { observer, mount, queue: strip?.queue });
+  node.classList.add('board-pending');
+  observer.observe(node);
+  strip?.queue.add(node);
+  strip?.schedule();
+}
+
+export function initMiniBoardWhenNear(
+  node: HTMLElement,
+  options: MiniBoardOptions = miniBoardOptions(node),
+  track?: HTMLElement,
+): void {
   const layout = boardLayout(boardDefinitionForFen(options.fen).geometry);
   node.style.setProperty('--board-aspect-ratio', String(layout.canvasWidth / layout.canvasHeight));
-  node.classList.add('board-pending');
-  deferred.set(node, options);
-  nearViewport.observe(node);
+  deferMiniBoard(node, () => initMiniBoardWith(node, options), track);
+}
+
+export function destroyMiniBoard(node: HTMLElement): void {
+  cancelDeferred(node);
+  const board: BoardView | undefined = domData.get(node, 'board');
+  if (board) {
+    board.destroy();
+    domData.set(node, 'board', undefined);
+  }
 }
 
 export function destroyMiniBoards(container: Element): void {
-  for (const el of container.querySelectorAll<HTMLElement>('.cg-wrap')) {
-    cancelDeferred(el);
-    const board: BoardView | undefined = domData.get(el, 'board');
-    if (board) {
-      board.destroy();
-      domData.set(el, 'board', undefined);
-    }
-  }
+  for (const el of container.querySelectorAll<HTMLElement>(
+    '.cg-wrap, .board-pending, [data-three-kingdoms-position]',
+  ))
+    destroyMiniBoard(el);
 }
 
 export const initMiniBoards = (parent?: HTMLElement): void => {
@@ -279,7 +338,7 @@ export const initMiniBoards = (parent?: HTMLElement): void => {
   nodes.forEach((el: HTMLElement, index) => {
     el.classList.remove('mini-board--init');
     if (index < 8) initMiniBoard(el);
-    else initMiniBoardWhenNear(el, miniBoardOptions(el));
+    else initMiniBoardWhenNear(el);
   });
 };
 
@@ -353,8 +412,7 @@ export const initMiniGame = (
 };
 
 export function getBoard(node: HTMLElement): BoardView | undefined {
-  const options = deferred.get(node);
-  if (options) initMiniBoardWith(node, options);
+  mountDeferred(node);
   return domData.get(node, 'board');
 }
 

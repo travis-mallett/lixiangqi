@@ -1,4 +1,4 @@
-import { frag, requestIdleCallbackSafe } from 'lib';
+import { requestIdleCallbackSafe } from 'lib';
 
 import { carouselHistoryFocus } from './carouselHistoryFocus';
 
@@ -60,10 +60,11 @@ export function makeCarousel({ selector, itemWidth, pauseFor, slideFor = 0.6 }: 
 
     function onResize() {
       const kids = [...track.children].filter((k): k is HTMLElement => k instanceof HTMLElement);
-      const styleGap = toPx('gap', el);
-      const gap = Number.isNaN(styleGap) ? 0 : styleGap;
-      const visible = Math.max(1, Math.floor((el.clientWidth + gap) / (itemWidth + gap)));
-      const itemW = (el.clientWidth - gap * (visible - 1)) / visible;
+      const style = window.getComputedStyle(el);
+      const gap = parseFloat(style.columnGap || style.gap) || 0;
+      const width = el.clientWidth;
+      const visible = Math.max(1, Math.floor((width + gap) / (itemWidth + gap)));
+      const itemW = (width - gap * (visible - 1)) / visible;
 
       kids.forEach(k => (k.style.width = `${itemW}px`));
       kids.forEach(k => (k.style.marginRight = `${gap}px`));
@@ -106,13 +107,4 @@ export function makeCarousel({ selector, itemWidth, pauseFor, slideFor = 0.6 }: 
       if (kids.length > visible) timer = setInterval(rotateForwards, pauseFor * 1000);
     }
   });
-}
-
-function toPx(key: keyof CSSStyleDeclaration, contextEl: HTMLElement): number {
-  const style = window.getComputedStyle(contextEl);
-  const el = frag<HTMLElement>(`<div style="position:absolute;visibility:hidden;width:${style[key]}"/>`);
-  contextEl.append(el);
-  const pixels = parseFloat(window.getComputedStyle(el).width);
-  el.remove();
-  return pixels;
 }
