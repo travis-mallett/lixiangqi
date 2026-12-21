@@ -1,5 +1,24 @@
 # Website and mobile reconciliation
 
+## December 21, 2026 — Standard Simul completion pilot
+
+Website base `04488d579ddc0e752503d845c6778c4078add3df`.
+The browser host receives a score snapshot when a live board finishes and stops
+switching to completed boards. The backend preserves serialized persistence,
+Xiangqi game construction, and the existing whole-simul completion event.
+No stored schema, native game stream, move submission, or rules contract changes.
+Working SHA-256 prefixes: SimulApi `502efcb297a2`, Simul `4e44d3e07a00`, MovePlayer `477d5f8ea8a1`, round socket `6bef1bc0d700`.
+
+Neither sibling checkout is available in this Cloud instance; the reconciliation
+scanner reports a missing baseline for both. Repository search did not find an
+accessible mobile checkout. The existing event-forms review records no adult
+native simul editor; Kids excludes event administration. Native host-panel or
+socket consumers could not be independently verified. No parity claim, native
+changes, queue/checkpoint advances, or native app access is made in this pilot.
+Native verification remains outside the authorized web-only run. Deploy the
+server and rebuilt website assets together through the ordinary release process;
+this task does not deploy. No migration is required.
+
 ## December 21, 2026 — Jieqi capture rows and signed-in homepage
 
 Reviewed website base `9161f1d07352`. Working SHA-256 prefixes are

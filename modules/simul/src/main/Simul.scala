@@ -96,6 +96,11 @@ case class Simul(
         if p.gameId == gameId then f(p) else p
     ).finishIfDone
 
+  def finishGame(gameId: GameId, status: chess.Status, winner: Option[UserId]): Option[Simul] =
+    Option.when(
+      isRunning && status >= chess.Status.Aborted && pairings.exists(p => p.gameId == gameId && p.ongoing)
+    )(updatePairing(gameId, _.finish(status, winner)))
+
   def ejectCheater(userId: UserId): Option[Simul] =
     hasUser(userId).option(removeApplicant(userId).removePairing(userId))
 

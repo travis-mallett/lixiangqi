@@ -400,8 +400,8 @@ lazy val swiss = module("swiss",
 
 lazy val simul = module("simul",
   Seq(gathering, room, memo),
-  Seq(lettuce)
-)
+  Seq(lettuce) ++ tests.bundle
+).dependsOn(game % "test->compile")
 
 lazy val fishnet = module("fishnet",
   Seq(analyse),

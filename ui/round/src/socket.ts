@@ -28,12 +28,22 @@ interface Incoming {
   d: any;
 }
 
+interface SimulScore {
+  id: string;
+  gameId: string;
+  wins: number;
+  draws: number;
+  losses: number;
+  ongoing: number;
+}
+
 export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket {
   wsSign(ctrl.sign);
 
   let request = 0;
   let retryTimer: Timeout | undefined;
   let requestedVersionReset = false;
+  const finishedSimulGames = new Set<string>();
   const loadSnapshot = (recovering: boolean, versionRetry = false, retryDelay = 1000): void => {
     clearTimeout(retryTimer);
     const current = ++request;
@@ -150,6 +160,8 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
         ctrl.data.simul &&
         ctrl.opts.userId === ctrl.data.simul.hostId &&
         gameId !== ctrl.data.game.id &&
+        ctrl.data.simul.nbPlaying > 0 &&
+        !finishedSimulGames.has(gameId) &&
         ctrl.moveOn.get() &&
         !isPlayerTurn(ctrl.data)
       ) {
@@ -158,7 +170,22 @@ export function make(send: RoundSocketSend, ctrl: RoundController): RoundSocket 
         location.href = '/' + gameId;
       }
     },
+    simulScore(score: SimulScore) {
+      if (ctrl.data.simul?.id !== score.id || ctrl.opts.userId !== ctrl.data.simul.hostId) return;
+      ctrl.data.simul.nbPlaying = score.ongoing;
+      finishedSimulGames.add(score.gameId);
+      $('.round__now-playing .now-playing a').each((_, link) => {
+        const id = link.getAttribute('href')?.split('/')[1];
+        if (id && (id.length === 8 || id.length === 12) && id.slice(0, 8) === score.gameId) $(link).remove();
+      });
+      const $header = $('.round__now-playing .simul');
+      $header.find('.win').text(`${score.wins} W`);
+      $header.find('.draw').text(`${score.draws} D`);
+      $header.find('.loss').text(`${score.losses} L`);
+      $header.find('.ongoing').text(`${score.ongoing}`);
+    },
     simulEnd(simul: Simul) {
+      if (ctrl.data.simul?.id === simul.id) ctrl.data.simul.nbPlaying = 0;
       domDialog({
         easyClose: 'clickOutside',
         htmlText:

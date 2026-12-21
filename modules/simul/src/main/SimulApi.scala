@@ -172,16 +172,44 @@ final class SimulApi(
 
   private[simul] def finishGame(game: Game): Funit =
     game.simulId.so:
-      finishGame(_, game.id, game.status, game.winnerUserId)
+      finishGame(_, game.id, game.status, game.winnerUserId, notifyHost = true)
 
-  private def finishGame(simulId: SimulId, gameId: GameId, status: Status, winner: Option[UserId]): Funit =
+  private def finishGame(
+      simulId: SimulId,
+      gameId: GameId,
+      status: Status,
+      winner: Option[UserId],
+      notifyHost: Boolean
+  ): Funit =
     workQueue(simulId):
       repo
         .findStarted(simulId)
         .flatMapz: simul =>
-          val simul2 = simul.updatePairing(gameId, _.finish(status, winner))
-          for _ <- update(simul2)
-          yield if simul2.isFinished then onComplete(simul2)
+          simul
+            .finishGame(gameId, status, winner)
+            .so: simul2 =>
+              for _ <- update(simul2)
+              yield
+                // Reconciliation repairs stored state without sending a live board notification.
+                if notifyHost then sendScoreToHost(simul2, gameId)
+                if simul2.isFinished then onComplete(simul2)
+
+  private def sendScoreToHost(simul: Simul, finishedGameId: GameId): Unit =
+    Bus.pub:
+      lila.core.socket.SendTo(
+        simul.hostId,
+        lila.core.socket.makeMessage(
+          "simulScore",
+          Json.obj(
+            "id" -> simul.id,
+            "gameId" -> finishedGameId,
+            "wins" -> simul.wins,
+            "draws" -> simul.draws,
+            "losses" -> simul.losses,
+            "ongoing" -> simul.ongoing
+          )
+        )
+      )
 
   private def onComplete(simul: Simul): Unit =
     currentHostIdsCache.invalidateUnit()
@@ -290,7 +318,7 @@ final class SimulApi(
                 case _ => none
             dirty.sequentiallyVoid: (id, status, winner) =>
               logger.info(s"Simul ${simul.id} game $id is dirty, finishing with $status")
-              finishGame(simul.id, id, status, winner)
+              finishGame(simul.id, id, status, winner, notifyHost = false)
 
   private def update(simul: Simul): Funit =
     for _ <- repo.update(simul)

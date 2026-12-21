@@ -133,7 +133,7 @@ final private class MovePlayer(
   private val fishnetLag = MoveMetrics(clientLag = Centis(5).some)
   private val botLag = MoveMetrics(clientLag = Centis(0).some)
 
-  private def notifyMove(move: Xiangqi.MoveResult, game: Game): Unit =
+  private[round] def notifyMove(move: Xiangqi.MoveResult, game: Game): Unit =
     import lila.core.round.{ CorresMoveEvent, MoveEvent, SimulMoveEvent }
     if game.playedPlies.value == 1 then
       Bus.pub(
@@ -165,7 +165,7 @@ final private class MovePlayer(
         )
 
     for
-      simulId <- game.simulId
+      simulId <- game.simulId.ifTrue(game.playable)
       opponentUserId <- game.player(!color).userId
       event = SimulMoveEvent(move = moveEvent, simulId = simulId, opponentUserId = opponentUserId)
     yield Bus.pub(event)
