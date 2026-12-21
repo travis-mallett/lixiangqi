@@ -37,16 +37,8 @@ object LinkPreview:
     !lila.core.security.SubmissionPolicy.blocked(raw)
 
   // The HTTP connector dials only these resolved addresses. A redirect goes through the same resolver.
-  private[msg] def publicAddress(address: InetAddress): Boolean = address match
-    case ip: Inet4Address =>
-      val bytes = ip.getAddress.map(_ & 255)
-      val a = bytes(0)
-      val b = bytes(1)
-      !ip.isAnyLocalAddress && !ip.isLoopbackAddress && !ip.isSiteLocalAddress && !ip.isLinkLocalAddress &&
-      a > 0 && a < 224 && !(a == 100 && b >= 64 && b <= 127) &&
-      !(a == 192 && (b == 0 || b == 2 || b == 88)) &&
-      !(a == 198 && Set(18, 19, 51)(b)) && !(a == 203 && b == 0)
-    case _ => false
+  private[msg] def publicAddress(address: InetAddress): Boolean =
+    address.isInstanceOf[Inet4Address] && lila.common.PublicAddress.allowed(address)
 
   private case class Page(uri: URI, mime: String, bytes: Array[Byte])
   private val imageTypes = Set("image/jpeg", "image/png", "image/webp", "image/gif")

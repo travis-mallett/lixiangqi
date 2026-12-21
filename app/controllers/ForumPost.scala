@@ -18,7 +18,7 @@ final class ForumPost(env: Env) extends LilaController(env) with ForumController
             posts <- ids.mapFutureList(env.forum.postApi.viewsFromIds)
             pager <- posts.mapFutureResults: post =>
               access
-                .isGrantedRead(post.topic.categId)
+                .isGrantedRead(post.topic)
                 .map:
                   lila.forum.PostView.WithReadPerm(post, _)
             page <- renderPage(views.forum.post.search(text, pager))
@@ -143,12 +143,17 @@ final class ForumPost(env: Env) extends LilaController(env) with ForumController
   def react(categId: ForumCategId, id: ForumPostId, reaction: String, v: Boolean) =
     AuthOrScoped(_.Mobile.Forum) { _ ?=> me ?=>
       CategGrantWrite(categId):
-        FoundSnip(postApi.react(categId, id, reaction, v)): post =>
+        val allowed =
+          if categId != lila.forum.ForumCateg.diagnosticId then fuTrue
+          else postApi.get(id).flatMapz((topic, _) => access.isGrantedRead(topic))
+        FoundSnip(allowed.flatMap(_.so(postApi.react(categId, id, reaction, v)))): post =>
           lila.ui.Snippet(views.forum.post.reactions(post, canReact = true))
     }
 
   def redirect(id: ForumPostId) = OpenOrScoped(_.Mobile.Forum):
     Found(postApi.urlData(id, ctx.me)):
       case lila.forum.PostUrlData(categ, topic, page, postId) =>
-        val call = routes.ForumTopic.show(categ, topic, page)
-        Redirect(s"$call#$postId").withCanonical(call)
+        if !lila.forum.ForumAccess.canViewTopic(categ, topic) then notFound
+        else
+          val call = routes.ForumTopic.show(categ, topic, page)
+          Redirect(s"$call#$postId").withCanonical(call)

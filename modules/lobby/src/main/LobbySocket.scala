@@ -79,12 +79,19 @@ final class LobbySocket(
       case ReloadTimelines(users) => send.exec(Out.tellLobbyUsers(users, makeMessage("reload_timeline")))
 
       case SetupBus.AddHook(hook) =>
+        val owner = hook.sri.value
+        if hookSubscriberSris(owner) && !idleSris(owner) then
+          members
+            .getIfPresent(owner)
+            .filter(_.userId == hook.userId)
+            .foreach: member =>
+              send.exec(P.Out.tellSri(hook.sri, makeMessage("had", hook.renderFor(member))))
         send.exec(
           P.Out.tellSris(
             hookSubscriberSris
               .diff(idleSris)
               .withFilter { sri =>
-                members.getIfPresent(sri).exists { biter.showHookTo(hook, _) }
+                sri != owner && members.getIfPresent(sri).exists { biter.showHookTo(hook, _) }
               }
               .map { Sri(_) },
             makeMessage("had", hook.render)
@@ -127,7 +134,7 @@ final class LobbySocket(
 
       case HookSub(member, false) => hookSubscriberSris -= member.sri.value
       case AllHooksFor(member, hooks) =>
-        send.exec(P.Out.tellSri(member.sri, makeMessage("hooks", hooks.map(_.render))))
+        send.exec(P.Out.tellSri(member.sri, makeMessage("hooks", hooks.map(_.renderFor(member)))))
         hookSubscriberSris += member.sri.value
 
     Bus.subscribeActor[ReloadTimelines](this)
@@ -183,7 +190,7 @@ final class LobbySocket(
         }
     case ("cancel", _) =>
       HookPoolLimit(member, cost = 1, msg = "cancel"):
-        lobby ! CancelHook(member.sri)
+        lobby ! CancelHook(member.sri, member.userId)
     case ("joinSeek", o) if !member.bot =>
       HookPoolLimit(member, cost = 5, msg = s"joinSeek $o"):
         for
@@ -209,7 +216,7 @@ final class LobbySocket(
           track <- poolApi.poolRankTracks.get(PoolConfigId(id))
           blocking = d.get[UserId]("blocking")
         yield
-          lobby ! CancelHook(member.sri) // in case there's one...
+          lobby ! CancelHook(member.sri, member.userId) // in case there's one...
           poolApi.join(
             PoolConfigId(id),
             PoolMember(
@@ -238,21 +245,24 @@ final class LobbySocket(
         lobby ! HookSub(member, value = true)
     // leaving the hooks view
     case ("hookOut", _) => actor ! HookSub(member, value = false)
-  private def getOrConnect(sri: Sri, userOpt: Option[UserId]): Fu[Member] =
+  private def getOrConnect(sri: Sri, userOpt: Option[UserId]): Fu[Option[Member]] =
     actor
       .ask[Option[Member]](GetMember(sri, _))
-      .getOrElse:
-        userOpt.so(userApi.withPerfs).flatMap { user =>
-          user
-            .filter(_.enabled.yes)
-            .so: u =>
-              socketKit.baseHandler(P.In.ConnectUser(u.id))
-              relationApi.fetchBlocking(u.id)
-            .map: blocks =>
-              val member = Member(sri, user.map { LobbyUser.make(_, lila.core.pool.Blocking(blocks)) })
-              actor ! Join(member)
-              member
-        }
+      .flatMap:
+        case Some(member) => fuccess(Some(member).filter(_.userId == userOpt))
+        case None =>
+          userOpt.so(userApi.withPerfs).flatMap { found =>
+            val user = found.filter(_.enabled.yes)
+            user
+              .so: u =>
+                socketKit.baseHandler(P.In.ConnectUser(u.id))
+                relationApi.fetchBlocking(u.id)
+              .map: blocks =>
+                val member = Member(sri, user.map { LobbyUser.make(_, lila.core.pool.Blocking(blocks)) })
+                Option.when(member.userId == userOpt):
+                  actor ! Join(member)
+                  member
+          }
 
   private val handler: SocketHandler =
 
@@ -261,13 +271,14 @@ final class LobbySocket(
     case P.In.DisconnectSris(sris) => actor ! LeaveBatch(sris)
 
     case P.In.TellSri(sri, user, tpe, msg) if messagesHandled(tpe) =>
-      getOrConnect(sri, user).foreach: member =>
-        controller(member).applyOrElse(
-          tpe -> msg,
-          { case _ =>
-            logger.warn(s"Can't handle $tpe")
-          }: SocketController
-        )
+      getOrConnect(sri, user).foreach: found =>
+        found.foreach: member =>
+          controller(member).applyOrElse(
+            tpe -> msg,
+            { case _ =>
+              logger.warn(s"Can't handle $tpe")
+            }: SocketController
+          )
 
     case In.Counters(snapshot) => lastCounters = snapshot
     case request: CountPlaying => Bus.pub(request)

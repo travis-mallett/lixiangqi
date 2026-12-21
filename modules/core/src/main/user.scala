@@ -207,6 +207,7 @@ object user:
     def byIds[U: UserIdOf](us: Iterable[U]): Fu[List[User]]
     def byIdAs[U: BSONDocumentReader](id: String, proj: BSONDocument): Fu[Option[U]]
     def me[U: UserIdOf](u: U): Fu[Option[Me]]
+    def confirmedMe(id: UserId): Fu[Option[Me]]
     def email(id: UserId): Fu[Option[EmailAddress]]
     def withEmails[U: UserIdOf](user: U): Fu[Option[WithEmails]]
     def pair(x: UserId, y: UserId): Fu[Option[(User, User)]]
@@ -361,7 +362,7 @@ object user:
   trait FlairApi:
     val adminFlairs: Set[Flair]
     def formField(anyFlair: Boolean = false, asAdmin: Boolean = false): play.api.data.Mapping[Option[Flair]]
-    def find(name: String): Option[Flair]
+    def set(name: String)(using Me): Option[Flair]
 
   /* User who is currently logged in */
   opaque type Me = User

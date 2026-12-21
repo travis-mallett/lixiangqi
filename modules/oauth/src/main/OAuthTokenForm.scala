@@ -7,11 +7,18 @@ import lila.common.Form.cleanText
 
 object OAuthTokenForm:
 
-  private val scopesField = list(nonEmptyText.verifying(OAuthScope.byKey.contains))
+  private def scopesField(using me: Me) = list(
+    nonEmptyText.verifying: key =>
+      OAuthScope.byKey
+        .get(key)
+        .exists: scope =>
+          !OAuthScope.concealedScopes(scope) &&
+            (scope != OAuthScope.Web.Mod || OAuthScope.canUseWebMod(using me.some))
+  )
 
   private val descriptionField = cleanText(minLength = 3, maxLength = 140)
 
-  def create = Form(
+  def create(using Me) = Form(
     mapping(
       "description" -> descriptionField,
       "scopes" -> scopesField

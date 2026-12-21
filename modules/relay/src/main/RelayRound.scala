@@ -259,6 +259,3 @@ object RelayRound:
   case class WithTourAndStudy(relay: RelayRound, tour: RelayTour, study: Study):
     def withTour = WithTour(relay, tour)
     def call = withTour.call
-
-  case class WithStudy(relay: RelayRound, study: Study):
-    def withTour(tour: RelayTour) = WithTourAndStudy(relay, tour, study)

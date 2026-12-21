@@ -23,7 +23,7 @@ final class EmailChange(
         lila.mon.email.send.change.increment()
         given play.api.i18n.Lang = user.realLang | lila.core.i18n.defaultLang
         val url = routeUrl(routes.Account.emailConfirm(token))
-        loggerAuth.info(s"Change email URL ${user.username} $email $url")
+        loggerAuth.info(s"Email change requested for ${user.id}")
         mailer.sendOrFail:
           Mailer.Message(
             to = email,
@@ -53,7 +53,7 @@ ${trans.common_orPaste.txt()}
         _ <- userRepo.setEmail(userId, email).recoverDefault
         me <- userRepo.me(userId)
       yield
-        logger.info(s"Change email for $userId: ${previous | "none"} -> $email")
+        logger.info(s"Changed email for $userId")
         me.map((_, previous, email))
     }
 

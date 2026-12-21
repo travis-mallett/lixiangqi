@@ -49,6 +49,8 @@ final private class LobbySyncActor(
         .filter(h => h.userId.contains(user) && h.requestId.contains(request))
         .foreach(remove)
 
+    case SetupBus.AddHook(hook) if hookRepo.bySri(hook.sri).exists(_.userId != hook.userId) => ()
+
     case msg @ SetupBus.AddHook(hook) =>
       lila.mon.lobby.hook.create.increment()
       hook.trafficEvent("accepted", "queued")
@@ -77,9 +79,10 @@ final private class LobbySyncActor(
                 case false => saveSeek(msg)
             case None => saveSeek(msg)
 
-    case CancelHook(sri) =>
+    case CancelHook(sri, user) =>
       hookRepo
         .bySri(sri)
+        .filter(_.userId == user)
         .foreach: hook =>
           hook.trafficEvent("left", "cancelled")
           remove(hook)
@@ -208,10 +211,10 @@ final private class LobbySyncActor(
         case _ => fuccess(false)
 
   private def biteHook(hookId: String, sri: Sri, user: Option[LobbyUser], joining: Option[Hook] = None) =
-    hookRepo.byId(hookId).foreach { hook =>
+    hookRepo.byId(hookId).filter(h => h.sri != sri && biter.canJoin(h, user)).foreach { hook =>
       val joiner = joining.orElse(hookRepo.bySri(sri))
       remove(hook)
-      hookRepo.bySri(sri).foreach(remove)
+      hookRepo.bySri(sri).filter(_.userId == user.map(_.id)).foreach(remove)
       biter(hook, sri, user).foreach: result =>
         hook.trafficEvent("paired", "paired", Some(result.game.id))
         joiner.foreach(_.trafficEvent("paired", "paired", Some(result.game.id)))

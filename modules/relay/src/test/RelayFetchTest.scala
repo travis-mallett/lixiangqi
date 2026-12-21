@@ -73,3 +73,20 @@ class RelayFetchTest extends munit.FunSuite:
       cleanUrl("https://chess.com/events/v1/api/1234.pgn"),
       None
     )
+
+  test("broadcast fetches only resolve public IPv4 and IPv6 destinations"):
+    List(
+      "127.0.0.1",
+      "10.0.0.1",
+      "169.254.1.1",
+      "100.64.0.1",
+      "192.168.1.1",
+      "224.0.0.1",
+      "::1",
+      "fc00::1",
+      "fe80::1",
+      "2001:db8::1"
+    ).foreach: host =>
+      intercept[java.net.UnknownHostException](HttpClient.resolvePublic(host))
+    List("1.1.1.1", "2606:4700:4700::1111").foreach: host =>
+      assertEquals(HttpClient.resolvePublic(host), java.net.InetAddress.getByName(host))

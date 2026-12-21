@@ -61,17 +61,26 @@ case class Hook(
       lila.common.Bus.pub(event.copy(dimensions = event.dimensions ++ game.map(id => "game" -> id.value)))
 
   import lila.common.Json.given
-  def render: JsObject = Json
+  // Older mobile clients require a string. Only the owner receives their own
+  // connection id and request id, including in the initial hook snapshot.
+  def render: JsObject = json(mine = false)
+  private[lobby] def ownedBy(connection: Sri, account: Option[UserId]): Boolean =
+    sri == connection && userId == account
+
+  private[lobby] def renderFor(member: LobbySocket.Member): JsObject =
+    json(ownedBy(member.sri, member.userId))
+
+  private def json(mine: Boolean): JsObject = Json
     .obj(
       "id" -> id,
-      "sri" -> sri,
+      "sri" -> (if mine then sri.value else ""),
       "clock" -> clock.show,
       "perf" -> gameVariant.key,
       "t" -> clock.estimateTotalSeconds,
       "i" -> (if clock.incrementSeconds > 0 then 1 else 0)
     )
     .add("rankTrack" -> rankTrack.map(_.value))
-    .add("requestId" -> requestId)
+    .add("requestId" -> requestId.filter(_ => mine))
     .add("u" -> user.map(_.username))
     .add(
       "rank" -> user

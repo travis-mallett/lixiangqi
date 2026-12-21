@@ -517,10 +517,8 @@ final class Mod(
       data =>
         env.security.emailConfirmByUserSend
           .process(data)
-          .flatMap:
-            _.fold(fuccess(BadRequest)): (user, email) =>
-              for _ <- api.setEmail(user.id, email.some)
-              yield NoContent
+          .map:
+            _.fold(BadRequest)(_ => NoContent)
     )
   }
 

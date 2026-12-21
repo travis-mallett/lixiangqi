@@ -44,6 +44,8 @@ case class RelayTour(
 
   def official = tier.isDefined
 
+  def canManageImage(using me: Me): Boolean = isOwnedBy(me) || lila.core.perm.Granter(_.StudyAdmin)
+
   def isOwnedBy[U: UserIdOf](u: U): Boolean = ownerIds.contains(u.id)
 
   def communityOwner: Option[UserId] = tier.isEmpty.option(ownerIds.head)

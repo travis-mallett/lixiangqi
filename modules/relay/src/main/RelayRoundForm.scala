@@ -190,6 +190,8 @@ object RelayRoundForm:
       url <- lila.common.url.parse(source).toOption
       if url.scheme == "http" || url.scheme == "https"
       host <- Option(url.host)
+      if !host.toString.matches("[0-9.]+") && !host.toString.contains(":") ||
+        scala.util.Try(HttpClient.resolvePublic(host.toString)).isSuccess
       // prevent common mistakes (not for security)
       if mode.notProd || !blocklist.exists(isDomainOrSubdomain(host, _))
       if !isDomainOrSubdomain(host, "chess.com") ||

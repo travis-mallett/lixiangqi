@@ -34,7 +34,7 @@ final class BoardApiHookStream(
         .addEffectAnyway:
           keepAlive.cancel()
           Bus.unsubscribeDyn(busHandler, channels)
-          lobby ! CancelHook(hook.sri)
+          lobby ! CancelHook(hook.sri, hook.userId)
 
       lobby ! SetupBus.AddHook(hook)
 

@@ -74,7 +74,7 @@ final class UserApi(
                   .map(_ + _)
               ),
             as.isDefined.so(prefApi.followable(u.id)),
-            as.map(_.userId).so(relationApi.fetchRelation(_, u.id)),
+            as.filter(_ => withRelation).map(_.userId).so(relationApi.fetchRelation(_, u.id)),
             bookmarkApi.countByUser(u.user),
             gameCache.nbPlaying(u.id).zip(kingdomsRepo.countPlaying(u.id)).map(_ + _),
             gameCache.nbImportedBy(u.id),
@@ -141,7 +141,7 @@ final class UserApi(
                             Json.obj("channel" -> y.fullUrl)
                         )
                   ) ++
-                  as.isDefined.so:
+                  (as.isDefined && withRelation).so:
                     Json.obj(
                       "followable" -> followable,
                       "following" -> relation.exists(_.isFollow),
@@ -196,6 +196,7 @@ object UserApi:
   case class Opts(
       withTrophies: Boolean,
       withCanChallenge: Boolean,
+      withRelation: Boolean = true,
       withProfile: Boolean = true,
       withPlayban: Boolean = false,
       withPlayerId: Boolean = false,

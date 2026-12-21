@@ -30,19 +30,21 @@ final class SessionStore(
     _.expireAfterWrite(5.minutes).buildAsync()
 
   def authInfo(id: SessionId): Fu[Option[AuthInfo]] =
-    authCache.getFuture(
-      sessionDigest(id),
-      _ =>
-        coll
-          .withReadPreference(ReadPref.pri)
-          .find($doc("_id" -> id, "up" -> true))
-          .one[Bdoc]
-          .map:
-            _.flatMap: doc =>
-              if doc.getAsOpt[Instant]("date").forall(_.isBefore(nowInstant.minusHours(12))) then
-                coll.updateFieldUnchecked($id(id), "date", nowInstant)
-              doc.getAsOpt[UserId]("user").map { AuthInfo(_, doc.contains("fp")) }
-    )
+    if !SessionStore.isSession(id) then fuccess(None)
+    else
+      authCache.getFuture(
+        sessionDigest(id),
+        _ =>
+          coll
+            .withReadPreference(ReadPref.pri)
+            .find($doc("_id" -> id, "up" -> true))
+            .one[Bdoc]
+            .map:
+              _.flatMap: doc =>
+                if doc.getAsOpt[Instant]("date").forall(_.isBefore(nowInstant.minusHours(12))) then
+                  coll.updateFieldUnchecked($id(id), "date", nowInstant)
+                doc.getAsOpt[UserId]("user").map { AuthInfo(_, doc.contains("fp")) }
+      )
 
   private[security] def invalidate(target: WebSessionEviction): Unit =
     val entries = authCache.underlying.asMap()
@@ -103,7 +105,7 @@ final class SessionStore(
       mobile: Option[lila.core.net.LichessMobileUa],
       req: RequestHeader
   ): Funit =
-    val id = s"TOK-${tokenId.value.take(20)}"
+    val id = s"$oauthPrefix${tokenId.value.take(20)}"
     val ua = mobile
       .map(Mobile.LichessMobileUaTrim.write)
       .getOrElse(HTTPRequest.userAgent(req).value)
@@ -228,6 +230,9 @@ final class SessionStore(
     }
 
 object SessionStore:
+  private val oauthPrefix = "TOK-"
+  private[security] def isSession(id: SessionId): Boolean = !id.value.startsWith(oauthPrefix)
+
   private def sessionDigest(id: SessionId): String =
     HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(id.value.getBytes(UTF_8)))
 

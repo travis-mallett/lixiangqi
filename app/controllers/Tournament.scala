@@ -201,7 +201,9 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
     yield Ok(page)
 
   private[controllers] def canHaveChat(tour: Tour, json: Option[JsObject])(using ctx: Context): Boolean =
-    tour.hasChat && ctx.kid.no && ctx.noBot && // no public chats for kids
+    tour.hasChat && ctx.kid.no && ctx.noBot &&
+      (!tour.isPrivate || !ctx.isOAuth || ctx.isMobileOauth || ctx.scopes.has(_.Tournament.Read) ||
+        ctx.scopes.has(_.Tournament.Write)) && // no public chats for kids
       ctx.me.fold(!tour.isPrivate && ctx.req.client.isHuman):
         _ => // anon can see public chats, except for private tournaments
           (!tour.isPrivate || json.forall(jsonHasMe) || ctx.is(tour.createdBy) ||
@@ -638,13 +640,7 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
       f: Tour => Fu[Result]
   )(using ctx: Context): Fu[Result] =
     def nope = negotiate(tournamentNotFound, notFoundJson("No such tournament"))
-    cachedTour(id).flatMap:
-      case None => nope
-      case Some(tour) =>
-        tour.singleTeamId
-          .fold(fuTrue)(env.team.api.clasMemberCheck)
-          .flatMap:
-            if _ then f(tour) else nope
+    Tournament.visible(env, id).flatMap(_.fold(nope)(f))
 
   private val streamerCache = env.memo.cacheApi[TourId, List[UserId]](256, "tournament.streamers"):
     _.expireAfterWrite(15.seconds)
@@ -664,3 +660,10 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
                 .dmap(_.flatten)
 
   private given GetMyTeamIds = me => env.team.cached.teamIdsList(me.userId)
+
+object Tournament:
+  private[controllers] def visible(env: Env, id: TourId)(using ctx: Context, ec: Executor): Fu[Option[Tour]] =
+    env.tournament.cached.tourCache
+      .byId(id)
+      .flatMapz: tour =>
+        tour.singleTeamId.fold(fuTrue)(env.team.api.clasMemberCheck).map(_.option(tour))

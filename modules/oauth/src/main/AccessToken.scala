@@ -72,6 +72,14 @@ object AccessToken:
       userId <- doc.getAsTry[UserId](BSONFields.userId)
       scopes <- doc.getAsTry[TokenScopes](BSONFields.scopes)
       origin = doc.getAsOpt[Origin](BSONFields.clientOrigin)
-    yield ForAuth(userId, scopes, tokenId, origin, doc.getAsOpt[Instant]("expires"))
+    yield ForAuth(userId, effectiveScopes(origin, scopes), tokenId, origin, doc.getAsOpt[Instant]("expires"))
+
+  // Existing adult app grants included player notes in the mobile inbox.
+  // Keep those sessions working without giving that access to arbitrary inbox tokens.
+  private[oauth] def effectiveScopes(origin: Option[Origin], scopes: TokenScopes): TokenScopes =
+    if origin.exists(o => o.value == "org.lixiangqi.mobile://" || o.value == "com.lixiangqi.mobile://") &&
+      scopes.has(_.Mobile.Inbox) && scopes.has(_.Mobile.Account) && !scopes.has(_.Note.Write)
+    then TokenScopes(OAuthScope.Note.Write :: scopes.value)
+    else scopes
 
   given BSONDocumentHandler[AccessToken] = Macros.handler

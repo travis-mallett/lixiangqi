@@ -47,6 +47,10 @@ class SessionRevocationTest extends munit.FunSuite:
           List(origin, peer).foreach(store =>
             assertEquals(await(store.authInfo(id)).map(_.user), Some(owner))
           )
+        val audit = SessionId("TOK-fixture")
+        await(coll.insert.one($doc("_id" -> audit, "user" -> alice, "up" -> true, "date" -> nowInstant)))
+        List(origin, peer).foreach: store =>
+          assertEquals(await(store.authInfo(audit)), None)
         warm(first, alice)
         warm(second, alice)
         warm(third, alice)

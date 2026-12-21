@@ -1,8 +1,14 @@
 package lila.forum
 
-import lila.core.id.ForumCategId
+import lila.core.id.{ ForumCategId, ForumTopicSlug }
 import lila.core.perm.Granter
 import lila.core.team.Access
+
+object ForumAccess:
+  def canViewTopic(categId: ForumCategId, slug: ForumTopicSlug)(using me: Option[Me]): Boolean =
+    categId != ForumCateg.diagnosticId ||
+      me.exists(u => slug == ForumTopic.problemReportSlug(u.userId)) ||
+      Granter.opt(_.ModerateForum) || Granter.opt(_.Diagnostics)
 
 final class ForumAccess(
     teamApi: lila.core.team.TeamApi,
@@ -27,6 +33,9 @@ final class ForumAccess(
                 case Operation.Write => me.soUse(teamApi.isMember(teamId))
             case Access.Members => me.soUse(teamApi.isMember(teamId))
             case Access.Leaders => me.soUse(teamApi.isLeader(teamId))
+
+  def isGrantedRead(topic: ForumTopic)(using Option[Me]): Fu[Boolean] =
+    ForumAccess.canViewTopic(topic.categId, topic.slug).so(isGrantedRead(topic.categId))
 
   def isGrantedRead(categId: ForumCategId)(using me: Option[Me]): Fu[Boolean] =
     if Granter.opt(_.Shusher) then fuTrue

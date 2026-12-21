@@ -69,8 +69,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       result: Result
   )(using RequestHeader) =
     result.withCookies(
-      env.security.lilaCookie.withSession(remember = remember) {
-        _ + (api.sessionIdKey -> sessionId.value) - EmailConfirm.cookie.name
+      env.security.lilaCookie.withSession(remember = remember) { s =>
+        EmailConfirm.cookie.clear(s + (api.sessionIdKey -> sessionId.value))
       }
     )
 
@@ -354,8 +354,13 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                   case ConfirmEmail(user, email) =>
                     clearExternalSignup()
                     t3Counter(_.signup.step("emailConfirm"))
-                    redirectWithReferrer(routes.Auth.checkYourEmail).withCookies:
-                      EmailConfirm.cookie.newSession(env.security.lilaCookie, user, email)
+                    for cookie <- EmailConfirm.cookie.newSession(
+                        env.security.lilaCookie,
+                        env.user.repo,
+                        user,
+                        email
+                      )
+                    yield redirectWithReferrer(routes.Auth.checkYourEmail).withCookies(cookie)
                   case AllSet(user, email) =>
                     clearExternalSignup()
                     t3Counter(_.signup.success)
@@ -409,19 +414,20 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
               .byId(userEmail.username)
               .flatMap:
                 _.fold(Redirect(routes.Auth.signup).toFuccess): user =>
-                  env.user.repo
-                    .mustConfirmEmail(user.id)
-                    .flatMap:
-                      if _ then
-                        val newUserEmail = userEmail.copy(email = email)
-                        EmailConfirmRateLimit(newUserEmail, ctx.req, rateLimited):
+                  val correction = userEmail.copy(email = email)
+                  EmailConfirmRateLimit(correction, ctx.req, rateLimited):
+                    EmailConfirm.cookie
+                      .proof(ctx.req)
+                      .so(proof => env.user.repo.correctEmail(user.id, userEmail.email, email, proof))
+                      .flatMap:
+                        if _ then
                           lila.mon.email.send.fix.increment()
                           for
-                            _ <- env.user.repo.setEmail(user.id, newUserEmail.email)
-                            _ <- env.security.emailConfirm.send(user, newUserEmail.email)
-                          yield redirectWithReferrer(routes.Auth.checkYourEmail).withCookies:
-                            EmailConfirm.cookie.newSession(env.security.lilaCookie, user, newUserEmail.email)
-                      else Redirect(routes.Auth.login)
+                            _ <- env.security.emailConfirm.send(user, email)
+                            cookie <- EmailConfirm.cookie
+                              .newSession(env.security.lilaCookie, env.user.repo, user, email)
+                          yield redirectWithReferrer(routes.Auth.checkYourEmail).withCookies(cookie)
+                        else Redirect(routes.Auth.login)
         )
     }
 
@@ -686,33 +692,19 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   def magicLinkSent = Open:
     Ok.page(views.auth.magicLinkSent)
 
-  def makeLoginToken = Auth { ctx ?=> me ?=>
-    JsonOk:
-      env.security.loginToken
-        .generate(me)
-        .map: token =>
-          Json.obj(
-            "userId" -> me.userId,
-            "url" -> routeUrl(routes.Auth.loginWithToken(token))
-          )
-  }
-
   def loginWithToken(token: String) = Open:
     if ctx.isAuth then Redirect(referrerOr(routes.Lobby.home))
     else
       Firewall:
-        consumingToken(token): user =>
-          Ok.async:
-            env.security.loginToken
-              .generate(user)
-              .map(views.auth.tokenLoginConfirmation(user, _))
+        withLoginToken(token, consume = false): user =>
+          Ok.async(views.auth.tokenLoginConfirmation(user, token))
 
   def loginWithTokenPost(token: String) =
     Open:
       if ctx.isAuth then Redirect(referrerOr(routes.Lobby.home))
       else
         Firewall:
-          consumingToken(token): user =>
+          withLoginToken(token, consume = true): user =>
             if user.enabled.yes then authenticateUser(user, remember = true, pwned = IsPwned.No)
             else authenticateAppealUser(user, Redirect(_))
 
@@ -735,9 +727,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     else bindForm(env.security.forms.signup.emailCheck)(jsonFormError, JsonOk(_))
   }
 
-  private def consumingToken(token: String)(f: UserModel => Fu[Result])(using Context) =
+  private def withLoginToken(token: String, consume: Boolean)(f: UserModel => Fu[Result])(using Context) =
     env.security.loginToken
-      .consume(token)
+      .verify(token, consume)
       .flatMap:
         case None =>
           BadRequest.page:

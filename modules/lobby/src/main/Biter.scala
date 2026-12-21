@@ -175,4 +175,4 @@ final private class Biter(
       !(seek.user.blocking.value contains user.id)
 
   def showHookTo(hook: Hook, member: LobbySocket.Member): Boolean =
-    hook.sri == member.sri || canJoin(hook, member.user)
+    hook.ownedBy(member.sri, member.userId) || canJoin(hook, member.user)

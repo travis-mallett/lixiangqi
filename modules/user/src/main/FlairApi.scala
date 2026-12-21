@@ -8,7 +8,8 @@ object FlairApi:
 
   def exists(flair: Flair): Boolean = db.isEmpty || db(flair)
 
-  def find(name: String): Option[Flair] = Flair(name).some.filter(exists)
+  def set(name: String)(using Me): Option[Flair] =
+    Flair(name).some.filter(f => exists(f) && (!adminFlairs(f) || lila.core.perm.Granter(_.LichessTeam)))
 
   def formField(anyFlair: Boolean, asMod: Boolean): play.api.data.Mapping[Option[Flair]] =
     import play.api.data.Forms.*
@@ -38,7 +39,7 @@ final class FlairApi(getFile: lila.common.config.GetRelativeFile)(using Executor
 ) extends lila.core.user.FlairApi:
 
   import FlairApi.*
-  export FlairApi.{ find, formField, adminFlairs }
+  export FlairApi.{ set, formField, adminFlairs }
 
   private def refresh(): Unit =
     val path1 = "public/flair/list.txt"

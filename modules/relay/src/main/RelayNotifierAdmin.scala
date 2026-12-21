@@ -102,16 +102,14 @@ private final class RelayNotifierAdmin(roundRepo: RelayRoundRepo, irc: IrcApi, p
         impersonatedBy
       )
 
-  def imageDelete(t: RelayTour, tag: Option[String], impersonatedBy: Option[ModId])(using Me): Funit =
+  def imageDelete(t: RelayTour, impersonatedBy: Option[ModId])(using Me): Funit =
     t.official.so:
-      val fieldName = tag | "image"
-      val diff = s"- $fieldName: ${t.image.fold("(none)")(_.toString)}\n+ $fieldName: (removed)"
+      val diff = s"- image: ${t.image.fold("(none)")(_.toString)}\n+ image: (removed)"
       irc.broadcastTourUpdate(t.name.value, t.slug, t.id, diff, impersonatedBy)
 
-  def imageUpload(t: RelayTour, tag: Option[String], impersonatedBy: Option[ModId])(using Me): Funit =
+  def imageUpload(t: RelayTour, impersonatedBy: Option[ModId])(using Me): Funit =
     t.official.so:
-      val fieldName = tag | "image"
-      val diff = s"- $fieldName: ${t.image.fold("(none)")(_.toString)}\n+ $fieldName: (uploaded)"
+      val diff = s"- image: ${t.image.fold("(none)")(_.toString)}\n+ image: (uploaded)"
       irc.broadcastTourUpdate(t.name.value, t.slug, t.id, diff, impersonatedBy)
 
   private def truncate(s: String): String =

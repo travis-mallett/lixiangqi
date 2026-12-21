@@ -196,7 +196,7 @@ final class ChatApi(
                   reason = reason,
                   text = text
                 )
-            if isNew then Bus.pub(lila.core.security.DeletePublicChats(user.id))
+              if isNew then Bus.pub(lila.core.security.DeletePublicChats(user.id))
 
     def delete(c: UserChat, user: User, busChan: BusChan.Select): Fu[Boolean] =
       val chat = c.markDeleted(user)

@@ -50,4 +50,6 @@
   <string name="forExample">For example: %s</string>
   <string name="ticksTheScopes">ticks the %1$s and %2$s scopes, and sets the token description.</string>
   <string name="givingPrefilledUrls">Giving these pre-filled URLs to your users will help them get the right token scopes.</string>
+  <string name="tournamentRead">Read private tournament information</string>
+  <string name="noteWrite">Read and write personal notes about players</string>
 </resources>

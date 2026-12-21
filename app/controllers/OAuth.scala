@@ -18,7 +18,8 @@ final class OAuth(env: Env, apiC: => Api, externalAuth: => ExternalAuth) extends
 
   private def withPrompt(f: AuthorizationRequest.Prompt => Fu[Result])(using ctx: Context): Fu[Result] =
     AuthorizationRequest.fromReq match
-      case Right(prompt) => f(prompt)
+      case Right(prompt) if env.oAuth.signedClients.permitted(prompt)(using ctx.me) => f(prompt)
+      case Right(_) => BadRequest.toFuccess
       case Left(error) =>
         BadRequest.page(views.site.message("Bad authorization request")(stringFrag(error.description)))
 

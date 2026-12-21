@@ -49,4 +49,6 @@
   <string name="forExample">例如：%s</string>
   <string name="ticksTheScopes">選取 %1$s 與 %2$s 權限，並且填寫權杖說明</string>
   <string name="givingPrefilledUrls">將這些預先填寫的資料網址給於使用者將幫助他們取得正確的權杖權限。</string>
+  <string name="tournamentRead">讀取私人賽事資訊</string>
+  <string name="noteWrite">讀寫有關棋手的私人筆記</string>
 </resources>

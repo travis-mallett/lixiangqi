@@ -30,7 +30,7 @@ final class OAuthServer(
     at <- at.raiseIfNone(NoSuchToken)
     _ <- raiseIf(!accepted.isEmpty && !accepted.compatible(at.scopes)):
       MissingScope(accepted, at.scopes)
-    u <- userApi.me(at.userId)
+    u <- userApi.confirmedMe(at.userId)
     u <- u.raiseIfNone(NoSuchUser)
     blocked = at.clientOrigin.exists(origin => originBlocklist.get().value.exists(origin.value.contains))
     _ = andLogReq

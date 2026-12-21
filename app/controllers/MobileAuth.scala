@@ -139,7 +139,11 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
                 val id = field(data, "verificationId")
                 if id.isEmpty then sendCode(email, s"confirm:${user.id.value}", "email_verification_required")
                 else if codes.consume(id, field(data, "emailCode"), email, s"confirm:${user.id.value}") then
-                  env.user.repo.setEmailConfirmed(user.id) >> issue(user, pwned)
+                  env.user.repo
+                    .setEmailConfirmed(user.id, Some(email))
+                    .flatMap:
+                      case Some(_) => issue(user, pwned)
+                      case None => fuccess(error(400, "invalid_email_code"))
                 else fuccess(error(400, "invalid_email_code"))
         else issue(user, pwned)
 

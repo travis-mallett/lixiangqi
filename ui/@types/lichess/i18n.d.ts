@@ -5305,6 +5305,8 @@ interface I18n {
     newAccessToken: string;
     /** New access token */
     newToken: string;
+    /** Read and write personal notes about players */
+    noteWrite: string;
     /** Personal API access tokens */
     personalAccessTokens: string;
     /** personal token app example */
@@ -5339,6 +5341,8 @@ interface I18n {
     tokenDescription: string;
     /** A token grants other people permission to use your account. */
     tokenGrantsPermission: string;
+    /** Read private tournament information */
+    tournamentRead: string;
     /** Create, update, and join tournaments */
     tournamentWrite: string;
     /** Use moderator tools (within bounds of your permission) */

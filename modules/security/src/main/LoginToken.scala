@@ -1,6 +1,7 @@
 package lila.security
 
 import scalatags.Text.all.*
+import com.roundeights.hasher.Implicits.*
 
 import lila.core.config.*
 import lila.core.i18n.I18nKey.emails as trans
@@ -15,37 +16,49 @@ final class LoginToken(
     tokenerSecret: Secret
 )(using Executor, lila.core.i18n.Translator, lila.core.config.RateLimit):
 
-  private val tokener = StringToken.withLifetime[UserId](tokenerSecret, 10.minutes)
-
-  def generate[U: UserIdOf](user: U): Fu[String] = tokener.make(user.id)
+  private val tokener = LoginToken.tokener(tokenerSecret)
 
   def send(user: User, email: EmailAddress)(using referrer: Option[ValidReferrer]): Funit =
-    generate(user).flatMap { token =>
-      lila.mon.email.send.magicLink.increment()
-      val url = referrer.foldLeft(routeUrl(routes.Auth.loginWithToken(token))): (url, ref) =>
-        ref.propagate(url)
-      given play.api.i18n.Lang = user.realLang | lila.core.i18n.defaultLang
-      import Mailer.html.*
-      mailer.sendOrFail:
-        Mailer.Message(
-          to = email,
-          subject = trans.logInToLichess.txt(user.username),
-          text = Mailer.txt.addServiceNote(s"""
+    tokener.make(user.id).flatMap { token =>
+      userRepo
+        .saveLoginLink(user.id, email, token.sha256.hex)
+        .flatMap:
+          if _ then sendLink(user, email, token) else funit
+    }
+
+  private def sendLink(user: User, email: EmailAddress, token: String)(using
+      referrer: Option[ValidReferrer]
+  ): Funit =
+    lila.mon.email.send.magicLink.increment()
+    val url = referrer.foldLeft(routeUrl(routes.Auth.loginWithToken(token))): (url, ref) =>
+      ref.propagate(url)
+    given play.api.i18n.Lang = user.realLang | lila.core.i18n.defaultLang
+    import Mailer.html.*
+    mailer.sendOrFail:
+      Mailer.Message(
+        to = email,
+        subject = trans.logInToLichess.txt(user.username),
+        text = Mailer.txt.addServiceNote(s"""
 ${trans.passwordReset_clickOrIgnore.txt()}
 
 $url
 
 ${trans.common_orPaste.txt()}"""),
-          htmlBody = emailMessage(
-            p(trans.passwordReset_clickOrIgnore()),
-            potentialAction(metaName(trans.logIn_action.txt()), Mailer.html.url(url)),
-            serviceNote
-          ).some
-        )
-    }
+        htmlBody = emailMessage(
+          p(trans.passwordReset_clickOrIgnore()),
+          potentialAction(metaName(trans.logIn_action.txt()), Mailer.html.url(url)),
+          serviceNote
+        ).some
+      )
 
-  def consume(token: String): Fu[Option[User]] =
-    tokener.read(token).flatMapz(userRepo.notForeverClosedById)
+  def verify(token: String, consume: Boolean): Fu[Option[User]] =
+    tokener
+      .read(token)
+      .flatMapz: id =>
+        userRepo
+          .checkLoginLink(id, token.sha256.hex, consume)
+          .flatMap:
+            if _ then userRepo.notForeverClosedById(id) else fuccess(None)
 
   object rateLimit:
 
@@ -79,3 +92,14 @@ ${trans.common_orPaste.txt()}"""),
         rateLimitPerEmail(email.value, default):
           rateLimitPerIP(HTTPRequest.ipAddress(req), default):
             run
+
+private[security] object LoginToken:
+  def tokener(secret: Secret)(using Executor) =
+    StringToken[UserId](
+      secret = secret,
+      getCurrentValue =
+        _ => fuccess(StringToken.DateStr.toStr(nowInstant) + "/" + scalalib.SecureRandom.nextString(32)),
+      currentValueHashSize = None,
+      valueChecker = StringToken.ValueChecker.Custom: (_, stamp) =>
+        fuccess(StringToken.DateStr.valueCheck(stamp.takeWhile(_ != '/'), 10.minutes))
+    )

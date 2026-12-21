@@ -54,7 +54,11 @@ object OAuthScope:
     case object Read extends OAuthScope("study:read", trans.studyRead)
     case object Write extends OAuthScope("study:write", trans.studyWrite)
 
+  object Note:
+    case object Write extends OAuthScope("note:write", trans.noteWrite)
+
   object Tournament:
+    case object Read extends OAuthScope("tournament:read", trans.tournamentRead)
     case object Write extends OAuthScope("tournament:write", trans.tournamentWrite)
 
   object Racer:
@@ -121,6 +125,7 @@ object OAuthScope:
     Challenge.Bulk,
     Study.Read,
     Study.Write,
+    Tournament.Read,
     Tournament.Write,
     Racer.Write,
     Puzzle.Read,
@@ -132,6 +137,7 @@ object OAuthScope:
     Follow.Read,
     Follow.Write,
     Msg.Write,
+    Note.Write,
     Board.Play,
     Mobile.Play,
     Mobile.Inbox,
@@ -161,12 +167,19 @@ object OAuthScope:
       Follow.Read,
       Follow.Write,
       Msg.Write,
+      Note.Write,
       Mobile.Inbox,
       Mobile.ModerateGlobalChat,
       Mobile.Forum,
       Mobile.Notifications
     ),
-    I18nKey("Play games") -> List(Challenge.Read, Challenge.Write, Challenge.Bulk, Tournament.Write),
+    I18nKey("Play games") -> List(
+      Challenge.Read,
+      Challenge.Write,
+      Challenge.Bulk,
+      Tournament.Read,
+      Tournament.Write
+    ),
     I18nKey("Teams") -> List(Team.Read, Team.Write, Team.Lead),
     I18nKey("Puzzles") -> List(Puzzle.Read, Puzzle.Write, Puzzle.Publish, Racer.Write),
     I18nKey("Studies & Broadcasts") -> List(Study.Read, Study.Write),
@@ -183,6 +196,7 @@ object OAuthScope:
     _.Web.Mobile,
     _.Web.Takex3,
     _.Msg.Write,
+    _.Note.Write,
     _.Mobile.Forum,
     _.Mobile.Inbox
   )
@@ -195,6 +209,7 @@ object OAuthScope:
     _.Web.Takex3,
     _.Web.Mod,
     _.Msg.Write,
+    _.Note.Write,
     _.Mobile.Forum,
     _.Mobile.Inbox,
     _.Board.Play

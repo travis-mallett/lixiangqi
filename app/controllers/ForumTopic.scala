@@ -43,39 +43,32 @@ final class ForumTopic(env: Env) extends LilaController(env) with ForumControlle
   def show(categId: ForumCategId, slug: ForumTopicSlug, page: Int) = OpenOrScoped(_.Mobile.Forum):
     NotForKids:
       Found(topicApi.show(categId, slug, page, countView = !quietForumDisplay)): (categ, topic, posts) =>
-        if categId == diagnosticId &&
-          !ctx.userId.exists(me => slug.value.startsWith(me.value)) &&
-          !isGrantedOpt(_.ModerateForum) &&
-          !isGrantedOpt(_.Diagnostics)
-        then notFound
-        else
-          for
-            unsub <- ctx.useMe(env.timeline.status(s"forum:${topic.id}"))
-            canRead <- access.isGrantedRead(categ.id)
-            canWrite <- access.isGrantedWrite(categ.id, tryingToPostAsMod = true)
-            canModCateg <- access.isGrantedMod(categ.id)
-            replyBlocked <- ctx.useMe(access.isReplyBlockedOnUBlog(topic, canModCateg))
-            inOwnTeam <- ctx.useMe(categ.team.so(env.team.api.isLeader))
-            form = ctx.me
-              .filter(_ => canWrite && topic.open && !topic.isOld && !replyBlocked)
-              .soUse: _ ?=>
-                forms.postWithCaptcha(inOwnTeam).some
-            _ <- env.user.lightUserApi.preloadMany(posts.currentPageResults.flatMap(_.post.userId))
-            res <-
-              if canRead then
-                displayPage(
-                  if mobileDisplay && categ.publicDisplay then
-                    views.forum.topic.publicDiscussion(categ, topic, posts)
-                  else
-                    views.forum.topic.show(categ, topic, posts, form, unsub, canModCateg, None, replyBlocked)
-                  ,
-                  30,
-                  categ.publicDisplay
-                )
-                  .map(_.withCanonical(routes.ForumTopic.show(categ.id, topic.slug, page)))
-              else notFound
-          yield res
-
+        for
+          unsub <- ctx.useMe(env.timeline.status(s"forum:${topic.id}"))
+          canRead <- access.isGrantedRead(categ.id)
+          canWrite <- access.isGrantedWrite(categ.id, tryingToPostAsMod = true)
+          canModCateg <- access.isGrantedMod(categ.id)
+          replyBlocked <- ctx.useMe(access.isReplyBlockedOnUBlog(topic, canModCateg))
+          inOwnTeam <- ctx.useMe(categ.team.so(env.team.api.isLeader))
+          form = ctx.me
+            .filter(_ => canWrite && topic.open && !topic.isOld && !replyBlocked)
+            .soUse: _ ?=>
+              forms.postWithCaptcha(inOwnTeam).some
+          _ <- env.user.lightUserApi.preloadMany(posts.currentPageResults.flatMap(_.post.userId))
+          res <-
+            if canRead then
+              displayPage(
+                if mobileDisplay && categ.publicDisplay then
+                  views.forum.topic.publicDiscussion(categ, topic, posts)
+                else
+                  views.forum.topic.show(categ, topic, posts, form, unsub, canModCateg, None, replyBlocked)
+                ,
+                30,
+                categ.publicDisplay
+              )
+                .map(_.withCanonical(routes.ForumTopic.show(categ.id, topic.slug, page)))
+            else notFound
+        yield res
   def close(categId: ForumCategId, slug: ForumTopicSlug) = AuthOrScoped(_.Mobile.Forum) { _ ?=> me ?=>
     TopicGrantModBySlug(categId, slug):
       Found(topicApi.show(categId, slug, 1)): (categ, topic, pag) =>
@@ -96,11 +89,17 @@ final class ForumTopic(env: Env) extends LilaController(env) with ForumControlle
 
   /** Returns a list of the usernames of people participating in a forum topic conversation
     */
-  def participants(topicId: ForumTopicId) = AuthOrScoped(_.Mobile.Forum) { _ ?=> _ ?=>
-    for
-      userIds <- postApi.allUserIds(topicId)
-      usernames <- env.user.repo.usernamesByIds(userIds)
-    yield Ok(Json.toJson(usernames.sortBy(_.value.toLowerCase)))
+  def participants(topicId: ForumTopicId) = AuthOrScoped(_.Mobile.Forum) { _ ?=> me ?=>
+    Found(topicRepo.forUser(me.some).byId(topicId)): topic =>
+      access
+        .isGrantedRead(topic)
+        .flatMap:
+          if _ then
+            for
+              userIds <- postApi.allUserIds(topicId)
+              usernames <- env.user.repo.usernamesByIds(userIds)
+            yield Ok(Json.toJson(usernames.sortBy(_.value.toLowerCase)))
+          else notFound
   }
 
   def diagnostic = AuthOrScopedBody(_.Mobile.Forum) { ctx ?=> me ?=>

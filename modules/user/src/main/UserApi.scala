@@ -26,6 +26,7 @@ final class UserApi(userRepo: UserRepo, perfsRepo: UserPerfsRepo, cacheApi: Cach
     byIds,
     byIdAs,
     me,
+    confirmedMe,
     email,
     emailOrPrevious,
     pair,

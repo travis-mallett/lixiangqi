@@ -22,7 +22,6 @@ import lila.puzzle.{
 import lila.rating.PerfType
 import lila.ui.LangPath
 import scalalib.model.Days
-import lila.common.HTTPRequest
 import lila.common.Json.given
 
 final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
@@ -308,11 +307,10 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
 
   def apiNext = AnonOrScoped(_.Puzzle.Read):
     fetchRateLimit(rateLimited, cost = if ctx.isAuth then 1 else 5):
-      WithPuzzlePerf:
-        val angle = PuzzleAngle.findOrMix(~get("angle"))
-        val settings = reqSettings
-        FoundOk(selector.nextPuzzleFor(angle, settings.color.map(some), settings.difficulty.some)):
-          env.puzzle.jsonView(_, none, none)
+      withSelection(get("angle") | "mix", 1): (angle, settings, _) =>
+        WithPuzzlePerf:
+          FoundOk(selector.nextPuzzleFor(angle, settings.color.map(some), settings.difficulty.some)):
+            env.puzzle.jsonView(_, none, none)
 
   def frame = Anon:
     InEmbedContext:
@@ -372,41 +370,47 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
   }
 
   def apiBatchSelect(angleStr: String) = AnonOrScoped(_.Puzzle.Read, _.Web.Mobile): ctx ?=>
-    val nb = getInt("nb") | 15
-    val cost =
-      if ctx.isMobileOauth then 0
-      else if HTTPRequest.isLichessMobile(ctx.req) then nb / 5
-      else if ctx.isAuth then nb / 3
-      else nb
-    fetchRateLimit(rateLimited, cost = cost):
-      PuzzleAngle
-        .find(angleStr)
-        .fold(fuccess(notFoundJson(s"No $angleStr puzzles found"))): angle =>
-          WithPuzzlePerf:
-            for
-              puzzles <- batchSelect(
-                angle,
-                reqSettings,
-                nb,
-                get("client").contains("xiangqi-kids") && get("map").contains("lotus")
-              )
-              rewards <- kidsRewardsJson
-            yield Ok(puzzles ++ rewards)
+    withSelection(angleStr, 15): (angle, settings, nb) =>
+      fetchRateLimit(rateLimited, cost = selectionCost(nb)):
+        WithPuzzlePerf:
+          for
+            puzzles <- batchSelect(
+              angle,
+              settings,
+              nb,
+              get("client").contains("xiangqi-kids") && get("map").contains("lotus")
+            )
+            rewards <- kidsRewardsJson
+          yield Ok(puzzles ++ rewards)
 
   private def kidsRewardsJson(using ctx: Context): Fu[JsObject] =
     ctx.me.filter(me => me.kid.yes && get("client").contains("xiangqi-kids")) match
       case Some(me) => env.puzzle.kidsAvatar.balance(me.userId).map(r => Json.obj("rewards" -> r))
       case None => fuccess(Json.obj())
 
-  private def reqSettings(using req: RequestHeader) =
-    PuzzleSettings(PuzzleDifficulty.orDefault(~get("difficulty")), getColor())
+  private def selectionCost(nb: Int)(using ctx: Context) =
+    val divisor = if ctx.isMobileOauth then 5 else if ctx.isAuth then 3 else 1
+    ((nb + divisor - 1) / divisor).atLeast(1)
+
+  private def withSelection(angleStr: String, defaultCount: Int)(
+      run: (PuzzleAngle, PuzzleSettings, Int) => Fu[Result]
+  )(using req: RequestHeader): Fu[Result] =
+    PuzzleAngle
+      .find(angleStr)
+      .fold(fuccess(notFoundJson(s"No $angleStr puzzles found"))): angle =>
+        val parsed = for
+          difficulty <- get("difficulty").fold(PuzzleDifficulty.default.some)(PuzzleDifficulty.find)
+          color <- get("color").traverse(Color.fromName)
+          nb <- get("nb").fold(defaultCount.some)(_.toIntOption).filter(n => n >= 0 && n <= 50)
+        yield (PuzzleSettings(difficulty, color), nb)
+        parsed.fold(BadRequest.toFuccess)((settings, nb) => run(angle, settings, nb))
 
   private def batchSelect(angle: PuzzleAngle, settings: PuzzleSettings, nb: Int, lotus: Boolean = false)(using
       Option[Me],
       Perf
   ) =
-    (if lotus then env.puzzle.batch.lotus(nb.atMost(50))
-     else env.puzzle.batch.nextForMe(angle, settings, nb.atMost(50))).flatMap(env.puzzle.jsonView.batch)
+    (if lotus then env.puzzle.batch.lotus(nb)
+     else env.puzzle.batch.nextForMe(angle, settings, nb)).flatMap(env.puzzle.jsonView.batch)
 
   private val solveRateLimit =
     env.security.ipTrust.rateLimit(400, 1.hour, "puzzle.solve.ip", _.proxyMultiplier(2))
@@ -415,55 +419,56 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
     if !PuzzleForm.batch.isValid(ctx.body.body)
     then BadRequest.toFuccess
     else
-      ctx.body.body
-        .validate[PuzzleForm.batch.SolveData]
-        .fold(
-          err => BadRequest(err.toString),
-          data =>
-            val cost = data.solutions.size * {
-              if ctx.isMobileOauth then 1 else if ctx.isAuth then 2 else 5
-            }
-            solveRateLimit(rateLimited, cost = cost):
-              val angle = PuzzleAngle.findOrMix(angleStr)
-              for
-                (rounds, missing) <- ctx.me match
-                  case Some(me) =>
-                    given Me = me
-                    WithPuzzlePerf:
-                      for
-                        solves <- env.puzzle.finisher.batch(
-                          angle,
-                          data.solutions,
-                          kids = me.kid.yes && get("client").contains("xiangqi-kids")
-                        )
-                        fresh = solves.count(_.fresh)
-                        _ = if fresh > 0 then env.puzzle.dashboard.invalidate(me.userId)
-                        _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
-                      yield (
-                        solves.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),
-                        data.solutions.map(_.id).distinct.filterNot(solves.map(_.round.id.puzzleId).toSet)
-                      )
-                  case None =>
-                    data.solutions
-                      .foldM(List.empty[PuzzleId]): (missing, sol) =>
-                        sol.attempt match
-                          case None => env.puzzle.finisher.incPuzzlePlays(sol.id).inject(missing)
-                          case Some(token) =>
-                            env.puzzle.mobileAttempts
-                              .guest(sol.id, token, sol.win)
-                              .map: exists =>
-                                if exists then missing else sol.id :: missing
-                      .map(ids => (Nil, ids))
-                given Option[Me] <- ctx.me.so(env.user.repo.me)
-                nextPuzzles <- WithPuzzlePerf:
-                  batchSelect(angle, reqSettings, ~getInt("nb"))
-                rewards <- kidsRewardsJson
-                result = nextPuzzles ++ Json.obj(
-                  "rounds" -> rounds,
-                  "rejected" -> missing.map(id => Json.obj("id" -> id, "reason" -> "missing"))
-                ) ++ rewards
-              yield Ok(result)
-        )
+      withSelection(angleStr, 0): (angle, settings, nb) =>
+        ctx.body.body
+          .validate[PuzzleForm.batch.SolveData]
+          .fold(
+            err => BadRequest(err.toString),
+            data =>
+              val cost = data.solutions.size * {
+                if ctx.isMobileOauth then 1 else if ctx.isAuth then 2 else 5
+              }
+              solveRateLimit(rateLimited, cost = cost.atLeast(1)):
+                fetchRateLimit(rateLimited, cost = selectionCost(nb)):
+                  for
+                    (rounds, missing) <- ctx.me match
+                      case Some(me) =>
+                        given Me = me
+                        WithPuzzlePerf:
+                          for
+                            solves <- env.puzzle.finisher.batch(
+                              angle,
+                              data.solutions,
+                              kids = me.kid.yes && get("client").contains("xiangqi-kids")
+                            )
+                            fresh = solves.count(_.fresh)
+                            _ = if fresh > 0 then env.puzzle.dashboard.invalidate(me.userId)
+                            _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
+                          yield (
+                            solves.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),
+                            data.solutions.map(_.id).distinct.filterNot(solves.map(_.round.id.puzzleId).toSet)
+                          )
+                      case None =>
+                        data.solutions
+                          .foldM(List.empty[PuzzleId]): (missing, sol) =>
+                            sol.attempt match
+                              case None => env.puzzle.finisher.incPuzzlePlays(sol.id).inject(missing)
+                              case Some(token) =>
+                                env.puzzle.mobileAttempts
+                                  .guest(sol.id, token, sol.win)
+                                  .map: exists =>
+                                    if exists then missing else sol.id :: missing
+                          .map(ids => (Nil, ids))
+                    given Option[Me] <- ctx.me.so(env.user.repo.me)
+                    nextPuzzles <- WithPuzzlePerf:
+                      batchSelect(angle, settings, nb)
+                    rewards <- kidsRewardsJson
+                    result = nextPuzzles ++ Json.obj(
+                      "rounds" -> rounds,
+                      "rejected" -> missing.map(id => Json.obj("id" -> id, "reason" -> "missing"))
+                    ) ++ rewards
+                  yield Ok(result)
+          )
 
   def mobileBcLoad(nid: Long) = Open:
     negotiateJson:

@@ -50,4 +50,6 @@
   <string name="ticksTheScopes">activa las opciones %1$s y %2$s, y establece la descripción del token.</string>
   <string name="givingPrefilledUrls">Proporcionar estas URLs ya cumplimentadas a tus usuarios les ayudará a elegir las opciones correctas del token.</string>
   <string name="puzzlePublish">Publicar problemas</string>
+  <string name="tournamentRead">Leer información privada de torneos</string>
+  <string name="noteWrite">Leer y escribir notas personales sobre jugadores</string>
 </resources>

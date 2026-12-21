@@ -105,7 +105,8 @@ export function wrapImg(arg: { img: HTMLImageElement } | { src: string; alt: str
         <i class="resize-handle left"></i>
       </span>
     </span>`);
-  const img = 'img' in arg ? arg.img : frag<HTMLImageElement>(`<img src="${arg.src}" alt="${arg.alt}">`);
+  const img =
+    'img' in arg ? arg.img : Object.assign(document.createElement('img'), { src: arg.src, alt: arg.alt });
   if ('img' in arg) img.replaceWith(span);
   span.querySelector('span')?.prepend(img);
   return span;

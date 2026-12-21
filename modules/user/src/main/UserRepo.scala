@@ -89,6 +89,13 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         Left(LightUser.ghost).some
       }
 
+  def confirmedMe(id: UserId): Fu[Option[Me]] =
+    id.noGhost
+      .so:
+        recoverDeleted:
+          coll.one[User](enabledSelect ++ $id(id) ++ $doc(F.mustConfirmEmail.$exists(false)))
+      .dmap(Me.from(_))
+
   def me(id: UserId): Fu[Option[Me]] = enabledById(id).dmap(Me.from(_))
   def me[U: UserIdOf](u: U): Fu[Option[Me]] = me(u.id)
 
@@ -497,19 +504,53 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
     coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(_.bytes.sha512.hex)
 
   def blankPassword(id: UserId): Funit =
-    coll.updateField($id(id), F.bpass, HashedPassword(Array.empty)).void
+    coll.update.one($id(id), $set(F.bpass -> HashedPassword(Array.empty)) ++ $unset(F.loginLink)).void
+
+  // Store only a digest. A newer link supersedes the previous link, and only
+  // one confirmation can consume it even with concurrent requests.
+  def saveLoginLink(id: UserId, email: EmailAddress, digest: String): Fu[Boolean] =
+    coll.update.one(registeredEmail(id, email), $set(F.loginLink -> digest)).map(_.n == 1)
+
+  def checkLoginLink(id: UserId, digest: String, consume: Boolean): Fu[Boolean] =
+    val selector = $id(id) ++ $doc(F.loginLink -> digest)
+    if consume then coll.update.one(selector, $unset(F.loginLink)).map(_.nModified == 1)
+    else coll.exists(selector)
 
   def setEmail(id: UserId, email: EmailAddress): Funit =
+    changeEmail(id, email, $id(id)).void
+
+  def startEmailCorrection(id: UserId, email: EmailAddress, proof: String): Funit =
+    coll.update.one(pendingEmail(id, email), $set(F.signupProof -> proof)).void
+
+  private def registeredEmail(id: UserId, email: EmailAddress): Bdoc =
+    val normalized = email.normalize
+    $id(id) ++ $doc(F.email -> normalized) ++
+      (if normalized.value == email.value then $doc(F.verbatimEmail.$exists(false))
+       else $doc(F.verbatimEmail -> email))
+
+  private def pendingEmail(id: UserId, email: EmailAddress): Bdoc =
+    registeredEmail(id, email) ++ $doc(F.mustConfirmEmail.$exists(true))
+
+  def correctEmail(id: UserId, old: EmailAddress, email: EmailAddress, proof: String): Fu[Boolean] =
+    changeEmail(id, email, pendingEmail(id, old) ++ $doc(F.signupProof -> proof))
+
+  private def changeEmail(id: UserId, email: EmailAddress, selector: Bdoc): Fu[Boolean] =
     val normalized = email.normalize
     coll.update
       .one(
-        $id(id),
+        selector,
         if email.value == normalized.value then
-          $set(F.email -> normalized) ++ $unset(F.prevEmail, F.verbatimEmail)
-        else $set(F.email -> normalized, F.verbatimEmail -> email) ++ $unset(F.prevEmail)
+          $set(F.email -> normalized) ++ $unset(F.prevEmail, F.verbatimEmail, F.loginLink, F.signupProof)
+        else
+          $set(F.email -> normalized, F.verbatimEmail -> email) ++ $unset(
+            F.prevEmail,
+            F.loginLink,
+            F.signupProof
+          )
       )
-      .map: _ =>
-        lila.common.Bus.pub(lila.core.user.ChangeEmail(id, email))
+      .map: result =>
+        if result.n == 1 then lila.common.Bus.pub(lila.core.user.ChangeEmail(id, email))
+        result.n == 1
 
   private[user] def anyEmail(doc: Bdoc): Option[EmailAddress] =
     doc.getAsOpt[EmailAddress](F.verbatimEmail).orElse(doc.getAsOpt[EmailAddress](F.email))
@@ -633,8 +674,11 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   def mustConfirmEmail(id: UserId): Fu[Boolean] =
     coll.exists($id(id) ++ $doc(F.mustConfirmEmail.$exists(true)))
 
-  def setEmailConfirmed(id: UserId): Fu[Option[EmailAddress]] = for
-    res <- coll.update.one($id(id) ++ $doc(F.mustConfirmEmail.$exists(true)), $unset(F.mustConfirmEmail))
+  def setEmailConfirmed(id: UserId, expected: Option[EmailAddress] = None): Fu[Option[EmailAddress]] = for
+    res <- coll.update.one(
+      expected.fold($id(id) ++ $doc(F.mustConfirmEmail.$exists(true)))(pendingEmail(id, _)),
+      $unset(F.mustConfirmEmail, F.signupProof)
+    )
     email <- (res.nModified == 1).so(email(id))
   yield email
 

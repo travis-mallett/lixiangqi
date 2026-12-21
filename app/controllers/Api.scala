@@ -45,6 +45,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
           lila.api.UserApi.Opts(
             withTrophies = getBool("trophies"),
             withCanChallenge = getBool("challenge"),
+            withRelation = ctx.isWebAuth || ctx.scopes.has(_.Follow.Read) || ctx.isMobileOauth,
             withProfile = getBoolOpt("profile") | true,
             withPlayerId = getBool("playerId")
           )
@@ -149,7 +150,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
       .map(ApiResult.Data.apply)
 
   def tournamentGames(id: TourId) = AnonOrScoped(): ctx ?=>
-    env.tournament.tournamentRepo.byId(id).orNotFound { tour =>
+    Tournament.visible(env, id).orNotFound { tour =>
       val onlyUserId = getUserStr("player").map(_.id)
       if tour.gameVariant == lila.xiangqi.GameVariant.ThreeKingdoms then
         import env.system
@@ -173,9 +174,9 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
               .as(gameC.gameContentType(config))
     }
 
-  def tournamentResults(id: TourId) = Anon:
+  def tournamentResults(id: TourId) = AnonOrScoped():
     val csv = HTTPRequest.acceptsCsv(req) || get("as").has("csv")
-    env.tournament.tournamentRepo.byId(id).orNotFound { tour =>
+    Tournament.visible(env, id).orNotFound { tour =>
       val withSheet = getBool("sheet")
       val perSecond = MaxPerSecond:
         if withSheet
@@ -194,8 +195,8 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
       result.asAttachment(env.api.gameApiV2.filename(tour, if csv then "csv" else "ndjson"))
     }
 
-  def tournamentTeams(id: TourId) = Anon:
-    Found(env.tournament.tournamentRepo.byId(id)): tour =>
+  def tournamentTeams(id: TourId) = AnonOrScoped():
+    Found(Tournament.visible(env, id)): tour =>
       JsonOk(env.tournament.jsonView.apiTeamStanding(tour))
 
   def swissGames(id: SwissId) = AnonOrScoped(): ctx ?=>

@@ -506,7 +506,7 @@ Hanna Marie ; Kozul, Zdenko"""),
         frag(
           boxTop(h1(a(href := routes.RelayTour.show(nav.tour.slug, nav.tour.id))(nav.tour.name))),
           standardFlash,
-          image(nav.tour),
+          nav.tour.canManageImage.option(image(nav.tour)),
           postForm(cls := "form3", action := routes.RelayTour.update(nav.tour.id))(
             inner(form, nav.tourWithGroup.some),
             form3.actions(

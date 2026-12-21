@@ -409,13 +409,6 @@ final class Account(
         )
   }
 
-  def apiKidPost = Scoped(_.Preference.Write) { ctx ?=> me ?=>
-    getBoolOptAs[KidMode]("v") match
-      case None => BadRequest(jsonError("Missing v parameter"))
-      case Some(v) => env.user.api.setKid(me, v).inject(jsonOkResult)
-  }
-
-  // Kids clients can enable protection, but cannot use this permission to disable it.
   def apiKidEnable = Scoped(_.Kid.Enable) { _ ?=> me ?=>
     env.user.api.setKid(me, KidMode.Yes).inject(JsonOk(Json.obj("kid" -> true)))
   }

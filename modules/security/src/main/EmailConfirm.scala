@@ -1,6 +1,7 @@
 package lila.security
 
 import play.api.i18n.Lang
+import com.roundeights.hasher.Implicits.*
 import play.api.mvc.{ Cookie, Session, RequestHeader }
 import scalatags.Text.all.*
 
@@ -52,11 +53,11 @@ final class EmailConfirmMailer(
       fuccess(())
     else
       email.looksLikeFakeEmail.not.so:
-        tokener.make(user.id).flatMap { token =>
+        tokener(email).make(user.id).flatMap { token =>
           lila.mon.email.send.confirmation.increment()
           val url = referrer.foldLeft(routeUrl(routes.Auth.signupConfirmEmail(token))): (url, ref) =>
             ref.propagate(url)
-          loggerAuth.info(s"Confirm URL ${user.username} ${email.value} $url")
+          loggerAuth.info(s"Confirmation requested for ${user.id}")
           mailer.sendOrFail:
             Mailer.Message(
               to = email,
@@ -74,30 +75,42 @@ final class EmailConfirmMailer(
 
   import EmailConfirm.Result.*
 
-  def dryTest(token: String): Fu[EmailConfirm.Result] =
-    tokener
+  def dryTest(token: String): Fu[EmailConfirm.Result] = check(token, consume = false)
+
+  def confirm(token: String): Fu[EmailConfirm.Result] = check(token, consume = true)
+
+  private def check(token: String, consume: Boolean): Fu[EmailConfirm.Result] =
+    // Verify the address snapshot again in the atomic confirmation write.
+    val reader = StringToken[UserId](tokenerSecret, id => userRepo.email(id).dmap(_.so(_.value)))
+    reader
       .read(token)
       .flatMapz(userRepo.enabledById)
       .flatMap:
         _.fold(fuccess(NotFound)): user =>
           userRepo
-            .mustConfirmEmail(user.id)
-            .map:
-              if _ then NeedsConfirm(user) else AlreadyConfirmed(user)
+            .email(user.id)
+            .flatMap:
+              _.fold(fuccess(NotFound)): email =>
+                tokener(email)
+                  .read(token)
+                  .flatMap:
+                    case Some(id) if id == user.id =>
+                      userRepo
+                        .mustConfirmEmail(id)
+                        .flatMap: pending =>
+                          if !pending then fuccess(AlreadyConfirmed(user))
+                          else if !consume then fuccess(NeedsConfirm(user))
+                          else
+                            userRepo
+                              .setEmailConfirmed(id, Some(email))
+                              .map(_.fold(NotFound)(_ => JustConfirmed(user)))
+                    case _ => fuccess(NotFound)
 
-  def confirm(token: String): Fu[EmailConfirm.Result] =
-    dryTest(token).flatMap:
-      case NeedsConfirm(user) => userRepo.setEmailConfirmed(user.id).inject(JustConfirmed(user))
-      case other => fuccess(other)
-
-  private val tokener = StringToken[UserId](
-    secret = tokenerSecret,
-    getCurrentValue = id => userRepo.email(id).dmap(_.so(_.value))
-  )
+  private def tokener(email: EmailAddress) =
+    StringToken[UserId](tokenerSecret, _ => fuccess(email.value))
 
 final class EmailConfirmByUserSend(
     securityForm: SecurityForm,
-    emailValidator: EmailAddressValidator,
     userRepo: UserRepo,
     mailer: lila.mailer.AutomaticEmail
 )(using Executor, lila.core.config.RateLimit):
@@ -121,17 +134,14 @@ final class EmailConfirmByUserSend(
   enum Result:
     case invalid, notFound, rateLimit, milliMismatch
     case alreadyConfirmed(user: User)
-    case emailInUse(user: User)
     case confirm(user: User, email: EmailAddress) extends Result
 
   def process(data: Data)(using Me): Fu[Option[(User, EmailAddress)]] =
     resultOf(data)
       .addEffect: res =>
-        logger.info(s"emailConfirmByUser $res $data")
         val resKey = res match
           case Result.confirm(_, _) => "success"
           case Result.alreadyConfirmed(_) => "alreadyConfirmed"
-          case Result.emailInUse(_) => "emailInUse"
           case r => r.toString
         lila.mon.user.register
           .modConfirmEmail(by = "worker", result = resKey)
@@ -143,10 +153,6 @@ final class EmailConfirmByUserSend(
             _ <- mailer.welcomeEmail(user, email)
             _ <- mailer.welcomePM(user)
           yield Some(user -> email)
-        case Result.emailInUse(user) =>
-          given Lang = user.realLang | lila.core.i18n.defaultLang
-          for _ <- mailer.emailAlreadyInUse(data.sender)
-          yield none
         case Result.alreadyConfirmed(user) =>
           given Lang = user.realLang | lila.core.i18n.defaultLang
           for _ <- mailer.alreadyConfirmed(data.sender)
@@ -164,8 +170,11 @@ final class EmailConfirmByUserSend(
                 if EmailConfirm.creationMillis(user) != millis then fuccess(Result.milliMismatch)
                 else if user.everLoggedIn then fuccess(Result.alreadyConfirmed(user))
                 else
-                  for ok <- emailValidator.uniqueAsync(d.sender, user.some)
-                  yield if ok then Result.confirm(user, d.sender) else Result.emailInUse(user)
+                  userRepo
+                    .setEmailConfirmed(user.id, Some(d.sender))
+                    .map:
+                      case Some(registered) => Result.confirm(user, registered)
+                      case None => Result.invalid
 
   private lazy val rateLimitPerUser = RateLimit[UserId](
     credits = 4,
@@ -193,9 +202,19 @@ object EmailConfirm:
     val name = "email_confirm"
     private val sep = ":"
 
-    def newSession(lilaCookie: LilaCookie, user: User, email: EmailAddress)(using RequestHeader): Cookie =
-      lilaCookie.withSession(remember = false): _ =>
-        Session.emptyCookie + (name -> s"${user.username}$sep${email.value}")
+    private val proofKey = "signupProof"
+    def proof(req: RequestHeader): Option[String] = req.session.get(proofKey).map(_.sha256.hex)
+
+    def newSession(lilaCookie: LilaCookie, userRepo: UserRepo, user: User, email: EmailAddress)(using
+        RequestHeader,
+        Executor
+    ): Fu[Cookie] =
+      val nonce = scalalib.SecureRandom.nextString(32)
+      for _ <- userRepo.startEmailCorrection(user.id, email, nonce.sha256.hex)
+      yield lilaCookie.withSession(remember = false): _ =>
+        Session.emptyCookie + (name -> s"${user.username}$sep${email.value}") + (proofKey -> nonce)
+
+    def clear(session: Session): Session = session - name - proofKey
 
     def has(req: RequestHeader) = req.session.data contains name
 

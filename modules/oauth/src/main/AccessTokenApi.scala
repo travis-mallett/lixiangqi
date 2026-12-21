@@ -49,7 +49,6 @@ final class AccessTokenApi(
           setup.scopes
             .flatMap(OAuthScope.byKey.get)
             .filterNot(_ == OAuthScope.Bot.Play && noBot)
-            .filterNot(OAuthScope.concealedScopes)
             .toList
         ,
         clientOrigin = None,
@@ -92,6 +91,7 @@ final class AccessTokenApi(
                  OAuthScope.Mobile.Play,
                  OAuthScope.Mobile.OpeningTrainer,
                  OAuthScope.Mobile.Inbox,
+                 OAuthScope.Note.Write,
                  OAuthScope.Mobile.Forum,
                  OAuthScope.Mobile.Notifications,
                  OAuthScope.Mobile.Account,

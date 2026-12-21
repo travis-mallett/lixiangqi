@@ -20,6 +20,12 @@ ignoredOptionalDependencies:
   - '@ox*/*-openharmony-*'
   - '@ox*/*-netbsd-*'
   - '@ox*/*-sunos-*'
+overrides:
+  'prosemirror-model@<1.25.13': 1.25.13
+  'tinypool@<2.1.2': ^2.1.2
+  'uuid@11.1.0': ^11.1.1
+  '@toast-ui/editor>dompurify': ^3.5.0
+  'css-what@<8.1.0': ^8.1.0
 allowBuilds:
   esbuild: true
 patchedDependencies:

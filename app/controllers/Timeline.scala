@@ -32,7 +32,7 @@ final class Timeline(env: Env) extends LilaController(env):
     )
   }
 
-  def api = AuthOrScoped():
+  def api = AuthOrScoped(_.Mobile.Notifications):
     apiOutput(getIntAs[Max]("nb").fold(Max(15))(_.atMost(Max(30))))
 
   def mobile(page: Int) = AuthOrScoped(_.Mobile.Notifications) { _ ?=> me ?=>

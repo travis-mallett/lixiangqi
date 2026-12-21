@@ -5,7 +5,7 @@ import lila.core.socket.{ Sri, Sris }
 private case class RemoveHook(hookId: String)
 private case object SeeksChanged
 private case class RemoveHooks(hooks: Set[Hook])
-private case class CancelHook(sri: Sri)
+private case class CancelHook(sri: Sri, user: Option[UserId])
 private case class CancelSeek(seekId: String, user: LobbyUser)
 private case class BiteHook(hookId: String, sri: Sri, user: Option[LobbyUser])
 private case class BiteSeek(seekId: String, user: LobbyUser)

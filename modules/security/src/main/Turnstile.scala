@@ -64,7 +64,9 @@ final class TurnstileSkip extends Turnstile:
   protected def verify(response: String)(using req: RequestHeader) = fuccess(Turnstile.Result.Disabled)
 
 // Don't require a second captcha check for 2fa
-final class TurnstileCookie(lilaCookie: LilaCookie, secret: Secret)(using Executor):
+final class TurnstileCookie(lilaCookie: LilaCookie, loginSecret: Secret)(using Executor):
+  // A separate, domain-specific key without rotating browser credentials.
+  private val secret = Secret(Algo.hmac(loginSecret.value).sha256("lixiangqi/turnstile-cookie/v1").hex)
   private type Token = String
   private val name = "tts"
   private val ttl = 600
@@ -79,8 +81,12 @@ final class TurnstileCookie(lilaCookie: LilaCookie, secret: Secret)(using Execut
       ok.addEffect: ok =>
         if ok then Turnstile.monitor(Turnstile.Result.CookieSkip)
   private def serialize(login: LoginForm) =
-    Algo.hmac(secret.value).sha256(s"${login.username}${login.password.value}").hex.take(16)
+    TurnstileCookie.binding(secret, login.username.value, login.password.value)
   private def readFromReq(using req: RequestHeader): Option[Token] = req.cookies.get(name).map(_.value)
+
+private[security] object TurnstileCookie:
+  def binding(secret: Secret, username: String, password: String): String =
+    Algo.hmac(secret.value).sha256(s"${username.length}:$username$password").hex
 
 final class TurnstileReal(
     ws: StandaloneWSClient,

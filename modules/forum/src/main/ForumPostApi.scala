@@ -84,6 +84,14 @@ final class ForumPostApi(
           yield recentUsers.filterNot(blockingUsers.contains)
           if anonMod
           then logAnonPost(post, edit = false)
+          else if categ.isDiagnostic then
+            topic.userId
+              .filter(id => ForumTopic.problemReportSlug(id) == topic.slug)
+              .foreach: owner =>
+                lila.common.Bus.pub:
+                  Propagate(TimelinePost(me, topic.id, topic.name, post.id))
+                    .toUsers(List(owner))
+                    .exceptUser(me)
           else if !post.troll && !categ.quiet then
             interestedUsers.foreach: propagateTo =>
               lila.common.Bus.pub:
@@ -92,14 +100,8 @@ final class ForumPostApi(
                   .toUsers(propagateTo)
                   .exceptUser(me)
                   .withTeam(categ.team)
-          else if categ.id == ForumCateg.diagnosticId then
-            interestedUsers.foreach: propagateTo =>
-              lila.common.Bus.pub:
-                Propagate(TimelinePost(me, topic.id, topic.name, post.id))
-                  .toUsers(propagateTo)
-                  .exceptUser(me)
           lila.mon.forum.post.create.increment()
-          mentionNotifier.notifyMentionedUsers(post, topic)
+          if !anonMod && !categ.isDiagnostic then mentionNotifier.notifyMentionedUsers(post, topic)
           Bus.pub(BusForum.CreatePost(post.mini))
           post
         saved.recoverWith(

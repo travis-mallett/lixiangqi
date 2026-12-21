@@ -176,7 +176,7 @@ final class StudyApi(
 
   def create(data: StudyForm.FormData)(using Me): Fu[Study.WithChapter] =
     for
-      sc = studyMaker(data).focus(_.study.flair).replace(data.flair.flatMap(flairApi.find))
+      sc = studyMaker(data).focus(_.study.flair).replace(data.flair.flatMap(flairApi.set))
       _ <- chapterRepo.insert(sc.chapter)
       _ <- studyRepo.insert(sc.study)
     yield sc
@@ -921,18 +921,22 @@ final class StudyApi(
         asOwner
           .option(data.settings)
           .so: settings =>
-            val newStudy = study
-              .copy(
-                name = data.studyName,
-                flair = data.flair.flatMap(flairApi.find),
-                settings = settings,
-                visibility = data.visibility,
-                description = settings.description.option:
-                  study.description.filter(_.nonEmpty) | "-"
-              )
-            (newStudy != study).so:
-              for _ <- studyRepo.updateSomeFields(newStudy)
-              yield sendTo(study.id)(_.reloadAll)
+            userApi
+              .me(who.u)
+              .flatMapz: actor =>
+                given Me = actor
+                val newStudy = study
+                  .copy(
+                    name = data.studyName,
+                    flair = data.flair.flatMap(flairApi.set),
+                    settings = settings,
+                    visibility = data.visibility,
+                    description = settings.description.option:
+                      study.description.filter(_.nonEmpty) | "-"
+                  )
+                (newStudy != study).so:
+                  for _ <- studyRepo.updateSomeFields(newStudy)
+                  yield sendTo(study.id)(_.reloadAll)
 
   def delete(study: Study) =
     sequenceStudy(study.id): study =>

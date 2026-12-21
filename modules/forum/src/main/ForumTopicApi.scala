@@ -41,29 +41,31 @@ final private class ForumTopicApi(
   def show(categId: ForumCategId, slug: ForumTopicSlug, page: Int, countView: Boolean = true)(using
       NetDomain
   )(using me: Option[Me]): Fu[Option[(ForumCateg, ForumTopic, Paginator[ForumPost.WithFrag])]] =
-    for
-      data <- categRepo.byId(categId).flatMapz { categ =>
-        topicRepo
-          .forUser(me)
-          .byTree(categId, slug)
-          .dmap:
-            _.map(categ -> _)
-      }
-      res <- data.so: (categ, topic) =>
-        if countView then lila.mon.forum.topic.view.increment()
-        paginator
-          .topicPosts(topic, page)
-          .flatMap: paginated =>
-            val authors = paginated.currentPageResults.flatMap(_.post.userId)
-            me.so(relationApi.filterBlocked(_, authors))
-              .map: blockedAuthors =>
-                (
-                  categ,
-                  topic,
-                  paginated.mapResults: p =>
-                    p.copy(hide = p.post.userId.so(blockedAuthors(_)))
-                ).some
-    yield res
+    if !ForumAccess.canViewTopic(categId, slug) then fuccess(None)
+    else
+      for
+        data <- categRepo.byId(categId).flatMapz { categ =>
+          topicRepo
+            .forUser(me)
+            .byTree(categId, slug)
+            .dmap:
+              _.map(categ -> _)
+        }
+        res <- data.so: (categ, topic) =>
+          if countView then lila.mon.forum.topic.view.increment()
+          paginator
+            .topicPosts(topic, page)
+            .flatMap: paginated =>
+              val authors = paginated.currentPageResults.flatMap(_.post.userId)
+              me.so(relationApi.filterBlocked(_, authors))
+                .map: blockedAuthors =>
+                  (
+                    categ,
+                    topic,
+                    paginated.mapResults: p =>
+                      p.copy(hide = p.post.userId.so(blockedAuthors(_)))
+                  ).some
+      yield res
 
   object findDuplicate:
     private val cache =
@@ -138,13 +140,13 @@ final private class ForumTopicApi(
             val text = s"${topic.name} ${post.text}"
             if post.isTeam then shutupApi.teamForumMessage(me, text)
             else shutupApi.publicText(me, text, PublicSource.Forum(post.id))
-            if !post.troll && !categ.quiet then
+            if !post.troll && !categ.quiet && !categ.isDiagnostic then
               lila.common.Bus.pub:
                 Propagate(TimelinePost(me, topic.id, topic.name, post.id))
                   .toFollowersOf(me)
                   .withTeam(categ.team)
             lila.mon.forum.post.create.increment()
-            mentionNotifier.notifyMentionedUsers(post, topic)
+            if !categ.isDiagnostic then mentionNotifier.notifyMentionedUsers(post, topic)
             Bus.pub(CreatePost(post.mini))
             topic.withPost(post)
           saved.recoverWith(

@@ -5,6 +5,11 @@ case class Question[X](
     metric: InsightMetric,
     filters: List[Filter[?]] = Nil
 ):
+  def canAsk(viewBlurs: Boolean): Boolean =
+    def restricted(d: InsightDimension[?]) = d == InsightDimension.Blur || d == InsightDimension.TimeVariance
+    viewBlurs || (!restricted(dimension) && !filters.exists(f => restricted(f.dimension)) &&
+      metric != InsightMetric.Blurs && metric != InsightMetric.TimeVariance)
+
   def filter(f: Filter[?]) = copy(filters = f :: filters)
 
   def withMetric(m: InsightMetric) = copy(metric = m)

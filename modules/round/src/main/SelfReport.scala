@@ -34,6 +34,7 @@ final class SelfReport(
       userId.so(userApi.withPerfs).flatMapz { u =>
         proxyRepo
           .pov(fullId)
+          .map(_.filter(_.player.userId.contains(u.user.id)))
           .mapz: pov =>
             if endGameSetting.get().matches(name) ||
               (name.startsWith("soc") && (

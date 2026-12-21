@@ -43,7 +43,7 @@ export function initModule(opts: LobbyOpts) {
   }).send;
   pubsub.after('socket.hasConnected').then(() => {
     const gameId = new URLSearchParams(location.search).get('hook_like');
-    if (!gameId) return;
+    if (!gameId || !/^[\w-]{8}$/.test(gameId)) return;
     xhr.text(`/setup/hook/${site.sri}/like/${gameId}`, { method: 'post' });
     lobbyCtrl.setTab('real_time');
     history.replaceState(null, '', '/');

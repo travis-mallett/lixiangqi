@@ -235,13 +235,15 @@ final class RelayRound(
     apiC.GlobalConcurrencyLimitPerIP.download(ctx.ip)(source)(jsToNdJson)
   }
 
-  def streamRound(id: RelayRoundId) = AnonOrScoped(): ctx ?=>
-    Found(env.relay.api.byIdWithStudy(id)): rs =>
-      studyC.CanView(rs.study) {
-        pgnStream(env.relay.pgnStream.streamRoundGames(rs))
-      }(Unauthorized, Forbidden)
+  def streamRound(id: RelayRoundId) = AnonOrScoped(_.Study.Read, _.Web.Mobile): ctx ?=>
+    Found(env.relay.api.byIdWithTourAndStudy(id)): rt =>
+      if !rt.tour.canView then notFound
+      else
+        studyC.CanView(rt.study) {
+          pgnStream(env.relay.pgnStream.streamRoundGames(rt))
+        }(Unauthorized, Forbidden)
 
-  def streamGroup(id: RelayGroupId) = AnonOrScoped(): ctx ?=>
+  def streamGroup(id: RelayGroupId) = AnonOrScoped(_.Study.Read, _.Web.Mobile): ctx ?=>
     Found(env.relay.api.groupById(id)): group =>
       pgnStream(env.relay.pgnStream.streamGroupGames(group))
 

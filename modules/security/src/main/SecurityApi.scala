@@ -218,7 +218,11 @@ final class SecurityApi(
     import play.api.mvc.request.{ Cell, RequestAttrKey }
     req.attrs.get[Cell[Session]](RequestAttrKey.Session) match
       case Some(session) =>
-        session.value.get(sessionIdKey).orElse(req.headers.get(sessionIdKey)).map(SessionId.apply)
+        session.value
+          .get(sessionIdKey)
+          .orElse(req.headers.get(sessionIdKey))
+          .map(SessionId.apply)
+          .filter(SessionStore.isSession)
       case None =>
         logger.warn(s"No session in request attrs: ${HTTPRequest.print(req)}")
         none

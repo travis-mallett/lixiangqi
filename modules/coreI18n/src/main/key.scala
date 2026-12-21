@@ -2713,6 +2713,8 @@ object I18nKey:
     val `forExample`: I18nKey = "oauthScope:forExample"
     val `ticksTheScopes`: I18nKey = "oauthScope:ticksTheScopes"
     val `givingPrefilledUrls`: I18nKey = "oauthScope:givingPrefilledUrls"
+    val `tournamentRead`: I18nKey = "oauthScope:tournamentRead"
+    val `noteWrite`: I18nKey = "oauthScope:noteWrite"
 
   object onboarding:
     val `logInAsUsername`: I18nKey = "onboarding:logInAsUsername"

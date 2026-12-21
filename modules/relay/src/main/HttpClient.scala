@@ -3,6 +3,11 @@ package lila.relay
 import java.nio.charset.{ Charset, StandardCharsets }
 import io.mola.galimatias.URL
 import play.api.libs.ws.*
+import play.api.libs.ws.ahc.{ StandaloneAhcWSRequest, StandaloneAhcWSResponse }
+import play.shaded.ahc.org.asynchttpclient.{ AsyncHttpClient, RequestBuilder }
+import scala.jdk.FutureConverters.*
+import java.net.{ InetAddress, UnknownHostException }
+import scala.concurrent.{ blocking, ExecutionContext, Future }
 import play.shaded.ahc.org.asynchttpclient.util.HttpUtils.extractContentTypeCharsetAttribute
 
 import lila.core.lilaism.LilaException
@@ -71,8 +76,7 @@ private final class HttpClient(
       .parse(req.url)
       .toFuture
       .flatMap: url =>
-        req
-          .get()
+        send(req)
           .monValue: res =>
             lila.mon.relay.httpGet(
               res.status,
@@ -86,6 +90,18 @@ private final class HttpClient(
           .recoverWith:
             case _: java.util.concurrent.TimeoutException =>
               fufail(SourceTimeout(url.host.toString))
+
+  // Resolve at request time, including retries, derived URLs and stored sources.
+  // Pin the socket without replacing the hostname used by TLS or the Host header.
+  private def send(req: StandaloneWSRequest): Fu[StandaloneWSResponse] =
+    val client = ws.underlying[AsyncHttpClient]
+    val request = req.asInstanceOf[StandaloneAhcWSRequest].buildRequest()
+    val host = request.getUri.getHost
+    Future(blocking(resolvePublic(host)))(using ExecutionContext.global).flatMap: address =>
+      // The configured egress proxy is reserved for allowlisted official broadcasts.
+      val pinned = if req.proxyServer.isDefined then request
+      else new RequestBuilder(request, false, false).setAddress(address).build()
+      client.executeRequest(pinned).toCompletableFuture.asScala.map(new StandaloneAhcWSResponse(_))
 
   private def decodeResponseBody(res: StandaloneWSResponse): Body =
     val charset = Option(extractContentTypeCharsetAttribute(res.contentType))
@@ -124,6 +140,12 @@ private object charsetGuess:
     .map(_.getName)
 
 private object HttpClient:
+  def resolvePublic(host: String): InetAddress =
+    val addresses = InetAddress.getAllByName(host)
+    if addresses.isEmpty || !addresses.forall(lila.common.PublicAddress.allowed) then
+      throw UnknownHostException("Invalid broadcast source address")
+    addresses.head
+
   type Etag = String
   type Body = String
   case class Status(code: Int, url: URL) extends LilaException:

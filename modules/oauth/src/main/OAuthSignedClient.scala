@@ -57,6 +57,12 @@ final class OAuthSignedClients(appConfig: Configuration, baseUrl: BaseUrl)(using
     ).some
   )
 
+  def permitted(prompt: AuthorizationRequest.Prompt)(using me: Option[Me]): Boolean =
+    val client = forPrompt(prompt.clientId, prompt.redirectUri, prompt.scopes)
+    prompt.scopes.value.forall:
+      case OAuthScope.Web.Mod => me.isEmpty || OAuthScope.canUseWebMod
+      case scope => !OAuthScope.concealedScopes(scope) || client.exists(_.scope == scope)
+
   def forPromptAndMonitor(prompt: AuthorizationRequest.Prompt, action: Action)(using
       ctx: Context
   ): Option[OAuthSignedClient] =

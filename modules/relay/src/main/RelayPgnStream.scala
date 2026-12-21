@@ -138,28 +138,23 @@ final class RelayPgnStream(
       .flatMapConcat(ofGames(_, defaultFlags))
       .throttle(100, 1.second)
 
-  def streamRoundGames(rs: RelayRound.WithStudy)(using RequestHeader): Source[PgnStr, ?] =
+  def streamRoundGames(rt: RelayRound.WithTourAndStudy)(using RequestHeader): Source[PgnStr, ?] =
     val flags = requestPgnFlags
-    Source.futureSource:
-      tourRepo
-        .byId(rs.relay.tourId)
-        .orFail(s"Missing tour for round ${rs.relay.id}")
-        .map(rs.withTour)
-        .map: rt =>
-          initialSource(rt, flags).concat:
-            Source
-              .queue[Set[StudyChapterId]](8, org.apache.pekko.stream.OverflowStrategy.dropHead)
-              .mapMaterializedValue:
-                setupQueue(_, SyncResult.roundBusChannel(rt.relay.id))
-              .flatMapConcat(studyChapterRepo.byIdsSource)
-              .throttle(16, 1.second)
-              .mapAsync(1)(ofGame(rt, _, flags))
+    initialSource(rt, flags).concat:
+      Source
+        .queue[Set[StudyChapterId]](8, org.apache.pekko.stream.OverflowStrategy.dropHead)
+        .mapMaterializedValue:
+          setupQueue(_, SyncResult.roundBusChannel(rt.relay.id))
+        .flatMapConcat(studyChapterRepo.byIdsSource)
+        .throttle(16, 1.second)
+        .mapAsync(1)(ofGame(rt, _, flags))
 
-  def streamGroupGames(group: RelayGroup)(using RequestHeader): Source[PgnStr, ?] =
+  def streamGroupGames(group: RelayGroup)(using RequestHeader, Option[Me]): Source[PgnStr, ?] =
     val flags = requestPgnFlags
     Source.futureSource:
       for
-        tours <- tourRepo.byIds(group.tours.toList)
+        allTours <- tourRepo.byIds(group.tours.toList)
+        tours = allTours.filter(_.canView)
         allRounds <- roundRepo.byToursOrdered(tours.map(_.id))
         rounds = allRounds.filter:
           _.finishedAt.forall(_.isAfter(nowInstant.minusHours(1)))

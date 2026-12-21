@@ -1299,10 +1299,15 @@ new file mode 100644
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i10i9"}}""").get.isInstanceOf[ClientOut.RoundMove])
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9"}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
-index 80d2623..9f8ec66 100644
+index 80d2623..a043e54 100644
 --- a/src/main/scala/Auth.scala
 +++ b/src/main/scala/Auth.scala
-@@ -22,7 +22,7 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -18,11 +18,11 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+     then Future.successful(None)
+     else
+       sessionIdFromReq(req) match
+-        case Some(sid) if sid.startsWith(appealPrefix) => Future.successful(None)
++        case Some(sid) if sid.startsWith(appealPrefix) || sid.startsWith("TOK-") => Future.successful(None)
          case Some(sid) => sessionAuth(sid)
          case None =>
            bearerFromHeader(req).orElse(bearerFromQuery(req)) match
@@ -1311,7 +1316,7 @@ index 80d2623..9f8ec66 100644
              case None => Future.successful(None)
  
    def sidFromReq(req: RequestHeader): Option[String] =
-@@ -39,50 +39,66 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -39,61 +39,95 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
      sidFromReq(req) orElse sriFromReq(req).map(_.value)
  
    private def sessionAuth(sid: String): Future[Option[Success.Cookie]] =
@@ -1398,24 +1403,41 @@ index 80d2623..9f8ec66 100644
            ),
            tokenAuthDbProj
          ).one[BSONDocument]
-@@ -91,9 +107,15 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+-      .map: res =>
+-        for
++      .flatMap: res =>
++        val grant = for
            doc <- res
            id <- doc.getAsOpt[User.Id]("userId")
            scopes <- doc.getAsOpt[List[String]]("scopes")
+-        yield
+-          seenAt.set(id, Some(tokenId))
+-          Success.OAuth(id, scopes.mkString(","))
 +          credential = SocketAuth.Credential(
 +            lease,
 +            doc.getAsOpt[java.time.Instant]("expires"),
 +            SocketAuth.NativeRoom.forGrant(allowedScopes)
 +          )
-+          if credential.active
-         yield
-           seenAt.set(id, Some(tokenId))
--          Success.OAuth(id, scopes.mkString(","))
-+          Success.OAuth(id, scopes.mkString(","), credential)
++        yield (id, scopes, credential)
++        grant match
++          case None => Future.successful(None)
++          case Some((id, scopes, credential)) =>
++            // Enforce the same account eligibility as HTTP OAuth before joining a room.
++            mongo.user:
++              _.withReadPreference(reactivemongo.api.ReadPreference.primary)
++                .find(
++                  BSONDocument("_id" -> id, "enabled" -> true, "mustConfirmEmail" -> BSONDocument("$exists" -> false)),
++                  Some(BSONDocument("_id" -> true))
++                )
++                .one[BSONDocument]
++            .map: user =>
++              Option.when(user.isDefined && credential.active):
++                seenAt.set(id, Some(tokenId))
++                Success.OAuth(id, scopes.mkString(","), credential)
  
    private def sessionIdFromReq(req: RequestHeader): Option[String] =
      req
-@@ -111,11 +133,12 @@ object Auth:
+@@ -111,11 +145,12 @@ object Auth:
    private val appealPrefix = "appeal:"
  
    val mobileScope = "web:mobile"
@@ -1570,10 +1592,10 @@ index 04f2584..c3c2eda 100644
 +  )
 diff --git a/src/test/scala/MobilePlayAuthTest.scala b/src/test/scala/MobilePlayAuthTest.scala
 new file mode 100644
-index 0000000..b6dd9be
+index 0000000..707da2a
 --- /dev/null
 +++ b/src/test/scala/MobilePlayAuthTest.scala
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,171 @@
 +package lila.ws
 +
 +import com.typesafe.config.ConfigFactory
@@ -1741,6 +1763,10 @@ index 0000000..b6dd9be
 +    connecting.map: result =>
 +      assertEquals(result, None)
 +      assertEquals(reads, 2)
++
++  test("OAuth audit entries cannot be used as socket sessions"):
++    auth(request("/lobby/socket/v5?sri=abcdefghijklmnop&sessionId=TOK-fixture", "unused")).map: user =>
++      assertEquals(user, None)
 diff --git a/src/test/scala/PresenceTest.scala b/src/test/scala/PresenceTest.scala
 new file mode 100644
 index 0000000..e8ee621

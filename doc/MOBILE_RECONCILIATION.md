@@ -1,5 +1,32 @@
 # Website and mobile reconciliation
 
+## December 20, 2026 — Account, lobby and API security
+
+Reviewed from website `cd86238d8f08` and adult `58ebaa2ba201`. Working
+SHA-256 prefixes are `6be3570d6dcc` for SessionStore, `c6fc516578bb` for
+AccessToken, `35abfab3bc90` for the socket patch, `308933cd064a` for the
+adult player repository and `d9a3870b1884` for the Kids puzzle repository.
+The Kids checkout has no Git baseline. Neither checkpoint advances.
+
+The old build issued a browser cookie and separate adult and Kids grants.
+The staged build accepted all three against the same isolated database.
+Both old grants joined a game through the rebuilt socket server. Signed-in
+and guest offers passed owner-only ID, snapshot, cancellation and pairing
+checks. New native logins and revocation also passed.
+
+The adult app retains player notes, public tournament standings and puzzle
+sync. The server recognizes the existing adult inbox and account grant
+and preserves the string type of the lobby connection ID. The Kids app
+retains enable-only Kid Mode, Lotus, rewards-only fetches and puzzle sync.
+It has no notes permission. The 58 HTTP checks covered both clients and
+the separate class tests verified games, teams and results for members
+and nonmembers. These were service tests using client contracts. No
+device builds or native UI changes were needed.
+
+Deploy the website, assets and lila-ws together. The deployment script
+already prepares the socket patch. No account migration, secret rotation,
+native release or forced sign-out is required.
+
 ## December 20, 2026 — Event forms and spectator chat
 
 Website base `fa7ef133bd34`, adult base `58ebaa2ba201`. Working SHA-256
