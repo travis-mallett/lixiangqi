@@ -1,9 +1,45 @@
 import { boardImage, boardImageUrl } from '../appearance';
+import { boardAssets } from '../catalog';
+import { standardXiangqi } from '../definitions';
 import { janggiShadowScale } from '../layout';
 import { sidewallColors, sidewallMaterial, silhouetteSidewall } from './material';
 import type { MotionHost } from './types';
 
-const materialCache = new Map<string, Promise<ReturnType<typeof sidewallMaterial>>>();
+type Material = ReturnType<typeof sidewallMaterial>;
+const materialCaches = new WeakMap<Document, Map<string, Promise<Material>>>();
+const rimGroups = new WeakMap<HTMLElement, Map<string, string>>();
+
+// These unrotated front faces have identical 33-point profiles (material.test).
+// Keep the identity tied to the full set of resolved, versioned asset URLs.
+export function matchingRims(set: string): string[][] {
+  const shared = ['default-wood', 'xiangqi-western', 'xiangqi-white', 'xiangqi-white-international'].includes(
+    set,
+  );
+  if (
+    !shared &&
+    !['xiangqi-wudang', 'xiangqi-paper-traditional', 'xiangqi-international', 'qing-jade'].includes(set)
+  )
+    return [];
+  const faces = boardAssets.pieceSets.find(theme => theme.key === set)!.variants.xiangqi.faces;
+  const groups = standardXiangqi.participants.map(side =>
+    Object.keys(standardXiangqi.roles).map(role => faces[side][role]),
+  );
+  return shared ? [groups.flat()] : groups;
+}
+
+export function bindRims(root: HTMLElement, assetUrl: (path: string) => string): void {
+  rimGroups.delete(root);
+  const set = root.closest<HTMLElement>('[data-piece-set]')?.dataset.pieceSet;
+  if (!set) return;
+  for (const paths of matchingRims(set)) {
+    const urls = paths.map(path => boardImageUrl(root.ownerDocument, 'url("' + assetUrl(path) + '")'));
+    if (!urls.every(url => url && /^https?:$/.test(url.protocol) && url.origin === urls[0]?.origin)) continue;
+    const key = JSON.stringify(urls.map(url => url!.href));
+    let index = rimGroups.get(root);
+    if (!index) rimGroups.set(root, (index = new Map()));
+    for (const url of urls) index.set(url!.href, key);
+  }
+}
 const contactShadows = new WeakMap<HTMLElement, HTMLElement>();
 const shadowPieces = new WeakMap<Element, HTMLElement>();
 const shadowLayers = new WeakMap<HTMLElement, HTMLElement>();
@@ -114,7 +150,12 @@ export function pieceMaterial(
     janggi ? { color: '#cecac8', image: 'none' } : sidewallMaterial([fallbackDepthColor(piece)]);
   if (!url) return Promise.resolve(fallback());
   const rotation = parseFloat(piece.style.getPropertyValue('--board-face-rotation')) || 0;
-  const key = `${url}/${rotation}/${janggi ? 'silhouette' : 'circle'}`;
+  const doc = piece.ownerDocument;
+  let materialCache = materialCaches.get(doc);
+  if (!materialCache) materialCaches.set(doc, (materialCache = new Map()));
+  const root = !rotation && !janggi && piece.closest<HTMLElement>('.lixiangqi-board');
+  const group = root ? rimGroups.get(root)?.get(url.href) : undefined;
+  const key = group ?? `${url}/${rotation}/${janggi ? 'silhouette' : 'circle'}`;
   const cached = materialCache.get(key);
   if (cached) return cached;
   const result = boardImage(piece.ownerDocument, url, true)

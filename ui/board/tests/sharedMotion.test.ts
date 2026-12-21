@@ -414,35 +414,107 @@ test('Three Kingdoms indicators stay centered on intersections across territorie
   );
 });
 
-test('Three Kingdoms resize cancels travel and releases its observer on disposal', async () => {
-  let resize!: () => void,
-    disconnected = false;
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
-  Object.defineProperty(globalThis, 'ResizeObserver', {
-    configurable: true,
-    value: class {
-      constructor(callback: () => void) {
-        resize = callback;
+for (const definition of [standardXiangqi, threeKingdoms, jungle])
+  test(`${definition.id}: only real viewport changes settle travel, collapsed moves stay authoritative`, async () => {
+    let resize!: () => void,
+      disconnected = false;
+    const previous = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
+    const windowPrevious = Object.getOwnPropertyDescriptor(window, 'ResizeObserver');
+    const descriptor = {
+      configurable: true,
+      value: class {
+        private readonly targets = new Set<Element>();
+        constructor(callback: (entries: Pick<ResizeObserverEntry, 'target'>[]) => void) {
+          resize = () => callback([...this.targets].map(target => ({ target })));
+        }
+        observe(target: Element) {
+          this.targets.add(target);
+          disconnected = false;
+        }
+        unobserve(target: Element) {
+          this.targets.delete(target);
+          disconnected = !this.targets.size;
+        }
+        disconnect() {
+          this.targets.clear();
+          disconnected = true;
+        }
+      },
+    };
+    Object.defineProperty(globalThis, 'ResizeObserver', descriptor);
+    Object.defineProperty(window, 'ResizeObserver', descriptor);
+    try {
+      const { board, before, after } = mount(definition);
+      const surface = board.element.querySelector<HTMLElement>('cg-board, .graph-board__surface')!;
+      const { width, height } = surface.getBoundingClientRect();
+      let scale = 1;
+      board.element.getBoundingClientRect = surface.getBoundingClientRect = () =>
+        new window.DOMRect(0, 0, width * scale, height * scale);
+      if (definition === jungle) {
+        board.element.dataset.board = 'jungle-bamboo';
+        board.element.dataset.pieceSet = 'jungle-portraits';
       }
-      observe() {}
-      disconnect() {
-        disconnected = true;
+      board.display(after, { kind: 'forward' });
+      resize();
+      assert.ok(effects.some(effect => effect.pending && !effect.cancelled));
+      scale = 0.5;
+      resize();
+      await tick();
+      assert.ok(effects.every(effect => effect.cancelled));
+      assert.equal(board.element.querySelectorAll('.xiangqi-motion-camera').length, 0);
+      const placed = () => surface.querySelector<HTMLElement>('.board-pieces > piece')!.style.transform;
+      const halfSize = placed();
+      scale = 0;
+      resize();
+      if (definition.geometry.kind !== 'graph')
+        assert.equal(board.element.style.getPropertyValue('--cg-height'), '0px');
+      effects.length = 0;
+      for (const kind of ['backward', 'forward'] as const) {
+        const position = kind === 'backward' ? before : after;
+        board.display(position, { kind });
+        assert.equal(board.position().active, position.active);
+        assert.equal(surface.querySelectorAll('.board-pieces > piece').length, position.pieces.size);
+        assert.equal(surface.querySelectorAll('.fading, .xiangqi-motion-camera').length, 0);
+        assert.equal(effects.length, 0);
       }
-    },
+      scale = 0.5;
+      resize();
+      assert.equal(placed(), halfSize);
+      assert.equal(surface.querySelector<HTMLElement>('.last-move-destination')!.style.transform, halfSize);
+      board.display(before, { kind: 'backward' });
+      assert.ok(effects.some(effect => effect.pending && effect.duration > 0));
+      board.destroy();
+      assert.ok(disconnected);
+      resize();
+      assert.ok(effects.every(effect => effect.cancelled));
+    } finally {
+      if (previous) Object.defineProperty(globalThis, 'ResizeObserver', previous);
+      else delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+      if (windowPrevious) Object.defineProperty(window, 'ResizeObserver', windowPrevious);
+      else Reflect.deleteProperty(window, 'ResizeObserver');
+    }
   });
-  try {
-    const { board, after } = mount(threeKingdoms);
-    board.display(after, { kind: 'forward', effects: [] });
-    resize();
-    await tick();
-    assert.ok(effects.every(effect => effect.cancelled));
-    assert.equal(board.element.querySelectorAll('.xiangqi-motion-camera').length, 0);
-    board.destroy();
-    assert.ok(disconnected);
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'ResizeObserver', previous);
-    else delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
-  }
+
+test('Three Kingdoms: a replaced spare drag can place only its latest piece, cancellation places nothing', () => {
+  const { board, from, to } = mount(threeKingdoms);
+  const changes: number[] = [];
+  board.setInteraction({ mode: 'edit', onChange: pieces => changes.push(pieces.size) });
+  const [clientX, clientY] = graphPoint(threeKingdoms.geometry, to, 'red');
+  const drag = (role: string) =>
+    board.dragPiece({ face: 'up', participant: 'red', role }, new window.MouseEvent('mousedown'));
+  const release = () => document.dispatchEvent(new window.MouseEvent('mouseup', { clientX, clientY }));
+  drag('horse');
+  drag('chariot');
+  release();
+  assert.deepEqual(changes, [2]);
+  assert.deepEqual(board.position().pieces.get(to), board.position().pieces.get(from));
+  drag('horse');
+  window.dispatchEvent(new window.Event('blur'));
+  release();
+  drag('horse');
+  board.destroy();
+  release();
+  assert.deepEqual(changes, [2]);
 });
 
 test('Janggi last-move indicator renders piece-sized octagonal halos and leaves other variants untouched', async () => {

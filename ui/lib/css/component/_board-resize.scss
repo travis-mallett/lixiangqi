@@ -2,6 +2,29 @@ body.resizing {
   @include prevent-select;
 }
 
+.lixiangqi-board.board-resize-preview {
+  // The page uses these to size the frame. Inheriting a new value on every
+  // piece would invalidate the otherwise unchanged SVG paint records.
+  ---zoom: initial;
+  ---board-scale: initial;
+  ---col2-uniboard-width: initial;
+  ---col3-uniboard-width: initial;
+  --cg-width: initial;
+  --cg-height: initial;
+
+  will-change: transform;
+}
+
+.main-board > .lixiangqi-board.cg-wrap.board-resize-preview,
+.graph-board.board-resize-preview > .graph-board__surface,
+.mini-game .lixiangqi-board.board-resize-preview > cg-container {
+  inset: 0 auto auto 0;
+  width: var(--resize-width);
+  height: var(--resize-height);
+  transform-origin: top left;
+  will-change: transform;
+}
+
 cg-resize {
   $resize-width: 22px;
 
@@ -18,8 +41,8 @@ cg-resize {
     clip-path: circle(50%);
 
     // Center on the artwork vertex, then move along the corner bisector.
-    transform: translate(50%, 50%) rotate(var(--board-resize-angle, -45deg))
-      translateY(var(--board-resize-distance, calc(-50% - 4px)));
+    transform: translate(50%, 50%) scale(var(--resize-grip-scale, 1))
+      rotate(var(--board-resize-angle, -45deg)) translateY(var(--board-resize-distance, calc(-50% - 4px)));
     cursor: nwse-resize;
     z-index: $z-cg__board_resize-10;
 

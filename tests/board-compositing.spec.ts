@@ -149,6 +149,37 @@ for (const width of [1440, 900, 390]) {
   });
 }
 
+test('collapsed boards can step forward and back, then resume at the new size', async ({ page }) => {
+  await mount(page);
+  const errors = await page.evaluate(async () => {
+    const errors: string[] = [];
+    const frame = () => new Promise(requestAnimationFrame);
+    const { boards, positions } = window;
+    for (const board of boards) board.element.style.display = 'none';
+    // Deliver resize observations for the collapsed viewport.
+    await frame();
+    await frame();
+    for (const [i, board] of boards.entries()) {
+      board.display(positions[i][1], { kind: 'forward' });
+      board.display(positions[i][0], { kind: 'backward' });
+      if (board.element.querySelector('.fading, .xiangqi-motion-camera')) errors.push('stale motion');
+      board.element.parentElement!.style.width = '242px';
+      board.element.style.display = '';
+    }
+    await frame();
+    await frame();
+    for (const [i, board] of boards.entries()) {
+      const piece = board.element.querySelector('piece')!.getBoundingClientRect();
+      const key = board.locationAt([piece.x + piece.width / 2, piece.y + piece.height / 2]);
+      if (!piece.width || key !== positions[i][0].checked![0]) errors.push('wrong restored location');
+      board.display(positions[i][1], { kind: 'forward' });
+      if (!board.element.querySelector('.xiangqi-motion-camera')) errors.push('travel did not resume');
+    }
+    return errors;
+  });
+  expect(errors).toEqual([]);
+});
+
 test('an animated last move leaves every face painted above its contact plane', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await mount(page);
@@ -205,6 +236,110 @@ test('an animated last move leaves every face painted above its contact plane', 
     const delta = sample.reduce((sum, value, j) => sum + Math.abs(value - shadowOnly[i][j]), 0);
     expect(delta / sample.length, centers[i].key).toBeGreaterThan(12);
   }
+});
+
+test('distant rectangular and graph halos resume on the original timeline', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 650 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mount(page);
+  await page.evaluate(() => {
+    document.body.style.paddingBottom = '3000px';
+    window.boards.forEach((board, i) => board.display(window.positions[i][1], { kind: 'jump' }));
+  });
+  const halos = page.locator('.xiangqi-last-move-highlight');
+  const states = () =>
+    halos.evaluateAll(elements =>
+      elements.flatMap(el =>
+        el.getAnimations({ subtree: true }).map(a => (a.pending ? 'pending' : a.playState)),
+      ),
+    );
+  const starts = () =>
+    halos.evaluateAll(elements =>
+      elements.flatMap(el => el.getAnimations({ subtree: true }).map(a => Number(a.startTime))),
+    );
+  await expect.poll(states).toEqual(Array(9).fill('running'));
+  const original = await starts();
+  await page.evaluate(() => window.scrollTo(0, 1800));
+  await expect.poll(states).toEqual(Array(9).fill('paused'));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(states).toEqual(Array(9).fill('running'));
+  for (const [i, start] of (await starts()).entries()) expect(Math.abs(start - original[i])).toBeLessThan(3);
+
+  // Replays keep advancing offscreen. Only the new resting marker pauses.
+  await page.evaluate(() => window.scrollTo(0, 1800));
+  await expect.poll(states).toEqual(Array(9).fill('paused'));
+  await page.evaluate(() => {
+    window.boards.forEach((board, i) => board.display(window.positions[i][0], { kind: 'jump' }));
+  });
+  await expect(halos).toHaveCount(0);
+  await page.evaluate(() => {
+    window.boards.forEach((board, i) => board.display(window.positions[i][1], { kind: 'forward' }));
+  });
+  await expect.poll(states).toEqual(Array(9).fill('paused'));
+  await expect(page.locator('.xiangqi-motion-camera')).toHaveCount(0);
+  await expect(page.locator('.xiangqi-check-halo')).toHaveCount(3);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(states).toEqual([]);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(states).toEqual(Array(9).fill('paused'));
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect.poll(states).toEqual(Array(9).fill('running'));
+});
+
+test('a scroll reversal in a single observer delivery leaves the visible halo running', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.evaluate(() => {
+    window.IntersectionObserver = class extends IntersectionObserver {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        super(callback, options);
+        window.addEventListener('reverse-scroll', () => {
+          const target = window.boards[0].element;
+          callback(
+            [false, true].map(isIntersecting => ({ target, isIntersecting }) as IntersectionObserverEntry),
+            this,
+          );
+        });
+      }
+    };
+  });
+  await mount(page);
+  await page.evaluate(() => window.boards[0].display(window.positions[0][1], { kind: 'jump' }));
+  const halo = page.locator('.xiangqi-last-move-highlight');
+  await expect(halo).toHaveCount(1);
+  const states = await halo.evaluate(async el => {
+    window.dispatchEvent(new Event('reverse-scroll'));
+    await new Promise(requestAnimationFrame);
+    return el.getAnimations({ subtree: true }).map(animation => animation.playState);
+  });
+  expect(states).toEqual(['running', 'running', 'running']);
+});
+
+test('distant boards release their listeners and tolerate missing visibility APIs', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mount(page);
+  await page.evaluate(() => {
+    document.body.style.paddingTop = '2500px';
+    window.boards[0].display(window.positions[0][1], { kind: 'jump' });
+  });
+  const states = () =>
+    page
+      .locator('.xiangqi-last-move-highlight')
+      .evaluateAll(elements =>
+        elements.flatMap(el => el.getAnimations({ subtree: true }).map(a => a.playState)),
+      );
+  await expect.poll(states).toEqual(Array(3).fill('paused'));
+  await page.evaluate(() => {
+    const board = window.boards[0];
+    board.destroy();
+    // Reuse the former host. Late callbacks and listeners cannot claim its new animations.
+    const halo = document.createElement('span');
+    halo.className = 'xiangqi-last-move-highlight';
+    board.element.append(halo);
+    Reflect.deleteProperty(window, 'IntersectionObserver');
+    window.populate(true);
+  });
+  await expect.poll(states).toEqual(Array(21).fill('running'));
 });
 
 test('a missing required face withholds the board and recovers without replaying events', async ({

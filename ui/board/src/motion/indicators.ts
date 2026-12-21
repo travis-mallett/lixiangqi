@@ -79,7 +79,7 @@ export function syncIndicators(host: MotionHost): void {
       marker.setAttribute('aria-hidden', 'true');
       surface.prepend(marker);
     }
-    marker.dataset.location = location;
+    if (marker.dataset.location !== location) marker.dataset.location = location;
     const point = host.point(location);
     marker.style.transform = `translate(${point[0]}px,${point[1]}px)`;
     marker.style.width = `${size[0]}px`;
@@ -104,7 +104,8 @@ export function syncIndicators(host: MotionHost): void {
   }
   // Cell-normalized units preserve the existing theme's dash and stroke sizes.
   const [columns, rows] = host.cells();
-  connector.setAttribute('viewBox', `0 0 ${columns} ${rows}`);
+  const viewBox = `0 0 ${columns} ${rows}`;
+  if (connector.getAttribute('viewBox') !== viewBox) connector.setAttribute('viewBox', viewBox);
   const from = host.point(origin),
     to = host.point(destination);
   const x1 = from[0] / size[0] + 0.5,
@@ -125,7 +126,7 @@ export function syncIndicators(host: MotionHost): void {
     x2: x2 - dx * endOffset,
     y2: y2 - dy * endOffset,
   }))
-    line.setAttribute(name, String(value));
+    if (line.getAttribute(name) !== String(value)) line.setAttribute(name, String(value));
 }
 
 export function destinationMarker(host: MotionHost, location: string): HTMLElement | undefined {

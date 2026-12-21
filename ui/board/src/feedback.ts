@@ -1,7 +1,9 @@
+import { appearanceChanged } from './appearance';
 import { boardAssets } from './catalog';
 import { feedbackImageAsset, playFeedbackImage } from './feedbackImage';
 import { feedbackLayout } from './feedbackLayout';
 import { primaryBoardEffect } from './feedbackPolicy';
+import { usesJungleScenes } from './motion/jungle';
 import type { BoardEffect, BoardPresentation, BoardServices, BoardTransition, GraphGeometry } from './types';
 const images: Partial<Record<BoardEffect, { path: string; duration: number }>> = boardAssets.effects;
 
@@ -9,6 +11,9 @@ const images: Partial<Record<BoardEffect, { path: string; duration: number }>> =
 export class BoardFeedback {
   private overlay?: HTMLElement;
   private timeout?: ReturnType<typeof setTimeout>;
+  private warmup?: ReturnType<typeof setTimeout>;
+  private motionQuery?: MediaQueryList;
+  private effects: readonly BoardEffect[] = [];
   private lastTransition?: string;
   private announcedMove = false;
   private readonly announcedEffects = new Set<BoardEffect>();
@@ -21,13 +26,49 @@ export class BoardFeedback {
   ) {}
 
   prepare(presentation: BoardPresentation): void {
-    if (this.destroyed || this.services.reducedMotion?.()) return;
-    for (const effect of presentation.feedback.effects) {
+    if (this.destroyed) return;
+    this.effects = presentation.feedback.effects;
+    this.stopWarmup();
+    if (presentation.feedback.audio && this.root.dataset.animalCalls !== undefined) {
+      this.prepareCalls();
+      this.root.addEventListener(appearanceChanged, this.prepareCalls);
+    }
+    if (!this.effects.length) return;
+    if (this.services.reducedMotion) {
+      this.motionQuery = this.root.ownerDocument.defaultView?.matchMedia?.(
+        '(prefers-reduced-motion: reduce)',
+      );
+      this.motionQuery?.addEventListener?.('change', this.preload);
+    }
+    // Let the artwork publication microtask issue visible face and board requests
+    // first. A move arriving sooner can still start its own fetch immediately.
+    if (!this.services.reducedMotion?.()) this.warmup = setTimeout(this.preload, 0);
+    this.root.addEventListener(appearanceChanged, this.preload);
+  }
+
+  private readonly prepareCalls = (): void => {
+    this.services.preloadJungleSounds?.(this.root.dataset.animalCalls === 'true');
+  };
+
+  private stopWarmup(): void {
+    clearTimeout(this.warmup);
+    this.motionQuery?.removeEventListener?.('change', this.preload);
+    this.motionQuery = undefined;
+    this.root.removeEventListener(appearanceChanged, this.prepareCalls);
+    this.root.removeEventListener(appearanceChanged, this.preload);
+  }
+
+  private readonly preload = (): void => {
+    if (this.destroyed || this.services.reducedMotion?.() || usesJungleScenes(this.root)) return;
+    for (const effect of this.effects) {
+      if (effect === 'capture' && this.root.closest('.banqi-frame')) continue;
       const image = images[effect];
       if (image)
-        void feedbackImageAsset(this.root.ownerDocument, this.services.assetUrl(image.path)).catch(() => {});
+        void feedbackImageAsset(this.root.ownerDocument, this.services.assetUrl(image.path), 'low').catch(
+          () => {},
+        );
     }
-  }
+  };
 
   present(transition: BoardTransition, presentation: BoardPresentation, geometry?: GraphGeometry): void {
     if (this.destroyed) return;
@@ -150,6 +191,7 @@ export class BoardFeedback {
 
   destroy(): void {
     this.destroyed = true;
+    this.stopWarmup();
     this.clear();
   }
 }

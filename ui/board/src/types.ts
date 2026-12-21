@@ -138,6 +138,7 @@ export interface BoardMark {
 }
 
 export interface BoardServices {
+  readonly preloadJungleSounds?: (animalCalls: boolean) => void;
   readonly jungleSound?: (...names: string[]) => void;
   readonly assetUrl: (path: string) => string;
   readonly sound?: (cue: { move: boolean; effects: readonly BoardEffect[] }) => void;

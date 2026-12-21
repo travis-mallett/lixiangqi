@@ -13,7 +13,7 @@ overrides:
 
 patchedDependencies:
   '@toast-ui/editor@3.2.2': 0a324facc984b3c00201cd2ac957c0e51db9ee66ce33c37306031ca67d5aa7ba
-  chessgroundx@10.7.5: 87345d676f2ed42eaa20d4cad0efa84bdb5e2c5cdafe4616313f5111853628dc
+  chessgroundx@10.7.5: f5baf3397ebdc389106b3548c592932093bfff7a71ad89a1c37f34b8234fb3b6
 
 importers:
 
@@ -248,7 +248,7 @@ importers:
     dependencies:
       chessgroundx:
         specifier: 10.7.5
-        version: 10.7.5(patch_hash=87345d676f2ed42eaa20d4cad0efa84bdb5e2c5cdafe4616313f5111853628dc)
+        version: 10.7.5(patch_hash=f5baf3397ebdc389106b3548c592932093bfff7a71ad89a1c37f34b8234fb3b6)
 
   ui/challenge:
     dependencies:
@@ -2990,7 +2990,7 @@ snapshots:
       undici: 7.30.5
       whatwg-mimetype: 4.0.0
 
-  chessgroundx@10.7.5(patch_hash=87345d676f2ed42eaa20d4cad0efa84bdb5e2c5cdafe4616313f5111853628dc): {}
+  chessgroundx@10.7.5(patch_hash=f5baf3397ebdc389106b3548c592932093bfff7a71ad89a1c37f34b8234fb3b6): {}
 
   chessops@0.15.1:
     dependencies:

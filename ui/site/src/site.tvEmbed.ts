@@ -3,7 +3,7 @@ import { attributesModule, init, type VNode } from 'snabbdom';
 import { embedAssetUrl, sizeEmbedToContent } from 'lib/embed';
 import { fitEmbed } from 'lib/fitEmbed';
 import { banqiRail } from 'lib/game/view/banqiRail';
-import { initMiniGame, updateMiniGame } from 'lib/view';
+import { destroyMiniBoards, initMiniGame, updateMiniGame } from 'lib/view';
 
 let contentSized = false;
 function captureRails(game: HTMLElement): ((fen: string) => void) | undefined {
@@ -51,7 +51,9 @@ window.onload = () => {
       e => {
         const msg = JSON.parse(e.data);
         if (msg.t === 'featured') {
-          document.getElementById('featured-game')!.innerHTML = msg.d.html;
+          const container = document.getElementById('featured-game')!;
+          destroyMiniBoards(container);
+          container.innerHTML = msg.d.html;
           setup();
         } else if (msg.t === 'fen') {
           const game = findGame();

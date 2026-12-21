@@ -1,5 +1,60 @@
 # Website and mobile reconciliation
 
+## December 21, 2026 — Website board resizing and scrolling
+
+Reviewed website `c785f330fd05` with working SHA-256 prefixes `6823e1f9af0b`
+for halo visibility, `8547885c7f75` for shared measurement, `86ad45aaa3eb`
+for the handle preview, `8a36cebaace6` for rectangular motion and
+`f5baf3397ebd` for the ChessgroundX patch.
+Website handle drags, history cards, mixed-board grids and offscreen halo
+timelines use browser layout and animation APIs. The artwork, rules, move
+timings and stored integer zoom contract are unchanged.
+
+LiXiangQi Mobile uses Flutter constraints and native piece layers. Xiangqi
+Kids uses the same Flutter renderer for its Standard board. Neither consumes
+the website's resize handle, CSS or observer callbacks. No native changes,
+queue entries or checkpoint advances are needed. The adult outline and
+notebook checks passed (10 tests) and Kids passed both board checks.
+Native reference sheets matched byte for byte. Browser checks cover both
+board adapters, gesture interruption, incoming moves, history and scrolling.
+Full-range reversals now test pieces, shadows, markers and engine arrows
+when a preview restarts before the browser delivers its resize callback.
+Neither app uses this browser-specific coordinate cache.
+Deploy the website with the locked patch and rebuilt UI assets. No native
+release, server migration or API change is required.
+
+## December 20, 2026 — Renderer performance and wood artwork
+
+Reviewed website `c785f330fd05` and the adult checkout at `58ebaa2ba201`.
+Kids has no Git baseline. Working SHA-256 prefixes are `e4fdc1df1e9d` for
+the catalog, `6db08b4bd7a8` for the unchanged wood SVG master and
+`2eb32bec1fc8` for the generated browser overlay. Both apps record their
+file hashes under `rendererPerformance` in their reconciliation receipts.
+Neither broader checkpoint advances.
+
+Only the four standard wood border inscriptions are baked for web use.
+Static exports and both Flutter apps use the editable master. Every
+existing native board image remained byte-identical after regeneration.
+The shared native improvements coalesce pending sidewall samples and
+retain board, stationary piece and accessibility widgets during travel.
+The adult app also avoids unused Jungle coordinates and bounds decoding
+for small Three Kingdoms history tiles. Kids uses picker thumbnails, isolates
+the hint star and batches preference reads with recovery on startup failure.
+Its board remains Standard only. Browser gesture and TV lifecycle changes
+have no Flutter DOM equivalent.
+
+The web build, 993 UI tests and 10 export tests passed. Across the two
+browser projects 91 tests passed and the Chromium-only layer test skipped
+on Firefox. Both Android debug builds passed. Packaged board files matched
+the sources in all 307 adult and 172 Kids cases. Flutter passed 1,041 adult
+tests with 19 skips and 264 Kids tests with one skip. All 34 sampled adult
+motion frames matched the prior renderer. Physical-device performance and
+iOS packaging remain unverified.
+
+Publish the website with its matching catalog, assets, patched dependency
+and rebuilt image exporter. The native releases are independent. No account,
+API or data migration is required.
+
 ## December 20, 2026 — Account, lobby and API security
 
 Reviewed from website `cd86238d8f08` and adult `58ebaa2ba201`. Working

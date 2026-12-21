@@ -51,7 +51,8 @@ export function boardImageSvg(options: BoardImageOptions, assetUrl: (path: strin
       : '';
   const margin = options.coordinates && geometry.kind === 'graph' ? geometry.pieceSize * 0.65 : 0;
   const boardUrl = assetUrl(
-    board.geometries[id] + (board.key === 'jungle-bamboo' && reversed ? '#black' : ''),
+    (board.masters?.[id] ?? board.geometries[id]) +
+      (board.key === 'jungle-bamboo' && reversed ? '#black' : ''),
   );
   const texturePath = board.exportTextures?.[id] ?? board.textures?.[id];
   const scale = geometry.kind === 'graph' ? 1 : (geometry.frame?.cellSize ?? 100) / pieceGeometry.canvasSize;

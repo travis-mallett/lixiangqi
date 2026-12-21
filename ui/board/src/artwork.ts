@@ -1,7 +1,8 @@
 import { appearanceChanged, preloadBoardImages } from './appearance';
 import type { BoardView } from './board';
-import { applyMaterial, computedBackgroundImage, pieceMaterial } from './motion/appearance';
+import { applyMaterial, bindRims, computedBackgroundImage, pieceMaterial } from './motion/appearance';
 import type { MotionHost } from './motion/types';
+import type { BoardServices } from './types';
 
 const mounts = new WeakMap<HTMLElement, BoardArtwork>();
 const documents = new WeakMap<Document, { pending: Set<BoardArtwork>; observer: MutationObserver }>();
@@ -47,7 +48,7 @@ export class BoardArtwork {
 
   constructor(
     readonly element: HTMLElement,
-    private readonly retryLabel?: string,
+    private readonly services: BoardServices,
   ) {
     element.classList.remove('board-assets-ready', 'board-assets-failed');
     mounts.set(element, this);
@@ -127,6 +128,8 @@ export class BoardArtwork {
 
     const generation = ++this.generation;
     this.stopWaiting();
+    if (moving && this.shape !== shape && (definition.pieceFamily ?? definition.id) === 'xiangqi')
+      bindRims(root, this.services.assetUrl);
     this.shape = shape;
     this.pending = [...samples.keys()].join('|');
     const style = doc.defaultView!.getComputedStyle(root);
@@ -216,7 +219,7 @@ export class BoardArtwork {
       const button = doc.createElement('button');
       button.type = 'button';
       button.className = 'board-retry button';
-      button.textContent = this.retryLabel ?? '↻';
+      button.textContent = this.services.retryLabel ?? '↻';
       button.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();

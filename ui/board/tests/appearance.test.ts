@@ -49,10 +49,40 @@ test('the previous appearance remains complete while rapidly selecting board and
 test('reselecting the displayed theme cancels a pending replacement', async () => {
   const { doc, requests, select } = fixture();
   const pending = select('paper');
-  assert.equal(await select('wood'), true);
+  assert.equal(await select('wood'), false);
   for (const request of requests.values()) request.resolve();
   assert.equal(await pending, false);
   assert.equal(doc.body.dataset.board, 'wood');
+});
+
+test('appearance switches wait for newly mounted geometries and publish even unused variables atomically', async () => {
+  const { doc, requests } = fixture();
+  doc.body.innerHTML = '<div class="lixiangqi-board" data-board-definition="xiangqi"></div>';
+  const pending = applyBoardAppearance(
+    doc,
+    {
+      '---board-image-xiangqi-9x10': 'url(/standard.svg)',
+      '---board-image-banqi-4x8': 'url(/banqi.svg)',
+      '---board-image-minixiangqi-7x7': 'url(/mini.svg)',
+      '---red-general': 'url(/face.svg)',
+      '---threeKingdoms-green-general': 'url(/third.svg)',
+    },
+    'paper',
+    'paper',
+    {},
+  );
+  assert.deepEqual([...requests.keys()], ['/standard.svg', '/face.svg']);
+  doc.body.insertAdjacentHTML(
+    'beforeend',
+    '<div class="lixiangqi-board" data-board-definition="banqi"></div>',
+  );
+  for (const request of requests.values()) request.resolve();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(doc.body.dataset.board, 'wood');
+  requests.get('/banqi.svg')!.resolve();
+  assert.equal(await pending, true);
+  assert.equal(requests.size, 3);
+  assert.equal(doc.body.style.getPropertyValue('---board-image-minixiangqi-7x7'), 'url(/mini.svg)');
 });
 
 test('failed replacements retain the displayed artwork and retry only the failed image', async () => {

@@ -320,14 +320,21 @@ test('an embedded viewer reannounces its height and preserves replay on a persis
   const resizeObserver = Object.getOwnPropertyDescriptor(window, 'ResizeObserver');
   const globalResizeObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
   const disconnect = mock.fn();
+  const observed = new Set<Element>();
   // Offscreen frames can render before ResizeObserver delivers a callback.
   class DeferredObserver {
-    private target?: Element;
+    private readonly targets = new Set<Element>();
     observe(target: Element) {
-      this.target = target;
+      this.targets.add(target);
+      observed.add(target);
+    }
+    unobserve(target: Element) {
+      this.targets.delete(target);
+      observed.delete(target);
     }
     disconnect() {
-      if (this.target === document.body) disconnect();
+      if (this.targets.has(document.body)) disconnect();
+      for (const target of this.targets) this.unobserve(target);
     }
   }
   for (const scope of [window, globalThis])
@@ -360,6 +367,7 @@ test('an embedded viewer reannounces its height and preserves replay on a persis
     window.dispatchEvent(new window.PageTransitionEvent('pagehide'));
     assert.equal(element.children.length, 0);
     assert.equal(disconnect.mock.callCount(), 1);
+    assert.equal(observed.size, 0);
     element.remove();
     if (resizeObserver) Object.defineProperty(window, 'ResizeObserver', resizeObserver);
     else Reflect.deleteProperty(window, 'ResizeObserver');

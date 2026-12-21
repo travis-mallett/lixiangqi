@@ -8,6 +8,39 @@ import { fileURLToPath } from 'node:url';
 import { boardAssets, validateBoardAssets } from '../src/catalog';
 import { standardXiangqi, supportedBoards } from '../src/definitions';
 
+test('the web wood overlay changes only the four border inscriptions and retains the vector river', () => {
+  const theme = boardAssets.boards.find(theme => theme.key === 'lixiangqi-default')!;
+  const geometry = standardXiangqi.geometry.id;
+  const read = (path: string) => readFileSync(new URL(`../../../public/${path}`, import.meta.url), 'utf8');
+  const master = read(theme.masters![geometry]);
+  const baked = read(theme.geometries[geometry]);
+  assert.match(master, /id="xiangqi-border-verse-engraving"/);
+  assert.doesNotMatch(baked, /xiangqi-border-verse-engraving/);
+  assert.match(baked, /id="xiangqi-river-engraving"/);
+  assert.equal(baked.match(/data:image\/png;base64,/g)?.length, 4);
+  const raster = (svg: string) => new Resvg(svg, { font: { loadSystemFonts: false } }).render();
+  const original = raster(master);
+  const output = raster(baked);
+  assert.deepEqual([original.width, original.height, output.width, output.height], [900, 1000, 900, 1000]);
+  const before = original.pixels,
+    after = output.pixels;
+  const ink = [0, 0, 0, 0];
+  for (let y = 0; y < 1000; y++) {
+    for (let x = 0; x < 900; x++) {
+      const i = (900 * y + x) * 4;
+      if (((x >= 8 && x < 46) || (x >= 854 && x < 892)) && ((y >= 44 && y < 248) || (y >= 752 && y < 956))) {
+        if (after[i + 3]) ink[Number(x > 450) + 2 * Number(y > 500)]++;
+      } else if (before.readUInt32LE(i) !== after.readUInt32LE(i)) {
+        assert.fail(`Unexpected change at ${x},${y}`);
+      }
+    }
+  }
+  assert.ok(
+    ink.every(count => count > 2000),
+    'all four inscriptions must be visible',
+  );
+});
+
 test('all piece faces and backs have a 100-unit canvas and a centered 90-unit body', () => {
   for (const set of boardAssets.pieceSets)
     for (const variant of Object.values(set.variants)) {

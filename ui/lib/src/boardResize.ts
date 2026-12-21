@@ -6,6 +6,7 @@ import * as xhr from './xhr';
 type MouchEvent = Event & Partial<MouseEvent & TouchEvent>;
 
 type Visible = (ply: Ply) => boolean;
+type Preview = { active(): boolean; finish(): void };
 
 let boundChessgroundResize = false;
 
@@ -23,7 +24,7 @@ export const bindChessgroundResize = (f: () => void): void =>
   document.body.addEventListener('chessground.resize', f);
 
 export default function resizeHandle(
-  els: { container: HTMLElement },
+  els: { container: HTMLElement; preview?: (handle: HTMLElement) => Preview | undefined },
   pref: ShowResizeHandle,
   ply: number,
   visible?: Visible,
@@ -33,28 +34,59 @@ export default function resizeHandle(
   const el = document.createElement('cg-resize');
   els.container.appendChild(el);
   const cleanups: Array<() => void> = [];
+  const saveZoom = debounce((zoom: number) => xhr.text(`/pref/zoom?v=${zoom}`, { method: 'post' }), 700);
+  let finishResize: (() => void) | undefined;
 
   const startResize = (start: MouchEvent) => {
+    const startPos = eventPosition(start);
+    if (!startPos) return;
     start.preventDefault();
+    finishResize?.();
 
     const mousemoveEvent = start.type === 'touchstart' ? 'touchmove' : 'mousemove',
       mouseupEvent = start.type === 'touchstart' ? 'touchend' : 'mouseup',
-      startPos = eventPosition(start)!,
       initialZoom = parseInt(window.getComputedStyle(document.body).getPropertyValue('---zoom'));
-    let zoom = initialZoom;
+    let zoom = initialZoom,
+      pending = initialZoom,
+      frame: number | undefined,
+      preview: Preview | undefined,
+      settle: number | undefined;
 
-    const saveZoom = debounce(() => xhr.text(`/pref/zoom?v=${zoom}`, { method: 'post' }), 700);
+    const settleZoom = () => {
+      window.clearTimeout(settle);
+      if (!preview) return;
+      preview.finish();
+      preview = undefined;
+      // The frame has followed CSS throughout the drag. Reconcile the rest
+      // of the page once, including consumers that redraw the whole room.
+      window.dispatchEvent(new window.Event('resize'));
+    };
+
+    const applyZoom = () => {
+      frame = undefined;
+      if (zoom === pending) return;
+      zoom = pending;
+      // The renderer can return to native resolution mid-drag, for example
+      // after a large enlargement or a live move. Start from that new size.
+      if (preview && !preview.active()) {
+        preview.finish();
+        preview = undefined;
+      }
+      if (finishResize) preview ??= els.preview?.(el);
+      document.body.style.setProperty('---zoom', zoom.toString());
+      if (preview) {
+        window.clearTimeout(settle);
+        settle = window.setTimeout(settleZoom, 100);
+      } else window.dispatchEvent(new window.Event('resize'));
+      saveZoom(Math.round(zoom));
+    };
 
     const resize = (move: MouchEvent) => {
-      const pos = eventPosition(move)!,
-        delta = pos[0] - startPos[0] + pos[1] - startPos[1];
-
-      zoom = Math.round(Math.min(100, Math.max(0, initialZoom + delta / 10)));
-
-      document.body.style.setProperty('---zoom', zoom.toString());
-      window.dispatchEvent(new Event('resize'));
-
-      saveZoom();
+      const pos = eventPosition(move);
+      if (!pos) return;
+      const delta = pos[0] - startPos[0] + pos[1] - startPos[1];
+      pending = Math.min(100, Math.max(0, initialZoom + delta / 10));
+      if (pending !== zoom && frame === undefined) frame = requestAnimationFrame(applyZoom);
     };
 
     document.body.classList.add('resizing');
@@ -62,12 +94,21 @@ export default function resizeHandle(
     document.addEventListener(mousemoveEvent, resize);
 
     const endResize = () => {
+      finishResize = undefined;
       document.removeEventListener(mousemoveEvent, resize);
       document.removeEventListener(mouseupEvent, endResize);
+      document.removeEventListener('touchcancel', endResize);
+      window.removeEventListener('blur', endResize);
       document.body.classList.remove('resizing');
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      pending = Math.round(pending);
+      applyZoom();
+      settleZoom();
     };
+    finishResize = endResize;
     document.addEventListener(mouseupEvent, endResize, { once: true });
-    cleanups.push(endResize);
+    if (start.type === 'touchstart') document.addEventListener('touchcancel', endResize);
+    window.addEventListener('blur', endResize);
   };
 
   el.addEventListener('touchstart', startResize, { passive: false });
@@ -80,6 +121,9 @@ export default function resizeHandle(
     cleanups.push(() => pubsub.off('ply', toggle));
   }
   return () => {
+    el.removeEventListener('touchstart', startResize);
+    el.removeEventListener('mousedown', startResize);
+    finishResize?.();
     cleanups.forEach(cleanup => cleanup());
     el.remove();
   };

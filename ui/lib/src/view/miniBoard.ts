@@ -106,16 +106,22 @@ const startMiniGameReplay = (
 
   if (replay.recordedClock) {
     const playback: { controller?: RecordedClockPlayback } = {};
+    const labels: Partial<Record<Color, HTMLElement | null>> = {};
     const renderClock = (frame: RecordedClockFrame) => {
       if (!node.isConnected) {
         playback.controller?.destroy();
         return;
       }
-      (['white', 'black'] as Color[]).forEach(color => {
-        const element = node.querySelector<HTMLElement>(`.mini-game__clock--${color}`);
+      COLORS.forEach(color => {
+        let element = labels[color];
+        if (!element || !node.contains(element))
+          element = labels[color] = node.querySelector<HTMLElement>(`.mini-game__clock--${color}`);
         if (!element) return;
-        element.textContent = formatMs(frame[color]);
-        element.classList.toggle('clock--run', frame.activeColor === color);
+        const time = formatMs(frame[color]);
+        if (element.textContent !== time) element.textContent = time;
+        const running = frame.activeColor === color;
+        if (element.classList.contains('clock--run') !== running)
+          element.classList.toggle('clock--run', running);
       });
     };
     const playbackRate = playbackRateForMaxAverageMoveMillis(

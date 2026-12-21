@@ -1,12 +1,16 @@
 // Cache compressed bytes, never a running/finished animated image decoder.
 const assets = new WeakMap<Document, Map<string, Promise<Blob>>>();
 
-export function feedbackImageAsset(document: Document, url: string): Promise<Blob> {
+export function feedbackImageAsset(
+  document: Document,
+  url: string,
+  priority: RequestPriority = 'auto',
+): Promise<Blob> {
   let cache = assets.get(document);
   if (!cache) assets.set(document, (cache = new Map()));
   let asset = cache.get(url);
   if (!asset) {
-    asset = fetch(new URL(url, document.baseURI), { signal: AbortSignal.timeout(10_000) })
+    asset = fetch(new URL(url, document.baseURI), { signal: AbortSignal.timeout(10_000), priority })
       .then(response => {
         if (!response.ok) throw new Error(`Board feedback image: HTTP ${response.status}`);
         return response.blob();

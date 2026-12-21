@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import catalog from '../src/catalog.json';
+import { matchingRims } from '../src/motion/appearance';
 import { sidewallColors, sidewallMaterial, silhouetteSidewall } from '../src/motion/material';
 
 const read = (path: string) => readFileSync(new URL(`../../../public/${path}`, import.meta.url));
@@ -44,6 +45,21 @@ test('every released face and back supplies a solid sidewall with a padded round
       ])
         assert.equal(pixels[(y * 400 + x) * 4 + 3], 0, `${path}: rounded lower contour at ${x},${y}`);
     }
+});
+
+test('only identical unrotated catalog rims share a sample and never include a back or banner', () => {
+  for (const set of catalog.pieceSets) {
+    const groups = matchingRims(set.key);
+    assert.equal(groups.flat().length, set.key === 'celestial-lacquer' ? 0 : 14);
+    for (const [first, ...rest] of groups) {
+      const expected = profile(first);
+      for (const path of [first, ...rest]) {
+        assert.ok(!Object.values(set.variants.xiangqi.back).includes(path));
+        assert.doesNotMatch(path, /M\.svg$/);
+        assert.deepEqual(profile(path), expected, path);
+      }
+    }
+  }
 });
 
 test('wood sidewalls retain the actual bevel lighting, independently of the inscription', () => {

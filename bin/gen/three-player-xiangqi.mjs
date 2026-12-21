@@ -1,5 +1,4 @@
 import { JSDOM } from 'jsdom';
-import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,8 +49,6 @@ export function generate() {
   const source = new JSDOM(readFileSync(boardFile, 'utf8'), { contentType: 'image/svg+xml' });
   const doc = source.window.document;
   const style = boardTheme(doc, 'lixiangqi-default', 98);
-  const wood = doc.querySelector('image').getAttribute('href');
-  assert.ok(wood.startsWith('data:image/png;base64,'));
 
   // Copy the canonical engraving, including its measured colors and opacities.
   // Its source board applies scale(0.98) to both artwork and filter distances.
@@ -77,10 +74,7 @@ export function generate() {
   ]);
   const labels = labelUses();
   const metadata = geometryMetadata;
-  // One uniformly scaled crop of the original texture. Its rectangular bevel
-  // stays outside the hexagon; the new perimeter supplies a matching wood rim.
-  const textureWidth = width + 200;
-  const textureHeight = (textureWidth * 1000) / 900;
+  // The catalog supplies the clipped wood texture separately from this overlay.
   const face = roundedHexagon(faceRadius);
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${fmt(width)}" height="${fmt(height)}" viewBox="${fmt(-faceRadius)} ${fmt(-height / 2)} ${fmt(width)} ${fmt(height)}">
@@ -98,7 +92,6 @@ export function generate() {
     ${glyphs}
   </defs>
   <g id="three-player-material" clip-path="url(#three-player-face)">
-    <image id="three-player-wood" x="${fmt(-textureWidth / 2)}" y="${fmt(-textureHeight / 2)}" width="${fmt(textureWidth)}" height="${fmt(textureHeight)}" preserveAspectRatio="none" href="${wood}"/>
     <path d="${face}" fill="none" stroke="#5b2712" stroke-opacity="0.2" stroke-width="14"/>
     <path d="${roundedHexagon(faceRadius - 3.5)}" fill="none" stroke="url(#three-player-bevel)" stroke-width="5"/>
     <path d="${face}" fill="none" stroke="#65422d" stroke-opacity="0.5" stroke-width="1.5"/>

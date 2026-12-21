@@ -3,6 +3,7 @@ import {
   animateBoardSlide,
   prepareXiangqiMutation,
   resetXiangqiMotion,
+  resizeIdlePieces,
   syncXiangqiMotion,
   syncDraggedPiece,
 } from '../motion';
@@ -32,6 +33,8 @@ export class GraphPieces implements MotionHost {
   private readonly fading = new Map<string, HTMLElement>();
   private plan?: MotionPlan;
   private bounds = { width: 0, height: 0 };
+  private facePosition?: BoardPosition;
+  private facePerspective?: string;
 
   constructor(
     readonly surface: HTMLElement,
@@ -129,6 +132,20 @@ export class GraphPieces implements MotionHost {
     resetXiangqiMotion(this);
   }
 
+  private measure(next = this.surface.getBoundingClientRect()): boolean {
+    if (next.width === this.bounds.width && next.height === this.bounds.height) return false;
+    this.bounds = next;
+    return true;
+  }
+
+  resize(next: DOMRect): void {
+    // Only the pieces and their indicators depend on pixel dimensions.
+    // All graph buttons, artwork, marks and coordinates scale with the surface.
+    if (!this.measure(next) || resizeIdlePieces(this)) return;
+    this.reset();
+    this.render();
+  }
+
   display(previous: BoardPosition, transition: BoardTransition): void {
     const current = this.state.position();
     const backward = transition.kind === 'backward';
@@ -144,6 +161,8 @@ export class GraphPieces implements MotionHost {
       current.pieces.has(to) &&
       (backward || !current.pieces.has(from))
     ) {
+      // A newly shown board may receive a move before its resize callback.
+      if (this.measure()) this.reset();
       const plan: MotionPlan = {
         moves: new Map([[to, from]]),
         captured: new Set(!backward && previous.pieces.has(to) ? [to] : []),
@@ -153,9 +172,15 @@ export class GraphPieces implements MotionHost {
   }
 
   redraw(): void {
-    // Measure once before writing piece styles; do not force layout for each piece.
-    this.bounds = this.surface.getBoundingClientRect();
+    // Use the same geometry for active travel and the pieces underneath it.
+    if (!this.plan && this.measure()) this.reset();
+    this.render();
+  }
+
+  private render(): void {
     const position = this.state.position();
+    const perspective = this.state.presentation().perspective;
+    const updateFaces = this.facePosition !== position || this.facePerspective !== perspective;
     for (const [to, from] of this.plan?.moves ?? []) {
       const root = this.nodes.get(from);
       if (root && from !== to) this.adopt(root, to);
@@ -181,11 +206,13 @@ export class GraphPieces implements MotionHost {
         root.append(ownership);
         this.nodes.set(location, root);
         this.pieces.append(root);
-      }
-      this.face(root, location);
+        this.face(root, location);
+      } else if (updateFaces) this.face(root, location);
       const point = this.point(this.plan?.moves.get(location) ?? location);
       root.style.transform = `translate(${point[0]}px,${point[1]}px)`;
     }
+    this.facePosition = position;
+    this.facePerspective = perspective;
     syncXiangqiMotion(this);
   }
 
@@ -223,7 +250,9 @@ export class GraphPieces implements MotionHost {
     syncDraggedPiece(root);
   }
   release(location: string): void {
-    this.nodes.get(location)?.classList.remove('dragging');
+    const root = this.nodes.get(location);
+    if (!root?.classList.contains('dragging')) return;
+    root.classList.remove('dragging');
     this.redraw();
   }
   destroy(): void {

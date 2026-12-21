@@ -8,7 +8,7 @@ import type {
 } from '../types';
 
 const water = (at: string) => /^[bcef][456]$/.test(at);
-const rich = (root: HTMLElement) =>
+export const usesJungleScenes = (root: HTMLElement): boolean =>
   root.dataset.board === 'jungle-bamboo' && root.dataset.pieceSet === 'jungle-portraits';
 export const bambooTravelDuration = (preference: number, leap: boolean): number =>
   preference === 0 ? 0 : (leap ? 340 : 220) * (preference <= 120 ? 0.5 : preference >= 500 ? 1.5 : 1);
@@ -91,7 +91,7 @@ export class JungleMotion {
 
   present(transition: BoardTransition, presentation: BoardPresentation, viewer?: Participant): boolean {
     if (transition.kind === 'backward') {
-      if (!rich(this.root)) return false;
+      if (!usesJungleScenes(this.root)) return false;
       if (transition.effects !== undefined && presentation.feedback.audio)
         this.services.jungleSound?.('move');
       return true;
@@ -101,7 +101,7 @@ export class JungleMotion {
       transition.effects !== undefined &&
       !this.played &&
       ['forward', 'confirmation'].includes(transition.kind);
-    if (!rich(this.root)) {
+    if (!usesJungleScenes(this.root)) {
       if (
         playable &&
         this.move!.scene === 'capture' &&

@@ -19,6 +19,7 @@
         "omit": true
       },
       "/public/images/board/svg/*.svg",
+      "/public/images/board/baked/*.svg",
       "/public/images/board/textures/*.webp",
       "/public/images/board/previews/*.webp",
       "/public/images/board-animations/*/*/animation.webp",

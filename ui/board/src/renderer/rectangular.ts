@@ -24,6 +24,7 @@ import type {
 import { annotationBrushes, renderAnnotation } from './annotations';
 import { boardLocation, rendererKey } from './coordinates';
 import { rectangularMotion } from './rectangularMotion';
+import { endResizePreview } from './resizePreview';
 
 function placementKey(position: BoardPosition, fen: string): string {
   return JSON.stringify([fen, position.active, position.lastMove, position.checked ?? []]);
@@ -332,6 +333,7 @@ export class RectangularBoardView {
 
   display(position: BoardPosition, transition: BoardTransition = { kind: 'jump' }): void {
     if (this.destroyed) return;
+    endResizePreview(this.element);
     const fen = this.placement(position);
     const positionKey = placementKey(position, fen);
     const silentRefresh =
@@ -350,6 +352,19 @@ export class RectangularBoardView {
       transition.kind === 'confirmation';
     const duration =
       this.options.services.reducedMotion?.() || !animated ? 0 : this.presentation.motion.duration;
+    // An input-capable renderer may have advanced locally since display().
+    // Only a read-only board with no user shapes to clear can skip FEN
+    // replacement. A concealed back can carry metadata outside the FEN.
+    const state = this.renderer.state;
+    if (
+      silentRefresh &&
+      state.viewOnly &&
+      !state.drawable.shapes.length &&
+      state.animation.duration === duration
+    ) {
+      if (/[xX]/.test(fen)) this.rememberPosition(this.renderer, position, positionKey);
+      return;
+    }
     const move = position.lastMove?.map(location => rendererKey(location, this.definition.geometry));
     const revealing =
       transition.kind !== 'backward' &&
@@ -415,6 +430,7 @@ export class RectangularBoardView {
   setPresentation(presentation: BoardPresentation): void {
     if (this.destroyed) return;
     if (JSON.stringify(presentation) === JSON.stringify(this.presentation)) return;
+    endResizePreview(this.element);
     const coordinatesChanged = presentation.coordinates !== this.presentation.coordinates;
     this.presentation = presentation;
     this.feedback.prepare(presentation);
@@ -598,6 +614,7 @@ export class RectangularBoardView {
     return this.renderer.playPremove();
   }
   redraw(): void {
+    endResizePreview(this.element);
     this.renderer.redrawAll();
   }
 
@@ -650,6 +667,7 @@ export class RectangularBoardView {
 
   destroy(): void {
     if (this.destroyed) return;
+    endResizePreview(this.element);
     this.destroyed = true;
     const container = this.renderer.state.dom.elements.container;
     container.remove();

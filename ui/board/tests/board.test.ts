@@ -45,17 +45,27 @@ afterEach(() => {
   }
 });
 
-test('redraw and disposal release resize observers', () => {
+test('resize batches measure a grid once before painting, redraw and disposal release each target', () => {
   let active = 0;
+  let deliver!: () => void;
+  const targets = new Set<Element>();
   class Observer {
     live = false;
-    observe() {
+    constructor(callback: (entries: Pick<ResizeObserverEntry, 'target'>[]) => void) {
+      deliver = () => callback(Array.from(targets, target => ({ target })));
+    }
+    observe(target: Element) {
+      targets.add(target);
       if (!this.live) {
         this.live = true;
         active++;
       }
     }
+    unobserve(target: Element) {
+      targets.delete(target);
+    }
     disconnect() {
+      assert.equal(targets.size, 0);
       if (this.live) {
         this.live = false;
         active--;
@@ -68,12 +78,31 @@ test('redraw and disposal release resize observers', () => {
   Object.defineProperty(window, 'ResizeObserver', { value: Observer, configurable: true });
   try {
     const board = mount();
+    const other = mount('thumbnail');
     assert.equal(active, 1);
     board.redraw();
     board.redraw();
     board.setPresentation({ ...board.getPresentation(), perspective: 'black' });
     assert.equal(active, 1);
+    assert.equal(targets.size, 4);
+    let reads = 0;
+    for (const view of [board, other]) {
+      const surface = view.element.querySelector<HTMLElement>('cg-board')!;
+      surface.getBoundingClientRect = view.element.getBoundingClientRect = () => {
+        reads++;
+        assert.notEqual(board.element.style.getPropertyValue('--cg-width'), '360px');
+        assert.notEqual(other.element.style.getPropertyValue('--cg-width'), '360px');
+        return new window.DOMRect(0, 0, 360, 400);
+      };
+    }
+    deliver();
+    assert.equal(reads, 4);
+    for (const view of [board, other])
+      assert.equal(view.element.style.getPropertyValue('--cg-width'), '360px');
     board.destroy();
+    assert.equal(active, 1);
+    assert.equal(targets.size, 2);
+    other.destroy();
     assert.equal(active, 0);
   } finally {
     if (globalDescriptor) Object.defineProperty(globalThis, 'ResizeObserver', globalDescriptor);
@@ -190,6 +219,27 @@ test('silent position refreshes preserve capture, check and checkmate feedback a
     }
   }
   assert.equal(sounds, 6);
+});
+
+test('unchanged thumbnail sync schedules no repaint but still restores edits and concealed metadata', t => {
+  const position = positionFromFen(initial, standardXiangqi);
+  const board = mount('thumbnail', position);
+  const raf = t.mock.method(globalThis, 'requestAnimationFrame');
+  for (let i = 0; i < 10; i++) board.display(position);
+  assert.equal(raf.mock.callCount(), 0);
+  board.setInteraction({ mode: 'edit', onChange() {} });
+  board.place('a1');
+  assert.equal(board.position().pieces.has('a1'), false);
+  board.display(position);
+  assert.deepEqual(board.position().pieces.get('a1'), position.pieces.get('a1'));
+
+  const covered = (back: string): BoardPosition => ({
+    active: 'red',
+    pieces: new Map([['a1', { face: 'down', back }]]),
+  });
+  const hidden = mount('thumbnail', covered('first'), banqi);
+  hidden.display(covered('second'));
+  assert.deepEqual(hidden.position().pieces.get('a1'), { face: 'down', back: 'second' });
 });
 
 test('thumbnails stay quiet during playback and destroy releases registered playback resources', () => {

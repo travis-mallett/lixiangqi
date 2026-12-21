@@ -5,6 +5,7 @@ test('an empty TV embed subscribes and displays the next broadcast without reloa
   let receive: (event: { data: string }) => void = () => {};
   let initialized = 0;
   let updated = 0;
+  const removed: string[] = [];
   let url = '';
   class Feed {
     constructor(source: string) {
@@ -18,6 +19,7 @@ test('an empty TV embed subscribes and displays the next broadcast without reloa
   Object.assign(window, { EventSource: Feed });
   mock.module('lib/view', {
     namedExports: {
+      destroyMiniBoards: (root: HTMLElement) => removed.push(root.textContent ?? ''),
       initMiniGame: () => initialized++,
       updateMiniGame: () => updated++,
     },
@@ -40,4 +42,7 @@ test('an empty TV embed subscribes and displays the next broadcast without reloa
   assert.equal(document.querySelector('[role="status"]'), null);
   receive({ data: JSON.stringify({ t: 'fen', d: {} }) });
   assert.equal(updated, 1);
+  receive({ data: JSON.stringify({ t: 'featured', d: { html: '<a class="mini-game">Next</a>' } }) });
+  assert.deepEqual(removed, ['No game found', 'Player']);
+  assert.equal(initialized, 2);
 });

@@ -12,6 +12,8 @@ interface ThemeAssets {
     matchingPieceSet: string;
     preview?: string;
     geometries: Record<string, string>;
+    /** Editable overlays used for native snapshots and static exports when the web asset is baked. */
+    masters?: Record<string, string>;
     textures?: Record<string, string>;
     exportTextures?: Record<string, string>;
   }>;
@@ -100,6 +102,10 @@ export function validateBoardAssets(
       if (!theme.pieceSets.some(pieces => pieces.key === board.matchingPieceSet))
         fail(`unknown matching pieces for ${board.key}`);
       if (board.preview) file(board.preview);
+      for (const [id, path] of Object.entries(board.masters ?? {})) {
+        if (!board.geometries[id]) fail(`unexpected master for ${board.key} / ${id}`);
+        file(path);
+      }
       for (const path of Object.values(board.textures ?? {})) file(path);
       for (const path of Object.values(board.exportTextures ?? {})) file(path);
       for (const definition of applicable) file(board.geometries[definition.geometry.id]);

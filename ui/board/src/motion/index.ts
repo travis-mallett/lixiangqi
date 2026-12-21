@@ -86,7 +86,18 @@ export function prepareXiangqiMutation(state: MotionHost): void {
   state.redraw(true);
 }
 
+// The controller has already committed the new position. A collapsed board
+// has no travel distance in cells, so reconcile it without adopting a piece,
+// fading a victim or scheduling a reveal for when it becomes visible again.
+function settleIfCollapsed(state: MotionHost, [width, height] = state.size()): boolean {
+  if (width > 0 && height > 0) return false;
+  resetXiangqiMotion(state);
+  state.redraw();
+  return true;
+}
+
 export function animateXiangqi(state: MotionHost, plan: MotionPlan): void {
+  if (settleIfCollapsed(state)) return;
   const runtime = runtimeFor(state);
   const moves: PlannedMove[] = [];
   const retainedSelection = runtime.selected;
@@ -129,6 +140,8 @@ export function animateXiangqi(state: MotionHost, plan: MotionPlan): void {
 }
 
 export function animateBoardSlide(state: MotionHost, plan: MotionPlan, bamboo = false): void {
+  const size = state.size();
+  if (settleIfCollapsed(state, size)) return;
   const runtime = runtimeFor(state);
   const slides: Array<{ root: HTMLElement; from: Point; to: Point; duration: number; height: number }> = [];
 
@@ -141,7 +154,6 @@ export function animateBoardSlide(state: MotionHost, plan: MotionPlan, bamboo = 
     state.adopt(root, dest);
     const from = state.point(orig),
       to = state.point(dest);
-    const size = state.size();
     const distance = Math.hypot((to[0] - from[0]) / size[0], (to[1] - from[1]) / size[1]);
     slides.push({
       root,
@@ -186,6 +198,7 @@ export function animateBoardSlide(state: MotionHost, plan: MotionPlan, bamboo = 
 
 /** An authoritative reveal joins the optimistic move without replacing its owner. */
 export function animateJieqiReveal(state: MotionHost, plan: MotionPlan): void {
+  if (settleIfCollapsed(state)) return;
   const runtime = runtimeFor(state);
   const reveals = [...(plan.reveals ?? [])];
   const active =
@@ -279,6 +292,32 @@ export function syncDraggedPiece(root: HTMLElement): void {
   followDraggedPiece(root);
 }
 
+/** Only geometry changed. A lift or landing can outlive selection or travel,
+ * so check the motion owner too before reusing the resting layers. */
+export function resizeIdlePieces(state: MotionHost): boolean {
+  const runtime = runtimes.get(state);
+  if (
+    state.animating ||
+    state.selected ||
+    state.dragging ||
+    runtime?.active.size ||
+    runtime?.moving ||
+    runtime?.awaitingReveal ||
+    !state.surface.isConnected
+  )
+    return false;
+  for (const element of state.pieces.children) {
+    const root = element as HTMLElement;
+    const [x, y] = state.point(state.key(root));
+    const transform = `translate(${x}px,${y}px)`;
+    root.style.transform = transform;
+    const shadow = contactShadow(root);
+    if (shadow) shadow.style.transform = transform;
+  }
+  syncIndicators(state);
+  return true;
+}
+
 export function syncXiangqiMotion(state: MotionHost): void {
   syncIndicators(state);
   syncLastMovePresentation(state);
@@ -286,11 +325,11 @@ export function syncXiangqiMotion(state: MotionHost): void {
   syncXiangqiShadows(state);
   syncBoardArtwork(state);
 
-  const runtime = runtimeFor(state);
-  if (!motionEnabled(state)) {
+  if (!motionEnabled(state) || state.size().some(dimension => dimension <= 0)) {
     resetXiangqiMotion(state);
     return;
   }
+  const runtime = runtimeFor(state);
   if (runtime.moving) return;
   // The input renderer owns the piece while a pointer drag is in progress. This also
   // lets click-or-drag distinguish a released click (lift it) from a drag

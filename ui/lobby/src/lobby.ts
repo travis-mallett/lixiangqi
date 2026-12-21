@@ -1,5 +1,6 @@
 import { pubsub } from 'lib/pubsub';
 import { wsConnect } from 'lib/socket';
+import { destroyMiniBoards } from 'lib/view/miniBoard';
 import * as xhr from 'lib/xhr';
 
 import { applyCounterSnapshot } from './counterSnapshot';
@@ -27,7 +28,9 @@ export function initModule(opts: LobbyOpts) {
         });
       },
       featured(o: { html: string }) {
-        $('.lobby__tv__game').html(o.html);
+        $('.lobby__tv__game')
+          .each((_, el) => destroyMiniBoards(el))
+          .html(o.html);
         pubsub.emit('content-loaded');
       },
       redirect(e: RedirectTo) {

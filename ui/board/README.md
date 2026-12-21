@@ -27,6 +27,30 @@ Live game / study / puzzle / lessons / editor / preview / shared viewer
 
 The asset build rejects missing faces, backs, supported geometry, or effect files. It also rejects direct application imports of the private backend. Add a supported definition only when every accepted theme covers it. Theme changes automatically reach all consumers and public embeds through the normal asset build and deployment.
 
+## Editing and publishing artwork
+
+| Location | Purpose |
+| --- | --- |
+| `public/images/board/svg/` | Editable board overlays, including the original `lixiangqi-default.svg` with all engraving filters |
+| `public/images/board/textures/` | Underlying textures, with separate web and export formats where specified |
+| `public/images/board/baked/` | Generated web overlays. Regenerate these from the master |
+| `public/images/board/previews/` | Board picker thumbnails |
+| `public/piece/<set>/` | Individual faces and backs, including their bevel, texture and highlights. Follow the set's generator or provenance instructions when present |
+
+The catalog's `geometries` map is the browser delivery list. A geometry with a generated overlay also has an entry in `masters`. The image exporter and Flutter snapshot generator use that original for a single rasterization at their own target sizes. Other boards and pieces already use their source artwork directly. Do not maintain duplicate editable copies.
+
+For a change to the standard wood board, edit the SVG master, run the following at the website root and include both the master and generated file in the change.
+
+```sh
+node bin/gen/bake-board-verses.mjs
+node bin/gen/bake-board-verses.mjs --check
+node ui/.test/runner.mjs assets.test.ts material.test.ts
+node tools/image_export/build.mjs
+node --test tools/image_export/test.mjs
+```
+
+The generator renders the original clipped and lit verse group at 2700 × 3000, then embeds four transparent PNG crops. The grid, river inscription and its engraving stay vector. The asset build checks the master digest. The check command verifies the whole generated file. After changing artwork, also regenerate both native snapshots and check all outlines per the board outline review skill. If a piece rim changes, verify the unrotated material groups in `motion/appearance.ts` against the actual faces. A group shares only the depth sample. It never substitutes the face image.
+
 Resting faces and contact shadows share the board's compositor surface. Do not reserve
 GPU layers per idle piece or shadow; multi-board pages otherwise accumulate hundreds
 of independently rasterized layers. Active WAAPI effects retain compositor acceleration
@@ -87,6 +111,14 @@ The rectangular backend supports two participants on boards of 1–16 files/rank
 Each mounted board selects `---board-image-<geometry.id>` from the theme catalog through its local `--board-image` property. The definition also supplies the coordinate sprite. Hosts provide all geometry-specific theme variables so changing themes preserves each board's geometry. Website frames reserve space using the mounted board's local aspect ratio; previews must not inherit the main board's ratio.
 
 The shared renderer reveals each mounted board after its geometry artwork, coordinate sprite, faces, concealed backs and shadow textures decode. Boards in the same document share decoded URLs. Appearance changes publish the new board and piece set together once the replacement artwork is ready.
+
+The two adapters share a resize observer per document. It measures every affected viewport before changing styles, then paints in the same frame. Idle boards reposition retained pieces, shadows and markers. Queued position updates and active gestures, lifts, moves and reveals still use the full resize path. Keep the rectangular wrapper and its inset viewport observable independently.
+
+The website handle applies the latest pointer position once per frame. The layout follows fractional zoom while dragging and retains the existing integer preference on release. During the drag the renderer can scale the live board layers, including history cards that share the column. The graph surface keeps its coordinate gutter and the grip keeps its hit area. A pause of 100 ms, a large enlargement, a new position, or the end of the gesture restores native sizing. The next movement can start a fresh preview. Avoid passing the changing page zoom variables through to the artwork, which can invalidate the browser's cached painting of every SVG.
+
+Resize previews use the unscaled playing grid for local piece and marker coordinates. Keep that measurement independent of the screen coordinates used for pointer input, which can change on scroll. Synchronize the retained pieces when entering and leaving a preview. A rapid reversal can end one preview and begin the next before the browser delivers a resize notification.
+
+The repeating last-move halo pauses outside a 420 px margin around the viewport. Returning halos recover their original timeline, including time spent out of view. The observer also handles a fresh halo created by an offscreen replay. Piece travel, feedback, game clocks and the private analysis outline run independently. Browsers without the visibility or animation APIs keep the normal animation.
 
 Three Kingdoms uses the graph backend with 135 explicit intersections and three seat rotations. `renderer/graphPieces.ts` owns piece identity, orientation and screen geometry; `renderer/rectangularMotion.ts` adapts Chessground's keys and move plans to the same motion owner. Click targets stay at board intersections while separate piece elements travel. Resizing, changing perspective, correcting a position and destroying a board cancel the shared animation lifecycle.
 

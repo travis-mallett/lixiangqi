@@ -268,11 +268,56 @@ test('touch cancellation releases a drag and its ghost', async () => {
   await settle(board);
 });
 
+for (const gesture of ['drag', 'draw', 'spare'])
+  for (const action of ['destroy', 'redrawAll', 'toggleOrientation'] as const)
+    test(`${action} retires a ${gesture} and cannot restart its frame loop on a replacement`, () => {
+      const frames: FrameRequestCallback[] = [];
+      const advance = () => frames.splice(0).forEach(frame => frame(0));
+      mock.method(globalThis, 'requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame));
+      const board = mount();
+      const old = board.state.dom.elements;
+      const draw = (target: HTMLElement) =>
+        target.dispatchEvent(new window.MouseEvent('mousedown', { button: 2, clientX: 50, clientY: 750 }));
+      if (gesture === 'drag') startDrag(board.state, pointer(750));
+      else if (gesture === 'spare')
+        board.dragNewPiece({ role: 'p-piece', color: 'white' }, false, pointer(750), true);
+      else draw(old.board);
+      advance();
+      assert.ok(gesture === 'draw' ? board.state.drawable.current : board.state.draggable.current);
+      assert.ok(frames.length);
+      board[action]();
+      assert.equal(board.state.draggable.current, undefined);
+      assert.equal(board.state.drawable.current, undefined);
+      assert.equal(board.state.boardState.pieces.has('a0'), false);
+      assert.notEqual(old.ghost?.style.visibility, 'visible');
+      draw(old.board);
+      assert.equal(board.state.drawable.current, undefined);
+      if (action !== 'destroy') {
+        board.dragNewPiece({ role: 'p-piece', color: 'white' }, false, pointer(750), true);
+        advance();
+        assert.equal(frames.length, 1);
+        window.dispatchEvent(new window.Event('blur'));
+      }
+      advance();
+      assert.equal(frames.length, 0);
+      assert.equal(board.getFen(), initial);
+    });
+
 test('resizing during a reveal settles all browser animations', async () => {
   const board = mount();
   reveal(board);
   document.body.dispatchEvent(new window.Event('chessground.resize'));
   await settle(board);
+});
+
+test('a reveal on a collapsed board commits the face and capture without an animation', () => {
+  const board = mount();
+  board.state.dom.bounds = Object.assign(() => new window.DOMRect(), { clear() {} });
+  reveal(board);
+  assert.equal(board.getFen(), revealed);
+  assert.equal(board.state.animation.current, undefined);
+  assert.equal(board.state.dom.elements.board.querySelectorAll('.fading, .xiangqi-motion-camera').length, 0);
+  assert.equal(effects.length, 0);
 });
 
 test('concealed pieces retain shared poses while visible Xiangqi timing stays unchanged', async () => {
@@ -302,6 +347,11 @@ test('concealed pieces retain shared poses while visible Xiangqi timing stays un
 });
 
 test('unchanged public position synchronization does not cancel a reveal', async () => {
+  mock.method(
+    window.HTMLElement.prototype,
+    'getBoundingClientRect',
+    () => new window.DOMRect(0, 0, 900, 1000),
+  );
   const element = document.createElement('div');
   document.body.append(element);
   const board = createBoard(element, {

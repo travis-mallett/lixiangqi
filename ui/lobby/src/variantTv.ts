@@ -1,6 +1,6 @@
 import { requestIdleCallbackSafe } from 'lib';
 import { pubsub } from 'lib/pubsub';
-import { initMiniGame, updateMiniGame } from 'lib/view';
+import { destroyMiniBoards, initMiniGame, updateMiniGame } from 'lib/view';
 
 interface ThreeKingdomsSeat {
   color: string;
@@ -74,6 +74,7 @@ export function renderThreeKingdomsTv(container: HTMLElement, msg: ThreeKingdoms
       wrapper.append(span);
     }
     link.append(wrapper);
+    destroyMiniBoards(container);
     container.replaceChildren(link);
   }
   link.href = href;
@@ -125,6 +126,7 @@ export function initVariantTv(): void {
       }
       if (msg.t === 'featured') {
         if (!shouldApplyVariantTvFeatured(container, msg.d as VariantTvFeaturedPayload)) return;
+        destroyMiniBoards(container);
         container.innerHTML = msg.d.html;
         setup();
       } else if (msg.t === 'fen') {

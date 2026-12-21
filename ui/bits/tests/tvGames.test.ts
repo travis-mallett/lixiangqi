@@ -59,6 +59,16 @@ test('TV grids recover from empty channels, preserve live boards, and retry fail
   await refresh();
   assert.equal(document.querySelector('.tv-current .mini-game')?.textContent, 'game0002');
   assert.equal(document.querySelector('.tv-recent .mini-game')?.textContent, 'game0001');
+  const replay = document.querySelector('.tv-recent .mini-game')!;
+  replay.textContent = 'playing';
+  response = grid(board('game0002'), board('game0004') + board('game0001'));
+  await refresh();
+  assert.equal(document.querySelector('.tv-recent :last-child'), replay);
+  assert.equal(replay.textContent, 'playing');
+  response = grid(board('game0002'), board('game0001').replace('>game0001', '>corrected'));
+  await refresh();
+  assert.equal(document.querySelector('.tv-recent .mini-game')?.textContent, 'corrected');
+  assert.ok(!replay.isConnected);
 
   const kingdom = (position: string) =>
     `<a href="/three-kingdoms/game/game0003"><div data-three-kingdoms-position="${position}"></div></a>`;
@@ -82,5 +92,5 @@ test('TV grids recover from empty channels, preserve live boards, and retry fail
   response = '<main class="tv-single"></main>';
   await refresh();
   assert.equal(reloads, 1);
-  assert.equal(contentLoaded, 7);
+  assert.equal(contentLoaded, 9);
 });

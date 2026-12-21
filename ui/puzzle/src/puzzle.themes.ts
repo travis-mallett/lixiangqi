@@ -152,18 +152,9 @@ function initThemeLesson(details: HTMLDetailsElement): void {
     if (document.hidden) playback.stop();
     else if (open && !watching) playback.resume();
   });
-  const observer = new ResizeObserver(() => {
-    if (!watching) ground?.redraw();
-  });
-  observer.observe(board);
-  window.addEventListener('pagehide', () => {
-    release();
-    observer.disconnect();
-  });
+  // The board observes its own viewport, including the opening transition.
+  window.addEventListener('pagehide', release);
   window.addEventListener('pageshow', event => {
-    if (event.persisted) {
-      close();
-      observer.observe(board);
-    }
+    if (event.persisted) close();
   });
 }

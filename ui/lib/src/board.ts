@@ -1,4 +1,5 @@
 import {
+  beginResizePreview,
   createBoard,
   boardPresentation,
   positionFromFen,
@@ -35,7 +36,32 @@ export function makeBoardResizable(
   if (preference === ShowResizeHandle.Never) return;
   const container = document.createElement('span');
   board.mountControl(container);
-  board.onDestroy(resizeHandle({ container }, preference, ply, visible));
+  board.onDestroy(
+    resizeHandle(
+      { container, preview: handle => previewBoards(board.element, handle) },
+      preference,
+      ply,
+      visible,
+    ),
+  );
+}
+
+function previewBoards(element: HTMLElement, handle: HTMLElement) {
+  const stop = beginResizePreview(element, handle);
+  if (!stop) return;
+  // Game history shares the main board's column, including on TV. Leave
+  // player rows and clocks in flow. A live move releases just its own board.
+  const cards = element
+    .closest('main')
+    ?.querySelectorAll<HTMLElement>('.mini-game .lixiangqi-board:not(.manipulable)');
+  const stops = Array.from(cards ?? [], card => beginResizePreview(card));
+  return {
+    active: () => element.classList.contains('board-resize-preview'),
+    finish() {
+      stop();
+      for (const finish of stops) finish?.();
+    },
+  };
 }
 
 /** Page layout owns the measurement scope; previews never overwrite the main board's sizing. */
@@ -125,10 +151,7 @@ export function createXiangqiBoard(
 ): BoardView {
   const definition = boardDefinition(position.board ?? 'xiangqi');
   scopeVariantAppearance(element, definition);
-  if (presentation.feedback.audio) {
-    site.sound?.preloadBoardSounds?.();
-    if (definition.id === 'jungle') site.sound?.preloadJungleSounds?.(element.dataset.animalCalls === 'true');
-  }
+  if (presentation.feedback.audio) site.sound?.preloadBoardSounds?.();
   const board = createBoard(element, {
     definition,
     position,
@@ -147,6 +170,7 @@ export function createXiangqiBoard(
 export function websiteBoardServices(): BoardServices {
   return {
     assetUrl: path => site.asset.url(path),
+    preloadJungleSounds: calls => site.sound?.preloadJungleSounds?.(calls),
     jungleSound: (...names) => {
       if (names.length === 1) void site.sound.play('jungle-' + names[0]);
       else if (names.length > 1)

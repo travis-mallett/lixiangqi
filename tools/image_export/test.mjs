@@ -12,6 +12,16 @@ const fen = 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0
 const request = { format: 'png', orientation: 'red', size: 180, frames: [{ fen }] };
 const pngSize = image => [Buffer.from(image).readUInt32BE(16), Buffer.from(image).readUInt32BE(20)];
 
+test('the release bundle contains the editable source of each baked overlay', () => {
+  for (const family of [catalog, catalog.jungle, catalog.janggi])
+    for (const board of family.boards)
+      for (const master of Object.values(board.masters ?? {}))
+        assert.deepEqual(
+          readFileSync(new URL('./dist/' + master, import.meta.url)),
+          readFileSync(new URL('../../public/' + master, import.meta.url)),
+        );
+});
+
 function gifFrames(image) {
   const data = Buffer.from(image);
   assert.equal(data.subarray(0, 6).toString(), 'GIF89a');

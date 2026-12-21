@@ -1,4 +1,5 @@
 import { appearanceAssets, boardAssets, supportsAppearance } from './catalog';
+import { supportedBoards } from './definitions';
 import type { BoardDefinition } from './types';
 
 /** Synchronous scoping lets the renderer decode the exact selected artwork before revealing a board. */
@@ -182,6 +183,29 @@ export async function preloadBoardImages(doc: Document, images: readonly string[
 
 const selections = new WeakMap<Document, object>();
 
+// Install every variable, but only wait for the geometries and face families
+// currently inheriting these settings. New mounts have their own readiness gate.
+function requiredImages(doc: Document, images: Record<string, string>): string[] {
+  const roots = doc.querySelectorAll<HTMLElement>('.lixiangqi-board[data-board-definition]');
+  if (!roots.length) return Object.values(images);
+  const keys = new Set<string>();
+  for (const root of roots) {
+    if (scopedRoots.has(root)) continue;
+    const definition = supportedBoards.find(board => board.id === root.dataset.boardDefinition);
+    if (!definition) return Object.values(images);
+    const family = definition.pieceFamily ?? definition.id;
+    if (family === 'janggi' || family === 'jungle') continue;
+    const id = definition.geometry.id;
+    keys.add('---board-image-' + id);
+    keys.add('---board-texture-' + id);
+    const prefix = family === 'xiangqi' ? '---' : '---' + family + '-';
+    for (const side of definition.participants)
+      for (const role of Object.keys(definition.roles)) keys.add(prefix + side + '-' + role);
+    for (const side of [...definition.participants, 'neutral']) keys.add('--board-piece-back-' + side);
+  }
+  return [...keys].filter(key => key in images).map(key => images[key]);
+}
+
 export async function applyBoardAppearance(
   doc: Document,
   images: Record<string, string>,
@@ -191,9 +215,16 @@ export async function applyBoardAppearance(
 ): Promise<boolean> {
   const selection = {};
   selections.set(doc, selection);
-  if (doc.body.dataset.board === board && doc.body.dataset.pieceSet === pieces) return true;
-  await preloadBoardImages(doc, Object.values(images));
-  if (selections.get(doc) !== selection) return false;
+  if (doc.body.dataset.board === board && doc.body.dataset.pieceSet === pieces) return false;
+  const loaded = new Set<string>();
+  // A live list can gain another geometry during a decode.
+  while (true) {
+    const pending = requiredImages(doc, images).filter(image => !loaded.has(image));
+    if (!pending.length) break;
+    await preloadBoardImages(doc, pending);
+    if (selections.get(doc) !== selection) return false;
+    for (const image of pending) loaded.add(image);
+  }
   for (const [key, value] of Object.entries({ ...images, ...styles })) doc.body.style.setProperty(key, value);
   doc.body.dataset.board = board;
   doc.body.dataset.pieceSet = pieces;

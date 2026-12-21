@@ -65,7 +65,6 @@ export function scopeVariantAppearance(element: HTMLElement, definition: BoardDe
     element.dataset.jungleCoordinates = String(appearance.coordinates ?? true);
     const animalCalls = jungleAnimalCallsEnabled(appearance);
     element.dataset.animalCalls = String(animalCalls);
-    if (animalCalls) site.sound?.preloadJungleSounds?.(true);
   } else {
     delete element.dataset.jungleCoordinates;
     delete element.dataset.animalCalls;

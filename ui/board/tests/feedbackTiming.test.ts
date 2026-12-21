@@ -5,7 +5,7 @@ import { boardPresentation, threeKingdoms } from '../src/definitions';
 import { BoardFeedback } from '../src/feedback';
 import type { BoardTransition } from '../src/types';
 
-test('preloads enabled artwork once across boards and respects reduced motion', t => {
+test('preloads enabled artwork once across boards and respects reduced motion', async t => {
   const fetcher = t.mock.method(globalThis, 'fetch', async () => new Response('image bytes'));
   const root = document.createElement('div');
   const presentation = boardPresentation('replay', 'red');
@@ -19,9 +19,14 @@ test('preloads enabled artwork once across boards and respects reduced motion', 
     feedback.prepare({ ...presentation, feedback: { audio: false, effects: [] } });
     assert.equal(fetcher.mock.callCount(), 0);
     feedback.prepare(presentation);
-    new BoardFeedback(root, { assetUrl: path => prefix + path }).prepare(presentation);
+    const other = new BoardFeedback(root, { assetUrl: path => prefix + path });
+    other.prepare(presentation);
+    assert.equal(fetcher.mock.callCount(), 0);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    other.destroy();
     assert.equal(fetcher.mock.callCount(), 3);
     reduced.prepare(presentation);
+    await new Promise(resolve => setTimeout(resolve, 0));
     assert.equal(fetcher.mock.callCount(), 3);
   } finally {
     feedback.destroy();
@@ -29,7 +34,60 @@ test('preloads enabled artwork once across boards and respects reduced motion', 
   }
 });
 
-test('shared feedback starts during travel, synchronizes paired effects and clears on navigation', async () => {
+test('a quiet Jungle board prepares audio on promotion and follows scoped settings even with reduced motion', () => {
+  const root = document.createElement('div');
+  root.dataset.animalCalls = 'true';
+  const calls: boolean[] = [];
+  const feedback = new BoardFeedback(root, {
+    assetUrl: path => path,
+    preloadJungleSounds: enabled => calls.push(enabled),
+    reducedMotion: () => true,
+  });
+  feedback.prepare(boardPresentation('thumbnail', 'red'));
+  assert.deepEqual(calls, []);
+  feedback.prepare(boardPresentation('interactive', 'red'));
+  root.dataset.animalCalls = 'false';
+  root.dispatchEvent(new window.Event('board-appearance-loaded'));
+  feedback.destroy();
+  root.dispatchEvent(new window.Event('board-appearance-loaded'));
+  assert.deepEqual(calls, [true, false]);
+});
+
+test('only warms reachable effects and cancels superseded or destroyed warmups', async t => {
+  const requests: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: URL, options: RequestInit) => {
+    assert.equal(options.priority, 'low');
+    requests.push(url.pathname);
+    return new Response('image bytes');
+  });
+  const frame = document.createElement('div');
+  const root = frame.appendChild(document.createElement('div'));
+  const feedback = new BoardFeedback(root, { assetUrl: path => '/scoped-preload/' + path });
+  const presentation = boardPresentation('interactive', 'red');
+  root.dataset.board = 'jungle-bamboo';
+  root.dataset.pieceSet = 'jungle-portraits';
+  feedback.prepare(presentation);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.deepEqual(requests, []);
+  root.dataset.pieceSet = 'jungle-characters';
+  root.dispatchEvent(new window.Event('board-appearance-loaded'));
+  assert.equal(requests.length, 3);
+  feedback.destroy();
+  frame.className = 'banqi-frame';
+  for (const name of ['rail', 'quiet', 'gone']) {
+    const player = new BoardFeedback(root, { assetUrl: path => '/' + name + '/' + path });
+    player.prepare(presentation);
+    if (name === 'quiet') player.prepare(boardPresentation('preview', 'red'));
+    if (name === 'gone') player.destroy();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    player.destroy();
+  }
+  assert.equal(requests.length, 5);
+  assert.ok(requests.slice(3).every(path => path.startsWith('/rail/') && !path.includes('/capture/')));
+});
+
+test('shared feedback starts during travel, synchronizes paired effects and clears on navigation', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('image bytes'));
   const root = document.createElement('div');
   document.body.append(root);
   let sounds = 0;

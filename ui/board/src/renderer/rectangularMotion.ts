@@ -1,6 +1,6 @@
 import type { AnimPlan } from 'chessgroundx/anim';
 import type { State } from 'chessgroundx/state';
-import type { Key, PieceNode } from 'chessgroundx/types';
+import type { Key, PieceNode, SquareNode } from 'chessgroundx/types';
 import { key2pos, pos2key, posToTranslate, pieceClasses } from 'chessgroundx/util';
 import type { PieceMotion } from 'chessgroundx/xiangqiMotion';
 
@@ -10,10 +10,12 @@ import {
   animateJieqiReveal,
   prepareXiangqiMutation,
   resetXiangqiMotion,
+  resizeIdlePieces,
   syncXiangqiMotion,
   syncDraggedPiece,
 } from '../motion';
 import type { MotionHost, MotionPlan } from '../motion/types';
+import { observeBoardResize, pinnedBoardBounds } from './resize';
 
 const hosts = new WeakMap<State, MotionHost>();
 const plans = new WeakMap<MotionPlan, AnimPlan>();
@@ -22,6 +24,7 @@ const plans = new WeakMap<MotionPlan, AnimPlan>();
 function host(state: State): MotionHost {
   let result = hosts.get(state);
   if (result) return result;
+  const bounds = () => pinnedBoardBounds(state.dom.elements.wrap) ?? state.dom.bounds();
   result = {
     get surface() {
       return state.dom.elements.board;
@@ -55,15 +58,12 @@ function host(state: State): MotionHost {
       return !!state.animation.current;
     },
     cells: () => [state.dimensions.width, state.dimensions.height],
-    size: () => [
-      state.dom.bounds().width / state.dimensions.width,
-      state.dom.bounds().height / state.dimensions.height,
-    ],
+    size: () => {
+      const { width, height } = bounds();
+      return [width / state.dimensions.width, height / state.dimensions.height];
+    },
     point: key =>
-      posToTranslate(state.dom.bounds(), state.dimensions)(
-        key2pos(key as Key),
-        state.orientation === 'white',
-      ),
+      posToTranslate(bounds(), state.dimensions)(key2pos(key as Key), state.orientation === 'white'),
     key: root => (root as PieceNode).cgKey,
     faceId: root => (root as PieceNode).cgPiece,
     concealed: root => (root as PieceNode).cgPiece.includes('_-piece'),
@@ -111,6 +111,19 @@ function motionPlan(plan: AnimPlan): MotionPlan {
 }
 
 export const rectangularMotion: PieceMotion = {
+  observeResize: observeBoardResize,
+  resize(state) {
+    const board = host(state);
+    if (!resizeIdlePieces(board)) return false;
+    // Check squares and premoves live outside the piece layer.
+    for (const square of board.surface.children) {
+      if (square.tagName !== 'SQUARE') continue;
+      const node = square as SquareNode;
+      const [x, y] = board.point(node.cgKey);
+      node.style.transform = `translate(${x}px,${y}px)`;
+    }
+    return true;
+  },
   sync: state => syncXiangqiMotion(host(state)),
   shadow: syncDraggedPiece,
   reset: state => resetXiangqiMotion(host(state)),

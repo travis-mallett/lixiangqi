@@ -1,4 +1,5 @@
 export { createBoard, type BoardView } from './board';
+export { beginResizePreview } from './renderer/resizePreview';
 export {
   applyBoardAppearance,
   preloadBoardImages,

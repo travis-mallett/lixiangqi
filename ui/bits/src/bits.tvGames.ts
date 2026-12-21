@@ -3,6 +3,8 @@ import { pubsub } from 'lib/pubsub';
 import { destroyMiniBoards } from 'lib/view/miniBoard';
 import * as xhr from 'lib/xhr';
 
+import { refreshRecentGames } from './tvRecent';
+
 interface ReplacementResponse {
   id: string;
   html: string;
@@ -110,10 +112,7 @@ site.load.then(() => {
       if (empty) current.append(empty);
       const recent = document.querySelector('.tv-recent');
       const incomingRecent = page.querySelector('.tv-recent');
-      if (recent && incomingRecent) {
-        destroyMiniBoards(recent);
-        recent.replaceChildren(...incomingRecent.childNodes);
-      }
+      if (recent && incomingRecent) refreshRecentGames(recent, incomingRecent);
       pubsub.emit('content-loaded');
     } catch {
       // The next foreground refresh retries a temporarily unavailable channel.

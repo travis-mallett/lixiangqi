@@ -15,6 +15,7 @@ const rules: Rules = (
 Object.assign(globalThis, {
   ResizeObserver: class {
     observe() {}
+    unobserve() {}
     disconnect() {}
   },
   i18n: {

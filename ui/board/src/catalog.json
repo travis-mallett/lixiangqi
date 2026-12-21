@@ -10,8 +10,11 @@
       "coordinateDark": "#2f160c",
       "matchingPieceSet": "default-wood",
       "preview": "images/board/previews/lixiangqi-default.webp",
+      "masters": {
+        "xiangqi-9x10": "images/board/svg/lixiangqi-default.svg"
+      },
       "geometries": {
-        "xiangqi-9x10": "images/board/svg/lixiangqi-default.svg",
+        "xiangqi-9x10": "images/board/baked/lixiangqi-default.svg",
         "minixiangqi-7x7": "images/board/svg/lixiangqi-default-minixiangqi.svg",
         "three-player-xiangqi-135": "images/board/svg/lixiangqi-default-three-player.svg",
         "banqi-4x8": "images/board/svg/banqi-default.svg"

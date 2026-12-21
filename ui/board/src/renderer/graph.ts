@@ -16,6 +16,8 @@ import { annotationBrushes, renderAnnotation } from './annotations';
 import { renderGraphCoordinates } from './graphCoordinates';
 import { graphPoint, validateGraphGeometry } from './graphGeometry';
 import { GraphPieces } from './graphPieces';
+import { observeBoardResize } from './resize';
+import { endResizePreview } from './resizePreview';
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -31,6 +33,8 @@ export class GraphBoardView implements BoardView {
   private readonly coordinates = document.createElementNS(svgNamespace, 'svg');
   private coordinatePerspective?: string;
   private layoutPerspective?: string;
+  private layoutPosition?: BoardPosition;
+  private cancelExternalDrag?: () => void;
   private readonly locations = new Map<Location, HTMLButtonElement>();
   private readonly cleanups: Array<() => void> = [];
   private readonly markListeners = new Set<(marks: readonly BoardMark[]) => void>();
@@ -105,14 +109,15 @@ export class GraphBoardView implements BoardView {
       reducedMotion: () => !!this.options.services.reducedMotion?.(),
       inactivePieceLabel: this.options.services.inactivePieceLabel,
     });
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(() => {
-        this.pieces.reset();
-        this.redraw();
-      });
-      observer.observe(this.surface);
-      this.cleanups.push(() => observer.disconnect());
-    }
+    if (typeof ResizeObserver !== 'undefined')
+      this.cleanups.push(
+        observeBoardResize([this.surface], () => {
+          const bounds = this.surface.getBoundingClientRect();
+          return () => {
+            if (!this.destroyed) this.pieces.resize(bounds);
+          };
+        }),
+      );
     element.classList.toggle('cg-static-preview', this.presentation.motion.duration === 0);
     const events = new (element.ownerDocument.defaultView?.AbortController ?? AbortController)();
     const signal = events.signal;
@@ -152,6 +157,7 @@ export class GraphBoardView implements BoardView {
       return;
     }
     const previous = this.current;
+    endResizePreview(this.element);
     if (['forward', 'optimistic', 'backward'].includes(transition.kind)) this.pieces.prepare();
     else this.pieces.reset();
     this.current = { ...position, pieces: new Map(position.pieces) };
@@ -166,6 +172,7 @@ export class GraphBoardView implements BoardView {
     if (!Number.isFinite(presentation.motion.duration) || presentation.motion.duration < 0)
       throw new Error('Invalid board motion duration');
     graphPoint(this.geometry, this.locations.keys().next().value!, presentation.perspective);
+    endResizePreview(this.element);
     this.pieces.reset();
     this.presentation = presentation;
     this.feedback.prepare(presentation);
@@ -188,6 +195,7 @@ export class GraphBoardView implements BoardView {
 
   redraw(): void {
     if (this.destroyed) return;
+    endResizePreview(this.element);
     this.updateSurface();
     this.pieces.redraw();
   }
@@ -196,7 +204,8 @@ export class GraphBoardView implements BoardView {
     const rotated = this.layoutPerspective !== this.presentation.perspective;
     this.layoutPerspective = this.presentation.perspective;
     this.element.classList.toggle('cg-static-preview', !this.pieces.enabled);
-    this.artwork.style.transform = `rotate(${this.geometry.rotations[this.presentation.perspective]}deg)`;
+    if (rotated)
+      this.artwork.style.transform = `rotate(${this.geometry.rotations[this.presentation.perspective]}deg)`;
     this.coordinates.style.display = this.presentation.coordinates ? '' : 'none';
     this.element.classList.toggle('graph-board--coordinates', this.presentation.coordinates);
     if (this.presentation.coordinates && this.coordinatePerspective !== this.presentation.perspective) {
@@ -212,15 +221,19 @@ export class GraphBoardView implements BoardView {
         node.style.left = `${(100 * x) / this.geometry.width}%`;
         node.style.top = `${(100 * y) / this.geometry.height}%`;
       }
-      const piece = this.current.pieces.get(location);
-      node.classList.toggle('occupied', !!piece);
-      const controlled =
-        piece?.face === 'up' && piece.controller !== undefined && piece.controller !== piece.participant;
-      node.classList.toggle('controlled', controlled);
-      if (controlled) node.dataset.controller = piece.controller ?? 'neutral';
-      else delete node.dataset.controller;
+      if (this.current !== this.layoutPosition) {
+        const piece = this.current.pieces.get(location);
+        node.classList.toggle('occupied', !!piece);
+        node.classList.toggle('oc', !!piece);
+        const controlled =
+          piece?.face === 'up' && piece.controller !== undefined && piece.controller !== piece.participant;
+        node.classList.toggle('controlled', controlled);
+        if (controlled) node.dataset.controller = piece.controller ?? 'neutral';
+        else delete node.dataset.controller;
+        const label = `${location}${piece ? ` ${piece.participant ?? ''} ${piece.face === 'up' ? piece.role : 'concealed'}` : ''}${controlled ? ` (${piece.controller ?? 'neutral'})` : ''}`;
+        if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
+      }
       node.classList.toggle('xiangqi-lift-origin', this.presentation.highlight && this.selected === location);
-      node.classList.toggle('oc', !!piece);
       node.classList.toggle(
         'check',
         this.presentation.highlight && !!this.current.checked?.includes(location),
@@ -232,8 +245,6 @@ export class GraphBoardView implements BoardView {
           candidates.includes(location),
       );
       node.classList.toggle('current-premove', !!this.premove?.includes(location));
-      const label = `${location}${piece ? ` ${piece.participant ?? ''} ${piece.face === 'up' ? piece.role : 'concealed'}` : ''}${controlled ? ` (${piece.controller ?? 'neutral'})` : ''}`;
-      if (node.getAttribute('aria-label') !== label) node.setAttribute('aria-label', label);
       const pressed = String(this.selected === location);
       if (node.getAttribute('aria-pressed') !== pressed) node.setAttribute('aria-pressed', pressed);
       const tabIndex =
@@ -244,6 +255,7 @@ export class GraphBoardView implements BoardView {
             : -1;
       if (node.tabIndex !== tabIndex) node.tabIndex = tabIndex;
     }
+    this.layoutPosition = this.current;
     if (rotated) this.drawMarks();
   }
 
@@ -280,6 +292,7 @@ export class GraphBoardView implements BoardView {
       pieces.delete(from);
       pieces.set(to, piece);
       this.current = { ...this.current, pieces };
+      this.displayedPosition = undefined;
       input.onChange(new Map(pieces));
     } else if (input.mode === 'play') {
       if (this.allowsMove(from, to)) {
@@ -491,6 +504,7 @@ export class GraphBoardView implements BoardView {
   dragPiece(piece: VisiblePiece, event: MouseEvent | TouchEvent): void {
     if (this.interaction.mode !== 'edit') throw new Error('Piece placement requires edit mode');
     event.preventDefault();
+    this.cancelExternalDrag?.();
     const finish = (e: MouseEvent | TouchEvent) => {
       const point = 'changedTouches' in e ? e.changedTouches[0] : e;
       const location = point && this.locationAt([point.clientX, point.clientY]);
@@ -498,20 +512,24 @@ export class GraphBoardView implements BoardView {
       if (location && !this.destroyed && this.interaction.mode === 'edit') this.place(location, piece);
     };
     const cleanup = () => {
+      this.cancelExternalDrag = undefined;
       document.removeEventListener('mouseup', finish);
       document.removeEventListener('touchend', finish);
       document.removeEventListener('touchcancel', cleanup);
+      window.removeEventListener('blur', cleanup);
     };
     document.addEventListener('mouseup', finish);
     document.addEventListener('touchend', finish);
     document.addEventListener('touchcancel', cleanup);
-    this.onDestroy(cleanup);
+    window.addEventListener('blur', cleanup);
+    this.cancelExternalDrag = cleanup;
   }
 
   cancelInput(): void {
+    this.cancelExternalDrag?.();
     if (this.pointer && this.surface.hasPointerCapture?.(this.pointer.id))
       this.surface.releasePointerCapture(this.pointer.id);
-    if (this.pointer) this.releaseDrag(this.pointer.from);
+    if (!this.destroyed && this.pointer) this.releaseDrag(this.pointer.from);
     this.pointer = undefined;
     this.selected = undefined;
     this.redraw();
@@ -566,8 +584,9 @@ export class GraphBoardView implements BoardView {
   }
   destroy(): void {
     if (this.destroyed) return;
-    this.cancelInput();
+    endResizePreview(this.element);
     this.destroyed = true;
+    this.cancelInput();
     this.feedback.destroy();
     this.pieces.destroy();
     this.cleanups.splice(0).forEach(cleanup => cleanup());

@@ -245,7 +245,13 @@ test(
         delays: [10],
       }),
     );
+    const clock = document.createElement('span');
+    clock.className = 'mini-game__clock--white';
+    node.append(clock);
     initMiniGame(node);
+    const clockText = clock.firstChild;
+    assert.equal(clock.textContent, '0:30');
+    assert.ok(clock.classList.contains('clock--run'));
     const replayed = Promise.withResolvers<void>();
     const ground = getBoard(node.querySelector('.cg-wrap')!)!;
     const display = ground.display.bind(ground);
@@ -256,6 +262,8 @@ test(
     assert.equal(ground.position().pieces.has('a4'), true);
     assert.equal(node.querySelectorAll('cg-board piece').length, 32);
     await replayed.promise;
+    assert.equal(clock.firstChild, clockText, 'ticks in the same second retain the text node');
+    assert.ok(!clock.classList.contains('clock--run'));
     assert.equal(ground.position().pieces.has('a4'), false);
     assert.equal(ground.position().pieces.get('a5')?.role, 'soldier');
   },

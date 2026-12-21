@@ -35,7 +35,6 @@ export function initModule(): void {
         continue;
       }
       const board = createXiangqiBoard(element, state, websiteBoardPresentation({}, 'thumbnail', 'red'));
-      board.setInteraction({ mode: 'display' });
       boards.set(element, { view: board, encoded });
     }
   };
