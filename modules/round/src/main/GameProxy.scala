@@ -89,7 +89,7 @@ private object GameProxy:
   // before publishing the correction, even when the moves were still batched.
   def shouldFlushProgress(p: Progress): Boolean =
     p.origin.metadata.rewoundPlies != p.game.metadata.rewoundPlies ||
-    p.statusChanged || p.game.isSimul || (p.game.hasCorrespondenceClock && p.game.ranked)
+      p.statusChanged || p.game.isSimul || (p.game.hasCorrespondenceClock && p.game.ranked)
 
   class Dependencies(
       val gameRepo: GameRepo,

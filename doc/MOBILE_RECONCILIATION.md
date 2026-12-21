@@ -30,7 +30,9 @@ or correction. Same-turn recovery retains the original timing, acknowledgement
 ID and navigation protection. The round actor checks the originating revision
 before recording lag or applying a player move. Each undo increments a sparse
 rewound-ply count so a repeated position cannot revive a stale request.
-Existing records start at zero. No migration or additional database write.
+Existing records start at zero. No migration is needed. Accepted takebacks
+flush the new revision before notifying clients, even if unsaved moves
+cancel out. Ordinary moves retain the existing write batching.
 
 Adult and Kids submit one HTTP request per move. Both send the revision
 from the authoritative game stream and reconcile interrupted submissions from
