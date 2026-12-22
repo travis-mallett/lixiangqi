@@ -1,5 +1,6 @@
 import { h } from 'snabbdom';
 
+import { isTouchDevice } from 'lib/device';
 import { formatClock } from 'lib/setup/timeControl';
 import { bind } from 'lib/view';
 
@@ -74,6 +75,7 @@ export const render = (ctrl: LobbyController, allHooks: Hook[]) => {
           'click',
           e => {
             let el = e.target as HTMLElement;
+            if (isTouchDevice() && el.closest('.mobile-powertip')) return;
             do {
               el = el.parentNode as HTMLElement;
               if (el.nodeName === 'TR') {

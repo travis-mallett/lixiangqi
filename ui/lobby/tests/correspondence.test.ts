@@ -12,6 +12,7 @@ import correspondence from '../src/view/correspondence';
 import { render as realTime } from '../src/view/realTime/list';
 
 document.documentElement.lang = 'en';
+window.matchMedia = globalThis.matchMedia;
 const { default: correspondenceDeck } = await import('../src/view/correspondenceDeck');
 Object.assign(site.asset, { loadEsm: async () => {} });
 
