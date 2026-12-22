@@ -1,5 +1,27 @@
 # Website and mobile reconciliation
 
+## December 22, 2026 — Lobby touch usernames
+
+Website base `04488d579ddc0e752503d845c6778c4078add3df`. The real-time
+lobby row handler now leaves touches inside `.mobile-powertip` to the existing
+profile tooltip. This prevents unintended joins and cancellation of one's own
+offer while preserving deliberate row selection. Adapted from
+[lichess-org/lila#22892](https://github.com/lichess-org/lila/pull/22892)
+by johndoknjas, merge `151660a07a715d30fece4f933b9d064352598834`, under
+the existing AGPL-3.0-or-later license; no upstream commit was imported.
+
+Review of `56c5c23fd8eb` reproduced unintended joins on a touchscreen with
+a mouse and ignored mouse clicks on a touch-first device. The handler now
+uses the click's pointer type when available and falls back to the shared
+device check. Regression tests cover both combinations, nested username
+content, deliberate joins and cancellations, anonymous viewers and variants.
+
+Checked both native sources and ran the reconciliation scanner. LiXiangQi
+Mobile uses a single tappable offer row with a non-interactive PlayerName.
+Xiangqi Kids uses separate matchmaking and cancel buttons. Neither has a
+nested profile action to protect. No native changes, queue entries or
+checkpoint advances are needed. Rebuild the web assets only.
+
 ## December 21, 2026 — Jieqi capture rows and signed-in homepage
 
 Reviewed website base `9161f1d07352`. Working SHA-256 prefixes are

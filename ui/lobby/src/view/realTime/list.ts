@@ -1,5 +1,6 @@
 import { h } from 'snabbdom';
 
+import { isTouchDevice } from 'lib/device';
 import { formatClock } from 'lib/setup/timeControl';
 import { bind } from 'lib/view';
 
@@ -73,14 +74,14 @@ export const render = (ctrl: LobbyController, allHooks: Hook[]) => {
         hook: bind(
           'click',
           e => {
-            let el = e.target as HTMLElement;
-            do {
-              el = el.parentNode as HTMLElement;
-              if (el.nodeName === 'TR') {
-                return el.dataset['id'] ? ctrl.clickHook(el.dataset['id']) : undefined;
-              }
-            } while (el.nodeName !== 'TABLE');
-            return undefined;
+            const target = e.target as HTMLElement;
+            if (target.closest('.mobile-powertip')) {
+              // A touchscreen and mouse can share the same primary pointer setting.
+              const touch = e.pointerType ? e.pointerType === 'touch' : isTouchDevice();
+              if (touch) return;
+            }
+            const id = target.closest('tr')?.dataset['id'];
+            return id ? ctrl.clickHook(id) : undefined;
           },
           ctrl.redraw,
         ),

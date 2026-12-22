@@ -12,6 +12,7 @@ import correspondence from '../src/view/correspondence';
 import { render as realTime } from '../src/view/realTime/list';
 
 document.documentElement.lang = 'en';
+window.matchMedia = query => ({ ...globalThis.matchMedia(query), matches: query.includes('pointer: fine') });
 const { default: correspondenceDeck } = await import('../src/view/correspondenceDeck');
 Object.assign(site.asset, { loadEsm: async () => {} });
 
@@ -384,7 +385,10 @@ test('live two-player and three-player offers share one header and preserve sepa
   assert(rows[1].classList.contains('hooks__variant-divider'));
   assert.equal(rows[2].dataset['kingdom'], 'kingdom1');
   rows[1].querySelector<HTMLElement>('td')!.click();
-  root.querySelector<HTMLElement>('tr[data-id="hook1"] td')!.click();
+  const username = root.querySelector<HTMLElement>('tr[data-id="hook1"] .mobile-powertip')!;
+  username.dispatchEvent(new window.PointerEvent('click', { bubbles: true, pointerType: 'touch' }));
+  assert.deepEqual(clicks, []);
+  username.click();
   root.querySelector<HTMLElement>('tr[data-kingdom="kingdom1"] td')!.click();
   assert.deepEqual(clicks, ['hook:hook1', 'kingdom:kingdom1']);
 });
