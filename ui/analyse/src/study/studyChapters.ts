@@ -159,20 +159,42 @@ export const gameLinksListener = (select: ChapterSelect) => (elm: HTMLElement) =
     { passive: false },
   );
 
-function onListUpdate({ chapters, members }: StudyCtrl, vnode: VNode) {
-  const vData = vnode.data!.li!;
-  const el = vnode.elm as HTMLElement;
+interface ListState {
+  pending?: Promise<typeof Sortable>;
+  sortable?: Sortable;
+}
 
+function destroySortable({ data }: VNode) {
+  const state: ListState = data!.li;
+  state.pending = undefined;
+  state.sortable?.destroy();
+  state.sortable = undefined;
+}
+
+async function onListUpdate({ chapters, members }: StudyCtrl, vnode: VNode) {
+  const state: ListState = vnode.data!.li;
+  const el = vnode.elm as HTMLElement;
   chapters.scroller.scrollIfNeeded(el);
 
-  if (members.canContribute() && chapters.list.size() > 1 && !vData.sortable) {
-    site.asset.loadEsm<typeof Sortable>('sortable.esm', { npm: true }).then(s => {
-      vData.sortable = s.create(el, {
-        draggable: '.draggable',
-        handle: 'ontouchstart' in window ? 'span' : undefined,
-        onSort: () => chapters.sort(vData.sortable.toArray()),
-      });
+  const canSort = () => members.canContribute() && chapters.list.size() > 1;
+  if (!canSort()) return destroySortable(vnode);
+  if (state.sortable || state.pending) return;
+
+  const pending = site.asset.loadEsm<typeof Sortable>('sortable.esm', { npm: true });
+  state.pending = pending;
+  try {
+    const module = await pending;
+    if (state.pending !== pending || !canSort()) return;
+    const sortable = module.create(el, {
+      draggable: '.draggable',
+      handle: 'ontouchstart' in window ? 'span' : undefined,
+      onSort: () => chapters.sort(sortable.toArray()),
     });
+    state.sortable = sortable;
+  } catch (error) {
+    console.error(error);
+  } finally {
+    if (state.pending === pending) state.pending = undefined;
   }
 }
 
@@ -210,10 +232,7 @@ export function view(ctrl: StudyCtrl): VNode {
             vnode.data!.li = old.data!.li;
             onListUpdate(ctrl, vnode);
           },
-          destroy: vnode => {
-            const sortable: Sortable = vnode.data!.li!.sortable;
-            if (sortable) sortable.destroy();
-          },
+          destroy: destroySortable,
         },
       },
       allChapters.map((chapter, i) => {

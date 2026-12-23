@@ -1,5 +1,19 @@
 # Website and mobile reconciliation
 
+## December 23, 2026 — Study chapter sorting
+
+PR #4 (`678e5e561dcb`) prevents repeated chapter list redraws from creating
+multiple SortableJS instances while the browser loads the module. Removing
+the list, losing editing rights or dropping to one chapter retires the
+sorter and invalidates any unfinished request. Tests cover redraws, retries,
+removal, permission changes and drag ordering.
+
+The reconciliation scanner and both sibling checkouts were reviewed.
+LiXiangQi Mobile's native analysis tools do not use the website's chapter
+list. Xiangqi Kids has no study editor. Neither uses SortableJS. The chapter
+order message and permission contract stay the same. No app changes, queue
+entries or checkpoint advances. Rebuild the website assets only.
+
 ## December 23, 2026 — Narrow crosstable results
 
 PR #1 (`b2211135e494`, stylesheet blob `31975128774a`) counts the last
