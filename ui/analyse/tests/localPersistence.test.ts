@@ -261,7 +261,9 @@ test('LocalAnalysis batch evaluation runs and saves evaluations and mistake judg
               nps: 1000,
               timeMs: 200,
               score: { redCp },
-              lines: [{ multipv: 1, depth: 14, score: { redCp }, pvMoves: ['b10c8'] }],
+              lines: [
+                { multipv: 1, depth: 14, seldepth: 14, score: { redCp }, pvMoves: ['b10c8'], wxfMoves: [] },
+              ],
             },
             true,
           );
@@ -569,7 +571,9 @@ test('ChessDB cloud book evaluations feed LiveAnnotate and mark blunders', () =>
     {
       available: true,
       source: 'https://www.chessdb.cn/',
-      moves: [{ move: 'b10c8', notation: 'h2+3', score: -25, pvMoves: ['b10c8'], wxfMoves: ['h2+3'] }],
+      moves: [
+        { move: 'b10c8', notation: 'h2+3', score: -25, note: '', pvMoves: ['b10c8'], wxfMoves: ['h2+3'] },
+      ],
     },
     parent.fen,
   );
@@ -582,7 +586,9 @@ test('ChessDB cloud book evaluations feed LiveAnnotate and mark blunders', () =>
     {
       available: true,
       source: 'https://www.chessdb.cn/',
-      moves: [{ move: 'e2e6', notation: 'C5+3', score: 1081, pvMoves: ['e2e6'], wxfMoves: ['C5+3'] }],
+      moves: [
+        { move: 'e2e6', notation: 'C5+3', score: 1081, note: '', pvMoves: ['e2e6'], wxfMoves: ['C5+3'] },
+      ],
     },
     child.fen,
   );

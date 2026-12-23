@@ -1,3 +1,5 @@
 {
-  "extends": "../../.test/tsconfig.test.json"
+  "extends": "../../.test/tsconfig.test.json",
+  "compilerOptions": { "isolatedDeclarations": false },
+  "references": [{ "path": "../../lib" }]
 }

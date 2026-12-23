@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { h, init } from 'snabbdom';
 
+import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
+
 import { GlyphForm } from '../src/annotations/glyphForm';
 import type AnalyseCtrl from '../src/ctrl';
 import { StudyPersistence } from '../src/persistence';
 import { DescriptionCtrl } from '../src/study/description';
 import { render as lessonEditor } from '../src/study/gamebook/gamebookEdit';
-import type { StudyChapterConfig } from '../src/study/interfaces';
+import type { ChapterPreview, StudyChapterConfig } from '../src/study/interfaces';
 import type StudyCtrl from '../src/study/studyCtrl';
 
 document.documentElement.lang = 'en';
@@ -65,6 +67,21 @@ test('rapid independent tag and glyph edits are neither dropped nor retargeted',
   assert.equal((sent[2] as { data: { chapterId: string } }).data.chapterId, 'one');
 });
 
+function preview(id: string, name: string): ChapterPreview {
+  return {
+    id,
+    name,
+    fen: XIANGQI_START_FEN,
+    position: { initialFen: XIANGQI_START_FEN, moves: [], ruleset: 'tiantian-v1' },
+    orientation: 'red',
+    playing: false,
+  };
+}
+
+function config({ id, name }: ChapterPreview): StudyChapterConfig {
+  return { id, name, practice: false, gamebook: false };
+}
+
 test('late chapter configuration responses cannot reopen or replace the selected editor', async () => {
   const responses: ((data: StudyChapterConfig) => void)[] = [];
   const form = new StudyChapterEditForm(
@@ -73,27 +90,28 @@ test('late chapter configuration responses cannot reopen or replace the selected
     false,
     () => {},
   );
-  const one = { id: 'one', name: 'One' } as StudyChapterConfig;
-  const two = { id: 'two', name: 'Two' } as StudyChapterConfig;
+  const one = preview('one', 'One');
+  const two = preview('two', 'Two');
   form.open(one);
   form.open(two);
-  responses[0](one);
+  responses[0](config(one));
   await Promise.resolve();
   assert.equal(form.current(), two);
   form.current(null);
-  responses[1](two);
+  responses[1](config(two));
   await Promise.resolve();
   assert.equal(form.current(), null);
 });
 
 test('failed chapter configuration loading can be retried', async () => {
   let requests = 0;
-  const data = { id: 'one', name: 'One' } as StudyChapterConfig;
+  const data = preview('one', 'One');
+  const loaded = config(data);
   const form = new StudyChapterEditForm(
     () => {},
     async () => {
       if (++requests === 1) throw new Error('offline');
-      return data;
+      return loaded;
     },
     false,
     () => {},
@@ -104,15 +122,10 @@ test('failed chapter configuration loading can be retried', async () => {
   form.open(data);
   await Promise.resolve();
   assert.equal(form.failed, false);
-  assert.equal(form.current(), data);
+  assert.equal(form.current(), loaded);
 });
 
 test('lesson edits follow a reloaded node and flush to their captured position on navigation', t => {
-  const originalI18n = globalThis.i18n;
-  globalThis.i18n = { study: {} } as I18n;
-  t.after(() => {
-    globalThis.i18n = originalI18n;
-  });
   const originalAsset = site.asset;
   site.asset = { loadCssPath: () => {} } as unknown as Site['asset'];
   t.after(() => {

@@ -10,90 +10,75 @@ import {
   formatEvalMoveLabel,
   resolveDotOffsets,
 } from '../src/evalChart/evalBranches';
+import { treePosition } from './fixtures';
 
 function makeEvaluatedTree(): TreeNodeBase {
   return {
     id: '',
-    ply: 0,
-    fen: 'root',
+    ...treePosition('root', 0),
     eval: { cp: 20, fen: 'root', knodes: 0, depth: 15, pvs: [] },
-    state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
     children: [
       {
         id: 'h2e2',
-        ply: 1,
-        fen: 'p1',
+        ...treePosition('p1', 1),
         uci: 'h2e2',
         notation: 'C2=5',
         chineseNotation: '炮二平五',
         eval: { cp: 35, fen: 'p1', knodes: 0, depth: 16, pvs: [] },
-        state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
         children: [
           {
             id: 'h9g7',
-            ply: 2,
-            fen: 'p2-main',
+            ...treePosition('p2-main', 2),
             uci: 'h9g7',
             notation: 'h8+7',
             chineseNotation: '馬８進７',
             eval: { cp: 25, fen: 'p2-main', knodes: 0, depth: 16, pvs: [] },
-            state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
             children: [
               {
                 id: 'h1g3',
-                ply: 3,
-                fen: 'p3-main',
+                ...treePosition('p3-main', 3),
                 uci: 'h1g3',
                 notation: 'H2+3',
                 chineseNotation: '傌二進三',
                 eval: { cp: 40, fen: 'p3-main', knodes: 0, depth: 16, pvs: [] },
-                state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
                 children: [],
               },
             ],
           },
           {
             id: 'h7e7',
-            ply: 2,
-            fen: 'p2-var1',
+            ...treePosition('p2-var1', 2),
             uci: 'h7e7',
             notation: 'c8=5',
             chineseNotation: '炮８平５',
             eval: { cp: -40, fen: 'p2-var1', knodes: 0, depth: 16, pvs: [] },
-            state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
             children: [
               {
                 id: 'h1g3',
-                ply: 3,
-                fen: 'p3-var1',
+                ...treePosition('p3-var1', 3),
                 uci: 'h1g3',
                 notation: 'H2+3',
                 chineseNotation: '傌二進三',
                 eval: { cp: -15, fen: 'p3-var1', knodes: 0, depth: 16, pvs: [] },
-                state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
                 children: [],
               },
             ],
           },
           {
             id: 'e6e5',
-            ply: 2,
-            fen: 'p2-var2',
+            ...treePosition('p2-var2', 2),
             uci: 'e6e5',
             notation: 'p5+1',
             chineseNotation: '卒５進１',
             eval: { cp: 120, fen: 'p2-var2', knodes: 0, depth: 16, pvs: [] },
-            state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
             children: [],
           },
           {
             id: 'a9a8',
-            ply: 2,
-            fen: 'p2-unevaluated',
+            ...treePosition('p2-unevaluated', 2),
             uci: 'a9a8',
             notation: 'r1+1',
             comp: true,
-            state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
             children: [],
           },
         ],
@@ -207,12 +192,10 @@ test('extractEvalBranches includes live engine ceval on newly added moves and pr
   const var2 = tree.children![0].children![2];
   var2.children!.push({
     id: 'b3e3',
-    ply: 3,
-    fen: 'p3-live',
+    ...treePosition('p3-live', 3),
     uci: 'b3e3',
     notation: 'C8=5',
     ceval: { cp: 510, fen: 'p3-live', depth: 18, nodes: 5000, millis: 800, pvs: [] },
-    state: { variant: 'xiangqi', legalMoves: [] } as TreeNodeBase['state'],
     children: [],
   });
   // Update an existing move with a newer live ceval

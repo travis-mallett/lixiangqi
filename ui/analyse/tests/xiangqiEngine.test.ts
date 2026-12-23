@@ -10,13 +10,13 @@ import { renderXiangqiEngine, renderXiangqiGauge } from '../src/view/xiangqiEngi
 test('shared study engine uses canonical analysis board settings, obeys concealment and permissions, and remounts after disposal', () => {
   const previous = window.matchMedia;
   const lifetimes: AbortSignal[] = [];
-  window.matchMedia = () =>
-    ({
-      matches: false,
-      addEventListener: (_event, _listener, options) => {
-        lifetimes.push((options as AddEventListenerOptions).signal!);
-      },
-    }) as MediaQueryList;
+  window.matchMedia = query => ({
+    ...globalThis.matchMedia(query),
+    addEventListener(_event: string, _listener: unknown, options?: boolean | AddEventListenerOptions) {
+      assert.ok(typeof options === 'object' && options.signal);
+      lifetimes.push(options.signal);
+    },
+  });
   const evaluation = {
     cp: -125,
     depth: 15,
@@ -37,6 +37,7 @@ test('shared study engine uses canonical analysis board settings, obeys concealm
   let requestedScope: string | undefined;
   const engine = { id: 'pikafish', name: 'Pikafish', maxHash: 256 };
   const ctrl = {
+    redraw,
     variantKey: 'xiangqi',
     node: { fen: 'root w - - 0 1', ceval: evaluation },
     path: 'h2e2',
@@ -96,10 +97,9 @@ test('shared study engine uses canonical analysis board settings, obeys concealm
   const mount = document.createElement('div');
   document.body.append(mount);
   let vnode = patch(mount, h('div', [renderXiangqiGauge(ctrl), ...renderXiangqiEngine(ctrl)]));
-  const redraw = () => {
+  function redraw() {
     vnode = patch(vnode, h('div', [renderXiangqiGauge(ctrl), ...renderXiangqiEngine(ctrl)]));
-  };
-  ctrl.redraw = redraw;
+  }
   try {
     assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv:not(.placeholder)').length, 2);
     assert.equal(document.querySelector('.xiangqi-eval__score')!.textContent, '−1.25');

@@ -7,43 +7,36 @@ import { completeNode } from 'lib/tree/node';
 import { GameNotebook } from '../src/gameNotebook';
 import { SettingsCtrl } from '../src/settingsCtrl';
 import { settingsView } from '../src/view/settingsView';
+import { stubTranslations, treePosition } from './fixtures';
 
-test('in-game settings render only appearance controls without engine shortcut help', () => {
-  const oldHtml = globalThis.$html,
-    oldI18n = globalThis.i18n;
-  globalThis.$html = (strings, ...values) => strings.reduce((s, part, i) => s + part + (values[i] ?? ''), '');
-  globalThis.i18n = new Proxy(
-    {},
-    { get: (_, namespace) => new Proxy({}, { get: (_, key) => `${String(namespace)}.${String(key)}` }) },
-  ) as typeof i18n;
-  try {
-    const view = settingsView(new SettingsCtrl(undefined, true));
-    assert.deepEqual(
-      [...view.querySelectorAll<HTMLInputElement>('input')].map(input => input.dataset.key),
-      ['inline', 'disclosureMode', 'showVariationArrows', 'showMoveAnnotationsOnBoard'],
-    );
-    assert.equal(view.querySelector('.help-container'), null);
-    assert.equal(view.querySelector('.show-all'), null);
-  } finally {
-    globalThis.$html = oldHtml;
-    globalThis.i18n = oldI18n;
-  }
+test('in-game settings render only appearance controls without engine shortcut help', t => {
+  stubTranslations(
+    t,
+    new Proxy(
+      {},
+      { get: (_, namespace) => new Proxy({}, { get: (_, key) => `${String(namespace)}.${String(key)}` }) },
+    ),
+    (strings, ...values) => strings.reduce((s, part, i) => s + part + (values[i] ?? ''), ''),
+  );
+  const view = settingsView(new SettingsCtrl(undefined, true));
+  assert.deepEqual(
+    [...view.querySelectorAll<HTMLInputElement>('input')].map(input => input.dataset.key),
+    ['inline', 'disclosureMode', 'showVariationArrows', 'showMoveAnnotationsOnBoard'],
+  );
+  assert.equal(view.querySelector('.help-container'), null);
+  assert.equal(view.querySelector('.show-all'), null);
 });
 
 const node = (id: string, ply: number, children: any[] = [], extras = {}) => ({
   id,
   uci: id,
-  fen: `position-${id}`,
-  ply,
-  state: { fen: `position-${id}`, ply, turn: ply % 2 ? 'black' : 'red', legalMoves: [], check: false } as any,
+  ...treePosition(`position-${id}`, ply),
   children,
   ...extras,
 });
 const root = (children: any[] = []) =>
   completeNode({
-    fen: 'initial',
-    ply: 0,
-    state: { fen: 'initial', ply: 0, turn: 'red', legalMoves: [], check: false } as any,
+    ...treePosition('initial', 0),
     children,
   });
 function notebook(recorded: any, saved?: any, ownTurn = false) {

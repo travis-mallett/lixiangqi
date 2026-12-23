@@ -19,7 +19,9 @@ function setup(ids: string[], writing = true) {
       : undefined,
     finishMove: (path: string) => followed.push(path),
   } as unknown as AnalyseCtrl;
-  const socket = make((type, data) => sent.push({ type, data }), ctrl);
+  const socket = make((type, ...[data]) => {
+    sent.push({ type, data });
+  }, ctrl);
   return { socket, children, privateMoves, followed, sent };
 }
 

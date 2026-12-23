@@ -59,7 +59,7 @@ function doneWithMistakes({ spoken, ctrl, focusFriendlyHook }: RetroContext, pre
   ];
 }
 
-let debounceRedraw: number;
+let debounceRedraw: ReturnType<typeof setTimeout>;
 
 const retroStateView = {
   offTrack({ spoken, ctrl, moveStyle, focusFriendlyHook }: RetroContext): LooseVNodes {

@@ -192,7 +192,7 @@ function setupHoverHelp(view: HTMLElement) {
   const helpEl = () => view.querySelector<HTMLElement>('.help-container')!.firstElementChild!;
   const helpPanes = { keyboardHelp: helpEl() } as Record<string, Element>;
 
-  let hoverTimeout: number;
+  let hoverTimeout: ReturnType<typeof setTimeout>;
   view.querySelectorAll<HTMLElement>('.hover-help').forEach(el => {
     const key = el.dataset.key as SettingKey;
     const setting = settings[key];

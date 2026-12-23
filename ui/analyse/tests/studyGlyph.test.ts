@@ -5,6 +5,7 @@ import { attributesModule, classModule, h, init } from 'snabbdom';
 import { GlyphForm, view, viewDisabled } from '../src/annotations/glyphForm';
 import type AnalyseCtrl from '../src/ctrl';
 import { StudyPersistence } from '../src/persistence';
+import { stubTranslations } from './fixtures';
 
 const palette = {
   move: [{ id: 1, symbol: '!', name: 'Good move' }],
@@ -13,12 +14,10 @@ const palette = {
 };
 
 test('study glyph palette loads once, recovers from failure, and annotates the selected native move', async t => {
-  const translations = globalThis.i18n;
-  globalThis.i18n = {
+  stubTranslations(t, {
     site: { loading: 'Loading…', retry: 'Retry' },
     study: { glyphsFailedToLoad: 'Could not load annotation glyphs.' },
-  } as I18n;
-  t.after(() => (globalThis.i18n = translations));
+  });
   Object.defineProperty(globalThis, 'MouseEvent', { value: window.MouseEvent, configurable: true });
   t.after(() => Reflect.deleteProperty(globalThis, 'MouseEvent'));
   document.documentElement.lang = 'en-GB';

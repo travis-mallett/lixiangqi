@@ -145,7 +145,7 @@ test('pending file read cannot submit the previously selected notation', async t
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'automatic',
+    orientation: 'auto',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -162,15 +162,16 @@ test('failed batch import preserves input, the original file, and the open form 
   const file = new File([text], 'keep.pgn');
   await ctrl.loadPgn(file.text(), file);
   let requests = 0;
-  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+  t.mock.method(globalThis, 'fetch', async (_url: RequestInfo | URL, init?: RequestInit) => {
+    assert.ok(init?.body instanceof FormData);
     requests++;
-    assert.equal((init!.body as FormData).get('pgn'), text);
+    assert.equal(init.body.get('pgn'), text);
     return new Response('Unclosed value for header ChapterDescription', { status: 400 });
   });
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'automatic',
+    orientation: 'auto',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -197,7 +198,7 @@ test('successful import clears accepted input and original file before reopening
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'automatic',
+    orientation: 'auto',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -255,7 +256,7 @@ test('known success clears accepted content across reopen or source edits and pr
     const data = {
       name: 'Example',
       pgn: ctrl.pgn.text,
-      orientation: 'automatic' as const,
+      orientation: 'auto' as const,
       mode: 'normal' as const,
       isDefaultName: false,
     };
@@ -299,14 +300,15 @@ test('a failed import reports the previous request, retains new input, and allow
   ctrl.pgn.edit('Submitted input');
   let resolve!: (response: Response) => void;
   const submitted: string[] = [];
-  t.mock.method(globalThis, 'fetch', (_url, init) => {
-    submitted.push((init!.body as FormData).get('pgn') as string);
+  t.mock.method(globalThis, 'fetch', (_url: RequestInfo | URL, init?: RequestInit) => {
+    assert.ok(init?.body instanceof FormData);
+    submitted.push(init.body.get('pgn') as string);
     return new Promise<Response>(r => (resolve = r));
   });
   const pending = ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'automatic',
+    orientation: 'auto',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -321,7 +323,7 @@ test('a failed import reports the previous request, retains new input, and allow
   const retry = ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'automatic',
+    orientation: 'auto',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -342,7 +344,7 @@ test('confirmed success clears accepted content without cancelling an explicit r
     const pending = ctrl.submit({
       name: 'Example',
       pgn: ctrl.pgn.text,
-      orientation: 'automatic',
+      orientation: 'auto',
       mode: 'normal',
       isDefaultName: false,
     });
@@ -390,7 +392,7 @@ test('network failure retains input without retry and renders an uncertain-outco
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'automatic',
+    orientation: 'auto',
     mode: 'normal',
     isDefaultName: false,
   });

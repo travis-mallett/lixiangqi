@@ -213,7 +213,16 @@ test('Jieqi chapter analysis passes observation, caps threads to 1, and trims pr
             nps: 500,
             timeMs: 300,
             score: { redCp: 35 },
-            lines: [{ multipv: 1, depth: 8, score: { redCp: 35 }, pvMoves: ['a4a5', 'a7a6', 'a5a6'] }],
+            lines: [
+              {
+                multipv: 1,
+                depth: 8,
+                seldepth: 8,
+                score: { redCp: 35 },
+                pvMoves: ['a4a5', 'a7a6', 'a5a6'],
+                wxfMoves: [],
+              },
+            ],
           },
           true,
         );

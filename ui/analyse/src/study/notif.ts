@@ -9,7 +9,7 @@ interface Notif {
 
 export class NotifCtrl {
   current?: Notif;
-  timeoutId?: number;
+  timeoutId?: ReturnType<typeof setTimeout>;
 
   constructor(readonly redraw: () => void) {}
 

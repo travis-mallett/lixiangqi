@@ -9,11 +9,12 @@ import {
   matchesSourceGame,
   snapshotSourceGame,
 } from '../src/evalChart/sourceGameAnalysis';
+import { treePosition } from './fixtures';
 
 function fixture(): TreeNodeBase[] {
-  const root: TreeNodeBase = { id: '', ply: 0, fen: 'root', children: [] };
-  const first: TreeNodeBase = { id: 'aa', ply: 1, fen: 'first', uci: 'a4a5', children: [] };
-  const last: TreeNodeBase = { id: 'bb', ply: 2, fen: 'last', uci: 'a7a6', children: [] };
+  const root: TreeNodeBase = { id: '', ...treePosition('root', 0), children: [] };
+  const first: TreeNodeBase = { id: 'aa', ...treePosition('first', 1), uci: 'a4a5', children: [] };
+  const last: TreeNodeBase = { id: 'bb', ...treePosition('last', 2), uci: 'a7a6', children: [] };
   root.children = [first];
   first.children = [last];
   return [root, first, last];
@@ -34,7 +35,7 @@ test('immutable source identity rejects mainline edits but accepts side variatio
   const nodes = fixture();
   const original = snapshotSourceGame(nodes);
   assert.equal(matchesSourceGame(nodes[0], original), true);
-  nodes[0].children!.push({ id: 'cc', ply: 1, fen: 'variation', uci: 'c4c5' });
+  nodes[0].children!.push({ id: 'cc', ...treePosition('variation', 1), uci: 'c4c5' });
   assert.equal(matchesSourceGame(nodes[0], original), true);
   nodes[1].uci = 'e4e5';
   assert.equal(matchesSourceGame(nodes[0], original), false);
@@ -49,8 +50,7 @@ test('invalidating source scores preserves chapter annotations and removes overl
   nodes[2].eval = Object.assign({ cp: 20 }, { sourceGame: true });
   nodes[0].children!.push({
     id: 'cc',
-    ply: 1,
-    fen: 'variation',
+    ...treePosition('variation', 1),
     eval: Object.assign({ mate: 0 }, { sourceGame: true }),
   });
   clearSourceGameEvals(nodes[0]);
