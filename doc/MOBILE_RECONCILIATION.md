@@ -1,5 +1,18 @@
 # Website and mobile reconciliation
 
+## December 23, 2026 — Narrow crosstable results
+
+PR #1 (`b2211135e494`, stylesheet blob `31975128774a`) counts the last
+twelve game columns independently of the names, totals and optional match
+score. Browser tests cover round, analysis and profile layouts on either
+side of 650 px, including short histories and ongoing matches.
+
+The reconciliation scanner and both Flutter source trees were checked.
+LiXiangQi Mobile uses native game history and profile widgets. Xiangqi
+Kids has no website crosstable. Neither consumes the web result columns
+or changes the games returned by the server. No app updates, queue entries
+or checkpoint changes. Rebuild the web stylesheets only.
+
 ## December 22, 2026 — Lobby touch usernames
 
 Website base `04488d579ddc0e752503d845c6778c4078add3df`. The real-time
