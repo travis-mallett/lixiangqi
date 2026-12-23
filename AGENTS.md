@@ -271,6 +271,19 @@ If deployment requires a migration or other server-side step, integrate it into 
 
 Do not modify deployment tooling when the change has no deployment implications.
 
+## Cloud patches and desktop integration
+
+Keep `master` as the permanent branch. Each temporary branch represents one pending change.
+
+1. **Cloud Codex** starts from current `origin/master`, implements and tests one change on a short-lived branch, and opens a draft PR against `master`. Include the base and head SHAs, scope, checks and limitations. Stop there. Leave review, integration, deployment and cleanup to the desktop session.
+2. **Desktop Codex** fetches both tips and checks the PR state and full diff. A closed PR can still contain unmerged work. Preserve unrelated edits and use an isolated worktree for integration. If a closed PR is explicitly selected for integration, reopen it when possible. Handle one PR at a time.
+3. Merge the reviewed head into the current base locally with `git merge --no-ff --no-commit <head-sha>`. Review the result, fix issues and test the final tree using the contribution checks below. Include mobile reconciliation. Keep the original PR head in the merge ancestry so GitHub can recognize the merge. Do not publish a second review branch or PR.
+4. Commit the reviewed merge with the PR number. Recheck both remote tips before pushing. If either moved, review the changes and repeat affected checks. Fast-forward local `master` and push only `master` through the repository hooks from a clean checkout. Preserve unrelated work in the user's checkout.
+5. Verify the pushed commit on GitHub, the original PR's merged status and all applicable Actions results. Resolve failures before cleanup. If GitHub leaves the PR open, verify ancestry and the final changes before closing it. Report any discrepancy.
+6. Delete the merged source branch on GitHub only after confirming it still points to the reviewed commit. Use GitHub's branch controls or API and respect the local push safeguards. Prune stale tracking refs. Remove only clean, task-owned temporary worktrees and merged integration branches after saving any requested evidence outside them. Confirm the final branch list and report the commit, checks and cleanup.
+
+Preserve pending branches and unmerged work. For an explicitly abandoned patch, close the PR without merging and remove its unchanged source branch. Never delete someone else's worktree, an unrelated branch or a branch with new commits as part of routine cleanup.
+
 ## GitHub contribution verification
 
 Any task that prepares a commit, pull request, or push must complete the local checks that correspond to the GitHub workflows before the contribution is handed off. Formatting must happen before the final build, and every formatter or linter fix must be followed by the checks again.
