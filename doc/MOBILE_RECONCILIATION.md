@@ -1,5 +1,20 @@
 # Website and mobile reconciliation
 
+## December 23, 2026 — Study chapter sorting
+
+Website base `cfc3f8e3559ff3e70ce1a768a9f22eab34c7f3aa`, chapter view Git blob
+`e22d06bed190a69ea90306b69e61345b765f820b`. The study list now ignores obsolete
+Sortable loads and releases the instance when the list stops supporting sorting.
+In Chromium, eight redraws during loading produced one instance instead of nine
+with both mouse and emulated touch. The lifecycle regression test and production
+asset build passed.
+
+The reconciliation scanner ran with both sibling checkouts absent. LiXiangQi
+Mobile and Xiangqi Kids are unaffected because the change only manages a browser
+SortableJS instance in a Snabbdom hook. The chapter order message and permissions
+contract are unchanged. No native work, queue or checkpoint changes are needed.
+Rebuild the website assets only.
+
 ## December 22, 2026 — Lobby touch usernames
 
 Website base `04488d579ddc0e752503d845c6778c4078add3df`. The real-time
