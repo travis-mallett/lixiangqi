@@ -1,42 +1,8 @@
 name: Standalone human bot framework
 
+# The framework is experimental. Run diagnostics explicitly from Actions.
 on:
-  push:
-    paths:
-      - 'ui/humanBot/**'
-      - 'tools/human-bot/**'
-      - 'modules/xiangqi/src/main/**'
-      - 'modules/threeKingdomsCore/src/main/**'
-      - '.github/workflows/human-bot.yml'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - '.node-version'
-      - 'tools/xiangqi_data/pikafish.py'
-      - 'scripts/pikafish/**'
-      - 'scripts/pikafish-web/**'
-      - 'public/pikafish-web/**'
-      - 'ui/lib/**'
-      - 'ui/board/**'
-      - 'ui/.build/**'
-      - 'ui/tsconfig.base.json'
-  pull_request:
-    paths:
-      - 'ui/humanBot/**'
-      - 'tools/human-bot/**'
-      - 'modules/xiangqi/src/main/**'
-      - 'modules/threeKingdomsCore/src/main/**'
-      - '.github/workflows/human-bot.yml'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - '.node-version'
-      - 'tools/xiangqi_data/pikafish.py'
-      - 'scripts/pikafish/**'
-      - 'scripts/pikafish-web/**'
-      - 'public/pikafish-web/**'
-      - 'ui/lib/**'
-      - 'ui/board/**'
-      - 'ui/.build/**'
-      - 'ui/tsconfig.base.json'
+  workflow_dispatch:
 
 permissions:
   contents: read
