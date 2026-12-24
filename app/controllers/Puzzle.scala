@@ -15,6 +15,7 @@ import lila.puzzle.{
   PuzzleDifficulty,
   PlayerPuzzleSearch,
   PuzzleForm,
+  PuzzleSelection,
   PuzzleSettings,
   PuzzleTheme,
   difficultyCookie
@@ -395,15 +396,9 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
   private def withSelection(angleStr: String, defaultCount: Int)(
       run: (PuzzleAngle, PuzzleSettings, Int) => Fu[Result]
   )(using req: RequestHeader): Fu[Result] =
-    PuzzleAngle
-      .find(angleStr)
-      .fold(fuccess(notFoundJson(s"No $angleStr puzzles found"))): angle =>
-        val parsed = for
-          difficulty <- get("difficulty").fold(PuzzleDifficulty.default.some)(PuzzleDifficulty.find)
-          color <- get("color").traverse(Color.fromName)
-          nb <- get("nb").fold(defaultCount.some)(_.toIntOption).filter(n => n >= 0 && n <= 50)
-        yield (PuzzleSettings(difficulty, color), nb)
-        parsed.fold(BadRequest.toFuccess)((settings, nb) => run(angle, settings, nb))
+    PuzzleSelection.parse(angleStr, get("difficulty"), get("color"), get("nb"), defaultCount) match
+      case Left(error) => BadRequest(jsonError(error)).toFuccess
+      case Right(selection) => run(selection.angle, selection.settings, selection.count)
 
   private def batchSelect(angle: PuzzleAngle, settings: PuzzleSettings, nb: Int, lotus: Boolean = false)(using
       Option[Me],
