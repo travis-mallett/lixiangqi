@@ -6575,6 +6575,8 @@ interface I18n {
     jumpToNextPuzzleImmediately: string;
     /** Keep going. */
     keepGoing: string;
+    /** Complete at least %s puzzles to appear on this leaderboard. */
+    leaderboardMinimum: I18nFormat;
     /** Lengths */
     lengths: string;
     /** This line draws */

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="leaderboardMinimum">至少完成 %s 道谜题才能上榜。</string>
   <string name="solutionBranchesUnavailable">部分变化未能加载。</string>
   <string name="puzzles">谜题</string>
   <string name="puzzleThemes">训练主题</string>
