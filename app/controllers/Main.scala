@@ -51,13 +51,16 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
     FoundPage(env.cms.renderKey("mobile"))(views.mobile)
 
   def jslog(id: GameFullId) = Open:
-    env.round.selfReport(
-      userId = ctx.userId,
-      ip = ctx.ip,
-      fullId = id,
-      name = get("n") | "?"
-    )
-    NoContent
+    def report: Fu[Result] =
+      env.round.selfReport(
+        userId = ctx.userId,
+        ip = ctx.ip,
+        fullId = id,
+        name = get("n") | "?"
+      )
+      NoContent.toFuccess
+    // A crawler user agent must never suppress a signed-in player's report.
+    if ctx.isAuth then report else NoCrawlers(report)
 
   val robots = Anon:
     Ok:

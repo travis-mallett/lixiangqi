@@ -125,7 +125,7 @@ trait CtrlFilters(using Executor) extends ControllerHelpers with ResponseBuilder
     then notFound
     else result
 
-  def NoCrawlers[A](computation: A)(using ctx: Context, default: Zero[A]): A =
+  def NoCrawlers[A](computation: => A)(using ctx: Context, default: Zero[A]): A =
     if ctx.req.client.isCrawler && !ctx.isOAuth
     then default.zero
     else computation
