@@ -1049,10 +1049,16 @@ export default class AnalyseCtrl implements CevalHandler {
         if (
           path === this.path &&
           search === this.ceval.lastStarted &&
-          result?.available &&
           this.cevalEnabled() &&
           this.isCevalAllowed()
         ) {
+          if (!result?.available) {
+            // External streams have no bestmove event. Their last update may have
+            // arrived while the book was pending, with no further update to show it.
+            if (this.ceval.engines.external && this.ceval.curEval)
+              return this.onNewCeval(this.ceval.curEval, path);
+            return this.redraw();
+          }
           this.bookResult = result;
           this.ceval.reset();
           this.tree.updateAt(path, (node: TreeNode) => {
