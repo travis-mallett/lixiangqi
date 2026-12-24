@@ -3,7 +3,7 @@ package lila.mod
 import reactivemongo.api.*
 import reactivemongo.api.bson.*
 
-import java.time.{ Instant, LocalDateTime }
+import java.time.{ Instant, LocalDateTime, YearMonth }
 
 import lila.db.dsl.{ *, given }
 import lila.memo.CacheApi.*
@@ -44,25 +44,14 @@ final class Gamify(
       }
 
   private def buildHistoryAfter(afterYear: Int, afterMonth: Int, until: LocalDateTime): Funit =
-    (afterYear to until.getYear)
-      .flatMap { year =>
-        ((if year == afterYear then afterMonth + 1 else 1) to
-          (if year == until.getYear then until.getMonthValue else 12)).map { month =>
-          mixedLeaderboard(
-            after = instantOf(year, month, 1, 0, 0),
-            before = instantOf(year, month, 1, 0, 0).plusMonths(1).some
-          ).map:
-            _.headOption.map { champ =>
-              HistoryMonth(HistoryMonth.makeId(year, month), year, month, champ)
-            }
-        }.toList
-      }
-      .toList
-      .parallel
-      .map(_.flatten)
-      .flatMap:
-        _.parallelVoid: month =>
-          historyRepo.coll.update.one($doc("_id" -> month._id), month, upsert = true).void
+    foreachMissingMonth(YearMonth.of(afterYear, afterMonth), YearMonth.from(until)): date =>
+      val year = date.getYear
+      val month = date.getMonthValue
+      val start = instantOf(year, month, 1, 0, 0)
+      mixedLeaderboard(start, start.plusMonths(1).some).flatMap: leaders =>
+        leaders.headOption.so: champ =>
+          val entry = HistoryMonth(HistoryMonth.makeId(year, month), year, month, champ)
+          historyRepo.coll.update.one($doc("_id" -> entry._id), entry, upsert = true).void
 
   def leaderboards = leaderboardsCache.getUnit
 
@@ -146,6 +135,16 @@ final class Gamify(
         yield ModCount(id, nb)
 
 object Gamify:
+
+  // The latest stored month is the resume point. Finish each write before starting the next query.
+  private[lila] def foreachMissingMonth(after: YearMonth, through: YearMonth)(
+      run: YearMonth => Funit
+  )(using Executor): Funit =
+    Iterator
+      .iterate(after.plusMonths(1))(_.plusMonths(1))
+      .takeWhile(!_.isAfter(through))
+      .toList
+      .sequentiallyVoid(run)
 
   case class HistoryMonth(_id: String, year: Int, month: Int, champion: ModMixed):
     lazy val date = LocalDateTime.of(year, month, 1, 0, 0)
