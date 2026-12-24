@@ -9,6 +9,9 @@ import lila.core.user.{ LightPerf, LightRank }
 import lila.db.dsl.{ *, given }
 import lila.rating.{ UserPerfs, RankPolicy }
 
+object XiangqiRankingApi:
+  val minimumPuzzles = 100
+
 enum XiangqiPersonalRank:
   case Ranked(place: Int, entry: LightRank)
   case Unplayed
@@ -27,7 +30,10 @@ final class XiangqiRankingApi(perfsRepo: UserPerfsRepo, userRepo: UserRepo)(usin
     val batchSize = nb.max(100)
     def loop(skip: Int, found: List[LightPerf]): Fu[List[LightPerf]] =
       perfsRepo.coll
-        .find($doc("puzzle.nb" -> $doc("$gt" -> 0)), $doc("puzzle" -> true).some)
+        .find(
+          $doc("puzzle.nb" -> $doc("$gte" -> XiangqiRankingApi.minimumPuzzles)),
+          $doc("puzzle" -> true).some
+        )
         .sort($doc("puzzle.gl.r" -> -1, "puzzle.la" -> -1, "_id" -> 1))
         .skip(skip)
         .cursor[(UserId, Perf)](ReadPref.sec)

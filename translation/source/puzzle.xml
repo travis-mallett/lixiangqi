@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <resources>
+  <string name="leaderboardMinimum">Complete at least %s puzzles to appear on this leaderboard.</string>
   <string name="noMateFound">No mate found</string>
   <string name="preparingPuzzle">Preparing puzzle…</string>
   <string name="engineUnavailable">Couldn’t load engine</string>

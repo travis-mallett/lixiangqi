@@ -3290,6 +3290,7 @@ object I18nKey:
     val `showCheckableGeneralHelp`: I18nKey = "preferences:showCheckableGeneralHelp"
 
   object puzzle:
+    val `leaderboardMinimum`: I18nKey = "puzzle:leaderboardMinimum"
     val `noMateFound`: I18nKey = "puzzle:noMateFound"
     val `preparingPuzzle`: I18nKey = "puzzle:preparingPuzzle"
     val `engineUnavailable`: I18nKey = "puzzle:engineUnavailable"

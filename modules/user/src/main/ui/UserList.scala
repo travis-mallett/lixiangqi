@@ -76,6 +76,9 @@ final class UserList(helpers: Helpers, bits: UserBits):
                           playerLink(entry.user, flags.get(entry.user.id)),
                           ctx.pref.showRatings.option(span(cls := "rating")(entry.rating))
                         )
+                    ),
+                    p(cls := "leaderboard__footer")(
+                      trans.puzzle.leaderboardMinimum(XiangqiRankingApi.minimumPuzzles)
                     )
                   ),
                 leaderboards.map((track, entries, personal) => leaderboard(track, entries, personal, flags))
