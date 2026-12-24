@@ -122,10 +122,12 @@ final class ModApi(
   def reopenAccount(username: UserStr)(using Me): Funit =
     withUser(username): user =>
       user.enabled.no.so:
-        for _ <- userRepo.reopen(user.id)
-        yield
-          Bus.pub(lila.core.security.ReopenAccount(user))
-          logApi.reopenAccount(user.id)
+        userRepo
+          .reopen(user.id, byModerator = true)
+          .flatMap: reopened =>
+            reopened.so:
+              Bus.pub(lila.core.security.ReopenAccount(user))
+              logApi.reopenAccount(user.id)
 
   def setKid(mod: ModId, username: UserStr, v: KidMode): Funit =
     withUser(username): user =>

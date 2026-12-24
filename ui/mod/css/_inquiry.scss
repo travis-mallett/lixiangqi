@@ -152,6 +152,8 @@ body.no-inquiry {
     margin-top: 1em;
 
     p {
+      @extend %zalgoverflow;
+
       margin: 0;
     }
   }

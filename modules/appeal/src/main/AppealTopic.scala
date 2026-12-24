@@ -32,6 +32,9 @@ object AppealTopicApi:
       .orElse:
         List(AppealTopic.warning, AppealTopic.legacy)
           .find(t => appeals.get(t).exists(_.isOpen))
+      .orElse:
+        // A warning can start a discussion without being an active sanction.
+        Option.when(u.modMessage && appeals.get(AppealTopic.warning).isEmpty)(AppealTopic.warning)
 
   def unmark(user: UserStatus, topic: AppealTopic): Option[(String, Call)] =
     candidatesFor(user)

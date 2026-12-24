@@ -26,6 +26,21 @@ class ModTimelineTest extends munit.FunSuite:
   def bans(bs: TempBan*) = PlayBans(NonEmptyList.fromListUnsafe(bs.toList))
   given Conversion[TempBan, Event] = bans(_)
 
+  test("self-service and moderator reopenings have distinct actors and the same restoration icon"):
+    val user = UserId("restored")
+    val entry = lila.mod.Modlog.selfReopen(user)
+    assert(entry.isSelfService)
+    assert(entry.isLichess && entry.notable && !entry.notableZulip)
+    assertEquals(entry.user, Some(user))
+    assertEquals(entry.details, None)
+    assertEquals(entry.showAction, "self reopen account")
+    val moderator =
+      entry.copy(mod = lila.core.userId.ModId("moderator"), action = lila.mod.Modlog.reopenAccount)
+    assert(!moderator.isSelfService)
+    assertEquals(moderator.showAction, "reopen account")
+    assertEquals(entry.flair.value, "objects.unlocked")
+    assertEquals(moderator.flair, entry.flair)
+
   test("merge empty"):
     assertEquals(aggregateEvents(Nil), Nil)
 

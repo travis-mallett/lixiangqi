@@ -101,6 +101,10 @@
   font-size: 0.9em;
 }
 
+.mod-timeline__event--note .mod-timeline__text {
+  @extend %zalgoverflow;
+}
+
 .mod-timeline__event--report-new {
   @extend %box-radius;
 

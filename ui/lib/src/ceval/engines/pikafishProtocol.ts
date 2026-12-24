@@ -244,6 +244,9 @@ export class PikafishProtocol {
       // and new scores, sometimes duplicating the newly promoted best move.
       this.lines.clear();
       if (line.score.bound) return;
+    } else if (!this.lines.has(1)) {
+      // Final snapshots may contain a partial batch, but never a secondary line alone.
+      return;
     }
     if (line.depth !== this.currentDepth || line.multipv < 1 || line.multipv > work.multiPv) return;
     this.lines.set(line.multipv, line);

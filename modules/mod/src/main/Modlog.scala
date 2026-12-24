@@ -12,6 +12,7 @@ case class Modlog(
     context: Option[Modlog.Context] = None
 ):
   def isLichess = mod.is(UserId.lichess)
+  def isSelfService = action == Modlog.selfCloseAccount || action == Modlog.selfReopenAccount
 
   def notable = action != Modlog.terminateTournament
   def notableZulip = notable && !isLichess
@@ -37,6 +38,7 @@ case class Modlog(
     case Modlog.closeAccount => "close account"
     case Modlog.selfCloseAccount => "self close account"
     case Modlog.reopenAccount => "reopen account"
+    case Modlog.selfReopenAccount => "self reopen account"
     case Modlog.openTopic => "reopen topic"
     case Modlog.closeTopic => "close topic"
     case Modlog.showTopic => "show topic" // BC
@@ -129,6 +131,9 @@ object Modlog:
       context = context
     )
 
+  def selfReopen(user: UserId): Modlog =
+    Modlog(UserId.lichess.into(ModId), user.some, selfReopenAccount)
+
   def isWarning(e: Modlog) = e.action == Modlog.modMessage && e.details.exists(_.contains("Warning:"))
 
   val isSentence: Set[String] = Set(
@@ -199,6 +204,7 @@ object Modlog:
   val selfCloseAccount = "selfCloseAccount"
   val teacherCloseAccount = "teacherCloseAccount"
   val reopenAccount = "reopenAccount"
+  val selfReopenAccount = "selfReopenAccount"
   val deletePost = "deletePost"
   val openTopic = "openTopic"
   val closeTopic = "closeTopic"

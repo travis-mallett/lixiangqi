@@ -125,6 +125,8 @@ final class ModlogApi(repo: ModlogRepo, userRepo: UserRepo, ircApi: IrcApi, pres
   def closedByTeacher(user: User): Fu[Boolean] =
     coll.exists($doc("user" -> user.id, "action" -> Modlog.teacherCloseAccount))
 
+  def selfReopenAccount(user: UserId): Funit = add(Modlog.selfReopen(user))
+
   def reopenAccount(user: UserId)(using Me) = add:
     Modlog(user.some, Modlog.reopenAccount)
 

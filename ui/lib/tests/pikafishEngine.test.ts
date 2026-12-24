@@ -118,6 +118,46 @@ test('single-PV completion uses the selected worker even when progress went deep
   }
 });
 
+test('MultiPV completion never uses an orphan secondary score and recovers at the same depth', () => {
+  for (const bound of ['lowerbound', 'upperbound']) {
+    const results: EngineAnalysis[] = [];
+    const protocol = new PikafishProtocol();
+    protocol.connected(() => {});
+    protocol.received('uciok');
+    protocol.received('readyok');
+    const start = () => {
+      protocol.compute({
+        fen: 'current b - - 0 1',
+        search: { nodes: 10000 },
+        multiPv: 2,
+        threads: 1,
+        hashSize: 16,
+        stopRequested: false,
+        emit: analysis => results.push(analysis),
+      });
+      protocol.received(`info depth 8 multipv 1 nodes 300 time 3 score cp 50 ${bound} pv h9g7`);
+      protocol.received('info depth 8 multipv 2 nodes 300 time 3 score cp 35 pv b9c7');
+    };
+    start();
+    protocol.received('bestmove h9g7');
+    assert.equal(results.length, 1);
+    assert.equal(results[0].bestMove, 'h10g8');
+    assert.deepEqual(results[0].score, {});
+    assert.deepEqual(results[0].lines, []);
+
+    start();
+    protocol.received('info depth 8 multipv 1 nodes 400 time 4 score cp 53 pv h9g7');
+    assert.equal(results.length, 1);
+    protocol.received('info depth 8 multipv 2 nodes 400 time 4 score cp 36 pv b9c7');
+    assert.equal(results.length, 2);
+    assert.equal(results[1].score.cp, 53);
+    assert.equal(results[1].lines[1].score.cp, 36);
+    protocol.received('bestmove h9g7');
+    assert.equal(results[2].score.cp, 53);
+    protocol.disconnected();
+  }
+});
+
 test('same-depth MultiPV updates cannot mix a promoted move with stale slots', () => {
   const results: EngineAnalysis[] = [];
   const protocol = new PikafishProtocol();

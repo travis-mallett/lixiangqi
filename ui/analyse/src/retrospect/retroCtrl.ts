@@ -47,7 +47,8 @@ interface Retrospection {
 
 type Feedback = 'find' | 'eval' | 'win' | 'fail' | 'view' | 'offTrack';
 
-export function make(root: AnalyseCtrl, color: Color): RetroCtrl {
+export function start(root: AnalyseCtrl): void {
+  const color = root.bottomColor();
   const game = root.data.game;
   let candidateNodes: TreeNode[] = [];
   const explorerCancelPlies: number[] = [];
@@ -100,15 +101,19 @@ export function make(root: AnalyseCtrl, color: Color): RetroCtrl {
     });
     // fetch opening explorer moves
     if (game.division && (!game.division.middle || fault.node.ply < game.division.middle)) {
+      const stillCurrent = () => root.retro?.current === current && current()?.fault === fault;
       root.explorer.fetchMasterOpening(prev.node.fen).then((res: ExplorerData) => {
-        const cur = current()!;
+        const cur = current();
+        if (!cur || !stillCurrent()) return;
         const ucis: Uci[] = [];
         res.moves.forEach(m => {
           if (m.red + m.draws + m.black > 1) ucis.push(m.move);
         });
         if (ucis.includes(fault.node.uci!)) {
           explorerCancelPlies.push(fault.node.ply);
-          setTimeout(jumpToNext, 100);
+          setTimeout(() => {
+            if (stillCurrent()) jumpToNext();
+          }, 100);
         } else {
           cur.openingUcis = ucis;
           current(cur);
@@ -204,13 +209,12 @@ export function make(root: AnalyseCtrl, color: Color): RetroCtrl {
 
   const isSolving = (): boolean => ['find', 'fail'].includes(feedback());
 
-  jumpToNext();
-
   function onMergeAnalysisData() {
     if (isSolving() && !current()) jumpToNext();
   }
 
-  return {
+  // The first jump synchronously reads root.retro for navigation and board arrows.
+  root.retro = {
     current,
     color,
     isPlySolved,
@@ -241,4 +245,5 @@ export function make(root: AnalyseCtrl, color: Color): RetroCtrl {
     redraw: root.redraw,
     forceCeval: () => feedback() === 'eval',
   };
+  jumpToNext();
 }

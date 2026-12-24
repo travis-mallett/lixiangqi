@@ -17,7 +17,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
 
   private def cmsPageUrl(key: String) = routes.Cms.lonePage(CmsPageKey(key))
 
-  private def noTopicMenu(status: UserStatus, appeals: UserAppeals)(using Context): Branch =
+  private def fallbackMenu(status: UserStatus, topic: Option[AppealTopic])(using Context): Branch =
     Branch(
       "root",
       if status.isClean then tap.cleanAllGood() else "No active appeals",
@@ -31,7 +31,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
             )
           )
         ).some,
-        Option.when(status.modMessage && appeals.get(AppealTopic.warning).forall(_.isOpen)):
+        Option.when(topic.contains(AppealTopic.warning)):
           Leaf(
             "clean-warning",
             "I want to discuss a warning I received",
@@ -45,7 +45,7 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
             )
           )
         ,
-        Option.when(status.chatTimeout && appeals.get(AppealTopic.chat).forall(_.isOpen)):
+        Option.when(topic.contains(AppealTopic.chat)):
           Leaf(
             "clean-chat-timeout",
             "I want to discuss a chat timeout I received",
@@ -383,14 +383,16 @@ final class AppealTreeUi(helpers: Helpers, ui: AppealUi)(
           div(
             cls := List(
               "nav-tree" -> true,
-              "appeal-marked" -> topic.exists(AppealTopicApi.relevant.contains),
+              "appeal-marked" -> topic.exists(t =>
+                t != AppealTopic.warning && AppealTopicApi.relevant.contains(t)
+              ),
               "appeal-clean" -> status.isClean
             )
           )(
             topic.match
               case Some(AppealTopic.close) => altScreen
               case t =>
-                val menu = t.flatMap(topicMenu.get) | (_ ?=> noTopicMenu(status, appeals))
+                val menu = t.flatMap(topicMenu.get) | (_ ?=> fallbackMenu(status, t))
                 renderNode(menu, none, forceLtr = true)
           ),
           div(cls := "appeal__rules")(

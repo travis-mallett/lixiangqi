@@ -66,15 +66,12 @@ ${trans.common_orPaste.txt()}"""),
 
   def confirm(token: String): Fu[Option[User]] =
     tokener.read(token).flatMapz(userRepo.disabledById).flatMapz { user =>
-      for
-        flags <- userRepo.closedFlags(user)
-        canReopen = flags.exists(_.forever).not
-        _ <- canReopen.so(userRepo.reopen(user.id))
-        reopened = canReopen.option(user)
-      yield
-        if reopened.isDefined
-        then lila.common.Bus.pub(lila.core.security.ReopenAccount(user))
-        reopened
+      userRepo
+        .reopen(user.id, byModerator = false)
+        .map: reopened =>
+          Option.when(reopened):
+            lila.common.Bus.pub(lila.core.security.ReopenAccount(user))
+            user
     }
 
   private val tokener = StringToken.withLifetime[UserId](tokenerSecret, 20.minutes)

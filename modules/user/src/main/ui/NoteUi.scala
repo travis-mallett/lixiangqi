@@ -94,7 +94,7 @@ final class NoteUi(helpers: Helpers)(using NetDomain):
                   tr(cls := "paginated")(
                     td(userIdLink(note.from.some)),
                     td(userIdLink(note.to.some, params = "?notes=1")),
-                    td(cls := "user-note__text")(richText(note.text, expandImg = false)),
+                    td(div(cls := "user-note__text")(richText(note.text, expandImg = false))),
                     td(small(momentFromNowOnce(note.date)))
                   ),
                 pagerNextTable(pager, np => routes.Mod.notes(np, query).url)

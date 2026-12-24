@@ -420,18 +420,26 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
       )
       .void
 
-  def reopen(id: UserId) =
-    coll.update.one(
-      $id(id),
-      $set(F.enabled -> true) ++ $unset(F.delete) ++ $pull(F.marks, UserMark.alt)
-    ) >>
-      coll.update
-        .one(
-          $id(id) ++ $doc(F.email.$exists(false)),
-          $doc("$rename" -> $doc(F.prevEmail -> F.email))
-        )
-        .void
-        .recover(lila.db.recoverDuplicateKey(_ => ()))
+  // Only the request that transitions a disabled account may publish or log a reopening.
+  def reopen(id: UserId, byModerator: Boolean): Fu[Boolean] =
+    val disabled = $id(id) ++ disabledSelect
+    val selector = if byModerator then disabled else disabled ++ notForeverClosedSelect
+    coll.update
+      .one(
+        selector,
+        $set(F.enabled -> true) ++ $unset(F.delete) ++ $pull(F.marks, UserMark.alt)
+      )
+      .flatMap: result =>
+        if result.nModified == 0 then fuccess(false)
+        else
+          coll.update
+            .one(
+              $id(id) ++ enabledSelect ++ $doc(F.email.$exists(false)),
+              $doc("$rename" -> $doc(F.prevEmail -> F.email))
+            )
+            .void
+            .recover(lila.db.recoverDuplicateKey(_ => ()))
+            .inject(true)
 
   def disable(user: User, keepEmail: Boolean, forever: Boolean): Funit =
     val sets = $doc(F.enabled -> false).++(forever.so($doc(F.foreverClosed -> true)))

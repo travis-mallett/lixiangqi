@@ -76,7 +76,7 @@ import { PgnImportInput } from './pgn/pgnImport';
 import { AnalysisShare } from './pgn/share';
 import { TagsForm } from './pgn/tagsForm';
 import { make as makePractice, type PracticeCtrl } from './practice/practiceCtrl';
-import { make as makeRetro, type RetroCtrl } from './retrospect/retroCtrl';
+import { start as startRetro, type RetroCtrl } from './retrospect/retroCtrl';
 import { SettingsCtrl } from './settingsCtrl';
 import { make as makeSocket, type Socket } from './socket';
 import { studyMarks, storedStudyLocation } from './study/boardMarks';
@@ -393,8 +393,8 @@ export default class AnalyseCtrl implements CevalHandler {
     if (this.study?.onFlip(!this.flipped) === false) return;
     this.flipped = !this.flipped;
     this.board?.setPresentation(ground.presentation(this));
+    if (this.retro) startRetro(this);
     this.setAutoShapes();
-    if (this.retro) this.retro = makeRetro(this, this.bottomColor());
     if (this.practice) this.startCeval();
     this.explorer.onFlip();
     this.onChange();
@@ -1233,7 +1233,7 @@ export default class AnalyseCtrl implements CevalHandler {
     if (this.retro) this.retro = undefined;
     else {
       this.closeTools();
-      this.retro = makeRetro(this, this.bottomColor());
+      startRetro(this);
     }
     this.setAutoShapes();
   };
