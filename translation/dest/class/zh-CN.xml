@@ -8,6 +8,8 @@
   <string name="messageAllStudents">向所有学生发送关于新课程材料的消息</string>
   <string name="freeForAllForever">对所有人 100% 永久免费，无广告，无跟踪</string>
   <string name="applyToBeLichessTeacher">申请成为 LiXiangQi 教师</string>
+  <string name="teacherApplicationKidMode">儿童模式开启时，您无法申请成为教师。</string>
+  <string name="teacherApplicationUnavailable">此账号无法申请成为教师。</string>
   <string name="noClassesYet">暂无班级。</string>
   <string name="teachersX">教师：%s</string>
   <string name="newClass">新建班级</string>

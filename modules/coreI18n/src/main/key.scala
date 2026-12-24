@@ -832,6 +832,8 @@ object I18nKey:
     val `messageAllStudents`: I18nKey = "class:messageAllStudents"
     val `freeForAllForever`: I18nKey = "class:freeForAllForever"
     val `applyToBeLichessTeacher`: I18nKey = "class:applyToBeLichessTeacher"
+    val `teacherApplicationKidMode`: I18nKey = "class:teacherApplicationKidMode"
+    val `teacherApplicationUnavailable`: I18nKey = "class:teacherApplicationUnavailable"
     val `noClassesYet`: I18nKey = "class:noClassesYet"
     val `teachersX`: I18nKey = "class:teachersX"
     val `newClass`: I18nKey = "class:newClass"

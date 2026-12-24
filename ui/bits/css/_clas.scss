@@ -686,6 +686,9 @@ h1 {
 
       margin-bottom: 2em;
       display: inline-block;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
       background: $c-clas-lighter;
 
       &:hover {

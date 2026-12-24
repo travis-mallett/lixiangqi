@@ -28,6 +28,7 @@ final class ClasUi(helpers: lila.ui.Helpers)(searchMenu: Context ?=> Frag):
       .css("bits.page", "bits.clas"):
         main(cls := "page-small box box-pad page clas-home")(
           h1(trans.clas.lichessClasses()),
+          standardFlash,
           div(cls := "clas-home__doc body")(
             p(trans.clas.teachClassesOfChessStudents()),
             h2(trans.clas.features()),
@@ -47,7 +48,6 @@ final class ClasUi(helpers: lila.ui.Helpers)(searchMenu: Context ?=> Frag):
             )
           else
             frag(
-              standardFlash,
               div(cls := "clas-home__login")(
                 postForm(action := routes.Auth.clasLogin)(
                   input(

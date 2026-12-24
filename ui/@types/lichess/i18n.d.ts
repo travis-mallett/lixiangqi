@@ -1789,6 +1789,10 @@ interface I18n {
     studentsRealNamesOnePerLine: string;
     /** Teach classes of Xiangqi students with the Lixiangqi Classes tool suite. */
     teachClassesOfChessStudents: string;
+    /** You cannot apply to be a teacher while kid mode is enabled. */
+    teacherApplicationKidMode: string;
+    /** Teacher applications are disabled for this account. */
+    teacherApplicationUnavailable: string;
     /** Teachers */
     teachers: string;
     /** Teachers of the class */

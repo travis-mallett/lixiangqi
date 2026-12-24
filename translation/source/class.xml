@@ -8,6 +8,8 @@
   <string name="messageAllStudents">Message all students about new class material</string>
   <string name="freeForAllForever">100% free for all, forever, with no ads or trackers</string>
   <string name="applyToBeLichessTeacher">Apply to be a Lixiangqi Teacher</string>
+  <string name="teacherApplicationKidMode">You cannot apply to be a teacher while kid mode is enabled.</string>
+  <string name="teacherApplicationUnavailable">Teacher applications are disabled for this account.</string>
   <string name="noClassesYet">No classes yet.</string>
   <string name="teachersX">Teachers: %s</string>
   <string name="newClass">New class</string>

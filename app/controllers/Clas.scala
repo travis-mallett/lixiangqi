@@ -527,17 +527,23 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
   }
 
   def becomeTeacher = AuthBody { ctx ?=> me ?=>
-    couldBeTeacher.elseNotFound:
-      val perm = lila.core.perm.Permission.Teacher.dbKey
-      for _ <- me.roles.has(perm).not.so(env.user.repo.setRoles(me, perm :: me.roles).void)
-      yield Redirect(routes.Clas.index)
+    NoBot:
+      def denied(reason: I18nKey) =
+        Redirect(routes.Clas.index.url, Map("home" -> Seq("1")))
+          .flashFailure(reason.txt()(using ctx.translate))
+          .toFuccess
+      if ctx.kid.yes then denied(I18nKey.clas.teacherApplicationKidMode)
+      else if env.clas.isActiveTeacher then Redirect(routes.Clas.index).toFuccess
+      else
+        env.mod.logApi
+          .wasUnteachered(me)
+          .flatMap: revoked =>
+            if revoked then denied(I18nKey.clas.teacherApplicationUnavailable)
+            else
+              val perm = lila.core.perm.Permission.Teacher.dbKey
+              for _ <- me.roles.has(perm).not.so(env.user.repo.setRoles(me, perm :: me.roles).void)
+              yield Redirect(routes.Clas.index)
   }
-
-  private def couldBeTeacher(using ctx: Context): Fu[Boolean] = ctx.useMe: me ?=>
-    if me.isBot then fuFalse
-    else if ctx.kid.yes then fuFalse
-    else if env.clas.isActiveTeacher then fuTrue
-    else env.mod.logApi.wasUnteachered(me).not
 
   def invitation(id: ClasInviteId) = Auth { _ ?=> me ?=>
     FoundPage(env.clas.api.invite.view(id, me)): (invite, clas) =>
