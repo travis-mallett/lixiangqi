@@ -20,7 +20,8 @@ export interface PaginatedCtrl<A> {
   redraw: () => void;
   data: { id: string; nbPlayers: number; me?: { rank: number } };
   pages: Record<number, A[]>;
-  toggleFocusOnMe(): void;
+  focusOnMe: boolean;
+  scrollToMe(): void;
   toggleSearch(): void;
   jumpToPageOf(name: string): void;
   jumpToRank(rank: number): void;
@@ -47,7 +48,15 @@ function scrollToMeButton(ctrl: PaginatedCtrl<unknown>): VNode | undefined {
   return ctrl.data.me && myPage(ctrl) !== ctrl.page
     ? h('button.fbt', {
         attrs: { 'data-icon': licon.Target, title: i18n.site.scrollToYourPlayer },
-        hook: bind('mousedown', ctrl.toggleFocusOnMe, ctrl.redraw),
+        hook: bind(
+          'click',
+          () => {
+            if (!ctrl.data.me) return;
+            ctrl.focusOnMe = true;
+            ctrl.scrollToMe();
+          },
+          ctrl.redraw,
+        ),
       })
     : undefined;
 }
@@ -105,7 +114,7 @@ export function pagerData<A>(ctrl: PaginatedCtrl<A>): PagerData<A> {
 }
 
 export function myPage(ctrl: PaginatedCtrl<unknown>): number | undefined {
-  return ctrl.data.me ? Math.floor((ctrl.data.me.rank - 1) / 10) + 1 : undefined;
+  return ctrl.data.me ? Math.floor((ctrl.data.me.rank - 1) / maxPerPage) + 1 : undefined;
 }
 
 export function searchButton(ctrl: PaginatedCtrl<unknown>): VNode {

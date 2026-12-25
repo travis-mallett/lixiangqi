@@ -189,12 +189,6 @@ export default class TournamentController {
 
   scrollToMe = () => this.setPage(myPage(this));
 
-  toggleFocusOnMe = () => {
-    if (!this.data.me) return;
-    this.focusOnMe = !this.focusOnMe;
-    if (this.focusOnMe) this.scrollToMe();
-  };
-
   showPlayerInfo = (player: Player) => {
     if (this.data.secondsToStart) return;
     const userId = player.name.toLowerCase();
