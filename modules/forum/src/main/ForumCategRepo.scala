@@ -21,6 +21,8 @@ final private class ForumCategRepo(val coll: Coll, cacheApi: lila.memo.CacheApi)
 
   def byId(id: ForumCategId) = provisioned.get(()) >> coll.byId[ForumCateg](id)
 
+  def byIds(ids: List[ForumCategId]) = provisioned.get(()) >> coll.byIds[ForumCateg, ForumCategId](ids)
+
   def visibleWithTeams(teams: Iterable[TeamId], forUser: Option[User]): Fu[List[ForumCateg]] =
     val (isMod, isDev) = forUser.fold((false, false)): u =>
       (Granter.of(_.ModerateForum)(u), Granter.of(_.Diagnostics)(u))

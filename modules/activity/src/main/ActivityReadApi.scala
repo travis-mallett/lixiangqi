@@ -5,6 +5,7 @@ import scalalib.HeapSort
 import chess.Speed.Correspondence
 
 import lila.core.chess.Rank
+import lila.core.forum.ForumPostMiniView
 import lila.core.game.LightPov
 import lila.core.swiss.IdName as SwissIdName
 import lila.db.AsyncCollFailingSilently
@@ -46,11 +47,12 @@ final class ActivityReadApi(
         .mon(lila.mon.user.segment("activity.raws"))
     kingdoms <- kingdomActivity.get(u.id)
     days = (activities.map(_.date) ++ kingdoms.map(_._1)).distinct.sorted.reverse.take(Activity.recentNb)
+    posts <- forumActivity(activities)
     views <- days.sequentially: day =>
       val activity = activities
         .find(_.date == day)
         .getOrElse(Activity(Activity.Id(u.id, lila.common.LichessDay.dayOf(day))))
-      one(activity)
+      one(activity, posts)
         .map(_.copy(kingdoms = kingdoms.find(_._1 == day).map(_._2)))
         .mon(lila.mon.user.segment("activity.view"))
     _ <- preloadAll(views)
@@ -61,18 +63,20 @@ final class ActivityReadApi(
     _ <- getTourName.preload(views.flatMap(_.tours.so(_.best.map(_.tourId))))
   yield ()
 
-  private def one(a: Activity): Fu[ActivityView] =
+  private def forumActivity(activities: List[Activity]): Fu[Map[ForumPostId, ForumPostMiniView]] =
+    val ids = activities.flatMap(_.forumPosts.so(_.value)).distinct
+    ids.nonEmpty.so:
+      for
+        posts <- forumPostApi.activityPosts(ids).mon(lila.mon.user.segment("activity.posts"))
+        hidden <- teamApi.filterHideForum(posts.flatMap(_.topic.possibleTeamId).distinct)
+      yield posts.iterator
+        .filterNot(_.topic.possibleTeamId.exists(hidden.contains))
+        .map(view => view.post.id -> view)
+        .toMap
+
+  private def one(a: Activity, postsById: Map[ForumPostId, ForumPostMiniView]): Fu[ActivityView] =
+    val forumPosts = a.forumPosts.map(_.value.flatMap(postsById.get))
     for
-      allForumPosts <- a.forumPosts.traverse: p =>
-        forumPostApi
-          .miniViews(p.value)
-          .mon(lila.mon.user.segment("activity.posts"))
-      hiddenForumTeamIds <- teamApi.filterHideForum(
-        (~allForumPosts).flatMap(_.topic.possibleTeamId).distinct
-      )
-      forumPosts = allForumPosts.map(
-        _.filterNot(_.topic.possibleTeamId.exists(hiddenForumTeamIds.contains))
-      )
       ublogPosts <- a.ublogPosts
         .traverse: p =>
           ublogApi

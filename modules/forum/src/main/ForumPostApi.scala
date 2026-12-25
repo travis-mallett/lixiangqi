@@ -82,6 +82,7 @@ final class ForumPostApi(
             recentUsers <- recentUserIds(topic)
             blockingUsers <- relationApi.filterBlocking(recentUsers, me.userId)
           yield recentUsers.filterNot(blockingUsers.contains)
+          val mini = post.mini
           if anonMod
           then logAnonPost(post, edit = false)
           else if categ.isDiagnostic then
@@ -92,7 +93,8 @@ final class ForumPostApi(
                   Propagate(TimelinePost(me, topic.id, topic.name, post.id))
                     .toUsers(List(owner))
                     .exceptUser(me)
-          else if !post.troll && !categ.quiet then
+          else if categ.allowsActivity(mini) then
+            Bus.pub(BusForum.CreatePost(mini))
             interestedUsers.foreach: propagateTo =>
               lila.common.Bus.pub:
                 Propagate(TimelinePost(me, topic.id, topic.name, post.id))
@@ -102,7 +104,6 @@ final class ForumPostApi(
                   .withTeam(categ.team)
           lila.mon.forum.post.create.increment()
           if !anonMod && !categ.isDiagnostic then mentionNotifier.notifyMentionedUsers(post, topic)
-          Bus.pub(BusForum.CreatePost(post.mini))
           post
         saved.recoverWith(
           lila.db.recoverDuplicateKey(_ =>
@@ -243,12 +244,20 @@ final class ForumPostApi(
   def viewOf(post: ForumPost): Fu[Option[PostView]] =
     views(List(post)).dmap(_.headOption)
 
+  // A profile may still reference posts from before activity filtering or from a board that went quiet.
+  def activityPosts(postIds: List[ForumPostId]): Fu[List[ForumPostMiniView]] = for
+    posts <- miniViews(postIds)
+    boards <- posts.nonEmpty.so(categRepo.byIds(posts.map(_.topic.categId).distinct))
+    byId = boards.map(board => board.id -> board).toMap
+  yield posts.filter(view => byId.get(view.topic.categId).exists(_.allowsActivity(view.post)))
+
   def miniViews(postIds: List[ForumPostId]): Fu[List[ForumPostMiniView]] = postIds.nonEmpty.so:
     for
       posts <- postRepo.miniByIds(postIds)
       topics <- topicRepo.coll.byStringIds[ForumTopicMini](posts.map(_.topicId.value).distinct)
+      byId = topics.map(topic => topic.id -> topic).toMap
     yield posts.flatMap: post =>
-      topics.find(_.id == post.topicId).map { ForumPostMiniView(post, _) }
+      byId.get(post.topicId).map(ForumPostMiniView(post, _))
 
   def toMiniViews(posts: List[ForumPostMini]): Fu[List[ForumPostMiniView]] = posts.nonEmpty.so:
     topicRepo

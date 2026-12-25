@@ -25,6 +25,9 @@ case class ForumCateg(
   def publicDisplay = !hidden && !isTeam && ForumCateg.publicBoards.exists(_.id == id)
   def isDiagnostic = id == ForumCateg.diagnosticId
 
+  private[forum] def allowsActivity(post: lila.core.forum.ForumPostMini): Boolean =
+    !isDiagnostic && !quiet && !post.troll && post.userId.isDefined
+
   def withPost(topic: ForumTopic, post: ForumPost): ForumCateg =
     copy(
       // the `Topic` object is created before adding the post, hence why nbPosts is compared to 0 and not to 1

@@ -39,6 +39,23 @@ class ForumAccessTest extends munit.FunSuite:
     canWrite(newcomer.copy(createdAt = nowInstant.minusDays(3), count = Count(0, 1, 0, 0, 1)))
       .map(assert(_))
 
+  test("profile activity excludes private boards and unattributed or moderated posts"):
+    val public = ForumCateg.publicBoards.head
+    val post = lila.core.forum.ForumPostMini(
+      ForumPostId("post0001"),
+      ForumTopicId("topic001"),
+      Some(newcomer.id),
+      "Forum activity",
+      troll = false,
+      createdAt = nowInstant
+    )
+    assert(public.allowsActivity(post))
+    assert(!public.copy(quiet = true).allowsActivity(post))
+    // Historical diagnostic boards might be missing the quiet flag.
+    assert(!public.copy(id = ForumCateg.diagnosticId).allowsActivity(post))
+    assert(!public.allowsActivity(post.copy(troll = true)))
+    assert(!public.allowsActivity(post.copy(userId = None)))
+
   test("anonymous visitors cannot post"):
     access.isGrantedWrite(board)(using None).map(granted => assert(!granted))
 

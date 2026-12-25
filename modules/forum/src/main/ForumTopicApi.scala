@@ -140,14 +140,15 @@ final private class ForumTopicApi(
             val text = s"${topic.name} ${post.text}"
             if post.isTeam then shutupApi.teamForumMessage(me, text)
             else shutupApi.publicText(me, text, PublicSource.Forum(post.id))
-            if !post.troll && !categ.quiet && !categ.isDiagnostic then
-              lila.common.Bus.pub:
+            val mini = post.mini
+            if categ.allowsActivity(mini) then
+              Bus.pub(CreatePost(mini))
+              Bus.pub:
                 Propagate(TimelinePost(me, topic.id, topic.name, post.id))
                   .toFollowersOf(me)
                   .withTeam(categ.team)
             lila.mon.forum.post.create.increment()
             if !categ.isDiagnostic then mentionNotifier.notifyMentionedUsers(post, topic)
-            Bus.pub(CreatePost(post.mini))
             topic.withPost(post)
           saved.recoverWith(
             lila.db.recoverDuplicateKey(_ =>
@@ -190,7 +191,9 @@ final private class ForumTopicApi(
     _ <- topicRepo.coll.insert.one(topic.withPost(post))
     _ <- categRepo.coll.update.one($id(categ.id), categ.withPost(topic, post))
     _ <- postRepo.coll.insert.one(post)
-  yield Bus.pub(CreatePost(post.mini))
+  yield
+    val mini = post.mini
+    if categ.allowsActivity(mini) then Bus.pub(CreatePost(mini))
 
   def getSticky(categ: ForumCateg)(using me: Option[Me]): Fu[List[TopicView]] = for
     topics <- topicRepo.stickyByCateg(categ.id)
