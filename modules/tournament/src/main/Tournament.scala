@@ -153,7 +153,7 @@ case class Tournament(
   def ratingVariant = if variant.fromPosition then chess.variant.Standard else variant
 
   lazy val prizeInDescription = lila.gathering.looksLikePrize(s"$name $description")
-  lazy val looksLikePrize = !isScheduled && prizeInDescription
+  def hasUnofficialPrize = payouts.isEmpty && !isScheduled && prizeInDescription
 
   def estimateNumberOfGamesOneCanPlay: Double =
     // There are 2 players, and they don't always use all their time (0.8)

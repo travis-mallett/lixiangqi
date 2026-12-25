@@ -185,7 +185,7 @@ final class TournamentShow(helpers: Helpers, gathering: GatheringUi)(using NetDo
             }
           ),
           gathering.verdicts(verdicts, tour.perfType, tour.isEnterable),
-          tour.looksLikePrize.option(gathering.userPrizeDisclaimer(tour.createdBy)),
+          tour.hasUnofficialPrize.option(gathering.userPrizeDisclaimer(tour.createdBy)),
           List(shieldOwner, tour.description, tour.payouts)
             .exists(_.isDefined)
             .option(button(cls := "disclosure"))
