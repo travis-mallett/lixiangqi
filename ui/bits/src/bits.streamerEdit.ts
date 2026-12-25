@@ -87,16 +87,30 @@ export function initModule(): void {
     .addClass('disabled')
     .attr('title', i18n.site.streamerLinkUnavailable); // until google validates our token
 
-  window.addEventListener('message', async ev => {
-    if (ev.origin !== location.origin || !ev.data?.ok) return;
+  let pending: { platform: Platform; popup: Window; channel?: BroadcastChannel } | undefined;
+
+  window.addEventListener('message', onResult);
+
+  async function onResult(ev: MessageEvent) {
+    if (
+      !pending ||
+      ev.origin !== location.origin ||
+      !ev.data?.ok ||
+      ev.data.platform !== pending.platform ||
+      (ev.source !== pending.popup && ev.target !== pending.channel)
+    )
+      return;
+    const box = oauths[pending.platform];
+    pending.channel?.close();
+    pending = undefined;
     try {
-      const box = oauths[ev.data.platform as Platform];
       const href =
         typeof ev.data.result === 'string' ? ev.data.result : await chooseYoutubeChannel(ev.data.result);
+      box.url?.remove();
       box.url = frag<HTMLAnchorElement>('<a target="_blank" rel="noopener">');
       box.div.append(box.url);
       box.url.href = href;
-      box.url.textContent = ev.data.result.replace(/^https?:\/\//, '');
+      box.url.textContent = href.replace(/^https?:\/\//, '');
       box.div.classList.add('linked');
     } catch (e: unknown) {
       if (e instanceof Error) {
@@ -106,15 +120,21 @@ export function initModule(): void {
       }
     }
     setSubmitEnabled();
-  });
+  }
 
   function clickLink(platform: Platform) {
     const [width, height] = platform === 'twitch' ? [520, 496] : [832, 720];
-    window.open(
+    const popup = window.open(
       oauths[platform].linkBtn!.dataset.href + (site.debug ? '?force_verify=true' : ''),
       platform,
       `popup,width=${Math.min(window.innerWidth, width)},height=${Math.min(window.innerHeight, height)}`,
     );
+    if (!popup) return;
+    pending?.channel?.close();
+    const channel =
+      typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel('streamer-oauth');
+    pending = { platform, popup, channel };
+    if (channel) channel.onmessage = onResult;
   }
 
   async function clickUnlink(platform: Platform) {

@@ -154,6 +154,9 @@ interface CashStatic {
 declare module 'cash' {
   export = $;
 }
+declare module '*/public/javascripts/vendor/cash.min.js' {
+  export default $;
+}
 declare const $: CashStatic;
 /* export default cash; */
 /* export { Cash, CashStatic, Ele as Element, Selector, Comparator, Context }; */
