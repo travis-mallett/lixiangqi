@@ -181,7 +181,9 @@ export function make(root: AnalyseCtrl): PracticeCtrl {
     checkCeval();
   }
 
-  requestIdleCallbackSafe(checkCeval, 800);
+  requestIdleCallbackSafe(() => {
+    if (root.practice?.onCeval === checkCeval) checkCeval();
+  }, 800);
 
   return {
     onCeval: checkCeval,

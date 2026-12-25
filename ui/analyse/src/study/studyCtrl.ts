@@ -407,11 +407,6 @@ export default class StudyCtrl {
     !this.isGamebookPlay() &&
     (this.data.chapter.features.computer || this.data.chapter.practice);
 
-  configurePractice = () => {
-    if (!this.data.chapter.practice && this.ctrl.practice) this.ctrl.togglePractice();
-    if (this.data.chapter.practice) this.ctrl.togglePractice(true);
-  };
-
   onReload = (d: ReloadData) => {
     const s = d.study;
     const prevPath = this.ctrl.path;
@@ -447,6 +442,8 @@ export default class StudyCtrl {
     this.sourceGameLine = s.chapter.serverEval?.sourceGame
       ? snapshotSourceGame(treeOps.mainlineNodeList(d.analysis.tree))
       : [];
+    // Retire the old chapter's pending move and hints before userJump can run them on the new tree.
+    this.ctrl.practice = undefined;
     this.ctrl.reloadData(d.analysis, merge);
     this.invalidateSourceGameAnalysis();
     this.vm.gamebookOverride = undefined;
@@ -475,7 +472,7 @@ export default class StudyCtrl {
 
     this.vm.justSetChapterId = undefined;
 
-    this.configurePractice();
+    if (s.chapter.practice) this.ctrl.togglePractice(true);
     this.localAnalysis.reset();
     this.commentForm.onSetPath(this.data.chapter.id, this.ctrl.path, this.ctrl.node);
     this.redraw();
