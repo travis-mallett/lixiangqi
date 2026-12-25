@@ -4,7 +4,7 @@ import chess.{ Black, ByColor, Centis, Clock, MoveMetrics, Rated, Timestamp, Tim
 import java.time.Instant
 
 import lila.core.game.{ MoveTimeLimit, Player, Source }
-import lila.core.id.TourId
+import lila.core.id.{ SwissId, TourId }
 import lila.game.GameExt.{ finish, firstMoveDeadlineMillis }
 import lila.xiangqi.{ Xiangqi, XiangqiRules }
 
@@ -53,6 +53,59 @@ class TimedMoveTest extends munit.FunSuite:
     assertEquals(running.firstMoveDeadlineMillis, None)
     assert(running.clock.exists(_.isRunning))
     assertEquals(start.playedPlies.value, 0)
+
+  test("ranked flags before either seat's first move have no result, even with a running clock"):
+    val time = TestTime(10000)
+    val casual = arena(time)
+    val ranked = casual.copy(
+      rated = Rated.Yes,
+      rankTrack = Some(lila.core.rank.RankTrackId.xiangqi),
+      clock = casual.clock.map(_.start),
+      moveTimeLimit = Some(MoveTimeLimit(1)),
+      metadata = casual.metadata.copy(tournamentId = None)
+    )
+    val tour = ranked.copy(metadata = casual.metadata)
+    val swiss = ranked.copy(metadata = ranked.metadata.copy(swissId = Some(SwissId("testswis"))))
+    for g <- List(tour, swiss) do
+      assertEquals(g.finish(chess.Status.NoStart, Some(Black)).winnerColor, Some(Black))
+    val reply = accepted(play(ranked, 10100))
+    val running = accepted(play(reply, 10200))
+    for g <- List(ranked, reply) do
+      assertEquals(play(g, 15000), TimedMove.Flagged)
+      for status <- List(
+          chess.Status.Outoftime,
+          chess.Status.NoStart,
+          chess.Status.Timeout,
+          chess.Status.Resign
+        )
+      do
+        val finished = g.finish(status, Some(!g.turnColor))
+        assert(finished.aborted && !finished.finished && !finished.drawn)
+        assertEquals(finished.winnerColor, None)
+        assertEquals(finished.loserUserId, None)
+        assertEquals(finished.outcome, None)
+        assert(!finished.clock.exists(_.isRunning))
+    assertEquals(running.finish(chess.Status.Outoftime, Some(Black)).winnerColor, Some(Black))
+    assertEquals(casual.finish(chess.Status.NoStart, Some(Black)).winnerColor, Some(Black))
+
+  test("an expired ranked correspondence turn is abandoned until both players have moved"):
+    val initial = arena(TestTime(1000))
+    val track = lila.core.rank.RankTrackId.forMode(lila.core.rank.RankTrackId.xiangqi, true)
+    val game = initial.copy(
+      rated = Rated.Yes,
+      rankTrack = Some(track),
+      clock = None,
+      daysPerTurn = Some(scalalib.model.Days(1)),
+      metadata = initial.metadata.copy(tournamentId = None, source = Some(Source.Friend))
+    )
+    val reply = accepted(play(game.copy(movedAt = nowInstant), nowMillis))
+    val running = accepted(play(reply, nowMillis))
+    for g <- List(game, reply, running) do
+      val expired = g.copy(movedAt = Instant.ofEpochMilli(1000))
+      assert(expired.outoftime(withGrace = true))
+      val result = expired.finish(chess.Status.Outoftime, Some(!g.turnColor))
+      assertEquals(result.aborted, g != running)
+      assertEquals(result.winnerColor, Option.when(g == running)(Black))
 
   test("bank and move limit use receipt time even when the round processes a move later"):
     val time = TestTime(10000)

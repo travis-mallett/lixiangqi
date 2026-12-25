@@ -107,6 +107,7 @@ export interface Game {
   drawOffers: Color[];
   takebackOffers: Color[];
   finished: boolean;
+  aborted?: boolean;
 }
 export interface Challenge extends ClockSettings {
   id: string;

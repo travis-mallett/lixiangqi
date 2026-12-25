@@ -330,7 +330,7 @@ export class Round {
     if (!active || this.state.ending) followUp.push(link(t.leave, '/'));
     let status: string;
     if (this.state.ending) {
-      status = t.finished;
+      status = this.game.aborted ? i18n.site.gameAborted : t.finished;
       if (me) followUp.push(button(t.rematch, () => void this.rematch()));
     } else if (!live) {
       status = `${this.cursor} / ${this.states.length - 1}`;
@@ -525,6 +525,7 @@ export class Round {
   }
 
   private placement(color: Color): number | undefined {
+    if (this.game.aborted) return undefined;
     const index = this.state.eliminated.findIndex(e => e.player === color);
     return index >= 0
       ? 3 - index

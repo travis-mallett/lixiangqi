@@ -534,6 +534,11 @@ Write-Step 'Replaying catalogue-variant statistics from the verified preview ori
 if ($LASTEXITCODE) { throw 'Variant product preview failed; original backup is retained and writers remain stopped.' }
 & $java -cp $previewClasspath lila.app.mashup.VariantProductMigration apply 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
 if ($LASTEXITCODE) { throw 'Variant product migration failed; original backup is retained and writers remain stopped.' }
+Write-Step 'Repairing ranked openings from the verified preview originals'
+foreach ($mode in @('preview', 'apply')) {
+  & $java -cp $previewClasspath lila.app.mashup.RankedOpeningMigration $mode 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
+  if ($LASTEXITCODE) { throw "Ranked opening $mode failed. Original backup retained with writers stopped." }
+}
 Write-Step 'Replaying split puzzle ratings and win-rate statistics from the verified preview originals'
 & $java -cp $previewClasspath lila.puzzle.PuzzleStatsMigration preview 'mongodb://127.0.0.1:27017/lixiangqi_preview' lixiangqi_preview
 if ($LASTEXITCODE) { throw 'Puzzle stats preview failed; original backup is retained and writers remain stopped.' }

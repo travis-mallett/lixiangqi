@@ -42,13 +42,16 @@ class VariantProductMigrationTest extends munit.FunSuite:
             now.toEpochMilli + step * 1000
           ).toOption
             .get
+        // Reproduce the old result before the first-move rule.
         val finished = moved
+          .copy(assisted = true)
           .resign(ids(0), now.toEpochMilli + 3000)
           .toOption
           .get
           .resign(ids(1), now.toEpochMilli + 4000)
           .toOption
           .get
+          .copy(assisted = false)
         val original = summon[BSONDocumentWriter[KingdomGame]].writeTry(finished).get ++ $doc("rated" -> true)
         val manchu = GameVariant.Manchu.initialGame(None, GameVariant.Manchu.defaultRuleset).toOption.get
         val move =
@@ -83,7 +86,8 @@ class VariantProductMigrationTest extends munit.FunSuite:
           lila.game.BSONHandlers.gameHandler.writeTry(duel).get ++ $doc(
             "ra" -> true,
             "rt" -> "manchu",
-            "w" -> true
+            "w" -> true,
+            "wid" -> ids.head
           )
         waitFor(coll("game5").insert.one(legacyDuel))
         waitFor(coll("three_kingdoms_game").insert.one(original))
@@ -149,6 +153,53 @@ class VariantProductMigrationTest extends munit.FunSuite:
             VariantStatsApi.readStats(get("variant_stats", VariantStatsApi.key(row.userId, row.variant))),
             row
           )
+        ids
+          .take(2)
+          .zip(List("win", "loss"))
+          .foreach: (user, outcome) =>
+            waitFor(coll("user4").update.one($id(user), $set("count.game" -> 1, s"count.$outcome" -> 1)))
+        // Carol played Alice later. Removing Alice's first result must also change Carol's estimate.
+        val first = VariantStatsApi.readResult(get("variant_result", "manchu/manchu01"))
+        val later = first.copy(
+          id = GameId("manchu02"),
+          at = first.at.plusSeconds(60),
+          participants = first.participants.updated(1, first.participants(1).copy(userId = Some(ids.last)))
+        )
+        val opponents = later.users
+        waitFor(
+          coll("variant_result").insert.one(
+            VariantStatsApi.writeResult(later) ++
+              $doc("eligible" -> true, "humans" -> opponents)
+          )
+        )
+        val prior =
+          VariantStatsApi.settle(later, opponents, duelStats.map(s => s.userId -> s).toMap, ids.toSet)
+        prior.foreach: row =>
+          waitFor(
+            coll("variant_stats").update.one(
+              $id(VariantStatsApi.key(row.userId, row.variant)),
+              VariantStatsApi.writeStats(row),
+              upsert = true
+            )
+          )
+        RankedOpeningMigration.run(db, false)
+        assertEquals(waitFor(coll("variant_result").countSel($empty)), 3)
+        RankedOpeningMigration.run(db, true)
+        assertEquals(waitFor(coll("variant_result").countSel($empty)), 1)
+        assertEquals(get("game5", "manchu01").int("s"), Some(chess.Status.Aborted.id))
+        assertEquals(get("three_kingdoms_game", "migrate1").getAsOpt[Boolean]("aborted"), Some(true))
+        val corrected = VariantStatsApi.settle(later, opponents, Map.empty, ids.toSet)
+        assertNotEquals(prior.last.estimate, corrected.last.estimate)
+        corrected.foreach: row =>
+          assertEquals(
+            VariantStatsApi.readStats(get("variant_stats", VariantStatsApi.key(row.userId, row.variant))),
+            row
+          )
+        expected.foreach: row =>
+          val stats =
+            VariantStatsApi.readStats(get("variant_stats", VariantStatsApi.key(row.userId, row.variant)))
+          assertEquals(stats.human, 0)
+          assertEquals(stats.estimate.games, 0)
       finally
         require(db.name.startsWith("variant_migration_test_"))
         waitFor(db.drop())

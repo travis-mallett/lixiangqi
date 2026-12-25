@@ -435,8 +435,7 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
         ) ++ $doc(
           "$currentDate" -> $doc(F.completedAt -> true),
           "$unset" -> finishUnsets.++ {
-            // keep the checkAt field when game is aborted,
-            // so it gets deleted in 24h
+            // Titivate handles retention for aborted games.
             (status >= Status.Mate).so($doc(F.checkAt -> true))
           }
         )

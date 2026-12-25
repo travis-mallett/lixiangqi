@@ -1,9 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { abortable, resignable } from 'lib/game';
 import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 
 import type { RoundData, RoundOpts } from '../src/interfaces';
+
+test('ranked openings allow abort through the first reply, including Banqi flips', () => {
+  for (const key of ['banqi', 'standard']) {
+    for (const turns of [0, 1, 2]) {
+      const data = {
+        game: { ranked: true, variant: { key }, status: { id: 20 }, turns },
+      } as unknown as RoundData;
+      assert.equal(abortable(data), turns < 2);
+      assert.equal(resignable(data), turns >= 2);
+    }
+  }
+});
 
 test('confirmed resignation presents the server result once, even when a reload delivers it first', async t => {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });

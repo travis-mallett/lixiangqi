@@ -31,14 +31,20 @@ final case class KingdomGame(
     takebackOffers: Set[Kingdom] = Set.empty,
     settled: Boolean = false,
     assisted: Boolean = false,
-    integrityVersion: Int = 1
+    integrityVersion: Int = 1,
+    aborted: Boolean = false
 ):
   require(seats.size == 3 && seats.flatMap(_.userId).distinct.size == seats.count(_.userId.isDefined))
   require(Kingdom.values.forall(k => !seats(k.ordinal).guest || !position.active.contains(k)))
   def userIds: List[UserId] = seats.flatMap(_.userId).toList
+  def estimateOpening: Boolean = tournamentId.isEmpty && userIds.size == 3 && initial == Position.initial &&
+    !assisted && lila.core.variantStats.estimateSource(source)
+  def missingMove: Boolean =
+    Kingdom.values.exists(k => !events.exists(e => e.actor == k && Move.parse(e.action).isDefined))
+  def placement(k: Kingdom): Option[Double] = if aborted then None else position.placement(k)
   def variantResult: lila.core.variantStats.Result =
     import lila.core.variantStats.{ Result, Participant }
-    require(position.finished)
+    require(position.finished && !aborted)
     Result(
       id,
       lila.xiangqi.GameVariant.ThreeKingdoms,
@@ -77,6 +83,11 @@ final case class KingdomGame(
     position.active.forall(k => seats(k.ordinal).aiLevel.isDefined)
 
   def record(transition: Transition, action: String, now: Long): KingdomGame =
+    // The board protocol uses its existing stop action. Only the match owns the result.
+    val abort = (action == "timeout" || action == "resign") && estimateOpening &&
+      !events.exists(e => e.actor == transition.actor && Move.parse(e.action).isDefined)
+    if abort then
+      return record(Transition(Rules.agreeDraw(position).toOption.get, None, transition.actor), "draw", now)
     val nextClock = clock.advance(position, transition.position, now)
     val recorded = copy(
       position = transition.position,
@@ -87,7 +98,9 @@ final case class KingdomGame(
       takebackOffers = Set.empty,
       events = events :+ RecordedAction(action, transition.actor, now, nextClock.remaining)
     )
-    recorded.finishComputerDuel(now)
+    if recorded.position.finished && recorded.estimateOpening && recorded.missingMove then
+      recorded.copy(aborted = true)
+    else recorded.finishComputerDuel(now)
 
   /** The human's loss ends computer play; surviving bots share the remaining places. */
   def finishComputerDuel(now: Long): KingdomGame =

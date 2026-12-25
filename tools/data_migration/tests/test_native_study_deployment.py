@@ -81,6 +81,7 @@ class StudyDeploymentTests(unittest.TestCase):
             remote.mkdir()
             (remote / "migrations").mkdir()
             scripts = [self.transport.CORRESPONDENCE_SCRIPT, self.transport.VARIANT_PRODUCT_SCRIPT,
+                       self.transport.RANKED_OPENINGS_SCRIPT,
                        self.transport.PUZZLE_STATS_SCRIPT, self.transport.PUZZLE_RATINGS_SCRIPT]
             for name in scripts:
                 (remote / name).write_text(f"echo completed:{name}\n", encoding="utf-8", newline="\n")

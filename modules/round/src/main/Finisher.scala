@@ -50,6 +50,8 @@ final private class Finisher(
     then
       logger.info(s"Aborting game last played before JVM boot: ${game.id}")
       other(game, _.Aborted, none)
+    else if game.rankedNoStart || ((game.isTournament || game.isSwiss) && !game.bothPlayersHaveMoved) then
+      noStart(game)
     else if game.player(!game.clockColor).isOfferingDraw then
       apply(
         game,
@@ -74,7 +76,7 @@ final private class Finisher(
     game.playerWhoDidNotMove.so: culprit =>
       lila.mon.round.expiration.count.increment()
       playban.noStart(Pov(game, culprit))
-      if game.isMandatory || game.metadata.hasRule(_.noAbort) then
+      if !game.rankedNoStart && (game.isMandatory || game.metadata.hasRule(_.noAbort)) then
         apply(game, _.NoStart, Some(!culprit.color))
       else
         apply(
@@ -132,21 +134,20 @@ final private class Finisher(
       abortBy: Option[Color] = None,
       drawOnFlag: Boolean = false
   )(using proxy: GameProxy): Fu[Events] =
-    val status = makeStatus(Status)
-    val prog = lila.game.Progress(prev, prev.finish(status, winnerC, drawOnFlag))
+    val prog = lila.game.Progress(prev, prev.finish(makeStatus(Status), winnerC, drawOnFlag))
     import prog.game
     if game.nonAi && game.isCorrespondence then Color.all.foreach(notifier.gameEnd(prog.game))
     lila.mon.game
-      .finish(game.variant, game.speed, game.source, chess.Rated(game.ranked), status)
+      .finish(game.variant, game.speed, game.source, chess.Rated(game.ranked), game.status)
       .increment()
     recordLagStats(game)
     for
       _ <- proxy.save(prog)
       _ <- gameRepo.finish(
         id = game.id,
-        winnerColor = winnerC,
-        winnerId = winnerC.flatMap(game.player(_).userId),
-        status = prog.game.status,
+        winnerColor = game.winnerColor,
+        winnerId = game.winnerUserId,
+        status = game.status,
         abortBy = abortBy
       )
       users <- userApi.pairWithPerfs(game.userIdPair)

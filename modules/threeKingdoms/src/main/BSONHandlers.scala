@@ -34,7 +34,8 @@ private[lila] object BSONHandlers:
       r.get[Set[Kingdom]]("takebackOffers"),
       r.bool("settled"),
       r.boolD("assisted"),
-      r.intD("integrityVersion")
+      r.intD("integrityVersion"),
+      r.boolD("aborted")
     )
     def writes(w: BSON.Writer, g: KingdomGame) = $doc(
       "_id" -> g.id,
@@ -55,14 +56,17 @@ private[lila] object BSONHandlers:
       "assisted" -> g.assisted,
       "integrityVersion" -> g.integrityVersion,
       "finished" -> g.position.finished,
+      "aborted" -> g.aborted,
       "unattendedDuel" -> g.unattendedDuel,
       "deadline" -> g.deadline,
       "playingUsers" -> g.userIds.filter(id =>
         !g.position.finished && g.playerOf(id).exists(g.position.active.contains)
       ),
-      "winners" -> g.userIds.filter(id => g.playerOf(id).flatMap(g.position.placement).contains(1d)),
-      "losers" -> g.position.eliminated.flatMap(e => g.seats(e.player.ordinal).userId),
+      "winners" -> g.userIds.filter(id => g.playerOf(id).flatMap(g.placement).contains(1d)),
+      "losers" -> g.position.eliminated
+        .filterNot(_ => g.aborted)
+        .flatMap(e => g.seats(e.player.ordinal).userId),
       "draws" -> g.userIds.filter(id =>
-        g.position.ending.exists(_.draw) && g.playerOf(id).exists(g.position.active.contains)
+        !g.aborted && g.position.ending.exists(_.draw) && g.playerOf(id).exists(g.position.active.contains)
       )
     )

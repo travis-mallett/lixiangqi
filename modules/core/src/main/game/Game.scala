@@ -60,7 +60,6 @@ case class Game(
   def nativeVariant = xiangqi.variant
   def isBanqi = xiangqi.isBanqi
   def hasReveals = xiangqi.hasReveals
-  def minimumRankedPlies = if isBanqi then 1 else 2
   def isJieqi = xiangqi.isJieqi
   def visibleCaptures = lila.xiangqi.Jieqi.captures(xiangqi, revealConcealed = finishedOrAborted)
   def visibleStates = lila.xiangqi.Jieqi.publicStates(xiangqi, revealConcealed = finishedOrAborted)
@@ -200,8 +199,18 @@ case class Game(
 
   def boosted = ranked && finished && bothPlayersHaveMoved && playedPlies < 10
 
-  def pastOpeningGrace = if ranked then playedPlies >= minimumRankedPlies else bothPlayersHaveMoved
-  def abortable = status == Status.Started && !pastOpeningGrace && nonMandatory
+  def normalVariantStart =
+    !variant.fromPosition && !source.has(Source.Position) && nativeVariant.isStartingPosition(
+      xiangqi.initialFen
+    ) &&
+      xiangqi.ruleset == nativeVariant.defaultRuleset && metadata.rules.isEmpty
+  def variantAssisted = metadata.assisted || metadata.kidsBotAssisted
+  def variantSource = source.fold("")(_.name.toLowerCase)
+  def rankedNoStart = !bothPlayersHaveMoved && !isTournament && !isSwiss &&
+    (ranked || (lila.xiangqi.VariantPolicy.isCatalogue(nativeVariant) && nonAi &&
+      userIds.distinct.size == 2 && !isPgnImport && normalVariantStart && !variantAssisted &&
+      lila.core.variantStats.estimateSource(variantSource)))
+  def abortable = status == Status.Started && !bothPlayersHaveMoved && nonMandatory
   def abortableByUser = abortable && !hasRule(_.noAbort)
 
   def berserkable =
@@ -210,7 +219,7 @@ case class Game(
   def resignable = playable && !abortable
   def forceResignable =
     resignable && nonAi && hasClock && !isSwiss && !hasRule(_.noClaimWin)
-  def forceResignableNow = forceResignable && pastOpeningGrace
+  def forceResignableNow = forceResignable && bothPlayersHaveMoved
   def drawable = playable && !abortable && !swissPreventsDraw && !rulePreventsDraw
 
   def finished = status >= Status.Mate

@@ -47,13 +47,26 @@ class KingdomGameTest extends munit.FunSuite:
     assertEquals(moved.events.head.clocks, Vector(900000L, 900000L, 899000L))
     assertEquals(KingdomGame.replay(moved.initial, moved.events), Right(moved.position))
 
-  test("estimates exclude no-play endings but include a normal result after the first move"):
-    def finish(g: KingdomGame) =
-      g.resign(users(Wei.ordinal), 3000).toOption.get.resign(users(Wu.ordinal), 4000).toOption.get
-    assert(!finish(game).variantResult.eligible)
-    val move = Rules.legalMoves(game.position).head.key
-    val played = game.move(users(Shu.ordinal), move, 2000).toOption.get
-    assert(finish(played).variantResult.eligible)
+  test("a missing first move abandons all-human play until all three have acted"):
+    val tournament = game.copy(tournamentId = Some(TourId("tourney1")))
+    assert(!tournament.flag(61000).get.aborted)
+    var current = game
+    for step <- 1 to 3 do
+      val end = current.flag(current.deadline.get).get
+      assert(end.aborted && end.position.finished)
+      assert(Kingdom.values.forall(k => end.placement(k).isEmpty))
+      assertEquals(KingdomGame.replay(end.initial, end.events), Right(end.position))
+      current = current
+        .move(
+          users(current.position.turn.ordinal),
+          Rules.legalMoves(current.position).head.key,
+          1000 + step * 1000
+        )
+        .toOption
+        .get
+    val lost = current.flag(current.deadline.get).get
+    assert(!lost.aborted && !lost.position.finished)
+    assert(lost.resign(users(lost.position.turn.ordinal), 100000).toOption.get.variantResult.eligible)
 
   test("leaving the game by resignation revokes moves but preserves the seat and replay"):
     val lost = game.resign(users(Shu.ordinal), 2000).toOption.get
@@ -64,7 +77,7 @@ class KingdomGameTest extends munit.FunSuite:
     assertEquals(KingdomGame.replay(lost.initial, lost.events), Right(lost.position))
 
   test("server deadlines cannot be extended by sending a move at expiry"):
-    val g = game
+    val g = game.copy(tournamentId = Some(TourId("tourney1")))
     val action = Rules.legalMoves(g.position).head.key
     assert(g.move(users(Shu.ordinal), action, 60999).isRight)
     assert(g.move(users(Shu.ordinal), action, 61000).isLeft)
@@ -96,7 +109,7 @@ class KingdomGameTest extends munit.FunSuite:
     val second = first.draw(users(1), 3000).toOption.get
     assert(!second.position.finished)
     assert(second.draw(users(2), 4000).toOption.get.position.ending.exists(_.draw))
-    val duel = game.resign(users(1), 2000).toOption.get
+    val duel = game.copy(assisted = true).resign(users(1), 2000).toOption.get
     val drawn = duel.draw(users(0), 3000).toOption.get.draw(users(2), 4000).toOption.get
     assert(drawn.position.ending.exists(_.draw))
     assertEquals(drawn.position.placement(Wu), Some(3d))
@@ -121,7 +134,7 @@ class KingdomGameTest extends munit.FunSuite:
     assertEquals(handler.readDocument(handler.writeTry(g).get).get, g)
 
   test("takeback in the final duel does not require an earlier eliminated spectator"):
-    val duel = game.resign(users(1), 2000).toOption.get
+    val duel = game.copy(assisted = true).resign(users(1), 2000).toOption.get
     val moved = duel.move(users(2), Rules.legalMoves(duel.position).head.key, 3000).toOption.get
     assert(moved.takeback(users(1), 4000).isLeft)
     val offer = moved.takeback(users(0), 4000).toOption.get
@@ -162,7 +175,11 @@ class KingdomGameTest extends munit.FunSuite:
     )
 
   test("guest completion stops the clock after an off-turn resignation"):
-    val moved = game.move(users(Shu.ordinal), Rules.legalMoves(game.position).head.key, 2000).toOption.get
+    val moved = game
+      .copy(assisted = true)
+      .move(users(Shu.ordinal), Rules.legalMoves(game.position).head.key, 2000)
+      .toOption
+      .get
     val departed = moved.resign(users(Shu.ordinal), 3000).toOption.get
     val hosted = LocalCompletion
       .game(GameId("guest002"), Shu, 2, ClockConfig(), departed.events, 7000, 5000)
