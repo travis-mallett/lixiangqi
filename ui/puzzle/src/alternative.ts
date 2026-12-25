@@ -33,19 +33,29 @@ export async function evaluateAlternative(
   startedAt?: number,
 ): Promise<AlternativeResult | undefined> {
   const remaining = objective.allowance - playerMoves;
-  const probe =
+  const bounded =
     objective.mate &&
     state.turn !== objective.player &&
     history.ruleset === 'unrestricted-v1' &&
-    remaining >= 0
-      ? { remaining, legalMoves: state.legalMoves, startedAt }
-      : undefined;
-  const evaluation = await engine.evaluate(state.fen, history, onProgress, probe);
+    remaining >= 0;
+  // The move response already supplies the legal root. All deviations need
+  // only progress counters until the final, fully replayed line.
+  const evaluation = await engine.evaluate(state.fen, history, onProgress, {
+    legalMoves: state.legalMoves,
+    ...(bounded ? { remaining, startedAt } : {}),
+  });
   if (!current()) return;
   const decide = async (): Promise<AlternativeResult> => {
-    if (!hasUsableScore(evaluation, probe?.remaining))
+    if (!hasUsableScore(evaluation, bounded ? remaining : undefined))
       throw new Error('Pikafish returned no usable puzzle score');
     const pv = evaluation.lines[0]?.pvMoves ?? [];
+    if (
+      evaluation.replayed &&
+      (evaluation.replayed.length !== pv.length ||
+        evaluation.replayed.some((step, i) => step.move !== pv[i]) ||
+        pv[0] !== evaluation.bestMove)
+    )
+      throw new Error('Pikafish replay does not match the final line');
     if (
       evaluation.score.noMate !== undefined &&
       (pv.length !== 1 || pv[0] !== evaluation.bestMove || !state.legalMoves.includes(pv[0]))
@@ -59,9 +69,10 @@ export async function evaluateAlternative(
     const variationStates =
       objective.mate || !pv.length
         ? undefined
-        : (await replayXiangqiVariation(history.initialFen, history.moves, history.ruleset!, pv)).moves.map(
-            move => move.state,
-          );
+        : (
+            evaluation.replayed ??
+            (await replayXiangqiVariation(history.initialFen, history.moves, history.ruleset!, pv)).moves
+          ).map(move => move.state);
     const decision = adjudicateAlternative(
       objective,
       state,
@@ -74,7 +85,8 @@ export async function evaluateAlternative(
       evaluation,
       continuation,
       decision,
-      exhausted: !!probe?.remaining && decision.result === 'fail' && evaluation.score.noMate === undefined,
+      exhausted:
+        bounded && remaining > 0 && decision.result === 'fail' && evaluation.score.noMate === undefined,
     };
   };
   const result = await decide();

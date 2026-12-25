@@ -255,19 +255,36 @@ for (const source of [
     const work = (ctrl as any).playXiangqiUciAt(ctrl.path, move);
     assert.equal(fetch.mock.callCount(), source === 'primary' ? 0 : 1);
     assert.deepEqual(seen, source === 'unknown' ? ['evaluating'] : []);
-    t.mock.timers.tick(200);
+    if (source !== 'primary') {
+      const setup = ctrl.boardSetup();
+      assert.equal(setup.canMove, false);
+      assert.equal(setup.position.active, 'black');
+      assert.equal(setup.position.pieces.has('a1'), false);
+      assert.equal(setup.position.pieces.get('a4')?.participant, 'red');
+      assert.equal(ctrl.path, ctrl.initialPath);
+    }
+    t.mock.timers.tick(299);
+    assert.equal(ctrl.feedbackProgress.visible, undefined);
+    t.mock.timers.tick(1);
+    assert.deepEqual(
+      ctrl.feedbackProgress.visible,
+      source === 'unknown' ? { state: 'evaluating', depth: 0, percent: 0 } : undefined,
+    );
     if (source === 'unknown') {
       observer.mock.restore();
-      let marks: { from: string; svg?: string }[] = [];
+      let marks: { from: string; svg?: string; followPiece?: boolean }[] = [];
       ctrl.ground({ setMarks: (next: typeof marks) => (marks = next) } as any);
       ctrl.setAutoShapes();
       assert.equal(marks[0].from, 'a4');
+      assert.equal(marks[0].followPiece, true);
       assert.match(marks[0].svg!, /puzzle-glyph evaluating/);
       ctrl.moveAnnotations(false);
       assert.deepEqual(marks, []);
       ctrl.moveAnnotations(true);
       (ctrl as any).cancelXiangqiWork();
       assert.deepEqual(marks, []);
+      assert.equal(ctrl.boardSetup().position.pieces.get('a1')?.participant, 'red');
+      assert.equal(ctrl.feedbackProgress.visible, undefined);
     }
     rules.resolve(
       Response.json({
@@ -289,6 +306,87 @@ for (const source of [
       );
     }
   });
+
+test('a tactical deviation confirms the preview once and uses the verified reply without more requests', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let now = 0;
+  t.mock.method(performance, 'now', () => now);
+  const { ctrl, results } = await readyController();
+  t.mock.timers.tick(0);
+  const line = ['a1a4', 'e10d10'];
+  const positions = fixturePositions(fen, line);
+  const rules = Promise.withResolvers<Response>();
+  const fetch = t.mock.method(globalThis, 'fetch', () => rules.promise);
+  const transitions: { kind: string; id?: string; effects?: string[] }[] = [];
+  ctrl.ground({
+    element: document.createElement('div'),
+    display: (_: unknown, transition: (typeof transitions)[number]) => transitions.push(transition),
+    presentTransition: (transition: (typeof transitions)[number]) => transitions.push(transition),
+    setInteraction() {},
+    setPresentation() {},
+    setMarks() {},
+    playPremove() {},
+  } as any);
+  (ctrl as any).xiangqiEngine = {
+    evaluate: async (_: string, _history: unknown, _progress: unknown, root: unknown) => {
+      assert.deepEqual(root, { legalMoves: [line[1]] });
+      return {
+        ...matingAnalysis([line[1]]),
+        score: { redCp: 0 },
+        replayed: [{ move: line[1], notation: 'verified', chineseNotation: '', state: positions[2] }],
+      };
+    },
+  };
+  const work = (ctrl as any).playXiangqiUciAt(ctrl.path, line[0]);
+  assert.equal(transitions[0].kind, 'optimistic');
+  assert.deepEqual(transitions[0].effects, []);
+  assert.ok(transitions[0].id);
+  now = 350;
+  t.mock.timers.tick(now);
+  assert.equal(ctrl.feedbackProgress.visible?.state, 'evaluating');
+  rules.resolve(
+    Response.json({
+      ...positions[1],
+      legalMoves: [line[1]],
+      check: true,
+      notation: 'R9+3',
+      chineseNotation: '',
+    }),
+  );
+  await work;
+  assert.deepEqual(
+    transitions.filter(t => t.effects !== undefined),
+    [transitions[0], { kind: 'confirmation', id: transitions[0].id, effects: ['check'] }],
+  );
+  t.mock.timers.tick(649);
+  assert.equal(ctrl.node.uci, line[0]);
+  t.mock.timers.tick(1);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.node.notation, 'verified');
+  assert.equal(ctrl.moveFeedback?.glyph, 'failed');
+  assert.deepEqual(results, [false]);
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('interrupting a scheduled defense quietly restores the original solver turn', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl, results } = await readyController(optionsWithSourceHistory());
+  t.mock.timers.tick(0);
+  const internal = ctrl as any;
+  await internal.playXiangqiUciAt(ctrl.path, 'a1a2');
+  assert.equal(ctrl.node.uci, 'a1a2');
+  const restored: string[] = [];
+  ctrl.ground({} as any);
+  t.mock.method(ctrl, 'showGround', (_, transition) => restored.push(transition!.kind));
+  internal.cancelXiangqiWork();
+  t.mock.timers.tick(1000);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.deepEqual(restored, ['correction']);
+  assert.equal(ctrl.path, ctrl.initialPath);
+  assert.equal(ctrl.boardSetup().canMove, true);
+  assert.equal(ctrl.moveFeedback, undefined);
+  assert.deepEqual(results, []);
+});
 
 test('move annotations default on, follow the solver through a reply and leave hints alone', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -431,7 +529,7 @@ test('alternative playback caches the starting evaluation and continues with eng
       _history: unknown,
       progress: (analysis: EngineAnalysis) => void,
     ): Promise<EngineAnalysis> => {
-      assert.equal(ctrl.moveEvaluationDepth, 1);
+      assert.equal(ctrl.moveEvaluationDepth, 0);
       progress({ depth: 7, timeMs: 1000 } as EngineAnalysis);
       assert.equal(ctrl.moveEvaluationDepth, 7);
       progress({ depth: 6, timeMs: 900 } as EngineAnalysis);
@@ -536,7 +634,7 @@ test('a stale deviation evaluation cannot adjudicate the next puzzle', async t =
   ctrl.addNode(makeXiangqiNode({ ...position }, 'a1a4', '', 0), ctrl.path);
   const pending = internal.adjudicateXiangqi();
   const resolveOld = resolve;
-  assert.equal(ctrl.moveEvaluationDepth, 1);
+  assert.equal(ctrl.moveEvaluationDepth, 0);
   ctrl.initiate({ ...opts().data, puzzle: { ...opts().data.puzzle, id: 'next' } });
   progress({ depth: 30 } as EngineAnalysis);
   assert.equal(ctrl.moveEvaluationDepth, undefined);
@@ -593,12 +691,14 @@ test('rules requests preserve history and engine errors leave an explicit retry 
     }),
   };
   await internal.playXiangqiUciAt(ctrl.path, 'a1a4');
-  await internal.playXiangqiUciAt(ctrl.path, 'e10d10');
-  assert.deepEqual(requests[2].moves, ['a1a4']);
+  t.mock.timers.tick(1000);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(requests.length, 2, 'retry reuses the validated player position');
+  assert.deepEqual(requests[1].moves, ['a1a4']);
   const exported = ctrl.tree;
   assert.equal(exported.root.children[0].uci, 'a1a4');
   assert.equal(exported.root.children[0].children[0].uci, 'e10d10');
-  assert.equal(requests[2].initialFen, fen);
+  assert.equal(requests[1].initialFen, fen);
   assert.equal(ctrl.lastFeedback, 'good');
   assert.deepEqual(results, []);
 });
@@ -1169,32 +1269,44 @@ test('saved root alternatives use no engine and reveal every nested variation', 
   assert.equal(b.children[0].children[0].uci, 'a5a6');
 });
 
-test('a native draw on the defender reply is announced only after its animation', async t => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-  t.mock.method(performance, 'now', () => 0);
-  const options = opts();
-  options.pref.animation.duration = 250;
-  const { ctrl, results } = await readyController(options);
-  t.mock.timers.tick(500);
-  const internal = ctrl as any;
-  ctrl.data.puzzle.solutionStates[2] = {
-    ...ctrl.data.puzzle.solutionStates[2],
-    gameResult: '1/2-1/2',
-  };
-  t.mock.method(globalThis, 'fetch', async () => assert.fail('published defense must play offline'));
-  await internal.playXiangqiUciAt(ctrl.path, 'a1a2');
-  t.mock.timers.tick(1000);
-  await new Promise<void>(r => setImmediate(r));
-  assert.equal(ctrl.node.uci, 'e10d10');
-  assert.deepEqual(results, []);
-  t.mock.timers.tick(250);
-  assert.equal(ctrl.xiangqiFailure, 'lineDrawn');
-  assert.deepEqual(results, [false]);
-  ctrl.retryFailedMove();
-  assert.equal(ctrl.node.uci, 'a1a2');
-  t.mock.timers.tick(500);
-  assert.equal(ctrl.path, ctrl.initialPath);
-});
+for (const [preference, duration] of [
+  [0, 0],
+  [120, 150],
+  [250, 300],
+  [500, 450],
+])
+  test(`a draw is announced after the ${duration}ms defense`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    t.mock.method(performance, 'now', () => 0);
+    const options = opts();
+    options.pref.animation.duration = preference;
+    const { ctrl, results } = await readyController(options);
+    t.mock.timers.tick(500);
+    const internal = ctrl as any;
+    ctrl.data.puzzle.solutionStates[2] = {
+      ...ctrl.data.puzzle.solutionStates[2],
+      gameResult: '1/2-1/2',
+    };
+    t.mock.method(globalThis, 'fetch', async () => assert.fail('published defense must play offline'));
+    await internal.playXiangqiUciAt(ctrl.path, 'a1a2');
+    t.mock.timers.tick(1000);
+    await new Promise<void>(r => setImmediate(r));
+    assert.equal(ctrl.node.uci, 'e10d10');
+    if (duration) {
+      assert.deepEqual(results, []);
+      t.mock.timers.tick(duration - 1);
+      assert.deepEqual(results, []);
+      t.mock.timers.tick(1);
+    }
+    assert.equal(ctrl.xiangqiFailure, 'lineDrawn');
+    assert.deepEqual(results, [false]);
+    ctrl.retryFailedMove();
+    if (duration) {
+      assert.equal(ctrl.node.uci, 'a1a2');
+      t.mock.timers.tick(250);
+    }
+    assert.equal(ctrl.path, ctrl.initialPath);
+  });
 
 test('Solution replaces source history and attempts with only published branches, preserving rules history', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

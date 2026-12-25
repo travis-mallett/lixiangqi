@@ -81,6 +81,22 @@ test('engine is lazy, sequential, and uses identical fixed settings for each pos
   h.evaluator.destroy();
 });
 
+test('a tactical deviation uses the supplied legal root and validates only the final PV', async () => {
+  const h = harness();
+  const legalMoves = ['a2a3'];
+  const pending = h.evaluator.evaluate('position', undefined, undefined, { legalMoves });
+  legalMoves.length = 0;
+  await setImmediate();
+  const request = h.work[0];
+  assert.deepEqual(request.legalMoves, ['a2a3']);
+  assert.equal(request.validateFinalOnly, true);
+  assert.ok('movetime' in request.search);
+  assert.equal(request.search.movetime, 1000);
+  assert.equal(request.search.puzzleMate, undefined);
+  request.emit(result(), true);
+  await pending;
+});
+
 test('a bounded escape applies only to the submitted unrestricted mate and its actual allowance', async () => {
   const { evaluateAlternative } = await import('../src/alternative.ts');
   const commands: string[] = [];

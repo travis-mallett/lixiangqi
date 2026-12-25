@@ -151,8 +151,20 @@ Saved moves and equally fast mating alternatives show **Best move!** and
 opportunity to force mate or the retained tactical advantage. The feedback
 does not reveal whether the move came from a saved line.
 
-Deviation searches replace previous feedback with **Checking move…** and live
-completed depth, initially Depth 1. The animated engine bar uses the native
+For a legal move outside the position cache, the board immediately presents
+the placement and locks input. The same transition ID joins pointer or
+keyboard playback to the confirmed move. Only the rules response advances
+history. An error restores the solver turn without a reverse animation or
+a score. The rules position can be reused by full path even if a practice
+retry requires a fresh search. The engine takes legal moves from that
+position and validates the final line. Tactical grading and the defense
+reuse the verified variation.
+
+The question mark follows the moving solver piece from submission. The
+optional badge stays upright on the piece through confirmation and landing.
+A defense that captures it clears the badge. After 300 ms from input,
+**Checking move…** can appear during rules lookup or engine startup.
+Completed depth appears with the first reading. The engine bar uses the native
 search time reported with completed depths. Progress and displayed depth
 never move backwards. Saved solutions and cached decisions skip the indicator.
 Cancellation discards stale updates.
@@ -169,7 +181,10 @@ messages use the translation system.
 The controller prepares the response during the wait. It reuses the native
 variation's board states and notation for the verified line, avoiding another
 request at the display deadline. A mating failure and its defense appear
-together. The board stays on the defense. Retry slides the defender move
+together. A tactical failure waits for the defense to land, using the actual
+travel and landing duration of 150, 300 or 450 ms at the chosen speed.
+Disabled or reduced motion skips that delay and the Retry gap. The board
+stays on the defense. With motion on, Retry slides the defender move
 back, waits 250 ms, then slides the player move
 back and removes the abandoned branch. Reverse notation navigation uses the same
 Chessground slide option as analysis and game viewers; forward navigation keeps

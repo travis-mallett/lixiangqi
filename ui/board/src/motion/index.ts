@@ -707,10 +707,18 @@ function motionTime(state: MotionHost): number {
   return Number(state.surface.ownerDocument.timeline?.currentTime ?? performance.now());
 }
 
+function phaseScale(preference: number): number {
+  return preference <= 120 ? 0.5 : preference >= 500 ? 1.5 : 1;
+}
+
+/** Total normal Xiangqi travel and landing at the selected speed. */
+export function xiangqiMoveDuration(preference: number): number {
+  return preference > 0 ? (CARRY_MS + LAND_MS) * phaseScale(preference) : 0;
+}
+
 function phaseDuration(state: MotionHost, duration: number): number {
   if (!motionEnabled(state)) return 1;
-  const preferenceScale = state.duration <= 120 ? 0.5 : state.duration >= 500 ? 1.5 : 1;
-  return duration * preferenceScale;
+  return duration * phaseScale(state.duration);
 }
 
 function animate(

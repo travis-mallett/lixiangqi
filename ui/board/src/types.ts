@@ -134,6 +134,8 @@ export interface BoardMark {
   readonly brush?: string;
   /** Trusted, application-generated artwork. Never pass untrusted article or user HTML. */
   readonly svg?: string;
+  /** Attach a rectangular annotation SVG to the moving face instead of the square. */
+  readonly followPiece?: boolean;
   readonly lineWidth?: number;
 }
 

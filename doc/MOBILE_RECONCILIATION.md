@@ -1,5 +1,23 @@
 # Website and mobile reconciliation
 
+## December 24, 2026 — Puzzle move latency
+
+An adult mobile recording showed the destination badge over a captured
+piece while the solver piece waited for rules. Both regular players now
+preview legal moves immediately, keep the badge on the moving piece and
+confirm the result without replaying motion or sound. The checking panel
+starts its 300 ms grace period at input. A failed tactic waits for the
+selected landing time. Disabled motion skips the wait and Retry gap.
+The website uses the move's legal root, validates the final engine line
+and reuses its verified positions. Search and scoring limits are unchanged.
+
+Verified h8e8 in both orientations, reduced motion, slow requests, retry
+and interruption on both products. Android also ran a native puzzle against
+public rules. Kids and Puzzle Map have fixed course lines. Other board
+consumers keep their existing marks. Deploy rebuilt website assets and a
+new adult app. No API, engine, data or Kids release is needed. The adult
+`puzzleMoveLatency` receipt pins the reviewed sources. Checkpoints unchanged.
+
 ## December 23, 2026 — Study chapter sorting
 
 PR #4 (`678e5e561dcb`) prevents repeated chapter list redraws from creating

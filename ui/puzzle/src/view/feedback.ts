@@ -36,8 +36,13 @@ function message(ctrl: PuzzleCtrl): Message {
   if (progress?.state === 'evaluating')
     return {
       kind: 'engine-loading',
-      text: [t.evaluatingMove, i18n.site.depthX(progress.depth)],
-      progress: { percent: progress.percent, active: true, visible: true, label: t.evaluatingMove },
+      text: [t.evaluatingMove, progress.depth ? i18n.site.depthX(progress.depth) : ''],
+      progress: {
+        percent: progress.depth ? progress.percent : undefined,
+        active: true,
+        visible: true,
+        label: t.evaluatingMove,
+      },
     };
   const move = ctrl.panelMove;
   if (ctrl.lastFeedback === 'fail') {
@@ -83,7 +88,7 @@ export default function feedback(ctrl: PuzzleCtrl): VNode {
     kind === 'play' && hl('div.no-square', hl('piece.general.' + (ctrl.pov === 'white' ? 'red' : 'black')));
   const vote = (kind === 'win' || kind === 'review') && ctrl.data.user && !ctrl.autoNexting();
   const bar = progress && progressBar(progress);
-  const description = detail && hl('em', { key: progress ? 'progress' : 'detail' }, detail);
+  const description = detail !== undefined && hl('em', { key: progress ? 'progress' : 'detail' }, detail);
   if (bar && description) {
     // The first visible reading mounts these nodes through the normal render.
     // Subsequent readings leave the board, move list and controls alone.

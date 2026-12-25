@@ -56,6 +56,7 @@ export function playXiangqiTransitionSound(
   tree: XiangqiMoveTree,
   fromPath: string,
   toPath: string,
+  confirmationId?: string,
 ): void {
   const sound = xiangqiTransitionSound(tree, fromPath, toPath);
   if (sound) {
@@ -63,7 +64,10 @@ export function playXiangqiTransitionSound(
       board.element.dataset.board,
       nodeAtPath(tree, toPath)?.state.termination,
     );
-    board.presentTransition({ kind: 'forward', effects: win ? ['checkmate'] : moveEffects(sound) });
+    board.presentTransition({
+      ...(confirmationId ? { kind: 'confirmation', id: confirmationId } : { kind: 'forward' }),
+      effects: win ? ['checkmate'] : moveEffects(sound),
+    });
   }
 }
 

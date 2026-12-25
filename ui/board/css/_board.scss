@@ -326,6 +326,16 @@ $xiangqi-last-move-cycle: 3.3s;
     z-index: 30;
   }
 
+  .board-piece-annotation {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+
   .board-pieces > piece.xiangqi-motion-piece::after {
     content: none;
   }

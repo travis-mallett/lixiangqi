@@ -83,9 +83,9 @@ test('only a mate deviation on the unrestricted defender turn requests a bounded
   assert.equal(last?.exhausted, false);
   assert.deepEqual(requests, [
     { remaining: 6, legalMoves: state.legalMoves, startedAt: undefined },
-    undefined,
-    undefined,
-    undefined,
+    { legalMoves: state.legalMoves },
+    { legalMoves: state.legalMoves },
+    { legalMoves: state.legalMoves },
     { remaining: 0, legalMoves: state.legalMoves, startedAt: undefined },
   ]);
 });

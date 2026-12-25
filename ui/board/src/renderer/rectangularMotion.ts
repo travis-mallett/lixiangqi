@@ -20,6 +20,37 @@ import { observeBoardResize, pinnedBoardBounds } from './resize';
 const hosts = new WeakMap<State, MotionHost>();
 const plans = new WeakMap<MotionPlan, AnimPlan>();
 
+// Reconcile on the same render as the pieces, including captures, resizes and
+// orientation changes. Keep the SVG alive through refreshes and landing so its
+// own animation doesn't restart. No separate travel timer or layout reads.
+type PieceAnnotation = { svg: string; element: SVGSVGElement };
+const annotations = new WeakMap<State, Map<Key, PieceAnnotation>>();
+
+export function setPieceAnnotations(state: State, marks: ReadonlyMap<Key, string>): void {
+  const previous = annotations.get(state);
+  if (!previous && !marks.size) return;
+  const next = previous ?? new Map<Key, PieceAnnotation>();
+  for (const [key, mark] of next) {
+    if (marks.get(key) === mark.svg) continue;
+    mark.element.remove();
+    next.delete(key);
+  }
+  for (const [key, svg] of marks) {
+    if (next.has(key)) continue;
+    const element = state.dom.elements.board.ownerDocument.createElementNS(
+      'http://www.w3.org/2000/svg',
+      'svg',
+    );
+    element.classList.add('board-piece-annotation');
+    element.setAttribute('viewBox', '0 0 100 100');
+    element.setAttribute('aria-hidden', 'true');
+    element.innerHTML = svg;
+    next.set(key, { svg, element });
+  }
+  if (next.size) annotations.set(state, next);
+  else annotations.delete(state);
+}
+
 /** Only this adapter knows Chessground keys, state, piece classes and animation plans. */
 function host(state: State): MotionHost {
   let result = hosts.get(state);
@@ -124,7 +155,15 @@ export const rectangularMotion: PieceMotion = {
     }
     return true;
   },
-  sync: state => syncXiangqiMotion(host(state)),
+  sync(state) {
+    const board = host(state);
+    syncXiangqiMotion(board);
+    annotations.get(state)?.forEach(({ element }, key) => {
+      const owner = board.findPiece(key);
+      if (!owner) element.remove();
+      else if (element.parentElement !== owner) owner.append(element);
+    });
+  },
   shadow: syncDraggedPiece,
   reset: state => resetXiangqiMotion(host(state)),
   prepare: state => prepareXiangqiMutation(host(state)),

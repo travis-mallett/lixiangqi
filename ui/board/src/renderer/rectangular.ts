@@ -23,7 +23,7 @@ import type {
 } from '../types';
 import { annotationBrushes, renderAnnotation } from './annotations';
 import { boardLocation, rendererKey } from './coordinates';
-import { rectangularMotion } from './rectangularMotion';
+import { rectangularMotion, setPieceAnnotations } from './rectangularMotion';
 import { endResizePreview } from './resizePreview';
 
 function placementKey(position: BoardPosition, fen: string): string {
@@ -527,6 +527,16 @@ export class RectangularBoardView {
   }
 
   setMarks(marks: readonly BoardMark[], layer: 'user' | 'annotation' = 'user'): void {
+    if (layer === 'annotation') {
+      const attached = new Map<Key, string>();
+      marks = marks.filter(mark => {
+        if (!mark.followPiece || !mark.svg) return true;
+        const key = rendererKey(mark.from, this.definition.geometry);
+        attached.set(key, (attached.get(key) ?? '') + mark.svg);
+        return false;
+      });
+      setPieceAnnotations(this.renderer.state, attached);
+    }
     const shapes = marks.map(mark => ({
       orig: rendererKey(mark.from, this.definition.geometry),
       dest: mark.to ? rendererKey(mark.to, this.definition.geometry) : undefined,

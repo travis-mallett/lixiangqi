@@ -37,7 +37,7 @@ export type XiangqiPuzzleEngineFactory = (
 type Pending = {
   fen: string;
   history?: PikafishHistory;
-  mate?: { remaining: number; legalMoves: readonly string[]; startedAt?: number };
+  root?: { remaining?: number; legalMoves: readonly string[]; startedAt?: number };
   validationMs: number;
   onProgress?: (analysis: EngineAnalysis) => void;
   resolve: (analysis: EngineAnalysis) => void;
@@ -96,20 +96,20 @@ export default class XiangqiPuzzleEngine {
     fen: string,
     history?: PikafishHistory,
     onProgress?: (analysis: EngineAnalysis) => void,
-    mate?: Pending['mate'],
+    root?: Pending['root'],
   ): Promise<EngineAnalysis> {
     if (this.destroyed) return Promise.reject(new Error('Pikafish puzzle engine is destroyed'));
     // The final referee request checks a whole variation. Estimate its cost
     // from the submitted move, before queueing or resizing the worker pool.
     // Keep the reserve for an already spent allowance separate from the mate deadline.
-    const reserveCap = mate?.remaining === 0 ? 400 : puzzleMateDeadlineMs / 10;
+    const reserveCap = root?.remaining === 0 ? 400 : puzzleMateDeadlineMs / 10;
     const inputMs =
-      mate?.startedAt === undefined ? 0 : Math.max(0, Math.floor(performance.now() - mate.startedAt));
+      root?.startedAt === undefined ? 0 : Math.max(0, Math.floor(performance.now() - root.startedAt));
     const promise = new Promise<EngineAnalysis>((resolve, reject) => {
       this.queue.push({
         fen,
         history: history && { ...history, moves: [...history.moves] },
-        mate: mate && { ...mate, legalMoves: [...mate.legalMoves] },
+        root: root && { ...root, legalMoves: [...root.legalMoves] },
         validationMs: Math.min(2 * inputMs, reserveCap),
         onProgress,
         resolve,
@@ -159,23 +159,23 @@ export default class XiangqiPuzzleEngine {
       this.runNext();
     };
     this.finishActive = finish;
-    void this.prepare(request.mate?.remaining)
+    void this.prepare(request.root?.remaining)
       .then(() => {
         if (generation !== this.generation || this.active !== request) return;
         // One native search. It ends on a qualifying mate or a proved escape
         // and retains all search work across the one-second reply boundary.
         const elapsed =
-          request.mate?.startedAt === undefined
+          request.root?.startedAt === undefined
             ? 0
-            : Math.max(0, Math.floor(performance.now() - request.mate.startedAt));
+            : Math.max(0, Math.floor(performance.now() - request.root.startedAt));
         // An unfinished board with no player turns left is already decided.
         // Use the first second only to select and validate the best defense.
         // Ordinary UCI does not include the native 60 ms reporting margin.
-        const remaining = request.mate?.remaining;
+        const remaining = request.root?.remaining;
         let movetime = XIANGQI_PUZZLE_ENGINE_MOVETIME_MS;
         if (remaining === 0)
           movetime = Math.max(minPuzzleSearchMs, puzzleReplyMs - elapsed - request.validationMs - 60);
-        else if (request.mate) movetime = puzzleMateDeadlineMs - elapsed - request.validationMs;
+        else if (remaining !== undefined) movetime = puzzleMateDeadlineMs - elapsed - request.validationMs;
         if (movetime < minPuzzleSearchMs)
           throw new Error('Pikafish could not start before the puzzle deadline');
         this.timer = setTimeout(() => {
@@ -185,8 +185,8 @@ export default class XiangqiPuzzleEngine {
         this.engine!.start({
           fen: request.fen,
           history: request.history,
-          legalMoves: request.mate?.legalMoves,
-          validateFinalOnly: !!request.mate,
+          legalMoves: request.root?.legalMoves,
+          validateFinalOnly: !!request.root,
           search: {
             movetime,
             puzzleMate: remaining || undefined,

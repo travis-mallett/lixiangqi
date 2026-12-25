@@ -38,6 +38,7 @@ export {
 export type * from './types';
 export { createBoardAudio, boardSoundPath } from './audio';
 export { primaryBoardEffect } from './feedbackPolicy';
+export { xiangqiMoveDuration } from './motion';
 export { boardImageSvg, type BoardImageOptions } from './image';
 export { graphPoint } from './renderer/graphGeometry';
 export { boardLayout, pieceGeometry } from './layout';
