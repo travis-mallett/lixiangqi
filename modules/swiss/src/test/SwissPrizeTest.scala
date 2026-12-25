@@ -37,3 +37,8 @@ final class SwissPrizeTest extends munit.FunSuite:
     assert(swiss(advertised).hasUnofficialPrize)
     assert(!swiss(advertised, Some(Payouts("100/50"))).hasUnofficialPrize)
     assert(!swiss().hasUnofficialPrize)
+
+  test("Swiss restrictions cover explicit payouts even without prize wording"):
+    assert(swiss(payouts = Some(Payouts("100/50"))).hasPrize)
+    assert(swiss(Some("Cash prize")).hasPrize)
+    assert(!swiss().hasPrize)

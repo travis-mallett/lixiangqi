@@ -76,8 +76,9 @@ case class Swiss(
 
   override def toString = s"$id/$round"
 
-  lazy val looksLikePrize = lila.gathering.looksLikePrize(s"$name ${~settings.description}")
-  def hasUnofficialPrize = settings.payouts.isEmpty && looksLikePrize
+  lazy val hasUnofficialPrize =
+    settings.payouts.isEmpty && lila.gathering.looksLikePrize(s"$name ${~settings.description}")
+  def hasPrize = settings.payouts.isDefined || hasUnofficialPrize
 
 object Swiss:
 

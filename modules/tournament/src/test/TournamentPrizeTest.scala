@@ -27,3 +27,19 @@ final class TournamentPrizeTest extends munit.FunSuite:
     assert(advertised.hasUnofficialPrize)
     assert(!advertised.copy(payouts = Some(Payouts("100/50"))).hasUnofficialPrize)
     assert(!tournament.hasUnofficialPrize)
+
+  test("prize restrictions cover official payouts even when no prize is mentioned"):
+    val paid = tournament.copy(payouts = Some(Payouts("100/50")))
+    assert(paid.hasPrize)
+    assert(!paid.hasUnofficialPrize)
+    assert(tournament.copy(name = "Cash prize").hasPrize)
+    assert(!tournament.hasPrize)
+
+  test("scheduled events use their configured payouts"):
+    val scheduled = tournament.copy(
+      name = "Prize series",
+      schedule = Some(Scheduled(Schedule.Freq.Daily, java.time.LocalDateTime.of(2026, 1, 1, 12, 0)))
+    )
+    assert(!scheduled.hasUnofficialPrize)
+    assert(!scheduled.hasPrize)
+    assert(scheduled.copy(payouts = Some(Payouts("100"))).hasPrize)

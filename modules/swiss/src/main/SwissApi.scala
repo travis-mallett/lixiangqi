@@ -184,7 +184,7 @@ final class SwissApi(
       me: Me
   ): Fu[Option[String]] =
     Sequencing(id)(cache.swissCache.notFinishedById): swiss =>
-      if me.marks.prizeban && swiss.looksLikePrize
+      if me.marks.prizeban && swiss.hasPrize
       then fuccess("You are not allowed to play in prized tournaments".some)
       else if !isInTeam(swiss.teamId)
       then fuccess("You are not in the team of this tournament".some)
