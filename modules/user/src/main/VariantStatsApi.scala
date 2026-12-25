@@ -119,14 +119,7 @@ final class VariantStatsApi(db: lila.db.Db, users: UserRepo)(using Executor, Sch
             .sort($doc("at" -> 1, "_id" -> 1))
             .cursor[Bdoc]()
             .listAll()
-          rebuilt = events.foldLeft(Map.empty[UserId, Estimate]): (state, doc) =>
-            val fact = readResult(doc)
-            val ids = fact.participants.map(_.userId.get)
-            val next = EstimatedElo.update(
-              ids.map(id => state.getOrElse(id, Estimate())),
-              fact.participants.map(_.place)
-            )
-            state ++ ids.zip(next)
+          rebuilt = replayEstimates(events)
           _ <- output.update.one(
             $doc("variant" -> variant.key),
             $set("mean" -> 1500d, "deviation" -> 350d, "games" -> 0),
@@ -197,6 +190,16 @@ final class VariantStatsApi(db: lila.db.Db, users: UserRepo)(using Executor, Sch
                     case _ => fufail(error)
 
 object VariantStatsApi:
+  private[lila] def replayEstimates(events: List[Bdoc]): Map[UserId, Estimate] =
+    events.foldLeft(Map.empty[UserId, Estimate]): (state, doc) =>
+      val fact = readResult(doc)
+      val ids = fact.participants.map(_.userId.get)
+      val next = EstimatedElo.update(
+        ids.map(id => state.getOrElse(id, Estimate())),
+        fact.participants.map(_.place)
+      )
+      state ++ ids.zip(next)
+
   def resultKey(r: Result): String = s"${r.variant.key}/${r.id.value}"
   private[lila] def settle(
       fact: Result,
@@ -236,13 +239,11 @@ object VariantStatsApi:
               if game.drawn then 1.5d else if game.winnerColor.contains(p.color) then 1d else 2d
             )
           ),
-          !game.fromPosition && game.nativeVariant.isStartingPosition(
-            game.xiangqi.initialFen
-          ) && game.xiangqi.ruleset == game.nativeVariant.defaultRuleset && game.metadata.rules.isEmpty,
-          game.metadata.assisted || game.metadata.kidsBotAssisted,
+          game.normalVariantStart,
+          game.variantAssisted,
           game.metadata.integrityVersion >= 1,
           game.playedPlies.value > 0,
-          game.source.fold("")(_.name.toLowerCase)
+          game.variantSource
         )
       )
 

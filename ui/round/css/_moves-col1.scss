@@ -104,7 +104,12 @@
     }
   }
 
-  .status {
+  .result:not(:empty) + .status {
     display: none;
+  }
+
+  .result:empty + .status {
+    margin: 0;
+    text-align: center;
   }
 }

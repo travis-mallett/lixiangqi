@@ -72,7 +72,8 @@ class PuzzleStatsDeploymentTests(unittest.TestCase):
             remote = Path(temporary) / "site"
             remote.mkdir()
             (remote / "migrations").mkdir()
-            for name in ("correspondence-ranks-v1.sh", "variant-product-v1.sh", "puzzle-stats-v1.sh", "puzzle-ratings-v1.sh"):
+            for name in ("correspondence-ranks-v1.sh", "variant-product-v1.sh", "ranked-openings-v1.sh",
+                         "puzzle-stats-v1.sh", "puzzle-ratings-v1.sh"):
                 (remote / "migrations" / name).write_text(f"echo ran:{name}\n", encoding="utf-8", newline="\n")
             Path(str(remote) + ".operation.json").write_text('{"phase":"gated"}')
             Path(self.transport.puzzle_stats_pending(remote.as_posix())).touch()
@@ -85,6 +86,7 @@ class PuzzleStatsDeploymentTests(unittest.TestCase):
             result = subprocess.run([bash, str(script)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 20, result.stderr)
             ratings = result.stdout.index("ran:puzzle-ratings-v1.sh")
+            self.assertLess(result.stdout.index("ran:ranked-openings-v1.sh"), ratings)
             self.assertLess(result.stdout.index("ran:puzzle-stats-v1.sh"), ratings)
             self.assertLess(ratings, result.stdout.index("writers-started"))
             self.assertNotIn("UNSAFE-ROLLBACK", result.stdout)

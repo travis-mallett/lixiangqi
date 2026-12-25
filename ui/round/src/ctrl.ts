@@ -551,12 +551,7 @@ export default class RoundController implements MoveRootCtrl {
       else if (this.corresClock) this.corresClock.update(oc.white, oc.black);
     }
     if (this.data.expiration) {
-      if (
-        game.bothPlayersHavePlayed(d) ||
-        (d.game.ranked && d.game.variant.key === 'banqi' && o.ply > 0) ||
-        !game.playable(d)
-      )
-        d.expiration = undefined;
+      if (game.bothPlayersHavePlayed(d) || !game.playable(d)) d.expiration = undefined;
       else this.data.expiration.expiresAt = performance.now() + this.data.expiration.millisToMove;
       this.scheduleExpiration();
     }

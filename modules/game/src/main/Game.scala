@@ -144,10 +144,7 @@ object GameExt:
       // Both sides get their first move before the cumulative clock starts.
       // The native rules game does not own the real-time clock lifecycle.
       val nextClock = clock.map: c =>
-        if !c.isRunning && !g.moveTimePaused && game.state.ply - g.startedAtPly.value >= (if g.ranked then
-                                                                                            g.minimumRankedPlies
-                                                                                          else
-                                                                                            2) && !game.state.ended
+        if !c.isRunning && !g.moveTimePaused && game.state.ply - g.startedAtPly.value >= 2 && !game.state.ended
         then c.start
         else c
 
@@ -199,12 +196,16 @@ object GameExt:
     end applyMove
 
     def finish(status: Status, winner: Option[Color], drawOnFlag: Boolean = false): Game =
+      // A ranked opening can end through several paths, including a running clock
+      // and correspondence. No result exists until both seats have played.
+      val result = if g.rankedNoStart then Status.Aborted else status
       g.copy(
-        status = status,
-        players = winner.fold(g.players): c =>
-          g.players.update(c, _.copy(isWinner = true.some)),
+        status = result,
+        players =
+          if result == Status.Aborted then g.players.map(_.copy(isWinner = None))
+          else winner.fold(g.players)(c => g.players.update(c, _.copy(isWinner = true.some))),
         clock = g.clock.map: clk =>
-          if (status == Status.Outoftime || drawOnFlag) && clk.isRunning then
+          if (result == Status.Outoftime || (drawOnFlag && result == Status.Draw)) && clk.isRunning then
             // A delayed flag check must stop the bank at the first limit reached.
             val remaining =
               g.currentMoveLimit.fold(Centis(0))(limit => (clk.players(g.turnColor).remaining - limit).nonNeg)
@@ -255,7 +256,7 @@ object GameExt:
             case _ => 35
 
     def expirable =
-      !g.pastOpeningGrace &&
+      !g.bothPlayersHaveMoved &&
         g.source.exists(Source.expirable.contains) &&
         g.playable &&
         g.nonAi &&

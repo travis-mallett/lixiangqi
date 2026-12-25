@@ -11,7 +11,7 @@ final class GameRepo(val coll: Coll)(using Executor):
     if ids.isEmpty then fuccess(Nil) else coll.byOrderedIds[KingdomGame, GameId](ids)(_.id)
 
   def historySelector(user: UserId, filter: String, opponent: Option[UserId] = None): Bdoc =
-    $doc("users" -> user) ++ (filter match
+    $doc("users" -> user, "aborted" -> $doc("$ne" -> true)) ++ (filter match
       case "win" => $doc("winners" -> user)
       case "loss" => $doc("losers" -> user)
       case "draw" => $doc("draws" -> user)
@@ -81,7 +81,7 @@ final class GameRepo(val coll: Coll)(using Executor):
       .aggregateList(7, _.sec): framework =>
         import framework.*
         def result(field: String) = Sum($doc("$cond" -> $arr($doc("$in" -> $arr(user, s"$$$field")), 1, 0)))
-        Match($doc("users" -> user, "finished" -> true)) -> List(
+        Match($doc("users" -> user, "finished" -> true, "aborted" -> $doc("$ne" -> true))) -> List(
           Group($doc("$dateTrunc" -> $doc("date" -> "$movedAt", "unit" -> "day")))(
             "win" -> result("winners"),
             "loss" -> result("losers"),
@@ -131,13 +131,22 @@ final class GameRepo(val coll: Coll)(using Executor):
       .list(20)
   def recentFinished: Fu[List[GamePreview]] =
     coll
-      .find($doc("finished" -> true), Some($doc("position" -> true, "seats" -> true)))
+      .find(
+        $doc("finished" -> true, "aborted" -> $doc("$ne" -> true)),
+        Some($doc("position" -> true, "seats" -> true))
+      )
       .sort($sort.desc("movedAt"))
       .cursor[GamePreview](ReadPref.sec)
       .list(8)
   def recentFinishedMinPlies(minPlies: Int): Fu[Option[KingdomGame]] =
     coll
-      .find($doc("finished" -> true, s"events.${(minPlies - 1).max(0)}" -> $doc("$exists" -> true)))
+      .find(
+        $doc(
+          "finished" -> true,
+          "aborted" -> $doc("$ne" -> true),
+          s"events.${(minPlies - 1).max(0)}" -> $doc("$exists" -> true)
+        )
+      )
       .sort($sort.desc("movedAt"))
       .cursor[KingdomGame](ReadPref.sec)
       .headOption

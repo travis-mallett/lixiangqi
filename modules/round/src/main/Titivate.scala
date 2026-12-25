@@ -70,7 +70,7 @@ final private class Titivate(
 
   private val unplayedDays = 3
   private def unplayedDate = nowInstant.minusDays(unplayedDays)
-  private def unplayed(g: Game) = !g.pastOpeningGrace && g.createdAt.isBefore(unplayedDate)
+  private def unplayed(g: Game) = !g.bothPlayersHaveMoved && g.createdAt.isBefore(unplayedDate)
 
   private val gameFlow: Flow[GameOrFail, Unit, ?] = Flow[GameOrFail].mapAsyncUnordered(8):
 
@@ -82,7 +82,8 @@ final private class Titivate(
     case Right(game) =>
       game match
 
-        case game if game.finished || game.isPgnImport || (game.aborted && game.bothPlayersHaveMoved) =>
+        case game
+            if game.finished || game.isPgnImport || (game.aborted && (game.rankedNoStart || game.bothPlayersHaveMoved)) =>
           gameRepo.unsetCheckAt(game.id)
 
         case game if game.outoftime(withGrace = true) =>

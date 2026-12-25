@@ -68,7 +68,26 @@ class GamePresenceTest extends munit.FunSuite:
     for source <- List(Source.Pool, Source.Friend, Source.Ai) do
       assertEquals(GamePresence(jieqi(source).copy(status = Status.Mate), pools), None -> None)
 
-  test("a ranked Banqi game commits on the first flip for either army"):
+  test("estimated Elo openings cover every two-seat catalogue variant without a clock restriction"):
+    import lila.xiangqi.VariantPolicy
+    val base = game(Source.Friend)
+    for variant <- VariantPolicy.catalogue.filter(_.playerCount == 2) do
+      val opening = base.copy(
+        xiangqi = variant.initialGame(None, variant.defaultRuleset).toOption.get,
+        players = base.players.map(p => p.copy(userId = Some(UserId(p.color.fold("alice", "bob")))))
+      )
+      assert(opening.rankedNoStart, variant.key)
+      assert(opening.copy(clock = Some(casualClock.toClock)).rankedNoStart)
+      assert(opening.copy(daysPerTurn = Some(scalalib.model.Days(3))).rankedNoStart)
+      assert(!opening.copy(metadata = opening.metadata.copy(assisted = true)).rankedNoStart)
+      assert(!opening.copy(players = base.players).rankedNoStart)
+      assert(
+        !opening
+          .copy(metadata = opening.metadata.copy(tournamentId = Some(lila.core.id.TourId("testtour"))))
+          .rankedNoStart
+      )
+
+  test("a ranked Banqi game still needs a reply after the first flip for either army"):
     import lila.xiangqi.{ Banqi, XiangqiRules }
     for face <- List('K', 'k') do
       val index = Banqi.inventory.indexOf(face)
@@ -83,8 +102,8 @@ class GamePresenceTest extends munit.FunSuite:
       assert(before.abortable)
       val result = XiangqiRules.move(initial, Xiangqi.Uci.unsafe("a1a1")).toOption.get
       val after = before.copy(xiangqi = initial.applyMove(result).toOption.get)
-      assert(!after.abortable)
-      assert(after.resignable)
-      assert(after.pastOpeningGrace)
+      assert(after.abortable)
+      assert(!after.resignable)
+      assert(after.rankedNoStart)
       assertEquals(after.turnColor, Color.black)
       assertEquals(GamePresence(after, pools)._1, Some("banqi-friend"))

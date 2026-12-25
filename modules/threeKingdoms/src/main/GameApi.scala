@@ -130,8 +130,8 @@ final class GameApi(
     else
       val settled = g.copy(settled = true, revision = g.revision + 1)
       for
-        _ <- variantStats.record(g.variantResult)
-        _ <- accounting.finish(g)
+        _ <- if g.aborted then funit else variantStats.record(g.variantResult)
+        _ <- if g.aborted then funit else accounting.finish(g)
         saved <- repo.save(g, settled)
         current <-
           if saved then

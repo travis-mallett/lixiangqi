@@ -68,6 +68,7 @@ class GameAccountingTest extends munit.FunSuite:
         now
       )
       val finished = initial
+        .copy(assisted = true)
         .resign(ids(1), now.toEpochMilli)
         .toOption
         .get

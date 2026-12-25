@@ -5,6 +5,8 @@ import lila.core.userId.UserId
 import lila.xiangqi.{ GameVariant, VariantPolicy }
 
 object variantStats:
+  def estimateSource(source: String): Boolean = Set("friend", "lobby", "seek", "api", "pool").contains(source)
+
   case class Estimate(mean: Double = 1500d, deviation: Double = 350d, games: Int = 0):
     require(mean.isFinite && deviation.isFinite && deviation > 0 && games >= 0)
     def displayed: Option[Int] = Option.when(games > 0)(math.round(mean).toInt)
@@ -39,7 +41,7 @@ object variantStats:
     require(participants.forall(p => p.place.isFinite && p.place >= 1 && p.place <= participants.size))
     def users: List[UserId] = participants.flatMap(_.userId).distinct.toList
     def eligible: Boolean = normalStart && !assisted && played &&
-      Set("friend", "lobby", "seek", "api", "pool").contains(source) &&
+      estimateSource(source) &&
       participants.forall(p => !p.bot && p.userId.nonEmpty) && users.size == participants.size
 
     def add(stats: Stats, eligibleUsers: Set[UserId]): Stats =

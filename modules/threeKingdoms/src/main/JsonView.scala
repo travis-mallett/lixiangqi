@@ -51,7 +51,7 @@ final class JsonView(lightUser: LightUser.GetterSyncFallback):
         "aiLevel" -> seat.aiLevel,
         "guest" -> seat.guest,
         "user" -> seat.userId.map(id => Json.obj("id" -> id.value, "name" -> lightUser(id).name.value)),
-        "place" -> g.position.placement(k),
+        "place" -> g.placement(k),
         "eliminated" -> !g.position.active.contains(k)
       )
     ,
@@ -60,6 +60,7 @@ final class JsonView(lightUser: LightUser.GetterSyncFallback):
     "drawOffers" -> g.drawOffers.toVector.map(_.color),
     "takebackOffers" -> g.takebackOffers.toVector.map(_.color),
     "finished" -> g.position.finished,
+    "aborted" -> g.aborted,
     "tournamentId" -> g.tournamentId.map(_.value)
   )
 

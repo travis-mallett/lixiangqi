@@ -65,7 +65,8 @@ class GamesInPlayTest extends munit.FunSuite:
           def timed(id: GameId, config: ClockConfig) =
             realtime.copy(id = id, clock = ClockState.start(config, now.toEpochMilli))
           val correspondence = timed(postal, ClockConfig(0, 0, days = Some(3)))
-          val afterElimination = correspondence.resign(alice, now.toEpochMilli).toOption.get
+          val afterElimination =
+            correspondence.copy(assisted = true).resign(alice, now.toEpochMilli).toOption.get
           await(kingdoms.insert(correspondence))
           await(kingdoms.insert(timed(unlimited, ClockConfig(0, 0))))
           assert(!await(kingdoms.playingLive(alice)))
