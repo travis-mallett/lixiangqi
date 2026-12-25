@@ -1,4 +1,6 @@
+import { currentColorScheme } from 'lib/device';
 import { readNotationFile } from 'lib/game/xiangqiImport';
+import { pubsub } from 'lib/pubsub';
 import { spinnerHtml } from 'lib/view';
 import { text } from 'lib/xhr';
 
@@ -32,8 +34,8 @@ export function initModule(args: { fn: string } & any): void {
       return relayForm();
     case 'setAssetInfo':
       return setAssetInfo();
-    case 'streamerSubscribe':
-      return streamerSubscribe();
+    case 'streamer':
+      return streamer();
     case 'thanksReport':
       return thanksReport();
     case 'titleRequest':
@@ -223,7 +225,17 @@ function setAssetInfo() {
   $('#asset-version-message').text(site.info.message);
 }
 
-function streamerSubscribe() {
+function streamer() {
+  const chat = document.querySelector<HTMLIFrameElement>('iframe[data-twitch-chat]');
+  if (chat) {
+    const syncTheme = () => {
+      const src = chat.dataset.twitchChat + (currentColorScheme() === 'dark' ? '&darkpopout' : '');
+      if (chat.src !== src) chat.src = src;
+    };
+    syncTheme();
+    pubsub.on('theme', syncTheme);
+  }
+
   $('.streamer-show').on('change', '.streamer-subscribe input', (e: Event) => {
     const target = e.target as HTMLInputElement;
     const action = target.dataset.action;

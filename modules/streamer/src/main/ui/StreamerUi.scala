@@ -66,7 +66,7 @@ final class StreamerUi(helpers: Helpers, bits: StreamerBits)(using netDomain: Ne
     Page(title)
       .css("bits.streamer.list")
       .js(infiniteScrollEsmInit)
-      .js(esmInitBit("streamerSubscribe")):
+      .js(esmInitBit("streamer")):
         main(cls := "page-menu")(
           bits.menu(if requests then "requests" else "index", none)(cls := " page-menu__menu"),
           div(cls := "page-menu__content box streamer-list")(
@@ -99,7 +99,7 @@ final class StreamerUi(helpers: Helpers, bits: StreamerBits)(using netDomain: Ne
     Page(s"${s.titleName} streams chess")
       .csp(csp)
       .css("bits.streamer.show")
-      .js(esmInitBit("streamerSubscribe"))
+      .js(esmInitBit("streamer"))
       .graph(
         OpenGraph(
           title = s"${s.titleName} streams chess",
@@ -124,12 +124,13 @@ final class StreamerUi(helpers: Helpers, bits: StreamerBits)(using netDomain: Ne
                     )
                   case _ =>
                     s.streamer.twitch.map: twitch =>
-                      val darkChat = (ctx.pref.colorScheme != "light").so("darkpopout&")
                       iframe(
                         frame.credentialless,
                         st.frameborder := "0",
                         frame.scrolling := "yes",
-                        src := s"https://twitch.tv/embed/${twitch.login}/chat?${darkChat}parent=$netDomain"
+                        attr(
+                          "data-twitch-chat"
+                        ) := s"https://twitch.tv/embed/${twitch.login}/chat?parent=$netDomain"
                       )
               )
             ),
