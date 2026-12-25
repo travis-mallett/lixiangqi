@@ -40,11 +40,20 @@ trait ResponseHeaders extends HeaderNames:
     "Cross-Origin-Embedder-Policy" -> "require-corp" // retained for isolated WebAssembly features
   )
 
-  val permissionsPolicyHeader =
+  private val permissionsPolicyHeader = permissionsPolicy("self")
+
+  private[web] def withDefaultPermissionsPolicy(result: Result): Result =
+    if result.header.headers.contains(permissionsPolicyHeader._1) then result
+    else result.withHeaders(permissionsPolicyHeader)
+
+  lazy val broadcastPermissionsPolicyHeader =
+    permissionsPolicy("""self "https://www.youtube-nocookie.com" "https://player.twitch.tv"""")
+
+  private def permissionsPolicy(fullscreen: String) =
     "Permissions-Policy" -> List(
       "screen-wake-lock=(self \"https://lichess1.org\")",
       "microphone=(self)",
-      "fullscreen=(self)"
+      s"fullscreen=($fullscreen)"
     ).mkString(", ")
 
   def lastModified(date: Instant) = LAST_MODIFIED -> date.atZone(utcZone)

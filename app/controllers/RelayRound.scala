@@ -352,8 +352,10 @@ final class RelayRound(
           views.relay.show(rt.withStudy(sc.study), data, chat, sVersion, crossSiteIsolation)
       yield
         env.relay.stats.viewers.hit(rt)
-        if crossSiteIsolation then Ok(page).enforceCrossSiteIsolation
-        else Ok(page).withHeaders(crossOriginPolicy.unsafe*)
+        val result =
+          if videoUrls.isDefined then Ok(page).withHeaders(broadcastPermissionsPolicyHeader) else Ok(page)
+        if crossSiteIsolation then result.enforceCrossSiteIsolation
+        else result.withHeaders(crossOriginPolicy.unsafe*)
     )(
       studyC.privateUnauthorizedFu(oldSc.study),
       studyC.privateForbiddenFu(oldSc.study)

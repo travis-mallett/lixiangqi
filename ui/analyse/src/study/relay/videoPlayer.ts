@@ -16,8 +16,8 @@ export class VideoPlayer {
     this.iframe.setAttribute('credentialless', '');
     this.iframe.style.display = 'none';
     this.iframe.id = 'video-player';
+    this.iframe.allow = 'autoplay; fullscreen';
     this.iframe.src = o.embed;
-    this.iframe.allow = 'autoplay';
 
     this.close = document.createElement('icon');
     this.close.dataset.icon = licon.X;
