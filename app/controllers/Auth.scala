@@ -638,7 +638,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                 _ <- env.push.unregisterDevices(user)
                 result <-
                   passwordResetSuccessResult(variant)
-                res <- authenticateUser(user, remember = true, pwned = IsPwned.No, result = result)
+                res <- authenticateUser(user, remember = true, pwned = IsPwned.No, result = result.some)
               yield
                 lila.mon.user.auth.passwordResetConfirm("success").increment()
                 res
@@ -656,8 +656,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
 
   private def passwordResetSuccessResult(variant: AuthVariant)(using Context, Option[AuthCustomUi]) =
     variant match
-      case AuthVariant.Takex3 => renderPage(views.authTakex3.passwordResetSuccess).map(page => Ok(page).some)
-      case AuthVariant.Lichess => fuccess(none)
+      case AuthVariant.Takex3 => renderPage(views.authTakex3.passwordResetSuccess).map(page => Ok(page))
+      // The reset link is no longer valid after the password changes.
+      case AuthVariant.Lichess => fuccess(Redirect(routes.Lobby.home))
 
   private def renderMagicLink(form: Option[Form[MagicLink]], fail: Boolean)(using
       Context,
