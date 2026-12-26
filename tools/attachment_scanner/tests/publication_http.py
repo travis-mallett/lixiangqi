@@ -33,6 +33,7 @@ from test_scanner import general, png
 from profile_pictures import verify_profile_pictures
 from inbox_pages import verify_inbox_pages
 from title_documents import verify_title_documents
+from token_display import verify_tokens
 
 
 class Site:
@@ -430,4 +431,5 @@ if __name__ == "__main__":
         verify_inbox_pages(app)
         verify_profile_pictures(app)
         verify_title_documents(app)
+        verify_tokens(app)
     print("Forum, inbox, reports and revocation HTTP checks passed.")

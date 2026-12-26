@@ -30,7 +30,7 @@ lazy val externalAuth: lila.security.ui.ExternalAuthUi =
 val authTakex3 = lila.web.ui.AuthTakex3Ui(helpers, flagApi)
 
 object oAuth:
-  val token = lila.oauth.ui.TokenUi(helpers)(account.ui.AccountPage, env.mode)
+  val token = lila.oauth.ui.TokenUi(helpers)(account.ui.AccountPage)
   val authorize = lila.oauth.ui.AuthorizeUi(helpers)(lightUserFallback, auth.customLogo)
 
 val style = lila.plan.ui.PlanStyle(helpers)

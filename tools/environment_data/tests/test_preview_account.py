@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -54,7 +55,8 @@ class PreviewAccountTests(unittest.TestCase):
             self.assertNotIn("totp", user)
             self.assertEqual(len(db.oauth2_access_token.docs), 1)
             token = next(iter(db.oauth2_access_token.docs.values()))
-            self.assertEqual(token["plain"], TOKEN)
+            self.assertNotIn("plain", token)
+            self.assertEqual(token["_id"], hashlib.sha256(TOKEN.encode()).hexdigest())
             self.assertEqual(token["scopes"], ["puzzle:publish"])
             self.assertEqual(len(list(Path(directory).glob("*.json"))), 2)
 

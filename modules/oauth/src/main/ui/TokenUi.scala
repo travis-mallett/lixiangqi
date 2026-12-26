@@ -8,14 +8,13 @@ import lila.ui.*
 import ScalatagsTemplate.{ *, given }
 
 final class TokenUi(helpers: Helpers)(
-    AccountPage: (String, String) => Context ?=> Page,
-    mode: play.api.Mode
+    AccountPage: (String, String) => Context ?=> Page
 ):
   import helpers.{ *, given }
 
   import trans.oauthScope as ot
 
-  def index(tokens: List[AccessToken])(using Context) =
+  def index(tokens: List[AccessToken], created: Option[AccessToken.Created])(using Context) =
     AccountPage(trans.oauthScope.personalAccessTokens.txt(), "oauth.token"):
       div(cls := "oauth box")(
         boxTop(
@@ -50,7 +49,8 @@ final class TokenUi(helpers: Helpers)(
             a(href := "/api")(ot.apiDocumentation())
           )
         ),
-        tokens.headOption.filter(_.isBrandNew).map { token =>
+        created.map { issued =>
+          val token = issued.token
           div(cls := "box__pad brand")(
             if token.isDangerous then iconTag(Icon.CautionTriangle)(cls := "is-red")
             else iconTag(Icon.Checkmark)(cls := "is-green"),
@@ -58,7 +58,7 @@ final class TokenUi(helpers: Helpers)(
               if token.isDangerous
               then p(strong(ot.doNotShareIt()))
               else p(ot.copyTokenNow()),
-              code(token.plain.value)
+              code(issued.plain.value)
             )
           )
         },
@@ -68,8 +68,7 @@ final class TokenUi(helpers: Helpers)(
               td(
                 strong(t.description | "Unnamed"),
                 br,
-                em(t.scopes.value.map(_.name.txt()).mkString(", ")),
-                mode.isDev.option(frag(br, em("Visible in DEV mode: "), code(t.plain.value)))
+                em(t.scopes.value.map(_.name.txt()).mkString(", "))
               ),
               td(cls := "date")(
                 t.created.map: created =>

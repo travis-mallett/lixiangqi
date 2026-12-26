@@ -20,140 +20,105 @@ final class AccessTokenApi(
   import OAuthScope.given
   import AccessToken.{ BSONFields as F, given }
 
-  private def createAndRotate(token: AccessToken): Fu[AccessToken] = for
-    oldDocs <- coll
-      .find($doc(F.userId -> token.userId, F.clientOrigin -> token.clientOrigin), $doc(F.id -> true).some)
-      .sort($doc(F.usedAt -> -1, F.created -> -1))
-      .skip(30)
-      .cursor[Bdoc](ReadPref.sec)
-      .listAll()
-    oldIds = oldDocs.flatMap { _.getAsOpt[AccessTokenId](F.id) }
-    _ <- oldIds.nonEmpty.so:
-      coll.delete.one($doc(F.id.$in(oldIds))).map(_ => oldIds.foreach(onRevoke))
-    _ <- coll.insert.one(token)
-  yield
-    lila.common.Bus.pub(AccessToken.Create(token))
-    token
+  // Timed grants are collected by the expires index. Issuing a credential must never evict another session.
+  private def issue(
+      plain: Bearer,
+      user: UserId,
+      scopes: TokenScopes,
+      description: Option[String],
+      clientOrigin: Option[Origin],
+      expires: Option[Instant]
+  )(using ua: UserAgent): Fu[AccessToken.Created] =
+    val token = AccessToken(
+      id = AccessToken.idFrom(plain),
+      userId = user,
+      created = nowInstant.some,
+      description = description,
+      scopes = scopes,
+      clientOrigin = clientOrigin,
+      userAgent = ua.some,
+      expires = expires
+    )
+    coll.insert
+      .one(token)
+      .map: _ =>
+        lila.common.Bus.pub(AccessToken.Create(token))
+        AccessToken.Created(token, plain)
 
-  def create(setup: OAuthTokenForm.Data, isStudent: Boolean)(using me: MyId, ua: UserAgent): Fu[AccessToken] =
-    for
-      noBot <- fuccess(isStudent) >>| userApi.isManaged(me)
-      plain = Bearer.randomPersonal()
-      token = AccessToken(
-        id = AccessToken.idFrom(plain),
-        plain = plain,
-        userId = me,
-        description = setup.description.some,
-        created = nowInstant.some,
-        scopes = TokenScopes:
-          setup.scopes
-            .flatMap(OAuthScope.byKey.get)
-            .filterNot(_ == OAuthScope.Bot.Play && noBot)
-            .toList
-        ,
-        clientOrigin = None,
-        userAgent = ua.some,
-        expires = None
-      )
-      res <- createAndRotate(token)
-    yield res
+  def create(setup: OAuthTokenForm.Data, isStudent: Boolean)(using
+      me: MyId,
+      ua: UserAgent
+  ): Fu[AccessToken.Created] =
+    (fuccess(isStudent) >>| userApi.isManaged(me)).flatMap: noBot =>
+      val scopes = setup.scopes.flatMap(OAuthScope.byKey.get).filterNot(_ == OAuthScope.Bot.Play && noBot)
+      issue(Bearer.randomPersonal(), me, TokenScopes(scopes), setup.description.some, None, None)
 
-  def create(granted: AccessTokenRequest.Granted)(using ua: UserAgent): Fu[AccessToken] =
-    val plain = Bearer.random()
-    createAndRotate:
-      AccessToken(
-        id = AccessToken.idFrom(plain),
-        plain = plain,
-        userId = granted.userId,
-        description = None,
-        created = nowInstant.some,
-        scopes = granted.scopes,
-        clientOrigin = granted.redirectUri.origin.some,
-        userAgent = ua.some,
-        expires = nowInstant.plusMonths(12).some
-      )
+  def create(granted: AccessTokenRequest.Granted)(using UserAgent): Fu[AccessToken.Created] =
+    issue(
+      Bearer.random(),
+      granted.userId,
+      granted.scopes,
+      None,
+      granted.redirectUri.origin.some,
+      nowInstant.plusMonths(12).some
+    )
 
   /** Called only after the first-party native credential/2FA checks. */
-  def createMobile(user: User, kids: Boolean = false)(using ua: UserAgent): Fu[AccessToken] =
-    val plain = Bearer.random()
-    createAndRotate:
-      AccessToken(
-        id = AccessToken.idFrom(plain),
-        plain = plain,
-        userId = user.id,
-        description = (if kids then "Xiangqi Kids" else "LiXiangQi mobile").some,
-        created = nowInstant.some,
-        scopes = TokenScopes(
-          List(OAuthScope.Puzzle.Read, OAuthScope.Puzzle.Write) ++
-            (if kids then List(OAuthScope.Kid.Enable, OAuthScope.Mobile.Play)
-             else
-               List(
-                 OAuthScope.Mobile.Play,
-                 OAuthScope.Mobile.OpeningTrainer,
-                 OAuthScope.Mobile.Inbox,
-                 OAuthScope.Note.Write,
-                 OAuthScope.Mobile.Forum,
-                 OAuthScope.Mobile.Notifications,
-                 OAuthScope.Mobile.Account,
-                 OAuthScope.Tournament.Write,
-                 OAuthScope.Follow.Read,
-                 OAuthScope.Follow.Write,
-                 OAuthScope.Preference.Read,
-                 OAuthScope.Preference.Write
-               ) ++ Option.when(user.totpSecret.nonEmpty && lila.core.perm.Granter.of(_.ChatTimeout)(user))(
-                 OAuthScope.Mobile.ModerateGlobalChat
-               ))
-        ),
-        clientOrigin = Origin(if kids then "org.lixiangqi.kids://" else "org.lixiangqi.mobile://").some,
-        userAgent = ua.some,
-        expires = nowInstant.plusMonths(12).some
-      )
+  def createMobile(user: User, kids: Boolean = false)(using UserAgent): Fu[AccessToken.Created] =
+    issue(
+      Bearer.random(),
+      user.id,
+      scopes = TokenScopes(
+        List(OAuthScope.Puzzle.Read, OAuthScope.Puzzle.Write) ++
+          (if kids then List(OAuthScope.Kid.Enable, OAuthScope.Mobile.Play)
+           else
+             List(
+               OAuthScope.Mobile.Play,
+               OAuthScope.Mobile.OpeningTrainer,
+               OAuthScope.Mobile.Inbox,
+               OAuthScope.Note.Write,
+               OAuthScope.Mobile.Forum,
+               OAuthScope.Mobile.Notifications,
+               OAuthScope.Mobile.Account,
+               OAuthScope.Tournament.Write,
+               OAuthScope.Follow.Read,
+               OAuthScope.Follow.Write,
+               OAuthScope.Preference.Read,
+               OAuthScope.Preference.Write
+             ) ++ Option.when(user.totpSecret.nonEmpty && lila.core.perm.Granter.of(_.ChatTimeout)(user))(
+               OAuthScope.Mobile.ModerateGlobalChat
+             ))
+      ),
+      description = (if kids then "Xiangqi Kids" else "LiXiangQi mobile").some,
+      clientOrigin = Origin(if kids then "org.lixiangqi.kids://" else "org.lixiangqi.mobile://").some,
+      expires = nowInstant.plusMonths(12).some
+    )
 
   def adminChallengeTokens(
       setup: OAuthTokenForm.AdminChallengeTokensData,
       admin: User
-  )(using ua: UserAgent): Fu[Map[UserId, AccessToken]] = for
+  )(using UserAgent): Fu[Map[UserId, AccessToken.Created]] = for
     users <- userApi.enabledByIds(setup.usernames)
-    scope = OAuthScope.Challenge.Write
     tokens <- users.sequentially: user =>
-      coll
-        .one[AccessToken]:
-          $doc(
-            F.userId -> user.id,
-            F.clientOrigin -> setup.description,
-            F.scopes -> scope.key
-          )
-        .getOrElse:
-          val plain = Bearer.randomPersonal()
-          createAndRotate:
-            AccessToken(
-              id = AccessToken.idFrom(plain),
-              plain = plain,
-              userId = user.id,
-              description = s"Challenge admin: ${admin.username}".some,
-              created = nowInstant.some,
-              scopes = TokenScopes(List(scope)),
-              clientOrigin = Origin(setup.description).some,
-              userAgent = ua.some,
-              expires = Some(nowInstant.plusMonths(6))
-            )
-        .map(user.id -> _)
+      issue(
+        Bearer.randomPersonal(),
+        user.id,
+        TokenScopes(List(OAuthScope.Challenge.Write)),
+        s"Challenge admin: ${admin.username}".some,
+        Origin(setup.description).some,
+        nowInstant.plusMonths(6).some
+      ).map(user.id -> _)
   yield tokens.toMap
 
-  def clasStudentToken(clasName: String, student: UserId)(using UserAgent): Fu[AccessToken] =
-    given MyId = student.into(MyId)
-    val scopes = OAuthScopes(List(OAuthScope.Team.Read, OAuthScope.Team.Write))
-    findCompatiblePersonal(scopes).flatMap:
-      _.filter(_.description.contains(clasName)) match
-        case Some(token) => fuccess(token)
-        case None =>
-          create(
-            OAuthTokenForm.Data(
-              description = clasName,
-              scopes = scopes.value.map(_.key)
-            ),
-            isStudent = true
-          )
+  def clasStudentToken(clasName: String, student: UserId)(using UserAgent): Fu[AccessToken.Created] =
+    issue(
+      Bearer.randomPersonal(),
+      student,
+      TokenScopes(List(OAuthScope.Team.Read, OAuthScope.Team.Write)),
+      clasName.some,
+      None,
+      nowInstant.plusMonths(12).some
+    )
 
   def listPersonal(using me: MyId): Fu[List[AccessToken]] =
     coll
@@ -162,8 +127,8 @@ final class AccessTokenApi(
           F.userId -> me,
           F.clientOrigin -> $exists(false)
         )
-      .sort($sort.desc(F.created)) // c.f. isBrandNew
-      .cursor[AccessToken]()
+      .sort($sort.desc(F.created))
+      .cursor[AccessToken](ReadPref.pri)
       .list(100)
 
   def modRelevantTokens(user: UserId): Fu[List[AccessToken]] =
@@ -194,14 +159,6 @@ final class AccessTokenApi(
       $doc(
         F.userId -> me,
         F.clientOrigin -> $exists(false)
-      )
-
-  def findCompatiblePersonal(scopes: OAuthScopes)(using me: MyId): Fu[Option[AccessToken]] =
-    coll.one[AccessToken]:
-      $doc(
-        F.userId -> me,
-        F.clientOrigin -> $exists(false),
-        F.scopes.$all(scopes.value)
       )
 
   def listClients(limit: Int)(using me: MyId): Fu[List[AccessTokenApi.Client]] =
@@ -333,7 +290,7 @@ final class AccessTokenApi(
       compromised match
         case Some(token) =>
           logger.info(s"github revoking exposed token for user ${token.userId}")
-          revoke(token.plain).inject((token, scan.url).some)
+          revoke(scan.token).inject((token, scan.url).some)
         case None =>
           logger.info("github scan did not match an active token")
           fuccess(none)

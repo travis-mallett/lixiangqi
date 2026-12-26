@@ -22,7 +22,6 @@ for (const n of [1, 2]) {
     { _id: crypto.createHash('sha256').update(token).digest('hex') },
     {
       $set: {
-        plain: token,
         userId: id,
         scopes: ['mobile:play'],
         created: new Date(),

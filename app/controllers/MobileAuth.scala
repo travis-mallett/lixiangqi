@@ -250,4 +250,4 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
         user,
         kids = HTTPRequest.queryStringGet("client").contains("xiangqi-kids")
       )
-    yield Ok(Json.obj("access_token" -> token.plain, "token_type" -> "Bearer"))
+    yield Ok(Json.obj("access_token" -> token.plain, "token_type" -> "Bearer")).noCache
