@@ -134,12 +134,12 @@ final class GameApiV2(
       toJson(game, fen, analysis, config)
   yield JsArray(jsons)
 
-  def mobileCurrent(user: User)(using Option[Me], Lang): Fu[Option[JsObject]] =
+  def mobileCurrent(user: User)(using by: Option[Me], lang: Lang): Fu[Option[JsObject]] =
     gameCache
       .lastPlayedPlayingId(user.id)
       .flatMapz(gameProxy.gameIfPresentOrFetch)
       .flatMapz: game =>
-        val config = OneConfig(GameApiV2.Format.JSON, false, WithFlags())
+        val config = OneConfig(GameApiV2.Format.JSON, false, WithFlags(), by = by)
         enrich(config.flags)(game).flatMap: (game, fen, analysis) =>
           toJson(game, fen, analysis, config).dmap(some)
 
@@ -381,9 +381,9 @@ object GameApiV2:
   case class OneConfig(
       format: Format,
       imported: Boolean,
-      flags: WithFlags
-  )(using val by: Option[Me])
-      extends Config:
+      flags: WithFlags,
+      by: Option[Me] = None
+  ) extends Config:
     val perSecond = MaxPerSecond(1)
 
   case class ByUserConfig(
@@ -400,9 +400,9 @@ object GameApiV2:
       sort: GameSort,
       perSecond: MaxPerSecond,
       ongoing: Boolean = false,
-      finished: Boolean = true
-  )(using val by: Option[Me])
-      extends Config:
+      finished: Boolean = true,
+      by: Option[Me] = None
+  ) extends Config:
     def toMongoQuery(playerSelect: Bdoc): Bdoc =
       val rankedSelect = ranked.fold($empty): value =>
         if value then Query.ranked else Query.notRanked
@@ -420,26 +420,26 @@ object GameApiV2:
       format: Format,
       flags: WithFlags,
       perSecond: MaxPerSecond,
-      playerFile: Option[String] = None
-  )(using val by: Option[Me])
-      extends Config
+      playerFile: Option[String] = None,
+      by: Option[Me] = None
+  ) extends Config
 
   case class ByTournamentConfig(
       tour: Tournament,
       format: Format,
       flags: WithFlags,
-      perSecond: MaxPerSecond
-  )(using val by: Option[Me])
-      extends Config
+      perSecond: MaxPerSecond,
+      by: Option[Me] = None
+  ) extends Config
 
   case class BySwissConfig(
       swissId: SwissId,
       format: Format,
       flags: WithFlags,
       perSecond: MaxPerSecond,
-      player: Option[UserId]
-  )(using val by: Option[Me])
-      extends Config
+      player: Option[UserId],
+      by: Option[Me] = None
+  ) extends Config
 
   case class BookmarkConfig(
       user: UserId,
@@ -449,9 +449,9 @@ object GameApiV2:
       max: Option[Max] = None,
       flags: WithFlags,
       sort: GameSort,
-      perSecond: MaxPerSecond
-  )(using val by: Option[Me])
-      extends Config
+      perSecond: MaxPerSecond,
+      by: Option[Me] = None
+  ) extends Config
 
   case class MobileRecentConfig(user: User)(using val by: Option[Me]) extends Config:
     val format = GameApiV2.Format.JSON

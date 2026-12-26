@@ -165,7 +165,8 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
           tour = tour,
           format = GameApiV2.Format.byRequest,
           flags = gameC.requestPgnFlags(extended = false),
-          perSecond = gamesPerSecond(ctx.me)
+          perSecond = gamesPerSecond(ctx.me),
+          by = ctx.fullAuthMe
         )
         GlobalConcurrencyLimitPerIP
           .download(ctx.req.ipAddress)(env.api.gameApiV2.exportByTournament(config, onlyUserId)): source =>
@@ -206,7 +207,8 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
         format = GameApiV2.Format.byRequest,
         flags = gameC.requestPgnFlags(extended = false),
         perSecond = gamesPerSecond(ctx.me),
-        player = getUserStr("player").map(_.id)
+        player = getUserStr("player").map(_.id),
+        by = ctx.fullAuthMe
       )
       GlobalConcurrencyLimitPerIP
         .download(req.ipAddress)(env.api.gameApiV2.exportBySwiss(config)): source =>

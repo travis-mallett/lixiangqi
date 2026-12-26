@@ -30,6 +30,7 @@ final class LoginContext(
   def isOAuth = isAuth && oauth.isDefined
   def isMobileOauth = isAuth && oauth.exists(_.has(_.Web.Mobile))
   def isFullAuth = isWebAuth || isMobileOauth
+  def fullAuthMe = me.ifTrue(isFullAuth)
   def fullAuthOrScope(scope: OAuthScope.Selector) = isFullAuth || (isAuth && scopes.has(scope))
   def isTakex3 = oauth.exists(_.has(_.Web.Takex3))
   def scopes = oauth | TokenScopes(Nil)

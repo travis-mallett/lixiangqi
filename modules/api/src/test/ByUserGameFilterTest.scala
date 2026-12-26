@@ -4,14 +4,12 @@ import chess.Black
 import reactivemongo.api.bson.BSONDocument
 
 import lila.core.rank.RankTrackId
-import lila.core.user.{ Count, KidMode, Me, Plan, User, UserEnabled }
+import lila.core.user.{ Count, KidMode, Plan, User, UserEnabled }
 import lila.core.userId.{ UserId, UserName }
 import lila.db.dsl.{ *, given }
 import lila.game.{ Game, Query }
 
 class ByUserGameFilterTest extends munit.FunSuite:
-
-  private given Option[Me] = None
 
   private val user = User(
     id = UserId("exporttest"),
@@ -31,6 +29,10 @@ class ByUserGameFilterTest extends munit.FunSuite:
     id = UserId("exportopponent"),
     username = UserName("ExportOpponent")
   )
+
+  test("public game export does not assume a player"):
+    val config = GameApiV2.OneConfig(GameApiV2.Format.JSON, false, lila.game.PgnDump.WithFlags())
+    assertEquals(config.by, None)
 
   test("casual export queries rank tracks directly with other filters"):
     val config = GameApiV2.ByUserConfig(

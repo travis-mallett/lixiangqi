@@ -44,11 +44,12 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
             )
         case Some(game) => exportDuel(game)
 
-  private def exportDuel(game: lila.core.game.Game)(using Context): Fu[Result] =
+  private def exportDuel(game: lila.core.game.Game)(using ctx: Context): Fu[Result] =
     val config = GameApiV2.OneConfig(
       format = GameApiV2.Format.byRequest,
       imported = getBool("imported"),
-      flags = requestPgnFlags(extended = true)
+      flags = requestPgnFlags(extended = true),
+      by = ctx.fullAuthMe
     )
     for
       content <- env.api.gameApiV2.exportOne(game, config)
@@ -91,7 +92,8 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
                     else GameApiV2.GameSort.DateDesc,
                   perSecond = perSecond,
                   ongoing = getBool("ongoing") || !finished,
-                  finished = finished
+                  finished = finished,
+                  by = ctx.fullAuthMe
                 )
                 if ctx.is(UserId.explorer) then
                   Ok.chunked(env.api.gameApiV2.exportByUser(config))
@@ -129,7 +131,8 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
       sort =
         if get("sort").has("dateAsc") then GameApiV2.GameSort.DateAsc
         else GameApiV2.GameSort.DateDesc,
-      perSecond = MaxPerSecond(30)
+      perSecond = MaxPerSecond(30),
+      by = ctx.fullAuthMe
     )
     apiC.GlobalConcurrencyLimitPerIpAndUserOption(me.some)(
       env.api.gameApiV2.exportUserBookmarks(config)
@@ -147,7 +150,8 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
       format = GameApiV2.Format.byRequest,
       flags = requestPgnFlags(extended = false),
       perSecond = MaxPerSecond(perSec),
-      playerFile = get("players")
+      playerFile = get("players"),
+      by = ctx.fullAuthMe
     )
     apiC.GlobalConcurrencyLimitPerIP
       .download(req.ipAddress)(env.api.gameApiV2.exportByIds(config)): source =>

@@ -32,6 +32,13 @@ class LoginContextTest extends munit.FunSuite:
     assert(!token().fullAuthOrScope(_.Team.Read))
     assert(!LoginContext.anon.fullAuthOrScope(_.Team.Read))
 
+  test("private game export data requires a full login"):
+    assertEquals(web.fullAuthMe, web.me)
+    assertEquals(token(OAuthScope.Web.Mobile).fullAuthMe, web.me)
+    assertEquals(token(OAuthScope.Follow.Read).fullAuthMe, None)
+    assertEquals(token().fullAuthMe, None)
+    assertEquals(LoginContext.anon.fullAuthMe, None)
+
   test("following information requires a full login or follow read permission"):
     assert(web.fullAuthOrScope(_.Follow.Read))
     assert(token(OAuthScope.Web.Mobile).fullAuthOrScope(_.Follow.Read))
