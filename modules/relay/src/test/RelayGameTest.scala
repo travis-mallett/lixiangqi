@@ -36,6 +36,29 @@ class RelayGameTest extends munit.FunSuite:
     assertEquals(applied.root.lastMainlineNode.clock, Clock(blackCentis, true.some).some)
     assertEquals(applied.root.mainline.head.clock, Clock(redCentis, true.some).some)
 
+  test("current relay tags supersede the latest move clocks for their own side"):
+    val game = makeGame:
+      """
+[RedClock "00:03:45"]
+[BlackClock "00:05:15"]
+
+1. b1c3 {[%clk 00:05:45]} b10c8 {[%clk 00:06:45]} 2. a4a5 {[%clk 00:00:14]}
+"""
+    val nodes = game.root.mainline
+    assertEquals(nodes.head.clock.map(_.centis), Centis.ofSeconds(345).some)
+    assertEquals(nodes(1).clock, Clock(Centis.ofSeconds(315), true.some).some)
+    assertEquals(nodes(2).clock, Clock(Centis.ofSeconds(225), true.some).some)
+
+  test("a missing tag leaves the other side's annotation intact"):
+    val game = makeGame:
+      """
+[RedClock "00:03:45"]
+
+1. a4a5 {[%clk 00:00:14]} a7a6 {[%clk 00:05:15]}
+"""
+    assertEquals(game.root.mainline.head.clock, Clock(Centis.ofSeconds(225), true.some).some)
+    assertEquals(game.root.lastMainlineNode.clock.map(_.centis), Centis.ofSeconds(315).some)
+
   val g2 = makeGame:
     """
 [Red "General Red"]

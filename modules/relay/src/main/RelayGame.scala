@@ -45,8 +45,7 @@ case class RelayGame(
         case _ => none
       .foldLeft(root):
           case (root, (path, centis)) =>
-            if root.nodeAt(path).exists(_.clock.isDefined) then root
-            else root.setClockAt(Clock(centis, true.some).some, path) | root
+            root.setClockAt(Clock(centis, true.some).some, path) | root
       copy(root = newRoot)
 
   def showResult = GamePoints.show(points)
