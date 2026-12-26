@@ -480,16 +480,17 @@ final class Study(
             privateForbiddenFu(study)
           )
 
-  private def doPgn(study: StudyModel, flags: Update[WithFlags])(using RequestHeader) =
+  private def doPgn(study: StudyModel, flags: Update[WithFlags])(using Context) =
     def makeStudySource = pgnDump.chaptersOf(study, _ => flags(pgnDump.requestPgnFlags()))
-    val pgnSource = org.apache.pekko.stream.scaladsl.Source.futureSource:
+    def pgnSource = org.apache.pekko.stream.scaladsl.Source.futureSource:
       if study.isRelay
       then env.relay.pgnStream.ofStudy(study).map(_ | makeStudySource)
       else fuccess(makeStudySource)
-    Ok.chunked(pgnSource.throttle(20, 1.second))
-      .asAttachmentStream(s"${pgnDump.filename(study)}.pgn")
-      .as(pgnContentType)
-      .withDateHeaders(lastModified(study.updatedAt))
+    apiC.GlobalConcurrencyLimitPerIpAndUserOption(Option.empty[UserId])(pgnSource): source =>
+      Ok.chunked(source.throttle(20, 1.second))
+        .asAttachmentStream(s"${pgnDump.filename(study)}.pgn")
+        .as(pgnContentType)
+        .withDateHeaders(lastModified(study.updatedAt))
 
   def chapterPgn(id: StudyId, chapterId: StudyChapterId) = Open:
     doChapterPgn(id, chapterId, notFound, privateUnauthorizedFu, privateForbiddenFu)

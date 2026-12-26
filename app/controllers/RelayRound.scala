@@ -119,12 +119,15 @@ final class RelayRound(
             env.relay.videoEmbed.withCookie:
               doShow(rt, study, _)
         ,
-        json = doApiShow(id)
+        json = readRound(id)
       )
 
   def apiShow(@nowarn ts: String, @nowarn rs: String, id: RelayRoundId) =
     AnonOrScoped(_.Study.Read, _.Web.Mobile):
-      doApiShow(id)
+      readRound(id)
+
+  private def readRound(id: RelayRoundId)(using ctx: Context) =
+    env.web.broadcastReadLimit(ctx.ip, ctx.userId, rateLimited)(doApiShow(id))
 
   def embedShow(@nowarn ts: String, @nowarn rs: String, id: RelayRoundId): EssentialAction =
     Anon:
@@ -247,7 +250,7 @@ final class RelayRound(
     Found(env.relay.api.groupById(id)): group =>
       pgnStream(env.relay.pgnStream.streamGroupGames(group))
 
-  private def pgnStream(source: org.apache.pekko.stream.scaladsl.Source[PgnStr, ?])(using Context) =
+  private def pgnStream(source: => org.apache.pekko.stream.scaladsl.Source[PgnStr, ?])(using Context) =
     apiC.GlobalConcurrencyLimitPerIP.events(req.ipAddress)(source): limited =>
       Ok.chunked[PgnStr](limited.keepAlive(60.seconds, () => PgnStr(" "))).noProxyBuffer
 

@@ -20,6 +20,8 @@ final class Env(
   val analyseEndpoints = WebConfig.analyseEndpoints(appConfig)
   lazy val lilaVersion = WebConfig.lilaVersion(appConfig)
 
+  val broadcastReadLimit = BroadcastReadLimit(using summon[Executor], net.rateLimit)
+
   val manifest = wire[AssetManifest]
 
   val referrerRedirect = wire[ReferrerRedirect]

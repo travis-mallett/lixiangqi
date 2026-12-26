@@ -236,22 +236,23 @@ final class RelayTour(env: Env, apiC: => Api, roundC: => RelayRound) extends Lil
     page <- Ok.page(views.relay.tour.showEmpty(tour, owner, html))
   yield page
 
-  def apiShow(id: RelayTourId) = OpenOrScoped(_.Study.Read, _.Web.Mobile):
-    Found(env.relay.api.tourById(id)): tour =>
-      if !tour.canView && !isGrantedOpt(_.StudyAdmin)
-      then Unauthorized(jsonError("This tournament is private"))
-      else
-        for
-          trs <- env.relay.api.withRounds(tour)
-          group <- env.relay.api.withTours.get(tour.id)
-          photos <- env.relay.playerApi.photosJson(tour.id)
-          json = env.relay.jsonView.fullTourWithRounds(trs, group).add("photos" -> photos.some)
-        yield Ok(json)
+  def apiShow(id: RelayTourId) = OpenOrScoped(_.Study.Read, _.Web.Mobile): ctx ?=>
+    env.web.broadcastReadLimit(ctx.ip, ctx.userId, rateLimited):
+      Found(env.relay.api.tourById(id)): tour =>
+        if !tour.canView && !isGrantedOpt(_.StudyAdmin)
+        then Unauthorized(jsonError("This tournament is private"))
+        else
+          for
+            trs <- env.relay.api.withRounds(tour)
+            group <- env.relay.api.withTours.get(tour.id)
+            photos <- env.relay.playerApi.photosJson(tour.id)
+            json = env.relay.jsonView.fullTourWithRounds(trs, group).add("photos" -> photos.some)
+          yield Ok(json)
 
   def pgn(id: RelayTourId) = OpenOrScoped(): ctx ?=>
     Found(env.relay.api.tourById(id)): tour =>
       val canViewPrivate = ctx.isWebAuth || ctx.scopes.has(_.Study.Read)
-      apiC.GlobalConcurrencyLimitPerIP.download(req.ipAddress)(
+      apiC.GlobalConcurrencyLimitPerIpAndUserOption(Option.empty[UserId])(
         env.relay.pgnStream.exportFullTourAs(tour, ctx.me.ifTrue(canViewPrivate))
       ): source =>
         Ok.chunked(source)
