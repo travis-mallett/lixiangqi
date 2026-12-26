@@ -39,3 +39,23 @@ class ReferrerRedirectTest extends munit.FunSuite:
     assertEquals(valid("https://lixiangqi.org/something.pgn"), None)
     assertEquals(valid("https://lixiangqi.org/swiss/abcdefgh.trf"), None)
     assertEquals(valid("https://lixiangqi.org/games/export/Cammy"), None)
+
+  test("check the parsed path for return loops"):
+    List(
+      "/login?as=guest",
+      "/zh/signup#join",
+      "/eng/mobile/",
+      "https://lixiangqi.org/login",
+      "https://lixiangqi.org/fr/signup?referrer=/login",
+      "/study/../mobile"
+    ).foreach: ref =>
+      assertEquals(valid(ref), None, ref)
+    assertEquals(valid("/@/login"), Some("https://lixiangqi.org/@/login"))
+    assertEquals(valid("/study?next=/login"), Some("https://lixiangqi.org/study?next=/login"))
+
+  test("only the configured origin is a valid return destination"):
+    assertEquals(valid("https://lixiangqi.org:8080/study"), None)
+    assertEquals(valid("https://name@lixiangqi.org/study"), None)
+    val local = ReferrerRedirect(BaseUrl("http://localhost:9663"))
+    assertEquals(local.valid("/study").map(_.value), Some("http://localhost:9663/study"))
+    assertEquals(local.valid("http://localhost:9664/study"), None)

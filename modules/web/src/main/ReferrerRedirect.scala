@@ -11,16 +11,12 @@ import lila.common.HTTPRequest
 
 final class ReferrerRedirect(baseUrl: BaseUrl):
 
-  private val sillyLoginReferrersSet = Set("/login", "/signup", "/mobile")
-  private val loginPattern = """/\w\w/(login|signup|mobile)""".r.pattern
-  private def sillyLoginReferrers(ref: String) =
-    sillyLoginReferrersSet(ref) || loginPattern.matcher(ref).matches
-
   private lazy val parsedBaseUrl = URL.parse(baseUrl.value)
 
   private val validCharsRegex = """^[\w-\.:/\?&=@#%\[\]\+~]+$""".r
 
   private val forbiddenRegexes = List(
+    "^/(?:[a-z]{2,3}/)?(?:login|signup|mobile)/?$".r,
     "^/api/".r,
     "\\.(pgn|trf|csv|gif)$".r,
     "/export/".r,
@@ -30,18 +26,21 @@ final class ReferrerRedirect(baseUrl: BaseUrl):
   private def isForbiddenPath(path: String): Boolean =
     forbiddenRegexes.exists(_.findFirstIn(path).isDefined)
 
-  // allow relative and absolute redirects only to the same domain or
-  // subdomains, excluding /mobile (which is shown after logout)
+  // Check both relative and absolute return URLs after resolving the path.
   private[web] def valid(referrer: String): Option[ValidReferrer] =
-    (!sillyLoginReferrers(referrer) && validCharsRegex.matches(referrer)).so:
-      Try {
-        URL.parse(parsedBaseUrl, referrer)
-      }.toOption
-        .filter(_.scheme == parsedBaseUrl.scheme)
-        .filter(_.host == parsedBaseUrl.host)
-        .filterNot(url => isForbiddenPath(url.path))
-        .map(_.toString)
-        .map(ValidReferrer(_))
+    validCharsRegex
+      .matches(referrer)
+      .so:
+        Try {
+          URL.parse(parsedBaseUrl, referrer)
+        }.toOption
+          .filter(_.scheme == parsedBaseUrl.scheme)
+          .filter(_.host == parsedBaseUrl.host)
+          .filter(_.port == parsedBaseUrl.port)
+          .filter(url => url.username == parsedBaseUrl.username && url.password == parsedBaseUrl.password)
+          .filterNot(url => isForbiddenPath(url.path))
+          .map(_.toString)
+          .map(ValidReferrer(_))
 
   def fromReq(using RequestHeader): Option[ValidReferrer] =
     HTTPRequest.queryStringGet("referrer").flatMap(valid)
