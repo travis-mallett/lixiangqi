@@ -39,10 +39,17 @@ while read -r local_ref local_oid remote_ref remote_oid; do
     exit 1
   fi
 
-  if [ "$local_ref" != refs/heads/master ] || [ "$remote_ref" != refs/heads/master ]; then
-    printf >&2 'Push blocked: only refs/heads/master -> refs/heads/master is permitted.\n'
+  if [ "$local_ref" != "$remote_ref" ]; then
+    printf >&2 'Push blocked: local and remote branch names must match.\n'
     exit 1
   fi
+  case "$local_ref" in
+    refs/heads/master | refs/heads/fix/?*) ;;
+    *)
+      printf >&2 'Push blocked: only master and fix/* branches are permitted.\n'
+      exit 1
+      ;;
+  esac
 
   if git merge-base --is-ancestor "$lishogi_tip" "$local_oid"; then
     printf >&2 'Push blocked: the historical lishogi branch is reachable from the proposed tip.\n'
