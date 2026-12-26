@@ -28,7 +28,7 @@ final private[report] class ReportForm(lightUserAsync: LightUser.Getter)(using d
           "validation:reportSiteAccount",
           u => !UserId.isOfficial(u)
         ),
-      "reason" -> text.verifying("error.required", Reason.keys contains _),
+      "reason" -> text.verifying("error.required", Reason.userKeys.contains),
       "text" -> cleanNonEmptyText(minLength = 5),
       "msgs" -> list(nonEmptyText)
     ) { (username, reason, text, msgs) =>

@@ -25,9 +25,9 @@ enum Reason:
 
 object Reason:
   val all = values.toList
-  val keys = all.map(_.key)
   val byKey = all.mapBy(_.key)
   val comm = Set(Comm, Sexism, VerbalAbuse, Violence, Harass, SelfHarm, Hate, Spam)
+  val userKeys = (comm ++ Set(Cheat, Stall, Boost, Username, Other)).map(_.key)
   val autoBlock = comm
   val flagText = "[FLAG]"
 
