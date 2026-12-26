@@ -5,6 +5,7 @@ import play.api.mvc.{ PathBindable, QueryStringBindable }
 import scalalib.newtypes.SameRuntime
 
 import lila.core.id.*
+import lila.core.socket.Sri
 import lila.core.study.StudyOrder as StudyOrder
 import lila.core.ublog.{ BlogsBy, QualityFilter as BlogQualityFilter }
 import lila.core.misc.AppealTopic
@@ -35,6 +36,7 @@ object LilaRouter:
 
   // Play's generated reverse router encodes dynamic path segments; binders return raw values.
   given PathBindable[UserStr] = strPath[UserStr](UserStr.read, "Invalid Lixiangqi username")
+  given PathBindable[Sri] = strPath[Sri](Sri.parse, "Invalid socket ID", _.value)
   given PathBindable[PerfKey] = strPath[PerfKey](PerfKey.apply, "Invalid Lixiangqi performance key")
   given PathBindable[GameId] = summon[PathBindable[GameAnyId]].transform(_.gameId, _.into(GameAnyId))
   given PathBindable[Color] =

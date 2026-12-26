@@ -562,7 +562,7 @@ lazy val recap = module("recap",
 
 lazy val socket = module("socket",
   Seq(memo),
-  Seq(lettuce)
+  Seq(lettuce) ++ tests.bundle
 )
 
 lazy val tree = module("tree",

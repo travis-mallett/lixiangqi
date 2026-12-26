@@ -2,39 +2,78 @@ name: Build server
 
 on:
   push:
-    paths:
-      - '.github/workflows/server.yml'
-      - 'app/**'
-      - 'conf/**'
-      - 'modules/**'
-      - 'tools/attachment_scanner/tests/publication_http.py'
-      - 'tools/attachment_scanner/tests/profile_pictures.py'
-      - 'project/**'
-      - 'translation/**'
-      - 'build.sbt'
-      - 'lila.sh'
-      - 'conf/application.conf.default'
-      - '.sbtopts.default'
-    branches-ignore:
-      - 'l10n_master'
   pull_request:
-    paths:
-      - '.github/workflows/server.yml'
-      - 'app/**'
-      - 'conf/**'
-      - 'modules/**'
-      - 'tools/attachment_scanner/tests/publication_http.py'
-      - 'tools/attachment_scanner/tests/profile_pictures.py'
-      - 'project/**'
-      - 'translation/source/**'
-      - 'build.sbt'
-      - 'lila.sh'
-      - 'conf/application.conf.default'
-      - '.sbtopts.default'
   workflow_dispatch:
 
 jobs:
+  gateway:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            modules/xiangqi
+            modules/threeKingdomsCore
+            scripts/windows
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lichess-org/lila-ws
+          ref: cd3e2e9e5a38be76d89fa76136940f6a5c086437
+          path: .runtime/lila-ws
+          persist-credentials: false
+      - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+          cache-dependency-path: |
+            .runtime/lila-ws/build.sbt
+            .runtime/lila-ws/project/**
+            scripts/windows/lila-ws-xiangqi.patch
+      - uses: sbt/setup-sbt@3afe9cf056c5d139bfc46579af1192d77a2f0821 # v1.4.0
+      - name: Apply and test the socket gateway
+        working-directory: .runtime/lila-ws
+        run: |
+          git apply --check "$GITHUB_WORKSPACE/scripts/windows/lila-ws-xiangqi.patch"
+          git apply "$GITHUB_WORKSPACE/scripts/windows/lila-ws-xiangqi.patch"
+          sbt -Dlixiangqi.source="$GITHUB_WORKSPACE" test
+
+  # The gateway runs on every change. Keep full server builds and packaging scoped to server paths.
+  scope:
+    if: github.event_name != 'push' || github.ref != 'refs/heads/l10n_master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      server: ${{ steps.paths.outputs.server }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: .github/workflows
+      - id: paths
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          translations=translation
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then translations=translation/source; fi
+          # A new branch, a longer push or a manual run may have no local base. Build in full then.
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+            git diff --quiet --no-renames "$BASE" HEAD -- .github/workflows/server.yml app conf modules \
+              tools/attachment_scanner/tests/{publication_http,profile_pictures}.py project "$translations" \
+              build.sbt lila.sh .sbtopts.default; then
+            echo "server=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "server=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
+    needs: scope
+    if: needs.scope.outputs.server == 'true'
     runs-on: ubuntu-latest
     env:
       LIXIANGQI_PUBLICATION_TEST_URI: mongodb://127.0.0.1:27291
@@ -90,7 +129,7 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, gateway]
     if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch || github.event_name == 'workflow_dispatch'
     concurrency:
       group: docker-build-publish
@@ -150,6 +189,8 @@ jobs:
       deploy_webhook_url: ${{ secrets.DEPLOY_PREVIEW_SERVER_URL }}
 
   format:
+    needs: scope
+    if: needs.scope.outputs.server == 'true'
     runs-on: ubuntu-latest
     env:
       SBT_OPTS: -Dsbt.banner=false

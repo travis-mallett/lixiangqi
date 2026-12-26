@@ -90,11 +90,11 @@ final class RemoteSocket(
 
   Bus.sub[TellSriOut]:
     case TellSriOut(sri, payload) =>
-      send.exec(Out.tellSri(Sri(sri), payload))
+      Sri.parse(sri).foreach(id => send.exec(Out.tellSri(id, payload)))
 
   Bus.sub[TellSrisOut]:
     case TellSrisOut(sris, payload) =>
-      send.exec(Out.tellSris(Sri.from(sris), payload))
+      send.exec(Out.tellSris(sris.flatMap(Sri.parse), payload))
 
   Bus.sub[WebSessionClosed]: event =>
     val message = event.target match
@@ -226,6 +226,17 @@ object RemoteSocket:
       export lila.core.socket.protocol.In.*
       import lila.core.socket.protocol.RawMsg
 
+      // Preserve empty fields so a malformed batch cannot produce partial membership changes.
+      private def sriBatch[A](args: String)(parse: String => Option[A]): Option[List[A]] =
+        if args == "-" then Some(Nil) else args.split(",", -1).toList.traverse(parse)
+
+      private def connection(entry: String): Option[(Sri, Option[UserId])] =
+        entry.split(" ", -1) match
+          case Array(sri) => Sri.parse(sri).map(_ -> None)
+          case Array(sri, user) if lila.core.UsernameRules.existing.matches(user) =>
+            Sri.parse(sri).map(_ -> Some(UserId(user)))
+          case _ => None
+
       val baseReader: Reader =
         case RawMsg("session/evict", raw) =>
           Option.when(raw.args.matches("[0-9a-f]{64}"))(WebSessionEvict(WebSessionEviction.Session(raw.args)))
@@ -244,13 +255,8 @@ object RemoteSocket:
         case RawMsg("connect/user", raw) => ConnectUser(UserId(raw.args)).some
         case RawMsg("connect/users", raw) => ConnectUsers(UserId.from(commas(raw.args))).some
         case RawMsg("disconnect/users", raw) => DisconnectUsers(UserId.from(commas(raw.args))).some
-        case RawMsg("connect/sris", raw) =>
-          ConnectSris {
-            commas(raw.args).map(_.split(' ')).map { s =>
-              (Sri(s(0)), UserId.from(s.lift(1)))
-            }
-          }.some
-        case RawMsg("disconnect/sris", raw) => DisconnectSris(commas(raw.args).map { Sri(_) }).some
+        case RawMsg("connect/sris", raw) => sriBatch(raw.args)(connection).map(ConnectSris.apply)
+        case RawMsg("disconnect/sris", raw) => sriBatch(raw.args)(Sri.parse).map(DisconnectSris.apply)
         case RawMsg("notified/batch", raw) => NotifiedBatch(UserId.from(commas(raw.args))).some
         case RawMsg("lag", raw) =>
           raw.all.pipe { s =>
