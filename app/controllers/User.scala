@@ -191,6 +191,7 @@ final class User(
         NotFound(jsonError("No such player, or account closed"))
       )
       meOrFetch(username).flatMap:
+        case None if username.id.is(UserId("me")) => authenticationFailed
         case None =>
           lila.api.AnySearch
             .allowFallback(ctx.isAuth, proxy, HTTPRequest.referer(ctx.req), baseUrl)

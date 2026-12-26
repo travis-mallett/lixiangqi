@@ -40,3 +40,9 @@ final class ClosedLoginTest extends munit.FunSuite:
     ).foreach: path =>
       assert(!ClosedLogin.acceptsPath(path), path)
     assert(!ClosedLogin.requiresExistingAccount("/"))
+
+  test("the current profile needs ordinary sign-in and never a closed-account session"):
+    List("/@/me", "/@/me/all", "/@/ME").foreach: path =>
+      assert(ClosedLogin.requiresExistingAccount(path))
+      assert(!ClosedLogin.acceptsPath(path))
+    assert(!ClosedLogin.requiresExistingAccount("/@/member"))

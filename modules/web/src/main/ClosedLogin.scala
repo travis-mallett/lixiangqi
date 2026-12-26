@@ -18,4 +18,5 @@ object ClosedLogin:
 
   // Settings still need a sign-in prompt even when an appeal cookie cannot authorize them.
   def requiresExistingAccount(path: String): Boolean =
-    path.startsWith("/account/") || acceptsPath(path)
+    path.startsWith("/account/") || acceptsPath(path) || (path
+      .startsWith("/@/") && path.drop(3).takeWhile(_ != '/').equalsIgnoreCase("me"))
