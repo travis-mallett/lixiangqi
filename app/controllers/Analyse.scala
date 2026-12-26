@@ -171,7 +171,7 @@ final class Analyse(
 
   def externalEngineCreate = ScopedBody(_.Engine.Write) { ctx ?=> me ?=>
     HTTPRequest.bearer(ctx.req).so { bearer =>
-      val tokenId = AccessToken.idFrom(bearer)
+      val tokenId = AccessToken.idFromPresented(bearer)
       bindForm(lila.analyse.ExternalEngine.form)(
         jsonFormError,
         data =>

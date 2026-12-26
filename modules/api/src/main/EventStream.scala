@@ -4,13 +4,13 @@ import org.apache.pekko.actor.*
 import org.apache.pekko.stream.scaladsl.*
 import play.api.i18n.Lang
 import play.api.libs.json.*
-import scalalib.net.Bearer
 
 import lila.challenge.{ Challenge, NegativeEvent }
 import lila.common.Bus
 import lila.common.actorBus.*
 import lila.common.Json.given
 import lila.core.game.{ FinishGame, StartGame }
+import lila.core.misc.oauth.AccessTokenId
 import lila.game.Rematches
 import lila.user.{ LightUserApi, Me, UserRepo }
 import lila.bot.OnlineApiUsers.*
@@ -32,13 +32,13 @@ final class EventStream(
   def apply(
       gamesInProgress: List[Game],
       challenges: List[Challenge],
-      bearer: Bearer
+      tokenId: AccessTokenId
   )(using me: Me): Source[Option[JsObject], ?] =
 
     given Lang = me.realLang | lila.core.i18n.defaultLang
 
     // kill previous one if any
-    val killChannel = s"eventStreamForBearer:$bearer"
+    val killChannel = s"eventStreamForToken:$tokenId"
     Bus.publishDyn(PoisonPill, killChannel)
 
     blueprint.mapMaterializedValue: queue =>

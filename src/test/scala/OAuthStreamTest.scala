@@ -8,6 +8,15 @@ import org.apache.pekko.stream.scaladsl.{ Sink, Source }
 import lila.core.misc.oauth.AccessTokenId
 
 class OAuthStreamTest extends munit.FunSuite:
+  test("per-request signatures do not change the token identity"):
+    import scalalib.net.Bearer
+    val plain = Bearer("fixture")
+    val id = AccessToken.idFrom(plain)
+    assertEquals(AccessToken.idFromPresented(plain), id)
+    assertEquals(AccessToken.idFromPresented(Bearer("fixture:first")), id)
+    assertEquals(AccessToken.idFromPresented(Bearer("fixture:second")), id)
+    assertNotEquals(AccessToken.idFromPresented(Bearer("other:first")), id)
+
   test("Play replicas accept token digest invalidations on the shared site channel"):
     import lila.core.socket.protocol.{ In, RawMsg }
     val read = lila.socket.RemoteSocket.Protocol.In.baseReader
