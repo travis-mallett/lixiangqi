@@ -585,12 +585,14 @@ final class User(
   def perfStat(username: UserStr, perfKey: PerfKey) = Open:
     if perfKey != PerfKey.puzzle then fuccess(Redirect(routes.User.show(username)))
     else
-      val canCompute = req.client.isHuman && ctx.isAuth
-      Found(env.perfStat.api.data(username, perfKey, computeIfNeeded = canCompute)): data =>
-        negotiate(
-          Ok.async(fuccess(views.user.perfStatPage(data, none))),
-          JsonOk(env.perfStat.jsonView(data))
-        )
+      WithProxy:
+        limit.enumeration.userProfile(rateLimited):
+          val canCompute = req.client.isHuman && ctx.isAuth
+          Found(env.perfStat.api.data(username, perfKey, computeIfNeeded = canCompute)): data =>
+            negotiate(
+              Ok.async(fuccess(views.user.perfStatPage(data, none))),
+              JsonOk(env.perfStat.jsonView(data))
+            )
 
   def autocomplete = OpenOrScoped(): ctx ?=>
     NoTor:
