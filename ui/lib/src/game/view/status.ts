@@ -60,7 +60,7 @@ export function statusOf(d: StatusData): string {
     case 'aborted':
       const abortReasonText = d.abortedBy
         ? i18n.site[d.abortedBy === 'white' ? 'whiteAborted' : 'blackAborted']
-        : d.ply === 0
+        : d.ply % 2 === 0
           ? i18n.site.whiteDidntMove
           : i18n.site.blackDidntMove;
       return `${abortReasonText}${winnerSuffix}`;

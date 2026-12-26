@@ -79,3 +79,9 @@ test('Banqi winners use seats and Janggi resignations identify the losing army',
     Object.defineProperty(globalThis, 'i18n', translations);
   }
 });
+test('automatic aborts follow the current turn while explicit aborts name the player', () => {
+  for (const ply of [0, 2, 246]) assert.equal(statusOf({ status: 'aborted', ply }), 'site.whiteDidntMove');
+  for (const ply of [1, 3, 247]) assert.equal(statusOf({ status: 'aborted', ply }), 'site.blackDidntMove');
+  assert.equal(statusOf({ status: 'aborted', ply: 4, abortedBy: 'black' }), 'site.blackAborted');
+  assert.equal(statusOf({ status: 'aborted', ply: 3, abortedBy: 'white' }), 'site.whiteAborted');
+});
