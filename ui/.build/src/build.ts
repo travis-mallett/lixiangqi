@@ -21,7 +21,7 @@ import { tsc, stopTsc } from './tsc.ts';
 export async function build(pkgs: string[]): Promise<void> {
   env.startTime = Date.now();
   env.mustSucceed.add(taskOk);
-  env.onSuccess.add(() => updateManifest());
+  env.onSuccess.add(updateManifest);
   try {
     try {
       chdir(env.rootDir);

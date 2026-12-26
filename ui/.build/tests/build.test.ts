@@ -16,7 +16,8 @@ test('full builds wait for fresh declarations and a new type check before report
   mock('threeKingdomsEngine', { checkThreeKingdomsEngine: noop });
   mock('parse', { parsePackages: noop });
   mock('task', { makeTask: noop, stopTask: noop, taskOk: () => true });
-  mock('manifest', { stopManifest: noop, updateManifest: noop });
+  const updateManifest = t.mock.fn();
+  mock('manifest', { stopManifest: noop, updateManifest });
   mock('sync', { sync: () => Promise.resolve() });
   mock('hash', { hash: noop });
   mock('sass', { sass: () => env.done('sass', 0), stopSass: noop });
@@ -38,9 +39,10 @@ test('full builds wait for fresh declarations and a new type check before report
     stopTsc: noop,
   });
   const { build, stopBuild } = await import('../src/build.ts');
-  for (let run = 0; run < 2; run++) {
+  for (let run = 0; run < 4; run++) {
     await build([]);
     await stopBuild();
+    assert.equal(updateManifest.mock.callCount(), run + 1);
     assert.deepEqual(events.splice(0), ['declarations', 'typecheck', 'ready']);
   }
 });
