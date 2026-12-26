@@ -595,7 +595,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
 
     private def renderPost(source: UblogPost.PreviewPost, authorName: String)(using Context) =
       val post = source.forLanguage(preferredLanguage)
-      frag(
+      atomUi.entry(attr("xml:lang") := post.editionLanguage)(
         tag("id")(routeUrl(urlOfPost(source))),
         tag("published")(post.lived.map(_.at).map(atomUi.atomDate)),
         tag("updated")(post.updated.orElse(post.lived).map(_.at).map(atomUi.atomDate)),
@@ -604,7 +604,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
           tpe := "text/html",
           href := routeUrl(urlOfPost(post))
         ),
-        tag("title")(attr("xml:lang") := post.editionLanguage)(post.title),
+        tag("title")(post.title),
         source.topics.map { topic =>
           atomUi.category(
             term = topic.url,

@@ -8,13 +8,15 @@ import lila.core.i18n.{ I18nKey as trans, Translate }
 
 final class AtomUi(routeUrl: RouteUrl):
 
+  val entry = tag("entry")
+
   def feed[A](
       elems: Seq[A],
       htmlCall: Call,
       atomCall: Call,
       title: String,
       updated: Option[Instant]
-  )(elem: A => Frag) =
+  )(renderEntry: A => Frag) =
     frag(
       raw("""<?xml version="1.0" encoding="utf-8"?>"""),
       raw(
@@ -25,8 +27,7 @@ final class AtomUi(routeUrl: RouteUrl):
       link(rel := "self", tpe := "application/atom+xml", href := routeUrl(atomCall)),
       tag("title")(title),
       tag("updated")(updated.map(atomDate)),
-      elems.map: el =>
-        tag("entry")(elem(el)),
+      elems.map(renderEntry),
       raw("</feed>")
     )
 

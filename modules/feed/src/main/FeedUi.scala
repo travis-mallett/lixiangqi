@@ -103,7 +103,7 @@ final class FeedUi(helpers: Helpers, atomUi: AtomUi)(
       updated = ups.headOption.map(_.at)
     ): up =>
       val url = s"${routeUrl(routes.Feed.index(1))}#${up.id}"
-      frag(
+      atomUi.entry(
         tag("id")(url),
         tag("author")(tag("name")("Lixiangqi")),
         tag("published")(atomUi.atomDate(up.at)),
