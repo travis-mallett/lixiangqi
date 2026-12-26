@@ -25,4 +25,8 @@
   <string name="welcome_viewProfile">查看個人資料</string>
   <string name="welcome_editProfile">編輯個人資料</string>
   <string name="welcome_closing">祝您對弈愉快。我們棋盤上見！</string>
+  <string name="passwordChangedSubject">您的 LiXiangQi 密碼已變更</string>
+  <string name="passwordChangedNotice">您的帳戶密碼已變更。若非您本人操作，請立即重設密碼並檢查登入工作階段。</string>
+  <string name="emailChangedSubject">您的 LiXiangQi 電子郵件地址已變更</string>
+  <string name="emailChangedNotice">您的帳戶電子郵件地址已變更。若非您本人操作，請立即聯絡 LiXiangQi 支援團隊。</string>
 </resources>

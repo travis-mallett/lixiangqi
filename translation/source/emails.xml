@@ -109,4 +109,8 @@ The Lichess team</string>
   <string name="logIn_action">Log in</string>
   <string name="reopen_subject">Reopen your lixiangqi account: %s</string>
   <string name="passwordReset_action">Reset password</string>
+  <string name="passwordChangedSubject">Your LiXiangQi password changed</string>
+  <string name="passwordChangedNotice">Your account password was changed. If you did not make this change, reset your password and review your active sessions immediately.</string>
+  <string name="emailChangedSubject">Your LiXiangQi email address changed</string>
+  <string name="emailChangedNotice">The email address on your account was changed. If you did not make this change, contact LiXiangQi support immediately.</string>
 </resources>

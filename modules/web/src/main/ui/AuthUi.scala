@@ -372,7 +372,6 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
             )
           ),
           postForm(cls := "form3", action := routes.Auth.passwordResetConfirmApply(token))(
-            form3.hidden(form("token")),
             form3.passwordModified(form("newPasswd1"), trans.site.newPassword())(
               autofocus,
               autocomplete := "new-password"
@@ -381,6 +380,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
             form3.passwordModified(form("newPasswd2"), trans.site.newPasswordAgain())(
               autocomplete := "new-password"
             ),
+            me.totpSecret.isDefined.option(form3.recoveryCodeField(form("token"))),
             form3.globalError(form),
             form3.action(form3.submit(trans.site.changePassword()))
           )
@@ -415,11 +415,22 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
         p(trans.site.ifYouDoNotSeeTheEmailCheckOtherPlaces())
       )
 
-  def tokenLoginConfirmation(user: User, token: String)(using Context, Option[ValidReferrer]) =
+  def accountCodeConfirmation(title: String, target: play.api.mvc.Call, form: Form[?])(using Context) =
+    Page(title).css("bits.form3"):
+      main(cls := "page-small box box-pad")(
+        boxTop(h1(title)),
+        postForm(cls := "form3", action := target)(
+          form3.recoveryCodeField(form("token")),
+          form3.action(form3.submit(trans.site.verifyAndContinue()))
+        )
+      )
+
+  def tokenLoginConfirmation(user: User, token: String, form: Form[?])(using Context, Option[ValidReferrer]) =
     Page(trans.web.authConfirmLoginAs.txt(user.username)).css("bits.form3"):
       main(cls := "page-small box box-pad")(
         boxTop(h1(trans.web.authConfirmLoginAs(userLink(user)))),
-        postForm(action := addReferrer(routes.Auth.loginWithTokenPost(token).url))(
+        postForm(cls := "form3", action := addReferrer(routes.Auth.loginWithTokenPost(token).url))(
+          user.totpSecret.isDefined.option(form3.recoveryCodeField(form("token"))),
           form3.actions(
             a(href := routes.Lobby.home)(trans.site.cancel()),
             submitButton(cls := "button")(trans.web.authConfirmUsername.txt(user.username))

@@ -68,13 +68,18 @@ final class Authenticator(
   def loginCandidateByEmail(email: NormalizedEmailAddress): Fu[Option[LoginCandidate]] =
     loginCandidate($doc(F.email -> email))
 
-  def setPassword(id: UserId, p: ClearPassword): Funit =
+  def setPassword(id: UserId, p: ClearPassword): Funit = updatePassword($id(id), p).void
+
+  def resetPassword(user: User, p: ClearPassword): Fu[Boolean] =
+    updatePassword(userRepo.factorSelector(user) ++ userRepo.enabledSelect, p)
+
+  private def updatePassword(selector: Bdoc, p: ClearPassword): Fu[Boolean] =
     userRepo.coll.update
       .one(
-        $id(id),
-        $set(F.bpass -> passEnc(p).bytes) ++ $unset(F.salt, F.sha512, F.loginLink)
+        selector,
+        $set(F.bpass -> passEnc(p).bytes) ++ $unset(F.salt, F.sha512, F.loginLink, F.loginLinkFailures)
       )
-      .void
+      .map(_.nModified == 1)
 
   private def authWithBenefits(auth: AuthData)(p: ClearPassword): Boolean =
     val res = compare(auth, p)

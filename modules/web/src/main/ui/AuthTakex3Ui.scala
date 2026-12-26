@@ -249,12 +249,11 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
   def passwordResetConfirm(
       token: String,
       form: Form[?]
-  )(using Context, Option[AuthCustomUi]) =
+  )(using Context, Option[AuthCustomUi])(using me: Me) =
     given Translate = oauthClientLanguage
     val title = trans.web.authTakex3ResetYourLixiangqiPassword.txt()
     def confirmForm =
       postForm(cls := "form3", action := routes.Auth.passwordResetConfirmApplyTakex3(token))(
-        form3.hidden(form("token")),
         form3.passwordModified(form("newPasswd1"), trans.web.authTakex3NewPassword.txt())(
           autofocus,
           autocomplete := "new-password",
@@ -264,6 +263,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
           autocomplete := "new-password",
           placeholder := trans.web.authTakex3NewPasswordAgain.txt()
         ),
+        me.totpSecret.isDefined.option(form3.recoveryCodeField(form("token"))),
         form3.globalError(form),
         form3.action(
           form3.submit(

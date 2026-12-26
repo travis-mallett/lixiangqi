@@ -12,6 +12,8 @@ import lila.core.id.SessionId
 import lila.security.SecurityForm.{ Reopen, TwoFactor }
 import lila.core.user.KidMode
 import lila.security.IsPwned
+import lila.security.AccountRecovery.Result as Recovery
+import lila.user.TotpToken
 import lila.core.security.ClearPassword
 import lila.core.net.ValidReferrer
 
@@ -228,6 +230,7 @@ final class Account(
               val newPass = ClearPassword(data.newPasswd1)
               for
                 _ <- env.security.authenticator.setPassword(me, newPass)
+                _ = env.mailer.automaticEmail.passwordChanged(me.value).logFailure(lila.security.loggerAuth)
                 _ <- env.mod.logApi.setPassword
                 _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
                 pwned <- env.security.pwned.isPwned(newPass)
@@ -284,21 +287,39 @@ final class Account(
   }
 
   def emailConfirm(token: String) = Open:
-    Found(env.security.emailChange.confirm(token)): (me, prevEmail, newEmail) =>
-      given Me = me
-      for
-        _ <- prevEmail.exists(_.isNoReply).so(env.clas.api.student.release(me))
-        _ <- env.mod.logApi.setEmail(me.userId, prevEmail, newEmail)
-        res <- auth.authenticateUser(
-          me,
-          pwned = IsPwned.No,
-          remember = true,
-          result =
-            if prevEmail.exists(_.isNoReply)
-            then Redirect(routes.User.show(me.username)).flashSuccess.some
-            else Redirect(routes.Account.email).flashSuccess.some
-        )
-      yield res
+    confirmEmailChange(token, None)
+
+  def emailConfirmPost(token: String) = OpenBody:
+    confirmEmailChange(token, Some(auth.submittedCode))
+
+  private def confirmEmailChange(token: String, code: Option[TotpToken])(using Context): Fu[Result] =
+    env.security.emailChange
+      .confirm(token, code)
+      .flatMap:
+        case Recovery.Expired => notFound
+        case Recovery.Challenge(invalid) =>
+          auth.accountCodePage(
+            lila.core.i18n.I18nKey.site.changeEmail.txt(),
+            routes.Account.emailConfirmPost(token),
+            invalid
+          )
+        case Recovery.Confirmed((me, prevEmail, newEmail)) =>
+          given Me = me
+          prevEmail.foreach: previous =>
+            env.mailer.automaticEmail.emailChanged(me.value, previous).logFailure(lila.security.loggerAuth)
+          for
+            _ <- prevEmail.exists(_.isNoReply).so(env.clas.api.student.release(me))
+            _ <- env.mod.logApi.setEmail(me.userId, prevEmail, newEmail)
+            res <- auth.authenticateUser(
+              me,
+              pwned = IsPwned.No,
+              remember = true,
+              result =
+                if prevEmail.exists(_.isNoReply)
+                then Redirect(routes.User.show(me.username)).flashSuccess.some
+                else Redirect(routes.Account.email).flashSuccess.some
+            )
+          yield res
 
   def emailConfirmHelp = OpenBody:
     import lila.security.EmailConfirm.Help.*
@@ -565,13 +586,25 @@ final class Account(
     Ok.page(pages.reopen.sent)
 
   def reopenLogin(token: String) = Open:
+    confirmReopen(token, None)
+
+  def reopenLoginPost(token: String) = OpenBody:
+    confirmReopen(token, Some(auth.submittedCode))
+
+  private def confirmReopen(token: String, code: Option[TotpToken])(using Context): Fu[Result] =
     env.security.reopen
-      .confirm(token)
+      .confirm(token, code)
       .flatMap:
-        case None =>
+        case Recovery.Expired =>
           lila.mon.user.auth.reopenConfirm("token_fail").increment()
           notFound
-        case Some(user) =>
+        case Recovery.Challenge(invalid) =>
+          auth.accountCodePage(
+            lila.core.i18n.I18nKey.site.reopenYourAccount.txt(),
+            routes.Account.reopenLoginPost(token),
+            invalid
+          )
+        case Recovery.Confirmed(user) =>
           for
             _ <- env.mod.logApi.selfReopenAccount(user.id)
             _ <- env.report.api.reopenReports(lila.report.Suspect(user))

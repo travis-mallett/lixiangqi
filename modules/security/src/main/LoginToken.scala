@@ -11,6 +11,7 @@ import lila.user.{ User, UserRepo }
 
 final class LoginToken(
     mailer: Mailer,
+    recovery: AccountRecovery,
     userRepo: UserRepo,
     routeUrl: RouteUrl,
     tokenerSecret: Secret
@@ -51,14 +52,11 @@ ${trans.common_orPaste.txt()}"""),
         ).some
       )
 
-  def verify(token: String, consume: Boolean): Fu[Option[User]] =
-    tokener
-      .read(token)
-      .flatMapz: id =>
-        userRepo
-          .checkLoginLink(id, token.sha256.hex, consume)
-          .flatMap:
-            if _ then userRepo.recoverableById(id) else fuccess(None)
+  def preview(token: String): Fu[Option[User]] =
+    tokener.read(token).flatMapz(userRepo.loginLinkUser(_, token.sha256.hex))
+
+  def confirm(token: String, user: User, code: lila.user.TotpToken): Fu[AccountRecovery.Result[User]] =
+    recovery.login(user, token.sha256.hex, code)
 
   object rateLimit:
 

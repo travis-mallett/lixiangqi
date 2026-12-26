@@ -10,6 +10,7 @@ import lila.user.{ User, UserRepo }
 
 final class Reopen(
     mailer: lila.mailer.Mailer,
+    recovery: AccountRecovery,
     userRepo: UserRepo,
     routeUrl: RouteUrl,
     tokenerSecret: Secret
@@ -64,14 +65,12 @@ ${trans.common_orPaste.txt()}"""),
         )
     }
 
-  def confirm(token: String): Fu[Option[User]] =
-    tokener.read(token).flatMapz(userRepo.disabledById).flatMapz { user =>
-      userRepo
-        .reopen(user.id, byModerator = false)
-        .map: reopened =>
-          Option.when(reopened):
-            lila.common.Bus.pub(lila.core.security.ReopenAccount(user))
-            user
-    }
+  def confirm(token: String, code: Option[lila.user.TotpToken]): Fu[AccountRecovery.Result[User]] =
+    tokener
+      .read(token)
+      .flatMapz(userRepo.disabledById)
+      .flatMap:
+        case None => fuccess(AccountRecovery.Result.Expired)
+        case Some(user) => recovery.reopen(user, code)
 
   private val tokener = StringToken.withLifetime[UserId](tokenerSecret, 20.minutes)

@@ -13,6 +13,8 @@ import lila.core.net.ValidReferrer
 import lila.core.security.{ ClearPassword, TurnstilePublicConfig }
 import lila.core.misc.AuthCustomUi
 import lila.memo.RateLimit
+import lila.security.AccountRecovery.Result as Recovery
+import lila.user.TotpToken
 import lila.security.SecurityForm.{ MagicLink, PasswordReset }
 import lila.security.{ FingerPrint, Signup, EmailConfirm, IsPwned, PasswordReset as PasswordResetService }
 
@@ -605,13 +607,12 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenFail").increment()
           notFound
-        case Some(user) if user.enabled.no => authenticateAppealUser(user, Redirect(_))
+        case Some(user) if user.enabled.no => resetAppeal(user, token, variant, None)
         case Some(user) =>
           given Me = Me(user)
           authLog(user.username, none, "Reset password")
           lila.mon.user.auth.passwordResetConfirm("tokenOk").increment()
-          Ok.page:
-            passwordResetConfirmPage(variant, token, forms.passwdResetForMe)
+          Ok.page(passwordResetConfirmPage(variant, token, forms.passwdResetForMe)).map(_.noCache)
 
   def passwordResetConfirmApply(token: String) = OpenBody:
     servePasswordResetConfirmApply(token, AuthVariant.Lichess)
@@ -627,32 +628,58 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenPostFail").increment()
           notFound
-        case Some(user) if user.enabled.no => authenticateAppealUser(user, Redirect(_))
+        case Some(user) if user.enabled.no => resetAppeal(user, token, variant, Some(submittedCode))
         case Some(user) =>
           given Me = Me(user)
-          FormFuResult(forms.passwdResetForMe) { err =>
-            renderPage:
-              passwordResetConfirmPage(variant, token, err, formOk = false.some)
-          } { data =>
-            HasherRateLimit:
-              for
-                _ <- env.security.authenticator.setPassword(user.id, ClearPassword(data.newPasswd1))
-                _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(user.id, None)
-                _ <- env.mod.logApi.setPassword
-                confirmed <- env.user.repo.setEmailConfirmed(user.id)
-                _ <- confirmed.so:
-                  welcome(user, _, sendWelcomeEmail = false)
-                _ <- env.user.repo.disableTwoFactor(user.id)
-                _ <- env.security.store.closeAllSessionsOf(user.id)
-                _ <- env.push.browserSub.unsubscribeByUser(user)
-                _ <- env.push.unregisterDevices(user)
-                result <-
-                  passwordResetSuccessResult(variant)
-                res <- authenticateUser(user, remember = true, pwned = IsPwned.No, result = result.some)
-              yield
-                lila.mon.user.auth.passwordResetConfirm("success").increment()
-                res
-          }
+          val form = forms.passwdResetForMe
+          def invalid(err: Form[?]) =
+            BadRequest.page(passwordResetConfirmPage(variant, token, err, formOk = false.some)).map(_.noCache)
+          bindForm(form)(
+            invalid,
+            data =>
+              HasherRateLimit:
+                env.security.accountRecovery
+                  .reset(user, ClearPassword(data.newPasswd1), data.token)
+                  .flatMap:
+                    case Recovery.Expired => notFound
+                    case Recovery.Challenge(_) =>
+                      invalid(form.withError("token", "invalidAuthenticationCode"))
+                    case Recovery.Confirmed(_) =>
+                      env.mailer.automaticEmail.passwordChanged(user).logFailure(logger)
+                      for
+                        _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(user.id, None)
+                        _ <- env.mod.logApi.setPassword
+                        confirmed <- env.user.repo.setEmailConfirmed(user.id)
+                        _ <- confirmed.so:
+                          welcome(user, _, sendWelcomeEmail = false)
+                        _ <- env.security.store.closeAllSessionsOf(user.id)
+                        _ <- env.push.browserSub.unsubscribeByUser(user)
+                        _ <- env.push.unregisterDevices(user)
+                        result <- passwordResetSuccessResult(variant)
+                        res <- authenticateUser(
+                          user,
+                          remember = true,
+                          pwned = IsPwned.No,
+                          result = result.some
+                        )
+                      yield
+                        lila.mon.user.auth.passwordResetConfirm("success").increment()
+                        res
+          )
+
+  private def resetAppeal(user: UserModel, token: String, variant: AuthVariant, code: Option[TotpToken])(using
+      Context
+  ): Fu[Result] =
+    env.security.accountRecovery
+      .appeal(user, code)
+      .flatMap:
+        case Recovery.Expired => notFound
+        case Recovery.Confirmed(_) => authenticateAppealUser(user, Redirect(_))
+        case Recovery.Challenge(invalid) =>
+          val target = variant match
+            case AuthVariant.Takex3 => routes.Auth.passwordResetConfirmApplyTakex3(token)
+            case AuthVariant.Lichess => routes.Auth.passwordResetConfirmApply(token)
+          accountCodePage(I18nKey.site.confirmIdentity.txt(), target, invalid)
 
   private def passwordResetConfirmPage(
       variant: AuthVariant,
@@ -703,21 +730,55 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   def magicLinkSent = Open:
     Ok.page(views.auth.magicLinkSent)
 
+  private[controllers] def submittedCode(using BodyContext[?]): TotpToken =
+    forms.accountCode.bindFromRequest().value.getOrElse(TotpToken(""))
+
+  private def codeForm(invalid: Boolean) =
+    if invalid then forms.accountCode.withError("token", "invalidAuthenticationCode")
+    else forms.accountCode
+
+  private[controllers] def accountCodePage(title: String, action: Call, invalid: Boolean)(using
+      Context
+  ): Fu[Result] =
+    (if invalid then BadRequest else Ok)
+      .page(views.auth.accountCodeConfirmation(title, action, codeForm(invalid)))
+      .map(_.noCache)
+
   def loginWithToken(token: String) = Open:
-    if ctx.isAuth then Redirect(referrerOr(routes.Lobby.home))
+    serveLoginLink(token, None)
+
+  def loginWithTokenPost(token: String) = OpenBody:
+    serveLoginLink(token, Some(submittedCode))
+
+  private def serveLoginLink(token: String, submitted: Option[TotpToken])(using Context): Fu[Result] =
+    if ctx.isAuth then Redirect(referrerOr(routes.Lobby.home)).toFuccess
     else
       Firewall:
-        withLoginToken(token, consume = false): user =>
-          Ok.async(views.auth.tokenLoginConfirmation(user, token))
+        env.security.loginToken
+          .preview(token)
+          .flatMap:
+            case None => expiredLoginLink
+            case Some(user) =>
+              def prompt(invalid: Boolean) =
+                (if invalid then BadRequest else Ok)
+                  .page(views.auth.tokenLoginConfirmation(user, token, codeForm(invalid)))
+                  .map(_.noCache)
+              submitted match
+                case None => prompt(false)
+                case Some(code) =>
+                  env.security.loginToken
+                    .confirm(token, user, code)
+                    .flatMap:
+                      case Recovery.Expired => expiredLoginLink
+                      case Recovery.Challenge(invalid) => prompt(invalid)
+                      case Recovery.Confirmed(u) if u.enabled.yes =>
+                        authenticateUser(u, remember = true, pwned = IsPwned.No)
+                      case Recovery.Confirmed(u) => authenticateAppealUser(u, Redirect(_))
 
-  def loginWithTokenPost(token: String) =
-    Open:
-      if ctx.isAuth then Redirect(referrerOr(routes.Lobby.home))
-      else
-        Firewall:
-          withLoginToken(token, consume = true): user =>
-            if user.enabled.yes then authenticateUser(user, remember = true, pwned = IsPwned.No)
-            else authenticateAppealUser(user, Redirect(_))
+  private def expiredLoginLink(using Context): Fu[Result] =
+    BadRequest.page:
+      import scalatags.Text.all.stringFrag
+      views.site.message("This token has expired.")(stringFrag("Please go back and try again."))
 
   def check = OpenOrScoped() { ctx ?=>
     ctx.me match
@@ -737,16 +798,6 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     if me.isnt(UserId.t3) then notFound
     else bindForm(env.security.forms.signup.emailCheck)(jsonFormError, JsonOk(_))
   }
-
-  private def withLoginToken(token: String, consume: Boolean)(f: UserModel => Fu[Result])(using Context) =
-    env.security.loginToken
-      .verify(token, consume)
-      .flatMap:
-        case None =>
-          BadRequest.page:
-            import scalatags.Text.all.stringFrag
-            views.site.message("This token has expired.")(stringFrag("Please go back and try again."))
-        case Some(user) => f(user)
 
   private[controllers] object LoginRateLimit:
     def apply(id: UserIdOrEmail, req: RequestHeader)(run: RateLimit.Charge => Fu[Result])(using
