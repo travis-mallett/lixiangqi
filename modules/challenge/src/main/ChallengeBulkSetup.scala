@@ -105,7 +105,7 @@ final class ChallengeBulkSetupApi(
   import ChallengeBulkSetup.*
 
   private val rateLimit = lila.memo.RateLimit[UserId](
-    credits = maxGames * 3,
+    credits = tenMinuteCredits,
     duration = 10.minutes,
     key = "challenge.bulk"
   )
@@ -144,8 +144,12 @@ final class ChallengeBulkSetupApi(
               .collect { case List(w, b) => (w, b) }
               .toList
             val nbGames = pairs.size
-            val cost = nbGames * (if me.isVerifiedOrChallengeAdmin || me.isApiHog then 1 else 3)
-            rateLimit(me.id, ScheduleError.RateLimited.raise, cost = cost):
+            val rate = if me.isVerifiedOrChallengeAdmin || me.isApiHog then Rate.Elevated else Rate.Standard
+            rateLimit(
+              me.id,
+              ScheduleError.RateLimited(rate.maxGamesPerTenMinutes).raise,
+              cost = nbGames * rate.costPerGame
+            ):
               lila.mon.api.challenge.bulk.scheduleNb(me.id).increment(nbGames)
               idGenerator
                 .games(nbGames)
@@ -177,6 +181,13 @@ object ChallengeBulkSetup:
     fen.fold(Option(GameVariant.Xiangqi))(f => Xiangqi.Fen.board(f.value).map(_.variant))
 
   val maxGames = 500
+  private[challenge] val tenMinuteCredits = 1500
+
+  private[challenge] enum Rate(val costPerGame: Int):
+    case Standard extends Rate(3)
+    case Elevated extends Rate(1)
+    def maxGamesPerTenMinutes = tenMinuteCredits / costPerGame
+
   val maxBulks = 20
 
   case class BadToken(token: Bearer, error: OAuthServer.AuthError)
@@ -217,7 +228,7 @@ object ChallengeBulkSetup:
   enum ScheduleError:
     case BadTokens(tokens: List[BadToken])
     case DuplicateUsers(users: List[UserId])
-    case RateLimited
+    case RateLimited(maxGames: Int)
 
   case class BulkFormData(
       tokens: String,

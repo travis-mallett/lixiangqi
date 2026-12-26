@@ -66,9 +66,9 @@ final class BulkPairing(gameC: => Game, apiC: => Api, env: Env) extends LilaCont
             scheduled <- env.challenge.bulk.schedule(bulk)
           yield JsonOk(toJson(scheduled))
         .rescue:
-          case ScheduleError.RateLimited =>
+          case ScheduleError.RateLimited(limit) =>
             TooManyRequests:
-              jsonError(s"Ratelimited! Max games per 10 minutes: ${maxGames}")
+              jsonError(s"Maximum of $limit games per 10 minutes.")
           case ScheduleError.BadTokens(tokens) =>
             BadRequest:
               Json.obj:
