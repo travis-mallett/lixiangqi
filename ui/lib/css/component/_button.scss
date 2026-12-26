@@ -1,3 +1,14 @@
+// A var() can defer validation until after the cascade, losing the base fill on older browsers.
+@mixin button-hover-background($color, $lightness) {
+  @supports (color: color-mix(in oklab, red, white)) {
+    background: color-mix(in oklab, $color, white 10%);
+  }
+
+  @supports (color: hsl(from red h s calc(l + 1))) {
+    background: hsl(from $color h s calc(l + $lightness));
+  }
+}
+
 .button {
   @extend %roboto, %box-radius;
   @include prevent-select;
@@ -34,7 +45,8 @@
 
   &:not(.disabled):hover {
     color: $c-over;
-    background: hsl(from $c-primary h s calc(l + 7));
+
+    @include button-hover-background($c-primary, 7);
   }
 
   &:not(.disabled):focus-visible {
@@ -65,7 +77,7 @@
     background: $c-secondary;
 
     &:not(.disabled):hover {
-      background: hsl(from $c-secondary h s calc(l + 4));
+      @include button-hover-background($c-secondary, 4);
     }
   }
 
@@ -80,7 +92,7 @@
     background: $c-bad;
 
     &:not(.disabled):hover {
-      background: hsl(from $c-bad h s calc(l + 11));
+      @include button-hover-background($c-bad, 11);
     }
   }
 
