@@ -24,8 +24,11 @@ object Dependencies:
   val galimatias = "io.mola.galimatias" % "galimatias" % "0.2.2-NF"
   val scalatags = "com.lihaoyi" %% "scalatags" % "0.13.1"
   val lettuce = "io.lettuce" % "lettuce-core" % "7.6.0.RELEASE"
+  // Keep Play, Lettuce and the unshaded Mongo driver on the same Netty patch release.
+  val nettyVersion = "4.2.22.Final"
+  val nettyBom = ("io.netty" % "netty-bom" % nettyVersion).pomOnly()
   val nettyTransport =
-    ("io.netty" % s"netty-transport-native-$notifier" % "4.2.15.Final").classifier(s"$os-$arch")
+    ("io.netty" % s"netty-transport-native-$notifier" % nettyVersion).classifier(s"$os-$arch")
   val lilaSearch = ("com.github.lichess-org.lila-search" %% "client" % "3.6.0-RC1")
   val munit = "org.scalameta" %% "munit" % "1.3.3" % Test
   val uaparser = "org.uaparser" %% "uap-scala" % "0.21.0"
@@ -91,7 +94,7 @@ object Dependencies:
     val shaded = "org.reactivemongo" % s"reactivemongo-shaded-native-$os-$dashArch" % rmVersion
     // The unshaded driver declares Netty as provided; module tests need it as well as the application.
     def bundle = Seq(driver, actorsPekko, stream) ++
-      Option.unless(isWindows)("io.netty" % "netty-handler" % "4.2.15.Final")
+      Option.unless(isWindows)("io.netty" % "netty-handler" % nettyVersion)
 
   object play:
     import lichess.play.sbt.BuildInfo.version as playVersion

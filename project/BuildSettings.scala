@@ -16,6 +16,7 @@ object BuildSettings:
     Seq(
       resolvers ++= Seq(jitpack, lilaMaven, sonashots, Resolver.sonatypeCentralSnapshots),
       scalaVersion := globalScalaVersion,
+      libraryDependencies += nettyBom,
       scalacOptions ++= compilerOptions,
       javacOptions ++= Seq("--release", "21"),
       organization := "org.lichess",
