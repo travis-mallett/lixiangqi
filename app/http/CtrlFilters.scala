@@ -13,7 +13,7 @@ trait CtrlFilters(using Executor) extends ControllerHelpers with ResponseBuilder
 
   export Granter.{ apply as isGranted, opt as isGrantedOpt }
 
-  def NoCurrentGame(a: => Fu[Result])(using ctx: Context): Fu[Result] =
+  private def NoCurrentGame(a: => Fu[Result])(using ctx: Context): Fu[Result] =
     ctx
       .useMe(env.preloader.currentGameMyTurn)
       .flatMap:
