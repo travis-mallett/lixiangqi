@@ -174,7 +174,7 @@ def verify_global_chat(site):
     for n in range(13):
         post(alice, f"Post {n}" if n < 12 else "Long text " * 100)
     _, headers = site.call(preview)
-    assert headers.get("ETag") and headers.get("Cache-Control") == "public, max-age=3"
+    assert headers.get("ETag") and headers.get("Cache-Control") == "private, no-cache"
     site.call(preview, extra_headers={"If-None-Match": headers["ETag"]}, status=304)
     assert len(site.json(preview)["msgs"][0]["text"]) < 330
     assert len(site.json(preview)["msgs"]) == 12

@@ -24,6 +24,7 @@ from pymongo import MongoClient
 from PIL import Image
 
 from global_chat import verify_global_chat
+from kid_mode import verify_kid_mode
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "attachment_scanner"))
@@ -274,9 +275,11 @@ def verify(site):
     record = db.msg_msg.find_one({"_id": source["id"]})
     assert record["revision"] == 1 and record["text"] in ("first revision", "other revision")
     db.user4.update_one({"_id": bob}, {"$set": {"kid": True}})
-    pinned = site.json(edit, alice, {"action": "pin", "value": "true", "revision": 1})["msg"]
-    assert pinned["attachments"] == [] and pinned["revision"] == 2
+    site.call(edit, alice, {"action": "pin", "value": "true", "revision": 1}, status=400)
+    assert db.msg_msg.find_one({"_id": source["id"]})["revision"] == 1
     db.user4.update_one({"_id": bob}, {"$set": {"kid": False}})
+    pinned = site.json(edit, alice, {"action": "pin", "value": "true", "revision": 1})["msg"]
+    assert pinned["attachments"] == [handle] and pinned["revision"] == 2
     forward = site.json("/inbox/" + other, bob, {
         "nonce": nonce(), "text": "", "forwardUser": alice, "forwardId": source["id"],
     })["msg"]["attachments"][0]
@@ -391,7 +394,8 @@ def verify_group_inbox(site):
     site.screen_document()
     rich = site.json(path, alice, {"text": "", "attachments": handle, "nonce": uuid.uuid4().hex})["msg"]
     assert rich["attachments"] == [handle]
-    assert site.call("/attachment/msg/item/" + handle, chen)[0] == b"Team notes"
+    site.call("/attachment/msg/item/" + handle, chen, status=404)
+    assert site.call("/attachment/msg/item/" + handle, bob)[0] == b"Team notes"
     site.call("/attachment/msg/item/" + handle, observer, status=404)
     site.call("/attachment/msg/item/" + handle, status=404)
     site.call(dest + "/upload", chen, data=b"Child upload", name="notes.txt", status=403)
@@ -432,4 +436,5 @@ if __name__ == "__main__":
         verify_profile_pictures(app)
         verify_title_documents(app)
         verify_tokens(app)
+        verify_kid_mode(app)
     print("Forum, inbox, reports and revocation HTTP checks passed.")

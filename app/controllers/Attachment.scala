@@ -28,14 +28,14 @@ final class Attachment(env: Env) extends LilaController(env):
   private def audience(surface: String, dest: String) =
     s"$surface/${if surface == "forum" then dest.replace('~', '/') else dest}"
 
-  private def messageAudience(dest: String)(using Me): Fu[Boolean] =
-    if dest.length > 150 then fuFalse
+  private def messageAudience(dest: String)(using Context, Me): Fu[Boolean] =
+    if ctx.kid.yes || dest.length > 150 then fuFalse
     else if dest == lila.msg.GlobalChat.id then fuccess(env.msg.globalChat.mediaAllowed)
     else if lila.msg.MsgGroups.validId(dest) then env.msg.groups.mediaAllowed(dest)
     else env.msg.api.mediaAllowed(summon[Me], UserId(dest))
 
   private def eligible(surface: String, dest: String)(using Context, Me): Fu[Boolean] =
-    if !store.enabled(surface) || dest.length > 150 then fuFalse
+    if ctx.kid.yes || !store.enabled(surface) || dest.length > 150 then fuFalse
     else
       surface match
         case "msg" => messageAudience(dest)
@@ -175,7 +175,7 @@ final class Attachment(env: Env) extends LilaController(env):
     i.audience.split("/") match
       case Array("msg", dest) if dest == lila.msg.GlobalChat.id =>
         ctx.kid.no.so(env.msg.globalChat.canReadAttachment(parent, i.owner, i.id))
-      case Array("msg", dest) =>
+      case Array("msg", dest) if ctx.kid.no =>
         ctx.me.soUse: me ?=>
           if lila.msg.MsgGroups.validId(dest) then
             env.msg.groups.canReadAttachment(dest, parent, i.owner, i.id)

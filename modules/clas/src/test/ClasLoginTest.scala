@@ -162,7 +162,7 @@ class ClasLoginTest extends munit.FunSuite:
       waitFor(colls.ensureTeacherInviteIndex())
       val invite = ClasInvite.make(c, user, Student.RealName("Student"))
       assertEquals(invite.id.value.length, 16)
-      val proposed = ClasForm.ClasData(c.name, c.desc, s"${teacher.userId}\n${user.id}", false, false)
+      val proposed = ClasForm.ClasData(c.name, c.desc, s"${teacher.userId}\n${user.id}", false)
       assertEquals(proposed.update(c).teachers, c.teachers)
       waitFor(colls.clas.insert.one(c.copy(teacherInvites = Some(List(invite)))))
       assertEquals(waitFor(colls.teacherInvite(invite.id, teacher.userId)), None)

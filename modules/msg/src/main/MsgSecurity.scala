@@ -56,7 +56,7 @@ final private class MsgSecurity(
       for
         members <- contactApi
           .byIds(orig :: peers)
-          .map(_.filter(_.enabled.contains(true)).map(c => c.id -> c).toMap)
+          .map(_.filter(c => c.enabled.contains(true) && !c.isKid).map(c => c.id -> c).toMap)
         relations <- relationApi.fetchRelations(orig, peers)
         bots <- userCache.getBotIds
         visible <- members
@@ -94,7 +94,7 @@ final private class MsgSecurity(
       else if contacts.orig.isLichess && !contacts.dest.isLichess then fuccess(Ok)
       else
         may
-          .post(contacts, isNew, group)
+          .post(contacts, group)
           .flatMap:
             case false => fuccess(Block)
             case _ =>
@@ -170,23 +170,23 @@ final private class MsgSecurity(
 
   object may:
 
-    def post(orig: UserId, dest: UserId, isNew: Boolean): Fu[Boolean] =
-      contactApi.contacts(orig, dest).flatMapz { post(_, isNew) }
+    def post(orig: UserId, dest: UserId): Fu[Boolean] =
+      contactApi.contacts(orig, dest).flatMapz { post(_) }
 
-    def post(contacts: Contacts, isNew: Boolean, group: Option[GroupPolicy] = None): Fu[Boolean] =
+    def post(contacts: Contacts, group: Option[GroupPolicy] = None): Fu[Boolean] =
       (
         !contacts.dest.isLichess &&
           (!contacts.any(_.marks.exists(_.isolate)) ||
             contacts.any(c => c.isGranted(_.Shadowban) && c.isGranted(_.PublicMod)))
       ).so:
-        fuccess(contacts.orig.isGranted(_.PublicMod)) >>| {
+        kidCheck(contacts, group) >>& (fuccess(contacts.orig.isGranted(_.PublicMod)) >>| {
           group match
             case Some(g) => fuccess(!g.hasBot)
             case None =>
               relationApi.fetchBlocks(contacts.dest.id, contacts.orig.id).not >>&
-                (create(contacts) >>| reply(contacts)) >>& kidCheck(contacts, isNew) >>&
+                (create(contacts) >>| reply(contacts)) >>&
                 userCache.getBotIds.map { botIds => !contacts.userIds.exists(botIds.contains) }
-        }
+        })
 
     private def create(contacts: Contacts): Fu[Boolean] =
       prefApi
@@ -205,15 +205,13 @@ final private class MsgSecurity(
           $doc("del".$ne(contacts.dest.id))
       )
 
-    private def kidCheck(contacts: Contacts, isNew: Boolean): Fu[Boolean] =
+    private def kidCheck(contacts: Contacts, group: Option[GroupPolicy]): Fu[Boolean] =
       import contacts.*
-      if !isNew || !hasKid then fuTrue
-      else
-        (orig.isKid, dest.isKid) match
-          case (true, true) => Bus.ask[Boolean, ClasBus] { ClasBus.CanKidsUseMessages(orig.id, dest.id, _) }
-          case (false, true) => isTeacherOf(orig.id, dest.id)
-          case (true, false) => isTeacherOf(dest.id, orig.id)
-          case _ => fuFalse
+      if !hasKid then fuTrue
+      else if group.isDefined || !orig.enabled.contains(true) || !dest.enabled.contains(true) then fuFalse
+      else if orig.isKid && dest.isKid then fuFalse
+      else if orig.isKid then isTeacherOf(dest.id, orig.id)
+      else isTeacherOf(orig.id, dest.id)
 
   private def isTeacherOf(contacts: Contacts): Fu[Boolean] =
     isTeacherOf(contacts.orig.id, contacts.dest.id)

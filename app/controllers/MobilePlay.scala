@@ -110,7 +110,7 @@ final class MobilePlay(env: Env) extends LilaController(env):
   // Tournament, Swiss and simul games use event rooms instead.
   private def withPlayerChat(id: GameAnyId)(f: Pov => Fu[Result])(using ctx: Context, me: Me): Fu[Result] =
     import lila.round.RoundGame.hasChat
-    if ctx.kid.yes || ctx.oauth.exists(_.has(_.Kid.Enable)) then fuccess(Forbidden)
+    if ctx.kid.yes then fuccess(Forbidden)
     else
       withPov(id): pov =>
         if !pov.player.isUser(me.userId) || !pov.game.hasChat then notFoundJson("No player room")

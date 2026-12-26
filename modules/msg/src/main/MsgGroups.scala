@@ -72,7 +72,7 @@ final class MsgGroups(
 
   private def membership(id: String)(using me: Me) = $id(id) ++ $doc("users" -> me.userId)
   private def room(id: String)(using me: Me): Fu[MsgGroup] =
-    if !MsgGroups.validId(id) then fail("notFound")
+    if me.kid.yes || !MsgGroups.validId(id) then fail("notFound")
     else colls.group.one[MsgGroup](membership(id)).flatMap(_.fold(fail[MsgGroup]("notFound"))(fuccess))
   private def emit(users: Iterable[UserId], kind: String, data: JsObject) =
     users.foreach(u => Bus.pub(SendTo(u, makeMessage(kind, data))))
@@ -90,7 +90,11 @@ final class MsgGroups(
     contactApi
       .contacts(me, peer)
       .flatMapz: pair =>
-        (!pair.any(c => !c.enabled.contains(true))).so(security.may.post(pair, isNew = true))
+        (me.kid.no && pair.activeAdults).so(security.may.post(pair))
+
+  private def admit(users: List[UserId])(write: Coll => Funit): Funit =
+    attachments.transaction: tx =>
+      contactApi.guardAdults(tx, users, "rejected") >> write(tx.collection(colls.group.name))
 
   private def invitees(ids: List[UserId])(using me: Me) = for
     _ <- check(ids.nonEmpty && ids.size < maxMembers)
@@ -114,16 +118,20 @@ final class MsgGroups(
             .blocked(name)
         )
         _ <- invitees(others)
-        _ <- colls.group.insert.one(
-          MsgGroup(
-            id,
-            name,
-            List(me.userId),
-            users,
-            now,
-            users.map(_.value -> preview).toMap,
-            adminAddOnly = false
-          )
+        _ <- admit(users)(
+          _.insert
+            .one(
+              MsgGroup(
+                id,
+                name,
+                List(me.userId),
+                users,
+                now,
+                users.map(_.value -> preview).toMap,
+                adminAddOnly = false
+              )
+            )
+            .void
         )
       yield
         refresh(users, id)
@@ -132,13 +140,14 @@ final class MsgGroups(
   def contacts(before: Option[InboxCursor], max: Int, filter: Bdoc = $empty)(using
       me: Me
   ): Fu[List[(Instant, JsObject)]] =
-    val date = s"previews.${me.userId}.date"
-    colls.mailboxIndexes >> colls.group
-      .find($and(filter, $doc("users" -> me.userId, "hidden".$ne(me.userId)), before.so(_.filter(date))))
-      .sort($doc(date -> -1, "_id" -> -1))
-      .cursor[MsgGroup]()
-      .list(max)
-      .map(_.map(g => g.previews(me.userId.value).date -> g.contact(me)))
+    me.kid.no.so:
+      val date = s"previews.${me.userId}.date"
+      colls.mailboxIndexes >> colls.group
+        .find($and(filter, $doc("users" -> me.userId, "hidden".$ne(me.userId)), before.so(_.filter(date))))
+        .sort($doc(date -> -1, "_id" -> -1))
+        .cursor[MsgGroup]()
+        .list(max)
+        .map(_.map(g => g.previews(me.userId.value).date -> g.contact(me)))
 
   def conversation(id: String, before: Option[InboxCursor])(using me: Me): Fu[JsObject] = for
     g <- room(id)
@@ -179,11 +188,43 @@ final class MsgGroups(
     val msg = message(doc, viewer)
     if msg.attachments.isEmpty || allowed(msg.id) then msg else msg.copy(attachments = Nil)
 
-  def revokeMedia(user: UserId): Funit =
-    colls.group
-      .distinctEasy[String, List]("_id", $doc("users" -> user))
-      .map: rooms =>
-        rooms.foreach(id => emit(List(user), "msgMediaRevoked", Json.obj("user" -> id)))
+  /** Move a single account's current roles to inactive status on a Kid Mode transition. Keep the prior
+    * positions, previews, notification records and history. Only a fresh admission can grant access again,
+    * even after the account leaves Kid Mode.
+    */
+  def suspendMemberships(user: UserId): Funit =
+    val active = $or($doc("users" -> user), $doc("requests" -> user))
+    colls.mailboxIndexes >> colls.group
+      .distinctEasy[String, List]("_id", active)
+      .flatMap: ids =>
+        ids.sequentiallyVoid: id =>
+          attachments
+            .transaction { tx =>
+              val rooms: Coll = tx.collection(colls.group.name)
+              val selector = $id(id) ++ active
+              rooms
+                .one[MsgGroup](selector)
+                .flatMapz: g =>
+                  val remaining = g.users.filterNot(_ == user)
+                  val previous = $doc(
+                    "version" -> g.version,
+                    "member" -> g.users.indexOf(user),
+                    "admin" -> g.admins.indexOf(user),
+                    "request" -> g.requests.indexOf(user),
+                    "soleAdmin" -> (g.admins == List(user))
+                  )
+                  val move = $set(
+                    s"suspended.$user" -> previous,
+                    "users" -> remaining,
+                    "admins" -> g.remainingAdmins(remaining),
+                    "requests" -> g.requests.filterNot(_ == user)
+                  ) ++ $inc("version" -> 1)
+                  rooms.update.one(selector, move).inject(remaining)
+            }
+            .map: remaining =>
+              refresh(remaining, id)
+              emit(List(user), "msgMediaRevoked", Json.obj("user" -> id))
+              emit(List(user), "msgThreadRemoved", Json.obj("user" -> id))
 
   private[msg] def matching(id: String, filter: Bdoc)(using me: Me): Fu[(List[Msg], Option[(Long, String)])] =
     for
@@ -441,11 +482,13 @@ final class MsgGroups(
                 $addToSet("users" -> me.userId) ++ $set(
                   s"previews.${me.userId}" -> Msg.Last("", me, nowInstant, true)
                 )
-            result <- colls.group.update.one(
-              $id(id) ++ $doc("version" -> g.version, "inviteToken" -> token),
-              update ++ $inc("version" -> 1)
-            )
-            _ <- check(result.n == 1, "conflict")
+            _ <- admit(List(me.userId)): rooms =>
+              rooms.update
+                .one(
+                  $id(id) ++ $doc("version" -> g.version, "inviteToken" -> token),
+                  update ++ $inc("version" -> 1)
+                )
+                .flatMap(result => check(result.n == 1, "conflict"))
           yield
             refresh(if g.approval then g.admins else me.userId :: g.users, id)
             !g.approval
@@ -455,7 +498,7 @@ final class MsgGroups(
       room(id).flatMap: g =>
         val selector = membership(id) ++ $doc("version" -> g.version)
         def change(update: Bdoc, removed: List[UserId] = Nil, added: List[UserId] = Nil) =
-          colls.group.update
+          def write(rooms: Coll) = rooms.update
             .one(
               selector ++ (if added.nonEmpty then
                              $doc("blocked".$nin(added)) ++
@@ -463,10 +506,11 @@ final class MsgGroups(
                            else $empty),
               update ++ $inc("version" -> 1)
             )
-            .flatMap: r =>
-              check(r.n == 1, "conflict").map: _ =>
-                refresh(g.users.diff(removed) ++ added, id)
-                emit(removed, "msgThreadRemoved", Json.obj("user" -> id))
+            .flatMap(r => check(r.n == 1, "conflict"))
+          val result = if added.isEmpty then write(colls.group) else admit(me.userId :: added)(write)
+          result.map: _ =>
+            refresh(g.users.diff(removed) ++ added, id)
+            emit(removed, "msgThreadRemoved", Json.obj("user" -> id))
         action match
           case "rename"
               if g.admins.contains(
@@ -722,7 +766,7 @@ final class MsgGroups(
               msgs.update.one($id(pinned.string("_id").get), $unset("pinnedAt") ++ $inc("revision" -> 1)).void
           yield overflow
         _ <- (action == "edit" || action == "deleteEveryone").so(notifyApi.removeMessage(id, msgId))
-        activeRecipients <- contactApi.enabledIds(audience)
+        activeRecipients <- contactApi.adultIds(audience)
         recipients = audience.diff(doc.getAsOpt[List[UserId]]("del").getOrElse(Nil)).filter(activeRecipients)
         withMedia <-
           if saved.attachments.isEmpty || saved.deletedAt.nonEmpty then fuccess(Set.empty[UserId])
@@ -737,6 +781,7 @@ final class MsgGroups(
           val recipients = media
             .audience(record)
             .intersect(g.users)
+            .filter(activeRecipients)
             .diff(record.getAsOpt[List[UserId]]("del").getOrElse(Nil))
           refresh(recipients, id)
         if action == "deleteMe" then

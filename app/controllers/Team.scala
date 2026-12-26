@@ -249,8 +249,9 @@ final class Team(env: Env) extends LilaController(env):
     }
 
   def form = Auth { ctx ?=> me ?=>
-    LimitPerWeek:
-      Ok.page(views.team.form.create(forms.create, anyCaptcha))
+    NotForKids:
+      LimitPerWeek:
+        Ok.page(views.team.form.create(forms.create, anyCaptcha))
   }
 
   private val OneAtATime = lila.web.FutureConcurrencyLimit[UserId](
@@ -262,20 +263,21 @@ final class Team(env: Env) extends LilaController(env):
   private def ref(id: TeamId) = s"team:$id"
 
   def create = AuthBody { ctx ?=> me ?=>
-    OneAtATime(me, rateLimited):
-      LimitPerWeek:
-        JoinLimit(tooManyTeamsHtml):
-          bindForm(forms.create)(
-            err => BadRequest.page(views.team.form.create(err, anyCaptcha)),
-            data =>
-              for
-                team <- api.create(data)
-                url = routes.Team.show(team.id).url
-                _ <- env.memo.picfitApi.addRef(Markdown(team.automodText), ref(team.id), url.some)
-              yield
-                discard { env.report.api.automodComms(team.automodText, url) }
-                Redirect(url)
-          )
+    NotForKids:
+      OneAtATime(me, rateLimited):
+        LimitPerWeek:
+          JoinLimit(tooManyTeamsHtml):
+            bindForm(forms.create)(
+              err => BadRequest.page(views.team.form.create(err, anyCaptcha)),
+              data =>
+                for
+                  team <- api.create(data)
+                  url = routes.Team.show(team.id).url
+                  _ <- env.memo.picfitApi.addRef(Markdown(team.automodText), ref(team.id), url.some)
+                yield
+                  discard { env.report.api.automodComms(team.automodText, url) }
+                  Redirect(url)
+            )
   }
 
   def mine = Auth { ctx ?=> me ?=>
@@ -300,23 +302,24 @@ final class Team(env: Env) extends LilaController(env):
         if _ then tooMany else f
 
   def join(id: TeamId) = AuthOrScopedBody(_.Team.Write) { ctx ?=> me ?=>
-    WithEnabledTeamOrClas(id): team =>
-      OneAtATime(me, rateLimited):
-        JoinLimit(negotiate(tooManyTeamsHtml, tooManyTeamsJson)):
-          negotiate(
-            html = webJoin(team, request = none, password = none),
-            json = bindForm(forms.apiRequest(team))(
-              jsonFormError,
-              setup =>
-                api
-                  .join(team, setup.message, setup.password)
-                  .flatMap:
-                    case Requesting.Joined => jsonOkResult
-                    case Requesting.NeedRequest => JsonBadRequest("This team requires confirmation.")
-                    case Requesting.NeedPassword => JsonBadRequest("This team requires a password.")
-                    case _ => JsonBadRequest("You cannot join this team.")
+    NotForKids:
+      WithEnabledTeamOrClas(id): team =>
+        OneAtATime(me, rateLimited):
+          JoinLimit(negotiate(tooManyTeamsHtml, tooManyTeamsJson)):
+            negotiate(
+              html = webJoin(team, request = none, password = none),
+              json = bindForm(forms.apiRequest(team))(
+                jsonFormError,
+                setup =>
+                  api
+                    .join(team, setup.message, setup.password)
+                    .flatMap:
+                      case Requesting.Joined => jsonOkResult
+                      case Requesting.NeedRequest => JsonBadRequest("This team requires confirmation.")
+                      case Requesting.NeedPassword => JsonBadRequest("This team requires a password.")
+                      case _ => JsonBadRequest("You cannot join this team.")
+              )
             )
-          )
   }
 
   def subscribe(teamId: TeamId) =
@@ -333,22 +336,24 @@ final class Team(env: Env) extends LilaController(env):
   }
 
   def requestForm(id: TeamId) = Auth { _ ?=> me ?=>
-    FoundPage(api.requestable(id)): team =>
-      views.team.request.requestForm(team, forms.request(team))
+    NotForKids:
+      FoundPage(api.requestable(id)): team =>
+        views.team.request.requestForm(team, forms.request(team))
   }
 
   def requestCreate(id: TeamId) = AuthBody { ctx ?=> me ?=>
-    Found(api.requestable(id)): team =>
-      OneAtATime(me, rateLimited):
-        JoinLimit(tooManyTeamsHtml):
-          bindForm(forms.request(team))(
-            err => BadRequest.page(views.team.request.requestForm(team, err)),
-            setup =>
-              if team.open then webJoin(team, request = none, password = setup.password)
-              else
-                setup.message.so: msg =>
-                  api.createRequest(team, msg).inject(Redirect(routes.Team.show(team.id)).flashSuccess)
-          )
+    NotForKids:
+      Found(api.requestable(id)): team =>
+        OneAtATime(me, rateLimited):
+          JoinLimit(tooManyTeamsHtml):
+            bindForm(forms.request(team))(
+              err => BadRequest.page(views.team.request.requestForm(team, err)),
+              setup =>
+                if team.open then webJoin(team, request = none, password = setup.password)
+                else
+                  setup.message.so: msg =>
+                    api.createRequest(team, msg).inject(Redirect(routes.Team.show(team.id)).flashSuccess)
+            )
   }
 
   private def webJoin(team: TeamModel, request: Option[String], password: Option[String])(using

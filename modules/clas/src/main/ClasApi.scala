@@ -113,7 +113,6 @@ final class ClasApi(
             "name" -> changed.name,
             "desc" -> changed.desc,
             "teachers" -> retained.toList,
-            "canMsg" -> data.canMsg,
             "hasTeam" -> data.hasTeam,
             "teacherInvites" -> invites
           ),
@@ -182,29 +181,6 @@ final class ClasApi(
                 if isTeacher(me.userId) then myPotentialStudentNames(List(userId)).map(_.get(userId))
                 else isStudent(me.userId).so(matesCache.findMateStudent(userId).map2(_.realName))
               .map2(_.value)
-
-    def canKidsUseMessages(kid1: UserId, kid2: UserId): Fu[Boolean] =
-      fuccess(isStudent(kid1) && isStudent(kid2)) >>&
-        colls.student.aggregateExists(_.sec): framework =>
-          import framework.*
-          Match($doc("userId".$in(List(kid1.id, kid2.id)))) -> List(
-            PipelineOperator(
-              $lookup.simple(
-                from = colls.clas,
-                as = "clas",
-                local = "clasId",
-                foreign = "_id",
-                pipe = List(
-                  $doc("$match" -> $doc("canMsg" -> true)),
-                  $doc("$project" -> $id(true))
-                )
-              )
-            ),
-            Unwind("clas"),
-            GroupField("clas._id")("nb" -> SumAll),
-            Match($doc("nb" -> 2)),
-            Limit(1)
-          )
 
     def archive(from: Clas, v: Boolean)(using me: Me): Funit =
       for clas <- doArchiveOnly(from, v)

@@ -84,7 +84,8 @@ final class MsgOrganization(colls: MsgColls)(using Executor, lila.core.config.Ra
         case "archive" | "mute" | "pin" | "unread" | "mentions"
             if validChat(chat) && Set("true", "false")(value) =>
           val exists = if chat == GlobalChat.id then fuccess(me.kid.no && Set("mute", "mentions")(action))
-          else if chat.startsWith("~") then colls.group.exists($id(chat) ++ $doc("users" -> me.userId))
+          else if chat.startsWith("~") then
+            me.kid.no.so(colls.group.exists($id(chat) ++ $doc("users" -> me.userId)))
           else colls.thread.exists($id(MsgThread.id(me, UserId(chat))))
           exists.flatMap:
             case false => fail

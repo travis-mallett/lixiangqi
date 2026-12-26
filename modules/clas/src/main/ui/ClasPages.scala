@@ -119,11 +119,6 @@ final class ClasPages(helpers: Helpers, clasUi: ClasUi, dashUi: DashboardUi):
             help = trans.clas.addLichessUsernames().some
           )(form3.textarea(_)(rows := 4)),
       form3.checkboxGroup(
-        form("canMsg"),
-        frag(trans.clas.allowMessagingBetweenStudents()),
-        help = trans.clas.allowMessagingBetweenStudentsDesc().some
-      ),
-      form3.checkboxGroup(
         form("hasTeam"),
         frag(trans.web.classMakeALichessTeamForThisClass.txt()),
         help = frag(

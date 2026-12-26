@@ -16,9 +16,7 @@ private final class MsgMedia(
       .contacts(author, recipient)
       .flatMap:
         case Some(pair) if pair.activeAdults && !pair.any(c => c.isTroll || c.isAlt) =>
-          colls.thread
-            .exists($id(MsgThread.id(author, recipient)))
-            .flatMap(exists => security.may.post(pair, isNew = !exists))
+          security.may.post(pair)
         case _ => fuFalse
 
   def requireDirect(author: UserId, recipient: UserId): Funit =

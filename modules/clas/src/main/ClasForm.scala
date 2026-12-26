@@ -29,7 +29,6 @@ final class ClasForm(
             ids.nonEmpty && ids.sizeIs <= 10 && ids.forall: id =>
               blockingFetchUser(id.into(UserStr)).isDefined
         ),
-        "canMsg" -> boolean,
         "hasTeam" -> boolean
       )(ClasData.apply)(unapply)
 
@@ -38,7 +37,6 @@ final class ClasForm(
         name = c.name,
         desc = c.desc,
         teachers = (c.teachers.toList ++ c.pendingTeachers.map(_.userId)).mkString("\n"),
-        canMsg = ~c.canMsg,
         hasTeam = ~c.hasTeam
       )
 
@@ -102,7 +100,6 @@ object ClasForm:
       name: String,
       desc: String,
       teachers: String,
-      canMsg: Boolean,
       hasTeam: Boolean
   ):
     def update(c: Clas) =
@@ -110,16 +107,12 @@ object ClasForm:
         name = name,
         desc = desc,
         teachers = teacherIds.filter(c.teachers.contains).toNel | c.teachers,
-        canMsg = some(canMsg),
         hasTeam = some(hasTeam)
       )
     def make(teacher: User) =
       Clas
         .make(teacher, name, desc)
-        .copy(
-          canMsg = some(canMsg),
-          hasTeam = some(hasTeam)
-        )
+        .copy(hasTeam = some(hasTeam))
 
     def teacherIds = readTeacherIds(teachers)
 

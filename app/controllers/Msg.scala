@@ -13,6 +13,17 @@ final class Msg(env: Env) extends LilaController(env):
 
   private val boards = MsgBoards(env)
 
+  // A child-scoped client can be used before the account has switched to Kid Mode.
+  // The message service checks classroom relationships for persisted Kid Mode users.
+  private def inboxAccess(f: => Fu[play.api.mvc.Result])(using ctx: Context, me: Me) =
+    if ctx.kid.yes && me.kid.no then fuccess(Forbidden(jsonError("rejected"))) else f
+
+  private def Inbox(f: Context ?=> Me ?=> Fu[play.api.mvc.Result]) =
+    AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> _ ?=> inboxAccess(f) }
+
+  private def InboxBody(f: lila.api.BodyContext[?] ?=> Me ?=> Fu[play.api.mvc.Result]) =
+    AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> _ ?=> inboxAccess(f) }
+
   def boardPreview = AuthOrScopedBodyWithParser(parse.json(52_000))(_.Web.Mobile, _.Mobile.Inbox) {
     ctx ?=> me ?=>
       boards.preview(ctx.body.body).map(board => Ok(Json.toJson(board)).noCache).recover {
@@ -25,7 +36,7 @@ final class Msg(env: Env) extends LilaController(env):
     val device = (ctx.body.body \ "fid").asOpt[String].filter(_.matches("[a-zA-Z0-9_-]{22}"))
     val session = lila.common.HTTPRequest.bearer(ctx.req).map(lila.oauth.AccessToken.idFromPresented)
     (device, session) match
-      case (Some(id), Some(key)) if !me.kid.yes =>
+      case (Some(id), Some(key)) if ctx.kid.no =>
         env.push.registerInboxDevice(me, id, key.value).inject(NoContent)
       case _ => fuccess(BadRequest)
   }
@@ -38,7 +49,7 @@ final class Msg(env: Env) extends LilaController(env):
       )
   }
 
-  def home(before: Option[Long] = None) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def home(before: Option[Long] = None) = Inbox { _ ?=> me ?=>
     before match
       case None =>
         negotiateApi(
@@ -57,60 +68,58 @@ final class Msg(env: Env) extends LilaController(env):
             .map(page => Json.obj("contacts" -> page.contacts, "contactsNext" -> page.next.map(_.json)))
   }
 
-  def convo(username: UserStr, before: Option[Long] = None) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) {
-    _ ?=> me ?=>
-      if username.is(UserStr("new"))
-      then Redirect(getUserStr("user").fold(routes.Msg.home())(routes.Msg.convo(_)))
-      else
-        env.msg.api
-          .convoWithMe(username, InboxCursor.from(before, get("cursor")))
-          .flatMap:
-            case None => negotiate(Redirect(routes.Msg.home()), notFoundJson())
-            case Some(c) =>
-              def conversation = for
-                mod <- inboxModerator
-                convo <- env.msg.json.convo(c)
-              yield Json.obj("convo" -> convo.add("canModerate" -> mod))
-              def bootstrap = for
-                inbox <- inboxJson(c.contact.id.some)
+  def convo(username: UserStr, before: Option[Long] = None) = Inbox { _ ?=> me ?=>
+    if username.is(UserStr("new"))
+    then Redirect(getUserStr("user").fold(routes.Msg.home())(routes.Msg.convo(_)))
+    else
+      env.msg.api
+        .convoWithMe(username, InboxCursor.from(before, get("cursor")))
+        .flatMap:
+          case None => negotiate(Redirect(routes.Msg.home()), notFoundJson())
+          case Some(c) =>
+            def conversation = for
+              mod <- inboxModerator
+              convo <- env.msg.json.convo(c)
+            yield Json.obj("convo" -> convo.add("canModerate" -> mod))
+            def bootstrap = for
+              inbox <- inboxJson(c.contact.id.some)
+              data <- conversation
+            yield inbox ++ data
+            def focus = if before.nonEmpty then conversation
+            else
+              for
                 data <- conversation
-              yield inbox ++ data
-              def focus = if before.nonEmpty then conversation
-              else
-                for
-                  data <- conversation
-                  names <- env.clas.api.clas.myPotentialStudentNames(List(c.contact.id))
-                yield data.add("names" -> Option.when(names.nonEmpty)(names))
-              negotiateApi(
-                html = Ok.async(bootstrap.map(views.msg.home)),
-                api = _ => JsonOk(if get("view").contains("conversation") then focus else bootstrap)
-              ).map(_.hasPersonalData)
+                names <- env.clas.api.clas.myPotentialStudentNames(List(c.contact.id))
+              yield data.add("names" -> Option.when(names.nonEmpty)(names))
+            negotiateApi(
+              html = Ok.async(bootstrap.map(views.msg.home)),
+              api = _ => JsonOk(if get("view").contains("conversation") then focus else bootstrap)
+            ).map(_.hasPersonalData)
   }
 
-  def search(q: String) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def search(q: String) = Inbox { _ ?=> me ?=>
     JsonOk:
       q.trim.nonEmptyOption match
         case None => env.msg.json.searchResult(env.msg.search.empty)
         case Some(q) => env.msg.search(q).flatMap(env.msg.json.searchResult)
   }
 
-  def pendingDelivery = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def pendingDelivery = Inbox { _ ?=> me ?=>
     JsonOk(env.msg.api.pendingDelivery).map(_.hasPersonalData)
   }
 
-  def unreadCount = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def unreadCount = Inbox { _ ?=> me ?=>
     JsonOk:
       env.msg.unreadCount.mobile(me)
   }
 
-  def convoDelete(username: UserStr) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def convoDelete(username: UserStr) = Inbox { _ ?=> me ?=>
     env.msg.api.delete(username) >>
       JsonOk(inboxJson(none))
   }
 
   def apiPost(username: UserStr) = AuthOrScopedBody(_.Msg.Write, _.Mobile.Inbox) { ctx ?=> me ?=>
-    if ctx.kid.yes && !ctx.isWebAuth then Forbidden(jsonError("rejected")).toFuccess
-    else
+    inboxAccess:
       bindForm(sendForm)(
         doubleJsonFormError,
         data =>
@@ -130,28 +139,27 @@ final class Msg(env: Env) extends LilaController(env):
       )
   }
 
-  def messageAction(username: UserStr, id: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) {
-    _ ?=> me ?=>
-      bindForm(actionForm)(
-        doubleJsonFormError,
-        data =>
-          actionResult(
-            if data._1 == "remove" then
-              inboxModerator.flatMap(mod => env.msg.actions.remove(username.id, id, data._3, mod))
-            else
-              env.msg.actions.update(
-                username.id,
-                id,
-                data._1,
-                data._2,
-                data._3,
-                data._4.orElse(data._5.contains(true).option("")).map(_.split(',').filter(_.nonEmpty).toList)
-              )
-          )
-      )
+  def messageAction(username: UserStr, id: String) = InboxBody { _ ?=> me ?=>
+    bindForm(actionForm)(
+      doubleJsonFormError,
+      data =>
+        actionResult(
+          if data._1 == "remove" then
+            inboxModerator.flatMap(mod => env.msg.actions.remove(username.id, id, data._3, mod))
+          else
+            env.msg.actions.update(
+              username.id,
+              id,
+              data._1,
+              data._2,
+              data._3,
+              data._4.orElse(data._5.contains(true).option("")).map(_.split(',').filter(_.nonEmpty).toList)
+            )
+        )
+    )
   }
 
-  def receipt(username: UserStr) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def receipt(username: UserStr) = InboxBody { _ ?=> me ?=>
     bindForm(receiptForm)(
       doubleJsonFormError,
       data =>
@@ -162,7 +170,7 @@ final class Msg(env: Env) extends LilaController(env):
     )
   }
 
-  def typing(username: UserStr) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def typing(username: UserStr) = InboxBody { _ ?=> me ?=>
     bindForm(Form(single("active" -> play.api.data.Forms.boolean)))(
       doubleJsonFormError,
       active => env.msg.actions.typing(username.id, active) >> jsonOkResult
@@ -277,49 +285,48 @@ final class Msg(env: Env) extends LilaController(env):
     case lila.core.security.SubmissionRejected(code) => UnprocessableEntity(jsonError(code))
   }
 
-  def collection(scope: String, before: Option[Long]) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) {
-    _ ?=> me ?=>
-      import lila.db.dsl.{ *, given }
-      val at = InboxCursor.from(before, get("cursor"))
-      JsonOk:
-        for
-          ids <- env.msg.organization.selected(scope)
-          (rooms, users) = ids.partition(lila.msg.MsgGroups.validId)
-          threads <- env.msg.api.collectionThreads(users.map(UserId(_)), scope == "unread", at, 51)
-          selected = $inIds(rooms)
-          groups <- env.msg.groups.contacts(
-            at,
-            51,
-            if scope == "unread" then
-              $or(
-                selected,
-                $doc(
-                  s"previews.${me.userId}.read" -> false,
-                  s"previews.${me.userId}.user".$ne(me.userId),
-                  s"previews.${me.userId}.deleted".$ne(true)
-                )
+  def collection(scope: String, before: Option[Long]) = Inbox { _ ?=> me ?=>
+    import lila.db.dsl.{ *, given }
+    val at = InboxCursor.from(before, get("cursor"))
+    JsonOk:
+      for
+        ids <- env.msg.organization.selected(scope)
+        (rooms, users) = ids.partition(lila.msg.MsgGroups.validId)
+        threads <- env.msg.api.collectionThreads(users.map(UserId(_)), scope == "unread", at, 51)
+        selected = $inIds(rooms)
+        groups <- env.msg.groups.contacts(
+          at,
+          51,
+          if scope == "unread" then
+            $or(
+              selected,
+              $doc(
+                s"previews.${me.userId}.read" -> false,
+                s"previews.${me.userId}.user".$ne(me.userId),
+                s"previews.${me.userId}.deleted".$ne(true)
               )
-            else selected
-          )
-          page <- mergeContacts(threads, groups, 50)
-        yield Json.obj(
-          "contacts" -> page.contacts,
-          "before" -> page.next.map(_.before.toEpochMilli),
-          "next" -> page.next.map(_.json)
+            )
+          else selected
         )
+        page <- mergeContacts(threads, groups, 50)
+      yield Json.obj(
+        "contacts" -> page.contacts,
+        "before" -> page.next.map(_.before.toEpochMilli),
+        "next" -> page.next.map(_.json)
+      )
   }
 
   def history(chat: String, q: String, files: Boolean, before: Option[Long], cursor: String) =
-    AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+    Inbox { _ ?=> me ?=>
       groupResult(JsonOk(env.msg.actions.history(chat, q, files, before, cursor, get("around"))))
     }
 
-  def friends = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def friends = Inbox { _ ?=> me ?=>
     import lila.common.Json.lightUserWrites
     JsonOk(env.msg.groups.friends.map(users => Json.obj("friends" -> users)))
   }
 
-  def organize = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def organize = InboxBody { _ ?=> me ?=>
     bindForm(organizationForm)(
       doubleJsonFormError,
       (chat, action, value, members) =>
@@ -335,7 +342,7 @@ final class Msg(env: Env) extends LilaController(env):
     )
   }
 
-  def createGroup = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def createGroup = InboxBody { _ ?=> me ?=>
     bindForm(createGroupForm)(
       doubleJsonFormError,
       (name, members) =>
@@ -352,7 +359,7 @@ final class Msg(env: Env) extends LilaController(env):
       env.user.repo.getRoles(me.userId).map(roles => lila.core.perm.Granter.ofDbKeys(_.ChatTimeout, roles))
     else fuFalse
 
-  def group(id: String, before: Option[Long]) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def group(id: String, before: Option[Long]) = Inbox { _ ?=> me ?=>
     val boundary = InboxCursor.from(before, get("cursor"))
     val room = if id == GlobalChat.id then
       inboxModerator.flatMap(env.msg.globalChat.conversation(boundary, _, getBool("compact")))
@@ -379,16 +386,21 @@ final class Msg(env: Env) extends LilaController(env):
     })
   }
 
-  def globalPreview = Anon { ctx ?=>
-    env.msg.globalChat.preview.map: (body, etag) =>
-      val fresh = ctx.req.headers
-        .get(IF_NONE_MATCH)
-        .exists(_.split(",").exists(v => v.trim.stripPrefix("W/") == etag || v.trim == "*"))
-      (if fresh then NotModified else Ok(body).as(JSON))
-        .withHeaders(ETAG -> etag, CACHE_CONTROL -> "public, max-age=3")
-  }
+  def globalPreview = OpenOrScoped(): ctx ?=>
+    if ctx.kid.yes then fuccess(Forbidden)
+    else
+      env.msg.globalChat.preview.map: (body, etag) =>
+        val fresh = ctx.req.headers
+          .get(IF_NONE_MATCH)
+          .exists(_.split(",").exists(v => v.trim.stripPrefix("W/") == etag || v.trim == "*"))
+        (if fresh then NotModified else Ok(body).as(JSON))
+          .withHeaders(
+            ETAG -> etag,
+            CACHE_CONTROL -> "private, no-cache",
+            "Vary" -> "Cookie, Authorization, X-Lichess-KidMode"
+          )
 
-  def globalWatch = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def globalWatch = Inbox { _ ?=> me ?=>
     env.msg.globalChat.watch
     fuccess(NoContent)
   }
@@ -399,7 +411,7 @@ final class Msg(env: Env) extends LilaController(env):
       .flatMap: active =>
         if active then fufail(lila.msg.MsgActionError("rejected")) else op
 
-  def invitation(id: String, token: String) = AuthOrScoped(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def invitation(id: String, token: String) = Inbox { _ ?=> me ?=>
     groupResult(env.msg.groups.inviteName(id, token).flatMap { name =>
       negotiateApi(
         html = Ok.page(views.msg.invitation(id, token, name)),
@@ -409,7 +421,7 @@ final class Msg(env: Env) extends LilaController(env):
     })
   }
 
-  def join(id: String, token: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def join(id: String, token: String) = InboxBody { _ ?=> me ?=>
     groupResult(env.msg.groups.join(id, token).flatMap { joined =>
       negotiateApi(
         html = if joined then fuccess(Redirect(s"/inbox/group/$id")) else Ok.page(views.msg.joinRequested),
@@ -418,7 +430,7 @@ final class Msg(env: Env) extends LilaController(env):
     })
   }
 
-  def groupManage(id: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def groupManage(id: String) = InboxBody { _ ?=> me ?=>
     bindForm(groupActionForm)(
       doubleJsonFormError,
       (action, value, members) =>
@@ -428,7 +440,7 @@ final class Msg(env: Env) extends LilaController(env):
     )
   }
 
-  def groupPost(id: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def groupPost(id: String) = InboxBody { _ ?=> me ?=>
     bindForm(sendForm)(
       doubleJsonFormError,
       d =>
@@ -462,7 +474,7 @@ final class Msg(env: Env) extends LilaController(env):
     )
   }
 
-  def groupMessage(id: String, mid: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def groupMessage(id: String, mid: String) = InboxBody { _ ?=> me ?=>
     bindForm(actionForm)(
       doubleJsonFormError,
       d =>
@@ -481,7 +493,7 @@ final class Msg(env: Env) extends LilaController(env):
     )
   }
 
-  def groupReceipt(id: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def groupReceipt(id: String) = InboxBody { _ ?=> me ?=>
     bindForm(receiptForm)(
       doubleJsonFormError,
       (raw, read) =>
@@ -490,7 +502,7 @@ final class Msg(env: Env) extends LilaController(env):
     )
   }
 
-  def groupTyping(id: String) = AuthOrScopedBody(_.Web.Mobile, _.Mobile.Inbox) { _ ?=> me ?=>
+  def groupTyping(id: String) = InboxBody { _ ?=> me ?=>
     bindForm(Form(single("active" -> play.api.data.Forms.boolean)))(
       doubleJsonFormError,
       active =>
