@@ -8,24 +8,27 @@ import lila.core.security.{ ClearPassword, HashedPassword }
 import lila.db.dsl.{ *, given }
 import lila.user.{ AuthData, BSONFields as F, TotpToken, UserRepo }
 
-case class LoginForm(username: UserStrOrEmail, password: ClearPassword)
+case class LoginForm(username: UserStrOrEmail, password: ClearPassword, token: Option[String])
 case class PasswordAndToken(password: ClearPassword, token: Option[TotpToken])
 type CredentialCheck = ClearPassword => Boolean
 case class LoginCandidate(user: User, check: CredentialCheck, isBlanked: Boolean, must2fa: Boolean = false):
   import LoginCandidate.*
-  import lila.user.TotpSecret.verify
-  def apply(p: PasswordAndToken): Result =
-    val res =
-      if user.totpSecret.isEmpty && must2fa then Result.Must2fa
-      else if isBlanked then Result.BlankedPassword
-      else if check(p.password) then
-        user.totpSecret.fold[Result](Result.Success(user)): tp =>
-          p.token.fold[Result](Result.MissingTotpToken): token =>
-            if tp.verify(token) then Result.Success(user) else Result.InvalidTotpToken
-      else Result.InvalidUsernameOrPassword
-    lila.mon.user.auth.count(res.success).increment()
-    res
-  def option(p: PasswordAndToken): Option[User] = apply(p).toOption
+  def authenticate(p: PasswordAndToken, verifier: TotpVerifier)(using Executor): Fu[Result] =
+    val result: Fu[Result] =
+      if user.totpSecret.isEmpty && must2fa then fuccess(Result.Must2fa)
+      else if isBlanked then fuccess(Result.BlankedPassword)
+      else if !check(p.password) then fuccess(Result.InvalidUsernameOrPassword)
+      else if user.totpSecret.isEmpty then fuccess(Result.Success(user))
+      else
+        p.token match
+          case None => fuccess(Result.MissingTotpToken)
+          case Some(token) =>
+            verifier
+              .verify(user, token)
+              .map:
+                if _ then Result.Success(user) else Result.InvalidTotpToken
+    result.addEffect(res => lila.mon.user.auth.count(res.success).increment())
+
 object LoginCandidate:
   enum Result(val toOption: Option[User]):
     def success = toOption.isDefined
@@ -55,15 +58,6 @@ final class Authenticator(
       val salted = s"${p.value}{$s}" // BC
       ClearPassword(if ~auth.sha512 then salted.sha512 else salted.sha1)
     passHasher.check(auth.bpass, newP)
-
-  def authenticateById(id: UserId, passwordAndToken: PasswordAndToken): Fu[Option[User]] =
-    loginCandidateById(id).map { _.flatMap { _.option(passwordAndToken) } }
-
-  def authenticateByEmail(
-      email: NormalizedEmailAddress,
-      passwordAndToken: PasswordAndToken
-  ): Fu[Option[User]] =
-    loginCandidateByEmail(email).map { _.flatMap { _.option(passwordAndToken) } }
 
   def loginCandidate(using me: Me): Fu[LoginCandidate] =
     loginCandidateById(me.userId).dmap { _ | LoginCandidate(me, _ => false, false) }

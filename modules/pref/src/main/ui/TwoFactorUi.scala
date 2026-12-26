@@ -51,9 +51,7 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
             ),
             form3.group(form("token"), trt.authenticationCode())(form3.totpTokenInput),
             form3.globalError(form),
-            div(cls := "form-group")(
-              trt.ifYouLoseAccessTwoFactor(a(href := routes.Auth.passwordReset)(trans.site.passwordReset()))
-            ),
+            div(cls := "form-group")(trt.recoverySetup()),
             form3.action(form3.submit(trt.enableTwoFactor()))
           )
         )
@@ -69,10 +67,25 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
         ),
         standardFlash,
         postForm(cls := "form3", action := routes.Account.disableTwoFactor)(
-          p(trt.twoFactorToDisable()),
-          trt.ifYouLoseAccessTwoFactor(a(href := routes.Auth.passwordReset)(trans.site.passwordReset())),
+          p(trt.recoveryHint()),
           ui.passwordField(form("passwd"), trans.site.password())(autocomplete := "current-password"),
-          form3.group(form("token"), trt.authenticationCode())(form3.totpTokenInput),
-          form3.action(form3.submit(trt.disableTwoFactor()))
+          form3.group(form("token"), trt.authenticationOrRecovery())(form3.recoveryTokenInput(_)),
+          form3.globalError(form),
+          p(trt.replaceRecoveryCodes()),
+          form3.actions(
+            form3.submit(trt.newRecoveryCodes(), icon = None)(
+              attr("formaction") := routes.Account.regenerateRecoveryCodes.url
+            ),
+            form3.submit(trt.disableTwoFactor(), icon = None)(cls := "button-red")
+          )
         )
+      )
+
+  def recovery(codes: List[String])(using Context)(using me: Me) =
+    ui.AccountPage(s"${me.username} - ${trt.recoveryCodes.txt()}", "twofactor"):
+      div(cls := "twofactor box box-pad")(
+        h1(cls := "box__top")(trt.recoveryCodes()),
+        p(trt.saveRecoveryCodes()),
+        ul(cls := "recovery-codes", dir := "ltr")(codes.map(c => li(code(c)))),
+        form3.action(a(cls := "button", href := routes.Account.twoFactor)(trans.site.ok()))
       )

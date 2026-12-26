@@ -12311,6 +12311,10 @@ interface I18n {
   tfa: {
     /** Authentication code */
     authenticationCode: string;
+    /** Authentication or recovery code */
+    authenticationOrRecovery: string;
+    /** Two-factor authentication was disabled on your account. If you did not make this change, change your password and review your active sessions immediately. */
+    disabledNotice: string;
     /** Disable two-factor authentication */
     disableTwoFactor: string;
     /** Enable two-factor authentication */
@@ -12321,8 +12325,20 @@ interface I18n {
     ifYouCannotScanEnterX: I18nFormat;
     /** Note: If you lose access to your two-factor authentication codes, you can do a %s via email. */
     ifYouLoseAccessTwoFactor: I18nFormat;
+    /** Generate new recovery codes */
+    newRecoveryCodes: string;
     /** Open the two-factor authentication app on your device to view your authentication code and verify your identity. */
     openTwoFactorApp: string;
+    /** Recovery codes */
+    recoveryCodes: string;
+    /** Enter a six-digit code from your app or one of your recovery codes. Each code works once. */
+    recoveryHint: string;
+    /** After setup, save your recovery codes so you can sign in if you lose your device. */
+    recoverySetup: string;
+    /** Generating new recovery codes invalidates all previous recovery codes. */
+    replaceRecoveryCodes: string;
+    /** Save these codes in a safe place now. They will only appear once. You can use each code once in place of an authenticator code. */
+    saveRecoveryCodes: string;
     /** Scan the QR code with the app. */
     scanTheCode: string;
     /** Please enable two-factor authentication to secure your account at https://lixiangqi.com/account/twofactor. */
@@ -12331,6 +12347,8 @@ interface I18n {
     twoFactorAppRecommend: string;
     /** Two-factor authentication */
     twoFactorAuth: string;
+    /** Two-factor authentication disabled */
+    twoFactorDisabled: string;
     /** Two-factor authentication enabled */
     twoFactorEnabled: string;
     /** Two-factor authentication adds another layer of security to your account. */

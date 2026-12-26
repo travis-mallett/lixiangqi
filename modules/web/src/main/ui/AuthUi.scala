@@ -118,14 +118,10 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
             div(cls := "two-factor none")(
               form3.group(
                 form("token"),
-                trans.tfa.authenticationCode(),
-                help = Some(span(dataIcon := Icon.PhoneMobile)(trans.tfa.openTwoFactorApp()))
+                trans.tfa.authenticationOrRecovery(),
+                help = Some(span(dataIcon := Icon.PhoneMobile)(trans.tfa.recoveryHint()))
               )(
-                form3.input(_)(
-                  attr("inputmode") := "numeric",
-                  autocomplete := "one-time-code",
-                  pattern := "[0-9]{6}"
-                )
+                form3.recoveryTokenInput(_, mandatory = false)
               ),
               p(cls := "error none")(trans.web.authInvalidCode.txt())
             ),

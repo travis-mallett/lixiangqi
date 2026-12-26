@@ -36,10 +36,10 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
               then
                 form3.group(
                   form("token"),
-                  trans.tfa.authenticationCode(),
+                  trans.tfa.authenticationOrRecovery(),
                   half = true,
-                  help = Some(span(dataIcon := Icon.PhoneMobile)(trans.tfa.openTwoFactorApp()))
-                )(form3.totpTokenInput)
+                  help = Some(span(dataIcon := Icon.PhoneMobile)(trans.tfa.recoveryHint()))
+                )(form3.recoveryTokenInput(_))
               else form3.hidden(form("token")),
               form3.checkboxGroup(
                 form("forever"),

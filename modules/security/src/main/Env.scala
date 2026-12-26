@@ -62,6 +62,8 @@ final class Env(
     hashTimer = lila.mon.Chronometer.syncMon(lila.mon.user.auth.hashTime)
   )
 
+  lazy val totp =
+    new TotpVerifier(userRepo, cacheApi, user => autoEmail.twoFactorDisabled(user).logFailure(logger))
   lazy val authenticator = wire[Authenticator]
 
   lazy val externalLogin = ExternalLogin(appConfig, net, ws, cacheApi)

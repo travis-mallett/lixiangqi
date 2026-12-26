@@ -243,7 +243,15 @@ final class Form3(formHelper: FormHelper & I18nHelper & AssetHelper, flairApi: F
         for _ <- 1 to 4 yield span
     )
 
-  def totpTokenInput(field: Field): Frag = input(field)(
+  def recoveryTokenInput(field: Field, mandatory: Boolean = true): Frag = input(field.copy(value = None))(
+    autocomplete := "one-time-code",
+    attr("autocapitalize") := "characters",
+    attr("spellcheck") := "false",
+    maxlength := 32,
+    mandatory.option(required)
+  )
+
+  def totpTokenInput(field: Field): Frag = input(field.copy(value = None))(
     attr("inputmode") := "numeric",
     pattern := "[0-9]{6}",
     autocomplete := "one-time-code",

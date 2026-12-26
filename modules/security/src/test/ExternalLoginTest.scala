@@ -303,12 +303,25 @@ class ExternalLoginTest extends munit.FunSuite:
       // Reauthentication uses another browser binding without losing the identity being linked.
       service.savePending(
         "reauth-browser",
-        result.copy(purpose = Purpose.Confirm(UserId("local"), "session"))
+        Pending(result.identity, Purpose.Confirm(UserId("local"), "session"), result.returnTo)
       )
-      assert(service.takePending("reauth-browser").isDefined)
+      val confirmation = service.getPending("reauth-browser").get
+      // A browser challenge has a single allowance across changes of client address.
+      val limit =
+        lila.memo.RateLimit[lila.core.net.IpAddress](20, 10.minutes, "externalLogin.ip")(using RateLimit.Yes)
+      (1 to 5).foreach: i =>
+        val ip = lila.core.net.IpAddress.unchecked(s"192.0.2.$i")
+        val evicted = limit[Boolean](ip, fail("unexpected IP limit")):
+          service.rejectToken("reauth-browser", confirmation)
+        assertEquals(evicted, i == 5)
+        assertEquals(service.getPending("reauth-browser").isDefined, i < 5)
+      assert(!service.consumePending("reauth-browser", confirmation))
       assertEquals(service.getPending("browser"), Some(result))
-      assertEquals(service.takePending("browser"), Some(result))
-      assertEquals(service.takePending("browser"), None)
+      val replacement = Pending(result.identity, result.purpose, result.returnTo)
+      service.savePending("browser", replacement)
+      assert(!service.consumePending("browser", result))
+      assert(service.consumePending("browser", replacement))
+      assert(!service.consumePending("browser", replacement))
       val user = UserId("local")
       val change = service.saveChange(user, "session", "google", unlink = true)
       assertEquals(service.getChange(change, UserId("other"), "session"), None)

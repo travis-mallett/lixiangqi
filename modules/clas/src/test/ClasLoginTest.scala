@@ -117,7 +117,7 @@ class ClasLoginTest extends munit.FunSuite:
       waitFor(users.setRoles(user.id, List(lila.core.perm.Permission.Admin.dbKey)))
       assertEquals(waitFor(api.login(issue())), None)
       waitFor(users.setRoles(user.id, Nil))
-      waitFor(users.setupTwoFactor(user.id, lila.core.user.TotpSecret(Array.fill(20)(1.toByte))))
+      waitFor(users.setupTwoFactor(user.id, lila.core.user.TotpSecret(Array.fill(20)(1.toByte)), 1L, Nil))
       assertEquals(waitFor(api.login(issue())), None)
       waitFor(users.disableTwoFactor(user.id))
       assert(waitFor(api.login(issue())).isDefined)

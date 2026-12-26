@@ -122,8 +122,15 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                 case Some(user) if user.enabled.yes =>
                   tokens
                     .bindFromRequest()
-                    .fold(_ => failure, token => complete(binding, pending, user, token))
+                    .fold(
+                      _ => rejectToken(binding, pending),
+                      token => complete(binding, pending, user, token)
+                    )
                 case _ => failure
+
+  private def rejectToken(binding: String, pending: Pending)(using Context): Fu[Result] =
+    if service.rejectToken(binding, pending) then failure
+    else BadRequest.page(ui.twoFactor(tokens.withGlobalError("invalidAuthenticationCode")))
 
   private def withPending(f: (String, Pending) => Fu[Result])(using Context): Fu[Result] =
     (for
@@ -146,7 +153,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
       .checkExternalLogin(user, token)
       .flatMap:
         case LoginCandidate.Result.Success(_) =>
-          if !service.takePending(binding).contains(pending) then failure
+          if !service.consumePending(binding, pending) then failure
           else
             val result: Fu[Result] = pending.purpose match
               case Purpose.Native(_) => failure
@@ -168,7 +175,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                 Redirect(pending.returnTo).toFuccess
             result.map(_.discardingCookies(env.security.lilaCookie.discard(cookieName)))
         case LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken =>
-          BadRequest.page(ui.twoFactor(tokens.withGlobalError("invalidAuthenticationCode")))
+          rejectToken(binding, pending)
         case _ => failure
 
   def index = Auth { ctx ?=> me ?=>
@@ -304,25 +311,23 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
         .fold(
           err => verification(err, returnTo, bad = true),
           (password, token) =>
-            env.security.authenticator
-              .loginCandidateById(me.userId)
-              .flatMap: candidate =>
-                candidate
-                  .filter(_.user.enabled.yes)
-                  .map(
-                    _(PasswordAndToken(ClearPassword(password), token.map(lila.user.TotpToken.apply)))
-                  ) match
-                  case Some(LoginCandidate.Result.Success(_)) =>
-                    service.confirm(me.userId)
-                    Redirect(returnTo).toFuccess
-                  case result =>
-                    val error = result match
-                      case Some(
-                            LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken
-                          ) =>
-                        passwordForm.withError("token", "invalidAuthenticationCode")
-                      case _ => passwordForm.withError("password", "incorrectPassword")
-                    verification(error, returnTo, bad = true)
+            env.security.api
+              .reauthenticate(
+                me.userId,
+                PasswordAndToken(ClearPassword(password), token.map(lila.user.TotpToken.apply))
+              )
+              .flatMap:
+                case Some(LoginCandidate.Result.Success(_)) =>
+                  service.confirm(me.userId)
+                  Redirect(returnTo).toFuccess
+                case result =>
+                  val error = result match
+                    case Some(
+                          LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken
+                        ) =>
+                      passwordForm.withError("token", "invalidAuthenticationCode")
+                    case _ => passwordForm.withError("password", "incorrectPassword")
+                  verification(error, returnTo, bad = true)
         )
   }
 
@@ -380,7 +385,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
           .flatMap:
             case true => failure
             case false =>
-              if !service.takePending(binding).contains(pending) then failure
+              if !service.consumePending(binding, pending) then failure
               else
                 identities
                   .link(me.userId, pending.identity.key)

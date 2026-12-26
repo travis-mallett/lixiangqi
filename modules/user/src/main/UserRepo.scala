@@ -417,15 +417,19 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         _.fold(Days(0)): date =>
           Days(scalalib.time.daysBetween(date.withTimeAtStartOfDay, nowInstant.withTimeAtStartOfDay))
 
-  def disableTwoFactor(id: UserId) = coll.update.one($id(id), $unset(F.totpSecret))
+  def disableTwoFactor(id: UserId, expected: Option[TotpSecret] = None) =
+    coll.update.one(
+      $id(id) ++ expected.fold($empty)(s => $doc(F.totpSecret -> s.secret)),
+      $unset(F.totpSecret, F.totpLastPeriod, F.totpRecoveryCodes, F.totpAttempts)
+    )
 
-  def setupTwoFactor(id: UserId, totp: TotpSecret): Funit =
+  def setupTwoFactor(id: UserId, totp: TotpSecret, period: Long, recoveryDigests: List[String]): Fu[Boolean] =
     coll.update
       .one(
-        $id(id) ++ (F.totpSecret.$exists(false)), // never overwrite existing secret
-        $set(F.totpSecret -> totp.secret)
+        $id(id) ++ (F.totpSecret.$exists(false)),
+        $set(F.totpSecret -> totp.secret, F.totpLastPeriod -> period, F.totpRecoveryCodes -> recoveryDigests)
       )
-      .void
+      .map(_.nModified == 1)
 
   // Only the request that transitions a disabled account may publish or log a reopening.
   def reopen(id: UserId, byModerator: Boolean): Fu[Boolean] =
@@ -473,6 +477,9 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         title,
         plan,
         totpSecret,
+        totpLastPeriod,
+        totpRecoveryCodes,
+        totpAttempts,
         changedCase,
         blind,
         salt,

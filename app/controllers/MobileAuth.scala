@@ -171,35 +171,29 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
                 .flatMap: pwned =>
                   if pwned.yes then charge()
                   env.security.api
-                    .loadLoginForm(credentials.username, pwned)
+                    .authenticateLogin(credentials, pwned)
                     .flatMap: loaded =>
-                      loaded
-                        .bindFromRequest()
-                        .fold(
-                          form =>
-                            charge()
-                            val code = lila.security.LoginCandidate.totpError(form) match
-                              case Some("MissingTotpToken") => "missing_totp"
-                              case Some("InvalidTotpToken") => "invalid_totp"
-                              case _ if form.errors.exists(_.message == "blankedPassword") =>
-                                "password_reset_required"
-                              case _
-                                  if form.errors.exists(_.message == "validation:weakPasswordNeedsReset") =>
-                                "password_reset_required"
-                              case _
-                                  if form.errors
-                                    .exists(_.message == "validation:twoFactorRequiredOnNetwork") =>
-                                "two_factor_required"
-                              case _ => "invalid_credentials"
-                            fuccess(error(401, code))
-                          ,
-                          result =>
-                            result.toOption match
-                              case None => fuccess(error(401, "invalid_credentials"))
-                              case Some(user) if user.enabled.no => fuccess(error(403, "account_closed"))
-                              case Some(user) =>
-                                completeLogin(user, pwned, data)
-                        )
+                      loaded.fold(
+                        form =>
+                          charge()
+                          val code = lila.security.LoginCandidate.totpError(form) match
+                            case Some("MissingTotpToken") => "missing_totp"
+                            case Some("InvalidTotpToken") => "invalid_totp"
+                            case _ if form.errors.exists(_.message == "blankedPassword") =>
+                              "password_reset_required"
+                            case _ if form.errors.exists(_.message == "validation:weakPasswordNeedsReset") =>
+                              "password_reset_required"
+                            case _
+                                if form.errors
+                                  .exists(_.message == "validation:twoFactorRequiredOnNetwork") =>
+                              "two_factor_required"
+                            case _ => "invalid_credentials"
+                          fuccess(error(401, code))
+                        ,
+                        user =>
+                          if user.enabled.no then fuccess(error(403, "account_closed"))
+                          else completeLogin(user, pwned, data)
+                      )
         )
 
   def registrationCode = AnonBodyOf(parse.formUrlEncoded(16384)): _ =>

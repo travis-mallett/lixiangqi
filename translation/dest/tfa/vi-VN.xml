@@ -15,4 +15,13 @@
   <string name="openTwoFactorApp">Mở ứng dụng xác minh 2 bước trên thiết bị của bạn để xem mã xác minh của bạn và xác nhận danh tính.</string>
   <string name="setupReminder">Hãy bật xác thực hai yếu tố tại https://lixiangqi.com/account/twofactor để bảo vệ tài khoản của bạn.
 Bạn nhận được thông báo này vì tài khoản có vai trò đặc biệt, chẳng hạn như kỳ thủ có danh hiệu, trưởng đội, huấn luyện viên, giáo viên hoặc người phát trực tiếp.</string>
+  <string name="authenticationOrRecovery">Mã xác thực hoặc mã khôi phục</string>
+  <string name="recoveryHint">Nhập mã gồm 6 chữ số từ ứng dụng hoặc một mã khôi phục. Mỗi mã chỉ dùng được một lần.</string>
+  <string name="recoverySetup">Sau khi thiết lập, hãy lưu mã khôi phục để có thể đăng nhập nếu bạn làm mất thiết bị.</string>
+  <string name="recoveryCodes">Mã khôi phục</string>
+  <string name="saveRecoveryCodes">Hãy lưu các mã này ở nơi an toàn ngay bây giờ. Các mã chỉ hiển thị một lần. Bạn có thể dùng mỗi mã một lần thay cho mã từ ứng dụng xác thực.</string>
+  <string name="newRecoveryCodes">Tạo mã khôi phục mới</string>
+  <string name="replaceRecoveryCodes">Khi bạn tạo mã khôi phục mới, mọi mã khôi phục trước đó sẽ hết hiệu lực.</string>
+  <string name="twoFactorDisabled">Đã tắt xác thực 2 bước</string>
+  <string name="disabledNotice">Tài khoản của bạn đã tắt xác thực 2 bước. Nếu bạn không thực hiện thay đổi này, hãy đổi mật khẩu và kiểm tra các phiên đăng nhập ngay.</string>
 </resources>

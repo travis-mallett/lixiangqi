@@ -145,7 +145,7 @@ final class ExternalAuthUi(helpers: Helpers)(AccountPage: (String, String) => Co
             ctx.me
               .exists(_.totpSecret.isDefined)
               .option(
-                form3.group(form("token"), trans.tfa.authenticationCode())(form3.totpTokenInput)
+                form3.group(form("token"), trans.tfa.authenticationOrRecovery())(form3.recoveryTokenInput(_))
               ),
             form3.globalError(form),
             form3.action(form3.submit(trans.site.verifyAndContinue()))
@@ -176,7 +176,7 @@ final class ExternalAuthUi(helpers: Helpers)(AccountPage: (String, String) => Co
         h1(trans.tfa.twoFactorAuth()),
         postForm(cls := "form3", action := routes.ExternalAuth.finishPost)(
           form3.globalError(form),
-          form3.group(form("token"), trans.tfa.authenticationCode())(form3.totpTokenInput),
+          form3.group(form("token"), trans.tfa.authenticationOrRecovery())(form3.recoveryTokenInput(_)),
           form3.action(form3.submit(trans.site.signIn()))
         )
       )
