@@ -24,3 +24,7 @@ class HighlightTest extends munit.FunSuite:
 
   test("with punctuation"):
     assertEquals(hi("nigger?"), "<bad>nigger</bad>?")
+
+  test("punctuation inside a match stays literal and text remains escaped"):
+    assertEquals(hi("chessbot[com <hi>"), "<bad>chessbot[com</bad> &lt;hi&gt;")
+    assertEquals(hi("chessbot\\com chessbot.com"), "<bad>chessbot\\com</bad> <bad>chessbot.com</bad>")

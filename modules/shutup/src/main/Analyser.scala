@@ -24,12 +24,17 @@ object Analyser extends lila.core.shutup.TextAnalyser:
   def highlightBad(text: String): scalatags.Text.Frag =
     import scalatags.Text.all.*
     import scalalib.StringUtils.escapeHtmlRaw
-    val words = apply(text).badWords
+    val words = apply(text).badWords.distinct.map(java.util.regex.Pattern.quote)
     if words.isEmpty then frag(text)
     else
       val regex = { """(?iu)""" + bounds.wrap(words.mkString("(", "|", ")")) }.r
       def tag(word: String) = s"<bad>$word</bad>"
-      raw(regex.replaceAllIn(escapeHtmlRaw(text), m => tag(m.toString)))
+      raw(
+        regex.replaceAllIn(
+          escapeHtmlRaw(text),
+          m => java.util.regex.Matcher.quoteReplacement(tag(m.toString))
+        )
+      )
 
   private def latinify(text: String): String =
     text.map:
