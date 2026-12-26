@@ -45,7 +45,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
           lila.api.UserApi.Opts(
             withTrophies = getBool("trophies"),
             withCanChallenge = getBool("challenge"),
-            withRelation = ctx.isWebAuth || ctx.scopes.has(_.Follow.Read) || ctx.isMobileOauth,
+            withRelation = ctx.fullAuthOrScope(_.Follow.Read),
             withProfile = getBoolOpt("profile") | true,
             withPlayerId = getBool("playerId")
           )
@@ -414,9 +414,9 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
    * /api/user/:id/current-game
    * /api/crosstable/:id1/:id2
    */
-  def mobileProfile(username: UserStr) = AnonOrScoped(_.Web.Mobile, _.Web.Takex3) { _ ?=>
+  def mobileProfile(username: UserStr) = AnonOrScoped(_.Web.Mobile, _.Web.Takex3) { ctx ?=>
     Found(meOrFetch(username)): user =>
-      JsonOk(env.api.mobile.profile(user))
+      JsonOk(env.api.mobile.profile(user, withRelation = ctx.fullAuthOrScope(_.Follow.Read)))
   }
 
   def ApiRequest(js: Context ?=> Fu[ApiResult]) = Anon:

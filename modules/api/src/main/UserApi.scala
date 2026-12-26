@@ -73,7 +73,7 @@ final class UserApi(
                   .zip(kingdomsRepo.countWith(me.userId, u.id))
                   .map(_ + _)
               ),
-            as.isDefined.so(prefApi.followable(u.id)),
+            (withRelation && as.isDefined).so(prefApi.followable(u.id)),
             as.filter(_ => withRelation).map(_.userId).so(relationApi.fetchRelation(_, u.id)),
             bookmarkApi.countByUser(u.user),
             gameCache.nbPlaying(u.id).zip(kingdomsRepo.countPlaying(u.id)).map(_ + _),
@@ -149,15 +149,17 @@ final class UserApi(
                     )
               }.noNull
 
-  def mobile(user: UserWithPerfs, urgent: Preload[UrgentGames])(using me: Option[Me]) = extended(
-    user,
-    Opts(
-      withTrophies = false,
-      withCanChallenge = me.exists(_.isnt(user)),
-      withPlayban = me.exists(_.is(user)),
-      urgent = urgent
+  def mobile(user: UserWithPerfs, urgent: Preload[UrgentGames], withRelation: Boolean)(using me: Option[Me]) =
+    extended(
+      user,
+      Opts(
+        withTrophies = false,
+        withCanChallenge = me.exists(_.isnt(user)),
+        withRelation = withRelation,
+        withPlayban = me.exists(_.is(user)),
+        urgent = urgent
+      )
     )
-  )
 
   def getTrophiesAndAwards(u: User) =
     (trophyApi.findByUser(u), shieldApi.active(u)).mapN: (trophies, shields) =>
@@ -196,7 +198,7 @@ object UserApi:
   case class Opts(
       withTrophies: Boolean,
       withCanChallenge: Boolean,
-      withRelation: Boolean = true,
+      withRelation: Boolean,
       withProfile: Boolean = true,
       withPlayban: Boolean = false,
       withPlayerId: Boolean = false,

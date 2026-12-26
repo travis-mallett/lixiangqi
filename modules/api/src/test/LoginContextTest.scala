@@ -1,0 +1,35 @@
+package lila.api
+
+import lila.core.user.{ Count, KidMode, Me, Plan, User, UserEnabled }
+import lila.core.userId.{ UserId, UserName }
+import lila.oauth.{ OAuthScope, TokenScopes }
+
+class LoginContextTest extends munit.FunSuite:
+  private val user = User(
+    id = UserId("scopeuser"),
+    username = UserName("ScopeUser"),
+    count = Count(0, 0, 0, 0, 0),
+    enabled = UserEnabled.Yes,
+    roles = Nil,
+    playTime = None,
+    createdAt = java.time.Instant.EPOCH,
+    seenAt = None,
+    kid = KidMode.No,
+    lang = None,
+    plan = Plan(0, active = false, lifetime = false, since = None),
+    hasEmail = false
+  )
+
+  private val web = LoginContext(Some(Me(user)), false, None, None)
+  private def token(scopes: OAuthScope*) =
+    LoginContext(Some(Me(user)), false, None, Some(TokenScopes(scopes.toList)))
+
+  test("following information requires a full login or follow read permission"):
+    assert(web.fullAuthOrScope(_.Follow.Read))
+    assert(token(OAuthScope.Web.Mobile).fullAuthOrScope(_.Follow.Read))
+    assert(token(OAuthScope.Follow.Read).fullAuthOrScope(_.Follow.Read))
+    assert(!token(OAuthScope.Follow.Write).fullAuthOrScope(_.Follow.Read))
+    assert(!token().fullAuthOrScope(_.Follow.Read))
+    assert(!LoginContext.anon.fullAuthOrScope(_.Follow.Read))
+    val noUser = LoginContext(None, false, None, Some(TokenScopes(List(OAuthScope.Web.Mobile))))
+    assert(!noUser.fullAuthOrScope(_.Follow.Read))

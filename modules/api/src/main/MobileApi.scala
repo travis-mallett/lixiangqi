@@ -46,7 +46,7 @@ final class MobileApi(
       urgentGames <- myUser.traverse(gameProxy.urgentGames)
       ongoingGames = urgentGames.map(_.value.take(20).map(lobbyApi.nowPlaying))
       tours <- takex3.not.option(tournamentsOf(withPerfs)).sequence
-      account <- withPerfs.traverse(userApi.mobile(_, Preload(urgentGames)))
+      account <- withPerfs.traverse(userApi.mobile(_, Preload(urgentGames), withRelation = false))
       recentGames <- myUser.traverse(gameApi.mobileRecent)
       inbox <- me.ifFalse(takex3).traverse(unreadCount.mobile)
       challenges <- me.traverse(challengeApi.allFor(_))
@@ -101,10 +101,10 @@ final class MobileApi(
       Json.toJsObject(user) ++
         lila.streamer.Stream.toLichessJson(picfitUrl, stream)
 
-  def profile(user: User)(using me: Option[Me])(using Lang): Fu[JsObject] =
+  def profile(user: User, withRelation: Boolean)(using me: Option[Me])(using Lang): Fu[JsObject] =
     for
       withPerfs <- userApi.withPerfs(user)
-      prof <- userApi.mobile(withPerfs, Preload.none)
+      prof <- userApi.mobile(withPerfs, Preload.none, withRelation)
       activities <- activityRead.recentAndPreload(user)
       activity <- activities.sequentially(activityJsonView(_, user))
       games <- gameApi.mobileRecent(user)

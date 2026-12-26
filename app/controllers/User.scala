@@ -600,7 +600,7 @@ final class User(
                   env.swiss.api.searchPlayers(SwissId(swissId), term, 10)
                 case (_, _, Some(teamId)) => env.team.api.searchMembersAs(TeamId(teamId), term, 10)
                 case _ =>
-                  ctx.me.ifTrue(getBool("friend")) match
+                  ctx.me.ifTrue(getBool("friend") && ctx.fullAuthOrScope(_.Follow.Read)) match
                     case Some(follower) =>
                       env.relation.api.searchFollowedBy(follower, term, 10).flatMap { userIds =>
                         val remaining = 10 - userIds.length
