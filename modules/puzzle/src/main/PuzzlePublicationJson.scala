@@ -111,7 +111,8 @@ object PuzzlePublicationJson:
     val setup = ply - fenPly(str(s, "initialFen"))
     val moves = (s \ "moves").as[Vector[String]]
     check(
-      moves.size <= 4096 && moves.forall(_.matches(uci)) && moves.lift(setup).contains(line.head),
+      moves.size <= lila.xiangqi.XiangqiRules.maxCatalogPlies && moves
+        .forall(_.matches(uci)) && moves.lift(setup).contains(line.head),
       "Source does not contain setup move"
     )
     val players = (s \ "players").as[Vector[JsObject]]

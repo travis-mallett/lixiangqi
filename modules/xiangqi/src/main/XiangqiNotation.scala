@@ -10,7 +10,7 @@ object XiangqiNotation:
 
   private val maxCharacters = 500_000
   private val maxNodes = 3_000
-  private val maxPlies = 600
+  private val maxPlies = UciPath.maxDepth
   private val maxVariationDepth = 64
   private val moveNumber = "^([0-9]+)\\.(\\.\\.)?".r
   private val suffixGlyphs = Map("!" -> 1, "?" -> 2, "!!" -> 3, "??" -> 4, "!?" -> 5, "?!" -> 6)

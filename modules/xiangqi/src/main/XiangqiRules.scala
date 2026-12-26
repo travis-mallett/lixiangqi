@@ -24,12 +24,20 @@ object XiangqiRules:
 
   private case class Transition(next: Decoded, capture: Boolean)
 
+  private def bounded[A](input: Position, maxPlies: Int)(run: => Either[String, A]): Either[String, A] =
+    if input.moves.length > maxPlies || input.reveals.length > maxPlies then
+      Left(s"History exceeds $maxPlies plies")
+    else run
+
+  private def boardOnly(input: Position) =
+    input.ruleset == Ruleset.Unrestricted && Fen
+      .board(input.initialFen)
+      .exists(_.variant == GameVariant.Xiangqi)
+
   def position(input: Position): Either[String, State] =
-    if input.ruleset == Ruleset.Unrestricted && Fen
-        .board(input.initialFen)
-        .exists(_.variant == GameVariant.Xiangqi)
-    then replay(input).map(stateOf)
-    else game(input).map(_.state)
+    bounded(input, UciPath.maxDepth):
+      if boardOnly(input) then replay(input).map(stateOf)
+      else buildGame(input).map(_.state)
 
   def variation(input: VariationCommand): Either[String, VariationResult] =
     XiangqiEvaluation
@@ -64,6 +72,15 @@ object XiangqiRules:
     game(Position(initialFen = normalizedInitialFen(initialFen), ruleset = ruleset))
 
   def game(input: Position): Either[String, Game] =
+    bounded(input, UciPath.maxDepth)(buildGame(input))
+
+  // Curator publications and their stored puzzle sources can exceed an interactive tree path.
+  private[lila] val maxCatalogPlies = 4096
+  private[lila] def catalogGame(initialFen: String, moves: Vector[Uci]): Either[String, Game] =
+    val input = Position(initialFen, moves)
+    bounded(input, maxCatalogPlies)(buildGame(input))
+
+  private def buildGame(input: Position): Either[String, Game] =
     if input.ruleset == Ruleset.Janggi then
       JanggiRules.game(input.copy(initialFen = JanggiRules.nativeFen(input.initialFen)))
     else if JanggiRules.isFen(input.initialFen) then JanggiRules.game(input)
@@ -102,11 +119,9 @@ object XiangqiRules:
               .flatMap(g => if g.isJieqi then Jieqi.withKnownCaptures(g, input.knownCaptures) else Right(g))
 
   def move(input: Position, uci: Uci): Either[String, MoveResult] =
-    if input.ruleset == Ruleset.Unrestricted && Fen
-        .board(input.initialFen)
-        .exists(_.variant == GameVariant.Xiangqi)
-    then replay(input).flatMap(move(_, uci)).map(_._1)
-    else game(input).flatMap(move(_, uci))
+    bounded(input, UciPath.maxDepth):
+      if boardOnly(input) then replay(input).flatMap(move(_, uci)).map(_._1)
+      else buildGame(input).flatMap(move(_, uci))
 
   /** Apply one move to the current immutable game state.
     *

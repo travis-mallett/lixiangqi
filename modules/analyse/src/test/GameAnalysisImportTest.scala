@@ -24,7 +24,7 @@ class GameAnalysisImportTest extends munit.FunSuite:
     val cycle = Vector("b1c3", "b10c8", "c3b1", "c8b10")
     val moves = Vector.fill(151)(cycle).flatten
     val longGame = XiangqiRules
-      .game(Xiangqi.Position(moves = moves.map(Xiangqi.Uci.unsafe)))
+      .catalogGame(Xiangqi.startFen, moves.map(Xiangqi.Uci.unsafe))
       .fold(fail(_), identity)
     val evaluations = (0 to moves.size).map: index =>
       Json.obj("cp" -> 10, "depth" -> 20, "pv" -> List(cycle(index % cycle.size)))
