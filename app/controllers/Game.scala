@@ -40,7 +40,7 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
             fuccess(
               Ok(env.threeKingdoms.json.record(game))
                 .asAttachment(s"three-kingdoms-${gameId.value}.json")
-                .withHeaders(headersForApiOrApp*)
+                .withHeaders(apiCorsHeaders*)
             )
         case Some(game) => exportDuel(game)
 
@@ -56,7 +56,7 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
       filename <- env.api.gameApiV2.filename(game, config.format)
     yield Ok(content)
       .asAttachment(filename)
-      .withHeaders(headersForApiOrApp*)
+      .withHeaders(apiCorsHeaders*)
       .as(gameContentType(config))
 
   def exportByUser(username: UserStr) = OpenOrScoped()(handleExport(username))

@@ -22,6 +22,6 @@ final class HttpRequestHandler(
   // should be handled by nginx in production
   private val optionsHandler =
     controllerComponents.actionBuilder: (req: RequestHeader) =>
-      if lila.common.HTTPRequest.isApiOrApp(req)
+      if lila.common.HTTPRequest.isApi(req)
       then Results.NoContent.withHeaders(optionsHeaders*)
       else Results.NotFound
