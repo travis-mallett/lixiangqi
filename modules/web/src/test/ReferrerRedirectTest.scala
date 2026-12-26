@@ -59,3 +59,10 @@ class ReferrerRedirectTest extends munit.FunSuite:
     val local = ReferrerRedirect(BaseUrl("http://localhost:9663"))
     assertEquals(local.valid("/study").map(_.value), Some("http://localhost:9663/study"))
     assertEquals(local.valid("http://localhost:9664/study"), None)
+
+  test("only return to navigable local GET paths"):
+    assertEquals(r.returnPath("GET", "/account/profile"), Some("/account/profile"))
+    assertEquals(r.returnPath("POST", "/account/profile"), None)
+    assertEquals(r.returnPath("GET", "/account/personal-data"), None)
+    assertEquals(r.returnPath("GET", "/login"), None)
+    assertEquals(r.returnPath("GET", "//elsewhere.test"), None)

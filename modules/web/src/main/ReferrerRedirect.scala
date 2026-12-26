@@ -42,5 +42,9 @@ final class ReferrerRedirect(baseUrl: BaseUrl):
           .map(_.toString)
           .map(ValidReferrer(_))
 
+  def returnPath(method: String, path: String): Option[String] =
+    Option
+      .when(method == "GET" && path.startsWith("/") && !path.startsWith("//") && valid(path).isDefined)(path)
+
   def fromReq(using RequestHeader): Option[ValidReferrer] =
     HTTPRequest.queryStringGet("referrer").flatMap(valid)

@@ -103,14 +103,16 @@ trait ResponseBuilder(using Executor)
 
   def authenticationFailed(using ctx: Context): Fu[Result] =
     negotiate(
-      html = Redirect(
-        if lila.web.ClosedLogin.requiresExistingAccount(ctx.req.path)
-        then routes.Auth.login.url
-        else
-          HTTPRequest.queryStringGet("login") match
-            case Some(login) => s"${routes.Auth.login.url}?as=$login"
-            case _ => routes.Auth.signup.url
-      ),
+      html =
+        val existing = lila.web.ClosedLogin.requiresExistingAccount(ctx.req.path)
+        val hint = Option.unless(existing)(HTTPRequest.queryStringGet("login")).flatten
+        val destination = if existing || hint.isDefined then routes.Auth.login.url else routes.Auth.signup.url
+        val path = env.web.referrerRedirect.returnPath(ctx.req.method, ctx.req.path)
+        Redirect(
+          destination,
+          hint.map(name => "as" -> Seq(name)).toMap ++ path.map(url => "referrer" -> Seq(url))
+        )
+      ,
       json = env.security.lilaCookie.ensure(ctx.req):
         Unauthorized(jsonError("Login required"))
     )
