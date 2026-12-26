@@ -1,6 +1,6 @@
 package lila.analyse
 
-import chess.{ ByColor, Color }
+import chess.{ ByColor, Color, Division, Ply }
 import chess.eval.Eval.Cp
 import scalalib.Maths.isCloseTo
 
@@ -83,3 +83,24 @@ class AccuracyPercentTest extends munit.FunSuite:
     val a = computeBlack(List(900, 0)).get
     assert(isCloseTo(a.black.value, 10d, 5d))
     assert(isCloseTo(a.white.value, 10d, 5d))
+
+  test("phase accuracy uses the preceding position and respects gaps"):
+    def phases(boundary: Option[Int], next: Int) =
+      val infos = List(Some(15), boundary, Some(next), Some(next), Some(0), Some(0)).zipWithIndex.map:
+        (cp, i) => Info(Ply(i + 1), lila.tree.Eval(cp.map(Cp.apply), None, None), Nil)
+      val analysis = Analysis(
+        Analysis.Id(GameId("phases01")),
+        infos,
+        Ply.initial,
+        lila.xiangqi.Xiangqi.Position(),
+        nowInstant,
+        None,
+        None
+      )
+      phaseAccuracies(Division(Some(Ply(3)), Some(Ply(5)), Ply(6)), analysis).white
+
+    assert(phases(Some(900), 0)("middlegame").value < 20)
+    val held = phases(Some(900), 900)
+    assert(isCloseTo(held("middlegame").value, 100d, 0.01))
+    assert(held("endgame").value < 20)
+    assert(!phases(None, 0).contains("middlegame"))
