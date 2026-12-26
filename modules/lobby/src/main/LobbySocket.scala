@@ -48,31 +48,33 @@ final class LobbySocket(
 
   private val actor: SyncActor = new SyncActor:
 
-    private val members = lila.memo.CacheApi.scaffeine
-      .expireAfterWrite(1.hour)
-      .build[SriStr, Member]()
+    private val members = new Members
     private val idleSris = collection.mutable.Set[SriStr]()
     private val hookSubscriberSris = collection.mutable.Set[SriStr]()
     private val removedHookIds = new collection.mutable.StringBuilder(1024)
     val process: SyncActor.Receive =
 
-      case GetMember(sri, promise) => promise.success(members.getIfPresent(sri.value))
+      case GetMember(sri, user, reply) =>
+        members.getOrConnect(sri, user, reply): lookup =>
+          idleSris -= sri.value
+          hookSubscriberSris -= sri.value
+          loadUser(lookup.user).onComplete(result => this ! Loaded(lookup, result))
+
+      case Loaded(lookup, result) => members.complete(lookup, result)
 
       case GetSrisP(promise) =>
-        promise.success(Sris(members.asMap().keySet.map(Sri(_)).toSet))
+        promise.success(Sris(members.active.asMap().keySet.map(Sri(_)).toSet))
         lila.mon.lobby.socket.idle.update(idleSris.size)
         lila.mon.lobby.socket.hookSubscribers.update(hookSubscriberSris.size)
 
       case Cleanup =>
-        val membersMap = members.asMap()
+        val membersMap = members.active.asMap()
         idleSris.filterInPlace(membersMap.contains)
         hookSubscriberSris.filterInPlace(membersMap.contains)
 
-      case Join(member) => members.put(member.sri.value, member)
-
       case LeaveBatch(sris) => sris.foreach(quit)
       case LeaveAll =>
-        members.invalidateAll()
+        members.clear()
         idleSris.clear()
         hookSubscriberSris.clear()
 
@@ -81,7 +83,7 @@ final class LobbySocket(
       case SetupBus.AddHook(hook) =>
         val owner = hook.sri.value
         if hookSubscriberSris(owner) && !idleSris(owner) then
-          members
+          members.active
             .getIfPresent(owner)
             .filter(_.userId == hook.userId)
             .foreach: member =>
@@ -91,7 +93,7 @@ final class LobbySocket(
             hookSubscriberSris
               .diff(idleSris)
               .withFilter { sri =>
-                sri != owner && members.getIfPresent(sri).exists { biter.showHookTo(hook, _) }
+                sri != owner && members.active.getIfPresent(sri).exists { biter.showHookTo(hook, _) }
               }
               .map { Sri(_) },
             makeMessage("had", hook.render)
@@ -109,8 +111,8 @@ final class LobbySocket(
 
       case JoinHook(sri, hook, game, creatorColor) =>
         lila.mon.lobby.hook.join.increment()
-        send.exec(P.Out.tellSri(hook.sri, gameStartRedirect(game.pov(creatorColor))))
-        send.exec(P.Out.tellSri(sri, gameStartRedirect(game.pov(!creatorColor))))
+        redirect(hook.sri, game.pov(creatorColor))
+        redirect(sri, game.pov(!creatorColor))
 
       case JoinSeek(userId, seek, game, creatorColor) =>
         lila.mon.lobby.seek.join.increment()
@@ -134,8 +136,9 @@ final class LobbySocket(
 
       case HookSub(member, false) => hookSubscriberSris -= member.sri.value
       case AllHooksFor(member, hooks) =>
-        send.exec(P.Out.tellSri(member.sri, makeMessage("hooks", hooks.map(_.renderFor(member)))))
-        hookSubscriberSris += member.sri.value
+        if members.active.getIfPresent(member.sri.value).exists(_ eq member) then
+          send.exec(P.Out.tellSri(member.sri, makeMessage("hooks", hooks.map(_.renderFor(member)))))
+          hookSubscriberSris += member.sri.value
 
     Bus.subscribeActor[ReloadTimelines](this)
     Bus.subscribeActor[ChangeFeatured](this)
@@ -149,6 +152,10 @@ final class LobbySocket(
       send.exec(P.Out.tellSris(hookSubscriberSris.diff(idleSris).map { Sri(_) }, msg))
 
     import lila.common.Json.given
+    private def redirect(sri: Sri, pov: Pov): Unit =
+      if members.canRedirect(sri, pov.player.userId) then
+        send.exec(P.Out.tellSri(sri, gameStartRedirect(pov)))
+
     private def gameStartRedirect(pov: Pov) = makeMessage(
       "redirect",
       Json
@@ -160,7 +167,7 @@ final class LobbySocket(
     )
 
     private def quit(sri: Sri): Unit =
-      members.invalidate(sri.value)
+      members.leave(sri)
       idleSris -= sri.value
       hookSubscriberSris -= sri.value
 
@@ -246,23 +253,20 @@ final class LobbySocket(
     // leaving the hooks view
     case ("hookOut", _) => actor ! HookSub(member, value = false)
   private def getOrConnect(sri: Sri, userOpt: Option[UserId]): Fu[Option[Member]] =
-    actor
-      .ask[Option[Member]](GetMember(sri, _))
-      .flatMap:
-        case Some(member) => fuccess(Some(member).filter(_.userId == userOpt))
-        case None =>
-          userOpt.so(userApi.withPerfs).flatMap { found =>
-            val user = found.filter(_.enabled.yes)
-            user
-              .so: u =>
-                socketKit.baseHandler(P.In.ConnectUser(u.id))
-                relationApi.fetchBlocking(u.id)
+    actor.ask[Option[Member]](GetMember(sri, userOpt, _))
+
+  private def loadUser(id: UserId): Fu[Option[LobbyUser]] =
+    userApi
+      .withPerfs(id)
+      .flatMap: found =>
+        found
+          .filter(_.enabled.yes)
+          .traverse: user =>
+            socketKit.baseHandler(P.In.ConnectUser(user.id))
+            relationApi
+              .fetchBlocking(user.id)
               .map: blocks =>
-                val member = Member(sri, user.map { LobbyUser.make(_, lila.core.pool.Blocking(blocks)) })
-                Option.when(member.userId == userOpt):
-                  actor ! Join(member)
-                  member
-          }
+                LobbyUser.make(user, lila.core.pool.Blocking(blocks))
 
   private val handler: SocketHandler =
 
@@ -318,6 +322,7 @@ private object LobbySocket:
         val redirs = for
           pairing <- pairings
           (sri, fullId) <- pairing.players.toList
+          if Sri.parse(sri.value).isDefined
         yield s"$sri:$fullId"
         s"lobby/pairings ${P.Out.commas(redirs)}"
       def tellLobby(payload: JsObject) = s"tell/lobby ${Json.stringify(payload)}"
@@ -326,7 +331,61 @@ private object LobbySocket:
         s"tell/lobby/users ${P.Out.commas(userIds)} ${Json.stringify(payload)}"
 
   case object Cleanup
-  case class Join(member: Member)
-  case class GetMember(sri: Sri, promise: Promise[Option[Member]])
+  type Reply = Promise[Option[Member]]
+  case class GetMember(sri: Sri, user: Option[UserId], reply: Reply)
+  case class Lookup(sri: Sri, user: UserId, reply: Reply)
+  case class Loaded(lookup: Lookup, result: scala.util.Try[Option[LobbyUser]])
+
+  // Actor-confined. A delayed account lookup must not restore a disconnected member.
+  final class Members(using Executor):
+    val active = lila.memo.CacheApi.scaffeine.expireAfterWrite(1.hour).build[SriStr, Member]()
+    private val pending = collection.mutable.Map.empty[Sri, Lookup]
+
+    // Hook creation can precede the gateway's first membership batch. Never route a
+    // delayed pairing to a different known account, a guest replacement or a stream key.
+    def canRedirect(sri: Sri, user: Option[UserId]): Boolean =
+      Sri.parse(sri.value).isDefined &&
+        pending.get(sri).forall(lookup => user.contains(lookup.user)) &&
+        active.getIfPresent(sri.value).forall(_.userId == user)
+
+    def getOrConnect(sri: Sri, user: Option[UserId], reply: Reply)(load: Lookup => Unit): Unit =
+      pending.get(sri) match
+        case Some(lookup) =>
+          if user.contains(lookup.user) then reply.completeWith(lookup.reply.future)
+          else reply.success(None)
+        case None =>
+          (active.getIfPresent(sri.value), user) match
+            case (Some(member), _) if member.userId == user => reply.success(Some(member))
+            case (Some(member), _) if member.isAuth => reply.success(None)
+            case (_, None) =>
+              val guest = Member(sri, None)
+              active.put(sri.value, guest)
+              reply.success(Some(guest))
+            case (_, Some(id)) =>
+              active.invalidate(sri.value)
+              val lookup = Lookup(sri, id, reply)
+              pending.put(sri, lookup)
+              load(lookup)
+
+    def complete(lookup: Lookup, result: scala.util.Try[Option[LobbyUser]]): Unit =
+      if pending.get(lookup.sri).contains(lookup) then
+        pending.remove(lookup.sri)
+        lookup.reply.complete(result.map: found =>
+          found
+            .filter(_.id == lookup.user)
+            .map: user =>
+              val member = Member(lookup.sri, Some(user))
+              active.put(lookup.sri.value, member)
+              member)
+
+    def leave(sri: Sri): Unit =
+      pending.remove(sri).foreach(_.reply.success(None))
+      active.invalidate(sri.value)
+
+    def clear(): Unit =
+      pending.values.foreach(_.reply.success(None))
+      pending.clear()
+      active.invalidateAll()
+
   object SendHookRemovals
   case class SetIdle(sri: Sri, value: Boolean)

@@ -82,10 +82,10 @@ diff --git a/src/main/scala/LilaWs.scala b/src/main/scala/LilaWs.scala
    def updateConnections(req: Req, delta: Int): Unit =
      updateConnections(req.header.headers.origin, req.authName, delta)
 diff --git a/src/main/scala/Lobby.scala b/src/main/scala/Lobby.scala
-index c0500fb..8a098fe 100644
+index c0500fb..02068ce 100644
 --- a/src/main/scala/Lobby.scala
 +++ b/src/main/scala/Lobby.scala
-@@ -2,17 +2,31 @@ package lila.ws
+@@ -2,34 +2,50 @@ package lila.ws
  
  import com.github.blemale.scaffeine.Cache
  import com.typesafe.scalalogging.Logger
@@ -104,6 +104,8 @@ index c0500fb..8a098fe 100644
 +
    private val lilaIn = lila.emit.lobby
  
+-  private val connect = groupedWithin[(Sri, Option[User.Id])](6, 479.millis): connects =>
+-    lilaIn(LilaIn.ConnectSris(connects))
 +  private val clocklessBoards = scala.collection.concurrent.TrieMap.empty[ActorRef[ipc.ClientMsg], RoomId]
 +
 +  def openClocklessBoard(ref: ActorRef[ipc.ClientMsg], id: RoomId): Unit = clocklessBoards.update(ref, id)
@@ -115,10 +117,17 @@ index c0500fb..8a098fe 100644
 +  def lilaCounters(snapshot: Presence.Snapshot): Unit =
 +    lilaIn(LilaIn.Counters(snapshot.members, snapshot.rounds, snapshot.activities, snapshot.registered.size, snapshot.registered.iterator.take(50).toList))
 +
-   private val connect = groupedWithin[(Sri, Option[User.Id])](6, 479.millis): connects =>
-     lilaIn(LilaIn.ConnectSris(connects))
++  private val members = new Lobby.Members(lilaIn)
++  private val changed = groupedWithin[Sri](6, 479.millis)(members.flush)
  
-@@ -24,12 +38,13 @@ final class Lobby(lila: Lila, groupedWithin: util.GroupedWithin, tor: Tor)(using
+   def onConnect(req: ClientActor.Req): Unit =
+-    connect(req.sri -> req.user)
++    if members.join(req.sri, req.user) then changed(req.sri)
+     OldAppSriMemory.onConnect(req)
+ 
+-  val disconnect = groupedWithin[Sri](50, 487.millis) { sris => lilaIn(LilaIn.DisconnectSris(sris)) }
++  def disconnect(sri: Sri): Unit =
++    if members.leave(sri) then changed(sri)
  
    object pong:
  
@@ -135,12 +144,45 @@ index c0500fb..8a098fe 100644
  
    // the old app has a new SRI for each websocket connection.
    // if it disconnects while being paired,
-@@ -120,3 +135,12 @@ final class Lobby(lila: Lila, groupedWithin: util.GroupedWithin, tor: Tor)(using
+@@ -120,3 +136,45 @@ final class Lobby(lila: Lila, groupedWithin: util.GroupedWithin, tor: Tor)(using
              if newPending.isEmpty
              then pendingGames.invalidate(ip)
              else pendingGames.put(ip, newPending)
 +
 +object Lobby:
++  // Count just lobby actors. A reconnect can overlap its predecessor, and a queued
++  // disconnect must not remove the replacement when the batch reaches the server.
++  private[ws] final class Members(emit: Emit[LilaIn.Lobby]):
++    private val active = scala.collection.mutable.Map.empty[Sri, (Option[User.Id], Int)]
++    private val departed = scala.collection.mutable.Map.empty[Sri, Option[User.Id]]
++
++    def join(sri: Sri, user: Option[User.Id]): Boolean = synchronized:
++      val count = active.get(sri).fold(0)(_._2)
++      // An actor can send its first lobby command before the next batch. Clear a
++      // previous owner on this same Redis connection before the actor starts.
++      if departed.remove(sri).exists(prev => prev.isEmpty || prev != user) then
++        emit(LilaIn.DisconnectSris(Vector(sri)))
++      active.update(sri, user -> (count + 1))
++      count == 0
++
++    def leave(sri: Sri): Boolean = synchronized:
++      active.get(sri) match
++        case Some((user, count)) if count > 1 =>
++          active.update(sri, user -> (count - 1))
++          false
++        case Some((user, _)) =>
++          departed.update(sri, user)
++          active.remove(sri)
++          true
++        case None => false
++
++    def flush(sris: Vector[Sri]): Unit = synchronized:
++      val ids = sris.distinct
++      val left = ids.filter(sri => departed.remove(sri).isDefined)
++      val joined = ids.flatMap(sri => active.get(sri).map(entry => sri -> entry._1))
++      if left.nonEmpty then emit(LilaIn.DisconnectSris(left))
++      if joined.nonEmpty then emit(LilaIn.ConnectSris(joined))
++
 +  /** Authoritative games in play. A stopped publisher cannot leave a stale count. */
 +  final class PlayingRounds(now: () => Long = () => System.nanoTime()):
 +    @volatile private var snapshot = (0, 0L)
@@ -1319,7 +1361,7 @@ new file mode 100644
 +      assert(ClientOut.parse(Json.stringify(input)).get.isInstanceOf[ClientOut.Unexpected])
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9","revision":42}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
-index 80d2623..a043e54 100644
+index 80d2623..2773fb5 100644
 --- a/src/main/scala/Auth.scala
 +++ b/src/main/scala/Auth.scala
 @@ -18,11 +18,11 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
@@ -1336,7 +1378,14 @@ index 80d2623..a043e54 100644
              case None => Future.successful(None)
  
    def sidFromReq(req: RequestHeader): Option[String] =
-@@ -39,61 +39,95 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -33,67 +33,101 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+         case _ => None
+ 
+   private def sriFromReq(req: RequestHeader): Option[Sri] =
+-    Sri.from(req.uncheckedSri)
++    Sri.parse(req.uncheckedSri)
+ 
+   def anonSecretFromReq(req: RequestHeader): Option[String] =
      sidFromReq(req) orElse sriFromReq(req).map(_.value)
  
    private def sessionAuth(sid: String): Future[Option[Success.Cookie]] =
@@ -1473,7 +1522,7 @@ index 80d2623..a043e54 100644
    opaque type Bearer = String
    object Bearer extends OpaqueString[Bearer]
 diff --git a/src/main/scala/Controller.scala b/src/main/scala/Controller.scala
-index 6ca7370..eee8ce6 100644
+index 6ca7370..8f9c439 100644
 --- a/src/main/scala/Controller.scala
 +++ b/src/main/scala/Controller.scala
 @@ -20,10 +20,23 @@ final class Controller(
@@ -1529,7 +1578,40 @@ index 6ca7370..eee8ce6 100644
            case (true, isTroll) =>
              endpoint(
                name = "tour",
-@@ -320,7 +335,12 @@ object Controller:
+@@ -247,7 +262,13 @@ final class Controller(
+                 interval = 15.seconds
+               )
+ 
+-  def api(header: RequestHeader) =
++  // This endpoint has always generated its own ID. Reject malformed input without
++  // requiring clients to send one or allowing the input to select a bus channel.
++  def api(header: RequestHeader): Response =
++    if header.withoutSri then apiEndpoint(header)
++    else ValidSri(header)(_ => apiEndpoint(header))
++
++  private def apiEndpoint(header: RequestHeader) =
+     val req = Req(header, Sri.random(), None).copy(flag = Some(Flag.api))
+     Future.successful(
+       endpoint(
+@@ -269,7 +290,7 @@ final class Controller(
+           f(Req(req, sri, authResult))
+ 
+   private def ValidSri(header: RequestHeader)(f: Sri => Response): Response =
+-    Sri.from(header.uncheckedSri) match
++    Sri.parse(header.uncheckedSri) match
+       case Some(validSri) => f(validSri)
+       case None => Future.successful(Left(HttpResponseStatus.BAD_REQUEST))
+ 
+@@ -305,7 +326,7 @@ object Controller:
+   final class Endpoint(
+       val behavior: ClientEmit => ClientBehavior,
+       val rateLimit: RateLimit,
+-      val header: RequestHeader,
++      val req: Req,
+       val emitCounter: kamon.metric.Counter,
+       val alwaysFlush: Boolean
+   )
+@@ -320,13 +341,18 @@ object Controller:
      Monitor.connection.open(name, req.header.headers.origin, req.authName)
      Right:
        Endpoint(
@@ -1543,6 +1625,13 @@ index 6ca7370..eee8ce6 100644
          RateLimit(
            maxCredits = credits,
            intervalMillis = interval.toMillis.toInt,
+           name = name
+         ),
+-        req.header,
++        req,
+         Monitor.clientInCounter(name),
+         alwaysFlush
+       )
 diff --git a/src/main/scala/Router.scala b/src/main/scala/Router.scala
 index 933b4b8..87105cc 100644
 --- a/src/main/scala/Router.scala
@@ -1991,7 +2080,7 @@ index 71b3f36..bc6ce6e 100644
        mongo
          .tournamentActiveUsers(roomId.into(Tour.Id))
 diff --git a/src/main/scala/ipc/LilaOut.scala b/src/main/scala/ipc/LilaOut.scala
-index 04d38f9..7b034b2 100644
+index 04d38f9..b102621 100644
 --- a/src/main/scala/ipc/LilaOut.scala
 +++ b/src/main/scala/ipc/LilaOut.scala
 @@ -26,6 +26,9 @@ object LilaOut:
@@ -2012,7 +2101,14 @@ index 04d38f9..7b034b2 100644
    case class LobbyPairings(pairings: List[(Sri, Game.FullId)]) extends LobbyOut
    case class TellLobby(json: JsonString) extends LobbyOut
    case class TellLobbyActive(json: JsonString) extends LobbyOut
-@@ -162,6 +166,14 @@ object LilaOut:
+@@ -156,22 +160,28 @@ object LilaOut:
+ 
+       case "tell/sri" =>
+         get(args, 2) { case Array(sri, payload) =>
+-          Some(TellSri(Sri(sri), JsonString(payload)))
++          Sri.parse(sri).map(TellSri(_, JsonString(payload)))
+         }
+ 
        case "tell/all" => Some(TellAll(JsonString(args)))
  
        case "disconnect/user" => Some(DisconnectUser(User.Id(args)))
@@ -2026,7 +2122,46 @@ index 04d38f9..7b034b2 100644
 +      case "lobby/playing-rounds" => args.toIntOption.filter(_ >= 0).map(PlayingRounds.apply)
  
        case "lobby/pairings" =>
-         Some(LobbyPairings {
+-        Some(LobbyPairings {
+-          commas(args)
+-            .map(_.split(':'))
+-            .collect { case Array(sri, fullId) =>
+-              (Sri(sri), Game.FullId(fullId))
+-            }
+-            .toList
+-        })
++        import cats.syntax.all.*
++        sriEntries(args).traverse {
++          _.split(":", -1) match
++            case Array(sri, fullId) if fullId.nonEmpty => Sri.parse(sri).map(_ -> Game.FullId(fullId))
++            case _ => None
++        }.map(LobbyPairings.apply)
+ 
+       case "tell/lobby" => Some(TellLobby(JsonString(args)))
+       case "tell/lobby/active" => Some(TellLobbyActive(JsonString(args)))
+@@ -202,12 +212,8 @@ object LilaOut:
+ 
+       case "tell/sris" =>
+         get(args, 2) { case Array(sris, payload) =>
+-          Some(
+-            TellSris(
+-              Sri.from(commas(sris).toSeq),
+-              JsonString(payload)
+-            )
+-          )
++          import cats.syntax.all.*
++          sriEntries(sris).traverse(Sri.parse).map(TellSris(_, JsonString(payload)))
+         }
+ 
+       case "tell/room" =>
+@@ -343,6 +349,7 @@ object LilaOut:
+ 
+       case _ => None
+ 
++  private def sriEntries(str: String) = if str == "-" then Nil else str.split(",", -1).toList
+   def commas(str: String): Array[String] = if str == "-" then Array.empty else str.split(',')
+   def boolean(str: String): Boolean = str == "+"
+   def optional(str: String): Option[String] = if str == "-" then None else Some(str)
 diff --git a/src/test/scala/PlayingRoundsTest.scala b/src/test/scala/PlayingRoundsTest.scala
 new file mode 100644
 index 0000000..793cdf3
@@ -2138,7 +2273,7 @@ diff --git a/src/main/scala/actor/RoundClientActor.scala b/src/main/scala/actor/
          deps.roundCrowd.disconnect(state.room.room, deps.req.user, state.player.map(_.color))
          Behaviors.same
 diff --git a/src/main/scala/model.scala b/src/main/scala/model.scala
-index 1964951..4c82f82 100644
+index 1964951..14f28ad 100644
 --- a/src/main/scala/model.scala
 +++ b/src/main/scala/model.scala
 @@ -30,12 +30,12 @@ object Game:
@@ -2157,6 +2292,18 @@ index 1964951..4c82f82 100644
      def tourId = ext.collect { case RoundExt.InTour(id) => id }
      def swissId = ext.collect { case RoundExt.InSwiss(id) => id }
      def simulId = ext.collect { case RoundExt.InSimul(id) => id }
+@@ -93,8 +93,10 @@ object Racer:
+ 
+ opaque type Sri = String
+ object Sri extends OpaqueString[Sri]:
++  private val valid = "[A-Za-z0-9_-]{8,24}".r
+   def random() = Sri(SecureRandom.nextString(12))
+-  def from(str: String): Option[Sri] = Option.unless(str.contains(' '))(str)
++  def parse(str: String): Option[Sri] = Option.when(valid.matches(str))(Sri(str))
++  def parse(value: Option[String]): Option[Sri] = value.flatMap(parse)
+ 
+ opaque type Flag = String
+ object Flag extends OpaqueString[Flag]:
 diff --git a/src/main/scala/Bus.scala b/src/main/scala/Bus.scala
 index 9e02fb9..5d250be 100644
 --- a/src/main/scala/Bus.scala
@@ -2329,11 +2476,15 @@ index 0000000..ac84d08
 +      case List("tournament:write") => Some(Tournament)
 +      case _ => None
 diff --git a/src/main/scala/netty/ActorChannelConnector.scala b/src/main/scala/netty/ActorChannelConnector.scala
-index 1f70ab4..f8f06a7 100644
+index 1f70ab4..155fedb 100644
 --- a/src/main/scala/netty/ActorChannelConnector.scala
 +++ b/src/main/scala/netty/ActorChannelConnector.scala
-@@ -40,12 +40,19 @@ final private class ActorChannelConnector(
-   def apply(endpoint: Endpoint, channel: Channel): Unit =
+@@ -37,15 +37,25 @@ final private class ActorChannelConnector(
+       monitor.config.interval.update(interval.get())
+       monitor.config.maxDelay.update(maxDelay.get())
+ 
+-  def apply(endpoint: Endpoint, channel: Channel): Unit =
++  def apply(endpoint: Endpoint, channel: Channel, releaseSri: () => Unit): Unit =
      val clientPromise = Promise[Client]()
      channel.attr(key.client).set(clientPromise.future)
 +    val close = ActorChannelConnector.closeHandshake(channel)
@@ -2349,12 +2500,15 @@ index 1f70ab4..f8f06a7 100644
 +    clients ! Clients.Control.Start(
 +      endpoint.behavior(channelEmit),
 +      clientPromise,
-+      Some(() => close(1001, "Session ended"))
++      Some(() => {
++        releaseSri()
++        close(1001, "Session ended")
++      })
 +    )
      channel.closeFuture.addListener:
        new GenericFutureListener[NettyFuture[Void]]:
          def operationComplete(f: NettyFuture[Void]): Unit =
-@@ -54,10 +61,6 @@ final private class ActorChannelConnector(
+@@ -54,10 +64,6 @@ final private class ActorChannelConnector(
            }
  
    private def emitToChannel(channel: Channel, withFlush: Boolean): ClientEmit =
@@ -2365,7 +2519,7 @@ index 1f70ab4..f8f06a7 100644
      case ipc.ClientIn.RoundPingFrameNoFlush =>
        channel.write { PingWebSocketFrame(Unpooled.copyLong(System.currentTimeMillis())) }
      case in if withFlush || flushThread.isCompleted || !config.isFlushQEnabled() =>
-@@ -91,6 +94,20 @@ final private class ActorChannelConnector(
+@@ -91,6 +97,20 @@ final private class ActorChannelConnector(
      }
  
  object ActorChannelConnector:
@@ -2387,10 +2541,29 @@ index 1f70ab4..f8f06a7 100644
      private val queue = java.util.concurrent.ConcurrentLinkedQueue[Channel]()
      private val size = java.util.concurrent.atomic.AtomicInteger()
 diff --git a/src/main/scala/util/RequestHeader.scala b/src/main/scala/util/RequestHeader.scala
-index 0994d7f..9951506 100644
+index 0994d7f..ab9b80a 100644
 --- a/src/main/scala/util/RequestHeader.scala
 +++ b/src/main/scala/util/RequestHeader.scala
-@@ -44,7 +44,7 @@ final class RequestHeader(val uri: RequestUri, val ip: IpAddress, val headers: R
+@@ -40,11 +40,25 @@ final class RequestHeader(val uri: RequestUri, val ip: IpAddress, val headers: R
+     case RequestHeader.lichessMobileSriRegex(sri) => Some(sri)
+     case _ => None
+ 
+-  def uncheckedSri: Option[String] = isLichessMobile.so(lichessMobileSri).orElse(queryParameter("sri"))
++  private def mobileSriSupplied = isLichessMobile && headers.userAgent.contains(" sri:")
++
++  def withoutSri: Boolean =
++    try !mobileSriSupplied && !qsd.parameters.containsKey("sri")
++    catch case _: IllegalArgumentException => false
++
++  def uncheckedSri: Option[String] =
++    try
++      val query = Option(qsd.parameters.get("sri"))
++      if mobileSriSupplied then
++        lichessMobileSri.filter: sri =>
++          headers.userAgent.indexOf(" sri:") == headers.userAgent.lastIndexOf(" sri:") &&
++            query.forall(values => values.size == 1 && values.get(0) == sri)
++      else query.filter(_.size == 1).map(_.get(0))
++    catch case _: IllegalArgumentException => None // malformed URL encoding
  
    def flag: Option[Flag] = queryParameter("flag").flatMap(Flag.make)
  
@@ -2398,6 +2571,15 @@ index 0994d7f..9951506 100644
 +  def name: String = s"$path UA: ${headers.userAgent}"
  
    override def toString = s"$name origin: ${headers.origin}"
+ 
+@@ -55,7 +69,7 @@ object RequestHeader:
+ 
+   private val t3WebOrigins = Set("http://localhost:3003", "https://taketaketake.com")
+ 
+-  private val lichessMobileSriRegex = """sri:(\S+)""".r.unanchored
++  private val lichessMobileSriRegex = """ sri:([A-Za-z0-9_-]{8,24})(?= |\z)""".r.unanchored
+ 
+   case class Headers(origin: Origin, userAgent: String, cookie: Option[String], authorization: Option[String])
  
 diff --git a/src/test/scala/SocketCloseTest.scala b/src/test/scala/SocketCloseTest.scala
 new file mode 100644
@@ -2524,3 +2706,363 @@ new file mode 100644
 +    assertEquals(online(last.disconnect(user, None)), "r/ons testgame")
 +    assertEquals(online(anon), "r/ons testgame")
 +    assert(anon.disconnect(None, None).isEmpty)
+diff --git a/src/main/scala/netty/RequestHandler.scala b/src/main/scala/netty/RequestHandler.scala
+index 6869600..b13e7aa 100644
+--- a/src/main/scala/netty/RequestHandler.scala
++++ b/src/main/scala/netty/RequestHandler.scala
+@@ -13,38 +13,49 @@ import io.netty.handler.codec.http.{
+ 
+ import lila.ws.util.RequestUri
+ 
+-final private class RequestHandler(router: Router, useNginxForwardedIp: Boolean)(using Executor)
++final private class RequestHandler(router: Router, useNginxForwardedIp: Boolean)
+     extends SimpleChannelInboundHandler[FullHttpRequest](
+       false // do not automatically release req
+     ):
+ 
++  private var received = false
++
+   override def channelRead0(ctx: ChannelHandlerContext, req: FullHttpRequest): Unit =
++    // Only one upgrade may ever own this channel, including during an asynchronous lookup.
++    if received then
++      req.release()
++      ctx.close()
++      return
++    received = true
++    given Executor = Executor.fromExecutor(ctx.executor())
+     val ip = findClientIpAddressOrBreak(ctx, req)
+     val headers = util.RequestHeader.makeHeaders(req.headers)
+-    val request = util.RequestHeader(RequestUri(req.uri), ip, headers)
+-    router(request).foreach:
+-      case Left(status) =>
+-        sendErrorResponse(
+-          ctx,
+-          DefaultFullHttpResponse(req.protocolVersion(), status, Unpooled.EMPTY_BUFFER)
+-        )
+-        req.release()
++    val request =
++      try util.RequestHeader(RequestUri(req.uri), ip, headers)
++      catch
++        case _: IllegalArgumentException =>
++          sendErrorResponse(ctx, req, HttpResponseStatus.BAD_REQUEST)
++          return
++    router(request).recover { case scala.util.control.NonFatal(_) =>
++      Monitor.websocketError("routing")
++      Left(HttpResponseStatus.INTERNAL_SERVER_ERROR)
++    }.foreach:
++      case _ if !ctx.channel.isActive => req.release()
++      case Left(status) => sendErrorResponse(ctx, req, status)
+       case Right(_) if req.method != HttpMethod.GET =>
+-        val response = DefaultFullHttpResponse(
+-          req.protocolVersion(),
+-          HttpResponseStatus.METHOD_NOT_ALLOWED,
+-          Unpooled.EMPTY_BUFFER
+-        )
+-        response.headers.set(HttpHeaderNames.ALLOW, "GET")
+-        sendErrorResponse(ctx, response)
+-        req.release()
++        sendErrorResponse(ctx, req, HttpResponseStatus.METHOD_NOT_ALLOWED)
++      case Right(endpoint) if !SriOwnership.reserve(ctx.channel, endpoint.req.sri, endpoint.req.user) =>
++        sendErrorResponse(ctx, req, HttpResponseStatus.CONFLICT)
+       case Right(endpoint) =>
+         Monitor.mobile.connect(request)
+         // Forward to ProtocolHandler with endpoint attribute
+         ctx.channel.attr(ProtocolHandler.key.endpoint).set(endpoint)
+         ctx.fireChannelRead(req)
+ 
+-  private def sendErrorResponse(ctx: ChannelHandlerContext, response: DefaultFullHttpResponse) =
++  private def sendErrorResponse(ctx: ChannelHandlerContext, req: FullHttpRequest, status: HttpResponseStatus) =
++    val response = DefaultFullHttpResponse(req.protocolVersion(), status, Unpooled.EMPTY_BUFFER)
++    if status == HttpResponseStatus.METHOD_NOT_ALLOWED then response.headers.set(HttpHeaderNames.ALLOW, "GET")
++    req.release()
+     val f = ctx.writeAndFlush(response)
+     f.addListener(ChannelFutureListener.CLOSE)
+ 
+diff --git a/src/main/scala/netty/ProtocolHandler.scala b/src/main/scala/netty/ProtocolHandler.scala
+index 7bb6642..acf42a8 100644
+--- a/src/main/scala/netty/ProtocolHandler.scala
++++ b/src/main/scala/netty/ProtocolHandler.scala
+@@ -25,8 +25,8 @@ final private class ProtocolHandler(connector: ActorChannelConnector)
+   override def userEventTriggered(ctx: ChannelHandlerContext, evt: java.lang.Object): Unit =
+     evt match
+       case _: WebSocketServerProtocolHandler.HandshakeComplete =>
+-        // Monitor.count.handshake.inc
+-        connector(ctx.channel.attr(key.endpoint).get, ctx.channel)
++        SriOwnership.handoff(ctx.channel): release =>
++          connector(ctx.channel.attr(key.endpoint).get, ctx.channel, release)
+       case _ =>
+     super.userEventTriggered(ctx, evt)
+ 
+diff --git a/src/main/scala/netty/SriOwnership.scala b/src/main/scala/netty/SriOwnership.scala
+new file mode 100644
+index 0000000..e05c067
+--- /dev/null
++++ b/src/main/scala/netty/SriOwnership.scala
+@@ -0,0 +1,44 @@
++package lila.ws.netty
++
++import io.netty.channel.{ Channel, ChannelFuture }
++import io.netty.util.AttributeKey
++import scala.collection.mutable
++import scala.util.control.NonFatal
++
++import lila.ws.{ Sri, User }
++
++/** The SRI bus is shared by all endpoints in this gateway. Only a verified account
++  * can prove that an overlapping connection belongs to the same player.
++  */
++private[netty] object SriOwnership:
++  private final class Owner(val user: Option[User.Id]):
++    var connections = 0
++
++  private val owners = mutable.HashMap.empty[Sri, Owner]
++  private val pending = AttributeKey.valueOf[() => Unit]("pendingSri")
++
++  def reserve(channel: Channel, sri: Sri, user: Option[User.Id]): Boolean = synchronized:
++    val owner = owners.getOrElseUpdate(sri, new Owner(user))
++    if owner.connections > 0 && (user.isEmpty || owner.user != user) then false
++    else
++      owner.connections += 1
++      val slot = channel.attr(pending)
++      slot.set(() => release(sri, owner))
++      // Until the upgrade completes there is no actor to clean up a failed handshake.
++      channel.closeFuture.addListener((_: ChannelFuture) => Option(slot.getAndSet(null)).foreach(_()))
++      true
++
++  private def release(sri: Sri, owner: Owner): Unit = synchronized:
++    owner.connections -= 1
++    if owner.connections == 0 then owners.remove(sri)
++
++  // After handoff, wait for actor termination and bus unsubscription, even on TCP close.
++  def handoff(channel: Channel)(start: (() => Unit) => Unit): Unit =
++    Option(channel.attr(pending).getAndSet(null)) match
++      case None => channel.close()
++      case Some(release) =>
++        try start(release)
++        catch
++          case NonFatal(error) =>
++            release()
++            throw error
+diff --git a/src/test/scala/SriTest.scala b/src/test/scala/SriTest.scala
+new file mode 100644
+index 0000000..c4b51b9
+--- /dev/null
++++ b/src/test/scala/SriTest.scala
+@@ -0,0 +1,124 @@
++package lila.ws
++
++import com.typesafe.config.ConfigFactory
++import io.netty.handler.codec.http.HttpResponseStatus
++import java.net.URLEncoder
++import java.nio.charset.StandardCharsets.UTF_8
++import lila.ws.util.{ RequestHeader, RequestUri }
++import lila.ws.ipc.{ LilaIn, LilaOut }
++
++final class SriTest extends munit.FunSuite:
++  private given Executor = parasitic
++  private val config = ConfigFactory.load()
++  private val auth = new Auth(null, null, config)
++  private val controller = new Controller(config, null, auth, null, null)
++  private val chosen = List("ab_CD-12", "web_12-xy9Ab", "0123456789ABCDEF", "a" * 18, "0" * 24)
++  private val invalid = List("", "short77", "a" * 25, "a" * 2048, "abcdefgh\n", "abc棋12345", "abc/12345") ++
++    List(' ', ',', ':', '\t', '\r', '\n', '\u0000').map(c => s"bad${c}sri1234")
++
++  private def header(query: String, agent: String = "LiXiangQi-Mobile/1") =
++    new RequestHeader(
++      RequestUri(s"/lobby/socket/v5$query"),
++      IpAddress("127.0.0.1"),
++      RequestHeader.Headers("", agent, None, None)
++    )
++
++  test("the optional and string parsers enforce the same complete token"):
++    assertEquals(Sri.parse(None), None)
++    chosen.foreach: value =>
++      assertEquals(Sri.parse(value), Some(Sri(value)))
++      assertEquals(Sri.parse(Some(value)), Some(Sri(value)))
++    invalid.foreach: value =>
++      assertEquals(Sri.parse(value), None)
++      assertEquals(Sri.parse(Some(value)), None)
++
++  test("missing, duplicated or malformed query IDs fail before authentication"):
++    val withoutAuth = new Controller(config, null, null, null, null)
++    val queries = List("", "?sri=bad%zz", "?sri=abcdefgh&sri=abcdefgh") ++
++      invalid.map(id => "?sri=" + URLEncoder.encode(id, UTF_8))
++    Future.traverse(queries): query =>
++      val req = header(query)
++      assertEquals(auth.anonSecretFromReq(req), None)
++      withoutAuth.lobby(req).map(result => assertEquals(result, Left(HttpResponseStatus.BAD_REQUEST)))
++
++  test("valid web, mobile lobby, tournament and presence IDs reach the endpoint unchanged"):
++    Future.traverse(chosen): id =>
++      val req = header(s"?sri=$id")
++      assertEquals(auth.anonSecretFromReq(req), Some(id))
++      controller.lobby(req).map(result => assertEquals(result.map(_.req.sri), Right(Sri(id))))
++
++  test("the public API still assigns its own socket ID and rejects malformed explicit IDs"):
++    val clientId = "explicitClientChoice"
++    for
++      generated <- controller.api(header(""))
++      supplied <- controller.api(header(s"?sri=$clientId"))
++      invalid <- controller.api(header("?sri=short"))
++      duplicate <- controller.api(header(s"?sri=$clientId&sri=$clientId"))
++      broken <- controller.api(header("?sri=bad%zz"))
++    yield
++      for result <- List(generated, supplied) do
++        val sri = result.toOption.get.req.sri
++        assertEquals(Sri.parse(sri.value), Some(sri))
++        assertNotEquals(sri, Sri(clientId))
++      for result <- List(invalid, duplicate, broken) do
++        assertEquals(result, Left(HttpResponseStatus.BAD_REQUEST))
++
++  test("a mobile header accepts a whole token only, with no conflicting query value"):
++    def agent(id: String) = s"Lichess Mobile/1 as:anon sri:$id os:Android/16 dev:test"
++    val mobile = "abcdefghijklmnop"
++    assertEquals(auth.anonSecretFromReq(header("", agent(mobile))), Some(mobile))
++    assertEquals(auth.anonSecretFromReq(header(s"?sri=$mobile", agent(mobile))), Some(mobile))
++    assertEquals(auth.anonSecretFromReq(header("?sri=other123", agent(mobile))), None)
++    assertEquals(auth.anonSecretFromReq(header("", agent(mobile) + " sri:other123")), None)
++    for id <- List("a" * 25, "short", s"$mobile,x", s"$mobile:foo", s"$mobile/") do
++      assertEquals(auth.anonSecretFromReq(header("", agent(id))), None)
++      assertEquals(auth.anonSecretFromReq(header(s"?sri=$mobile", agent(id))), None)
++
++  test("lobby batches describe only current members across handoffs and fast reconnects"):
++    val sent = scala.collection.mutable.ArrayBuffer.empty[String]
++    val members = new Lobby.Members(msg => sent += msg.write)
++    val id = Sri("abcdefghijklmnop")
++    val user = Some(User.Id("棋手一"))
++    assert(members.join(id, user))
++    assert(!members.join(id, user))
++    assert(!members.leave(id))
++    members.flush(Vector(id))
++    assertEquals(sent.toList, List("connect/sris abcdefghijklmnop 棋手一"))
++    sent.clear()
++    assert(members.leave(id))
++    assert(members.join(id, user))
++    members.flush(Vector(id, id))
++    assertEquals(sent.toList, List("connect/sris abcdefghijklmnop 棋手一"))
++    assert(members.leave(id))
++    members.flush(Vector(id))
++    assertEquals(sent.last, "disconnect/sris abcdefghijklmnop")
++
++  test("a replacement clears its predecessor before its first command, even before the next batch"):
++    val id = Sri("account_change")
++    for
++      first <- List(Some(User.Id("alice")), None)
++      other <- List(Some(User.Id("bob")), None)
++    do
++      val sent = scala.collection.mutable.ArrayBuffer.empty[LilaIn.Lobby]
++      val members = new Lobby.Members(msg => sent += msg)
++      assert(members.join(id, first))
++      members.flush(Vector(id))
++      sent.clear()
++      assert(members.leave(id))
++      assert(members.join(id, other))
++      assertEquals(sent.toList, List(LilaIn.DisconnectSris(Vector(id))))
++      members.flush(Vector(id, id))
++      assertEquals(sent.size, 2)
++      assertEquals(sent.last, LilaIn.ConnectSris(Vector(id -> other)))
++
++  test("direct messages and pairing lists only address valid socket IDs"):
++    val id = "web_12-xy9Ab"
++    val game = "abcdefgh1234"
++    assertEquals(LilaOut.read(s"lobby/pairings $id:$game"),
++      Some(LilaOut.LobbyPairings(List(Sri(id) -> Game.FullId(game)))))
++    assert(LilaOut.read(s"tell/sri $id {}").isDefined)
++    assert(LilaOut.read(s"tell/sris $id,abcdefgh {}").isDefined)
++    assertEquals(LilaOut.read(s"lobby/pairings $id:$game,bad:$game"), None)
++    assertEquals(LilaOut.read(s"tell/sri $id: {}"), None)
++    assertEquals(LilaOut.read(s"tell/sris $id,bad {}"), None)
++    assertEquals(LilaOut.read(s"tell/sris $id, {}"), None)
+diff --git a/src/test/scala/SriOwnershipTest.scala b/src/test/scala/SriOwnershipTest.scala
+new file mode 100644
+index 0000000..9b414b0
+--- /dev/null
++++ b/src/test/scala/SriOwnershipTest.scala
+@@ -0,0 +1,87 @@
++package lila.ws.netty
++
++import com.typesafe.config.ConfigFactory
++import io.netty.channel.embedded.EmbeddedChannel
++import io.netty.handler.codec.http.*
++import lila.ws.*
++
++final class SriOwnershipTest extends munit.FunSuite:
++  private given Executor = parasitic
++  private val config = ConfigFactory.load()
++  private val router = new Router(new Controller(config, null, new Auth(null, null, config), null, null))
++  private val alice = Some(User.Id("alice"))
++  private val bob = Some(User.Id("bob"))
++
++  private def request(path: String, ip: String = "127.0.0.1") =
++    val channel = new EmbeddedChannel(new RequestHandler(router, true))
++    val req = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, path)
++    req.headers.set("X-Forwarded-For", ip)
++    channel.writeInbound(req)
++    channel.runPendingTasks()
++    channel
++
++  private def rejected(channel: EmbeddedChannel, expected: HttpResponseStatus): Unit =
++    try
++      val response = channel.readOutbound[FullHttpResponse]()
++      try assertEquals(response.status(), expected)
++      finally response.release()
++      assertEquals(channel.readInbound[FullHttpRequest](), null)
++    finally channel.finishAndReleaseAll()
++
++  test("the upgrade handler rejects malformed IDs and guest collisions across endpoints"):
++    rejected(request("/lobby/socket/v5"), HttpResponseStatus.BAD_REQUEST)
++    rejected(request("/lobby/%zz?sri=abcdefgh"), HttpResponseStatus.BAD_REQUEST)
++    rejected(request("/socket/v5?sri=web_12%2Cxy9Ab"), HttpResponseStatus.BAD_REQUEST)
++    val first = request("/lobby/socket/v5?sri=web_12-xy9Ab")
++    try
++      assert(first.readInbound[FullHttpRequest]().release())
++      rejected(request("/socket/v5?sri=web_12-xy9Ab", "127.0.0.2"), HttpResponseStatus.CONFLICT)
++      rejected(request("/mobile/presence?sri=web_12-xy9Ab"), HttpResponseStatus.CONFLICT)
++    finally first.finishAndReleaseAll()
++    val retry = request("/lobby/socket/v5?sri=web_12-xy9Ab")
++    try assert(retry.readInbound[FullHttpRequest]().release())
++    finally retry.finishAndReleaseAll()
++
++  test("a second upgrade on a pending channel cannot replace or leak its reservation"):
++    val path = "/socket/v5?sri=onlyOnce1"
++    val channel = request(path)
++    try
++      assert(channel.readInbound[FullHttpRequest]().release())
++      val second = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/socket/v5?sri=onlyOnce2")
++      channel.writeInbound(second)
++      channel.runPendingTasks()
++      assertEquals(second.refCnt(), 0)
++      assert(!channel.isActive)
++    finally channel.finishAndReleaseAll()
++    val retry = request(path)
++    try assert(retry.readInbound[FullHttpRequest]().release())
++    finally retry.finishAndReleaseAll()
++
++  test("only the authenticated owner can overlap and ownership lasts until the last actor stops"):
++    val id = Sri("overlap_1234")
++    val first, second, other = new EmbeddedChannel()
++    try
++      assert(SriOwnership.reserve(first, id, alice))
++      assert(SriOwnership.reserve(second, id, alice))
++      assert(!SriOwnership.reserve(other, id, bob))
++      assert(!SriOwnership.reserve(other, id, None))
++      SriOwnership.handoff(first): release =>
++        first.close()
++        second.close()
++        assert(!SriOwnership.reserve(other, id, bob))
++        release()
++      assert(SriOwnership.reserve(other, id, bob))
++    finally List(first, second, other).foreach(_.finishAndReleaseAll())
++
++  test("failed setup releases the claim and a guest cannot overlap the next account"):
++    val id = Sri("setup_failure")
++    val guest, account, other = new EmbeddedChannel()
++    try
++      assert(SriOwnership.reserve(guest, id, None))
++      assert(!SriOwnership.reserve(account, id, alice))
++      intercept[IllegalStateException]:
++        SriOwnership.handoff(guest)(_ => throw new IllegalStateException("setup"))
++      assert(SriOwnership.reserve(account, id, alice))
++      guest.close()
++      assert(!SriOwnership.reserve(other, id, None))
++    finally List(guest, account, other).foreach(_.finishAndReleaseAll())

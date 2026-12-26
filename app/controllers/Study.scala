@@ -391,13 +391,16 @@ final class Study(
       )
 
   def importPgn(id: StudyId) = AuthBody { ctx ?=> me ?=>
-    get("sri").so: sri =>
-      bindForm(StudyForm.importPgn.form)(
-        doubleJsonFormError,
-        data =>
-          doImportPgn(id, data, Sri(sri)): (_, errors) =>
-            errors.fold(NoContent)(BadRequest(_))
-      )
+    ctx.req.queryString
+      .get("sri")
+      .flatMap(Sri.parseQuery)
+      .so: sri =>
+        bindForm(StudyForm.importPgn.form)(
+          doubleJsonFormError,
+          data =>
+            doImportPgn(id, data, sri): (_, errors) =>
+              errors.fold(NoContent)(BadRequest(_))
+        )
   }
 
   def apiImportPgn(id: StudyId) = ScopedBody(_.Study.Write, _.Web.Mobile) { ctx ?=> me ?=>

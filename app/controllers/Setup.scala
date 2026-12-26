@@ -334,13 +334,16 @@ final class Setup(
   ): EssentialAction =
     AnonOrScopedBody(parse.anyContent)(_.Board.Play, _.Web.Mobile, _.Web.Takex3): ctx ?=>
       NoBot:
-        val reqSri = getAs[Sri]("sri")
-        ctx.me match
-          case Some(u) => f(Right(u), reqSri)
-          case None =>
-            reqSri match
-              case Some(sri) => f(Left(sri), reqSri)
-              case None => JsonBadRequest("Authentication required")
+        val requested = ctx.req.queryString.get("sri")
+        val reqSri = requested.flatMap(Sri.parseQuery)
+        if requested.isDefined && reqSri.isEmpty then fuccess(BadRequest)
+        else
+          ctx.me match
+            case Some(u) => f(Right(u), reqSri)
+            case None =>
+              reqSri match
+                case Some(sri) => f(Left(sri), reqSri)
+                case None => JsonBadRequest("Authentication required")
 
   def validateFen = Open:
     get("fen").map(Xiangqi.Fen.fromExternal).filter(Xiangqi.Fen.isValid) match
