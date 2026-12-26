@@ -52,6 +52,28 @@ class AiTurnCoordinatorTest extends munit.FunSuite:
     assert(!coordinator.accepts(original, originalKey, originalRequest.requestId))
     assert(coordinator.accepts(original, originalKey, replayedRequest.requestId))
 
+  test("only bot API moves add pacing to the following computer turn"):
+    val game = play(aiGame(Color.Black))
+    List(false -> 2000L, true -> 2500L).foreach: (afterBot, delayMillis) =>
+      var now = 0L
+      val requests = ListBuffer.empty[FishnetMoveRequest]
+      val scheduled = ListBuffer.empty[(FiniteDuration, AiTurnKey)]
+      val coordinator = AiTurnCoordinator(
+        scheduleDue = (delay, key) => scheduled += delay -> key,
+        tooManyPlies = () => fail("unexpected maximum-ply resignation"),
+        publish = requests += _,
+        currentTimeMillis = () => now
+      )
+      coordinator.observe(game, afterBot = afterBot)
+      val key = AiTurnKey.from(game).getOrElse(fail("missing turn key"))
+      assertEquals(scheduled.toList, List(delayMillis.millis -> key))
+      now = delayMillis - 1
+      coordinator.tick(game)
+      assertEquals(requests.size, 0)
+      now = delayMillis
+      coordinator.due(game, key)
+      assertEquals(requests.map(_.turnKey).toList, List(key))
+
   test("the watchdog retries a current turn with one stable idempotency ID"):
     var now = 10_000L
     val requests = ListBuffer.empty[FishnetMoveRequest]

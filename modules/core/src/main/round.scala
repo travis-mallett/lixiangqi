@@ -22,6 +22,7 @@ enum RoundBus extends NotBuseable:
   case BotPlay(
       playerId: GamePlayerId,
       uci: Xiangqi.Uci,
+      fromBot: Boolean,
       promise: Option[Promise[Unit]] = None,
       receivedAt: Long = nowMillis
   )

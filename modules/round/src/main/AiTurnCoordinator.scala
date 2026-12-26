@@ -23,7 +23,7 @@ private[round] final class AiTurnCoordinator(
 
   private var pending: Option[Pending] = None
 
-  def observe(game: Game, force: Boolean = false): Unit =
+  def observe(game: Game, force: Boolean = false, afterBot: Boolean = false): Unit =
     currentKey(game) match
       case None => pending = none
       case Some(key) =>
@@ -33,7 +33,8 @@ private[round] final class AiTurnCoordinator(
             if force && current.lastAttemptAt.forall(now - _ >= forceDebounce.toMillis) then
               submit(game, current, now)
           case _ =>
-            val delay = thinkDelay(game) | Duration.Zero
+            // Pace automated opponents after their move has been accepted, without charging the mover.
+            val delay = (thinkDelay(game) | Duration.Zero) + (if afterBot then 500.millis else Duration.Zero)
             val now = currentTimeMillis()
             val next = Pending(
               key,

@@ -18,19 +18,21 @@ final class BotPlayer(
   private def clientError[A](msg: String): Fu[A] = fufail(lila.core.round.ClientError(msg))
 
   def apply(pov: Pov, uciStr: String, offeringDraw: Option[Boolean])(using me: Me): Funit =
-    lila.common.LilaFuture.delay((pov.game.hasAi.so(500)).millis):
-      Xiangqi.Uci.from(uciStr) match
-        case Left(error) => clientError(error)
-        case Right(uci) =>
-          lila.mon.bot.moves(me.username.value).increment()
-          if !pov.game.playableBy(pov.color) then clientError("Not your turn, or game already over")
-          else
-            val promise = Promise[Unit]()
-            if pov.player.isOfferingDraw && offeringDraw.has(false) then declineDraw(pov)
-            else if !pov.player.isOfferingDraw && ~offeringDraw then offerDraw(pov)
-            tellRound(pov.gameId, RoundBus.BotPlay(pov.playerId, uci, promise.some))
-            promise.future.recover:
-              case _: lila.core.round.GameIsFinishedError if ~offeringDraw => ()
+    Xiangqi.Uci.from(uciStr) match
+      case Left(error) => clientError(error)
+      case Right(uci) =>
+        lila.mon.bot.moves(me.username.value).increment()
+        if !pov.game.playableBy(pov.color) then clientError("Not your turn, or game already over")
+        else
+          val promise = Promise[Unit]()
+          if pov.player.isOfferingDraw && offeringDraw.has(false) then declineDraw(pov)
+          else if !pov.player.isOfferingDraw && ~offeringDraw then offerDraw(pov)
+          tellRound(
+            pov.gameId,
+            RoundBus.BotPlay(pov.playerId, uci, fromBot = me.isBot, promise = promise.some)
+          )
+          promise.future.recover:
+            case _: lila.core.round.GameIsFinishedError if ~offeringDraw => ()
 
   def chat(gameId: GameId, d: BotForm.ChatData)(using me: Me) =
     (!spam.detect(d.text))

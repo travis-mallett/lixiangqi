@@ -246,7 +246,7 @@ final private class RoundAsyncActor(
       .recover(errorHandler("Banqi computer play"))
 
     case p: RoundBus.BotPlay =>
-      handleMove(p.playerId, p.promise)(player.bot(p.uci, p.receivedAt, this))
+      handleMove(p.playerId, p.promise)(player.bot(p.uci, p.receivedAt, this, p.fromBot))
         .recover(errorHandler("bot play"))
 
     case RoundBus.FishnetPlay(uci, hash, receivedAt) =>
@@ -383,7 +383,7 @@ final private class RoundAsyncActor(
       handle(playerId): pov =>
         takebacker(~takebackBoard)(pov, takeback).map: (events, board) =>
           takebackBoard = board.some
-          this ! ReconcileAiTurn
+          this ! ReconcileAiTurn()
           events
 
     case lila.game.actorApi.NotifyRematch(_, newGame) =>
@@ -459,9 +459,9 @@ final private class RoundAsyncActor(
       proxy.withGame: g =>
         fuccess(aiTurns.observe(g, force = true))
 
-    case ReconcileAiTurn =>
+    case ReconcileAiTurn(afterBot) =>
       proxy.withGame: g =>
-        fuccess(aiTurns.observe(g))
+        fuccess(aiTurns.observe(g, afterBot = afterBot))
 
     case AiMoveDue(key) =>
       proxy.withGame: g =>
@@ -581,7 +581,7 @@ object RoundAsyncActor:
   case class HasUserId(userId: UserId, promise: Promise[Boolean])
   case class SetGameInfo(game: Game, goneWeights: ByColor[Float])
   case object Tick
-  case object ReconcileAiTurn
+  case class ReconcileAiTurn(afterBot: Boolean = false)
   case class AiMoveDue(key: lila.core.fishnet.AiTurnKey)
   case object Stop
   case object WsBoot

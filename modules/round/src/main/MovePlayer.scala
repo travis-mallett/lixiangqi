@@ -25,9 +25,10 @@ final private class MovePlayer(
   private[round] def bot(
       uci: Xiangqi.Uci,
       receivedAt: Long,
-      round: RoundAsyncActor
+      round: RoundAsyncActor,
+      fromBot: Boolean = false
   )(pov: Pov)(using proxy: GameProxy): Fu[Events] =
-    playMove(pov, round, uci, false, botLag, receivedAt)
+    playMove(pov, round, uci, false, botLag, receivedAt, fromBot)
 
   private def playMove(
       pov: Pov,
@@ -35,7 +36,8 @@ final private class MovePlayer(
       uci: Xiangqi.Uci,
       blur: Boolean,
       metrics: MoveMetrics,
-      receivedAt: Long
+      receivedAt: Long,
+      fromBot: Boolean = false
   )(using proxy: GameProxy): Fu[Events] =
     import pov.{ game, color }
     if game.playedPlies >= lila.game.Game.maxPlies then
@@ -50,7 +52,7 @@ final private class MovePlayer(
           case TimedMove.Applied(progress, move, compedLag) =>
             compedLag.foreach: lag =>
               lila.mon.round.move.lag.moveComp.record(lag.millis, TimeUnit.MILLISECONDS)
-            proxy.save(progress) >> postHumanOrBotPlay(round, pov, progress, move)
+            proxy.save(progress) >> postHumanOrBotPlay(round, pov, progress, move, fromBot)
     else if game.finished then fufail(GameIsFinishedError(game.id))
     else if game.aborted then fufail(ClientError(s"$pov game is aborted"))
     else if !game.turnOf(color) then fufail(ClientError(s"$pov not your turn"))
@@ -60,13 +62,14 @@ final private class MovePlayer(
       round: RoundAsyncActor,
       pov: Pov,
       progress: Progress,
-      move: Xiangqi.MoveResult
+      move: Xiangqi.MoveResult,
+      fromBot: Boolean
   )(using GameProxy): Fu[Events] =
     if pov.game.hasAi then uciMemo.add(pov.game, move.move)
     notifyMove(move, progress.game)
     if progress.game.finished then moveFinish(progress.game).dmap { progress.events ::: _ }
     else
-      if progress.game.playableByAi then round ! RoundAsyncActor.ReconcileAiTurn
+      if progress.game.playableByAi then round ! RoundAsyncActor.ReconcileAiTurn(fromBot)
       if pov.opponent.isOfferingDraw then round ! RoundBus.Draw(pov.player.id, false)
       if pov.opponent.isProposingTakeback then round ! RoundBus.Takeback(pov.player.id, false)
       if progress.game.forecastable && !progress.game.playableByAi then round ! ForecastPlay(move.move)
