@@ -56,7 +56,7 @@ function papers() {
 // The scroll can only ask the host to select a step.
 function announce(step) {
   if (window.MapSteps) window.MapSteps.postMessage(String(step));
-  else if (parent !== window) parent.postMessage({ step }, '*');
+  else if (parent !== window) parent.postMessage({ step }, window.location.origin);
 }
 function locate(smooth = true) {
   const rect = paper.getBoundingClientRect();
@@ -163,6 +163,7 @@ addEventListener('resize', () => {
   papers();
 });
 addEventListener('message', e => {
+  if (e.origin !== window.location.origin) return;
   if (e.source === parent && e.data?.course) window.setCourse(e.data.course);
 });
 startScene().then(() => announce(0));

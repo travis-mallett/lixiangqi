@@ -24,7 +24,7 @@ trait CtrlPage(using Executor)
 
     def page(page: Page)(using ctx: Context): Fu[Result] =
       renderPage(page).map: rendered =>
-        val result = s(rendered)
+        val result = s.rendered(rendered)
         if page.flags(PageFlags.crossSiteIsolation) then
           result.withHeaders(crossOriginPolicy.forReq(ctx.req)*)
         else result

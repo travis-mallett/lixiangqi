@@ -9,12 +9,31 @@ import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
 
+object layout:
+  private[web] def metaCsp(value: String): Frag =
+    meta(attr("http-equiv") := "Content-Security-Policy", content := value)
+
+  private[web] def blindModeForm(path: String, blind: Boolean, label: String): Frag =
+    form(id := "blind-mode", action := routes.Main.toggleBlindMode, method := "POST")(
+      input(tpe := "hidden", name := "enable", value := (if blind then "0" else "1")),
+      input(tpe := "hidden", name := "redirect", value := path),
+      button(id := "nvui-button", tpe := "submit")(label),
+      blind.option(
+        frag(
+          "\u00a0-\u00a0",
+          a(href := routes.Cms.lonePage(lila.core.id.CmsPageKey("blind-mode-tutorial")))(
+            "Blind mode tutorial"
+          )
+        )
+      )
+    )
+
 final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
     reportScoreThreshold: () => ScoreThresholds,
     reportScore: () => Int
 ):
   import helpers.{ *, given }
-  import assetHelper.{ defaultCsp, netConfig, cashTag, siteName }
+  import assetHelper.{ netConfig, cashTag, siteName }
 
   val doctype = raw("<!DOCTYPE html>")
   def htmlTag(using lang: Lang) = htmlTagFor(lang.code)
@@ -24,10 +43,8 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
   val charset = raw("""<meta charset="utf-8">""")
   val viewport = raw:
     """<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">"""
-  def metaCsp(csp: ContentSecurityPolicy): Frag = raw:
-    s"""<meta http-equiv="Content-Security-Policy" content="${lila.web.ContentSecurityPolicy.render(csp)}">"""
-  def metaCsp(csp: Option[ContentSecurityPolicy])(using Context, Option[Nonce]): Frag =
-    metaCsp(csp.getOrElse(defaultCsp))
+  def metaCsp(csp: ContentSecurityPolicy.Rendered): Frag = layout.metaCsp(csp.meta)
+
   def systemThemeScript(nonce: Option[Nonce]) =
     embedJsUnsafe(
       "if (window.matchMedia('(prefers-color-scheme: light)')?.matches) " +
@@ -99,18 +116,12 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
     s"""<link id="favicon" rel="icon" type="image/png" sizes="96x96" href="$assetBaseUrl/assets/logo/favicon.png">""" +
       s"""<link rel="apple-touch-icon" sizes="180x180" href="$assetBaseUrl/assets/apple-touch-icon.png">"""
 
-  def blindModeForm(using ctx: Context) = raw:
+  def blindModeForm(using ctx: Context) =
     val btnText =
       if ctx.blind
       then trans.site.disableBlindMode.txt()
       else s"${trans.site.accessibility.txt()} - ${trans.site.enableBlindMode.txt()}"
-    def tutorialLink = ctx.blind.so:
-      val url = routes.Cms.lonePage(lila.core.id.CmsPageKey("blind-mode-tutorial"))
-      s"""&nbsp;-&nbsp;${a(href := url)("Blind mode tutorial")}"""
-
-    s"""<form id="blind-mode" action="${routes.Main.toggleBlindMode}" method="POST"><input type="hidden" name="enable" value="${
-        if ctx.blind then 0 else 1
-      }"><input type="hidden" name="redirect" value="${ctx.req.path}"><button id="nvui-button" type="submit">$btnText</button>$tutorialLink</form>"""
+    layout.blindModeForm(ctx.req.path, ctx.blind, btnText)
 
   def zenZone(using Translate) = spaceless:
     s"""

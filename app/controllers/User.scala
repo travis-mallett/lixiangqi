@@ -113,7 +113,7 @@ final class User(
           page <- renderPage:
             lila.mon.chronoSync(lila.mon.user.segment("renderSync")):
               views.user.show.page.activity(as, info, social)
-        yield status(page).withCanonical(routes.User.show(u.username))
+        yield status.rendered(page).withCanonical(routes.User.show(u.username))
     else
       for
         withPerfs <- env.user.perfsRepo.withPerfs(u)
@@ -301,7 +301,7 @@ final class User(
           .sortBy(_.perfs.xiangqiRank.fold(Int.MinValue)(_.score.value))(using Ordering.Int.reverse)
         page <- renderPage:
           views.user.list(sorted, presence.anonymous, leaderboards, puzzles, flags, other)
-      yield Ok(page),
+      yield Ok.rendered(page),
       json = leaderboardJson(track, puzzleMode)
     )
 
@@ -579,7 +579,7 @@ final class User(
                   lila.relation.Related(u, nb.some, followable, _)
             }
         page <- renderPage(views.relation.opponents(user, relateds))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }
 
   def perfStat(username: UserStr, perfKey: PerfKey) = Open:

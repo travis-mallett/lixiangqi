@@ -495,11 +495,11 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       passwordResetPage(variant, form | env.security.forms.passwordReset, fail)
 
   def passwordReset = Open:
-    renderPasswordReset(none, fail = none, AuthVariant.Lichess).map { Ok(_) }
+    renderPasswordReset(none, fail = none, AuthVariant.Lichess).map { Ok.rendered(_) }
 
   def passwordResetTakex3 = Open:
     withTakex3Referrer(routes.Auth.passwordReset):
-      renderPasswordReset(none, fail = none, AuthVariant.Takex3).map { Ok(_) }
+      renderPasswordReset(none, fail = none, AuthVariant.Takex3).map { Ok.rendered(_) }
 
   def passwordResetApply = OpenBody:
     servePasswordResetApply(AuthVariant.Lichess)
@@ -512,7 +512,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
 
   private def servePasswordResetApply(variant: AuthVariant)(using BodyContext[?]) =
     def badRequest(msg: String): Fu[Result] =
-      renderPasswordReset(none, fail = msg.some, variant).map(BadRequest(_))
+      renderPasswordReset(none, fail = msg.some, variant).map(BadRequest.rendered(_))
     env.security.turnstile
       .verify()
       .flatMap:
@@ -520,7 +520,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
           forms.passwordReset
             .bindFromRequest()
             .fold(
-              err => renderPasswordReset(err.some, fail = "".some, variant).map { BadRequest(_) },
+              err => renderPasswordReset(err.some, fail = "".some, variant).map { BadRequest.rendered(_) },
               data =>
                 env.security.passwordReset
                   .limiter(data.email -> req.ipAddress, badRequest("Too many requests")):
@@ -684,7 +684,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
 
   private def passwordResetSuccessResult(variant: AuthVariant)(using Context, Option[AuthCustomUi]) =
     variant match
-      case AuthVariant.Takex3 => renderPage(views.authTakex3.passwordResetSuccess).map(page => Ok(page))
+      case AuthVariant.Takex3 =>
+        renderPage(views.authTakex3.passwordResetSuccess).map(page => Ok.rendered(page))
       // The reset link is no longer valid after the password changes.
       case AuthVariant.Lichess => fuccess(Redirect(routes.Lobby.home))
 

@@ -1,10 +1,26 @@
 package lila.web
 
-import lila.core.config.AssetDomain
+import lila.core.config.{ AssetDomain, ImageGetOrigin }
+import lila.ui.ContentSecurityPolicy as Policy
 
 object ContentSecurityPolicy:
 
-  def page(assetDomain: AssetDomain, connectSrcs: List[String]) =
+  private val thumbnailSources = List(
+    "https://i.ytimg.com",
+    "https://*.ytimg.com",
+    "https://img.youtube.com",
+    "https://*.hdslb.com",
+    "https://*.biliimg.com",
+    "https://*.bilivideo.com",
+    "https://*.jtvnw.net",
+    "https://*.ttvnw.net",
+    "https://*.googleusercontent.com"
+  )
+
+  private def images(asset: AssetDomain, pictures: ImageGetOrigin) =
+    List("'self'", "blob:", "data:", asset.value, pictures.value) ::: thumbnailSources
+
+  def page(assetDomain: AssetDomain, pictures: ImageGetOrigin, connectSrcs: List[String]) =
     lila.ui.ContentSecurityPolicy(
       defaultSrc = List("'self'", assetDomain.value),
       connectSrc = "'self'" :: "blob:" :: "data:" :: connectSrcs,
@@ -18,28 +34,44 @@ object ContentSecurityPolicy:
         "player.vimeo.com"
       ),
       workerSrc = List("'self'", assetDomain.value, "blob:"),
-      imgSrc = List("'self'", "blob:", "data:", "*"),
+      imgSrc = images(assetDomain, pictures),
       mediaSrc = List("'self'", "blob:", assetDomain.value),
       scriptSrc = List("'self'", assetDomain.value),
       fontSrc = List("'self'", assetDomain.value),
       baseUri = List("'none'")
     )
 
-  def embed(assetDomain: AssetDomain) =
+  def embed(assetDomain: AssetDomain, pictures: ImageGetOrigin) =
     lila.ui.ContentSecurityPolicy(
       defaultSrc = List("'self'", assetDomain.value),
       connectSrc = List("'self'", "blob:", "data:", assetDomain.value),
       styleSrc = List("'self'", "'unsafe-inline'", assetDomain.value),
       frameSrc = Nil,
       workerSrc = Nil,
-      imgSrc = List("'self'", "blob:", "data:", "*"),
+      imgSrc = images(assetDomain, pictures),
       mediaSrc = Nil,
       scriptSrc = List("'self'", assetDomain.value),
       fontSrc = List("'self'", assetDomain.value),
-      baseUri = List("'none'")
+      baseUri = List("'none'"),
+      embeddable = true
     )
 
-  def render(csp: lila.ui.ContentSecurityPolicy): String =
+  // Appearance settings preview the user's chosen HTTPS image without navigating.
+  def withBackground(csp: Policy, picker: Boolean, saved: Option[String]): Policy =
+    val source =
+      if picker then Some("https:")
+      else
+        saved.flatMap: url =>
+          val absolute = if url.startsWith("//") then s"https:$url" else url
+          scala.util
+            .Try(java.net.URI.create(absolute))
+            .toOption
+            .collect:
+              case uri if uri.getScheme == "https" && uri.getHost != null =>
+                "https://" + uri.getHost + (if uri.getPort < 0 then "" else s":${uri.getPort}")
+    source.fold(csp)(origin => csp.copy(imgSrc = origin :: csp.imgSrc))
+
+  private def directives(csp: Policy): String =
     import csp.*
     List(
       "default-src " -> defaultSrc,
@@ -51,8 +83,17 @@ object ContentSecurityPolicy:
       "media-src " -> mediaSrc,
       "script-src " -> scriptSrc,
       "font-src " -> fontSrc,
-      "base-uri " -> baseUri
+      "base-uri " -> baseUri,
+      "object-src " -> List("'none'"),
+      "form-action " -> formAction
     ).collect {
       case (directive, sources) if sources.nonEmpty =>
         sources.mkString(directive, " ", ";")
     }.mkString(" ")
+
+  def render(csp: Policy): Policy.Rendered = Policy.Rendered(directives(csp), csp.embeddable)
+
+  def headers(policy: Policy.Rendered): List[PairOf[String]] =
+    val ancestors = if policy.embeddable then "*" else "'self'"
+    ("Content-Security-Policy" -> s"${policy.meta} frame-ancestors $ancestors;") ::
+      (!policy.embeddable).so(List("X-Frame-Options" -> "SAMEORIGIN"))

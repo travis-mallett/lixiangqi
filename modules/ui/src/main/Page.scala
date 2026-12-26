@@ -71,7 +71,8 @@ case class Page(
 
   def markdownTextarea = css("bits.markdownTextarea").js(Esm("bits.markdownTextarea"))
 
-final class RenderedPage(val html: String)
+// A single request can render more than one candidate. Return the policy of the selected document.
+final class RenderedPage(val html: String, val policy: ContentSecurityPolicy.Rendered)
 
 // when we want to return some random HTML and not a full page,
 // usually during an XHR request

@@ -29,7 +29,7 @@ final class AuthorizeUi(helpers: Helpers)(
       .css("bits.oauth")
       .js(Esm("bits.oauth"))
       .flag(_.noHeader)
-      .csp(_.withLegacyUnsafeInlineScripts):
+      .csp(_.withLegacyUnsafeInlineScripts.withOAuthRedirect):
         main(
           cls := s"oauth box box-pad force-ltr${cssClass.so(c => " oauth--" + c)}"
         )(

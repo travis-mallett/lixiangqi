@@ -20,12 +20,12 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
 
   def page(mode: String) = Open:
     renderPage(if mode == "local" then views.round.threeKingdoms(mode) else views.threeKingdoms.page(mode))
-      .map(Ok(_))
+      .map(Ok.rendered(_))
 
   def game(id: GameId) = Open:
     Found(feature.repo.byId(id)): game =>
       renderPage(views.round.threeKingdoms("game", Json.obj("game" -> feature.json(game, history = true))))
-        .map(Ok(_))
+        .map(Ok.rendered(_))
 
   def roundBootstrap(id: GameId) = Open:
     Found(feature.repo.byId(id)): game =>
@@ -36,7 +36,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
       )
 
   def historyPage(username: UserStr) = Open:
-    renderPage(views.threeKingdoms.page("history", Json.obj("user" -> username.value))).map(Ok(_))
+    renderPage(views.threeKingdoms.page("history", Json.obj("user" -> username.value))).map(Ok.rendered(_))
 
   def challengePage(id: GameId) = AuthOrScoped(_.Mobile.Play) { ctx ?=> me ?=>
     feature.challenges
@@ -50,7 +50,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
           fuccess(Redirect(destination))
         case Some(challenge) if challenge.users.contains(me.userId) =>
           renderPage(views.threeKingdoms.page("challenge", Json.obj("challenge" -> challengeJson(challenge))))
-            .map(Ok(_))
+            .map(Ok.rendered(_))
         case _ => fuccess(NotFound)
   }
 

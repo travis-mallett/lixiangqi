@@ -185,7 +185,7 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
           page <- renderPage(
             views.tournament.list.home(scheduled, enterable, finished, winners, scheduleJson)
           )
-        yield Ok(page).noCache,
+        yield Ok.rendered(page).noCache,
         json = Ok(scheduleJson)
       )
     yield response
@@ -198,7 +198,7 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
       winners <- env.tournament.winners.all
       _ <- env.user.lightUserApi.preloadMany(winners.userIds)
       page <- renderPage(views.tournament.list.leaderboard(winners))
-    yield Ok(page)
+    yield Ok.rendered(page)
 
   private[controllers] def canHaveChat(tour: Tour, json: Option[JsObject])(using ctx: Context): Boolean =
     tour.hasChat && ctx.kid.no && ctx.noBot &&
@@ -252,7 +252,7 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
               page <- renderPage(views.tournament.show(tour, verdicts, json, chat, streamers, shieldOwner))
             yield
               env.tournament.lilaHttp.hit(tour)
-              Ok(page).noCache
+              Ok.rendered(page).noCache
         ,
         json = for
           playerInfoExt <- getUserStr("playerInfo").map(_.id).so(api.playerInfo(tour, _))
@@ -553,7 +553,7 @@ final class Tournament(env: Env, apiC: => Api)(using org.apache.pekko.stream.Mat
       history <- env.tournament.shieldApi.history(5.some)
       _ <- env.user.lightUserApi.preloadMany(history.userIds)
       page <- renderPage(views.tournament.list.shields(history))
-    yield Ok(page)
+    yield Ok.rendered(page)
 
   def categShields(k: String) = Open:
     FoundPage(env.tournament.shieldApi.byCategKey(k)): (categ, awards) =>

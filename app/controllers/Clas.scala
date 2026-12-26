@@ -93,7 +93,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
           tours <- env.teamInfo.clasTournaments(clas)
           tourUi = views.clas.clasTournaments(tours)
           page <- renderPage(views.clas.teacherDashboard.overview(clas, students, tourUi))
-        yield Ok(page)
+        yield Ok.rendered(page)
       ,
       forStudent = (clas, students) =>
         for
@@ -110,7 +110,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
               students,
               views.clas.clasTournaments(tours)
             )
-        yield Ok(page),
+        yield Ok.rendered(page),
       orDefault = _ =>
         isGranted(_.AccountInfo).so(FoundPage(env.clas.api.clas.byId(id)): clas =>
           env.clas.api.student.allWithUsers(clas).flatMap { students =>
@@ -213,7 +213,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
       for
         data <- env.clas.bulk.load(clas)
         page <- renderPage(views.clas.teacherDashboard.bulkActions(data))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }
 
   def bulkActionsPost(id: ClasId) = SecureBody(_.Teacher) { ctx ?=> me ?=>
@@ -261,7 +261,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
         invites <- env.clas.api.invite.listPending(clas)
         login <- getBool("codes").so(env.clas.login.get(clas.id))
         page <- renderPage(views.clas.teacherDashboard.students(clas, students, invites, login))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }
 
   def progress(id: ClasId, perfKey: PerfKey, days: Days) = Secure(_.Teacher) { ctx ?=> me ?=>
@@ -274,7 +274,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
               progress <- env.clas.progressApi(perfKey, days, students)
               students <- env.clas.api.student.withPerf(students, perfKey)
               page <- renderPage(views.clas.teacherDashboard.progress(clas, students, progress))
-            yield Ok(page)
+            yield Ok.rendered(page)
         }
   }
 
@@ -337,7 +337,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
           inviteForm = env.clas.forms.student.invite(clas)
           page <- renderPage:
             views.clas.student.form(clas, students, inviteForm, createForm, nbStudents, created)
-        yield Ok(page)
+        yield Ok.rendered(page)
   }
 
   def studentCreate(id: ClasId) = SecureBody(_.Teacher) { ctx ?=> me ?=>
@@ -372,7 +372,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
         nbStudents <- env.clas.api.student.count(clas.id)
         form = env.clas.forms.student.manyCreate(lila.clas.Clas.maxStudents - nbStudents)
         page <- renderPage(views.clas.student.manyForm(clas, students, form, nbStudents, created))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }
 
   def studentManyCreate(id: ClasId) = SecureBody(_.Teacher) { ctx ?=> me ?=>
@@ -427,7 +427,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
             .headOption
             .map(_.password.value)
           page <- renderPage(views.clas.student.show(clas, students, withManagingClas, activity, password))
-        yield Ok(page)
+        yield Ok.rendered(page)
   }
 
   def studentEdit(id: ClasId, username: UserStr) = Secure(_.Teacher) { ctx ?=> me ?=>

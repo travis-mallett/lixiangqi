@@ -16,8 +16,9 @@ object embed:
       i18nModules: List[I18nModule.Selector] = Nil
   )(body: Modifier*)(using
       ctx: EmbedContext
-  ) = lila.ui.Snippet:
-    frag(
+  ) =
+    val policy = lila.web.ContentSecurityPolicy.render(csp(embedCsp.withNonce(ctx.nonce).withInlineIconFont))
+    val content = frag(
       page.ui.doctype,
       page.ui.htmlTag(using ctx.lang)(
         cls := Option.unless(ctx.uiTheme == lila.pref.UiThemes.system.key)(ctx.uiTheme),
@@ -26,7 +27,7 @@ object embed:
           page.colorScheme(ctx.uiTheme),
           page.ui.viewport,
           embedRobots,
-          page.ui.metaCsp(csp(embedCsp.withNonce(ctx.nonce).withInlineIconFont)),
+          page.ui.metaCsp(policy),
           st.headTitle(title),
           (ctx.uiTheme == lila.pref.UiThemes.system.key).option(page.ui.systemThemeScript(ctx.nonce.some)),
           page.pieceSetImages.load(ctx.pieceSet, lila.pref.PieceSets.assets(ctx.pieceSet)),
@@ -48,6 +49,7 @@ object embed:
         )
       )
     )
+    lila.ui.RenderedPage(content.render, policy)
 
   private def bodyModifiers(using ctx: EmbedContext) = List(
     cls := "board-embed",
@@ -82,9 +84,11 @@ object embed:
       pageModule: Option[PageModule] = None,
       csp: Update[ContentSecurityPolicy] = identity,
       i18nModules: List[I18nModule.Selector] = Nil
-  )(body: Modifier*)(using ctx: EmbedContext) = lila.ui.Snippet:
+  )(body: Modifier*)(using ctx: EmbedContext) =
+    val policy =
+      lila.web.ContentSecurityPolicy.render(csp(basicCsp.forEmbed.withNonce(ctx.nonce).withInlineIconFont))
     val allModules = modules ++ pageModule.so(module => esmPage(module.name))
-    frag(
+    val content = frag(
       page.ui.doctype,
       page.ui.htmlTag(using ctx.lang)(
         cls := Option.unless(ctx.uiTheme == lila.pref.UiThemes.system.key)(ctx.uiTheme),
@@ -93,7 +97,7 @@ object embed:
           page.colorScheme(ctx.uiTheme),
           page.ui.viewport,
           embedRobots,
-          page.ui.metaCsp(csp(basicCsp.withNonce(ctx.nonce).withInlineIconFont)),
+          page.ui.metaCsp(policy),
           st.headTitle(title),
           (ctx.uiTheme == lila.pref.UiThemes.system.key).option(page.ui.systemThemeScript(ctx.nonce.some)),
           page.pieceSetImages.load(ctx.pieceSet, lila.pref.PieceSets.assets(ctx.pieceSet)),
@@ -111,3 +115,4 @@ object embed:
         )
       )
     )
+    lila.ui.RenderedPage(content.render, policy)

@@ -75,6 +75,13 @@ object page:
     val contentLanguage = p.contentLanguage.orElse(
       p.withHrefLangs.flatMap(path => lila.web.PageLinks.primaryContentLanguage(path.value, ctx.lang.code))
     )
+    val policy = lila.web.ContentSecurityPolicy.render(
+      lila.web.ContentSecurityPolicy.withBackground(
+        p.csp.fold(defaultCsp)(_(defaultCsp)),
+        picker = !p.flags(PageFlags.noHeader),
+        saved = pref.backgroundImage
+      )
+    )
     val pageFrag = frag(
       doctype,
       htmlTagFor(contentLanguage.getOrElse(ctx.lang.code))(
@@ -93,7 +100,7 @@ object page:
             else pref.uiTheme
           ),
           viewport,
-          metaCsp(p.csp.map(_(defaultCsp))),
+          metaCsp(policy),
           metaThemeColor,
           st.headTitle(browserTitle(p)),
           cssTag("lib.theme.all"),
@@ -212,4 +219,4 @@ object page:
         )
       )
     )
-    RenderedPage(pageFrag.render)
+    RenderedPage(pageFrag.render, policy)

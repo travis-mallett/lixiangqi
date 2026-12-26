@@ -161,7 +161,7 @@ final class PlayApi(env: Env) extends LilaController(env):
     for
       users <- env.bot.onlineApiUsers.getUsers
       page <- renderPage(views.user.list.bots(users))
-    yield Ok(page)
+    yield Ok.rendered(page)
 
   def botOnlineApi = Anon:
     for lines <- env.bot.onlineApiUsers.getNdJson(getInt("nb") | 100)

@@ -73,7 +73,7 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
             cross <- env.game.crosstableApi.withMatchup(game)
             champs <- env.tv.tv.getChampions
             page <- renderPage(views.tv.index(channel, champs, pov, data, cross, history))
-          yield Ok(page).noCache,
+          yield Ok.rendered(page).noCache,
           api = _ => env.api.roundApi.watcher(pov.ref, users, none, tv = onTv.some).dmap { Ok(_) }
         )
 
@@ -209,4 +209,4 @@ final class Tv(env: Env, apiC: => Api, gameC: => Game) extends LilaController(en
       .getGame(channel)
       .flatMap: game =>
         InEmbedContext:
-          Ok.snip(views.tv.embed(game.map(Pov.naturalOrientation), channel.key.some)).map(_.noCache)
+          Ok.rendered(views.tv.embed(game.map(Pov.naturalOrientation), channel.key.some)).map(_.noCache)

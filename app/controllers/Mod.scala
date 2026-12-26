@@ -354,7 +354,7 @@ final class Mod(
       leaderboards <- env.mod.gamify.leaderboards
       history <- env.mod.gamify.history(orCompute = true)
       page <- renderPage(views.mod.gamify.index(leaderboards, history))
-    yield Ok(page)
+    yield Ok.rendered(page)
   }
 
   def gamifyPeriod(periodStr: String) = Secure(_.GamifyView) { ctx ?=> _ ?=>
@@ -390,7 +390,7 @@ final class Mod(
         for
           res <- env.mod.search(query)
           page <- renderPage(views.mod.search(ModUserSearch.form.fill(query), res.some))
-        yield Ok(page)
+        yield Ok.rendered(page)
 
   def print(fh: String) = SecureBody(_.ViewPrintNoIP) { ctx ?=> me ?=>
     val hash = FingerHash(fh)
@@ -399,7 +399,7 @@ final class Mod(
       withEmails <- env.user.api.withPerfsAndEmails(uids.reverse)
       uas <- env.security.api.printUas(hash)
       page <- renderPage(views.mod.search.print(hash, withEmails, uas, env.security.printBan.blocks(hash)))
-    yield Ok(page)
+    yield Ok.rendered(page)
   }
 
   def printBan(v: Boolean, fh: String) = Secure(_.PrintBan) { _ ?=> me ?=>
@@ -416,7 +416,7 @@ final class Mod(
         data <- env.security.ipTrust.ipData(address)
         blocked = env.security.firewall.blocksIp(address)
         page <- renderPage(views.mod.search.ip(address, withEmails, data, blocked))
-      yield Ok(page)
+      yield Ok.rendered(page)
     }
   }
 
@@ -501,7 +501,7 @@ final class Mod(
                     api.setEmail(user.id, setEmail.some)
                   email <- env.user.repo.email(user.id)
                   page <- renderPage(views.mod.ui.emailConfirm("", user.some, email))
-                yield Ok(page).some
+                yield Ok.rendered(page).some
               case _ => fuccess(none)
         email
           .so: em =>
@@ -605,7 +605,7 @@ final class Mod(
         maxPerPage = MaxPerPage(12)
       )
       page <- renderPage(views.mod.imageQueue(paginator, scores, pending))
-    yield Ok(page)
+    yield Ok.rendered(page)
   }
 
   def imageAccept(id: ImageId, v: Boolean) = Secure(_.ModerateForum) { _ ?=> me ?=>

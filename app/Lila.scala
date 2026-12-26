@@ -31,14 +31,14 @@ final class LilaComponents(
     val configuration: Configuration
 ) extends BuiltInComponents:
 
+  given executor: Executor = scala.concurrent.ExecutionContextOpportunistic
+
   val controllerComponents: ControllerComponents = DefaultControllerComponents(
     defaultActionBuilder,
     playBodyParsers,
     fileMimeTypes,
     executionContext
   )
-
-  given executor: Executor = scala.concurrent.ExecutionContextOpportunistic
 
   lila.log.system.info:
     val appVersionCommit = ~configuration.getOptional[String]("app.version.commit")
@@ -83,8 +83,11 @@ final class LilaComponents(
     lila.log.system.info(s"Loaded lila modules in ${c.showDuration}")
     c.result
 
+  private lazy val browserHeaders =
+    lila.web.BrowserHeaders(env.net.baseUrl, env.net.assetDomain, env.memo.imageGetOrigin)
+
   val httpFilters = Seq(
-    lila.web.HttpFilter(env.net, lila.security.Mobile.LichessMobileUa.parse),
+    lila.web.HttpFilter(env.net, browserHeaders, lila.security.Mobile.LichessMobileUa.parse),
     env.security.lilaCookie.sessionFilter
   )
 
@@ -93,6 +96,7 @@ final class LilaComponents(
       environment = environment,
       config = configuration,
       router = router,
+      browserHeaders = browserHeaders,
       mainC = main,
       lobbyC = lobby
     )

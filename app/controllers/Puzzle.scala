@@ -49,7 +49,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
           settings | PuzzleSettings.default(color),
           langPath
         )
-  yield Ok(page).enforceCrossSiteIsolation
+  yield Ok.rendered(page).enforceCrossSiteIsolation
 
   def daily = Open:
     NoBot:
@@ -126,7 +126,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
       user <- search.resolve(ctx.me.map(_.value))(env.user.repo.enabledById)
       puzzles <- user.traverse(env.puzzle.api.puzzle.of(_, page))
       page <- renderPage(views.puzzle.ui.ofPlayer(search.query, user, puzzles))
-    yield Ok(page)
+    yield Ok.rendered(page)
 
   def streak = Open(serveStreak)
   def streakLang = LangPage(routes.Puzzle.streak)(serveStreak)
@@ -318,7 +318,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
     InEmbedContext:
       env.puzzle.daily.get.flatMap:
         _.fold(InternalServerError("No daily puzzle yet").toFuccess): p =>
-          Ok.snip(views.puzzle.embed(p))
+          Ok.rendered(views.puzzle.embed(p))
 
   def dashboard(days: Days, path: String = "home", u: Option[UserStr]) =
     DashboardPage(u) { ctx ?=> user =>

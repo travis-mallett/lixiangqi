@@ -10,6 +10,7 @@ import lila.core.net.LichessMobileUa
 
 final class HttpFilter(
     net: NetConfig,
+    browserHeaders: BrowserHeaders,
     parseMobileUa: RequestHeader => Option[LichessMobileUa]
 )(using val mat: Materializer)(using Executor)
     extends Filter
@@ -22,14 +23,14 @@ final class HttpFilter(
     else
       val startTime = nowMillis
       redirectWrongDomain(req)
-        .map(fuccess)
+        .map(r => fuccess(browserHeaders(r)))
         .getOrElse:
           val lilaReq = toLilaReq(req)
           handle(lilaReq).map: result =>
             monitoring(lilaReq, startTime):
-              addContextualResponseHeaders(lilaReq):
-                addEmbedderPolicyHeaders(lilaReq):
-                  result
+              browserHeaders(
+                addContextualResponseHeaders(lilaReq)(addEmbedderPolicyHeaders(lilaReq)(result))
+              )
 
   private def toLilaReq(req: RequestHeader) =
     val clientName =
@@ -64,8 +65,10 @@ final class HttpFilter(
 
   private def serveAssets(req: RequestHeader, res: Fu[Result]) =
     res.dmap: result =>
-      result.withHeaders(
-        (assetsHeaders :+ (CACHE_CONTROL -> AssetCacheControl(req.path, result.header.status)))*
+      browserHeaders(
+        result.withHeaders(
+          (assetsHeaders :+ (CACHE_CONTROL -> AssetCacheControl(req.path, result.header.status)))*
+        )
       )
 
   private def redirectWrongDomain(req: RequestHeader): Option[Result] = {

@@ -10,8 +10,25 @@ case class ContentSecurityPolicy(
     mediaSrc: List[String],
     scriptSrc: List[String],
     fontSrc: List[String],
-    baseUri: List[String]
+    baseUri: List[String],
+    formAction: List[String] = List("'self'"),
+    embeddable: Boolean = false
 ):
+  def forEmbed = copy(embeddable = true)
+
+  def withLoginProviders = copy(formAction =
+    formAction ::: List(
+      "https://accounts.google.com",
+      "https://oauth.zaloapp.com",
+      "https://lichess.org",
+      "https://lishogi.org",
+      "https://www.pychess.org"
+    )
+  )
+
+  // The approved client can receive a 303 to an HTTPS, loopback or native callback.
+  def withOAuthRedirect = copy(formAction = Nil)
+
   def withNonce(nonce: Nonce) = copy(scriptSrc = s"'nonce-${nonce}'" :: scriptSrc)
 
   def withWebAssembly = copy(scriptSrc = "'unsafe-eval'" :: scriptSrc)
@@ -51,3 +68,6 @@ case class ContentSecurityPolicy(
   def withLilaHttp = copy(connectSrc = "http.lixiangqi.org" :: connectSrc)
 
   def withInlineIconFont = copy(fontSrc = "data:" :: fontSrc)
+
+object ContentSecurityPolicy:
+  final case class Rendered(meta: String, embeddable: Boolean)

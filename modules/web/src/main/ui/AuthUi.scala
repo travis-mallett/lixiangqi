@@ -43,6 +43,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
   def entry(using ctx: Context, referrer: Option[ValidReferrer]) =
     Page(trans.site.signIn.txt())
       .css("bits.auth")
+      .csp(_.withLoginProviders)
       .hrefLangs(lila.ui.LangPath(routes.Auth.login)):
         main(cls := "auth auth-entry box box-pad")(
           div(cls := "auth__brand")(span(cls := "auth__brand__logo", aria.hidden := "true")),

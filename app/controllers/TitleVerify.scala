@@ -47,7 +47,7 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
           data <- getModData(req)
           similar <- api.findSimilar(req)
           page <- renderPage(views.title.mod.show(req, similar, data))
-        yield Ok(page)
+        yield Ok.rendered(page)
   }
 
   private def getModData(req: TitleRequest)(using Context)(using me: Me) =
@@ -121,7 +121,7 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
       reqs <- api.queue(30)
       (scores, pending) <- reportC.getScores
       page <- renderPage(views.title.mod.queue(reqs, scores, pending))
-    yield Ok(page)
+    yield Ok.rendered(page)
   }
 
   def process(id: TitleRequestId) = SecureBody(_.TitleRequest) { ctx ?=> me ?=>

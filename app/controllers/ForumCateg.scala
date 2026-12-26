@@ -52,5 +52,5 @@ final class ForumCateg(env: Env) extends LilaController(env) with ForumControlle
         posts <- env.forum.paginator.recent(categ, page)
         postViews <- posts.mapFutureList(env.forum.postApi.views)
         page <- renderPage(views.forum.categ.modFeed(categ, postViews))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }

@@ -173,9 +173,9 @@ final class RelayRound(
             photos = photos
           )
           sVersion <- NoCrawlers(env.study.version(sc.study.id))
-          embed <- views.relay.embed(rt.withStudy(sc.study), data, sVersion)
+          embed = views.relay.embed(rt.withStudy(sc.study), data, sVersion)
           _ = env.relay.stats.viewers.hit(rt)
-        yield Ok(embed).enforceCrossSiteIsolation
+        yield Ok.rendered(embed).enforceCrossSiteIsolation
       )(
         studyC.privateUnauthorizedFu(sc.study),
         studyC.privateForbiddenFu(sc.study)
@@ -357,7 +357,8 @@ final class RelayRound(
       yield
         env.relay.stats.viewers.hit(rt)
         val result =
-          if videoUrls.isDefined then Ok(page).withHeaders(broadcastPermissionsPolicyHeader) else Ok(page)
+          if videoUrls.isDefined then Ok.rendered(page).withHeaders(broadcastPermissionsPolicyHeader)
+          else Ok.rendered(page)
         if crossSiteIsolation then result.enforceCrossSiteIsolation
         else result.withHeaders(crossOriginPolicy.unsafe*)
     )(

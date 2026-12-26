@@ -51,7 +51,7 @@ final class Simul(env: Env) extends LilaController(env):
               chat <- canHaveChat(sim).optionFu(env.chat.api.userChat.cached.findMine(sim.id.into(ChatId)))
               stream <- env.streamer.liveApi.one(sim.hostId)
               page <- renderPage(views.simul.show(sim, version, json, chat, stream, verdicts))
-            yield Ok(page).noCache
+            yield Ok.rendered(page).noCache
 
   private[controllers] def canHaveChat(simul: Sim)(using ctx: Context): Boolean =
     ctx.kid.no && ctx.noBot && // no public chats for kids or bots

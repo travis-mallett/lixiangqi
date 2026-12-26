@@ -15,7 +15,7 @@ final class KeyPages(val env: Env)(using Executor)
 
   def home(status: Results.Status)(using ctx: Context): Fu[Result] =
     homeHtml.map: html =>
-      env.security.lilaCookie.ensure(ctx.req)(status(html))
+      env.security.lilaCookie.ensure(ctx.req)(status.rendered(html))
 
   def homeHtml(using ctx: Context): Fu[lila.ui.RenderedPage] =
     env
@@ -32,7 +32,7 @@ final class KeyPages(val env: Env)(using Executor)
     NotFound.page(views.base.notFound(msg))
 
   def notFoundEmbed(msg: Option[String])(using EmbedContext): Result =
-    NotFound.snip(views.base.notFoundEmbed(msg))
+    NotFound.rendered(views.base.notFoundEmbed(msg))
 
   def blacklisted(using ctx: Context): Result =
     if lila.security.Mobile.Api.requested(ctx.req)

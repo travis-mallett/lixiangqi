@@ -45,7 +45,7 @@ final class Storm(env: Env) extends LilaController(env):
     history <- env.storm.dayApi.history(user.id, page)
     high <- env.storm.highApi.get(user.id)
     page <- renderPage(views.storm.dashboard(user, history, high))
-  yield Ok(page)
+  yield Ok.rendered(page)
 
   def apiDashboardOf(username: UserStr, days: Int) = Open:
     WithEnabledUserId(username): userId =>

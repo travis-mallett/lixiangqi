@@ -32,7 +32,7 @@ final class Coach(env: Env) extends LilaController(env):
       countries <- env.coach.api.countrySelection
       pager <- env.coach.pager(lang, order, country, page)
       page <- renderPage(views.coach.ui.index(pager, lang, order, langCodes, countries, country))
-    yield Ok(page)
+    yield Ok.rendered(page)
 
   def show(username: UserStr) = Open:
     Found(api.find(username)): c =>
@@ -42,7 +42,7 @@ final class Coach(env: Env) extends LilaController(env):
           studies <- env.study.pager.withChaptersAndLiking(4)(stu)
           posts <- env.ublog.api.latestPosts(lila.ublog.UblogBlog.Id.User(c.user.id), 4)
           page <- renderPage(views.coach.show(c, studies, posts))
-        yield Ok(page)
+        yield Ok.rendered(page)
 
   private def WithVisibleCoach(c: CoachModel.WithUser)(f: Fu[Result])(using ctx: Context) =
     if c.isListed || ctx.me.exists(_.is(c.coach)) || isGrantedOpt(_.Admin) then f

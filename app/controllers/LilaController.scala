@@ -2,7 +2,6 @@ package controllers
 
 import cats.mtl.Handle.*
 import play.api.data.{ Form, FormBinding }
-import play.api.http.*
 import play.api.libs.json.Writes
 import play.api.mvc.*
 
@@ -14,7 +13,7 @@ import lila.core.perm.Permission
 import lila.core.security.TurnstilePublicConfig
 import lila.i18n.LangPicker
 import lila.oauth.{ EndpointScopes, OAuthScope, OAuthScopes, OAuthServer, TokenScopes }
-import lila.ui.{ Page, Snippet }
+import lila.ui.{ Page, RenderedPage, Snippet }
 
 abstract private[controllers] class LilaController(val env: Env)
     extends BaseController
@@ -35,9 +34,6 @@ abstract private[controllers] class LilaController(val env: Env)
   given FormBinding = parse.formBinding(parse.DefaultMaxTextLength)
   given lila.core.i18n.Translator = env.translator
   given reqBody(using r: BodyContext[?]): Request[?] = r.body
-
-  given (using codec: Codec, pc: PageContext): Writeable[Page] =
-    Writeable(page => codec.encode(views.base.page(page).html))
 
   given Conversion[Page, Fu[Page]] = fuccess(_)
   given Conversion[Snippet, Fu[Snippet]] = fuccess(_)
@@ -323,11 +319,11 @@ abstract private[controllers] class LilaController(val env: Env)
       else ctx.myId.soUse(env.team.isBetaTester).flatMap(if _ then f else authorizationFailed)
     }
 
-  def FormFuResult[A, B: Writeable](
+  def FormFuResult[A](
       form: Form[A]
-  )(err: Form[A] => Fu[B])(op: A => Fu[Result])(using Request[?]): Fu[Result] =
+  )(err: Form[A] => Fu[RenderedPage])(op: A => Fu[Result])(using Request[?]): Fu[Result] =
     bindForm(form)(
-      form => err(form).dmap { BadRequest(_) },
+      form => err(form).dmap(BadRequest.rendered(_)),
       op
     )
 
