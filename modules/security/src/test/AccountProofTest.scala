@@ -3,7 +3,7 @@ package lila.security
 import scala.concurrent.{ Await, Future }
 import reactivemongo.api.AsyncDriver
 import lila.core.config.Secret
-import lila.db.dsl.{ *, given }
+import lila.db.dsl.Coll
 import lila.user.UserRepo
 
 class AccountProofTest extends munit.FunSuite:
@@ -40,23 +40,24 @@ class AccountProofTest extends munit.FunSuite:
         val repo = UserRepo(coll)
         val first = EmailAddress("first@example.org")
         val second = EmailAddress("second@example.org")
-        await(coll.insert.one($doc("_id" -> id, "email" -> first.value, "mustConfirmEmail" -> nowInstant)))
+        val user =
+          await(repo.create(UserName("signup"), None, first, blind = false, mustConfirmEmail = true)).get
         await(repo.startEmailCorrection(id, first, "proof"))
         assert(!await(repo.correctEmail(id, first, second, "stale")))
         assertEquals(await(repo.setEmailConfirmed(id, Some(second))), None)
         assert(await(repo.saveLoginLink(id, first, "initial")))
         assert(await(repo.correctEmail(id, first, second, "proof")))
-        assert(!await(repo.checkLoginLink(id, "initial", consume = true)))
+        assert(!await(repo.consumeLoginLink(user, "initial")))
         assert(!await(repo.correctEmail(id, second, first, "proof")))
         assertEquals(await(repo.setEmailConfirmed(id, Some(first))), None)
         assertEquals(await(repo.setEmailConfirmed(id, Some(second))), Some(second))
         assert(!await(repo.saveLoginLink(id, first, "stale")))
         assert(await(repo.saveLoginLink(id, second, "old")))
         assert(await(repo.saveLoginLink(id, second, "current")))
-        assert(!await(repo.checkLoginLink(id, "old", consume = true)))
-        assert(await(repo.checkLoginLink(id, "current", consume = false)))
-        val results = await(Future.sequence(List.fill(8)(repo.checkLoginLink(id, "current", consume = true))))
+        assert(!await(repo.consumeLoginLink(user, "old")))
+        assert(await(repo.loginLinkUser(id, "current")).isDefined)
+        val results = await(Future.sequence(List.fill(8)(repo.consumeLoginLink(user, "current"))))
         assertEquals(results.count(identity), 1)
-        assert(!await(repo.checkLoginLink(id, "current", consume = false)))
+        assertEquals(await(repo.loginLinkUser(id, "current")), None)
       finally await(db.drop())
     finally await(driver.close())

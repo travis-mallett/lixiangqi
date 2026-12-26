@@ -19,19 +19,37 @@ final class AutomaticEmail(
 
   import Mailer.html.*
 
+  private def accountNotice(user: User, email: EmailAddress)(
+      subject: Lang ?=> String,
+      text: Lang ?=> String
+  ): Funit =
+    given Lang = userLang(user)
+    val body = text
+    mailer.sendOrSkip:
+      Mailer.Message(
+        to = email,
+        subject = subject,
+        text = Mailer.txt.addServiceNote(body),
+        htmlBody = standardEmail(body).some
+      )
+
   def twoFactorDisabled(user: User): Funit =
     userApi
       .email(user.id)
       .flatMapz: email =>
-        given Lang = userLang(user)
-        val body = lila.core.i18n.I18nKey.tfa.disabledNotice.txt()
-        mailer.sendOrSkip:
-          Mailer.Message(
-            to = email,
-            subject = lila.core.i18n.I18nKey.tfa.twoFactorDisabled.txt(),
-            text = Mailer.txt.addServiceNote(body),
-            htmlBody = standardEmail(body).some
-          )
+        accountNotice(user, email)(
+          lila.core.i18n.I18nKey.tfa.twoFactorDisabled.txt(),
+          lila.core.i18n.I18nKey.tfa.disabledNotice.txt()
+        )
+
+  def passwordChanged(user: User): Funit =
+    userApi
+      .email(user.id)
+      .flatMapz: email =>
+        accountNotice(user, email)(trans.passwordChangedSubject.txt(), trans.passwordChangedNotice.txt())
+
+  def emailChanged(user: User, previous: EmailAddress): Funit =
+    accountNotice(user, previous)(trans.emailChangedSubject.txt(), trans.emailChangedNotice.txt())
 
   def welcomeEmail(user: User, email: EmailAddress)(using Lang): Funit =
     mailer.canSend.so:

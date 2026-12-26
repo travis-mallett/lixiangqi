@@ -141,13 +141,14 @@ final class SecurityForm(
       "email" -> sendableEmail // allow unacceptable emails for BC
     )(PasswordReset.apply)(_ => None)
 
-  case class PasswordResetConfirm(newPasswd1: String, newPasswd2: String):
+  case class PasswordResetConfirm(newPasswd1: String, newPasswd2: String, token: TotpToken):
     def samePasswords = newPasswd1 == newPasswd2
 
   def passwdResetForMe(using me: Me) = Form(
     mapping(
       "newPasswd1" -> newPasswordFieldForMe,
-      "newPasswd2" -> newPasswordFieldForMe
+      "newPasswd2" -> newPasswordFieldForMe,
+      "token" -> optional(totpCheckField).transform[TotpToken](_.getOrElse(TotpToken("")), _.some)
     )(PasswordResetConfirm.apply)(unapply)
       .verifying("newPasswordsDontMatch", _.samePasswords)
   )
@@ -183,6 +184,8 @@ final class SecurityForm(
           "passwd" -> passwordMapping(candidate),
           "token" -> totpCheckField
         )
+
+  def accountCode = Form(single("token" -> totpCheckField))
 
   private def totpCheckField = text.into[TotpToken]
 

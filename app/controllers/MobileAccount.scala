@@ -201,6 +201,9 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                 data =>
                   for
                     _ <- env.security.authenticator.setPassword(me, ClearPassword(data.newPasswd1))
+                    _ = env.mailer.automaticEmail
+                      .passwordChanged(me.value)
+                      .logFailure(lila.security.loggerAuth)
                     _ <- env.mod.logApi.setPassword
                     _ <- endOtherSessions
                   yield JsonOk(Json.obj("ok" -> true))

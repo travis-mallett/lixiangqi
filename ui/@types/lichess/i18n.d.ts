@@ -2103,6 +2103,10 @@ interface I18n {
     emailChange_intro: string;
     /** Confirm new email address, %s */
     emailChange_subject: I18nFormat;
+    /** The email address on your account was changed. If you did not make this change, contact LiXiangQi support immediately. */
+    emailChangedNotice: string;
+    /** Your LiXiangQi email address changed */
+    emailChangedSubject: string;
     /** Activate account */
     emailConfirm_action: string;
     /** Click the link to enable your LiXiangQi account: */
@@ -2137,6 +2141,10 @@ interface I18n {
     mobileVerificationSubject: string;
     /** Thank you for supporting Lichess! */
     newPatron_message: string;
+    /** Your account password was changed. If you did not make this change, reset your password and review your active sessions immediately. */
+    passwordChangedNotice: string;
+    /** Your LiXiangQi password changed */
+    passwordChangedSubject: string;
     /** Reset password */
     passwordReset_action: string;
     /** If you made this request, click the link below. If not, you can ignore this email. */

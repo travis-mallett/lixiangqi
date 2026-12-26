@@ -103,4 +103,8 @@ Nếu email này đã liên kết với tài khoản hiện có, bạn có thể
   <string name="mobileVerificationBody">Nhập mã này trong ứng dụng LiXiangQi: %s
 
 Mã sẽ hết hạn sau 10 phút. Đừng chia sẻ mã với ai. Nếu bạn không yêu cầu mã này, hãy bỏ qua email.</string>
+  <string name="passwordChangedSubject">Mật khẩu LiXiangQi của bạn đã thay đổi</string>
+  <string name="passwordChangedNotice">Mật khẩu tài khoản của bạn đã thay đổi. Nếu bạn không thực hiện thay đổi này, hãy đặt lại mật khẩu và kiểm tra các phiên đăng nhập ngay.</string>
+  <string name="emailChangedSubject">Địa chỉ email LiXiangQi của bạn đã thay đổi</string>
+  <string name="emailChangedNotice">Địa chỉ email của tài khoản đã thay đổi. Nếu bạn không thực hiện thay đổi này, hãy liên hệ ngay với bộ phận hỗ trợ LiXiangQi.</string>
 </resources>

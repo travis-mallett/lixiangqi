@@ -417,6 +417,11 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         _.fold(Days(0)): date =>
           Days(scalalib.time.daysBetween(date.withTimeAtStartOfDay, nowInstant.withTimeAtStartOfDay))
 
+  def factorSelector(user: User): Bdoc =
+    $id(user.id) ++ user.totpSecret.fold($doc(F.totpSecret.$exists(false)))(secret =>
+      $doc(F.totpSecret -> secret.secret)
+    )
+
   def disableTwoFactor(id: UserId, expected: Option[TotpSecret] = None) =
     coll.update.one(
       $id(id) ++ expected.fold($empty)(s => $doc(F.totpSecret -> s.secret)),
@@ -433,7 +438,13 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   // Only the request that transitions a disabled account may publish or log a reopening.
   def reopen(id: UserId, byModerator: Boolean): Fu[Boolean] =
-    val selector = $id(id) ++ disabledSelect ++ (if byModerator then notErased else recoverableSelect)
+    reopenMatching(id, $id(id) ++ (if byModerator then notErased else recoverableSelect))
+
+  def reopenWithEmail(user: User): Fu[Boolean] =
+    reopenMatching(user.id, factorSelector(user) ++ recoverableSelect)
+
+  private def reopenMatching(id: UserId, expected: Bdoc): Fu[Boolean] =
+    val selector = expected ++ disabledSelect
     coll.update
       .one(
         selector,
@@ -480,6 +491,8 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         totpLastPeriod,
         totpRecoveryCodes,
         totpAttempts,
+        loginLink,
+        loginLinkFailures,
         changedCase,
         blind,
         salt,
@@ -525,17 +538,48 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
     coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(_.bytes.sha512.hex)
 
   def blankPassword(id: UserId): Funit =
-    coll.update.one($id(id), $set(F.bpass -> HashedPassword(Array.empty)) ++ $unset(F.loginLink)).void
+    coll.update
+      .one($id(id), $set(F.bpass -> HashedPassword(Array.empty)) ++ $unset(F.loginLink, F.loginLinkFailures))
+      .void
 
   // Store only a digest. A newer link supersedes the previous link, and only
   // one confirmation can consume it even with concurrent requests.
   def saveLoginLink(id: UserId, email: EmailAddress, digest: String): Fu[Boolean] =
-    coll.update.one(registeredEmail(id, email), $set(F.loginLink -> digest)).map(_.n == 1)
+    coll.update
+      .one(registeredEmail(id, email), $set(F.loginLink -> digest) ++ $unset(F.loginLinkFailures))
+      .map(_.n == 1)
 
-  def checkLoginLink(id: UserId, digest: String, consume: Boolean): Fu[Boolean] =
-    val selector = $id(id) ++ $doc(F.loginLink -> digest)
-    if consume then coll.update.one(selector, $unset(F.loginLink)).map(_.nModified == 1)
-    else coll.exists(selector)
+  def loginLinkUser(id: UserId, digest: String): Fu[Option[User]] =
+    id.noGhost.so:
+      recoverDeleted:
+        coll.one[User]($id(id) ++ recoverableSelect ++ $doc(F.loginLink -> digest))
+
+  def consumeLoginLink(user: User, digest: String): Fu[Boolean] =
+    coll.update
+      .one(
+        factorSelector(user) ++ recoverableSelect ++ $doc(F.loginLink -> digest),
+        $unset(F.loginLink, F.loginLinkFailures)
+      )
+      .map(_.nModified == 1)
+
+  def retryLoginLink(user: User, digest: String): Fu[Boolean] =
+    // Four failed submissions may be retried. A fifth can only retire this same link.
+    val link = factorSelector(user) ++ $doc(F.loginLink -> digest)
+    coll.update
+      .one(
+        link ++ $or(F.loginLinkFailures.$exists(false), F.loginLinkFailures.$lt(4)),
+        $inc(F.loginLinkFailures -> 1)
+      )
+      .flatMap: result =>
+        if result.nModified == 1 then fuccess(true)
+        else
+          coll.update
+            .one(link ++ $doc(F.loginLinkFailures -> 4), $unset(F.loginLink, F.loginLinkFailures))
+            .inject(false)
+
+  def confirmEmailChange(user: User, previous: Option[EmailAddress], next: EmailAddress): Fu[Boolean] =
+    val expected = previous.fold($doc(F.email.$exists(false)))(registeredEmail(user.id, _))
+    changeEmail(user.id, next, factorSelector(user) ++ enabledSelect ++ expected)
 
   def setEmail(id: UserId, email: EmailAddress): Funit =
     changeEmail(id, email, $id(id)).void
@@ -561,11 +605,18 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
       .one(
         selector,
         if email.value == normalized.value then
-          $set(F.email -> normalized) ++ $unset(F.prevEmail, F.verbatimEmail, F.loginLink, F.signupProof)
+          $set(F.email -> normalized) ++ $unset(
+            F.prevEmail,
+            F.verbatimEmail,
+            F.loginLink,
+            F.loginLinkFailures,
+            F.signupProof
+          )
         else
           $set(F.email -> normalized, F.verbatimEmail -> email) ++ $unset(
             F.prevEmail,
             F.loginLink,
+            F.loginLinkFailures,
             F.signupProof
           )
       )

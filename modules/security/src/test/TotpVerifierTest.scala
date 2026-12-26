@@ -1,70 +1,11 @@
 package lila.security
 
-import org.apache.pekko.actor.ActorSystem
-import reactivemongo.api.AsyncDriver
-import scala.concurrent.{ Await, Future }
-
-import lila.core.config.CollName
-import lila.core.security.HashedPassword
+import scala.concurrent.Future
 import lila.db.dsl.{ *, given }
-import lila.user.{ TotpToken, UserRepo }
+import lila.user.TotpToken
 import lila.user.TotpSecret.{ decode, totp }
 
-class TotpVerifierTest extends munit.FunSuite:
-  private given Executor = scala.concurrent.ExecutionContext.global
-  private def waitFor[A](f: Fu[A]): A = Await.result(f, 30.seconds)
-  private def now = System.currentTimeMillis / 30000
-  private val browser = "browser"
-
-  private def fixture(expectNotification: Boolean = false)(
-      run: (UserRepo, TotpVerifier, User) => Unit
-  ): Unit =
-    val uri = sys.env.get("LIXIANGQI_EXTERNAL_LOGIN_TEST_URI")
-    assume(uri.isDefined)
-    val driver = new AsyncDriver()
-    val db = lila.db.Db(
-      "two-factor",
-      uri.get.stripSuffix("/") + "/totp_" +
-        java.util.UUID.randomUUID().toString.replace("-", ""),
-      driver
-    )
-    val users = UserRepo(db(CollName("user4")))
-    val system = ActorSystem("totp-test")
-    given Scheduler = system.scheduler
-    given play.api.Mode = play.api.Mode.Test
-    val notified = new java.util.concurrent.ConcurrentLinkedQueue[UserId]()
-    val verifier = new TotpVerifier(
-      users,
-      new lila.memo.CacheApi,
-      u =>
-        notified.add(u.id)
-        ()
-    )
-    try
-      val user = waitFor(
-        users.create(
-          UserName("alice"),
-          Some(HashedPassword(Array.fill(39)(1.toByte))),
-          EmailAddress("alice@example.org"),
-          false,
-          false
-        )
-      ).get
-      run(users, verifier, user)
-      assertEquals(notified.size, if expectNotification then 1 else 0)
-      if expectNotification then assertEquals(notified.peek(), user.id)
-    finally
-      waitFor(users.coll.db.drop())
-      waitFor(driver.close())
-      waitFor(system.terminate())
-
-  private def enroll(users: UserRepo, verifier: TotpVerifier, user: User) =
-    val secret = verifier.issue(user.id, browser)
-    val data = SecurityForm.TwoFactor(secret, "", decode(secret).totp(now))
-    val codes = waitFor(verifier.setup(user.id, browser, data)).get
-    val active = waitFor(users.byId(user.id)).get
-    (active, codes, data)
-
+class TotpVerifierTest extends TwoFactorFixture:
   test("enrollment accepts only the most recent server secret for the same user and session"):
     fixture(): (users, verifier, user) =>
       val original = verifier.issue(user.id, browser)

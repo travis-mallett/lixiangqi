@@ -104,4 +104,8 @@ LiXiangQi 团队</string>
   <string name="logIn_action">登录</string>
   <string name="reopen_subject">重新开启您的 LiXiangQi 账号：%s</string>
   <string name="passwordReset_action">重置密码</string>
+  <string name="passwordChangedSubject">您的 LiXiangQi 密码已更改</string>
+  <string name="passwordChangedNotice">您的账户密码已更改。如非本人操作，请立即重置密码并检查登录会话。</string>
+  <string name="emailChangedSubject">您的 LiXiangQi 邮箱地址已更改</string>
+  <string name="emailChangedNotice">您的账户邮箱地址已更改。如非本人操作，请立即联系 LiXiangQi 支持团队。</string>
 </resources>

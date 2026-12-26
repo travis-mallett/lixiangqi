@@ -243,6 +243,11 @@ final class Form3(formHelper: FormHelper & I18nHelper & AssetHelper, flairApi: F
         for _ <- 1 to 4 yield span
     )
 
+  def recoveryCodeField(field: Field)(using Translate): Frag =
+    group(field, trans.tfa.authenticationOrRecovery(), help = Some(trans.tfa.recoveryHint()))(
+      recoveryTokenInput(_)
+    )
+
   def recoveryTokenInput(field: Field, mandatory: Boolean = true): Frag = input(field.copy(value = None))(
     autocomplete := "one-time-code",
     attr("autocapitalize") := "characters",

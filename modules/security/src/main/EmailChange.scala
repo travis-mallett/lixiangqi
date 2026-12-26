@@ -10,6 +10,7 @@ import lila.user.{ Me, User, UserRepo }
 
 final class EmailChange(
     userRepo: UserRepo,
+    recovery: AccountRecovery,
     mailer: Mailer,
     routeUrl: RouteUrl,
     tokenerSecret: Secret
@@ -45,17 +46,20 @@ ${trans.common_orPaste.txt()}
           )
       }
 
-  // also returns the previous email address
-  def confirm(token: String): Fu[Option[(Me, Option[EmailAddress], EmailAddress)]] =
-    tokener.read(token).flatMapz { case TokenPayload(userId, email) =>
-      for
-        previous <- userRepo.email(userId)
-        _ <- userRepo.setEmail(userId, email).recoverDefault
-        me <- userRepo.me(userId)
-      yield
-        logger.info(s"Changed email for $userId")
-        me.map((_, previous, email))
-    }
+  def confirm(
+      token: String,
+      code: Option[lila.user.TotpToken]
+  ): Fu[AccountRecovery.Result[(Me, Option[EmailAddress], EmailAddress)]] =
+    tokener
+      .read(token)
+      .flatMap:
+        case None => fuccess(AccountRecovery.Result.Expired)
+        case Some(TokenPayload(id, next)) =>
+          userRepo
+            .enabledById(id)
+            .flatMap:
+              case None => fuccess(AccountRecovery.Result.Expired)
+              case Some(user) => recovery.changeEmail(user, next, code)
 
   case class TokenPayload(userId: UserId, email: EmailAddress)
 

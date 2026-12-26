@@ -1115,6 +1115,10 @@ object I18nKey:
     val `logIn_action`: I18nKey = "emails:logIn_action"
     val `reopen_subject`: I18nKey = "emails:reopen_subject"
     val `passwordReset_action`: I18nKey = "emails:passwordReset_action"
+    val `passwordChangedSubject`: I18nKey = "emails:passwordChangedSubject"
+    val `passwordChangedNotice`: I18nKey = "emails:passwordChangedNotice"
+    val `emailChangedSubject`: I18nKey = "emails:emailChangedSubject"
+    val `emailChangedNotice`: I18nKey = "emails:emailChangedNotice"
 
   object faq:
     val `willJanggiBeIncluded`: I18nKey = "faq:willJanggiBeIncluded"

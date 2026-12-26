@@ -36,6 +36,7 @@ object BSONFields:
   val salt = "salt"
   val bpass = "bpass"
   val loginLink = "loginLink"
+  val loginLinkFailures = "loginLinkFailures"
   val signupProof = "signupProof"
   val sha512 = "sha512"
   val totpSecret = "totp"

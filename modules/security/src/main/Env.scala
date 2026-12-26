@@ -65,6 +65,7 @@ final class Env(
   lazy val totp =
     new TotpVerifier(userRepo, cacheApi, user => autoEmail.twoFactorDisabled(user).logFailure(logger))
   lazy val authenticator = wire[Authenticator]
+  lazy val accountRecovery = wire[AccountRecovery]
 
   lazy val externalLogin = ExternalLogin(appConfig, net, ws, cacheApi)
   lazy val externalIdentities = lila.user.ExternalIdentityRepo(userRepo)
