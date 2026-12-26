@@ -236,15 +236,23 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
 
   def savePending(browser: String, value: Pending): Unit = pending.put(browser, value)
   def getPending(browser: String): Option[Pending] = pending.getIfPresent(browser)
-  def takePending(browser: String): Option[Pending] = Option(pending.underlying.asMap().remove(browser))
+  def consumePending(browser: String, value: Pending): Boolean = value.synchronized:
+    pending.underlying.asMap().remove(browser, value)
+
+  def rejectToken(browser: String, value: Pending): Boolean = value.synchronized:
+    if value.recordFailure() then
+      consumePending(browser, value)
+      true
+    else false
+
   def clear(browser: String): Unit = pending.invalidate(browser)
 
   def signupIdentity(using req: RequestHeader): Option[Identity] =
     req.cookies
       .get(cookieName)
       .flatMap(c => getPending(c.value))
-      .collect:
-        case Pending(identity, Purpose.Login, _) => identity
+      .filter(_.purpose == Purpose.Login)
+      .map(_.identity)
 
   def confirm(user: UserId)(using req: RequestHeader): Unit =
     confirmationBinding.foreach(confirmSession(user, _))
@@ -325,7 +333,13 @@ object ExternalLogin:
       launched: Boolean = false,
       identity: Option[Identity] = None
   )
-  case class Pending(identity: Identity, purpose: Purpose, returnTo: String)
+  // Cache removals must identify the exact challenge, even when a later login has identical details.
+  final class Pending(val identity: Identity, val purpose: Purpose, val returnTo: String):
+    private var failures = 0
+    private[security] def recordFailure(): Boolean =
+      failures += 1
+      failures >= 5
+
   private case class Attempt(
       provider: String,
       browser: String,

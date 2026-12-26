@@ -14,4 +14,13 @@
   <string name="twoFactorToDisable">需要密碼以及兩步驟驗證碼以停用兩步驟驗證。</string>
   <string name="openTwoFactorApp">開啟您裝置上的雙重要素驗證應用程式，即可檢視驗證碼並驗證您的帳號</string>
   <string name="setupReminder">啟用兩步驟驗證以加強帳號安全於  https://lichess.org/account/twofactor。你因為為頭銜棋手、隊長、教練、老師、或實況主而收到此通知。</string>
+  <string name="authenticationOrRecovery">驗證碼或復原碼</string>
+  <string name="recoveryHint">請輸入驗證器產生的六位數驗證碼或一組復原碼。每組碼只能使用一次。</string>
+  <string name="recoverySetup">設定完成後，請儲存復原碼，以便在裝置遺失時登入。</string>
+  <string name="recoveryCodes">復原碼</string>
+  <string name="saveRecoveryCodes">請立即妥善保存這些復原碼。它們僅顯示一次。每組復原碼可代替驗證器的驗證碼使用一次。</string>
+  <string name="newRecoveryCodes">產生新的復原碼</string>
+  <string name="replaceRecoveryCodes">產生新的復原碼後，舊復原碼將全部失效。</string>
+  <string name="twoFactorDisabled">雙重驗證已關閉</string>
+  <string name="disabledNotice">您的帳戶已關閉雙重驗證。若非您本人操作，請立即變更密碼並檢查登入工作階段。</string>
 </resources>

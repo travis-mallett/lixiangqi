@@ -4,6 +4,8 @@ import org.apache.commons.codec.binary.Base32
 import scalalib.SecureRandom
 
 import java.nio.ByteBuffer
+import java.nio.charset.StandardCharsets.US_ASCII
+import java.security.MessageDigest
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
 
@@ -15,8 +17,6 @@ object TotpSecret:
 
     def base32: String = new Base32().encodeAsString(it.secret)
 
-    def currentTotp = it.totp(System.currentTimeMillis / 30000)
-
     def totp(period: Long): TotpToken = TotpToken:
       val msg = ByteBuffer.allocate(8).putLong(0, period).array
 
@@ -27,12 +27,14 @@ object TotpSecret:
       val offset = hash.last & 0xf
       otpString(ByteBuffer.wrap(hash).getInt(offset) & 0x7fffffff)
 
-    def verify(token: TotpToken): Boolean =
-      val period = System.currentTimeMillis / 30000
-      skewList.exists(skew => totp(period + skew) == token)
-
-  // clock skews in rough order of likelihood
-  private val skewList = List(0, -1, 1, -2, 2, -3, 3)
+    def matchingPeriod(token: TotpToken, period: Long = System.currentTimeMillis / 30000): Option[Long] =
+      val submitted = token.value.getBytes(US_ASCII)
+      // Always compare the entire window. If digits coincide, consume the latest matching step.
+      List(0, -1, 1)
+        .map(period + _)
+        .filter: step =>
+          MessageDigest.isEqual(totp(step).value.getBytes(US_ASCII), submitted)
+        .maxOption
 
   private def otpString(otp: Int) =
     val s = (otp % 1000000).toString

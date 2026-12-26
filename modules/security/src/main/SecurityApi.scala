@@ -3,7 +3,6 @@ package lila.security
 import com.softwaremill.tagging.*
 import play.api.data.*
 import play.api.data.Forms.*
-import play.api.data.validation.{ Constraint, Invalid, Valid as FormValid, ValidationError }
 import play.api.mvc.{ RequestHeader, Session }
 import reactivemongo.api.bson.*
 import scalalib.SecureRandom
@@ -28,6 +27,7 @@ final class SecurityApi(
     cacheApi: lila.memo.CacheApi,
     geoIP: GeoIP,
     authenticator: Authenticator,
+    totp: TotpVerifier,
     oAuthServer: OAuthServer,
     ip2proxy: Ip2ProxyApi,
     proxy2faSetting: lila.memo.SettingStore[lila.core.data.Strings] @@ Proxy2faSetting
@@ -40,41 +40,14 @@ final class SecurityApi(
   def loginForm = Form:
     mapping(
       "username" -> usernameOrEmailMapping, // can also be an email
-      "password" -> loginPasswordMapping
+      "password" -> loginPasswordMapping,
+      "token" -> optional(nonEmptyText)
     )(LoginForm.apply)(unapply)
 
   def loginFormFilled(login: UserStrOrEmail) = loginForm.fill:
-    LoginForm(login, ClearPassword(""))
+    LoginForm(login, ClearPassword(""), None)
 
   lazy val rememberForm = Form(single("remember" -> boolean))
-
-  private def loadedLoginForm(candidate: Option[LoginCandidate]): Form[Result] =
-    import LoginCandidate.Result.*
-    Form(
-      mapping(
-        "username" -> usernameOrEmailMapping, // can also be an email
-        "password" -> loginPasswordMapping,
-        "token" -> optional(nonEmptyText) // totp 2fa
-      )(authenticateCandidate(candidate)) {
-        case Success(user) =>
-          (user.username.into(UserStrOrEmail), ClearPassword(""), none).some
-        case _ => none
-      }.verifying(Constraint { (t: LoginCandidate.Result) =>
-        t match
-          case Success(_) => FormValid
-          case InvalidUsernameOrPassword =>
-            Invalid(Seq(ValidationError("invalidUsernameOrPassword")))
-          case BlankedPassword =>
-            Invalid(Seq(ValidationError("blankedPassword")))
-          case WeakPassword =>
-            Invalid(
-              Seq(ValidationError("validation:weakPasswordNeedsReset"))
-            )
-          case Must2fa =>
-            Invalid(Seq(ValidationError("validation:twoFactorRequiredOnNetwork")))
-          case err => Invalid(Seq(ValidationError(err.toString)))
-      })
-    )
 
   private def must2fa(req: RequestHeader, pwned: IsPwned): Fu[Option[IsProxy]] =
     ip2proxy
@@ -88,14 +61,23 @@ final class SecurityApi(
   def checkExternalLogin(user: User, token: Option[String])(using
       req: RequestHeader
   ): Fu[LoginCandidate.Result] =
-    must2fa(req, IsPwned.No).map: required =>
-      LoginCandidate(user, _ => true, isBlanked = false, must2fa = required.isDefined)(
-        PasswordAndToken(ClearPassword(""), token.map(lila.user.TotpToken.apply))
+    must2fa(req, IsPwned.No).flatMap: required =>
+      LoginCandidate(user, _ => true, isBlanked = false, must2fa = required.isDefined).authenticate(
+        PasswordAndToken(ClearPassword(""), token.map(lila.user.TotpToken.apply)),
+        totp
       )
 
-  def loadLoginForm(str: UserStrOrEmail, pwned: IsPwned)(using
+  def reauthenticate(id: UserId, credentials: PasswordAndToken): Fu[Option[Result]] =
+    authenticator
+      .loginCandidateById(id)
+      .flatMap:
+        _.filter(_.user.enabled.yes).traverse(_.authenticate(credentials, totp))
+
+  def authenticateLogin(data: LoginForm, pwned: IsPwned)(using
       req: RequestHeader
-  ): Fu[Form[LoginCandidate.Result]] =
+  ): Fu[Either[Form[LoginForm], User]] =
+    import LoginCandidate.Result.*
+    val str = data.username
     EmailAddress
       .from(str.value)
       .match
@@ -108,23 +90,30 @@ final class SecurityApi(
             _.fold(candidate.some): p =>
               lila.mon.security.login.proxy(p.value).increment()
               candidate.copy(must2fa = true).some
-      .map(loadedLoginForm)
-
-  private def authenticateCandidate(candidate: Option[LoginCandidate])(
-      login: UserStrOrEmail,
-      password: ClearPassword,
-      token: Option[String]
-  ): LoginCandidate.Result =
-    import LoginCandidate.Result.*
-    candidate.fold[LoginCandidate.Result](InvalidUsernameOrPassword): c =>
-      val result = c(PasswordAndToken(password, token.map(lila.user.TotpToken.apply)))
-      if result == BlankedPassword then
-        lila.common.Bus.pub(LoginWithBlankedPassword(c.user.id))
-        BlankedPassword
-      else if mode.isProd && result.success && PasswordCheck.isWeak(password, login.value) then
-        lila.common.Bus.pub(LoginWithWeakPassword(c.user.id))
-        WeakPassword
-      else result
+      .flatMap:
+        case None => fuccess(InvalidUsernameOrPassword)
+        case Some(candidate) =>
+          val credentials = PasswordAndToken(data.password, data.token.map(lila.user.TotpToken.apply))
+          candidate
+            .authenticate(credentials, totp)
+            .map:
+              case BlankedPassword =>
+                lila.common.Bus.pub(LoginWithBlankedPassword(candidate.user.id))
+                BlankedPassword
+              case Success(user) if mode.isProd && PasswordCheck.isWeak(data.password, str.value) =>
+                lila.common.Bus.pub(LoginWithWeakPassword(user.id))
+                WeakPassword
+              case result => result
+      .map:
+        case Success(user) => Right(user)
+        case error =>
+          val message = error match
+            case InvalidUsernameOrPassword => "invalidUsernameOrPassword"
+            case BlankedPassword => "blankedPassword"
+            case WeakPassword => "validation:weakPasswordNeedsReset"
+            case Must2fa => "validation:twoFactorRequiredOnNetwork"
+            case other => other.toString
+          Left(loginFormFilled(str).withGlobalError(message))
 
   def saveAuthentication(userId: UserId, apiVersion: Option[ApiVersion], pwned: IsPwned)(using
       req: RequestHeader

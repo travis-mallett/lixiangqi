@@ -42,6 +42,27 @@
     margin: 2em auto;
   }
 
+  .recovery-codes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr));
+    gap: 0.7em;
+    padding-block: 1.5em;
+
+    code {
+      font-size: 1.1em;
+      user-select: all;
+    }
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+    gap: 1em;
+
+    .button {
+      white-space: normal;
+    }
+  }
+
   .redacted {
     background: black;
     color: black;

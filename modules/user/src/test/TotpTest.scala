@@ -11,16 +11,14 @@ class TotpTest extends munit.FunSuite:
     val secret = random
     assertEquals(decode(secret.base32).base32, secret.base32)
 
-  test("authenticate"):
-    val secret = random
-    val token = secret.currentTotp
-    assert(secret.verify(token))
-
-  test("not authenticate"):
+  test("only the current and adjacent steps are accepted"):
     val secret = decode("base32secret3232")
-    assert(!secret.verify(TotpToken("")))
-    assert(!secret.verify(TotpToken("000000")))
-    assert(!secret.verify(TotpToken("123456")))
+    val now = 123456L
+    (-3 to 3).foreach: offset =>
+      val matched = secret.matchingPeriod(secret.totp(now + offset), now)
+      assertEquals(matched, Option.when(offset.abs <= 1)(now + offset))
+    assertEquals(secret.matchingPeriod(TotpToken(""), now), None)
+    assertEquals(secret.matchingPeriod(TotpToken("000000"), now), None)
 
   test("reference"):
     // https://tools.ietf.org/html/rfc6238#appendix-B

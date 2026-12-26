@@ -10,7 +10,6 @@ import lila.common.Json.given
 import lila.core.security.ClearPassword
 import lila.core.user.KidMode
 import lila.security.{ LoginCandidate, PasswordAndToken }
-import lila.user.TotpSecret.base32
 
 /** Native account controls reuse the website's validation, management rules, email delivery, identity linking
   * and termination services. No browser session is created from an access token.
@@ -66,24 +65,24 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
     noStore:
       auth.HasherRateLimit:
         bindForm(
-          Form(tuple("password" -> nonEmptyText(maxLength = 999), "token" -> optional(text(maxLength = 8))))
+          Form(tuple("password" -> nonEmptyText(maxLength = 999), "token" -> optional(text(maxLength = 32))))
         )(
           invalid,
           (password, token) =>
-            env.security.authenticator
-              .loginCandidateById(me.userId)
-              .map: candidate =>
-                candidate.map(
-                  _(PasswordAndToken(ClearPassword(password), token.map(lila.user.TotpToken.apply)))
-                ) match
-                  case Some(LoginCandidate.Result.Success(_)) =>
-                    identity.confirm(me.userId)
-                    JsonOk(Json.obj("ok" -> true))
-                  case Some(
-                        LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken
-                      ) =>
-                    error(400, "invalid_totp")
-                  case _ => error(400, "invalid_credentials")
+            env.security.api
+              .reauthenticate(
+                me.userId,
+                PasswordAndToken(ClearPassword(password), token.map(lila.user.TotpToken.apply))
+              )
+              .map:
+                case Some(LoginCandidate.Result.Success(_)) =>
+                  identity.confirm(me.userId)
+                  JsonOk(Json.obj("ok" -> true))
+                case Some(
+                      LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken
+                    ) =>
+                  error(400, "invalid_totp")
+                case _ => error(400, "invalid_credentials")
         )
   }
 
@@ -109,7 +108,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   def providerFinish(id: String) = ScopedBody(_.Mobile.Account) { ctx ?=> me ?=>
     noStore:
       auth.HasherRateLimit:
-        bindForm(Form(single("token" -> optional(text(maxLength = 8)))))(
+        bindForm(Form(single("token" -> optional(text(maxLength = 32)))))(
           invalid,
           token =>
             identity.nativeGet(id, me.userId, identity.confirmationBinding.get) match
@@ -162,13 +161,16 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   def twoFactorSecret = Scoped(_.Mobile.Account) { ctx ?=> me ?=>
     confirmed:
       if me.totpSecret.isDefined then error(409, "already_enabled").toFuccess
-      else JsonOk(Json.obj("secret" -> lila.user.TotpSecret.random.base32)).toFuccess
+      else
+        identity.confirmationBinding match
+          case None => error(403, "confirmation_required").toFuccess
+          case Some(binding) =>
+            JsonOk(Json.obj("secret" -> env.security.totp.issue(me.userId, binding))).toFuccess
   }
 
-  private def endSessions(using Me): Funit = for
+  private def endBrowserSessions(using Me): Funit = for
     _ <- env.security.store.closeAllSessionsOf(summon[Me])
     _ <- env.push.browserSub.unsubscribeByUser(summon[Me])
-    _ <- env.push.unregisterDevices(summon[Me])
   yield ()
 
   private def endOtherSessions(using ctx: Context, me: Me): Funit =
@@ -227,15 +229,27 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
               bindForm(form)(
                 invalid,
                 data =>
-                  for
-                    _ <- env.user.repo.setupTwoFactor(me, lila.user.TotpSecret.decode(data.secret))
-                    _ <- endOtherSessions
-                  yield JsonOk(Json.obj("ok" -> true))
+                  identity.confirmationBinding match
+                    case None => error(403, "confirmation_required").toFuccess
+                    case Some(binding) =>
+                      env.security.totp
+                        .setup(me.userId, binding, data)
+                        .flatMap:
+                          case None => invalid(form.withGlobalError("invalidAuthenticationCode"))
+                          case Some(codes) =>
+                            endOtherSessions.inject(JsonOk(Json.obj("ok" -> true, "recoveryCodes" -> codes)))
               )
           case "twofactor-disable" =>
-            env.security.forms.disableTwoFactor.flatMap(form =>
-              bindForm(form)(invalid, _ => env.user.repo.disableTwoFactor(me).flatMap(_ => done))
-            )
+            env.security.forms.disableTwoFactor.flatMap: form =>
+              bindForm(form)(
+                invalid,
+                (_, token) =>
+                  env.security.totp
+                    .disable(me.value, token)
+                    .flatMap:
+                      case true => endBrowserSessions.flatMap(_ => done)
+                      case false => invalid(form.withError("token", "invalidAuthenticationCode"))
+              )
           case "kid" =>
             unmanaged:
               bindForm(Form(single("enabled" -> play.api.data.Forms.boolean)))(
@@ -247,8 +261,13 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
               env.security.forms.closeAccount.flatMap(form =>
                 bindForm(form)(
                   invalid,
-                  forever =>
-                    env.api.accountTermination.disable(me.value, forever = forever).flatMap(_ => done)
+                  (token, forever) =>
+                    env.security.totp
+                      .verifyIfEnabled(me.value, token)
+                      .flatMap:
+                        case true =>
+                          env.api.accountTermination.disable(me.value, forever = forever).flatMap(_ => done)
+                        case false => invalid(form.withError("token", "invalidAuthenticationCode"))
                 )
               )
           case "delete" =>
@@ -297,7 +316,8 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
         invalid,
         id =>
           kind match
-            case "session" if id == "all" => endSessions.flatMap(_ => done)
+            case "session" if id == "all" =>
+              (endBrowserSessions >> env.push.unregisterDevices(me)).flatMap(_ => done)
             case "session" =>
               val session = lila.core.id.SessionId(id)
               (env.security.store.closeUserAndSessionId(me, session) >> env.push.browserSub

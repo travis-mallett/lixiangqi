@@ -9,7 +9,7 @@ import views.account.pages
 import lila.app.{ *, given }
 import lila.common.HTTPRequest
 import lila.core.id.SessionId
-import lila.security.SecurityForm.Reopen
+import lila.security.SecurityForm.{ Reopen, TwoFactor }
 import lila.core.user.KidMode
 import lila.security.IsPwned
 import lila.core.security.ClearPassword
@@ -235,10 +235,13 @@ final class Account(
               yield res
   }
 
-  private def refreshSessionId(result: Result, pwned: IsPwned)(using ctx: Context, me: Me): Fu[Result] = for
+  private def refreshSessionId(result: Result, pwned: IsPwned, preserveMobilePush: Boolean = false)(using
+      ctx: Context,
+      me: Me
+  ): Fu[Result] = for
     _ <- env.security.store.closeAllSessionsOf(me)
     _ <- env.push.browserSub.unsubscribeByUser(me)
-    _ <- env.push.unregisterDevices(me)
+    _ <- (!preserveMobilePush).so(env.push.unregisterDevices(me))
     sessionId <- env.security.api.saveAuthentication(me, ctx.mobileApiVersion, pwned)
   yield result.withCookies(env.security.lilaCookie.session(env.security.api.sessionIdKey, sessionId.value))
 
@@ -312,31 +315,79 @@ final class Account(
               Ok.page(views.account.security.emailConfirmHelp(helpForm.fill(username), status.some))
         )
 
-  def twoFactor = Auth { _ ?=> me ?=>
+  private def totp = env.security.totp
+
+  private def setupPage(form: Form[TwoFactor], secret: String)(using Context, Me) =
+    views.account.twoFactor.setup(form.copy(data = Map("secret" -> secret)))
+
+  def twoFactor = Auth { ctx ?=> me ?=>
     if me.totpSecret.isDefined then
       env.security.forms.disableTwoFactor.flatMap: f =>
         Ok.page(views.account.twoFactor.disable(f))
     else
-      env.security.forms.setupTwoFactor.flatMap: f =>
-        Ok.page(views.account.twoFactor.setup(f))
+      ctx.req.session.get(env.security.api.sessionIdKey) match
+        case None => Forbidden.toFuccess
+        case Some(binding) =>
+          env.security.forms.setupTwoFactor.flatMap: f =>
+            Ok.page(setupPage(f, totp.issue(me.userId, binding))).map(_.noCache)
   }
 
   def setupTwoFactor = AuthBody { ctx ?=> me ?=>
     auth.HasherRateLimit:
-      env.security.forms.setupTwoFactor.flatMap: form =>
-        FormFuResult(form)(err => renderPage(views.account.twoFactor.setup(err))): data =>
-          for
-            _ <- env.user.repo.setupTwoFactor(me, lila.user.TotpSecret.decode(data.secret))
-            _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
-            res <- refreshSessionId(Redirect(routes.Account.twoFactor).flashSuccess, pwned = IsPwned.No)
-          yield res
+      ctx.req.session.get(env.security.api.sessionIdKey) match
+        case None => Forbidden.toFuccess
+        case Some(binding) =>
+          env.security.forms.setupTwoFactor.flatMap: form =>
+            def invalid(err: Form[TwoFactor]) =
+              val secret = totp.pending(me.userId, binding).getOrElse(totp.issue(me.userId, binding))
+              BadRequest.page(setupPage(err, secret)).map(_.noCache)
+            bindForm(form)(
+              invalid,
+              data =>
+                totp
+                  .setup(me.userId, binding, data)
+                  .flatMap:
+                    case None => invalid(form.withGlobalError("invalidAuthenticationCode"))
+                    case Some(codes) =>
+                      for
+                        _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
+                        page <- Ok.page(views.account.twoFactor.recovery(codes))
+                        res <- refreshSessionId(page.noCache, pwned = IsPwned.No)
+                      yield res
+            )
+  }
+
+  def regenerateRecoveryCodes = AuthBody { ctx ?=> me ?=>
+    auth.HasherRateLimit:
+      env.security.forms.disableTwoFactor.flatMap: form =>
+        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err))): (_, token) =>
+          totp
+            .regenerate(me.value, token)
+            .flatMap:
+              case Some(codes) => Ok.page(views.account.twoFactor.recovery(codes)).map(_.noCache)
+              case None =>
+                BadRequest.page(
+                  views.account.twoFactor.disable(form.withError("token", "invalidAuthenticationCode"))
+                )
   }
 
   def disableTwoFactor = AuthBody { ctx ?=> me ?=>
     auth.HasherRateLimit:
       env.security.forms.disableTwoFactor.flatMap: form =>
-        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err))): _ =>
-          env.user.repo.disableTwoFactor(me).inject(Redirect(routes.Account.twoFactor).flashSuccess)
+        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err))): (_, token) =>
+          totp
+            .disable(me.value, token)
+            .flatMap:
+              case false =>
+                BadRequest.page(
+                  views.account.twoFactor.disable(form.withError("token", "invalidAuthenticationCode"))
+                )
+              case true =>
+                refreshSessionId(
+                  Redirect(routes.Account.twoFactor).flashSuccess,
+                  IsPwned.No,
+                  preserveMobilePush = true
+                )
   }
 
   def close = Auth { _ ?=> me ?=>
@@ -351,9 +402,17 @@ final class Account(
     NotManaged:
       auth.HasherRateLimit:
         env.security.forms.closeAccount.flatMap: form =>
-          FormFuResult(form)(err => renderPage(pages.close(err, managed = false))): forever =>
-            for _ <- env.api.accountTermination.disable(me.value, forever = forever)
-            yield Redirect(routes.Lobby.home).withCookies(env.security.lilaCookie.newSession)
+          FormFuResult(form)(err => renderPage(pages.close(err, managed = false))): (token, forever) =>
+            totp
+              .verifyIfEnabled(me.value, token)
+              .flatMap:
+                case false =>
+                  BadRequest.page(
+                    pages.close(form.withError("token", "invalidAuthenticationCode"), managed = false)
+                  )
+                case true =>
+                  for _ <- env.api.accountTermination.disable(me.value, forever = forever)
+                  yield Redirect(routes.Lobby.home).withCookies(env.security.lilaCookie.newSession)
   }
 
   def delete = Auth { _ ?=> me ?=>

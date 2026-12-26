@@ -15,4 +15,13 @@
   <string name="openTwoFactorApp">请在您的设备上打开双重认证应用，查看您的身份验证码以验证身份。</string>
   <string name="setupReminder">为了保护您的账户安全，请访问 https://lixiangqi.com/account/twofactor 启用双重认证。
 您收到此信息是因为您的账户拥有特殊职责，例如拥有头衔的棋手、团队领袖、教练、教师或主播。</string>
+  <string name="authenticationOrRecovery">身份验证码或恢复码</string>
+  <string name="recoveryHint">请输入验证器生成的六位数字验证码或一个恢复码。每个码只能使用一次。</string>
+  <string name="recoverySetup">设置完成后，请保存恢复码，以便在设备丢失时登录。</string>
+  <string name="recoveryCodes">恢复码</string>
+  <string name="saveRecoveryCodes">请立即将这些恢复码妥善保管。它们仅显示一次。每个恢复码可代替验证器的验证码使用一次。</string>
+  <string name="newRecoveryCodes">生成新的恢复码</string>
+  <string name="replaceRecoveryCodes">生成新的恢复码后，旧恢复码将全部失效。</string>
+  <string name="twoFactorDisabled">双重认证已关闭</string>
+  <string name="disabledNotice">您的账户已关闭双重认证。如非本人操作，请立即修改密码并检查登录会话。</string>
 </resources>

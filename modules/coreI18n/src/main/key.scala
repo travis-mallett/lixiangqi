@@ -6226,6 +6226,15 @@ object I18nKey:
     val `twoFactorToDisable`: I18nKey = "tfa:twoFactorToDisable"
     val `openTwoFactorApp`: I18nKey = "tfa:openTwoFactorApp"
     val `setupReminder`: I18nKey = "tfa:setupReminder"
+    val `authenticationOrRecovery`: I18nKey = "tfa:authenticationOrRecovery"
+    val `recoveryHint`: I18nKey = "tfa:recoveryHint"
+    val `recoverySetup`: I18nKey = "tfa:recoverySetup"
+    val `recoveryCodes`: I18nKey = "tfa:recoveryCodes"
+    val `saveRecoveryCodes`: I18nKey = "tfa:saveRecoveryCodes"
+    val `newRecoveryCodes`: I18nKey = "tfa:newRecoveryCodes"
+    val `replaceRecoveryCodes`: I18nKey = "tfa:replaceRecoveryCodes"
+    val `twoFactorDisabled`: I18nKey = "tfa:twoFactorDisabled"
+    val `disabledNotice`: I18nKey = "tfa:disabledNotice"
 
   object threeKingdoms:
     val `title`: I18nKey = "threeKingdoms:title"

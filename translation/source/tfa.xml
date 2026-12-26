@@ -15,4 +15,13 @@
   <string name="openTwoFactorApp">Open the two-factor authentication app on your device to view your authentication code and verify your identity.</string>
   <string name="setupReminder">Please enable two-factor authentication to secure your account at https://lixiangqi.com/account/twofactor.
 You received this message because your account has special responsibilities such as titled player, team leader, coach, teacher or streamer.</string>
+  <string name="authenticationOrRecovery">Authentication or recovery code</string>
+  <string name="recoveryHint">Enter a six-digit code from your app or one of your recovery codes. Each code works once.</string>
+  <string name="recoverySetup">After setup, save your recovery codes so you can sign in if you lose your device.</string>
+  <string name="recoveryCodes">Recovery codes</string>
+  <string name="saveRecoveryCodes">Save these codes in a safe place now. They will only appear once. You can use each code once in place of an authenticator code.</string>
+  <string name="newRecoveryCodes">Generate new recovery codes</string>
+  <string name="replaceRecoveryCodes">Generating new recovery codes invalidates all previous recovery codes.</string>
+  <string name="twoFactorDisabled">Two-factor authentication disabled</string>
+  <string name="disabledNotice">Two-factor authentication was disabled on your account. If you did not make this change, change your password and review your active sessions immediately.</string>
 </resources>

@@ -19,6 +19,20 @@ final class AutomaticEmail(
 
   import Mailer.html.*
 
+  def twoFactorDisabled(user: User): Funit =
+    userApi
+      .email(user.id)
+      .flatMapz: email =>
+        given Lang = userLang(user)
+        val body = lila.core.i18n.I18nKey.tfa.disabledNotice.txt()
+        mailer.sendOrSkip:
+          Mailer.Message(
+            to = email,
+            subject = lila.core.i18n.I18nKey.tfa.twoFactorDisabled.txt(),
+            text = Mailer.txt.addServiceNote(body),
+            htmlBody = standardEmail(body).some
+          )
+
   def welcomeEmail(user: User, email: EmailAddress)(using Lang): Funit =
     mailer.canSend.so:
       lila.mon.email.send.welcome.increment()

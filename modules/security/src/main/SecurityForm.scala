@@ -9,8 +9,7 @@ import lila.common.Form.*
 import lila.common.Form as LilaForm
 import lila.user.LameName
 import lila.core.security.ClearPassword
-import lila.user.TotpSecret.{ base32, verify }
-import lila.user.{ TotpSecret, TotpToken }
+import lila.user.TotpToken
 import lila.oauth.OAuthSignedClient.SimpleSignup
 import lila.mon.extensions.*
 
@@ -174,16 +173,8 @@ final class SecurityForm(
           "secret" -> nonEmptyText,
           "passwd" -> passwordMapping(candidate),
           "token" -> nonEmptyText.into[TotpToken]
-        )(TwoFactor.apply)(unapply).verifying(
-          "invalidAuthenticationCode",
-          _.tokenValid
-        )
-      ).fill:
-        TwoFactor(
-          secret = TotpSecret.random.base32,
-          passwd = "",
-          token = TotpToken("")
-        )
+        )(TwoFactor.apply)(unapply)
+      )
 
   def disableTwoFactor(using Me, RequestHeader) =
     authenticator.loginCandidate.map: candidate =>
@@ -193,8 +184,7 @@ final class SecurityForm(
           "token" -> totpCheckField
         )
 
-  def totpCheckField(using me: Me) =
-    text.into[TotpToken].verifying("invalidAuthenticationCode", t => me.totpSecret.forall(_.verify(t)))
+  private def totpCheckField = text.into[TotpToken]
 
   def fixEmail(old: EmailAddress) =
     Form(
@@ -217,7 +207,7 @@ final class SecurityForm(
           "passwd" -> passwordMapping(candidate),
           "token" -> totpCheckField,
           "forever" -> boolean
-        )((_, _, _, forever) => forever)(_ => None)
+        )((_, _, token, forever) => (token, forever))(_ => None)
 
   def toggleKid(using Me, RequestHeader) = passwordProtected
 
@@ -280,5 +270,4 @@ object SecurityForm:
 
   case class ChangeEmail(passwd: String, email: EmailAddress)
 
-  case class TwoFactor(secret: String, passwd: String, token: TotpToken):
-    def tokenValid = TotpSecret.decode(secret).verify(token)
+  case class TwoFactor(secret: String, passwd: String, token: TotpToken)

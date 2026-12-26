@@ -167,56 +167,54 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                       .flatMap: pwned =>
                         if pwned.yes then chargeLimiters()
                         val isEmail = EmailAddress.isValid(loginData.username.value)
-                        api.loadLoginForm(loginData.username, pwned).flatMap {
-                          _.bindFromRequest()
-                            .fold(
-                              err =>
-                                chargeLimiters()
-                                lila.mon.security.login
-                                  .attempt(isEmail, pwned = pwned.yes, result = false)
-                                  .increment()
+                        api.authenticateLogin(loginData, pwned).flatMap {
+                          _.fold(
+                            err =>
+                              chargeLimiters()
+                              lila.mon.security.login
+                                .attempt(isEmail, pwned = pwned.yes, result = false)
+                                .increment()
+                              negotiate(
+                                lila.security.LoginCandidate.totpError(err) match
+                                  case None =>
+                                    t3Counter(_.login.failure("credentials"))
+                                    Unauthorized.page(loginPage(variant, err, isRemember))
+                                  case Some(err) =>
+                                    for cookie <- env.security.turnstileCookie.create(loginData)
+                                    yield Ok(err).withCookies(cookie),
+                                Unauthorized(doubleJsonFormErrorBody(err))
+                              )
+                            ,
+                            u =>
+                              if u.enabled.no then
+                                t3Counter(_.login.failure("closed"))
                                 negotiate(
-                                  lila.security.LoginCandidate.totpError(err) match
-                                    case None =>
-                                      t3Counter(_.login.failure("credentials"))
-                                      Unauthorized.page(loginPage(variant, err, isRemember))
-                                    case Some(err) =>
-                                      for cookie <- env.security.turnstileCookie.create(loginData)
-                                      yield Ok(err).withCookies(cookie),
-                                  Unauthorized(doubleJsonFormErrorBody(err))
+                                  env.mod.logApi.closedByTeacher(u).flatMap {
+                                    if _ then
+                                      authenticateAppealUser(u, redirectTo, routes.Appeal.closedByTeacher)
+                                    else
+                                      env.mod.logApi.closedByMod(u).flatMap {
+                                        if _ then authenticateAppealUser(u, redirectTo)
+                                        else redirectTo(routes.Account.reopen.url)
+                                      }
+                                  },
+                                  Unauthorized(jsonError("This account is closed."))
                                 )
-                              ,
-                              _.toOption match
-                                case None => InternalServerError("Authentication error")
-                                case Some(u) if u.enabled.no =>
-                                  t3Counter(_.login.failure("closed"))
-                                  negotiate(
-                                    env.mod.logApi.closedByTeacher(u).flatMap {
-                                      if _ then
-                                        authenticateAppealUser(u, redirectTo, routes.Appeal.closedByTeacher)
-                                      else
-                                        env.mod.logApi.closedByMod(u).flatMap {
-                                          if _ then authenticateAppealUser(u, redirectTo)
-                                          else redirectTo(routes.Account.reopen.url)
-                                        }
-                                    },
-                                    Unauthorized(jsonError("This account is closed."))
-                                  )
-                                case Some(u) =>
-                                  lila.mon.security.login
-                                    .attempt(isEmail, pwned = pwned.yes, result = true)
-                                    .increment()
-                                  t3Counter(_.login.success)
-                                  env.user.repo.email(u.id).foreach(_.foreach(garbageCollect(u)))
-                                  val ref = referrerOr(routes.Lobby.home)
-                                  authenticateUser(
-                                    u,
-                                    pwned,
-                                    isRemember,
-                                    redirectTo(ref).some,
-                                    confirmIdentity = true
-                                  )
-                            )
+                              else
+                                lila.mon.security.login
+                                  .attempt(isEmail, pwned = pwned.yes, result = true)
+                                  .increment()
+                                t3Counter(_.login.success)
+                                env.user.repo.email(u.id).foreach(_.foreach(garbageCollect(u)))
+                                val ref = referrerOr(routes.Lobby.home)
+                                authenticateUser(
+                                  u,
+                                  pwned,
+                                  isRemember,
+                                  redirectTo(ref).some,
+                                  confirmIdentity = true
+                                )
+                          )
                         }
                 else
                   t3Counter(_.login.failure("turnstile"))
