@@ -50,6 +50,10 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
 
   val crosstable = RateLimit[IpAddress](credits = 30, duration = 10.minutes, key = "crosstable.api.ip")
 
+  private val relayPushByUser = RateLimit[UserId](360, 1.minute, "broadcast.round.push")
+  def relayPush[A](id: UserId, broadcaster: Boolean, limited: => A)(op: => A): A =
+    relayPushByUser(id, limited, cost = if broadcaster then 1 else 3)(op)
+
   val relay: RateLimiter[(UserId, IpAddress)] = combine(
     RateLimit[UserId](credits = 120 * 10, duration = 24.hour, key = "broadcast.round.user"),
     RateLimit[IpAddress](credits = 120 * 10, duration = 24.hour, key = "broadcast.round.ip")
