@@ -25,7 +25,7 @@ object PuzzleAngle:
 
   val mix: PuzzleAngle = apply(PuzzleTheme.mix)
 
-  def findOrMix(key: Key): PuzzleAngle = find(key) | mix
+  private[puzzle] def findOrMix(key: Key): PuzzleAngle = find(key) | mix
 
   case class All(themes: List[PuzzleTheme.Section[PuzzleTheme.WithCount]])
 

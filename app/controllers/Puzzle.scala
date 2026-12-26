@@ -101,7 +101,8 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
 
   def complete(angleStr: String, id: PuzzleId) = OpenBody:
     NoBot:
-      onComplete(env.puzzle.forms.round)(id, PuzzleAngle.findOrMix(angleStr), mobileBc = false)
+      Found(PuzzleAngle.find(angleStr)): angle =>
+        onComplete(env.puzzle.forms.round)(id, angle, mobileBc = false)
 
   def mobileBcRound(nid: Long) = OpenBody:
     Puz
@@ -292,16 +293,16 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
 
   def showWithAngle(angleKey: String, id: PuzzleId) = Open:
     NoBot:
-      val angle = PuzzleAngle.findOrMix(angleKey)
-      Found(env.puzzle.api.puzzle.find(id)): puzzle =>
-        if angle.asTheme.exists(theme => !puzzle.themes.contains(theme))
-        then Redirect(routes.Puzzle.show(puzzle.id.value))
-        else
-          WithPuzzlePerf:
-            for
-              _ <- ctx.me.so(env.puzzle.api.casual.setCasualIfNotYetPlayed(_, puzzle))
-              res <- renderShow(puzzle, angle)
-            yield res
+      Found(PuzzleAngle.find(angleKey)): angle =>
+        Found(env.puzzle.api.puzzle.find(id)): puzzle =>
+          if angle.asTheme.exists(theme => !puzzle.themes.contains(theme))
+          then Redirect(routes.Puzzle.show(puzzle.id.value))
+          else
+            WithPuzzlePerf:
+              for
+                _ <- ctx.me.so(env.puzzle.api.casual.setCasualIfNotYetPlayed(_, puzzle))
+                res <- renderShow(puzzle, angle)
+              yield res
 
   private val fetchRateLimit =
     env.security.ipTrust.rateLimit(300, 1.hour, "puzzle.fetch.ip", _.antiScraping(dch = 5, others = 1))
