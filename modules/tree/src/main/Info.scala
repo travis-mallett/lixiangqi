@@ -14,7 +14,18 @@ case class Info(ply: Ply, eval: Eval, variation: List[Uci]):
   def prevMoveNumber = prevPly.fullMoveNumber
   def color = prevPly.turn
 
-  def winPercent = eval.cp.map(WinPercent.fromCentiPawns)
+  // Stored scores are Red-relative. At distance zero the sign is lost, but the last mover is known.
+  def forceAsCp: Option[chess.eval.Eval.Cp] = cp.orElse:
+    mate.map: m =>
+      val score =
+        if m.value == 0 then color.fold(Int.MaxValue, Int.MinValue)
+        else if m.negative then Int.MinValue - m.value
+        else Int.MaxValue - m.value
+      chess.eval.Eval.Cp(score)
+
+  def winPercent =
+    if mate.exists(_.value == 0) then forceAsCp.map(WinPercent.fromCentiPawns)
+    else eval.score.map(WinPercent.fromScore)
 
   def encode: String =
     List(

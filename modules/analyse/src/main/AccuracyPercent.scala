@@ -7,7 +7,7 @@ import scalalib.Maths
 import scalalib.model.Percent
 
 import lila.core.game.SideAndStart
-import lila.tree.{ Analysis, Eval }
+import lila.tree.Analysis
 
 // Quality of a move, based on previous and next WinPercent
 opaque type AccuracyPercent = Double
@@ -53,28 +53,21 @@ for x in xs:
         raw + 1 // uncertainty bonus (due to imperfect analysis)
       }.atMost(100).atLeast(0)
 
-  def fromEvalsAndPov(pov: SideAndStart, evals: List[Eval]): List[AccuracyPercent] =
-    val subjectiveEvals = pov.color.fold(evals, evals.map(_.invert))
-    val alignedEvals =
-      if pov.color == pov.startColor
-      then lila.tree.evals.initial :: subjectiveEvals
-      else subjectiveEvals
-    alignedEvals
+  def fromAnalysisAndPov(pov: SideAndStart, analysis: Analysis): List[AccuracyPercent] =
+    AccuracyCP
+      .alignedInfos(pov, analysis)
       .grouped(2)
       .collect:
         case List(e1, e2) =>
           for
-            before <- e1.score.map(WinPercent.fromScore)
-            after <- e2.score.map(WinPercent.fromScore)
-          yield AccuracyPercent.fromWinPercents(before, after)
+            before <- e1.winPercent
+            after <- e2.winPercent
+          yield fromWinPercents(pov.color.fold(before, after), pov.color.fold(after, before))
       .flatten
       .toList
 
-  def fromAnalysisAndPov(pov: SideAndStart, analysis: Analysis): List[AccuracyPercent] =
-    fromEvalsAndPov(pov, analysis.infos.map(_.eval))
-
   def gameAccuracy(startColor: Color, analysis: Analysis): Option[ByColor[AccuracyPercent]] =
-    gameAccuracy(startColor, analysis.infos.map(_.eval.forceAsCp))
+    gameAccuracy(startColor, analysis.infos.map(_.forceAsCp))
 
   // a mean of volatility-weighted mean and harmonic mean
   def gameAccuracy(startColor: Color, cps: List[Option[Cp]]): Option[ByColor[AccuracyPercent]] =
@@ -121,7 +114,7 @@ for x in xs:
       val byPhase: List[(GamePhase, ByColor[AccuracyPercent])] = for
         phase <- phaseNames
         slice = analysis.infos.filter(i => phaseOf(i.ply) == phase)
-        accuracy <- slice.headOption.so(first => gameAccuracy(first.color, slice.map(_.eval.forceAsCp)))
+        accuracy <- slice.headOption.so(first => gameAccuracy(first.color, slice.map(_.forceAsCp)))
       yield phase -> accuracy
 
       ByColor[Map[GamePhase, AccuracyPercent]]: color =>

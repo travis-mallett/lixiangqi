@@ -62,27 +62,29 @@ class GameAnalysisImportTest extends munit.FunSuite:
     assertEquals(result.infos.head.ply, Ply(34))
     assertEquals(result.infos.head.cp, Some(Cp(10)))
 
-  test("a terminal final position still records the final move"):
-    val mate = XiangqiRules
-      .game(
-        Xiangqi.Position(
-          "4k4/9/9/9/9/9/3R5/R8/9/5K3 w - - 0 1",
-          Vector(Xiangqi.Uci.unsafe("a3e3"))
-        )
+  test("mate zero scores the player who delivered mate, including Black starting at a later ply"):
+    List(
+      ("4k4/9/9/9/9/9/3R5/R8/9/5K3 w - - 0 1", "a3e3", chess.White),
+      ("5k3/9/r8/3r5/9/9/9/9/9/4K4 b - - 0 17", "a8e8", chess.Black)
+    ).foreach: (fen, move, winner) =>
+      val mate = XiangqiRules
+        .game(Xiangqi.Position(fen, Vector(Xiangqi.Uci.unsafe(move))))
+        .fold(fail(_), identity)
+      assert(mate.state.mate)
+      val result = GameAnalysisImport.build(
+        id,
+        mate,
+        List(Json.obj("mate" -> 1, "depth" -> 20, "pv" -> List(move)), JsNull)
       )
-      .toOption
-      .get
-    val result = GameAnalysisImport.build(
-      id,
-      mate,
-      List(
-        Json.obj("mate" -> 1, "depth" -> 20, "pv" -> List("a3e3")),
-        JsNull
-      )
-    )
-    assertEquals(result.infos.size, 1)
-    assertEquals(result.infos.head.mate.map(_.value), Some(0))
-    assertEquals(result.depth, Some(20))
+      val info = result.infos.head
+      assertEquals(result.infos.size, 1)
+      assertEquals(info.mate.map(_.value), Some(0))
+      assertEquals(result.depth, Some(20))
+      assertEquals(info.color, winner)
+      assertEquals(info.forceAsCp.map(_.value), Some(winner.fold(Int.MaxValue, Int.MinValue)))
+      val pov = lila.core.game.SideAndStart(winner, result.startPly)
+      assertEquals(AccuracyCP.diffsList(pov, result), List(Some(0)))
+      assertEquals(AccuracyPercent.fromAnalysisAndPov(pov, result), List(AccuracyPercent.perfect))
 
   test("catalog identities and depths survive the canonical BSON codec; legacy depth stays unknown"):
     import AnalyseBsonHandlers.given

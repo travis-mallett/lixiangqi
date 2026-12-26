@@ -13,11 +13,6 @@ case class Eval(cp: Option[Ev.Cp], mate: Option[Ev.Mate], best: Option[String]):
 
   def score: Option[Score] = cp.map(Score.Cp(_)).orElse(mate.map(Score.Mate(_)))
 
-  def forceAsCp: Option[Ev.Cp] = cp.orElse(mate.map {
-    case m if m.negative => Ev.Cp(Int.MinValue - m.value)
-    case m => Ev.Cp(Int.MaxValue - m.value)
-  })
-
 object evals:
   val initial = Eval(Some(Ev.Cp.initial), None, None)
   val empty = Eval(None, None, None)

@@ -1,7 +1,6 @@
 package lila.insight
 
 import chess.{ Centis, Clock, Ply, Stats }
-import chess.eval.WinPercent
 
 import lila.analyse.{ AccuracyCP, AccuracyPercent, Advice }
 import lila.game.Blurs.booleans
@@ -122,9 +121,9 @@ final private class PovToEntry(
             tenths = movetime.map(_.roundTenths),
             clockPercent = from.clock.flatMap(clk => clock.map(ClockPercent(clk, _))),
             role = role,
-            eval = prevInfo.flatMap(_.eval.forceAsCp).map(_.ceiled.centipawns),
+            eval = prevInfo.flatMap(_.forceAsCp).map(_.ceiled.centipawns),
             cpl = cpDiffs.lift(i).flatten,
-            winPercent = prevInfo.map(_.eval).flatMap(_.score).map(WinPercent.fromScore),
+            winPercent = prevInfo.flatMap(_.winPercent),
             accuracyPercent = accuracyPercent,
             material = board.materialImbalance(side),
             awareness = awareness,
