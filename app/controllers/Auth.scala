@@ -242,25 +242,27 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   ) = simpleSignup.foreach: ss =>
     counter(lila.mon.signedClient)(ss.client.clientId.value).increment()
 
-  private val clasLoginRateLimit =
-    env.security.ipTrust.rateLimit(300, 1.hour, "clas.login")
+  private val clasLoginRateLimit = lila.clas.ClasLoginLimit(using env.net.rateLimit)
 
   def clasLogin = OpenBody:
     Firewall:
-      val failRedir = Redirect(routes.Clas.index)
-        .flashFailure(I18nKey.web.flashAuthInvalidOrExpiredLoginCode.txt()(using ctx.translate))
-      bindForm(lila.clas.ClasForm.login)(
-        _ => failRedir,
-        code =>
-          clasLoginRateLimit(rateLimited):
-            for
-              found <- env.clas.login.login(code)
-              res <- found.fold(failRedir.toFuccess): (user, clsId) =>
-                val redir = Redirect(routes.Clas.show(clsId)).flashSuccess:
-                  lila.core.i18n.I18nKey.emails.welcome_subject.txt(user.username)
-                authenticateUser(user, IsPwned.No, false, redir.some)
-            yield res
-      )
+      clasLoginRateLimit(HTTPRequest.ipAddress(ctx.req), rateLimited): charge =>
+        def failed =
+          charge()
+          Redirect(routes.Clas.index)
+            .flashFailure(I18nKey.web.flashAuthInvalidOrExpiredLoginCode.txt()(using ctx.translate))
+        bindForm(lila.clas.ClasForm.login)(
+          _ => failed,
+          code =>
+            env.clas.login
+              .login(code)
+              .flatMap:
+                case None => failed.toFuccess
+                case Some((user, clsId)) =>
+                  val redir = Redirect(routes.Clas.show(clsId)).flashSuccess:
+                    lila.core.i18n.I18nKey.emails.welcome_subject.txt(user.username)
+                  authenticateUser(user, IsPwned.No, false, redir.some)
+        )
 
   def logout = Open:
     val sid = env.security.api.reqSessionId(ctx.req)

@@ -37,7 +37,7 @@ final class ClasForm(
       ClasData(
         name = c.name,
         desc = c.desc,
-        teachers = c.teachers.toList.mkString("\n"),
+        teachers = (c.teachers.toList ++ c.pendingTeachers.map(_.userId)).mkString("\n"),
         canMsg = ~c.canMsg,
         hasTeam = ~c.hasTeam
       )
@@ -109,7 +109,7 @@ object ClasForm:
       c.copy(
         name = name,
         desc = desc,
-        teachers = teacherIds.toNel | c.teachers,
+        teachers = teacherIds.filter(c.teachers.contains).toNel | c.teachers,
         canMsg = some(canMsg),
         hasTeam = some(hasTeam)
       )
@@ -123,7 +123,7 @@ object ClasForm:
 
     def teacherIds = readTeacherIds(teachers)
 
-  val login = Form(single("code" -> nonEmptyText))
+  val login = Form(single("code" -> nonEmptyText(maxLength = 64)))
 
   private def readTeacherIds(str: String): List[UserId] =
     str.linesIterator.flatMap(UserStr.read).map(_.id).distinct.toList

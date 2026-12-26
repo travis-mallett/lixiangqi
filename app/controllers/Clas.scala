@@ -11,9 +11,19 @@ import lila.core.i18n.I18nKey
 import lila.clas.ClasForm.ClasData
 import lila.clas.{ ClasBulk, ClasBulkForm, Student }
 import lila.core.id.{ ClasId, ClasInviteId }
-import lila.core.security.ClearPassword
 
 final class Clas(env: Env, authC: Auth) extends LilaController(env):
+
+  private lazy val credentials = env.clas.credentials
+  private val classChanges = lila.web.FutureConcurrencyLimit[UserId]("clas.activation", 1.minute)
+  private val classCreation = lila.memo.RateLimit[UserId](20, 1.hour, "clas.create")(using env.net.rateLimit)
+  private val studentCreation =
+    lila.memo.RateLimit[UserId](200, 1.hour, "clas.create.student")(using env.net.rateLimit)
+  private val tokenExports = lila.memo.RateLimit[UserId](20, 1.hour, "clas.export")(using env.net.rateLimit)
+
+  private def activate(f: => Fu[Result])(using ctx: Context, me: Me): Fu[Result] =
+    classChanges(me.userId, rateLimited):
+      env.clas.api.clas.canAdd(me).flatMap(allowed => if allowed then f else rateLimited)
 
   def index = Open: ctx ?=>
     NoBot:
@@ -50,12 +60,15 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
     Ok.async(renderCreate(none)).map(_.hasPersonalData)
   }
 
-  def create = SecureBody(_.Teacher) { ctx ?=> _ ?=>
+  def create = SecureBody(_.Teacher) { ctx ?=> me ?=>
     NoTor:
       SafeTeacher:
         bindForm(env.clas.forms.clas.form)(
           err => BadRequest.async(renderCreate(err.some)),
-          data => env.clas.api.clas.create(data).map(redirectTo)
+          data =>
+            activate:
+              classCreation(me.userId, rateLimited):
+                env.clas.api.clas.create(data).map(redirectTo)
         )
   }
 
@@ -227,16 +240,17 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
   }
 
   def makeStudentOauthTokens(id: ClasId) = SecuredScopedBody(_.Teacher)(_.Team.Lead) { ctx ?=> me ?=>
-    WithClassAndStudents(id): (clas, students) =>
-      students
-        .filter(_.managed)
-        .sequentially: student =>
-          for
-            token <- env.oAuth.tokenApi.clasStudentToken(clas.name, student.userId)
-            user <- env.user.lightUserApi.asyncFallback(student.userId)
-          yield s"${user.name}, ${student.realName}, ${token.plain.value}"
-        .map: lines =>
-          Ok(lines.mkString("\n")).asAttachment(s"lichess-student-tokens.${clas.id}.csv").noCache
+    tokenExports(me.userId, rateLimited):
+      WithClassAndStudents(id): (clas, students) =>
+        students
+          .filter(_.managed)
+          .sequentially: student =>
+            for
+              token <- env.oAuth.tokenApi.clasStudentToken(clas.name, student.userId)
+              user <- env.user.lightUserApi.asyncFallback(student.userId)
+            yield s"${user.name}, ${student.realName}, ${token.plain.value}"
+          .map: lines =>
+            Ok(lines.mkString("\n")).asAttachment(s"lichess-student-tokens.${clas.id}.csv").noCache
   }
 
   def students(id: ClasId) = Secure(_.Teacher) { ctx ?=> me ?=>
@@ -298,31 +312,26 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
             }
         ,
         data =>
-          env.clas.api.clas.update(clas, data).map { clas =>
-            redirectTo(clas).flashSuccess
-          }
+          env.clas.api.clas
+            .update(clas, data)
+            .map:
+              case Some(updated) => redirectTo(updated).flashSuccess
+              case None => Redirect(routes.Clas.edit(id)).flashFailure
       )
   }
 
-  def archive(id: ClasId, v: Boolean) = SecureBody(_.Teacher) { _ ?=> me ?=>
+  def archive(id: ClasId, v: Boolean) = SecureBody(_.Teacher) { ctx ?=> me ?=>
     WithClass(id): clas =>
-      env.clas.api.clas.archive(clas, v).inject(redirectTo(clas).flashSuccess)
+      def change = env.clas.api.clas.archive(clas, v).inject(redirectTo(clas).flashSuccess)
+      if !v && clas.isArchived then activate(change) else change
   }
 
   def studentForm(id: ClasId) = Secure(_.Teacher) { ctx ?=> me ?=>
     if getBool("gen") then env.clas.nameGenerator().orNotFound { Ok(_) }
     else
       WithClassAndStudents(id): (clas, students) =>
+        val created = credentials.take(id, credentials.View.Single, ctx.req.flash.get("receipt")).headOption
         for
-          created <- ctx.req.flash
-            .get("created")
-            .map(_.split(' '))
-            .so:
-              case Array(userId, password) =>
-                env.clas.api.student
-                  .get(clas, UserId(userId))
-                  .map2(lila.clas.Student.WithPassword(_, ClearPassword(password)))
-              case _ => fuccess(none)
           nbStudents <- env.clas.api.student.count(clas.id)
           createForm <- env.clas.forms.student.generate
           inviteForm = env.clas.forms.student.invite(clas)
@@ -345,29 +354,21 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
                   }
               ,
               data =>
-                env.clas.api.student.create(clas, data).map { s =>
-                  Redirect(routes.Clas.studentForm(clas.id))
-                    .flashing("created" -> s"${s.student.userId} ${s.password.value}")
-                }
+                if students.sizeIs >= lila.clas.Clas.maxStudents then rateLimited
+                else
+                  studentCreation(me.userId, rateLimited):
+                    env.clas.api.student
+                      .create(clas, data)
+                      .map: s =>
+                        Redirect(routes.Clas.studentForm(clas.id))
+                          .flashing(credentials.remember(id, credentials.View.Single, List(s)))
             )
   }
 
   def studentManyForm(id: ClasId) = Secure(_.Teacher) { ctx ?=> me ?=>
     WithClassAndStudents(id): (clas, students) =>
+      val created = credentials.take(id, credentials.View.Many, ctx.req.flash.get("receipt"))
       for
-        created <- ctx.req.flash
-          .get("created")
-          .so:
-            _.split('/').toList
-              .flatMap:
-                _.split(' ') match
-                  case Array(u, p) => (UserId(u), p).some
-                  case _ => none
-              .sequentially: (u, p) =>
-                env.clas.api.student
-                  .get(clas, u)
-                  .map2(lila.clas.Student.WithPassword(_, ClearPassword(p)))
-              .map(_.flatten)
         nbStudents <- env.clas.api.student.count(clas.id)
         form = env.clas.forms.student.manyCreate(lila.clas.Clas.maxStudents - nbStudents)
         page <- renderPage(views.clas.student.manyForm(clas, students, form, nbStudents, created))
@@ -383,18 +384,16 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
               bindForm(env.clas.forms.student.manyCreate(lila.clas.Clas.maxStudents - nbStudents))(
                 err => BadRequest.page(views.clas.student.manyForm(clas, students, err, nbStudents, Nil)),
                 data =>
-                  env.clas.api.student.manyCreate(clas, data).flatMap { many =>
-                    env.user.lightUserApi
-                      .preloadMany(many.map(_.student.userId))
-                      .inject(
-                        Redirect(routes.Clas.studentManyForm(clas.id))
-                          .flashing:
-                            "created" -> many
-                              .map: s =>
-                                s"${s.student.userId} ${s.password.value}"
-                              .mkString("/")
-                      )
-                  }
+                  studentCreation(me.userId, rateLimited, cost = data.realNames.size.max(1)):
+                    env.clas.api.student
+                      .manyCreate(clas, data)
+                      .flatMap: many =>
+                        env.user.lightUserApi
+                          .preloadMany(many.map(_.student.userId))
+                          .inject(
+                            Redirect(routes.Clas.studentManyForm(clas.id))
+                              .flashing(credentials.remember(id, credentials.View.Many, many))
+                          )
               )
             }
   }
@@ -423,7 +422,11 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
           s <- env.clas.api.student.withPerfs(s)
           withManagingClas <- env.clas.api.student.withManagingClas(s, clas)
           activity <- env.activity.read.recentAndPreload(s.user)
-          page <- renderPage(views.clas.student.show(clas, students, withManagingClas, activity))
+          password = credentials
+            .take(id, credentials.View.Reset(s.user.id), ctx.req.flash.get("receipt"))
+            .headOption
+            .map(_.password.value)
+          page <- renderPage(views.clas.student.show(clas, students, withManagingClas, activity, password))
         yield Ok(page)
   }
 
@@ -463,7 +466,13 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
             password <- env.clas.api.student.resetPassword(s.student)
             _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(s.user.id, None)
           yield Redirect(routes.Clas.studentShow(clas.id, s.user.username))
-            .flashing("password" -> password.value)
+            .flashing(
+              credentials.remember(
+                id,
+                credentials.View.Reset(s.user.id),
+                List(Student.WithPassword(s.student, password))
+              )
+            )
     }
 
   def studentRelease(id: ClasId, username: UserStr) = Secure(_.Teacher) { ctx ?=> me ?=>
@@ -483,6 +492,7 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
               authC.EmailConfirmRateLimit(newUserEmail, ctx.req, rateLimited):
                 env.security.emailChange
                   .send(s.user, newUserEmail.email)
+                  .flatMap(_ => env.clas.login.revoke(s.user.id))
                   .inject(Redirect(routes.Clas.studentShow(clas.id, s.user.username)).flashSuccess:
                     s"A confirmation email was sent to ${email}. ${s.student.realName} must click the link in the email to release the account.")
           )
@@ -535,29 +545,42 @@ final class Clas(env: Env, authC: Auth) extends LilaController(env):
       if ctx.kid.yes then denied(I18nKey.clas.teacherApplicationKidMode)
       else if env.clas.isActiveTeacher then Redirect(routes.Clas.index).toFuccess
       else
-        env.mod.logApi
-          .wasUnteachered(me)
-          .flatMap: revoked =>
-            if revoked then denied(I18nKey.clas.teacherApplicationUnavailable)
+        for
+          revoked <- env.mod.logApi.wasUnteachered(me)
+          confirmed <- env.user.repo.confirmedMe(me.userId)
+          email <- env.user.repo.email(me.userId)
+          result <-
+            if revoked || !confirmed.exists(u => !u.lameOrTroll && !u.marks.isolate) || !email.exists(
+                !_.isNoReply
+              )
+            then denied(I18nKey.clas.teacherApplicationUnavailable)
             else
               val perm = lila.core.perm.Permission.Teacher.dbKey
               for _ <- me.roles.has(perm).not.so(env.user.repo.setRoles(me, perm :: me.roles).void)
               yield Redirect(routes.Clas.index)
+        yield result
   }
 
   def invitation(id: ClasInviteId) = Auth { _ ?=> me ?=>
     FoundPage(env.clas.api.invite.view(id, me)): (invite, clas) =>
-      views.clas.student.invite(clas, invite)
+      views.clas.student.invite(clas, invite, env.clas.isAnyTeacher)
   }
 
   def invitationAccept(id: ClasInviteId) = AuthBody { ctx ?=> me ?=>
     bindForm(env.clas.forms.student.inviteAccept)(
       _ => Redirect(routes.Clas.invitation(id)).toFuccess,
       v =>
-        if v then
-          Found(env.clas.api.invite.accept(id, me)): student =>
-            redirectTo(student.clasId)
-        else env.clas.api.invite.decline(id).inject(Redirect(routes.Clas.invitation(id)))
+        Found(env.clas.api.invite.view(id, me)): (i, c) =>
+          if c.pendingTeachers.contains(i) then
+            if !v then env.clas.api.invite.declineTeacher(i).inject(Redirect(routes.Clas.index))
+            else if !env.clas.isAnyTeacher then Redirect(routes.Clas.invitation(id)).toFuccess
+            else
+              activate:
+                Found(env.clas.api.invite.acceptTeacher(i))(c => redirectTo(c).toFuccess)
+          else if v then
+            Found(env.clas.api.invite.accept(id, me)): student =>
+              redirectTo(student.clasId)
+          else env.clas.api.invite.decline(id).inject(Redirect(routes.Clas.invitation(id)))
     )
   }
 

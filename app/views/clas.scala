@@ -25,9 +25,10 @@ object student:
       clas: Clas,
       students: List[Student],
       s: Student.WithUserAndManagingClas,
-      activities: Seq[lila.activity.ActivityView]
+      activities: Seq[lila.activity.ActivityView],
+      resetPassword: Option[String]
   )(using ctx: Context) =
-    ui.show(clas, students, s, views.activity(s.withPerfs, activities))
+    ui.show(clas, students, s, views.activity(s.withPerfs, activities), resetPassword)
 
 def clasTournaments(tours: PastAndNext)(using Context) =
   val allTours = tours.next ::: tours.past.take(5 - tours.next.size)

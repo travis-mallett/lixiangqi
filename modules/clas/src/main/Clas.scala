@@ -14,8 +14,10 @@ case class Clas(
     viewedAt: Instant, // updated when a teacher views the class
     archived: Option[Clas.Recorded],
     canMsg: Option[Boolean],
-    hasTeam: Option[Boolean]
+    hasTeam: Option[Boolean],
+    teacherInvites: Option[List[ClasInvite]] = None
 ):
+  def pendingTeachers = teacherInvites.getOrElse(Nil)
   def withStudents(students: List[Student]) = Clas.WithStudents(this, students)
 
   def isArchived = archived.isDefined
@@ -28,6 +30,7 @@ case class Clas(
 object Clas:
 
   val maxStudents = 100
+  val maxActive = 20
 
   def make(teacher: User, name: String, desc: String) =
     Clas(

@@ -79,13 +79,12 @@ final class ClasBulkApi(api: ClasApi)(using Executor):
 
   def post(clas: Clas, data: ClasBulkForm.ActionData)(using me: Me): Fu[PostResponse] =
     val moveTo = """move-to-(.+)""".r
-    def studentId(id: UserId) = Student.makeId(id, clas.id)
     data.action match
       case "archive" =>
-        for _ <- api.student.archiveMany(clas, data.activeUserIds.map(studentId), true)
+        for _ <- api.student.archiveMany(clas, data.activeUserIds, true)
         yield PostResponse.Done
       case "restore" =>
-        for _ <- api.student.archiveMany(clas, data.archivedUserIds.map(studentId), false)
+        for _ <- api.student.archiveMany(clas, data.archivedUserIds, false)
         yield PostResponse.Done
       case moveTo(to) =>
         api.clas

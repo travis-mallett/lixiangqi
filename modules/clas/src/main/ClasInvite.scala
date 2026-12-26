@@ -1,7 +1,7 @@
 package lila.clas
 
 import reactivemongo.api.bson.Macros.Annotations.Key
-import scalalib.ThreadLocalRandom
+import scalalib.SecureRandom
 
 import lila.core.id.{ ClasId, ClasInviteId }
 import lila.core.i18n.I18nKey.clas as trans
@@ -20,7 +20,7 @@ object ClasInvite:
 
   def make(clas: Clas, user: User, realName: Student.RealName)(using teacher: Me) =
     ClasInvite(
-      id = ClasInviteId(ThreadLocalRandom.nextString(8)),
+      id = ClasInviteId(SecureRandom.nextString(16)),
       userId = user.id,
       realName = realName,
       clasId = clas.id,
