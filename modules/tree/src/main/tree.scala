@@ -261,6 +261,8 @@ case class Root(
 
   def clearAnnotationsRecursively =
     copy(
+      eval = None,
+      evaluationDepth = None,
       comments = Comments(Nil),
       shapes = Shapes(Nil),
       glyphs = Glyphs.empty,
@@ -404,6 +406,8 @@ case class Branch(
 
   def clearAnnotations =
     copy(
+      eval = None,
+      evaluationDepth = None,
       comments = Comments(Nil),
       shapes = Shapes(Nil),
       glyphs = Glyphs.empty

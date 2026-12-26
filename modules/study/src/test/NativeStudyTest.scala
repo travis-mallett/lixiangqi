@@ -213,6 +213,29 @@ class NativeStudyTest extends munit.FunSuite:
     assertEquals(value.tags("customdata"), Some("Keep me"))
     assertEquals(value.root.shapes.value.size, 2)
 
+  test("clearing annotations drops evaluations and depths on the root and every variation"):
+    val root = imported(
+      notation
+        .replace("{Main ", "{Main [%eval -0.50,16] ")
+        .replace("{Nested ", "{Nested [%eval 1.20,20] ")
+    ).root
+    val main = path("i1i2")
+    val side = path("i1i2/b10c8")
+    val positions = List(UciPath.root, main, side)
+    positions.foreach: p =>
+      assert(root.nodeAt(p).exists(n => n.eval.isDefined && n.evaluationDepth.isDefined))
+    val cleared = root.clearAnnotationsRecursively
+    val handler = summon[BSONHandler[Root]]
+    val saved = handler.readTry(handler.writeTry(cleared).get).get
+    positions.foreach: p =>
+      val node = saved.nodeAt(p).get
+      assertEquals(node.eval, None)
+      assertEquals(node.evaluationDepth, None)
+      assertEquals(node.clock, root.nodeAt(p).get.clock)
+    assertEquals(saved.mainlinePath, root.mainlinePath)
+    assert(saved.pathExists(path("i1i2/b10c8/a1a2")))
+    assert(!PgnDump.rootToPgn(saved, Tags.empty)(using PgnDump.fullFlags).value.contains("[%eval"))
+
   test("BSON flat targeted paths and import-export round trip preserve full semantics"):
     val value = imported(notation)
     val handler = summon[BSONHandler[Root]]
