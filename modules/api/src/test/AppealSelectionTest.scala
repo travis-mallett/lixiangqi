@@ -22,13 +22,23 @@ class AppealSelectionTest extends munit.FunSuite:
     plan = Plan(0, active = false, lifetime = false, since = None),
     hasEmail = false
   )
-  private val clean = UserStatus(user, false, false, Nil)
+  private val clean = UserStatus(user, false, false, Nil, modClosed = false)
   private val warned = clean.copy(modActions = List("modMessage"))
   private val empty = UserAppeals(Map.empty)
 
   private def thread(topic: AppealTopic, status: Appeal.Status) =
     val at = nowInstant
     UserAppeals(Map(topic -> Appeal(Appeal.Id("thread01"), user.id, topic, Vector.empty, status, at, at, at)))
+
+  test("account closure appeals require moderator action"):
+    val disabled = clean.copy(user = user.copy(enabled = UserEnabled.No))
+    assertEquals(AppealTopicApi.select(disabled, empty), None)
+    assertEquals(AppealTopicApi.select(disabled, thread(close, Appeal.Status.read)), None)
+    assertEquals(AppealTopicApi.unmark(disabled, close), None)
+    assertEquals(AppealTopicApi.select(disabled.copy(playban = true), empty), Some(play))
+    val moderated = disabled.copy(modClosed = true)
+    assertEquals(AppealTopicApi.select(moderated, empty), Some(close))
+    assertEquals(AppealTopicApi.select(moderated, thread(close, Appeal.Status.closed)), None)
 
   test("a recent warning permits a first appeal without marking the account"):
     assert(warned.isClean)
