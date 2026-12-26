@@ -26,6 +26,9 @@ final class RelayPgnStream(
   def ofGames(rt: RelayRound.WithTourAndStudy, flags: PgnDump.WithFlags): Source[PgnStr, ?] =
     studyPgnDump.chaptersOf(rt.study, flagsFor(rt.withTour, _, flags))
 
+  def requestedChapter(sc: Study.WithChapter)(using RequestHeader): Fu[Option[PgnStr]] =
+    ofChapter(sc, requestPgnFlags)
+
   def ofChapter(sc: Study.WithChapter, flags: PgnDump.WithFlags = defaultFlags): Fu[Option[PgnStr]] =
     roundRepo
       .byIdWithTour(sc.study.id.into(RelayRoundId))

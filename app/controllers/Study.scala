@@ -520,7 +520,7 @@ final class Study(
             for
               pgn <-
                 if study.isRelay
-                then env.relay.pgnStream.ofChapter(sc).getOrElse(makeChapterPgn)
+                then env.relay.pgnStream.requestedChapter(sc).getOrElse(makeChapterPgn)
                 else makeChapterPgn
               analysisJson <- getBool("analysisHeader").so:
                 env.study
