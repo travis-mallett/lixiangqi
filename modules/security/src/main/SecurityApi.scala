@@ -18,7 +18,7 @@ import lila.core.net.{ ApiVersion, IpAddress }
 import lila.core.misc.oauth.AccessTokenId
 import lila.core.security.{ ClearPassword, FingerHash, Ip2ProxyApi, IsProxy }
 import lila.db.dsl.{ *, given }
-import lila.oauth.{ OAuthScope, OAuthServer }
+import lila.oauth.{ OAuthScope, OAuthServer, TokenScopes }
 import lila.security.LoginCandidate.Result
 
 final class SecurityApi(
@@ -182,12 +182,12 @@ final class SecurityApi(
         store.upsertOAuth(access.me.userId, access.tokenId, mobile, req)
 
   private def stripRolesOfOAuthUser(scoped: OAuthScope.Scoped) =
-    if scoped.scopes.has(_.Web.Mod) then scoped
+    if SecurityApi.permitsModRoles(mode, scoped.me.totpSecret.isDefined, Some(scoped.scopes)) then scoped
     else scoped.copy(me = stripRolesOf(scoped.me))
 
   private def stripRolesOfCookieUser(me: Me) =
-    if mode.isProd && me.totpSecret.isEmpty then stripRolesOf(me)
-    else me
+    if SecurityApi.permitsModRoles(mode, me.totpSecret.isDefined, None) then me
+    else stripRolesOf(me)
 
   private def stripRolesOf(me: Me) =
     if me.roles.nonEmpty
@@ -267,5 +267,12 @@ final class SecurityApi(
       fuccess(sessionId)
 
 object SecurityApi:
+
+  private[security] def permitsModRoles(
+      mode: play.api.Mode,
+      hasTotp: Boolean,
+      tokenScopes: Option[TokenScopes]
+  ): Boolean =
+    (!mode.isProd || hasTotp) && tokenScopes.forall(_.has(_.Web.Mod))
 
   case class MustConfirmEmail(userId: UserId) extends Exception
