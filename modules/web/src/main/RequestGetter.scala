@@ -2,7 +2,7 @@ package lila.web
 
 import play.api.mvc.RequestHeader
 
-import lila.common.HTTPRequest
+import lila.common.{ HTTPRequest, LichessDay }
 
 trait RequestGetter:
 
@@ -27,7 +27,7 @@ trait RequestGetter:
     get(name).flatMap(_.toLongOption)
 
   protected def getTimestamp(name: String)(using RequestHeader): Option[Instant] =
-    getLong(name).map(millisToInstant)
+    getLong(name).map(RequestGetter.timestamp)
 
   protected def getBoolAs[A](name: String)(using req: RequestHeader, yn: SameRuntime[Boolean, A]): A =
     yn(getBool(name))
@@ -39,3 +39,10 @@ trait RequestGetter:
 
   protected def getColor(name: String = "color")(using RequestHeader): Option[Color] =
     get(name).flatMap(Color.fromName)
+
+object RequestGetter:
+  private val firstMillis = LichessDay.genesis.toEpochMilli
+  private val lastMillis = nowInstant.plusYears(20).toEpochMilli
+
+  private[web] def timestamp(millis: Long): Instant =
+    millisToInstant(millis.max(firstMillis).min(lastMillis))
