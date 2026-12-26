@@ -159,31 +159,33 @@ final class Setup(
                         config.makeDaysPerTurn,
                         config.makeMoveTimeLimit
                       )
-                      val challenge = lila.challenge.Challenge.make(
-                        variant = config.variant,
-                        gameVariant = config.gameVariant,
-                        initialFen = config.fen,
-                        timeControl = timeControl,
-                        rated = config.rated,
-                        color = config.color.name,
-                        challenger = challenger,
-                        destUser = destUser,
-                        rematchOf = none,
-                        ruleset = config.effectiveRuleset
-                      )
-                      env.challenge.api
-                        .create(challenge)
-                        .flatMap:
-                          if _ then
-                            negotiate(
-                              Redirect(routes.Round.watcher(challenge.gameId, Color.white)),
-                              challengeC.showId(challenge.id, justCreated = true)
-                            )
-                          else
-                            negotiate(
-                              Redirect(routes.Lobby.home),
-                              JsonBadRequest("Challenge not created")
-                            )
+                      env.game.idGenerator.game.flatMap: gameId =>
+                        val challenge = lila.challenge.Challenge.make(
+                          gameId = gameId,
+                          variant = config.variant,
+                          gameVariant = config.gameVariant,
+                          initialFen = config.fen,
+                          timeControl = timeControl,
+                          rated = config.rated,
+                          color = config.color.name,
+                          challenger = challenger,
+                          destUser = destUser,
+                          rematchOf = none,
+                          ruleset = config.effectiveRuleset
+                        )
+                        env.challenge.api
+                          .create(challenge)
+                          .flatMap:
+                            if _ then
+                              negotiate(
+                                Redirect(routes.Round.watcher(challenge.gameId, Color.white)),
+                                challengeC.showId(challenge.id, justCreated = true)
+                              )
+                            else
+                              negotiate(
+                                Redirect(routes.Lobby.home),
+                                JsonBadRequest("Challenge not created")
+                              )
             yield result
         )
 

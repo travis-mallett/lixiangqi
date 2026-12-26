@@ -166,9 +166,6 @@ object Challenge:
   private def perfTypeOf(variant: Variant, timeControl: TimeControl): PerfType =
     lila.rating.PerfType(variant, speedOf(timeControl))
 
-  private val idSize = 8
-  private def randomId = ChallengeId(ThreadLocalRandom.nextString(idSize))
-
   def toRegistered(u: WithPerf): Challenger.Registered =
     Challenger.Registered(u.id, u.rank.flatMap(_.publicCode))
 
@@ -185,6 +182,7 @@ object Challenge:
       .getOrElse(TimeControl.Unlimited)
 
   def make(
+      gameId: GameId,
       variant: Variant,
       initialFen: Option[Fen.Full],
       timeControl: TimeControl,
@@ -194,7 +192,6 @@ object Challenge:
       destUser: GameUser,
       rematchOf: Option[GameId],
       name: Option[String] = None,
-      id: Option[GameId] = None,
       openToUserIds: Option[(UserId, UserId)] = None,
       rules: Set[GameRule] = Set.empty,
       expiresAt: Option[Instant] = None,
@@ -221,7 +218,7 @@ object Challenge:
     )
     val isOpen = challenger == Challenge.Challenger.Open
     new Challenge(
-      id = id.fold(randomId)(_.into(ChallengeId)),
+      id = gameId.into(ChallengeId),
       status = Status.Created,
       variant = variant,
       gameVariant = gameVariant,

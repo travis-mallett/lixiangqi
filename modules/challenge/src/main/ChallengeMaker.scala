@@ -68,6 +68,7 @@ private object ChallengeMaker:
       case _ => TimeControl.Unlimited
     val alternateColor = rematchAlternatesColor(pov.game, List(challenger.map(_.user), dest.user.some))
     Challenge.make(
+      gameId = nextId,
       variant = if pov.game.fromPosition then chess.variant.FromPosition else pov.game.variant,
       gameVariant = pov.game.nativeVariant,
       initialFen = Option.when[Fen.Full](pov.game.fromPosition)(Fen.Full(pov.game.xiangqi.initialFen)),
@@ -80,7 +81,6 @@ private object ChallengeMaker:
         .fold(Challenge.Challenger.Anonymous(""))(Challenge.toRegistered),
       destUser = dest.some,
       rematchOf = pov.gameId.some,
-      id = nextId.some,
       rules = pov.game.metadata.rules,
       ruleset = pov.game.xiangqi.ruleset
     )

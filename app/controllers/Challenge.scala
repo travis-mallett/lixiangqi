@@ -380,8 +380,11 @@ final class Challenge(env: Env) extends LilaController(env):
         lila.core.rank.RankTrackId
           .forMode(lila.core.rank.RankTrackId.of(config.gameVariant), config.days.isDefined)
       )
-      .map: (orig, dest) =>
+      .zip(env.game.idGenerator.game)
+      .map: (players, gameId) =>
+        val (orig, dest) = players
         lila.challenge.Challenge.make(
+          gameId = gameId,
           variant = config.variant,
           gameVariant = config.gameVariant,
           initialFen = config.position,

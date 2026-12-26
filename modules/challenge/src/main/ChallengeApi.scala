@@ -14,6 +14,7 @@ final class ChallengeApi(
     joiner: ChallengeJoiner,
     jsonView: JsonView,
     gameCache: lila.game.Cached,
+    idGenerator: lila.game.IdGenerator,
     rematches: lila.game.Rematches,
     cacheApi: lila.memo.CacheApi,
     langPicker: LangPicker
@@ -34,23 +35,25 @@ final class ChallengeApi(
       for _ <- f() yield true
 
   def createOpen(config: lila.core.setup.OpenConfig)(using me: Option[Me]): Fu[Challenge] =
-    val c = Challenge.make(
-      variant = config.variant,
-      gameVariant = config.gameVariant,
-      initialFen = config.position,
-      timeControl = Challenge.makeTimeControl(config.clock, config.days, config.moveTimeLimit),
-      rated = config.rated,
-      color = "random",
-      challenger = Challenger.Open,
-      destUser = none,
-      rematchOf = none,
-      name = config.name,
-      openToUserIds = config.userIds,
-      rules = config.rules,
-      expiresAt = config.expiresAt,
-      ruleset = config.effectiveRuleset
-    )
     for
+      gameId <- idGenerator.game
+      c = Challenge.make(
+        gameId = gameId,
+        variant = config.variant,
+        gameVariant = config.gameVariant,
+        initialFen = config.position,
+        timeControl = Challenge.makeTimeControl(config.clock, config.days, config.moveTimeLimit),
+        rated = config.rated,
+        color = "random",
+        challenger = Challenger.Open,
+        destUser = none,
+        rematchOf = none,
+        name = config.name,
+        openToUserIds = config.userIds,
+        rules = config.rules,
+        expiresAt = config.expiresAt,
+        ruleset = config.effectiveRuleset
+      )
       _ <- doCreate(c)
       _ = me.foreach(me => openCreatedBy.put(c.id, me))
     yield c

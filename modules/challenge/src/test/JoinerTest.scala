@@ -26,6 +26,7 @@ final class JoinerTest extends munit.FunSuite:
   test("standard challenge starts from the native Xiangqi root"):
     val challenge = makeChallenge(Standard, None)
     val game = ChallengeJoiner.createGame(challenge, None, None, Xiangqi.Game.initial)
+    assertEquals(game.id, GameId("friend01"))
     assertEquals(game.startedAtPly, Ply.initial)
     assertEquals(game.xiangqi.initialFen, Xiangqi.startFen)
     assertEquals(game.xiangqi.moves, Vector.empty)
@@ -74,6 +75,7 @@ final class JoinerTest extends munit.FunSuite:
       val clock = if standard then RankedGame.xiangqiClock else RankedGame.jieqiClock
       val limit = if standard then RankedGame.xiangqiMoveTime else RankedGame.jieqiMoveTime
       val invitation = Challenge.make(
+        GameId("invite01"),
         Standard,
         None,
         Challenge.TimeControl.Clock(clock, Some(limit)),
@@ -87,6 +89,7 @@ final class JoinerTest extends munit.FunSuite:
       )
       assert(invitation.rated.yes)
       val casual = Challenge.make(
+        GameId("casual01"),
         Standard,
         None,
         invitation.timeControl,
@@ -100,6 +103,7 @@ final class JoinerTest extends munit.FunSuite:
       )
       assert(casual.rated.no)
       val game = ChallengeJoiner.createGame(invitation, Some(red), Some(black)).fold(fail(_), identity)
+      assertEquals(game.id, GameId("invite01"))
       assertEquals(game.rankTrack, Some(track))
       assert(RankedGame.isAuthorized(game))
       assertEquals(game.metadata.source, Some(lila.core.game.Source.Friend))
@@ -146,6 +150,7 @@ final class JoinerTest extends munit.FunSuite:
     import lila.xiangqi.adjudication.Ruleset
     def create(board: GameVariant, rules: Ruleset, fen: Option[String]) =
       Challenge.make(
+        GameId("custom01"),
         if fen.isDefined then FromPosition else Standard,
         fen.map[chess.format.Fen.Full](f => chess.format.Fen.Full(f)),
         timeControl,
@@ -228,6 +233,7 @@ final class JoinerTest extends munit.FunSuite:
       initialFen: Option[chess.format.Fen.Full]
   ) =
     Challenge.make(
+      gameId = GameId("friend01"),
       variant = variant,
       gameVariant = lila.xiangqi.GameVariant.Xiangqi,
       ruleset = lila.xiangqi.GameVariant.Xiangqi.defaultRuleset,
