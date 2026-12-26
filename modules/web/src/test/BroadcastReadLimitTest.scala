@@ -19,3 +19,14 @@ class BroadcastReadLimitTest extends munit.FunSuite:
       assert(limits(first, alice, false)(true))
     assert(!limits(second, alice, false)(fail("over-budget lookup ran")))
     assert(limits(first, Some(UserId("bob")), false)(true))
+
+  test("broadcast searches charge the shared allowance according to page depth"):
+    val limits = new BroadcastReadLimit
+    (1 to 2).foreach: _ =>
+      assert(limits.search(first, None, 20, false)(true))
+    (1 to 9).foreach: _ =>
+      assert(limits(first, None, false)(true))
+    assert(limits.search(first, None, 1, false)(true))
+    assert(!limits.search(first, None, 1, false)(fail("denied search ran")))
+    assert(!limits(first, None, false)(true))
+    assert(limits.search(first, Some(UserId("reader")), 20, false)(true))

@@ -20,10 +20,11 @@ final class RelayTour(env: Env, apiC: => Api, roundC: => RelayRound) extends Lil
     Reasonable(page, Max(20)):
       q.trim.take(100).nonEmptyOption match
         case Some(query) =>
-          env.relay.pager
-            .search(query, page)
-            .flatMap: pager =>
-              Ok.page(views.relay.tour.search(pager, query))
+          env.web.broadcastReadLimit.search(ctx.ip, ctx.userId, page, rateLimited):
+            env.relay.pager
+              .search(query, page)
+              .flatMap: pager =>
+                Ok.page(views.relay.tour.search(pager, query))
         case None =>
           for
             data <- env.relay.home.get(page)
@@ -272,14 +273,15 @@ final class RelayTour(env: Env, apiC: => Api, roundC: => RelayRound) extends Lil
     Reasonable(page, Max(20)):
       JsonOk(env.relay.home.getJson(page))
 
-  def apiSearch(page: Int, q: String) = Anon:
+  def apiSearch(page: Int, q: String) = AnonOrScoped(): ctx ?=>
     Reasonable(page, Max(20)):
       q.trim.take(100).nonEmptyOption match
         case Some(query) =>
-          for
-            tour <- env.relay.pager.search(query, page)
-            res <- JsonOk(env.relay.jsonView.search(tour))
-          yield res
+          env.web.broadcastReadLimit.search(ctx.ip, ctx.userId, page, rateLimited):
+            for
+              tour <- env.relay.pager.search(query, page)
+              res <- JsonOk(env.relay.jsonView.search(tour))
+            yield res
         case None => JsonBadRequest("Search query cannot be empty")
 
   def player(tourId: RelayTourId, id: String) = OpenOrScoped(_.Study.Read, _.Web.Mobile): ctx ?=>
