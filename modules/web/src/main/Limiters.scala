@@ -157,7 +157,7 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
   val relayPgn = RateLimit[IpAddress](credits = 61, duration = 1.minute, key = "export.relay.pgn.ip")
 
   val teamKick =
-    RateLimit.composite[IpAddress](key = "team.kick.api.ip")(("fast", 10, 2.minutes), ("slow", 50, 1.day))
+    RateLimit.composite[UserId](key = "team.kick.api.user")(("fast", 10, 2.minutes), ("slow", 50, 1.day))
 
   val coachSearch = RateLimit[UserId](credits = 15 * 3, duration = 10.minutes, key = "coach.search.user")
 
@@ -169,7 +169,17 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
     def opening[A]: ProxyLimit[A] = proxyLimit(openingLimiter)
 
     private val userProfileLimiter = RateLimit[IsProxy](60 * maxCost, 1.minute, "user.profile.page.proxy")
-    def userProfile[A]: ProxyLimitWithMsg[A] = proxyLimitWithMsg(userProfileLimiter)
+    private val profileByUser = RateLimit[UserId](30, 2.minutes, "user.profile.page.user")
+    def userProfile[A](limited: => Fu[A])(op: => Fu[A])(using
+        proxy: IsProxy,
+        req: RequestHeader,
+        viewer: Option[Me]
+    ): Fu[A] =
+      viewer match
+        case Some(me) =>
+          val cost = if lila.core.perm.Granter.opt(_.UserModView) then 0 else 1
+          profileByUser(me.userId, limited, cost)(op)
+        case None => proxyLimit[A](userProfileLimiter)(limited)(op)
 
     private val searchLimiter = RateLimit[IsProxy](15 * maxCost, 1.minute, "search.proxy")
     def search[A]: ProxyLimit[A] = proxyLimit(searchLimiter)
@@ -184,8 +194,6 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
     def signup[A]: ProxyLimit[A] = proxyLimit(signupLimiter, flatCost(maxCost))
 
     private type ProxyLimit[A] = (IsProxy, RequestHeader, Option[Me]) ?=> (=> Fu[A]) => (=> Fu[A]) => Fu[A]
-    private type ProxyLimitWithMsg[A] =
-      (IsProxy, RequestHeader, Option[Me]) ?=> (=> Fu[A]) => (=> String) => (=> Fu[A]) => Fu[A]
 
     private def proxyLimit[A](
         limiter: RateLimiter[IsProxy],
@@ -196,17 +204,6 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
           f =>
             if proxy.no || me.isDefined then f
             else limiter(proxy, default, cost, msg = HTTPRequest.ipAddressStr(req))(f)
-
-    private def proxyLimitWithMsg[A](
-        limiter: RateLimiter[IsProxy],
-        cost: IsProxy ?=> Int = defaultCost
-    ): ProxyLimitWithMsg[A] =
-      (proxy, req, me) ?=>
-        default =>
-          msg =>
-            f =>
-              if proxy.no || me.isDefined then f
-              else limiter(proxy, default, cost, msg = s"${HTTPRequest.ipAddressStr(req)} $msg")(f)
 
     private def defaultCost(using proxy: IsProxy): Int =
       if proxy.isFloodish then maxCost

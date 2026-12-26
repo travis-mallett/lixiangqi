@@ -126,7 +126,7 @@ final class TeamApi(env: Env, apiC: => Api) extends LilaController(env):
           lila.security.logger.warn:
             s"API team.kick limited team:${teamId} user:${me.username} ip:${req.ipAddress}"
         fuccess(ApiResult.Limited)
-      limit.teamKick(req.ipAddress, limited, cost = if me.isVerified || me.isApiHog then 0 else 1):
+      limit.teamKick(me.userId, limited, cost = if me.isVerified || me.isApiHog then 0 else 1):
         api.kick(team, username.id).inject(ApiResult.Done)
   }
 

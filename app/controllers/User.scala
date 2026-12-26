@@ -75,7 +75,7 @@ final class User(
 
   def show(username: UserStr) = OpenOrScopedBody(parse.anyContent)(_.Mobile.Inbox):
     WithProxy: proxy ?=>
-      limit.enumeration.userProfile(rateLimited)(ctx.req.uri):
+      limit.enumeration.userProfile(rateLimited):
         EnabledUser(username): u =>
           negotiateByAccept(
             renderShow(u),
@@ -139,7 +139,7 @@ final class User(
     OpenOrScopedBody(parse.anyContent)(_.Mobile.Inbox):
       Reasonable(page):
         WithProxy: proxy ?=>
-          limit.enumeration.userProfile(rateLimited)(ctx.req.uri):
+          limit.enumeration.userProfile(rateLimited):
             val isSearch = filter == GameFilter.search.name
             if isSearch && ctx.isAnon then
               negotiateByAccept(
