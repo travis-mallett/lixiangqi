@@ -1004,7 +1004,7 @@ diff --git a/src/main/scala/ipc/LilaIn.scala b/src/main/scala/ipc/LilaIn.scala
 diff --git a/src/main/scala/netty/NettyServer.scala b/src/main/scala/netty/NettyServer.scala
 --- a/src/main/scala/netty/NettyServer.scala
 +++ b/src/main/scala/netty/NettyServer.scala
-@@ -6,6 +6,8 @@
+@@ -6,6 +6,8 @@ import com.typesafe.scalalogging.Logger
  import io.netty.bootstrap.ServerBootstrap
  import io.netty.channel.epoll.{ EpollEventLoopGroup, EpollServerSocketChannel }
  import io.netty.channel.kqueue.{ KQueueEventLoopGroup, KQueueServerSocketChannel }
@@ -1013,8 +1013,11 @@ diff --git a/src/main/scala/netty/NettyServer.scala b/src/main/scala/netty/Netty
  import io.netty.channel.{ Channel, ChannelInitializer }
  import io.netty.handler.codec.http.*
  
-@@ -18,9 +20,12 @@
+@@ -16,11 +18,15 @@ final class NettyServer(
+     settings: util.SettingStore
+ )(using Executor, Scheduler):
    private val logger = Logger(getClass)
++  private val limits = ConnectionLimits(config)
    private val threads = config.getInt("netty.threads")
    private val (parent, workers, channelClass) =
 -    if System.getProperty("os.name").toLowerCase.startsWith("mac") then
@@ -1028,6 +1031,15 @@ diff --git a/src/main/scala/netty/NettyServer.scala b/src/main/scala/netty/Netty
    private val connector = ActorChannelConnector(clients, config, settings, workers)
  
    def start(): Unit =
+@@ -39,7 +45,7 @@ final class NettyServer(
+               val pipeline = ch.pipeline()
+               pipeline.addLast(HttpServerCodec())
+               pipeline.addLast(HttpObjectAggregator(4096))
+-              pipeline.addLast(RequestHandler(router, useNginxForwardedIp))
++              pipeline.addLast(RequestHandler(router, useNginxForwardedIp, limits))
+               pipeline.addLast(ProtocolHandler(connector))
+               pipeline.addLast(FrameHandler())
+         )
 diff --git a/src/test/scala/EvalCacheMultiTest.scala b/src/test/scala/EvalCacheMultiTest.scala
 --- a/src/test/scala/EvalCacheMultiTest.scala
 +++ b/src/test/scala/EvalCacheMultiTest.scala
@@ -2804,15 +2816,15 @@ new file mode 100644
 +    assertEquals(online(anon), "r/ons testgame")
 +    assert(anon.disconnect(None, None).isEmpty)
 diff --git a/src/main/scala/netty/RequestHandler.scala b/src/main/scala/netty/RequestHandler.scala
-index 6869600..b13e7aa 100644
+index 6869600..c429755 100644
 --- a/src/main/scala/netty/RequestHandler.scala
 +++ b/src/main/scala/netty/RequestHandler.scala
-@@ -13,38 +13,49 @@ import io.netty.handler.codec.http.{
+@@ -13,38 +13,57 @@ import io.netty.handler.codec.http.{
  
  import lila.ws.util.RequestUri
  
 -final private class RequestHandler(router: Router, useNginxForwardedIp: Boolean)(using Executor)
-+final private class RequestHandler(router: Router, useNginxForwardedIp: Boolean)
++final private class RequestHandler(router: Router, useNginxForwardedIp: Boolean, limits: ConnectionLimits)
      extends SimpleChannelInboundHandler[FullHttpRequest](
        false // do not automatically release req
      ):
@@ -2837,19 +2849,7 @@ index 6869600..b13e7aa 100644
 -          DefaultFullHttpResponse(req.protocolVersion(), status, Unpooled.EMPTY_BUFFER)
 -        )
 -        req.release()
-+    val request =
-+      try util.RequestHeader(RequestUri(req.uri), ip, headers)
-+      catch
-+        case _: IllegalArgumentException =>
-+          sendErrorResponse(ctx, req, HttpResponseStatus.BAD_REQUEST)
-+          return
-+    router(request).recover { case scala.util.control.NonFatal(_) =>
-+      Monitor.websocketError("routing")
-+      Left(HttpResponseStatus.INTERNAL_SERVER_ERROR)
-+    }.foreach:
-+      case _ if !ctx.channel.isActive => req.release()
-+      case Left(status) => sendErrorResponse(ctx, req, status)
-       case Right(_) if req.method != HttpMethod.GET =>
+-      case Right(_) if req.method != HttpMethod.GET =>
 -        val response = DefaultFullHttpResponse(
 -          req.protocolVersion(),
 -          HttpResponseStatus.METHOD_NOT_ALLOWED,
@@ -2858,17 +2858,43 @@ index 6869600..b13e7aa 100644
 -        response.headers.set(HttpHeaderNames.ALLOW, "GET")
 -        sendErrorResponse(ctx, response)
 -        req.release()
-+        sendErrorResponse(ctx, req, HttpResponseStatus.METHOD_NOT_ALLOWED)
-+      case Right(endpoint) if !SriOwnership.reserve(ctx.channel, endpoint.req.sri, endpoint.req.user) =>
-+        sendErrorResponse(ctx, req, HttpResponseStatus.CONFLICT)
-       case Right(endpoint) =>
-         Monitor.mobile.connect(request)
-         // Forward to ProtocolHandler with endpoint attribute
-         ctx.channel.attr(ProtocolHandler.key.endpoint).set(endpoint)
-         ctx.fireChannelRead(req)
+-      case Right(endpoint) =>
+-        Monitor.mobile.connect(request)
+-        // Forward to ProtocolHandler with endpoint attribute
+-        ctx.channel.attr(ProtocolHandler.key.endpoint).set(endpoint)
+-        ctx.fireChannelRead(req)
++    val request =
++      try util.RequestHeader(RequestUri(req.uri), ip, headers)
++      catch
++        case _: IllegalArgumentException =>
++          sendErrorResponse(ctx, req, HttpResponseStatus.BAD_REQUEST)
++          return
++    router(request)
++      .recover { case scala.util.control.NonFatal(_) =>
++        Monitor.websocketError("routing")
++        Left(HttpResponseStatus.INTERNAL_SERVER_ERROR)
++      }
++      .foreach:
++        case _ if !ctx.channel.isActive => req.release()
++        case Left(status) => sendErrorResponse(ctx, req, status)
++        case Right(_) if req.method != HttpMethod.GET =>
++          sendErrorResponse(ctx, req, HttpResponseStatus.METHOD_NOT_ALLOWED)
++        case Right(endpoint) if !limits.reserve(ctx.channel, ip, endpoint.req.user) =>
++          sendErrorResponse(ctx, req, HttpResponseStatus.TOO_MANY_REQUESTS)
++        case Right(endpoint) if !SriOwnership.reserve(ctx.channel, endpoint.req.sri, endpoint.req.user) =>
++          sendErrorResponse(ctx, req, HttpResponseStatus.CONFLICT)
++        case Right(endpoint) =>
++          Monitor.mobile.connect(request)
++          // Forward to ProtocolHandler with endpoint attribute
++          ctx.channel.attr(ProtocolHandler.key.endpoint).set(endpoint)
++          ctx.fireChannelRead(req)
  
 -  private def sendErrorResponse(ctx: ChannelHandlerContext, response: DefaultFullHttpResponse) =
-+  private def sendErrorResponse(ctx: ChannelHandlerContext, req: FullHttpRequest, status: HttpResponseStatus) =
++  private def sendErrorResponse(
++      ctx: ChannelHandlerContext,
++      req: FullHttpRequest,
++      status: HttpResponseStatus
++  ) =
 +    val response = DefaultFullHttpResponse(req.protocolVersion(), status, Unpooled.EMPTY_BUFFER)
 +    if status == HttpResponseStatus.METHOD_NOT_ALLOWED then response.headers.set(HttpHeaderNames.ALLOW, "GET")
 +    req.release()
@@ -3072,10 +3098,10 @@ index 0000000..c4b51b9
 +    assertEquals(LilaOut.read(s"tell/sris $id, {}"), None)
 diff --git a/src/test/scala/SriOwnershipTest.scala b/src/test/scala/SriOwnershipTest.scala
 new file mode 100644
-index 0000000..9b414b0
+index 0000000..002349b
 --- /dev/null
 +++ b/src/test/scala/SriOwnershipTest.scala
-@@ -0,0 +1,87 @@
+@@ -0,0 +1,89 @@
 +package lila.ws.netty
 +
 +import com.typesafe.config.ConfigFactory
@@ -3086,12 +3112,13 @@ index 0000000..9b414b0
 +final class SriOwnershipTest extends munit.FunSuite:
 +  private given Executor = parasitic
 +  private val config = ConfigFactory.load()
++  private val limits = ConnectionLimits(config)
 +  private val router = new Router(new Controller(config, null, new Auth(null, null, config), null, null))
 +  private val alice = Some(User.Id("alice"))
 +  private val bob = Some(User.Id("bob"))
 +
 +  private def request(path: String, ip: String = "127.0.0.1") =
-+    val channel = new EmbeddedChannel(new RequestHandler(router, true))
++    val channel = new EmbeddedChannel(new RequestHandler(router, true, limits))
 +    val req = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, path)
 +    req.headers.set("X-Forwarded-For", ip)
 +    channel.writeInbound(req)
@@ -3125,7 +3152,8 @@ index 0000000..9b414b0
 +    val channel = request(path)
 +    try
 +      assert(channel.readInbound[FullHttpRequest]().release())
-+      val second = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/socket/v5?sri=onlyOnce2")
++      val second =
++        new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/socket/v5?sri=onlyOnce2")
 +      channel.writeInbound(second)
 +      channel.runPendingTasks()
 +      assertEquals(second.refCnt(), 0)
@@ -3163,3 +3191,385 @@ index 0000000..9b414b0
 +      guest.close()
 +      assert(!SriOwnership.reserve(other, id, None))
 +    finally List(guest, account, other).foreach(_.finishAndReleaseAll())
+diff --git a/src/main/scala/util/RateLimit.scala b/src/main/scala/util/RateLimit.scala
+index b9fdeb0..3aa1e4d 100644
+--- a/src/main/scala/util/RateLimit.scala
++++ b/src/main/scala/util/RateLimit.scala
+@@ -5,7 +5,8 @@ import com.typesafe.scalalogging.Logger
+ final class RateLimit(
+     maxCredits: Int,
+     intervalMillis: Int,
+-    name: String
++    name: String,
++    nanoTime: () => Long = () => System.nanoTime()
+ ):
+   import RateLimit.*
+ 
+@@ -15,8 +16,27 @@ final class RateLimit(
+   private var clearAt: Long = makeClearAt
+   private var logged: Boolean = false
+ 
++  // The owning channel serializes access. Only the oldest accepted heartbeat
++  // matters when deciding whether the next one fits the rolling window.
++  private val heartbeats = new Array[Long](20)
++  private var next = 0
++  private var full = false
++
++  def heartbeat(): Boolean =
++    val now = nanoTime()
++    if full && now - heartbeats(next) < HeartbeatWindow then
++      Monitor.rateLimit(name)
++      false
++    else
++      heartbeats(next) = now
++      next += 1
++      if next == heartbeats.length then
++        full = true
++        next = 0
++      true
++
+   def apply(msg: => String = ""): Boolean =
+-    if msg == "p" then true
++    if msg == "p" then heartbeat()
+     else if credits > 0 then
+       credits -= 1
+       true
+@@ -32,6 +52,7 @@ final class RateLimit(
+       false
+ 
+ object RateLimit:
++  private val HeartbeatWindow = 10.seconds.toNanos
+ 
+   type Cost = Int
+ 
+diff --git a/src/main/scala/netty/FrameHandler.scala b/src/main/scala/netty/FrameHandler.scala
+index e9f5d97..5193bd2 100644
+--- a/src/main/scala/netty/FrameHandler.scala
++++ b/src/main/scala/netty/FrameHandler.scala
+@@ -13,31 +13,35 @@ final private class FrameHandler(using Executor) extends SimpleChannelInboundHan
+   import FrameHandler.*
+   import ProtocolHandler.key
+ 
++  private var closing = false
++
+   override protected def channelRead0(
+       ctx: ChannelHandlerContext,
+       anyFrame: WebSocketFrame
+-  ) =
++  ): Unit =
++    if closing then return
++    val limit = ctx.channel.attr(key.endpoint).get.rateLimit
+     anyFrame match
+       case frame: TextWebSocketFrame =>
+         val txt = frame.text
+         if txt.nonEmpty then
+-          val endpoint = ctx.channel.attr(key.endpoint).get
+-          if endpoint != null && !endpoint.rateLimit(txt) then
+-            shutdown(ctx.channel, 1008, "rate limit exceeded")
++          val parsed = ClientOut.parse(txt)
++          val allowed = parsed match
++            case scala.util.Success(_: ClientOut.Ping) => limit.heartbeat()
++            case _ => limit(txt)
++          if !allowed then shutdown(ctx.channel, 1008, "rate limit exceeded")
+           else
+-            ClientOut
+-              .parse(txt)
+-              .foreach:
+-
+-                case ClientOut.Unexpected(msg) =>
+-                  Monitor.clientOutUnexpected.increment()
+-                  logger.info(s"Unexpected $msg")
+-                  shutdown(ctx.channel, 1011, "unexpected message")
++            parsed.foreach:
++              case ClientOut.Unexpected(msg) =>
++                Monitor.clientOutUnexpected.increment()
++                logger.info(s"Unexpected $msg")
++                shutdown(ctx.channel, 1011, "unexpected message")
+ 
+-                case out => withClientOf(ctx.channel)(_.tell(out))
++              case out => withClientOf(ctx.channel)(_.tell(out))
+ 
+       case frame: PongWebSocketFrame =>
+-        if frame.content().readableBytes() >= 8 then
++        if !limit.heartbeat() then shutdown(ctx.channel, 1008, "rate limit exceeded")
++        else if frame.content().readableBytes() >= 8 then
+           val lagMillis = (System.currentTimeMillis() - frame.content().getLong(0)).toInt
+           val pong = ClientOut.RoundPongFrame(lagMillis)
+           Option(ctx.channel.attr(key.client).get).foreach(_.value.foreach(_.foreach(_ ! pong)))
+@@ -57,6 +61,7 @@ final private class FrameHandler(using Executor) extends SimpleChannelInboundHan
+         shutdown(channel, 1011, s"no actor on $channel")
+ 
+   private def shutdown(channel: Channel, code: Int, reason: String): Unit =
++    closing = true
+     val close: GenericFutureListener[ChannelFuture] = _ => channel.close()
+     channel.writeAndFlush(CloseWebSocketFrame(code, reason)).addListener(close)
+ 
+diff --git a/src/main/scala/netty/ConnectionLimits.scala b/src/main/scala/netty/ConnectionLimits.scala
+new file mode 100644
+index 0000000..db0a377
+--- /dev/null
++++ b/src/main/scala/netty/ConnectionLimits.scala
+@@ -0,0 +1,60 @@
++package lila.ws.netty
++
++import com.typesafe.config.Config
++import io.netty.channel.{ Channel, ChannelFuture }
++import scala.collection.mutable
++
++import lila.ws.{ IpAddress, User }
++
++/** One instance for all event loops and endpoints. Reserve only after identity resolution. The channel, not
++  * the client actor, owns the slot even when the handshake fails.
++  */
++private[netty] final class ConnectionLimits(config: Config):
++  private def positive(key: String) =
++    val value = config.getInt(s"ws.$key")
++    require(value > 0, s"ws.$key must be positive")
++    value
++
++  private val guestCap = positive("maxConnectionsPerIp")
++  private val memberCap = positive("maxAuthenticatedConnectionsPerIp")
++  private val userCap = positive("maxConnectionsPerUser")
++  private val totalCap = positive("maxTotalConnections")
++
++  private val guests = mutable.HashMap.empty[IpAddress, Int]
++  private val members = mutable.HashMap.empty[IpAddress, Int]
++  private val users = mutable.HashMap.empty[User.Id, Int]
++  private var total = 0
++
++  def reserve(channel: Channel, ip: IpAddress, user: Option[User.Id]): Boolean = synchronized:
++    val addresses = if user.isDefined then members else guests
++    val ipCap = if user.isDefined then memberCap else guestCap
++    if !channel.isActive || total >= totalCap || addresses.getOrElse(ip, 0) >= ipCap ||
++      user.exists(id => users.getOrElse(id, 0) >= userCap)
++    then false
++    else
++      total += 1
++      increment(addresses, ip)
++      user.foreach(increment(users, _))
++      channel.closeFuture.addListener((_: ChannelFuture) => release(addresses, ip, user))
++      true
++
++  private def release(
++      addresses: mutable.HashMap[IpAddress, Int],
++      ip: IpAddress,
++      user: Option[User.Id]
++  ): Unit =
++    synchronized:
++      decrement(addresses, ip)
++      user.foreach(decrement(users, _))
++      total -= 1
++
++  private def increment[K](counts: mutable.HashMap[K, Int], key: K): Unit =
++    counts.update(key, counts.getOrElse(key, 0) + 1)
++
++  private def decrement[K](counts: mutable.HashMap[K, Int], key: K): Unit =
++    val left = counts(key) - 1
++    if left == 0 then counts.remove(key)
++    else counts.update(key, left)
++
++  private[netty] def isEmpty: Boolean = synchronized:
++    total == 0 && guests.isEmpty && members.isEmpty && users.isEmpty
+diff --git a/src/main/resources/reference.conf b/src/main/resources/reference.conf
+new file mode 100644
+index 0000000..a75385c
+--- /dev/null
++++ b/src/main/resources/reference.conf
+@@ -0,0 +1,8 @@
++# Keep defaults available even when -Dconfig.file replaces application.conf.
++# Override these values per gateway. Shared networks have a separate signed-in allowance.
++ws {
++  maxConnectionsPerIp = 64
++  maxAuthenticatedConnectionsPerIp = 256
++  maxConnectionsPerUser = 32
++  maxTotalConnections = 25000
++}
+diff --git a/src/test/scala/ConnectionLimitsTest.scala b/src/test/scala/ConnectionLimitsTest.scala
+new file mode 100644
+index 0000000..f4e0efb
+--- /dev/null
++++ b/src/test/scala/ConnectionLimitsTest.scala
+@@ -0,0 +1,107 @@
++package lila.ws.netty
++
++import com.typesafe.config.ConfigFactory
++import io.netty.channel.embedded.EmbeddedChannel
++import io.netty.handler.codec.http.*
++import java.util.concurrent.{ Callable, CyclicBarrier, Executors, TimeUnit }
++
++import lila.ws.*
++
++final class ConnectionLimitsTest extends munit.FunSuite:
++  private given Executor = parasitic
++  private val defaults = ConfigFactory.load()
++  private val ip = IpAddress("127.0.0.1")
++  private val other = IpAddress("127.0.0.2")
++  private val alice = Some(User.Id("alice"))
++
++  private def limits(guest: Int = 1, member: Int = 2, user: Int = 1, total: Int = 4) =
++    ConnectionLimits(ConfigFactory.parseString(s"""
++      ws.maxConnectionsPerIp = $guest
++      ws.maxAuthenticatedConnectionsPerIp = $member
++      ws.maxConnectionsPerUser = $user
++      ws.maxTotalConnections = $total
++    """))
++
++  test("independent guest and signed-in pools, account across IPs and global ceiling"):
++    val pool = limits()
++    val ch = Vector.fill(8)(new EmbeddedChannel())
++    try
++      assert(pool.reserve(ch(0), ip, None))
++      assert(!pool.reserve(ch(1), ip, None))
++      assert(pool.reserve(ch(2), ip, alice))
++      assert(!pool.reserve(ch(3), other, alice))
++      assert(pool.reserve(ch(4), ip, Some(User.Id("bob"))))
++      assert(!pool.reserve(ch(5), ip, Some(User.Id("cora"))))
++      assert(pool.reserve(ch(6), other, None))
++      assert(!pool.reserve(ch(7), other, Some(User.Id("dave"))))
++      ch(2).close()
++      ch(2).close()
++      assert(!pool.reserve(ch(2), other, alice))
++      assert(pool.reserve(ch(3), other, alice))
++      assert(!pool.reserve(ch(7), other, Some(User.Id("dave"))))
++    finally ch.foreach(_.finishAndReleaseAll())
++    assert(pool.isEmpty)
++
++  test("a shared school address can host a hundred distinct signed-in players"):
++    val pool = ConnectionLimits(defaults)
++    val ch = Vector.fill(100)(new EmbeddedChannel())
++    try
++      ch.zipWithIndex.foreach: (channel, i) =>
++        assert(pool.reserve(channel, ip, Some(User.Id(s"student$i"))))
++    finally ch.foreach(_.finishAndReleaseAll())
++    assert(pool.isEmpty)
++
++  test("simultaneous event loops share one allocation and release every slot"):
++    val pool = limits(guest = 8, total = 3)
++    val channels = Vector.fill(8)(new EmbeddedChannel())
++    val ready = CyclicBarrier(channels.size)
++    val executor = Executors.newFixedThreadPool(channels.size)
++    try
++      val tasks = channels.map: channel =>
++        executor.submit(new Callable[Boolean]:
++          def call() =
++            ready.await(10, TimeUnit.SECONDS)
++            pool.reserve(channel, ip, None))
++      assertEquals(tasks.count(_.get(15, TimeUnit.SECONDS)), 3)
++    finally
++      executor.shutdownNow()
++      channels.foreach(_.finishAndReleaseAll())
++    assert(pool.isEmpty)
++
++  test("the upgrade returns 429 before handoff and returns slots on rejection and transport close"):
++    val pool = limits()
++    val router = new Router(new Controller(defaults, null, new Auth(null, null, defaults), null, null))
++    def open(path: String, address: IpAddress = ip) =
++      val ch = new EmbeddedChannel(new RequestHandler(router, true, pool))
++      val req = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, path)
++      req.headers.set("X-Forwarded-For", address.value)
++      ch.writeInbound(req)
++      ch.runPendingTasks()
++      ch
++    def rejected(ch: EmbeddedChannel, status: HttpResponseStatus) =
++      try
++        val response = ch.readOutbound[FullHttpResponse]()
++        try assertEquals(response.status(), status)
++        finally response.release()
++        assertEquals(ch.readInbound[FullHttpRequest](), null)
++        assertEquals(ch.attr(ProtocolHandler.key.endpoint).get(), null)
++      finally ch.finishAndReleaseAll()
++    rejected(open("/mobile/inbox?sri=noLogin01"), HttpResponseStatus.UNAUTHORIZED)
++    assert(pool.isEmpty)
++    val path = "/socket/v5?sri=shared001"
++    val first = open(path)
++    try
++      assert(first.readInbound[FullHttpRequest]().release())
++      rejected(open("/lobby/socket/v5?sri=shared002"), HttpResponseStatus.TOO_MANY_REQUESTS)
++      rejected(open(path, other), HttpResponseStatus.CONFLICT)
++    finally first.finishAndReleaseAll()
++    assert(pool.isEmpty)
++    val retry = open(path)
++    try
++      assert(retry.readInbound[FullHttpRequest]().release())
++      retry.disconnect()
++    finally retry.finishAndReleaseAll()
++    assert(pool.isEmpty)
++
++  test("the gateway rejects a nonpositive configuration"):
++    intercept[IllegalArgumentException](limits(total = 0))
+diff --git a/src/test/scala/HeartbeatTest.scala b/src/test/scala/HeartbeatTest.scala
+new file mode 100644
+index 0000000..c9004b4
+--- /dev/null
++++ b/src/test/scala/HeartbeatTest.scala
+@@ -0,0 +1,70 @@
++package lila.ws.netty
++
++import com.typesafe.config.ConfigFactory
++import io.netty.buffer.Unpooled
++import io.netty.channel.embedded.EmbeddedChannel
++import io.netty.handler.codec.http.*
++import io.netty.handler.codec.http.websocketx.*
++import scala.concurrent.Promise
++
++import lila.ws.*
++
++final class HeartbeatTest extends munit.FunSuite:
++  private given Executor = parasitic
++
++  test("heartbeats use a rolling window independent of action credits"):
++    var now = 0L
++    val limit = RateLimit(2, 60000, "test", () => now)
++    assert(limit("move"))
++    (1 to 10).foreach(_ => assert(limit("p")))
++    now = 9.seconds.toNanos
++    (1 to 10).foreach(_ => assert(limit("p")))
++    assert(!limit("p"))
++    assert(limit("move"))
++    assert(!limit("move"))
++    now = 10.seconds.toNanos
++    (1 to 10).foreach(_ => assert(limit("p")))
++    assert(!limit("p"))
++
++  test("two-second heartbeats do not spend action credits"):
++    var now = 0L
++    val limit = RateLimit(1, 60000, "test", () => now)
++    (1 to 300).foreach: _ =>
++      assert(limit("p"))
++      now += 2.seconds.toNanos
++    assert(limit("move"))
++
++  private def checkFrames(frame: Int => WebSocketFrame): Unit =
++    val config = ConfigFactory.load()
++    val pool = ConnectionLimits(config)
++    val router = new Router(new Controller(config, null, new Auth(null, null, config), null, null))
++    val ch = new EmbeddedChannel(new RequestHandler(router, true, pool))
++    try
++      val request =
++        new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, "/socket/v5?sri=beats0001")
++      request.headers.set("X-Forwarded-For", "127.0.0.1")
++      ch.writeInbound(request)
++      ch.runPendingTasks()
++      assert(ch.readInbound[FullHttpRequest]().release())
++      ch.attr(ProtocolHandler.key.client).set(Promise[Client]().future)
++      ch.pipeline().addLast(new FrameHandler())
++      (1 to 20).foreach(i => ch.writeInbound(frame(i)))
++      assert(ch.isActive)
++      assertEquals(ch.readOutbound[WebSocketFrame](), null)
++      ch.writeInbound(frame(21))
++      val close = ch.readOutbound[CloseWebSocketFrame]()
++      try
++        assertEquals(close.statusCode(), 1008)
++        assertEquals(close.reasonText(), "rate limit exceeded")
++      finally close.release()
++      assert(!ch.isActive)
++    finally ch.finishAndReleaseAll()
++    assert(pool.isEmpty)
++
++  test("text and pong frames share the same heartbeat allowance"):
++    checkFrames(_ => new TextWebSocketFrame("p"))
++    checkFrames(_ => new PongWebSocketFrame())
++    checkFrames:
++      case i if i % 3 == 0 => new PongWebSocketFrame(Unpooled.copyLong(1L))
++      case i if i % 3 == 1 => new TextWebSocketFrame("""{"t":"p","l":3}""")
++      case _ => new TextWebSocketFrame("p")
