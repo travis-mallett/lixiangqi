@@ -76,9 +76,8 @@ final class MarkdownRender(
   if autoLink then
     extensions.add(AutolinkExtension.create())
     extensions.add(MarkdownRender.WhitelistedImage.create(assetDomain, inlineImages))
-  extensions.add(
-    pgnExpand.fold[Extension](MarkdownRender.LilaLinkExtension)(MarkdownRender.PgnEmbedExtension(_))
-  )
+  extensions.add(MarkdownRender.LilaLinkExtension)
+  pgnExpand.foreach(expand => extensions.add(MarkdownRender.PgnEmbedExtension(expand)))
   if timestamp then extensions.add(MarkdownRender.TimestampExtension)
   if sourceMap then extensions.add(MarkdownRender.SourceMapExtension)
 
@@ -366,7 +365,9 @@ object MarkdownRender:
   private val lilaLinkAttributeProvider = new AttributeProvider:
     private def removeUrlTrackingParameters(url: String) = Url.trackingParametersRegex.replaceAllIn(url, "")
     override def setAttributes(node: Node, part: AttributablePart, attributes: MutableAttributes) =
-      if (node.isInstanceOf[Link] || node.isInstanceOf[AutoLink]) && part == AttributablePart.LINK then
+      if (node.isInstanceOf[Link] || node
+          .isInstanceOf[AutoLink]) && part == AttributablePart.LINK && attributes.contains("href")
+      then
         attributes.replaceValue("target", "_blank")
         attributes.replaceValue("rel", rel)
         attributes.replaceValue("href", removeUrlTrackingParameters(attributes.getValue("href")))

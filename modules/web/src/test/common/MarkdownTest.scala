@@ -47,9 +47,17 @@ class MarkdownTest extends munit.FunSuite:
     assertEquals(
       mdRender(md),
       Html:
-        s"""<p>foo <a href="$gameUrl">game</a> bar</p>
+        s"""<p>foo <a href="$gameUrl" target="_blank" rel="nofollow noreferrer">game</a> bar</p>
 """
     )
+  test("game expansion keeps other links protected"):
+    val url = "https://example.com/article"
+    assertEquals(mdRender(Markdown(url)), render(Markdown(url)))
+    val privateStudy = MarkdownRender.PgnSourceExpand(domain, _ => Some(LpvEmbed.PrivateStudy))
+    val html = MarkdownRender(pgnExpand = Some(privateStudy))("private")(Markdown(chapterUrl))
+    assert(html.value.contains(s"""<a href="$chapterUrl" target="_blank" rel="nofollow noreferrer">"""))
+    assert(html.value.contains("""class="private-study""""))
+
   test("markdown game embeds auto link"):
     val md = Markdown(s"foo $gameUrl bar")
     assertEquals(
