@@ -40,7 +40,9 @@ final class Env(
 
   lazy val markdown = wire[ClasMarkdown]
 
-  lazy val login = wire[ClasLoginApi]
+  val login = wire[ClasLoginApi]
+
+  lazy val credentials = wire[StudentCredentials]
 
   lazy val bulk = wire[ClasBulkApi]
 

@@ -10,7 +10,13 @@ final class StudentUi(helpers: Helpers, clasUi: ClasUi)(using NetDomain):
   import helpers.{ *, given }
   import clasUi.ClasPage
 
-  def show(clas: Clas, students: List[Student], s: Student.WithUserAndManagingClas, activities: Frag)(using
+  def show(
+      clas: Clas,
+      students: List[Student],
+      s: Student.WithUserAndManagingClas,
+      activities: Frag,
+      resetPassword: Option[String]
+  )(using
       ctx: Context
   ) =
     ClasPage(s.user.username.value, Left(clas.withStudents(students)), s.student.some)(cls := "student-show"):
@@ -18,7 +24,7 @@ final class StudentUi(helpers: Helpers, clasUi: ClasUi)(using NetDomain):
         top(clas, s.withUser),
         div(cls := "box__pad")(
           standardFlash,
-          ctx.flash("password").map { password =>
+          resetPassword.map { password =>
             flashMessageWith(cls := "student-show__password")(
               div(
                 p(trans.clas.makeSureToCopy()),
@@ -68,7 +74,7 @@ final class StudentUi(helpers: Helpers, clasUi: ClasUi)(using NetDomain):
                 )
               )
             )
-            .orElse(s.managingClas.map { managingClas =>
+            .orElse(s.managingClas.filter(c => ctx.userId.exists(c.teachers.contains)).map { managingClas =>
               div(cls := "student-show__managed")(
                 p(trans.clas.thisStudentAccountIsManaged()),
                 a(href := routes.Clas.studentShow(managingClas.id, s.user.username))(
@@ -121,13 +127,15 @@ final class StudentUi(helpers: Helpers, clasUi: ClasUi)(using NetDomain):
       )
     )
 
-  def invite(c: Clas, invite: ClasInvite)(using Context) =
+  def invite(c: Clas, invite: ClasInvite, canTeach: Boolean)(using Context) =
+    val asTeacher = c.pendingTeachers.contains(invite)
     Page(c.name).css("bits.clas"):
       main(cls := "page-small box box-pad page clas-invitation")(
         h1(cls := "box__top")(c.name),
         p(c.desc),
         br,
         br,
+        asTeacher.option(h2(trans.clas.teachersOfTheClass())),
         p(trans.clas.youHaveBeenInvitedByX(userIdLink(invite.created.by.some))),
         br,
         br,
@@ -147,10 +155,15 @@ final class StudentUi(helpers: Helpers, clasUi: ClasUi)(using NetDomain):
                     icon = Icon.X.some
                   )(cls := "button-red button-fat")
                 else p,
-                form3.submit(
-                  trans.site.accept(),
-                  nameValue = ("v" -> true.toString).some
-                )(cls := "button-green button-fat")
+                if asTeacher && !canTeach then
+                  a(href := s"${routes.Clas.index}?home=1", cls := "button button-fat")(
+                    trans.clas.applyToBeLichessTeacher()
+                  )
+                else
+                  form3.submit(
+                    trans.site.accept(),
+                    nameValue = ("v" -> true.toString).some
+                  )(cls := "button-green button-fat")
               )
             )
           )

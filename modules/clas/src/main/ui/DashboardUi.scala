@@ -284,7 +284,7 @@ final class DashboardUi(helpers: Helpers, ui: ClasUi)(using NetDomain):
           yield div(cls := "clas-login__card")(
             h3(student.realName),
             userIdLink(student.userId.some, withOnline = false),
-            c.map(_.code).fold(iconTag(Icon.X, "not managed"))(code(_))
+            c.map(_.code).fold(iconTag(Icon.X, "not managed"))(value => code(value.grouped(5).mkString(" ")))
           )
       )
 

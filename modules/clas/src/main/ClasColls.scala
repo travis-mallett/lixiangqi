@@ -2,13 +2,45 @@ package lila.clas
 
 import lila.db.dsl.{ *, given }
 import lila.core.config.CollName
-import lila.core.id.ClasId
+import lila.core.id.{ ClasId, ClasInviteId }
+import reactivemongo.api.indexes.{ Index, IndexType }
 
 private final class ClasColls(db: lila.db.Db):
   val clas = db(CollName("clas_clas"))
   val student = db(CollName("clas_student"))
   val invite = db(CollName("clas_invite"))
   val login = db(CollName("clas_login"))
+
+  import BsonHandlers.given
+
+  def ensureTeacherInviteIndex()(using Executor): Funit =
+    clas.indexesManager.ensure(Index(Seq("teacherInvites._id" -> IndexType.Ascending), sparse = true)).void
+
+  def teacherInvite(id: ClasInviteId, user: UserId)(using Executor): Fu[Option[(ClasInvite, Clas)]] =
+    clas
+      .one[Clas]($doc("teacherInvites".$elemMatch("_id" -> id, "userId" -> user)))
+      .map:
+        _.flatMap(c => c.pendingTeachers.find(i => i.id == id && i.userId == user).map(_ -> c))
+
+  def acceptTeacher(i: ClasInvite, user: UserId)(using Executor): Fu[Option[Clas]] =
+    clas.findAndUpdateSimplified[Clas](
+      selector = $id(i.clasId) ++ selectArchived(false) ++ $doc(
+        "teachers" -> i.created.by,
+        "teachers.9".$exists(false),
+        "teacherInvites".$elemMatch("_id" -> i.id, "userId" -> user)
+      ),
+      update = $addToSet("teachers" -> user) ++ $pull("teacherInvites" -> $id(i.id)),
+      fetchNewObject = true
+    )
+
+  def decline(id: ClasInviteId, user: UserId)(using Executor): Fu[Option[ClasInvite]] =
+    invite.findAndUpdateSimplified[ClasInvite](
+      selector = $id(id) ++ $doc("userId" -> user, "accepted".$ne(true)),
+      update = $set("accepted" -> false)
+    )
+
+  def countOf(teacher: UserId, activeOnly: Boolean)(using Executor): Fu[Int] =
+    clas.countSel($doc("teachers" -> teacher) ++ (if activeOnly then selectArchived(false) else $empty))
 
   // works for clas & student
   def selectArchived(v: Boolean) = $doc("archived".$exists(v))

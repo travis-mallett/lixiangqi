@@ -19,6 +19,7 @@ import lila.core.perm.Granter
 
 final class ClasApi(
     colls: ClasColls,
+    login: ClasLoginApi,
     filters: ClasUserFilters,
     matesCache: ClasMates,
     nameGenerator: NameGenerator,
@@ -33,10 +34,21 @@ final class ClasApi(
   import colls.selectArchived
   export filters.{ student as isStudent, teacher as isTeacher }
 
+  colls
+    .ensureTeacherInviteIndex()
+    .failed
+    .foreach(e => lila.log.system.error("Could not index classroom invitations", e))
+
   Bus.sub[lila.core.user.UserDelete]: del =>
     colls.clas.update.one($doc("created.by" -> del.id), $set("created.by" -> UserId.ghost), multi = true)
     colls.clas.update.one($doc("teachers" -> del.id), $pull("teachers" -> del.id), multi = true)
+    colls.clas.update.one(
+      $doc("teacherInvites.userId" -> del.id),
+      $pull("teacherInvites" -> $doc("userId" -> del.id)),
+      multi = true
+    )
     colls.student.delete.one($doc("userId" -> del.id))
+    login.revoke(del.id)
 
   object clas:
 
@@ -51,8 +63,12 @@ final class ClasApi(
         .cursor[Clas]()
         .list(100)
 
-    def countOf(teacher: User): Fu[Int] =
-      coll.countSel($doc("teachers" -> teacher.id))
+    def countOf(teacher: User, activeOnly: Boolean = false): Fu[Int] =
+      colls.countOf(teacher.id, activeOnly)
+
+    def canAdd(teacher: User): Fu[Boolean] =
+      if teacher.isVerifiedOrAdmin then fuccess(true)
+      else countOf(teacher, activeOnly = true).map(_ < Clas.maxActive)
 
     private def activeByIds(clasIds: List[ClasId], nb: Int): Fu[List[Clas]] =
       coll
@@ -72,16 +88,42 @@ final class ClasApi(
         _ = teamSync(clas)
       yield clas
 
-    def update(from: Clas, data: ClasForm.ClasData)(using Me): Fu[Clas] =
-      val clas = data.update(from)
+    def update(from: Clas, data: ClasForm.ClasData)(using me: Me): Fu[Option[Clas]] =
+      val changed = data.update(from)
+      val requested = data.teacherIds.filterNot(from.teachers.contains)
       for
-        enabledTeachers <- userRepo.filterEnabled(clas.teachers.toList)
-        fixedTeachers = clas.teachers.toList.filter(enabledTeachers.contains).toNel | from.teachers
-        checked = clas.copy(teachers = fixedTeachers)
-        _ <- coll.update.one($id(clas.id), checked)
-        _ = fixedTeachers.toList.foreach(filters.teacher.add)
-        _ = teamSync(checked)
-      yield checked
+        enabledTeachers <- userRepo.filterEnabled(changed.teachers.toList)
+        retained = changed.teachers.toList.filter(enabledTeachers.contains).toNel | from.teachers
+        pending = from.pendingTeachers.filter(i =>
+          requested.contains(i.userId) && retained.contains(i.created.by)
+        )
+        candidates <- userRepo.enabledByIds(requested.filterNot(id => pending.exists(_.userId == id)))
+        added = candidates
+          .filter(u => u.kid.no && !u.isBot)
+          .take(10 - retained.toList.size - pending.size)
+          .map(u => u -> ClasInvite.make(from, u, Student.RealName("")))
+        invites = pending ++ added.map(_._2)
+        // Protect concurrent invitation responses from a stale edit.
+        previous = from.teacherInvites.fold($doc("teacherInvites".$exists(false)))(is =>
+          $doc("teacherInvites" -> is)
+        )
+        saved <- coll.findAndUpdateSimplified[Clas](
+          selector = $id(from.id) ++ $doc("teachers" -> from.teachers.toList) ++ previous,
+          update = $set(
+            "name" -> changed.name,
+            "desc" -> changed.desc,
+            "teachers" -> retained.toList,
+            "canMsg" -> data.canMsg,
+            "hasTeam" -> data.hasTeam,
+            "teacherInvites" -> invites
+          ),
+          fetchNewObject = true
+        )
+        _ <- saved.so: c =>
+          retained.toList.foreach(filters.teacher.add)
+          teamSync(c)
+          added.sequentiallyVoid((user, i) => invite.sendInviteMessage(me, user, c, i).void)
+      yield saved
 
     def updateWall(clas: Clas, text: Markdown): Funit =
       coll.updateField($id(clas.id), "wall", text).void
@@ -170,7 +212,9 @@ final class ClasApi(
 
     private def doArchiveOnly(from: Clas, v: Boolean)(using me: MyId): Fu[Clas] =
       val clas = from.copy(archived = v.option(Clas.Recorded(me.userId, nowInstant)))
-      for _ <- coll.updateOrUnsetField($id(clas.id), "archived", clas.archived)
+      for
+        _ <- coll.updateOrUnsetField($id(clas.id), "archived", clas.archived)
+        _ <- v.so(colls.login.delete.one($id(clas.id)).void)
       yield clas
 
     def archiveAllInactive: Funit =
@@ -257,7 +301,9 @@ final class ClasApi(
       coll.exists($doc("userId" -> user.id, "managed" -> true))
 
     def release(user: User): Funit =
-      coll.updateField($doc("userId" -> user.id, "managed" -> true), "managed", false).void
+      coll
+        .updateField($doc("userId" -> user.id, "managed" -> true), "managed", false)
+        .flatMap(_ => login.revoke(user.id))
 
     def findManaged(user: User): Fu[Option[Student.ManagedInfo]] =
       coll.find($doc("userId" -> user.id, "managed" -> true)).one[Student].flatMapz { student =>
@@ -296,7 +342,9 @@ final class ClasApi(
 
     def update(from: Student, data: ClasForm.StudentData): Fu[Student] =
       val student = data.update(from)
-      coll.update.one($id(student.id), student).inject(student)
+      coll.update
+        .one($id(student.id), $set("realName" -> student.realName, "notes" -> student.notes))
+        .inject(student)
 
     def create(
         clas: Clas,
@@ -363,7 +411,10 @@ final class ClasApi(
       lila.log.system.info:
         s"Reset password for student ${s.userId} in class ${s.clasId} by teacher ${me.username}"
       val password = Student.password.generate()
-      authenticator.setPassword(s.userId, password).inject(password)
+      for
+        _ <- authenticator.setPassword(s.userId, password)
+        _ <- login.revoke(s.userId)
+      yield password
 
     def archive(clas: Clas, sId: StudentId, v: Boolean)(using me: Me): Fu[Option[Student]] =
       for
@@ -375,16 +426,22 @@ final class ClasApi(
               else $unset("archived"),
             fetchNewObject = true
           )
+        _ <- v.so(student.so(s => login.revoke(clas.id, List(s.userId))))
         _ = teamSync(clas)
       yield student
 
-    def archiveMany(clas: Clas, studentIds: List[StudentId], v: Boolean)(using me: Me): Funit =
+    def archiveMany(clas: Clas, userIds: List[UserId], v: Boolean)(using me: Me): Funit =
       val archived = v.option(Clas.Recorded(me.userId, nowInstant))
-      for _ <- coll.updateOrUnsetField($inIds(studentIds), "archived", archived, multi = true)
+      val studentIds = userIds.map(Student.makeId(_, clas.id))
+      for
+        _ <- coll.updateOrUnsetField($inIds(studentIds), "archived", archived, multi = true)
+        _ <- v.so(login.revoke(clas.id, userIds))
       yield teamSync(clas)
 
     def deleteStudent(clas: Clas, s: Student.WithUser)(using Me): Funit =
-      for _ <- coll.delete.one($id(s.student.id))
+      for
+        _ <- coll.delete.one($id(s.student.id))
+        _ <- login.revoke(clas.id, List(s.user.id))
       yield teamSync(clas)
 
     private[ClasApi] def sendWelcomeMessage(teacherId: UserId, student: User, clas: Clas): Funit =
@@ -428,9 +485,25 @@ ${clas.desc}""",
     def get(id: ClasInviteId) = colls.invite.one[ClasInvite]($id(id))
 
     def view(id: ClasInviteId, user: User): Fu[Option[(ClasInvite, Clas)]] =
-      colls.invite.one[ClasInvite]($id(id) ++ $doc("userId" -> user.id)).flatMapz { invite =>
-        colls.clas.byId[Clas](invite.clasId.value).map2 { invite -> _ }
-      }
+      colls.invite
+        .one[ClasInvite]($id(id) ++ $doc("userId" -> user.id))
+        .flatMap:
+          case Some(i) => colls.clas.byId[Clas](i.clasId.value).map2(i -> _)
+          case None => colls.teacherInvite(id, user.id)
+
+    def acceptTeacher(i: ClasInvite)(using me: Me): Fu[Option[Clas]] =
+      Granter(_.Teacher).so:
+        colls
+          .acceptTeacher(i, me.userId)
+          .map2: c =>
+            filters.teacher.add(me.userId)
+            teamSync(c)
+            c
+
+    def declineTeacher(i: ClasInvite)(using me: Me): Funit =
+      colls.clas.update
+        .one($id(i.clasId), $pull("teacherInvites" -> ($id(i.id) ++ $doc("userId" -> me.userId))))
+        .void
 
     def accept(id: ClasInviteId, user: User): Fu[Option[Student]] =
       colls.invite.one[ClasInvite]($id(id) ++ $doc("userId" -> user.id)).flatMapz { invite =>
@@ -449,12 +522,8 @@ ${clas.desc}""",
         }
       }
 
-    def decline(id: ClasInviteId): Fu[Option[ClasInvite]] =
-      colls.invite
-        .findAndUpdateSimplified[ClasInvite](
-          selector = $id(id),
-          update = $set("accepted" -> false)
-        )
+    def decline(id: ClasInviteId)(using me: Me): Fu[Option[ClasInvite]] =
+      colls.decline(id, me.userId)
 
     def listPending(clas: Clas): Fu[List[ClasInvite]] =
       colls.invite
@@ -477,7 +546,7 @@ ${clas.desc}""",
           )
           .void
 
-    private def sendInviteMessage(
+    private[ClasApi] def sendInviteMessage(
         teacher: Me,
         student: User,
         clas: Clas,
