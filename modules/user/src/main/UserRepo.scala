@@ -422,7 +422,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   // Only the request that transitions a disabled account may publish or log a reopening.
   def reopen(id: UserId, byModerator: Boolean): Fu[Boolean] =
-    val disabled = $id(id) ++ disabledSelect
+    val disabled = $id(id) ++ disabledSelect ++ F.deletedAt.$exists(false)
     val selector = if byModerator then disabled else disabled ++ notForeverClosedSelect
     coll.update
       .one(
@@ -479,7 +479,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
       )
       coll.update.one(
         $id(user.id),
-        $unset(fields) ++ $set("deletedAt" -> nowInstant)
+        $unset(fields) ++ $set(F.deletedAt -> nowInstant)
       )
 
     def nowFully(user: User) = for
@@ -489,7 +489,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         $doc(
           "prevEmail" -> lockEmail,
           "createdAt" -> user.createdAt,
-          "deletedAt" -> nowInstant
+          F.deletedAt -> nowInstant
         )
       )
     yield ()
@@ -706,9 +706,10 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   def closedFlags(user: User): Fu[Option[ClosedFlags]] =
     user.enabled.no.so:
       coll
-        .exists($id(user.id) ++ $doc(F.foreverClosed -> true))
-        .zip(coll.exists($id(user.id) ++ $doc(s"${F.delete}.done" -> true)))
-        .map(ClosedFlags(_, _).some)
+        .find($id(user.id), $doc(F.foreverClosed -> true, F.deletedAt -> true).some)
+        .one[Bdoc]
+        .map2: doc =>
+          ClosedFlags(doc.getAsOpt[Boolean](F.foreverClosed).contains(true), doc.contains(F.deletedAt))
 
   def filterClosedOrInactiveIds(since: Instant)(ids: Iterable[UserId]): Fu[List[UserId]] =
     coll.distinctEasy[UserId, List](F.id, $inIds(ids) ++ $or(disabledSelect, F.seenAt.$lt(since)), _.sec)
