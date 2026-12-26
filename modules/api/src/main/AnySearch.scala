@@ -1,6 +1,8 @@
 package lila.api
 
 import lila.core.id.*
+import lila.core.config.BaseUrl
+import lila.core.security.IsProxy
 
 final class AnySearch(
     gameEnv: lila.game.Env,
@@ -57,3 +59,9 @@ final class AnySearch(
           .orElse(swiss)
           .orElse(ublog)
           .orElse(team)
+
+object AnySearch:
+  def allowFallback(signedIn: Boolean, proxy: IsProxy, referrer: Option[String], site: BaseUrl): Boolean =
+    signedIn || (!proxy.couldBeEnum && referrer.exists { url =>
+      url == site.value || url.startsWith(site.value.stripSuffix("/") + "/")
+    })
