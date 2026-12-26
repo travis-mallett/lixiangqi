@@ -140,20 +140,24 @@ final class User(
       Reasonable(page):
         WithProxy: proxy ?=>
           limit.enumeration.userProfile(rateLimited)(ctx.req.uri):
-            EnabledUser(username): u =>
-              val isSearch = filter == GameFilter.search.name
-              if isSearch && ctx.isAnon
-              then
-                negotiateByAccept(
-                  Unauthorized.page(views.gameSearch.login(u.count.game)),
-                  Unauthorized(jsonError("Login required"))
-                )
-              else
+            val isSearch = filter == GameFilter.search.name
+            if isSearch && ctx.isAnon then
+              negotiateByAccept(
+                env.game.cached.nbSearchable.flatMap(count =>
+                  Unauthorized.page(views.gameSearch.login(count))
+                ),
+                Unauthorized(jsonError("Login required"))
+              )
+            else
+              EnabledUser(username): u =>
+                val full = !isRestricted
                 negotiateByAccept(
                   html = for
-                    nbs <- env.userNbGames.forGames(u)
+                    nbs <- full.so(env.userNbGames.forGames(u))
                     filters = lila.app.mashup.GameFilterMenu(u, nbs, filter, ctx.isAuth)
-                    pag <- env.gameHistory(user = u, nbs = nbs.some, filter = filters.current, page = page)
+                    pag <- full.so(
+                      env.gameHistory(user = u, nbs = nbs.some, filter = filters.current, page = page)
+                    )
                     _ <- lightUserApi.preloadMany(pag.currentPageResults.flatMap(_.userIds))
                     _ <- env.tournament.cached.nameCache.preloadMany:
                       pag.currentPageResults.flatMap(_.tournamentId).map(tid => tid -> ctx.lang)
@@ -162,7 +166,7 @@ final class User(
                     res <-
                       if HTTPRequest.isSynchronousHttp(ctx.req) then
                         for
-                          info <- env.userInfo.fetch(u, nbs, restricted = isRestricted, withBlog = !isSearch)
+                          info <- env.userInfo.fetch(u, nbs, restricted = !full, withBlog = !isSearch)
                           _ <- env.team.cached.lightCache.preloadMany(info.teamIds)
                           social <- env.socialInfo(u)
                           searchForm = (filters.current == GameFilter.search).option(
