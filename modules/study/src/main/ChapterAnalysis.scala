@@ -10,6 +10,9 @@ final class ChapterAnalysis(
 
   import ChapterAnalysis.*
 
+  def canRequest(chapter: Chapter): Fu[Boolean] =
+    chapter.root.children.nonEmpty.so(apply(chapter).map(_.sourceGame.isEmpty))
+
   def apply(chapter: Chapter): Fu[Result] =
     // A chapter's own document is canonical. A request marker alone may mean
     // Fishnet has never picked up the work, so it must not hide usable source analysis.

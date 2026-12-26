@@ -27,8 +27,10 @@ object ServerEval:
     private val onceEvery = scalalib.cache.OnceEvery[StudyChapterId](5.minutes)
 
     def apply(study: Study, chapter: Chapter, userId: UserId, official: Boolean = false): Funit =
-      chapterAnalysis(chapter).flatMap: resolved =>
-        resolved.sourceGame.isEmpty.so(request(study, chapter, userId, official))
+      chapterAnalysis
+        .canRequest(chapter)
+        .flatMap:
+          _.so(request(study, chapter, userId, official))
 
     private def request(study: Study, chapter: Chapter, userId: UserId, official: Boolean): Funit =
       onceEvery(chapter.id).so:

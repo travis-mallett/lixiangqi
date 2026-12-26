@@ -73,6 +73,19 @@ class ChapterAnalysisTest extends munit.FunSuite:
     _ => fuccess(analysis)
   )
 
+  test("empty chapters skip lookups and a first move permits analysis"):
+    val noReads =
+      ChapterAnalysis(_ => fail("unexpected game lookup"), _ => fail("unexpected analysis lookup"))
+    val played = game(Vector("a4a5"))
+    for
+      empty <- noReads.canRequest(chapter(game(Vector.empty)))
+      short <- resolver(None, None).canRequest(chapter(played))
+      shared <- resolver(Some(played), Some(analysis(played))).canRequest(chapter(played))
+    yield
+      assert(!empty)
+      assert(short)
+      assert(!shared)
+
   test("a linked published game resolves without changing the chapter"):
     val source = game()
     val imported = chapter(source)
