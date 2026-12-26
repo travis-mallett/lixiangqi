@@ -18,7 +18,6 @@ final private class FarmBoostDetection(
 )(using Executor, FutureAfter):
 
   val SAME_PLIES = 20
-  val PREV_GAMES = 2
 
   /* true if
    * - at least one bot
@@ -31,7 +30,7 @@ final private class FarmBoostDetection(
       .so: (u1, u2) =>
         crosstableApi(u1, u2).flatMap: ct =>
           gameRepo
-            .gamesFromSecondary(ct.results.reverse.take(PREV_GAMES).map(_.gameId))
+            .gamesFromSecondary(FarmBoostDetection.previousGameIds(ct.results, g.id))
             .map:
               _.exists: prev =>
                 g.nativeVariant == prev.nativeVariant && g.winnerUserId === prev.winnerUserId &&
@@ -73,6 +72,13 @@ final private class FarmBoostDetection(
         .so(securityApi.shareAnIpOrFp)
 
 object FarmBoostDetection:
+  // Finisher may already have appended the current game while its rank is being settled.
+  private[round] def previousGameIds(
+      results: List[lila.game.Crosstable.Result],
+      current: GameId
+  ): List[GameId] =
+    results.reverseIterator.map(_.gameId).filterNot(_ == current).take(2).toList
+
   def needsRelationCheck(game: Game, joined: Instant, at: Instant, games: Int): Boolean =
     val minSeconds = linearInterpolation(games)(0 -> 90, 5 -> 60)
     val minPlies = if game.variant.standard then linearInterpolation(games)(0 -> 40, 5 -> 20)
