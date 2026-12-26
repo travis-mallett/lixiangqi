@@ -5,7 +5,7 @@ import org.apache.pekko.util.ByteString
 import play.api.libs.ws.DefaultBodyReadables.*
 import play.api.libs.ws.StandaloneWSClient
 import play.api.mvc.MultipartFormData
-import reactivemongo.api.bson.{ BSONDocumentHandler, BSONDocumentReader, Macros }
+import reactivemongo.api.bson.{ BSONDocumentHandler, BSONDocumentReader, BSONRegex, Macros }
 import reactivemongo.core.errors.DatabaseException
 import scala.util.matching.Regex.quote
 import scalalib.paginator.AdapterLike
@@ -35,6 +35,15 @@ final class PicfitApi(
     lila.mon.asyncActorMonitor.highCardinality
   )
 
+  // Different references can point to the same content-addressed file.
+  private val writes = scalalib.actor.AsyncActorSequencers[ImageId](
+    maxSize = Max(16),
+    expiration = 5.minutes,
+    timeout = 2.minutes,
+    name = "picfit.storage",
+    lila.mon.asyncActorMonitor.highCardinality
+  )
+
   Bus.sub[lila.core.user.UserDelete](del => deleteByUser(del.id))
 
   def uploadFile(
@@ -57,25 +66,18 @@ final class PicfitApi(
 
   private def pullRefExcept(ref: String, keep: Option[ImageId]): Funit =
     if !ref.has(':') then fufail(s"PicfitApi.pullRef cant pull '$ref'")
-    else
-      for
-        ids <- coll.primitive[ImageId](
-          $doc("refs" -> ref) ++ keep.fold($empty)(id => $doc("_id" -> $ne(id))),
-          "_id"
-        )
-        _ <- ids.nonEmpty.so:
-          coll.update(ordered = false).one($inIds(ids), $pull("refs" -> ref), multi = true).void
-        _ <- ids.nonEmpty.so:
-          coll.delete.one($inIds(ids) ++ $doc("refs" -> $doc("$size" -> 0))).void
-      yield ()
+    else release(coll, ref, keep, picfitServer.delete, (id, op) => writes(id)(op()))
+
+  def forDisplay(id: ImageId)(using me: Me): Fu[Option[PicfitImage]] =
+    displayable(coll, id, me.userId)
 
   def deleteById(id: ImageId): Fu[Option[PicfitImage]] =
-    coll
-      .findAndRemove($id(id))
-      .map:
-        _.result[PicfitImage].map: pic =>
-          picfitServer.delete(pic)
-          pic
+    writes(id):
+      coll
+        .byId[PicfitImage](id)
+        .flatMap:
+          case None => fuccess(None)
+          case Some(pic) => picfitServer.delete(pic) >> coll.delete.one($id(id)).inject(pic.some)
 
   def setAutomod(id: ImageId, automod: ImageAutomod): Fu[Option[PicfitImage]] =
     val op = automod.flagged match
@@ -137,18 +139,21 @@ final class PicfitApi(
             name = file.filename,
             size = file.fileSize.toInt,
             createdAt = nowInstant,
-            refs = uniqueRef.toList,
+            // The editor may resize its upload before publishing the first Markdown reference.
+            refs = List(uniqueRef.getOrElse(draft(userId))),
             dimensions = meta.map(_.dim),
             context = meta.flatMap(_.context)
           )
           // A metadata row is not proof that the bytes were stored: older failed uploads
           // could leave one behind. Store every explicit upload, including retries, before
           // publishing metadata or replacing a previous image reference.
-          def commit = commitUpload(
-            picfitServer.store(image, file),
-            updateColl(image),
-            uniqueRef.so(ref => pullRefExcept(ref, image.id.some))
-          )
+          def commit =
+            commitUpload[ImageFresh](
+              picfitServer.store(image, file),
+              updateColl(image),
+              uniqueRef.so(ref => pullRefExcept(ref, image.id.some)),
+              op => writes(image.id)(op())
+            )
           uniqueRef.fold(commit)(ref => replacements(ref)(commit))
 
   private def updateColl(image: PicfitImage): Fu[ImageFresh] =
@@ -157,22 +162,27 @@ final class PicfitApi(
       .inject(ImageFresh(image, true))
       .recoverWith:
         case e: DatabaseException if e.code.contains(11000) =>
-          if image.refs.nonEmpty then
-            for _ <- coll.update.one($id(image.id), $addToSet("refs" -> $doc("$each" -> image.refs)))
-            yield ImageFresh(image, false)
-          else fuccess(ImageFresh(image, false))
+          val ref = image.refs.head
+          val update =
+            if ref == draft(image.user) then
+              // A repeated upload of public content does not acquire a permanent draft reference.
+              coll.update
+                .one(
+                  $id(image.id) ++ $doc("refs" -> $doc("$not" -> BSONRegex("^(?!draft:)", ""))),
+                  $addToSet("refs" -> ref) ++ $unset("releasing")
+                )
+                .void
+            else attach(image.id, ref, none)
+          update.inject(ImageFresh(image, false))
+
+  private def attach(id: ImageId, ref: String, context: Option[String]): Funit =
+    val update =
+      $addToSet("refs" -> ref) ++ $unset("releasing") ++ context.fold($doc())(ctx => $set("context" -> ctx))
+    coll.update.one($id(id), update) >>
+      coll.update.one($id(id), $pull("refs" -> BSONRegex("^draft:", ""))).void
 
   private def addRef(ids: Seq[ImageId], ref: String, context: Option[String]): Funit =
-    if ids.isEmpty then funit
-    else
-      coll
-        .update(ordered = false)
-        .one(
-          $inIds(ids),
-          $addToSet("refs" -> ref) ++ context.fold($doc())(ctx => $set("context" -> ctx)),
-          multi = true
-        )
-        .void
+    ids.distinct.toList.sequentiallyVoid(id => writes(id)(attach(id, ref, context)))
 
   def deleteByUser(userId: UserId): Funit =
     for
@@ -212,23 +222,69 @@ final class PicfitApi(
     def delete(image: PicfitImage): Funit =
       ws.url(s"${config.endpointPost}/${image.id}")
         .delete()
-        .addEffect: res =>
-          if res.status / 100 != 2 then
-            logger.error:
-              s"picfit deleteFromPicfit ${image.id} ${res.statusText} ${res.body[String].take(200)}"
-        .addEffectAnyway:
-          cloudflareApi.purge(image.urls)
-        .void
+        .flatMap: res =>
+          if res.status / 100 == 2 then cloudflareApi.purge(image.urls)
+          else fufail(s"Picfit deletion returned ${res.status}")
 
 object PicfitApi:
+  private def draft(user: UserId) = s"draft:$user"
+
+  private[memo] def displayable(coll: Coll, id: ImageId, user: UserId)(using
+      Executor
+  ): Fu[Option[PicfitImage]] =
+    coll
+      .byId[PicfitImage](id)
+      .map:
+        _.filter: image =>
+          val restricted = image.refs.exists: ref =>
+            val key = ref.toLowerCase(java.util.Locale.ROOT)
+            key.startsWith("title:") || key.startsWith("title-request:") || key.startsWith("title-request.")
+          !restricted && image.refs.exists(ref =>
+            ref == draft(user) || (!ref.startsWith("draft:") && ref.has(':'))
+          )
+
+  private[memo] def release(
+      coll: Coll,
+      ref: String,
+      keep: Option[ImageId],
+      remove: PicfitImage => Funit,
+      serialize: (ImageId, () => Funit) => Funit
+  )(using Executor): Funit =
+    val matches =
+      $or($doc("refs" -> ref), $doc("releasing" -> ref)) ++ keep.fold($empty)(id => $doc("_id" -> $ne(id)))
+    coll
+      .primitive[ImageId](matches, "_id")
+      .flatMap: ids =>
+        ids.toList
+          .sequentially: id =>
+            serialize(
+              id,
+              () =>
+                // Retain the reference being released until storage confirms deletion, so a retry can find it.
+                val pending = $id(id) ++ $doc("releasing" -> ref)
+                val unused = pending ++ $doc("refs" -> $doc("$size" -> 0))
+                for
+                  _ <- coll.update
+                    .one($id(id) ++ $doc("refs" -> ref), $pull("refs" -> ref) ++ $set("releasing" -> ref))
+                  picture <- coll.one[PicfitImage](unused)
+                  _ <- picture match
+                    case Some(pic) => remove(pic) >> coll.delete.one(unused).void
+                    case None => coll.update.one(pending, $unset("releasing")).void
+                yield ()
+            ).map(_ => none[Throwable]).recover { case scala.util.control.NonFatal(error) => error.some }
+          .flatMap: results =>
+            results.flatten.headOption.fold(funit)(error => fufail(error))
+
   case class ImageFresh(image: PicfitImage, fresh: Boolean)
 
-  private[memo] def commitUpload[A](store: => Funit, record: => Fu[A], releasePrevious: => Funit)(using
-      Executor
-  ): Fu[A] =
+  private[memo] def commitUpload[A](
+      store: => Funit,
+      record: => Fu[A],
+      releasePrevious: => Funit,
+      serialize: (() => Fu[A]) => Fu[A] = (op: () => Fu[A]) => op()
+  )(using Executor): Fu[A] =
     for
-      _ <- store
-      result <- record
+      result <- serialize(() => store >> record)
       _ <- releasePrevious
     yield result
 

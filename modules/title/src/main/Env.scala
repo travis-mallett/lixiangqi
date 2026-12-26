@@ -9,7 +9,6 @@ import lila.core.user.PublicPlayerIdOf
 @Module
 final class Env(
     db: lila.db.Db,
-    picfitApi: lila.memo.PicfitApi,
     cacheApi: lila.memo.CacheApi,
     baseUrl: lila.core.config.BaseUrl,
     userApi: lila.core.user.UserApi
@@ -21,6 +20,9 @@ final class Env(
   private val requestColl = db(CollName("title_request"))
 
   val api = wire[TitleApi]
+
+  lila.common.Bus.sub[lila.core.user.UserDelete]: event =>
+    api.image.erase(event)
 
   val playerIdOf: PublicPlayerIdOf = api.publicPlayerIdOf.apply
 

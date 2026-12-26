@@ -2,7 +2,6 @@ package lila.title
 package ui
 
 import lila.core.config.NetDomain
-import lila.core.id.ImageId
 import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
@@ -37,9 +36,9 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
   )(using
       Context
   ) =
-    def pictureIfGranted(idOpt: Option[ImageId]) =
-      idOpt.flatMap: id =>
-        Granter.opt(_.TitleRequest).option(a(href := ui.thumbnail.raw(id))(ui.thumbnail(id.some, 500)))
+    def pictureIfGranted(tag: TitleRequest.Tag) =
+      (req.picture(tag).isDefined && Granter.opt(_.TitleRequest)).option:
+        a(href := routes.TitleVerify.document(req.id, tag.toString))(ui.thumbnail(req, tag, 500))
     Page(s"${user.username}'s title verification")
       .css("bits.titleRequest")
       .css(Granter.opt(_.AccountInfo).option("mod.user"))
@@ -118,12 +117,12 @@ final class TitleModUi(helpers: Helpers)(ui: TitleUi)(using NetDomain):
                   case Some(url) => a(href := url.toString, targetBlank)(url.toString)
                   case None => trans.web.titleNoPlayerId.txt())
               ),
-              pictureIfGranted(req.idDocument).map: idPic =>
+              pictureIfGranted(TitleRequest.Tag.idDocument).map: idPic =>
                 tr(
                   th(trans.web.titleIDDocument.txt()),
                   td(idPic)
                 ),
-              pictureIfGranted(req.selfie).map: selfiePic =>
+              pictureIfGranted(TitleRequest.Tag.selfie).map: selfiePic =>
                 tr(
                   th(trans.web.titleSelfie.txt()),
                   td(selfiePic)

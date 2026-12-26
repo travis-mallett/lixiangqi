@@ -32,6 +32,7 @@ import worker
 from test_scanner import general, png
 from profile_pictures import verify_profile_pictures
 from inbox_pages import verify_inbox_pages
+from title_documents import verify_title_documents
 
 
 class Site:
@@ -428,4 +429,5 @@ if __name__ == "__main__":
         verify_global_chat(app)
         verify_inbox_pages(app)
         verify_profile_pictures(app)
+        verify_title_documents(app)
     print("Forum, inbox, reports and revocation HTTP checks passed.")

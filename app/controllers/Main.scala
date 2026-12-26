@@ -186,13 +186,10 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
                 case lila.core.lilaism.LilaInvalid(msg) => UnprocessableEntity(jsonError(msg))
   }
 
-  def imageUrl(id: ImageId, width: Int) = Auth { _ ?=> _ ?=>
+  def imageUrl(id: ImageId, width: Int) = Auth { _ ?=> me ?=>
     if width < 1 then JsonBadRequest("Invalid width")
     else
-      JsonOk(
-        Json.obj(
-          "imageUrl" -> env.memo.picfitUrl
-            .resize(id, Left(width.min(lila.ui.bits.imageDesignWidth(id.value).getOrElse(1920))))
-        )
-      )
+      Found(env.memo.picfitApi.forDisplay(id)): image =>
+        val size = width.min(lila.ui.bits.imageDesignWidth(image.id.value).getOrElse(1920))
+        JsonOk(Json.obj("imageUrl" -> env.memo.picfitUrl.resize(image.id, Left(size))))
   }

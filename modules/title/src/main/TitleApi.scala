@@ -8,15 +8,13 @@ import lila.core.id.TitleRequestId
 import lila.core.i18n.{ Translate, Translator }
 import lila.core.i18n.I18nKey.web as tr
 import lila.core.msg.SystemMsg
-import lila.core.perm.Granter
 import lila.db.dsl.{ *, given }
-import lila.memo.{ CacheApi, PicfitApi }
+import lila.memo.CacheApi
 import lila.core.user.UserApi
 import lila.core.LightUser
 
 final class TitleApi(
     coll: Coll,
-    picfitApi: PicfitApi,
     cacheApi: CacheApi,
     baseUrl: BaseUrl,
     userApi: UserApi
@@ -26,6 +24,8 @@ final class TitleApi(
 
   import TitleRequest.*
 
+  val image = new TitleDocuments(coll)
+  private given BSONDocumentHandler[Picture] = Macros.handler
   private given BSONDocumentHandler[FormData] = Macros.handler
   given lila.db.BSON[Status] with
     def reads(r: lila.db.BSON.Reader) =
@@ -46,16 +46,19 @@ final class TitleApi(
   private val updatedAtField = "history.0.at"
 
   def getCurrent(using me: Me): Fu[Option[TitleRequest]] =
-    coll.find($doc("userId" -> me.userId)).sort($sort.desc(updatedAtField)).one[TitleRequest]
-
-  def getForMe(id: TitleRequestId)(using me: Me): Fu[Option[TitleRequest]] =
     coll
-      .byId[TitleRequest](id)
-      .map:
-        _.filter(_.userId.is(me) || Granter(_.Admin))
+      .find($doc("userId" -> me.userId), image.metadata.some)
+      .sort($sort.desc(updatedAtField))
+      .one[TitleRequest]
+
+  def getOwnedBy(id: TitleRequestId)(using Me): Fu[Option[TitleRequest]] =
+    coll.one[TitleRequest](image.owned(id), image.metadata)
+
+  def getForMe(id: TitleRequestId)(using Me): Fu[Option[TitleRequest]] =
+    coll.one[TitleRequest](image.readable(id), image.metadata)
 
   def allOf(u: User): Fu[List[TitleRequest]] =
-    coll.list[TitleRequest]($doc("userId" -> u.id))
+    coll.find($doc("userId" -> u.id), image.metadata.some).cursor[TitleRequest]().list(Int.MaxValue)
 
   def findSimilar(req: TitleRequest): Fu[List[TitleRequest]] =
     val search = List(
@@ -65,7 +68,10 @@ final class TitleApi(
     ).flatten.map: (k, v) =>
       $doc(k -> v)
     coll
-      .find($or(search*) ++ $doc("userId".$ne(req.userId), statusField -> $nin(Status.building)))
+      .find(
+        $or(search*) ++ $doc("userId".$ne(req.userId), statusField -> $nin(Status.building)),
+        image.metadata.some
+      )
       .sort($sort.desc(updatedAtField))
       .cursor[TitleRequest]()
       .list(30)
@@ -74,32 +80,41 @@ final class TitleApi(
     val req = TitleRequest.make(me.userId, data)
     coll.insert.one(req).inject(req)
 
-  def update(req: TitleRequest, data: FormData): Fu[TitleRequest] =
+  def update(req: TitleRequest, data: FormData)(using Me): Fu[TitleRequest] =
     val newReq = req.update(data)
-    coll.update.one($id(req.id), newReq).inject(newReq)
+    save(req, newReq, image.owned(req.id))
 
-  def delete(req: TitleRequest): Funit =
-    coll.delete.one($id(req.id)).void
+  def delete(req: TitleRequest)(using Me): Funit = image.cancel(req.id)
+
+  // Preserve embedded documents when the applicant or reviewer updates the form.
+  private def save(previous: TitleRequest, next: TitleRequest, selector: Bdoc): Fu[TitleRequest] =
+    val current = selector ++ $doc(updatedAtField -> previous.history.head.at)
+    val fields = $set("data" -> next.data, "history" -> next.history, "awardedTitle" -> next.awardedTitle)
+    coll.update
+      .one(current, fields)
+      .flatMap: result =>
+        if result.n == 1 then fuccess(next) else fufail("Title request changed")
 
   def countPending: Fu[Int] =
     coll.countSel($doc(s"$statusField.n" -> Status.pending.toString))
 
   def queue(nb: Int): Fu[List[TitleRequest]] =
     coll
-      .find($doc(s"$statusField.n" -> Status.pending.toString))
+      .find($doc(s"$statusField.n" -> Status.pending.toString), image.metadata.some)
       .sort($sort.asc(updatedAtField))
       .cursor[TitleRequest]()
       .list(nb)
 
   def process(req: TitleRequest, data: TitleForm.ProcessData): Fu[TitleRequest] =
     val newReq = req.reviewed(data)
-    newReq.status match
-      case Status.feedback(feedback) => sendFeedback(req.userId, feedback)
-      case _ =>
-    coll.update.one($id(req.id), newReq).inject(newReq)
+    save(req, newReq, $id(req.id)).map: saved =>
+      saved.status match
+        case Status.feedback(feedback) => sendFeedback(req.userId, feedback)
+        case _ =>
+      saved
 
-  def tryAgain(req: TitleRequest) =
-    coll.update.one($id(req.id), req.tryAgain).void
+  def tryAgain(req: TitleRequest)(using Me): Funit =
+    save(req, req.tryAgain, image.owned(req.id)).void
 
   def publicUserOf(playerId: PlayerId): Fu[Option[User]] = for
     ids <- coll.secondary.primitive[UserId](
@@ -140,38 +155,4 @@ final class TitleApi(
       SystemMsg(to, tr.titleRequestFeedbackMessage.txt(feedback, s"$baseUrl/verify-title"))
     )
 
-  object image:
-    def ref(req: TitleRequest, tag: String) =
-      s"title-request.$tag:${req.id}"
-
-    def upload(req: TitleRequest, picture: PicfitApi.FilePart, tag: String)(using me: Me): Fu[TitleRequest] =
-      if !Set("idDocument", "selfie").contains(tag) then fufail(s"Invalid tag $tag")
-      else
-        for
-          image <- picfitApi.uploadFile(
-            picture,
-            userId = me.userId,
-            ref(req, tag).some,
-            requestAutomod = false
-          )
-          _ <- coll.updateField($id(req.id), tag, image.id)
-        yield req.focusImage(tag).replace(image.id.some)
-
-    def delete(req: TitleRequest, tag: String): Fu[TitleRequest] = for
-      _ <- picfitApi.pullRef(ref(req, tag))
-      _ <- coll.unsetField($id(req.id), tag)
-    yield req.focusImage(tag).replace(none)
-
-  private[title] def cleanupOldPics: Funit = for
-    oldPics <- coll
-      .find:
-        $doc(
-          updatedAtField -> $lt(nowInstant.minusMonths(1)),
-          $or("idDocument".$exists(true), "selfie".$exists(true))
-        )
-      .sort($sort.asc(updatedAtField))
-      .cursor[TitleRequest]()
-      .list(20)
-    _ <- oldPics.sequentiallyVoid(image.delete(_, "idDocument"))
-    _ <- oldPics.sequentiallyVoid(image.delete(_, "selfie"))
-  yield ()
+  private[title] def cleanupOldPics: Funit = image.expire(nowInstant.minusDays(31))

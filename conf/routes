@@ -1051,6 +1051,7 @@ GET   /verify-title/form               controllers.TitleVerify.form
 POST  /verify-title/form               controllers.TitleVerify.create
 GET   /verify-title/queue              controllers.TitleVerify.queue
 GET   /verify-title/:id                controllers.TitleVerify.show(id: TitleRequestId)
+GET   /verify-title/:id/image/:tag     controllers.TitleVerify.document(id: TitleRequestId, tag: String)
 POST  /verify-title/:id                controllers.TitleVerify.update(id: TitleRequestId)
 POST  /verify-title/:id/cancel         controllers.TitleVerify.cancel(id: TitleRequestId)
 POST  /verify-title/:id/process        controllers.TitleVerify.process(id: TitleRequestId)

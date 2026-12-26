@@ -3,18 +3,17 @@ package lila.title
 import chess.FideId
 import lila.core.AccountTitle
 import io.mola.galimatias.URL
-import monocle.syntax.all.*
 import reactivemongo.api.bson.Macros.Annotations.Key
-import scalalib.ThreadLocalRandom
+import scalalib.SecureRandom
 
-import lila.core.id.{ ImageId, TitleRequestId }
+import lila.core.id.TitleRequestId
 
 case class TitleRequest(
     @Key("_id") id: TitleRequestId,
     userId: UserId,
     data: TitleRequest.FormData,
-    idDocument: Option[ImageId],
-    selfie: Option[ImageId],
+    idDocument: Option[TitleRequest.Picture],
+    selfie: Option[TitleRequest.Picture],
     history: NonEmptyList[TitleRequest.StatusAt], // newest first
     createdAt: Instant,
     awardedTitle: Option[AccountTitle] = None
@@ -52,12 +51,19 @@ case class TitleRequest(
 
   def hasImages = idDocument.isDefined && selfie.isDefined
 
-  def focusImage(tag: String) =
-    if tag == "idDocument" then this.focus(_.idDocument)
-    else if tag == "selfie" then this.focus(_.selfie)
-    else sys.error(s"Invalid image tag $tag")
+  def picture(tag: Tag) = tag match
+    case Tag.idDocument => idDocument
+    case Tag.selfie => selfie
 
 object TitleRequest:
+
+  enum Tag:
+    case idDocument, selfie
+  object Tag:
+    def parse(name: String): Option[Tag] = values.find(_.toString == name)
+
+  // Ordinary request reads project out the embedded bytes.
+  case class Picture(at: Instant)
 
   case class FormData(
       realName: String,
@@ -93,7 +99,7 @@ object TitleRequest:
 
   def make(userId: UserId, data: FormData): TitleRequest =
     TitleRequest(
-      id = TitleRequestId(ThreadLocalRandom.nextString(6)),
+      id = TitleRequestId(SecureRandom.nextString(24)),
       userId = userId,
       data = data,
       idDocument = none,
