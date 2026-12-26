@@ -65,7 +65,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
       Found(feature.repo.byId(id))(g =>
         fuccess(
           Ok(feature.json.record(g))
-            .withHeaders(CONTENT_DISPOSITION -> s"attachment; filename=three-kingdoms-${id.value}.json")
+            .asAttachment(s"three-kingdoms-${id.value}.json")
         )
       )
 
@@ -111,7 +111,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
       fuccess(streamLimit(s"export:${ctx.ip}")(source): stream =>
         Ok.chunked(stream)
           .as("application/x-ndjson")
-          .withHeaders(CONTENT_DISPOSITION -> s"attachment; filename=three-kingdoms-${user.id.value}.ndjson"))
+          .asAttachment(s"three-kingdoms-${user.id.value}.ndjson"))
 
   def tv = Open:
     readLimit(ctx.ip, rateLimited):

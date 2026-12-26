@@ -248,20 +248,16 @@ final class Attachment(env: Env) extends LilaController(env):
                     case Some(bytes) =>
                       val image = i.mime.contains("image/webp")
                       val video = i.mime.contains("video/mp4")
-                      val disposition =
-                        if (image || video) && !getBool("download") then "inline" else "attachment"
+                      val asInline = (image || video) && !getBool("download")
                       val filename = if video then i.name.replaceFirst("\\.[^.]+$", "") + ".mp4"
                       else if image && getBool("download") then i.name.replaceFirst("\\.[^.]+$", "") + ".webp"
                       else i.name
-                      val encoded = java.net.URLEncoder
-                        .encode(filename, java.nio.charset.StandardCharsets.UTF_8)
-                        .replace("+", "%20")
                       val result = (if video then videoBytes(bytes, summon[Context].req.headers.get("Range"))
                                     else Ok(bytes))
                         .as(if image then "image/webp"
                         else if video then "video/mp4"
                         else "application/octet-stream")
-                        .withHeaders("Content-Disposition" -> s"$disposition; filename*=UTF-8''$encoded")
+                        .withFileName(filename, asInline)
                       tag.fold(result)(tag => result.withHeaders(ETAG -> tag))
         case _ => fuccess(NotFound)
       .map: result =>

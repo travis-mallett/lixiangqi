@@ -89,7 +89,7 @@ final class Traffic(env: Env) extends LilaController(env):
         lila.log("traffic.export").info(s"Aggregate CSV exported by ${me.userId}")
         Ok(lines.mkString("\r\n"))
           .as("text/csv; charset=utf-8")
-          .withHeaders("Content-Disposition" -> "attachment; filename=traffic-stats.csv")
+          .asAttachment("traffic-stats.csv")
           .noCache
       .recover { case _ =>
         BadRequest(Json.obj("error" -> "Report unavailable; check date range and collection health")).noCache

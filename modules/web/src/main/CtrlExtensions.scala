@@ -49,5 +49,26 @@ trait CtrlExtensions extends play.api.mvc.ControllerHelpers with ResponseHeaders
     def noProxyBuffer = result.withHeaders("X-Accel-Buffering" -> "no")
     def withServiceWorker(using RequestHeader) =
       result.enforceCrossSiteIsolation.withHeaders("Service-Worker-Allowed" -> "/")
-    def asAttachment(name: String) = result.withHeaders(CONTENT_DISPOSITION -> s"attachment; filename=$name")
+    def withFileName(name: String, asInline: Boolean) =
+      result.withHeaders(CONTENT_DISPOSITION -> ContentDisposition(name, asInline))
+    def asAttachment(name: String) = result.withFileName(name, asInline = false)
     def asAttachmentStream(name: String) = result.noProxyBuffer.asAttachment(name)
+
+private[web] object ContentDisposition:
+  def apply(name: String, asInline: Boolean): String =
+    val kind = if asInline then "inline" else "attachment"
+    val cleaned = name.filterNot(_.isControl).replace('/', '_').replace('\\', '_').trim
+    val filename = cleaned match
+      case "" | "." | ".." => "download"
+      case other => other
+    val fallback = filename.map: c =>
+      if c <= 127 && (c.isLetterOrDigit || "._-".contains(c)) then c else '_'
+    val header = s"$kind; filename=$fallback"
+    if filename == fallback then header
+    else
+      // RFC 6266 and 8187 use UTF-8 percent encoding, without form-style spaces or literal asterisks.
+      val encoded = java.net.URLEncoder
+        .encode(filename, java.nio.charset.StandardCharsets.UTF_8)
+        .replace("+", "%20")
+        .replace("*", "%2A")
+      s"$header; filename*=UTF-8''$encoded"
