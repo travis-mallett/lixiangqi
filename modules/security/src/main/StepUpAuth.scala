@@ -21,7 +21,7 @@ final class StepUpAuth(cache: CacheApi):
   private def target(url: String)(using req: RequestHeader): Option[Scope] =
     val path = url.takeWhile(c => c != '?' && c != '#')
     if path == routes.ExternalAuth.linkExisting.url then
-      req.cookies.get(linkCookieName).map(cookie => Scope.Existing(cookie.value))
+      req.cookies.get(linkCookie.name).map(cookie => Scope.Existing(cookie.value))
     else Some(Scope.Web(path))
 
   def confirmWeb(user: User, url: String, provider: Boolean)(using RequestHeader): Unit =
@@ -61,7 +61,7 @@ final class StepUpAuth(cache: CacheApi):
     grants.getIfPresent(binding -> user.id).exists(_.use(user, scope, providerOnly, spend))
 
 object StepUpAuth:
-  val linkCookieName = "external_link"
+  val linkCookie = BrowserBinding("external_link")
 
   def formTarget(path: String): String =
     if path.startsWith(routes.Account.twoFactor.url + "/") then routes.Account.twoFactor.url

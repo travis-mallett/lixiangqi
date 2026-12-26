@@ -3,7 +3,7 @@ package lila.security
 import com.softwaremill.tagging.*
 import play.api.data.*
 import play.api.data.Forms.*
-import play.api.mvc.{ RequestHeader, Session }
+import play.api.mvc.RequestHeader
 import reactivemongo.api.bson.*
 import scalalib.SecureRandom
 
@@ -150,8 +150,13 @@ final class SecurityApi(
             store.authInfo(sessionId).flatMapz { d =>
               userRepo
                 .me(d.user)
-                .dmap:
-                  _.map { me => Right(FingerPrintedUser(stripRolesOfCookieUser(me), d.hasFp)) }
+                .flatMapz: me =>
+                  store
+                    .accept(sessionId, d, me.roles.nonEmpty)
+                    .map: accepted =>
+                      Option.when(accepted)(
+                        Right(FingerPrintedUser(stripRolesOfCookieUser(me), d.session.hasFp))
+                      )
             }
         : Fu[Option[AppealOrUser]]
       }
@@ -201,20 +206,9 @@ final class SecurityApi(
   def setFingerPrint(req: RequestHeader, fp: FingerPrint): Fu[Option[FingerHash]] =
     reqSessionId(req).traverse(store.setFingerPrint(_, fp))
 
-  val sessionIdKey = "sessionId"
+  val sessionIdKey = SecurityApi.sessionIdKey
 
-  def reqSessionId(req: RequestHeader): Option[SessionId] =
-    import play.api.mvc.request.{ Cell, RequestAttrKey }
-    req.attrs.get[Cell[Session]](RequestAttrKey.Session) match
-      case Some(session) =>
-        session.value
-          .get(sessionIdKey)
-          .orElse(req.headers.get(sessionIdKey))
-          .map(SessionId.apply)
-          .filter(SessionStore.isSession)
-      case None =>
-        logger.warn(s"No session in request attrs: ${HTTPRequest.print(req)}")
-        none
+  def reqSessionId(req: RequestHeader): Option[SessionId] = SecurityApi.reqSessionId(req)
 
   def recentUserIdsByFingerHash(fh: FingerHash) = recentUserIdsByField("fp")(fh.value)
 
@@ -256,6 +250,15 @@ final class SecurityApi(
       fuccess(sessionId)
 
 object SecurityApi:
+  private val sessionIdKey = "sessionId"
+
+  private[security] def reqSessionId(req: RequestHeader): Option[SessionId] =
+    import play.api.mvc.request.RequestAttrKey
+    req.attrs
+      .get(RequestAttrKey.Session)
+      .flatMap(_.value.get(sessionIdKey))
+      .map(SessionId.apply)
+      .filter(SessionStore.isSession)
 
   private[security] def permitsModRoles(
       mode: play.api.Mode,

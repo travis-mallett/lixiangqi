@@ -59,7 +59,7 @@ class Http:
             "Origin": self.base,
         }
         if self.session:
-            headers["sessionId"] = self.session
+            headers["Cookie"] = self.session
         body = None
         if data is not None:
             body = urlencode(data).encode()
@@ -75,7 +75,11 @@ class Http:
             content = response.read()
             if response.status not in expected:
                 raise AssertionError(f"{method} {path}: HTTP {response.status}: {content[:500]!r}")
-            return response.status, dict(response.headers), content
+            result = dict(response.headers)
+            if path == "/login":
+                result["Cookie"], = [c.split(";", 1)[0] for c in response.headers.get_all("Set-Cookie", [])
+                                     if c.startswith(("lila2=", "__Host-lila2="))]
+            return response.status, result, content
         finally:
             connection.close()
 
@@ -88,7 +92,7 @@ class Ws:
 
     def __init__(self, base, study, session, origin, version=None):
         uri = urlsplit(base)
-        query = {"sri": secrets.token_hex(6), "sessionId": session}
+        query = {"sri": secrets.token_hex(6)}
         if version is not None:
             query["v"] = version
         self.socket = socket.create_connection((uri.hostname, uri.port or 80), timeout=10)
@@ -98,6 +102,7 @@ class Ws:
         request = (
             f"GET /study/{study}/socket/v5?{urlencode(query)} HTTP/1.1\r\n"
             f"Host: {uri.netloc}\r\nOrigin: {origin}\r\nUpgrade: websocket\r\n"
+            f"Cookie: {session}\r\n"
             f"Connection: Upgrade\r\nSec-WebSocket-Key: {key}\r\nSec-WebSocket-Version: 13\r\n\r\n"
         )
         self.socket.sendall(request.encode())
@@ -219,13 +224,19 @@ class Verification:
     def provision(self):
         suffix = secrets.token_hex(4)
         now = datetime.now(UTC)
+        password = secrets.token_urlsafe(27)
+        hashed = subprocess.run([
+            self.args.java, f"-Dconfig.file={self.args.config}", "--class-path", str(self.args.libraries),
+            "tools/environment_data/PreviewPassword.java",
+        ], check=True, input=password, capture_output=True, text=True).stdout.strip()
         for role in ("owner", "contributor", "reader", "outsider"):
             user = "sv" + suffix + role[:3]
-            session = secrets.token_hex(16)
-            self.db.user4.insert_one({"_id": user, "username": user, "enabled": True, "roles": [], "createdAt": now - timedelta(days=1), "seenAt": now, "count": {key: 0 for key in ("draw", "game", "loss", "rated", "win")}})
-            self.db.security.insert_one({"_id": session, "user": user, "up": True, "date": now, "ip": "127.0.0.1", "ua": "LiXiangQi-study-verification"})
+            self.db.user4.insert_one({"_id": user, "bpass": base64.b64decode(hashed, validate=True), "username": user, "enabled": True, "roles": [], "createdAt": now - timedelta(days=1), "seenAt": now, "count": {key: 0 for key in ("draw", "game", "loss", "rated", "win")}})
             self.db.pref.insert_one({"_id": user, "studyInvite": 3})
-            self.manifest["users"][role] = {"id": user, "session": session}
+            self.manifest["users"][role] = {"id": user}
+            self.save()
+            _, headers, _ = Http(self.args.base).request("/login", "POST", {"username": user, "password": password})
+            self.manifest["users"][role]["session"] = headers["Cookie"]
             self.save()
 
     def http(self, role="owner"):
@@ -403,6 +414,9 @@ class Verification:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--java", default="java")
+    parser.add_argument("--config", type=Path, default=Path("conf/base.conf"))
+    parser.add_argument("--libraries", type=Path, default=Path("target/universal/stage/lib/*"))
     parser.add_argument("--base", default="http://localhost:9663")
     parser.add_argument("--socket", default="ws://localhost:9664")
     parser.add_argument("--mongo", default="mongodb://127.0.0.1:27017/lixiangqi_preview")
