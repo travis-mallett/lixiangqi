@@ -10,8 +10,8 @@ import lila.db.dsl.{ *, given }
 |---------------------------|----------------------------------|-----------------------|
 | how                       | from settings menu               | from /account/delete  |
 | reopen                    | available to user                | strictly impossible   |
-| games                     | intact                           | anonymized            |
-| username                  | intact, no reuse                 | anonymized, no reuse  |
+| games                     | intact                           | intact                |
+| username                  | intact, no reuse                 | ID reserved, no reuse |
 | email                     | kept for reopening               | deleted               |
 | profile data              | hidden                           | deleted               |
 | sessions and oauth tokens | closed                           | deleted               |
@@ -60,7 +60,11 @@ final class AccountTermination(
     tokenApi: lila.oauth.AccessTokenApi,
     roundApi: lila.core.round.RoundApi,
     gameRepo: lila.game.GameRepo,
-    analysisRepo: lila.analyse.AnalysisRepo,
+    notes: lila.user.NoteApi,
+    messages: lila.msg.MsgApi,
+    attachments: lila.memo.Attachments,
+    titles: lila.title.TitleApi,
+    classrooms: lila.clas.ClasApi,
     chatApi: lila.chat.ChatApi
 )(using Executor, Scheduler, org.apache.pekko.stream.Materializer):
 
@@ -73,6 +77,8 @@ final class AccountTermination(
     modClose = !selfClose && Granter(_.CloseAccount)
     tos = u.marks.dirty || modClose || playbanned
     _ <- userRepo.disable(u, keepEmail = tos, forever = forever)
+    _ <- tokenApi.revokeAllByUser(u.id)
+    _ <- securityStore.closeAllSessionsOf(u.id)
     _ <- roundApi.resignAllGamesOf(u.id)
     _ <- kingdomsChallenges.removeByUser(u.id)
     _ <- kingdomsApi.resignAll(u.id)
@@ -85,8 +91,6 @@ final class AccountTermination(
     _ <- swissApi.withdrawAll(u, teamIds)
     _ <- planApi.cancelIfAny(u).recoverDefault
     _ <- seekApi.removeByUser(u)
-    _ <- securityStore.closeAllSessionsOf(u.id)
-    _ <- selfClose.so(tokenApi.revokeAllByUser(u.id))
     _ <- pushEnv.browserSub.unsubscribeByUser(u)
     _ <- pushEnv.unregisterDevices(u)
     _ <- streamerApi.demote(u.id)
@@ -100,10 +104,10 @@ final class AccountTermination(
     _ <- (u.marks.troll || u.marks.alt).so(activityWrite.unfollowAll(u, followedIds))
   yield Bus.pub(lila.core.security.CloseAccount(u.id))
 
-  def scheduleDelete(u: User)(using Me): Funit = for
+  def scheduleDelete(u: User, gdpr: Boolean = false)(using Me): Funit = for
     _ <- disable(u, forever = false)
     _ <- email.delete(u)
-    _ <- userRepo.delete.schedule(u.id, UserDelete(nowInstant).some)
+    _ <- userRepo.delete.schedule(u.id, UserDelete(nowInstant, gdpr = gdpr))
   yield ()
 
   private[api] def garbageCollect(userId: UserId) =
@@ -120,22 +124,27 @@ final class AccountTermination(
     timeout = _.AtMost(1.minute),
     initialDelay = _.Delay(111.seconds)
   ):
-    userRepo.delete.findNextScheduled.flatMapz: user =>
-      if user.enabled.yes
-      then userRepo.delete.schedule(user.id, none).inject(none)
-      else doDeleteNow(user).inject(user.some)
+    userRepo.delete.claimNextScheduled
+      .flatMapz: (user, request) =>
+        doDeleteNow(lila.core.user.UserDelete(user, request.gdpr)).inject(user.some)
+      .andThen:
+        case scala.util.Failure(e) =>
+          lila.log.system.error(
+            s"Account deletion failed (${e.getClass.getSimpleName}). Check pending requests."
+          )
 
-  private def doDeleteNow(u: User): Funit = for
+  private def doDeleteNow(del: lila.core.user.UserDelete): Funit = for
+    u = del.user
     _ <- isEssential(u.id).so:
       fufail[Unit](s"Cannot delete essential account ${u.username}")
-    playbanned <- playbanApi.hasCurrentPlayban(u.id)
-    tos = u.marks.dirty || playbanned
-    _ = lila.log.system.info(s"Deleting user ${u.username} tos=$tos")
+    _ = lila.log.system.info(s"Deleting account, retain moderation data=${del.retainForModeration}")
     _ <- trafficErasure.request(u.id)
-    _ <- if tos then userRepo.delete.nowWithTosViolation(u) else userRepo.delete.nowFully(u)
+    _ <- messages.onUserDelete(del)
+    _ <- attachments.onUserDelete(del)
+    _ <- titles.onUserDelete(del)
+    _ <- classrooms.onUserDelete(del)
+    _ <- notes.onUserDelete(del)
     _ <- activityWrite.deleteAll(u)
-    singlePlayerGameIds <- gameRepo.deleteAllSinglePlayerOf(u.id)
-    _ <- analysisRepo.remove(singlePlayerGameIds)
     _ <- deleteAllGameChats(u)
     _ <- kingdomsRepo
       .exportUser(u.id)
@@ -149,11 +158,12 @@ final class AccountTermination(
     _ <- teamApi.onUserDelete(u.id)
     _ <- ublogApi.onAccountDelete(u)
     _ <- tokenApi.revokeAllByUser(u.id)
-    _ <- u.marks.clean.so:
+    _ <- (!del.retainForModeration).so:
       securityStore.deleteAllSessionsOf(u.id)
-  yield
-    // a lot of deletion is done by modules listening to the following event:
-    Bus.pub(lila.core.user.UserDelete(u))
+    // Complete the durable request only after all the awaited work has succeeded.
+    _ <-
+      if del.retainForModeration then userRepo.delete.nowWithTosViolation(u) else userRepo.delete.nowFully(u)
+  yield Bus.pub(del)
 
   def deleteAllGameChats(u: User) =
     import lila.game.Query

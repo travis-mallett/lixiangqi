@@ -366,6 +366,12 @@ final class MsgApi(
             ModMsgConvo(contact, msgs.take(10), Relations(relation, none), msgs.length == 11)
           }
 
+  def onUserDelete(del: lila.core.user.UserDelete): Funit =
+    colls.deliveryIndex >> MsgErasure(colls.msg, colls.thread, colls.group, colls.organization).apply(
+      del.id
+    ) >>
+      notifier.removeMissingAlerts(del.id)
+
   def deleteAllBy(user: User): Funit = for
     _ <- colls.dispatchIndexes
     threads <- colls.thread.list[MsgThread]($doc("users" -> user.id))

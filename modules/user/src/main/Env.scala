@@ -30,6 +30,7 @@ final class Env(
       .foreach(e => lila.log("variantStats").error("Replay recovery", e))
 
   Bus.sub[lila.core.user.UserDelete]: deleted =>
+    lightUserApi.invalidate(deleted.id)
     variantStats
       .invalidate(deleted.id, deleted = true)
       .failed

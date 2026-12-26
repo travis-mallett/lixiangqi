@@ -39,16 +39,18 @@ final class ClasApi(
     .failed
     .foreach(e => lila.log.system.error("Could not index classroom invitations", e))
 
-  Bus.sub[lila.core.user.UserDelete]: del =>
-    colls.clas.update.one($doc("created.by" -> del.id), $set("created.by" -> UserId.ghost), multi = true)
-    colls.clas.update.one($doc("teachers" -> del.id), $pull("teachers" -> del.id), multi = true)
-    colls.clas.update.one(
+  def onUserDelete(del: lila.core.user.UserDelete): Funit = for
+    _ <- colls.clas.update.one($doc("created.by" -> del.id), $set("created.by" -> UserId.ghost), multi = true)
+    _ <- colls.clas.update.one($doc("teachers" -> del.id), $pull("teachers" -> del.id), multi = true)
+    _ <- colls.clas.update.one(
       $doc("teacherInvites.userId" -> del.id),
       $pull("teacherInvites" -> $doc("userId" -> del.id)),
       multi = true
     )
-    colls.student.delete.one($doc("userId" -> del.id))
-    login.revoke(del.id)
+    _ <- colls.student.delete.one($doc("userId" -> del.id), limit = Some(0))
+    _ <- colls.invite.delete.one($doc("userId" -> del.id), limit = Some(0))
+    _ <- login.revoke(del.id)
+  yield ()
 
   object clas:
 

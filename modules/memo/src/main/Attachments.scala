@@ -57,6 +57,14 @@ final class Attachments(db: lila.db.Db, config: play.api.Configuration)(using Ex
   import Attachment.given
   private val coll = db(lila.core.config.CollName("ugc_attachment"))
   private val health = db(lila.core.config.CollName("ugc_scanner"))
+
+  def onUserDelete(del: lila.core.user.UserDelete): Funit =
+    coll.delete
+      .one(
+        $doc("owner" -> del.id, "hold".$ne(true), "state".$ne("restricted")),
+        limit = Some(0)
+      )
+      .void
   private val metadata = $doc("bytes" -> false)
   val maxBytes = config.get[Int]("attachments.maxBytes").max(1).min(Attachment.hardMaxBytes)
   private val inboxPhotoMaxBytes =
@@ -227,6 +235,7 @@ final class Attachments(db: lila.db.Db, config: play.api.Configuration)(using Ex
           "audience" -> audience,
           "parent".$exists(false),
           "hold".$ne(true),
+          "state".$ne("restricted"),
           "review".$ne("requested")
         )
       )

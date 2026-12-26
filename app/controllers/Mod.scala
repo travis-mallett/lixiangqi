@@ -378,7 +378,7 @@ final class Mod(
 
   def gdprErase(username: UserStr) = Secure(_.GdprErase) { _ ?=> _ ?=>
     Found(env.user.repo.byId(username)): user =>
-      for _ <- env.api.accountTermination.scheduleDelete(user)
+      for _ <- env.api.accountTermination.scheduleDelete(user, gdpr = true)
       yield Redirect(routes.User.show(username))
         .flashSuccess(I18nKey.web.flashModErasureScheduled.txt()(using ctx.translate))
   }

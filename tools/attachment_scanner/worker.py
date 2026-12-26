@@ -114,8 +114,9 @@ def referenced(db, row):
 
 def cleanup(db):
     at = now()
-    for row in db.ugc_attachment.find({"expiresAt": {"$lt": at}, "hold": {"$ne": True}}, {"bytes": 0}).limit(100):
-        sel = {"_id": row["_id"], "expiresAt": row["expiresAt"], "hold": {"$ne": True},
+    eligible = {"hold": {"$ne": True}, "state": {"$ne": "restricted"}}
+    for row in db.ugc_attachment.find({"expiresAt": {"$lt": at}, **eligible}, {"bytes": 0}).limit(100):
+        sel = {"_id": row["_id"], "expiresAt": row["expiresAt"], **eligible,
                "$or": [{"evidenceUntil": {"$exists": False}}, {"evidenceUntil": {"$lte": at}}]}
         if referenced(db, row):
             db.ugc_attachment.update_one(sel, {"$set": {"expiresAt": at + timedelta(days=1)}})

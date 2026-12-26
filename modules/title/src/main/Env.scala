@@ -21,9 +21,6 @@ final class Env(
 
   val api = wire[TitleApi]
 
-  lila.common.Bus.sub[lila.core.user.UserDelete]: event =>
-    api.image.erase(event)
-
   val playerIdOf: PublicPlayerIdOf = api.publicPlayerIdOf.apply
 
   val form = TitleForm

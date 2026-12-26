@@ -196,8 +196,9 @@ object user:
 
   case class ChangeEmail(id: UserId, email: EmailAddress)
 
-  case class UserDelete(user: User):
+  case class UserDelete(user: User, gdpr: Boolean = false):
     export user.id
+    def retainForModeration = UserMarks.dirty(user.marks) && !gdpr
 
   case class SetKidMode(user: User)
 

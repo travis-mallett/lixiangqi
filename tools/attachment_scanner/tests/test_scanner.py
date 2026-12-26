@@ -238,6 +238,20 @@ class LifecycleTest(unittest.TestCase):
         self.assertNotIn("parent", ordinary)
         self.assertIsNone(worker.claim(self.coll))
 
+    def test_erased_messages_release_references_without_releasing_held_or_restricted_data(self):
+        at = worker.now()
+        message = {"_id": "parent", "user": "former", "attachments": ["draft"], "audience": ["former", "peer"]}
+        self.db.msg_msg.insert_one(message)
+        row = {"_id": "draft", "state": "ready", "owner": "former", "parent": "parent",
+               "audience": "msg/room", "expiresAt": at - timedelta(days=2)}
+        self.assertTrue(worker.referenced(self.db, row))
+        self.db.msg_msg.update_one({"_id": "parent"}, {"$set": {"deletedAt": at, "text": ""}})
+        self.assertFalse(worker.referenced(self.db, row))
+        self.coll.insert_many([row, {**row, "_id": "held", "hold": True},
+                               {**row, "_id": "restricted", "state": "restricted"}])
+        worker.cleanup(self.db)
+        self.assertEqual(set(self.coll.distinct("_id")), {"held", "restricted"})
+
     def test_outage_reclaim_stale_verdict_cleanup_and_no_publication(self):
         at = worker.now()
         self.coll.insert_one({**draft(b"hello", "notes.txt"), "_id":"draft", "policy":screen.POLICY,

@@ -63,7 +63,5 @@ final class AnalysisRepo(val coll: Coll)(using Executor):
   def setOrphans(id: Seq[StudyChapterId]) =
     coll.updateField($doc("chapterId".$in(id), "studyId".$exists(true)), "orphan", true)
 
-  def remove(ids: List[GameId]) = coll.delete.one($inIds(ids.map(Analysis.Id(_))))
-
   def exists(id: GameId) = coll.exists($id(Analysis.Id(id)))
   def chapterExists(id: StudyChapterId) = coll.exists($doc("chapterId" -> id, "studyId".$exists(true)))

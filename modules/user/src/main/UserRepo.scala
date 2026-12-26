@@ -247,7 +247,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   val enabledSelect = $doc(F.enabled -> true)
   val disabledSelect = $doc(F.enabled -> false)
-  private val notErased = $doc(F.deletedAt.$exists(false))
+  private val notErased = $doc(F.deletedAt.$exists(false), s"${F.delete}.started".$exists(false))
   private val recoverableSelect = $doc(F.foreverClosed.$ne(true), F.delete.$exists(false), notErased)
 
   def canRecover(id: UserId): Fu[Boolean] = coll.exists($id(id) ++ recoverableSelect)
@@ -476,6 +476,37 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   object delete:
 
+    private def pending = disabledSelect ++ $doc(
+      s"${F.delete}.requested".$lt(nowInstant.minusDays(7)),
+      s"${F.delete}.done" -> false
+    ) ++ $or(
+      $doc(s"${F.delete}.started".$exists(false)),
+      $doc(s"${F.delete}.started".$lt(nowInstant.minusMinutes(10)))
+    )
+
+    // Claim only a still-disabled account. A concurrent moderator reopen either wins
+    // before this write or can no longer match. Interrupted work becomes eligible again.
+    def claimNextScheduled: Fu[Option[(User, UserDelete)]] =
+      coll
+        .findAndUpdateSimplified[Bdoc](
+          pending,
+          $set(s"${F.delete}.started" -> nowInstant),
+          sort = Some($doc(s"${F.delete}.requested" -> 1))
+        )
+        .map2: doc =>
+          userHandler.readTry(doc).get -> doc.getAsTry[UserDelete](F.delete).get
+
+    def schedule(userId: UserId, request: UserDelete): Funit =
+      // A previously retained moderation record can still receive a full erasure request.
+      val eligible =
+        if request.gdpr then $doc(s"${F.delete}.started".$exists(false))
+        else notErased ++ $doc(s"${F.delete}.gdpr".$ne(true))
+      coll.update
+        .one($id(userId) ++ disabledSelect ++ eligible, $set(F.delete -> request))
+        .flatMap: result =>
+          if result.n == 1 || !request.gdpr then funit
+          else fufail("Account state changed while scheduling erasure")
+
     def nowWithTosViolation(user: User) =
       import F.*
       val fields = List(
@@ -499,40 +530,26 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         bpass,
         "externalLogins",
         "mustConfirmEmail",
+        "picture",
+        "pendingPicture",
         colorIt,
         F.foreverClosed,
         F.delete
       )
-      coll.update.one(
-        $id(user.id),
-        $unset(fields) ++ $set(F.deletedAt -> nowInstant)
-      )
-
-    def nowFully(user: User) = for
-      lockEmail <- emailOrPrevious(user.id)
-      _ <- coll.update.one(
-        $id(user.id),
-        $doc(
-          "prevEmail" -> lockEmail,
-          "createdAt" -> user.createdAt,
-          F.deletedAt -> nowInstant
+      coll.update
+        .one(
+          $id(user.id) ++ disabledSelect,
+          $unset(fields) ++ $set(F.deletedAt -> nowInstant)
         )
-      )
-    yield ()
+        .void
 
-    def findNextScheduled: Fu[Option[User]] =
-      val requestedAt = nowInstant.minusDays(7)
-      coll
-        .find:
-          $doc( // hits the delete.requested_1 index
-            s"${F.delete}.requested".$lt(requestedAt),
-            s"${F.delete}.done" -> false
-          )
-        .sort($doc(s"${F.delete}.requested" -> 1))
-        .one[User]
-
-    def schedule(userId: UserId, delete: Option[UserDelete]): Funit =
-      coll.updateOrUnsetField($id(userId), F.delete, delete).void
+    def nowFully(user: User): Funit =
+      coll.update
+        .one(
+          $id(user.id) ++ disabledSelect,
+          $doc("createdAt" -> user.createdAt, F.deletedAt -> nowInstant)
+        )
+        .void
 
   def getPasswordHash(id: UserId): Fu[Option[String]] =
     coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(_.bytes.sha512.hex)
