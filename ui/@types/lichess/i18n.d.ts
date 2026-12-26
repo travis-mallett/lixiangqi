@@ -10445,6 +10445,8 @@ interface I18n {
     showMeEverything: string;
     /** Show more cloud moves */
     showMoreCloudMoves: string;
+    /** Show password */
+    showPassword: string;
     /** Show threat */
     showThreat: string;
     /** You have received a private message from Lixiangqi. */
