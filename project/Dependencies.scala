@@ -34,6 +34,8 @@ object Dependencies:
   val uaparser = "org.uaparser" %% "uap-scala" % "0.21.0"
   val apacheText = "org.apache.commons" % "commons-text" % "1.15.0"
   val apacheMath = "org.apache.commons" % "commons-math3" % "3.6.1"
+  val webpReader = "com.twelvemonkeys.imageio" % "imageio-webp" % "3.15.3"
+  val imageMetadata = "com.drewnoakes" % "metadata-extractor" % "2.22.0"
   val jsoup = "org.jsoup" % "jsoup" % "1.23.2"
   val dataSketches = "org.apache.datasketches" % "datasketches-java" % "6.2.0"
   val bloomFilter = "com.github.alexandrnikitin" %% "bloom-filter" % "0.13.1_lila-1"

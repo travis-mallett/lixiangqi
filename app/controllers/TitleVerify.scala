@@ -3,8 +3,9 @@ import lila.app.{ *, given }
 import lila.core.id.{ CmsPageKey, TitleRequestId }
 import lila.title.TitleRequest
 
-final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC: => User, modC: => Mod)
-    extends LilaController(env):
+final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC: => User, modC: => Mod)(using
+    org.apache.pekko.stream.Materializer
+) extends LilaController(env):
 
   import env.title.api
   import views.title.ui
@@ -64,7 +65,7 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
     )
 
   def update(id: TitleRequestId) = AuthBody { _ ?=> me ?=>
-    Found(api.getForMe(id)): req =>
+    Found(api.getOwnedBy(id)): req =>
       bindForm(env.title.form.create)(
         err => BadRequest.async(ui.edit(inSiteMenu(), err, req)),
         data =>
@@ -78,7 +79,7 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
   }
 
   def cancel(id: TitleRequestId) = Auth { _ ?=> me ?=>
-    Found(api.getForMe(id)): req =>
+    Found(api.getOwnedBy(id)): req =>
       api
         .delete(req)
         .inject:
@@ -86,17 +87,33 @@ final class TitleVerify(env: Env, cmsC: => Cms, reportC: => report.Report, userC
   }
 
   def image(id: TitleRequestId, tag: String) = AuthBody(lila.web.HashedMultiPart(parse)) { ctx ?=> me ?=>
-    Found(api.getForMe(id)): req =>
-      ctx.body.body.file("image") match
-        case Some(image) =>
-          limit.imageUpload(rateLimited):
-            api.image
-              .upload(req, image, tag)
-              .inject(Ok)
-              .recover { case e: Exception =>
-                BadRequest(e.getMessage)
-              }
-        case None => api.image.delete(req, tag).inject(Ok)
+    Found(api.getOwnedBy(id)): req =>
+      TitleRequest.Tag.parse(tag) match
+        case None => NotFound
+        case Some(kind) =>
+          ctx.body.body.file("image") match
+            case Some(file) =>
+              limit.imageUpload(rateLimited):
+                file.ref.source
+                  .runFold(org.apache.pekko.util.ByteString.empty)(_ ++ _)
+                  .flatMap(bytes => api.image.upload(req.id, kind, bytes.toArray))
+                  .inject(Ok)
+                  .recover { case lila.core.lilaism.LilaInvalid(message) => BadRequest(message) }
+            case None => api.image.delete(req.id, kind).inject(Ok)
+  }
+
+  def document(id: TitleRequestId, tag: String) = Auth { _ ?=> _ ?=>
+    TitleRequest.Tag.parse(tag) match
+      case None => NotFound
+      case Some(kind) =>
+        Found(api.image.read(id, kind)): bytes =>
+          Ok(bytes)
+            .as("image/jpeg")
+            .withHeaders(
+              "Cache-Control" -> "private, no-store",
+              "X-Content-Type-Options" -> "nosniff",
+              "Content-Security-Policy" -> "sandbox"
+            )
   }
 
   def queue = Secure(_.TitleRequest) { ctx ?=> me ?=>

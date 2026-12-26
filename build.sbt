@@ -440,7 +440,7 @@ lazy val playerDirectory = module("playerDirectory",
 
 lazy val title = module("title",
   Seq(memo, ui),
-  tests.bundle
+  Seq(webpReader, imageMetadata) ++ tests.bundle
 )
 
 lazy val study = module("study",

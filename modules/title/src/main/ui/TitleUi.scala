@@ -3,12 +3,11 @@ package ui
 
 import play.api.data.Form
 
-import lila.core.id.ImageId
 import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
 
-final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
+final class TitleUi(helpers: Helpers):
   import helpers.{ *, given }
 
   def index(page: Page, intro: Frag)(using Translate) =
@@ -52,7 +51,7 @@ final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
       div(cls := "title__images")(
         imageByTag(
           req,
-          "idDocument",
+          TitleRequest.Tag.idDocument,
           name = "Identity document",
           help = div(
             p(trans.web.titleIDCardPassportOrDriversLicense.txt()),
@@ -61,7 +60,7 @@ final class TitleUi(helpers: Helpers)(picfitUrl: lila.memo.PicfitUrl):
         ),
         imageByTag(
           req,
-          "selfie",
+          TitleRequest.Tag.selfie,
           name = "Your picture",
           help = div(
             p("""A picture of yourself holding up a piece of paper, with the required text:"""),
@@ -174,21 +173,17 @@ Today's date is [current date]""")
       )(form3.textarea(_)(rows := 4))
     )
 
-  private def imageByTag(t: TitleRequest, tag: String, name: Frag, help: Frag) =
-    val image = t.focusImage(tag).get
-    div(cls := "title-image-edit", data("post-url") := routes.TitleVerify.image(t.id, tag))(
+  private def imageByTag(t: TitleRequest, tag: TitleRequest.Tag, name: Frag, help: Frag) =
+    val hasPicture = t.picture(tag).isDefined
+    div(cls := "title-image-edit", data("post-url") := routes.TitleVerify.image(t.id, tag.toString))(
       h2(name),
-      thumbnail(image, 200)(
-        cls := List("drop-target" -> true, "user-image" -> image.isDefined),
+      (if hasPicture then thumbnail(t, tag, 200)
+       else iconTag(Icon.UploadCloud)(cls := "title-image--fallback")) (
+        cls := List("drop-target" -> true, "user-image" -> hasPicture),
         attr("draggable") := "true"
       ),
       help
     )
 
-  object thumbnail:
-    def apply(image: Option[ImageId], height: Int): Tag =
-      image.fold(fallback): id =>
-        img(cls := "title-image", src := url(id, height))
-    def fallback = iconTag(Icon.UploadCloud)(cls := "title-image--fallback")
-    def url(id: ImageId, height: Int) = picfitUrl.resize(id, Right(height))
-    def raw(id: ImageId) = picfitUrl.raw(id)
+  def thumbnail(t: TitleRequest, tag: TitleRequest.Tag, pixels: Int): Tag =
+    img(cls := "title-image", src := routes.TitleVerify.document(t.id, tag.toString), heightA := pixels)

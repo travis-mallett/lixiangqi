@@ -1,0 +1,4 @@
+pymongo==4.17.0
+pillow==13.0.0
+PyNaCl==1.6.2
+redis==8.2.1
