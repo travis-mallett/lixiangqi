@@ -219,7 +219,10 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
     coll.updateField($id(id), s"${F.profile}.realName", name).void
 
   def realName(id: UserId): Fu[Option[String]] =
-    coll.primitiveOne[String]($id(id), s"${F.profile}.realName")
+    coll
+      .find($id(id) ++ enabledSelect, $doc(s"${F.profile}.realName" -> true).some)
+      .one[Bdoc]
+      .dmap(_.flatMap(_.getAsOpt[Bdoc](F.profile)).flatMap(_.getAsOpt[String]("realName")))
 
   def setUsernameCased(id: UserId, name: UserName): Funit =
     if id.is(name) then
