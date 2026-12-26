@@ -324,7 +324,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
         "Please don't poll this endpoint, it is intended to be streamed. See https://lixiangqi.com/api#tag/board/GET/api/board/game/stream/{gameId}."
       HTTPRequest.bearer(ctx.req).so { bearer =>
         limit.eventStream(
-          lila.oauth.AccessToken.idFromPresented(bearer),
+          me.userId,
           limited,
           msg = s"${me.username} ${HTTPRequest.printClient(req)}"
         ):

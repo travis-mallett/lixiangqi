@@ -60,7 +60,7 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
     RateLimit[IpAddress](credits = 20 * 10, duration = 24.hour, key = "broadcast.tournament.ip")
   )
 
-  val eventStream = RateLimit[lila.core.misc.oauth.AccessTokenId](30, 10.minutes, "api.stream.event.bearer")
+  val eventStream = RateLimit[UserId](30, 10.minutes, "api.stream.event.user")
 
   val userActivity = RateLimit[IpAddress](credits = 15, duration = 2.minutes, key = "user_activity.api.ip")
 
