@@ -46,6 +46,13 @@ class ExternalIdentityRepoTest extends munit.FunSuite:
         assertEquals(waitFor(repo.unlink(b.id, "google:b")), true)
         val c = create("carol", false, Some("lichess:carol"))
         assertEquals(waitFor(repo.hasPassword(c.id)), false)
+        assertEquals(waitFor(repo.unlink(c.id, "lichess:carol")), false)
+        assertEquals(waitFor(repo.list(c.id)), List("lichess:carol"))
+        val d = create("diane", true, Some("google:diane"))
+        waitFor(users.blankPassword(d.id))
+        assertEquals(waitFor(repo.hasPassword(d.id)), false)
+        assertEquals(waitFor(repo.unlink(d.id, "google:diane")), false)
+        assertEquals(waitFor(repo.list(d.id)), List("google:diane"))
         assertEquals(waitFor(repo.link(c.id, "lishogi:carol")), true)
         val removals = waitFor(
           Future.sequence(List(repo.unlink(c.id, "lichess:carol"), repo.unlink(c.id, "lishogi:carol")))

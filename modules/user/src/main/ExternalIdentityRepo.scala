@@ -46,8 +46,11 @@ final class ExternalIdentityRepo(users: UserRepo)(using Executor):
     users.coll.update
       .one(
         $id(user) ++ $doc(field -> List(key), "enabled" -> true) ++
-          $doc("bpass".$exists(true)) ++ $doc(
-            "bpass".$ne(lila.core.security.HashedPassword(Array.emptyByteArray))
+          $doc(
+            "bpass" -> $doc(
+              "$type" -> "binData",
+              "$ne" -> lila.core.security.HashedPassword(Array.emptyByteArray)
+            )
           ),
         $unset(field)
       )
