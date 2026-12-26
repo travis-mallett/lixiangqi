@@ -114,15 +114,14 @@ final private class RelaySync(
   ): Fu[Unit] =
     // tail moves that are not in the source but are in the study chapter,
     // should become forced variations in the study chapter
-    chapter.root
-      .nodeAt(gameMainline)
-      .map(_.children.toList.map(gameMainline + _.id))
-      .foldMap(_.sequentiallyVoid: childPath =>
+    RelaySync
+      .tailsToForce(chapter.root, gameMainline)
+      .sequentiallyVoid: childPath =>
         studyApi.forceVariation(
           studyId = chapter.studyId,
           position = Position(chapter, childPath).ref,
           force = true
-        )(by))
+        )(by)
 
   private def sendLastNode(study: Study, chapter: Chapter, game: RelayGame, gameMainlinePath: UciPath)(using
       Who,
@@ -303,6 +302,11 @@ final private class RelaySync(
 
   private def showSC(study: Study, chapter: Chapter) =
     s"#${study.id} ${chapter.name}"
+
+private object RelaySync:
+  def tailsToForce(root: lila.tree.Root, mainline: UciPath): List[UciPath] =
+    if mainline.isEmpty then Nil
+    else root.nodeAt(mainline).fold(List.empty[UciPath])(_.children.toList.map(mainline + _.id))
 
 sealed trait SyncResult:
   val reportKey: String

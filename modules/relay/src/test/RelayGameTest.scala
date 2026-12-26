@@ -109,3 +109,10 @@ class RelayGameTest extends munit.FunSuite:
     assertEquals(game.tags("Red"), Some("棋"))
     assertEquals(game.tags("Black"), Some("王"))
     assertEquals(game.tags("Date"), Some("2026.09.29"))
+
+  test("a temporarily empty broadcast does not demote the chapter opening"):
+    val root = g1.root
+    val end = root.mainlinePath
+    assertEquals(RelaySync.tailsToForce(root, lila.xiangqi.UciPath.root), Nil)
+    assertEquals(RelaySync.tailsToForce(root, end.parent), List(end))
+    assertEquals(RelaySync.tailsToForce(root, end), Nil)
