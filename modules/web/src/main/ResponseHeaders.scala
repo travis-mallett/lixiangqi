@@ -7,28 +7,14 @@ import lila.common.HTTPRequest
 
 trait ResponseHeaders extends HeaderNames:
 
-  def headersForApiOrApp(using req: RequestHeader): List[PairOf[String]] =
-    val appOrigin = HTTPRequest.appOrigin(req)
-    List(
-      "Access-Control-Allow-Origin" -> appOrigin.fold("*")(_.value),
-      "Access-Control-Allow-Methods" -> allowMethods,
-      "Access-Control-Allow-Headers" -> {
-        List(
-          "Origin",
-          "Authorization",
-          "If-Modified-Since",
-          "Cache-Control",
-          "Content-Type"
-        ) ::: appOrigin.isDefined.so(List("X-Requested-With", "sessionId"))
-      }.mkString(", "),
-      VARY -> "Origin"
-    ) ::: appOrigin.isDefined.so(
-      List(
-        "Access-Control-Allow-Credentials" -> "true"
-      )
-    )
-
   private val allowMethods = List("OPTIONS", "GET", "POST", "PUT", "DELETE").mkString(", ")
+
+  // Public API and game export responses never grant access to browser credentials.
+  val apiCorsHeaders: List[PairOf[String]] = List(
+    "Access-Control-Allow-Origin" -> "*",
+    "Access-Control-Allow-Methods" -> allowMethods,
+    "Access-Control-Allow-Headers" -> "Origin, Authorization, If-Modified-Since, Cache-Control, Content-Type"
+  )
 
   val optionsHeaders = List(
     "Allow" -> allowMethods,

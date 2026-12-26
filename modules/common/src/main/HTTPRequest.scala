@@ -26,20 +26,7 @@ object HTTPRequest:
   def isXhrFromEmbed(req: RequestHeader) =
     isXhr(req) && referer(req).exists(_.contains(s"${req.host}/embed/"))
 
-  private val appOrigins: List[Origin] = Origin.from:
-    List(
-      "capacitor://localhost", // ios
-      "ionic://localhost", // ios
-      "http://localhost" // android/dev/flutter
-    )
-
-  def appOrigin(req: RequestHeader): Option[Origin] =
-    origin(req).filter: reqOrigin =>
-      appOrigins.exists: appOrigin =>
-        reqOrigin == appOrigin || reqOrigin.value.startsWith(s"$appOrigin:")
-
   def isApi(req: RequestHeader) = req.path.startsWith("/api/")
-  def isApiOrApp(req: RequestHeader) = isApi(req) || appOrigin(req).isDefined
 
   def isPrometheus(req: RequestHeader) = req.path.startsWith("/prometheus-metrics/")
 

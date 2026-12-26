@@ -77,8 +77,7 @@ final class HttpFilter(
   }.option(Results.MovedPermanently(s"http${if req.secure then "s" else ""}://${net.domain}${req.uri}"))
 
   private def addContextualResponseHeaders(req: RequestHeader)(result: Result) =
-    if HTTPRequest.isApiOrApp(req)
-    then result.withHeaders(headersForApiOrApp(using req)*)
+    if HTTPRequest.isApi(req) then result.withHeaders(apiCorsHeaders*)
     else if result.header.status == OK then withDefaultPermissionsPolicy(result)
     else result
 

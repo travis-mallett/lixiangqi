@@ -82,7 +82,7 @@ def verify_profile_pictures(site):
     invalid = site.json("/api/mobile/auth/register", data=body, extra_headers=headers, status=400)
     assert invalid["error"] == "validation_error" and "username" in invalid["fields"]
 
-    origin = f"http://127.0.0.1:{site.port}"
+    origin = f"https://127.0.0.1:{site.port}"
     fields = {
         "username": "WillowRiver",
         "email": "willow.fixture@gmail.com",

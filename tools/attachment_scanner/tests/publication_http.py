@@ -58,7 +58,7 @@ class Site:
         self.db.user4.update_one({"_id": username}, {"$set": {
             "bpass": base64.b64decode(encoded, validate=True), **fields,
         }})
-        headers = {"Origin": f"http://127.0.0.1:{self.port}", "Accept": "text/html"}
+        headers = {"Origin": f"https://127.0.0.1:{self.port}", "Accept": "text/html"}
         body, response = self.call("/login", form={"username": username, "password": password},
                                    extra_headers={**headers, "X-Requested-With": "XMLHttpRequest"})
         assert body.startswith(b"ok:")
@@ -189,6 +189,26 @@ def verify_browser_session(site):
     active = site.db.security.find_one({"_id": record["_id"]})
     assert active["createdAt"] == active["date"] and active["createdAt"] > record["createdAt"]
     site.call(path, extra_headers=headers)
+    # Browser actions require the configured origin or same-origin Fetch Metadata.
+    xhr = {"Cookie": cookie, "X-Requested-With": "XMLHttpRequest"}
+    for signal in ({}, {"Sec-Fetch-Site": "same-site"}, {"Origin": "http://localhost"},
+                   {"Origin": "http://localhost:3000"}, {"Origin": f"http://127.0.0.1:{site.port}"},
+                   {"Origin": "https://sibling.example.org", "Sec-Fetch-Site": "same-origin"},
+                   {"Origin": headers["Origin"], "Sec-Fetch-Site": "cross-site"}):
+        _, denied = site.call("/logout", form={}, extra_headers={**xhr, **signal}, status=403)
+        assert not denied.get("Access-Control-Allow-Origin")
+        assert not denied.get("Access-Control-Allow-Credentials")
+    options = {"Origin": "http://localhost:3000", "Access-Control-Request-Method": "POST"}
+    _, web = site.call("/logout", method="OPTIONS", extra_headers=options, status=404)
+    assert not web.get("Access-Control-Allow-Origin")
+    _, api = site.call("/api/account", method="OPTIONS", extra_headers=options, status=204)
+    assert api["Access-Control-Allow-Origin"] == "*" and not api.get("Access-Control-Allow-Credentials")
+    allowed = api["Access-Control-Allow-Headers"].lower().split(", ")
+    assert "authorization" in allowed and "sessionid" not in allowed
+    site.call("/account/kid", form={"passwd": ""}, extra_headers={**headers, "Sec-Fetch-Site": "same-origin"}, status=400)
+    assert site.db.security.find_one({"_id": record["_id"]})["up"]
+    site.call("/logout", form={}, extra_headers={**xhr, "Sec-Fetch-Site": "same-origin"})
+    assert not site.db.security.find_one({"_id": record["_id"]})["up"]
 
 
 def verify(site):

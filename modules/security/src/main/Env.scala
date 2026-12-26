@@ -192,7 +192,7 @@ final class Env(
 
   lazy val api = wire[SecurityApi]
 
-  lazy val csrfRequestHandler = wire[CSRFRequestHandler]
+  lazy val csrfRequestHandler = CSRFRequestHandler(net.baseUrl)
 
   lazy val ipTiers = wire[IpTiers]
 
