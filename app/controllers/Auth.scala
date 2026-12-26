@@ -515,6 +515,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     withTakex3Referrer(routes.Auth.passwordReset):
       servePasswordResetApply(AuthVariant.Takex3)
 
+  private val resetAddressKey = "passwordResetEmail"
+
   private def servePasswordResetApply(variant: AuthVariant)(using BodyContext[?]) =
     def badRequest(msg: String): Fu[Result] =
       renderPasswordReset(none, fail = msg.some, variant).map(BadRequest(_))
@@ -529,6 +531,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
               data =>
                 env.security.passwordReset
                   .limiter(data.email -> req.ipAddress, badRequest("Too many requests")):
+                    def sent = redirectWithReferrer(passwordResetSentRoute(variant))
+                      .flashing(resetAddressKey -> data.email.value)
+                      .hasPersonalData
                     env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
                       case Some(user, storedEmail) =>
                         lila.mon.user.auth.passwordResetRequest("success").increment()
@@ -537,10 +542,10 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                             storedEmail,
                             origin = passwordResetOrigin(variant)
                           )
-                        yield redirectWithReferrer(passwordResetSentRoute(storedEmail.value, variant))
+                        yield sent
                       case _ =>
                         lila.mon.user.auth.passwordResetRequest("noEmail").increment()
-                        redirectWithReferrer(passwordResetSentRoute(data.email.value, variant))
+                        sent.toFuccess
                     }
             )
         else badRequest("Invalid captcha")
@@ -554,32 +559,37 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       case AuthVariant.Takex3 => views.authTakex3.passwordReset(form, fail)
       case AuthVariant.Lichess => views.auth.passwordReset(form, fail)
 
-  private def passwordResetSentRoute(email: String, variant: AuthVariant) =
+  private def passwordResetSentRoute(variant: AuthVariant) =
     variant match
-      case AuthVariant.Takex3 => routes.Auth.passwordResetSentTakex3(email)
-      case AuthVariant.Lichess => routes.Auth.passwordResetSent(email)
+      case AuthVariant.Takex3 => routes.Auth.passwordResetSentTakex3
+      case AuthVariant.Lichess => routes.Auth.passwordResetSent
 
   private def passwordResetOrigin(variant: AuthVariant) =
     variant match
       case AuthVariant.Takex3 => PasswordResetService.Origin.Takex3
       case AuthVariant.Lichess => PasswordResetService.Origin.Lichess
 
-  def passwordResetSent(email: String) = Open:
-    passwordResetSentPage(email, AuthVariant.Lichess)
+  def passwordResetSent = Open:
+    passwordResetSentPage(AuthVariant.Lichess)
 
-  def passwordResetSentTakex3(email: String) = Open:
-    withTakex3Referrer(routes.Auth.passwordResetSent(email)):
-      passwordResetSentPage(email, AuthVariant.Takex3)
+  def passwordResetSentTakex3 = Open:
+    withTakex3Referrer(routes.Auth.passwordResetSent):
+      passwordResetSentPage(AuthVariant.Takex3)
 
-  private def passwordResetSentPage(email: String, variant: AuthVariant)(using
-      Context,
-      Option[ValidReferrer]
-  ) =
-    variant match
-      case AuthVariant.Lichess => Ok.page(views.auth.passwordResetSent(email))
-      case AuthVariant.Takex3 =>
-        given Option[AuthCustomUi] = takex3Client.design
-        Ok.page(views.authTakex3.passwordResetSent(email))
+  private def passwordResetSentPage(variant: AuthVariant)(using Context, Option[ValidReferrer]) =
+    req.flash.get(resetAddressKey).flatMap(EmailAddress.from) match
+      case None =>
+        val form = variant match
+          case AuthVariant.Lichess => routes.Auth.passwordReset
+          case AuthVariant.Takex3 => routes.Auth.passwordResetTakex3
+        redirectWithReferrer(form).toFuccess
+      case Some(email) =>
+        val page = variant match
+          case AuthVariant.Lichess => views.auth.passwordResetSent(email.value)
+          case AuthVariant.Takex3 =>
+            given Option[AuthCustomUi] = takex3Client.design
+            views.authTakex3.passwordResetSent(email.value)
+        Ok.page(page).map(_.hasPersonalData)
 
   def passwordResetConfirm(token: String) = Open:
     servePasswordResetConfirm(token, AuthVariant.Lichess)
