@@ -88,6 +88,8 @@ final class MarkdownRender(
       .set(HtmlRenderer.UNESCAPE_HTML_ENTITIES, false)
       .set(HtmlRenderer.SOFT_BREAK, "<br/>")
       // always disabled
+      // Reference preprocessing can exhaust the stack (vsch/flexmark-java#648).
+      .set(Parser.REFERENCE_PARAGRAPH_PRE_PROCESSOR, false)
       .set(Parser.HTML_BLOCK_PARSER, false)
       .set(Parser.INDENTED_CODE_BLOCK_PARSER, false)
       .set(Parser.FENCED_CODE_BLOCK_PARSER, code)
@@ -192,31 +194,8 @@ object MarkdownRender:
             new:
               override def apply(options: DataHolder) = new NodeRenderer:
                 override def getNodeRenderingHandlers() =
-                  val handlers = new java.util.HashSet[NodeRenderingHandler[?]]()
-                  handlers.add(NodeRenderingHandler(classOf[Image], render(_, _, _)))
-                  if !inlineImages then
-                    handlers.add(
-                      NodeRenderingHandler(
-                        classOf[ImageRef],
-                        (node, ctx, html) =>
-                          Option(node.getReferenceNode(ctx.getDocument))
-                            .map(_.getUrl.unescape())
-                            .filter(u =>
-                              parseUrl(u).toOption.exists(url => Set("http", "https")(url.scheme))
-                            ) match
-                            case Some(url) =>
-                              html
-                                .attr("href", url)
-                                .attr("rel", rel)
-                                .withAttr()
-                                .tag("a")
-                                .text(node.getText.toString)
-                                .tag("/a")
-                            case None => html.text(node.getText.toString)
-                          ()
-                      )
-                    )
-                  handlers
+                  java.util.Collections
+                    .singleton[NodeRenderingHandler[?]](NodeRenderingHandler(classOf[Image], render(_, _, _)))
 
         private def render(node: Image, context: NodeRendererContext, html: HtmlWriter): Unit =
           // Based on implementation in CoreNodeRenderer.

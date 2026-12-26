@@ -280,3 +280,13 @@ Line 2""")
     val render: Markdown => Html =
       new MarkdownRender(removeHtmlEntities = false)("test")
     assertEquals(render(Markdown("&#128512;")), Html("<p>&#128512;</p>\n"))
+
+  test("reference definitions stay literal while inline links keep working"):
+    val md = Markdown("[guide][ref] ![map][ref]\n\n[ref]: /study\n\n[inline](/analysis)")
+    List(render, new MarkdownRender(inlineImages = false)("test")).foreach: renderer =>
+      val html = renderer(md).value
+      assert(html.contains("[guide][ref]"))
+      assert(html.contains("![map][ref]"))
+      assert(html.contains("[ref]: /study"))
+      assert(!html.contains("<img"))
+      assert(html.contains("""href="/analysis""""))
