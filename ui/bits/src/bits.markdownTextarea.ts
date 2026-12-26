@@ -1,4 +1,4 @@
-import { marked, Marked } from 'marked';
+import { Marked } from 'marked';
 
 import { frag } from 'lib';
 import { escapeHtml } from 'lib/common';
@@ -6,28 +6,54 @@ import { alert, info, spinnerHtml } from 'lib/view';
 import { wireMarkdownImgResizers, naturalSize, markdownPicfitRegex } from 'lib/view/markdownImgResizer';
 import { json as xhrJson, ValidationError } from 'lib/xhr';
 
-function previewLink({ href, text }: { href: string; text: string }): string {
+function safeHref(raw: string): string | undefined {
+  const href = raw.trim();
+  if (/[\p{Cc}\s\\]/u.test(href)) return;
+  if (href.startsWith('/')) return href.startsWith('//') ? undefined : href;
+  const url = /^[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+(?=[/?#]|$)/u.test(href) ? `https://${href}` : href;
+  if (!/^https?:\/\/[^/?#]/i.test(url)) return;
   try {
-    const url = new URL(href, location.origin);
-    if (url.protocol === 'http:' || url.protocol === 'https:')
-      return `<a href="${escapeHtml(url.href)}" rel="noreferrer">${escapeHtml(text || href)}</a>`;
+    return new URL(url).href;
   } catch {
-    /* Render an invalid URL as text. */
+    return undefined;
   }
-  return escapeHtml(text);
 }
-const forumPreview = new Marked({
-  gfm: true,
-  breaks: true,
-  renderer: {
-    image: previewLink,
-    link: previewLink,
-    html: ({ text }) => escapeHtml(text),
-  },
-});
+
+function previewRenderer(inlineImages: boolean): Marked {
+  function link(href: string, label: string, title?: string | null) {
+    const url = safeHref(href);
+    if (!url) return label;
+    return `<a href="${escapeHtml(url)}" rel="nofollow noreferrer"${tooltip(title)}>${label || escapeHtml(href)}</a>`;
+  }
+  function tooltip(title?: string | null) {
+    return title ? ` title="${escapeHtml(title)}"` : '';
+  }
+  return new Marked({
+    gfm: true,
+    breaks: true,
+    // Marked treats text inside raw HTML as already escaped. We show that HTML literally.
+    walkTokens(token) {
+      if (token.type === 'text') token.escaped = false;
+    },
+    renderer: {
+      html: ({ text }) => escapeHtml(text),
+      link({ href, tokens, title }) {
+        return link(href, this.parser.parseInline(tokens), title);
+      },
+      image({ href, text, title }) {
+        const alt = escapeHtml(text);
+        if (!inlineImages) return link(href, alt, title);
+        const url = safeHref(href);
+        return url ? `<img src="${escapeHtml(url)}" alt="${alt}"${tooltip(title)}>` : alt;
+      },
+    },
+  });
+}
+
+const previewMarkdown = previewRenderer(true);
+const forumPreview = previewRenderer(false);
 
 site.load.then(() => {
-  marked.setOptions({ gfm: true, breaks: true });
   for (const markdown of document.querySelectorAll<HTMLElement>('.markdown-textarea')) {
     wireMarkdownTextarea(markdown);
   }
@@ -44,7 +70,7 @@ function wireMarkdownTextarea(markdown: HTMLElement) {
 
   previewTab.addEventListener('click', async () => {
     const moderated = !!markdown.closest('form[data-attachment-dest]');
-    preview.innerHTML = await (moderated ? forumPreview : marked).parse(textarea.value ?? '');
+    preview.innerHTML = await (moderated ? forumPreview : previewMarkdown).parse(textarea.value ?? '');
     preview.classList.remove('none');
     uploadBtn?.classList.add('none');
     writeTab.classList.remove('active');
