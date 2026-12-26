@@ -5,9 +5,8 @@ import play.api.libs.json.{ JsObject, Json }
 import lila.rating.Glicko
 import lila.xiangqi.Xiangqi
 
-class JsonViewTest extends munit.FunSuite:
-
-  private val puzzle = Puzzle(
+private[puzzle] object PuzzleFixture:
+  val puzzle = Puzzle(
     id = PuzzleId("12345"),
     gameId = GameId("12345678"),
     gameSource = none,
@@ -32,6 +31,9 @@ class JsonViewTest extends munit.FunSuite:
     playback = Puzzle.Playback("mate", Vector(Vector("a7a6", "b1c3")), None),
     themes = Set.empty
   )
+
+class JsonViewTest extends munit.FunSuite:
+  import PuzzleFixture.puzzle
 
   test("serializes the native Xiangqi puzzle contract"):
     val json = JsonView.puzzleJsonStandalone(puzzle)

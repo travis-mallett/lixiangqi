@@ -32,8 +32,17 @@ final class PuzzleAnon(
       else ThreadLocalRandom.oneOf(puzzles.filter(_.color == color))
     nextTry(1)
 
-  def getBatchFor(angle: PuzzleAngle, diff: PuzzleDifficulty, nb: Int): Fu[Vector[Puzzle]] =
-    pool.get(angle -> diff).flatMap(fresh(angle)).map(_.take(nb)).mon(lila.mon.puzzle.selector.anon.batch(nb))
+  def getBatchFor(
+      angle: PuzzleAngle,
+      diff: PuzzleDifficulty,
+      nb: Int,
+      color: Option[Color]
+  ): Fu[Vector[Puzzle]] =
+    pool
+      .get(angle -> diff)
+      .flatMap(fresh(angle))
+      .map(puzzles => PuzzleBatch.select(puzzles.iterator, nb, color))
+      .mon(lila.mon.puzzle.selector.anon.batch(nb))
 
   private def fresh(angle: PuzzleAngle)(puzzles: Vector[Puzzle]): Fu[Vector[Puzzle]] =
     colls.puzzle(

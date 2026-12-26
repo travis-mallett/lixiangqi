@@ -404,7 +404,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
       Option[Me],
       Perf
   ) =
-    (if lotus then env.puzzle.batch.lotus(nb)
+    (if lotus then env.puzzle.batch.lotus(nb, settings.color)
      else env.puzzle.batch.nextForMe(angle, settings, nb)).flatMap(env.puzzle.jsonView.batch)
 
   private val solveRateLimit =
