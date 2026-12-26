@@ -35,12 +35,16 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
   val apiMe = RateLimit[UserId](30, 5.minutes, "api.account.user")
   val apiMobileHome = RateLimit[UserId | IpAddress](30, 3.minutes, "api.mobile.home")
 
-  val apiUsers = RateLimit.composite[IpAddress](
-    key = "users.api.ip"
-  )(
+  private def userLookupLimit[K](key: String) = RateLimit.composite[K](key)(
     ("fast", 2000, 10.minutes),
     ("slow", 30000, 1.day)
   )
+  private val usersByIp = userLookupLimit[IpAddress]("users.api.ip")
+  private val usersByAccount = userLookupLimit[UserId]("users.api.user")
+
+  def apiUsers[A](ip: IpAddress, user: Option[UserId], limited: => A, cost: Int)(op: => A): A =
+    usersByIp(ip, limited, cost):
+      user.fold(op)(id => usersByAccount(id, limited, cost)(op))
 
   val userGames = RateLimit[IpAddress](credits = 500, duration = 10.minutes, key = "user_games.web.ip")
 

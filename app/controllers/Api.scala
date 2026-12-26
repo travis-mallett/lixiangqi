@@ -60,7 +60,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
       else if ctx.isAuth then 6
       else 3
     }
-    limit.apiUsers(req.ipAddress, rateLimited, cost = cost.atLeast(1)):
+    limit.apiUsers(req.ipAddress, ctx.me.map(_.userId), rateLimited, cost = cost.atLeast(1)):
       lila.mon.api.users.increment(cost.toLong)
       env.user.api
         .listWithPerfs(usernames, includeClosed = true)
