@@ -139,7 +139,7 @@ final class Report(env: Env, userC: => User, modC: => Mod) extends LilaControlle
 
   def form = AuthOrScoped(_.Mobile.Inbox) { _ ?=> _ ?=>
     getUserStr("username").so(env.user.repo.byId).flatMap { user =>
-      if user.exists(_.is(UserId.lichess)) then Redirect(routes.Main.contact)
+      if user.exists(u => UserId.isOfficial(u.id)) then Redirect(routes.Main.contact)
       else
         Ok.async:
           val form = env.report.forms.create

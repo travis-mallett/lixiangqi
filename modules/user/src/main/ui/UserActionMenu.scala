@@ -41,7 +41,7 @@ final class UserActionMenu(helpers: Helpers):
           Some(
             MenuItem(trans.site.exportGames.txt(), Icon.Download, routes.User.download(u.username).url)
           ),
-          (ctx.isAuth && ctx.kid.no && ctx.isnt(u)).option(
+          (ctx.isAuth && ctx.kid.no && ctx.isnt(u) && !UserId.isOfficial(u.id)).option(
             MenuItem(
               trans.site.reportXToModerators.txt(u.username),
               Icon.CautionTriangle,

@@ -111,14 +111,16 @@ final class PostUi(helpers: Helpers, bits: ForumBits):
                       post.userId.map: userId =>
                         val postUrl = routeUrl(routes.ForumPost.redirect(post.id))
                         span(cls := "forum-post__actions")(
-                          a(
-                            titleOrText(trans.site.reportXToModerators.txt(userId)),
-                            cls := "forum-post__button report button button-empty",
-                            href := addQueryParams(
-                              routes.Report.form.url,
-                              Map("username" -> userId.value, "postUrl" -> postUrl.value, "from" -> "forum")
-                            ),
-                            dataIcon := Icon.CautionTriangle
+                          (!UserId.isOfficial(userId)).option(
+                            a(
+                              titleOrText(trans.site.reportXToModerators.txt(userId)),
+                              cls := "forum-post__button report button button-empty",
+                              href := addQueryParams(
+                                routes.Report.form.url,
+                                Map("username" -> userId.value, "postUrl" -> postUrl.value, "from" -> "forum")
+                              ),
+                              dataIcon := Icon.CautionTriangle
+                            )
                           ),
                           quoteButton
                         )
