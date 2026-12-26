@@ -14,6 +14,7 @@ interface Status {
   missed: boolean;
 }
 interface Cue {
+  mark?: 'piece' | 'arrowStar' | 'none';
   text: string | null;
   marks: BoardMark[];
   stars: string[];
@@ -32,6 +33,20 @@ interface Exercise {
   };
 }
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// A normal yellow circle disappears into the rim of a wooden piece.
+// Keep the outlined corners inside one cell, even along the board edge.
+const corners = 'M30 7H7V30 M70 7H93V30 M7 70V93H30 M93 70V93H70';
+const pieceMark = `<g class="pm-piece-mark" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <path d="${corners}" stroke="#292016" stroke-width="14"/>
+  <path d="${corners}" stroke="#ffdc46" stroke-width="8"/>
+</g>`;
+
+function lessonMarks(cue: Cue): BoardMark[] {
+  if (cue.mark === 'piece') return cue.marks.map(({ from }) => ({ from, svg: pieceMark }));
+  return [...cue.marks, ...cue.stars.map(from => ({ from, svg: star }))];
+}
+
 const glyphs = {
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
@@ -341,10 +356,7 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
       const interactive = !busy && cursor === line.length;
       view.display(pos, transition);
       view.setInteraction(xiangqiPlay(view, pos.active, states[cursor].legalMoves, move, prefs, interactive));
-      view.setMarks(
-        !busy && text ? [...text.marks, ...text.stars.map(from => ({ from, svg: star }))] : [],
-        'annotation',
-      );
+      view.setMarks(!busy && text ? lessonMarks(text) : [], 'annotation');
       get('left').disabled = busy || !cursor;
       get('right').disabled = busy || cursor >= line.length;
       get('hint').disabled = !interactive || hint;

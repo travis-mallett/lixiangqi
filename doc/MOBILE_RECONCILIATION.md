@@ -2927,3 +2927,16 @@ The production asset build, scoped formatting and lint, translation validation, 
 Website base `a02ad75fa6f3ea6da73a62a67aab23bb27cd85ca`, `ui/puzzle/css/_tools.scss` SHA-256 prefix `d0cfeadb8180`. Text in the puzzle feedback panel now sizes naturally. Reproduced the one-pixel overflow on 4w4VY at 946 and 1152 pixels. Verified the rebuilt preview at 320, 390, 946, 1152 and 1440 pixels with scrollbars enabled. Scoped formatting, Stylelint, production build and 119 focused tests passed. Adult and Kids use native layouts outside this web CSS scope. Deploy the standard web assets. No app, API, data or checkpoint change.
 
 The follow-up meter check used “No mate found” with eight moves left. The original stylesheet produced a six-pixel scrollbar. The first fix removed scrolling but the text still exceeded the line box by one pixel. The final shared instruction padding (`_tools.scss` SHA-256 prefix `4aea921eceb2`) eliminates the overflow. Verified with visible Edge scrollbars at all five widths and added a passing regression test in `tests/puzzle-feedback.spec.ts`. The same web-only release and mobile disposition apply.
+
+## 2026-12-25 · Puzzle Map piece marks
+
+On website base `94b3ddce06c1`, the map player (`puzzle.map.ts` SHA-256 prefix
+`233d0f05f162`) frames each authored piece with outlined gold corners. LiXiangQi
+Mobile and Xiangqi Kids use the same corners in their native course players.
+Regular board circles, hint arrows, credit and saved progress are unchanged.
+
+The 6,750-lesson audit matched all 867 piece-only turns to their solution
+origins. Native fixtures cover e5 in lesson 12 and Black's i1 in lesson 9.
+Both Flutter suites, analysis and Android debug builds passed. Release the
+web assets and rebuild each app independently. No API, data migration or
+checkpoint change. iOS packaging requires macOS.

@@ -17,6 +17,42 @@ async function play(page: Page, move: string, black = false) {
   }
 }
 
+for (const [number, move, black] of [
+  [12, 'e5f5', false],
+  [9, 'i1f1', true],
+] as const) {
+  test('the marked cannon is framed until a hint in puzzle ' + number, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 810 });
+    await page.addInitScript(completed => {
+      if (window === window.top)
+        localStorage.setItem(
+          'puzzle-map.v2.guest',
+          JSON.stringify({ completed, hinted: false, missed: false }),
+        );
+    }, number - 1);
+    await page.goto('/training/map');
+    await page.locator('#pm-solve').click();
+    await expect(page.locator('#pm-message')).toContainText('marked cannon');
+    const frame = page.locator('#pm-board .pm-piece-mark');
+    await expect(frame).toBeVisible();
+    const board = (await page.locator('#pm-board cg-board').boundingBox())!;
+    const mark = (await frame.boundingBox())!;
+    expect(mark.width).toBeGreaterThan(board.width / 12);
+    // Red's e5 is just below the river. Black's i1 is the top left corner.
+    const x = board.x + board.width * (black ? 0.5 / 9 : 0.5);
+    const y = board.y + board.height * (black ? 0.05 : 0.55);
+    expect(Math.abs(mark.x + mark.width / 2 - x)).toBeLessThan(1);
+    expect(Math.abs(mark.y + mark.height / 2 - y)).toBeLessThan(1);
+    await expect(page.locator('#pm-board .cg-shapes line')).toHaveCount(0);
+    await page.locator('#pm-hint').click();
+    await expect(frame).toHaveCount(0);
+    await expect(page.locator('#pm-board .cg-shapes g > path')).toBeVisible();
+    await expect(page.locator('#pm-board .cg-custom-svgs path')).toBeVisible();
+    await play(page, move, black);
+    await expect(page.locator('#pm-message')).toHaveAttribute('data-result', 'win');
+  });
+}
+
 test('the homepage defers art and a corrected guest step survives reload', async ({ page }) => {
   test.setTimeout(90000);
   const artwork: string[] = [];
