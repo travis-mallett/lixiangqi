@@ -36,7 +36,7 @@ final class TitleDocuments private[title] (coll: Coll)(using Executor):
     coll.delete.one(owned(id)).void
 
   private[title] def erase(event: lila.core.user.UserDelete): Funit =
-    coll.update.one($doc("userId" -> event.id), $unset("idDocument", "selfie"), multi = true).void
+    coll.delete.one($doc("userId" -> event.id), limit = Some(0)).void
 
   private[title] def expire(cutoff: Instant): Funit =
     Tag.values.toList.sequentiallyVoid: tag =>

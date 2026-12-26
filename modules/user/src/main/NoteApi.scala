@@ -25,11 +25,10 @@ final class NoteApi(coll: Coll)(using Executor) extends lila.core.user.NoteApi:
   import reactivemongo.api.bson.*
   private given bsonHandler: BSONDocumentHandler[Note] = Macros.handler[Note]
 
-  lila.common.Bus.sub[lila.core.user.UserDelete]: del =>
+  def onUserDelete(del: lila.core.user.UserDelete): Funit =
     for
-      _ <- coll.delete.one($doc("from" -> del.id, "mod" -> false)) // hits the from_1 partial index
-      maybeKeepModNotes = del.user.marks.dirty.so($doc("mod" -> false))
-      _ <- coll.delete.one($doc("to" -> del.id) ++ maybeKeepModNotes)
+      _ <- coll.delete.one($doc("from" -> del.id) ++ (!del.gdpr).so($doc("mod" -> false)))
+      _ <- coll.delete.one($doc("to" -> del.id) ++ del.retainForModeration.so($doc("mod" -> false)))
     yield ()
 
   def getForMyPermissions(user: User, max: Max = Max(30))(using me: Me): Fu[List[Note]] =

@@ -35,7 +35,7 @@ final private class NotificationRepo(colls: NotifyColls)(using Executor):
               "message",
               "content.messageId",
               "_id",
-              List($doc("$project" -> $id(true)))
+              List($doc("$match" -> $doc("deletedAt".$exists(false))), $doc("$project" -> $id(true)))
             )
           ),
           Match($doc("message" -> $arr())),

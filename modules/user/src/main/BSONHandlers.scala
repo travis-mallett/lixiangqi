@@ -87,7 +87,10 @@ object BSONHandlers:
   )
 
   given BSONDocumentHandler[AuthData] = Macros.handler[AuthData]
-  given BSONDocumentHandler[UserDelete] = Macros.handler[UserDelete]
+  given BSON[UserDelete] with
+    def reads(r: BSON.Reader) = UserDelete(r.date("requested"), r.bool("done"), r.boolD("gdpr"))
+    def writes(w: BSON.Writer, d: UserDelete) =
+      $doc("requested" -> d.requested, "done" -> d.done, "gdpr" -> d.gdpr)
 
   given userHandler: BSONDocumentHandler[User] = new BSON[User]:
 

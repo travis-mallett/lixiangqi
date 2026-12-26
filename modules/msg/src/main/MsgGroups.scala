@@ -30,13 +30,17 @@ private case class MsgGroup(
         if promote then (target :: admins).distinct else admins.filterNot(_ == target)
       .filter(_.nonEmpty)
 
-  def remainingAdmins(remaining: List[UserId]): List[UserId] = admins.intersect(remaining) match
-    case Nil => remaining.take(1)
-    case retained => retained
+  def remainingAdmins(remaining: List[UserId]): List[UserId] = MsgGroup.remainingAdmins(admins, remaining)
 
   def identity = Json.obj("id" -> id, "name" -> name, "group" -> true)
   def contact(me: UserId) =
     Json.obj("user" -> identity, "lastMsg" -> Json.toJson(previews(me.value))(using MsgGroups.lastWrites))
+
+private object MsgGroup:
+  def remainingAdmins(admins: List[UserId], remaining: List[UserId]): List[UserId] =
+    admins.intersect(remaining) match
+      case Nil => remaining.take(1)
+      case retained => retained
 
 object MsgGroups:
   private[msg] given lastWrites: OWrites[Msg.Last] = Json.writes

@@ -82,6 +82,8 @@ final class GlobalChat(
         val digest = lila.memo.Attachment.sha(body.getBytes(java.nio.charset.StandardCharsets.UTF_8))
         Latest(contact, body, "\"" + digest + "\"")
 
+  Bus.sub[lila.core.user.UserDelete](_ => latest.invalidate({}))
+
   def preview = latest.get({}).map(s => s.body -> s.etag)
   def contact = latest.get({}).map(_.contact)
 

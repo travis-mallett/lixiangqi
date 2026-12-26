@@ -636,13 +636,6 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
       .cursor[Game](ReadPref.sec)
       .list(nb)
 
-  def deleteAllSinglePlayerOf(id: UserId): Fu[List[GameId]] = for
-    aiIds <- coll.primitive[GameId](Query.user(id) ++ Query.hasAi, "_id")
-    importIds <- coll.primitive[GameId](Query.imported(id), "_id")
-    allIds = aiIds ::: importIds
-    _ <- coll.delete.one($inIds(allIds))
-  yield allIds
-
   // expensive, enumerates all the player's games
   def swissIdsOf(id: UserId): Fu[Set[SwissId]] =
     coll.distinctEasy[SwissId, Set](F.swissId, Query.user(id) ++ F.swissId.$exists(true))

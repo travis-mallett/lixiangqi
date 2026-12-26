@@ -10,6 +10,7 @@ import lila.core.i18n.I18nKey.web as tr
 import lila.core.msg.SystemMsg
 import lila.db.dsl.{ *, given }
 import lila.memo.CacheApi
+import lila.memo.CacheApi.invalidate
 import lila.core.user.UserApi
 import lila.core.LightUser
 
@@ -86,6 +87,9 @@ final class TitleApi(
 
   def delete(req: TitleRequest)(using Me): Funit = image.cancel(req.id)
 
+  def onUserDelete(del: lila.core.user.UserDelete): Funit =
+    image.erase(del).map(_ => publicPlayerIdOf.invalidate(del.id))
+
   // Preserve embedded documents when the applicant or reviewer updates the form.
   private def save(previous: TitleRequest, next: TitleRequest, selector: Bdoc): Fu[TitleRequest] =
     val current = selector ++ $doc(updatedAtField -> previous.history.head.at)
@@ -146,6 +150,8 @@ final class TitleApi(
               playerId <- data.getAsOpt[PlayerId]("playerId")
               if ~data.booleanLike("public")
             yield playerId
+
+    private[title] def invalidate(id: UserId): Unit = cache.invalidate(id)
 
     def apply(user: LightUser): Fu[Option[PlayerId]] =
       (user.title.isDefined && !user.isBot).so(cache.get(user.id))
