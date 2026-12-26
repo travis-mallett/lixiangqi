@@ -4,7 +4,6 @@ import scalalib.StringUtils.{ escapeHtmlRaw, escapeHtmlRawInPlace }
 
 import java.lang.Character.isLetterOrDigit
 import java.lang.{ Math, StringBuilder as jStringBuilder }
-import java.util.regex.Matcher
 import scala.annotation.{ switch, tailrec }
 
 import lila.common.Html
@@ -174,13 +173,21 @@ object RawHtml:
       }
 
   private val markdownLinkRegex = """\[([^]]++)\]\((https?://[^)]++)\)""".r
-  def justMarkdownLinks(escapedHtml: Html): Html = Html:
-    markdownLinkRegex.replaceAllIn(
-      escapedHtml.value,
-      m =>
-        val content = Matcher.quoteReplacement(m.group(1))
-        val href = removeUrlTrackingParameters(m.group(2))
-        s"""<a rel="nofollow noopener noreferrer" href="$href">$content</a>"""
-    )
+  def markdownLinksAndRichText(text: String)(using NetDomain): Html =
+    val links = markdownLinkRegex.pattern.matcher(text)
+    if !links.find() then addLinks(text)
+    else
+      val result = new jStringBuilder(text.length + 200)
+      var start = 0
+      while
+        if start < links.start then result.append(addLinks(text.substring(start, links.start)).value)
+        val label = escapeHtmlRaw(links.group(1))
+        val href = escapeHtmlRaw(removeUrlTrackingParameters(links.group(2)))
+        result.append(s"""<a rel="nofollow noopener noreferrer" href="$href">$label</a>""")
+        start = links.end
+        links.find()
+      do ()
+      if start < text.length then result.append(addLinks(text.substring(start)).value)
+      Html(result.toString)
 
   export Url.withoutTracking as removeUrlTrackingParameters

@@ -73,10 +73,7 @@ object String:
       html.map(org.apache.commons.text.StringEscapeUtils.unescapeHtml4)
 
     def markdownLinksOrRichText(text: String)(using NetDomain): Frag =
-      val escaped = Html(escapeHtmlRaw(text))
-      val marked = RawHtml.justMarkdownLinks(escaped)
-      if marked == escaped then richText(text)
-      else nl2brUnsafe(marked.value)
+      nl2brUnsafe(RawHtml.markdownLinksAndRichText(text).value)
 
     def safeJsonValue(jsValue: JsValue): SafeJsonStr = SafeJsonStr:
       val sb = java.lang.StringBuilder()

@@ -178,7 +178,7 @@ class RawHtmlTest extends munit.FunSuite:
   test("markdown add http links"):
     val md = "[Example](http://example.com)"
     assertEquals(
-      justMarkdownLinks(Html(md)),
+      markdownLinksAndRichText(md),
       Html("""<a rel="nofollow noopener noreferrer" href="http://example.com">Example</a>""")
     )
 
@@ -186,7 +186,7 @@ class RawHtmlTest extends munit.FunSuite:
     val md =
       "[$$$ test 9$ prize](https://lixiangqi.org/tournament)"
     assertEquals(
-      justMarkdownLinks(Html(md)),
+      markdownLinksAndRichText(md),
       Html(
         """<a rel="nofollow noopener noreferrer" href="https://lixiangqi.org/tournament">$$$ test 9$ prize</a>"""
       )
@@ -194,20 +194,36 @@ class RawHtmlTest extends munit.FunSuite:
 
   test("markdown only allow safe protocols"):
     val md = Html("A [link](javascript:powned) that is not safe.")
-    assertEquals(justMarkdownLinks(md), md)
+    assertEquals(markdownLinksAndRichText(md.value), md)
 
   test("markdown not add br"):
-    assertEquals(justMarkdownLinks(Html("\n")), Html("\n"))
+    assertEquals(markdownLinksAndRichText("\n"), Html("\n"))
 
-  test("markdown not escape html"):
-    assertEquals(justMarkdownLinks(Html("&")), Html("&"))
+  test("plain text is escaped exactly once"):
+    assertEquals(markdownLinksAndRichText("&"), Html("&amp;"))
 
   test("markdown remove tracking tags"):
     val md = "[Example](http://example.com?utm_campaign=spy&utm_source=evil)"
     assertEquals(
-      justMarkdownLinks(Html(md)),
+      markdownLinksAndRichText(md),
       Html("""<a rel="nofollow noopener noreferrer" href="http://example.com">Example</a>""")
     )
+
+  test("render bare URLs around Markdown without double escaping or nesting links"):
+    val md = "https://example.com/a [A & B](https://example.com/b?a=1&b=$2) https://example.com/c."
+    val rendered = markdownLinksAndRichText(md).value
+    assertEquals("<a ".r.findAllIn(rendered).length, 3)
+    assert(rendered.contains("""href="https://example.com/a""""))
+    assert(rendered.contains("""href="https://example.com/b?a=1&amp;b=$2">A &amp; B</a>"""))
+    assert(rendered.endsWith("example.com/c</a>."))
+
+  test("escape labels and surrounding text once, keeping adjacent links separate"):
+    val md = "<em>[<a>](https://example.com)[https://example.com](http://example.org)</em>"
+    val rendered = markdownLinksAndRichText(md).value
+    assert(rendered.startsWith("&lt;em&gt;<a "))
+    assert(rendered.contains("&gt;</a><a "))
+    assert(rendered.endsWith("https://example.com</a>&lt;/em&gt;"))
+    assertEquals("<a ".r.findAllIn(rendered).length, 2)
 
   test("atUser expand valid"):
     assertEquals(expandAtUser("@foo"), List("lixiangqi.org/@/foo"))
