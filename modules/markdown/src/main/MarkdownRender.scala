@@ -203,7 +203,7 @@ object MarkdownRender:
           then context.renderChildren(node)
           else
             val resolvedLink = context.resolveLink(LinkType.IMAGE, node.getUrl().unescape(), null, null)
-            val url = resolvedLink.getUrl()
+            val url = Url.withoutTracking(resolvedLink.getUrl())
             val altText = new TextCollectingVisitor().collectAndGetText(node)
             Option.when(inlineImages)(url).flatMap(whitelistedSrc(_, assetDomain)) match
               case Some(src) =>
@@ -342,14 +342,13 @@ object MarkdownRender:
           override def apply(context: LinkResolverContext): AttributeProvider = lilaLinkAttributeProvider
 
   private val lilaLinkAttributeProvider = new AttributeProvider:
-    private def removeUrlTrackingParameters(url: String) = Url.trackingParametersRegex.replaceAllIn(url, "")
     override def setAttributes(node: Node, part: AttributablePart, attributes: MutableAttributes) =
       if (node.isInstanceOf[Link] || node
           .isInstanceOf[AutoLink]) && part == AttributablePart.LINK && attributes.contains("href")
       then
         attributes.replaceValue("target", "_blank")
         attributes.replaceValue("rel", rel)
-        attributes.replaceValue("href", removeUrlTrackingParameters(attributes.getValue("href")))
+        attributes.replaceValue("href", Url.withoutTracking(attributes.getValue("href")))
 
   private class TimestampNode(val timestamp: Long, val format: String) extends Node():
     override def getSegments(): Array[BasedSequence] = BasedSequence.EMPTY_ARRAY

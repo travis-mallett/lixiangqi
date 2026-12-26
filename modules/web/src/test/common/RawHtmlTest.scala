@@ -251,3 +251,13 @@ class RawHtmlTest extends munit.FunSuite:
       nl2br("abc\r\n\r\n\r\n\r\ndef\r\n\r\n\r\n\r\nabc\r\n\r\n\r\n\r\ndef"),
       "abc<br><br>def<br><br>abc<br><br>def"
     )
+
+  test("clean query parameters without losing the first real field or fragment"):
+    assertEquals(
+      removeUrlTrackingParameters("example.com?utm_source=one-two&amp;tag=a%26b&amp;fbclid=x.y&amp;tag=b#p"),
+      "example.com?tag=a%26b&amp;tag=b#p"
+    )
+    assertEquals(removeUrlTrackingParameters("a?utm\\_source=a-b&x=1#n"), "a?x=1#n")
+    assertEquals(removeUrlTrackingParameters("a?utm_source=z#n"), "a#n")
+    assertEquals(removeUrlTrackingParameters("a#n?utm_source=z"), "a#n?utm_source=z")
+    assertEquals(removeUrlTrackingParameters("a?x=gclid&x=a=b&empty=#here"), "a?x=gclid&x=a=b&empty=#here")

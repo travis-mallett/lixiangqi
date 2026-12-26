@@ -290,3 +290,13 @@ Line 2""")
       assert(html.contains("[ref]: /study"))
       assert(!html.contains("<img"))
       assert(html.contains("""href="/analysis""""))
+
+  test("clean image URLs and fallback links before rendering"):
+    val query = "?utm_source=one-two&size=sm#p"
+    val image = render(Markdown(s"![photo](https://wikimedia.org/image.png$query)")).value
+    assert(image.contains("""src="https://wikimedia.org/image.png?size=sm#p""""))
+    val link = render(Markdown(s"![photo](https://example.com/photo.png$query)")).value
+    assert(link.contains("""href="https://example.com/photo.png?size=sm#p""""))
+    assert(!link.contains("<img"))
+    val ordinary = render(Markdown(s"[info](https://example.com/guide$query)")).value
+    assert(ordinary.contains("""href="https://example.com/guide?size=sm#p""""))

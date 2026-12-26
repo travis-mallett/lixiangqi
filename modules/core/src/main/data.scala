@@ -39,7 +39,27 @@ object data:
 
   opaque type Url = String
   object Url extends OpaqueString[Url]:
-    val trackingParametersRegex = """(?i)(?:\?|&(?:amp;)?)(?:utm\\?_\w+|gclid|gclsrc|\\?_ga)=\w+""".r
+    private val trackingKeys =
+      Set("gclid", "dclid", "gclsrc", "fbclid", "msclkid", "_ga", "_gl", "gbraid", "wbraid")
+
+    /** Filter only query fields. Keep encoded values, repeated filters, HTML separators and fragments. */
+    def withoutTracking(uri: String): String =
+      val query = uri.indexOf('?')
+      val fragment = uri.indexOf('#')
+      if query < 0 || (fragment >= 0 && fragment < query) then uri
+      else
+        val end = if fragment < 0 then uri.length else fragment
+        val fields = uri.substring(query + 1, end).split("&", -1)
+        def isTracking(field: String) =
+          val name = field.takeWhile(_ != '=').replace("\\_", "_").toLowerCase(java.util.Locale.ROOT)
+          name.startsWith("utm_") || trackingKeys(name)
+        val kept = fields.iterator.zipWithIndex.flatMap: (field, index) =>
+          val parameter = if index == 0 then field else field.stripPrefix("amp;")
+          Option.unless(isTracking(parameter))((field, parameter))
+        if !kept.hasNext then uri.take(query) + uri.drop(end)
+        else
+          val first = kept.next()._2
+          uri.take(query + 1) + first + kept.map("&" + _._1).mkString + uri.drop(end)
 
   opaque type Template = String
   object Template extends OpaqueString[Template]

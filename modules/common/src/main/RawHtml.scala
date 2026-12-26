@@ -183,4 +183,4 @@ object RawHtml:
         s"""<a rel="nofollow noopener noreferrer" href="$href">$content</a>"""
     )
 
-  def removeUrlTrackingParameters(url: String): String = Url.trackingParametersRegex.replaceAllIn(url, "")
+  export Url.withoutTracking as removeUrlTrackingParameters

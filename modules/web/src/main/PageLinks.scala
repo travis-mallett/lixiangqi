@@ -67,23 +67,7 @@ object PageLinks:
     val urls = alternates(path)
     if urls.exists(_._2.takeWhile(_ != '?') == requestPath) then urls else Nil
 
-  /** Preserve application filters and encoded values exactly, dropping only advertising and analytics
-    * identifiers.
-    */
-  def withoutTracking(uri: String): String =
-    val separator = uri.indexOf('?')
-    if separator < 0 then uri
-    else
-      val kept = uri
-        .substring(separator + 1)
-        .split('&')
-        .filterNot: part =>
-          val name = part.takeWhile(_ != '=').toLowerCase(java.util.Locale.ROOT)
-          name.startsWith("utm_") || trackingKeys(name)
-      uri.take(separator) + (if kept.isEmpty then "" else kept.mkString("?", "&", ""))
-
-  private val trackingKeys =
-    Set("gclid", "dclid", "gclsrc", "fbclid", "msclkid", "_ga", "_gl", "gbraid", "wbraid")
+  export lila.core.data.Url.withoutTracking
 
   // Keep explicit language URLs self-canonical. The unprefixed URL remains the
   // language-negotiating x-default; cookies must not change its canonical URL.
