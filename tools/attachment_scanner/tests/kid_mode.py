@@ -46,7 +46,7 @@ def verify_kid_mode(site):
     _, login = site.call("/login/class", form={"code": code["code"]},
                          extra_headers={"Origin": owner["Origin"], "Accept": "text/html"}, status=303)
     assert login["Location"] == path and db.user4.find_one({"_id": child})["kid"]
-    cookie, = [v.split(";", 1)[0] for v in login.get_all("Set-Cookie", []) if v.startswith("lila2=")]
+    cookie, = [v.split(";", 1)[0] for v in login.get_all("Set-Cookie", []) if v.startswith(("lila2=", "__Host-lila2="))]
     student = {"Origin": owner["Origin"], "Cookie": cookie}
     await_record(db.team_member, {"_id": child + "@" + cid})
     assert b'name="canMsg"' not in site.call(path + "/edit", extra_headers=owner)[0]

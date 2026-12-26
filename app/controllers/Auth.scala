@@ -44,8 +44,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
           _ <- env.msg.systemMsg.lichobileDeprecationMessage(u)
         yield Ok:
           env.user.jsonView.full(u, perfs, withProfile = true, viewer = Some(u.id)) ++ Json.obj(
-            "nowPlaying" -> JsArray(povs.value.take(20).map(env.api.lobbyApi.nowPlaying)),
-            "sessionId" -> sessionId
+            "nowPlaying" -> JsArray(povs.value.take(20).map(env.api.lobbyApi.nowPlaying))
           )
       ).map(authenticateCookie(sessionId, remember))
     yield res
@@ -304,7 +303,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
 
   private def clearExternalSignup()(using ctx: Context): Unit =
     ctx.req.cookies
-      .get(lila.security.ExternalLogin.cookieName)
+      .get(lila.security.ExternalLogin.cookie.name)
       .foreach(c => env.security.externalLogin.clear(c.value))
 
   private def authLog(user: UserName, email: Option[EmailAddress], msg: String)(using ctx: Context) =

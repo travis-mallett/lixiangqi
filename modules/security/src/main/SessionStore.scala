@@ -15,6 +15,7 @@ import lila.core.net.{ ApiVersion, IpAddress }
 import lila.core.misc.oauth.AccessTokenId
 import lila.core.security.{ FingerHash, WebSessionEviction }
 import lila.core.socket.Sri
+import lila.security.session.BrowserSession
 import lila.db.dsl.{ *, given }
 
 final class SessionStore(
@@ -32,19 +33,23 @@ final class SessionStore(
   def authInfo(id: SessionId): Fu[Option[AuthInfo]] =
     if !SessionStore.isSession(id) then fuccess(None)
     else
-      authCache.getFuture(
-        sessionDigest(id),
-        _ =>
-          coll
-            .withReadPreference(ReadPref.pri)
-            .find($doc("_id" -> id, "up" -> true))
-            .one[Bdoc]
-            .map:
-              _.flatMap: doc =>
-                if doc.getAsOpt[Instant]("date").forall(_.isBefore(nowInstant.minusHours(12))) then
-                  coll.updateFieldUnchecked($id(id), "date", nowInstant)
-                doc.getAsOpt[UserId]("user").map { AuthInfo(_, doc.contains("fp")) }
-      )
+      authCache
+        .getFuture(
+          sessionDigest(id),
+          _ => BrowserSession.read(coll, id.value).map2(session => AuthInfo(UserId(session.user), session))
+        )
+        .map(_.filter(_.session.active(nowInstant, staff = false)))
+
+  private[security] def accept(id: SessionId, info: AuthInfo, staff: Boolean): Fu[Boolean] =
+    val now = nowInstant
+    if !info.session.active(now, staff) then fuccess(false)
+    else if !info.session.needsRefresh(now) then fuccess(true)
+    else
+      info.session
+        .refresh(coll, id.value, now)
+        .map: accepted =>
+          invalidate(WebSessionEviction.Session(sessionDigest(id)))
+          accepted
 
   private[security] def invalidate(target: WebSessionEviction): Unit =
     val entries = authCache.underlying.asMap()
@@ -78,9 +83,11 @@ final class SessionStore(
       "ip" -> HTTPRequest.ipAddress(req),
       "ua" -> HTTPRequest.userAgent(req).some.filter(_ != UserAgent.zero)
     )
+    val created = nowInstant
     val newDoc = baseDoc ++ $doc(
       "_id" -> sessionId,
-      "date" -> nowInstant,
+      "date" -> created,
+      "createdAt" -> created,
       "api" -> apiVersion, // lichobile
       "fp" -> fp.flatMap(lila.security.FingerHash.from),
       "proxy" -> proxy.yes.option(proxy),

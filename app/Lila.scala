@@ -84,7 +84,8 @@ final class LilaComponents(
     c.result
 
   val httpFilters = Seq(
-    lila.web.HttpFilter(env.net, lila.security.Mobile.LichessMobileUa.parse)
+    lila.web.HttpFilter(env.net, lila.security.Mobile.LichessMobileUa.parse),
+    env.security.lilaCookie.sessionFilter
   )
 
   override lazy val httpErrorHandler =

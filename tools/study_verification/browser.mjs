@@ -12,11 +12,12 @@ try {
     viewport: { width: 1440, height: 1000 },
     userAgent:
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36',
-    extraHTTPHeaders: { sessionId: manifest.users.owner.session },
   });
-  await context.addCookies([
-    { name: 'lila2', value: `sessionId=${manifest.users.owner.session}`, url: base.origin },
-  ]);
+  const cookie = manifest.users.owner.session;
+  const name = cookie.slice(0, cookie.indexOf('='));
+  assert.ok(['lila2', '__Host-lila2'].includes(name));
+  const url = name.startsWith('__Host-') ? `https://${base.host}` : base.origin;
+  await context.addCookies([{ name, value: cookie.slice(name.length + 1), url, httpOnly: true }]);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

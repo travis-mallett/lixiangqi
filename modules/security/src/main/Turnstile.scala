@@ -64,17 +64,16 @@ final class TurnstileSkip extends Turnstile:
   protected def verify(response: String)(using req: RequestHeader) = fuccess(Turnstile.Result.Disabled)
 
 // Don't require a second captcha check for 2fa
-final class TurnstileCookie(lilaCookie: LilaCookie, loginSecret: Secret)(using Executor):
+final class TurnstileCookie(loginSecret: Secret)(using Executor):
   // A separate, domain-specific key without rotating browser credentials.
   private val secret = Secret(Algo.hmac(loginSecret.value).sha256("lixiangqi/turnstile-cookie/v1").hex)
   private type Token = String
-  private val name = "tts"
-  private val ttl = 600
+  private val cookie = BrowserBinding("tts")
   private given Iso[String, Token] = Iso(identity, identity)
   private val tokener = StringToken.withLifetime[Token](secret, 600.seconds)
   def create(login: LoginForm) =
     for token <- tokener.make(serialize(login))
-    yield lilaCookie.cookie(name, token, maxAge = ttl.some, httpOnly = true.some)
+    yield cookie.make(token)
   def test(login: LoginForm)(using RequestHeader): Fu[Boolean] =
     readFromReq.so: token =>
       val ok = tokener.read(token).map(_.contains(serialize(login)))
@@ -82,7 +81,7 @@ final class TurnstileCookie(lilaCookie: LilaCookie, loginSecret: Secret)(using E
         if ok then Turnstile.monitor(Turnstile.Result.CookieSkip)
   private def serialize(login: LoginForm) =
     TurnstileCookie.binding(secret, login.username.value, login.password.value)
-  private def readFromReq(using req: RequestHeader): Option[Token] = req.cookies.get(name).map(_.value)
+  private def readFromReq(using req: RequestHeader): Option[Token] = req.cookies.get(cookie.name).map(_.value)
 
 private[security] object TurnstileCookie:
   def binding(secret: Secret, username: String, password: String): String =

@@ -41,7 +41,7 @@ def verify_tokens(site):
     _, retry = site.call(create, form=form, extra_headers=owner, status=303)
     assert "/account/reauthenticate" in retry["Location"]
     headers = {**owner, "Cookie": owner["Cookie"] + "; " + flash}
-    foreign, _ = site.call(index, extra_headers={**other, "Cookie": flash})
+    foreign, _ = site.call(index, extra_headers={**other, "Cookie": other["Cookie"] + "; " + flash})
     assert b"test personal" not in foreign
     page, response = site.call(index, extra_headers=headers)
     assert "no-store" in response["Cache-Control"]

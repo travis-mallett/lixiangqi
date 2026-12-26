@@ -8,7 +8,12 @@ It creates unique ordinary users and authenticated sessions without changing
 existing accounts. Mongo is used only for fixture provisioning and cleanup;
 study operations run through the real HTTP and socket interfaces.
 
-With the local application, gateway, Redis and Mongo running:
+Stage the server first. The harness uses Java 21 and the staged application
+password hasher to sign in each synthetic user through the local login form.
+Use `--java`, `--libraries` and `--config` to override the Java executable,
+staged library wildcard and disposable preview configuration if needed.
+
+Run with the local application, gateway, Redis and Mongo running.
 
 ```powershell
 & .venv\Scripts\python.exe tools/study_verification/verify.py --manifest .tools/native-study-verification.json

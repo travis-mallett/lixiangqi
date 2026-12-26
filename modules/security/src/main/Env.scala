@@ -72,7 +72,7 @@ final class Env(
   lazy val externalIdentities = lila.user.ExternalIdentityRepo(userRepo)
   lazy val googleNativeLogin = GoogleNativeLogin(ws, cacheApi, () => externalLogin.googleClientId)
 
-  lazy val turnstileCookie = TurnstileCookie(lilaCookie, config.loginTokenSecret)
+  lazy val turnstileCookie = TurnstileCookie(config.loginTokenSecret)
   val turnstilePublicConfig = config.turnstile.public
   lazy val turnstile: Turnstile =
     if config.turnstile.enabled then wire[TurnstileReal]

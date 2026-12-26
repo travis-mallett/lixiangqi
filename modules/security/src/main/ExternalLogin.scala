@@ -246,13 +246,13 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
 
   def signupIdentity(using req: RequestHeader): Option[Identity] =
     req.cookies
-      .get(cookieName)
+      .get(cookie.name)
       .flatMap(c => getPending(c.value))
       .filter(_.purpose == Purpose.Login)
       .map(_.identity)
 
 object ExternalLogin:
-  val cookieName = "external_login"
+  val cookie = BrowserBinding("external_login")
   enum Stage:
     case Callback, State, Token, Profile, Session
   enum Reason:

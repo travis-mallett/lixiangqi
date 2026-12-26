@@ -14,7 +14,7 @@ object Dated:
   given [A] => AtInstant[Dated[A]] = _.date
   given [A] => Ordering[Dated[A]] = AtInstant.atInstantOrdering
 
-case class AuthInfo(user: UserId, hasFp: Boolean)
+case class AuthInfo(user: UserId, session: lila.security.session.BrowserSession)
 
 case class FingerPrintedUser(me: Me, hasFingerPrint: Boolean)
 

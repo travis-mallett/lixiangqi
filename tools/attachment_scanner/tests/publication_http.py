@@ -63,7 +63,7 @@ class Site:
                                    extra_headers={**headers, "X-Requested-With": "XMLHttpRequest"})
         assert body.startswith(b"ok:")
         cookie, = [item.split(";", 1)[0] for item in response.get_all("Set-Cookie", [])
-                   if item.startswith("lila2=")]
+                   if item.startswith(("lila2=", "__Host-lila2="))]
         return {**headers, "Cookie": cookie}, password
 
     def user(self, username):
@@ -128,6 +128,8 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
         config.write_text("\n".join([
             f'include file("{(ROOT / "conf/base.conf").as_posix()}")',
             'user.password.bpass.secret="dGVzdHBhc3N3b3Jkc2FsdA=="',
+            'net.socket.domains=["127.0.0.1:9664"]',
+            f'net.base_url="https://127.0.0.1:{port}"',
             f'net.domain="127.0.0.1:{port}"', f'mongodb.uri="{uri}/{name}"',
             f'traffic.mongodb_uri="{uri}/{name}"', 'traffic.enabled=false',
             f'redis.uri="redis://127.0.0.1:{redis_port}"',
@@ -166,6 +168,27 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
                         proc.kill()
                         proc.wait()
                 connection.drop_database(name)
+
+
+def verify_browser_session(site):
+    name = "sessionfixture"
+    headers, _ = site.login(name)
+    cookie = headers["Cookie"]
+    assert cookie.startswith("__Host-lila2=")
+    record = site.db.security.find_one({"user": name, "up": True})
+    assert record["createdAt"] == record["date"]
+    path = "/account/security"
+    site.call(path, extra_headers={"Accept": "text/html", "sessionId": record["_id"]}, status=(302, 303, 401))
+    old = datetime.now(timezone.utc) - timedelta(days=750)
+    site.db.security.update_one({"_id": record["_id"]}, {"$unset": {"createdAt": ""}, "$set": {"date": old}})
+    legacy = cookie.removeprefix("__Host-")
+    _, migrated = site.call(path, extra_headers={**headers, "Cookie": legacy})
+    values = migrated.get_all("Set-Cookie", [])
+    assert any(v.startswith(cookie + ";") and "Secure" in v and "Domain=" not in v for v in values)
+    assert any(v.startswith("lila2=") and "Max-Age=0" in v for v in values)
+    active = site.db.security.find_one({"_id": record["_id"]})
+    assert active["createdAt"] == active["date"] and active["createdAt"] > record["createdAt"]
+    site.call(path, extra_headers=headers)
 
 
 def verify(site):
@@ -458,6 +481,7 @@ if __name__ == "__main__":
         verify_global_chat(app)
         verify_inbox_pages(app)
         verify_profile_pictures(app)
+        verify_browser_session(app)
         verify_title_documents(app)
         verify_tokens(app)
         verify_kid_mode(app)
