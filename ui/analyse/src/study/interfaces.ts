@@ -35,7 +35,6 @@ export interface InlineTitleTarget {
 
 export interface StudyVm {
   loading: boolean;
-  nextChapterId?: ChapterId;
   justSetChapterId?: ChapterId;
   tab: Prop<Tab>;
   toolTab: Prop<ToolTab>;

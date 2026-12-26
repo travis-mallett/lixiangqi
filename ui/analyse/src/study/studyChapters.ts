@@ -30,6 +30,30 @@ import type {
 import { federations, localizedName } from './playerFederations';
 import type StudyCtrl from './studyCtrl';
 
+// The throttled request can coalesce several socket messages. Retain the list refresh and
+// the author's most recent addition without selecting a preview that hasn't arrived yet.
+export class ChapterReload {
+  private pending = false;
+  private focus?: ChapterId;
+
+  added(id?: ChapterId) {
+    this.pending = true;
+    if (id) this.focus = id;
+  }
+
+  cancelFocus() {
+    this.focus = undefined;
+  }
+
+  take(current: ChapterId, sticky: boolean) {
+    const chapterId = sticky ? undefined : (this.focus ?? current);
+    const withChapters = this.pending;
+    this.pending = false;
+    this.focus = undefined;
+    return { chapterId, withChapters };
+  }
+}
+
 /* read-only interface for external use */
 export class StudyChapters {
   constructor(private readonly list: Prop<ChapterPreview[]>) {}

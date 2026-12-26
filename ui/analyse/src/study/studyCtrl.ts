@@ -54,7 +54,7 @@ import { MultiCloudEval } from './multiCloudEval';
 import { NotifCtrl } from './notif';
 import type { RelayData } from './relay/interfaces';
 import RelayCtrl from './relay/relayCtrl';
-import StudyChaptersCtrl, { isFinished } from './studyChapters';
+import StudyChaptersCtrl, { ChapterReload, isFinished } from './studyChapters';
 import { StudyForm } from './studyForm';
 import studyKeyboard from './studyKeyboard';
 import { StudyMemberCtrl } from './studyMembers';
@@ -103,6 +103,7 @@ export default class StudyCtrl {
   notif: NotifCtrl;
   members: StudyMemberCtrl;
   chapters: StudyChaptersCtrl;
+  private readonly chapterReload = new ChapterReload();
   relay?: RelayCtrl;
   multiCloudEval?: MultiCloudEval;
   multiBoard: MultiBoardCtrl;
@@ -434,7 +435,15 @@ export default class StudyCtrl {
     this.studyDesc.set(this.data.description);
     document.title = this.relay?.fullRoundName() ?? this.data.name;
     this.members.dict(s.members);
-    if (s.chapters) this.chapters.loadFromServer(s.chapters);
+    if (s.chapters) {
+      this.chapters.loadFromServer(s.chapters);
+      this.chapters.scroller.request('smooth');
+    }
+    if (
+      (this.vm.mode.sticky || (s.chapters && !this.vm.justSetChapterId)) &&
+      this.chapters.list.get(s.chapter.id)
+    )
+      this.vm.chapterId = s.chapter.id;
     if (changeInChapterOrientation) this.chapterFlipMapProp(this.data.chapter.id, false);
     this.ctrl.flipped = this.chapterFlipMapProp(this.data.chapter.id);
 
@@ -455,7 +464,6 @@ export default class StudyCtrl {
     let nextPath: TreePath;
 
     if (this.vm.mode.sticky) {
-      this.vm.chapterId = this.data.position.chapterId;
       nextPath =
         (this.vm.justSetChapterId === this.vm.chapterId && this.chapters.localPaths[this.vm.chapterId]) ||
         this.data.position.path;
@@ -483,10 +491,11 @@ export default class StudyCtrl {
   xhrReload = throttlePromiseDelay(
     () => 400,
     /* `callback` runs immediately after the xhr, and is not affected by the delay */
-    (withChapters = false, immediateCallback: () => void = () => {}) => {
+    (immediateCallback: () => void = () => {}) => {
       this.vm.loading = true;
+      const { chapterId, withChapters } = this.chapterReload.take(this.vm.chapterId, this.vm.mode.sticky);
       return xhr
-        .reload('study', this.data.id, this.vm.mode.sticky ? undefined : this.vm.chapterId, withChapters)
+        .reload('study', this.data.id, chapterId, withChapters)
         .then(this.onReload, site.reload)
         .then(immediateCallback);
     },
@@ -557,6 +566,7 @@ export default class StudyCtrl {
     const componentCallbacks = (id: ChapterId) => {
       this.relay?.onChapterChange(id);
     };
+    this.chapterReload.cancelFocus();
     const alreadySet = id === this.vm.chapterId && !force;
     if (alreadySet) {
       componentCallbacks(this.data.chapter.id);
@@ -569,7 +579,6 @@ export default class StudyCtrl {
     this.studyDesc.flush();
     this.commentForm.flush();
     this.gamebookPlay?.destroy();
-    this.vm.nextChapterId = id;
     this.vm.justSetChapterId = id;
     if (this.vm.mode.sticky && this.makeChange('setChapter', id)) {
       this.vm.loading = true;
@@ -583,7 +592,7 @@ export default class StudyCtrl {
       if (!this.vm.behind) this.vm.behind = 1;
       this.vm.chapterId = id;
       this.chapters.scroller.request('smooth'); // sticky scroll request is set in `changeChapter`
-      await this.xhrReload(false, () => componentCallbacks(id));
+      await this.xhrReload(() => componentCallbacks(id));
     }
     if (displayColumns() > 2) window.scrollTo(0, 0);
     return true;
@@ -893,13 +902,10 @@ export default class StudyCtrl {
       this.setMemberActive(d.w);
       if (d.s && !this.vm.mode.sticky) this.vm.behind++;
       if (d.s) this.data.position = d.p;
-      if (d.w?.s === site.sri) {
-        this.vm.mode.write = this.relay ? this.relayRecProp() : this.nonRelayRecMapProp(this.data.id);
-        this.vm.chapterId = d.p.chapterId;
-        this.vm.nextChapterId = d.p.chapterId;
-        this.chapters.scroller.request('instant');
-      } else this.chapters.scroller.request('smooth');
-      this.xhrReload(true);
+      const mine = d.w?.s === site.sri;
+      if (mine) this.vm.mode.write = this.relay ? this.relayRecProp() : this.nonRelayRecMapProp(this.data.id);
+      this.chapterReload.added(mine ? d.p.chapterId : undefined);
+      this.xhrReload();
     },
     members: d => {
       this.members.update(d);

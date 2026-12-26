@@ -6,7 +6,27 @@ import type Sortable from 'sortablejs';
 import type StudyCtrl from '../src/study/studyCtrl';
 
 document.documentElement.lang = 'en';
-const { view } = await import('../src/study/studyChapters');
+const { ChapterReload, view } = await import('../src/study/studyChapters');
+
+test('chapter imports keep the active preview until the list and the requested chapter arrive together', () => {
+  const reload = new ChapterReload();
+  reload.added('first');
+  reload.added('last');
+  reload.added(); // another contributor also added a chapter
+  assert.deepEqual(reload.take('current', false), { chapterId: 'last', withChapters: true });
+  assert.deepEqual(reload.take('last', false), { chapterId: 'last', withChapters: false });
+});
+
+test('chapter refresh respects shared position and explicit navigation', () => {
+  const reload = new ChapterReload();
+  reload.added('first');
+  assert.deepEqual(reload.take('current', true), { chapterId: undefined, withChapters: true });
+  reload.added('second');
+  reload.cancelFocus();
+  assert.deepEqual(reload.take('chosen', false), { chapterId: 'chosen', withChapters: true });
+  reload.added();
+  assert.deepEqual(reload.take('current', false), { chapterId: 'current', withChapters: true });
+});
 
 test('chapter sorting belongs to one live, editable list across redraws', async t => {
   const chapters = [
