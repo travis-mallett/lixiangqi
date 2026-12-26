@@ -300,3 +300,57 @@ Line 2""")
     assert(!link.contains("<img"))
     val ordinary = render(Markdown(s"[info](https://example.com/guide$query)")).value
     assert(ordinary.contains("""href="https://example.com/guide?size=sm#p""""))
+
+  private val modes = List(
+    render,
+    mdRender,
+    MarkdownRender(autoLink = false)("feed"),
+    MarkdownRender(sourceMap = true, inlineImages = false, pgnExpand = expander.some)("forum")
+  )
+
+  test("only web URLs and site paths become clickable links or images"):
+    val invalid = List(
+      " JaVaScRiPt:void ",
+      "DATA:text/plain,example",
+      "vbscript:example",
+      "file:/example",
+      "custom:example.com",
+      "javascript&#58;void",
+      "java&#9;script:void",
+      "//example.com/p",
+      "/&#47;example.com/p",
+      "/&#92;example.com/p",
+      "/\\example.com/p",
+      "https:example.com"
+    )
+    modes.foreach: renderer =>
+      invalid.foreach: url =>
+        List("[label]", "![label]").foreach: label =>
+          val html = renderer(Markdown(s"$label($url)")).value
+          assert(!html.contains("href=") && !html.contains("src="), html)
+          assert(html.contains("label"), s"$label $url $html")
+
+  test("the feed keeps its direct site images and suppresses non-web automatic links"):
+    val feed = MarkdownRender(autoLink = false)("feed")
+    val photo = feed(Markdown("![photo](/assets/photo.png)")).value
+    assert(photo.contains("""<img src="/assets/photo.png" alt="photo"""), photo)
+    List(render, mdRender, feed).foreach: renderer =>
+      val html = renderer(Markdown("<file:/guide> <name@example.com>")).value
+      assert(!html.contains("href="), html)
+
+  test("protect ordinary links, image fallbacks and site paths across render modes"):
+    modes.foreach: renderer =>
+      List(
+        "example.com/path" -> "https://example.com/path",
+        "/study?id=1" -> "/study?id=1",
+        "https://example.com/guide" -> "https://example.com/guide",
+        "http://localhost:8080/test" -> "http://localhost:8080/test"
+      ).foreach: (url, expected) =>
+        val html = renderer(Markdown(s"[label]($url)")).value
+        assert(html.contains(s"""href="$expected" target="_blank" rel="nofollow noreferrer""""), html)
+    List(render, mdRender).foreach: renderer =>
+      val html = renderer(Markdown("![photo](https://example.com/p.png)")).value
+      assert(
+        html.contains("""href="https://example.com/p.png" target="_blank" rel="nofollow noreferrer""""),
+        html
+      )

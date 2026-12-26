@@ -38,7 +38,6 @@ import com.vladsch.flexmark.util.sequence.BasedSequence
 
 import java.time.{ Instant, ZoneOffset }
 import java.time.format.DateTimeFormatter
-import java.util.Arrays
 import java.util.regex.Pattern
 import scala.collection.Set
 import scala.jdk.CollectionConverters.*
@@ -73,9 +72,10 @@ final class MarkdownRender(
     extensions.add(TablesExtension.create())
     extensions.add(MarkdownRender.tableWrapperExtension)
   if strikeThrough then extensions.add(StrikethroughExtension.create())
-  if autoLink then
-    extensions.add(AutolinkExtension.create())
-    extensions.add(MarkdownRender.WhitelistedImage.create(assetDomain, inlineImages))
+  if autoLink then extensions.add(AutolinkExtension.create())
+  extensions.add(
+    MarkdownRender.WhitelistedImage.create(assetDomain, inlineImages, restrictDomains = autoLink)
+  )
   extensions.add(MarkdownRender.LilaLinkExtension)
   pgnExpand.foreach(expand => extensions.add(MarkdownRender.PgnEmbedExtension(expand)))
   if timestamp then extensions.add(MarkdownRender.TimestampExtension)
@@ -85,6 +85,7 @@ final class MarkdownRender(
     val o = MutableDataSet()
       .set(Parser.EXTENSIONS, extensions)
       .set(HtmlRenderer.ESCAPE_HTML, true)
+      .set(HtmlRenderer.SUPPRESSED_LINKS, """(?is)\s*(?://|/\\|(?!https?://)[a-z][a-z0-9+.-]*:).*""")
       .set(HtmlRenderer.UNESCAPE_HTML_ENTITIES, false)
       .set(HtmlRenderer.SOFT_BREAK, "<br/>")
       // always disabled
@@ -136,6 +137,15 @@ object MarkdownRender:
       md.map(entityRegex.replaceAllIn(_, "$1"))
 
   private val rel = "nofollow noreferrer"
+  private val webPrefix = """(?i)https?://[^/?#]""".r
+  private val bareDomain = """[\p{L}\p{N}-]++(?:\.[\p{L}\p{N}-]++)++(?=[/?#]|$)""".r
+
+  private def safeLinkHref(raw: String): Option[String] =
+    val url = Url.withoutTracking(raw.trim.replace("\\_", "_"))
+    if url.exists(c => c.isControl || c.isWhitespace || c == '\\') then None
+    else if url.startsWith("/") then Option.unless(url.startsWith("//"))(url)
+    else if webPrefix.findPrefixOf(url).isDefined then Some(url)
+    else bareDomain.findPrefixOf(url).map(_ => s"https://$url")
 
   object preventStackOverflow:
     // https://github.com/vsch/flexmark-java/issues/496
@@ -186,7 +196,7 @@ object MarkdownRender:
       )
     yield url.toString
 
-    def create(assetDomain: Option[AssetDomain], inlineImages: Boolean) =
+    def create(assetDomain: Option[AssetDomain], inlineImages: Boolean, restrictDomains: Boolean) =
       new HtmlRenderer.HtmlRendererExtension:
         override def rendererOptions(options: MutableDataHolder) = ()
         override def extend(htmlRendererBuilder: HtmlRenderer.Builder, rendererType: String) =
@@ -201,6 +211,7 @@ object MarkdownRender:
           // Based on implementation in CoreNodeRenderer.
           if context.isDoNotRenderLinks || CoreNodeRenderer.isSuppressedLinkPrefix(node.getUrl(), context)
           then context.renderChildren(node)
+          else if inlineImages && !restrictDomains then context.delegateRender()
           else
             val resolvedLink = context.resolveLink(LinkType.IMAGE, node.getUrl().unescape(), null, null)
             val url = Url.withoutTracking(resolvedLink.getUrl())
@@ -218,8 +229,6 @@ object MarkdownRender:
                 html
                   .srcPos(node.getChars())
                   .attr("href", url)
-                  .attr("target", "_blank")
-                  .attr("rel", rel)
                   .withAttr(resolvedLink)
                   .tag("a")
                   .text(if altText.isEmpty then url else altText)
@@ -233,9 +242,8 @@ object MarkdownRender:
           override def apply(options: DataHolder) = new PgnEmbedNodeRenderer(expander)
 
   private class PgnEmbedNodeRenderer(expander: PgnSourceExpand) extends NodeRenderer:
-    override def getNodeRenderingHandlers() = java.util.HashSet:
-      Arrays.asList(
-        NodeRenderingHandler(classOf[Link], renderLink(_, _, _)),
+    override def getNodeRenderingHandlers() =
+      java.util.Collections.singleton[NodeRenderingHandler[?]](
         NodeRenderingHandler(classOf[AutoLink], renderAutoLink(_, _, _))
       )
 
@@ -247,24 +255,13 @@ object MarkdownRender:
         s"""^(?:https?://)?$quotedDomain/study/(?:embed/)?(?:\\w{8}/)?(\\w{8})(?:#(last|\\d+))?$$""".r
       )
 
-    private def renderLink(node: Link, context: NodeRendererContext, html: HtmlWriter): Unit =
-      renderLinkWithBase(
-        node,
-        context,
-        html,
-        context.resolveLink(LinkType.LINK, node.getUrl().unescape(), null, null)
-      )
-
     private def renderAutoLink(node: AutoLink, context: NodeRendererContext, html: HtmlWriter): Unit =
-      renderLinkNode(node, context, html)
-
-    private def renderLinkNode(node: LinkNode, context: NodeRendererContext, html: HtmlWriter) =
       // Based on implementation in CoreNodeRenderer.
       if context.isDoNotRenderLinks || CoreNodeRenderer.isSuppressedLinkPrefix(node.getUrl(), context) then
         context.renderChildren(node)
       else
         val link = context.resolveLink(LinkType.LINK, node.getUrl().unescape(), null, null)
-        def justAsLink() = renderLinkWithBase(node, context, html, link)
+        def justAsLink() = context.delegateRender()
         link.getUrl match
           case pgnRegexes.game(id, color, ply) =>
             expander
@@ -275,23 +272,6 @@ object MarkdownRender:
               .getPgn(id)
               .fold(justAsLink())(renderLpvEmbed(node, context, html, link, _, None, Option(ply)))
           case _ => justAsLink()
-
-    private def renderLinkWithBase(
-        node: LinkNode,
-        context: NodeRendererContext,
-        html: HtmlWriter,
-        baseLink: ResolvedLink
-    ) =
-      val link = if node.getTitle.isNotNull then baseLink.withTitle(node.getTitle().unescape()) else baseLink
-      html.attr("href", addProtocolIfNecessary(link.getUrl))
-      html.attr(link.getNonNullAttributes())
-      html.srcPos(node.getChars()).withAttr(link).tag("a")
-      context.renderChildren(node)
-      html.tag("/a")
-
-    private def addProtocolIfNecessary(url: String): String =
-      if url.startsWith("/") || url.matches("(?i)^https?://.*") then url
-      else s"https://$url"
 
     private def renderLpvEmbed(
         node: LinkNode,
@@ -343,12 +323,20 @@ object MarkdownRender:
 
   private val lilaLinkAttributeProvider = new AttributeProvider:
     override def setAttributes(node: Node, part: AttributablePart, attributes: MutableAttributes) =
-      if (node.isInstanceOf[Link] || node
-          .isInstanceOf[AutoLink]) && part == AttributablePart.LINK && attributes.contains("href")
-      then
-        attributes.replaceValue("target", "_blank")
-        attributes.replaceValue("rel", rel)
-        attributes.replaceValue("href", Url.withoutTracking(attributes.getValue("href")))
+      // Check the resolved attributes at the common exit for ordinary links,
+      // private studies, image fallbacks and the feed's core image renderer.
+      if part == AttributablePart.LINK then
+        if attributes.contains("href") then
+          safeLinkHref(attributes.getValue("href")) match
+            case None => attributes.remove("href")
+            case Some(url) =>
+              attributes.replaceValue("href", url)
+              attributes.replaceValue("target", "_blank")
+              attributes.replaceValue("rel", rel)
+        if attributes.contains("src") then
+          safeLinkHref(attributes.getValue("src")) match
+            case None => attributes.remove("src")
+            case Some(url) => attributes.replaceValue("src", url)
 
   private class TimestampNode(val timestamp: Long, val format: String) extends Node():
     override def getSegments(): Array[BasedSequence] = BasedSequence.EMPTY_ARRAY
