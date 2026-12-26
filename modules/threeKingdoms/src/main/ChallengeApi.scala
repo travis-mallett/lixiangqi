@@ -3,7 +3,6 @@ package lila.threeKingdoms
 import scalalib.actor.AsyncActorSequencers
 import reactivemongo.api.bson.*
 import lila.db.dsl.{ *, given }
-import lila.core.notify.{ NotificationContent, PrefEvent }
 
 final case class KingdomChallenge(
     @Macros.Annotations.Key("_id") id: GameId,
@@ -18,7 +17,8 @@ final case class KingdomChallenge(
     notifyPending: Boolean = true,
     botLevel: Option[Int] = None,
     creatorSide: Option[Kingdom] = None,
-    openSeek: Option[Boolean] = None
+    openSeek: Option[Boolean] = None,
+    startingAt: Option[Instant] = None
 ):
   def claimSeat(user: UserId): KingdomChallenge =
     val humans = users :+ user
@@ -26,6 +26,7 @@ final case class KingdomChallenge(
       users = humans,
       accepted = accepted + user,
       revision = revision + 1,
+      startingAt = Option.when(humans.size + botLevel.size == 3)(nowInstant),
       status = if humans.size + botLevel.size == 3 then "starting" else "pending"
     )
 
@@ -40,16 +41,13 @@ final case class KingdomChallenge(
       val to = kingdom.ordinal
       seats.updated(to, seats(from)).updated(from, seats(to))
 
-final class ChallengeApi(
+final class ChallengeApi private[threeKingdoms] (
     coll: Coll,
     maker: GameMaker,
-    users: lila.user.UserApi,
-    granter: lila.challenge.ChallengeGranter,
-    relations: lila.core.relation.RelationApi,
-    notifyApi: lila.notify.NotifyApi
+    players: ChallengePlayers
 )(using Executor, Scheduler):
   import BSONHandlers.given
-  private given BSONDocumentHandler[KingdomChallenge] = Macros.handler
+  import players.allowed
   private val queue = AsyncActorSequencers[GameId](
     Max(16),
     5.minutes,
@@ -154,12 +152,15 @@ final class ChallengeApi(
       case Some(c) if c.users.contains(user) && c.status == "pending" && c.expiresAt.isAfter(nowInstant) =>
         (if accept then allowed(c) else fuTrue).flatMap: permitted =>
           val accepted = if accept && permitted then c.accepted + user else c.accepted
+          val ready =
+            accept && permitted && c.users.size + c.botLevel.size == 3 && c.users.forall(accepted.contains)
           val next = c.copy(
             accepted = accepted,
+            startingAt = Option.when(ready)(nowInstant),
             revision = c.revision + 1,
             status = if !permitted then "cancelled"
             else if !accept then "declined"
-            else if c.users.size + c.botLevel.size == 3 && c.users.forall(accepted.contains) then "starting"
+            else if ready then "starting"
             else "pending"
           )
           coll.update
@@ -167,86 +168,105 @@ final class ChallengeApi(
             .flatMap: result =>
               if result.n != 1 then fuccess(Left("staleRevision"))
               else
-                notifyApi.markRead(
-                  user,
-                  $doc("content.type" -> "threeKingdomsChallenge", "content.gameId" -> id)
-                ) >>
+                players.markRead(user, id) >>
                   (if next.status == "starting" then start(next).map(Right(_)) else fuccess(Right(next)))
       case _ => fuccess(Left("challengeUnavailable"))
 
+  private def starting(c: KingdomChallenge): Bdoc =
+    $id(c.id) ++ $doc("revision" -> c.revision, "status" -> "starting")
+
+  private def cancel(c: KingdomChallenge): Fu[KingdomChallenge] =
+    val cancelled = c.copy(status = "cancelled", revision = c.revision + 1, notifyPending = false)
+    coll.update.one(starting(c), cancelled).inject(cancelled)
+
   private def start(c: KingdomChallenge): Fu[KingdomChallenge] =
-    val expectedSeats = c.arrangeSeats(c.users.map(id => (Some(id): Option[UserId]) -> Option.empty[Int]))(
-      level => None -> Some(level)
-    )
-    // Recover a game already inserted before a crash even if a later preference changed.
-    maker
-      .existing(c.id)
-      .flatMap:
-        case Some(g)
-            if g.seats.map(s => s.userId -> s.aiLevel) == expectedSeats && g.source == c.source &&
-              g.clock.config == c.config =>
-          finishStart(c)
-        case Some(_) => fufail("Three Kingdoms challenge game does not match its invitation")
-        case None =>
-          allowed(c).flatMap:
-            case false =>
-              val cancelled = c.copy(status = "cancelled", revision = c.revision + 1, notifyPending = false)
-              coll.update.one($id(c.id), cancelled).inject(cancelled)
-            case _ =>
-              maker
-                .seats(c.users)
-                .flatMap(humans =>
-                  maker.create(
-                    c.arrangeSeats(humans)(level => Seat(None, Some(level))),
-                    c.config,
-                    c.source,
-                    c.id
+    if c.users.size + c.botLevel.size != 3 || c.users.distinct.size != c.users.size ||
+      !c.users.contains(c.creator) || !c.users.forall(c.accepted.contains) ||
+      c.botLevel.exists(n => n < 1 || n > lila.xiangqi.GameVariant.ThreeKingdoms.maxBotLevel)
+    then cancel(c)
+    else
+      val expectedSeats = c.arrangeSeats(c.users.map(id => (Some(id): Option[UserId]) -> Option.empty[Int]))(
+        level => None -> Some(level)
+      )
+      // A game already inserted before a crash wins even if the invitation has since expired.
+      maker
+        .existing(c.id)
+        .flatMap:
+          case Some(scala.util.Success(g))
+              if g.seats.map(s => s.userId -> s.aiLevel) == expectedSeats &&
+                g.source == c.source && g.clock.config == c.config && g.initial == Position.initial =>
+            finishStart(c)
+          case Some(_) => cancel(c)
+          case None
+              if !c.expiresAt
+                .isAfter(nowInstant) || c.startingAt.exists(!_.isAfter(nowInstant.minusSeconds(120))) =>
+            cancel(c)
+          case None =>
+            allowed(c).flatMap:
+              case false => cancel(c)
+              case true =>
+                maker
+                  .seats(c.users)
+                  .flatMap(humans =>
+                    maker.create(
+                      c.arrangeSeats(humans)(level => Seat(None, Some(level))),
+                      c.config,
+                      c.source,
+                      c.id
+                    )
                   )
-                )
-                .flatMap(_ => finishStart(c))
+                  .flatMap(_ => finishStart(c))
 
   private def finishStart(c: KingdomChallenge): Fu[KingdomChallenge] =
     val started = c.copy(status = "started", revision = c.revision + 1, notifyPending = true)
     coll.update
-      .one($id(c.id) ++ $doc("status" -> "starting"), started)
-      .flatMap: _ =>
-        deliver(started)
-          .recover { case e => logger.error("Game-ready notification will be retried", e) }
-          .inject(started)
-
-  private def allowed(c: KingdomChallenge): Fu[Boolean] =
-    users
-      .enabledByIds(c.users.toList)
-      .flatMap: accounts =>
-        if accounts.size != c.users.size || accounts.exists(_.isBot) then fuFalse
+      .one(starting(c), started)
+      .flatMap: result =>
+        if result.n == 0 then byId(c.id).orFail("Challenge no longer available")
         else
-          given Option[Me] = accounts.find(_.id == c.creator).map(Me(_))
-          for
-            grants <- accounts
-              .filterNot(a => c.openSeek.contains(true) || a.id == c.creator)
-              .traverse(granter.mayChallenge)
-            relations <- c.users
-              .combinations(2)
-              .filter(_.size == 2)
-              .toList
-              .traverse(pair => this.relations.fetchRelations(pair(0), pair(1)))
-          yield grants.forall(identity) && relations.forall(r =>
-            !List(r.in, r.out).flatten.contains(lila.core.relation.Relation.Block)
-          )
+          deliver(started)
+            .recover { case e => logger.error("Game-ready notification will be retried", e) }
+            .inject(started)
 
   private def deliver(c: KingdomChallenge): Funit =
-    val started = c.status == "started"
-    val targets = if started then c.users else c.users.filterNot(_ == c.creator)
-    targets.traverse_(target =>
-      notifyApi.notifyOneForEvent(
-        target,
-        NotificationContent.ThreeKingdomsChallenge(c.creator, c.id, started),
-        PrefEvent.challenge
-      )
-    ) >>
-      coll.update.one($id(c.id), $set("notifyPending" -> false)).void
+    players.notifyPlayers(c) >>
+      coll.update.one($id(c.id) ++ $doc("revision" -> c.revision), $set("notifyPending" -> false)).void
 
-  // Recover the narrow crash window between unanimous acceptance and game insertion.
+  // Decode inside the per-document boundary. A malformed record must not fail cursor collection.
+  private def recoverOne(row: Bdoc): Funit =
+    val selector = $doc(
+      "_id" -> row.get("_id").get,
+      "status" -> row.get("status").get,
+      "revision" -> row.get("revision").getOrElse($exists(false))
+    )
+    Future.unit
+      .flatMap: _ =>
+        scala.util.Try(summon[BSONDocumentReader[KingdomChallenge]].readTry(row)).flatten match
+          case scala.util.Failure(_) =>
+            val stop = if row.getAsOpt[String]("status").contains("starting") then
+              $set(
+                "status" -> "cancelled",
+                "notifyPending" -> false,
+                "revision" -> (row.int("revision").getOrElse(0) + 1)
+              )
+            else $set("notifyPending" -> false)
+            coll.update.one(selector, stop).void
+          case scala.util.Success(c) =>
+            queue(c.id):
+              byId(c.id).flatMap:
+                case Some(current) if current.status == "starting" => start(current).void
+                case Some(current)
+                    if current.notifyPending && current.expiresAt.isAfter(nowInstant) &&
+                      Set("pending", "started").contains(current.status) =>
+                  deliver(current)
+                case _ => funit
+      .recoverWith:
+        case scala.util.control.NonFatal(e) =>
+          logger.error("Challenge recovery will retry this record", e)
+          coll.update.one(selector, $set("recoveryAttempt" -> nowInstant)).void
+      .recover:
+        case scala.util.control.NonFatal(e) => logger.error("Could not record challenge retry", e)
+
   def recover(): Funit = coll
     .find(
       $or(
@@ -258,16 +278,8 @@ final class ChallengeApi(
         )
       )
     )
-    .cursor[KingdomChallenge]()
+    // Put transient failures behind work which has not yet had a chance to run.
+    .sort($sort.asc("recoveryAttempt"))
+    .cursor[Bdoc]()
     .list(20)
-    .flatMap(
-      _.traverse_(c =>
-        queue(c.id):
-          byId(c.id).flatMap:
-            case Some(current) if current.status == "starting" => start(current).void
-            case Some(current)
-                if current.notifyPending && Set("pending", "started").contains(current.status) =>
-              deliver(current)
-            case _ => funit
-      )
-    )
+    .flatMap(_.traverse_(recoverOne))

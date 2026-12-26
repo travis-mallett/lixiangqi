@@ -1,16 +1,35 @@
 package lila.threeKingdoms
 
-/** Archive guest losses without hosting a surviving computer duel. */
+import java.nio.charset.StandardCharsets.UTF_8
+import java.security.MessageDigest
+import java.util.HexFormat
+import play.api.libs.json.Json
+
+/** A validated guest result has no public identity until the server allocates one. */
+final class LocalCompletion private (
+    submission: Option[LocalCompletion.Submission],
+    val receipt: Option[String],
+    build: GameId => KingdomGame
+):
+  private[threeKingdoms] def allocate(): KingdomGame =
+    val id = GameId(scalalib.SecureRandom.nextString(GameId.size))
+    if submission.exists(_.nonce == id.value) then allocate() else build(id)
+
 object LocalCompletion:
-  def game(
-      id: GameId,
+  final case class Submission(nonce: String, scope: String)
+  val source = "local-completion"
+  // Allow all 1,500 compact events including millisecond timestamps and three clock balances.
+  val maxBytes = 144 * 1024
+
+  def apply(
       guest: Kingdom,
       level: Int,
       config: ClockConfig,
       events: Vector[RecordedAction],
       now: Long,
-      elapsed: Long = 0
-  ): Either[String, KingdomGame] =
+      elapsed: Long = 0,
+      submission: Option[Submission] = None
+  ): Either[String, LocalCompletion] =
     val valid =
       level >= 1 && level <= lila.xiangqi.GameVariant.ThreeKingdoms.maxBotLevel && elapsed >= 0 && elapsed <= config.initialSeconds.toLong * 1000 &&
         events.nonEmpty && events.size <= Rules.maxPlies &&
@@ -27,18 +46,39 @@ object LocalCompletion:
         (),
         "invalidRequest"
       )
-    yield KingdomGame(
-      id,
-      Kingdom.values.toVector.map(k =>
-        if k == guest then Seat(None, None, guest = true)
-        else Seat(None, Some(level))
-      ),
-      Position.initial,
-      position,
-      ClockState(events.last.clocks, now - elapsed, config),
-      java.time.Instant.ofEpochMilli(events.head.at),
-      java.time.Instant.ofEpochMilli(now),
-      revision = events.size,
-      events = events,
-      source = "local-completion"
-    ).finishComputerDuel(now)
+    yield
+      // Include all client inputs and omit server time so a retry reproduces its receipt.
+      val receipt = submission.map: s =>
+        val data = Json.arr(
+          s.scope,
+          s.nonce,
+          guest.key,
+          level,
+          config.initialSeconds,
+          config.moveSeconds,
+          elapsed,
+          events.map(e => Json.arr(e.action, e.actor.key, e.at, e.clocks))
+        )
+        HexFormat
+          .of()
+          .formatHex(MessageDigest.getInstance("SHA-256").digest(Json.stringify(data).getBytes(UTF_8)))
+      new LocalCompletion(
+        submission,
+        receipt,
+        id =>
+          KingdomGame(
+            id,
+            Kingdom.values.toVector.map(k =>
+              if k == guest then Seat(None, None, guest = true)
+              else Seat(None, Some(level))
+            ),
+            Position.initial,
+            position,
+            ClockState(events.last.clocks, now - elapsed, config),
+            java.time.Instant.ofEpochMilli(events.head.at),
+            java.time.Instant.ofEpochMilli(now),
+            revision = events.size,
+            events = events,
+            source = LocalCompletion.source
+          ).finishComputerDuel(now)
+      )

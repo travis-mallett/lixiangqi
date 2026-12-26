@@ -3,9 +3,43 @@ package lila.threeKingdoms
 import lila.db.dsl.{ *, given }
 import reactivemongo.api.bson.Macros.Annotations.Key
 import reactivemongo.pekkostream.cursorProducer
+import reactivemongo.api.indexes.{ Index, IndexType }
 
 final class GameRepo(val coll: Coll)(using Executor):
   import BSONHandlers.given
+  private val localReceipt = "localReceipt"
+  // Share an in-flight index build, but allow the next request to retry a failed build.
+  private var receiptIndexBuild: Option[Funit] = None
+  private def receiptIndex: Funit = synchronized:
+    receiptIndexBuild
+      .filterNot(_.value.exists(_.isFailure))
+      .getOrElse:
+        val build = coll.indexesManager
+          .ensure(
+            Index(Seq(localReceipt -> IndexType.Ascending), unique = true, sparse = true)
+          )
+          .void
+        receiptIndexBuild = Some(build)
+        build
+
+  private val publicGame = $doc("source" -> $doc("$ne" -> LocalCompletion.source))
+
+  private[threeKingdoms] def insertLocal(game: KingdomGame, receipt: Option[String]): Funit =
+    require(game.source == LocalCompletion.source && game.position.finished && game.userIds.isEmpty)
+    receiptIndex.flatMap: _ =>
+      val doc = summon[reactivemongo.api.bson.BSONDocumentWriter[KingdomGame]].writeTry(game).get
+      coll.insert.one(doc ++ receipt.fold($empty)(key => $doc(localReceipt -> key))).void
+
+  private[threeKingdoms] def localByReceipt(receipt: String): Fu[Option[KingdomGame]] =
+    coll.one[KingdomGame]($doc(localReceipt -> receipt, "source" -> LocalCompletion.source))
+
+  // Distinguish unreadable game data from a failed read or an available ID.
+  private[threeKingdoms] def existingForStart(id: GameId): Fu[Option[scala.util.Try[KingdomGame]]] =
+    coll
+      .byId[Bdoc](id)
+      .map(_.map: row =>
+        scala.util.Try(summon[reactivemongo.api.bson.BSONDocumentReader[KingdomGame]].readDocument(row).get))
+
   def byId(id: GameId): Fu[Option[KingdomGame]] = coll.byId[KingdomGame](id)
   def byIds(ids: Seq[GameId]): Fu[List[KingdomGame]] =
     if ids.isEmpty then fuccess(Nil) else coll.byOrderedIds[KingdomGame, GameId](ids)(_.id)
@@ -32,7 +66,7 @@ final class GameRepo(val coll: Coll)(using Executor):
   ): Fu[List[KingdomGame]] =
     coll
       .find(
-        user.fold($empty)(id => $doc("users" -> id)) ++
+        user.fold(publicGame)(id => $doc("users" -> id)) ++
           before.fold($empty) { (at, id) =>
             $doc(
               "$or" -> $arr(
@@ -132,7 +166,7 @@ final class GameRepo(val coll: Coll)(using Executor):
   def recentFinished: Fu[List[GamePreview]] =
     coll
       .find(
-        $doc("finished" -> true, "aborted" -> $doc("$ne" -> true)),
+        publicGame ++ $doc("finished" -> true, "aborted" -> $doc("$ne" -> true)),
         Some($doc("position" -> true, "seats" -> true))
       )
       .sort($sort.desc("movedAt"))
@@ -141,7 +175,7 @@ final class GameRepo(val coll: Coll)(using Executor):
   def recentFinishedMinPlies(minPlies: Int): Fu[Option[KingdomGame]] =
     coll
       .find(
-        $doc(
+        publicGame ++ $doc(
           "finished" -> true,
           "aborted" -> $doc("$ne" -> true),
           s"events.${(minPlies - 1).max(0)}" -> $doc("$exists" -> true)

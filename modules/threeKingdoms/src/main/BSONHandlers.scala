@@ -13,6 +13,7 @@ private[lila] object BSONHandlers:
   )
   given BSONDocumentHandler[OpeningTime] = Macros.handler
   given BSONDocumentHandler[ClockConfig] = Macros.handler
+  given BSONDocumentHandler[KingdomChallenge] = Macros.handler
   given BSONDocumentHandler[ClockState] = Macros.handler
   given BSONDocumentHandler[Seat] = Macros.handler
   given BSONDocumentReader[GamePreview] = Macros.reader

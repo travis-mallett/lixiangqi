@@ -4,7 +4,7 @@ import play.api.libs.json.*
 import play.api.libs.EventSource
 import play.api.mvc.*
 import lila.app.{ *, given }
-import lila.threeKingdoms.{ ClockConfig, Kingdom, KingdomChallenge, OpeningTime }
+import lila.threeKingdoms.{ ClockConfig, Kingdom, KingdomChallenge, LocalCompletion, OpeningTime }
 
 final class ThreeKingdoms(env: Env) extends LilaController(env):
   private val feature = env.threeKingdoms
@@ -249,11 +249,11 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
       )
   }
 
-  def completeLocal = OpenBodyOf(parse.json(512 * 1024)): ctx ?=>
+  def completeLocal = OpenBodyOf(parse.json(LocalCompletion.maxBytes)): ctx ?=>
     completionLimit(ctx.ip, rateLimited):
       val body = ctx.body.body
       val parsed = for
-        id <- (body \ "id").asOpt[String].filter(_.matches("[A-Za-z0-9]{8}"))
+        nonce <- (body \ "id").validateOpt[String].asOpt.filter(_.forall(_.matches("[A-Za-z0-9]{8}")))
         guest <- (body \ "guest").asOpt[String].flatMap(Kingdom.fromKey)
         level <- (body \ "level").asOpt[Int]
         elapsed <- (body \ "elapsed").asOpt[Long]
@@ -266,12 +266,14 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
             at <- (e \ "at").asOpt[Long]
             clocks <- (e \ "clocks").asOpt[Vector[Long]]
           yield lila.threeKingdoms.RecordedAction(action, actor, at, clocks)
-        game <- lila.threeKingdoms.LocalCompletion
-          .game(GameId(id), guest, level, config, events, nowMillis, elapsed)
-          .toOption
-      yield game
-      parsed.fold(fuccess(BadRequest(jsonError("invalidRequest")))): game =>
-        feature.maker.completeLocal(game).map(g => Created(feature.json(g, history = true)))
+        submission = nonce.map: key =>
+          val scope =
+            ctx.req.session.get(env.security.api.sessionIdKey).fold(s"ip:${ctx.ip}")(sid => s"session:$sid")
+          LocalCompletion.Submission(key, scope)
+        result <- LocalCompletion(guest, level, config, events, nowMillis, elapsed, submission).toOption
+      yield result
+      parsed.fold(fuccess(BadRequest(jsonError("invalidRequest")))): result =>
+        feature.maker.completeLocal(result).map(g => Created(feature.json(g, history = true)))
 
   def createChallenge = AuthOrScopedBodyWithParser(parse.json)(_.Mobile.Play) { ctx ?=> me ?=>
     limit.setupPost(ctx.ip, rateLimited):
