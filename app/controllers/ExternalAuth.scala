@@ -7,7 +7,7 @@ import play.api.mvc.*
 import lila.app.{ *, given }
 import lila.security.{ IsPwned, LoginCandidate, PasswordAndToken }
 import lila.security.ExternalLogin.*
-import lila.security.StepUpAuth.linkCookieName
+import lila.security.StepUpAuth.linkCookie
 import lila.core.security.ClearPassword
 import lila.memo.RateLimit
 import lila.core.net.IpAddress
@@ -24,7 +24,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
   private val tokens = Form(single("token" -> optional(text)))
   private val passwordForm = Form(tuple("password" -> text, "token" -> optional(text)))
 
-  private def browser(using ctx: Context) = ctx.req.cookies.get(cookieName).map(_.value)
+  private def browser(using ctx: Context) = ctx.req.cookies.get(cookie.name).map(_.value)
   private def session(using ctx: Context) = ctx.req.session.get("sessionId").getOrElse("")
   private def failure(using Context) = BadRequest.page(ui.error)
 
@@ -54,7 +54,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
         val binding = random()
         fuccess(
           Redirect(service.begin(p, binding, purpose, returnTo)).withCookies(
-            env.security.lilaCookie.cookie(cookieName, binding, maxAge = Some(600), httpOnly = Some(true))
+            cookie.make(binding)
           )
         )
 
@@ -185,7 +185,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                     else
                       proof.confirmWeb(user, pending.returnTo, provider = true)
                       Redirect(pending.returnTo).toFuccess
-            result.map(_.discardingCookies(env.security.lilaCookie.discard(cookieName)))
+            result.map(_.discardingCookies(cookie.discard))
         case LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken =>
           rejectToken(binding, pending)
         case _ => failure
@@ -378,13 +378,13 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
           s"${routes.Auth.login.url}?method=password&referrer=${routes.ExternalAuth.linkExisting.url}"
         )
           .withCookies(
-            env.security.lilaCookie.cookie(linkCookieName, binding, maxAge = Some(600), httpOnly = Some(true))
+            linkCookie.make(binding)
           )
           .toFuccess).getOrElse(failure)
 
   private def existingPending(using ctx: Context): Option[(String, Pending)] =
     for
-      binding <- ctx.req.cookies.get(linkCookieName).map(_.value)
+      binding <- ctx.req.cookies.get(linkCookie.name).map(_.value)
       pending <- service.getPending(binding).filter(_.purpose == Purpose.Login)
     yield binding -> pending
 
@@ -424,8 +424,8 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                       notifyChange(me.value, linked = true)
                       Redirect(pending.returnTo)
                         .discardingCookies(
-                          env.security.lilaCookie.discard(linkCookieName),
-                          env.security.lilaCookie.discard(cookieName)
+                          linkCookie.discard,
+                          cookie.discard
                         )
                         .toFuccess
                     case false => failure
@@ -433,10 +433,10 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
 
   def cancel = OpenBody:
     browser.foreach(service.clear)
-    ctx.req.cookies.get(linkCookieName).foreach(c => service.clear(c.value))
+    ctx.req.cookies.get(linkCookie.name).foreach(c => service.clear(c.value))
     Redirect(routes.Auth.login)
       .discardingCookies(
-        env.security.lilaCookie.discard(cookieName),
-        env.security.lilaCookie.discard(linkCookieName)
+        cookie.discard,
+        linkCookie.discard
       )
       .toFuccess

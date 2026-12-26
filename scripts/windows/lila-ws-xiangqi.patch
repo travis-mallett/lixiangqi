@@ -1,7 +1,7 @@
 diff --git a/build.sbt b/build.sbt
 --- a/build.sbt
 +++ b/build.sbt
-@@ -9,7 +9,11 @@
+@@ -9,7 +9,11 @@ inThisBuild(
    )
  )
  
@@ -14,15 +14,16 @@ diff --git a/build.sbt b/build.sbt
  val arch = if (sys.props.get("os.arch").exists(_.startsWith("aarch64"))) "aarch-64" else "x86-64"
  val arch_ = arch.replace("-", "_")
  
-@@ -23,6 +27,15 @@
+@@ -23,6 +27,16 @@ lazy val `lila-ws` = project
    .enablePlugins(JavaAppPackaging, DockerPlugin, BuildInfoPlugin)
    .settings(
      name := "lila-ws",
 +    Compile / unmanagedSourceDirectories ++= {
 +      val root = file(sys.props.getOrElse("lixiangqi.source",
 +        sys.error("Set -Dlixiangqi.source to the LiXiangQi source checkout")))
-+      val sources = List("xiangqi", "threeKingdomsCore").map(root / "modules" / _ / "src" / "main")
-+      require(sources.forall(_.isDirectory), s"Native game sources not found: $sources")
++      val sources = List("xiangqi", "threeKingdomsCore").map(root / "modules" / _ / "src" / "main") :+
++        (root / "modules" / "security" / "src" / "main" / "session")
++      require(sources.forall(_.isDirectory), s"Shared sources not found: $sources")
 +      sources
 +    },
 +    Compile / unmanagedResourceDirectories += file(sys.props("lixiangqi.source")) /
@@ -30,7 +31,7 @@ diff --git a/build.sbt b/build.sbt
      organization := "org.lichess",
      resolvers += Resolver.sonatypeCentralSnapshots,
      resolvers += "jitpack".at("https://jitpack.io"),
-@@ -30,7 +41,6 @@
+@@ -30,7 +44,6 @@ lazy val `lila-ws` = project
      libraryDependencies ++= Seq(
        ("org.reactivemongo" %% "reactivemongo" % "1.1.0-RC20")
          .exclude("org.scala-lang.modules", "scala-java8-compat_2.13"),
@@ -38,7 +39,7 @@ diff --git a/build.sbt b/build.sbt
        "io.lettuce" % "lettuce-core" % "7.6.0.RELEASE",
        "io.netty" % "netty-handler" % nettyVersion,
        "io.netty" % "netty-codec-http" % nettyVersion,
-@@ -54,7 +64,9 @@
+@@ -54,7 +67,9 @@ lazy val `lila-ws` = project
        "com.softwaremill.macwire" %% "macros" % "2.6.7" % "provided",
        "com.roundeights" %% "hasher" % "1.3.1",
        "org.scalameta" %% "munit" % "1.3.4" % Test
@@ -49,7 +50,7 @@ diff --git a/build.sbt b/build.sbt
      scalacOptions := Seq(
        "-encoding",
        "utf-8",
-@@ -68,6 +80,9 @@
+@@ -68,6 +83,9 @@ lazy val `lila-ws` = project
        "-Wunused:all"
      ),
      javaOptions ++= Seq("-Xms32m", "-Xmx256m"),
@@ -1361,10 +1362,19 @@ new file mode 100644
 +      assert(ClientOut.parse(Json.stringify(input)).get.isInstanceOf[ClientOut.Unexpected])
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9","revision":42}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
-index 80d2623..2773fb5 100644
+index 80d2623..7c7e03c 100644
 --- a/src/main/scala/Auth.scala
 +++ b/src/main/scala/Auth.scala
-@@ -18,11 +18,11 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -7,6 +7,8 @@ import reactivemongo.api.bson.*
+ import scala.jdk.CollectionConverters.given
+ 
+ import util.RequestHeader
++import lila.security.session.BrowserSession
++import java.time.Instant
+ 
+ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Executor):
+ 
+@@ -18,104 +20,154 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
      then Future.successful(None)
      else
        sessionIdFromReq(req) match
@@ -1378,7 +1388,11 @@ index 80d2623..2773fb5 100644
              case None => Future.successful(None)
  
    def sidFromReq(req: RequestHeader): Option[String] =
-@@ -33,67 +33,101 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+-    req
+-      .cookie(cookieName)
++    browserCookie(req)
+       .flatMap:
+         case sidRegex(id) => Some(id)
          case _ => None
  
    private def sriFromReq(req: RequestHeader): Option[Sri] =
@@ -1402,23 +1416,40 @@ index 80d2623..2773fb5 100644
 -              .getOrElse:
 -                seenAt.set(user, None)
 -                user
+-
+-  private val sessionAuthDbProj = Some(BSONDocument("_id" -> false, "user" -> true))
+-  private val tokenAuthDbProj = Some(BSONDocument("_id" -> false, "userId" -> true, "scopes" -> true))
 +    val session = SocketAuth.cookie(sid):
-+      mongo.security(_.withReadPreference(reactivemongo.api.ReadPreference.primary)
-+        .find(BSONDocument("_id" -> sid, "up" -> true), sessionAuthDbProj).one[BSONDocument])
-+        .map(_.flatMap(_.getAsOpt[User.Id]("user")))
++      mongo.security: coll =>
++        BrowserSession.read(coll, sid).flatMap:
++          case None => Future.successful(None)
++          case Some(record) =>
++            val now = Instant.now
++            val user = User.Id(record.user)
++            // Only consult roles between the two deadlines.
++            val eligible =
++              if record.active(now, staff = true) then Future.successful(true)
++              else mongo.user:
++                _.withReadPreference(reactivemongo.api.ReadPreference.primary)
++                  .find(BSONDocument("_id" -> user, "roles.0" -> BSONDocument("$exists" -> false)),
++                    Some(BSONDocument("_id" -> true))).one[BSONDocument].map(_.isDefined)
++            eligible.flatMap:
++              case false => Future.successful(None)
++              case true if record.needsRefresh(now) =>
++                record.refresh(coll, sid, now).map(valid => Option.when(valid)(user))
++              case true => Future.successful(Some(user))
 +    session.map:
 +      _.map: (owner, credential) =>
 +        val user = Impersonations.get(owner.into(User.ModId)).getOrElse:
 +          seenAt.set(owner, None)
 +          owner
 +        Success.Cookie(user, credential)
- 
-   private val sessionAuthDbProj = Some(BSONDocument("_id" -> false, "user" -> true))
--  private val tokenAuthDbProj = Some(BSONDocument("_id" -> false, "userId" -> true, "scopes" -> true))
++
 +  private val tokenAuthDbProj =
 +    Some(BSONDocument("_id" -> false, "userId" -> true, "scopes" -> true, "expires" -> true))
  
    private val cookieName = config.getString("cookie.name")
++  private val hostCookieName = "__Host-" + cookieName
  
    private val bearerSigners = config.getStringList("oauth.secrets").asScala.toList.map(Algo.hmac)
  
@@ -1482,6 +1513,10 @@ index 80d2623..2773fb5 100644
 -        yield
 -          seenAt.set(id, Some(tokenId))
 -          Success.OAuth(id, scopes.mkString(","))
+-
+-  private def sessionIdFromReq(req: RequestHeader): Option[String] =
+-    req
+-      .cookie(cookieName)
 +          credential = SocketAuth.Credential(
 +            lease,
 +            doc.getAsOpt[java.time.Instant]("expires"),
@@ -1503,10 +1538,24 @@ index 80d2623..2773fb5 100644
 +              Option.when(user.isDefined && credential.active):
 +                seenAt.set(id, Some(tokenId))
 +                Success.OAuth(id, scopes.mkString(","), credential)
++
++  private[ws] def sessionIdFromReq(req: RequestHeader): Option[String] =
++    browserCookie(req)
+       .flatMap:
+         case sessionIdRegex(id) => Some(id)
+         case _ => None
+-      .orElse(req.queryParameter(sessionIdKey))
++
++  private def browserCookie(req: RequestHeader): Option[String] =
++    req.cookie(hostCookieName).orElse(req.cookie(cookieName))
  
-   private def sessionIdFromReq(req: RequestHeader): Option[String] =
-     req
-@@ -111,11 +145,12 @@ object Auth:
+ object Auth:
+   private val sessionIdKey = "sessionId"
+-  private val sessionIdRegex = s"""$sessionIdKey=(\\w+)""".r.unanchored
++  private val sessionIdRegex = s"""(?:^|[-&])$sessionIdKey=(\\w+)(?=&|\\z)""".r.unanchored
+   private val sidKey = "sid"
+-  private val sidRegex = s"""$sidKey=(\\w+)""".r.unanchored
++  private val sidRegex = s"""(?:^|[-&])$sidKey=(\\w+)(?=&|\\z)""".r.unanchored
    private val appealPrefix = "appeal:"
  
    val mobileScope = "web:mobile"
@@ -1701,10 +1750,10 @@ index 04f2584..c3c2eda 100644
 +  )
 diff --git a/src/test/scala/MobilePlayAuthTest.scala b/src/test/scala/MobilePlayAuthTest.scala
 new file mode 100644
-index 0000000..707da2a
+index 0000000..d6a7787
 --- /dev/null
 +++ b/src/test/scala/MobilePlayAuthTest.scala
-@@ -0,0 +1,171 @@
+@@ -0,0 +1,207 @@
 +package lila.ws
 +
 +import com.typesafe.config.ConfigFactory
@@ -1719,6 +1768,37 @@ index 0000000..707da2a
 +    IpAddress("127.0.0.1"),
 +    RequestHeader.Headers("", "LiXiangQi-Mobile/0.1", None, Some(s"Bearer $bearer"))
 +  )
++
++  test("browser authentication reads exact names and prefers the host cookie for both identities"):
++    def cookies(value: String) = new RequestHeader(
++      RequestUri("/socket/v5?sri=abcdefghijklmnop&sessionId=ignored"),
++      IpAddress("127.0.0.1"),
++      RequestHeader.Headers("", "browser", Some(value), None)
++    )
++    val legacy = "lila2=signed-sid=guest&sessionId=previous"
++    val host = "__Host-lila2=signed-sessionId=current&sid=newguest"
++    assertEquals(auth.sessionIdFromReq(cookies(legacy)), Some("previous"))
++    assertEquals(auth.sidFromReq(cookies(legacy)), Some("guest"))
++    List(host, s"$legacy; $host", s"$host; $legacy").foreach: header =>
++      assertEquals(auth.sessionIdFromReq(cookies(header)), Some("current"))
++      assertEquals(auth.sidFromReq(cookies(header)), Some("newguest"))
++    List("x" + legacy, "lila2=signed-notsessionId=test", s"$legacy; __Host-lila2=signed-sid=guest").foreach: header =>
++      assertEquals(auth.sessionIdFromReq(cookies(header)), None)
++    assertEquals(auth.sessionIdFromReq(request("/socket/v5?sessionId=unused", "unused")), None)
++
++  test("browser session deadlines apply to new upgrades and lease rechecks"):
++    import java.time.Instant
++    import java.time.temporal.ChronoUnit.DAYS
++    val now = Instant.now
++    def valid(age: Long, idle: Long, staff: Boolean) =
++      lila.security.session.BrowserSession("user", false, now.minus(age, DAYS), now.minus(idle, DAYS))
++        .active(now, staff)
++    assert(valid(59, 29, true))
++    assert(!valid(59, 30, true))
++    assert(!valid(60, 0, true))
++    assert(valid(89, 59, false))
++    assert(!valid(89, 60, false))
++    assert(!valid(90, 0, false))
 +
 +  test("raw native bearer grants only the lobby play scope"):
 +    val parsed = auth.bearerFromHeader(request("/lobby/socket/v5?sri=abcdefghijklmnop", "test-token"))
@@ -1874,7 +1954,12 @@ index 0000000..707da2a
 +      assertEquals(reads, 2)
 +
 +  test("OAuth audit entries cannot be used as socket sessions"):
-+    auth(request("/lobby/socket/v5?sri=abcdefghijklmnop&sessionId=TOK-fixture", "unused")).map: user =>
++    val req = new RequestHeader(
++      RequestUri("/lobby/socket/v5?sri=abcdefghijklmnop"),
++      IpAddress("127.0.0.1"),
++      RequestHeader.Headers("", "browser", Some("lila2=signed-sessionId=TOK-fixture"), None)
++    )
++    auth(req).map: user =>
 +      assertEquals(user, None)
 diff --git a/src/test/scala/PresenceTest.scala b/src/test/scala/PresenceTest.scala
 new file mode 100644
@@ -2541,10 +2626,22 @@ index 1f70ab4..155fedb 100644
      private val queue = java.util.concurrent.ConcurrentLinkedQueue[Channel]()
      private val size = java.util.concurrent.atomic.AtomicInteger()
 diff --git a/src/main/scala/util/RequestHeader.scala b/src/main/scala/util/RequestHeader.scala
-index 0994d7f..ab9b80a 100644
+index 0994d7f..324f025 100644
 --- a/src/main/scala/util/RequestHeader.scala
 +++ b/src/main/scala/util/RequestHeader.scala
-@@ -40,11 +40,25 @@ final class RequestHeader(val uri: RequestUri, val ip: IpAddress, val headers: R
+@@ -21,9 +21,8 @@ final class RequestHeader(val uri: RequestUri, val ip: IpAddress, val headers: R
+   def cookie(name: String): Option[String] = for
+     encoded <- headers.cookie
+     cookies = ServerCookieDecoder.LAX.decode(encoded)
+-    cookie <- cookies.asScala.find(_.name.contains(name))
+-    value <- Some(cookie.value).filter(_.nonEmpty)
+-  yield value
++    cookie <- cookies.asScala.find(_.name == name)
++  yield cookie.value
+ 
+   def queryParameter(name: String): Option[String] =
+     Option(qsd.parameters.get(name)).map(_.get(0)).filter(_.nonEmpty)
+@@ -40,11 +39,25 @@ final class RequestHeader(val uri: RequestUri, val ip: IpAddress, val headers: R
      case RequestHeader.lichessMobileSriRegex(sri) => Some(sri)
      case _ => None
  
@@ -2572,7 +2669,7 @@ index 0994d7f..ab9b80a 100644
  
    override def toString = s"$name origin: ${headers.origin}"
  
-@@ -55,7 +69,7 @@ object RequestHeader:
+@@ -55,7 +68,7 @@ object RequestHeader:
  
    private val t3WebOrigins = Set("http://localhost:3003", "https://taketaketake.com")
  

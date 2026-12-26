@@ -51,6 +51,45 @@ class SessionRevocationTest extends munit.FunSuite:
         await(coll.insert.one($doc("_id" -> audit, "user" -> alice, "up" -> true, "date" -> nowInstant)))
         List(origin, peer).foreach: store =>
           assertEquals(await(store.authInfo(audit)), None)
+        val old = SessionId("older-browser")
+        val past = nowInstant.minusDays(650)
+        await(coll.insert.one($doc("_id" -> old, "user" -> alice, "up" -> true, "date" -> past)))
+        val competing = List(origin.authInfo(old), peer.authInfo(old)).map(f => await(f).get)
+        assertEquals(competing.distinct.size, 1)
+        val info = competing.head
+        assert(info.session.createdAt.isAfter(past))
+        assertEquals(info.session.createdAt, info.session.lastSeen)
+        assert(await(origin.accept(old, info, staff = true)))
+
+        def dated(key: String, age: Int, idle: Int) =
+          val id = SessionId(key)
+          await(
+            coll.insert.one(
+              $doc(
+                "_id" -> id,
+                "user" -> alice,
+                "up" -> true,
+                "date" -> nowInstant.minusDays(idle),
+                "createdAt" -> nowInstant.minusDays(age)
+              )
+            )
+          )
+          id
+        val sliding = dated("sliding", 50, 2)
+        val current = await(origin.authInfo(sliding)).get
+        assert(await(origin.accept(sliding, current, staff = true)))
+        val updated = await(origin.authInfo(sliding)).get
+        assertEquals(updated.session.createdAt, current.session.createdAt)
+        assert(updated.session.lastSeen.isAfter(current.session.lastSeen))
+        await(coll.update.one($id(sliding), $set("up" -> false)))
+        assert(!await(peer.accept(sliding, current, staff = true)))
+        List(dated("staff-idle", 40, 31), dated("staff-limit", 61, 0)).foreach: id =>
+          val expired = await(origin.authInfo(id)).get
+          assert(!await(origin.accept(id, expired, staff = true)))
+          assertEquals(await(peer.authInfo(id)), Some(expired))
+        List(dated("idle", 75, 61), dated("limit", 91, 0)).foreach: id =>
+          assertEquals(await(origin.authInfo(id)), None)
+
         warm(first, alice)
         warm(second, alice)
         warm(third, alice)

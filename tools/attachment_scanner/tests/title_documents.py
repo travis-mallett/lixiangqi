@@ -9,12 +9,10 @@ from PIL import Image
 
 
 def browser(site, name, roles=()):
-    user = site.user(name)
+    headers, _ = site.login(name)
     if roles:
-        site.db.user4.update_one({"_id": user}, {"$set": {"roles": list(roles), "totp": secrets.token_bytes(20)}})
-    sid = secrets.token_hex(20)
-    site.db.security.insert_one({"_id": sid, "user": user, "up": True, "date": datetime.now(timezone.utc)})
-    return {"sessionId": sid, "Origin": f"http://127.0.0.1:{site.port}", "Accept": "text/html"}
+        site.db.user4.update_one({"_id": name}, {"$set": {"roles": list(roles), "totp": secrets.token_bytes(20)}})
+    return headers
 
 
 def verify_title_documents(site):
