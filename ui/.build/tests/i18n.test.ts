@@ -36,10 +36,12 @@ test('localized bundles refresh source fallbacks even when the source bundle is 
     '<plurals name="moves"><item quantity="one">%s move</item><item quantity="other">%s moves</item></plurals>';
   await fixture(
     'source/site.xml',
-    xml({ yourTurn: 'Your turn', title: 'Title: %1$s. By: %2$s' }).replace(
-      '</resources>',
-      count + '</resources>',
-    ),
+    xml({
+      xInvitedYouToY: 'Invitation',
+      xiangqi: 'Xiangqi',
+      yourTurn: 'Your turn',
+      title: 'Title: %1$s. By: %2$s',
+    }).replace('</resources>', count + '</resources>'),
   );
   await fixture('dest/site/ja-JP.xml', xml({ yourTurn: 'Your turn' }));
   await fixture('dest/site/en-US.xml', xml({ yourTurn: 'Your turn' }));
@@ -56,7 +58,19 @@ test('localized bundles refresh source fallbacks even when the source bundle is 
     namedExports: { updateManifest() {} },
   });
   const { i18n } = await import('../src/i18n.ts');
+  // On a Turkish host, xInvitedYouToY sorts before xiangqi with the default collator.
+  const compare = String.prototype.localeCompare;
+  const locale = t.mock.method(
+    String.prototype,
+    'localeCompare',
+    function (this: string, other: string, locales?: Intl.LocalesArgument, options?: Intl.CollatorOptions) {
+      return compare.call(this, other, locales ?? 'tr', options);
+    },
+  );
   await i18n();
+  locale.mock.restore();
+  const declarations = await readFile(join(root, 'types/lichess/i18n.d.ts'), 'utf8');
+  assert.match(declarations, /xiangqi: string;[\s\S]*xInvitedYouToY: string;/);
   const context = { window: {} } as {
     window: {
       i18n: { site: { moves: (n: number) => string; title: (name: string, author: string) => string } };

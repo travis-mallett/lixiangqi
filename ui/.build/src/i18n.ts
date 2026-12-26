@@ -16,6 +16,7 @@ type Plural = Record<PluralMode, string>;
 type Dict = Map<string, string | Plural>;
 
 const generator = fs.statSync(import.meta.filename);
+const keyOrder = new Intl.Collator('en');
 const formatStringRe = /%(?:[\d]\$)?s/;
 
 let dicts = new Map<string, Dict>();
@@ -183,7 +184,7 @@ function parseXml(xmlData: string): Map<string, string | Plural> {
     }
     i18nMap.set(plural.name, group as Plural);
   }
-  return new Map([...i18nMap.entries()].sort(([a], [b]) => a.localeCompare(b)));
+  return new Map([...i18nMap.entries()].sort(([a], [b]) => keyOrder.compare(a, b)));
 }
 
 async function minify(js: string): Promise<string> {
