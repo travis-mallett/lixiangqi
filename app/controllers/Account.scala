@@ -207,7 +207,7 @@ final class Account(
   }
 
   def passwd = Auth { ctx ?=> me ?=>
-    if !env.security.externalLogin.confirmed(me.userId) then
+    if !env.security.stepUp.confirmed(me.value, routes.Account.passwd.url) then
       Redirect(routes.ExternalAuth.reauthenticate(Some(routes.Account.passwd.url))).toFuccess
     else
       env.security.externalIdentities
@@ -217,7 +217,7 @@ final class Account(
   }
 
   def passwdApply = AuthBody { ctx ?=> me ?=>
-    if !env.security.externalLogin.confirmed(me.userId) then
+    if !env.security.stepUp.confirmed(me.value, routes.Account.passwd.url) then
       Redirect(routes.ExternalAuth.reauthenticate(Some(routes.Account.passwd.url))).toFuccess
     else
       auth.HasherRateLimit:
@@ -227,15 +227,18 @@ final class Account(
             FormFuResult(env.security.forms.passwdResetForMe)(err =>
               renderPage(pages.password(err, hasPassword))
             ): data =>
-              val newPass = ClearPassword(data.newPasswd1)
-              for
-                _ <- env.security.authenticator.setPassword(me, newPass)
-                _ = env.mailer.automaticEmail.passwordChanged(me.value).logFailure(lila.security.loggerAuth)
-                _ <- env.mod.logApi.setPassword
-                _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
-                pwned <- env.security.pwned.isPwned(newPass)
-                res <- refreshSessionId(Redirect(routes.ExternalAuth.index).flashSuccess, pwned)
-              yield res
+              if !env.security.stepUp.take(me.value, routes.Account.passwd.url) then
+                Redirect(routes.ExternalAuth.reauthenticate(Some(routes.Account.passwd.url))).toFuccess
+              else
+                val newPass = ClearPassword(data.newPasswd1)
+                for
+                  _ <- env.security.authenticator.setPassword(me, newPass)
+                  _ = env.mailer.automaticEmail.passwordChanged(me.value).logFailure(lila.security.loggerAuth)
+                  _ <- env.mod.logApi.setPassword
+                  _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(me.userId, None)
+                  pwned <- env.security.pwned.isPwned(newPass)
+                  res <- refreshSessionId(Redirect(routes.ExternalAuth.index).flashSuccess, pwned)
+                yield res
   }
 
   private def refreshSessionId(result: Result, pwned: IsPwned, preserveMobilePush: Boolean = false)(using
@@ -248,17 +251,34 @@ final class Account(
     sessionId <- env.security.api.saveAuthentication(me, ctx.mobileApiVersion, pwned)
   yield result.withCookies(env.security.lilaCookie.session(env.security.api.sessionIdKey, sessionId.value))
 
-  private def emailForm(using me: Me, ctx: Context) =
-    env.user.repo.email(me).flatMap(env.security.forms.changeEmail)
+  private def webAccount(using Me, Context) = env.security.forms.webAccount
+
+  // A passwordless account has already completed the provider's confirmation and
+  // any required second factor. Password forms verify that factor here instead.
+  private def protectedAction[A](form: Form[A], passwordless: Boolean, requireCode: Boolean = true)(
+      invalid: Form[A] => Fu[Result]
+  )(run: A => Fu[Result])(using ctx: BodyContext[?], me: Me): Fu[Result] =
+    bindForm(form)(
+      invalid,
+      data =>
+        if passwordless || !requireCode then run(data)
+        else
+          totp
+            .verifyIfEnabled(me.value, auth.submittedCode)
+            .flatMap:
+              if _ then run(data)
+              else invalid(form.withError("token", "invalidAuthenticationCode"))
+    )
 
   def email = Auth { _ ?=> me ?=>
     if getBool("check")
     then Ok.page(renderCheckYourEmail).map(_.hasPersonalData)
     else
       for
-        f <- emailForm
+        account <- webAccount
+        previous <- env.user.repo.email(me)
         managed <- env.clas.api.student.isManaged(me)
-        res <- Ok.page(pages.email(f, managed))
+        res <- Ok.page(pages.email(account.changeEmail(previous), managed, account.passwordless))
       yield res.hasPersonalData
   }
 
@@ -274,9 +294,12 @@ final class Account(
     auth.HasherRateLimit:
       for
         _ <- env.security.forms.preloadEmailDns()
-        form <- emailForm
+        account <- webAccount
+        previous <- env.user.repo.email(me)
         managed <- env.clas.api.student.isManaged(me)
-        res <- FormFuResult(form)(err => renderPage(pages.email(err, managed))): data =>
+        res <- protectedAction(account.changeEmail(previous), account.passwordless)(err =>
+          BadRequest.page(pages.email(err, managed, account.passwordless))
+        ): data =>
           val newUserEmail = lila.security.EmailConfirm.UserEmail(me.username, data.email)
           auth.EmailConfirmRateLimit(newUserEmail, ctx.req, rateLimited):
             env.security.emailChange
@@ -338,19 +361,20 @@ final class Account(
 
   private def totp = env.security.totp
 
-  private def setupPage(form: Form[TwoFactor], secret: String)(using Context, Me) =
-    views.account.twoFactor.setup(form.copy(data = Map("secret" -> secret)))
+  private def setupPage(form: Form[TwoFactor], secret: String, passwordless: Boolean)(using Context, Me) =
+    views.account.twoFactor.setup(form.copy(data = Map("secret" -> secret)), passwordless)
 
   def twoFactor = Auth { ctx ?=> me ?=>
     if me.totpSecret.isDefined then
-      env.security.forms.disableTwoFactor.flatMap: f =>
-        Ok.page(views.account.twoFactor.disable(f))
+      webAccount.flatMap: account =>
+        Ok.page(views.account.twoFactor.disable(account.disableTwoFactor, account.passwordless))
     else
       ctx.req.session.get(env.security.api.sessionIdKey) match
         case None => Forbidden.toFuccess
         case Some(binding) =>
-          env.security.forms.setupTwoFactor.flatMap: f =>
-            Ok.page(setupPage(f, totp.issue(me.userId, binding))).map(_.noCache)
+          webAccount.flatMap: account =>
+            Ok.page(setupPage(account.setupTwoFactor, totp.issue(me.userId, binding), account.passwordless))
+              .map(_.noCache)
   }
 
   def setupTwoFactor = AuthBody { ctx ?=> me ?=>
@@ -358,10 +382,11 @@ final class Account(
       ctx.req.session.get(env.security.api.sessionIdKey) match
         case None => Forbidden.toFuccess
         case Some(binding) =>
-          env.security.forms.setupTwoFactor.flatMap: form =>
+          webAccount.flatMap: account =>
+            val form = account.setupTwoFactor
             def invalid(err: Form[TwoFactor]) =
               val secret = totp.pending(me.userId, binding).getOrElse(totp.issue(me.userId, binding))
-              BadRequest.page(setupPage(err, secret)).map(_.noCache)
+              BadRequest.page(setupPage(err, secret, account.passwordless)).map(_.noCache)
             bindForm(form)(
               invalid,
               data =>
@@ -380,75 +405,77 @@ final class Account(
 
   def regenerateRecoveryCodes = AuthBody { ctx ?=> me ?=>
     auth.HasherRateLimit:
-      env.security.forms.disableTwoFactor.flatMap: form =>
-        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err))): (_, token) =>
-          totp
-            .regenerate(me.value, token)
-            .flatMap:
-              case Some(codes) => Ok.page(views.account.twoFactor.recovery(codes)).map(_.noCache)
-              case None =>
-                BadRequest.page(
-                  views.account.twoFactor.disable(form.withError("token", "invalidAuthenticationCode"))
-                )
+      webAccount.flatMap: account =>
+        val form = account.disableTwoFactor
+        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err, account.passwordless))):
+          (_, token) =>
+            totp
+              .regenerate(me.value, token)
+              .flatMap:
+                case Some(codes) => Ok.page(views.account.twoFactor.recovery(codes)).map(_.noCache)
+                case None =>
+                  BadRequest.page(
+                    views.account.twoFactor
+                      .disable(form.withError("token", "invalidAuthenticationCode"), account.passwordless)
+                  )
   }
 
   def disableTwoFactor = AuthBody { ctx ?=> me ?=>
     auth.HasherRateLimit:
-      env.security.forms.disableTwoFactor.flatMap: form =>
-        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err))): (_, token) =>
-          totp
-            .disable(me.value, token)
-            .flatMap:
-              case false =>
-                BadRequest.page(
-                  views.account.twoFactor.disable(form.withError("token", "invalidAuthenticationCode"))
-                )
-              case true =>
-                refreshSessionId(
-                  Redirect(routes.Account.twoFactor).flashSuccess,
-                  IsPwned.No,
-                  preserveMobilePush = true
-                )
+      webAccount.flatMap: account =>
+        val form = account.disableTwoFactor
+        FormFuResult(form)(err => renderPage(views.account.twoFactor.disable(err, account.passwordless))):
+          (_, token) =>
+            totp
+              .disable(me.value, token)
+              .flatMap:
+                case false =>
+                  BadRequest.page(
+                    views.account.twoFactor
+                      .disable(form.withError("token", "invalidAuthenticationCode"), account.passwordless)
+                  )
+                case true =>
+                  refreshSessionId(
+                    Redirect(routes.Account.twoFactor).flashSuccess,
+                    IsPwned.No,
+                    preserveMobilePush = true
+                  )
   }
 
   def close = Auth { _ ?=> me ?=>
     for
       managed <- env.clas.api.student.isManaged(me)
-      form <- env.security.forms.closeAccount
-      res <- Ok.page(pages.close(form, managed))
+      account <- webAccount
+      res <- Ok.page(pages.close(account.closeAccount, managed, account.passwordless))
     yield res
   }
 
   def closeConfirm = AuthBody { ctx ?=> me ?=>
     NotManaged:
       auth.HasherRateLimit:
-        env.security.forms.closeAccount.flatMap: form =>
-          FormFuResult(form)(err => renderPage(pages.close(err, managed = false))): (token, forever) =>
-            totp
-              .verifyIfEnabled(me.value, token)
-              .flatMap:
-                case false =>
-                  BadRequest.page(
-                    pages.close(form.withError("token", "invalidAuthenticationCode"), managed = false)
-                  )
-                case true =>
-                  for _ <- env.api.accountTermination.disable(me.value, forever = forever)
-                  yield Redirect(routes.Lobby.home).withCookies(env.security.lilaCookie.newSession)
+        webAccount.flatMap: account =>
+          protectedAction(account.closeAccount, account.passwordless)(err =>
+            BadRequest.page(pages.close(err, managed = false, account.passwordless))
+          ): (_, forever) =>
+            for _ <- env.api.accountTermination.disable(me.value, forever = forever)
+            yield Redirect(routes.Lobby.home).withCookies(env.security.lilaCookie.newSession)
   }
 
   def delete = Auth { _ ?=> me ?=>
     for
       managed <- env.clas.api.student.isManaged(me)
-      form <- env.security.forms.deleteAccount
-      res <- Ok.page(pages.delete(form, managed))
+      account <- webAccount
+      res <- Ok.page(pages.delete(account.deleteAccount, managed, account.passwordless))
     yield res
   }
 
   def deleteConfirm = AuthBody { ctx ?=> me ?=>
     NotManaged:
       auth.HasherRateLimit:
-        env.security.forms.deleteAccount.flatMap: form =>
-          FormFuResult(form)(err => renderPage(pages.delete(err, managed = false))): _ =>
+        webAccount.flatMap: account =>
+          protectedAction(account.deleteAccount, account.passwordless)(err =>
+            BadRequest.page(pages.delete(err, managed = false, account.passwordless))
+          ): _ =>
             for _ <- env.api.accountTermination.scheduleDelete(me.value)
             yield Redirect(routes.Account.deleteDone).withCookies(env.security.lilaCookie.newSession)
   }
@@ -461,9 +488,9 @@ final class Account(
   def kid = Auth { _ ?=> me ?=>
     for
       managed <- env.clas.api.student.isManaged(me)
-      form <- env.security.forms.toggleKid
+      account <- webAccount
       content <- env.cms.renderKey("kid-mode")
-      page <- Ok.page(pages.kid(me, form, managed, content.map(_.html)))
+      page <- Ok.page(pages.kid(me, account.toggleKid, managed, content.map(_.html), account.passwordless))
     yield page
   }
   def apiKid = Scoped(_.Preference.Read) { _ ?=> me ?=>
@@ -472,22 +499,24 @@ final class Account(
 
   def kidPost = AuthBody { ctx ?=> me ?=>
     NotManaged:
-      env.security.forms.toggleKid.flatMap: form =>
-        bindForm(form)(
-          err =>
+      auth.HasherRateLimit:
+        webAccount.flatMap: account =>
+          val next = getBoolAs[KidMode]("v")
+          protectedAction(account.toggleKid, account.passwordless, requireCode = !next.yes)(err =>
             negotiate(
               for
                 content <- env.cms.renderKey("kid-mode")
-                page <- BadRequest.page(pages.kid(me, err, managed = false, content.map(_.html)))
+                page <- BadRequest.page(
+                  pages.kid(me, err, managed = false, content.map(_.html), account.passwordless)
+                )
               yield page,
               BadRequest(errorsAsJson(err))
-            ),
-          _ =>
+            )
+          ): _ =>
             for
-              _ <- env.user.api.setKid(me, getBoolAs[KidMode]("v"))
+              _ <- env.user.api.setKid(me, next)
               res <- negotiate(Redirect(routes.Account.kid).flashSuccess, jsonOkResult)
             yield res
-        )
   }
 
   def apiKidEnable = Scoped(_.Kid.Enable) { _ ?=> me ?=>

@@ -49,8 +49,16 @@ val event = lila.event.ui.EventUi(helpers)(views.mod.ui.menu("event"))
 val userTournament = lila.tournament.ui.UserTournament(helpers, tournament.ui)
 
 object account:
-  val ui: lila.pref.ui.AccountUi = lila.pref.ui.AccountUi(helpers)(ctx =>
-    ctx.userId.exists(id => env.security.externalLogin.confirmed(id)(using ctx.req))
+  val ui: lila.pref.ui.AccountUi = lila.pref.ui.AccountUi(helpers)(
+    ctx =>
+      ctx.me.exists(me =>
+        env.security.stepUp.confirmed(
+          me.value,
+          lila.security.StepUpAuth.formTarget(ctx.req.path),
+          providerOnly = true
+        )(using ctx.req)
+      ),
+    lila.security.StepUpAuth.formTarget
   )
   val pages = lila.pref.ui.AccountPages(helpers, ui, flagApi)
   val pref = lila.pref.ui.AccountPref(helpers, prefHelper, ui)

@@ -118,9 +118,6 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
     _.maximumSize(4096).expireAfterWrite(10.minutes).build()
   private val pending = cache.notLoadingSync[String, Pending](4096, "externalLogin.pending"):
     _.maximumSize(4096).expireAfterWrite(10.minutes).build()
-  private val confirmations =
-    cache.notLoadingSync[(String, UserId), Boolean](4096, "externalLogin.confirmed"):
-      _.maximumSize(4096).expireAfterWrite(5.minutes).build()
 
   private val changes = cache.notLoadingSync[String, Change](4096, "externalLogin.changes"):
     _.maximumSize(4096).expireAfterWrite(10.minutes).build()
@@ -253,27 +250,6 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
       .flatMap(c => getPending(c.value))
       .filter(_.purpose == Purpose.Login)
       .map(_.identity)
-
-  def confirm(user: UserId)(using req: RequestHeader): Unit =
-    confirmationBinding.foreach(confirmSession(user, _))
-
-  def confirmSession(user: UserId, session: String): Unit = confirmations.put(session -> user, true)
-
-  def confirmed(user: UserId)(using req: RequestHeader): Boolean =
-    confirmationBinding.exists(s => confirmations.getIfPresent(s -> user).contains(true))
-
-  // Native confirmation belongs to this bearer, never to the whole account or
-  // an unrelated browser session. Only its digest enters the bounded cache.
-  def confirmationBinding(using req: RequestHeader): Option[String] =
-    req.headers
-      .get("Authorization")
-      .filter(_.startsWith("Bearer "))
-      .map { value =>
-        "oauth:" + Base64.getUrlEncoder.withoutPadding.encodeToString(
-          MessageDigest.getInstance("SHA-256").digest(value.getBytes(UTF_8))
-        )
-      }
-      .orElse(req.session.get("sessionId"))
 
 object ExternalLogin:
   val cookieName = "external_login"

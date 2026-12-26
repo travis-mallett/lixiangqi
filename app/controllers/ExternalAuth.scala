@@ -4,9 +4,10 @@ import play.api.data.Form
 import play.api.data.Forms.*
 import play.api.mvc.*
 
-import lila.app.*
+import lila.app.{ *, given }
 import lila.security.{ IsPwned, LoginCandidate, PasswordAndToken }
 import lila.security.ExternalLogin.*
+import lila.security.StepUpAuth.linkCookieName
 import lila.core.security.ClearPassword
 import lila.memo.RateLimit
 import lila.core.net.IpAddress
@@ -14,6 +15,9 @@ import lila.core.net.IpAddress
 final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
   private given lila.core.config.RateLimit = env.net.rateLimit
   private def service = env.security.externalLogin
+  private def proof = env.security.stepUp
+  private def notifyChange(user: UserModel, linked: Boolean): Unit =
+    env.mailer.automaticEmail.loginMethodChanged(user, linked).logFailure(lila.security.loggerAuth)
   private def identities = env.security.externalIdentities
   private def ui = views.externalAuth
   private val attempts = RateLimit[IpAddress](credits = 20, duration = 10.minutes, key = "externalLogin.ip")
@@ -89,7 +93,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
   private def validPurpose(purpose: Purpose)(using ctx: Context): Boolean = purpose match
     case Purpose.Native(id) => service.nativeExists(id)
     case Purpose.Login => !ctx.isAuth
-    case Purpose.Link(user, original) => ctx.is(user) && session == original && service.confirmed(user)
+    case Purpose.Link(user, original) => ctx.is(user) && session == original
     case Purpose.Confirm(user, original) => ctx.is(user) && session == original
 
   def finish = Open:
@@ -164,15 +168,23 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                   .isManaged(id)
                   .flatMap:
                     case true => failure
+                    case false if !proof.take(user, pending.returnTo) => failure
                     case false =>
                       identities
                         .link(id, pending.identity.key)
                         .flatMap:
-                          case true => Redirect(routes.ExternalAuth.index).flashSuccess.toFuccess
+                          case true =>
+                            notifyChange(user, linked = true)
+                            Redirect(routes.ExternalAuth.index).flashSuccess.toFuccess
                           case false => failure
-              case Purpose.Confirm(id, _) =>
-                service.confirm(id)
-                Redirect(pending.returnTo).toFuccess
+              case Purpose.Confirm(_, _) =>
+                tokenCreation(pending.returnTo)
+                  .so(identities.hasPassword(user.id))
+                  .flatMap:
+                    if _ then failure
+                    else
+                      proof.confirmWeb(user, pending.returnTo, provider = true)
+                      Redirect(pending.returnTo).toFuccess
             result.map(_.discardingCookies(env.security.lilaCookie.discard(cookieName)))
         case LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken =>
           rejectToken(binding, pending)
@@ -215,7 +227,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
     service
       .getChange(id, me.userId, session)
       .fold(failure): change =>
-        if !service.confirmed(me.userId) then
+        if !proof.confirmed(me.value, routes.ExternalAuth.change(id).url) then
           Redirect(routes.ExternalAuth.reauthenticate(Some(routes.ExternalAuth.change(id).url))).toFuccess
         else
           service
@@ -249,11 +261,15 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                       service
                         .takeChange(id, me.userId, session)
                         .fold(failure): _ =>
-                          begin(provider.id, Purpose.Link(me.userId, session), routes.ExternalAuth.index.url)
+                          begin(
+                            provider.id,
+                            Purpose.Link(me.userId, session),
+                            routes.ExternalAuth.change(id).url
+                          )
   }
 
   def changeApply(id: String) = AuthBody { ctx ?=> me ?=>
-    if !service.confirmed(me.userId) then
+    if !proof.confirmed(me.value, routes.ExternalAuth.change(id).url) then
       Redirect(routes.ExternalAuth.reauthenticate(Some(routes.ExternalAuth.change(id).url))).toFuccess
     else
       env.user.repo
@@ -263,7 +279,7 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
           case false =>
             service
               .takeChange(id, me.userId, session)
-              .filter(_.unlink)
+              .filter(_.unlink && proof.take(me.value, routes.ExternalAuth.change(id).url))
               .fold(failure): change =>
                 identities
                   .list(me.userId)
@@ -274,9 +290,14 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                         identities
                           .unlink(me.userId, key)
                           .flatMap:
-                            case true => Redirect(routes.ExternalAuth.index).flashSuccess.toFuccess
+                            case true =>
+                              notifyChange(me.value, linked = false)
+                              Redirect(routes.ExternalAuth.index).flashSuccess.toFuccess
                             case false => BadRequest.page(ui.lastMethod)
   }
+
+  private def tokenCreation(target: String) =
+    target.takeWhile(c => c != '?' && c != '#') == routes.OAuthToken.create.url
 
   private def verification(form: Form[?], returnTo: String, bad: Boolean = false)(using
       ctx: Context,
@@ -289,7 +310,8 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
       result <- (if bad then BadRequest else Ok).page(
         ui.reauthenticate(
           form,
-          service.providers.filter(p => linked.exists(_.startsWith(s"${p.id}:"))),
+          if password && tokenCreation(returnTo) then Nil
+          else service.providers.filter(p => linked.exists(_.startsWith(s"${p.id}:"))),
           linked,
           password,
           returnTo,
@@ -317,8 +339,8 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                 PasswordAndToken(ClearPassword(password), token.map(lila.user.TotpToken.apply))
               )
               .flatMap:
-                case Some(LoginCandidate.Result.Success(_)) =>
-                  service.confirm(me.userId)
+                case Some(LoginCandidate.Result.Success(user)) =>
+                  proof.confirmWeb(user, returnTo, provider = false)
                   Redirect(returnTo).toFuccess
                 case result =>
                   val error = result match
@@ -344,8 +366,6 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
               safeReturn(returnTo.getOrElse(routes.ExternalAuth.index.url))
             )
   }
-
-  private val linkCookieName = "external_link"
 
   def startExisting = OpenBody:
     attempts(ctx.ip, rateLimited):
@@ -373,11 +393,17 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
       service
         .provider(pending.identity.provider)
         .fold(failure): provider =>
-          Ok.page(ui.linkExisting(provider.name, me.username.value, service.confirmed(me.userId)))
+          Ok.page(
+            ui.linkExisting(
+              provider.name,
+              me.username.value,
+              proof.confirmed(me.value, routes.ExternalAuth.linkExisting.url)
+            )
+          )
   }
 
   def linkExistingPost = AuthBody { ctx ?=> me ?=>
-    if !service.confirmed(me.userId) then failure
+    if !proof.confirmed(me.value, routes.ExternalAuth.linkExisting.url) then failure
     else
       existingPending.fold(failure): (binding, pending) =>
         env.user.repo
@@ -385,12 +411,17 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
           .flatMap:
             case true => failure
             case false =>
-              if !service.consumePending(binding, pending) then failure
+              if !proof.take(me.value, routes.ExternalAuth.linkExisting.url) || !service.consumePending(
+                  binding,
+                  pending
+                )
+              then failure
               else
                 identities
                   .link(me.userId, pending.identity.key)
                   .flatMap:
                     case true =>
+                      notifyChange(me.value, linked = true)
                       Redirect(pending.returnTo)
                         .discardingCookies(
                           env.security.lilaCookie.discard(linkCookieName),

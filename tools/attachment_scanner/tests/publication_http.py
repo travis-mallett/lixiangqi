@@ -1,5 +1,6 @@
 """Exercise the staged server against a dedicated loopback Mongo replica set and Redis."""
 import argparse
+import base64
 import hashlib
 import http.client
 import io
@@ -38,10 +39,32 @@ from token_display import verify_tokens
 
 
 class Site:
-    def __init__(self, db, port):
+    def __init__(self, db, port, java, config, libraries):
+        self.java = java
+        self.config = config
+        self.libraries = libraries
         self.db = db
         self.port = port
         self.tokens = {}
+
+    def login(self, username, **fields):
+        self.user(username)
+        password = secrets.token_urlsafe(27)
+        encoded = subprocess.run([
+            self.java, f"-Dconfig.file={self.config}", "--class-path", str(self.libraries),
+            str(ROOT / "tools/environment_data/PreviewPassword.java"),
+        ], check=True, input=password, text=True, capture_output=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
+        self.db.user4.update_one({"_id": username}, {"$set": {
+            "bpass": base64.b64decode(encoded, validate=True), **fields,
+        }})
+        headers = {"Origin": f"http://127.0.0.1:{self.port}", "Accept": "text/html"}
+        body, response = self.call("/login", form={"username": username, "password": password},
+                                   extra_headers={**headers, "X-Requested-With": "XMLHttpRequest"})
+        assert body.startswith(b"ok:")
+        cookie, = [item.split(";", 1)[0] for item in response.get_all("Set-Cookie", [])
+                   if item.startswith("lila2=")]
+        return {**headers, "Cookie": cookie}, password
 
     def user(self, username):
         now = datetime.now(timezone.utc)
@@ -111,12 +134,13 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
             'api.influx_event.endpoint="http://127.0.0.1:1"',
             'attachments.msg=true', 'attachments.forum=true', 'attachments.profile=true',
         ]), encoding="utf8")
+        libraries = libraries or ROOT / "target/universal/stage/lib/*"
         with (directory / "server.log").open("w+", encoding="utf8") as log:
             proc = subprocess.Popen([
                 java, "-XX:ActiveProcessorCount=4", "-Xmx1600m", f"-Dconfig.file={config}",
                 f"-Dplay.server.http.port={port}", "-Dplay.server.http.address=127.0.0.1",
                 f"-Djdk.net.unixdomain.tmpdir={directory / 'no-domain-sockets'}",
-                "-cp", str(libraries or ROOT / "target/universal/stage/lib/*"), "lila.app.Lila", str(ROOT),
+                "-cp", str(libraries), "lila.app.Lila", str(ROOT),
             ], cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
             try:
@@ -132,7 +156,7 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
                         time.sleep(.25)
                 else:
                     raise RuntimeError("Timed out starting staged server")
-                yield Site(db, port)
+                yield Site(db, port, java, config, libraries)
             finally:
                 if proc.poll() is None:
                     proc.terminate()

@@ -32,12 +32,10 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       u: UserModel,
       pwned: IsPwned,
       remember: Boolean,
-      result: => Option[Result] = None,
-      confirmIdentity: Boolean = false
+      result: => Option[Result] = None
   )(using ctx: Context): Fu[Result] = {
     for
       sessionId <- api.saveAuthentication(u.id, ctx.mobileApiVersion, pwned)
-      _ = if confirmIdentity then env.security.externalLogin.confirmSession(u.id, sessionId.value)
       res <- negotiate(
         result | Redirect(referrerOr(routes.Lobby.home)),
         for
@@ -209,13 +207,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                                 t3Counter(_.login.success)
                                 env.user.repo.email(u.id).foreach(_.foreach(garbageCollect(u)))
                                 val ref = referrerOr(routes.Lobby.home)
-                                authenticateUser(
-                                  u,
-                                  pwned,
-                                  isRemember,
-                                  redirectTo(ref).some,
-                                  confirmIdentity = true
-                                )
+                                authenticateUser(u, pwned, isRemember, redirectTo(ref).some)
                           )
                         }
                 else
@@ -647,7 +639,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                     case Recovery.Confirmed(_) =>
                       env.mailer.automaticEmail.passwordChanged(user).logFailure(logger)
                       for
-                        _ <- env.oAuth.tokenApi.revokeOtherMobileGrants(user.id, None)
+                        _ <- env.oAuth.tokenApi.revokeAllByUser(user.id)
                         _ <- env.mod.logApi.setPassword
                         confirmed <- env.user.repo.setEmailConfirmed(user.id)
                         _ <- confirmed.so:

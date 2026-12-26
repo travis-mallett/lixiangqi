@@ -17,7 +17,7 @@ final class SecurityForm(
     userRepo: lila.user.UserRepo,
     authenticator: Authenticator,
     emailValidator: EmailAddressValidator,
-    externalLogin: ExternalLogin,
+    stepUp: StepUpAuth,
     lameNameCheck: LameNameCheck
 )(using ec: Executor, mode: play.api.Mode):
 
@@ -148,7 +148,7 @@ final class SecurityForm(
     mapping(
       "newPasswd1" -> newPasswordFieldForMe,
       "newPasswd2" -> newPasswordFieldForMe,
-      "token" -> optional(totpCheckField).transform[TotpToken](_.getOrElse(TotpToken("")), _.some)
+      "token" -> optionalToken
     )(PasswordResetConfirm.apply)(unapply)
       .verifying("newPasswordsDontMatch", _.samePasswords)
   )
@@ -158,34 +158,61 @@ final class SecurityForm(
       "email" -> sendableEmail // allow unacceptable emails for BC
     )(MagicLink.apply)(_ => None)
 
-  def changeEmail(old: Option[EmailAddress])(using Me, RequestHeader) =
+  def webAccount(using me: Me, req: RequestHeader): Fu[AccountForms] =
     authenticator.loginCandidate.map: candidate =>
+      val password = text(maxLength = 999).verifying(
+        "incorrectPassword",
+        p =>
+          SecurityForm.checkPassword(candidate, p)(
+            stepUp.take(candidate.user, StepUpAuth.formTarget(req.path), providerOnly = true)
+          )
+      )
+      new AccountForms(password, candidate.isBlanked)
+
+  // Installed clients send an empty password here after confirming on the previous screen.
+  // The native controller binds these forms only within the bearer-bound confirmation.
+  def mobileAccount = new AccountForms(ignored(""), passwordless = false)
+
+  final class AccountForms private[security] (password: Mapping[String], val passwordless: Boolean):
+    def changeEmail(old: Option[EmailAddress])(using Me) =
       Form(
         mapping(
-          "passwd" -> passwordMapping(candidate),
+          "passwd" -> password,
           "email" -> fullyValidEmail.verifying(emailValidator.differentConstraint(old))
         )(ChangeEmail.apply)(unapply)
       ).fillOption(old.map { ChangeEmail("", _) })
 
-  def setupTwoFactor(using Me, RequestHeader) =
-    authenticator.loginCandidate.map: candidate =>
-      Form(
-        mapping(
-          "secret" -> nonEmptyText,
-          "passwd" -> passwordMapping(candidate),
-          "token" -> nonEmptyText.into[TotpToken]
-        )(TwoFactor.apply)(unapply)
-      )
+    def setupTwoFactor = Form:
+      mapping(
+        "secret" -> nonEmptyText,
+        "passwd" -> password,
+        "token" -> nonEmptyText.into[TotpToken]
+      )(TwoFactor.apply)(unapply)
 
-  def disableTwoFactor(using Me, RequestHeader) =
-    authenticator.loginCandidate.map: candidate =>
-      Form:
-        tuple(
-          "passwd" -> passwordMapping(candidate),
-          "token" -> totpCheckField
-        )
+    def disableTwoFactor = Form:
+      tuple("passwd" -> password, "token" -> totpCheckField)
+
+    def closeAccount(using Me) = Form:
+      mapping(
+        "username" -> myUsernameField,
+        "passwd" -> password,
+        "token" -> optionalToken,
+        "forever" -> boolean
+      )((_, _, token, forever) => (token, forever))(_ => None)
+
+    def toggleKid = Form(single("passwd" -> password))
+
+    def deleteAccount(using Me) = Form:
+      mapping(
+        "username" -> myUsernameField,
+        "passwd" -> password,
+        "understand" -> boolean.verifying("validation:itSAnImportantPoint", identity[Boolean])
+      )((_, _, _) => ())(_ => None)
 
   def accountCode = Form(single("token" -> totpCheckField))
+
+  private def optionalToken =
+    optional(totpCheckField).transform[TotpToken](_.getOrElse(TotpToken("")), _.some)
 
   private def totpCheckField = text.into[TotpToken]
 
@@ -198,44 +225,19 @@ final class SecurityForm(
     single("email" -> optional(anyEmail.verifying(emailValidator.uniqueConstraint(user.some))))
   )
 
-  private def passwordProtected(using Me, RequestHeader) =
-    authenticator.loginCandidate.map: candidate =>
-      Form(single("passwd" -> passwordMapping(candidate)))
-
-  def closeAccount(using Me, RequestHeader) =
-    authenticator.loginCandidate.map: candidate =>
-      Form:
-        mapping(
-          "username" -> myUsernameField,
-          "passwd" -> passwordMapping(candidate),
-          "token" -> totpCheckField,
-          "forever" -> boolean
-        )((_, _, token, forever) => (token, forever))(_ => None)
-
-  def toggleKid(using Me, RequestHeader) = passwordProtected
-
   def reopen = Form:
     mapping(
       "username" -> anyUserStrField,
       "email" -> sendableEmail // allow unacceptable emails for BC
     )(Reopen.apply)(_ => None)
 
-  def deleteAccount(using me: Me, req: RequestHeader) =
-    authenticator.loginCandidate.map: candidate =>
-      Form:
-        mapping(
-          "username" -> myUsernameField,
-          "passwd" -> passwordMapping(candidate),
-          "understand" -> boolean.verifying("validation:itSAnImportantPoint", identity[Boolean])
-        )((_, _, _) => ())(_ => None)
-
-  private def passwordMapping(candidate: LoginCandidate)(using me: Me, req: RequestHeader) =
-    text.verifying(
-      "incorrectPassword",
-      p => externalLogin.confirmed(me.userId) || candidate.check(ClearPassword(p))
-    )
-
 object SecurityForm:
+
+  private[security] def checkPassword(candidate: LoginCandidate, password: String)(
+      provider: => Boolean
+  ): Boolean =
+    if candidate.isBlanked then provider
+    else password.nonEmpty && candidate.check(ClearPassword(password))
 
   case class SignupForm(form: Form[SignupData], simple: Boolean)
 

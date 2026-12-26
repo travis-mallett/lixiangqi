@@ -33,6 +33,20 @@ final class AutomaticEmail(
         htmlBody = standardEmail(body).some
       )
 
+  private def accountNotice(user: User, subject: Lang ?=> String, message: Lang ?=> String): Funit =
+    userApi.email(user.id).flatMapz(email => accountNotice(user, email)(subject, message))
+
+  def personalTokenCreated(user: User): Funit =
+    accountNotice(user, trans.personalTokenCreatedSubject.txt(), trans.personalTokenCreatedNotice.txt())
+
+  def personalTokenRemoved(user: User): Funit =
+    accountNotice(user, trans.personalTokenRemovedSubject.txt(), trans.personalTokenRemovedNotice.txt())
+
+  def loginMethodChanged(user: User, linked: Boolean): Funit =
+    if linked then
+      accountNotice(user, trans.loginMethodAddedSubject.txt(), trans.loginMethodAddedNotice.txt())
+    else accountNotice(user, trans.loginMethodRemovedSubject.txt(), trans.loginMethodRemovedNotice.txt())
+
   def twoFactorDisabled(user: User): Funit =
     userApi
       .email(user.id)
@@ -43,10 +57,7 @@ final class AutomaticEmail(
         )
 
   def passwordChanged(user: User): Funit =
-    userApi
-      .email(user.id)
-      .flatMapz: email =>
-        accountNotice(user, email)(trans.passwordChangedSubject.txt(), trans.passwordChangedNotice.txt())
+    accountNotice(user, trans.passwordChangedSubject.txt(), trans.passwordChangedNotice.txt())
 
   def emailChanged(user: User, previous: EmailAddress): Funit =
     accountNotice(user, previous)(trans.emailChangedSubject.txt(), trans.emailChangedNotice.txt())

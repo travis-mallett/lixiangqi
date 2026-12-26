@@ -187,39 +187,30 @@ final class AccessTokenApi(
           scopes <- doc.getAsOpt[List[OAuthScope]](F.scopes)(using collectionReader)
         yield AccessTokenApi.Client(origin, usedAt, scopes)
 
-  def revokeById(id: AccessTokenId)(using me: MyId): Funit =
-    for removed <- coll.delete.one($doc(F.id -> id, F.userId -> me))
-    yield if removed.n > 0 then onRevoke(id)
+  def revokePersonal(id: AccessTokenId)(using me: MyId): Fu[Boolean] =
+    coll.delete
+      .one($doc(F.id -> id, F.userId -> me, F.clientOrigin -> $exists(false)))
+      .map: removed =>
+        if removed.n > 0 then onRevoke(id)
+        removed.n > 0
 
   def revokeOtherMobileGrants(userId: UserId, keep: Option[AccessTokenId]): Funit =
-    coll
-      .find(AccessTokenApi.mobileGrants(userId, keep), Some($doc(F.id -> true)))
-      .cursor[Bdoc](ReadPref.pri)
-      .documentSource()
-      .mapAsyncUnordered(4)(doc => revokeById(doc.getAsTry[AccessTokenId](F.id).get)(using userId.into(MyId)))
-      .run()
-      .void
+    revokeGrants(userId, AccessTokenApi.mobileGrants(userId, keep))
 
-  def revokeAllByUser(userId: UserId): Funit =
-    coll
-      .find($doc(F.userId -> userId))
-      .cursor[AccessToken]()
-      .documentSource()
-      .mapAsyncUnordered(4)(token => revokeById(token.id)(using userId.into(MyId)))
-      .run()
-      .void
+  def revokeAllByUser(userId: UserId): Funit = revokeGrants(userId, $doc(F.userId -> userId))
 
   def revokeByClientOrigin(clientOrigin: Origin)(using me: MyId): Funit =
+    revokeGrants(me, $doc(F.userId -> me, F.clientOrigin -> clientOrigin))
+
+  private def revokeGrants(userId: UserId, selector: Bdoc): Funit =
     coll
-      .find(
-        $doc(
-          F.userId -> me,
-          F.clientOrigin -> clientOrigin
-        )
-      )
-      .cursor[AccessToken]()
+      .find(selector, Some($doc(F.id -> true)))
+      .cursor[Bdoc](ReadPref.pri)
       .documentSource()
-      .mapAsyncUnordered(4)(token => revokeById(token.id))
+      .mapAsyncUnordered(4): doc =>
+        val id = doc.getAsTry[AccessTokenId](F.id).get
+        for removed <- coll.delete.one($doc(F.id -> id, F.userId -> userId))
+        yield if removed.n > 0 then onRevoke(id)
       .run()
       .void
 

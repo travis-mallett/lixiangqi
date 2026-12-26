@@ -107,4 +107,12 @@ Mã sẽ hết hạn sau 10 phút. Đừng chia sẻ mã với ai. Nếu bạn k
   <string name="passwordChangedNotice">Mật khẩu tài khoản của bạn đã thay đổi. Nếu bạn không thực hiện thay đổi này, hãy đặt lại mật khẩu và kiểm tra các phiên đăng nhập ngay.</string>
   <string name="emailChangedSubject">Địa chỉ email LiXiangQi của bạn đã thay đổi</string>
   <string name="emailChangedNotice">Địa chỉ email của tài khoản đã thay đổi. Nếu bạn không thực hiện thay đổi này, hãy liên hệ ngay với bộ phận hỗ trợ LiXiangQi.</string>
+  <string name="personalTokenCreatedSubject">Đã tạo mã truy cập cá nhân</string>
+  <string name="personalTokenCreatedNotice">Một mã truy cập cá nhân mới đã được tạo cho tài khoản của bạn. Nếu bạn không tạo mã này, hãy thu hồi mã trong phần cài đặt tài khoản và đặt lại mật khẩu.</string>
+  <string name="loginMethodAddedSubject">Đã thêm phương thức đăng nhập</string>
+  <string name="loginMethodAddedNotice">Một phương thức đăng nhập mới đã được liên kết với tài khoản của bạn. Nếu bạn không thực hiện thay đổi này, hãy kiểm tra các phương thức đăng nhập và đặt lại mật khẩu.</string>
+  <string name="loginMethodRemovedSubject">Đã xóa phương thức đăng nhập</string>
+  <string name="loginMethodRemovedNotice">Một phương thức đăng nhập đã bị xóa khỏi tài khoản của bạn. Nếu bạn không thực hiện thay đổi này, hãy kiểm tra các phương thức đăng nhập và đặt lại mật khẩu.</string>
+  <string name="personalTokenRemovedSubject">Đã xóa mã truy cập cá nhân</string>
+  <string name="personalTokenRemovedNotice">Một mã truy cập cá nhân đã bị xóa khỏi tài khoản của bạn. Nếu bạn không xóa mã này, hãy kiểm tra cài đặt tài khoản và đặt lại mật khẩu.</string>
 </resources>

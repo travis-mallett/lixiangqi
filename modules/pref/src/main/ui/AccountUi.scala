@@ -4,28 +4,27 @@ import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
 
-final class AccountUi(helpers: Helpers)(confirmed: Context => Boolean):
+final class AccountUi(helpers: Helpers)(confirmed: Context => Boolean, routesPath: String => String):
   import helpers.{ *, given }
 
-  def passwordField(field: play.api.data.Field, content: Frag, half: Boolean = false)(
+  def passwordField(field: play.api.data.Field, content: Frag, passwordless: Boolean, half: Boolean = false)(
       modifiers: Modifier*
   )(using ctx: Context): Frag =
-    if confirmed(ctx) then
-      frag(
-        form3.hidden(field.name, ""),
-        p(cls := "form-help")(trans.site.identityConfirmed())
-      )
+    if !passwordless then
+      form3.group(field, content, half = half): f =>
+        div(cls := "password-wrapper")(
+          form3.input(f, typ = "password")(modifiers),
+          form3.passwordRevealButton
+        )
     else
       frag(
-        form3.group(field, content, half = half): f =>
-          div(cls := "password-wrapper")(
-            form3.input(f, typ = "password")(modifiers),
-            form3.passwordRevealButton
-          ),
+        form3.hidden(field.name, ""),
         p(cls := "form-help")(
-          a(href := routes.ExternalAuth.reauthenticate(Some(ctx.req.path)))(
-            trans.site.confirmWithLinkedAccount()
-          )
+          if confirmed(ctx) then trans.site.identityConfirmed()
+          else
+            a(href := routes.ExternalAuth.reauthenticate(Some(routesPath(ctx.req.path))))(
+              trans.site.confirmWithLinkedAccount()
+            )
         )
       )
 

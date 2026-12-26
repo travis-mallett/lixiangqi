@@ -13,7 +13,7 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
   import helpers.{ *, given }
   import trans.tfa as trt
 
-  def setup(form: Form[?])(using Context)(using me: Me) =
+  def setup(form: Form[?], passwordless: Boolean)(using Context)(using me: Me) =
     val secret = form("secret").value.orZero
     ui.AccountPage(s"${me.username} - ${trt.twoFactorAuth.txt()}", "twofactor")
       .js(Esm("bits.qrcode")):
@@ -45,7 +45,7 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
             ,
             div(cls := "form-group explanation")(trt.enterPassword()),
             form3.hidden(form("secret")),
-            ui.passwordField(form("passwd"), trans.site.password())(
+            ui.passwordField(form("passwd"), trans.site.password(), passwordless)(
               autofocus,
               autocomplete := "current-password"
             ),
@@ -56,7 +56,7 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
           )
         )
 
-  def disable(form: Form[?])(using Context)(using me: Me) =
+  def disable(form: Form[?], passwordless: Boolean)(using Context)(using me: Me) =
     ui.AccountPage(s"${me.username} - ${trt.twoFactorAuth.txt()}", "twofactor"):
       div(cls := "twofactor box box-pad")(
         boxTop(
@@ -68,7 +68,9 @@ final class TwoFactorUi(helpers: Helpers, ui: AccountUi)(
         standardFlash,
         postForm(cls := "form3", action := routes.Account.disableTwoFactor)(
           p(trt.recoveryHint()),
-          ui.passwordField(form("passwd"), trans.site.password())(autocomplete := "current-password"),
+          ui.passwordField(form("passwd"), trans.site.password(), passwordless)(
+            autocomplete := "current-password"
+          ),
           form3.group(form("token"), trt.authenticationOrRecovery())(form3.recoveryTokenInput(_)),
           form3.globalError(form),
           p(trt.replaceRecoveryCodes()),

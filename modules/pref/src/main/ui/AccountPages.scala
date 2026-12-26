@@ -12,15 +12,15 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
   import trans.settings as trs
   import ui.AccountPage
 
-  private def myUsernamePasswordFields(form: Form[?])(using Context) =
+  private def myUsernamePasswordFields(form: Form[?], passwordless: Boolean)(using Context) =
     form3.split(
       form3.group(form("username"), trans.site.username(), half = true)(
         form3.input(_)(required, autocomplete := "off")
       ),
-      ui.passwordField(form("passwd"), trans.site.password(), half = true)()
+      ui.passwordField(form("passwd"), trans.site.password(), passwordless, half = true)()
     )
 
-  def close(form: Form[?], managed: Boolean)(using Context)(using me: Me) =
+  def close(form: Form[?], managed: Boolean, passwordless: Boolean)(using Context)(using me: Me) =
     AccountPage(s"${me.username} - ${trans.settings.closeAccount.txt()}", "close"):
       div(cls := "box box-pad")(
         boxTop(h1(cls := "text", dataIcon := Icon.CautionCircle)(trs.closeAccount())),
@@ -30,9 +30,9 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
             div(cls := "form-group")(h2(trans.web.prefWereSorryToSeeYouGo.txt())),
             div(cls := "form-group")(trs.closeAccountAreYouSure()),
             div(cls := "form-group")(trs.cantOpenSimilarAccount()),
-            myUsernamePasswordFields(form),
+            myUsernamePasswordFields(form, passwordless),
             form3.split(
-              if me.totpSecret.isDefined
+              if me.totpSecret.isDefined && !passwordless
               then
                 form3.group(
                   form("token"),
@@ -44,7 +44,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
               form3.checkboxGroup(
                 form("forever"),
                 raw("Forever close: make it impossible to reopen"),
-                half = me.totpSecret.isDefined,
+                half = me.totpSecret.isDefined && !passwordless,
                 help = raw(
                   "Prevent reopening the account later. If you check this box, even administrators will be unable to reopen your account at your request."
                 ).some
@@ -63,7 +63,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
           )
       )
 
-  def delete(form: Form[?], managed: Boolean)(using Context)(using me: Me) =
+  def delete(form: Form[?], managed: Boolean, passwordless: Boolean)(using Context)(using me: Me) =
     AccountPage(s"${me.username} - Delete your account", "delete"):
       div(cls := "box box-pad")(
         boxTop(h1(cls := "text", dataIcon := Icon.CautionCircle)(trans.web.prefDeleteYourAccount.txt())),
@@ -80,7 +80,8 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
               a(href := routes.Account.close)(trans.web.prefCloseYourAccount.txt()),
               " instead?"
             ),
-            myUsernamePasswordFields(form),
+            myUsernamePasswordFields(form, passwordless),
+            (me.totpSecret.isDefined && !passwordless).option(form3.recoveryCodeField(form("token"))),
             form3.checkboxGroup(form("understand"), "I understand that deleted accounts aren't recoverable"),
             form3.errors(form("understand")),
             me.marks.dirty.option:
@@ -208,7 +209,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
         )
       )
 
-  def kid(u: User, form: Form[?], managed: Boolean, cms: Option[Html])(using Context) =
+  def kid(u: User, form: Form[?], managed: Boolean, cms: Option[Html], passwordless: Boolean)(using Context) =
     AccountPage(s"${u.username} - ${trans.site.kidMode.txt()}", "kid")
       .css("bits.page"):
         frag(
@@ -223,7 +224,12 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
             else
               postForm(cls := "form3", action := s"${routes.Account.kidPost}?v=${!u.kid}")(
                 ui
-                  .passwordField(form("passwd"), trans.site.password())(autofocus, autocomplete := "off"),
+                  .passwordField(form("passwd"), trans.site.password(), passwordless)(
+                    autofocus,
+                    autocomplete := "off"
+                  ),
+                (u.kid.yes && u.totpSecret.isDefined && !passwordless)
+                  .option(form3.recoveryCodeField(form("token"))),
                 submitButton(
                   cls := List(
                     "button" -> true,
@@ -279,7 +285,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
         )
       )
 
-  def email(form: Form[?], managed: Boolean)(using Context) =
+  def email(form: Form[?], managed: Boolean, passwordless: Boolean)(using Context, Me) =
     AccountPage(trans.site.changeEmail.txt(), "email"):
       div(cls := "box box-pad")(
         h1(cls := "box__top")(trans.site.changeEmail()),
@@ -288,7 +294,9 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
           frag(
             standardFlash | flashMessage("warning")(trans.site.emailSuggestion()),
             postForm(cls := "form3", action := routes.Account.emailApply)(
-              ui.passwordField(form("passwd"), trans.site.password())(autofocus),
+              ui.passwordField(form("passwd"), trans.site.password(), passwordless)(autofocus),
+              (summon[Me].totpSecret.isDefined && !passwordless)
+                .option(form3.recoveryCodeField(form("token"))),
               form3.group(form("email"), trans.site.email())(form3.input(_, typ = "email")(required)),
               form3.action(form3.submit(trans.site.apply()))
             )
