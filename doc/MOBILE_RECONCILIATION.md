@@ -1,5 +1,104 @@
 # Website and mobile reconciliation
 
+## December 25, 2026 — Palace, sky and river
+
+[Maps 13–15](puzzle-map/scrolls/README.md) open exercises 541–675 in the
+existing course. A player with 540 solves continues in the palace forecourt.
+The website and adult app share the paintings, fifteen stops per map and
+the same registered landing points. The mobile release depends on the web
+runtime and artwork going out together first. No data migration is needed.
+
+The course test covered 675 puzzles. The local API matched all 135 additions
+and rejected 676. The 21 browser playback checks passed. Each browser engine
+checked 2,160 layouts and 32,400 flag positions. All 100 runtime files matched
+both adult Android packages. The Android 36 guest check included orientation
+changes and a return to each arrival. Flutter analysis and 1,072 tests passed
+with 19 skipped. Native iOS still needs macOS.
+
+Kids keeps its own two worlds and the 90-puzzle limit. Its shared session and
+player match the adult sources. The adult `puzzleMapPalaceSkyRiver` receipt
+records the working tree hashes. Neither checkpoint moved.
+
+## December 25, 2026 — Stars, stone and porcelain
+
+[Maps 10–12](puzzle-map/scrolls/README.md) extend the website and adult app
+from 405 to 540 exercises. Progress 405 now opens the first star. The 45 new
+stops use the existing course edition, player, ratings and saved progress.
+
+The course test checked all 540 exercises. The local API matched 406–540
+and refused 541. All 18 playback tests passed. Checked the paintings in three
+browser engines, both site themes and an Android 36 guest run in both
+orientations. The normal and guest Android builds each matched all 85 web
+assets. Flutter analysis and 1,072 tests passed with 19 skipped. iOS needs
+macOS.
+
+Release the web runtime and paintings together before the adult build.
+No migration is needed. Xiangqi Kids keeps its separate artwork and 90
+exercises. Its shared player and session still match. The adult app’s
+`puzzleMapStarsStonePorcelain` receipt records the source fingerprints.
+No queue or checkpoint change.
+
+## December 25, 2026 — Lantern market, golden dragon and snowy wall
+
+Maps 7–9 extend the website and adult app through puzzle 405. A player with
+270 completions now starts the lantern market. The course edition, identifiers,
+ratings, progress and shared player are unchanged. Each map adds 15 stops.
+The [scroll notes](puzzle-map/scrolls/README.md) explain the market lights,
+the stitched route and the signal that flies only on completing the wall.
+
+The course test checked 405 puzzles. All 135 new lessons matched the local
+API and puzzle 406 remained unavailable. All 15 browser playback tests passed.
+Verified the artwork in three browser engines and both website themes. The
+adult app passed Flutter analysis and tests. All 69 shipped assets matched
+the website in both Android debug builds. A temporary Android 36 guest
+launcher exercised the real map page in both orientations. iOS needs macOS.
+
+Deploy the website runtime and artwork together before releasing the adult
+app. No migration is needed. Xiangqi Kids has independent worlds and retains
+its cap of 90 even with later adult progress. Its shared session and player
+match the adult app. No Kids release or new queue item. The adult receipt
+`puzzleMapLanternsDragonSnow` records the hashes. Checkpoints stay in place.
+
+## December 25, 2026 — Longer opening scrolls
+
+Maps 1–3 now span 4.2 widths in the website and adult WebView. Each gained
+painted ground between two existing landmarks. The shared camera keeps the
+last landing above the play button on short screens when both markers fit.
+The scene releases distant animation buffers. The course, lesson count,
+scoring, account progress and guest storage are unchanged.
+
+The adult `puzzleMapLongScrolls` receipt records the source hashes. Verified
+all six maps in Edge, WebKit and Firefox, including rotation, touch and reduced
+motion. Checked both themes on the website, Flutter analysis and tests, and
+both orientations on Android 36. All 50 assets in the normal Android debug
+build match the website. The iOS app still needs a macOS build to test it.
+
+Ship the website assets together and rebuild the adult app to bundle them.
+No API, database, queue or checkpoint changes. Xiangqi Kids has its own
+paintings and 90-puzzle limit. Its shared player and session already match.
+
+## December 25, 2026 — Puzzle Map roads 4–6
+
+The website and adult app now cover 270 exercises. The three new paths run
+from a bridge up the Shu Road, along a caravan trail to a desert pass, and
+across Jiangnan fields to a hillside pavilion. Each has 40% more painted
+height at the same width, with 15 groups of three exercises. See the
+[scroll notes](puzzle-map/scrolls/README.md) for geometry, credits and checks.
+
+The adult app packages the website artwork and insets the controls and
+painting together. The Android 36 WebView displayed all three routes,
+including the last arrival. The server course test, 12 browser playback
+tests, artwork checks on three browser engines, Flutter analysis, tests and
+the Android debug build passed. All 49 bundled files matched the website.
+No iOS build was run on Windows.
+
+Deploy the server and website assets before releasing the adult binaries.
+The canonical course, scoring, identities and saved progress are unchanged.
+Kids has its own artwork and stops at 90 even when adult progress is higher.
+Its shared player and session files already match. No Kids release, migration,
+new queue entry or checkpoint move. The adult `puzzleMapRoads` receipt records
+the source hashes and the reviewed Kids boundary.
+
 ## December 24, 2026 — Puzzle move latency
 
 An adult mobile recording showed the destination badge over a captured
@@ -17,6 +116,18 @@ public rules. Kids and Puzzle Map have fixed course lines. Other board
 consumers keep their existing marks. Deploy rebuilt website assets and a
 new adult app. No API, engine, data or Kids release is needed. The adult
 `puzzleMoveLatency` receipt pins the reviewed sources. Checkpoints unchanged.
+
+## December 23, 2026 — Regular puzzle feedback on mobile
+
+The December 20 review missed a visible part of the puzzle changes. Although
+the Flutter board uses different rendering code, the regular player shares
+the website's published and alternative move flow. The adult app now uses the
+web glyph artwork, delayed evaluation panel and remaining-move meter, including
+the refund on Retry. The annotation setting is local to each account. The web
+implementation at `4511bc2def0b` remains the reference. The mobile
+`puzzleMoveFeedback` receipt pins the files reviewed. Kids and Puzzle Map use
+a single published lesson line. Only the adult app needs a new build, including
+its native progress reporting. No API or scoring changes. Checkpoints unchanged.
 
 ## December 23, 2026 — Study chapter sorting
 
@@ -66,6 +177,17 @@ Mobile uses a single tappable offer row with a non-interactive PlayerName.
 Xiangqi Kids uses separate matchmaking and cancel buttons. Neither has a
 nested profile action to protect. No native changes, queue entries or
 checkpoint advances are needed. Rebuild the web assets only.
+
+## December 21, 2026 — Friendly sites
+
+Website base `04488d579d`, working SHA-256 prefixes `1bc10f101220` (view),
+`140fc2287853` (English strings) and `bdf56c458355` (LiGungi logo).
+The web directory adds LiGungi and short descriptions for all four sites.
+Checked both native source trees and the reconciliation report. Neither
+LiXiangQi Mobile nor Xiangqi Kids has a Friendly sites directory or uses
+these website cards. No native change or checkpoint advance. XML validation,
+translation lint and browser previews at 375, 800 and 1280 px passed.
+Release the Scala view, translations and logo together. No mobile dependency.
 
 ## December 21, 2026 — Jieqi capture rows and signed-in homepage
 

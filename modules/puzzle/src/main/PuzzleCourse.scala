@@ -7,7 +7,7 @@ import play.api.libs.json.*
 
 /** Read the pinned edition on demand. Cache only the released lessons. */
 object PuzzleCourse:
-  val limit = 135
+  val limit = 15 * 45
   private val cache = new java.util.concurrent.ConcurrentHashMap[Int, Lesson]()
   private lazy val file =
     val staged = Path.of("puzzle-map/PuzzleMap.sqlite3")

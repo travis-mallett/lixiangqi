@@ -68,7 +68,7 @@ test('the homepage defers art and a corrected guest step survives reload', async
   await entry.click();
   const painting = page.frameLocator('#pm-walk iframe');
   await expect(painting.locator('body.loaded [data-step]')).toHaveCount(15);
-  expect(artwork.some(url => /puzzle-map\/[23][-.]/.test(url))).toBe(false);
+  expect(artwork.some(url => /puzzle-map\/(?:[2-9]|[1-9]\d+)[-.]/.test(url))).toBe(false);
   await page.setViewportSize({ width: 360, height: 640 });
   await expect(page.locator('#pm-walk .pm-scroll')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   const signIn = page.getByRole('link', { name: 'Sign-In to Save Progress' });
@@ -117,9 +117,9 @@ test('the homepage defers art and a corrected guest step survives reload', async
 
 test('the API serves only released lessons and includes review explanations', async ({ page }) => {
   await page.goto('/training/map');
-  const [first, review, last, locked] = await page.evaluate(async () =>
+  const [first, review, resumed, last, locked] = await page.evaluate(async () =>
     Promise.all(
-      [1, 105, 135, 136].map(async no => {
+      [1, 105, 541, 675, 676].map(async no => {
         const r = await fetch('/api/puzzle/map/' + no);
         if (!r.ok) return r.status;
         const { lesson } = await r.json();
@@ -129,13 +129,26 @@ test('the API serves only released lessons and includes review explanations', as
   );
   expect(first).toEqual([1, 1, 1, 1, true]);
   expect(review).toEqual([105, 3, 5, 3, true]);
-  expect(last).toEqual([135, 3, 15, 3, true]);
+  expect(resumed).toEqual([541, 13, 1, 1, true]);
+  expect(last).toEqual([675, 15, 15, 3, true]);
   expect(locked).toBe(404);
 });
 
-for (const [previous, moves, nextMap] of [
-  [44, ['g2g1'], 2],
-  [89, ['h8h6', 'h6e6'], 3],
+for (const [previous, moves, nextMap, black] of [
+  [44, ['g2g1'], 2, true],
+  [89, ['h8h6', 'h6e6'], 3, true],
+  [134, ['e4d4'], 4, true],
+  [179, ['i9d9', 'd9d4'], 5, true],
+  [224, ['b3b8'], 6, false],
+  [269, ['d8f9'], 7, false],
+  [314, ['g3g10', 'h7h10'], 8, false],
+  [359, ['e9f10', 'e4f4'], 9, true],
+  [404, ['b9e9', 'b3b10'], 10, false],
+  [449, ['f4e4', 'e7f7'], 11, false],
+  [494, ['b10b9'], 12, false],
+  [539, ['b10d10'], 13, false],
+  [584, ['h10h2', 'h2e2'], 14, true],
+  [629, ['d2d1', 'g10g2'], 15, true],
 ] as const) {
   test('arrival opens map ' + nextMap + ' at its first step with reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -157,18 +170,78 @@ for (const [previous, moves, nextMap] of [
     for (const [ply, move] of moves.entries()) {
       if (ply > 0) await expect(page.locator('#pm-left')).toBeEnabled();
       await expect(page.locator('#pm-hint')).toBeEnabled();
-      await play(page, move, true);
+      await play(page, move, black);
     }
     await expect(page.locator('#pm-message')).toHaveAttribute('data-result', 'win');
-    await expect(page.locator('#pm-number')).toContainText('Map ' + nextMap);
+    await expect(page.locator('#pm-number')).toHaveText('Map ' + nextMap + ' / 15');
     await expect(launch).toHaveText('Solve Puzzles');
-    await expect(page.frameLocator('#pm-walk iframe').locator('body.loaded [data-step]')).toHaveCount(15);
+    const scroll = page.frameLocator('#pm-walk iframe');
+    await expect(scroll.locator('body.loaded [data-step]')).toHaveCount(15);
+    if (nextMap >= 4) {
+      await expect(page.locator('#pm-title')).toHaveText(
+        [
+          '蜀道凌雲',
+          '大漠駝鈴',
+          '江南春行',
+          '上元燈市',
+          '金龍出海',
+          '長城飛雪',
+          '星漢流光',
+          '石象秋聲',
+          '青花窯火',
+          '宮城初曉',
+          '雲外清音',
+          '岷江分水',
+        ][nextMap - 4],
+      );
+      await expect(scroll.locator('.next[data-step="1"]')).toBeInViewport();
+      const bounds = await scroll.locator('#scroll').boundingBox();
+      expect(bounds!.height / bounds!.width).toBeCloseTo(4.2, 3);
+    }
     await page.locator('#pm-prev').click();
     await expect(page.locator('#pm-number')).toContainText('Map ' + (nextMap - 1));
+    if (nextMap >= 10)
+      await expect(
+        scroll.locator(
+          ['#signal', '#moon-rim', '#clearing', '#first-firing', '#first-light', '#lotus-heart'][
+            nextMap - 10
+          ],
+        ),
+      ).toBeInViewport();
     await launch.click();
     await expect(page.locator('#pm-index')).toHaveText('Puzzle 1/3');
   });
 }
+
+test('the river divides after puzzle 675 and stays complete', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    if (window === window.top && !localStorage.getItem('puzzle-map.v2.guest'))
+      localStorage.setItem(
+        'puzzle-map.v2.guest',
+        JSON.stringify({ completed: 674, hinted: false, missed: false }),
+      );
+  });
+  await page.goto('/training/map');
+  const scroll = page.frameLocator('#pm-walk iframe');
+  await expect(scroll.locator('#divide')).toBeHidden();
+  await scroll.locator('.next[data-step="15"]').click();
+  await expect(page.locator('#pm-index')).toHaveText('Puzzle 3/3');
+  await play(page, 'f6f10');
+  await expect(page.locator('#pm-left')).toBeEnabled();
+  await expect(page.locator('#pm-hint')).toBeEnabled();
+  await play(page, 'f4f9');
+  await expect(page.locator('#pm-message')).toHaveAttribute('data-result', 'win');
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await expect(scroll.locator('body.loaded #summit')).toBeVisible({ timeout: 8000 });
+    await expect(scroll.locator('#divide')).toBeInViewport();
+    await expect(scroll.locator('.cleared')).toHaveCount(15);
+    await expect(page.locator('#pm-number')).toHaveText('Map 15 / 15');
+    await expect(page.locator('#pm-forward')).toBeDisabled();
+    await expect(page.locator('#pm-solve')).toBeDisabled();
+  }
+});
 
 test('continuous mode goes straight to the next step and persists', async ({ page }) => {
   await page.goto('/training/map');
