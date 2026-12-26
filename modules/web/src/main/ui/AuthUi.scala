@@ -166,8 +166,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
             id := "signup-form",
             enctype := "multipart/form-data",
             cls := "form3",
-            action := addReferrer(routes.Auth.signupPost.url),
-            autocomplete := "off"
+            action := addReferrer(routes.Auth.signupPost.url)
           )(
             authGlobalError(form),
             form3.group(
@@ -210,7 +209,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
                 help = simple.not.option(trans.site.signupEmailPromise())
               ): f =>
                 div(cls := "text-wrapper")(
-                  form3.input(f, typ = "email")(required),
+                  form3.input(f, typ = "email")(required, autocomplete := "email"),
                   clearFieldButton
                 )
             ,
