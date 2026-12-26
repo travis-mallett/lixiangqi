@@ -32,6 +32,23 @@ class TimedMoveTest extends munit.FunSuite:
       metadata = game.metadata.copy(tournamentId = Some(TourId("testtour")))
     )
 
+  test("only a live game still at the ply limit can be forced to a draw"):
+    import RoundGame.*
+    val game = arena(TestTime(10000))
+    val limit = lila.game.Game.maxPlies.value
+    def at(ply: Int) =
+      val state = game.xiangqi.state.copy(ply = ply)
+      game.copy(xiangqi = Xiangqi.Game.fromState(game.xiangqi.initialFen, state).fold(fail(_), identity))
+
+    val capped = at(limit)
+    assert(capped.requiresPlyLimitDraw)
+    assert(at(limit + 1).requiresPlyLimitDraw)
+    assert(!at(limit - 1).requiresPlyLimitDraw)
+    assert(!capped.finish(chess.Status.Mate, Some(Black)).requiresPlyLimitDraw)
+    assert(!capped.finish(chess.Status.Resign, Some(White)).requiresPlyLimitDraw)
+    assert(!capped.finish(chess.Status.Draw, None).requiresPlyLimitDraw)
+    assert(!capped.finish(chess.Status.Aborted, None).requiresPlyLimitDraw)
+
   private def play(g: Game, at: Long, metrics: MoveMetrics = MoveMetrics()): TimedMove =
     TimedMove(g, g.position.legalMoves.head, false, metrics, at).fold(fail(_), identity)
 

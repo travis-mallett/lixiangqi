@@ -4,7 +4,7 @@ import chess.Clock
 
 import lila.common.Bus
 import lila.core.fishnet.{ AiMoveRequestId, AiTurnKey, FishnetMoveRequest }
-import lila.round.RoundGame.playableByAi
+import lila.round.RoundGame.{ playableByAi, requiresPlyLimitDraw }
 
 /** Owns delivery state for one round actor's AI turns.
   *
@@ -80,7 +80,7 @@ private[round] final class AiTurnCoordinator(
 
   private def submit(game: Game, current: Pending, now: Long): Unit =
     if currentKey(game).contains(current.key) then
-      if game.playedPlies < lila.core.fishnet.maxPlies then
+      if !game.requiresPlyLimitDraw then
         publish(FishnetMoveRequest(game, current.key, current.requestId))
         val attempts = current.attempts + 1
         lila.mon.fishnet.aiMove.request.increment()

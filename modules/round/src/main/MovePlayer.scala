@@ -40,7 +40,7 @@ final private class MovePlayer(
       fromBot: Boolean = false
   )(using proxy: GameProxy): Fu[Events] =
     import pov.{ game, color }
-    if game.playedPlies >= lila.game.Game.maxPlies then
+    if game.requiresPlyLimitDraw then
       round ! TooManyPlies
       fuccess(Nil)
     else if game.playableBy(color) then

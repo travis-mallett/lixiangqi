@@ -367,7 +367,9 @@ final private class RoundAsyncActor(
       handle: game =>
         (game.playable && !game.sourceIs(_.Import)).so:
           finisher.other(game, _.Cheat, Some(!color))
-    case TooManyPlies => handle(drawer.force(_))
+    case TooManyPlies =>
+      handle: game =>
+        game.requiresPlyLimitDraw.so(drawer.force(game))
 
     case OptionalDraw =>
       proxy.withGame: game =>

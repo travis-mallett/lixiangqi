@@ -8,6 +8,10 @@ object RoundGame:
 
     def playableByAi: Boolean = g.player.isAi && g.playableBy(g.turnColor)
 
+    def requiresPlyLimitDraw: Boolean =
+      g.playable && (g.playedPlies >= lila.game.Game.maxPlies ||
+        (g.player.isAi && g.playedPlies >= lila.core.fishnet.maxPlies))
+
     def mobilePushable: Boolean = g.isCorrespondence && g.playable && g.nonAi
     def alarmable: Boolean = g.hasCorrespondenceClock && g.playable && g.nonAi
 
