@@ -103,31 +103,8 @@ final class ClasApi(
         .so:
           coll.exists($id(clasId) ++ $doc("teachers" -> teacher.id))
 
-    private def lookupClasOfTeacher(teacher: UserId) =
-      $lookup.simple(
-        from = colls.clas,
-        as = "clasId",
-        local = "clasId",
-        foreign = "_id",
-        pipe = List(
-          $doc("$match" -> $doc("teachers" -> teacher)),
-          $doc("$limit" -> 1),
-          $doc("$project" -> $id(true))
-        )
-      )
-
     def isTeacherOf(teacher: UserId, student: UserId): Fu[Boolean] =
-      (isStudent(student) && isTeacher(teacher)).so:
-        colls.student
-          .aggregateExists(_.sec): framework =>
-            import framework.*
-            Match($doc("userId" -> student)) -> List(
-              Project($doc("clasId" -> true)),
-              PipelineOperator(lookupClasOfTeacher(teacher)),
-              Match("clasId".$ne($arr())),
-              Limit(1),
-              Project($id(true))
-            )
+      (isStudent(student) && isTeacher(teacher)).so(colls.isTeacherOf(teacher, student))
 
     def myPotentialStudentNames(userIds: Iterable[UserId])(using me: Me): Fu[Map[UserId, Student.RealName]] =
       filters
@@ -138,9 +115,9 @@ final class ClasApi(
             colls.student
               .aggregateList(128, _.sec): framework =>
                 import framework.*
-                Match("userId".$in(potentialStudents)) -> List(
+                Match($doc("userId".$in(potentialStudents)) ++ selectArchived(false)) -> List(
                   Project($doc("userId" -> true, "clasId" -> true, "realName" -> true)),
-                  PipelineOperator(lookupClasOfTeacher(me.userId)),
+                  PipelineOperator(colls.lookupClasOfTeacher(me.userId)),
                   Match("clasId".$ne($arr())),
                   GroupField("userId")("realName" -> LastField("realName"))
                 )
@@ -152,21 +129,17 @@ final class ClasApi(
                   yield userId -> realName
               .map(_.toMap)
 
-    /* Only if userId and I have a class in common,
-     * wether we're teachers or students */
     def realName(userId: UserId)(using me: Me): Fu[Option[String]] =
       if me.is(userId) then fuccess(none)
-      else if isTeacher(userId)
-      then userRepo.realName(userId)
       else
-        isStudent(userId)
-          .so:
-            if isTeacher(me.userId)
-            then myPotentialStudentNames(List(userId)).map(_.get(userId))
-            else
-              isStudent(me.userId).so:
-                matesCache.findMateStudent(userId).map2(_.realName)
-          .map2(_.value)
+        isTeacherOf(userId, me.userId).flatMap: teachesMe =>
+          if teachesMe then userRepo.realName(userId)
+          else
+            isStudent(userId)
+              .so:
+                if isTeacher(me.userId) then myPotentialStudentNames(List(userId)).map(_.get(userId))
+                else isStudent(me.userId).so(matesCache.findMateStudent(userId).map2(_.realName))
+              .map2(_.value)
 
     def canKidsUseMessages(kid1: UserId, kid2: UserId): Fu[Boolean] =
       fuccess(isStudent(kid1) && isStudent(kid2)) >>&

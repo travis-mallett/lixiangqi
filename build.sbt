@@ -527,7 +527,7 @@ lazy val team = module("team",
 
 lazy val clas = module("clas",
   Seq(user, puzzle),
-  Seq(bloomFilter)
+  Seq(bloomFilter) ++ tests.bundle
 )
 
 lazy val bookmark = module("bookmark",
