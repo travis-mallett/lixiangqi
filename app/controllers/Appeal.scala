@@ -93,7 +93,7 @@ final class Appeal(env: Env, reportC: => report.Report, userC: => User) extends 
       _ <- env.user.lightUserApi.preloadMany(appeals.map(_.user.id))
       markedByMap <- env.mod.logApi.wereMarkedBy(appeals.map(_.user.id))
       page <- renderPage(views.appeal.queue(appeals, inquiries, topic, markedByMap, scores, pending))
-    yield Ok(page)
+    yield Ok.rendered(page)
   }
 
   def modHandle(username: UserStr, topic: AppealTopic) = Secure(_.Appeals) { ctx ?=> me ?=>

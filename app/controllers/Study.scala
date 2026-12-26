@@ -190,7 +190,8 @@ final class Study(
                 sVersion <- human.so(env.study.version(sc.study.id))
                 streamers <- human.so(streamerCache.get(sc.study.id))
                 page <- renderPage(views.study.show(sc.study, sc.chapter, data, chat, sVersion, streamers))
-              yield Ok(page)
+              yield Ok
+                .rendered(page)
                 .withCanonical(routes.Study.chapter(sc.study.id, sc.chapter.id))
                 .enforceCrossSiteIsolation
             ,
@@ -433,7 +434,7 @@ final class Study(
 
   def embed(studyId: StudyId, chapterId: StudyChapterId) = Anon:
     InEmbedContext:
-      def notFound = NotFound.snip(views.study.embed.notFound)
+      def notFound = NotFound.rendered(views.study.embed.notFound)
       env.study.api
         .byId(studyId)
         .flatMap:
@@ -442,7 +443,8 @@ final class Study(
             env.api.textLpvExpand
               .getChapterPgn(studyId, finalChapterId)
               .map:
-                case Some(LpvEmbed.PublicPgn(pgn)) => Ok.snip(views.study.embed(study, finalChapterId, pgn))
+                case Some(LpvEmbed.PublicPgn(pgn)) =>
+                  Ok.rendered(views.study.embed(study, finalChapterId, pgn))
                 case _ => notFound
 
   def cloneStudy(id: StudyId) = Auth { ctx ?=> _ ?=>

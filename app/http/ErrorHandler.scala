@@ -14,6 +14,7 @@ final class ErrorHandler(
     environment: Environment,
     config: Configuration,
     router: => Router,
+    browserHeaders: => lila.web.BrowserHeaders,
     mainC: => controllers.Main,
     lobbyC: => controllers.Lobby
 )(using Executor)
@@ -24,6 +25,9 @@ final class ErrorHandler(
   override def logServerError(req: RequestHeader, exception: UsefulException): Unit =
     loggerHttp.error(s"ERROR 500 ${req.method} ${HTTPRequest.actionName(req)}", exception)
 
+  override def onServerError(request: RequestHeader, exception: Throwable): Fu[Result] =
+    super.onServerError(request, exception).map(browserHeaders(_))
+
   override def onProdServerError(req: RequestHeader, exception: UsefulException) =
     Future {
       val actionName = HTTPRequest.actionName(req)
@@ -33,14 +37,17 @@ final class ErrorHandler(
           lila.api.Context(req, lila.core.i18n.defaultLang, LoginContext.anon, lila.pref.Pref.default),
           lila.api.PageData.error(HTTPRequest.isSynchronousHttp(req).option(lila.ui.Nonce.random))
         )
-        InternalServerError(views.base.page(views.site.ui.errorPage))
+        InternalServerError.rendered(views.base.page(views.site.ui.errorPage))
       else InternalServerError("Sorry, something went wrong.")
     }.recover { case scala.util.control.NonFatal(e) =>
       loggerHttp.error(s"""Error handler exception on "${exception.getMessage}\"""", e)
       InternalServerError("Sorry, something went very wrong.")
     }
 
-  override def onClientError(req: RequestHeader, statusCode: Int, msg: String): Fu[Result] =
+  override def onClientError(request: RequestHeader, statusCode: Int, msg: String): Fu[Result] =
+    clientError(request, statusCode, msg).map(browserHeaders(_))
+
+  private def clientError(req: RequestHeader, statusCode: Int, msg: String): Fu[Result] =
     statusCode match
       case 400 | 404 if canShowErrorPage(req) => mainC.handlerNotFound(msg.nonEmptyOption)(using req)
       case 400 | 404 => fuccess(NotFound(s"$statusCode - ${msg.nonEmptyOption | "Resource not found"}"))

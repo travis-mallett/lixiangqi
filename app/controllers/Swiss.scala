@@ -70,7 +70,7 @@ final class Swiss(
       swiss <- env.swiss.feature.get(teamIds)
       _ <- env.team.lightTeamApi.preload(swiss.teamIds)
       page <- renderPage(views.swiss.home.page(swiss))
-    yield Ok(page)
+    yield Ok.rendered(page)
 
   def show(id: SwissId) = Open:
     cachedSwissAndTeam(id).flatMap: swissOption =>
@@ -103,7 +103,7 @@ final class Swiss(
                 streamers <- streamerCache.get(swiss.id)
                 isLocalMod <- ctx.useMe(env.team.api.hasCommPerm(swiss.teamId))
                 page <- renderPage(views.swiss.show(swiss, team, verdicts, json, chat, streamers, isLocalMod))
-              yield Ok(page)
+              yield Ok.rendered(page)
         ,
         json = swissOption.fold[Fu[Result]](notFoundJson("No such Swiss tournament")): (swiss, _) =>
           for

@@ -49,7 +49,7 @@ final class Insight(env: Env) extends LilaController(env):
                 question = env.insight.jsonView.question(metric, dimension, filters),
                 stale = s == Stale
               )
-          yield Ok(page)
+          yield Ok.rendered(page)
 
   def json(username: UserStr) =
     OpenOrScopedBody(parse.json)(_.Web.Mod): ctx ?=>

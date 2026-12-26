@@ -46,7 +46,7 @@ final class UserAnalysis(
         .board(get("fen").getOrElse(Xiangqi.startFen))
         .exists(b => lila.xiangqi.VariantPolicy.communityContent(b.variant))
     then notFound
-    else Ok.snip(views.boardViewer(Json.obj("initialFen" -> get("fen"), "orientation" -> get("color"))))
+    else Ok.rendered(views.boardViewer(Json.obj("initialFen" -> get("fen"), "orientation" -> get("color"))))
 
   private def parseOrientation(raw: Option[String]): Option[Xiangqi.Side] =
     raw
@@ -88,7 +88,7 @@ final class UserAnalysis(
             data = (baseData + ("game" -> nativeGame))
               .add("tree" -> lila.tree.Node.writeJson(root).some)
             page <- renderPage(views.analyse.userAnalysis(data))
-          yield Ok(page).enforceCrossSiteIsolation
+          yield Ok.rendered(page).enforceCrossSiteIsolation
 
   def game(gameId: GameId, color: Color) = Open:
     Found(env.round.proxyRepo.pov(gameId, color).orElse(env.game.gameRepo.pov(gameId, color))): pov =>

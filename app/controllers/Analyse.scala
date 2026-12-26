@@ -101,7 +101,7 @@ final class Analyse(
           bookmarked = bookmarked
         )
       )
-    yield Ok(page).noCache.enforceCrossSiteIsolation
+    yield Ok.rendered(page).noCache.enforceCrossSiteIsolation
 
   private def buildReplayAnalyseData(
       pov: Pov,
@@ -156,7 +156,7 @@ final class Analyse(
       UserAnalysis
         .bootstrap(pov)(using env.user.lightUserApi.async, env.executor)
         .map: data =>
-          Ok.snip(views.boardViewer(data))
+          Ok.rendered(views.boardViewer(data))
 
   def externalEngineList = ScopedBody(_.Engine.Read) { _ ?=> me ?=>
     env.analyse.externalEngine.list(me).map { list =>

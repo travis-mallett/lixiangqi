@@ -2,9 +2,9 @@ package lila.web
 
 import chess.format.pgn.PgnStr
 import play.api.http.*
-import play.api.mvc.Codec
+import play.api.mvc.{ Codec, Result, Results }
 
-import lila.ui.{ Page, RenderedPage, Snippet }
+import lila.ui.{ RenderedPage, Snippet }
 import scala.annotation.nowarn
 
 trait ResponseWriter extends ContentTypes:
@@ -34,11 +34,12 @@ trait ResponseWriter extends ContentTypes:
   given intRuntimeWriteable[A](using codec: Codec, sr: IntRuntime[A]): Writeable[A] =
     Writeable(a => codec.encode(sr(a).toString))
 
-  given (using codec: Codec): ContentTypeOf[Page] = ContentTypeOf(Some(ContentTypes.HTML))
   given (using codec: Codec): ContentTypeOf[Snippet] = ContentTypeOf(Some(ContentTypes.HTML))
   given (using codec: Codec): Writeable[Snippet] = Writeable(snip => codec.encode(snip.frag.render))
-  given (using codec: Codec): ContentTypeOf[RenderedPage] = ContentTypeOf(Some(ContentTypes.HTML))
-  given (using codec: Codec): Writeable[RenderedPage] = Writeable(page => codec.encode(page.html))
+
+  extension (status: Results#Status)
+    def rendered(page: RenderedPage): Result =
+      status(page.html).as(ContentTypes.HTML).withHeaders(ContentSecurityPolicy.headers(page.policy)*)
 
   val csvContentType = "text/csv"
 

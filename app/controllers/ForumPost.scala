@@ -22,7 +22,7 @@ final class ForumPost(env: Env) extends LilaController(env) with ForumController
                 .map:
                   lila.forum.PostView.WithReadPerm(post, _)
             page <- renderPage(views.forum.post.search(text, pager))
-          yield Ok(page)
+          yield Ok.rendered(page)
 
   def create(categId: ForumCategId, slug: ForumTopicSlug, page: Int) = AuthOrScopedBody(_.Mobile.Forum) {
     ctx ?=> me ?=>
@@ -57,7 +57,7 @@ final class ForumPost(env: Env) extends LilaController(env) with ForumController
                                       unsub,
                                       canModCateg = canModCateg
                                     )
-                              yield BadRequest(page)
+                              yield BadRequest.rendered(page)
                         },
 
                         data =>

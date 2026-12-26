@@ -73,7 +73,7 @@ final class Team(env: Env) extends LilaController(env):
       info.publicLeaders.map(_.user) ::: info.userIds
     version <- hasChat.optionFu(env.team.version(team.id))
     page <- renderPage(views.team.show(team, members, info, chat, version, asMod, log))
-  yield Ok(page).withCanonical(routes.Team.show(team.id))
+  yield Ok.rendered(page).withCanonical(routes.Team.show(team.id))
 
   private def canEnterModView(using Context) =
     isGrantedOpt(_.Shusher) || isGrantedOpt(_.ManageTeam)
@@ -445,7 +445,7 @@ final class Team(env: Env) extends LilaController(env):
     unsubs <- env.team.cached.unsubs.get(team.id)
     limiter <- env.team.pm.status(team.id)
     page <- renderPage(views.team.admin.pmAll(team, form, tours, swiss, unsubs, limiter))
-  yield Ok(page)
+  yield Ok.rendered(page)
 
   def pmAllSubmit(id: TeamId) = AuthOrScopedBody(_.Team.Lead) { ctx ?=> me ?=>
     WithOwnedTeamEnabled(id, _.PmAll): team =>

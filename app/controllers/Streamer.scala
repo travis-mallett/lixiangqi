@@ -21,7 +21,7 @@ final class Streamer(env: Env, apiC: => Api) extends LilaController(env):
           live <- api.withUsers(liveStreams)
           pager <- env.streamer.pager.get(page, liveStreams, requests)
           page <- renderPage(views.streamer.index(live, pager, requests))
-        yield Ok(page)
+        yield Ok.rendered(page)
 
   def live = apiC.ApiRequest:
     env.api.mobile.featuredStreamers.map(apiC.toApiResult)
@@ -39,7 +39,7 @@ final class Streamer(env: Env, apiC: => Api) extends LilaController(env):
                 activity <- ctx.isAuth.so(env.activity.read.recentAndPreload(sws.user))
                 perfs <- env.user.perfsRepo.perfsOf(sws.user)
                 page <- renderPage(views.streamer.show(sws, perfs, activity))
-              yield Ok(page)
+              yield Ok.rendered(page)
 
   def create = AuthBody { _ ?=> me ?=>
     ctx.kid.no.so:
@@ -64,7 +64,7 @@ final class Streamer(env: Env, apiC: => Api) extends LilaController(env):
         sws <- env.streamer.liveApi.of(s)
         forMod <- modData(s.streamer)
         page <- renderPage(views.streamer.edit(sws, StreamerForm.userForm(sws.streamer), forMod))
-      yield Ok(page).noCache
+      yield Ok.rendered(page).noCache
   }
 
   def editApply = AuthBody { _ ?=> me ?=>

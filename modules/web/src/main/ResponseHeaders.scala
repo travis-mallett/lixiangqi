@@ -37,7 +37,7 @@ trait ResponseHeaders extends HeaderNames:
 
   private def permissionsPolicy(fullscreen: String) =
     "Permissions-Policy" -> List(
-      "screen-wake-lock=(self \"https://lichess1.org\")",
+      "screen-wake-lock=(self)",
       "microphone=(self)",
       s"fullscreen=($fullscreen)"
     ).mkString(", ")
@@ -72,3 +72,34 @@ trait ResponseHeaders extends HeaderNames:
       openerPolicyHeader -> (if policy == "unsafe-none" then "unsafe-none" else "same-origin"),
       embedderPolicyHeader -> policy
     )
+
+// Used for action results and for Play errors produced outside the filter chain.
+final class BrowserHeaders(
+    base: lila.core.config.BaseUrl,
+    asset: lila.core.config.AssetDomain,
+    pictures: lila.core.config.ImageGetOrigin
+) extends ResponseHeaders:
+  private val global =
+    List("X-Content-Type-Options" -> "nosniff") :::
+      base.value
+        .startsWith("https://")
+        .so(List("Strict-Transport-Security" -> "max-age=63072000; includeSubDomains"))
+
+  private val fallback = ContentSecurityPolicy.headers(
+    ContentSecurityPolicy.render(ContentSecurityPolicy.page(asset, pictures, List(asset.value)))
+  )
+
+  def apply(response: Result): Result =
+    val existing = response.header.headers
+    val referrer = "Referrer-Policy"
+    val result = response.withHeaders(global*)
+    val withReferrer =
+      if existing.contains(referrer) then result
+      else result.withHeaders(referrer -> "strict-origin-when-cross-origin")
+    val html = response.body.contentType.orElse(existing.get(CONTENT_TYPE)).exists(_.startsWith("text/html"))
+    if !html then withReferrer
+    else
+      val protectedPage =
+        if existing.contains("Content-Security-Policy") then withReferrer
+        else withReferrer.withHeaders(fallback*)
+      withDefaultPermissionsPolicy(protectedPage)

@@ -19,7 +19,7 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
         .flatMap:
           case Left(p) => Redirect(playerUrl(p.player))
           case Right(pager) =>
-            renderPage(views.playerDirectory.player.index(pager, q.so(_.trim), order)).map(Ok(_))
+            renderPage(views.playerDirectory.player.index(pager, q.so(_.trim), order)).map(Ok.rendered(_))
 
   def show(id: lila.core.playerDirectory.PlayerId, slug: String, page: Int) = Open:
     WithProxy:
@@ -49,7 +49,7 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
                       Some(playerUrl(player))
                     )
                   )
-                yield Ok(rendered)
+                yield Ok.rendered(rendered)
 
   def follow(playerId: lila.core.playerDirectory.PlayerId, follow: Boolean) = AuthOrScopedBody(_.Web.Mobile):
     _ ?=>
@@ -78,7 +78,7 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
     for
       feds <- env.playerDirectory.paginator.federations(page)
       renderedPage <- renderPage(views.playerDirectory.federation.index(feds))
-    yield Ok(renderedPage)
+    yield Ok.rendered(renderedPage)
 
   def federation(slug: String, page: Int) = Open:
     Found(env.playerDirectory.federationApi.find(slug)): fed =>
@@ -94,7 +94,7 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
             sortable = false
           )
           rendered <- renderPage(views.playerDirectory.federation.show(fed, playersList))
-        yield Ok(rendered)
+        yield Ok.rendered(rendered)
 
   def playerPhoto(id: lila.core.playerDirectory.PlayerId) =
     SecureBody(lila.web.HashedMultiPart(parse))(_.DirectoryPlayer) { ctx ?=> _ ?=>

@@ -161,7 +161,7 @@ final class Report(env: Env, userC: => User, modC: => Mod) extends LilaControlle
           html = for
             user <- getUserStr("username").so(env.user.repo.byId)
             page <- renderPage(views.report.ui.form(err, user, none))
-          yield BadRequest(page),
+          yield BadRequest.rendered(page),
           json = jsonFormError(err)
         ),
       data =>
@@ -185,14 +185,14 @@ final class Report(env: Env, userC: => User, modC: => Mod) extends LilaControlle
   def inboxForm(username: UserStr) = Auth { _ ?=> _ ?=>
     Found(env.user.repo.byId(username)): user =>
       inboxFormPage(user, env.report.forms.create).map: (msgs, page) =>
-        if msgs.nonEmpty then Ok(page)
+        if msgs.nonEmpty then Ok.rendered(page)
         else Redirect(s"${routes.Report.form}?username=${user.username}")
   }
 
   def inboxCreate(username: UserStr) = AuthBody { _ ?=> me ?=>
     Found(env.user.repo.byId(username)): user =>
       bindForm(env.report.forms.create)(
-        err => inboxFormPage(user, err).map((_, page) => BadRequest(page)),
+        err => inboxFormPage(user, err).map((_, page) => BadRequest.rendered(page)),
         data =>
           for
             msgs <- env.msg.api.msgsToReport(data.user.id, data.msgs.some)

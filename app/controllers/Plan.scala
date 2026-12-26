@@ -76,7 +76,7 @@ final class Plan(env: Env) extends LilaController(env):
           bestScores = bestScores,
           pricing = pricing
         )
-    yield Ok(page).withHeaders(crossOriginPolicy.unsafe*)
+    yield Ok.rendered(page).withHeaders(crossOriginPolicy.unsafe*)
 
   private def indexStripePatron(patron: lila.plan.Patron, customer: StripeCustomer)(using
       ctx: Context,
@@ -134,7 +134,7 @@ final class Plan(env: Env) extends LilaController(env):
         customer <- patron.so(env.plan.api.stripe.patronCustomer)
         gift <- ctx.me.so { env.plan.api.recentGiftFrom(_) }
         page <- renderPage(views.planPages.thanks(patron, customer, gift, get("pending").contains("1")))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }
 
   def style = AuthBody { _ ?=> _ ?=>

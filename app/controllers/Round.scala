@@ -77,7 +77,7 @@ final class Round(
                       bookmarked = pageData.bookmarked
                     )
                   )
-                yield Ok(page).noCache
+                yield Ok.rendered(page).noCache
         ,
         api = _ =>
           if isTheft(pov) then theftResponse
@@ -219,7 +219,7 @@ final class Round(
                         chatOption = chat,
                         bookmarked = bookmarked
                       )
-                  yield Ok(page)
+                  yield Ok.rendered(page)
               ,
               api = _ =>
                 for

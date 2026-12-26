@@ -545,6 +545,7 @@ final class PlanUi(helpers: Helpers)(style: PlanStyle):
 
   private def paymentCsp: Update[ContentSecurityPolicy] = csp =>
     csp.copy(
+      formAction = "https://*.stripe.com" :: "https://*.paypal.com" :: csp.formAction,
       connectSrc = "https://*.stripe.com" :: "https://*.paypal.com" :: csp.connectSrc,
       scriptSrc = "https://*.stripe.com" :: "https://*.paypal.com" :: csp.scriptSrc,
       frameSrc = "https://*.stripe.com" :: "https://*.paypal.com" :: csp.frameSrc

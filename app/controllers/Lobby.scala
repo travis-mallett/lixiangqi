@@ -31,7 +31,7 @@ final class Lobby(env: Env) extends LilaController(env):
     env
       .pageCache: () =>
         keyPages.homeHtml.map: html =>
-          Ok(html).noCache
+          Ok.rendered(html).noCache
       .map(env.security.lilaCookie.ensure(ctx.req))
 
   def homeLang(lang: Language) =

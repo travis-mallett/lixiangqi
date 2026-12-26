@@ -116,7 +116,7 @@ final class ExternalAuthUi(helpers: Helpers)(AccountPage: (String, String) => Co
       change: Option[(String, Boolean)],
       passwordChange: Boolean
   )(using ctx: Context) =
-    AccountPage(trans.site.confirmIdentity.txt(), "loginMethods"):
+    AccountPage(trans.site.confirmIdentity.txt(), "loginMethods").csp(_.withLoginProviders):
       div(cls := "box box-pad identity-check")(
         h1(trans.site.confirmIdentity()),
         p(cls := "identity-check__intro")(

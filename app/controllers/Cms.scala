@@ -18,7 +18,7 @@ final class Cms(env: Env) extends LilaController(env):
     for
       pages <- api.list
       renderedPage <- renderPage(views.cms.index(pages))
-    yield Ok(renderedPage)
+    yield Ok.rendered(renderedPage)
 
   def createForm(key: Option[CmsPageKey]) = Secure(_.Pages) { _ ?=> _ ?=>
     Ok.async(views.cms.create(env.cms.form.create, key))

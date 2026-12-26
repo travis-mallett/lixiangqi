@@ -80,7 +80,7 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
         for
           posts <- env.ublog.paginator.byBlog(blog.id, false, page)
           page <- renderPage(views.ublog.ui.drafts(user, blog, posts))
-        yield Ok(page).hasPersonalData
+        yield Ok.rendered(page).hasPersonalData
   }
 
   def post(username: UserStr, slug: String, id: UblogPostId) = Open: ctx ?=>
@@ -146,7 +146,7 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
                   followed,
                   isInCarousel
                 )
-            yield editionResponse(Ok(page))
+            yield editionResponse(Ok.rendered(page))
 
   def editTranslation(id: UblogPostId, language: String) = AuthBody { ctx ?=> me ?=>
     NotForKids:
@@ -521,7 +521,7 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
       for
         posts <- env.ublog.search.fetchResults(queryText, by, page)
         page <- renderPage(views.ublog.ui.search(queryText, by, posts.some))
-      yield Ok(page)
+      yield Ok.rendered(page)
 
   private def isBlogVisible(user: UserModel, blog: UblogBlog) = user.enabled.yes && blog.visible
 

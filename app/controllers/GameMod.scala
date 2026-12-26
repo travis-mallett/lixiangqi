@@ -20,7 +20,7 @@ final class GameMod(env: Env)(using org.apache.pekko.stream.Materializer) extend
           then env.mod.assessApi.makeAndGetFullOrBasicsFor(povs).map(Right.apply)
           else fuccess(Left(povs))
         page <- renderPage(views.mod.games(user, form, games, arenas.currentPageResults, swisses))
-      yield Ok(page)
+      yield Ok.rendered(page)
   }
 
   private def fetchGames(user: lila.user.User, filter: Filter) =
