@@ -162,3 +162,20 @@ class TournamentAuditTest extends munit.FunSuite:
     assertEquals(shortDraw.total, 9)
     assert(!shortDraw.isOnFire)
     assertEquals(add(empty, pairing("result05", Some(UserId("red")), turns = 12, berserk = true)).total, 2)
+
+  test("finished tournaments drop waiting users and ignore late socket updates"):
+    given Executor = scala.concurrent.ExecutionContext.parasitic
+    val waiting = new WaitingUsersApi
+    val removed = tour
+    val active = tour.copy(id = TourId("audit002"))
+    val user = UserId("player")
+    List(removed, active).foreach: t =>
+      val next = scala.concurrent.Promise[WaitingUsers]()
+      waiting.registerNextPromise(t, next)
+      waiting.registerWaitingUsers(t.id, Set(user))
+      assert(next.isCompleted)
+      assert(waiting.hasUser(t.id, user))
+    waiting.remove(removed.id)
+    waiting.registerWaitingUsers(removed.id, Set(user))
+    assert(!waiting.hasUser(removed.id, user))
+    assert(waiting.hasUser(active.id, user))
