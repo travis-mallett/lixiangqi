@@ -72,15 +72,15 @@ final class OAuth(env: Env, apiC: => Api, externalAuth: => ExternalAuth) extends
       for
         prepared <- raw.prepare.raiseIfLeft
         granted <- env.oAuth.authorizationApi.consume(prepared)
-        token <- env.oAuth.tokenApi.create(granted)
+        created <- env.oAuth.tokenApi.create(granted)
       yield Ok(
         Json
           .obj(
             "token_type" -> "Bearer",
-            "access_token" -> token.plain
+            "access_token" -> created.plain
           )
-          .add("expires_in" -> token.expires.map(_.toSeconds - nowSeconds))
-      )
+          .add("expires_in" -> created.token.expires.map(_.toSeconds - nowSeconds))
+      ).noCache
     .rescue: err =>
       BadRequest(err.toJson)
 
@@ -89,16 +89,16 @@ final class OAuth(env: Env, apiC: => Api, externalAuth: => ExternalAuth) extends
       for
         prepared <- raw.prepareLegacy(AccessTokenRequest.BasicAuth.from(req)).raiseIfLeft
         granted <- env.oAuth.authorizationApi.consume(prepared)
-        token <- env.oAuth.tokenApi.create(granted)
+        created <- env.oAuth.tokenApi.create(granted)
       yield Ok(
         Json
           .obj(
             "token_type" -> "Bearer",
-            "access_token" -> token.plain,
+            "access_token" -> created.plain,
             "refresh_token" -> s"invalid_for_bc_${ThreadLocalRandom.nextString(17)}"
           )
-          .add("expires_in" -> token.expires.map(_.toSeconds - nowSeconds))
-      )
+          .add("expires_in" -> created.token.expires.map(_.toSeconds - nowSeconds))
+      ).noCache
     .rescue: err =>
       BadRequest(err.toJson)
 
@@ -123,7 +123,7 @@ final class OAuth(env: Env, apiC: => Api, externalAuth: => ExternalAuth) extends
           env.oAuth.tokenApi
             .adminChallengeTokens(data, me)
             .map: tokens =>
-              JsonOk(tokens.view.mapValues(_.plain).toMap)
+              JsonOk(tokens.view.mapValues(_.plain).toMap).noCache
       )
     else Unauthorized(jsonError("Missing permission"))
   }

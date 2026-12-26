@@ -10,7 +10,6 @@ import lila.core.misc.oauth.AccessTokenId
 
 case class AccessToken(
     @Key("_id") id: AccessTokenId,
-    plain: Bearer,
     userId: UserId,
     created: Option[Instant],
     description: Option[String], // for personal access tokens
@@ -34,6 +33,8 @@ object AccessToken:
       expires: Option[Instant]
   ):
     def show = s"$userId $scopes origin=$clientOrigin"
+
+  final class Created private[oauth] (val token: AccessToken, val plain: Bearer)
 
   case class Create(token: AccessToken)
 

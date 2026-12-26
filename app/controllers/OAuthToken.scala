@@ -8,10 +8,16 @@ final class OAuthToken(env: Env) extends LilaController(env):
 
   private val tokenApi = env.oAuth.tokenApi
 
+  private val display = lila.oauth.TokenDisplay(env.memo.cacheApi)
+
   def index = Auth { ctx ?=> me ?=>
     for
       tokens <- tokenApi.listPersonal
-      page <- Ok.page(views.oAuth.token.index(tokens))
+      created = ctx.req.flash
+        .get("createdToken")
+        .flatMap(display.take)
+        .filter(c => tokens.exists(_.id == c.token.id))
+      page <- Ok.page(views.oAuth.token.index(tokens, created))
     yield page.hasPersonalData
   }
 
@@ -29,8 +35,10 @@ final class OAuthToken(env: Env) extends LilaController(env):
     bindForm(OAuthTokenForm.create)(
       err => BadRequest.page(views.oAuth.token.create(err, me)),
       setup =>
-        for _ <- tokenApi.create(setup, env.clas.filters.student(me))
-        yield Redirect(routes.OAuthToken.index).flashSuccess
+        for created <- tokenApi.create(setup, env.clas.filters.student(me))
+        yield Redirect(routes.OAuthToken.index)
+          .flashing("success" -> "", "createdToken" -> display.remember(created))
+          .noCache
     )
   }
 

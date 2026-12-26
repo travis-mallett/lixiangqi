@@ -77,7 +77,6 @@ def provision(database, password_hash, backup_dir):
         {"_id": token_id},
         {
             "_id": token_id,
-            "plain": TOKEN,
             "userId": USERNAME,
             "created": now,
             "description": "Disposable preview puzzle publishing",
@@ -92,7 +91,8 @@ def provision(database, password_hash, backup_dir):
         or user["roles"] != ROLES
         or bytes(user["bpass"]) != password_hash
         or not user["enabled"]
-        or token["plain"] != TOKEN
+        or token["_id"] != token_id
+        or "plain" in token
         or token["scopes"] != ["puzzle:publish"]
     ):
         raise ValueError(
