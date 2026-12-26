@@ -598,7 +598,9 @@ final class User(
                   env.tournament.playerRepo.searchPlayers(TourId(tourId), term, 10)
                 case (_, Some(swissId), _) =>
                   env.swiss.api.searchPlayers(SwissId(swissId), term, 10)
-                case (_, _, Some(teamId)) => env.team.api.searchMembersAs(TeamId(teamId), term, 10)
+                case (_, _, Some(teamId)) =>
+                  val viewer = ctx.myId.ifTrue(ctx.fullAuthOrScope(_.Team.Read))
+                  env.team.api.searchMembersAs(TeamId(teamId), term, 10, viewer)
                 case _ =>
                   ctx.me.ifTrue(getBool("friend") && ctx.fullAuthOrScope(_.Follow.Read)) match
                     case Some(follower) =>

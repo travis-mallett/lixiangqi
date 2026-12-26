@@ -24,6 +24,14 @@ class LoginContextTest extends munit.FunSuite:
   private def token(scopes: OAuthScope*) =
     LoginContext(Some(Me(user)), false, None, Some(TokenScopes(scopes.toList)))
 
+  test("access to hidden team members uses team read permission"):
+    assert(web.fullAuthOrScope(_.Team.Read))
+    assert(token(OAuthScope.Web.Mobile).fullAuthOrScope(_.Team.Read))
+    assert(token(OAuthScope.Team.Read).fullAuthOrScope(_.Team.Read))
+    assert(!token(OAuthScope.Follow.Read).fullAuthOrScope(_.Team.Read))
+    assert(!token().fullAuthOrScope(_.Team.Read))
+    assert(!LoginContext.anon.fullAuthOrScope(_.Team.Read))
+
   test("following information requires a full login or follow read permission"):
     assert(web.fullAuthOrScope(_.Follow.Read))
     assert(token(OAuthScope.Web.Mobile).fullAuthOrScope(_.Follow.Read))
