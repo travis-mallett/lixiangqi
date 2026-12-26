@@ -61,11 +61,28 @@ function icon(name: keyof typeof glyphs) {
     '"/></svg>'
   );
 }
-const art = ['雙峰煙水', '雪庭待月', '隔水相望'];
+const art = [
+  '雙峰煙水',
+  '雪庭待月',
+  '隔水相望',
+  '蜀道凌雲',
+  '大漠駝鈴',
+  '江南春行',
+  '上元燈市',
+  '金龍出海',
+  '長城飛雪',
+  '星漢流光',
+  '石象秋聲',
+  '青花窯火',
+  '宮城初曉',
+  '雲外清音',
+  '岷江分水',
+];
 const star =
   '<path d="M50 16 59 39 84 40 64 56 71 81 50 67 29 81 36 56 16 40 41 39Z" fill="#ffd358" stroke="#895118" stroke-width="3"/>';
-const limit = 135;
-const current = (done: number) => Math.min(3, 1 + Math.floor(done / 45));
+const perMap = 45;
+const limit = art.length * perMap;
+const current = (done: number) => Math.min(art.length, 1 + Math.floor(done / perMap));
 const key = 'puzzle-map.v2';
 async function request<T>(path: string, data?: unknown): Promise<T> {
   const response = await fetch('/api/puzzle/map' + path, {
@@ -241,7 +258,7 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
       '--landscape',
       'url("' + site.asset.url('puzzle-map/' + map + '-1.webp', { documentOrigin: true }) + '")',
     );
-    get('number').textContent = t.mapScroll + ' ' + map + ' / 3';
+    get('number').textContent = t.mapScroll + ' ' + map + ' / ' + art.length;
     get('title').textContent = art[n - 1];
     get('prev').disabled = n === 1 || moving;
     get('forward').disabled = n === available || moving;
@@ -480,7 +497,7 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
       meter.value = slot;
       await Promise.all([save(answer), pause(Math.max(1800, duration + 1500, feedback ? 2450 : 0))]);
       if (generation !== id) return;
-      if (status.completed === no && (slot < 3 || (continuous.checked && no % 45 !== 0))) {
+      if (status.completed === no && (slot < 3 || (continuous.checked && no % perMap !== 0))) {
         await play();
         return;
       }
@@ -532,7 +549,7 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
     if (status.completed < limit) {
       if (current(status.completed) !== map) displayMap(current(status.completed));
       await play();
-    } else displayMap(3);
+    } else displayMap(art.length);
     pending = false;
   };
   if (opts.picture) {

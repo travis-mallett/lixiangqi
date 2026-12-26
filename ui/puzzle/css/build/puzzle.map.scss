@@ -49,6 +49,90 @@ body:has(#puzzle-map) {
     --jade: #266761;
   }
 
+  &[data-scroll='4'] {
+    --wash: #ebede2b0;
+    --paper: #f7f2e6;
+    --ink: #2c3731;
+    --jade: #4b6254;
+  }
+
+  &[data-scroll='5'] {
+    --wash: #f8e6c8b5;
+    --paper: #fff2da;
+    --ink: #532b1b;
+    --jade: #86472b;
+  }
+
+  &[data-scroll='6'] {
+    --wash: #ecf1dcad;
+    --paper: #fffae8;
+    --ink: #263a2b;
+    --jade: #3b694c;
+  }
+
+  &[data-scroll='7'] {
+    --wash: #211d31ad;
+    --paper: #221f30;
+    --ink: #ffebc9;
+    --jade: #ffc78d;
+  }
+
+  &[data-scroll='8'] {
+    --wash: #123f37b5;
+    --paper: #113c34;
+    --ink: #fff1cb;
+    --jade: #f6d18b;
+  }
+
+  &[data-scroll='9'] {
+    --wash: #e2e7e5b3;
+    --paper: #f4f3ec;
+    --ink: #202a33;
+    --jade: #4d5e69;
+  }
+
+  &[data-scroll='10'] {
+    --wash: #271916b0;
+    --paper: #281b16;
+    --ink: #ffedc9;
+    --jade: #ffcb84;
+  }
+
+  &[data-scroll='11'] {
+    --wash: #f5e3c3b7;
+    --paper: #fff0d7;
+    --ink: #4a2616;
+    --jade: #89502b;
+  }
+
+  &[data-scroll='12'] {
+    --wash: #eaf1f9b9;
+    --paper: #f9fbff;
+    --ink: #152f60;
+    --jade: #255292;
+  }
+
+  &[data-scroll='13'] {
+    --wash: #f7e9d4bd;
+    --paper: #fff2db;
+    --ink: #43221c;
+    --jade: #893825;
+  }
+
+  &[data-scroll='14'] {
+    --wash: #693321a8;
+    --paper: #58271d;
+    --ink: #ffefcc;
+    --jade: #fbd7a4;
+  }
+
+  &[data-scroll='15'] {
+    --wash: #ddefdfb9;
+    --paper: #faf1d9;
+    --ink: #143936;
+    --jade: #1e6255;
+  }
+
   position: fixed;
 
   --play-height: calc(100dvh - #{$site-header-height});
