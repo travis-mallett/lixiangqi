@@ -926,7 +926,7 @@ final class StudyApi(
                 given Me = actor
                 val newStudy = study
                   .copy(
-                    name = data.studyName,
+                    name = data.studyName | study.name,
                     flair = data.flair.flatMap(flairApi.set),
                     settings = settings,
                     visibility = data.visibility,

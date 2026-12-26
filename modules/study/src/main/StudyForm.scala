@@ -60,12 +60,12 @@ object StudyForm:
       Study.make(
         user,
         Study.From.Scratch,
-        name = studyName.some,
+        name = studyName,
         settings = settings.some,
         visibility = visibility
       )
 
-    def studyName = StudyName(lila.common.String.fullCleanUp(name).take(100))
+    def studyName = StudyName.from(lila.common.String.fullCleanUp(name).take(100).nonEmptyOption)
     def settings =
       Settings(
         computer,

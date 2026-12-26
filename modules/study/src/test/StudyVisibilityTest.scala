@@ -43,3 +43,22 @@ final class StudyVisibilityTest extends munit.FunSuite:
 
   test("unconfigured imports remain unlisted"):
     assert(Study.make(user, Study.From.Scratch).isUnlisted)
+
+  test("an empty cleaned study name leaves the default intact"):
+    val data = StudyForm.form
+      .bind(
+        Map(
+          "name" -> "\u200b",
+          "visibility" -> "public",
+          "computer" -> "everyone",
+          "explorer" -> "owner",
+          "cloneable" -> "nobody",
+          "shareable" -> "member",
+          "chat" -> "contributor"
+        )
+      )
+      .get
+    assertEquals(data.studyName, None)
+    assertEquals(data.newStudy(user).name, Study.make(user, Study.From.Scratch).name)
+    val named = data.copy(name = "  炮兵对士象  ").newStudy(user)
+    assertEquals(named.name.value, "炮兵对士象")
