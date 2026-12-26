@@ -103,7 +103,7 @@ final class User(
           userShowHtmlRateLimit(rateLimited, cost = cost):
             for
               as <- fetchActivity
-              nbs <- showActivityAndGames.not.so(env.userNbGames(u, withCrosstable = false))
+              nbs <- showActivityAndGames.so(env.userNbGames.forActivity(u))
               info <- env.userInfo.fetch(u, nbs, isRestricted)
               _ <- env.userInfo.preloadTeams(info)
               social <- env.socialInfo(u)
@@ -148,7 +148,7 @@ final class User(
               else
                 negotiateByAccept(
                   html = for
-                    nbs <- env.userNbGames(u, withCrosstable = true)
+                    nbs <- env.userNbGames.forGames(u)
                     filters = lila.app.mashup.GameFilterMenu(u, nbs, filter, ctx.isAuth)
                     pag <- env.gameHistory(user = u, nbs = nbs.some, filter = filters.current, page = page)
                     _ <- lightUserApi.preloadMany(pag.currentPageResults.flatMap(_.userIds))

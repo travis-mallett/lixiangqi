@@ -82,22 +82,25 @@ object UserInfo:
       crosstableApi: lila.game.CrosstableApi,
       kingdoms: lila.threeKingdoms.GameRepo
   )(using Executor):
-    def apply(u: User, withCrosstable: Boolean)(using me: Option[Me]): Fu[NbGames] =
+    private def playing(u: User): Fu[Int] =
+      gameCached
+        .nbPlaying(u.id)
+        .zip(kingdoms.countPlaying(u.id))
+        .map(_ + _)
+        .mon(lila.mon.user.segment("nbPlaying"))
+
+    def forActivity(u: User): Fu[NbGames] =
+      playing(u).map(count => NbGames(none, count, 0, 0))
+
+    def forGames(u: User)(using me: Option[Me]): Fu[NbGames] =
+      val opponent = me.filter(u.isnt(_))
       (
-        withCrosstable.so:
-          me
-            .filter(u.isnt(_))
-            .traverse: me =>
-              crosstableApi.withMatchup(me.userId, u.id).mon(lila.mon.user.segment("crosstable"))
-        ,
-        gameCached
-          .nbPlaying(u.id)
-          .zip(kingdoms.countPlaying(u.id))
-          .map(_ + _)
-          .mon(lila.mon.user.segment("nbPlaying")),
+        opponent.traverse: viewer =>
+          crosstableApi.withMatchup(viewer.userId, u.id).mon(lila.mon.user.segment("crosstable")),
+        playing(u),
         gameCached.nbImportedBy(u.id).mon(lila.mon.user.segment("nbImported")),
         bookmarkApi.countByUser(u).mon(lila.mon.user.segment("nbBookmarks")),
-        withCrosstable.so(me.filter(u.isnt(_)).so(m => kingdoms.countWith(u.id, m.userId)))
+        opponent.so(m => kingdoms.countWith(u.id, m.userId))
       ).mapN(NbGames.apply)
 
   final class UserInfoApi(
