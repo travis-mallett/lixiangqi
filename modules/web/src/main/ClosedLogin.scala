@@ -1,16 +1,21 @@
 package lila.web
 
-import play.api.mvc.RequestHeader
-
 object ClosedLogin:
 
-  def acceptsPath(req: RequestHeader) =
-    isAppeal(req) || isStudyExport(req) || isGameExport(req) || isAccount(req)
+  private val accountActions = Set(
+    "/account/passwd",
+    "/account/delete",
+    "/account/delete/done",
+    "/account/personal-data"
+  )
+  private val download = """/@/[\w-]{2,30}/download""".r
+  private val games = """/(?:api/games/user|games/export)/[\w-]{2,30}""".r
+  private val studies = """/api/study/by/[\w-]{2,30}/export\.pgn""".r
 
-  private def isAppeal(req: RequestHeader) = req.path.startsWith("/appeal")
-  private def isGameExport(req: RequestHeader) =
-    "^/@/[\\w-]{2,30}/download$".r.matches(req.path) ||
-      "^/(api/games/user|games/export)/[\\w-]{2,30}($|/.+)".r.matches(req.path)
-  private def isStudyExport(req: RequestHeader) =
-    "^/api/study/by/[\\w-]{2,30}/export.pgn$".r.matches(req.path)
-  private def isAccount(req: RequestHeader) = req.path.startsWith("/account")
+  def acceptsPath(path: String): Boolean =
+    path == "/appeal" || path.startsWith("/appeal/") || accountActions(path) ||
+      download.matches(path) || games.matches(path) || studies.matches(path)
+
+  // Settings still need a sign-in prompt even when an appeal cookie cannot authorize them.
+  def requiresExistingAccount(path: String): Boolean =
+    path.startsWith("/account/") || acceptsPath(path)
