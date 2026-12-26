@@ -189,7 +189,8 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
   def imageUrl(id: ImageId, width: Int) = Auth { _ ?=> me ?=>
     if width < 1 then JsonBadRequest("Invalid width")
     else
-      Found(env.memo.picfitApi.forDisplay(id)): image =>
-        val size = width.min(lila.ui.bits.imageDesignWidth(image.id.value).getOrElse(1920))
-        JsonOk(Json.obj("imageUrl" -> env.memo.picfitUrl.resize(image.id, Left(size))))
+      limit.imagePreview(me.userId, rateLimited):
+        Found(env.memo.picfitApi.forDisplay(id)): image =>
+          val size = width.min(lila.ui.bits.imageDesignWidth(image.id.value).getOrElse(1920))
+          JsonOk(Json.obj("imageUrl" -> env.memo.picfitUrl.resize(image.id, Left(size))))
   }

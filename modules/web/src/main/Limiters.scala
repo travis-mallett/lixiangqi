@@ -94,6 +94,8 @@ final class Limiters(using Executor, lila.core.config.RateLimit):
     ("slow", 150, 1.hour)
   )
 
+  val imagePreview = RateLimit[UserId](30, 3.minutes, "image.preview.user")
+
   private val imageUploadLimiter: RateLimiter[(IpAddress, UserId)] = combine(
     RateLimit.composite[IpAddress](key = "image.upload.ip")(
       ("fast", 10, 2.minutes),
