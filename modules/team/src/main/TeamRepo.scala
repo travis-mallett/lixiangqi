@@ -88,8 +88,15 @@ final class TeamRepo(val coll: Coll)(using Executor):
     _ <- coll.update.one($doc("leaders" -> userId), $pull("leaders" -> userId), multi = true)
   yield ()
 
-  def deleteNewlyCreatedBy(userId: UserId): Funit =
-    coll.delete.one($doc("createdBy" -> userId, "createdAt" -> $gte(nowInstant.minusDays(2)))).void
+  private def newTeamSelector(userId: UserId) =
+    $doc("createdBy" -> userId, "createdAt" -> $gte(nowInstant.minusDays(2)))
+
+  def newlyCreatedBy(userId: UserId): Fu[List[TeamId]] =
+    coll.primitive[TeamId](newTeamSelector(userId), "_id")
+
+  def remove(id: TeamId, onlyIfNewBy: Option[UserId]): Fu[Boolean] =
+    val query = onlyIfNewBy.fold($id(id))(creator => $id(id) ++ newTeamSelector(creator))
+    coll.delete.one(query).dmap(_.n == 1)
 
   def isClas(id: TeamId): Fu[Boolean] = coll.secondary.exists($id(id) ++ clasSelect)
   def byClasId(id: TeamId): Fu[Option[Team]] = coll.secondary.one[Team]($id(id) ++ clasSelect)

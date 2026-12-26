@@ -25,7 +25,7 @@ final class TeamApi(
 
   import BSONHandlers.given
 
-  export teamRepo.{ filterHideForum, onUserDelete, deleteNewlyCreatedBy, creatorOf }
+  export teamRepo.{ filterHideForum, onUserDelete, creatorOf }
 
   private val workQueue = AsyncActorSequencers[TeamId](
     maxSize = Max(8),
@@ -257,24 +257,31 @@ final class TeamApi(
     teamRepo.coll.byIds[Team, TeamId](ids, _.sec)
 
   def quit(team: Team, userId: UserId): Funit = workQueue(team.id):
-    doQuit(team, userId)
+    doQuit(team.id, userId)
 
-  private def doQuit(team: Team, userId: UserId): Funit =
+  private def doQuit(teamId: TeamId, userId: UserId): Funit =
     for
-      res <- memberRepo.remove(team.id, userId)
-      _ <- (res.n == 1).so:
-        teamRepo.incMembers(team.id, -1)
+      removed <- memberRepo.remove(teamId, userId)
+      _ <- removed.so(teamRepo.incMembers(teamId, -1))
     yield
-      Bus.pub(LeaveTeam(teamId = team.id, userId = userId))
+      if removed then Bus.pub(LeaveTeam(teamId = teamId, userId = userId))
       cached.invalidateTeamIds(userId)
 
-  def quitAllOnAccountClosure(userId: UserId): Fu[List[TeamId]] = for
-    teamIds <- cached.teamIdsList(userId)
-    _ <- memberRepo.removeByUser(userId)
-    _ <- requestRepo.removeByUser(userId)
-    _ <- teamIds.sequentially(teamRepo.incMembers(_, -1))
-    _ = cached.invalidateTeamIds(userId)
-  yield teamIds
+  def quitAllOnAccountClosure(userId: UserId): Fu[List[TeamId]] =
+    def leaveRemaining(left: List[TeamId]): Fu[List[TeamId]] =
+      memberRepo
+        .teamIdsByUser(userId)
+        .flatMap:
+          case Nil => fuccess(left.distinct)
+          case teams =>
+            teams.sequentiallyVoid(id => workQueue(id)(doQuit(id, userId))) >> leaveRemaining(teams ::: left)
+
+    for
+      _ <- requestRepo.removeByUser(userId)
+      teamIds <- leaveRemaining(Nil)
+    yield
+      cached.invalidateTeamIds(userId)
+      teamIds
 
   def searchMembersAs(teamId: TeamId, term: UserSearch, nb: Int)(using me: Option[MyId]): Fu[List[UserId]] =
     team(teamId).flatMapz: team =>
@@ -299,7 +306,7 @@ final class TeamApi(
         val request = TeamRequest.make(team.id, userId, "Kicked from team", declined = true)
         for
           _ <- requestRepo.coll.update.one($id(request.id), request, upsert = true)
-          _ <- doQuit(team, userId)
+          _ <- doQuit(team.id, userId)
         yield Bus.pub(KickFromTeam(teamId = team.id, teamName = team.name, userId = userId))
     yield ()
 
@@ -356,10 +363,21 @@ final class TeamApi(
   export cached.isMember
 
   // delete forever, with members but not forums
-  def delete(team: Team, by: User, explain: String): Funit = for
-    _ <- teamRepo.coll.delete.one($id(team.id))
-    _ <- memberRepo.removeByTeam(team.id)
-  yield logger.info(s"delete team ${team.id} by @${by.id}: $explain")
+  def delete(team: Team, by: User, explain: String): Funit =
+    deleteTeam(team.id).map: _ =>
+      logger.info(s"delete team ${team.id} by @${by.id}: $explain")
+
+  def deleteNewlyCreatedBy(userId: UserId): Funit =
+    teamRepo.newlyCreatedBy(userId).flatMap(_.sequentiallyVoid(deleteTeam(_, Some(userId))))
+
+  private def deleteTeam(id: TeamId, onlyIfNewBy: Option[UserId] = None): Funit = workQueue(id):
+    teamRepo
+      .remove(id, onlyIfNewBy)
+      .flatMapz:
+        for
+          members <- memberRepo.removeByTeam(id)
+          _ <- requestRepo.removeByTeam(id)
+        yield members.foreach(cached.invalidateTeamIds)
 
   def syncBelongsTo(teamId: TeamId, userId: UserId): Boolean =
     cached.syncTeamIds(userId).contains(teamId)

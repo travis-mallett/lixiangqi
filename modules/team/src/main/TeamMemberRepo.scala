@@ -1,7 +1,6 @@
 package lila.team
 
 import reactivemongo.api.bson.*
-import reactivemongo.api.commands.WriteResult
 
 import lila.db.dsl.{ *, given }
 import lila.team.TeamSecurity.Permission
@@ -14,11 +13,15 @@ final class TeamMemberRepo(val coll: Coll)(using Executor):
   def userIdsByTeam(teamId: TeamId): Fu[List[UserId]] =
     coll.secondary.distinctEasy[UserId, List]("user", $doc("team" -> teamId))
 
-  def removeByTeam(teamId: TeamId): Funit =
-    coll.delete.one(teamQuery(teamId)).void
+  def removeByTeam(teamId: TeamId): Fu[List[UserId]] =
+    val query = teamQuery(teamId)
+    for
+      users <- coll.distinctEasy[UserId, List]("user", query)
+      _ <- coll.delete.one(query)
+    yield users
 
-  def removeByUser(userId: UserId): Funit =
-    coll.delete.one(selectUser(userId)).void
+  def teamIdsByUser(userId: UserId): Fu[List[TeamId]] =
+    coll.primitive[TeamId](selectUser(userId), "team")
 
   def get[U: UserIdOf](teamId: TeamId, userId: U): Fu[Option[TeamMember]] =
     coll.byId[TeamMember](TeamMember.makeId(teamId, userId))
@@ -32,8 +35,8 @@ final class TeamMemberRepo(val coll: Coll)(using Executor):
       .inject(true)
       .recover(lila.db.recoverDuplicateKey(_ => false))
 
-  def remove(teamId: TeamId, userId: UserId): Fu[WriteResult] =
-    coll.delete.one(selectId(teamId, userId))
+  def remove(teamId: TeamId, userId: UserId): Fu[Boolean] =
+    coll.delete.one(selectId(teamId, userId)).dmap(_.n == 1)
 
   def countByTeam(teamId: TeamId): Fu[Int] =
     coll.countSel(teamQuery(teamId))
