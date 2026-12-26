@@ -116,3 +116,16 @@ class RelayGameTest extends munit.FunSuite:
     assertEquals(RelaySync.tailsToForce(root, lila.xiangqi.UciPath.root), Nil)
     assertEquals(RelaySync.tailsToForce(root, end.parent), List(end))
     assertEquals(RelaySync.tailsToForce(root, end), Nil)
+
+  test("repeating a shortened broadcast does not force a move twice"):
+    val end = g1.root.mainlinePath
+    val marked = g1.root.forceVariationAt(true, end).get
+    assertEquals(RelaySync.tailsToForce(marked, end.parent), Nil)
+
+  test("an unmarked sibling is still forced when another move is already a variation"):
+    val end = g1.root.mainlinePath
+    val alternative = g4.root.mainlinePath
+    assertEquals(end.parent, alternative.parent)
+    val root = g1.root.withChildren(_.addNodeAt(g4.root.mainline.last, end.parent)).get
+    val marked = root.forceVariationAt(true, end).get
+    assertEquals(RelaySync.tailsToForce(marked, end.parent), List(alternative))

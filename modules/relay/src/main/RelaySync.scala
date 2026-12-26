@@ -306,7 +306,10 @@ final private class RelaySync(
 private object RelaySync:
   def tailsToForce(root: lila.tree.Root, mainline: UciPath): List[UciPath] =
     if mainline.isEmpty then Nil
-    else root.nodeAt(mainline).fold(List.empty[UciPath])(_.children.toList.map(mainline + _.id))
+    else
+      root
+        .nodeAt(mainline)
+        .fold(List.empty[UciPath])(_.children.toList.filterNot(_.forceVariation).map(mainline + _.id))
 
 sealed trait SyncResult:
   val reportKey: String
