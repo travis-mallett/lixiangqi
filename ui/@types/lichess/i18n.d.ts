@@ -2133,6 +2133,14 @@ interface I18n {
     giftPatronSenderMonth_message: I18nFormat;
     /** Log in */
     logIn_action: string;
+    /** A new sign-in method was linked to your account. If you did not make this change, check your sign-in methods and reset your password. */
+    loginMethodAddedNotice: string;
+    /** Sign-in method added */
+    loginMethodAddedSubject: string;
+    /** A sign-in method was removed from your account. If you did not make this change, check your sign-in methods and reset your password. */
+    loginMethodRemovedNotice: string;
+    /** Sign-in method removed */
+    loginMethodRemovedSubject: string;
     /** Log in to lixiangqi.com, %s */
     logInToLichess: I18nFormat;
     /** Enter this code in the LiXiangQi app: %s */
@@ -2153,6 +2161,14 @@ interface I18n {
     passwordReset_intro: string;
     /** Reset your lixiangqi.com password, %s */
     passwordReset_subject: I18nFormat;
+    /** A new personal access token was created for your account. If you did not create it, revoke the token in your account settings and reset your password. */
+    personalTokenCreatedNotice: string;
+    /** Personal access token created */
+    personalTokenCreatedSubject: string;
+    /** A personal access token was removed from your account. If you did not remove it, review your account settings and reset your password. */
+    personalTokenRemovedNotice: string;
+    /** Personal access token removed */
+    personalTokenRemovedSubject: string;
     /** Regards, */
     regards: string;
     /** Reopen your lixiangqi account: %s */

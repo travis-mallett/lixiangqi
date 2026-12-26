@@ -1119,6 +1119,14 @@ object I18nKey:
     val `passwordChangedNotice`: I18nKey = "emails:passwordChangedNotice"
     val `emailChangedSubject`: I18nKey = "emails:emailChangedSubject"
     val `emailChangedNotice`: I18nKey = "emails:emailChangedNotice"
+    val `personalTokenCreatedSubject`: I18nKey = "emails:personalTokenCreatedSubject"
+    val `personalTokenCreatedNotice`: I18nKey = "emails:personalTokenCreatedNotice"
+    val `loginMethodAddedSubject`: I18nKey = "emails:loginMethodAddedSubject"
+    val `loginMethodAddedNotice`: I18nKey = "emails:loginMethodAddedNotice"
+    val `loginMethodRemovedSubject`: I18nKey = "emails:loginMethodRemovedSubject"
+    val `loginMethodRemovedNotice`: I18nKey = "emails:loginMethodRemovedNotice"
+    val `personalTokenRemovedSubject`: I18nKey = "emails:personalTokenRemovedSubject"
+    val `personalTokenRemovedNotice`: I18nKey = "emails:personalTokenRemovedNotice"
 
   object faq:
     val `willJanggiBeIncluded`: I18nKey = "faq:willJanggiBeIncluded"

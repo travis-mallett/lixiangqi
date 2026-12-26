@@ -11,16 +11,36 @@ from title_documents import browser
 
 
 def verify_tokens(site):
-    owner = browser(site, "tokenowner")
+    owner, password = site.login("tokenowner", kid=True)
     other = browser(site, "tokenobserver")
     index = "/account/oauth/token"
+    create = index + "/create"
+    form = {"description": "test personal", "scopes[0]": "team:read"}
     site.call(index, extra_headers=owner)
-    _, redirect = site.call(index + "/create", form={"description": "test personal", "scopes[0]": "team:read"},
-                            extra_headers=owner, status=303)
+    for value in ("", "incorrect"):
+        site.call("/account/kid?v=false", form={"passwd": value}, extra_headers=owner, status=400)
+        site.call("/account/delete", form={"passwd": value, "username": "tokenowner", "understand": "true"},
+                  extra_headers=owner, status=400)
+    assert site.db.user4.find_one({"_id": "tokenowner"})["kid"]
+    for path, data in [(create, None), (create, form), ("/account/passwd", {})]:
+        _, response = site.call(path, form=data, extra_headers=owner, status=303)
+        assert "/account/reauthenticate" in response["Location"]
+
+    # Explicitly approving one action cannot approve a different form.
+    site.call("/account/reauthenticate?returnTo=/account/passwd", form={"password": password},
+              extra_headers=owner, status=303)
+    _, response = site.call(create, form=form, extra_headers=owner, status=303)
+    assert "/account/reauthenticate" in response["Location"]
+    site.call("/account/reauthenticate?returnTo=" + create, form={"password": password},
+              extra_headers=owner, status=303)
+    site.call(create, extra_headers=owner)
+    _, redirect = site.call(create, form=form, extra_headers=owner, status=303)
     assert redirect["Location"].endswith(index)
     cookies = [cookie.split(";", 1)[0] for cookie in redirect.get_all("Set-Cookie", [])]
     flash, = [cookie for cookie in cookies if cookie.startswith("PLAY_FLASH=")]
-    headers = {**owner, "Cookie": flash}
+    _, retry = site.call(create, form=form, extra_headers=owner, status=303)
+    assert "/account/reauthenticate" in retry["Location"]
+    headers = {**owner, "Cookie": owner["Cookie"] + "; " + flash}
     foreign, _ = site.call(index, extra_headers={**other, "Cookie": flash})
     assert b"test personal" not in foreign
     page, response = site.call(index, extra_headers=headers)

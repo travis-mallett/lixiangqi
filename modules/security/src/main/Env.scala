@@ -67,6 +67,7 @@ final class Env(
   lazy val authenticator = wire[Authenticator]
   lazy val accountRecovery = wire[AccountRecovery]
 
+  lazy val stepUp = StepUpAuth(cacheApi)
   lazy val externalLogin = ExternalLogin(appConfig, net, ws, cacheApi)
   lazy val externalIdentities = lila.user.ExternalIdentityRepo(userRepo)
   lazy val googleNativeLogin = GoogleNativeLogin(ws, cacheApi, () => externalLogin.googleClientId)

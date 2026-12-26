@@ -108,4 +108,12 @@ LiXiangQi 团队</string>
   <string name="passwordChangedNotice">您的账户密码已更改。如非本人操作，请立即重置密码并检查登录会话。</string>
   <string name="emailChangedSubject">您的 LiXiangQi 邮箱地址已更改</string>
   <string name="emailChangedNotice">您的账户邮箱地址已更改。如非本人操作，请立即联系 LiXiangQi 支持团队。</string>
+  <string name="personalTokenCreatedSubject">已创建个人访问令牌</string>
+  <string name="personalTokenCreatedNotice">你的账号创建了新的个人访问令牌。如果这不是你本人的操作，请在账号设置中撤销该令牌并重置密码。</string>
+  <string name="loginMethodAddedSubject">已添加登录方式</string>
+  <string name="loginMethodAddedNotice">你的账号已关联新的登录方式。如果这不是你本人的操作，请检查登录方式并重置密码。</string>
+  <string name="loginMethodRemovedSubject">已移除登录方式</string>
+  <string name="loginMethodRemovedNotice">你的账号已移除一种登录方式。如果这不是你本人的操作，请检查登录方式并重置密码。</string>
+  <string name="personalTokenRemovedSubject">已移除个人访问令牌</string>
+  <string name="personalTokenRemovedNotice">你的账号已移除一个个人访问令牌。如果这不是你本人的操作，请检查账号设置并重置密码。</string>
 </resources>

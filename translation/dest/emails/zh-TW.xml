@@ -29,4 +29,12 @@
   <string name="passwordChangedNotice">您的帳戶密碼已變更。若非您本人操作，請立即重設密碼並檢查登入工作階段。</string>
   <string name="emailChangedSubject">您的 LiXiangQi 電子郵件地址已變更</string>
   <string name="emailChangedNotice">您的帳戶電子郵件地址已變更。若非您本人操作，請立即聯絡 LiXiangQi 支援團隊。</string>
+  <string name="personalTokenCreatedSubject">已建立個人存取權杖</string>
+  <string name="personalTokenCreatedNotice">你的帳號建立了新的個人存取權杖。如果這不是你本人的操作，請在帳號設定中撤銷該權杖並重設密碼。</string>
+  <string name="loginMethodAddedSubject">已新增登入方式</string>
+  <string name="loginMethodAddedNotice">你的帳號已連結新的登入方式。如果這不是你本人的操作，請檢查登入方式並重設密碼。</string>
+  <string name="loginMethodRemovedSubject">已移除登入方式</string>
+  <string name="loginMethodRemovedNotice">你的帳號已移除一種登入方式。如果這不是你本人的操作，請檢查登入方式並重設密碼。</string>
+  <string name="personalTokenRemovedSubject">已移除個人存取權杖</string>
+  <string name="personalTokenRemovedNotice">你的帳號已移除一個個人存取權杖。如果這不是你本人的操作，請檢查帳號設定並重設密碼。</string>
 </resources>

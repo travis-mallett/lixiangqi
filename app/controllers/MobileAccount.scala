@@ -10,12 +10,15 @@ import lila.common.Json.given
 import lila.core.security.ClearPassword
 import lila.core.user.KidMode
 import lila.security.{ LoginCandidate, PasswordAndToken }
+import lila.security.StepUpAuth.MobileAction
 
 /** Native account controls reuse the website's validation, management rules, email delivery, identity linking
   * and termination services. No browser session is created from an access token.
   */
 final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   private def identity = env.security.externalLogin
+  private def proof = env.security.stepUp
+  private def forms = env.security.forms.mobileAccount
   private def identities = env.security.externalIdentities
   private def error(status: Int, code: String) = Status(status)(Json.obj("error" -> code))
   private def done = JsonOk(Json.obj("ok" -> true)).toFuccess
@@ -23,9 +26,16 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   private def invalid(form: Form[?]) = BadRequest(
     Json.obj("error" -> "validation_error", "fields" -> form.errors.groupMap(_.key)(rawFormMessage))
   ).toFuccess
-  private def confirmed(run: => Fu[Result])(using Context, Me): Fu[Result] =
-    if identity.confirmed(summon[Me].userId) then noStore(run)
+  private def confirmed(action: MobileAction, spend: Boolean = false)(
+      run: => Fu[Result]
+  )(using Context, Me): Fu[Result] =
+    if proof.mobile(summon[Me].value, action, spend) then noStore(run)
     else error(403, "confirmation_required").toFuccess
+
+  private def methodChanged(linked: Boolean)(using me: Me): Result =
+    env.mailer.automaticEmail.loginMethodChanged(me.value, linked).logFailure(lila.security.loggerAuth)
+    JsonOk(Json.obj("ok" -> true))
+
   private def unmanaged(run: => Fu[Result])(using Me): Fu[Result] =
     env.user.repo
       .isManaged(summon[Me].userId)
@@ -48,7 +58,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
           "twoFactor" -> me.totpSecret.isDefined,
           "kid" -> me.kid.yes,
           "managed" -> managed,
-          "confirmed" -> identity.confirmed(me.userId),
+          "confirmed" -> proof.mobileConfirmed(me.value),
           "providers" -> identity.providers.map(p =>
             Json.obj(
               "id" -> p.id,
@@ -75,8 +85,8 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                 PasswordAndToken(ClearPassword(password), token.map(lila.user.TotpToken.apply))
               )
               .map:
-                case Some(LoginCandidate.Result.Success(_)) =>
-                  identity.confirm(me.userId)
+                case Some(LoginCandidate.Result.Success(user)) =>
+                  proof.confirmMobile(user)
                   JsonOk(Json.obj("ok" -> true))
                 case Some(
                       LoginCandidate.Result.MissingTotpToken | LoginCandidate.Result.InvalidTotpToken
@@ -90,7 +100,8 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
     noStore:
       val link = getBool("link")
       if identity.provider(provider).isEmpty then error(404, "provider_unavailable").toFuccess
-      else if link && !identity.confirmed(me.userId) then error(403, "confirmation_required").toFuccess
+      else if link && !proof.mobile(me.value, MobileAction.Link(provider)) then
+        error(403, "confirmation_required").toFuccess
       else
         unmanaged:
           identities
@@ -99,7 +110,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
               if !link && !linked.exists(_.startsWith(s"$provider:")) then
                 error(400, "provider_not_linked").toFuccess
               else
-                val id = identity.nativeBegin(me.userId, identity.confirmationBinding.get, provider, link)
+                val id = identity.nativeBegin(me.userId, proof.mobileBinding.get, provider, link)
                 JsonOk(
                   Json.obj("id" -> id, "url" -> s"${env.net.baseUrl.value}/auth/external/mobile/$id")
                 ).toFuccess
@@ -111,7 +122,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
         bindForm(Form(single("token" -> optional(text(maxLength = 32)))))(
           invalid,
           token =>
-            identity.nativeGet(id, me.userId, identity.confirmationBinding.get) match
+            identity.nativeGet(id, me.userId, proof.mobileBinding.get) match
               case None => error(400, "verification_expired").toFuccess
               case Some(a) if a.identity.isEmpty => error(409, "verification_pending").toFuccess
               case Some(a) =>
@@ -121,21 +132,21 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                   .flatMap:
                     case LoginCandidate.Result.Success(_) =>
                       if a.link then
-                        confirmed:
+                        confirmed(MobileAction.Link(a.provider), spend = true):
                           unmanaged:
                             if !identity.nativeTake(id, a) then error(400, "verification_expired").toFuccess
                             else
                               identities
                                 .link(me.userId, external.key)
                                 .map:
-                                  case true => JsonOk(Json.obj("ok" -> true))
+                                  case true => methodChanged(linked = true)
                                   case false => error(409, "provider_already_linked")
                       else
                         identities
                           .owner(external.key)
                           .map:
                             case Some(owner) if owner.id == me.userId && identity.nativeTake(id, a) =>
-                              identity.confirm(me.userId)
+                              proof.confirmMobile(me.value)
                               JsonOk(Json.obj("ok" -> true))
                             case _ => error(400, "provider_mismatch")
                     case _ => error(400, "invalid_totp").toFuccess
@@ -143,7 +154,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   }
 
   def unlink(provider: String) = ScopedBody(_.Mobile.Account) { ctx ?=> me ?=>
-    confirmed:
+    confirmed(MobileAction.Unlink(provider), spend = true):
       unmanaged:
         identities
           .list(me.userId)
@@ -154,15 +165,15 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                 identities
                   .unlink(me.userId, key)
                   .map:
-                    case true => JsonOk(Json.obj("ok" -> true))
+                    case true => methodChanged(linked = false)
                     case false => error(400, "last_login_method")
   }
 
   def twoFactorSecret = Scoped(_.Mobile.Account) { ctx ?=> me ?=>
-    confirmed:
+    confirmed(MobileAction.Enroll):
       if me.totpSecret.isDefined then error(409, "already_enabled").toFuccess
       else
-        identity.confirmationBinding match
+        proof.mobileBinding match
           case None => error(403, "confirmation_required").toFuccess
           case Some(binding) =>
             JsonOk(Json.obj("secret" -> env.security.totp.issue(me.userId, binding))).toFuccess
@@ -186,34 +197,37 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
     yield ()
 
   def change(kind: String) = ScopedBody(_.Mobile.Account) { ctx ?=> me ?=>
-    confirmed:
+    val action = if kind == "twofactor-enable" then MobileAction.Enroll else MobileAction.Change(kind)
+    def changeOnce(run: => Fu[Result]) = confirmed(action, spend = true)(run)
+    confirmed(action):
       auth.HasherRateLimit:
         kind match
           case "username" =>
             bindForm(env.user.forms.username(me))(
               invalid,
-              name => env.user.repo.setUsernameCased(me, name).flatMap(_ => done)
+              name => changeOnce(env.user.repo.setUsernameCased(me, name).flatMap(_ => done))
             )
           case "password" =>
             unmanaged:
               bindForm(env.security.forms.passwdResetForMe)(
                 invalid,
                 data =>
-                  for
-                    _ <- env.security.authenticator.setPassword(me, ClearPassword(data.newPasswd1))
-                    _ = env.mailer.automaticEmail
-                      .passwordChanged(me.value)
-                      .logFailure(lila.security.loggerAuth)
-                    _ <- env.mod.logApi.setPassword
-                    _ <- endOtherSessions
-                  yield JsonOk(Json.obj("ok" -> true))
+                  changeOnce:
+                    for
+                      _ <- env.security.authenticator.setPassword(me, ClearPassword(data.newPasswd1))
+                      _ = env.mailer.automaticEmail
+                        .passwordChanged(me.value)
+                        .logFailure(lila.security.loggerAuth)
+                      _ <- env.mod.logApi.setPassword
+                      _ <- endOtherSessions
+                    yield JsonOk(Json.obj("ok" -> true))
               )
           case "email" =>
             unmanaged:
               for
                 _ <- env.security.forms.preloadEmailDns()
                 previous <- env.user.repo.email(me)
-                form <- env.security.forms.changeEmail(previous)
+                form = forms.changeEmail(previous)
                 result <- bindForm(form)(
                   invalid,
                   data =>
@@ -222,17 +236,19 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                       ctx.req,
                       rateLimited
                     ):
-                      env.security.emailChange
-                        .send(me, data.email)
-                        .map(_ => JsonOk(Json.obj("ok" -> true, "checkEmail" -> true)))
+                      changeOnce:
+                        env.security.emailChange
+                          .send(me, data.email)
+                          .map(_ => JsonOk(Json.obj("ok" -> true, "checkEmail" -> true)))
                 )
               yield result
           case "twofactor-enable" =>
-            env.security.forms.setupTwoFactor.flatMap: form =>
-              bindForm(form)(
-                invalid,
-                data =>
-                  identity.confirmationBinding match
+            val form = forms.setupTwoFactor
+            bindForm(form)(
+              invalid,
+              data =>
+                changeOnce:
+                  proof.mobileBinding match
                     case None => error(403, "confirmation_required").toFuccess
                     case Some(binding) =>
                       env.security.totp
@@ -241,51 +257,51 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
                           case None => invalid(form.withGlobalError("invalidAuthenticationCode"))
                           case Some(codes) =>
                             endOtherSessions.inject(JsonOk(Json.obj("ok" -> true, "recoveryCodes" -> codes)))
-              )
+            )
           case "twofactor-disable" =>
-            env.security.forms.disableTwoFactor.flatMap: form =>
-              bindForm(form)(
-                invalid,
-                (_, token) =>
+            val form = forms.disableTwoFactor
+            bindForm(form)(
+              invalid,
+              (_, token) =>
+                changeOnce:
                   env.security.totp
                     .disable(me.value, token)
                     .flatMap:
                       case true => endBrowserSessions.flatMap(_ => done)
                       case false => invalid(form.withError("token", "invalidAuthenticationCode"))
-              )
+            )
           case "kid" =>
             unmanaged:
               bindForm(Form(single("enabled" -> play.api.data.Forms.boolean)))(
                 invalid,
-                enabled => env.user.api.setKid(me, KidMode(enabled)).flatMap(_ => done)
+                enabled => changeOnce(env.user.api.setKid(me, KidMode(enabled)).flatMap(_ => done))
               )
           case "close" =>
             unmanaged:
-              env.security.forms.closeAccount.flatMap(form =>
-                bindForm(form)(
-                  invalid,
-                  (token, forever) =>
-                    env.security.totp
-                      .verifyIfEnabled(me.value, token)
-                      .flatMap:
-                        case true =>
+              val form = forms.closeAccount
+              bindForm(form)(
+                invalid,
+                (token, forever) =>
+                  env.security.totp
+                    .verifyIfEnabled(me.value, token)
+                    .flatMap:
+                      case true =>
+                        changeOnce(
                           env.api.accountTermination.disable(me.value, forever = forever).flatMap(_ => done)
-                        case false => invalid(form.withError("token", "invalidAuthenticationCode"))
-                )
+                        )
+                      case false => invalid(form.withError("token", "invalidAuthenticationCode"))
               )
           case "delete" =>
             unmanaged:
-              env.security.forms.deleteAccount.flatMap(form =>
-                bindForm(form)(
-                  invalid,
-                  _ => env.api.accountTermination.scheduleDelete(me.value).flatMap(_ => done)
-                )
+              bindForm(forms.deleteAccount)(
+                invalid,
+                _ => changeOnce(env.api.accountTermination.scheduleDelete(me.value).flatMap(_ => done))
               )
           case _ => error(404, "unknown_action").toFuccess
   }
 
   def sessions = Scoped(_.Mobile.Account) { ctx ?=> me ?=>
-    confirmed:
+    confirmed(MobileAction.Sessions):
       for
         sessions <- env.security.api.locatedOpenSessions(me, 50)
         clients <- env.oAuth.tokenApi.listClients(50)
@@ -314,7 +330,7 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
   }
 
   def revoke(kind: String) = ScopedBody(_.Mobile.Account) { ctx ?=> me ?=>
-    confirmed:
+    confirmed(MobileAction.Sessions, spend = true):
       bindForm(Form(single("id" -> nonEmptyText(maxLength = 512))))(
         invalid,
         id =>
@@ -328,18 +344,28 @@ final class MobileAccount(env: Env, auth: => Auth) extends LilaController(env):
             case "client" =>
               env.oAuth.tokenApi.revokeByClientOrigin(lila.core.net.Origin(id)).flatMap(_ => done)
             case "token" =>
-              env.oAuth.tokenApi.revokeById(lila.core.misc.oauth.AccessTokenId(id)).flatMap(_ => done)
+              env.oAuth.tokenApi
+                .revokePersonal(lila.core.misc.oauth.AccessTokenId(id))
+                .flatMap: removed =>
+                  if removed then
+                    env.mailer.automaticEmail
+                      .personalTokenRemoved(me.value)
+                      .logFailure(lila.security.loggerAuth)
+                  done
             case _ => error(400, "unknown_action").toFuccess
       )
   }
 
   def createToken = ScopedBody(_.Mobile.Account) { ctx ?=> me ?=>
-    confirmed:
+    confirmed(MobileAction.Sessions):
       bindForm(lila.oauth.OAuthTokenForm.create)(
         invalid,
         data =>
-          env.oAuth.tokenApi
-            .create(data, env.clas.filters.student(me))
-            .map(t => JsonOk(Json.obj("token" -> t.plain.value)))
+          confirmed(MobileAction.Sessions, spend = true):
+            env.oAuth.tokenApi
+              .create(data, env.clas.filters.student(me))
+              .map: created =>
+                env.mailer.automaticEmail.personalTokenCreated(me.value).logFailure(lila.security.loggerAuth)
+                JsonOk(Json.obj("token" -> created.plain.value))
       )
   }

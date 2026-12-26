@@ -113,4 +113,12 @@ The Lichess team</string>
   <string name="passwordChangedNotice">Your account password was changed. If you did not make this change, reset your password and review your active sessions immediately.</string>
   <string name="emailChangedSubject">Your LiXiangQi email address changed</string>
   <string name="emailChangedNotice">The email address on your account was changed. If you did not make this change, contact LiXiangQi support immediately.</string>
+  <string name="personalTokenCreatedSubject">Personal access token created</string>
+  <string name="personalTokenCreatedNotice">A new personal access token was created for your account. If you did not create it, revoke the token in your account settings and reset your password.</string>
+  <string name="loginMethodAddedSubject">Sign-in method added</string>
+  <string name="loginMethodAddedNotice">A new sign-in method was linked to your account. If you did not make this change, check your sign-in methods and reset your password.</string>
+  <string name="loginMethodRemovedSubject">Sign-in method removed</string>
+  <string name="loginMethodRemovedNotice">A sign-in method was removed from your account. If you did not make this change, check your sign-in methods and reset your password.</string>
+  <string name="personalTokenRemovedSubject">Personal access token removed</string>
+  <string name="personalTokenRemovedNotice">A personal access token was removed from your account. If you did not remove it, review your account settings and reset your password.</string>
 </resources>

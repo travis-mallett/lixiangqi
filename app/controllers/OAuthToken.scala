@@ -21,27 +21,45 @@ final class OAuthToken(env: Env) extends LilaController(env):
     yield page.hasPersonalData
   }
 
+  private def target = routes.OAuthToken.create.url
+
+  private def requireConfirmation(url: String) =
+    Redirect(routes.ExternalAuth.reauthenticate(Some(url))).noCache.toFuccess
+
   def create = Auth { ctx ?=> me ?=>
-    val form = OAuthTokenForm.create.fill(
-      OAuthTokenForm.Data(
-        description = ~get("description"),
-        scopes = (~ctx.req.queryString.get("scopes[]")).toList
+    if !env.security.stepUp.confirmed(me.value, target) then requireConfirmation(ctx.req.uri)
+    else
+      val form = OAuthTokenForm.create.fill(
+        OAuthTokenForm.Data(
+          description = ~get("description"),
+          scopes = (~ctx.req.queryString.get("scopes[]")).toList
+        )
       )
-    )
-    Ok.page(views.oAuth.token.create(form, me))
+      Ok.page(views.oAuth.token.create(form, me)).map(_.noCache)
   }
 
   def createApply = AuthBody { ctx ?=> me ?=>
-    bindForm(OAuthTokenForm.create)(
-      err => BadRequest.page(views.oAuth.token.create(err, me)),
-      setup =>
-        for created <- tokenApi.create(setup, env.clas.filters.student(me))
-        yield Redirect(routes.OAuthToken.index)
-          .flashing("success" -> "", "createdToken" -> display.remember(created))
-          .noCache
-    )
+    if !env.security.stepUp.confirmed(me.value, target) then requireConfirmation(target)
+    else
+      bindForm(OAuthTokenForm.create)(
+        err => BadRequest.page(views.oAuth.token.create(err, me)).map(_.noCache),
+        setup =>
+          if !env.security.stepUp.take(me.value, target) then requireConfirmation(target)
+          else
+            for created <- tokenApi.create(setup, env.clas.filters.student(me))
+            yield
+              env.mailer.automaticEmail.personalTokenCreated(me.value).logFailure(lila.security.loggerAuth)
+              Redirect(routes.OAuthToken.index)
+                .flashing("success" -> "", "createdToken" -> display.remember(created))
+                .noCache
+      )
   }
 
-  def delete(id: String) = Auth { _ ?=> _ ?=>
-    tokenApi.revokeById(AccessTokenId(id)).inject(Redirect(routes.OAuthToken.index).flashSuccess)
+  def delete(id: String) = Auth { _ ?=> me ?=>
+    tokenApi
+      .revokePersonal(AccessTokenId(id))
+      .map: removed =>
+        if removed then
+          env.mailer.automaticEmail.personalTokenRemoved(me.value).logFailure(lila.security.loggerAuth)
+        Redirect(routes.OAuthToken.index).flashSuccess
   }

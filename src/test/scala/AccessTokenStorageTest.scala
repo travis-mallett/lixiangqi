@@ -166,6 +166,23 @@ class AccessTokenStorageTest extends munit.FunSuite:
       assertEquals(auth(personal.plain), None)
       assertEquals(auth(legacy), Some(legacyId))
       timed.foreach(t => assertEquals(auth(t.plain), Some(t.token.id)))
+
+      assert(!waitFor(api.revokePersonal(mobile.token.id)))
+      val removed = waitFor(api.create(OAuthTokenForm.Data("temporary", List("team:read")), false))
+      assert(waitFor(api.revokePersonal(removed.token.id)))
+      assert(!waitFor(api.revokePersonal(removed.token.id)))
+
+      // Explicit account recovery clears all grants, including cached and non-expiring ones.
+      val other = Bearer.randomPersonal()
+      waitFor(
+        coll.insert.one(
+          $id(AccessToken.idFrom(other)) ++ $doc("userId" -> UserId("other"), "scopes" -> List("team:read"))
+        )
+      )
+      waitFor(api.revokeAllByUser(owner))
+      assert(!waitFor(coll.exists($doc("userId" -> owner))))
+      assert(waitFor(coll.exists($id(AccessToken.idFrom(other)))))
+      (legacy :: timed.map(_.plain)).foreach(t => assertEquals(auth(t), None))
     finally
       try waitFor(coll.db.drop())
       finally waitFor(driver.close())
