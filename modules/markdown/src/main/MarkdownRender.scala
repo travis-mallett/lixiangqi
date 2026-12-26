@@ -409,7 +409,7 @@ object MarkdownRender:
                 .tag("/time")
 
   object TimestampParserExtension:
-    private val timestampPattern = Pattern.compile("<t:(\\d+):([a-zA-Z])>")
+    private val timestampPattern = Pattern.compile("<t:([0-9]{1,10}):([dDtTfFsSR])>")
 
     class Factory extends InlineParserExtensionFactory:
       override def getCharacters(): CharSequence = "<"

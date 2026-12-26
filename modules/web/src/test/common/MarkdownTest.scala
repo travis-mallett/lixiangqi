@@ -251,6 +251,17 @@ Line 2""")
       )
     )
 
+  test("invalid timestamps remain text alongside valid dates"):
+    val renderTime = MarkdownRender(timestamp = true)("test")
+    for tag <- List("31556889832780800:f", "99999999999999999999:f", "1765823521:X", "10000000000:d") do
+      assertEquals(
+        renderTime(Markdown(s"From <t:0:d> to <t:$tag>")),
+        Html(
+          s"""<p>From <time datetime="1970-01-01T00:00:00Z" format="d" title="1970-01-01">1970-01-01</time> to &lt;t:$tag&gt;</p>
+"""
+        )
+      )
+
   test("remove html entities"):
     val render: Markdown => Html =
       new MarkdownRender(removeHtmlEntities = true)("test")
