@@ -176,7 +176,9 @@ final class TournamentRepo(val coll: Coll, playerCollName: CollName)(using Execu
         .list(nb)
 
   private[tournament] def setForTeam(tourId: TourId, teamId: TeamId) =
-    coll.update.one($id(tourId), $addToSet("forTeams" -> teamId))
+    // A leader join can finish after the organizer has edited the battle.
+    val eligible = $or($doc("teamBattle".$exists(false)), $doc("teamBattle.teams" -> teamId))
+    coll.update.one($id(tourId) ++ eligible, $addToSet("forTeams" -> teamId))
 
   def isForTeam(tourId: TourId, teamId: TeamId) =
     coll.exists($id(tourId) ++ $doc("forTeams" -> teamId))
@@ -213,7 +215,7 @@ final class TournamentRepo(val coll: Coll, playerCollName: CollName)(using Execu
     coll.updateField($id(tourId), "featured", gameId).void
 
   def setTeamBattle(tourId: TourId, battle: TeamBattle) =
-    coll.updateField($id(tourId), "teamBattle", battle).void
+    coll.update.one($id(tourId), $set("teamBattle" -> battle) ++ $pull("forTeams".$nin(battle.teams))).void
 
   def teamBattleOf(tourId: TourId): Fu[Option[TeamBattle]] =
     coll.primitiveOne[TeamBattle]($id(tourId), "teamBattle")
