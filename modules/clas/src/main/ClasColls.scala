@@ -60,7 +60,7 @@ private final class ClasColls(db: lila.db.Db):
 
   def isTeacherOf(teacher: UserId, student: UserId)(using Executor): Fu[Boolean] =
     this.student
-      .aggregateExists(_.sec): framework =>
+      .aggregateExists(): framework =>
         import framework.*
         Match($doc("userId" -> student) ++ selectArchived(false)) -> List(
           Project($doc("clasId" -> true)),

@@ -38,17 +38,17 @@ private final class ContactApi(userColl: Coll)(using Executor):
 
   private given BSONDocumentHandler[Contact] = Macros.handler[Contact]
 
-  /** Taking a write lock makes a concurrent Kid/account status transition conflict with this media commit. */
   def guardMedia(tx: reactivemongo.api.DB, users: List[UserId]): Funit =
+    guardAdults(tx, users, "privateTextOnly")
+
+  /** Take the same account write lock for group admission and media publication. */
+  def guardAdults(tx: reactivemongo.api.DB, users: List[UserId], rejection: String): Funit =
     val ids = users.distinct
     val records: Coll = tx.collection(userColl.name)
     records.update
       .one($inIds(ids) ++ $doc("enabled" -> true, "kid".$ne(true)), $inc("mediaRevision" -> 1), multi = true)
       .flatMap: res =>
-        if res.n == ids.size then funit else fufail(lila.core.security.SubmissionRejected("privateTextOnly"))
-
-  def enabledIds(ids: List[UserId]): Fu[Set[UserId]] =
-    userColl.distinctEasy[UserId, Set]("_id", $inIds(ids) ++ $doc("enabled" -> true))
+        if res.n == ids.size then funit else fufail(lila.core.security.SubmissionRejected(rejection))
 
   def adultIds(ids: List[UserId]): Fu[Set[UserId]] =
     userColl.distinctEasy[UserId, Set]("_id", $inIds(ids) ++ $doc("enabled" -> true, "kid".$ne(true)))

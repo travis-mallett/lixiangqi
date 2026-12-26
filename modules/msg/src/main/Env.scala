@@ -90,7 +90,10 @@ final class Env(
   Bus.sub[lila.core.user.SetKidMode]: change =>
     if change.user.kid.yes then
       globalChat.unwatch(change.user.id)
-      groups.revokeMedia(change.user.id)
+      groups
+        .suspendMemberships(change.user.id)
+        .failed
+        .foreach(e => logger.error("Group suspension failed", e))
       attachments
         .privateContacts(change.user.id)
         .foreach: peers =>
@@ -164,6 +167,7 @@ private class MsgColls(db: lila.db.Db)(using Executor):
     group.indexesManager
       .ensure(Index(Seq("users" -> IndexType.Ascending, "updatedAt" -> IndexType.Descending)))
       .void >>
+      group.indexesManager.ensure(Index(Seq("requests" -> IndexType.Ascending), sparse = true)).void >>
       organization.indexesManager.ensure(Index(Seq("owner" -> IndexType.Ascending))).void >>
       organization.indexesManager
         .ensure(Index(Seq("chat" -> IndexType.Ascending, "mute" -> IndexType.Ascending)))

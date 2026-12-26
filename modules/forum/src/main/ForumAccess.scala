@@ -44,11 +44,11 @@ final class ForumAccess(
   def isGrantedWrite(categId: ForumCategId, tryingToPostAsMod: Boolean = false)(using
       me: Option[Me]
   ): Fu[Boolean] =
-    if tryingToPostAsMod && Granter.opt(_.Shusher) then fuTrue
+    if tryingToPostAsMod && Granter.opt(_.Shusher) then fuccess(me.exists(_.kid.no))
     else canWriteInAnyForum.so(isGranted(categId, Operation.Write))
 
   private def canWriteInAnyForum(using me: Option[Me]) = me.exists: me =>
-    !me.isBot && {
+    me.kid.no && !me.isBot && {
       Granter(_.ModerateForum)(using me) ||
       (me.count.game > 0 && me.createdSinceDays(2)) || me.hasTitle || me.isVerified || me.isPatron
     }

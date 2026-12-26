@@ -332,11 +332,11 @@ final class MsgActions(
                       case _ => fail("rejected")
       case "vote" | "endPoll" =>
         security.may
-          .post(me, contact, isNew = false)
+          .post(me, contact)
           .flatMap(ok => if ok then MsgCard.pollAction(next, me, action, value) else fail("rejected"))
       case "react" if old.deletedAt.isEmpty && MsgActions.validReaction(value) =>
         security.may
-          .post(me, contact, isNew = false)
+          .post(me, contact)
           .flatMap:
             case false => fail("rejected")
             case true =>
@@ -348,7 +348,7 @@ final class MsgActions(
               )
       case "pin" if old.deletedAt.isEmpty =>
         security.may
-          .post(me, contact, isNew = false)
+          .post(me, contact)
           .flatMap:
             case false => fail("rejected")
             case true => fuccess(next.copy(pinnedAt = if value == "true" then Some(now) else None))
@@ -410,7 +410,7 @@ final class MsgActions(
   def typing(contact: UserId, active: Boolean)(using me: Me): Funit =
     typingLimit(me.userId, funit):
       security.may
-        .post(me, contact, isNew = false)
+        .post(me, contact)
         .map:
           case true => emit(contact, "msgTyping", Json.obj("user" -> me.userId, "active" -> active))
           case false => ()

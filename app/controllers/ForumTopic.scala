@@ -20,24 +20,25 @@ final class ForumTopic(env: Env) extends LilaController(env) with ForumControlle
   }
 
   def create(categId: ForumCategId) = AuthOrScopedBody(_.Mobile.Forum) { ctx ?=> me ?=>
-    NoBot:
-      CategGrantWrite(categId):
-        Found(env.forum.categRepo.byId(categId)): categ =>
-          categ.team.so(env.team.api.isLeader).flatMap { inOwnTeam =>
-            bindForm(forms.topic(inOwnTeam))(
-              err =>
-                if unsafeForm(err) then fuccess(UnprocessableEntity(jsonError("unsafeLink")))
-                else BadRequest.page(views.forum.topic.form(categ, err, anyCaptcha)),
-              data =>
-                limit.forumTopic(ctx.ip, rateLimited):
-                  submission {
-                    for
-                      topic <- topicApi.makeTopic(categ, data)
-                      url = routes.ForumTopic.show(categ.id, topic.slug, 1).url
-                    yield Redirect(url)
-                  }
-            )
-          }
+    NotForKids:
+      NoBot:
+        CategGrantWrite(categId):
+          Found(env.forum.categRepo.byId(categId)): categ =>
+            categ.team.so(env.team.api.isLeader).flatMap { inOwnTeam =>
+              bindForm(forms.topic(inOwnTeam))(
+                err =>
+                  if unsafeForm(err) then fuccess(UnprocessableEntity(jsonError("unsafeLink")))
+                  else BadRequest.page(views.forum.topic.form(categ, err, anyCaptcha)),
+                data =>
+                  limit.forumTopic(ctx.ip, rateLimited):
+                    submission {
+                      for
+                        topic <- topicApi.makeTopic(categ, data)
+                        url = routes.ForumTopic.show(categ.id, topic.slug, 1).url
+                      yield Redirect(url)
+                    }
+              )
+            }
   }
 
   def show(categId: ForumCategId, slug: ForumTopicSlug, page: Int) = OpenOrScoped(_.Mobile.Forum):
@@ -90,33 +91,35 @@ final class ForumTopic(env: Env) extends LilaController(env) with ForumControlle
   /** Returns a list of the usernames of people participating in a forum topic conversation
     */
   def participants(topicId: ForumTopicId) = AuthOrScoped(_.Mobile.Forum) { _ ?=> me ?=>
-    Found(topicRepo.forUser(me.some).byId(topicId)): topic =>
-      access
-        .isGrantedRead(topic)
-        .flatMap:
-          if _ then
-            for
-              userIds <- postApi.allUserIds(topicId)
-              usernames <- env.user.repo.usernamesByIds(userIds)
-            yield Ok(Json.toJson(usernames.sortBy(_.value.toLowerCase)))
-          else notFound
+    NotForKids:
+      Found(topicRepo.forUser(me.some).byId(topicId)): topic =>
+        access
+          .isGrantedRead(topic)
+          .flatMap:
+            if _ then
+              for
+                userIds <- postApi.allUserIds(topicId)
+                usernames <- env.user.repo.usernamesByIds(userIds)
+              yield Ok(Json.toJson(usernames.sortBy(_.value.toLowerCase)))
+            else notFound
   }
 
   def diagnostic = AuthOrScopedBody(_.Mobile.Forum) { ctx ?=> me ?=>
-    NoBot:
-      val slug = problemReportSlug(me.userId)
-      bindForm(env.forum.forms.diagnostic)(
-        err => jsonFormError(err),
-        data =>
-          env.forum.topicRepo
-            .existsByTree(diagnosticId, slug)
-            .flatMap:
-              if _ then showDiagnostic(slug, data.text, ~data.plaintext)
-              else
-                FoundPage(env.forum.categRepo.byId(diagnosticId)): categ =>
-                  views.forum.topic
-                    .makeDiagnostic(categ, forms.topic(false), anyCaptcha, data.text, ~data.plaintext)
-      )
+    NotForKids:
+      NoBot:
+        val slug = problemReportSlug(me.userId)
+        bindForm(env.forum.forms.diagnostic)(
+          err => jsonFormError(err),
+          data =>
+            env.forum.topicRepo
+              .existsByTree(diagnosticId, slug)
+              .flatMap:
+                if _ then showDiagnostic(slug, data.text, ~data.plaintext)
+                else
+                  FoundPage(env.forum.categRepo.byId(diagnosticId)): categ =>
+                    views.forum.topic
+                      .makeDiagnostic(categ, forms.topic(false), anyCaptcha, data.text, ~data.plaintext)
+        )
   }
 
   def clearDiagnostic(slug: ForumTopicSlug) = AuthOrScoped(_.Mobile.Forum) { _ ?=> me ?=>

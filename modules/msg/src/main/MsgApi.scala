@@ -107,7 +107,7 @@ final class MsgApi(
               .cursor[Msg]()
               .list(3)
             relations <- relationApi.fetchRelations(me, userId)
-            postable <- security.may.post(me, userId, isNew = msgs.headOption.isEmpty)
+            postable <- security.may.post(me, userId)
             details <- Granter(_.PublicMod).optionFu(fetchContactDetailsForMods(userId))
             media <- (msgs ++ pinned)
               .filter(_.attachments.nonEmpty)

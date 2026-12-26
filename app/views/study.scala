@@ -96,7 +96,7 @@ def show(
               writeable = ctx.userId.exists(s.canChat),
               public = true,
               resource = lila.core.chat.PublicSource.Study(s.id),
-              voiceChat = ctx.userId.exists(s.isMember),
+              voiceChat = ctx.userId.exists(s.isMember) && ctx.canVoiceChat,
               localMod = ctx.userId.exists(s.canContribute)
             ),
           "socketUrl" -> socketUrl(s.id),

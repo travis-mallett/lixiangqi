@@ -13,7 +13,6 @@ case class Clas(
     created: Clas.Recorded,
     viewedAt: Instant, // updated when a teacher views the class
     archived: Option[Clas.Recorded],
-    canMsg: Option[Boolean],
     hasTeam: Option[Boolean],
     teacherInvites: Option[List[ClasInvite]] = None
 ):
@@ -41,7 +40,6 @@ object Clas:
       created = Recorded(teacher.id, nowInstant),
       viewedAt = nowInstant,
       archived = none,
-      canMsg = false.some,
       hasTeam = false.some
     )
 

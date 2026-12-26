@@ -26,103 +26,107 @@ final class ForumPost(env: Env) extends LilaController(env) with ForumController
 
   def create(categId: ForumCategId, slug: ForumTopicSlug, page: Int) = AuthOrScopedBody(_.Mobile.Forum) {
     ctx ?=> me ?=>
-      NoBot:
-        Found(topicApi.show(categId, slug, page)): (categ, topic, posts) =>
-          if topic.closed then BadRequest("This topic is closed")
-          else if topic.isOld then BadRequest("This topic is archived")
-          else
-            for
-              canModCateg <- access.isGrantedMod(categ.id)
-              replyBlocked <- access.isReplyBlockedOnUBlog(topic, canModCateg)
-              res <-
-                if replyBlocked then BadRequest.snip(trans.ublog.youBlockedByBlogAuthor()).toFuccess
-                else
-                  categ.team.so(env.team.api.isLeader).flatMap { inOwnTeam =>
-                    bindForm(forms.post(inOwnTeam))(
-                      {
-                        case err if unsafeForm(err) => fuccess(UnprocessableEntity(jsonError("unsafeLink")))
-                        case err =>
-                          CategGrantWrite(categId, tryingToPostAsMod = true):
-                            for
-                              unsub <- env.timeline.status(s"forum:${topic.id}")
-                              canModCateg <- access.isGrantedMod(categ.id)
-                              page <- renderPage:
-                                views.forum.topic
-                                  .show(
-                                    categ,
-                                    topic,
-                                    posts,
-                                    Some(err -> anyCaptcha),
-                                    unsub,
-                                    canModCateg = canModCateg
-                                  )
-                            yield BadRequest(page)
-                      },
-
-                      data =>
-                        CategGrantWrite(categId, tryingToPostAsMod = ~data.modIcon):
-                          limit.forumPost(ctx.ip, rateLimited):
-                            submission {
+      NotForKids:
+        NoBot:
+          Found(topicApi.show(categId, slug, page)): (categ, topic, posts) =>
+            if topic.closed then BadRequest("This topic is closed")
+            else if topic.isOld then BadRequest("This topic is archived")
+            else
+              for
+                canModCateg <- access.isGrantedMod(categ.id)
+                replyBlocked <- access.isReplyBlockedOnUBlog(topic, canModCateg)
+                res <-
+                  if replyBlocked then BadRequest.snip(trans.ublog.youBlockedByBlogAuthor()).toFuccess
+                  else
+                    categ.team.so(env.team.api.isLeader).flatMap { inOwnTeam =>
+                      bindForm(forms.post(inOwnTeam))(
+                        {
+                          case err if unsafeForm(err) => fuccess(UnprocessableEntity(jsonError("unsafeLink")))
+                          case err =>
+                            CategGrantWrite(categId, tryingToPostAsMod = true):
                               for
-                                post <- postApi.makePost(categ, topic, data)
-                                url = routes.ForumPost.redirect(post.id).url
-                              yield Redirect(url)
-                            }
-                    )
-                  }
-            yield res
+                                unsub <- env.timeline.status(s"forum:${topic.id}")
+                                canModCateg <- access.isGrantedMod(categ.id)
+                                page <- renderPage:
+                                  views.forum.topic
+                                    .show(
+                                      categ,
+                                      topic,
+                                      posts,
+                                      Some(err -> anyCaptcha),
+                                      unsub,
+                                      canModCateg = canModCateg
+                                    )
+                              yield BadRequest(page)
+                        },
+
+                        data =>
+                          CategGrantWrite(categId, tryingToPostAsMod = ~data.modIcon):
+                            limit.forumPost(ctx.ip, rateLimited):
+                              submission {
+                                for
+                                  post <- postApi.makePost(categ, topic, data)
+                                  url = routes.ForumPost.redirect(post.id).url
+                                yield Redirect(url)
+                              }
+                      )
+                    }
+              yield res
   }
 
   def edit(postId: ForumPostId) = AuthOrScopedBody(_.Mobile.Forum) { ctx ?=> me ?=>
-    Found(postApi.getPost(postId)): post =>
-      for
-        teamId <- env.forum.postApi.teamIdOfPost(post)
-        inOwnTeam <- teamId.so(env.team.api.isLeader)
-        res <- bindForm(forms.postEdit(inOwnTeam, post.text))(
-          err => fuccess(UnprocessableEntity(jsonError(if unsafeForm(err) then "unsafeLink" else "invalid"))),
-          data =>
-            limit.forumPost(ctx.ip, rateLimited):
-              submission {
-                for
-                  post <- postApi.editPost(
-                    postId,
-                    data.changes,
-                    data.revision,
-                    data.attachments
-                      .orElse(data.replaceAttachments.contains(true).option(""))
-                      .map(_.split(',').filter(_.nonEmpty).toList)
-                  )
-                  url = routes.ForumPost.redirect(post.id).url
-                yield Redirect(url)
-              }
-        )
-      yield res
+    NotForKids:
+      Found(postApi.getPost(postId)): post =>
+        for
+          teamId <- env.forum.postApi.teamIdOfPost(post)
+          inOwnTeam <- teamId.so(env.team.api.isLeader)
+          res <- bindForm(forms.postEdit(inOwnTeam, post.text))(
+            err =>
+              fuccess(UnprocessableEntity(jsonError(if unsafeForm(err) then "unsafeLink" else "invalid"))),
+            data =>
+              limit.forumPost(ctx.ip, rateLimited):
+                submission {
+                  for
+                    post <- postApi.editPost(
+                      postId,
+                      data.changes,
+                      data.revision,
+                      data.attachments
+                        .orElse(data.replaceAttachments.contains(true).option(""))
+                        .map(_.split(',').filter(_.nonEmpty).toList)
+                    )
+                    url = routes.ForumPost.redirect(post.id).url
+                  yield Redirect(url)
+                }
+          )
+        yield res
   }
 
   def delete(id: ForumPostId) = AuthOrScopedBody(_.Mobile.Forum) { ctx ?=> me ?=>
-    Found(postApi.getPost(id).flatMapz(postApi.viewOf)): view =>
-      val post = view.post
-      if post.userId.exists(_.is(me)) && !post.erased then
-        if view.topic.nbPosts == 1 then
-          env.forum.delete.deleteTopic(view).inject(Redirect(routes.ForumCateg.show(view.categ.id)))
-        else postApi.erasePost(post).inject(Redirect(routes.ForumPost.redirect(id)))
-      else
-        TopicGrantModById(post.categId, post.topicId):
-          env.forum.delete
-            .deletePost(view)
-            .inject:
-              for
-                userId <- post.userId
-                reasonOpt <- forms.deleteWithReason.bindFromRequest().value
-                topic <- topicRepo.forUser(me.some).byId(post.topicId)
-                reason <- reasonOpt.filter(MsgPreset.forumDeletion.presets.contains)
-                preset =
-                  if isGranted(_.ModerateForum) then MsgPreset.forumDeletion.byModerator
-                  else if topic.exists(_.isUblogAuthor(me)) then
-                    MsgPreset.forumDeletion.byBlogAuthor(me.username)
-                  else MsgPreset.forumDeletion.byTeamLeader(post.categId)
-              do env.msg.api.systemPost(userId, preset(reason, view.logFormatted))
-              NoContent
+    NotForKids:
+      Found(postApi.getPost(id).flatMapz(postApi.viewOf)): view =>
+        val post = view.post
+        if post.userId.exists(_.is(me)) && !post.erased then
+          if view.topic.nbPosts == 1 then
+            env.forum.delete.deleteTopic(view).inject(Redirect(routes.ForumCateg.show(view.categ.id)))
+          else postApi.erasePost(post).inject(Redirect(routes.ForumPost.redirect(id)))
+        else
+          TopicGrantModById(post.categId, post.topicId):
+            env.forum.delete
+              .deletePost(view)
+              .inject:
+                for
+                  userId <- post.userId
+                  reasonOpt <- forms.deleteWithReason.bindFromRequest().value
+                  topic <- topicRepo.forUser(me.some).byId(post.topicId)
+                  reason <- reasonOpt.filter(MsgPreset.forumDeletion.presets.contains)
+                  preset =
+                    if isGranted(_.ModerateForum) then MsgPreset.forumDeletion.byModerator
+                    else if topic.exists(_.isUblogAuthor(me)) then
+                      MsgPreset.forumDeletion.byBlogAuthor(me.username)
+                    else MsgPreset.forumDeletion.byTeamLeader(post.categId)
+                do env.msg.api.systemPost(userId, preset(reason, view.logFormatted))
+                NoContent
   }
 
   def relocate(id: ForumPostId) = SecureBody(_.ModerateForum) { ctx ?=> me ?=>
@@ -142,12 +146,13 @@ final class ForumPost(env: Env) extends LilaController(env) with ForumController
 
   def react(categId: ForumCategId, id: ForumPostId, reaction: String, v: Boolean) =
     AuthOrScoped(_.Mobile.Forum) { _ ?=> me ?=>
-      CategGrantWrite(categId):
-        val allowed =
-          if categId != lila.forum.ForumCateg.diagnosticId then fuTrue
-          else postApi.get(id).flatMapz((topic, _) => access.isGrantedRead(topic))
-        FoundSnip(allowed.flatMap(_.so(postApi.react(categId, id, reaction, v)))): post =>
-          lila.ui.Snippet(views.forum.post.reactions(post, canReact = true))
+      NotForKids:
+        CategGrantWrite(categId):
+          val allowed =
+            if categId != lila.forum.ForumCateg.diagnosticId then fuTrue
+            else postApi.get(id).flatMapz((topic, _) => access.isGrantedRead(topic))
+          FoundSnip(allowed.flatMap(_.so(postApi.react(categId, id, reaction, v)))): post =>
+            lila.ui.Snippet(views.forum.post.reactions(post, canReact = true))
     }
 
   def redirect(id: ForumPostId) = OpenOrScoped(_.Mobile.Forum):
