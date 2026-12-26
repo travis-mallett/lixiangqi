@@ -56,7 +56,7 @@ ${trans.common_orPaste.txt()}"""),
   def confirm(token: String): Fu[Option[User]] =
     tokener
       .read(token)
-      .flatMapz(userRepo.notForeverClosedById)
+      .flatMapz(userRepo.recoverableById)
       .recover:
         case _: reactivemongo.api.bson.exceptions.BSONValueNotFoundException => none
 

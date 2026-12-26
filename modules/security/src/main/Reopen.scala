@@ -37,8 +37,8 @@ final class Reopen(
     modClosed <- closedByMod(user)
     _ <- raiseIf(modClosed):
       "nope" -> validation.reopenClosedByModerator.txt()
-    flags <- userRepo.closedFlags(user)
-    _ <- raiseIf(flags.exists(f => f.forever || f.deleted)):
+    recoverable <- userRepo.canRecover(user.id)
+    _ <- raiseIf(!recoverable):
       "nope" -> validation.reopenClosedForever.txt()
   yield user
 

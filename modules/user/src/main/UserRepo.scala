@@ -72,10 +72,10 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
       recoverDeleted:
         coll.one[User](enabledSelect ++ $id(u.id))
 
-  def notForeverClosedById[U: UserIdOf](u: U): Fu[Option[User]] =
+  def recoverableById[U: UserIdOf](u: U): Fu[Option[User]] =
     u.id.noGhost.so:
       recoverDeleted:
-        coll.one[User](notForeverClosedSelect ++ $id(u.id))
+        coll.one[User](recoverableSelect ++ $id(u.id))
 
   def enabledByIds[U: UserIdOf](us: Iterable[U]): Fu[List[User]] =
     val ids = us.map(_.id).filter(_.noGhost)
@@ -244,7 +244,11 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   val enabledSelect = $doc(F.enabled -> true)
   val disabledSelect = $doc(F.enabled -> false)
-  val notForeverClosedSelect = F.foreverClosed.$ne(true)
+  private val notErased = $doc(F.deletedAt.$exists(false))
+  private val recoverableSelect = $doc(F.foreverClosed.$ne(true), F.delete.$exists(false), notErased)
+
+  def canRecover(id: UserId): Fu[Boolean] = coll.exists($id(id) ++ recoverableSelect)
+
   def markSelect(mark: UserMark)(v: Boolean): Bdoc =
     if v then $doc(F.marks -> mark.key)
     else F.marks.$ne(mark.key)
@@ -422,8 +426,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   // Only the request that transitions a disabled account may publish or log a reopening.
   def reopen(id: UserId, byModerator: Boolean): Fu[Boolean] =
-    val disabled = $id(id) ++ disabledSelect ++ F.deletedAt.$exists(false)
-    val selector = if byModerator then disabled else disabled ++ notForeverClosedSelect
+    val selector = $id(id) ++ disabledSelect ++ (if byModerator then notErased else recoverableSelect)
     coll.update
       .one(
         selector,
@@ -578,9 +581,9 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
       .one[Bdoc]
       .mapz(anyEmailOrPrevious)
 
-  def notClosedForeverWithEmail(email: NormalizedEmailAddress): Fu[Option[(User, EmailAddress)]] =
+  def recoverableWithEmail(email: NormalizedEmailAddress): Fu[Option[(User, EmailAddress)]] =
     coll
-      .find($doc(F.email -> email, notForeverClosedSelect))
+      .find($doc(F.email -> email, recoverableSelect))
       .one[Bdoc]
       .map: maybeDoc =>
         for

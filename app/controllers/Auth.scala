@@ -529,7 +529,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
               data =>
                 env.security.passwordReset
                   .limiter(data.email -> req.ipAddress, badRequest("Too many requests")):
-                    env.user.repo.notClosedForeverWithEmail(data.email.normalize).flatMap {
+                    env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
                       case Some(user, storedEmail) =>
                         lila.mon.user.auth.passwordResetRequest("success").increment()
                         for _ <- env.security.passwordReset.send(
@@ -679,7 +679,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
             .fold(
               err => BadRequest.async(renderMagicLink(err.some, fail = true)),
               data =>
-                env.user.repo.notClosedForeverWithEmail(data.email.normalize).flatMap {
+                env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
                   case Some(user, storedEmail) =>
                     env.security.loginToken.rateLimit[Result](user, storedEmail, ctx.req, rateLimited):
                       for _ <- env.security.loginToken.send(user, storedEmail)

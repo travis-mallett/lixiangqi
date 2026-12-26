@@ -58,7 +58,7 @@ ${trans.common_orPaste.txt()}"""),
         userRepo
           .checkLoginLink(id, token.sha256.hex, consume)
           .flatMap:
-            if _ then userRepo.notForeverClosedById(id) else fuccess(None)
+            if _ then userRepo.recoverableById(id) else fuccess(None)
 
   object rateLimit:
 
