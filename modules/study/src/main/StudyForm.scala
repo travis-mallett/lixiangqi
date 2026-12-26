@@ -56,6 +56,15 @@ object StudyForm:
       sticky: Option[String],
       description: Option[String]
   ):
+    def newStudy(user: User): Study =
+      Study.make(
+        user,
+        Study.From.Scratch,
+        name = studyName.some,
+        settings = settings.some,
+        visibility = visibility
+      )
+
     def studyName = StudyName(lila.common.String.fullCleanUp(name).take(100))
     def settings =
       Settings(

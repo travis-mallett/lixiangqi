@@ -38,13 +38,7 @@ final private class StudyMaker(
       }
 
   def apply(data: StudyForm.FormData)(using me: Me): Study.WithChapter =
-    val study = Study.make(
-      me.value,
-      Study.From.Scratch,
-      id = none,
-      name = data.studyName.some,
-      settings = data.settings.some
-    )
+    val study = data.newStudy(me.value)
     val chapterData = ChapterMaker.Data(StudyChapterName("Chapter 1"))
     val chapter = chapterMaker.fromFenOrBlank(study, chapterData, order = 1, me.userId)
     Study.WithChapter(study.withChapter(chapter), chapter)
