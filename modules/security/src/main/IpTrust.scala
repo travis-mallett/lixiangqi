@@ -50,7 +50,7 @@ final class IpTrust(proxyApi: Ip2ProxyApi, geoApi: GeoIP, firewallApi: Firewall)
         ipCostFactor =
           if HTTPRequest.nginxWhitelist(req) then 1
           else strategy(IpTrust)(proxy)
-        res <- limiter[Fu[A]](ip, default, (cost * ipCostFactor).toInt, s"$msg proxy:$proxy")(op)
+        res <- limiter[Fu[A]](ip, default, scaledCost(cost, ipCostFactor), s"$msg proxy:$proxy")(op)
       yield res
 
   def rateLimitCostFactor(
@@ -73,6 +73,9 @@ object IpTrust:
   case class IpData(proxy: IsProxy, location: Location)
 
   type RateLimitStrategy = IsProxy => Float
+
+  private[security] def scaledCost(cost: Int, factor: Float): Int =
+    if cost > 0 && factor > 0 then (cost * factor).toInt.atLeast(1) else 0
 
   // https://blog.ip2location.com/knowledge-base/what-are-the-proxy-types-supported-in-ip2proxy/
   val defaultRateLimitStrategy: RateLimitStrategy =

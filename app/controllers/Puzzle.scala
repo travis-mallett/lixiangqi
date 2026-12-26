@@ -75,7 +75,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
 
   def apiMany(idsStr: String) = Scoped(_.Web.Mobile): ctx ?=>
     val ids = idsStr.split(',').take(50).flatMap(Puz.toId).toList
-    fetchRateLimit(rateLimited, cost = ids.length / 10):
+    fetchRateLimit(rateLimited, cost = Puzzle.manyCost(ids.length)):
       WithPuzzlePerf:
         for
           puzzles <- env.puzzle.api.puzzle.findMany(ids)
@@ -549,3 +549,6 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
 
   private def WithPuzzlePerf[A](f: Perf ?=> Fu[A])(using Option[Me]): Fu[A] =
     WithMyPerf(PerfType.Puzzle)(f)
+
+object Puzzle:
+  private[controllers] def manyCost(count: Int): Int = (count / 10).atLeast(1)
