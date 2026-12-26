@@ -1,7 +1,7 @@
 package lila.relay
 
 import java.nio.charset.{ Charset, StandardCharsets }
-import io.mola.galimatias.URL
+import io.mola.galimatias.{ Host, URL }
 import play.api.libs.ws.*
 import play.api.libs.ws.ahc.{ StandaloneAhcWSRequest, StandaloneAhcWSResponse }
 import play.shaded.ahc.org.asynchttpclient.{ AsyncHttpClient, RequestBuilder }
@@ -60,7 +60,7 @@ private final class HttpClient(
           fetchBodyAndEtag(url, none)
             .addEffects: res =>
               val success = if res.isSuccess then "succeeded" else "failed"
-              logger.info(s"Retrying $url without etag $prevEtag -> $success")
+              logger.info(s"Retrying ${url.host} without ETag -> $success")
             .map: (body, etag) =>
               (body, etag.filter(_ != prevEtag))
 
@@ -86,7 +86,7 @@ private final class HttpClient(
             )
           .flatMap: res =>
             if res.status == 200 || res.status == 304 then fuccess(res)
-            else fufail(Status(res.status, url))
+            else fufail(Status(res.status, url.host))
           .recoverWith:
             case _: java.util.concurrent.TimeoutException =>
               fufail(SourceTimeout(url.host.toString))
@@ -148,8 +148,8 @@ private object HttpClient:
 
   type Etag = String
   type Body = String
-  case class Status(code: Int, url: URL) extends LilaException:
-    override val message = s"$code: $url"
+  case class Status(code: Int, host: Host) extends LilaException:
+    override val message = s"$code: $host"
 
   case class SourceTimeout(host: String) extends Exception with util.control.NoStackTrace:
     override def getMessage = s"$host is not responding"
