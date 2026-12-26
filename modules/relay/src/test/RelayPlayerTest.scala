@@ -128,3 +128,40 @@ class RelayPlayerTest extends munit.FunSuite:
 
   def ratingsMap(rating: Int): Map[lila.core.playerDirectory.RatingCategory, chess.IntRating] =
     Map(lila.core.playerDirectory.RatingCategory.standard -> chess.IntRating(rating))
+
+  test("multiple games by one team member count toward both the player and the team"):
+    import lila.xiangqi.Xiangqi.{ BySide, GamePoints, Side }
+    import RelayRound.{ CustomPoints, CustomScoring }
+    def result(name: String, id: String, points: String, scoring: Option[CustomScoring] = None) =
+      val game = RelayPlayer.Game(
+        RelayRoundId("round001"),
+        StudyChapterId(id),
+        dummyPlayer("Opponent", 2000),
+        Side.Red,
+        GamePoints.fromResult(points),
+        chess.Rated.No,
+        lila.core.playerDirectory.RatingCategory.standard,
+        customScoring = scoring.map(s => BySide(s, s)),
+        unplayed = false,
+        ongoing = points == "*"
+      )
+      RelayPlayer.empty(dummyPlayer(name, 2000)).copy(score = game.playerScore, games = Vector(game))
+    val team = RelayTeam
+      .TeamWithGames("North", scala.collection.immutable.SeqMap.empty)
+      .add(result("Li", "board001", "1-0"))
+      .add(result("Gu", "board002", "1-0"))
+      .add(result("Li", "board003", "1/2-1/2"))
+      .add(result("Li", "board004", "*"))
+    val player = team.players("Li")
+    assertEquals(player.games.map(_.id.value), Vector("board001", "board003", "board004"))
+    assertEquals(player.score, Some(1.5f))
+    assertEquals(team.points, Some(2.5f))
+
+    val scoring = Some(CustomScoring(CustomPoints(3f), CustomPoints(1f)))
+    val custom = RelayTeam
+      .TeamWithGames("South", scala.collection.immutable.SeqMap.empty)
+      .add(result("Ma", "board005", "*", scoring))
+      .add(result("Ma", "board006", "1-0", scoring))
+      .add(result("Ma", "board007", "1/2-1/2", scoring))
+    assertEquals(custom.players("Ma").score, Some(4f))
+    assertEquals(custom.points, Some(4f))

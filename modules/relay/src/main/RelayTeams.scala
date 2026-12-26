@@ -59,6 +59,9 @@ private class RelayTeamsTextarea(val text: String):
     PlayerId.parse(value).fold(tokenize.exec(value))(_.value)
 
 object RelayTeam:
+  private[relay] def mergeGames(a: RelayPlayer, b: RelayPlayer): RelayPlayer =
+    a.copy(games = a.games ++ b.games, score = a.score |+| b.score)
+
   extension (players: Iterable[RelayPlayer])
     def allGamesFinished: Boolean = players.forall(_.games.forall(_.points.isDefined))
   case class TeamWithGames(name: TeamName, players: RelayPlayer.RelayPlayers):
@@ -67,7 +70,7 @@ object RelayTeam:
         copy(players =
           players.updated(
             id,
-            players.get(id).fold(player)(rp => rp.copy(games = rp.games ++ player.games))
+            players.get(id).fold(player)(mergeGames(_, player))
           )
         )
     def points = players.values.toList.foldMap(_.score)
@@ -128,8 +131,7 @@ object RelayTeam:
         .orElse(pointsFor(teamName).map(_.value))
     def povMatches: Pair[POVMatch] =
       teams.permutations.map: (team, opp) =>
-        val gp = team.players.values.toList.foldMap(_.games.foldMap(_.playerScore))
-        POVMatch(roundId, opp.name, team.players, pointsFor(team.name), scoreFor(team.name), gp)
+        POVMatch(roundId, opp.name, team.players, pointsFor(team.name), scoreFor(team.name), team.points)
     def povMatch(teamName: TeamName): Option[POVMatch] =
       if teams.a.name == teamName then Some(povMatches.a)
       else if teams.b.name == teamName then Some(povMatches.b)
@@ -255,7 +257,7 @@ final class RelayTeamLeaderboard(
       .groupBy(_.id)
       .values
       .map:
-        _.reduce((acc, p) => acc.copy(games = acc.games ++ p.games, score = acc.score |+| p.score))
+        _.reduce(RelayTeam.mergeGames)
 
   given Ordering[TeamLeaderboardEntry] = Ordering.by(t => (-t.matchPoints, -t.gamePoints, t.name))
 
