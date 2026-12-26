@@ -29,3 +29,15 @@ class ProfileJsonTest extends munit.FunSuite:
     both(Some(user.id)).foreach(js => assert(!(js \ "tosViolation").asOpt[Boolean].contains(true)))
     List(None, Some(UserId("other"))).foreach: viewer =>
       both(viewer).foreach(js => assert((js \ "tosViolation").as[Boolean]))
+
+  test("owners can read their own moderated profile without changing public visibility"):
+    val profile = lila.core.user.Profile(realName = Some("Player"), bio = Some("My story"))
+    val marked = user.copy(marks = UserMarks(List(UserMark.troll)), profile = Some(profile))
+    def read(viewer: Option[UserId], show: Boolean = true) =
+      view.full(marked, None, withProfile = show, viewer = viewer) \ "profile"
+    assertEquals((read(Some(user.id)) \ "bio").asOpt[String], profile.bio)
+    assertEquals((read(Some(user.id)) \ "realName").asOpt[String], profile.realName)
+    assert(read(Some(user.id), false).toOption.isEmpty)
+    List(None, Some(UserId("other"))).foreach: viewer =>
+      assert((read(viewer) \ "bio").toOption.isEmpty)
+      assert((read(viewer) \ "realName").toOption.isEmpty)

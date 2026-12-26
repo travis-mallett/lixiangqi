@@ -28,7 +28,7 @@ final class JsonView(isOnline: lila.core.socket.IsOnline) extends lila.core.user
         .add(
           "profile" -> u.profile
             .ifTrue(withProfile)
-            .map(p => Json.toJsObject(p.filterTroll(u.marks.troll)).noNull)
+            .map(p => Json.toJsObject(p.filterTroll(u.marks.troll && !viewer.contains(u.id))).noNull)
         )
         .add("picture" -> u.pictureUrl.ifTrue(withProfile))
         .add("seenAt" -> u.seenAt)
