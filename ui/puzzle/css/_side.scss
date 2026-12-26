@@ -228,6 +228,7 @@
     background: $c-bg-box;
     padding: max(2vmin, 12px);
     font-size: 0.9em;
+    min-width: 0;
 
     h1 {
       margin: 0;
@@ -267,14 +268,18 @@
 
   &__list {
     &__entry {
-      @extend %flex-between;
+      @extend %flex-between-nowrap;
 
       align-items: stretch;
+      column-gap: 0.5em;
       margin-inline-start: -0.5rem;
 
       a {
         margin-inline-start: 0.5rem;
-        line-height: 2em;
+        overflow-wrap: anywhere;
+        text-wrap: balance;
+        line-height: 1.4;
+        padding-block: 0.3em;
       }
 
       &:hover {
@@ -290,7 +295,7 @@
   &__votes {
     @extend %flex-center-nowrap;
 
-    flex: 0 1 7em;
+    flex: 0 0 7em;
     align-items: stretch;
     text-align: center;
   }
@@ -342,6 +347,7 @@
   }
 
   &__selector {
+    width: 100%;
     margin: 1em 0;
   }
 
