@@ -42,14 +42,12 @@ final private class GameJson(
 
   private def generateSnapshot(key: Key): Fu[JsObject] =
     val snapshot = key.source
-    XiangqiRules.game(
-      Xiangqi.Position(
-        initialFen = snapshot.initialFen,
-        moves = snapshot.moves.take(
-          (key.ply.value - XiangqiRules
-            .position(Xiangqi.Position(initialFen = snapshot.initialFen))
-            .fold(_ => 0, _.ply) + 1).max(0)
-        )
+    XiangqiRules.catalogGame(
+      snapshot.initialFen,
+      snapshot.moves.take(
+        (key.ply.value - XiangqiRules
+          .position(Xiangqi.Position(initialFen = snapshot.initialFen))
+          .fold(_ => 0, _.ply) + 1).max(0)
       )
     ) match
       case Left(error) => fufail(s"Invalid puzzle source snapshot ${key.id}: $error")

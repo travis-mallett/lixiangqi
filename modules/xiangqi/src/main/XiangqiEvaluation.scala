@@ -8,9 +8,7 @@ import Xiangqi.*
 
 /** Evaluation identity includes the policy and full branch history, not just the final board. */
 object XiangqiEvaluation:
-  def game(position: Position): Either[String, Game] =
-    if position.moves.size > UciPath.maxDepth then Left("Evaluation history exceeds the move limit")
-    else XiangqiRules.game(position)
+  export XiangqiRules.game
 
   def key(game: Game): String =
     val knowledge = if game.hasReveals then

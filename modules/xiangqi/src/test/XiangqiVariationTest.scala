@@ -9,12 +9,13 @@ class XiangqiVariationTest extends munit.FunSuite:
 
   test("principal variations remain valid beyond the tree path history limit"):
     val moves = Vector.fill(151)(cycle).flatten
+    assert(XiangqiRules.game(Position(moves = moves, ruleset = Ruleset.Unrestricted)).isLeft)
     val game = XiangqiRules
-      .game(Position(moves = moves, ruleset = Ruleset.Unrestricted))
+      .catalogGame(startFen, moves)
       .fold(fail(_), identity)
     val result = XiangqiRules.variation(game, cycle).fold(fail(_), identity)
     val expected = XiangqiRules
-      .game(Position(moves = moves ++ cycle, ruleset = Ruleset.Unrestricted))
+      .catalogGame(startFen, moves ++ cycle)
       .fold(fail(_), identity)
     assertEquals(result.moves.last.state, expected.state)
     assert(XiangqiRules.variation(game, Vector(Uci.unsafe("a4a6"))).isLeft)

@@ -56,7 +56,7 @@ final class GameAnalysisImport(
     val id = identifier((value \ "game").get)
     val fen = (value \ "initialFen").as[String]
     val moves = (value \ "moves").as[Vector[String]]
-    require(moves.nonEmpty && moves.size <= 4096, "Invalid full-game move count")
+    require(moves.nonEmpty && moves.size <= XiangqiRules.maxCatalogPlies, "Invalid full-game move count")
     val position = Xiangqi.Position(
       fen,
       moves.map(m => Xiangqi.Uci.from(m).fold(e => throw IllegalArgumentException(e), identity))
@@ -74,7 +74,9 @@ final class GameAnalysisImport(
             )
             native.xiangqi
       case _ =>
-        Future(XiangqiRules.game(position).fold(e => throw IllegalArgumentException(e), identity))
+        Future(
+          XiangqiRules.catalogGame(fen, position.moves).fold(e => throw IllegalArgumentException(e), identity)
+        )
     game.flatMap: game =>
       val analysis = build(id, game, (value \ "positions").as[List[JsValue]])
       analyser
