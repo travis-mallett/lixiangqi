@@ -17,7 +17,7 @@ def notFound(msg: Option[String])(using Context) =
 
 def notFoundEmbed(msg: Option[String])(using EmbedContext) =
   views.base.embed
-    .site(title = msg | trans.web.basePageNotFoundTitle.txt(), cssKeys = List("bits.embed-not-found"))(
+    .site(title = msg | trans.web.basePageNotFoundTitle.txt(), cssKeys = List("bits.not-found-embed"))(
       main(cls := "not-found page-small box box-pad")(
         header(
           h1("404"),
