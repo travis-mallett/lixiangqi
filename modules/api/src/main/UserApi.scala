@@ -35,9 +35,10 @@ final class UserApi(
   export userApi.withPerfs
   import UserApi.Opts
 
-  def one(u: UserWithPerfs | LightUser, joinedAt: Option[Instant] = None): JsObject = {
+  def one(u: UserWithPerfs | LightUser, joinedAt: Option[Instant], viewer: Option[UserId]): JsObject = {
     val (light, userJson) = u match
-      case u: UserWithPerfs => (u.user.light, jsonView.full(u.user, u.perfs.some, withProfile = false))
+      case u: UserWithPerfs =>
+        (u.user.light, jsonView.full(u.user, u.perfs.some, withProfile = false, viewer = viewer))
       case u: LightUser => (u, Json.toJsObject(u))
     addStreaming(userJson, light.id) ++
       Json.obj("url" -> makeUrl(s"@/${light.name}")) // for app BC
@@ -100,7 +101,7 @@ final class UserApi(
                 playban,
                 playerId
             ) =>
-              jsonView.full(u.user, u.perfs.some, withProfile = withProfile) ++ {
+              jsonView.full(u.user, u.perfs.some, withProfile = withProfile, viewer = as.map(_.userId)) ++ {
                 Json
                   .obj(
                     "url" -> makeUrl(s"@/${u.username}"), // for app BC

@@ -69,7 +69,8 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
             env.user.jsonView.full(
               u.user,
               u.perfs.some,
-              withProfile = getBoolOpt("profile") | true
+              withProfile = getBoolOpt("profile") | true,
+              viewer = ctx.userId
             )
         .map(toApiResult)
         .map(toHttp)

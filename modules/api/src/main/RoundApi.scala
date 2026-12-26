@@ -60,7 +60,8 @@ final private[api] class RoundApi(
             users,
             initialFen,
             ctx.pref.xiangqiNotationStyle(ctx.lang),
-            ctxFlags
+            ctxFlags,
+            ctx.userId
           ),
           pov.game.simulId.so(simulApi.find),
           swissApi.gameView(pov),

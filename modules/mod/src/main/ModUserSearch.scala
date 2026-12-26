@@ -29,19 +29,19 @@ final class ModUserSearch(userRepo: UserRepo, userApi: UserApi, jsonView: JsonVi
     lameNameMatch = userName.so(lila.user.LameName.explain)
   )
 
-  def apiSearch(regex: String, closed: Boolean = false): Fu[JsObject] =
+  def apiSearch(regex: String, closed: Boolean, viewer: UserId): Fu[JsObject] =
     for
       ids <- userRepo.idLikeCanBeVeryExpensive(regex.toLowerCase, closed)
       withPerfs <- userApi.withPerfsAndEmails(ids)
-      jsons = withPerfs.map(userJson)
+      jsons = withPerfs.map(userJson(_, viewer))
     yield Json.obj("users" -> jsons)
 
-  private def userJson(u: WithPerfsAndEmails): JsObject =
+  private def userJson(u: WithPerfsAndEmails, viewer: UserId): JsObject =
     import lila.common.Json.given
     import JsonView.given
     given Writes[Emails] = Json.writes
     import u.user.*
-    jsonView.base(user, perfs.some) ++ Json
+    jsonView.base(user, perfs.some, Some(viewer)) ++ Json
       .obj("createdAt" -> user.createdAt)
       .add("profile" -> user.profile)
       .add("seenAt" -> user.seenAt)

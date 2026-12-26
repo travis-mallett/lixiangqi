@@ -54,7 +54,7 @@ final class TeamApi(env: Env, apiC: => Api) extends LilaController(env):
             env.team
               .memberStream(team, full)
               .map: (user, joinedAt) =>
-                env.api.userApi.one(user, joinedAt.some)
+                env.api.userApi.one(user, joinedAt.some, ctx.userId)
           )
         else Unauthorized
 

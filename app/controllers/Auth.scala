@@ -43,7 +43,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
           perfs <- ctx.pref.showRatings.optionFu(env.user.perfsRepo.perfsOf(u))
           _ <- env.msg.systemMsg.lichobileDeprecationMessage(u)
         yield Ok:
-          env.user.jsonView.full(u, perfs, withProfile = true) ++ Json.obj(
+          env.user.jsonView.full(u, perfs, withProfile = true, viewer = Some(u.id)) ++ Json.obj(
             "nowPlaying" -> JsArray(povs.value.take(20).map(env.api.lobbyApi.nowPlaying)),
             "sessionId" -> sessionId
           )

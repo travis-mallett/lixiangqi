@@ -417,5 +417,6 @@ object user:
     def full(
         u: User,
         perfs: Option[UserPerfs | KeyedPerf],
-        withProfile: Boolean
+        withProfile: Boolean,
+        viewer: Option[UserId] = None
     ): JsObject

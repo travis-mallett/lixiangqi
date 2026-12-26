@@ -106,7 +106,7 @@ final class Relation(env: Env, apiC: => Api) extends LilaController(env):
         .mapAsync(1): ids =>
           env.user.api.listWithPerfs(ids.toList, includeClosed = false)
         .mapConcat(identity)
-        .map(env.api.userApi.one(_, None))
+        .map(env.api.userApi.one(_, None, ctx.userId))
   }
 
   def apiMobileFollowing = Scoped(_.Web.Mobile) { ctx ?=> _ ?=>

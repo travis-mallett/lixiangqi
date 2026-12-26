@@ -33,13 +33,14 @@ final class JsonView(
       g: Game,
       p: GamePlayer,
       user: GameUser,
-      withFlags: ExportOptions
+      withFlags: ExportOptions,
+      viewer: Option[UserId]
   ): JsObject =
     Json
       .obj("color" -> p.color.name)
       .add("user" -> user.match
         case Some(WithPerf(user, _, _)) =>
-          userJsonView.roundPlayer(user, p.rank.flatMap(_.publicCode)).some
+          userJsonView.roundPlayer(user, p.rank.flatMap(_.publicCode), viewer).some
         case _ if p.hasUser => userJsonView.ghost.some
         case _ => none)
       .add("rank" -> p.rank.flatMap(_.publicCode).map(_.value))
@@ -57,7 +58,8 @@ final class JsonView(
       users: GameUsers,
       initialFen: Option[Fen.Full],
       notationStyle: NotationStyle,
-      flags: ExportOptions
+      flags: ExportOptions,
+      viewer: Option[UserId]
   ): Fu[JsObject] = for
     takebackable <- takebacker.isAllowedIn(pov.game, Preload(prefs))
     moretimeable <- moretimer.isAllowedIn(pov.game, Preload(prefs), force = false)
@@ -70,7 +72,7 @@ final class JsonView(
         "game" -> gameJsonView.baseWithPosition(game, initialFen),
         "moveRevision" -> game.moveRevision,
         "player" -> {
-          commonPlayerJson(game, player, users(pov.color), flags) ++ Json
+          commonPlayerJson(game, player, users(pov.color), flags, viewer) ++ Json
             .obj(
               "id" -> playerId,
               "version" -> socket.version
@@ -79,7 +81,7 @@ final class JsonView(
             .add("lastDrawOfferAtPly" -> game.metadata.drawOffers.lastBy(player.color))
         },
         "opponent" -> {
-          commonPlayerJson(game, opponent, users(pov.opponent.color), flags) ++ Json
+          commonPlayerJson(game, opponent, users(pov.opponent.color), flags, viewer) ++ Json
             .obj("color" -> opponent.color.name)
             .add("ai" -> opponent.aiLevel)
             .add("isGone" -> (pov.game.forceDrawable && socket.isGone(opponent.color)))
@@ -128,7 +130,8 @@ final class JsonView(
       g: Game,
       p: GamePlayer,
       user: GameUser,
-      withFlags: ExportOptions
+      withFlags: ExportOptions,
+      viewer: Option[UserId]
   ): JsObject =
     Json
       .obj(
@@ -137,7 +140,7 @@ final class JsonView(
       )
       .add("user" -> user.match
         case Some(WithPerf(user, _, _)) =>
-          userJsonView.roundPlayer(user, p.rank.flatMap(_.publicCode)).some
+          userJsonView.roundPlayer(user, p.rank.flatMap(_.publicCode), viewer).some
         case _ if p.hasUser => userJsonView.ghost.some
         case _ => none)
       .add("ai" -> p.aiLevel)
@@ -167,14 +170,14 @@ final class JsonView(
         "clock" -> game.clock.map(_ => clockJson(game)),
         "correspondence" -> game.correspondenceClock,
         "player" -> {
-          commonWatcherJson(game, player, users(pov.color), flags) ++ Json
+          commonWatcherJson(game, player, users(pov.color), flags, me) ++ Json
             .obj(
               "version" -> socket.version,
               "spectator" -> true
             )
             .add("id" -> flags.lichobileCompat.so(me.flatMap(game.player).map(_.id)))
         }.add("onGame" -> (player.isAi || socket.onGame(player.color))),
-        "opponent" -> commonWatcherJson(game, opponent, users(pov.opponent.color), flags).add(
+        "opponent" -> commonWatcherJson(game, opponent, users(pov.opponent.color), flags, me).add(
           "onGame" -> (opponent.isAi || socket.onGame(opponent.color))
         ),
         "orientation" -> pov.color.name,

@@ -18,11 +18,12 @@ final class JsonView(isOnline: lila.core.socket.IsOnline) extends lila.core.user
   def full(
       u: User,
       perfs: Option[UserPerfs | KeyedPerf],
-      withProfile: Boolean
+      withProfile: Boolean,
+      viewer: Option[UserId]
   ): JsObject =
     if u.enabled.no then disabled(u.light)
     else
-      base(u, perfs) ++ Json
+      base(u, perfs, viewer) ++ Json
         .obj("createdAt" -> u.createdAt)
         .add(
           "profile" -> u.profile
@@ -33,14 +34,14 @@ final class JsonView(isOnline: lila.core.socket.IsOnline) extends lila.core.user
         .add("seenAt" -> u.seenAt)
         .add("playTime" -> u.playTime)
 
-  def roundPlayer(u: User, rank: Option[lila.core.rank.RankCode]) =
+  def roundPlayer(u: User, rank: Option[lila.core.rank.RankCode], viewer: Option[UserId]) =
     if u.enabled.no then disabled(u.light)
     else
-      base(u, none)
+      base(u, none, viewer)
         .add("rank" -> rank.map(_.value))
         .add("online" -> isOnline.exec(u.id))
 
-  def base(u: User, perfs: Option[UserPerfs | KeyedPerf]) =
+  def base(u: User, perfs: Option[UserPerfs | KeyedPerf], viewer: Option[UserId]) =
     Json
       .obj(
         "id" -> u.id,
@@ -51,7 +52,7 @@ final class JsonView(isOnline: lila.core.socket.IsOnline) extends lila.core.user
       )
       .add("title" -> u.title)
       .add("flair" -> u.flair)
-      .add("tosViolation" -> u.lame)
+      .add("tosViolation" -> (u.lame && !viewer.contains(u.id)))
       .add("patron" -> u.isPatron)
       .add("patronColor" -> u.patronAndColor.map(_.color))
       .add("verified" -> u.isVerified)
