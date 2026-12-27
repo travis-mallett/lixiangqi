@@ -15,7 +15,7 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
     bindForm(WebForms.blind)(
       _ => BadRequest,
       (enable, redirect) =>
-        Redirect(redirect).withCookies:
+        Redirect(env.web.referrerRedirect.safePathOr(redirect, routes.Lobby.home)).withCookies:
           lila.web.WebConfig.blindCookie.make(env.security.lilaCookie)(enable != "0")
     )
 

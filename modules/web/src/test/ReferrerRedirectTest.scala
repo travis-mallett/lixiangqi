@@ -1,5 +1,6 @@
 package lila.web
 
+import play.api.mvc.Call
 import lila.core.config.BaseUrl
 
 class ReferrerRedirectTest extends munit.FunSuite:
@@ -59,6 +60,38 @@ class ReferrerRedirectTest extends munit.FunSuite:
     val local = ReferrerRedirect(BaseUrl("http://localhost:9663"))
     assertEquals(local.valid("/study").map(_.value), Some("http://localhost:9663/study"))
     assertEquals(local.valid("http://localhost:9664/study"), None)
+
+  test("form redirects preserve local paths, encoded queries and fragments"):
+    val fallback = Call("GET", "/fallback")
+    List(
+      "/",
+      "/login",
+      "/puzzle",
+      "/team/requests",
+      "/report/list/comm?page=2&filter=a%2Bb#review",
+      "/local/path?x=1&next=%2Faccount%2Fprofile"
+    ).foreach: path =>
+      assertEquals(r.safePathOr(path, fallback), path)
+
+  test("form redirects require a single leading slash and a well-formed path"):
+    val fallback = Call("GET", "/fallback")
+    List(
+      "",
+      "relative",
+      "https://lixiangqi.org/puzzle",
+      "https://elsewhere.invalid",
+      "http://elsewhere.invalid",
+      "//elsewhere.invalid",
+      "/\\elsewhere.invalid",
+      "/\t/elsewhere.invalid",
+      "/%2Felsewhere.invalid",
+      "/%5celsewhere.invalid",
+      "/%0d%0a/elsewhere.invalid",
+      "/valid\r\n",
+      "/malformed%",
+      "javascript:void(0)"
+    ).foreach: path =>
+      assertEquals(r.safePathOr(path, fallback), fallback.url, path)
 
   test("only return to navigable local GET paths"):
     assertEquals(r.returnPath("GET", "/account/profile"), Some("/account/profile"))

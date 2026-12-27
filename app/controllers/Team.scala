@@ -380,7 +380,9 @@ final class Team(env: Env) extends LilaController(env):
     yield (teamOption.ifTrue(isGranted), requestOption).tupled): (team, request) =>
       bindForm(forms.processRequest)(
         _ => Redirect(routes.Team.show(team.id)),
-        (decision, url) => api.processRequest(team, request, decision).inject(Redirect(url))
+        (decision, url) =>
+          val destination = env.web.referrerRedirect.safePathOr(url, routes.Team.show(team.id))
+          api.processRequest(team, request, decision).inject(Redirect(destination))
       )
   }
 
