@@ -147,12 +147,16 @@ function updateImage(img: HTMLElement, imageUrl: string, widthRatio?: number) {
 }
 
 function toastImageUploadHook(el: HTMLElement) {
-  return async (image: Blob, setUrlCallback: (url: string, name?: string) => void) => {
+  return async (image: Blob, setUrlCallback: (url: string, alt?: string) => void, source?: string) => {
     try {
       if (el.querySelectorAll('.markdown-img-resizer').length >= Number(el.dataset.imageCountMax)) {
         throw i18n.site.markdownImageUploadLimit(el.dataset.imageCountMax!);
       }
       const name = image instanceof File ? image.name : 'image';
+      const description =
+        source === 'ui'
+          ? el.querySelector<HTMLInputElement>('input[id="toastuiAltTextInput"]')?.value
+          : undefined;
       const { width, height } = await naturalSize(image);
       if (!width || !height) throw i18n.site.toastEditorUnsupportedImage(name);
       const formData = new FormData();
@@ -164,7 +168,7 @@ function toastImageUploadHook(el: HTMLElement) {
         method: 'POST',
         body: formData,
       });
-      setUrlCallback(imageUrl, name);
+      setUrlCallback(imageUrl, description || name);
     } catch (e) {
       setUrlCallback('');
       alert(e instanceof ValidationError ? e.message : i18n.site.markdownUploadFailed(String(e)));
