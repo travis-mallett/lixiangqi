@@ -926,6 +926,7 @@ export default class AnalyseCtrl implements CevalHandler {
   };
 
   private readonly onNewCeval = (ev: ClientEval, path: TreePath, isThreat?: boolean): void => {
+    if (ev.cloud && this.ceval.engines.external) return;
     if (path === this.path && !isThreat && this.bookRequest && ev.fen === this.node.fen) {
       if (ev.cloud || !ev.bestmove) return;
       this.cancelBook();
@@ -938,10 +939,7 @@ export default class AnalyseCtrl implements CevalHandler {
         const threat = ev as LocalEval;
         if (!node.threat || isFirstEvalBetter(threat, node.threat, this.ceval.search.multiPv))
           node.threat = threat;
-      } else if (
-        (!node.ceval || isFirstEvalBetter(ev, node.ceval, this.ceval.search.multiPv)) &&
-        !(ev.cloud && this.ceval.engines.external)
-      ) {
+      } else if (!node.ceval || isFirstEvalBetter(ev, node.ceval, this.ceval.search.multiPv)) {
         node.ceval = ev;
       } else if (!ev.cloud) {
         if (node.ceval?.cloud && this.ceval.isDeeper()) node.ceval = ev;
@@ -978,6 +976,7 @@ export default class AnalyseCtrl implements CevalHandler {
         })) || [],
       onSelectEngine: () => {
         this.initCeval();
+        this.clearCeval();
         this.redraw();
       },
       hideErrors: this.isEmbed,
@@ -1313,7 +1312,10 @@ export default class AnalyseCtrl implements CevalHandler {
   }
 
   private readonly canEvalGet = (): boolean =>
-    Boolean(this.opts.study) && this.variantKey === 'xiangqi' && loadEngineSettings(this.variantKey).useCloud;
+    Boolean(this.opts.study) &&
+    !this.ceval.engines.external &&
+    this.variantKey === 'xiangqi' &&
+    loadEngineSettings(this.variantKey).useCloud;
 
   private readonly instanciateEvalCache = () => {
     if (this.evalCache) this.evalCache.destroy();

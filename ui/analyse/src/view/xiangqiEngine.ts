@@ -161,10 +161,7 @@ class StudyEngineView {
           : undefined,
       });
       if (variant === 'jieqi') {
-        const engineSelection = createJieqiEngineSelection(id => {
-          ctrl.ceval.selectEngine(id);
-          restart();
-        });
+        const engineSelection = createJieqiEngineSelection(ctrl.ceval.selectEngine);
         engineSelection.querySelector('select')!.value = jieqiId;
         settings.prepend(engineSelection);
       }
