@@ -142,12 +142,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   private def serveAuthenticate(variant: AuthVariant)(using BodyContext[?]) =
     NoCrawlers:
       Firewall:
-        def redirectTo(url: String) = if HTTPRequest.isXhr(ctx.req) then Ok(s"ok:$url") else Redirect(url)
-        val isRemember = api.rememberForm.bindFromRequest().value | true
-        val isLichobile = HTTPRequest.isLichobile(ctx.req)
-        if isLichobile && !env.security.lichobileLogin.get() then
-          BadRequest(Json.obj("global" -> List("Please use our new mobile app! lixiangqi.com/app")))
-        else
+        WebLogin(ctx.req):
+          def redirectTo(url: String) = if HTTPRequest.isXhr(ctx.req) then Ok(s"ok:$url") else Redirect(url)
+          val isRemember = api.rememberForm.bindFromRequest().value | true
           bindForm(api.loginForm)(
             err =>
               negotiate(
@@ -155,9 +152,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                 Unauthorized(doubleJsonFormErrorBody(err))
               ),
             loginData =>
-              val turnstileResult = fuccess(isLichobile) >>|
-                env.security.turnstileCookie.test(loginData) >>|
-                env.security.turnstile.verify()
+              val turnstileResult =
+                env.security.turnstileCookie.test(loginData) >>| env.security.turnstile.verify()
               turnstileResult.flatMap:
                 if _ then
                   LoginRateLimit(loginData.username.normalize, ctx.req): chargeLimiters =>
@@ -795,26 +791,34 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     def apply(id: UserIdOrEmail, req: RequestHeader)(run: RateLimit.Charge => Fu[Result])(using
         Context
     ): Fu[Result] =
-      passwordCost(req).flatMap: cost =>
+      env.security.ipTrust
+        .passwordCost(req)
+        .flatMap: cost =>
+          env.security.passwordHasher.rateLimit[Result](
+            rateLimited,
+            enforce = env.net.rateLimit,
+            ipCost = cost
+          )(id, req)(run)
+
+  private[controllers] def HasherRateLimit(run: => Fu[Result])(using me: Me, ctx: Context): Fu[Result] =
+    env.security.ipTrust
+      .passwordCost(req)
+      .flatMap: cost =>
         env.security.passwordHasher.rateLimit[Result](
           rateLimited,
           enforce = env.net.rateLimit,
-          ipCost = cost.toInt
-        )(id, req)(run)
-
-  private[controllers] def HasherRateLimit(run: => Fu[Result])(using me: Me, ctx: Context): Fu[Result] =
-    passwordCost(req).flatMap: cost =>
-      env.security.passwordHasher.rateLimit[Result](
-        rateLimited,
-        enforce = env.net.rateLimit,
-        ipCost = cost.toInt
-      )(me.userId.into(UserIdOrEmail), req)(_ => run)
-
-  private def passwordCost(req: RequestHeader): Fu[Float] =
-    env.security.ipTrust
-      .rateLimitCostFactor(req, _.proxyMultiplier(if HTTPRequest.nginxWhitelist(req) then 1 else 2))
+          ipCost = cost
+        )(me.userId.into(UserIdOrEmail), req)(_ => run)
 
   private[controllers] def EmailConfirmRateLimit = EmailConfirm.rateLimit[Result]
 
   private[controllers] def RedirectToProfileIfLoggedIn(f: => Fu[Result])(using ctx: Context): Fu[Result] =
     ctx.me.fold(f)(me => Redirect(routes.User.show(me.username)))
+
+private[controllers] object WebLogin:
+  def apply(req: RequestHeader)(handleForm: => Fu[Result]): Fu[Result] =
+    if HTTPRequest.isLichobile(req) then
+      fuccess(
+        Results.BadRequest(Json.obj("global" -> List("Please use our new mobile app! lixiangqi.com/app")))
+      )
+    else handleForm

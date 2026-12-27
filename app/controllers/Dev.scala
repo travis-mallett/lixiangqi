@@ -89,8 +89,7 @@ final class Dev(env: Env) extends LilaController(env):
     ),
     "Security" -> List(
       env.oAuth.originBlocklistSetting,
-      env.security.proxy2faSetting,
-      env.security.lichobileLogin
+      env.security.proxy2faSetting
     ),
     "Mailing" -> List(
       env.mailer.mailerSecondaryPermilleSetting,

@@ -172,7 +172,11 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
 
 def verify_browser_session(site):
     name = "sessionfixture"
-    headers, _ = site.login(name)
+    headers, password = site.login(name)
+    upgrade = site.json("/login", form={"username": name, "password": password}, status=400,
+                        extra_headers={"Origin": headers["Origin"], "User-Agent": "Lichobile/8.0.0"})
+    assert "mobile app" in upgrade["global"][0]
+    assert site.db.security.count_documents({"user": name, "up": True}) == 1
     cookie = headers["Cookie"]
     assert cookie.startswith("__Host-lila2=")
     record = site.db.security.find_one({"user": name, "up": True})
