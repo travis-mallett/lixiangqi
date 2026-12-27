@@ -187,7 +187,7 @@ final class IrcApi(
 
   def reportPuzzle(user: LightUser, puzzleId: PuzzleId, reportText: String): Funit =
     zulip(_.content, "puzzle reports"):
-      s"${markdown.userLink(user)} reported ${markdown.lichessLink(s"/training/$puzzleId", puzzleId)} because $reportText"
+      s"${markdown.userLink(user)} reported ${markdown.lichessLink(s"/training/$puzzleId", puzzleId)} because ${PuzzleReportText(reportText)}"
 
   def broadcastStart(id: RelayRoundId, fullName: String): Funit =
     zulip(_.broadcast, "non-tiered broadcasts"):
@@ -290,3 +290,9 @@ final class IrcApi(
       zulip(_.general, "lila")(markdown.linkifyUsers(text))
 
     private def amount(cents: Int) = s"$$${BigDecimal(cents.toLong, 2)}"
+
+private[irc] object PuzzleReportText:
+  // The notification goes to either a Markdown message or the application log.
+  def apply(text: String): String =
+    val line = text.replaceAll("""[\p{Cc}\p{Zl}\p{Zp}]+""", " ").replace("`", "'").trim
+    s"` $line `"
