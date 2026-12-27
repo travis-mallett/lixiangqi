@@ -312,6 +312,11 @@ export default class RoundController implements MoveRootCtrl {
   isPlaying = (): boolean => game.isPlayerPlaying(this.data);
 
   jump = (ply: Ply): boolean => {
+    // Chat links can jump directly to the position behind an unconfirmed move.
+    if (this.toSubmit) {
+      this.toSubmit = undefined;
+      this.optimisticMoveId = undefined;
+    }
     ply = Math.max(util.firstPly(this.data), Math.min(this.lastPly(), ply));
     const isBackward = ply < this.ply;
     const previousFen = this.stepAt(this.ply).fen;

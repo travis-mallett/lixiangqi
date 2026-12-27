@@ -17,13 +17,21 @@ export const linkRegex: RegExp = new RegExp(
 );
 export const newLineRegex: RegExp = /\n/g;
 export const userPattern: RegExp = usernameMentionPattern;
-export const movePattern: RegExp =
-  /\b(\d+)\s*(\.+)\s*(?:[o0-]+[o0]|[NBRQK\u2654\u2655\u2656\u2657\u2658]?[a-h]?[1-8]?[x@]?[a-h][1-8](?:=[NBRQK\u2654\u2655\u2656\u2657\u2658\u2659])?)\+?#?[!\?=]{0,5}/gi;
+// Recognize numbered labels from the move list, without interpreting the position.
+const piece = '[kaehrcpm]';
+const wxf = `(?:${piece}[1-9]|[+-]${piece}|[1-5][1-9])[+=-][1-9]`;
+const hanPiece = '[帅帥将將仕士相象马馬车車炮砲兵卒旗]';
+const numeral = '[一二三四五六七八九1-9１-９]';
+const chinese = `(?:${hanPiece}${numeral}|(?:[前中后後]|${numeral})${hanPiece})[进進退平]${numeral}`;
+export const movePattern: RegExp = new RegExp(
+  String.raw`\b(\d+)(\.{3}|\.)\s*(?:${wxf}|${chinese})(?![\w０-９])`,
+  'gi',
+);
 /* oxlint-enable no-inferrable-types */
 
-// looks like it has a @mention or #gameid or a url.tld
+// Cheap check before rendering a mention, link, board reference or numbered move.
 export const isMoreThanText = (str: string): boolean =>
-  str.includes('@') || /(\n|(#|\.)\w{2,}|(board|game) \d)/i.test(str);
+  str.includes('@') || /(\n|(#|\.)\w{2,}|(board|game) \d|\d\.)/i.test(str);
 
 const linkHtml = (href: string, content: string, cls = ''): string =>
   `<a${cls ? ' class="' + cls + '"' : ''} target="_blank" rel="nofollow noreferrer" href="${href}">${content}</a>`;
@@ -100,5 +108,5 @@ export function enhance(text: string, opts?: EnhanceOpts): string {
   const escaped = escapeHtml(text);
   const linked = escaped.replace(userPattern, userLinkReplacePawn).replace(linkPattern, linkReplace);
   const plied = opts?.plies && linked === escaped ? addPlies(linked) : linked;
-  return opts?.boards && linked === escaped ? addBoards(plied) : linked;
+  return opts?.boards && linked === escaped ? addBoards(plied) : plied;
 }

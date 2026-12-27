@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { each } from '../../.test/helpers.mts';
-import { enhance, EnhanceOpts, movePattern, userPattern } from '../src/richText';
+import { enhance, EnhanceOpts, isMoreThanText, movePattern, userPattern } from '../src/richText';
 
 describe('test regex patterns', () => {
   test('username mentions', () => {
@@ -13,24 +13,35 @@ describe('test regex patterns', () => {
   });
 
   each<[string]>([
-    ['1.e4'],
-    ['1. e4'],
-    ['5...Nf6'],
-    ['5... Nf6'],
-    ['12.♔d1'],
-    ['10.O-O-O'],
-    ['10.o-o-o'],
-    ['10.0-0-0'],
-  ])('moves', move => {
+    ['1. C2=5'],
+    ['5...h8+7'],
+    ['23. +R-3'],
+    ['23...-h+3'],
+    ['16. 25=4'],
+    ['1. 炮二平五'],
+    ['1...马2进3'],
+    ['1...馬２進３'],
+    ['3. 前兵进一'],
+  ])('numbered moves', move => {
+    assert.ok(isMoreThanText(move));
     assert.deepStrictEqual(move.match(movePattern), [move]);
   });
 
-  test('move with comment', () => {
-    assert.deepStrictEqual('I considered 34. f7+ instead'.match(movePattern), ['34. f7+']);
+  test('ordinary game chat keeps jump targets without enabling board links', () => {
+    assert.strictEqual(
+      enhance('board 5 23. H8+7 23...马2进3', { plies: true }),
+      'board 5 <a class="jump" data-ply="45">23. H8+7</a> <a class="jump" data-ply="46">23...马2进3</a>',
+    );
+    assert.strictEqual(enhance('1. C2=5'), '1. C2=5');
+    assert.strictEqual(
+      enhance('game 3 1. C2=5!', { boards: true, plies: true }),
+      '<a data-board="3">game 3</a> <a class="jump" data-ply="1">1. C2=5</a>!',
+    );
   });
 
-  test('not a move', () => {
-    assert.strictEqual('4.m3'.match(movePattern), null);
+  test('leave invalid or unrelated references as text', () => {
+    const plain = '0. C2=5 201. H8+7 1. C2=55 2. e4 3. h2+3D 4.5 5. C0+3 6. 馬２進３０';
+    assert.strictEqual(enhance(plain, { plies: true }), plain);
   });
 
   test('board links', () => {
