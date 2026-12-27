@@ -14,7 +14,7 @@ umask 077
 cd tools/data_migration
 python3.12 -m venv /opt/maintenance/token-venv
 PY=/opt/maintenance/token-venv/bin/python
-"$PY" -m pip install -r title-requirements.txt
+"$PY" -m pip install --require-hashes -r title-requirements.txt
 TOOL=20261226_oauth_token_storage.py
 ROOT=/mnt/private-backups/oauth
 KEY=/mnt/private-keys/oauth.key

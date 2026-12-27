@@ -303,12 +303,8 @@ for analysis, or put the LAN site behind trusted HTTPS.
   if ($LASTEXITCODE) { throw 'Swiss pairing engine installation failed.' }
   $env:SWISS_BBPAIRING = Join-Path $runtimeDir 'swiss\bbpPairings.exe'
   $pythonRequirements = Join-Path $PSScriptRoot 'requirements.txt'
-  & $python -c 'import pymongo, paramiko' 2>$null
-  if ($LASTEXITCODE) {
-    Write-Step 'Installing the local data synchronization dependency'
-    & $python -m pip install -r $pythonRequirements
-    if ($LASTEXITCODE) { throw 'Python dependency installation failed.' }
-  }
+  & $python -m pip install --require-hashes --disable-pip-version-check --quiet -r $pythonRequirements
+  if ($LASTEXITCODE) { throw 'Python dependency installation failed.' }
   if (-not (Test-Path $lilaWsPatch)) { throw 'The Xiangqi lila-ws patch is missing.' }
   if (-not (Test-Path $lilaWsPrepare)) { throw 'The lila-ws preparation helper is missing.' }
   if (-not (Test-Path $lilaWsConf)) { throw 'The local lila-ws configuration is missing.' }

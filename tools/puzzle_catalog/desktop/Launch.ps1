@@ -10,11 +10,7 @@ if (-not (Test-Path -LiteralPath $Python)) {
     & py -3 -m venv (Join-Path $ProjectRoot '.venv')
     if ($LASTEXITCODE -ne 0) { throw 'Python 3.12 or later is required to create the desktop environment.' }
 }
-& $Python -c "import PySide6,psutil,paramiko,pymongo; assert PySide6.__version__ == '6.11.0' and psutil.__version__ == '7.2.2'"
-if ($LASTEXITCODE -ne 0) {
-    Write-Host 'Preparing Puzzle Studio dependencies (first launch)…'
-    & $Python -m pip install -r (Join-Path $PSScriptRoot 'requirements.txt')
-    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. See the output above.' }
-}
+& $Python -m pip install --require-hashes --disable-pip-version-check --quiet -r (Join-Path $PSScriptRoot 'requirements.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed. See the output above.' }
 $PythonWindow = Join-Path $ProjectRoot '.venv\Scripts\pythonw.exe'
 Start-Process -FilePath $PythonWindow -ArgumentList '-m tools.puzzle_catalog.desktop' -WorkingDirectory $ProjectRoot -WindowStyle Hidden

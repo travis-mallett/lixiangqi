@@ -65,7 +65,8 @@ jobs:
           # A new branch, a longer push or a manual run may have no local base. Build in full then.
           if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null &&
             git diff --quiet --no-renames "$BASE" HEAD -- .github/workflows/server.yml app conf modules \
-              tools/attachment_scanner/tests/{publication_http,profile_pictures}.py project "$translations" \
+              tools/attachment_scanner/requirements.txt tools/attachment_scanner/tests/{publication_http,profile_pictures}.py \
+              project "$translations" \
               build.sbt lila.sh .sbtopts.default; then
             echo "server=false" >> "$GITHUB_OUTPUT"
           else
@@ -115,7 +116,7 @@ jobs:
       - name: Verify authenticated forum and inbox publication
         run: |
           docker run -d --name media-test-redis -p 127.0.0.1:26402:6379 redis:8-alpine
-          python -m pip install -r tools/attachment_scanner/requirements.txt
+          python -m pip install --require-hashes -r tools/attachment_scanner/requirements.txt
           python tools/attachment_scanner/tests/publication_http.py --mongo-port 27291 --redis-port 26402
       - run: cp LICENSE COPYING.md README.md target/universal/stage && git log -n 1 --pretty=oneline > target/universal/stage/commit.txt
       - run: cd target/universal/stage && tar --zstd -cvpf ../../../lila-3.0.tar.zst . && cd -

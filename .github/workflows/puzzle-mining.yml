@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/xiangqi_data/puzzle_mining/**'
       - 'tools/xiangqi_data/puzzle_composition/**'
+      - 'scripts/windows/requirements.txt'
       - 'tools/xiangqi_data/requirements.txt'
       - 'tools/xiangqi_data/pikafish.py'
       - 'tools/xiangqi_data/pikafish_rules.py'
@@ -29,6 +30,7 @@ on:
     paths:
       - 'tools/xiangqi_data/puzzle_mining/**'
       - 'tools/xiangqi_data/puzzle_composition/**'
+      - 'scripts/windows/requirements.txt'
       - 'tools/xiangqi_data/requirements.txt'
       - 'tools/xiangqi_data/pikafish.py'
       - 'tools/xiangqi_data/pikafish_rules.py'
@@ -77,7 +79,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install mining test dependencies
-        run: python -m pip install --disable-pip-version-check -r tools/data_migration/title-requirements.txt -r tools/xiangqi_data/requirements.txt
+        run: >-
+          python -m pip install --disable-pip-version-check --require-hashes
+          -r tools/data_migration/title-requirements.txt
+          -r tools/xiangqi_data/requirements.txt
+          -r tools/games_database/requirements-players.txt
+      - name: Test player registry imports and source limits
+        run: python -m unittest tools.games_database.test_player_import
       - uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5.6.0
         with:
           distribution: temurin
@@ -128,6 +136,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install desktop dependencies
-        run: python -m pip install -r tools/puzzle_catalog/desktop/requirements.txt
+        run: >-
+          python -m pip install --require-hashes
+          -r scripts/windows/requirements.txt
+          -r tools/puzzle_catalog/desktop/requirements.txt
       - name: Test desktop workflows, moderation, process ownership and rendering
         run: python -m unittest discover -s tools/puzzle_catalog/desktop/tests -p "test_*.py"
