@@ -55,6 +55,7 @@ export class CevalCtrl {
   showEnginePrefs: Toggle = toggle(false);
 
   private worker?: CevalEngine;
+  private unloadedState = CevalState.Initial;
   private readonly listeners = new AbortController();
   private readonly stopListening: () => void;
 
@@ -117,6 +118,7 @@ export class CevalCtrl {
 
   reset = (): void => {
     this.worker?.stop();
+    this.unloadedState = CevalState.Initial;
     this.curEval = null;
     this.lastStarted = undefined;
     this.download = undefined;
@@ -177,7 +179,7 @@ export class CevalCtrl {
   }
 
   get state(): CevalState {
-    return this.worker?.getState() ?? CevalState.Initial;
+    return this.worker?.getState() ?? this.unloadedState;
   }
 
   get canGoDeeper(): boolean {
@@ -220,6 +222,8 @@ export class CevalCtrl {
     showEngineError(this.engines.active().name, msg);
     this.reset();
     this.unload();
+    this.unloadedState = CevalState.Failed;
+    this.opts.redraw();
   }
 
   private readonly doStart = (s: Started) => {

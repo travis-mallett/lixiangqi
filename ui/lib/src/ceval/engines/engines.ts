@@ -305,7 +305,7 @@ export class Engines {
     const variantKey = selector?.variant ?? this.ctrl.opts.variant.key;
     const info = this.getEngine(selector);
     const notify: EngineNotifier = status => {
-      if (status?.error) this.ctrl.engineFailed(status.error);
+      if (status?.error) return this.ctrl.engineFailed(status.error);
       this.ctrl.download = status?.download;
       this.ctrl.opts.redraw();
     };
