@@ -62,29 +62,39 @@ final class PuzzleStatsApi(colls: PuzzleColls)(using Executor):
       _.byId[Bdoc](userId).map:
         _.fold(UserPuzzleStats.empty)(PuzzleStatsApi.readStats)
 
-  def objectivePerf(
+  // A single clock covers mate and tactic ratings on every platform. Reuse the
+  // objective read and first-attempt write so no separate quota reservation can leak.
+  private[puzzle] def ratingForSolve(
       userId: UserId,
       objective: PuzzleObjective,
-      db: Option[reactivemongo.api.DB] = None
-  ): Fu[Perf] =
-    PuzzleMobileAttempts.readWrite(colls.userStats, db):
-      _.one[Bdoc]($id(userId), $doc(objective.perfField -> true)).map:
-        _.flatMap(PuzzleStatsApi.readObjectivePerf(_, objective)).getOrElse(lila.rating.Perf.defaultPuzzle)
+      chargeAt: Option[Instant],
+      db: reactivemongo.api.DB
+  ): Fu[PuzzleStatsApi.Scoring] =
+    import PuzzleStatsApi.*
+    db.collection[Coll](colls.userStats.name.value)
+      .one[Bdoc]($id(userId), $doc(objective.perfField -> true, paceField -> true))
+      .map: doc =>
+        val perf = doc.flatMap(readObjectivePerf(_, objective)).getOrElse(lila.rating.Perf.defaultPuzzle)
+        val next = chargeAt.map(PuzzleSubmission.nextCredit(doc.flatMap(_.getAsOpt[Instant](paceField)), _))
+        Scoring(objective, perf, next)
 
-  def recordSolve(
+  private[puzzle] def recordSolve(
       userId: UserId,
       puzzleThemes: Set[PuzzleTheme.Key],
       win: PuzzleWin,
-      updatedObjective: Option[(PuzzleObjective, Perf)],
-      db: Option[reactivemongo.api.DB] = None
+      scoring: Option[PuzzleStatsApi.Scoring],
+      db: reactivemongo.api.DB
   ): Funit =
-    val incs = PuzzleStatsApi.winRateIncrements(puzzleThemes, win.yes)
-    val setOpt = updatedObjective.map: (obj, perf) =>
-      $set(obj.perfField -> PuzzleStatsApi.writeStoredPerf(perf))
+    import PuzzleStatsApi.*
+    val incs = winRateIncrements(puzzleThemes, win.yes)
+    val setOpt = scoring.map: update =>
+      $set(update.objective.perfField -> writeStoredPerf(update.perf), paceField -> update.next)
     val update = $doc("$inc" -> $doc(incs)) ++ setOpt.getOrElse($empty)
-    PuzzleMobileAttempts.readWrite(colls.userStats, db)(_.update.one($id(userId), update, upsert = true).void)
+    db.collection[Coll](colls.userStats.name.value).update.one($id(userId), update, upsert = true).void
 
 object PuzzleStatsApi:
+  private val paceField = "nextRatedAt"
+  private[puzzle] case class Scoring(objective: PuzzleObjective, perf: Perf, next: Option[Instant])
 
   import lila.rating.Glicko.glickoHandler
   import lila.rating.Perf.perfHandler

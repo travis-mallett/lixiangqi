@@ -33,80 +33,71 @@ final private[puzzle] class PuzzleFinisher(
   def batch(
       angle: PuzzleAngle,
       solutions: List[Solution],
-      kids: Boolean = false
-  )(using me: Me, perf: Perf): Fu[List[PuzzleFinisher.Completed]] =
-    solutions
-      .foldM((perf, List.empty[PuzzleFinisher.Completed])):
-        case ((perf, rounds), sol) =>
-          finish(
-            sol.id,
-            angle,
-            sol.win,
-            sol.rated,
-            None,
-            sol.attempt,
-            Option.when(kids)(sol.solved.getOrElse(sol.win.yes)),
-            sol.moves,
-            sol.elapsedMillis
-          )(using me, perf).map:
-            case Some(completed) => (completed.perf, completed :: rounds)
-            case None => (perf, rounds)
-      .map: (_, rounds) =>
-        rounds.reverse
+      client: PuzzleSubmission.Client
+  )(using me: Me, perf: Perf): Fu[PuzzleFinisher.Batch] =
+    val single = solutions.sizeIs == 1
+    PuzzleFinisher.scoreBatch(solutions, perf): (sol, current) =>
+      finish(angle, sol, client, single)(using me, current)
 
   def apply(
       id: PuzzleId,
       angle: PuzzleAngle,
-      win: PuzzleWin,
-      rated: Rated,
-      traffic: Option[lila.core.traffic.TrafficEvent] = None,
-      moves: Option[Int] = None,
-      elapsedMillis: Option[Int] = None
-  )(using me: Me, perf: Perf): Fu[Option[(PuzzleRound, Perf)]] =
-    finish(id, angle, win, rated, traffic, None, None, moves, elapsedMillis).map(
-      _.map(r => (r.round, r.perf))
+      data: PuzzleForm.RoundData,
+      traffic: lila.core.traffic.TrafficEvent
+  )(using me: Me, perf: Perf): Fu[Option[PuzzleFinisher.Completed]] =
+    val sol = Solution(
+      id,
+      data.win,
+      data.rated,
+      attempt = data.trafficAttempt.map(token => s"web:$token"),
+      moves = data.moves,
+      elapsedMillis = data.elapsedMillis,
+      line = data.line,
+      continuation = data.continuation
     )
+    finish(angle, sol, PuzzleSubmission.Client.Web, single = true, traffic = Some(traffic))
 
   def course(play: PuzzleCourse.Play)(using me: Me, perf: Perf): Fu[Boolean] =
-    finish(
+    val sol = Solution(
       play.item.id,
-      play.item.angle,
       PuzzleWin(play.solved),
       Rated(play.rated),
-      None,
-      None,
-      None,
-      Some(play.moves),
-      play.elapsed,
-      Some(play)
-    ).map(_.isDefined)
+      moves = Some(play.moves),
+      elapsedMillis = play.elapsed
+    )
+    finish(play.item.angle, sol, PuzzleSubmission.Client.Other, single = true, coursePlay = Some(play))
+      .map(_.isDefined)
 
   private def finish(
-      id: PuzzleId,
       angle: PuzzleAngle,
-      win: PuzzleWin,
-      rated: Rated,
-      traffic: Option[lila.core.traffic.TrafficEvent],
-      attempt: Option[String],
-      kidsSolved: Option[Boolean],
-      moves: Option[Int],
-      elapsedMillis: Option[Int],
+      submitted: Solution,
+      client: PuzzleSubmission.Client,
+      single: Boolean,
+      traffic: Option[lila.core.traffic.TrafficEvent] = None,
       coursePlay: Option[PuzzleCourse.Play] = None
   )(using me: Me, perf: Perf): Fu[Option[PuzzleFinisher.Completed]] =
     import PuzzleFinisher.Completed
+    val id = submitted.id
+    val attempt = submitted.attempt
+    def judge(puzzle: Puzzle) =
+      // Course answers were already checked against the selected lesson and its revision.
+      if coursePlay.isDefined then PuzzleSubmission.Decision(submitted.win, submitted.rated)
+      else PuzzleSubmission.judge(puzzle, submitted, client, single)
+
     lazy val ratingUpdateAllowed = canUpdatePuzzleRating(me.userId, false)(true)
     def score(
-        db: Option[reactivemongo.api.DB],
+        tx: reactivemongo.api.DB,
         perf: Perf,
         assisted: Boolean = false
     ): Fu[Option[Completed]] =
+      val db = Some(tx)
       if coursePlay.isEmpty && api.casual(me.value, id) then
         api.puzzle
           .find(id, db)
           .map(
-            _.map(_ =>
+            _.map(puzzle =>
               Completed(
-                PuzzleRound(PuzzleRound.Id(me.userId, id), win, None, nowInstant),
+                PuzzleRound(PuzzleRound.Id(me.userId, id), judge(puzzle).win, None, nowInstant),
                 perf,
                 IntRatingDiff(0),
                 true
@@ -121,6 +112,9 @@ final private[puzzle] class PuzzleFinisher(
             case (_, None) => fuccess(none)
             case (prevRound, Some(puzzle)) =>
               val now = nowInstant
+              val decision = judge(puzzle)
+              val win = decision.win
+              val rated = decision.rated
               val bp = coursePlay.map(p =>
                 if assisted || rated.no || prevRound.isDefined || api.casual(me.value, id) then 0
                 else p.item.weight(puzzle.glicko.provisional.yes, win.yes)
@@ -140,14 +134,16 @@ final private[puzzle] class PuzzleFinisher(
                       )
                       (round, none, perf, none)
                   case None =>
-                    // for rating computation, we treat the solve as a game
-                    // where the player is white and the puzzle is black
-                    val (userGlicko, puzzleGlicko) =
-                      PuzzleFinisher.computePair(perf, puzzle.glicko, puzzle.plays, win, puzzle.id.value)
                     userApi
                       .dubiousPuzzle(me.userId, perf)
-                      .zip(statsApi.objectivePerf(me.userId, puzzle.objective, db))
-                      .map: (dubiousPlayer, currentObjPerf) =>
+                      .zip(
+                        statsApi
+                          .ratingForSolve(me.userId, puzzle.objective, coursePlay.isEmpty.option(now), tx)
+                      )
+                      .map: (dubiousPlayer, scoring) =>
+                        // For rating computation the player is white and the puzzle is black.
+                        val (userGlicko, puzzleGlicko) =
+                          PuzzleFinisher.computePair(perf, puzzle.glicko, puzzle.plays, win, puzzle.id.value)
                         val updatePuzzleGlicko =
                           coursePlay.isEmpty && !dubiousPlayer && ratingUpdateAllowed
                         val newPuzzleGlicko = updatePuzzleGlicko.so:
@@ -174,7 +170,7 @@ final private[puzzle] class PuzzleFinisher(
                           )
                         val newObjPerf =
                           PuzzleFinisher.computePlayerPerf(
-                            currentObjPerf,
+                            scoring.perf,
                             puzzle.glicko,
                             puzzle.plays,
                             angle,
@@ -183,7 +179,7 @@ final private[puzzle] class PuzzleFinisher(
                             puzzle.id.value,
                             bp
                           )
-                        (round, newPuzzleGlicko, userPerf, Some(puzzle.objective -> newObjPerf))
+                        (round, newPuzzleGlicko, userPerf, Some(scoring.copy(perf = newObjPerf)))
                 .flatMap:
                   case (round, newPuzzleGlicko, userPerf, updatedObj) =>
                     import lila.rating.Glicko.glickoHandler
@@ -197,21 +193,22 @@ final private[puzzle] class PuzzleFinisher(
                             puzzle.glicko.intRating.value,
                             diff,
                             puzzle.playback.shortestMoves,
-                            moves,
-                            elapsedMillis
+                            submitted.line.map(line => (line.size + 1) / 2).orElse(submitted.moves),
+                            submitted.elapsedMillis
                           )
                         )
                       )
                     for
                       _ <- api.round.upsert(recorded, angle, db)
                       _ <- prevRound.isEmpty.so(
-                        statsApi.recordSolve(me.userId, puzzle.themes, win, updatedObj, db)
+                        statsApi.recordSolve(me.userId, puzzle.themes, win, updatedObj, tx)
                       )
                       _ <- (userPerf != perf).so(
                         userApi.setPerf(me.userId, PerfType.Puzzle, userPerf.clearRecent, db)
                       )
                       _ <- (userPerf != perf).so(
-                        historyApi.addPuzzle(me.value, now, userPerf, updatedObj, db)
+                        historyApi
+                          .addPuzzle(me.value, now, userPerf, updatedObj.map(s => s.objective -> s.perf), db)
                       )
                       _ <- PuzzleMobileAttempts.readWrite(colls.puzzle, db)(
                         _.update.one(
@@ -234,11 +231,8 @@ final private[puzzle] class PuzzleFinisher(
     def signedScore(db: reactivemongo.api.DB): Fu[Option[Completed]] =
       for
         current <- userApi.perfInTransaction(me.userId, PerfType.Puzzle, db)
-        completed <- score(Some(db), current)
-        _ <- (completed, kidsSolved) match
-          case (Some(done), Some(solved)) =>
-            kidsRewards.record(db, done.round, solved && win.yes && rated.yes)
-          case _ => funit
+        completed <- score(db, current)
+        _ <- completed.so(done => kidsRewards.mobile(db, client, submitted, done))
       yield completed
 
     def playCourse(play: PuzzleCourse.Play) = mobileAttempts.signedTransaction: db =>
@@ -250,7 +244,7 @@ final private[puzzle] class PuzzleFinisher(
           else
             for
               current <- userApi.perfInTransaction(me.userId, PerfType.Puzzle, db)
-              completed <- score(Some(db), current, status.hinted || status.missed)
+              completed <- score(db, current, status.hinted || status.missed)
               _ <- completed.so: done =>
                 val qualified =
                   play.solved && play.rated && !status.hinted && !status.missed && done.firstPerf.isDefined
@@ -263,8 +257,7 @@ final private[puzzle] class PuzzleFinisher(
       if coursePlay.isDefined then playCourse(coursePlay.get)
       else
         attempt match
-          case None if kidsSolved.isDefined => mobileAttempts.signedTransaction(signedScore)
-          case None => score(None, perf)
+          case None => mobileAttempts.signedTransaction(signedScore)
           case Some(token) =>
             mobileAttempts
               .deliver(Some(me.userId), id, token): db =>
@@ -281,37 +274,40 @@ final private[puzzle] class PuzzleFinisher(
               })
 
     result.addEffect: completed =>
-      if completed.exists(_.fresh) then
-        completed.foreach(done =>
+      completed
+        .filter(_.fresh)
+        .foreach: done =>
+          val win = done.round.win
+          val outcome = if win.yes then "won" else "failed"
           done.firstPerf.foreach(previous =>
             Bus.pub(Puzzle.UserResult(id, me.userId, win, previous.intRating -> done.perf.intRating))
           )
-        )
-        val eventAttempt = attempt
-          .fold(java.util.UUID.randomUUID())(token =>
-            java.util.UUID.nameUUIDFromBytes(
-              s"puzzle/${me.userId}/$id/$token".getBytes(java.nio.charset.StandardCharsets.UTF_8)
-            )
-          )
-          .toString
-        Bus.pub(
-          traffic
-            .getOrElse(
-              lila.core.traffic.TrafficEvent(
-                s"puzzle/$eventAttempt",
-                "puzzle.completed",
-                nowInstant,
-                Some(me.userId),
-                Some(eventAttempt),
-                Map(
-                  "theme" -> angle.key,
-                  "mode" -> (if rated.yes then "rated" else "casual"),
-                  "outcome" -> (if win.yes then "won" else "failed")
-                )
+          val eventAttempt = attempt
+            .fold(java.util.UUID.randomUUID())(token =>
+              java.util.UUID.nameUUIDFromBytes(
+                s"puzzle/${me.userId}/$id/$token".getBytes(java.nio.charset.StandardCharsets.UTF_8)
               )
             )
-            .copy(at = nowInstant)
-        )
+            .toString
+          Bus.pub(
+            traffic
+              .map(event => event.copy(dimensions = event.dimensions.updated("outcome", outcome)))
+              .getOrElse(
+                lila.core.traffic.TrafficEvent(
+                  s"puzzle/$eventAttempt",
+                  "puzzle.completed",
+                  nowInstant,
+                  Some(me.userId),
+                  Some(eventAttempt),
+                  Map(
+                    "theme" -> angle.key,
+                    "mode" -> (if submitted.rated.yes then "rated" else "casual"),
+                    "outcome" -> outcome
+                  )
+                )
+              )
+              .copy(at = nowInstant)
+          )
 
   private val canUpdatePuzzleRating =
     lila.memo.RateLimit[UserId](300, 1.day, key = "puzzle.canUpdatePuzzleRating")
@@ -328,6 +324,31 @@ object PuzzleFinisher:
       firstPerf: Option[Perf] = None,
       courseBP: Option[Int] = None
   )
+
+  final case class Batch(completed: List[Completed], deferred: List[PuzzleId]):
+    def rejected(requested: List[PuzzleId]): List[(PuzzleId, String)] =
+      val acknowledged = completed.iterator.map(_.round.id.puzzleId).toSet
+      val retry = deferred.toSet
+      requested.distinct
+        .filterNot(acknowledged)
+        .map(id => id -> (if retry(id) then "rateLimited" else "missing"))
+
+  // The native clients send one item. For a longer batch, preserve committed
+  // acknowledgements if a later item runs out of account credits.
+  private[puzzle] def scoreBatch(solutions: List[Solution], initial: Perf)(
+      run: (Solution, Perf) => Fu[Option[Completed]]
+  )(using Executor): Fu[Batch] =
+    def loop(todo: List[Solution], perf: Perf, done: List[Completed]): Fu[Batch] =
+      todo match
+        case Nil => fuccess(Batch(done.reverse, Nil))
+        case sol :: rest =>
+          run(sol, perf)
+            .flatMap:
+              case Some(completed) => loop(rest, completed.perf, completed :: done)
+              case None => loop(rest, perf, done)
+            .recover:
+              case PuzzleSubmission.TooSoon if done.nonEmpty => Batch(done.reverse, todo.map(_.id))
+    loop(solutions, initial, Nil)
 
   // Puzzle ratings can legitimately fall below the game rating floor of 400.
   extension (g: Glicko)

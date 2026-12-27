@@ -20,13 +20,22 @@ import { trafficActivity, trafficAttemptId, trackTraffic } from 'lib/traffic';
 import { makeTree, treeOps, treePath, type TreeWrapper } from 'lib/tree';
 import { last } from 'lib/tree/ops';
 import type { TreeNode, TreePath } from 'lib/tree/types';
-import { alert } from 'lib/view';
+import { alert, confirm } from 'lib/view';
 import { toggleZenMode } from 'lib/view/zen';
+import { HttpError } from 'lib/xhr';
 
 import { evaluateAlternative, type AlternativeResult } from './alternative';
 import { evaluationPercent } from './evaluationProgress';
 import { FeedbackProgress } from './feedbackProgress';
-import type { PuzzleOpts, PuzzleData, ThemeKey, ReplayEnd, PuzzleRound, XiangqiMoveTest } from './interfaces';
+import type {
+  PuzzleOpts,
+  PuzzleData,
+  ThemeKey,
+  ReplayEnd,
+  PuzzleRound,
+  PuzzleResult,
+  XiangqiMoveTest,
+} from './interfaces';
 import keyboard from './keyboard';
 import PuzzleSession from './session';
 import {
@@ -100,6 +109,9 @@ export default class PuzzleCtrl {
   mode: 'play' | 'view' | 'try';
   round?: PuzzleRound;
   resultSent: boolean;
+  private pendingResult?: { win: boolean; post: ReturnType<typeof xhr.completion> };
+  private saving = false;
+  private nextAfterSave = false;
   lastFeedback: 'init' | 'fail' | 'win' | 'good' | 'retry';
   completed = false;
   showHint = toggle(false);
@@ -320,6 +332,8 @@ export default class PuzzleCtrl {
     this.next = defer();
     this.round = undefined;
     this.resultSent = false;
+    this.pendingResult = undefined;
+    this.nextAfterSave = false;
     this.lastFeedback = 'init';
     this.initialPath = initialPath;
     this.initialNode = this.tree.nodeAtPath(initialPath);
@@ -923,9 +937,10 @@ export default class PuzzleCtrl {
       if (this.streak) this.sound.good();
       this.lastFeedback = 'win';
       if (this.mode !== 'view') {
-        const sent = this.mode === 'play' ? this.sendResult(true) : Promise.resolve();
+        const first = this.mode === 'play';
         this.mode = 'view';
-        sent.then(_ => this.autoNext() && this.nextPuzzle());
+        if (first) void this.sendResult(true);
+        else if (this.autoNext()) this.nextPuzzle();
       }
     } else if (progress) {
       this.lastFeedback = 'good';
@@ -944,12 +959,15 @@ export default class PuzzleCtrl {
     if (this.resultSent) return Promise.resolve();
     if (this.solveStartedAt !== undefined) this.solveElapsed += performance.now() - this.solveStartedAt;
     this.solveStartedAt = undefined;
-    const plies = treePath.size(this.path) - treePath.size(this.initialPath);
+    const played = this.nodeList.slice(treePath.size(this.initialPath) + 1).map(node => node.uci!);
     trafficActivity('puzzle.review', this.trafficAttempt, { theme: this.data.angle.key });
     trackTraffic('puzzle.review', { outcome: win ? 'won' : 'failed' }, {}, this.trafficAttempt);
     this.resultSent = true;
-    this.session.complete(this.data.puzzle.id, win);
-    const res = await xhr.complete(
+    const continuation =
+      win && !this.xiangqiObjective?.mate
+        ? this.alternatives.get(played.join(' '))?.evaluation.lines[0]?.pvMoves
+        : undefined;
+    const post = xhr.completion(
       this.data.puzzle.id,
       this.data.angle.key,
       win,
@@ -958,9 +976,48 @@ export default class PuzzleCtrl {
       this.streak,
       this.opts.settings.color,
       this.trafficAttempt,
-      Math.ceil(Math.max(0, plies) / 2),
+      Math.ceil(played.length / 2),
       Math.round(this.solveElapsed),
+      played,
+      continuation,
     );
+    this.pendingResult = { win, post };
+    await this.saveResult();
+  };
+
+  private retrySave(message: string): Promise<boolean> {
+    return confirm(message, i18n.site.retry);
+  }
+
+  private async saveResult(): Promise<void> {
+    const pending = this.pendingResult;
+    if (!pending || this.saving) return;
+    this.saving = true;
+    let res: PuzzleResult;
+    try {
+      for (;;) {
+        try {
+          res = await pending.post();
+          break;
+        } catch (error) {
+          const message =
+            error instanceof HttpError && error.status === 429
+              ? i18n.site.tooManyRequests
+              : i18n.site.mapSaveError;
+          if (!(await this.retrySave(message))) {
+            this.nextAfterSave = false;
+            return;
+          }
+        }
+      }
+    } finally {
+      this.saving = false;
+    }
+    if (this.pendingResult !== pending) return;
+    this.pendingResult = undefined;
+    const win = res.round?.win ?? pending.win;
+    if (pending.win && !win) this.lastFeedback = 'fail';
+    this.session.complete(this.data.puzzle.id, win);
     const next = res.next;
     if (next?.user && this.data.user) {
       this.data.user.rating = next.user.rating;
@@ -977,8 +1034,8 @@ export default class PuzzleCtrl {
     if (!next && !this.data.replay) {
       await alert(i18n.site.puzzleThemeExhausted);
       site.redirect('/training/themes');
-    }
-  };
+    } else if (this.nextAfterSave || (win && this.autoNext())) this.nextPuzzle();
+  }
 
   private readonly isPuzzleData = (d: PuzzleData | ReplayEnd): d is PuzzleData => 'puzzle' in d;
 
@@ -1029,8 +1086,15 @@ export default class PuzzleCtrl {
       this.mode = 'view';
     }
 
-    this.next.promise.then(n => {
-      if (this.isPuzzleData(n)) {
+    if (this.pendingResult) {
+      this.nextAfterSave = true;
+      void this.saveResult();
+      return;
+    }
+
+    const current = this.next;
+    current.promise.then(n => {
+      if (this.next === current && this.isPuzzleData(n)) {
         this.initiate(n);
         this.redraw();
       }

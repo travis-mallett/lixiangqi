@@ -66,8 +66,8 @@ final class JsonView(
     Json.obj("days" -> r.days, "i" -> r.i, "of" -> r.nb)
 
   object roundJson:
-    def web(round: PuzzleRound, perf: Perf)(using prevPerf: Perf) =
-      base(round, (perf.intRating - prevPerf.intRating).into(IntRatingDiff))
+    def web(round: PuzzleRound, diff: IntRatingDiff) =
+      base(round, diff)
         .add("vote" -> round.vote)
         .add("themes" -> round.nonEmptyThemes.map: rt =>
           JsObject:

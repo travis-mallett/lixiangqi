@@ -4,7 +4,8 @@ import { json as xhrJson, form as xhrForm } from 'lib/xhr';
 import type { PuzzleReplay, PuzzleResult, ThemeKey } from './interfaces';
 import type PuzzleStreak from './streak';
 
-export const complete = (
+// Freeze the original attempt before any practice moves or review navigation.
+export const completion = (
   puzzleId: string,
   theme: ThemeKey,
   win: boolean,
@@ -15,20 +16,23 @@ export const complete = (
   trafficAttempt?: string,
   moves?: number,
   elapsedMillis?: number,
-): Promise<PuzzleResult> =>
-  xhrJson(`/training/complete/${theme}/${puzzleId}`, {
-    method: 'POST',
-    body: xhrForm({
-      win,
-      ...(replay ? { replayDays: replay.days } : {}),
-      ...(streak ? { streakId: streak.nextId(), streakScore: streak.data.index } : {}),
-      rated,
-      color,
-      trafficAttempt,
-      moves,
-      elapsedMillis,
-    }),
+  line?: string[],
+  continuation?: string[],
+): (() => Promise<PuzzleResult>) => {
+  const body = xhrForm({
+    win,
+    ...(replay ? { replayDays: replay.days } : {}),
+    ...(streak ? { streakId: streak.nextId(), streakScore: streak.data.index } : {}),
+    rated,
+    color,
+    trafficAttempt,
+    moves,
+    elapsedMillis,
+    line: line?.length ? line.join(' ') : undefined,
+    continuation: continuation?.length ? continuation.join(' ') : undefined,
   });
+  return () => xhrJson(`/training/complete/${theme}/${puzzleId}`, { method: 'POST', body });
+};
 
 export const vote = (puzzleId: string, vote: boolean): Promise<void> =>
   xhrJson(`/training/${puzzleId}/vote`, {

@@ -51,6 +51,23 @@ final class KidsRewards(coll: AsyncColl)(using Executor):
       )
     yield ()
 
+  private[puzzle] def mobile(
+      db: reactivemongo.api.DB,
+      client: PuzzleSubmission.Client,
+      sol: PuzzleForm.batch.Solution,
+      completed: PuzzleFinisher.Completed
+  ): Funit =
+    if client != PuzzleSubmission.Client.Kids then funit
+    else
+      // Only a fresh, scored first answer may earn a receipt. A replay, a casual
+      // acknowledgement or a retry that merely sets solved cannot grant a coin.
+      val scored = completed.firstPerf.exists(_.nb < completed.perf.nb)
+      record(
+        db,
+        completed.round,
+        scored && completed.fresh && sol.win.yes && sol.rated.yes && sol.solved.contains(true)
+      )
+
   private[puzzle] def record(db: reactivemongo.api.DB, round: PuzzleRound, qualified: Boolean): Funit =
     val receipts = db.collection[Coll](coll.name.value)
     val id = round.id.toString
