@@ -19,9 +19,9 @@ versioned Redis protocol described here is only for interactive AI moves.
 1. Only the round actor decides whether an AI move is currently wanted.
 2. Every request contains an immutable game snapshot, a semantic turn key, and
    a unique logical request ID. Delivery retries reuse that ID.
-3. The turn key covers the game ID, effective AI level, initial FEN, and complete
-   coordinate-move history. The history is required for Xiangqi repetition
-   semantics; a board FEN alone is insufficient.
+3. The turn key covers the game ID, effective AI level, initial FEN, complete
+   move history, ruleset and optional Kids profile. Xiangqi repetition rules
+   require the full sequence of coordinate moves.
 4. A result is applicable only if its turn key still describes the authoritative
    game and its request ID belongs to the actor's current pending turn.
 5. Delivery is at-least-once. Application is effectively once because applying
@@ -29,28 +29,32 @@ versioned Redis protocol described here is only for interactive AI moves.
 6. A Redis lease prevents concurrent duplicate computation only. It is never a
    gameplay lock and never grants permission to apply a move.
 
-The canonical key is SHA-256 over these UTF-8 fields joined with a NUL byte:
+The application joins the following UTF-8 fields with a NUL byte and hashes
+the result with SHA-256.
 
 ```text
-lixiangqi-ai-turn-v1
+lixiangqi-ai-turn-v2
 game ID
 effective AI level
 initial FEN
 all coordinate moves joined by one space
+ruleset key
+Kids profile only when present
 ```
 
-Scala and Python tests share this contract vector:
+Scala and Python tests share this contract vector.
 
 ```text
 gameId:    aikey001
 level:     5
 initial:   rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1
 moves:     <empty>
-turnKey:   642cc6d1a03e937016a7bd812d2b964ec0aa573ac0cea610f5230e4a6fe731f5
+ruleset:   tiantian-v1
+turnKey:   7a1db703beeda4a3b9871eae7b6dd66025e95bbd0663b172d975bd02e1126d49
 ```
 
 Changing this representation requires a new protocol/key version and matching
-changes to both contract tests. Do not reinterpret version 1 in place.
+changes to both contract tests. Do not reinterpret an existing key version in place.
 
 ## Lifecycle
 
@@ -115,12 +119,13 @@ stale results are counted and only debug-logged by the server.
 
 ## Protocol V2
 
-Requests are published on `fishnet-move-v2-out`; results and worker-ready events
-are published on `fishnet-move-v2-in`. Messages are JSON with `version: 2` and a
-`type` discriminator.
+The application publishes requests on `fishnet-move-v2-out`. The worker sends
+results and readiness events on `fishnet-move-v2-in`. Each JSON message has
+`version: 2` and a `type` discriminator.
 
 A move request contains `requestId`, `gameId`, `turnKey`, `level`, `position`
-(`variant`, `initialFen`, and a move array), and an optional clock. A result
+(`variant`, `ruleset`, `initialFen`, `moves`, `legalMoves`, and an optional
+`observation`), an optional `botProfile` and an optional clock. A result
 echoes all three identity fields and contains either `type: move` plus `move`, or
 `type: failure` plus a bounded failure code.
 
@@ -130,20 +135,17 @@ worker's UCI adapter.
 
 ## Deployment and rollback
 
-Deploy in this order:
+The application publishes interactive work on the V2 channel only. The worker
+subscribes exclusively to that channel and announces readiness after Redis
+confirms the subscription. Verify a normal opening and a custom position after
+restarting the move and analysis workers. Roll back with a worker that speaks
+the same V2 protocol. Keep the round actor responsible for retrying pending
+turns during restarts.
 
-1. Deploy the worker that subscribes to both legacy and V2 request channels and
-   can publish both result formats.
-2. Confirm worker-ready events and a V2 smoke game in the target environment.
-3. Deploy the application, which publishes V2 work and temporarily reads both
-   result formats.
-4. After the compatibility window, remove the legacy paths in a separate,
-   reviewable change.
-
-This order gives a clean rollback: the upgraded worker continues to serve an old
-application. Do not deploy the V2-publishing application before at least one V2
-worker is subscribed. Simultaneous dual-publishing is intentionally avoided
-because it doubles engine work and makes the legacy result race the V2 result.
+Standard Xiangqi uses ten ranks of nine files, a side of `w` or `b`, two
+dashes and the halfmove and fullmove counters. Requests carry native
+coordinates such as `a10a9`. Engine adapters translate them as required.
+Each UCI write contains a single command with one terminating newline.
 
 ## Monitoring
 

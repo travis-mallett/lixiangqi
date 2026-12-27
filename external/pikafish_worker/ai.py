@@ -17,7 +17,16 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from tools.xiangqi_data.pikafish import EngineUnavailable, _default_executable, read_uci_line
+from tools.xiangqi_data.pikafish import (
+    ENGINE_MOVE,
+    UI_MOVE,
+    EngineUnavailable,
+    _default_executable,
+    read_uci_line,
+    to_engine_move,
+    to_ui_move,
+    validate_uci_line,
+)
 
 from .opening import choose_opening_move
 from .selection import Candidate, candidate_snapshot, sample_candidate
@@ -119,6 +128,30 @@ class RedisConnection:
             pass
 
 
+def _validate_xiangqi_fen(fen: str) -> None:
+    """Check the native Xiangqi wire format. Board legality belongs to the game rules."""
+    fields = fen.split(" ", 5)
+    if len(fields) != 6 or fields[1] not in ("w", "b") or fields[2:4] != ["-", "-"]:
+        raise ValueError("Invalid Xiangqi FEN fields")
+    for counter, minimum in zip(fields[4:], (0, 1)):
+        if not re.fullmatch(r"[0-9]{1,10}", counter) or not minimum <= int(counter) <= 2_147_483_647:
+            raise ValueError("Invalid Xiangqi FEN counter")
+    ranks = fields[0].split("/", 10)
+    if len(ranks) != 10:
+        raise ValueError("Invalid Xiangqi FEN rank count")
+    for rank in ranks:
+        if not re.fullmatch(r"[rnbakcpRNBAKCP1-9]{1,9}", rank) or re.search(r"[1-9]{2}", rank):
+            raise ValueError("Invalid Xiangqi FEN rank")
+        if sum(int(c) if c.isdigit() else 1 for c in rank) != 9:
+            raise ValueError("Invalid Xiangqi FEN width")
+
+
+def _move_tokens(moves: object) -> tuple[str, ...]:
+    if not isinstance(moves, list) or not all(isinstance(m, str) and UI_MOVE.fullmatch(m) for m in moves):
+        raise ValueError("Invalid AI move coordinates")
+    return tuple(moves)
+
+
 @dataclass(frozen=True)
 class MoveWork:
     game_id: str
@@ -134,14 +167,6 @@ class MoveWork:
     observation: dict | None = None
 
     @classmethod
-    def parse(cls, payload: str) -> "MoveWork":
-        fields = payload.split(";", 5)
-        if len(fields) != 6 or fields[3] != "xiangqi":
-            raise ValueError("Unsupported Fishnet move work")
-        moves = tuple(fields[5].split()) if fields[5] else ()
-        return cls(fields[0], int(fields[1]), fields[4], moves)
-
-    @classmethod
     def parse_v2(cls, payload: str) -> "MoveWork":
         value = json.loads(payload)
         if not isinstance(value, dict):
@@ -149,36 +174,35 @@ class MoveWork:
         if value.get("version") != 2 or value.get("type") != "move":
             raise ValueError("Unsupported AI move work version")
         position = value.get("position")
-        if not isinstance(position, dict) or position.get("variant") not in {"xiangqi", "jieqi", "minixiangqi", "manchu", "janggi", "jungle"}:
+        if not isinstance(position, dict) or position.get("variant") not in (
+            "xiangqi", "jieqi", "minixiangqi", "manchu", "janggi", "jungle"
+        ):
             raise ValueError("Unsupported AI move position")
         variant = position["variant"]
+        level = value.get("level")
+        if type(level) is not int or not 1 <= level <= len(STRENGTH_PROFILES):
+            raise ValueError("Invalid AI level")
         observation = position.get("observation")
         if variant == "jieqi":
             from .jieqi import validate_observation
             validate_observation(observation)
-            if position.get("ruleset") != "jieqi-v1" or not 1 <= value.get("level", 0) <= 10:
+            if position.get("ruleset") != "jieqi-v1" or level > 10:
                 raise ValueError("Invalid Jieqi difficulty or ruleset")
         elif observation is not None:
             raise ValueError("Unexpected hidden-piece information")
         game_id = value.get("gameId")
         request_id = value.get("requestId")
         turn_key = value.get("turnKey")
-        level = value.get("level")
         initial_fen = position.get("initialFen")
-        moves = position.get("moves")
         ruleset = position.get("ruleset")
-        legal_moves = position.get("legalMoves")
+        permitted = position.get("legalMoves")
         bot_profile = value.get("botProfile")
         if bot_profile is not None and (not valid_profile(bot_profile) or ruleset is None):
             raise ValueError("Invalid Kids bot profile")
-        if ruleset is not None:
-            if ruleset not in {"tiantian-v1", "unrestricted-v1", "jieqi-v1", "minixiangqi-v1", "manchu-v1", "janggi-v1", "jungle-v1"}:
-                raise ValueError("Unsupported AI ruleset")
-            if not isinstance(legal_moves, list) or not legal_moves or not all(
-                isinstance(move, str) and re.fullmatch(r"[a-i](?:10|[1-9])[a-i](?:10|[1-9])", move)
-                for move in legal_moves
-            ):
-                raise ValueError("Invalid permitted AI moves")
+        if ruleset is not None and ruleset not in (
+            "tiantian-v1", "unrestricted-v1", "jieqi-v1", "minixiangqi-v1", "manchu-v1", "janggi-v1", "jungle-v1"
+        ):
+            raise ValueError("Unsupported AI ruleset")
         if not isinstance(game_id, str) or not re.fullmatch(r"[A-Za-z0-9]{8}", game_id):
             raise ValueError("Invalid AI game ID")
         if not isinstance(request_id, str) or not re.fullmatch(
@@ -187,16 +211,17 @@ class MoveWork:
             raise ValueError("Invalid AI request ID")
         if not isinstance(turn_key, str) or not re.fullmatch(r"[0-9a-f]{64}", turn_key):
             raise ValueError("Invalid AI turn key")
-        if isinstance(level, bool) or not isinstance(level, int) or not 1 <= level <= len(STRENGTH_PROFILES):
-            raise ValueError("Invalid AI level")
         if not isinstance(initial_fen, str) or not initial_fen.strip():
             raise ValueError("Invalid AI initial FEN")
-        if not isinstance(moves, list) or not all(
-            isinstance(move, str)
-            and re.fullmatch(r"[a-i](?:10|[1-9])[a-i](?:10|[1-9])", move)
-            for move in moves
-        ):
-            raise ValueError("Invalid AI move history")
+        validate_uci_line(initial_fen)
+        moves = _move_tokens(position.get("moves"))
+        legal_moves = _move_tokens(permitted) if permitted is not None else None
+        if ruleset is not None and not legal_moves:
+            raise ValueError("Missing permitted AI moves")
+        if variant == "xiangqi":
+            if ruleset not in (None, "tiantian-v1", "unrestricted-v1"):
+                raise ValueError("Invalid Xiangqi ruleset")
+            _validate_xiangqi_fen(initial_fen)
         if variant == "jungle":
             fields = initial_fen.split()
             ranks = fields[0].split("/")
@@ -205,7 +230,7 @@ class MoveWork:
                 or not fields[4].isdigit() or int(fields[4]) > 100 or not fields[5].isdigit() or int(fields[5]) < 1
                 or len(ranks) != 9 or any(not re.fullmatch(r"[rcdwptleRCDWPTLE1-7]+", rank)
                     or sum(int(c) if c.isdigit() else 1 for c in rank) != 7 for rank in ranks)
-                or not all(re.fullmatch(r"[a-g][1-9][a-g][1-9]", m) for m in moves + (legal_moves or []))):
+                or not all(re.fullmatch(r"[a-g][1-9][a-g][1-9]", m) for m in moves + (legal_moves or ()))):
                 raise ValueError("Invalid Jungle Chess position")
         elif ruleset == "jungle-v1":
             raise ValueError("Jungle rules require the Jungle Chess variant")
@@ -216,7 +241,7 @@ class MoveWork:
             if ruleset != "minixiangqi-v1" or bot_profile is not None or len(ranks) != 7 or any(
                 not re.fullmatch(r"[rnckpRNCKP1-7]+", rank)
                 or sum(int(c) if c.isdigit() else 1 for c in rank) != 7 for rank in ranks
-            ) or not all(re.fullmatch(r"[a-g][1-7][a-g][1-7]", move) for move in moves + (legal_moves or [])):
+            ) or not all(re.fullmatch(r"[a-g][1-7][a-g][1-7]", move) for move in moves + (legal_moves or ())):
                 raise ValueError("Invalid Mini Xiangqi position")
         elif ruleset == "minixiangqi-v1":
             raise ValueError("Mini Xiangqi rules require the Mini Xiangqi variant")
@@ -236,11 +261,11 @@ class MoveWork:
             game_id=game_id,
             level=level,
             initial_fen=initial_fen,
-            moves=tuple(moves),
+            moves=moves,
             request_id=request_id,
             turn_key=turn_key,
             ruleset=ruleset,
-            legal_moves=tuple(legal_moves) if legal_moves is not None else None,
+            legal_moves=legal_moves,
             bot_profile=bot_profile,
             variant=variant,
             observation=observation,
@@ -248,10 +273,6 @@ class MoveWork:
         if not secrets.compare_digest(work.turn_key, work.computed_turn_key):
             raise ValueError("AI turn key does not match its position")
         return work
-
-    @property
-    def sign(self) -> str:
-        return " ".join(self.moves[-5:])[-20:].replace(" ", "")
 
     @property
     def computed_turn_key(self) -> str:
@@ -280,8 +301,9 @@ class PikafishMoveEngine:
         LEGAL_MOVES_TIMEOUT_SECONDS + 10, SEARCH_TIMEOUT_SECONDS
     )
 
-    _ui_move = re.compile(r"^([a-i])(10|[1-9])([a-i])(10|[1-9])$")
-    _engine_move = re.compile(r"^([a-i])([0-9])([a-i])([0-9])$")
+    _engine_move = ENGINE_MOVE
+    _to_engine_move = staticmethod(to_engine_move)
+    _to_ui_move = staticmethod(to_ui_move)
     _multipv = re.compile(
         r"\bdepth (?P<depth>\d+).*?\bmultipv (?P<rank>\d+).*?\bscore (?P<kind>cp|mate) "
         r"(?P<score>-?\d+).*?\bpv (?P<move>[a-i][0-9][a-i][0-9])\b"
@@ -515,6 +537,7 @@ class PikafishMoveEngine:
             output.put(None)
 
     def _send(self, command: str) -> None:
+        validate_uci_line(command)
         if not self.process or not self.process.stdin or self.process.poll() is not None:
             raise RuntimeError("Pikafish stopped unexpectedly")
         self.process.stdin.write(command + "\n")
@@ -531,20 +554,6 @@ class PikafishMoveEngine:
         deadline = time.monotonic() + timeout
         while self._read_line(deadline) != expected:
             pass
-
-    @classmethod
-    def _to_engine_move(cls, move: str) -> str:
-        match = cls._ui_move.fullmatch(move)
-        if not match:
-            raise ValueError(f"Invalid Xiangqi move: {move}")
-        return f"{match[1]}{int(match[2]) - 1}{match[3]}{int(match[4]) - 1}"
-
-    @classmethod
-    def _to_ui_move(cls, move: str) -> str:
-        match = cls._engine_move.fullmatch(move)
-        if not match:
-            raise ValueError(f"Invalid Pikafish move: {move}")
-        return f"{match[1]}{int(match[2]) + 1}{match[3]}{int(match[4]) + 1}"
 
 
 class AiWorker:
@@ -578,7 +587,7 @@ class AiWorker:
     def run(self) -> None:
         """Stay available across Redis restarts and transient network failures.
 
-        Fishnet move work is deliberately transient. Announcing ``start`` after
+        Fishnet move work is deliberately transient. Announcing ``workerReady`` after
         every successful subscription lets the round actors re-submit any AI
         turn that was in flight while this worker was disconnected.
         """
@@ -589,12 +598,9 @@ class AiWorker:
                 try:
                     self.publisher = RedisConnection(self.redis_host, self.redis_port)
                     subscriber = RedisConnection(self.redis_host, self.redis_port)
-                    subscriber.socket.sendall(
-                        _command("SUBSCRIBE", "fishnet-out", self.V2_REQUEST_CHANNEL)
-                    )
-                    _read_resp(subscriber.stream)
-                    _read_resp(subscriber.stream)
-                    self.publisher.execute("PUBLISH", "fishnet-in", "start")
+                    acknowledgment = subscriber.execute("SUBSCRIBE", self.V2_REQUEST_CHANNEL)
+                    if acknowledgment != ["subscribe", self.V2_REQUEST_CHANNEL, 1]:
+                        raise ConnectionError("Invalid AI subscription response")
                     self.publisher.execute(
                         "PUBLISH",
                         self.V2_RESULT_CHANNEL,
@@ -607,10 +613,9 @@ class AiWorker:
                             isinstance(message, list)
                             and len(message) == 3
                             and message[0] == "message"
+                            and message[1] == self.V2_REQUEST_CHANNEL
                         ):
-                            self._process(
-                                message[2], v2=message[1] == self.V2_REQUEST_CHANNEL
-                            )
+                            self._process(message[2])
                 except (ConnectionError, OSError, RuntimeError) as error:
                     print(
                         f"Pikafish AI worker lost Redis; retrying in {retry_delay:.0f}s: {error}",
@@ -630,7 +635,7 @@ class AiWorker:
             for engine in self.variant_engines.values():
                 engine.close()
 
-    def _process(self, payload: str, *, v2: bool = False) -> None:
+    def _process(self, payload: str) -> None:
         lock_key: str | None = None
         lease_owner: str | None = None
         lease_acquired = False
@@ -639,14 +644,12 @@ class AiWorker:
         try:
             if not self.publisher:
                 raise ConnectionError("Redis publisher is not connected")
-            work = MoveWork.parse_v2(payload) if v2 else MoveWork.parse(payload)
-            identity = work.request_id if v2 else work.sign
-            lock_key = f"lixiangqi:ai:{work.game_id}:{identity}"
-            if v2:
-                cached = self.publisher.execute("GET", lock_key)
-                if isinstance(cached, str) and cached.startswith(self._DONE_PREFIX):
-                    self._publish_move(work, cached.removeprefix(self._DONE_PREFIX), v2=True)
-                    return
+            work = MoveWork.parse_v2(payload)
+            lock_key = f"lixiangqi:ai:{work.game_id}:{work.request_id}"
+            cached = self.publisher.execute("GET", lock_key)
+            if isinstance(cached, str) and cached.startswith(self._DONE_PREFIX):
+                self._publish_move(work, cached.removeprefix(self._DONE_PREFIX))
+                return
             lease_owner = f"work:{secrets.token_hex(16)}"
             lock = self.publisher.execute(
                 "SET", lock_key, lease_owner, "NX", "EX", str(self.LEASE_SECONDS)
@@ -656,25 +659,24 @@ class AiWorker:
             lease_acquired = True
             move = self.choose_move(work)
             if move:
-                if v2:
-                    completed = self.publisher.execute(
-                        "EVAL",
-                        self._COMPLETE_LEASE,
-                        "1",
-                        lock_key,
-                        lease_owner,
-                        f"{self._DONE_PREFIX}{move}",
-                        str(self.COMPLETED_SECONDS),
-                    )
-                    lease_completed = completed == "OK"
-                self._publish_move(work, move, v2=v2)
-            elif v2:
+                completed = self.publisher.execute(
+                    "EVAL",
+                    self._COMPLETE_LEASE,
+                    "1",
+                    lock_key,
+                    lease_owner,
+                    f"{self._DONE_PREFIX}{move}",
+                    str(self.COMPLETED_SECONDS),
+                )
+                lease_completed = completed == "OK"
+                self._publish_move(work, move)
+            else:
                 self._publish_failure(work, "no_bestmove")
         except (ConnectionError, OSError):
             # Let the subscription loop reconnect and announce itself again.
             raise
         except Exception as error:
-            if v2 and work:
+            if work:
                 self._publish_failure(work, type(error).__name__)
             print(
                 json.dumps(
@@ -719,28 +721,23 @@ class AiWorker:
         )
         return book_move or self.engine.best_move(work, profile)
 
-    def _publish_move(self, work: MoveWork, move: str, *, v2: bool) -> None:
+    def _publish_move(self, work: MoveWork, move: str) -> None:
         if not self.publisher:
             raise ConnectionError("Redis publisher is not connected")
-        if v2:
-            self.publisher.execute(
-                "PUBLISH",
-                self.V2_RESULT_CHANNEL,
-                json.dumps(
-                    {
-                        "version": 2,
-                        "type": "move",
-                        "requestId": work.request_id,
-                        "gameId": work.game_id,
-                        "turnKey": work.turn_key,
-                        "move": move,
-                    }
-                ),
-            )
-        else:
-            self.publisher.execute(
-                "PUBLISH", "fishnet-in", f"{work.game_id} {work.sign} {move}"
-            )
+        self.publisher.execute(
+            "PUBLISH",
+            self.V2_RESULT_CHANNEL,
+            json.dumps(
+                {
+                    "version": 2,
+                    "type": "move",
+                    "requestId": work.request_id,
+                    "gameId": work.game_id,
+                    "turnKey": work.turn_key,
+                    "move": move,
+                }
+            ),
+        )
 
     def _publish_failure(self, work: MoveWork, code: str) -> None:
         if not self.publisher:

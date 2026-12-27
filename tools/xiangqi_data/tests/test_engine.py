@@ -56,8 +56,8 @@ class XiangqiEngineTest(unittest.TestCase):
 
     def test_black_checkmate_reports_black_as_winner(self) -> None:
         state = play_move(
-            PositionRequest(initial_fen="4K4/9/9/9/9/9/3r5/r8/9/5k3 b - - 0 1"),
-            "a3e3",
+            PositionRequest(initial_fen="5k3/9/r8/3r5/9/9/9/9/9/4K4 b - - 0 1"),
+            "a8e8",
         )
         self.assertTrue(state["checkmate"])
         self.assertEqual("0-1", state["gameResult"])

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-import unittest
 import json
 import random
+import unittest
+from dataclasses import replace
 from unittest.mock import Mock, call, patch
 
 from external.pikafish_worker.ai import (
@@ -11,6 +12,31 @@ from external.pikafish_worker.ai import (
     MoveWork,
     PikafishMoveEngine,
 )
+from tools.xiangqi_data.pikafish import Pikafish
+
+START = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1"
+TURN = MoveWork(
+    "abcd1234", 5, START, (), request_id="request12345",
+    ruleset="tiantian-v1", legal_moves=("a4a5",),
+)
+
+
+def request(work: MoveWork = TURN) -> str:
+    return json.dumps({
+        "version": 2,
+        "type": "move",
+        "requestId": work.request_id,
+        "gameId": work.game_id,
+        "turnKey": work.computed_turn_key,
+        "level": work.level,
+        "position": {
+            "variant": work.variant,
+            "initialFen": work.initial_fen,
+            "moves": work.moves,
+            "ruleset": work.ruleset,
+            "legalMoves": work.legal_moves,
+        },
+    })
 
 
 class PikafishAiWorkerTest(unittest.TestCase):
@@ -20,7 +46,7 @@ class PikafishAiWorkerTest(unittest.TestCase):
     def test_tiantian_turn_key_matches_server_and_includes_policy(self) -> None:
         work = MoveWork(
             "aikey001", 5,
-            "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1",
+            START,
             (), ruleset="tiantian-v1", legal_moves=("a4a5",),
         )
         self.assertEqual("7a1db703beeda4a3b9871eae7b6dd66025e95bbd0663b172d975bd02e1126d49", work.computed_turn_key)
@@ -32,46 +58,121 @@ class PikafishAiWorkerTest(unittest.TestCase):
             engine._send = Mock()
             engine._read_until = Mock()
             engine._read_line = Mock(side_effect=("bestmove a0a1",))
-            work = MoveWork("abcd1234", level, "fen", (), ruleset="tiantian-v1", legal_moves=("b1c3",))
+            work = MoveWork("abcd1234", level, START, (), ruleset="tiantian-v1", legal_moves=("b1c3",))
             self.assertEqual("b1c3", engine.best_move(work, STRENGTH_PROFILES[level - 1]))
             self.assertIn(call(f"go nodes {STRENGTH_PROFILES[level - 1].nodes} searchmoves b0c2"), engine._send.call_args_list)
 
     def test_engine_draw_does_not_override_site_adjudication(self) -> None:
         engine = PikafishMoveEngine()
-        work = MoveWork("abcd1234", 9, "fen", (), ruleset="tiantian-v1", legal_moves=("b1c3",))
+        work = MoveWork("abcd1234", 9, START, (), ruleset="tiantian-v1", legal_moves=("b1c3",))
         self.assertEqual("b1c3", engine._permitted_result(None, work))
 
-    def test_parses_native_fishnet_move_work(self) -> None:
-        work = MoveWork.parse(
-            "abcd1234;5;30000 30000 0;xiangqi;"
-            "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1;"
-            "h3e3 h8e8"
+    def test_accepts_standard_and_custom_positions_for_either_side(self) -> None:
+        for fen, moves, allowed, engine_moves in (
+            (START, ("h3e3", "h8e8"), ("a4a5",), " moves h2e2 h7e7"),
+            ("4k4/9/9/9/9/9/3R5/R8/9/5K3 w - - 0 1", (), ("a3e3",), ""),
+            ("5k3/9/r8/3r5/9/9/9/9/9/4K4 b - - 3 12", (), ("a8e8",), ""),
+        ):
+            with self.subTest(fen=fen):
+                work = replace(TURN, initial_fen=fen, moves=moves, legal_moves=allowed)
+                parsed = MoveWork.parse_v2(request(work))
+                self.assertEqual(parsed, replace(work, turn_key=work.computed_turn_key))
+                self.assertEqual(
+                    PikafishMoveEngine()._position_command(parsed),
+                    f"position fen {fen}{engine_moves}",
+                )
+
+    def test_requires_a_native_six_field_xiangqi_position(self) -> None:
+        placement = START.split()[0]
+        for bad in (
+            START + "\n", START + "\r", START + "\0", START + " setoption",
+            " " + START, START + " ", START.replace(" w", "  w"),
+            START.replace(" w", "\tw"), START.replace(" w", "\nw"),
+            START.replace(" w", " r"), START.replace(" - -", " j -"),
+            START.replace(" - -", " - a"), START.rsplit(" ", 1)[0],
+            START.replace("0 1", "-1 1"), START.replace("0 1", "0 0"),
+            START.replace("0 1", "0 2147483648"), START.replace("0 1", "0 １"),
+            START.replace("r", "q", 1), START.replace("n", "h", 1),
+            START.replace("c", "x", 1), START.replace("R", "M", 1),
+            START.replace("/9/", "/8/", 1), START.replace("/9/", "/9k/", 1),
+            START.replace("/9/", "/18/", 1), START.replace("/9/", "//", 1),
+            START.replace("/9/", "/", 1), START.replace("/9/", "/9/9/", 1),
+            "8/8/8/8/8/8/8/8 w - - 0 1", placement,
+        ):
+            with self.subTest(fen=bad), self.assertRaisesRegex(ValueError, "FEN|control"):
+                MoveWork.parse_v2(request(replace(TURN, initial_fen=bad)))
+
+    def test_history_and_search_moves_require_complete_coordinate_tokens(self) -> None:
+        for token in ("", "a0b1", "a11a1", "h3e3 ", " h3e3", "a1a2\n", "a1\ra2", "a1\0a2",
+                      "a1\ta2", "a1a2 b1b2", "a1j2", "a１a2", "a1a2q", "0000"):
+            with self.subTest(token=token):
+                work = replace(TURN, moves=(token,))
+                with self.assertRaisesRegex(ValueError, "coordinates"):
+                    MoveWork.parse_v2(request(work))
+                with self.assertRaises(ValueError):
+                    PikafishMoveEngine()._position_command(work)
+                for ruleset in (None, "tiantian-v1"):
+                    with self.assertRaisesRegex(ValueError, "coordinates"):
+                        MoveWork.parse_v2(request(replace(TURN, ruleset=ruleset, legal_moves=(token,))))
+        for field in ("moves", "legalMoves"):
+            for bad in ("a4a5", [None], [1], {}, [] if field == "legalMoves" else None):
+                value = json.loads(request())
+                value["position"][field] = bad
+                with self.subTest(field=field, value=bad), self.assertRaises(ValueError):
+                    MoveWork.parse_v2(json.dumps(value))
+
+    def test_uci_writers_reject_control_characters_before_writing(self) -> None:
+        for engine in (PikafishMoveEngine(), Pikafish()):
+            engine.process = Mock()
+            engine.process.poll.return_value = None
+            stream = engine.process.stdin
+            for number in (*range(32), *range(127, 160), 0x2028, 0x2029):
+                with self.subTest(engine=type(engine), number=number), self.assertRaises(ValueError):
+                    engine._send("position fen " + START + chr(number))
+            stream.write.assert_not_called()
+            stream.flush.assert_not_called()
+            engine._send("isready")
+            stream.write.assert_called_once_with("isready\n")
+            stream.flush.assert_called_once_with()
+            engine.process = None
+
+    def test_subscription_announces_readiness_and_only_consumes_versioned_work(self) -> None:
+        worker = AiWorker("127.0.0.1", 6379)
+        publisher, subscriber = Mock(), Mock()
+        subscriber.execute.return_value = ["subscribe", worker.V2_REQUEST_CHANNEL, 1]
+        messages = [
+            ["message", "other", "ignored"],
+            ["message", worker.V2_REQUEST_CHANNEL, request()],
+        ]
+        with (
+            patch("external.pikafish_worker.ai.RedisConnection", side_effect=[publisher, subscriber]),
+            patch("external.pikafish_worker.ai._read_resp", side_effect=messages),
+            patch.object(worker, "_process") as process,
+            self.assertRaises(StopIteration),
+        ):
+            worker.run()
+        subscriber.execute.assert_called_once_with("SUBSCRIBE", worker.V2_REQUEST_CHANNEL)
+        publisher.execute.assert_called_once_with(
+            "PUBLISH", worker.V2_RESULT_CHANNEL, json.dumps({"version": 2, "type": "workerReady"})
         )
+        process.assert_called_once_with(request())
+        publisher.close.assert_called_once()
+        subscriber.close.assert_called_once()
 
-        self.assertEqual("abcd1234", work.game_id)
-        self.assertEqual(5, work.level)
-        self.assertEqual(("h3e3", "h8e8"), work.moves)
-        self.assertEqual("h3e3h8e8", work.sign)
-
-    def test_matches_native_position_sign_at_five_plies(self) -> None:
-        work = MoveWork(
-            game_id="abcd1234",
-            level=1,
-            initial_fen="fen",
-            moves=("a4a5", "a7a6", "b1c3", "b10c8", "c4c5"),
-        )
-
-        self.assertEqual("a7a6b1c3b10c8c4c5", work.sign)
-
-    def test_rejects_non_xiangqi_work(self) -> None:
-        with self.assertRaises(ValueError):
-            MoveWork.parse("abcd1234;5;;standard;fen;")
+    def test_invalid_position_does_not_reserve_or_search_a_turn(self) -> None:
+        worker = AiWorker.__new__(AiWorker)
+        worker.publisher = Mock()
+        worker.engine = Mock()
+        with patch("builtins.print"):
+            worker._process(request(replace(TURN, initial_fen=START + "\n")))
+        worker.publisher.execute.assert_not_called()
+        worker.engine.best_move.assert_not_called()
 
     def test_parses_and_verifies_versioned_move_work(self) -> None:
         work = MoveWork(
             "abcd1234",
             5,
-            "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1",
+            START,
             ("h3e3", "h8e8"),
             request_id="request12345",
         )
@@ -101,7 +202,7 @@ class PikafishAiWorkerTest(unittest.TestCase):
         work = MoveWork(
             "aikey001",
             5,
-            "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1",
+            START,
             (),
         )
 
@@ -122,7 +223,7 @@ class PikafishAiWorkerTest(unittest.TestCase):
                 "level": 5,
                 "position": {
                     "variant": "xiangqi",
-                    "initialFen": "fen",
+                    "initialFen": START,
                     "moves": [],
                 },
             }
@@ -141,7 +242,7 @@ class PikafishAiWorkerTest(unittest.TestCase):
             "level": 5,
             "position": {
                 "variant": "xiangqi",
-                "initialFen": "fen",
+                "initialFen": START,
                 "moves": [],
             },
         }
@@ -190,7 +291,7 @@ class PikafishAiWorkerTest(unittest.TestCase):
         )
 
         move = engine.best_move(
-            MoveWork("abcd1234", 9, "fen", ()), STRENGTH_PROFILES[8]
+            MoveWork("abcd1234", 9, START, ()), STRENGTH_PROFILES[8]
         )
 
         self.assertEqual("a1a2", move)
@@ -216,14 +317,11 @@ class PikafishAiWorkerTest(unittest.TestCase):
         worker.engine = Mock()
         worker.engine.best_move.side_effect = RuntimeError("Pikafish stopped")
 
-        worker._process(
-            "abcd1234;1;;xiangqi;"
-            "rnbakabnr/9/1c5c1/p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1;"
-        )
+        worker._process(request())
 
         release = worker.publisher.execute.call_args_list[-1].args
         self.assertEqual("EVAL", release[0])
-        self.assertEqual("lixiangqi:ai:abcd1234:", release[3])
+        self.assertEqual("lixiangqi:ai:abcd1234:request12345", release[3])
 
     def test_versioned_success_echoes_identity_and_caches_its_owned_result(self) -> None:
         worker = AiWorker.__new__(AiWorker)
@@ -239,30 +337,8 @@ class PikafishAiWorkerTest(unittest.TestCase):
         worker.publisher.execute.side_effect = execute
         worker.engine = Mock()
         worker.engine.best_move.return_value = "a1a2"
-        work = MoveWork(
-            "abcd1234",
-            5,
-            "fen",
-            (),
-            request_id="request12345",
-        )
-        payload = json.dumps(
-            {
-                "version": 2,
-                "type": "move",
-                "requestId": work.request_id,
-                "gameId": work.game_id,
-                "turnKey": work.computed_turn_key,
-                "level": work.level,
-                "position": {
-                    "variant": "xiangqi",
-                    "initialFen": work.initial_fen,
-                    "moves": [],
-                },
-            }
-        )
-
-        worker._process(payload, v2=True)
+        work = replace(TURN, legal_moves=("a1a2",))
+        worker._process(request(work))
 
         completed = worker.publisher.execute.call_args_list[-2].args
         self.assertEqual("EVAL", completed[0])
@@ -281,30 +357,8 @@ class PikafishAiWorkerTest(unittest.TestCase):
         worker.publisher = Mock()
         worker.publisher.execute.side_effect = ("done:a1a2", 1)
         worker.engine = Mock()
-        work = MoveWork(
-            "abcd1234",
-            5,
-            "fen",
-            (),
-            request_id="request12345",
-        )
-        payload = json.dumps(
-            {
-                "version": 2,
-                "type": "move",
-                "requestId": work.request_id,
-                "gameId": work.game_id,
-                "turnKey": work.computed_turn_key,
-                "level": work.level,
-                "position": {
-                    "variant": "xiangqi",
-                    "initialFen": work.initial_fen,
-                    "moves": [],
-                },
-            }
-        )
-
-        worker._process(payload, v2=True)
+        work = replace(TURN, legal_moves=("a1a2",))
+        worker._process(request(work))
 
         worker.engine.best_move.assert_not_called()
         self.assertEqual(
@@ -320,13 +374,10 @@ class PikafishAiWorkerTest(unittest.TestCase):
         worker.publisher.execute.return_value = None
         worker.engine = Mock()
 
-        worker._process(
-            "abcd1234;1;;xiangqi;"
-            "rnbakabnr/9/1c5c1/p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1;"
-        )
+        worker._process(request())
 
         worker.engine.best_move.assert_not_called()
-        self.assertEqual(1, worker.publisher.execute.call_count)
+        self.assertEqual(["GET", "SET"], [c.args[0] for c in worker.publisher.execute.call_args_list])
 
     def test_surfaces_redis_disconnect_for_the_reconnect_loop(self) -> None:
         worker = AiWorker.__new__(AiWorker)
@@ -335,10 +386,7 @@ class PikafishAiWorkerTest(unittest.TestCase):
         worker.engine = Mock()
 
         with self.assertRaises(ConnectionError):
-            worker._process(
-                "abcd1234;1;;xiangqi;"
-                "rnbakabnr/9/1c5c1/p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w - - 0 1;"
-            )
+            worker._process(request())
 
 
 if __name__ == "__main__":
