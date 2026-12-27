@@ -162,8 +162,26 @@ const fbtCancel = (f: (v: boolean) => void) =>
     hook: bind('click', () => f(false)),
   });
 
+// Holding Enter must not accept the prompt that replaces the original button.
+export function actionKeydown(e: KeyboardEvent): void {
+  if (e.repeat && e.key === 'Enter' && e.target instanceof HTMLButtonElement) e.preventDefault();
+}
+
+function confirmAction(action: 'resign' | 'draw-yes'): Hooks {
+  return {
+    ...onInsert(el => el.querySelector('button')?.focus({ preventScroll: true })),
+    destroy(vnode) {
+      const prompt = vnode.elm as HTMLElement;
+      if (prompt.contains(document.activeElement))
+        prompt.parentElement
+          ?.querySelector<HTMLButtonElement>(`:scope > button.${action}`)
+          ?.focus({ preventScroll: true });
+    },
+  };
+}
+
 export const resignConfirm = (ctrl: RoundController): VNode =>
-  hl('div.act-confirm', [
+  hl('div.act-confirm', { hook: confirmAction('resign') }, [
     hl('button.fbt.yes', {
       attrs: { title: i18n.site.resign, 'data-icon': licon.FlagOutline },
       hook: bind('click', () => ctrl.resign(true)),
@@ -172,7 +190,7 @@ export const resignConfirm = (ctrl: RoundController): VNode =>
   ]);
 
 export const drawConfirm = (ctrl: RoundController): VNode =>
-  hl('div.act-confirm', [
+  hl('div.act-confirm', { hook: confirmAction('draw-yes') }, [
     hl('button.fbt.yes.draw-yes', {
       attrs: { title: i18n.site.offerDraw, 'data-icon': licon.OneHalf },
       hook: bind('click', () => ctrl.offerDraw(true)),

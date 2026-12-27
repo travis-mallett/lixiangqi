@@ -16,6 +16,7 @@ import {
   hl,
   bind,
   bindSubmit,
+  bindNonPassive,
   toggleButton as boardMenuToggleButton,
   dataIcon,
 } from 'lib/view';
@@ -215,7 +216,10 @@ export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
       renderAdjudication(ctrl.data.game, !ctrl.replaying()),
       hl(
         'div.ricons',
-        { class: { confirm: !!(ctrl.drawConfirm || ctrl.resignConfirm), empty: !icons.length } },
+        {
+          class: { confirm: !!(ctrl.drawConfirm || ctrl.resignConfirm), empty: !icons.length },
+          hook: bindNonPassive('keydown', button.actionKeydown),
+        },
         icons,
       ),
       buttons,

@@ -197,6 +197,14 @@ export default class Mousetrap {
     const key = keyFromEvent(e);
     const action = e.type;
     const modifiers = action === 'keyup' && isModifier(key) ? [key] : eventModifiers(e);
+    // Let focused buttons handle their native activation keys before page shortcuts.
+    if (
+      e.currentTarget === document &&
+      !modifiers.length &&
+      (key === 'enter' || key === 'space') &&
+      (e.target as HTMLElement).tagName === 'BUTTON'
+    )
+      return [];
     return (this.bindings[key] || []).filter(
       binding =>
         action === binding.action &&

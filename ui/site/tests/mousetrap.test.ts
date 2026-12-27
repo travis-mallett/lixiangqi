@@ -53,3 +53,43 @@ test('cancelling text composition does not also cancel the pending game move', (
     input.remove();
   }
 });
+
+test('document shortcuts leave button activation to the browser and local bindings', () => {
+  const abort = new window.AbortController();
+  const panel = document.createElement('section');
+  const button = panel.appendChild(document.createElement('button'));
+  document.body.append(panel);
+  const calls: string[] = [];
+  const press = (target: HTMLElement, key: string, options: KeyboardEventInit = {}) =>
+    target.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options }),
+    );
+  try {
+    new Mousetrap(document, abort.signal)
+      .bind('return', () => calls.push('submit'))
+      .bind('space', () => calls.push('play'))
+      .bind('shift+space', () => calls.push('explorer'))
+      .bind('ctrl+enter', () => calls.push('modified'))
+      .bind('left', () => calls.push('previous'));
+    button.focus();
+    assert.equal(press(button, 'Enter'), true);
+    assert.equal(press(button, ' '), true);
+    assert.equal(calls.length, 0);
+    assert.equal(press(button, ' ', { shiftKey: true }), false);
+    assert.equal(press(button, 'Enter', { ctrlKey: true }), false);
+    assert.equal(press(button, 'ArrowLeft'), false);
+    button.blur();
+    assert.equal(press(document.body, 'Enter'), false);
+    assert.equal(press(document.body, ' '), false);
+    assert.deepEqual(calls, ['explorer', 'modified', 'previous', 'submit', 'play']);
+
+    new Mousetrap(panel, abort.signal).bind(['return', 'space'], () => calls.push('local'));
+    button.focus();
+    assert.equal(press(button, 'Enter'), false);
+    assert.equal(press(button, ' '), false);
+    assert.deepEqual(calls.slice(5), ['local', 'local']);
+  } finally {
+    abort.abort();
+    panel.remove();
+  }
+});
