@@ -3,11 +3,16 @@ package lila.round
 import chess.{ ByColor, Color }
 
 import scalalib.data.Preload
+import lila.core.i18n.{ I18nKey as trans, Translator, defaultLang }
 import lila.game.GameExt.withClock
 import lila.game.{ Event, Progress }
 import lila.pref.{ Pref, PrefApi }
 
-final class Moretimer(messenger: Messenger, prefApi: PrefApi):
+final class Moretimer(messenger: Messenger, prefApi: PrefApi)(using Translator):
+
+  private given play.api.i18n.Lang = defaultLang
+
+  private def sideName(color: Color) = color.fold(trans.site.white, trans.site.black).txt()
 
   private val minTime = 5.seconds
   private val maxTime = 60.seconds
@@ -16,10 +21,10 @@ final class Moretimer(messenger: Messenger, prefApi: PrefApi):
   def apply(pov: Pov, duration: FiniteDuration, force: Boolean): Fu[Option[Progress]] =
     isAllowedIn(pov.game, Preload.none, force).mapz:
       if pov.game.clock.exists(_.moretimeable(!pov.color))
-      then give(pov.game, List(!pov.color), duration).some
+      then give(pov.game, List(!pov.color), duration, notifyWatchers = true).some
       else if pov.game.correspondenceClock.exists(_.moretimeable(!pov.color))
       then
-        messenger.volatile(pov.game, s"${!pov.color} gets more time")
+        messenger.volatile(pov.game, s"${sideName(!pov.color)} gets more time")
         val p = Progress(pov.game, pov.game.copy(movedAt = nowInstant))
         p.game.correspondenceClock.map(Event.CorrespondenceClock.apply).foldLeft(p)(_ + _).some
       else none
@@ -29,7 +34,12 @@ final class Moretimer(messenger: Messenger, prefApi: PrefApi):
       if force then fuccess(true)
       else (!game.hasRule(_.noGiveTime)).so(isAllowedByPrefs(game, prefs))
 
-  private[round] def give(game: Game, colors: List[Color], unchecked: FiniteDuration): Progress =
+  private[round] def give(
+      game: Game,
+      colors: List[Color],
+      unchecked: FiniteDuration,
+      notifyWatchers: Boolean
+  ): Progress =
     game.clock.fold(Progress(game)): clock =>
       val duration =
         if unchecked < minTime then minTime
@@ -38,8 +48,9 @@ final class Moretimer(messenger: Messenger, prefApi: PrefApi):
       val centis = duration.toCentis
       val newClock = colors.foldLeft(clock): (c, color) =>
         c.giveTime(color, centis)
+      val time = trans.site.nbSeconds.pluralSameTxt(duration.toSeconds)
       colors.foreach: c =>
-        messenger.volatile(game, s"$c + ${duration.toSeconds} seconds")
+        messenger.volatile(game, s"${sideName(c)} + $time", notifyWatchers)
       (game.withClock(newClock)) ++ colors.map { Event.ClockInc(_, centis, newClock) }
 
   private def isAllowedByPrefs(game: Game, prefs: Preload[ByColor[Pref]]): Fu[Boolean] =

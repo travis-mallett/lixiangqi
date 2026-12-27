@@ -435,8 +435,12 @@ final private class RoundAsyncActor(
     case WsBoot =>
       handle: game =>
         game.playable.so:
-          messenger.volatile(game, "Lichess has been updated! Sorry for the inconvenience.")
-          val progress = moretimer.give(game, Color.all, 20.seconds)
+          messenger.volatile(
+            game,
+            "LiXiangQi has been updated! Sorry for the inconvenience.",
+            notifyWatchers = false
+          )
+          val progress = moretimer.give(game, Color.all, 20.seconds, notifyWatchers = false)
           proxy.save(progress).inject(progress.events)
 
     case RoundBus.BotConnected(color, v) =>
