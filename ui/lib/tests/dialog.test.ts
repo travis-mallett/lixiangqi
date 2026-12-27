@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { before, test } from 'node:test';
 
+import { defer } from '../src/async';
 import { pubsub } from '../src/pubsub';
 import { domDialog } from '../src/view/dialog';
 
-test('a descendant popover outside the dialog bounds stays interactive; the backdrop still dismisses', async () => {
+before(() => {
   // JSDOM has no native dialog methods or layout. Supply those platform boundaries.
   Object.assign(globalThis, {
     MutationObserver: window.MutationObserver,
@@ -21,7 +22,10 @@ test('a descendant popover outside the dialog bounds stays interactive; the back
       dialog.dispatchEvent(new window.Event('close'));
     };
   });
-  const shown = Promise.withResolvers<void>();
+});
+
+test('a descendant popover outside the dialog bounds stays interactive; the backdrop still dismisses', async () => {
+  const shown = defer<void>();
   const dlg = await domDialog({
     htmlText: '<div popover><button>Other Variants</button></div>',
     modal: true,
@@ -48,7 +52,7 @@ test('a descendant popover outside the dialog bounds stays interactive; the back
 });
 
 test('a stacked dialog prevents clickOutside from closing its parent modal underneath', async () => {
-  const parentShown = Promise.withResolvers<void>();
+  const parentShown = defer<void>();
   const parent = await domDialog({
     htmlText: '<button>Challenge</button>',
     modal: true,
@@ -62,7 +66,7 @@ test('a stacked dialog prevents clickOutside from closing its parent modal under
   try {
     // Stacked dialog without easyClose: clicking its overhanging close button outside parent's box
     // must close only the child, never the parent.
-    const childAShown = Promise.withResolvers<void>();
+    const childAShown = defer<void>();
     const childA = await domDialog({
       htmlText: '<button class="choice">Janggi</button>',
       modal: true,
@@ -84,7 +88,7 @@ test('a stacked dialog prevents clickOutside from closing its parent modal under
     assert.equal(parent.dialog.open, true);
 
     // Stacked dialog with easyClose: clicking outside closes only the child, leaving parent open.
-    const childBShown = Promise.withResolvers<void>();
+    const childBShown = defer<void>();
     const childB = await domDialog({
       htmlText: '<button class="choice">Manchu+</button>',
       modal: true,
@@ -111,5 +115,44 @@ test('a stacked dialog prevents clickOutside from closing its parent modal under
     assert.equal(parent.dialog.isConnected, false);
   } finally {
     if (parent.dialog.isConnected) parent.close();
+  }
+});
+
+test('dialog focus and Tab wrapping skip hidden, disabled, negative-tabindex and inert controls', async () => {
+  const shown = defer<void>();
+  const dlg = await domDialog({
+    htmlText: `
+      <div hidden><select><option>Flair</option></select></div>
+      <input type="hidden">
+      <input disabled tabindex="0">
+      <button style="visibility:hidden">Unavailable</button>
+      <button tabindex="-1">Programmatic</button>
+      <select id="chat"><option>Contributors</option></select>
+      <button id="save">Save</button>
+      <div inert><button>Busy</button></div>
+      <input type="hidden">`,
+    modal: true,
+    noCloseButton: true,
+    onShow: () => shown.resolve(),
+  });
+  // JSDOM does not calculate layout. Only rendered controls have a box.
+  for (const el of dlg.view.querySelectorAll('button, select, input'))
+    if (!el.closest('[hidden]') && !el.matches('input[type="hidden"]'))
+      Object.defineProperty(el, 'getClientRects', { value: () => [new window.DOMRect(0, 0, 60, 20)] });
+  const closed = dlg.show();
+  await shown.promise;
+  const tab = (shiftKey: boolean) =>
+    document.activeElement!.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Tab', shiftKey, cancelable: true, bubbles: true }),
+    );
+  try {
+    assert.equal(document.activeElement?.id, 'chat');
+    assert.equal(tab(true), false);
+    assert.equal(document.activeElement?.id, 'save');
+    assert.equal(tab(false), false);
+    assert.equal(document.activeElement?.id, 'chat');
+  } finally {
+    dlg.close();
+    await closed;
   }
 });

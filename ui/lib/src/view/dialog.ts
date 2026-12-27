@@ -13,6 +13,18 @@ import { onInsert, hl, type VNode, type Attrs, type LooseVNodes } from './snabbd
 export const modalIsOpen = (): boolean =>
   !!document.querySelector('dialog:is(:modal), .snab-modal-mask dialog[open], dialog[open] + .backdrop');
 
+function canFocus(el: Element | null): el is HTMLElement {
+  return (
+    el instanceof HTMLElement &&
+    !el.matches(':disabled') &&
+    !el.closest('[inert]') &&
+    el.getClientRects().length > 0 &&
+    window.getComputedStyle(el).visibility === 'visible'
+  );
+}
+
+const isTabStop = (el: HTMLElement): boolean => el.tabIndex >= 0 && canFocus(el);
+
 export interface Dialog {
   readonly view: HTMLElement; // your content div
   readonly dialog: HTMLDialogElement; // the dialog element
@@ -196,10 +208,7 @@ class DialogWrapper implements Dialog {
           }
         }
   });
-  private readonly focusQuery = ['button', 'input', 'select', 'textarea']
-    .map(sel => `${sel}:not(:disabled)`)
-    .concat(['[href]', '[tabindex]', '[role="tab"]'])
-    .join(',');
+  private readonly focusQuery = 'button, input, select, textarea, [href], [tabindex], [role=tab]';
 
   constructor(
     readonly dialog: HTMLDialogElement,
@@ -276,9 +285,7 @@ class DialogWrapper implements Dialog {
       this.close('cancel');
       e.preventDefault();
     } else if (e.key === 'Tab') {
-      const focii = [...this.dialog.querySelectorAll<HTMLElement>(this.focusQuery)].filter(
-        el => el.getAttribute('tabindex') !== '-1',
-      );
+      const focii = [...this.dialog.querySelectorAll<HTMLElement>(this.focusQuery)].filter(isTabStop);
       focii.sort((a, b) => {
         const ati = Number(a.getAttribute('tabindex') ?? '0');
         const bti = Number(b.getAttribute('tabindex') ?? '0');
@@ -299,11 +306,11 @@ class DialogWrapper implements Dialog {
   };
 
   private autoFocus() {
-    const focus =
-      (this.o.focus ? this.view.querySelector(this.o.focus) : this.view.querySelector('input[autofocus]')) ??
-      this.view.querySelector(this.focusQuery);
-
-    if (!(focus instanceof HTMLElement)) return;
+    const preferred = this.view.querySelector(this.o.focus || 'input[autofocus]');
+    const focus = canFocus(preferred)
+      ? preferred
+      : [...this.view.querySelectorAll<HTMLElement>(this.focusQuery)].find(isTabStop);
+    if (!focus) return;
     focus.focus();
     if (focus instanceof HTMLInputElement) focus.select();
   }
