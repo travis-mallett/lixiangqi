@@ -16,6 +16,7 @@
  */
 
 import { isEquivalent } from 'lib/algo';
+import { modalIsOpen } from 'lib/view';
 
 type Action = 'keypress' | 'keydown' | 'keyup';
 
@@ -173,8 +174,10 @@ export default class Mousetrap {
   };
 
   private readonly handleKeyEvent = (e: KeyboardEvent) => {
+    const matches = this.getMatches(e);
+    if (!matches.length || (e.currentTarget === document && modalIsOpen())) return;
     const el = e.target as HTMLElement;
-    for (const binding of this.getMatches(e)) {
+    for (const binding of matches) {
       if (
         binding.combination === 'esc' ||
         (!['INPUT', 'SELECT', 'OPTION', 'TEXTAREA'].includes(el.tagName) &&

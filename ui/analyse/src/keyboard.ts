@@ -2,7 +2,7 @@ import type { VNode } from 'snabbdom';
 
 import { pubsub } from 'lib/pubsub';
 import { path as treePath } from 'lib/tree/tree';
-import { snabDialog } from 'lib/view';
+import { modalIsOpen, snabDialog } from 'lib/view';
 
 import type AnalyseCtrl from './ctrl';
 
@@ -62,7 +62,12 @@ export function bindNotebookKeys(ctrl: AnalyseCtrl, settings: () => void) {
   document.addEventListener(
     'keyup',
     e => {
-      if (e.key === 'Shift' && shiftOnly && ctrl.fork.select('next')) {
+      if (
+        e.key === 'Shift' &&
+        shiftOnly &&
+        !document.querySelector('dialog[open]') &&
+        ctrl.fork.select('next')
+      ) {
         ctrl.setAutoShapes();
         ctrl.redraw();
       }
@@ -229,7 +234,7 @@ function addModifierKeyListeners(ctrl: AnalyseCtrl, signal?: AbortSignal) {
   document.addEventListener(
     'keydown',
     e => {
-      if (e.key === 'Shift' || e.key === 'Control') modifierOnly = !modifierOnly;
+      if (e.key === 'Shift' || e.key === 'Control') modifierOnly = !modifierOnly && !modalIsOpen();
       else modifierOnly = false;
     },
     { signal },
@@ -240,6 +245,7 @@ function addModifierKeyListeners(ctrl: AnalyseCtrl, signal?: AbortSignal) {
     e => {
       if (!modifierOnly) return;
       modifierOnly = false;
+      if (modalIsOpen()) return;
       const isShift = e.key === 'Shift' && !document.activeElement?.classList.contains('mchat__say');
 
       if (isShift && ctrl.fork.select('next')) ctrl.setAutoShapes();

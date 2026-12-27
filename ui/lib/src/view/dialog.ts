@@ -9,6 +9,10 @@ import * as xhr from '@/xhr';
 
 import { onInsert, hl, type VNode, type Attrs, type LooseVNodes } from './snabbdom';
 
+// Native dialog, Snabbdom mask and the backdrop inserted by dialog-polyfill.
+export const modalIsOpen = (): boolean =>
+  !!document.querySelector('dialog:is(:modal), .snab-modal-mask dialog[open], dialog[open] + .backdrop');
+
 export interface Dialog {
   readonly view: HTMLElement; // your content div
   readonly dialog: HTMLDialogElement; // the dialog element
