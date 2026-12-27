@@ -5,7 +5,7 @@ import play.api.mvc.*
 import scalalib.Json.given
 
 import lila.app.{ *, given }
-import lila.team.{ Team as TeamModel, TeamSecurity, TeamSingleChange }
+import lila.team.{ Team as TeamModel, TeamSecurity }
 
 import Api.ApiResult
 
@@ -92,7 +92,7 @@ final class TeamApi(env: Env, apiC: => Api) extends LilaController(env):
 
   def update(id: TeamId, name: String) = ScopedBody(_.Team.Lead) { _ ?=> me ?=>
     WithOwnedTeamEnabled(id, _.Settings): team =>
-      TeamSingleChange.changes
+      env.team.forms.singleChanges
         .get(name)
         .fold(fuccess(ApiResult.ClientError("incorrect setting key"))): change =>
           bindForm(change.form)(

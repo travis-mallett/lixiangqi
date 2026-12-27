@@ -14,6 +14,7 @@ final class Env(
     notifyApi: lila.core.notify.NotifyApi,
     socketKit: lila.core.socket.SocketKit,
     chat: lila.core.chat.ChatApi,
+    spam: lila.core.security.SpamApi,
     cacheApi: lila.memo.CacheApi,
     lightUserApi: lila.core.user.LightUserApi,
     userJson: lila.core.user.JsonView,

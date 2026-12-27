@@ -14,23 +14,26 @@ import lila.common.Form.{
   given
 }
 import lila.core.captcha.CaptchaApi
+import lila.core.security.SpamApi
 import lila.core.team.Access
 import lila.core.user.FlairApi
 import lila.mon.extensions.*
 import lila.db.dsl.{ *, given }
 
-final private class TeamForm(teamRepo: TeamRepo, captcha: CaptchaApi, flairApi: FlairApi)(using
+final private class TeamForm(teamRepo: TeamRepo, captcha: CaptchaApi, flairApi: FlairApi, spam: SpamApi)(using
     Executor
 ):
   import TeamForm.Fields
+
+  val singleChanges = TeamSingleChange.changes(spam)
 
   def create(using Me) = Form:
     mapping(
       Fields.name,
       Fields.password,
       Fields.intro,
-      Fields.description,
-      Fields.descPrivate,
+      Fields.description(spam),
+      Fields.descPrivate(spam),
       Fields.request,
       Fields.chat,
       Fields.forum,
@@ -45,8 +48,8 @@ final private class TeamForm(teamRepo: TeamRepo, captcha: CaptchaApi, flairApi: 
     mapping(
       Fields.password,
       Fields.intro,
-      Fields.description,
-      Fields.descPrivate,
+      Fields.description(spam),
+      Fields.descPrivate(spam),
       Fields.request,
       Fields.chat,
       Fields.forum,
@@ -174,10 +177,14 @@ object TeamForm:
         .verifying("validation:requestMessageRequired", msg => msg.isDefined || team.open)
     val intro =
       "intro" -> optional(cleanText(minLength = 3, maxLength = 200))
-    val description =
-      "description" -> cleanText(minLength = 30, maxLength = 4000).into[Markdown]
-    val descPrivate =
-      "descPrivate" -> optional(cleanNonEmptyText(maxLength = 4000).into[Markdown])
+    // Bound submitted text before filtering. A replacement can shorten or expand the stored text.
+    private def filtered(spam: SpamApi, field: Mapping[String]) =
+      field.transform(spam.replace, identity[String]).verifying(field.constraints*).into[Markdown]
+
+    def description(spam: SpamApi) =
+      "description" -> filtered(spam, cleanText(minLength = 30, maxLength = 4000))
+    def descPrivate(spam: SpamApi) =
+      "descPrivate" -> optional(filtered(spam, cleanNonEmptyText(maxLength = 4000)))
     val request = "request" -> boolean
     val gameId = "gameId" -> of[GameId]
     val move = "move" -> text
@@ -191,14 +198,14 @@ object TeamSingleChange:
   type Change[A] = lila.common.Form.SingleChange.Change[Team, A]
   private def changing[A] = lila.common.Form.SingleChange.changing[Team, TeamForm.Fields.type, A]
 
-  val changes: Map[String, Change[?]] = List[Change[?]](
+  def changes(spam: SpamApi): Map[String, Change[?]] = List[Change[?]](
     changing(_.password): v =>
       _.copy(password = v),
     changing(_.intro): v =>
       _.copy(intro = v),
-    changing(_.description): v =>
+    changing(_.description(spam)): v =>
       _.copy(description = v),
-    changing(_.descPrivate): v =>
+    changing(_.descPrivate(spam)): v =>
       _.copy(descPrivate = v),
     changing(_.request): v =>
       _.copy(open = !v),
