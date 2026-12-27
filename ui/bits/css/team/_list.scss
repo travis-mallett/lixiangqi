@@ -10,6 +10,28 @@
     }
   }
 
+  &.requests {
+    overflow-wrap: anywhere;
+
+    td:first-child {
+      min-width: 10em;
+    }
+
+    .user-link {
+      white-space: normal;
+    }
+
+    time,
+    button {
+      white-space: normal;
+      overflow-wrap: normal;
+    }
+
+    .process-request {
+      @extend %flex-center;
+    }
+  }
+
   .team-name {
     @extend %flex-center;
 

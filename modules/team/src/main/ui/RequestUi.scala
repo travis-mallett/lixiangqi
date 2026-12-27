@@ -107,7 +107,7 @@ final class RequestUi(helpers: Helpers, bits: TeamUi):
             )
           ),
           pager,
-          table(cls := "slist")(
+          table(cls := "slist requests")(
             tbody(
               requests.currentPageResults.map { request =>
                 tr(
