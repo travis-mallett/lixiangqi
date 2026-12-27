@@ -21,6 +21,15 @@ ENGINE_MOVE = re.compile(r"^([a-i])([0-9])([a-i])([0-9])$")
 UI_MOVE = re.compile(r"^([a-i])(10|[1-9])([a-i])(10|[1-9])$")
 
 
+_LINE_BREAK_OR_CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
+
+
+def validate_uci_line(command: str) -> None:
+    """Only the writer may terminate a UCI command."""
+    if _LINE_BREAK_OR_CONTROL.search(command):
+        raise ValueError("Invalid control character in UCI command")
+
+
 def to_engine_move(move: str) -> str:
     match = UI_MOVE.fullmatch(move)
     if not match:
@@ -335,6 +344,7 @@ class Pikafish:
             output.put(None)
 
     def _send(self, command: str) -> None:
+        validate_uci_line(command)
         if not self.process or not self.process.stdin or self.process.poll() is not None:
             raise EngineUnavailable("Pikafish stopped unexpectedly")
         self.process.stdin.write(command + "\n")
