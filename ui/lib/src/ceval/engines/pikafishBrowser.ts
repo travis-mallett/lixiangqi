@@ -1,5 +1,6 @@
 import { defer } from '../../async';
 import { bigFileStorage } from '../../bigFileStorage';
+import { isFirefox } from '../../device';
 import { jieqiEngineFen } from '../../game/jieqi';
 import { requestXiangqi } from '../../game/xiangqiApi';
 import { replayXiangqiVariation, type RulesState, type RulesPosition } from '../../game/xiangqiNotation';
@@ -25,6 +26,24 @@ type ModuleFactory = (options: {
   locateFile: (file: string) => string;
   mainScriptUrlOrBlob: string;
 }) => Promise<PikafishModule>;
+
+// Firefox retains a page and its shared memory while a main-thread wait is pending.
+// https://bugzilla.mozilla.org/show_bug.cgi?id=2077868
+function startPikafish(
+  factory: ModuleFactory,
+  options: Parameters<ModuleFactory>[0],
+): Promise<PikafishModule> {
+  const wait = isFirefox() ? Object.getOwnPropertyDescriptor(Atomics, 'waitAsync') : undefined;
+  if (!wait?.writable) return factory(options);
+  // Emscripten chooses its mailbox transport synchronously. Restore the browser
+  // API before yielding to the event loop, even if module startup throws.
+  Object.defineProperty(Atomics, 'waitAsync', { value: undefined });
+  try {
+    return factory(options);
+  } finally {
+    Object.defineProperty(Atomics, 'waitAsync', wait);
+  }
+}
 
 export type PikafishStatus =
   | { state: 'loading' }
@@ -244,7 +263,7 @@ export class PikafishBrowserEngine {
       });
       const imported = (await import(scriptUrl)) as { default: ModuleFactory };
       if (this.disposed) return;
-      const module = await imported.default({
+      const module = await startPikafish(imported.default, {
         wasmMemory: sharedWasmMemory(1024),
         locateFile: file => site.asset.url(`${root}/${file}`),
         mainScriptUrlOrBlob: scriptUrl,
