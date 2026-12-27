@@ -1,16 +1,27 @@
 package lila.push
 
+import play.api.libs.json.JsValue
 import reactivemongo.api.bson.*
 
 import lila.core.id.SessionId
 import lila.core.misc.oauth.AccessTokenId
 import lila.db.dsl.{ *, given }
 
-final class WebSubscriptionApi(coll: Coll)(using Executor):
+final class WebSubscriptionApi private[push] (
+    coll: Coll,
+    private[push] val validator: WebSubscription.Validator
+)(using Executor):
 
   import WebSubscription.given
 
-  def subscribe(user: User, subscription: WebSubscription, id: SessionId | AccessTokenId): Funit =
+  def subscribe(user: User, data: JsValue, id: SessionId | AccessTokenId): Fu[Boolean] =
+    validator
+      .read(data)
+      .flatMap:
+        case None => fuccess(false)
+        case Some(subscription) => save(user, subscription, id).inject(true)
+
+  private def save(user: User, subscription: WebSubscription, id: SessionId | AccessTokenId): Funit =
     coll.update
       .one(
         $id(id.toString),
@@ -43,8 +54,9 @@ final class WebSubscriptionApi(coll: Coll)(using Executor):
     coll
       .find($doc("userId" -> userId), $doc("endpoint" -> true, "auth" -> true, "p256dh" -> true).some)
       .sort($doc("seenAt" -> -1))
-      .cursor[WebSubscription](ReadPref.sec)
+      .cursor[Bdoc](ReadPref.sec)
       .list(max)
+      .dmap(_.flatMap(webSubscriptionReader.readOpt))
 
   private[push] def getSubscriptions(
       allUserIds: Iterable[UserId],

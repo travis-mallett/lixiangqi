@@ -2,7 +2,6 @@ package controllers
 
 import lila.app.*
 import lila.common.HTTPRequest
-import lila.push.WebSubscription
 import lila.oauth.AccessToken
 
 final class Push(env: Env) extends LilaController(env):
@@ -23,11 +22,9 @@ final class Push(env: Env) extends LilaController(env):
     currentSessionId match
       case Some(currentSessionId) =>
         val api = if ctx.isMobileOauth then env.push.unifiedSub else env.push.browserSub
-        ctx.body.body
-          .validate[WebSubscription]
-          .fold(
-            err => BadRequest(err.toString),
-            data => api.subscribe(me, data, currentSessionId).inject(NoContent)
-          )
+        api
+          .subscribe(me, ctx.body.body, currentSessionId)
+          .map: accepted =>
+            if accepted then NoContent else BadRequest("Invalid web push subscription")
       case None => BadRequest("Session ID is missing")
   }

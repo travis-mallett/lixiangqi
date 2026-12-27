@@ -43,8 +43,9 @@ final class Env(
 
   private val deviceApi = DeviceApi(db(config.deviceColl))
 
-  val browserSub = WebSubscriptionApi(db(config.subscriptionColl)).taggedWith[BrowserSub]
-  val unifiedSub = WebSubscriptionApi(db(config.unifiedPushColl)).taggedWith[UnifiedSub]
+  private val validator = WebSubscription.Validator(config.web.allowedHosts)
+  val browserSub = WebSubscriptionApi(db(config.subscriptionColl), validator).taggedWith[BrowserSub]
+  val unifiedSub = WebSubscriptionApi(db(config.unifiedPushColl), validator).taggedWith[UnifiedSub]
 
   export deviceApi.{
     register as registerDevice,
