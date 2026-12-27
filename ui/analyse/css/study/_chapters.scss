@@ -4,9 +4,8 @@ $span-width: 1.5em;
   @extend %study-list, %study-list-ongoing;
 
   h3 {
-    @extend %break-word;
-
     flex: 1 1 100%;
+    overflow-wrap: anywhere;
     font-size: 1em;
     line-height: 1;
     margin: 0.5em 0;
