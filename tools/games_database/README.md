@@ -86,7 +86,7 @@ Documented domestic revocations do not imply revocation of WXF titles.
 Install the PDF parser in the Python environment used for data work:
 
 ```powershell
-python -m pip install -r tools/games_database/requirements-players.txt
+python -m pip install --require-hashes -r tools/games_database/requirements-players.txt
 ```
 
 Preview a source refresh, inspect its report, then commit:

@@ -1,12 +1,14 @@
 import importlib
+import io
 import json
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools.games_database import players
-from tools.games_database.player_import import pipeline, sources
+from tools.games_database.player_import import fetch, pipeline, sources
 from tools.games_database.player_import.export import export
 
 
@@ -14,6 +16,48 @@ def record(provider='wxf', external_id='IGM9000', name='测试甲', **fields):
     pub = dict(provider=provider, url='https://example.org/roster', publishedAt='2022-12-09')
     return dict(provider=provider, externalId=external_id, nativeName=name, name=name,
                 gender='M', source=pub, **fields)
+
+
+class PublicationSizeTest(unittest.TestCase):
+    def test_pdf_size_checked_before_parsing_and_boundary_is_inclusive(self):
+        from pypdf import PdfWriter
+
+        document = io.BytesIO()
+        writer = PdfWriter()
+        writer.add_blank_page(width=72, height=72)
+        writer.write(document)
+        data = document.getvalue()
+        with patch.object(fetch, 'MAX_SOURCE_BYTES', len(data)):
+            self.assertEqual(sources.pdf_text(data), '')
+            with patch('pypdf.PdfReader') as reader:
+                with self.assertRaisesRegex(ValueError, 'Player source exceeds'):
+                    sources.pdf_text(data + b' ')
+                reader.assert_not_called()
+
+    def test_download_stops_at_limit_without_trusting_headers_or_saving_evidence(self):
+        with tempfile.TemporaryDirectory() as directory, patch('urllib.request.urlopen') as open_source:
+            response = open_source.return_value.__enter__.return_value
+            response.url = sources.CXA_PDF
+            response.read.return_value = bytes(fetch.MAX_SOURCE_BYTES + 1)
+            with self.assertRaisesRegex(ValueError, 'Player source exceeds'):
+                fetch.Fetcher(Path(directory), delay=0).get(sources.CXA_PDF)
+            response.read.assert_called_once_with(fetch.MAX_SOURCE_BYTES + 1)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_cached_sources_use_the_same_limit(self):
+        with tempfile.TemporaryDirectory() as directory, patch('urllib.request.urlopen') as open_source:
+            response = open_source.return_value.__enter__.return_value
+            response.url = sources.CXA_PDF
+            response.headers = {}
+            response.read.return_value = b'roster'
+            data, meta = fetch.Fetcher(Path(directory), delay=0).get(sources.CXA_PDF)
+            offline = fetch.Fetcher(Path(directory), offline=True)
+            self.assertEqual(offline.get(sources.CXA_PDF), (data, meta))
+            with patch.object(fetch, 'MAX_SOURCE_BYTES', len(data) - 1):
+                with self.assertRaisesRegex(ValueError, 'Player source exceeds'):
+                    offline.get(sources.CXA_PDF)
+            self.assertEqual((Path(directory) / meta['sha256']).read_bytes(), data)
+            open_source.assert_called_once()
 
 
 class ImportTest(unittest.TestCase):

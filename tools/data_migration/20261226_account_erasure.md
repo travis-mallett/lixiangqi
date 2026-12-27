@@ -16,7 +16,7 @@ umask 077
 cd tools/data_migration
 python3.12 -m venv /opt/maintenance/erasure-venv
 PY=/opt/maintenance/erasure-venv/bin/python
-"$PY" -m pip install -r title-requirements.txt
+"$PY" -m pip install --require-hashes -r title-requirements.txt
 TOOL=20261226_account_erasure.py
 ROOT=/mnt/private-backups/account-erasure
 KEY=/mnt/private-keys/account-erasure.key

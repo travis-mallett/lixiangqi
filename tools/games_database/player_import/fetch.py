@@ -10,7 +10,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
+MAX_SOURCE_BYTES = 10 * 1024 * 1024
 HOSTS = {'www.wxf-xiangqi.org', 'www.sport.gov.cn', 'www.xiangqiqipu.com', 'news.cctv.com'}
+
+
+def check_source_size(data: bytes) -> None:
+    if len(data) > MAX_SOURCE_BYTES:
+        raise ValueError('Player source exceeds 10 MiB')
+
+
+def _read_source(stream) -> bytes:
+    data = stream.read(MAX_SOURCE_BYTES + 1)
+    check_source_size(data)
+    return data
 
 
 class Fetcher:
@@ -27,7 +39,8 @@ class Fetcher:
         index = self.directory / (key + '.json')
         meta = json.loads(index.read_text(encoding='utf-8')) if index.exists() else None
         if meta:
-            data = (self.directory / meta['sha256']).read_bytes()
+            with (self.directory / meta['sha256']).open('rb') as cached:
+                data = _read_source(cached)
             if hashlib.sha256(data).hexdigest() != meta['sha256']:
                 raise ValueError(f'Corrupt cached evidence: {url}')
             if self.offline or time.time() - meta['checkedAt'] < self.refresh_days * 86400:
@@ -44,9 +57,7 @@ class Fetcher:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=45) as response:
                 if urlsplit(response.url).hostname not in HOSTS:
                     raise ValueError('Unexpected player source redirect')
-                data = response.read(10 * 1024 * 1024 + 1)
-                if len(data) > 10 * 1024 * 1024:
-                    raise ValueError('Player source exceeds 10 MiB')
+                data = _read_source(response)
                 meta = {'url': url, 'sha256': hashlib.sha256(data).hexdigest(),
                         'observedAt': datetime.now(timezone.utc).isoformat(),
                         'etag': response.headers.get('ETag'),

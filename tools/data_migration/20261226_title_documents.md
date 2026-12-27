@@ -16,7 +16,7 @@ umask 077
 cd tools/data_migration
 python3.12 -m venv /opt/maintenance/title-venv
 PY=/opt/maintenance/title-venv/bin/python
-"$PY" -m pip install -r title-requirements.txt
+"$PY" -m pip install --require-hashes -r title-requirements.txt
 TOOL=20261226_title_documents.py
 V=/mnt/picfit-data
 ROOT=/mnt/private-backups/title

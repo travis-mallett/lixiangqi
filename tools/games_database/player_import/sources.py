@@ -6,6 +6,8 @@ import re
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
+from .fetch import check_source_size
+
 WXF_PAGE = 'https://www.wxf-xiangqi.org/index.php?Itemid=320&id=223&lang=en&option=com_content&view=article'
 QIPU_PAGE = 'https://www.xiangqiqipu.com/Player/'
 CXA_PAGE = 'https://www.sport.gov.cn/qpzx/n5384/c24089157/content.html'
@@ -62,8 +64,9 @@ class Html(HTMLParser):
 
 
 def pdf_text(data):
+    check_source_size(data)
     from pypdf import PdfReader
-    pdf = PdfReader(io.BytesIO(data))
+    pdf = PdfReader(io.BytesIO(data), strict=False)
     if not 1 <= len(pdf.pages) <= 100:
         raise ValueError('Unexpected title publication size')
     return '\n'.join(p.extract_text(extraction_mode='layout') for p in pdf.pages)

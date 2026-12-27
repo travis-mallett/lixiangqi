@@ -14,7 +14,7 @@ umask 077
 cd tools/data_migration
 python3.12 -m venv /opt/maintenance/group-venv
 PY=/opt/maintenance/group-venv/bin/python
-"$PY" -m pip install -r title-requirements.txt
+"$PY" -m pip install --require-hashes -r title-requirements.txt
 TOOL=20261226_group_membership.py
 ROOT=/mnt/private-backups/groups
 KEY=/mnt/private-keys/groups.key
