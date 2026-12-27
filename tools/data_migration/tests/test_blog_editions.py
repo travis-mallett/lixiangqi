@@ -39,6 +39,38 @@ class BlogEditionTests(unittest.TestCase):
                              title='Bài viết', intro='Giới thiệu', markdown='Nội dung cờ tướng',
                              imageAlt='Con ngựa', translator='AI translator', reviewer='AI review', reviewed=True)]
 
+    def test_published_post_indexes_on_an_already_provisioned_database(self):
+        posts = self.db.ublog_post
+        self.db['__lixiangqi_migrations'].insert_one(dict(_id='official-blogs-v1', state='complete'))
+        keys = ('blog', 'likers')
+        for key in keys:
+            posts.create_index([(key, 1), ('live.at', -1)], partialFilterExpression={'live': True})
+        posts.create_index([('blog', 1), ('live.at', -1)], name='drafts', partialFilterExpression={'live': False})
+        for _ in range(2):
+            self.run_script(ROOT / 'tools/data_migration/20261018_official_blogs_v1.js')
+        indexes = posts.index_information()
+        self.assertIn('drafts', indexes)
+        for key in keys:
+            self.assertNotIn(f'{key}_1_live.at_-1', indexes)
+            name = f'{key}_1_lived.at_-1'
+            self.assertEqual(indexes[name]['key'], [(key, 1), ('lived.at', -1)])
+            self.assertEqual(indexes[name]['partialFilterExpression'], {'live': True})
+            value = 'user:author' if key == 'blog' else 'reader'
+            query = posts.find({key: value, 'live': True}).sort('lived.at', -1).hint(name)
+            self.assertNotIn("'stage': 'SORT'", str(query.explain()['queryPlanner']['winningPlan']))
+        # An operator may have deliberately retained a hidden index with the default name.
+        hidden = posts.create_index([('blog', 1), ('live.at', -1)], partialFilterExpression={'live': True}, hidden=True)
+        self.run_script(ROOT / 'tools/data_migration/20261018_official_blogs_v1.js')
+        self.assertTrue(posts.index_information()[hidden]['hidden'])
+        # A manually provisioned equivalent index may already have a custom name.
+        posts.drop_index('blog_1_lived.at_-1')
+        custom = posts.create_index(
+            [('blog', 1), ('lived.at', -1)], name='published_by_author', partialFilterExpression={'live': True}
+        )
+        self.run_script(ROOT / 'tools/data_migration/20261018_official_blogs_v1.js')
+        self.assertIn(custom, posts.index_information())
+        self.assertEqual(posts.find_one(), self.original)
+
     def tearDown(self):
         self.client.drop_database(self.db.name)
         self.client.close()

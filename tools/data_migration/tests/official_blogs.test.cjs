@@ -21,6 +21,7 @@ function fixture(user = { _id: 'testing', enabled: true, roles: ['ROLE_MODERATE_
       collections.set(name, {
         rows,
         createIndex() {},
+        getIndexes: () => [],
         findOne: query => rows.find(r => matches(r, query)),
         find: query => rows.filter(r => matches(r, query)).map(clone),
         countDocuments: query => rows.filter(r => matches(r, query)).length,

@@ -8,6 +8,24 @@
   const role = 'ROLE_PUBLISH_OFFICIAL_BLOG';
 
   posts.createIndex({ official: 1, live: 1, 'lived.at': -1 }, { name: 'official_published' });
+  // "live" is a boolean. Published posts sort by the timestamp in "lived.at".
+  const indexes = posts.getIndexes();
+  const publicationIndex = (field, timestamp) => index =>
+    Object.keys(index.key).length === 2 &&
+    Object.keys(index.key)[0] === field &&
+    index.key[field] === 1 &&
+    index.key[timestamp] === -1 &&
+    index.partialFilterExpression?.live === true &&
+    Object.keys(index.partialFilterExpression).length === 1 &&
+    Object.keys(index).every(key => ['v', 'name', 'key', 'partialFilterExpression'].includes(key));
+
+  for (const field of ['blog', 'likers']) {
+    if (!indexes.some(publicationIndex(field, 'lived.at'))) {
+      posts.createIndex({ [field]: 1, 'lived.at': -1 }, { partialFilterExpression: { live: true } });
+    }
+    const obsolete = indexes.find(publicationIndex(field, 'live.at'));
+    if (obsolete?.name === `${field}_1_live.at_-1`) posts.dropIndex(obsolete.name);
+  }
   if (migrations.findOne({ _id: id, state: 'complete' })) {
     print('Official blogs already provisioned; preserving subsequent permission changes.');
     return;
