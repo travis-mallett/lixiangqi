@@ -89,7 +89,7 @@ const acceptableTitlePattern = `${titles}|${titles.toLowerCase()}`;
 
 const inputAttrs: Record<string, Attrs> = (() => {
   const elo = { pattern: '\\d{3,4}' };
-  const playerId = { pattern: '[a-z][a-z0-9-]{1,15}:[A-Za-z0-9._-]{1,80}' };
+  const playerId = { pattern: String.raw`[a-z][a-z0-9\-]{1,15}:[A-Za-z0-9._\-]{1,80}` };
   const title = { pattern: acceptableTitlePattern };
   return {
     Date: {
@@ -129,6 +129,16 @@ const fixed = ([key, value]: [string, string]) =>
 
 const fixedValue = (value: string) => h('span', value);
 
+function syncTagInput(select: HTMLSelectElement): HTMLInputElement {
+  const input = select.closest('tr')!.querySelector('input')!;
+  const attrs = inputAttrs[select.value];
+  if (attrs?.pattern) input.pattern = String(attrs.pattern);
+  else input.removeAttribute('pattern');
+  if (attrs?.title) input.title = String(attrs.title);
+  else input.removeAttribute('title');
+  return input;
+}
+
 export function renderPgnTags(tags: TagsForm, showRatings: boolean): VNode {
   let rows: [string | VNode, VNode][] = [];
   const tagList = tags.getTags();
@@ -152,19 +162,11 @@ export function renderPgnTags(tags: TagsForm, showRatings: boolean): VNode {
         'select.button.button-metal',
         {
           hook: {
-            ...onInsert<HTMLSelectElement>(elem => {
-              elem.addEventListener('change', _ => {
-                const pattern = inputAttrs[elem.value]?.pattern;
-                $(elem)
-                  .parents('tr')
-                  .find('input')
-                  .each(function (this: HTMLInputElement) {
-                    if (pattern) this.setAttribute('pattern', String(pattern));
-                    else this.removeAttribute('pattern');
-                    this.focus();
-                  });
-              });
+            ...onInsert<HTMLSelectElement>(select => {
+              syncTagInput(select);
+              select.onchange = () => syncTagInput(select).focus();
             }),
+            postpatch: (_, vnode) => syncTagInput(vnode.elm as HTMLSelectElement),
           },
         },
         [

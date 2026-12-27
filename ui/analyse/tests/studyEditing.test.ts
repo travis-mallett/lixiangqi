@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { h, init } from 'snabbdom';
+import { attributesModule, h, init } from 'snabbdom';
 
 import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 
@@ -13,7 +13,7 @@ import type { ChapterPreview, StudyChapterConfig } from '../src/study/interfaces
 import type StudyCtrl from '../src/study/studyCtrl';
 
 document.documentElement.lang = 'en';
-const { TagsForm } = await import('../src/pgn/tagsForm');
+const { TagsForm, renderPgnTags } = await import('../src/pgn/tagsForm');
 
 document.documentElement.lang = 'en';
 const { StudyChapterEditForm } = await import('../src/study/chapterEditForm');
@@ -65,6 +65,60 @@ test('rapid independent tag and glyph edits are neither dropped nor retargeted',
   );
   root.data.chapter.id = 'two';
   assert.equal((sent[2] as { data: { chapterId: string } }).data.chapterId, 'one');
+});
+
+test('the study tag field validates the selected option after a redraw without a change event', () => {
+  const ctrl = {
+    persistence: { getTags: () => [], canWrite: () => true },
+    data: { game: { variant: { name: 'Xiangqi' } } },
+  } as unknown as AnalyseCtrl;
+  const tags = new TagsForm(ctrl, ['RedElo', 'RedTitle', 'RedPlayerId', 'Date', 'Result']);
+  const patch = init([attributesModule]);
+  const mount = document.createElement('div');
+  document.body.append(mount);
+  let tree = patch(mount, renderPgnTags(tags, true));
+  const table = tree.elm as HTMLTableElement;
+  try {
+    const select = table.querySelector('select')!;
+    const input = table.querySelector('input')!;
+    select.value = 'RedElo';
+    select.dispatchEvent(new window.Event('change'));
+    assert.equal(document.activeElement, input);
+    input.value = 'IGM';
+    assert.equal(input.checkValidity(), false);
+    input.value = '1500';
+    assert.equal(input.checkValidity(), true);
+    select.focus();
+
+    // An option disappearing after submission can advance the selection silently.
+    select.value = 'RedTitle';
+    tree = patch(tree, renderPgnTags(tags, true));
+    assert.equal(document.activeElement, select);
+    assert.equal(input.checkValidity(), false);
+    input.value = 'IGM';
+    assert.equal(input.checkValidity(), true);
+
+    select.value = 'RedPlayerId';
+    tree = patch(tree, renderPgnTags(tags, true));
+    input.value = 'oops';
+    assert.equal(input.checkValidity(), false);
+    input.value = 'xq-db:A-b_1.2';
+    assert.equal(input.checkValidity(), true);
+
+    select.value = 'Date';
+    tree = patch(tree, renderPgnTags(tags, true));
+    assert.equal(input.title, 'yyyy.mm.dd or ????.??.??');
+    input.value = '2026.12.24';
+    assert.equal(input.checkValidity(), true);
+
+    select.value = 'Result';
+    patch(tree, renderPgnTags(tags, true));
+    assert.equal(input.hasAttribute('title'), false);
+    assert.equal(input.hasAttribute('pattern'), false);
+    assert.equal(document.activeElement, select);
+  } finally {
+    table.remove();
+  }
 });
 
 function preview(id: string, name: string): ChapterPreview {
