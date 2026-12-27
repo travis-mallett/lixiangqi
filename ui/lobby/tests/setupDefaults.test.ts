@@ -37,6 +37,29 @@ for (const [variant, fen] of [
   });
 }
 
+for (const type of ['ai', 'friend'] as const) {
+  test(`${type} handoff uses the linked position without replacing the saved one`, () => {
+    const { ctrl } = controller();
+    const store = ctrl.store[type];
+    const original = store();
+    try {
+      ctrl.openModal(type, { variant: 'fromPosition' });
+      ctrl.fen(MANCHU_START_FEN);
+      assert.equal(store().fen, MANCHU_START_FEN);
+
+      ctrl.openModal(type, { variant: 'fromPosition', fen: MINI_XIANGQI_START_FEN.replaceAll(' ', '_') });
+      ctrl.color('black');
+      assert.equal(ctrl.propsToFormData('white').get('fen'), MINI_XIANGQI_START_FEN);
+      assert.equal(store().color, 'black');
+      assert.equal(store().fen, MANCHU_START_FEN);
+      ctrl.openModal(type, { variant: 'fromPosition' });
+      assert.equal(ctrl.fen(), MANCHU_START_FEN);
+    } finally {
+      store(original);
+    }
+  });
+}
+
 for (const type of ['ai', 'hook', 'friend'] as const) {
   test(`${type} setup ignores a previously saved Jieqi variant`, () => {
     const { ctrl } = controller();

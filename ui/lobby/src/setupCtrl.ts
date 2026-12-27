@@ -184,11 +184,12 @@ export default class SetupController {
       this.fen = propWithEffect(this.fen().replace(/_/g, ' '), this.onDropdownChange);
   };
 
-  private readonly savePropsToStore = (override: Partial<SetupStore> = {}) =>
+  private readonly savePropsToStore = () =>
     this.gameType &&
     !this.startingBot &&
     this.store[this.gameType]({
-      fen: this.fen(),
+      // A position supplied by the analysis board or editor belongs to this launch only.
+      fen: this.forced?.fen ? this.store[this.gameType]().fen : this.fen(),
       timeMode: this.timeControl.mode(),
       time: this.timeControl.time(),
       increment: this.timeControl.increment(),
@@ -197,7 +198,6 @@ export default class SetupController {
       color: this.color(),
       aiLevel: this.aiLevel(),
       aiTimeControls: this.gameType === 'ai' ? this.aiTimeControls : undefined,
-      ...override,
     });
 
   private readonly onPropChange = () => {
