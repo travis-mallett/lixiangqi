@@ -653,22 +653,30 @@ final class StudyApi(
         Contribute(who.u, study):
           if data.insert then
             explorerGameHandler
-              .insert(study, Position(chapter, data.position.path), data.gameId)
+              .insert(Position(chapter, data.position.path), data.gameId)
               .flatMap:
                 case None =>
                   reloadSriBecauseOf(study, who.sri, chapter.id)
                   fufail(s"Invalid explorerGame insert $studyId $data")
-                case Some(chapter, path) =>
-                  setStudyUpdated(study)
-                  chapter.root.nodeAt(path).so { parent =>
-                    for _ <- chapterRepo.setChildren(parent.children)(chapter, path)
-                    yield sendTo(study.id)(_.reloadAll)
-                  }
+                case Some((updated, parent, branch)) =>
+                  for _ <- chapterRepo.addSubTree(updated, branch, parent, none)
+                  yield
+                    preview.invalidate(study.id)
+                    setStudyUpdated(study)
+                    sendTo(study.id)(_.reloadAll)
           else
-            explorerGameHandler
-              .quote(data.gameId)
-              .flatMapz:
-                doSetComment(study, Position(chapter, data.position.path), _, who)
+            chapter.root.nodeAt(data.position.path) match
+              case None =>
+                reloadSriBecauseOf(study, who.sri, chapter.id)
+                fufail(s"Invalid explorerGame quote $studyId $data")
+              case Some(node) =>
+                explorerGameHandler
+                  .quote(data.gameId, node.comments)
+                  .flatMapz: (comments, quote) =>
+                    for _ <- chapterRepo.setComments(comments)(chapter, data.position.path)
+                    yield
+                      sendTo(study.id)(_.setComment(data.position, quote, who))
+                      setStudyUpdated(study)
 
   def addChapter(studyId: StudyId, data: ChapterMaker.Data, sticky: Boolean, withRatings: Boolean)(
       who: Who

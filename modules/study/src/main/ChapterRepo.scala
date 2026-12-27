@@ -13,7 +13,7 @@ import reactivemongo.api.bson.*
 
 import lila.db.AsyncColl
 import lila.db.dsl.{ *, given }
-import lila.tree.{ Branch, Branches, Clock }
+import lila.tree.{ Branch, Clock }
 
 import Node.BsonFields as F
 
@@ -191,7 +191,8 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
   ): Funit =
     val parent =
       chapter.root.nodeAt(parentPath).getOrElse(throw IllegalArgumentException("Missing subtree parent"))
-    val order = parent.children.addNode(subTree).toList.map(_.id.value)
+    val siblings = parent.children.toList.map(_.id.value)
+    val order = if siblings.contains(subTree.id.value) then siblings else siblings :+ subTree.id.value
     val set = $doc(subTreeToBsonElements(parentPath, subTree)) ++
       $doc(pathToField(parentPath, F.order) -> order) ++
       $doc("denorm" -> chapter.denorm) ++
@@ -206,24 +207,6 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
         .flatMap(subTreeToBsonElements(path, _))
         .appended:
           path.toDbField -> writeBranch(subTree)
-
-  // overrides all children sub-nodes in DB! Make the tree merge beforehand.
-  def setChildren(children: Branches)(chapter: Chapter, path: UciPath): Funit =
-    val set: Bdoc = $doc(childrenTreeToBsonElements(path, children)) ++
-      $doc(pathToField(path, F.order) -> children.toList.map(_.id.value))
-    coll(_.update.one($id(chapter.id), $set(set))).void
-
-  private def childrenTreeToBsonElements(
-      parentPath: UciPath,
-      children: Branches
-  ): List[(String, Bdoc)] =
-    require(children.isEmpty || parentPath.depth < Node.MAX_PLIES, "Study exceeds maximum path depth")
-    locally:
-      for
-        node <- children.toList
-        path = parentPath + node.id
-        elems <- childrenTreeToBsonElements(path, node.children).appended(path.toDbField -> writeBranch(node))
-      yield elems
 
   private def setNodeValue[A: BSONWriter](
       field: String,

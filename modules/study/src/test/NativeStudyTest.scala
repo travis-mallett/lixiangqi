@@ -15,6 +15,24 @@ class NativeStudyTest extends munit.FunSuite:
     StudyPgnImport.result(PgnStr(text), Nil).fold(e => fail(e.value), identity)
   private def path(text: String) = UciPath(text)
 
+  test("explorer insertion starts after the last occurrence, including the final position"):
+    val loop = "b1c3/b10c8/c3b1/c8b10"
+    def game(moves: String) =
+      Root.fromPosition(Xiangqi.Position(moves = path(moves).computeIds)).fold(fail(_), identity)
+    val repeated = game(s"$loop/h3e3")
+    val root = Root.default
+    assertEquals(ExplorerGameApi.continuation(root, repeated).map(_.id.value), List("h3e3"))
+    val next = game(s"$loop/b1c3/h10g8")
+    val afterHorse = game("b1c3").lastMainlineNode
+    assertEquals(ExplorerGameApi.continuation(afterHorse, next).map(_.id.value), List("h10g8"))
+    val blackToMove = Root.fromPosition(Xiangqi.Position(initialFen = Xiangqi.startFen.replace(" w ", " b ")))
+    assertEquals(ExplorerGameApi.continuation(blackToMove.fold(fail(_), identity), repeated), Nil)
+    assertEquals(ExplorerGameApi.continuation(root, game(loop)), Nil)
+    assertEquals(ExplorerGameApi.continuation(afterHorse, game(s"$loop/b1c3")), Nil)
+    assertEquals(ExplorerGameApi.continuation(repeated.lastMainlineNode, repeated), Nil)
+    assertEquals(ExplorerGameApi.continuation(game("a4a5").lastMainlineNode, repeated), Nil)
+    assertEquals(ExplorerGameApi.continuation(root, root), Nil)
+
   test("external algebraic PGN survives study import and native re-export"):
     val chapter = imported("""[White "Alice"] [Black "Bob"] [Variant "Chinese Chess"]
 [FEN "rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR r"]

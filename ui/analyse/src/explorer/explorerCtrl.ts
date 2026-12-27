@@ -38,7 +38,7 @@ export default class ExplorerCtrl {
         gameActions: game =>
           this.root.study?.isWriting()
             ? [
-                { label: i18n.study.insertChapter, run: () => this.root.study!.explorerGame(game.id, false) },
+                { label: i18n.site.quote, run: () => this.root.study!.explorerGame(game.id, false) },
                 { label: i18n.study.insertLine, run: () => this.root.study!.explorerGame(game.id, true) },
               ]
             : [],

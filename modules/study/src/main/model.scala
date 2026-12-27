@@ -6,7 +6,18 @@ import lila.xiangqi.XiangqiJson.given
 
 import lila.tree.Branch
 
-private case class ExplorerGame(ch: StudyChapterId, path: UciPath, gameId: GameId, insert: Boolean):
+private enum ExplorerGameId:
+  case Local(id: GameId)
+  case Catalog(id: String)
+
+private object ExplorerGameId:
+  private val canonical = "g:[a-f0-9]{32}".r
+
+  def parse(value: String): Option[ExplorerGameId] =
+    if GameId.validate(GameId(value)) then Some(Local(GameId(value)))
+    else Option.when(canonical.matches(value))(Catalog(value))
+
+private case class ExplorerGame(ch: StudyChapterId, path: UciPath, gameId: ExplorerGameId, insert: Boolean):
   def chapterId = ch
   val position = Position.Ref(chapterId, path)
 

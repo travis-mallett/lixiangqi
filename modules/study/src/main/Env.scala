@@ -63,7 +63,13 @@ final class Env(
 
   private lazy val chapterMaker = wire[ChapterMaker]
 
-  private lazy val explorerGame = wire[ExplorerGameApi]
+  private lazy val explorerGame = ExplorerGameApi(
+    explorer,
+    pov => namer.playerTextBlocking(pov)(using lightUserApi.sync),
+    net.baseUrl,
+    appConfig.get[String]("explorer.internal_endpoint"),
+    ExplorerGameApi.post(ws)
+  )
 
   private lazy val studyMaker = wire[StudyMaker]
 

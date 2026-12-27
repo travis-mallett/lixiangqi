@@ -480,6 +480,7 @@ object StudySocket:
       given Reads[StudyForm.FormData] = Json.reads
       given Reads[SetTag] = Json.reads
       given Reads[Gamebook] = Json.reads
+      given Reads[ExplorerGameId] = optRead(ExplorerGameId.parse)
       given Reads[ExplorerGame] = Json.reads
 
     object Out:

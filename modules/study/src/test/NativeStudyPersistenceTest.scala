@@ -4,7 +4,7 @@ import scala.concurrent.Await
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.SystemMaterializer
 import reactivemongo.api.AsyncDriver
-import chess.format.pgn.PgnStr
+import chess.format.pgn.{ PgnStr, Tag, Tags }
 
 import lila.core.config.CollName
 import lila.db.AsyncColl
@@ -42,7 +42,7 @@ class NativeStudyPersistenceTest extends munit.FunSuite:
         StudyChapterName("Native"),
         Chapter.Setup(None, Xiangqi.Side.Red),
         root,
-        chess.format.pgn.Tags.empty,
+        Tags(List(Tag("Red", "Alice"))),
         1,
         owner,
         createdAt = nowInstant
@@ -74,12 +74,18 @@ class NativeStudyPersistenceTest extends munit.FunSuite:
         assert(!study.canContribute(reader))
         assert(study.canView(Some(reader)))
         assert(!study.canView(Some(UserId("outsider"))))
-        val promoted = root.children.promoteToMainlineAt(UciPath("a1a2")).get
-        waitFor(chapters.setChildren(promoted)(chapter, UciPath.root))
+        val parent = UciPath("a1a2")
+        val reordered = root.children.promoteToMainlineAt(parent).get
+        val promoted = chapter.copy(root = root.copy(children = reordered))
+        waitFor(chapters.update(promoted))
         assertEquals(
           waitFor(chapters.byId(chapterId)).get.root.children.toList.map(_.id.value),
           List("a1a2", "i1i2")
         )
+        val line = StudyPgnImport.result(PgnStr("1. a1a2 a10a9 2. b1c3"), Nil).toOption.get.root
+        val branch = line.nodeAt(parent).get.children.first.get
+        val extended = promoted.addNode(branch, parent).get
+        waitFor(chapters.addSubTree(extended, branch, parent, None))
         val path = UciPath("i1i2/i10i9")
         val comment = Comment(
           Comment.Id.make,
@@ -103,6 +109,8 @@ class NativeStudyPersistenceTest extends munit.FunSuite:
           )
         )
         val saved = waitFor(chapters.byId(chapterId)).get
+        assertEquals(saved.root.mainlinePath, line.mainlinePath)
+        assertEquals(saved.denorm.map(_.position.moves), Some(line.mainlinePath.computeIds))
         val savedNode = saved.root.nodeAt(path).get
         assertEquals(savedNode.comments.value, List(comment))
         assertEquals(savedNode.shapes, shapes)
