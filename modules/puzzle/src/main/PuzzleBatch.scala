@@ -35,7 +35,7 @@ final class PuzzleBatch(
   )(using me: Option[Me], perf: Perf): Fu[Vector[Puzzle]] =
     import settings.*
     if nb < 1 then fuccess(Vector.empty)
-    else if nb == 1 then selector.nextPuzzleFor(angle, color.map(some), difficulty.some).map(_.toVector)
+    else if nb == 1 then selector.nextPuzzleFor(angle, color, difficulty.some).map(_.toVector)
     else
       me.foldUse(anonApi.getBatchFor(angle, difficulty, nb, color)): me ?=>
         val tier =

@@ -32,13 +32,12 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
   private def renderShow(
       puzzle: Puz,
       angle: PuzzleAngle,
-      color: Option[Color] = None,
       replay: Option[lila.puzzle.PuzzleReplay] = None,
       langPath: Option[LangPath] = None,
       isDaily: Boolean = false
   )(using ctx: Context)(using Perf) = for
     json <- jsonView.analysis(puzzle, angle, replay)
-    settings <- ctx.user.traverse(env.puzzle.session.getSettings)
+    difficulty <- ctx.user.traverse(env.puzzle.session.getDifficulty)
     prefJson = jsonView.pref(ctx.pref)(using ctx.lang)
     page <- renderPage:
       views.puzzle.ui
@@ -46,7 +45,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
           puzzle,
           json ++ Json.obj("isDaily" -> isDaily),
           prefJson,
-          settings | PuzzleSettings.default(color),
+          PuzzleSettings(difficulty | PuzzleDifficulty.default, none),
           langPath
         )
   yield Ok.rendered(page).enforceCrossSiteIsolation
@@ -210,18 +209,15 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
       )
   }
 
-  def setDifficulty(theme: String) = AuthBody { _ ?=> me ?=>
+  def setDifficulty(theme: String) = AuthBody { _ ?=> _ ?=>
     NoBot:
       bindForm(env.puzzle.forms.difficulty)(
         doubleJsonFormError,
         diff =>
-          WithPuzzlePerf:
-            PuzzleDifficulty
-              .find(diff)
-              .so(env.puzzle.session.setDifficulty)
-              .inject:
-                Redirect(routes.Puzzle.show(theme))
-                  .withCookies(env.security.lilaCookie.session(difficultyCookie, diff))
+          // The redirect selects a path with the requested theme and the new difficulty together.
+          fuccess:
+            Redirect(routes.Puzzle.show(theme))
+              .withCookies(env.security.lilaCookie.session(difficultyCookie, diff))
       )
   }
 
@@ -311,7 +307,7 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
     fetchRateLimit(rateLimited, cost = if ctx.isAuth then 1 else 5):
       withSelection(get("angle") | "mix", 1): (angle, settings, _) =>
         WithPuzzlePerf:
-          FoundOk(selector.nextPuzzleFor(angle, settings.color.map(some), settings.difficulty.some)):
+          FoundOk(selector.nextPuzzleFor(angle, settings.color, settings.difficulty.some)):
             env.puzzle.jsonView(_, none, none)
 
   def frame = Anon:

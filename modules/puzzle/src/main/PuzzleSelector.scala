@@ -12,85 +12,61 @@ final class PuzzleSelector(
 
   import BsonHandlers.given
 
-  private enum NextPuzzleResult(val name: String):
-    case PathMissing extends NextPuzzleResult("pathMissing")
-    case PathEnded extends NextPuzzleResult("pathEnded")
-    case WrongColor(puzzle: Puzzle) extends NextPuzzleResult("wrongColor")
-    case PuzzleMissing(id: PuzzleId) extends NextPuzzleResult("puzzleMissing")
-    case PuzzleAlreadyPlayed(puzzle: Puzzle) extends NextPuzzleResult("puzzlePlayed")
-    case PuzzleFound(puzzle: Puzzle) extends NextPuzzleResult("puzzleFound")
+  import PuzzleSelector.*
 
   def nextPuzzleFor(
       angle: PuzzleAngle,
-      color: Option[Option[Color]],
+      color: Option[Color],
       difficulty: Option[PuzzleDifficulty]
   )(using me: Option[Me], perf: Perf): Fu[Option[Puzzle]] =
     me match
       case Some(me) =>
         given Me = me
-        for
-          _ <- difficulty.so(sessionApi.setDifficulty)
-          _ <- color.so(sessionApi.setAngleAndColor(angle, _))
-          puz <- nextPuzzleFor(angle)
-        yield puz
-      case None => anon.getOneFor(angle, difficulty | PuzzleDifficulty.Normal, ~color)
+        sessionApi
+          .continueOrCreateSessionFor(angle, color, difficulty)
+          .flatMap(findNextPuzzleFor(_, 0))
+          .fold(
+            err =>
+              logger.warn(s"PuzzleSelector.nextPuzzleFor ${err.getMessage}")
+              none[Puzzle]
+            ,
+            identity
+          )
+          .mon(lila.mon.puzzle.selector.user.time(angle.categ))
+      case None => anon.getOneFor(angle, difficulty | PuzzleDifficulty.Normal, color)
 
-  def nextPuzzleFor(angle: PuzzleAngle)(using Me, Perf): Fu[Option[Puzzle]] =
-    findNextPuzzleFor(angle, 0)
-      .fold(
-        err =>
-          logger.warn(s"PuzzleSelector.nextPuzzleFor ${err.getMessage}")
-          none
-        ,
-        some
-      )
-      .mon(lila.mon.puzzle.selector.user.time(angle.categ))
+  private def findNextPuzzleFor(
+      session: PuzzleSession,
+      retries: Int,
+      retryLimit: Int = initialRetryLimit
+  )(using
+      me: Me,
+      perf: Perf
+  ): Fu[Option[Puzzle]] =
+    val angle = session.path.angle
+    def retry(next: PuzzleSession, limit: Int = retryLimit): Fu[Option[Puzzle]] =
+      sessionApi.set(next)
+      findNextPuzzleFor(next, retries + 1, limit)
 
-  private def findNextPuzzleFor(angle: PuzzleAngle, retries: Int)(using me: Me, perf: Perf): Fu[Puzzle] =
-    sessionApi
-      .continueOrCreateSessionFor(angle, canFlush = retries == 0)
-      .flatMap { session =>
-        import NextPuzzleResult.*
-
-        def switchPath(reason: String)(withRetries: Int)(tier: PuzzleTier) =
-          pathApi
-            .nextFor(s"switchPath.$reason")(angle, tier, session.settings.difficulty, session.previousPaths)
-            .orFail(s"No puzzle path for selection ${me.username} $angle $tier")
-            .flatMap { pathId =>
-              val newSession = session.switchTo(pathId)
-              sessionApi.set(newSession)
-              findNextPuzzleFor(angle, retries = withRetries + 1)
-            }
-
-        def serveAndMonitor(puzzle: Puzzle) =
+    nextPuzzleResult(session).flatMap: result =>
+      result match
+        case NextPuzzleResult.PuzzleMissing(id) => logger.warn(s"Puzzle missing: $id")
+        case _ => ()
+      result.action(session.path.tier, retries, retryLimit) match
+        case Action.Serve(puzzle) =>
           val mon = lila.mon.puzzle.selector.user
           mon.retries(angle.categ).record(retries)
           mon.vote.record(100 + math.round(puzzle.vote * 100))
           mon.tier(session.path.tier.key, angle.categ, session.settings.difficulty.key).increment()
-          puzzle
-
-        nextPuzzleResult(session).flatMap:
-          case PathMissing if retries < 10 => switchPath("missing")(retries)(session.path.tier)
-          case PathMissing => fufail(s"Puzzle path missing for ${me.username} $session")
-          case PathEnded if retries < 10 => switchPath("ended")(retries)(session.path.tier)
-          case PathEnded => fufail(s"Puzzle path ended for ${me.username} $session")
-          case PuzzleMissing(id) =>
-            logger.warn(s"Puzzle missing: $id")
-            sessionApi.set(session.next)
-            findNextPuzzleFor(angle, retries + 1)
-          case PuzzleAlreadyPlayed(_) if retries < 5 =>
-            sessionApi.set(session.next)
-            findNextPuzzleFor(angle, retries = retries + 1)
-          case PuzzleAlreadyPlayed(puzzle) =>
-            session.path.tier.stepDown.fold(fuccess(serveAndMonitor(puzzle)))(switchPath("played")(retries))
-          case WrongColor(_) if retries < 10 =>
-            sessionApi.set(session.next)
-            findNextPuzzleFor(angle, retries = retries + 1)
-          case WrongColor(puzzle) =>
-            session.path.tier.stepDown
-              .fold(fuccess(serveAndMonitor(puzzle)))(switchPath("wrongColor")(retries - 5))
-          case PuzzleFound(puzzle) => fuccess(serveAndMonitor(puzzle))
-      }
+          fuccess(puzzle.some)
+        case Action.Skip => retry(session.next)
+        case Action.Switch(reason, tier, limit) =>
+          pathApi
+            .nextFor(s"switchPath.$reason")(angle, tier, session.settings.difficulty, session.previousPaths)
+            .flatMap:
+              case Some(pathId) => retry(session.switchTo(pathId), limit)
+              case None => fuccess(none)
+        case Action.Exhausted => fuccess(none)
 
   private def nextPuzzleResult(session: PuzzleSession)(using me: Me): Fu[NextPuzzleResult] =
     colls
@@ -137,10 +113,51 @@ final class PuzzleSelector(
                 .getAsOpt[List[Puzzle]]("puzzle")
                 .flatMap(_.headOption)
                 .fold[NextPuzzleResult](PuzzleMissing(puzzleId)): puzzle =>
-                  if puzzle.retired then PuzzleMissing(puzzleId)
-                  else if session.settings.color.exists(puzzle.color !=) then WrongColor(puzzle)
-                  else if doc.getAsOpt[List[Bdoc]]("round").exists(_.nonEmpty) then
-                    PuzzleAlreadyPlayed(puzzle)
-                  else PuzzleFound(puzzle)
+                  candidate(
+                    puzzle,
+                    session.settings.color,
+                    doc.getAsOpt[List[Bdoc]]("round").exists(_.nonEmpty)
+                  )
       .monValue: result =>
         lila.mon.puzzle.selector.nextPuzzleResult(result.name)
+
+private[puzzle] object PuzzleSelector:
+  private val initialRetryLimit = 10
+  private val extraColorChecks = 5
+  private val maxRetries = initialRetryLimit + extraColorChecks * (PuzzleTier.values.length - 1)
+
+  enum Action:
+    case Serve(puzzle: Puzzle)
+    case Skip
+    case Switch(reason: String, tier: PuzzleTier, retryLimit: Int)
+    case Exhausted
+
+  enum NextPuzzleResult(val name: String):
+    case PathMissing extends NextPuzzleResult("pathMissing")
+    case PathEnded extends NextPuzzleResult("pathEnded")
+    case WrongColor extends NextPuzzleResult("wrongColor")
+    case PuzzleMissing(id: PuzzleId) extends NextPuzzleResult("puzzleMissing")
+    case PuzzleAlreadyPlayed(puzzle: Puzzle) extends NextPuzzleResult("puzzlePlayed")
+    case PuzzleFound(puzzle: Puzzle) extends NextPuzzleResult("puzzleFound")
+
+    def action(tier: PuzzleTier, retries: Int, retryLimit: Int = initialRetryLimit): Action =
+      import Action.*
+      this match
+        case PuzzleFound(puzzle) => Serve(puzzle)
+        case PuzzleAlreadyPlayed(puzzle) if retries >= 5 =>
+          if retries >= initialRetryLimit then Serve(puzzle)
+          else tier.stepDown.fold[Action](Serve(puzzle))(Switch("played", _, retryLimit))
+        // Extend the search only on a color-driven descent. Keep counting every actual retry.
+        case WrongColor if retries == retryLimit && retries < maxRetries =>
+          tier.stepDown.fold[Action](Exhausted)(Switch("wrongColor", _, retryLimit + extraColorChecks))
+        case _ if retries >= retryLimit => Exhausted
+        case PathMissing => Switch("missing", tier, retryLimit)
+        case PathEnded => Switch("ended", tier, retryLimit)
+        case _ => Skip
+
+  def candidate(puzzle: Puzzle, color: Option[Color], played: => Boolean): NextPuzzleResult =
+    import NextPuzzleResult.*
+    if puzzle.retired then PuzzleMissing(puzzle.id)
+    else if color.exists(puzzle.color !=) then WrongColor
+    else if played then PuzzleAlreadyPlayed(puzzle)
+    else PuzzleFound(puzzle)

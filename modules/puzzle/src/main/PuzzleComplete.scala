@@ -94,7 +94,7 @@ final class PuzzleComplete(
                           for
                             next <- selector.nextPuzzleFor(
                               angle,
-                              none,
+                              data.color,
                               PuzzleDifficulty.fromReqSession(ctx.req)
                             )
                             nextJson <- next.traverse:
@@ -111,7 +111,7 @@ final class PuzzleComplete(
             if mobileBc then fuccess(Json.obj("user" -> false))
             else
               selector
-                .nextPuzzleFor(angle, data.color.map(some), PuzzleDifficulty.fromReqSession(ctx.req))
+                .nextPuzzleFor(angle, data.color, PuzzleDifficulty.fromReqSession(ctx.req))
                 .flatMap:
                   _.so(jsonView.analysis(_, angle))
                 .map: json =>

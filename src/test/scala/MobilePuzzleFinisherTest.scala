@@ -157,7 +157,9 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     assertEquals(await(perfs.byId(userId)).puzzle.intRating.value, initial.intRating.value + diff)
     assert(doc(history).exists(h => h.child("puzzle").nonEmpty && h.child("puzzleMate").nonEmpty))
     await(sessions.onComplete(userId, angle, deliveries.count(_.fresh)))
-    val position = await(sessions.continueOrCreateSessionFor(angle, canFlush = false)).positionInPath
+    val position = await(
+      sessions.continueOrCreateSessionFor(angle, color = None, difficulty = None)
+    ).positionInPath
     assertEquals(position, 1)
 
     // The first HTTP response was lost. A later, contradictory payload still
@@ -168,7 +170,10 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     assert(replayed.round.win.yes)
     assertEquals(replayed.diff.value, diff)
     await(sessions.onComplete(userId, angle, if replayed.fresh then 1 else 0))
-    assertEquals(await(sessions.continueOrCreateSessionFor(angle, canFlush = false)).positionInPath, position)
+    assertEquals(
+      await(sessions.continueOrCreateSessionFor(angle, color = None, difficulty = None)).positionInPath,
+      position
+    )
     assertEquals(stored, committed)
 
     val missing = solution("gone1", false)
