@@ -472,6 +472,7 @@ export default class AnalyseCtrl implements CevalHandler {
   });
 
   private readonly updateHref: () => void = debounce(() => {
+    if (this.ongoing || (this.synthetic && !this.draftName && !this.opts.inlinePgn)) return;
     if (!this.opts.inGame && !this.opts.study && !location.hash.startsWith('#analysis=')) {
       const hash = this.synthetic && this.node.ply === this.tree.root.ply ? '' : '#' + this.node.ply;
       window.history.replaceState(null, '', location.pathname + location.search + hash);
