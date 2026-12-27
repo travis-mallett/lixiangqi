@@ -27,25 +27,51 @@ object UblogAutomod:
       lockedBy: Option[UserId] = none,
       version: Int = schemaVersion
   ):
+    def withImageFlags(flags: Seq[String]): Assessment =
+      val notes = (flagged ++ flags).filter(_.nonEmpty)
+      copy(flagged = Option.when(notes.nonEmpty)(notes.mkString(", ")))
+
     def updateByLLM(llm: Assessment): Assessment =
       if lockedBy.isDefined then
         copy(
-          flagged = flagged.orElse(llm.flagged),
+          flagged = flagged.filter(_.nonEmpty).orElse(llm.flagged),
           commercial = commercial.orElse(llm.commercial)
         )
-      else
-        llm.copy(
-          quality = Quality.fromOrdinal:
-            llm.quality.ordinal.atLeast(quality.ordinal)
-        )
+      else llm
 
   private case class FuzzyResult(
       quality: String,
       flagged: Option[JsValue],
       commercial: Option[JsValue],
-      evergreen: Option[Boolean]
+      evergreen: Option[JsValue]
   )
   private given Reads[FuzzyResult] = Json.reads[FuzzyResult]
+
+  private[ublog] def normalize(rsp: JsObject): Option[Assessment] =
+    rsp
+      .asOpt[FuzzyResult]
+      .flatMap: res =>
+        Quality
+          .fromName(res.quality.trim.toLowerCase(java.util.Locale.ROOT))
+          .map: q =>
+            import Quality.*
+            Assessment(
+              quality = q,
+              evergreen = if q == good || q == great then res.evergreen.flatMap(asBoolean) else none,
+              flagged = fixString(res.flagged),
+              commercial = if q != spam then fixString(res.commercial) else none
+            )
+
+  private def asBoolean(value: JsValue): Option[Boolean] = value match
+    case JsBoolean(v) => Some(v)
+    case JsString(s) => s.trim.toBooleanOption
+    case _ => None
+
+  private def fixString(field: Option[JsValue]): Option[String] =
+    val isBad = (v: String) => Set("none", "false", "").exists(_.equalsIgnoreCase(v))
+    field match
+      case Some(JsString(value)) => value.trim().some.filterNot(isBad)
+      case _ => none
 
 private final class UblogAutomod(
     automod: lila.report.Automod,
@@ -95,25 +121,4 @@ private final class UblogAutomod(
       .zip(assessText)
       .map: (imgs, text) =>
         val flags = imgs.flatMap(_.automod).flatMap(_.flagged)
-        text.map(t => t.copy(flagged = (t.flagged ++ flags).mkString(", ").some))
-
-  private def normalize(rsp: JsObject): Option[Assessment] =
-    rsp
-      .asOpt[FuzzyResult]
-      .flatMap: res =>
-        Quality
-          .fromName(res.quality)
-          .map: q =>
-            import Quality.*
-            Assessment(
-              quality = q,
-              evergreen = if q == good || q == great then res.evergreen else none,
-              flagged = fixString(res.flagged),
-              commercial = if q != spam then fixString(res.commercial) else none
-            )
-
-  private def fixString(field: Option[JsValue]): Option[String] = // LLM make poopy
-    val isBad = (v: String) => Set("none", "false", "").exists(_.equalsIgnoreCase(v))
-    field match
-      case Some(JsString(value)) => value.trim().some.filterNot(isBad)
-      case _ => none
+        text.map(_.withImageFlags(flags))

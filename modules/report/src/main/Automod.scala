@@ -1,10 +1,12 @@
 package lila.report
 
+import com.fasterxml.jackson.databind.{ DeserializationFeature, ObjectMapper }
 import play.api.{ ConfigLoader, Configuration }
 import play.api.libs.json.*
 import play.api.libs.ws.{ StandaloneWSClient, StandaloneWSResponse }
 import play.api.libs.ws.JsonBodyWritables.*
 import play.api.libs.ws.JsonBodyReadables.*
+import scala.util.Try
 
 import lila.common.autoconfig.AutoConfig
 import lila.common.config.given
@@ -135,13 +137,41 @@ final class Automod(
   private def extractJsonFromResponse(rsp: StandaloneWSResponse): Either[String, JsObject] =
     for
       _ <- Either.cond(rsp.status == 200, (), s"API error ${rsp.status}")
-      choices <- (rsp.body \ "choices").asOpt[List[JsObject]].toRight("No choices in response")
+      body <- Try(rsp.body[JsValue]).toEither.left.map(_ => "Invalid response body")
+      choices <- (body \ "choices").asOpt[List[JsObject]].toRight("No choices in response")
       best <- choices.headOption.toRight("Empty choices in response")
-      msg <- (best \ "message" \ "content").validate[String].asEither.left.map(_.toString)
-      trimmed = msg.slice(msg.indexOf('{', msg.indexOf("</think>")), msg.lastIndexOf('}') + 1)
-      res <- Json.parse(trimmed).asOpt[JsObject].toRight("Invalid JSON in response")
+      msg <- (best \ "message" \ "content").asOpt[String].toRight("Missing response content")
+      res <- Automod.extractJsonFromResponse(msg)
     yield res
 
 private object Automod:
   case class Config(val url: String, val apiKey: Secret)
   given ConfigLoader[Config] = AutoConfig.loader[Config]
+
+  // The default Jackson reader accepts a complete first value followed by more input.
+  private val reader = new ObjectMapper()
+    .registerModule(new play.api.libs.json.jackson.PlayJsonMapperModule(JsonConfig()))
+    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+    .readerFor(classOf[JsValue])
+  private val fence = """(?is)```(?:json)?[ \t]*\r?\n(.*)\r?\n```""".r
+  private val open = "<think>"
+  private val close = "</think>"
+
+  @scala.annotation.tailrec
+  private def finalMessage(text: String): Either[String, String] =
+    if text.startsWith(open) then
+      val end = text.indexOf(close)
+      if end < 0 then Left("Truncated reasoning block in LLM response")
+      else if text.substring(open.length, end).contains(open) then Left("Nested reasoning in response")
+      else finalMessage(text.substring(end + close.length).stripLeading)
+    else if text.contains(open) || text.contains(close) then Left("Unexpected reasoning in response")
+    else Right(text)
+
+  def extractJsonFromResponse(content: String): Either[String, JsObject] =
+    finalMessage(content.strip).flatMap: message =>
+      val payload = message match
+        case fence(json) => json
+        case _ => message
+      Try(reader.readValue[JsValue](payload)).toOption
+        .collect { case obj: JsObject => obj }
+        .toRight("Invalid JSON object in response")
