@@ -1,6 +1,5 @@
 package controllers
 
-import cats.mtl.Handle.*
 import play.api.data.Form
 import play.api.libs.json.*
 import play.api.mvc.*
@@ -352,12 +351,14 @@ final class Account(
       case None if get("username").isEmpty =>
         Ok.page(views.account.security.emailConfirmHelp(helpForm, none))
       case None =>
-        bindForm(helpForm)(
-          err => BadRequest.page(views.account.security.emailConfirmHelp(err, none)),
-          username =>
-            getStatus(env.user.api, env.user.repo, username).flatMap: status =>
-              Ok.page(views.account.security.emailConfirmHelp(helpForm.fill(username), status.some))
-        )
+        limited(ctx.req, rateLimited):
+          bindForm(helpForm)(
+            err => BadRequest.page(views.account.security.emailConfirmHelp(err, none)),
+            username =>
+              getStatus(env.user.repo, username, ctx.req).flatMap: status =>
+                Ok.page(views.account.security.emailConfirmHelp(helpForm.fill(username), status.some))
+                  .map(_.hasPersonalData)
+          )
 
   private def totp = env.security.totp
 
@@ -580,12 +581,12 @@ final class Account(
       yield NoContent
   }
 
-  private def renderReopen(form: Option[Form[Reopen]], msg: Option[String])(using Context) =
-    pages.reopen.form(form | env.security.forms.reopen, msg)
+  private def renderReopen(form: Option[Form[Reopen]])(using Context) =
+    pages.reopen.form(form | env.security.forms.reopen)
 
   def reopen = Open:
     auth.RedirectToProfileIfLoggedIn:
-      Ok.async(renderReopen(none, none))
+      Ok.async(renderReopen(none))
 
   def reopenApply = OpenBody:
     env.security.turnstile.verify().flatMap {
@@ -593,22 +594,16 @@ final class Account(
         env.security.forms.reopen
           .bindFromRequest()
           .fold(
-            err => BadRequest.async(renderReopen(err.some, none)),
+            err => BadRequest.async(renderReopen(err.some)),
             data =>
-              allow:
-                env.security.reopen
-                  .prepare(data.username, data.email, env.mod.logApi.closedByMod)
-                  .flatMap: user =>
-                    env.security.loginToken.rateLimit[Result](user, data.email, ctx.req, rateLimited):
-                      lila.mon.user.auth.reopenRequest("success").increment()
-                      env.security.reopen
-                        .send(user, data.email)
-                        .inject(Redirect(routes.Account.reopenSent))
-              .rescue: (code, msg) =>
-                lila.mon.user.auth.reopenRequest(code).increment()
-                BadRequest.async(renderReopen(none, msg.some))
+              env.security.accountRecovery
+                .links[Result](data.email, req.ipAddress, rateLimited)(_ =>
+                  Redirect(routes.Account.reopenSent)
+                )(
+                  env.security.reopen.prepare(data.username, data.email, env.mod.logApi.closedByMod)
+                )(env.security.reopen.send)
           )
-      else BadRequest.async(renderReopen(none, none))
+      else BadRequest.async(renderReopen(none))
     }
 
   def reopenSent = Open:

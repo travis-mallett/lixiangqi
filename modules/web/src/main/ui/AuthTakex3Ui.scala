@@ -61,7 +61,6 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
       Option[ValidReferrer]
   )(using Context, Option[AuthCustomUi]) =
     given Translate = oauthClientLanguage
-    val blankedPasswordError = form.globalError.exists(_.messages.contains("blankedPassword"))
     Page(trans.site.signIn.txt())
       .js(esmInit("bits.auth", "login"))
       .css("bits.auth")
@@ -76,17 +75,7 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
             action := addReferrer(routes.Auth.authenticateTakex3.url)
           )(
             div(cls := "one-factor")(
-              if blankedPasswordError then
-                div(cls := "auth-login__blanked")(
-                  p(trans.site.blankedPassword()),
-                  a(
-                    href := addReferrer(routes.Auth.passwordResetTakex3.url),
-                    cls := "button button-no-upper"
-                  )(
-                    trans.site.passwordReset()
-                  )
-                )
-              else authGlobalError(form),
+              authGlobalError(form),
               form3.group(form("username"), trans.site.usernameOrEmail.txt()): f =>
                 div(cls := "text-wrapper")(
                   form3.input(f)(

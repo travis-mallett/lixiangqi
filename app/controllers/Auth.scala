@@ -518,24 +518,20 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
             .fold(
               err => renderPasswordReset(err.some, fail = "".some, variant).map { BadRequest.rendered(_) },
               data =>
-                env.security.passwordReset
-                  .limiter(data.email -> req.ipAddress, badRequest("Too many requests")):
-                    def sent = redirectWithReferrer(passwordResetSentRoute(variant))
-                      .flashing(resetAddressKey -> data.email.value)
+                env.security.accountRecovery
+                  .resets[Result](data.email, req.ipAddress, badRequest("Too many requests"))(submitted =>
+                    redirectWithReferrer(passwordResetSentRoute(variant))
+                      .flashing(resetAddressKey -> submitted.value)
                       .hasPersonalData
-                    env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
-                      case Some(user, storedEmail) =>
-                        lila.mon.user.auth.passwordResetRequest("success").increment()
-                        for _ <- env.security.passwordReset.send(
-                            user,
-                            storedEmail,
-                            origin = passwordResetOrigin(variant)
-                          )
-                        yield sent
-                      case _ =>
-                        lila.mon.user.auth.passwordResetRequest("noEmail").increment()
-                        sent.toFuccess
-                    }
+                  )(
+                    env.user.repo
+                      .recoverableWithEmail(data.email.normalize)
+                      .addEffect: found =>
+                        lila.mon.user.auth
+                          .passwordResetRequest(if found.isDefined then "success" else "noEmail")
+                          .increment()
+                  ): (user, stored) =>
+                    env.security.passwordReset.send(user, stored, origin = passwordResetOrigin(variant))
             )
         else badRequest("Invalid captcha")
 
@@ -704,13 +700,12 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
             .fold(
               err => BadRequest.async(renderMagicLink(err.some, fail = true)),
               data =>
-                env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
-                  case Some(user, storedEmail) =>
-                    env.security.loginToken.rateLimit[Result](user, storedEmail, ctx.req, rateLimited):
-                      for _ <- env.security.loginToken.send(user, storedEmail)
-                      yield Redirect(routes.Auth.magicLinkSent)
-                  case _ => Redirect(routes.Auth.magicLinkSent)
-                }
+                env.security.accountRecovery
+                  .links[Result](data.email, req.ipAddress, rateLimited)(_ =>
+                    Redirect(routes.Auth.magicLinkSent)
+                  )(
+                    env.user.repo.recoverableWithEmail(data.email.normalize)
+                  )(env.security.loginToken.send)
             )
         else BadRequest.async(renderMagicLink(none, fail = true))
       }

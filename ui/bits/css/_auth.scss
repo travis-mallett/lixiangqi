@@ -233,15 +233,6 @@ $auth-input-bg: rgb(26 22 16 / 1);
         font-weight: normal;
       }
     }
-
-    &__blanked {
-      @extend %box-radius;
-
-      margin-bottom: 2em;
-      padding: 1em 2em;
-      background: $c-bg-zebra;
-      border: 2px solid $c-bad;
-    }
   }
 
   &-signup--simple .agreement {

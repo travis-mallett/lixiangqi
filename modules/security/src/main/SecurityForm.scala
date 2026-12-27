@@ -43,10 +43,12 @@ final class SecurityForm(
 
   private[security] val sendableEmail = anyEmail.verifying(emailValidator.sendableConstraint)
 
-  private def fullyValidEmail(using me: Option[Me]) = sendableEmail
+  private val acceptableEmail = sendableEmail
     .verifying(emailValidator.plusConstraint)
     .verifying(emailValidator.withAcceptableDns)
-    .verifying(emailValidator.uniqueConstraint(me))
+
+  private def fullyValidEmail(using me: Option[Me]) =
+    acceptableEmail.verifying(emailValidator.uniqueConstraint(me))
 
   private val preloadEmailDnsForm = Form(single("email" -> sendableEmail))
 
@@ -96,7 +98,11 @@ final class SecurityForm(
           case play.api.data.validation.Invalid(e :: _) =>
             lila.core.i18n.I18nKey(e.message).txt(e.args*)
 
-    val emailCheck = Form(single("email" -> fullyValidEmail(using none)))
+    val emailCheck = Form(single("email" -> emailField))
+    val registrationCode = Form(single("email" -> acceptableEmail))
+
+    private[security] def available(email: EmailAddress): Fu[Boolean] =
+      emailValidator.uniqueAsync(email, none)
 
     private val agreementBool = boolean.verifying(b => b)
 
@@ -107,11 +113,21 @@ final class SecurityForm(
     )(AgreementData.apply)(unapply)
 
     def full(simpleSignup: Option[SimpleSignup], external: Boolean = false): SignupForm =
+      build(simpleSignup, external, emailField)
+
+    // Native signups check availability only after the email proof has been verified.
+    private[security] def mobile(external: Boolean): SignupForm = build(none, external, acceptableEmail)
+
+    private def build(
+        simpleSignup: Option[SimpleSignup],
+        external: Boolean,
+        email: Mapping[EmailAddress]
+    ): SignupForm =
       val base = Form:
         mapping(
           "username" -> uniqueUsername,
           "password" -> (if external then ignored("") else newPasswordField),
-          "email" -> emailField,
+          "email" -> email,
           "agreement" -> agreement,
           "fp" -> optional(nonEmptyText),
           "country" -> signupCountryMapping

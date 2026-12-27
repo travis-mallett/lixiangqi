@@ -613,6 +613,9 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   private def pendingEmail(id: UserId, email: EmailAddress): Bdoc =
     registeredEmail(id, email) ++ $doc(F.mustConfirmEmail.$exists(true))
 
+  def pendingSignup(id: UserId, email: EmailAddress, proof: String): Fu[Option[User]] =
+    coll.one[User](pendingEmail(id, email) ++ enabledSelect ++ $doc(F.signupProof -> proof))
+
   def correctEmail(id: UserId, old: EmailAddress, email: EmailAddress, proof: String): Fu[Boolean] =
     changeEmail(id, email, pendingEmail(id, old) ++ $doc(F.signupProof -> proof))
 

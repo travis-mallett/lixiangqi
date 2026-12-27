@@ -7,8 +7,6 @@ import lila.core.config.*
 import lila.core.i18n.I18nKey.emails as trans
 import lila.mailer.Mailer
 import lila.user.{ User, UserRepo }
-import lila.core.net.IpAddress
-import lila.memo.RateLimit
 
 object PasswordReset:
 
@@ -20,7 +18,7 @@ final class PasswordReset(
     userRepo: UserRepo,
     routeUrl: RouteUrl,
     tokenerSecret: Secret
-)(using Executor, lila.core.i18n.Translator, lila.core.config.RateLimit):
+)(using Executor, lila.core.i18n.Translator):
 
   import Mailer.html.*
   import PasswordReset.Origin
@@ -59,11 +57,6 @@ ${trans.common_orPaste.txt()}"""),
       .flatMapz(userRepo.recoverableById)
       .recover:
         case _: reactivemongo.api.bson.exceptions.BSONValueNotFoundException => none
-
-  val limiter: RateLimit.RateLimiter[(EmailAddress, IpAddress)] = RateLimit.combine(
-    RateLimit[EmailAddress](credits = 3, duration = 1.day, key = "password.reset.email"),
-    RateLimit[IpAddress](credits = 20, duration = 1.day, key = "password.reset.ip")
-  )
 
   private val tokener = StringToken.withLifetimeAndFutureValue[UserId](
     secret = tokenerSecret,

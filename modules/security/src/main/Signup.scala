@@ -108,7 +108,7 @@ final class Signup(
       blind: Boolean,
       simpleSignup: Option[lila.oauth.OAuthSignedClient.SimpleSignup],
       verifyEmail: Option[EmailAddress => Boolean],
-      externalIdentity: Option[ExternalLogin.Identity] = None
+      externalIdentity: Option[ExternalLogin.Identity]
   )(using
       req: Request[?],
       lang: Lang,
@@ -120,6 +120,9 @@ final class Signup(
     else simpleSignup.fold("website")(_.client.clientId.value)
     val turnstileSuccess = if simpleSignup.isDefined || verifyEmail.isDefined then fuccess(true)
     else turnstile.verify()
+    lazy val form =
+      if verifyEmail.isDefined then forms.signup.mobile(externalIdentity.isDefined).form
+      else forms.signup.full(simpleSignup, external = externalIdentity.isDefined).form
     turnstileSuccess
       .flatMap: turnstileSuccess =>
         if !turnstileSuccess then fuccess(Signup.Result.TurnstileFail)
@@ -134,9 +137,7 @@ final class Signup(
               (disposableEmailAttempt.prevAttempts(username, ip).size > 0).so:
                 verifyMail.refreshIfOk(emailDomain)
             _ <- forms.preloadEmailDns()
-            res <- forms.signup
-              .full(simpleSignup, external = externalIdentity.isDefined)
-              .form
+            res <- form
               .bindFromRequest()
               .fold[Fu[Signup.Result]](
                 err =>
@@ -145,9 +146,7 @@ final class Signup(
                     Signup.Result.FormInvalid(err.tap(signupErrLog))
                 ,
                 data =>
-                  if verifyEmail.exists(verify => !verify(data.email)) then
-                    fuccess(Signup.Result.EmailCodeInvalid)
-                  else
+                  Signup.withVerifiedEmail(data.email, verifyEmail, form, forms.signup.available(data.email)):
                     dedupCache.getFuture(
                       (data, client, externalIdentity.map(_.key)),
                       _ =>
@@ -213,22 +212,11 @@ final class Signup(
             res
       .recover { case lila.core.security.SubmissionRejected(code) =>
         Signup.Result.FormInvalid(
-          forms.signup
-            .full(simpleSignup, external = externalIdentity.isDefined)
-            .form
-            .bindFromRequest()
-            .withError("picture", code)
+          form.bindFromRequest().withError("picture", code)
         )
       }
       .recover(
-        lila.db.recoverDuplicateKey(_ =>
-          Signup.Result.FormInvalid(
-            forms.signup
-              .full(simpleSignup, external = externalIdentity.isDefined)
-              .form
-              .withGlobalError("usernameAlreadyUsed")
-          )
-        )
+        lila.db.recoverDuplicateKey(_ => Signup.duplicateUsername(form))
       )
 
   private def signupPicture(using req: Request[?]): Fu[Option[lila.memo.ProfilePictureUpload]] =
@@ -330,6 +318,28 @@ final class Signup(
     loggerAuth.info(s"$user $email $msg")
 
 object Signup:
+
+  private def duplicateUsername(form: Form[?]) =
+    Result.FormInvalid(form.withGlobalError("usernameAlreadyUsed"))
+
+  private[security] def withVerifiedEmail(
+      email: EmailAddress,
+      verify: Option[EmailAddress => Boolean],
+      form: Form[?],
+      available: => Fu[Boolean]
+  )(register: => Fu[Result])(using Executor): Fu[Result] =
+    verify match
+      case None => register // Web signup has already checked uniqueness in the form.
+      case Some(check) if !check(email) => fuccess(Result.EmailCodeInvalid)
+      case Some(_) =>
+        def duplicateEmail = Result.FormInvalid(form.withError("email", "error.email_unique"))
+        available.flatMap:
+          if _ then
+            // Another registration can claim this address between the check and the insert.
+            register.recoverWith:
+              lila.db.recoverDuplicateKey: _ =>
+                available.map(free => if free then duplicateUsername(form) else duplicateEmail)
+          else fuccess(duplicateEmail)
 
   enum Result(val key: String):
     case FormInvalid(err: Form[?]) extends Result("formError")

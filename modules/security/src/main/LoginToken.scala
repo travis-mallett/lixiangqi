@@ -15,7 +15,7 @@ final class LoginToken(
     userRepo: UserRepo,
     routeUrl: RouteUrl,
     tokenerSecret: Secret
-)(using Executor, lila.core.i18n.Translator, lila.core.config.RateLimit):
+)(using Executor, lila.core.i18n.Translator):
 
   private val tokener = LoginToken.tokener(tokenerSecret)
 
@@ -57,39 +57,6 @@ ${trans.common_orPaste.txt()}"""),
 
   def confirm(token: String, user: User, code: lila.user.TotpToken): Fu[AccountRecovery.Result[User]] =
     recovery.login(user, token.sha256.hex, code)
-
-  object rateLimit:
-
-    import play.api.mvc.RequestHeader
-    import lila.memo.RateLimit
-    import lila.common.HTTPRequest
-    import lila.core.net.IpAddress
-
-    private lazy val rateLimitPerIP = RateLimit[IpAddress](
-      credits = 5,
-      duration = 1.hour,
-      key = "login.magicLink.ip"
-    )
-
-    private lazy val rateLimitPerUser = RateLimit[UserId](
-      credits = 3,
-      duration = 1.hour,
-      key = "login.magicLink.user"
-    )
-
-    private lazy val rateLimitPerEmail = RateLimit[String](
-      credits = 3,
-      duration = 1.hour,
-      key = "login.magicLink.email"
-    )
-
-    def apply[A](user: User, email: EmailAddress, req: RequestHeader, default: => Fu[A])(
-        run: => Fu[A]
-    ): Fu[A] =
-      rateLimitPerUser(user.id, default):
-        rateLimitPerEmail(email.value, default):
-          rateLimitPerIP(HTTPRequest.ipAddress(req), default):
-            run
 
 private[security] object LoginToken:
   def tokener(secret: Secret)(using Executor) =

@@ -165,14 +165,11 @@ final class AccountSecurity(helpers: Helpers)(
           ),
           div(cls := "replies"):
             status.map:
-              case Status.NoSuchUser(name) =>
+              case Status.Instructions =>
                 frag(
-                  p(trans.site.usernameNotFound(strong(name))),
-                  p(
-                    a(href := routes.Auth.signup)(
-                      trans.site.usernameCanBeUsedForNewAccount()
-                    )
-                  )
+                  p(trans.site.emailCanTakeSomeTime()),
+                  p(trans.site.refreshInboxAfterFiveMinutes()),
+                  p(trans.site.checkSpamFolder())
                 )
               case Status.EmailSent(name, email, sendTo) =>
                 val mailto = s"mailto:$sendTo?subject=Confirm+account+$name"
@@ -192,15 +189,5 @@ final class AccountSecurity(helpers: Helpers)(
                       trans.site.send()
                   )
                 )
-              case Status.Confirmed(name) =>
-                frag(
-                  p(trans.site.accountConfirmed(strong(name))),
-                  p(trans.site.accountCanLogin(a(href := routes.Auth.login)(name))),
-                  p(trans.site.accountConfirmationEmailNotNeeded())
-                )
-              case Status.Closed(name) =>
-                p(trans.site.accountClosed(strong(name)))
-              case Status.NoEmail(name) =>
-                p(trans.site.accountRegisteredWithoutEmail(strong(name)))
         )
       )

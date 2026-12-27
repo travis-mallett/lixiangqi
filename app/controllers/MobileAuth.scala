@@ -171,8 +171,6 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
                           val code = lila.security.LoginCandidate.totpError(form) match
                             case Some("MissingTotpToken") => "missing_totp"
                             case Some("InvalidTotpToken") => "invalid_totp"
-                            case _ if form.errors.exists(_.message == "blankedPassword") =>
-                              "password_reset_required"
                             case _ if form.errors.exists(_.message == "validation:weakPasswordNeedsReset") =>
                               "password_reset_required"
                             case _
@@ -191,7 +189,7 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
   def registrationCode = AnonBodyOf(parse.formUrlEncoded(16384)): _ =>
     allowed(registering = true):
       env.security.forms.preloadEmailDns() >>
-        env.security.forms.signup.emailCheck
+        env.security.forms.signup.registrationCode
           .bindFromRequest()
           .fold(
             form => fuccess(invalid(form)),

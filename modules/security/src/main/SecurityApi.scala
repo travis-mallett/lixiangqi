@@ -83,33 +83,32 @@ final class SecurityApi(
       .match
         case Some(email) => authenticator.loginCandidateByEmail(email.normalize)
         case None => str.into(UserStr).validateId.so(authenticator.loginCandidateById)
-      .map(_.filter(_.user.isnt(UserId.lichess)))
-      .flatMap:
-        _.so: candidate =>
-          must2fa(req, pwned).map:
-            _.fold(candidate.some): p =>
-              lila.mon.security.login.proxy(p.value).increment()
-              candidate.copy(must2fa = true).some
-      .flatMap:
-        case None => fuccess(InvalidUsernameOrPassword)
-        case Some(candidate) =>
-          val credentials = PasswordAndToken(data.password, data.token.map(lila.user.TotpToken.apply))
-          candidate
-            .authenticate(credentials, totp)
-            .map:
-              case BlankedPassword =>
-                lila.common.Bus.pub(LoginWithBlankedPassword(candidate.user.id))
-                BlankedPassword
-              case Success(user) if mode.isProd && PasswordCheck.isWeak(data.password, str.value) =>
-                lila.common.Bus.pub(LoginWithWeakPassword(user.id))
-                WeakPassword
-              case result => result
+      .zip(must2fa(req, pwned))
+      .flatMap: (found, required) =>
+        val candidate = found
+          .filter(_.user.isnt(UserId.lichess))
+          .map: login =>
+            required.fold(login): proxy =>
+              lila.mon.security.login.proxy(proxy.value).increment()
+              login.copy(must2fa = true)
+        val credentials = PasswordAndToken(data.password, data.token.map(lila.user.TotpToken.apply))
+        authenticator
+          .authenticateLogin(candidate, credentials, totp)
+          .map:
+            case InvalidUsernameOrPassword =>
+              candidate
+                .filter(_.isBlanked)
+                .foreach(c => lila.common.Bus.pub(LoginWithBlankedPassword(c.user.id)))
+              InvalidUsernameOrPassword
+            case Success(user) if mode.isProd && PasswordCheck.isWeak(data.password, str.value) =>
+              lila.common.Bus.pub(LoginWithWeakPassword(user.id))
+              WeakPassword
+            case result => result
       .map:
         case Success(user) => Right(user)
         case error =>
           val message = error match
             case InvalidUsernameOrPassword => "invalidUsernameOrPassword"
-            case BlankedPassword => "blankedPassword"
             case WeakPassword => "validation:weakPasswordNeedsReset"
             case Must2fa => "validation:twoFactorRequiredOnNetwork"
             case other => other.toString

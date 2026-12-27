@@ -69,7 +69,6 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
       Option[ValidReferrer]
   )(using ctx: Context, custom: Option[AuthCustomUi]) =
     given Translate = oauthClientLanguage
-    val blankedPasswordError = form.globalError.exists(_.messages.contains("blankedPassword"))
     Page(trans.site.signIn.txt())
       .js(esmInit("bits.auth", "login"))
       .css("bits.auth")
@@ -83,14 +82,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
             action := addReferrer(routes.Auth.authenticate.url)
           )(
             div(cls := "one-factor")(
-              if blankedPasswordError then
-                div(cls := "auth-login__blanked")(
-                  p(trans.site.blankedPassword()),
-                  a(href := routes.Auth.passwordReset, cls := "button button-no-upper")(
-                    trans.site.passwordReset()
-                  )
-                )
-              else authGlobalError(form),
+              authGlobalError(form),
               form3.group(form("username"), trans.site.usernameOrEmail()): f =>
                 div(cls := "text-wrapper")(
                   form3.input(f)(autofocus, required, autocomplete := "username", testId("username")),

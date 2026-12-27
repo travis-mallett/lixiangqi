@@ -1,6 +1,9 @@
 package lila.security
 
+import lila.core.email.NormalizedEmailAddress
+import lila.core.net.IpAddress
 import lila.core.security.ClearPassword
+import lila.memo.RateLimit
 import lila.user.{ TotpToken, UserRepo }
 
 object AccountRecovery:
@@ -9,11 +12,39 @@ object AccountRecovery:
     case Challenge(invalid: Boolean)
     case Confirmed(value: A)
 
+  final class Requests private[security] (key: String, ipCredits: Int, duration: FiniteDuration)(using
+      Executor,
+      lila.core.config.RateLimit
+  ):
+    private val perIP = RateLimit[IpAddress](ipCredits, duration, s"$key.ip")
+    private val perEmail = RateLimit[NormalizedEmailAddress](3, duration, s"$key.email", log = false)
+    private val perUser = RateLimit[UserId](3, duration, s"$key.user")
+
+    // Only the submitted address and the caller's IP can affect the public response.
+    // Lookup, the account's delivery quota and mail transport run independently.
+    def apply[A](email: EmailAddress, ip: IpAddress, limited: => Fu[A])(
+        accepted: EmailAddress => A
+    )(lookup: => Fu[Option[(User, EmailAddress)]])(send: (User, EmailAddress) => Funit): Fu[A] =
+      perIP(ip, limited):
+        perEmail(email.normalize.eliminateDomainAlias, limited):
+          scala.concurrent.Future
+            .delegate(lookup)
+            .flatMap:
+              _.so: (user, stored) =>
+                perUser(user.id, funit)(send(user, stored))
+            .failed
+            .foreach(err => logger.warn(s"$key delivery failed: ${err.getClass.getSimpleName}"))
+          fuccess(accepted(email))
+
 final class AccountRecovery(users: UserRepo, totp: TotpVerifier, authenticator: Authenticator)(using
-    Executor
+    Executor,
+    lila.core.config.RateLimit
 ):
   import AccountRecovery.Result
   import Result.*
+
+  val links = AccountRecovery.Requests("login.magicLink", 5, 1.hour)
+  val resets = AccountRecovery.Requests("password.reset", 20, 1.day)
 
   private def confirm[A](user: User, code: Option[TotpToken])(run: => Fu[Option[A]]): Fu[Result[A]] =
     if user.totpSecret.isDefined && code.isEmpty then fuccess(Challenge(false))

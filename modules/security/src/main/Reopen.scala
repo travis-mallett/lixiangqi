@@ -1,10 +1,11 @@
 package lila.security
 
+import cats.mtl.Handle.*
 import play.api.i18n.Lang
 import scalatags.Text.all.*
 
 import lila.core.config.*
-import lila.core.i18n.I18nKey.{ emails as trans, validation }
+import lila.core.i18n.I18nKey.emails as trans
 import lila.mailer.Mailer
 import lila.user.{ User, UserRepo }
 
@@ -22,28 +23,34 @@ final class Reopen(
       u: UserStr,
       email: EmailAddress,
       closedByMod: User => Fu[Boolean]
-  )(using Lang): FuRaise[(String, String), User] = for
+  ): Fu[Option[(User, EmailAddress)]] =
+    allow:
+      eligible(u, email, closedByMod).map(_.some)
+    .rescue: code =>
+      lila.mon.user.auth.reopenRequest(code).increment()
+      fuccess(none)
+
+  private def eligible(
+      u: UserStr,
+      email: EmailAddress,
+      closedByMod: User => Fu[Boolean]
+  ): FuRaise[String, (User, EmailAddress)] = for
     existing <- userRepo.byEmail(email.normalize)
-    _ <- raiseIf(existing.exists(_.enabled.yes)):
-      "emailUsed" -> validation.reopenEmailAlreadyInUse.txt()
+    _ <- raiseIf(existing.exists(_.enabled.yes))("emailUsed")
     user <- userRepo.byId(u)
-    user <- user.raiseIfNone("noUser" -> validation.reopenNoAccount.txt())
-    _ <- raiseIf(user.enabled.yes):
-      "alreadyActive" -> validation.reopenAlreadyActive.txt()
+    user <- user.raiseIfNone("noUser")
+    _ <- raiseIf(user.enabled.yes)("alreadyActive")
     userEmail <- userRepo.currentOrPrevEmail(user.id)
-    userEmail <- userEmail.raiseIfNone:
-      "noEmail" -> validation.reopenNoEmail.txt()
-    _ <- raiseIf(!email.similarTo(userEmail)):
-      "differentEmail" -> validation.reopenDifferentEmail.txt()
+    userEmail <- userEmail.raiseIfNone("noEmail")
+    _ <- raiseIf(!email.similarTo(userEmail))("differentEmail")
     modClosed <- closedByMod(user)
-    _ <- raiseIf(modClosed):
-      "nope" -> validation.reopenClosedByModerator.txt()
+    _ <- raiseIf(modClosed)("nope")
     recoverable <- userRepo.canRecover(user.id)
-    _ <- raiseIf(!recoverable):
-      "nope" -> validation.reopenClosedForever.txt()
-  yield user
+    _ <- raiseIf(!recoverable)("nope")
+  yield user -> userEmail
 
   def send(user: User, email: EmailAddress)(using lang: Lang): Funit =
+    lila.mon.user.auth.reopenRequest("success").increment()
     tokener.make(user.id).flatMap { token =>
       lila.mon.email.send.reopen.increment()
       val url = routeUrl(routes.Account.reopenLogin(token))
