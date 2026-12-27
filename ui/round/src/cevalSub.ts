@@ -16,10 +16,8 @@ export function subscribe(ctrl: RoundController): void {
   // bots can cheat alright
   if (ctrl.data.player.user?.title === 'BOT') return;
 
-  // Notify tabs to disable ceval. Unless this game is loaded directly on a
-  // position being analysed, there is plenty of time (7 moves, in most cases)
-  // for this to take effect.
-  storage.fire('ceval.disable');
+  // An empty position tells other tabs to release their engine without announcing a board.
+  storage.fire('ceval.fen');
 
   storage.make('ceval.fen').listen(e => {
     const d = ctrl.data,
