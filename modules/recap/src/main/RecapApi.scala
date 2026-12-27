@@ -28,11 +28,9 @@ final class RecapApi(
         Availability.Available(data.add("costs" -> costs.some))
     case av => fuccess(av)
 
-  // waits until the recap is computed
-  def awaiter[C: Writes](user: User, counter: Int = 0)(getCosts: => Fu[C]): Fu[JsObject] =
-    availability(user)(getCosts).flatMap:
-      case Recap.Availability.Available(data) => fuccess(data)
-      case Recap.Availability.Queued(_) =>
-        if counter < 100
-        then delay(1.second)(awaiter(user, counter + 1)(getCosts))
-        else fufail(LilaException(s"Recap awaiter timeout for ${user.id}"))
+  // The controller already checked availability. Wait before querying the queue again.
+  def awaiter[C: Writes](user: User, remaining: Int = 60)(getCosts: => Fu[C]): Fu[JsObject] =
+    delay(2.seconds)(availability(user)(getCosts)).flatMap:
+      case Availability.Available(data) => fuccess(data)
+      case Availability.Queued(_) if remaining > 1 => awaiter(user, remaining - 1)(getCosts)
+      case Availability.Queued(_) => fufail(LilaException(s"Recap awaiter timeout for ${user.id}"))
