@@ -73,14 +73,14 @@ final class ChallengeApi private[threeKingdoms] (
       .list(20)
 
   def create(
-      creator: User,
+      creator: UserId,
       opponents: Vector[UserId],
       config: ClockConfig,
       botLevel: Option[Int],
       creatorSide: Option[Kingdom] = None,
       publicSeek: Boolean = false
   ): Fu[Either[String, KingdomChallenge]] =
-    val humans = opponents :+ creator.id
+    val humans = opponents :+ creator
     if botLevel.exists(level => level < 1 || level > lila.xiangqi.GameVariant.ThreeKingdoms.maxBotLevel) then
       fuccess(Left("invalidLevel"))
     else if publicSeek && opponents.nonEmpty then fuccess(Left("invalidClock"))
@@ -91,9 +91,9 @@ final class ChallengeApi private[threeKingdoms] (
       val now = nowInstant
       val challenge = KingdomChallenge(
         id,
-        creator.id,
+        creator,
         scala.util.Random.shuffle(humans),
-        Set(creator.id),
+        Set(creator),
         config,
         now,
         now.plusSeconds(if config.realTime then 600 else 14 * 86400),
@@ -107,15 +107,17 @@ final class ChallengeApi private[threeKingdoms] (
       allowed(challenge).flatMap:
         case false => fuccess(Left("challengeNotAllowed"))
         case true =>
-          coll.insert
-            .one(challenge)
-            .flatMap: _ =>
-              if publicSeek then funit
-              else
-                queue(id)(deliver(challenge)).recover { case e =>
-                  logger.error("Invitation delivery will be retried", e)
-                }
-            .inject(Right(challenge))
+          CreationLimits
+            .challenge(coll, challenge)
+            .flatMap:
+              case false => fuccess(Left("challengeLimit"))
+              case true if publicSeek => fuccess(Right(challenge))
+              case true =>
+                queue(id)(deliver(challenge))
+                  .recover { case e =>
+                    logger.error("Invitation delivery will be retried", e)
+                  }
+                  .inject(Right(challenge))
 
   def publicOffers(user: Option[UserId]): Fu[List[KingdomChallenge]] =
     val pending = $doc("openSeek" -> true, "status" -> "pending", "expiresAt" -> $doc("$gt" -> nowInstant))

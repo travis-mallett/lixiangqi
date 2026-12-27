@@ -40,24 +40,12 @@ final class GameMaker(repo: GameRepo, challenges: Coll)(using Executor):
       initial: Position = Position.initial,
       tournament: Option[TourId] = None
   ): Fu[KingdomGame] =
-    val now = nowInstant
-    val game = KingdomGame(
-      id,
-      seats,
-      initial,
-      initial,
-      ClockState.start(config, now.toEpochMilli),
-      now,
-      now,
-      source = source,
-      tournamentId = tournament
-    )
     require(source != "pool", "Catalogue variants do not have rated pools")
+    require(source != "computer", "Computer games must be created through computer")
+    val game = prepare(id, seats, config, source, initial, tournament)
     repo
       .insert(game)
-      .map: _ =>
-        lila.common.Bus.pub(MatchUpdated(game))
-        game
+      .map(_ => announce(game))
       .recoverWith:
         case e: reactivemongo.api.commands.WriteResult if lila.db.isDuplicateKey(e) =>
           repo
@@ -70,10 +58,42 @@ final class GameMaker(repo: GameRepo, challenges: Coll)(using Executor):
                 fuccess(existing)
               case _ => fufail("Three Kingdoms game ID collision")
 
-  def computer(user: UserId, color: Kingdom, level: Int, config: ClockConfig): Fu[KingdomGame] =
-    seats(Vector(user)).flatMap: human =>
-      create(
-        Kingdom.values.toVector.map(k => if k == color then human.head else Seat(None, Some(level))),
-        config,
-        "computer"
-      )
+  def computer(user: UserId, color: Kingdom, level: Int, config: ClockConfig)(using
+      Scheduler
+  ): Fu[Option[KingdomGame]] =
+    val game = prepare(
+      GameId(scalalib.SecureRandom.nextString(GameId.size)),
+      Kingdom.values.toVector.map(k =>
+        if k == color then Seat(Some(user), None) else Seat(None, Some(level))
+      ),
+      config,
+      "computer",
+      Position.initial,
+      None
+    )
+    CreationLimits.computer(repo.coll, game).map(created => Option.when(created)(announce(game)))
+
+  private def prepare(
+      id: GameId,
+      seats: Vector[Seat],
+      config: ClockConfig,
+      source: String,
+      initial: Position,
+      tournament: Option[TourId]
+  ): KingdomGame =
+    val now = nowInstant
+    KingdomGame(
+      id,
+      seats,
+      initial,
+      initial,
+      ClockState.start(config, now.toEpochMilli),
+      now,
+      now,
+      source = source,
+      tournamentId = tournament
+    )
+
+  private def announce(game: KingdomGame): KingdomGame =
+    lila.common.Bus.pub(MatchUpdated(game))
+    game
