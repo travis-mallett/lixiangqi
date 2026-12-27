@@ -1,20 +1,21 @@
 import { type VNodeData } from 'snabbdom';
 
+import { displayLocale } from 'lib/i18n';
 import { div, table, tbody, td, th, thead, tr } from 'lib/view';
 
 import type Ctrl from './ctrl';
 
+const percent = new Intl.NumberFormat(displayLocale, { style: 'percent', maximumFractionDigits: 1 });
+const decimal = new Intl.NumberFormat(displayLocale, { maximumFractionDigits: 2 });
+const date = new Intl.DateTimeFormat(displayLocale);
+
 export function formatNumber(dt: string, n: number) {
-  const percent = dt === 'percent';
-  const opts: Intl.NumberFormatOptions = {
-    style: percent ? 'percent' : 'decimal',
-    maximumFractionDigits: percent ? 1 : 2,
-  };
-  return new Intl.NumberFormat('en-US', opts).format(n / (percent ? 100 : 1));
+  return dt === 'percent' ? percent.format(n / 100) : decimal.format(n);
 }
 
-const formatSerieName = (dt: string, n: number) =>
-  dt === 'date' ? new Date(n * 1000).toLocaleDateString() : n;
+export function formatCategory(dt: string, n: number) {
+  return dt === 'date' ? date.format(n * 1000) : n;
+}
 
 export function vert(ctrl: Ctrl, attrs: VNodeData | null = null) {
   const answer = ctrl.vm.answer;
@@ -29,7 +30,7 @@ export function vert(ctrl: Ctrl, attrs: VNodeData | null = null) {
       tbody(
         answer.xAxis.categories.map((c, i) =>
           tr([
-            th(formatSerieName(answer.xAxis.dataType, c)),
+            th(formatCategory(answer.xAxis.dataType, c)),
             answer.series.map(serie => td('.data', formatNumber(serie.dataType, serie.data[i]))),
             td('.size', formatNumber(answer.sizeSerie.dataType, answer.sizeSerie.data[i])),
           ]),

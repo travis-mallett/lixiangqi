@@ -15,12 +15,13 @@ import ChartDataLabels from 'chartjs-plugin-datalabels';
 import { h, type VNode } from 'snabbdom';
 
 import { currentColorScheme } from 'lib/device';
+import { displayLocale } from 'lib/i18n';
 import { licon } from 'lib/licon';
 import { icon, spinnerHtml } from 'lib/view';
 
 import type Ctrl from './ctrl';
 import type { InsightChart, InsightData } from './interfaces';
-import { formatNumber } from './table';
+import { formatCategory, formatNumber } from './table';
 
 Chart.register(BarController, CategoryScale, LinearScale, BarElement, Tooltip, Legend, ChartDataLabels);
 Chart.defaults.font = fontFamily();
@@ -44,6 +45,7 @@ function insightChart(el: HTMLCanvasElement, data: InsightData) {
       datasets: datasetBuilder(data),
     },
     options: {
+      locale: displayLocale,
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
@@ -129,9 +131,7 @@ function barBuilder(
 }
 
 function labelBuilder(d: InsightData) {
-  return d.xAxis.categories.map(ts =>
-    d.xAxis.dataType === 'date' ? new Date(ts * 1000).toLocaleDateString() : ts,
-  );
+  return d.xAxis.categories.map(value => formatCategory(d.xAxis.dataType, value));
 }
 
 function scaleBuilder(d: InsightData): ChartOptions<'bar'>['scales'] {
