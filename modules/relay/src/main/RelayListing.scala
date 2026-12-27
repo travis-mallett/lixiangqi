@@ -112,7 +112,7 @@ private final class RelayListing(
     yield newTier
 
   private def getSpots: Fu[List[Spot]] = for
-    rawTours <- toursWithRounds
+    rawTours <- activeToursWithRounds
     tours = rawTours.flatMap(dynamicTier.apply)
     groups <- groupRepo.byTours(tours.map(_.tour.id))
   yield
@@ -124,7 +124,7 @@ private final class RelayListing(
       group.tours.toList.flatMap(toursById.get).toNel.map(Spot.GroupWithTours(group, _))
     ungroupedTours ::: groupedTours
 
-  private def toursWithRounds: Fu[List[RelayTour.WithRounds]] =
+  def activeToursWithRounds: Fu[List[RelayTour.WithRounds]] =
     val max = 200
     tourRepo.coll
       .aggregateList(max, _.sec): framework =>

@@ -499,16 +499,15 @@ final class RelayApi(
       until: Option[Instant]
   ): Source[RelayRound.WithTour, ?] =
     Source.futureSource:
-      listing.active.map: all =>
-        Source(all.map(_.tour).filter(_.spotlight.exists(_.enabled)))
-          .mapAsync(1): tour =>
-            roundRepo.byTourOrdered(tour.id).map(tour -> _)
-          .mapConcat: (tour, rounds) =>
+      // A listing card represents an entire group. The calendar needs each eligible tour.
+      listing.activeToursWithRounds.map: all =>
+        Source(all.filter(_.tour.spotlight.exists(_.enabled)))
+          .mapConcat: entry =>
             for
-              round <- rounds
+              round <- entry.rounds.take(RelayTour.maxRelays.value)
               if since.forall(s => round.startsAtTime.exists(_.isAfter(s)))
               if until.forall(u => round.startsAtTime.exists(_.isBefore(u)))
-            yield round.withTour(tour)
+            yield round.withTour(entry.tour)
           .throttle(perSecond.value, 1.second)
           .take(max.fold(9999)(_.value))
 
