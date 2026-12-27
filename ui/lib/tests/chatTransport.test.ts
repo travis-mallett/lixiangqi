@@ -56,3 +56,29 @@ test('socket rooms retain incoming chat and release subscriptions when replaced'
   pubsub.emit('socket.in.message', { u: 'me', t: 'after leaving', d: false });
   assert.equal(ctrl.data.lines.length, 1);
 });
+
+test('chat visibility belongs to this account and room type, including after switching back', () => {
+  function room(userId?: string, resourceType = 'watcher') {
+    const opts = options();
+    return new ChatCtrl({ ...opts, data: { ...opts.data, userId, resourceType } }, () => {});
+  }
+  localStorage.setItem('chat.watcher.enabled', 'false');
+  const alice = room('alice');
+  assert.equal(alice.chatEnabled(), true);
+  alice.chatEnabled(false);
+  alice.destroy();
+  const bob = room('bob');
+  const guest = room();
+  const differentType = room('alice', 'team');
+  const returning = room('alice');
+  try {
+    assert.equal(bob.chatEnabled(), true);
+    assert.equal(guest.chatEnabled(), true);
+    assert.equal(differentType.chatEnabled(), true);
+    assert.equal(returning.chatEnabled(), false);
+  } finally {
+    localStorage.removeItem('chat.watcher.enabled');
+    localStorage.removeItem('chat.watcher.enabled.alice');
+    for (const ctrl of [bob, guest, differentType, returning]) ctrl.destroy();
+  }
+});
