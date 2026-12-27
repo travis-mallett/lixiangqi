@@ -10,3 +10,35 @@ index 941abe3546bba24c4b0b2851ab0b9d92286aff07..a8abea4a8f30cba512d39c077c5603a6
        "import": "./dist/esm/index.js",
        "require": "./dist/toastui-editor.js"
      },
+diff --git a/dist/esm/index.js b/dist/esm/index.js
+--- a/dist/esm/index.js
++++ b/dist/esm/index.js
+@@ -18604,6 +18604,12 @@
+                 else {
+                     newTr = moveToCell(direction, tr, cellIndex, map);
+                 }
++                // Tab at a table boundary must stay in the editor.
++                if (!newTr && direction === "left") {
++                    newTr = addParagraphBeforeTable(tr, map, schema);
++                } else if (!newTr && direction === "right") {
++                    newTr = addParagraphAfterTable(tr, map, schema);
++                }
+                 if (newTr) {
+                     dispatch(newTr);
+                     return true;
+diff --git a/dist/toastui-editor.js b/dist/toastui-editor.js
+--- a/dist/toastui-editor.js
++++ b/dist/toastui-editor.js
+@@ -20066,6 +20066,12 @@
+                 else {
+                     newTr = moveToCell(direction, tr, cellIndex, map);
+                 }
++                // Tab at a table boundary must stay in the editor.
++                if (!newTr && direction === Direction.LEFT) {
++                    newTr = addParagraphBeforeTable(tr, map, schema);
++                } else if (!newTr && direction === Direction.RIGHT) {
++                    newTr = addParagraphAfterTable(tr, map, schema);
++                }
+                 if (newTr) {
+                     dispatch(newTr);
+                     return true;
