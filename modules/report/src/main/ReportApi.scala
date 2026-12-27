@@ -516,16 +516,7 @@ final class ReportApi(
       )
 
   def recentReportersOf(sus: Suspect): Fu[List[ReporterId]] =
-    coll
-      .distinctEasy[ReporterId, List](
-        "atoms.by",
-        $doc(
-          "user" -> sus.user.id,
-          "atoms.0.at".$gt(nowInstant.minusDays(7))
-        ),
-        _.sec
-      )
-      .dmap(_.filterNot(ReporterId.lichess.==))
+    ReportApi.recentReportersOf(coll, sus.user.id)
 
   def openAndRecentWithFilter(nb: Int, room: Option[Room])(using mod: Me): Fu[List[Report.WithSuspect]] =
     for
@@ -746,3 +737,23 @@ final class ReportApi(
         )
         coll.delete.one(selector ++ $doc("text" -> Report.spontaneousText)) >>
           coll.update.one(selector, $unset("inquiry"), multi = true).void
+
+object ReportApi:
+  private[report] def recentReportersOf(coll: Coll, user: UserId)(using Executor): Fu[List[ReporterId]] =
+    coll
+      .aggregateList(Int.MaxValue, _.sec): framework =>
+        import framework.*
+        Match($doc("user" -> user, "atoms.0.at".$gt(nowInstant.minusDays(7)))) -> List(
+          // A report can also contain genuine reports by other users. Filter each atom separately.
+          UnwindField("atoms"),
+          Match(
+            $doc(
+              "$nor" -> $arr(
+                $doc("atoms.by" -> ReporterId.lichess),
+                $doc("room" -> Room.Other.key, "atoms.text" -> Report.spontaneousText)
+              )
+            )
+          ),
+          GroupField("atoms.by")()
+        )
+      .map(_.flatMap(_.getAsOpt[ReporterId]("_id")))
