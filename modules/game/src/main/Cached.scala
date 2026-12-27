@@ -15,7 +15,6 @@ final class Cached(
 
   def nbImportedBy(userId: UserId): Fu[Int] = nbImportedCache.get(userId)
   export nbImportedCache.invalidate as clearNbImportedByCache
-  export nbPlayingCache.get as nbPlaying
 
   def nbSearchable: Fu[Long] = nbSearchableCache.get {}
 
@@ -30,10 +29,6 @@ final class Cached(
 
   lila.common.Bus.sub[lila.core.game.StartGame]: start =>
     start.game.userIds.foreach(lastPlayedPlayingIdCache.invalidate)
-
-  private val nbPlayingCache = cacheApi[UserId, Int](1024, "game.nbPlaying"):
-    _.expireAfterWrite(10.seconds).buildAsyncFuture: userId =>
-      gameRepo.coll.countSel(Query.nowPlaying(userId))
 
   private val nbImportedCache = mongoCache[UserId, Int](4096, "game:imported", 30.days, _.value): loader =>
     _.expireAfterAccess(10.minutes).buildAsyncFuture:

@@ -305,6 +305,8 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
       .one[Bdoc](readPreference = ReadPref.pri)
       .dmap { _.flatMap(_.getAsOpt[GameId](F.id)) }
 
+  def countPlaying(userId: UserId): Fu[Int] = coll.countSel(Query.nowPlaying(userId))
+
   def allPlaying[U: UserIdOf](user: U): Fu[List[Pov]] =
     coll
       .list[Game](Query.nowPlaying(user))

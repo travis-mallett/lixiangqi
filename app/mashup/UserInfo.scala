@@ -79,12 +79,13 @@ object UserInfo:
   final class NbGamesApi(
       bookmarkApi: BookmarkApi,
       gameCached: lila.game.Cached,
+      gameRepo: lila.game.GameRepo,
       crosstableApi: lila.game.CrosstableApi,
       kingdoms: lila.threeKingdoms.GameRepo
   )(using Executor):
     private def playing(u: User): Fu[Int] =
-      gameCached
-        .nbPlaying(u.id)
+      gameRepo
+        .countPlaying(u.id)
         .zip(kingdoms.countPlaying(u.id))
         .map(_ + _)
         .mon(lila.mon.user.segment("nbPlaying"))

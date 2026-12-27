@@ -24,7 +24,6 @@ final private[api] class GameApi(
     net: NetConfig,
     apiToken: Secret,
     gameRepo: lila.game.GameRepo,
-    gameCache: lila.game.Cached,
     analysisRepo: lila.analyse.AnalysisRepo,
     crosstableApi: lila.game.CrosstableApi
 )(using Executor):
@@ -69,7 +68,7 @@ final private[api] class GameApi(
         sort = $doc(G.createdAt -> -1),
         _.sec
       ).withNbResults(
-        if ~playing then gameCache.nbPlaying(users._1.id)
+        if ~playing then gameRepo.countPlaying(users._1.id)
         else crosstableApi(users._1.id, users._2.id).dmap(_.nbGames)
       ),
       currentPage = page,

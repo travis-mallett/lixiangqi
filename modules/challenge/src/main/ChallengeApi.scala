@@ -13,7 +13,7 @@ final class ChallengeApi(
     lightUserApi: lila.core.user.LightUserApi,
     joiner: ChallengeJoiner,
     jsonView: JsonView,
-    gameCache: lila.game.Cached,
+    gameRepo: lila.game.GameRepo,
     idGenerator: lila.game.IdGenerator,
     rematches: lila.game.Rematches,
     cacheApi: lila.memo.CacheApi,
@@ -200,7 +200,7 @@ final class ChallengeApi(
   private def isLimitedByMaxPlaying(c: Challenge) =
     c.clock.nonEmpty.so:
       c.userIds.existsM: userId =>
-        gameCache.nbPlaying(userId).dmap(lila.core.game.maxPlaying <= _)
+        gameRepo.countPlaying(userId).dmap(lila.core.game.maxPlaying <= _)
 
   private[challenge] def sweep: Funit = for
     unseen <- repo.realTimeUnseenSince(nowInstant.minusSeconds(20), max = 50)
