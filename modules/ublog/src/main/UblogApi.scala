@@ -67,8 +67,7 @@ final class UblogApi(
     blog <- getUserBlog(author, insertMissing = true)
     post = data.update(me.value, prev)
     isFirstPublish = prev.lived.isEmpty && post.live
-    // Translation editing must not be lost when a source editor saves their form.
-    _ <- colls.post.update.one($id(prev.id), $set(bsonWriteObjTry[UblogPost](post).get -- "translations"))
+    _ <- colls.post.update.one($id(prev.id), sourceUpdate(post))
     _ <- picfitApi.addRef(post.markdown, s"ublog:${post.id}", routes.Ublog.redirect(post.id).url.some)
     _ = if isFirstPublish then onFirstPublish(author.light, blog, post)
   yield
@@ -302,17 +301,12 @@ final class UblogApi(
             prev.updateByLLM(llm)
           // An assessment must not overwrite a moderator's decision or assess an
           // edition that another editor has replaced while the request was running.
-          for _ <- colls.post.updateField(
-              $id(post.id) ++ translationSnapshot(post) ++ $doc(
-                "title" -> post.title,
-                "intro" -> post.intro,
-                "markdown" -> post.markdown,
-                "automod" -> post.automod.fold[BSONValue](BSONNull)(a => bsonWriteObjTry(a).get)
-              ),
+          for write <- colls.post.updateField(
+              $id(post.id) ++ translationSnapshot(post) ++ automodSelector(post),
               "automod",
               result
             )
-          yield result.some
+          yield Option.when(write.n == 1)(result)
         .recoverWith: e =>
           if n < retries then delay((30 * math.pow(2, n).toInt).seconds)(attempt(n + 1))
           else

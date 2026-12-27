@@ -139,10 +139,6 @@ object HTTPRequest:
     val ua = userAgent(req).value
     ua.startsWith("lichess-bot/") || ua.startsWith("maia-bot/")
 
-  // this header is set by our nginx config, based on the nginx whitelist file.
-  def nginxWhitelist(req: RequestHeader) =
-    req.headers.get("X-Ip-Tier").flatMap(_.toIntOption).exists(_ > 1)
-
   def isKid(req: RequestHeader) =
     req.headers.get("X-Lichess-KidMode").exists(trueish)
 

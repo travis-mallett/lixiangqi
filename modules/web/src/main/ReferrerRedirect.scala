@@ -1,12 +1,13 @@
 package lila.web
 
+import java.net.URI
 import io.mola.galimatias.URL
 
 import scala.util.Try
 
 import lila.core.config.BaseUrl
 import lila.core.net.ValidReferrer
-import play.api.mvc.RequestHeader
+import play.api.mvc.{ Call, RequestHeader }
 import lila.common.HTTPRequest
 
 final class ReferrerRedirect(baseUrl: BaseUrl):
@@ -42,9 +43,16 @@ final class ReferrerRedirect(baseUrl: BaseUrl):
           .map(_.toString)
           .map(ValidReferrer(_))
 
+  private def startsWithSingleSlash(path: String) = path.startsWith("/") && !path.startsWith("//")
+
+  // A form can return to the current page, even a login page. Keep the original query and fragment.
+  def safePathOr(raw: String, fallback: => Call): String =
+    val safe = startsWithSingleSlash(raw) && Try(new URI(raw).getPath).toOption.exists: path =>
+      startsWithSingleSlash(path) && !path.exists(c => c == '\\' || Character.isISOControl(c))
+    if safe then raw else fallback.url
+
   def returnPath(method: String, path: String): Option[String] =
-    Option
-      .when(method == "GET" && path.startsWith("/") && !path.startsWith("//") && valid(path).isDefined)(path)
+    Option.when(method == "GET" && startsWithSingleSlash(path) && valid(path).isDefined)(path)
 
   def fromReq(using RequestHeader): Option[ValidReferrer] =
     HTTPRequest.queryStringGet("referrer").flatMap(valid)

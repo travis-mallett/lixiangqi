@@ -172,7 +172,7 @@ final class Env(
     scheduler.scheduleWithFixedDelay(42.seconds, 1.hour): () =>
       disposableEmailDomain.refresh().prefixFailure("DisposableEmailDomain.refresh").logFailure(logger)
 
-  lazy val ipTrust: IpTrust = wire[IpTrust]
+  lazy val ipTrust: IpTrust = IpTrust(ip2proxy, geoIP, firewall, ipTiers.trustedIp.is)
 
   lazy val userTrust: UserTrustApi = wire[UserTrustApi]
 

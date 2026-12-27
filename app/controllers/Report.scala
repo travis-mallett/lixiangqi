@@ -90,9 +90,9 @@ final class Report(env: Env, userC: => User, modC: => Mod) extends LilaControlle
       dataOpt
         .flatMap(_.get("then"))
         .flatMap(_.headOption)
-        .flatMap:
-          case "profile" => modC.userUrl(inquiry.user, mod = true).some
-          case url => url.some
+        .map:
+          case "profile" => modC.userUrl(inquiry.user, mod = true)
+          case url => env.web.referrerRedirect.safePathOr(url, routes.Report.list)
         .orElse(env.web.referrerRedirect.fromReq.map(_.value))
     def process() = (!processed).so(api.process(inquiry))
     thenGoTo match

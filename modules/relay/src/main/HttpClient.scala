@@ -4,7 +4,15 @@ import java.nio.charset.{ Charset, StandardCharsets }
 import io.mola.galimatias.{ Host, URL }
 import play.api.libs.ws.*
 import play.api.libs.ws.ahc.{ StandaloneAhcWSRequest, StandaloneAhcWSResponse }
-import play.shaded.ahc.org.asynchttpclient.{ AsyncHttpClient, RequestBuilder }
+import play.shaded.ahc.org.asynchttpclient.{
+  AsyncCompletionHandler,
+  AsyncHandler,
+  AsyncHttpClient,
+  HttpResponseBodyPart,
+  Request,
+  RequestBuilder,
+  Response
+}
 import scala.jdk.FutureConverters.*
 import java.net.{ InetAddress, UnknownHostException }
 import scala.concurrent.{ blocking, ExecutionContext, Future }
@@ -101,7 +109,7 @@ private final class HttpClient(
       // The configured egress proxy is reserved for allowlisted official broadcasts.
       val pinned = if req.proxyServer.isDefined then request
       else new RequestBuilder(request, false, false).setAddress(address).build()
-      client.executeRequest(pinned).toCompletableFuture.asScala.map(new StandaloneAhcWSResponse(_))
+      executeBounded(client, pinned)
 
   private def decodeResponseBody(res: StandaloneWSResponse): Body =
     val charset = Option(extractContentTypeCharsetAttribute(res.contentType))
@@ -140,6 +148,25 @@ private object charsetGuess:
     .map(_.getName)
 
 private object HttpClient:
+  val maxResponseBytes = 8 * 1024 * 1024
+
+  case class ResponseTooLarge() extends LilaException:
+    override val message = "Broadcast response exceeds 8 MiB"
+
+  // Preserve the pinned request. AHC delivers decompressed parts here, before the response builder stores them.
+  def executeBounded(client: AsyncHttpClient, request: Request): Fu[StandaloneWSResponse] =
+    val handler = new AsyncCompletionHandler[StandaloneWSResponse]:
+      private var remaining = maxResponseBytes
+
+      override def onBodyPartReceived(part: HttpResponseBodyPart): AsyncHandler.State =
+        if part.length() > remaining then throw ResponseTooLarge()
+        remaining -= part.length()
+        super.onBodyPartReceived(part)
+
+      def onCompleted(response: Response): StandaloneWSResponse = new StandaloneAhcWSResponse(response)
+
+    client.executeRequest(request, handler).toCompletableFuture.asScala
+
   def resolvePublic(host: String): InetAddress =
     val addresses = InetAddress.getAllByName(host)
     if addresses.isEmpty || !addresses.forall(lila.common.PublicAddress.allowed) then

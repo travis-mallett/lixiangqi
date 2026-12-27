@@ -475,7 +475,7 @@ lazy val playban = module("playban",
 
 lazy val push = module("push",
   Seq(db, mon, coreI18n),
-  playWs.bundle ++ Seq(googleOAuth)
+  playWs.bundle ++ Seq(googleOAuth) ++ tests.bundle
 )
 
 lazy val mailer = module("mailer",

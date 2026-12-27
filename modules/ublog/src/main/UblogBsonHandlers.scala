@@ -41,6 +41,25 @@ private object UblogBsonHandlers:
   )
   given BSONDocumentHandler[UblogAutomod.Assessment] = Macros.handler
 
+  // Source forms do not own translations or moderation. Both may change while a form is being saved.
+  def sourceUpdate(post: UblogPost): Bdoc =
+    $set(bsonWriteObjTry(post).get -- "translations" -- "automod")
+
+  def automodSelector(post: UblogPost): Bdoc =
+    // The batch command and BSON macros can serialize the same assessment in different field orders.
+    // Match every field, including absent ones, so adding a lock or a note invalidates an in-flight write.
+    val decision = post.automod.fold($doc("automod" -> BSONNull)): previous =>
+      val saved = bsonWriteObjTry(previous).get
+      $doc(previous.productElementNames.toList.map: key =>
+        s"automod.$key" -> saved.get(key).getOrElse(BSONNull))
+    $doc(
+      "live" -> true,
+      "title" -> post.title,
+      "intro" -> post.intro,
+      "markdown" -> post.markdown,
+      "image.id" -> post.image.map(_.id.value).fold[BSONValue](BSONNull)(BSONString(_))
+    ) ++ decision
+
   val postProjection = $doc("likers" -> false)
   val lightPostProjection = $doc("title" -> true)
   val previewPostProjection =

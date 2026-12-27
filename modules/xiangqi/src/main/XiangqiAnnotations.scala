@@ -67,13 +67,46 @@ object XiangqiAnnotations:
       nodeResult: Option[Xiangqi.RecordedResult] = None
   )
 
-  private val directive = """\[%([A-Za-z]+)\s+((?:"(?:\\.|[^"\\])*"|[^\]"])*)\]""".r
+  private val maxRawCommentLength = 32_768
   private val knownStart = "\\[%(?:csl|cal|clk|emt|eval|study|comment|nodeResult)\\b".r
   private val brushes = Map('G' -> "green", 'R' -> "red", 'B' -> "blue", 'Y' -> "yellow")
   private val circle = "^([GRBY])([a-i](?:10|[1-9]))$".r
   private val arrow = "^([GRBY])([a-i](?:10|[1-9]))([a-i](?:10|[1-9]))$".r
 
+  // Consume each candidate once. An unterminated value stays in the remaining text for validation.
+  private def scanDirectives(comment: String)(visit: (Int, Int, String, String) => Unit): Unit =
+    def letter(c: Char) = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+    def space(c: Char) = c == ' ' || (c >= '\t' && c <= '\r')
+
+    var cursor = 0
+    while cursor < comment.length do
+      val start = comment.indexOf("[%", cursor)
+      if start < 0 then return
+      val nameStart = start + 2
+      cursor = nameStart
+      while cursor < comment.length && letter(comment(cursor)) do cursor += 1
+      val nameEnd = cursor
+      if nameEnd > nameStart && cursor < comment.length && space(comment(cursor)) then
+        while cursor < comment.length && space(comment(cursor)) do cursor += 1
+        val valueStart = cursor
+        val kind = comment.substring(nameStart, nameEnd)
+        // Inline titles escape backslashes and closing brackets. Quotes are ordinary title text.
+        val title = kind == "title"
+        var quoted = false
+        while cursor < comment.length && (quoted || comment(cursor) != ']') do
+          if (quoted || title) && comment(cursor) == '\\' then cursor += 2
+          else
+            if !title && comment(cursor) == '"' then quoted = !quoted
+            cursor += 1
+        if cursor < comment.length then
+          val value = comment.substring(valueStart, cursor).trim
+          cursor += 1
+          visit(start, cursor, kind, value)
+
   def parse(comments: Vector[String]): Either[String, Parsed] =
+    if comments.exists(_.length > maxRawCommentLength) then
+      return Left(s"Comments including annotations must contain at most $maxRawCommentLength characters")
+
     var parsed = Parsed()
     var error: Option[String] = None
     val texts = mutable.ArrayBuffer.empty[Comment]
@@ -81,12 +114,9 @@ object XiangqiAnnotations:
       val remaining = new StringBuilder
       var offset = 0
       var attributed = false
-      directive
-        .findAllMatchIn(comment)
-        .foreach: found =>
-          remaining.append(comment.substring(offset, found.start))
-          val kind = found.group(1)
-          val value = found.group(2).trim
+      scanDirectives(comment): (start, end, kind, value) =>
+        if error.isEmpty then
+          remaining.append(comment.substring(offset, start))
           val next: Either[String, Parsed] = kind match
             case "comment" =>
               scala.util
@@ -159,12 +189,12 @@ object XiangqiAnnotations:
                 _ <- compatible(parsed.study, study, "study")
               yield parsed.copy(study = Some(study))
             case _ =>
-              remaining.append(found.matched)
+              remaining.append(comment.substring(start, end))
               Right(parsed)
           next match
-            case Left(message) => if error.isEmpty then error = Some(message)
+            case Left(message) => error = Some(message)
             case Right(value) => parsed = value
-          offset = found.end
+          offset = end
       remaining.append(comment.substring(offset))
       val text = remaining.result().trim
       if knownStart.findFirstIn(text).isDefined && error.isEmpty then
