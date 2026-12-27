@@ -207,7 +207,7 @@ export function engineSelection({ ceval }: CevalHandler): VNode {
         }),
       },
       engines.map(({ id, name }) =>
-        hl('option', { attrs: { value: id, selected: active?.id === id } }, name),
+        hl('option', { key: id, attrs: { value: id, selected: active.id === id } }, name),
       ),
     ),
     external &&
@@ -215,8 +215,11 @@ export function engineSelection({ ceval }: CevalHandler): VNode {
         attrs: { ...dataIcon(licon.Trash), title: i18n.site.deleteExternalEngine },
         hook: bind('click', async e => {
           (e.currentTarget as HTMLElement).blur();
-          if (await confirm(i18n.site.removeExternalEnginePrompt))
-            ceval.engines.deleteExternal(external.id).then(ok => ok && ceval.opts.redraw());
+          const id = ceval.engines.external?.id;
+          if (!id || !(await confirm(i18n.site.removeExternalEnginePrompt))) return;
+          if (await ceval.engines.deleteExternal(id)) {
+            ceval.opts.redraw();
+          }
         }),
       }),
   ]);
