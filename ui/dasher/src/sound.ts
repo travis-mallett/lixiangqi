@@ -154,7 +154,6 @@ export class SoundCtrl extends PaneCtrl {
 
   private readonly volume = (v: number) => {
     site.sound.setVolume(v);
-    // Preview the shared volume using the current accessibility mode.
-    site.sound.sayOrPlay('move', 'knight F 7');
+    site.sound.previewVolume();
   };
 }

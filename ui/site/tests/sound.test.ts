@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, afterEach, test } from 'node:test';
 
+import { useEnglishSiteStrings } from '../../.test/englishSite.mts';
+
 Object.defineProperty(globalThis, 'AudioContext', {
   configurable: true,
   value: class {
@@ -394,4 +396,31 @@ test('the first gesture can resume music without activating muted effects', asyn
   } finally {
     sound.ctxPromise = original;
   }
+});
+
+test('volume previews coalesce speech and retain immediate move sound feedback', t => {
+  useEnglishSiteStrings(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const speech = t.mock.method(sound, 'speech', () => true);
+  const say = t.mock.method(sound, 'say', () => true);
+  const play = t.mock.method(sound, 'play', async () => {});
+  sound.previewVolume();
+  t.mock.timers.tick(150);
+  sound.previewVolume();
+  t.mock.timers.tick(150);
+  assert.equal(say.mock.callCount(), 0);
+  t.mock.timers.tick(150);
+  assert.equal(say.mock.callCount(), 1);
+  assert.deepEqual(say.mock.calls[0].arguments, [i18n.site.sound, true, false, true]);
+  assert.equal(play.mock.callCount(), 0);
+
+  say.mock.mockImplementation(() => false);
+  sound.previewVolume();
+  t.mock.timers.tick(300);
+  assert.equal(play.mock.callCount(), 1);
+  speech.mock.mockImplementation(() => false);
+  sound.previewVolume();
+  assert.equal(say.mock.callCount(), 2);
+  assert.equal(play.mock.callCount(), 2);
+  assert.equal(play.mock.calls[1].arguments[0], 'move');
 });

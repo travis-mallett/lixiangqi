@@ -1,7 +1,7 @@
 import { boardAssets, boardSoundPath, primaryBoardEffect, type BoardEffect } from '@lixiangqi/board';
 
 import { requestIdleCallbackSafe } from 'lib';
-import { throttle } from 'lib/async';
+import { debounce, throttle } from 'lib/async';
 import { isIos } from 'lib/device';
 import { speakable } from 'lib/game/speakable';
 import { storage } from 'lib/storage';
@@ -338,7 +338,14 @@ class SoundService implements SoundI {
 
   saySan = (san?: San, cut?: boolean, force?: boolean) => this.sayLazy(() => speakable(san), cut, force);
 
-  sayOrPlay = (name: string, text: string) => this.say(text) || this.play(name);
+  previewVolume = () => {
+    if (this.speech()) this.previewSpokenVolume();
+    else void this.play('move');
+  };
+
+  private readonly previewSpokenVolume = debounce(() => {
+    if (!this.say(i18n.site.sound, true, false, true)) void this.play('move');
+  }, 300);
 
   changeSoundSet = (soundSet: string) => {
     if (isIos()) this.ctx?.resume();

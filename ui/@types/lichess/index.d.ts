@@ -129,7 +129,7 @@ interface SoundI {
   sayLazy(text: () => string, cut?: boolean, force?: boolean, translated?: boolean): boolean;
   say(text: string, cut?: boolean, force?: boolean, translated?: boolean): boolean;
   saySan(san?: San, cut?: boolean, force?: boolean): void;
-  sayOrPlay(name: string, text: string): void;
+  previewVolume(): void;
   preloadBoardSounds(): void;
   preloadJungleSounds?(animalCalls?: boolean): void;
   url(name: string): string;
