@@ -43,3 +43,19 @@ final class ReportFormTest extends munit.FunSuite:
       "other"
     ).foreach: reason =>
       assertEquals(submit(reason).value.map(_.reason), Some(reason))
+  test("an invalid report keeps each submitted message selection"):
+    val form = forms
+      .create(using MyId("reporter"))
+      .bind(
+        Map(
+          "username" -> subject.name.value,
+          "reason" -> "",
+          "text" -> "Please review these messages.",
+          "msgs[0]" -> "one",
+          "msgs[2]" -> "three",
+          "other[0]" -> "unrelated"
+        )
+      )
+    assert(form.error("reason").isDefined)
+    assertEquals(ui.ReportUi.selectedMsgIds(form), Set("one", "three"))
+    assertEquals(ui.ReportUi.selectedMsgIds(forms.create(using MyId("reporter"))), Set.empty[String])

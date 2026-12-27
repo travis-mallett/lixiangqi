@@ -13,6 +13,10 @@ case class PendingCounts(streamers: Int, appeals: Int, titles: Int, images: Int)
 
 object ReportUi:
 
+  private[report] def selectedMsgIds(form: Form[?]): Set[lila.core.msg.ID] =
+    val messages = form("msgs")
+    messages.indexes.iterator.flatMap(i => form.data.get(s"${messages.name}[$i]")).toSet
+
   def reportScore(score: Report.Score): Frag =
     span(cls := s"score ${score.color}")(score.value.toInt)
 
@@ -25,6 +29,7 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
     case _ => true
 
   def inbox(form: Form[?], user: User, msgs: List[lila.core.msg.IdText])(using ctx: Context) =
+    val selected = selectedMsgIds(form)
     Page(trans.site.reportAUser.txt())
       .css("mod.report.form")
       .js(esmInitBit("embedReasonToggle")):
@@ -47,7 +52,7 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
                       .nativeCheckbox(
                         msg.id,
                         s"${f.name}[]",
-                        checked = false,
+                        checked = selected(msg.id),
                         value = msg.id
                       ),
                     label(`for` := msg.id)(msg.text)
