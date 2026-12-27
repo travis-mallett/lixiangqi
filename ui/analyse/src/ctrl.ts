@@ -276,8 +276,7 @@ export default class AnalyseCtrl implements CevalHandler {
 
     if (location.hash === '#practice' || this.study?.data.chapter.practice) this.togglePractice();
     else if (location.hash === '#menu') requestIdleCallbackSafe(this.actionMenu.toggle, 500);
-    this.setCevalPracticeOpts();
-    this.startCeval();
+    if (!this.practice) this.startCeval();
     if (opts.scratchpadLifetime) {
       keyboard.bind(this, opts.scratchpadLifetime);
       return;
@@ -1218,7 +1217,7 @@ export default class AnalyseCtrl implements CevalHandler {
     if (this.node.check() || !this.showEvaluation()) return;
     if (!this.cevalEnabled()) return;
     this.threatMode(v);
-    if (this.threatMode() && this.practice) this.togglePractice();
+    if (this.threatMode()) this.leavePractice();
     this.setAutoShapes();
     this.startCeval();
     this.redraw();
@@ -1249,22 +1248,22 @@ export default class AnalyseCtrl implements CevalHandler {
 
   togglePractice = (enable = !this.practice) => {
     if (enable === !!this.practice) return;
-    this.practice = undefined;
-    if (!enable || !this.isCevalAllowed()) {
-      this.setCevalPracticeOpts();
-      this.showGround();
-    } else {
+    if (enable) {
+      if (!this.isCevalAllowed()) return;
       this.closeTools();
       this.threatMode(false);
       this.practice = makePractice(this);
-      this.setCevalPracticeOpts();
+      this.initCeval({ custom: this.practice.customCeval });
       this.setAutoShapes();
-      this.startCeval();
-    }
+    } else this.leavePractice();
+    if (this.cevalEnabled()) this.startCeval();
   };
 
-  private setCevalPracticeOpts() {
-    this.initCeval({ custom: this.practice?.customCeval });
+  private leavePractice(): void {
+    if (!this.practice) return;
+    this.practice = undefined;
+    this.initCeval();
+    this.showGround();
   }
 
   gamebookPlay = (): GamebookPlayCtrl | undefined => this.study?.gamebookPlay;
@@ -1273,7 +1272,7 @@ export default class AnalyseCtrl implements CevalHandler {
 
   private readonly closeTools = () => {
     this.retro = undefined;
-    this.togglePractice(false);
+    this.leavePractice();
     if (this.explorer.enabled()) this.explorer.toggle();
     this.actionMenu(false);
   };
