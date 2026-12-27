@@ -7,6 +7,10 @@ object BuildSettings:
   val lilaVersion = "4.0"
   val globalScalaVersion = "3.8.4"
 
+  private val managedLibraries = nettyOverrides ++ Seq(jsoup, googleOAuth, guava)
+  private val managedVersions =
+    managedLibraries.map(dep => (dep.organization, dep.name) -> dep.revision).toMap
+
   def buildSettings =
     // NB: do NOT prepend Defaults.coreDefaultSettings here. Under sbt 2.0 those base settings are
     // already applied to every project automatically, and re-adding them forces the legacy flat
@@ -17,6 +21,16 @@ object BuildSettings:
       resolvers ++= Seq(jitpack, lilaMaven, sonashots, Resolver.sonatypeCentralSnapshots),
       scalaVersion := globalScalaVersion,
       libraryDependencies += nettyBom,
+      dependencyOverrides ++= managedLibraries,
+      // Check the resolved graph in each project, including those built or tested on their own.
+      update ~= { report =>
+        report.allModules.foreach { module =>
+          managedVersions.get((module.organization, module.name)).foreach { expected =>
+            require(module.revision == expected, s"Expected ${module.name}:$expected, got ${module.revision}")
+          }
+        }
+        report
+      },
       scalacOptions ++= compilerOptions,
       javacOptions ++= Seq("--release", "21"),
       organization := "org.lichess",

@@ -1,7 +1,7 @@
 diff --git a/build.sbt b/build.sbt
 --- a/build.sbt
 +++ b/build.sbt
-@@ -9,7 +9,11 @@ inThisBuild(
+@@ -9,13 +9,17 @@ inThisBuild(
    )
  )
  
@@ -14,7 +14,14 @@ diff --git a/build.sbt b/build.sbt
  val arch = if (sys.props.get("os.arch").exists(_.startsWith("aarch64"))) "aarch-64" else "x86-64"
  val arch_ = arch.replace("-", "_")
  
-@@ -23,6 +27,16 @@ lazy val `lila-ws` = project
+ val pekkoVersion = "1.6.0"
+ val kamonVersion = "2.8.1"
+-val nettyVersion = "4.2.16.Final"
++val nettyVersion = "4.2.22.Final"
+ val chessVersion = "17.16.0"
+ 
+ lazy val `lila-ws` = project
+@@ -23,14 +27,27 @@ lazy val `lila-ws` = project
    .enablePlugins(JavaAppPackaging, DockerPlugin, BuildInfoPlugin)
    .settings(
      name := "lila-ws",
@@ -31,7 +38,11 @@ diff --git a/build.sbt b/build.sbt
      organization := "org.lichess",
      resolvers += Resolver.sonatypeCentralSnapshots,
      resolvers += "jitpack".at("https://jitpack.io"),
-@@ -30,7 +44,6 @@ lazy val `lila-ws` = project
+     resolvers += "lila-maven".at("https://raw.githubusercontent.com/ornicar/lila-maven/master"),
++    // Lettuce resolves its DNS modules independently of the HTTP stack.
++    dependencyOverrides ++= Seq("netty-codec-dns", "netty-resolver-dns").map(name =>
++      "io.netty" % name % nettyVersion
++    ),
      libraryDependencies ++= Seq(
        ("org.reactivemongo" %% "reactivemongo" % "1.1.0-RC20")
          .exclude("org.scala-lang.modules", "scala-java8-compat_2.13"),
@@ -39,7 +50,7 @@ diff --git a/build.sbt b/build.sbt
        "io.lettuce" % "lettuce-core" % "7.6.0.RELEASE",
        "io.netty" % "netty-handler" % nettyVersion,
        "io.netty" % "netty-codec-http" % nettyVersion,
-@@ -54,7 +67,9 @@ lazy val `lila-ws` = project
+@@ -54,7 +71,9 @@ lazy val `lila-ws` = project
        "com.softwaremill.macwire" %% "macros" % "2.6.7" % "provided",
        "com.roundeights" %% "hasher" % "1.3.1",
        "org.scalameta" %% "munit" % "1.3.4" % Test
@@ -50,7 +61,7 @@ diff --git a/build.sbt b/build.sbt
      scalacOptions := Seq(
        "-encoding",
        "utf-8",
-@@ -68,6 +83,9 @@ lazy val `lila-ws` = project
+@@ -68,6 +87,9 @@ lazy val `lila-ws` = project
        "-Wunused:all"
      ),
      javaOptions ++= Seq("-Xms32m", "-Xmx256m"),
@@ -3573,3 +3584,26 @@ index 0000000..c9004b4
 +      case i if i % 3 == 0 => new PongWebSocketFrame(Unpooled.copyLong(1L))
 +      case i if i % 3 == 1 => new TextWebSocketFrame("""{"t":"p","l":3}""")
 +      case _ => new TextWebSocketFrame("p")
+diff --git a/src/test/scala/NettyVersionTest.scala b/src/test/scala/NettyVersionTest.scala
+new file mode 100644
+index 0000000..eef05bf
+--- /dev/null
++++ b/src/test/scala/NettyVersionTest.scala
+@@ -0,0 +1,17 @@
++package lila.ws.netty
++
++import io.netty.channel.Channel
++import io.netty.handler.codec.dns.DnsRecord
++import io.netty.handler.codec.http.HttpRequest
++import io.netty.handler.ssl.SslHandler
++import io.netty.resolver.dns.DnsNameResolver
++
++final class NettyVersionTest extends munit.FunSuite:
++
++  test("HTTP, transport and DNS resolve to one Netty release"):
++    // ReactiveMongo's shaded Netty also exposes io.netty.versions.properties.
++    // Read the manifests of the classes used by the gateway and Lettuce.
++    val http = classOf[HttpRequest].getPackage.getImplementationVersion
++    assert(http != null)
++    List(classOf[Channel], classOf[SslHandler], classOf[DnsRecord], classOf[DnsNameResolver]).foreach: cls =>
++      assertEquals(cls.getPackage.getImplementationVersion, http, cls.getName)
