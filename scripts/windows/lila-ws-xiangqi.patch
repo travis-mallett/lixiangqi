@@ -335,7 +335,7 @@ diff --git a/src/main/scala/actor/StudyClientActor.scala b/src/main/scala/actor/
 diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCache/EvalCacheApi.scala
 --- a/src/main/scala/evalCache/EvalCacheApi.scala
 +++ b/src/main/scala/evalCache/EvalCacheApi.scala
-@@ -2,7 +2,7 @@
+@@ -2,7 +2,7 @@ package lila.ws
  package evalCache
  
  import cats.syntax.all.*
@@ -344,7 +344,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCa
  import com.github.blemale.scaffeine.AsyncLoadingCache
  import com.softwaremill.macwire.*
  import com.typesafe.scalalogging.Logger
-@@ -24,27 +24,27 @@
+@@ -24,27 +24,27 @@ final class EvalCacheApi(mongo: Mongo)(using Executor, Scheduler)(using cacheApi
    import EvalCacheBsonHandlers.given
  
    def get(sri: Sri, e: EvalGet, emit: Emit[ClientIn]): Unit =
@@ -383,7 +383,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCa
        .map(_.flatten)
        .foreach: evals =>
          if evals.nonEmpty then
-@@ -61,8 +61,7 @@
+@@ -61,8 +61,7 @@ final class EvalCacheApi(mongo: Mongo)(using Executor, Scheduler)(using cacheApi
          .foreach:
            _.filter(_.isEnough).foreach: trust =>
              makeInput(
@@ -393,7 +393,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCa
                Eval(
                  pvs = e.pvs,
                  knodes = e.knodes,
-@@ -81,11 +80,8 @@
+@@ -81,11 +80,8 @@ final class EvalCacheApi(mongo: Mongo)(using Executor, Scheduler)(using cacheApi
      else if depth < 50 then depth.value % 2 == 0
      else depth.value % 5 == 0
  
@@ -407,7 +407,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCa
      res
  
    private val cache: AsyncLoadingCache[Id, Option[EvalCacheEntry]] = cacheApi(32_768, "evalCache"):
-@@ -107,12 +103,13 @@
+@@ -107,31 +103,34 @@ final class EvalCacheApi(mongo: Mongo)(using Executor, Scheduler)(using cacheApi
            Logger("EvalCacheApi.put").info(s"Invalid from ${user} $error ${input.fen}")
            Future.successful(())
          case _ =>
@@ -423,12 +423,12 @@ diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCa
                  usedAt = LocalDateTime.now,
                  updatedAt = LocalDateTime.now
                )
-@@ -120,15 +117,15 @@
+               c.insert
                  .one(entry)
++                .map(_ => afterPut(stored, entry))
                  .recover(mongo.ignoreDuplicateKey)
-                 .map: _ =>
+-                .map: _ =>
 -                  afterPut(input, entry)
-+                  afterPut(stored, entry)
              case Some(oldEntry) =>
 -              val entry = oldEntry.add(input.eval)
 +              val entry = oldEntry.add(stored.eval)
@@ -442,6 +442,14 @@ diff --git a/src/main/scala/evalCache/EvalCacheApi.scala b/src/main/scala/evalCa
  
    private def afterPut(input: Input, entry: EvalCacheEntry): Unit =
      cache.put(input.id, Future.successful(entry.some))
+     // todo: debounce upgrades in hot rooms
+-    upgrade.onEval(input)
+-    multi.onEval(input)
++    entry
++      .selectedWidths(input.eval)
++      .foreach: width =>
++        upgrade.onEval(input, width)
++        if width.value == 1 then multi.onEval(input)
 diff --git a/src/main/scala/evalCache/EvalCacheBsonHandlers.scala b/src/main/scala/evalCache/EvalCacheBsonHandlers.scala
 --- a/src/main/scala/evalCache/EvalCacheBsonHandlers.scala
 +++ b/src/main/scala/evalCache/EvalCacheBsonHandlers.scala
@@ -485,7 +493,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheBsonHandlers.scala b/src/main/sca
 diff --git a/src/main/scala/evalCache/EvalCacheEntry.scala b/src/main/scala/evalCache/EvalCacheEntry.scala
 --- a/src/main/scala/evalCache/EvalCacheEntry.scala
 +++ b/src/main/scala/evalCache/EvalCacheEntry.scala
-@@ -4,26 +4,20 @@
+@@ -4,31 +4,25 @@ package evalCache
  import cats.data.NonEmptyList
  import cats.implicits.toFoldableOps
  import chess.eval.Score
@@ -521,39 +529,86 @@ diff --git a/src/main/scala/evalCache/EvalCacheEntry.scala b/src/main/scala/eval
  
  case class EvalCacheEntry(
      _id: Id,
-@@ -59,12 +53,17 @@
+     nbMoves: Int, // multipv cannot be greater than number of legal moves
+-    evals: List[EvalCacheEntry.Eval], // best ones first, by depth and nodes
++    evals: List[EvalCacheEntry.Eval], // best ones first, by trust, depth and nodes
+     usedAt: LocalDateTime,
+     updatedAt: LocalDateTime
+ ):
+@@ -44,27 +38,44 @@ case class EvalCacheEntry(
+       updatedAt = LocalDateTime.now
+     )
+ 
+-  // finds the best eval with at least multiPv pvs,
+-  // and truncates its pvs to multiPv
++  private def bestFor(multiPv: MultiPv): Option[Eval] =
++    evals.find(_.multiPv >= multiPv.atMost(nbMoves))
++
+   def makeBestMultiPvEval(multiPv: MultiPv): Option[Eval] =
+-    evals
+-      .find(_.multiPv >= multiPv.atMost(nbMoves))
+-      .map(_.takePvs(multiPv))
++    bestFor(multiPv).map(_.takePvs(multiPv))
+ 
+   def makeBestSinglePvEval: Option[Eval] =
+-    evals.headOption.map(_.takePvs(MultiPv(1)))
++    makeBestMultiPvEval(MultiPv(1))
++
++  // A wider result can be useful to some subscribers while a narrower result remains their best single line.
++  private[evalCache] def selectedWidths(candidate: Eval): List[MultiPv] =
++    (1 to candidate.multiPv.value).iterator
++      .map(n => MultiPv(n))
++      .filter(width => bestFor(width).contains(candidate))
++      .toList
+ 
+   def similarTo(other: EvalCacheEntry) =
+     id == other.id && evals == other.evals
  
  object EvalCacheEntry:
  
 -  case class Input(id: Id, fen: Fen.Full, position: Position, eval: Eval, sri: Sri):
 -    def validate: Either[ErrorStr, Unit] =
+-      eval.pvs.traverse_ : pv =>
+-        position
+-          .forward(pv.moves.value)
+-          .filterOrElse(pv.isValidMate(_), chess.ErrorStr(s"Invalid mate $pv"))
++  def validDepth(depth: Depth): Boolean = depth.value > 0 && depth <= MAX_DEPTH
++  def validKnodes(knodes: Knodes): Boolean = knodes.value > 0 && knodes <= MAX_KNODES
++  def validCp(cp: Int): Boolean = cp >= -MAX_CP && cp <= MAX_CP
++
 +  case class Input(id: Id, game: Game, eval: Eval, sri: Sri):
 +    def fen: String = game.state.fen
 +    def position: Position = game.position
 +    def validate: Either[String, Unit] =
-       eval.pvs.traverse_ : pv =>
--        position
--          .forward(pv.moves.value)
--          .filterOrElse(pv.isValidMate(_), chess.ErrorStr(s"Invalid mate $pv"))
-+        XiangqiEvaluation.validateVariation(
-+          game,
-+          pv.moves.value.toList,
-+          pv.score.mate.map(_.value),
-+          MAX_PV_SIZE
-+        )
++      if !eval.validMetrics then Left("Invalid evaluation metrics")
++      else
++        eval.pvs.traverse_ : pv =>
++          XiangqiEvaluation.validateVariation(
++            game,
++            pv.moves.value.toList,
++            pv.score.mate.map(_.value),
++            MAX_PV_SIZE
++          )
  
    case class Eval(pvs: NonEmptyList[Pv], knodes: Knodes, depth: Depth, by: User.Id, trust: Trust):
  
-@@ -76,7 +75,7 @@
+@@ -74,9 +85,13 @@ object EvalCacheEntry:
  
-     def looksValid = pvs.forall(_.looksValid) && uniqueFirstMoves && isSufficientlyAnalysed
+     def bestMove: Uci = bestPv.moves.value.head
+ 
+-    def looksValid = pvs.forall(_.looksValid) && uniqueFirstMoves && isSufficientlyAnalysed
++    def validMetrics: Boolean =
++      validDepth(depth) && validKnodes(knodes) && multiPv <= MAX_MULTI_PV &&
++        pvs.forall(_.score.cp.forall(cp => validCp(cp.value)))
  
 -    private def uniqueFirstMoves = pvs.map(_.moves.value.head.uci).distinct.size == pvs.size
++    def looksValid = validMetrics && pvs.forall(_.looksValid) && uniqueFirstMoves && isSufficientlyAnalysed
++
 +    private def uniqueFirstMoves = pvs.map(_.moves.value.head.value).distinct.size == pvs.size
  
      private def isSufficientlyAnalysed =
        pvs.forall(_.score.mateFound) || (knodes >= MIN_KNODES || depth >= MIN_DEPTH)
-@@ -94,28 +93,11 @@
+@@ -94,28 +109,11 @@ object EvalCacheEntry:
        case None => moves.value.toList.sizeIs > MIN_PV_SIZE
        case Some(mate) => mate.value != 0 // sometimes we get #0. Dunno why.
  
@@ -590,7 +645,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheEntry.scala b/src/main/scala/eval
 diff --git a/src/main/scala/evalCache/EvalCacheJsonHandlers.scala b/src/main/scala/evalCache/EvalCacheJsonHandlers.scala
 --- a/src/main/scala/evalCache/EvalCacheJsonHandlers.scala
 +++ b/src/main/scala/evalCache/EvalCacheJsonHandlers.scala
-@@ -3,68 +3,64 @@
+@@ -3,68 +3,68 @@ package evalCache
  
  import cats.syntax.all.*
  import chess.eval.*
@@ -619,13 +674,16 @@ diff --git a/src/main/scala/evalCache/EvalCacheJsonHandlers.scala b/src/main/sca
    def readPut(d: JsObject) = for
 -    fen <- d.get[Fen.Full]("fen")
 -    variant = Variant.orDefault(d.get[Variant.LilaKey]("variant"))
-+    position <- d.get[Xiangqi.Position]("position")
-     knodes <- d.get[Knodes]("knodes")
-     depth <- d.get[Depth]("depth")
+-    knodes <- d.get[Knodes]("knodes")
+-    depth <- d.get[Depth]("depth")
 -    pvObjs <- d.objs("pvs")
-+    pvObjs <- d.objs("pvs").filter(pvs => pvs.nonEmpty && pvs.size <= MAX_MULTI_PV.value)
-     pvs <- pvObjs.map(parsePv).sequence.flatMap(_.toNel)
+-    pvs <- pvObjs.map(parsePv).sequence.flatMap(_.toNel)
 -  yield ipc.ClientOut.EvalPut(fen, variant, pvs, knodes, depth)
++    position <- d.get[Xiangqi.Position]("position")
++    knodes <- d.get[Knodes]("knodes").filter(validKnodes)
++    depth <- d.get[Depth]("depth").filter(validDepth)
++    raw <- d.arr("pvs").filter(a => a.value.nonEmpty && a.value.size <= MAX_MULTI_PV.value)
++    pvs <- raw.value.toList.traverse(_.asOpt[JsObject].flatMap(parsePv)).flatMap(_.toNel)
 +  yield ipc.ClientOut.EvalPut(position, pvs, knodes, depth)
  
 -  def readGetMulti(d: JsObject) = for
@@ -664,8 +722,16 @@ diff --git a/src/main/scala/evalCache/EvalCacheJsonHandlers.scala b/src/main/sca
      .add("cp" -> pv.score.cp)
      .add("mate" -> pv.score.mate)
  
++  private def parseScore(d: JsObject): Option[Score] =
++    def field(key: String) = d.value.get(key).filterNot(_ == JsNull)
++    (field("cp"), field("mate")) match
++      case (Some(cp), None) => cp.asOpt[Int].filter(validCp).map(Score.cp)
++      case (None, Some(mate)) => mate.asOpt[Int].map(Score.mate)
++      case _ => None
++
    private def parsePv(d: JsObject): Option[Pv] =
      for
++      score <- parseScore(d)
        movesStr <- d.str("moves")
 -      moves <- Moves.from(
 -        movesStr
@@ -680,10 +746,6 @@ diff --git a/src/main/scala/evalCache/EvalCacheJsonHandlers.scala b/src/main/sca
 +      values = movesStr.split(" ", -1).toList
 +      if values.size <= 256
 +      moves <- values.traverse(Uci.from(_).toOption).flatMap(_.toNel).map(Moves.apply)
-+      cp = d.int("cp")
-+      mate = d.int("mate")
-+      if cp.isDefined != mate.isDefined
-+      score <- cp.map(Score.cp).orElse(mate.map(Score.mate))
      yield Pv(score, moves)
 diff --git a/src/main/scala/evalCache/EvalCacheMulti.scala b/src/main/scala/evalCache/EvalCacheMulti.scala
 --- a/src/main/scala/evalCache/EvalCacheMulti.scala
@@ -730,7 +792,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheMulti.scala b/src/main/scala/eval
 diff --git a/src/main/scala/evalCache/EvalCacheUpgrade.scala b/src/main/scala/evalCache/EvalCacheUpgrade.scala
 --- a/src/main/scala/evalCache/EvalCacheUpgrade.scala
 +++ b/src/main/scala/evalCache/EvalCacheUpgrade.scala
-@@ -3,7 +3,7 @@
+@@ -3,7 +3,7 @@ package evalCache
  
  import cats.syntax.option.*
  import chess.eval.{ Score, WinPercent }
@@ -739,7 +801,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheUpgrade.scala b/src/main/scala/ev
  import play.api.libs.json.JsString
  import scalalib.DebouncerFunction
  
-@@ -28,7 +28,7 @@
+@@ -28,7 +28,7 @@ final private class EvalCacheUpgrade(using ec: Executor, scheduler: Scheduler):
  
    def register(sri: Sri, e: EvalGet): Unit =
      Id
@@ -748,7 +810,21 @@ diff --git a/src/main/scala/evalCache/EvalCacheUpgrade.scala b/src/main/scala/ev
        .foreach: entryId =>
          members.compute(sri.value): prev =>
            prev.foreach: member =>
-@@ -52,7 +52,7 @@
+@@ -38,10 +38,9 @@ final private class EvalCacheUpgrade(using ec: Executor, scheduler: Scheduler):
+           WatchingMember(sri, setupId, e.path).some
+         expirableSris.put(sri)
+ 
+-  def onEval(input: EvalCacheEntry.Input): Unit =
+-    (1 to input.eval.multiPv.value).foreach: multiPv =>
+-      val setupId = SetupId(input.id, MultiPv(multiPv))
+-      debouncer.push(setupId)(() => publishEval(setupId, input))
++  def onEval(input: EvalCacheEntry.Input, width: MultiPv): Unit =
++    val setupId = SetupId(input.id, width)
++    debouncer.push(setupId)(() => publishEval(setupId, input))
+ 
+   private def publishEval(setupId: SetupId, input: EvalCacheEntry.Input) =
+     evals
+@@ -52,7 +51,7 @@ final private class EvalCacheUpgrade(using ec: Executor, scheduler: Scheduler):
        .foreach: eval =>
          val wms = eval.sris.withFilter(_ != input.sri).flatMap(sri => members.get(sri.value))
          if wms.nonEmpty then
@@ -760,7 +836,7 @@ diff --git a/src/main/scala/evalCache/EvalCacheUpgrade.scala b/src/main/scala/ev
 diff --git a/src/main/scala/evalCache/package.scala b/src/main/scala/evalCache/package.scala
 --- a/src/main/scala/evalCache/package.scala
 +++ b/src/main/scala/evalCache/package.scala
-@@ -2,7 +2,7 @@
+@@ -2,10 +2,13 @@ package lila.ws
  package evalCache
  
  import cats.data.NonEmptyList
@@ -769,6 +845,18 @@ diff --git a/src/main/scala/evalCache/package.scala b/src/main/scala/evalCache/p
  
  val MIN_KNODES = Knodes(3000)
  val MIN_DEPTH = Depth(20)
++val MAX_DEPTH = Depth(128)
++val MAX_KNODES = Knodes(100_000_000)
++val MAX_CP = 30_000
+ val MIN_PV_SIZE = 6
+ val MAX_PV_SIZE = 10
+ val MAX_MULTI_PV = MultiPv(5)
+@@ -24,4 +27,4 @@ object Moves extends TotalWrapper[Moves, NonEmptyList[Uci]]:
+ 
+ opaque type Trust = Double
+ object Trust extends OpaqueDouble[Trust]:
+-  extension (a: Trust) def isEnough = a > -1
++  extension (a: Trust) def isEnough = a > 0
 diff --git a/src/main/scala/ipc/ClientIn.scala b/src/main/scala/ipc/ClientIn.scala
 index 7722ec0..897df86 100644
 --- a/src/main/scala/ipc/ClientIn.scala
@@ -1106,14 +1194,18 @@ diff --git a/src/test/scala/EvalCacheMultiTest.scala b/src/test/scala/EvalCacheM
 diff --git a/src/test/scala/EvalCacheTest.scala b/src/test/scala/EvalCacheTest.scala
 --- a/src/test/scala/EvalCacheTest.scala
 +++ b/src/test/scala/EvalCacheTest.scala
-@@ -3,78 +3,49 @@
+@@ -3,78 +3,198 @@ package evalCache
  
  import cats.data.NonEmptyList
  import chess.eval.Score
 -import chess.format.{ Fen, Uci }
--
 +import lila.xiangqi.{ Xiangqi, XiangqiRules }
 +import lila.xiangqi.Xiangqi.{ Position, Uci }
++import play.api.libs.json.*
++import reactivemongo.api.bson.BSONDocument
++
++import java.time.LocalDateTime
+ 
  import EvalCacheEntry.*
  
  class EvalCacheTest extends munit.FunSuite:
@@ -1148,9 +1240,8 @@ diff --git a/src/test/scala/EvalCacheTest.scala b/src/test/scala/EvalCacheTest.s
 -      by = User.Id("user"),
 -      trust = Trust(1)
 -    )
-+  test("multiple repeated lines are rejected"):
-+    val pv = makeEval(Score.cp(50), "b1c3")
-+    assert(!pv.copy(pvs = pv.pvs.append(pv.pvs.head.copy(score = Score.cp(40)))).looksValid)
++  private val line = "b1c3 b10c8 h1g3 h10g8 a1a2 a10a9 i1i2"
++  private val now = LocalDateTime.of(2025, 6, 1, 12, 0)
  
 -  private def makeInput(
 -      eval: Eval,
@@ -1163,16 +1254,15 @@ diff --git a/src/test/scala/EvalCacheTest.scala b/src/test/scala/EvalCacheTest.s
 -      eval = eval,
 -      sri = Sri("sri")
 -    )
-+  test("a legal move is not a mate certificate"):
-+    assert(input(makeEval(Score.mate(1), "b1c3")).validate.isLeft)
++  test("multiple repeated lines are rejected"):
++    val pv = makeEval(Score.cp(50), "b1c3")
++    assert(!pv.copy(pvs = pv.pvs.append(pv.pvs.head.copy(score = Score.cp(40)))).looksValid)
  
 -  test("Multiple repeated lines should be invalid"):
 -    val pv1 = makeEval(Score.cp(50), "e2e4")
 -    val eval = pv1.copy(pvs = pv1.pvs.append(pv1.pvs.head.copy(score = Score.cp(40))))
 -    assertEquals(eval.looksValid, false)
-+  test("a variation cannot exceed its claimed mate"):
-+    assert(input(makeEval(Score.mate(1), "b1c3 b10c8 c3e2")).validate.isLeft)
- 
+-
 -  test("Mate eval should be invalid if we reach the last position and it's not mate"):
 -    val moves = "e2e4"
 -    val eval = makeEval(Score.mate(1), moves)
@@ -1181,10 +1271,36 @@ diff --git a/src/test/scala/EvalCacheTest.scala b/src/test/scala/EvalCacheTest.s
 -      input.map(_.validate),
 -      Some(Left(chess.ErrorStr("Invalid mate Pv(Mate(1),NonEmptyList(Move(e2e4)))")))
 -    )
++  test("a legal move is not a mate certificate"):
++    assert(input(makeEval(Score.mate(1), "b1c3")).validate.isLeft)
++
++  test("a variation cannot exceed its claimed mate"):
++    assert(input(makeEval(Score.mate(1), "b1c3 b10c8 c3e2")).validate.isLeft)
++
 +  test("native checkmate validates rank ten without an encoded board"):
 +    val fen = "4k4/9/9/9/9/9/3R5/R8/9/5K3 w - - 0 1"
 +    assertEquals(input(makeEval(Score.mate(1), "a3e3"), fen).validate, Right(()))
 +    assert(input(makeEval(Score.mate(-1), "a3e3"), fen).validate.isLeft)
++
++  test("Xiangqi stalemate is a win"):
++    val fen = "4k4/9/3R1R3/9/9/4P4/9/9/R8/3K5 w - - 0 1"
++    assertEquals(input(makeEval(Score.mate(1), "a2a9"), fen).validate, Right(()))
++
++  test("rank-ten moves are validated by the canonical rules"):
++    assertEquals(input(makeEval(Score.cp(10), line)).validate, Right(()))
++    assert(input(makeEval(Score.cp(10), line + " i10i1")).validate.isLeft)
++
++  test("history is part of evaluation identity"):
++    val moves = Vector("b1c3", "b10c8", "c3b1", "c8b10").map(Uci.unsafe)
++    val game = XiangqiRules.game(Position(moves = moves)).toOption.get
++    val snapshot = XiangqiRules.game(Position(initialFen = game.state.fen)).toOption.get
++    assertNotEquals(Id(game), Id(snapshot))
++
++  private def user(games: Int, days: Long = 30): BSONDocument =
++    import Mongo.given
++    BSONDocument("count" -> BSONDocument("game" -> games), "createdAt" -> now.minusDays(days))
++
++  private def trust(doc: BSONDocument): Trust = EvalCacheTruster.computeTrust(doc, now)
  
 -  test("PV cannot be longer than mate eval"):
 -    val line = "e2e4 e7e5 d2d4"
@@ -1195,10 +1311,99 @@ diff --git a/src/test/scala/EvalCacheTest.scala b/src/test/scala/EvalCacheTest.s
 -      Some(
 -        Left(chess.ErrorStr("Invalid mate Pv(Mate(1),NonEmptyList(Move(e2e4), Move(e7e5), Move(d2d4)))"))
 -      )
--    )
-+  test("Xiangqi stalemate is a win"):
-+    val fen = "4k4/9/3R1R3/9/9/4P4/9/9/R8/3K5 w - - 0 1"
-+    assertEquals(input(makeEval(Score.mate(1), "a2a9"), fen).validate, Right(()))
++  test("trust uses projected game counts, capped patron months and staff roles"):
++    val account = user(500)
++    val base = math.sqrt(5) - 1
++    List("count.game", "plan.months", "roles", "marks", "createdAt", "title").foreach: key =>
++      assertEquals(EvalCacheTruster.projection.getAsOpt[Int](key), Some(1))
++    assertEqualsDouble(trust(account).value, base, 0.00001)
++    val patron = account ++ BSONDocument("plan" -> BSONDocument("months" -> 6))
++    assertEqualsDouble(trust(patron).value, base + 20, 0.00001)
++    List("ROLE_ADMIN", "ROLE_SUPER_ADMIN").foreach: role =>
++      val staff = BSONDocument("roles" -> List(role))
++      assertEqualsDouble(trust(patron ++ staff).value, base + 70, 0.00001)
++      assert(trust(user(0) ++ staff).isEnough)
++      assert(!trust(patron ++ staff ++ BSONDocument("marks" -> List("engine"))).isEnough)
++
++  test("ordinary accounts need ten games and strictly positive trust"):
++    assert(!trust(user(0, 60)).isEnough)
++    val patron = BSONDocument("plan" -> BSONDocument("months" -> 6))
++    assert(!trust(user(9, 365) ++ patron).isEnough)
++    assert(!trust(user(9, 365) ++ BSONDocument("roles" -> List("ROLE_RELAY"))).isEnough)
++    assert(!trust(user(9, 365) ++ BSONDocument("title" -> "BOT")).isEnough)
++    assert(!trust(patron ++ BSONDocument("count" -> BSONDocument("games" -> 500))).isEnough)
++    assert(trust(user(0) ++ BSONDocument("title" -> "GM")).isEnough)
++    assert(trust(user(10, 365)).isEnough)
++    assert(!trust(user(10)).isEnough)
++    assert(!trust(user(100)).isEnough)
++    assert(trust(user(101)).isEnough)
++
++  private def frame: JsObject =
++    val in = input(makeEval(Score.cp(10), line))
++    EvalCacheJsonHandlers.writeEval(in.eval, in.game) - "fen"
++
++  private def parse(pvs: JsValue*) = EvalCacheJsonHandlers.readPut(frame + ("pvs" -> JsArray(pvs)))
++
++  test("evalPut accepts client variations and inclusive metric bounds"):
++    val first = Json.obj("moves" -> line, "cp" -> -30_000)
++    val secondLine = "h1g3 h10g8 b1c3 b10c8 i1i2 i10i9 a1a2"
++    val second = Json.obj("moves" -> secondLine, "cp" -> 30_000, "mate" -> JsNull)
++    val parsed = parse(first, second).get
++    assertEquals(parsed.pvs.toList.map(_.score), List(Score.cp(-30_000), Score.cp(30_000)))
++    assertEquals(parsed.pvs.head.moves.value.toList.map(_.value).mkString(" "), line)
++    assertEquals(input(makeEval(Score.cp(1), line).copy(pvs = parsed.pvs)).validate, Right(()))
++    val mate = parse(Json.obj("moves" -> "a3e3", "cp" -> JsNull, "mate" -> 1)).get
++    assertEquals(mate.pvs.head.score, Score.mate(1))
++    List((1, 100_000_000), (128, 1)).foreach: (depth, knodes) =>
++      val json = frame ++ Json.obj("depth" -> depth, "knodes" -> knodes)
++      val submitted = EvalCacheJsonHandlers.readPut(json).get
++      assertEquals(submitted.depth.value, depth)
++      assertEquals(submitted.knodes.value, knodes)
++      val eval = makeEval(Score.cp(30_000), line).copy(depth = submitted.depth, knodes = submitted.knodes)
++      assertEquals(input(eval).validate, Right(()))
++
++  test("invalid search metrics are rejected at JSON and domain boundaries"):
++    val in = input(makeEval(Score.cp(10), line))
++    def reject(frame: JsObject, eval: Eval): Unit =
++      assert(EvalCacheJsonHandlers.readPut(frame).isEmpty)
++      assert(makeInput(in.position, eval, in.sri).isEmpty)
++      assert(in.copy(eval = eval).validate.isLeft)
++    List(Int.MinValue, -1, 0, 129, 999, Int.MaxValue).foreach: depth =>
++      reject(frame ++ Json.obj("depth" -> depth), in.eval.copy(depth = Depth(depth)))
++    List(Int.MinValue, -1, 0, 100_000_001, Int.MaxValue).foreach: knodes =>
++      reject(frame ++ Json.obj("knodes" -> knodes), in.eval.copy(knodes = Knodes(knodes)))
++    List(Int.MinValue, -99_999, -30_001, 30_001, Int.MaxValue).foreach: cp =>
++      val pv = Json.obj("moves" -> line, "cp" -> cp)
++      reject(frame ++ Json.obj("pvs" -> Json.arr(pv)), makeEval(Score.cp(cp), line))
++
++  test("malformed scores or secondary variations reject the entire submission"):
++    val pv = Json.obj("moves" -> line, "cp" -> 1)
++    List(JsNumber(BigDecimal("1.5")), JsNumber(BigDecimal("4294967297")), JsString("10")).foreach: bad =>
++      assert(EvalCacheJsonHandlers.readPut(frame + ("depth" -> bad)).isEmpty)
++      assert(EvalCacheJsonHandlers.readPut(frame + ("knodes" -> bad)).isEmpty)
++      assert(parse(pv + ("cp" -> bad)).isEmpty)
++      assert(parse(pv ++ Json.obj("cp" -> bad, "mate" -> 1)).isEmpty)
++    assert(parse(pv ++ Json.obj("mate" -> 1)).isEmpty)
++    assert(parse(pv, JsNull).isEmpty)
++    assert(parse(pv, Json.obj("moves" -> "a1a2", "cp" -> 30_001)).isEmpty)
++    assert(parse().isEmpty)
++    assert(parse(List.fill(6)(pv)*).isEmpty)
++
++  private def candidate(trust: Double, width: Int, depth: Int, knodes: Int = 3000): Eval =
++    val lines = List(
++      line,
++      "h1g3 b10c8 b1c3 h10g8 a1a2 a10a9 i1i2",
++      "a1a2 b10c8 b1c3 h10g8 h1g3 a10a9 i1i2",
++      "i1i2 b10c8 b1c3 h10g8 a1a2 a10a9 h1g3",
++      "a4a5 b10c8 b1c3 h10g8 a1a2 a10a9 i1i2"
++    )
++    val pvs = lines.take(width).map(moves => makeEval(Score.cp(10), moves).bestPv)
++    makeEval(Score.cp(10), line).copy(
++      pvs = NonEmptyList.fromListUnsafe(pvs),
++      knodes = Knodes(knodes),
++      depth = Depth(depth),
++      trust = Trust(trust)
+     )
  
 -  test("Really long mate evals with pvs truncated should be valid"):
 -    val antichess_forced = "b7b5 f1b5 d7d5 b5e8 d5e4 e8f7 d8d2 c1d2 h7h5 f7h5"
@@ -1206,21 +1411,53 @@ diff --git a/src/test/scala/EvalCacheTest.scala b/src/test/scala/EvalCacheTest.s
 -    val input =
 -      makeInput(eval, "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b - - 0 1", chess.variant.Antichess)
 -    assertEquals(input.map(_.validate), Some(Right(())))
-+  test("rank-ten moves are validated by the canonical rules"):
-+    val line = "b1c3 b10c8 h1g3 h10g8 a1a2 a10a9 i1i2"
-+    assertEquals(input(makeEval(Score.cp(10), line)).validate, Right(()))
-+    assert(input(makeEval(Score.cp(10), line + " i10i1")).validate.isLeft)
- 
+-
 -  test("Valid mate in 2"):
 -    val moves = "c4f7 e8e7 c3d5"
 -    val eval = makeEval(Score.mate(2), moves)
 -    val input = makeInput(eval, "r2qkbnr/ppp2ppp/2np4/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6")
 -    assertEquals(input.map(_.validate), Some(Right(())))
-+  test("history is part of evaluation identity"):
-+    val moves = Vector("b1c3", "b10c8", "c3b1", "c8b10").map(Uci.unsafe)
-+    val game = XiangqiRules.game(Position(moves = moves)).toOption.get
-+    val snapshot = XiangqiRules.game(Position(initialFen = game.state.fen)).toOption.get
-+    assertNotEquals(Id(game), Id(snapshot))
++  test("a wider low-trust result cannot evict or precede a trusted result"):
++    val trusted = candidate(6, 3, 32)
++    val wider = candidate(1, 5, 60)
++    assertEquals(input(wider).validate, Right(()))
++    List(trusted -> wider, wider -> trusted).foreach: (first, second) =>
++      val entry = EvalCacheEntry(Id("key"), 5, List(first), now, now).add(second)
++      assertEquals(entry.evals, List(trusted, wider))
++      assertEquals(entry.makeBestSinglePvEval, Some(trusted.takePvs(MultiPv(1))))
++      assertEquals(entry.makeBestMultiPvEval(MultiPv(3)), Some(trusted))
++      assertEquals(entry.makeBestMultiPvEval(MultiPv(5)), Some(wider))
++    val lower = candidate(2, 3, 32)
++    assertEquals(EvalCacheSelector(List(wider, lower)), List(lower, wider))
++    val equalTrust = wider.copy(trust = Trust(2))
++    assertEquals(EvalCacheSelector(List(lower, equalTrust)), List(equalTrust))
++
++  test("subscribers receive updates only for the variation counts that select the new result"):
++    val trusted = candidate(6, 3, 32)
++    val wider = candidate(1, 5, 60)
++    val first = EvalCacheEntry(Id("key"), 5, List(trusted), now, now)
++    val entry = first.add(wider)
++    assertEquals(first.selectedWidths(trusted).map(_.value), List(1, 2, 3))
++    assertEquals(entry.selectedWidths(wider).map(_.value), List(4, 5))
++    assertEquals(entry.selectedWidths(trusted).map(_.value), List(1, 2, 3))
++    val weaker = candidate(1, 3, 60)
++    assertEquals(entry.add(weaker).selectedWidths(weaker), List.empty[MultiPv])
++    val improved = candidate(6, 5, 62)
++    assertEquals(entry.add(improved).selectedWidths(improved).map(_.value), List(1, 2, 3, 4, 5))
++
++  test("ranking caps only the depth bonus below the trusted tier"):
++    val trusted = candidate(5, 3, 46)
++    val deep = candidate(1, 3, 120)
++    val stronger = candidate(1, 3, 45, 4000)
++    assertEquals(EvalCacheSelector(List(deep, trusted)), List(trusted))
++    assertEquals(EvalCacheSelector(List(deep, stronger)), List(stronger))
++    assertEquals(EvalCacheSelector(List(deep)), List(deep))
++    val wider = candidate(1, 5, 120)
++    assertEquals(EvalCacheSelector(List(wider, stronger)), List(stronger, wider))
++    val peer = candidate(6, 3, 45)
++    assertEquals(EvalCacheSelector(List(peer, trusted)), List(trusted))
++    val broader = candidate(5, 5, 46)
++    assertEquals(EvalCacheSelector(List(peer, broader)), List(broader))
 diff --git a/src/main/scala/Presence.scala b/src/main/scala/Presence.scala
 new file mode 100644
 index 0000000..8b42306
@@ -3607,3 +3844,153 @@ index 0000000..eef05bf
 +    assert(http != null)
 +    List(classOf[Channel], classOf[SslHandler], classOf[DnsRecord], classOf[DnsNameResolver]).foreach: cls =>
 +      assertEquals(cls.getPackage.getImplementationVersion, http, cls.getName)
+diff --git a/src/main/scala/evalCache/EvalCacheSelector.scala b/src/main/scala/evalCache/EvalCacheSelector.scala
+index 0b68237..bda19b7 100644
+--- a/src/main/scala/evalCache/EvalCacheSelector.scala
++++ b/src/main/scala/evalCache/EvalCacheSelector.scala
+@@ -8,36 +8,25 @@ private object EvalCacheSelector:
+ 
+   private type Evals = List[Eval]
+ 
++  private val greatTrust = 5d
++
++  private val quality = Ordering.by[Eval, (Double, Int, Int)]: e =>
++    // Trusted contributors compete on depth and nodes. Cap only the ranking depth for other accounts.
++    val depth = if e.trust.value >= greatTrust then e.depth.value else e.depth.value.min(45)
++    (e.trust.value.min(greatTrust), depth, e.knodes.value)
++
+   def apply(evals: Evals): Evals =
+-    // first, let us group evals by multiPv
+     evals
+       .groupBy(_.multiPv)
+       .toList
+-      // and sort the groups by multiPv, higher first
++      // Consider wider evaluations first so they can subsume narrower ones.
+       .sortBy(-_._1)(using intOrdering)
+-      // keep only the best eval in each group
+-      .flatMap:
+-        import cats.syntax.all.*
+-        _._2.maximumByOption(ranking)
+-      // now remove obsolete evals
++      .flatMap(_._2.maxOption(using quality))
+       .foldLeft(Nil: Evals):
+         case (acc, e) if acc.exists { makesObsolete(_, e) } => acc
+         case (acc, e) => e :: acc
+-      // and finally ensure ordering by depth and nodes, best first
+-      .sortBy(negativeNodesAndDepth)
+-
+-  private def greatTrust(t: Trust) = t.value >= 5
++      // Both single- and multi-PV lookups use the first matching entry.
++      .sorted(using quality.reverse)
+ 
+-  private def ranking(e: Eval): (Double, Double, Double) =
+-    // if well trusted, only rank on depth and tie on nodes
+-    if greatTrust(e.trust) then (99999, e.depth.value, e.knodes.value)
+-    // else, rank on trust, and tie on depth then nodes
+-    else (e.trust.value, e.depth.value, e.knodes.value)
+-
+-  //     {multiPv:4,depth:30} makes {multiPv:2,depth:25} obsolete,
+-  // but {multiPv:2,depth:30} does not make {multiPv:4,depth:25} obsolete
+   private def makesObsolete(a: Eval, b: Eval) =
+-    a.multiPv > b.multiPv && a.depth >= b.depth
+-
+-  // for sorting
+-  def negativeNodesAndDepth(e: Eval) = (-e.depth.value, -e.knodes.value)
++    a.multiPv > b.multiPv && a.depth >= b.depth && quality.gteq(a, b)
+diff --git a/src/main/scala/evalCache/EvalCacheTruster.scala b/src/main/scala/evalCache/EvalCacheTruster.scala
+index 762f21d..534bbc3 100644
+--- a/src/main/scala/evalCache/EvalCacheTruster.scala
++++ b/src/main/scala/evalCache/EvalCacheTruster.scala
+@@ -18,57 +18,50 @@ final private class EvalCacheTruster(mongo: Mongo)(using Executor)(using cacheAp
+           .flatMap:
+             _.find(
+               BSONDocument("_id" -> userId),
+-              Some(
+-                BSONDocument("marks" -> 1, "createdAt" -> 1, "title" -> 1, "count.game" -> 1, "roles" -> 1)
+-              )
++              Some(EvalCacheTruster.projection)
+             ).one[BSONDocument]
+-          .map(_.map(computeTrust))
++          .map(_.map(user => EvalCacheTruster.computeTrust(user, LocalDateTime.now)))
+ 
+-  private def computeTrust(user: BSONDocument): Trust =
+-    if user.getAsOpt[List[String]]("marks").exists(_.nonEmpty) then Trust(-9999)
++private object EvalCacheTruster extends MongoHandlers:
++
++  val projection = BSONDocument(
++    "marks" -> 1,
++    "createdAt" -> 1,
++    "title" -> 1,
++    "count.game" -> 1,
++    "plan.months" -> 1,
++    "roles" -> 1
++  )
++
++  def computeTrust(user: BSONDocument, now: LocalDateTime): Trust =
++    val games = user
++      .getAsOpt[BSONDocument]("count")
++      .flatMap(_.getAsOpt[Int]("game"))
++      .getOrElse(0)
++      .max(0)
++    val roles = user.getAsOpt[Set[String]]("roles").getOrElse(Set.empty)
++    val staff = roles("ROLE_ADMIN") || roles("ROLE_SUPER_ADMIN")
++    val titled = user.getAsOpt[String]("title").exists(t => !t.isBlank && t != "BOT")
++    val marked = user.getAsOpt[List[String]]("marks").exists(_.nonEmpty)
++    if marked || (games < 10 && !staff && !titled) then Trust(0)
+     else
+-      Trust:
+-        seniorityBonus(user) +
+-          patronBonus(user) +
+-          titleBonus(user) +
+-          nbGamesBonus(user) +
+-          rolesBonus(user)
++      val rolesBonus =
++        if staff then 50
++        else if roles("ROLE_RELAY") then 40
++        else if roles("ROLE_BROADCAST_TIMEOUT") then 30
++        else 0
++      val titleBonus = if titled then 20 else 0
++      val gamesBonus = math.sqrt(games / 100d) - 1
++      Trust(seniorityBonus(user, now) + patronBonus(user) + titleBonus + gamesBonus + rolesBonus)
+ 
+-  // 0 days = -1
+-  // 1 month = 0
+-  // 1 year = 2.46
+-  // 2 years = 3.89
+-  private def seniorityBonus(user: BSONDocument): Double =
++  private def seniorityBonus(user: BSONDocument, now: LocalDateTime): Double =
+     user
+       .getAsOpt[LocalDateTime]("createdAt")
+       .fold(-1d): createdAt =>
+-        math.sqrt(daysBetween(createdAt, LocalDateTime.now) / 30d) - 1
++        math.sqrt(daysBetween(createdAt, now).max(0) / 30d) - 1
+ 
+   private def patronBonus(user: BSONDocument): Int =
+     user
+       .getAsOpt[BSONDocument]("plan")
+       .flatMap(_.getAsOpt[Int]("months"))
+-      .fold(0): months =>
+-        math.min(months * 5, 20)
+-
+-  private def titleBonus(user: BSONDocument): Int = if user.contains("title") then 20 else 0
+-
+-  // 0 games    = -1
+-  // 100 games  = 0
+-  // 200 games  = 0.41
+-  // 1000 games = 2.16
+-  private def nbGamesBonus(user: BSONDocument): Double =
+-    user
+-      .getAsOpt[BSONDocument]("count")
+-      .flatMap(_.getAsOpt[Int]("games"))
+-      .fold(-1d): games =>
+-        math.sqrt(games / 100) - 1
+-
+-  private def rolesBonus(user: BSONDocument): Int =
+-    user
+-      .getAsOpt[Set[String]]("roles")
+-      .fold(0): roles =>
+-        if roles("ROLE_LICHESS_TEAM") then 50
+-        else if roles("ROLE_RELAY") then 40
+-        else if roles("ROLE_BROADCAST_TIMEOUT") then 30
+-        else 0
++      .fold(0)(months => months.max(0).min(4) * 5)
