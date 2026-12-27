@@ -43,6 +43,8 @@ final class Env(
   val title: lila.title.Env = wire[lila.title.Env]
   val game: lila.game.Env = wire[lila.game.Env]
   import game.given
+  val getMessagePreviews = lila.core.msg.GetMessagePreviews: (recipient, senders, forceKid) =>
+    msg.api.messagePreviews(recipient, senders, forceKid)
   val notifyM: lila.notify.Env = wire[lila.notify.Env]
   val irc: lila.irc.Env = wire[lila.irc.Env]
   val report: lila.report.Env = wire[lila.report.Env]

@@ -35,6 +35,14 @@ type ID = String
 
 case class IdText(id: String, text: String)
 
+enum MessagePreviews:
+  case All
+  case DirectOnly(senders: Set[UserId])
+
+opaque type GetMessagePreviews = (UserId, Set[UserId], Boolean) => Fu[MessagePreviews]
+object GetMessagePreviews
+    extends FunctionWrapper[GetMessagePreviews, (UserId, Set[UserId], Boolean) => Fu[MessagePreviews]]
+
 trait MsgApi:
   def postPreset(destId: UserId, preset: MsgPreset): Fu[PostResult]
   def post(

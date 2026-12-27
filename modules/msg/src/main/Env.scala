@@ -48,9 +48,9 @@ final class Env(
 
   val organization = wire[MsgOrganization]
 
-  private val notifier = wire[MsgNotify]
-
   private val security = wire[MsgSecurity]
+
+  private val notifier = wire[MsgNotify]
 
   private val media = wire[MsgMedia]
 

@@ -1,5 +1,6 @@
 package lila.msg
 
+import scala.util.control.NonFatal
 import play.api.libs.json.*
 import lila.common.Bus
 import lila.common.Json.given
@@ -143,15 +144,26 @@ final class GlobalChat(
     else if MsgGroups.mentions(body).size > 16 then fail("invalid")
     else Msg.make(body.trim, me, nowInstant, handles, hasBoard).fold(fail[Msg]("invalid"))(fuccess)
 
-  private def changed(m: Msg, kind: String, rendered: JsObject): Unit =
+  private def updated(m: Msg): Funit =
+    json.timelineMsg(m).flatMap(changed(m.user, "update", _))
+
+  private def changed(author: UserId, kind: String, rendered: JsObject): Funit =
     latest.invalidate({})
-    Bus.pub(
-      SendTos(
-        readers.keys.toSet + m.user,
-        "msgChanged",
-        Json.obj("user" -> id, "kind" -> kind, "msg" -> rendered)
-      )
-    )
+    val data = Json.obj("user" -> id, "kind" -> kind, "msg" -> rendered)
+    // A watch can outlive a mode change on another server or finish registering after unwatch.
+    val audience = readers.keys.iterator.filterNot(_.is(author)) ++ Iterator.single(author)
+    audience
+      .grouped(512)
+      .toList
+      .sequentiallyVoid: batch =>
+        contacts
+          .adultIds(batch.toList)
+          .map: active =>
+            if active.nonEmpty then Bus.pub(SendTos(active, "msgChanged", data))
+          .recover { case NonFatal(e) =>
+            // The message is already saved. Skip this batch without inviting a duplicate send.
+            logger.error("Global chat update delivery failed", e)
+          }
 
   def welcome(user: lila.core.user.User): Funit =
     (user.enabled.yes && user.kid.no && user.noBot).so:
@@ -164,7 +176,7 @@ final class GlobalChat(
       )
       colls.msg.insert
         .one(writeMsg(message, MsgThread.Id(id)))
-        .map(_ => changed(message, "new", json.renderMsg(message)))
+        .flatMap(_ => changed(message.user, "new", json.renderMsg(message)))
         .recover(lila.db.recoverDuplicateKey(_ => ()))
 
   def mediaAllowed(using me: Me): Boolean = canPost && !me.marks.alt
@@ -240,9 +252,9 @@ final class GlobalChat(
                   _ <- msgs.insert.one(doc)
                 yield ()
           rendered <- json.timelineMsg(m)
+          _ = awaitingNotification.put(m.id)
+          _ <- changed(m.user, "new", rendered)
         yield
-          awaitingNotification.put(m.id)
-          changed(m, "new", rendered)
           shutupApi.publicText(me, m.text, PublicSource.GlobalChat)
           summon[Scheduler].scheduleOnce(5.seconds) {
             colls.msg
@@ -355,7 +367,7 @@ final class GlobalChat(
           else persist(store)
         _ <- (action == "pin" && value == "true").so(trimPins())
         _ <- Set("edit", "deleteEveryone", "remove")(action).so(notifyApi.removeMessage(id, mid))
-        rendered <- json.timelineMsg(saved)
+        _ <- (action != "remove").so(updated(saved))
       yield
         if action == "remove" then
           latest.invalidate({})
@@ -366,7 +378,6 @@ final class GlobalChat(
               Json.obj("user" -> id, "id" -> mid)
             )
           )
-        else changed(saved, "update", rendered)
         if action == "edit" then shutupApi.publicText(me, saved.text, PublicSource.GlobalChat)
         saved
 
@@ -403,7 +414,7 @@ final class GlobalChat(
           )
           .flatMap: result =>
             (result.nModified > 0).so(
-              colls.msg.byId[Msg](pin.id).flatMap(_.so(m => json.timelineMsg(m).map(changed(m, "update", _))))
+              colls.msg.byId[Msg](pin.id).flatMap(_.so(updated))
             )
 
   def acknowledge(ids: List[String], read: Boolean)(using me: Me): Fu[JsObject] =

@@ -1625,7 +1625,7 @@ new file mode 100644
 +      assert(ClientOut.parse(Json.stringify(input)).get.isInstanceOf[ClientOut.Unexpected])
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9","revision":42}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
-index 80d2623..cec042c 100644
+index 80d2623..bf184d4 100644
 --- a/src/main/scala/Auth.scala
 +++ b/src/main/scala/Auth.scala
 @@ -1,12 +1,14 @@
@@ -1644,7 +1644,7 @@ index 80d2623..cec042c 100644
  
  final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Executor):
  
-@@ -18,108 +20,172 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -18,108 +20,179 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
      then Future.successful(None)
      else
        sessionIdFromReq(req) match
@@ -1654,7 +1654,7 @@ index 80d2623..cec042c 100644
          case None =>
            bearerFromHeader(req).orElse(bearerFromQuery(req)) match
 -            case Some(bearer) => bearerAuth(bearer)
-+            case Some((bearer, scopes)) => bearerAuth(bearer, scopes)
++            case Some((bearer, scopes)) => bearerAuth(bearer, scopes, req.path)
              case None => Future.successful(None)
  
    def sidFromReq(req: RequestHeader): Option[String] =
@@ -1762,7 +1762,7 @@ index 80d2623..cec042c 100644
 +  yield bearer -> List(takex3Scope)
  
 -  private def bearerAuth(bearer: Bearer): Future[Option[Success]] =
-+  private def bearerAuth(bearer: Bearer, allowedScopes: List[String]): Future[Option[Success]] =
++  private def bearerAuth(bearer: Bearer, allowedScopes: List[String], path: String): Future[Option[Success]] =
      val tokenId = AccessTokenId.from(bearer)
 +    // Acquire before the lookup so a revocation racing the upgrade can
 +    // invalidate its result before the socket joins the user registry.
@@ -1794,10 +1794,7 @@ index 80d2623..cec042c 100644
 -        yield
 -          seenAt.set(id, Some(tokenId))
 -          Success.OAuth(id, scopes.mkString(","))
--
--  private def sessionIdFromReq(req: RequestHeader): Option[String] =
--    req
--      .cookie(cookieName)
++          if allowsSubscription(path, scopes)
 +          credential = SocketAuth.Credential(
 +            lease,
 +            doc.getAsOpt[java.time.Instant]("expires"),
@@ -1826,16 +1823,28 @@ index 80d2623..cec042c 100644
 +                  Success.OAuth(id, scopes.mkString(","), credential)
 +
 +  private[ws] def sessionIdFromReq(req: RequestHeader): Option[String] =
-+    browserCookie(req)
-       .flatMap:
-         case sessionIdRegex(id) => Some(id)
-         case _ => None
++    // An explicit native inbox grant must not inherit the browser's identity or privileges.
++    if req.path == "/mobile/inbox" && req.headers.authorization.isDefined then None
++    else
++      browserCookie(req)
++        .flatMap:
++          case sessionIdRegex(id) => Some(id)
++          case _ => None
+ 
+-  private def sessionIdFromReq(req: RequestHeader): Option[String] =
+-    req
+-      .cookie(cookieName)
+-      .flatMap:
+-        case sessionIdRegex(id) => Some(id)
+-        case _ => None
 -      .orElse(req.queryParameter(sessionIdKey))
-+
 +  private def browserCookie(req: RequestHeader): Option[String] =
 +    req.cookie(hostCookieName).orElse(req.cookie(cookieName))
  
  object Auth:
++  private[ws] def allowsSubscription(path: String, scopes: List[String]): Boolean =
++    path != "/mobile/inbox" || !scopes.contains("kid:enable")
++
    private val sessionIdKey = "sessionId"
 -  private val sessionIdRegex = s"""$sessionIdKey=(\\w+)""".r.unanchored
 +  private val sessionIdRegex = s"""(?:^|[-&])$sessionIdKey=(\\w+)(?=&|\\z)""".r.unanchored
@@ -2041,10 +2050,10 @@ index 04f2584..c3c2eda 100644
 +  )
 diff --git a/src/test/scala/MobilePlayAuthTest.scala b/src/test/scala/MobilePlayAuthTest.scala
 new file mode 100644
-index 0000000..66cff50
+index 0000000..a95b283
 --- /dev/null
 +++ b/src/test/scala/MobilePlayAuthTest.scala
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,260 @@
 +package lila.ws
 +
 +import com.typesafe.config.ConfigFactory
@@ -2137,6 +2146,24 @@ index 0000000..66cff50
 +    assert(!SiteClientActor.allows("/mobile/inbox", ClientOut.Notified))
 +    assert(!SiteClientActor.allows("/mobile/inbox", ClientOut.FollowingOnline(true)))
 +    assert(!SiteClientActor.allows("/mobile/inbox", ClientOut.Presence(Some("puzzle"))))
++
++  test("a child-scoped grant cannot open the inbox or inherit a concurrent browser session"):
++    val combined = List("mobile:inbox", "kid:enable", "mobile:play")
++    assert(!Auth.allowsSubscription("/mobile/inbox", combined))
++    assert(Auth.allowsSubscription("/mobile/inbox", List("mobile:inbox")))
++    assert(Auth.allowsSubscription("/mobile/presence", combined))
++    assert(Auth.allowsSubscription("/lobby/socket/v5", combined))
++    def session(path: String, authorization: Option[String]) =
++      auth.sessionIdFromReq(
++        new RequestHeader(
++          RequestUri(path),
++          IpAddress("127.0.0.1"),
++          RequestHeader.Headers("", "browser", Some("lila2=signed-sessionId=active"), authorization)
++        )
++      )
++    assertEquals(session("/mobile/inbox", Some("Bearer test-token")), None)
++    assertEquals(session("/mobile/inbox", None), Some("active"))
++    assertEquals(session("/socket/v5", Some("Bearer test-token")), Some("active"))
 +
 +  test("native puzzle and play scopes authenticate only the presence endpoint"):
 +    val parsed = auth.bearerFromHeader(request("/mobile/presence?sri=abcdefghijklmnop", "test-token"))

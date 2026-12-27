@@ -61,5 +61,8 @@ final class Env(
   lila.common.Bus.sub[ClasBus]:
     case ClasBus.IsTeacherOf(teacher, student, promise) =>
       promise.completeWith(api.clas.isTeacherOf(teacher, student))
+    // A queued message may be recovered before the membership filters have loaded.
+    case ClasBus.CheckActiveEnrollment(teacher, student, promise) =>
+      promise.completeWith(colls.isTeacherOf(teacher, student))
     case ClasBus.ClasMatesAndTeachers(kid, promise) =>
       promise.completeWith(mates.get(kid.id))
