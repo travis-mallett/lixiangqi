@@ -2,9 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { each } from '../../.test/helpers.mts';
-import { enhance, EnhanceOpts, isMoreThanText, movePattern, userPattern } from '../src/richText';
+import { enhance, enrichText, EnhanceOpts, isMoreThanText, movePattern, userPattern } from '../src/richText';
 
 describe('test regex patterns', () => {
+  test('keep internal URL punctuation intact in plain text and chat', () => {
+    for (const path of ['game$view', 'a*b', "O'Neill", "d'a", '局面$红*黑']) {
+      const url = 'https://example.org/' + path;
+      assert.ok(enrichText(url + '.').includes(`href="${url.replace("'", '&#39;')}"`));
+    }
+    assert.ok(enhance('lichess.org/group$one*main!').includes('href="//lichess.org/group$one*main"'));
+    assert.ok(enrichText('https://example.org/game*.').endsWith('game</a>*.'));
+    assert.ok(!enrichText('https://example.org/go$here <b>bold</b>').includes('<b>'));
+  });
+
   test('username mentions', () => {
     assert.deepStrictEqual('@foo'.match(userPattern), ['@foo']);
     assert.deepStrictEqual('@foo-'.match(userPattern), ['@foo-']);

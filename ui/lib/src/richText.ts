@@ -12,7 +12,7 @@ import { hanCharacters, usernameMentionPattern, userProfilePath } from './userna
 /* oxlint-disable no-inferrable-types */
 // Our TS config require explicit type annotation on exported code due to `isolatedDeclarations` flag.
 export const linkRegex: RegExp = new RegExp(
-  String.raw`(^|[\s\n\(]|<[A-Za-z]*\/?>)((?:(?:https?|ftp):\/\/|lichess\.org)[\-A-Z0-9${hanCharacters}+\u0026\u2019@#\/%?=()~_|!:,.;]*[\-A-Z0-9${hanCharacters}+\u0026@#\/%=~()_|][\-A-Z0-9${hanCharacters}+\u0026@#\/%=~(_|])`,
+  String.raw`(^|[\s\n\(]|<[A-Za-z]*\/?>)((?:(?:https?|ftp):\/\/|lichess\.org)[\-A-Z0-9${hanCharacters}+\u0026\u2019@#\/%?=()~_|!:,.;*$']*[\-A-Z0-9${hanCharacters}+\u0026@#\/%=~()_|';*$][\-A-Z0-9${hanCharacters}+\u0026@#\/%=~(_|])`,
   'giu',
 );
 export const newLineRegex: RegExp = /\n/g;
@@ -79,7 +79,7 @@ export function richHTML(text: string, newLines = true): Hooks {
   return innerHTML(text, t => enrichText(t, newLines));
 }
 
-const linkPattern = /\b\b(?:https?:\/\/)?(lichess\.org\/[-–—\w+&'@#\/%?=()~|!:,.;]+[\w+&@#\/%=~|])/gi;
+const linkPattern = /\b\b(?:https?:\/\/)?(lichess\.org\/[-–—\w+&'@#\/%?=()~|!:,.;*$]+[\w+&@#\/%=~|])/gi;
 const pawnDropPattern = /^[a-h][2-7]$/;
 const boardPattern = /\b(?:board|game)\s(\d+)/gi;
 
