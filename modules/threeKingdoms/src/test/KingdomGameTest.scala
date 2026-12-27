@@ -154,7 +154,7 @@ class KingdomGameTest extends munit.FunSuite:
 
   test("guest completion validates and archives a finished unranked game"):
     val events = Vector(RecordedAction("resign", Shu, 2000, Vector.fill(3)(900000L)))
-    val g = LocalCompletion.game(GameId("guestest"), Shu, 2, ClockConfig(), events, 3000).toOption.get
+    val g = LocalCompletion(Shu, 2, ClockConfig(), events, 3000).toOption.get.allocate()
     assert(!g.unattendedDuel)
     assert(g.position.finished)
     assert(g.userIds.isEmpty)
@@ -165,13 +165,13 @@ class KingdomGameTest extends munit.FunSuite:
     import BSONHandlers.given
     val handler = summon[reactivemongo.api.bson.BSONDocumentHandler[KingdomGame]]
     assertEquals(handler.readDocument(handler.writeTry(g).get).get, g)
-    assert(LocalCompletion.game(g.id, Wei, 2, ClockConfig(), events, 3000).isLeft)
-    assert(LocalCompletion.game(g.id, Shu, 2, ClockConfig(), Vector.empty, 3000).isLeft)
+    assert(LocalCompletion(Wei, 2, ClockConfig(), events, 3000).isLeft)
+    assert(LocalCompletion(Shu, 2, ClockConfig(), Vector.empty, 3000).isLeft)
     assert(
-      LocalCompletion.game(g.id, Shu, 2, ClockConfig(), events.map(_.copy(clocks = Vector(-1))), 3000).isLeft
+      LocalCompletion(Shu, 2, ClockConfig(), events.map(_.copy(clocks = Vector(-1))), 3000).isLeft
     )
     assert(
-      LocalCompletion.game(g.id, Shu, 2, ClockConfig(), events.map(_.copy(action = "pass")), 3000).isLeft
+      LocalCompletion(Shu, 2, ClockConfig(), events.map(_.copy(action = "pass")), 3000).isLeft
     )
 
   test("guest completion stops the clock after an off-turn resignation"):
@@ -181,10 +181,7 @@ class KingdomGameTest extends munit.FunSuite:
       .toOption
       .get
     val departed = moved.resign(users(Shu.ordinal), 3000).toOption.get
-    val hosted = LocalCompletion
-      .game(GameId("guest002"), Shu, 2, ClockConfig(), departed.events, 7000, 5000)
-      .toOption
-      .get
+    val hosted = LocalCompletion(Shu, 2, ClockConfig(), departed.events, 7000, 5000).toOption.get.allocate()
     assertEquals(hosted.clock.startedAt, 7000L)
     assertEquals(hosted.deadline, None)
     assertEquals(hosted.clock.remaining, departed.clock.display(departed.position, 7000))

@@ -19,19 +19,12 @@ final class Env(
   val cached = wire[Cached]
   val json = wire[JsonView]
   val streams = wire[GameStreams]
-  val maker = wire[GameMaker]
+  private val challengeColl = db(CollName("three_kingdoms_challenge"))
+  val maker = GameMaker(repo, challengeColl)
   private val accounting = wire[GameAccounting]
   val conditionalMoves = ConditionalMoves(db(CollName("three_kingdoms_forecast")))
   val api = wire[GameApi]
-  val challenges =
-    ChallengeApi(
-      db(CollName("three_kingdoms_challenge")),
-      maker,
-      users,
-      granter,
-      relations,
-      notifyApi
-    )
+  val challenges = ChallengeApi(challengeColl, maker, ChallengePlayers(users, granter, relations, notifyApi))
   private var sweeping = false
   summon[Scheduler].scheduleWithFixedDelay(3.seconds, 1.second): () =>
     synchronized:
