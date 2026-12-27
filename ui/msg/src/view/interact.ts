@@ -1,5 +1,7 @@
 import { h, type VNode } from 'snabbdom';
 
+import { isComposing } from 'lib';
+
 import type MsgCtrl from '../ctrl';
 import type { User } from '../interfaces';
 import { boardDrafts } from './boards';
@@ -136,8 +138,8 @@ export default function renderInteract(ctrl: MsgCtrl, _user: User): VNode {
                   mentions.update(e.currentTarget as HTMLTextAreaElement);
               },
               keydown: (e: KeyboardEvent) => {
-                if (mentions.keydown(e)) return;
-                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                if (isComposing(e) || mentions.keydown(e)) return;
+                if (e.key === 'Enter' && !e.shiftKey) {
                   mentions.close();
                   e.preventDefault();
                   void ctrl.post(ctrl.draft);

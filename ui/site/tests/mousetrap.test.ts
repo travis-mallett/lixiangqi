@@ -31,3 +31,25 @@ test('modals suppress document shortcuts but keep local bindings and normal dial
     mask.remove();
   }
 });
+
+test('cancelling text composition does not also cancel the pending game move', () => {
+  const abort = new window.AbortController();
+  const input = document.createElement('input');
+  document.body.append(input);
+  let cancelled = 0;
+  try {
+    new Mousetrap(document, abort.signal).bind('esc', () => cancelled++);
+    const press = (opts: KeyboardEventInit) =>
+      input.dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true, ...opts }),
+      );
+    assert.equal(press({ isComposing: true }), true);
+    assert.equal(press({ keyCode: 229 }), true);
+    assert.equal(cancelled, 0);
+    assert.equal(press({}), false);
+    assert.equal(cancelled, 1);
+  } finally {
+    abort.abort();
+    input.remove();
+  }
+});

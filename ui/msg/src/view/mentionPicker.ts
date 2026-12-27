@@ -95,7 +95,7 @@ export class MentionPicker {
   }
 
   keydown(event: KeyboardEvent) {
-    if (!this.input || event.isComposing) return false;
+    if (!this.input) return false;
     if (event.key === 'Escape') this.close();
     else if (!this.names.length || event.shiftKey) return false;
     else if (event.key === 'Enter' || event.key === 'Tab') this.choose(this.names[this.selected]);

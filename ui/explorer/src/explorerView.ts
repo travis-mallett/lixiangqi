@@ -1,3 +1,5 @@
+import { isComposing } from 'lib';
+
 import type ExplorerCtrl from './explorerCtrl';
 import type { ExplorerData, ExplorerDb, ExplorerGame, ExplorerMove } from './interfaces';
 import { outcomeBar } from './outcomeBar';
@@ -258,7 +260,7 @@ function configView(ctrl: ExplorerCtrl): HTMLDivElement {
     input.value = ctrl.config.player;
     const select = button(i18n.site.explorerSelectPlayer, () => ctrl.setPlayer(input.value), 'button');
     input.addEventListener('keydown', event => {
-      if (event.key === 'Enter') ctrl.setPlayer(input.value);
+      if (event.key === 'Enter' && !isComposing(event)) ctrl.setPlayer(input.value);
     });
     line.append(input, select);
     player.append(

@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import { isComposing } from 'lib';
 import { isEquivalent } from 'lib/algo';
 import { modalIsOpen } from 'lib/view';
 
@@ -174,6 +175,7 @@ export default class Mousetrap {
   };
 
   private readonly handleKeyEvent = (e: KeyboardEvent) => {
+    if (isComposing(e)) return;
     const matches = this.getMatches(e);
     if (!matches.length || (e.currentTarget === document && modalIsOpen())) return;
     const el = e.target as HTMLElement;

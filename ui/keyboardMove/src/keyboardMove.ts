@@ -1,4 +1,4 @@
-import { blurIfEscape } from 'lib';
+import { blurIfEscape, isComposing } from 'lib';
 
 import type { KeyboardMoveHandler, Opts, ArrowKey } from '@/exports';
 import { type Submit, makeSubmit } from '@/keyboardSubmit';
@@ -53,8 +53,9 @@ function makeBindings(opts: Opts, submit: Submit, clear: () => void) {
    * is not available yet. Reported by:
    * https://lixiangqi.org/forum/lichess-feedback/keyboard-input-changed-today-maybe-a-bug
    */
+  let composingKey = false;
   opts.input.addEventListener('keyup', (e: KeyboardEvent) => {
-    if (!e.isTrusted) return;
+    if (!e.isTrusted || composingKey || isComposing(e)) return;
     const v = (e.target as HTMLInputElement).value;
     if (v.includes('/')) {
       focusChat();
@@ -69,6 +70,8 @@ function makeBindings(opts: Opts, submit: Submit, clear: () => void) {
     }
   });
   opts.input.addEventListener('keydown', (e: KeyboardEvent) => {
+    composingKey = isComposing(e);
+    if (composingKey) return;
     // prevent default on arrow keys: they only replay moves
     if (isArrowKey(e.key)) {
       opts.ctrl.arrowNavigate(e.key);

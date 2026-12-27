@@ -1,3 +1,4 @@
+import { isComposing } from 'lib';
 import { throttleWithFlush } from 'lib/async';
 import { dispatchChessgroundResize } from 'lib/boardResize';
 import { licon } from 'lib/licon';
@@ -75,6 +76,7 @@ export function viewPinnedBanner(study: StudyCtrl, chapter: boolean): VNode | un
             el.value = desc.text === '-' ? '' : desc.text || '';
             el.oninput = () => desc.save(el.value.trim());
             el.onkeydown = e => {
+              if (isComposing(e)) return;
               if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
                 e.preventDefault();
                 desc.flush();

@@ -1,5 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
+import { isComposing } from 'lib';
 import { json } from 'lib/xhr';
 
 import type MsgCtrl from '../ctrl';
@@ -57,7 +58,7 @@ export async function composeCard(ctrl: MsgCtrl, type: 'poll' | 'contact') {
         });
       };
       el.onkeydown = event => {
-        if (event.key === 'Enter') {
+        if (event.key === 'Enter' && !isComposing(event)) {
           event.preventDefault();
           fields[fields.indexOf(el) + 1]?.focus();
         }

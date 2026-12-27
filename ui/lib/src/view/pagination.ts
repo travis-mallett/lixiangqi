@@ -1,5 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
+import { isComposing } from '../common';
 import { licon } from '../licon';
 import { bind, onInsert, type MaybeVNodes } from './snabbdom';
 import { userComplete, type UserCompleteOpts } from './userComplete';
@@ -142,6 +143,7 @@ export function searchInput(ctrl: PaginatedCtrl<unknown>, completeOpts: Partial<
           ...completeOpts,
         });
         $(el).on('keydown', e => {
+          if (isComposing(e)) return;
           if (e.code === 'Enter') {
             const rank = parseInt(e.target.value.replace('#', '').trim());
             if (rank > 0) ctrl.jumpToRank(rank);

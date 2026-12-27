@@ -1,7 +1,7 @@
 import { boardDefinitionForFen, positionFromFen } from '@lixiangqi/board';
 import { h } from 'snabbdom';
 
-import { defined } from 'lib';
+import { defined, isComposing } from 'lib';
 import { dispatchChessgroundResize } from 'lib/boardResize';
 import { renderEval as normalizeEval } from 'lib/ceval';
 import { isMobile } from 'lib/device';
@@ -226,7 +226,15 @@ export function renderInputs(ctrl: AnalyseCtrl): VNode | undefined {
               el.addEventListener('input', () => (ctrl.pgnInput = el.value));
 
               el.addEventListener('keypress', (e: KeyboardEvent) => {
-                if (e.key !== 'Enter' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || isMobile())
+                if (
+                  e.key !== 'Enter' ||
+                  isComposing(e) ||
+                  e.shiftKey ||
+                  e.ctrlKey ||
+                  e.altKey ||
+                  e.metaKey ||
+                  isMobile()
+                )
                   return undefined;
                 else if (changePgnIfDifferent()) e.preventDefault();
               });

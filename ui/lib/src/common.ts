@@ -156,8 +156,11 @@ export function blurIfPrimaryClick(e: Event): void {
     requestAnimationFrame(() => target.blur());
 }
 
+// Some IMEs clear isComposing before the keydown that confirms their selection.
+export const isComposing = (e: KeyboardEvent): boolean => e.isComposing || e.keyCode === 229;
+
 export function blurIfEscape(e: KeyboardEvent): void {
-  if (e.target instanceof HTMLElement && e.key === 'Escape') {
+  if (e.target instanceof HTMLElement && e.key === 'Escape' && !isComposing(e)) {
     e.stopPropagation();
     e.target.blur();
   }

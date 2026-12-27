@@ -1,4 +1,4 @@
-import { defined } from 'lib';
+import { defined, isComposing } from 'lib';
 import { dispatchChessgroundResize } from 'lib/boardResize';
 import { displayColumns } from 'lib/device';
 import type { AnalysisVariant } from 'lib/game';
@@ -749,7 +749,7 @@ function renderStandaloneFenPgnCard(ctrl: AnalyseCtrl): VNode {
                 }
               });
               el.addEventListener('keydown', (e: KeyboardEvent) => {
-                if (e.key === 'Enter') {
+                if (e.key === 'Enter' && !isComposing(e)) {
                   e.preventDefault();
                   submitFen(el.value);
                 }

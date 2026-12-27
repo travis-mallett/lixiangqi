@@ -1,7 +1,7 @@
 import { sparkline } from '@fnando/sparkline';
 import { moveDestinations, type BoardView } from '@lixiangqi/board';
 
-import { type Prop, myUserId, withEffect } from 'lib';
+import { type Prop, isComposing, myUserId, withEffect } from 'lib';
 import { xiangqiPosition } from 'lib/board';
 import { pubsub } from 'lib/pubsub';
 import { storedBooleanProp, storedProp } from 'lib/storage';
@@ -288,7 +288,7 @@ export default class NotationTrainerCtrl {
   };
 
   onKeyboardInputKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter') {
+    if (event.key === 'Enter' && !isComposing(event)) {
       event.preventDefault();
       if (!this.playing) this.start();
       else this.submitNotation();

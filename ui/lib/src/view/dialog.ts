@@ -2,7 +2,7 @@
 
 import { isTouchDevice } from '@/device';
 import { Janitor } from '@/event';
-import { frag } from '@/index';
+import { frag, isComposing } from '@/index';
 import { licon } from '@/licon';
 import { pubsub } from '@/pubsub';
 import * as xhr from '@/xhr';
@@ -271,6 +271,7 @@ class DialogWrapper implements Dialog {
   };
 
   private readonly onKeydown = (e: KeyboardEvent) => {
+    if (isComposing(e)) return;
     if (e.key === 'Escape' && (this.o.easyClose || !this.o.noCloseButton)) {
       this.close('cancel');
       e.preventDefault();

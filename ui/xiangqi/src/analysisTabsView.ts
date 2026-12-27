@@ -1,3 +1,4 @@
+import { isComposing } from 'lib';
 import { licon } from 'lib/licon';
 
 import {
@@ -114,6 +115,7 @@ export class AnalysisTabsView<T extends Pick<AnalysisTab, 'id' | 'title' | 'kind
     };
 
     input.addEventListener('keydown', event => {
+      if (isComposing(event)) return;
       if (event.key === 'Enter') {
         event.preventDefault();
         finish(true);

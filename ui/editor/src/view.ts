@@ -1,6 +1,7 @@
 import type { VisiblePiece } from '@lixiangqi/board';
 import { attributesModule, init, type VNode } from 'snabbdom';
 
+import { isComposing } from 'lib';
 import { armyOfSeat } from 'lib/game/banqi';
 import { banqiRail, banqiSeatLabel } from 'lib/game/view/banqiRail';
 import { scopeVariantAppearance } from 'lib/variantAppearance';
@@ -386,7 +387,7 @@ export default class EditorView {
     };
     this.fenInput.addEventListener('change', load);
     this.fenInput.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
+      if (event.key === 'Enter' && !isComposing(event)) {
         event.preventDefault();
         load();
       }

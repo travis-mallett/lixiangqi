@@ -85,3 +85,36 @@ test('tab arrows select and retain focus without navigating either history', () 
     mount.remove();
   }
 });
+
+test('confirming a composition leaves the tab editor open for the completed name', () => {
+  const mount = document.createElement('div');
+  document.body.append(mount);
+  const names: string[] = [];
+  const view = new AnalysisTabsView({
+    element: mount,
+    tabs: () => [{ id: 'a1', title: 'Opening', kind: 'analysis' as const }],
+    activeId: () => 'a1',
+    pending: () => false,
+    select() {},
+    close() {},
+    add() {},
+    rename: (_, name) => names.push(name),
+  });
+  try {
+    view.render();
+    mount.querySelector('[role=tab]')!.dispatchEvent(new window.MouseEvent('dblclick'));
+    const input = mount.querySelector('input')!;
+    const confirm = (opts: KeyboardEventInit) =>
+      input.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', cancelable: true, ...opts }));
+    input.value = 'zhong';
+    assert.equal(confirm({ isComposing: true }), true);
+    assert.equal(confirm({ keyCode: 229 }), true);
+    assert.equal(document.activeElement, input);
+    assert.deepEqual(names, []);
+    input.value = '中炮';
+    assert.equal(confirm({}), false);
+    assert.deepEqual(names, ['中炮']);
+  } finally {
+    mount.remove();
+  }
+});

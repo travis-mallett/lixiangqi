@@ -1,4 +1,4 @@
-import { escapeHtml } from '@/common';
+import { escapeHtml, isComposing } from '@/common';
 
 type Fetch<Result> = (term: string) => Promise<Result[]>;
 
@@ -81,7 +81,7 @@ export function complete<Result>(opts: CompleteOpts<Result>): void {
       return true;
     },
     keydown(e: KeyboardEvent) {
-      if ($container.hasClass('none')) return;
+      if (isComposing(e) || $container.hasClass('none')) return;
       if (e.code === 'ArrowDown') {
         moveSelection(1);
         return false;
