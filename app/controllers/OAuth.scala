@@ -13,6 +13,7 @@ import lila.common.Json.given
 import lila.oauth.{ AccessTokenRequest, AuthorizationRequest, OAuthScopes, OAuthSignedClient }
 
 import Api.ApiResult
+import controllers.externalAuth.ExternalAuth
 
 final class OAuth(env: Env, apiC: => Api, externalAuth: => ExternalAuth) extends LilaController(env):
 

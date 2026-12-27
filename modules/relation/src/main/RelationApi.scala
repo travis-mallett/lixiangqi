@@ -99,7 +99,7 @@ final class RelationApi(
 
   private val unfollowInactiveAccountsOnceEvery = scalalib.cache.OnceEvery[UserId](1.hour)
 
-  def unfollowInactiveAccounts(userId: UserId, since: Instant = nowInstant.minusYears(2)): Fu[List[UserId]] =
+  private def unfollowInactiveAccounts(userId: UserId, since: Instant): Fu[List[UserId]] =
     unfollowInactiveAccountsOnceEvery(userId).so:
       for
         following <- fetchFollowing(userId)

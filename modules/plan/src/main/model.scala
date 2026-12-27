@@ -45,7 +45,12 @@ object StripeChargeId extends OpaqueString[StripeChargeId]
 opaque type StripeCustomerId = String
 object StripeCustomerId extends OpaqueString[StripeCustomerId]
 opaque type StripeSessionId = String
-object StripeSessionId extends OpaqueString[StripeSessionId]
+object StripeSessionId extends OpaqueString[StripeSessionId]:
+  // One URL segment, with room for the operation prefix in a 255-character idempotency key.
+  private val checkoutId = "cs_[A-Za-z0-9_]{1,248}".r
+  def fromCallback(value: String): Option[StripeSessionId] =
+    Option.when(checkoutId.matches(value))(apply(value))
+
 opaque type StripeSubscriptionId = String
 object StripeSubscriptionId extends OpaqueString[StripeSubscriptionId]
 
@@ -158,9 +163,38 @@ case class StripeCompletedSession(
   def money = amount_total.toMoney(currency)
   def giftTo: Option[UserId] = UserId.from(metadata.get("giftTo"))
 
-case class StripeSetupIntent(payment_method: String)
+case class StripeSetupIntent(
+    customer: Option[StripeCustomerId],
+    status: String,
+    metadata: Map[String, String],
+    payment_method: Option[String]
+)
 
-case class StripeSessionWithIntent(setup_intent: StripeSetupIntent)
+case class StripeSessionWithIntent(
+    id: StripeSessionId,
+    mode: String,
+    status: String,
+    expires_at: Long,
+    customer: Option[StripeCustomerId],
+    client_reference_id: Option[String],
+    setup_intent: Option[StripeSetupIntent]
+):
+  def paymentUpdate(
+      requested: StripeSessionId,
+      owner: StripeCustomer,
+      browser: PaymentUpdateBrowser,
+      now: Instant
+  ): Option[(StripeSubscription, String)] =
+    for
+      sub <- owner.firstSubscription
+      if id == requested && mode == "setup" && status == "complete" && expires_at > now.getEpochSecond
+      if customer.contains(owner.id) && sub.customer == owner.id
+      intent <- setup_intent
+      if browser.accepts(client_reference_id, intent.metadata.get("payment_update"))
+      if intent.customer.contains(owner.id) && intent.status == "succeeded"
+      if intent.metadata.get("subscription_id").contains(sub.id)
+      method <- intent.payment_method.filter(_.nonEmpty)
+    yield sub -> method
 
 enum StripeMode:
   case setup, payment, subscription

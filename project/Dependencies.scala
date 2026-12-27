@@ -20,13 +20,31 @@ object Dependencies:
   val maxmind = "com.maxmind.geoip2" % "geoip2" % "4.0.1"
   val caffeine = "com.github.ben-manes.caffeine" % "caffeine" % "3.3.0" % "compile"
   val scaffeine = "com.github.blemale" %% "scaffeine" % "5.3.0" % "compile"
-  val googleOAuth = "com.google.auth" % "google-auth-library-oauth2-http" % "1.60.0"
+  val googleOAuth = "com.google.auth" % "google-auth-library-oauth2-http" % "1.61.0"
+  val guava = "com.google.guava" % "guava" % "33.8.0-jre"
   val galimatias = "io.mola.galimatias" % "galimatias" % "0.2.2-NF"
   val scalatags = "com.lihaoyi" %% "scalatags" % "0.13.1"
   val lettuce = "io.lettuce" % "lettuce-core" % "7.6.0.RELEASE"
   // Keep Play, Lettuce and the unshaded Mongo driver on the same Netty patch release.
   val nettyVersion = "4.2.22.Final"
   val nettyBom = ("io.netty" % "netty-bom" % nettyVersion).pomOnly()
+  // The BOM aligns transitive dependencies. Direct requests in individual modules can override its defaults.
+  val nettyOverrides = Seq(
+    "common",
+    "buffer",
+    "transport",
+    "transport-native-unix-common",
+    "transport-classes-epoll",
+    "transport-classes-kqueue",
+    "handler",
+    "codec-base",
+    "codec-compression",
+    "codec-dns",
+    "codec-http",
+    "codec-http2",
+    "resolver",
+    "resolver-dns"
+  ).map(module => "io.netty" % s"netty-$module" % nettyVersion)
   val nettyTransport =
     ("io.netty" % s"netty-transport-native-$notifier" % nettyVersion).classifier(s"$os-$arch")
   val lilaSearch = ("com.github.lichess-org.lila-search" %% "client" % "3.6.0-RC1")
@@ -36,7 +54,7 @@ object Dependencies:
   val apacheMath = "org.apache.commons" % "commons-math3" % "3.6.1"
   val webpReader = "com.twelvemonkeys.imageio" % "imageio-webp" % "3.15.3"
   val imageMetadata = "com.drewnoakes" % "metadata-extractor" % "2.22.0"
-  val jsoup = "org.jsoup" % "jsoup" % "1.23.2"
+  val jsoup = "org.jsoup" % "jsoup" % "1.24.1"
   val dataSketches = "org.apache.datasketches" % "datasketches-java" % "6.2.0"
   val bloomFilter = "com.github.alexandrnikitin" %% "bloom-filter" % "0.13.1_lila-1"
   val kittens = "org.typelevel" %% "kittens" % "3.5.0"

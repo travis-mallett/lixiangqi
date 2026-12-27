@@ -210,25 +210,25 @@ final class ReportUi(helpers: Helpers)(menu: Context ?=> Frag):
             div(id := "report_list", cls := "page-menu__content box")(
               div(cls := "header")(
                 iconTag(cls := "icon"),
-                span(cls := "tabs")(
+                div(cls := "tabs")(
                   Granter(_.SeeReport).option:
-                    a(
-                      href := routes.Report.listWithFilter("all"),
-                      cls := List("active" -> (filter == "all"))
-                    )(
-                      "All",
-                      scoreTag(scores.highest)
+                    postForm(action := routes.Report.selectFilter("all"))(
+                      submitButton(cls := List("active" -> (filter == "all")))(
+                        "All",
+                        scoreTag(scores.highest)
+                      )
                     )
                   ,
                   Room.values
                     .filter(Room.isGranted)
                     .map { room =>
-                      a(
-                        href := routes.Report.listWithFilter(room.key),
-                        cls := List("active" -> (filter == room.key), s"room-${room.key}" -> true)
-                      )(
-                        room.name,
-                        scores.get(room).filter(20 <=).map(scoreTag(_))
+                      postForm(action := routes.Report.selectFilter(room.key))(
+                        submitButton(
+                          cls := List("active" -> (filter == room.key), s"room-${room.key}" -> true)
+                        )(
+                          room.name,
+                          scores.get(room).filter(20 <=).map(scoreTag(_))
+                        )
                       )
                     }
                     .toList,

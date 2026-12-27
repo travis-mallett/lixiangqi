@@ -8,7 +8,8 @@ import { spinnerHtml } from 'lib/view';
 import { loadEsm } from './asset';
 
 export default function () {
-  const top = document.getElementById('top')!;
+  const top = document.getElementById('top');
+  if (!top) return;
 
   const initiatingHtml = `<div class="initiating">${spinnerHtml()}</div>`,
     isVisible = (selector: string) => {

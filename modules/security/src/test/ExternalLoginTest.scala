@@ -184,7 +184,11 @@ class ExternalLoginTest extends munit.FunSuite:
       assertEquals(service.nativeGet(nativeId, nativeOwner, "token-b"), None)
       assertEquals(service.nativeGet(nativeId, UserId("other"), "token-a"), None)
       assert(!service.nativeComplete(nativeId, Identity("lichess", "player")))
+      (1 to 3).foreach: _ =>
+        assertEquals(service.nativePreview(nativeId).map(_.provider), Some("lichess"))
+        assert(!service.nativeExists(nativeId))
       assert(service.nativeLaunch(nativeId).isDefined)
+      assertEquals(service.nativePreview(nativeId), None)
       assertEquals(service.nativeLaunch(nativeId), None)
       assert(!service.nativeComplete(nativeId, Identity("google", "wrong-provider")))
       assert(service.nativeComplete(nativeId, Identity("lichess", "player")))
@@ -323,6 +327,11 @@ class ExternalLoginTest extends munit.FunSuite:
       assert(service.consumePending("browser", replacement))
       assert(!service.consumePending("browser", replacement))
       val user = UserId("local")
+      val link = service.saveChange(user, "session", "google", unlink = false)
+      (1 to 3).foreach: _ =>
+        assertEquals(service.getChange(link, user, "session").map(_.unlink), Some(false))
+      assertEquals(service.takeChange(link, user, "session").map(_.provider), Some("google"))
+      assertEquals(service.takeChange(link, user, "session"), None)
       val change = service.saveChange(user, "session", "google", unlink = true)
       assertEquals(service.getChange(change, UserId("other"), "session"), None)
       assertEquals(service.takeChange(change, user, "other-session"), None)

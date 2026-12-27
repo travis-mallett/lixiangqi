@@ -10,7 +10,7 @@ import lila.core.i18n.Translate
 import lila.core.i18n.I18nKey.emails as trans
 import lila.core.net.ValidReferrer
 import lila.mailer.Mailer
-import lila.user.{ User, UserApi, UserRepo }
+import lila.user.{ User, UserRepo }
 
 trait EmailConfirm:
 
@@ -259,11 +259,7 @@ object EmailConfirm:
   object Help:
 
     enum Status:
-      val name: UserName
-      case NoSuchUser(name: UserName)
-      case Closed(name: UserName)
-      case Confirmed(name: UserName)
-      case NoEmail(name: UserName)
+      case Instructions
       case EmailSent(name: UserName, email: EmailAddress, sendTo: EmailAddress)
 
     import play.api.data.*
@@ -272,26 +268,28 @@ object EmailConfirm:
     val helpForm = Form:
       single("username" -> lila.common.Form.username.historicalField)
 
-    def getStatus(userApi: UserApi, userRepo: UserRepo, u: UserStr)(using Executor): Fu[Status] =
+    private val perIP = RateLimit[IpAddress](40, 1.hour, "email.confirm.help.ip")
+
+    def limited[A](req: RequestHeader, default: => Fu[A])(run: => Fu[A]): Fu[A] =
+      perIP(HTTPRequest.ipAddress(req), default)(run)
+
+    def getStatus(userRepo: UserRepo, u: UserStr, req: RequestHeader)(using Executor): Fu[Status] =
       import Status.*
-      userApi
-        .withEmails(u)
-        .flatMap:
-          case None => fuccess(NoSuchUser(u.into(UserName)))
-          case Some(lila.core.user.WithEmails(user, emails)) =>
-            if user.enabled.no then fuccess(Closed(user.username))
-            else
-              userRepo
-                .mustConfirmEmail(user.id)
-                .dmap:
-                  if _ then
-                    emails.current match
-                      case None => NoEmail(user.username)
-                      case Some(email) =>
-                        val sendTo = EmailAddress:
-                          s"${user.username}.${EmailConfirm.creationMillis(user)}@verify.lixiangqi.org"
-                        EmailSent(user.username, email, sendTo)
-                  else Confirmed(user.username)
+      val claim = for
+        saved <- cookie.get(req) if saved.username.id == u.id
+        proof <- cookie.proof(req)
+      yield saved -> proof
+      claim match
+        case None => fuccess(Instructions)
+        case Some((saved, proof)) =>
+          userRepo
+            .pendingSignup(u.id, saved.email, proof)
+            .map:
+              case None => Instructions
+              case Some(user) =>
+                val sendTo = EmailAddress:
+                  s"${user.username}.${EmailConfirm.creationMillis(user)}@verify.lixiangqi.org"
+                EmailSent(user.username, saved.email, sendTo)
 
   private[security] def emailText(url: Url)(using Translate) = s"""
 ${trans.emailConfirm_intro.txt()}

@@ -15,6 +15,7 @@ import lila.core.misc.AuthCustomUi
 import lila.memo.RateLimit
 import lila.security.AccountRecovery.Result as Recovery
 import lila.user.TotpToken
+import lila.web.ui.AccountConfirmation
 import lila.security.SecurityForm.{ MagicLink, PasswordReset }
 import lila.security.{ FingerPrint, Signup, EmailConfirm, IsPwned, PasswordReset as PasswordResetService }
 
@@ -142,12 +143,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   private def serveAuthenticate(variant: AuthVariant)(using BodyContext[?]) =
     NoCrawlers:
       Firewall:
-        def redirectTo(url: String) = if HTTPRequest.isXhr(ctx.req) then Ok(s"ok:$url") else Redirect(url)
-        val isRemember = api.rememberForm.bindFromRequest().value | true
-        val isLichobile = HTTPRequest.isLichobile(ctx.req)
-        if isLichobile && !env.security.lichobileLogin.get() then
-          BadRequest(Json.obj("global" -> List("Please use our new mobile app! lixiangqi.com/app")))
-        else
+        WebLogin(ctx.req):
+          def redirectTo(url: String) = if HTTPRequest.isXhr(ctx.req) then Ok(s"ok:$url") else Redirect(url)
+          val isRemember = api.rememberForm.bindFromRequest().value | true
           bindForm(api.loginForm)(
             err =>
               negotiate(
@@ -155,9 +153,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                 Unauthorized(doubleJsonFormErrorBody(err))
               ),
             loginData =>
-              val turnstileResult = fuccess(isLichobile) >>|
-                env.security.turnstileCookie.test(loginData) >>|
-                env.security.turnstile.verify()
+              val turnstileResult =
+                env.security.turnstileCookie.test(loginData) >>| env.security.turnstile.verify()
               turnstileResult.flatMap:
                 if _ then
                   LoginRateLimit(loginData.username.normalize, ctx.req): chargeLimiters =>
@@ -263,13 +260,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       res <- negotiate(Redirect(routes.Auth.login), jsonOkResult)
     yield res.withCookies(env.security.lilaCookie.newSession)
 
-  // mobile app BC logout with GET
-  def logoutGet = Auth { ctx ?=> _ ?=>
-    negotiate(
-      html = Ok.page(views.auth.logout),
-      json = ctx.req.session.get(api.sessionIdKey).map(SessionId.apply).so(env.security.store.delete) >>
-        jsonOkResult.withCookies(env.security.lilaCookie.newSession)
-    )
+  def logoutGet = Auth { _ ?=> _ ?=>
+    Ok.page(views.auth.logout)
   }
 
   def signup = Open:
@@ -428,16 +420,20 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     Redirect(call.url, referrer.so(r => Map("referrer" -> List(r.value))))
 
   def signupConfirmEmail(token: String) = Open:
-    val ref = summon[Option[ValidReferrer]]
-    val result =
-      if ref.exists(env.oAuth.signedClients.isSignedReferrer) then
-        t3Counter(_.signup.success)
-        env.security.emailConfirm.confirm(token)
-      else env.security.emailConfirm.dryTest(token)
-    result.flatMap(emailConfirmResult(token))
+    env.security.emailConfirm.dryTest(token).flatMap(emailConfirmResult(token))
 
-  def signupConfirmEmailPost(token: String) = Open:
-    env.security.emailConfirm.confirm(token).flatMap(emailConfirmResult(token))
+  def signupConfirmEmailPost(token: String) = OpenBody { ctx ?=>
+    def confirm = env.security.emailConfirm.confirm(token).flatMap(emailConfirmResult(token))
+    if !ctx.isAuth then confirm
+    else
+      env.security.emailConfirm
+        .dryTest(token)
+        .flatMap:
+          case EmailConfirm.Result.NeedsConfirm(user)
+              if AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+            confirm
+          case result => emailConfirmResult(token)(result)
+  }
 
   private def emailConfirmResult(
       token: String
@@ -446,11 +442,12 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       lila.mon.user.register.confirmEmailResult(false).increment()
       notFound
     case EmailConfirm.Result.NeedsConfirm(user) =>
-      Ok.page(views.auth.signupConfirm(user, token))
+      Ok.page(views.auth.signupConfirm(user, token)).map(_.noCache)
     case EmailConfirm.Result.AlreadyConfirmed(user) =>
       if ctx.is(user) then Redirect(routes.User.show(user.username))
       else Redirect(routes.Auth.login)
     case EmailConfirm.Result.JustConfirmed(user) =>
+      t3Counter(_.signup.success)
       lila.mon.user.register.confirmEmailResult(true).increment()
       for
         email <- env.user.repo.email(user.id)
@@ -522,24 +519,20 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
             .fold(
               err => renderPasswordReset(err.some, fail = "".some, variant).map { BadRequest.rendered(_) },
               data =>
-                env.security.passwordReset
-                  .limiter(data.email -> req.ipAddress, badRequest("Too many requests")):
-                    def sent = redirectWithReferrer(passwordResetSentRoute(variant))
-                      .flashing(resetAddressKey -> data.email.value)
+                env.security.accountRecovery
+                  .resets[Result](data.email, req.ipAddress, badRequest("Too many requests"))(submitted =>
+                    redirectWithReferrer(passwordResetSentRoute(variant))
+                      .flashing(resetAddressKey -> submitted.value)
                       .hasPersonalData
-                    env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
-                      case Some(user, storedEmail) =>
-                        lila.mon.user.auth.passwordResetRequest("success").increment()
-                        for _ <- env.security.passwordReset.send(
-                            user,
-                            storedEmail,
-                            origin = passwordResetOrigin(variant)
-                          )
-                        yield sent
-                      case _ =>
-                        lila.mon.user.auth.passwordResetRequest("noEmail").increment()
-                        sent.toFuccess
-                    }
+                  )(
+                    env.user.repo
+                      .recoverableWithEmail(data.email.normalize)
+                      .addEffect: found =>
+                        lila.mon.user.auth
+                          .passwordResetRequest(if found.isDefined then "success" else "noEmail")
+                          .increment()
+                  ): (user, stored) =>
+                    env.security.passwordReset.send(user, stored, origin = passwordResetOrigin(variant))
             )
         else badRequest("Invalid captcha")
 
@@ -598,12 +591,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenFail").increment()
           notFound
-        case Some(user) if user.enabled.no => resetAppeal(user, token, variant, None)
-        case Some(user) =>
-          given Me = Me(user)
-          authLog(user.username, none, "Reset password")
-          lila.mon.user.auth.passwordResetConfirm("tokenOk").increment()
-          Ok.page(passwordResetConfirmPage(variant, token, forms.passwdResetForMe)).map(_.noCache)
+        case Some(user) if user.enabled.no || AccountConfirmation.switchFrom(user).isDefined =>
+          accountCodePreview(user, resetTitle(user), resetTarget(token, variant))
+        case Some(user) => resetPasswordForm(user, token, variant)
 
   def passwordResetConfirmApply(token: String) = OpenBody:
     servePasswordResetConfirmApply(token, AuthVariant.Lichess)
@@ -611,7 +601,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   def passwordResetConfirmApplyTakex3(token: String) = OpenBody:
     servePasswordResetConfirmApply(token, AuthVariant.Takex3)
 
-  private def servePasswordResetConfirmApply(token: String, variant: AuthVariant)(using BodyContext[?]) =
+  private def servePasswordResetConfirmApply(token: String, variant: AuthVariant)(using ctx: BodyContext[?]) =
     given Option[AuthCustomUi] = authCustomUi(variant)
     env.security.passwordReset
       .confirm(token)
@@ -619,7 +609,17 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenPostFail").increment()
           notFound
-        case Some(user) if user.enabled.no => resetAppeal(user, token, variant, Some(submittedCode))
+        case Some(user) if user.enabled.no =>
+          confirmAccountCode(fuccess(Some(user)), resetTitle(user), resetTarget(token, variant))(
+            env.security.accountRecovery.appeal(user, Some(submittedCode))
+          )(notFound)(_ => authenticateAppealUser(user, Redirect(_)))
+        case Some(user) if !AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+          accountCodePreview(user, resetTitle(user), resetTarget(token, variant))
+        case Some(user)
+            if AccountConfirmation
+              .switchFrom(user)
+              .isDefined && !AccountConfirmation.hasField(ctx.body, "newPasswd1") =>
+          resetPasswordForm(user, token, variant)
         case Some(user) =>
           given Me = Me(user)
           val form = forms.passwdResetForMe
@@ -658,19 +658,22 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                         res
           )
 
-  private def resetAppeal(user: UserModel, token: String, variant: AuthVariant, code: Option[TotpToken])(using
-      Context
-  ): Fu[Result] =
-    env.security.accountRecovery
-      .appeal(user, code)
-      .flatMap:
-        case Recovery.Expired => notFound
-        case Recovery.Confirmed(_) => authenticateAppealUser(user, Redirect(_))
-        case Recovery.Challenge(invalid) =>
-          val target = variant match
-            case AuthVariant.Takex3 => routes.Auth.passwordResetConfirmApplyTakex3(token)
-            case AuthVariant.Lichess => routes.Auth.passwordResetConfirmApply(token)
-          accountCodePage(I18nKey.site.confirmIdentity.txt(), target, invalid)
+  private def resetTitle(user: UserModel)(using Context) =
+    if AccountConfirmation.switchFrom(user).isDefined then I18nKey.site.passwordReset.txt()
+    else I18nKey.site.confirmIdentity.txt()
+
+  private def resetTarget(token: String, variant: AuthVariant) = variant match
+    case AuthVariant.Takex3 => routes.Auth.passwordResetConfirmApplyTakex3(token)
+    case AuthVariant.Lichess => routes.Auth.passwordResetConfirmApply(token)
+
+  private def resetPasswordForm(user: UserModel, token: String, variant: AuthVariant)(using
+      Context,
+      Option[AuthCustomUi]
+  ) =
+    given Me = Me(user)
+    authLog(user.username, none, "Reset password")
+    lila.mon.user.auth.passwordResetConfirm("tokenOk").increment()
+    Ok.page(passwordResetConfirmPage(variant, token, forms.passwdResetForMe)).map(_.noCache)
 
   private def passwordResetConfirmPage(
       variant: AuthVariant,
@@ -708,13 +711,12 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
             .fold(
               err => BadRequest.async(renderMagicLink(err.some, fail = true)),
               data =>
-                env.user.repo.recoverableWithEmail(data.email.normalize).flatMap {
-                  case Some(user, storedEmail) =>
-                    env.security.loginToken.rateLimit[Result](user, storedEmail, ctx.req, rateLimited):
-                      for _ <- env.security.loginToken.send(user, storedEmail)
-                      yield Redirect(routes.Auth.magicLinkSent)
-                  case _ => Redirect(routes.Auth.magicLinkSent)
-                }
+                env.security.accountRecovery
+                  .links[Result](data.email, req.ipAddress, rateLimited)(_ =>
+                    Redirect(routes.Auth.magicLinkSent)
+                  )(
+                    env.user.repo.recoverableWithEmail(data.email.normalize)
+                  )(env.security.loginToken.send)
             )
         else BadRequest.async(renderMagicLink(none, fail = true))
       }
@@ -729,11 +731,57 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     if invalid then forms.accountCode.withError("token", "invalidAuthenticationCode")
     else forms.accountCode
 
-  private[controllers] def accountCodePage(title: String, action: Call, invalid: Boolean)(using
+  private[controllers] def accountCodePreview(user: UserModel, title: String, action: Call)(using
       Context
   ): Fu[Result] =
+    val switchFrom = AccountConfirmation.switchFrom(user)
+    accountCodePage(
+      title,
+      action,
+      switchFrom,
+      invalid = false,
+      requireCode = switchFrom.isEmpty && user.totpSecret.isDefined
+    )
+
+  private[controllers] def confirmAccountCode[A](
+      preview: => Fu[Option[UserModel]],
+      title: String,
+      action: Call
+  )(confirm: => Fu[Recovery[A]])(expired: => Fu[Result])(success: A => Fu[Result])(using
+      ctx: BodyContext[?]
+  ): Fu[Result] =
+    def run(switchFrom: Option[Me]) =
+      confirm.flatMap:
+        case Recovery.Expired => expired
+        case Recovery.Challenge(invalid) =>
+          accountCodePage(title, action, switchFrom, invalid, requireCode = true)
+        case Recovery.Confirmed(value) => success(value)
+    if !ctx.isAuth then run(None)
+    else
+      preview.flatMap:
+        case None => expired
+        case Some(user) if !AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+          accountCodePreview(user, title, action)
+        case Some(user) =>
+          val switchFrom = AccountConfirmation.switchFrom(user)
+          if switchFrom.isDefined && user.totpSecret.isDefined && !AccountConfirmation.hasField(
+              ctx.body,
+              "token"
+            )
+          then accountCodePage(title, action, switchFrom, invalid = false, requireCode = true)
+          else run(switchFrom)
+
+  private def accountCodePage(
+      title: String,
+      action: Call,
+      switchFrom: Option[Me],
+      invalid: Boolean,
+      requireCode: Boolean
+  )(using Context): Fu[Result] =
     (if invalid then BadRequest else Ok)
-      .page(views.auth.accountCodeConfirmation(title, action, codeForm(invalid)))
+      .page(
+        views.auth.accountCodeConfirmation(title, action, requireCode.option(codeForm(invalid)), switchFrom)
+      )
       .map(_.noCache)
 
   def loginWithToken(token: String) = Open:
@@ -795,26 +843,34 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     def apply(id: UserIdOrEmail, req: RequestHeader)(run: RateLimit.Charge => Fu[Result])(using
         Context
     ): Fu[Result] =
-      passwordCost(req).flatMap: cost =>
+      env.security.ipTrust
+        .passwordCost(req)
+        .flatMap: cost =>
+          env.security.passwordHasher.rateLimit[Result](
+            rateLimited,
+            enforce = env.net.rateLimit,
+            ipCost = cost
+          )(id, req)(run)
+
+  private[controllers] def HasherRateLimit(run: => Fu[Result])(using me: Me, ctx: Context): Fu[Result] =
+    env.security.ipTrust
+      .passwordCost(req)
+      .flatMap: cost =>
         env.security.passwordHasher.rateLimit[Result](
           rateLimited,
           enforce = env.net.rateLimit,
-          ipCost = cost.toInt
-        )(id, req)(run)
-
-  private[controllers] def HasherRateLimit(run: => Fu[Result])(using me: Me, ctx: Context): Fu[Result] =
-    passwordCost(req).flatMap: cost =>
-      env.security.passwordHasher.rateLimit[Result](
-        rateLimited,
-        enforce = env.net.rateLimit,
-        ipCost = cost.toInt
-      )(me.userId.into(UserIdOrEmail), req)(_ => run)
-
-  private def passwordCost(req: RequestHeader): Fu[Float] =
-    env.security.ipTrust
-      .rateLimitCostFactor(req, _.proxyMultiplier(if HTTPRequest.nginxWhitelist(req) then 1 else 2))
+          ipCost = cost
+        )(me.userId.into(UserIdOrEmail), req)(_ => run)
 
   private[controllers] def EmailConfirmRateLimit = EmailConfirm.rateLimit[Result]
 
   private[controllers] def RedirectToProfileIfLoggedIn(f: => Fu[Result])(using ctx: Context): Fu[Result] =
     ctx.me.fold(f)(me => Redirect(routes.User.show(me.username)))
+
+private[controllers] object WebLogin:
+  def apply(req: RequestHeader)(handleForm: => Fu[Result]): Fu[Result] =
+    if HTTPRequest.isLichobile(req) then
+      fuccess(
+        Results.BadRequest(Json.obj("global" -> List("Please use our new mobile app! lixiangqi.com/app")))
+      )
+    else handleForm

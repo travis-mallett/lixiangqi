@@ -15,9 +15,8 @@ case class LoginCandidate(user: User, check: CredentialCheck, isBlanked: Boolean
   import LoginCandidate.*
   def authenticate(p: PasswordAndToken, verifier: TotpVerifier)(using Executor): Fu[Result] =
     val result: Fu[Result] =
-      if user.totpSecret.isEmpty && must2fa then fuccess(Result.Must2fa)
-      else if isBlanked then fuccess(Result.BlankedPassword)
-      else if !check(p.password) then fuccess(Result.InvalidUsernameOrPassword)
+      if !check(p.password) || isBlanked then fuccess(Result.InvalidUsernameOrPassword)
+      else if user.totpSecret.isEmpty && must2fa then fuccess(Result.Must2fa)
       else if user.totpSecret.isEmpty then fuccess(Result.Success(user))
       else
         p.token match
@@ -35,7 +34,6 @@ object LoginCandidate:
     case Success(user: User) extends Result(user.some)
     case InvalidUsernameOrPassword extends Result(none)
     case Must2fa extends Result(none)
-    case BlankedPassword extends Result(none)
     case WeakPassword extends Result(none)
     case MissingTotpToken extends Result(none)
     case InvalidTotpToken extends Result(none)
@@ -53,14 +51,33 @@ final class Authenticator(
 
   def passEnc(p: ClearPassword): HashedPassword = passHasher.hash(p)
 
+  private val dummyHash = passEnc(ClearPassword(scalalib.SecureRandom.nextString(32)))
+
+  private def reject(password: ClearPassword): Boolean =
+    val _ = passHasher.check(dummyHash, password)
+    false
+
+  private[security] def authenticateLogin(
+      candidate: Option[LoginCandidate],
+      credentials: PasswordAndToken,
+      verifier: TotpVerifier
+  ): Fu[LoginCandidate.Result] =
+    candidate match
+      case Some(found) => found.authenticate(credentials, verifier)
+      case None =>
+        val _ = reject(credentials.password)
+        fuccess(LoginCandidate.Result.InvalidUsernameOrPassword)
+
   def compare(auth: AuthData, p: ClearPassword): Boolean =
-    val newP = auth.salt.fold(p): s =>
-      val salted = s"${p.value}{$s}" // BC
-      ClearPassword(if ~auth.sha512 then salted.sha512 else salted.sha1)
-    passHasher.check(auth.bpass, newP)
+    if auth.bpass.isBlank then reject(p)
+    else
+      val newP = auth.salt.fold(p): s =>
+        val salted = s"${p.value}{$s}" // BC
+        ClearPassword(if ~auth.sha512 then salted.sha512 else salted.sha1)
+      passHasher.check(auth.bpass, newP)
 
   def loginCandidate(using me: Me): Fu[LoginCandidate] =
-    loginCandidateById(me.userId).dmap { _ | LoginCandidate(me, _ => false, false) }
+    loginCandidateById(me.userId).dmap { _ | LoginCandidate(me, reject, false) }
 
   def loginCandidateById(id: UserId): Fu[Option[LoginCandidate]] =
     loginCandidate($id(id))

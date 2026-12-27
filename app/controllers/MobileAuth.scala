@@ -8,15 +8,11 @@ import lila.app.*
 import lila.common.HTTPRequest
 import lila.common.Json.given
 import lila.core.net.ValidReferrer
+import lila.core.security.IsProxy
 import lila.security.{ IsPwned, Signup }
 
 /** First-party native forms. Never consumes browser cookies or returns HTML. */
 final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
-  private val requestLimit = lila.memo.RateLimit[lila.core.net.IpAddress](
-    30,
-    5.minutes,
-    "mobile.auth.requests"
-  )(using lila.core.config.RateLimit.Yes)(using env.executor)
   private given Option[ValidReferrer] = None
   private def codes = env.security.mobileEmailCode
   private def error(status: Int, code: String) = Status(status)(Json.obj("error" -> code))
@@ -27,9 +23,11 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
     )
   )
 
-  private def allowed(run: => Fu[Result])(using Context): Fu[Result] =
-    val result = if !env.security.firewall.accepts(req) then fuccess(error(403, "forbidden_network"))
-    else requestLimit(HTTPRequest.ipAddress(req), fuccess(error(429, "rate_limited")))(run)
+  private def allowed(registering: Boolean)(run: IsProxy ?=> Fu[Result])(using Context): Fu[Result] =
+    def forbidden = fuccess(error(403, "forbidden_network"))
+    val result =
+      if !env.security.firewall.accepts(req) then forbidden
+      else env.security.ipTrust.mobileAuth(registering, forbidden, fuccess(error(429, "rate_limited")))(run)
     result.map(_.withHeaders(CACHE_CONTROL -> "no-store"))
 
   def config = Anon: ctx ?=>
@@ -57,7 +55,7 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
         case scala.util.control.NonFatal(_) => error(503, "provider_unavailable")
 
   def googleLogin = AnonBodyOf(parse.formUrlEncoded(16384)): data =>
-    allowed:
+    allowed(registering = false):
       withGoogle(data): identity =>
         env.security.externalIdentities
           .owner(identity.key)
@@ -97,32 +95,26 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
 
   def googleRegister = AnonBodyOf(registrationBody): body =>
     val data = registrationFields(body)
-    allowed:
+    allowed(registering = true):
       withGoogle(data): identity =>
         env.security.externalIdentities
           .owner(identity.key)
           .flatMap:
             case Some(_) => fuccess(error(409, "provider_already_linked"))
             case None =>
-              env.security.ipTrust
-                .isPubOrTor(req)
-                .flatMap:
-                  if _ then fuccess(error(403, "forbidden_network"))
-                  else
-                    WithProxy: _ ?=>
-                      env.security.signup
-                        .mobile(
-                          email =>
-                            identity.verifiedEmail.contains(email) ||
-                              codes.consume(
-                                field(data, "verificationId"),
-                                field(data, "emailCode"),
-                                email,
-                                "register"
-                              ),
-                          Some(identity)
-                        )
-                        .flatMap(registrationResult)
+              env.security.signup
+                .mobile(
+                  email =>
+                    identity.verifiedEmail.contains(email) ||
+                      codes.consume(
+                        field(data, "verificationId"),
+                        field(data, "emailCode"),
+                        email,
+                        "register"
+                      ),
+                  Some(identity)
+                )
+                .flatMap(registrationResult)
 
   private def completeLogin(user: UserModel, pwned: IsPwned, data: Map[String, Seq[String]])(using
       Context
@@ -159,7 +151,7 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
       auth.welcome(user, email, sendWelcomeEmail = true) >> issue(user, IsPwned.No)
 
   def login = AnonBodyOf(parse.formUrlEncoded(16384)): data =>
-    allowed:
+    allowed(registering = false):
       env.security.api.loginForm
         .bindFromRequest()
         .fold(
@@ -179,8 +171,6 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
                           val code = lila.security.LoginCandidate.totpError(form) match
                             case Some("MissingTotpToken") => "missing_totp"
                             case Some("InvalidTotpToken") => "invalid_totp"
-                            case _ if form.errors.exists(_.message == "blankedPassword") =>
-                              "password_reset_required"
                             case _ if form.errors.exists(_.message == "validation:weakPasswordNeedsReset") =>
                               "password_reset_required"
                             case _
@@ -197,19 +187,14 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
         )
 
   def registrationCode = AnonBodyOf(parse.formUrlEncoded(16384)): _ =>
-    allowed:
-      env.security.ipTrust
-        .isPubOrTor(req)
-        .flatMap:
-          if _ then fuccess(error(403, "forbidden_network"))
-          else
-            env.security.forms.preloadEmailDns() >>
-              env.security.forms.signup.emailCheck
-                .bindFromRequest()
-                .fold(
-                  form => fuccess(invalid(form)),
-                  email => sendCode(email, "register", "code_sent")
-                )
+    allowed(registering = true):
+      env.security.forms.preloadEmailDns() >>
+        env.security.forms.signup.registrationCode
+          .bindFromRequest()
+          .fold(
+            form => fuccess(invalid(form)),
+            email => sendCode(email, "register", "code_sent")
+          )
 
   private def sendCode(email: EmailAddress, purpose: String, status: String)(using Context): Fu[Result] =
     val service = codes
@@ -222,18 +207,12 @@ final class MobileAuth(env: Env, auth: => Auth) extends LilaController(env):
 
   def register = AnonBodyOf(registrationBody): body =>
     val data = registrationFields(body)
-    allowed:
-      env.security.ipTrust
-        .isPubOrTor(req)
-        .flatMap:
-          if _ then fuccess(error(403, "forbidden_network"))
-          else
-            WithProxy: _ ?=>
-              val id = data.get("verificationId").flatMap(_.headOption).getOrElse("")
-              val code = data.get("emailCode").flatMap(_.headOption).getOrElse("")
-              env.security.signup
-                .mobile(email => codes.consume(id, code, email, "register"))
-                .flatMap(registrationResult)
+    allowed(registering = true):
+      val id = field(data, "verificationId")
+      val code = field(data, "emailCode")
+      env.security.signup
+        .mobile(email => codes.consume(id, code, email, "register"))
+        .flatMap(registrationResult)
 
   private def issue(user: UserModel, pwned: IsPwned)(using Context): Fu[Result] =
     // Reuse the site's session audit and email-confirmation guard, without cookies.

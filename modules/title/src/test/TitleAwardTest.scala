@@ -25,3 +25,18 @@ class TitleAwardTest extends munit.FunSuite:
     val archived = TitleRequest.make(UserId("former"), data).pushStatus(TitleRequest.Status.approved)
     assertEquals(archived.confirmedTitle, legacy)
     assert(!availableTitles.contains(legacy))
+
+  test("a rejected application can be retried once after the waiting period"):
+    import TitleRequest.Status
+    val data = TitleRequest.FormData("Test Player", AccountTitle("GM"), None, None, false, false, None)
+    val recent = TitleRequest.make(UserId("player"), data).pushStatus(Status.rejected)
+    assertEquals(recent.tryAgain, None)
+    val old = recent.copy(history =
+      recent.history.copy(head = recent.history.head.copy(at = nowInstant.minusDays(15)))
+    )
+    assert(old.isRejectedButCanTryAgain)
+    assertEquals(old.status, Status.rejected)
+    val retried = old.tryAgain.get
+    assertEquals(retried.status, Status.building)
+    assertEquals(retried.history.tail, old.history.toList)
+    assertEquals(retried.tryAgain, None)

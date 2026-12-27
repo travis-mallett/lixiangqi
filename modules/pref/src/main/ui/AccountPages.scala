@@ -316,7 +316,7 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
 
   object reopen:
 
-    def form(form: Form[?], error: Option[String] = None)(using ctx: Context)(using TurnstilePublicConfig) =
+    def form(form: Form[?])(using ctx: Context)(using TurnstilePublicConfig) =
       Page(trans.site.reopenYourAccount.txt())
         .css("bits.auth")
         .csp(_.withTurnstile):
@@ -325,8 +325,6 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
             p(trans.site.reopenYourAccountDescription()),
             hr,
             postForm(cls := "form3", action := routes.Account.reopenApply)(
-              error.map: err =>
-                p(cls := "error")(strong(err)),
               form3.group(form("username"), trans.site.username())(form3.input(_)(autofocus)),
               form3
                 .group(form("email"), trans.site.email(), help = trans.site.emailAssociatedToaccount().some)(
@@ -341,6 +339,5 @@ final class AccountPages(helpers: Helpers, ui: AccountUi, flagApi: lila.core.use
       Page(trans.site.reopenYourAccount.txt()):
         main(cls := "page-small box box-pad")(
           boxTop(h1(cls := "is-green text", dataIcon := Icon.Checkmark)(trans.site.checkYourEmail())),
-          p(trans.site.sentEmailWithLink()),
           p(trans.site.ifYouDoNotSeeTheEmailCheckOtherPlaces())
         )

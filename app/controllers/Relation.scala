@@ -89,7 +89,6 @@ final class Relation(env: Env, apiC: => Api) extends LilaController(env):
     Reasonable(page, Max(20)):
       Found(meOrFetch(username)): user =>
         for
-          _ <- (page == 1).so(api.unfollowInactiveAccounts(user.id))
           pag <- RelatedPager(api.followingPaginatorAdapter(user.id), page)
           res <- negotiateByAccept(
             if ctx.is(user) || isGrantedOpt(_.CloseAccount)

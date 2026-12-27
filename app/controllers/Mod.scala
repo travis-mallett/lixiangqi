@@ -482,33 +482,55 @@ final class Mod(
       )
   }
 
-  def emailConfirmGet = SecureBody(_.SetEmail) { ctx ?=> me ?=>
+  private def confirmationTarget(query: String): Fu[Option[(lila.core.perf.UserWithPerfs, EmailAddress)]] =
+    val parts = query.trim.split(' ').toList
+    def find(term: String): Fu[Option[lila.core.perf.UserWithPerfs]] =
+      env.mod
+        .search(term)
+        .map: result =>
+          result.users.filter(_.user.enabled.yes) match
+            case List(lila.user.WithPerfsAndEmails(user, _)) => Some(user)
+            case _ => None
+    parts.headOption
+      .flatMap(EmailAddress.from)
+      .so: email =>
+        find(email.value).orElse(parts.lift(1).so(find)).map(_.map(_ -> email))
+
+  private def invalidConfirmation(query: String)(using Context): Fu[Result] =
+    BadRequest.page(views.mod.ui.emailConfirm(query, none, none))
+
+  def emailConfirmGet = Secure(_.SetEmail) { _ ?=> _ ?=>
     get("q") match
       case None => Ok.page(views.mod.ui.emailConfirm("", none, none))
-      case Some(rawQuery) =>
-        val query = rawQuery.trim.split(' ').toList
-        val email = query.headOption.flatMap(EmailAddress.from)
-        val username = query.lift(1)
-        def tryWith(setEmail: EmailAddress, q: String): Fu[Option[Result]] =
-          env.mod
-            .search(q)
-            .map(_.users.filter(_.user.enabled.yes))
-            .flatMap:
-              case List(lila.user.WithPerfsAndEmails(user, _)) =>
-                for
-                  _ <- user.everLoggedIn.not.so:
-                    lila.mon.user.register.modConfirmEmail(by = "mod", "success").increment()
-                    api.setEmail(user.id, setEmail.some)
-                  email <- env.user.repo.email(user.id)
-                  page <- renderPage(views.mod.ui.emailConfirm("", user.some, email))
-                yield Ok.rendered(page).some
-              case _ => fuccess(none)
-        email
-          .so: em =>
-            tryWith(em, em.value)
-              .orElse(username.so { tryWith(em, _) })
-              .recover(lila.db.recoverDuplicateKey(_ => none))
-          .getOrElse(BadRequest.page(views.mod.ui.emailConfirm(rawQuery, none, none)))
+      case Some(query) =>
+        confirmationTarget(query).flatMap:
+          case None => invalidConfirmation(query)
+          case Some((user, proposed)) =>
+            env.user.repo
+              .email(user.id)
+              .flatMap: current =>
+                Ok.page(
+                  views.mod.ui.emailConfirm(query, user.some, current, (!user.everLoggedIn).option(proposed))
+                )
+  }
+
+  def emailConfirmApply = SecureBody(_.SetEmail) { _ ?=> _ ?=>
+    import play.api.data.Forms.*
+    val confirmation = play.api.data.Form(tuple("q" -> nonEmptyText, "user" -> nonEmptyText))
+    bindForm(confirmation)(
+      _ => invalidConfirmation(""),
+      (query, id) =>
+        confirmationTarget(query)
+          .flatMap:
+            case Some((user, email)) if user.id.value == id && !user.everLoggedIn =>
+              api
+                .setEmail(user.id, email.some)
+                .flatMap: _ =>
+                  lila.mon.user.register.modConfirmEmail(by = "mod", "success").increment()
+                  Ok.page(views.mod.ui.emailConfirm("", user.some, email.some))
+            case _ => invalidConfirmation(query)
+          .recoverWith(lila.db.recoverDuplicateKey(_ => invalidConfirmation(query)))
+    )
   }
 
   def emailConfirmApi = SecuredScopedBody(_.SetEmail)(_.Web.Mod) { ctx ?=> me ?=>

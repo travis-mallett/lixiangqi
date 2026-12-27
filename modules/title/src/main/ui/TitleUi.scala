@@ -41,8 +41,11 @@ final class TitleUi(helpers: Helpers):
           showStatus(req),
           if req.status.is(_.approved)
           then a(href := routes.TitleVerify.form)(trans.web.titleMakeANewTitleRequest.txt())
-          else if req.status.is(_.rejected)
-          then emptyFrag
+          else if req.status.is(_.rejected) then
+            req.isRejectedButCanTryAgain.option:
+              postForm(action := routes.TitleVerify.retry(req.id))(
+                submitButton(cls := "button")(trans.site.retry())
+              )
           else showForms(req, form)
         )
 

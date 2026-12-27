@@ -1,6 +1,5 @@
 package controllers
 
-import cats.mtl.Handle.*
 import play.api.data.Form
 import play.api.libs.json.*
 import play.api.mvc.*
@@ -12,8 +11,6 @@ import lila.core.id.SessionId
 import lila.security.SecurityForm.{ Reopen, TwoFactor }
 import lila.core.user.KidMode
 import lila.security.IsPwned
-import lila.security.AccountRecovery.Result as Recovery
-import lila.user.TotpToken
 import lila.core.security.ClearPassword
 import lila.core.net.ValidReferrer
 
@@ -310,39 +307,35 @@ final class Account(
   }
 
   def emailConfirm(token: String) = Open:
-    confirmEmailChange(token, None)
+    Found(env.security.emailChange.preview(token)): user =>
+      auth.accountCodePreview(
+        user,
+        lila.core.i18n.I18nKey.site.changeEmail.txt(),
+        routes.Account.emailConfirmPost(token)
+      )
 
   def emailConfirmPost(token: String) = OpenBody:
-    confirmEmailChange(token, Some(auth.submittedCode))
-
-  private def confirmEmailChange(token: String, code: Option[TotpToken])(using Context): Fu[Result] =
-    env.security.emailChange
-      .confirm(token, code)
-      .flatMap:
-        case Recovery.Expired => notFound
-        case Recovery.Challenge(invalid) =>
-          auth.accountCodePage(
-            lila.core.i18n.I18nKey.site.changeEmail.txt(),
-            routes.Account.emailConfirmPost(token),
-            invalid
-          )
-        case Recovery.Confirmed((me, prevEmail, newEmail)) =>
-          given Me = me
-          prevEmail.foreach: previous =>
-            env.mailer.automaticEmail.emailChanged(me.value, previous).logFailure(lila.security.loggerAuth)
-          for
-            _ <- prevEmail.exists(_.isNoReply).so(env.clas.api.student.release(me))
-            _ <- env.mod.logApi.setEmail(me.userId, prevEmail, newEmail)
-            res <- auth.authenticateUser(
-              me,
-              pwned = IsPwned.No,
-              remember = true,
-              result =
-                if prevEmail.exists(_.isNoReply)
-                then Redirect(routes.User.show(me.username)).flashSuccess.some
-                else Redirect(routes.Account.email).flashSuccess.some
-            )
-          yield res
+    auth.confirmAccountCode(
+      env.security.emailChange.preview(token),
+      lila.core.i18n.I18nKey.site.changeEmail.txt(),
+      routes.Account.emailConfirmPost(token)
+    )(env.security.emailChange.confirm(token, auth.submittedCode))(notFound): (me, prevEmail, newEmail) =>
+      given Me = me
+      prevEmail.foreach: previous =>
+        env.mailer.automaticEmail.emailChanged(me.value, previous).logFailure(lila.security.loggerAuth)
+      for
+        _ <- prevEmail.exists(_.isNoReply).so(env.clas.api.student.release(me))
+        _ <- env.mod.logApi.setEmail(me.userId, prevEmail, newEmail)
+        res <- auth.authenticateUser(
+          me,
+          pwned = IsPwned.No,
+          remember = true,
+          result =
+            if prevEmail.exists(_.isNoReply)
+            then Redirect(routes.User.show(me.username)).flashSuccess.some
+            else Redirect(routes.Account.email).flashSuccess.some
+        )
+      yield res
 
   def emailConfirmHelp = OpenBody:
     import lila.security.EmailConfirm.Help.*
@@ -352,12 +345,14 @@ final class Account(
       case None if get("username").isEmpty =>
         Ok.page(views.account.security.emailConfirmHelp(helpForm, none))
       case None =>
-        bindForm(helpForm)(
-          err => BadRequest.page(views.account.security.emailConfirmHelp(err, none)),
-          username =>
-            getStatus(env.user.api, env.user.repo, username).flatMap: status =>
-              Ok.page(views.account.security.emailConfirmHelp(helpForm.fill(username), status.some))
-        )
+        limited(ctx.req, rateLimited):
+          bindForm(helpForm)(
+            err => BadRequest.page(views.account.security.emailConfirmHelp(err, none)),
+            username =>
+              getStatus(env.user.repo, username, ctx.req).flatMap: status =>
+                Ok.page(views.account.security.emailConfirmHelp(helpForm.fill(username), status.some))
+                  .map(_.hasPersonalData)
+          )
 
   private def totp = env.security.totp
 
@@ -560,7 +555,6 @@ final class Account(
 
   def security = Auth { _ ?=> me ?=>
     for
-      _ <- env.security.api.dedup(me, req)
       sessions <- env.security.api.locatedOpenSessions(me, 50)
       clients <- env.oAuth.tokenApi.listClients(50)
       personalAccessTokens <- env.oAuth.tokenApi.countPersonal
@@ -580,12 +574,12 @@ final class Account(
       yield NoContent
   }
 
-  private def renderReopen(form: Option[Form[Reopen]], msg: Option[String])(using Context) =
-    pages.reopen.form(form | env.security.forms.reopen, msg)
+  private def renderReopen(form: Option[Form[Reopen]])(using Context) =
+    pages.reopen.form(form | env.security.forms.reopen)
 
   def reopen = Open:
     auth.RedirectToProfileIfLoggedIn:
-      Ok.async(renderReopen(none, none))
+      Ok.async(renderReopen(none))
 
   def reopenApply = OpenBody:
     env.security.turnstile.verify().flatMap {
@@ -593,53 +587,44 @@ final class Account(
         env.security.forms.reopen
           .bindFromRequest()
           .fold(
-            err => BadRequest.async(renderReopen(err.some, none)),
+            err => BadRequest.async(renderReopen(err.some)),
             data =>
-              allow:
-                env.security.reopen
-                  .prepare(data.username, data.email, env.mod.logApi.closedByMod)
-                  .flatMap: user =>
-                    env.security.loginToken.rateLimit[Result](user, data.email, ctx.req, rateLimited):
-                      lila.mon.user.auth.reopenRequest("success").increment()
-                      env.security.reopen
-                        .send(user, data.email)
-                        .inject(Redirect(routes.Account.reopenSent))
-              .rescue: (code, msg) =>
-                lila.mon.user.auth.reopenRequest(code).increment()
-                BadRequest.async(renderReopen(none, msg.some))
+              env.security.accountRecovery
+                .links[Result](data.email, req.ipAddress, rateLimited)(_ =>
+                  Redirect(routes.Account.reopenSent)
+                )(
+                  env.security.reopen.prepare(data.username, data.email, env.mod.logApi.closedByMod)
+                )(env.security.reopen.send)
           )
-      else BadRequest.async(renderReopen(none, none))
+      else BadRequest.async(renderReopen(none))
     }
 
   def reopenSent = Open:
     Ok.page(pages.reopen.sent)
 
   def reopenLogin(token: String) = Open:
-    confirmReopen(token, None)
+    Found(env.security.reopen.preview(token)): user =>
+      auth.accountCodePreview(
+        user,
+        lila.core.i18n.I18nKey.site.reopenYourAccount.txt(),
+        routes.Account.reopenLoginPost(token)
+      )
 
   def reopenLoginPost(token: String) = OpenBody:
-    confirmReopen(token, Some(auth.submittedCode))
-
-  private def confirmReopen(token: String, code: Option[TotpToken])(using Context): Fu[Result] =
-    env.security.reopen
-      .confirm(token, code)
-      .flatMap:
-        case Recovery.Expired =>
-          lila.mon.user.auth.reopenConfirm("token_fail").increment()
-          notFound
-        case Recovery.Challenge(invalid) =>
-          auth.accountCodePage(
-            lila.core.i18n.I18nKey.site.reopenYourAccount.txt(),
-            routes.Account.reopenLoginPost(token),
-            invalid
-          )
-        case Recovery.Confirmed(user) =>
-          for
-            _ <- env.mod.logApi.selfReopenAccount(user.id)
-            _ <- env.report.api.reopenReports(lila.report.Suspect(user))
-            result <- auth.authenticateUser(user, remember = true, pwned = IsPwned.No)
-            _ = lila.mon.user.auth.reopenConfirm("success").increment()
-          yield result
+    auth.confirmAccountCode(
+      env.security.reopen.preview(token),
+      lila.core.i18n.I18nKey.site.reopenYourAccount.txt(),
+      routes.Account.reopenLoginPost(token)
+    )(env.security.reopen.confirm(token, auth.submittedCode))({
+      lila.mon.user.auth.reopenConfirm("token_fail").increment()
+      notFound
+    }): user =>
+      for
+        _ <- env.mod.logApi.selfReopenAccount(user.id)
+        _ <- env.report.api.reopenReports(lila.report.Suspect(user))
+        result <- auth.authenticateUser(user, remember = true, pwned = IsPwned.No)
+        _ = lila.mon.user.auth.reopenConfirm("success").increment()
+      yield result
 
   def data = Auth { _ ?=> me ?=>
     meOrFetch(getUserStr("user"))

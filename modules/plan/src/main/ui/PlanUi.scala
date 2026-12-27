@@ -543,6 +543,20 @@ final class PlanUi(helpers: Helpers)(style: PlanStyle):
           )
         )
 
+  def confirmPaymentUpdate(id: StripeSessionId, proof: String)(using Context) =
+    val title = trp.updatePaymentMethod.txt()
+    Page(title).css("bits.form3"):
+      main(cls := "page-small box box-pad")(
+        boxTop(h1(title)),
+        postForm(cls := "form3", action := routes.Plan.updatePayment)(
+          input(tpe := "hidden", name := "session", value := id.value),
+          form3.actions(
+            a(href := routes.Plan.index())(trans.site.cancel()),
+            form3.submit(title, nameValue = Some(PaymentUpdateBrowser.confirmField -> proof))
+          )
+        )
+      )
+
   private def paymentCsp: Update[ContentSecurityPolicy] = csp =>
     csp.copy(
       formAction = "https://*.stripe.com" :: "https://*.paypal.com" :: csp.formAction,

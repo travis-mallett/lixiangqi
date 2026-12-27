@@ -1,4 +1,5 @@
 package controllers
+package externalAuth
 
 import play.api.data.Form
 import play.api.data.Forms.*
@@ -200,6 +201,14 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
   }
 
   def nativeStart(id: String) = Open:
+    service
+      .nativePreview(id)
+      .flatMap(attempt => service.provider(attempt.provider))
+      .fold(failure): provider =>
+        Ok.page(ui.continueWithProvider(provider, routes.ExternalAuth.nativeStartPost(id), mobile = true))
+          .map(_.noCache)
+
+  def nativeStartPost(id: String) = OpenBody:
     attempts(ctx.ip, rateLimited):
       service
         .nativeLaunch(id)
@@ -258,14 +267,9 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
                   .flatMap:
                     case true => failure
                     case false =>
-                      service
-                        .takeChange(id, me.userId, session)
-                        .fold(failure): _ =>
-                          begin(
-                            provider.id,
-                            Purpose.Link(me.userId, session),
-                            routes.ExternalAuth.change(id).url
-                          )
+                      Ok.page(
+                        ui.continueWithProvider(provider, routes.ExternalAuth.changeApply(id), mobile = false)
+                      ).map(_.noCache)
   }
 
   def changeApply(id: String) = AuthBody { ctx ?=> me ?=>
@@ -277,10 +281,12 @@ final class ExternalAuth(env: Env, auth: Auth) extends LilaController(env):
         .flatMap:
           case true => failure
           case false =>
-            service
-              .takeChange(id, me.userId, session)
-              .filter(_.unlink && proof.take(me.value, routes.ExternalAuth.change(id).url))
-              .fold(failure): change =>
+            service.takeChange(id, me.userId, session) match
+              case None => failure
+              case Some(change) if !change.unlink =>
+                begin(change.provider, Purpose.Link(me.userId, session), routes.ExternalAuth.change(id).url)
+              case Some(_) if !proof.take(me.value, routes.ExternalAuth.change(id).url) => failure
+              case Some(change) =>
                 identities
                   .list(me.userId)
                   .flatMap: linked =>

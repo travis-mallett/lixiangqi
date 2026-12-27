@@ -46,6 +46,7 @@ final class LilaComponents(
     s"lila version: $appVersionCommit $appVersionDate"
 
   import _root_.controllers.*
+  import _root_.controllers.externalAuth.ExternalAuth
 
   // we want to use the legacy session cookie baker
   // for compatibility with lila-ws
@@ -203,6 +204,7 @@ final class LilaComponents(
     wire[_root_.router.puzzleProgress.Routes]
   private val analysisApiRouter: _root_.router.analysisApi.Routes = wire[_root_.router.analysisApi.Routes]
   private val appealRouter: _root_.router.appeal.Routes = wire[_root_.router.appeal.Routes]
+  private val externalAuthRouter: _root_.router.externalAuth.Routes = wire[_root_.router.externalAuth.Routes]
   private val inboxRouter: _root_.router.inbox.Routes = wire[_root_.router.inbox.Routes]
   private lazy val lobbyOfferController: lobbyOffer.LobbyOffer = wire[lobbyOffer.LobbyOffer]
   private val lobbyOfferRouter: _root_.router.lobbyOffer.Routes = wire[_root_.router.lobbyOffer.Routes]

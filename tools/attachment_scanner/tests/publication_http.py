@@ -24,6 +24,7 @@ from urllib import parse
 from pymongo import MongoClient
 from PIL import Image
 
+from blog_discussion import verify_blog_discussion
 from global_chat import verify_global_chat
 from kid_mode import verify_kid_mode
 
@@ -134,6 +135,8 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
             f'traffic.mongodb_uri="{uri}/{name}"', 'traffic.enabled=false',
             f'redis.uri="redis://127.0.0.1:{redis_port}"',
             'api.influx_event.endpoint="http://127.0.0.1:1"',
+            'mailer.primary { mock=true, host="127.0.0.1", port=1 }',
+            'mailer.secondary { mock=true, host="127.0.0.1", port=1 }',
             'attachments.msg=true', 'attachments.forum=true', 'attachments.profile=true',
         ]), encoding="utf8")
         libraries = libraries or ROOT / "target/universal/stage/lib/*"
@@ -172,7 +175,11 @@ def staged_site(java, mongo_port, redis_port, *, libraries=None):
 
 def verify_browser_session(site):
     name = "sessionfixture"
-    headers, _ = site.login(name)
+    headers, password = site.login(name)
+    upgrade = site.json("/login", form={"username": name, "password": password}, status=400,
+                        extra_headers={"Origin": headers["Origin"], "User-Agent": "Lichobile/8.0.0"})
+    assert "mobile app" in upgrade["global"][0]
+    assert site.db.security.count_documents({"user": name, "up": True}) == 1
     cookie = headers["Cookie"]
     assert cookie.startswith("__Host-lila2=")
     record = site.db.security.find_one({"user": name, "up": True})
@@ -189,6 +196,11 @@ def verify_browser_session(site):
     active = site.db.security.find_one({"_id": record["_id"]})
     assert active["createdAt"] == active["date"] and active["createdAt"] > record["createdAt"]
     site.call(path, extra_headers=headers)
+    # The external login router serves both account settings and mobile handoffs.
+    site.call("/account/login-methods", extra_headers=headers)
+    site.call("/account/reauthenticate?returnTo=/account/passwd", extra_headers=headers)
+    for form in (None, {}):
+        site.call("/auth/external/mobile/expired", form=form, extra_headers=headers, status=400)
     # Browser actions require the configured origin or same-origin Fetch Metadata.
     xhr = {"Cookie": cookie, "X-Requested-With": "XMLHttpRequest"}
     for signal in ({}, {"Sec-Fetch-Site": "same-site"}, {"Origin": "http://localhost"},
@@ -209,6 +221,48 @@ def verify_browser_session(site):
     assert site.db.security.find_one({"_id": record["_id"]})["up"]
     site.call("/logout", form={}, extra_headers={**xhr, "Sec-Fetch-Site": "same-origin"})
     assert not site.db.security.find_one({"_id": record["_id"]})["up"]
+
+
+def verify_recovery_requests(site):
+    owner = site.user("recoverfixture")
+    address = "nativefixture" + secrets.token_hex(8) + "@gmail.com"
+    stored = address.capitalize()
+    other = "unusedfixture" + secrets.token_hex(8) + "@gmail.com"
+    site.db.user4.update_one({"_id": owner}, {"$set": {
+        "email": address, "verbatimEmail": stored, "bpass": b"",
+    }})
+    browser = {"Origin": f"https://127.0.0.1:{site.port}", "Accept": "text/html"}
+    for email in (address, other):
+        for path, target in (("/password/reset/send", "/password/reset/sent"),
+                             ("/auth/magic-link/send", "/auth/magic-link/sent"),
+                             ("/account/reopen/send", "/account/reopen/sent")):
+            _, response = site.call(path, form={"email": email, "username": "unusedfixture"},
+                                    status=303, extra_headers=browser)
+            assert parse.urlsplit(response["Location"]).path == target
+            assert stored not in response["Location"]
+
+    site.db.user4.update_one({"_id": owner}, {"$set": {"mustConfirmEmail": datetime.now(timezone.utc)}})
+    body, _ = site.call("/contact/email-confirm/help?username=" + owner, extra_headers=browser)
+    assert b"@verify.lixiangqi.org" not in body and b"*****@gmail.com" not in body
+
+    for client, agent in (("", "LiXiangQi-Mobile/0.1"), ("?client=xiangqi-kids", "Xiangqi-Kids/0.1")):
+        headers = {"User-Agent": agent}
+        for email in (address, other):
+            login = site.json("/api/mobile/auth/login" + client, status=401, extra_headers=headers,
+                              form={"username": email, "password": secrets.token_urlsafe(24)})
+            assert login["error"] == "invalid_credentials"
+            proof = site.json("/api/mobile/auth/registration-code" + client, form={"email": email},
+                              extra_headers=headers)
+            assert proof["status"] == "code_sent" and len(proof["verificationId"]) == 32
+            result = site.json("/api/mobile/auth/register" + client, status=400, extra_headers=headers, form={
+                "username": "newfixture", "email": email, "password": secrets.token_urlsafe(24),
+                "verificationId": proof["verificationId"], "emailCode": "invalid",
+                "country.optOut": "true", "agreement.assistance": "true",
+                "agreement.nice": "true", "agreement.account": "true",
+            })
+            assert result == {"error": "invalid_email_code"}
+    assert not site.db.user4.find_one({"_id": "newfixture"})
+    assert site.db.user4.find_one({"_id": owner, "email": address, "mustConfirmEmail": {"$exists": True}})
 
 
 def verify(site):
@@ -502,7 +556,9 @@ if __name__ == "__main__":
         verify_inbox_pages(app)
         verify_profile_pictures(app)
         verify_browser_session(app)
+        verify_recovery_requests(app)
         verify_title_documents(app)
         verify_tokens(app)
         verify_kid_mode(app)
+        verify_blog_discussion(app)
     print("Forum, inbox, reports and revocation HTTP checks passed.")

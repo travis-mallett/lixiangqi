@@ -176,7 +176,12 @@ final class ModUi(helpers: Helpers):
         )
       )
 
-  def emailConfirm(query: String, user: Option[UserWithPerfs], email: Option[EmailAddress])(using Context) =
+  def emailConfirm(
+      query: String,
+      user: Option[UserWithPerfs],
+      email: Option[EmailAddress],
+      proposed: Option[EmailAddress] = None
+  )(using Context) =
     Page(trans.web.modEmailConfirmation.txt())
       .css("mod.misc")
       .js(Esm("mod.emailConfirmation")):
@@ -184,47 +189,58 @@ final class ModUi(helpers: Helpers):
           menu("email"),
           div(cls := "mod-confirm page-menu__content box box-pad")(
             h1(cls := "box__top")(trans.web.modConfirmAUserEmail.txt()),
-            p(
-              trans.web.modIfYouProvideAnEmailItWill.txt(),
-              br,
-              "If you provide an email and a username, it will set the email to that user, ",
-              "but only if the user has not yet confirmed their email."
-            ),
             st.form(cls := "search", action := routes.Mod.emailConfirmGet, method := "GET")(
               input(name := "q", placeholder := "<email> <username (optional)>", value := query, autofocus)
             ),
             user.map: u =>
-              table(cls := "slist")(
-                thead:
-                  tr(
-                    th(trans.web.modUser.txt()),
-                    th(trans.site.email.txt()),
-                    th(trans.site.games.txt()),
-                    th(trans.web.modMarks.txt()),
-                    th(trans.web.modCreated.txt()),
-                    th(trans.web.modActive.txt()),
-                    th(trans.web.modConfirmed.txt())
-                  )
-                ,
-                tbody:
-                  tr(
-                    td(userLink(u.user, withPerfRating = u.perfs.some, params = "?mod")),
-                    td(email.fold("-")(_.value)),
-                    td(u.count.game.localize),
-                    td(
-                      u.marks.engine.option("ENGINE"),
-                      u.marks.boost.option("BOOSTER"),
-                      u.marks.troll.option("SHADOWBAN"),
-                      u.enabled.no.option("CLOSED")
-                    ),
-                    td(momentFromNow(u.createdAt)),
-                    td(u.seenAt.map(momentFromNow(_))),
-                    td(style := "font-size:2em")(
-                      if !u.everLoggedIn then iconTag(Icon.Checkmark)(cls := "is-green")
-                      else iconTag(Icon.X)(cls := "is-red")
+              div(cls := "slist-wrapper")(
+                table(cls := "slist")(
+                  thead:
+                    tr(
+                      th(trans.web.modUser.txt()),
+                      th(trans.site.email.txt()),
+                      th(trans.site.games.txt()),
+                      th(trans.web.modMarks.txt()),
+                      th(trans.web.modCreated.txt()),
+                      th(trans.web.modActive.txt()),
+                      th(trans.web.modConfirmed.txt())
                     )
-                  )
+                  ,
+                  tbody:
+                    tr(
+                      td(userLink(u.user, withPerfRating = u.perfs.some, params = "?mod")),
+                      td(email.fold("-")(_.value)),
+                      td(u.count.game.localize),
+                      td(
+                        u.marks.engine.option("ENGINE"),
+                        u.marks.boost.option("BOOSTER"),
+                        u.marks.troll.option("SHADOWBAN"),
+                        u.enabled.no.option("CLOSED")
+                      ),
+                      td(momentFromNow(u.createdAt)),
+                      td(u.seenAt.map(momentFromNow(_))),
+                      td(style := "font-size:2em")(
+                        if proposed.isDefined then emptyFrag
+                        else if !u.everLoggedIn then iconTag(Icon.Checkmark)(cls := "is-green")
+                        else iconTag(Icon.X)(cls := "is-red")
+                      )
+                    )
+                )
+              ),
+            for
+              u <- user
+              next <- proposed
+            yield postForm(action := routes.Mod.emailConfirmApply)(
+              input(tpe := "hidden", name := "q", value := query),
+              input(tpe := "hidden", name := "user", value := u.id.value),
+              submitButton(cls := "button")(
+                trans.web.modConfirmAUserEmail(),
+                " · ",
+                u.username,
+                " · ",
+                next.value
               )
+            )
           )
         )
 

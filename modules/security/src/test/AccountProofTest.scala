@@ -1,5 +1,8 @@
 package lila.security
 
+import play.api.libs.typedmap.TypedMap
+import play.api.mvc.{ Headers, Session }
+import play.api.mvc.request.{ Cell, RemoteConnection, RequestAttrKey, RequestFactory, RequestTarget }
 import scala.concurrent.{ Await, Future }
 import reactivemongo.api.AsyncDriver
 import lila.core.config.Secret
@@ -42,15 +45,50 @@ class AccountProofTest extends munit.FunSuite:
         val second = EmailAddress("second@example.org")
         val user =
           await(repo.create(UserName("signup"), None, first, blind = false, mustConfirmEmail = true)).get
-        await(repo.startEmailCorrection(id, first, "proof"))
+        val path = "/contact/email-confirm/help"
+        val request = RequestFactory.plain
+          .createRequestHeader(
+            RemoteConnection("192.0.2.1", true, None),
+            "GET",
+            RequestTarget(path, path, Map("username" -> Seq("signup"))),
+            "HTTP/1.1",
+            Headers(),
+            TypedMap.empty
+          )
+          .addAttr(
+            RequestAttrKey.Session,
+            Cell(
+              Session(Map(EmailConfirm.cookie.name -> s"signup:${first.value}", "signupProof" -> "example"))
+            )
+          )
+        val proof = EmailConfirm.cookie.proof(request).get
+        def help = await(EmailConfirm.Help.getStatus(repo, UserStr("signup"), request))
+        assertEquals(help, EmailConfirm.Help.Status.Instructions)
+        await(repo.startEmailCorrection(id, first, proof))
+        assertEquals(
+          help,
+          EmailConfirm.Help.Status.EmailSent(
+            user.username,
+            first,
+            EmailAddress(s"signup.${EmailConfirm.creationMillis(user)}@verify.lixiangqi.org")
+          )
+        )
+        assertEquals(await(repo.pendingSignup(id, first, "wrong")), None)
+        assertEquals(await(repo.pendingSignup(id, second, proof)), None)
+        assertEquals(await(repo.pendingSignup(UserId("another"), first, proof)), None)
         assert(!await(repo.correctEmail(id, first, second, "stale")))
         assertEquals(await(repo.setEmailConfirmed(id, Some(second))), None)
         assert(await(repo.saveLoginLink(id, first, "initial")))
-        assert(await(repo.correctEmail(id, first, second, "proof")))
+        assert(await(repo.correctEmail(id, first, second, proof)))
+        assertEquals(help, EmailConfirm.Help.Status.Instructions)
+        assertEquals(await(repo.pendingSignup(id, second, proof)), None)
         assert(!await(repo.consumeLoginLink(user, "initial")))
-        assert(!await(repo.correctEmail(id, second, first, "proof")))
+        assert(!await(repo.correctEmail(id, second, first, proof)))
         assertEquals(await(repo.setEmailConfirmed(id, Some(first))), None)
+        await(repo.startEmailCorrection(id, second, "fresh"))
+        assertEquals(await(repo.pendingSignup(id, second, "fresh")).map(_.id), Some(id))
         assertEquals(await(repo.setEmailConfirmed(id, Some(second))), Some(second))
+        assertEquals(await(repo.pendingSignup(id, second, "fresh")), None)
         assert(!await(repo.saveLoginLink(id, first, "stale")))
         assert(await(repo.saveLoginLink(id, second, "old")))
         assert(await(repo.saveLoginLink(id, second, "current")))
