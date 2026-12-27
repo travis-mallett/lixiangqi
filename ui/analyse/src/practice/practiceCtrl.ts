@@ -170,8 +170,8 @@ export function make(root: AnalyseCtrl): PracticeCtrl {
         }
       }
       if (!played() && playable(node)) {
+        played(true); // A recorded move can jump to the next position synchronously.
         root.playUci(nodeBestUci(node)!);
-        played(true);
       } else root.redraw();
     }
   }
