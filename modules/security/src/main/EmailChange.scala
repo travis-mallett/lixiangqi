@@ -46,20 +46,21 @@ ${trans.common_orPaste.txt()}
           )
       }
 
-  def confirm(
-      token: String,
-      code: Option[lila.user.TotpToken]
-  ): Fu[AccountRecovery.Result[(Me, Option[EmailAddress], EmailAddress)]] =
+  private def read(token: String): Fu[Option[(User, EmailAddress)]] =
     tokener
       .read(token)
-      .flatMap:
-        case None => fuccess(AccountRecovery.Result.Expired)
-        case Some(TokenPayload(id, next)) =>
-          userRepo
-            .enabledById(id)
-            .flatMap:
-              case None => fuccess(AccountRecovery.Result.Expired)
-              case Some(user) => recovery.changeEmail(user, next, code)
+      .flatMapz: payload =>
+        userRepo.enabledById(payload.userId).map(_.map(_ -> payload.email))
+
+  def preview(token: String): Fu[Option[User]] = read(token).map(_.map(_._1))
+
+  def confirm(
+      token: String,
+      code: lila.user.TotpToken
+  ): Fu[AccountRecovery.Result[(Me, Option[EmailAddress], EmailAddress)]] =
+    read(token).flatMap:
+      case None => fuccess(AccountRecovery.Result.Expired)
+      case Some((user, next)) => recovery.changeEmail(user, next, Some(code))
 
   case class TokenPayload(userId: UserId, email: EmailAddress)
 

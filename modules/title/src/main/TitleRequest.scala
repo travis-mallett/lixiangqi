@@ -29,9 +29,8 @@ case class TitleRequest(
   def isRejectedButCanTryAgain = status.is(_.rejected) &&
     history.head.at.isBefore(nowInstant.minus(14.days))
 
-  def tryAgain =
-    if isRejectedButCanTryAgain then pushStatus(Status.building)
-    else this
+  def tryAgain: Option[TitleRequest] =
+    Option.when(isRejectedButCanTryAgain)(pushStatus(Status.building))
 
   def pushStatus(s: TitleRequest.Status): TitleRequest = copy(
     history =

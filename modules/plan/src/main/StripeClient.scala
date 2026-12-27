@@ -80,8 +80,21 @@ final private class StripeClient(ws: StandaloneWSClient, config: StripeClient.Co
       "expand[]" -> "subscriptions"
     )
 
-  def getCustomer(id: StripeCustomerId): Fu[Option[StripeCustomer]] =
-    getOne[StripeCustomer](s"customers/${id.value}", "expand[]" -> "subscriptions")
+  private def readCustomer[A: Reads](id: StripeCustomerId): Fu[Option[A]] =
+    getOne[A](s"customers/${id.value}", "expand[]" -> "subscriptions")
+
+  def getCustomer(id: StripeCustomerId): Fu[Option[StripeCustomer]] = readCustomer[StripeCustomer](id)
+
+  def currentPaymentDefaults(id: StripeCustomerId): Fu[Option[(StripeSubscription, String)]] =
+    readCustomer[JsObject](id).map:
+      _.flatMap: data =>
+        for
+          owner <- data.asOpt[StripeCustomer]
+          if owner.id == id
+          sub <- owner.firstSubscription
+          if sub.customer == id
+          method <- (data \ "invoice_settings" \ "default_payment_method").asOpt[String].filter(_.nonEmpty)
+        yield sub -> method
 
   def updateSubscription(sub: StripeSubscription, money: Money): Fu[StripeSubscription] =
     val args = recurringPriceArgs("items", money) ++ List(
@@ -110,26 +123,37 @@ final private class StripeClient(ws: StandaloneWSClient, config: StripeClient.Co
       getOne[StripePaymentMethod](s"payment_methods/$id")
     }
 
-  def createPaymentUpdateSession(sub: StripeSubscription, urls: NextUrls): Fu[StripeSession] =
+  def createPaymentUpdateSession(
+      sub: StripeSubscription,
+      browser: PaymentUpdateBrowser,
+      urls: NextUrls
+  ): Fu[StripeSession] =
     val args = sessionArgs(StripeMode.setup, sub, urls) ++ List(
+      "client_reference_id" -> browser.issue(),
+      "setup_intent_data[metadata][payment_update]" -> PaymentUpdateBrowser.version,
       "setup_intent_data[metadata][subscription_id]" -> sub.id
     )
     postOne[StripeSession]("checkout/sessions", args*)
 
-  def getSession(id: String): Fu[Option[StripeSessionWithIntent]] =
-    getOne[StripeSessionWithIntent](s"checkout/sessions/$id", "expand[]" -> "setup_intent")
+  def getSession(id: StripeSessionId): Fu[Option[StripeSessionWithIntent]] =
+    getOne[StripeSessionWithIntent](s"checkout/sessions/${id.value}", "expand[]" -> "setup_intent")
 
-  def setCustomerPaymentMethod(customerId: StripeCustomerId, paymentMethod: String): Funit =
-    postOne[JsObject](
+  def setCustomerPaymentMethod(id: StripeSessionId, customerId: StripeCustomerId, method: String): Funit =
+    post[JsObject](
       s"customers/${customerId.value}",
-      "invoice_settings[default_payment_method]" -> paymentMethod
+      Seq("invoice_settings[default_payment_method]" -> method),
+      Some(s"cus-${id.value}")
     ).void
 
   def setCustomerEmail(cus: StripeCustomer, email: EmailAddress): Funit =
     postOne[JsObject](s"customers/${cus.id.value}", "email" -> email.value).void
 
-  def setSubscriptionPaymentMethod(subscription: StripeSubscription, paymentMethod: String): Funit =
-    postOne[JsObject](s"subscriptions/${subscription.id}", "default_payment_method" -> paymentMethod).void
+  def setSubscriptionPaymentMethod(id: StripeSessionId, sub: StripeSubscription, method: String): Funit =
+    post[JsObject](
+      s"subscriptions/${sub.id}",
+      Seq("default_payment_method" -> method),
+      Some(s"sub-${id.value}")
+    ).void
 
   private lazy val logger = lila.log("plan.stripe")
 
@@ -154,9 +178,17 @@ final private class StripeClient(ws: StandaloneWSClient, config: StripeClient.Co
     logger.debug(s"GET $url ${debugInput(queryString)}")
     request(url).withQueryStringParameters(fixInput(queryString)*).get().flatMap(response[A])
 
-  private def post[A: Reads](url: String, data: Seq[(String, Matchable)]): Fu[A] =
-    logger.info(s"POST $url ${debugInput(data)}")
-    request(url).post(fixInput(data).toMap).flatMap(response[A])
+  private def post[A: Reads](
+      url: String,
+      data: Seq[(String, Matchable)],
+      idempotencyKey: Option[String] = None
+  ): Fu[A] =
+    logger.info(s"POST $url")
+    val req = request(url)
+    idempotencyKey
+      .fold(req)(key => req.addHttpHeaders("Idempotency-Key" -> key))
+      .post(fixInput(data).toMap)
+      .flatMap(response[A])
 
   private def delete[A: Reads](url: String, data: Seq[(String, Matchable)]): Fu[A] =
     logger.info(s"DELETE $url ${debugInput(data)}")

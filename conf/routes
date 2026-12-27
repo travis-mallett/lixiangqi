@@ -619,23 +619,8 @@ GET   /$lang<\w\w\w?>/video/:id              controllers.Video.showLang(lang: La
 POST  /translation/select              controllers.I18n.select
 
 # Authentication
-POST  /auth/external/:provider/start controllers.ExternalAuth.start(provider: String)
-GET   /auth/external/:provider/callback controllers.ExternalAuth.callback(provider: String)
-GET   /auth/external/finish controllers.ExternalAuth.finish
-POST  /auth/external/finish controllers.ExternalAuth.finishPost
-POST  /auth/external/cancel controllers.ExternalAuth.cancel
-GET   /auth/external/link-existing controllers.ExternalAuth.linkExisting
-POST  /auth/external/link-existing controllers.ExternalAuth.linkExistingPost
-POST  /auth/external/start-existing controllers.ExternalAuth.startExisting
-GET   /account/login-methods controllers.ExternalAuth.index
-GET   /auth/external/mobile/:id controllers.ExternalAuth.nativeStart(id)
-POST  /account/login-methods/:provider/link controllers.ExternalAuth.link(provider: String)
-POST  /account/login-methods/:provider/unlink controllers.ExternalAuth.unlink(provider: String)
-GET   /account/login-methods/change/:id controllers.ExternalAuth.change(id: String)
-POST  /account/login-methods/change/:id controllers.ExternalAuth.changeApply(id: String)
-GET   /account/reauthenticate controllers.ExternalAuth.reauthenticate(returnTo: Option[String] ?= None)
-POST  /account/reauthenticate controllers.ExternalAuth.reauthenticatePassword
-POST  /account/reauthenticate/:provider controllers.ExternalAuth.reauthenticateProvider(provider: String, returnTo: Option[String] ?= None)
+->    /auth                            externalAuth.Routes
+->    /account                         externalAuth.Routes
 GET   /login                           controllers.Auth.login
 POST  /login                           controllers.Auth.authenticate
 GET   /login/takex3                    controllers.Auth.loginTakex3
@@ -718,6 +703,7 @@ GET   /mod/public-chat                 controllers.Mod.publicChat
 POST  /mod/public-chat/timeout         controllers.Mod.publicChatTimeout
 GET   /mod/email-confirm               controllers.Mod.emailConfirmGet
 POST  /mod/email-confirm               controllers.Mod.emailConfirmApi
+POST  /mod/email-confirm/web           controllers.Mod.emailConfirmApply
 GET   /mod/print/:fh                   controllers.Mod.print(fh)
 POST  /mod/print/ban/:v/:fh            controllers.Mod.printBan(v: Boolean, fh)
 GET   /mod/ip/:ip                      controllers.Mod.singleIp(ip)
@@ -1057,6 +1043,7 @@ GET   /verify-title/queue              controllers.TitleVerify.queue
 GET   /verify-title/:id                controllers.TitleVerify.show(id: TitleRequestId)
 GET   /verify-title/:id/image/:tag     controllers.TitleVerify.document(id: TitleRequestId, tag: String)
 POST  /verify-title/:id                controllers.TitleVerify.update(id: TitleRequestId)
+POST  /verify-title/:id/retry          controllers.TitleVerify.retry(id: TitleRequestId)
 POST  /verify-title/:id/cancel         controllers.TitleVerify.cancel(id: TitleRequestId)
 POST  /verify-title/:id/process        controllers.TitleVerify.process(id: TitleRequestId)
 POST  /upload/image/verify-title/:id   controllers.TitleVerify.image(id: TitleRequestId, tag: String)

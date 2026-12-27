@@ -15,27 +15,56 @@ $c-report-high: $c-brag;
 $c-report-high-over: white;
 
 #report_list {
+  min-width: 0;
+
   .header {
     @extend %flex-between-stretch;
 
-    height: 4rem;
+    min-height: 4rem;
+    flex-wrap: nowrap;
 
     .icon {
       flex: 1 1 auto;
       margin: 0.4rem 0.8rem;
       background: no-repeat url('../images/icons/octopus.svg') left center;
       opacity: 0.6;
+
+      @include mq-subnav-top {
+        display: none;
+      }
     }
   }
 
   .tabs {
-    display: flex;
+    @extend %flex-wrap;
+
+    min-width: 0;
     margin-inline-end: 15px;
     font-size: 1.2em;
 
-    a {
+    form {
+      display: flex;
+    }
+
+    @include mq-subnav-top {
+      margin-inline-end: 0;
+      font-size: 1em;
+
+      form,
+      a {
+        flex: 1 1 auto;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+
+    a,
+    button {
       @extend %roboto, %flex-column;
 
+      min-height: 2.5rem;
       color: $c-font;
       text-transform: uppercase;
       padding: 0.5rem 1.4rem;

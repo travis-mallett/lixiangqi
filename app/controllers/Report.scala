@@ -23,9 +23,18 @@ final class Report(env: Env, userC: => User, modC: => Mod) extends LilaControlle
     else renderList(env.report.modFilters.get(me).fold("all")(_.key))
   }
 
-  def listWithFilter(room: String) = Secure(_.SeeReport) { _ ?=> me ?=>
-    env.report.modFilters.set(me, Room(room))
-    Room(room).forall(Room.isGranted).so(renderList(room))
+  private def allowedRoom(room: String)(using Me) =
+    room == "all" || Room(room).exists(Room.isGranted)
+
+  def listWithFilter(room: String) = Secure(_.SeeReport) { _ ?=> _ ?=>
+    if allowedRoom(room) then renderList(room) else notFound
+  }
+
+  def selectFilter(room: String) = SecureBody(_.SeeReport) { _ ?=> me ?=>
+    if !allowedRoom(room) then notFound
+    else
+      env.report.modFilters.set(me, Room(room))
+      Redirect(routes.Report.listWithFilter(room)).toFuccess
   }
 
   protected[controllers] def getScores: Future[(Scores, PendingCounts)] = (
@@ -131,7 +140,7 @@ final class Report(env: Env, userC: => User, modC: => Mod) extends LilaControlle
         _.fold(Redirect(routes.Report.list))(onInquiryStart)
   }
 
-  def currentCheatInquiry(username: UserStr) = Secure(_.CheatHunter) { _ ?=> me ?=>
+  def currentCheatInquiry(username: UserStr) = SecureBody(_.CheatHunter) { _ ?=> me ?=>
     Found(env.user.repo.byId(username)): user =>
       Found(api.currentCheatReport(lila.report.Suspect(user))): report =>
         api.inquiries.toggle(Left(report.id)).inject(NoContent)

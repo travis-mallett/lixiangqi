@@ -47,6 +47,25 @@ class SessionRevocationTest extends munit.FunSuite:
           List(origin, peer).foreach(store =>
             assertEquals(await(store.authInfo(id)).map(_.user), Some(owner))
           )
+        val owner = UserId("shared-network")
+        val browsers = Set(SessionId("profile-one"), SessionId("profile-two"))
+        browsers.foreach: id =>
+          await(
+            coll.insert.one(
+              $doc(
+                "_id" -> id,
+                "user" -> owner,
+                "up" -> true,
+                "ip" -> "192.0.2.1",
+                "ua" -> "Shared browser",
+                "date" -> nowInstant
+              )
+            )
+          )
+        (1 to 2).foreach: _ =>
+          assertEquals(await(origin.openSessions(owner, 50)).map(_.id).toSet, browsers)
+        browsers.foreach(id => assertEquals(await(origin.authInfo(id)).map(_.user), Some(owner)))
+        assert(events.isEmpty)
         val audit = SessionId("TOK-fixture")
         await(coll.insert.one($doc("_id" -> audit, "user" -> alice, "up" -> true, "date" -> nowInstant)))
         List(origin, peer).foreach: store =>

@@ -1,5 +1,6 @@
 package controllers
 
+import play.api.libs.crypto.CookieSigner
 import play.api.libs.json.*
 import play.api.mvc.*
 
@@ -13,12 +14,15 @@ import lila.plan.{
   PayPalSubscription,
   PayPalSubscriptionId,
   PlanCheckout,
+  PaymentUpdateBrowser,
+  PaymentUpdateResult,
   StripeCustomer,
-  StripeCustomerId
+  StripeCustomerId,
+  StripeSessionId
 }
 import lila.common.HTTPRequest
 
-final class Plan(env: Env) extends LilaController(env):
+final class Plan(env: Env, signer: CookieSigner) extends LilaController(env):
 
   import lila.plan.logger
 
@@ -213,36 +217,61 @@ final class Plan(env: Env) extends LilaController(env):
   def apiCurrencies = Anon:
     env.plan.priceApi.stripePricesAsJson(myCurrency).map(JsonStrOk)
 
+  private def paymentBrowser(using ctx: Context, me: Me) =
+    env.security.api.reqSessionId(ctx.req).map(PaymentUpdateBrowser(signer, me.userId, _))
+
   def updatePayment = AuthBody { ctx ?=> me ?=>
+    import PaymentUpdateBrowser.Submission
     limit.planCapture(ctx.ip, rateLimited):
-      env.plan.api.stripe
-        .userCustomer(me)
-        .flatMap:
-          _.flatMap(_.firstSubscription).map(_.copy(ip = ctx.ip.some)).so { sub =>
-            env.plan.api.stripe
-              .createPaymentUpdateSession(
-                sub,
-                NextUrls(
-                  cancel = routeUrl(routes.Plan.index()),
-                  success =
-                    routeUrl(routes.Plan.updatePaymentCallback).map(_ + "?session={CHECKOUT_SESSION_ID}")
-                )
-              )
-              .map(session => JsonOk(Json.obj("session" -> Json.obj("id" -> session.id.value))))
-              .recover(badStripeApiCall)
-          }
+      (paymentBrowser, PaymentUpdateBrowser.submission(ctx.body)) match
+        case (Some(browser), Submission.Start) => startPaymentUpdate(browser)
+        case (Some(browser), Submission.Confirm(id, proof)) => finishPaymentUpdate(id, browser, Some(proof))
+        case _ => BadRequest.toFuccess
   }
 
-  def updatePaymentCallback = AuthBody { ctx ?=> me ?=>
-    get("session").so { session =>
-      env.plan.api.stripe
-        .userCustomer(me)
-        .flatMap:
-          _.flatMap(_.firstSubscription).so { sub =>
-            env.plan.api.stripe.updatePaymentMethod(sub, session).inject(Redirect(routes.Plan.index()))
-          }
-    }
+  private def startPaymentUpdate(browser: PaymentUpdateBrowser)(using ctx: Context, me: Me) =
+    env.plan.api.stripe
+      .userCustomer(me)
+      .flatMap:
+        _.flatMap(_.firstSubscription).map(_.copy(ip = ctx.ip.some)).so { sub =>
+          env.plan.api.stripe
+            .createPaymentUpdateSession(
+              sub,
+              browser,
+              NextUrls(
+                cancel = routeUrl(routes.Plan.index()),
+                success =
+                  routeUrl(routes.Plan.updatePaymentCallback).map(_ + "?session={CHECKOUT_SESSION_ID}")
+              )
+            )
+            .map(session => JsonOk(Json.obj("session" -> Json.obj("id" -> session.id.value))))
+            .recover(badStripeApiCall)
+        }
+
+  def updatePaymentCallback = Auth { ctx ?=> me ?=>
+    limit.planCapture(ctx.ip, rateLimited):
+      val checkout = ctx.req.queryString
+        .get("session")
+        .collect { case Seq(id) => id }
+        .flatMap(StripeSessionId.fromCallback)
+      (checkout, paymentBrowser) match
+        case (Some(id), Some(browser)) => finishPaymentUpdate(id, browser, None)
+        case _ => BadRequest.toFuccess
   }
+
+  private def finishPaymentUpdate(
+      id: StripeSessionId,
+      browser: PaymentUpdateBrowser,
+      confirmation: Option[String]
+  )(using ctx: Context, me: Me) =
+    env.plan.api.stripe
+      .updatePaymentMethod(me, id, browser, confirmation)
+      .flatMap:
+        case PaymentUpdateResult.Rejected => BadRequest.toFuccess
+        case PaymentUpdateResult.Done => Redirect(routes.Plan.index()).toFuccess
+        case PaymentUpdateResult.ConfirmLegacy(proof) =>
+          Ok.page(views.plan.confirmPaymentUpdate(id, proof)).map(_.noCache)
+      .recover(badStripeApiCall)
 
   def payPalCheckout = AuthBody { ctx ?=> me ?=>
     limit.planCheckout(ctx.ip, rateLimited):

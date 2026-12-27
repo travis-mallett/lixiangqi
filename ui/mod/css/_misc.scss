@@ -43,12 +43,22 @@
   }
 }
 
-.mod-confirm form input {
-  width: 100%;
-  padding: 15px 25px;
-  font-size: 1.2em;
-  margin: 2rem 0 2rem 0;
-  position: relative;
+.mod-confirm {
+  min-width: 0;
+
+  form input {
+    width: 100%;
+    padding: 15px 25px;
+    font-size: 1.2em;
+    margin: 2rem 0 2rem 0;
+    position: relative;
+  }
+
+  button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .slist thead {

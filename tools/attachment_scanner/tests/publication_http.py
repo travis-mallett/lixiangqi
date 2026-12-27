@@ -196,6 +196,11 @@ def verify_browser_session(site):
     active = site.db.security.find_one({"_id": record["_id"]})
     assert active["createdAt"] == active["date"] and active["createdAt"] > record["createdAt"]
     site.call(path, extra_headers=headers)
+    # The external login router serves both account settings and mobile handoffs.
+    site.call("/account/login-methods", extra_headers=headers)
+    site.call("/account/reauthenticate?returnTo=/account/passwd", extra_headers=headers)
+    for form in (None, {}):
+        site.call("/auth/external/mobile/expired", form=form, extra_headers=headers, status=400)
     # Browser actions require the configured origin or same-origin Fetch Metadata.
     xhr = {"Cookie": cookie, "X-Requested-With": "XMLHttpRequest"}
     for signal in ({}, {"Sec-Fetch-Site": "same-site"}, {"Origin": "http://localhost"},

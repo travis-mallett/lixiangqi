@@ -199,9 +199,6 @@ final class SecurityApi(
         _.map: session =>
           LocatedSession(session, geoIP(session.ip))
 
-  def dedup(userId: UserId, req: RequestHeader): Funit =
-    reqSessionId(req).so(store.dedup(userId, _))
-
   def setFingerPrint(req: RequestHeader, fp: FingerPrint): Fu[Option[FingerHash]] =
     reqSessionId(req).traverse(store.setFingerPrint(_, fp))
 

@@ -254,12 +254,12 @@ final class AuthTakex3Ui(helpers: Helpers, flags: lila.core.user.FlagApi):
         ),
         me.totpSecret.isDefined.option(form3.recoveryCodeField(form("token"))),
         form3.globalError(form),
-        form3.action(
-          form3.submit(
-            trans.web.authTakex3ResetPassword.txt(),
-            icon = Option.empty[Icon]
-          )
-        )
+        AccountConfirmation.switchFrom(me.value) match
+          case Some(current) => AccountConfirmation.actions(current, helpers)
+          case None =>
+            form3.action(
+              form3.submit(trans.web.authTakex3ResetPassword.txt(), icon = Option.empty[Icon])
+            )
       )
     Page(title)
       .css("bits.auth")

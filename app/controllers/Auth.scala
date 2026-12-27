@@ -15,6 +15,7 @@ import lila.core.misc.AuthCustomUi
 import lila.memo.RateLimit
 import lila.security.AccountRecovery.Result as Recovery
 import lila.user.TotpToken
+import lila.web.ui.AccountConfirmation
 import lila.security.SecurityForm.{ MagicLink, PasswordReset }
 import lila.security.{ FingerPrint, Signup, EmailConfirm, IsPwned, PasswordReset as PasswordResetService }
 
@@ -259,13 +260,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       res <- negotiate(Redirect(routes.Auth.login), jsonOkResult)
     yield res.withCookies(env.security.lilaCookie.newSession)
 
-  // mobile app BC logout with GET
-  def logoutGet = Auth { ctx ?=> _ ?=>
-    negotiate(
-      html = Ok.page(views.auth.logout),
-      json = ctx.req.session.get(api.sessionIdKey).map(SessionId.apply).so(env.security.store.delete) >>
-        jsonOkResult.withCookies(env.security.lilaCookie.newSession)
-    )
+  def logoutGet = Auth { _ ?=> _ ?=>
+    Ok.page(views.auth.logout)
   }
 
   def signup = Open:
@@ -424,16 +420,20 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     Redirect(call.url, referrer.so(r => Map("referrer" -> List(r.value))))
 
   def signupConfirmEmail(token: String) = Open:
-    val ref = summon[Option[ValidReferrer]]
-    val result =
-      if ref.exists(env.oAuth.signedClients.isSignedReferrer) then
-        t3Counter(_.signup.success)
-        env.security.emailConfirm.confirm(token)
-      else env.security.emailConfirm.dryTest(token)
-    result.flatMap(emailConfirmResult(token))
+    env.security.emailConfirm.dryTest(token).flatMap(emailConfirmResult(token))
 
-  def signupConfirmEmailPost(token: String) = Open:
-    env.security.emailConfirm.confirm(token).flatMap(emailConfirmResult(token))
+  def signupConfirmEmailPost(token: String) = OpenBody { ctx ?=>
+    def confirm = env.security.emailConfirm.confirm(token).flatMap(emailConfirmResult(token))
+    if !ctx.isAuth then confirm
+    else
+      env.security.emailConfirm
+        .dryTest(token)
+        .flatMap:
+          case EmailConfirm.Result.NeedsConfirm(user)
+              if AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+            confirm
+          case result => emailConfirmResult(token)(result)
+  }
 
   private def emailConfirmResult(
       token: String
@@ -442,11 +442,12 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
       lila.mon.user.register.confirmEmailResult(false).increment()
       notFound
     case EmailConfirm.Result.NeedsConfirm(user) =>
-      Ok.page(views.auth.signupConfirm(user, token))
+      Ok.page(views.auth.signupConfirm(user, token)).map(_.noCache)
     case EmailConfirm.Result.AlreadyConfirmed(user) =>
       if ctx.is(user) then Redirect(routes.User.show(user.username))
       else Redirect(routes.Auth.login)
     case EmailConfirm.Result.JustConfirmed(user) =>
+      t3Counter(_.signup.success)
       lila.mon.user.register.confirmEmailResult(true).increment()
       for
         email <- env.user.repo.email(user.id)
@@ -590,12 +591,9 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenFail").increment()
           notFound
-        case Some(user) if user.enabled.no => resetAppeal(user, token, variant, None)
-        case Some(user) =>
-          given Me = Me(user)
-          authLog(user.username, none, "Reset password")
-          lila.mon.user.auth.passwordResetConfirm("tokenOk").increment()
-          Ok.page(passwordResetConfirmPage(variant, token, forms.passwdResetForMe)).map(_.noCache)
+        case Some(user) if user.enabled.no || AccountConfirmation.switchFrom(user).isDefined =>
+          accountCodePreview(user, resetTitle(user), resetTarget(token, variant))
+        case Some(user) => resetPasswordForm(user, token, variant)
 
   def passwordResetConfirmApply(token: String) = OpenBody:
     servePasswordResetConfirmApply(token, AuthVariant.Lichess)
@@ -603,7 +601,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   def passwordResetConfirmApplyTakex3(token: String) = OpenBody:
     servePasswordResetConfirmApply(token, AuthVariant.Takex3)
 
-  private def servePasswordResetConfirmApply(token: String, variant: AuthVariant)(using BodyContext[?]) =
+  private def servePasswordResetConfirmApply(token: String, variant: AuthVariant)(using ctx: BodyContext[?]) =
     given Option[AuthCustomUi] = authCustomUi(variant)
     env.security.passwordReset
       .confirm(token)
@@ -611,7 +609,17 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenPostFail").increment()
           notFound
-        case Some(user) if user.enabled.no => resetAppeal(user, token, variant, Some(submittedCode))
+        case Some(user) if user.enabled.no =>
+          confirmAccountCode(fuccess(Some(user)), resetTitle(user), resetTarget(token, variant))(
+            env.security.accountRecovery.appeal(user, Some(submittedCode))
+          )(notFound)(_ => authenticateAppealUser(user, Redirect(_)))
+        case Some(user) if !AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+          accountCodePreview(user, resetTitle(user), resetTarget(token, variant))
+        case Some(user)
+            if AccountConfirmation
+              .switchFrom(user)
+              .isDefined && !AccountConfirmation.hasField(ctx.body, "newPasswd1") =>
+          resetPasswordForm(user, token, variant)
         case Some(user) =>
           given Me = Me(user)
           val form = forms.passwdResetForMe
@@ -650,19 +658,22 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
                         res
           )
 
-  private def resetAppeal(user: UserModel, token: String, variant: AuthVariant, code: Option[TotpToken])(using
-      Context
-  ): Fu[Result] =
-    env.security.accountRecovery
-      .appeal(user, code)
-      .flatMap:
-        case Recovery.Expired => notFound
-        case Recovery.Confirmed(_) => authenticateAppealUser(user, Redirect(_))
-        case Recovery.Challenge(invalid) =>
-          val target = variant match
-            case AuthVariant.Takex3 => routes.Auth.passwordResetConfirmApplyTakex3(token)
-            case AuthVariant.Lichess => routes.Auth.passwordResetConfirmApply(token)
-          accountCodePage(I18nKey.site.confirmIdentity.txt(), target, invalid)
+  private def resetTitle(user: UserModel)(using Context) =
+    if AccountConfirmation.switchFrom(user).isDefined then I18nKey.site.passwordReset.txt()
+    else I18nKey.site.confirmIdentity.txt()
+
+  private def resetTarget(token: String, variant: AuthVariant) = variant match
+    case AuthVariant.Takex3 => routes.Auth.passwordResetConfirmApplyTakex3(token)
+    case AuthVariant.Lichess => routes.Auth.passwordResetConfirmApply(token)
+
+  private def resetPasswordForm(user: UserModel, token: String, variant: AuthVariant)(using
+      Context,
+      Option[AuthCustomUi]
+  ) =
+    given Me = Me(user)
+    authLog(user.username, none, "Reset password")
+    lila.mon.user.auth.passwordResetConfirm("tokenOk").increment()
+    Ok.page(passwordResetConfirmPage(variant, token, forms.passwdResetForMe)).map(_.noCache)
 
   private def passwordResetConfirmPage(
       variant: AuthVariant,
@@ -720,11 +731,57 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
     if invalid then forms.accountCode.withError("token", "invalidAuthenticationCode")
     else forms.accountCode
 
-  private[controllers] def accountCodePage(title: String, action: Call, invalid: Boolean)(using
+  private[controllers] def accountCodePreview(user: UserModel, title: String, action: Call)(using
       Context
   ): Fu[Result] =
+    val switchFrom = AccountConfirmation.switchFrom(user)
+    accountCodePage(
+      title,
+      action,
+      switchFrom,
+      invalid = false,
+      requireCode = switchFrom.isEmpty && user.totpSecret.isDefined
+    )
+
+  private[controllers] def confirmAccountCode[A](
+      preview: => Fu[Option[UserModel]],
+      title: String,
+      action: Call
+  )(confirm: => Fu[Recovery[A]])(expired: => Fu[Result])(success: A => Fu[Result])(using
+      ctx: BodyContext[?]
+  ): Fu[Result] =
+    def run(switchFrom: Option[Me]) =
+      confirm.flatMap:
+        case Recovery.Expired => expired
+        case Recovery.Challenge(invalid) =>
+          accountCodePage(title, action, switchFrom, invalid, requireCode = true)
+        case Recovery.Confirmed(value) => success(value)
+    if !ctx.isAuth then run(None)
+    else
+      preview.flatMap:
+        case None => expired
+        case Some(user) if !AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+          accountCodePreview(user, title, action)
+        case Some(user) =>
+          val switchFrom = AccountConfirmation.switchFrom(user)
+          if switchFrom.isDefined && user.totpSecret.isDefined && !AccountConfirmation.hasField(
+              ctx.body,
+              "token"
+            )
+          then accountCodePage(title, action, switchFrom, invalid = false, requireCode = true)
+          else run(switchFrom)
+
+  private def accountCodePage(
+      title: String,
+      action: Call,
+      switchFrom: Option[Me],
+      invalid: Boolean,
+      requireCode: Boolean
+  )(using Context): Fu[Result] =
     (if invalid then BadRequest else Ok)
-      .page(views.auth.accountCodeConfirmation(title, action, codeForm(invalid)))
+      .page(
+        views.auth.accountCodeConfirmation(title, action, requireCode.option(codeForm(invalid)), switchFrom)
+      )
       .map(_.noCache)
 
   def loginWithToken(token: String) = Open:

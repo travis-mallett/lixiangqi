@@ -135,11 +135,11 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
     native.put(id, NativeAttempt(user, binding, provider, link))
     id
 
-  def nativeLaunch(id: String): Option[NativeAttempt] = native
-    .getIfPresent(id)
-    .filterNot(_.launched)
-    .filter: a =>
-      native.underlying.asMap().replace(id, a, a.copy(launched = true))
+  def nativePreview(id: String): Option[NativeAttempt] = native.getIfPresent(id).filterNot(_.launched)
+
+  def nativeLaunch(id: String): Option[NativeAttempt] =
+    nativePreview(id).filter: attempt =>
+      native.underlying.asMap().replace(id, attempt, attempt.copy(launched = true))
 
   def nativeExists(id: String): Boolean = native.getIfPresent(id).exists(_.launched)
 

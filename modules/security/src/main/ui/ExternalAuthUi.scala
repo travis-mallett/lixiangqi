@@ -33,6 +33,17 @@ final class ExternalAuthUi(helpers: Helpers)(AccountPage: (String, String) => Co
 
   private val providerUi = lila.ui.ProviderUi(helpers)
 
+  def continueWithProvider(provider: Provider, target: play.api.mvc.Call, mobile: Boolean)(using Context) =
+    val title = if mobile then trans.site.mobileApp.txt() else trans.site.linkProvider.txt()
+    Page(title)
+      .css("bits.auth")
+      .csp(_.withLoginProviders):
+        main(cls := "auth box box-pad")(
+          h1(title),
+          providerUi.buttons(List(provider.id -> provider.name), _ => target.url),
+          (!mobile).option(a(href := routes.ExternalAuth.index)(trans.site.cancel()))
+        )
+
   def nativeComplete(using Context) = Page(trans.site.mobileApp.txt()):
     main(cls := "page-small box box-pad")(
       h1(trans.site.mobileApp()),

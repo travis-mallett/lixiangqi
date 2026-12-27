@@ -302,14 +302,19 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
       user: User,
       token: String
   )(using Context, Option[ValidReferrer]) =
+    val switchFrom = AccountConfirmation.switchFrom(user)
     Page(trans.site.signUp.txt())
-      .css("bits.email-confirm"):
+      .css("bits.email-confirm")
+      .css("bits.form3"):
         main(cls := "page-small box box-pad signup-confirm")(
           h1(iconFlair(Flair("activity.party-popper")), trans.onboarding.welcomeToLichess()),
-          postForm(action := addReferrer(routes.Auth.signupConfirmEmailPost(token).url)):
-            submitButton(cls := "button button-fat button-no-upper")(
-              trans.onboarding.logInAsUsername(user.username)
-            )
+          postForm(cls := "form3", action := addReferrer(routes.Auth.signupConfirmEmailPost(token).url)):
+            switchFrom match
+              case Some(current) => AccountConfirmation.actions(current, helpers)
+              case None =>
+                submitButton(cls := "button button-fat button-no-upper")(
+                  trans.onboarding.logInAsUsername(user.username)
+                )
         )
 
   def passwordReset(form: Form[?], fail: Option[String])(using TurnstilePublicConfig, Context) =
@@ -348,7 +353,9 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
   def passwordResetConfirm(token: String, form: Form[?], ok: Option[Boolean] = None)(using
       Context
   )(using me: Me) =
-    Page(s"${me.username} - ${trans.site.changePassword.txt()}")
+    val switchFrom = AccountConfirmation.switchFrom(me.value)
+    Page(if switchFrom.isDefined then trans.site.changePassword.txt()
+    else s"${me.username} - ${trans.site.changePassword.txt()}")
       .css("bits.auth")
       .js(esmInit("bits.auth", "reset")):
         main(cls := "auth page-small box box-pad")(
@@ -358,8 +365,7 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
               case Some(false) => h1(cls := "is-red text", dataIcon := Icon.X)
               case _ => h1
             )(
-              userLink(me, withOnline = false),
-              " - ",
+              switchFrom.isEmpty.option(frag(userLink(me, withOnline = false), " - ")),
               trans.site.changePassword()
             )
           ),
@@ -374,7 +380,9 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
             ),
             me.totpSecret.isDefined.option(form3.recoveryCodeField(form("token"))),
             form3.globalError(form),
-            form3.action(form3.submit(trans.site.changePassword()))
+            switchFrom match
+              case Some(current) => AccountConfirmation.actions(current, helpers)
+              case None => form3.action(form3.submit(trans.site.changePassword()))
           )
         )
 
@@ -407,13 +415,26 @@ final class AuthUi(helpers: Helpers, flags: lila.core.user.FlagApi)(providers: (
         p(trans.site.ifYouDoNotSeeTheEmailCheckOtherPlaces())
       )
 
-  def accountCodeConfirmation(title: String, target: play.api.mvc.Call, form: Form[?])(using Context) =
+  def accountCodeConfirmation(
+      title: String,
+      target: play.api.mvc.Call,
+      form: Option[Form[?]],
+      switchFrom: Option[Me]
+  )(using
+      Context
+  ) =
     Page(title).css("bits.form3"):
       main(cls := "page-small box box-pad")(
         boxTop(h1(title)),
         postForm(cls := "form3", action := target)(
-          form3.recoveryCodeField(form("token")),
-          form3.action(form3.submit(trans.site.verifyAndContinue()))
+          form.map(fields => form3.recoveryCodeField(fields("token"))),
+          switchFrom match
+            case Some(current) => AccountConfirmation.actions(current, helpers)
+            case None =>
+              form3.actions(
+                a(href := routes.Lobby.home)(trans.site.cancel()),
+                form3.submit(if form.isDefined then trans.site.verifyAndContinue() else title)
+              )
         )
       )
 

@@ -1,0 +1,18 @@
+POST  /auth/external/:provider/start controllers.externalAuth.ExternalAuth.start(provider: String)
+GET   /auth/external/:provider/callback controllers.externalAuth.ExternalAuth.callback(provider: String)
+GET   /auth/external/finish controllers.externalAuth.ExternalAuth.finish
+POST  /auth/external/finish controllers.externalAuth.ExternalAuth.finishPost
+POST  /auth/external/cancel controllers.externalAuth.ExternalAuth.cancel
+GET   /auth/external/link-existing controllers.externalAuth.ExternalAuth.linkExisting
+POST  /auth/external/link-existing controllers.externalAuth.ExternalAuth.linkExistingPost
+POST  /auth/external/start-existing controllers.externalAuth.ExternalAuth.startExisting
+GET   /account/login-methods controllers.externalAuth.ExternalAuth.index
+GET   /auth/external/mobile/:id controllers.externalAuth.ExternalAuth.nativeStart(id)
+POST  /auth/external/mobile/:id controllers.externalAuth.ExternalAuth.nativeStartPost(id)
+POST  /account/login-methods/:provider/link controllers.externalAuth.ExternalAuth.link(provider: String)
+POST  /account/login-methods/:provider/unlink controllers.externalAuth.ExternalAuth.unlink(provider: String)
+GET   /account/login-methods/change/:id controllers.externalAuth.ExternalAuth.change(id: String)
+POST  /account/login-methods/change/:id controllers.externalAuth.ExternalAuth.changeApply(id: String)
+GET   /account/reauthenticate controllers.externalAuth.ExternalAuth.reauthenticate(returnTo: Option[String] ?= None)
+POST  /account/reauthenticate controllers.externalAuth.ExternalAuth.reauthenticatePassword
+POST  /account/reauthenticate/:provider controllers.externalAuth.ExternalAuth.reauthenticateProvider(provider: String, returnTo: Option[String] ?= None)

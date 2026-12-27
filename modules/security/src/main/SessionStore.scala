@@ -202,27 +202,6 @@ final class SessionStore(
   private[security] def deletePreviousSessions(user: User) =
     coll.delete.one($doc("user" -> user.id, "date".$lt(user.createdAt))).void
 
-  private case class DedupInfo(_id: SessionId, ip: String, ua: String):
-    def compositeKey = s"$ip $ua"
-  private given BSONDocumentReader[DedupInfo] = Macros.reader
-
-  def dedup(userId: UserId, keepSessionId: SessionId): Funit = for
-    sessions <- coll
-      .find($doc("user" -> userId, "up" -> true))
-      .sort($doc("date" -> -1))
-      .cursor[DedupInfo]()
-      .list(1000)
-    olds = sessions
-      .groupBy(_.compositeKey)
-      .view
-      .values
-      .flatMap(_.drop(1))
-      .filter(_._id != keepSessionId)
-      .map(_._id)
-      .toList
-    result <- coll.delete.one($inIds(olds))
-  yield if result.n > 0 then olds.foreach(id => closed(WebSessionEviction.Session(sessionDigest(id))))
-
   def shareAnIpOrFp(users: PairOf[UserId]): Fu[Boolean] =
     SessionStore.shareAnIpOrFp(coll, users)
 

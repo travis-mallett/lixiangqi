@@ -208,16 +208,24 @@ final class PlanApi(
             fufail(StripeClient.CantUseException)
       yield StripeJson.toClient(session)
 
-    def createPaymentUpdateSession(sub: StripeSubscription, nextUrls: NextUrls): Fu[StripeSession] =
-      stripeClient.createPaymentUpdateSession(sub, nextUrls)
+    private val paymentUpdates = StripePaymentUpdates(stripeClient, cacheApi)
 
-    def updatePaymentMethod(sub: StripeSubscription, sessionId: String) =
-      stripeClient.getSession(sessionId).flatMapz { session =>
-        stripeClient
-          .setCustomerPaymentMethod(sub.customer, session.setup_intent.payment_method)
-          .zip(stripeClient.setSubscriptionPaymentMethod(sub, session.setup_intent.payment_method))
-          .void
-      }
+    def createPaymentUpdateSession(
+        sub: StripeSubscription,
+        browser: PaymentUpdateBrowser,
+        nextUrls: NextUrls
+    ): Fu[StripeSession] =
+      stripeClient.createPaymentUpdateSession(sub, browser, nextUrls)
+
+    def updatePaymentMethod(
+        user: User,
+        id: StripeSessionId,
+        browser: PaymentUpdateBrowser,
+        confirmation: Option[String]
+    ): Fu[PaymentUpdateResult] =
+      userCustomer(user).flatMap:
+        case None => fuccess(PaymentUpdateResult.Rejected)
+        case Some(owner) => paymentUpdates.complete(owner, id, browser, confirmation)
 
     def canUse(freq: Freq)(using me: Me, ctx: Context): Fu[StripeCanUse] =
       ip2proxy.ofReq(ctx.req).flatMap { proxy =>

@@ -89,9 +89,6 @@ final class OAuthSignedClients(appConfig: Configuration, baseUrl: BaseUrl)(using
       client <- signedReferrerClient(referrer)
     yield OAuthSignedClient.SimpleSignup(username, email, client)
 
-  def isSignedReferrer(referrer: ValidReferrer): Boolean =
-    signedReferrerClient(referrer).isDefined
-
   def signedReferrerClient(referrer: ValidReferrer): Option[OAuthSignedClient] =
     import lila.common.url.{ parse, queryParam }
     for

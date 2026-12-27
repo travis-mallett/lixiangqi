@@ -118,7 +118,7 @@ final class TitleApi(
       saved
 
   def tryAgain(req: TitleRequest)(using Me): Funit =
-    save(req, req.tryAgain, image.owned(req.id)).void
+    req.tryAgain.so(next => save(req, next, image.owned(req.id)).void)
 
   def publicUserOf(playerId: PlayerId): Fu[Option[User]] = for
     ids <- coll.secondary.primitive[UserId](

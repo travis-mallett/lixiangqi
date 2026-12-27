@@ -72,12 +72,12 @@ ${trans.common_orPaste.txt()}"""),
         )
     }
 
-  def confirm(token: String, code: Option[lila.user.TotpToken]): Fu[AccountRecovery.Result[User]] =
-    tokener
-      .read(token)
-      .flatMapz(userRepo.disabledById)
-      .flatMap:
-        case None => fuccess(AccountRecovery.Result.Expired)
-        case Some(user) => recovery.reopen(user, code)
+  def preview(token: String): Fu[Option[User]] =
+    tokener.read(token).flatMapz(userRepo.disabledById)
+
+  def confirm(token: String, code: lila.user.TotpToken): Fu[AccountRecovery.Result[User]] =
+    preview(token).flatMap:
+      case None => fuccess(AccountRecovery.Result.Expired)
+      case Some(user) => recovery.reopen(user, Some(code))
 
   private val tokener = StringToken.withLifetime[UserId](tokenerSecret, 20.minutes)
