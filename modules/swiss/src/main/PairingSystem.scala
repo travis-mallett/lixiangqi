@@ -1,11 +1,12 @@
 package lila.swiss
 
-import org.apache.pekko.stream.scaladsl.*
-import org.apache.pekko.util.ByteString
+import org.apache.pekko.stream.scaladsl.Sink
 
-import java.io.File
+import java.io.IOException
+import java.nio.file.{ Files, Path }
+import java.util.concurrent.{ Semaphore, TimeUnit }
 import scala.concurrent.blocking
-import java.util.concurrent.TimeUnit
+import scala.concurrent.duration.Deadline
 import scala.util.control.NonFatal
 
 final private class PairingSystem(trf: SwissTrf, executable: String)(using
@@ -17,41 +18,81 @@ final private class PairingSystem(trf: SwissTrf, executable: String)(using
     trf
       .fetchPlayerIds(swiss)
       .flatMap { playerIds =>
-        withTempFile(swiss, trf(swiss, playerIds, sorted = false)): file =>
-          lila.mon.Chronometer.syncMon(lila.mon.swiss.bbpairing):
-            blocking:
-              PairingSystem.run(executable, file, playerIds.map(_.swap))
+        // At most 250 players and 100 rounds. Finish the stream before allocating any native resources.
+        trf(swiss, playerIds, sorted = false, asciiNames = true)
+          .runWith(Sink.seq)
+          .map: lines =>
+            lila.mon.Chronometer.syncMon(lila.mon.swiss.bbpairing):
+              blocking:
+                PairingSystem.run(executable, lines, playerIds.map(_.swap))
       }
       .recoverWith:
         case NonFatal(error) => fufail(PairingSystem.BBPairingException(error.getMessage, swiss))
 
-  private def withTempFile[A](swiss: Swiss, contents: Source[String, ?])(f: File => A): Fu[A] =
-    val file = File.createTempFile(s"lila-swiss-${swiss.id}-", ".trf")
-    contents
-      .intersperse("\n")
-      .map(ByteString.apply)
-      .runWith(FileIO.toPath(file.toPath))
-      .map(_ => f(file))
-      .andThen { case _ => file.delete() }
-
 private object PairingSystem:
   case class BBPairingException(message: String, swiss: Swiss) extends lila.core.lilaism.LilaException
 
-  def run(executable: String, file: File, players: IdPlayers): List[SwissPairing.ByeOrPending] =
-    val output = File.createTempFile("swiss-output-", ".txt")
-    try
-      val process = new ProcessBuilder(executable, "--dutch", file.getAbsolutePath, "-p")
+  private val runner = new Runner(4)
+
+  def run(executable: String, lines: Seq[String], players: IdPlayers): List[SwissPairing.ByeOrPending] =
+    runner.run(lines, players, 7.seconds): (input, output) =>
+      command(executable, input)
         .redirectErrorStream(true)
-        .redirectOutput(output)
+        .redirectOutput(output.toFile)
         .start()
-      if !process.waitFor(7, TimeUnit.SECONDS) then
-        process.destroyForcibly()
-        throw new java.io.IOException("Swiss pairing timed out")
-      val lines = java.nio.file.Files.readString(output.toPath).linesIterator.toList
-      if process.exitValue() == 0 then parse(players, lines)
-      else if process.exitValue() == 1 then Nil
-      else throw new java.io.IOException(lines.mkString(" "))
-    finally output.delete()
+
+  def command(executable: String, input: Path): ProcessBuilder =
+    // The Windows engine reads narrow command-line arguments. Keep the TRF name ASCII even when
+    // the system temp directory contains Han characters. Resolve explicit paths before changing directory.
+    if java.io.File.separatorChar == '\\' && input.toString.exists(_ > 127) then
+      val binary = Path.of(executable)
+      val program = if binary.getParent == null then executable else binary.toAbsolutePath.toString
+      new ProcessBuilder(program, "--dutch", input.getFileName.toString, "-p")
+        .directory(input.toAbsolutePath.getParent.toFile)
+    else new ProcessBuilder(executable, "--dutch", input.toString, "-p")
+
+  final class Runner(maxConcurrent: Int):
+    private val slots = new Semaphore(maxConcurrent, true)
+
+    def run(lines: Seq[String], players: IdPlayers, timeout: FiniteDuration)(
+        start: (Path, Path) => Process
+    ): List[SwissPairing.ByeOrPending] =
+      // Queueing counts towards the same deadline as execution, inside the round sequencer's timeout.
+      val deadline = timeout.fromNow
+      withSlot(deadline):
+        withTempFile(".trf"): input =>
+          Files.writeString(input, lines.mkString("\n"))
+          withTempFile(".txt"): output =>
+            if deadline.isOverdue() then throw new IOException("Swiss pairing queue timed out")
+            awaitExit(start(input, output), deadline) match
+              case 0 => parse(players, Files.readString(output).linesIterator.toList)
+              case 1 => Nil
+              case _ => throw new IOException(Files.readString(output).linesIterator.mkString(" "))
+
+    private def withSlot[A](deadline: Deadline)(work: => A): A =
+      try
+        if !slots.tryAcquire(deadline.timeLeft.toNanos, TimeUnit.NANOSECONDS) then
+          throw new IOException("Swiss pairing queue timed out")
+        try work
+        finally slots.release()
+      catch
+        case e: InterruptedException =>
+          Thread.currentThread().interrupt()
+          throw new IOException("Swiss pairing interrupted", e)
+
+    private def awaitExit(process: Process, deadline: Deadline): Int =
+      try
+        if !process.waitFor(deadline.timeLeft.toNanos, TimeUnit.NANOSECONDS) then
+          throw new IOException("Swiss pairing timed out")
+        process.exitValue()
+      finally
+        // Windows keeps the redirected output open until the child has actually exited.
+        if process.isAlive then process.destroyForcibly().onExit().join()
+
+    private def withTempFile[A](suffix: String)(use: Path => A): A =
+      val path = Files.createTempFile("lila-swiss-", suffix)
+      try use(path)
+      finally Files.deleteIfExists(path)
 
   def parse(players: IdPlayers, lines: List[String]): List[SwissPairing.ByeOrPending] =
     require(

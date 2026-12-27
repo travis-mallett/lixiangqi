@@ -30,7 +30,7 @@ object PuzzleRound:
   case class Theme(theme: PuzzleTheme.Key, vote: Boolean)
 
   // Unlike the latest win flag, the original answer never changes on replay.
-  // Only moves and elapsedMillis come from the client and neither affects scoring.
+  // Keep first-attempt metrics without retaining the played line.
   case class FirstAttempt(
       win: Boolean,
       rating: Int,

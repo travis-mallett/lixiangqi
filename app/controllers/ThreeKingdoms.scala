@@ -4,7 +4,15 @@ import play.api.libs.json.*
 import play.api.libs.EventSource
 import play.api.mvc.*
 import lila.app.{ *, given }
-import lila.threeKingdoms.{ ClockConfig, Kingdom, KingdomChallenge, LocalCompletion, OpeningTime }
+import lila.threeKingdoms.{
+  ClockConfig,
+  GameChat,
+  Kingdom,
+  KingdomChallenge,
+  KingdomGame,
+  LocalCompletion,
+  OpeningTime
+}
 
 final class ThreeKingdoms(env: Env) extends LilaController(env):
   private val feature = env.threeKingdoms
@@ -161,56 +169,53 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
       }
   }
 
-  private def chatRoom(game: lila.threeKingdoms.KingdomGame)(using Context): (ChatId, Boolean) =
-    val player = ctx.userId
-      .flatMap(game.playerOf)
-      .exists(k => game.position.finished || game.position.active.contains(k))
-    ChatId(s"3k:${game.id.value}:${if player then "p" else "w"}") -> player
+  private def withChatRoom(id: GameId, denied: => Result)(
+      use: (KingdomGame, GameChat) => Fu[Result]
+  )(using Context): Fu[Result] =
+    Found(feature.repo.byId(id)): game =>
+      GameChat
+        .room(game, ctx.userId, ctx.kid)(ids => env.user.repo.filterKid(ids))
+        .flatMap:
+          case None => fuccess(denied)
+          case Some(room) => use(game, room)
 
   def chat(id: GameId) = OpenOrScoped(_.Mobile.Play):
     readLimit(ctx.ip, rateLimited):
-      Found(feature.repo.byId(id)): game =>
-        val (room, player) = chatRoom(game)
-        if ctx.kid.yes then
-          fuccess(Ok(Json.obj("lines" -> Json.arr(), "writeable" -> false, "hidden" -> true)))
-        else
-          env.chat.api.userChat.cached
-            .findMine(room)
-            .map: chat =>
-              env.chat.json.mobile(
-                chat,
-                writeable = ctx.isAuth && !chat.timeout &&
-                  (!game.position.finished || game.movedAt.isAfter(nowInstant.minusSeconds(3600)))
-              ) ++
-                Json.obj("room" -> (if player then "player" else "spectator"))
-            .map(Ok(_))
+      def hidden = Ok(Json.obj("lines" -> Json.arr(), "writeable" -> false, "hidden" -> true)).noCache
+      withChatRoom(id, hidden): (game, room) =>
+        env.chat.api.userChat.cached
+          .findMine(room.id)
+          .map: chat =>
+            env.chat.json.mobile(
+              chat,
+              writeable = ctx.isAuth && !chat.timeout &&
+                (!game.position.finished || game.movedAt.isAfter(nowInstant.minusSeconds(3600)))
+            ) ++ Json.obj("room" -> room.name)
+          .map(json => Ok(json).noCache)
 
   def chatWrite(id: GameId) = AuthOrScopedBodyWithParser(parse.json)(_.Mobile.Play) { ctx ?=> me ?=>
     actionLimit(me.userId, rateLimited):
-      if me.kid.yes then fuccess(Forbidden)
-      else
-        (ctx.body.body \ "text")
-          .asOpt[String]
-          .map(_.trim)
-          .filter(s => s.nonEmpty && s.length <= 140)
-          .fold(fuccess(BadRequest)) { text =>
-            Found(feature.repo.byId(id)): game =>
-              if game.position.finished && game.movedAt.isBefore(nowInstant.minusSeconds(3600)) then
-                fuccess(Forbidden)
-              else
-                val (room, player) = chatRoom(game)
-                env.chat.api
-                  .write(
-                    room,
-                    me.userId,
-                    text,
-                    Option.when(!player)(lila.core.chat.PublicSource.ThreeKingdoms(id)),
-                    _.threeKingdoms
-                  )
-                  .map: _ =>
-                    env.chat.api.userChat.cached.invalidate(room)
-                    Ok(Json.obj("ok" -> true))
-          }
+      withChatRoom(id, Forbidden): (game, room) =>
+        if game.position.finished && game.movedAt.isBefore(nowInstant.minusSeconds(3600)) then
+          fuccess(Forbidden)
+        else
+          (ctx.body.body \ "text")
+            .asOpt[String]
+            .map(_.trim)
+            .filter(s => s.nonEmpty && s.length <= 140)
+            .fold(fuccess(BadRequest)) { text =>
+              env.chat.api
+                .write(
+                  room.id,
+                  me.userId,
+                  text,
+                  Option.when(!room.player)(lila.core.chat.PublicSource.ThreeKingdoms(id)),
+                  _.threeKingdoms
+                )
+                .map: _ =>
+                  env.chat.api.userChat.cached.invalidate(room.id)
+                  Ok(Json.obj("ok" -> true))
+            }
   }
 
   def act(id: GameId) = AuthOrScopedBodyWithParser(parse.json)(_.Mobile.Play) { ctx ?=> me ?=>
@@ -245,7 +250,9 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
         (config, color, level) =>
           feature.maker
             .computer(me.userId, color, level, config)
-            .map(g => Created(feature.json(g, history = true)))
+            .map:
+              case Some(game) => Created(feature.json(game, history = true))
+              case None => rateLimitedJson
       )
   }
 
@@ -291,11 +298,12 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
         error => fuccess(BadRequest(jsonError(error))),
         (config, opponents, botLevel, side, publicSeek) =>
           def create = feature.challenges
-            .create(me.value, opponents, config, botLevel, side, publicSeek)
+            .create(me.userId, opponents, config, botLevel, side, publicSeek)
             .flatMap:
               case Right(challenge) =>
                 if publicSeek then env.lobby.socket.seeksChanged()
                 challengeJsonFu(challenge).map(Created(_))
+              case Left("challengeLimit") => fuccess(rateLimitedJson)
               case Left(error) => fuccess(BadRequest(jsonError(error)))
           if publicSeek then publicMatchmaking(create) else create
       )

@@ -1,8 +1,15 @@
 package lila.api
 
+import play.api.i18n.Lang
+import play.api.libs.json.Json
+import play.api.libs.typedmap.TypedMap
+import play.api.mvc.Headers
+import play.api.mvc.request.{ RemoteConnection, RequestFactory, RequestTarget }
+
 import lila.core.user.{ Count, KidMode, Me, Plan, User, UserEnabled }
 import lila.core.userId.{ UserId, UserName }
 import lila.oauth.{ OAuthScope, TokenScopes }
+import lila.pref.Pref
 
 class LoginContextTest extends munit.FunSuite:
   private val user = User(
@@ -48,3 +55,20 @@ class LoginContextTest extends munit.FunSuite:
     assert(!LoginContext.anon.fullAuthOrScope(_.Follow.Read))
     val noUser = LoginContext(None, false, None, Some(TokenScopes(List(OAuthScope.Web.Mobile))))
     assert(!noUser.fullAuthOrScope(_.Follow.Read))
+
+  test("Kids gameplay credentials enforce Kid Mode on reads and writes for an adult account"):
+    val path = "/api/three-kingdoms/game/chatgame/chat"
+    val request = RequestFactory.plain.createRequestHeader(
+      RemoteConnection("127.0.0.1", false, None),
+      "GET",
+      RequestTarget(path, path, Map.empty),
+      "HTTP/1.1",
+      Headers(),
+      TypedMap.empty
+    )
+    val post = request.withMethod("POST").withBody(Json.obj("text" -> "hello"))
+    val adult = token(OAuthScope.Mobile.Play)
+    val child = token(OAuthScope.Mobile.Play, OAuthScope.Kid.Enable)
+    for (login, expected) <- List(adult -> KidMode.No, child -> KidMode.Yes) do
+      assertEquals(Context(request, Lang("en"), login, Pref.default).kid, expected)
+      assertEquals(BodyContext(post, Lang("en"), login, Pref.default).kid, expected)

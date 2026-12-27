@@ -121,9 +121,133 @@ test('the first answer records solver moves and foreground time only', async t =
     const body = init!.body as FormData;
     assert.equal(body.get('moves'), '1');
     assert.equal(body.get('elapsedMillis'), '3100');
+    assert.equal(body.get('line'), 'a1a2 e10d10');
     return new Response(JSON.stringify({ next: opts().data }));
   });
   await sendResult(false);
+  await sendResult(true);
+  assert.equal(post.mock.callCount(), 1);
+});
+
+test('only a reviewed tactical continuation accompanies the played solver line', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl, results, sendResult } = await readyController();
+  t.mock.timers.tick(0);
+  const line = ['a1a4', 'e10d10'];
+  const positions = fixturePositions(fen, line);
+  const internal = ctrl as any;
+  internal.xiangqiObjective.targetPosition = positions[1].fen.split(' ').slice(0, 2).join(' ');
+  internal.xiangqiEngine = {
+    evaluate: async () => ({
+      ...matingAnalysis([line[1]]),
+      score: { redCp: 800 },
+      replayed: [{ move: line[1], notation: '', chineseNotation: '', state: positions[2] }],
+    }),
+  };
+  const bodies: FormData[] = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    if (init?.body instanceof FormData) {
+      bodies.push(init.body);
+      return Response.json({ next: opts().data });
+    }
+    return Response.json({ ...positions[1], legalMoves: [line[1]], notation: 'R9+3', chineseNotation: '' });
+  });
+  await internal.playXiangqiUciAt(ctrl.path, line[0]);
+  assert.deepEqual(results, [true]);
+  await sendResult(true);
+  assert.equal(bodies.length, 1);
+  assert.equal(bodies[0].get('line'), line[0]);
+  assert.equal(bodies[0].get('continuation'), line[1]);
+  assert.equal(bodies[0].get('moves'), '1');
+});
+
+test('a throttled result retries the immutable first attempt after review and advances only on acknowledgement', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const options = optionsWithSourceHistory();
+  options.settings.color = 'white';
+  const { ctrl, sendResult } = await readyController(options);
+  t.mock.timers.tick(0);
+  ctrl.session.clear();
+  ctrl.playUci('a1a2');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  t.mock.timers.tick(1000);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  const messages: string[] = [];
+  t.mock.method(ctrl as any, 'retrySave', async (message: string) => {
+    messages.push(String(message));
+    return false;
+  });
+  const bodies: [string, FormDataEntryValue][][] = [];
+  const next = opts().data;
+  next.puzzle.id = 'newid';
+  const ack = Promise.withResolvers<Response>();
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    bodies.push([...(init!.body as FormData).entries()]);
+    if (bodies.length === 1) return new Response('', { status: 429 });
+    return ack.promise;
+  });
+  ctrl.completed = true;
+  ctrl.mode = 'view';
+  await sendResult(false);
+  assert.deepEqual(messages, ['site.tooManyRequests']);
+  assert.equal(ctrl.session.get().rounds.length, 0);
+  ctrl.jump(ctrl.initialPath);
+  ctrl.opts.settings.color = 'black';
+  ctrl.hintHasBeenShown(true);
+  await sendResult(true);
+  assert.equal(bodies.length, 1);
+  t.mock.method(ctrl, 'routerWithLang', () => location.pathname);
+  ctrl.nextPuzzle();
+  ctrl.nextPuzzle();
+  assert.equal(bodies.length, 2);
+  assert.deepEqual(bodies[1], bodies[0]);
+  assert.equal(new Map(bodies[1]).get('color'), 'white');
+  assert.equal(new Map(bodies[1]).get('line'), 'a1a2 e10d10');
+  assert.equal(new Map(bodies[1]).get('win'), 'false');
+  assert.equal(ctrl.data.puzzle.id, 'test');
+  ack.resolve(Response.json({ next, round: { win: false, ratingDiff: -2 } }));
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.data.puzzle.id, 'newid');
+  assert.equal(ctrl.session.get().rounds.length, 1);
+  assert.equal(ctrl.session.get().rounds[0].result, false);
+});
+
+test('a transient save failure can be retried without double counting the attempt', async t => {
+  const { ctrl, sendResult } = await readyController();
+  ctrl.session.clear();
+  const messages: string[] = [];
+  t.mock.method(ctrl as any, 'retrySave', async (message: string) => {
+    messages.push(String(message));
+    return true;
+  });
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++calls === 1) throw new TypeError('offline');
+    return Response.json({ next: opts().data });
+  });
+  await sendResult(false);
+  assert.equal(calls, 2);
+  assert.deepEqual(messages, ['site.mapSaveError']);
+  assert.equal(ctrl.session.get().rounds.length, 1);
+});
+
+test('completion sends the solver moves and defense without the source-game prefix', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl, sendResult } = await readyController(optionsWithSourceHistory());
+  t.mock.timers.tick(0);
+  ctrl.playUci('a1a2');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  t.mock.timers.tick(1000);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  ctrl.playUci('a2a3');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  const post = t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const body = init!.body as FormData;
+    assert.equal(body.get('win'), 'true');
+    assert.equal(body.get('line'), 'a1a2 e10d10 a2a3');
+    assert.equal(body.get('moves'), '2');
+    return new Response(JSON.stringify({ next: opts().data }));
+  });
   await sendResult(true);
   assert.equal(post.mock.callCount(), 1);
 });

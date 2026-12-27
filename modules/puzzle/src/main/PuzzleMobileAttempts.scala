@@ -68,7 +68,11 @@ final class PuzzleMobileAttempts(
               .recover { case _ => session }
               .flatMap(_.endSession())
               .recover { case _ => session }
-              .flatMap(_ => if remaining > 1 then transaction(remaining - 1)(work) else fufail(error))
+              .flatMap: _ =>
+                error match
+                  case PuzzleSubmission.TooSoon => fufail(PuzzleSubmission.TooSoon)
+                  case _ if remaining > 1 => transaction(remaining - 1)(work)
+                  case _ => fufail(error)
 
 object PuzzleMobileAttempts:
   private[puzzle] def checkStores(uris: List[String])(databases: => Fu[List[DB]])(using Executor): Funit =

@@ -100,6 +100,8 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     val token = Some("0123456789abcdef0123456789abcdef")
     def solution(id: String, win: Boolean, rated: Boolean = true) =
       PuzzleForm.batch.Solution(PuzzleId(id), PuzzleWin(win), Rated(rated), attempt = token)
+    def adult(solutions: PuzzleForm.batch.Solution*) =
+      service().batch(angle, solutions.toList, PuzzleSubmission.Client.Adult).map(_.completed)
     def puzzle(id: PuzzleId): Bdoc =
       val fen = lila.xiangqi.Xiangqi.startFen
       $doc(
@@ -141,12 +143,13 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
           .addPuzzle(user, at, perf, objective, db)
           .flatMap(_ => fufail[Unit](IllegalStateException("injected history failure")))
     val before = stored
-    val error = intercept[IllegalStateException](await(service(interrupted).batch(angle, List(rated))))
+    val error = intercept[IllegalStateException]:
+      await(service(interrupted).batch(angle, List(rated), PuzzleSubmission.Client.Adult))
     assert(error.getMessage.contains("injected history failure"), error.toString)
     assertEquals(stored, before)
 
     // Separate service instances do not share the per-puzzle actor sequencer.
-    val deliveries = await(Future.sequence(List.fill(3)(service().batch(angle, List(rated))))).flatten
+    val deliveries = await(Future.sequence(List.fill(3)(adult(rated)))).flatten
     assertEquals(deliveries.length, 3)
     assertEquals(deliveries.count(_.fresh), 1)
     val diff = deliveries.head.diff.value
@@ -165,7 +168,7 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     // The first HTTP response was lost. A later, contradictory payload still
     // receives the committed result and does not repeat mutable effects.
     val committed = stored
-    val replayed = await(service().batch(angle, List(rated.copy(win = PuzzleWin(false))))).head
+    val replayed = await(adult(rated.copy(win = PuzzleWin(false)))).head
     assert(!replayed.fresh)
     assert(replayed.round.win.yes)
     assertEquals(replayed.diff.value, diff)
@@ -177,36 +180,34 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
     assertEquals(stored, committed)
 
     val missing = solution("gone1", false)
-    val next = await(service().batch(angle, List(missing, casual)))
+    val next = await(adult(missing, casual))
     assertEquals(next.map(_.round.id.puzzleId), List(casual.id))
     assert(next.head.fresh)
     assertEquals(next.head.diff.value, 0)
     val casualCommit = stored
     val retries = await(
-      Future.sequence(List.fill(2)(service().batch(angle, List(casual.copy(win = PuzzleWin(true))))))
+      Future.sequence(List.fill(2)(adult(casual.copy(win = PuzzleWin(true)))))
     ).flatten
     assert(retries.forall(done => !done.fresh && !done.round.win.yes && done.diff.value == 0))
     assertEquals(stored, casualCommit)
     assertEquals(plays(casual.id), 11)
     await(api.casual.setCasualIfNotYetPlayed(me.value, await(api.puzzle.find(practice.id)).get))
-    val practiceReplies = (1 to 2).map(_ => await(service().batch(angle, List(practice))).head)
+    val practiceReplies = (1 to 2).map(_ => await(adult(practice)).head)
     assertEquals(practiceReplies.map(_.fresh).toList, List(true, false))
     assert(practiceReplies.forall(_.diff.value == 0))
     assertEquals(await(api.round.find(me.value, practice.id)), None)
     assertEquals(plays(practice.id), 10)
     val receiptsBeforeLegacy = await(receipts(_.countSel($empty)))
-    (1 to 2).foreach(_ => assert(await(service().batch(angle, List(legacy))).head.fresh))
+    (1 to 2).foreach(_ => assert(await(adult(legacy)).head.fresh))
     assertEquals(plays(legacy.id), 12)
     assertEquals(await(receipts(_.countSel($empty))), receiptsBeforeLegacy)
     val kids = KidsRewards(coll("rewards"))
+    val child =
+      Me(me.value.copy(id = UserId("retry-kid"), username = UserName("Retry-Kid"), kid = KidMode.Yes))
+    def kidBatch(solutions: PuzzleForm.batch.Solution*) =
+      await(service().batch(angle, solutions.toList, PuzzleSubmission.Client.Kids)(using child, initial))
     def submit(id: String, win: Boolean, rated: Boolean, attempt: Option[String]) =
-      await(
-        service().batch(
-          angle,
-          List(solution(id, win, rated).copy(solved = Some(true), attempt = attempt)),
-          kids = true
-        )
-      )
+      kidBatch(solution(id, win, rated).copy(solved = Some(true), attempt = attempt))
     for (id, firstWin, unhinted) <- List(
         ("kwin1", true, true),
         ("kloss", false, true),
@@ -219,12 +220,23 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
       submit(id, true, true, None)
     val oldWin = solution("kold1", true).copy(attempt = None)
     await(colls.puzzle(_.insert.one(puzzle(oldWin.id))))
-    await(service().batch(angle, List(oldWin, oldWin), kids = true))
+    assertEquals(await(kids.earned(child.userId)), 1L)
+    kidBatch(oldWin, oldWin)
+    assertEquals(await(kids.earned(child.userId)), 1L)
+    // A single solved answer can earn one receipt even without an attempt ID.
+    val unkeyed = solution("kleg1", true).copy(attempt = None, solved = Some(true))
+    await(colls.puzzle(_.insert.one(puzzle(unkeyed.id))))
+    for _ <- 1 to 2 do
+      val delivery = kidBatch(unkeyed)
+      assertEquals(delivery.completed.map(_.round.id.puzzleId), List(unkeyed.id))
+      assertEquals(await(kids.earned(child.userId)), 2L)
+    val bulk = solution("kbulk", true).copy(attempt = None, solved = Some(true))
+    await(colls.puzzle(_.insert.one(puzzle(bulk.id))))
+    kidBatch(bulk, bulk)
     val mixed = solution("kmix1", false).copy(attempt = None)
     await(colls.puzzle(_.insert.one(puzzle(mixed.id))))
-    await(
-      service().batch(angle, List(mixed, mixed.copy(win = PuzzleWin(true), solved = Some(true))), kids = true)
-    )
-    assertEquals(await(kids.earned(userId)), 2L)
+    kidBatch(mixed, mixed.copy(win = PuzzleWin(true), solved = Some(true)))
+    assertEquals(await(kids.earned(child.userId)), 2L)
+    assertEquals(await(kids.earned(userId)), 0L)
     assertEquals(await(coll("perfs")(_.countSel($empty))), 0)
     assertEquals(await(coll("history4")(_.countSel($empty))), 0)

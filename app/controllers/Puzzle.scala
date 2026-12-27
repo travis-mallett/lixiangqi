@@ -1,7 +1,6 @@
 package controllers
 
 import cats.mtl.Handle.*
-import play.api.data.Form
 import play.api.libs.json.*
 import play.api.mvc.*
 
@@ -17,6 +16,7 @@ import lila.puzzle.{
   PuzzleForm,
   PuzzleSelection,
   PuzzleSettings,
+  PuzzleSubmission,
   PuzzleTheme,
   difficultyCookie
 }
@@ -101,23 +101,15 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
   def complete(angleStr: String, id: PuzzleId) = OpenBody:
     NoBot:
       Found(PuzzleAngle.find(angleStr)): angle =>
-        onComplete(env.puzzle.forms.round)(id, angle, mobileBc = false)
-
-  def mobileBcRound(nid: Long) = OpenBody:
-    Puz
-      .numericalId(nid)
-      .so:
-        onComplete(env.puzzle.forms.bc.round)(_, PuzzleAngle.mix, mobileBc = true)
-
-  private def onComplete[A](
-      form: Form[PuzzleForm.RoundData]
-  )(id: PuzzleId, angle: PuzzleAngle, mobileBc: Boolean)(using BodyContext[A]): Fu[Result] =
-    bindForm(form)(
-      doubleJsonFormError,
-      data =>
-        WithPuzzlePerf:
-          JsonOk(env.puzzle.complete.onComplete(data)(id, angle, mobileBc))
-    )
+        solveRateLimit(rateLimited):
+          bindForm(env.puzzle.forms.round)(
+            doubleJsonFormError,
+            data =>
+              WithPuzzlePerf:
+                JsonOk(env.puzzle.complete.onComplete(data)(id, angle)).recover {
+                  case PuzzleSubmission.TooSoon => rateLimitedJson
+                }
+          )
 
   def ofPlayer(name: Option[String], page: Int) = Open:
     val search = PlayerPuzzleSearch.from(name)
@@ -141,12 +133,13 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
     env.puzzle.streakJsonAndPuzzle.orNotFound: (json, _) =>
       JsonOk(json)
 
-  def apiStreakResult(score: Int) = ScopedBody(_.Puzzle.Write, _.Web.Mobile) { _ ?=> me ?=>
-    if score > 0 && score < PuzzleForm.maxStreakScore then
-      lila.mon.streak.run.score("mobile").record(score)
-      env.puzzle.complete.setStreakResult(me, score)
-      NoContent
-    else BadRequest
+  def apiStreakResult(score: Int) = ScopedBody(_.Puzzle.Write, _.Web.Mobile) { ctx ?=> me ?=>
+    solveRateLimit(rateLimited):
+      if score > 0 && score < PuzzleForm.maxStreakScore then
+        lila.mon.streak.run.score("mobile").record(score)
+        env.puzzle.complete.setStreakResult(me, score)
+        NoContent.toFuccess
+      else BadRequest.toFuccess
   }
 
   def vote(id: PuzzleId) = AuthBody { _ ?=> me ?=>
@@ -378,11 +371,26 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
               nb,
               get("client").contains("xiangqi-kids") && get("map").contains("lotus")
             )
-            rewards <- kidsRewardsJson
+            client <- puzzleClient
+            rewards <- kidsRewardsJson(client)
           yield Ok(puzzles ++ rewards)
 
-  private def kidsRewardsJson(using ctx: Context): Fu[JsObject] =
-    ctx.me.filter(me => me.kid.yes && get("client").contains("xiangqi-kids")) match
+  private def puzzleClient(using ctx: Context): Fu[PuzzleSubmission.Client] =
+    (ctx.me, lila.common.HTTPRequest.bearer(ctx.req)) match
+      case (Some(me), Some(token)) if ctx.oauth.exists(_.has(_.Puzzle.Write)) =>
+        env.oAuth.tokenApi
+          .authorizedOrigin(me.userId, token)
+          .map: origin =>
+            PuzzleSubmission.client(
+              origin,
+              me.kid.yes,
+              ctx.scopes.has(_.Kid.Enable),
+              get("client").contains("xiangqi-kids")
+            )
+      case _ => fuccess(PuzzleSubmission.Client.Other)
+
+  private def kidsRewardsJson(client: PuzzleSubmission.Client)(using ctx: Context): Fu[JsObject] =
+    ctx.me.filter(_ => client == PuzzleSubmission.Client.Kids) match
       case Some(me) => env.puzzle.kidsAvatar.balance(me.userId).map(r => Json.obj("rewards" -> r))
       case None => fuccess(Json.obj())
 
@@ -405,62 +413,66 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
      else env.puzzle.batch.nextForMe(angle, settings, nb)).flatMap(env.puzzle.jsonView.batch)
 
   private val solveRateLimit =
-    env.security.ipTrust.rateLimit(400, 1.hour, "puzzle.solve.ip", _.proxyMultiplier(2))
+    env.security.ipTrust.rateLimit(
+      PuzzleSubmission.credits,
+      PuzzleSubmission.window,
+      "puzzle.solve.ip",
+      _.proxyMultiplier(2)
+    )
 
   def apiBatchSolve(angleStr: String) = AnonOrScopedBody(parse.json)(_.Puzzle.Write, _.Web.Mobile): ctx ?=>
-    if !PuzzleForm.batch.isValid(ctx.body.body)
-    then BadRequest.toFuccess
-    else
-      withSelection(angleStr, 0): (angle, settings, nb) =>
-        ctx.body.body
-          .validate[PuzzleForm.batch.SolveData]
-          .fold(
-            err => BadRequest(err.toString),
-            data =>
-              val cost = data.solutions.size * {
-                if ctx.isMobileOauth then 1 else if ctx.isAuth then 2 else 5
-              }
-              solveRateLimit(rateLimited, cost = cost.atLeast(1)):
-                fetchRateLimit(rateLimited, cost = selectionCost(nb)):
-                  for
-                    (rounds, missing) <- ctx.me match
-                      case Some(me) =>
-                        given Me = me
-                        WithPuzzlePerf:
-                          for
-                            solves <- env.puzzle.finisher.batch(
-                              angle,
-                              data.solutions,
-                              kids = me.kid.yes && get("client").contains("xiangqi-kids")
-                            )
-                            fresh = solves.count(_.fresh)
-                            _ = if fresh > 0 then env.puzzle.dashboard.invalidate(me.userId)
-                            _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
-                          yield (
-                            solves.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),
-                            data.solutions.map(_.id).distinct.filterNot(solves.map(_.round.id.puzzleId).toSet)
+    withSelection(angleStr, 0): (angle, settings, nb) =>
+      ctx.body.body
+        .validate[PuzzleForm.batch.SolveData]
+        .fold(
+          _ => BadRequest.toFuccess,
+          data =>
+            val cost = data.solutions.size * {
+              if ctx.isMobileOauth then 1 else if ctx.isAuth then 2 else 5
+            }
+            solveRateLimit(rateLimited, cost = cost.atLeast(1)):
+              fetchRateLimit(rateLimited, cost = selectionCost(nb)):
+                for
+                  client <- puzzleClient
+                  (rounds, rejected) <- ctx.me match
+                    case Some(me) =>
+                      given Me = me
+                      WithPuzzlePerf:
+                        for
+                          batch <- env.puzzle.finisher.batch(
+                            angle,
+                            data.solutions,
+                            client
                           )
-                      case None =>
-                        data.solutions
-                          .foldM(List.empty[PuzzleId]): (missing, sol) =>
-                            sol.attempt match
-                              case None => env.puzzle.finisher.incPuzzlePlays(sol.id).inject(missing)
-                              case Some(token) =>
-                                env.puzzle.mobileAttempts
-                                  .guest(sol.id, token, sol.win)
-                                  .map: exists =>
-                                    if exists then missing else sol.id :: missing
-                          .map(ids => (Nil, ids))
-                    given Option[Me] <- ctx.me.so(env.user.repo.me)
-                    nextPuzzles <- WithPuzzlePerf:
-                      batchSelect(angle, settings, nb)
-                    rewards <- kidsRewardsJson
-                    result = nextPuzzles ++ Json.obj(
-                      "rounds" -> rounds,
-                      "rejected" -> missing.map(id => Json.obj("id" -> id, "reason" -> "missing"))
-                    ) ++ rewards
-                  yield Ok(result)
-          )
+                          fresh = batch.completed.count(_.fresh)
+                          _ = if fresh > 0 then env.puzzle.dashboard.invalidate(me.userId)
+                          _ <- (fresh > 0).so(env.puzzle.session.onComplete(me.userId, angle, fresh))
+                        yield (
+                          batch.completed.map(r => env.puzzle.jsonView.roundJson.api(r.round, r.diff)),
+                          batch.rejected(data.solutions.map(_.id))
+                        )
+                    case None =>
+                      data.solutions
+                        .foldM(List.empty[PuzzleId]): (missing, sol) =>
+                          sol.attempt match
+                            case None => env.puzzle.finisher.incPuzzlePlays(sol.id).inject(missing)
+                            case Some(token) =>
+                              env.puzzle.mobileAttempts
+                                .guest(sol.id, token, sol.win)
+                                .map: exists =>
+                                  if exists then missing else sol.id :: missing
+                        .map(ids => (Nil, ids.map(_ -> "missing")))
+                  given Option[Me] <- ctx.me.so(env.user.repo.me)
+                  nextPuzzles <- WithPuzzlePerf:
+                    batchSelect(angle, settings, nb)
+                  rewards <- kidsRewardsJson(client)
+                  result = nextPuzzles ++ Json.obj(
+                    "rounds" -> rounds,
+                    "rejected" -> rejected.map((id, reason) => Json.obj("id" -> id, "reason" -> reason))
+                  ) ++ rewards
+                yield Ok(result)
+        )
+        .recover { case PuzzleSubmission.TooSoon => rateLimitedJson }
 
   def mobileBcLoad(nid: Long) = Open:
     negotiateJson:
@@ -490,32 +502,6 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
           .flatMap: puzzles =>
             env.puzzle.jsonView.bc.batch(puzzles)
           .dmap(Ok(_))
-  }
-
-  /* Mobile API: tell the server about puzzles solved while offline */
-  def mobileBcBatchSolve = AuthBody(parse.json) { ctx ?=> me ?=>
-    negotiateJson:
-      if !PuzzleForm.batch.isValid(ctx.body.body)
-      then BadRequest.toFuccess
-      else
-        ctx.body.body
-          .validate[PuzzleForm.bc.SolveDataBc]
-          .fold(
-            err => BadRequest(err.toString),
-            data =>
-              WithPuzzlePerf: perf ?=>
-                data.solutions.lastOption
-                  .flatMap: solution =>
-                    Puz.numericalId(solution.id).map(_ -> solution.win)
-                  .so: (id, solution) =>
-                    env.puzzle.finisher(id, PuzzleAngle.mix, solution, chess.Rated.Yes)
-                  .map:
-                    case None =>
-                      Ok(env.puzzle.jsonView.bc.userJson(perf.intRating))
-                    case Some(round, newPerf) =>
-                      env.puzzle.session.onComplete(round.userId, PuzzleAngle.mix)
-                      Ok(env.puzzle.jsonView.bc.userJson(newPerf.intRating))
-          )
   }
 
   def mobileBcVote(nid: Long) = AuthBody { ctx ?=> me ?=>

@@ -247,6 +247,11 @@ final class AccessTokenApi(
       .get(AccessToken.idFrom(bearer))
       .map(_.filter(t => AccessToken.activeAt(t.expires, nowInstant)))
 
+  // Read the grant associated with an already authorized request, including native AppAuth sessions.
+  def authorizedOrigin(user: UserId, presented: Bearer): Fu[Option[Origin]] =
+    get(AccessToken.splitSignedBearer(presented)._1)
+      .map(_.filter(_.userId == user).flatMap(_.clientOrigin))
+
   // The request was authorized before reaching the stream handler. Recheck the stored token
   // after installing the revocation listener, and occasionally while the response stays open.
   def guardStream[T](bearer: Bearer, source: Source[T, ?]): Source[T, ?] =
