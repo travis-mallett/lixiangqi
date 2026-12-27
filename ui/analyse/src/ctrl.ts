@@ -939,7 +939,11 @@ export default class AnalyseCtrl implements CevalHandler {
         const threat = ev as LocalEval;
         if (!node.threat || isFirstEvalBetter(threat, node.threat, this.ceval.search.multiPv))
           node.threat = threat;
-      } else if (!node.ceval || isFirstEvalBetter(ev, node.ceval, this.ceval.search.multiPv)) {
+      } else if (
+        !node.ceval ||
+        (this.practice && path === this.path && !ev.cloud) ||
+        isFirstEvalBetter(ev, node.ceval, this.ceval.search.multiPv)
+      ) {
         node.ceval = ev;
       } else if (!ev.cloud) {
         if (node.ceval?.cloud && this.ceval.isDeeper()) node.ceval = ev;
