@@ -1640,6 +1640,11 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
   }
 
   @include mq-is-col1 {
+    .analyse__tools > .explorer-box {
+      flex-basis: auto;
+      max-height: 45dvh;
+    }
+
     .analyse__moves {
       order: 0;
       flex: 0 0 auto;
@@ -1764,7 +1769,6 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
 
       > .explorer-box {
         border-radius: 0;
-        overflow: hidden;
       }
     }
 

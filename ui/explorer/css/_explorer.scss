@@ -176,13 +176,23 @@
   .games {
     width: 100%;
 
+    .title,
+    button {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
     td {
-      @include padding-direction(5px, 0, 5px, 7px);
+      @include padding-direction(5px, 0, 5px, 5px);
 
-      max-width: 110px;
-
+      // Let the names ellipsize in the space left by the ratings, result, date and optional actions.
       &:nth-child(2) {
-        max-width: none;
+        width: 100%;
+        max-width: 0;
+      }
+
+      &:last-child {
+        padding-inline-end: 5px;
       }
 
       span {
@@ -192,39 +202,22 @@
       }
     }
 
+    button {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      max-width: 10em;
+      min-height: 2rem;
+      padding-block: 0.2em;
+      text-align: center;
+    }
+
     result {
       display: block;
       text-align: center;
       padding: 3px 5px;
       border-radius: 3px;
       font-size: 0.9em;
-    }
-  }
-
-  .game_menu {
-    background: $c-secondary;
-    cursor: default;
-    padding: 0;
-
-    .game_title {
-      text-align: center;
-      color: $c-over;
-      margin: 3px 0 1px 0;
-    }
-
-    .menu {
-      display: flex;
-      justify-content: space-between;
-      text-transform: uppercase;
-
-      a {
-        color: #fff;
-        padding: 4px 8px;
-      }
-
-      a:hover {
-        background: rgb(255 255 255 / 0.2);
-      }
     }
   }
 
