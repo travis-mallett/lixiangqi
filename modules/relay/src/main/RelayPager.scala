@@ -11,6 +11,7 @@ import lila.memo.CacheApi.buildAsyncTimeout
 
 final class RelayPager(
     tourRepo: RelayTourRepo,
+    roundRepo: RelayRoundRepo,
     colls: RelayColls,
     cacheApi: CacheApi
 )(using Executor, Scheduler):
@@ -152,7 +153,20 @@ final class RelayPager(
         )
       ).some,
       sortFields = List("searchDate")
-    )
+    ).flatMap: pager =>
+      val activeIds = pager.currentPageResults.collect { case t if t.tour.active => t.tour.id }.toList
+      if activeIds.isEmpty then fuccess(pager)
+      else
+        roundRepo
+          .byToursOrdered(activeIds)
+          .map: rounds =>
+            val byTour = rounds.groupBy(_.tourId)
+            pager.map: entry =>
+              byTour
+                .get(entry.tour.id)
+                .flatMap: current =>
+                  RelayDefaults.defaultRoundToLink(entry.tour.withRounds(current))
+                .fold(entry)(round => entry.copy(round = round))
 
   def byIds(ids: List[RelayTourId], page: Int): Fu[Paginator[WithLastRound]] =
     forSelector(
