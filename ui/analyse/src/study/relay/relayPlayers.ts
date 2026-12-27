@@ -160,7 +160,7 @@ const playerView = (ctrl: RelayPlayers, show: PlayerToShow): VNode => {
   const year = (tour.dates?.[0] ? new Date(tour.dates[0]) : new Date()).getFullYear();
   const tc = tour.info.ratingCategory || 'standard';
   const age: number | undefined = p?.directory?.year && year - p.directory.year;
-  const directoryPageAttrs = p ? directoryPageLinkAttrs(p, ctrl.isEmbed) : {};
+  const directoryPageAttrs = p && directoryPageLinkAttrs(p, ctrl.isEmbed);
   const photo = p?.playerId ? ctrl.directoryPhoto(p.playerId) : undefined;
   return hl(
     'div.directory-player',
@@ -184,8 +184,11 @@ const playerView = (ctrl: RelayPlayers, show: PlayerToShow): VNode => {
                   playerPhotoOrFallback(p, photo, 'medium', 'directory-player__photo'),
                 ),
               hl('div.directory-player__header__info', [
-                hl('a.directory-player__header__name', { attrs: directoryPageAttrs }, [
-                  hl('span', [userTitle(p), p.name]),
+                hl('div.directory-player__header__name', [
+                  hl(directoryPageAttrs ? 'a' : 'span', { attrs: directoryPageAttrs }, [
+                    userTitle(p),
+                    p.name,
+                  ]),
                   p.user && userLink({ ...p.user, title: undefined }),
                 ]),
                 p.directory &&
