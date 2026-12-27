@@ -11,7 +11,8 @@ object UserAgentParser:
   private val generic = org.uaparser.scala.Parser.default
 
   def parse(agent: UA): Client =
-    lichessBot(agent.value).orElse(lichessMobile(agent)).getOrElse(generic.parse(agent.value))
+    val bounded = UA(agent.value.take(256))
+    lichessBot(bounded.value).orElse(lichessMobile(bounded)).getOrElse(generic.parse(bounded.value))
 
   private def lichessBot(agent: String): Option[Client] =
     agent

@@ -1,8 +1,8 @@
 package lila.ublog
 
 import play.api.libs.json.*
-import com.roundeights.hasher.Algo
 
+import lila.common.CryptoHash
 import lila.core.data.Text
 import lila.core.ublog.Quality
 import lila.memo.SettingStore
@@ -115,7 +115,9 @@ private final class UblogAutomod(
           normalize(res).so: res =>
             lila.mon.ublog.automod.quality(res.quality.toString).increment()
             lila.mon.ublog.automod.flagged(res.flagged.isDefined).increment()
-            res.copy(hash = Algo.sha256(userText).hex.take(12).some).some // match bin/ublog-automod.mjs hash
+            res
+              .copy(hash = CryptoHash.sha256(userText).take(12).some)
+              .some // match bin/ublog-automod.mjs hash
         .monSuccess(lila.mon.ublog.automod.request)
     assessImages
       .zip(assessText)

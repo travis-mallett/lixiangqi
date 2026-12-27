@@ -1,10 +1,10 @@
 package lila.security
 
 import play.api.i18n.Lang
-import com.roundeights.hasher.Implicits.*
 import play.api.mvc.{ Cookie, Session, RequestHeader }
 import scalatags.Text.all.*
 
+import lila.common.CryptoHash
 import lila.core.config.*
 import lila.core.i18n.Translate
 import lila.core.i18n.I18nKey.emails as trans
@@ -203,14 +203,14 @@ object EmailConfirm:
     private val sep = ":"
 
     private val proofKey = "signupProof"
-    def proof(req: RequestHeader): Option[String] = req.session.get(proofKey).map(_.sha256.hex)
+    def proof(req: RequestHeader): Option[String] = req.session.get(proofKey).map(CryptoHash.sha256)
 
     def newSession(lilaCookie: LilaCookie, userRepo: UserRepo, user: User, email: EmailAddress)(using
         RequestHeader,
         Executor
     ): Fu[Cookie] =
       val nonce = scalalib.SecureRandom.nextString(32)
-      for _ <- userRepo.startEmailCorrection(user.id, email, nonce.sha256.hex)
+      for _ <- userRepo.startEmailCorrection(user.id, email, CryptoHash.sha256(nonce))
       yield lilaCookie.withSession(remember = false): _ =>
         Session.emptyCookie + (name -> s"${user.username}$sep${email.value}") + (proofKey -> nonce)
 

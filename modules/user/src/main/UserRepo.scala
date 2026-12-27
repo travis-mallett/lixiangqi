@@ -1,7 +1,7 @@
 package lila.user
 
+import lila.common.CryptoHash
 import lila.core.AccountTitle
-import com.roundeights.hasher.Implicits.*
 import reactivemongo.api.*
 import reactivemongo.api.bson.*
 import scalalib.ThreadLocalRandom
@@ -552,7 +552,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         .void
 
   def getPasswordHash(id: UserId): Fu[Option[String]] =
-    coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(_.bytes.sha512.hex)
+    coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(p => CryptoHash.sha512(p.bytes))
 
   def blankPassword(id: UserId): Funit =
     coll.update

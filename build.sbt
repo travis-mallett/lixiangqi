@@ -115,7 +115,7 @@ ivyLoggingLevel := UpdateLogging.DownloadOnly
 
 // format: off
 root / libraryDependencies ++= pekko.bundle ++ playWs.bundle ++ macwire.bundle ++ scalalib.bundle ++ chess.bundle ++ Seq(
-  play.json, play.logback, compression, hasher,
+  play.json, play.logback, compression,
   reactivemongo.driver, /* reactivemongo.kamon, */ maxmind, scalatags,
   kamon.core, kamon.influxdb, kamon.metrics,
   scaffeine, caffeine, lettuce, uaparser, catsMtl
@@ -191,7 +191,7 @@ lazy val markdown = module("markdown",
 
 lazy val db = module("db",
   Seq(common),
-  Seq(hasher) ++ macwire.bundle ++ tests.bundle
+  macwire.bundle ++ tests.bundle
 )
 
 lazy val memo = module("memo",
@@ -319,7 +319,7 @@ lazy val mod = module("mod",
 
 lazy val user = module("user",
   Seq(rating, memo),
-  Seq(hasher) ++ tests.bundle ++ playWs.bundle
+  Seq(commonsCodec) ++ tests.bundle ++ playWs.bundle
 )
 
 lazy val game = module("game",
@@ -335,7 +335,7 @@ lazy val gameSearch = module("gameSearch",
  // good dep to game
 lazy val tv = module("tv",
   Seq(game, threeKingdoms),
-  Seq(hasher) ++ tests.bundle
+  tests.bundle
 )
 
 lazy val bot = module("bot",
@@ -350,7 +350,7 @@ lazy val analyse = module("analyse",
 
 lazy val round = module("round",
   Seq(room, game, user, playban, pref, chat),
-  Seq(hasher, kamon.core, lettuce) ++ tests.bundle
+  Seq(kamon.core, lettuce) ++ tests.bundle
 )
 
 lazy val pool = module("pool",
@@ -420,7 +420,7 @@ lazy val oauth = module("oauth",
 
 lazy val security = module("security",
   Seq(oauth, user, mailer),
-  Seq(maxmind, hasher, uaparser, googleOAuth) ++ tests.bundle
+  Seq(maxmind, uaparser, googleOAuth) ++ tests.bundle
 )
 
 lazy val shutup = module("shutup",
@@ -480,7 +480,7 @@ lazy val push = module("push",
 
 lazy val mailer = module("mailer",
   Seq(memo, ui, i18n % "test->compile"),
-  Seq(hasher, play.mailer) ++ tests.bundle
+  Seq(play.mailer) ++ tests.bundle
 )
 
 lazy val plan = module("plan",
@@ -507,7 +507,7 @@ lazy val pref = module("pref",
 
 lazy val msg = module("msg",
   Seq(coreI18n, memo),
-  tests.bundle ++ Seq(jsoup, "org.apache.httpcomponents" % "httpclient" % "4.5.14")
+  tests.bundle ++ Seq(jsoup, playWs.ahc)
 )
 
 lazy val forum = module("forum",
@@ -602,7 +602,7 @@ lazy val web = module("web",
 
 lazy val api = module("api",
   moduleCPDeps,
-  Seq(play.api, play.json, hasher, kamon.core, kamon.influxdb, lettuce) ++ tests.bundle ++ flexmark.bundle
+  Seq(play.api, play.json, kamon.core, kamon.influxdb, lettuce) ++ tests.bundle ++ flexmark.bundle
 ).settings(
   Runtime / aggregate := false,
   Test / aggregate := true  // Test <: Runtime

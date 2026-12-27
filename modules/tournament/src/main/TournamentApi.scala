@@ -1,9 +1,6 @@
 package lila.tournament
 
-import java.nio.charset.StandardCharsets.UTF_8
-import java.security.MessageDigest
 import org.apache.pekko.stream.scaladsl.*
-import com.roundeights.hasher.Algo
 import play.api.libs.json.*
 import scalalib.paginator.Paginator
 import scalalib.Debouncer
@@ -11,6 +8,7 @@ import scalalib.model.Minutes
 import chess.ByColor
 import alleycats.Zero
 
+import lila.common.CryptoHash
 import lila.common.Bus
 import lila.core.game.LightPov
 import lila.core.round.{ RoundBus, GoBerserk }
@@ -404,12 +402,9 @@ final class TournamentApi(
           then fuccess(JoinResult.RateLimited)
           else if prevPlayer.nonEmpty || tour.password.forall: p =>
               // plain text access code
-              MessageDigest.isEqual(p.getBytes(UTF_8), (~data.password).getBytes(UTF_8)) ||
+              CryptoHash.equal(p, ~data.password) ||
                 // user-specific access code: HMAC-SHA256(access code, user id)
-                MessageDigest.isEqual(
-                  Algo.hmac(p).sha256(me.userId.value).hex.getBytes(UTF_8),
-                  (~data.password).getBytes(UTF_8)
-                )
+                CryptoHash.equal(CryptoHash.Hmac(p).sha256(me.userId.value), ~data.password)
           then
             getVerdicts(tour, prevPlayer.isDefined).flatMap: verdicts =>
               if !verdicts.accepted then fuccess(JoinResult.Verdicts)

@@ -1,8 +1,8 @@
 package lila.security
 
-import com.roundeights.hasher.Implicits.*
 import play.api.data.{ Form, FormError }
 
+import lila.common.CryptoHash
 import lila.core.email.{ UserStrOrEmail, NormalizedEmailAddress }
 import lila.core.security.{ ClearPassword, HashedPassword }
 import lila.db.dsl.{ *, given }
@@ -73,7 +73,7 @@ final class Authenticator(
     else
       val newP = auth.salt.fold(p): s =>
         val salted = s"${p.value}{$s}" // BC
-        ClearPassword(if ~auth.sha512 then salted.sha512 else salted.sha1)
+        ClearPassword(if ~auth.sha512 then CryptoHash.sha512(salted) else CryptoHash.sha1(salted))
       passHasher.check(auth.bpass, newP)
 
   def loginCandidate(using me: Me): Fu[LoginCandidate] =

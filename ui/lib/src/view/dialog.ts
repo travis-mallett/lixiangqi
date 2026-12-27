@@ -4,14 +4,12 @@ import { isTouchDevice } from '@/device';
 import { Janitor } from '@/event';
 import { frag, isComposing } from '@/index';
 import { licon } from '@/licon';
-import { pubsub } from '@/pubsub';
 import * as xhr from '@/xhr';
 
 import { onInsert, hl, type VNode, type Attrs, type LooseVNodes } from './snabbdom';
 
-// Native dialog, Snabbdom mask and the backdrop inserted by dialog-polyfill.
 export const modalIsOpen = (): boolean =>
-  !!document.querySelector('dialog:is(:modal), .snab-modal-mask dialog[open], dialog[open] + .backdrop');
+  !!document.querySelector('dialog:is(:modal), .snab-modal-mask dialog[open]');
 
 function canFocus(el: Element | null): el is HTMLElement {
   return (
@@ -245,7 +243,6 @@ class DialogWrapper implements Dialog {
   }
 
   show = async (): Promise<Dialog> => {
-    (await pubsub.after('polyfill.dialog'))?.(this.dialog);
     const snabModal = this.dialog.parentElement === this.dialog.closest('.snab-modal-mask');
     if (this.o.modal) this.view.scrollTop = 0;
     if (snabModal) this.dialog.parentElement?.classList.remove('none');

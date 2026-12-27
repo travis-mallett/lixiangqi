@@ -1,9 +1,9 @@
 package lila.oauth
 
 import play.api.{ Mode, Configuration }
-import com.roundeights.hasher.Algo
 import scalalib.net.Bearer
 
+import lila.common.CryptoHash
 import lila.oauth.Protocol.{ ClientId, RedirectUri }
 import lila.common.config.given
 import lila.core.config.BaseUrl
@@ -15,7 +15,7 @@ case class OAuthSignedClient(
     clientId: ClientId,
     origins: List[Origin],
     scope: OAuthScope,
-    signers: List[Algo.HmacBuilder],
+    signers: List[CryptoHash.Hmac],
     displayName: String,
     design: Option[AuthCustomUi] = None
 )
@@ -28,7 +28,7 @@ final class OAuthSignedClients(appConfig: Configuration, baseUrl: BaseUrl)(using
   import OAuthSignedClient.Action
 
   private val config = appConfig.get[Configuration]("oauth.signedClients")
-  private def signersOf(name: String) = config.get[List[String]](name + ".secrets").map(Algo.hmac)
+  private def signersOf(name: String) = config.get[List[String]](name + ".secrets").map(CryptoHash.Hmac(_))
 
   private val requireSign = mode.isProd || false // for easier dev
 
@@ -102,7 +102,7 @@ final class OAuthSignedClients(appConfig: Configuration, baseUrl: BaseUrl)(using
       client <- forPrompt(clientId, redirectUri, scopes)
       if client == takex3
       if !requireSign || client.signers.exists: signer =>
-        signer.sha1(email.value).hash_=(sign)
+        signer.matchesSha1(email.value, sign)
     yield client
 
   private val clients = List(mobile, takex3)
@@ -119,7 +119,7 @@ final class OAuthSignedClients(appConfig: Configuration, baseUrl: BaseUrl)(using
       token.clientOrigin.exists(client.origins.has) && {
         !requireSign || signature.exists: signed =>
           client.signers.isEmpty || client.signers.exists: signer =>
-            signer.sha1(bearer.value).hash_=(signed)
+            signer.matchesSha1(bearer.value, signed)
       }
 
   private object monitoring:

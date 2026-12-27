@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { before, test } from 'node:test';
 
 import { defer } from '../src/async';
-import { pubsub } from '../src/pubsub';
 import { domDialog } from '../src/view/dialog';
 
 before(() => {
@@ -13,15 +12,29 @@ before(() => {
   });
   window.matchMedia = globalThis.matchMedia;
   site.asset.loadCssPath = async () => {};
-  pubsub.complete('polyfill.dialog', element => {
-    const dialog = element as HTMLDialogElement;
-    dialog.showModal = () => (dialog.open = true);
-    dialog.close = value => {
-      dialog.returnValue = value ?? '';
-      dialog.open = false;
-      dialog.dispatchEvent(new window.Event('close'));
-    };
+  Object.assign(window.HTMLDialogElement.prototype, {
+    show(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    showModal(this: HTMLDialogElement) {
+      this.open = true;
+    },
+    close(this: HTMLDialogElement, value?: string) {
+      this.returnValue = value ?? '';
+      this.open = false;
+      this.dispatchEvent(new window.Event('close'));
+    },
   });
+});
+
+test('a non-modal dialog shows and closes without waiting for a startup signal', async () => {
+  const dlg = await domDialog({ htmlText: '<button>OK</button>' });
+  const closed = dlg.show();
+  assert.equal(dlg.dialog.open, true);
+  dlg.close('ok');
+  await closed;
+  assert.equal(dlg.returnValue, 'ok');
+  assert.equal(dlg.dialog.isConnected, false);
 });
 
 test('a descendant popover outside the dialog bounds stays interactive; the backdrop still dismisses', async () => {

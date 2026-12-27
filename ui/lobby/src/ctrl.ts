@@ -198,7 +198,7 @@ export default class LobbyController {
         forceOptions.color = color as ColorChoice;
       }
 
-      pubsub.after('polyfill.dialog').then(() => {
+      queueMicrotask(() => {
         this.setupCtrl.openModal(locationHash as Exclude<GameType, 'local'>, forceOptions, friendUser);
         if (locationHash === 'friend' && urlParams.get('gameMode') === 'rated') this.setupCtrl.setRated(true);
         redraw();

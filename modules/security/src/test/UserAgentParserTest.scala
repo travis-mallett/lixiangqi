@@ -6,6 +6,12 @@ class UserAgentTrustTest extends munit.FunSuite:
 
   def susp(ua: String) = UserAgentParser.trust.isSuspicious(UserAgent(ua))
 
+  test("the browser parser only sees the first 256 characters"):
+    def parsed(value: String) = UserAgentParser.parse(UserAgent(value))
+    val prefix = "a" * 256
+    assertEquals(parsed(prefix + " Firefox/131.0"), parsed(prefix))
+    assertEquals(parsed("LM/1.0 Android/14 Pixel").device.family, "Pixel")
+
   test("normal"):
     assert:
       !susp:

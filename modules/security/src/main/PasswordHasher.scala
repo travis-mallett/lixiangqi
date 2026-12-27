@@ -1,6 +1,5 @@
 package lila.security
 
-import com.roundeights.hasher.Implicits.*
 import scalalib.SecureRandom
 
 import java.security.MessageDigest
@@ -8,6 +7,7 @@ import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.spec.{ IvParameterSpec, SecretKeySpec }
 
+import lila.common.CryptoHash
 import lila.core.config.Secret
 import lila.core.email.UserIdOrEmail
 import lila.core.security.{ ClearPassword, HashedPassword }
@@ -48,7 +48,7 @@ final class PasswordHasher(
 
   private val aes = new Aes(secret)
   private def bHash(salt: Array[Byte], p: ClearPassword) =
-    hashTimer(BCrypt.hashpwRaw(p.value.sha512, 'a', logRounds, salt))
+    hashTimer(BCrypt.hashpwRaw(CryptoHash.sha512Bytes(p.value), 'a', logRounds, salt))
 
   def hash(p: ClearPassword): HashedPassword =
     val salt = SecureRandom.nextBytes(16)

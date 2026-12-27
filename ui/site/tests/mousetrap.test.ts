@@ -11,8 +11,8 @@ test('modals suppress document shortcuts but keep local bindings and normal dial
   const button = mask.querySelector('button')!;
   document.body.append(mask);
   const calls: string[] = [];
-  const press = (key: string) =>
-    button.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  const press = (key: string, target: HTMLElement = button) =>
+    target.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   try {
     new Mousetrap(document, abort.signal).bind('f9', () => calls.push('page'));
     new Mousetrap(dialog, abort.signal).bind('f8', () => calls.push('dialog'));
@@ -20,12 +20,13 @@ test('modals suppress document shortcuts but keep local bindings and normal dial
     mask.className = 'snab-modal-mask';
     assert.equal(press('F9'), true);
     assert.equal(press('F8'), false);
+    dialog.open = false;
+    assert.equal(press('F9', document.body), false);
+    dialog.open = true;
+    assert.equal(press('F9', document.body), true);
     mask.className = '';
-    dialog.insertAdjacentHTML('afterend', '<div class="backdrop"></div>');
-    assert.equal(press('F9'), true);
-    dialog.nextElementSibling!.remove();
     assert.equal(press('F9'), false);
-    assert.deepEqual(calls, ['page', 'dialog', 'page']);
+    assert.deepEqual(calls, ['page', 'dialog', 'page', 'page']);
   } finally {
     abort.abort();
     mask.remove();

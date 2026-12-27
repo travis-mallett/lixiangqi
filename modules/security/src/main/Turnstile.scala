@@ -9,8 +9,8 @@ import play.api.libs.ws.JsonBodyReadables.*
 import play.api.libs.ws.StandaloneWSClient
 import play.api.mvc.RequestHeader
 import scalalib.Iso
-import com.roundeights.hasher.Algo
 
+import lila.common.CryptoHash
 import lila.common.{ HTTPRequest, ClientName }
 import lila.common.autoconfig.*
 import lila.common.config.given
@@ -66,7 +66,7 @@ final class TurnstileSkip extends Turnstile:
 // Don't require a second captcha check for 2fa
 final class TurnstileCookie(loginSecret: Secret)(using Executor):
   // A separate, domain-specific key without rotating browser credentials.
-  private val secret = Secret(Algo.hmac(loginSecret.value).sha256("lixiangqi/turnstile-cookie/v1").hex)
+  private val secret = Secret(CryptoHash.Hmac(loginSecret.value).sha256("lixiangqi/turnstile-cookie/v1"))
   private type Token = String
   private val cookie = BrowserBinding("tts")
   private given Iso[String, Token] = Iso(identity, identity)
@@ -76,7 +76,7 @@ final class TurnstileCookie(loginSecret: Secret)(using Executor):
     yield cookie.make(token)
   def test(login: LoginForm)(using RequestHeader): Fu[Boolean] =
     readFromReq.so: token =>
-      val ok = tokener.read(token).map(_.contains(serialize(login)))
+      val ok = tokener.read(token).map(_.exists(CryptoHash.equal(serialize(login), _)))
       ok.addEffect: ok =>
         if ok then Turnstile.monitor(Turnstile.Result.CookieSkip)
   private def serialize(login: LoginForm) =
@@ -85,7 +85,7 @@ final class TurnstileCookie(loginSecret: Secret)(using Executor):
 
 private[security] object TurnstileCookie:
   def binding(secret: Secret, username: String, password: String): String =
-    Algo.hmac(secret.value).sha256(s"${username.length}:$username$password").hex
+    CryptoHash.Hmac(secret.value).sha256(s"${username.length}:$username$password")
 
 final class TurnstileReal(
     ws: StandaloneWSClient,

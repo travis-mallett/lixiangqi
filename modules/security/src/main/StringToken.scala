@@ -1,11 +1,8 @@
 package lila.security
 
-import com.roundeights.hasher.Algo
 import scalalib.Iso
 
-import java.nio.charset.StandardCharsets.UTF_8
-import java.security.MessageDigest
-
+import lila.common.CryptoHash
 import lila.common.String.base64
 import lila.core.config.Secret
 
@@ -33,21 +30,19 @@ final class StringToken[A](
       .so:
         _.split(separator) match
           case Array(payloadStr, hashed, checksum) =>
-            MessageDigest
-              .isEqual(
-                makeHash(signPayload(payloadStr, hashed)).getBytes(UTF_8),
-                checksum.getBytes(UTF_8)
-              )
+            CryptoHash
+              .equal(makeHash(signPayload(payloadStr, hashed)), checksum)
               .so:
                 val payload = iso.from(payloadStr)
                 valueChecker
                   .match
-                    case ValueChecker.Same() => hashCurrentValue(payload).map(hashed ==)
+                    case ValueChecker.Same() => hashCurrentValue(payload).map(CryptoHash.equal(_, hashed))
                     case ValueChecker.Custom(f) => f(payload, hashed)
                   .map { _.option(payload) }
           case _ => fuccess(none)
 
-  private def makeHash(msg: String) = Algo.hmac(secret.value).sha256(msg).hex.take(fullHashSize)
+  private val signer = CryptoHash.Hmac(secret.value)
+  private def makeHash(msg: String) = signer.sha256(msg).take(fullHashSize)
 
   private def hashCurrentValue(payload: A) =
     getCurrentValue(payload).map: v =>
@@ -94,6 +89,6 @@ object StringToken:
         hashed.split(separator) match
           case Array(dateStr, value) =>
             getCurrentValue(payload).map: cur =>
-              cur == value && StringToken.DateStr.valueCheck(dateStr, lifetime)
+              CryptoHash.equal(cur, value) && StringToken.DateStr.valueCheck(dateStr, lifetime)
           case _ => fuccess(false)
     )

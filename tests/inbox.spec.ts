@@ -40,7 +40,6 @@ test.beforeAll(async () => {
     import powertip from './ui/site/src/powertip';
     site.powertip = powertip;
     powertip.watchMouse();
-    pubsub.complete('polyfill.dialog');
     window.inboxEvent = (type, data) => pubsub.emit('socket.in.' + type, data);
     window.inboxSocketOpen = () => pubsub.emit('socket.open');
     const card = document.querySelector('.lobby__global-chat__room');

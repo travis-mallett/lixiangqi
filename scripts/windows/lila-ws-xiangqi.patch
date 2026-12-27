@@ -21,7 +21,7 @@ diff --git a/build.sbt b/build.sbt
  val chessVersion = "17.16.0"
  
  lazy val `lila-ws` = project
-@@ -23,14 +27,27 @@ lazy val `lila-ws` = project
+@@ -23,14 +27,28 @@ lazy val `lila-ws` = project
    .enablePlugins(JavaAppPackaging, DockerPlugin, BuildInfoPlugin)
    .settings(
      name := "lila-ws",
@@ -29,7 +29,8 @@ diff --git a/build.sbt b/build.sbt
 +      val root = file(sys.props.getOrElse("lixiangqi.source",
 +        sys.error("Set -Dlixiangqi.source to the LiXiangQi source checkout")))
 +      val sources = List("xiangqi", "threeKingdomsCore").map(root / "modules" / _ / "src" / "main") :+
-+        (root / "modules" / "security" / "src" / "main" / "session")
++        (root / "modules" / "security" / "src" / "main" / "session") :+
++        (root / "modules" / "common" / "src" / "main" / "crypto")
 +      require(sources.forall(_.isDirectory), s"Shared sources not found: $sources")
 +      sources
 +    },
@@ -50,9 +51,11 @@ diff --git a/build.sbt b/build.sbt
        "io.lettuce" % "lettuce-core" % "7.6.0.RELEASE",
        "io.netty" % "netty-handler" % nettyVersion,
        "io.netty" % "netty-codec-http" % nettyVersion,
-@@ -54,7 +71,9 @@ lazy val `lila-ws` = project
+@@ -52,9 +70,10 @@ lazy val `lila-ws` = project
+       "io.kamon" %% "kamon-prometheus" % kamonVersion,
+       "io.kamon" %% "kamon-system-metrics" % kamonVersion,
        "com.softwaremill.macwire" %% "macros" % "2.6.7" % "provided",
-       "com.roundeights" %% "hasher" % "1.3.1",
+-      "com.roundeights" %% "hasher" % "1.3.1",
        "org.scalameta" %% "munit" % "1.3.4" % Test
 -    ),
 +    ) ++ os.toSeq.map { platform =>
@@ -1622,19 +1625,26 @@ new file mode 100644
 +      assert(ClientOut.parse(Json.stringify(input)).get.isInstanceOf[ClientOut.Unexpected])
 +    assert(ClientOut.parse("""{"t":"move","d":{"u":"i010i9","revision":42}}""").get.isInstanceOf[ClientOut.Unexpected])
 diff --git a/src/main/scala/Auth.scala b/src/main/scala/Auth.scala
-index 80d2623..7c7e03c 100644
+index 80d2623..cec042c 100644
 --- a/src/main/scala/Auth.scala
 +++ b/src/main/scala/Auth.scala
-@@ -7,6 +7,8 @@ import reactivemongo.api.bson.*
+@@ -1,12 +1,14 @@
+ package lila.ws
+ 
+-import com.roundeights.hasher.Algo
+ import com.typesafe.config.Config
+ import reactivemongo.api.bson.*
+ 
  import scala.jdk.CollectionConverters.given
  
  import util.RequestHeader
++import lila.common.CryptoHash
 +import lila.security.session.BrowserSession
 +import java.time.Instant
  
  final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Executor):
  
-@@ -18,104 +20,154 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
+@@ -18,108 +20,172 @@ final class Auth(mongo: Mongo, seenAt: SeenAtUpdate, config: Config)(using Execu
      then Future.successful(None)
      else
        sessionIdFromReq(req) match
@@ -1681,28 +1691,37 @@ index 80d2623..7c7e03c 100644
 -  private val tokenAuthDbProj = Some(BSONDocument("_id" -> false, "userId" -> true, "scopes" -> true))
 +    val session = SocketAuth.cookie(sid):
 +      mongo.security: coll =>
-+        BrowserSession.read(coll, sid).flatMap:
-+          case None => Future.successful(None)
-+          case Some(record) =>
-+            val now = Instant.now
-+            val user = User.Id(record.user)
-+            // Only consult roles between the two deadlines.
-+            val eligible =
-+              if record.active(now, staff = true) then Future.successful(true)
-+              else mongo.user:
-+                _.withReadPreference(reactivemongo.api.ReadPreference.primary)
-+                  .find(BSONDocument("_id" -> user, "roles.0" -> BSONDocument("$exists" -> false)),
-+                    Some(BSONDocument("_id" -> true))).one[BSONDocument].map(_.isDefined)
-+            eligible.flatMap:
-+              case false => Future.successful(None)
-+              case true if record.needsRefresh(now) =>
-+                record.refresh(coll, sid, now).map(valid => Option.when(valid)(user))
-+              case true => Future.successful(Some(user))
++        BrowserSession
++          .read(coll, sid)
++          .flatMap:
++            case None => Future.successful(None)
++            case Some(record) =>
++              val now = Instant.now
++              val user = User.Id(record.user)
++              // Only consult roles between the two deadlines.
++              val eligible =
++                if record.active(now, staff = true) then Future.successful(true)
++                else
++                  mongo.user:
++                    _.withReadPreference(reactivemongo.api.ReadPreference.primary)
++                      .find(
++                        BSONDocument("_id" -> user, "roles.0" -> BSONDocument("$exists" -> false)),
++                        Some(BSONDocument("_id" -> true))
++                      )
++                      .one[BSONDocument]
++                      .map(_.isDefined)
++              eligible.flatMap:
++                case false => Future.successful(None)
++                case true if record.needsRefresh(now) =>
++                  record.refresh(coll, sid, now).map(valid => Option.when(valid)(user))
++                case true => Future.successful(Some(user))
 +    session.map:
 +      _.map: (owner, credential) =>
-+        val user = Impersonations.get(owner.into(User.ModId)).getOrElse:
-+          seenAt.set(owner, None)
-+          owner
++        val user = Impersonations
++          .get(owner.into(User.ModId))
++          .getOrElse:
++            seenAt.set(owner, None)
++            owner
 +        Success.Cookie(user, credential)
 +
 +  private val tokenAuthDbProj =
@@ -1711,7 +1730,8 @@ index 80d2623..7c7e03c 100644
    private val cookieName = config.getString("cookie.name")
 +  private val hostCookieName = "__Host-" + cookieName
  
-   private val bearerSigners = config.getStringList("oauth.secrets").asScala.toList.map(Algo.hmac)
+-  private val bearerSigners = config.getStringList("oauth.secrets").asScala.toList.map(Algo.hmac)
++  private val bearerSigners = config.getStringList("oauth.secrets").asScala.toList.map(CryptoHash.Hmac(_))
  
 -  private def bearerFromHeader(req: RequestHeader): Option[Auth.Bearer] =
 +  private[ws] def bearerFromHeader(req: RequestHeader): Option[(Auth.Bearer, List[String])] =
@@ -1719,8 +1739,9 @@ index 80d2623..7c7e03c 100644
        val prefix = "Bearer "
        if authorization.startsWith(prefix) then
          authorization.stripPrefix(prefix).split(':') match
-           case Array(bearer, signed) if bearerSigners.exists(_.sha1(bearer).hash_=(signed)) =>
+-          case Array(bearer, signed) if bearerSigners.exists(_.sha1(bearer).hash_=(signed)) =>
 -            Some(Bearer(bearer))
++          case Array(bearer, signed) if bearerSigners.exists(_.matchesSha1(bearer, signed)) =>
 +            Some(Bearer(bearer) -> List(mobileScope, nativePlayScope, takex3Scope))
 +          case Array(bearer) if bearer.nonEmpty && req.path == "/mobile/presence" =>
 +            Some(Bearer(bearer) -> List(nativePlayScope, "puzzle:read", "puzzle:write"))
@@ -1787,17 +1808,22 @@ index 80d2623..7c7e03c 100644
 +          case None => Future.successful(None)
 +          case Some((id, scopes, credential)) =>
 +            // Enforce the same account eligibility as HTTP OAuth before joining a room.
-+            mongo.user:
-+              _.withReadPreference(reactivemongo.api.ReadPreference.primary)
-+                .find(
-+                  BSONDocument("_id" -> id, "enabled" -> true, "mustConfirmEmail" -> BSONDocument("$exists" -> false)),
-+                  Some(BSONDocument("_id" -> true))
-+                )
-+                .one[BSONDocument]
-+            .map: user =>
-+              Option.when(user.isDefined && credential.active):
-+                seenAt.set(id, Some(tokenId))
-+                Success.OAuth(id, scopes.mkString(","), credential)
++            mongo
++              .user:
++                _.withReadPreference(reactivemongo.api.ReadPreference.primary)
++                  .find(
++                    BSONDocument(
++                      "_id" -> id,
++                      "enabled" -> true,
++                      "mustConfirmEmail" -> BSONDocument("$exists" -> false)
++                    ),
++                    Some(BSONDocument("_id" -> true))
++                  )
++                  .one[BSONDocument]
++              .map: user =>
++                Option.when(user.isDefined && credential.active):
++                  seenAt.set(id, Some(tokenId))
++                  Success.OAuth(id, scopes.mkString(","), credential)
 +
 +  private[ws] def sessionIdFromReq(req: RequestHeader): Option[String] =
 +    browserCookie(req)
@@ -1830,6 +1856,11 @@ index 80d2623..7c7e03c 100644
  
    opaque type Bearer = String
    object Bearer extends OpaqueString[Bearer]
+ 
+   opaque type AccessTokenId = String
+   object AccessTokenId extends OpaqueString[AccessTokenId]:
+-    def from(bearer: Bearer) = AccessTokenId(Algo.sha256(bearer.value).hex)
++    def from(bearer: Bearer) = AccessTokenId(CryptoHash.sha256(bearer.value))
 diff --git a/src/main/scala/Controller.scala b/src/main/scala/Controller.scala
 index 6ca7370..8f9c439 100644
 --- a/src/main/scala/Controller.scala
@@ -2010,18 +2041,24 @@ index 04f2584..c3c2eda 100644
 +  )
 diff --git a/src/test/scala/MobilePlayAuthTest.scala b/src/test/scala/MobilePlayAuthTest.scala
 new file mode 100644
-index 0000000..d6a7787
+index 0000000..66cff50
 --- /dev/null
 +++ b/src/test/scala/MobilePlayAuthTest.scala
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,242 @@
 +package lila.ws
 +
 +import com.typesafe.config.ConfigFactory
++import lila.common.CryptoHash
 +import lila.ws.util.{ RequestHeader, RequestUri }
 +
 +class MobilePlayAuthTest extends munit.FunSuite:
 +  private given Executor = scala.concurrent.ExecutionContext.global
-+  private val auth = new Auth(null, null, ConfigFactory.load())
++  private val config = ConfigFactory.parseString("""
++    cookie.name = "lila2"
++    oauth.secrets = ["test-key-棋"]
++    storm.secret = "test-key-棋"
++  """)
++  private val auth = new Auth(null, null, config)
 +
 +  private def request(path: String, bearer: String) = new RequestHeader(
 +    RequestUri(path),
@@ -2042,8 +2079,8 @@ index 0000000..d6a7787
 +    List(host, s"$legacy; $host", s"$host; $legacy").foreach: header =>
 +      assertEquals(auth.sessionIdFromReq(cookies(header)), Some("current"))
 +      assertEquals(auth.sidFromReq(cookies(header)), Some("newguest"))
-+    List("x" + legacy, "lila2=signed-notsessionId=test", s"$legacy; __Host-lila2=signed-sid=guest").foreach: header =>
-+      assertEquals(auth.sessionIdFromReq(cookies(header)), None)
++    List("x" + legacy, "lila2=signed-notsessionId=test", s"$legacy; __Host-lila2=signed-sid=guest").foreach:
++      header => assertEquals(auth.sessionIdFromReq(cookies(header)), None)
 +    assertEquals(auth.sessionIdFromReq(request("/socket/v5?sessionId=unused", "unused")), None)
 +
 +  test("browser session deadlines apply to new upgrades and lease rechecks"):
@@ -2051,7 +2088,8 @@ index 0000000..d6a7787
 +    import java.time.temporal.ChronoUnit.DAYS
 +    val now = Instant.now
 +    def valid(age: Long, idle: Long, staff: Boolean) =
-+      lila.security.session.BrowserSession("user", false, now.minus(age, DAYS), now.minus(idle, DAYS))
++      lila.security.session
++        .BrowserSession("user", false, now.minus(age, DAYS), now.minus(idle, DAYS))
 +        .active(now, staff)
 +    assert(valid(59, 29, true))
 +    assert(!valid(59, 30, true))
@@ -2059,6 +2097,19 @@ index 0000000..d6a7787
 +    assert(valid(89, 59, false))
 +    assert(!valid(89, 60, false))
 +    assert(!valid(90, 0, false))
++
++  test("existing signed bearer and HTTP token ids remain valid"):
++    val token = "test-token:1492554c439eadb2400772e38edacc833fff1c51"
++    val parsed = auth.bearerFromHeader(request("/socket/v5", token))
++    val id = parsed.map(p => Auth.AccessTokenId.from(p._1).value)
++    assertEquals(id, Some("4c5dc9b7708905f77f5e5d16316b5dfb425e68cb326dcd55a860e90a7707031e"))
++    assertEquals(auth.bearerFromHeader(request("/socket/v5", token + "1")), None)
++
++  test("Storm applies the pad to the existing lowercase hex signature"):
++    val value = new StormSign(config).apply("test-token", "0123456789" * 4)
++    val encoded =
++      java.util.Base64.getEncoder.encodeToString(value.getBytes(java.nio.charset.StandardCharsets.UTF_8))
++    assertEquals(encoded, "AQULAQEAAlQMCglUU1dWBwIHCA4HA1cADFBSVltaCAIBVVJTB1QNCA==")
 +
 +  test("raw native bearer grants only the lobby play scope"):
 +    val parsed = auth.bearerFromHeader(request("/lobby/socket/v5?sri=abcdefghijklmnop", "test-token"))
@@ -2096,7 +2147,16 @@ index 0000000..d6a7787
 +    val inbox = "/mobile/inbox"
 +    assert(SiteClientActor.allowsIncoming(inbox, ClientIn.Pong))
 +    assert(SiteClientActor.allowsIncoming(inbox, ClientIn.ServerRestart))
-+    List("msgChanged", "msgReceipt", "msgRemoved", "msgThreadRemoved", "msgMediaRevoked", "msgSendFailed", "msgTyping", "msgInbox").foreach: kind =>
++    List(
++      "msgChanged",
++      "msgReceipt",
++      "msgRemoved",
++      "msgThreadRemoved",
++      "msgMediaRevoked",
++      "msgSendFailed",
++      "msgTyping",
++      "msgInbox"
++    ).foreach: kind =>
 +      assert(SiteClientActor.allowsIncoming(inbox, ClientIn.payload(kind, JsonString("{}"))))
 +    List("challenge", "notifications", "move", "msgNew").foreach: kind =>
 +      val event = ClientIn.payload(kind, JsonString("{}"))
@@ -2126,7 +2186,8 @@ index 0000000..d6a7787
 +    assertEquals(SocketAuth.NativeRoom.forGrant(List("tournament:write")), Some(Tournament))
 +    val hook = ClientIn.payload("hooks", JsonString("[]"))
 +    val privateEvent = ClientIn.payload("msgInbox", JsonString("{}"))
-+    val roomReload = ClientIn.onlyFor(_.Room(RoomId("testroom")), ClientIn.payload("reload", JsonString("{}")))
++    val roomReload =
++      ClientIn.onlyFor(_.Room(RoomId("testroom")), ClientIn.payload("reload", JsonString("{}")))
 +    assert(Lobby.allows(hook) && Lobby.allows(ClientOut.Ping(None)))
 +    assert(Tournament.allows(roomReload) && Tournament.allows(ClientOut.ChatSay("hello")))
 +    assert(!Tournament.allows(hook) && !Lobby.allows(roomReload))
@@ -2168,12 +2229,17 @@ index 0000000..d6a7787
 +      kept <- session("browser-c")
 +    yield
 +      val token = SocketAuth.token(Auth.AccessTokenId("fixture-keep-token"))(Future.successful(true))
-+      def digest(s: String) = com.roundeights.hasher.Algo.sha256(s).hex
-+      assertEquals(ipc.LilaOut.read(s"session/evict ${digest("browser-a")}"), Some(ipc.LilaOut.RevokeCookie(digest("browser-a"))))
++      def digest(s: String) = CryptoHash.sha256(s)
++      assertEquals(
++        ipc.LilaOut.read(s"session/evict ${digest("browser-a")}"),
++        Some(ipc.LilaOut.RevokeCookie(digest("browser-a")))
++      )
 +      SocketAuth.revokeCookie(digest("browser-a"))
 +      assert(!first.active && second.active && kept.active && token.active)
-+      assertEquals(ipc.LilaOut.read(s"session/evict-owner fixture-owner ${digest("browser-c")}"),
-+        Some(ipc.LilaOut.RevokeCookieOwner(owner, Some(digest("browser-c")))))
++      assertEquals(
++        ipc.LilaOut.read(s"session/evict-owner fixture-owner ${digest("browser-c")}"),
++        Some(ipc.LilaOut.RevokeCookieOwner(owner, Some(digest("browser-c"))))
++      )
 +      SocketAuth.revokeOwner(owner, Some(digest("browser-c")))
 +      assert(!second.active && kept.active && token.active)
 +      SocketAuth.revokeOwner(owner, None)
@@ -2181,7 +2247,7 @@ index 0000000..d6a7787
 +
 +  test("a browser returning after its last socket went idle gets a newly verified lease"):
 +    val sid = "fixture-idle-session"
-+    val channel = Bus.channel.cookie(com.roundeights.hasher.Algo.sha256(sid).hex)
++    val channel = Bus.channel.cookie(CryptoHash.sha256(sid))
 +    val expired = SocketAuth.acquire(channel, 0.seconds)(Future.successful(true))
 +    val owner = User.Id("fixture-returning")
 +    var lookups = 0
@@ -2197,7 +2263,7 @@ index 0000000..d6a7787
 +      assert(!expired.active && current.active && (current eq second.get._2.lease))
 +      expired.revoke()
 +      assert(current.active)
-+      SocketAuth.revokeCookie(com.roundeights.hasher.Algo.sha256(sid).hex)
++      SocketAuth.revokeCookie(CryptoHash.sha256(sid))
 +      assert(!current.active)
 +
 +  test("owner closure during an in-flight browser handshake rechecks the primary"):
@@ -2693,20 +2759,20 @@ index e497f0c..c75e488 100644
 +          Behaviors.same
 diff --git a/src/main/scala/SocketAuth.scala b/src/main/scala/SocketAuth.scala
 new file mode 100644
-index 0000000..ac84d08
+index 0000000..aa13f3d
 --- /dev/null
 +++ b/src/main/scala/SocketAuth.scala
-@@ -0,0 +1,123 @@
+@@ -0,0 +1,142 @@
 +package lila.ws
 +
 +import com.github.benmanes.caffeine.cache.Caffeine
-+import com.roundeights.hasher.Algo
++import lila.common.CryptoHash
 +import java.time.Instant
 +import java.util.concurrent.atomic.{ AtomicBoolean, AtomicLong }
 +import scala.jdk.CollectionConverters.*
 +
-+/** Socket actors and pending Mongo lookups hold the same lease for a credential.
-+  * The weak map drops entries after their last connection or lookup ends.
++/** Socket actors and pending Mongo lookups hold the same lease for a credential. The weak map drops entries
++  * after their last connection or lookup ends.
 +  */
 +private[ws] object SocketAuth:
 +  private val leases = Caffeine.newBuilder().weakValues().build[String, Lease]()
@@ -2716,12 +2782,17 @@ index 0000000..ac84d08
 +  // Without a live socket to recheck it, an expired lease can remain in the
 +  // weak cache until GC. A new handshake has its own database verification.
 +  private[ws] def acquire(channel: String, period: FiniteDuration)(verify: => Future[Boolean]): Lease =
-+    leases.asMap().compute(channel, (key, previous) =>
-+      if previous != null && previous.active then previous
-+      else
-+        // A delayed periodic check must never reactivate the replaced lease.
-+        if previous != null then previous.retire()
-+        new Lease(key, period, () => verify))
++    leases
++      .asMap()
++      .compute(
++        channel,
++        (key, previous) =>
++          if previous != null && previous.active then previous
++          else
++            // A delayed periodic check must never reactivate the replaced lease.
++            if previous != null then previous.retire()
++            new Lease(key, period, () => verify)
++      )
 +
 +  def token(id: Auth.AccessTokenId)(verify: => Future[Boolean]): Lease =
 +    acquire(Bus.channel.oauth(id), 1.minute)(verify)
@@ -2730,8 +2801,10 @@ index 0000000..ac84d08
 +  def revokeCookie(digest: String): Unit = revoke(Bus.channel.cookie(digest))
 +  private def revoke(channel: String): Unit = Option(leases.getIfPresent(channel)).foreach(_.revoke())
 +
-+  def cookie(sessionId: String)(read: => Future[Option[User.Id]])(using Executor): Future[Option[(User.Id, Credential)]] =
-+    val channel = Bus.channel.cookie(Algo.sha256(sessionId).hex)
++  def cookie(sessionId: String)(read: => Future[Option[User.Id]])(using
++      Executor
++  ): Future[Option[(User.Id, Credential)]] =
++    val channel = Bus.channel.cookie(CryptoHash.sha256(sessionId))
 +    val lease = acquire(channel, 5.minutes)(read.map(_.isDefined))
 +    val before = ownerChanges.get()
 +    read.flatMap:
@@ -2741,7 +2814,8 @@ index 0000000..ac84d08
 +        owner.add(lease)
 +        // An owner-wide close may have arrived before the DB told us whose
 +        // session this was. Only that race requires a second primary read.
-+        val authorized = if before == ownerChanges.get() then Future.successful(true) else read.map(_.contains(user))
++        val authorized =
++          if before == ownerChanges.get() then Future.successful(true) else read.map(_.contains(user))
 +        authorized.map: valid =>
 +          Option.when(valid && lease.active)(user -> Credential(lease, None, owner = Some(owner)))
 +
@@ -2753,7 +2827,9 @@ index 0000000..ac84d08
 +    private val sessions = new java.util.WeakHashMap[Lease, Boolean]()
 +    def add(lease: Lease): Unit = synchronized { sessions.put(lease, true); () }
 +    def revokeExcept(keep: Option[String]): Unit =
-+      val retired = synchronized(sessions.keySet().asScala.filterNot(lease => keep.contains(lease.channel)).toList)
++      val retired = synchronized(
++        sessions.keySet().asScala.filterNot(lease => keep.contains(lease.channel)).toList
++      )
 +      retired.foreach(_.revoke())
 +
 +  final class Lease(val channel: String, period: FiniteDuration, verify: () => Future[Boolean]):
@@ -2801,10 +2877,12 @@ index 0000000..ac84d08
 +        case ClientIn.Pong | ClientIn.Resync | ClientIn.ServerRestart | _: ClientIn.Disconnect => true
 +        case _: ClientIn.LobbyPong | _: ClientIn.LobbyPairing => this == Lobby
 +        case ClientIn.LobbyNonIdle(payload) => this == Lobby && lobbyPayload(payload)
-+        case ClientIn.OnlyFor(ClientIn.OnlyFor.Endpoint.Lobby, payload) => this == Lobby && lobbyPayload(payload)
++        case ClientIn.OnlyFor(ClientIn.OnlyFor.Endpoint.Lobby, payload) =>
++          this == Lobby && lobbyPayload(payload)
 +        // RoomActor checks the room ID, applies chat visibility and rewrites hidden versions.
 +        case ClientIn.OnlyFor(_: ClientIn.OnlyFor.Endpoint.Room, _) | _: ClientIn.Versioned |
-+            _: ClientIn.VersionedBatch | _: ClientIn.Crowd => this == Tournament
++            _: ClientIn.VersionedBatch | _: ClientIn.Crowd =>
++          this == Tournament
 +        case payload: ClientIn.Payload => this == Lobby && lobbyPayload(payload)
 +        case _: ClientIn => false
 +        case _ => true // internal actor lifecycle and moderation signals
@@ -2813,7 +2891,14 @@ index 0000000..ac84d08
 +
 +  object NativeRoom:
 +    private val lobbyEvents = Set(
-+      "hooks", "had", "hrm", "hli", "reload_seeks", "reload_now_playing", "redirect", "error"
++      "hooks",
++      "had",
++      "hrm",
++      "hli",
++      "reload_seeks",
++      "reload_now_playing",
++      "redirect",
++      "error"
 +    )
 +
 +    def forGrant(grants: List[String]): Option[NativeRoom] = grants match
@@ -3994,3 +4079,21 @@ index 762f21d..534bbc3 100644
 -        else if roles("ROLE_BROADCAST_TIMEOUT") then 30
 -        else 0
 +      .fold(0)(months => months.max(0).min(4) * 5)
+diff --git a/src/main/scala/StormSign.scala b/src/main/scala/StormSign.scala
+index cbec193..df7d275 100644
+--- a/src/main/scala/StormSign.scala
++++ b/src/main/scala/StormSign.scala
+@@ -1,11 +1,11 @@
+ package lila.ws
+ 
+-import com.roundeights.hasher.Algo
+ import com.typesafe.config.Config
++import lila.common.CryptoHash
+ 
+ final class StormSign(config: Config):
+ 
+-  private val signer = Algo.hmac(config.getString("storm.secret"))
++  private val signer = CryptoHash.Hmac(config.getString("storm.secret"))
+ 
+   def apply(key: String, pad: String): String = xor(signer.sha1(key), pad)
+ 

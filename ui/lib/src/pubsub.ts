@@ -84,7 +84,6 @@ export interface PubsubEvents {
 }
 
 export interface OneTimeEvents {
-  'polyfill.dialog': ((dialog: HTMLElement) => void) | undefined;
   'socket.hasConnected': void;
   'botdev.images.ready': void;
 }
@@ -114,7 +113,7 @@ export class Pubsub {
 
   after<K extends OneTimeKey>(event: K): Promise<OneTimeEvents[K]> {
     const found = this.oneTimeEvents.get(event);
-    if (found) return found.promise as Promise<OneTimeEvents[K]>;
+    if (found) return found.promise;
 
     const handler = {} as OneTimeHandler<OneTimeEvents[K]>;
     handler.promise = new Promise<OneTimeEvents[K]>(resolve => (handler.resolve = resolve));

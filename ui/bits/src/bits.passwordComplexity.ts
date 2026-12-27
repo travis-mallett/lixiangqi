@@ -1,4 +1,11 @@
-import zxcvbn from 'zxcvbn';
+import { ZxcvbnFactory } from '@zxcvbn-ts/core';
+import { adjacencyGraphs, dictionary as common } from '@zxcvbn-ts/language-common';
+import { dictionary as english } from '@zxcvbn-ts/language-en';
+
+const estimator = new ZxcvbnFactory({
+  graphs: adjacencyGraphs,
+  dictionary: { ...common, ...english },
+});
 
 export function initModule(id = 'form3-newPasswd1'): void {
   const passwordInput = document.getElementById(id) as HTMLInputElement;
@@ -10,7 +17,7 @@ export function initModule(id = 'form3-newPasswd1'): void {
 }
 
 function updatePasswordComplexityMeter(password: string): void {
-  const analysis = zxcvbn(password, ['chess', 'lichess', 'lixiangqi', 'lixiangqi.com']);
+  const analysis = estimator.check(password, ['chess', 'lichess', 'lixiangqi', 'lixiangqi.com']);
   updateMeter(analysis.score);
 }
 

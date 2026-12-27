@@ -11,6 +11,7 @@ import lila.core.socket.remote.TellUserIn
 @Module
 final class Env(
     appConfig: play.api.Configuration,
+    shutdown: org.apache.pekko.actor.CoordinatedShutdown,
     baseUrl: BaseUrl,
     db: lila.db.Db,
     lightUserApi: lila.core.user.LightUserApi,
@@ -42,6 +43,8 @@ final class Env(
   private val contactApi = ContactApi(userRepo.coll)
 
   val json = wire[MsgJson]
+
+  lazy val linkPreview = LinkPreview(shutdown)
 
   val organization = wire[MsgOrganization]
 
