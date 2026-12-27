@@ -1,6 +1,6 @@
 package controllers
 
-import play.api.libs.json.{ JsArray, JsError, JsObject, JsValue, Json, Reads }
+import play.api.libs.json.{ JsArray, JsObject, Json }
 import org.apache.pekko.util.ByteString
 import play.api.mvc.*
 
@@ -198,15 +198,14 @@ final class Analyse(
   }
 
   def externalEngineAnalyse(id: String) = AnonBodyOf(parse.json(100_000)): body =>
-    externalInput[lila.analyse.ExternalEngineBroker.Request](body): input =>
-      env.analyse.externalEngineBroker
-        .analyse(id, input)
-        .map:
-          case Left(error) => Status(error.status)(jsonError(error.message))
-          case Right(source) =>
-            Ok.chunked(source.map(json => ByteString(Json.stringify(json) + "\n")))
-              .as("application/x-ndjson")
-              .withHeaders("Cache-Control" -> "no-store", "X-Accel-Buffering" -> "no")
+    env.analyse.externalEngineBroker
+      .analyse(id, body)
+      .map:
+        case Left(error) => Status(error.status)(jsonError(error.message))
+        case Right(source) =>
+          Ok.chunked(source.map(json => ByteString(Json.stringify(json) + "\n")))
+            .as("application/x-ndjson")
+            .withHeaders("Cache-Control" -> "no-store", "X-Accel-Buffering" -> "no")
 
   def externalEngineAcquire = AnonBodyOf(parse.json(4096)): body =>
     (body \ "providerSecret")
@@ -225,20 +224,11 @@ final class Analyse(
       )
 
   def externalEngineSubmit(id: String) = AnonBodyOf(parse.json(100_000)): body =>
-    externalInput[lila.analyse.ExternalEngineBroker.Update](body): update =>
-      fuccess(
-        env.analyse.externalEngineBroker
-          .submit(id, update)
-          .fold(
-            error => Status(error.status)(jsonError(error.message)),
-            _ => NoContent
-          )
-      )
-
-  private def externalInput[A: Reads](body: JsValue)(run: A => Fu[Result]): Fu[Result] =
-    body
-      .validate[A]
-      .fold(
-        errors => fuccess(BadRequest(jsonError(JsError.toJson(errors).toString))),
-        run
-      )
+    fuccess(
+      env.analyse.externalEngineBroker
+        .submit(id, body)
+        .fold(
+          error => Status(error.status)(jsonError(error.message)),
+          _ => NoContent
+        )
+    )

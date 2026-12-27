@@ -63,17 +63,36 @@ object XiangqiJson:
   given OFormat[MoveFact] = Json.format
   given OFormat[Jieqi.Capture] = Json.format
   given OFormat[AdjudicationState] = Json.format
-  given OFormat[Position] = Json.using[Json.WithDefaultValues].format
-  given OFormat[ExplorerQuery] = Json.format
+  private object commandReads:
+    given moves: Reads[Vector[Uci]] = BoundedJson.boundedVectorReads(1024)
+    given reveals: Reads[Vector[Option[String]]] = BoundedJson.boundedVectorReads(1024)
+    given captures: Reads[Map[String, String]] = BoundedJson.boundedMapReads(1024)
+
+  given OFormat[Position] =
+    import commandReads.given
+    Json.using[Json.WithDefaultValues].format
+  given OFormat[ExplorerQuery] =
+    import commandReads.given
+    Json.format
   given OFormat[GamesQuery] = Json.format
   given OFormat[CatalogGameQuery] = Json.format
   given OFormat[PuzzleQuery] = Json.format
-  given OFormat[MoveCommand] = Json.using[Json.WithDefaultValues].format
-  given OFormat[VariationCommand] = Json.using[Json.WithDefaultValues].format
-  given OFormat[MoveLabelsCommand] = Json.format
+  given OFormat[MoveCommand] =
+    import commandReads.given
+    Json.using[Json.WithDefaultValues].format
+  given OFormat[VariationCommand] =
+    import commandReads.given
+    Json.using[Json.WithDefaultValues].format
+  given OFormat[MoveLabelsCommand] =
+    import commandReads.given
+    Json.format
   given OFormat[MoveLabels] = Json.format
-  given OFormat[NotationMoveCommand] = Json.using[Json.WithDefaultValues].format
-  given OFormat[AnalysisCommand] = Json.format
+  given OFormat[NotationMoveCommand] =
+    import commandReads.given
+    Json.using[Json.WithDefaultValues].format
+  given OFormat[AnalysisCommand] =
+    import commandReads.given
+    Json.format
   given OFormat[NotationImport] = Json.using[Json.WithDefaultValues].format
   given OFormat[Ending] = Json.format
   given OFormat[State] = Json.format

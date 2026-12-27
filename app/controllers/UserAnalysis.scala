@@ -110,21 +110,24 @@ final class UserAnalysis(
       if game.state.turn.red then Color.White else Color.Black
     )
 
-  def forecastsPost(fullId: GameFullId) = AuthOrScopedBodyWithParser(parse.json(1024 * 1024))(_.Web.Mobile) {
-    ctx ?=> _ ?=>
+  def forecastsPost(fullId: GameFullId) =
+    AuthOrScopedBodyWithParser(parse.json(lila.round.Forecast.maxBytes))(_.Web.Mobile) { ctx ?=> _ ?=>
       import lila.round.Forecast
       Found(env.round.proxyRepo.pov(fullId)): pov =>
         if isTheft(pov) then theftResponse
         else
           val body = ctx.body.body
-          ((body \ "forecastVersion").asOpt[Long], (body \ "steps").asOpt[Forecast.Steps]) match
+          (
+            (body \ "forecastVersion").asOpt[Long],
+            (body \ "steps").asOpt[Forecast.Steps](using Forecast.stepsReads)
+          ) match
             case (Some(version), Some(steps)) =>
               env.round.forecastApi
                 .save(pov, steps, version)
                 .map(fc => JsonOk(Json.obj("steps" -> fc.steps, "forecastVersion" -> fc.version)))
                 .recover { case Forecast.OutOfSync => Conflict(jsonError("staleForecast")) }
             case _ => fuccess(BadRequest(jsonError("Invalid forecast")))
-  }
+    }
 
   def forecastsGet(fullId: GameFullId) = Scoped(_.Web.Mobile) { _ ?=> _ ?=>
     Found(env.round.proxyRepo.pov(fullId)): pov =>

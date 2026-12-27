@@ -17,9 +17,14 @@ object LocalAnalysis:
       nodes: List[NodeEvaluation],
       includeAdviceBranches: Option[Boolean] = None
   )
-  given Reads[Evaluation] = Json.reads[Evaluation]
+  private val maxVariation = 12
+  given Reads[Evaluation] =
+    given Reads[List[String]] = lila.common.Json.boundedListReads(maxVariation)
+    Json.reads[Evaluation]
   given Reads[NodeEvaluation] = Json.reads[NodeEvaluation]
-  given Reads[Data] = Json.reads[Data]
+  given Reads[Data] =
+    given Reads[List[NodeEvaluation]] = lila.common.Json.boundedListReads(Chapter.maxNodes + 1)
+    Json.reads[Data]
 
   def merge(root: Root, data: Data): Either[String, Root] = scala.util
     .Try {
@@ -36,7 +41,7 @@ object LocalAnalysis:
         require(e.cp.isDefined != e.mate.isDefined, "Expected one evaluation score")
         require(e.cp.forall(n => n >= -100000 && n <= 100000), "Invalid centipawn score")
         require(e.mate.forall(n => n >= -1000 && n <= 1000), "Invalid mate score")
-        require(e.depth >= 0 && e.depth <= 128 && e.variation.size <= 12, "Invalid analysis depth")
+        require(e.depth >= 0 && e.depth <= 128 && e.variation.size <= maxVariation, "Invalid analysis depth")
         if path.nonEmpty then require(root.children.nodeAt(path).isDefined, "Chapter tree changed")
         path -> e
       }

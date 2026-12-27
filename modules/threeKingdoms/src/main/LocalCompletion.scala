@@ -3,7 +3,7 @@ package lila.threeKingdoms
 import java.nio.charset.StandardCharsets.UTF_8
 import java.security.MessageDigest
 import java.util.HexFormat
-import play.api.libs.json.Json
+import play.api.libs.json.{ JsError, JsResult, JsSuccess, Json, Reads }
 
 /** A validated guest result has no public identity until the server allocates one. */
 final class LocalCompletion private (
@@ -20,6 +20,18 @@ object LocalCompletion:
   val source = "local-completion"
   // Allow all 1,500 compact events including millisecond timestamps and three clock balances.
   val maxBytes = 144 * 1024
+
+  private val clockReads = lila.common.Json.boundedVectorReads[Long](3)
+  private given Reads[RecordedAction] = Reads: json =>
+    for
+      action <- (json \ "action").validate[String].filter(JsError("Invalid action"))(_.length <= 80)
+      color <- (json \ "actor").validate[String]
+      actor <- Kingdom.fromKey(color).fold[JsResult[Kingdom]](JsError("Invalid actor"))(JsSuccess(_))
+      at <- (json \ "at").validate[Long]
+      clocks <- (json \ "clocks").validate[Vector[Long]](using clockReads)
+    yield RecordedAction(action, actor, at, clocks)
+
+  val eventsReads: Reads[Vector[RecordedAction]] = lila.common.Json.boundedVectorReads(Rules.maxPlies)
 
   def apply(
       guest: Kingdom,

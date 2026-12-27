@@ -61,7 +61,7 @@ final class Learn(env: Env) extends LilaController(env):
     body
       .validate[Xiangqi.Position]
       .fold(
-        errors => fuccess(BadRequest(jsonError(JsError.toJson(errors).toString))),
+        errors => fuccess(BadRequest(jsonError(lila.common.Json.firstErrorSummary(errors)))),
         command =>
           fuccess:
             XiangqiRules.Lesson

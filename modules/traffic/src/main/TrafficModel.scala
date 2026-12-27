@@ -23,12 +23,19 @@ case class ClientEvent(
 )
 case class ClientBatch(browser: String, events: List[ClientEvent])
 object ClientBatch:
-  given Reads[ClientEvent] = Json.reads
-  given Reads[ClientBatch] = Json.reads
+  private val maxEvents = 20
+  given Reads[ClientEvent] =
+    given dimensions: Reads[Map[String, String]] =
+      lila.common.Json.boundedMapReads(TrafficCatalog.dimensionKeys.size)
+    given values: Reads[Map[String, Long]] = lila.common.Json.boundedMapReads(TrafficCatalog.valueLimits.size)
+    Json.reads
+  given Reads[ClientBatch] =
+    given Reads[List[ClientEvent]] = lila.common.Json.boundedListReads(maxEvents)
+    Json.reads
   private val token = "[a-zA-Z0-9_-]{8,80}".r
   def validId(id: String) = token.matches(id)
   def validate(batch: ClientBatch, now: Instant): Boolean =
-    validId(batch.browser) && batch.events.nonEmpty && batch.events.size <= 20 &&
+    validId(batch.browser) && batch.events.nonEmpty && batch.events.size <= maxEvents &&
       batch.events.forall: e =>
         validId(e.id) && validId(e.visit) && validId(e.session) && e.attempt.forall(validId) && TrafficCatalog
           .clientKinds(e.kind) &&

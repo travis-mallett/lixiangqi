@@ -285,18 +285,18 @@ final class Study(
 
   def localAnalysis(id: StudyId, chapterId: StudyChapterId) = AuthBody(parse.json(512 * 1024)) {
     ctx ?=> me ?=>
-      ctx.body.body
-        .validate[lila.study.LocalAnalysis.Data]
-        .fold(
-          _ => fuccess(BadRequest("Invalid chapter analysis")),
-          data =>
-            localAnalysisLimit(me.userId, rateLimited) {
+      localAnalysisLimit(me.userId, rateLimited) {
+        ctx.body.body
+          .validate[lila.study.LocalAnalysis.Data]
+          .fold(
+            _ => fuccess(BadRequest("Invalid chapter analysis")),
+            data =>
               env.study.api
                 .saveLocalAnalysis(id, chapterId, data)(Who(me.userId, Sri("local-analysis")))
                 .map(saved => if saved then Ok(Json.obj("saved" -> true)) else Forbidden)
                 .recover { case error: IllegalArgumentException => Conflict(error.getMessage) }
-            }
-        )
+          )
+      }
   }
 
   private[controllers] def chatOf(study: lila.study.Study)(using ctx: Context) = {

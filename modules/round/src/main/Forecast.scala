@@ -39,12 +39,16 @@ case class Forecast(_id: GameFullId, steps: Forecast.Steps, date: Instant):
 object Forecast:
 
   type Steps = List[List[Step]]
+  // A full plan carries up to 900 positions, including FEN and localized notation for each.
+  val maxBytes = 192 * 1024
+  private val maxLines = 30
+  private val maxSteps = 30
 
   def nextDate(version: Long): Instant = java.time.Instant.ofEpochMilli(nowMillis.max(version + 1))
 
   def valid(steps: Steps, ply: Ply): Boolean =
-    steps.size <= 30 && steps.forall: line =>
-      line.nonEmpty && line.size <= 30 && line.zipWithIndex.forall: (step, index) =>
+    steps.size <= maxLines && steps.forall: line =>
+      line.nonEmpty && line.size <= maxSteps && line.zipWithIndex.forall: (step, index) =>
         step.ply == ply + (index + 1) && step.uciMove.isDefined && step.fen.nonEmpty
 
   case class Step(
@@ -62,6 +66,10 @@ object Forecast:
     def uciMove = Xiangqi.Uci.from(uci).toOption
 
   given Format[Step] = Json.format
+  given stepsReads: Reads[Steps] =
+    given Reads[List[Step]] = lila.common.Json.boundedListReads(maxSteps)
+    lila.common.Json.boundedListReads(maxLines)
+
   given Writes[Forecast] = Json.writes
 
   case object OutOfSync extends lila.core.lilaism.LilaException:
