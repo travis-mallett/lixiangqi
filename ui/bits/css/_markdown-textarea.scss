@@ -37,6 +37,11 @@
     cursor: pointer;
   }
 
+  .header-tab:focus-visible {
+    outline: $outline;
+    outline-offset: -2px;
+  }
+
   .header-tab.active {
     position: relative;
     background: $c-bg-preview;
@@ -76,17 +81,26 @@
 
   .upload-image {
     all: unset;
-    margin: 0 16px;
-    width: 24px;
-    height: 24px;
-    background-color: $c-font-dimmer;
+    margin: 0 8px;
+    padding: 8px;
+    color: $c-font-dimmer;
     cursor: pointer;
-    mask: url('../images/buttons/add-photo-outline-material.svg') 0 0 / contain no-repeat;
-  }
+    border-radius: $box-radius-size;
 
-  .upload-image.disabled {
-    background-color: $c-border;
-    cursor: default;
+    &::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 24px;
+      background-color: currentcolor;
+      mask: url('../images/buttons/add-photo-outline-material.svg') 0 0 / contain no-repeat;
+    }
+
+    &:focus-visible {
+      color: $c-primary;
+      outline: $outline;
+      outline-offset: -2px;
+    }
   }
 
   .comment-content {
@@ -146,7 +160,7 @@
     color: $c-font;
   }
 
-  .markdown-textarea .upload-image:hover:not(.disabled) {
-    background-color: $c-primary;
+  .markdown-textarea .upload-image:hover {
+    color: $c-primary;
   }
 }
