@@ -53,19 +53,30 @@ private case class RelayPlayersTextarea(text: String):
 
   def sortedText = text.linesIterator.toList.sorted.mkString("\n")
 
+  private def invalidPlayerId(id: String) = id.nonEmpty && id != "-" && PlayerId.parse(id).isEmpty
+
+  private def fields(line: String): Array[String] =
+    val compact = line.split("/", -1).map(_.trim)
+    // A source name can contain a slash (for example, A/L). Preserve compact
+    // overrides with a valid ID, an omitted ID or an explicit lookup opt-out.
+    val firstSlash = line.indexOf('/')
+    val separator = line.indexOf(" /")
+    if firstSlash > 0 && separator > firstSlash && compact.lift(1).exists(invalidPlayerId) then
+      line.take(separator).trim +: line.drop(separator + 2).split("/", -1).map(_.trim)
+    else compact
+
   lazy val validation: Either[String, RelayPlayerLines] =
     val lines = text.linesIterator.map(_.trim).filter(_.nonEmpty).toList
     if lines.size > 1000 then Left("Player overrides exceed 1000 lines")
     else
       lines.zipWithIndex
         .traverse: (line, index) =>
-          val arr = line.split("/", -1).map(_.trim)
+          val arr = fields(line)
           def field(at: Int) = arr.lift(at).filter(_.nonEmpty)
           def error(message: String) = Left(s"Player override line ${index + 1}: $message")
           if arr.length > 6 || field(0).isEmpty then
             error("expected name / player ID / title / rating / replacement name / federation")
-          else if field(1).exists(v => v != "-" && PlayerId.parse(v).isEmpty) then
-            error("invalid namespaced native player ID")
+          else if field(1).exists(invalidPlayerId) then error("invalid namespaced native player ID")
           else if field(2).exists(PlayerTitle.get(_).isEmpty) then error("invalid Xiangqi title")
           else if field(3).exists(v => !v.toIntOption.exists(n => n >= 0 && n <= 4000)) then
             error("invalid rating")

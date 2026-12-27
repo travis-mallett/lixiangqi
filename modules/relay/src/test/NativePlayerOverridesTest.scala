@@ -26,3 +26,27 @@ class NativePlayerOverridesTest extends munit.FunSuite:
       .update(Tags(List(Tag("Red", "Club Player"))))
     assertEquals(tags("RedDirectoryLookup"), Some("none"))
     assertEquals(StudyPgnTags.playerIds(tags).red, None)
+
+  test("a slash inside a source name does not shift the native override fields"):
+    val source = "Ravi A/L Mani"
+    val overrides = RelayPlayersTextarea(s"$source / wxf:IGM0012 / IGM / 2400 / Ravi / MAS")
+    val (tags, _) = overrides.parse.update(Tags(List(Tag("Red", source))))
+    assertEquals(tags("Red"), Some("Ravi"))
+    assertEquals(tags("RedTitle"), Some("IGM"))
+    assertEquals(tags("RedCountry"), Some("MAS"))
+    assertEquals(tags("RedElo"), Some("2400"))
+    assertEquals(StudyPgnTags.playerIds(tags).red, PlayerId.parse("wxf:IGM0012"))
+    assert(RelayPlayersTextarea(s"$source / 123456 / IGM").validation.isLeft)
+    assert(RelayPlayersTextarea(s"$source / - / / 4100").validation.isLeft)
+    assert(RelayPlayersTextarea("/ Missing / - / / 1800").validation.isLeft)
+
+  test("compact native overrides can still have spaced delimiters between later fields"):
+    for id <- List("", "-") do
+      val (tags, _) =
+        RelayPlayersTextarea(s"Local/$id / / 1900").parse.update(Tags(List(Tag("Red", "Local"))))
+      assertEquals(tags("RedDirectoryLookup"), Option.when(id == "-")("none"))
+      assertEquals(tags("RedElo"), Some("1900"))
+    val (tags, _) = RelayPlayersTextarea("Local/wxf:IGM0012 / IGM / 2400").parse
+      .update(Tags(List(Tag("Red", "Local"))))
+    assertEquals(StudyPgnTags.playerIds(tags).red, PlayerId.parse("wxf:IGM0012"))
+    assertEquals(tags("RedElo"), Some("2400"))
