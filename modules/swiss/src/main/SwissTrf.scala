@@ -3,6 +3,8 @@ package lila.swiss
 import org.apache.pekko.stream.scaladsl.*
 import reactivemongo.api.bson.*
 
+import java.nio.charset.StandardCharsets.UTF_8
+
 import lila.db.dsl.{ *, given }
 
 // https://www.fide.com/FIDE/handbook/C04Annex2_TRF16.pdf
@@ -12,20 +14,22 @@ private final class SwissTrf(
     baseUrl: lila.core.config.BaseUrl
 )(using Executor):
 
-  private type Bits = List[(Int, String)]
-
   def apply(swiss: Swiss, sorted: Boolean): Source[String, ?] = Source.futureSource:
     fetchPlayerIds(swiss).map { apply(swiss, _, sorted) }
 
-  def apply(swiss: Swiss, playerIds: PlayerIds, sorted: Boolean): Source[String, ?] =
+  def apply(
+      swiss: Swiss,
+      playerIds: PlayerIds,
+      sorted: Boolean,
+      asciiNames: Boolean = false
+  ): Source[String, ?] =
     SwissPlayer.fields: f =>
       tournamentLines(swiss)
         .concat(forbiddenPairings(swiss, playerIds))
         .concat:
           sheetApi
             .source(swiss, sort = sorted.so($doc(f.rating -> -1)))
-            .map((playerLine(swiss, playerIds)).tupled)
-            .map(formatLine)
+            .map(SwissTrf.playerLine(swiss, playerIds, asciiNames).tupled)
 
   private def tournamentLines(swiss: Swiss) =
     Source(
@@ -42,52 +46,6 @@ private final class SwissTrf(
         s"XXC ${Color.fromWhite(swiss.id.value(0).toInt % 2 == 0).name}1"
       )
     )
-
-  private def playerLine(
-      swiss: Swiss,
-      playerIds: PlayerIds
-  )(p: SwissPlayer, pairings: Map[SwissRoundNumber, SwissPairing], sheet: SwissSheet): Bits =
-    List(
-      3 -> "001",
-      8 -> playerIds.getOrElse(p.userId, 0).toString,
-      (15 + p.userId.value.size) -> p.userId.value,
-      52 -> p.rating.toString,
-      84 -> String.format(java.util.Locale.ROOT, "%.1f", Float.box(sheet.points.value))
-    ) ::: {
-      swiss.allRounds.zip(sheet.outcomes).flatMap { (rn, outcome) =>
-        val pairing = pairings.get(rn)
-        List(
-          95 -> pairing.map(_.opponentOf(p.userId)).flatMap(playerIds.get).so(_.toString),
-          97 -> pairing.map(_.colorOf(p.userId)).so(_.fold("w", "b")),
-          99 -> {
-            import SwissSheet.Outcome.*
-            outcome match
-              case Absent => "-"
-              case Late => "H"
-              case Bye => "U"
-              case Draw => "="
-              case Win => "1"
-              case Loss => "0"
-              case Ongoing => "Z"
-              case ForfeitLoss => "-"
-              case ForfeitWin => "+"
-          }
-        ).map: (l, s) =>
-          (l + (rn.value - 1) * 10, s)
-      }
-    } ::: {
-      p.absent && swiss.round.value < swiss.settings.nbRounds
-    }.so:
-      List( // http://www.rrweb.org/javafo/aum/JaVaFo2_AUM.htm#_Unusual_info_extensions
-        95 -> "0000",
-        97 -> "",
-        99 -> "-"
-      ).map { (l, s) => (l + swiss.round.value * 10, s) }
-
-  private def formatLine(bits: Bits): String =
-    bits.foldLeft("") { case (acc, (pos, txt)) =>
-      s"""$acc${" " * (pos - txt.length - acc.length)}$txt"""
-    }
 
   import java.time.format.{ DateTimeFormatter, FormatStyle }
   val dateFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
@@ -120,3 +78,71 @@ private final class SwissTrf(
                 id2 <- playerIds.get(UserId(u2))
               yield s"XXP $id1 $id2"
             case _ => none
+
+private object SwissTrf:
+
+  private val nameBytes = 33 // columns 15 through 47
+
+  private def displayName(name: String): String =
+    val bytes = name.getBytes(UTF_8)
+    if bytes.length <= nameBytes then name
+    else
+      // The first excluded byte must not be a continuation of a character in the prefix.
+      var end = nameBytes
+      while (bytes(end) & 0xc0) == 0x80 do end -= 1
+      new String(bytes, 0, end, UTF_8)
+
+  def playerLine(
+      swiss: Swiss,
+      playerIds: PlayerIds,
+      asciiNames: Boolean
+  )(p: SwissPlayer, pairings: Map[SwissRoundNumber, SwissPairing], sheet: SwissSheet): String =
+    val id = playerIds.getOrElse(p.userId, 0)
+    val name = if asciiNames then s"player-$id" else displayName(p.userId.value)
+    val fields = List(
+      3 -> "001",
+      8 -> id.toString,
+      (14 + name.getBytes(UTF_8).length) -> name,
+      52 -> p.rating.toString,
+      84 -> String.format(java.util.Locale.ROOT, "%.1f", Float.box(sheet.points.value))
+    ) ::: {
+      swiss.allRounds.zip(sheet.outcomes).flatMap { (rn, outcome) =>
+        val pairing = pairings.get(rn)
+        List(
+          95 -> pairing.map(_.opponentOf(p.userId)).flatMap(playerIds.get).so(_.toString),
+          97 -> pairing.map(_.colorOf(p.userId)).so(_.fold("w", "b")),
+          99 -> {
+            import SwissSheet.Outcome.*
+            outcome match
+              case Absent => "-"
+              case Late => "H"
+              case Bye => "U"
+              case Draw => "="
+              case Win => "1"
+              case Loss => "0"
+              case Ongoing => "Z"
+              case ForfeitLoss => "-"
+              case ForfeitWin => "+"
+          }
+        ).map: (l, s) =>
+          (l + (rn.value - 1) * 10, s)
+      }
+    } ::: {
+      p.absent && swiss.round.value < swiss.settings.nbRounds
+    }.so:
+      List( // http://www.rrweb.org/javafo/aum/JaVaFo2_AUM.htm#_Unusual_info_extensions
+        95 -> "0000",
+        97 -> "",
+        99 -> "-"
+      ).map { (l, s) => (l + swiss.round.value * 10, s) }
+    formatLine(fields)
+
+  private def formatLine(fields: List[(Int, String)]): String =
+    val line = new StringBuilder
+    var written = 0
+    fields.foreach: (end, text) =>
+      val padding = end - written - text.getBytes(UTF_8).length
+      require(padding >= 0, s"Overlapping TRF field at column $end")
+      line.append(" " * padding).append(text)
+      written = end
+    line.result()

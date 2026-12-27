@@ -109,6 +109,8 @@ jobs:
             if (result.ok !== 1) throw new Error(EJSON.stringify(result));
           '
           timeout 30 bash -c 'until docker exec test-mongo mongosh --port 27291 --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)"; do sleep 1; done'
+      - name: Prepare the pinned Swiss engine for pairing tests
+        run: python3 scripts/swiss/install.py linux .tools/swiss
       - run: ./lila.sh -Depoll=true "test;stage"
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6
         with:
