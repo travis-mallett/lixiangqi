@@ -9,6 +9,8 @@ import lila.app.{ *, given }
 import scalalib.model.Language
 import lila.i18n.{ LangList, LangPicker }
 import lila.report.Suspect
+import lila.forum.ForumCateg.ublogId
+import lila.ublog.ui.UblogPostUi.Discussion
 import lila.ublog.{ UblogBlog, UblogPost, UblogByMonth, UblogTranslation }
 import lila.core.ublog.{ BlogsBy, QualityFilter }
 import lila.core.i18n.toLanguage
@@ -42,10 +44,22 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
           env.memo.markdown
             .toHtml(s"blog:${post.id}:${edition.language}", edition.markdown, lila.ublog.markdownOptions)
             .flatMap: html =>
-              val page = views.ublog.post.page(user, blog, edition, html, Nil, false, false, false, false)
-              displayPage(page, 86400).map(
-                _.withHeaders("Content-Location" -> edition.url.url, "Content-Language" -> edition.language)
-              )
+              discussionFor(post, user, blog).flatMap: discussion =>
+                val page = views.ublog.post.page(
+                  user,
+                  blog,
+                  edition,
+                  html,
+                  Nil,
+                  false,
+                  false,
+                  false,
+                  false,
+                  discussion
+                )
+                displayPage(page, 86400).map(
+                  _.withHeaders("Content-Location" -> edition.url.url, "Content-Language" -> edition.language)
+                )
         case _ =>
           val page = views.ublog.post.missingEdition(post)
           fuccess(
@@ -84,24 +98,24 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
   }
 
   def post(username: UserStr, slug: String, id: UblogPostId) = Open: ctx ?=>
-    Found(env.ublog.api.getPost(id)): post =>
+    Found(env.ublog.api.findViewable(id)): post =>
       if slug == post.slug && post.isUserBlog(username) then handlePost(UblogTranslation.source(post))
-      else if urlOfPost(post).url != ctx.req.path then Redirect(urlOfPost(post))
+      else if urlOfPost(post).url != ctx.req.path then Redirect(urlOfPost(post)).hasPersonalData
       else handlePost(UblogTranslation.source(post))
 
   def edition(username: UserStr, slug: String, id: UblogPostId, language: String) = Open: ctx ?=>
-    Found(env.ublog.api.getPost(id)): post =>
+    Found(env.ublog.api.findViewable(id)): post =>
       val normalized = UblogTranslation.normalize(language)
       val preview = getBool("draft") && post.allows.draft
       UblogTranslation.select(post, normalized, preview) match
         case Some(edition) =>
           if language != normalized || slug != post.slug || !post.isUserBlog(username) || edition.isSource
-          then Redirect(edition.url)
+          then Redirect(edition.url).hasPersonalData
           else handlePost(edition)
         case None =>
           NotForKidsUnlessOfficial(post.isOfficial):
             WithBlogOf(post.created.by): (user, blog) =>
-              (canViewBlogOf(user, blog) && post.canView).so:
+              canViewBlogOf(user, blog).so:
                 NotFound.page(views.ublog.post.missingEdition(post)).map(_.hasPersonalData)
 
   private def handlePost(edition: UblogTranslation.Edition)(using Context) =
@@ -109,7 +123,7 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
     val createdBy = post.created.by
     NotForKidsUnlessOfficial(post.isOfficial):
       WithBlogOf(createdBy): (user, blog) =>
-        (canViewBlogOf(user, blog) && post.canView).so:
+        canViewBlogOf(user, blog).so:
           def editionResponse(result: Result) =
             val response = result.withHeaders("Content-Language" -> edition.language)
             val privateResponse = if !edition.isPublished then response.hasPersonalData else response
@@ -127,6 +141,7 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
               blocked <- ctx.userId.so(env.relation.api.fetchBlocks(user.id, _))
               isInCarousel <- isGrantedOpt(_.ModerateBlog)
                 .so(env.ublog.api.fetchCarouselFromDb().map(_.has(post.id)))
+              discussion <- discussionFor(post, user, blog)
               followable = prefFollowable && !blocked
               html <- env.memo.markdown.toHtml(
                 s"blog:${post.id}:${edition.language}",
@@ -144,7 +159,8 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
                   liked,
                   followable,
                   followed,
-                  isInCarousel
+                  isInCarousel,
+                  discussion
                 )
             yield editionResponse(Ok.rendered(page))
 
@@ -193,27 +209,68 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
           )
   }
 
+  private def discussionSlug(id: UblogPostId) = lila.core.id.ForumTopicSlug(s"ublog-$id")
+
+  private def discussionExists(id: UblogPostId) =
+    env.forum.topicRepo.existsByTree(ublogId, discussionSlug(id))
+
+  private def discussionRedirect(id: UblogPostId) =
+    Redirect(routes.ForumTopic.show(ublogId, discussionSlug(id)))
+
+  private def discussionFor(post: UblogPost, user: UserModel, blog: UblogBlog)(using
+      Context
+  ): Fu[Discussion] =
+    if !post.live || !post.discuss.contains(true) || ctx.kid.yes || !isBlogVisible(user, blog) then
+      fuccess(Discussion.Disabled)
+    else
+      discussionExists(post.id).map: exists =>
+        if exists then Discussion.Existing
+        else if ctx.me.exists(me => me.isBot || me.lame) then Discussion.Disabled
+        else Discussion.Start
+
+  private def WithPublicPost(id: UblogPostId)(use: UblogPost => Fu[Result])(using Context): Fu[Result] =
+    Found(env.ublog.api.getPost(id)): post =>
+      if !post.live then notFound
+      else
+        WithBlogOf(post.created.by): (user, blog) =>
+          if isBlogVisible(user, blog) then use(post) else notFound
+
   def discuss(id: UblogPostId) = Open:
     NotForKids:
-      import lila.forum.ForumCateg.ublogId
-      val topicSlug = lila.core.id.ForumTopicSlug(s"ublog-$id")
-      val redirect = Redirect(routes.ForumTopic.show(ublogId, topicSlug))
-      env.forum.topicRepo
-        .existsByTree(ublogId, topicSlug)
-        .flatMap:
-          if _ then redirect
+      WithPublicPost(id): post =>
+        discussionExists(id).map: exists =>
+          if exists then discussionRedirect(id) else Redirect(urlOfPost(post))
+
+  // The forum category/slug index is not unique. Serialize first clicks on the same post.
+  private val discussionStarts = scalalib.actor.AsyncActorSequencers[UblogPostId](
+    maxSize = Max(8),
+    expiration = 1.minute,
+    timeout = 10.seconds,
+    name = "ublog.discuss",
+    lila.mon.asyncActorMonitor.highCardinality
+  )
+
+  def createDiscussion(id: UblogPostId) = Auth { ctx ?=> me ?=>
+    NotForKids:
+      WithPublicPost(id): post =>
+        NoLameOrBot:
+          if !post.discuss.contains(true) then notFound
           else
-            env.ublog.api
-              .getPost(id)
-              .flatMapz: post =>
-                env.forum.topicApi.makeUblogDiscuss(
-                  slug = topicSlug,
-                  name = post.title,
-                  url = routeUrl(routes.Ublog.post(post.created.by, post.slug, id)),
-                  ublogId = id,
-                  authorId = post.created.by
-                )
-              .inject(redirect)
+            discussionStarts(id):
+              discussionExists(id).flatMap: exists =>
+                val redirect = discussionRedirect(id)
+                if exists then fuccess(redirect)
+                else
+                  env.forum.topicApi
+                    .makeUblogDiscuss(
+                      slug = discussionSlug(id),
+                      name = post.title,
+                      url = routeUrl(urlOfPost(post)),
+                      ublogId = id,
+                      authorId = post.created.by
+                    )
+                    .inject(redirect)
+  }
 
   private def WithBlogOf[U: UserIdOf](
       u: U
@@ -304,8 +361,8 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
   }
 
   def redirect(id: UblogPostId) = Open:
-    Found(env.ublog.api.postPreview(id)): post =>
-      Redirect(urlOfPost(post))
+    Found(env.ublog.api.findViewable(id)): post =>
+      Redirect(urlOfPost(post)).hasPersonalData
 
   def modBlog(blogId: String) = SecureBody(_.ModerateBlog) { ctx ?=> me ?=>
     import UblogBlog.Tier
@@ -513,7 +570,9 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
 
   def historicalBlogPost(id: String, @nowarn slug: String) = Open:
     Found(env.ublog.api.getByPrismicId(id)): post =>
-      Redirect(routes.Ublog.post(UserName.lichess, post.slug, post.id), MOVED_PERMANENTLY)
+      if post.live then Redirect(routes.Ublog.post(UserName.lichess, post.slug, post.id), MOVED_PERMANENTLY)
+      else if post.canView then Redirect(urlOfPost(post)).hasPersonalData
+      else notFound
 
   def search(text: String, by: BlogsBy, page: Int) = Open: ctx ?=>
     val queryText = text.take(100).trim

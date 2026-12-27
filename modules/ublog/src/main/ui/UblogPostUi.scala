@@ -29,8 +29,13 @@ private[ublog] object BlogPosting:
       .add("datePublished" -> edition.post.lived.map(_.at.toString))
       .add("dateModified" -> edition.post.updated.filter(_ => edition.isSource).map(_.at.toString))
 
+object UblogPostUi:
+  enum Discussion:
+    case Disabled, Existing, Start
+
 final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connectLinks: Frag):
   import helpers.{ *, given }
+  import UblogPostUi.Discussion
 
   def page(
       user: User,
@@ -41,7 +46,8 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
       liked: Boolean,
       followable: Boolean,
       followed: Boolean,
-      isInCarousel: Boolean
+      isInCarousel: Boolean,
+      discussion: Discussion
   )(using ctx: Context) =
     val post = edition.post
     val imageUrl = post.image.isDefined.option(ui.thumbnailUrl(post, _.Size.Large))
@@ -187,13 +193,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
               )
             ),
             div(cls := "ublog-post__footer", st.lang := ctx.lang.code)(
-              (post.live && ~post.discuss && ctx.kid.no).option(
-                a(
-                  href := routes.Ublog.discuss(post.id),
-                  cls := "button text ublog-post__discuss",
-                  dataIcon := Icon.BubbleConvo
-                )(trans.ublog.discussThisBlogPostInTheForum())
-              ),
+              discussionButton(edition, discussion),
               (ctx.isAuth && ctx.isnt(user)).option(
                 div(cls := "ublog-post__actions")(
                   likeButton(post, liked, showText = true),
@@ -212,6 +212,21 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
             )
           )
         )
+
+  private def discussionButton(edition: UblogTranslation.Edition, discussion: Discussion)(using
+      ctx: Context
+  ): Frag =
+    val style = cls := "button text ublog-post__discuss"
+    val icon = dataIcon := Icon.BubbleConvo
+    def label = trans.ublog.discussThisBlogPostInTheForum()
+    discussion match
+      case Discussion.Disabled => emptyFrag
+      case Discussion.Existing => a(href := routes.Ublog.discuss(edition.post.id), style, icon)(label)
+      case Discussion.Start if !ctx.isAuth =>
+        val login = addQueryParams(routes.Auth.login.url, Map("referrer" -> edition.url.url))
+        a(href := login, style, icon)(label)
+      case Discussion.Start =>
+        postForm(action := routes.Ublog.createDiscussion(edition.post.id))(submitButton(style, icon)(label))
 
   def markdownForAgents(edition: UblogTranslation.Edition): String =
     s"""---

@@ -187,6 +187,9 @@ final class UblogApi(
 
   def getPost(id: UblogPostId): Fu[Option[UblogPost]] = colls.post.byIdProj[UblogPost](id, postProjection)
 
+  def findViewable(id: UblogPostId)(using Option[Me]): Fu[Option[UblogPost]] =
+    getPost(id).dmap(_.filter(_.canView))
+
   def findEditableByMe(id: UblogPostId)(using me: Me): Fu[Option[UblogPost]] =
     colls.post
       .byIdProj[UblogPost](id, postProjection)
@@ -231,9 +234,6 @@ final class UblogApi(
         .cursor[UblogPost.PreviewPost](ReadPref.sec)
         .list(carouselSizeSetting.get() - pinned.size)
     yield UblogPost.CarouselPosts(pinned, queue)
-
-  def postPreview(id: UblogPostId) =
-    colls.post.byId[UblogPost.PreviewPost](id, previewPostProjection)
 
   def recommend(blog: UblogBlog.Id, post: UblogPost)(using
       kid: KidMode,

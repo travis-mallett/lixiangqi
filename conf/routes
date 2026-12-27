@@ -179,6 +179,7 @@ GET   /@/:username/blog/drafts         controllers.Ublog.drafts(username: UserSt
 GET   /@/:username/blog/new            controllers.Ublog.form(username: UserStr)
 POST  /@/:username/blog/new            controllers.Ublog.create(username: UserStr)
 GET   /ublog/$id<\w{8}>/discuss        controllers.Ublog.discuss(id: UblogPostId)
+POST  /ublog/$id<\w{8}>/discuss        controllers.Ublog.createDiscussion(id: UblogPostId)
 GET   /ublog/$id<\w{8}>/redirect       controllers.Ublog.redirect(id: UblogPostId)
 GET   /ublog/$id<\w{8}>/edit           controllers.Ublog.edit(id: UblogPostId)
 POST  /ublog/$id<\w{8}>/edit           controllers.Ublog.update(id: UblogPostId)
