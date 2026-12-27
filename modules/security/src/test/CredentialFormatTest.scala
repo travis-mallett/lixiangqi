@@ -14,25 +14,35 @@ class CredentialFormatTest extends munit.FunSuite:
   private given Iso[String, String] = Iso(identity, identity)
   private val secret = Secret("test-key-棋")
 
-  test("the email proof and timestamped account links retain their encoded payloads and signatures"):
+  private val issued = millisToInstant(1725000000000L)
+  private val rollout = new StringToken.Transition(fuccess(Some(issued)))
+  private val now = () => issued.plus(1.minute)
+
+  test("frozen links remain readable for a bounded rollout and only the new format is issued"):
     // Fix the timestamp, nonce and lookup result to compare signatures independently of expiry.
     val magic = "YWxpY2V8MTcyNTAwMDAwMDAwMC9hYmNkZWZnaGlqa2xtbm9wQUJDREVGR0hJSktMTU5PUHw1OWUzZmE1ZDk2MDE0NA=="
     assertEquals(CryptoHash.sha256(magic), "d44abc91a4849ef52cc62417d036cb75d49c65098d87a0d9580790d1d23dbb6e")
     val fixtures = List(
-      ("alice@example.org", Some(10), "YWxpY2V8YjdhNDU4ZjBjYnwxMTM5OTdmZjgzZjI2Zg=="),
-      ("1725000000000/abcdefghijklmnopABCDEFGHIJKLMNOP", None, magic),
-      ("1725000000000", None, "YWxpY2V8MTcyNTAwMDAwMDAwMHwyYTZlM2RlMTZhNDg0ZQ=="),
-      ("1725000000000/abc", None, "YWxpY2V8MTcyNTAwMDAwMDAwMC9hYmN8OTJlZDZmNTljNTQ1ZjY=")
+      (StringToken.Purpose.EmailConfirm, "alice@example.org", "YWxpY2V8YjdhNDU4ZjBjYnwxMTM5OTdmZjgzZjI2Zg=="),
+      (StringToken.Purpose.Login, "", magic),
+      (StringToken.Purpose.Reopen, "", "YWxpY2V8MTcyNTAwMDAwMDAwMHwyYTZlM2RlMTZhNDg0ZQ=="),
+      (StringToken.Purpose.PasswordReset, "abc", "YWxpY2V8MTcyNTAwMDAwMDAwMC9hYmN8OTJlZDZmNTljNTQ1ZjY=")
     )
     scala.concurrent.Future
-      .traverse(fixtures): (current, size, expected) =>
-        val token = StringToken[String](secret, _ => fuccess(current), currentValueHashSize = size)
+      .traverse(fixtures): (purpose, current, expected) =>
+        val token = StringToken[String](secret, purpose, rollout, _ => fuccess(current), now)
+        val expired =
+          StringToken[String](secret, purpose, rollout, _ => fuccess(current), () => issued.plus(20.minutes))
         for
-          encoded <- token.make("alice")
           payload <- token.read(expected)
+          closed <- expired.read(expected)
+          encoded <- token.make("alice")
+          verified <- token.read(encoded)
         yield
-          assertEquals(encoded, expected)
           assertEquals(payload, Some("alice"))
+          assertEquals(closed, None)
+          assertEquals(verified, Some("alice"))
+          assertNotEquals(encoded, expected)
       .map(_ => ())
 
   test("the second factor browser binding preserves the derived key, payload and cookie"):
@@ -40,15 +50,18 @@ class CredentialFormatTest extends munit.FunSuite:
     assertEquals(derived.value, "6d738a31beeaea8f697eabf702bcec2f6cd7c07e99fabd8fc9eb943538ac90fa")
     val payload = TurnstileCookie.binding(derived, "alice", "test-象棋")
     assertEquals(payload, "4b29a9bba8a6de0a427696e9ce7105a1bb40495dd09bb564251ea554317caa8f")
-    val token = StringToken[String](derived, _ => fuccess("1725000000000"), currentValueHashSize = None)
-    token
-      .make(payload)
-      .map: result =>
-        assertEquals(
-          result,
-          "NGIyOWE5YmJhOGE2ZGUwYTQyNzY5NmU5Y2U3MTA1YTFiYjQwNDk1ZGQwOWJiNTY0" +
-            "MjUxZWE1NTQzMTdjYWE4ZnwxNzI1MDAwMDAwMDAwfGJkNmE2YjBiZTQxYjA5"
-        )
+    val token = StringToken[String](derived, StringToken.Purpose.Turnstile, rollout, clock = now)
+    val previous =
+      "NGIyOWE5YmJhOGE2ZGUwYTQyNzY5NmU5Y2U3MTA1YTFiYjQwNDk1ZGQwOWJiNTY0" +
+        "MjUxZWE1NTQzMTdjYWE4ZnwxNzI1MDAwMDAwMDAwfGJkNmE2YjBiZTQxYjA5"
+    for
+      old <- token.read(previous)
+      fresh <- token.make(payload)
+      current <- token.read(fresh)
+    yield
+      assertEquals(old, Some(payload))
+      assertNotEquals(fresh, previous)
+      assertEquals(current, Some(payload))
 
   test("HTTP and socket authentication use the same token id and signed bearer"):
     given Mode = Mode.Prod

@@ -6,7 +6,7 @@ import lila.common.CryptoHash
 import lila.core.email.{ UserStrOrEmail, NormalizedEmailAddress }
 import lila.core.security.{ ClearPassword, HashedPassword }
 import lila.db.dsl.{ *, given }
-import lila.user.{ AuthData, BSONFields as F, TotpToken, UserRepo }
+import lila.user.{ AuthData, BSONFields as F, RecoveryProof, TotpToken, UserRepo }
 
 case class LoginForm(username: UserStrOrEmail, password: ClearPassword, token: Option[String])
 case class PasswordAndToken(password: ClearPassword, token: Option[TotpToken])
@@ -87,14 +87,19 @@ final class Authenticator(
 
   def setPassword(id: UserId, p: ClearPassword): Funit = updatePassword($id(id), p).void
 
-  def resetPassword(user: User, p: ClearPassword): Fu[Boolean] =
-    updatePassword(userRepo.factorSelector(user) ++ userRepo.enabledSelect, p)
+  def resetPassword(user: User, p: ClearPassword, proof: RecoveryProof): Fu[Boolean] =
+    updatePassword(userRepo.resetLinkSelector(user, proof), p)
 
   private def updatePassword(selector: Bdoc, p: ClearPassword): Fu[Boolean] =
     userRepo.coll.update
       .one(
         selector,
-        $set(F.bpass -> passEnc(p).bytes) ++ $unset(F.salt, F.sha512, F.loginLink, F.loginLinkFailures)
+        $set(F.bpass -> passEnc(p).bytes, F.resetLink -> RecoveryProof.retired) ++ $unset(
+          F.salt,
+          F.sha512,
+          F.loginLink,
+          F.loginLinkFailures
+        )
       )
       .map(_.nModified == 1)
 

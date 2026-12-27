@@ -37,7 +37,8 @@ final class EmailConfirmMailer(
     userRepo: UserRepo,
     mailer: Mailer,
     routeUrl: RouteUrl,
-    tokenerSecret: Secret
+    tokenerSecret: Secret,
+    transition: StringToken.Transition
 )(using Executor, lila.core.i18n.Translator)
     extends EmailConfirm:
 
@@ -81,7 +82,12 @@ final class EmailConfirmMailer(
 
   private def check(token: String, consume: Boolean): Fu[EmailConfirm.Result] =
     // Verify the address snapshot again in the atomic confirmation write.
-    val reader = StringToken[UserId](tokenerSecret, id => userRepo.email(id).dmap(_.so(_.value)))
+    val reader = StringToken[UserId](
+      tokenerSecret,
+      StringToken.Purpose.EmailConfirm,
+      transition,
+      id => userRepo.email(id).dmap(_.so(_.value))
+    )
     reader
       .read(token)
       .flatMapz(userRepo.enabledById)
@@ -107,7 +113,12 @@ final class EmailConfirmMailer(
                     case _ => fuccess(NotFound)
 
   private def tokener(email: EmailAddress) =
-    StringToken[UserId](tokenerSecret, _ => fuccess(email.value))
+    StringToken[UserId](
+      tokenerSecret,
+      StringToken.Purpose.EmailConfirm,
+      transition,
+      _ => fuccess(email.value)
+    )
 
 final class EmailConfirmByUserSend(
     securityForm: SecurityForm,

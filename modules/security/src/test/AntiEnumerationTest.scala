@@ -198,7 +198,14 @@ class RecoveryIdentityTest extends TwoFactorFixture:
     fixture(): (users, _, user) =>
       val email = EmailAddress("alice@example.org")
       val name = UserStr(user.username.value)
-      val reopen = Reopen(null, null, users, _ => fail("unexpected mail"), Secret("fixture"))(using
+      val reopen = Reopen(
+        null,
+        null,
+        users,
+        _ => fail("unexpected mail"),
+        Secret("fixture"),
+        StringToken.Transition.closed
+      )(using
         summon[Executor],
         null
       )

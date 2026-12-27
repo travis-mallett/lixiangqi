@@ -586,7 +586,8 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   private def servePasswordResetConfirm(token: String, variant: AuthVariant)(using Context) =
     given Option[AuthCustomUi] = authCustomUi(variant)
     env.security.passwordReset
-      .confirm(token)
+      .preview(token)
+      .map2(_._1)
       .flatMap:
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenFail").increment()
@@ -604,23 +605,23 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
   private def servePasswordResetConfirmApply(token: String, variant: AuthVariant)(using ctx: BodyContext[?]) =
     given Option[AuthCustomUi] = authCustomUi(variant)
     env.security.passwordReset
-      .confirm(token)
+      .preview(token)
       .flatMap:
         case None =>
           lila.mon.user.auth.passwordResetConfirm("tokenPostFail").increment()
           notFound
-        case Some(user) if user.enabled.no =>
+        case Some((user, proof)) if user.enabled.no =>
           confirmAccountCode(fuccess(Some(user)), resetTitle(user), resetTarget(token, variant))(
-            env.security.accountRecovery.appeal(user, Some(submittedCode))
+            env.security.accountRecovery.appeal(user, Some(submittedCode), proof)
           )(notFound)(_ => authenticateAppealUser(user, Redirect(_)))
-        case Some(user) if !AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
+        case Some((user, _)) if !AccountConfirmation.accepted(ctx.userId, user.id, ctx.body) =>
           accountCodePreview(user, resetTitle(user), resetTarget(token, variant))
-        case Some(user)
+        case Some((user, _))
             if AccountConfirmation
               .switchFrom(user)
               .isDefined && !AccountConfirmation.hasField(ctx.body, "newPasswd1") =>
           resetPasswordForm(user, token, variant)
-        case Some(user) =>
+        case Some((user, proof)) =>
           given Me = Me(user)
           val form = forms.passwdResetForMe
           def invalid(err: Form[?]) =
@@ -630,7 +631,7 @@ final class Auth(env: Env, accountC: => Account) extends LilaController(env):
             data =>
               HasherRateLimit:
                 env.security.accountRecovery
-                  .reset(user, ClearPassword(data.newPasswd1), data.token)
+                  .reset(user, ClearPassword(data.newPasswd1), data.token, proof)
                   .flatMap:
                     case Recovery.Expired => notFound
                     case Recovery.Challenge(_) =>

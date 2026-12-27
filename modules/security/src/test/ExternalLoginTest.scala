@@ -20,11 +20,11 @@ class ExternalLoginTest extends munit.FunSuite:
     val profile = Json.obj("id" -> "opaque", "username" -> "player")
     assertEquals(readIdentity("pychess", profile).map(_.key), Some("pychess:opaque"))
     assertEquals(readIdentity("pychess", Json.obj("username" -> "player")), None)
-    val provider = Provider("pychess", "PyChess", "", "", "", "", None, "")
+    val provider = Provider("pychess", "PyChess", "", "", None, "", None, "")
     assertEquals(provider.linkedAccountName(List("pychess:opaque")), "PyChess")
 
   test("linked account labels identify chess handles without exposing opaque provider subjects"):
-    def provider(id: String, name: String) = Provider(id, name, "", "", "", "", None, "")
+    def provider(id: String, name: String) = Provider(id, name, "", "", None, "", None, "")
     val linked = List("lichess:dweeberkitty", "lishogi:player", "google:private-subject", "zalo:private-id")
     assertEquals(provider("lichess", "Lichess").linkedAccountName(linked), "Lichess (dweeberkitty)")
     assertEquals(provider("lishogi", "Lishogi").linkedAccountName(linked), "Lishogi (player)")
@@ -172,11 +172,18 @@ class ExternalLoginTest extends munit.FunSuite:
         EmailAddress("test@example.org"),
         false
       )
+      val googleVerifier = GoogleNativeLogin(
+        ws,
+        new lila.memo.CacheApi,
+        () => Some("test"),
+        s"http://127.0.0.1:${server.getAddress.getPort}/keys"
+      )
       val service = ExternalLogin(
         Configuration("security.external.google.credentials_file" -> ""),
         net,
         ws,
-        new lila.memo.CacheApi
+        new lila.memo.CacheApi,
+        googleVerifier
       )
       val credentials = java.nio.file.Files.createTempFile("zalo-oauth-test", ".json")
       val nativeOwner = UserId("native-owner")
@@ -213,7 +220,8 @@ class ExternalLoginTest extends munit.FunSuite:
           ),
           net,
           ws,
-          new lila.memo.CacheApi
+          new lila.memo.CacheApi,
+          googleVerifier
         )
         assertEquals(
           configured(credentials.toString).providers.map(_.id),
@@ -237,7 +245,7 @@ class ExternalLoginTest extends munit.FunSuite:
         "Lichess",
         s"$base/authorize",
         s"$base/token",
-        s"$base/account",
+        Some(s"$base/account"),
         "test-client",
         Some("test-secret"),
         ""
@@ -261,7 +269,7 @@ class ExternalLoginTest extends munit.FunSuite:
       val pychess = provider.copy(
         id = "pychess",
         name = "PyChess",
-        accountUrl = s"$base/api/oauth/account",
+        accountUrl = Some(s"$base/api/oauth/account"),
         secret = None
       )
       val login = service.begin(pychess, "browser", Purpose.Login, "/oauth")
@@ -277,7 +285,7 @@ class ExternalLoginTest extends munit.FunSuite:
         id = "zalo",
         name = "Zalo",
         tokenUrl = s"$base/zalo/token",
-        accountUrl = s"$base/zalo/account"
+        accountUrl = Some(s"$base/zalo/account")
       )
       val zaloParams = query(
         URI
@@ -286,7 +294,11 @@ class ExternalLoginTest extends munit.FunSuite:
           )
           .getRawQuery
       )
-      assertEquals(zaloParams.keySet, Set("app_id", "redirect_uri", "state", "code_challenge"))
+      assertEquals(
+        zaloParams.keySet,
+        Set("app_id", "redirect_uri", "state", "code_challenge", "code_challenge_method")
+      )
+      assertEquals(zaloParams("code_challenge_method"), "S256")
       assertEquals(zaloParams("app_id"), "test-client")
       assertEquals(zaloParams("redirect_uri"), "https://local.test/auth/external/zalo/callback")
       val linked = finish(zaloParams("state"), p = zalo)

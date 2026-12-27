@@ -64,13 +64,13 @@ final class TurnstileSkip extends Turnstile:
   protected def verify(response: String)(using req: RequestHeader) = fuccess(Turnstile.Result.Disabled)
 
 // Don't require a second captcha check for 2fa
-final class TurnstileCookie(loginSecret: Secret)(using Executor):
+final class TurnstileCookie(loginSecret: Secret, transition: StringToken.Transition)(using Executor):
   // A separate, domain-specific key without rotating browser credentials.
   private val secret = Secret(CryptoHash.Hmac(loginSecret.value).sha256("lixiangqi/turnstile-cookie/v1"))
   private type Token = String
   private val cookie = BrowserBinding("tts")
   private given Iso[String, Token] = Iso(identity, identity)
-  private val tokener = StringToken.withLifetime[Token](secret, 600.seconds)
+  private val tokener = StringToken[Token](secret, StringToken.Purpose.Turnstile, transition)
   def create(login: LoginForm) =
     for token <- tokener.make(serialize(login))
     yield cookie.make(token)

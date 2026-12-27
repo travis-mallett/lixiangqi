@@ -14,10 +14,11 @@ final class LoginToken(
     recovery: AccountRecovery,
     userRepo: UserRepo,
     routeUrl: RouteUrl,
-    tokenerSecret: Secret
+    tokenerSecret: Secret,
+    transition: StringToken.Transition
 )(using Executor, lila.core.i18n.Translator):
 
-  private val tokener = LoginToken.tokener(tokenerSecret)
+  private val tokener = LoginToken.tokener(tokenerSecret, transition)
 
   def send(user: User, email: EmailAddress)(using referrer: Option[ValidReferrer]): Funit =
     tokener.make(user.id).flatMap { token =>
@@ -59,12 +60,7 @@ ${trans.common_orPaste.txt()}"""),
     recovery.login(user, CryptoHash.sha256(token), code)
 
 private[security] object LoginToken:
-  def tokener(secret: Secret)(using Executor) =
-    StringToken[UserId](
-      secret = secret,
-      getCurrentValue =
-        _ => fuccess(StringToken.DateStr.toStr(nowInstant) + "/" + scalalib.SecureRandom.nextString(32)),
-      currentValueHashSize = None,
-      valueChecker = StringToken.ValueChecker.Custom: (_, stamp) =>
-        fuccess(StringToken.DateStr.valueCheck(stamp.takeWhile(_ != '/'), 10.minutes))
-    )
+  def tokener(secret: Secret, transition: StringToken.Transition = StringToken.Transition.closed)(using
+      Executor
+  ) =
+    StringToken[UserId](secret, StringToken.Purpose.Login, transition)

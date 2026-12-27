@@ -4,9 +4,19 @@ import lila.core.email.NormalizedEmailAddress
 import lila.core.net.IpAddress
 import lila.core.security.ClearPassword
 import lila.memo.RateLimit
-import lila.user.{ TotpToken, UserRepo }
+import lila.user.{ RecoveryProof, TotpToken, UserRepo }
 
 object AccountRecovery:
+  private[security] def readProof[A](tokener: StringToken[A], token: String)(using
+      Executor
+  ): Fu[Option[(A, RecoveryProof)]] =
+    tokener
+      .checked(token)
+      .map2: checked =>
+        val proof = if checked.legacy then RecoveryProof.Legacy
+        else RecoveryProof.Issued(lila.common.CryptoHash.sha256(token))
+        checked.payload -> proof
+
   enum Result[+A]:
     case Expired
     case Challenge(invalid: Boolean)
@@ -66,17 +76,18 @@ final class AccountRecovery(users: UserRepo, totp: TotpVerifier, authenticator: 
             if _ then Challenge(true) else Expired
       case other => fuccess(other)
 
-  def reset(user: User, password: ClearPassword, code: TotpToken): Fu[Result[User]] =
+  def reset(user: User, password: ClearPassword, code: TotpToken, proof: RecoveryProof): Fu[Result[User]] =
     confirm(user, Some(code)):
-      authenticator.resetPassword(user, password).map(_.option(user))
+      authenticator.resetPassword(user, password, proof).map(_.option(user))
 
-  def appeal(user: User, code: Option[TotpToken]): Fu[Result[User]] =
-    confirm(user, code)(fuccess(Some(user)))
+  def appeal(user: User, code: Option[TotpToken], proof: RecoveryProof): Fu[Result[User]] =
+    confirm(user, code):
+      users.consumeAppealLink(user, proof).map(_.option(user))
 
-  def reopen(user: User, code: Option[TotpToken]): Fu[Result[User]] =
+  def reopen(user: User, code: Option[TotpToken], proof: RecoveryProof): Fu[Result[User]] =
     confirm(user, code):
       users
-        .reopenWithEmail(user)
+        .reopenWithEmail(user, proof)
         .map: reopened =>
           Option.when(reopened):
             lila.common.Bus.pub(lila.core.security.ReopenAccount(user))
@@ -85,14 +96,15 @@ final class AccountRecovery(users: UserRepo, totp: TotpVerifier, authenticator: 
   def changeEmail(
       user: User,
       next: EmailAddress,
-      code: Option[TotpToken]
+      code: Option[TotpToken],
+      proof: RecoveryProof
   ): Fu[Result[(Me, Option[EmailAddress], EmailAddress)]] =
     confirm(user, code):
       users
         .email(user.id)
         .flatMap: previous =>
           users
-            .confirmEmailChange(user, previous, next)
+            .confirmEmailChange(user, previous, next, proof)
             .map: changed =>
               Option.when(changed):
                 logger.info(s"Changed email for ${user.id}")
