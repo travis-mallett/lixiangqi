@@ -98,6 +98,9 @@ function wireMarkdownTextarea(markdown: HTMLElement) {
     preview.innerHTML = '';
     textarea.focus();
   });
+  textarea.addEventListener('invalid', () => {
+    if (previewTab.classList.contains('active')) writeTab.click();
+  });
   if (!markdown.dataset.imageUploadUrl) return;
 
   uploadBtn?.addEventListener('click', () => {

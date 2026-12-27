@@ -94,9 +94,14 @@
     position: relative;
   }
 
+  &:has(.preview.active) textarea {
+    visibility: hidden;
+  }
+
   .comment-preview {
     position: absolute;
-    inset: 1px;
+    inset: 0;
+    border: $border;
     overflow-x: hidden;
     overflow-y: auto;
     padding: 0.8em 1em 0;

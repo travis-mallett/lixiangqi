@@ -32,6 +32,22 @@ for (const [index, mode] of ['ordinary', 'forum'].entries()) {
     return output;
   }
 
+  test(`${mode} previews reveal an invalid draft for correction`, async () => {
+    const output = await preview('Unfinished draft');
+    const form = document.forms[index];
+    const input = form.querySelector('textarea')!;
+    input.setCustomValidity('Unfinished');
+    try {
+      assert.equal(input.checkValidity(), false);
+      assert.equal(document.activeElement, input);
+      assert.ok(form.querySelector('.write.active'));
+      assert.ok(output.classList.contains('none'));
+      assert.equal(input.value, 'Unfinished draft');
+    } finally {
+      input.setCustomValidity('');
+    }
+  });
+
   test(`${mode} previews show HTML as text`, async () => {
     const output = await preview(
       '<form><img src="/pic"><iframe></iframe><style>p{}</style><svg></svg><script>test</script></form>',
