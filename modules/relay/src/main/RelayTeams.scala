@@ -13,7 +13,6 @@ import lila.xiangqi.Xiangqi.{ Score as Points, Side, BySide }
 
 import lila.core.playerDirectory.{ PlayerToken, Tokenize }
 import lila.study.ChapterPreview
-import lila.study.StudyPlayer
 import lila.relay.RelayGroup.ScoreGroup
 
 type TeamName = String
@@ -65,8 +64,8 @@ object RelayTeam:
   extension (players: Iterable[RelayPlayer])
     def allGamesFinished: Boolean = players.forall(_.games.forall(_.points.isDefined))
   case class TeamWithGames(name: TeamName, players: RelayPlayer.RelayPlayers):
-    def add(player: RelayPlayer) =
-      player.id.fold(this): id =>
+    def add(player: RelayPlayer): Option[TeamWithGames] =
+      player.id.map: id =>
         copy(players =
           players.updated(
             id,
@@ -77,7 +76,6 @@ object RelayTeam:
   case class Pair[A](a: A, b: A):
     def is(p: Pair[A]) = (a == p.a && b == p.b) || (a == p.b && b == p.a)
     def map[B](f: A => B) = Pair(f(a), f(b))
-    def bimap[B](f: A => B, g: A => B) = Pair(f(a), g(b))
     def permutations: Pair[PairOf[A]] = Pair((a, b), (b, a))
     def forall(f: A => Boolean) = f(a) && f(b)
     def find(f: A => Boolean): Option[A] = if f(a) then Some(a) else if f(b) then Some(b) else None
@@ -94,20 +92,15 @@ object RelayTeam:
       teamCustomScoring: Option[RelayRound.CustomScoring]
   ):
     def is(teamNames: Pair[TeamName]) = teams.map(_.name).is(teamNames)
-    def add(
-        chap: ChapterPreview,
-        playerAndTeam: Pair[(StudyPlayer, TeamName)],
-        game: BySide[RelayPlayer.Game]
-    ): TeamMatch =
-      val t0Color = if playerAndTeam.a._2 == teams.a.name then Side.Red else Side.Black
-      val wPOV = game(t0Color)
-      val bPOV = game(!t0Color)
-      val wPlayer = RelayPlayer.empty(wPOV.opponent).copy(score = wPOV.playerScore, games = Vector(wPOV))
-      val bPlayer = RelayPlayer.empty(bPOV.opponent).copy(score = bPOV.playerScore, games = Vector(bPOV))
-      copy(
-        games = TeamGame(chap.id, t0Color) :: games,
-        teams = teams.bimap(_.add(wPlayer), _.add(bPlayer))
-      )
+    // A partial lineup must never award points or record a game for only one team.
+    def add(redTeam: TeamName, game: BySide[RelayPlayer.Game]): Option[TeamMatch] =
+      val first = if redTeam == teams.a.name then Side.Red else Side.Black
+      def addPlayer(team: TeamWithGames, pov: RelayPlayer.Game) =
+        team.add(RelayPlayer.empty(pov.opponent).copy(score = pov.playerScore, games = Vector(pov)))
+      for
+        a <- addPlayer(teams.a, game(first))
+        b <- addPlayer(teams.b, game(!first))
+      yield copy(games = TeamGame(game.red.id, first) :: games, teams = Pair(a, b))
     def swap = copy(teams = teams.reverse, games = games.map(_.swap))
     def pointsPair: Option[Pair[Points]] =
       teams
@@ -220,11 +213,7 @@ final class RelayTeamTable(
             Nil,
             round.teamCustomScoring
           )
-          m1 = m0.add(
-            chap,
-            Pair(players.red.player -> teams.a, players.black.player -> teams.b),
-            game
-          )
+          m1 <- m0.add(teams.a, game)
           newTable = m1 :: table.filterNot(_.is(teams))
         yield newTable) | table
 

@@ -73,8 +73,15 @@ object StudyPgnTags:
       }
     )
 
+  def cleanPlayerName(value: String): Option[String] =
+    val clean = value.trim
+    Option.when(clean.nonEmpty && clean != "?" && !clean.equalsIgnoreCase("unknown"))(clean)
+
   def names(tags: Tags): BySide[Option[PlayerName]] =
-    BySide(tags("Red").map(PlayerName.apply), tags("Black").map(PlayerName.apply))
+    // A manual chapter edit can restore placeholders removed during broadcast import.
+    def name(key: String) = tags(key).flatMap(cleanPlayerName).map(PlayerName.apply)
+    BySide(name("Red"), name("Black"))
+
   def ratings(tags: Tags): BySide[Option[IntRating]] =
     BySide(
       tags("RedElo").flatMap(_.toIntOption).map(IntRating.apply),
@@ -153,8 +160,6 @@ object StudyPgnTags:
     else tags
 
   val clockTags: Set[TagType] = Set(RedClock, Tag.BlackClock)
-
-  private val unknownValues = Set("", "?", "unknown")
 
   private val sortedTypes: List[TagType] =
     import Tag.*

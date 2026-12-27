@@ -146,22 +146,102 @@ class RelayPlayerTest extends munit.FunSuite:
         ongoing = points == "*"
       )
       RelayPlayer.empty(dummyPlayer(name, 2000)).copy(score = game.playerScore, games = Vector(game))
-    val team = RelayTeam
-      .TeamWithGames("North", scala.collection.immutable.SeqMap.empty)
-      .add(result("Li", "board001", "1-0"))
-      .add(result("Gu", "board002", "1-0"))
-      .add(result("Li", "board003", "1/2-1/2"))
-      .add(result("Li", "board004", "*"))
+    def teamWithGames(name: String, players: RelayPlayer*) =
+      players.foldLeft(RelayTeam.TeamWithGames(name, scala.collection.immutable.SeqMap.empty)): (team, p) =>
+        team.add(p).getOrElse(fail("Missing player identity"))
+    val team = teamWithGames(
+      "North",
+      result("Li", "board001", "1-0"),
+      result("Gu", "board002", "1-0"),
+      result("Li", "board003", "1/2-1/2"),
+      result("Li", "board004", "*")
+    )
     val player = team.players("Li")
     assertEquals(player.games.map(_.id.value), Vector("board001", "board003", "board004"))
     assertEquals(player.score, Some(1.5f))
     assertEquals(team.points, Some(2.5f))
 
     val scoring = Some(CustomScoring(CustomPoints(3f), CustomPoints(1f)))
-    val custom = RelayTeam
-      .TeamWithGames("South", scala.collection.immutable.SeqMap.empty)
-      .add(result("Ma", "board005", "*", scoring))
-      .add(result("Ma", "board006", "1-0", scoring))
-      .add(result("Ma", "board007", "1/2-1/2", scoring))
+    val custom = teamWithGames(
+      "South",
+      result("Ma", "board005", "*", scoring),
+      result("Ma", "board006", "1-0", scoring),
+      result("Ma", "board007", "1/2-1/2", scoring)
+    )
     assertEquals(custom.players("Ma").score, Some(4f))
     assertEquals(custom.points, Some(4f))
+
+  test("team matches count both players or neither, including games in progress"):
+    import chess.format.pgn.PgnStr
+    import lila.core.playerDirectory.{ Federation, RatingCategory }
+    import lila.study.{ MultiPgn, StudyPlayer }
+    import lila.xiangqi.Xiangqi.{ Side, Score as Points }
+    import RelayTeam.*
+    given Federation.Guess = _ => None
+
+    val empty = TeamMatch(
+      RelayRoundId("round001"),
+      Pair("North", "South").map(TeamWithGames(_, scala.collection.immutable.SeqMap.empty)),
+      Nil,
+      None
+    )
+    def add(m: TeamMatch, red: String, black: String, result: String, ids: String = "") =
+      val pgn = PgnStr(s"""[Red "$red"]
+                          |[Black "$black"]
+                          |[RedTeam "North"]
+                          |[BlackTeam "South"]
+                          |[Result "$result"]
+                          |$ids
+                          |
+                          |1. a4a5 h10g8 $result""".stripMargin)
+      val game = RelayFetch.multiPgnToGames.either(MultiPgn(List(pgn))).fold(e => fail(e.getMessage), _.head)
+      for
+        players <- StudyPlayer.fromTags(game.tags)
+        redTeam <- players.red.team
+        games = players.mapWithSide: (side, player) =>
+          RelayPlayer.Game(
+            m.roundId,
+            StudyChapterId(s"board00${m.games.size + 1}"),
+            player,
+            side,
+            game.points,
+            chess.Rated.No,
+            RatingCategory.standard,
+            unplayed = false,
+            ongoing = game.points.isEmpty
+          )
+        updated <- m.add(redTeam, games)
+      yield updated
+
+    val draw = add(empty, "Li", "Wang", "1/2-1/2").get
+    assertEquals(draw.pointsPair, Some(Pair(Points.Half, Points.Half)))
+    assertEquals(draw.teams.map(_.points), Pair(Option(0.5f), Option(0.5f)))
+    for result <- List("1/2-1/2", "*") do
+      assertEquals(add(draw, "Zhao", "?", result), None)
+      assertEquals(add(draw, "unknown", "Chen", result), None)
+      assertEquals(add(draw, "?", "?", result), None)
+
+    for placeholder <- List("?", "Unknown", "  ") do
+      val tags = chess.format.pgn.Tags(
+        List(chess.format.pgn.Tag("Red", "Li"), chess.format.pgn.Tag("Black", placeholder))
+      )
+      val players = StudyPlayer.fromTags(tags).get
+      assertEquals(players.red.id, Some("Li"))
+      assertEquals(players.black.id, None)
+
+    val blackId = """[BlackPlayerId "wxf:chen"]"""
+    val live = add(draw, "Zhao", "?", "*", blackId).get
+    assertEquals(live.games.map(_.pov), List(Side.Red, Side.Red))
+    assertEquals(live.pointsPair, None)
+    assert(live.povMatches.forall(m => !m.isFinished))
+    assert(live.teams.b.players.contains("wxf:chen"))
+
+    val done = add(draw, "Zhao", "?", "1/2-1/2", blackId).get
+    assertEquals(done.teams.map(_.points), Pair(Option(1f), Option(1f)))
+    assertEquals(done.pointsPair, Some(Pair(Points.Half, Points.Half)))
+    assert(done.povMatches.forall(_.isFinished))
+
+    val reversed = add(draw.swap, "Zhao", "?", "1-0", blackId).get
+    assertEquals(reversed.games.head.pov, Side.Black)
+    assertEquals(reversed.teams.map(_.points), Pair(Option(0.5f), Option(1.5f)))
+    assertEquals(reversed.pointsPair, Some(Pair(Points.Zero, Points.One)))

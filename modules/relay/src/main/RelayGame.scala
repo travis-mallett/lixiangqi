@@ -95,10 +95,7 @@ private object RelayGame:
   private def cleanOrRemovePlayerNames(tags: Tags) = tags.map:
     _.flatMap: tag =>
       if tag.name != StudyPgnTags.Red && tag.name != Tag.Black then tag.some
-      else
-        val clean = tag.value.trim
-        Option.when(clean.nonEmpty && clean != "?" && !clean.equalsIgnoreCase("unknown")):
-          tag.copy(value = clean)
+      else StudyPgnTags.cleanPlayerName(tag.value).map(clean => tag.copy(value = clean))
 
   def toggleUnplayedTermination(tags: Tags, set: Boolean) =
     if set
