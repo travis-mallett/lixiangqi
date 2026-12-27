@@ -70,6 +70,69 @@ class XiangqiAnnotationsTest extends munit.FunSuite:
     assertEquals(parsed.evaluation, Some(Evaluation(Some(-23), None, Some(19))))
     assertEquals(XiangqiAnnotations.parse(render(parsed)), Right(parsed))
 
+  test("adjacent directives round trip quoted brackets, escaped quotes and backslashes"):
+    val annotated =
+      """[%comment {"text":"A \"quote\" and ] and \\","id":"note","by":{"kind":"site"}}]""" +
+        "[%csl Ga1][%cal Ri10i9][%clk\t0:01:02.34][%emt 0:00:01.56][%eval -0.23,19]" +
+        """[%study {"forceVariation":true}][%nodeResult *]"""
+    val expected = Parsed(
+      comments = Vector(Comment("A \"quote\" and ] and \\", Some("note"), Some(Author("site")))),
+      shapes = Vector(Shape.Circle("green", Square(0, 1)), Shape.Arrow("red", Square(8, 10), Square(8, 9))),
+      clock = Some(6234),
+      elapsed = Some(156),
+      evaluation = Some(Evaluation(Some(-23), None, Some(19))),
+      study = Some(Study(forceVariation = true)),
+      nodeResult = Some(RecordedResult(None))
+    )
+    assertEquals(parse(annotated), expected)
+    assertEquals(XiangqiAnnotations.parse(render(expected)), Right(expected))
+
+  test("inline title quotes and escapes preserve the body and following annotations"):
+    List(
+      """[%title Measure 6"] Body""",
+      """[%title Position "A\] B] Body""",
+      """[%title A" \\] Body"""
+    ).foreach: body =>
+      val parsed = parse(s"$body [%clk 0:00:15][%eval 0.25][%csl Ga1]")
+      assertEquals(parsed.comments, Vector(Comment(body)))
+      assertEquals(parsed.clock, Some(1500))
+      assertEquals(parsed.evaluation, Some(Evaluation(Some(25), None)))
+      assertEquals(parsed.shapes, Vector(Shape.Circle("green", Square(0, 1))))
+      assertEquals(XiangqiAnnotations.parse(render(parsed)), Right(parsed))
+
+  test("raw comment blocks and stripped prose have independent limits"):
+    val directive = "[%clk 0:00:01]"
+    val atLimit = " " * (32_768 - directive.length) + directive
+    assertEquals(parse(atLimit).clock, Some(100))
+    assertEquals(
+      XiangqiAnnotations.parse(Vector(atLimit + " ")),
+      Left("Comments including annotations must contain at most 32768 characters")
+    )
+    val prose = "x" * 4000
+    assertEquals(parse(prose + directive).comments, Vector(Comment(prose)))
+    assertEquals(
+      XiangqiAnnotations.parse(Vector(prose + "x" + directive)),
+      Left("Comments must contain at most 4000 characters")
+    )
+
+  test("unclosed directives and oversized raw comments fail promptly"):
+    List(
+      "[%clk " + " " * 30_000,
+      "[%a " * 8192,
+      "[%clk " + " " * 499_994,
+      "[%a " * 125_000
+    ).foreach: comment =>
+      val input = Vector(comment)
+      // Measure only parsing and allow for an occasional pause on shared runners.
+      val timings = Vector.fill(3):
+        val start = System.nanoTime()
+        val result = XiangqiAnnotations.parse(input)
+        val elapsed = System.nanoTime() - start
+        assert(result.isLeft)
+        elapsed
+      val limit = if comment.length > 32_768 then 25_000_000L else 50_000_000L
+      assert(timings.min < limit, s"Parsing ${comment.length} characters took $timings ns")
+
   test("mate evaluations and maximum clocks round trip"):
     val parsed = Parsed(clock = Some(Int.MaxValue), evaluation = Some(Evaluation(None, Some(-7), Some(30))))
     assertEquals(XiangqiAnnotations.parse(render(parsed)), Right(parsed))
@@ -86,6 +149,8 @@ class XiangqiAnnotationsTest extends munit.FunSuite:
       "[%cal Gi10j10]",
       "[%csl]",
       "[%cal Gi10i9",
+      "[%comment \"unfinished ]",
+      "[%study \"trailing escape\\",
       "[%clk 0:60:00]",
       "[%clk -1:00:00]",
       "[%clk 999999999:00:00]",
