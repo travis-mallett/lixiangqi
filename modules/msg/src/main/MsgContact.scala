@@ -28,6 +28,18 @@ private case class Contact(
   def isGranted(perm: Permission.Selector) = Granter.ofDbKeys(perm, ~roles)
   def seenRecently = seenAt.exists(_.isAfter(nowInstant.minusHours(1)))
 
+private object Contact:
+  def fromUser(u: lila.core.user.User): Contact =
+    Contact(
+      id = u.id,
+      kid = Some(u.kid.yes),
+      marks = Some(u.marks),
+      roles = Some(u.roles),
+      createdAt = u.createdAt,
+      seenAt = u.seenAt,
+      enabled = Some(u.enabled.yes)
+    )
+
 private case class Contacts(orig: Contact, dest: Contact):
   def hasKid = orig.isKid || dest.isKid
   def activeAdults = !hasKid && !any(c => !c.enabled.contains(true))

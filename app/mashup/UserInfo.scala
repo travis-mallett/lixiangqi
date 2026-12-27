@@ -46,20 +46,27 @@ object UserInfo:
       relation: Option[lila.relation.Relation],
       notes: List[lila.user.Note],
       followable: Boolean,
-      blocked: Boolean
+      blocked: Boolean,
+      messageable: Boolean
   )
 
   final class SocialApi(
       relationApi: RelationApi,
       noteApi: lila.user.NoteApi,
-      prefApi: lila.pref.PrefApi
+      prefApi: lila.pref.PrefApi,
+      msgApi: lila.msg.MsgApi
   )(using Executor):
     def apply(u: User)(using ctx: Context): Fu[Social] =
+      val blocked =
+        ctx.userId.so(myId => relationApi.fetchBlocks(u.id, myId).mon(lila.mon.user.segment("blocks")))
       (
         ctx.userId.so(relationApi.fetchRelation(_, u.id).mon(lila.mon.user.segment("relation"))),
         ctx.useMe(noteApi.getForMyPermissions(u).mon(lila.mon.user.segment("notes"))),
         ctx.isAuth.so(prefApi.followable(u.id).mon(lila.mon.user.segment("followable"))),
-        ctx.userId.so(myId => relationApi.fetchBlocks(u.id, myId).mon(lila.mon.user.segment("blocks")))
+        blocked,
+        ctx.me
+          .filter(me => u.isnt(me) && !u.isBot)
+          .so(me => msgApi.canMessageFromProfile(me.value, u, blocked))
       ).mapN(Social.apply)
 
   case class NbGames(

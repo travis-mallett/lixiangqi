@@ -84,6 +84,17 @@ final class MsgApi(
     val selected = $inIds(ids.map(MsgThread.id(me, _)))
     contactThreads(before, max, if unread then $or(selected, MsgThread.unreadFor(me.userId)) else selected)
 
+  def canMessageFromProfile(orig: UserId, dest: UserId, blocked: Fu[Boolean]): Fu[Boolean] =
+    contactApi.contacts(orig, dest).flatMapz(security.may.fromProfile(_, blocked))
+
+  // Profile rendering already loaded both accounts.
+  def canMessageFromProfile(
+      orig: lila.core.user.User,
+      dest: lila.core.user.User,
+      blocked: Fu[Boolean]
+  ): Fu[Boolean] =
+    security.may.fromProfile(Contacts(Contact.fromUser(orig), Contact.fromUser(dest)), blocked)
+
   def convoWithMe(username: UserStr, before: Option[InboxCursor] = None)(using me: Me): Fu[Option[MsgConvo]] =
     val userId = username.id
     val threadId = MsgThread.id(me, userId)

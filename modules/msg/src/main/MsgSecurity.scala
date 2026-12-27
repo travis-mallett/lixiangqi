@@ -174,6 +174,13 @@ final private class MsgSecurity(
       contactApi.contacts(orig, dest).flatMapz { post(_) }
 
     def post(contacts: Contacts, group: Option[GroupPolicy] = None): Fu[Boolean] =
+      check(contacts, group, relationApi.fetchBlocks(contacts.dest.id, contacts.orig.id))
+
+    // Rendering a profile already requires this lookup. Sends always check the current relation.
+    def fromProfile(contacts: Contacts, blocked: Fu[Boolean]): Fu[Boolean] =
+      check(contacts, None, blocked)
+
+    private def check(contacts: Contacts, group: Option[GroupPolicy], blocked: => Fu[Boolean]): Fu[Boolean] =
       (
         !contacts.dest.isLichess &&
           (!contacts.any(_.marks.exists(_.isolate)) ||
@@ -183,7 +190,7 @@ final private class MsgSecurity(
           group match
             case Some(g) => fuccess(!g.hasBot)
             case None =>
-              relationApi.fetchBlocks(contacts.dest.id, contacts.orig.id).not >>&
+              blocked.not >>&
                 (create(contacts) >>| reply(contacts)) >>&
                 userCache.getBotIds.map { botIds => !contacts.userIds.exists(botIds.contains) }
         })
