@@ -258,14 +258,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
         level <- (body \ "level").asOpt[Int]
         elapsed <- (body \ "elapsed").asOpt[Long]
         config <- configFrom(body).toOption
-        raw <- (body \ "events").asOpt[Vector[JsObject]].filter(_.size <= lila.threeKingdoms.Rules.maxPlies)
-        events <- raw.traverse: e =>
-          for
-            action <- (e \ "action").asOpt[String].filter(_.length <= 80)
-            actor <- (e \ "actor").asOpt[String].flatMap(Kingdom.fromKey)
-            at <- (e \ "at").asOpt[Long]
-            clocks <- (e \ "clocks").asOpt[Vector[Long]]
-          yield lila.threeKingdoms.RecordedAction(action, actor, at, clocks)
+        events <- (body \ "events").asOpt(using LocalCompletion.eventsReads)
         submission = nonce.map: key =>
           val scope =
             ctx.req.session.get(env.security.api.sessionIdKey).fold(s"ip:${ctx.ip}")(sid => s"session:$sid")
@@ -290,7 +283,7 @@ final class ThreeKingdoms(env: Env) extends LilaController(env):
           .map(_ => "invalidClock")
           .map(_.contains(true))
         opponents <- (body \ "opponents")
-          .asOpt[Vector[String]]
+          .asOpt[Vector[String]](using lila.common.Json.boundedVectorReads(2))
           .filter(v => v.size == (if publicSeek then 0 else 2 - botLevel.size) && v.forall(_.length <= 30))
           .toRight("chooseTwoDifferentPlayers")
       yield (config, opponents.map(s => UserId(s.trim.toLowerCase)), botLevel, side, publicSeek)

@@ -104,7 +104,9 @@ object XiangqiBook:
       moves: Vector[Move],
       gameResult: Xiangqi.Result
   )
-  given Reads[Request] = Json.reads
+  given Reads[Request] =
+    given Reads[Vector[Xiangqi.Uci]] = lila.common.Json.boundedVectorReads(1024)
+    Json.reads
   given OWrites[Move] = Json.writes
   given OWrites[Result] = Json.writes
 

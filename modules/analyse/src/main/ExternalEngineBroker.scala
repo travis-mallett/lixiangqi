@@ -35,37 +35,53 @@ final class ExternalEngineBroker(api: ExternalEngineApi)(using Executor, Schedul
 
   private val jobs = mutable.LinkedHashMap.empty[String, Job]
 
-  def analyse(id: String, input: Request): Fu[Either[Error, Source[JsObject, NotUsed]]] =
-    if !id.matches("eei_[A-Za-z0-9]{12}") || input.clientSecret.length > 128 then
-      fuccess(Left(Error(403, "Invalid engine credentials")))
-    else
-      api
-        .authenticate(id, input.clientSecret)
-        .map:
-          case None => Left(Error(403, "Invalid engine credentials"))
-          case Some(engine) =>
-            validate(input.work, engine).flatMap: (work, game) =>
-              synchronized:
-                jobs.values
-                  .filter(j => j.engine._id == id && j.work.sessionId == work.sessionId)
-                  .toList
-                  .foreach(j => close(j.id))
-                if jobs.size >= 512 || jobs.values.count(_.engine.userId == engine.userId) >= 8 then
-                  Left(Error(429, "Too many active external engine searches"))
-                else
-                  val (queue, source) = Source.queue[JsObject](16, OverflowStrategy.fail).preMaterialize()
-                  val job =
-                    Job(SecureRandom.nextString(24), SecureRandom.nextString(32), engine, work, game, queue)
-                  jobs(job.id) = job
-                  job.timer = Some(
-                    summon[Scheduler].scheduleOnce(30.seconds)(
-                      expire(job.id, "No external engine provider acquired this search")
-                    )
-                  )
-                  val watched = source.watchTermination(): (_, done) =>
-                    done.onComplete(_ => close(job.id))
-                    NotUsed
-                  Right(watched)
+  def analyse(id: String, body: JsValue): Fu[Either[Error, Source[JsObject, NotUsed]]] =
+    val denied = Error(403, "Invalid engine credentials")
+    (body \ "clientSecret").asOpt[String] match
+      case Some(secret) if id.matches("eei_[A-Za-z0-9]{12}") && secret.nonEmpty && secret.length <= 128 =>
+        api
+          .authenticate(id, secret)
+          .map:
+            case None => Left(denied)
+            case Some(engine) =>
+              decode[Request](body)
+                .flatMap(input => validate(input.work, engine))
+                .flatMap((work, game) => start(engine, work, game))
+      case _ => fuccess(Left(denied))
+
+  private def start(
+      engine: ExternalEngine,
+      work: Work,
+      game: Xiangqi.Game
+  ): Either[Error, Source[JsObject, NotUsed]] =
+    synchronized:
+      jobs.values
+        .filter(j => j.engine._id == engine._id && j.work.sessionId == work.sessionId)
+        .toList
+        .foreach(j => close(j.id))
+      if jobs.size >= 512 || jobs.values.count(_.engine.userId == engine.userId) >= 8 then
+        Left(Error(429, "Too many active external engine searches"))
+      else
+        val (queue, source) = Source.queue[JsObject](16, OverflowStrategy.fail).preMaterialize()
+        val job =
+          Job(
+            SecureRandom.nextString(24),
+            SecureRandom.nextString(jobSecretLength),
+            engine,
+            work,
+            game,
+            queue
+          )
+        jobs(job.id) = job
+        job.timer = Some(
+          summon[Scheduler].scheduleOnce(30.seconds)(
+            expire(job.id, "No external engine provider acquired this search")
+          )
+        )
+        val watched = source.watchTermination(): (_, done) =>
+          done.onComplete(_ => close(job.id))
+          NotUsed
+        Right(watched)
 
   def acquire(providerSecret: String): Either[Error, Option[JsObject]] =
     if providerSecret.length < 16 || providerSecret.length > 1024 then
@@ -95,33 +111,44 @@ final class ExternalEngineBroker(api: ExternalEngineApi)(using Executor, Schedul
               )
         )
 
-  def submit(id: String, update: Update): Either[Error, Unit] =
+  def submit(id: String, body: JsValue): Either[Error, Unit] =
+    val authorized = for
+      secret <- (body \ "secret").asOpt[String].filter(_.length == jobSecretLength)
+      job <- synchronized(jobs.get(id).filter(j => j.acquired && sameSecret(j.secret, secret)))
+    yield job
+
+    // Decode outside the job lock. A search can expire or be replaced during validation.
+    for
+      job <- authorized.toRight(inactive)
+      update <- decode[Update](body)
+      _ <- submitActive(job, update)
+    yield ()
+
+  private def submitActive(job: Job, update: Update): Either[Error, Unit] =
+    val id = job.id
     val selected = synchronized:
-      jobs
-        .get(id)
-        .filter(j => j.acquired && sameSecret(j.secret, update.secret))
-        .toRight(Error(404, "External engine search is no longer active"))
-        .flatMap: job =>
-          val now = System.nanoTime()
-          if update.error.exists(
-              _.length > 1024
-            ) || (update.error.isDefined && (!update.done || update.analysis.isDefined))
-          then Left(Error(400, "Invalid provider failure"))
-          else if update.analysis.exists(_.depth < job.lastDepth) then
-            Left(Error(400, "Out-of-order engine analysis"))
-          else if !update.done && now - job.lastUpdate < 200_000_000L then
-            Left(Error(429, "Engine updates must be at least 200ms apart"))
-          else
-            job.lastUpdate = now
-            job.nextUpdate += 1
-            Right(job -> job.nextUpdate)
-    selected.flatMap: (job, sequence) =>
+      if !jobs.get(id).contains(job) then Left(inactive)
+      else
+        val now = System.nanoTime()
+        if update.error.exists(
+            _.length > 1024
+          ) || (update.error.isDefined && (!update.done || update.analysis.isDefined))
+        then Left(Error(400, "Invalid provider failure"))
+        else if update.analysis.exists(_.depth < job.lastDepth) then
+          Left(Error(400, "Out-of-order engine analysis"))
+        else if !update.done && now - job.lastUpdate < 200_000_000L then
+          Left(Error(429, "Engine updates must be at least 200ms apart"))
+        else
+          job.lastUpdate = now
+          job.nextUpdate += 1
+          Right(job.nextUpdate)
+    selected.flatMap: sequence =>
       update.analysis
         .map(validateAnalysis(_, job.game, job.work.multiPv))
         .getOrElse(Right(()))
         .flatMap: _ =>
           synchronized:
-            if !jobs.get(id).contains(job) then Left(Error(404, "External engine search is no longer active"))
+            if !jobs.get(id).contains(job) then Left(inactive)
             else if sequence <= job.committedUpdate || update.analysis.exists(_.depth < job.lastDepth) then
               Left(Error(400, "Out-of-order engine analysis"))
             else
@@ -147,6 +174,9 @@ final class ExternalEngineBroker(api: ExternalEngineApi)(using Executor, Schedul
         job.queue.complete()
 
 object ExternalEngineBroker:
+  private val maxPvs = 10
+  private val jobSecretLength = 32
+  private val inactive = Error(404, "External engine search is no longer active")
   case class Error(status: Int, message: String)
   case class Work(
       sessionId: String,
@@ -164,11 +194,20 @@ object ExternalEngineBroker:
   case class Pv(moves: List[Xiangqi.Uci], cp: Option[Int], mate: Option[Int])
   case class Analysis(time: Long, depth: Int, nodes: Long, pvs: List[Pv])
   case class Update(secret: String, analysis: Option[Analysis], done: Boolean, error: Option[String])
-  given OFormat[Work] = Json.format
+  given OFormat[Work] =
+    given Reads[Vector[Xiangqi.Uci]] = lila.common.Json.boundedVectorReads(1024)
+    Json.format
   given Reads[Request] = Json.reads
-  given OFormat[Pv] = Json.format
-  given OFormat[Analysis] = Json.format
+  given OFormat[Pv] =
+    given Reads[List[Xiangqi.Uci]] = lila.common.Json.boundedListReads(256)
+    Json.format
+  given OFormat[Analysis] =
+    given Reads[List[Pv]] = lila.common.Json.boundedListReads(maxPvs)
+    Json.format
   given Reads[Update] = Json.reads
+
+  private def decode[A: Reads](body: JsValue): Either[Error, A] =
+    body.validate[A].asEither.left.map(errors => Error(400, lila.common.Json.firstErrorSummary(errors)))
 
   private def sameSecret(a: String, b: String) = MessageDigest.isEqual(a.getBytes(UTF_8), b.getBytes(UTF_8))
 
@@ -177,7 +216,7 @@ object ExternalEngineBroker:
     for
       _ <- Either.cond(
         work.sessionId.matches("[A-Za-z0-9_-]{1,128}") && work.threads > 0 && work.hash > 0 &&
-          work.multiPv >= 1 && work.multiPv <= 10 && budget == 1 &&
+          work.multiPv >= 1 && work.multiPv <= maxPvs && budget == 1 &&
           work.depth.forall(n => n > 0 && n <= 255) && work.nodes.forall(n =>
             n > 0 && n <= 1_000_000_000_000L
           ) &&

@@ -1,5 +1,6 @@
 package lila.analyse
 
+import play.api.libs.json.{ Json, JsValue }
 import lila.xiangqi.{ Xiangqi, XiangqiRules }
 import lila.xiangqi.adjudication.Ruleset
 
@@ -66,7 +67,7 @@ class ExternalEngineBrokerTest extends munit.FunSuite:
       import org.apache.pekko.actor.ActorSystem
       import org.apache.pekko.stream.scaladsl.Sink
       import reactivemongo.api.AsyncDriver
-      import lila.db.dsl.{ *, given }
+      import lila.db.dsl.*
       import AnalyseBsonHandlers.given
       given Executor = scala.concurrent.ExecutionContext.global
       given system: ActorSystem = ActorSystem("native-engine-broker-test")
@@ -87,11 +88,14 @@ class ExternalEngineBrokerTest extends munit.FunSuite:
         waitFor(coll.insert.one(registered))
         val api = ExternalEngineApi(coll, lila.memo.CacheApi())
         val broker = ExternalEngineBroker(api)
-        assertEquals(
-          waitFor(broker.analyse(engine._id, Request("wrong", work))).left.toOption.map(_.status),
-          Some(403)
-        )
-        val stream = waitFor(broker.analyse(engine._id, Request(engine.clientSecret, work))).toOption.get
+        def request(secret: String, data: JsValue) = Json.obj("clientSecret" -> secret, "work" -> data)
+        val invalid = Json.obj("moves" -> Json.arr(0))
+        val rejected = waitFor(broker.analyse(engine._id, request("wrong", invalid)))
+        assertEquals(rejected.left.toOption.map(_.status), Some(403))
+        val malformed = waitFor(broker.analyse(engine._id, request(engine.clientSecret, invalid)))
+        assertEquals(malformed.left.toOption.map(_.status), Some(400))
+        val stream =
+          waitFor(broker.analyse(engine._id, request(engine.clientSecret, Json.toJson(work)))).toOption.get
         val sink = stream.runWith(Sink.queue())
         assertEquals(broker.acquire("other-provider-secret"), Right(None))
         val acquired = broker.acquire(secret).toOption.flatten.get
@@ -100,11 +104,17 @@ class ExternalEngineBrokerTest extends munit.FunSuite:
         assertEquals((acquired \ "work" \ "initialFen").as[String], Xiangqi.startFen)
         assertEquals(broker.acquire(secret), Right(None))
         val analysis = Analysis(200, 12, 500, List(Pv(List(Xiangqi.Uci.unsafe("h3e3")), Some(15), None)))
-        assert(broker.submit(id, Update("wrong", Some(analysis), true, None)).isLeft)
-        assertEquals(broker.submit(id, Update(token, Some(analysis), true, None)), Right(()))
+        def submit(token: String, data: JsValue) =
+          broker.submit(id, Json.obj("secret" -> token, "analysis" -> data, "done" -> true))
+        assertEquals(
+          submit((if token.head == 'x' then "y" else "x") + token.tail, invalid).left.toOption.map(_.status),
+          Some(404)
+        )
+        assertEquals(submit(token, invalid).left.toOption.map(_.status), Some(400))
+        assertEquals(submit(token, Json.toJson(analysis)), Right(()))
         assertEquals((waitFor(sink.pull()).get \ "depth").as[Int], 12)
         assertEquals(waitFor(sink.pull()), None)
-        assert(broker.submit(id, Update(token, Some(analysis), true, None)).isLeft)
+        assert(submit(token, Json.toJson(analysis)).isLeft)
       finally
         waitFor(database.drop())
         waitFor(driver.close())

@@ -28,8 +28,8 @@ final class ConditionalMoves(coll: Coll)(using Executor):
   def load(game: KingdomGame, user: UserId): Fu[Lines] = snapshot(game, user).map(_._2)
 
   def save(game: KingdomGame, user: UserId, lines: Lines, expected: Long): Fu[Long] =
-    if !available(game) || lines.size > 30 || lines.exists(line =>
-        line.isEmpty || line.size > 30 || line.exists(step =>
+    if !available(game) || lines.size > maxLines || lines.exists(line =>
+        line.isEmpty || line.size > maxSteps || line.exists(step =>
           Move.parse(step.action).isEmpty || !Set("red", "green", "black").contains(step.actor)
         )
       )
@@ -62,8 +62,14 @@ object ConditionalMoves:
 
   case class Step(action: String, actor: String)
   type Lines = List[List[Step]]
+  val maxBytes = 64 * 1024
+  private val maxLines = 30
+  private val maxSteps = 30
   case class Plan(recorded: List[Step], lines: Lines)
   given OFormat[Step] = Json.format[Step]
+  given linesReads: Reads[Lines] =
+    given Reads[List[Step]] = lila.common.Json.boundedListReads(maxSteps)
+    lila.common.Json.boundedListReads(maxLines)
   given OFormat[Plan] = Json.format[Plan]
 
   def remaining(plan: Plan, actual: List[Step]): Lines =

@@ -1,7 +1,7 @@
 package controllers
 package analysisApi
 
-import play.api.libs.json.{ Json, JsError, JsObject, JsValue, Reads, Writes }
+import play.api.libs.json.{ Json, JsObject, JsValue, Reads, Writes }
 import play.api.libs.streams.Accumulator
 import play.api.mvc.{ EssentialAction, Result }
 
@@ -30,24 +30,25 @@ final class AnalysisApi(env: Env) extends LilaController(env) with lila.web.Thef
           ).noCache
   }
 
-  def kingdomForecastPut(gameId: GameId) = AuthOrScopedBodyWithParser(parse.json(100_000))(_.Web.Mobile) {
-    ctx ?=> me ?=>
-      import lila.threeKingdoms.ConditionalMoves.{ given, * }
-      val body = ctx.body.body
-      (
-        (body \ "revision").asOpt[Int],
-        (body \ "lines").asOpt[Lines],
-        (body \ "forecastVersion").asOpt[Long]
-      ) match
-        case (Some(revision), Some(lines), Some(version)) =>
-          env.threeKingdoms.api
-            .saveConditional(gameId, me.userId, revision, lines, version)
-            .map(next => Ok(Json.obj("lines" -> lines, "forecastVersion" -> next)).noCache)
-            .recover:
-              case StalePlan => Conflict(jsonError("staleRevision"))
-              case InvalidLine => BadRequest(jsonError("Invalid conditional line"))
-        case _ => fuccess(BadRequest(jsonError("Invalid conditional line")))
-  }
+  def kingdomForecastPut(gameId: GameId) =
+    AuthOrScopedBodyWithParser(parse.json(lila.threeKingdoms.ConditionalMoves.maxBytes))(_.Web.Mobile) {
+      ctx ?=> me ?=>
+        import lila.threeKingdoms.ConditionalMoves.{ given, * }
+        val body = ctx.body.body
+        (
+          (body \ "revision").asOpt[Int],
+          (body \ "lines").asOpt[Lines](using linesReads),
+          (body \ "forecastVersion").asOpt[Long]
+        ) match
+          case (Some(revision), Some(lines), Some(version)) =>
+            env.threeKingdoms.api
+              .saveConditional(gameId, me.userId, revision, lines, version)
+              .map(next => Ok(Json.obj("lines" -> lines, "forecastVersion" -> next)).noCache)
+              .recover:
+                case StalePlan => Conflict(jsonError("staleRevision"))
+                case InvalidLine => BadRequest(jsonError("Invalid conditional line"))
+          case _ => fuccess(BadRequest(jsonError("Invalid conditional line")))
+    }
 
   def kingdomNotebookPut(gameId: GameId) = AuthOrScopedBodyWithParser(parse.json(1024 * 1024))(_.Web.Mobile) {
     ctx ?=> me ?=>
@@ -241,7 +242,7 @@ final class AnalysisApi(env: Env) extends LilaController(env) with lila.web.Thef
     body
       .validate[A]
       .fold(
-        errors => fuccess(BadRequest(jsonError(JsError.toJson(errors).toString))),
+        errors => fuccess(BadRequest(jsonError(lila.common.Json.firstErrorSummary(errors)))),
         run
       )
 

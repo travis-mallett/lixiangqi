@@ -7,6 +7,18 @@ object Json:
 
   export scalalib.json.Json.{ *, given }
   export chess.json.Json.given
+  export lila.xiangqi.BoundedJson.{ boundedListReads, boundedMapReads, boundedVectorReads }
+
+  def firstErrorSummary(
+      errors: collection.Seq[(JsPath, collection.Seq[JsonValidationError])],
+      maxLen: Int = 200
+  ): String =
+    val limit = maxLen.min(256).max(0)
+    val summary = errors.headOption.flatMap: (path, details) =>
+      details.headOption.map: detail =>
+        val field = path.path.headOption.collect { case KeyPathNode(name) => name.take(48) + ": " }
+        field.getOrElse("") + detail.message.take(limit)
+    summary.getOrElse("Invalid JSON input").take(limit)
 
   given userStrReads: Reads[UserStr] = Reads
     .of[String]
