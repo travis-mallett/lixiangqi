@@ -52,6 +52,7 @@ export class CevalCtrl {
   isDeeper: Toggle = toggle(false);
   curEval: LocalEval | null = null;
   lastStarted?: Started;
+  wasUnloaded = false;
   showEnginePrefs: Toggle = toggle(false);
 
   private worker?: CevalEngine;
@@ -66,21 +67,24 @@ export class CevalCtrl {
 
     // another tab has started ceval, we should stop:
     this.stopListening = storage.make('ceval.fen').listen(() => {
-      this.worker?.destroy();
-      this.worker = undefined; // release memory
+      if (this.lastStarted) {
+        this.wasUnloaded = true;
+        this.lastStarted = undefined;
+      }
+      this.unload();
       this.opts.redraw();
     });
 
     document.addEventListener(
       'visibilitychange',
       () => {
-        if (this.engines.external) return;
+        if (this.engines.external || !this.worker) return;
         if (this.curEval?.bestmove) return;
         if (!this.lastStarted) return;
         if (!this.analysable) return;
 
-        if (document.hidden) this.worker?.stop();
-        else if (this.curEval) this.doStart(this.lastStarted);
+        if (document.hidden) this.worker.stop();
+        else this.doStart(this.lastStarted);
       },
       { signal: this.listeners.signal },
     );
@@ -119,6 +123,7 @@ export class CevalCtrl {
   reset = (): void => {
     this.worker?.stop();
     this.unloadedState = CevalState.Initial;
+    this.wasUnloaded = false;
     this.curEval = null;
     this.lastStarted = undefined;
     this.download = undefined;
@@ -194,10 +199,6 @@ export class CevalCtrl {
     return !!this.engines.active().capabilities?.includes('cloudEval');
   }
 
-  get wasUnloaded(): boolean {
-    return !this.worker && !!this.lastStarted; // another tab started ceval
-  }
-
   get showingCloud(): boolean {
     if (!this.lastStarted) return false;
     const curr = this.lastStarted.steps[this.lastStarted.steps.length - 1];
@@ -230,10 +231,16 @@ export class CevalCtrl {
     this.lastStarted = s;
     const step = s.steps[s.steps.length - 1];
     const { search, threads, hashSize } = this.info();
-    const lastEvalMillis = (s.threatMode ? step.threat : step.ceval)?.millis ?? 0;
-    if (!this.isDeeper() && 'movetime' in search.by && lastEvalMillis >= search.by.movetime) {
+    const cached = s.threatMode ? step.threat : step.ceval;
+    if (
+      !this.isDeeper() &&
+      'movetime' in search.by &&
+      cached &&
+      !cached.cloud &&
+      cached.millis >= search.by.movetime &&
+      cached.pvs.length === search.multiPv
+    )
       return;
-    }
     const work: Work = {
       // Engine principal variations are board analysis. Keep the complete
       // branch history for the starting position, but do not apply live-game
@@ -281,6 +288,7 @@ export class CevalCtrl {
     this.worker?.stop();
     this.worker?.destroy();
     this.worker = undefined;
+    this.download = undefined;
   }
 
   private makeThrottledEmitter() {
