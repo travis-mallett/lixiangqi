@@ -2,9 +2,9 @@ package lila.oauth
 
 import reactivemongo.api.bson.*
 import reactivemongo.api.bson.Macros.Annotations.Key
-import com.roundeights.hasher.Algo
 import scalalib.net.{ Bearer, UserAgent }
 
+import lila.common.CryptoHash
 import lila.core.net.Origin
 import lila.core.misc.oauth.AccessTokenId
 
@@ -55,7 +55,7 @@ object AccessToken:
 
   def idFromPresented(bearer: Bearer): AccessTokenId = idFrom(splitSignedBearer(bearer)._1)
 
-  def idFrom(bearer: Bearer) = AccessTokenId(Algo.sha256(bearer.value).hex)
+  def idFrom(bearer: Bearer) = AccessTokenId(CryptoHash.sha256(bearer.value))
 
   import lila.db.dsl.{ *, given }
   import OAuthScope.given

@@ -22,7 +22,7 @@ object BSONHandlers:
   given upstreamIdsHandler: BSONDocumentHandler[Upstream.Ids] = Macros.handler
   given upstreamUsersHandler: BSONDocumentHandler[Upstream.Users] = Macros.handler
 
-  given BSONHandler[Upstream] = new BSON[Upstream]:
+  private def upstreamHandler(using Sync.SourceDomains): BSONHandler[Upstream] = new BSON[Upstream]:
     def reads(r: BSON.Reader): Upstream =
       if r.contains("url") then upstreamUrlHandler.readTry(r.doc).get
       else if r.contains("urls") then upstreamUrlsHandler.readTry(r.doc).get
@@ -52,8 +52,6 @@ object BSONHandlers:
     },
     _.fold(BSONString(_), BSONInteger(_))
   )
-
-  given BSONDocumentHandler[Sync] = Macros.handler
 
   import RelayRound.Starts
   val startsAfterPrevious = "afterPrevious"
@@ -96,7 +94,14 @@ object BSONHandlers:
 
   given BSONHandler[RelayRound.CustomScoring] = Macros.handler
   given BSONDocumentHandler[lila.xiangqi.Xiangqi.BySide[RelayRound.CustomScoring]] = Macros.handler
-  given BSONDocumentHandler[RelayRound] = Macros.handler
+
+  // The upstream round index must use the same configured hosts as the form and fetcher.
+  def roundHandler(using Sync.SourceDomains): BSONDocumentHandler[RelayRound] =
+    given BSONHandler[Upstream] = upstreamHandler
+    given BSONDocumentHandler[Sync] = Macros.handler
+    Macros.handler
+
+  given BSONDocumentReader[RelayRound] = roundHandler(using Sync.SourceDomains.production)
 
   given BSONDocumentHandler[RelayPinnedStream] = Macros.handler
   given BSONDocumentHandler[RelayTour.Spotlight] = Macros.handler

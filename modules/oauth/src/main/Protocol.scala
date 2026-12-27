@@ -1,18 +1,18 @@
 package lila.oauth
 
-import com.roundeights.hasher.Algo
 import io.mola.galimatias.URL
 import play.api.libs.json.Json
 import scalalib.SecureRandom
 
 import java.util.Base64
 
+import lila.common.CryptoHash
 import lila.common.String.urlencode
 import lila.core.net.Origin
 
 object Protocol:
   case class AuthorizationCode(secret: String) extends AnyVal:
-    def hashed = Algo.sha256(secret).hex
+    def hashed = CryptoHash.sha256(secret)
     override def toString = "AuthorizationCode(***)"
   object AuthorizationCode:
     def random() = AuthorizationCode(s"liu_${SecureRandom.nextString(32)}")
@@ -34,7 +34,8 @@ object Protocol:
   object CodeVerifier extends OpaqueString[CodeVerifier]:
     extension (a: CodeVerifier)
       def matches(challenge: CodeChallenge) =
-        Base64.getUrlEncoder().withoutPadding().encodeToString(Algo.sha256(a.value).bytes) == challenge
+        val expected = Base64.getUrlEncoder().withoutPadding().encodeToString(CryptoHash.sha256Bytes(a.value))
+        CryptoHash.equal(expected, challenge)
 
     def from(value: String): Either[Error, CodeVerifier] =
       Right(value)

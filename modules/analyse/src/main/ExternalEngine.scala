@@ -1,12 +1,12 @@
 package lila.analyse
 
-import com.roundeights.hasher.Algo
 import play.api.data.*
 import play.api.data.Forms.*
 import play.api.libs.json.{ JsObject, Json, OWrites }
 import scalalib.{ SecureRandom, ThreadLocalRandom }
 
-import lila.common.Form.{ *, given }
+import lila.common.CryptoHash
+import lila.common.Form.cleanNonEmptyText
 import lila.common.Json.given
 import lila.core.misc.oauth.AccessTokenId
 import lila.db.dsl.{ list as _, *, given }
@@ -81,7 +81,7 @@ object ExternalEngine:
       .add("officialPikafish" -> e.officialPikafish)
   }
 
-  def selector(secret: String): String = Algo.sha256("providerSecret:" + secret).hex
+  def selector(secret: String): String = CryptoHash.sha256("providerSecret:" + secret)
 
 final class ExternalEngineApi(coll: Coll, cacheApi: CacheApi)(using Executor):
 

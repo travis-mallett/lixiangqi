@@ -1,7 +1,6 @@
 package lila.oauth
 
-import com.roundeights.hasher.Algo
-
+import lila.common.CryptoHash
 import lila.db.dsl.{ *, given }
 
 final class LegacyClientApi(val coll: Coll)(using Executor):
@@ -26,7 +25,7 @@ object LegacyClientApi:
   case class HashedClientSecret(value: String) extends AnyVal
 
   case class ClientSecret(secret: String) extends AnyVal:
-    def matches(hash: HashedClientSecret) = Algo.sha256(secret).hex == hash.value
+    def matches(hash: HashedClientSecret) = CryptoHash.equal(CryptoHash.sha256(secret), hash.value)
     override def toString = "ClientSecret(***)"
 
   case object MismatchingClientSecret

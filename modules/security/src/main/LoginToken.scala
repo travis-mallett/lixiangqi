@@ -1,8 +1,8 @@
 package lila.security
 
 import scalatags.Text.all.*
-import com.roundeights.hasher.Implicits.*
 
+import lila.common.CryptoHash
 import lila.core.config.*
 import lila.core.i18n.I18nKey.emails as trans
 import lila.core.net.ValidReferrer
@@ -14,15 +14,16 @@ final class LoginToken(
     recovery: AccountRecovery,
     userRepo: UserRepo,
     routeUrl: RouteUrl,
-    tokenerSecret: Secret
+    tokenerSecret: Secret,
+    transition: StringToken.Transition
 )(using Executor, lila.core.i18n.Translator):
 
-  private val tokener = LoginToken.tokener(tokenerSecret)
+  private val tokener = LoginToken.tokener(tokenerSecret, transition)
 
   def send(user: User, email: EmailAddress)(using referrer: Option[ValidReferrer]): Funit =
     tokener.make(user.id).flatMap { token =>
       userRepo
-        .saveLoginLink(user.id, email, token.sha256.hex)
+        .saveLoginLink(user.id, email, CryptoHash.sha256(token))
         .flatMap:
           if _ then sendLink(user, email, token) else funit
     }
@@ -53,18 +54,13 @@ ${trans.common_orPaste.txt()}"""),
       )
 
   def preview(token: String): Fu[Option[User]] =
-    tokener.read(token).flatMapz(userRepo.loginLinkUser(_, token.sha256.hex))
+    tokener.read(token).flatMapz(userRepo.loginLinkUser(_, CryptoHash.sha256(token)))
 
   def confirm(token: String, user: User, code: lila.user.TotpToken): Fu[AccountRecovery.Result[User]] =
-    recovery.login(user, token.sha256.hex, code)
+    recovery.login(user, CryptoHash.sha256(token), code)
 
 private[security] object LoginToken:
-  def tokener(secret: Secret)(using Executor) =
-    StringToken[UserId](
-      secret = secret,
-      getCurrentValue =
-        _ => fuccess(StringToken.DateStr.toStr(nowInstant) + "/" + scalalib.SecureRandom.nextString(32)),
-      currentValueHashSize = None,
-      valueChecker = StringToken.ValueChecker.Custom: (_, stamp) =>
-        fuccess(StringToken.DateStr.valueCheck(stamp.takeWhile(_ != '/'), 10.minutes))
-    )
+  def tokener(secret: Secret, transition: StringToken.Transition = StringToken.Transition.closed)(using
+      Executor
+  ) =
+    StringToken[UserId](secret, StringToken.Purpose.Login, transition)

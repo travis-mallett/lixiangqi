@@ -1,24 +1,7 @@
 import { frag, once } from 'lib';
 import { isIos, isSafari, isWebkit } from 'lib/device';
-import { pubsub } from 'lib/pubsub';
-import { alert } from 'lib/view';
 
 export async function loadPolyfills(): Promise<void> {
-  await Promise.all([dialogPolyfill(), resizePolyfill()]);
-}
-
-async function dialogPolyfill() {
-  let registerDialog = undefined;
-  try {
-    if (typeof window.HTMLDialogElement === 'undefined') {
-      registerDialog = (await import(site.asset.url('npm/dialog-polyfill.esm.js'))).default.registerDialog;
-    }
-  } finally {
-    pubsub.complete('polyfill.dialog', registerDialog);
-  }
-}
-
-async function resizePolyfill() {
   if (typeof window.ResizeObserver === 'undefined') {
     window.ResizeObserver = (await import('@juggle/resize-observer')).ResizeObserver;
   }
@@ -39,6 +22,6 @@ export function fixBrowserStyle() {
 
 export function upgradeNag() {
   if (isWebkit({ below: '15.4' }) && once('upgrade.nag', { days: 14 })) {
-    pubsub.after('polyfill.dialog').then(() => alert(i18n.site.browserUpgradeNotice));
+    window.alert(i18n.site.browserUpgradeNotice);
   }
 }

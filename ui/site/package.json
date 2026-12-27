@@ -5,14 +5,10 @@
   "dependencies": {
     "@juggle/resize-observer": "^3.4.0",
     "bits": "workspace:*",
-    "dialog-polyfill": "0.5.6",
     "lib": "workspace:*",
     "@lixiangqi/board": "workspace:*"
   },
   "build": {
-    "sync": {
-      "node_modules/dialog-polyfill/dist/dialog-polyfill.esm.js": "/public/npm"
-    },
     "bundle": [
       "src/site.*Embed.ts",
       "src/site.ts"

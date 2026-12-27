@@ -36,9 +36,8 @@ final class BulkPairing(gameC: => Game, apiC: => Api, env: Env) extends LilaCont
             flags = gameC.requestPgnFlags(extended = false).copy(delayMoves = false),
             perSecond = MaxPerSecond(50)
           )
-          apiC.GlobalConcurrencyLimitPerIP
-            .download(req.ipAddress)(env.api.gameApiV2.exportByIds(config)): source =>
-              Ok.chunked(source).as(gameC.gameContentType(config)).noProxyBuffer
+          apiC.download(env.api.gameApiV2.exportByIds(config)): source =>
+            Ok.chunked(source).as(gameC.gameContentType(config)).noProxyBuffer
   }
 
   def delete(id: String) = ScopedBody(_.Challenge.Bulk) { _ ?=> me ?=>

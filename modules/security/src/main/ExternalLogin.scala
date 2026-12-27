@@ -16,8 +16,14 @@ import lila.core.config.NetConfig
 import lila.memo.CacheApi
 
 /** OAuth is used only to establish identity. Provider tokens never enter browser cookies or storage. */
-final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneWSClient, cache: CacheApi)(
-    using Executor
+final class ExternalLogin(
+    config: Configuration,
+    net: NetConfig,
+    ws: StandaloneWSClient,
+    cache: CacheApi,
+    google: GoogleNativeLogin
+)(using
+    Executor
 ):
   import ExternalLogin.*
 
@@ -53,7 +59,7 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         "Lichess",
         "https://lichess.org/oauth",
         "https://lichess.org/api/token",
-        "https://lichess.org/api/account",
+        Some("https://lichess.org/api/account"),
         net.domain.value,
         None,
         ""
@@ -65,7 +71,7 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         "Lishogi",
         "https://lishogi.org/oauth",
         "https://lishogi.org/api/token",
-        "https://lishogi.org/api/account",
+        Some("https://lishogi.org/api/account"),
         net.domain.value,
         None,
         ""
@@ -77,7 +83,7 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         "PyChess",
         "https://www.pychess.org/oauth",
         "https://www.pychess.org/api/token",
-        "https://www.pychess.org/api/oauth/account",
+        Some("https://www.pychess.org/api/oauth/account"),
         net.domain.value.takeWhile(_ != ':'),
         None,
         ""
@@ -89,7 +95,7 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         "Google",
         "https://accounts.google.com/o/oauth2/v2/auth",
         "https://oauth2.googleapis.com/token",
-        "https://openidconnect.googleapis.com/v1/userinfo",
+        None,
         id,
         Some(secret),
         "openid email"
@@ -101,7 +107,7 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
         "Zalo",
         "https://oauth.zaloapp.com/v4/permission",
         "https://oauth.zaloapp.com/v4/access_token",
-        "https://graph.zalo.me/v2.0/me",
+        Some("https://graph.zalo.me/v2.0/me"),
         id,
         Some(secret),
         ""
@@ -166,19 +172,16 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
   def begin(p: Provider, browser: String, purpose: Purpose, returnTo: String): String =
     val state = random()
     val verifier = random()
-    attempts.put(state, Attempt(p.id, browser, verifier, purpose, safeReturn(returnTo)))
+    val nonce = Option.when(p.isGoogle)(random())
+    attempts.put(state, Attempt(p.id, browser, verifier, nonce, purpose, safeReturn(returnTo)))
     val params = List(
       p.clientIdParameter -> p.clientId,
       "redirect_uri" -> callbackUrl(p),
       "state" -> state,
-      "code_challenge" -> challenge(verifier)
-    ) ++ (if p.isZalo then Nil
-          else
-            List(
-              "response_type" -> "code",
-              "scope" -> p.scope,
-              "code_challenge_method" -> "S256"
-            ))
+      "code_challenge" -> challenge(verifier),
+      "code_challenge_method" -> "S256"
+    ) ++ nonce.map("nonce" -> _) ++
+      (if p.isZalo then Nil else List("response_type" -> "code", "scope" -> p.scope))
     s"${p.authorizeUrl}?${params.map((k, v) => s"$k=${URLEncoder.encode(v, UTF_8)}").mkString("&")}"
 
   def complete(p: Provider, browser: String, state: String, code: String): Fu[Pending] =
@@ -200,30 +203,45 @@ final class ExternalLogin(config: Configuration, net: NetConfig, ws: StandaloneW
           .withRequestTimeout(10.seconds)
           .withFollowRedirects(false)
           .addHttpHeaders((if p.isZalo then p.secret.toList.map("secret_key" -> _) else Nil)*)
-        val accountRequest = ws.url(p.accountUrl).withRequestTimeout(10.seconds).withFollowRedirects(false)
         for
           tokenResponse <- tokenRequest
             .post(data)
             .recoverWith:
               case scala.util.control.NonFatal(_) => fufail(Failed(Stage.Token, Reason.Transport))
           tokenData = decodeResponse(p.id, Stage.Token, tokenResponse.status, tokenResponse.body)
-          token <- (tokenData \ "access_token")
-            .asOpt[String]
-            .filter(_.nonEmpty)
-            .fold[Fu[String]](fufail(Failed(Stage.Token, Reason.MissingIdentityOrToken)))(fuccess)
-          response <- (if p.isZalo then
-                         accountRequest
-                           .addQueryStringParameters("fields" -> "id")
-                           .addHttpHeaders("access_token" -> token)
-                       else accountRequest.addHttpHeaders("Authorization" -> s"Bearer $token"))
-            .get()
-            .recoverWith:
-              case scala.util.control.NonFatal(_) => fufail(Failed(Stage.Profile, Reason.Transport))
-          profile = decodeResponse(p.id, Stage.Profile, response.status, response.body)
-          identity <- readIdentity(p.id, profile).fold[Fu[Identity]](
-            fufail(Failed(Stage.Profile, Reason.MissingIdentityOrToken))
-          )(fuccess)
+          identity <- identityFromToken(p, a, tokenData)
         yield Pending(identity, a.purpose, a.returnTo)
+
+  private def identityFromToken(p: Provider, attempt: Attempt, data: JsValue): Fu[Identity] =
+    if p.isGoogle then
+      // The signed ID token is the only Google identity source. An access token alone
+      // must not establish a browser login, even if a profile endpoint is available.
+      ((data \ "id_token").asOpt[String].filter(_.nonEmpty), attempt.nonce) match
+        case (Some(raw), Some(expected)) =>
+          google
+            .verifyBrowser(raw, expected)
+            .recoverWith:
+              case scala.util.control.NonFatal(_) => fufail(Failed(Stage.Token, Reason.ProviderRejected))
+        case _ => fufail(Failed(Stage.Token, Reason.MissingIdentityOrToken))
+    else
+      ((data \ "access_token").asOpt[String].filter(_.nonEmpty), p.accountUrl) match
+        case (Some(token), Some(url)) =>
+          val request = ws.url(url).withRequestTimeout(10.seconds).withFollowRedirects(false)
+          val authenticated =
+            if p.isZalo then
+              request.addQueryStringParameters("fields" -> "id").addHttpHeaders("access_token" -> token)
+            else request.addHttpHeaders("Authorization" -> s"Bearer $token")
+          for
+            response <- authenticated
+              .get()
+              .recoverWith:
+                case scala.util.control.NonFatal(_) => fufail(Failed(Stage.Profile, Reason.Transport))
+            profile = decodeResponse(p.id, Stage.Profile, response.status, response.body)
+            identity <- readIdentity(p.id, profile).fold[Fu[Identity]](
+              fufail(Failed(Stage.Profile, Reason.MissingIdentityOrToken))
+            )(fuccess)
+          yield identity
+        case _ => fufail(Failed(Stage.Token, Reason.MissingIdentityOrToken))
 
   def reportFailure(provider: String, failed: Failed): Unit =
     val name = if Set("google", "zalo", "lichess", "lishogi", "pychess").contains(provider) then provider
@@ -280,12 +298,13 @@ object ExternalLogin:
       name: String,
       authorizeUrl: String,
       tokenUrl: String,
-      accountUrl: String,
+      accountUrl: Option[String],
       clientId: String,
       secret: Option[String],
       scope: String
   ):
     def isZalo = id == "zalo"
+    def isGoogle = id == "google"
     // Only Lichess and Lishogi use public handles as subjects.
     def linkedAccountName(linked: List[String]): String =
       if id == "lichess" || id == "lishogi" then
@@ -320,6 +339,7 @@ object ExternalLogin:
       provider: String,
       browser: String,
       verifier: String,
+      nonce: Option[String],
       purpose: Purpose,
       returnTo: String
   )

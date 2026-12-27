@@ -68,11 +68,12 @@ final class Env(
   lazy val accountRecovery = wire[AccountRecovery]
 
   lazy val stepUp = StepUpAuth(cacheApi)
-  lazy val externalLogin = ExternalLogin(appConfig, net, ws, cacheApi)
+  lazy val externalLogin: ExternalLogin = ExternalLogin(appConfig, net, ws, cacheApi, googleNativeLogin)
   lazy val externalIdentities = lila.user.ExternalIdentityRepo(userRepo)
   lazy val googleNativeLogin = GoogleNativeLogin(ws, cacheApi, () => externalLogin.googleClientId)
 
-  lazy val turnstileCookie = TurnstileCookie(config.loginTokenSecret)
+  private val tokenTransition = StringToken.Transition.start(db(CollName("security_protocol")))
+  lazy val turnstileCookie = TurnstileCookie(config.loginTokenSecret, tokenTransition)
   val turnstilePublicConfig = config.turnstile.public
   lazy val turnstile: Turnstile =
     if config.turnstile.enabled then wire[TurnstileReal]
@@ -122,7 +123,8 @@ final class Env(
         userRepo = userRepo,
         mailer = mailer,
         routeUrl = routeUrl,
-        tokenerSecret = config.emailConfirm.secret
+        tokenerSecret = config.emailConfirm.secret,
+        transition = tokenTransition
       )
     else wire[EmailConfirmSkip]
 

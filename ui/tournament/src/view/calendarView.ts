@@ -1,14 +1,9 @@
-import addDays from 'date-fns/addDays';
-import areIntervalsOverlapping from 'date-fns/areIntervalsOverlapping';
-import eachDayOfInterval from 'date-fns/eachDayOfInterval';
-import format from 'date-fns/format';
-import getHours from 'date-fns/getHours';
-import getMinutes from 'date-fns/getMinutes';
+import { addDays, areIntervalsOverlapping, eachDayOfInterval, format, getHours, getMinutes } from 'date-fns';
 import { type Classes, h, type VNode } from 'snabbdom';
 
 import perfIcons from 'lib/game/perfIcons';
 import { licon } from 'lib/licon';
-import { dataIcon } from 'lib/view';
+import { dataIcon } from 'lib/view/snabbdom';
 
 import type { Tournament } from '../interfaces';
 import type { Ctrl, Lanes } from '../tournament.calendar';

@@ -4,7 +4,7 @@
   "type": "module",
   "dependencies": {
     "@types/dragscroll": "0.0.3",
-    "date-fns": "2.30.0",
+    "date-fns": "4.4.0",
     "dragscroll": "^0.0.8",
     "lib": "workspace:*"
   },

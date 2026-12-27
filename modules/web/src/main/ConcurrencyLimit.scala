@@ -8,6 +8,7 @@ import play.api.libs.json.Json
 import play.api.mvc.{ RequestHeader, Result }
 import play.api.mvc.Results.TooManyRequests
 import lila.common.HTTPRequest
+import lila.core.net.IpAddress
 
 /** Only allow X streams at a time per key. */
 final class ConcurrencyLimit[K](
@@ -21,28 +22,27 @@ final class ConcurrencyLimit[K](
   private val storage = ConcurrencyLimit.Storage(ttl, maxConcurrency, toString)
   private val monitor = lila.mon.security.concurrencyLimit(key)
 
-  def reserve(k: K)(using req: RequestHeader): Option[ConcurrencyLimit.Permit] =
-    val permit = storage.acquire(k)
+  private def reserve(k: K, cap: Int)(using req: RequestHeader): Option[ConcurrencyLimit.Permit] =
+    val permit = storage.acquire(k, cap)
     if permit.isEmpty then
       // Some route paths contain guest seat credentials. The limiter name identifies the operation.
       lila.memo.RateLimit.logger.info(s"concurrency $key $k ${req.method} ${HTTPRequest.userAgent(req)}")
       monitor.increment()
     permit
 
-  def apply[T](k: K)(
+  def apply[T](k: K, cap: Int = maxConcurrency)(
       makeSource: => Source[T, ?]
   )(makeResult: Source[T, ?] => Result)(using req: RequestHeader): Result =
-    reserve(k).fold(limitedDefault(maxConcurrency))(_.run(makeSource)(makeResult))
+    reserve(k, cap).fold(limitedDefault(cap.min(maxConcurrency)))(_.run(makeSource)(makeResult))
 
 object ConcurrencyLimit:
 
-  final class Permit private[web] (private[web] val activate: () => Boolean, val release: () => Unit):
-    def and(other: Permit): Permit =
-      Permit(
-        () => activate() && other.activate(),
-        () =>
-          release(); other.release()
-      )
+  opaque type AuthOrIp = String
+  object AuthOrIp:
+    def apply(userId: Option[UserId], ip: => IpAddress): AuthOrIp =
+      userId.fold(s"ip:$ip")(id => s"u:$id")
+
+  private[web] final class Permit(val activate: () => Boolean, val release: () => Unit):
 
     def run[T](makeSource: => Source[T, ?])(makeResult: Source[T, ?] => Result)(using Executor): Result =
       try
@@ -77,7 +77,9 @@ object ConcurrencyLimit:
       .build[String, Slots]()
       .asMap()
 
-    def acquire(k: K): Option[Permit] =
+    def acquire(k: K, cap: Int = maxConcurrency): Option[Permit] =
+      require(cap > 0)
+      val limit = cap.min(maxConcurrency)
       val key = toString(k)
       val id = new Object
       val slots = entries.compute(
@@ -85,7 +87,7 @@ object ConcurrencyLimit:
         (_, previous) =>
           val now = ticker.read()
           val live = Option(previous).getOrElse(Map.empty).filter((_, end) => end == active || end > now)
-          if live.size < maxConcurrency then live.updated(id, now + ttl.toNanos) else live
+          if live.size < limit then live.updated(id, now + ttl.toNanos) else live
       )
       Option.when(slots.contains(id)):
         Permit(

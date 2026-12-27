@@ -42,26 +42,32 @@ final class RelayApi(
     preview: ChapterPreviewApi,
     picfitApi: PicfitApi,
     notifyAdmin: RelayNotifierAdmin
-)(using Executor, org.apache.pekko.stream.Materializer):
+)(using Executor, org.apache.pekko.stream.Materializer, Sync.SourceDomains):
 
   import BSONHandlers.{ readRoundWithTour, given }
   import RelayJsonView.given
+
+  private val roundWriter = BSONHandlers.roundHandler
 
   export groupRepo.byId as groupById
   export tourRepo.byIds as toursByIds
   export roundRepo.{ byId, byIdWithTour }
 
-  def formNavigation(id: RelayRoundId): Fu[Option[(RelayRound, ui.FormNavigation)]] =
+  def formNavigation(id: RelayRoundId)(using Me): Fu[Option[(RelayRound, ui.FormNavigation)]] =
     byIdWithTour(id).flatMapz(rt => formNavigation(rt).dmap(some))
 
-  def formNavigation(rt: RelayRound.WithTour): Fu[(RelayRound, ui.FormNavigation)] =
+  def formNavigation(rt: RelayRound.WithTour)(using me: Me): Fu[(RelayRound, ui.FormNavigation)] =
     for
       nav <- formNavigation(rt.tour)
       sourceRound <- rt.round.sync.upstream.flatMap(_.roundId).so(byIdWithTour)
-      targetRound <- officialTarget(rt.round)
+      targetRound <- officialTarget(rt)(using me.some)
     yield (
       rt.round,
-      nav.copy(roundId = rt.round.id.some, sourceRound = sourceRound, targetRound = targetRound)
+      nav.copy(
+        roundId = rt.round.id.some,
+        sourceRound = sourceRound.filter(_.tour.canShowSourceTo(rt.tour, me.userId)),
+        targetRound = targetRound
+      )
     )
 
   def formNavigation(tour: RelayTour): Fu[ui.FormNavigation] = for
@@ -267,7 +273,7 @@ final class RelayApi(
     last <- roundRepo.lastByTour(tour)
     nextOrder <- roundRepo.nextOrderByTour(tour.id)
     lastStudy <- last.so(r => studyRepo.byId(r.studyId))
-    relay <- copyRoundSourceSettings(data.make(tour))
+    relay <- copyRoundSourceSettings(data.make(tour), tour.some)
     importGame = StudyMaker.ImportGame(
       id = relay.studyId.some,
       name = relay.name.into(StudyName).some,
@@ -302,17 +308,21 @@ final class RelayApi(
   yield relay.withTour(tour).withStudy(study.study)
 
   private def toBdocWithOrder(relay: RelayRound, order: RelayRound.Order): Fu[Bdoc] =
-    tryBdoc(relay).toEither.toFuture.map:
-      _ ++ $doc("order" -> order)
-
-  private def copyRoundSourceSettings(relay: RelayRound): Fu[RelayRound] =
-    relay.sync.upstream
-      .flatMap(_.roundId)
-      .ifTrue(relay.startsAt.isEmpty)
-      .so(byId)
+    roundWriter
+      .writeTry(relay)
+      .toEither
+      .toFuture
       .map:
-        _.fold(relay): sourceRound =>
-          relay.copy(startsAt = sourceRound.startsAt)
+        _ ++ $doc("order" -> order)
+
+  private def copyRoundSourceSettings(
+      relay: RelayRound,
+      destination: Option[RelayTour] = None
+  ): Fu[RelayRound] =
+    RelayApi.copyStart(relay, byIdWithTour):
+      destination match
+        case Some(tour) => fuccess(tour.ownerIds.some)
+        case None => tourRepo.coll.primitiveOne[NonEmptyList[UserId]]($id(relay.tourId), "ownerIds")
 
   def requestPlay(id: RelayRoundId, v: Boolean, logMsg: => String): Funit =
     WithRelay(id): relay =>
@@ -340,10 +350,10 @@ final class RelayApi(
       for
         round <- copyRoundSourceSettings(updated)
         _ <- (from.name != round.name).so(studyApi.rename(round.studyId, round.name.into(StudyName)))
-        setters <- tryBdoc(round).toEither.toFuture
+        setters <- roundWriter.writeTry(round).toEither.toFuture
         unsets = $unsetCompute(
           from,
-          updated,
+          round,
           ("caption", _.caption),
           ("startsAt", _.startsAt),
           ("startedAt", _.startedAt),
@@ -358,7 +368,7 @@ final class RelayApi(
         _ <- denormalizeTour(round.tourId)
         nextRoundToStart <- round.isFinished.so(nextRoundThatStartsAfterThisOneCompletes(round))
         _ <- nextRoundToStart.so(next => requestPlay(next.id, v = true, "update->nextRoundToStart"))
-        _ <- (!round.isFinished && updated.startsAt != from.startsAt).so:
+        _ <- (!round.isFinished && round.startsAt != from.startsAt).so:
           autoStart(round.id.some)
         _ <- (!from.isFinished && round.isFinished).so:
           ensureAnalysisOnRoundEnd(round)
@@ -382,19 +392,19 @@ final class RelayApi(
     (!source.sync.upstream.exists(_.isRound)).so: // prevent chaining (and circular!) round updates
       roundRepo.syncTargetsOfSource(source.id)
 
-  def officialTarget(source: RelayRound): Fu[Option[WithTour]] =
-    source.sync.isPush.so:
+  def officialTarget(source: WithTour)(using me: Option[Me]): Fu[Option[WithTour]] =
+    source.round.sync.isPush.so:
       roundRepo.coll
         .aggregateOne(): framework =>
           import framework.*
-          Match($doc("sync.upstream.roundIds" -> source.id)) -> List(
+          Match($doc("sync.upstream.roundIds" -> source.round.id)) -> List(
             PipelineOperator(tourRepo.lookup("tourId")),
             UnwindField("tour"),
-            Match($doc("tour.tier".$exists(true))),
+            Match(RelayApi.visibleOfficialTarget(source.tour, me.map(_.userId))),
             Sort(Descending("tour.tier"), Descending("tour.createdAt")),
             Limit(1)
           )
-        .map(_.flatMap(readRoundWithTour))
+        .map(_.flatMap(readRoundWithTour).filter(_.tour.canView))
 
   def reset(old: RelayRound)(using me: Me): Funit =
     WithRelay(old.id) { relay =>
@@ -623,3 +633,33 @@ final class RelayApi(
           val payload = makeMessage(t, msg ++ Json.obj("id" -> id))
           lila.common.Bus.pub(SendTos(userIds, payload))
         }
+
+private object RelayApi:
+  import BSONHandlers.given
+  import lila.core.study.Visibility
+
+  // Filter before the limit so a private target cannot hide another, visible broadcast.
+  def visibleOfficialTarget(source: RelayTour, viewer: Option[UserId]): Bdoc =
+    val visible = $doc("tour.visibility".$in(List(Visibility.public, Visibility.unlisted)))
+    val permitted = source.isPrivate.so($doc("tour.ownerIds".$in(source.transferOwners)))
+    $doc("tour.tier".$exists(true)) ++ permitted ++ viewer.fold(visible): userId =>
+      $or(visible, $doc("tour.ownerIds" -> userId))
+
+  def copyStart(
+      round: RelayRound,
+      byIdWithTour: RelayRoundId => Fu[Option[WithTour]]
+  )(
+      destinationOwners: => Fu[Option[NonEmptyList[UserId]]]
+  )(using Executor, Sync.SourceDomains): Fu[RelayRound] =
+    round.sync.upstream
+      .flatMap(_.roundId)
+      .ifTrue(round.startsAt.isEmpty)
+      .so(byIdWithTour)
+      .flatMap:
+        case Some(source) if source.round.startsAt.isDefined =>
+          def scheduled = round.copy(startsAt = source.round.startsAt)
+          if !source.tour.isPrivate then fuccess(scheduled)
+          else
+            destinationOwners.map: owners =>
+              if owners.exists(source.tour.canSyncTo) then scheduled else round
+        case _ => fuccess(round)

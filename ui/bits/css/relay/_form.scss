@@ -59,6 +59,10 @@
   border: 5px solid $c-good;
   background: $c-bg-box;
 
+  a {
+    color: $c-link;
+  }
+
   &::before {
     color: $c-good;
     content: $licon-Checkmark;

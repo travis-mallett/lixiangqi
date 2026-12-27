@@ -1,7 +1,7 @@
 package lila.user
 
+import lila.common.CryptoHash
 import lila.core.AccountTitle
-import com.roundeights.hasher.Implicits.*
 import reactivemongo.api.*
 import reactivemongo.api.bson.*
 import scalalib.ThreadLocalRandom
@@ -13,6 +13,19 @@ import lila.core.security.HashedPassword
 import lila.core.user.{ Plan, PlayTime, Profile, TotpSecret, UserMark, RoleDbKey, KidMode }
 import lila.core.userId.UserSearch
 import lila.db.dsl.{ *, given }
+
+enum RecoveryProof:
+  case Issued(digest: String)
+  case Legacy
+
+  private[user] def selector(field: String): Bdoc = this match
+    case Issued(digest) => $doc(field -> digest)
+    case Legacy => $doc(field.$exists(false))
+
+object RecoveryProof:
+  // Missing means no modern link has ever been issued. Retiring a link must not
+  // make a superseded legacy proof eligible again during the rollout.
+  val retired = BSONNull
 
 final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c):
 
@@ -440,15 +453,20 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
   def reopen(id: UserId, byModerator: Boolean): Fu[Boolean] =
     reopenMatching(id, $id(id) ++ (if byModerator then notErased else recoverableSelect))
 
-  def reopenWithEmail(user: User): Fu[Boolean] =
-    reopenMatching(user.id, factorSelector(user) ++ recoverableSelect)
+  def reopenWithEmail(user: User, proof: RecoveryProof): Fu[Boolean] =
+    reopenMatching(user.id, factorSelector(user) ++ recoverableSelect ++ proof.selector(F.reopenLink))
 
   private def reopenMatching(id: UserId, expected: Bdoc): Fu[Boolean] =
     val selector = expected ++ disabledSelect
     coll.update
       .one(
         selector,
-        $set(F.enabled -> true) ++ $unset(F.delete) ++ $pull(F.marks, UserMark.alt)
+        $set(
+          F.enabled -> true,
+          F.reopenLink -> RecoveryProof.retired,
+          F.resetLink -> RecoveryProof.retired
+        ) ++
+          $unset(F.delete) ++ $pull(F.marks, UserMark.alt)
       )
       .flatMap: result =>
         if result.nModified == 0 then fuccess(false)
@@ -463,7 +481,12 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
             .inject(true)
 
   def disable(user: User, keepEmail: Boolean, forever: Boolean): Funit =
-    val sets = $doc(F.enabled -> false).++(forever.so($doc(F.foreverClosed -> true)))
+    val sets = $doc(
+      F.enabled -> false,
+      F.resetLink -> RecoveryProof.retired,
+      F.changeLink -> RecoveryProof.retired,
+      F.reopenLink -> RecoveryProof.retired
+    ) ++ forever.so($doc(F.foreverClosed -> true))
     val unsets = List(F.roles.some, keepEmail.option(F.mustConfirmEmail)).flatten
     coll.update
       .one(
@@ -524,6 +547,9 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         totpAttempts,
         loginLink,
         loginLinkFailures,
+        resetLink,
+        changeLink,
+        reopenLink,
         changedCase,
         blind,
         salt,
@@ -552,12 +578,61 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
         .void
 
   def getPasswordHash(id: UserId): Fu[Option[String]] =
-    coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(_.bytes.sha512.hex)
+    coll.primitiveOne[HashedPassword]($id(id), F.bpass).map2(p => CryptoHash.sha512(p.bytes))
 
   def blankPassword(id: UserId): Funit =
     coll.update
-      .one($id(id), $set(F.bpass -> HashedPassword(Array.empty)) ++ $unset(F.loginLink, F.loginLinkFailures))
+      .one(
+        $id(id),
+        $set(F.bpass -> HashedPassword(Array.empty), F.resetLink -> RecoveryProof.retired) ++ $unset(
+          F.loginLink,
+          F.loginLinkFailures
+        )
+      )
       .void
+
+  // Issue by replacing one digest. Check the same proof in the final write after
+  // any required second factor, so a preview never reserves or consumes a link.
+  private def saveLink(expected: Bdoc, field: String, digest: String): Fu[Boolean] =
+    coll.update.one(expected ++ recoverableSelect, $set(field -> digest)).map(_.n == 1)
+
+  def saveResetLink(id: UserId, email: EmailAddress, digest: String): Fu[Boolean] =
+    saveLink(registeredEmail(id, email), F.resetLink, digest)
+
+  def saveChangeLink(id: UserId, digest: String): Fu[Boolean] =
+    saveLink($id(id) ++ enabledSelect, F.changeLink, digest)
+
+  def saveReopenLink(id: UserId, email: EmailAddress, digest: String): Fu[Boolean] =
+    val address = $or(
+      $doc(F.email -> email.normalize),
+      $doc(F.email.$exists(false), F.prevEmail -> email.normalize)
+    )
+    saveLink($id(id) ++ disabledSelect ++ address, F.reopenLink, digest)
+
+  private def linkUser(id: UserId, expected: Bdoc): Fu[Option[User]] =
+    id.noGhost.so:
+      recoverDeleted:
+        coll.one[User]($id(id) ++ recoverableSelect ++ expected)
+
+  def resetLinkUser(id: UserId, proof: RecoveryProof): Fu[Option[User]] =
+    linkUser(id, proof.selector(F.resetLink))
+
+  def changeLinkUser(id: UserId, proof: RecoveryProof): Fu[Option[User]] =
+    linkUser(id, enabledSelect ++ proof.selector(F.changeLink))
+
+  def reopenLinkUser(id: UserId, proof: RecoveryProof): Fu[Option[User]] =
+    linkUser(id, disabledSelect ++ proof.selector(F.reopenLink))
+
+  def resetLinkSelector(user: User, proof: RecoveryProof): Bdoc =
+    factorSelector(user) ++ recoverableSelect ++ enabledSelect ++ proof.selector(F.resetLink)
+
+  def consumeAppealLink(user: User, proof: RecoveryProof): Fu[Boolean] =
+    coll.update
+      .one(
+        factorSelector(user) ++ recoverableSelect ++ disabledSelect ++ proof.selector(F.resetLink),
+        $set(F.resetLink -> RecoveryProof.retired)
+      )
+      .map(_.nModified == 1)
 
   // Store only a digest. A newer link supersedes the previous link, and only
   // one confirmation can consume it even with concurrent requests.
@@ -567,9 +642,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
       .map(_.n == 1)
 
   def loginLinkUser(id: UserId, digest: String): Fu[Option[User]] =
-    id.noGhost.so:
-      recoverDeleted:
-        coll.one[User]($id(id) ++ recoverableSelect ++ $doc(F.loginLink -> digest))
+    linkUser(id, $doc(F.loginLink -> digest))
 
   def consumeLoginLink(user: User, digest: String): Fu[Boolean] =
     coll.update
@@ -594,9 +667,18 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
             .one(link ++ $doc(F.loginLinkFailures -> 4), $unset(F.loginLink, F.loginLinkFailures))
             .inject(false)
 
-  def confirmEmailChange(user: User, previous: Option[EmailAddress], next: EmailAddress): Fu[Boolean] =
+  def confirmEmailChange(
+      user: User,
+      previous: Option[EmailAddress],
+      next: EmailAddress,
+      proof: RecoveryProof
+  ): Fu[Boolean] =
     val expected = previous.fold($doc(F.email.$exists(false)))(registeredEmail(user.id, _))
-    changeEmail(user.id, next, factorSelector(user) ++ enabledSelect ++ expected)
+    changeEmail(
+      user.id,
+      next,
+      factorSelector(user) ++ enabledSelect ++ recoverableSelect ++ expected ++ proof.selector(F.changeLink)
+    )
 
   def setEmail(id: UserId, email: EmailAddress): Funit =
     changeEmail(id, email, $id(id)).void
@@ -621,11 +703,17 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
 
   private def changeEmail(id: UserId, email: EmailAddress, selector: Bdoc): Fu[Boolean] =
     val normalized = email.normalize
+    val fields = $doc(
+      F.email -> normalized,
+      F.changeLink -> RecoveryProof.retired,
+      F.resetLink -> RecoveryProof.retired,
+      F.reopenLink -> RecoveryProof.retired
+    )
     coll.update
       .one(
         selector,
         if email.value == normalized.value then
-          $set(F.email -> normalized) ++ $unset(
+          $doc("$set" -> fields) ++ $unset(
             F.prevEmail,
             F.verbatimEmail,
             F.loginLink,
@@ -633,7 +721,7 @@ final class UserRepo(c: Coll)(using Executor) extends lila.core.user.UserRepo(c)
             F.signupProof
           )
         else
-          $set(F.email -> normalized, F.verbatimEmail -> email) ++ $unset(
+          $doc("$set" -> (fields ++ $doc(F.verbatimEmail -> email))) ++ $unset(
             F.prevEmail,
             F.loginLink,
             F.loginLinkFailures,

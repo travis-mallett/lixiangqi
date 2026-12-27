@@ -23,14 +23,13 @@ import lila.relay.RelayRound.Sync
 import lila.relay.RelayRound.Sync.Upstream
 import lila.relay.RelayRound.Sync.url.*
 
-final class RelayRoundForm(using Mode):
+final class RelayRoundForm(using Mode, Sync.SourceDomains):
 
   import RelayRoundForm.*
 
-  private def urlFormatter(prev: Option[RelayRound])(using Me): Formatter[Upstream.Url] =
-    val prevUrl = prev.flatMap(_.sync.upstream).flatMap(_.asUrl)
+  private given (using Me): Formatter[Upstream.Url] =
     formatter.stringTryFormatter(
-      str => validateUpstreamUrl(str, prevUrl).map(Upstream.Url.apply),
+      str => validateUpstreamUrl(str, Granter(_.Relay)).map(Upstream.Url.apply),
       _.url.toString
     )
 
@@ -38,7 +37,7 @@ final class RelayRoundForm(using Mode):
     _.linesIterator.toList
       .map(_.trim)
       .filter(_.nonEmpty)
-      .traverse(validateUpstreamUrl(_, none))
+      .traverse(validateUpstreamUrl(_, Granter(_.Relay)))
       .map(_.distinct)
       .map(Upstream.Urls.apply),
     _.urls.mkString("\n")
@@ -66,7 +65,25 @@ final class RelayRoundForm(using Mode):
     _.users.mkString(" ")
   )
 
-  def roundMapping(tour: RelayTour, prev: Option[RelayRound])(using Me): Mapping[Data] =
+  // An invited editor may keep a restricted source that was already configured. The single URL
+  // is also prefilled in the inactive multiple-URL field. It cannot be activated as a new source.
+  private def sourceInput[A](saved: Option[Data], kind: String, read: Data => Option[A])(using
+      fmt: Formatter[A]
+  ): Mapping[A] =
+    saved.flatMap(read) match
+      case None => of[A]
+      case Some(existing) =>
+        of[A](using
+          new Formatter[A]:
+            def bind(key: String, fields: Map[String, String]) =
+              val selected = fields.get("syncSource").filter(_.nonEmpty).forall(_ == kind)
+              val unchanged = fields.get(key).map(_.replace("\r\n", "\n")) == unbind(key, existing).get(key)
+              if unchanged && (!selected || saved.flatMap(_.syncSource).contains(kind)) then Right(existing)
+              else fmt.bind(key, fields)
+            def unbind(key: String, value: A) = fmt.unbind(key, value)
+        )
+
+  private def roundMapping(tour: RelayTour, saved: Option[Data] = none)(using Me): Mapping[Data] =
     import RelayRound.{ CustomPoints, CustomScoring }
     val customPointMapping: Mapping[CustomPoints] =
       bigDecimal(5, 2)
@@ -81,8 +98,8 @@ final class RelayRoundForm(using Mode):
       "name" -> cleanText(minLength = 3, maxLength = 80).into[RelayRound.Name],
       "caption" -> optional(cleanText(minLength = 3, maxLength = 80).into[RelayRound.Caption]),
       "syncSource" -> optional(stringIn(sourceTypes._1F.toSet)),
-      "syncUrl" -> optional(of[Upstream.Url](using urlFormatter(prev))),
-      "syncUrls" -> optional(of[Upstream.Urls]),
+      "syncUrl" -> optional(sourceInput(saved, "url", _.syncUrl)),
+      "syncUrls" -> optional(sourceInput(saved, "urls", _.syncUrls)),
       "syncIds" -> optional(of[Upstream.Ids]),
       "syncUsers" -> optional(of[Upstream.Users]),
       "startsAt" -> optional(LocalDateTimeOrTimestamp(tour.info.timeZoneOrDefault).mapping),
@@ -106,7 +123,7 @@ final class RelayRoundForm(using Mode):
     )(Data.apply)(unapply)
 
   def create(trs: RelayTour.WithRounds)(using Me) = Form(
-    roundMapping(trs.tour, none)
+    roundMapping(trs.tour)
       .verifying(
         lila.common.Form.localizedError[Data]("validation:tooManyBroadcastRounds", RelayTour.maxRelays.value)(
           _ => trs.rounds.sizeIs < RelayTour.maxRelays.value
@@ -114,13 +131,18 @@ final class RelayRoundForm(using Mode):
       )
   ).fill(fillFromPrevRounds(trs.rounds))
 
-  def edit(t: RelayTour, r: RelayRound)(using Me) = Form(
-    roundMapping(t, r.some)
-      .verifying(
-        "validation:theRoundSourceCannotBeItself",
-        d => d.syncSource.forall(_ != "url") || d.syncUrl.forall(_.roundId.forall(_ != r.id))
-      )
-  ).fill(Data.make(r))
+  def edit(t: RelayTour, r: RelayRound)(using Me) =
+    val current = Data.make(r)
+    val saved = Option.when(
+      !Granter(_.Relay) && current.syncUrls.exists(_.urls.exists(summon[Sync.SourceDomains].requiresRelay))
+    )(current)
+    Form(
+      roundMapping(t, saved)
+        .verifying(
+          "validation:theRoundSourceCannotBeItself",
+          d => d.upstream.forall(!_.roundIds.contains(r.id))
+        )
+    ).fill(current)
 
 object RelayRoundForm:
 
@@ -201,7 +223,10 @@ object RelayRoundForm:
         """\bchess-results\.com/livepartien/.+/games\.pgn$""".r.unanchored.matches(url.toString)
     yield url
 
-  private def validateUpstreamUrl(s: String, prev: Option[URL])(using Me, Mode): Either[String, URL] =
+  private[relay] def validateUpstreamUrl(s: String, canRelay: Boolean)(using
+      mode: Mode,
+      domains: Sync.SourceDomains
+  ): Either[String, URL] =
     for
       url <- cleanUrl(s).toRight("Invalid source URL")
       url <- if !validSourcePort(url) then Left("The source URL cannot specify a port") else Right(url)
@@ -209,11 +234,8 @@ object RelayRoundForm:
         if url.looksLikeLcc && !url.lcc.isDefined
         then Left("LCC URLs must end with /{round-number}, e.g. /5 for round 5")
         else Right(url)
-      sameAsBefore = prev.exists(_ == url)
-      url <-
-        if !sameAsBefore && url.isLichess && !Granter(_.Relay)
-        then Left("Invalid source URL")
-        else Right(url)
+      _ <- Either.cond(canRelay || !domains.requiresRelay(url), (), "Invalid source URL")
+      _ <- Either.cond(!domains.isLocal(url) || domains.roundId(url).isDefined, (), "Invalid source URL")
     yield url
 
   private val validPorts = Set(-1, 80, 443, 8080, 8491)

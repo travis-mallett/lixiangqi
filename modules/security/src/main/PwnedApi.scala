@@ -1,9 +1,9 @@
 package lila.security
 
-import com.roundeights.hasher.Implicits.*
 import play.api.libs.ws.DefaultBodyReadables.*
 import play.api.libs.ws.StandaloneWSClient
 
+import lila.common.CryptoHash
 import lila.mon.extensions.*
 
 opaque type IsPwned = Boolean
@@ -13,7 +13,7 @@ final class PwnedApi(ws: StandaloneWSClient, rangeUrl: String)(using Executor):
 
   def isPwned(pass: lila.core.security.ClearPassword): Fu[IsPwned] =
     rangeUrl.nonEmpty.so:
-      val (prefix, suffix) = pass.value.sha1.hex.toUpperCase.splitAt(5)
+      val (prefix, suffix) = CryptoHash.sha1(pass.value).toUpperCase(java.util.Locale.ROOT).splitAt(5)
       val url = s"${rangeUrl}${prefix}"
       ws.url(url)
         .addHttpHeaders("Add-Padding" -> "true")
@@ -21,7 +21,12 @@ final class PwnedApi(ws: StandaloneWSClient, rangeUrl: String)(using Executor):
         .get()
         .map:
           case res if res.status == 200 =>
-            IsPwned(res.body[String].contains(suffix))
+            IsPwned(
+              res
+                .body[String]
+                .linesIterator
+                .exists(line => CryptoHash.equal(suffix, line.takeWhile(_ != ':')))
+            )
           case res =>
             logger.warn(s"Pwnd ${url} ${res.status} ${res.body[String].take(200)}")
             IsPwned(false)

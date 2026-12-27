@@ -77,8 +77,8 @@ final class Attachment(env: Env) extends LilaController(env):
           messageAudience(dest).flatMap:
             case false => fuccess(Forbidden)
             case true =>
-              lila.msg
-                .LinkPreview(url, includeImage = store.enabled("msg"))
+              env.msg
+                .linkPreview(url, includeImage = store.enabled("msg"))
                 .map(data => Ok(data).withHeaders(protectedHeaders*))
     )
   }

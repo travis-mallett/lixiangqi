@@ -190,7 +190,7 @@ final class RelayRound(
         for
           group <- env.relay.api.withTours.get(rt.tour.id)
           previews <- env.study.preview.jsonList.withoutInitialEmpty(study.id)
-          targetRound <- env.relay.api.officialTarget(rt.round)
+          targetRound <- env.relay.api.officialTarget(rt)
           isSubscribed <- ctx.userId.traverse(env.relay.api.isSubscribed(rt.tour.id, _))
           sVersion <- HTTPRequest.isLichessMobile(ctx.req).optionFu(env.study.version(study.id))
           photos <- env.relay.playerApi.photosJson(rt.tour.id)
@@ -228,14 +228,14 @@ final class RelayRound(
 
   def apiMyRounds = Scoped(_.Study.Read) { ctx ?=> _ ?=>
     val source = env.relay.api.myRounds(MaxPerSecond(20), getIntAs[Max]("nb")).map(env.relay.jsonView.myRound)
-    apiC.GlobalConcurrencyLimitPerIP.download(ctx.ip)(source)(jsToNdJson)
+    apiC.jsonDownload(source)
   }
 
   def apiSpotlightRounds = SecuredScoped(_.StudyAdmin) { ctx ?=> _ ?=>
     val source = env.relay.api
       .spotlightRounds(MaxPerSecond(120), getIntAs[Max]("nb"), getTimestamp("since"), getTimestamp("until"))
       .map(env.relay.jsonView.withSpotlight)
-    apiC.GlobalConcurrencyLimitPerIP.download(ctx.ip)(source)(jsToNdJson)
+    apiC.jsonDownload(source)
   }
 
   def streamRound(id: RelayRoundId) = AnonOrScoped(_.Study.Read, _.Web.Mobile): ctx ?=>

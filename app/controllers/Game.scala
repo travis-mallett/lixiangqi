@@ -101,9 +101,7 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
                     .as(gameContentType(config))
                 else
                   apiC
-                    .GlobalConcurrencyLimitPerIpAndUserOption(user.some)(
-                      env.api.gameApiV2.exportByUser(config)
-                    ): source =>
+                    .download(env.api.gameApiV2.exportByUser(config), user.id.some): source =>
                       Ok.chunked(source)
                         .asAttachmentStream:
                           s"lixiangqi_${user.username}_${fileDate}.${format.toString.toLowerCase}"
@@ -112,9 +110,7 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
   private def fileDate = DateTimeFormatter.ofPattern("yyyy-MM-dd").print(nowInstant)
 
   def apiExportByUserImportedGames() = AuthOrScoped() { ctx ?=> me ?=>
-    apiC.GlobalConcurrencyLimitPerIpAndUserOption(me.some)(
-      env.api.gameApiV2.exportUserImportedGames(me)
-    ): source =>
+    apiC.download(env.api.gameApiV2.exportUserImportedGames(me), me.userId.some): source =>
       Ok.chunked(source)
         .asAttachmentStream(s"lichess_${me.username}_$fileDate.imported.pgn")
         .as(pgnContentType)
@@ -134,9 +130,7 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
       perSecond = MaxPerSecond(30),
       by = ctx.fullAuthMe
     )
-    apiC.GlobalConcurrencyLimitPerIpAndUserOption(me.some)(
-      env.api.gameApiV2.exportUserBookmarks(config)
-    ): source =>
+    apiC.download(env.api.gameApiV2.exportUserBookmarks(config), me.userId.some): source =>
       Ok.chunked(source)
         .asAttachmentStream:
           s"lichess_${me.username}_$fileDate.bookmarks.${config.format.toString.toLowerCase}"
@@ -153,9 +147,8 @@ final class Game(env: Env, apiC: => Api) extends LilaController(env):
       playerFile = get("players"),
       by = ctx.fullAuthMe
     )
-    apiC.GlobalConcurrencyLimitPerIP
-      .download(req.ipAddress)(env.api.gameApiV2.exportByIds(config)): source =>
-        Ok.chunked(source).as(gameContentType(config)).noProxyBuffer
+    apiC.download(env.api.gameApiV2.exportByIds(config)): source =>
+      Ok.chunked(source).as(gameContentType(config)).noProxyBuffer
 
   private def WithVs(f: Option[lila.user.User] => Fu[Result])(using Context): Fu[Result] =
     getUserStr("vs").fold(f(none)): name =>

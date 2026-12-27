@@ -1,10 +1,10 @@
 package lila.security
 
 import play.api.i18n.Lang
-import com.roundeights.hasher.Implicits.*
 import play.api.mvc.{ Cookie, Session, RequestHeader }
 import scalatags.Text.all.*
 
+import lila.common.CryptoHash
 import lila.core.config.*
 import lila.core.i18n.Translate
 import lila.core.i18n.I18nKey.emails as trans
@@ -37,7 +37,8 @@ final class EmailConfirmMailer(
     userRepo: UserRepo,
     mailer: Mailer,
     routeUrl: RouteUrl,
-    tokenerSecret: Secret
+    tokenerSecret: Secret,
+    transition: StringToken.Transition
 )(using Executor, lila.core.i18n.Translator)
     extends EmailConfirm:
 
@@ -81,7 +82,12 @@ final class EmailConfirmMailer(
 
   private def check(token: String, consume: Boolean): Fu[EmailConfirm.Result] =
     // Verify the address snapshot again in the atomic confirmation write.
-    val reader = StringToken[UserId](tokenerSecret, id => userRepo.email(id).dmap(_.so(_.value)))
+    val reader = StringToken[UserId](
+      tokenerSecret,
+      StringToken.Purpose.EmailConfirm,
+      transition,
+      id => userRepo.email(id).dmap(_.so(_.value))
+    )
     reader
       .read(token)
       .flatMapz(userRepo.enabledById)
@@ -107,7 +113,12 @@ final class EmailConfirmMailer(
                     case _ => fuccess(NotFound)
 
   private def tokener(email: EmailAddress) =
-    StringToken[UserId](tokenerSecret, _ => fuccess(email.value))
+    StringToken[UserId](
+      tokenerSecret,
+      StringToken.Purpose.EmailConfirm,
+      transition,
+      _ => fuccess(email.value)
+    )
 
 final class EmailConfirmByUserSend(
     securityForm: SecurityForm,
@@ -203,14 +214,14 @@ object EmailConfirm:
     private val sep = ":"
 
     private val proofKey = "signupProof"
-    def proof(req: RequestHeader): Option[String] = req.session.get(proofKey).map(_.sha256.hex)
+    def proof(req: RequestHeader): Option[String] = req.session.get(proofKey).map(CryptoHash.sha256)
 
     def newSession(lilaCookie: LilaCookie, userRepo: UserRepo, user: User, email: EmailAddress)(using
         RequestHeader,
         Executor
     ): Fu[Cookie] =
       val nonce = scalalib.SecureRandom.nextString(32)
-      for _ <- userRepo.startEmailCorrection(user.id, email, nonce.sha256.hex)
+      for _ <- userRepo.startEmailCorrection(user.id, email, CryptoHash.sha256(nonce))
       yield lilaCookie.withSession(remember = false): _ =>
         Session.emptyCookie + (name -> s"${user.username}$sep${email.value}") + (proofKey -> nonce)
 

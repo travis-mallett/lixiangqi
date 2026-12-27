@@ -8,10 +8,9 @@ import lila.core.lilaism.LilaInvalid
 import lila.memo.CacheApi.*
 
 final private class RelayFormatApi(
-    roundRepo: RelayRoundRepo,
     cacheApi: lila.memo.CacheApi,
     http: HttpClient
-)(using Executor):
+)(using Executor, RelayRound.Sync.SourceDomains):
 
   import RelayFormat.*
 
@@ -20,7 +19,7 @@ final private class RelayFormatApi(
       guessFormat(url)(using proxy)
 
   def get(url: URL)(using proxy: CanProxy): Fu[RelayFormat] =
-    cache.get(url -> proxy)
+    RelayFormat.resolve(url)(cache.get(url -> proxy))
 
   def refresh(url: URL): Unit =
     CanProxy
@@ -50,18 +49,10 @@ final private class RelayFormatApi(
                   else LccWithoutGames(lcc).some
             .recover(_ => none)
         case None =>
-          guessRelayRound(url).orElse:
-            looksLikePgn(url).mapz(SingleFile(url).some)
+          looksLikePgn(url).mapz(SingleFile(url).some)
       .orFailWith(LilaInvalid(s"No games found at $url"))
       .addEffect: format =>
         logger.info(s"guessed format of $url: $format")
-
-  private def guessRelayRound(url: URL): Fu[Option[RelayFormat.Round]] =
-    RelayRound.Sync.Upstream
-      .Url(url)
-      .roundId
-      .so: id =>
-        roundRepo.exists(id).map(_.option(RelayFormat.Round(id)))
 
   private def looksLikePgn(body: String): Fu[Boolean] = Future:
     lila.study.MultiPgn
@@ -87,3 +78,15 @@ private enum RelayFormat:
   // there will be game files with names like "game-1.json" or "game-1.pgn"
   // but not at the moment. The index is still useful.
   case LccWithoutGames(lcc: RelayRound.Sync.Lcc)
+
+private object RelayFormat:
+
+  // Never probe a local URL over HTTP, including stale and malformed stored sources.
+  def resolve(
+      url: URL
+  )(external: => Fu[RelayFormat])(using domains: RelayRound.Sync.SourceDomains): Fu[RelayFormat] =
+    if !domains.isLocal(url) then external
+    else
+      domains.roundId(url) match
+        case Some(id) => fuccess(Round(id))
+        case None => fufail(LilaInvalid("Invalid source URL"))

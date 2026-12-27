@@ -47,6 +47,14 @@ class SessionCookieTest extends munit.FunSuite:
   private def legacy(session: Session) = baker.encodeAsCookie(session)
   private val remembered = legacy(Session(Map("sessionId" -> "existing", "sid" -> "guest")))
 
+  test("existing Play signatures authenticate under both cookie names"):
+    val value = "dafeccbf584ff54ea44d9d23b0ded3074a7327bc-sessionId=existing&sid=guest"
+    assertEquals(remembered.value, value)
+    List("lila2", "__Host-lila2").foreach: name =>
+      val request = cookies.readSession(req(Cookie(name, value)))
+      assertEquals(SecurityApi.reqSessionId(request), Some(SessionId("existing")))
+      assertEquals(request.session.get("sid"), Some("guest"))
+
   test("session data comes only from Play cookies, including the existing domain cookie"):
     assertEquals(SecurityApi.reqSessionId(req()), None)
     assertEquals(SecurityApi.reqSessionId(req(remembered)), Some(SessionId("existing")))
