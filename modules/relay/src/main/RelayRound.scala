@@ -179,10 +179,36 @@ object RelayRound:
           case _ => none
         def looksLikeLcc = url.host.toString.endsWith("livechesscloud.com")
         def looksLikeIdChess = url.host.toString.endsWith("idchess.com")
-        def isLichess = isDomainOrSubdomain(url.host, "lixiangqi.org")
-      // is host the same as domain, or a subdomain of domain
-      def isDomainOrSubdomain(host: Host, domain: String) = s".${host.toHostString}".endsWith(s".$domain")
+
+      def isDomainOrSubdomain(host: Host, domain: String): Boolean =
+        val name = host.toHostString.stripSuffix(".").toLowerCase(java.util.Locale.ROOT)
+        name == domain || name.endsWith(s".$domain")
+
     import url.*
+
+    final class SourceDomains(domain: lila.core.config.NetDomain):
+      private val configured = URL.parse(s"https://$domain").host.toHostString.stripSuffix(".")
+      private val sites = Set("lixiangqi.com", "lixiangqi.org", "lixq.org", "xiangqipedia.org", configured)
+
+      def isLocal(source: URL): Boolean = sites.exists(isDomainOrSubdomain(source.host, _))
+
+      def requiresRelay(source: URL): Boolean =
+        isLocal(source) || isDomainOrSubdomain(source.host, "lichess.org")
+
+      // Only a local broadcast route can identify a local study.
+      def roundId(source: URL): Option[RelayRoundId] =
+        if !isLocal(source) then none
+        else
+          source.path.split("/") match
+            case Array("", "broadcast", _, _, id) => parseId(id.stripSuffix(".pgn"))
+            case Array("", "api", "broadcast", "round", id) if id.endsWith(".pgn") =>
+              parseId(id.stripSuffix(".pgn"))
+            case _ => none
+
+      private def parseId(id: String) = id.matches("""\w{8}""").option(RelayRoundId(id))
+
+    object SourceDomains:
+      val production = new SourceDomains(lila.core.config.NetDomain("lixiangqi.com"))
 
     enum Upstream:
       case Url(url: URL) extends Upstream
@@ -206,19 +232,11 @@ object RelayRound:
         case Url(url) => Option.when(url.scheme == "http")(url)
         case Urls(urls) => urls.find(_.scheme == "http")
         case _ => none
-      def roundId: Option[RelayRoundId] = this match
-        case Url(url) if url.isLichess =>
-          url.path.split("/") match
-            case Array("", "broadcast", _, _, id) =>
-              val cleanId = if id.endsWith(".pgn") then id.dropRight(4) else id
-              (cleanId.size == 8).option(RelayRoundId(cleanId))
-            case _ => none
-        case _ => none
-      def isRound = roundId.isDefined
-      def roundIds: List[RelayRoundId] = this match
-        case url: Url => url.roundId.toList
-        case Urls(urls) => urls.map(Url.apply).flatMap(_.roundId)
-        case _ => Nil
+      def roundId(using sources: SourceDomains): Option[RelayRoundId] = asUrl.flatMap(sources.roundId)
+      def isRound(using SourceDomains) = roundId.isDefined
+      def roundIds(using sources: SourceDomains): List[RelayRoundId] = this match
+        case Urls(urls) => urls.flatMap(sources.roundId)
+        case _ => roundId.toList
       def isInternal = this match
         case Ids(_) => true
         case Users(_) => true

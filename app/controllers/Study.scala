@@ -488,7 +488,7 @@ final class Study(
       if study.isRelay
       then env.relay.pgnStream.ofStudy(study).map(_ | makeStudySource)
       else fuccess(makeStudySource)
-    apiC.GlobalConcurrencyLimitPerIpAndUserOption(Option.empty[UserId])(pgnSource): source =>
+    apiC.download(pgnSource): source =>
       Ok.chunked(source.throttle(20, 1.second))
         .asAttachmentStream(s"${pgnDump.filename(study)}.pgn")
         .as(pgnContentType)
@@ -551,7 +551,7 @@ final class Study(
       .sourceByOwner(userId, isMe)
       .flatMapConcat(pgnDump.chaptersOf(_, _ => pgnDump.requestPgnFlags()))
       .throttle(if isMe then 20 else 10, 1.second)
-    apiC.GlobalConcurrencyLimitPerIpAndUserOption(userId.some)(makeStream): source =>
+    apiC.download(makeStream, userId.some): source =>
       Ok.chunked(source)
         .asAttachmentStream(s"${name}-${if isMe then "all" else "public"}-studies.pgn")
         .as(pgnContentType)

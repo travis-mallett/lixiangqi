@@ -253,7 +253,7 @@ final class RelayTour(env: Env, apiC: => Api, roundC: => RelayRound) extends Lil
   def pgn(id: RelayTourId) = OpenOrScoped(): ctx ?=>
     Found(env.relay.api.tourById(id)): tour =>
       val canViewPrivate = ctx.isWebAuth || ctx.scopes.has(_.Study.Read)
-      apiC.GlobalConcurrencyLimitPerIpAndUserOption(Option.empty[UserId])(
+      apiC.download(
         env.relay.pgnStream.exportFullTourAs(tour, ctx.me.ifTrue(canViewPrivate))
       ): source =>
         Ok.chunked(source)

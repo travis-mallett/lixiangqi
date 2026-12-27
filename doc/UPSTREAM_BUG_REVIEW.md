@@ -10,6 +10,23 @@ Review public `lichess-org/lila` history for fixes to existing LiXiangQi behavio
 - For newer changes, compare the last frozen tip with a new master snapshot separately. Page through new commits, discard previously logged SHAs and avoid counting merges or equivalent patches twice. Record that window and its own cursor. Keep the older cursor until that backlog is complete.
 - Append one decision per SHA. For each pick record the affected local path, evidence, intended behavior and regression test. Append implementation commit links when landed. Skip pending picks on the next search for five.
 
+## Server and gateway review checkpoints
+
+Keep separate commit and advisory histories for the server and the WebSocket gateway.
+For each review, record the repository, frozen tip, last reviewed commit, next commit,
+review date, advisory links, relevant local paths and test evidence. Advance each cursor
+only through changes actually reviewed.
+
+| Project                                           | Commit review                                                                                                                                                                       | Advisory review                                                                                                                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [lila](https://github.com/lichess-org/lila)       | The frozen window and next commit are recorded above.                                                                                                                               | [GHSA-62j3-r93h-3fpp](https://github.com/lichess-org/lila/security/advisories/GHSA-62j3-r93h-3fpp) applies to broadcast source selection. See the relay module's `RelayFetchTest`. |
+| [lila-ws](https://github.com/lichess-org/lila-ws) | The gateway patch currently targets [cd3e2e9e5a38](https://github.com/lichess-org/lila-ws/commit/cd3e2e9e5a38be76d89fa76136940f6a5c086437). A review cursor has yet to be recorded. | Record [gateway advisories](https://github.com/lichess-org/lila-ws/security/advisories) separately from server advisories.                                                         |
+
+The download changes discussed in row 5 now use a shared account limit for authenticated
+callers and an address limit for anonymous callers. See the web module's `ConcurrencyLimitTest`.
+Check both mobile clients when their features are affected. The gateway's pinned revision
+describes the patch base only.
+
 ## Batch 1 completed
 
 All five fixes were adapted locally in [37f0392b62](https://github.com/travis-mallett/lixiangqi/commit/37f0392b62444e6485557d92f362fa4ddeac2130). The findings below describe the baseline. Checks used local fixtures and isolated databases.

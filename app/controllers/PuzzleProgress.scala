@@ -18,7 +18,7 @@ final class PuzzleProgress(env: Env, apiC: => Api) extends LilaController(env):
       before = getTimestamp("before"),
       since = getTimestamp("since")
     )
-    apiC.GlobalConcurrencyLimitPerIpAndUserOption(me.some)(env.puzzle.activity.stream(config))(jsToNdJson)
+    apiC.download(env.puzzle.activity.stream(config), me.userId.some)(jsToNdJson)
   }
 
   def apiStats = Scoped(_.Puzzle.Read, _.Web.Mobile) { ctx ?=> me ?=>

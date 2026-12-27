@@ -159,8 +159,7 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
           .tournamentExport(id, onlyUserId)
           .throttle(gamesPerSecond(ctx.me).value, 1.second)
           .map(env.threeKingdoms.json.record)
-        fuccess(GlobalConcurrencyLimitPerIP.download(ctx.req.ipAddress)(source): stream =>
-          jsonDownload(stream).asAttachment(s"three-kingdoms-tournament-${id.value}.ndjson"))
+        fuccess(jsonDownload(source).asAttachment(s"three-kingdoms-tournament-${id.value}.ndjson"))
       else
         val config = GameApiV2.ByTournamentConfig(
           tour = tour,
@@ -169,11 +168,10 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
           perSecond = gamesPerSecond(ctx.me),
           by = ctx.fullAuthMe
         )
-        GlobalConcurrencyLimitPerIP
-          .download(ctx.req.ipAddress)(env.api.gameApiV2.exportByTournament(config, onlyUserId)): source =>
-            Ok.chunked(source)
-              .asAttachmentStream(env.api.gameApiV2.filename(tour, config.format))
-              .as(gameC.gameContentType(config))
+        download(env.api.gameApiV2.exportByTournament(config, onlyUserId)): source =>
+          Ok.chunked(source)
+            .asAttachmentStream(env.api.gameApiV2.filename(tour, config.format))
+            .as(gameC.gameContentType(config))
     }
 
   def tournamentResults(id: TourId) = AnonOrScoped():
@@ -211,12 +209,11 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
         player = getUserStr("player").map(_.id),
         by = ctx.fullAuthMe
       )
-      GlobalConcurrencyLimitPerIP
-        .download(req.ipAddress)(env.api.gameApiV2.exportBySwiss(config)): source =>
-          val filename = env.api.gameApiV2.filename(swiss, config.format)
-          Ok.chunked(source)
-            .asAttachmentStream(filename)
-            .as(gameC.gameContentType(config))
+      download(env.api.gameApiV2.exportBySwiss(config)): source =>
+        val filename = env.api.gameApiV2.filename(swiss, config.format)
+        Ok.chunked(source)
+          .asAttachmentStream(filename)
+          .as(gameC.gameContentType(config))
 
   private def gamesPerSecond(me: Option[lila.user.User]) = MaxPerSecond:
     30 + me.isDefined.so(20) + me.exists(_.isVerified).so(40)
@@ -439,11 +436,26 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
     case ApiResult.Done => jsonOkResult
     case ApiResult.Data(json) => JsonOk(json)
 
-  def jsonDownload(makeSource: => Source[JsValue, ?])(using req: RequestHeader): Result =
-    GlobalConcurrencyLimitPerIP.download(req.ipAddress)(makeSource)(jsToNdJson)
+  private val downloads = ConcurrencyLimit[ConcurrencyLimit.AuthOrIp](
+    key = "api.download",
+    ttl = 1.hour,
+    maxConcurrency = 3
+  )
 
-  def csvDownload(makeSource: => Source[String, ?])(using req: RequestHeader): Result =
-    GlobalConcurrencyLimitPerIP.download(req.ipAddress)(makeSource)(sourceToCsv)
+  private[controllers] def download[T](
+      makeSource: => Source[T, ?],
+      about: Option[UserId] = None
+  )(makeResult: Source[T, ?] => Result)(using ctx: Context): Result =
+    // Mobile clients may use a third slot for their own exports, within the same account budget.
+    val ownMobile = ctx.isMobileOauth && about.exists(ctx.userId.contains)
+    val caller = ConcurrencyLimit.AuthOrIp(ctx.userId, ctx.ip)
+    downloads(caller, cap = if ownMobile then 3 else 2)(makeSource)(makeResult)
+
+  def jsonDownload(makeSource: => Source[JsValue, ?])(using Context): Result =
+    download(makeSource)(jsToNdJson)
+
+  def csvDownload(makeSource: => Source[String, ?])(using Context): Result =
+    download(makeSource)(sourceToCsv)
 
   private def sourceToCsv(source: Source[String, ?]): Result =
     Ok.chunked(source.map(_ + "\n")).as(csvContentType).noProxyBuffer
@@ -470,48 +482,6 @@ final class Api(env: Env, gameC: => Game) extends LilaController(env):
       ttl = 1.hour,
       maxConcurrency = 16
     )
-    val download = lila.web.ConcurrencyLimit[IpAddress](
-      key = "api.ip.download",
-      ttl = 1.hour,
-      maxConcurrency = 2
-    )
-    val generous = lila.web.ConcurrencyLimit[IpAddress](
-      key = "api.ip.generous",
-      ttl = 1.hour,
-      maxConcurrency = 20
-    )
-
-  private[controllers] val GlobalConcurrencyLimitUser = lila.web.ConcurrencyLimit[UserId](
-    key = "api.user",
-    ttl = 1.hour,
-    maxConcurrency = 2
-  )
-  private[controllers] val GlobalConcurrencyLimitUserMobile = lila.web.ConcurrencyLimit[UserId](
-    key = "api.user.mobile",
-    ttl = 1.hour,
-    maxConcurrency = 3
-  )
-  private[controllers] def GlobalConcurrencyLimitPerIpAndUserOption[T, U: UserIdOf](
-      about: Option[U]
-  )(makeSource: => Source[T, ?])(makeResult: Source[T, ?] => Result)(using ctx: Context): Result =
-    val ipLimiter =
-      if ctx.me.exists(u => about.exists(u.is(_)))
-      then GlobalConcurrencyLimitPerIP.generous
-      else GlobalConcurrencyLimitPerIP.download
-    def limited = lila.web.ConcurrencyLimit.limitedDefault(1)
-    ipLimiter
-      .reserve(req.ipAddress)
-      .fold(limited): ip =>
-        ctx.me match
-          case None => ip.run(makeSource)(makeResult)
-          case Some(me) =>
-            val userLimiter =
-              if ctx.isMobileOauth then GlobalConcurrencyLimitUserMobile else GlobalConcurrencyLimitUser
-            userLimiter.reserve(me.userId) match
-              case None =>
-                ip.release()
-                limited
-              case Some(user) => ip.and(user).run(makeSource)(makeResult)
 
 private[controllers] object Api:
 

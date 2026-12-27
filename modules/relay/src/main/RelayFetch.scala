@@ -31,7 +31,7 @@ final private class RelayFetch(
     playerEnrich: RelayPlayerEnrich,
     notifyAdmin: RelayNotifierAdmin,
     onlyIds: Option[List[RelayTourId]] = None
-)(using Federation.Guess, Executor, Scheduler, Tokenize)(using mode: play.api.Mode):
+)(using Federation.Guess, Executor, Scheduler, Tokenize, Sync.SourceDomains)(using mode: play.api.Mode):
 
   import RelayFetch.*
 
@@ -216,11 +216,10 @@ final private class RelayFetch(
     rt.round.sync.upstream.so:
       case Sync.Upstream.Ids(ids) => delayer.internalSource(rt.round, fetchFromGameIds(rt.tour, ids))
       case Sync.Upstream.Users(users) => delayer.internalSource(rt.round, fetchFromUsers(rt.tour, users))
-      case Sync.Upstream.Url(url) => delayer.urlSource(url, rt.round, fetchFromUpstream(rt))
+      case Sync.Upstream.Url(url) => fetchFromUpstream(rt)(url)
       case Sync.Upstream.Urls(urls) =>
         urls.toVector
-          .parallel: url =>
-            delayer.urlSource(url, rt.round, fetchFromUpstream(rt))
+          .parallel(fetchFromUpstream(rt))
           .map(_.flatten)
 
   private def fetchFromGameIds(tour: RelayTour, ids: List[GameId]): Fu[RelayGames] =
@@ -302,54 +301,72 @@ final private class RelayFetch(
   private def fetchFromUpstream(rt: RelayRound.WithTour)(url: URL)(using CanProxy): Fu[RelayGames] =
     formatApi
       .get(url)
-      .flatMap:
-        case RelayFormat.Round(id) =>
-          studyChapterRepo
-            .orderedByStudyLoadingAllInMemory(id.studyId)
-            .map(_.view.map(RelayGame.fromChapter).toVector)
-        case RelayFormat.SingleFile(url) =>
-          httpGetPgn(url)
-            .map(MultiPgn.split(_, RelayFetch.maxGamesToRead(rt.tour.official)))
-            .map(injectTimeControl.in(rt.tour.info.clock))
-            .flatMap(multiPgnToGames.future)
-        case RelayFormat.LccWithGames(lcc) =>
-          formatApi
-            .httpGetRoundJson(lcc.indexUrl)
-            .flatMap: round =>
-              val lookForStart: Boolean =
-                rt.round.startsAtTime
-                  .map(_.minusSeconds(rt.round.sync.delay.so(_.value) + 5 * 60))
-                  .forall(_.isBeforeNow)
-              round.pairings
-                .mapWithIndex: (pairing, i) =>
-                  val game = i + 1
-                  val tags = pairing.tags(lcc.round, game, round.formattedDate)
-                  lccCache(lcc, game, tags, lookForStart): () =>
-                    httpGetGameJson(lcc.gameUrl(game))
-                  .map { _.toPgn(tags) }
-                    .map(game -> _)
-                .parallel
-                .map: pgns =>
-                  MultiPgn(pgns.sortBy(_._1)._2F)
-                .map(injectTimeControl.in(rt.tour.info.clock))
-                .flatMap(multiPgnToGames.future)
-        case RelayFormat.LccWithoutGames(lcc) =>
-          formatApi
-            .httpGetRoundJson(lcc.indexUrl)
-            .map: round =>
-              MultiPgn:
-                round.pairings.mapWithIndex: (pairing, i) =>
-                  PgnStr(
-                    s"${pairing.tags(lcc.round, i + 1, round.formattedDate)}\n\n${pairing.result.getOrElse("*")}"
-                  )
-            .map(injectTimeControl.in(rt.tour.info.clock))
-            .flatMap(multiPgnToGames.future)
+      .flatMap: format =>
+        // A shared URL may have cached games. Authorize each destination before consulting the cache.
+        withAuthorizedSource(format, rt.tour, api.byIdWithTour):
+          delayer.urlSource(url, rt.round, _ => fetchFormat(rt, format))
+
+  private def fetchFormat(rt: RelayRound.WithTour, format: RelayFormat)(using CanProxy): Fu[RelayGames] =
+    format match
+      case RelayFormat.Round(id) =>
+        studyChapterRepo
+          .orderedByStudyLoadingAllInMemory(id.studyId)
+          .map(_.view.map(RelayGame.fromChapter).toVector)
+      case RelayFormat.SingleFile(url) =>
+        httpGetPgn(url)
+          .map(MultiPgn.split(_, RelayFetch.maxGamesToRead(rt.tour.official)))
+          .map(injectTimeControl.in(rt.tour.info.clock))
+          .flatMap(multiPgnToGames.future)
+      case RelayFormat.LccWithGames(lcc) =>
+        formatApi
+          .httpGetRoundJson(lcc.indexUrl)
+          .flatMap: round =>
+            val lookForStart: Boolean =
+              rt.round.startsAtTime
+                .map(_.minusSeconds(rt.round.sync.delay.so(_.value) + 5 * 60))
+                .forall(_.isBeforeNow)
+            round.pairings
+              .mapWithIndex: (pairing, i) =>
+                val game = i + 1
+                val tags = pairing.tags(lcc.round, game, round.formattedDate)
+                lccCache(lcc, game, tags, lookForStart): () =>
+                  httpGetGameJson(lcc.gameUrl(game))
+                .map { _.toPgn(tags) }
+                  .map(game -> _)
+              .parallel
+              .map: pgns =>
+                MultiPgn(pgns.sortBy(_._1)._2F)
+              .map(injectTimeControl.in(rt.tour.info.clock))
+              .flatMap(multiPgnToGames.future)
+      case RelayFormat.LccWithoutGames(lcc) =>
+        formatApi
+          .httpGetRoundJson(lcc.indexUrl)
+          .map: round =>
+            MultiPgn:
+              round.pairings.mapWithIndex: (pairing, i) =>
+                PgnStr(
+                  s"${pairing.tags(lcc.round, i + 1, round.formattedDate)}\n\n${pairing.result.getOrElse("*")}"
+                )
+          .map(injectTimeControl.in(rt.tour.info.clock))
+          .flatMap(multiPgnToGames.future)
 
   private def httpGetPgn(url: URL)(using CanProxy): Fu[PgnStr] = PgnStr.from(http.get(url))
   private def httpGetGameJson(url: URL)(using CanProxy): Fu[DgtJson.GameJson] =
     http.get(url).flatMap(formatApi.readAsJson[DgtJson.GameJson](url))
 
 private object RelayFetch:
+
+  def withAuthorizedSource[A](
+      format: RelayFormat,
+      destination: RelayTour,
+      byIdWithTour: RelayRoundId => Fu[Option[RelayRound.WithTour]]
+  )(read: => Fu[A])(using Executor): Fu[A] =
+    format match
+      case RelayFormat.Round(id) =>
+        byIdWithTour(id).flatMap:
+          case Some(source) if source.tour.canSyncTo(destination.ownerIds) => read
+          case _ => fufail(LilaInvalid("Cannot sync from a private broadcast"))
+      case _ => read
 
   val maxChaptersToShow: Max = Max(100)
   private val maxGamesToRead: Max = Max(256)

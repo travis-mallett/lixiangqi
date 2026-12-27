@@ -626,13 +626,13 @@ final class Account(
         _ = lila.mon.user.auth.reopenConfirm("success").increment()
       yield result
 
-  def data = Auth { _ ?=> me ?=>
+  def data = Auth { _ ?=> _ ?=>
     meOrFetch(getUserStr("user"))
       .map:
         _.filter(u => ctx.is(u) || isGrantedOpt(_.Impersonate))
       .orNotFound: user =>
         if getBool("text") then
-          apiC.GlobalConcurrencyLimitUser(me)(env.api.personalDataExport(user)): source =>
+          apiC.download(env.api.personalDataExport(user)): source =>
             Ok.chunked(source.map(_ + "\n")).asAttachmentStream(s"lichess_${user.username}.txt")
         else Ok.page(pages.data(user))
   }

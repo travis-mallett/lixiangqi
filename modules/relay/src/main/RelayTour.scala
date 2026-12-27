@@ -66,7 +66,18 @@ case class RelayTour(
   def isPublic = visibility == Visibility.public
   def isPrivate = visibility == Visibility.`private`
 
-  def canView(using me: Option[Me]) = !isPrivate || me.so(isOwnedBy)
+  def canView(using me: Option[Me]) = canViewAs(me.map(_.userId))
+
+  private[relay] def canViewAs(viewer: Option[UserId]): Boolean = !isPrivate || viewer.exists(isOwnedBy)
+
+  // Official tours automatically include the broadcaster account. It cannot authorize a transfer.
+  private[relay] def transferOwners: List[UserId] = ownerIds.toList.filterNot(_ == UserId.broadcaster)
+
+  private[relay] def canSyncTo(destinationOwners: NonEmptyList[UserId]): Boolean =
+    !isPrivate || transferOwners.exists(destinationOwners.contains)
+
+  private[relay] def canShowSourceTo(destination: RelayTour, viewer: UserId): Boolean =
+    canViewAs(viewer.some) && canSyncTo(destination.ownerIds)
 
   def daysSinceFinished =
     import java.time.temporal.ChronoUnit
