@@ -21,6 +21,14 @@ performing a live migration, or restoring production data. Perform those operati
 only when the user explicitly requests or authorizes them. Do not mistake a request to update
 `push-local-live` for a request to run it.
 
+## Reverse proxy and address tiers
+
+Use the existing trusted proxy configuration so Play receives the client address.
+In each Caddy `reverse_proxy` block for Play, strip the inbound tier header with
+`header_up -X-Ip-Tier`. The application uses the resolved client address and
+its server-managed `data/ip-tiers.txt` for rate and download allowances. A missing
+file or a pending lookup leaves normal limits in place.
+
 ## Inspect `push-local-live` when operations may change
 
 For substantial architectural, runtime, dependency, or data changes, inspect the actual

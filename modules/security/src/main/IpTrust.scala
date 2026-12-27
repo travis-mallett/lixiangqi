@@ -6,7 +6,12 @@ import lila.common.HTTPRequest
 import lila.core.net.IpAddress
 import lila.core.security.{ Ip2ProxyApi, IsProxy }
 
-final class IpTrust(proxyApi: Ip2ProxyApi, geoApi: GeoIP, firewallApi: Firewall)(using
+final class IpTrust(
+    proxyApi: Ip2ProxyApi,
+    geoApi: GeoIP,
+    firewallApi: Firewall,
+    trustedIp: IpAddress => Boolean
+)(using
     Executor,
     lila.core.config.RateLimit
 ):
@@ -59,27 +64,26 @@ final class IpTrust(proxyApi: Ip2ProxyApi, geoApi: GeoIP, firewallApi: Firewall)
     def apply[A](default: => Fu[A], cost: RL.Cost = 1, msg: => String = "")(
         op: => Fu[A]
     )(using req: RequestHeader)(using Executor): Fu[A] =
-      withProxy(default, cost, msg, HTTPRequest.nginxWhitelist(req))(_ => op)
+      withProxy(default, cost, msg)(_ => op)
 
     private[IpTrust] def withProxy[A](
         default: => Fu[A],
         cost: RL.Cost = 1,
-        msg: => String = "",
-        whitelisted: Boolean = false
+        msg: => String = ""
     )(op: IsProxy => Fu[A])(using req: RequestHeader)(using Executor): Fu[A] =
       val ip = HTTPRequest.ipAddress(req)
       for
         proxy <- proxyApi.ofReq(req)
-        ipCostFactor = if whitelisted then 1 else strategy(IpTrust)(proxy)
+        ipCostFactor = if trustedIp(ip) then 1f else strategy(IpTrust)(proxy)
         res <- limiter[Fu[A]](ip, default, scaledCost(cost, ipCostFactor), s"$msg proxy:$proxy")(op(proxy))
       yield res
 
   def passwordCost(req: RequestHeader): Fu[Int] =
-    val factor = proxyMultiplier(if HTTPRequest.nginxWhitelist(req) then 1 else 2)
-    proxyApi.ofReq(req).dmap(proxy => scaledCost(1, factor(proxy)))
+    if trustedIp(HTTPRequest.ipAddress(req)) then fuccess(1)
+    else proxyApi.ofReq(req).dmap(proxy => scaledCost(1, proxyMultiplier(2)(proxy)))
 
   def throttle(base: MaxPerSecond)(using req: RequestHeader)(using Executor): Fu[MaxPerSecond] =
-    if HTTPRequest.nginxWhitelist(req) then fuccess(base)
+    if trustedIp(HTTPRequest.ipAddress(req)) then fuccess(base)
     else
       proxyApi
         .ofReq(req)

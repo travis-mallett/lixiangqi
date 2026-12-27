@@ -21,13 +21,13 @@ class IpTrustTest extends munit.FunSuite:
     TypedMap.empty
   )
 
-  private def trust(proxy: IsProxy) =
+  private def trust(proxy: IsProxy, trusted: IpAddress => Boolean = _ => false) =
     val classifier = new Ip2ProxyApi:
       def ofReq(req: RequestHeader) = fuccess(proxy)
       def ofIp(ip: IpAddress) = fail("unexpected second lookup")
       def keepProxies(ips: Seq[IpAddress]) = fail("unexpected batch lookup")
     given RateLimit = RateLimit.No
-    IpTrust(classifier, null, null)
+    IpTrust(classifier, null, null, trusted)
 
   private def waitFor(result: Fu[Int]) = Await.result(result, 5.seconds)
 
@@ -91,3 +91,21 @@ class IpTrustTest extends munit.FunSuite:
     (1 to 10).foreach(_ => assertEquals(attempt("Alice", "/login"), 401))
     assertEquals(attempt("alice", "/api/mobile/auth/login"), 429)
     assertEquals(attempt("Bob", "/api/mobile/auth/login"), 401)
+
+  test("rate limits, password cost and download speed use only server-side address tiers"):
+    val listed = "192.0.2.2"
+    val policy = trust(IsProxy.vpn, _.value == listed)
+    def check(ip: String, headers: Headers, factor: Int, speed: Int, accepted: Int) =
+      given RequestHeader = request("/login", ip).withHeaders(headers)
+      val password = policy.passwordCost(summon[RequestHeader])
+      assertEquals(Await.result(password, 5.seconds), factor)
+      assertEquals(Await.result(policy.throttle(MaxPerSecond(30)), 5.seconds), MaxPerSecond(speed))
+      val budget =
+        policy.rateLimit(credits = 6, duration = 1.minute, key = "ip.trust.test", enforce = RateLimit.Yes)
+      def hit() = waitFor(budget(fuccess(429))(fuccess(200)))
+      (0 until accepted).foreach(_ => assertEquals(hit(), 200))
+      assertEquals(hit(), 429)
+    check("192.0.2.1", Headers(), 6, 10, 2)
+    check("192.0.2.1", Headers("X-Ip-Tier" -> "2"), 6, 10, 2)
+    check(listed, Headers(), 1, 30, 6)
+    check(listed, Headers("X-Ip-Tier" -> "1"), 1, 30, 6)
