@@ -33,6 +33,9 @@ export async function wireMarkdownImgResizers({
       continue;
     }
 
+    // Another editor update can finish wiring this image while decode is pending.
+    if (img.closest('.markdown-img-resizer')) continue;
+
     const pointerdown = async (down: PointerEvent) => {
       const handle = down.currentTarget as HTMLElement;
       const rootStyle = window.getComputedStyle(root);
@@ -126,19 +129,18 @@ export async function naturalSize(image: Blob): Promise<{ width: number; height:
   }
 }
 
+const imageIdRe = /[?&]path=((?:[a-z]\w+:)?[-_a-z0-9]{12}\.\w{3,4})(?=[&#)]|$)/i;
+
 export function markdownPicfitRegex(origin = ''): RegExp {
   return new RegExp(
-    String.raw`!\[([^\n\]]*)\]\((${regexQuote(
-      origin,
-    )}[^)\s]+[?&]path=((?:[a-z]\w+:)?[-_a-z0-9]{12}\.\w{3,4})[^)]*)\)`,
+    String.raw`!\[([^\n\]]*)\]\((${regexQuote(origin)}[^)\s]+${imageIdRe.source}[^)]*)\)`,
     'gi',
   );
 }
 
-const imageIdRe = /&path=([a-z]\w+:[-_a-z0-9]{12}\.\w{3,4})&/i;
-
 async function urlUpdate(img: HTMLImageElement, update: Extract<UpdateImageHook, { url: unknown }>) {
   const imageId = img.src.match(imageIdRe)?.[1];
+  if (!imageId || !img.dataset.resizeWidth) return;
   const { imageUrl } = await xhrJson(`/image-url/${imageId}?width=${img.dataset.resizeWidth}`);
   const preloadImg = new Image();
   preloadImg.src = imageUrl;
