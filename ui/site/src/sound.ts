@@ -100,12 +100,13 @@ class SoundService implements SoundI {
 
   primer = async () => {
     this.backgroundMusic.resume();
+    for (const e of this.primerEvents) window.removeEventListener(e, this.primer, { capture: true });
+    if (!this.effectsEnabled()) return;
     try {
       const ctx = await this.ctxPromise;
       await ctx.resume();
     } catch {}
     setTimeout(() => $('#warn-no-autoplay').removeClass('shown'), 500);
-    for (const e of this.primerEvents) window.removeEventListener(e, this.primer, { capture: true });
   };
 
   async load(name: Name, path?: Path): Promise<Sound | undefined> {

@@ -376,3 +376,22 @@ test('Jungle Chess sound table resolves every asset on disk, randomizes cat/wolf
     sound.changeSoundSet(soundSet);
   }
 });
+test('the first gesture can resume music without activating muted effects', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const original = sound.ctxPromise;
+  const resume = t.mock.fn(async () => {});
+  sound.ctxPromise = Promise.resolve({ resume } as unknown as AudioContext);
+  const music = t.mock.method(sound.backgroundMusic, 'resume', () => {});
+  const enabled = t.mock.method(sound, 'effectsEnabled', () => false);
+  try {
+    window.dispatchEvent(new window.Event('pointerdown'));
+    window.dispatchEvent(new window.Event('pointerup'));
+    await Promise.resolve();
+    assert.deepEqual([resume.mock.callCount(), music.mock.callCount()], [0, 1]);
+    enabled.mock.mockImplementation(() => true);
+    await sound.primer();
+    assert.equal(resume.mock.callCount(), 1);
+  } finally {
+    sound.ctxPromise = original;
+  }
+});
