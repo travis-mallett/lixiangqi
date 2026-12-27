@@ -5,10 +5,14 @@ import { domDialog } from '@/view';
 
 import { escapeHtml } from '../index';
 
-export const isFirstEvalBetter = (a: ClientEval, b: ClientEval, desiredPvs: number): boolean =>
-  a.pvs.length >= desiredPvs !== b.pvs.length >= desiredPvs
-    ? a.pvs.length >= desiredPvs
-    : a.depth > b.depth || (a.depth === b.depth && a.nodes > b.nodes);
+export function isFirstEvalBetter(candidate: ClientEval, current: ClientEval, desiredPvs: number): boolean {
+  const enoughLines = candidate.pvs.length >= desiredPvs;
+  if (enoughLines !== current.pvs.length >= desiredPvs) return enoughLines;
+  if (candidate.depth !== current.depth) return candidate.depth > current.depth;
+  if (candidate.nodes !== current.nodes) return candidate.nodes > current.nodes;
+  // The final bestmove can arrive with the counters from the last progress sample.
+  return !!candidate.bestmove && !current.bestmove;
+}
 
 export function renderEval(e: number): string {
   e = Math.max(Math.min(Math.round(e / 10) / 10, 99), -99);
