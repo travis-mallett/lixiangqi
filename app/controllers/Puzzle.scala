@@ -165,10 +165,10 @@ final class Puzzle(env: Env) extends LilaController(env) with MobileDisplay:
       bindForm(env.puzzle.forms.report)(
         badJsonFormError,
         reportText =>
-          env.puzzle.api.puzzle
-            .reportDedup(id)
-            .so(env.irc.api.reportPuzzle(me.light, id, reportText))
-            .inject(jsonOkResult)
+          for
+            notify <- env.puzzle.api.puzzle.shouldNotifyReport(id)
+            _ <- notify.so(env.irc.api.reportPuzzle(me.light, id, reportText))
+          yield jsonOkResult
       )
   }
 

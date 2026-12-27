@@ -58,7 +58,8 @@ final class PuzzleApi(
     def setIssue(id: PuzzleId, issue: String): Fu[Boolean] =
       colls.puzzle(_.updateField($id(id), Puzzle.BSONFields.issue, issue).map(_.n > 0))
 
-    val reportDedup = scalalib.cache.OnceEvery[PuzzleId](7.days)
+    private val reports = new PuzzleReports(colls.puzzle)
+    def shouldNotifyReport(id: PuzzleId): Fu[Boolean] = reports.shouldNotify(id)
 
   private[puzzle] object round:
 
@@ -228,3 +229,10 @@ final class PuzzleApi(
       round.exists(user, puzzle.id).not.mapz(store.put(key(user, puzzle.id)))
 
     def apply(user: User, id: PuzzleId) = store.get(key(user, id))
+
+private[puzzle] final class PuzzleReports(puzzles: lila.db.AsyncColl)(using Executor):
+  private val dedup = scalalib.cache.OnceEvery[PuzzleId](7.days)
+
+  def shouldNotify(id: PuzzleId): Fu[Boolean] =
+    puzzles(_.exists($id(id) ++ Puzzle.BSONFields.issue.$exists(false))).map: reportable =>
+      reportable && dedup(id)
