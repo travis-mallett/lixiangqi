@@ -53,6 +53,7 @@ $section-margin-more: 5vh;
 
       &__col2 {
         flex: 1;
+        min-width: 0;
       }
     }
   }
