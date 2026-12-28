@@ -3,7 +3,6 @@ package ui
 
 import scalalib.paginator.Paginator
 
-import lila.core.i18n.Translate
 import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
@@ -22,10 +21,10 @@ final class UserTournament(helpers: Helpers, ui: TournamentUi):
   def created(u: User, pager: Paginator[lila.tournament.Tournament])(using Context) =
     page(u, s"${u.username} created tournaments", "created")
       .js(infiniteScrollEsmInit):
-        if pager.nbResults == 0 then div(cls := "box-pad")(trans.site.nothingToSeeHere())
+        if pager.currentPageResults.isEmpty then emptyList(u, trans.site.tournaments())
         else
           div(cls := "tournament-list")(
-            div(cls := "box__top")(h1(frag(userLink(u, withOnline = true), " • ", trans.site.tournaments()))),
+            tournamentHeading(u, trans.site.tournaments()),
             table(cls := "slist")(
               thead(
                 tr(
@@ -54,12 +53,10 @@ final class UserTournament(helpers: Helpers, ui: TournamentUi):
 
   def upcoming(u: User, pager: Paginator[lila.tournament.Tournament])(using Context) =
     page(u, s"${u.username} upcoming tournaments", "upcoming"):
-      if pager.nbResults == 0 then div(cls := "box-pad")(trans.site.nothingToSeeHere())
+      if pager.currentPageResults.isEmpty then emptyList(u, trans.team.upcomingTournaments())
       else
         div(cls := "tournament-list")(
-          div(cls := "box__top")(
-            h1(frag(userLink(u, withOnline = true)), " • ", trans.team.upcomingTournaments())
-          ),
+          tournamentHeading(u, trans.team.upcomingTournaments()),
           table(cls := "slist")(
             thead(
               tr(
@@ -82,7 +79,7 @@ final class UserTournament(helpers: Helpers, ui: TournamentUi):
   def chart(u: User, data: lila.tournament.LeaderboardApi.ChartData)(using Context) =
     page(u, title = s"${u.username} • ${trans.arena.tournamentStats.txt()}", path = "chart"):
       div(cls := "tournament-stats")(
-        boxTop(h1(frag(userLink(u, withOnline = true), " • ", trans.arena.tournamentStats()))),
+        tournamentHeading(u, trans.arena.tournamentStats()),
         p(cls := "box__pad")(trans.arena.rankAvgHelp()),
         p(cls := "box__pad")(
           trans.arena.allAveragesAreX:
@@ -110,16 +107,22 @@ final class UserTournament(helpers: Helpers, ui: TournamentUi):
         )
       )
 
+  private def tournamentHeading(u: User, title: Frag)(using Context) =
+    boxTop(h1(userLink(u, withOnline = true), " • ", title))
+
+  private def emptyList(u: User, title: Frag)(using Context) =
+    div(cls := "box-pad")(tournamentHeading(u, title), trans.site.nothingToSeeHere())
+
   private def list(
       u: User,
       path: String,
       pager: Paginator[LeaderboardApi.TourEntry],
       count: String
-  )(using Translate) =
-    if pager.nbResults == 0 then div(cls := "box-pad")(trans.site.nothingToSeeHere())
+  )(using Context) =
+    if pager.currentPageResults.isEmpty then emptyList(u, trans.site.tournaments())
     else
       div(cls := "tournament-list")(
-        div(cls := "box__top")(h1(frag(userLink(u, withOnline = true), " • ", trans.site.tournaments()))),
+        tournamentHeading(u, trans.site.tournaments()),
         table(cls := "slist")(
           thead(
             tr(
