@@ -6,39 +6,92 @@ import { Worker, parentPort, workerData, isMainThread } from 'node:worker_thread
 import incidentMoves from '../../scripts/kingdomfish/fixtures/0g30k6YQ.json' with { type: 'json' };
 
 const publicUrl = path => new URL('../../public/' + path, import.meta.url).href;
+
+// Avoid forcing dozens of Node workers sharing compiled Wasm to stop at once.
+// Drain their handlers and wait for each exit, including the coordinator.
+class EngineWorker extends Worker {
+  #failure;
+  #closing = false;
+
+  constructor(url) {
+    super(new URL(import.meta.url), { workerData: url });
+    this.exited = new Promise(resolve => this.once('exit', resolve));
+    this.once('error', error => {
+      this.#failure = error;
+    });
+    this.once('exit', code => {
+      if (!this.#closing && !this.#failure)
+        this.emit('error', Error('Unexpected engine worker exit: ' + code));
+    });
+  }
+
+  async close() {
+    this.#closing = true;
+    this.postMessage(null);
+    const code = await this.exited;
+    if (this.#failure) throw this.#failure;
+    assert.equal(code, 0);
+  }
+}
+
 if (!isMainThread) {
+  // searchRoots closes all lanes at once. Each caller sees its own failure,
+  // and the next close still runs after the previous worker exits.
+  let shutdown = Promise.resolve();
+  function queueClose(close) {
+    shutdown = shutdown.then(close, close);
+    return shutdown;
+  }
+
   globalThis.self = globalThis;
   globalThis.postMessage = data => parentPort.postMessage(data);
   globalThis.onmessage = undefined;
   globalThis.Worker = class {
     constructor(url) {
-      this.worker = new Worker(new URL(import.meta.url), { workerData: url });
+      this.worker = new EngineWorker(url);
       this.worker.on('message', data => this.onmessage?.({ data }));
       this.worker.on('error', error => this.onerror?.(error));
-      parentPort.postMessage({ parallelTestChild: true });
+      this.worker.once('exit', () => parentPort.postMessage({ parallelTestChild: 'exit' }));
+      parentPort.postMessage({ parallelTestChild: 'start' });
     }
     postMessage(data) {
       this.worker.postMessage(data);
     }
     terminate() {
-      return this.worker.terminate();
+      return queueClose(() => {
+        parentPort.postMessage({ parallelTestChild: 'close' });
+        return this.worker.close();
+      });
     }
   };
   globalThis.fetch = async url => new Response(await readFile(new URL(url)));
   await import(workerData);
-  parentPort.on('message', data => globalThis.onmessage({ data }));
+  const pending = new Set();
+  parentPort.on('message', async data => {
+    if (data === null) {
+      await Promise.all(pending);
+      await queueClose(() => parentPort.close());
+      return;
+    }
+    const work = globalThis.onmessage({ data });
+    pending.add(work);
+    await work;
+    pending.delete(work);
+  });
 } else {
   async function run(url, request) {
-    const worker = new Worker(new URL(import.meta.url), { workerData: publicUrl(url) });
+    const worker = new EngineWorker(publicUrl(url));
+    const shutdown = [];
     const snapshots = [];
     let children = 0;
     try {
-      return await new Promise((resolve, reject) => {
+      const response = await new Promise((resolve, reject) => {
         worker.on('error', reject);
         worker.on('message', data => {
           if (data.error) return reject(Error(data.error));
           if (data.parallelTestChild) {
-            children++;
+            if (data.parallelTestChild === 'start') children++;
+            else shutdown.push(data.parallelTestChild);
             return;
           }
           if (data.progress || data.final === false) {
@@ -49,8 +102,10 @@ if (!isMainThread) {
         });
         worker.postMessage({ ...request, poolUrl: publicUrl('variant-engine/root-search.js') });
       });
+      assert.deepEqual(shutdown, Array(children).fill(['close', 'exit']).flat());
+      return response;
     } finally {
-      await worker.terminate();
+      await worker.close();
     }
   }
   test('KingdomFish returns a playable decision even before it has a scored variation', async () => {
@@ -92,7 +147,7 @@ if (!isMainThread) {
   });
   test('KingdomFish default on a 32-core device finishes a common depth within its total node allowance', async () => {
     const { ThreeKingdoms: rules } = await import(publicUrl('three-kingdoms-engine/main.js'));
-    const { result } = await run('three-kingdoms-engine/worker.js', {
+    const { result, children } = await run('three-kingdoms-engine/worker.js', {
       position: rules.initial(),
       threads: 31,
       depth: 3,
@@ -102,6 +157,7 @@ if (!isMainThread) {
       engineUrl: publicUrl('three-kingdoms-engine/kingdomfish.js'),
       wasmUrl: publicUrl('three-kingdoms-engine/kingdomfish.wasm'),
     });
+    assert.equal(children, 31);
     assert(result.depth >= 1 && result.nodes <= 12000 && result.lines.length === 1);
   });
   test('restricted Banqi book and table positions need no subordinate workers', async () => {
