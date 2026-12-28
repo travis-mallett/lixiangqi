@@ -59,6 +59,7 @@
 
     .header {
       padding: 0;
+      overflow-wrap: anywhere;
     }
 
     .team {
@@ -96,6 +97,20 @@
       font-weight: bold;
       margin-top: 0.2em;
       color: $c-brag;
+    }
+
+    @media (max-width: at-most($xx-small)) {
+      .icon {
+        display: none;
+      }
+
+      .infos {
+        padding-inline: 0 0.5rem;
+      }
+
+      td:last-child {
+        padding-inline: 0 1rem;
+      }
     }
 
     .icon {
