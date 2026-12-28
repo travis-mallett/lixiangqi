@@ -1,4 +1,6 @@
 .puzzle__side {
+  container-type: inline-size;
+
   select {
     min-width: 0;
     max-width: 100%;
@@ -132,14 +134,27 @@
     padding: max(2vmin, 12px);
     overflow: hidden;
 
+    // Board height and zoom can make the sidebar narrower than the viewport suggests.
+    @container (width < 45em) {
+      &:has(.puzzle__difficulty__selector) {
+        grid-column: 1 / -1;
+        grid-row: auto;
+        justify-self: center;
+        width: max(100%, min(100vw, #{$col3-uniboard-side-min}));
+        padding-inline: 1em;
+      }
+    }
+
     &__difficulty {
+      @extend %flex-center;
+
       margin-top: 1em;
-      display: flex;
-      align-items: center;
       gap: 1em;
 
       select {
-        flex: 1;
+        flex: 1 1 auto;
+        padding-inline: 0.35em;
+        font-size: clamp(12px, 4.7cqi, 1em);
       }
     }
 
