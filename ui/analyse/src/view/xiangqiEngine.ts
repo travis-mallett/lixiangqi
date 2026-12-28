@@ -180,20 +180,23 @@ class StudyEngineView {
     const enabled = !!ctrl.cevalEnabled();
     this.engine.querySelector<HTMLInputElement>('input')!.checked = enabled;
     this.engine.querySelector('button')!.setAttribute('aria-expanded', String(ctrl.ceval.showEnginePrefs()));
-    const allowed = ctrl.isCevalAllowed() && ctrl.allowedEval();
-    const score = (!ctrl.awaitingBook && allowed) || undefined;
+    const outcome = ctrl.node.outcome();
+    const allowed = ctrl.isCevalAllowed();
+    const canReveal = allowed && !ctrl.study?.hideMoves() && !ctrl.retro?.isSolving();
     const evaluation =
-      enabled && !ctrl.awaitingBook ? (ctrl.threatMode() ? ctrl.node.threat : ctrl.node.ceval) : undefined;
-    if (ctrl.awaitingBook) this.suggestions.resetEvaluation();
-    if (!score && (!ctrl.isCevalAllowed() || !enabled)) this.suggestions.resetEvaluation();
-    this.suggestions.setEvaluation(score ? { redCp: score.cp, redMate: score.mate } : undefined);
-    const bookResult =
-      enabled &&
-      ctrl.isCevalAllowed() &&
-      !ctrl.study?.hideMoves() &&
-      !ctrl.practice &&
-      !ctrl.retro?.isSolving() &&
-      ctrl.bookResult;
+      !outcome && enabled && !ctrl.awaitingBook
+        ? ctrl.threatMode()
+          ? ctrl.node.threat
+          : ctrl.node.ceval
+        : undefined;
+    if (outcome && canReveal && ctrl.showEvaluation()) this.suggestions.setOutcome(outcome);
+    else {
+      const score = !outcome && allowed && !ctrl.awaitingBook && ctrl.allowedEval();
+      if (outcome || ctrl.awaitingBook || (!score && (!allowed || !enabled)))
+        this.suggestions.resetEvaluation();
+      this.suggestions.setEvaluation(score ? { redCp: score.cp, redMate: score.mate } : undefined);
+    }
+    const bookResult = !outcome && enabled && canReveal && !ctrl.practice && ctrl.bookResult;
     const name = ctrl.ceval.engines.active().name;
     const source = bookResult ? 'ChessDB' : name;
     this.engine.querySelector('.xiangqi-engine__name')!.textContent = bookResult
@@ -205,13 +208,7 @@ class StudyEngineView {
       this.elements.engineStatus.textContent = i18n.study.openingBook;
       this.elements.cloudBadge.textContent = 'ChessDB';
       this.elements.cloudBadge.title = bookResult.source;
-    } else if (
-      ctrl.isCevalAllowed() &&
-      evaluation &&
-      !ctrl.study?.hideMoves() &&
-      !ctrl.practice &&
-      !ctrl.retro?.isSolving()
-    ) {
+    } else if (evaluation && canReveal && !ctrl.practice) {
       this.suggestions.renderEngine(
         {
           engine: ctrl.ceval.engines.active().name,

@@ -3,11 +3,12 @@ import test from 'node:test';
 import { h, init } from 'snabbdom';
 
 import { loadEngineSettings } from 'lib/ceval';
+import type { Outcome } from 'lib/tree/types';
 
 import type AnalyseCtrl from '../src/ctrl';
 import { renderXiangqiEngine, renderXiangqiGauge } from '../src/view/xiangqiEngine';
 
-test('shared study engine uses canonical analysis board settings, obeys concealment and permissions, and remounts after disposal', () => {
+test('shared study engine uses canonical analysis board settings, obeys concealment and permissions, and remounts after disposal', async t => {
   const previous = window.matchMedia;
   const lifetimes: AbortSignal[] = [];
   window.matchMedia = query => ({
@@ -27,6 +28,9 @@ test('shared study engine uses canonical analysis board settings, obeys concealm
       { mate: 3, moves: ['c4c5'] },
     ],
   };
+  let current: typeof evaluation | undefined = evaluation;
+  let outcome: Outcome | undefined;
+  let orientation: 'red' | 'black' = 'red';
   let allowed = true;
   let hidden = false;
   let enabled = true;
@@ -39,17 +43,24 @@ test('shared study engine uses canonical analysis board settings, obeys concealm
   const ctrl = {
     redraw,
     variantKey: 'xiangqi',
-    node: { fen: 'root w - - 0 1', ceval: evaluation },
+    node: {
+      fen: 'root w - - 0 1',
+      get ceval() {
+        return current;
+      },
+      outcome: () => outcome,
+    },
     path: 'h2e2',
     tree: {
       root: { fen: 'root w - - 0 1' },
       positionAt: () => ({ initialFen: 'root w - - 0 1', moves: [], ruleset: 'unrestricted-v1' }),
     },
-    getOrientation: () => 'red',
+    getOrientation: () => orientation,
     playUciList: () => undefined,
     cevalEnabled: () => enabled,
     isCevalAllowed: () => allowed,
-    allowedEval: () => enabled && evaluation,
+    allowedEval: () => enabled && current,
+    showEvaluation: () => enabled,
     threatMode: () => false,
     cancelBook: () => undefined,
     clearCeval: () => restarts++,
@@ -104,6 +115,52 @@ test('shared study engine uses canonical analysis board settings, obeys concealm
     assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv:not(.placeholder)').length, 2);
     assert.equal(document.querySelector('.xiangqi-eval__score')!.textContent, '−1.25');
     assert.equal(document.querySelectorAll('.xiangqi-eval').length, 1);
+
+    await t.test('terminal positions replace cached scores and keep the Red perspective when flipped', () => {
+      const gauge = document.querySelector<HTMLElement>('.xiangqi-eval')!;
+      const check = (score: string, share: number) => {
+        redraw();
+        assert.equal(gauge.getAttribute('aria-valuetext'), score);
+        assert.equal(gauge.getAttribute('aria-valuenow'), share.toFixed(1));
+        assert.equal(
+          gauge
+            .querySelector<HTMLElement>('.xiangqi-eval__red')!
+            .style.getPropertyValue('--xiangqi-eval-share'),
+          `${share}%`,
+        );
+        assert.equal(gauge.querySelector('.xiangqi-eval__score')!.textContent, score);
+        assert.equal(document.querySelector('.xiangqi-engine__headline-score')!.textContent, score);
+        assert.equal(gauge.classList.contains('flipped'), orientation === 'black');
+      };
+
+      outcome = { winner: 'red' };
+      check('1-0', 100);
+      assert.equal(document.querySelectorAll('.xiangqi-engine__lines > .pv').length, 0);
+      orientation = 'black';
+      check('1-0', 100);
+      outcome = { winner: 'black' };
+      check('0-1', 0);
+      outcome = {};
+      check('½-½', 50);
+      allowed = false;
+      check('—', 50);
+      allowed = true;
+      outcome = { winner: 'red' };
+      hidden = true;
+      check('—', 50);
+      hidden = false;
+      enabled = false;
+      check('—', 50);
+      enabled = true;
+      check('1-0', 100);
+      outcome = undefined;
+      current = undefined;
+      check('—', 50);
+      orientation = 'red';
+      current = evaluation;
+      redraw();
+      assert.equal(gauge.getAttribute('aria-valuetext'), '−1.25');
+    });
 
     const gear = document.querySelector<HTMLButtonElement>('.xiangqi-engine__summary button')!;
     gear.click();

@@ -13,6 +13,7 @@ import {
 import { licon } from '../../licon';
 import { displayedEvaluation, evaluationShare, formatEvaluation, UNKNOWN_EVALUATION } from '../../notation';
 import type { EngineScore } from '../../tree/native';
+import type { Outcome } from '../../tree/types';
 import stepwiseScroll from '../../view/stepwiseScroll';
 import { chessDbEvaluation, type ChessDbScore } from '../chessDbScore';
 import type { EngineAnalysis } from '../engines/pikafishProtocol';
@@ -129,15 +130,27 @@ export class AnalysisSuggestions {
     this.lastEvaluation = UNKNOWN_EVALUATION;
   }
 
+  setOutcome({ winner }: Outcome): void {
+    // Keep a finished position's result out of the score cache for the next move.
+    this.resetEvaluation();
+    this.elements.engineScore.removeAttribute('title');
+    if (winner === 'red') this.displayScore('1-0', 100);
+    else if (winner === 'black') this.displayScore('0-1', 0);
+    else this.displayScore('½-½', 50);
+  }
+
   setEvaluation(score?: EngineScore): void {
-    this.elements.eval.classList.toggle('flipped', this.orientation() === 'black');
     this.lastEvaluation = displayedEvaluation(score, this.lastEvaluation);
-    const redShare = evaluationShare(this.lastEvaluation);
+    this.displayScore(formatEvaluation(this.lastEvaluation), evaluationShare(this.lastEvaluation));
+  }
+
+  private displayScore(text: string, redShare: number): void {
+    this.elements.eval.classList.toggle('flipped', this.orientation() === 'black');
     this.elements.evalFill.style.setProperty('--xiangqi-eval-share', `${redShare}%`);
     this.elements.eval.setAttribute('aria-valuenow', redShare.toFixed(1));
-    this.elements.eval.setAttribute('aria-valuetext', formatEvaluation(this.lastEvaluation));
-    this.elements.engineScore.textContent = formatEvaluation(this.lastEvaluation);
-    this.elements.evalScore.textContent = formatEvaluation(this.lastEvaluation);
+    this.elements.eval.setAttribute('aria-valuetext', text);
+    this.elements.engineScore.textContent = text;
+    this.elements.evalScore.textContent = text;
   }
 
   renderEngine(result: EngineAnalysis, play: (moves: string[]) => void, final = false): void {
