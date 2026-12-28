@@ -175,7 +175,15 @@
   @include if-background {
     @include back-blur;
   }
+}
 
+%scrollable-dropdown-shadow {
+  // A blurred pseudo-element would scroll away with the list.
+  @include backdrop-blur-if-background;
+}
+
+%dropdown-shadow,
+%scrollable-dropdown-shadow {
   box-shadow: -1px 5px 6px rgb(0 0 0 / 0.3);
 }
 
