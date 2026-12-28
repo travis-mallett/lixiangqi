@@ -149,10 +149,10 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
             h(
               'button.text',
               {
-                attrs: { type: 'button', ...dataIcon(licon.Clock) },
+                attrs: { type: 'button', title: r.name, ...dataIcon(licon.Clock) },
                 hook: bind('click', () => ctrl.timeout(r, data.text)),
               },
-              r.name,
+              r.shortName ?? r.name,
             ),
           ),
         ])

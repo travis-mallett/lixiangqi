@@ -118,6 +118,7 @@ export interface ModerationData extends LightUser {
 export interface ModerationReason {
   key: string;
   name: string;
+  shortName?: string;
 }
 
 export interface ModerationHistoryEntry {

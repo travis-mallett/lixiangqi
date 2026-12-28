@@ -88,4 +88,6 @@ object ChatJsonView:
       "t" -> l.text
     )
 
-  val timeoutReasons = Json.toJson(ChatTimeout.Reason.all)
+  val timeoutReasons = JsArray:
+    ChatTimeout.Reason.all.map: reason =>
+      Json.toJsObject(reason) ++ Json.obj("shortName" -> reason.shortName)
