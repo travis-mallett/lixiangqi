@@ -1,4 +1,15 @@
-import { Picker } from 'emoji-mart';
+import { init, Picker } from 'emoji-mart';
+
+import { currentColorScheme } from 'lib/device';
+import { pubsub } from 'lib/pubsub';
+
+// Some pickers live in disposable dialogs. Only update instances still on the page.
+pubsub.on('theme', async () => {
+  // Picker.update ignores changes until the flair data loads. With no options, init only waits.
+  await init(undefined);
+  for (const picker of document.querySelectorAll('.emoji-done > em-emoji-picker'))
+    if (picker instanceof Picker) picker.update({ theme: currentColorScheme() });
+});
 
 type Config = {
   element: HTMLElement;
@@ -8,12 +19,6 @@ type Config = {
 
 export async function initModule(cfg: Config): Promise<void> {
   if (cfg.element.classList.contains('emoji-done')) return;
-  const theme =
-    document.body.dataset.uiTheme === 'system'
-      ? 'auto'
-      : document.body.dataset.colorScheme === 'light'
-        ? 'light'
-        : 'dark';
   const opts = {
     ...cfg,
     onClickOutside: cfg.close,
@@ -23,7 +28,7 @@ export async function initModule(cfg: Config): Promise<void> {
     previewEmoji: 'people.backhand-index-pointing-up',
     noResultsEmoji: 'smileys.crying-face',
     skinTonePosition: 'none',
-    theme,
+    theme: currentColorScheme(),
     exceptEmojis: cfg.element.dataset.exceptEmojis?.split(' '),
   };
   const picker = new Picker(opts);
