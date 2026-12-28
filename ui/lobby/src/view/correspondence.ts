@@ -1,7 +1,7 @@
 import { h } from 'snabbdom';
 
 import { formatClock } from 'lib/setup/timeControl';
-import { bind, confirm } from 'lib/view';
+import { activateRow, bind, bindNonPassive, confirm } from 'lib/view';
 
 import type LobbyController from '@/ctrl';
 import type { Seek } from '@/interfaces';
@@ -15,8 +15,10 @@ function renderSeek(ctrl: LobbyController, seek: Seek) {
     'tr.seek.' + klass,
     {
       key: seek.id,
+      hook: bindNonPassive('keydown', activateRow),
       attrs: {
         role: 'button',
+        tabindex: 0,
         title: seek.action === 'joinSeek' ? i18n.site.joinTheGame : i18n.site.cancel,
         'data-id': seek.id,
       },
@@ -55,7 +57,13 @@ export function seekBody(ctrl: LobbyController, realTime = false) {
         'tr.seek.' + (own ? 'cancel' : seated ? 'reserved' : 'join'),
         {
           key: 'kingdom-' + o.id,
-          attrs: { 'data-kingdom': o.id, role: !seated ? 'button' : false, title },
+          attrs: {
+            'data-kingdom': o.id,
+            role: !own && !seated ? 'button' : false,
+            tabindex: !own && !seated ? 0 : false,
+            title,
+          },
+          hook: bindNonPassive('keydown', activateRow),
         },
         tds([
           h(

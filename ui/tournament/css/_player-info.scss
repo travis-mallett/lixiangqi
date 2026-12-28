@@ -1,5 +1,10 @@
 .tour__player-info {
   @include tour-players-pairings {
+    tr:focus-visible {
+      outline: $outline;
+      outline-offset: -2px;
+    }
+
     tr.streak td.result {
       color: $c-brag;
       opacity: 1;

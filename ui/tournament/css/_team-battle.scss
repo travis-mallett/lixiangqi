@@ -23,7 +23,11 @@ team {
   }
 }
 
-.tour__player-info team {
+.tour__player-info button.team {
+  team {
+    font-size: inherit;
+  }
+
   margin: 1rem auto 0 auto;
   padding: 0.15rem 0.8rem;
   font-size: 1em;

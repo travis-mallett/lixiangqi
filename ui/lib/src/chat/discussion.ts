@@ -3,7 +3,7 @@ import { h, thunk, type VNode, type VNodeData } from 'snabbdom';
 import { blurIfEscape } from '@/common';
 import { pubsub } from '@/pubsub';
 import { tempStorage } from '@/storage';
-import { enter, alert, onInsert } from '@/view';
+import { enter, alert, onInsert, preventRepeatedEnter } from '@/view';
 import { userLink } from '@/view/userLink';
 
 import { licon } from '../licon';
@@ -11,7 +11,7 @@ import * as enhance from '../richText';
 import { mentionsUser, userProfileName } from '../username';
 import type { ChatCtrl } from './chatCtrl';
 import type { Line } from './interfaces';
-import { lineAction as modLineAction, flagReport, preventRepeatedEnter } from './moderation';
+import { lineAction as modLineAction, flagReport } from './moderation';
 import { presetView } from './preset';
 import * as spam from './spam';
 

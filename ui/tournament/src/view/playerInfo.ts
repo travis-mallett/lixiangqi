@@ -1,6 +1,14 @@
 import { status } from 'lib/game';
 import { licon } from 'lib/licon';
-import { spinnerVdom as spinner, type VNode, bind, dataIcon, hl } from 'lib/view';
+import {
+  spinnerVdom as spinner,
+  type VNode,
+  activateRow,
+  bind,
+  bindNonPassive,
+  dataIcon,
+  hl,
+} from 'lib/view';
 import { fullName } from 'lib/view/userLink';
 import { numberRow } from 'lib/view/util';
 
@@ -39,9 +47,15 @@ export default function (ctrl: TournamentController): VNode {
     hl('div.stats', [
       playerTitle(data.player, ctrl.data.id),
       data.player.team &&
-        hl('team', { hook: bind('click', () => ctrl.showTeamInfo(data.player.team!), ctrl.redraw) }, [
-          teamName(ctrl.data.teamBattle!, data.player.team),
-        ]),
+        hl(
+          'button.team',
+          {
+            key: data.player.team,
+            attrs: { type: 'button' },
+            hook: bind('click', () => ctrl.showTeamInfo(data.player.team!), ctrl.redraw),
+          },
+          [teamName(ctrl.data.teamBattle!, data.player.team)],
+        ),
       hl('table', [
         numberRow(i18n.site.gamesPlayed, nb.game),
         nb.game > 0 && [
@@ -75,7 +89,7 @@ export default function (ctrl: TournamentController): VNode {
         'table.pairings.sublist',
         {
           hook: bind('click', e => {
-            const href = ((e.target as HTMLElement).parentNode as HTMLElement).getAttribute('data-href');
+            const href = (e.target as HTMLElement).closest('tr[data-href]')?.getAttribute('data-href');
             if (href) window.open(href, '_blank', 'noopener');
           }),
         },
@@ -87,8 +101,11 @@ export default function (ctrl: TournamentController): VNode {
             'tr.glpt.' + cls,
             {
               key: p.id,
-              attrs: { 'data-href': '/' + p.id + '/' + p.color },
-              hook: { destroy: vnode => $.powerTip.destroy(vnode.elm) },
+              attrs: { 'data-href': '/' + p.id + '/' + p.color, role: 'link', tabindex: 0 },
+              hook: {
+                ...bindNonPassive('keydown', activateRow),
+                destroy: vnode => $.powerTip.destroy(vnode.elm),
+              },
             },
             [
               hl('th', Math.max(nb.game, pairingsLen) - i),

@@ -2,7 +2,7 @@ import { h, type VNode } from 'snabbdom';
 
 import { numberFormat } from '@/i18n';
 import { pubsub } from '@/pubsub';
-import { bind, confirm, dataIcon, onInsert } from '@/view';
+import { bind, confirm, dataIcon, onInsert, preventRepeatedEnter } from '@/view';
 import { userLink } from '@/view/userLink';
 
 import { licon } from '../licon';
@@ -73,11 +73,6 @@ export function flagReport(ctrl: ChatCtrl, flag: HTMLElement): void {
 }
 async function reportUserText(resourceId: string, username: string, text: string) {
   if (await confirm(`Report "${text}" to moderators?`)) flag(resourceId, username, text);
-}
-
-// A held Enter must not activate the control that just received focus.
-export function preventRepeatedEnter(e: KeyboardEvent): void {
-  if (e.repeat && e.key === 'Enter') e.preventDefault();
 }
 
 export const lineAction = (name: string): VNode =>

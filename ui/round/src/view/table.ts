@@ -17,6 +17,7 @@ import {
   bind,
   bindSubmit,
   bindNonPassive,
+  preventRepeatedEnter,
   toggleButton as boardMenuToggleButton,
   dataIcon,
 } from 'lib/view';
@@ -218,7 +219,7 @@ export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
         'div.ricons',
         {
           class: { confirm: !!(ctrl.drawConfirm || ctrl.resignConfirm), empty: !icons.length },
-          hook: bindNonPassive('keydown', button.actionKeydown),
+          hook: bindNonPassive('keydown', preventRepeatedEnter),
         },
         icons,
       ),

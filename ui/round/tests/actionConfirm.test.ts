@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { attributesModule, h, init, type VNode } from 'snabbdom';
 
-import { bindNonPassive } from 'lib/view';
+import { bindNonPassive, preventRepeatedEnter } from 'lib/view';
 
 import type RoundController from '../src/ctrl';
-import { actionKeydown, drawConfirm, resignConfirm } from '../src/view/button';
-
-Object.assign(globalThis, { HTMLButtonElement: window.HTMLButtonElement });
+import { drawConfirm, resignConfirm } from '../src/view/button';
 
 for (const [action, confirm] of [
   ['resign', resignConfirm],
@@ -24,7 +22,7 @@ for (const [action, confirm] of [
     host.append(mount, other);
     document.body.append(host);
     const controls = (item: VNode) =>
-      h('div.ricons', { hook: bindNonPassive('keydown', actionKeydown) }, [item]);
+      h('div.ricons', { hook: bindNonPassive('keydown', preventRepeatedEnter) }, [item]);
     const normal = () => controls(h(`button.${action}`, { key: action }));
     let tree = patch(mount, normal());
     const prevented: boolean[] = [];

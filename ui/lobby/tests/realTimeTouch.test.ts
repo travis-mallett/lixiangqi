@@ -17,10 +17,43 @@ function fixture(me = true, action: Hook['action'] = 'join', variant = 'standard
     clickHook: (id: string) => clicks.push(id),
   } as unknown as LobbyController;
   const hook = { id: 'fixture1', u: 'Fixture', action, variant, clock: '5+0', t: 300 } as Hook;
-  const root = init([attributesModule, classModule])(document.createElement('section'), render(ctrl, [hook]))
-    .elm as HTMLElement;
-  return { root, clicks };
+  const patch = init([attributesModule, classModule]);
+  const node = patch(document.createElement('section'), render(ctrl, [hook]));
+  return {
+    root: node.elm as HTMLElement,
+    clicks,
+    disable: () => patch(node, render(ctrl, [{ ...hook, disabled: true }])),
+  };
 }
+
+const keyDown = (el: HTMLElement, key: string, repeat = false) =>
+  el.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, repeat }));
+
+for (const action of ['join', 'cancel'] as const)
+  test(`Enter and Space each ${action} a real-time offer once`, () => {
+    const { root, clicks } = fixture(true, action);
+    const row = root.querySelector<HTMLElement>('tr[data-id]')!;
+    assert.equal(row.tabIndex, 0);
+    assert.equal(keyDown(row, 'Enter'), false);
+    assert.equal(keyDown(row, 'Enter', true), false);
+    assert.equal(keyDown(row, ' '), false);
+    assert.equal(keyDown(row, ' ', true), false);
+    assert.equal(keyDown(row, 'Escape'), true);
+    assert.equal(keyDown(row.querySelector<HTMLElement>('.mobile-powertip')!, 'Enter'), true);
+    assert.deepEqual(clicks, ['fixture1', 'fixture1']);
+  });
+
+test('a disabled real-time offer loses keyboard activation on redraw', () => {
+  const { root, clicks, disable } = fixture();
+  const row = root.querySelector<HTMLElement>('tr[data-id]')!;
+  assert.equal(row.tabIndex, 0);
+  disable();
+  assert.equal(root.querySelector('tr[data-id]'), row);
+  assert.equal(row.tabIndex, -1);
+  assert.equal(keyDown(row, 'Enter'), true);
+  assert.equal(keyDown(row, ' '), true);
+  assert.deepEqual(clicks, []);
+});
 
 for (const action of ['join', 'cancel'] as const)
   test(`touch username and descendants do not ${action} a real-time offer`, () => {

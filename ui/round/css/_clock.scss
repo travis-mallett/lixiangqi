@@ -112,7 +112,8 @@
   .moretime {
     opacity: 0.4;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       opacity: 1;
     }
   }

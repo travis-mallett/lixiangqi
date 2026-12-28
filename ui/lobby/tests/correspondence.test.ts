@@ -270,6 +270,15 @@ test('a full correspondence lobby routes offer clicks by ID', () => {
   lobby.querySelector<HTMLElement>('tr.join [data-icon="迷"]')!.click();
   lobby.querySelector<HTMLElement>('tr.cancel td')!.click();
   assert.deepEqual(actions, ['1', '0']);
+  const key = (row: HTMLElement, key: string, repeat = false) =>
+    row.dispatchEvent(new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, repeat }));
+  const join = lobby.querySelector<HTMLElement>('tr.join')!;
+  assert.equal(join.tabIndex, 0);
+  assert.equal(key(join, ' '), false);
+  key(join, ' ', true);
+  key(lobby.querySelector<HTMLElement>('tr.cancel')!, 'Enter');
+  key(join, 'Escape');
+  assert.deepEqual(actions, ['1', '0', '1', '0']);
 });
 
 test('a reserved seat moves to the participant deck and other players can still join', t => {
@@ -313,6 +322,11 @@ test('a reserved seat moves to the participant deck and other players can still 
   assert.equal(viewer.querySelectorAll('tr.seek').length, 2);
   viewer.querySelector<HTMLElement>('[data-kingdom="pending1"] td')!.click();
   assert.deepEqual(joined, ['pending1']);
+  assert.equal(member.querySelector('tr.reserved')!.hasAttribute('tabindex'), false);
+  const join = viewer.querySelector<HTMLElement>('tr[data-kingdom="pending1"]')!;
+  assert.equal(join.tabIndex, 0);
+  join.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.deepEqual(joined, ['pending1', 'pending1']);
 });
 
 test('real-time offers show variant names and icons for ordinary and custom positions', () => {

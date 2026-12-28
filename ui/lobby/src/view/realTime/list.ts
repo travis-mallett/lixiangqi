@@ -2,7 +2,7 @@ import { h } from 'snabbdom';
 
 import { isTouchDevice } from 'lib/device';
 import { formatClock } from 'lib/setup/timeControl';
-import { bind } from 'lib/view';
+import { activateRow, bind, bindNonPassive } from 'lib/view';
 
 import type LobbyController from '@/ctrl';
 import type { Hook } from '@/interfaces';
@@ -17,9 +17,11 @@ function renderHook(ctrl: LobbyController, hook: Hook) {
     `tr.hook.${hook.action}`,
     {
       key: hook.id,
+      hook: bindNonPassive('keydown', activateRow),
       class: { disabled: !!hook.disabled },
       attrs: {
-        role: 'button',
+        role: hook.disabled ? false : 'button',
+        tabindex: hook.disabled ? false : 0,
         title: hook.disabled ? '' : hook.action === 'join' ? i18n.site.joinTheGame : i18n.site.cancel,
         'data-id': hook.id,
       },

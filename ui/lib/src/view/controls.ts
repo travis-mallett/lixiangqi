@@ -13,6 +13,23 @@ export function enter<E extends HTMLElement>(effect: (target: E) => void) {
   };
 }
 
+/** A held Enter must not toggle repeatedly or activate a newly focused button. */
+export function preventRepeatedEnter(e: KeyboardEvent): void {
+  if (e.repeat && e.key === 'Enter' && e.target instanceof HTMLElement && e.target.tagName === 'BUTTON')
+    e.preventDefault();
+}
+
+/** Give a clickable table row the keyboard activation of its declared role. */
+export function activateRow(e: KeyboardEvent): void {
+  const row = e.currentTarget;
+  if (!(row instanceof HTMLElement) || row !== e.target) return;
+  const role = row.getAttribute('role');
+  if (role !== 'link' && role !== 'button') return;
+  if (e.key !== 'Enter' && !(role === 'button' && e.key === ' ')) return;
+  e.preventDefault();
+  if (!e.repeat) row.click();
+}
+
 export function toggleBoxInit(): void {
   $('.toggle-box--toggle:not(.toggle-box--ready)').each(function (this: HTMLFieldSetElement) {
     const toggle = () => this.classList.toggle('toggle-box--toggle-off');

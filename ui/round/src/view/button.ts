@@ -14,6 +14,7 @@ import {
   hl,
   bind,
   onInsert,
+  preventRepeatedEnter,
   dataIcon,
 } from 'lib/view';
 
@@ -162,11 +163,6 @@ const fbtCancel = (f: (v: boolean) => void) =>
     hook: bind('click', () => f(false)),
   });
 
-// Holding Enter must not accept the prompt that replaces the original button.
-export function actionKeydown(e: KeyboardEvent): void {
-  if (e.repeat && e.key === 'Enter' && e.target instanceof HTMLButtonElement) e.preventDefault();
-}
-
 function confirmAction(action: 'resign' | 'draw-yes'): Hooks {
   return {
     ...onInsert(el => el.querySelector('button')?.focus({ preventScroll: true })),
@@ -263,14 +259,18 @@ export function backToSwiss(ctrl: RoundController): LooseVNode {
 export function moretime(ctrl: RoundController): LooseVNode {
   return (
     moretimeable(ctrl.data) &&
-    hl('a.moretime', {
+    hl('button.moretime', {
       attrs: {
+        type: 'button',
         title: ctrl.data.clock
           ? i18n.site.giveNbSeconds(ctrl.data.clock.moretime)
           : i18n.preferences.giveMoreTime,
         'data-icon': licon.PlusButton,
       },
-      hook: bind('click', ctrl.socket.moreTime),
+      hook: onInsert(el => {
+        el.addEventListener('keydown', preventRepeatedEnter);
+        el.addEventListener('click', ctrl.socket.moreTime);
+      }),
     })
   );
 }

@@ -16,6 +16,7 @@ import type { EngineScore } from '../../tree/native';
 import stepwiseScroll from '../../view/stepwiseScroll';
 import { chessDbEvaluation, type ChessDbScore } from '../chessDbScore';
 import type { EngineAnalysis } from '../engines/pikafishProtocol';
+import { initPvWrapToggle } from './pvWrap';
 import { searchStatus } from './searchStatus';
 
 export interface ExplorerMove extends ChessDbScore {
@@ -211,26 +212,41 @@ export class AnalysisSuggestions {
     this.elements.cloudBadge.hidden = !useCloud;
     const configuredRowCount = this.configuredMultiPv();
     const limit = this.expanded && !isMobileAnalysisLayout() ? 12 : configuredRowCount;
+    const lines = this.elements.engineLines;
+    const unused = Array.from(lines.querySelectorAll<HTMLDivElement>(':scope > .pv'));
     const rows: HTMLElement[] = useCloud
       ? cloudMoves.slice(0, limit).map(entry =>
-          this.suggestionRow({
-            moves: entry.pvMoves?.length ? entry.pvMoves : [entry.move],
-            notations: entry.wxfMoves?.length ? entry.wxfMoves : [entry.notation],
-            value: formatEvaluation(chessDbEvaluation(entry, this.fen) ?? UNKNOWN_EVALUATION),
-          }),
+          this.suggestionRow(
+            {
+              moves: entry.pvMoves?.length ? entry.pvMoves : [entry.move],
+              notations: entry.wxfMoves?.length ? entry.wxfMoves : [entry.notation],
+              value: formatEvaluation(chessDbEvaluation(entry, this.fen) ?? UNKNOWN_EVALUATION),
+            },
+            unused,
+          ),
         )
       : (this.engineResult?.lines ?? [])
           .filter(line => line.pvMoves[0])
           .slice(0, configuredRowCount)
           .map(line =>
-            this.suggestionRow({
-              moves: line.pvMoves,
-              notations: line.wxfMoves.length ? line.wxfMoves : line.pvMoves,
-              value: formatEvaluation(line.score),
-            }),
+            this.suggestionRow(
+              {
+                moves: line.pvMoves,
+                notations: line.wxfMoves.length ? line.wxfMoves : line.pvMoves,
+                value: formatEvaluation(line.score),
+              },
+              unused,
+            ),
           );
-    this.elements.engineLines.replaceChildren(...rows);
-    this.elements.engineLines.hidden = !rows.length;
+    for (const row of unused) row.remove();
+    // Removing a focused button between Space down and up cancels its native click.
+    // Move the other rows around it when the engine changes the ranking.
+    let next = lines.firstElementChild;
+    for (const row of rows) {
+      if (row !== next && !row.contains(document.activeElement)) lines.insertBefore(row, next);
+      next = row.nextElementSibling;
+    }
+    lines.hidden = !rows.length;
     this.elements.moreLines.hidden =
       isMobileAnalysisLayout() || !useCloud || cloudMoves.length <= configuredRowCount;
     this.elements.moreLines.setAttribute('aria-expanded', String(this.expanded));
@@ -241,25 +257,27 @@ export class AnalysisSuggestions {
     this.updateArrows();
   }
 
-  private suggestionRow(entry: { moves: string[]; notations: string[]; value: string }): HTMLDivElement {
-    const row = document.createElement('div');
-    row.className = 'pv pv--nowrap';
-    if (entry.moves[0]) row.dataset.uci = entry.moves[0];
+  private suggestionRow(
+    entry: { moves: string[]; notations: string[]; value: string },
+    unused: HTMLDivElement[],
+  ): HTMLDivElement {
+    const index = unused.findIndex(row => row.dataset.uci === entry.moves[0]);
+    const row = index < 0 ? document.createElement('div') : unused.splice(index, 1)[0];
+    if (index < 0) {
+      row.className = 'pv pv--nowrap';
+      if (entry.moves[0]) row.dataset.uci = entry.moves[0];
+      const wrapToggle = document.createElement('button');
+      wrapToggle.className = 'pv-wrap-toggle';
+      initPvWrapToggle(wrapToggle);
+      row.append(wrapToggle);
+    }
 
-    const wrapToggle = document.createElement('span');
-    wrapToggle.className = 'pv-wrap-toggle';
-    wrapToggle.setAttribute('aria-label', i18n.site.toggleAnalysisLineWrapping);
-    for (const eventName of ['touchstart', 'mousedown'] as const)
-      wrapToggle.addEventListener(eventName, event => {
-        event.stopPropagation();
-        event.preventDefault();
-        row.classList.toggle('pv--nowrap');
-      });
-
+    // Keep the wrap button in place and replace the score, moves and handlers together.
+    while (row.lastChild !== row.firstChild) row.lastChild!.remove();
     const value = document.createElement('strong');
     value.className = 'xiangqi-engine__score';
     value.textContent = entry.value;
-    row.append(wrapToggle, value, ...this.renderPvMoves(entry.moves, entry.notations));
+    row.append(value, ...this.renderPvMoves(entry.moves, entry.notations));
 
     let pvIndex: number | null = null;
     const showIndex = (index: number): void => {
@@ -269,10 +287,10 @@ export class AnalysisSuggestions {
       pvIndex = index;
       this.showPreview(move.dataset.fen, move.dataset.uci);
     };
-    row.addEventListener('mouseover', event => {
+    row.onmouseover = event => {
       const move = (event.target as HTMLElement).closest<HTMLElement>('.pv-san');
       if (move?.dataset.moveIndex !== undefined) showIndex(Number(move.dataset.moveIndex));
-    });
+    };
     const scrollPreview = stepwiseScroll(
       event => {
         if (pvIndex === null) return;
@@ -287,10 +305,10 @@ export class AnalysisSuggestions {
       () => pvIndex === null,
       true,
     );
-    row.addEventListener('wheel', event => {
+    row.onwheel = event => {
       if (this.previewEnabled) scrollPreview(event);
-    });
-    row.addEventListener('pointerdown', event => {
+    };
+    row.onpointerdown = event => {
       if ((event.target as HTMLElement).closest('.pv-wrap-toggle')) return;
       if (isTouchDevice()) {
         const moveIndex = (event.target as HTMLElement).dataset.moveIndex;
@@ -302,7 +320,7 @@ export class AnalysisSuggestions {
         this.hidePreview();
         event.preventDefault();
       }
-    });
+    };
     return row;
   }
 

@@ -18,6 +18,7 @@ import type { CevalCtrl } from '../ctrl';
 import { type CevalHandler, type NodeEvals, CevalState } from '../types';
 import { renderEval } from '../util';
 import { povChances } from '../winningChances';
+import { initPvWrapToggle } from './pvWrap';
 import { renderCevalSettings } from './settings';
 
 type EvalInfo = { knps: number; npsText: string; depthText: string };
@@ -487,17 +488,7 @@ function renderPv(ctrl: CevalHandler, threat: boolean, multiPv: number, pv?: PvD
 }
 
 function renderPvWrapToggle(): VNode {
-  return hl('span.pv-wrap-toggle', {
-    hook: onInsert(el => {
-      for (const event of ['touchstart', 'mousedown']) {
-        el.addEventListener(event, (e: Event) => {
-          e.stopPropagation();
-          e.preventDefault();
-          $(el).closest('.pv').toggleClass('pv--nowrap');
-        });
-      }
-    }),
-  });
+  return hl('button.pv-wrap-toggle', { hook: onInsert(initPvWrapToggle) });
 }
 
 function renderPvBoard(ctrl: CevalHandler): VNode | undefined {
