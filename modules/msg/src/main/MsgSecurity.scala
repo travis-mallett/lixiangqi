@@ -1,6 +1,7 @@
 package lila.msg
 
 import lila.common.Bus
+import lila.core.msg.MessagePreviews
 import lila.core.misc.clas.ClasBus
 import lila.core.report.SuspectId
 import lila.core.shutup.TextAnalyser
@@ -170,6 +171,42 @@ final private class MsgSecurity(
 
   object may:
 
+    // A queued message was already accepted. Only the current account and classroom
+    // relationship matter here. Do not charge send limits or reapply inbox preferences.
+    def deliver(orig: UserId, dest: UserId): Fu[Boolean] =
+      if orig.is(UserId.lichess) then fuTrue
+      else contactApi.contacts(orig, dest).flatMapz(pair => kidCheck(pair, None))
+
+    def deliverySenders(from: Set[UserId], dest: UserId): Fu[Set[UserId]] =
+      if from.forall(_.is(UserId.lichess)) then fuccess(from)
+      else
+        deliveryContacts(from, dest).flatMap: users =>
+          visibleDirect(from, users, users.find(_.id.is(dest)))
+
+    // A child-scoped client can sign in before Kid Mode is enabled on the account.
+    def messagePreviews(dest: UserId, from: Set[UserId], forceKid: Boolean): Fu[MessagePreviews] =
+      deliveryContacts(from, dest).flatMap: users =>
+        val recipient = users.find(_.id.is(dest))
+        if !forceKid && recipient.exists(u => u.enabled.contains(true) && !u.isKid) then
+          fuccess(MessagePreviews.All)
+        else visibleDirect(from, users, recipient.filter(_.isKid)).map(MessagePreviews.DirectOnly.apply)
+
+    private def deliveryContacts(from: Set[UserId], dest: UserId) =
+      contactApi.byIds(dest :: (from - UserId.lichess).toList)
+
+    private def visibleDirect(
+        from: Set[UserId],
+        users: List[Contact],
+        recipient: Option[Contact]
+    ): Fu[Set[UserId]] =
+      recipient
+        .so: target =>
+          users
+            .filter(u => !u.isLichess && from(u.id))
+            .filterA(sender => kidCheck(Contacts(sender, target), None))
+            .map(_.iterator.map(_.id).toSet)
+        .map(_ ++ from.filter(_.is(UserId.lichess)))
+
     def post(orig: UserId, dest: UserId): Fu[Boolean] =
       contactApi.contacts(orig, dest).flatMapz { post(_) }
 
@@ -217,14 +254,12 @@ final private class MsgSecurity(
       if !hasKid then fuTrue
       else if group.isDefined || !orig.enabled.contains(true) || !dest.enabled.contains(true) then fuFalse
       else if orig.isKid && dest.isKid then fuFalse
-      else if orig.isKid then isTeacherOf(dest.id, orig.id)
-      else isTeacherOf(orig.id, dest.id)
+      else
+        val (teacher, student) = if orig.isKid then (dest.id, orig.id) else (orig.id, dest.id)
+        Bus.ask[Boolean, ClasBus] { ClasBus.CheckActiveEnrollment(teacher, student, _) }
 
   private def isTeacherOf(contacts: Contacts): Fu[Boolean] =
-    isTeacherOf(contacts.orig.id, contacts.dest.id)
-
-  private def isTeacherOf(teacher: UserId, student: UserId): Fu[Boolean] =
-    Bus.ask[Boolean, ClasBus] { ClasBus.IsTeacherOf(teacher, student, _) }
+    Bus.ask[Boolean, ClasBus] { ClasBus.IsTeacherOf(contacts.orig.id, contacts.dest.id, _) }
 
   private def isLeaderOf(contacts: Contacts) =
     Bus.ask[Boolean, IsLeaderOf](IsLeaderOf(contacts.orig.id, contacts.dest.id, _))

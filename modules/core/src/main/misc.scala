@@ -18,6 +18,7 @@ package clas:
 
   enum ClasBus:
     case IsTeacherOf(teacher: UserId, student: UserId, promise: Promise[Boolean])
+    case CheckActiveEnrollment(teacher: UserId, student: UserId, promise: Promise[Boolean])
     case ClasMatesAndTeachers(kid: UserId, promise: Promise[Set[UserId]])
 
   case class ClasTeamConfig(name: String, teacherIds: NonEmptyList[UserId], studentIds: LazyFu[List[UserId]])

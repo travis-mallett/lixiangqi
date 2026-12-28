@@ -19,7 +19,8 @@ final class NotifyApi(
     colls: NotifyColls,
     userApi: lila.core.user.UserApi,
     cacheApi: lila.memo.CacheApi,
-    maxPerPage: MaxPerPage
+    maxPerPage: MaxPerPage,
+    getMessagePreviews: lila.core.msg.GetMessagePreviews
 )(using Executor)
     extends lila.core.notify.NotifyApi(colls.pref):
 
@@ -73,7 +74,7 @@ final class NotifyApi(
   private val unreadCountCache = cacheApi[UserId, UnreadCount](65_536, "notify.unreadCountCache"):
     _.expireAfterAccess(15.minutes).buildAsyncFuture(repo.expireAndCount)
 
-  def getNotifications(userId: UserId, page: Int): Fu[Paginator[Notification]] =
+  private def getNotifications(userId: UserId, page: Int): Fu[Paginator[Notification]] =
     Paginator(
       adapter = new Adapter(
         collection = colls.notif,
@@ -85,8 +86,16 @@ final class NotifyApi(
       maxPerPage = maxPerPage
     )
 
-  def getNotificationsAndCount(userId: UserId, page: Int): Fu[Notification.AndUnread] =
-    getNotifications(userId, page).zip(unreadCount(userId)).map(AndUnread.apply)
+  def getNotificationsAndCount(
+      userId: UserId,
+      page: Int,
+      forceKid: Boolean = false
+  ): Fu[Notification.AndUnread] =
+    // A live bell can finish loading after a mode switch. Check the complete page at presentation time.
+    getNotifications(userId, page)
+      .zip(unreadCount(userId))
+      .map(AndUnread.apply)
+      .flatMap(_.withMessagePreviews(senders => getMessagePreviews.exec(userId, senders, forceKid)))
 
   def markAllRead(userId: UserId): Funit =
     for _ <- repo.markAllRead(userId)

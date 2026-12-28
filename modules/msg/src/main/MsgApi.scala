@@ -34,17 +34,22 @@ final class MsgApi(
 
   import BsonHandlers.{ *, given }
 
-  // This bounded handoff lets a signed-in browser download missed direct texts without loading the inbox.
+  // Keep the receipt envelope for both clients, but disclose text only to eligible participants.
   def pendingDelivery(using me: Me) = colls.deliveryIndex >> colls.msg
     .find($doc("deliveryTo" -> me.userId, "del".$ne(me.userId), "deletedAt".$exists(false)))
     .sort($sort.asc("date"))
     .cursor[Msg]()
     .list(100)
-    .map(rows =>
-      play.api.libs.json.Json.obj(
-        "msgs" -> rows.map(m => play.api.libs.json.Json.obj("user" -> m.user, "id" -> m.id, "text" -> m.text))
-      )
-    )
+    .flatMap: rows =>
+      import play.api.libs.json.Json
+      security.may
+        .deliverySenders(rows.iterator.map(_.user).toSet, me.userId)
+        .map: allowed =>
+          Json.obj(
+            "msgs" -> rows.map(m =>
+              Json.obj("user" -> m.user, "id" -> m.id).add("text" -> allowed(m.user).option(m.text))
+            )
+          )
 
   private def selectMyThreads(using me: Me) = $doc("users" -> me.userId) ++ selectNotDeleted
 
@@ -274,7 +279,8 @@ final class MsgApi(
         for
           visible <- withVisibleMedia(msg, msg.user, dest)
           rendered <- json.timelineMsg(visible)
-          _ =
+          allowed <- security.may.deliver(msg.user, dest)
+          _ = if allowed then
             List(msg.user -> dest, dest -> msg.user)
               .filterNot(pair => hidden.contains(pair._1))
               .foreach: (viewer, peer) =>
@@ -285,7 +291,10 @@ final class MsgApi(
                     makeMessage("msgChanged", Json.obj("user" -> peer, "msg" -> rendered, "kind" -> "new"))
                   )
                 )
-          _ <- colls.msg.update.one($id(id), $unset("dispatchAt", "dispatchTo"))
+          done =
+            if allowed then $unset("dispatchAt", "dispatchTo")
+            else $unset("dispatchAt", "dispatchTo", "deliveryTo")
+          _ <- colls.msg.update.one($id(id), done)
         yield ()
 
   private[msg] def withVisibleMedia(msg: Msg, first: UserId, second: UserId): Fu[Msg] =
@@ -294,6 +303,13 @@ final class MsgApi(
       mediaAllowed(msg.user, msg.recipient(first, second)).map(ok =>
         if ok then msg else msg.copy(attachments = Nil)
       )
+
+  def messagePreviews(
+      recipient: UserId,
+      senders: Set[UserId],
+      forceKid: Boolean
+  ): Fu[lila.core.msg.MessagePreviews] =
+    security.may.messagePreviews(recipient, senders, forceKid)
 
   def adultParticipants(orig: UserId, dest: UserId): Fu[Boolean] =
     contactApi

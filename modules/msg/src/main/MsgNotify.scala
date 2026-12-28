@@ -10,6 +10,7 @@ final private class MsgNotify(
     colls: MsgColls,
     organization: MsgOrganization,
     contactApi: ContactApi,
+    security: MsgSecurity,
     notifyApi: NotifyApi
 )(using ec: Executor, scheduler: Scheduler):
 
@@ -169,9 +170,8 @@ final private class MsgNotify(
           val notification =
             NotificationContent.PrivateMessage(msg.user, text = shorten(msg.text, 40), messageId = msg.id)
           val recipient = thread.other(msg.user)
-          organization
-            .muted(recipient, msg.user.value)
-            .flatMap(muted => (!muted).so(notifyApi.notifyOne(recipient, notification)))
+          (organization.muted(recipient, msg.user.value).not >>& security.may.deliver(msg.user, recipient))
+            .flatMapz(notifyApi.notifyOne(recipient, notification))
         deliver >> colls.thread.update
           .one($id(threadId) ++ $doc("notifyId" -> pending), $unset("notifyId", "notifyAt"))
           .flatMap: result =>

@@ -4,6 +4,7 @@ import hashlib
 import secrets
 import time
 import uuid
+from datetime import datetime, timezone
 
 from title_documents import browser
 
@@ -30,7 +31,7 @@ def verify_kid_mode(site):
         site.tokens[alias] = token
         db.oauth2_access_token.insert_one({
             "_id": hashlib.sha256(token.encode()).hexdigest(), "userId": name,
-            "scopes": ["kid:enable", "mobile:inbox", "mobile:forum", "team:write", "msg:write"],
+            "scopes": ["kid:enable", "mobile:inbox", "mobile:notifications", "mobile:forum", "team:write", "msg:write"],
         })
         return alias
 
@@ -51,7 +52,9 @@ def verify_kid_mode(site):
     await_record(db.team_member, {"_id": child + "@" + cid})
     assert b'name="canMsg"' not in site.call(path + "/edit", extra_headers=owner)[0]
 
-    member = site.user("clubfounder")
+    member = "clubfounder"
+    member_web = browser(site, member)
+    db.oauth2_access_token.update_one({"userId": member}, {"$addToSet": {"scopes": "mobile:notifications"}})
     scoped = kid_token(member)
     game = "kidgame1"
     db.chat.insert_one({"_id": game + "/w", "l": ["spectator Practice note"]})
@@ -82,8 +85,48 @@ def verify_kid_mode(site):
         return site.call("/inbox/" + recipient, sender, {"text": text, "nonce": uuid.uuid4().hex},
                          status=status, extra_headers=headers)
 
+    def add_preview(recipient, sender, text):
+        notice = uuid.uuid4().hex[:8]
+        db.notify.insert_one({
+            "_id": notice, "notifies": recipient, "createdAt": datetime.now(timezone.utc), "read": False,
+            "content": {"type": "privateMessage", "user": sender, "text": text},
+        })
+        return notice
+
+    def preview(grant, notice):
+        page = site.json("/api/mobile/notifications", grant)["pager"]["currentPageResults"]
+        return next(row["content"]["text"] for row in page if row["id"] == notice)
+
+    previous = add_preview(member, other, "Earlier note")
+
+    # Both clients can request Kid Mode before the account is switched.
+    def check_request_mode(endpoint, grant, headers):
+        def view(extra):
+            result = site.json(endpoint, grant, extra_headers={**headers, **extra})
+            rows = result["pager"]["currentPageResults"]
+            row = next(item for item in rows if item["id"] == previous)
+            return row["content"]["text"], row["read"], result["unread"]
+
+        text, read, unread = view({})
+        assert text == "Earlier note" and not read
+        assert view({"X-Lichess-KidMode": "true"}) == ("", read, unread)
+        assert view({}) == (text, read, unread)
+
+    check_request_mode("/api/mobile/notifications", member, {})
+    check_request_mode("/notify", None, {**member_web, "X-Requested-With": "XMLHttpRequest"})
+    assert preview(scoped, previous) == ""
+    assert db.notify.find_one({"_id": previous})["content"]["text"] == "Earlier note"
+    pupil_grant = kid_token(child)
     send(teacher, child, "First lesson")
     send(None, teacher, "Lesson reply", headers=student)
+    send(pupil_grant, teacher, "Second reply")
+    lesson = add_preview(child, teacher, "Classroom note")
+    peer_note = add_preview(child, other, "Earlier note")
+    assert preview(pupil_grant, lesson) == "Classroom note"
+    assert preview(pupil_grant, peer_note) == ""
+    history = site.json("/notify", extra_headers={**student, "X-Requested-With": "XMLHttpRequest"})
+    texts = {row["id"]: row["content"].get("text") for row in history["pager"]["currentPageResults"]}
+    assert texts[lesson] == "Classroom note" and texts[peer_note] == ""
     send(other, child, "Other sender", 400)
     send(None, other, "Other recipient", 400, student)
     create = "/inbox/groups/create"
@@ -99,6 +142,8 @@ def verify_kid_mode(site):
     send(scoped, other, "Scoped response", 403)
     before = db.msg_group.find_one({"_id": group})
     assert site.json("/api/account/kid/enable", scoped, {})["kid"]
+    assert preview(member, previous) == ""
+    assert db.notify.find_one({"_id": previous})["content"]["text"] == "Earlier note"
     send(member, other, "Another question", 400)
     send(other, member, "Another response", 400)
     site.call(room, member, status=404)
@@ -130,5 +175,10 @@ def verify_kid_mode(site):
     db.user4.update_one({"_id": teacher}, {"$set": {"marks": []}})
     assert b'"voiceChat":true' not in site.call(chapter, extra_headers={**owner, "X-Lichess-KidMode": "true"})[0]
     site.call(path + "/student/" + child + "/archive?v=true", form={}, extra_headers=owner, status=303)
+    assert preview(pupil_grant, lesson) == ""
     send(teacher, child, "Later lesson", 400)
     send(None, teacher, "Later reply", 400, student)
+    site.call(path + "/student/" + child + "/archive?v=false", form={}, extra_headers=owner, status=303)
+    assert preview(pupil_grant, lesson) == "Classroom note"
+    send(teacher, child, "Resumed lesson")
+    send(pupil_grant, teacher, "Resumed reply")
