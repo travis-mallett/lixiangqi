@@ -42,8 +42,10 @@ function autoplayButtons(ctrl: AnalyseCtrl): VNode {
     speeds.map(speed => {
       const active = ctrl.autoplay.getDelay() === speed.delay;
       return hl(
-        'a.button',
+        'button.button',
         {
+          key: speed.delay,
+          attrs: { type: 'button', 'aria-pressed': String(active) },
           class: { active, 'button-empty': !active },
           hook: bind('click', () => ctrl.togglePlay(speed.delay), ctrl.redraw),
         },
@@ -63,14 +65,14 @@ export function view(ctrl: AnalyseCtrl): VNode {
   const tools = [
     hl('div.action-menu__tools', [
       hl(
-        'a',
+        'button',
         {
           hook: bind('click', () => {
             ctrl.flip();
             ctrl.actionMenu.toggle();
             ctrl.redraw();
           }),
-          attrs: { 'data-icon': licon.ChasingArrows, title: i18n.site.analysisFlipHotkey },
+          attrs: { type: 'button', 'data-icon': licon.ChasingArrows, title: i18n.site.analysisFlipHotkey },
         },
         i18n.site.flipBoard,
       ),
@@ -96,20 +98,29 @@ export function view(ctrl: AnalyseCtrl): VNode {
       displayColumns() === 1 &&
         canPractice &&
         hl(
-          'a',
-          { hook: bind('click', () => ctrl.togglePractice()), attrs: dataIcon(licon.Bullseye) },
+          'button',
+          {
+            key: 'practice',
+            hook: bind('click', () => ctrl.togglePractice()),
+            attrs: { type: 'button', ...dataIcon(licon.Bullseye) },
+          },
           i18n.site.practiceWithComputer,
         ),
       canRetro &&
         hl(
-          'a',
-          { hook: bind('click', ctrl.toggleRetro, ctrl.redraw), attrs: dataIcon(licon.GraduateCap) },
+          'button',
+          {
+            key: 'retro',
+            hook: bind('click', ctrl.toggleRetro, ctrl.redraw),
+            attrs: { type: 'button', ...dataIcon(licon.GraduateCap) },
+          },
           i18n.site.learnFromYourMistakes,
         ),
       canContinue &&
         hl(
-          'a',
+          'button',
           {
+            key: 'continue',
             hook: bind('click', () =>
               domDialog({
                 cash: $('.continue-with.g_' + d.game.id),
@@ -118,16 +129,18 @@ export function view(ctrl: AnalyseCtrl): VNode {
                 easyClose: 'clickOutside',
               }),
             ),
-            attrs: dataIcon(licon.Swords),
+            attrs: { type: 'button', ...dataIcon(licon.Swords) },
           },
           i18n.site.continueFromHere,
         ),
       renderSaveToStudyForm(ctrl, 'menu'),
       ctrl.idbTree.movesDirty &&
         hl(
-          'a',
+          'button',
           {
+            key: 'clear',
             attrs: {
+              type: 'button',
               title: i18n.site.clearSavedMoves,
               'data-icon': licon.Trash,
             },
@@ -138,7 +151,7 @@ export function view(ctrl: AnalyseCtrl): VNode {
       hl(
         'button',
         {
-          attrs: { 'data-icon': licon.Gear, title: i18n.site.settings },
+          attrs: { type: 'button', 'data-icon': licon.Gear, title: i18n.site.settings },
           on: { click: () => showSettingsDialog(ctrl) },
         },
         i18n.site.settings,

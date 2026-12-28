@@ -1640,6 +1640,10 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
   }
 
   @include mq-is-col1 {
+    .analyse__tools:has(> .study__action-menu-anchor) {
+      overflow: visible;
+    }
+
     .analyse__tools > .explorer-box {
       flex-basis: auto;
       max-height: 45dvh;
