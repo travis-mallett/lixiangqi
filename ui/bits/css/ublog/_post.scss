@@ -1,4 +1,6 @@
 .ublog-post {
+  min-width: 0;
+
   &__language-fallback {
     text-align: center;
     color: $c-font-dim;
