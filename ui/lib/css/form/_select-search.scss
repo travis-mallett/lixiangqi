@@ -56,7 +56,16 @@
 
     &:hover,
     &.focus {
-      background: $c-bg-high;
+      background: $c-bg-zebra2;
+
+      html.dark:not(.has-background) & {
+        background: $c-bg-high;
+      }
+    }
+
+    &.focus {
+      outline: $outline;
+      outline-offset: -2px;
     }
 
     &.selected {
