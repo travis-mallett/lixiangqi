@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { h, init } from 'snabbdom';
+import { attributesModule, h, init } from 'snabbdom';
 import type Sortable from 'sortablejs';
 
 import type StudyCtrl from '../src/study/studyCtrl';
@@ -26,6 +26,88 @@ test('chapter refresh respects shared position and explicit navigation', () => {
   assert.deepEqual(reload.take('chosen', false), { chapterId: 'chosen', withChapters: true });
   reload.added();
   assert.deepEqual(reload.take('current', false), { chapterId: 'current', withChapters: true });
+});
+
+test('chapter selection and editing are independent keyboard buttons on the same sortable row', t => {
+  const previous = globalThis.MouseEvent;
+  globalThis.MouseEvent = window.MouseEvent;
+  t.after(() => {
+    globalThis.MouseEvent = previous;
+  });
+  const chapter = { id: 'first', name: 'Cannon' };
+  const select = t.mock.fn();
+  const edit = t.mock.fn();
+  let editable = true;
+  const ctrl = {
+    chapters: {
+      list: { all: () => [chapter], get: () => chapter, size: () => 1 },
+      scroller: { request() {}, scrollIfNeeded() {} },
+      editForm: { isEditing: () => false, toggle: edit },
+    },
+    members: { canContribute: () => editable },
+    currentChapter: () => chapter,
+    setChapter: select,
+    vm: {},
+  } as unknown as StudyCtrl;
+
+  const patch = init([attributesModule]);
+  const host = document.createElement('div');
+  const node = patch(host.appendChild(document.createElement('main')), view(ctrl));
+  const row = host.querySelector<HTMLElement>('[data-id="first"]')!;
+  const buttons = row.querySelectorAll('button');
+  assert.equal(buttons.length, 2);
+  assert.equal(row.querySelector('button button'), null);
+  assert.equal(buttons[0].getAttribute('aria-current'), 'true');
+  buttons[1].click();
+  assert.equal(edit.mock.calls[0].arguments[0], chapter);
+  assert.equal(select.mock.callCount(), 0);
+  buttons[0].click();
+  assert.equal(select.mock.calls[0].arguments[0], chapter.id);
+  editable = false;
+  patch(node, view(ctrl));
+  assert.equal(row.querySelectorAll('button').length, 1);
+});
+
+test('member actions are separate buttons with owner and participant permissions', async t => {
+  const { view: membersView } = await import('../src/study/studyMembers');
+  const kick = t.mock.fn();
+  const leave = t.mock.fn();
+  let owner = true;
+  let configured: string | null = null;
+  const member = { user: { id: 'alice', name: 'Alice' }, role: 'r' };
+  const ctrl = {
+    members: {
+      opts: { myId: 'alice' },
+      isOwner: () => owner,
+      ordered: () => [member],
+      active: new Map(),
+      isOnline: () => false,
+      canContribute: () => owner,
+      config: (id?: string | null) => (id === undefined ? configured : (configured = id)),
+      kick,
+      leave,
+    },
+    data: { admin: true },
+    redraw() {},
+  } as unknown as StudyCtrl;
+  const patch = init([attributesModule]);
+  const host = document.createElement('div');
+  let tree = patch(host.appendChild(document.createElement('main')), membersView(ctrl));
+  const list = host.querySelector<HTMLElement>('.study-list')!;
+  list.scrollTo = () => {};
+  const options = list.querySelector<HTMLButtonElement>('button.act')!;
+  assert.equal(options.getAttribute('aria-expanded'), 'false');
+  options.click();
+  tree = patch(tree, membersView(ctrl));
+  assert.equal(options.getAttribute('aria-expanded'), 'true');
+  list.querySelector<HTMLButtonElement>('.kick button')!.click();
+  assert.equal(kick.mock.calls[0].arguments[0], member.user.id);
+  options.click();
+  owner = false;
+  patch(tree, membersView(ctrl));
+  assert.equal(list.querySelector('.kick'), null);
+  list.querySelector<HTMLButtonElement>('button.act.leave')!.click();
+  assert.equal(leave.mock.callCount(), 1);
 });
 
 test('chapter sorting belongs to one live, editable list across redraws', async t => {

@@ -155,8 +155,14 @@ export function view(ctrl: StudyCtrl): VNode {
 
   function configButton(ctrl: StudyCtrl, member: StudyMember) {
     if (isOwner && (member.user.id !== members.opts.myId || ctrl.data.admin))
-      return hl('icon.act', {
-        attrs: dataIcon(licon.Gear),
+      return hl('button.act', {
+        attrs: {
+          type: 'button',
+          ...dataIcon(licon.Gear),
+          title: i18n.site.settings,
+          'aria-label': i18n.site.settings + ' ' + member.user.name,
+          'aria-expanded': String(members.config() === member.user.id),
+        },
         hook: bind(
           'click',
           () => members.config(members.config() === member.user.id ? null : member.user.id),
@@ -164,8 +170,8 @@ export function view(ctrl: StudyCtrl): VNode {
         ),
       });
     if (!isOwner && member.user.id === members.opts.myId)
-      return hl('icon.act.leave', {
-        attrs: { 'data-icon': licon.InternalArrow, title: i18n.study.leaveTheStudy },
+      return hl('button.act.leave', {
+        attrs: { type: 'button', 'data-icon': licon.InternalArrow, title: i18n.study.leaveTheStudy },
         hook: bind('click', members.leave, ctrl.redraw),
       });
     return undefined;
@@ -190,8 +196,11 @@ export function view(ctrl: StudyCtrl): VNode {
         hl(
           'div.kick',
           hl(
-            'a.button.button-red.button-empty.text',
-            { attrs: dataIcon(licon.X), hook: bind('click', _ => members.kick(member.user.id), ctrl.redraw) },
+            'button.button.button-red.button-empty.text',
+            {
+              attrs: { type: 'button', ...dataIcon(licon.X) },
+              hook: bind('click', _ => members.kick(member.user.id), ctrl.redraw),
+            },
             i18n.study.kick,
           ),
         ),

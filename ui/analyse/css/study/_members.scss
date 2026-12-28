@@ -1,7 +1,8 @@
 .study__members {
   @extend %study-list;
 
-  button {
+  .add,
+  .admin button {
     width: 100%;
     text-align: start;
   }
@@ -78,7 +79,7 @@
     opacity: 0.7;
   }
 
-  .study-list > div:hover .leave:hover {
+  .study-list .leave:is(:hover, :focus-visible) {
     background-color: $c-bad;
   }
 

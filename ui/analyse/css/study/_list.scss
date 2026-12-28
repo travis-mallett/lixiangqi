@@ -5,7 +5,8 @@
   background: $c-bg-box;
 
   .study-list > div,
-  button {
+  .chapter-select,
+  > .add {
     @extend %flex-between-nowrap;
     @include transition;
 
@@ -37,12 +38,12 @@
 
   .study-list > :hover .act {
     opacity: 0.7;
+  }
 
-    &:hover {
-      background: $c-primary;
-      color: $c-over;
-      opacity: 1;
-    }
+  .study-list .act:is(:hover, :focus-visible) {
+    background: $c-primary;
+    color: $c-over;
+    opacity: 1;
   }
 
   .add {

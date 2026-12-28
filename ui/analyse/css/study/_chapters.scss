@@ -13,17 +13,22 @@ $span-width: 1.5em;
     unicode-bidi: plaintext;
   }
 
-  .study-list > button,
+  .chapter-select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chapter,
   > button {
     width: 100%;
 
-    &.active,
+    &.active .chapter-select,
     &:active {
       opacity: 1;
       color: $c-primary;
     }
 
-    > span {
+    .chapter-select > span {
       @extend %flex-center-center;
 
       flex: 0 0 $span-width;

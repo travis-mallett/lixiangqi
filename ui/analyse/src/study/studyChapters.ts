@@ -237,10 +237,9 @@ export function view(ctrl: StudyCtrl): VNode {
           insert(vnode) {
             (vnode.elm as HTMLElement).addEventListener('click', async e => {
               const target = e.target as HTMLElement;
-              const button = target.closest<HTMLElement>('button[data-id]');
-              const id = button?.dataset['id'];
+              const id = target.closest<HTMLElement>('.chapter[data-id]')?.dataset['id'];
               if (!id) return;
-              if (target.classList.contains('act')) {
+              if (target.closest('button.act')) {
                 const chapter = ctrl.chapters.list.get(id);
                 if (chapter) ctrl.chapters.editForm.toggle(chapter);
               } else {
@@ -266,21 +265,31 @@ export function view(ctrl: StudyCtrl): VNode {
         const badgeSymbol = showVariantBadges ? variantSymbol(chapterVariant) : undefined;
         const badgeTitle = variantLabel(chapterVariant);
         return hl(
-          'button',
+          'div.chapter',
           {
             key: chapter.id,
             attrs: { 'data-id': chapter.id },
             class: { active, editing, draggable: canContribute },
           },
           [
-            hl('span', i + 1),
-            badgeSymbol &&
-              hl('i.study__chapter-variant', {
-                attrs: { 'data-icon': badgeSymbol, title: badgeTitle, 'aria-label': badgeTitle },
+            hl('button.chapter-select', { attrs: { type: 'button', 'aria-current': String(active) } }, [
+              hl('span', i + 1),
+              badgeSymbol &&
+                hl('i.study__chapter-variant', {
+                  attrs: { 'data-icon': badgeSymbol, title: badgeTitle, 'aria-label': badgeTitle },
+                }),
+              hl('h3', chapter.name),
+              chapter.status && hl('res', chapter.status),
+            ]),
+            canContribute &&
+              hl('button.act', {
+                attrs: {
+                  type: 'button',
+                  'data-icon': licon.Gear,
+                  title: i18n.study.editChapter,
+                  'aria-label': i18n.study.editChapter + ' ' + chapter.name,
+                },
               }),
-            hl('h3', chapter.name),
-            chapter.status && hl('res', chapter.status),
-            canContribute && icon(licon.Gear)('.act', { title: i18n.study.editChapter }),
           ],
         );
       }),
