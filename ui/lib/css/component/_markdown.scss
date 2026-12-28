@@ -87,23 +87,35 @@
   h2,
   h3,
   h4 {
+    position: relative;
+
     a[id] {
+      float: inline-end;
+      width: 1.5em;
+      text-align: center;
       opacity: 0;
+
+      @media (min-width: at-least($small)) {
+        position: absolute;
+        inset-inline-end: 100%;
+        top: 0;
+        width: min(1.5em, $box-padding);
+      }
 
       &::before {
         color: $c-font-dimmer;
         content: $licon-Link;
         font-family: lichess;
-        margin-left: -3rem;
-        width: 3rem;
-        position: absolute;
+        font-weight: normal;
+      }
+
+      &:focus-visible {
+        opacity: 1;
       }
     }
 
-    &:hover {
-      a[id] {
-        opacity: 1;
-      }
+    &:hover a[id] {
+      opacity: 1;
     }
   }
 
