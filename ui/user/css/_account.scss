@@ -71,6 +71,11 @@
 }
 
 .oauth {
+  .force-ltr a,
+  .brand code {
+    overflow-wrap: anywhere;
+  }
+
   table em,
   table .date {
     font-size: 90%;
