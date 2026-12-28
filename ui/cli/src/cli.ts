@@ -48,7 +48,6 @@ export function initModule({ input }: { input: HTMLInputElement }) {
   };
 
   complete<Entry>(completeOpts);
-  setTimeout(() => input.focus());
 
   $(input).on(
     'keydown',
