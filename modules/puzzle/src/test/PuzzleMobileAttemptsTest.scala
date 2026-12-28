@@ -46,6 +46,8 @@ class PuzzleMobileAttemptsTest extends munit.FunSuite:
       val receipts = collection("receipts")
       val id = PuzzleId("abcde")
       val user = UserId("puzzle-test")
+      val system = org.apache.pekko.actor.ActorSystem("puzzle-delivery-test")
+      given Scheduler = system.scheduler
       def service = new PuzzleMobileAttempts(receipts, puzzles)
       try
         // Different seed lists consult the replica set's advertised member identities.
@@ -81,6 +83,27 @@ class PuzzleMobileAttemptsTest extends munit.FunSuite:
         val count = waitFor(receipts(_.countSel($empty)))
         assert(!waitFor(service.guest(PuzzleId("gone1"), token, PuzzleWin(true))))
         assertEquals(waitFor(receipts(_.countSel($empty))), count)
+
+        // A practice submission can write only the receipt. Let a second service commit
+        // the same key after the first has observed a miss, before its insert.
+        val first = service
+        val second = service
+        val practiceToken = token.reverse
+        val winner = PuzzleMobileAttempts.Acknowledgement(PuzzleWin(true), 0)
+        val calls = new java.util.concurrent.atomic.AtomicInteger()
+        val pending = first.deliver(Some(user), id, practiceToken): _ =>
+          assertEquals(calls.incrementAndGet(), 1)
+          val committed = second.deliver(Some(user), id, practiceToken): _ =>
+            assertEquals(calls.incrementAndGet(), 2)
+            fuccess(Some((winner.win, winner.diff, "second")))
+          committed.map: result =>
+            assertEquals(result, Some((winner, Some("second"))))
+            Some((PuzzleWin(false), -7, "first"))
+        assertEquals(waitFor(pending), Some((winner, None)))
+        assertEquals(calls.get(), 2)
+        assertEquals(waitFor(receipts(_.countSel($empty))), count + 1)
       finally
-        waitFor(db.drop())
-        waitFor(driver.close())
+        try waitFor(db.drop())
+        finally
+          try waitFor(driver.close())
+          finally waitFor(system.terminate())

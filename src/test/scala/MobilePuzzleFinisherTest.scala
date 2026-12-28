@@ -1,5 +1,6 @@
 package lila.puzzle
 
+import java.util.concurrent.atomic.AtomicInteger
 import scala.concurrent.Await
 import chess.Rated
 import org.apache.pekko.actor.ActorSystem
@@ -130,7 +131,7 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
 
     // Throw after the real history write. Rounds, stats, account rating and
     // both history fields have all been touched before this point.
-    val interrupted = new HistoryApi:
+    def afterHistory(next: => Funit) = new HistoryApi:
       export histories.{ progresses, lastWeekTopRating, setPerfRating }
       def addPuzzle(
           user: User,
@@ -141,11 +142,17 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
       ) =
         histories
           .addPuzzle(user, at, perf, objective, db)
-          .flatMap(_ => fufail[Unit](IllegalStateException("injected history failure")))
+          .flatMap(_ => next)
+    val failures = new AtomicInteger()
+    val failure = IllegalStateException("injected history failure")
+    val interrupted = afterHistory:
+      failures.incrementAndGet()
+      fufail[Unit](failure)
     val before = stored
     val error = intercept[IllegalStateException]:
       await(service(interrupted).batch(angle, List(rated), PuzzleSubmission.Client.Adult))
-    assert(error.getMessage.contains("injected history failure"), error.toString)
+    assert(error eq failure, error.toString)
+    assertEquals(failures.get(), 1)
     assertEquals(stored, before)
 
     // Separate service instances do not share the per-puzzle actor sequencer.
@@ -178,6 +185,35 @@ class MobilePuzzleFinisherTest extends munit.FunSuite:
       position
     )
     assertEquals(stored, committed)
+
+    // Invalidate three successive snapshots after rating and history writes but before the
+    // transaction updates the puzzle. Each independent edit commits before that update starts.
+    val disputed = solution("race1", true)
+    await(colls.puzzle(_.insert.one(puzzle(disputed.id))))
+    val writes = new AtomicInteger()
+    val concurrent = afterHistory:
+      if writes.incrementAndGet() <= 3 then
+        colls.puzzle(_.update.one($id(disputed.id), $inc("outsideEdits" -> 1))).void
+      else funit
+    val retried = await(service(concurrent).batch(angle, List(disputed), PuzzleSubmission.Client.Adult))
+    assertEquals(writes.get(), 4)
+    val scored = retried.completed.head
+    assert(scored.fresh && scored.round.win.yes)
+    assertEquals(plays(disputed.id), 11)
+    val afterStats = await(stats.find(userId))
+    assertEquals(afterStats.mix, WinRate(2, 2))
+    val rating = initial.intRating.value + diff + scored.diff.value
+    assertEquals(await(perfs.byId(userId)).puzzle.intRating.value, rating)
+    val day = lila.core.history.HistoryDays.between(me.value.createdAt, scored.round.date).toString
+    val ratings = doc(history).get
+    assertEquals(ratings.child("puzzle").flatMap(_.int(day)), Some(rating))
+    val mateRating = afterStats.matePerf.get.intRating.value
+    assertEquals(ratings.child("puzzleMate").flatMap(_.int(day)), Some(mateRating))
+    val afterRetry = stored
+    val duplicate = await(adult(disputed.copy(win = PuzzleWin(false)))).head
+    assert(!duplicate.fresh && duplicate.round.win.yes)
+    assertEquals(duplicate.diff, scored.diff)
+    assertEquals(stored, afterRetry)
 
     val missing = solution("gone1", false)
     val next = await(adult(missing, casual))

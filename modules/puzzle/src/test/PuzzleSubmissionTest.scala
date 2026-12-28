@@ -192,6 +192,8 @@ class PuzzleSubmissionTest extends munit.FunSuite:
 
   if sys.env.contains("LIXIANGQI_PUZZLE_ATTEMPT_TEST_URI") then
     test("concurrent first answers share credits and throttled retries never lose or duplicate awards"):
+      val system = org.apache.pekko.actor.ActorSystem("puzzle-sync-test")
+      given Scheduler = system.scheduler
       val driver = new AsyncDriver()
       def waitFor[A](f: Fu[A]): A = Await.result(f, 30.seconds)
       try
@@ -272,4 +274,6 @@ class PuzzleSubmissionTest extends munit.FunSuite:
         finally
           assert(db.name.startsWith("puzzle_sync_test_"))
           waitFor(db.drop())
-      finally waitFor(driver.close())
+      finally
+        try waitFor(driver.close())
+        finally waitFor(system.terminate())

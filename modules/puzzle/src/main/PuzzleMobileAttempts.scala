@@ -1,7 +1,9 @@
 package lila.puzzle
 
 import reactivemongo.api.{ DB, MongoConnection, ReadPreference, WriteConcern }
+import reactivemongo.core.errors.DatabaseException
 
+import lila.common.LilaFuture
 import lila.db.AsyncColl
 import lila.db.dsl.{ *, given }
 
@@ -13,7 +15,7 @@ final class PuzzleMobileAttempts(
     attempts: AsyncColl,
     puzzles: AsyncColl,
     checkSignedStore: () => Funit = () => funit
-)(using Executor):
+)(using Executor, Scheduler):
   import PuzzleMobileAttempts.*
 
   def deliver[A](owner: Option[UserId], id: PuzzleId, token: String)(
@@ -51,7 +53,7 @@ final class PuzzleMobileAttempts(
         .map(result => Option.when(result.n == 1)((win, 0, ())))
     .map(_.isDefined)
 
-  private def transaction[A](remaining: Int = 3)(work: DB => Fu[A]): Fu[A] = attempts: coll =>
+  private def transaction[A](retry: Int = 0)(work: DB => Fu[A]): Fu[A] = attempts: coll =>
     coll.db
       .startSession()
       .flatMap: session =>
@@ -70,8 +72,11 @@ final class PuzzleMobileAttempts(
               .recover { case _ => session }
               .flatMap: _ =>
                 error match
-                  case PuzzleSubmission.TooSoon => fufail(PuzzleSubmission.TooSoon)
-                  case _ if remaining > 1 => transaction(remaining - 1)(work)
+                  // LockTimeout and WriteConflict abort the transaction. Give the winner time to commit
+                  // so a fresh snapshot can see its receipt. Never replay an ambiguous commit here:
+                  // course and legacy submissions may have no attempt key.
+                  case e: DatabaseException if retry < 5 && e.code.exists(c => c == 24 || c == 112) =>
+                    LilaFuture.delay((25L << retry).millis)(transaction(retry + 1)(work))
                   case _ => fufail(error)
 
 object PuzzleMobileAttempts:
