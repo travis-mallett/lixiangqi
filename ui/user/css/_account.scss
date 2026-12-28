@@ -24,7 +24,7 @@
   }
 
   .slist {
-    @extend %break-word;
+    overflow-wrap: anywhere;
   }
 
   .box {
@@ -72,7 +72,8 @@
 
 .oauth {
   .force-ltr a,
-  .brand code {
+  .brand code,
+  .slist {
     overflow-wrap: anywhere;
   }
 
@@ -329,21 +330,16 @@
     @extend %flex-between;
 
     margin-bottom: 3em;
-  }
 
-  .raw-text {
-    @extend %box-radius, %break-word;
-
-    font-family: monospace;
-    background: $c-bg-page;
-    padding: 1em 2em;
-    overflow: hidden;
-    white-space: pre-wrap;
+    .user-link {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 }
 
 .page-menu__content {
-  overflow: hidden; // prevents pre overflow (personal-data)
+  min-width: 0;
 }
 
 .profile-rating-heading {
