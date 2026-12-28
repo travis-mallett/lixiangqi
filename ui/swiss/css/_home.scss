@@ -53,6 +53,11 @@
 
   .swisses {
     time {
+      // Reserve the column before relative times are populated.
+      display: inline-block;
+      width: 7em;
+      white-space: normal;
+      overflow-wrap: anywhere;
       opacity: 1;
       font-size: 1em;
     }
