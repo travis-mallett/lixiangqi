@@ -37,6 +37,9 @@ jobs:
       - name: Type-check analysis tests
         if: matrix.script == 'lint'
         run: pnpm exec tsc -p ui/analyse/tests --noEmit --pretty false
+      - name: Type-check lobby tests
+        if: matrix.script == 'lint'
+        run: pnpm exec tsc -p ui/lobby/tests --noEmit --pretty false
       - run: pnpm run ${{ matrix.script }}
 
   codeql:

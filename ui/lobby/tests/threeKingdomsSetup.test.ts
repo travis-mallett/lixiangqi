@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 import { init, attributesModule, propsModule, eventListenersModule } from 'snabbdom';
 
 import { timePickerAndSliders } from 'lib/setup/view/timeControl';
 import { hl } from 'lib/view';
 
+import type LobbyController from '../src/ctrl';
 import SetupController from '../src/setupCtrl';
 import { kingdomClock, kingdomOpponents, kingdomSide } from '../src/view/setup/components/kingdomSetup';
 import { levelButtons } from '../src/view/setup/components/levelButtons';
@@ -13,20 +14,22 @@ import { setupViews } from '../src/view/setup/modal';
 const cash = await import('../../../public/javascripts/vendor/cash.min.js');
 Object.assign(globalThis, { $: cash.default });
 
-function setup(type: 'ai' | 'friend', authenticated = true) {
-  const ctrl = new SetupController({
+function setup(t: TestContext, type: 'ai' | 'friend', authenticated = true) {
+  const root: Partial<LobbyController> = {
     leavePool() {},
     redraw() {},
     pools: [],
-    me: authenticated ? { username: 'Alice' } : undefined,
-  } as any);
-  ctrl.loadAiStats = async () => assert.fail('Three Kingdoms must not request Xiangqi bot stats');
+    me: authenticated ? { username: 'Alice', isBot: false } : undefined,
+  };
+  const ctrl = new SetupController(root as LobbyController);
+  root.setupCtrl = ctrl;
+  t.mock.method(ctrl, 'loadAiStats', () => assert.fail('Three Kingdoms must not request Xiangqi bot stats'));
   ctrl.openModal(type, { variant: 'threeKingdoms' });
   return ctrl;
 }
 
-test('rated friend clocks follow the selected variant without changing casual settings', () => {
-  const ctrl = setup('friend');
+test('rated friend clocks follow the selected variant without changing casual settings', t => {
+  const ctrl = setup(t, 'friend');
   ctrl.root.homePools = ['xiangqi', 'jieqi', 'banqi', 'minixiangqi'].map(rankTrack => ({
     id: rankTrack,
     name: rankTrack,
@@ -57,8 +60,8 @@ test('rated friend clocks follow the selected variant without changing casual se
   assert.equal(ctrl.propsToFormData('black').has('rated'), false);
 });
 
-test('friend Rated checkbox selects the canonical clock and clears when choosing an informal variant', () => {
-  const ctrl = setup('friend');
+test('friend Rated checkbox selects the canonical clock and clears when choosing an informal variant', t => {
+  const ctrl = setup(t, 'friend');
   ctrl.root.homePools = [
     {
       id: '15+0-m90-30x3',
@@ -75,7 +78,7 @@ test('friend Rated checkbox selects the canonical clock and clears when choosing
   const patch = init([attributesModule, propsModule, eventListenersModule]);
   const element = document.createElement('div');
   document.body.append(element);
-  let tree = patch(element, hl('div', setupViews.friend({ setupCtrl: ctrl } as any)));
+  let tree = patch(element, hl('div', setupViews.friend(ctrl.root)));
   const checkbox = (tree.elm as HTMLElement).querySelector<HTMLInputElement>('#sf_rated')!;
   assert.equal(checkbox.disabled, false);
   checkbox.click();
@@ -88,7 +91,7 @@ test('friend Rated checkbox selects the canonical clock and clears when choosing
   assert.equal(fields.get('moveTime.seconds'), '90');
   assert.equal(fields.get('moveTime.firstMoves'), '3');
   assert.equal(fields.get('moveTime.firstSeconds'), '30');
-  tree = patch(tree, hl('div', setupViews.friend({ setupCtrl: ctrl } as any)));
+  tree = patch(tree, hl('div', setupViews.friend(ctrl.root)));
   assert.ok((tree.elm as HTMLElement).querySelector('#sf_rated_clock'));
   assert.equal((tree.elm as HTMLElement).querySelector('.time-control-tabs'), null);
   ctrl.variant('manchu');
@@ -100,8 +103,8 @@ test('friend Rated checkbox selects the canonical clock and clears when choosing
   (tree.elm as HTMLElement).remove();
 });
 
-test('shared computer setup exposes five levels, three seats and only legal clocks', () => {
-  const ctrl = setup('ai');
+test('shared computer setup exposes five levels, three seats and only legal clocks', t => {
+  const ctrl = setup(t, 'ai');
   const patch = init([attributesModule, propsModule, eventListenersModule]);
   const root = patch(document.createElement('div'), levelButtons(ctrl)).elm as HTMLElement;
   assert.equal(root.querySelector<HTMLInputElement>('#sf_level')!.max, '4');
@@ -119,8 +122,8 @@ test('shared computer setup exposes five levels, three seats and only legal cloc
   assert.equal(ctrl.valid(), false);
 });
 
-test('friend setup exposes shared time modes and the three kingdoms plus random', () => {
-  const ctrl = setup('friend');
+test('friend setup exposes shared time modes and the three kingdoms plus random', t => {
+  const ctrl = setup(t, 'friend');
   const patch = init([attributesModule, propsModule, eventListenersModule]);
   const time = patch(document.createElement('div'), timePickerAndSliders(ctrl.timeControl))
     .elm as HTMLElement;
@@ -139,15 +142,14 @@ test('friend setup exposes shared time modes and the three kingdoms plus random'
   assert.equal(select.value, 'random');
 });
 
-test('public Three Kingdoms setup exposes and selects all supported time controls', () => {
-  const ctrl = setup('friend');
+test('public Three Kingdoms setup exposes and selects all supported time controls', t => {
+  const ctrl = setup(t, 'friend');
   ctrl.openModal('hook', { variant: 'threeKingdoms' });
   const patch = init([attributesModule, propsModule, eventListenersModule]);
-  const lobby = { ...ctrl.root, setupCtrl: ctrl } as any;
-  let vnode = patch(document.createElement('div'), hl('div', setupViews.hook(lobby)));
-  ctrl.root.redraw = () => {
-    vnode = patch(vnode, hl('div', setupViews.hook(lobby)));
-  };
+  let vnode = patch(document.createElement('div'), hl('div', setupViews.hook(ctrl.root)));
+  t.mock.method(ctrl.root, 'redraw', () => {
+    vnode = patch(vnode, hl('div', setupViews.hook(ctrl.root)));
+  });
   const root = vnode.elm as HTMLElement;
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   assert.equal(tabs.length, 3);
@@ -162,7 +164,7 @@ test('public Three Kingdoms setup exposes and selects all supported time control
 
 test('shared friend setup requires two distinct opponents other than the challenger', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const ctrl = setup('friend');
+  const ctrl = setup(t, 'friend');
   const patch = init([attributesModule, propsModule, eventListenersModule]);
   const root = patch(document.createElement('div'), kingdomOpponents(ctrl)).elm as HTMLElement;
   const inputs = root.querySelectorAll<HTMLInputElement>('input[type="text"]');
@@ -176,7 +178,7 @@ test('shared friend setup requires two distinct opponents other than the challen
   assert.equal(ctrl.valid(), false);
   ctrl.friendUserTwo = 'alice';
   assert.equal(ctrl.valid(), false);
-  const guest = setup('friend', false);
+  const guest = setup(t, 'friend', false);
   guest.friendUser = 'Bob';
   guest.friendUserTwo = 'Carol';
   assert.equal(guest.valid(), false);
@@ -209,14 +211,14 @@ test('both friend fields use shared suggestions and retain mouse and keyboard se
       }),
     );
   });
-  const ctrl = setup('friend');
+  const ctrl = setup(t, 'friend');
   const patch = init([attributesModule, propsModule, eventListenersModule]);
   let vnode = patch(document.createElement('div'), kingdomOpponents(ctrl));
   const root = vnode.elm as HTMLElement;
   document.body.append(root);
-  ctrl.root.redraw = () => {
+  t.mock.method(ctrl.root, 'redraw', () => {
     vnode = patch(vnode, kingdomOpponents(ctrl));
-  };
+  });
   try {
     assert.equal(root.querySelectorAll('.complete-list').length, 2);
     for (const [index, key] of (['friendUser', 'friendUserTwo'] as const).entries()) {
@@ -264,8 +266,8 @@ test('both friend fields use shared suggestions and retain mouse and keyboard se
   }
 });
 
-test('shared setup submits all three-player choices with CSRF XHR headers', async () => {
-  const ctrl = setup('friend');
+test('shared setup submits all three-player choices with CSRF XHR headers', async t => {
+  const ctrl = setup(t, 'friend');
   ctrl.friendUser = 'Bob';
   ctrl.friendUserTwo = 'Carol';
   const tc = ctrl.timeControl;
@@ -275,11 +277,11 @@ test('shared setup submits all three-player choices with CSRF XHR headers', asyn
   const originalFetch = globalThis.fetch,
     originalRedirect = site.redirect;
   let request: RequestInit | undefined, redirected: unknown;
-  globalThis.fetch = (async (url: string, init: RequestInit) => {
+  globalThis.fetch = async (url, init) => {
     assert.equal(url, '/api/three-kingdoms/challenge');
     request = init;
     return new Response(JSON.stringify({ id: 'abcdefgh' }));
-  }) as typeof fetch;
+  };
   site.redirect = value => {
     redirected = value;
   };

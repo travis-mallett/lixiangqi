@@ -290,7 +290,7 @@ Any task that prepares a commit, pull request, or push must complete the local c
 
 Determine applicable checks from the current `.github/workflows/*.yml`, including their path filters, services, environment variables, and dependency installation steps. The commands below are a baseline, not an exhaustive workflow list. For a push, inspect the entire outgoing commit range, not only the latest commit or working-tree diff. Record each applicable job, command, and result in the handoff; explicitly identify checks that were not run. A successful compile, asset build, or deployment does not imply that formatting, tests, or generated-file checks passed.
 
-Run frontend lint, formatting and analysis test type checks for every contribution, including tests, tooling and documentation. The `lint.yml` lint job builds workspace declarations before checking `ui/analyse/tests`. Keep this order locally. The UI test runner executes TypeScript without type-checking it. The commit hook only checks selected staged file types; it does not replace the workflow checks or run Scalafmt. Do not assume installing hooks guarantees CI parity.
+Run frontend lint, formatting and TypeScript checks for both the analysis and lobby tests on every contribution, including tests, tooling and documentation. The `lint.yml` lint job builds workspace declarations before checking `ui/analyse/tests` and `ui/lobby/tests`. Keep this order locally. The UI test runner executes TypeScript without type-checking it. The commit hook only checks selected staged file types; it does not replace the workflow checks or run Scalafmt. Do not assume installing hooks guarantees CI parity.
 
 When translation sources or generators change, run both `pnpm i18n-file-gen` and `bash -lc './ui/build --i18n'` before formatting and building. Include generated Scala keys and TypeScript declarations in the change. Then run `pnpm i18n-file-gen --check`, the XML validation and translation lint commands in `translations.yml`, and repeat generation to confirm it produces no further changes. The staged translation check rejects stale Scala keys but does not replace the other translation jobs.
 
@@ -298,13 +298,14 @@ For backend dependency or platform-specific changes, verify the Linux dependency
 
 In PowerShell, check `$LASTEXITCODE` after each native command and stop on failure. `$ErrorActionPreference = 'Stop'` alone does not reliably turn native command failures into terminating errors. If Bash is not on PATH, use the installed Git Bash executable explicitly for frontend commands; Git Bash still runs Windows binaries and does not validate Linux backend dependencies.
 
-From the repository root, install dependencies if needed, then run the frontend lint and formatting checks for every contribution:
+From the repository root, install dependencies if needed, then run the frontend checks for every contribution.
 
 ```powershell
 pnpm install
 pnpm format
 bash -lc './ui/build --no-install --tsc'
 pnpm exec tsc -p ui/analyse/tests --noEmit --pretty false
+pnpm exec tsc -p ui/lobby/tests --noEmit --pretty false
 pnpm run lint
 pnpm run check-format
 ```

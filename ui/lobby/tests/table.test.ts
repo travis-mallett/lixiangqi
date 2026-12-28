@@ -52,8 +52,16 @@ test('computer button works after an ongoing game ends; tabs open the matching s
   assert.equal(bots, 1);
   const root = vnode.elm as HTMLElement;
   const dots = () => root.querySelectorAll('.has-open-games').length;
-  const hook = { id: 'hook0001', sri: 'player', t: 300, clock: '5+0', variant: 'standard' } as const;
-  const seek = { id: 'seek0001', username: 'Player', rank: '', days: 2 } as const;
+  const hook = {
+    id: 'hook0001',
+    sri: 'player',
+    t: 300,
+    i: 0,
+    clock: '5+0',
+    variant: 'standard',
+    perf: 'xiangqi',
+  } as const;
+  const seek = { id: 'seek0001', username: 'Player', rank: '', days: 2, perf: { key: 'xiangqi' } } as const;
   ctrl.data.hooks = [{ ...hook, action: 'cancel' }];
   ctrl.data.seeks = [{ ...seek, action: 'cancelSeek' }];
   ctrl.redraw();

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { attributesModule, classModule, h, init } from 'snabbdom';
 
+import { defer } from 'lib/async';
 import * as domData from 'lib/data';
 import { XIANGQI_START_FEN } from 'lib/game/xiangqi';
 import { pubsub } from 'lib/pubsub';
@@ -121,7 +122,7 @@ test('offscreen correspondence cards update turns and deadlines before their lat
 });
 
 test('offscreen Three Kingdoms diagrams opt in only on entry and clean up before and after loading', async t => {
-  const load = Promise.withResolvers<void>();
+  const load = defer<void>();
   const requested: string[] = [];
   t.mock.method(site.asset, 'loadEsm', (name: string) => {
     requested.push(name);
@@ -393,7 +394,7 @@ test('live two-player and three-player offers share one header and preserve sepa
   );
   const root = node.elm as HTMLElement;
   assert.equal(root.querySelectorAll('thead').length, 1);
-  const rows = Array.from(root.querySelectorAll('tbody tr'));
+  const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>('tbody tr'));
   assert.equal(rows.length, 3);
   assert.equal(rows[0].dataset['id'], 'hook1');
   assert(rows[1].classList.contains('hooks__variant-divider'));
@@ -440,7 +441,7 @@ test('correspondence groups Xiangqi above the variant divider and all other vari
   } as unknown as LobbyController;
   const root = init([attributesModule, classModule])(document.createElement('section'), correspondence(ctrl))
     .elm as HTMLElement;
-  const rows = Array.from(root.querySelectorAll('tbody tr'));
+  const rows = Array.from(root.querySelectorAll<HTMLTableRowElement>('tbody tr'));
   assert.deepEqual(
     rows.map(r =>
       r.classList.contains('hooks__variant-divider') ? 'divider' : (r.dataset['id'] ?? r.dataset['kingdom']),
