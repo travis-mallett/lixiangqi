@@ -4,13 +4,17 @@
 }
 
 .relay-tour {
-  @extend %box-neat-force, %flex-column;
+  // Let .box blur its pseudo-element so fixed menus stay relative to the viewport.
+  @extend %box-radius, %flex-column;
 
   gap: 3vh;
-  background: $c-bg-box;
   overflow: visible;
   min-width: 0;
   max-width: 100vw;
+
+  &::before {
+    border-radius: inherit;
+  }
 
   &__side {
     @extend %flex-column;
@@ -306,6 +310,9 @@
 
     .fullscreen-mask {
       display: block;
+      inset: 0;
+      width: auto;
+      height: auto;
     }
 
     .mselect__item {
