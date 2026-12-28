@@ -101,3 +101,72 @@ test('move previews stay inside the viewport and follow their lines until dismis
     assert.deepEqual(played, []);
   });
 });
+
+test('clicking a PV move selects that move before replay or while previews are off', () => {
+  withLine((lines, suggestions, played) => {
+    const third = lines.querySelector<HTMLElement>('[data-move-index="2"]')!;
+    const click = () => {
+      third.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+      third.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    };
+    assert.equal(third.dataset.fen, undefined);
+    click();
+    third.dataset.fen = fen;
+    suggestions.setPreviewEnabled(false);
+    click();
+    assert.deepEqual(played, [moves, moves]);
+    assert.equal(lines.querySelector('.pv-board'), null);
+  });
+});
+
+test('wheel selection takes priority over the hovered move and wrap controls never play moves', () => {
+  withLine((lines, _suggestions, played) => {
+    lines.getBoundingClientRect = () => new window.DOMRect(50, 100, 320, 80);
+    const row = lines.querySelector<HTMLElement>('.pv')!;
+    const first = row.querySelector<HTMLElement>('.pv-san')!;
+    for (const move of row.querySelectorAll<HTMLElement>('.pv-san')) move.dataset.fen = fen;
+    first.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+    first.dispatchEvent(new window.WheelEvent('wheel', { bubbles: true, deltaY: 100 }));
+    first.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    assert.deepEqual(played, [moves.slice(0, 2)]);
+    assert.equal(lines.querySelector('.pv-board'), null);
+    const wrap = row.querySelector<HTMLButtonElement>('.pv-wrap-toggle')!;
+    wrap.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    wrap.click();
+    assert.equal(wrap.getAttribute('aria-pressed'), 'true');
+    assert.equal(played.length, 1);
+  });
+});
+
+test('a tap or a dismissed preview cannot confirm a previous mouse wheel selection', () => {
+  withLine((lines, _suggestions, played) => {
+    lines.getBoundingClientRect = () => new window.DOMRect(50, 100, 320, 80);
+    const first = lines.querySelector<HTMLElement>('.pv-san')!;
+    for (const move of lines.querySelectorAll<HTMLElement>('.pv-san')) move.dataset.fen = fen;
+    for (const pointerType of ['touch', 'mouse']) {
+      first.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+      first.dispatchEvent(new window.WheelEvent('wheel', { bubbles: true, deltaY: 100 }));
+      assert.ok(lines.querySelector('.pv-board'));
+      if (pointerType === 'mouse') lines.dispatchEvent(new window.MouseEvent('mouseleave'));
+      first.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, pointerType }));
+    }
+    assert.deepEqual(played, [moves.slice(0, 1), moves.slice(0, 1)]);
+  });
+});
+
+test('moving off a previewed move clears its board before a different click', () => {
+  withLine((lines, _suggestions, played) => {
+    lines.getBoundingClientRect = () => new window.DOMRect(50, 100, 320, 80);
+    const third = lines.querySelector<HTMLElement>('[data-move-index="2"]')!;
+    third.dataset.fen = fen;
+    for (const selector of ['.pv span:not(.pv-san)', '.pv strong', '[data-move-index="1"]']) {
+      const target = lines.querySelector<HTMLElement>(selector)!;
+      third.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+      assert.ok(lines.querySelector('.pv-board'));
+      target.dispatchEvent(new window.MouseEvent('mouseover', { bubbles: true }));
+      assert.equal(lines.querySelector('.pv-board'), null, selector);
+      target.dispatchEvent(new window.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+    }
+    assert.deepEqual(played, [moves.slice(0, 1), moves.slice(0, 1), moves.slice(0, 2)]);
+  });
+});

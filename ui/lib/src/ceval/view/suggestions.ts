@@ -1,7 +1,6 @@
 import { boardPresentation } from '@lixiangqi/board';
 
 import { createXiangqiBoard, xiangqiPosition } from '../../board';
-import { isTouchDevice } from '../../device';
 import {
   replayXiangqiVariation,
   rootMoveLabels,
@@ -293,16 +292,19 @@ export class AnalysisSuggestions {
     row.append(value, ...this.renderPvMoves(entry.moves, entry.notations));
 
     let pvIndex: number | null = null;
+    let hovered: HTMLElement | null = null;
     const showIndex = (index: number): void => {
       if (!this.previewEnabled) return;
       const move = row.querySelector<HTMLElement>(`.pv-san[data-move-index="${index}"]`);
-      if (!move?.dataset.fen || !move.dataset.uci) return;
+      if (!move?.dataset.fen || !move.dataset.uci) return this.hidePreview();
       pvIndex = index;
       this.showPreview(move.dataset.fen, move.dataset.uci);
     };
     row.onmouseover = event => {
-      const move = (event.target as HTMLElement).closest<HTMLElement>('.pv-san');
-      if (move?.dataset.moveIndex !== undefined) showIndex(Number(move.dataset.moveIndex));
+      hovered = (event.target as HTMLElement).closest<HTMLElement>('.pv-san');
+      pvIndex = null;
+      if (hovered?.dataset.moveIndex !== undefined) showIndex(Number(hovered.dataset.moveIndex));
+      else this.hidePreview();
     };
     const scrollPreview = stepwiseScroll(
       event => {
@@ -319,15 +321,16 @@ export class AnalysisSuggestions {
       true,
     );
     row.onwheel = event => {
-      if (this.previewEnabled) scrollPreview(event);
+      if (this.dismissPreview) scrollPreview(event);
     };
     row.onpointerdown = event => {
-      if ((event.target as HTMLElement).closest('.pv-wrap-toggle')) return;
-      if (isTouchDevice()) {
-        const moveIndex = (event.target as HTMLElement).dataset.moveIndex;
-        pvIndex = moveIndex === undefined ? null : Number(moveIndex);
-      }
-      const lastIndex = pvIndex ?? 0;
+      const target = event.target as HTMLElement;
+      if (target.closest('.pv-wrap-toggle')) return;
+      const move = target.closest<HTMLElement>('.pv-san');
+      // Only a mouse click on the hovered move can confirm a visible wheel preview.
+      const preview =
+        event.pointerType === 'mouse' && this.dismissPreview && move === hovered ? pvIndex : null;
+      const lastIndex = preview ?? Number(move?.dataset.moveIndex ?? 0);
       if (entry.moves.length > lastIndex) {
         this.play?.(entry.moves.slice(0, lastIndex + 1));
         this.hidePreview();
