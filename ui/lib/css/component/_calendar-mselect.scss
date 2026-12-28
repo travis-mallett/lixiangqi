@@ -1,7 +1,9 @@
 .calendar-mselect {
-  @extend %box-bordered, %flex-between-nowrap;
+  // The parent .box blurs its background. Blurring here would trap the fixed menu.
+  @extend %box-radius, %flex-between-nowrap;
 
   font-size: 1.5em;
+  border: $border;
   background: $c-bg-zebra;
   padding: 1em 2em;
 
