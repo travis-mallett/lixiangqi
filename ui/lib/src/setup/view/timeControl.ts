@@ -93,10 +93,17 @@ const renderTimeModePicker = (tc: TimeControl, visibleModes: TimeMode[]) =>
     ),
   ]);
 
-const inputRange = (min: number, max: number, prop: Prop<InputValue>, classes?: Record<string, boolean>) =>
+const inputRange = (
+  id: string,
+  min: number,
+  max: number,
+  prop: Prop<InputValue>,
+  value: number,
+  classes?: Record<string, boolean>,
+) =>
   hl('input.range', {
     class: classes,
-    attrs: { type: 'range', min, max, value: prop() },
+    attrs: { id, type: 'range', min, max, value: prop(), 'aria-valuetext': value.toString() },
     hook: {
       update: (_: VNode, vnode: VNode) => {
         const el = vnode.elm as HTMLInputElement;
@@ -189,8 +196,11 @@ export const timePickerAndSliders = (
     panelContent = hl('div.time-panel', [
       hl('div.sliders-grid', [
         hl('div.slider-container', [
-          hl('div.label-row', [hl('label', i18n.site.minutesPerSide), hl('span.val-box', showTime(tcTime))]),
-          inputRange(0, 38, tc.timeV, {
+          hl('div.label-row', [
+            hl('label', { attrs: { for: 'sf_time' } }, i18n.site.minutesPerSide),
+            hl('span.val-box', showTime(tcTime)),
+          ]),
+          inputRange('sf_time', 0, 38, tc.timeV, tcTime, {
             failure: !tc.realTimeValid(minimumTimeRequiredIfReal),
           }),
         ]),
@@ -198,9 +208,11 @@ export const timePickerAndSliders = (
         hl('div.slider-container', [
           hl('div.label-row', [
             hl('span.val-box', tcIncrement.toString()),
-            hl('label', i18n.site.incrementInSeconds),
+            hl('label', { attrs: { for: 'sf_increment' } }, i18n.site.incrementInSeconds),
           ]),
-          inputRange(0, 30, tc.incrementV, { failure: !tc.realTimeValid(minimumTimeRequiredIfReal) }),
+          inputRange('sf_increment', 0, 30, tc.incrementV, tcIncrement, {
+            failure: !tc.realTimeValid(minimumTimeRequiredIfReal),
+          }),
         ]),
       ]),
       hl(
@@ -225,8 +237,11 @@ export const timePickerAndSliders = (
   } else if (activeMode === 'correspondence') {
     panelContent = hl('div.time-panel', [
       hl('div.slider-container.full-width', [
-        hl('div.label-row', [hl('label', i18n.site.daysPerTurn), hl('span.val-box', tc.days().toString())]),
-        inputRange(1, 7, tc.daysV),
+        hl('div.label-row', [
+          hl('label', { attrs: { for: 'sf_days' } }, i18n.site.daysPerTurn),
+          hl('span.val-box', tc.days().toString()),
+        ]),
+        inputRange('sf_days', 1, 7, tc.daysV, tc.days()),
       ]),
     ]);
   } else if (activeMode === 'unlimited') {

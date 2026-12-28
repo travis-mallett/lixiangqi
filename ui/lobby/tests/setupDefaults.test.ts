@@ -191,3 +191,30 @@ test('correspondence and custom lobby setup dialogs lock time mode, title, and o
   assert.equal(customHookEl.querySelector('input[type="range"][min="1"][max="7"]'), null);
   assert.equal(String(setupModalTitle(ctrl)), String(i18n.site.createCustomGame));
 });
+
+test('clock sliders have matching labels and announce clock values instead of indices', () => {
+  const { ctrl, root } = controller();
+  root.me = { username: 'Creator' };
+  const patch = init([attributesModule, propsModule, eventListenersModule]);
+  const check = (expected: string[]) => {
+    const view = patch(document.createElement('div'), hl('div', setupViews.hook(root))).elm as HTMLElement;
+    const sliders = [...view.querySelectorAll<HTMLInputElement>('.slider-container input[type="range"]')];
+    assert.deepEqual(
+      sliders.map(s => s.getAttribute('aria-valuetext')),
+      expected,
+    );
+    assert.equal(new Set(sliders.map(s => s.id)).size, expected.length);
+    for (const slider of sliders) {
+      assert.ok(slider.id);
+      assert.equal(slider.closest('.slider-container')?.querySelector('label')?.htmlFor, slider.id);
+    }
+  };
+
+  ctrl.openModal('hook', { timeMode: 'realTime' });
+  ctrl.timeControl.timeV(2);
+  ctrl.timeControl.incrementV(21);
+  check(['0.5', '25']);
+  ctrl.openModal('hook', { timeMode: 'correspondence' });
+  ctrl.timeControl.daysV(7);
+  check(['14']);
+});
