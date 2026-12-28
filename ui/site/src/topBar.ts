@@ -171,6 +171,7 @@ export default function () {
       focus() {
         boot();
         $('body').addClass('clinput');
+        top.classList.remove('hide');
       },
     });
     $wrap.on({
@@ -197,11 +198,9 @@ export default function () {
       .bind('/', () => {
         $input.val('/');
         $input[0]!.focus();
-        top.classList.remove('hide');
       })
       .bind('s', () => {
         $input[0]!.focus();
-        top.classList.remove('hide');
       });
   }
 
@@ -215,6 +214,10 @@ export default function () {
       () => {
         const y = window.scrollY;
         top.classList.toggle('scrolled', y > 0);
+        if (document.body.classList.contains('clinput')) {
+          lastY = Math.max(0, y);
+          return;
+        }
         if (y > lastY + 10) top.classList.add('hide');
         else if (y <= clamp(lastY - 20, { min: 0, max: document.body.scrollHeight - window.innerHeight }))
           top.classList.remove('hide');
