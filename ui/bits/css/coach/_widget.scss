@@ -7,6 +7,7 @@
 
   @include mq-at-least-picture {
     height: 300px;
+    padding-bottom: 0;
   }
 
   .overlay {
