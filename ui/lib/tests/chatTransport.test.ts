@@ -82,3 +82,63 @@ test('chat visibility belongs to this account and room type, including after swi
     for (const ctrl of [bob, guest, differentType, returning]) ctrl.destroy();
   }
 });
+
+test('keyboard moderation returns to the correct message or the chat tab after list changes', async t => {
+  const cash = await import('../../../public/javascripts/vendor/cash.min.js');
+  const { default: standaloneChat } = await import('../src/chat/standalone');
+  const oldObserver = globalThis.ResizeObserver;
+  const oldAsset = site.asset;
+  const oldCash = typeof $ === 'undefined' ? undefined : $;
+  Object.assign(globalThis, {
+    $: cash.default,
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  site.asset = { ...oldAsset, loadCssPath: async () => {} };
+  const host = document.body.appendChild(document.createElement('div'));
+  const outside = host.appendChild(document.createElement('button'));
+  const opts = options();
+  const message = { u: 'Alice', t: 'Message', d: false };
+  opts.data.lines = [{ u: 'Bob', t: 'Before', d: false }, message, { ...message }];
+  const ctrl = standaloneChat({
+    ...opts,
+    writeable: false,
+    permissions: { local: true },
+    el: host.appendChild(document.createElement('section')),
+  });
+  t.after(() => {
+    ctrl.destroy();
+    host.remove();
+    site.asset = oldAsset;
+    Object.assign(globalThis, { $: oldCash, ResizeObserver: oldObserver });
+  });
+
+  const button = (index: number) => host.querySelectorAll<HTMLButtonElement>('li button.mod')[index];
+  const close = () => host.querySelector<HTMLButtonElement>('.top button')!;
+  const repeat = (target: HTMLButtonElement) =>
+    target.dispatchEvent(
+      new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, repeat: true }),
+    );
+  button(1).focus();
+  button(1).click();
+  assert.equal(document.activeElement, close());
+  assert.equal(repeat(close()), false);
+  ctrl.data.lines.shift();
+  close().click();
+  assert.equal(document.activeElement, button(0));
+  assert.equal(repeat(button(0)), false);
+
+  button(0).click();
+  message.d = true;
+  close().click();
+  assert.equal(document.activeElement, host.querySelector('.mchat__tab.discussion'));
+
+  button(0).focus();
+  button(0).dispatchEvent(new window.MouseEvent('click', { bubbles: true, detail: 1 }));
+  assert.notEqual(document.activeElement, close());
+  outside.focus();
+  close().click();
+  assert.equal(document.activeElement, outside);
+});

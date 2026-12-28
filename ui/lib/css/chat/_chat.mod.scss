@@ -9,7 +9,8 @@
     padding: 0.4em 10px;
     line-height: 1.4em;
 
-    a {
+    a,
+    button {
       color: #fff;
     }
   }
@@ -51,26 +52,28 @@
       margin-inline-end: 5px;
     }
 
-    .timeout a {
+    .timeout button {
       @extend %nowrap-ellipsis;
       @include transition;
 
+      max-width: 100%;
+      text-align: start;
       color: $c-accent;
       display: block;
       line-height: 1.5em;
       margin-inline-start: -10px;
     }
 
-    .timeout a::before {
+    .timeout button::before {
       opacity: 0;
       transition: 0.3s;
     }
 
-    .timeout a:hover {
+    .timeout button:is(:hover, :focus-visible) {
       margin-inline-start: 0;
     }
 
-    .timeout a:hover::before {
+    .timeout button:is(:hover, :focus-visible)::before {
       opacity: 1;
       margin-inline-end: 2px;
     }

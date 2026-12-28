@@ -99,6 +99,7 @@ export interface ModerationOpts {
 }
 
 export interface ModerationCtrl {
+  keyboardLine?: Line;
   loading(): boolean;
   data(): ModerationData | undefined;
   opts: ModerationOpts;

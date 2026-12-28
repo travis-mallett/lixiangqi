@@ -51,6 +51,7 @@ export function moderationCtrl(opts: ModerationOpts): ModerationCtrl {
     open,
     close,
     async timeout(reason: ModerationReason, text: string) {
+      this.keyboardLine = undefined;
       if (data) {
         const body = { userId: data.id, reason: reason.key, text };
         if (new URLSearchParams(window.location.search).get('mod') === 'true') {
@@ -74,11 +75,39 @@ async function reportUserText(resourceId: string, username: string, text: string
   if (await confirm(`Report "${text}" to moderators?`)) flag(resourceId, username, text);
 }
 
-export const lineAction = (): VNode => h('action.mod', { attrs: dataIcon(licon.Agent) });
+// A held Enter must not activate the control that just received focus.
+export function preventRepeatedEnter(e: KeyboardEvent): void {
+  if (e.repeat && e.key === 'Enter') e.preventDefault();
+}
+
+export const lineAction = (name: string): VNode =>
+  h('button.mod', {
+    attrs: {
+      type: 'button',
+      ...dataIcon(licon.Agent),
+      title: i18n.site.moderation,
+      'aria-label': i18n.site.moderation + ' ' + name,
+    },
+  });
 
 export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
   if (!ctrl) return;
-  if (ctrl.loading()) return [h('div.loading')];
+  if (ctrl.loading())
+    return [
+      h('div.loading', {
+        attrs: { tabindex: -1, 'trap-bypass': true },
+        hook: {
+          ...onInsert(el => {
+            if (ctrl.keyboardLine && document.activeElement === document.body)
+              el.focus({ preventScroll: true });
+          }),
+          destroy({ elm }) {
+            // A delayed response must not take focus back from somewhere else.
+            if (elm !== document.activeElement) ctrl.keyboardLine = undefined;
+          },
+        },
+      }),
+    ];
   const data = ctrl.data();
   if (!data) return;
   const perms = ctrl.opts.permissions;
@@ -123,9 +152,9 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
           h('strong', i18n.site.timeoutForFifteenMinutes),
           ...ctrl.opts.reasons.map(r =>
             h(
-              'a.text',
+              'button.text',
               {
-                attrs: dataIcon(licon.Clock),
+                attrs: { type: 'button', ...dataIcon(licon.Clock) },
                 hook: bind('click', () => ctrl.timeout(r, data.text)),
               },
               r.name,
@@ -135,17 +164,17 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
       : h('div.timeout.block', [
           h('strong', i18n.site.moderation),
           h(
-            'a.text',
+            'button.text',
             {
-              attrs: dataIcon(licon.Clock),
+              attrs: { type: 'button', ...dataIcon(licon.Clock) },
               hook: bind('click', () => ctrl.timeout(ctrl.opts.reasons[0], data.text)),
             },
             i18n.site.timeoutFifteenMinutes,
           ),
           h(
-            'a.text',
+            'button.text',
             {
-              attrs: dataIcon(licon.Clock),
+              attrs: { type: 'button', ...dataIcon(licon.Clock) },
               hook: bind('click', async () => {
                 await reportUserText(ctrl.opts.resourceId, data.name, data.text);
                 ctrl.timeout(ctrl.opts.reasons[0], data.text);
@@ -178,10 +207,34 @@ export function moderationView(ctrl?: ModerationCtrl): VNode[] | undefined {
     : undefined;
 
   return [
-    h('div.top', { key: 'mod-' + data.id }, [
-      h('span.text', { attrs: dataIcon(licon.Agent) }, [userLink(data)]),
-      h('a', { attrs: dataIcon(licon.X), hook: bind('click', ctrl.close) }),
-    ]),
+    h(
+      'div.top',
+      {
+        key: 'mod-' + data.id,
+        hook: onInsert(el => {
+          const close = el.querySelector('button')!;
+          close.addEventListener('keydown', preventRepeatedEnter);
+          if (ctrl.keyboardLine && document.activeElement === document.body)
+            close.focus({ preventScroll: true });
+          else ctrl.keyboardLine = undefined;
+        }),
+      },
+      [
+        h('span.text', { attrs: dataIcon(licon.Agent) }, [userLink(data)]),
+        h('button', {
+          attrs: {
+            type: 'button',
+            title: i18n.site.close,
+            'aria-label': i18n.site.close,
+            ...dataIcon(licon.X),
+          },
+          hook: bind('click', e => {
+            if (e.detail !== 0 || e.currentTarget !== document.activeElement) ctrl.keyboardLine = undefined;
+            ctrl.close();
+          }),
+        }),
+      ],
+    ),
     h('div.mchat__content.moderation', [
       h('i.line-text.block', ['"', data.text, '"']),
       infos,

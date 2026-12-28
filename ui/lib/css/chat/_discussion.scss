@@ -76,7 +76,8 @@
       @extend %roboto;
     }
 
-    action {
+    action,
+    button.mod {
       @include inline-end(0);
 
       display: none;
@@ -97,7 +98,15 @@
       @include inline-end(25px);
     }
 
-    li:hover action {
+    button.mod {
+      display: block;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    li:hover action,
+    li:hover button.mod,
+    button.mod:focus-visible {
       display: block;
       text-shadow:
         0 0 2px $c-bg-box,
@@ -105,7 +114,14 @@
         0 0 10px $c-bg-box;
     }
 
-    li.me action {
+    li:hover button.mod,
+    button.mod:focus-visible {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    li.me action,
+    li.me button.mod {
       display: none !important;
     }
 

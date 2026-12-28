@@ -11,7 +11,7 @@ import * as enhance from '../richText';
 import { mentionsUser, userProfileName } from '../username';
 import type { ChatCtrl } from './chatCtrl';
 import type { Line } from './interfaces';
-import { lineAction as modLineAction, flagReport } from './moderation';
+import { lineAction as modLineAction, flagReport, preventRepeatedEnter } from './moderation';
 import { presetView } from './preset';
 import * as spam from './spam';
 
@@ -29,6 +29,8 @@ const scrollToBottom = (el: HTMLElement, smooth: boolean): void => {
 export default function (ctrl: ChatCtrl): Array<VNode | undefined> {
   if (!ctrl.chatEnabled()) return [];
   const hasMod = !!ctrl.moderation;
+  const lines = selectLines(ctrl);
+  const returnTo = ctrl.moderation?.keyboardLine;
   const vnodes = [
     h(
       `ol.mchat__messages.chat-v-${ctrl.vm.domVersion}${hasMod ? '.as-mod' : ''}`,
@@ -48,11 +50,22 @@ export default function (ctrl: ChatCtrl): Array<VNode | undefined> {
               const input = el.closest('.mchat')?.querySelector<HTMLInputElement>('input.mchat__say');
               if (username && input) prependChatInput(input, `@${username} `);
             });
-            if (hasMod)
-              $el.on('click', '.mod', (e: Event) =>
-                ctrl.moderation?.open((e.target as HTMLElement).parentNode as HTMLElement),
-              );
-            else $el.on('click', '.flag', (e: Event) => flagReport(ctrl, e.target as HTMLElement));
+            if (hasMod) {
+              el.addEventListener('keydown', e => {
+                if ((e.target as HTMLElement).matches('button.mod')) preventRepeatedEnter(e);
+              });
+              $el.on('click', 'button.mod', (e: MouseEvent) => {
+                const button = e.target as HTMLElement;
+                const row = button.parentElement!;
+                const mod = ctrl.moderation!;
+                // The list can rotate or contain identical messages while the panel is open.
+                mod.keyboardLine =
+                  e.detail === 0 && button === document.activeElement
+                    ? selectLines(ctrl)[Array.from(el.children).indexOf(row)]
+                    : undefined;
+                mod.open(row);
+              });
+            } else $el.on('click', '.flag', (e: Event) => flagReport(ctrl, e.target as HTMLElement));
 
             el.addEventListener('scroll', () => {
               if (el.scrollTop < scrollState.lastScrollTop) scrollState.pinToBottom = false;
@@ -65,6 +78,19 @@ export default function (ctrl: ChatCtrl): Array<VNode | undefined> {
               if (scrollState.pinToBottom) scrollToBottom(el, false);
             });
             resizeObserver.observe(el);
+            if (returnTo && ctrl.moderation) {
+              ctrl.moderation.keyboardLine = undefined;
+              if (document.activeElement === document.body) {
+                const trigger =
+                  el.children[lines.indexOf(returnTo)]?.querySelector<HTMLButtonElement>('button.mod');
+                if (trigger) {
+                  trigger.focus();
+                  scrollState.pinToBottom = el.scrollTop + el.clientHeight >= el.scrollHeight;
+                  return;
+                }
+                el.closest('.mchat')?.querySelector<HTMLButtonElement>('.mchat__tab.discussion')?.focus();
+              }
+            }
             requestAnimationFrame(() => scrollToBottom(el, false));
           }),
           postpatch: (_, vnode) => {
@@ -76,16 +102,16 @@ export default function (ctrl: ChatCtrl): Array<VNode | undefined> {
           },
         },
       },
-      selectLines(ctrl).map(line => renderLine(ctrl, line)),
+      lines.map(line => renderLine(ctrl, line)),
     ),
-    renderInput(ctrl),
+    renderInput(ctrl, !returnTo),
   ];
   const presets = presetView(ctrl.preset);
   if (presets) vnodes.push(presets);
   return vnodes;
 }
 
-function renderInput(ctrl: ChatCtrl): VNode | undefined {
+function renderInput(ctrl: ChatCtrl, allowFocus: boolean): VNode | undefined {
   if (!ctrl.vm.writeable) return;
   if ((ctrl.data.loginRequired && !ctrl.data.userId) || ctrl.data.restricted)
     return h('input.mchat__say', {
@@ -104,7 +130,7 @@ function renderInput(ctrl: ChatCtrl): VNode | undefined {
       disabled: ctrl.vm.timeout || !ctrl.vm.writeable,
       'aria-label': i18n.site.chatInput,
     },
-    hook: onInsert<HTMLInputElement>(el => setupHooks(ctrl, el)),
+    hook: onInsert<HTMLInputElement>(el => setupHooks(ctrl, el, allowFocus)),
   });
 }
 
@@ -116,7 +142,7 @@ function prependChatInput(chatInput: HTMLInputElement, prefix: string): void {
 
 let mouchListener: EventListener;
 
-const setupHooks = (ctrl: ChatCtrl, chatEl: HTMLInputElement) => {
+const setupHooks = (ctrl: ChatCtrl, chatEl: HTMLInputElement, allowFocus: boolean) => {
   const inner = tempStorage.make(`chat.input`);
   const storage = {
     get: () => {
@@ -141,9 +167,9 @@ const setupHooks = (ctrl: ChatCtrl, chatEl: HTMLInputElement) => {
   const previousText = storage.get();
   if (previousText) {
     chatEl.value = previousText;
-    chatEl.focus();
     if (!ctrl.opts.public && previousText.match(whisperRegex)) chatEl.classList.add('whisper');
-  } else if (ctrl.vm.autofocus) chatEl.focus();
+  }
+  if (allowFocus && (previousText || ctrl.vm.autofocus)) chatEl.focus();
 
   chatEl.addEventListener('keydown', e => {
     blurIfEscape(e);
@@ -263,7 +289,7 @@ const actionIcons = (ctrl: ChatCtrl, line: Line): Array<VNode | null> => {
     );
   icons.push(
     ctrl.moderation
-      ? modLineAction()
+      ? modLineAction(line.u)
       : h('action.flag', {
           attrs: {
             'data-icon': licon.CautionTriangle,
