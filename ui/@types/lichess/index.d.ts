@@ -286,8 +286,10 @@ interface Cash {
 declare namespace PowerTip {
   type BasePlacement = 'n' | 'e' | 's' | 'w' | 'nw' | 'ne' | 'sw' | 'se';
   type Placement = BasePlacement | 'n-alt' | 'e-alt' | 's-alt' | 'w-alt';
+  type Render = (tip: HTMLElement) => void;
   interface Options {
-    preRender?: (el: HTMLElement) => void;
+    // Prepare content without changing a popup that another trigger may have claimed.
+    content?: (trigger: HTMLElement) => Render | Promise<Render>;
     placement?: Placement;
     smartPlacement?: boolean;
     popupId?: string;

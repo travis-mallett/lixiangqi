@@ -424,16 +424,12 @@ export const playerLinkHook = (ctrl: RelayPlayers, player: RelayPlayer, withTip:
           closeDelay: 200,
           popupId: playerTipId,
           defaultSize: [420, 150],
-          preRender() {
-            const tipEl = document.getElementById(playerTipId) as HTMLElement;
-            const patch = initSnabbdom([attributesModule]);
-            tipEl.style.visibility = 'hidden';
-            ctrl.loadPlayerWithGames(id).then(p => {
-              const vdom = renderPlayerTipWithGames(ctrl, p);
-              tipEl.innerHTML = '';
-              patch(tipEl, hl(`div#${playerTipId}`, vdom));
-              $.powerTip.reposition(el);
-            });
+          async content() {
+            const player = await ctrl.loadPlayerWithGames(id);
+            return tip => {
+              const patch = initSnabbdom([attributesModule]);
+              patch(tip, hl('div#' + playerTipId, renderPlayerTipWithGames(ctrl, player)));
+            };
           },
         });
     }),

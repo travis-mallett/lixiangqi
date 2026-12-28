@@ -1,44 +1,27 @@
 import { requestIdleCallbackSafe } from 'lib';
-import { licon } from 'lib/licon';
 import { pubsub } from 'lib/pubsub';
-import { svgIcon } from 'lib/svgIcon';
-import { spinnerHtml } from 'lib/view';
 import { text as xhrText } from 'lib/xhr';
 
 // Thanks Steven Benner! - adapted from https://github.com/stevenbenner/jquery-powertip
 
 const inCrosstable = (el: HTMLElement) => document.querySelector('.crosstable')?.contains(el);
 
-const onPowertipPreRender = (id: string, preload?: (url: string) => void) => (el: HTMLAnchorElement) => {
-  const url = (el.dataset.href || el.href).replace(/\?.+$/, '');
-  if (preload) preload(url);
-  xhrText(url + '/mini').then(html => {
-    const el = document.getElementById(id) as HTMLElement;
-    el.innerHTML = html;
-    pubsub.emit('content-loaded', el);
-  });
+const miniContent = async (el: HTMLElement): Promise<PowerTip.Render> => {
+  const href = el.dataset.href || el.getAttribute('href');
+  if (!href) throw new Error('Missing tooltip URL');
+  const url = href.replace(/\?.+$/, '');
+  const html = await xhrText(url + '/mini');
+  return tip => {
+    tip.innerHTML = html;
+    pubsub.emit('content-loaded', tip);
+  };
 };
-
-const uptA = (url: string, icon: string) => `<a class="btn-rack__btn" href="${url}" data-icon="${icon}"></a>`;
 
 const userPowertip = (el: HTMLElement, pos?: PowerTip.Placement) =>
   $(el)
     .removeClass('ulpt')
     .powerTip({
-      preRender: onPowertipPreRender('powerTip', (url: string) => {
-        const u = url.split('@/')[1];
-        if (!u) return;
-        const name = el.dataset.name || $(el).html();
-        $('#powerTip').html(
-          '<div class="upt__info"><div class="upt__info__top"><span class="user-link offline">' +
-            name +
-            '</span></div></div><div class="upt__actions btn-rack">' +
-            uptA('/@/' + u + '/tv', licon.AnalogTv) +
-            uptA('/inbox/new?user=' + u, licon.BubbleSpeech) +
-            uptA('/?user=' + u + '#friend', svgIcon.Challenge) +
-            '<a class="btn-rack__btn relation-button" disabled></a></div>',
-        );
-      }),
+      content: miniContent,
       placement:
         pos || (el.getAttribute('data-pt-pos') as PowerTip.Placement) || (inCrosstable(el) ? 'n' : 's'),
     });
@@ -47,7 +30,7 @@ const gamePowertip = (el: HTMLElement) =>
   $(el)
     .removeClass('glpt')
     .powerTip({
-      preRender: onPowertipPreRender('miniGame', () => spinnerHtml()),
+      content: miniContent,
       placement: inCrosstable(el) ? 'n' : 'w',
       defaultSize: [264, 264],
       popupId: 'miniGame',
@@ -61,12 +44,10 @@ const sitePowertip = (el: HTMLElement) => {
     popupId: 'siteTooltip',
     placement: (el.dataset.ptPos as PowerTip.Placement) || 'n',
     defaultSize: [336, 190],
-    preRender() {
-      const tip = document.getElementById('siteTooltip')!;
+    content: () => tip => {
       tip.className = el.dataset.tooltipClass || '';
       tip.innerHTML = content.innerHTML;
       tip.setAttribute('role', 'tooltip');
-      $.powerTip.reposition(el);
     },
   });
 };
@@ -146,7 +127,7 @@ const session: { scoped: ScopedData } & Record<string, any> = {
   scoped: {
     // isTipOpen: false,
     // isClosing: false,
-    // tipOpenImminent: false,
+    // pendingOpen: undefined,
     // activeHover: null,
     // desyncTimeout: null,
     // delayInProgress: false,
@@ -250,11 +231,6 @@ $.powerTip = {
     return element;
   },
 
-  reposition(element: WithTooltip) {
-    element.displayController.resetPosition();
-    return element;
-  },
-
   hide(element: WithTooltip, immediate?: boolean) {
     element.displayController.hide(immediate);
     return element;
@@ -267,15 +243,10 @@ $.powerTip = {
 
 // csscoordinates.js
 
-type Coords = {
-  left: number | 'auto';
-  right: number | 'auto';
-  top: number | 'auto';
-  bottom: number | 'auto';
-};
+type Coords = { left: number; top: number; right: 'auto'; bottom: 'auto' };
 
 function cssCoordinates(): Coords {
-  return { left: 'auto', top: 'auto', right: 'auto', bottom: 'auto' };
+  return { left: 0, top: 0, right: 'auto', bottom: 'auto' };
 }
 
 // displaycontroller.js
@@ -297,28 +268,28 @@ class DisplayController {
 
   show(immediate?: boolean, forceOpen?: boolean) {
     this.cancel();
+    // An earlier pointer intent must not claim this popup after another trigger gets focus.
+    this.scoped.pendingOpen?.cancel();
     if (!this.el.hasActiveHover) {
       if (!immediate) {
-        this.scoped.tipOpenImminent = true;
+        this.scoped.pendingOpen = this;
         this.hoverTimer = setTimeout(() => {
           this.hoverTimer = undefined;
+          this.scoped.pendingOpen = undefined;
           this.checkForIntent();
         }, this.options.intentPollInterval);
       } else {
-        if (forceOpen) {
-          this.el.forcedOpen = true;
-        }
-        this.tipController.showTip(this.element);
+        this.tipController.showTip(this.element, forceOpen);
       }
     }
   }
 
   hide(disableDelay?: boolean) {
     this.cancel();
-    this.scoped.tipOpenImminent = false;
     if (this.el.hasActiveHover) {
       this.el.forcedOpen = false;
-      if (!disableDelay) {
+      // Only an open tip needs a grace period for moving the pointer onto it.
+      if (!disableDelay && this.scoped.isTipOpen) {
         this.scoped.delayInProgress = true;
         this.hoverTimer = setTimeout(() => {
           this.hoverTimer = undefined;
@@ -350,11 +321,8 @@ class DisplayController {
 
   cancel() {
     clearTimeout(this.hoverTimer);
+    if (this.scoped.pendingOpen === this) this.scoped.pendingOpen = undefined;
     this.scoped.delayInProgress = false;
-  }
-
-  resetPosition() {
-    this.tipController.resetPosition(this.element);
   }
 }
 
@@ -379,7 +347,7 @@ function placementCalculator() {
       switch (placement) {
         case 'n':
           coords.left = position.left - tipWidth / 2;
-          coords.bottom = session.windowHeight - position.top + offset;
+          coords.top = position.top - tipHeight - offset;
           break;
         case 'e':
           coords.left = position.left + offset;
@@ -391,19 +359,19 @@ function placementCalculator() {
           break;
         case 'w':
           coords.top = position.top - tipHeight / 2;
-          coords.right = session.windowWidth - position.left + offset;
+          coords.left = position.left - tipWidth - offset;
           break;
         case 'nw':
-          coords.bottom = session.windowHeight - position.top + offset;
-          coords.right = session.windowWidth - position.left - 20;
+          coords.top = position.top - tipHeight - offset;
+          coords.left = position.left - tipWidth + 20;
           break;
         case 'ne':
           coords.left = position.left - 20;
-          coords.bottom = session.windowHeight - position.top + offset;
+          coords.top = position.top - tipHeight - offset;
           break;
         case 'sw':
           coords.top = position.top + offset;
-          coords.right = session.windowWidth - position.left - 20;
+          coords.left = position.left - tipWidth + 20;
           break;
         case 'se':
           coords.left = position.left - 20;
@@ -497,43 +465,35 @@ class TooltipController {
     });
   }
 
-  showTip(element: Cash) {
-    $as<WithTooltip>(element).hasActiveHover = true;
-    this.doShowTip(element);
-  }
+  async showTip(element: Cash, forceOpen = false) {
+    const owner = $as<WithTooltip>(element);
+    if (!owner.isConnected) return;
+    if (this.scoped.activeHover) this.hideTip(this.scoped.activeHover);
+    owner.hasActiveHover = true;
+    owner.forcedOpen = forceOpen;
 
-  doShowTip(element: Cash) {
-    // it is possible, especially with keyboard navigation, to move on to
-    // another element with a tooltip during the queue to get to this point
-    // in the code. if that happens then we need to not proceed or we may
-    // have the fadeout callback for the last tooltip execute immediately
-    // after this code runs, causing bugs.
-    if (!$as<WithTooltip>(element).hasActiveHover) return;
-
-    // if the tooltip is open and we got asked to open another one then the
-    // old one is still in its fadeOut cycle, so wait and try again
-    if (this.scoped.isTipOpen) {
-      if (!this.scoped.isClosing) {
-        this.hideTip(this.scoped.activeHover);
-      }
-      setTimeout(() => {
-        this.doShowTip(element);
-      }, 100);
-      return;
-    }
-
-    // set tooltip position
-    this.resetPosition(element);
-
-    // trigger powerTipPreRender event
-    if (this.options.preRender) {
-      this.tipElement.empty();
-      this.options.preRender($as(element));
-    }
-
+    // The same trigger can close and reopen before its first request finishes.
+    const request = Symbol();
+    this.scoped.request = request;
     this.scoped.activeHover = element;
+    if (this.options.content) {
+      try {
+        const render = await this.options.content(owner);
+        if (this.scoped.request !== request) return;
+        if (!owner.isConnected) return this.hideTip(element);
+        const tip = $as<HTMLElement>(this.tipElement);
+        tip.replaceChildren();
+        render(tip);
+      } catch {
+        if (this.scoped.request === request) this.hideTip(element);
+        return;
+      }
+      // Rendering can synchronously replace the trigger or open another tip.
+      if (this.scoped.request !== request) return;
+      if (!owner.isConnected) return this.hideTip(element);
+    }
+    this.resetPosition(element);
     this.scoped.isTipOpen = true;
-
     this.tipElement.css('visibility', 'visible');
 
     // start desync polling
@@ -552,6 +512,7 @@ class TooltipController {
 
     // reset session
     this.scoped.isClosing = true;
+    this.scoped.request = undefined;
     this.scoped.activeHover = null;
     this.scoped.isTipOpen = false;
 
@@ -594,6 +555,7 @@ class TooltipController {
         const collisions = getViewportCollisions(coords, elementWidth, elementHeight);
         // only attempt to nudge when the issue is horizontal overflow
         if (
+          (pos === 'n' || pos === 's') &&
           !(collisions & (Collision.top | Collision.bottom)) &&
           collisions & (Collision.left | Collision.right)
         ) {
@@ -664,8 +626,8 @@ class TooltipController {
     // close. So we should periodically check for a desync situation and
     // close the tip if such a situation arises.
     if (this.scoped.isTipOpen && !this.scoped.isClosing && !this.scoped.delayInProgress) {
-      // user moused onto another tip or active hover is disabled
-      if (this.scoped.activeHover[0].hasActiveHover === false || this.scoped.activeHover.is(':disabled')) {
+      const owner = $as<WithTooltip>(this.scoped.activeHover);
+      if (!owner.isConnected || !owner.hasActiveHover || this.scoped.activeHover.is(':disabled')) {
         isDesynced = true;
       } else {
         // hanging tip - have to test if mouse position is not over the
@@ -678,7 +640,7 @@ class TooltipController {
         if (
           !isMouseOver(this.scoped.activeHover) &&
           !this.scoped.activeHover.is(':focus') &&
-          !this.scoped.activeHover[0].forcedOpen
+          !owner.forcedOpen
         ) {
           if (!isMouseOver(this.tipElement)) {
             isDesynced = true;
@@ -767,8 +729,7 @@ function nudgeToFit(coords: Coords, collisions: number, tipWidth: number): Coord
   const nudged: Coords = { ...coords };
   const EDGE_OFFSET = 4;
 
-  const left =
-    typeof coords.left === 'number' ? coords.left : session.windowWidth - Number(coords.right) - tipWidth;
+  const { left } = coords;
   if (hasHoriz && Number.isFinite(left)) {
     const vLeft = session.scrollLeft;
     const vRight = session.scrollLeft + session.windowWidth;
@@ -779,7 +740,6 @@ function nudgeToFit(coords: Coords, collisions: number, tipWidth: number): Coord
       if (left + tipWidth - vRight > tipWidth / 2) return null;
       nudged.left = vRight - tipWidth - EDGE_OFFSET; // shift left
     }
-    nudged.right = 'auto';
   }
 
   return nudged;
@@ -798,12 +758,7 @@ function getViewportCollisions(coords: Coords, elementWidth: number, elementHeig
     viewportBottom = session.scrollTop + session.windowHeight,
     viewportRight = viewportLeft + session.windowWidth;
   let collisions = Collision.none;
-  const top =
-    typeof coords.top === 'number'
-      ? coords.top
-      : session.windowHeight - Number(coords.bottom) - elementHeight;
-  const left =
-    typeof coords.left === 'number' ? coords.left : session.windowWidth - Number(coords.right) - elementWidth;
+  const { top, left } = coords;
   if (top < viewportTop) {
     collisions |= Collision.top;
   }
