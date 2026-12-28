@@ -9,7 +9,7 @@ export function initModule(selector = '.infinite-scroll'): void {
 }
 
 function register(el: HTMLElement, selector: string, backoff = 500) {
-  const nav = el.querySelector<HTMLAnchorElement>('.pager'),
+  const nav = el.querySelector<HTMLElement>('.pager'),
     next = nav?.querySelector<HTMLAnchorElement>('a'),
     nextUrl = next?.href;
 
@@ -29,7 +29,8 @@ function register(el: HTMLElement, selector: string, backoff = 500) {
         );
     })
       .then(() => {
-        nav.innerHTML = spinnerHtml();
+        // A table pager is a row. Replacing its cells with a spinner distorts the first column.
+        if (nav.tagName !== 'TR') nav.innerHTML = spinnerHtml();
         return xhr.text(nextUrl);
       })
       .then(
