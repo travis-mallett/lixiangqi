@@ -9,7 +9,7 @@
   padding-top: 2rem;
   padding-bottom: 3rem;
 
-  > * {
+  > :where(:not(.flash)) {
     padding: 0;
     margin: 0;
   }
