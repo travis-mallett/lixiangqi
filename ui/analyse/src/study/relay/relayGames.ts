@@ -3,8 +3,7 @@ import { type XiangqiSide as Color, xiangqiSides as COLORS } from 'lib/game/xian
 import { hl } from 'lib/view';
 import { userTitle } from 'lib/view/userLink';
 
-import { playerFedFlag } from '@/view/util';
-
+import { playerFedFlag } from '../../view/util';
 import type { ChapterPreview } from '../interfaces';
 import { pinIcon, renderClock, verticalEvalGauge } from '../multiBoard';
 import type { MultiCloudEval } from '../multiCloudEval';
@@ -77,7 +76,9 @@ const gamesList = (study: StudyCtrl, relay: RelayCtrl, pinned: boolean, cloudEva
                         hl('span.mini-game__user', [
                           playerFedFlag(p.fed),
                           hl('span.name', [userTitle(p), p.name]),
-                          pinned && relay.players.pins.isPlayerPinned(p) ? pinIcon() : undefined,
+                          pinned && relay.players.pins.isPlayerPinned(p)
+                            ? pinIcon(i18n.broadcast.pinned)
+                            : undefined,
                         ]),
                         coloredResult
                           ? hl(coloredResult.tag, [coloredResult.points])

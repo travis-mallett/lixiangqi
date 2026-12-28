@@ -764,6 +764,7 @@ object I18nKey:
     val `broadcastAppName`: I18nKey = "broadcast:broadcastAppName"
     val `broadcastOpenRoundInApp`: I18nKey = "broadcast:broadcastOpenRoundInApp"
     val `broadcastPinPlayer`: I18nKey = "broadcast:broadcastPinPlayer"
+    val `pinned`: I18nKey = "broadcast:pinned"
     val `broadcastTimeControlLabel`: I18nKey = "broadcast:broadcastTimeControlLabel"
     val `broadcastStarPlayersLabel`: I18nKey = "broadcast:broadcastStarPlayersLabel"
     val `broadcastShareByUrl`: I18nKey = "broadcast:broadcastShareByUrl"

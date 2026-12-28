@@ -147,6 +147,7 @@ Please use your language's conventions in sporting activities for how the 'U' sh
   <string name="broadcastAppName">Broadcaster App</string>
   <string name="broadcastOpenRoundInApp">Open this round in the app</string>
   <string name="broadcastPinPlayer">Pin player</string>
+  <string name="pinned">Pinned</string>
   <string name="broadcastTimeControlLabel">Time control</string>
   <string name="broadcastStarPlayersLabel">Star players</string>
   <string name="broadcastShareByUrl">Share this broadcast by URL</string>

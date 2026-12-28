@@ -12,8 +12,7 @@ import { type VNode, dataIcon, hl, onInsert, type LooseVNodes } from 'lib/view';
 import { userLink, userTitle } from 'lib/view/userLink';
 import { json as xhrJson } from 'lib/xhr';
 
-import { playerFedFlag } from '@/view/util';
-
+import { playerFedFlag } from '../../view/util';
 import type { ChapterId, PlayerId, PointsStr, StudyPlayer, StudyPlayerFromServer } from '../interfaces';
 import { loading } from '../loading';
 import { pinIcon } from '../multiBoard';
@@ -355,6 +354,7 @@ export const renderPlayers = (
                       class: { pinned },
                       attrs: {
                         title: i18n.broadcast.broadcastPinPlayer,
+                        'aria-pressed': String(pinned),
                       },
                       on: {
                         click() {
@@ -362,7 +362,7 @@ export const renderPlayers = (
                         },
                       },
                     },
-                    pinIcon(),
+                    pinIcon(''),
                   ),
               ),
               withRank &&

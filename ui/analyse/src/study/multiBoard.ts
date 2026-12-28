@@ -13,8 +13,7 @@ import { type MaybeVNode, type VNode, bind, dataIcon, onInsert, hl } from 'lib/v
 import { cmnToggleWrapProp } from 'lib/view/cmn-toggle';
 import { userTitle } from 'lib/view/userLink';
 
-import { playerFedFlag } from '@/view/util';
-
+import { playerFedFlag } from '../view/util';
 import type { ChapterId, ChapterPreview, StudyPlayer } from './interfaces';
 import { type CloudEval, type MultiCloudEval, renderScore } from './multiCloudEval';
 import { playerColoredResult } from './relay/customScoreStatus';
@@ -122,7 +121,7 @@ export function view(ctrl: MultiBoardCtrl, study: StudyCtrl): MaybeVNode {
         ctrl.relay &&
           cmnToggleWrapProp({
             id: 'multiboard-pinned',
-            name: 'Pinned',
+            name: i18n.broadcast.pinned,
             prop: ctrl.pinned,
             redraw: ctrl.redraw,
           }),
@@ -348,15 +347,15 @@ export const verticalEvalGauge = (
       );
 };
 
-export const pinIcon = () =>
-  hl('img.pinned-icon', { attrs: { alt: '', src: site.asset.flairSrc('objects.pushpin') } });
+export const pinIcon = (alt: string) =>
+  hl('img.pinned-icon', { attrs: { alt, src: site.asset.flairSrc('objects.pushpin') } });
 
 const renderUser = (player: StudyPlayer, pinned?: boolean): VNode =>
   h('span.mini-game__user', [
     playerFedFlag(player.fed),
     h('span.name', [userTitle(player), player.name || '?']),
     player.rating ? h('span.rating', player.rating.toString()) : undefined,
-    pinned ? pinIcon() : undefined,
+    pinned ? pinIcon(i18n.broadcast.pinned) : undefined,
   ]);
 
 export const renderClock = (chapter: ChapterPreview, color: Color) => {

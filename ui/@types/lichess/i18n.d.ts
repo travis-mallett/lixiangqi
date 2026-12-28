@@ -1453,6 +1453,8 @@ interface I18n {
     pastBroadcasts: string;
     /** Permanently delete this tournament, including all rounds and games? */
     permanentlyDeleteTournament: string;
+    /** Pinned */
+    pinned: string;
     /** Player federations */
     playerFederations: string;
     /** Source */
