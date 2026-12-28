@@ -27,54 +27,57 @@ final class GoogleNativeLogin private[security] (
 ):
   import GoogleNativeLogin.*
 
-  private val keys = cache[String, KeySet](1, "google.native.keys"):
-    _.expireAfter[String, KeySet]((_, set) => set.ttl, (_, set, _) => set.ttl, (_, _, remaining) => remaining)
-      .buildAsyncFuture: _ =>
-        ws.url(certificatesUrl)
-          .withRequestTimeout(10.seconds)
-          .withFollowRedirects(false)
-          .get()
-          .map: response =>
-            if response.status != 200 then throw InvalidCredential()
-            val published = (Json.parse(response.body) \ "keys")
-              .as[List[JsValue]]
-              .filter(k => (k \ "kty").asOpt[String].contains("RSA"))
-              .map: k =>
-                def integer(name: String) = BigInteger(1, Base64.getUrlDecoder.decode((k \ name).as[String]))
-                (k \ "kid").as[String] -> KeyFactory
-                  .getInstance("RSA")
-                  .generatePublic(RSAPublicKeySpec(integer("n"), integer("e")))
-              .toMap
-            if published.isEmpty then throw InvalidCredential()
-            KeySet(published, lifetime(response.header("Cache-Control"), response.header("Age")))
+  // Only completed sets belong in the cache. An async cache can expose the completed Future
+  // before enforcing its expiry, including a provider response with no remaining lifetime.
+  private def entry[A](name: String)(ttl: A => FiniteDuration) =
+    cache.notLoadingSync[Unit, A](1, name):
+      _.expireAfter[Unit, A]((_, a) => ttl(a), (_, a, _) => ttl(a), (_, _, remaining) => remaining).build()
 
-  // A newly published signing key may appear before expiry. Share one refresh across browser
-  // and native sign-ins, and bound retries even when the provider is unavailable.
-  // Use the returned set directly. A second lookup can still see the previous set during refresh.
-  private val rotations = cache.unit[Option[KeySet]]("google.native.refresh"):
-    def interval(set: Option[KeySet]) = set.fold(30.seconds)(_.ttl.min(30.seconds))
-    _.expireAfter[Unit, Option[KeySet]](
-      (_, set) => interval(set),
-      (_, set, _) => interval(set),
-      (_, _, remaining) => remaining
-    )
-      .buildAsyncFuture: _ =>
-        keys
-          .synchronous()
-          .refresh("google")
-          .map(Option.apply)
-          .recover:
-            case scala.util.control.NonFatal(_) => None
+  private val keys = entry[KeySet]("google.native.keys")(_.ttl)
+  private val rotations = entry[FiniteDuration]("google.native.refresh")(identity)
+  private var inFlight = Option.empty[Fu[KeySet]]
 
-  private def publicKey(kid: String): Fu[PublicKey] =
-    keys.getIfPresent("google") match
-      case None => keys.get("google").map(_.requireKey(kid))
-      case Some(cached) =>
-        cached.flatMap: set =>
-          set.values.get(kid) match
-            case Some(key) => fuccess(key)
-            case None =>
-              rotations.get(()).map(_.getOrElse(throw InvalidCredential()).requireKey(kid))
+  private def publicKey(kid: String): Fu[PublicKey] = synchronized:
+    val cached = keys.getIfPresent(())
+    cached.flatMap(_.values.get(kid)) match
+      case Some(key) => fuccess(key)
+      case None if cached.isDefined && rotations.getIfPresent(()).isDefined => fufail(InvalidCredential())
+      case None => inFlight.getOrElse(load(refresh = cached.isDefined)).map(_.requireKey(kid))
+
+  // Share a single fetch across browser and native sign-ins. Publish the result and clear
+  // the pending request before any waiter can initiate another lookup.
+  private def load(refresh: Boolean): Fu[KeySet] =
+    val loaded = fetchKeys().transform: result =>
+      synchronized:
+        inFlight = None
+        result.foreach(set => keys.put((), set))
+        if refresh then
+          // A failed early refresh leaves the valid set in place and still limits retries.
+          rotations.put((), result.fold(_ => 30.seconds, _.ttl.min(30.seconds)))
+          result.orElse(scala.util.Failure(InvalidCredential()))
+        else result
+    // The executor may have run the completion inline while we held the lock.
+    if !loaded.isCompleted then inFlight = Some(loaded)
+    loaded
+
+  private def fetchKeys(): Fu[KeySet] =
+    ws.url(certificatesUrl)
+      .withRequestTimeout(10.seconds)
+      .withFollowRedirects(false)
+      .get()
+      .map: response =>
+        if response.status != 200 then throw InvalidCredential()
+        val published = (Json.parse(response.body) \ "keys")
+          .as[List[JsValue]]
+          .filter(k => (k \ "kty").asOpt[String].contains("RSA"))
+          .map: k =>
+            def integer(name: String) = BigInteger(1, Base64.getUrlDecoder.decode((k \ name).as[String]))
+            (k \ "kid").as[String] -> KeyFactory
+              .getInstance("RSA")
+              .generatePublic(RSAPublicKeySpec(integer("n"), integer("e")))
+          .toMap
+        if published.isEmpty then throw InvalidCredential()
+        KeySet(published, lifetime(response.header("Cache-Control"), response.header("Age")))
 
   def verify(raw: String): Fu[ExternalLogin.Identity] = verifyIdToken(raw, None)
 

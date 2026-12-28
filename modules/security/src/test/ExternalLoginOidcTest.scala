@@ -3,7 +3,7 @@ package lila.security
 import java.net.{ InetSocketAddress, URI, URLDecoder }
 import java.nio.charset.StandardCharsets.UTF_8
 import java.util.concurrent.atomic.AtomicInteger
-import scala.concurrent.Await
+import scala.concurrent.{ Await, ExecutionContext, Promise }
 
 import com.sun.net.httpserver.HttpServer
 import org.apache.pekko.actor.ActorSystem
@@ -179,11 +179,24 @@ class ExternalLoginOidcTest extends munit.FunSuite:
       assertEquals(keys.get(), 2)
 
       // An expired response cannot be reused. A failed early refresh must preserve the valid set.
-      val fresh = GoogleNativeLogin(ws, new lila.memo.CacheApi, () => Some(client), s"$base/keys")
+      // Install the second lookup before allowing the first loader to complete. Run callbacks
+      // inline so it starts before the async cache can finish recording the first response's TTL.
+      val release = Promise[Unit]()
+      val inlineCallbacks = ExecutionContext.fromExecutor: task =>
+        release.future.foreach(_ => task.run())(using ExecutionContext.parasitic)
+      val fresh = GoogleNativeLogin(ws, new lila.memo.CacheApi, () => Some(client), s"$base/keys")(using
+        inlineCallbacks
+      )
       keyAge = 3600
-      assertEquals(Await.result(fresh.verify(nativeToken), 10.seconds), pending.identity)
-      keyAge = 0
-      assertEquals(Await.result(fresh.verify(nativeToken), 10.seconds), pending.identity)
+      val expired = fresh.verify(nativeToken)
+      val reloaded = expired.flatMap { _ =>
+        assertEquals(keys.get(), 3)
+        keyAge = 0
+        fresh.verify(nativeToken)
+      }(using inlineCallbacks)
+      release.success(())
+      assertEquals(Await.result(expired, 10.seconds), pending.identity)
+      assertEquals(Await.result(reloaded, 10.seconds), pending.identity)
       assertEquals(keys.get(), 4)
       keyStatus = 503
       (1 to 3).foreach: _ =>
