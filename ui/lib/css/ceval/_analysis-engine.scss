@@ -175,6 +175,17 @@
       @extend %base-font;
     }
 
+    .pv-board {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: visible;
+      background: transparent;
+      pointer-events: none;
+    }
+
     // Lichess's preview is square; preserve the exact popup treatment while
     // accommodating the Xiangqi board's 9-by-10 geometry.
     .pv-board .pv-board-square {

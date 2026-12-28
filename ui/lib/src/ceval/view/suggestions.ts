@@ -1,4 +1,4 @@
-import { boardPresentation, type BoardView } from '@lixiangqi/board';
+import { boardPresentation } from '@lixiangqi/board';
 
 import { createXiangqiBoard, xiangqiPosition } from '../../board';
 import { isTouchDevice } from '../../device';
@@ -64,7 +64,7 @@ export class AnalysisSuggestions {
   private readonly labelRequests = new Set<string>();
   private labelTimer?: ReturnType<typeof setTimeout>;
   private timer?: ReturnType<typeof setTimeout>;
-  private previewGround: BoardView | undefined;
+  private dismissPreview?: () => void;
   private previewEnabled = true;
   private expanded = false;
   private lastEvaluation = UNKNOWN_EVALUATION;
@@ -416,19 +416,62 @@ export class AnalysisSuggestions {
     groundElement.className = 'cg-wrap is2d xiangqi9x10';
     boardFrame.append(groundElement);
     board.append(boardFrame);
-    this.elements.engineLines.append(board);
-    this.previewGround = createXiangqiBoard(
+    const lines = this.elements.engineLines;
+    board.popover = 'manual';
+    if (!positionPreview(lines, board)) return;
+    lines.append(board);
+    board.showPopover?.();
+    const ground = createXiangqiBoard(
       groundElement,
       xiangqiPosition(fen, move),
       boardPresentation('preview', this.orientation() === 'red' ? 'red' : 'black'),
     );
+    const events = new window.AbortController();
+    const position = () => {
+      if (!positionPreview(lines, board)) this.hidePreview();
+    };
+    window.addEventListener('resize', position, { signal: events.signal });
+    window.addEventListener('scroll', position, { capture: true, signal: events.signal });
+    this.dismissPreview = () => {
+      events.abort();
+      ground.destroy();
+      board.remove();
+    };
   }
 
   private hidePreview(): void {
-    this.previewGround?.destroy();
-    this.previewGround = undefined;
-    this.elements.engineLines.querySelector(':scope > .pv-board')?.remove();
+    this.dismissPreview?.();
+    this.dismissPreview = undefined;
   }
+}
+
+function positionPreview(lines: HTMLElement, board: HTMLElement): boolean {
+  const rect = lines.getBoundingClientRect();
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  const vh = document.documentElement.clientHeight || window.innerHeight;
+  if (!lines.isConnected || rect.right <= 0 || rect.bottom <= 0 || rect.top >= vh || rect.left >= vw)
+    return false;
+  const width = Math.min(rect.width * 0.8, 240, Math.min(vw, vh) * 0.4);
+  const height = (width * 10) / 9;
+  const gap = 4;
+  const rtl = window.getComputedStyle(lines).direction === 'rtl';
+  let left = rtl ? rect.right - 34 - width : rect.left + 34;
+  let top = rect.bottom + gap;
+  if (top + height > vh - gap) {
+    if (rect.top >= height + 2 * gap) top = rect.top - gap - height;
+    else {
+      // Expanded lines can leave no space above or below on shorter screens.
+      // Use the outer margin before covering the analysis board.
+      const outerSpace = rtl ? rect.left : vw - rect.right;
+      const onLeft = outerSpace >= width + 2 * gap ? rtl : rect.left > vw - rect.right;
+      left = onLeft ? rect.left - gap - width : rect.right + gap;
+      top = rect.top;
+    }
+  }
+  board.style.width = width + 'px';
+  board.style.left = Math.max(gap, Math.min(left, vw - width - gap)) + 'px';
+  board.style.top = Math.max(gap, Math.min(top, vh - height - gap)) + 'px';
+  return true;
 }
 
 function isMobileAnalysisLayout(): boolean {
