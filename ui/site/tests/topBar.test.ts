@@ -63,4 +63,18 @@ describe('header search', () => {
     pointer('pointerleave');
     assert.notEqual(document.activeElement, input);
   });
+
+  test('clicking the icon or field keeps an empty search focused on pointer leave', () => {
+    pointer('pointerenter');
+    icon.click();
+    pointer('pointerleave');
+    assert.equal(document.activeElement, input);
+    icon.click();
+    assert.notEqual(document.activeElement, input);
+
+    pointer('pointerenter');
+    input.dispatchEvent(new window.PointerEvent('pointerdown', { pointerType: 'mouse' }));
+    pointer('pointerleave');
+    assert.equal(document.activeElement, input);
+  });
 });

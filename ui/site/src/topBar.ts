@@ -162,11 +162,15 @@ export default function () {
     if (!$wrap.length) return;
     const $input = $wrap.find('input');
     let booted = false;
+    let hoverFocus = false;
     const boot = () => {
       if (booted) return;
       booted = true;
       loadEsm('cli', { init: { input: $input[0] } }).catch(() => (booted = false));
     };
+    $input.on('pointerdown keydown input', () => {
+      hoverFocus = false;
+    });
     $input.on({
       focus() {
         boot();
@@ -178,24 +182,35 @@ export default function () {
       keydown: blurIfEscape,
       focusout(e: FocusEvent) {
         if (e.relatedTarget instanceof Node && $wrap[0]!.contains(e.relatedTarget)) return;
+        hoverFocus = false;
         $input.val('');
         $('body').removeClass('clinput');
       },
     });
     $wrap.find('a').on({
       mouseover: boot,
+      mousedown(e: MouseEvent) {
+        // Keep the input focused until the search icon decides whether to close it.
+        if (e.button === 0) e.preventDefault();
+      },
       click() {
-        $('body').hasClass('clinput') ? $input[0]!.blur() : $input[0]!.focus();
+        const close = !hoverFocus && document.activeElement === $input[0];
+        hoverFocus = false;
+        if (close) $input[0]!.blur();
+        else $input[0]!.focus();
       },
     });
     if (!isTouchDevice()) {
       $wrap.on('pointerenter', (e: PointerEvent) => {
         if (e.pointerType !== 'mouse') return;
-        if ($input[0] !== document.activeElement) $input[0]!.focus();
+        if (!$wrap[0]!.contains(document.activeElement)) {
+          hoverFocus = true;
+          $input[0]!.focus();
+        }
       });
       $wrap.on('pointerleave', (e: PointerEvent) => {
         if (e.pointerType !== 'mouse') return;
-        if (!$input.val()) $input[0]!.blur();
+        if (hoverFocus && !$input.val()) $input[0]!.blur();
       });
     }
     site.mousetrap
