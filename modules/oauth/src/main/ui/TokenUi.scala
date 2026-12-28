@@ -43,7 +43,7 @@ final class TokenUi(helpers: Helpers)(
           br,
           br,
           ot.apiDocumentationLinks(
-            a(href := "https://github.com/lichess-org/api/tree/master/example/oauth-personal-token")(
+            a(href := "https://github.com/travis-mallett/lixiangqi/tree/master/external/xiangqi_broadcaster")(
               ot.personalTokenAppExample()
             ),
             a(href := "/api")(ot.apiDocumentation())
