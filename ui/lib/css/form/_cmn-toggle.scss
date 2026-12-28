@@ -1,3 +1,6 @@
+$cmn-toggle-width: 40px;
+$cmn-toggle-height: 24px;
+
 .cmn-toggle-wrap {
   display: inline-flex;
   align-items: center;
@@ -19,10 +22,10 @@
   cursor: pointer;
   outline: none;
   padding: 1px;
-  width: 40px;
-  height: 24px;
+  width: $cmn-toggle-width;
+  height: $cmn-toggle-height;
   border: $border;
-  border-radius: 24px;
+  border-radius: $cmn-toggle-height;
   background-clip: padding-box;
   background-color: $c-font-dimmer;
 
@@ -31,8 +34,8 @@
     display: block;
     position: absolute;
     content: '';
-    width: 22px;
-    height: 22px;
+    height: 100%;
+    aspect-ratio: 1;
     bottom: 0;
 
     @include inline-start(0);
@@ -42,10 +45,10 @@
     @extend %data-icon;
     @include transition(margin color);
 
+    display: grid;
+    place-items: center;
     font-size: 1em;
     z-index: 1;
-    text-align: center;
-    line-height: 22px;
     content: $licon-X;
     color: $c-font-dimmer;
     border-radius: 100%;
@@ -80,7 +83,7 @@
 
   &::before,
   &::after {
-    margin-inline-start: 16px;
+    margin-inline-start: $cmn-toggle-width - $cmn-toggle-height;
   }
 
   &::before {
