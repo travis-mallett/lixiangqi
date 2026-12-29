@@ -144,7 +144,13 @@
   <string name="enable">Włącz tę odpowiedź</string>
   <string name="pausedMove">Wstrzymano</string>
   <string name="noBookEvidence">Warianty mistrzowskie kończą się na %s gałęziach.</string>
-  <string name="otherReply">To inny ruch w twoim repertuarze. Teraz spróbuj przygotowanej odpowiedzi.</string>
+  <string name="otherReply">Ten ruch jest w twoim repertuarze. Spróbuj zagrać wskazany wariant.</string>
+  <string name="chooseReply">Zagraj dowolny z %s przygotowanych ruchów.</string>
+  <string name="anotherReply">Zagrano już %s. Spróbuj innego przygotowanego ruchu.</string>
+  <string name="repeatedReply">Ten ruch już się liczy.</string>
+  <string name="focusedReply">Przećwicz wariant „%s”. Zagraj przygotowany ruch.</string>
+  <string name="selectedReply">Zagraj ruch wybrany dla tego wariantu.</string>
+  <string name="retryReply">Spróbuj jeszcze raz wykonać ruch, który wcześniej sprawił ci trudność.</string>
   <string name="alternate">Ten ruch występuje w partiach mistrzowskich. Spróbuj przygotowanej tutaj odpowiedzi.</string>
   <string name="today">Do powtórki dziś</string>
   <string name="tomorrow">Następna powtórka jutro</string>

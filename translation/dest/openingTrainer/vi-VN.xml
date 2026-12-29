@@ -144,7 +144,13 @@
   <string name="enable">Ôn lại nước đáp này</string>
   <string name="pausedMove">Đã tạm ngừng</string>
   <string name="noBookEvidence">Không có nước tiếp theo trong các ván đấu bậc thầy ở %s nhánh.</string>
-  <string name="otherReply">Đó là một nước khác trong bộ khai cuộc. Hãy thử đi nước đang được luyện.</string>
+  <string name="otherReply">Nước này có trong bộ khai cuộc của bạn. Hãy thử biến được yêu cầu.</string>
+  <string name="chooseReply">Hãy đi một nước bất kỳ trong %s nước bạn đã chuẩn bị.</string>
+  <string name="anotherReply">Bạn đã đi %s rồi. Hãy thử một nước khác mà bạn đã chuẩn bị.</string>
+  <string name="repeatedReply">Nước này đã được tính rồi.</string>
+  <string name="focusedReply">Hãy luyện biến “%s”. Đi nước bạn đã chuẩn bị.</string>
+  <string name="selectedReply">Hãy đi nước bạn đã chọn cho biến này.</string>
+  <string name="retryReply">Hãy thử lại nước bạn đã đi sai lúc trước.</string>
   <string name="alternate">Nước này từng xuất hiện trong các ván đấu bậc thầy. Hãy thử đi nước bạn đã chuẩn bị.</string>
   <string name="today">Đến hạn ôn</string>
   <string name="tomorrow">Ôn tiếp vào ngày mai</string>

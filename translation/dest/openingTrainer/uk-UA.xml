@@ -144,7 +144,13 @@
   <string name="enable">Увімкнути цю відповідь</string>
   <string name="pausedMove">Призупинено</string>
   <string name="noBookEvidence">Варіантів без продовження в партіях майстрів: %s.</string>
-  <string name="otherReply">Цей хід також є у вашому репертуарі. Тепер спробуйте відповідь, яку відпрацьовуєте.</string>
+  <string name="otherReply">Цей хід є у вашому репертуарі. Спробуйте вказаний варіант.</string>
+  <string name="chooseReply">Зіграйте будь-який із %s підготовлених ходів.</string>
+  <string name="anotherReply">Ви вже зіграли %s. Спробуйте інший підготовлений хід.</string>
+  <string name="repeatedReply">Цей хід уже враховано.</string>
+  <string name="focusedReply">Відпрацюйте варіант «%s». Зіграйте підготовлений хід.</string>
+  <string name="selectedReply">Зіграйте хід, який ви вибрали для цього варіанта.</string>
+  <string name="retryReply">Спробуйте ще раз зіграти хід, у якому ви раніше помилилися.</string>
   <string name="alternate">Цей хід трапляється в партіях майстрів. Спробуйте свою підготовлену відповідь.</string>
   <string name="today">Час повторити</string>
   <string name="tomorrow">Наступне тренування завтра</string>

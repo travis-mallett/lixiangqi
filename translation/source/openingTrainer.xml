@@ -144,7 +144,13 @@
   <string name="enable">Enable this answer</string>
   <string name="pausedMove">Paused</string>
   <string name="noBookEvidence">Master continuations run out in %s branches.</string>
-  <string name="otherReply">That is another move in your repertoire. Now try the focused reply.</string>
+  <string name="otherReply">That move is in your repertoire. Try the requested variation.</string>
+  <string name="chooseReply">Play any of your %s prepared moves.</string>
+  <string name="anotherReply">You already played %s. Try a different prepared move.</string>
+  <string name="repeatedReply">That move already counts.</string>
+  <string name="focusedReply">Practice the %s variation. Play your prepared move.</string>
+  <string name="selectedReply">Play the move you selected for this variation.</string>
+  <string name="retryReply">Try the move you missed earlier.</string>
   <string name="alternate">The move appears in master games. Try the reply you prepared here.</string>
   <string name="today">Due now</string>
   <string name="tomorrow">Next practice tomorrow</string>

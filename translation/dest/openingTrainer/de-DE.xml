@@ -144,7 +144,13 @@
   <string name="enable">Diese Antwort wieder zum Üben aufnehmen</string>
   <string name="pausedMove">Pausiert</string>
   <string name="noBookEvidence">Varianten ohne Fortsetzung in den Meisterpartien: %s.</string>
-  <string name="otherReply">Das ist ein anderer Zug in deinem Repertoire. Versuche jetzt die Antwort, die gerade geübt wird.</string>
+  <string name="otherReply">Dieser Zug gehört zu deinem Repertoire. Versuche die gefragte Variante.</string>
+  <string name="chooseReply">Wähle einen deiner %s vorbereiteten Züge und spiele ihn.</string>
+  <string name="anotherReply">Du hast %s schon gespielt. Versuche einen anderen vorbereiteten Zug.</string>
+  <string name="repeatedReply">Dieser Zug zählt bereits.</string>
+  <string name="focusedReply">Übe die Variante „%s“. Spiele deinen vorbereiteten Zug.</string>
+  <string name="selectedReply">Spiele den Zug, den du für diese Variante ausgewählt hast.</string>
+  <string name="retryReply">Versuche noch einmal den Zug, der dir vorhin nicht eingefallen ist.</string>
   <string name="alternate">Der Zug kam in Meisterpartien vor. Versuche die Antwort, die du hier vorbereitet hast.</string>
   <string name="today">Jetzt fällig</string>
   <string name="tomorrow">Nächste Übung morgen</string>

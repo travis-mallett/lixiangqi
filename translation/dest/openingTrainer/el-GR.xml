@@ -144,7 +144,13 @@
   <string name="enable">Ενεργοποίηση αυτής της απάντησης</string>
   <string name="pausedMove">Σε παύση</string>
   <string name="noBookEvidence">Σε %s διακλαδώσεις δεν υπάρχουν άλλες συνέχειες από παρτίδες μετρ.</string>
-  <string name="otherReply">Αυτή είναι άλλη κίνηση του ρεπερτορίου σας. Δοκιμάστε τώρα την απάντηση στην οποία εξασκείστε.</string>
+  <string name="otherReply">Αυτή η κίνηση ανήκει στο ρεπερτόριό σας. Δοκιμάστε τη ζητούμενη βαριάντα.</string>
+  <string name="chooseReply">Παίξτε οποιαδήποτε από τις %s κινήσεις που προετοιμάσατε.</string>
+  <string name="anotherReply">Έχετε ήδη παίξει %s. Δοκιμάστε μια άλλη κίνηση που προετοιμάσατε.</string>
+  <string name="repeatedReply">Αυτή η κίνηση έχει ήδη μετρήσει.</string>
+  <string name="focusedReply">Εξασκηθείτε στη βαριάντα «%s». Παίξτε την κίνηση που προετοιμάσατε.</string>
+  <string name="selectedReply">Παίξτε την κίνηση που επιλέξατε για αυτή τη βαριάντα.</string>
+  <string name="retryReply">Δοκιμάστε ξανά την κίνηση στην οποία κάνατε λάθος νωρίτερα.</string>
   <string name="alternate">Η κίνηση εμφανίζεται σε παρτίδες μετρ. Δοκιμάστε την απάντηση που προετοιμάσατε εδώ.</string>
   <string name="today">Για επανάληψη τώρα</string>
   <string name="tomorrow">Επόμενη εξάσκηση αύριο</string>

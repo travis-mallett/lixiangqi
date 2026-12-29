@@ -5445,6 +5445,8 @@ interface I18n {
     analysisShort: string;
     /** Anonymous opponent */
     anonymousOpponent: string;
+    /** You already played %s. Try a different prepared move. */
+    anotherReply: I18nFormat;
     /** You replayed the prepared move. */
     assisted: string;
     /** Continue automatically */
@@ -5513,6 +5515,8 @@ interface I18n {
     chooseOpponent: string;
     /** Which move would you like to prepare here? */
     chooseOwn: string;
+    /** Play any of your %s prepared moves. */
+    chooseReply: I18nFormat;
     /** Selected side */
     chosenSide: string;
     /** See where your recent finished games followed or left this repertoire. */
@@ -5659,6 +5663,8 @@ interface I18n {
     firstMove: string;
     /** Flip board */
     flipBoard: string;
+    /** Practice the %s variation. Play your prepared move. */
+    focusedReply: I18nFormat;
     /** Folder */
     folder: string;
     /** Move %1$s · You played %2$s. Open the position to prepare a reply. */
@@ -5813,7 +5819,7 @@ interface I18n {
     oppositeCannonName: string;
     /** Look at the piece on %s. */
     originHint: I18nFormat;
-    /** That is another move in your repertoire. Now try the focused reply. */
+    /** That move is in your repertoire. Try the requested variation. */
     otherReply: string;
     /** Red wins %1$s · draws %2$s · Black wins %3$s */
     outcomes: I18nFormat;
@@ -5897,6 +5903,8 @@ interface I18n {
     renameFolder: string;
     /** Repeat this session */
     repeat: string;
+    /** That move already counts. */
+    repeatedReply: string;
     /** Repertoires */
     repertoires: string;
     /** Current repertoire */
@@ -5919,6 +5927,8 @@ interface I18n {
     resumeReview: string;
     /** Try again */
     retry: string;
+    /** Try the move you missed earlier. */
+    retryReply: string;
     /** Show my move */
     reveal: string;
     /** Practiced today: %s */
@@ -5955,6 +5965,8 @@ interface I18n {
     screenName: string;
     /** Selected */
     selected: string;
+    /** Play the move you selected for this variation. */
+    selectedReply: string;
     /** Session results */
     sessionResults: string;
     /** Training settings */

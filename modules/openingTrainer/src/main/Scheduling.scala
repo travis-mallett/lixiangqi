@@ -56,6 +56,8 @@ private[openingTrainer] object Scheduling:
     val last = if w.practiceDays(today) then today else today - 1
     Iterator.iterate(last)(_ - 1).takeWhile(w.practiceDays).size
 
+  def onePerPosition(mode: String) = mode == "daily" || mode == "early"
+
   def pick(w: Workbook, candidates: Vector[Decision], mode: String, now: Long): Vector[String] =
     val sorted = candidates
       .distinctBy(_.id)
@@ -72,8 +74,8 @@ private[openingTrainer] object Scheduling:
           -(1 - m.fold(0d)(_.retrievability(now))) * card.path.map(_.frequency).product.max(0.001),
           card.path.size
         )
-    val chosen = if mode == "daily" then sorted.distinctBy(_.position).take(remaining(w, now))
-    else if mode == "early" then sorted.distinctBy(_.position).take(w.dailyGoal)
+    val chosen = if onePerPosition(mode) then
+      sorted.distinctBy(_.position).take(if mode == "daily" then remaining(w, now) else w.dailyGoal)
     else sorted
     val ids = chosen.map(_.id).toSet
     candidates.filter(c => ids(c.id)).distinctBy(_.id).map(_.id)

@@ -124,9 +124,21 @@ private[openingTrainer] case class Session(
     lastAnswer: String = "",
     lastAssisted: Boolean = false,
     bookId: String = "",
-    branch: Trail = Vector.empty
+    branch: Trail = Vector.empty,
+    additionalBooks: Set[String] = Set.empty,
+    focused: Set[String] = Set.empty,
+    onePerPosition: Boolean = false
 ):
   def correct = (graded -- missed).size
+  def repeat = Session(
+    selected,
+    selected,
+    bookId = bookId,
+    branch = branch,
+    additionalBooks = additionalBooks,
+    focused = focused,
+    onePerPosition = onePerPosition
+  )
 
 private[openingTrainer] case class Workbook(
     books: Vector[Repertoire] = Vector(Repertoire("red", "red"), Repertoire("black", "black")),
@@ -156,13 +168,24 @@ private[openingTrainer] case class Workbook(
   // A review identity is shared, but the route presented belongs to the
   // selected repertoire and branch, including after resuming on another device.
   lazy val reviewBook = session.flatMap(s => books.find(_.id == s.bookId)).getOrElse(book)
+  lazy val reviewBooks = reviewBook +: books.filter(b => session.exists(_.additionalBooks(b.id)))
+  def repertoireFor(card: Decision) =
+    reviewBooks
+      .find(_.cards.exists(_.id == card.id))
+      .orElse(books.find(_.cards.exists(_.id == card.id)))
+      .get
   lazy val byId =
     val preferred = session.toVector.flatMap: s =>
       // Follow the chosen prefix and then splice on saved suffixes at the
       // same position. Also keep the chosen move itself for "Practice here".
       if s.branch.isEmpty then Vector.empty
       else
-        val last = Decision(s.branch.init, s.branch.last)
+        val prefix = s.branch.indices.iterator
+          .map(i => Decision(s.branch.take(i), s.branch(i)))
+          .filter(d =>
+            (s.focused(d.id) || d.path.size == s.branch.size - 1) && reviewBook.cards.exists(_.id == d.id)
+          )
+          .toVector
         val start = Position.key(Position.at(s.branch))
         val suffix = reviewBook
           .cardsFrom(start)
@@ -170,8 +193,8 @@ private[openingTrainer] case class Workbook(
             (0 to c.path.size)
               .find(i => Position.key(Position.at(c.path.take(i))) == start)
               .map(i => c.copy(path = s.branch ++ c.path.drop(i)))
-        Option.when(reviewBook.cards.exists(_.id == last.id))(last).toVector ++ suffix
-    (preferred ++ reviewBook.cards ++ cards).distinctBy(_.id).map(c => c.id -> c).toMap
+        prefix ++ suffix
+    (preferred ++ reviewBooks.flatMap(_.cards) ++ cards).distinctBy(_.id).map(c => c.id -> c).toMap
   def merge(guest: Workbook): Workbook =
     if this == Workbook() then guest
     else

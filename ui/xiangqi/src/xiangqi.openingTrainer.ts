@@ -69,6 +69,7 @@ interface Board {
 
 interface Screen {
   advance?: string;
+  moveOutcome?: 'accepted' | 'retry' | 'incorrect';
   revision: number;
   screen: string;
   title: string;
@@ -231,7 +232,6 @@ export function initModule(config: Config): void {
   let pending = false;
   let advanceTimer: number | undefined;
   let toastTimer: number | undefined;
-  let wrongMoveTimer: number | undefined;
   let practiceIntroVisible = false;
 
   // UI state
@@ -242,7 +242,6 @@ export function initModule(config: Config): void {
   let boardFlipped = false;
   let lastSide: 'red' | 'black' = 'red';
   let hoveredMove: string | undefined;
-  let lastSubmittedMove: string | undefined;
   let rememberedTrail: StudioTrailStep[] = [];
   let inlineEdit: InlineEdit = { kind: 'none' };
   let modalState: ModalKind = { type: 'none' };
@@ -496,9 +495,9 @@ export function initModule(config: Config): void {
     const dueCount = scr.counters?.find(c => c.icon === 'due')?.value ?? st.dueInBook;
     const card = element('div', 'ot-practice-intro__card');
     const emblem = element('span', 'ot-general ot-practice-intro__emblem');
-    emblem.dataset.side = st.activeSide;
+    emblem.dataset.side = scr.board?.side ?? st.activeSide;
     emblem.setAttribute('aria-hidden', 'true');
-    const heading = element('h3', '', st.activeBookName);
+    const heading = element('h3', '', scr.context);
     const subtitle = element(
       'p',
       '',
@@ -1172,12 +1171,19 @@ export function initModule(config: Config): void {
     leftGroup.append(reopenBtn);
 
     const titleStack = element('div', 'ot-title-stack');
-    const crumbParts = [st.activeSideLabel];
-    if (st.activeFolder) crumbParts.push(st.activeFolder);
+    const practice = st.mode === 'practice';
+    const side =
+      practice && screen?.board ? (screen.board.side === 'black' ? 'black' : 'red') : st.activeSide;
+    const crumbParts = [st.sides[side].shortName];
+    if (!practice && st.activeFolder) crumbParts.push(st.activeFolder);
     const crumbLine = element('div', 'ot-crumb-path', crumbParts.join('  ›  ') + '  ›');
     titleStack.append(crumbLine);
 
-    if (inlineEdit.kind === 'renameStageBook' && inlineEdit.bookId === st.activeBookId) {
+    if (practice && screen) {
+      const headingRow = element('div', 'ot-stage-heading');
+      headingRow.append(element('h1', '', screen.context));
+      titleStack.append(headingRow);
+    } else if (inlineEdit.kind === 'renameStageBook' && inlineEdit.bookId === st.activeBookId) {
       const form = element('form', 'ot-stage-rename');
       const input = element('input', 'ot-inline-input');
       input.type = 'text';
@@ -1231,6 +1237,7 @@ export function initModule(config: Config): void {
     leftGroup.append(titleStack);
 
     const metricsGroup = element('div', 'ot-stage__metrics');
+    metricsGroup.hidden = practice && screen?.context !== st.activeBookName;
     metricsGroup.append(
       buildMetricBlock(
         i18n.coverageShort,
@@ -1351,7 +1358,7 @@ export function initModule(config: Config): void {
     sparBtn.onclick = () => {
       const params = new URLSearchParams({
         fen: currentFen,
-        color: st.activeSide === 'black' ? 'black' : 'white',
+        color: side === 'black' ? 'black' : 'white',
       });
       location.assign(config.lobbyUrl + '?' + params.toString() + '#ai');
     };
@@ -2300,15 +2307,16 @@ export function initModule(config: Config): void {
     renderModal();
   }
 
-  async function paint(next: Screen, action: string) {
-    window.clearTimeout(wrongMoveTimer);
+  async function paint(next: Screen, action: string, value: string) {
     const before = screen;
+    const submittedMove = action === 'move' || action === 'studioPlay' ? value : undefined;
+    const outcome = action === 'move' ? next.moveOutcome : undefined;
     if (next.studio?.mode === 'practice') next.studio.trail = next.board?.steps ?? [];
     const changedQuestion =
       action === 'studioPractice' ||
       action === 'advanceReview' ||
       action === 'repeat' ||
-      (action === 'move' && before?.board?.fen !== next.board?.fen);
+      outcome === 'accepted';
     newLine =
       !!next.replay &&
       changedQuestion &&
@@ -2316,11 +2324,7 @@ export function initModule(config: Config): void {
         before?.screen === 'lead' ||
         (before?.board?.side === next.board?.side &&
           (before?.screen === 'feedback' || before?.screen === 'review') &&
-          continuesLine(
-            before.board?.steps ?? [],
-            action === 'move' ? lastSubmittedMove : undefined,
-            next.board?.steps ?? [],
-          ))
+          continuesLine(before.board?.steps ?? [], submittedMove, next.board?.steps ?? []))
       );
     if (action !== 'setPath' && action !== 'studioGap' && action !== 'studioMore') gapOrigin = undefined;
     screen = next;
@@ -2343,20 +2347,10 @@ export function initModule(config: Config): void {
       rememberedTrail = [];
     }
 
-    const oldMissed = before?.counters?.find(c => c.icon === 'missed')?.value ?? 0;
-    const nextMissed = next.counters?.find(c => c.icon === 'missed')?.value ?? 0;
-    const wrongPracticeMove =
-      action === 'move' &&
-      next.studio?.mode === 'practice' &&
-      before?.board?.fen === next.board?.fen &&
-      (nextMissed > oldMissed || next.info.length > 0);
-    const acceptedPracticeMove =
-      action === 'move' && before?.studio?.mode === 'practice' && !wrongPracticeMove && !!lastSubmittedMove;
-
     if (enteringPractice && next.studio) {
       practiceSounds.start();
       showPracticeIntro(next.studio, next);
-    } else if (wrongPracticeMove) {
+    } else if (outcome === 'incorrect') {
       practiceSounds.failure();
     } else if (next.screen === 'results' && before?.screen !== 'results') {
       practiceSounds.complete();
@@ -2371,27 +2365,25 @@ export function initModule(config: Config): void {
       const forward =
         !!oldFen && isMoveAction && b.fen !== oldFen && b.frames.some(f => f.from === oldFen) && duration > 0;
 
-      if (wrongPracticeMove && ground && lastSubmittedMove) {
-        const wrongCoords = coordinateMove(lastSubmittedMove);
+      if (outcome === 'retry') {
+        // A prepared alternative can need another attempt without being a mistake.
+        syncBoard(b);
+      } else if (outcome === 'incorrect' && ground && submittedMove) {
+        const wrongCoords = coordinateMove(submittedMove);
         ground.setInteraction({ mode: 'display' });
         if (wrongCoords?.[0] && wrongCoords[1]) {
           ground.setMarks([{ from: wrongCoords[0], to: wrongCoords[1], brush: 'red' }], 'annotation');
         }
-        wrongMoveTimer = window.setTimeout(() => {
-          if (screen?.board) {
-            ground?.display(xiangqiPosition(screen.board.fen, screen.board.lastMove ?? undefined), {
-              kind: 'backward',
-            });
-            syncBoard(screen.board);
-          }
-        }, 550);
-      } else if (acceptedPracticeMove && ground && oldFen && lastSubmittedMove) {
+        await new Promise(resolve => window.setTimeout(resolve, 550));
+        ground.display(xiangqiPosition(b.fen, b.lastMove ?? undefined), { kind: 'backward' });
+        syncBoard(b);
+      } else if (outcome === 'accepted' && ground && oldFen && submittedMove) {
         // Animate the player's move landing on the star/target square, play move + Learn chime, then advance.
         ground.setInteraction({ mode: 'display' });
         ground.setMarks([], 'annotation');
-        ground.display(applyLocalMove(oldFen, lastSubmittedMove), {
+        ground.display(applyLocalMove(oldFen, submittedMove), {
           kind: 'forward',
-          effects: moveEffects(oldFen, lastSubmittedMove),
+          effects: moveEffects(oldFen, submittedMove),
         });
         if (next.screen !== 'results') {
           window.setTimeout(() => practiceSounds.correct(), Math.min(180, duration));
@@ -2411,9 +2403,9 @@ export function initModule(config: Config): void {
           ? forward
             ? moveEffects(
                 intermediate?.from === oldFen ? intermediate.fen : oldFen,
-                b.lastMove ?? lastSubmittedMove,
+                b.lastMove ?? submittedMove,
               )
-            : moveEffects(oldFen, lastSubmittedMove ?? b.lastMove)
+            : moveEffects(oldFen, submittedMove ?? b.lastMove)
           : undefined;
         syncBoard(b, forward, finalEffects);
       }
@@ -2442,7 +2434,6 @@ export function initModule(config: Config): void {
     if (pending) return;
     if (replayTimer !== undefined) endReplay();
     if (analysisActive) exitAnalysisMode(false);
-    lastSubmittedMove = action === 'move' || action === 'studioPlay' ? value : undefined;
     window.clearTimeout(advanceTimer);
     pending = true;
     root.setAttribute('aria-busy', 'true');
@@ -2467,7 +2458,7 @@ export function initModule(config: Config): void {
         res = await request(action);
       }
       if (!res.ok) throw new Error(String(res.status));
-      await paint(await res.json(), action);
+      await paint(await res.json(), action, value);
     } catch {
       const retry = element('button', 'ot-action-btn', config.retry);
       retry.type = 'button';

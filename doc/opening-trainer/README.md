@@ -22,6 +22,10 @@ A branch meter counts distinct prepared positions downstream of the move divided
 
 **Rejoins saved line** marks an unsaved move that reaches a position with an enabled continuation. The transposition panel lists other saved move orders, including after both paths have been saved. Choose an order to inspect its history. Practice uses the selected path while sharing a single review record for each position and reply.
 
+When you have prepared several moves for the same position, an open question accepts any enabled reply from the repertoires you chose. The trainer credits the move you played and follows that variation when its continuation is in the queue. If the position comes up again, the prompt lists the moves you have already played. Repeating one leaves your score and schedule unchanged.
+
+Daily and early practice ask for one reply per position. Other replies keep their own review dates. When you practice all due moves or a whole repertoire, each remaining scheduled reply stays in the queue. A demonstration, a specific move you chose to practice, a hint or a retry can ask for one particular move. Playing another saved reply in that situation gives you a reminder and lets you try again without a penalty.
+
 New workbooks replay earlier moves automatically when switching lines. Existing practice settings are preserved. **Skip** goes straight to the question and **Replay line** repeats its lead-in locally. Reduced motion displays the position and notation directly. The live counts show remaining prompts, first-try recalls and distinct missed replies. A hint or reveal immediately counts as a miss on a tested move. Completing it schedules one retry and a one-day review. The initial teaching demonstration and replay controls never grade the move.
 
 ### Panel layout and reference screenshots

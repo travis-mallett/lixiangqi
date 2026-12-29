@@ -144,7 +144,13 @@
   <string name="enable">Bu yanıtı etkinleştir</string>
   <string name="pausedMove">Askıda</string>
   <string name="noBookEvidence">%s dalda ustaların oynadığı başka hamle kalmadı.</string>
-  <string name="otherReply">Bu da repertuvarınızdaki hamlelerden biri. Şimdi üzerinde çalıştığınız yanıtı deneyin.</string>
+  <string name="otherReply">Bu hamle repertuvarınızda var. İstenen varyantı deneyin.</string>
+  <string name="chooseReply">Hazırladığınız %s hamleden herhangi birini oynayın.</string>
+  <string name="anotherReply">Daha önce %s oynadınız. Hazırladığınız başka bir hamleyi deneyin.</string>
+  <string name="repeatedReply">Bu hamle zaten sayıldı.</string>
+  <string name="focusedReply">“%s” varyantını çalışın. Hazırladığınız hamleyi oynayın.</string>
+  <string name="selectedReply">Bu varyant için seçtiğiniz hamleyi oynayın.</string>
+  <string name="retryReply">Daha önce yanlış oynadığınız hamleyi tekrar deneyin.</string>
   <string name="alternate">Bu hamle usta oyunlarında görülüyor. Burada hazırladığınız yanıtı deneyin.</string>
   <string name="today">Tekrar zamanı geldi</string>
   <string name="tomorrow">Sonraki alıştırma yarın</string>

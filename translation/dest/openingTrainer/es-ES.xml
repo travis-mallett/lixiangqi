@@ -144,7 +144,13 @@
   <string name="enable">Reactivar esta respuesta</string>
   <string name="pausedMove">En pausa</string>
   <string name="noBookEvidence">Variantes sin continuación en las partidas de maestros: %s.</string>
-  <string name="otherReply">Esa es otra jugada de tu repertorio. Ahora intenta la respuesta que toca practicar.</string>
+  <string name="otherReply">Esa jugada está en tu repertorio. Prueba la variante que se pide.</string>
+  <string name="chooseReply">Haz cualquiera de las %s jugadas que preparaste.</string>
+  <string name="anotherReply">Ya jugaste %s. Prueba otra de las jugadas que preparaste.</string>
+  <string name="repeatedReply">Esa jugada ya cuenta.</string>
+  <string name="focusedReply">Practica la variante «%s». Haz la jugada que preparaste.</string>
+  <string name="selectedReply">Haz la jugada que elegiste para esta variante.</string>
+  <string name="retryReply">Vuelve a intentar la jugada que fallaste antes.</string>
   <string name="alternate">La jugada aparece en partidas de maestros. Intenta la respuesta que preparaste para esta posición.</string>
   <string name="today">Pendiente de repaso</string>
   <string name="tomorrow">Próxima práctica mañana</string>

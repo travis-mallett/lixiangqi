@@ -144,7 +144,13 @@
   <string name="enable">Aktiver dette svaret igjen</string>
   <string name="pausedMove">Satt på pause</string>
   <string name="noBookEvidence">Mesterpartiene inneholder ikke flere fortsettelser i %s varianter.</string>
-  <string name="otherReply">Det er et annet trekk fra repertoaret ditt. Prøv nå det utvalgte svaret.</string>
+  <string name="otherReply">Dette trekket er i repertoaret ditt. Prøv varianten du blir bedt om å spille.</string>
+  <string name="chooseReply">Spill et av de %s trekkene du har forberedt.</string>
+  <string name="anotherReply">Du har allerede spilt %s. Prøv et annet trekk du har forberedt.</string>
+  <string name="repeatedReply">Det trekket er allerede telt med.</string>
+  <string name="focusedReply">Øv på varianten «%s». Spill trekket du har forberedt.</string>
+  <string name="selectedReply">Spill trekket du valgte for denne varianten.</string>
+  <string name="retryReply">Prøv trekket du bommet på tidligere, en gang til.</string>
   <string name="alternate">Trekket forekommer i mesterpartier. Prøv svaret du forberedte her.</string>
   <string name="today">Forfaller nå</string>
   <string name="tomorrow">Neste økt i morgen</string>
