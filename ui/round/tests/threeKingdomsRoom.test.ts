@@ -81,6 +81,7 @@ Object.defineProperty(globalThis, 'i18n', {
 });
 
 test('local three-seat play uses round controls, preserves replay, and releases the room', async t => {
+  t.mock.method(performance, 'now', () => 0);
   t.mock.method(Date, 'now', () => 1_000_000);
   document.body.innerHTML =
     '<main class="round"><aside class="round__side"></aside><div class="round__app"></div></main>';
@@ -466,4 +467,63 @@ test('a missed takeback and replacement line rebuild replay even after a history
   } finally {
     round.destroy();
   }
+});
+
+test('three-seat spectators restore saved games, retry a failed removal and keep bookmarks private from guests', async t => {
+  mockStream(t);
+  const game = { ...localGame(rules, 'green', 1, 900, 60), id: 'three001', source: 'friend' };
+  game.seats.forEach(seat => {
+    seat.aiLevel = null;
+  });
+  let saved = true;
+  const writes: boolean[] = [];
+  let reads = 0;
+  t.mock.method(globalThis, 'fetch', async (path: string, init?: RequestInit) => {
+    if (path !== '/api/three-kingdoms/game/three001/bookmark')
+      return Response.json({ lines: [], writeable: false });
+    if (init?.method === 'POST') {
+      writes.push(JSON.parse(String(init.body)).bookmarked);
+      if (writes.length === 1) return new Response(null, { status: 503 });
+      saved = writes.at(-1)!;
+    } else reads++;
+    return Response.json({ bookmarked: saved });
+  });
+  const visit = async (me: string | null, interact: () => Promise<void>) => {
+    document.body.innerHTML = '<main class="round"><div class="round__app"></div></main>';
+    const round = new Round(document.querySelector('.round__app')!, game, rules, {
+      mode: 'game',
+      me,
+      preferences: {},
+    });
+    try {
+      await flush();
+      await interact();
+    } finally {
+      round.destroy();
+    }
+  };
+  const bookmark = () =>
+    [...document.querySelectorAll('button')].find(el => el.textContent === i18n.site.bookmarkThisGame);
+  const pressed = () => bookmark()?.getAttribute('aria-pressed');
+  await visit('reader', async () => {
+    assert.equal(pressed(), 'true');
+    bookmark()!.click();
+    await flush();
+    assert.equal(pressed(), 'true');
+    bookmark()!.click();
+    await flush();
+    assert.equal(pressed(), 'false');
+    assert.deepEqual(writes, [false, false]);
+  });
+  await visit('reader', async () => {
+    assert.equal(pressed(), 'false');
+    bookmark()!.click();
+    await flush();
+    assert.equal(pressed(), 'true');
+    assert.deepEqual(writes, [false, false, true]);
+  });
+  await visit(null, async () => {
+    assert.equal(bookmark(), undefined);
+  });
+  assert.equal(reads, 2);
 });
