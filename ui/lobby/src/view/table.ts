@@ -107,7 +107,7 @@ export default function table(ctrl: LobbyController) {
         },
         [lobbyIcon('computer'), i18n.site.playAgainstComputer],
       ),
-      hl('a.button.button-metal.lobby__action', { attrs: { href: '/training/themes' } }, [
+      hl('a.button.button-metal.lobby__action', { attrs: { href: ctrl.opts.puzzleThemesUrl } }, [
         lobbyIcon('puzzle'),
         i18n.site.puzzles,
       ]),
@@ -125,7 +125,7 @@ export default function table(ctrl: LobbyController) {
       hl(
         'a.button.button-metal.lobby__action.lobby__action--map',
         {
-          attrs: { href: '/training/map' },
+          attrs: { href: ctrl.opts.puzzleMapUrl },
         },
         [
           hl('span.map-ribbon', i18n.site.mapNew),

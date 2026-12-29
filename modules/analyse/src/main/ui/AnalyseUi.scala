@@ -66,12 +66,14 @@ final class AnalyseUi(helpers: Helpers)(endpoints: AnalyseEndpoints):
       analysisInProgress: Boolean,
       analysisRequestUrl: Option[String],
       graph: OpenGraph,
+      publicScore: Option[Frag],
       gameSide: Frag,
       crosstable: Option[Frag],
       chatJson: Option[JsObject]
   )(using ctx: Context, t: Translate) =
+    val title = if publicScore.isDefined then graph.title else s"$titleText: ${trans.site.analysis.txt()}"
     bits
-      .page(s"$titleText: ${trans.site.analysis.txt()}")
+      .page(title, noRobots = publicScore.isEmpty)
       .css("analyse.round")
       .css(ctx.pref.hasKeyboardMove.option("keyboardMove"))
       .css(ctx.blind.option("round.nvui"))
@@ -100,7 +102,8 @@ final class AnalyseUi(helpers: Helpers)(endpoints: AnalyseEndpoints):
           st.aside(cls := "analyse__side")(
             gameSide,
             crosstable.map(div(cls := "ctable")(_))
-          )
+          ),
+          publicScore.map(div(cls := "analyse__tools box box-pad")(_))
         )
 
   object bits:

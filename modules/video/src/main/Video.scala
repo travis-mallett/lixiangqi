@@ -65,6 +65,9 @@ case class Video(
 
   inline def id = _id
 
+  // The editor stores lowercase tags, including region codes.
+  def languageTag = java.util.Locale.forLanguageTag(lang).toLanguageTag
+
   def thumbnail: Option[String] = metadata.thumbnail.orElse:
     source.provider match
       case VideoProvider.Youtube => s"https://img.youtube.com/vi/${source.externalId}/0.jpg".some

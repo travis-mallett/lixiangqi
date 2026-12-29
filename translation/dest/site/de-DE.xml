@@ -1269,6 +1269,7 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
   <string name="soundEffects">Toneffekte</string>
   <string name="captureCheckAndCheckmateSounds">Töne bei Schlagzug, Schach und Matt</string>
   <string name="chatNotificationSounds">Töne für Chatbenachrichtigungen</string>
+  <string name="variantCatalogueTitle">Xiangqi-Varianten und verwandte Spiele</string>
   <string name="otherVariantsIntro">Spiele gegen Bots, fordere andere Spieler heraus oder untersuche eine Stellung auf dem Analysebrett. Diese Varianten haben in der Regel eigene Darstellungsoptionen und unterstützen keine gewertete Spielersuche, keine Turniere und keine seitenweiten Designs. Die geschätzte Elo beschreibt deine Ergebnisse gegen andere Spieler derselben Variante über alle Bedenkzeiten hinweg. Sie ist eine inoffizielle Schätzung von LiXiangQi und dient dem Spaß.</string>
   <string name="creatingASimul">Bei einer Simultanveranstaltung spielst du gleichzeitig gegen mehrere Gegner.</string>
   <string name="uiTheme">Oberflächendesign</string>

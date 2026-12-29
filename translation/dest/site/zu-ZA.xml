@@ -862,6 +862,7 @@
   <string name="clock">Iwashi</string>
   <string name="opponent">Imbangi</string>
   <string name="learnMenu">Funda</string>
+  <string name="variantCatalogueTitle">Izinhlobo ze-Xiangqi nemidlalo efanayo</string>
   <string name="otherVariantsIntro">Dlala namarobhothi, uphonsele abanye abadlali inselelo noma uhlole isimo ebhodini lokuhlaziya. Lezi zinhlobo ngokuvamile zinezitayela zazo. Azivamile ukusekela amaqembu okumatanisa abala amaphuzu, imiqhudelwano noma izitayela zesayithi yonke. I-Elo yakho elinganiselwe ibonisa indlela odlala ngayo nabanye abantu ohlotsheni ngalunye kuzo zonke izikhathi zokudlala. Isilinganiso se-LiXiangQi esingagunyaziwe ngokusemthethweni, esokuzijabulisa nje!</string>
   <string name="studyMenu">Izifundo</string>
   <string name="practice">Zilolonge</string>

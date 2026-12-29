@@ -141,6 +141,7 @@ object xiangqi:
         PageModule(
           "xiangqi.games",
           Json.obj(
+            "analysisUrl" -> langHref(routes.UserAnalysis.index),
             "explorerEndpoint" -> explorerEndpoint,
             "nativeWeeklyAdded" -> nativeWeeklyAdded
           )
@@ -168,9 +169,9 @@ object xiangqi:
                 trans.site.xiangqiDatabaseDescription()
               ),
               p(
-                a(href := routes.Learn.ancientManuals)(trans.site.ancientXiangqiManuals()),
+                a(href := langHref(routes.Learn.ancientManuals))(trans.site.ancientXiangqiManuals()),
                 " · ",
-                a(href := routes.UserAnalysis.index)(trans.site.analysis())
+                a(href := langHref(routes.UserAnalysis.index))(trans.site.analysis())
               )
             ),
             div(
@@ -374,7 +375,7 @@ object xiangqi:
         main(cls := "player-database box")(
           header(cls := "player-database__header")(
             div(
-              a(cls := "player-database__back", href := routes.GameCatalog.index.url)(
+              a(cls := "player-database__back", href := langHref(routes.GameCatalog.index))(
                 trans.web.gameCatalogGamesDatabase.txt()
               ),
               profile.map(_ =>
@@ -690,7 +691,7 @@ object xiangqi:
         main(cls := "player-database event-database box")(
           header(cls := "player-database__header")(
             div(
-              a(cls := "player-database__back", href := routes.GameCatalog.index.url)(
+              a(cls := "player-database__back", href := langHref(routes.GameCatalog.index))(
                 trans.web.gameCatalogGamesDatabase.txt()
               ),
               h1(id := "event-database-name")(record.name),
@@ -894,6 +895,11 @@ object xiangqi:
 
   def threeKingdomsAnalysis()(using ctx: Context) =
     Page(s"${trans.site.threeKingdoms.txt()}: ${trans.site.analysis.txt()}")
+      .flag(
+        _.noRobots,
+        ctx.req.queryString.keysIterator.exists(Set("game", "fen", "position", "editor", "draft")) ||
+          ctx.req.path != routes.UserAnalysis.parseArg("threeKingdoms").url
+      )
       .css("xiangqi")
       .i18n(_.study)
       .i18n(_.threeKingdoms)

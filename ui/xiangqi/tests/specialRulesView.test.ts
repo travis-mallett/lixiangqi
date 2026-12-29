@@ -85,12 +85,33 @@ test('special rules initializes independent authoritative widgets', async t => {
   }) as any;
   const widget = (id: string) =>
     `<div class="special-rules__example" data-example-id="${id}"><div class="cg-wrap"></div><div class="special-rules__moves" aria-label="Example moves"></div><div class="special-rules__controls"></div><div class="special-rules__notice"></div><p class="special-rules__status"></p></div>`;
-  document.body.innerHTML = `<main class="special-rules">${examples.map(example => widget(example.id)).join('')}</main>`;
+  document.body.innerHTML = `<main class="special-rules">
+    ${widget(examples[0].id)}
+    <section id="repeated-checks" class="special-rules__panel">
+      ${examples
+        .slice(1)
+        .map(example => widget(example.id))
+        .join('')}
+    </section>
+  </main>`;
   const initExamples = (await import(specialRulesUrl)).default;
   await initExamples({
     examples: examples.map(({ id, endpoint }) => ({ id, endpoint })),
     animationDuration: 0,
   });
+  assert.deepEqual(
+    requests.map(request => request.id),
+    [examples[0].id],
+  );
+  const visit = (hash: string) => {
+    window.history.replaceState(null, '', hash);
+    window.dispatchEvent(new window.HashChangeEvent('hashchange'));
+  };
+  visit('#repeated-checks');
+  assert.equal(requests.length, 3);
+  visit('#overview');
+  visit('#repeated-checks');
+  assert.equal(requests.length, 3, 'returning to a section must reuse the initialized boards');
   await new Promise(resolve => setTimeout(resolve, 0));
 
   const roots = new Map(

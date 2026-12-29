@@ -97,6 +97,8 @@ export async function initModule(options: EmbedOptions): Promise<void> {
       };
     }
     let updateExplorer: ((node: import('./model').ViewerNode) => void) | undefined;
+    const explorerEndpoint =
+      new URLSearchParams(location.search).get('explorer') === '1' ? options.explorerEndpoint : undefined;
     source = { ...source, root: await loadEmbedTree(source, abort.signal) };
     viewer = await mountViewer(
       root,
@@ -107,6 +109,7 @@ export async function initModule(options: EmbedOptions): Promise<void> {
         labels: options.labels,
         showMoves: !options.gamebook,
         showControls: !options.gamebook,
+        canExtend: !!explorerEndpoint,
         services: {
           assetUrl,
           reducedMotion: () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
@@ -119,14 +122,10 @@ export async function initModule(options: EmbedOptions): Promise<void> {
       viewer.destroy();
       return;
     }
-    if (
-      viewer.position().node?.state.variant === 'xiangqi' &&
-      options.explorerEndpoint &&
-      new URLSearchParams(location.search).get('explorer') === '1'
-    ) {
+    if (viewer.position().node?.state.variant === 'xiangqi' && explorerEndpoint) {
       const { attachExplorer } = await import('./explorer');
       if (abort.signal.aborted) return;
-      updateExplorer = attachExplorer(viewer, options.explorerEndpoint, options.labels.analysis);
+      updateExplorer = attachExplorer(viewer, explorerEndpoint, options.labels.analysis);
       updateExplorer(viewer.position());
     }
     if (options.gamebook) {

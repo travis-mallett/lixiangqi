@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">วิดีโอหมากรุก</string>
+  <string name="chessVideos">วิดีโอหมากรุกจีน</string>
   <string name="allVideosAreFree">ทุกวิดีโอฟรีสำหรับทุกคน</string>
   <string name="selectTagsToFilter">เลือกแท็กเพื่อกรองวิดีโอ</string>
   <string name="weHaveCarefullySelectedX">เราได้คัดเลือกวิดีโอมาแล้ว %s อย่างพิถีพิถัน!</string>
-  <string name="freeChessVideos">วิดีโอหมากรุกฟรี</string>
-  <string name="xFreeCarefullyCurated">วิดีโอหมากรุกฟรี %s รายการ ที่คัดสรรมาอย่างดี</string>
-  <string name="xCuratedChessVideos">%s วิดีโอหมากรุกที่คัดสรร</string>
+  <string name="freeChessVideos">วิดีโอหมากรุกจีนฟรี</string>
+  <string name="xFreeCarefullyCurated">วิดีโอหมากรุกจีนฟรีที่คัดสรรมาอย่างดี %s รายการ</string>
+  <string name="xCuratedChessVideos">วิดีโอหมากรุกจีนที่คัดสรร %s รายการ</string>
   <string name="xWithTagsY">%1$s วิดีโอ ที่มีแท็ก %2$s</string>
   <string name="freeForAll">ฟรีสำหรับทุกคน</string>
   <plurals name="nbVideosFound">
@@ -19,4 +19,6 @@
   <string name="videoNotFound">ไม่พบวิดีโอ</string>
   <string name="xByY">%1$s โดย %2$s</string>
   <string name="allNbVideoTags">ทั้ง %s วิดีโอถูกแท็ก</string>
+  <string name="browseByLevel">เลือกดูวิดีโอหมากรุกจีนตามระดับและหัวข้อ</string>
+  <string name="seeAll">ดูทั้งหมด</string>
 </resources>

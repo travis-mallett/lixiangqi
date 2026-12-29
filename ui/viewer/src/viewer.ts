@@ -39,6 +39,8 @@ export interface ViewerOptions {
   pieceSet?: string;
   showMoves?: boolean;
   showControls?: boolean;
+  /** The opening explorer can append the first move to an empty game. */
+  canExtend?: boolean;
   onPosition?: (node: ViewerNode) => void;
   presentation?: BoardPresentation;
   drawnMarks?: (node: ViewerNode) => readonly BoardMark[];
@@ -166,7 +168,11 @@ export class GameViewer {
       position: this.current.position,
       presentation: options.presentation ?? {
         ...presentation,
-        feedback: { ...presentation.feedback, audio: false },
+        feedback: {
+          audio: false,
+          effects: navigable || options.canExtend ? presentation.feedback.effects : [],
+          preloadOnInput: true,
+        },
       },
       interaction: { mode: 'display' },
       services: options.services,

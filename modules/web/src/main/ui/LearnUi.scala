@@ -33,7 +33,7 @@ final class LearnUi(helpers: Helpers):
       description: String,
       call: play.api.mvc.Call,
       data: Option[play.api.libs.json.JsValue],
-      localized: Boolean,
+      related: Frag,
       catalogs: lila.core.i18n.I18nModule.Selector*
   )(using ctx: Context) =
     Page(pageTitle)
@@ -57,13 +57,13 @@ final class LearnUi(helpers: Helpers):
         description = description,
         url = routeUrl(call)
       )
-      .copy(contentLanguage = Option.unless(localized)("en"))
-      .hrefLangs(Option.when(localized)(lila.ui.LangPath(call)))
+      .hrefLangs(LangPath(call))
       .flag(_.zoom):
-        div(id := "learn-app", st.lang := Option.unless(localized)("en"))(
+        div(id := "learn-app")(
           main(cls := "box box-pad")(
             h1(graphTitle),
-            p(description)
+            p(description),
+            p(related)
           )
         )
 
@@ -75,7 +75,15 @@ final class LearnUi(helpers: Helpers):
       description = trans.web.learnLearnTheBoardPiecesRulesNotationTactics.txt(),
       call = routes.Learn.index,
       data = data,
-      localized = false,
+      related = frag(
+        a(href := Xiangqipedia.rules)(trans.site.xiangqiEncyclopedia()),
+        " · ",
+        a(href := langHref(routes.Learn.specialRules))(trans.web.specialRulesXiangqiRepetitionAndDrawRules()),
+        " · ",
+        a(href := langHref(routes.Notation.home))(trans.notation.notationTrainer()),
+        " · ",
+        a(href := langHref(routes.OpeningTrainer.home))(trans.openingTrainer.title())
+      ),
       _.xiangqiLearn
     )
 
@@ -87,7 +95,11 @@ final class LearnUi(helpers: Helpers):
       description = trans.jungleLearn.heroDescription.txt(),
       call = routes.Learn.jungle,
       data = data,
-      localized = true,
+      related = frag(
+        a(href := langHref(routes.Cms.nativeVariant("jungle")))(trans.site.jungleTitle()),
+        " · ",
+        a(href := Xiangqipedia.jungle)("Xiangqipedia")
+      ),
       _.jungleLearn
     )
 
@@ -409,7 +421,8 @@ final class LearnUi(helpers: Helpers):
         PageModule(
           "xiangqi.manuals",
           Json.obj(
-            "language" -> ctx.lang.code
+            "language" -> ctx.lang.code,
+            "analysisUrl" -> langHref(routes.UserAnalysis.index)
           )
         )
       .css("learn")
@@ -437,8 +450,12 @@ final class LearnUi(helpers: Helpers):
             ),
             p(
               trans.site.xiangqiEncyclopedia(),
-              ": ",
-              a(href := "https://wiki.lixiangqi.com/index.php/Secrets_Inside_the_Orange")("桔中秘")
+              " · ",
+              a(href := Xiangqipedia.secretsInsideTheOrange)(
+                trans.ancientManuals.ancientManualJuzhongmiTitle()
+              ),
+              " · ",
+              a(href := Xiangqipedia.plumBlossomManual)(trans.ancientManuals.ancientManualMeihuapuTitle())
             )
           ),
           st.section(
@@ -511,7 +528,8 @@ final class LearnUi(helpers: Helpers):
         title = trans.web.learnXiangqiRanksAndRatings.txt(),
         description = trans.web.learnHowXiangqiRankTitlesRelateToRating.txt(),
         url = routeUrl(routes.Learn.xiangqiRankings)
-      ):
+      )
+      .hrefLangs(LangPath(routes.Learn.xiangqiRankings)):
         main(cls := "article-page xiangqi-rankings box box-pad")(
           header(id := "overview", cls := "xiangqi-rankings__header")(
             h1(trans.web.learnRankingSystem.txt()),

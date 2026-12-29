@@ -1051,4 +1051,6 @@
   <string name="streamerApplicationDeclinedNotice">Η αίτηση δημιουργού ζωντανών μεταδόσεων απορρίφθηκε</string>
   <string name="streamerApplicationApprovedNotice">Η αίτηση δημιουργού ζωντανών μεταδόσεων εγκρίθηκε</string>
   <string name="streamerPageVisibleNotice">Η σελίδα σας ως δημιουργού ζωντανών μεταδόσεων είναι πλέον ορατή στους άλλους</string>
+  <string name="openingTrainerPageTitle">Προπόνηση στα ανοίγματα του σιανγκτσί</string>
+  <string name="openingTrainerDescription">Φτιάξτε το ρεπερτόριο ανοιγμάτων σας για τα κόκκινα ή τα μαύρα. Συγκρίνετε απαντήσεις από παρτίδες μετρ και παίξτε τις βαριάντες σας από μνήμης ανά διαστήματα.</string>
 </resources>

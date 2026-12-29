@@ -1051,4 +1051,6 @@ Sınıfı %2$s adresinden yeniden açabilirsiniz.</string>
   <string name="streamerApplicationDeclinedNotice">Yayıncı başvurusu reddedildi</string>
   <string name="streamerApplicationApprovedNotice">Yayıncı başvurusu onaylandı</string>
   <string name="streamerPageVisibleNotice">Yayıncı sayfanız artık başkaları tarafından görülebilir</string>
+  <string name="openingTrainerPageTitle">Xiangqi açılış antrenörü</string>
+  <string name="openingTrainerDescription">Kırmızı veya Siyah için açılış repertuvarınızı oluşturun. Usta oyunlarındaki yanıtları karşılaştırın ve aralıklı tekrarla varyantlarınızı ezberden oynayın.</string>
 </resources>

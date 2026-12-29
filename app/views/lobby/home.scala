@@ -76,6 +76,8 @@ object home:
               "data" -> data,
               "pools" -> lila.pool.PoolList.json,
               "homePools" -> lila.pool.PoolList.homepageJson,
+              "puzzleThemesUrl" -> langHref(routes.Puzzle.themes),
+              "puzzleMapUrl" -> langHref(routes.Puzzle.course),
               "waitingToStart" -> trans.storm.waitingToStart.txt(),
               "offerVariants" -> offerVariants
             )

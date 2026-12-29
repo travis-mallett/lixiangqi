@@ -5,7 +5,7 @@
   <string name="lichessPatron">Patron Lichess</string>
   <string name="patronSince" comment="string is a date">Patron de pe %s</string>
   <string name="freeAccount">Cont gratuit</string>
-  <string name="becomePatron">Devino un Patron Lichess</string>
+  <string name="becomePatron">Devino un Patron LiXiangQi</string>
   <string name="xBecamePatron">%s a devenit un Patron Lichess</string>
   <plurals name="xIsPatronForNbMonths">
     <item quantity="one">%1$s este un Patron Lichess de %2$s lună</item>

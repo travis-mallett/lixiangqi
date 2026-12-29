@@ -4,7 +4,7 @@ import play.api.mvc.*
 
 import lila.app.{ *, given }
 import lila.core.playerDirectory.DirectoryPlayerOrder
-import lila.playerDirectory.{ DirectoryPlayer, Federation }
+import lila.playerDirectory.DirectoryPlayer
 
 final class PlayerDirectory(env: Env) extends LilaController(env):
 
@@ -12,12 +12,13 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
   private def playerUrl(player: DirectoryPlayer) = routes.PlayerDirectory.show(player.id, player.slug)
 
   def index(page: Int, q: Option[String] = None) = Open:
-    Reasonable(page):
+    Reasonable(page, env.playerDirectory.paginator.maxPage, notFound):
       val order = get("order").flatMap(DirectoryPlayerOrder.byKey.get) | DirectoryPlayerOrder.default
       env.playerDirectory
         .search(q, page, order)
         .flatMap:
           case Left(p) => Redirect(playerUrl(p.player))
+          case Right(pager) if missingPage(page, pager) => notFound
           case Right(pager) =>
             renderPage(views.playerDirectory.player.index(pager, q.so(_.trim), order)).map(Ok.rendered(_))
 
@@ -75,26 +76,29 @@ final class PlayerDirectory(env: Env) extends LilaController(env):
       .map(JsonOk)
 
   def federations(page: Int) = Open:
-    for
-      feds <- env.playerDirectory.paginator.federations(page)
-      renderedPage <- renderPage(views.playerDirectory.federation.index(feds))
-    yield Ok.rendered(renderedPage)
+    env.playerDirectory.paginator
+      .federations(page)
+      .flatMap: feds =>
+        if missingPage(page, feds) then notFound
+        else Ok.page(views.playerDirectory.federation.index(feds))
 
   def federation(slug: String, page: Int) = Open:
-    Found(env.playerDirectory.federationApi.find(slug)): fed =>
-      val fedSlug = Federation.nameToSlug(fed.name)
-      if slug != fedSlug then Redirect(routes.PlayerDirectory.federation(fedSlug))
-      else
-        for
-          players <- env.playerDirectory.paginator.federationPlayers(fed, page)
-          playersList = views.playerDirectory.playerUi.playerList(
-            players,
-            DirectoryPlayerOrder.default,
-            routes.PlayerDirectory.federation(fed.slug, _),
-            sortable = false
-          )
-          rendered <- renderPage(views.playerDirectory.federation.show(fed, playersList))
-        yield Ok.rendered(rendered)
+    Reasonable(page, env.playerDirectory.paginator.maxPage, notFound):
+      Found(env.playerDirectory.federationApi.find(slug)): fed =>
+        if slug != fed.slug then Redirect(routes.PlayerDirectory.federation(fed.slug, page))
+        else
+          env.playerDirectory.paginator
+            .federationPlayers(fed, page)
+            .flatMap: players =>
+              if missingPage(page, players) then notFound
+              else
+                val playersList = views.playerDirectory.playerUi.playerList(
+                  players,
+                  DirectoryPlayerOrder.default,
+                  routes.PlayerDirectory.federation(fed.slug, _),
+                  sortable = false
+                )
+                Ok.page(views.playerDirectory.federation.show(fed, playersList, page))
 
   def playerPhoto(id: lila.core.playerDirectory.PlayerId) =
     SecureBody(lila.web.HashedMultiPart(parse))(_.DirectoryPlayer) { ctx ?=> _ ?=>

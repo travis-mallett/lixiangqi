@@ -16,7 +16,12 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
   private val themeLesson = new PuzzleThemeLessonUi(helpers)
 
   def course(pref: JsObject)(using ctx: Context) =
-    Page(trans.site.puzzleMap.txt())
+    Page(trans.site.puzzleMapTitle.txt())
+      .graph(
+        trans.site.puzzleMapTitle.txt(),
+        trans.site.puzzleMapDescription.txt(),
+        routeUrl(routes.Puzzle.course)
+      )
       .css("puzzle.map")
       .csp(_.withWebAssembly)
       .i18n(_.puzzle)
@@ -31,7 +36,13 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
         )
       )
       .hrefLangs(lila.ui.LangPath(routes.Puzzle.course)):
-        main(cls := "puzzle-map", id := "puzzle-map")(trans.site.puzzleMap())
+        main(cls := "puzzle-map", id := "puzzle-map")(
+          div(cls := "box box-pad")(
+            h1(trans.site.puzzleMapTitle()),
+            p(trans.site.puzzleMapDescription()),
+            a(href := langHref(routes.Puzzle.themes))(trans.site.xiangqiPuzzlesTitle())
+          )
+        )
 
   def show(
       puzzle: lila.puzzle.Puzzle,
@@ -108,7 +119,25 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
       // Individual exercises share the training UI and are reachable from their theme.
       // Keep the stable theme destinations in search instead of each random position.
       .flag(_.noRobots, !landing && !isStreak)
+      .copy(primaryText =
+        if landing then
+          theme.fold(List(trans.site.xiangqiPuzzlesTitle, trans.site.xiangqiPuzzlesDescription))(t =>
+            List(t.name, t.description)
+          )
+        else Nil
+      )
       .hrefLangs(langPath.filter(_ => landing || isStreak))
+      .headAppend(
+        frag(
+          theme.map(t =>
+            breadcrumb(
+              trans.site.xiangqiPuzzlesTitle.txt(),
+              pathUrl(langHref(routes.Puzzle.themes)),
+              t.name.txt()
+            )
+          )
+        )
+      )
       .flag(_.zoom)
       .flag(_.zen)
       .flag(_.crossSiteIsolation):
@@ -309,6 +338,7 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
         trans.puzzle.puzzlesFoundInUserGames.pluralTxt(pager.nbResults, pager.nbResults.localize, u.username)
       case _ => trans.puzzle.lookupOfPlayer.txt()
     Page(title)
+      .flag(_.noRobots)
       .css("puzzle.page")
       .js(infiniteScrollEsmInit):
         main(cls := "page-menu")(

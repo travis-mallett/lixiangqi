@@ -8,6 +8,9 @@ import ScalatagsTemplate.{ *, given }
 final class PuzzleThemeLessonUi(helpers: Helpers):
   import helpers.{ *, given }
 
+  private def article(url: String)(using Context) =
+    p(a(href := url)(trans.site.xiangqiEncyclopedia()))
+
   def apply(lesson: PuzzleThemeLesson, practiceUrl: Option[String])(using Context) =
     details(
       cls := "puzzle-theme-lesson",
@@ -50,17 +53,11 @@ final class PuzzleThemeLessonUi(helpers: Helpers):
                   li(lesson.pattern()),
                   li(lesson.finish())
                 ),
-                Map(
-                  "elbowHorse" -> "Elbow_horse",
-                  "childWorshipsBuddha" -> "Child_Worships_Buddha",
-                  "repatriationOfBuddha" -> "Repatriation_of_the_Buddha"
-                ).get(lesson.theme.key.value)
-                  .map: article =>
-                    p(
-                      a(href := s"https://wiki.lixiangqi.com/index.php/$article")(
-                        trans.site.xiangqiEncyclopedia()
-                      )
-                    )
+                lesson.theme.key.value match
+                  case "elbowHorse" => article(Xiangqipedia.elbowHorse)
+                  case "childWorshipsBuddha" => article(Xiangqipedia.childWorshipsBuddha)
+                  case "repatriationOfBuddha" => article(Xiangqipedia.repatriationOfBuddha)
+                  case _ => emptyFrag
               )
             ),
             div(cls := "puzzle-theme-lesson__board main-board")(

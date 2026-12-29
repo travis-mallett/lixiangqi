@@ -4,7 +4,7 @@
   <string name="donateAsX">บริจาคในนามของ %s</string>
   <string name="lichessPatron">ผู้อุปถัมภ์ Lichess</string>
   <string name="freeAccount">บัญชีฟรี</string>
-  <string name="becomePatron">มาเป็นผู้อุปถัมภ์ Lichess</string>
+  <string name="becomePatron">มาเป็นผู้อุปถัมภ์ LiXiangQi</string>
   <string name="xBecamePatron">%s กลายเป็นผู้อุปถัมภ์ Lichess</string>
   <plurals name="xIsPatronForNbMonths">
     <item quantity="other">%1$s เป็นผู้อุปถัมภ์ Lichess มา %2$s เดือน</item>

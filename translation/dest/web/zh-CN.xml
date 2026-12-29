@@ -1049,4 +1049,6 @@
   <string name="streamerApplicationDeclinedNotice">主播申请未通过</string>
   <string name="streamerApplicationApprovedNotice">主播申请已通过</string>
   <string name="streamerPageVisibleNotice">其他人现在可以看到您的主播页面了</string>
+  <string name="openingTrainerPageTitle">象棋开局训练</string>
+  <string name="openingTrainerDescription">为红方或黑方建立开局库，对照大师实战中的不同应法，保存自己选择的变化。按复习计划凭记忆走出每一步，巩固开局着法。</string>
 </resources>

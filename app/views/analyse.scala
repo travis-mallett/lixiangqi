@@ -8,7 +8,7 @@ import lila.round.RoundGame.secondsSinceCreation
 
 val ui = lila.analyse.ui.AnalyseUi(helpers)(analyseEndpoints)
 
-def userAnalysis(data: JsObject)(using ctx: Context) =
+def userAnalysis(data: JsObject, position: Boolean)(using ctx: Context) =
   ui.userAnalysis(
     data = data,
     tagTypes = Json.toJson(lila.study.StudyPgnTags.typesToString),
@@ -18,6 +18,7 @@ def userAnalysis(data: JsObject)(using ctx: Context) =
       description = trans.site.xiangqiAnalysisDescription.txt()
     )
   ).hrefLangs(lila.ui.LangPath(routes.UserAnalysis.index))
+    .flag(_.noRobots, position)
 
 def gameReplay(
     pov: Pov,
@@ -55,13 +56,15 @@ def gameReplay(
   val crosstableTag = cross.map: c =>
     views.game.ui.crosstable(pov.player.userId.fold(c)(c.fromPov), pov.gameId.some)
 
+  val graph = views.round.ui.povOpenGraph(pov)
   ui.gameReplay(
     titleText = titleText,
     data = data,
     tagTypes = Json.toJson(lila.study.StudyPgnTags.typesToString),
     analysisInProgress = analysisInProgress,
     analysisRequestUrl = analysisRequestUrl,
-    graph = views.round.ui.povOpenGraph(pov),
+    graph = graph,
+    publicScore = views.round.replayScore(pov, tour.map(_.tour), graph),
     gameSide = side,
     crosstable = crosstableTag,
     chatJson = chatJson

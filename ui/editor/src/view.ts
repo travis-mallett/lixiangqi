@@ -144,16 +144,13 @@ export default class EditorView {
               ? i18n.site.editorValidationUnavailable
               : i18n.site.editorInvalid;
 
-    const legalFen = state.legalFen;
+    const lobby =
+      this.ctrl.canStartGame() && state.legalFen
+        ? `${this.ctrl.cfg.lobbyUrl}?fen=${encodeURIComponent(state.legalFen)}`
+        : undefined;
     this.setLink(this.analysisLink, this.ctrl.analysisUrl());
-    this.setLink(
-      this.aiLink,
-      this.ctrl.canStartGame() ? `/?fen=${encodeURIComponent(legalFen!)}#ai` : undefined,
-    );
-    this.setLink(
-      this.friendLink,
-      this.ctrl.canStartGame() ? `/?fen=${encodeURIComponent(legalFen!)}#friend` : undefined,
-    );
+    this.setLink(this.aiLink, lobby && `${lobby}#ai`);
+    this.setLink(this.friendLink, lobby && `${lobby}#friend`);
 
     this.paletteButtons.forEach(button => {
       const selected = button.dataset.selection === selectionKey(this.ctrl.selected);

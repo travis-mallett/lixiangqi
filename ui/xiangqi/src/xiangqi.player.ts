@@ -599,7 +599,7 @@ async function initializeExplorer(initialSide: ExplorerColor, bootstrap: PlayerP
   const ground = createXiangqiBoard(
     boardElement,
     xiangqiPosition(initialState.fen),
-    websiteBoardPresentation(bootstrap, 'interactive', initialSide === 'black' ? 'black' : 'red'),
+    websiteBoardPresentation(bootstrap, 'practice', initialSide === 'black' ? 'black' : 'red'),
   );
   makeBoardResizable(ground);
   const explorer = new ExplorerCtrl(

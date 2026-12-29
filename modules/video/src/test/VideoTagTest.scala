@@ -34,3 +34,16 @@ class VideoTagTest extends munit.FunSuite:
     val control = UserControl(Filter(Nil), Nil, None, allVideos = true)
     assertEquals(control.queryString, "all=1")
     assert(!control.forTag("basics").allVideos)
+    assertEquals(control.pageUrl("/video", 1), "/video?all=1")
+    assertEquals(control.pageUrl("/video", 2), "/video?all=1&page=2")
+    assertEquals(
+      control.copy(filter = Filter(List("cờ"))).pageUrl("/vi/video", 2),
+      "/vi/video?tag=c%E1%BB%9D&page=2"
+    )
+    val empty = UserControl(Filter(Nil), Nil, None)
+    assertEquals(empty.pageUrl("/video"), "/video")
+    assertEquals(empty.pageUrl("/video/author/name", 2), "/video/author/name?page=2")
+    assertEquals(empty.cardUrl("/video/id"), "/video/id")
+    assertEquals(control.cardUrl("/video/id"), "/video/id?all=1")
+    val bot = UserControl(Filter(List("test")), Nil, None)(using lila.common.ClientName.crawler)
+    assertEquals(bot.cardUrl("/video/id"), "/video/id")

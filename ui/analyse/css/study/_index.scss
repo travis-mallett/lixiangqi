@@ -4,6 +4,10 @@
 $top-height: 3.2rem;
 
 .study-index {
+  &__title {
+    @extend %visually-hidden;
+  }
+
   .box__top {
     @extend %flex-wrap;
 

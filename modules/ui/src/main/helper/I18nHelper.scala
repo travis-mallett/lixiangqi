@@ -66,7 +66,4 @@ trait I18nHelper:
   def langHref(path: String)(using ctx: Context): String =
     if ctx.isAuth || (ctx.lang.language == "en" && !explicitEnglish)
     then path
-    else
-      val code = fixJavaLanguage(ctx.lang)
-      if path == "/" then s"/$code"
-      else s"/$code$path"
+    else PageLinks.localize(path, ctx.lang)

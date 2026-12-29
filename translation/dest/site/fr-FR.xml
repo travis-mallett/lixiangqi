@@ -1431,6 +1431,7 @@ LiXiangQi risque de ne pas fonctionner correctement.</string>
   <string name="soundEffects">Effets sonores</string>
   <string name="captureCheckAndCheckmateSounds">Sons de capture, d’échec et de mat</string>
   <string name="chatNotificationSounds">Sons des notifications du tchat</string>
+  <string name="variantCatalogueTitle">Variantes du xiangqi et jeux apparentés</string>
   <string name="otherVariantsIntro">Jouez contre l’ordinateur, défiez d’autres joueurs ou explorez une position sur le plateau d’analyse. Ces variantes ont généralement leurs propres options d’apparence et ne proposent pas de classement officiel, de tournois ou de thèmes communs à tout le site. L’Elo estimé compare vos résultats à ceux des autres joueurs de chaque variante, toutes cadences confondues. Cette estimation non officielle de LiXiangQi est donnée à titre ludique.</string>
   <string name="creatingASimul">Une simultanée vous permet de jouer contre plusieurs adversaires à la fois.</string>
   <string name="uiTheme">Thème de l’interface</string>

@@ -83,6 +83,10 @@ object UblogTranslation:
     def image = post.image.map: image =>
       revision.fold(image)(r => image.copy(alt = r.imageAlt, credit = r.imageCredit))
     def isSource = revision.isEmpty
+    def publishedAt = revision.fold(post.lived.map(_.at))(_.publishedAt)
+    def modifiedAt = revision
+      .fold(post.updated.map(_.at))(r => Some(r.updated.at))
+      .filter(at => publishedAt.exists(at.isAfter))
     def isPublished = post.live && (isSource || revision.exists(_.publishedAt.isDefined))
     def needsReview = revision.exists(_.needsReview(post))
     def url = urlOf(post, language)
@@ -94,15 +98,25 @@ object UblogTranslation:
     else
       post.translations
         .find(_.language == language)
-        .flatMap(t => if draft then t.draft.orElse(t.published) else t.published)
+        .flatMap(t =>
+          if draft then t.draft.orElse(t.published) else t.published.filter(_.publishedAt.isDefined)
+        )
         .map(r => Edition(post, language, Some(r)))
 
   def urlOf(post: UblogPost.BasePost, language: String): play.api.mvc.Call =
     if language == normalize(post.language.value) then routes.Ublog.post(post.created.by, post.slug, post.id)
     else routes.Ublog.edition(post.created.by, post.slug, post.id, language)
 
+  private[ublog] def publishedTranslations(post: UblogPost.BasePost): List[(String, Instant)] =
+    for
+      preview <- post.translationPreviews
+      revision <- preview.published.toList
+      published <- revision.publishedAt.toList
+    yield preview.language -> (if revision.updated.at.isAfter(published) then revision.updated.at
+                               else published)
+
   def available(post: UblogPost.BasePost): List[String] =
-    normalize(post.language.value) :: post.translationPreviews.filter(_.published.isDefined).map(_.language)
+    normalize(post.language.value) :: publishedTranslations(post).map(_._1)
 
   def preferred(post: UblogPost.BasePost, language: String): String =
     available(post).find(_ == normalize(language)).getOrElse(normalize(post.language.value))

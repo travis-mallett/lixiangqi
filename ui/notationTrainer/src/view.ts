@@ -9,7 +9,15 @@ import side from './side';
 const explanation = (ctrl: NotationTrainerCtrl): VNode =>
   hl('div.explanation.box', [
     hl('h1', i18n.notation.xiangqiNotation),
-    hl('p', i18n.notation.notationIntroduction),
+    hl('p', [
+      i18n.notation.notationIntroduction,
+      ' ',
+      hl('a', { attrs: { href: ctrl.config.notationGuide } }, [
+        i18n.notation.wxfNotation,
+        ' · ',
+        i18n.notation.traditionalNotation,
+      ]),
+    ]),
     hl('ul', [
       hl('li', i18n.notation.notationStructure),
       hl('li', i18n.notation.moveFromNotationExplanation),

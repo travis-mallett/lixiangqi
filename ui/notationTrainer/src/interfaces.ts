@@ -30,6 +30,7 @@ export interface NotationExercise {
 }
 
 export interface NotationTrainerConfig {
+  notationGuide: string;
   notationSystem: NotationSystem;
   scores: ModeScores;
 }

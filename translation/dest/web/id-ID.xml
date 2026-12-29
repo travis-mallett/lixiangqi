@@ -1049,4 +1049,6 @@ Anda dapat membukanya kembali di %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Permohonan menjadi streamer ditolak</string>
   <string name="streamerApplicationApprovedNotice">Permohonan menjadi streamer disetujui</string>
   <string name="streamerPageVisibleNotice">Halaman streamer Anda kini dapat dilihat orang lain</string>
+  <string name="openingTrainerPageTitle">Pelatih Pembukaan Xiangqi</string>
+  <string name="openingTrainerDescription">Susun repertoar pembukaan untuk Merah atau Hitam. Bandingkan balasan dalam permainan para master dan latih hafalan variasi Anda dengan pengulangan berkala.</string>
 </resources>

@@ -391,7 +391,7 @@ async function initializeExplorer(bootstrap: EventPageBootstrap): Promise<void> 
   const ground = createXiangqiBoard(
     required('#event-xiangqi-board'),
     xiangqiPosition(initialState.fen),
-    websiteBoardPresentation(bootstrap, 'interactive', 'red'),
+    websiteBoardPresentation(bootstrap, 'practice', 'red'),
   );
   makeBoardResizable(ground);
   const explorer = new ExplorerCtrl(

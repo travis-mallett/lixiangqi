@@ -1045,4 +1045,6 @@
   <string name="specialRulesMutualCheckBoundary">Límite de jaque mutuo</string>
   <string name="specialRulesEachSideGivesSixLegalChecks">Cada bando da seis jaques legales sin capturas. El quinto jaque de cada uno no termina la partida; el sexto de ambos produce tablas por jaque mutuo, antes de alcanzar el límite individual de doce jaques.</string>
   <string name="specialRulesExampleAccessibilityLabel">Ejemplo de %s. Usa los botones anterior y siguiente para reproducir las jugadas.</string>
+  <string name="openingTrainerPageTitle">Entrenador de aperturas de xiangqi</string>
+  <string name="openingTrainerDescription">Crea tu repertorio de aperturas con rojas o negras. Compara respuestas de partidas de maestros y practica tus variantes de memoria con la repetición espaciada.</string>
 </resources>

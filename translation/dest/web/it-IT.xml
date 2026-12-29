@@ -1051,4 +1051,6 @@ Puoi riaprirla qui: %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Candidatura da streamer respinta</string>
   <string name="streamerApplicationApprovedNotice">Candidatura da streamer approvata</string>
   <string name="streamerPageVisibleNotice">La tua pagina da streamer è ora visibile agli altri</string>
+  <string name="openingTrainerPageTitle">Allenatore di aperture di xiangqi</string>
+  <string name="openingTrainerDescription">Crea il tuo repertorio di aperture con il Rosso o il Nero. Confronta le risposte dei maestri e rigioca a memoria le tue varianti con la ripetizione dilazionata.</string>
 </resources>

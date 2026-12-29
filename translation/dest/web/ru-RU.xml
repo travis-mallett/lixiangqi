@@ -1055,4 +1055,6 @@
   <string name="streamerApplicationDeclinedNotice">Заявка стримера отклонена</string>
   <string name="streamerApplicationApprovedNotice">Заявка стримера одобрена</string>
   <string name="streamerPageVisibleNotice">Ваша страница стримера теперь видна другим</string>
+  <string name="openingTrainerPageTitle">Тренажёр дебютов сянци</string>
+  <string name="openingTrainerDescription">Составьте дебютный репертуар за красных или чёрных. Сравните ответы из партий мастеров и разыгрывайте свои варианты по памяти через определённые интервалы.</string>
 </resources>

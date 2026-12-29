@@ -123,6 +123,7 @@ function recordAnimations(settled = false): { calls: RecordedAnimation[]; restor
 
 test('builds safe native analysis links for catalog games', () => {
   assert.equal(analysisGameUrl('dpxq:1122'), '/analysis?game=dpxq%3A1122');
+  assert.equal(analysisGameUrl('dpxq:1122', '/vi/analysis'), '/vi/analysis?game=dpxq%3A1122');
   assert.equal(analysisGameUrl('source/id?x=1'), '/analysis?game=source%2Fid%3Fx%3D1');
   assert.equal(
     databasePlayerUrl('Wang Tianyi (王天一)'),

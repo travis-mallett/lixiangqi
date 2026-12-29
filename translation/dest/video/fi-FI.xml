@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Shakkivideot</string>
+  <string name="chessVideos">Xiangqi-videot</string>
   <string name="allVideosAreFree">Kaikki videot ovat kaikille ilmaisia.</string>
   <string name="selectTagsToFilter">Suodata videoita valitsemalla tunnisteita.</string>
   <string name="weHaveCarefullySelectedX">Tähän mennessä olemme valikoineet huolella %s videota.</string>
-  <string name="freeChessVideos">Ilmainen shakkivideoita</string>
-  <string name="xFreeCarefullyCurated">%s ilmaista, huolella valikoitua shakkivideota</string>
-  <string name="xCuratedChessVideos">%s valikoitua shakkivideota</string>
+  <string name="freeChessVideos">Ilmaiset xiangqi-videot</string>
+  <string name="xFreeCarefullyCurated">%s ilmaista, huolella valittua xiangqi-videota</string>
+  <string name="xCuratedChessVideos">%s valittua xiangqi-videota</string>
   <string name="xWithTagsY">%1$s tunnisteilla %2$s</string>
   <string name="freeForAll">kaikille ilmaisia</string>
   <plurals name="nbVideosFound">
@@ -20,4 +20,6 @@
   <string name="videoNotFound">Videota ei löydy!</string>
   <string name="xByY">%1$s – tekijä: %2$s</string>
   <string name="allNbVideoTags">Kaikki %s videotunnistetta</string>
+  <string name="browseByLevel">Selaa xiangqi-videoita tason ja aiheen mukaan.</string>
+  <string name="seeAll">Näytä kaikki</string>
 </resources>

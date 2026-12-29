@@ -2,6 +2,7 @@ package views.site
 
 import lila.app.UiEnv.{ *, given }
 import lila.cms.CmsPage
+import lila.ui.Xiangqipedia
 
 val message = lila.web.ui.SiteMessage(helpers)
 val ui = lila.web.ui.SitePages(helpers)
@@ -36,7 +37,7 @@ object page:
       active = active,
       contentCls = "page box box-pad force-ltr"
     ).css("bits.page")
-      .copy(contentLanguage = Some(p.language.value))
+      .copy(contentLanguage = Some(p.language.value), openGraph = views.cms.publicGraph(p))
       .flag(_.noRobots, !p.live)
       .headAppend(views.cms.alternateMarkdown(p)):
         views.cms.pageContent(p)
@@ -53,6 +54,13 @@ object page:
     ui.webmasters(lila.pref.PieceSets.all.map(_.key))
 
 object variant:
+
+  private def lobbyUrl(key: String)(using Context) = s"${langHref(routes.Lobby.home)}?variant=$key"
+
+  private def catalogueUrl(key: String)(using Context) = s"${langHref(routes.Cms.variantHome)}#$key"
+
+  private def encyclopedia(url: String, name: Frag)(using Context) =
+    p(a(href := url)(trans.site.xiangqiEncyclopedia(), " · ", name))
 
   def threeKingdoms(using Context) =
     val t = trans.threeKingdoms
@@ -83,7 +91,7 @@ object variant:
           p(t.rulesPerpetual()),
           p(trans.site.estimatedEloInfo()),
           p(t.rulesConvention()),
-          a(cls := "button", href := "/variants#threeKingdoms")(t.title())
+          a(cls := "button", href := catalogueUrl("threeKingdoms"))(t.title())
         )
       )
 
@@ -105,7 +113,8 @@ object variant:
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.banqiWinningText()),
           p(trans.site.banqiRankExplanation()),
-          a(cls := "button", href := "/?variant=banqi")(trans.site.playRatedBanqi())
+          encyclopedia(Xiangqipedia.banqi, trans.site.banqi()),
+          a(cls := "button", href := lobbyUrl("banqi"))(trans.site.playRatedBanqi())
         )
       )
 
@@ -132,7 +141,8 @@ object variant:
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.jungleEnding()),
           p(trans.site.estimatedEloInfo()),
-          a(cls := "button", href := "/variants#jungle")(trans.site.jungleChess())
+          encyclopedia(Xiangqipedia.jungle, trans.site.jungleChess()),
+          a(cls := "button", href := catalogueUrl("jungle"))(trans.site.jungleChess())
         )
       )
 
@@ -149,7 +159,7 @@ object variant:
         p(trans.site.janggiSetup()),
         p(trans.site.janggiMovement()),
         p(trans.site.janggiEnding()),
-        a(cls := "button", href := "/variants#janggi")(trans.site.janggi())
+        a(cls := "button", href := catalogueUrl("janggi"))(trans.site.janggi())
       )
 
   def manchu(using Context) =
@@ -170,7 +180,7 @@ object variant:
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.manchuWinningText()),
           p(trans.site.estimatedEloInfo()),
-          a(cls := "button", href := "/variants#manchu")(trans.site.manchu())
+          a(cls := "button", href := catalogueUrl("manchu"))(trans.site.manchu())
         )
       )
 
@@ -192,7 +202,7 @@ object variant:
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.miniXiangqiWinningText()),
           p(trans.site.miniXiangqiRankExplanation()),
-          a(cls := "button", href := "/?variant=minixiangqi")(trans.site.playRatedMiniXiangqi())
+          a(cls := "button", href := lobbyUrl("minixiangqi"))(trans.site.playRatedMiniXiangqi())
         )
       )
 
@@ -217,7 +227,8 @@ object variant:
           p(trans.site.jieqiCapturesText()),
           h2(trans.site.jieqiWinningHeading()),
           p(trans.site.jieqiWinningText()),
-          a(cls := "button", href := "/?variant=jieqi")(trans.site.playRatedJieqi())
+          encyclopedia(Xiangqipedia.jieqi, trans.site.jieqi()),
+          a(cls := "button", href := lobbyUrl("jieqi"))(trans.site.playRatedJieqi())
         )
       )
 
@@ -246,6 +257,11 @@ object variant:
       val jungle = variant == GameVariant.Jungle
       val janggi = variant == GameVariant.Janggi
       val kingdoms = variant == GameVariant.ThreeKingdoms
+      val lobby = lobbyUrl(variant.key)
+      val reference =
+        if jungle then Xiangqipedia.jungle
+        else if janggi then Xiangqipedia.relatedGames
+        else Xiangqipedia.rules
       val title = variant match
         case GameVariant.Manchu => trans.site.manchuTitle
         case GameVariant.ThreeKingdoms => trans.site.threeKingdomsTitle
@@ -280,7 +296,7 @@ object variant:
           iconTag(Icon.Book)(aria.hidden := true),
           if jungle then trans.site.learnThisVariant() else trans.site.learnMenu()
         ),
-        a(cls := "variant-catalogue__wiki", href := "https://wiki.lixiangqi.com/index.php/Main_Page")(
+        a(cls := "variant-catalogue__wiki", href := reference)(
           "Xiangqipedia",
           iconTag(Icon.ExternalArrow)(aria.hidden := true)
         )
@@ -302,7 +318,7 @@ object variant:
             else if jungle then trans.site.jungleDescription()
             else trans.site.manchuShortDescription()),
             div(cls := "variant-catalogue__actions")(
-              a(cls := "button button-metal", href := s"/?variant=${variant.key}#ai")(
+              a(cls := "button button-metal", href := s"$lobby#ai")(
                 iconTag(Icon.Cogs)(aria.hidden := true),
                 trans.site.variantBot()
               ),
@@ -313,8 +329,8 @@ object variant:
                   iconTag(Icon.DownTriangle)(aria.hidden := true)
                 ),
                 div(cls := "variant-catalogue__human-menu")(
-                  a(href := s"/?variant=${variant.key}#friend")(trans.site.challengeAFriend()),
-                  a(href := s"/?variant=${variant.key}#hook")(trans.site.createLobbyGame())
+                  a(href := s"$lobby#friend")(trans.site.challengeAFriend()),
+                  a(href := s"$lobby#hook")(trans.site.createLobbyGame())
                 )
               ),
               a(cls := "button button-metal", href := s"/analysis/${variant.key}")(
@@ -373,9 +389,9 @@ object variant:
           )
         )
       )
-    Page(trans.site.otherVariants.txt())
+    Page(trans.site.variantCatalogueTitle.txt())
       .graph(
-        trans.site.otherVariants.txt(),
+        trans.site.variantCatalogueTitle.txt(),
         trans.site.otherVariantsIntro.txt(),
         routeUrl(routes.Cms.variantHome)
       )
@@ -384,7 +400,7 @@ object variant:
       .js(esmInit("bits.variants")):
         main(cls := "page-large variant-catalogue")(
           st.header(cls := "variant-catalogue__intro")(
-            h1(trans.site.otherVariants()),
+            h1(trans.site.variantCatalogueTitle()),
             p(trans.site.otherVariantsIntro())
           ),
           div(cls := "variant-catalogue__cards")(VariantPolicy.catalogue.map(card))
@@ -405,6 +421,9 @@ object variant:
   )(using ctx: Context) =
     Page(title)
       .graph(title, description, Url(netBaseUrl.value + ctx.req.path))
+      .headAppend(
+        breadcrumb(trans.site.variantCatalogueTitle.txt(), pathUrl(langHref(routes.Cms.variantHome)), title)
+      )
       .css("bits.variant")
       .js(Esm("bits.expandText"))
       .wrap: body =>
@@ -412,39 +431,39 @@ object variant:
           lila.ui.bits.pageMenuSubnav(
             a(
               cls := List("text" -> true, "active" -> kingdomsActive),
-              href := routes.Cms.nativeVariant("threeKingdoms")
+              href := langHref(routes.Cms.nativeVariant("threeKingdoms"))
             )(
               trans.site.threeKingdoms()
             ),
             a(
               cls := List("text" -> true, "active" -> banqiActive),
-              href := routes.Cms.nativeVariant("banqi")
+              href := langHref(routes.Cms.nativeVariant("banqi"))
             )(
               trans.site.banqi()
             ),
             a(
               cls := List("text" -> true, "active" -> janggiActive),
-              href := routes.Cms.nativeVariant("janggi")
+              href := langHref(routes.Cms.nativeVariant("janggi"))
             )(trans.site.janggi()),
             a(
               cls := List("text" -> true, "active" -> jungleActive),
-              href := routes.Cms.nativeVariant("jungle")
+              href := langHref(routes.Cms.nativeVariant("jungle"))
             )(trans.site.jungleChess()),
             a(
               cls := List("text" -> true, "active" -> manchuActive),
-              href := routes.Cms.nativeVariant("manchu")
+              href := langHref(routes.Cms.nativeVariant("manchu"))
             )(
               trans.site.manchu()
             ),
             a(
               cls := List("text" -> true, "active" -> miniActive),
-              href := routes.Cms.nativeVariant("minixiangqi")
+              href := langHref(routes.Cms.nativeVariant("minixiangqi"))
             )(
               trans.site.miniXiangqi()
             ),
             a(
               cls := List("text" -> true, "active" -> jieqiActive),
-              href := routes.Cms.nativeVariant("jieqi")
+              href := langHref(routes.Cms.nativeVariant("jieqi"))
             )(
               trans.site.jieqi()
             ),

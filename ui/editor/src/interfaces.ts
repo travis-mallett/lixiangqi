@@ -32,6 +32,8 @@ export interface XiangqiEditor {
 export interface Config {
   el?: HTMLElement;
   baseUrl: string;
+  analysisUrl: string;
+  lobbyUrl: string;
   startFen: string;
   fen?: string;
   variant?: EditorVariant;

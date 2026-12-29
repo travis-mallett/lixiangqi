@@ -87,7 +87,10 @@ final class UserAnalysis(
               ("variant" -> Json.obj("key" -> variant.key, "name" -> variant.name, "short" -> variant.name))
             data = (baseData + ("game" -> nativeGame))
               .add("tree" -> lila.tree.Node.writeJson(root).some)
-            page <- renderPage(views.analyse.userAnalysis(data))
+            page <- renderPage(
+              views.analyse
+                .userAnalysis(data, fen.isDefined || get("game").isDefined || get("draft").isDefined)
+            )
           yield Ok.rendered(page).enforceCrossSiteIsolation
 
   def game(gameId: GameId, color: Color) = Open:

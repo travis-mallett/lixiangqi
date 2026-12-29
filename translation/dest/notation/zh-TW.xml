@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="xiangqiNotation">象棋記譜法</string>
+  <string name="notationTrainer">記譜練習</string>
+  <string name="xiangqiNotationTraining">象棋記譜練習</string>
+  <string name="averageScoreFromRedX">紅方視角平均分數：%s</string>
+  <string name="averageScoreFromBlackX">黑方視角平均分數：%s</string>
+  <string name="averageScoreFromBothX">雙方視角平均分數：%s</string>
+  <string name="notationIntroduction">棋手用記譜法記錄對局、研究棋譜和討論著法。</string>
+  <string name="notationStructure">每步棋的記法依序標明棋子、起始路數或前後順序、移動方向，以及到達的路數或移動的步數。</string>
+  <string name="moveFromNotationExplanation">「看譜走棋」會顯示一步合法的著法，請在棋盤上走出這一步。</string>
+  <string name="writeNotationExplanation">「看棋記譜」會在棋盤上走一步棋，請輸入這一步的記譜。</string>
+  <string name="youHaveThirtySeconds">在 30 秒內盡量多答幾題。</string>
+  <string name="goAsLongAsYouWant">不限時間，自由練習。</string>
+  <string name="startTraining">開始練習</string>
+  <string name="moveFromNotation">看譜走棋</string>
+  <string name="writeNotation">看棋記譜</string>
+  <string name="trainingMode">練習模式</string>
+  <string name="notationSystem">記譜方式</string>
+  <string name="wxfNotation">WXF（C2=5）</string>
+  <string name="traditionalNotation">中文記譜（炮二平五）</string>
+  <string name="playThisMove">請走出這一步</string>
+  <string name="nameTheMove">剛才走了哪一步？</string>
+  <string name="yourNotation">輸入記譜</string>
+  <string name="checkAnswer">檢查答案</string>
+  <string name="boardPerspective">棋盤視角</string>
+  <string name="showBoardCoordinates">顯示棋盤座標</string>
+  <string name="sideToMove">輪到哪一方</string>
+  <string name="red">紅方</string>
+  <string name="black">黑方</string>
+  <string name="redSide">紅方視角</string>
+  <string name="blackSide">黑方視角</string>
+  <string name="both">雙方</string>
+  <string name="practiceTime">練習時間</string>
+  <string name="notationBoard">象棋記譜練習棋盤</string>
+</resources>

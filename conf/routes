@@ -12,8 +12,8 @@ GET   /three-kingdoms/live               controllers.ThreeKingdoms.page(mode = "
 GET   /three-kingdoms/game/$id<\w{8}>    controllers.ThreeKingdoms.game(id: GameId)
 GET   /three-kingdoms/challenge/$id<\w{8}> controllers.ThreeKingdoms.challengePage(id: GameId)
 GET   /variant/$board<threeKingdoms|jieqi|minixiangqi|manchu|banqi|jungle|janggi> controllers.Cms.nativeVariant(board: String)
-GET   /$lang<\w\w\w?>/variant/$board<threeKingdoms|jieqi|minixiangqi|manchu|banqi|jungle|janggi> controllers.Cms.nativeVariantLang(lang: Language, board: String)
-GET   /$lang<\w\w\w?>/variants         controllers.Cms.variantHomeLang(lang: Language)
+GET   /$lang<\w\w\w?|zh-TW>/variant/$board<threeKingdoms|jieqi|minixiangqi|manchu|banqi|jungle|janggi> controllers.Cms.nativeVariantLang(lang: Language, board: String)
+GET   /$lang<\w\w\w?|zh-TW>/variants         controllers.Cms.variantHomeLang(lang: Language)
 GET   /api/three-kingdoms/game/$id<\w{8}> controllers.ThreeKingdoms.state(id: GameId)
 GET   /api/three-kingdoms/game/$id<\w{8}>/stream controllers.ThreeKingdoms.stream(id: GameId)
 GET   /api/three-kingdoms/game/$id<\w{8}>/export controllers.ThreeKingdoms.record(id: GameId)
@@ -39,7 +39,7 @@ POST  /api/three-kingdoms/challenge/$id<\w{8}>/accept controllers.ThreeKingdoms.
 POST  /api/three-kingdoms/challenge/$id<\w{8}>/decline controllers.ThreeKingdoms.answer(id: GameId, accept: Boolean = false)
 
 GET   /tv                              controllers.Tv.index
-GET   /$lang<\w\w>                     controllers.Lobby.homeLang(lang: Language)
+GET   /$lang<\w\w|zh-TW>               controllers.Lobby.homeLang(lang: Language)
 
 # Highest hit count
 GET   /account/info                    controllers.Account.info
@@ -210,9 +210,10 @@ POST  /privacy/traffic                controllers.Traffic.privacyPost
 # Learn - Xiangqi notation
 GET   /training/notation               controllers.Notation.home
 ->    /opening-trainer                 openings.Routes
+GET   /$lang<\w\w\w?|zh-TW>/opening-trainer controllers.openings.OpeningTrainer.homeLang(lang: Language)
 GET   /training/notation/exercise      controllers.Notation.exercise(turn: Option[String] ?= None)
 POST  /training/notation/score         controllers.Notation.score
-GET   /$lang<\w\w\w?>/training/notation controllers.Notation.homeLang(lang: Language)
+GET   /$lang<\w\w\w?|zh-TW>/training/notation controllers.Notation.homeLang(lang: Language)
 
 # Training - Puzzle
 GET   /training                        controllers.Puzzle.home
@@ -270,7 +271,7 @@ GET   /$lang<\w\w\w?>/racer             controllers.Racer.homeLang(lang: Languag
 
 # User Analysis
 GET   /analysis                        controllers.UserAnalysis.index
-GET   /$lang<\w\w\w?>/analysis         controllers.UserAnalysis.indexLang(lang: Language)
+GET   /$lang<\w\w\w?|zh-TW>/analysis         controllers.UserAnalysis.indexLang(lang: Language)
 GET   /analysis/*something             controllers.UserAnalysis.parseArg(something)
 GET     /embed/xiangqi                    controllers.UserAnalysis.embed
 GET   /embed/analysis                  controllers.UserAnalysis.embed
@@ -378,9 +379,10 @@ GET   /learn/special-rules             controllers.Learn.specialRules
 GET   /wiki/elbow-horse                controllers.Main.movedPermanently(to = "https://wiki.lixiangqi.com/index.php/Elbow_horse")
 GET   /learn/special-rules/example/:id/:ply controllers.Learn.specialRulesExample(id: String, ply: Int)
 GET   /learn/ancient-manuals           controllers.Learn.ancientManuals
-GET   /$lang<en|zh>/learn/ancient-manuals controllers.Learn.ancientManualsLang(lang: Language)
-GET   /$lang<en|zh>/learn/special-rules controllers.Learn.specialRulesLang(lang: Language)
+GET   /$lang<\w\w\w?>/learn/ancient-manuals controllers.Learn.ancientManualsLang(lang: Language)
+GET   /$lang<\w\w\w?>/learn/special-rules controllers.Learn.specialRulesLang(lang: Language)
 GET   /learn/xiangqi-rankings           controllers.Learn.xiangqiRankings
+GET   /$lang<\w\w\w?>/learn/xiangqi-rankings controllers.Learn.xiangqiRankingsLang(lang: Language)
 POST  /learn/validate                  controllers.Learn.validate
 POST  /learn/score                     controllers.Learn.score
 POST  /learn/reset                     controllers.Learn.reset
@@ -762,7 +764,7 @@ POST  /coach/edit                      controllers.Coach.editApply
 POST  /upload/image/coach              controllers.Coach.pictureApply
 GET   /coach/:username                 controllers.Coach.show(username: UserStr)
 GET   /coach/:lang/:country/:order     controllers.Coach.search(lang: String, order, country: FlagCode, page: Int ?= 1)
-GET   /$lang<\w\w\w?>/coach            controllers.Coach.homeLang(lang: Language)
+GET   /$lang<\w\w\w?>/coach            controllers.Coach.homeLang(lang: Language, page: Int ?= 1)
 
 # Paste
 GET   /paste                           controllers.Importer.importGame
@@ -774,7 +776,7 @@ GET   /editor.json                     controllers.Editor.data
 POST  /editor/validate                 controllers.Editor.validate(variant: String)
 GET   /editor/*urlFen                  controllers.Editor.load(urlFen)
 GET   /editor                          controllers.Editor.index
-GET   /$lang<\w\w\w?>/editor           controllers.Editor.indexLang(lang: Language)
+GET   /$lang<\w\w\w?|zh-TW>/editor           controllers.Editor.indexLang(lang: Language)
 
 # Lichess Mobile
 GET   /api/mobile/home                 controllers.Api.mobileHome

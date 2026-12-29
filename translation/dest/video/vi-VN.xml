@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Các video cờ vua</string>
+  <string name="chessVideos">Video cờ tướng</string>
   <string name="allVideosAreFree">Tất cả video đều miễn phí cho mọi người.</string>
   <string name="selectTagsToFilter">Chọn thẻ để lọc video.</string>
   <string name="weHaveCarefullySelectedX">Cho đến nay chúng tôi đã lựa chọn cẩn thận %s video!</string>
-  <string name="freeChessVideos">Video cờ vua miễn phí</string>
-  <string name="xFreeCarefullyCurated">%s video cờ vua miễn phí, được tuyển chọn kỹ lưỡng</string>
-  <string name="xCuratedChessVideos">%s video được tuyển chọn</string>
+  <string name="freeChessVideos">Video cờ tướng miễn phí</string>
+  <string name="xFreeCarefullyCurated">%s video cờ tướng miễn phí được tuyển chọn kỹ lưỡng</string>
+  <string name="xCuratedChessVideos">%s video cờ tướng được tuyển chọn</string>
   <string name="xWithTagsY">%1$s video với thẻ %2$s</string>
   <string name="freeForAll">miễn phí hoàn toàn</string>
   <plurals name="nbVideosFound">

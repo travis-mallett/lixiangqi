@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <string name="globalChat">公共聊天室</string>
+  <string name="openInInbox">在收件匣中開啟</string>
+  <string name="error">無法完成此操作。請再試一次。</string>
   <string name="folderName">資料夾名稱</string>
   <string name="distinctPollOptions">投票選項不可重複。</string>
   <string name="blockedConversation">此對話已被封鎖。</string>

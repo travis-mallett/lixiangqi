@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="gatheringTitledPlayersBypassThisRestriction">有頭銜的棋手不受此限制。</string>
+  <string name="analyse404GameNotFound">404 - 找不到棋局</string>
+  <string name="analyseGameNotFound">找不到棋局</string>
+  <string name="openingTrainerPageTitle">象棋開局訓練</string>
+  <string name="openingTrainerDescription">為紅方或黑方建立開局庫，對照大師實戰中的不同應法，儲存自己選擇的變化。按複習計畫憑記憶走出每一步，熟悉開局著法。</string>
+  <string name="ancientManualsAncientManuals">古譜</string>
+  <string name="friendlySites">友好網站</string>
+  <string name="lobbyDiscord">Discord</string>
+  <string name="topNavLixiangqiTV">LiXiangQi 電視台</string>
+  <string name="topNavGamesDatabase">棋譜資料庫</string>
+  <string name="layoutRobotXiangqi">機器人象棋</string>
+  <string name="layoutLixiangqiUpdatesFeed">LiXiangQi 動態訂閱</string>
+  <string name="layoutModeration">網站管理</string>
+  <string name="layoutContent">內容</string>
+  <string name="layoutLi">li象棋</string>
+  <string name="layoutNavigation">導覽</string>
 </resources>

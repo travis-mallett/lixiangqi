@@ -1051,4 +1051,6 @@ Vous pouvez la rouvrir à cette adresse : %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Demande de diffusion refusée</string>
   <string name="streamerApplicationApprovedNotice">Demande de diffusion approuvée</string>
   <string name="streamerPageVisibleNotice">Votre page de diffusion est désormais visible par les autres utilisateurs</string>
+  <string name="openingTrainerPageTitle">Entraîneur d’ouvertures de xiangqi</string>
+  <string name="openingTrainerDescription">Créez votre répertoire d’ouvertures avec les rouges ou les noirs. Comparez les réponses des maîtres et rejouez vos variantes de mémoire à intervalles espacés.</string>
 </resources>

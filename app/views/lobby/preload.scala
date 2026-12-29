@@ -52,7 +52,7 @@ object preload:
           span(cls := "lobby__svg-icon lobby__svg-icon--computer", aria.hidden := "true"),
           trans.site.playAgainstComputer()
         ),
-        a(cls := "button button-metal lobby__action", href := routes.Puzzle.themes)(
+        a(cls := "button button-metal lobby__action", href := langHref(routes.Puzzle.themes))(
           span(cls := "lobby__svg-icon lobby__svg-icon--puzzle", aria.hidden := "true"),
           trans.site.puzzles()
         ),
@@ -60,7 +60,10 @@ object preload:
           span(dataIcon := SvgIcon.Challenge, aria.hidden := "true"),
           trans.site.challengeAFriend()
         ),
-        a(cls := "button button-metal lobby__action lobby__action--map", href := routes.Puzzle.course)(
+        a(
+          cls := "button button-metal lobby__action lobby__action--map",
+          href := langHref(routes.Puzzle.course)
+        )(
           span(cls := "map-ribbon")(trans.site.mapNew()),
           span(trans.site.puzzleMap()),
           span(cls := "map-badge")(trans.site.mapForBeginners())

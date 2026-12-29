@@ -1,5 +1,26 @@
 # Website and mobile reconciliation
 
+## 2026-12-29 - International search and public pages
+
+Reviewed both apps against website base `63d24ad521488cfdb9666f93257f5adf0c074c24`.
+Working tree Git blobs include `b0c0a2754706` (PageLinks), `98d8793150af` (VideoUi),
+`26a746c19beb` (ReplayIndex) and `8ca6ec712358` (board feedback).
+
+- **Adult**. The existing video library and official blog readers still accept
+  the HTML, language headers, pagination and watch links. The puzzle API is
+  unchanged. An isolated Flutter run passed 39 existing reader and board tests
+  and 10 parser checks with 22 responses from the staged website. Localized
+  encyclopedia links are web reading aids. The app already calls the Vietnamese
+  variant Cờ úp and opens its own reference links. No native change is required.
+- **Kids**. No public directory, encyclopedia, video or blog surface consumes
+  these pages. Four feedback priority tests passed. Both apps already request
+  the active effect asset on demand. Neither receives the browser preload policy,
+  and no shared artwork, gameplay, account or puzzle contract changed.
+
+Release the server, translation bundles and browser assets together. No app
+release, data migration or checkpoint advance is required. Existing pending
+items remain separate from this review.
+
 ## 2026-12-28 - Completed puzzle searches
 
 Black's i4e4 in 7Zi0d exposed a mismatched score line and best move

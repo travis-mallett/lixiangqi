@@ -1051,4 +1051,6 @@ Du kan åpne den igjen her: %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Streamer-søknaden er avslått</string>
   <string name="streamerApplicationApprovedNotice">Streamer-søknaden er godkjent</string>
   <string name="streamerPageVisibleNotice">Streamersiden din er nå synlig for andre</string>
+  <string name="openingTrainerPageTitle">Åpningstrener for xiangqi</string>
+  <string name="openingTrainerDescription">Bygg et åpningsrepertoar for rød eller svart. Sammenlign svar fra mesterpartier og spill variantene dine etter hukommelsen med mellomrom.</string>
 </resources>

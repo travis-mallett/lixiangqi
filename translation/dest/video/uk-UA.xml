@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Відео із шахів</string>
+  <string name="chessVideos">Відео про сянці</string>
   <string name="allVideosAreFree">Усі відео безкоштовні для кожного.</string>
   <string name="selectTagsToFilter">Виберіть теги, аби відфільтрувати відео.</string>
   <string name="weHaveCarefullySelectedX">Ми ретельно обрали %s відео!</string>
-  <string name="freeChessVideos">Безкоштовні відео із шахів</string>
-  <string name="xFreeCarefullyCurated">%s безкоштовних, ретельно обраних відео з шахів</string>
-  <string name="xCuratedChessVideos">%s ретельно обраних відео</string>
+  <string name="freeChessVideos">Безкоштовні відео про сянці</string>
+  <string name="xFreeCarefullyCurated">%s ретельно дібраних безкоштовних відео про сянці</string>
+  <string name="xCuratedChessVideos">%s дібраних відео про сянці</string>
   <string name="xWithTagsY">%1$s з тегами %2$s</string>
   <string name="freeForAll">безкоштовних для кожного</string>
   <plurals name="nbVideosFound">

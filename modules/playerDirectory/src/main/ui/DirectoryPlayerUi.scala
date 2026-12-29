@@ -19,13 +19,15 @@ final class DirectoryPlayerUi(
       trb.directoryPlayers.txt(),
       "players",
       page =>
-        page.canonical(
-          lila.core.data.Url(
-            routeUrl(routes.PlayerDirectory.index(players.currentPage, query.nonEmptyOption)).value +
-              (if order == DirectoryPlayerOrder.default then ""
-               else (if query.nonEmpty || players.currentPage > 1 then "&" else "?") + s"order=${order.key}")
-          )
-        )
+        if query.nonEmpty || players.currentPageResults.isEmpty || order == DirectoryPlayerOrder.follow then
+          page.flag(_.noRobots)
+        else
+          val base = routeUrl(routes.PlayerDirectory.index(players.currentPage)).value
+          val sort =
+            if order == DirectoryPlayerOrder.default then ""
+            else (if players.currentPage > 1 then "&" else "?") + s"order=${order.key}"
+          val canonical = lila.core.data.Url(base + sort)
+          page.graph(trb.directoryPlayers.txt(), trb.catalogPlayerDescription.txt(), canonical)
     )(
       cls := "directory-players",
       boxTop(
@@ -85,12 +87,15 @@ final class DirectoryPlayerUi(
       url: Int => Call,
       sortable: Boolean
   )(using ctx: Context) =
+    def orderedUrl(page: Int, sort: DirectoryPlayerOrder) =
+      val path = url(page).url
+      if sort == DirectoryPlayerOrder.default then path else addQueryParam(path, "order", sort.key)
     def header(label: Frag, o: DirectoryPlayerOrder) =
       if sortable then
         val current = o == order
         th(
           a(
-            href := current.not.option(addQueryParam(url(1).url, "order", o.key)),
+            href := current.not.option(orderedUrl(1, o)),
             cls := List("active" -> current)
           )(label)
         )
@@ -165,7 +170,7 @@ final class DirectoryPlayerUi(
           (players.currentPage > 1).option(
             a(
               cls := "button button-empty",
-              href := addQueryParam(url(players.currentPage - 1).url, "order", order.key)
+              href := orderedUrl(players.currentPage - 1, order)
             )(trs.previous())
           ),
           span(s"${players.currentPage} / ${players.nbPages}"),
@@ -173,7 +178,7 @@ final class DirectoryPlayerUi(
             a(
               cls := "button button-empty",
               rel := "next",
-              href := addQueryParam(url(np).url, "order", order.key)
+              href := orderedUrl(np, order)
             )(trs.next())
           )
         )

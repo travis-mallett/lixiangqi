@@ -1564,6 +1564,7 @@ Tutti i costi operativi, lo sviluppo e i contenuti sono finanziati esclusivament
   <string name="soundEffects">Effetti sonori</string>
   <string name="captureCheckAndCheckmateSounds">Suoni di cattura, scacco e scacco matto</string>
   <string name="chatNotificationSounds">Notifiche sonore della chat</string>
+  <string name="variantCatalogueTitle">Varianti dello xiangqi e giochi affini</string>
   <string name="otherVariantsIntro">Gioca contro i bot, sfida altri giocatori o esplora una posizione sulla scacchiera di analisi. In genere queste varianti hanno opzioni di aspetto proprie e non supportano classifiche, tornei o temi globali del sito. L’Elo stimato riflette i tuoi risultati contro altri giocatori nelle diverse varianti e con tutti i controlli del tempo. È una stima non ufficiale di LiXiangQi, solo per divertimento: non prenderla troppo sul serio!</string>
   <string name="creatingASimul">Creando una simultanea puoi giocare contemporaneamente contro più avversari.</string>
   <string name="uiTheme">Tema dell’interfaccia</string>

@@ -16,6 +16,7 @@ export class BoardFeedback {
   private effects: readonly BoardEffect[] = [];
   private lastTransition?: string;
   private announcedMove = false;
+  private hasInput = false;
   private readonly announcedEffects = new Set<BoardEffect>();
   private readonly imageCleanups: (() => void)[] = [];
   private destroyed = false;
@@ -34,6 +35,24 @@ export class BoardFeedback {
       this.root.addEventListener(appearanceChanged, this.prepareCalls);
     }
     if (!this.effects.length) return;
+    if (presentation.feedback.preloadOnInput && !this.hasInput) {
+      this.root.addEventListener('pointerdown', this.onInput, true);
+      this.root.addEventListener('keydown', this.onInput, true);
+    } else this.prepareImages();
+  }
+
+  private readonly onInput = (): void => {
+    this.hasInput = true;
+    this.stopListening();
+    this.prepareImages();
+  };
+
+  private stopListening(): void {
+    this.root.removeEventListener('pointerdown', this.onInput, true);
+    this.root.removeEventListener('keydown', this.onInput, true);
+  }
+
+  private prepareImages(): void {
     if (this.services.reducedMotion) {
       this.motionQuery = this.root.ownerDocument.defaultView?.matchMedia?.(
         '(prefers-reduced-motion: reduce)',
@@ -51,6 +70,7 @@ export class BoardFeedback {
   };
 
   private stopWarmup(): void {
+    this.stopListening();
     clearTimeout(this.warmup);
     this.motionQuery?.removeEventListener?.('change', this.preload);
     this.motionQuery = undefined;

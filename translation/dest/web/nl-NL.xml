@@ -1051,4 +1051,6 @@ Je kunt de klas hier opnieuw openen: %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Streamer-aanvraag afgewezen</string>
   <string name="streamerApplicationApprovedNotice">Streamer-aanvraag goedgekeurd</string>
   <string name="streamerPageVisibleNotice">Je streamerpagina is nu zichtbaar voor anderen</string>
+  <string name="openingTrainerPageTitle">Openingscoach voor xiangqi</string>
+  <string name="openingTrainerDescription">Stel je openingsrepertoire samen voor rood of zwart. Vergelijk antwoorden uit meesterpartijen en oefen je varianten uit het hoofd met gespreide herhaling.</string>
 </resources>

@@ -76,7 +76,13 @@ const editable = (
 ): VNode =>
   h('input', {
     key: value, // force to redraw on change, to visibly update the input value
-    attrs: { spellcheck: 'false', ...inputAttrs[name], maxlength: 140, value },
+    attrs: {
+      'aria-label': name || i18n.study.newTag,
+      spellcheck: 'false',
+      ...inputAttrs[name],
+      maxlength: 140,
+      value,
+    },
     hook: onInsert<HTMLInputElement>(el => {
       el.onblur = () => el.checkValidity() && submit(name, el.value, el);
       el.onkeydown = enter(() => el.blur());
@@ -131,6 +137,7 @@ const fixedValue = (value: string) => h('span', value);
 
 function syncTagInput(select: HTMLSelectElement): HTMLInputElement {
   const input = select.closest('tr')!.querySelector('input')!;
+  input.setAttribute('aria-label', select.value || i18n.study.newTag);
   const attrs = inputAttrs[select.value];
   if (attrs?.pattern) input.pattern = String(attrs.pattern);
   else input.removeAttribute('pattern');
@@ -161,6 +168,7 @@ export function renderPgnTags(tags: TagsForm, showRatings: boolean): VNode {
       h(
         'select.button.button-metal',
         {
+          attrs: { 'aria-label': i18n.study.newTag },
           hook: {
             ...onInsert<HTMLSelectElement>(select => {
               syncTagInput(select);

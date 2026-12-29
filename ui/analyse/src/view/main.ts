@@ -67,6 +67,7 @@ function analyseView(ctrl: AnalyseCtrl, deps?: typeof studyDeps): VNode {
   if (ctrl.isWorkspace()) {
     return renderMain(
       ctx,
+      ctrl.synthetic && hl('h1.analyse__title', i18n.site.xiangqiAnalysisTitle),
       ctrl.keyboardHelp && keyboardView(ctrl),
       renderLocalWorkspaceModal(ctrl),
       renderBoard(ctx),

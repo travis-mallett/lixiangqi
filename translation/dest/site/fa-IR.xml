@@ -1257,6 +1257,7 @@
   <string name="soundEffects">جلوه‌های صوتی</string>
   <string name="captureCheckAndCheckmateSounds">صدای گرفتن مهره، کیش و مات</string>
   <string name="chatNotificationSounds">اعلان‌های گفتگو</string>
+  <string name="variantCatalogueTitle">گونه‌های شطرنج چینی و بازی‌های مشابه</string>
   <string name="otherVariantsIntro">با ربات‌ها بازی کنید، دیگران را به چالش بکشید یا موقعیتی را روی صفحهٔ تحلیل بررسی کنید. این گونه‌ها معمولاً تنظیمات ظاهری خود را دارند و از حریف‌یابی امتیازی، مسابقات یا پوسته‌های سراسری سایت پشتیبانی نمی‌کنند. الوی تخمینی شما بر اساس عملکردتان در برابر دیگران در هر گونهٔ بازی و در همهٔ زمان‌بندی‌هاست. این برآورد غیررسمی LiXiangQi فقط برای سرگرمی است. آن را خیلی جدی نگیرید!</string>
   <string name="creatingASimul">با ساخت بازی هم‌زمان می‌توانید در یک زمان با چند حریف بازی کنید.</string>
   <string name="uiTheme">پوستهٔ رابط کاربری</string>

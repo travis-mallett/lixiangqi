@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Sakkvideók</string>
+  <string name="chessVideos">Kínai sakkvideók</string>
   <string name="allVideosAreFree">Az összes videó ingyenes mindenkinek.</string>
   <string name="selectTagsToFilter">Szűrés címkékkel.</string>
   <string name="weHaveCarefullySelectedX">Idáig %s igényesen válogatott videó!</string>
-  <string name="freeChessVideos">Ingyenes sakkvideók</string>
-  <string name="xFreeCarefullyCurated">%s ingyenes, igényesen válogatott sakkvideó</string>
-  <string name="xCuratedChessVideos">%s igényesen válogatott sakkvideó</string>
+  <string name="freeChessVideos">Ingyenes kínai sakkvideók</string>
+  <string name="xFreeCarefullyCurated">%s gondosan válogatott, ingyenes kínai sakkvideó</string>
+  <string name="xCuratedChessVideos">%s válogatott kínai sakkvideó</string>
   <string name="xWithTagsY">%1$s címkékkel %2$s</string>
   <string name="freeForAll">ingyenes mindenkinek</string>
   <plurals name="nbVideosFound">
@@ -20,4 +20,6 @@
   <string name="videoNotFound">Nem találtunk videókat!</string>
   <string name="xByY">%1$s %2$s által</string>
   <string name="allNbVideoTags">Minden %s videó címke</string>
+  <string name="browseByLevel">Böngéssz a kínai sakkvideók között szint és témakör szerint.</string>
+  <string name="seeAll">Összes megtekintése</string>
 </resources>

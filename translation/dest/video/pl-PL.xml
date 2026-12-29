@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Filmy o szachach</string>
+  <string name="chessVideos">Filmy o xiangqi</string>
   <string name="allVideosAreFree">Wszystkie filmy są darmowe dla wszystkich.</string>
   <string name="selectTagsToFilter">Wybierz tagi do filtrowania filmów.</string>
   <string name="weHaveCarefullySelectedX">Do tej pory wybraliśmy starannie %s filmów!</string>
-  <string name="freeChessVideos">Darmowe filmy o szachach</string>
-  <string name="xFreeCarefullyCurated">%s darmowych, starannie wyselekcjonowanych filmów o szachach</string>
-  <string name="xCuratedChessVideos">%s wyselekcjonowanych filmów o szachach</string>
+  <string name="freeChessVideos">Darmowe filmy o xiangqi</string>
+  <string name="xFreeCarefullyCurated">%s starannie wybranych darmowych filmów o xiangqi</string>
+  <string name="xCuratedChessVideos">%s wybranych filmów o xiangqi</string>
   <string name="xWithTagsY">%1$s filmów z tagami %2$s</string>
   <string name="freeForAll">za darmo dla wszystkich</string>
   <plurals name="nbVideosFound">

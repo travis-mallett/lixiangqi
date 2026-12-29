@@ -1352,6 +1352,7 @@
   <string name="soundEffects">Звукові ефекти</string>
   <string name="captureCheckAndCheckmateSounds">Звуки взяття, шаху й мату</string>
   <string name="chatNotificationSounds">Звуки сповіщень чату</string>
+  <string name="variantCatalogueTitle">Варіанти сянці й споріднені ігри</string>
   <string name="otherVariantsIntro">Грайте з ботами, викликайте інших гравців або досліджуйте позиції на дошці аналізу. Ці варіанти зазвичай мають власне оформлення й не підтримують рейтингових черг, турнірів або загальних тем сайту. Орієнтовний Ело показує ваші результати проти інших гравців за всіх режимів контролю часу в кожному варіанті. Це неофіційна оцінка LiXiangQi для розваги. Ставтеся до неї легко!</string>
   <string name="creatingASimul">Сеанс одночасної гри дає змогу грати одразу з кількома суперниками.</string>
   <string name="uiTheme">Тема інтерфейсу</string>

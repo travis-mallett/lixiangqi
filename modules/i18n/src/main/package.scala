@@ -15,5 +15,5 @@ private val lichessCodes: Map[String, Lang] = Map(
   "fp" -> Lang("frp", "IT"),
   "jb" -> Lang("jbo", "EN"),
   "kb" -> Lang("kab", "DZ"),
-  "tc" -> Lang("zh", "CN")
+  "tc" -> Lang("zh", "TW")
 )

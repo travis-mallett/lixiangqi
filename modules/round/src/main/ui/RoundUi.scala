@@ -17,6 +17,7 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
       .i18n(_.preferences)
       .i18nOpt(ctx.blind, _.nvui)
       .css("round")
+      .flag(_.noRobots)
       .flag(_.zoom)
       .flag(_.crossSiteIsolation)
       .csp(_.withPeer.withWebAssembly)
@@ -25,7 +26,7 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
     OpenGraph(
       image = cdnUrl(routes.Export.gameThumbnail(pov.gameId, None, None).url).some,
       title = titleGame(pov.game),
-      url = routeUrl(routes.Round.watcher(pov.gameId, pov.color)),
+      url = routeUrl(routes.Round.watcher(pov.gameId, chess.White)),
       description = describePov(pov)
     )
 

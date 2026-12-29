@@ -7,7 +7,7 @@ import lila.common.Json.given
 import lila.ui.*
 import lila.xiangqi.GameVariant
 
-import ScalatagsTemplate.{ *, given }
+import ScalatagsTemplate.*
 
 final class BoardEditorUi(helpers: Helpers):
   import helpers.{ *, given }
@@ -15,6 +15,7 @@ final class BoardEditorUi(helpers: Helpers):
   def apply(fen: Option[String], orientation: Option[String], variant: GameVariant)(using Context) =
     Page(trans.site.xiangqiEditorTitle.txt())
       .hrefLangs(LangPath(routes.Editor.index))
+      .flag(_.noRobots, fen.isDefined)
       .js(
         PageModule(
           "editor",
@@ -31,8 +32,8 @@ final class BoardEditorUi(helpers: Helpers):
       )
       .append(
         ToolIntro(trans.site.xiangqiEditorTitle.txt(), trans.site.xiangqiEditorDescription.txt())(
-          a(href := routes.UserAnalysis.index)(trans.site.analysis()),
-          a(href := routes.Cms.variantHome)(trans.site.variants())
+          a(href := langHref(routes.UserAnalysis.index))(trans.site.analysis()),
+          a(href := langHref(routes.Cms.variantHome))(trans.site.variants())
         )
       ):
         main(id := "board-editor")(
@@ -50,7 +51,9 @@ final class BoardEditorUi(helpers: Helpers):
   )(using ctx: Context) =
     Json
       .obj(
-        "baseUrl" -> routeUrl(routes.Editor.index),
+        "baseUrl" -> pathUrl(langHref(routes.Editor.index)),
+        "analysisUrl" -> langHref(routes.UserAnalysis.index),
+        "lobbyUrl" -> langHref(routes.Lobby.home),
         "startFen" -> variant.startFen,
         "variant" -> variant.key,
         "options" -> Json.obj("orientation" -> orientation.getOrElse("red")),

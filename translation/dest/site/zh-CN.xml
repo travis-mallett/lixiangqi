@@ -1073,7 +1073,7 @@
     <string name="signupCountryOptOut">不提供</string>
   <string name="customColors">自定义颜色</string>
   <string name="xiangqiAnalysisTitle">象棋分析棋盘</string>
-  <string name="xiangqiAnalysisDescription">用 Pikafish 分析象棋对局，探索开局走法并建立变化分支。导入棋谱或 FEN 局面，以 WXF 或中文记谱回放着法，并保存分析。</string>
+  <string name="xiangqiAnalysisDescription">用皮卡鱼（Pikafish）复盘中国象棋对局，研究布局和后续变化。可导入棋谱或 FEN 局面，用中文或 WXF 记谱法回放着法并保存分析。</string>
   <string name="xiangqiEditorTitle">象棋局面编辑器</string>
   <string name="xiangqiEditorDescription">通过摆放和移动棋子设置象棋局面，选择行棋方并复制 FEN。将局面打开到分析棋盘，探索后续着法。各象棋变体使用各自的棋盘和规则。</string>
   <string name="xiangqiDatabaseTitle">象棋棋谱库</string>
@@ -1081,7 +1081,7 @@
   <string name="xiangqiNotationDescription">学习阅读和书写 WXF 或中文象棋记谱。根据记谱走棋，或为棋盘上展示的着法写出记谱；可选择任一方视角，进行限时或不限时练习。</string>
   <string name="xiangqiPuzzlesTitle">象棋战术题</string>
   <string name="xiangqiPuzzlesDescription">寻找最佳着法，练习象棋战术。解答杀棋和得子组合，查看解答，并选择主题来训练特定战术。</string>
-  <string name="xiangqiPuzzleThemesDescription">探索象棋杀法和战术主题。阅读已发布的课程，回放示例，并通过已发布的习题练习相应主题。</string>
+  <string name="xiangqiPuzzleThemesDescription">按杀法和战术练习中国象棋。从双车错、马后炮等基本杀法入手，先看示例，再到棋盘上解题。</string>
   <string name="ancientXiangqiManuals">象棋古谱</string>
   <string name="xiangqiSpecialRules">象棋特殊规则</string>
   <string name="xiangqiEncyclopedia">象棋百科</string>
@@ -1369,7 +1369,8 @@
   <string name="soundEffects">音效</string>
   <string name="captureCheckAndCheckmateSounds">吃子、将军和将死音效</string>
   <string name="chatNotificationSounds">聊天通知音</string>
-  <string name="otherVariantsIntro">您可以与电脑对弈、挑战其他棋手，或在分析棋盘上研究局面。这些变体通常各有自己的外观选项，不支持计分匹配、比赛或全站主题。预估 Elo 反映您在各个变体中、各种用时下与真人交手的表现。这只是 LiXiangQi 提供的非正式估算，供娱乐参考，不必太当真！</string>
+  <string name="variantCatalogueTitle">象棋变体与相关棋类</string>
+  <string name="otherVariantsIntro">了解揭棋、暗棋、斗兽棋和朝鲜象棋的玩法。您可以与电脑对弈、挑战其他棋手，或在分析棋盘上研究局面。这些变体通常各有自己的外观选项，不支持计分匹配、比赛或全站主题。预估 Elo 反映您在各个变体中、各种用时下与真人交手的表现。这只是 LiXiangQi 提供的非正式估算，供娱乐参考，不必太当真！</string>
   <string name="creatingASimul">创建车轮战后，您可以同时与多位对手下棋。</string>
   <string name="uiTheme">界面主题</string>
   <string name="boardStyle">棋盘样式</string>
@@ -1867,4 +1868,26 @@ LiXiangQi 可能无法正常运行。</string>
   <string name="toastEditorResizeHint">拖动图片边缘来调整大小。</string>
   <string name="toastEditorUnsupportedImage">不支持图片“%s”</string>
   <string name="analysisEvalNodes">%1$s · 已搜索 %2$s 个节点</string>
+  <string name="puzzleMap">象棋闯关</string>
+  <string name="mapForBeginners">适合新手</string>
+  <string name="mapNew">新</string>
+  <string name="mapSolve">开始解题</string>
+  <string name="mapSignIn">登录保存进度</string>
+  <string name="mapFinished">旅程完成</string>
+  <string name="mapStep">关卡</string>
+  <string name="mapScroll">地图</string>
+  <string name="mapWatch">查看地图</string>
+  <string name="mapContinuous">连续解题</string>
+  <string name="mapLocked">请先完成当前关卡。</string>
+  <string name="mapCorrect">答对了！</string>
+  <string name="mapTurn">找出制胜的一步。</string>
+  <string name="mapSaveError">进度保存失败，请重试。</string>
+  <string name="mapLoadError">无法加载闯关地图。</string>
+  <string name="puzzleMapTitle">象棋闯关练习</string>
+  <string name="puzzleMapDescription">跟着地图一步步学象棋杀法，在棋盘上找出制胜着法。适合初学者，登录后可保存闯关进度。</string>
+  <string name="officialBlogTitle">象棋教程与资讯</string>
+  <string name="officialBlogDescription">从象棋入门到布局与残局，阅读 LiXiangQi 的实战讲解，了解象棋的历史和文化。</string>
+  <string name="publicStudiesDescription">浏览棋友公开分享的象棋研究，回放带评注的棋局，对比不同走法及其变化。</string>
+  <string name="swissTournamentsDescription">查看 LiXiangQi 团队正在进行和即将开始的象棋瑞士制比赛，了解如何按积分编排对手。</string>
+  <string name="faqSiteDescription">查看 LiXiangQi 常见问题的解答，了解象棋等级分、公平竞赛、账号管理、快捷键和参与网站建设的方法。</string>
 </resources>

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Videoclipuri despre șah</string>
+  <string name="chessVideos">Videoclipuri despre șahul chinezesc</string>
   <string name="allVideosAreFree">Toate videoclipurile sunt gratuite pentru toată lumea.</string>
   <string name="selectTagsToFilter">Selectați etichetele pentru a filtra videoclipurile.</string>
   <string name="weHaveCarefullySelectedX">Am selectat cu atenție %s (de) videoclipuri până acum!</string>
-  <string name="freeChessVideos">Videoclipuri gratuite despre șah</string>
-  <string name="xFreeCarefullyCurated">%s (de) videoclipuri de șah gratuite, atent selectate</string>
-  <string name="xCuratedChessVideos">%s (de) videoclipuri de șah selectate</string>
+  <string name="freeChessVideos">Videoclipuri gratuite despre șahul chinezesc</string>
+  <string name="xFreeCarefullyCurated">%s videoclipuri gratuite și atent selectate despre șahul chinezesc</string>
+  <string name="xCuratedChessVideos">%s videoclipuri selectate despre șahul chinezesc</string>
   <string name="xWithTagsY">%1$s cu etichetele %2$s</string>
   <string name="freeForAll">gratuite pentru toți</string>
   <plurals name="nbVideosFound">
@@ -21,4 +21,6 @@
   <string name="videoNotFound">Videoclipul nu a fost găsit!</string>
   <string name="xByY">%1$s de %2$s</string>
   <string name="allNbVideoTags">Toate cele %s (de) etichetele</string>
+  <string name="browseByLevel">Explorează videoclipurile despre șahul chinezesc după nivel și subiect.</string>
+  <string name="seeAll">Vezi toate</string>
 </resources>

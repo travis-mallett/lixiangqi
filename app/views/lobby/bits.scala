@@ -121,7 +121,7 @@ object bits:
           li(trans.site.drawRatingChange())
         ),
         p(cls := "lobby__leaderboard__rating-more")(
-          a(href := routes.Learn.xiangqiRankings)(trans.site.learnMoreRanks())
+          a(href := langHref(routes.Learn.xiangqiRankings))(trans.site.learnMoreRanks())
         )
       ),
       div(
@@ -148,7 +148,7 @@ object bits:
               li(trans.perfStat.fromXToY("专1-1", "专3-3"))
             ),
             p(cls := "lobby__leaderboard__rating-more")(
-              a(href := routes.Learn.xiangqiRankings)(trans.site.learnMoreRanks())
+              a(href := langHref(routes.Learn.xiangqiRankings))(trans.site.learnMoreRanks())
             )
           )
       ),

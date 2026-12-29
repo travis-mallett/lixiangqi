@@ -1,4 +1,5 @@
 import {
+  type BoardServices,
   miniXiangqi,
   positionFromFen,
   positionToFen,
@@ -109,21 +110,66 @@ function miniFixture(): ImportedMoveTree {
     ],
   };
 }
-function mountTree(root: Awaited<ReturnType<typeof loadViewerTree>>) {
+function mountTree(
+  root: Awaited<ReturnType<typeof loadViewerTree>>,
+  services: BoardServices = { assetUrl: path => `/assets/${path}`, reducedMotion: () => true },
+) {
   mock.method(Image.prototype, 'decode', async () => {});
   const element = document.createElement('div');
   document.body.append(element);
-  const viewer = new GameViewer(element, {
-    root,
-    labels,
-    services: { assetUrl: path => `/assets/${path}`, reducedMotion: () => true },
-  });
+  const viewer = new GameViewer(element, { root, labels, services });
   viewers.push(viewer);
   return viewer;
 }
 function mount() {
   return mountTree(importedViewerTree(fixture()));
 }
+
+function captureTree() {
+  const tree = fixture();
+  const start = positionFromFen(tree.initialFen, standardXiangqi);
+  const capture = recordedPosition(start, 'b3b10', 'black');
+  tree.children = [
+    {
+      move: 'b3b10',
+      notation: 'C8+7',
+      state: { ...state(positionToFen(capture, standardXiangqi), 1), capture: true },
+      annotations: { comments: [], shapes: [] },
+      children: [],
+    },
+  ];
+  return importedViewerTree(tree);
+}
+
+test('an idle replay skips animations and a capture requests only its own effect', async t => {
+  const requests = t.mock.method(globalThis, 'fetch', async () => new Response('image bytes'));
+  const viewer = mountTree(captureTree(), { assetUrl: path => `/viewer-replay/${path}` });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(requests.mock.callCount(), 0);
+  viewer.element.querySelector<HTMLButtonElement>('button[data-act="next"]')!.click();
+  assert.equal(viewer.position().move, 'b3b10');
+  assert.equal(requests.mock.callCount(), 1);
+  assert.match(String(requests.mock.calls[0].arguments[0]), /\/capture\/animation\.webp$/);
+});
+
+test('the explorer can add a first move with feedback to an empty game', async t => {
+  const requests = t.mock.method(globalThis, 'fetch', async () => new Response('image bytes'));
+  const root = captureTree();
+  const capture = root.children.pop()!;
+  const viewer = new GameViewer(document.createElement('div'), {
+    root,
+    labels,
+    canExtend: true,
+    services: { assetUrl: path => `/viewer-explorer/${path}` },
+  });
+  viewers.push(viewer);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(requests.mock.callCount(), 0);
+  root.children.push(capture);
+  viewer.go(capture);
+  assert.equal(requests.mock.callCount(), 1);
+  assert.match(String(requests.mock.calls[0].arguments[0]), /\/capture\/animation\.webp$/);
+});
 
 test('Jieqi replay widgets share the capture tray, concealment styling, and ply navigation', () => {
   const tree = fixture();
@@ -402,6 +448,7 @@ test('teaching diagrams can omit generals and retain square/circle annotations w
   assert.equal(root.position.pieces.size, 0);
   assert.equal(root.children.length, 0);
   assert.equal(root.marks[0].brush, 'blue');
+  assert.ok(root.marks[1].svg);
   assert.match(root.marks[1].svg, /<rect/);
 });
 
@@ -415,11 +462,17 @@ test('external embeds reject catalogue diagrams and nested variations while inte
   assert.equal((await loadEmbedTree({ tree: miniFixture() })).position.board, 'minixiangqi');
 });
 
-test('a diagram with nothing to replay shows the board alone', async () => {
-  const viewer = mountTree(await loadViewerTree({ initialFen: '9/9/9/9/9/9/9/9/9/9 w' }));
+test('a diagram shows only the board and never preloads animations on touch', async t => {
+  const requests = t.mock.method(globalThis, 'fetch', async () => new Response('image bytes'));
+  const viewer = mountTree(await loadViewerTree({ initialFen: '9/9/9/9/9/9/9/9/9/9 w' }), {
+    assetUrl: path => `/viewer-diagram/${path}`,
+  });
   assert.equal(viewer.element.classList.contains('xiangqi-viewer--solo'), true);
   assert.equal(viewer.element.querySelector('.xiangqi-viewer__moves'), null);
   assert.equal(viewer.element.querySelector('.xiangqi-viewer__controls'), null);
+  viewer.element.querySelector('cg-board')!.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(requests.mock.callCount(), 0);
 });
 
 test('a diagram keeps its note beside the board', async () => {

@@ -1183,6 +1183,7 @@ Kosongkan untuk memulai permainan dari posisi awal yang normal.</string>
   <string name="captureCheckAndCheckmateSounds">Suara tangkapan, skak, dan skakmat</string>
   <string name="chatNotificationSounds">Bunyi notifikasi obrolan</string>
   <string name="allSquaresOfTheBoard">Semua petak</string>
+  <string name="variantCatalogueTitle">Varian Xiangqi dan Permainan Sejenis</string>
   <string name="otherVariantsIntro">Main melawan bot, tantang pemain lain, atau jelajahi posisi di papan analisis. Varian ini umumnya memiliki pengaturan tampilan sendiri dan tidak mendukung kelompok tanding berperingkat, turnamen, atau tema seluruh situs. Perkiraan Elo menunjukkan performa Anda melawan pemain lain dalam setiap varian di semua kontrol waktu. Angka ini adalah perkiraan tidak resmi dari LiXiangQi untuk hiburan.</string>
   <string name="creatingASimul">Dalam partai simultan, Anda bisa bermain melawan beberapa lawan sekaligus.</string>
   <string name="keyCycleSelectedVariation">Beralih di antara variasi</string>

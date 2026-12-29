@@ -214,7 +214,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
 
   def official(posts: Paginator[UblogPost.PreviewPost])(using ctx: Context) =
     list(
-      title = trans.site.blog.txt(),
+      title = trans.site.officialBlogTitle.txt(),
       posts = posts,
       menuItem = "official",
       // A negotiated archive must keep its original path on every page, including mobile display reads.
@@ -222,12 +222,16 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
         if ctx.req.path == routes.Ublog.official().url then routes.Ublog.official(p) else officialBlogCall(p),
       onEmpty = trans.ublog.noPostsInThisBlogYet(),
       header = boxTop(
-        h1(trans.ublog.officialBlog()),
+        h1(trans.site.officialBlogTitle()),
         div(cls := "box__top__actions")(
           ctx.me.filter(_ => Granter.opt(_.PublishOfficialBlog)).map(me => newPostLink(me.value)),
           atomUi.atomLink(routes.Ublog.officialAtom)
         )
       ).some
+    ).graph(
+      trans.site.officialBlogTitle.txt(),
+      trans.site.officialBlogDescription.txt(),
+      routeUrl(routes.Ublog.official(posts.currentPage))
     ).hrefLangs(LangPath(routes.Ublog.official(posts.currentPage)))
       .copy(atomLinkTag =
         link(href := routes.Ublog.officialAtom, st.title := trans.ublog.officialBlog.txt()).some
@@ -302,6 +306,7 @@ final class UblogUi(helpers: Helpers, atomUi: AtomUi, modMenu: Context ?=> Frag)
   )(using Context) =
     import BlogsBy.*
     Page(trans.web.ublogSearch.txt())
+      .flag(_.noRobots)
       .css("bits.ublog")
       .js(paginator.exists(_.hasNextPage).option(infiniteScrollEsmInit)):
         main(cls := "page-menu")(

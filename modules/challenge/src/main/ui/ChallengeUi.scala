@@ -21,6 +21,7 @@ final class ChallengeUi(helpers: Helpers):
   ) =
     val title = challengeTitle(c)
     Page(title)
+      .flag(_.noRobots)
       .graph(
         title = title,
         url = routeUrl(routes.Round.watcher(c.gameId, Color.white)),

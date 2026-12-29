@@ -1349,6 +1349,7 @@ Nechte toto pole prázdné, pokud chcete začínat z běžného základního pos
   <string name="soundEffects">Zvukové efekty</string>
   <string name="captureCheckAndCheckmateSounds">Zvuky sebrání, šachu a matu</string>
   <string name="chatNotificationSounds">Zvuky oznámení chatu</string>
+  <string name="variantCatalogueTitle">Varianty siang-čchi a příbuzné hry</string>
   <string name="otherVariantsIntro">Hrajte proti počítači, vyzvěte jiné hráče nebo si prohlédněte pozici na analytické desce. Tyto varianty obvykle mají vlastní vzhled a nenabízejí hodnocené skupiny, turnaje ani motivy společné pro celý web. Odhad Elo vychází z vašich výsledků proti lidem v dané variantě ve všech tempech hry. Je to neoficiální odhad LiXiangQi pro zábavu.</string>
   <string name="creatingASimul">V simultánce můžete hrát proti více soupeřům najednou.</string>
   <string name="uiTheme">Motiv rozhraní</string>

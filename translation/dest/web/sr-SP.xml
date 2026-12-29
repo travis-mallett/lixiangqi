@@ -1053,4 +1053,6 @@
   <string name="streamerApplicationDeclinedNotice">Пријава за стримера је одбијена</string>
   <string name="streamerApplicationApprovedNotice">Пријава за стримера је одобрена</string>
   <string name="streamerPageVisibleNotice">Твоја страница стримера сада је видљива другима</string>
+  <string name="openingTrainerPageTitle">Вежбање отварања у сјангћију</string>
+  <string name="openingTrainerDescription">Састави репертоар отварања за црвене или црне. Упореди одговоре из мајсторских партија и у размацима одигравај своје варијанте по сећању.</string>
 </resources>
