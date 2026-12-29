@@ -190,6 +190,7 @@ export default class XiangqiPuzzleEngine {
           search: {
             movetime,
             puzzleMate: remaining || undefined,
+            ...(request.root && !remaining && { puzzleExact: true }),
           },
           multiPv: XIANGQI_PUZZLE_ENGINE_MULTIPV,
           threads: puzzleEngineThreads(undefined, remaining),

@@ -55,8 +55,12 @@ can terminate the engine.
 
 The browser and adult mobile app compile the same `scripts/pikafish/mate`
 sources. Their compact attack tables implement the same geometry for all modes.
-Only ordinary off-tree mate adjudication requests the additional search mode.
-Normal analysis, hints and tactics use ordinary UCI search.
+Timed single-PV puzzle checks use `go movetime 1000 puzzleexact` followed by
+the legal root moves (`searchmoves`). Each worker keeps its last exact completed
+iteration. Once the workers stop, the winner supplies both the final score line
+and best move. Without a completed line, return `bestmove (none)`. Bounded
+mate requests enable the same fallback automatically. A verified proof always
+takes priority. Analysis and ordinary bot searches keep their usual behavior.
 
 For an unrestricted position after the player moves, use one principal variation,
 all legal defenses and `go movetime 2000 puzzlemate R`. In the clients,

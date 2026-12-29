@@ -77,6 +77,22 @@ console.log(`WASM heap after NNUE load and two-thread search: ${heapMiB.toFixed(
 // A real deviation from Q40Cz. After e9e8 the attacker wins immediately.
 // After e9d9 there are two further defenses and the longest takes three turns.
 engine.uci('setoption name MultiPV value 1');
+// 7Zi0d, Black i4e4. The old bridge could pair g5g6's score with d2d6.
+for (const threads of [1, 2, 4]) {
+  engine.uci('setoption name Threads value ' + threads);
+  for (const budget of [500, 1000, 1000]) {
+    engine.uci('position fen 4k4/9/9/p7p/4P1C2/P8/2n5c/3CBK3/4A4/3A2B2 b - - 7 44 moves i3e3');
+    const result = await search('go movetime ' + budget + ' puzzleexact');
+    const last = result.at(-2);
+    if (
+      !last?.includes(' score ') ||
+      last.includes('bound') ||
+      last.split(' pv ')[1]?.split(' ')[0] !== result.at(-1)?.split(' ')[1]
+    )
+      throw new Error('Incoherent final result for 7Zi0d: ' + result.slice(-2).join(' / '));
+  }
+}
+engine.uci('setoption name Threads value 2');
 const puzzle =
   'position fen 2baka1N1/9/4b2c1/6p1p/3R5/2PN2P2/4P3P/4C4/5R3/rpBAKAB2 b - - 2 19 moves a0a9 d5d9';
 for (const [turns, expected, line] of [

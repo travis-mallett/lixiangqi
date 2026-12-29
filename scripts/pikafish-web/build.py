@@ -96,12 +96,20 @@ def main() -> None:
             cwd=source,
         )
         # Browser and native playback compile the same solver and worker hooks.
-        patch = MATE / "puzzle.patch"
-        if subprocess.run(
-            ["git", "apply", "--reverse", "--check", patch],
-            cwd=source, capture_output=True,
-        ).returncode:
-            run("git", "apply", patch, cwd=source)
+        # Apply in order to a clean source checkout. The second patch touches
+        # the first one's context, so check it before attempting either patch.
+        final = MATE / "completed-iterations.patch"
+        def applied(patch: Path) -> bool:
+            return subprocess.run(
+                ["git", "apply", "--reverse", "--check", patch],
+                cwd=source, capture_output=True,
+            ).returncode == 0
+
+        if not applied(final):
+            base = MATE / "puzzle.patch"
+            if not applied(base):
+                run("git", "apply", base, cwd=source)
+            run("git", "apply", final, cwd=source)
 
     for header in MATE_HEADERS:
         shutil.copy2(MATE / header, source / "src" / header)
@@ -197,7 +205,7 @@ def main() -> None:
     )
     (args.build_dir / "SOURCE.txt").write_text(
         f"Pikafish source: {REPOSITORY}\nTag: {TAG}\nCommit: {COMMIT}\n"
-        "Modified by LiXiangQi contributors on 2026-12-19 for browser execution, bounded network loading and puzzle search.\n"
+        "Modified by LiXiangQi contributors on 2026-12-28 for browser execution, bounded network loading and puzzle search.\n"
         "Full corresponding source, patch and build instructions: pikafish-source.tar.gz (beside this file).\n"
         "Engine and browser modifications: GPL-3.0-or-later; see COPYING.txt and AUTHORS.\n"
         "Network: separate terms in NNUE-License.md; commercial use requires permission.\n",
@@ -235,7 +243,7 @@ def package_source(source: Path, destination: Path) -> None:
     )
     files.extend(
         (MATE / name, f"scripts/pikafish/mate/{name}")
-        for name in ("puzzle.patch", *MATE_HEADERS)
+        for name in ("puzzle.patch", "completed-iterations.patch", *MATE_HEADERS)
     )
     # Source of the small generated safety table, without its large scratch files.
     files.extend(
