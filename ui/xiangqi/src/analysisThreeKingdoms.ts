@@ -34,6 +34,7 @@ import {
 } from 'lib/board';
 import { createArrowCadence } from 'lib/ceval';
 import { MoveTreeView } from 'lib/treeView';
+import { bookmarkButton } from 'lib/view/bookmark';
 
 import { bindAnalysisInterfaceControls } from './analysisInterfaceControls';
 import { bindAnalysisKeyboard } from './analysisKeyboard';
@@ -118,6 +119,7 @@ class Analysis {
   private lineRun?: { tree: Tree; request: number };
   private readonly moves = required('#xiangqi-moves');
   private readonly message = required('#xiangqi-status');
+  private readonly bookmarks = el('div', 'bookmark-actions');
   private readonly encoded = required<HTMLTextAreaElement>('#xiangqi-fen');
   private readonly comment = el('textarea');
   private model: KingdomAnalysisTree;
@@ -286,6 +288,8 @@ class Analysis {
     });
     const underboard = required('.xiangqi-analysis__underboard');
     required('.xiangqi-analysis__fen label').textContent = t.position;
+    if (document.body.dataset.user && !document.body.classList.contains('kid'))
+      required('.xiangqi-analysis__fen').before(this.bookmarks);
     required('#xiangqi-copy-fen').textContent = t.share;
     required('#xiangqi-copy-fen').onclick = () => void this.share();
     required('#xiangqi-load-fen').onclick = () => {
@@ -415,6 +419,28 @@ class Analysis {
       interaction(node.state, move => this.play(move), node.state.turn, this.bootstrap.preferences),
     );
     this.encoded.value = node.state.position;
+    if (this.bookmarks.isConnected) {
+      const id = this.tabs.find(tab => tab.id === this.activeId)?.gameId;
+      const ref = id && !id.startsWith('local-') ? id : '';
+      const star = bookmarkButton(
+        {
+          kind: 'position',
+          source: ref ? 'game' : 'analysis',
+          ref,
+          variant: 'threeKingdoms',
+          fen: node.state.position,
+          ply: node.state.ply,
+        },
+        i18n.site.bookmarkPosition,
+      );
+      star.textContent = i18n.site.bookmarkPosition;
+      this.bookmarks.replaceChildren(star);
+      if (ref) {
+        const game = bookmarkButton({ kind: 'game', ref }, i18n.site.bookmarkThisGame);
+        game.textContent = i18n.site.bookmarkThisGame;
+        this.bookmarks.prepend(game);
+      }
+    }
     this.comment.value = node.comment;
     this.message.textContent = i18n.threeKingdoms.turn(i18n.threeKingdoms[node.state.turn]);
     this.model = new KingdomAnalysisTree(this.tree);

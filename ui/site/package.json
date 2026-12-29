@@ -11,6 +11,7 @@
   "build": {
     "bundle": [
       "src/site.*Embed.ts",
+      "src/site.bookmarks.ts",
       "src/site.ts"
     ]
   }

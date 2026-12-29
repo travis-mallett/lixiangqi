@@ -143,6 +143,16 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
               post.lived.map: live =>
                 span(cls := "ublog-post__meta__date")(semanticDate(live.at)),
               post.live.option(likeButton(post, liked, showText = false)),
+              (post.live && ctx.isAuth && ctx.kid.no).option(
+                button(
+                  cls := "bookmark",
+                  tpe := "button",
+                  attr("data-bookmark") := Json
+                    .stringify(Json.obj("kind" -> "article", "ref" -> post.id.value)),
+                  attr("aria-label") := trans.site.bookmarkArticle.txt(),
+                  st.title := trans.site.bookmarkArticle.txt()
+                )
+              ),
               post.live.option(
                 span(cls := "ublog-post__views")(
                   trans.ublog.nbViews.plural(post.views.value, strong(post.views.value.localize))

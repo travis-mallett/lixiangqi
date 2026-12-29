@@ -71,13 +71,6 @@ export function addDomHandlers() {
         : [i18n.site.ok, i18n.site.cancel];
       if (await confirm(this.title || i18n.site.confirmThisAction, confirmText, cancelText))
         (e.target as HTMLElement)?.click();
-    })
-    .on('click', 'a.bookmark', function (this: HTMLAnchorElement) {
-      const t = $(this).toggleClass('bookmarked');
-      xhrText(this.href, { method: 'post' });
-      const count = (parseInt(t.text(), 10) || 0) + (t.hasClass('bookmarked') ? 1 : -1);
-      t.find('span').html(count > 0 ? String(count) : '');
-      return false;
     });
 
   $('body').on('click', '.relation-button', function (this: HTMLAnchorElement) {

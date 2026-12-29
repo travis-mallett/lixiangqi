@@ -3,6 +3,7 @@ import { numberFormat } from 'lib/i18n';
 import { licon } from 'lib/licon';
 import { formatClock } from 'lib/setup/timeControl';
 import { type VNode, dataIcon, onInsert, type MaybeVNode, hl } from 'lib/view';
+import { bookmarkStar } from 'lib/view/bookmark';
 import { cmnToggleWrap } from 'lib/view/cmn-toggle';
 
 import type PuzzleCtrl from '@/ctrl';
@@ -16,6 +17,9 @@ export function puzzleBox(ctrl: PuzzleCtrl): VNode {
 const puzzleInfos = (ctrl: PuzzleCtrl): VNode => {
   const { puzzle, angle } = ctrl.data;
   return hl('div.infos.puzzle', [
+    ctrl.data.user &&
+      !ctrl.streak &&
+      bookmarkStar({ kind: 'puzzle', ref: puzzle.id }, i18n.site.bookmarkPuzzle),
     hl('img.infos__angle-img', {
       attrs: { src: site.asset.url(`images/puzzle-themes/${angle.icon}`), alt: angle.name },
     }),

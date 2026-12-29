@@ -169,6 +169,7 @@ export default class AnalyseCtrl implements CevalHandler {
   pgnInput?: string;
   pgnError?: string;
   draftName?: string;
+  catalogSource?: { ref: string };
   private handoff = false;
   positionPending = false;
   serverAnalysisInProgress = false;
@@ -599,9 +600,10 @@ export default class AnalyseCtrl implements CevalHandler {
       if (request !== this.pgnRequest || !current()) return;
       if (andReload) {
         const tree = makeTree(completeNode(data.tree));
-        if (this.opts.inlinePgn || this.study || this.isEmbed || this.synthetic)
+        if (this.opts.inlinePgn || this.study || this.isEmbed || this.synthetic) {
+          this.catalogSource = undefined;
           await this.reloadData(data, false, false, tree.lastPly());
-        else {
+        } else {
           const path = treePath.fromNodeList(treeOps.mainlineNodeList(tree.root));
           const url = await this.idbTree.importUrl(tree, path, this.bottomColor());
           if (request === this.pgnRequest && current())
@@ -665,6 +667,7 @@ export default class AnalyseCtrl implements CevalHandler {
       this.pgnRequest++;
       this.requestInitialPly = undefined;
       this.draftName = undefined;
+      this.catalogSource = undefined;
       window.history.replaceState(null, '', targetUrl);
       await this.reloadData(nextData, false);
       return true;
@@ -694,7 +697,7 @@ export default class AnalyseCtrl implements CevalHandler {
     this.pgnError = undefined;
     this.redraw();
     try {
-      const partial = await fetchCatalogAnalyseData({
+      const { catalogId, ...partial } = await fetchCatalogAnalyseData({
         gameId,
         database,
         explorerEndpoint: this.opts.explorer.endpoint,
@@ -706,6 +709,8 @@ export default class AnalyseCtrl implements CevalHandler {
         externalEngines: this.data.externalEngines,
       } as AnalyseData;
       if (request !== this.pgnRequest) return;
+      // A database-specific alias and the catalog listing must select the same bookmark.
+      this.catalogSource = { ref: catalogId };
       this.draftName = 'catalog-' + JSON.stringify([database ?? '', gameId]);
       const targetPly =
         this.requestInitialPly ?? treeOps.last(treeOps.mainlineNodeList(completeNode(nextData.tree)))!.ply;

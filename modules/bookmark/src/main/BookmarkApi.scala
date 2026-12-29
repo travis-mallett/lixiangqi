@@ -1,14 +1,18 @@
 package lila.bookmark
 
-import reactivemongo.api.bson.*
-
 import lila.core.game.{ Game, GameApi }
 import lila.db.dsl.{ *, given }
 
-final class BookmarkApi(val coll: Coll, gameApi: GameApi, paginator: PaginatorBuilder)(using Executor):
+final class BookmarkApi(
+    val coll: Coll,
+    gameApi: GameApi,
+    paginator: PaginatorBuilder,
+    val visibility: GameVisibility,
+    val library: Library
+)(using Executor):
 
   def exists(gameId: GameId, userId: UserId): Fu[Boolean] =
-    coll.exists(selectId(gameId, userId))
+    coll.exists($id(Target("game", gameId.value).id(userId)))
 
   def exists(game: Game, userId: UserId): Fu[Boolean] =
     (game.bookmarks > 0).so(exists(game.id, userId))
@@ -21,57 +25,63 @@ final class BookmarkApi(val coll: Coll, gameApi: GameApi, paginator: PaginatorBu
       val candidateIds = games.collect { case g if g.bookmarks > 0 => g.id }
       candidateIds.nonEmpty.so:
         coll.secondary
-          .distinctEasy[GameId, Set]("g", userIdQuery(u.id) ++ $doc("g".$in(candidateIds)))
+          .distinctEasy[GameId, Set]("g", $doc("u" -> u.id, "g".$in(candidateIds)))
 
-  def removeByGameId(gameId: GameId): Funit =
-    coll.delete.one($doc("g" -> gameId)).void
+  private def changeCount(updateProxy: GameId => Update[Game] => Funit)(id: GameId, by: Int): Funit =
+    gameApi.incBookmarks(id, by) >> updateProxy(id)(g => g.copy(bookmarks = g.bookmarks + by))
 
-  def removeByGameIds(gameIds: List[GameId]): Funit =
-    coll.delete.one($doc("g".$in(gameIds))).void
+  // Only the winner of a concurrent insert/delete adjusts the denormalised game count.
+  // Three-seat games have a separate aggregate and no two-player counter.
+  def save(updateProxy: GameId => Update[Game] => Funit)(
+      user: UserId,
+      target: Target,
+      preview: Preview
+  ): Fu[Boolean] =
+    library
+      .insert(user, target, preview.title)
+      .flatMap: created =>
+        (created && target.kind == "game" && !preview.variant.contains("threeKingdoms"))
+          .so(changeCount(updateProxy)(GameId(target.ref), 1))
+          .inject(created)
 
-  def remove(gameId: GameId, userId: UserId): Funit = coll.delete.one(selectId(gameId, userId)).void
+  def remove(updateProxy: GameId => Update[Game] => Funit)(
+      user: UserId,
+      ids: List[String],
+      edited: Option[Long]
+  ): Fu[Boolean] =
+    // Use the stored game reference, never a game id supplied separately by a client.
+    ids.distinct.foldLeft(fuccess(true)): (acc, id) =>
+      acc.flatMap: previous =>
+        library
+          .remove(user, id, edited)
+          .flatMap: removed =>
+            removed
+              .flatMap(_.getAsOpt[GameId]("g"))
+              .so(changeCount(updateProxy)(_, -1))
+              .inject(previous && (edited.isEmpty || removed.isDefined))
 
-  def toggle(
-      updateProxy: GameId => Update[Game] => Funit
-  )(gameId: GameId, userId: UserId, v: Option[Boolean]): Funit =
-    exists(gameId, userId)
-      .flatMap: e =>
-        val newValue = v.getOrElse(!e)
-        if e == newValue then funit
-        else
-          for
-            _ <- if newValue then add(gameId, userId, nowInstant) else remove(gameId, userId)
-            inc = if newValue then 1 else -1
-            _ <- gameApi.incBookmarks(gameId, inc)
-            _ <- updateProxy(gameId)(g => g.copy(bookmarks = g.bookmarks + inc))
-          yield ()
-      .recover:
-        lila.db.ignoreDuplicateKey
+  def toggle(updateProxy: GameId => Update[Game] => Funit)(
+      gameId: GameId,
+      userId: UserId,
+      v: Option[Boolean]
+  ): Funit =
+    val target = Target("game", gameId.value)
+    v.fold(exists(gameId, userId).map(!_))(fuccess)
+      .flatMap:
+        case true =>
+          library.insert(userId, target, gameId.value).flatMap(_.so(changeCount(updateProxy)(gameId, 1)))
+        case false => remove(updateProxy)(userId, List(target.id(userId)), None).void
 
   def countByUser(user: User): Fu[Int] = coll.countSel(userIdQuery(user.id))
 
-  // Games with more than two seats share the same bookmark identity and user collection.
-  // Their game aggregate does not maintain the two-player game's denormalized count.
   def setForMultiPlayer(gameId: GameId, userId: UserId, value: Boolean): Funit =
-    (if value then add(gameId, userId, nowInstant) else remove(gameId, userId))
-      .recover(lila.db.ignoreDuplicateKey)
+    val target = Target("game", gameId.value)
+    if value then library.insert(userId, target, gameId.value).void
+    else library.remove(userId, target.id(userId), None).void
 
   def gamePaginatorByUser(user: User, page: Int) = paginator.byUser(user, page)
 
-  private def add(gameId: GameId, userId: UserId, date: Instant): Funit =
-    coll.insert
-      .one:
-        $doc(
-          "_id" -> makeId(gameId, userId),
-          "g" -> gameId,
-          "u" -> userId,
-          "d" -> date
-        )
-      .void
-
-  def userIdQuery(userId: UserId) = $doc("u" -> userId)
-  private def makeId(gameId: GameId, userId: UserId) = s"$gameId$userId"
-  private def selectId(gameId: GameId, userId: UserId) = $id(makeId(gameId, userId))
+  def userIdQuery(userId: UserId) = Library.games(userId)
 
   lila.common.Bus.sub[lila.core.user.UserDelete]: del =>
-    coll.delete.one(userIdQuery(del.id)).void
+    library.erase(del.id, id => gameApi.incBookmarks(id, -1))

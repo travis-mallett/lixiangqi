@@ -9,6 +9,7 @@ import {
   boardMenu as menuDropdown,
   boolPrefXhrToggle,
 } from 'lib/view';
+import { bookmarkStar } from 'lib/view/bookmark';
 import { cmnToggleWrap } from 'lib/view/cmn-toggle';
 
 import type RoundController from '../ctrl';
@@ -20,6 +21,28 @@ export default function (ctrl: RoundController): LooseVNode {
       portraitMobile = displayColumns() === 1 && isTouchDevice(),
       swapClockStorage = storage.boolean('swapClock');
     return [
+      document.body.dataset.user &&
+        !d.local && [
+          bookmarkStar(
+            { kind: 'game', ref: d.game.id },
+            i18n.site.bookmarkThisGame,
+            i18n.site.bookmarkThisGame,
+          ),
+          !document.body.classList.contains('kid') &&
+            !ctrl.analysisActive &&
+            bookmarkStar(
+              {
+                kind: 'position',
+                source: 'game',
+                ref: d.game.id,
+                variant: d.game.variant.key,
+                fen: ctrl.stepAt(ctrl.ply).fen,
+                ply: ctrl.ply,
+              },
+              i18n.site.bookmarkPosition,
+              i18n.site.bookmarkPosition,
+            ),
+        ],
       menu.blindfold(
         toggle(ctrl.blindfold(), v => ctrl.blindfold(v)),
         !spectator,

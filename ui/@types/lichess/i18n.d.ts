@@ -8157,8 +8157,78 @@ interface I18n {
     boardReset: string;
     /** Board Style */
     boardStyle: string;
+    /** Add to folders */
+    bookmarkAddToFolders: string;
+    /** All Bookmarks */
+    bookmarkAll: string;
+    /** Bookmark this article */
+    bookmarkArticle: string;
+    /** Articles */
+    bookmarkArticles: string;
+    /** Bookmark this chapter */
+    bookmarkChapter: string;
+    /** Date saved */
+    bookmarkDate: string;
+    /** Delete this folder? Your bookmarks and notes will be kept. */
+    bookmarkDeleteFolderPrompt: string;
+    /** Remove the selected bookmarks and their notes? */
+    bookmarkDeletePrompt: string;
+    /** Edit bookmark */
+    bookmarkEdit: string;
+    /** Last edited */
+    bookmarkEdited: string;
+    /** Edit folder */
+    bookmarkEditFolder: string;
+    /** Select a star to save a bookmark here. */
+    bookmarkEmpty: string;
+    /** Could not update bookmarks. Please try again. */
+    bookmarkError: string;
+    /** Folders */
+    bookmarkFolders: string;
+    /** Grid */
+    bookmarkGrid: string;
+    /** New folder */
+    bookmarkNewFolder: string;
+    /** Bookmark this position */
+    bookmarkPosition: string;
+    /** Positions */
+    bookmarkPositions: string;
+    /** Bookmark this professional game */
+    bookmarkProGame: string;
+    /** Pro Games */
+    bookmarkProGames: string;
+    /** Bookmark this puzzle */
+    bookmarkPuzzle: string;
+    /** Remove bookmark */
+    bookmarkRemove: string;
+    /** Remove from folders */
+    bookmarkRemoveFromFolders: string;
+    /** Remove */
+    bookmarkRemoveSelected: string;
+    /** Bookmarks */
+    bookmarks: string;
+    /** Bookmark saved */
+    bookmarkSaved: string;
+    /** Search names and notes */
+    bookmarkSearch: string;
+    /** Select all on this page */
+    bookmarkSelectPage: string;
+    /** Sort by */
+    bookmarkSort: string;
+    /** Open source */
+    bookmarkSource: string;
+    /** Studies */
+    bookmarkStudies: string;
+    /** Bookmark this study */
+    bookmarkStudy: string;
     /** Bookmark this game */
     bookmarkThisGame: string;
+    /** Content unavailable */
+    bookmarkUnavailable: string;
+    /** Undo */
+    bookmarkUndo: string;
+    /** Unfiled */
+    bookmarkUnfiled: string;
     /** Level %s cleared */
     botLevelCleared: I18nFormat;
     /** Level %s locked */

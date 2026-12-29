@@ -532,7 +532,7 @@ lazy val clas = module("clas",
 
 lazy val bookmark = module("bookmark",
   Seq(db),
-  Seq()
+  tests.bundle
 )
 
 lazy val report = module("report",

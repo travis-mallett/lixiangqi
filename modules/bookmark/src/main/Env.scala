@@ -8,16 +8,18 @@ import lila.core.config.*
 final class Env(
     db: lila.db.Db,
     gameApi: lila.core.game.GameApi,
-    gameRepo: lila.core.game.GameRepo
+    gameRepo: lila.core.game.GameRepo,
+    relations: lila.core.relation.RelationApi
 )(using Executor):
 
   private lazy val bookmarkColl = db(CollName("bookmark"))
 
+  lazy val visibility = new GameVisibility(relations.filterBlocking)
+
   lazy val paginator = wire[PaginatorBuilder]
+
+  lazy val library = new Library(bookmarkColl, db(CollName("bookmark_folder")), gameRepo.coll.name)
 
   lazy val api = wire[BookmarkApi]
 
   def exists: lila.core.misc.BookmarkExists = api.exists
-
-  lila.common.Bus.sub[lila.core.round.DeleteUnplayed]: del =>
-    api.removeByGameId(del.gameId)

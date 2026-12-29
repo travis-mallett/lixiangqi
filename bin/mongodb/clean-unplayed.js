@@ -19,6 +19,3 @@ db.game4.remove({ _id: { $in: ids } });
 
 print('Remove ' + nb + ' pgns');
 db.pgn.remove({ _id: { $in: ids } });
-
-print('Remove ' + nb + ' bookmarks');
-db.bookmark.remove({ g: { $in: ids } });

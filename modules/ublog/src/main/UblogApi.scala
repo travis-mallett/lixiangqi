@@ -189,6 +189,18 @@ final class UblogApi(
   def findViewable(id: UblogPostId)(using Option[Me]): Fu[Option[UblogPost]] =
     getPost(id).dmap(_.filter(_.canView))
 
+  /** Readers of direct links may access unlisted blogs. Never include unpublished articles, hidden blogs,
+    * deleted authors or draft translations in a saved preview.
+    */
+  def publishedPreviews(ids: List[UblogPostId])(using kid: KidMode): Fu[List[UblogPost.PreviewPost]] =
+    ids.nonEmpty.so:
+      colls.post
+        .aggregateList(ids.size): framework =>
+          import framework.*
+          Match($inIds(ids) ++ $doc("live" -> true) ++ kid.yes.so($doc("official" -> true))) ->
+            visiblePreviewStages(colls.post, framework, Tier.UNLISTED)
+        .map(_.flatMap(_.asOpt[UblogPost.PreviewPost]))
+
   def findEditableByMe(id: UblogPostId)(using me: Me): Fu[Option[UblogPost]] =
     colls.post
       .byIdProj[UblogPost](id, postProjection)
@@ -451,7 +463,7 @@ final class UblogApi(
       .aggregateOne(): framework =>
         import framework.*
         Match(select ++ $doc("live" -> true)) -> (
-          removeUnlistedOrClosedAndProjectForPreview(colls.post, framework) :+
+          visiblePreviewStages(colls.post, framework) :+
             PipelineOperator($doc("$count" -> "nb"))
         )
       .map(_.flatMap(_.getAsOpt[Int]("nb")).getOrElse(0))
@@ -477,7 +489,7 @@ final class UblogApi(
                PipelineOperator($doc("$sort" -> $doc("score" -> -1, "_id" -> 1)))
              )
            else List(Sort(aggSort))) :::
-            removeUnlistedOrClosedAndProjectForPreview(colls.post, framework) :::
+            visiblePreviewStages(colls.post, framework) :::
             List(Skip(offset), Limit(length))
         }
       .map: docs =>
@@ -486,9 +498,10 @@ final class UblogApi(
           post <- doc.asOpt[UblogPost.PreviewPost]
         yield post
 
-  private[ublog] def removeUnlistedOrClosedAndProjectForPreview(
+  private def visiblePreviewStages(
       coll: Coll,
-      framework: coll.AggregationFramework.type
+      framework: coll.AggregationFramework.type,
+      minimumTier: Tier = Tier.LOW
   ) =
     import framework.*
     List(
@@ -499,7 +512,7 @@ final class UblogApi(
           local = "blog",
           foreign = "_id",
           pipe = List(
-            $doc("$match" -> $expr($doc("$gt" -> $arr("$tier", Tier.UNLISTED)))),
+            $doc("$match" -> $expr($doc("$gte" -> $arr("$tier", minimumTier)))),
             $doc("$project" -> $id(true))
           )
         )

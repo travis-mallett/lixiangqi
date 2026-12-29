@@ -126,6 +126,13 @@ class RulesTest(unittest.TestCase):
             with self.subTest(coll=coll):
                 self.assertEqual(transform(coll, {"_id": old})["_id"], new)
 
+    def test_bookmark_ownership_preserves_content_and_folder_ids(self):
+        key = "~" + "a" * 64 + ":"
+        item = {"_id": key + "testing", "u": "testing", "notes": "testing", "folders": ["id"]}
+        self.assertEqual(transform("bookmark", item), {**item, "_id": key + IDENTITY.new, "u": IDENTITY.new})
+        folder = {"_id": "testing", "list": [{"id": "id", "name": "testing"}]}
+        self.assertEqual(transform("bookmark_folder", folder), {**folder, "_id": IDENTITY.new})
+
     def test_sessions_close_but_api_tokens_survive(self):
         session = {"_id": "session", "user": "testing", "up": True, "date": 1}
         self.assertEqual(transform("security", session), {**session, "user": IDENTITY.new, "up": False})

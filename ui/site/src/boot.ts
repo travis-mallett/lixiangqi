@@ -13,6 +13,7 @@ import { watchers } from 'lib/view/watchers';
 import { text as xhrText } from 'lib/xhr';
 
 import { display as announceDisplay } from './announce';
+import { initBookmarkStars } from './bookmarks/stars';
 import { upgradeNag } from './browserSupport';
 import { addDomHandlers } from './domHandlers';
 import OnlineFriends from './friends';
@@ -25,7 +26,10 @@ import { addExceptionListeners } from './unhandledError';
 export function boot() {
   initTraffic();
   const me = document.body.dataset.user;
-  if (me) initInboxDelivery(me);
+  if (me) {
+    initInboxDelivery(me);
+    initBookmarkStars();
+  }
   addExceptionListeners();
   const setBlind = location.hash === '#blind';
   const showDebug = location.hash.startsWith('#debug');

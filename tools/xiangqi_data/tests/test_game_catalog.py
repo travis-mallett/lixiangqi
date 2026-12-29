@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from external.xiangqi_explorer.explorer import explore_games
 from external.xiangqi_explorer.game_catalog import (
     _pacific_week,
+    game_previews,
     get_game,
     get_source_game,
     query_ancient_manuals,
@@ -737,6 +738,34 @@ class GameCatalogTest(unittest.TestCase):
         self.assertEqual(1, result["total"])
         self.assertEqual("Wang Xiao (王晓)", result["games"][0]["red"]["name"])
         self.assertEqual("XQDao", result["games"][0]["sources"][0]["name"])
+
+    def test_catalog_previews_preserve_order_without_loading_witnesses(self) -> None:
+        canonical = get_game({"id": "dpxq_online:n:1"})["id"]
+        refs = [
+            {"id": canonical},
+            {"id": "missing"},
+            {"id": "100", "database": "dpxq"},
+            {"id": "dpxq_online:n:1"},
+            {"id": "dpxq:100", "database": "xqdao"},
+        ]
+        with patch("external.xiangqi_explorer.game_catalog._witnesses", side_effect=AssertionError):
+            result = game_previews({"games": refs})
+        self.assertTrue(result["available"])
+        first, missing, master, alias, conflict = result["games"]
+        self.assertEqual(first, alias)
+        self.assertEqual(set(first), {"id", "red", "black", "date", "fen", "variant"})
+        self.assertEqual(first["id"], canonical)
+        self.assertEqual(first["red"], "Network Red")
+        self.assertEqual(first["variant"], "xiangqi")
+        self.assertEqual(first["fen"], START_FEN.replace("1C5C1/9/RNBAKABNR w", "1C4NC1/9/RNBAKAB1R b"))
+        self.assertEqual(master["black"], "Master Black")
+        self.assertIsNone(missing)
+        self.assertIsNone(conflict)
+
+    def test_catalog_previews_validate_page_and_references(self) -> None:
+        for invalid in ([], None, [None], [{"id": "bad/id"}], [{"id": "g:1"}] * 101):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                game_previews({"games": invalid})
 
     def test_catalog_game_returns_native_analysis_payload(self) -> None:
         game = get_game({"id": "dpxq_online:n:1"})

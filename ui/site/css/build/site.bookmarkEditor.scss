@@ -1,0 +1,108 @@
+@import '../../../lib/css/abstract/all';
+
+.dialog-content.bookmark-editor {
+  width: min(33rem, 100vw - 3rem);
+  padding: 1.6rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  form {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    padding-inline-end: 2rem;
+  }
+
+  label {
+    @extend %flex-column;
+
+    gap: 0.4rem;
+  }
+
+  .bookmark-original {
+    color: $c-font-dim;
+  }
+
+  .bookmark-folder-heading {
+    @extend %flex-between;
+  }
+
+  .bookmark-folder-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    max-height: 10rem;
+    overflow-y: auto;
+    margin-top: 0.5rem;
+
+    label {
+      flex-direction: row;
+      align-items: center;
+      min-height: 2.7rem;
+      padding-inline-end: 0.6rem;
+      cursor: pointer;
+    }
+
+    input {
+      flex: none;
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: $c-primary;
+    }
+  }
+
+  .bookmark-form-actions {
+    @extend %flex-center;
+
+    justify-content: end;
+    gap: 1rem;
+    border-top: $border;
+    padding-top: 1rem;
+
+    button {
+      min-height: 2.7rem;
+    }
+
+    .bookmark-remove {
+      margin-inline-end: auto;
+      color: $c-error;
+    }
+  }
+
+  .bookmark-error {
+    color: $c-error;
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: at-most($x-small)) {
+  dialog.bookmark-sheet {
+    @include inline-start(0);
+
+    inset: auto 0 0;
+    transform: none;
+    margin: 0;
+    width: 100%;
+    border-radius: $box-radius-size $box-radius-size 0 0;
+
+    @include if-rtl {
+      transform: none;
+    }
+
+    .dialog-content.bookmark-editor {
+      width: 100%;
+      padding: 1.4rem 1.2rem calc(1.3rem + env(safe-area-inset-bottom));
+      font-size: 16px;
+    }
+
+    button.close-button {
+      transform: none;
+    }
+  }
+}

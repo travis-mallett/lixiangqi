@@ -1,5 +1,30 @@
 # Website and mobile reconciliation
 
+## 2026-12-29 - Private bookmarks
+
+The website, LiXiangQi Mobile and Xiangqi Kids now use `POST /api/bookmarks`.
+The website base is `63d24ad521488cfdb9666f93257f5adf0c074c24`.
+The controller and store have SHA-256 prefixes `60a190c85ef7` and
+`f05fdcd23096`. Existing game rows, dates and counts stay in place.
+Release the web server, assets and Xiangqi explorer together before either
+app. No data rewrite or additional OAuth scope is needed.
+
+- LiXiangQi Mobile opens Bookmarks from Me and the owner's game list.
+  It supports search, folders, notes, bulk actions and positions. Studies
+  and chapters open on the website. Flutter analysis and 1,084 tests
+  passed with 19 skips. The review map passed validation.
+- Xiangqi Kids opens My stars for standard games and puzzles. The server
+  withholds adult labels, notes, folders and unsupported targets. Board-only
+  replays and individual puzzle review preserve progression and rewards.
+  Flutter analysis and 277 tests passed with one skip.
+
+Both implementations were applied and tested in their sibling checkouts.
+The actual Flutter repositories saved, looked up and removed games against
+a staged server with separate disposable accounts. The adult client also
+verified folder deletion and stale Undo. HTTP tests checked account
+isolation, restricted credentials and aggregate counts. Both apps retain
+device checks in their review queues. Neither checkpoint moved.
+
 ## 2026-12-28 - Completed puzzle searches
 
 Black's i4e4 in 7Zi0d exposed a mismatched score line and best move

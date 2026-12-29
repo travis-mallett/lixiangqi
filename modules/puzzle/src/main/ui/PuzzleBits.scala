@@ -47,6 +47,11 @@ final class PuzzleBits(helpers: Helpers):
       a(cls := active.active("history"), href := routes.Puzzle.history(1, u))(
         trans.puzzle.history()
       ),
+      (ctx.isAuth && u.isEmpty).option(
+        a(href := "/bookmarks?type=puzzle", dataIcon := Icon.StarOutline, cls := "text")(
+          trans.site.bookmarks()
+        )
+      ),
       a(cls := active.active("player"), href := routes.Puzzle.ofPlayer())(
         trans.puzzle.fromMyGames()
       )
