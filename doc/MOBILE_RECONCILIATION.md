@@ -1,5 +1,34 @@
 # Website and mobile reconciliation
 
+## 2026-12-28 - Completed puzzle searches
+
+Black's i4e4 in 7Zi0d exposed a mismatched score line and best move
+when time expired during a new iteration. Keep the most recent completed
+exact line per worker, then vote after the workers join. A proved result
+takes priority. No completed line leaves the attempt unscored.
+The original clocks, replay validation and scoring rules stay in force.
+
+The browser and adult app share completed-iterations.patch on 4c17cee.
+Kids ports the same rule to ce0679e. See the completedPuzzleSearch receipt
+in the mobile checkout for exact hashes.
+
+Android debug builds passed for x86_64 and arm64-v8a. On emulator-5580,
+20 uncached foreground practice checks on 7Zi0d returned advantage lost at
+depths 17 through 21. All 84 submissions across 33 puzzles completed without
+a check error. Ten additional checks on the full APK matched the played reply,
+best move and first scored move every time, including both g6g7 and d3d7.
+The Kids bridge passed 15 checks on the same position
+with one, two and four workers. Web smoke tests passed nine searches plus
+the existing proof, MultiPV and network cases. All 33 protocol and puzzle
+tests passed against staged TypeScript sources. Both Flutter analyzers passed.
+Adult tests passed 1,075 with 19 skips. Kids passed 267 with one skip.
+Windows denied hardlink creation in two web publishing test fixtures.
+iOS builds require macOS.
+
+Rebuild the native apps independently. Publish the web client with the
+rebuilt WASM, source archive and refreshed asset hashes. No network weight,
+server contract or database change is required.
+
 ## December 25, 2026 — Palace, sky and river
 
 [Maps 13–15](puzzle-map/scrolls/README.md) open exercises 541–675 in the

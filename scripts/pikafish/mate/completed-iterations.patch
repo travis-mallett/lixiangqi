@@ -1,0 +1,148 @@
+--- a/src/search.h
++++ b/src/search.h
+@@ -29,6 +29,7 @@
+ #include <memory>
+ #include <string>
+ #include <string_view>
++#include <optional>
+ #include <vector>
+ #include <cstring>
+ 
+@@ -168,6 +169,7 @@ using RootMoves = std::vector<RootMove>;
+ 
+ // LimitsType struct stores information sent by the caller about the analysis required.
+ struct LimitsType {
++    bool puzzleExact = false;  // Timed single-line puzzle adjudication only.
+ 
+     // Init explicitly due to broken value-initialization of non POD in MSVC
+     LimitsType() {
+@@ -377,6 +379,10 @@ class Worker {
+ 
+     Position  rootPos;
+     StateInfo rootState;
++    // LiXiangQi, 2026-12-28. Owned by this worker until all workers join.
++    // Never combine an interrupted iteration's move with an older score.
++    std::optional<RootMove> completedPuzzle;
++    Depth completedPuzzleDepth = 0;
+     RootMoves rootMoves;
+     Depth     rootDepth;
+     Value     rootDelta;
+--- a/src/search.cpp
++++ b/src/search.cpp
+@@ -178,6 +178,8 @@ void Search::Worker::ensure_network_replicated() {
+ #include "puzzle_search.h"
+ 
+ void Search::Worker::start_searching() {
++    limits.puzzleExact = (limits.puzzleExact || limits.puzzleTurns)
++                      && limits.movetime && !limits.depth && int(options["MultiPV"]) == 1;
+     puzzleLine.clear();
+     puzzleDefender = rootPos.side_to_move();
+     puzzlePlyLimit = 0;
+@@ -258,6 +260,24 @@ void Search::Worker::start_searching() {
+         main_manager()->tm.advance_nodes_time(threads.nodes_searched()
+                                               - limits.inc[rootPos.side_to_move()]);
+ 
++    // Proofs have priority. For a timed puzzle always republish the elected
++    // completed iteration, even when the main worker wins. No ponder extension.
++    if (limits.puzzleExact)
++    {
++        auto* winner = threads.get_best_thread();
++        if (!winner)
++        {
++            main_manager()->updates.onBestmove("(none)", "");
++            return;
++        }
++        auto& selected = *winner->worker;
++        main_manager()->bestPreviousScore = selected.rootMoves[0].score;
++        main_manager()->bestPreviousAverageScore = selected.rootMoves[0].averageScore;
++        main_manager()->output_pv(selected, threads, tt, selected.completedPuzzleDepth);
++        main_manager()->updates.onBestmove(UCIEngine::move(selected.rootMoves[0].pv[0]), "");
++        return;
++    }
++
+     Worker* bestThread = this;
+ 
+     if (!limits.depth)
+@@ -540,6 +560,15 @@ bool Search::Worker::iterative_deepening() {
+ 
+         if (!threads.stop)
+         {
++            const auto& candidate = rootMoves[0];
++            if (limits.puzzleExact && !forgottenMate && !candidate.is_inexact()
++                && candidate.score != -VALUE_INFINITE && candidate.score == candidate.uciScore
++                && !candidate.pv.empty())
++            {
++                completedPuzzle = candidate;
++                completedPuzzleDepth = rootDepth;
++            }
++
+             if (lastBestMovePV.empty() || lastBestMovePV[0] != rootMoves[0].pv[0])
+                 lastBestMoveDepth = rootDepth;
+ 
+--- a/src/thread.cpp
++++ b/src/thread.cpp
+@@ -340,6 +340,8 @@ void ThreadPool::start_thinking(Position& pos, StateListPtr& states, Search::Lim
+     for (auto&& th : threads)
+     {
+         th->run_custom_job([&]() {
++            th->worker->completedPuzzle.reset();
++            th->worker->completedPuzzleDepth = 0;
+             th->worker->limits = limits;
+             th->worker->nodes = th->worker->bestMoveChanges = 0;
+             th->worker->nmpMinPly                           = 0;
+@@ -358,21 +360,41 @@ void ThreadPool::start_thinking(Position& pos, StateListPtr& states, Search::Lim
+ 
+ Thread* ThreadPool::get_best_thread() const {
+ 
+-    Thread* bestThread = threads.front().get();
++    // Only completed candidates may set the score floor, vote or win.
++    // Restoration happens after the join, never while a worker is searching.
++    const bool puzzle = threads.front()->worker->limits.puzzleExact;
++    const auto eligible = [puzzle](const auto& th) {
++        return !puzzle || th->worker->completedPuzzle.has_value();
++    };
++    Thread* bestThread = nullptr;
++    for (auto& th : threads)
++    {
++        if (!eligible(th)) continue;
++        if (!bestThread) bestThread = th.get();
++        if (puzzle)
++        {
++            auto& worker = *th->worker;
++            worker.rootMoves[0] = *worker.completedPuzzle;
++        }
++    }
++    if (!bestThread) return nullptr;
+     Value   minScore   = VALUE_INFINITE;
+ 
+     std::unordered_map<Move, i64, Move::MoveHash> votes(
+       2 * std::min(size(), bestThread->worker->rootMoves.size()));
+ 
+     for (auto&& th : threads)
+-        minScore = std::min(minScore, th->worker->rootMoves[0].score);
++        if (eligible(th))
++            minScore = std::min(minScore, th->worker->rootMoves[0].score);
+ 
+     // Vote according to score, and select the best thread
+     for (auto&& th : threads)
+-        votes[th->worker->rootMoves[0].pv[0]] += th->worker->rootMoves[0].score - minScore + 14;
++        if (eligible(th))
++            votes[th->worker->rootMoves[0].pv[0]] += th->worker->rootMoves[0].score - minScore + 14;
+ 
+     for (auto&& th : threads)
+     {
++        if (!eligible(th)) continue;
+         const auto& bestThreadMove = bestThread->worker->rootMoves[0];
+         const auto& newThreadMove  = th->worker->rootMoves[0];
+ 
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -220,6 +220,8 @@ Search::LimitsType UCIEngine::parse_limits(std::istream& is) {
+         else if (token == "movetime")
+             is >> limits.movetime;
+         // LiXiangQi, 2026-12-18. Off-tree mate search uses the remaining player turns.
++        else if (token == "puzzleexact")
++            limits.puzzleExact = true;
+         else if (token == "puzzlemate")
+             is >> limits.puzzleTurns;
+         else if (token == "mate")

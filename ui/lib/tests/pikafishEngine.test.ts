@@ -77,20 +77,22 @@ test('a refutation must specify one defense and an exact, proved horizon', () =>
 test('single-PV completion uses the selected worker even when progress went deeper', () => {
   const protocol = new PikafishProtocol();
   const results: EngineAnalysis[] = [];
-  protocol.connected(() => {});
+  const commands: string[] = [];
+  protocol.connected(command => commands.push(command));
   protocol.received('uciok');
   protocol.received('readyok');
-  const start = () =>
+  const start = (puzzleExact = false) =>
     protocol.compute({
       fen: 'current b - - 0 1',
-      search: { movetime: 1000 },
+      search: { movetime: 1000, puzzleExact },
       multiPv: 1,
       threads: 4,
       hashSize: 16,
       stopRequested: false,
       emit: analysis => results.push(analysis),
     });
-  start();
+  start(true);
+  assert.equal(commands.at(-1), 'go movetime 1000 puzzleexact');
   protocol.received('info depth 20 nodes 100 time 55 score cp -1292 pv d8d9');
   protocol.received('info depth 19 nodes 120 time 56 score mate -8 pv d8d9 e7e8');
   assert.equal(results.length, 1);
@@ -102,6 +104,7 @@ test('single-PV completion uses the selected worker even when progress went deep
   assert.deepEqual(results[1].lines[0].pvMoves, ['d9d10', 'e8e9']);
 
   start();
+  assert.equal(commands.at(-1), 'go movetime 1000');
   protocol.received('info depth 20 nodes 100 time 55 score mate -6 pv e9e8');
   protocol.received('info depth 17 nodes 140 time 60 score cp -75 pv d8d9');
   protocol.received('bestmove d8d9');

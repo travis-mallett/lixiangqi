@@ -73,6 +73,7 @@ test('engine is lazy, sequential, and uses identical fixed settings for each pos
     assert.ok('movetime' in request.search);
     assert.equal(request.search.movetime, 1000);
     assert.equal(request.search.extension, undefined);
+    assert.equal(request.search.puzzleExact, undefined);
     assert.equal(request.multiPv, 1);
     assert.equal(request.threads, puzzleEngineThreads());
     assert.equal(request.hashSize, 16);
@@ -93,6 +94,7 @@ test('a tactical deviation uses the supplied legal root and validates only the f
   assert.ok('movetime' in request.search);
   assert.equal(request.search.movetime, 1000);
   assert.equal(request.search.puzzleMate, undefined);
+  assert.equal(request.search.puzzleExact, true);
   request.emit(result(), true);
   await pending;
 });
@@ -216,7 +218,7 @@ test('a spent allowance needs only a first-second defense and never sends puzzle
     });
     await setImmediate();
     const request = h.work.at(-1)!;
-    assert.deepEqual(request.search, { movetime, puzzleMate: undefined });
+    assert.deepEqual(request.search, { movetime, puzzleMate: undefined, puzzleExact: true });
     assert.deepEqual(request.legalMoves, ['a2a3']);
     assert.equal(request.validateFinalOnly, true);
     request.emit(result(), true);

@@ -62,6 +62,7 @@ export interface PikafishWork {
     | {
         movetime: number;
         puzzleMate?: number;
+        puzzleExact?: boolean;
         extension?: {
           // Additional search time after the initial budget. Only check
           // completion after the minimum; the maximum always stops the search.
@@ -384,7 +385,7 @@ export class PikafishProtocol {
           ? `nodes ${search.nodes}`
           : search.extension
             ? 'infinite'
-            : `movetime ${search.movetime - queuedMs}${remaining ? ' puzzlemate ' + remaining : ''}`;
+            : `movetime ${search.movetime - queuedMs}${remaining ? ' puzzlemate ' + remaining : search.puzzleExact ? ' puzzleexact' : ''}`;
     const allowed = this.work.legalMoves;
     if (allowed && !allowed.length) {
       const completed = this.work;
