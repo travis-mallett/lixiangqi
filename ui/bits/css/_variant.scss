@@ -24,6 +24,14 @@
     display: grid;
     gap: 0.5rem;
     margin-bottom: $block-gap;
+
+    @media (max-width: at-most($small)) {
+      padding-inline: $block-gap;
+    }
+
+    h1 {
+      text-wrap: balance;
+    }
   }
 
   &__cards {

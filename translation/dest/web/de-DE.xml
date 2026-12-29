@@ -1051,4 +1051,6 @@ Du kannst sie unter %2$s wieder öffnen.</string>
   <string name="streamerApplicationApprovedNotice">Antrag als Streamer genehmigt</string>
   <string name="streamerPageVisibleNotice">Deine Streamer-Seite ist jetzt für andere sichtbar</string>
   <string name="userCity">Stadt</string>
+  <string name="openingTrainerPageTitle">Eröffnungstrainer für Xiangqi</string>
+  <string name="openingTrainerDescription">Stelle dein Eröffnungsrepertoire für Rot oder Schwarz zusammen. Vergleiche Antworten aus Meisterpartien und spiele deine Varianten in Abständen aus dem Gedächtnis nach.</string>
 </resources>

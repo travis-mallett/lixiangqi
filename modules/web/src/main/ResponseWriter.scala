@@ -39,7 +39,10 @@ trait ResponseWriter extends ContentTypes:
 
   extension (status: Results#Status)
     def rendered(page: RenderedPage): Result =
-      status(page.html).as(ContentTypes.HTML).withHeaders(ContentSecurityPolicy.headers(page.policy)*)
+      status(page.html)
+        .as(ContentTypes.HTML)
+        .withHeaders(ContentSecurityPolicy.headers(page.policy)*)
+        .withHeaders(HeaderNames.CONTENT_LANGUAGE -> page.language)
 
   val csvContentType = "text/csv"
 

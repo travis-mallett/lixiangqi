@@ -49,7 +49,7 @@ object embed:
         )
       )
     )
-    lila.ui.RenderedPage(content.render, policy)
+    lila.ui.RenderedPage(content.render, policy, ctx.lang.code)
 
   private def bodyModifiers(using ctx: EmbedContext) = List(
     cls := "board-embed",
@@ -115,4 +115,4 @@ object embed:
         )
       )
     )
-    lila.ui.RenderedPage(content.render, policy)
+    lila.ui.RenderedPage(content.render, policy, ctx.lang.code)

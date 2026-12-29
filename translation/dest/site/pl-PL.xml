@@ -1366,6 +1366,7 @@ Wszystkie koszty operacyjne, rozwój i treści są finansowane wyłącznie z dar
   <string name="selectMatchingPieces">Wybierz pasujące bierki</string>
   <string name="traditional">Tradycyjne</string>
   <string name="graphicalSymbols">Symbole graficzne</string>
+  <string name="variantCatalogueTitle">Odmiany xiangqi i pokrewne gry</string>
   <string name="otherVariantsIntro">Graj z botami, rzuć wyzwanie innym graczom lub analizuj pozycję na planszy. Te warianty zwykle mają własne opcje wyglądu, ale nie obsługują pul rankingowych, turniejów ani motywów całej witryny. Szacowane Elo pokazuje twoje wyniki przeciwko innym osobom w danym wariancie i przy różnych kontrolach czasu. To nieoficjalne wyliczenie LiXiangQi, tylko dla zabawy — nie traktuj go zbyt poważnie!</string>
   <string name="lostRankPointsToTOSViolator">Straciłeś/-aś punkty rankingu xiangqi na rzecz osoby, która naruszyła warunki korzystania z LiXiangQi.</string>
   <string name="refundXrankPoints">Przywrócono %s punktów rankingu xiangqi.</string>

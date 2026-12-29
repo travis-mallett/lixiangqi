@@ -1051,4 +1051,6 @@ Você pode reabri-la em %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Candidatura de streamer recusada</string>
   <string name="streamerApplicationApprovedNotice">Candidatura de streamer aprovada</string>
   <string name="streamerPageVisibleNotice">Sua página de streamer agora está visível para outras pessoas.</string>
+  <string name="openingTrainerPageTitle">Treinador de aberturas de xiangqi</string>
+  <string name="openingTrainerDescription">Monte seu repertório de aberturas com as vermelhas ou as pretas. Compare as respostas dos mestres e pratique suas variantes de memória com a repetição espaçada.</string>
 </resources>

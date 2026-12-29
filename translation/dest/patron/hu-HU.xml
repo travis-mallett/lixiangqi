@@ -5,7 +5,7 @@
   <string name="lichessPatron">Lichess Patron</string>
   <string name="patronSince" comment="string is a date">Támogató: %s óta</string>
   <string name="freeAccount">Ingyenes fiók</string>
-  <string name="becomePatron">Támogasd a Lichesst</string>
+  <string name="becomePatron">Támogasd a LiXiangQit</string>
   <string name="xBecamePatron">%s már Lichess támogató</string>
   <plurals name="xIsPatronForNbMonths">
     <item quantity="one">%1$s Lichess Patron %2$s hónapja</item>

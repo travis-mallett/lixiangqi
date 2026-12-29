@@ -76,6 +76,28 @@ class UblogTranslationTest extends munit.FunSuite:
     assert(xml.contains("/zh-Hans</loc>"))
     assert(xml.contains("<lastmod>"))
 
+  test("sitemap dates start at publication and use only later public changes"):
+    val published = recorded.copy(at = recorded.at.plusSeconds(3600))
+    val edited = published.copy(at = published.at.plusSeconds(7200))
+    def dates(update: UblogPost.Recorded) =
+      val edition = chinese.copy(publishedAt = Some(published.at), updated = update)
+      val saved = post.copy(
+        lived = Some(published),
+        updated = Some(update),
+        translations = List(
+          UblogTranslation("zh-Hans", None, Some(edition)),
+          UblogTranslation("vi", None, Some(edition.copy(publishedAt = None)))
+        )
+      )
+      val doc = summon[BSONDocumentWriter[UblogPost]].writeTry(saved).get
+      val preview = summon[BSONDocumentReader[UblogPost.PreviewPost]].readDocument(doc).get
+      assertEquals(UblogTranslation.select(saved, "vi"), None)
+      assertEquals(preview.forLanguage("vi").editionLanguage, "en")
+      assertEquals(UblogTranslation.available(saved), List("en", "zh-Hans"))
+      UblogSitemap.entries(List(preview)).flatMap(_.modified)
+    assertEquals(dates(recorded), List.fill(2)(published.at))
+    assertEquals(dates(edited), List.fill(2)(edited.at))
+
   test("drafts and missing languages are never public fallback editions"):
     assertEquals(UblogTranslation.select(post, "vi"), None)
     assertEquals(UblogTranslation.select(post, "fr"), None)
@@ -101,8 +123,9 @@ class UblogTranslationTest extends munit.FunSuite:
     assertEquals((data \ "inLanguage").as[String], "zh-Hans")
     assertEquals((data \ "mainEntityOfPage").as[String], pageUrl.value)
     assertEquals((data \ "author" \ "url").as[String], authorUrl.value)
-    assertEquals((data \ "datePublished").as[String], recorded.at.toString)
-    assert(!data.keys("dateModified"))
+    assertEquals((data \ "datePublished").as[String], publishedAt.toString)
+    assertEquals((data \ "dateModified").as[String], updated.at.toString)
+    assertEquals(UblogTranslation.select(post, "zh-Hans").flatMap(_.modifiedAt), None)
     assert(!data.keys("image"))
     val sourceData =
       ui.BlogPosting(UblogTranslation.source(source), pageUrl, "Writer", authorUrl, Some(pageUrl))

@@ -1051,4 +1051,6 @@ Bạn có thể mở lại tại %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Đơn đăng ký streamer đã bị từ chối</string>
   <string name="streamerApplicationApprovedNotice">Đơn đăng ký streamer đã được chấp thuận</string>
   <string name="streamerPageVisibleNotice">Trang streamer của bạn hiện hiển thị với mọi người</string>
+  <string name="openingTrainerPageTitle">Luyện khai cuộc cờ tướng</string>
+  <string name="openingTrainerDescription">Xây dựng bộ khai cuộc cho bên Đỏ hoặc bên Đen. So sánh các nước đáp trả trong những ván đấu của danh thủ và ôn lại từng biến theo lịch để nhớ lâu hơn.</string>
 </resources>

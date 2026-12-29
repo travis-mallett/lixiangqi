@@ -44,7 +44,7 @@ final class HttpFilter(
 
   private val crawlerMatcher = HTTPRequest.UaMatcher:
     // spiders/crawlers
-    """Qwantbot|Googlebot|GoogleOther|AdsBot|Google-Read-Aloud|bingbot|BingPreview|facebookexternalhit|meta-externalagent|SemrushBot|AhrefsBot|PetalBot|Applebot|YandexBot|YandexAdNet|YandexImages|Twitterbot|Bluesky|Baiduspider|Amazonbot|Bytespider|yacybot|ImagesiftBot|ChatGLM-Spider|YisouSpider|Yeti/|DataForSeoBot|ChatGPT|openai.com|anthropic.com|TikTokSpider|MJ12bot|SeznamBot|Mwmbl|DotBot|IABot|rednote-websearch-bot|kagi-fetcher|kagibot|Bravebot""" +
+    """Qwantbot|Googlebot|GoogleOther|AdsBot|Google-Read-Aloud|bingbot|BingPreview|facebookexternalhit|meta-externalagent|SemrushBot|AhrefsBot|PetalBot|Applebot|YandexBot|YandexAdNet|YandexImages|Twitterbot|Bluesky|Baiduspider|Amazonbot|Bytespider|yacybot|ImagesiftBot|ChatGLM-Spider|(?i:YisouSpider|360Spider|Sogou (?:web|inst) spider|coccocbot-(?:web|image)|Google-InspectionTool)|Yeti/|DataForSeoBot|ChatGPT|openai.com|anthropic.com|TikTokSpider|MJ12bot|SeznamBot|Mwmbl|DotBot|IABot|rednote-websearch-bot|kagi-fetcher|kagibot|Bravebot""" +
       // apps and servers that load previews
       """|Discordbot|WhatsApp""" +
       // http libs
@@ -81,8 +81,20 @@ final class HttpFilter(
 
   private def addContextualResponseHeaders(req: RequestHeader)(result: Result) =
     if HTTPRequest.isApi(req) then result.withHeaders(apiCorsHeaders*)
-    else if result.header.status == OK then withDefaultPermissionsPolicy(result)
+    else if result.header.status == OK then withDefaultPermissionsPolicy(varyByLanguage(result))
     else result
+
+  // HTML can vary by the language preference in either a session or the request.
+  // Do this after content negotiation, preserving existing API and mobile variants.
+  private def varyByLanguage(result: Result): Result =
+    if !result.header.headers.contains(CONTENT_LANGUAGE) ||
+      !result.body.contentType.exists(_.startsWith("text/html"))
+    then result
+    else
+      val current = result.header.headers.get(VARY).toList.flatMap(_.split(',')).map(_.trim)
+      val missing = List(ACCEPT_LANGUAGE, COOKIE).filterNot(key => current.exists(_.equalsIgnoreCase(key)))
+      if missing.isEmpty || current.contains("*") then result
+      else result.withHeaders(VARY -> (current ::: missing).mkString(", "))
 
   private def addEmbedderPolicyHeaders(req: RequestHeader)(result: Result) =
     if result.header.status != NO_CONTENT

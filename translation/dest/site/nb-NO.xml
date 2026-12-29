@@ -1234,6 +1234,7 @@ La feltet stå tomt for å begynne partiene fra den normale utgangsstillingen.</
   <string name="soundEffects">Lydeffekter</string>
   <string name="captureCheckAndCheckmateSounds">Lyder for slag, sjakk og matt</string>
   <string name="chatNotificationSounds">Lydvarsler for chat</string>
+  <string name="variantCatalogueTitle">Xiangqi-varianter og beslektede spill</string>
   <string name="otherVariantsIntro">Spill mot boter, utfordre andre spillere eller utforsk en stilling på analysebrettet. Disse variantene har vanligvis egne utseendevalg og støtter ikke ratede grupper, turneringer eller globale temaer. Anslått Elo viser hvordan du gjør det mot andre spillere i hver variant og på tvers av tidskontroller. Det er et uoffisielt LiXiangQi-anslag, bare for moro skyld. Ikke ta det altfor alvorlig!</string>
   <string name="uiTheme">Grensesnittema</string>
   <string name="boardStyle">Brettstil</string>

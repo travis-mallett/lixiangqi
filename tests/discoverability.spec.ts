@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom';
 test.skip(process.env.DISCOVERABILITY_TEST !== '1', 'Set DISCOVERABILITY_TEST=1');
 
 test('homepage identifies the game in its title, visible heading and website data', async ({ request }) => {
-  for (const path of ['/', '/en', '/de', '/es', '/fr', '/zh', '/vi']) {
+  for (const path of ['/', '/en', '/de', '/es', '/fr', '/zh', '/vi', '/zh-TW']) {
     const response = await request.get(path, { headers: { 'Accept-Language': 'en-US' }, maxRedirects: 0 });
     expect(response.status(), path).toBe(200);
     const html = await response.text();
@@ -27,7 +27,8 @@ test('homepage identifies the game in its title, visible heading and website dat
     expect(data['@type']).toBe('WebSite');
     expect(data.name).toBe(document.querySelector('meta[property="og:site_name"]')?.getAttribute('content'));
     expect(data.url).toBe(new URL('/', response.url()).href);
-    expect(document.querySelector('#topnav a[href="/learn"]')).not.toBeNull();
+    const prefix = path === '/' || path === '/zh-TW' ? '' : path;
+    expect(document.querySelector(`#topnav a[href="${prefix}/learn"]`), path).not.toBeNull();
   }
 });
 
@@ -43,7 +44,7 @@ test('courses have a heading and overview before JavaScript runs', async ({ requ
   }
 });
 
-for (const language of ['en', 'zh', 'vi']) {
+for (const language of ['en', 'zh', 'vi', 'zh-TW']) {
   test(`${language} URLs retain their language with conflicting browser preferences`, async ({ request }) => {
     const response = await request.get(`/${language}`, {
       headers: { 'Accept-Language': language === 'en' ? 'vi' : 'en-US' },
@@ -54,7 +55,11 @@ for (const language of ['en', 'zh', 'vi']) {
     expect(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '').not.toContain(
       'noindex',
     );
-    expect(document.documentElement.lang.split('-')[0]).toBe(language);
+    const lang = document.documentElement.lang;
+    expect(language === 'zh-TW' ? lang : lang.split('-')[0]).toBe(language);
+    expect(response.headers()['content-language']).toBe(lang);
+    const vary = response.headers().vary.toLowerCase().split(/,\s*/);
+    expect(vary).toEqual(expect.arrayContaining(['accept-language', 'cookie']));
     const canonicals = document.querySelectorAll('link[rel="canonical"]');
     expect(canonicals.length).toBe(1);
     expect(new URL(canonicals[0].getAttribute('href')).pathname).toBe(`/${language}`);
@@ -65,6 +70,7 @@ for (const language of ['en', 'zh', 'vi']) {
     for (const [tag, path] of [
       ['en', '/en'],
       ['zh-Hans', '/zh'],
+      ['zh-Hant', '/zh-TW'],
       ['vi', '/vi'],
       ['x-default', '/'],
     ]) {
@@ -90,6 +96,18 @@ test('translated tools, manuals and rules keep their selected language and canon
 }) => {
   for (const path of [
     '/vi/analysis',
+    '/zh-TW/analysis',
+    '/zh-TW/editor',
+    '/zh-TW/variant/jieqi',
+    '/zh-TW/training/notation',
+    '/zh-TW/opening-trainer',
+    '/vi/variants',
+    '/zh/variant/jieqi',
+    '/vi/variant/jungle',
+    '/vi/variant/minixiangqi',
+    '/fr/learn/jungle',
+    '/vi/learn',
+    '/zh/learn',
     '/zh/editor',
     '/vi/games/database',
     '/vi/variant/banqi',
@@ -102,20 +120,29 @@ test('translated tools, manuals and rules keep their selected language and canon
     const links = document.querySelectorAll('link[rel="canonical"]');
     expect(links.length).toBe(1);
     expect(new URL(links[0].getAttribute('href')).pathname).toBe(path);
-    expect(document.documentElement.lang.split('-')[0]).toBe(path.split('/')[1]);
-    if (path.startsWith('/zh/learn/')) expect(document.querySelector('[hreflang="vi"]')).toBeNull();
+    const prefix = path.split('/')[1];
+    const lang = document.documentElement.lang;
+    expect(prefix === 'zh-TW' ? lang : lang.split('-')[0]).toBe(prefix);
+    expect(response.headers()['content-language']).toBe(lang);
+    expect(document.querySelector('[hreflang="vi"]')).not.toBeNull();
+    expect(document.querySelector('[hreflang="zh-Hans"]')).not.toBeNull();
+    if (path.startsWith('/zh-TW/')) expect(document.querySelector('[hreflang="zh-Hant"]')).not.toBeNull();
+    if (path.includes('/learn')) expect(document.querySelector('[hreflang="zh-Hant"]')).toBeNull();
   }
 });
 
-test('untranslated learning content preserves the interface locale and consolidates its English text', async ({
+test('untranslated lessons and directories preserve the interface locale and consolidate its English text', async ({
   request,
 }) => {
   for (const [path, canonical] of [
-    ['/zh/variant/jieqi', '/variant/jieqi'],
-    ['/vi/variant/jungle', '/en/variant/jungle'],
-    ['/zh/variants', '/variants'],
-    ['/vi/variant/minixiangqi', '/en/variant/minixiangqi'],
-    ['/fr/learn/jungle', '/en/learn/jungle'],
+    ['/ja/variant/jieqi', '/en/variant/jieqi'],
+    ['/ja/variants', '/en/variants'],
+    ['/ja/learn', '/en/learn'],
+    ['/ja/learn/jungle', '/en/learn/jungle'],
+    ['/mg/study', '/en/study'],
+    ['/mg/training', '/en/training'],
+    ['/mg/training/mix', '/en/training/mix'],
+    ['/ja/training/centroidPawnMate', '/en/training/centroidPawnMate'],
   ]) {
     const page = await request.get(path, { maxRedirects: 0 });
     expect(page.status()).toBe(200);
@@ -130,17 +157,148 @@ test('untranslated learning content preserves the interface locale and consolida
   }
 });
 
-test('the existing English course consolidates languages that only change the interface', async ({
-  request,
-}) => {
-  for (const path of ['/learn', '/en/learn', '/zh/learn', '/vi/learn']) {
+test('partial translations keep the language of the actual directory or exercise', async ({ request }) => {
+  for (const path of ['/ja/study', '/ja/training/mix', '/pt/study', '/pt/training/mix']) {
     const page = await request.get(path);
     expect(page.status()).toBe(200);
     const document = new JSDOM(await page.text()).window.document;
-    expect(new URL(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).pathname).toBe(
-      '/learn',
+    expect(document.documentElement.lang.split('-')[0]).toBe(path.split('/')[1]);
+    expect(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(page.url());
+  }
+});
+
+test('script preferences and legacy links preserve the reader’s language and query', async ({ request }) => {
+  for (const [path, accept, lang] of [
+    ['/', 'pt-BR', 'pt-BR'],
+    ['/', 'pt-PT', 'pt-PT'],
+    ['/', 'en-GB', 'en-GB'],
+    ['/', 'en-US', 'en-US'],
+    ['/learn', 'pt-PT', 'en'],
+    ['/study', 'pt-PT', 'pt-PT'],
+    ['/training/mix', 'pt-PT', 'pt-PT'],
+    ['/pt/learn', 'pt-PT', 'pt-BR'],
+    ['/opening-trainer', 'pt-PT', 'pt-PT'],
+    ['/', 'zh-HK', 'zh-TW'],
+    ['/', 'zh-MO', 'zh-TW'],
+    ['/', 'zh-Hant', 'zh-TW'],
+    ['/', 'zh-Hans-HK', 'zh-CN'],
+    ['/learn', 'zh-TW', 'en'],
+    ['/study', 'zh-TW', 'zh-TW'],
+    ['/training/mix', 'zh-TW', 'zh-TW'],
+    ['/learn/special-rules', 'zh-TW', 'zh-CN'],
+    ['/learn/ancient-manuals', 'zh-TW', 'zh-CN'],
+  ]) {
+    const response = await request.get(path, { headers: { 'Accept-Language': accept }, maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    const { window } = new JSDOM(await response.text());
+    expect(window.document.documentElement.lang, path + accept).toBe(lang);
+    if (path === '/opening-trainer') expect(window.document.title).toContain('aberturas de xiangqi');
+    expect(response.headers()['content-language']).toBe(lang);
+    expect(window.document.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(response.url());
+    window.close();
+  }
+  for (const [path, target] of [
+    ['/tc/variants', '/zh-TW/variants'],
+    ['/tc/learn?stage=1', '/learn?stage=1'],
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect([301, 302, 303, 308]).toContain(response.status());
+    expect(new URL(response.headers().location, response.url()).href).toBe(
+      new URL(target, response.url()).href,
     );
-    expect(document.querySelector('link[hreflang]')).toBeNull();
+  }
+});
+
+test('positions, local drafts and internal searches do not advertise indexing signals', async ({
+  request,
+}) => {
+  const start = 'rheakaehr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RHEAKAEHR';
+  for (const path of [
+    `/zh/analysis?fen=${start}%20w%20-%20-%200%201`,
+    `/zh-TW/editor?fen=${start}%20w%20-%20-%200%201`,
+    '/vi/analysis?game=test',
+    '/analysis?draft=private',
+    '/analysis/threeKingdoms?position=sample',
+    '/analysis?variant=threeKingdoms',
+    '/players?community=1&q=Hu&order=name',
+    '/players?order=follow',
+    '/blog/search?text=example',
+    '/training/of-player?name=example',
+    '/video?q=example',
+    '/study/search?q=example',
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(200);
+    const { window } = new JSDOM(await response.text());
+    expect(window.document.querySelector('meta[name="robots"]')?.getAttribute('content'), path).toContain(
+      'noindex',
+    );
+    expect(window.document.querySelector('link[hreflang], link[rel="canonical"]'), path).toBeNull();
+    window.close();
+  }
+});
+
+test('a video has one watch URL across language and filter choices', async ({ request }) => {
+  const library = await request.get('/vi/video');
+  expect(library.status()).toBe(200);
+  const doc = new JSDOM(await library.text(), { url: library.url() }).window.document;
+  expect(doc.querySelector('main h1')?.textContent).toMatch(/cờ tướng/i);
+  const card = doc.querySelector<HTMLAnchorElement>('main a.card');
+  if (!card) {
+    expect(doc.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toContain('noindex');
+    return;
+  }
+  const path = new URL(card.href).pathname.replace(/^\/vi\//, '/');
+  expect(path).toMatch(/^\/video\/[^/]+$/);
+  for (const url of [card.href, '/zh' + path, path]) {
+    const response = await request.get(url);
+    expect(response.status()).toBe(200);
+    const page = new JSDOM(await response.text(), { url: response.url() }).window.document;
+    const lang = page.documentElement.lang;
+    expect(lang).toBe(response.headers()['content-language']);
+    const player = page.querySelector<HTMLIFrameElement>('#video-player')!;
+    expect(player.title).toBe(page.querySelector('main h1')?.textContent?.trim());
+    const canonical = page.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const schema = page.querySelector('script[type="application/ld+json"]');
+    if (!canonical) {
+      expect(page.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toContain('noindex');
+      expect(schema).toBeNull();
+      continue;
+    }
+    expect(canonical.href).toBe(new URL(path, response.url()).href);
+    if (schema) {
+      const data = JSON.parse(schema.textContent);
+      expect(data['@type']).toBe('VideoObject');
+      expect(data.inLanguage).toBe(lang);
+      expect(data.name).toBe(player.title);
+      expect(data.embedUrl).toBe(player.src);
+      expect(data.thumbnailUrl).toMatch(/^https:\/\//);
+      expect(Number.isFinite(Date.parse(data.uploadDate))).toBe(true);
+    }
+  }
+});
+
+test('directories preserve real pages and return 404 after the last page', async ({ request }) => {
+  for (const path of ['/video?all=1', '/vi/coach', '/players', '/players/federation']) {
+    const first = await request.get(path);
+    expect(first.status()).toBe(200);
+    const doc = new JSDOM(await first.text(), { url: first.url() }).window.document;
+    const next = doc.querySelector<HTMLAnchorElement>('main a[rel="next"]');
+    const second = new URL(first.url());
+    second.searchParams.set('page', '2');
+    if (!next) {
+      expect((await request.get(second.href)).status()).toBe(404);
+      continue;
+    }
+    expect(next.href).toBe(second.href);
+    const page = await request.get(second.href);
+    expect(page.status()).toBe(200);
+    const last = new JSDOM(await page.text()).window.document;
+    expect(last.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(second.href);
+    if (!last.querySelector('main a[rel="next"]')) {
+      second.searchParams.set('page', '3');
+      expect((await request.get(second.href)).status()).toBe(404);
+    }
   }
 });
 
@@ -293,6 +451,92 @@ test('temporary and private tournaments stay out of search while public events r
   }
 });
 
+test('only finished public tournament scores have indexable spectator pages', async ({ request }) => {
+  const fixtures = process.env.DISCOVERABILITY_REPLAY_IDS;
+  test.skip(
+    !fixtures,
+    'Provide a public scheduled score, private event, unscheduled event, assisted and live game, and a challenge',
+  );
+  const [game, privateGame, casualEvent, assisted, live, challenge] = fixtures!.split(',');
+  for (const id of [game, privateGame, casualEvent, assisted, live, challenge])
+    expect(id).toMatch(/^[a-zA-Z0-9]{8}$/);
+  const scores = new Set<string>();
+  const titles = new Set<string>();
+  for (const agent of ['Mozilla/5.0', 'Googlebot/2.1', 'Baiduspider/2.0']) {
+    const headers = { 'User-Agent': agent, 'Accept-Language': 'en' };
+    for (const suffix of ['', '/white', '/black']) {
+      const response = await request.get('/' + game + suffix, { headers, maxRedirects: 0 });
+      expect(response.status()).toBe(200);
+      const { window } = new JSDOM(await response.text());
+      const document = window.document;
+      expect(document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '').not.toContain(
+        'noindex',
+      );
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+        new URL('/' + game, response.url()).href,
+      );
+      const score = document.querySelector('p.replay-score')?.textContent.trim() ?? '';
+      expect(score).toMatch(/^1\. .+ 11\. /);
+      const heading = document.querySelector('main h1')!.textContent.trim();
+      expect(document.title).toContain(heading);
+      titles.add(document.title);
+      scores.add(score);
+      window.close();
+    }
+    for (const path of [
+      privateGame,
+      casualEvent,
+      assisted,
+      live,
+      'challenge/' + challenge,
+      game + '?draft=local',
+      game + '/white/analysis',
+    ]) {
+      const response = await request.get('/' + path, { headers, maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      const { window } = new JSDOM(await response.text());
+      expect(window.document.querySelector('meta[name="robots"]')?.getAttribute('content'), path).toContain(
+        'noindex',
+      );
+      expect(
+        window.document.querySelector('link[rel="canonical"], link[hreflang], p.replay-score'),
+        path,
+      ).toBeNull();
+      window.close();
+    }
+  }
+  expect(scores.size).toBe(1);
+  expect(titles.size).toBe(1);
+});
+
+test('the rules overview loads only the examples in a section the reader opens', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname;
+    if (path.startsWith('/learn/special-rules/example/')) requests.push(path);
+  });
+  await page.goto('/vi/learn/special-rules');
+  const first = page.locator('#repeated-checks .special-rules__example');
+  const count = await first.count();
+  expect(count).toBeGreaterThan(0);
+  await expect(page.locator('.special-rules .subnav a[href="#overview"]')).toHaveClass(/active/);
+  expect(requests).toEqual([]);
+  await page.locator('.special-rules .subnav a[href="#repeated-checks"]').click();
+  await expect(first.locator('cg-board')).toHaveCount(count);
+  await expect(first.locator('cg-board').first()).toBeVisible();
+  await expect(page.locator('#repeated-checks .special-rules__example[aria-busy="false"]')).toHaveCount(
+    count,
+  );
+  expect(requests).toHaveLength(count);
+  await page.locator('.special-rules .subnav a[href="#overview"]').click();
+  await page.locator('.special-rules .subnav a[href="#repeated-checks"]').click();
+  await expect(first.locator('cg-board').first()).toBeVisible();
+  expect(requests).toHaveLength(count);
+  await first.first().press('ArrowRight');
+  await expect(first.first().locator('move.active')).toHaveCount(1);
+  expect(requests.at(-1)).toMatch(/\/1$/);
+});
+
 test('the official blog only links forward when the next page has a published post', async ({ request }) => {
   const page = await request.get('/blog/official');
   expect(page.status()).toBe(200);
@@ -435,17 +679,24 @@ test('sitemap lists successful canonical pages and keeps intentional exclusions 
     '/swiss',
     '/variants',
     '/zh/variant/jungle',
+    '/zh-TW',
+    '/zh-TW/variant/jieqi',
+    '/zh-TW/opening-trainer',
+    '/vi/variants',
+    '/zh/variant/threeKingdoms',
+    '/en/variant/janggi',
+    '/vi/variant/jungle',
+    '/zh/learn',
     '/study',
   ])
     expect(paths).toContain(path);
   expect(paths.includes('/blog/official')).toBe(paths.some(path => path.startsWith('/@/')));
   for (const path of [
     '/variant',
-    '/vi/variants',
-    '/zh/variant/threeKingdoms',
-    '/en/variant/janggi',
-    '/vi/variant/jungle',
-    '/zh/learn',
+    '/zh-TW/learn',
+    '/ja/variants',
+    '/ja/learn',
+    '/tc/variants',
     '/login',
     '/signup',
     '/streak',
@@ -463,6 +714,38 @@ test('sitemap lists successful canonical pages and keeps intentional exclusions 
     const window = new JSDOM(await page.text()).window;
     const document = window.document;
     expect(document.querySelectorAll('link[rel="canonical"]'), url.href).toHaveLength(1);
+    expect(page.headers()['content-language'], url.href).toBe(document.documentElement.lang);
+    expect(
+      document.querySelector('meta[name="description"]')?.getAttribute('content')?.trim(),
+      url.href,
+    ).toBeTruthy();
+    expect(document.querySelector('meta[property="og:url"]')?.getAttribute('content'), url.href).toBe(
+      url.href,
+    );
+    expect(document.querySelector('meta[name="twitter:card"]')?.getAttribute('content'), url.href).toMatch(
+      /^summary(_large_image)?$/,
+    );
+    expect(document.querySelectorAll('h1'), url.href).toHaveLength(1);
+    const structured = [...document.querySelectorAll('script[type="application/ld+json"]')].map(node =>
+      JSON.parse(node.textContent),
+    );
+    if (url.pathname.startsWith('/@/')) {
+      const article = structured.find(row => row['@type'] === 'BlogPosting');
+      expect(article?.mainEntityOfPage, url.href).toBe(url.href);
+      expect(article?.inLanguage).toBe(document.documentElement.lang);
+      expect(article?.headline).toBe(document.querySelector('h1')?.textContent.trim());
+      expect(article?.datePublished).toBeTruthy();
+      if (article.dateModified)
+        expect(Date.parse(article.dateModified)).toBeGreaterThan(Date.parse(article.datePublished));
+    }
+    for (const breadcrumb of structured.filter(row => row['@type'] === 'BreadcrumbList')) {
+      expect(breadcrumb.itemListElement.length).toBeGreaterThan(1);
+      for (const [index, item] of breadcrumb.itemListElement.entries()) {
+        expect(item.position).toBe(index + 1);
+        expect(item.name.trim()).toBeTruthy();
+        if (item.item) expect(new URL(item.item).origin).toBe(origin);
+      }
+    }
     // The editor app mounts inside main and places its static ToolIntro next to it.
     expect(document.querySelector('#main-wrap')?.textContent?.trim().length, url.href).toBeGreaterThan(0);
     for (const link of document.querySelectorAll('a[href*="/blog/community"]'))
@@ -508,8 +791,8 @@ test('different published puzzle themes remain distinct in rendered search conte
 test('ignored directory parameters do not become canonical URLs', async ({ request }) => {
   for (const [query, expected] of [
     ['community=1', ''],
+    ['order=games', ''],
     ['community=1&order=name', 'order=name'],
-    ['community=1&q=Hu&order=name', 'q=Hu&order=name'],
   ]) {
     const response = await request.get(`/players?${query}`);
     expect(response.status()).toBe(200);

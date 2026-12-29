@@ -34,6 +34,11 @@ def isRightToLeft(lang: Lang): Boolean =
 def fixJavaLanguage(lang: Lang): Language =
   toLanguage(lang).map(l => if l == "in" then "id" else l)
 
+// URL prefixes distinguish Chinese writing systems. Other language identifiers
+// (including stored account languages and blog editions) keep their own formats.
+def hrefLanguage(lang: Lang): Language =
+  if lang.code == "zh-TW" then Language("zh-TW") else fixJavaLanguage(lang)
+
 type Count = Long
 
 trait Translator:

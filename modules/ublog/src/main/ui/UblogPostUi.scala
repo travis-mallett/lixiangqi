@@ -26,8 +26,8 @@ private[ublog] object BlogPosting:
         "author" -> Json.obj("@type" -> "Person", "name" -> authorName, "url" -> authorUrl.value)
       )
       .add("image" -> image.map(_.value))
-      .add("datePublished" -> edition.post.lived.map(_.at.toString))
-      .add("dateModified" -> edition.post.updated.filter(_ => edition.isSource).map(_.at.toString))
+      .add("datePublished" -> edition.publishedAt.map(_.toString))
+      .add("dateModified" -> edition.modifiedAt.map(_.toString))
 
 object UblogPostUi:
   enum Discussion:
@@ -70,6 +70,9 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
       .headAppend(
         frag(
           lila.ui.bits.markdownAlternate(edition.url.url),
+          (indexable && post.isOfficial).option(
+            breadcrumb(trans.ublog.officialBlog.txt(), routeUrl(officialBlogCall()), edition.title)
+          ),
           indexable.option(
             structuredData(
               BlogPosting(
@@ -81,7 +84,7 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
               )
             )
           ),
-          edition.isPublished.option(
+          indexable.option(
             UblogTranslation
               .available(post)
               .map: language =>
@@ -140,8 +143,8 @@ final class UblogPostUi(helpers: Helpers, ui: UblogUi, siteName: String)(connect
                   st.title := s"Opinions expressed by $siteName contributors are their own."
                 )
               ,
-              post.lived.map: live =>
-                span(cls := "ublog-post__meta__date")(semanticDate(live.at)),
+              edition.publishedAt.map: at =>
+                span(cls := "ublog-post__meta__date")(semanticDate(at)),
               post.live.option(likeButton(post, liked, showText = false)),
               (post.live && ctx.isAuth && ctx.kid.no).option(
                 button(

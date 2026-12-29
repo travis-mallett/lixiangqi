@@ -16,7 +16,7 @@ object variants:
         playable(GameVariant.Banqi, "banqi", trans.site.banqiTitle.txt()),
         playable(GameVariant.MiniXiangqi, "mini-xiangqi", trans.site.miniXiangqiTitle.txt()),
         row("other", trans.site.moreVariants.txt())(
-          a(cls := s"$actionClass lobby__variant-browse", href := routes.Cms.variantHome)(
+          a(cls := s"$actionClass lobby__variant-browse", href := langHref(routes.Cms.variantHome))(
             iconTag(Icon.List)(aria.hidden := true),
             trans.site.browseAllVariants()
           )

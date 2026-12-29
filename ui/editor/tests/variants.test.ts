@@ -17,6 +17,8 @@ const rules: Rules = (
 ).ThreeKingdoms;
 const config = (variant: EditorVariant, startFen: string): Config => ({
   baseUrl: '/editor',
+  analysisUrl: '/analysis',
+  lobbyUrl: '/',
   variant,
   startFen,
   animation: { duration: 0 },

@@ -213,7 +213,8 @@ final class CoachUi(helpers: Helpers)(
     Page(trc.lichessCoaches.txt())
       .css("bits.coach")
       .js(infiniteScrollEsmInit)
-      .hrefLangs(lila.ui.LangPath(routes.Coach.all(1))):
+      .flag(_.noRobots, pager.currentPageResults.isEmpty)
+      .hrefLangs(lila.ui.LangPath(routes.Coach.all(pager.currentPage))):
         val langSelections = ("all", trans.site.allLanguages.txt()) :: languages(langCodes).map: l =>
           l.code -> langList.name(l)
         main(cls := "coach-list coach-full-page")(
@@ -270,13 +271,11 @@ final class CoachUi(helpers: Helpers)(
               pagerNext(
                 pager,
                 np =>
-                  addQueryParam(
+                  if !ctx.isAuth then langHref(routes.Coach.all(np))
+                  else
                     routes.Coach
-                      .search(lang.fold("all")(_.code), order.key, country.fold(allFlags)(_.code))
-                      .url,
-                    "page",
-                    np.toString
-                  )
+                      .search(lang.fold("all")(_.code), order.key, country.fold(allFlags)(_.code), np)
+                      .url
               )
             )
           )

@@ -1,5 +1,7 @@
 package lila.web
 
+import lila.ui.PageLinks
+
 class PublicSitemapTest extends munit.FunSuite:
   import PublicSitemap.Section
   private val staticEntries = Section.values.toList.flatMap(PublicSitemap.entries(_, Nil, Nil))
@@ -20,15 +22,25 @@ class PublicSitemapTest extends munit.FunSuite:
       "/games/database",
       "/zh/learn/special-rules",
       "/zh/training/themes",
-      "/zh/variant/banqi"
-    )
-      .foreach(path => assert(paths.contains(path)))
-    List(
+      "/zh/variant/banqi",
+      "/zh-TW",
+      "/zh-TW/variant/banqi",
+      "/zh-TW/training/notation",
+      "/vi/learn/ancient-manuals",
+      "/zh-TW/opening-trainer",
+      "/vi/learn/xiangqi-rankings",
+      "/zh/training/map",
       "/zh/learn",
       "/zh/variant/threeKingdoms",
       "/vi/variant/jungle",
       "/vi/variants",
-      "/vi/learn/special-rules",
+      "/vi/learn/special-rules"
+    ).foreach(path => assert(paths.contains(path), path))
+    List(
+      "/zh-TW/learn",
+      "/zh-TW/learn/jungle",
+      "/zh-TW/training/map",
+      "/ja/learn",
       "/login",
       "/signup",
       "/streak",

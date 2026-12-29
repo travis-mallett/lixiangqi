@@ -1353,6 +1353,7 @@
   <string name="soundEffects">Звуковые эффекты</string>
   <string name="captureCheckAndCheckmateSounds">Звуки взятия, шаха и мата</string>
   <string name="chatNotificationSounds">Звуки уведомлений чата</string>
+  <string name="variantCatalogueTitle">Варианты сянци и родственные игры</string>
   <string name="otherVariantsIntro">Играйте с ботами, вызывайте других игроков или исследуйте позиции на доске анализа. У этих вариантов обычно свои настройки оформления. Для них нет рейтинговых групп, турниров и общих тем сайта. Оценочный Эло зависит от ваших результатов против других игроков при всех контролях времени в каждом варианте. Это неофициальная оценка LiXiangQi для развлечения. Относитесь к ней с лёгкостью!</string>
   <string name="creatingASimul">Сеанс одновременной игры позволяет сыграть с несколькими соперниками сразу.</string>
   <string name="uiTheme">Тема интерфейса</string>

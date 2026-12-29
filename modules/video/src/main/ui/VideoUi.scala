@@ -1,6 +1,7 @@
 package lila.video
 package ui
 
+import play.api.libs.json.Json
 import scalalib.paginator.Paginator
 
 import lila.core.config.NetDomain
@@ -8,6 +9,32 @@ import lila.core.perm.Granter
 import lila.ui.*
 
 import ScalatagsTemplate.{ *, given }
+
+// Watch pages embed a provider's recording. Only its real upload date can describe the video.
+private[video] object VideoObject:
+  def apply(video: Video) =
+    for
+      uploaded <- video.metadata.publishedAt
+      if video.isPublished && video.metadata.available && uploaded.isAfter(
+        java.time.Instant.EPOCH
+      ) && !uploaded.isAfter(nowInstant)
+      thumbnail <- video.thumbnail.filter(_.startsWith("https://"))
+    yield Json
+      .obj(
+        "@context" -> "https://schema.org",
+        "@type" -> "VideoObject",
+        "name" -> video.title,
+        "inLanguage" -> video.languageTag,
+        "thumbnailUrl" -> thumbnail,
+        "uploadDate" -> uploaded.toString,
+        "embedUrl" -> video.source.embedUrl(video.startTime)
+      )
+      .add("description" -> video.effectiveDescription.filter(_.nonEmpty))
+      .add(
+        "duration" -> video.metadata.duration
+          .filter(_ > 0)
+          .map(seconds => java.time.Duration.ofSeconds(seconds.toLong).toString)
+      )
 
 final class VideoUi(helpers: Helpers)(using NetDomain):
   import helpers.{ *, given }
@@ -37,19 +64,29 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
       )
 
   def show(video: Video, similar: Seq[VideoView], control: UserControl)(using ctx: Context) =
+    // Changing the navigation language or the previous filter does not translate a recording.
+    val indexable = video.isPublished && video.metadata.available && control.query.isEmpty
     page(s"${video.title} • ${trv.freeChessVideos.txt()}", control)
+      .flag(_.noRobots, !indexable)
+      .copy(contentLanguage = Some(video.languageTag))
+      .headAppend(frag(indexable.option(VideoObject(video).map(structuredData))))
       .graph(
         OpenGraph(
           title = trv.xByY.txt(video.title, video.author),
-          description = shorten(~video.effectiveDescription, 152),
-          url = pathUrl(langHref(routes.Video.show(video.id))),
-          `type` = "video"
+          description = shorten(
+            video.effectiveDescription.filter(_.nonEmpty) | trv.xByY.txt(video.title, video.author),
+            152
+          ),
+          url = routeUrl(routes.Video.show(video.id)),
+          image = video.thumbnail.filter(_.startsWith("https://")).map(Url(_)),
+          `type` = "video.other"
         )
       ):
         div(cls := "show")(
           div(cls := "embed")(
             iframe(
               id := "video-player",
+              st.title := video.title,
               tpe := "text/html",
               src := video.source.embedUrl(video.startTime),
               st.frameborder := "0",
@@ -68,7 +105,7 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
             a(
               cls := "is4 text",
               dataIcon := Icon.Back,
-              href := s"${langHref(routes.Video.index)}?${control.queryString}"
+              href := control.pageUrl(langHref(routes.Video.index))
             ),
             video.title
           ),
@@ -78,7 +115,7 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
             ),
             a(
               cls := "author",
-              href := s"${langHref(routes.Video.author(video.author))}?${control.queryString}"
+              href := control.pageUrl(langHref(routes.Video.author(video.author)))
             )(video.author),
             video.tags.map: tag =>
               a(
@@ -94,52 +131,55 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
         )
 
   def home(sections: List[VideoSection], control: UserControl)(using Context) =
-    page(trv.chessVideos.txt(), control, home = true).js(Esm("bits.video")):
-      frag(
-        standardFlash,
-        boxTop(
-          h1(trv.chessVideos()),
-          div(cls := "video-home-actions")(
-            searchForm(control.query),
-            a(
-              cls := "button button-empty",
-              href := addQueryParams(langHref(routes.Video.index), Map("all" -> "1"))
-            )(trv.seeAll())
-          )
-        ),
-        p(cls := "video-home-intro box__pad")(trv.browseByLevel()),
-        sections.map: section =>
-          val categoryUrl = addQueryParams(langHref(routes.Video.index), Map("tag" -> section.tag.name))
-          st.section(cls := "video-section box__pad")(
-            div(cls := "video-section__heading")(
-              h2(a(href := categoryUrl)(section.tag.name.capitalize)),
-              a(cls := "button button-empty", href := categoryUrl)(trv.seeAll(), s" (${section.total})")
-            ),
-            section.tag.description.nonEmpty
-              .option(p(cls := "video-section__description")(section.tag.description)),
-            div(cls := "video-section__carousel")(
-              div(cls := "list video-section__videos")(
-                section.videos.map(card(_, control.forTag(section.tag.name)))
+    page(trv.chessVideos.txt(), control, home = true)
+      .flag(_.noRobots, sections.isEmpty)
+      .graph(trv.chessVideos.txt(), trv.browseByLevel.txt(), routeUrl(routes.Video.index))
+      .js(Esm("bits.video")):
+        frag(
+          standardFlash,
+          boxTop(
+            h1(trv.chessVideos()),
+            div(cls := "video-home-actions")(
+              searchForm(control.query),
+              a(
+                cls := "button button-empty",
+                href := addQueryParams(langHref(routes.Video.index), Map("all" -> "1"))
+              )(trv.seeAll())
+            )
+          ),
+          p(cls := "video-home-intro box__pad")(trv.browseByLevel()),
+          sections.map: section =>
+            val categoryUrl = addQueryParams(langHref(routes.Video.index), Map("tag" -> section.tag.name))
+            st.section(cls := "video-section box__pad")(
+              div(cls := "video-section__heading")(
+                h2(a(href := categoryUrl)(section.tag.name.capitalize)),
+                a(cls := "button button-empty", href := categoryUrl)(trv.seeAll(), s" (${section.total})")
               ),
-              button(
-                cls := "video-section__previous",
-                tpe := "button",
-                dataIcon := Icon.LessThan,
-                aria.label := trans.study.back.txt(),
-                hidden := true
-              ),
-              button(
-                cls := "video-section__next",
-                tpe := "button",
-                dataIcon := Icon.GreaterThan,
-                aria.label := trans.site.next.txt(),
-                hidden := true
+              section.tag.description.nonEmpty
+                .option(p(cls := "video-section__description")(section.tag.description)),
+              div(cls := "video-section__carousel")(
+                div(cls := "list video-section__videos")(
+                  section.videos.map(card(_, control.forTag(section.tag.name)))
+                ),
+                button(
+                  cls := "video-section__previous",
+                  tpe := "button",
+                  dataIcon := Icon.LessThan,
+                  aria.label := trans.study.back.txt(),
+                  hidden := true
+                ),
+                button(
+                  cls := "video-section__next",
+                  tpe := "button",
+                  dataIcon := Icon.GreaterThan,
+                  aria.label := trans.site.next.txt(),
+                  hidden := true
+                )
               )
             )
-          )
-        ,
-        sections.isEmpty.option(p(cls := "box__pad")(trv.noVideosForTheseTags()))
-      )
+          ,
+          sections.isEmpty.option(p(cls := "box__pad")(trv.noVideosForTheseTags()))
+        )
 
   private def sortForm(control: UserControl)(using Context) =
     form(cls := "video-sort", method := "get", action := langHref(routes.Video.index))(
@@ -166,13 +206,24 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
   )(using ctx: Context) =
     val tagString = control.filter.tags.nonEmptyOption.so(_.mkString(" + ") + " • ")
     page(s"${tagString}${trv.freeChessVideos.txt()}", control)
+      .flag(
+        _.noRobots,
+        videos.currentPageResults.isEmpty || control.filter.tags.sizeIs > 1 || control.sort != VideoSort.Curated
+      )
       .graph(
-        title = trv.xFreeCarefullyCurated.txt(tagString),
-        description = s"${trv.xCuratedChessVideos(videos.nbResults)}${
-            if tagString.nonEmpty then trv.xWithTagsY(" ", tagString)
-            else " • "
-          }${trv.freeForAll.txt()}",
-        url = pathUrl(s"${langHref(routes.Video.index)}?${control.queryString}")
+        title = tagString + trv.xFreeCarefullyCurated.txt(videos.nbResults.localize),
+        description = category
+          .map(_.description)
+          .filter(_.nonEmpty)
+          .map(shorten(_, 152))
+          .getOrElse:
+            val count = videos.nbResults.localize
+            val summary =
+              if tagString.nonEmpty then trv.xWithTagsY.txt(count, control.filter.tags.mkString(" + "))
+              else trv.xCuratedChessVideos.txt(count)
+            s"$summary • ${trv.freeForAll.txt()}"
+        ,
+        url = pathUrl(control.pageUrl(routes.Video.index.url, videos.currentPage))
       ):
         frag(
           standardFlash,
@@ -217,7 +268,7 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
             ),
             pagerNext(
               videos,
-              np => s"${langHref(routes.Video.index)}?${control.queryString}&page=$np"
+              np => control.pageUrl(langHref(routes.Video.index), np)
             )
           )
         )
@@ -234,7 +285,7 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
               "empty" -> !(checked || t.nb > 0)
             ),
             href := (checked || t.nb > 0)
-              .option(s"${langHref(routes.Video.index)}?${control.toggleTag(t.tag).queryString}")
+              .option(control.toggleTag(t.tag).pageUrl(langHref(routes.Video.index)))
           )(
             span(t.tag.capitalize),
             (!checked && t.nb > 0).option(em(t.nb))
@@ -250,7 +301,7 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
   def card(vv: VideoView, control: UserControl)(using ctx: Context): Frag =
     a(
       cls := "card paginated",
-      href := s"${langHref(routes.Video.show(vv.video.id))}?${control.queryStringUnlessBot}"
+      href := control.cardUrl(langHref(routes.Video.show(vv.video.id)))
     )(
       vv.view.option(span(cls := "view")("watched")),
       span(
@@ -271,30 +322,33 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
     )
 
   def author(name: String, videos: Paginator[VideoView], control: UserControl)(using ctx: Context) =
-    page(s"$name • ${trv.freeChessVideos.txt()}", control):
-      frag(
-        boxTop(
-          h1(
-            a(
-              cls := "is4 text",
-              dataIcon := Icon.Back,
-              href := s"${langHref(routes.Video.index)}?${control.queryString}"
+    val path = routes.Video.author(name).url
+    page(s"$name • ${trv.freeChessVideos.txt()}", control)
+      .flag(_.noRobots, videos.currentPageResults.isEmpty || control.query.isDefined)
+      .canonical(pathUrl(if videos.currentPage > 1 then s"$path?page=${videos.currentPage}" else path)):
+        frag(
+          boxTop(
+            h1(
+              a(
+                cls := "is4 text",
+                dataIcon := Icon.Back,
+                href := control.pageUrl(langHref(routes.Video.index))
+              ),
+              name
             ),
-            name
+            span(trv.nbVideosFound.plural(videos.nbResults, videos.nbResults.localize))
           ),
-          span(trv.nbVideosFound.plural(videos.nbResults, videos.nbResults.localize))
-        ),
-        div(cls := "list infinite-scroll box__pad")(
-          videos.currentPageResults.map { card(_, control) },
-          pagerNext(
-            videos,
-            np => s"${langHref(routes.Video.author(name))}?${control.queryString}&page=$np"
+          div(cls := "list infinite-scroll box__pad")(
+            videos.currentPageResults.map { card(_, control) },
+            pagerNext(
+              videos,
+              np => control.pageUrl(langHref(routes.Video.author(name)), np)
+            )
           )
         )
-      )
 
   def notFound(control: UserControl)(using ctx: Context) =
-    page(trv.videoNotFound.txt(), control):
+    page(trv.videoNotFound.txt(), control).flag(_.noRobots):
       boxTop(
         h1(
           a(
@@ -308,53 +362,62 @@ final class VideoUi(helpers: Helpers)(using NetDomain):
 
   def searchForm(query: Option[String])(using Context) =
     form(cls := "search", method := "GET", action := langHref(routes.Video.index)):
-      input(placeholder := trans.search.search.txt(), tpe := "text", name := "q", value := query)
+      input(
+        aria.label := trans.search.search.txt(),
+        placeholder := trans.search.search.txt(),
+        tpe := "text",
+        name := "q",
+        value := query
+      )
 
   def tags(ts: List[TagNb], control: UserControl)(using ctx: Context) =
-    page(s"${trans.site.tags.txt()} • ${trv.freeChessVideos.txt()}", control):
-      frag(
-        boxTop(
-          h1(
-            a(
-              cls := "text",
-              dataIcon := Icon.Back,
-              href := s"${langHref(routes.Video.index)}?${control.queryString}"
-            )(
-              trv.allNbVideoTags(ts.size.toString())
-            )
-          )
-        ),
-        div(cls := "tag-list box__pad")(
-          ts.sortBy(_.tag).map { t =>
-            a(cls := "tag", href := addQueryParams(langHref(routes.Video.index), Map("tag" -> t.tag)))(
-              t.tag.capitalize,
-              em(" " + t.nb)
-            )
-          }
-        )
-      )
-
-  def search(videos: Paginator[VideoView], control: UserControl)(using Context) =
-    page(s"${control.query.getOrElse(trans.site.search.txt())} • ${trv.freeChessVideos.txt()}", control):
-      frag(
-        boxTop(
-          h1(trv.nbVideosFound.plural(videos.nbResults, videos.nbResults.localize)),
-          searchForm(control.query)
-        ),
-        div(cls := "list infinitescroll box__pad")(
-          videos.currentPageResults.map { card(_, control) },
-          (videos.currentPageResults.sizeIs < 4).option(
-            div(cls := s"not_much nb_${videos.nbResults}")(
-              if videos.currentPageResults.isEmpty then trans.site.thereAreNoResultsForX(~control.query)
-              else trv.thatsAllWeGotForThisSearchX(~control.query),
-              br,
-              br,
-              a(href := langHref(routes.Video.index), cls := "button")(trans.site.clearSearch())
+    page(s"${trans.site.tags.txt()} • ${trv.freeChessVideos.txt()}", control)
+      .flag(_.noRobots, ts.isEmpty || control.query.isDefined)
+      .canonical(routeUrl(routes.Video.tags)):
+        frag(
+          boxTop(
+            h1(
+              a(
+                cls := "text",
+                dataIcon := Icon.Back,
+                href := control.pageUrl(langHref(routes.Video.index))
+              )(
+                trv.allNbVideoTags(ts.size.toString())
+              )
             )
           ),
-          pagerNext(videos, np => s"${langHref(routes.Video.index)}?${control.queryString}&page=$np")
+          div(cls := "tag-list box__pad")(
+            ts.sortBy(_.tag).map { t =>
+              a(cls := "tag", href := addQueryParams(langHref(routes.Video.index), Map("tag" -> t.tag)))(
+                t.tag.capitalize,
+                em(" " + t.nb)
+              )
+            }
+          )
         )
-      )
+
+  def search(videos: Paginator[VideoView], control: UserControl)(using Context) =
+    page(s"${control.query.getOrElse(trans.site.search.txt())} • ${trv.freeChessVideos.txt()}", control)
+      .flag(_.noRobots):
+        frag(
+          boxTop(
+            h1(trv.nbVideosFound.plural(videos.nbResults, videos.nbResults.localize)),
+            searchForm(control.query)
+          ),
+          div(cls := "list infinitescroll box__pad")(
+            videos.currentPageResults.map { card(_, control) },
+            (videos.currentPageResults.sizeIs < 4).option(
+              div(cls := s"not_much nb_${videos.nbResults}")(
+                if videos.currentPageResults.isEmpty then trans.site.thereAreNoResultsForX(~control.query)
+                else trv.thatsAllWeGotForThisSearchX(~control.query),
+                br,
+                br,
+                a(href := langHref(routes.Video.index), cls := "button")(trans.site.clearSearch())
+              )
+            ),
+            pagerNext(videos, np => control.pageUrl(langHref(routes.Video.index), np))
+          )
+        )
 
 private[video] object VideoSortSelectOption:
   import lila.ui.ScalatagsTemplate.*

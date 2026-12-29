@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">Vídeos de xadrez</string>
+  <string name="chessVideos">Vídeos de xadrez chinês</string>
   <string name="allVideosAreFree">Todos os vídeos são grátis para todos.</string>
   <string name="selectTagsToFilter">Seleciona etiquetas para filtrar os vídeos.</string>
   <string name="weHaveCarefullySelectedX">Nós selecionámos cuidadosamente %s vídeos até ao momento!</string>
-  <string name="freeChessVideos">Vídeos gratuitos de xadrez</string>
-  <string name="xFreeCarefullyCurated">%s vídeos de xadrez grátis, cuidadosamente selecionados</string>
-  <string name="xCuratedChessVideos">%s vídeos de xadrez selecionados</string>
+  <string name="freeChessVideos">Vídeos gratuitos de xadrez chinês</string>
+  <string name="xFreeCarefullyCurated">%s vídeos gratuitos de xadrez chinês selecionados com cuidado</string>
+  <string name="xCuratedChessVideos">%s vídeos selecionados de xadrez chinês</string>
   <string name="xWithTagsY">%1$s com etiquetas %2$s</string>
   <string name="freeForAll">aberto a todos</string>
   <plurals name="nbVideosFound">
@@ -20,4 +20,6 @@
   <string name="videoNotFound">Vídeo não encontrado!</string>
   <string name="xByY">%1$s Por %2$s</string>
   <string name="allNbVideoTags">Todas as %s etiquetas de vídeo</string>
+  <string name="browseByLevel">Explore os vídeos de xadrez chinês por nível e tema.</string>
+  <string name="seeAll">Ver todos</string>
 </resources>

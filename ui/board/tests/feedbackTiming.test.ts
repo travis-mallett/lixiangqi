@@ -34,6 +34,38 @@ test('preloads enabled artwork once across boards and respects reduced motion', 
   }
 });
 
+test('reading a board defers image requests until input and cancels unused listeners', async t => {
+  const fetcher = t.mock.method(globalThis, 'fetch', async () => new Response('image bytes'));
+  const presentation = boardPresentation('practice', 'red');
+  const live = boardPresentation('interactive', 'red');
+  assert.deepEqual(presentation, { ...live, feedback: { ...live.feedback, preloadOnInput: true } });
+  const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+  const root = document.createElement('div');
+  const feedback = new BoardFeedback(root, { assetUrl: path => '/on-input/' + path });
+  try {
+    feedback.prepare(presentation);
+    root.dispatchEvent(new window.Event('board-appearance-loaded'));
+    await tick();
+    assert.equal(fetcher.mock.callCount(), 0);
+    feedback.prepare(boardPresentation('preview', 'red'));
+    root.dispatchEvent(new window.Event('pointerdown'));
+    feedback.prepare(presentation);
+    await tick();
+    assert.equal(fetcher.mock.callCount(), 0);
+    root.dispatchEvent(new window.Event('keydown'));
+    await tick();
+    assert.equal(fetcher.mock.callCount(), 3);
+  } finally {
+    feedback.destroy();
+  }
+  const unused = new BoardFeedback(root, { assetUrl: path => '/cancel-input/' + path });
+  unused.prepare(presentation);
+  unused.destroy();
+  root.dispatchEvent(new window.Event('pointerdown'));
+  await tick();
+  assert.equal(fetcher.mock.callCount(), 3);
+});
+
 test('a quiet Jungle board prepares audio on promotion and follows scoped settings even with reduced motion', () => {
   const root = document.createElement('div');
   root.dataset.animalCalls = 'true';

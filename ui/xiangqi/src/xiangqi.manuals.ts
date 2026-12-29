@@ -8,6 +8,11 @@ import {
 } from './ancientManuals';
 import { analysisGameUrl } from './gameCatalog';
 
+interface ManualOptions {
+  chinese: boolean;
+  analysisUrl: string;
+}
+
 function textElement<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   text: string,
@@ -35,14 +40,18 @@ function localized(text: LocalizedText, chinese: boolean): string {
   return chinese ? text.zh : text.translated();
 }
 
-function renderGames(container: HTMLElement, chapter: AncientManualChapter, chinese: boolean): void {
+function renderGames(
+  container: HTMLElement,
+  chapter: AncientManualChapter,
+  { chinese, analysisUrl }: ManualOptions,
+): void {
   if (container.dataset.rendered) return;
   container.dataset.rendered = 'true';
 
   chapter.games.forEach(game => {
     const link = document.createElement('a');
     link.className = 'ancient-manual-game';
-    link.href = analysisGameUrl(game.id);
+    link.href = analysisGameUrl(game.id, analysisUrl);
 
     const board = document.createElement('span');
     board.className = 'ancient-manual-game__board mini-board cg-wrap is2d';
@@ -60,7 +69,8 @@ function renderGames(container: HTMLElement, chapter: AncientManualChapter, chin
   });
 }
 
-function renderChapter(chapter: AncientManualChapter, chinese: boolean): HTMLDetailsElement {
+function renderChapter(chapter: AncientManualChapter, options: ManualOptions): HTMLDetailsElement {
+  const { chinese } = options;
   const details = document.createElement('details');
   details.className = 'ancient-manual-chapter';
 
@@ -74,7 +84,7 @@ function renderChapter(chapter: AncientManualChapter, chinese: boolean): HTMLDet
   games.className = 'ancient-manual-games';
   details.append(summary, games);
   details.addEventListener('toggle', () => {
-    if (details.open) renderGames(games, chapter, chinese);
+    if (details.open) renderGames(games, chapter, options);
   });
   return details;
 }
@@ -106,9 +116,10 @@ function renderManualDetail(
   detail: HTMLElement,
   library: HTMLElement,
   manual: AncientManual,
-  chinese: boolean,
+  options: ManualOptions,
   selectedCard: HTMLButtonElement,
 ): void {
+  const { chinese } = options;
   document.querySelectorAll<HTMLButtonElement>('.ancient-manual-card').forEach(card => {
     const selected = card === selectedCard;
     card.classList.toggle('active', selected);
@@ -153,7 +164,7 @@ function renderManualDetail(
 
   const chapters = document.createElement('div');
   chapters.className = 'ancient-manual-chapters';
-  manual.chapters.forEach(chapter => chapters.append(renderChapter(chapter, chinese)));
+  manual.chapters.forEach(chapter => chapters.append(renderChapter(chapter, options)));
 
   destroyMiniBoards(detail);
   detail.replaceChildren(back, heading, chapters);
@@ -167,7 +178,8 @@ function renderManualDetail(
   back.focus({ preventScroll: true });
 }
 
-function bindLibrary(chinese: boolean): void {
+export default function init(opts: { language: string; analysisUrl: string }): void {
+  const options = { chinese: opts.language.toLowerCase().startsWith('zh'), analysisUrl: opts.analysisUrl };
   const list = document.querySelector<HTMLElement>('#ancient-manuals-list');
   const detail = document.querySelector<HTMLElement>('#ancient-manual-detail');
   const library = list?.closest<HTMLElement>('.ancient-manuals__library');
@@ -176,10 +188,6 @@ function bindLibrary(chinese: boolean): void {
   const manualsBySlug = new Map(ancientManuals.map(manual => [manual.slug, manual]));
   list.querySelectorAll<HTMLButtonElement>('.ancient-manual-card').forEach(card => {
     const manual = manualsBySlug.get(card.dataset.manualSlug!)!;
-    card.addEventListener('click', () => renderManualDetail(detail, library, manual, chinese, card));
+    card.addEventListener('click', () => renderManualDetail(detail, library, manual, options, card));
   });
-}
-
-export default function init(opts: { language: string }): void {
-  bindLibrary(opts.language.toLowerCase().startsWith('zh'));
 }

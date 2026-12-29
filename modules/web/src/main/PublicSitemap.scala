@@ -1,5 +1,7 @@
 package lila.web
 
+import lila.ui.PageLinks
+
 import lila.common.Sitemap.Entry
 
 object PublicSitemap:
@@ -24,17 +26,20 @@ object PublicSitemap:
     routes.Study.allDefault(),
     routes.UserAnalysis.index,
     routes.Editor.index,
-    routes.GameCatalog.index
+    routes.GameCatalog.index,
+    routes.OpeningTrainer.home
   ).flatMap(call => localized(call.url)) ++
-    List("/opening-trainer", "/players", routes.Main.faq.url, "/about", "/privacy", "/terms-of-service")
+    List("/players", routes.Main.faq.url, "/about", "/privacy", "/terms-of-service")
       .map(Entry(_))
 
   private val learn = List(
+    routes.Learn.index,
+    routes.Learn.xiangqiRankings,
     routes.Notation.home,
     routes.Learn.jungle,
     routes.Learn.ancientManuals,
     routes.Learn.specialRules
-  ).flatMap(call => localized(call.url)) ++ List(Entry("/learn"), Entry("/learn/xiangqi-rankings"))
+  ).flatMap(call => localized(call.url))
 
   private val variants = (routes.Cms.variantHome ::
     List("jieqi", "minixiangqi", "banqi", "manchu", "janggi", "jungle", "threeKingdoms")
@@ -44,7 +49,7 @@ object PublicSitemap:
     case Core => core
     case Learn => learn
     case Variants => variants
-    case Training => (routes.Puzzle.themes.url :: themes).flatMap(localized)
+    case Training => (routes.Puzzle.course.url :: routes.Puzzle.themes.url :: themes).flatMap(localized)
     case Blog => if posts.isEmpty then Nil else localized(routes.Ublog.official().url) ++ posts
 
   def localized(path: String): List[Entry] =

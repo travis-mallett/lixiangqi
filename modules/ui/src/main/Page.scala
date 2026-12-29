@@ -1,6 +1,6 @@
 package lila.ui
 
-import lila.core.i18n.I18nModule
+import lila.core.i18n.{ I18nKey, I18nModule }
 import ScalatagsTemplate.*
 
 opaque type LangPath = String
@@ -31,6 +31,7 @@ case class Page(
     atomLinkTag: Option[Tag] = None,
     withHrefLangs: Option[LangPath] = None,
     contentLanguage: Option[String] = None,
+    primaryText: List[I18nKey] = Nil,
     canonicalUrl: Option[Url] = None,
     flags: Set[PageFlags] = Set.empty,
     transform: Update[Frag] = identity,
@@ -72,7 +73,7 @@ case class Page(
   def markdownTextarea = css("bits.markdownTextarea").js(Esm("bits.markdownTextarea"))
 
 // A single request can render more than one candidate. Return the policy of the selected document.
-final class RenderedPage(val html: String, val policy: ContentSecurityPolicy.Rendered)
+final class RenderedPage(val html: String, val policy: ContentSecurityPolicy.Rendered, val language: String)
 
 // when we want to return some random HTML and not a full page,
 // usually during an XHR request

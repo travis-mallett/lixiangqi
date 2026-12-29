@@ -1059,4 +1059,6 @@
   <string name="streamerApplicationDeclinedNotice">رُفض طلب تقديم البثّ</string>
   <string name="streamerApplicationApprovedNotice">قُبل طلب تقديم البثّ</string>
   <string name="streamerPageVisibleNotice">أصبحت صفحتك كمقدّم بثّ ظاهرة للآخرين الآن</string>
+  <string name="openingTrainerPageTitle">مدرّب افتتاحيات الشيانغ تشي</string>
+  <string name="openingTrainerDescription">كوّن مجموعة افتتاحياتك للأحمر أو الأسود. قارن بين الردود في مباريات الأساتذة وتدرّب على لعب تفرّعاتك من الذاكرة بالتكرار المتباعد.</string>
 </resources>

@@ -16,15 +16,15 @@ final class TopNav(helpers: Helpers):
     st.nav(id := "topnav", cls := "hover")(
       st.section(
         linkTitle(
-          "/",
+          langHref("/"),
           frag(
             span(cls := "play")(trans.site.play()),
             span(cls := "home")("lixiangqi")
           )
         ),
         div(role := "group")(
-          a(href := "/#pool/15+0-m90-30x3")(
-            if !ctx.isAuth then frag(trans.site.ratedXiangqi(), " (sign-in required)")
+          a(href := langHref("/") + "#pool/15+0-m90-30x3")(
+            if !ctx.isAuth then frag(trans.site.ratedXiangqi(), " (", trans.site.signIn(), ")")
             else trans.site.ratedXiangqi()
           ),
           a(href := s"${langHref("/")}?any#ai", rel := "nofollow")(trans.site.playAgainstComputer()),
@@ -42,21 +42,19 @@ final class TopNav(helpers: Helpers):
           div(role := "group")(
             a(href := puzzlesUrl)(trans.site.puzzles()),
             a(href := langHref(routes.Puzzle.course.url))(trans.site.puzzleMap()),
-            a(href := routes.OpeningTrainer.home)(trans.openingTrainer.title()),
+            a(href := langHref(routes.OpeningTrainer.home))(trans.openingTrainer.title()),
             a(href := langHref(routes.Notation.home))(trans.notation.notationTrainer())
           )
         )
       ,
       st.section(
         linkTitle(
-          if ctx.noBot then routes.Learn.index.url else routes.Cms.variantHome.url,
+          langHref(if ctx.noBot then routes.Learn.index else routes.Cms.variantHome),
           trans.site.learnMenu()
         ),
         div(role := "group")(
           Option.when(ctx.noBot):
-            a(href := routes.Learn.ancientManuals)(
-              if ctx.lang.language == "zh" then "古谱" else "Ancient Manuals"
-            )
+            a(href := langHref(routes.Learn.ancientManuals))(trans.web.ancientManualsAncientManuals())
           ,
           a(href := langHref(routes.Cms.variantHome))(trans.site.variants()),
           a(href := xiangqipediaUrl)(trans.site.encyclopedia()),

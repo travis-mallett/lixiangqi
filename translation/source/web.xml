@@ -1053,4 +1053,6 @@ You can re-open it at %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Streamer application declined</string>
   <string name="streamerApplicationApprovedNotice">Streamer application approved</string>
   <string name="streamerPageVisibleNotice">Your streamer page is now visible to others</string>
+  <string name="openingTrainerPageTitle">Xiangqi Opening Trainer</string>
+  <string name="openingTrainerDescription">Build an opening repertoire for Red or Black. Compare replies from master games and practice your lines from memory with spaced repetition.</string>
 </resources>

@@ -1253,6 +1253,7 @@ Laat leeg om partijen te starten vanaf de normale beginstelling.</string>
   <string name="soundEffects">Geluidseffecten</string>
   <string name="captureCheckAndCheckmateSounds">Geluiden voor slag, schaak en mat</string>
   <string name="chatNotificationSounds">Chatmeldingen</string>
+  <string name="variantCatalogueTitle">Xiangqi-varianten en verwante spellen</string>
   <string name="otherVariantsIntro">Speel tegen bots, daag andere spelers uit of verken een stelling op het analysebord. Deze varianten hebben meestal eigen weergaveopties en ondersteunen geen speelruimten met rating, toernooien of sitebrede thema’s. Je geschatte Elo geeft weer hoe je het bij alle bedenktijden doet tegen andere spelers van elke variant. Het is een onofficiële LiXiangQi-schatting, puur voor de lol. Neem haar niet te serieus!</string>
   <string name="creatingASimul">Met een simultaan speel je tegelijk tegen meerdere tegenstanders.</string>
   <string name="uiTheme">Interfacethema</string>

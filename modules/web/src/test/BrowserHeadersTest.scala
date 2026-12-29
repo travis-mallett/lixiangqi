@@ -17,13 +17,14 @@ final class BrowserHeadersTest extends munit.FunSuite:
   import writer.rendered
 
   private def document(policy: lila.ui.ContentSecurityPolicy) =
-    lila.ui.RenderedPage("test", ContentSecurityPolicy.render(policy))
+    lila.ui.RenderedPage("test", ContentSecurityPolicy.render(policy), "vi-VN")
 
   test("choosing one of two rendered pages keeps its own nonce and resource policy"):
     val first = document(page.withNonce(Nonce("one")).withTurnstile.withWebAssembly)
     val second = document(page.withNonce(Nonce("two")))
     val meta = first.policy.meta
     val result = headers(Results.Ok.rendered(first)).header.headers
+    assertEquals(result("Content-Language"), "vi-VN")
     val value = result(csp)
     assertEquals(value, meta + " frame-ancestors 'self';")
     assert(!meta.contains("frame-ancestors"))

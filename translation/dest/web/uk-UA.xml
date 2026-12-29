@@ -1055,4 +1055,6 @@
   <string name="streamerApplicationDeclinedNotice">Заявку стрімера відхилено</string>
   <string name="streamerApplicationApprovedNotice">Заявку стрімера схвалено</string>
   <string name="streamerPageVisibleNotice">Вашу сторінку стрімера тепер бачать інші</string>
+  <string name="openingTrainerPageTitle">Тренажер дебютів сянці</string>
+  <string name="openingTrainerDescription">Складіть дебютний репертуар за червоних або чорних. Порівняйте відповіді з партій майстрів і розігруйте свої варіанти з пам’яті з інтервальним повторенням.</string>
 </resources>

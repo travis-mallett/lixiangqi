@@ -343,7 +343,7 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
       highlight: opts.pref.highlight,
     };
     const side = states[0].turn;
-    const presentation = websiteBoardPresentation(prefs, 'interactive', side);
+    const presentation = websiteBoardPresentation(prefs, 'practice', side);
     const slot = lesson.slot;
     get('index').textContent = i18n.puzzle.puzzleId(slot + '/3');
     if (opts.user)

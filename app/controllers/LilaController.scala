@@ -343,8 +343,8 @@ abstract private[controllers] class LilaController(val env: Env)
       import LangPicker.ByHref
       LangPicker.byHref(language) match
         case ByHref.NotFound => notFound(using ctx)
-        case ByHref.Redir(code) =>
-          redirectWithQueryString(s"/$code${~path.some.filter("/" !=)}")
+        case ByHref.Redir(lang) =>
+          redirectWithQueryString(lila.ui.PageLinks.localize(path, lang))
         case ByHref.Found(lang) =>
           f(using ctx.withLang(lang))
 

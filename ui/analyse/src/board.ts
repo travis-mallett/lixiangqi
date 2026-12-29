@@ -10,11 +10,7 @@ import { storedStudyMarks } from './study/boardMarks';
 
 export function presentation(ctrl: AnalyseCtrl) {
   return {
-    ...websiteBoardPresentation(
-      ctrl.data.pref,
-      'interactive',
-      ctrl.bottomColor() === 'red' ? 'red' : 'black',
-    ),
+    ...websiteBoardPresentation(ctrl.data.pref, 'practice', ctrl.bottomColor() === 'red' ? 'red' : 'black'),
     coordinates: ctrl.data.pref.coords !== Prefs.Coords.Hidden,
     ...(site.blindMode ? { motion: { duration: 0 }, drawing: false } : {}),
   };

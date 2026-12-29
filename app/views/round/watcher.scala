@@ -52,18 +52,44 @@ def watcher(
         div(cls := "round__underchat")(underchat(pov.game))
       )
 
-def crawler(pov: Pov)(using Context) =
-  Page(gameVsText(pov.game, withRatings = true))
+// A public schedule and a complete, competitive score distinguish durable game
+// records from live boards, invitations, private events and practice positions.
+def replayScore(pov: Pov, tour: Option[lila.tournament.Tournament], graph: OpenGraph)(using
+    ctx: Context
+): Option[Frag] =
+  for
+    id <- lila.round.ui.ReplayIndex.event(pov.game)
+    event <- tour if event.id == id && event.isScheduled && !event.isPrivate && !event.isTeamRelated
+    if lila.round.ui.ReplayIndex.publicPath(pov.gameId, ctx.req.path) && !ctx.req.queryString.contains(
+      "draft"
+    )
+  yield
+    val moves = pov.game.xiangqi.wxf
+      .grouped(2)
+      .zipWithIndex
+      .map { (pair, index) =>
+        s"${index + 1}. ${pair.mkString(" ")}"
+      }
+      .mkString(" ")
+    frag(
+      h1(graph.title),
+      p(graph.description),
+      a(href := routes.Tournament.show(id))(event.name()),
+      p(cls := "replay-score")(moves)
+    )
+
+def crawler(pov: Pov, tour: Option[lila.tournament.Tournament])(using Context) =
+  val graph = ui.povOpenGraph(pov)
+  val score = replayScore(pov, tour, graph)
+  Page(graph.title)
     .css("round")
+    .flag(_.noRobots, score.isEmpty)
     .flag(_.zoom)
-    .graph(ui.povOpenGraph(pov)):
+    .graph(graph):
       main(cls := "round")(
         st.aside(cls := "round__side")(
           views.game.side.meta(pov, none, none, none, none, bookmarked = false),
-          div(
-            h1(titleGame(pov.game)),
-            p(ui.describePov(pov))
-          )
+          div(score.getOrElse(frag(h1(graph.title), p(graph.description))))
         ),
         div(cls := "round__board main-board")(ui.povChessground(pov))
       )

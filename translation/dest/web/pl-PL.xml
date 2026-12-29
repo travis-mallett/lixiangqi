@@ -1055,4 +1055,6 @@ Możesz otworzyć ją ponownie pod adresem %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Odrzucono zgłoszenie streamera</string>
   <string name="streamerApplicationApprovedNotice">Zatwierdzono zgłoszenie streamera</string>
   <string name="streamerPageVisibleNotice">Twoja strona streamera jest teraz widoczna dla innych</string>
+  <string name="openingTrainerPageTitle">Trener debiutów w xiangqi</string>
+  <string name="openingTrainerDescription">Ułóż repertuar debiutowy dla czerwonych lub czarnych. Porównuj odpowiedzi z partii mistrzowskich i ćwicz swoje warianty z pamięci w odstępach czasu.</string>
 </resources>

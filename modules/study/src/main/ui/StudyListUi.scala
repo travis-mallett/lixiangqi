@@ -31,7 +31,14 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       variant = variant
     )
     if order == StudyOrder.hot then
-      listPage.hrefLangs(LangPath(bits.withVariant(routes.Study.allDefault(pag.currentPage), variant)))
+      listPage
+        .copy(primaryText = List(trs.allStudies))
+        .graph(
+          trs.allStudies.txt(),
+          trans.site.publicStudiesDescription.txt(),
+          routeUrl(routes.Study.allDefault(pag.currentPage))
+        )
+        .hrefLangs(LangPath(bits.withVariant(routes.Study.allDefault(pag.currentPage), variant)))
     else
       listPage.canonical(
         Url(netBaseUrl.value + bits.withVariant(routes.Study.all(order, pag.currentPage), variant))
@@ -146,12 +153,13 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
   )(using Context) =
     val baseUrl = routes.Study.search(text, 1, order.some)
     Page(text)
+      .flag(_.noRobots)
       .css("analyse.study.index")
       .js(infiniteScrollEsmInit)
       .js(Esm("analyse.study.index")):
         main(cls := "page-menu")(
           menu(StudyGroup.search, Some(order), variant = variant),
-          main(cls := "page-menu__content study-index box")(
+          div(cls := "page-menu__content study-index box")(
             div(cls := "box__top")(
               searchForm(trans.search.search.txt(), text, order, variant),
               bits.variantFilter(variant, baseUrl),
@@ -184,8 +192,9 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
       .js(Esm("analyse.study.index")):
         main(cls := "page-menu")(
           menu(active, Some(order), topics.so(_.value), variant = variant),
-          main(cls := "page-menu__content study-index box")(
+          div(cls := "page-menu__content study-index box")(
             div(cls := "box__top")(
+              h1(cls := "study-index__title")(title),
               searchForm(title, s"$searchFilter${searchFilter.nonEmpty.so(" ")}", order, variant),
               bits.variantFilter(variant, baseUrl),
               bits.orderSelect(order, active, url, variant),
@@ -267,7 +276,13 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
     form(cls := "search", action := routes.Study.search(), method := "get")(
       form3.hidden("order", order.key),
       variant.map(v => form3.hidden("variant", v.key)),
-      input(name := "q", st.placeholder := placeholder, st.value := value, enterkeyhint := "search"),
+      input(
+        name := "q",
+        aria.label := placeholder,
+        st.placeholder := placeholder,
+        st.value := value,
+        enterkeyhint := "search"
+      ),
       submitButton(cls := "button", dataIcon := Icon.Search)
     )
 
@@ -317,7 +332,7 @@ final class StudyListUi(helpers: Helpers, bits: StudyBits):
         .js(Esm("analyse.study.index")):
           main(cls := "page-menu")(
             menu(active, Some(order), myTopics.so(_.value), variant = variant),
-            main(cls := "page-menu__content study-index box")(
+            div(cls := "page-menu__content study-index box")(
               boxTop(
                 h1(topic.value),
                 bits.variantFilter(variant, baseUrl),

@@ -64,17 +64,25 @@ object page:
       anonOnboarding.isDefined.so(esmInitBit("emailErrorCheck"))
     val zenable = p.flags(PageFlags.zen)
     val playing = p.flags(PageFlags.playing)
+    // Directories and puzzle themes can have partial translations. Check the exact
+    // visible text before treating a localized UI as an English fallback.
+    val englishFallback = lila.i18n.Registry.hasOnlyFallback(ctx.lang, p.primaryText)
     val canonical = p.canonicalUrl
       .orElse(
         p.withHrefLangs.map(path =>
-          Url(netBaseUrl.value + lila.web.PageLinks.localizedCanonical(path.value, ctx.req.path))
+          Url(
+            netBaseUrl.value + lila.ui.PageLinks.localizedCanonical(path.value, ctx.req.path, englishFallback)
+          )
         )
       )
       .orElse(p.openGraph.map(_.url))
-      .getOrElse(Url(netBaseUrl.value + lila.web.PageLinks.withoutTracking(ctx.req.uri)))
-    val contentLanguage = p.contentLanguage.orElse(
-      p.withHrefLangs.flatMap(path => lila.web.PageLinks.primaryContentLanguage(path.value, ctx.lang.code))
-    )
+      .getOrElse(Url(netBaseUrl.value + lila.ui.PageLinks.withoutTracking(ctx.req.uri)))
+    val contentLanguage = p.contentLanguage
+      .orElse(englishFallback.option("en"))
+      .orElse(
+        p.withHrefLangs.flatMap(path => lila.ui.PageLinks.primaryContentLanguage(path.value, ctx.lang.code))
+      )
+    val documentLanguage = contentLanguage.getOrElse(ctx.lang.code)
     val policy = lila.web.ContentSecurityPolicy.render(
       lila.web.ContentSecurityPolicy.withBackground(
         p.csp.fold(defaultCsp)(_(defaultCsp)),
@@ -84,7 +92,7 @@ object page:
     )
     val pageFrag = frag(
       doctype,
-      htmlTagFor(contentLanguage.getOrElse(ctx.lang.code))(
+      htmlTagFor(documentLanguage)(
         cls := List(
           ctx.pref.uiTheme ->
             (ctx.impersonatedBy.isEmpty && !ctx.blind && ctx.pref.uiTheme != lila.pref.UiThemes.system.key),
@@ -116,7 +124,13 @@ object page:
           (p.flags(PageFlags.noRobots) || !netConfig.crawlable).option(noRobots),
           contentLanguage.isEmpty.option(noTranslate),
           (!p.flags(PageFlags.noRobots)).option(link(rel := "canonical", href := canonical)),
-          p.openGraph.map(graph => lila.web.ui.openGraph(graph.copy(url = canonical), siteName)),
+          p.openGraph.map: graph =>
+            val image = graph.image.orElse(
+              (!p.flags(PageFlags.noRobots) && graph.`type` == "website")
+                .option(staticAssetUrl("logo/lixiangqi-card.png"))
+            )
+            lila.web.ui.openGraph(graph.copy(url = canonical, image = image), siteName, documentLanguage)
+          ,
           p.atomLinkTag | dailyNewsAtom,
           pref.backgroundImage.map { loc =>
             val url =
@@ -129,7 +143,7 @@ object page:
           },
           fontsPreload,
           manifests,
-          p.withHrefLangs.map(hrefLangs),
+          (!p.flags(PageFlags.noRobots)).option(p.withHrefLangs.map(hrefLangs)),
           sitePreload(p.i18nModules, ctx.data.inquiry.isDefined.option(Esm("mod.inquiry")) :: allModules),
           lichessFontFaceCss,
           pieceSetImages.load(ctx.pref.pieceSet, lila.pref.PieceSets.assets(ctx.pref.pieceSet)),
@@ -219,4 +233,4 @@ object page:
         )
       )
     )
-    RenderedPage(pageFrag.render, policy)
+    RenderedPage(pageFrag.render, policy, documentLanguage)

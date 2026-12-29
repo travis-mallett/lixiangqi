@@ -9,3 +9,7 @@
 @import '../analyse.free';
 @import '../round-training';
 @import '../workspace/show';
+
+.analyse__title {
+  @extend %visually-hidden;
+}

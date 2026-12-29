@@ -52,7 +52,11 @@ final class Learn(env: Env) extends LilaController(env):
 
   private def serveAncientManuals(using Context) =
     Ok.page(views.learn.ancientManualsPage)
-  def xiangqiRankings = Open:
+
+  def xiangqiRankings = Open(serveXiangqiRankings)
+  def xiangqiRankingsLang = LangPage(routes.Learn.xiangqiRankings)(serveXiangqiRankings)
+
+  private def serveXiangqiRankings(using Context) =
     val levels = lila.rating.XiangqiRank.catalog.levels.map: level =>
       level.code.value -> level.threshold.value
     Ok.page(views.learn.xiangqiRankingsPage(levels))

@@ -183,7 +183,7 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
 
   def hrefLangs(path: LangPath)(using ctx: Context): Frag =
     frag(
-      lila.web.PageLinks
+      lila.ui.PageLinks
         .alternatesForRequest(path.value, ctx.req.path)
         .map((language, url) => hrefLang(language, url))
     )

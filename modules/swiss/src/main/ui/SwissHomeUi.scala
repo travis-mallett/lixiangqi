@@ -10,6 +10,11 @@ final class SwissHomeUi(helpers: Helpers):
 
   def page(featured: FeaturedSwisses)(using Context) =
     Page(trans.swiss.swissTournaments.txt())
+      .graph(
+        trans.swiss.swissTournaments.txt(),
+        trans.site.swissTournamentsDescription.txt(),
+        routeUrl(routes.Swiss.home)
+      )
       .css("swiss.home")
       .hrefLangs(lila.ui.LangPath(routes.Swiss.home)):
         main(cls := "page-small page swiss-home")(

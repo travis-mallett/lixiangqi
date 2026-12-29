@@ -1249,6 +1249,7 @@ Başlangıç pozisyonundan oynamak için boş bırakınız.</string>
   <string name="soundEffects">Ses efektleri</string>
   <string name="captureCheckAndCheckmateSounds">Taş alma, şah ve mat sesleri</string>
   <string name="chatNotificationSounds">Sohbet bildirimleri</string>
+  <string name="variantCatalogueTitle">Xiangqi çeşitleri ve benzer oyunlar</string>
   <string name="otherVariantsIntro">Botlara karşı oynayın, diğer oyunculara meydan okuyun veya analiz tahtasında bir konumu inceleyin. Bu oyun çeşitlerinin genelde kendilerine özgü görünüm seçenekleri vardır. Puanlı eşleştirme havuzlarını, turnuvaları veya site genelindeki temaları desteklemezler. Tahmini Elo, her oyun çeşidinde tüm süre ayarlarında diğer insanlara karşı gösterdiğiniz performansı yansıtır. LiXiangQi’nin yalnızca eğlence amacıyla sunduğu gayriresmî bir tahmindir. Fazla ciddiye almayın!</string>
   <string name="creatingASimul">Bir simultane gösteri oluşturarak aynı anda birden fazla rakiple oynayabilirsiniz.</string>
   <plurals name="nbAnonymous">

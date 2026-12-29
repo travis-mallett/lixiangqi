@@ -424,6 +424,7 @@
   <string name="mustBeInTeam">Tens de pertencer à equipa %s</string>
   <string name="youAreNotInTeam">Não estás na equipa %s</string>
   <string name="backToGame">Voltar à partida</string>
+  <string name="xiangqiEncyclopedia">Enciclopédia de Xiangqi</string>
   <string name="playXiangqiOnlineDescription">Jogue xiangqi contra amigos ou contra o computador. Resolva problemas de xadrez chinês, estude partidas de mestres e analise posições com o Pikafish.</string>
   <string name="xJoinedTeamY">%1$s juntou-se à equipa %2$s</string>
   <string name="xCreatedTeamY">%1$s criou a equipa %2$s</string>

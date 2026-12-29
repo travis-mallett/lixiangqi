@@ -1269,6 +1269,7 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
   <string name="soundEffects">Efeitos sonoros</string>
   <string name="captureCheckAndCheckmateSounds">Sons de captura, xeque e xeque-mate</string>
   <string name="chatNotificationSounds">Sons de notificação do chat</string>
+  <string name="variantCatalogueTitle">Variantes de xiangqi e jogos relacionados</string>
   <string name="otherVariantsIntro">Jogue contra bots, desafie outras pessoas ou explore uma posição no tabuleiro de análise. Em geral, estas variantes têm opções de aparência próprias e não oferecem modalidades classificadas, torneios nem temas para todo o site. Seu Elo estimado reflete</string>
   <string name="creatingASimul">Criar uma simultânea permite jogar contra várias pessoas ao mesmo tempo.</string>
   <string name="uiTheme">Tema da interface</string>

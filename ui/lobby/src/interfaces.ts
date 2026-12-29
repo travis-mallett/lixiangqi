@@ -69,6 +69,8 @@ export interface LobbyOpts {
   socketSend: SocketSend;
   pools: Pool[];
   homePools: Pool[];
+  puzzleThemesUrl: string;
+  puzzleMapUrl: string;
   offerVariants: Readonly<Record<string, { name: string; icon: string }>>;
   hasUnreadLichessMessage: boolean;
   playban: boolean;

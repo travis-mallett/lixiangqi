@@ -93,7 +93,9 @@ object UblogPost:
     def forLanguage(preferred: String): BasePost =
       translationPreviews
         .find(_.language == UblogTranslation.normalize(preferred))
-        .flatMap(t => t.published.map(c => LocalizedPost(this, t.language, c)))
+        .flatMap(t =>
+          t.published.filter(_.publishedAt.isDefined).map(c => LocalizedPost(this, t.language, c))
+        )
         .getOrElse(this)
 
   private case class LocalizedPost(

@@ -81,7 +81,7 @@ final class Study(
           env.study.pager
             .all(order, page, variant, Some(listPageLimit.value))
             .flatMap: pag =>
-              if page > 1 && pag.currentPageResults.isEmpty then notFound
+              if missingPage(page, pag) then notFound
               else preloadMembers(pag).flatMap(_ => Ok.page(views.study.list.all(pag, order, variant)))
         ,
         Reasonable(page, listPageLimit):

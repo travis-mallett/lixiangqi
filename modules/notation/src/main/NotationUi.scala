@@ -5,7 +5,7 @@ import play.api.libs.json.Json
 
 import lila.ui.*
 
-import ScalatagsTemplate.{ *, given }
+import ScalatagsTemplate.*
 
 final class NotationUi(helpers: Helpers):
   import helpers.{ *, given }
@@ -33,7 +33,14 @@ final class NotationUi(helpers: Helpers):
       div(cls := "table")(
         div(cls := "explanation box")(
           h1(trans.notation.xiangqiNotation()),
-          p(trans.site.xiangqiNotationDescription())
+          p(trans.site.xiangqiNotationDescription()),
+          p(
+            a(href := Xiangqipedia.notation)(
+              trans.notation.wxfNotation(),
+              " · ",
+              trans.notation.traditionalNotation()
+            )
+          )
         )
       ),
       div(cls := "progress")
@@ -44,6 +51,7 @@ final class NotationUi(helpers: Helpers):
     PageModule(
       "notationTrainer",
       Json.obj(
+        "notationGuide" -> Xiangqipedia.notation,
         "notationSystem" ->
           (if ctx.pref.xiangqiNotationStyle(ctx.lang) == lila.xiangqi.Xiangqi.NotationStyle.Chinese
            then "chinese"

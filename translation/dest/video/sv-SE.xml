@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="freeChessVideos">Gratis schackvideor</string>
+  <string name="freeChessVideos">Gratis videor om kinesiskt schack</string>
   <string name="videoNotFound">Video hittades inte!</string>
+  <string name="chessVideos">Videor om kinesiskt schack</string>
+  <string name="xFreeCarefullyCurated">%s utvalda gratisvideor om kinesiskt schack</string>
+  <string name="xCuratedChessVideos">%s utvalda videor om kinesiskt schack</string>
+  <string name="browseByLevel">Bläddra bland videor om kinesiskt schack efter nivå och ämne.</string>
+  <string name="seeAll">Visa alla</string>
+  <string name="xByY">%1$s av %2$s</string>
+  <string name="xWithTagsY">%1$s videor med taggarna %2$s</string>
+  <string name="freeForAll">gratis för alla</string>
 </resources>

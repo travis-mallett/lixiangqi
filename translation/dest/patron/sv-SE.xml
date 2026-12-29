@@ -5,7 +5,7 @@
   <string name="lichessPatron">Lichess-donator</string>
   <string name="patronSince" comment="string is a date">Beskyddare sedan %s</string>
   <string name="freeAccount">Gratis konto</string>
-  <string name="becomePatron">Bli en Lichess Patron</string>
+  <string name="becomePatron">Bli stödmedlem i LiXiangQi</string>
   <string name="xBecamePatron">%s blev en Lichess Patron</string>
   <plurals name="xIsPatronForNbMonths">
     <item quantity="one">%1$s är en Lichess Patron i %2$s månad</item>

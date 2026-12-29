@@ -1051,4 +1051,6 @@ Ungaphinda ulivule ku-%2$s</string>
   <string name="streamerApplicationDeclinedNotice">Isicelo sokuba umsakazi senqatshiwe</string>
   <string name="streamerApplicationApprovedNotice">Isicelo sokuba umsakazi sigunyaziwe</string>
   <string name="streamerPageVisibleNotice">Ikhasi lakho lomsakazi seliyabonakala kwabanye</string>
+  <string name="openingTrainerPageTitle">Ukuqeqeshelwa ukuvula ku-Xiangqi</string>
+  <string name="openingTrainerDescription">Yakha iqoqo lezindlela zokuvula zoBomvu noma zoMnyama. Qhathanisa izimpendulo emidlalweni yongoti bese uzilolongela ukudlala iminyakazo yakho ngekhanda ngezikhawu.</string>
 </resources>

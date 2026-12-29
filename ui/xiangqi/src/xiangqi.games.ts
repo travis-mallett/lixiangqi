@@ -65,6 +65,7 @@ let total = 0;
 let controller: AbortController | undefined;
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 let explorerEndpoint = '';
+let analysisUrl: string | undefined;
 let nativeWeeklyAdded = 0;
 let currentTimeline: CatalogResult['timeline'] | undefined;
 let resizeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -399,7 +400,7 @@ function renderSourceCell(game: CatalogGame): HTMLTableCellElement {
 }
 
 function openGame(game: CatalogGame): void {
-  location.assign(analysisGameUrl(game.id));
+  location.assign(analysisGameUrl(game.id, analysisUrl));
 }
 
 function renderGames(games: CatalogGame[]): void {
@@ -530,7 +531,10 @@ async function loadGames(scrollToResults = false): Promise<void> {
   }
 }
 
-export default function init(opts: { explorerEndpoint?: string; nativeWeeklyAdded?: number } = {}): void {
+export default function init(
+  opts: { analysisUrl?: string; explorerEndpoint?: string; nativeWeeklyAdded?: number } = {},
+): void {
+  analysisUrl = opts.analysisUrl;
   explorerEndpoint = opts.explorerEndpoint || '';
   nativeWeeklyAdded =
     Number.isSafeInteger(opts.nativeWeeklyAdded) && (opts.nativeWeeklyAdded ?? 0) >= 0

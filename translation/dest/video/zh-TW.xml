@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="chessVideos">國際象棋影片</string>
+  <string name="chessVideos">象棋影片</string>
   <string name="allVideosAreFree">所有影片對每一個人都免費。</string>
+  <string name="freeChessVideos">免費象棋影片</string>
+  <string name="xFreeCarefullyCurated">%s 部精選免費象棋影片</string>
+  <string name="xCuratedChessVideos">%s 部精選象棋影片</string>
+  <string name="xByY">%2$s 的《%1$s》</string>
+  <string name="browseByLevel">依程度和主題瀏覽象棋影片。</string>
+  <string name="seeAll">查看全部</string>
+  <string name="xWithTagsY">共 %1$s 部標有「%2$s」的影片</string>
+  <string name="freeForAll">全部免費</string>
 </resources>

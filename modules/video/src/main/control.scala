@@ -42,7 +42,11 @@ case class UserControl(
     (filter.tags.sorted.map(tag => s"tag=${encode(tag)}") ::: List(
       query.map(q => s"q=${encode(q)}"),
       (sort != VideoSort.Curated).option(s"sort=${sort.key}"),
-      allVideos.option("all=1")
+      (allVideos && filter.tags.isEmpty).option("all=1")
     ).flatten).mkString("&")
 
-  def queryStringUnlessBot = client.isHuman.so(queryString)
+  def pageUrl(path: String, page: Int = 1): String =
+    val parameters = List(queryString.nonEmptyOption, (page > 1).option(s"page=$page")).flatten
+    if parameters.isEmpty then path else path + "?" + parameters.mkString("&")
+
+  def cardUrl(path: String): String = if client.isHuman then pageUrl(path) else path

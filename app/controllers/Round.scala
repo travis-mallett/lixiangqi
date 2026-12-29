@@ -93,7 +93,7 @@ final class Round(
     env.round.proxyRepo
       .pov(fullId)
       .flatMap:
-        case Some(pov) => renderPlayer(pov)
+        case Some(pov) => renderPlayer(pov).dmap(_.withHeaders("X-Robots-Tag" -> "noindex, nofollow"))
         case None => userC.tryRedirect(fullId.into(UserStr)).getOrElse(notFound)
 
   def playerBootstrap(fullId: GameFullId) = Open:
@@ -159,8 +159,10 @@ final class Round(
     if req.client.isCrawler
     then
       FoundPage(env.round.proxyRepo.gameIfPresentOrFetch(gameId)): game =>
-        for _ <- gameC.preloadUsers(game)
-        yield views.round.crawler(game.pov(color))
+        for
+          _ <- gameC.preloadUsers(game)
+          tour <- lila.round.ui.ReplayIndex.event(game).so(env.tournament.api.get)
+        yield views.round.crawler(game.pov(color), tour)
     else
       env.round.proxyRepo
         .pov(gameId, color)

@@ -7755,6 +7755,8 @@ interface I18n {
     aboutSimulRules: string;
     /** Simuls are always casual. Rematches, takebacks and adding time are disabled. */
     aboutSimulSettings: string;
+    /** Learn about LiXiangQi, a free, open-source Chinese chess server. Find out how the site works, who builds it and how to contribute. */
+    aboutSiteDescription: string;
     /** About %s */
     aboutX: I18nFormat;
     /** Accept */
@@ -8967,6 +8969,8 @@ interface I18n {
     failedToSendForumReaction: string;
     /** Failed to unlink. Try reloading the page. */
     failedToUnlinkStreamer: string;
+    /** Find answers about playing Xiangqi on LiXiangQi, including ratings, fair play, accounts, keyboard shortcuts and contributions. */
+    faqSiteDescription: string;
     /** Fast */
     fast: string;
     /** Favourite opponents */
@@ -9951,6 +9955,10 @@ interface I18n {
     numberMistakes: I18nPlural;
     /** Offer draw */
     offerDraw: string;
+    /** Read LiXiangQi articles on how to play Chinese chess, study openings and endgames, and explore the history of the game. */
+    officialBlogDescription: string;
+    /** Xiangqi Guides and News */
+    officialBlogTitle: string;
     /** offline */
     offline: string;
     /** OK */
@@ -10021,7 +10029,7 @@ interface I18n {
     otherTimeControls: string;
     /** Other Variants */
     otherVariants: string;
-    /** Play against bots, challenge other players, or explore a position on the analysis board. These variants generally have their own appearance options and do not support rated pools, tournaments, or site-wide themes. Your Estimated Elo reflects how you fare against other people in each variant across all time controls. It's an unofficial LiXiangQi estimate, just for fun. Don't take it too seriously! */
+    /** Learn the rules of Jieqi, Banqi, Jungle and Janggi. Play against bots, challenge other players, or explore a position on the analysis board. These variants generally have their own appearance options and do not support rated pools, tournaments, or site-wide themes. Your Estimated Elo reflects how you fare against other people in each variant across all time controls. It's an unofficial LiXiangQi estimate, just for fun. Don't take it too seriously! */
     otherVariantsIntro: string;
     /** Other variants do not have officially rated pools and have some feature limitations. Estimated Elo is a LiXiangQi-specific calculation that combines human performance across multiple time controls. It is not an officially recognized Elo rating method. This leaderboard is just for fun. Don't take it too seriously! */
     otherVariantsLeaderboardInfo: string;
@@ -10157,6 +10165,8 @@ interface I18n {
     privacy: string;
     /** Privacy policy */
     privacyPolicy: string;
+    /** Read what data LiXiangQi collects, how it is used and shared, and what choices you have about your personal information. */
+    privacySiteDescription: string;
     /** Amounts in USD, for example $500/$250/$100/$50/$25. */
     prizePayoutAmounts: string;
     /** Only enter prizes that LiXiangQi is responsible for paying. */
@@ -10197,12 +10207,18 @@ interface I18n {
     providerNotLinked: string;
     /** The provider reports that this video cannot currently be played. */
     providerReportsVideoCannotPlay: string;
+    /** Explore public Xiangqi studies. Replay annotated games, compare variations and learn from positions shared by other players. */
+    publicStudiesDescription: string;
     /** About puzzle themes */
     puzzleAboutThemes: string;
     /** Xiangqi tactics trainer */
     puzzleDesc: string;
     /** Puzzle Map */
     puzzleMap: string;
+    /** Learn Chinese chess tactics one step at a time. Follow the map, solve positions on the board and sign in to save your progress. */
+    puzzleMapDescription: string;
+    /** Xiangqi Puzzle Map for Beginners */
+    puzzleMapTitle: string;
     /** Replaying %s puzzles */
     puzzleReplayingTheme: I18nFormat;
     /** Puzzles */
@@ -10723,6 +10739,8 @@ interface I18n {
     swissLate: string;
     /** Absent */
     swissPlayerAbsent: string;
+    /** Find team Swiss tournaments on LiXiangQi. See who is playing, check upcoming rounds and learn how players are paired by score. */
+    swissTournamentsDescription: string;
     /** Switch sides */
     switchSides: string;
     /** Tactic */
@@ -10741,6 +10759,8 @@ interface I18n {
     temporaryInconvenience: string;
     /** Terms of Service */
     termsOfService: string;
+    /** Read the rules for playing Xiangqi on LiXiangQi, including fair play, account responsibilities and community conduct. */
+    termsSiteDescription: string;
     /** Thank you! */
     thankYou: string;
     /** Thank you for reading! */
@@ -10997,6 +11017,8 @@ interface I18n {
     variant: string;
     /** Bot */
     variantBot: string;
+    /** Xiangqi Variants and Related Games */
+    variantCatalogueTitle: string;
     /** Details and themes */
     variantDetailsAndThemes: string;
     /** Variant ending */
@@ -14945,6 +14967,10 @@ interface I18n {
     oauthSignInWithClient: I18nFormat;
     /** Not owned or operated by lixiangqi */
     oauthThirdPartyNotice: string;
+    /** Build an opening repertoire for Red or Black. Compare replies from master games and practice your lines from memory with spaced repetition. */
+    openingTrainerDescription: string;
+    /** Xiangqi Opening Trainer */
+    openingTrainerPageTitle: string;
     /** New wing unlocked! %s */
     patronNewWingUnlocked: I18nFormat;
     /** All Lixiangqi features are free for everyone, forever. We do it for Xiangqi! */

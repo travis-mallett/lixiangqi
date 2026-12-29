@@ -30,6 +30,11 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
         title = trf.frequentlyAskedQuestions.txt(),
         active = "faq"
       )
+      .graph(
+        trf.frequentlyAskedQuestions.txt(),
+        trans.site.faqSiteDescription.txt(),
+        routeUrl(routes.Main.faq)
+      )
       .css("bits.faq"):
         div(cls := "faq box box-pad")(
           h1(cls := "box__top")(trf.frequentlyAskedQuestions()),
@@ -76,7 +81,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
               trf.yesLichessInspiredOtherOpenSourceWebsites(
                 a(href := "/source")(trans.site.sourceCode()),
                 a(href := "/api")("API"),
-                a(href := routes.GameCatalog.index)(trans.site.database())
+                a(href := langHref(routes.GameCatalog.index))(trans.site.database())
               )
             ),
             ul(

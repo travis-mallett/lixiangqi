@@ -16,7 +16,7 @@ export default function notationBoard(ctrl: NotationTrainerCtrl): VNode {
       insert: vnode => {
         const element = vnode.elm as HTMLElement;
         const ground = createXiangqiBoard(element, xiangqiPosition(ctrl.exercise?.fen ?? XIANGQI_START_FEN), {
-          ...boardPresentation('interactive', ctrl.orientation() === 'white' ? 'red' : 'black'),
+          ...boardPresentation('practice', ctrl.orientation() === 'white' ? 'red' : 'black'),
           coordinates: ctrl.showBoardCoordinates(),
         });
         makeBoardResizable(ground);

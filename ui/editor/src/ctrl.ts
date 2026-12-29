@@ -169,7 +169,7 @@ export default class EditorCtrl {
     if (this.invalidFen !== undefined || !this.state.legalFen) return;
     return this.adapter.variant === 'threeKingdoms'
       ? `/analysis/threeKingdoms?${new URLSearchParams({ position: this.state.legalFen, color: this.orientation })}`
-      : `/analysis?${new URLSearchParams({ fen: this.state.legalFen, color: this.orientation })}#0`;
+      : `${this.cfg.analysisUrl}?${new URLSearchParams({ fen: this.state.legalFen, color: this.orientation })}#0`;
   }
 
   canStartGame(): boolean {

@@ -206,8 +206,8 @@ export function sortSourceKeysByCount<T extends string>(
   );
 }
 
-export function analysisGameUrl(gameId: string): string {
-  return `/analysis?game=${encodeURIComponent(gameId)}`;
+export function analysisGameUrl(gameId: string, analysisUrl = '/analysis'): string {
+  return `${analysisUrl}?game=${encodeURIComponent(gameId)}`;
 }
 
 export function annotationSourceLabel(collection: string, collectionName: string): string | undefined {

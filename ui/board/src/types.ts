@@ -124,7 +124,12 @@ export interface BoardPresentation {
   readonly coordinates: boolean;
   readonly highlight: boolean;
   readonly motion: { readonly duration: number };
-  readonly feedback: { readonly effects: readonly BoardEffect[]; readonly audio: boolean };
+  readonly feedback: {
+    readonly effects: readonly BoardEffect[];
+    readonly audio: boolean;
+    /** Boards opened for reading can wait for input before fetching optional animations. */
+    readonly preloadOnInput?: boolean;
+  };
   readonly drawing: boolean;
 }
 

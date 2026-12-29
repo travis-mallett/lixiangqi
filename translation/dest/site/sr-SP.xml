@@ -1268,6 +1268,7 @@
   <string name="soundEffects">Звучни ефекти</string>
   <string name="captureCheckAndCheckmateSounds">Звуци узимања, шаха и мата</string>
   <string name="chatNotificationSounds">Обавештења о ћаскању</string>
+  <string name="variantCatalogueTitle">Варијанте сјангћија и сродне игре</string>
   <string name="otherVariantsIntro">Играј против ботова, изазови друге играче или истражи позицију на табли за анализу. Ове варијанте углавном имају сопствена подешавања изгледа и не подржавају рејтинговано упаривање, турнире ни теме за цео сајт. Процењени Ело показује твој учинак против других људи у свакој варијанти кроз све временске контроле. То је незванична процена сајта LiXiangQi намењена забави. Не узимај је превише озбиљно!</string>
   <string name="creatingASimul">Када направиш симултанку, можеш истовремено да играш против више противника.</string>
   <string name="toggleObservationAnnotations">Укључи или искључи ознаке при посматрању</string>

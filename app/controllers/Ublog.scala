@@ -475,15 +475,16 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
   def communityDuplicate(outer: Language, inner: Language, filter: Option[QualityFilter], page: Int) = Anon:
     (LangPicker.byHref(outer), LangPicker.byHref(inner)) match
       case (LangPicker.ByHref.NotFound, _) | (_, LangPicker.ByHref.NotFound) => NotFound
-      case (_, LangPicker.ByHref.Redir(code)) =>
-        MovedPermanently(routes.Ublog.communityLang(code, filter, page).url)
+      case (_, LangPicker.ByHref.Redir(lang)) =>
+        MovedPermanently(routes.Ublog.communityLang(lila.core.i18n.fixJavaLanguage(lang), filter, page).url)
       case _ => MovedPermanently(routes.Ublog.communityLang(inner, filter, page).url)
 
   def communityLang(language: Language, filterOpt: Option[QualityFilter], page: Int = 1) = Open:
     import LangPicker.ByHref
     LangPicker.byHref(language) match
       case ByHref.NotFound => Redirect(routes.Ublog.communityAll(filterOpt, page))
-      case ByHref.Redir(language) => Redirect(routes.Ublog.communityLang(language, filterOpt, page))
+      case ByHref.Redir(lang) =>
+        Redirect(routes.Ublog.communityLang(lila.core.i18n.fixJavaLanguage(lang), filterOpt, page))
       case ByHref.Found(lang) =>
         if ctx.isAuth then communityIndex(lang.some, filterOpt, page)
         else communityIndex(lang.some, filterOpt, page)(using ctx.withLang(lang))
@@ -502,7 +503,7 @@ final class Ublog(env: Env) extends LilaController(env) with MobileDisplay:
   private def publicListing(page: Int, result: Fu[scalalib.paginator.Paginator[UblogPost.PreviewPost]])(
       render: scalalib.paginator.Paginator[UblogPost.PreviewPost] => Fu[Result]
   )(using Context): Fu[Result] = result.flatMap: posts =>
-    if page > 1 && posts.currentPageResults.isEmpty then notFound else render(posts)
+    if missingPage(page, posts) then notFound else render(posts)
 
   def officialAtom = Anon:
     env.ublog.paginator

@@ -2,7 +2,7 @@ package lila.coach
 
 import play.api.i18n.Lang
 import reactivemongo.api.*
-import scalalib.paginator.{ AdapterLike, Paginator }
+import scalalib.paginator.Paginator
 
 import lila.coach.CoachPager.Order.{ Alphabetical, LichessRating, Login }
 import lila.core.perf.UserWithPerfs
@@ -17,7 +17,8 @@ final class CoachPager(
     coll: Coll
 )(using Executor):
 
-  val maxPerPage = MaxPerPage(10)
+  private val maxPerPage = MaxPerPage(10)
+  val maxPage = Max(Int.MaxValue / maxPerPage.value)
 
   import CoachPager.*
   import BsonHandlers.given
@@ -28,59 +29,52 @@ final class CoachPager(
       country: Option[Flag],
       page: Int
   ): Fu[Paginator[Coach.WithUser]] =
-    def selector = listableSelector ++ lang.so { l => $doc("languages" -> l.code) }
-
-    val adapter = new AdapterLike[Coach.WithUser]:
-      def nbResults: Fu[Int] = coll.secondary.countSel(selector)
-
-      def slice(offset: Int, length: Int): Fu[List[Coach.WithUser]] =
-        coll
-          .aggregateList(length, _.sec): framework =>
-            import framework.*
-            Match(selector) -> List(
-              Sort:
-                order match
-                  case Alphabetical => Ascending("_id")
-                  case LichessRating => Descending("user.rating")
-                  case Login => Descending("user.seenAt")
-              ,
-              PipelineOperator:
-                $doc:
-                  "$lookup" -> $doc(
-                    "from" -> userRepo.coll.name,
-                    "localField" -> "_id",
-                    "foreignField" -> "_id",
-                    "as" -> "_user"
-                  )
-              ,
-              UnwindField("_user"),
-              Match(
-                $doc(
-                  s"_user.${lila.core.user.BSONFields.roles}" -> Permission.Coach.dbKey,
-                  s"_user.${lila.core.user.BSONFields.enabled}" -> true,
-                  s"_user.${lila.core.user.BSONFields.marks}"
-                    .$nin(List(UserMark.engine, UserMark.boost, UserMark.troll))
-                ) ++ country.so: c =>
-                  $doc("_user.profile.country" -> c.code)
-              ),
-              Skip(offset),
-              Limit(length),
-              PipelineOperator(perfsRepo.aggregateLookup)
-            )
-          .map: docs =>
-            import userRepo.userHandler
-            for
-              doc <- docs
-              coach <- doc.asOpt[Coach]
-              user <- doc.getAsOpt[User]("_user")
-              perfs = perfsRepo.aggregateReadFirst(doc, user)
-            yield coach.withUser(UserWithPerfs(user, perfs))
-
-    Paginator(
-      adapter,
-      currentPage = page,
-      maxPerPage = maxPerPage
-    )
+    val selector = listableSelector ++ lang.so { l => $doc("languages" -> l.code) }
+    val size = maxPerPage.value
+    val offset = (page - 1) * size
+    // Only joined users can satisfy permissions and country. Look one visible row ahead.
+    val limit = size + 1
+    coll
+      .aggregateList(limit, _.sec): framework =>
+        import framework.*
+        val sort = order match
+          case Alphabetical => Sort(Ascending("_id"))
+          case LichessRating => Sort(Descending("user.rating"), Ascending("_id"))
+          case Login => Sort(Descending("user.seenAt"), Ascending("_id"))
+        Match(selector) -> List(
+          sort,
+          PipelineOperator:
+            $doc:
+              "$lookup" -> $doc(
+                "from" -> userRepo.coll.name,
+                "localField" -> "_id",
+                "foreignField" -> "_id",
+                "as" -> "_user"
+              )
+          ,
+          UnwindField("_user"),
+          Match(
+            $doc(
+              s"_user.${lila.core.user.BSONFields.roles}" -> Permission.Coach.dbKey,
+              s"_user.${lila.core.user.BSONFields.enabled}" -> true,
+              s"_user.${lila.core.user.BSONFields.marks}"
+                .$nin(List(UserMark.engine, UserMark.boost, UserMark.troll))
+            ) ++ country.so: c =>
+              $doc("_user.profile.country" -> c.code)
+          ),
+          Skip(offset),
+          Limit(limit),
+          PipelineOperator(perfsRepo.aggregateLookup)
+        )
+      .map: docs =>
+        import userRepo.userHandler
+        val coaches = for
+          doc <- docs.take(size)
+          coach <- doc.asOpt[Coach]
+          user <- doc.getAsOpt[User]("_user")
+          perfs = perfsRepo.aggregateReadFirst(doc, user)
+        yield coach.withUser(UserWithPerfs(user, perfs))
+        Paginator.fromResults(coaches, offset + docs.size, page, maxPerPage)
 
   private val listableSelector = $doc(
     "listed" -> Coach.Listed.Yes,

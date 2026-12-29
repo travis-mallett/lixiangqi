@@ -107,6 +107,11 @@ trait CtrlFilters(using Executor) extends ControllerHelpers with ResponseBuilder
     if HTTPRequest.isXhr(ctx.req) then res
     else Redirect(routes.Lobby.home)
 
+  // Some paginator adapters clamp a request past the end to their last page.
+  // Empty first pages are legitimate for directories and user-entered searches.
+  protected def missingPage(page: Int, pager: scalalib.paginator.Paginator[?]): Boolean =
+    page < 1 || (page > 1 && (pager.currentPage != page || pager.currentPageResults.isEmpty))
+
   def Reasonable(
       page: Int,
       max: Max = Max(40),

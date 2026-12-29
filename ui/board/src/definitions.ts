@@ -247,7 +247,7 @@ export function boardDefinition(id: string): BoardDefinition {
   return definition;
 }
 
-export type BoardPurpose = 'interactive' | 'replay' | 'editor' | 'thumbnail' | 'preview';
+export type BoardPurpose = 'interactive' | 'practice' | 'replay' | 'editor' | 'thumbnail' | 'preview';
 
 export function boardPresentation(purpose: BoardPurpose, perspective: Participant): BoardPresentation {
   const quiet = purpose === 'thumbnail' || purpose === 'preview' || purpose === 'editor';
@@ -256,7 +256,11 @@ export function boardPresentation(purpose: BoardPurpose, perspective: Participan
     coordinates: purpose !== 'thumbnail' && purpose !== 'preview',
     highlight: purpose !== 'editor',
     motion: { duration: purpose === 'preview' ? 0 : 200 },
-    feedback: { effects: quiet ? [] : ['capture', 'check', 'checkmate'], audio: !quiet },
-    drawing: purpose === 'interactive' || purpose === 'replay' || purpose === 'editor',
+    feedback: {
+      effects: quiet ? [] : ['capture', 'check', 'checkmate'],
+      audio: !quiet,
+      ...(purpose === 'practice' && { preloadOnInput: true }),
+    },
+    drawing: purpose !== 'thumbnail' && purpose !== 'preview',
   };
 }

@@ -54,7 +54,7 @@ async function initExample(root: HTMLElement, example: Example, animationDuratio
   const ground = createXiangqiBoard(
     boardElement,
     xiangqiPosition(XIANGQI_START_FEN),
-    websiteBoardPresentation({ animationDuration }, 'replay'),
+    websiteBoardPresentation({ animationDuration }, 'practice'),
   );
   // Keep the empty board hidden until the server has supplied the actual starting position.
   boardElement.style.visibility = 'hidden';
@@ -250,18 +250,23 @@ export default async function initExamples(bootstrap: Bootstrap): Promise<void> 
     ground.setMarks(diagram.shapes, 'annotation');
   }
   const navigation = [...document.querySelectorAll<HTMLAnchorElement>('.special-rules .subnav a')];
-  const updateNavigation = (): void => {
+  // Only the selected rules section is visible. Keep the article in the HTML, but
+  // don't build every board or ask the server for positions the reader never opens.
+  const pending = new Map(bootstrap.examples.map(example => [example.id, example]));
+  const updateNavigation = () => {
     const target = window.location.hash || '#overview';
     navigation.forEach(link => link.classList.toggle('active', link.getAttribute('href') === target));
+    const loading: Promise<void>[] = [];
+    for (const root of document.querySelectorAll<HTMLElement>('.special-rules__example[data-example-id]')) {
+      const example = pending.get(root.dataset.exampleId!);
+      if (!example) continue;
+      const panel = root.closest('.special-rules__panel');
+      if (panel && !panel.matches(':target')) continue;
+      pending.delete(example.id);
+      loading.push(initExample(root, example, bootstrap.animationDuration));
+    }
+    return Promise.all(loading);
   };
-  window.addEventListener('hashchange', updateNavigation);
-  updateNavigation();
-  await Promise.all(
-    bootstrap.examples.map(example => {
-      const root = document.querySelector<HTMLElement>(
-        `.special-rules__example[data-example-id="${example.id}"]`,
-      );
-      return root ? initExample(root, example, bootstrap.animationDuration) : Promise.resolve();
-    }),
-  );
+  window.addEventListener('hashchange', () => void updateNavigation());
+  await updateNavigation();
 }

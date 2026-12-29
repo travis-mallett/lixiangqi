@@ -10,6 +10,8 @@ import EditorView from '../src/view';
 
 const config: Config = {
   baseUrl: '/editor',
+  analysisUrl: '/analysis',
+  lobbyUrl: '/',
   startFen: XIANGQI_START_FEN,
   animation: { duration: 0 },
   embed: true,
@@ -108,6 +110,32 @@ test('flipping preserves pending validation and shares the diagram with its pers
   await tick();
   assert.equal(ctrl.state.playable, true);
   assert.equal(fetch.mock.callCount(), 1);
+});
+
+test('localized editor and analysis links keep the edited diagram and perspective', async t => {
+  const { ctrl, reply, valid } = validation(t, {
+    ...config,
+    baseUrl: '/zh-TW/editor',
+    analysisUrl: '/zh-TW/analysis',
+    lobbyUrl: '/zh-TW',
+  });
+  assert.equal(ctrl.url(), '/zh-TW/editor');
+  const fen = XIANGQI_START_FEN.replace('w - - 0 1', 'b - - 17 42');
+  assert.ok(ctrl.setFen(fen));
+  ctrl.flip();
+  t.mock.timers.tick(200);
+  reply(0, valid());
+  await tick();
+  const editor = new URL(ctrl.url(), 'https://example.test');
+  const analysis = new URL(ctrl.analysisUrl()!, 'https://example.test');
+  assert.equal(editor.pathname, '/zh-TW/editor');
+  assert.equal(editor.searchParams.get('variant'), 'xiangqi');
+  assert.equal(analysis.pathname, '/zh-TW/analysis');
+  assert.equal(analysis.hash, '#0');
+  for (const link of [editor, analysis]) {
+    assert.equal(link.searchParams.get('fen'), fen);
+    assert.equal(link.searchParams.get('color'), 'black');
+  }
 });
 
 test('service failure can be retried and destruction cancels pending validation', async t => {

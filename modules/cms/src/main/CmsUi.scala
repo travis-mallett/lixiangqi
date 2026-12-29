@@ -13,6 +13,20 @@ import ScalatagsTemplate.{ *, given }
 final class CmsUi(helpers: Helpers)(menu: Context ?=> Frag):
   import helpers.{ *, given }
 
+  def publicGraph(p: CmsPage.Render): Option[OpenGraph] =
+    // These short summaries describe the three English policy and project pages only.
+    // Never publish a draft or attach an English summary to a translated revision.
+    if !p.live || p.language != lila.core.i18n.defaultLanguage then None
+    else
+      given Translate = transDefault
+      p.key.value match
+        case "about" => Some(OpenGraph(p.title, trans.site.aboutSiteDescription.txt(), pathUrl("/about")))
+        case "privacy" =>
+          Some(OpenGraph(p.title, trans.site.privacySiteDescription.txt(), routeUrl(routes.Cms.privacy)))
+        case "tos" =>
+          Some(OpenGraph(p.title, trans.site.termsSiteDescription.txt(), routeUrl(routes.Cms.tos)))
+        case _ => None
+
   def pageContent(p: CmsPage.Render)(using Context) = frag(
     h1(cls := "box__top")(p.title),
     div(cls := "body expand-text", st.lang := p.language.value)(render(p))

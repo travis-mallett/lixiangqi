@@ -196,7 +196,9 @@ final class SitePages(helpers: Helpers):
                 div(cls := "center")(raw(s"""<iframe src="/embed/xiangqi" $args></iframe>""")),
                 p(
                   "Embeds the ",
-                  a(href := routes.UserAnalysis.index)(trans.web.sitePagesXiangqiAnalysisBoard.txt()),
+                  a(href := langHref(routes.UserAnalysis.index))(
+                    trans.web.sitePagesXiangqiAnalysisBoard.txt()
+                  ),
                   " as a standalone viewer."
                 ),
                 copyMeInput(iframe),

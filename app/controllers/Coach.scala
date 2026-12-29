@@ -11,8 +11,8 @@ final class Coach(env: Env) extends LilaController(env):
 
   import env.coach.api
 
-  def homeLang =
-    LangPage(routes.Coach.all(1))(searchResults("all", CoachPager.Order.Login.key, allFlags, 1))
+  def homeLang(lang: scalalib.model.Language, page: Int) =
+    LangPage(routes.Coach.all(1))(searchResults("all", CoachPager.Order.Login.key, allFlags, page))(lang)
 
   def all(page: Int) = Open:
     searchResults("all", CoachPager.Order.Login.key, allFlags, page)
@@ -24,15 +24,18 @@ final class Coach(env: Env) extends LilaController(env):
   }
 
   private def searchResults(l: String, o: String, c: FlagCode, page: Int)(using Context) =
-    val order = CoachPager.Order(o)
-    val lang = (l != "all").so(play.api.i18n.Lang.get(l))
-    val country = Flags.info(c)
-    for
-      langCodes <- env.coach.api.allLanguages
-      countries <- env.coach.api.countrySelection
-      pager <- env.coach.pager(lang, order, country, page)
-      page <- renderPage(views.coach.ui.index(pager, lang, order, langCodes, countries, country))
-    yield Ok.rendered(page)
+    Reasonable(page, env.coach.pager.maxPage, notFound):
+      val order = CoachPager.Order(o)
+      val lang = (l != "all").so(play.api.i18n.Lang.get(l))
+      val country = Flags.info(c)
+      for
+        langCodes <- env.coach.api.allLanguages
+        countries <- env.coach.api.countrySelection
+        pager <- env.coach.pager(lang, order, country, page)
+        result <-
+          if missingPage(page, pager) then notFound
+          else Ok.page(views.coach.ui.index(pager, lang, order, langCodes, countries, country))
+      yield result
 
   def show(username: UserStr) = Open:
     Found(api.find(username)): c =>

@@ -2,12 +2,15 @@ package controllers
 package openings
 
 import play.api.mvc.Result
+import scalalib.model.Language
 import lila.app.*
+import lila.i18n.LangPicker
 import lila.core.userId.UserId
 import lila.openingTrainer.FinishedOpening
 
 final class OpeningTrainer(env: Env) extends LilaController(env):
   def home = Open(serve)
+  def homeLang(lang: Language) = LangPage(routes.OpeningTrainer.home)(serve)(lang)
 
   private def serve(using Context): Fu[Result] =
     Ok.page(views.openingTrainer(env.fishnet.explorerEndpoint)).map(_.enforceCrossSiteIsolation)
@@ -22,8 +25,10 @@ final class OpeningTrainer(env: Env) extends LilaController(env):
     val command = (json \ "action").asOpt[String].getOrElse("view")
     val value = (json \ "value").asOpt[String].getOrElse("")
     val revision = (json \ "revision").asOpt[Int].getOrElse(0)
+    // Anonymous language URLs apply to the page only. Keep its locale for the unprefixed studio API too.
     val lang =
-      if ctx.isOAuth then lila.i18n.LangPicker.bestFromRequestHeaders(ctx.req).getOrElse(ctx.lang)
+      if ctx.isOAuth then LangPicker.bestFromRequestHeaders(ctx.req).getOrElse(ctx.lang)
+      else if ctx.isAnon then (json \ "language").asOpt[String].flatMap(LangPicker.byStr).getOrElse(ctx.lang)
       else ctx.lang
     val chinese = (json \ "notation")
       .asOpt[String]

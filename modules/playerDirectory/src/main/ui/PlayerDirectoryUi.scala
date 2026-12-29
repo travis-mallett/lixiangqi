@@ -41,7 +41,13 @@ final class PlayerDirectoryUi(helpers: Helpers)(menu: String => Context ?=> Frag
     def index(feds: Paginator[Federation])(using Context) =
       def ratingCell(stats: lila.core.playerDirectory.Federation.Stats) =
         td(if stats.top10Rating > 0 then stats.top10Rating else "-")
-      page(trb.playerFederations.txt(), "federations", _.js(infiniteScrollEsmInit))(
+      page(
+        trb.playerFederations.txt(),
+        "federations",
+        _.js(infiniteScrollEsmInit)
+          .canonical(routeUrl(routes.PlayerDirectory.federations(feds.currentPage)))
+          .flag(_.noRobots, feds.currentPageResults.isEmpty)
+      )(
         cls := "directory-federations",
         boxTop(h1(trb.playerFederations())),
         table(cls := "slist slist-pad")(
@@ -73,8 +79,12 @@ final class PlayerDirectoryUi(helpers: Helpers)(menu: String => Context ?=> Frag
         )
       )
 
-    def show(fed: Federation, playersList: Frag)(using Context) =
-      page(s"${fed.name} - ${trb.playerFederations.txt()}", "federations")(
+    def show(fed: Federation, playersList: Frag, currentPage: Int)(using Context) =
+      page(
+        s"${fed.name} - ${trb.playerFederations.txt()}",
+        "federations",
+        _.canonical(routeUrl(routes.PlayerDirectory.federation(fed.slug, currentPage)))
+      )(
         cls := "directory-federation",
         div(cls := "box__top directory-federation__head")(
           flag(fed.id, none),

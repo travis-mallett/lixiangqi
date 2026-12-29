@@ -37,6 +37,9 @@ import {
 } from './trainerPanel';
 
 interface Config extends BoardPreferences {
+  lobbyUrl: string;
+  analysisUrl: string;
+  loginUrl: string;
   retry: string;
   save: string;
   destination: boolean;
@@ -113,6 +116,11 @@ const studioLabels = () => i18n.openingTrainer;
 
 export function initModule(config: Config): void {
   const root = document.getElementById('opening-trainer')!;
+  const pageHeading = root.querySelector('h1')!;
+  const openingGuide = root.querySelector<HTMLDetailsElement>('#opening-trainer-guide')!;
+  openingGuide.open = false;
+  const signIn = () =>
+    location.assign(config.loginUrl + '?referrer=' + encodeURIComponent(location.pathname));
   root.className = 'opening-trainer';
 
   // Persistent 3-column Studio shell
@@ -552,7 +560,7 @@ export function initModule(config: Config): void {
     const st = screen?.studio;
     const pos = xiangqiPosition(b.fen, b.lastMove ?? undefined);
     const orientation = effectiveOrientation(b.side);
-    const appearance = websiteBoardPresentation(config, 'interactive', orientation);
+    const appearance = websiteBoardPresentation(config, 'practice', orientation);
     const firstMount = !ground;
     if (!ground) ground = createXiangqiBoard(surface, pos, appearance);
     else ground.setPresentation(appearance);
@@ -968,7 +976,7 @@ export function initModule(config: Config): void {
     );
     deviationsBtn.onclick = () => {
       if (!st.games.signedIn) {
-        location.assign('/login?referrer=%2Fopening-trainer');
+        signIn();
         return;
       }
       activeTab = 'games';
@@ -1345,7 +1353,7 @@ export function initModule(config: Config): void {
         fen: currentFen,
         color: st.activeSide === 'black' ? 'black' : 'white',
       });
-      location.assign('/?' + params.toString() + '#ai');
+      location.assign(config.lobbyUrl + '?' + params.toString() + '#ai');
     };
 
     const masterGamesBtn = element(
@@ -1599,7 +1607,7 @@ export function initModule(config: Config): void {
     nodes.push(candSection);
 
     // 4. Pinned Position Note Card
-    nodes.push(renderPositionNoteCard(st));
+    nodes.push(renderPositionNoteCard(st), openingGuide);
     return nodes;
   }
 
@@ -1934,7 +1942,7 @@ export function initModule(config: Config): void {
         btn.textContent = act.label;
         btn.onclick = () => {
           if (act.id === 'game') {
-            location.assign('/analysis?' + new URLSearchParams({ game: act.value }).toString());
+            location.assign(config.analysisUrl + '?' + new URLSearchParams({ game: act.value }).toString());
           } else {
             void send(act.id, act.value);
           }
@@ -1960,7 +1968,7 @@ export function initModule(config: Config): void {
     if (!games.signedIn) {
       const signInBtn = element('button', 'ot-action-btn is-primary', i18n.sync);
       signInBtn.type = 'button';
-      signInBtn.onclick = () => location.assign('/login?referrer=%2Fopening-trainer');
+      signInBtn.onclick = signIn;
       wrap.append(signInBtn);
       return wrap;
     }
@@ -2446,6 +2454,7 @@ export function initModule(config: Config): void {
           headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
           body: JSON.stringify({
             studio: true,
+            language: document.body.lang,
             guest: guestKey(),
             revision: screen?.revision ?? 0,
             action: cmd,
@@ -2465,6 +2474,10 @@ export function initModule(config: Config): void {
       retry.onclick = () => void send('view');
       statusBox.replaceChildren(element('p', '', config.error), retry);
       if (screen?.board) syncBoard(screen.board);
+      else if (!screen) {
+        openingGuide.open = true;
+        inspectorBody.replaceChildren(pageHeading, openingGuide);
+      }
     } finally {
       pending = false;
       root.removeAttribute('aria-busy');

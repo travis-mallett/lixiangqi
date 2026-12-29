@@ -5,7 +5,7 @@
   <string name="lichessPatron">Lichess 후원자</string>
   <string name="patronSince" comment="string is a date">%s 부터 후원 중</string>
   <string name="freeAccount">무료 계정</string>
-  <string name="becomePatron">Lichess 후원자가 되세요</string>
+  <string name="becomePatron">LiXiangQi 후원자가 되세요</string>
   <string name="xBecamePatron">%s가 Lichess 후원자가 되었습니다</string>
   <plurals name="xIsPatronForNbMonths">
     <item quantity="other">%1$s는 %2$s달 동안 Lichess의 후원자입니다</item>

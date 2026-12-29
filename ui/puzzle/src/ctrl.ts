@@ -423,7 +423,7 @@ export default class PuzzleCtrl {
           moveEvent: this.pref.moveEvent,
           highlight: this.pref.highlight,
         },
-        'interactive',
+        'practice',
         orientation === 'white' ? 'red' : 'black',
       ),
       legalMoves: canMove ? state.legalMoves : [],

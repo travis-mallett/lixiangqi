@@ -20,6 +20,20 @@ trait AssetHelper:
   def structuredData(data: JsObject): Frag =
     script(tpe := "application/ld+json")(raw(safeJsonValue(data).value))
 
+  // The current page is the final item. Omitting its item URL lets the document
+  // supply the canonical destination, including the selected language.
+  def breadcrumb(parent: String, parentUrl: Url, current: String): Frag =
+    structuredData(
+      Json.obj(
+        "@context" -> "https://schema.org",
+        "@type" -> "BreadcrumbList",
+        "itemListElement" -> Json.arr(
+          Json.obj("@type" -> "ListItem", "position" -> 1, "name" -> parent, "item" -> parentUrl.value),
+          Json.obj("@type" -> "ListItem", "position" -> 2, "name" -> current)
+        )
+      )
+    )
+
   given ImageGetOrigin = imageGetOrigin
 
   private val load = "site.asset.loadEsm"

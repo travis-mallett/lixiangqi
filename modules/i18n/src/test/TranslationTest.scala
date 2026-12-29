@@ -12,6 +12,19 @@ class TranslationTest extends munit.FunSuite:
 
   given lila.core.i18n.Translator = lila.i18n.Translator
 
+  test("English fallback requires a loaded locale without any of the primary messages"):
+    val study = I18nKey.study.allStudies
+    val puzzle = I18nKey.puzzleTheme.mix
+    val missing = I18nKey.site.xiangqiPuzzlesTitle
+    assert(Registry.hasOnlyFallback(Lang("mg", "MG"), List(study, puzzle)))
+    for lang <- List(Lang("zh", "TW"), Lang("pt", "PT"), Lang("ja", "JP")) do
+      assert(Registry.hasOnlyFallback(lang, List(missing)))
+      assert(!Registry.hasOnlyFallback(lang, List(missing, study)))
+      assert(!Registry.hasOnlyFallback(lang, List(puzzle)))
+    assert(!Registry.hasOnlyFallback(Lang("mg", "MG"), Nil))
+    assert(!Registry.hasOnlyFallback(Lang("xx", "XX"), List(study)))
+    assert(!Registry.hasOnlyFallback(defaultLang, List(study)))
+
   test("packaged forum namespace resolves labels and falls back for untranslated languages"):
     for lang <- List(defaultLang, Lang("en", "US"), Lang("ja", "JP")) do
       given Lang = lang

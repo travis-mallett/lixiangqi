@@ -16,6 +16,11 @@ object Registry:
   private val default = loadSerialized(defaultLang)
   @volatile private var all = Map(defaultLang -> default)
 
+  // A locale still waiting for asynchronous startup is not evidence of missing translations.
+  def hasOnlyFallback(lang: Lang, keys: List[I18nKey]): Boolean =
+    lang.language != defaultLang.language && keys.nonEmpty &&
+      all.get(lang).exists(messages => !keys.exists(key => messages.containsKey(key)))
+
   private[i18n] def resolve[A](lang: Lang, key: I18nKey)(
       render: (Translation, Lang) => Option[A]
   ): Option[A] =

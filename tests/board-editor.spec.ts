@@ -53,6 +53,40 @@ test('query and shared links retain the FEN, counters, turn and black perspectiv
   await expect(page.getByLabel('Side to move')).toHaveValue('red');
 });
 
+test('localized editor keeps shared positions and game actions in the selected language', async ({
+  page,
+}) => {
+  await page.goto('/zh-TW/editor');
+  const links = page.locator('.board-editor .actions a[href]');
+  await expect(links).toHaveCount(3);
+  const fen = startFen.replace('w - - 0 1', 'b - - 17 42');
+  const input = page.locator('#editor-fen');
+  await input.fill(fen);
+  await input.press('Enter');
+  await page.getByRole('button', { name: '翻轉棋盤', exact: true }).click();
+  await expect(links).toHaveCount(3);
+
+  const shared = new URL(await page.locator('#editor-url').inputValue());
+  expect(page.url()).toBe(shared.href);
+  expect(shared.pathname).toBe('/zh-TW/editor');
+  expect(shared.searchParams.get('variant')).toBe('xiangqi');
+  expect(shared.searchParams.get('color')).toBe('black');
+  expect(shared.searchParams.get('fen')).toBe(fen);
+  const actions = await links.evaluateAll(anchors => anchors.map(a => (a as HTMLAnchorElement).href));
+  const [analysis, computer, friend] = actions.map(href => new URL(href));
+  expect(analysis.pathname).toBe('/zh-TW/analysis');
+  expect(analysis.searchParams.get('color')).toBe('black');
+  expect(analysis.hash).toBe('#0');
+  expect(computer.pathname + computer.hash).toBe('/zh-TW#ai');
+  expect(friend.pathname + friend.hash).toBe('/zh-TW#friend');
+  for (const action of [analysis, computer, friend]) expect(action.searchParams.get('fen')).toBe(fen);
+
+  await page.goto(shared.href);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('link[rel="canonical"], link[hreflang]')).toHaveCount(0);
+  await expect(input).toHaveValue(fen);
+});
+
 test('places, replaces, erases and drags pieces without starting unintended moves', async ({ page }) => {
   await page.goto('/editor');
   await playable(page);

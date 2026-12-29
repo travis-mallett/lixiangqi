@@ -1451,6 +1451,7 @@
   <string name="soundEffects">المؤثّرات الصوتية</string>
   <string name="captureCheckAndCheckmateSounds">أصوات الأسر والكش وكش مات</string>
   <string name="chatNotificationSounds">إشعارات الدردشة</string>
+  <string name="variantCatalogueTitle">أنواع الشطرنج الصيني والألعاب المشابهة</string>
   <string name="otherVariantsIntro">العب ضد الروبوتات أو تحدَّ لاعبين آخرين أو استكشف وضعًا على رقعة التحليل. لهذه الصيغ عادةً خياراتها الخاصة للمظهر، ولا تدعم قوائم انتظار المباريات المصنّفة أو البطولات أو المظاهر العامّة للموقع. يعكس تقدير إيلو أداءك أمام أشخاص آخرين في كل صيغة عبر جميع التوقيتات. إنّه تقدير غير رسمي من LiXiangQi للمتعة فحسب، فلا تأخذه بجدّية زائدة!</string>
   <string name="creatingASimul">يتيح لك إنشاء عرض لعب متزامن مواجهة عدّة خصوم في وقت واحد.</string>
   <string name="uiTheme">مظهر الواجهة</string>

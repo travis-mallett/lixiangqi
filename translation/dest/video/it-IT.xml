@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
-  <string name="chessVideos">Video di scacchi</string>
+  <string name="chessVideos">Video di xiangqi</string>
   <string name="allVideosAreFree">Tutti i video sono gratuiti per tutti.</string>
   <string name="selectTagsToFilter">Seleziona i tag per filtrare i video.</string>
   <string name="weHaveCarefullySelectedX">Finora abbiamo selezionato con cura %s video!</string>
-  <string name="freeChessVideos">Video gratis di scacchi</string>
-  <string name="xFreeCarefullyCurated">%s video di scacchi gratuiti, scelti attentamente</string>
-  <string name="xCuratedChessVideos">%s video di scacchi scelti</string>
+  <string name="freeChessVideos">Video gratuiti di xiangqi</string>
+  <string name="xFreeCarefullyCurated">%s video gratuiti di xiangqi selezionati con cura</string>
+  <string name="xCuratedChessVideos">%s video di xiangqi selezionati</string>
   <string name="xWithTagsY">%1$s con tag %2$s</string>
   <string name="freeForAll">gratis per tutti</string>
   <plurals name="nbVideosFound">

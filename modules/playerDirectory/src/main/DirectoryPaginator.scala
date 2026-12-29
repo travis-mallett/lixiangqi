@@ -6,6 +6,7 @@ import lila.core.playerDirectory.DirectoryPlayerOrder
 
 final class DirectoryPaginator(repo: DirectoryRepo)(using Executor):
   val maxPerPage = MaxPerPage(30)
+  val maxPage = Max(40)
 
   def federations(page: Int): Fu[Paginator[Federation]] = repo.federation.all.flatMap: rows =>
     Paginator(
@@ -44,7 +45,7 @@ final class DirectoryPaginator(repo: DirectoryRepo)(using Executor):
       .flatMap: (total, rows) =>
         Paginator(
           new AdapterLike[DirectoryPlayer]:
-            def nbResults = fuccess(total)
+            def nbResults = fuccess(total.min(maxPage.value * maxPerPage.value))
             def slice(offset: Int, length: Int) = fuccess(rows)
           ,
           page,

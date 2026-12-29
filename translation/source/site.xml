@@ -878,7 +878,8 @@
   <string name="clock">Clock</string>
   <string name="opponent">Opponent</string>
   <string name="learnMenu">Learn</string>
-  <string name="otherVariantsIntro">Play against bots, challenge other players, or explore a position on the analysis board. These variants generally have their own appearance options and do not support rated pools, tournaments, or site-wide themes. Your Estimated Elo reflects how you fare against other people in each variant across all time controls. It's an unofficial LiXiangQi estimate, just for fun. Don't take it too seriously!</string>
+  <string name="variantCatalogueTitle">Xiangqi Variants and Related Games</string>
+  <string name="otherVariantsIntro">Learn the rules of Jieqi, Banqi, Jungle and Janggi. Play against bots, challenge other players, or explore a position on the analysis board. These variants generally have their own appearance options and do not support rated pools, tournaments, or site-wide themes. Your Estimated Elo reflects how you fare against other people in each variant across all time controls. It's an unofficial LiXiangQi estimate, just for fun. Don't take it too seriously!</string>
   <string name="studyMenu">Study</string>
   <string name="practice">Practice</string>
   <string name="community">Community</string>
@@ -1979,4 +1980,14 @@ Lichess may not work properly.</string>
   <string name="bookmarkChapter">Bookmark this chapter</string>
   <string name="bookmarkArticle">Bookmark this article</string>
   <string name="bookmarkProGame">Bookmark this professional game</string>
+  <string name="puzzleMapTitle">Xiangqi Puzzle Map for Beginners</string>
+  <string name="puzzleMapDescription">Learn Chinese chess tactics one step at a time. Follow the map, solve positions on the board and sign in to save your progress.</string>
+  <string name="officialBlogTitle">Xiangqi Guides and News</string>
+  <string name="officialBlogDescription">Read LiXiangQi articles on how to play Chinese chess, study openings and endgames, and explore the history of the game.</string>
+  <string name="publicStudiesDescription">Explore public Xiangqi studies. Replay annotated games, compare variations and learn from positions shared by other players.</string>
+  <string name="swissTournamentsDescription">Find team Swiss tournaments on LiXiangQi. See who is playing, check upcoming rounds and learn how players are paired by score.</string>
+  <string name="aboutSiteDescription">Learn about LiXiangQi, a free, open-source Chinese chess server. Find out how the site works, who builds it and how to contribute.</string>
+  <string name="privacySiteDescription">Read what data LiXiangQi collects, how it is used and shared, and what choices you have about your personal information.</string>
+  <string name="termsSiteDescription">Read the rules for playing Xiangqi on LiXiangQi, including fair play, account responsibilities and community conduct.</string>
+  <string name="faqSiteDescription">Find answers about playing Xiangqi on LiXiangQi, including ratings, fair play, accounts, keyboard shortcuts and contributions.</string>
 </resources>

@@ -1051,4 +1051,6 @@
   <string name="streamerApplicationDeclinedNotice">درخواست پخش زنده رد شد</string>
   <string name="streamerApplicationApprovedNotice">درخواست پخش زنده تأیید شد</string>
   <string name="streamerPageVisibleNotice">اکنون دیگران می‌توانند صفحهٔ پخش زندهٔ شما را ببینند</string>
+  <string name="openingTrainerPageTitle">تمرین گشایش در شیانگ‌چی</string>
+  <string name="openingTrainerDescription">برای مهره‌های قرمز یا سیاه مجموعه‌ای از گشایش‌ها بسازید. پاسخ‌های استادان را در بازی‌هایشان مقایسه کنید و با مرور فاصله‌دار شاخه‌های خود را از حفظ بازی کنید.</string>
 </resources>

@@ -1055,4 +1055,6 @@ Znovu ji můžete otevřít na %2$s</string>
   <string name="streamerApplicationDeclinedNotice">Žádost streamera byla zamítnuta</string>
   <string name="streamerApplicationApprovedNotice">Žádost streamera byla schválena</string>
   <string name="streamerPageVisibleNotice">Vaše stránka streamera je nyní viditelná pro ostatní</string>
+  <string name="openingTrainerPageTitle">Trénink zahájení v xiangqi</string>
+  <string name="openingTrainerDescription">Sestavte si repertoár zahájení za červené nebo černé. Porovnejte odpovědi z mistrovských partií a v pravidelných intervalech přehrávejte své varianty zpaměti.</string>
 </resources>

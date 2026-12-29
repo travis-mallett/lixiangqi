@@ -8,7 +8,7 @@ import lila.core.i18n.{
   toLanguage,
   defaultLang,
   defaultLanguage,
-  fixJavaLanguage,
+  hrefLanguage,
   playAcceptLanguages as acceptLanguages
 }
 
@@ -68,18 +68,24 @@ object LangPicker extends lila.core.i18n.LangPicker:
     LangList.all.keys.toList.groupBy(_.country)
 
   def findCloser(to: Lang): Option[Lang] =
-    if LangList.all.keySet contains to then Some(to)
+    if to.language == "zh" then
+      val traditional = to.locale.getScript match
+        case "Hant" => true
+        case "Hans" => false
+        case _ => Set("TW", "HK", "MO").contains(to.country)
+      Some(Lang("zh", if traditional then "TW" else "CN"))
+    else if LangList.all.keySet contains to then Some(to)
     else defaultByLanguage.get(to.language).orElse(lichessCodes.get(to.language))
 
   // An explicit language URL must not depend on the visitor's Accept-Language.
   def byHref(language: Language): ByHref =
     Lang.get(language.value).flatMap(findCloser) match
-      case Some(lang) if fixJavaLanguage(lang) == language =>
+      case Some(lang) if hrefLanguage(lang) == language =>
         ByHref.Found(lang)
-      case Some(lang) => ByHref.Redir(fixJavaLanguage(lang))
+      case Some(lang) => ByHref.Redir(lang)
       case None => ByHref.NotFound
 
   enum ByHref:
     case Found(lang: Lang)
-    case Redir(language: Language)
+    case Redir(lang: Lang)
     case NotFound
