@@ -144,7 +144,13 @@
   <string name="enable">Aktifkan balasan ini</string>
   <string name="pausedMove">Dijeda</string>
   <string name="noBookEvidence">Kelanjutan dalam permainan master berakhir setelah %s cabang.</string>
-  <string name="otherReply">Langkah itu juga ada di repertoar Anda. Sekarang coba balasan yang sedang dilatih.</string>
+  <string name="otherReply">Langkah itu ada di repertoar Anda. Coba variasi yang diminta.</string>
+  <string name="chooseReply">Mainkan salah satu dari %s langkah yang Anda siapkan.</string>
+  <string name="anotherReply">Anda sudah memainkan %s. Coba langkah lain yang Anda siapkan.</string>
+  <string name="repeatedReply">Langkah itu sudah dihitung.</string>
+  <string name="focusedReply">Berlatihlah dengan variasi “%s”. Mainkan langkah yang Anda siapkan.</string>
+  <string name="selectedReply">Mainkan langkah yang Anda pilih untuk variasi ini.</string>
+  <string name="retryReply">Coba lagi langkah yang tadi keliru Anda mainkan.</string>
   <string name="alternate">Langkah itu muncul dalam permainan master. Coba balasan yang Anda siapkan di sini.</string>
   <string name="today">Perlu dilatih sekarang</string>
   <string name="tomorrow">Latihan berikutnya besok</string>

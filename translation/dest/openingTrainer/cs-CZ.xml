@@ -144,7 +144,13 @@
   <string name="enable">Povolit tuto odpověď</string>
   <string name="pausedMove">Pozastaveno</string>
   <string name="noBookEvidence">Pokračování z mistrovských partií chybí v tomto počtu větví: %s.</string>
-  <string name="otherReply">To je jiný tah z vašeho repertoáru. Teď zkuste odpověď, kterou právě trénujete.</string>
+  <string name="otherReply">Tento tah máte ve svém repertoáru. Zkuste zadanou variantu.</string>
+  <string name="chooseReply">Zahrajte libovolný z %s připravených tahů.</string>
+  <string name="anotherReply">Už jste zahráli %s. Zkuste jiný připravený tah.</string>
+  <string name="repeatedReply">Tento tah už se započítal.</string>
+  <string name="focusedReply">Procvičte si variantu „%s“. Zahrajte připravený tah.</string>
+  <string name="selectedReply">Zahrajte tah, který jste pro tuto variantu vybrali.</string>
+  <string name="retryReply">Zkuste znovu tah, ve kterém jste předtím chybovali.</string>
   <string name="alternate">Tah se vyskytuje v mistrovských partiích. Zkuste odpověď připravenou pro tuto pozici.</string>
   <string name="today">Právě k opakování</string>
   <string name="tomorrow">Další trénink zítra</string>

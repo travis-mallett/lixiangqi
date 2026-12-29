@@ -15,7 +15,7 @@ class TrainerTest extends munit.FunSuite:
   private val trainer = Trainer(lookup)
   private val start = 1700000000000L
   private def act(w: Workbook, id: String, value: String = ""): Workbook =
-    Await.result(trainer.act(w, id, value, start), 10.seconds)
+    Await.result(trainer.act(w, id, value, start), 10.seconds).workbook
   private val guided = sequence.take(5)
   private def first = guided.indices
     .filter(_ % 2 == 0)
@@ -98,7 +98,7 @@ class TrainerTest extends munit.FunSuite:
   test("known rare replies offer the coverage checkpoint and unsampled moves remain editable"):
     val t = Trainer(_ => fuccess(Counts(Vector("h10g8" -> 999, "b10c8" -> 1))))
     val startLine = Workbook(guided = false, screen = "build", path = trail(sequence.take(1)))
-    def choose(move: String) = Await.result(t.act(startLine, "move", move, start), 10.seconds)
+    def choose(move: String) = Await.result(t.act(startLine, "move", move, start), 10.seconds).workbook
     assertEquals(choose("b10c8").screen, "coverageReached")
     assertEquals(choose("a7a6").screen, "build")
 
@@ -286,6 +286,6 @@ class TrainerTest extends munit.FunSuite:
       assertEquals(branch.gaps.map(_.chance), Vector(.5))
     val trainer = Trainer(counts)
     val base = Workbook(books = Vector(book), guided = false, screen = "build")
-    val opened = Await.result(trainer.act(base, "studioGap", "", start), 10.seconds)
+    val opened = Await.result(trainer.act(base, "studioGap", "", start), 10.seconds).workbook
     assertEquals(opened.book, book)
     assertEquals(opened.path, cov.gaps.head.path)

@@ -144,7 +144,13 @@
   <string name="enable">فعال کردن این پاسخ</string>
   <string name="pausedMove">متوقف‌شده</string>
   <string name="noBookEvidence">در %s شاخه ادامه‌ای از بازی استادان در دسترس نیست.</string>
-  <string name="otherReply">این هم یکی از حرکت‌های مجموعهٔ شماست. حالا پاسخ مورد تمرین را امتحان کنید.</string>
+  <string name="otherReply">این حرکت در مجموعهٔ گشایش‌های شماست. شاخهٔ خواسته‌شده را امتحان کنید.</string>
+  <string name="chooseReply">هر کدام از %s حرکتی را که آماده کرده‌اید بازی کنید.</string>
+  <string name="anotherReply">قبلاً %s را بازی کرده‌اید. یکی دیگر از حرکت‌هایی را که آماده کرده‌اید امتحان کنید.</string>
+  <string name="repeatedReply">این حرکت قبلاً حساب شده است.</string>
+  <string name="focusedReply">شاخهٔ «%s» را تمرین کنید. حرکتی را که آماده کرده‌اید بازی کنید.</string>
+  <string name="selectedReply">حرکتی را که برای این شاخه انتخاب کرده‌اید بازی کنید.</string>
+  <string name="retryReply">حرکتی را که پیش‌تر اشتباه بازی کردید دوباره امتحان کنید.</string>
   <string name="alternate">این حرکت در بازی‌های استادان دیده می‌شود. پاسخی را که برای اینجا آماده کرده‌اید امتحان کنید.</string>
   <string name="today">زمان مرور رسیده است</string>
   <string name="tomorrow">تمرین بعدی فرداست</string>

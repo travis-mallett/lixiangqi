@@ -144,7 +144,13 @@
   <string name="enable">恢復練習此應著</string>
   <string name="pausedMove">已暫停</string>
   <string name="noBookEvidence">有%s個分支沒有後續的大師對局。</string>
-  <string name="otherReply">這也是開局庫中的著法。現在試走這次要練的應著。</string>
+  <string name="otherReply">這步棋在你的開局庫中。請試走這次練習指定的變化。</string>
+  <string name="chooseReply">請從你準備好的%s種著法中任選一種。</string>
+  <string name="anotherReply">你已經走過%s了。請換一種準備好的著法。</string>
+  <string name="repeatedReply">這步棋已經計入成績。</string>
+  <string name="focusedReply">現在練習「%s」變化。請走出你準備好的著法。</string>
+  <string name="selectedReply">請走出你為這個變化選定的著法。</string>
+  <string name="retryReply">請再試一次之前走錯的那步棋。</string>
   <string name="alternate">這步棋出現在大師對局中。請試走你為這個局面準備的應著。</string>
   <string name="today">現在到期</string>
   <string name="tomorrow">明天再來練習</string>

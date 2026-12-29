@@ -144,7 +144,13 @@
   <string name="enable">Включить этот ответ</string>
   <string name="pausedMove">Приостановлено</string>
   <string name="noBookEvidence">Вариантов без продолжения в партиях мастеров: %s.</string>
-  <string name="otherReply">Этот ход тоже есть в репертуаре. Теперь попробуйте ответ, который вы отрабатываете.</string>
+  <string name="otherReply">Этот ход есть в вашем репертуаре. Попробуйте указанный вариант.</string>
+  <string name="chooseReply">Сыграйте любой из %s подготовленных ходов.</string>
+  <string name="anotherReply">Вы уже сыграли %s. Попробуйте другой подготовленный ход.</string>
+  <string name="repeatedReply">Этот ход уже учтён.</string>
+  <string name="focusedReply">Отработайте вариант «%s». Сыграйте подготовленный ход.</string>
+  <string name="selectedReply">Сыграйте ход, который вы выбрали для этого варианта.</string>
+  <string name="retryReply">Попробуйте ещё раз сыграть ход, в котором вы раньше ошиблись.</string>
   <string name="alternate">Этот ход встречается в партиях мастеров. Попробуйте свой подготовленный ответ.</string>
   <string name="today">Пора повторить</string>
   <string name="tomorrow">Следующая тренировка завтра</string>

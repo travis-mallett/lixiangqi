@@ -144,7 +144,13 @@
   <string name="enable">Vula le mpendulo</string>
   <string name="pausedMove">Kumiswe okwesikhashana</string>
   <string name="noBookEvidence">Izindlela zongoti zokuqhubeka ziphela emagatsheni angu-%s.</string>
-  <string name="otherReply">Lowo ngomunye umnyakazo oseqoqweni lakho. Manje zama impendulo ogxile kuyo.</string>
+  <string name="otherReply">Lowo mnyakazo useqoqweni lakho. Zama igatsha eliceliwe.</string>
+  <string name="chooseReply">Dlala noma yimuphi umnyakazo owulungiselele (isamba singu-%s).</string>
+  <string name="anotherReply">Usudlale u-%s. Zama omunye umnyakazo owulungiselele.</string>
+  <string name="repeatedReply">Lo mnyakazo usubaliwe.</string>
+  <string name="focusedReply">Zilolonge ngegatsha elithi “%s”. Dlala umnyakazo owulungiselele.</string>
+  <string name="selectedReply">Dlala umnyakazo owukhethele leli gatsha.</string>
+  <string name="retryReply">Phinda uzame umnyakazo owuphambanise ngaphambili.</string>
   <string name="alternate">Lo mnyakazo uyavela emidlalweni yongoti. Zama impendulo oyilungiselele lapha.</string>
   <string name="today">Sekuyisikhathi sokubuyekeza</string>
   <string name="tomorrow">Ukuzilolonga okulandelayo kusasa</string>

@@ -144,7 +144,13 @@
   <string name="enable">Dit antwoord inschakelen</string>
   <string name="pausedMove">Gepauzeerd</string>
   <string name="noBookEvidence">De voortzettingen van meesters lopen uiteen in %s varianten.</string>
-  <string name="otherReply">Dat is een andere zet in je repertoire. Probeer nu het gerichte antwoord.</string>
+  <string name="otherReply">Die zet staat in je repertoire. Probeer de gevraagde variant.</string>
+  <string name="chooseReply">Speel een van de %s zetten die je hebt voorbereid.</string>
+  <string name="anotherReply">Je hebt %s al gespeeld. Probeer een andere voorbereide zet.</string>
+  <string name="repeatedReply">Die zet telt al mee.</string>
+  <string name="focusedReply">Oefen de variant ‘%s’. Speel de zet die je hebt voorbereid.</string>
+  <string name="selectedReply">Speel de zet die je voor deze variant hebt gekozen.</string>
+  <string name="retryReply">Probeer de zet die je eerder miste nog eens.</string>
   <string name="alternate">De zet komt voor in partijen van meesters. Probeer hier het antwoord dat je hebt voorbereid.</string>
   <string name="today">Nu te oefenen</string>
   <string name="tomorrow">Morgen weer oefenen</string>

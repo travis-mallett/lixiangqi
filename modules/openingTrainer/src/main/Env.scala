@@ -84,10 +84,11 @@ final class Env(
               (record.data.screen == "model" && action == "modelOpen")
           val update =
             if modelCommand
-            then models.transition(record.data, action, value, master.examples)
+            then models.transition(record.data, action, value, master.examples).map(TrainerResult(_))
             else trainer.act(record.data, action, value, now, recent)
           update
-            .flatMap: next =>
+            .flatMap: result =>
+              val next = result.workbook
               TrainerView(next, master.apply, coverage.get, master.examples, models.get, recent, chinese, now)
                 .render(studio)
                 .flatMap: view =>
@@ -95,6 +96,10 @@ final class Env(
                   (if changed then write(id, record, next) else fuccess(true)).flatMap: ok =>
                     if !ok then fufail(ConcurrentEdit())
                     else
-                      fuccess(view ++ Json.obj("revision" -> (record.revision + (if changed then 1 else 0))))
+                      val response =
+                        view ++ Json.obj("revision" -> (record.revision + (if changed then 1 else 0)))
+                      fuccess(
+                        result.outcome.fold(response)(o => response ++ Json.obj("moveOutcome" -> o.toString))
+                      )
 
 final case class ConcurrentEdit() extends RuntimeException("Opening repertoire changed")

@@ -144,7 +144,13 @@
   <string name="enable">恢复此应着</string>
   <string name="pausedMove">已暂停</string>
   <string name="noBookEvidence">有%s处分支没有后续大师对局。</string>
-  <string name="otherReply">这也是已存着法。现在试走本次练习的应着。</string>
+  <string name="otherReply">这步棋在你的开局库中。请试走本次练习指定的变化。</string>
+  <string name="chooseReply">请从你准备好的%s种着法中任选一种。</string>
+  <string name="anotherReply">你已经走过%s了。请换一种准备好的着法。</string>
+  <string name="repeatedReply">这步棋已经计入成绩。</string>
+  <string name="focusedReply">现在练习“%s”变化。请走出你准备好的着法。</string>
+  <string name="selectedReply">请走出你为这个变化选定的着法。</string>
+  <string name="retryReply">请再试一次之前走错的那步棋。</string>
   <string name="alternate">大师对局中出现过这步棋。请试走你准备的应着。</string>
   <string name="today">现在复习</string>
   <string name="tomorrow">明天再来练习</string>

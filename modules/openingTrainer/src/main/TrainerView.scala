@@ -26,6 +26,16 @@ private[openingTrainer] final class TrainerView(
   private val own = Position.side(fen) == book.side
   private def label(p: Ply) = p.label(chinese)
   private def bookName(b: Repertoire) = if b.name.nonEmpty then b.name else t(b.side)
+  private def context =
+    if w.guided || Set("home", "welcome", "createRed", "createBlack")(w.screen) then ""
+    else if w.session.isEmpty then bookName(book)
+    else
+      val scope = w.reviewBooks.filter(_.cards.nonEmpty)
+      if scope.size == 1 then bookName(scope.head)
+      else
+        scope.map(_.folder).distinct match
+          case Vector(name) if name.nonEmpty => name
+          case _ => t("repertoires")
   private def a(
       id: String,
       text: String,
@@ -48,8 +58,7 @@ private[openingTrainer] final class TrainerView(
       "screen" -> w.screen,
       "title" -> title,
       "body" -> body,
-      "context" -> (if w.guided || Set("home", "welcome", "createRed", "createBlack")(w.screen) then ""
-                    else bookName(book)),
+      "context" -> context,
       "actions" -> actions,
       "info" -> info.filter(_.nonEmpty)
     )
@@ -947,7 +956,7 @@ private[openingTrainer] final class TrainerView(
         t("practice"),
         t(if s.lastAssisted then "assisted" else "correct"),
         Vector(primary("advanceReview", "continue"), home),
-        w.books.flatMap(_.notes.get(card.position)).distinct
+        w.reviewBooks.flatMap(_.notes.get(card.position)).distinct
       ) ++ board(card.path :+ card.answer, Position.side(card.fen))
     case "reviewDetails" =>
       val item = w.byId(w.session.get.queue.head)
@@ -955,7 +964,7 @@ private[openingTrainer] final class TrainerView(
         t("details"),
         trailName(item.path).getOrElse(""),
         Vector(primary("resumeReview", "resumeReview"), a("analysis", t("analysis"), item.fen)),
-        w.books.flatMap(_.notes.get(item.position)).distinct
+        w.reviewBooks.flatMap(_.notes.get(item.position)).distinct
       ) ++ board(item.path, Position.side(item.fen))
     case "branches" =>
       val options = book.from
@@ -1086,15 +1095,22 @@ private[openingTrainer] final class TrainerView(
     case _ => page(t("title"), "", Vector(home))
 
   private def review(): JsObject =
-    val s = w.session.get
-    val id = s.queue.head
-    val item = w.byId(id)
-    val show = !s.tutorial && !w.memory.contains(id) && !s.shown(id)
+    val question = Review(w)
+    val s = question.session
+    val item = question.expected
+    val show = question.demonstration
     val reveal = show || s.assist >= 2
     val idea = OpeningIdeas(item.fen, item.answer.move)
-    val hint = idea.map(k => t(k + "Idea")).orElse(w.books.flatMap(_.notes.get(item.position)).headOption)
+    val hint =
+      idea.map(k => t(k + "Idea")).orElse(w.reviewBooks.flatMap(_.notes.get(item.position)).headOption)
     val body = if show then t("showFirst", label(item.answer))
     else if reveal then t("playShown", label(item.answer))
+    else if question.retry then t("retryReply")
+    else if question.replies.size > 1 && (question.focused || s.assist > 0) then
+      idea.fold(t("selectedReply"))(k => t("focusedReply", t(k + "Name")))
+    else if question.played.nonEmpty then
+      t("anotherReply", question.played.map(d => label(d.answer)).mkString(", "))
+    else if question.replies.size > 1 then t("chooseReply", question.replies.size)
     else t("yourMove")
     val hintSquare = Option.when(s.assist == 1 && !reveal)(Xiangqi.Uci.unsafe(item.answer.move).orig.toString)
     val actions = if reveal then Vector.empty

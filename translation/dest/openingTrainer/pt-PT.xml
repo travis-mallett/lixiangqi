@@ -144,7 +144,13 @@
   <string name="enable">Reativar esta resposta</string>
   <string name="pausedMove">Em pausa</string>
   <string name="noBookEvidence">Variantes sem continuação nas partidas de mestres: %s.</string>
-  <string name="otherReply">Esse é outro lance do teu repertório. Agora tenta jogar a resposta em treino.</string>
+  <string name="otherReply">Esse lance faz parte do teu repertório. Experimenta a variante pedida.</string>
+  <string name="chooseReply">Joga qualquer um dos %s lances que preparaste.</string>
+  <string name="anotherReply">Já jogaste %s. Experimenta outro lance que tenhas preparado.</string>
+  <string name="repeatedReply">Esse lance já foi contabilizado.</string>
+  <string name="focusedReply">Pratica a variante «%s». Joga o lance que preparaste.</string>
+  <string name="selectedReply">Joga o lance que escolheste para esta variante.</string>
+  <string name="retryReply">Volta a tentar o lance que erraste antes.</string>
   <string name="alternate">O lance aparece em partidas de mestres. Tenta jogar a resposta que preparaste para esta posição.</string>
   <string name="today">Para rever agora</string>
   <string name="tomorrow">Próxima prática amanhã</string>

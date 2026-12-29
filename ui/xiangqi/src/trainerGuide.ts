@@ -42,10 +42,13 @@ export function continuesLine(
   answer: string | undefined,
   next: StudioTrailStep[],
 ): boolean {
+  // The feedback screen already includes the player's move in its trail.
+  const path = answer ? previous : previous.slice(0, -1);
+  const played = answer ?? previous[previous.length - 1]?.move;
+  if (!played || !path.every((step, index) => step.move === next[index]?.move)) return false;
+  // Asking for another reply here or continuing after the opponent's move needs no replay.
   return (
-    next.length === previous.length + (answer ? 2 : 1) &&
-    previous.every((step, index) => step.move === next[index].move) &&
-    (!answer || next[previous.length].move === answer)
+    next.length === path.length || (next.length === path.length + 2 && next[path.length].move === played)
   );
 }
 

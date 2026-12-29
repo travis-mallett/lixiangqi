@@ -1,5 +1,27 @@
 # Website and mobile reconciliation
 
+## 2026-12-29 - Opening Trainer recall and grading
+
+Reviewed both apps against website base `8623456149049bb83e69b42e4b3519aa7f59f58e`.
+Working tree SHA-256 prefixes are `9a7a24da3a7c` (Review), `e155d557ff72`
+(Trainer), `5c4c1e215a63` (TrainerView), `4168f2b89e45` (Repertoire) and
+`1154aff12840` (website trainer).
+
+- **Adult**. The server grades the move actually recalled and owns the queue,
+  prompts and counters on both clients. The native page brings new instructions
+  into view when the board stays the same and announces feedback to screen
+  readers. The app checkout contains the page (`fd097b8de07b`), light and dark
+  widget regressions (`e98999dbf13e`) and API tests (`c3cd25af47a0`). The
+  tests cover both answer orders, neutral retries and first-attempt accuracy.
+- **Kids**. The app has no opening repertoire or practice session consumer.
+  The shared game rules, board and puzzle grading are unchanged.
+
+Release the server, browser assets and translations together. The native
+visibility change ships in the adult app. Older clients can continue using
+the server's prompts and counters. The new session fields have defaults and
+the move outcome is sent only in the response to a submission. No database
+migration or reconciliation checkpoint change is needed.
+
 ## 2026-12-29 - International search and public pages
 
 Reviewed both apps against website base `63d24ad521488cfdb9666f93257f5adf0c074c24`.

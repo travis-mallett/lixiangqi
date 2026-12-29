@@ -144,7 +144,13 @@
   <string name="enable">Activer cette réponse</string>
   <string name="pausedMove">En pause</string>
   <string name="noBookEvidence">La base de parties de maîtres ne contient pas de suite pour %s variantes.</string>
-  <string name="otherReply">Ce coup figure aussi dans votre répertoire. Essayez maintenant la réponse prévue pour cet exercice.</string>
+  <string name="otherReply">Ce coup figure dans votre répertoire. Essayez la variante demandée.</string>
+  <string name="chooseReply">Jouez le coup de votre choix parmi les %s que vous avez préparés.</string>
+  <string name="anotherReply">Vous avez déjà joué %s. Essayez un autre des coups que vous avez préparés.</string>
+  <string name="repeatedReply">Ce coup est déjà comptabilisé.</string>
+  <string name="focusedReply">Entraînez-vous à la variante « %s ». Jouez le coup que vous avez préparé.</string>
+  <string name="selectedReply">Jouez le coup que vous avez choisi pour cette variante.</string>
+  <string name="retryReply">Réessayez le coup que vous avez manqué tout à l’heure.</string>
   <string name="alternate">Ce coup figure dans les parties de maîtres. Essayez la réponse que vous avez préparée ici.</string>
   <string name="today">À réviser maintenant</string>
   <string name="tomorrow">Prochaine révision demain</string>

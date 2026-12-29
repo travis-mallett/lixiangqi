@@ -26,8 +26,69 @@ async function playBoardMove(page: Page, uci: string, black = false) {
       bounds.y + ((59 + (black ? rank - 1 : 10 - rank) * 98) / 1000) * bounds.height,
     );
   }
-  expect((await submitted).status()).toBe(200);
+  const response = await submitted;
+  expect(response.status()).toBe(200);
   await settled(page);
+  return (await response.json()).moveOutcome;
+}
+
+for (const [width, theme, first, second, notation] of [
+  [1440, 'dark', 'h3e3', 'c4c5', 'C2=5'],
+  [900, 'light', 'c4c5', 'h3e3', 'P7+1'],
+] as const) {
+  test(`practice accepts ${notation} first and keeps the other prepared reply without penalizing repeats`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto('/opening-trainer?uiTheme=' + theme);
+    for (const move of ['h3e3', 'c4c5']) {
+      await playBoardMove(page, move);
+      await page.locator('.ot-trail-chips .ot-chip').first().click();
+      await settled(page);
+    }
+    await expect(page.locator('.ot-saved-card')).toHaveCount(2);
+    if (width === 1440) {
+      await page.locator('.ot-practice-caret').click();
+      await page
+        .locator('.ot-floating-menu')
+        .getByText(/All moves/)
+        .click();
+    } else await page.locator('.ot-tab[data-tab=practice]').click();
+    await settled(page);
+    await page.locator('.ot-practice-intro__btn').click();
+    const prompt = page.locator('.ot-practice-prompt');
+    for (const move of ['h3e3', 'c4c5']) {
+      await expect(prompt).toContainText('Learn this move');
+      expect(await playBoardMove(page, move)).toBe('accepted');
+    }
+    await expect(prompt).toHaveText('Play any of your 2 prepared moves.');
+    const cues = await page.evaluateHandle(() => {
+      const sounds: string[] = [];
+      const play = site.sound.play.bind(site.sound);
+      site.sound.play = (name, ...args) => {
+        if (name.startsWith('learn')) sounds.push(name);
+        return play(name, ...args);
+      };
+      return sounds;
+    });
+    expect(await playBoardMove(page, first)).toBe('accepted');
+    await expect(prompt).toHaveText(`You already played ${notation}. Try a different prepared move.`);
+    expect(await playBoardMove(page, first)).toBe('retry');
+    await expect(page.locator('.ot-pos-alert')).toHaveText('That move already counts.');
+    await expect(page.locator('.ot-recall-notation')).toContainText('___');
+    await expect(page.locator('.ot-counters [data-tone=missed]')).toContainText('0');
+    await expect(page.locator('.ot-counters [data-tone=correct]')).toContainText('1');
+    await expect(page.locator('.ot-counters [data-tone=due]')).toContainText('1');
+    expect(await cues.jsonValue()).toEqual(['learnCapture']);
+    const outDir = process.env.OPENING_TRAINER_CAPTURES;
+    if (outDir)
+      await page.screenshot({ path: `${outDir}/prepared_${width}_${theme}.png`, animations: 'disabled' });
+    expect(await playBoardMove(page, second)).toBe('accepted');
+    await expect(page.locator('#opening-trainer')).toHaveAttribute('data-screen', 'results');
+    await expect(page.locator('.ot-practice-panel')).toContainText('2 of 2 moves reviewed');
+    await expect(page.locator('.ot-practice-panel')).toContainText('First try: 2 of 2 correct (100%)');
+    expect(await cues.jsonValue()).toEqual(['learnCapture', 'learnLevelComplete']);
+  });
 }
 
 test('3-column studio auto-saves moves, navigates trail chips, fixes gaps, and drills Red and Black', async ({
@@ -233,6 +294,9 @@ test('phone review replays the selected move order locally, skips and counts a h
   expect(posted).toEqual([]);
   await playBoardMove(page, 'h1g3');
   await playBoardMove(page, 'g4g5');
+  await expect(page.locator('.ot-practice-prompt')).toHaveText('Play any of your 2 prepared moves.');
+  const outDir = process.env.OPENING_TRAINER_CAPTURES;
+  if (outDir) await page.screenshot({ path: `${outDir}/prepared_390.png`, animations: 'disabled' });
   await expect(page.locator('.ot-hint-help')).toBeVisible();
   await page.locator('[data-action=hint]').click();
   await settled(page);

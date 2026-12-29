@@ -144,7 +144,13 @@
   <string name="enable">Укључи овај одговор</string>
   <string name="pausedMove">Привремено искључено</string>
   <string name="noBookEvidence">Број грана без даљих мајсторских наставака — %s.</string>
-  <string name="otherReply">И тај потез је у твом репертоару. Сада пробај одговор који вежбаш.</string>
+  <string name="otherReply">Тај потез је у твом репертоару. Пробај тражену варијанту.</string>
+  <string name="chooseReply">Одиграј било који од припремљених потеза (укупно %s).</string>
+  <string name="anotherReply">Већ си одиграо %s. Пробај неки други припремљени потез.</string>
+  <string name="repeatedReply">Тај потез је већ урачунат.</string>
+  <string name="focusedReply">Вежбај варијанту „%s“. Одиграј припремљени потез.</string>
+  <string name="selectedReply">Одиграј потез који си изабрао за ову варијанту.</string>
+  <string name="retryReply">Пробај поново потез код којег си раније погрешио.</string>
   <string name="alternate">Мајстори играју и тај потез. Пробај одговор који си овде припремио.</string>
   <string name="today">Сада је на реду</string>
   <string name="tomorrow">Следећа вежба је сутра</string>

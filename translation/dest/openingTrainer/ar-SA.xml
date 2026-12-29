@@ -144,7 +144,13 @@
   <string name="enable">فعّل هذا الردّ</string>
   <string name="pausedMove">معطّل مؤقتًا</string>
   <string name="noBookEvidence">عدد التفرّعات التي لا توجد لها تتمّة في مباريات الأساتذة: %s.</string>
-  <string name="otherReply">هذه نقلة أخرى في مجموعتك. جرّب الآن الردّ الذي تتدرّب عليه.</string>
+  <string name="otherReply">هذه النقلة ضمن مجموعة افتتاحياتك. جرّب التفرّع المطلوب.</string>
+  <string name="chooseReply">العب أيّ نقلة من النقلات التي حضّرتها (عددها %s).</string>
+  <string name="anotherReply">سبق أن لعبت %s. جرّب نقلة أخرى من النقلات التي حضّرتها.</string>
+  <string name="repeatedReply">احتُسبت هذه النقلة بالفعل.</string>
+  <string name="focusedReply">تدرّب على تفرّع «%s». العب النقلة التي حضّرتها.</string>
+  <string name="selectedReply">العب النقلة التي اخترتها لهذا التفرّع.</string>
+  <string name="retryReply">جرّب النقلة التي أخطأت فيها من قبل.</string>
   <string name="alternate">وردت هذه النقلة في مباريات الأساتذة. جرّب الردّ الذي حضّرته هنا.</string>
   <string name="today">حان موعد المراجعة</string>
   <string name="tomorrow">التدريب التالي غدًا</string>
