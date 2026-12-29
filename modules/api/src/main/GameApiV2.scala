@@ -229,12 +229,14 @@ final class GameApiV2(
         List(
           Match(bookmarkApi.userIdQuery(config.user) ++ dateBetween("d", config.since, config.until)),
           Sort(if config.sort == GameSort.DateDesc then Descending("d") else Ascending("d")),
-          Limit(config.max.fold(5000)(_.value)),
           PipelineOperator($lookup.simple(gameRepo.coll, "game", "g", "_id")),
           Unwind("game"),
           ReplaceRootField("game")
         )
       .documentSource()
+      .mapAsync(4)(game => bookmarkApi.visibility.canView(config.user, game).map(_.option(game)))
+      .mapConcat(_.toList)
+      .take(config.max.fold(5000L)(_.value.toLong))
       .via(preparationFlow(config))
 
   def crosstableWith(user: User)(me: Me): Fu[JsObject] =

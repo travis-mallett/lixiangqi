@@ -70,7 +70,7 @@ export async function initModule(): Promise<void> {
       return false;
     });
     $('.user-show').on('click', '#games a', function (this: HTMLAnchorElement) {
-      if ($('#games .to-search').hasClass('active') || $(this).hasClass('to-search')) return true;
+      if ($('#games .to-search').hasClass('active') || this.matches('.to-search, .to-bookmark')) return true;
       $(this).addClass('active');
       browseTo(this.href);
       return false;

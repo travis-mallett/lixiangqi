@@ -3,6 +3,7 @@ import { requestXiangqi, type RulesState } from 'xiangqi';
 
 import { createXiangqiBoard, websiteBoardPresentation, xiangqiPlay, xiangqiPosition } from 'lib/board';
 import { domDialog } from 'lib/view';
+import { bookmarkButton } from 'lib/view/bookmark';
 
 import type { PuzzleData, PuzzlePrefs } from './interfaces';
 import { defenderDelay, PuzzleSolutions } from './solutions';
@@ -345,6 +346,10 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
     const presentation = websiteBoardPresentation(prefs, 'interactive', side);
     const slot = lesson.slot;
     get('index').textContent = i18n.puzzle.puzzleId(slot + '/3');
+    if (opts.user)
+      get('index').append(
+        bookmarkButton({ kind: 'puzzle', ref: payload.puzzle.id }, i18n.site.bookmarkPuzzle),
+      );
     const meter = get<HTMLProgressElement>('progress');
     meter.value = slot - 1;
     walk.hidden = true;

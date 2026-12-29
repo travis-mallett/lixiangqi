@@ -61,7 +61,9 @@ POST  /games/export/_ids               controllers.Game.exportByIds
 POST  /api/games/export/_ids           controllers.Game.exportByIds
 GET   /games/export/:username          controllers.Game.exportByUser(username: UserStr)
 
-# Bookmark
+# Bookmarks
+GET   /bookmarks                       controllers.Bookmarks.index
+POST  /api/bookmarks                   controllers.Bookmarks.api
 POST  /bookmark/$gameId<\w{8}>         controllers.Game.bookmark(gameId: GameId)
 
 # TV

@@ -92,6 +92,7 @@ FIELDS = {
     "tournament_leaderboard": ("u",),
 }
 USER_IDS = {
+    "bookmark_folder",
     "user4", "user_perf", "history4", "pref", "notify_pref", "learn_progress",
     "notation_score", "analysis_requester", "plan_patron", "playban", "shutup",
     "study_user_topic", "coach", "streamer",
@@ -105,6 +106,8 @@ PREFIX_IDS = {
 # Only these prose/provider fields may retain the old spelling. New unclassified
 # occurrences fail closed. In particular, credentials are never recursively rewritten.
 PROSE = {
+    "bookmark": {"name", "notes", "title"},
+    "bookmark_folder": {"list[].name", "list[].description"},
     "user4": {
         "profile.links", "profile.bio", "profile.realName", "profile.location",
         "externalLogins[]",
@@ -255,6 +258,8 @@ def transform(collection, original, identity=IDENTITY):
     if collection in {"bookmark", "game_note"} and isinstance(old_id, str):
         if old_id[8:] == identity.old:
             doc["_id"] = old_id[:8] + identity.new
+        elif collection == "bookmark" and old_id.startswith("~") and old_id[65:] == ":" + identity.old:
+            doc["_id"] = old_id[:66] + identity.new
     if collection == "ai_challenge_stats" and isinstance(old_id, str):
         prefix = f"user/{identity.old}/"
         if old_id.startswith(prefix):

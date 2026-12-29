@@ -11,16 +11,21 @@ import lila.core.id.GameAnyId
 final class Game(env: Env, apiC: => Api) extends LilaController(env):
 
   def bookmark(gameId: GameId) = AuthOrScopedBody(_.Web.Mobile, _.Preference.Write) { _ ?=> me ?=>
-    env.bookmark.api
-      .toggle(env.round.gameProxy.updateIfPresent)(gameId, me, getBoolOpt("v"))
-      .inject(NoContent)
+    Found(env.game.gameRepo.game(gameId)): game =>
+      env.bookmark.visibility
+        .canView(me.userId, game)
+        .flatMap:
+          case false => fuccess(NotFound)
+          case true =>
+            env.bookmark.api
+              .toggle(env.round.gameProxy.updateIfPresent)(gameId, me, getBoolOpt("v"))
+              .inject(NoContent)
   }
 
   def delete(gameId: GameId) = Auth { _ ?=> me ?=>
     Found(env.game.gameRepo.game(gameId)): game =>
       if game.pgnImport.flatMap(_.user).exists(me.is(_)) then
         for
-          _ <- env.bookmark.api.removeByGameId(game.id)
           _ <- env.game.gameRepo.remove(game.id)
           _ <- env.analyse.repo.remove(game.id)
           _ <- env.game.cached.clearNbImportedByCache(me)

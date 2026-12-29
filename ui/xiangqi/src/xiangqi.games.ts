@@ -1,4 +1,5 @@
 import { requestXiangqi } from 'lib/game/xiangqiApi';
+import { bookmarkButton } from 'lib/view/bookmark';
 
 import { sourceLabels } from './catalogSourceLabels';
 import {
@@ -431,8 +432,10 @@ function renderGames(games: CatalogGame[]): void {
         textCell(game.round, 'games-database__optional'),
         textCell(String(game.moves), 'games-database__optional games-database__moves'),
       );
+      if (document.body.dataset.user && !document.body.classList.contains('kid'))
+        row.cells[0].prepend(bookmarkButton({ kind: 'pro', ref: game.id }, i18n.site.bookmarkProGame));
       row.addEventListener('click', event => {
-        if (!(event.target instanceof HTMLAnchorElement)) openGame(game);
+        if (!(event.target instanceof Element && event.target.closest('a, button'))) openGame(game);
       });
       row.addEventListener('keydown', event => {
         if (event.target === row && (event.key === 'Enter' || event.key === ' ')) {

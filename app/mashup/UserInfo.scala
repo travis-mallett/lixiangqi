@@ -107,7 +107,7 @@ object UserInfo:
           crosstableApi.withMatchup(viewer.userId, u.id).mon(lila.mon.user.segment("crosstable")),
         playing(u),
         gameCached.nbImportedBy(u.id).mon(lila.mon.user.segment("nbImported")),
-        bookmarkApi.countByUser(u).mon(lila.mon.user.segment("nbBookmarks")),
+        me.exists(u.is(_)).so(bookmarkApi.countByUser(u)).mon(lila.mon.user.segment("nbBookmarks")),
         opponent.so(m => kingdoms.countWith(u.id, m.userId))
       ).mapN(NbGames.apply)
 

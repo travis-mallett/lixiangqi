@@ -69,7 +69,9 @@ object GameFilterMenu:
       val nb = cachedNbOf(user, nbs, filter)
       def std(query: Bdoc) = pagBuilder.recentlyCreated(query, nb)(page)
       filter match
-        case GameFilter.bookmark => bookmarkApi.gamePaginatorByUser(user, page)
+        case GameFilter.bookmark =>
+          if meOpt.exists(user.is(_)) then bookmarkApi.gamePaginatorByUser(user, page)
+          else fuccess(Paginator.empty[Game])
         case GameFilter.imported =>
           pagBuilder(
             selector = Query.imported(user.id),

@@ -51,6 +51,7 @@ export class LinksCtrl extends PaneCtrl {
           ]),
 
           hl('a.text', linkCfg('/inbox', licon.Envelope), i18n.site.inbox),
+          hl('a.text', linkCfg('/bookmarks', licon.StarOutline), i18n.site.bookmarks),
 
           hl(
             'a.text',

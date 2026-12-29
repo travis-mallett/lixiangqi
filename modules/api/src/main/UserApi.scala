@@ -77,7 +77,7 @@ final class UserApi(
               ),
             (withRelation && as.isDefined).so(prefApi.followable(u.id)),
             as.filter(_ => withRelation).map(_.userId).so(relationApi.fetchRelation(_, u.id)),
-            bookmarkApi.countByUser(u.user),
+            as.exists(u.user.is(_)).so(bookmarkApi.countByUser(u.user)),
             gameRepo.countPlaying(u.id).zip(kingdomsRepo.countPlaying(u.id)).map(_ + _),
             gameCache.nbImportedBy(u.id),
             (withTrophies && !u.lame).optionFu(getTrophiesAndAwards(u.user)),

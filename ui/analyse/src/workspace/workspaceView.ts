@@ -9,6 +9,7 @@ import { licon } from 'lib/licon';
 import { MAX_INLINE_TITLE_LENGTH } from 'lib/notation';
 import type { TreePath } from 'lib/tree/types';
 import { bind, bindSubmit, dataIcon, hl, onInsert, snabDialog, type LooseVNodes, type VNode } from 'lib/view';
+import { bookmarkStar, type Target } from 'lib/view/bookmark';
 import { VariantPicker } from 'lib/view/variantPicker';
 import { writeTextClipboard } from 'lib/xhr';
 
@@ -898,6 +899,39 @@ export function renderLocalWorkspaceUnderboard(ctrl: AnalyseCtrl): LooseVNodes {
   ];
 }
 
+export function analysisBookmarks(ctrl: AnalyseCtrl): VNode | undefined {
+  if (!document.body.dataset.user || document.body.classList.contains('kid') || ctrl.isEmbed) return;
+  const study = ctrl.study?.data;
+  const game: Target | undefined = study
+    ? { kind: 'chapter', ref: study.id + '/' + study.chapter.id }
+    : ctrl.catalogSource
+      ? { kind: 'pro', ...ctrl.catalogSource }
+      : !ctrl.synthetic
+        ? { kind: 'game', ref: ctrl.data.game.id }
+        : undefined;
+  const current: Target = {
+    kind: 'position',
+    ref: game?.ref ?? '',
+    source: game?.kind ?? (ctrl.explorer.enabled() ? 'explorer' : 'analysis'),
+    database: game?.database,
+    fen: ctrl.node.fen,
+    variant: ctrl.variantKey,
+    ply: ctrl.node.ply,
+  };
+  const title = study
+    ? i18n.site.bookmarkChapter
+    : ctrl.catalogSource
+      ? i18n.site.bookmarkProGame
+      : i18n.site.bookmarkThisGame;
+  return hl('div.bookmark-actions', [
+    study && bookmarkStar({ kind: 'study', ref: study.id }, i18n.site.bookmarkStudy, i18n.site.bookmarkStudy),
+    game &&
+      (study || ctrl.synthetic || !ctrl.opts.$side?.find('button.bookmark').length) &&
+      bookmarkStar(game, title, title),
+    bookmarkStar(current, i18n.site.bookmarkPosition, i18n.site.bookmarkPosition),
+  ]);
+}
+
 export function renderLocalWorkspaceSide(
   ctrl: AnalyseCtrl,
   extraNodes?: LooseVNodes,
@@ -970,5 +1004,5 @@ export function renderLocalWorkspaceSide(
         metadataCard,
       ]);
 
-  return hl('div.study__side', [topBar, scrollBody, chatNodes]);
+  return hl('div.study__side', [topBar, analysisBookmarks(ctrl), scrollBody, chatNodes]);
 }

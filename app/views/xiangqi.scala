@@ -131,7 +131,7 @@ object xiangqi:
     )
 
   def gamesDatabase(explorerEndpoint: String, nativeWeeklyAdded: Int)(using
-      @annotation.unused ctx: Context
+      ctx: Context
   ) =
     Page(trans.site.xiangqiDatabaseTitle.txt())
       .hrefLangs(lila.ui.LangPath(routes.GameCatalog.index))
@@ -170,7 +170,15 @@ object xiangqi:
               p(
                 a(href := routes.Learn.ancientManuals)(trans.site.ancientXiangqiManuals()),
                 " · ",
-                a(href := routes.UserAnalysis.index)(trans.site.analysis())
+                a(href := routes.UserAnalysis.index)(trans.site.analysis()),
+                (ctx.isAuth && ctx.kid.no).option(
+                  frag(
+                    " · ",
+                    a(href := "/bookmarks?type=pro", cls := "text", dataIcon := Icon.StarOutline)(
+                      trans.site.bookmarks()
+                    )
+                  )
+                )
               )
             ),
             div(

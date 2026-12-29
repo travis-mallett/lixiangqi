@@ -46,6 +46,31 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
 
   def game(gameId: GameId): Fu[Option[Game]] = coll.byId[Game](gameId)
 
+  /** One public diagram per game. Do not load move histories, player secrets, or concealed deals just to
+    * render a page of miniatures.
+    */
+  def previews(ids: List[GameId]): Fu[List[GameRepo.Preview]] = ids.nonEmpty.so:
+    val projection = lila.game.LightGame.projection ++ $doc(
+      "fen" -> $doc("$arrayElemAt" -> $arr(s"$$${F.xiangqi}.states.fen", -1)),
+      "imported" -> $doc("$ne" -> $arr($doc("$type" -> s"$$${F.pgnImport}"), "missing"))
+    )
+    coll
+      .find($inIds(ids), projection.some)
+      .cursor[Bdoc]()
+      .list(ids.size)
+      .map: docs =>
+        docs.flatMap: doc =>
+          def name(field: String) = doc.getAsOpt[Bdoc](field).flatMap(_.string(PF.name))
+          for
+            game <- doc.asOpt[LightGame]
+            fen <- doc.string("fen")
+          yield GameRepo.Preview(
+            game,
+            fen,
+            ByColor(name(F.whitePlayer), name(F.blackPlayer)),
+            game.playable && !doc.booleanLike("imported").contains(true)
+          )
+
   def markVariantStats(game: Game): Funit =
     if lila.xiangqi.VariantPolicy.isCatalogue(game.nativeVariant) then
       coll.update.one($id(game.id), $set("variantStats" -> 1)).void
@@ -641,3 +666,6 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
   // expensive, enumerates all the player's games
   def swissIdsOf(id: UserId): Fu[Set[SwissId]] =
     coll.distinctEasy[SwissId, Set](F.swissId, Query.user(id) ++ F.swissId.$exists(true))
+
+object GameRepo:
+  case class Preview(game: LightGame, fen: String, names: ByColor[Option[String]], isBeingPlayed: Boolean)

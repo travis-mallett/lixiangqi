@@ -3,10 +3,11 @@ package lila.bookmark
 import scalalib.paginator.*
 
 import lila.core.game.{ Game, GameRepo }
-import lila.db.dsl.{ *, given }
+import lila.db.dsl.*
 
 final class PaginatorBuilder(
     coll: Coll,
+    visibility: GameVisibility,
     gameRepo: GameRepo
 )(using Executor):
 
@@ -43,7 +44,6 @@ final class PaginatorBuilder(
             Unwind("game"),
             ReplaceRootField("game")
           )
-        .map:
-          _.flatMap(gameRepo.gameHandler.readOpt)
+        .flatMap(docs => visibility.games(user.id, docs.flatMap(gameRepo.gameHandler.readOpt)))
 
-    private def selector = $doc("u" -> user.id)
+    private def selector = Library.games(user.id)

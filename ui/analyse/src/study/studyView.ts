@@ -13,6 +13,7 @@ import { viewContext, renderBoard, renderMain, renderUnderboard } from '@/view/c
 import { renderControls } from '@/view/controls';
 import { renderTools } from '@/view/tools';
 import { renderXiangqiGauge } from '@/view/xiangqiEngine';
+import { analysisBookmarks } from '@/workspace/workspaceView';
 
 import * as commentForm from '../annotations/commentForm';
 import { renderAnnotationContextMenu, renderAnnotationContextMenuGlyphs } from '../annotations/contextMenu';
@@ -236,7 +237,13 @@ export function studySideNodes(ctrl: StudyCtrl, withSearch: boolean): LooseVNode
   const trailer = withSearch && sideTrailerNodes(ctrl);
   const topBar = !ctrl.relay && !ctrl.ctrl.isEmbed ? studySideTopBar(ctrl) : undefined;
   return [
-    hl('div.study__side', [topBar, tabs, content, (displayColumns() > 2 || !ctrl.relay) && trailer]),
+    hl('div.study__side', [
+      topBar,
+      topBar && analysisBookmarks(ctrl.ctrl),
+      tabs,
+      content,
+      (displayColumns() > 2 || !ctrl.relay) && trailer,
+    ]),
     displayColumns() < 3 && ctrl.relay && trailer,
   ];
 }

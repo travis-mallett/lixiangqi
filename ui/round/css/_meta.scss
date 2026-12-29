@@ -54,12 +54,7 @@
 
     position: absolute;
     z-index: $z-game-bookmark-2;
-    color: $c-font-dim;
-
-    &:not(.bookmarked) .on,
-    &.bookmarked .off {
-      display: none;
-    }
+    top: 0;
   }
 
   .user-tv {
@@ -79,12 +74,6 @@
   }
 }
 
-@media (hover: hover) {
-  .game__meta .bookmark {
-    display: none;
-  }
-
-  .game__meta:hover .bookmark {
-    display: block;
-  }
+.game__meta__infos .header:has(.bookmark) {
+  padding-inline-end: 3rem;
 }

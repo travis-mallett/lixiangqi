@@ -25,7 +25,8 @@ object gamesContent:
         filters.list.map: f =>
           a(
             cls := s"nm-item to-${f.name}${(filters.current == f).so(" active")}",
-            href := routes.User.games(u.username, f.name)
+            href := (if f == lila.game.GameFilter.bookmark then "/bookmarks?type=game"
+                     else routes.User.games(u.username, f.name).url)
           )(page.userGameFilterTitle(u, nbs, f))
       ),
       nbs.crosstable

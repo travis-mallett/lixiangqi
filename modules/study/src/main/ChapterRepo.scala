@@ -29,6 +29,32 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
 
   def byId(id: StudyChapterId): Fu[Option[Chapter]] = coll(_.byId[Chapter](id))
 
+  /** Only read roots of chapters belonging to a study the caller has already authorized. A chapter ID by
+    * itself is not proof of study membership.
+    */
+  def previews(
+      chapters: List[(StudyId, StudyChapterId)]
+  ): Fu[Map[(StudyId, StudyChapterId), ChapterRepo.Preview]] = chapters.nonEmpty.so:
+    val requested = chapters.toSet
+    coll:
+      _.find(
+        $inIds(chapters.map(_._2)),
+        $doc("studyId" -> true, "name" -> true, "rootFen" -> "$root._.f").some
+      )
+        .cursor[Bdoc]()
+        .list(chapters.size)
+    .map: docs =>
+      docs
+        .flatMap: doc =>
+          for
+            studyId <- doc.getAsOpt[StudyId]("studyId")
+            id <- doc.getAsOpt[StudyChapterId]("_id")
+            if requested.contains(studyId -> id)
+            name <- doc.getAsOpt[StudyChapterName]("name")
+            fen <- doc.getAsOpt[String]("rootFen")
+          yield (studyId -> id) -> ChapterRepo.Preview(name, fen)
+        .toMap
+
   def studyIdOf(chapterId: StudyChapterId): Fu[Option[StudyId]] =
     coll(_.primitiveOne[StudyId]($id(chapterId), "studyId"))
 
@@ -356,6 +382,8 @@ final class ChapterRepo(val coll: AsyncColl, studyRepo: StudyRepo)(using
         c.db.runCommand(cmd, c.db.failoverStrategy).one[Bdoc](reactivemongo.api.ReadPreference.primary).void
 
 object ChapterRepo:
+  case class Preview(name: StudyChapterName, fen: String)
+
   // Broadcast studies can contain more chapters than the regular study editor.
   private[study] val maxChaptersToLoad = 256
 

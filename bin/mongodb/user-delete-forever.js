@@ -74,6 +74,11 @@ print(
 );
 
 print('Delete bookmarks');
+db.bookmark_folder.deleteOne({ _id: userId });
+db.bookmark.find({ u: userId, g: { $exists: true } }, { g: 1 }).forEach(row => {
+  if (db.bookmark.deleteOne({ _id: row._id, u: userId }).deletedCount)
+    db.game5.updateOne({ _id: row.g, bm: { $gt: 0 } }, { $inc: { bm: -1 } });
+});
 print(
   db.bookmark.deleteMany({
     u: userId,

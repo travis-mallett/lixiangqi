@@ -18,6 +18,7 @@ from . import player_catalog
 from tools.games_database import players
 from .explorer import explore_games, master_book_moves, master_book_results
 from .game_catalog import (
+    game_previews,
     get_game,
     query_ancient_manuals,
     query_event,
@@ -84,6 +85,7 @@ class ExplorerHandler(BaseHTTPRequestHandler):
             "/games/event": query_event,
             "/games/player": query_player,
             "/games/game": get_game,
+            "/games/previews": game_previews,
         }
         action = routes.get(self.path)
         if action is None:

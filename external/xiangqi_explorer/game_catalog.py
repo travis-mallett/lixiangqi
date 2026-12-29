@@ -1735,20 +1735,90 @@ def _complete_game(
     return game
 
 
-def get_game(query: dict[str, Any]) -> dict[str, Any]:
-    locale = manual_language(query)
+def _game_reference(query: dict[str, Any]) -> tuple[str, str | None]:
     game_id = query.get("id")
     if not isinstance(game_id, str) or not CATALOG_ID_PATTERN.fullmatch(game_id):
         raise ValueError("id must be a valid catalog game identifier")
+    source = query.get("database")
+    return game_id, catalog_database_id(source) if isinstance(source, str) else None
+
+
+def game_previews(query: dict[str, Any]) -> dict[str, Any]:
+    """Resolve one page without loading notation, annotations or witness trees."""
+    games = query.get("games")
+    if not isinstance(games, list) or not 1 <= len(games) <= 100 or not all(
+        isinstance(game, dict) for game in games
+    ):
+        raise ValueError("games must contain between 1 and 100 catalog references")
+    refs = [_game_reference(game) for game in games]
+    connection = open_catalog_connection()
+    if connection is None:
+        return {"available": False, "games": []}
+    try:
+        ids = [game_id for game_id, _ in refs]
+        rows = connection.execute(
+            f"""
+            SELECT id, red_name, red_name_romanized, black_name, black_name_romanized,
+                   played_at, initial_fen, variant
+            FROM games WHERE id IN ({','.join('?' for _ in ids)})
+            """,
+            ids,
+        )
+        by_id = {row["id"]: row for row in rows}
+        resolved = []
+        for game_id, source in refs:
+            row = by_id.get(game_id)
+            if row is None:
+                # Old puzzle links can identify a source record instead of a canonical game.
+                try:
+                    row = resolve_catalog_game(connection, game_id, source)
+                except ValueError:
+                    # Ambiguous or conflicting provenance must not select an arbitrary game.
+                    row = None
+            resolved.append(row)
+
+        # Use a distinctive recorded diagram, without replaying the game. SQLite selects the
+        # position_key from the row with max(ply). The index stores placement and turn only,
+        # so the counters below are diagram defaults, never a source for saved positions.
+        selected = {row["id"] for row in resolved if row is not None and row["variant"] == "xiangqi"}
+        diagrams = {}
+        if selected:
+            positions = connection.execute(
+                f"""
+                SELECT game_id, position_key, max(ply) AS ply FROM game_positions
+                WHERE game_id IN ({','.join('?' for _ in selected)}) GROUP BY game_id
+                """,
+                tuple(selected),
+            )
+            diagrams = {
+                row["game_id"]: f"{row['position_key']} - - 0 {row['ply'] // 2 + 1}"
+                for row in positions
+            }
+        previews = [
+            None
+            if row is None
+            else {
+                "id": row["id"],
+                "red": _display_name(row, "red"),
+                "black": _display_name(row, "black"),
+                "date": row["played_at"],
+                "variant": row["variant"],
+                "fen": diagrams.get(row["id"], row["initial_fen"]),
+            }
+            for row in resolved
+        ]
+        return {"available": True, "games": previews}
+    finally:
+        connection.close()
+
+
+def get_game(query: dict[str, Any]) -> dict[str, Any]:
+    locale = manual_language(query)
+    game_id, requested_source = _game_reference(query)
     connection = open_catalog_connection()
     if connection is None:
         raise ValueError("Games database is not installed")
     try:
-        requested_source = query.get("database")
-        if isinstance(requested_source, str):
-            requested_source = catalog_database_id(requested_source)
-        else:
-            requested_source = None
         row = resolve_catalog_game(connection, game_id, requested_source)
         if row is None:
             raise ValueError("Catalog game was not found")

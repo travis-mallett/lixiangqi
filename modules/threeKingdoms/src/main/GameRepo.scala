@@ -44,6 +44,9 @@ final class GameRepo(val coll: Coll)(using Executor):
   def byIds(ids: Seq[GameId]): Fu[List[KingdomGame]] =
     if ids.isEmpty then fuccess(Nil) else coll.byOrderedIds[KingdomGame, GameId](ids)(_.id)
 
+  def previews(ids: List[GameId]): Fu[List[GamePreview]] =
+    coll.byOrderedIds[GamePreview, GameId](ids, Some($doc("position" -> true, "seats" -> true)))(_.id)
+
   def historySelector(user: UserId, filter: String, opponent: Option[UserId] = None): Bdoc =
     $doc("users" -> user, "aborted" -> $doc("$ne" -> true)) ++ (filter match
       case "win" => $doc("winners" -> user)

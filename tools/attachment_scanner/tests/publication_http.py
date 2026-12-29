@@ -25,6 +25,7 @@ from pymongo import MongoClient
 from PIL import Image
 
 from blog_discussion import verify_blog_discussion
+from bookmarks import verify_bookmarks
 from global_chat import verify_global_chat
 from kid_mode import verify_kid_mode
 
@@ -563,4 +564,5 @@ if __name__ == "__main__":
         verify_tokens(app)
         verify_kid_mode(app)
         verify_blog_discussion(app)
+        verify_bookmarks(app)
     print("Forum, inbox, reports and revocation HTTP checks passed.")

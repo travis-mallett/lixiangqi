@@ -141,7 +141,8 @@ final class User(
         WithProxy: proxy ?=>
           limit.enumeration.userProfile(rateLimited):
             val isSearch = filter == GameFilter.search.name
-            if isSearch && ctx.isAnon then
+            if filter == GameFilter.bookmark.name && !ctx.userId.contains(username.id) then fuccess(NotFound)
+            else if isSearch && ctx.isAnon then
               negotiateByAccept(
                 env.game.cached.nbSearchable.flatMap(count =>
                   Unauthorized.page(views.gameSearch.login(count))

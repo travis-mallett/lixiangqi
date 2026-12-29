@@ -56,7 +56,7 @@ export async function fetchCatalogAnalyseData(opts: {
   database?: string;
   explorerEndpoint: string;
   language?: string;
-}): Promise<Partial<AnalyseData>> {
+}): Promise<Partial<AnalyseData> & { catalogId: string }> {
   const { gameId, database, explorerEndpoint, language } = opts;
   if (!gameId || gameId.length > 160) throw new Error('Invalid games database entry');
 
@@ -118,6 +118,7 @@ export async function fetchCatalogAnalyseData(opts: {
   const name = variantLabel(rawKey);
   const key = rawKey as VariantKey;
   return {
+    catalogId: game.id,
     game: {
       fen: root.fen,
       initialFen: root.fen,

@@ -50,7 +50,9 @@ final class GameHistory(
       Lang,
       Option[Me]
   ): Fu[Paginator[GameHistoryEntry]] =
-    if filter == GameFilter.bookmark then
+    if filter == GameFilter.bookmark && !summon[Option[Me]].exists(user.is(_)) then
+      fuccess(Paginator.empty[GameHistoryEntry])
+    else if filter == GameFilter.bookmark then
       Paginator(
         new AdapterLike[GameHistoryEntry]:
           def nbResults = bookmarks.countByUser(user)
@@ -61,7 +63,7 @@ final class GameHistory(
               .skip(offset)
               .cursor[Bdoc](ReadPref.sec)
               .list(length)
-              .flatMap(docs => load(docs.flatMap(_.getAsOpt[GameId]("g"))))
+              .flatMap(docs => load(user.id, docs.flatMap(_.getAsOpt[GameId]("g"))))
         ,
         currentPage = page,
         maxPerPage = MaxPerPage(12)
@@ -131,9 +133,10 @@ final class GameHistory(
         maxPerPage = MaxPerPage(12)
       )
 
-  private def load(ids: Seq[GameId]): Fu[Seq[GameHistoryEntry]] =
+  private def load(viewer: UserId, ids: Seq[GameId]): Fu[Seq[GameHistoryEntry]] =
     for
-      duels <- gameRepo.gamesFromSecondary(ids).flatMap(proxy.upgradeIfPresent)
+      loaded <- gameRepo.gamesFromSecondary(ids).flatMap(proxy.upgradeIfPresent)
+      duels <- bookmarks.visibility.games(viewer, loaded.toList)
       triples <- kingdoms.byIds(ids)
     yield
       val entries: Map[GameId, GameHistoryEntry] =

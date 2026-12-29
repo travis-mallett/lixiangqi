@@ -1,0 +1,92 @@
+button.bookmark {
+  @extend %box-radius;
+
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  text-align: center;
+  color: $c-font-dim;
+
+  &::before {
+    @extend %data-icon;
+
+    font-size: 1.3rem;
+    content: $licon-StarOutline;
+  }
+
+  &.bookmarked::before {
+    content: $licon-Star;
+    color: $c-brag;
+  }
+
+  .bookmark-count:not(:empty) {
+    margin-inline-start: 0.3em;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: $c-bg-zebra2;
+    color: $c-link;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.bookmark-notice {
+  @extend %flex-center-nowrap, %popup-shadow, %box-radius;
+
+  position: fixed;
+  z-index: $z-dropdown-109;
+  inset-inline: 0;
+  bottom: calc(2rem + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  margin-inline: auto;
+  background: $c-bg-popup;
+  padding: 0.5rem 1.2rem;
+  gap: 1rem;
+  border: $border;
+
+  button {
+    color: $c-link;
+    min-height: 2.8rem;
+
+    &:hover {
+      color: $c-link-hover;
+    }
+  }
+}
+
+.bookmark-actions {
+  @extend %flex-center;
+
+  flex: 0 0 auto;
+  gap: 0.2em;
+  padding: 0.35em 0.6em;
+  border-bottom: $border;
+
+  button.bookmark {
+    padding-inline: 0.6em;
+    font-size: 0.9em;
+  }
+}
+
+button.bookmark:not(:empty, :has(.bookmark-count))::before {
+  margin-inline-end: 0.45em;
+}
+
+.board-menu:has(button.bookmark) {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  section:has(button.bookmark) {
+    gap: 0.75em;
+  }
+
+  button.bookmark {
+    text-align: start;
+    color: $c-font;
+  }
+}

@@ -24,7 +24,8 @@ import { formatClockTimeVerbal } from 'lib/game/clock/clockView';
 import { retractGameNotebook } from 'lib/game/gameNotebook';
 import { licon, type LiconValue } from 'lib/licon';
 import { wsSetActivity } from 'lib/socket';
-import { hl, bind, onInsert, bindReplayEvents, toggleButton, type VNode, type LooseVNodes } from 'lib/view';
+import { hl, onInsert, bindReplayEvents, toggleButton, type VNode, type LooseVNodes } from 'lib/view';
+import { bookmarkStar } from 'lib/view/bookmark';
 import { userLink } from 'lib/view/userLink';
 
 import { roundAction } from '../view/actions';
@@ -107,7 +108,6 @@ export class Round {
   private now(): number {
     return this.epochAtStart + Math.floor(performance.now());
   }
-  private bookmarked = false;
   private readonly chat?: Chat;
   private readonly unbindKeyboard: () => void;
   private readonly timer: ReturnType<typeof setInterval>;
@@ -146,15 +146,6 @@ export class Round {
     this.timer = setInterval(() => this.tick(), 200);
     window.addEventListener('pagehide', this.onPageHide, { once: true });
     if (!local) this.connect();
-    if (!local && bootstrap.me)
-      void request<{ bookmarked: boolean }>(`game/${game.id}/bookmark`)
-        .then(result => {
-          if (!this.destroyed) {
-            this.bookmarked = result.bookmarked;
-            this.render();
-          }
-        })
-        .catch(() => {});
     this.bot();
   }
 
@@ -379,26 +370,24 @@ export class Round {
     );
     if (!this.local && this.bootstrap.me)
       followUp.push(
-        hl(
-          'button.fbt',
-          {
-            attrs: { type: 'button', 'aria-pressed': String(this.bookmarked) },
-            hook: bind('click', () => {
-              void request<{ bookmarked: boolean }>(`game/${this.game.id}/bookmark`, {
-                bookmarked: !this.bookmarked,
-              })
-                .then(result => {
-                  this.bookmarked = result.bookmarked;
-                  this.render();
-                })
-                .catch(error => {
-                  this.error = errorText(error);
-                  this.render();
-                });
-            }),
-          },
+        bookmarkStar(
+          { kind: 'game', ref: this.game.id },
+          i18n.site.bookmarkThisGame,
           i18n.site.bookmarkThisGame,
         ),
+        !this.notesActive &&
+          bookmarkStar(
+            {
+              kind: 'position',
+              ref: this.game.id,
+              source: 'game',
+              ply: this.cursor,
+              fen: this.states[this.cursor].position,
+              variant: 'threeKingdoms',
+            },
+            i18n.site.bookmarkPosition,
+            i18n.site.bookmarkPosition,
+          ),
       );
     const seat = (color: Color) => {
       const player = this.game.seats.find(s => s.color === color)!;
