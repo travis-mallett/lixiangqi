@@ -20,6 +20,7 @@ class HttpClientTest extends munit.FunSuite:
     val client = new DefaultAsyncHttpClient(
       new DefaultAsyncHttpClientConfig.Builder()
         .setIoThreadsCount(1)
+        .setShutdownQuietPeriod(0)
         .setMaxRequestRetry(0)
         .setCompressionEnforced(true)
         .build()
@@ -55,6 +56,8 @@ class HttpClientTest extends munit.FunSuite:
       release.countDown()
       server.stop(0)
       client.close()
+      // close starts asynchronous shutdown. Finish it before sbt unloads the test classes.
+      val _ = client.getEventLoopGroup().terminationFuture().get(10, TimeUnit.SECONDS)
 
   test("accept chunked and gzip-expanded responses at the exact byte limit"):
     for gzip <- List(false, true) do

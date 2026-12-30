@@ -125,6 +125,7 @@
   <string name="makeAdmin">Zum Administrator machen</string>
   <string name="removeAdmin">Administratorrechte entziehen</string>
   <string name="photosAndVideos">Fotos und Videos</string>
+  <string name="boardFilesOnly">Hier kannst du nur Brettdateien im Format .pgn oder .fen anhängen.</string>
   <string name="file">Datei</string>
   <string name="poll">Umfrage</string>
   <string name="createPoll">Umfrage erstellen</string>

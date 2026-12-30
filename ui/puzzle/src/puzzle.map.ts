@@ -337,11 +337,7 @@ export async function initModule(opts: { pref: PuzzlePrefs; user?: string; pictu
       winning = false;
     const start = performance.now();
     const duration = opts.pref.animation.duration;
-    const prefs = {
-      animationDuration: duration,
-      moveEvent: opts.pref.moveEvent,
-      highlight: opts.pref.highlight,
-    };
+    const prefs = { ...opts.pref, animationDuration: duration };
     const side = states[0].turn;
     const presentation = websiteBoardPresentation(prefs, 'practice', side);
     const slot = lesson.slot;

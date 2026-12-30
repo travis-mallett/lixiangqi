@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">இசைவு ஆட்டங்கள்</string>
   <string name="correspondenceAndUnlimited">இசைவு மற்றும் வரம்பற்றது</string>
   <string name="confirmResignationAndDrawOffers">விலகிக்கொள்வதை உறுதிசெய்தல் மற்றும் இழுபறி பெறுதல்</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">கோட்டைக்கட்டும் முறை</string>
-  <string name="castleByMovingTwoSquares">அரசரை இரு சதுக்கங்கள் நகர்த்தவும்</string>
-  <string name="castleByMovingOntoTheRook">அரசரை யானையின்மீது நகர்த்தவும்</string>
   <string name="inputMovesWithTheKeyboard">விசைப்பலகைமூலம் நகர்வு உள்ளிடுதல்</string>
   <string name="inputMovesWithVoice">உங்கள் குரல்மூலம் நகர்களை உள்ளிடுதல்</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">சரியான நகர்வுகளுக்கு அம்புகளை எடுக்கவும்</string>

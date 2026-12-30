@@ -19,18 +19,14 @@ object openingTrainer:
       .js(
         PageModule(
           "xiangqi.openingTrainer",
-          Json.obj(
+          lila.pref.boardPreferences(ctx.pref) ++ Json.obj(
             "lobbyUrl" -> langHref(routes.Lobby.home),
             "analysisUrl" -> langHref(routes.UserAnalysis.index),
             "loginUrl" -> langHref(routes.Auth.login),
             "retry" -> trans.openingTrainer.retry.txt(),
             "save" -> trans.site.save.txt(),
-            "destination" -> ctx.pref.destination,
             "error" -> trans.openingTrainer.error.txt(),
             "board" -> trans.openingTrainer.board.txt(),
-            "moveEvent" -> ctx.pref.moveEvent,
-            "animationDuration" -> ctx.pref.animationMillis,
-            "highlight" -> ctx.pref.highlight,
             "explorerEndpoint" -> explorerEndpoint
           )
         )

@@ -37,9 +37,6 @@
   <string name="inCorrespondenceGames">Дописен шах</string>
   <string name="correspondenceAndUnlimited">Дописен шах и неограничени партии</string>
   <string name="confirmResignationAndDrawOffers">Потврди предавање и понуда за реми</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Метод за рокада</string>
-  <string name="castleByMovingTwoSquares">Помести го кралот две полиња</string>
-  <string name="castleByMovingOntoTheRook">Помести го кралот врз топот</string>
   <string name="inputMovesWithTheKeyboard">Внеси потези со тастатура</string>
   <string name="yourPreferencesHaveBeenSaved">Вашите поставки се зачувани.</string>
 </resources>

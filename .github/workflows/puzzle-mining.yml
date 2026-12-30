@@ -123,7 +123,21 @@ jobs:
         env:
           LIXIANGQI_MIGRATION_TEST_URI: mongodb://127.0.0.1:27017
           LIXIANGQI_MIGRATION_REDIS_TEST_URI: redis://127.0.0.1:6379/3
-        run: python -m unittest discover -s tools/data_migration/tests -p 'test_*.py'
+          MONGO_CONTAINER: ${{ job.services.mongo.id }}
+        run: |
+          # Use the service's mongosh. The migration tests load scripts by absolute path.
+          docker exec "$MONGO_CONTAINER" mkdir -p "$GITHUB_WORKSPACE/tools"
+          docker cp tools/data_migration "$MONGO_CONTAINER:$GITHUB_WORKSPACE/tools/"
+          export LIXIANGQI_MONGOSH="$RUNNER_TEMP/mongosh"
+          cat > "$LIXIANGQI_MONGOSH" <<'EOF'
+          #!/bin/sh
+          exec docker exec "$MONGO_CONTAINER" mongosh "$@"
+          EOF
+          chmod +x "$LIXIANGQI_MONGOSH"
+          "$LIXIANGQI_MONGOSH" --version
+          export MONGOSH_PATH="$LIXIANGQI_MONGOSH"
+          export REHEARSAL_TEST_MONGO_URI="$LIXIANGQI_MIGRATION_TEST_URI"
+          python -m unittest discover -v -s tools/data_migration/tests -p 'test_*.py'
 
   desktop:
     runs-on: windows-latest

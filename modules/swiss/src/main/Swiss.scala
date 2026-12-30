@@ -27,18 +27,20 @@ case class Swiss(
     winnerId: Option[UserId] = None
 ):
   def status: Swiss.Status =
-    if round.value == 0 then Swiss.Status.created
-    else if finishedAt.isDefined then Swiss.Status.finished
+    if finishedAt.isDefined then Swiss.Status.finished
+    else if round.value == 0 then Swiss.Status.created
     else Swiss.Status.started
   def isCreated = status == Swiss.Status.created
   def isStarted = status == Swiss.Status.started
   def isFinished = status == Swiss.Status.finished
   def isNotFinished = !isFinished
+  def isFinishing = isNotFinished && round.value >= settings.nbRounds && nextRoundAt.isDefined
+  def acceptsChanges = isNotFinished && !isFinishing
   def isNowOrSoon = startsAt.isBefore(nowInstant.plusMinutes(15)) && !isFinished
   def finishedSinceSeconds = finishedAt.map(nowSeconds - _.toSeconds)
   def isRecentlyFinished = finishedSinceSeconds.exists(_ < 30 * 60)
   def isEnterable =
-    isNotFinished && round.value <= settings.nbRounds / 2 && nbPlayers < Swiss.maxPlayers
+    acceptsChanges && round.value <= settings.nbRounds / 2 && nbPlayers < Swiss.maxPlayers
 
   def allRounds: List[SwissRoundNumber] = SwissRoundNumber.from((1 to round.value).toList)
 

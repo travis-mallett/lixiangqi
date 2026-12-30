@@ -5,7 +5,7 @@ import { storage, type LichessStorage } from 'lib/storage';
 import { ValidationError } from 'lib/xhr';
 
 import { BoardDraft } from './boardDraft';
-import { applyReceipt, HistoryReads, newestFirst } from './history';
+import { applyReceipt, HistoryReads, newestFirst, redactMedia } from './history';
 import type { MsgData, Convo, Msg, Cursor, Receipt, Search, Pane, Redraw } from './interfaces';
 import { Mailbox } from './mailbox';
 import * as network from './network';
@@ -166,7 +166,7 @@ export default class MsgCtrl {
         const snapshot = newest.get(m.id);
         if (snapshot ? m.revision > snapshot.revision : m.pending || beyondPage) newest.set(m.id, m);
       }
-      convo.msgs = read.apply([...newest.values()], true);
+      convo.msgs = read.apply([...newest.values()], convo);
       this.evictedOutbox.delete(userId);
       const pins = new Map(convo.pinned.map(m => [m.id, m]));
       for (const [id, { msg }] of read.messages) {
@@ -242,14 +242,28 @@ export default class MsgCtrl {
   };
 
   revokeMedia(user: string): void {
-    if (user === this.data.me.id || user === this.data.convo?.user.id) {
+    const self = user === this.data.me.id;
+    const affected = (peer?: string) => self || user === peer;
+    this.historyReads.revokeMedia(self ? undefined : user);
+    for (const [peer, convo] of this.conversations)
+      if (affected(peer)) {
+        convo.msgs.forEach(redactMedia);
+        convo.pinned.forEach(redactMedia);
+      }
+    for (const [peer, rows] of this.evictedOutbox) if (affected(peer)) rows.forEach(redactMedia);
+    for (const contact of this.data.contacts) if (affected(contact.user.id)) redactMedia(contact.lastMsg);
+    if (affected(this.data.convo?.user.id)) {
       this.preview.reset();
       this.mailbox.openPanel();
+      this.selected.forEach(redactMedia);
+      if (this.replyTo) redactMedia(this.replyTo);
+      if (this.editing) {
+        redactMedia(this.editing);
+        this.attachments?.revoke();
+      }
     }
-    if (this.editing && (user === this.data.me.id || user === this.data.convo?.user.id))
-      this.attachments?.revoke();
     for (const [peer, draft] of this.attachmentDrafts)
-      if (user === this.data.me.id || user === peer) {
+      if (affected(peer)) {
         draft.revoke();
         this.attachmentDrafts.delete(peer);
       }
@@ -330,7 +344,7 @@ export default class MsgCtrl {
   };
 
   post = async (text: string): Promise<boolean> => {
-    const convo = this.data.convo;
+    let convo = this.data.convo;
     const boardDraft = this.editing ? undefined : this.boards;
     if (
       !convo ||
@@ -343,11 +357,17 @@ export default class MsgCtrl {
     )
       return false;
     const draft = this.attachments;
-    const boards = boardDraft?.entries.filter(entry => entry.board);
-    const boardSubmission = boards?.length ? boards.map(entry => entry.submission()!) : undefined;
+    const activeBoards = () => boardDraft?.entries.filter(entry => entry.board) ?? [];
+    const entries = activeBoards();
+    const boards = entries.map(entry => entry.submission()!);
+    const boardDraftKeys = entries.length ? entries.map(entry => entry.key) : undefined;
+    const boardSubmission = boards.length ? boards : undefined;
     const preview = boardSubmission ? undefined : this.preview.forSend(text);
     if (preview?.file && draft) draft.stagePreview(preview.file);
     if (draft?.active) {
+      const textStore = this.textStore;
+      const reply = this.replyTo;
+      const boardState = JSON.stringify(boards);
       this.sending.add(convo.user.id);
       let ready = false;
       try {
@@ -355,25 +375,32 @@ export default class MsgCtrl {
       } finally {
         this.sending.delete(convo.user.id);
       }
+      // A socket refresh can replace this conversation while its files are screened.
+      // Queue against the latest snapshot only if the same composer is still open.
+      const current = this.data.convo;
+      const currentEntries = activeBoards();
       if (
         !ready ||
-        this.data.convo !== convo ||
+        !current?.postable ||
+        current.user.id !== convo.user.id ||
+        current.relations.in === false ||
+        current.relations.out === false ||
+        this.textStore !== textStore ||
         this.attachments !== draft ||
         text !== this.draft ||
+        this.replyTo !== reply ||
+        (boardDraft && !boardDraft.ready) ||
+        currentEntries.some((entry, index) => entry !== entries[index]) ||
+        boardState !== JSON.stringify(currentEntries.map(entry => entry.submission())) ||
         (preview && this.preview.value !== preview)
       )
         return false;
+      convo = current;
     }
-    if (this.editing) {
-      const result = await this.act(this.editing, 'edit', text, this.attachments?.ids);
-      if (!result) return false;
-      this.cancelCompose();
-      this.redraw();
-      return true;
-    }
+    if (this.editing) return this.act(this.editing, 'edit', text, draft);
     this.submissionError = '';
     const card = boardSubmission
-      ? { boards: boards!.map(entry => entry.snapshot()) }
+      ? { boards: entries.map(entry => entry.snapshot()) }
       : preview && { preview: preview.meta };
     const earlier = convo.msgs.find(
       m =>
@@ -384,13 +411,17 @@ export default class MsgCtrl {
         m.reply?.id === this.replyTo?.id &&
         (m.attachments ?? []).join(',') === (this.attachments?.ids ?? []).join(','),
     );
-    if (earlier) return this.sendPending(convo, earlier);
+    if (earlier) {
+      earlier.boardDraftKeys = boardDraftKeys;
+      return this.sendPending(convo, earlier);
+    }
     const nonce = window.crypto.randomUUID();
     const msg: Msg = {
       id: `${this.data.me.id}_${nonce}`,
       text: text.trim(),
       card,
       boardSubmission,
+      boardDraftKeys,
       attachments: this.attachments?.ids,
       user: this.data.me.id,
       date: new Date(),
@@ -458,6 +489,7 @@ export default class MsgCtrl {
     this.submittedDrafts.set(convo.user.id, submitted);
     const textStore = storage.make(`msg:area:${this.data.me.id}:${convo.user.id}`);
     this.redraw();
+    const media = this.historyReads.trackMedia(convo.user.id);
     try {
       const sent = await network
         .post(
@@ -475,12 +507,16 @@ export default class MsgCtrl {
           if (submitted.confirmed) return submitted.confirmed;
           throw error;
         });
+      if (media.revoked) redactMedia(sent);
       this.attachmentDrafts.get(convo.user.id)?.accepted(msg.attachments ?? []);
       const boards = this.boardDrafts.get(convo.user.id);
-      for (const entry of boards?.entries.filter(entry =>
-        msg.boardSubmission?.some(board => board.source.value === entry.source.value),
-      ) ?? [])
-        boards?.remove(entry, false);
+      // Retrying a failed bubble must not consume a new draft of the same game.
+      if (boards && msg.boardDraftKeys)
+        for (const [index, key] of msg.boardDraftKeys.entries()) {
+          const entry = boards.entries.find(entry => entry.key === key);
+          if (entry && JSON.stringify(entry.submission()) === JSON.stringify(msg.boardSubmission?.[index]))
+            boards.remove(entry, false);
+        }
       if (
         !msg.card?.contact &&
         !msg.card?.poll &&
@@ -515,6 +551,7 @@ export default class MsgCtrl {
       } else msg.pending = 'failed';
       return false;
     } finally {
+      this.historyReads.finishMedia(media);
       this.submittedDrafts.delete(convo.user.id);
       this.sending.delete(convo.user.id);
       this.redraw();
@@ -618,21 +655,47 @@ export default class MsgCtrl {
     this.redraw();
   };
 
-  act = async (msg: Msg, action: string, value = '', attachments?: string[]): Promise<boolean> => {
+  act = async (msg: Msg, action: string, value = '', edit?: AttachmentDraft): Promise<boolean> => {
     const user = this.data.convo?.user.id;
     if (!user) return false;
+    const media = this.historyReads.trackMedia(user);
+    const attachments = edit?.ids;
+    if (edit) this.sending.add(user);
     this.error = false;
     try {
       this.submissionError = '';
       const updated = await network.messageAction(user, msg, action, value, attachments);
+      if (media.revoked) redactMedia(updated);
+      if (edit && this.data.convo?.user.id === user && this.editing?.id === msg.id) {
+        // The current editor started from the submitted files or, if reopened,
+        // from the previous published revision. Preserve changes since that point.
+        if (updated.revision > this.editing.revision) {
+          const previous = this.attachments === edit ? attachments : this.editing.attachments;
+          this.editing = updated;
+          this.attachments?.rebaseRetained(previous ?? [], updated.attachments ?? []);
+        }
+        if (
+          this.attachments === edit &&
+          this.draft === value &&
+          edit.ready &&
+          edit.items.length === attachments?.length &&
+          edit.items.every((item, i) => item.id === attachments[i])
+        ) {
+          this.cancelCompose();
+        }
+      }
       if (action === 'deleteMe' || action === 'remove') this.removeMessage(user, msg.id);
       else this.receiveChange(user, updated, 'update');
       return true;
     } catch (error) {
+      if (this.data.convo?.user.id !== user || (edit && edit !== this.attachments)) return false;
       this.submissionError = submissionError(error);
       this.error = true;
       this.redraw();
       return false;
+    } finally {
+      this.historyReads.finishMedia(media);
+      if (edit) this.sending.delete(user);
     }
   };
 

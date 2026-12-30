@@ -8,6 +8,7 @@ export interface VoiceMove extends VoiceModule {
   update: (up: MoveUpdate) => void;
   promotionHook: () => (ctrl: PromotionCtrl, roles: Role[] | false) => void;
   listenForResponse: (request: string, action: (v: boolean) => void) => void;
+  cancelResponse: (request: string) => void;
   question: () => QuestionOpts | false;
 }
 

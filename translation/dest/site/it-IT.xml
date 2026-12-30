@@ -1094,6 +1094,11 @@ Tutti i costi operativi, lo sviluppo e i contenuti sono finanziati esclusivament
   <string name="banqiTimeout">Tempo scaduto</string>
   <string name="banqiFirstSeat">Primo giocatore</string>
   <string name="banqiSecondSeat">Secondo giocatore</string>
+  <string name="banqiTurnOrder">Ordine di gioco</string>
+  <string name="banqiYouPlayFirst">Giochi per primo</string>
+  <string name="banqiYouPlaySecond">Giochi per secondo</string>
+  <string name="banqiRandomSeat">Ordine casuale</string>
+  <string name="challengeSeatTaken">Questo posto è già occupato.</string>
   <string name="banqiSeatTurn">Tocca a %s</string>
   <string name="banqiQuietCount">%s/30 turni senza azioni</string>
   <string name="banqiCaptured">Catturati %1$s pezzi di %2$s, %3$s su %4$s</string>
@@ -1317,7 +1322,7 @@ Tutti i costi operativi, lo sviluppo e i contenuti sono finanziati esclusivament
   <string name="sameRankWin">Vittoria tra pari grado: +10 / −10</string>
   <string name="analysisCommentsDisabledWhilePlaying">I commenti sono disattivati durante la partita</string>
   <string name="studyRecordToComment">Premi REC per commentare le mosse</string>
-  <string name="studyMembersCanComment">Solo i membri dello studio possono commentare le mosse</string>
+  <string name="studyContributorsCanComment">Solo i collaboratori possono commentare le mosse.</string>
   <string name="studyEmbedThisGame">Incorpora questa partita</string>
   <string name="studyBroadcastEmbedOptions">Altre opzioni per incorporare una trasmissione</string>
   <string name="studyOwnerDisabledSharing">Il proprietario dello studio ha disattivato la condivisione e l’esportazione.</string>
@@ -1718,7 +1723,7 @@ Tutti i costi operativi, lo sviluppo e i contenuti sono finanziati esclusivament
   <string name="janggiChoPlays">Tocca a Cho (blu)</string>
   <string name="janggiHanPlays">Tocca a Han (rosso)</string>
   <string name="variantPieceMovement">Movimento dei pezzi</string>
-  <string name="noScheduledTournaments">Non sono previsti tornei.</string>
+  <string name="noScheduledTournaments">Nessun grande evento in calendario per un anno a partire da ieri. Qui compaiono i tornei settimanali e speciali. Per quelli creati dai giocatori, consulta la pagina Tornei.</string>
   <string name="prizePayouts">Premi in denaro</string>
   <string name="prizePayoutHelp">Inserisci solo i premi che LiXiangQi si impegna a pagare.</string>
   <string name="prizePayoutAmounts">Importi in USD, per esempio $500/$250/$100/$50/$25.</string>

@@ -5,11 +5,7 @@ $analyse-form-dialog: '.dialog-content' !default;
    Does not alter Broadcasts (relays) or Embeds.
    ========================================================================== */
 
-/* Custom right-aligned chevron & overflow-safe layout for Study form <select> controls */
-#{$analyse-form-dialog} .form3 .form-split > .form-group {
-  min-width: 0;
-}
-
+/* Custom right-aligned chevron for Study form <select> controls */
 .analyse.is-workspace select.form-control,
 #{$analyse-form-dialog} .form3 select.form-control,
 #{$analyse-form-dialog} .form3 select {
@@ -2124,6 +2120,7 @@ $study-right-default-width: clamp(320px, 26vw, 392px);
     scrollbar-width: thin;
 
     > .study__metadata {
+      container-type: inline-size;
       border-radius: $box-radius-size;
       flex: 0 0 auto;
 

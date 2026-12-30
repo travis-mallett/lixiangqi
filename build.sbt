@@ -304,7 +304,7 @@ lazy val room = module("room",
 
 lazy val timeline = module("timeline",
   Seq(memo, ui),
-  Seq()
+  tests.bundle
 )
 
 lazy val event = module("event",

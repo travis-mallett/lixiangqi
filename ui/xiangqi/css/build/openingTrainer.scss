@@ -105,7 +105,8 @@ html.transp .opening-trainer {
     flex-direction: column;
     height: 100%;
     min-width: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   &__top {
@@ -397,6 +398,7 @@ html:not(.dark, .transp) .ot-side-tab.is-active[data-side='red'] {
 
 .ot-tree {
   flex: 1;
+  min-height: 4rem;
   overflow-y: auto;
   padding: 0 0.55rem 0.75rem;
   display: flex;
@@ -1754,6 +1756,7 @@ html:not(.dark, .transp) .ot-chip.is-active {
    4. PRACTICE, GAMES, MASTER MODEL, FLOATING MENUS & MODALS
    ========================================================================== */
 
+.ot-review-message,
 .ot-practice-panel,
 .ot-model-panel,
 .ot-games-panel {
@@ -2006,6 +2009,9 @@ html:not(.dark, .transp) .ot-chip.is-active {
   position: fixed;
   z-index: 120;
   min-width: 12.5rem;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.35rem;
   background: var(--ot-bg-rail);
   border: 1px solid var(--ot-border);
@@ -2317,6 +2323,8 @@ html:not(.dark, .transp) .ot-chip.is-active {
     position: fixed;
     box-sizing: border-box;
     inset-block: #{$site-header-outer-height} 0;
+    height: auto;
+    visibility: hidden;
     left: 0;
     width: min(86vw, 19rem);
     z-index: 110;
@@ -2380,6 +2388,17 @@ html:not(.dark, .transp) .ot-chip.is-active {
 
   .opening-trainer__stage {
     width: min(100%, 24rem);
+  }
+
+  .ot-review-message {
+    gap: 0.4rem;
+    min-width: 0;
+    padding: 0 0.75rem 0.45rem;
+    overflow-wrap: anywhere;
+
+    .ot-pos-alert {
+      margin-top: 0;
+    }
   }
 
   .ot-inspector {

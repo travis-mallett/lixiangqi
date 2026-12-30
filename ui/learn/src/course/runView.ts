@@ -1,4 +1,4 @@
-import { h, type VNode } from 'snabbdom';
+import { h, type VNode, type VNodeData } from 'snabbdom';
 
 import { xiangqiPosition } from 'lib/board';
 import { bind } from 'lib/view';
@@ -11,10 +11,35 @@ import { levelRank } from './score';
 import { stageComplete, stageStarting } from './screens';
 import { courseToolsView } from './toolsView';
 
+export function readingAction(action: () => void, follow: boolean, ready = true): VNodeData {
+  return {
+    attrs: ready ? {} : { 'aria-disabled': 'true' },
+    on: { click: action },
+    hook: {
+      insert: vnode => {
+        if (follow) (vnode.elm as HTMLElement).focus();
+      },
+      postpatch: (previous, vnode) => {
+        if (!ready || !previous.data?.attrs?.['aria-disabled']) return;
+        // Validation inserts the board above the focused button on narrow screens.
+        // Wait for the board's insert hook without taking focus back from a reader.
+        const button = vnode.elm as HTMLElement;
+        requestAnimationFrame(() => {
+          if (button === document.activeElement) button.scrollIntoView({ block: 'nearest' });
+        });
+      },
+    },
+  };
+}
+
 export const runView = (ctrl: CourseCtrl): VNode => {
   const run = ctrl.runCtrl;
   const { course, stage, level, currentStep } = run;
   const { labels } = course;
+  // Follow a keyboard reader across the intro, acknowledgement and result.
+  // Pointer navigation and direct links should leave the board in view.
+  const followReading =
+    run.isReadingLevel && !!document.activeElement?.matches('.learn--run button:focus-visible');
   const position = run.validation === 'ready' && run.fen ? xiangqiPosition(run.fen) : undefined;
   const choices =
     currentStep?.kind === 'choice'
@@ -54,8 +79,12 @@ export const runView = (ctrl: CourseCtrl): VNode => {
                 )
               : null,
         ])
-      : currentStep?.kind === 'reading'
-        ? h('button.button', { hook: bind('click', run.completeReading) }, labels.iUnderstand)
+      : currentStep?.kind === 'reading' && !run.starting
+        ? h(
+            'button.button',
+            readingAction(run.completeReading, followReading, run.validation === 'ready'),
+            labels.iUnderstand,
+          )
         : null,
   ]);
 
@@ -114,7 +143,7 @@ export const runView = (ctrl: CourseCtrl): VNode => {
                       h('h2', run.completionText),
                       makeStars(levelRank(run.earnedScore)),
                       level.success ? h('p.result-detail', level.success) : null,
-                      h('button', { hook: bind('click', run.next) }, i18n.learn.next),
+                      h('button', readingAction(run.next, followReading), i18n.learn.next),
                     ],
                   )
                 : goal,

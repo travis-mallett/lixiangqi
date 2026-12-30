@@ -41,9 +41,6 @@
   <string name="malwareWarningCta">буди опрезан</string>
   <string name="thanksTitle">Хвала ти што играш на сајту LiXiangQi!</string>
   <string name="thanksHaveAGreat">Драго нам је што си овде. Желимо ти сјајну %s!</string>
-  <string name="patronCostsThisYear">Овогодишњи %1$s сајта LiXiangQi износили су %2$s.</string>
-  <string name="patronCosts">трошкови</string>
-  <string name="patronCharity">Ми смо пројекат заједнице који се у потпуности финансира донацијама.</string>
   <string name="patronConsiderDonating">Ако смо ти ове године пружили забаву или верујеш у наш рад, размисли о томе да нас %s!</string>
   <string name="patronMakeDonation">подржиш донацијом</string>
   <string name="shareableTitle">Мој преглед за %s</string>

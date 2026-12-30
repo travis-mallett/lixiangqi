@@ -38,9 +38,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">સાવચેત રહો</string>
 	<string name="thanksTitle">Lichess પર રમવા બદલ આભાર!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">તમે અહીં છો તે જાણીને અમને આનંદ છે. તમારું %s મહાન રહે!</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">આ વર્ષે Lichess નો %1$s %2$s હતો.</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">ખર્ચ</string>
-	<string name="patronCharity">અમે એક ધર્માદા સંસ્થા છીએ, જે માત્ર દાન પર ચાલે છે.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">જો અમે તમને આ વર્ષે મનોરંજનમાં મદદ કરી હોય, અથવા તમે અમારા કાર્યમાં વિશ્વાસ કરો છો, તો કૃપા કરીને %s નો વિચાર કરો!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">દાન સાથે અમને ટેકો આપો</string>
 	<string name="shareableTitle" comment="%s is the current year">મારો %s રીકેપ</string>

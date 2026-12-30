@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Кореспондентски игри</string>
   <string name="correspondenceAndUnlimited">Кореспондентен и без ограничение</string>
   <string name="confirmResignationAndDrawOffers">Потвърждаване на предаване и предложение за реми</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Начин на рокада</string>
-  <string name="castleByMovingTwoSquares">Преместване на царя с две полета</string>
-  <string name="castleByMovingOntoTheRook">Преместване на царя върху топа</string>
   <string name="inputMovesWithTheKeyboard">Въвеждане на ходове с клавиатурата</string>
   <string name="inputMovesWithVoice">Избирайте ходове с гласа си</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Ограничи стрелките да показват само допустими ходове</string>

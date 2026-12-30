@@ -69,7 +69,7 @@ final class FaqUi(helpers: Helpers, sitePages: SitePages):
             p(
               trf.findMoreAndSeeHowHelp(
                 a(href := routes.Plan.index())(trf.beingAPatron()),
-                a(href := routes.Main.costs)(trf.breakdownOfOurCosts()),
+                a(href := routes.Main.costs)(trf.fundingPrioritiesGuide()),
                 a(href := routes.Cms.help)(trf.otherWaysToHelp())
               )
             )

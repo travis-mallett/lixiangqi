@@ -46,9 +46,6 @@ Jocurile vor fi evaluate în continuare, această setare afectează doar ce e vi
   <string name="inCorrespondenceGames">În jocuri prin corespondență</string>
   <string name="correspondenceAndUnlimited">Corespondență sau timp nelimitat</string>
   <string name="confirmResignationAndDrawOffers">Confirmă abandonarea și oferirea remizei</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Metoda prin care faci rocada</string>
-  <string name="castleByMovingTwoSquares">Mută regele două pătrățele</string>
-  <string name="castleByMovingOntoTheRook">Mută regele pe turn</string>
   <string name="inputMovesWithTheKeyboard">Introdu mutări folosind tastatura</string>
   <string name="inputMovesWithVoice">Execută mișcările cu vocea</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Trage săgețile la mutările valide</string>

@@ -11,11 +11,11 @@
   <string name="hearItPronouncedBySpecialist">Hear it pronounced by an expert.</string>
   <string name="whyLiveLightLibre">Live, because games are played and watched in real-time 24/7; light and libre for the fact that Lixiangqi is open-source and unencumbered by proprietary junk that plagues other websites.</string>
   <string name="whyIsLilaCalledLila">Similarly, the source code for Lixiangqi, %1$s, stands for li[xiangqi in sca]la, seeing as the bulk of Lixiangqi is written in %2$s, an intuitive programming language.</string>
-  <string name="howCanIContributeToLichess">How can I contribute to Lixiangqi?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lixiangqi is powered by donations from patrons and the efforts of a team of volunteers.</string>
-  <string name="findMoreAndSeeHowHelp">You can find out more about %1$s (including a %2$s). If you want to help Lixiangqi by volunteering your time and skills, there are many %3$s.</string>
+  <string name="howCanIContributeToLichess">How can I contribute to LiXiangQi?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi is powered by donations from patrons and the efforts of a team of volunteers.</string>
+  <string name="findMoreAndSeeHowHelp">You can find out more about %1$s (including a %2$s). If you want to help LiXiangQi by volunteering your time and skills, there are many %3$s.</string>
   <string name="beingAPatron">being a patron</string>
-  <string name="breakdownOfOurCosts">breakdown of our costs</string>
+  <string name="fundingPrioritiesGuide">guide to our funding priorities</string>
   <string name="otherWaysToHelp">other ways to help</string>
   <string name="areThereWebsitesBasedOnLichess">Are there websites based on Lixiangqi?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">Yes. Lixiangqi is based on open-source Lila technology and shares the same spirit of reusable %1$s, %2$s, and %3$s.</string>

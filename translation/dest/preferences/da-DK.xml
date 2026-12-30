@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">I korrespondancepartier</string>
   <string name="correspondenceAndUnlimited">Korrespondance og ubegrænset</string>
   <string name="confirmResignationAndDrawOffers">Bekræft opgivelse og tilbud om remis</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rokade-metode</string>
-  <string name="castleByMovingTwoSquares">Flyt kongen to felter</string>
-  <string name="castleByMovingOntoTheRook">Flyt kongen over på tårn</string>
   <string name="inputMovesWithTheKeyboard">Lav træk med tastaturet</string>
   <string name="inputMovesWithVoice">Angiv træk med din stemme</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Markér lovlige træk med pile</string>

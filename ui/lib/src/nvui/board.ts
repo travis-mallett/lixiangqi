@@ -1,4 +1,4 @@
-import type { BoardView, VisiblePiece } from '@lixiangqi/board';
+import type { BoardPosition, BoardView, VisiblePiece } from '@lixiangqi/board';
 
 import { hl, onInsert, type VNode } from '@/view';
 
@@ -45,8 +45,8 @@ export function pieceText(piece: VisiblePiece, options: AccessibleBoardStyle = {
   return `${prefix} ${value}`.trim();
 }
 
-export function positionText(board: BoardView, filter = ''): string {
-  return [...board.position().pieces]
+export function positionText(position: BoardPosition, filter = ''): string {
+  return [...position.pieces]
     .filter(
       ([location, piece]) =>
         !filter ||
@@ -89,7 +89,8 @@ export function accessibleBoard(
   const table = options.boardStyle !== 'plain';
   return hl(
     table ? 'table.board-wrapper' : 'div.board-wrapper',
-    { attrs: { 'aria-label': i18n.site.board } },
+    // Perspective already orders the files. RTL pages must not reverse them again.
+    { attrs: { 'aria-label': i18n.site.board, dir: 'ltr' } },
     [
       ...(table
         ? [
@@ -114,6 +115,7 @@ export function accessibleBoard(
                     key: location,
                     attrs: {
                       type: 'button',
+                      dir: 'auto',
                       'data-location': location,
                       'aria-label': label(location),
                       'aria-pressed': board.selectedLocation() === location,
@@ -132,6 +134,7 @@ export function accessibleBoard(
                         ];
                         if (delta !== undefined) {
                           event.preventDefault();
+                          event.stopPropagation();
                           const index = locations.indexOf(location),
                             next = index + delta;
                           if (
@@ -196,6 +199,7 @@ function accessibleGraphBoard(
                 const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[event.key];
                 if (delta === undefined) return;
                 event.preventDefault();
+                event.stopPropagation();
                 const next = locations[(index + delta + locations.length) % locations.length];
                 element
                   .closest('.board-wrapper')

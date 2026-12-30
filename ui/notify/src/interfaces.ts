@@ -5,6 +5,7 @@ export type NotifyOpts = {
   data?: NotifyData;
   incoming: boolean;
   isVisible(): boolean;
+  readVersion(): number;
   updateUnread(nb: number | 'increment'): boolean; // true if changed
   show(): void;
   setNotified(): void;
@@ -45,9 +46,8 @@ export type Ctrl = {
   bumpUnread(): void;
   nextPage(): void;
   previousPage(): void;
-  loadPage(page: number): void;
+  loadPage(page: number): Promise<void>;
   onShow(): void;
-  setAllRead(): void;
   clear(): void;
 };
 

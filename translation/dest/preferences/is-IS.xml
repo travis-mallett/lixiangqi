@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Bréfskákir</string>
   <string name="correspondenceAndUnlimited">Bréfaskipti og án tíma</string>
   <string name="confirmResignationAndDrawOffers">Staðfesta uppgjöf og boð um jafntefli</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Hrókunaraðferð</string>
-  <string name="castleByMovingTwoSquares">Færa kóng um tvo reiti</string>
-  <string name="castleByMovingOntoTheRook">Færa kóng á hrókinn</string>
   <string name="inputMovesWithTheKeyboard">Leika með lyklaborðinu</string>
   <string name="inputMovesWithVoice">Leika leiki með rödd þinni</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Fella örvar að gildum leikjum</string>

@@ -10,4 +10,5 @@
   <string name="playerNotAcceptingMessages">%s 不接受新訊息。</string>
   <string name="originalUnavailable">原始訊息無法顯示。</string>
   <string name="attachmentUnavailable">附件無法使用。</string>
+  <string name="boardFilesOnly">此處只能附加 .pgn 和 .fen 格式的棋盤檔案。</string>
 </resources>

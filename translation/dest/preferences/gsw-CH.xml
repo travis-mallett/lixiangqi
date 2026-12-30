@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Bi Fernschach</string>
   <string name="correspondenceAndUnlimited">Bi Fernschach und ohni Uhr</string>
   <string name="confirmResignationAndDrawOffers">Ufgab und Remis Agebot beschtätige</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rochade Usfüherig</string>
-  <string name="castleByMovingTwoSquares">Zieh de König 2 Fälder</string>
-  <string name="castleByMovingOntoTheRook">Zieh de König zum Turm</string>
   <string name="inputMovesWithTheKeyboard">Züg mit de Taschtatur usfühere</string>
   <string name="inputMovesWithVoice">Züg per Sprachigab</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Möglichi Züg werded mit Pfil azeigt</string>

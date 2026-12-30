@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Στις παρτίδες δι\' αλληλογραφίας</string>
   <string name="correspondenceAndUnlimited">Δι\' αλληλογραφίας και απεριορίστου χρόνου</string>
   <string name="confirmResignationAndDrawOffers">Επιβεβαίωση παραίτησης και προσφοράς ισοπαλίας</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Τρόπος εκτέλεσης ειδικών κινήσεων</string>
-  <string name="castleByMovingTwoSquares">Μετακίνηση του βασιλιά κατά δύο τετράγωνα</string>
-  <string name="castleByMovingOntoTheRook">Μετακίνηση πάνω στο κομμάτι-στόχο</string>
   <string name="inputMovesWithTheKeyboard">Κάντε κινήσεις με το πληκτρολόγιο</string>
   <string name="inputMovesWithVoice">Εισαγωγή κινήσεων με τη φωνή σας</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Αγκύρωση βελών σε έγκυρες κινήσεις</string>

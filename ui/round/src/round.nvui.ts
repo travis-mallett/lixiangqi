@@ -3,6 +3,7 @@ import { pubsub } from 'lib/pubsub';
 
 import type RoundController from './ctrl';
 import type { NvuiPlugin } from './interfaces';
+import { accessibleMoves } from './nvuiMove';
 import { renderNvui } from './view/nvuiView';
 
 export type RoundNvuiContext = NvuiContext &
@@ -20,14 +21,8 @@ export function initModule(ctrl: RoundController): NvuiPlugin {
   });
   pubsub.on('round.suggestion', ctx.notify.set);
 
-  const nvui: NvuiPlugin = {
-    premoveInput: '',
-    playPremove() {
-      nvui.submitMove?.(true);
-      nvui.premoveInput = '';
-    },
-    submitMove: undefined,
+  return {
+    ...accessibleMoves(ctrl, ctx.notify),
     render: () => renderNvui(ctx),
   };
-  return nvui;
 }

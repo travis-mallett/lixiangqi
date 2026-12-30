@@ -119,6 +119,7 @@
   <string name="makeAdmin">Nadaj uprawnienia administratora</string>
   <string name="removeAdmin">Odbierz uprawnienia administratora</string>
   <string name="photosAndVideos">Zdjęcia i filmy</string>
+  <string name="boardFilesOnly">Tutaj możesz załączać tylko pliki planszy .pgn i .fen.</string>
   <string name="file">Plik</string>
   <string name="poll">Ankieta</string>
   <string name="createPoll">Utwórz ankietę</string>

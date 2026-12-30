@@ -47,12 +47,16 @@ final class ActivityReadApi(
         .mon(lila.mon.user.segment("activity.raws"))
     kingdoms <- kingdomActivity.get(u.id)
     days = (activities.map(_.date) ++ kingdoms.map(_._1)).distinct.sorted.reverse.take(Activity.recentNb)
+    hiddenTeams <- teamApi.filterHideMembers(activities.flatMap(_.teams.so(_.value)).distinct)
     posts <- forumActivity(activities)
     views <- days.sequentially: day =>
       val activity = activities
         .find(_.date == day)
         .getOrElse(Activity(Activity.Id(u.id, lila.common.LichessDay.dayOf(day))))
-      one(activity, posts)
+      val teams = activity.teams
+        .flatMap(_.value.filterNot(hiddenTeams).nonEmptyOption)
+        .map(lila.activity.activities.Teams.apply)
+      one(activity.copy(teams = teams), posts)
         .map(_.copy(kingdoms = kingdoms.find(_._1 == day).map(_._2)))
         .mon(lila.mon.user.segment("activity.view"))
     _ <- preloadAll(views)

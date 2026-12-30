@@ -1092,6 +1092,11 @@ Laat leeg om partijen te starten vanaf de normale beginstelling.</string>
   <string name="banqiTimeout">Tijd verstreken</string>
   <string name="banqiFirstSeat">Eerste speler</string>
   <string name="banqiSecondSeat">Tweede speler</string>
+  <string name="banqiTurnOrder">Speelvolgorde</string>
+  <string name="banqiYouPlayFirst">Je speelt als eerste</string>
+  <string name="banqiYouPlaySecond">Je speelt als tweede</string>
+  <string name="banqiRandomSeat">Willekeurige speelvolgorde</string>
+  <string name="challengeSeatTaken">Deze plek is al bezet.</string>
   <string name="banqiSeatTurn">%s is aan zet</string>
   <string name="banqiQuietCount">%s/30 rustige beurten</string>
   <string name="banqiCaptured">%1$s: %2$s geslagen, %3$s van %4$s</string>
@@ -1554,7 +1559,7 @@ Laat leeg om partijen te starten vanaf de normale beginstelling.</string>
     <item quantity="one">%s speler online</item>
     <item quantity="other">%s spelers online</item>
   </plurals>
-  <string name="noScheduledTournaments">Er staan geen toernooien gepland.</string>
+  <string name="noScheduledTournaments">Er staan geen grote evenementen op de kalender voor een jaar vanaf gisteren. Hier verschijnen wekelijkse en speciale toernooien. Kijk voor toernooien van spelers bij Toernooien.</string>
   <string name="prizePayouts">Prijzengeld</string>
   <string name="prizePayoutHelp">Vermeld alleen prijzen die LiXiangQi uitbetaalt.</string>
   <string name="prizePayoutAmounts">Bedragen in USD, bijvoorbeeld $500/$250/$100/$50/$25.</string>
@@ -1592,7 +1597,7 @@ is aan de partij begonnen.</string>
   <string name="analysisEvaluationGraphView">Weergave van evaluatiegrafiek</string>
   <string name="analysisCommentsDisabledWhilePlaying">Opmerkingen zijn uitgeschakeld zolang de partij bezig is.</string>
   <string name="studyRecordToComment">Druk op REC om zetten van opmerkingen te voorzien</string>
-  <string name="studyMembersCanComment">Alleen studieleden kunnen opmerkingen bij zetten plaatsen.</string>
+  <string name="studyContributorsCanComment">Alleen bijdragers kunnen zetten becommentariëren.</string>
   <string name="studyEmbedThisGame">Deze partij insluiten</string>
   <string name="studyBroadcastEmbedOptions">Meer opties voor het insluiten van een uitzending</string>
   <string name="studyOwnerDisabledSharing">De eigenaar van de studie heeft delen en exporteren uitgeschakeld.</string>

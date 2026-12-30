@@ -365,12 +365,9 @@ object xiangqi:
       .js(
         PageModule(
           "xiangqi.player",
-          Json.obj(
+          lila.pref.boardPreferences(ctx.pref) ++ Json.obj(
             "explorerEndpoint" -> explorerEndpoint,
-            "player" -> player,
-            "animationDuration" -> ctx.pref.animationMillis,
-            "moveEvent" -> ctx.pref.moveEvent,
-            "highlight" -> ctx.pref.highlight
+            "player" -> player
           )
         )
       )
@@ -681,12 +678,9 @@ object xiangqi:
       .js(
         PageModule(
           "xiangqi.event",
-          Json.obj(
+          lila.pref.boardPreferences(ctx.pref) ++ Json.obj(
             "explorerEndpoint" -> explorerEndpoint,
-            "event" -> event,
-            "animationDuration" -> ctx.pref.animationMillis,
-            "moveEvent" -> ctx.pref.moveEvent,
-            "highlight" -> ctx.pref.highlight
+            "event" -> event
           )
         )
       )
@@ -914,13 +908,10 @@ object xiangqi:
       .js(
         PageModule(
           "xiangqi.analysis",
-          Json.obj(
+          lila.pref.boardPreferences(ctx.pref) ++ Json.obj(
             "variant" -> "threeKingdoms",
             "notationStyle" -> JsString(ctx.pref.xiangqiNotationStyle(ctx.lang).key),
-            "language" -> JsString(ctx.lang.code),
-            "animationDuration" -> Json.toJson(ctx.pref.animationMillis),
-            "moveEvent" -> Json.toJson(ctx.pref.moveEvent),
-            "highlight" -> Json.toJson(ctx.pref.highlight)
+            "language" -> JsString(ctx.lang.code)
           )
         )
       )

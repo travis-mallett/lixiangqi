@@ -8,6 +8,7 @@ import lila.core.id.{ Flair, TeamId }
 import lila.core.userId.*
 
 trait TeamApi:
+  def filterHideMembers(ids: Iterable[TeamId]): Fu[Set[TeamId]]
   def filterHideForum(ids: Iterable[TeamId]): Fu[Set[TeamId]]
   def forumAccessOf(teamId: TeamId): Fu[Access]
   def leaderIds(teamId: TeamId): Fu[Set[UserId]]

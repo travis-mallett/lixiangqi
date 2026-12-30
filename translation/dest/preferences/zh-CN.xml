@@ -46,9 +46,6 @@
   <string name="inCorrespondenceGames">通讯棋</string>
   <string name="correspondenceAndUnlimited">通讯棋和无时限对局</string>
   <string name="confirmResignationAndDrawOffers">确认认输和提和请求</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">特殊着法的操作方式</string>
-  <string name="castleByMovingTwoSquares">将王移动两格</string>
-  <string name="castleByMovingOntoTheRook">将王移到车上</string>
   <string name="inputMovesWithTheKeyboard">使用键盘输入着法</string>
   <string name="inputMovesWithVoice">使用语音输入着法</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">箭头吸附至有效着法</string>

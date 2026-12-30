@@ -113,10 +113,9 @@ final class Main(env: Env, assetsC: ExternalAssets) extends LilaController(env):
     pageHit
     Ok.page(views.site.ui.getFishnet)
 
-  def costs = Anon:
+  def costs = Open:
     pageHit
-    Redirect:
-      "https://docs.google.com/spreadsheets/d/1Si3PMUJGR9KrpE5lngSkHLJKJkb0ZuI4/preview"
+    Ok.page(views.plan.costs)
 
   def contact = Open:
     pageHit

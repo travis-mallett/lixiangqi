@@ -15,7 +15,8 @@ case class LightGame(
     blackPlayer: LightPlayer,
     status: Status,
     win: Option[Color],
-    variant: Variant
+    variant: Variant,
+    nativeVariant: lila.xiangqi.GameVariant
 ):
   def playable = status < Status.Aborted
   def player(color: Color): LightPlayer = color.fold(whitePlayer, blackPlayer)

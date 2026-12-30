@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">दीर्घकालीन खेळ</string>
   <string name="correspondenceAndUnlimited">दीर्घकालीन आणि अमर्याद</string>
   <string name="confirmResignationAndDrawOffers">राजीनामा किंवा बरोबरीच्या प्रस्तावांची  पुष्टी करा</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">किल्लेकोट पद्धती</string>
-  <string name="castleByMovingTwoSquares">राजा दोन घरे हालवून</string>
-  <string name="castleByMovingOntoTheRook">राजा हत्तीवर हालवून</string>
   <string name="inputMovesWithTheKeyboard">कीबोर्ड वापरून चाल करा</string>
   <string name="inputMovesWithVoice">बोलून आवाजाद्वारे चाल खेळा</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">बाण फक्त वैध चालींसाठीच मर्यादित</string>

@@ -1089,6 +1089,11 @@ Başlangıç pozisyonundan oynamak için boş bırakınız.</string>
   <string name="banqiTimeout">Süre doldu</string>
   <string name="banqiFirstSeat">İlk oyuncu</string>
   <string name="banqiSecondSeat">İkinci oyuncu</string>
+  <string name="banqiTurnOrder">Hamle sırası</string>
+  <string name="banqiYouPlayFirst">İlk hamleyi siz yaparsınız</string>
+  <string name="banqiYouPlaySecond">İkinci hamleyi siz yaparsınız</string>
+  <string name="banqiRandomSeat">Rastgele hamle sırası</string>
+  <string name="challengeSeatTaken">Bu yer zaten dolu.</string>
   <string name="banqiSeatTurn">Hamle sırası: %s</string>
   <string name="banqiQuietCount">%s/30 sakin hamle</string>
   <string name="banqiCaptured">%1$s %2$s alındı, %3$s/%4$s</string>
@@ -1554,7 +1559,7 @@ Başlangıç pozisyonundan oynamak için boş bırakınız.</string>
     <item quantity="one">%s oyuncu çevrim içi</item>
     <item quantity="other">%s oyuncu çevrim içi</item>
   </plurals>
-  <string name="noScheduledTournaments">Planlanmış turnuva yok.</string>
+  <string name="noScheduledTournaments">Dünden itibaren bir yıllık takvimde büyük etkinlik yok. Haftalık ve özel turnuvalar burada görünür. Oyuncuların oluşturduğu turnuvalar için Turnuvalar sayfasına bakın.</string>
   <string name="prizePayouts">Ödül ödemeleri</string>
   <string name="prizePayoutHelp">Yalnızca ödemesinden LiXiangQi’nin sorumlu olduğu ödülleri girin.</string>
   <string name="prizePayoutAmounts">Tutarları ABD doları olarak girin. Örneğin $500/$250/$100/$50/$25.</string>
@@ -1592,7 +1597,7 @@ oyuna katıldı.</string>
   <string name="analysisEvaluationGraphView">Değerlendirme grafiği görünümü</string>
   <string name="analysisCommentsDisabledWhilePlaying">Oyun devam ederken yorumlar kapalıdır</string>
   <string name="studyRecordToComment">Hamlelere yorum yazmak için REC düğmesine basın</string>
-  <string name="studyMembersCanComment">Yalnızca çalışma üyeleri hamlelere yorum yazabilir</string>
+  <string name="studyContributorsCanComment">Yalnızca katkıda bulunanlar hamlelere yorum yapabilir.</string>
   <string name="studyEmbedThisGame">Yalnızca bu oyunu sitenize yerleştirin</string>
   <string name="studyBroadcastEmbedOptions">Yayını sitenize yerleştirmek için daha fazla seçenek</string>
   <string name="studyOwnerDisabledSharing">Çalışmanın sahibi paylaşımı ve dışa aktarımı kapattı.</string>

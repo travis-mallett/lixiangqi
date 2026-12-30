@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Im Fernschach</string>
   <string name="correspondenceAndUnlimited">Fernschach und unbegrenzt</string>
   <string name="confirmResignationAndDrawOffers">Aufgabe und Remis-Angebote bestätigen</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Eingabe von Sonderzügen</string>
-  <string name="castleByMovingTwoSquares">Ziehe den König zwei Felder weit</string>
-  <string name="castleByMovingOntoTheRook">Ziehe den König auf den Turm</string>
   <string name="inputMovesWithTheKeyboard">Züge mit der Tastatur eingeben</string>
   <string name="inputMovesWithVoice">Züge per Spracheingabe eingeben</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Pfeile markieren immer mögliche Züge</string>

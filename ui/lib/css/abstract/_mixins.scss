@@ -101,6 +101,19 @@
   }
 }
 
+// The compact drawer owns its visibility independently of header scrolling.
+@mixin sticky-header-menus {
+  .dropdown {
+    @content;
+  }
+
+  @include mq-topnav-visible {
+    #topnav {
+      @content;
+    }
+  }
+}
+
 @mixin topnav-unsticky {
   #top {
     position: relative;
@@ -114,8 +127,7 @@
 
     ---site-header-sticky-padding: 0;
 
-    #topnav,
-    .dropdown {
+    @include sticky-header-menus {
       opacity: unset;
       visibility: unset;
       pointer-events: unset;

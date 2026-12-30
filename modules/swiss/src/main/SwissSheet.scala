@@ -81,6 +81,10 @@ private object SwissSheet:
           case None if round.value == 1 => Late
           case None => Absent
 
+private object SwissSheetApi:
+  def readPref(swiss: Swiss): ReadPref =
+    if swiss.finishedAt.exists(_.isBefore(nowInstant.minusSeconds(10))) then _.sec else _.pri
+
 final private class SwissSheetApi(mongo: SwissMongo)(using
     Executor,
     org.apache.pekko.stream.Materializer
@@ -90,8 +94,7 @@ final private class SwissSheetApi(mongo: SwissMongo)(using
       swiss: Swiss,
       sort: Bdoc
   ): Source[(SwissPlayer, Map[SwissRoundNumber, SwissPairing], SwissSheet), ?] =
-    val readPref: ReadPref =
-      if swiss.finishedAt.exists(_.isBefore(nowInstant.minusSeconds(10))) then _.sec else _.pri
+    val readPref = SwissSheetApi.readPref(swiss)
     SwissPlayer
       .fields: f =>
         mongo.player.find($doc(f.swissId -> swiss.id)).sort(sort)

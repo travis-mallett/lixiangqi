@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">V korespondenčnih partijah</string>
   <string name="correspondenceAndUnlimited">Dopisno in neomejeno</string>
   <string name="confirmResignationAndDrawOffers">Potrdi predajo in ponudbo remija</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Način rokade</string>
-  <string name="castleByMovingTwoSquares">Premakni kralja za dve polji</string>
-  <string name="castleByMovingOntoTheRook">Premakni kralja na trdnjavo</string>
   <string name="inputMovesWithTheKeyboard">Vnos potez prek tipkovnice</string>
   <string name="inputMovesWithVoice">Vnos potez z vašim glasom</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Postavi puščice po veljavnih potezah</string>

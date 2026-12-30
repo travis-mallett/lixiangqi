@@ -153,10 +153,6 @@ export function websocketHandler(ctrl: MsgCtrl) {
     ctrl.receiveChange(event.user, upgradeMsg(event.msg), event.kind),
   );
   pubsub.on('socket.in.msgMediaRevoked', ({ user }) => {
-    for (const [peer, convo] of ctrl.conversations)
-      if (user === ctrl.data.me.id || user === peer) {
-        for (const m of [...convo.msgs, ...convo.pinned]) m.attachments = [];
-      }
     ctrl.revokeMedia(user);
     if (user === ctrl.data.me.id || user === ctrl.data.convo?.user.id) {
       ctrl.redraw();

@@ -1184,6 +1184,11 @@
   <string name="banqiTimeout">Час вичерпано</string>
   <string name="banqiFirstSeat">Перший гравець</string>
   <string name="banqiSecondSeat">Другий гравець</string>
+  <string name="banqiTurnOrder">Черговість ходів</string>
+  <string name="banqiYouPlayFirst">Ви ходите першим</string>
+  <string name="banqiYouPlaySecond">Ви ходите другим</string>
+  <string name="banqiRandomSeat">Випадкова черговість ходів</string>
+  <string name="challengeSeatTaken">Це місце вже зайняте.</string>
   <string name="banqiSeatTurn">Ходить %s</string>
   <string name="banqiQuietCount">Півходів без змін: %s/30</string>
   <string name="banqiCaptured">Взято %2$s (%1$s): %3$s із %4$s</string>
@@ -1654,7 +1659,7 @@
     <item quantity="many">%s гравців у мережі</item>
     <item quantity="other">%s гравця в мережі</item>
   </plurals>
-  <string name="noScheduledTournaments">Запланованих турнірів немає.</string>
+  <string name="noScheduledTournaments">У календарі на рік від учора немає великих подій. Тут відображаються щотижневі та спеціальні турніри. Турніри, створені гравцями, шукайте на сторінці «Турніри».</string>
   <string name="prizePayouts">Виплати призів</string>
   <string name="prizePayoutHelp">Вводьте лише ті призи, за виплату яких відповідає LiXiangQi.</string>
   <string name="prizePayoutAmounts">Суми в доларах США, наприклад $500/$250/$100/$50/$25.</string>
@@ -1692,7 +1697,7 @@
   <string name="analysisEvaluationGraphView">Вигляд графіка оцінки</string>
   <string name="analysisCommentsDisabledWhilePlaying">Під час партії коментарі вимкнено</string>
   <string name="studyRecordToComment">Натисніть REC, щоб коментувати ходи</string>
-  <string name="studyMembersCanComment">Ходи можуть коментувати лише учасники дослідження</string>
+  <string name="studyContributorsCanComment">Лише співавтори можуть коментувати ходи.</string>
   <string name="studyEmbedThisGame">Вбудувати цю партію</string>
   <string name="studyBroadcastEmbedOptions">Інші параметри вбудовування трансляції</string>
   <string name="studyOwnerDisabledSharing">Власник дослідження вимкнув поширення й експорт.</string>

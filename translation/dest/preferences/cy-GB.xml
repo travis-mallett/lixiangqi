@@ -35,9 +35,6 @@
   <string name="inCorrespondenceGames">Gêmau drwy\'r post</string>
   <string name="correspondenceAndUnlimited">Gohebol ac anghyfyngedig</string>
   <string name="confirmResignationAndDrawOffers">Cadarnhau cynnigion gem cyfartal ac ildio</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Modd castellu</string>
-  <string name="castleByMovingTwoSquares">Symud y Teyrn dau sgwar</string>
-  <string name="castleByMovingOntoTheRook">Gollwng y Teyrn ar ben y Castell</string>
   <string name="inputMovesWithTheKeyboard">Mewnbynnu symudiadau efo\'r allweddfwrdd</string>
   <string name="yourPreferencesHaveBeenSaved">Cadwyd eich dewisiadau.</string>
   <string name="notifyWeb">Porwr</string>

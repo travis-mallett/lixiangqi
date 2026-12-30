@@ -118,6 +118,7 @@
   <string name="makeAdmin">Beheerder maken</string>
   <string name="removeAdmin">Beheerdersrechten intrekken</string>
   <string name="photosAndVideos">Foto’s en video’s</string>
+  <string name="boardFilesOnly">Je kunt hier alleen bordbestanden van het type .pgn en .fen bijvoegen.</string>
   <string name="file">Bestand</string>
   <string name="contact">Contact</string>
   <string name="poll">Peiling</string>

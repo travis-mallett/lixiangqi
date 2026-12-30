@@ -46,6 +46,11 @@
       cursor: pointer;
     }
 
+    small {
+      display: block;
+      color: $c-font-dim;
+    }
+
     input {
       flex: none;
       width: 1.2rem;
@@ -101,8 +106,12 @@
       font-size: 16px;
     }
 
-    button.close-button {
+    &:not(.touch-scroll) button.close-button {
       transform: none;
+
+      @include if-rtl {
+        transform: none;
+      }
     }
   }
 }

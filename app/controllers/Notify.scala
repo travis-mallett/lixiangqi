@@ -22,6 +22,11 @@ final class Notify(env: Env) extends LilaController(env):
     env.notifyM.api.readNotification(me, id).inject(NoContent)
   }
 
+  def count = Auth { _ ?=> me ?=>
+    XhrOrRedirectHome:
+      env.notifyM.api.unreadCount(me).map(n => JsonOk(play.api.libs.json.Json.obj("unread" -> n.value)))
+  }
+
   def recent(page: Int) = Auth { ctx ?=> me ?=>
     XhrOrRedirectHome:
       env.notifyM.api

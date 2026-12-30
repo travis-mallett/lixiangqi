@@ -11,14 +11,26 @@ export interface Target {
   source?: string;
   ply?: number;
   database?: string;
+  path?: string;
 }
 
 function starAttrs(target: Target, title: string): Record<string, string> {
   return { type: 'button', title, 'aria-label': title, 'data-bookmark': JSON.stringify(target) };
 }
 
-export function bookmarkStar(target: Target, title: string, label?: string): VNode {
-  return hl('button.bookmark', { attrs: starAttrs(target, title) }, label ? [hl('span', label)] : []);
+export type BookmarkStar = HTMLButtonElement & { matchesSnapshot?: () => boolean };
+
+export function bookmarkStar(
+  target: Target,
+  title: string,
+  label?: string,
+  matchesSnapshot?: BookmarkStar['matchesSnapshot'],
+): VNode {
+  return hl(
+    'button.bookmark',
+    { attrs: starAttrs(target, title), props: { matchesSnapshot } },
+    label ? [hl('span', label)] : [],
+  );
 }
 
 export function bookmarkButton(target: Target, title: string): HTMLButtonElement {

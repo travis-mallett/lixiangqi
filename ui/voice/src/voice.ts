@@ -110,6 +110,7 @@ export function makeVoiceMove(ctrl: MoveRootCtrl, initial: MoveUpdate): VoiceMov
       move?.update(up);
     },
     listenForResponse: (key, action) => move?.listenForResponse(key, action),
+    cancelResponse: key => move?.cancelResponse(key),
     question: () => move?.question(),
     promotionHook: () => move?.promotionHook(),
     allPhrases: () => move?.allPhrases(),

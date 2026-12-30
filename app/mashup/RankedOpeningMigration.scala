@@ -267,13 +267,8 @@ object RankedOpeningMigration:
       "us" -> user,
       "$or" -> $arr($doc("p0.rk.d".$exists(true)), $doc("p1.rk.d".$exists(true)))
     )
-    val projection = $doc(
+    val projection = lila.game.LightGame.projection ++ $doc(
       "is" -> true,
-      "us" -> true,
-      "s" -> true,
-      "w" -> true,
-      "p0.rk" -> true,
-      "p1.rk" -> true,
       "co" -> true,
       "ua" -> true,
       "ca" -> true

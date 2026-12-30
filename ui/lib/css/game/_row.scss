@@ -29,6 +29,11 @@
     }
   }
 
+  &__infos a {
+    position: relative;
+    z-index: $z-above-link-overlay-3;
+  }
+
   &__infos {
     flex: 1 1 100%;
     display: flex;
@@ -83,8 +88,6 @@
 
     a {
       font-weight: bold;
-      position: relative;
-      z-index: $z-above-link-overlay-3;
     }
 
     .anon {

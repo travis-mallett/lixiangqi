@@ -9,10 +9,10 @@
   <string name="whyLiveLightLibre">തത്സമയം, കാരണം ഗെയിമുകൾ തത്സമയം 24/7 കളിക്കുകയും കാണുകയും ചെയ്യപ്പെടുന്നു; ഭാരം കുറഞ്ഞതും സ്വതന്ത്രവും, കാരണം Lichess ഓപ്പൺ സോഴ്‌സ് ആണെന്നും മറ്റ് വെബ്‌സൈറ്റുകളെ ബാധിക്കുന്ന കുത്തക ജങ്ക് കൊണ്ട് ഭാരമില്ലാത്തതാണെന്നുമുള്ള വസ്തുത.</string>
   <string name="whyIsLilaCalledLila">അതുപോലെ, Lichess-ന്‍റെ സോഴ്സ് കോഡ്, %1$s, സൂചിപ്പിക്കുന്നത് Li(chess in Sca)La, എന്തെന്നാല്‍ Lichess -ന്‍റെ ഭൂരിഭാഗവും എഴുതിയിരിക്കുന്നത് %2$s, ഒരു അവബോധജന്യമായ പ്രോഗ്രാമിംഗ് ഭാഷകൊണ്ട് ആണ്.</string>
   <string name="howCanIContributeToLichess">എനിക്ക് എങ്ങനെ ലീചെസ്സിലേക്ക്  സംഭാവന ചെയ്യാം?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">രക്ഷാധികാരികളിൽ നിന്നുള്ള സംഭാവനകളും സന്നദ്ധ പ്രവർത്തകരുടെ ഒരു ടീമിന്‍റെ പരിശ്രമവും വഴിയാണ് Lichess പ്രവർത്തിക്കുന്നത്.</string>
-  <string name="findMoreAndSeeHowHelp">നിങ്ങൾക്ക് %1$s -നെക്കുറിച്ച് കൂടുതൽ കണ്ടെത്താനാകും (%2$s ഉൾപ്പെടെ). നിങ്ങളുടെ സമയവും കഴിവുകളും സ്വമേധയാ നൽകി Lichess -നെ സഹായിക്കാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്നുവെങ്കിൽ, %3$s നിരവധിയുണ്ട്.</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">രക്ഷാധികാരികളിൽ നിന്നുള്ള സംഭാവനകളും സന്നദ്ധ പ്രവർത്തകരുടെ ഒരു ടീമിന്‍റെ പരിശ്രമവും വഴിയാണ് LiXiangQi പ്രവർത്തിക്കുന്നത്.</string>
+  <string name="findMoreAndSeeHowHelp">നിങ്ങൾക്ക് %1$s -നെക്കുറിച്ച് കൂടുതൽ കണ്ടെത്താനാകും (%2$s ഉൾപ്പെടെ). നിങ്ങളുടെ സമയവും കഴിവുകളും സ്വമേധയാ നൽകി LiXiangQi -നെ സഹായിക്കാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്നുവെങ്കിൽ, %3$s നിരവധിയുണ്ട്.</string>
   <string name="beingAPatron">ഒരു രക്ഷാധികാരി ആകുക</string>
-  <string name="breakdownOfOurCosts">ഞങ്ങളുടെ ചെലവുകളുടെ വിഹിതം</string>
+  <string name="fundingPrioritiesGuide">ഞങ്ങളുടെ ധനവിനിയോഗ മുൻഗണനകളുടെ വിവരണം</string>
   <string name="otherWaysToHelp">സഹായിക്കാനുള്ള മറ്റു മാര്‍ഗങ്ങള്‍</string>
   <string name="areThereWebsitesBasedOnLichess">Lichess അടിസ്ഥാനമാക്കിയുള്ള വെബ്സൈറ്റുകൾ ഉണ്ടോ?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">അതെ. ഞങ്ങളുടെ %1$s, %2$s, അല്ലെങ്കില്‍ %3$s ഉപയോഗിക്കുന്ന മറ്റു ഓപ്പണ്‍ സോര്‍സ് വെബ്സൈറ്റുകള്‍ക്ക് Lichess പ്രചോദനം നൽകിയിട്ടുണ്ട്.</string>

@@ -3,6 +3,7 @@ package lila.swiss
 import chess.IntRating
 import chess.rating.RatingProvisional
 
+import lila.db.dsl.*
 import lila.core.LightUser
 import lila.core.user.WithPerf
 
@@ -17,7 +18,8 @@ case class SwissPlayer(
     performance: Option[Swiss.Performance],
     score: Swiss.Score,
     absent: Boolean,
-    byes: Set[SwissRoundNumber] // byes granted by the pairing system - the player was here
+    byes: Set[SwissRoundNumber], // byes granted by the pairing system - the player was here
+    finalRank: Option[Int] = None
 ):
   def is(uid: UserId): Boolean = uid == userId
   def is(user: User): Boolean = is(user.id)
@@ -97,6 +99,11 @@ object SwissPlayer:
     val tieBreak = "t"
     val performance = "e"
     val score = "c"
+    val finalRank = "fr"
     val absent = "a"
     val byes = "b"
+
+    // Live results use a stable last key after points, tie break and performance.
+    // Finished places are frozen, even if an account is later anonymized.
+    val rankingSort = $doc(score -> -1, finalRank -> 1, userId -> 1)
   def fields[A](f: Fields.type => A): A = f(Fields)

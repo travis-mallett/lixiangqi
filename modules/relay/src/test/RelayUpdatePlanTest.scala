@@ -52,6 +52,61 @@ class RelayUpdatePlanTest extends munit.FunSuite:
         assertEquals(update, List(initialChapter -> games(0)))
         assertEquals(append, games.drop(1))
 
+  test("a named empty relay slot triggers a preview refresh, but a root note protects the chapter"):
+    import lila.tree.Node.{ Comment, Comments }
+    val firstGame = games.take(1)
+    val named = RelayUpdatePlan(List(initialChapter), firstGame)
+    assert(named.isJustInitialChapterUpdate)
+    val note = Comment(Comment.Id.make, Comment.sanitize("Keep this note"), Comment.Author.Site)
+    val annotated = initialChapter.copy(root = initialChapter.root.copy(comments = Comments(List(note))))
+    val plan = RelayUpdatePlan(List(annotated), firstGame)
+    assert(!plan.isJustInitialChapterUpdate)
+    assert(plan.update.isEmpty)
+    assertEquals(plan.orphans, List(annotated))
+    assertEquals(plan.append, firstGame)
+
+  test("a feed without identifying tags may update its own board but not an unrelated annotated root"):
+    import lila.tree.Node.{ Comment, Comments }
+    val note = Comment(Comment.Id.make, Comment.sanitize("Keep this note"), Comment.Author.Site)
+    val annotated = initialChapter.copy(root = initialChapter.root.copy(comments = Comments(List(note))))
+    val fen = lila.xiangqi.Xiangqi.startFen.replace(" w ", " b ")
+    val pgn = DgtJson.GameJson(List("i10i9"), None, None, Some(fen)).toPgn(Tags.empty)
+    val imported = lila.study.StudyPgnImport.result(pgn, Nil).fold(err => fail(err.value), identity)
+    val incoming = RelayGame.fromStudyImport(imported)
+    assertNotEquals(incoming.root.fen, annotated.root.fen)
+    val games = Vector(incoming)
+    val plan = RelayUpdatePlan(List(annotated), games)
+    assert(plan.update.isEmpty)
+    assertEquals(plan.orphans, List(annotated))
+    assertEquals(plan.append, games)
+    // The same starting position also matches an empty move prefix.
+    val samePosition = RelayGame.iso.to(MultiPgn.split(PgnStr("[Event \"Cup\"]\n\n1. a4a5 *"), Max(1))).head
+    assert(isSameGameBasedOnSomeTagsAndFirstMoves(samePosition, annotated))
+    assert(RelayUpdatePlan(List(annotated), Vector(samePosition)).update.isEmpty)
+    val managed =
+      mkChapter(2, Tags.empty).copy(name = annotated.name, relay = Some(lila.study.Chapter.relayInit))
+    assertEquals(RelayUpdatePlan(List(managed), games).update, List(managed -> incoming))
+    assertEquals(RelayUpdatePlan(List(initialChapter), games).update, List(initialChapter -> incoming))
+    assertEquals(RelayUpdatePlan(List(annotated, managed), games).update, List(managed -> incoming))
+    val players = mkTags("Alice", "Bob")
+    val named = annotated.copy(tags = players)
+    val namedGame = incoming.copy(tags = incoming.tags ++ players)
+    assertEquals(RelayUpdatePlan(List(named), Vector(namedGame)).update, List(named -> namedGame))
+    val board = Tags(List(Tag(_.Board, 2)))
+    val assigned = annotated.copy(tags = board)
+    val boardGame = incoming.copy(tags = incoming.tags ++ board)
+    assertEquals(RelayUpdatePlan(List(assigned), Vector(boardGame)).update, List(assigned -> boardGame))
+    val managedWithNote = annotated.copy(relay = managed.relay)
+    List(named -> namedGame, assigned -> boardGame, managedWithNote -> incoming).foreach:
+      (chapter, changed) =>
+        val matching = samePosition.copy(tags = chapter.tags)
+        val safe = RelayUpdatePlan(List(chapter), Vector(matching))
+        assertEquals(safe.update, List(chapter -> matching))
+        assert(safe.validate.isRight)
+        val unsafe = RelayUpdatePlan(List(chapter), Vector(changed))
+        assertEquals(unsafe.update, List(chapter -> changed))
+        assert(unsafe.validate.isLeft, "A matching broadcast must not replace an annotated starting position")
+
   test("1 chapter, 1 game, matching tags"):
     output(Input(chapters.take(1), games.take(1))):
       case Plan(_, None, update, append, Nil) =>

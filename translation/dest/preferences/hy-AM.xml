@@ -41,9 +41,6 @@
   <string name="inCorrespondenceGames">Նամակագրական խաղեր</string>
   <string name="correspondenceAndUnlimited">Նամակագրական և առանց ժամանակի սահմանափակման</string>
   <string name="confirmResignationAndDrawOffers">Հաստատել պարտությունը և ոչ-ոքիի առաջարկը</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Փոխատեղման եղանակը</string>
-  <string name="castleByMovingTwoSquares">Արքան տեղափոխել երկու վանդակ</string>
-  <string name="castleByMovingOntoTheRook">Արքան տեղափոխել նավակի վրա</string>
   <string name="inputMovesWithTheKeyboard">Քայլերը մուտքագրել ստեղնաշարով</string>
   <string name="inputMovesWithVoice">Քայլերի ներմուծումը ձայնի միջոցով</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Սլաքներով ցույց տալ միայն թույլատրելի քայլերը</string>

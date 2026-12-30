@@ -88,6 +88,7 @@ final class PuzzleUi(helpers: Helpers, val bits: PuzzleBits):
       .css("puzzle")
       .csp(_.withWebAssembly)
       .i18n(_.puzzle, _.puzzleTheme)
+      .i18nOpt(ctx.blind, _.nvui)
       .js(
         PageModule(
           "puzzle",

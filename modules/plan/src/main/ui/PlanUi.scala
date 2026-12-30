@@ -290,32 +290,42 @@ final class PlanUi(helpers: Helpers)(style: PlanStyle):
   private def showCurrency(cur: Currency)(using ctx: Context) =
     s"${cur.getSymbol(ctx.lang.locale)} ${cur.getDisplayName(ctx.lang.locale)}"
 
+  def costs(using Translate) =
+    Page(trp.whereMoneyGoes.txt()).css("bits.page"):
+      main(cls := "page page-small box box-pad")(
+        h1(cls := "box__top")(trp.whereMoneyGoes()),
+        div(cls := "body")(fundingPriorities)
+      )
+
+  private def fundingPriorities(using Translate) =
+    frag(
+      p(trp.fundingPriorities()),
+      h3(trp.alphaStage()),
+      ul(
+        li(trp.alphaServers()),
+        li(trp.alphaTools()),
+        li(trp.alphaAdministration())
+      ),
+      h3(trp.betaStage()),
+      ul(
+        li(trp.betaServers()),
+        li(trp.betaTools()),
+        li(trp.betaOutreach()),
+        li(trp.betaApps())
+      ),
+      h3(trp.futureStage()),
+      ul(
+        li(trp.futureServers()),
+        li(trp.futureChina()),
+        li(trp.futureDeveloper())
+      )
+    )
+
   private def faq(using Translate) =
     div(cls := "faq")(
       dl(cls := "funding-priorities")(
         dt(trp.whereMoneyGoes()),
-        dd(
-          p(trp.fundingPriorities()),
-          h3(trp.alphaStage()),
-          ul(
-            li(trp.alphaServers()),
-            li(trp.alphaTools()),
-            li(trp.alphaAdministration())
-          ),
-          h3(trp.betaStage()),
-          ul(
-            li(trp.betaServers()),
-            li(trp.betaTools()),
-            li(trp.betaOutreach()),
-            li(trp.betaApps())
-          ),
-          h3(trp.futureStage()),
-          ul(
-            li(trp.futureServers()),
-            li(trp.futureChina()),
-            li(trp.futureDeveloper())
-          )
-        )
+        dd(fundingPriorities)
       ),
       dl(
         dt(trp.officialNonProfit()),

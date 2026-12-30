@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">Heyra sérfræðing bera þetta fram.</string>
   <string name="whyLiveLightLibre">Live (í beinni), af því að skákir eru tefldar allan sólahringin; light (létt) og libre (frítt) vegna þess að Lichess er opinn hugbúnaður og óheftur af rusli sem hrjáir aðrar vefsíður.</string>
   <string name="whyIsLilaCalledLila">Á sama hátt stendur frumkóði Lichess, %1$s, fyrir li[chess in sca]la, þar sem meginhluti Lichess er skrifaður í %2$s, sem er hyggjuvitsforritunarmál.</string>
-  <string name="howCanIContributeToLichess">Hvernig get ég hjálpað Lichess?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Starfsemi Lichess er fjármögnuð með gjöfum velunnara og vinnuframlagi sjálfboðaliða.</string>
-  <string name="findMoreAndSeeHowHelp">Þú getur fundið meira um %1$s (þar á meðal %2$s). Ef þú vilt hjálpa Lichess með því að bjóða fram tímann þinn og færni, er hægt %3$s.</string>
+  <string name="howCanIContributeToLichess">Hvernig get ég hjálpað LiXiangQi?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">Starfsemi LiXiangQi er fjármögnuð með gjöfum velunnara og vinnuframlagi sjálfboðaliða.</string>
+  <string name="findMoreAndSeeHowHelp">Þú getur fundið meira um %1$s (þar á meðal %2$s). Ef þú vilt hjálpa LiXiangQi með því að bjóða fram tímann þinn og færni, er hægt %3$s.</string>
   <string name="beingAPatron">að gerast velunnari</string>
-  <string name="breakdownOfOurCosts">sundurliðaðan heildarkostnað okkar</string>
+  <string name="fundingPrioritiesGuide">yfirlit yfir áherslur okkar í fjármögnun</string>
   <string name="otherWaysToHelp">að hjálpa á ýmsa vegu</string>
   <string name="areThereWebsitesBasedOnLichess">Eru til vefsíður byggðar á Lichess?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">Já. Lichess hefur sannarlega veitt öðrum vefsíðum sem nota opinn hugbúnað innblástur, sem nota %1$s okkar, %2$s eða %3$s.</string>

@@ -38,7 +38,7 @@ export function interaction(
     participant: player,
     destinations,
     input: boardInput(preferences),
-    showDestinations: true,
+    showDestinations: preferences.destination ?? true,
     onMove: ({ from, to }) => move(`${from}>${to}`),
   };
 }

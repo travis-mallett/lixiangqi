@@ -119,6 +119,7 @@
   <string name="makeAdmin">Yönetici yap</string>
   <string name="removeAdmin">Yöneticilikten çıkar</string>
   <string name="photosAndVideos">Fotoğraflar ve videolar</string>
+  <string name="boardFilesOnly">Burada yalnızca .pgn ve .fen tahta dosyaları eklenebilir.</string>
   <string name="file">Dosya</string>
   <string name="poll">Anket</string>
   <string name="createPoll">Anket oluştur</string>

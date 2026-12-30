@@ -119,6 +119,7 @@
   <string name="makeAdmin">Jadikan admin</string>
   <string name="removeAdmin">Hapus status admin</string>
   <string name="photosAndVideos">Foto &amp; video</string>
+  <string name="boardFilesOnly">Hanya berkas papan .pgn dan .fen yang dapat dilampirkan di sini.</string>
   <string name="file">File</string>
   <string name="poll">Jajak pendapat</string>
   <string name="createPoll">Buat jajak pendapat</string>

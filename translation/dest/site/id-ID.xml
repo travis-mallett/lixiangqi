@@ -997,6 +997,11 @@ Kosongkan untuk memulai permainan dari posisi awal yang normal.</string>
   <string name="banqiTimeout">Waktu habis</string>
   <string name="banqiFirstSeat">Pemain pertama</string>
   <string name="banqiSecondSeat">Pemain kedua</string>
+  <string name="banqiTurnOrder">Urutan bermain</string>
+  <string name="banqiYouPlayFirst">Anda bermain pertama</string>
+  <string name="banqiYouPlaySecond">Anda bermain kedua</string>
+  <string name="banqiRandomSeat">Urutan acak</string>
+  <string name="challengeSeatTaken">Tempat ini sudah diambil.</string>
   <string name="banqiSeatTurn">Giliran %s</string>
   <string name="banqiQuietCount">%s/30 giliran tanpa tangkapan atau pembalikan</string>
   <string name="banqiCaptured">%1$s %2$s tertangkap, %3$s dari %4$s</string>
@@ -1503,7 +1508,7 @@ Kosongkan untuk memulai permainan dari posisi awal yang normal.</string>
   <plurals name="nbPlayersOnline">
     <item quantity="other">%s pemain daring</item>
   </plurals>
-  <string name="noScheduledTournaments">Tidak ada turnamen terjadwal.</string>
+  <string name="noScheduledTournaments">Tidak ada acara besar di kalender untuk satu tahun sejak kemarin. Turnamen mingguan dan khusus muncul di sini. Lihat halaman Turnamen untuk turnamen buatan pemain.</string>
   <string name="prizePayouts">Pembayaran hadiah</string>
   <string name="prizePayoutHelp">Masukkan hanya hadiah yang akan dibayarkan oleh LiXiangQi.</string>
   <string name="prizePayoutAmounts">Jumlah dalam USD, misalnya $500/$250/$100/$50/$25.</string>
@@ -1541,7 +1546,7 @@ bergabung ke partai.</string>
   <string name="analysisEvaluationGraphView">Tampilan grafik evaluasi</string>
   <string name="analysisCommentsDisabledWhilePlaying">Komentar dinonaktifkan saat partai berlangsung</string>
   <string name="studyRecordToComment">Tekan REC untuk mengomentari langkah</string>
-  <string name="studyMembersCanComment">Hanya anggota studi yang boleh mengomentari langkah</string>
+  <string name="studyContributorsCanComment">Hanya kontributor yang dapat mengomentari langkah.</string>
   <string name="studyEmbedThisGame">Sematkan partai ini</string>
   <string name="studyBroadcastEmbedOptions">Opsi lainnya untuk menyematkan siaran</string>
   <string name="studyOwnerDisabledSharing">Pemilik studi telah menonaktifkan berbagi dan ekspor.</string>

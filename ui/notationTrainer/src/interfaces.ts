@@ -31,6 +31,7 @@ export interface NotationExercise {
 
 export interface NotationTrainerConfig {
   notationGuide: string;
+  destination: boolean;
   notationSystem: NotationSystem;
   scores: ModeScores;
 }

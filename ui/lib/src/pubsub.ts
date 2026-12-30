@@ -68,7 +68,10 @@ export interface PubsubEvents {
     user: UserId;
     receipts: { id: string; deliveredAt?: number; readAt?: number }[];
   }) => void;
-  'socket.in.notifications': (data: { notifications: Paginator<any>; unread: number }) => void;
+  'socket.in.notificationsRead': () => void;
+  'socket.in.notifications': (
+    data: { pager: Paginator<unknown>; unread: number } | { incrementUnread: true },
+  ) => void;
   'socket.in.voiceChat': (uids: UserId[]) => void;
   'socket.in.redirect': (d: RedirectTo) => void;
   'socket.in.reload': (data: any) => void;

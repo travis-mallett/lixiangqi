@@ -79,6 +79,7 @@ export interface InGameAnalysis {
   board(): VNode;
   panel(): VNode;
   refresh(): Promise<void>;
+  syncForecasts(version?: number): Promise<void>;
   readonly notesConflict: boolean;
   close(): Promise<boolean>;
 }

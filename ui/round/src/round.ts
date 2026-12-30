@@ -1,6 +1,7 @@
 import type { Bootstrap as KingdomBootstrap } from 'threeKingdoms';
 
 import { myUserId } from 'lib';
+import { throttlePromise } from 'lib/async';
 import standaloneChat from 'lib/chat/standalone';
 import { finished, type TourPlayer } from 'lib/game';
 import { setClockWidget } from 'lib/game/clock/clockWidget';
@@ -8,6 +9,7 @@ import { pubsub } from 'lib/pubsub';
 import { wsConnect, wsDestroy, wsSetActivity } from 'lib/socket';
 import { storage } from 'lib/storage';
 import { alert } from 'lib/view';
+import { destroyMiniBoards } from 'lib/view/miniBoard';
 import { text as xhrText } from 'lib/xhr';
 
 import RoundController from './ctrl';
@@ -78,13 +80,42 @@ async function boot(
       pubsub.emit('content-loaded');
     });
   };
+  const switcher =
+    !data.player.spectator && !data.simul ? document.querySelector<HTMLElement>('.round__now-playing') : null;
+  const refreshOthers = throttlePromise(async () => {
+    const list = switcher?.querySelector<HTMLElement>('.now-playing');
+    if (!switcher || !list) return;
+    const html = await xhrText('/round-others/' + data.game.id);
+    const selected = list.querySelector<HTMLAnchorElement>('a:focus')?.href;
+    destroyMiniBoards(list);
+    list.innerHTML = html;
+    switcher.hidden = !list.childElementCount;
+    pubsub.emit('content-loaded', list);
+    if (selected)
+      Array.from(list.querySelectorAll('a'))
+        .find(a => a.href === selected)
+        ?.focus({ preventScroll: true });
+  });
+  const resume = () => {
+    if (switcher) void refreshOthers();
+    if (ctrl.analysisActive || ctrl.analysisLoading) ctrl.syncForecasts();
+  };
   opts.socketSend = wsConnect(socketUrl, data.player.version, {
     params: { userTv: data.userTv?.id },
-    onReconnect: () => ctrl.socket.recover(),
+    onReconnect: () => {
+      ctrl.socket.recover();
+      if (switcher) void refreshOthers();
+    },
     receive(t: string, d: any) {
       ctrl.socket.receive(t, d);
     },
     events: {
+      reload_now_playing(gameId: string) {
+        if (switcher && gameId !== data.game.id) void refreshOthers();
+      },
+      forecastChanged(change: { id: string; version: number }) {
+        if (change.id === data.game.id) ctrl.syncForecasts(change.version);
+      },
       tvSelect({ channel, player }: TVOptions) {
         if (data.tv?.channel === channel) site.reload();
         else
@@ -119,6 +150,7 @@ async function boot(
   };
 
   const ctrl = await roundMain(opts);
+  if (!data.player.spectator && data.player.user) window.addEventListener('focus', resume);
 
   if (chat) {
     if (data.tournament?.top) {

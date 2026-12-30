@@ -27,9 +27,6 @@
   <string name="malwareWarningCta">berhati-hatilah</string>
   <string name="thanksTitle">Terima kasih telah bermain di LiXiangQi!</string>
   <string name="thanksHaveAGreat">Senang kamu bergabung. Semoga %s-mu menyenangkan!</string>
-  <string name="patronCostsThisYear">%1$s LiXiangQi tahun ini berjumlah %2$s.</string>
-  <string name="patronCosts">biaya</string>
-  <string name="patronCharity">LiXiangQi adalah proyek komunitas yang didukung oleh donasi.</string>
   <string name="patronConsiderDonating">Jika kami telah menghiburmu tahun ini atau kamu mendukung tujuan kami, pertimbangkan untuk %s!</string>
   <string name="patronMakeDonation">mendukung kami dengan donasi</string>
   <string name="shareableTitle">Rekap %s-ku</string>

@@ -14,7 +14,7 @@ import lila.core.user.{ GameUser, GameUsers, WithPerf }
 import lila.core.rank.RankCode.*
 import lila.game.GameExt.moveTimes
 import lila.game.JsonView.given
-import lila.pref.Pref
+import lila.pref.{ Pref, boardPreferences }
 import lila.round.RoundGame.*
 import lila.tree.ExportOptions
 import lila.xiangqi.Xiangqi.{ NotationStyle, Side }
@@ -93,15 +93,13 @@ final class JsonView(
             "round" -> s"/$fullId"
           )
         ,
-        "pref" ->
+        "pref" -> (boardPreferences(pref, animationMillis(pov, pref)) ++
           Json
             .obj(
-              "animationDuration" -> animationMillis(pov, pref),
               "coords" -> pref.coords,
               "resizeHandle" -> pref.resizeHandle,
               "replay" -> pref.replay,
               "clockTenths" -> pref.clockTenths,
-              "moveEvent" -> pref.moveEvent,
               "notationStyle" -> notationStyle.key
             )
             .add("clockBar" -> pref.clockBar)
@@ -109,12 +107,9 @@ final class JsonView(
             .add("confirmResign" -> (!flags.nvui && pref.confirmResign == Pref.ConfirmResign.YES))
             .add("keyboardMove" -> (!flags.nvui && pref.hasKeyboardMove))
             .add("voiceMove" -> (!flags.nvui && pref.hasVoice))
-            .add("rookCastle" -> (pref.rookCastle == Pref.RookCastle.YES))
-            .add("highlight" -> pref.highlight)
-            .add("destination" -> pref.destination)
             .add("enablePremove" -> pref.premove)
             .add("showCaptured" -> pref.captured)
-            .add("submitMove" -> submitMovePref(pref, game, flags.nvui))
+            .add("submitMove" -> submitMovePref(pref, game, flags.nvui)))
       )
       .add("presence" -> presence)
       .add("presenceGroup" -> presenceGroup)
@@ -188,9 +183,8 @@ final class JsonView(
           )
         ,
         "pref" -> pref.map: pref =>
-          Json
+          boardPreferences(pref, animationMillis(pov, pref)) ++ Json
             .obj(
-              "animationDuration" -> animationMillis(pov, pref),
               "coords" -> pref.coords,
               "resizeHandle" -> pref.resizeHandle,
               "replay" -> pref.replay,
@@ -199,9 +193,6 @@ final class JsonView(
               "notationStyle" -> notationStyle.key
             )
             .add("clockBar" -> pref.clockBar)
-            .add("highlight" -> pref.highlight)
-            .add("destination" -> pref.destination)
-            .add("rookCastle" -> (pref.rookCastle == Pref.RookCastle.YES))
             .add("showCaptured" -> pref.captured)
       )
       .add("janggiSetup" -> game.janggiSetupColor)
@@ -248,17 +239,12 @@ final class JsonView(
           "ai" -> opponent.aiLevel
         ),
         "orientation" -> orientation,
-        "pref" -> Json
-          .obj(
-            "animationDuration" -> animationMillis(pov, pref),
-            "coords" -> pref.coords,
-            "moveEvent" -> pref.moveEvent,
-            "showCaptured" -> pref.captured,
-            "keyboardMove" -> pref.hasKeyboardMove,
-            "notationStyle" -> notationStyle.key
-          )
-          .add("highlight" -> pref.highlight)
-          .add("destination" -> pref.destination),
+        "pref" -> (boardPreferences(pref, animationMillis(pov, pref)) ++ Json.obj(
+          "coords" -> pref.coords,
+          "showCaptured" -> pref.captured,
+          "keyboardMove" -> pref.hasKeyboardMove,
+          "notationStyle" -> notationStyle.key
+        )),
         "userAnalysis" -> true
       )
 

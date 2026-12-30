@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Partides per correspondència</string>
   <string name="correspondenceAndUnlimited">Correspondència i sense límit de temps</string>
   <string name="confirmResignationAndDrawOffers">Confirmar resignació i oferiment de taules</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Mètode d\'Enroc</string>
-  <string name="castleByMovingTwoSquares">Moure el rei dues caselles</string>
-  <string name="castleByMovingOntoTheRook">Moure el rei a la torre</string>
   <string name="inputMovesWithTheKeyboard">Moure peces amb el teclat</string>
   <string name="inputMovesWithVoice">Introduïu moviments amb la vostra veu</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Apuntar fletxes a jugades legals</string>

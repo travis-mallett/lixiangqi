@@ -1,7 +1,7 @@
 import { h, type VNode } from 'snabbdom';
 
 import { hookMobileMousedown } from 'lib/device';
-import { globalChatId } from 'lib/inboxUrl';
+import { globalChatId, inboxDisplayName } from 'lib/inboxUrl';
 import type { MaybeVNodes } from 'lib/view/snabbdom';
 import { userLinkData } from 'lib/view/userLink';
 
@@ -22,7 +22,7 @@ export default function renderContact(ctrl: MsgCtrl, contact: Contact, active?: 
       attrs: {
         role: 'button',
         tabindex: 0,
-        'aria-label': user.name,
+        'aria-label': inboxDisplayName(user),
         'aria-current': String(active === user.id),
       },
       on: {
@@ -78,7 +78,7 @@ export const userIcon = (user: User, cls: string, linked = false): VNode =>
     {
       key: user.id,
       ...(linked
-        ? userLinkData({ ...user, attrs: { 'aria-label': user.name, 'data-name': user.name } })
+        ? userLinkData({ ...user, attrs: { 'aria-label': inboxDisplayName(user), 'data-name': user.name } })
         : { class: { online: user.online }, attrs: { 'aria-hidden': 'true' } }),
       hook: user.group ? undefined : { insert: v => loadAvatar(v.elm as HTMLElement, user.id) },
     },

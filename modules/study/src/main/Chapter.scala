@@ -94,7 +94,20 @@ case class Chapter(
   def forceVariation(force: Boolean, path: UciPath): Option[Chapter] =
     updateRoot(_.forceVariationAt(force, path)).map(_.updateDenorm)
 
-  def isEmptyInitial = order == 1 && root.children.isEmpty && tags.value.isEmpty
+  // Relay slots can be named before the first game arrives. Compare all content,
+  // including annotations on a root without moves, independently of the label.
+  def hasBlankInitialContent: Boolean =
+    this == Chapter(
+      id,
+      studyId,
+      name,
+      Chapter.Setup(None, Side.Red),
+      Chapter.initialRoot,
+      Tags.empty,
+      1,
+      ownerId,
+      createdAt = createdAt
+    )
 
   def cloneFor(study: Study) =
     copy(
@@ -110,6 +123,11 @@ case class Chapter(
 
   def withoutChildren = copy(root = root.withoutChildren)
 
+  // A broadcast can correct the initial position before anyone records a move or
+  // annotates the board. Timing and game result metadata belong to the feed.
+  def canResetRoot: Boolean =
+    root == Root(root.state, root.ruleset, result = root.result, elapsed = root.elapsed, clock = root.clock)
+
   def withoutChildrenIfPractice = if isPractice then copy(root = root.withoutChildren) else this
 
   def isOverweight = root.children.countRecursive >= Chapter.maxNodes
@@ -121,6 +139,8 @@ case class Chapter(
   def withOrientation(color: Side) = copy(setup = setup.copy(orientation = color))
 
 object Chapter:
+
+  private lazy val initialRoot = Root.default
 
   type Order = Int
 

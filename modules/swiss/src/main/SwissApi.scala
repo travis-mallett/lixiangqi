@@ -89,7 +89,7 @@ final class SwissApi(
     yield swiss
 
   def update(swissId: SwissId, data: SwissForm.SwissData): Fu[Option[Swiss]] =
-    Sequencing(swissId)(cache.swissCache.byId): old =>
+    Sequencing(swissId)(id => cache.swissCache.byId(id).dmap(_.filterNot(_.isFinishing))): old =>
       val position =
         if old.isCreated || old.settings.position.isDefined then
           data.realVariant.standard.so(data.realPosition)
@@ -183,8 +183,9 @@ final class SwissApi(
   def join(id: SwissId, isInTeam: TeamId => Boolean, password: Option[String])(using
       me: Me
   ): Fu[Option[String]] =
-    Sequencing(id)(cache.swissCache.notFinishedById): swiss =>
-      if me.marks.prizeban && swiss.hasPrize
+    Sequencing(id)(cache.swissCache.byId): swiss =>
+      if !swiss.acceptsChanges then fuccess("This tournament cannot be entered".some)
+      else if me.marks.prizeban && swiss.hasPrize
       then fuccess("You are not allowed to play in prized tournaments".some)
       else if !isInTeam(swiss.teamId)
       then fuccess("You are not in the team of this tournament".some)
@@ -283,22 +284,19 @@ final class SwissApi(
           .flatMap:
             pairingViews(_, player)
           .flatMap { pairings =>
-            SwissPlayer
-              .fields { f =>
-                mongo.player.countSel($doc(f.swissId -> swiss.id, f.score.$gt(player.score))).dmap(1.+)
-              }
-              .map { rank =>
+            rankingApi(swiss).map { ranks =>
+              ranks.get(userId).map { rank =>
                 val pairingMap = pairings.mapBy(_.pairing.round)
                 SwissPlayer
                   .ViewExt(
                     player,
-                    rank,
+                    rank.value,
                     user.light,
                     pairingMap,
                     SwissSheet.one(swiss, pairingMap.view.mapValues(_.pairing).toMap, player)
                   )
-                  .some
               }
+            }
           }
 
       }
@@ -335,7 +333,7 @@ final class SwissApi(
           f.swissId -> id,
           f.userId.$startsWith(term.value)
         ),
-        sort = $sort.desc(f.score),
+        sort = f.rankingSort,
         nb = nb,
         field = f.userId
       )
@@ -399,12 +397,13 @@ final class SwissApi(
       users <- lightUserApi.asyncManyFallback(playerIds)
       kicks = users.filterNot(allowList.allows).toList.map(_.id)
       _ <- kicks.sequentiallyVoid(withdrawNotSequenced(swiss, _, forfeit = false))
-    yield if kicks.nonEmpty then recomputeAndUpdateAll(swiss.id)
+      _ <- kicks.nonEmpty.so(recomputeAndUpdateAll(swiss.id))
+    yield ()
 
   def withdraw(id: SwissId, userId: UserId, forfeit: Boolean = false): Funit =
     Sequencing(id)(cache.swissCache.notFinishedById):
       withdrawNotSequenced(_, userId, forfeit)
-    .void >> recomputeAndUpdateAll(id)
+    .void >> refreshAfterMutation(id)
 
   private def withdrawNotSequenced(swiss: Swiss, userId: UserId, forfeit: Boolean): Funit =
     SwissPlayer.fields: f =>
@@ -431,42 +430,49 @@ final class SwissApi(
   private[swiss] def finishGame(game: Game): Funit =
     game.swissId.so: swissId =>
       Sequencing(swissId)(cache.swissCache.byId): swiss =>
-        if !swiss.isStarted then
-          logger.info(s"Removing pairing ${game.id} finished after swiss ${swiss.id}")
-          mongo.pairing.delete.one($id(game.id)).inject(false)
+        if !swiss.isStarted || swiss.isFinishing then fuFalse
+        else if swiss.round.value == swiss.settings.nbRounds then
+          val absent = game.playerWhoDidNotMove.flatMap(_.userId)
+          finishStore
+            .recordFinal(swiss, game.id, Right(game.winnerColor), absent)
+            .flatMap: remaining =>
+              cache.swissCache.clear(swiss.id)
+              remaining.contains(0).so(complete(swiss.id)).inject(remaining.isDefined)
+        else recordResult(swiss, game)
+      .flatMapz:
+        refreshAfterMutation(swissId) >> banApi.onGameFinish(game)
+
+  private def recordResult(swiss: Swiss, game: Game): Fu[Boolean] =
+    for
+      result <- mongo.pairing.updateField(
+        $id(game.id) ++ $doc(SwissPairing.Fields.status -> true),
+        SwissPairing.Fields.status,
+        Right(game.winnerColor): SwissPairing.Status
+      )
+      isModified <-
+        if result.nModified == 0
+        then fuccess(false) // dedup
         else
           for
-            result <- mongo.pairing.updateField(
-              $id(game.id),
-              SwissPairing.Fields.status,
-              Right(game.winnerColor): SwissPairing.Status
-            )
-            isModified <-
-              if result.nModified == 0
-              then fuccess(false) // dedup
+            _ <-
+              if swiss.nbOngoing > 0 then mongo.swiss.incField($id(swiss.id), "nbOngoing", -1)
               else
-                for
-                  _ <-
-                    if swiss.nbOngoing > 0 then mongo.swiss.incField($id(swiss.id), "nbOngoing", -1)
-                    else
-                      fuccess:
-                        logger.warn(s"swiss ${swiss.id} nbOngoing = ${swiss.nbOngoing}")
-                  _ <- game.playerWhoDidNotMove.flatMap(_.userId).so { absent =>
-                    SwissPlayer.fields: f =>
-                      mongo.player
-                        .updateField($doc(f.swissId -> swiss.id, f.userId -> absent), f.absent, true)
-                        .void
-                  }
-                  _ <- (swiss.nbOngoing <= 1).so(onRoundFinish(swiss, game.some))
-                yield true
-            _ = cache.swissCache.clear(swiss.id)
-          yield isModified
-      .flatMapz:
-        recomputeAndUpdateAll(swissId) >> banApi.onGameFinish(game)
+                fuccess:
+                  logger.warn(s"swiss ${swiss.id} nbOngoing = ${swiss.nbOngoing}")
+            _ <- game.playerWhoDidNotMove.flatMap(_.userId).so { absent =>
+              SwissPlayer.fields: f =>
+                mongo.player
+                  .updateField($doc(f.swissId -> swiss.id, f.userId -> absent), f.absent, true)
+                  .void
+            }
+            _ <- (swiss.nbOngoing <= 1 && swiss.round.value < swiss.settings.nbRounds)
+              .so(onRoundFinish(swiss, game.some))
+          yield true
+      _ = cache.swissCache.clear(swiss.id)
+    yield isModified
 
   private def onRoundFinish(swiss: Swiss, lastGame: Option[Game]): Funit =
-    if swiss.round.value == swiss.settings.nbRounds then doFinish(swiss)
-    else if swiss.settings.manualRounds then
+    if swiss.settings.manualRounds then
       fuccess:
         systemChat(swiss.id, s"Round ${swiss.round.value + 1} needs to be scheduled.")
     else
@@ -496,36 +502,35 @@ final class SwissApi(
       mongo.pairing
         .exists($doc(SwissPairing.Fields.swissId -> swiss.id))
         .flatMap:
-          if _ then doFinish(swiss)
+          if _ then doFinish(swiss, cancel = true)
           else destroy(swiss)
-  private def doFinish(swiss: Swiss): Funit = for
-    // The last game can change both the winner and prize places. Persist that result
-    // before exposing a finished event or notifying its players.
-    result <- scoring.compute(swiss.id).orFail(s"Missing Swiss ${swiss.id}")
-    winnerUserId = result.leaderboard.headOption.map(_._1.userId)
-    _ <- mongo.swiss.update
-      .one(
-        $id(swiss.id),
-        $unset("nextRoundAt", "lastRoundAt", "featurable") ++ $set(
-          "settings.n" -> swiss.round,
-          "finishedAt" -> nowInstant,
-          "winnerId" -> winnerUserId
-        )
-      )
-    pairingDelete <- SwissPairing.fields: f =>
-      mongo.pairing.delete.one($doc(f.swissId -> swiss.id, f.status -> true))
+
+  private val finishStore = new SwissFinishStore(mongo)
+
+  // Manual termination and exhausted pairings can finish before the planned last round.
+  // Persist the decision before scoring. Never schedule another round on a retry.
+  private def doFinish(swiss: Swiss, cancel: Boolean = false): Funit =
+    finishStore
+      .schedule(swiss, cancel)
+      .flatMap: scheduled =>
+        cache.swissCache.clear(swiss.id)
+        scheduled.so(complete(swiss.id))
+
+  private def complete(id: SwissId): Funit = for
+    result <- scoring.compute(id, finishing = true).orFail(s"Missing Swiss $id")
+    swiss = result.swiss
+    committed <- finishStore.commit(swiss, result.leaderboard.map(_._1))
   yield
-    if pairingDelete.n > 0
-    then logger.warn(s"Swiss ${swiss.id} finished with ${pairingDelete.n} ongoing pairings")
+    cache.swissCache.clear(id)
+    if committed then publishFinish(swiss, result)
+
+  private def publishFinish(swiss: Swiss, result: SwissScoring.Result): Unit =
     systemChat(swiss.id, s"Tournament completed!")
-    cache.swissCache.clear(swiss.id)
     socket.reload(swiss.id)
-    rankingApi.update(result)
     swiss.settings.payouts.foreach: payouts =>
       val userIds = result.leaderboard.take(payouts.nbWinners).map(_._1.userId)
       Bus.pub(lila.core.msg.PayoutMessages(userIds, swiss.name, Url(s"$baseUrl/swiss/${swiss.id}")))
-    rankingApi(swiss).foreach: ranking =>
-      Bus.pub(SwissFinish(swiss.id, ranking))
+    Bus.pub(SwissFinish(swiss.id, result.ranking))
 
   def kill(swiss: Swiss): Funit = for _ <-
       if swiss.isStarted then
@@ -568,6 +573,20 @@ final class SwissApi(
 
   private val periodicRecompute = scalalib.cache.OnceEvery[SwissId](10.minutes)
 
+  // Coalesce bursts of game results before entering the event queue. The queue must
+  // cover the score writes, cache publication and round reconciliation together.
+  // Otherwise an older refresh can publish after the final places have been frozen.
+  private val refreshes = scalalib.actor.AskPipelines[SwissId, Unit](
+    compute = id => sequencer(id)(recomputeAndUpdateAll(id)),
+    expiration = 1.minute,
+    timeout = 10.seconds,
+    name = "swiss.scoring"
+  )
+
+  private def refreshAfterMutation(id: SwissId): Funit =
+    refreshes(id).monSuccess(lila.mon.swiss.scoringGet)
+
+  // Already inside the event queue. Never enqueue recursively.
   private def recomputeAndUpdateAll(id: SwissId): Funit =
     scoring
       .compute(id)
@@ -580,10 +599,21 @@ final class SwissApi(
           _ <- (ongoingPairings != res.swiss.nbOngoing).so:
             logger.warn:
               s"${res.swiss} nbOngoing = ${res.swiss.nbOngoing}, but countOngoingPairings = ${ongoingPairings}"
-            for
-              _ <- mongo.swiss.updateField($id(id), "nbOngoing", ongoingPairings)
-              _ <- (ongoingPairings == 0).so(onRoundFinish(res.swiss, none))
-            yield ()
+            if ongoingPairings == 0 && res.swiss.round.value == res.swiss.settings.nbRounds then
+              doFinish(res.swiss)
+            else
+              for
+                changed <- mongo.swiss.updateField(
+                  $id(id) ++ $doc(
+                    "finishedAt".$exists(false),
+                    "round" -> res.swiss.round,
+                    "nextRoundAt".$exists(false)
+                  ),
+                  "nbOngoing",
+                  ongoingPairings
+                )
+                _ <- (changed.n == 1 && ongoingPairings == 0).so(onRoundFinish(res.swiss, none))
+              yield ()
         yield socket.reload(id)
 
   private[swiss] def startPendingRounds: Funit =
@@ -594,10 +624,11 @@ final class SwissApi(
       .map(_.flatMap(_.getAsOpt[SwissId]("_id")))
       .flatMap:
         _.parallelVoid: id =>
-          Sequencing(id)(cache.swissCache.byId) { swiss =>
+          Sequencing(id)(fetchByIdNoCache) { swiss =>
             if swiss.isFinished then
               logger.info(s"Swiss ${swiss.id} is finished but still has a pending round, cleaning up.")
               mongo.swiss.update.one($id(swiss.id), $unset("nextRoundAt")).void
+            else if !swiss.nextRoundAt.exists(_.isBefore(nowInstant)) then funit
             else if swiss.round.value >= swiss.settings.nbRounds then doFinish(swiss)
             else if swiss.nbPlayers >= 2 then
               countPresentPlayers(swiss).flatMap { nbPresent =>
@@ -629,7 +660,7 @@ final class SwissApi(
                   $set("nextRoundAt" -> nowInstant.plusSeconds(121))
                 )
               yield cache.swissCache.clear(swiss.id)
-          } >> recomputeAndUpdateAll(id)
+          } >> refreshAfterMutation(id)
       .monSuccess(lila.mon.swiss.tick)
 
   private def countPresentPlayers(swiss: Swiss) = SwissPlayer.fields: f =>
@@ -653,7 +684,7 @@ final class SwissApi(
           yield swissId -> gameIds
       .flatMap:
         _.sequentiallyVoid { (swissId, gameIds) =>
-          Sequencing[List[Game]](swissId)(cache.swissCache.byId) { _ =>
+          Sequencing[List[Game]](swissId)(cache.swissCache.byId) { swiss =>
             roundApi
               .getGames(gameIds)
               .map: pairs =>
@@ -669,7 +700,11 @@ final class SwissApi(
                   Bus.pub(
                     lila.core.round.TellMany(flagged.map(_.id), RoundBus.QuietFlagCheck)
                   )
-                if missingIds.nonEmpty then mongo.pairing.delete.one($inIds(missingIds))
+                // An unavailable game is not a result. Keep final pairings for replay.
+                if missingIds.nonEmpty && swiss.round.value < swiss.settings.nbRounds then
+                  mongo.pairing.delete.one(
+                    $inIds(missingIds) ++ $doc(SwissPairing.Fields.status -> SwissPairing.ongoing)
+                  )
                 finished
           }.flatMap:
             _.sequentiallyVoid(finishGame)
@@ -731,9 +766,9 @@ final class SwissApi(
     SwissPlayer.fields: f =>
       mongo.player
         .find($doc(f.swissId -> swiss.id))
-        .sort($sort.desc(f.score))
+        .sort(f.rankingSort)
         .batchSize(perSecond.value)
-        .cursor[SwissPlayer](ReadPref.sec)
+        .cursor[SwissPlayer](SwissSheetApi.readPref(swiss))
         .documentSource(nb)
         .throttle(perSecond.value, 1.second)
         .zipWithIndex

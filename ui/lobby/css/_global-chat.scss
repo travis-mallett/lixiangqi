@@ -22,6 +22,14 @@
   }
 
   .msg-preview {
+    .msg-app__convo__msgs__content {
+      margin-block-start: auto;
+
+      > group:last-child {
+        margin-block-end: 0;
+      }
+    }
+
     day.today:only-of-type {
       display: none;
     }

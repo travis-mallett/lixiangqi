@@ -40,9 +40,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">pazi</string>
 	<string name="thanksTitle">Hvala što igraš na Lichessu!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Drago nam je što si ovdje. Želimo ti sve najbolje za %s. godinu!</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Lichessovi %1$s ove godine su bili %2$s.</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">troškovi</string>
-	<string name="patronCharity">Mi smo dobrotvorna organizacija koja radi samo na donacijama.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Ako smo ti ove godine pomogli da se zabaviš ili ako vjeruješ u naš rad, molimo te da razmisliš o %s!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">podržavate nas donacijom</string>
 	<string name="shareableTitle" comment="%s is the current year">Moj sažetak za %s</string>

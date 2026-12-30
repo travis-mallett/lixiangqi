@@ -87,7 +87,6 @@ final class JsonView(
       "coords" -> p.coords,
       "keyboardMove" -> p.keyboardMove,
       "voiceMove" -> p.voice,
-      "rookCastle" -> p.rookCastle,
       "animation" -> Json.obj("duration" -> p.animationMillis),
       "destination" -> p.destination,
       "moveEvent" -> p.moveEvent,

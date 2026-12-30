@@ -770,22 +770,8 @@ def _event_summary(
         parameters,
     ).fetchone()
     assert row is not None
-    players = connection.execute(
-        f"""
-        {cte},
-        appearances(identity_key) AS (
-          SELECT coalesce(nullif(g.red_name_key, ''), lower(g.red_name))
-          FROM selected_games selected JOIN games g ON g.id = selected.id
-          WHERE {where}
-          UNION
-          SELECT coalesce(nullif(g.black_name_key, ''), lower(g.black_name))
-          FROM selected_games selected JOIN games g ON g.id = selected.id
-          WHERE {where}
-        )
-        SELECT count(*) FROM appearances
-        """,
-        [*parameters, *where_parameters],
-    ).fetchone()[0]
+    # Keep selected_games outermost in both UNION arms. SQLite can otherwise
+    # scan the entire games catalogue for Black even for a single small event.
     standings_rows = connection.execute(
         f"""
         {cte},
@@ -795,13 +781,13 @@ def _event_summary(
           SELECT
             coalesce(nullif(g.red_name_key, ''), lower(g.red_name)),
             g.red_name, g.red_name_romanized, g.red_rating, 'red', g.result
-          FROM selected_games selected JOIN games g ON g.id = selected.id
+          FROM selected_games selected CROSS JOIN games g ON g.id = selected.id
           WHERE {where}
           UNION ALL
           SELECT
             coalesce(nullif(g.black_name_key, ''), lower(g.black_name)),
             g.black_name, g.black_name_romanized, g.black_rating, 'black', g.result
-          FROM selected_games selected JOIN games g ON g.id = selected.id
+          FROM selected_games selected CROSS JOIN games g ON g.id = selected.id
           WHERE {where}
         )
         SELECT
@@ -887,7 +873,7 @@ def _event_summary(
         "totalGames": int(row["total_games"] or 0),
         "firstPlayedAt": row["first_played_at"],
         "lastPlayedAt": row["last_played_at"],
-        "players": int(players or 0),
+        "players": len(standings),
         "rounds": int(row["rounds"] or 0),
         "averageMoves": (
             round(float(row["average_moves"]), 1)

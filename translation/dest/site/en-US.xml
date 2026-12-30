@@ -1101,8 +1101,13 @@ All operating costs, development, and content are funded solely by user donation
     <item quantity="one">%s player online</item>
     <item quantity="other">%s players online</item>
   </plurals>
-  <string name="noScheduledTournaments">No tournaments are scheduled.</string>
+  <string name="noScheduledTournaments">No weekly or special tournaments are listed in this 12-month calendar. See Tournaments for events created by players.</string>
   <string name="prizePayouts">Prize payouts</string>
   <string name="prizePayoutHelp">Only enter prizes that LiXiangQi is responsible for paying.</string>
   <string name="prizePayoutAmounts">Amounts in USD, for example $500/$250/$100/$50/$25.</string>
+  <string name="banqiTurnOrder">Turn order</string>
+  <string name="banqiYouPlayFirst">You play first</string>
+  <string name="banqiYouPlaySecond">You play second</string>
+  <string name="banqiRandomSeat">Random turn order</string>
+  <string name="challengeSeatTaken">This seat has already been taken.</string>
 </resources>

@@ -119,6 +119,7 @@
   <string name="makeAdmin">Призначити адміністратором</string>
   <string name="removeAdmin">Зняти права адміністратора</string>
   <string name="photosAndVideos">Фото й відео</string>
+  <string name="boardFilesOnly">Тут можна прикріплювати лише файли дошки .pgn і .fen.</string>
   <string name="file">Файл</string>
   <string name="poll">Опитування</string>
   <string name="createPoll">Створити опитування</string>

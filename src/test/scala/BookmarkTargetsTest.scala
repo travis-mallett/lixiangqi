@@ -77,7 +77,16 @@ class BookmarkTargetsTest extends munit.FunSuite:
     val original = Preview("Study · Chapter", "/study/abcdefgh/ABCDEFGH", variant = Some("xiangqi"))
     assert(BookmarkTargets.valid(t))
     val visible = BookmarkTargets.positionPreview(t, Map(chapter -> original), "Analysis").get
-    assertEquals(visible.sourceUrl, Some("/study/abcdefgh/ABCDEFGH#42"))
+    assert(visible.sourceUrl.exists(_.startsWith("/study/abcdefgh/ABCDEFGH#position=")))
+    assert(visible.sourceUrl.exists(_.endsWith("&ply=42")))
+    val line = t.copy(path = Some("b3e3/b10c8"))
+    assert(BookmarkTargets.valid(line))
+    assert(!BookmarkTargets.valid(line.copy(path = Some("b3e3#injected"))))
+    assert(!BookmarkTargets.valid(chapter.copy(path = line.path)))
+    assert(!BookmarkTargets.valid(snapshot().copy(path = line.path)))
+    val opened = BookmarkTargets.positionPreview(line, Map(chapter -> original), "Analysis").get
+    assert(opened.sourceUrl.exists(_.endsWith("&ply=42&path=b3e3%2Fb10c8")))
+    assertEquals(BookmarkTargets.positionPreview(line, Map.empty, "Analysis"), None)
     assertEquals(visible.title, "Study · Chapter · #42")
     assertEquals(BookmarkTargets.positionPreview(t, Map.empty, "Analysis"), None)
     val other = chapter.copy(ref = "other123/ABCDEFGH")

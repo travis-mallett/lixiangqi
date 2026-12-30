@@ -54,7 +54,10 @@ final class TopNav(helpers: Helpers):
         ),
         div(role := "group")(
           Option.when(ctx.noBot):
-            a(href := langHref(routes.Learn.ancientManuals))(trans.web.ancientManualsAncientManuals())
+            frag(
+              a(href := langHref(routes.Learn.index))(trans.xiangqiLearn.xiangqiCourseTitle()),
+              a(href := langHref(routes.Learn.ancientManuals))(trans.web.ancientManualsAncientManuals())
+            )
           ,
           a(href := langHref(routes.Cms.variantHome))(trans.site.variants()),
           a(href := xiangqipediaUrl)(trans.site.encyclopedia()),

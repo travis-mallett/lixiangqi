@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">У заочних партіях</string>
   <string name="correspondenceAndUnlimited">Заочні та необмежені</string>
   <string name="confirmResignationAndDrawOffers">Підтверджувати повернення ходу та пропозиції нічий</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Спосіб рокіровки</string>
-  <string name="castleByMovingTwoSquares">Перемістити короля на два поля</string>
-  <string name="castleByMovingOntoTheRook">Перемістити короля на поле, що межує з турою</string>
   <string name="inputMovesWithTheKeyboard">Вводити ходи за допомогою клавіатури</string>
   <string name="inputMovesWithVoice">Введення ходів за допомогою голосу</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Стрілки лише для можливих ходів</string>

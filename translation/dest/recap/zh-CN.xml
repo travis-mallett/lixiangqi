@@ -35,9 +35,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">务必小心</string>
 	<string name="thanksTitle">感谢您在 LiXiangQi 上对弈！</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">我们很高兴您在这里。祝您 %s 愉快！</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">LiXiangQi 今年的 %1$s 是 %2$s。</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">运营成本</string>
-	<string name="patronCharity">我们是由社区共同运营的项目，全部经费来自捐款。</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">如果今年我们为您带来了欢乐，或者您认同我们的工作，请考虑 %s！</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">通过赞助支持我们</string>
 	<string name="shareableTitle" comment="%s is the current year">我的 %s 年度回顾</string>

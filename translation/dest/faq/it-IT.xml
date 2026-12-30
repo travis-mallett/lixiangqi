@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">Sentilo pronunciare da uno specialista.</string>
   <string name="whyLiveLightLibre">Live, perché le partite sono giocate e guardate in tempo reale 24/7; light e libre poiché Lichess è completamente open-source e non appesantito dalla spazzatura proprietaria che affligge altri siti web.</string>
   <string name="whyIsLilaCalledLila">Allo stesso modo, il codice sorgente di Lichess, %1$s, prende il nome dalla contrazione di \"Li[chess fatto in sca]la\" poiché che la maggior parte di Lichess è scritta in %2$s, un linguaggio di programmazione intuitivo.</string>
-  <string name="howCanIContributeToLichess">Come posso contribuire a Lichess?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess è sostenuto dalle donazioni dei mecenati e dagli sforzi di un gruppo di volontari.</string>
-  <string name="findMoreAndSeeHowHelp">Puoi saperne di più sull\' %1$s (incluso un %2$s). Se vuoi aiutare Lichess impegnando il tuo tempo e abilità, ci sono molti %3$s.</string>
+  <string name="howCanIContributeToLichess">Come posso contribuire a LiXiangQi?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi è sostenuto dalle donazioni dei mecenati e dagli sforzi di un gruppo di volontari.</string>
+  <string name="findMoreAndSeeHowHelp">Puoi saperne di più sull\' %1$s (incluso un %2$s). Se vuoi aiutare LiXiangQi impegnando il tuo tempo e abilità, ci sono molti %3$s.</string>
   <string name="beingAPatron">essere un mecenate</string>
-  <string name="breakdownOfOurCosts">dettaglio dei nostri costi</string>
+  <string name="fundingPrioritiesGuide">guida alle nostre priorità di finanziamento</string>
   <string name="otherWaysToHelp">altri modi per aiutare</string>
   <string name="areThereWebsitesBasedOnLichess">Ci sono siti web basati su Lichess?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">Sì. Lichess ha ispirato altri siti open-source che usano il nostro %1$s, le nostre %2$s e il nostro %3$s.</string>

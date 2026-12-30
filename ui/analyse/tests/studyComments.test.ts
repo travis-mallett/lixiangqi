@@ -8,6 +8,15 @@ import { CommentForm, view } from '../src/annotations/commentForm';
 import type AnalyseCtrl from '../src/ctrl';
 import { StudyPersistence } from '../src/persistence';
 
+test('viewers need contributor access while contributors only need recording enabled', t => {
+  const { root, remove } = editor();
+  t.after(remove);
+  root.study!.members.canContribute = () => false;
+  assert.match(String(root.persistence.readOnlyCommentReason()), /studyContributorsCanComment/);
+  root.study!.members.canContribute = () => true;
+  assert.match(String(root.persistence.readOnlyCommentReason()), /studyRecordToComment/);
+});
+
 function editor() {
   const sent: { type: string; ch: string; path: string; text: string }[] = [];
   const node = { comments: [], children: [] } as unknown as TreeNode;

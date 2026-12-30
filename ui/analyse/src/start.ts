@@ -19,6 +19,8 @@ export default function (
     function redraw() {
       if (!vnode) return;
       if (vnode === opts.element) {
+        // Switching from the visual view would destroy the board just adopted by NVUI.
+        if (site.blindMode && !ctrl.nvui) return;
         // The first edit must see the restored draft, including its deletions.
         if (!ctrl.study && !ctrl.isEmbed && ctrl.treeView.hidden) return;
         opts.element.replaceChildren();

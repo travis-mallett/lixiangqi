@@ -77,7 +77,8 @@ final class TeamRepo(val coll: Coll)(using Executor):
 
   def filterHideMembers(ids: Iterable[TeamId]): Fu[Set[TeamId]] =
     ids.nonEmpty.so:
-      coll.secondary.distinctEasy[TeamId, Set]("_id", $inIds(ids) ++ $doc("hideMembers" -> true))
+      // A deleted team can still have historical membership announcements.
+      coll.distinctEasy[TeamId, Set]("_id", $inIds(ids) ++ "hideMembers".$ne(true)).map(ids.toSet -- _)
 
   def filterHideForum(ids: Iterable[TeamId]): Fu[Set[TeamId]] =
     ids.nonEmpty.so:

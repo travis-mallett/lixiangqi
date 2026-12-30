@@ -4,7 +4,7 @@ import reactivemongo.api.bson.*
 
 import lila.db.dsl.{ *, given }
 
-final class EntryApi(coll: Coll, userMax: Max)(using Executor):
+final class EntryApi(coll: Coll, userMax: Max, teamApi: lila.core.team.TeamApi)(using Executor):
 
   import Entry.given
 
@@ -16,13 +16,14 @@ final class EntryApi(coll: Coll, userMax: Max)(using Executor):
   def moreUserEntries(userId: UserId, nb: Max, since: Option[Instant]): Fu[Vector[Entry]] =
     userEntries(userId, nb, since)
 
-  def mobileEntries(userId: UserId, page: Int): Fu[Vector[Entry]] =
+  def mobileEntries(userId: UserId, page: Int): Fu[EntryApi.MobilePage] =
     coll
       .find($doc("users" -> userId, "date".$gt(nowInstant.minusWeeks(2))), projection)
       .sort($doc("date" -> -1, "_id" -> -1))
-      .skip((page - 1) * 20)
+      .skip((page - 1) * EntryApi.pageSize)
       .cursor[Entry](ReadPref.sec)
-      .vector(21)
+      .vector(EntryApi.pageSize + 1)
+      .flatMap(found => EntryApi.mobilePage(found, page)(publicEntries))
 
   private def userEntries(userId: UserId, max: Max, since: Option[Instant]): Fu[Vector[Entry]] =
     (max > 0).so:
@@ -37,6 +38,16 @@ final class EntryApi(coll: Coll, userMax: Max)(using Executor):
         .sort($sort.desc("date"))
         .cursor[Entry](ReadPref.sec)
         .vector(max.value)
+        .flatMap(publicEntries)
+
+  // An existing announcement can outlive a change to the team's visibility.
+  private def publicEntries(entries: Vector[Entry]): Fu[Vector[Entry]] =
+    def joinedTeam(entry: Entry) = entry.decode.collect:
+      case lila.core.timeline.TeamJoin(_, id) => id
+    teamApi
+      .filterHideMembers(entries.flatMap(joinedTeam).distinct)
+      .map: hidden =>
+        entries.filterNot(entry => joinedTeam(entry).exists(hidden))
 
   def channelUserIdRecentExists(channel: String, userId: UserId): Fu[Boolean] =
     coll.secondary.exists:
@@ -59,3 +70,16 @@ final class EntryApi(coll: Coll, userMax: Max)(using Executor):
         multi = true
       )
       .void
+
+object EntryApi:
+  private val pageSize = 20
+  val maxPage = 50
+  case class MobilePage(entries: Vector[Entry], nextPage: Option[Int])
+
+  // Offsets count stored rows. A private join may shorten a page, but never
+  // consume the first row of the next page or hide the continuation.
+  private[timeline] def mobilePage(found: Vector[Entry], page: Int)(
+      visible: Vector[Entry] => Fu[Vector[Entry]]
+  )(using Executor): Fu[MobilePage] =
+    val next = Option.when(found.size > pageSize && page < maxPage)(page + 1)
+    visible(found.take(pageSize)).map(MobilePage(_, next))

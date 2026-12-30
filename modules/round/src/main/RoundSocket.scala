@@ -208,11 +208,13 @@ final class RoundSocket(
     case TourStanding(tourId, json) => send(Protocol.Out.tourStanding(tourId, json))
 
   Bus.sub[lila.core.game.StartGame]:
+    case lila.core.game.StartGame(game, _) if game.isCorrespondence => reloadPlaying(game)
     case lila.core.game.StartGame(game, _) if game.hasClock =>
       game.userIds.nonEmptyOption.foreach: usersPlaying =>
         sendForGameId(game.id).exec(Protocol.Out.startGame(usersPlaying))
 
   Bus.sub[lila.core.game.FinishGame]:
+    case lila.core.game.FinishGame(game, _) if game.isCorrespondence => reloadPlaying(game)
     case lila.core.game.FinishGame(game, _) if game.hasClock =>
       game.userIds.nonEmptyOption.foreach: usersPlaying =>
         sendForGameId(game.id).exec(Protocol.Out.finishGame(game.id, game.winnerColor, usersPlaying))
@@ -294,6 +296,10 @@ final class RoundSocket(
       .log(bootLog)(games => s"RoundSocket Done loading ${games.size}/${gamePromises.size} round games")
 
 object RoundSocket:
+
+  private[round] def reloadPlaying(game: Game): Unit =
+    val participants = game.userIds.toSet
+    if participants.nonEmpty then Bus.pub(SendTos(participants, "reload_now_playing", game.id.value))
 
   val tickSeconds = 5
   val tickInterval = tickSeconds.seconds

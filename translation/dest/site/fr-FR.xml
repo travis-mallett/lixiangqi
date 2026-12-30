@@ -1083,6 +1083,11 @@ Les dons des utilisateurs financent le fonctionnement du site, le développement
   <string name="banqiTimeout">Temps écoulé</string>
   <string name="banqiFirstSeat">Premier joueur</string>
   <string name="banqiSecondSeat">Second joueur</string>
+  <string name="banqiTurnOrder">Ordre de jeu</string>
+  <string name="banqiYouPlayFirst">Vous jouez en premier</string>
+  <string name="banqiYouPlaySecond">Vous jouez en second</string>
+  <string name="banqiRandomSeat">Ordre aléatoire</string>
+  <string name="challengeSeatTaken">Cette place est déjà prise.</string>
   <string name="banqiSeatTurn">Au tour de %s</string>
   <string name="banqiQuietCount">%s/30 tours sans retournement ni prise</string>
   <string name="banqiCaptured">%1$s %2$s pris, %3$s sur %4$s</string>
@@ -1621,7 +1626,7 @@ LiXiangQi risque de ne pas fonctionner correctement.</string>
     <item quantity="one">%s joueur en ligne</item>
     <item quantity="other">%s joueurs en ligne</item>
   </plurals>
-  <string name="noScheduledTournaments">Aucun tournoi prévu.</string>
+  <string name="noScheduledTournaments">Aucun événement majeur au calendrier sur un an à partir d’hier. Les tournois hebdomadaires et spéciaux apparaissent ici. Retrouvez les tournois créés par les joueurs sur la page Tournois.</string>
   <string name="prizePayouts">Versement des prix</string>
   <string name="prizePayoutHelp">Indiquez uniquement les prix que LiXiangQi doit verser.</string>
   <string name="prizePayoutAmounts">Montants en USD, par exemple 500/250/100/50/25 $.</string>
@@ -1653,7 +1658,7 @@ a rejoint la partie.</string>
   <string name="puzzleReplayingTheme">Vous refaites les exercices du thème %s</string>
   <string name="puzzleAboutThemes">À propos des thèmes d’exercices</string>
   <string name="studyRecordToComment">Appuyez sur REC pour commenter les coups</string>
-  <string name="studyMembersCanComment">Seuls les membres de l’étude peuvent commenter les coups</string>
+  <string name="studyContributorsCanComment">Seuls les contributeurs peuvent commenter les coups.</string>
   <string name="studyEmbedThisGame">Intégrer cette partie</string>
   <string name="studyBroadcastEmbedOptions">Plus d’options pour intégrer une diffusion</string>
   <string name="studyOwnerDisabledSharing">La personne qui a créé l’étude a désactivé son partage et son exportation.</string>

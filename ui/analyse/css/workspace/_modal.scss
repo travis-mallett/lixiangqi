@@ -10,6 +10,19 @@ $analyse-form-dialog: '.dialog-content' !default;
   .form3 {
     text-align: left;
 
+    .form-split {
+      column-gap: 4%;
+
+      > .form-group {
+        min-width: 0;
+      }
+
+      // Use the shared form-half minimum as the wrap point, not a hard width.
+      > .form-half {
+        flex: 1 1 200px;
+      }
+    }
+
     .editor {
       margin: -30px 0 30px 0;
 
@@ -117,8 +130,6 @@ $analyse-form-dialog: '.dialog-content' !default;
     }
 
     .flair-and-name {
-      gap: 4%;
-
       .form-group:last-child {
         flex: 1 1 auto;
       }

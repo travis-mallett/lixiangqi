@@ -25,6 +25,10 @@ export function submissionError(error: unknown): string {
   return i18n.site.mediaUnsent;
 }
 
+function retainedItem(id: string): Item {
+  return { id, file: new File([], i18n.site.mediaFiles), generation: 0, state: 'ready', retained: true };
+}
+
 export class AttachmentDraft {
   readonly items: Item[] = [];
   nonce: string = window.crypto.randomUUID();
@@ -48,18 +52,16 @@ export class AttachmentDraft {
     private readonly compose?: (type: 'poll' | 'contact') => void,
     private readonly takeFile?: (file: File) => boolean,
   ) {
-    for (const id of published)
-      this.items.push({
-        id,
-        file: new File([], i18n.site.mediaFiles),
-        generation: 0,
-        state: 'ready',
-        retained: true,
-      });
+    this.items.push(...published.map(retainedItem));
     this.base = '/attachment/' + surface + '/' + encodeURIComponent(dest);
   }
+  private get overLimit(): boolean {
+    return !!this.policy?.enabled && this.items.length > this.policy.maxCount;
+  }
   get ready(): boolean {
-    return !this.editing && this.items.every(i => i.state === 'ready' || i.state === 'local');
+    return (
+      !this.editing && !this.overLimit && this.items.every(i => i.state === 'ready' || i.state === 'local')
+    );
   }
   async prepare(): Promise<boolean> {
     const selected = this.items.slice();
@@ -205,10 +207,12 @@ export class AttachmentDraft {
       this.surface === 'msg' ? i18n.inbox.photosAndVideos : i18n.site.mediaPhotos,
       this.surface === 'msg' ? 'image/*,video/*' : 'image/png,image/jpeg,image/webp',
     );
-    pick(
-      this.surface === 'msg' ? i18n.inbox.file : i18n.site.mediaFiles,
-      this.surface === 'msg' ? '' : accepted,
-    );
+    if (!this.policy.enabled && this.takeFile) pick(i18n.inbox.file + ' (.pgn, .fen)', '.pgn,.fen');
+    else
+      pick(
+        this.surface === 'msg' ? i18n.inbox.file : i18n.site.mediaFiles,
+        this.surface === 'msg' ? '' : accepted,
+      );
     if (this.compose)
       for (const type of ['poll', 'contact'] as const) {
         const entry = document.createElement('button');
@@ -274,41 +278,74 @@ export class AttachmentDraft {
     );
     this.render();
     this.poll();
-    for (const i of this.items.filter(i => i.retained)) {
-      const url = '/attachment/' + this.surface + '/item/' + i.id;
-      void json<{ name: string; size: number; mime: string }>(url + '?meta=1', { signal })
-        .then(meta => {
-          if (signal.aborted) return;
-          i.file = new File([], meta.name);
-          i.size = meta.size;
-          if (meta.mime === 'image/webp') i.preview = url;
-          this.render();
-        })
-        .catch(() => {});
+    for (const item of this.items) if (item.retained) this.loadMetadata(item, signal);
+  }
+
+  private itemUrl(id: string) {
+    return '/attachment/' + this.surface + '/item/' + id;
+  }
+
+  private loadMetadata(item: Item, signal: AbortSignal) {
+    const url = this.itemUrl(item.id!);
+    void json<{ name: string; size: number; mime: string }>(url + '?meta=1', { signal })
+      .then(meta => {
+        if (signal.aborted || !this.items.includes(item)) return;
+        item.file = new File([], meta.name);
+        item.size = meta.size;
+        if (meta.mime === 'image/webp') item.preview = url;
+        this.render();
+      })
+      .catch(() => {});
+  }
+
+  // Keep local additions and explicit removals across an edit acknowledgement.
+  // An upload that is now published must no longer be deleted as an abandoned draft.
+  rebaseRetained(previous: string[], published: string[]): void {
+    const retained: Item[] = [];
+    for (const id of published) {
+      const existing = this.items.find(item => item.id === id);
+      if (existing) {
+        if (!existing.retained && existing.preview) {
+          URL.revokeObjectURL(existing.preview);
+          existing.preview = this.itemUrl(id);
+        }
+        existing.retained = true;
+        retained.push(existing);
+      } else if (!previous.includes(id)) {
+        const item = retainedItem(id);
+        retained.push(item);
+        if (this.abort && this.policy?.enabled) this.loadMetadata(item, this.abort.signal);
+      }
     }
+    const additions = this.items.filter(item => !item.retained);
+    this.items.splice(0, this.items.length, ...retained, ...additions);
+    this.render();
   }
 
   stagePreview(file: File): void {
-    if (!this.active) this.add([file]);
+    if (!this.active && this.policy?.enabled) this.add([file]);
   }
   discardPreview(file: File): void {
     const item = this.items.find(i => i.file === file);
     if (!item) return;
     ++item.generation;
-    if (item.id) void this.action(item.id, 'remove');
-    if (item.preview) URL.revokeObjectURL(item.preview);
+    if (item.id && !item.retained) void this.action(item.id, 'remove');
+    if (item.preview && !item.retained) URL.revokeObjectURL(item.preview);
     this.items.splice(this.items.indexOf(item), 1);
     this.render();
   }
   private add(files: File[]) {
     if (this.takeFile) files = files.filter(file => !this.takeFile!(file));
-    if (!this.policy?.enabled) return;
+    if (!this.policy || (!this.policy.enabled && !this.takeFile)) return;
+    // The board importer works without media permission. Rejected selections
+    // must still block a caption-only send, even when the policy request failed.
+    const limit = this.policy.enabled ? this.policy.maxCount : Math.max(1, this.policy.maxCount);
     for (const file of files) {
-      if (this.items.length >= this.policy.maxCount) {
+      if (this.items.length >= limit) {
         this.warning = i18n.site.mediaLimit;
         break;
       }
-      const error = this.fileError(file);
+      const error = this.policy.enabled ? this.fileError(file) : 'boardFilesOnly';
       const item: Item = { file, generation: 0, state: error ? 'blocked' : 'uploading', error };
       if (
         !error &&
@@ -499,7 +536,8 @@ export class AttachmentDraft {
       strip.append(more);
     }
     if (strip !== list && strip.childElementCount) list.append(strip);
-    if (this.warning) list.append(document.createTextNode(this.warning));
+    const warning = this.overLimit ? i18n.site.mediaLimit : this.warning;
+    if (warning) list.append(document.createTextNode(warning));
     if (focus) list.querySelector<HTMLElement>('[data-action="' + focus + '"]')?.focus();
     this.redraw?.();
   }
@@ -522,6 +560,8 @@ export class AttachmentDraft {
         return i18n.site.mediaUnsafeLink;
       case 'rateLimited':
         return i18n.site.mediaRateLimited;
+      case 'boardFilesOnly':
+        return i18n.inbox.boardFilesOnly;
       case 'attachmentsUnavailable':
         return i18n.site.mediaUnavailable;
     }
@@ -538,8 +578,8 @@ export class AttachmentDraft {
       if (!file || index < 0 || signal.aborted) return;
       if (file === item.file) return;
       ++item.generation;
-      if (item.id) void this.action(item.id, 'remove');
-      if (item.preview) URL.revokeObjectURL(item.preview);
+      if (item.id && !item.retained) void this.action(item.id, 'remove');
+      if (item.preview && !item.retained) URL.revokeObjectURL(item.preview);
       const replacement: Item = { file, generation: 0, preview: URL.createObjectURL(file), state: 'blocked' };
       this.items[index] = replacement;
       replacement.error = this.fileError(file);

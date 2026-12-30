@@ -56,7 +56,6 @@ object PrefForm:
     val replay = "replay" -> checkedNumber(Pref.Replay.choices)
     val resizeHandle = "resizeHandle" -> checkedNumber(Pref.ResizeHandle.choices)
     val moveEvent = "moveEvent" -> checkedNumber(Pref.MoveEvent.choices)
-    val rookCastle = "rookCastle" -> booleanNumber
     val clockBar = "clockBar" -> booleanNumber
     val usingAltSocket = "usingAltSocket" -> boolean
     object board:
@@ -94,7 +93,6 @@ object PrefForm:
         fields.confirmResign,
         fields.keyboardMove.map2(optional),
         fields.voice.map2(optional),
-        "rookCastle" -> optional(booleanNumber),
         fields.sayGG.map2(optional)
       )(BehaviorData.apply)(unapply),
       "clock" -> mapping(
@@ -135,7 +133,6 @@ object PrefForm:
       confirmResign: Int,
       keyboardMove: Option[Int],
       voice: Option[Int],
-      rookCastle: Option[Int],
       sayGG: Option[Int]
   )
 
@@ -188,7 +185,6 @@ object PrefForm:
         ratings = ratings | pref.ratings,
         flairs = flairs | pref.flairs,
         resizeHandle = display.resizeHandle | pref.resizeHandle,
-        rookCastle = behavior.rookCastle | pref.rookCastle,
         sayGG = behavior.sayGG | pref.sayGG,
         pieceNotation = display.pieceNotation | pref.pieceNotation,
         moveEvent = behavior.moveEvent | pref.moveEvent
@@ -218,7 +214,6 @@ object PrefForm:
           confirmResign = pref.confirmResign,
           keyboardMove = pref.keyboardMove.some,
           voice = pref.voice.getOrElse(0).some,
-          rookCastle = pref.rookCastle.some,
           sayGG = pref.sayGG.some
         ),
         clock = ClockData(

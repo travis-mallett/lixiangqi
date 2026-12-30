@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">Dëgjojeni si shqiptohet nga një specialist.</string>
   <string name="whyLiveLightLibre">“Live”, sepse lojërat luhen dhe shihen aty për aty, 24/7; “light” dhe “libre” për arsye se Lichess-i është me burim të hapët dhe i paprekur nga gjëra pronësore të pavlera që kanë pllakosur sajte të tjerë.</string>
   <string name="whyIsLilaCalledLila">Në mënyrë të ngjashme, kodi burim për Lichess-in, %1$s, do të thotë li[ches in sca]la, ngaqë shumica e Lichess-it është e shkruar në %2$s, një gjuhë intuitive programimi.</string>
-  <string name="howCanIContributeToLichess">Si mund të kontribuoj për Lichess-in?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess-i mbahet në këmbë nga dhurime prej bamirësish dhe përpjekjet e një ekipi vullnetarësh.</string>
-  <string name="findMoreAndSeeHowHelp">Mund të mësoni më shumë për %1$s (përfshi një %2$s). Nëse doni të ndihmoni Lichess-in duke ofruar vullnetarisht kohën dhe aftësitë tuaja, ka shumë %3$s.</string>
+  <string name="howCanIContributeToLichess">Si mund të kontribuoj për LiXiangQi-in?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi-i mbahet në këmbë nga dhurime prej bamirësish dhe përpjekjet e një ekipi vullnetarësh.</string>
+  <string name="findMoreAndSeeHowHelp">Mund të mësoni më shumë për %1$s (përfshi një %2$s). Nëse doni të ndihmoni LiXiangQi-in duke ofruar vullnetarisht kohën dhe aftësitë tuaja, ka shumë %3$s.</string>
   <string name="beingAPatron">duke u bërë një bamirës</string>
-  <string name="breakdownOfOurCosts">zbërthim i shpenzimeve tona</string>
+  <string name="fundingPrioritiesGuide">udhëzues për përparësitë tona të financimit</string>
   <string name="otherWaysToHelp">mënyra të tjera për të ndihmuar</string>
   <string name="areThereWebsitesBasedOnLichess">A ka sajte të bazuara në Lichess?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">Po. Lichess-i në fakt ka frymëzuar sajte me burim të hapur që përdorin %1$s, %2$s, ose %3$s.</string>

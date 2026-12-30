@@ -1,9 +1,17 @@
 import { debounce } from 'lib/async';
+import type { BookmarkStar as Star } from 'lib/view/bookmark';
 
 import { bookmarks, type Target } from './api';
 
 const selector = 'button.bookmark[data-bookmark]';
-type Star = HTMLButtonElement;
+
+// A chapter snapshot saved before paths were recorded may identify one line.
+// Ask the already loaded study only when a lookup is due, never on each redraw.
+function candidates(star: Star, target: Target): Target[] {
+  return target.path !== undefined && star.matchesSnapshot?.()
+    ? [target, { ...target, path: undefined }]
+    : [target];
+}
 
 function mark(star: Star, saved: boolean, delta = 0) {
   star.classList.toggle('bookmarked', saved);
@@ -23,15 +31,25 @@ export function initBookmarkStars() {
   const flush = debounce(() => {
     const stars = [...pending].filter(star => star.isConnected && star.dataset.bookmark);
     pending.clear();
-    for (let i = 0; i < stars.length; i += 50) {
-      const batch = stars.slice(i, i + 50);
-      const keys = batch.map(star => star.dataset.bookmark!);
+    for (let i = 0; i < stars.length;) {
+      const targets: Target[] = [];
+      const batch: { star: Star; key: string; start: number; end: number }[] = [];
+      while (i < stars.length && targets.length < 50) {
+        const star = stars[i];
+        const key = star.dataset.bookmark!;
+        const choices = candidates(star, JSON.parse(key));
+        const start = targets.length;
+        if (start + choices.length > 50) break;
+        batch.push({ star, key, start, end: targets.push(...choices) });
+        i++;
+      }
       bookmarks
-        .summary(keys.map(key => JSON.parse(key)))
+        .summary(targets)
         .then(({ items }) => {
-          batch.forEach((star, n) => {
-            if (star.dataset.bookmark === keys[n] && !star.hasAttribute('aria-pressed')) mark(star, items[n]);
-          });
+          for (const { star, key, start, end } of batch) {
+            if (star.dataset.bookmark === key && !star.hasAttribute('aria-pressed'))
+              mark(star, items.slice(start, end).some(Boolean));
+          }
         })
         .catch(() => {
           // Saving is idempotent, so a click still works during a failed lookup.
@@ -69,7 +87,7 @@ export function initBookmarkStars() {
 
   root.addEventListener('click', async event => {
     const star = event.target instanceof Element && event.target.closest<Star>(selector);
-    if (!star || star.disabled) return;
+    if (!star || star.disabled || star.hasAttribute('aria-busy')) return;
     event.preventDefault();
     event.stopPropagation();
     const key = star.dataset.bookmark!;
@@ -78,29 +96,49 @@ export function initBookmarkStars() {
       root.querySelectorAll<Star>(selector).forEach(button => {
         if (button.dataset.bookmark === key) mark(button, saved, delta);
       });
-    star.disabled = true;
+    const returnFocus = () => {
+      const same = (button: Star) => button.dataset.bookmark === key;
+      const origin =
+        star.isConnected && same(star) ? star : [...root.querySelectorAll<Star>(selector)].find(same);
+      origin?.focus({ preventScroll: true });
+    };
+    // Keep the trigger focusable so closing a native dialog restores its keyboard position.
+    star.setAttribute('aria-busy', 'true');
     try {
+      const choices = candidates(star, target);
+      const initialFocus = document.activeElement;
       const editor = await import('./editor');
-      const edit = async () => {
-        const {
-          items: [item],
-          folders,
-        } = await bookmarks.lookup(target);
+      const edit = async (focus = initialFocus) => {
+        const { items, folders } = await bookmarks.lookup(choices);
+        const item = items.find(Boolean);
         update(!!item);
-        if (item) await editor.editBookmark(item, folders, removed => update(!removed, removed ? -1 : 0));
+        if (item && document.activeElement === focus)
+          await editor.editBookmark(item, folders, removed => update(!removed, removed ? -1 : 0));
+        return !!item;
       };
-      if (star.classList.contains('bookmarked')) return await edit();
+      if (star.classList.contains('bookmarked')) {
+        if ((await edit()) || target.path === undefined) return;
+      } else if (choices.length > 1 && !star.hasAttribute('aria-pressed') && (await edit())) return;
       const { item, created } = await bookmarks.save(target);
-      if (!created) return await edit();
+      if (!created) {
+        await edit();
+        return;
+      }
       update(true, 1);
-      editor.savedNotice(edit, async () => {
-        await bookmarks.remove([item.id], item.editedAt);
-        update(false, -1);
-      });
+      editor.savedNotice(
+        async () => {
+          await edit(document.activeElement);
+        },
+        async () => {
+          await bookmarks.remove([item.id], item.editedAt);
+          update(false, -1);
+        },
+        returnFocus,
+      );
     } catch {
       site.announce({ msg: i18n.site.bookmarkError });
     } finally {
-      star.disabled = false;
+      star.removeAttribute('aria-busy');
     }
   });
 }

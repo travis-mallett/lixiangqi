@@ -1097,6 +1097,11 @@
   <string name="banqiTimeout">Λήξη χρόνου</string>
   <string name="banqiFirstSeat">Πρώτος παίκτης</string>
   <string name="banqiSecondSeat">Δεύτερος παίκτης</string>
+  <string name="banqiTurnOrder">Σειρά παιχνιδιού</string>
+  <string name="banqiYouPlayFirst">Παίζεις πρώτος</string>
+  <string name="banqiYouPlaySecond">Παίζεις δεύτερος</string>
+  <string name="banqiRandomSeat">Τυχαία σειρά</string>
+  <string name="challengeSeatTaken">Αυτή η θέση είναι ήδη κατειλημμένη.</string>
   <string name="banqiSeatTurn">Σειρά έχει: %s</string>
   <string name="banqiQuietCount">%s/30 ήσυχες κινήσεις</string>
   <string name="banqiCaptured">Πάρθηκαν %1$s %2$s, %3$s από %4$s</string>
@@ -1554,7 +1559,7 @@
     <item quantity="one">%s συνδεδεμένος παίκτης</item>
     <item quantity="other">%s συνδεδεμένοι παίκτες</item>
   </plurals>
-  <string name="noScheduledTournaments">Δεν έχουν προγραμματιστεί τουρνουά.</string>
+  <string name="noScheduledTournaments">Δεν υπάρχουν μεγάλες διοργανώσεις στο ημερολόγιο για ένα έτος από χθες. Εδώ εμφανίζονται εβδομαδιαία και ειδικά τουρνουά. Για τουρνουά που διοργανώνουν παίκτες, δείτε τη σελίδα Τουρνουά.</string>
   <string name="prizePayouts">Καταβολή επάθλων</string>
   <string name="prizePayoutHelp">Καταχωρίστε μόνο έπαθλα των οποίων την πληρωμή αναλαμβάνει το LiXiangQi.</string>
   <string name="prizePayoutAmounts">Ποσά σε δολάρια ΗΠΑ (USD), π.χ. $500/$250/$100/$50/$25.</string>
@@ -1592,7 +1597,7 @@
   <string name="analysisEvaluationGraphView">Προβολή γραφήματος αξιολόγησης</string>
   <string name="analysisCommentsDisabledWhilePlaying">Τα σχόλια είναι απενεργοποιημένα όσο η παρτίδα βρίσκεται σε εξέλιξη</string>
   <string name="studyRecordToComment">Πατήστε REC για να σχολιάσετε κινήσεις</string>
-  <string name="studyMembersCanComment">Μόνο τα μέλη της μελέτης μπορούν να σχολιάσουν κινήσεις</string>
+  <string name="studyContributorsCanComment">Μόνο οι συντελεστές μπορούν να σχολιάσουν κινήσεις.</string>
   <string name="studyEmbedThisGame">Ενσωμάτωση της συγκεκριμένης παρτίδας</string>
   <string name="studyBroadcastEmbedOptions">Περισσότερες επιλογές ενσωμάτωσης μετάδοσης</string>
   <string name="studyOwnerDisabledSharing">Ο ιδιοκτήτης της μελέτης απενεργοποίησε την κοινοποίηση και την εξαγωγή.</string>

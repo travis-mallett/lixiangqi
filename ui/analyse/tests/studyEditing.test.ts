@@ -9,14 +9,58 @@ import type AnalyseCtrl from '../src/ctrl';
 import { StudyPersistence } from '../src/persistence';
 import { DescriptionCtrl } from '../src/study/description';
 import { render as lessonEditor } from '../src/study/gamebook/gamebookEdit';
-import type { ChapterPreview, StudyChapterConfig } from '../src/study/interfaces';
+import type { ChapterPreview, StudyChapterConfig, StudyData } from '../src/study/interfaces';
 import type StudyCtrl from '../src/study/studyCtrl';
+import { StudyForm, type FormData } from '../src/study/studyForm';
 
 document.documentElement.lang = 'en';
 const { TagsForm, renderPgnTags } = await import('../src/pgn/tagsForm');
 
 document.documentElement.lang = 'en';
 const { StudyChapterEditForm } = await import('../src/study/chapterEditForm');
+
+test('initial study settings stay in setup mode until saved or dismissed, never on reopen', t => {
+  t.mock.timers.enable({ apis: ['Date'] });
+  for (const initial of [true, false]) {
+    const saved: boolean[] = [];
+    const form = new StudyForm(
+      (_, replaceInitial) => saved.push(replaceInitial),
+      () => ({ initialSetup: initial ? 'blank' : undefined }) as StudyData,
+      () => {},
+    );
+    assert.equal(form.open(), initial);
+    if (!initial) form.open.toggle();
+    t.mock.timers.tick(30_000);
+    form.save({} as FormData);
+    assert.equal(form.open(), false);
+    form.save({} as FormData);
+    form.open.toggle();
+    form.save({} as FormData);
+    assert.deepEqual(saved, [initial, false]);
+  }
+  const dismissed = new StudyForm(
+    () => {},
+    () => ({ initialSetup: 'blank' }) as StudyData,
+    () => {},
+  );
+  dismissed.open(false);
+  dismissed.open.toggle();
+  assert.equal(dismissed.isNew, false);
+});
+
+test('a new clone can save its settings without replacing its first chapter', () => {
+  for (const from of [{ study: 'original' }, { game: 'original' }, { relay: null }]) {
+    const saved: boolean[] = [];
+    const form = new StudyForm(
+      (_, replaceInitial) => saved.push(replaceInitial),
+      () => ({ initialSetup: 'populated', from }) as StudyData,
+      () => {},
+    );
+    assert.equal(form.open(), true);
+    form.save({} as FormData);
+    assert.deepEqual(saved, [false]);
+  }
+});
 
 test('description writes retain their chapter and flush the latest text before leaving', () => {
   let chapter = 'one';
@@ -69,7 +113,7 @@ test('rapid independent tag and glyph edits are neither dropped nor retargeted',
 
 test('the study tag field validates the selected option after a redraw without a change event', () => {
   const ctrl = {
-    persistence: { getTags: () => [], canWrite: () => true },
+    persistence: { getTags: () => [], canWrite: () => true, scopeId: () => 'chapter1', setTag: () => {} },
     data: { game: { variant: { name: 'Xiangqi' } } },
   } as unknown as AnalyseCtrl;
   const tags = new TagsForm(ctrl, ['RedElo', 'RedTitle', 'RedPlayerId', 'Date', 'Result']);
@@ -89,6 +133,8 @@ test('the study tag field validates the selected option after a redraw without a
     input.value = '1500';
     assert.equal(input.checkValidity(), true);
     select.focus();
+    assert.equal(input.value, '');
+    input.value = '1500';
 
     // An option disappearing after submission can advance the selection silently.
     select.value = 'RedTitle';

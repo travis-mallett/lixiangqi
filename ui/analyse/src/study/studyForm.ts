@@ -31,37 +31,30 @@ interface Select {
 type Choice = [string, string];
 
 export class StudyForm {
-  initAt = Date.now();
-  open = toggle(false);
+  private setup?: StudyData['initialSetup'];
+  get isNew(): boolean {
+    return !!this.setup;
+  }
+  open = toggle(false, open => {
+    if (!open) this.setup = undefined;
+  });
 
   constructor(
-    private readonly doSave: (data: FormData, isNew: boolean) => void,
+    private readonly doSave: (data: FormData, replaceInitial: boolean) => void,
     readonly getData: () => StudyData,
     readonly redraw: Redraw,
     readonly relay?: RelayCtrl,
-  ) {}
+  ) {
+    this.setup = getData().initialSetup;
+    if (this.isNew) this.open(true);
+  }
 
-  isNew = (): boolean => {
-    const d = this.getData();
-    return (
-      !!d.isNew &&
-      Date.now() - this.initAt < 9000 &&
-      (d.from === 'scratch' || isObjectWithSomeProperty(d.from, ['study', 'game']))
-    );
-  };
-
-  openIfNew = () => {
-    if (this.isNew()) this.open(true);
-  };
-
-  save = (data: FormData, isNew: boolean) => {
-    this.doSave(data, isNew);
+  save = (data: FormData) => {
+    if (!this.open()) return;
+    this.doSave(data, this.setup === 'blank');
     this.open(false);
   };
 }
-
-const isObjectWithSomeProperty = (o: unknown, keys: string[]): boolean =>
-  typeof o === 'object' && o !== null && keys.some(k => k in o);
 
 const select = (s: Select): VNode =>
   hl('div.form-group.form-half' + (s.visible ? '' : '.none'), [
@@ -74,7 +67,7 @@ const select = (s: Select): VNode =>
 
 export function view(ctrl: StudyForm): VNode {
   const data = ctrl.getData();
-  const isNew = ctrl.isNew();
+  const isNew = ctrl.isNew;
   const isEditable = !ctrl.relay?.isOfficial();
   const updateName = (elem: HTMLInputElement, isUpdate: boolean) => {
     if (!isUpdate && !elem.value) {
@@ -234,15 +227,13 @@ export function view(ctrl: StudyForm): VNode {
       {
         attrs: { action: '/study/' + data.id + '/delete', method: 'post' },
         hook: bindNonPassive('submit', e => {
-          if (isNew) return;
-
           e.preventDefault();
           prompt(i18n.study.confirmDeleteStudy(data.name)).then(userInput => {
             if (userInput?.trim() === data.name.trim()) (e.target as HTMLFormElement).submit();
           });
         }),
       },
-      [hl(emptyRedButton, isNew ? i18n.site.cancel : i18n.study.deleteStudy)],
+      [hl(emptyRedButton, i18n.study.deleteStudy)],
     ),
     !isNew &&
       hl(
@@ -272,7 +263,7 @@ export function view(ctrl: StudyForm): VNode {
         ctrl.relay ? i18n.broadcast.editRoundStudy : isNew ? i18n.study.createStudy : i18n.study.editStudy,
       ),
       hl(
-        'form.form3',
+        'form#study-settings.form3',
         {
           hook: bindSubmit(e => {
             const getVal = (name: string): string => {
@@ -280,32 +271,30 @@ export function view(ctrl: StudyForm): VNode {
               if (el) return el.value;
               else throw `Missing form input: ${name}`;
             };
-            ctrl.save(
-              {
-                name: getVal('name'),
-                flair: getVal('flair'),
-                visibility: getVal('visibility'),
-                computer: getVal('computer'),
-                explorer: getVal('explorer'),
-                cloneable: getVal('cloneable'),
-                shareable: getVal('shareable'),
-                chat: getVal('chat'),
-                sticky: getVal('sticky') as 'true' | 'false',
-                description: getVal('description') as 'true' | 'false',
-              },
-              isNew,
-            );
+            ctrl.save({
+              name: getVal('name'),
+              flair: getVal('flair'),
+              visibility: getVal('visibility'),
+              computer: getVal('computer'),
+              explorer: getVal('explorer'),
+              cloneable: getVal('cloneable'),
+              shareable: getVal('shareable'),
+              chat: getVal('chat'),
+              sticky: getVal('sticky') as 'true' | 'false',
+              description: getVal('description') as 'true' | 'false',
+            });
           }, ctrl.redraw),
         },
-        [
-          formFields,
-          relayLinks,
-          hl('div.form-actions', [
-            deleteForms,
-            hl('button.button', { attrs: { type: 'submit' } }, isNew ? i18n.study.start : i18n.study.save),
-          ]),
-        ],
+        [formFields, relayLinks],
       ),
+      hl('div.form-actions', [
+        deleteForms,
+        hl(
+          'button.button',
+          { attrs: { type: 'submit', form: 'study-settings' } },
+          isNew ? i18n.study.start : i18n.study.save,
+        ),
+      ]),
     ],
   });
 }

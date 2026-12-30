@@ -50,13 +50,13 @@ final class SwissJson(
       page = reqPage.orElse(myInfo.map(_.page)).getOrElse(1)
       standing <- standingApi(swiss, page)
       podium <- podiumJson(swiss)
-      boards <- boardApi.get(swiss.id)
+      boards <- swiss.acceptsChanges.so(boardApi.get(swiss.id))
       stats <- statsApi(swiss)
     yield swissJsonBase(swiss) ++ Json
       .obj(
         "canJoin" -> {
           {
-            (swiss.isNotFinished && myInfo.exists(_.player.absent)) ||
+            (swiss.acceptsChanges && myInfo.exists(_.player.absent)) ||
             (myInfo.isEmpty && swiss.isEnterable)
           } && verdicts.accepted && isInTeam
         },
@@ -65,7 +65,7 @@ final class SwissJson(
       )
       .add("quote" -> swiss.isCreated.option(lila.quote.Quote.one(swiss.id.value)))
       .add("me" -> myInfo.map(myInfoJson))
-      .add("joinTeam" -> (!isInTeam).option(swiss.teamId))
+      .add("joinTeam" -> (!isInTeam && swiss.acceptsChanges).option(swiss.teamId))
       .add("socketVersion" -> socketVersion)
       .add("playerInfo" -> playerInfo.map { playerJsonExt(swiss, _) })
       .add("podium" -> podium)
@@ -96,7 +96,7 @@ final class SwissJson(
     }
 
   private def updatePlayerRating(swiss: Swiss, player: SwissPlayer, user: User): Funit =
-    swiss.settings.rated.yes.so:
+    (swiss.acceptsChanges && swiss.settings.rated.yes).so:
       for
         perf <- userApi.perfOf(user, swiss.perfType)
         changed = perf.intRating != player.rating
@@ -115,17 +115,10 @@ final class SwissJson(
       SwissPlayer.fields { f =>
         mongo.player
           .find($doc(f.swissId -> swiss.id))
-          .sort($sort.desc(f.score))
+          .sort(f.rankingSort)
           .cursor[SwissPlayer]()
           .list(3)
           .flatMap { top3 =>
-            // check that the winner is still correctly denormalized
-            top3.headOption
-              .map(_.userId)
-              .filter(w => swiss.winnerId.forall(w !=))
-              .foreach:
-                mongo.swiss.updateField($id(swiss.id), "winnerId", _).void
-
             userApi.filterLame(top3.map(_.userId)).map { lame =>
               JsArray(
                 top3.map: player =>
@@ -169,9 +162,10 @@ object SwissJson:
         "nbRounds" -> swiss.settings.nbRounds,
         "nbPlayers" -> swiss.nbPlayers,
         "nbOngoing" -> swiss.nbOngoing,
+        "finishing" -> swiss.isFinishing,
         "status" -> swiss.status.toString
       )
-      .add("nextRound" -> swiss.nextRoundAt.map { next =>
+      .add("nextRound" -> swiss.nextRoundAt.filterNot(_ => swiss.isFinishing).map { next =>
         Json.obj(
           "at" -> isoDateTimeFormatter.print(next),
           "in" -> (next.toSeconds - nowSeconds).toInt.atLeast(0)

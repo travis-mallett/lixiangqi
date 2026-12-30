@@ -134,7 +134,7 @@ final class UserList(helpers: Helpers, bits: UserBits):
       li(st.value := place, cls := ranked.exists(_._2.user.id == entry.user.id).option("is-me"))(
         playerLink(entry.user, flags.get(entry.user.id)),
         span(cls := "rank")(entry.rank.value),
-        span(cls := "rating")(entry.score.value)
+        ctx.pref.showRatings.option(span(cls := "rating")(entry.score.value))
       )
     st.section(cls := "leaderboard", id := RankTrackId.live(track).value)(
       h3(

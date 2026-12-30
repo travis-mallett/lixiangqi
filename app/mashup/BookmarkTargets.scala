@@ -10,7 +10,7 @@ import lila.bookmark.{ Preview, Target }
 import lila.core.i18n.I18nKey as trans
 import lila.core.id.PuzzleId
 import lila.threeKingdoms.PositionCodec
-import lila.xiangqi.{ GameVariant, Xiangqi }
+import lila.xiangqi.{ GameVariant, UciPath, Xiangqi }
 
 /** Resolve the current authorized view on both save and read. No client-provided titles, links or previews.
   * Resolving a position also requires access to its source, if it has one.
@@ -191,7 +191,9 @@ object BookmarkTargets:
         case None | Some("analysis" | "explorer") => t.ref.isEmpty && t.database.isEmpty
         case Some("game" | "pro" | "study" | "chapter") => original(t).exists(valid)
         case _ => false
-      context && t.ply.forall(p => p >= 0 && p <= 100000) && t.fen.exists: fen =>
+      val validPath = t.path.forall: path =>
+        t.source.contains("chapter") && t.ply.isDefined && UciPath.from(path).isRight
+      context && validPath && t.ply.forall(p => p >= 0 && p <= 100000) && t.fen.exists: fen =>
         t.variant
           .flatMap(GameVariant.fromKey(_).toOption)
           .exists:
@@ -201,7 +203,7 @@ object BookmarkTargets:
               !fen.contains("  ") && Xiangqi.Fen.board(fen).exists(_.variant == variant) &&
               fen.split(' ').lift(5).flatMap(_.toIntOption).exists(_ <= Int.MaxValue / 2)
     else
-      t.fen.isEmpty && t.variant.isEmpty && t.source.isEmpty && t.ply.isEmpty && (t.kind match
+      t.path.isEmpty && t.fen.isEmpty && t.variant.isEmpty && t.source.isEmpty && t.ply.isEmpty && (t.kind match
         case "game" => t.database.isEmpty && GameId.validate(GameId(t.ref))
         case "article" | "study" => t.database.isEmpty && id8.matches(t.ref)
         case "chapter" => t.database.isEmpty && chapterRef.matches(t.ref)
@@ -230,6 +232,12 @@ object BookmarkTargets:
           s"/analysis?variant=$variant&fen=${encode(fen)}$openExplorer"
       val title = source.fold(label)(_.title) + t.ply.fold("")(p => s" · #$p")
       // The Three Kingdoms game viewer does not navigate by URL fragment.
-      val jump = if variant == GameVariant.ThreeKingdoms.key then "" else t.ply.fold("")(n => s"#$n")
+      val jump =
+        if variant == GameVariant.ThreeKingdoms.key then ""
+        else if t.source.contains("chapter") then
+          val ply = t.ply.fold("")(n => s"&ply=$n")
+          val path = t.path.fold("")(p => s"&path=${encode(p)}")
+          s"#position=${encode(fen)}$ply$path"
+        else t.ply.fold("")(n => s"#$n")
       val link = source.map(_.url + jump)
       Preview(title, url, t.fen, t.variant, link)

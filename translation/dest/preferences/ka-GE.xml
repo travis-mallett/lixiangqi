@@ -30,8 +30,5 @@
   <string name="whenTimeRemainingLessThanThirtySeconds">როდესაც დარჩენილი დრო 30 წამზე ნაკლებია</string>
   <string name="moveConfirmation">სვლის დადასტურება</string>
   <string name="inCorrespondenceGames">საკორესპონდენტო თამაშები</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">როქის მეთოდი</string>
-  <string name="castleByMovingTwoSquares">მეფის ორი უჯრით გადაადგილება</string>
-  <string name="castleByMovingOntoTheRook">მეფის ეტლზე მიტანა</string>
   <string name="yourPreferencesHaveBeenSaved">თქვენი პარამეტრები დამახსოვრებულია.</string>
 </resources>

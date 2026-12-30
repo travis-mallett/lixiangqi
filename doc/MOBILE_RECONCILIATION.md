@@ -1,5 +1,38 @@
 # Website and mobile reconciliation
 
+## 2026-12-29 - Exploratory QA rounds 1 and 2
+
+Reviewed both apps against website base `89d0b65d8993d7b92771fdd08212e7da7e751eef`. The scoped
+receipts in each app record the individual source hashes. The combined website changes have
+SHA-256 prefix `d64de10b9468f094`, excluding this reconciliation note.
+
+- **Adult**. The adult client applies account display choices across boards and preserves them
+  after saving. It retains pending guest invitations, distinguishes folders with the same
+  name, labels service messages and removes the unused castling control. The inbox explains
+  attachment limits, protects newer drafts from delayed saves and keeps revoked files out of
+  pending edits and history responses. The leaderboard reader accepts hidden scores. The
+  mobile:play scope still excludes private notebook access. MOBILE-NOTEBOOK-ACCESS remains
+  open. Formatting and static analysis passed. The standard suite passed 1,125 tests, with 20
+  opt-in cases. Separate runs passed 29 opt-in checks and two live trainer checks. Board and
+  inbox widget captures and Android debug builds for both supported architectures passed.
+- **Kids**. Kids keeps its own board display, move entry, puzzle progression and restricted
+  stars. The adult folder library, inbox, studies, team and Banqi screens do not exist in
+  Kids. Shared server fixes apply where those APIs are used. The Android package includes only
+  arm64-v8a and x86_64 so every advertised target has the bundled engine. Formatting and
+  static analysis passed. The standard suite passed 277 tests. The gated garden capture passed
+  separately. Five course checks using the released lessons and both Android debug builds
+  passed.
+
+The website owns roster visibility, study imports, standings, game acceptance, player identity
+for push notifications and delivery of updated correspondence state. The browser handles move
+drafts, focus, keyboard commands, responsive layouts and accessible board text. No rule or
+engine change is required on either device.
+
+Release the website, assets and explorer together. Apply both verified migrations with writers
+stopped before bringing up the updated server. Ship the mobile updates afterward. Neither app
+needs a local migration. Keep existing device and rollout checks open. Neither checkpoint
+moved. Physical devices and iOS remain separate release checks.
+
 ## 2026-12-29 - Opening Trainer recall and grading
 
 Reviewed both apps against website base `8623456149049bb83e69b42e4b3519aa7f59f58e`.

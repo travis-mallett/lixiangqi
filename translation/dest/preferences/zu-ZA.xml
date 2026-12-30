@@ -56,9 +56,6 @@ Lesi silungiselelo sithinta okubonayo kuphela. Imidlalo yamazinga isalithinta iz
   <string name="inCorrespondenceGames">Imidlalo yokubhalelana</string>
   <string name="correspondenceAndUnlimited">Eyokubhalelana nengenamkhawulo wesikhathi</string>
   <string name="confirmResignationAndDrawOffers">Qinisekisa ukuvuma ukuhlulwa neziphakamiso zokulingana</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Indlela yokwenza umnyakazo okhethekile</string>
-  <string name="castleByMovingTwoSquares">Hambisa inkosi izikwele ezimbili</string>
-  <string name="castleByMovingOntoTheRook">Yiya phezu kohlamvu oluqondiwe</string>
   <string name="inputMovesWithTheKeyboard">Faka iminyakazo ngekhibhodi</string>
   <string name="inputMovesWithVoice">Faka iminyakazo ngezwi lakho</string>
   <string name="snapArrowsToValidMoves">Qondanisa imicibisholo neminyakazo evumelekile</string>

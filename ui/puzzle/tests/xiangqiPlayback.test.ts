@@ -1,3 +1,4 @@
+import type { BoardInteraction, BoardPresentation, BoardView } from '@lixiangqi/board';
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 
@@ -35,7 +36,6 @@ const opts = (): PuzzleOpts =>
       coords: 0,
       destination: true,
       highlight: true,
-      rookCastle: false,
       moveEvent: 0,
       blindfold: false,
     },
@@ -96,6 +96,30 @@ function optionsWithSourceHistory(): PuzzleOpts {
   };
   return options;
 }
+
+test('puzzle highlights and legal targets follow independent account settings without changing moves', async () => {
+  for (const highlight of [false, true])
+    for (const destination of [false, true]) {
+      const options = opts();
+      Object.assign(options.pref, { highlight, destination });
+      const { ctrl } = await readyController(options);
+      const presentations: BoardPresentation[] = [];
+      const interactions: BoardInteraction[] = [];
+      ctrl.showGround(
+        {
+          setPresentation: value => presentations.push(value),
+          display() {},
+          setInteraction: value => interactions.push(value),
+        } as BoardView,
+        { kind: 'confirmation' },
+      );
+      assert.equal(presentations[0].highlight, highlight);
+      const play = interactions[0];
+      assert.equal(play.mode, 'play');
+      assert.equal(play.showDestinations, destination);
+      assert.deepEqual(play.destinations.get('a1'), ['a2', 'a4']);
+    }
+});
 
 test('the first answer records solver moves and foreground time only', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -1610,4 +1634,72 @@ test('an alternative timing out leaves the selected solution move and the record
   assert.equal(ctrl.canRetry(), true);
   assert.equal(ctrl.xiangqiEngineError, false);
   assert.deepEqual(results, [false]);
+});
+
+test('blind notation follows solver eligibility, input legality and defender timing', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl, results } = await readyController(optionsWithSourceHistory());
+  t.mock.timers.tick(0);
+  ctrl.data.puzzle.solutionStates[2].legalMoves = ['a2a3'];
+  const start = ctrl.path;
+  ctrl.userJump('');
+  await ctrl.submitNotation('a1a2');
+  assert.equal(ctrl.path, '');
+  ctrl.userJump(start);
+  await ctrl.submitNotation('a1a9');
+  assert.equal(ctrl.path, start);
+  assert.equal(String(ctrl.notationError), 'nvui.invalidMove');
+  await ctrl.submitNotation('A1A2');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.notationError, undefined);
+  assert.equal(ctrl.node.uci, 'a1a2');
+  await ctrl.submitNotation('e10d10');
+  assert.equal(ctrl.node.uci, 'a1a2');
+  t.mock.timers.tick(1000);
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(ctrl.node.uci, 'e10d10');
+  const post = t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    const data = JSON.parse(String(init?.body));
+    assert.equal(data.notation, 'R9+1');
+    assert.equal(data.moves.at(-1), 'e10d10');
+    return new Response(JSON.stringify({ move: 'a2a3' }));
+  });
+  await ctrl.submitNotation('R9+1');
+  await new Promise<void>(resolve => setImmediate(resolve));
+  assert.equal(post.mock.callCount(), 1);
+  assert.deepEqual(results, [true]);
+});
+
+test('a blind lookup cannot outlive navigation or release another puzzle’s pending input', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { ctrl, results } = await readyController(optionsWithSourceHistory());
+  t.mock.timers.tick(0);
+  const start = ctrl.path;
+  const requests: { resolve: (response: Response) => void; signal?: AbortSignal | null }[] = [];
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (_url, init) => new Promise<Response>(resolve => requests.push({ resolve, signal: init?.signal })),
+  );
+  const first = ctrl.submitNotation('R9+1');
+  await ctrl.submitNotation('a1a2');
+  assert.equal(ctrl.path, start);
+  ctrl.userJump('');
+  ctrl.userJump(start);
+  assert.equal(ctrl.resolvingNotation, false);
+  assert.equal(requests[0].signal?.aborted, true);
+  const second = ctrl.submitNotation('R9+1');
+  requests[0].resolve(Response.json({ move: 'a1a2' }));
+  await first;
+  assert.equal(ctrl.resolvingNotation, true);
+  assert.equal(ctrl.path, start);
+  const next = withPositions(optionsWithSourceHistory()).data;
+  next.puzzle.id = 'next';
+  ctrl.initiate(next);
+  assert.equal(ctrl.resolvingNotation, false);
+  requests[1].resolve(new Response('{}', { status: 400 }));
+  await second;
+  assert.equal(ctrl.notationError, undefined);
+  assert.equal(ctrl.path, start);
+  assert.deepEqual(results, []);
 });

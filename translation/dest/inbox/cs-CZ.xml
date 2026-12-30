@@ -119,6 +119,7 @@
   <string name="makeAdmin">Udělat správcem</string>
   <string name="removeAdmin">Odebrat správce</string>
   <string name="photosAndVideos">Fotky a videa</string>
+  <string name="boardFilesOnly">Zde lze přiložit pouze soubory se šachovnicí ve formátu .pgn a .fen.</string>
   <string name="file">Soubor</string>
   <string name="poll">Anketa</string>
   <string name="createPoll">Vytvořit anketu</string>

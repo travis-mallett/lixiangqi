@@ -46,9 +46,6 @@
   <string name="inCorrespondenceGames">فى العاب المراسلة</string>
   <string name="correspondenceAndUnlimited">مراسلة وبدون توقيت</string>
   <string name="confirmResignationAndDrawOffers">تأكيد الاستسلام وعرض التعادل</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">طريقة تنفيذ النقلة الخاصة</string>
-  <string name="castleByMovingTwoSquares">حرك الملك مربعين</string>
-  <string name="castleByMovingOntoTheRook">انتقل إلى موضع القطعة المستهدفة</string>
   <string name="inputMovesWithTheKeyboard">إدخال النقلات بلوحة المفاتيح</string>
   <string name="inputMovesWithVoice">الإدخال يتحرك بصوتك</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">سحب الأسهم في اتجاهات صالحة</string>

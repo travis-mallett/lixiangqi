@@ -57,7 +57,7 @@ final class Env(
 
   lazy val granter = wire[ChallengeGranter]
 
-  private lazy val repo = wire[ChallengeRepo]
+  private lazy val repo = new ChallengeRepo(colls.challenge)
 
   lazy val jsonView = wire[JsonView]
 

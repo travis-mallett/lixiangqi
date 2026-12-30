@@ -25,6 +25,7 @@ export interface SwissData {
   nbPlayers: number;
   nbOngoing: number;
   status: Status;
+  finishing?: boolean;
   standing: Standing;
   boards: Board[];
   playerInfo?: PlayerExt;

@@ -90,11 +90,12 @@
         visibility 0s linear 0s;
     }
 
-    &.hide {
+    // A transformed header takes its fixed drawer off screen and constrains
+    // the drawer to the height of the header. Keep keyboard focus visible.
+    &.hide:where(:not(:has(:focus-visible, .topnav-toggle:checked))) {
       transform: translateY(-100%);
 
-      #topnav,
-      .dropdown {
+      @include sticky-header-menus {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;

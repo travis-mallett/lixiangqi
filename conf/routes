@@ -465,6 +465,7 @@ GET   /embed/game/$gameId<\w{8}>/$color<white|black>  controllers.Analyse.embedR
 
 POST  /$gameId<\w{8}>/delete                     controllers.Game.delete(gameId: GameId)
 
+GET   /round-others/$gameId<\w{8}>               controllers.Round.others(gameId: GameId)
 GET   /round-next/$gameId<\w{8}>                 controllers.Round.next(gameId: GameId)
 GET   /whats-next/$fullId<\w{12}>                controllers.Round.whatsNext(fullId: GameFullId)
 GET   /round/help                                controllers.Round.help
@@ -600,6 +601,7 @@ POST  /challenge/$id<\w{8}>/to-friend  controllers.Challenge.toFriend(id: Challe
 POST  /challenge/rematch-of/$id<\w{8}> controllers.Challenge.offerRematchForGame(id: GameId)
 
 # Notify
+GET  /notify/count                     controllers.Notify.count
 GET  /notify                           controllers.Notify.recent(page: Int ?= 1)
 GET   /api/mobile/notifications         controllers.Notify.mobile(page: Int ?= 1)
 POST  /api/mobile/notifications/:id/read controllers.Notify.readMobile(id)

@@ -119,6 +119,7 @@
   <string name="makeAdmin">Назначить администратором</string>
   <string name="removeAdmin">Снять права администратора</string>
   <string name="photosAndVideos">Фото и видео</string>
+  <string name="boardFilesOnly">Здесь можно прикреплять только файлы доски .pgn и .fen.</string>
   <string name="file">Файл</string>
   <string name="poll">Опрос</string>
   <string name="createPoll">Создать опрос</string>

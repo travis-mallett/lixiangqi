@@ -341,6 +341,21 @@ test('the FAQ publishes its answered questions and a single canonical URL', asyn
   expect(document.querySelector('.faq details.question .answer')?.textContent.trim()).toBeTruthy();
 });
 
+test('the FAQ links to local funding priorities shared with the patron page', async ({ request }) => {
+  const read = async (url: string) => {
+    const response = await request.get(url, { maxRedirects: 0 });
+    expect(response.status(), url).toBe(200);
+    return new JSDOM(await response.text()).window.document;
+  };
+  const faq = await read('/faq');
+  expect(faq.querySelector('#contributing a[href="/costs"]')).toBeTruthy();
+  const costs = await read('/costs');
+  const patron = await read('/patron');
+  const priorities = patron.querySelector('.funding-priorities dd');
+  expect(priorities?.querySelectorAll('li').length).toBeGreaterThan(0);
+  expect(costs.querySelector('main .body')?.textContent).toBe(priorities?.textContent);
+});
+
 test('filtering community posts by language keeps a separate canonical and the selected navigation locale', async ({
   request,
 }) => {

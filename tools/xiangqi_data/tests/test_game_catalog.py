@@ -711,6 +711,22 @@ class GameCatalogTest(unittest.TestCase):
         self.assertEqual(1, len(masters_only["rounds"]))
         self.assertEqual("1", masters_only["rounds"][0]["name"])
 
+    def test_event_standings_do_not_scan_the_catalogue(self) -> None:
+        from external.xiangqi_explorer import game_catalog
+
+        with closing(game_catalog.open_catalog_connection()) as connection:
+            queries = []
+            connection.set_trace_callback(queries.append)
+            cte, selected = game_catalog._event_selection("Masters")
+            where, sources = game_catalog._player_source_where(["m"])
+            summary = game_catalog._event_summary(connection, cte, selected, where, sources)
+            connection.set_trace_callback(None)
+            self.assertEqual(summary["players"], len(summary["standings"]))
+            appearances = [sql for sql in queries if "FROM appearances" in sql]
+            self.assertEqual(len(appearances), 1)
+            plan = [row[3] for row in connection.execute("EXPLAIN QUERY PLAN " + appearances[0])]
+            self.assertFalse(any(step.split()[:2] == ["SCAN", "g"] for step in plan), plan)
+
     def test_gdchess_is_a_filterable_source_with_native_catalog_games(self) -> None:
         result = query_games(
             {

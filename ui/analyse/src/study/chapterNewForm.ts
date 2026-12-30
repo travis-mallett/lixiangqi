@@ -3,7 +3,6 @@ import type { XiangqiEditor } from 'editor';
 
 import { defined, prop, type Prop, toggle } from 'lib';
 import { analysisStartFen } from 'lib/game';
-import type { XiangqiSide as Color } from 'lib/game/xiangqi';
 import { externalFen, readNotationFile } from 'lib/game/xiangqiImport';
 import { licon } from 'lib/licon';
 import { pubsub } from 'lib/pubsub';
@@ -73,7 +72,7 @@ export class StudyChapterNewForm {
   editor: XiangqiEditor | null = null;
   editorFen: Prop<FEN | null> = prop(null);
   isDefaultName = toggle(true);
-  orientation: Color | 'automatic';
+  orientation: Orientation;
   readonly pgn = new PgnImportInput();
   importError?: string;
   importNotice?: 'success' | 'failure';
@@ -106,6 +105,11 @@ export class StudyChapterNewForm {
 
   toggle = () => (this.isOpen() ? this.isOpen(false) : this.open());
 
+  get activeTab(): ChapterTab {
+    const tab = this.tab();
+    return tab === 'edit' && !supportsChapterEditor(this.variant()) ? 'init' : tab;
+  }
+
   setTab = (key: ChapterTab) => {
     this.tab(key);
     if (key !== 'pgn' && this.orientation === 'automatic') this.orientation = 'red';
@@ -127,7 +131,7 @@ export class StudyChapterNewForm {
     const study = this.root.study!;
     const showRatings = study.data.showRatings ? undefined : false; // define only if false
     const dd = { ...d, sticky: study.vm.mode.sticky, showRatings, initial: this.initial() };
-    if (!dd.pgn) this.send('addChapter', dd);
+    if (dd.pgn === undefined) this.send('addChapter', dd);
     else {
       this.importing = true;
       this.redraw();
@@ -185,11 +189,48 @@ export class StudyChapterNewForm {
   redraw = () => this.root.redraw();
 }
 
+async function mountEditor(ctrl: StudyChapterNewForm, el: HTMLElement, variant: PickerVariant) {
+  // The tab or variant can change during either request.
+  try {
+    const data = await xhrJson('/editor.json?' + new URLSearchParams({ variant }));
+    if (!el.isConnected) return;
+    data.el = el;
+    data.fen =
+      ctrl.editorFen() || (variant === ctrl.root.variantKey ? ctrl.root.node.fen : analysisStartFen(variant));
+    data.embed = true;
+    data.options = {
+      orientation: ctrl.orientation,
+      onChange: (fen: FEN) => {
+        if (el.isConnected) ctrl.editorFen(fen);
+      },
+      coordinates: true,
+      bindHotkeys: false,
+    };
+    const editor = await site.asset.loadEsm<XiangqiEditor>('editor', { init: data });
+    if (!el.isConnected) return editor.destroy();
+    ctrl.editor = editor;
+    if (ctrl.orientation !== 'automatic') editor.setOrientation(ctrl.orientation);
+    ctrl.editorFen(editor.getFen());
+    ctrl.redraw();
+  } catch {
+    if (!el.isConnected) return;
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'button';
+    retry.textContent = i18n.site.retry;
+    retry.onclick = () => {
+      el.textContent = i18n.site.loading;
+      void mountEditor(ctrl, el, variant);
+    };
+    el.replaceChildren(retry);
+  }
+}
+
 export function view(ctrl: StudyChapterNewForm): VNode {
   const study = ctrl.root.study!;
   const selectedVariant = ctrl.variant();
   const canEditBoard = supportsChapterEditor(selectedVariant);
-  const activeTab = ctrl.tab() === 'edit' && !canEditBoard ? 'init' : ctrl.tab();
+  const activeTab = ctrl.activeTab;
   const makeTab = (key: ChapterTab, name: string, title: string) =>
     hl(
       'button.' + key,
@@ -236,13 +277,15 @@ export function view(ctrl: StudyChapterNewForm): VNode {
         'form.form3',
         {
           hook: bindSubmit(e => {
-            const tab = activeTab;
+            // The form stays mounted when its source tabs change.
+            const tab = ctrl.activeTab;
+            if (tab === 'edit' && !ctrl.editor) return;
             ctrl.submit({
               name: fieldValue(e, 'name'),
-              game: fieldValue(e, 'game'),
+              game: tab === 'game' ? fieldValue(e, 'game') : undefined,
               variant: tab === 'init' || tab === 'edit' ? (ctrl.variant() as VariantKey) : undefined,
               pgn: tab === 'pgn' ? ctrl.pgn.text : undefined,
-              orientation: fieldValue(e, 'orientation') as Orientation,
+              orientation: ctrl.orientation,
               mode: fieldValue(e, 'mode') as ChapterMode,
               fen:
                 tab === 'fen' ? externalFen(fieldValue(e, 'fen')) : tab === 'edit' ? ctrl.editorFen() : null,
@@ -313,28 +356,7 @@ export function view(ctrl: StudyChapterNewForm): VNode {
               {
                 key: 'editor-' + selectedVariant,
                 hook: {
-                  insert(vnode) {
-                    xhrJson('/editor.json?' + new URLSearchParams({ variant: selectedVariant })).then(
-                      async data => {
-                        data.el = vnode.elm;
-                        data.fen =
-                          ctrl.editorFen() ||
-                          (selectedVariant === ctrl.root.variantKey
-                            ? ctrl.root.node.fen
-                            : analysisStartFen(selectedVariant));
-                        ctrl.editorFen(data.fen);
-                        data.embed = true;
-                        data.options = {
-                          orientation: ctrl.orientation,
-                          onChange: ctrl.editorFen,
-                          coordinates: true,
-                          bindHotkeys: false,
-                        };
-                        ctrl.editor = await site.asset.loadEsm<XiangqiEditor>('editor', { init: data });
-                        ctrl.editorFen(ctrl.editor.getFen());
-                      },
-                    );
-                  },
+                  insert: vnode => void mountEditor(ctrl, vnode.elm as HTMLElement, selectedVariant),
                   destroy: () => {
                     ctrl.editor?.destroy();
                     ctrl.editor = null;
@@ -347,7 +369,7 @@ export function view(ctrl: StudyChapterNewForm): VNode {
             hl('div.form-group', [
               hl('label.form-label', { attrs: { for: 'chapter-game' } }, i18n.study.loadAGameByUrl),
               hl('textarea#chapter-game.form-control', {
-                attrs: { placeholder: i18n.study.urlOfTheGame },
+                attrs: { placeholder: i18n.study.urlOfTheGame, required: true },
                 hook: onInsert((el: HTMLTextAreaElement) => {
                   el.addEventListener('change', () => el.reportValidity());
                   el.addEventListener('input', () => {
@@ -367,6 +389,7 @@ export function view(ctrl: StudyChapterNewForm): VNode {
               hl('input#chapter-fen.form-control', {
                 attrs: {
                   value: ctrl.root.node.fen,
+                  required: true,
                   placeholder: i18n.study.loadAPositionFromFen,
                   spellcheck: 'false',
                 },
@@ -384,19 +407,21 @@ export function view(ctrl: StudyChapterNewForm): VNode {
                   });
                 }),
               }),
-              hl(
-                'a.preview-in-editor',
-                {
-                  hook: bind('click', () => ctrl.tab('edit'), ctrl.root.redraw),
-                },
-                [icon(licon.Eye)('.text'), i18n.study.editor],
-              ),
+              canEditBoard &&
+                hl(
+                  'a.preview-in-editor',
+                  {
+                    hook: bind('click', () => ctrl.tab('edit'), ctrl.root.redraw),
+                  },
+                  [icon(licon.Eye)('.text'), i18n.study.editor],
+                ),
             ]),
           activeTab === 'pgn' &&
             hl('div.form-group', [
               hl('textarea#chapter-pgn.form-control', {
                 attrs: {
                   placeholder: i18n.study.pasteYourPgnTextHereUpToNbGames(ctrl.multiPgnMax),
+                  required: true,
                 },
                 hook: onInsert<HTMLTextAreaElement>(el => {
                   el.value = ctrl.pgn.text;
@@ -450,8 +475,8 @@ export function view(ctrl: StudyChapterNewForm): VNode {
                 'select#chapter-orientation.form-control',
                 {
                   hook: bind('change', e => {
-                    ctrl.orientation = (e.target as HTMLInputElement).value as Color;
-                    ctrl.editor?.setOrientation(ctrl.orientation);
+                    ctrl.orientation = (e.target as HTMLSelectElement).value as Orientation;
+                    if (ctrl.orientation !== 'automatic') ctrl.editor?.setOrientation(ctrl.orientation);
                   }),
                 },
                 [
@@ -481,7 +506,12 @@ export function view(ctrl: StudyChapterNewForm): VNode {
             'div.form-actions.single',
             hl(
               'button.button',
-              { attrs: { type: 'submit', disabled: ctrl.pgn.loading || ctrl.importing } },
+              {
+                attrs: {
+                  type: 'submit',
+                  disabled: ctrl.pgn.loading || ctrl.importing || (activeTab === 'edit' && !ctrl.editor),
+                },
+              },
               i18n.study.createChapter,
             ),
           ),

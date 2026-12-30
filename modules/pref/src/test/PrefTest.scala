@@ -9,6 +9,19 @@ class PrefTest extends FunSuite:
 
   private def lang(code: String) = Lang.get(code).get
 
+  test("board JSON preserves independent false preferences with standard and speed-adjusted animation"):
+    for
+      highlight <- List(true, false)
+      destination <- List(true, false)
+    do
+      val pref = Pref.default.copy(highlight = highlight, destination = destination)
+      for json <- List(boardPreferences(pref), boardPreferences(pref, 42.5)) do
+        assertEquals((json \ "highlight").as[Boolean], highlight)
+        assertEquals((json \ "destination").as[Boolean], destination)
+        assertEquals((json \ "moveEvent").as[Int], pref.moveEvent)
+      assertEquals((boardPreferences(pref) \ "animationDuration").as[Int], pref.animationMillis)
+      assertEquals((boardPreferences(pref, 42.5) \ "animationDuration").as[Double], 42.5)
+
   test("automatic Xiangqi notation follows the site language"):
     val pref = Pref.default.copy(pieceNotation = Pref.PieceNotation.AUTO)
     assertEquals(pref.xiangqiNotationStyle(lang("zh-CN")), NotationStyle.Chinese)

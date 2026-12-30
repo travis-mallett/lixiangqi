@@ -26,9 +26,16 @@ final class SwissStandingApi(
 
   def apply(swiss: Swiss, forPage: Int): Fu[JsObject] =
     val page = forPage.atMost(Math.ceil(swiss.nbPlayers.toDouble / perPage).toInt).atLeast(1)
-    fuccess(pageCache.getIfPresent(swiss.id -> page)).getOrElse:
-      if page == 1 then first.get(swiss.id)
-      else compute(swiss, page)
+    if swiss.isFinished then finishedPages.get(swiss.id -> page)
+    else
+      fuccess(pageCache.getIfPresent(swiss.id -> page)).getOrElse:
+        if page == 1 then first.get(swiss.id)
+        else compute(swiss, page)
+
+  // A live refresh on this or another node cannot populate a finished page.
+  private val finishedPages = cacheApi[(SwissId, Int), JsObject](512, "swiss.page.finished"):
+    _.expireAfterWrite(1.minute)
+      .buildAsyncFuture { case (id, page) => compute(id, page) }
 
   def update(res: SwissScoring.Result): Funit =
     lightUserApi
@@ -112,7 +119,7 @@ final class SwissStandingApi(
     SwissPlayer.fields { f =>
       mongo.player
         .find($doc(f.swissId -> id))
-        .sort($sort.desc(f.score))
+        .sort(f.rankingSort)
         .skip(skip)
         .cursor[SwissPlayer]()
         .list(nb)

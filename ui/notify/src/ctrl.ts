@@ -8,11 +8,16 @@ export default function makeCtrl(opts: NotifyOpts, redraw: Redraw): Ctrl {
     initiating = true,
     scrolling = false;
 
-  const readAllStorage = storage.make('notify-read-all');
+  let pending: AbortController | undefined;
+  let socketVersion = 0;
 
-  readAllStorage.listen(_ => setAllRead(false));
+  function cancelPage() {
+    pending?.abort();
+    pending = undefined;
+  }
 
-  function update(d: NotifyData) {
+  function applyPage(d: NotifyData) {
+    cancelPage();
     data = d;
     if (opts.updateUnread(data.unread) && !scrolling) attention();
     initiating = false;
@@ -21,7 +26,15 @@ export default function makeCtrl(opts: NotifyOpts, redraw: Redraw): Ctrl {
     else redraw();
   }
 
+  function update(d: NotifyData) {
+    socketVersion++;
+    applyPage(d);
+  }
+
   function bumpUnread() {
+    socketVersion++;
+    cancelPage();
+    scrolling = false;
     data = undefined; // fetch when the dropdown is opened
     opts.updateUnread('increment');
     if (opts.isVisible()) loadPage(1);
@@ -35,11 +48,31 @@ export default function makeCtrl(opts: NotifyOpts, redraw: Redraw): Ctrl {
     opts.pulse();
   }
 
-  const loadPage = (page: number) =>
-    xhrJson<NotifyData>(xhrUrl('/notify', { page: page || 1 })).then(
-      d => update(d),
-      _ => site.announce({ msg: i18n.site.failedToLoadNotifications }),
-    );
+  async function loadPage(page: number) {
+    cancelPage();
+    const request = (pending = new AbortController());
+    const readVersion = opts.readVersion();
+    let snapshot: NotifyData;
+    try {
+      snapshot = await xhrJson<NotifyData>(xhrUrl('/notify', { page }), { signal: request.signal });
+    } catch {
+      if (request.signal.aborted) return;
+      pending = undefined;
+      scrolling = false;
+      redraw();
+      site.announce({ msg: i18n.site.failedToLoadNotifications });
+      return;
+    }
+    if (request.signal.aborted) return;
+    pending = undefined;
+    // A bell read can be confirmed after this snapshot was taken. Keep the page,
+    // but don't restore its stale unread badge or replay notification sounds.
+    if (readVersion !== opts.readVersion()) {
+      snapshot.unread = 0;
+      for (const note of snapshot.pager.currentPageResults) note.read = true;
+    }
+    applyPage(snapshot);
+  }
 
   function nextPage() {
     if (!data?.pager.nextPage) return;
@@ -56,14 +89,11 @@ export default function makeCtrl(opts: NotifyOpts, redraw: Redraw): Ctrl {
   }
 
   function onShow() {
-    if (!data || data.pager.currentPage === 1) loadPage(1);
+    if (!pending && (!data || data.pager.currentPage === 1)) void loadPage(1);
   }
 
-  function setAllRead(notifyOthers = true) {
-    if (notifyOthers) {
-      readAllStorage.fire();
-      opts.setNotified();
-    }
+  function setAllRead() {
+    if (data?.unread) opts.setNotified();
     if (data) data.unread = 0;
     opts.updateUnread(0);
     redraw();
@@ -82,8 +112,13 @@ export default function makeCtrl(opts: NotifyOpts, redraw: Redraw): Ctrl {
   };
 
   function clear() {
+    // A socket event during the POST can come from either side of the deletion.
+    const version = socketVersion;
     xhrText('/notify/clear', { method: 'post' }).then(
-      _ => update(emptyNotifyData),
+      () => {
+        if (version === socketVersion || data?.pager.nbResults === 0) applyPage(emptyNotifyData);
+        else void loadPage(1);
+      },
       _ => site.announce({ msg: i18n.site.failedToClearNotifications }),
     );
   }
@@ -98,7 +133,6 @@ export default function makeCtrl(opts: NotifyOpts, redraw: Redraw): Ctrl {
     previousPage,
     loadPage,
     onShow,
-    setAllRead,
     clear,
   };
 }

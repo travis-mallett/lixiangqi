@@ -17,6 +17,7 @@ import type PuzzleCtrl from '@/ctrl';
 import { view as keyboardView } from '@/keyboard';
 
 import actions from './actions';
+import blindMove from './blindMove';
 import chessground from './board';
 import boardMenu from './boardMenu';
 import feedbackView from './feedback';
@@ -78,7 +79,12 @@ export default function (ctrl: PuzzleCtrl): VNode {
         },
         [chessground(ctrl)],
       ),
-      hl('div.puzzle__tools', [treeView(ctrl), feedbackView(ctrl), actions(ctrl)]),
+      hl('div.puzzle__tools', [
+        site.blindMode && blindMove(ctrl),
+        treeView(ctrl),
+        feedbackView(ctrl),
+        actions(ctrl),
+      ]),
       controls(ctrl),
       session(ctrl),
       ctrl.keyboardHelp() && keyboardView(ctrl),

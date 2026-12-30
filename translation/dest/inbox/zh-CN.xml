@@ -116,6 +116,7 @@
   <string name="makeAdmin">设为管理员</string>
   <string name="removeAdmin">移除管理员身份</string>
   <string name="photosAndVideos">照片和视频</string>
+  <string name="boardFilesOnly">此处只能附加 .pgn 和 .fen 格式的棋盘文件。</string>
   <string name="file">文件</string>
   <string name="contact">联系人</string>
   <string name="poll">投票</string>

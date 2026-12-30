@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">У гульні па ліставанні</string>
   <string name="correspondenceAndUnlimited">Па ліставанні і без абмежавання часу</string>
   <string name="confirmResignationAndDrawOffers">Пацвярджаць здаччу і прапановы нічый</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Спосаб ракіроўкі</string>
-  <string name="castleByMovingTwoSquares">Караля на дзьве клеткі</string>
-  <string name="castleByMovingOntoTheRook">Караля перасунуць на ладдзю</string>
   <string name="inputMovesWithTheKeyboard">Уводзіць хады з дапамогай клавіятуры</string>
   <string name="inputMovesWithVoice">Уводзьце хады вашым голасам</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Маляваць стрэлки толькі да магчымых хадоў</string>

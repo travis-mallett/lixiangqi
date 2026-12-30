@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">ເກມແບບ Correspondence</string>
   <string name="correspondenceAndUnlimited">ເກມແບບ Correspondence ແລະ ບໍ່ຈຳກັດເວລາ</string>
   <string name="confirmResignationAndDrawOffers">ຢືນຢັນການຍອມແພ້ ແລະ ການຂໍສະເໝີ</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">ວິທີການເຂົ້າປ້ອມ (Castling)</string>
-  <string name="castleByMovingTwoSquares">ເລື່ອນຂຸນໄປສອງຕາລາງ</string>
-  <string name="castleByMovingOntoTheRook">ເລື່ອນຂຸນໄປທັບເຮືອ</string>
   <string name="inputMovesWithTheKeyboard">ປ້ອນການເດີນໝາກດ້ວຍຄີບອດ</string>
   <string name="inputMovesWithVoice">ປ້ອນການເດີນໝາກດ້ວຍສຽງ</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">ໃຫ້ລູກສອນຊີ້ໄປຫາຕາທີ່ເດີນໄດ້ເທົ່ານັ້ນ</string>

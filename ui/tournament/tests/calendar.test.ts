@@ -36,3 +36,14 @@ test('calendar includes the last day, carries overnight events and separates onl
     document.getElementById('tournament-calendar')?.remove();
   }
 });
+
+test('empty calendar links back to open tournaments', () => {
+  document.body.innerHTML = '<div id="tournament-calendar"></div>';
+  try {
+    initModule({ data: { since: null, to: null, tournaments: [] } });
+    assert.ok(document.querySelector('#tournament-calendar a[href="/tournament"]'));
+    assert.equal(document.querySelector('#tournament-calendar day'), null);
+  } finally {
+    document.getElementById('tournament-calendar')?.remove();
+  }
+});

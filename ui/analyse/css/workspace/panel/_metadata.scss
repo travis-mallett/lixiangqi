@@ -69,6 +69,7 @@
     border: none;
     background: none;
     width: 100%;
+    text-overflow: ellipsis;
 
     &:hover,
     &:focus {
@@ -85,6 +86,31 @@
     border: none;
     padding-block: 4px;
     min-width: 120px;
+  }
+
+  @container (max-width: 23rem) {
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    th:first-child {
+      width: auto;
+      padding: 0.5em 0.7em 0;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+
+    input,
+    span,
+    a {
+      padding: 0.15em 0.7em 0.5em;
+    }
+
+    select {
+      min-width: 0;
+      max-width: 100%;
+    }
   }
 }
 

@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">Прослушайте это в исполнении диктора.</string>
   <string name="whyLiveLightLibre">Живые, потому что можно играть партии и смотреть игры в реальном времени 24/7. Легковесные и свободные, потому что разрабатываются на принципах свободного программного обеспечения и не завалены проприетарным хламом, как коммерческие проекты.</string>
   <string name="whyIsLilaCalledLila">То же относится к исходному коду Lichess, %1$s, что означает li[chess in sca]la, основная часть Lichess написана на %2$s, интуитивно понятном языке программирования.</string>
-  <string name="howCanIContributeToLichess">Как я могу внести свой вклад в Lichess?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess существует на пожертвования игроков и разрабатывается командой волонтёров.</string>
-  <string name="findMoreAndSeeHowHelp">Вы можете узнать о том, как %1$s (и изучить %2$s). Если вы хотите помочь Lichess, пожертвовав свои знания и время, есть и %3$s.</string>
+  <string name="howCanIContributeToLichess">Как я могу внести свой вклад в LiXiangQi?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi существует на пожертвования игроков и разрабатывается командой волонтёров.</string>
+  <string name="findMoreAndSeeHowHelp">Вы можете узнать о том, как %1$s (и изучить %2$s). Если вы хотите помочь LiXiangQi, пожертвовав свои знания и время, есть и %3$s.</string>
   <string name="beingAPatron">стать покровителем</string>
-  <string name="breakdownOfOurCosts">отчёт о тратах</string>
+  <string name="fundingPrioritiesGuide">обзор приоритетов финансирования</string>
   <string name="otherWaysToHelp">другие способы помочь</string>
   <string name="areThereWebsitesBasedOnLichess">Есть ли другие сайты, основанные на Lichess?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">Да, это так. Многие сайты вдохновились Lichess и используют наш %1$s, %2$s и %3$s.</string>

@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Posta bidezko partidak</string>
   <string name="correspondenceAndUnlimited">Posta-xakea,  denbora-eperik gabe</string>
   <string name="confirmResignationAndDrawOffers">Etsitze eta berdinketa eskaeren baieztapena eskatu</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Endrokatzeko modua</string>
-  <string name="castleByMovingTwoSquares">Erregea bi lauki mugitu</string>
-  <string name="castleByMovingOntoTheRook">Erregea gazteluaren gainera mugitu</string>
   <string name="inputMovesWithTheKeyboard">Jokaldiak teklatuarekin sartu</string>
   <string name="inputMovesWithVoice">Egin jokaldiak zure ahotsarekin</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Marraztutako geziak legezko jokaldietara mugatu</string>

@@ -55,6 +55,7 @@ export interface Msg {
   attachmentLayout?: Record<string, AttachmentLayout>;
   welcomeUser?: string;
   boardSubmission?: BoardSubmission[];
+  boardDraftKeys?: string[];
   card?: MsgCard;
   id: string;
   user: string;

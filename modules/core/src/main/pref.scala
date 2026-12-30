@@ -12,7 +12,6 @@ trait Pref:
   val coords: Int
   val keyboardMove: Int
   val voice: Option[Int]
-  val rookCastle: Int
   val animation: Int
   val boardAnimations: Int
   val destination: Boolean

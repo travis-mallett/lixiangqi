@@ -123,9 +123,11 @@ final class NotifyApi(
       )
 
   def markAllRead(userIds: Iterable[UserId]): Funit =
-    for _ <- repo.markAllRead(userIds)
-    yield userIds.foreach:
-      unreadCountCache.put(_, fuccess(UnreadCount(0)))
+    for changed <- repo.markAllRead(userIds)
+    yield
+      userIds.foreach(unreadCountCache.put(_, fuccess(UnreadCount(0))))
+      // The page that opened the bell may have navigated before the socket batch was persisted.
+      if changed > 0 then Bus.pub(SendTos(userIds.toSet, "notificationsRead", Json.obj()))
 
   def unreadCount(userId: UserId): Fu[UnreadCount] =
     unreadCountCache.get(userId)

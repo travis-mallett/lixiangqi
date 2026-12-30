@@ -12,7 +12,7 @@ import lila.core.challenge as hub
 import lila.core.game.GameRule
 import lila.core.game.MoveTimeLimit
 import lila.core.i18n.I18nKey
-import lila.core.id.GameFullId
+import lila.core.id.{ GameAnyId, GameFullId, GamePlayerId }
 import lila.core.user.{ GameUser, WithPerf }
 import lila.rating.PerfType
 
@@ -82,6 +82,33 @@ case class Challenge(
 
   def isOpen = open.isDefined
 
+  def isMine(user: Option[UserId], anonSecret: Option[String]): Boolean = challenger match
+    case Challenger.Registered(id, _) => user.contains(id)
+    case Challenger.Anonymous(secret) => anonSecret.contains(secret)
+    case Challenger.Open => false
+
+  def isFor(anonSecret: Option[String])(using me: Option[Me]): Boolean =
+    destUserId.forall(dest => me.exists(_.is(dest))) && !isMine(me.map(_.userId), anonSecret)
+
+  def joiningColor(requested: Option[Color])(using me: Option[Me]): Option[Color] =
+    open
+      .flatMap(_.userIds)
+      .fold(requested): (first, second) =>
+        me.flatMap: player =>
+          if player.is(first) then Color.white.some
+          else if player.is(second) then Color.black.some
+          else none
+
+  def seatTaken(requested: Option[Color])(using Option[Me]): Boolean =
+    !challengerIsOpen && joiningColor(requested).map(ColorChoice.apply).has(colorChoice)
+
+  // Once someone claims an open invitation the stored choice belongs to that player.
+  def seatFor(direction: Option[Direction], requested: Option[Color])(using Option[Me]): Option[ColorChoice] =
+    direction.flatMap: dir =>
+      if dir == Direction.In && (open.exists(!_.canJoin) || seatTaken(requested)) then none
+      else if challengerIsOpen then joiningColor(requested).fold(ColorChoice.Random)(ColorChoice.apply).some
+      else colorChoice.forDirection(dir).some
+
   lazy val perfType = perfTypeOf(variant, timeControl)
 
   def anyDeclineReason = declineReason | DeclineReason.default
@@ -98,9 +125,23 @@ case class Challenge(
 
   def nonEmptyRules = rules.nonEmpty.option(rules)
 
-  def fullIdOf(game: lila.core.game.Game, direction: Direction): GameFullId =
-    game.fullIdOf:
-      if direction == Direction.Out then finalColor else !finalColor
+  // The invitation is public. Only the original challenger may recover their
+  // guest access. The other player must already have a game cookie or a matching account.
+  def participantPov(
+      game: Game,
+      user: Option[UserId],
+      anonSecret: Option[String],
+      guest: Option[GamePlayerId]
+  ): Option[Pov] =
+    if !accepted || challengerIsOpen || game.id != gameId then none
+    else
+      val owner = game.pov(finalColor)
+      if owner.player.userId != challengerUserId || !destUserId.forall(owner.opponent.userId.contains) then
+        none
+      else if isMine(user, anonSecret) then (!owner.player.isAi).option(owner)
+      else
+        val id = guest.fold(gameId.into(GameAnyId))(playerId => GameFullId(gameId, playerId).anyId)
+        Pov.forPlayer(game, id, user).filter(_.color != finalColor)
 
 object Challenge:
 
@@ -145,6 +186,22 @@ object Challenge:
     case Random extends ColorChoice(I18nKey.site.randomColor)
     case White extends ColorChoice(I18nKey.site.white)
     case Black extends ColorChoice(I18nKey.site.black)
+
+    def forDirection(direction: Direction): ColorChoice = (direction, this) match
+      case (Direction.In, White) => Black
+      case (Direction.In, Black) => White
+      case _ => this
+
+    def label(variant: lila.xiangqi.GameVariant): I18nKey =
+      import lila.xiangqi.GameVariant
+      (variant, this) match
+        case (GameVariant.Banqi, White) => I18nKey.site.banqiYouPlayFirst
+        case (GameVariant.Banqi, Black) => I18nKey.site.banqiYouPlaySecond
+        case (GameVariant.Banqi, Random) => I18nKey.site.banqiRandomSeat
+        case (GameVariant.Janggi, White) => I18nKey.site.janggiCho
+        case (GameVariant.Janggi, Black) => I18nKey.site.janggiHan
+        case _ => trans
+
   object ColorChoice:
     def apply(c: Color) = c.fold[ColorChoice](White, Black)
 
@@ -152,12 +209,6 @@ object Challenge:
     def userIdList = userIds.map { (u1, u2) => List(u1, u2) }
     def canJoin(using me: Option[Me]) =
       userIdList.forall(ids => me.exists(me => ids.exists(me.is(_))))
-    def colorFor(requestedColor: Option[Color])(using me: Option[Me]): Option[ColorChoice] =
-      userIds.fold(requestedColor.fold(ColorChoice.Random)(ColorChoice.apply).some): (u1, u2) =>
-        me.flatMap: m =>
-          if m.is(u1) then ColorChoice.White.some
-          else if m.is(u2) then ColorChoice.Black.some
-          else none
 
   private def speedOf(timeControl: TimeControl) = timeControl match
     case TimeControl.Clock(config, _) => Speed(config)

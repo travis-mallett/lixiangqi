@@ -21,6 +21,7 @@ import { watchers } from 'lib/view/watchers';
 
 import type SwissCtrl from '../ctrl';
 import type { SwissData } from '../interfaces';
+import { entryAction } from '../util';
 import * as boards from './boards';
 import header from './header';
 import playerInfo from './playerInfo';
@@ -95,7 +96,7 @@ function controls(ctrl: SwissCtrl): VNode {
 }
 
 function nextRound(ctrl: SwissCtrl): VNode | undefined {
-  if (!ctrl.opts.schedule || ctrl.data.nbOngoing || ctrl.data.round === 0) return;
+  if (ctrl.data.finishing || !ctrl.opts.schedule || ctrl.data.nbOngoing || ctrl.data.round === 0) return;
   return hl(
     'form.schedule-next-round',
     {
@@ -131,21 +132,21 @@ function nextRound(ctrl: SwissCtrl): VNode | undefined {
 
 function joinButton(ctrl: SwissCtrl): VNode | undefined {
   const d = ctrl.data;
-  if (!ctrl.opts.userId)
+  const action = entryAction(d, ctrl.opts.userId);
+  if (!action) return;
+  if (action === 'signIn')
     return hl(
       'a.fbt.text.highlight',
       { attrs: { href: '/login?referrer=' + window.location.pathname, 'data-icon': licon.PlayTriangle } },
       i18n.site.signIn,
     );
 
-  if (d.joinTeam)
+  if (action === 'joinTeam')
     return hl(
       'a.fbt.text.highlight',
       { attrs: { href: `/team/${d.joinTeam}`, 'data-icon': licon.Group } },
       i18n.team.joinTeam,
     );
-
-  if (!d.canJoin && (d.me?.absent || !d.me)) return;
 
   if (ctrl.joinSpinner) return spinnerVdom();
 
@@ -156,18 +157,12 @@ function joinButton(ctrl: SwissCtrl): VNode | undefined {
     } else ctrl.join();
   };
 
-  if (d.me && d.status !== 'finished')
-    return d.me.absent
-      ? hl(
-          'button.fbt.text.highlight',
-          { attrs: dataIcon(licon.PlayTriangle), hook: bind('click', promptEntryCodeOrJoin, ctrl.redraw) },
-          i18n.site.join,
-        )
-      : hl(
-          'button.fbt.text',
-          { attrs: dataIcon(licon.FlagOutline), hook: bind('click', ctrl.withdraw, ctrl.redraw) },
-          i18n.site.withdraw,
-        );
+  if (action === 'withdraw')
+    return hl(
+      'button.fbt.text',
+      { attrs: dataIcon(licon.FlagOutline), hook: bind('click', ctrl.withdraw, ctrl.redraw) },
+      i18n.site.withdraw,
+    );
 
   return hl(
     'button.fbt.text.highlight',

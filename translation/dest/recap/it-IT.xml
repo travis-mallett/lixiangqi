@@ -38,9 +38,6 @@
   <string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">fa\' attenzione</string>
   <string name="thanksTitle">Grazie per aver giocato su Lichess!</string>
   <string name="thanksHaveAGreat" comment="%s is the next year">Siamo contenti che tu sia qui. Ti auguriamo un buon %s!</string>
-  <string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">I %1$s di Lichess quest\'anno sono stati di %2$s.</string>
-  <string name="patronCosts" comment="It is a link to lichess.org/costs">costi</string>
-  <string name="patronCharity">LiXiangQi è un progetto comunitario gratuito e open source, realizzato da volontari e sostenuto dalle donazioni.</string>
   <string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Se ti abbiamo intrattenuto quest\'anno, o credi nel nostro lavoro, per favore %s!</string>
   <string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">aiutaci con una donazione</string>
   <string name="shareableTitle" comment="%s is the current year">Il riassunto del mio %s</string>

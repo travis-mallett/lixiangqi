@@ -1,27 +1,22 @@
 package lila.swiss
 
+import java.nio.charset.StandardCharsets.UTF_8
 import reactivemongo.api.bson.*
+
+import lila.core.chess.Rank
+import lila.core.swiss.Ranking
 
 import lila.db.dsl.{ *, given }
 import lila.mon.extensions.*
 
-final private class SwissScoring(mongo: SwissMongo)(using Scheduler, Executor):
+final private class SwissScoring(mongo: SwissMongo)(using Executor):
 
   import BsonHandlers.given
 
-  def compute(id: SwissId): Fu[Option[SwissScoring.Result]] =
-    sequencer(id).monSuccess(lila.mon.swiss.scoringGet)
-
-  private val sequencer = scalalib.actor.AskPipelines[SwissId, Option[SwissScoring.Result]](
-    compute = recompute,
-    expiration = 1.minute,
-    timeout = 10.seconds,
-    name = "swiss.scoring"
-  )
-
-  private def recompute(id: SwissId): Fu[Option[SwissScoring.Result]] =
+  def compute(id: SwissId, finishing: Boolean = false): Fu[Option[SwissScoring.Result]] =
     mongo.swiss
       .byId[Swiss](id)
+      .dmap(_.filter(s => s.isNotFinished && s.isFinishing == finishing))
       .flatMapz: swiss =>
         for
           (prevPlayers, pairings) <- fetchPlayers(swiss).zip(fetchPairings(swiss))
@@ -29,37 +24,32 @@ final private class SwissScoring(mongo: SwissMongo)(using Scheduler, Executor):
           sheets = SwissSheet.many(swiss, prevPlayers, pairingMap)
           withSheets = prevPlayers.zip(sheets).map(SwissSheet.OfPlayer.withSheetPoints)
           players = SwissScoring.computePlayers(swiss.round, withSheets, pairingMap)
-          _ <- SwissPlayer.fields: f =>
-            prevPlayers
-              .zip(players)
-              .withFilter(_ != _)
-              .map: (_, player) =>
-                mongo.player.update
-                  .one(
-                    $id(player.id),
-                    $set(
-                      f.points -> player.points,
-                      f.tieBreak -> player.tieBreak,
-                      f.performance -> player.performance,
-                      f.score -> player.score
-                    )
-                  )
-              .parallelVoid
+          // Final scores are written once, in the same transaction as placements.
+          _ <- (!finishing).so:
+            prevPlayers.zip(players).withFilter(_ != _).map((_, player) => saveLiveScore(player)).parallelVoid
         yield SwissScoring
           .Result(
             swiss,
-            players.zip(sheets).sortBy(-_._1.score.value),
+            SwissScoring.leaderboard(players.zip(sheets)),
             players.mapBy(_.userId),
             pairingMap
           )
           .some
       .monSuccess(lila.mon.swiss.scoringRecompute)
 
+  // A refresh that began while the game was live can finish after its event queue timed out.
+  def saveLiveScore(player: SwissPlayer): Funit =
+    mongo.player.update
+      .one(
+        $id(player.id) ++ $doc(SwissPlayer.Fields.finalRank.$exists(false)),
+        SwissScoring.scoreUpdate(player, None)
+      )
+      .void
+
   private def fetchPlayers(swiss: Swiss) =
     SwissPlayer.fields: f =>
       mongo.player
         .find($doc(f.swissId -> swiss.id))
-        .sort($sort.asc(f.score))
         .cursor[SwissPlayer]()
         .listAll()
 
@@ -70,12 +60,37 @@ final private class SwissScoring(mongo: SwissMongo)(using Scheduler, Executor):
 
 private object SwissScoring:
 
+  def scoreUpdate(player: SwissPlayer, rank: Option[Int]): Bdoc =
+    import BsonHandlers.given
+    SwissPlayer.fields: f =>
+      val fields = $doc(
+        f.points -> player.points,
+        f.tieBreak -> player.tieBreak,
+        f.score -> player.score,
+        f.finalRank -> rank
+      )
+      player.performance match
+        case Some(performance) => $set(fields ++ $doc(f.performance -> performance))
+        case None => $set(fields) ++ $unset(f.performance)
+
+  // Match the simple BSON string order used by Fields.rankingSort, including non-BMP names.
+  def leaderboard(entries: List[(SwissPlayer, SwissSheet)]) =
+    entries.sortWith:
+      case ((a, _), (b, _)) =>
+        if a.score != b.score then a.score.value > b.score.value
+        else
+          java.util.Arrays.compareUnsigned(a.userId.value.getBytes(UTF_8), b.userId.value.getBytes(UTF_8)) < 0
+
   case class Result(
       swiss: Swiss,
       leaderboard: List[(SwissPlayer, SwissSheet)],
       playerMap: SwissPlayer.PlayerMap,
       pairings: SwissPairing.PairingMap
   ):
+    lazy val ranking: Ranking = leaderboard.mapWithIndex { case ((player, _), i) =>
+      player.userId -> Rank(i + 1)
+    }.toMap
+
     def countOngoingPairings: Int = leaderboard
       .collect:
         case (player, _) if player.present => player.userId

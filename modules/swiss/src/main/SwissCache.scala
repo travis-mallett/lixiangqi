@@ -17,9 +17,9 @@ final class SwissCache(
 
     def clear(id: SwissId) = cache.invalidate(id)
     export cache.get as byId
-    def notFinishedById(id: SwissId) = byId(id).dmap(_.filter(_.isNotFinished))
+    def notFinishedById(id: SwissId) = byId(id).dmap(_.filter(_.acceptsChanges))
     def createdById(id: SwissId) = byId(id).dmap(_.filter(_.isCreated))
-    def startedById(id: SwissId) = byId(id).dmap(_.filter(_.isStarted))
+    def startedById(id: SwissId) = byId(id).dmap(_.filter(s => s.isStarted && !s.isFinishing))
 
   val name = cacheApi.sync[SwissId, Option[String]](
     name = "swiss.name",

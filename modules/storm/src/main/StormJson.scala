@@ -54,7 +54,6 @@ object StormJson:
   given Writes[lila.core.pref.Pref] = Writes { p =>
     Json.obj(
       "coords" -> p.coords,
-      "rookCastle" -> p.rookCastle,
       "destination" -> p.destination,
       "moveEvent" -> p.moveEvent,
       "highlight" -> p.highlight,

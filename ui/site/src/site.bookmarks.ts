@@ -93,6 +93,12 @@ export function initModule() {
   filterBar.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
   function showFolders(result: Results) {
+    const names = new Set<string>();
+    const duplicates = new Set<string>();
+    for (const { name } of result.folders) {
+      if (names.has(name)) duplicates.add(name);
+      names.add(name);
+    }
     const select = el('select');
     select.setAttribute('aria-label', t.bookmarkFolders);
     const choose = (id?: string) => {
@@ -114,6 +120,7 @@ export function initModule() {
         licon.Pencil,
       );
     const row = (title: string, count: number, folder?: Folder, id = folder?.id) => {
+      if (folder?.description && duplicates.has(title)) title += ' · ' + folder.description;
       const active = id === query.folder;
       const label = button(title, () => choose(id), 'bookmark-folder');
       label.replaceChildren(el('span', '', title), el('small', '', numberFormat(count)));
@@ -178,12 +185,33 @@ export function initModule() {
       for (const box of checks) box.checked = check.checked;
       updateSelection();
     };
-    const rows = result.items.map(item =>
-      card(item, query.sort === 'edited', () => editBookmark(item, result.folders, refresh), updateSelection),
-    );
+    const rows = result.items.map(item => {
+      const edit = async () => {
+        // A nested folder save must not replace the trigger while the outer editor is open.
+        let changed = false;
+        await editBookmark(item, result.folders, () => {
+          changed = true;
+        });
+        if (changed) refresh();
+      };
+      const row = card(item, query.sort === 'edited', edit, updateSelection);
+      row.dataset.id = item.id;
+      return row;
+    });
     const checks = rows.map(row => row.querySelector('input')!);
+    // Capture the current focus after the request. A user may have moved to a different card.
+    const focused = document.activeElement?.closest<HTMLElement>('.bookmark-card');
+    const prior =
+      focused && items.contains(focused) && document.activeElement?.matches('button.bookmark')
+        ? [...items.children].indexOf(focused)
+        : -1;
     destroyMiniBoards(items);
     items.replaceChildren(...rows);
+    if (prior >= 0) {
+      const row =
+        rows.find(row => row.dataset.id === focused?.dataset.id) ?? rows[Math.min(prior, rows.length - 1)];
+      (row?.querySelector<HTMLButtonElement>('button.bookmark') ?? search).focus();
+    }
     if (items.querySelector('[data-three-kingdoms-position]'))
       void site.asset.loadEsm('threeKingdoms.mini').then(() => pubsub.emit('content-loaded', items));
     bulk.replaceChildren(el('label', '', check, count), actions);

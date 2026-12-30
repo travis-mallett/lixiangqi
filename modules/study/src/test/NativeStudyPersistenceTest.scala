@@ -219,6 +219,50 @@ class NativeStudyPersistenceTest extends munit.FunSuite:
           Position.Ref(jieqiChap.id, UciPath("a4a5~chariot/c7c6~soldier/b3b10~cannon~horse"))
         )
 
+        // A broadcast can be reordered after planning. Other changes must survive a stale reset.
+        val slot = chapter.copy(id = StudyChapterId("relay001"), order = 5, root = lila.tree.Root.default)
+        waitFor(chapters.insert(slot))
+        val planned = waitFor(chapters.orderedByStudyLoadingAllInMemory(studyId)).find(_.id == slot.id).get
+        val fen = Xiangqi.startFen.replace(" w ", " b ")
+        val replacement = StudyPgnImport
+          .result(PgnStr(s"[FEN \"$fen\"]\n\ni10i9 *"), Nil)
+          .toOption
+          .get
+          .root
+          .withoutChildren
+        assertNotEquals(planned.root.fen, replacement.fen)
+        def reset(expected: Chapter) =
+          waitFor(
+            sequencer.sequenceStudyWithChapter(studyId, expected.id): current =>
+              StudyApi.resetRootIfUnchanged(chapters, expected, current.chapter, replacement)
+          )
+        def persistedSlot = waitFor(chapters.byId(slot.id)).get
+        List(
+          planned.copy(root = planned.root.copy(comments = Comments(List(comment)), shapes = shapes)),
+          planned.copy(root = root),
+          planned.copy(ownerId = contributor),
+          planned.copy(tags = Tags(List(Tag("Red", "Bob")))),
+          planned.copy(relay = Some(Chapter.relayInit))
+        ).foreach: changed =>
+          waitFor(chapters.update(changed))
+          val beforeReset = persistedSlot
+          assertEquals(reset(planned), None)
+          assertEquals(persistedSlot, beforeReset)
+        // The author's annotations can already be present when the broadcast is planned.
+        val annotated =
+          planned.copy(root = planned.root.copy(comments = Comments(List(comment)), shapes = shapes))
+        waitFor(chapters.update(annotated))
+        val annotatedPlan = persistedSlot
+        assertEquals(annotatedPlan.root.comments, Comments(List(comment)))
+        assertEquals(annotatedPlan.root.shapes, shapes)
+        val resetResult = reset(annotatedPlan)
+        assertEquals(persistedSlot, annotatedPlan)
+        assertEquals(resetResult, None)
+        waitFor(chapters.update(planned.copy(order = 6)))
+        assert(reset(planned).isDefined)
+        assertEquals(persistedSlot.root, replacement)
+        assertEquals(persistedSlot.order, 6)
+
         // Ensure strict validator still rejects invalid branch keys
         val invalidWrite = coll("chapters")(
           _.insert.one(

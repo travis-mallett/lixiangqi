@@ -119,6 +119,7 @@
   <string name="makeAdmin">مدیر کردن</string>
   <string name="removeAdmin">لغو مدیریت</string>
   <string name="photosAndVideos">عکس‌ها و ویدیوها</string>
+  <string name="boardFilesOnly">اینجا فقط می‌توانید فایل‌های صفحه با پسوند ‎.pgn یا ‎.fen را پیوست کنید.</string>
   <string name="file">فایل</string>
   <string name="poll">نظرسنجی</string>
   <string name="createPoll">ایجاد نظرسنجی</string>

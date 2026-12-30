@@ -477,6 +477,12 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
       .one[Game]
 
   def insertDenormalized(g: Game, initialFen: Option[Fen.Full] = None): Funit =
+    insertInto(coll, g, initialFen)
+
+  def insertInTransaction(db: reactivemongo.api.DB, g: Game): Funit =
+    insertInto(reactivemongo.api.TransactionCollection(db, coll), g, None)
+
+  private def insertInto(target: Coll, g: Game, initialFen: Option[Fen.Full]): Funit =
     val g2 =
       if g.ranked && !lila.core.game.RankedGame.isAuthorized(g)
       then lila.core.game.RankedGame.asCasual(g)
@@ -505,7 +511,7 @@ final class GameRepo(c: Coll)(using Executor) extends lila.core.game.GameRepo(c)
       F.checkAt -> checkAt,
       F.playingUids -> (g2.started && userIds.nonEmpty).option(userIds)
     )
-    coll.insert
+    target.insert
       .one(bson)
       .addFailureEffect:
         case wr: WriteResult if isDuplicateKey(wr) => lila.mon.game.idCollision.increment()

@@ -45,6 +45,7 @@ final class LearnUi(helpers: Helpers):
             "basePath" -> langHref(call),
             "pref" -> Json.obj(
               "coords" -> ctx.pref.coords,
+              "highlight" -> ctx.pref.highlight,
               "destination" -> ctx.pref.destination
             )
           )

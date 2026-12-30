@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">実際の発音をお聞きください。</string>
   <string name="whyLiveLightLibre">「ライブ」それは24時間無休で対戦・観戦できるから。「軽い」「自由」は Lichess がオープンソースで、他のサイトにありがちな誰かの権利とかにわずらわされないから。</string>
   <string name="whyIsLilaCalledLila">同様に、Lichess のソースコード「%1$s」は「Li(chess in sca)la」の意味で、Lichess の大部分が直感的なプログラム言語 %2$s で書かれているからです。</string>
-  <string name="howCanIContributeToLichess">どうすれば Lichess に貢献できますか？</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess の原動力はパトロンたちからの寄付とボランティアたちの働きです。</string>
+  <string name="howCanIContributeToLichess">どうすれば LiXiangQi に貢献できますか？</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi の原動力はパトロンたちからの寄付とボランティアたちの働きです。</string>
   <string name="findMoreAndSeeHowHelp">%1$s（と%2$s）についての説明があります。ボランティアとして時間とスキルで貢献したいなら %3$s があります。</string>
   <string name="beingAPatron">パトロンのなり方</string>
-  <string name="breakdownOfOurCosts">運営費用の内訳</string>
+  <string name="fundingPrioritiesGuide">資金の主な使い道</string>
   <string name="otherWaysToHelp">いろんな方法</string>
   <string name="areThereWebsitesBasedOnLichess">Lichess を基に生まれたサイトは他にありますか？</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">はい。Lichess の%1$s、%2$s、%3$sを使ったオープンソースのサイトが生まれています。</string>

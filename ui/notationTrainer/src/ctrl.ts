@@ -240,7 +240,7 @@ export default class NotationTrainerCtrl {
             participant: this.exercise.turn,
             destinations: moveDestinations(this.exercise.legalMoves),
             input: 'click',
-            showDestinations: true,
+            showDestinations: this.config.destination,
             onMove: ({ from, to }) => {
               this.ground?.setInteraction({ mode: 'display' });
               this.onMove(`${from}${to}`);

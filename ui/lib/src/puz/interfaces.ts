@@ -13,7 +13,6 @@ export interface PuzCtrl {
 export interface PuzPrefs {
   coords: Coords;
   destination: boolean;
-  rookCastle: boolean;
   moveEvent: number;
   highlight: boolean;
   animation: number;

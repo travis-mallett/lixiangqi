@@ -76,6 +76,7 @@ async function mount(page: Page, path = '/bookmarks') {
     { id: 'a', name: 'Openings', count: 3, description: 'First moves and replies' },
     { id: 'b', name: 'Endgame patterns', count: 2, description: '' },
     { id: 'c', name: 'Games to review', count: 2, description: '' },
+    { id: 'd', name: 'Openings', count: 0, description: 'Cannon variations' },
   ];
   await page.route('http://bookmarks.test/**', async route => {
     const url = new URL(route.request().url());
@@ -90,7 +91,18 @@ async function mount(page: Page, path = '/bookmarks') {
       }
       if (data.action === 'lookup')
         return route.fulfill({
-          json: { items: data.summary ? [saved] : [saved ? entries[0] : null], folders },
+          json: {
+            items: data.targets.map((target: Target) => {
+              const existing =
+                target.kind === 'position' && target.path === undefined
+                  ? entries[2]
+                  : saved
+                    ? entries[0]
+                    : null;
+              return data.summary ? !!existing : existing;
+            }),
+            folders,
+          },
         });
       if (data.action === 'save') {
         const created = !saved;
@@ -127,6 +139,140 @@ async function mount(page: Page, path = '/bookmarks') {
   return calls;
 }
 
+test('unique chapter snapshots edit the old ID while ambiguous lines save their exact path', async ({
+  page,
+}) => {
+  const calls = await mount(page, '/study');
+  const star = page.locator('.bookmark');
+  const target = {
+    kind: 'position',
+    ref: 'abcdefgh/ABCDEFGH',
+    source: 'chapter',
+    variant: 'xiangqi',
+    fen: middle,
+    ply: 2,
+    path: 'b3e3/h10g8',
+  };
+  const select = async (path: string, unique: boolean) =>
+    star.evaluate(
+      (el, params) => {
+        Object.assign(el, { matchesSnapshot: () => params.unique });
+        el.setAttribute('data-bookmark', JSON.stringify(params.target));
+      },
+      { target: { ...target, path }, unique },
+    );
+  await select(target.path, true);
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await star.click();
+  await page.getByLabel('Notes').fill('Retained snapshot');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(star).toBeEnabled();
+  expect(calls.find(c => c.action === 'edit')).toMatchObject({
+    id: entries[2].id,
+    notes: 'Retained snapshot',
+  });
+  expect(calls.some(c => c.action === 'save')).toBe(false);
+  const other = 'b3e3/b10c8';
+  await select(other, false);
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  expect(calls.filter(c => c.action === 'save')).toEqual([
+    { action: 'save', target: { ...target, path: other } },
+  ]);
+});
+
+test('keyboard bookmark actions keep the original trigger and respect a changed analysis target', async ({
+  page,
+}) => {
+  await mount(page, '/game');
+  const star = page.locator('.bookmark');
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await star.press('Enter');
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await expect(star).toBeFocused();
+  await page.getByRole('button', { name: 'Undo' }).press('Enter');
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await expect(star).toBeFocused();
+  await star.press('Enter');
+  await page.getByRole('button', { name: 'Edit' }).press('Enter');
+  await page.getByLabel('Notes', { exact: true }).press('Escape');
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(star).toBeFocused();
+  await star.press('Enter');
+  await page.getByRole('button', { name: 'Save' }).press('Enter');
+  // Native focus returns before the dialog close event releases the busy trigger.
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(star).not.toHaveAttribute('aria-busy', 'true');
+  await expect(star).toBeFocused();
+  await star.press('Enter');
+  await page.getByRole('button', { name: 'Remove bookmark' }).press('Enter');
+  await page.locator('dialog').last().getByRole('button', { name: 'Remove bookmark' }).press('Enter');
+  await expect(star).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(star).not.toHaveAttribute('aria-busy', 'true');
+  await star.press('Enter');
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+  await star.evaluate(el =>
+    el.setAttribute('data-bookmark', JSON.stringify({ kind: 'game', ref: 'efgh5678' })),
+  );
+  await page.getByRole('button', { name: 'Undo' }).press('Enter');
+  await expect(star).not.toBeFocused();
+});
+
+test('a refreshed library returns keyboard focus to the matching card and respects a later focus change', async ({
+  page,
+}) => {
+  await mount(page);
+  const cards = page.locator('.bookmark-card button.bookmark');
+  for (const index of [0, 2]) {
+    const trigger = cards.nth(index);
+    await trigger.press('Enter');
+    await page.getByLabel('Notes', { exact: true }).press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    const old = await trigger.elementHandle();
+    await page.getByRole('button', { name: 'Save' }).press('Enter');
+    await old.waitForElementState('hidden');
+    await expect(trigger).toBeFocused();
+  }
+  const gate = Promise.withResolvers<void>();
+  const started = Promise.withResolvers<void>();
+  await page.route('**/api/bookmarks', async route => {
+    if (route.request().postDataJSON().action === 'list') {
+      started.resolve();
+      await gate.promise;
+    }
+    await route.fallback();
+  });
+  await cards.first().press('Enter');
+  const old = await cards.first().elementHandle();
+  await page.getByRole('button', { name: 'Save' }).press('Enter');
+  await started.promise;
+  const search = page.locator('input[type=search]');
+  await search.focus();
+  gate.resolve();
+  await old.waitForElementState('hidden');
+  await expect(search).toBeFocused();
+});
+
+test('removing the last visible library card returns focus to search', async ({ page }) => {
+  await mount(page, '/bookmarks?type=game');
+  // Only the reload after removal should return an empty page.
+  await expect(page.locator('.bookmark-card')).toHaveCount(1);
+  await page.route('**/api/bookmarks', async route => {
+    if (route.request().postDataJSON().action === 'list')
+      return route.fulfill({ json: { items: [], folders: [], total: 0, all: 0, unfiled: 0 } });
+    await route.fallback();
+  });
+  await page.locator('.bookmark-card button.bookmark').first().press('Enter');
+  await page.getByRole('button', { name: 'Remove bookmark' }).press('Enter');
+  await page.locator('dialog').last().getByRole('button', { name: 'Remove bookmark' }).press('Enter');
+  await expect(page.locator('.bookmark-card')).toHaveCount(0);
+  await expect(page.locator('input[type=search]')).toBeFocused();
+});
+
 test('save, undo, edit and remove use explicit actions and update the game count', async ({ page }) => {
   const calls = await mount(page, '/game');
   const star = page.locator('.bookmark');
@@ -144,6 +290,7 @@ test('save, undo, edit and remove use explicit actions and update the game count
   await expect(page.getByLabel('Recent')).toBeChecked();
   await page.getByLabel('Notes').fill('<script>private</script>');
   await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.locator('dialog')).toHaveCount(0);
   await expect(star).toBeEnabled();
   await expect
     .poll(() => calls.find(c => c.action === 'edit'))
@@ -203,9 +350,35 @@ test('unavailable content and notes stay inert, mobile and desktop grids and she
     await page.getByRole('button', { name: 'Edit bookmark' }).first().click();
     const dialog = page.locator('dialog');
     await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.close-button')).toBeInViewport({ ratio: 1 });
     expect(await dialog.evaluate(node => node.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await dialog.evaluate(node => node.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
   }
+});
+
+test('folder names reject whitespace and descriptions distinguish touch choices', async ({ page }) => {
+  const calls = await mount(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'New folder' }).click();
+  const dialog = page.locator('dialog');
+  await expect(dialog.locator('.close-button')).toBeInViewport({ ratio: 1 });
+  const name = dialog.getByLabel('Name');
+  await name.fill('   ');
+  await name.press('Enter');
+  await expect(name).toBeFocused();
+  expect(await name.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true);
+  expect(calls.some(c => c.action === 'folder')).toBe(false);
+  await name.fill('Study');
+  await name.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: 'Edit bookmark' }).first().click();
+  const first = dialog.getByRole('checkbox', { name: /Openings.*First moves/ });
+  const other = dialog.getByRole('checkbox', { name: /Openings.*Cannon variations/ });
+  await expect(first).toBeChecked();
+  await expect(other).not.toBeChecked();
+  await dialog.getByText('Cannon variations').click();
+  await expect(first).toBeChecked();
+  await expect(other).toBeChecked();
 });

@@ -61,7 +61,7 @@ When a player can't be paired during a round, they receive a bye worth one point
 Add the scores of every opponent the player beats and half of the score of every opponent the player draws.</string>
   <string name="pairingsQ">How are pairings decided?</string>
   <string name="dutchSystem">Dutch system</string>
-  <string name="FIDEHandbook">WXF handbook</string>
+  <string name="FIDEHandbook">FIDE handbook</string>
   <string name="pairingsA">With the %1$s, implemented by %2$s, in accordance with the %3$s.</string>
   <string name="moreRoundsThanPlayersQ">What happens if the tournament has more rounds than players?</string>
   <string name="moreRoundsThanPlayersA">When all possible pairings have been played, the tournament will be ended and a winner declared.</string>

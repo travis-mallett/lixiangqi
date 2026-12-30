@@ -6,5 +6,9 @@
  * behavior from drifting apart.
  */
 export function horizontalMoveListScrollPosition(container: HTMLElement, active: HTMLElement): number {
-  return Math.max(0, active.offsetLeft - container.clientWidth / 2 + active.offsetWidth / 2);
+  // RTL scrollers use negative scrollLeft. Measure the delta in viewport
+  // coordinates so nested moves need not share the scroller's offset parent.
+  const move = active.getBoundingClientRect();
+  const center = container.getBoundingClientRect().left + container.clientLeft + container.clientWidth / 2;
+  return container.scrollLeft + (move.left + move.right) / 2 - center;
 }

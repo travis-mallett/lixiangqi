@@ -253,11 +253,19 @@ final class layout(helpers: Helpers, assetHelper: lila.web.ui.AssetFullHelper)(
 
   object siteHeader:
 
-    private val topnavToggle = spaceless:
-      """
-<input type="checkbox" id="tn-tg" class="topnav-toggle fullscreen-toggle" autocomplete="off" aria-label="Navigation">
-<label for="tn-tg" class="fullscreen-mask"></label>
-<label for="tn-tg" class="hbg"><span class="hbg__in"></span></label>"""
+    private def topnavToggle(using PageContext) =
+      frag(
+        input(
+          tpe := "checkbox",
+          id := "tn-tg",
+          cls := "topnav-toggle fullscreen-toggle",
+          attr("autocomplete") := "off",
+          attr("aria-controls") := "topnav",
+          aria.label := trans.web.layoutNavigation.txt()
+        ),
+        label(`for` := "tn-tg", cls := "fullscreen-mask"),
+        label(`for` := "tn-tg", cls := "hbg")(span(cls := "hbg__in"))
+      )
 
     private def privileges(using Context) =
       if Granter.opt(_.SeeReport) then

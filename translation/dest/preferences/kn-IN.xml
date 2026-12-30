@@ -43,9 +43,6 @@
   <string name="inCorrespondenceGames">ಪತ್ರವ್ಯವಹಾರ ಆಟಗಳು</string>
   <string name="correspondenceAndUnlimited">ಪತ್ರವ್ಯವಹಾರ ಮತ್ತು ಅನಿಯಮಿತ</string>
   <string name="confirmResignationAndDrawOffers">ರಾಜೀನಾಮೆಯನ್ನು ದೃಢೀಕರಿಸಿ ಮತ್ತು ಕೊಡುಗೆಗಳನ್ನು ಸೆಳೆಯಿರಿ</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">ಕ್ಯಾಸ್ಲಿಂಗ್ ವಿಧಾನ</string>
-  <string name="castleByMovingTwoSquares">ರಾಜನನ್ನು ಎರಡು ಚೌಕಗಳನ್ನು ಸರಿಸಿ</string>
-  <string name="castleByMovingOntoTheRook">ರಾಜನನ್ನು ರೂಕ್ ಮೇಲೆ ಸರಿಸಿ</string>
   <string name="inputMovesWithTheKeyboard">ಇನ್‌ಪುಟ್ ಕೀಬೋರ್ಡ್‌ನೊಂದಿಗೆ ಚಲಿಸುತ್ತದೆ</string>
   <string name="inputMovesWithVoice">ನಿಮ್ಮ ಧ್ವನಿಯೊಂದಿಗೆ ಇನ್‌ಪುಟ್ ಚಲಿಸುತ್ತದೆ</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">ಮಾನ್ಯ ಚಲನೆಗಳಿಗೆ ಬಾಣಗಳನ್ನು ಸ್ನ್ಯಾಪ್ ಮಾಡಿ</string>

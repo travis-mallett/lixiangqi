@@ -38,9 +38,6 @@
   <string name="malwareWarningCta">uqaphele</string>
   <string name="thanksTitle">Siyabonga ngokudlala ku-LiXiangQi!</string>
   <string name="thanksHaveAGreat">Siyajabula ngokuba nawe. Ube nonyaka omuhle ka-%s!</string>
-  <string name="patronCostsThisYear">%1$s ze-LiXiangQi kulo nyaka zibe ngu-%2$s.</string>
-  <string name="patronCosts">izindleko</string>
-  <string name="patronCharity">Lona ngumsebenzi womphakathi oxhaswa ngokuphelele ngeminikelo.</string>
   <string name="patronConsiderDonating">Uma sikusize wazijabulisa kulo nyaka noma ukholelwa emsebenzini wethu, sicela ucabange %s!</string>
   <string name="patronMakeDonation">ukusisekela ngomnikelo</string>
   <string name="shareableTitle">Isifinyezo sami sika-%s</string>

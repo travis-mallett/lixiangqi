@@ -35,7 +35,6 @@ export interface PuzzleOpts {
 export interface PuzzlePrefs {
   coords: Coords;
   destination: boolean;
-  rookCastle: boolean;
   moveEvent: MoveEvent;
   highlight: boolean;
   animation: {

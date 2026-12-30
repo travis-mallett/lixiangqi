@@ -119,6 +119,7 @@
   <string name="makeAdmin">Ορισμός ως διαχειριστή</string>
   <string name="removeAdmin">Αφαίρεση δικαιωμάτων διαχειριστή</string>
   <string name="photosAndVideos">Φωτογραφίες και βίντεο</string>
+  <string name="boardFilesOnly">Εδώ μπορείτε να επισυνάψετε μόνο αρχεία σκακιέρας .pgn και .fen.</string>
   <string name="file">Αρχείο</string>
   <string name="poll">Δημοσκόπηση</string>
   <string name="createPoll">Δημιουργία δημοσκόπησης</string>

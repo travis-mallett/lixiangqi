@@ -137,6 +137,9 @@ export function initModule({
     listenForResponse: (prompt, action) => {
       request = { prompt, action };
     },
+    cancelResponse: prompt => {
+      if (request?.prompt === prompt) request = undefined;
+    },
     question: (): QuestionOpts | false =>
       request
         ? {

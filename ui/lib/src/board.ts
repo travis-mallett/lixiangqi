@@ -86,6 +86,7 @@ export interface BoardPreferences {
   animationDuration?: number;
   moveEvent?: MoveEvent;
   highlight?: boolean;
+  destination?: boolean;
 }
 
 export function boardInput(preferences: BoardPreferences = {}): 'drag' | 'click' | 'both' {
@@ -133,7 +134,7 @@ export function xiangqiPlay(
     participant,
     destinations: moveDestinations(moves),
     input: boardInput(preferences),
-    showDestinations: true,
+    showDestinations: preferences.destination ?? true,
     onMove: ({ from, to }) => {
       board.setInteraction({ mode: 'display' });
       onMove(`${from}${to}`);

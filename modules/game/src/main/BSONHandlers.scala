@@ -118,19 +118,18 @@ object BSONHandlers:
       lila.mon.game.fetch.increment()
 
       val playerIds = r.str(F.playerIds)
-      val light = lightGameReader.reads(r)
-
       val startedAtPly = Ply(r.intD(F.startedAtTurn))
       val createdAt = r.date(F.createdAt)
 
-      val whitePlayer = Player.from(light, Color.white, playerIds, r.getD[Bdoc](F.whitePlayer))
-      val blackPlayer = Player.from(light, Color.black, playerIds, r.getD[Bdoc](F.blackPlayer))
       val schemaVersion = r.intO(F.xiangqiVersion)
       if !schemaVersion.contains(lila.game.Game.xiangqiSchemaVersion) then
         throw IllegalStateException(
-          s"Game ${light.id} uses unsupported domain schema ${schemaVersion.fold("legacy")(_.toString)}"
+          s"Game ${r.str(F.id)} uses unsupported domain schema ${schemaVersion.fold("legacy")(_.toString)}"
         )
       val xiangqi = r.get[Xiangqi.Game](F.xiangqi)
+      val light = lightGameReader.reads(r, xiangqi.variant)
+      val whitePlayer = Player.from(light, Color.white, playerIds, r.getD[Bdoc](F.whitePlayer))
+      val blackPlayer = Player.from(light, Color.black, playerIds, r.getD[Bdoc](F.blackPlayer))
       if xiangqi.moves.size > maxPlies.value then
         throw IllegalStateException(s"Game ${light.id} exceeds the maximum Xiangqi ply")
       val turnColor =
@@ -254,6 +253,10 @@ object BSONHandlers:
     private val emptyPlayerBuilder = lila.game.LightPlayer.builderRead($empty)
 
     def reads(r: BSON.Reader): LightGame =
+      val variant = r.str(lila.game.LightGame.nativeVariantField)
+      reads(r, lila.xiangqi.GameVariant.fromKey(variant).fold(sys.error, identity))
+
+    def reads(r: BSON.Reader, nativeVariant: lila.xiangqi.GameVariant): LightGame =
       val winC = r.boolO(F.winnerColor).map { Color.fromWhite(_) }
       val uids = ~r.getO[List[UserId]](F.playerUids)
       val (whiteUid, blackUid) = (uids.headOption.filter(_.value.nonEmpty), uids.lift(1))
@@ -269,7 +272,8 @@ object BSONHandlers:
         blackPlayer = makePlayer(F.blackPlayer, Color.Black, blackUid),
         status = r.get[Status](F.status),
         win = winC,
-        variant = chess.variant.Variant.idOrDefault(r.getO[chess.variant.Variant.Id](F.variant))
+        variant = chess.variant.Variant.idOrDefault(r.getO[chess.variant.Variant.Id](F.variant)),
+        nativeVariant = nativeVariant
       )
 
   private def clockHistory(

@@ -63,6 +63,7 @@ export class Round {
               this.game,
               this.rules,
               this.myColor()!,
+              this.bootstrap.preferences,
               () => this.render(),
               this.toggleNotes,
             );

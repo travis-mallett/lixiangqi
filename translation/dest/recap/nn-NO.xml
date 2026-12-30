@@ -34,9 +34,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">ver forsiktig</string>
 	<string name="thanksTitle">Takk for at du spela på Lichess!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Vi er glade for at du er her. Ha eit flott %s!</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Lichess\' %1$s var i år på %2$s.</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">kostnadar</string>
-	<string name="patronCharity">Vi er ein velgjerdsorganisasjon som heilt og fullt blir finansiert av donasjonar.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Hvis vi hjalp til med å underhalde deg i år, eller du har tru på arbeidet vårt, kan du vurdere %s!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">støtta oss med ein donasjon</string>
 	<string name="shareableTitle" comment="%s is the current year">Oppsummeringa mi for for %s</string>

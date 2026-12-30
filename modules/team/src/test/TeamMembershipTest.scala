@@ -7,6 +7,35 @@ import lila.db.dsl.{ *, given }
 
 final class TeamMembershipTest extends munit.FunSuite:
 
+  test("roster visibility survives creation and storage independently of admission and forum access"):
+    import lila.core.team.Access
+    import BSONHandlers.given
+    for
+      request <- List(true, false)
+      hidden <- List(true, false)
+    do
+      val (key, mapping) = TeamForm.Fields.hideMembers
+      val values = if hidden then Map(key -> "true") else Map.empty[String, String]
+      val setup = TeamSetup(
+        name = "Practice",
+        password = Option.unless(request)("entry"),
+        intro = None,
+        description = Markdown("Welcome to the practice team for new players."),
+        descPrivate = None,
+        request = request,
+        chat = Access.Members,
+        forum = Access.None,
+        hideMembers = mapping.withPrefix(key).bind(values).toOption.get,
+        flair = None,
+        gameId = GameId("abcdefgh"),
+        move = "a3 e3"
+      )
+      val team = setup.toTeam(TeamId("practice"), UserId("owner"))
+      val saved = summon[reactivemongo.api.bson.BSONDocumentHandler[Team]].readTry(bsonWriteDoc(team)).get
+      assertEquals(saved.publicMembers, !hidden)
+      assertEquals(saved.open, !request)
+      assertEquals(saved.forum, Access.None)
+
   test("account closure uses actual memberships and counts each departure once"):
     val uri = sys.env.get("LIXIANGQI_IN_PLAY_TEST_URI")
     assume(uri.isDefined)
@@ -34,6 +63,12 @@ final class TeamMembershipTest extends munit.FunSuite:
           )
         create(first, true, nowInstant.minusDays(3))
         create(second, false, nowInstant)
+        val both = List(first, second)
+        assertEquals(await(teams.filterHideMembers(both)), Set.empty[TeamId])
+        await(teams.coll.updateField($id(second), "hideMembers", true))
+        assertEquals(await(teams.filterHideMembers(both)), Set(second))
+        await(teams.coll.updateField($id(second), "hideMembers", false))
+        assertEquals(await(teams.filterHideMembers(both)), Set.empty[TeamId])
 
         assert(await(members.add(first, alice)))
         assert(await(members.add(second, alice)))
@@ -50,6 +85,7 @@ final class TeamMembershipTest extends munit.FunSuite:
         assert(!await(teams.remove(first, Some(alice))))
         assert(!await(teams.remove(second, Some(bob))))
         assert(await(teams.remove(second, Some(alice))))
+        assertEquals(await(teams.filterHideMembers(both)), Set(second))
         assert(!await(teams.remove(second, Some(alice))))
         assertEquals(await(members.removeByTeam(second)).toSet, Set(alice, bob))
         assertEquals(await(members.teamIdsByUser(alice)), Nil)

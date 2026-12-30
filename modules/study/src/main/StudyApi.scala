@@ -335,18 +335,19 @@ final class StudyApi(
 
   def resetRoot(
       studyId: StudyId,
-      chapterId: StudyChapterId,
+      expected: Chapter,
       newRoot: lila.tree.Root
   )(who: Who) =
-    sequenceStudyWithChapter(studyId, chapterId):
-      case Study.WithChapter(study, prevChapter) =>
+    sequenceStudyWithChapter(studyId, expected.id):
+      case Study.WithChapter(study, current) =>
         Contribute(who.u, study):
-          val chapter = prevChapter.copy(root = newRoot, serverEval = None).updateDenorm
-          for
-            _ <- chapterRepo.update(chapter)
-            _ = Bus.pub(lila.core.fishnet.Bus.StudyChapterDelete(List(chapter.id)))
-            _ = reloadStudy(studyId, who)
-          yield chapter.some
+          StudyApi
+            .resetRootIfUnchanged(chapterRepo, expected, current, newRoot)
+            .map: updated =>
+              updated.foreach: chapter =>
+                Bus.pub(lila.core.fishnet.Bus.StudyChapterDelete(List(chapter.id)))
+                reloadStudy(studyId, who)
+              updated
 
   def clearAnnotations(studyId: StudyId, chapterId: StudyChapterId)(who: Who) =
     sequenceStudyWithChapter(studyId, chapterId):
@@ -703,9 +704,8 @@ final class StudyApi(
             case StudyValidationException(error) =>
               sendTo(study.id)(_.validationError(error, who.sri))
               ErrorMsg(error).raise
-        _ <- data.initial.so:
-          chapterRepo.firstByStudy(study.id).flatMap(_.filter(_.isEmptyInitial).so(chapterRepo.delete))
-        _ <- doAddChapter(study, chapter, sticky, who)
+        placeholder <- initialPlaceholder(study, who, count, data.initial)
+        _ <- doAddChapter(study, chapter, sticky, who, placeholder)
       yield chapter.some
 
   def rename(studyId: StudyId, name: StudyName): Funit =
@@ -731,19 +731,39 @@ final class StudyApi(
             chapterMaker(study, data, order + index, who.u, withRatings, Some(count + index + 1))
           }
           // No mutation occurs until every supplied document is valid.
-          _ <- datas.headOption
-            .exists(_.initial)
-            .so(chapterRepo.firstByStudy(study.id).flatMap(_.filter(_.isEmptyInitial).so(chapterRepo.delete)))
-          _ <- chapters.sequentially(doAddChapter(study, _, sticky, who))
+          placeholder <- initialPlaceholder(study, who, count, datas.headOption.exists(_.initial))
+          _ <- chapters.zipWithIndex.sequentially: (chapter, index) =>
+            doAddChapter(study, chapter, sticky, who, if index == 0 then placeholder else None)
         yield chapters -> Option.empty[ErrorMsg]).recover { case StudyValidationException(error) =>
           Nil -> Some(ErrorMsg(error))
         }
 
+  // Recheck the persisted chapter inside the study sequencer. The owner may have
+  // annotated it in another tab while the first-chapter form was open.
+  private def initialPlaceholder(study: Study, who: Who, count: Int, initial: Boolean): Fu[Option[Chapter]] =
+    if initial && count == 1 && study.isOwner(who.u) then
+      chapterRepo
+        .byIdAndStudy(study.position.chapterId, study.id)
+        .map(_.filter(chapter => Study.WithChapter(study, chapter).hasInitialPlaceholder))
+    else fuccess(None)
+
   def doAddChapter(study: Study, chapter: Chapter, sticky: Boolean, who: Who): Funit =
+    doAddChapter(study, chapter, sticky, who, None)
+
+  private def doAddChapter(
+      study: Study,
+      chapter: Chapter,
+      sticky: Boolean,
+      who: Who,
+      placeholder: Option[Chapter]
+  ): Funit =
     for
       _ <- chapterRepo.insert(chapter)
       newStudy = study.withChapter(chapter)
-      _ <- if sticky then studyRepo.updateSomeFields(newStudy) else fuccess(setStudyUpdated(study))
+      _ <-
+        if sticky || placeholder.isDefined then studyRepo.updateSomeFields(newStudy)
+        else fuccess(setStudyUpdated(study))
+      _ <- placeholder.so(chapterRepo.delete)
       _ = preview.invalidate(study.id)
     yield sendTo(study.id)(_.addChapter(newStudy.position, sticky, who))
 
@@ -1074,3 +1094,17 @@ final class StudyApi(
   private def sendTo(studyId: StudyId)(f: StudySocket => StudyId => Unit): Unit =
     socket.foreach: s =>
       f(s)(studyId)
+
+object StudyApi:
+  private[study] def resetRootIfUnchanged(
+      chapterRepo: ChapterRepo,
+      expected: Chapter,
+      current: Chapter,
+      newRoot: lila.tree.Root
+  ): Fu[Option[Chapter]] =
+    // Relay planning precedes the study queue and may itself reorder chapters.
+    // Any other change invalidates the match, including new notes or moves.
+    if !current.canResetRoot || current != expected.copy(order = current.order) then fuccess(None)
+    else
+      val updated = current.copy(root = newRoot, serverEval = None).updateDenorm
+      chapterRepo.update(updated).inject(updated.some)

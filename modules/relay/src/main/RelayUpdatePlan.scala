@@ -9,6 +9,10 @@ import lila.tree.{ Branches, Node }
 object RelayUpdatePlan:
 
   case class Input(chapters: List[Chapter], games: RelayGames):
+    lazy val initialSlot: Option[Chapter] = chapters match
+      case List(only) if only.hasBlankInitialContent => Some(only)
+      case _ => None
+
     override def toString: String =
       s"Input(chapters = ${chapters.map(_.name)}, games = ${games.map(g => StudyPgnTags.names(g.tags))})"
 
@@ -23,9 +27,9 @@ object RelayUpdatePlan:
       update
         .collectFirst:
           case (chapter, game)
-              if chapter.root.children.nonEmpty &&
-                (chapter.root.fen != game.root.fen || chapter.root.ruleset != game.root.ruleset) =>
-            "Broadcast initial position or ruleset changed after moves were recorded"
+              if (chapter.root.fen != game.root.fen || chapter.root.ruleset != game.root.ruleset) &&
+                !chapter.canResetRoot =>
+            "Broadcast initial position or ruleset changed after moves or annotations were recorded"
           case (chapter, game)
               if chapter.root.children.countRecursive + addedNodes(
                 chapter.root.children,
@@ -39,8 +43,7 @@ object RelayUpdatePlan:
         .toLeft(())
 
     def isJustInitialChapterUpdate =
-      input.chapters.sizeIs == 1 &&
-        input.chapters.headOption.forall(_.isEmptyInitial) &&
+      input.initialSlot.isDefined &&
         update.sizeIs == 1 && append.isEmpty && orphans.isEmpty
 
     override def toString: String =
@@ -73,11 +76,7 @@ object RelayUpdatePlan:
         .reverse
 
     val replaceInitialChapter: Option[(RelayGame, Chapter)] =
-      chapters match
-        case List(only) if only.isEmptyInitial =>
-          // likelyMatches should be empty
-          games.headOption.map(_ -> only)
-        case _ => none
+      games.headOption.zip(input.initialSlot)
 
     val updates: List[(Chapter, RelayGame)] = replaceInitialChapter match
       case Some(initial) => List(initial.swap)
@@ -106,7 +105,17 @@ object RelayUpdatePlan:
 
   private[relay] def isSameGame(game: RelayGame, chapter: Chapter): Boolean =
     isSameGameId(game.tags, chapter.tags).getOrElse:
-      isSameGameBasedOnTags(game.tags, chapter.tags) || isSameGameBasedOnSomeTagsAndFirstMoves(game, chapter)
+      // Missing tags can compare equal, and a root alone is a prefix of every game
+      // starting there. Only a managed board or the explicit initial slot can start anonymously.
+      val identifiable =
+        chapter.relay.isDefined || chapter.root.children.nonEmpty ||
+          chapter.tags.boardNumber.exists(game.tags.boardNumber.contains) ||
+          StudyPgnTags.names(chapter.tags).exists(_.isDefined) || bothHavePlayerIds(game.tags, chapter.tags)
+      identifiable &&
+      (isSameGameBasedOnTags(game.tags, chapter.tags) || isSameGameBasedOnSomeTagsAndFirstMoves(
+        game,
+        chapter
+      ))
 
   private def isSameGameId(gameTags: Tags, chapterTags: Tags): Option[Boolean] =
     (gameTags(_.GameId), chapterTags(_.GameId)).mapN(_ == _)
@@ -134,10 +143,12 @@ object RelayUpdatePlan:
         .forall: (left, right) =>
           left.moveOption.map(_.uci) == right.moveOption.map(_.uci)
 
-  private def playerTagsMatch(gameTags: Tags, chapterTags: Tags): Boolean =
-    val bothHavePlayerIds = List(gameTags, chapterTags).forall: ts =>
+  private def bothHavePlayerIds(gameTags: Tags, chapterTags: Tags): Boolean =
+    List(gameTags, chapterTags).forall: ts =>
       RelayGame.playerIdTags.forall(side => ts(side).exists(_ != "0"))
-    if bothHavePlayerIds
+
+  private def playerTagsMatch(gameTags: Tags, chapterTags: Tags): Boolean =
+    if bothHavePlayerIds(gameTags, chapterTags)
     then allSame(RelayGame.playerIdTags)(gameTags, chapterTags)
     else allSame(RelayGame.nameTags)(gameTags, chapterTags)
 

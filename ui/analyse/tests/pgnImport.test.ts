@@ -50,6 +50,55 @@ function descendants(node: VNode): VNode[] {
   ];
 }
 
+test('the original chapter submit listener follows changes of source tab', async t => {
+  const originalAsset = site.asset;
+  const originalMatchMedia = window.matchMedia;
+  window.matchMedia = globalThis.matchMedia;
+  site.asset = { ...originalAsset, loadCssPath: async () => {} };
+  t.after(() => {
+    site.asset = originalAsset;
+    window.matchMedia = originalMatchMedia;
+  });
+  const { ctrl } = form();
+  ctrl.tab('init');
+  const formNode = descendants(view(ctrl)).find(node => node.sel === 'form.form3')!;
+  const el = document.createElement('form');
+  formNode.elm = el;
+  formNode.data!.hook!.insert!(formNode);
+  const submissions: Parameters<typeof ctrl.submit>[0][] = [];
+  t.mock.method(ctrl, 'submit', async (data: Parameters<typeof ctrl.submit>[0]) => {
+    submissions.push(data);
+  });
+  const text = '1. C8=5 h8+7 2. H2+3 *';
+  ctrl.pgn.edit(text);
+  ctrl.setTab('pgn');
+  ctrl.orientation = 'automatic';
+  el.dispatchEvent(new window.Event('submit'));
+  const pgn = submissions.at(0);
+  assert.ok(pgn);
+  assert.equal(pgn.pgn, text);
+  assert.equal(pgn.variant, undefined);
+  assert.equal(pgn.orientation, 'automatic');
+  ctrl.setTab('fen');
+  const input = document.createElement('input');
+  input.id = 'chapter-fen';
+  input.value = '2baka1R1/9/r3c4/p4R3/8p/2P6/P3P1n1P/2c3C2/4A4/2BAK1B2 w - - 0 19';
+  el.append(input);
+  el.dispatchEvent(new window.Event('submit'));
+  const fen = submissions.at(1);
+  assert.ok(fen);
+  assert.equal(fen.fen, input.value);
+  assert.equal(fen.pgn, undefined);
+  assert.equal(fen.orientation, 'red');
+  ctrl.setTab('init');
+  el.dispatchEvent(new window.Event('submit'));
+  const initial = submissions.at(2);
+  assert.ok(initial);
+  assert.equal(initial.variant, 'xiangqi');
+  assert.equal(initial.pgn, undefined);
+  assert.equal(submissions.length, 3);
+});
+
 test('editing during a pending read immediately redraws the enabled submit button', async t => {
   const originalAsset = site.asset;
   const originalMatchMedia = window.matchMedia;
@@ -145,7 +194,7 @@ test('pending file read cannot submit the previously selected notation', async t
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'auto',
+    orientation: 'automatic',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -171,7 +220,7 @@ test('failed batch import preserves input, the original file, and the open form 
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'auto',
+    orientation: 'automatic',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -198,7 +247,7 @@ test('successful import clears accepted input and original file before reopening
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'auto',
+    orientation: 'automatic',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -256,7 +305,7 @@ test('known success clears accepted content across reopen or source edits and pr
     const data = {
       name: 'Example',
       pgn: ctrl.pgn.text,
-      orientation: 'auto' as const,
+      orientation: 'automatic' as const,
       mode: 'normal' as const,
       isDefaultName: false,
     };
@@ -308,7 +357,7 @@ test('a failed import reports the previous request, retains new input, and allow
   const pending = ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'auto',
+    orientation: 'automatic',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -323,7 +372,7 @@ test('a failed import reports the previous request, retains new input, and allow
   const retry = ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'auto',
+    orientation: 'automatic',
     mode: 'normal',
     isDefaultName: false,
   });
@@ -344,7 +393,7 @@ test('confirmed success clears accepted content without cancelling an explicit r
     const pending = ctrl.submit({
       name: 'Example',
       pgn: ctrl.pgn.text,
-      orientation: 'auto',
+      orientation: 'automatic',
       mode: 'normal',
       isDefaultName: false,
     });
@@ -392,7 +441,7 @@ test('network failure retains input without retry and renders an uncertain-outco
   await ctrl.submit({
     name: 'Example',
     pgn: ctrl.pgn.text,
-    orientation: 'auto',
+    orientation: 'automatic',
     mode: 'normal',
     isDefaultName: false,
   });

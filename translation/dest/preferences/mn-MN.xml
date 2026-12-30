@@ -36,9 +36,6 @@
   <string name="inCorrespondenceGames">Бодит цагт тоглогдохгүй өрөг</string>
   <string name="correspondenceAndUnlimited">Ээлжээр нүүх (хязгааргүй)</string>
   <string name="confirmResignationAndDrawOffers">Тэнцэх, буулт хийхийг баталгаажуулах</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Сэлгээ хийх</string>
-  <string name="castleByMovingTwoSquares">Ноёноо хоёр нүүх</string>
-  <string name="castleByMovingOntoTheRook">Ноёноо тэрэгрүүгээ нүүх</string>
   <string name="inputMovesWithTheKeyboard">Гарнаас нүүдэл оруулах</string>
   <string name="yourPreferencesHaveBeenSaved">Таны шинэчлэгдсэн тохиргоо хадгалагдлаа.</string>
   <string name="notifyChallenge">Саналууд</string>

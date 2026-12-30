@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { afterEach, before, describe, mock, test } from 'node:test';
 
+import { Pubsub, pubsub } from 'lib/pubsub';
+
 import Mousetrap from '../src/mousetrap';
 
+const loadEsm = mock.fn(async (): Promise<unknown> => undefined);
 mock.module(new URL('../src/asset.ts', import.meta.url).href, {
-  namedExports: { loadEsm: async () => undefined },
+  namedExports: { loadEsm },
 });
 const { default: topBar } = await import('../src/topBar');
 const cash = await import('../../../public/javascripts/vendor/cash.min.js');
@@ -77,4 +80,50 @@ describe('header search', () => {
     pointer('pointerleave');
     assert.equal(document.activeElement, input);
   });
+});
+
+test('the bell reconciles after navigation and reconnect without overwriting newer reads', async t => {
+  document.body.innerHTML = `<header id="top">
+    <button id="notify-toggle"><span title="1 unread" data-count="1"></span></button>
+    <div id="notify-app" style="display:none"></div></header>`;
+  const badge = document.querySelector('#notify-toggle span')!;
+  let respond!: (response: Response) => void;
+  const delayed = new Promise<Response>(resolve => {
+    respond = resolve;
+  });
+  const fetch = t.mock.method(globalThis, 'fetch', async () => delayed);
+  topBar();
+  pubsub.emit('socket.open');
+  assert.equal(fetch.mock.callCount(), 1);
+  pubsub.emit('socket.in.notificationsRead');
+  assert.equal(badge.getAttribute('aria-label'), '0 unread');
+  respond(Response.json({ unread: 1 }));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(badge.getAttribute('data-count'), '0');
+  fetch.mock.mockImplementation(async () => Response.json({ unread: 2 }));
+  pubsub.emit('socket.close');
+  pubsub.emit('socket.open');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(badge.getAttribute('data-count'), '2');
+});
+
+test('a read on another tab supersedes notifications queued while loading the bell', async t => {
+  document.body.innerHTML = `<header id="top">
+    <button id="notify-toggle"><span title="1 unread" data-count="1"></span></button>
+    <div id="notify-app" style="display:none"></div></header>`;
+  const events = new Pubsub();
+  t.mock.method(pubsub, 'on', events.on);
+  const loading = Promise.withResolvers<{ update: () => void }>();
+  const update = t.mock.fn();
+  loadEsm.mock.mockImplementationOnce(() => loading.promise);
+  topBar();
+  events.emit('socket.in.notifications', { incrementUnread: true });
+  events.emit('socket.in.notifications', { incrementUnread: true });
+  events.emit('socket.in.notificationsRead');
+  loading.resolve({ update });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(update.mock.callCount(), 0);
+  events.emit('socket.in.notifications', { incrementUnread: true });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(update.mock.callCount(), 1);
 });

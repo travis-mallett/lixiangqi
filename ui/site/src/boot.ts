@@ -21,9 +21,11 @@ import { initInboxDelivery } from './inboxDelivery';
 import powertip from './powertip';
 import { updateTimeAgo, renderTimeAgo, renderLocalizedTimestamps } from './renderTimeAgo';
 import serviceWorker from './serviceWorker';
+import initTopnav from './topnav';
 import { addExceptionListeners } from './unhandledError';
 
 export function boot() {
+  initTopnav();
   initTraffic();
   const me = document.body.dataset.user;
   if (me) {

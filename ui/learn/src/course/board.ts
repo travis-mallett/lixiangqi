@@ -31,7 +31,7 @@ export default function courseBoard(ctrl: RunCtrl): VNode {
         hook: {
           insert: vnode => {
             const element = vnode.elm as HTMLElement;
-            const presentation = websiteBoardPresentation({}, 'practice', level.color);
+            const presentation = websiteBoardPresentation(ctrl.opts.pref, 'practice', level.color);
             const ground = createXiangqiBoard(element, xiangqiPosition(ctrl.fen), {
               ...presentation,
               feedback: { ...presentation.feedback, audio: false },

@@ -53,8 +53,8 @@ function request<T = { ok: true }>(action: string, data: object, signal?: AbortS
 export const bookmarks = {
   list: (query: Query, signal: AbortSignal) => request<Results>('list', query, signal),
   summary: (targets: Target[]) => request<{ items: boolean[] }>('lookup', { targets, summary: true }),
-  lookup: (target: Target) =>
-    request<{ items: (Bookmark | null)[]; folders: Folder[] }>('lookup', { targets: [target] }),
+  lookup: (targets: Target[]) =>
+    request<{ items: (Bookmark | null)[]; folders: Folder[] }>('lookup', { targets }),
   save: (target: Target) => request<{ item: Bookmark; created: boolean }>('save', { target }),
   edit: (item: Bookmark, name: string, notes: string, folders: string[]) =>
     request('edit', { id: item.id, name, notes, folders, ifEditedAt: item.editedAt }),

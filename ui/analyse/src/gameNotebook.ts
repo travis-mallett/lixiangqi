@@ -1,3 +1,4 @@
+import { throttlePromise } from 'lib/async';
 import { NotebookPlan, remainingPlan, type PremovePlan } from 'lib/game/premovePlan';
 import { makeTree, treeOps, treePath } from 'lib/tree';
 import { completeNode } from 'lib/tree/node';
@@ -42,8 +43,27 @@ export class GameNotebook extends NotebookPlan<Step> {
   private writes: Promise<boolean> = Promise.resolve(true);
   private lastSaved = '';
   private refreshing?: Promise<void>;
+  private positionStale = false;
+  private forecastStale = false;
+  private requiredVersion = 0;
+  get stale(): boolean {
+    return this.positionStale || this.forecastStale;
+  }
   get loading(): boolean {
     return !!this.refreshing;
+  }
+  override get error(): string {
+    return this.stale && !this.notesConflict && !this.saveError ? i18n.site.notebookLoadFailed : super.error;
+  }
+  override get canRetry(): boolean {
+    return this.stale ? !this.notesConflict : super.canRetry;
+  }
+  override retry(): Promise<boolean | void> | undefined {
+    if (this.positionStale) return this.load();
+    return this.forecastStale ? this.syncForecasts() : super.retry();
+  }
+  override toggleForecasts(): Promise<void> {
+    return this.stale ? Promise.resolve() : super.toggleForecasts();
   }
   recordedPath = '';
   constructor(readonly ctrl: AnalyseCtrl) {
@@ -63,13 +83,69 @@ export class GameNotebook extends NotebookPlan<Step> {
     return this.refreshing;
   }
 
+  // Refresh only the active queue. Restoring the whole notebook would move the
+  // analysis cursor and could discard private edits in progress in this tab.
+  readonly syncForecasts = (version?: number): Promise<void> => {
+    // The throttler keeps only the last request. Retain the newest invalidation
+    // even if a focus event or an older notification replaces that request.
+    this.requiredVersion = Math.max(this.requiredVersion, version ?? 0);
+    return this.refreshForecasts(version === undefined);
+  };
+
+  private readonly refreshForecasts = throttlePromise(async (force: boolean) => {
+    await this.pending;
+    await this.refreshing;
+    if (this.positionStale) {
+      if (!this.notesConflict) await this.load();
+      return;
+    }
+    if (this.guestKey || !this.canForecast) return;
+    if (!force && !this.forecastStale && this.requiredVersion <= this.forecastVersion) return;
+    const anchor = this.anchor;
+    const saved = await loadNotebook(this.ctrl.data.game.id, false).catch(() => undefined);
+    await this.pending;
+    await this.writes;
+    if (anchor !== this.anchor) return;
+    if (
+      !saved ||
+      saved.forecastVersion < this.requiredVersion ||
+      this.ctrl.data.game.turns !== saved.analysis.game.turns
+    ) {
+      this.forecastStale = true;
+      this.ctrl.redraw();
+      return;
+    }
+    this.forecastStale = false;
+    // An activation changes the live queue, not the locally staged draft.
+    if (saved.forecastVersion > this.forecastVersion) {
+      this.restoreActivePlan(saved.forecastVersion, saved.forecast?.steps ?? []);
+      if (saved.revision > this.revision) this.notesConflict = true;
+    }
+    this.ctrl.redraw();
+  });
+
   private async reload(): Promise<void> {
     this.ctrl.commentForm.flush();
-    if (!(await this.flushPlan())) throw new Error(this.error);
-    this.restore(await loadNotebook(this.ctrl.data.game.id, !!this.guestKey));
+    // A move can force a return to play while this tab has conflicting edits.
+    // Keep that tree accessible for download or explicit discard on reopening.
+    if (!(await this.flushPlan())) {
+      this.positionStale = true;
+      return;
+    }
+    let saved: NotebookResponse;
+    try {
+      saved = await loadNotebook(this.ctrl.data.game.id, !!this.guestKey);
+    } catch {
+      // Retry the complete position on focus or manual retry, even at the same queue version.
+      this.positionStale = true;
+      return;
+    }
+    this.restore(saved);
   }
 
   restore(saved: NotebookResponse): void {
+    this.positionStale = false;
+    this.forecastStale = saved.forecastVersion < this.requiredVersion;
     this.guestKey = saved.guestKey;
     this.revision = saved.revision;
     this.canForecast = saved.canForecast;
@@ -93,7 +169,9 @@ export class GameNotebook extends NotebookPlan<Step> {
     this.ctrl.tree = makeTree(
       saved.data?.root ? restoreReplayDraft(recorded, completeNode(saved.data.root)) : recorded,
     );
-    this.lastSaved = JSON.stringify(saved.data ?? {});
+    // Compare local snapshots in the same normalized representation. Replaying
+    // saved data can reorder keys and add defaults without changing any notes.
+    this.lastSaved = JSON.stringify(this.snapshot());
     this.ctrl.treeView.hidden = false;
     this.ctrl.jump(this.recordedPath);
     this.ctrl.treeView.requestAutoScroll('instant');
@@ -184,7 +262,13 @@ export class GameNotebook extends NotebookPlan<Step> {
   }
 
   candidate(path: string) {
-    if (!this.canForecast || this.protected(path) || !treePath.contains(path, this.recordedPath)) return [];
+    if (
+      this.stale ||
+      !this.canForecast ||
+      this.protected(path) ||
+      !treePath.contains(path, this.recordedPath)
+    )
+      return [];
     const nodes = this.ctrl.tree.getNodeList(path).filter(n => n.ply > this.ctrl.data.game.turns);
     if (nodes.length > 30) return [];
     return nodes.map(n => ({ ply: n.ply, uci: n.uci!, san: n.notation ?? n.uci!, fen: n.fen }));
@@ -202,6 +286,7 @@ export class GameNotebook extends NotebookPlan<Step> {
   }
 
   removeLine(path: string, apply?: () => void): Promise<void> {
+    if (this.stale) return Promise.resolve();
     const prefix = this.ctrl.tree.getNodeList(path).filter(n => n.ply > this.ctrl.data.game.turns);
     return this.stage(
       this.staged.filter(line => !prefix.every((n, i) => this.matches(line[i], n))),
@@ -224,7 +309,7 @@ export class GameNotebook extends NotebookPlan<Step> {
   }
 
   localReply(ply: number): string | undefined {
-    if (!this.guestKey || this.conflicted || this.planChanging) return;
+    if (!this.guestKey || this.positionStale || this.conflicted || this.planChanging) return;
     return this.forecasts[0]?.find(step => step.ply === ply + 1)?.uci;
   }
 
