@@ -87,8 +87,6 @@ object PrefSingleChange:
       _.copy(resizeHandle = v),
     changing(_.moveEvent): v =>
       _.copy(moveEvent = v),
-    changing(_.rookCastle): v =>
-      _.copy(rookCastle = v),
     changing(_.clockBar): v =>
       _.copy(clockBar = v == 1),
     changing(_.flairs): v =>

@@ -5,9 +5,7 @@ import play.api.libs.json.*
 /** The board package owns the theme catalog; persisted preference keys stay stable. */
 private[pref] object BoardCatalog:
   val json: JsValue =
-    val stream = Option(getClass.getResourceAsStream("/board-catalog.json"))
-      .getOrElse(throw IllegalStateException("Missing board asset catalog"))
-    scala.util.Using.resource(stream)(Json.parse)
+    lila.common.ClasspathResource.read(getClass.getClassLoader, "board-catalog.json")(Json.parse)
 
   val boards: List[BoardTheme] = (json \ "boards")
     .as[List[JsObject]]

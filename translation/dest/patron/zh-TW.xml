@@ -2,13 +2,13 @@
 <resources>
   <string name="donate">捐款</string>
   <string name="donateAsX">作為 %s 捐贈</string>
-  <string name="lichessPatron">Lichess 贊助者</string>
+  <string name="lichessPatron">LiXiangQi 贊助者</string>
   <string name="patronSince" comment="string is a date">從 %s 成為捐贈者</string>
   <string name="freeAccount">免費帳戶</string>
   <string name="becomePatron">成為 LiXiangQi 贊助者</string>
-  <string name="xBecamePatron">%s 成為了 Lichess 贊助者</string>
+  <string name="xBecamePatron">%s 成為了 LiXiangQi 贊助者</string>
   <plurals name="xIsPatronForNbMonths">
-    <item quantity="other">%1$s 已成為 Lichess 贊助者 %2$s 個月</item>
+    <item quantity="other">%1$s 已成為 LiXiangQi 贊助者 %2$s 個月</item>
   </plurals>
   <string name="newPatrons">新贊助者</string>
   <string name="freeChess">給每個人免費的象棋遊玩，永遠！</string>
@@ -17,10 +17,10 @@
   <string name="youHaveLifetime">你有了一個終身贊助者帳戶，太棒了！</string>
   <string name="patronUntil">你的贊助帳戶持續到 %s。</string>
   <string name="ifNotRenewedThenAccountWillRevert">如果未續約，您的帳號將轉為一般使用者</string>
-  <string name="weRelyOnSupport">我們依賴你們的支援才能讓 Lichess 持續下去。如果你喜歡 Lichess，請考慮捐款並且成為贊助者！</string>
+  <string name="weRelyOnSupport">我們依賴你們的支援才能讓 LiXiangQi 持續下去。如果你喜歡 LiXiangQi，請考慮捐款並且成為贊助者！</string>
   <string name="lifetime">終身</string>
   <string name="payLifetimeOnce">一次支付 %s 就能成為終身贊助者！</string>
-  <string name="lifetimePatron">終生 Lichess 贊助者</string>
+  <string name="lifetimePatron">終生 LiXiangQi 贊助者</string>
   <string name="monthly">每個月</string>
   <string name="recurringBilling">再次於月底續約，讓你的贊助者翅膀得以持續。</string>
   <string name="onetime">一次性</string>
@@ -30,19 +30,19 @@
   <string name="withCreditCard">信用卡</string>
   <string name="logInToDonate">登入以捐款</string>
   <string name="weAreSmallTeam">我們是個小團隊，你的支持能帶來巨大的影響！</string>
-  <string name="celebratedPatrons">偉大的贊助者讓 Lichess 能夠維持</string>
-  <string name="whereMoneyGoes">我捐出的錢會到哪裡?</string>
-  <string name="officialNonProfit">Lichess 是一個非營利組織嗎?</string>
+  <string name="celebratedPatrons">支持 LiXiangQi 持續運作的贊助者</string>
+  <string name="whereMoneyGoes">捐款用在哪裡？</string>
+  <string name="officialNonProfit">LiXiangQi 是非營利組織嗎？</string>
   <string name="changeMonthlySupport">我可以更改/取消我的每月支持嗎？</string>
-  <string name="contactSupport">聯絡 Lichess 支援</string>
+  <string name="contactSupport">聯絡 LiXiangQi 支援</string>
   <string name="patronFeatures">贊助者會有專屬功能嗎？</string>
-  <string name="noPatronFeatures">不會，因為 Lichess 不管對任何人都是永遠免費的。這是我們的承諾。
+  <string name="noPatronFeatures">不會，因為 LiXiangQi 不管對任何人都是永遠免費的。這是我們的承諾。
 不過贊助者們可以炫耀自己有超酷的個人資料圖示。</string>
   <string name="featuresComparison">查看詳細的功能比較</string>
   <plurals name="patronForMonths">
-    <item quantity="other">%s個月的Lichess 贊助者</item>
+    <item quantity="other">已贊助 LiXiangQi %s 個月</item>
   </plurals>
-  <string name="youSupportWith">你贊助lichess.org每個月 %s美元</string>
+  <string name="youSupportWith">你每月贊助 LiXiangQi %s。</string>
   <string name="tyvm">非常感謝您的幫助。</string>
   <string name="currentStatus">目前狀態</string>
   <string name="nextPayment">下次付款</string>
@@ -54,20 +54,35 @@
   <string name="changeMonthlyAmount">更改每月的金額 (%s)</string>
   <string name="cancelSupport">取消贊助</string>
   <string name="xOrY">%1$s 或 %2$s</string>
-  <string name="decideHowMuch">決定 Lichess 對你來說有什麼價值：</string>
+  <string name="decideHowMuch">決定 LiXiangQi 對你來說有什麼價值：</string>
   <string name="stopPayments">提取您的信用卡並停止付款：</string>
   <string name="stopPaymentsPayPal">取消PayPal 訂閱並停止付款</string>
-  <string name="noLongerSupport">不再贊助 Lichess</string>
-  <string name="viewOthers">查看其他 Lichess 贊助者</string>
+  <string name="noLongerSupport">不再贊助 LiXiangQi</string>
+  <string name="viewOthers">查看其他 LiXiangQi 贊助者</string>
   <string name="date">日期</string>
   <string name="amount">金額</string>
   <string name="transactionCompleted">您的交易已完成，您的贊助收據已透過電子郵件發送給您。</string>
   <string name="permanentPatron">您現在有一個永久的讚助者帳戶。</string>
   <string name="checkOutProfile">請確認您的個人資料頁面!</string>
-  <string name="nowLifetime">您現在是終生的 Lichess 贊助者！</string>
-  <string name="nowOneMonth">您現在是一個月的 Lichess 贊助者！</string>
-  <string name="downgradeNextMonth">一個月後，您不會再被收取費用，您的 Lichess 賬戶將恢復為普通賬戶。</string>
+  <string name="nowLifetime">您現在是終生的 LiXiangQi 贊助者！</string>
+  <string name="nowOneMonth">您現在是一個月的 LiXiangQi 贊助者！</string>
+  <string name="downgradeNextMonth">一個月後，您不會再被收取費用，您的 LiXiangQi 賬戶將恢復為普通賬戶。</string>
   <string name="changeCurrency">換算貨幣</string>
   <string name="paymentDetails">付款明细</string>
   <string name="updatePaymentMethod">更新付款方式</string>
+  <string name="fundingPriorities">隨著專案發展，我們的開支和資金運用重點也會改變。</string>
+  <string name="alphaStage">Alpha 階段（目前）</string>
+  <string name="alphaServers">伺服器費用。</string>
+  <string name="alphaTools">開發工具費用，例如 Codex 訂閱費。目前所有開發工作都由志工負責，開發人員不支薪。</string>
+  <string name="alphaAdministration">網域名稱註冊費、非營利組織設立費及其他籌備費用。</string>
+  <string name="betaStage">Beta 階段</string>
+  <string name="betaServers">隨著社群成長，增加伺服器容量。</string>
+  <string name="betaTools">持續支付開發工具費用。</string>
+  <string name="betaOutreach">刊登廣告，吸引更多棋友參與對弈，也向越南象棋社群推廣。</string>
+  <string name="betaApps">應用程式開發費及相關費用，例如 Apple Developer Program 會費。</string>
+  <string name="futureStage">未來計畫</string>
+  <string name="futureServers">添購效能更高的伺服器。我們期待有這樣的需求，因為這代表有很多人在下象棋！</string>
+  <string name="futureChina">爭取在中國發行應用程式，可能需要投入可觀的經費聘請專業公司協助。</string>
+  <string name="futureDeveloper">聘請一名全職開發人員。</string>
+  <string name="nonProfitPlans">目前還不是。我們計畫將來成立非營利組織。</string>
 </resources>

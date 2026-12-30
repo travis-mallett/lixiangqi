@@ -89,7 +89,7 @@ PlayerE 1
 يتم إضافة نقطة لكل خَصْم يهزمه اللاعب و نصف نقطة لكل خَصْم يتعادل معه اللاعب.</string>
   <string name="pairingsQ">كيف يتم تحديد اقتران ألاعبين؟</string>
   <string name="dutchSystem">النظام الألماني</string>
-  <string name="FIDEHandbook">دليل WXF</string>
+  <string name="FIDEHandbook">دليل FIDE</string>
   <string name="pairingsA">مع%1$s،التي تنفذها%2$s، وفقا ل%3$s.</string>
   <string name="moreRoundsThanPlayersQ">ماذا يحدث إذا كانت البطولة تحتوي على جولات أكثر من اللاعبين؟</string>
   <string name="moreRoundsThanPlayersA">عندما ينتهي كل المتنافسين من اللعب ستنتهي البطولة و يتم إعلان الفائز.</string>

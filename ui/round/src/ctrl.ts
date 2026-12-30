@@ -78,6 +78,26 @@ export default class RoundController implements MoveRootCtrl {
   gameAnalysis?: InGameAnalysis;
   analysisActive = false;
   analysisLoading = false;
+  private notebookUpdate?: 'position' | number;
+
+  syncForecasts(version?: number): void {
+    if (this.analysisActive) void this.gameAnalysis?.syncForecasts(version);
+    else if (this.analysisLoading && this.notebookUpdate !== 'position')
+      this.notebookUpdate = Math.max(this.notebookUpdate ?? 0, version ?? 0);
+  }
+
+  private syncNotebookPosition(returnToPlay: boolean): void {
+    if (this.analysisActive) {
+      if (returnToPlay) {
+        this.analysisActive = false;
+        void this.gameAnalysis!.close().then(saved => {
+          if (!saved) window.alert(i18n.site.notebookSaveFailed);
+        });
+        this.board.setInteraction(ground.interaction(this));
+      } else void this.gameAnalysis!.refresh().catch(() => this.redraw());
+    } else if (this.analysisLoading) this.notebookUpdate = 'position';
+  }
+
   toggleGameAnalysis = async (): Promise<void> => {
     if (
       this.analysisLoading ||
@@ -97,8 +117,9 @@ export default class RoundController implements MoveRootCtrl {
           this.analysisActive = false;
         }
       } else {
+        this.notebookUpdate = undefined;
         this.board.cancelInput();
-        this.board.cancelPremove();
+        this.cancelPremove();
         if (this.toSubmit) this.submitMove(false);
         if (this.gameAnalysis) await this.gameAnalysis.refresh();
         else {
@@ -112,7 +133,14 @@ export default class RoundController implements MoveRootCtrl {
             },
           });
         }
-        this.analysisActive = true;
+        // The initial snapshot may predate a change received while loading.
+        while (this.notebookUpdate !== undefined && game.playable(this.data)) {
+          const update = this.notebookUpdate;
+          this.notebookUpdate = undefined;
+          if (update === 'position') await this.gameAnalysis.refresh();
+          else await this.gameAnalysis.syncForecasts(update || undefined);
+        }
+        this.analysisActive = game.playable(this.data);
       }
     } catch {
       window.alert(i18n.site.notebookLoadFailed);
@@ -151,12 +179,14 @@ export default class RoundController implements MoveRootCtrl {
   loadingTimeout: number;
   redirecting = false;
   transientMove?: TransientMove;
-  private proposedMove?: SocketMove;
-  get toSubmit(): SocketMove | undefined {
-    return this.proposedMove;
+  private proposedMove?: { move: SocketMove; key: symbol };
+  get toSubmit() {
+    return this.proposedMove?.move;
   }
   set toSubmit(move: SocketMove | undefined) {
-    this.proposedMove = move;
+    if (this.proposedMove) this.voiceMove?.cancelResponse('submitMove');
+    // Replacing a pass with a move keeps the same prompt text, but needs new click handlers.
+    this.proposedMove = move && { move, key: Symbol() };
     this.transientMove?.protectNavigation(!!move || this.transientMove.current !== undefined);
   }
   goneBerserk: GoneBerserk = {};
@@ -208,9 +238,18 @@ export default class RoundController implements MoveRootCtrl {
     this.menu = toggle(false, redraw);
     if (isPlayGuideVariant(d.game.variant.key) && !d.player.spectator)
       this.playGuide = new PlayGuideCtrl(d.game.variant.key, redraw);
+    // Socket events can arrive before NVUI. Its board must outlive the initial visual vnode.
+    if (site.blindMode) {
+      const board = ground.createRoundBoard(document.createElement('div'), this);
+      this.setBoard(board);
+      window.addEventListener('pagehide', () => board.destroy(), { once: true });
+    }
     const nvuiPromise = site.blindMode && site.asset.loadEsm<NvuiPlugin>('round.nvui', { init: this });
     setTimeout(async () => {
-      if (nvuiPromise) this.nvui = await nvuiPromise;
+      if (nvuiPromise) {
+        this.nvui = await nvuiPromise;
+        this.redraw();
+      }
       this.delayedInit();
     }, 200);
 
@@ -253,8 +292,7 @@ export default class RoundController implements MoveRootCtrl {
     if (!this.board || expired === this.inputExpired) return;
     this.inputExpired = expired;
     if (expired && this.transientMove?.current === undefined) {
-      this.toSubmit = undefined;
-      this.optimisticMoveId = undefined;
+      this.clearMovePreview();
       this.board.cancelInput();
       ground.sync(this, this.stepAt(this.ply), false, { kind: 'correction' });
     } else this.board.setInteraction(ground.interaction(this));
@@ -300,9 +338,10 @@ export default class RoundController implements MoveRootCtrl {
   toggleRecordedClockPlayback = (): void => this.recordedClockPlayback?.toggle();
 
   userJump = (ply: Ply): void => {
-    this.toSubmit = undefined;
     this.board.select();
-    if (ply !== this.ply && this.jump(ply)) site.sound.saySan(this.stepAt(this.ply).san, true);
+    const previousPly = this.ply;
+    if (ply !== previousPly || this.toSubmit) this.jump(ply);
+    if (this.ply !== previousPly) site.sound.saySan(this.stepAt(this.ply).san, true);
     else this.redraw();
     this.syncRecordedClockForPly();
   };
@@ -311,12 +350,14 @@ export default class RoundController implements MoveRootCtrl {
 
   isPlaying = (): boolean => game.isPlayerPlaying(this.data);
 
-  jump = (ply: Ply): boolean => {
-    // Chat links can jump directly to the position behind an unconfirmed move.
-    if (this.toSubmit) {
-      this.toSubmit = undefined;
-      this.optimisticMoveId = undefined;
-    }
+  private clearMovePreview(): void {
+    this.toSubmit = undefined;
+    this.optimisticMoveId = undefined;
+  }
+
+  jump = (ply: Ply): void => {
+    // Even the current ply can sit behind an unconfirmed move.
+    if (this.toSubmit) this.clearMovePreview();
     ply = Math.max(util.firstPly(this.data), Math.min(this.lastPly(), ply));
     const isBackward = ply < this.ply;
     const previousFen = this.stepAt(this.ply).fen;
@@ -346,7 +387,6 @@ export default class RoundController implements MoveRootCtrl {
     this.autoScroll();
     pubsub.emit('ply', ply);
     this.pluginUpdate(s.fen);
-    return true;
   };
 
   canMove = (): boolean => this.canSubmitMove() && ground.playerArmy(this) === this.board.position().active;
@@ -378,7 +418,7 @@ export default class RoundController implements MoveRootCtrl {
   setTitle = (): void => title.set(this);
 
   actualSendMove = (data: SocketMove, meta: MoveMetadata = { premove: false }): boolean => {
-    if (!this.canSubmitMove()) {
+    if (data.revision !== this.data.moveRevision || !this.canSubmitMove()) {
       this.updateClockInput();
       return false;
     }
@@ -398,7 +438,7 @@ export default class RoundController implements MoveRootCtrl {
         }
       }
     }
-    this.socket.send('move', { ...data, revision: this.data.moveRevision }, socketOpts);
+    this.socket.send('move', data, socketOpts);
 
     this.transientMove?.register();
     this.redraw();
@@ -424,7 +464,7 @@ export default class RoundController implements MoveRootCtrl {
 
   sendMove = (orig: string, dest: string, meta: MoveMetadata): void => {
     if (this.analysisActive || this.analysisLoading) return;
-    const move: SocketMove = { u: orig + dest };
+    const move: SocketMove = { u: orig + dest, revision: this.data.moveRevision };
     if (blur.get()) move.b = 1;
     this.resign(false);
 
@@ -466,7 +506,20 @@ export default class RoundController implements MoveRootCtrl {
 
   apiMove = (o: ApiMove): true => {
     const d = this.data;
+    const previousRevision = d.moveRevision;
     const playing = this.isPlaying();
+    // A move can overtake a takeback snapshot. Never append it to the old line
+    // or let a premove run on a position we haven't reconstructed.
+    if (o.ply !== this.lastPly() + 1 || (!d.player.spectator && o.moveRevision !== previousRevision + 1)) {
+      if (this.toSubmit) this.jump(this.ply);
+      this.cancelPremove();
+      this.gameAnalysis?.disarmGuestPlan();
+      this.redraw();
+      this.socket.recover();
+      return true;
+    }
+    // Another session can play our move while a confirmation is still open.
+    if (this.toSubmit) this.clearMovePreview();
     d.moveRevision = o.moveRevision;
     d.game.turns = o.ply;
     d.game.variation = o.variation;
@@ -507,7 +560,7 @@ export default class RoundController implements MoveRootCtrl {
     d.game.threefold = !!o.threefold;
     d.game.fiftyMoves = !!o.fiftyMoves;
     const step: Step = {
-      ply: this.lastPly() + 1,
+      ply: o.ply,
       fen: o.fen,
       san: util.roundMoveNotation(o, d.pref.notationStyle),
       uci: o.uci,
@@ -523,15 +576,7 @@ export default class RoundController implements MoveRootCtrl {
     d.steps.push(step);
     const follows = this.gameAnalysis?.follows(o.ply, o.uci, o.fen);
     const reply = activeColor && follows && this.gameAnalysis?.localReply(o.ply);
-    if (this.analysisActive) {
-      if (activeColor && !follows) {
-        this.analysisActive = false;
-        void this.gameAnalysis!.close().then(saved => {
-          if (!saved) window.alert(i18n.site.notebookSaveFailed);
-        });
-        this.board.setInteraction(ground.interaction(this));
-      } else void this.gameAnalysis!.refresh().catch(() => this.redraw());
-    }
+    this.syncNotebookPosition(activeColor && !follows);
     this.reconcileBanqiBot();
     game.setOnGame(d, playedColor, true);
     this.data.forecastCount = undefined;
@@ -574,14 +619,20 @@ export default class RoundController implements MoveRootCtrl {
       // https://github.com/lichess-org/lila/issues/343
       const premovePly = this.ply;
       const premoveFen = step.fen;
+      const revision = d.moveRevision;
       setTimeout(() => {
-        if (!this.canSubmitMove() || this.ply !== premovePly || this.stepAt(this.ply).fen !== premoveFen)
+        if (
+          revision !== this.data.moveRevision ||
+          !this.canSubmitMove() ||
+          this.ply !== premovePly ||
+          this.stepAt(this.ply).fen !== premoveFen
+        )
           return;
         if (reply && this.gameAnalysis?.localReply(premovePly) === reply && !this.toSubmit) {
-          this.actualSendMove({ u: reply }, { premove: true });
+          this.actualSendMove({ u: reply, revision }, { premove: true });
           return;
         }
-        if (this.nvui) this.nvui.playPremove();
+        if (this.nvui) this.nvui.playPremove(previousRevision);
         else if (!this.board.playPremove()) {
           this.showYourMoveNotification();
         }
@@ -597,6 +648,7 @@ export default class RoundController implements MoveRootCtrl {
 
   reload = (d: RoundData, recovering = false): void => {
     const newlyFinished = game.playable(this.data) && !game.playable(d);
+    const previous = this.data;
     const posChanged =
       d.moveRevision !== this.data.moveRevision ||
       d.steps.length !== this.data.steps.length ||
@@ -636,11 +688,34 @@ export default class RoundController implements MoveRootCtrl {
     const keepPreview =
       samePosition && !this.inputExpired && (!!this.toSubmit || this.transientMove?.current !== undefined);
     if (!keepPreview) {
-      this.optimisticMoveId = undefined;
-      this.toSubmit = undefined;
+      this.clearMovePreview();
       if (posChanged || !this.replaying()) ground.reload(this);
     }
-    if (posChanged) this.board.cancelPremove();
+    if (posChanged) {
+      this.cancelPremove();
+      if (this.gameAnalysis || this.analysisLoading) {
+        // Guest plans keep running after closing the panel. Check each missed move, but
+        // never play a reply from a snapshot. A takeback can return to the same FEN.
+        const offset = previous.steps.length;
+        const added = d.steps.length - offset;
+        const advanced =
+          added > 0 &&
+          d.moveRevision === previous.moveRevision + added &&
+          d.steps[offset - 1].fen === util.lastStep(previous).fen;
+        if (!advanced) this.gameAnalysis?.disarmGuestPlan();
+        const deviated =
+          !advanced ||
+          d.steps.slice(offset).some(step => {
+            if (!step.uci) {
+              this.gameAnalysis?.disarmGuestPlan();
+              return true;
+            }
+            const follows = this.gameAnalysis?.follows(step.ply, step.uci, step.fen);
+            return !follows && plyColor(step.ply) === d.player.color;
+          });
+        this.syncNotebookPosition(deviated);
+      }
+    } else if (recovering) this.syncForecasts();
     this.setTitle();
     this.moveOn.next();
     this.setQuietMode();
@@ -670,13 +745,12 @@ export default class RoundController implements MoveRootCtrl {
       return;
     }
     d.player.blindfold = false;
-    if (this.nvui) this.nvui.premoveInput = '';
+    this.nvui?.cancelPremove();
     d.expiration = undefined;
     clearTimeout(this.expirationTimer);
     this.transientMove?.clear();
-    this.toSubmit = undefined;
     const finalTransition = this.optimisticMoveId ? 'correction' : 'jump';
-    this.optimisticMoveId = undefined;
+    this.clearMovePreview();
     this.ply = this.lastPly();
     const finalStep = util.lastStep(d);
     d.game.fen = finalStep.fen;
@@ -898,13 +972,20 @@ export default class RoundController implements MoveRootCtrl {
     }
   };
 
-  question = (): QuestionOpts | false => {
-    if (this.toSubmit) {
-      setTimeout(() => this.voiceMove?.listenForResponse('submitMove', this.submitMove));
+  question = (): (QuestionOpts & { key?: symbol }) | false => {
+    const proposal = this.proposedMove;
+    if (proposal) {
+      const answer = (yes: boolean) => {
+        if (this.proposedMove === proposal) this.submitMove(yes);
+      };
+      setTimeout(() => {
+        if (this.proposedMove === proposal) this.voiceMove?.listenForResponse('submitMove', answer);
+      });
       return {
+        key: proposal.key,
         prompt: i18n.site.confirmMove,
-        yes: { action: () => this.submitMove(true) },
-        no: { action: () => this.submitMove(false), text: i18n.site.cancel },
+        yes: { action: () => answer(true) },
+        no: { action: () => answer(false), text: i18n.site.cancel },
       };
     } else if (this.data.player.proposingTakeback) {
       this.voiceMove?.listenForResponse('cancelTakeback', this.cancelTakebackPreventDraws);
@@ -936,9 +1017,14 @@ export default class RoundController implements MoveRootCtrl {
     notify(text);
   }
 
+  private cancelPremove(): void {
+    this.board.cancelPremove();
+    this.nvui?.cancelPremove();
+  }
+
   takebackYes = (): void => {
     this.socket.sendLoading('takeback-yes');
-    this.board.cancelPremove();
+    this.cancelPremove();
   };
 
   resign = (v: boolean, immediately?: boolean): void => {
@@ -1008,9 +1094,11 @@ export default class RoundController implements MoveRootCtrl {
     this.toSubmit = undefined;
     this.setLoading(true, 300);
 
-    if (v) {
-      if (this.actualSendMove(submit)) site.sound.play('confirmation');
-    } else this.jump(this.ply);
+    if (v && this.actualSendMove(submit)) site.sound.play('confirmation');
+    else {
+      this.optimisticMoveId = undefined;
+      this.jump(this.ply);
+    }
   };
 
   private readonly onChange = () => {

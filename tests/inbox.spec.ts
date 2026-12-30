@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { boardThemeCss } from './fixtures/board-theme';
 
 const { build } = createRequire(resolve('ui/.build/package.json'))('esbuild');
+const clipId = 'c'.repeat(32);
 let server: Server, origin: string, script: string;
 const translations = Object.fromEntries(
   ['site', 'inbox', 'timeago', 'challenge'].map(name => {
@@ -53,7 +54,29 @@ test.beforeAll(async () => {
     })
   ).outputFiles[0].text;
   server = createServer((request, response) => {
-    const path = new URL(request.url, 'http://localhost').pathname;
+    const url = new URL(request.url ?? '/', 'http://localhost');
+    const path = url.pathname;
+    // WebKit can request media ranges outside page.route. Serve them on the page origin.
+    if (path === `/attachment/msg/item/${clipId}`) {
+      const clip = readFileSync('tests/fixtures/inbox-clip.mp4');
+      if (url.searchParams.has('meta'))
+        return response
+          .writeHead(200, { 'Content-Type': 'application/json' })
+          .end(JSON.stringify({ name: 'game.mov', size: clip.length, mime: 'video/mp4' }));
+      response.setHeader('Content-Type', 'video/mp4');
+      response.setHeader('Accept-Ranges', 'bytes');
+      const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? '');
+      if (!range) return response.writeHead(200, { 'Content-Length': clip.length }).end(clip);
+      const first = Number(range[1]);
+      const last = Math.min(clip.length - 1, range[2] ? Number(range[2]) : clip.length - 1);
+      if (first > last) return response.writeHead(416, { 'Content-Range': `bytes */${clip.length}` }).end();
+      return response
+        .writeHead(206, {
+          'Content-Range': `bytes ${first}-${last}/${clip.length}`,
+          'Content-Length': last - first + 1,
+        })
+        .end(clip.subarray(first, last + 1));
+    }
     const asset = path.startsWith('/assets/')
       ? path.slice(8)
       : path.startsWith('/hashed/')
@@ -152,8 +175,12 @@ for (const [width, theme] of [
     const row = room.locator('[data-message-id="theirs"]');
     const photo = row.locator('.msg-avatar-photo');
     await expect(photo).toBeVisible();
-    const size = await photo.boundingBox();
-    expect(size!.width).toBe(size!.height);
+    await expect(photo).toHaveCSS('width', '28px');
+    await expect(photo).toHaveCSS('height', '28px');
+    // Subtracting fractional viewport positions can lose precision in Firefox.
+    const size = (await photo.boundingBox())!;
+    expect(size.width).toBeCloseTo(28, 4);
+    expect(size.height).toBeCloseTo(28, 4);
     await expect(photo).toHaveCSS('border-radius', '50%');
     for (const [target, name] of [
       [photo, 'alice'],
@@ -593,6 +620,19 @@ async function inbox(
   return {
     errors,
     requests,
+    addExpiredSentMessage: async () => {
+      messages.push({
+        id: 'expired',
+        user: 'me',
+        text: 'Yesterday’s game',
+        date: now - 25 * 3600000,
+        revision: 0,
+        history: [],
+        reactions: [],
+      });
+      await page.evaluate(() => (window as any).inboxSocketOpen());
+      await expect(page.locator('[data-message-id="expired"]')).toBeVisible();
+    },
     deliver: (id: string) => {
       const message = messages.find(m => m.id === id);
       message.deliveredAt = Date.now();
@@ -809,6 +849,15 @@ for (const width of [320, 960, 1440]) {
         await page
           .locator('.lobby__global-chat')
           .screenshot({ path: info.outputPath('signed-out-chat.png') });
+        await page.evaluate(() => {
+          document.documentElement.className =
+            document.body.className =
+            document.body.dataset.theme =
+              'light';
+        });
+        await page
+          .locator('.lobby__global-chat')
+          .screenshot({ path: info.outputPath('signed-out-chat-light.png') });
       }
       expect(new URL(page.url()).pathname).toBe('/fixture');
       expect(errors).toEqual([]);
@@ -985,7 +1034,7 @@ test.describe('touch Inbox', () => {
 test('edits expose history; reactions and deletion after read update both bubble and menu', async ({
   page,
 }) => {
-  const { errors } = await inbox(page, 1440);
+  const { errors, requests } = await inbox(page, 1440);
   const mine = page.locator('[data-message-id="mine"]');
   await mine.click({ button: 'right' });
   await page.getByRole('dialog').getByRole('button', { name: 'Edit', exact: true }).click();
@@ -1012,11 +1061,14 @@ test('edits expose history; reactions and deletion after read update both bubble
   await page.getByRole('button', { name: 'Delete for everyone', exact: true }).click();
   await expect(mine).toContainText('This message was deleted');
   await expect(mine).not.toContainText('horse move');
+  expect(requests.filter(r => r.fields.action === 'deleteEveryone').map(r => r.path)).toEqual([
+    '/inbox/alice/messages/mine',
+  ]);
   expect(errors).toEqual([]);
 });
 
 test('pins, searchable emoji, multi-select and delete for me', async ({ page }) => {
-  const { errors, requests } = await inbox(page, 1440);
+  const { errors, requests, addExpiredSentMessage } = await inbox(page, 1440);
   const incoming = page.locator('[data-message-id="theirs"]');
   await incoming.click({ button: 'right' });
   await page.getByRole('button', { name: 'Pin', exact: true }).click();
@@ -1029,15 +1081,31 @@ test('pins, searchable emoji, multi-select and delete for me', async ({ page }) 
   await page.getByRole('searchbox', { name: 'Search emoji' }).fill('horse face');
   await page.getByRole('button', { name: 'horse face', exact: true }).click();
   await expect(incoming.locator('.msg-reactions')).toContainText('🐴');
+  await addExpiredSentMessage();
   await incoming.click({ button: 'right' });
+  await expect(
+    page.getByRole('dialog').getByRole('button', { name: /Delete message|Remove message/ }),
+  ).toHaveCount(0);
   await page.getByRole('dialog').getByRole('button', { name: 'Select', exact: true }).click();
+  const selection = page.locator('.msg-selection-bar');
+  await expect(selection).toContainText('1 selected');
+  await expect(selection.getByRole('button', { name: /Delete message|Remove message/ })).toHaveCount(0);
   await page.locator('[data-message-id="mine"]').click();
+  await expect(selection).toContainText('2 selected');
+  await expect(selection.getByRole('button', { name: /Delete message|Remove message/ })).toHaveCount(0);
+  await incoming.click();
+  await page.locator('[data-message-id="expired"]').click();
   await expect(page.locator('.msg-selection-bar')).toContainText('2 selected');
   await page.locator('.msg-selection-bar').getByRole('button', { name: 'Delete message' }).click();
   await expect(page.getByRole('button', { name: 'Delete for everyone', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Delete for me', exact: true }).click();
-  await expect(page.locator('.msg-row')).toHaveCount(0);
-  expect(requests.filter(r => r.fields.action === 'deleteMe')).toHaveLength(2);
+  await expect(page.locator('.msg-row')).toHaveCount(1);
+  await expect(incoming).toBeVisible();
+  expect(requests.filter(r => r.fields.action === 'deleteMe').map(r => r.path)).toEqual([
+    '/inbox/alice/messages/expired',
+    '/inbox/alice/messages/mine',
+  ]);
+  expect(requests.some(r => ['deleteEveryone', 'remove'].includes(r.fields.action))).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -1316,13 +1384,7 @@ for (const [count, width] of [
 }
 
 test('a delivered clip opens the authenticated MP4 in the lightbox', async ({ page }) => {
-  const clip = readFileSync('tests/fixtures/inbox-clip.mp4');
-  await page.route('**/attachment/msg/item/**', route =>
-    new URL(route.request().url()).searchParams.has('meta')
-      ? route.fulfill({ json: { name: 'game.mov', size: clip.length, mime: 'video/mp4' } })
-      : route.fulfill({ body: clip, contentType: 'video/mp4' }),
-  );
-  const { errors } = await inbox(page, 768, false, [attachmentId(1)]);
+  const { errors } = await inbox(page, 768, false, [clipId]);
   await page.locator('.msg-video-tile').click();
   const dialog = page.getByRole('dialog');
   const player = dialog.locator('video');
@@ -1988,6 +2050,7 @@ test('older contacts and live folder settings survive an independent conversatio
   await inbox(page, 1000);
   const initial = await page.evaluate(() => (window as any).fixture);
   const cursor = { before: initial.contacts[1].lastMsg.date, id: 'bob/me' };
+  initial.contacts[1].lastMsg.text = 'Refreshed practice notes';
   await page.route(
     url => url.pathname === '/inbox',
     route => {
@@ -2015,10 +2078,11 @@ test('older contacts and live folder settings survive an independent conversatio
       return route.fulfill({ json: { ...initial, contactsNext: cursor } });
     },
   );
-  const refreshed = page.waitForResponse(r => new URL(r.url()).pathname === '/inbox');
   await page.evaluate(() => (window as any).inboxEvent('msgInbox', { user: 'carol' }));
-  await refreshed;
   const side = page.locator('.msg-app__side');
+  // The pagination cursor is installed when the refresh is applied, after the headers arrive.
+  const bob = side.getByRole('button', { name: 'Bob' });
+  await expect(bob).toContainText('Refreshed practice notes');
   await side.locator('.msg-app__contacts').dispatchEvent('scroll');
   await expect(side.getByRole('button', { name: 'Carol' })).toBeVisible();
   let release!: () => void;
@@ -2038,7 +2102,7 @@ test('older contacts and live folder settings survive an independent conversatio
     },
   );
   const reading = page.waitForRequest(r => new URL(r.url()).pathname === '/inbox/bob');
-  await side.getByRole('button', { name: 'Bob' }).click();
+  await bob.click();
   await reading;
   await page.evaluate(() =>
     (window as any).inboxEvent('msgInbox', {

@@ -118,6 +118,7 @@
   <string name="makeAdmin">Nommer administrateur</string>
   <string name="removeAdmin">Retirer les droits d’administration</string>
   <string name="photosAndVideos">Photos et vidéos</string>
+  <string name="boardFilesOnly">Seuls les fichiers de plateau .pgn et .fen peuvent être joints ici.</string>
   <string name="file">Fichier</string>
   <string name="contact">Contact</string>
   <string name="poll">Sondage</string>

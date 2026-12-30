@@ -2,6 +2,16 @@ package lila.pref
 
 import play.api.libs.json.*
 
+// Missing board options use the renderer's defaults. Explicitly disabled aids must survive serialization.
+def boardPreferences(p: lila.core.pref.Pref): JsObject = boardPreferences(p, p.animationMillis)
+
+def boardPreferences(p: lila.core.pref.Pref, animationDuration: Double): JsObject = Json.obj(
+  "animationDuration" -> animationDuration,
+  "moveEvent" -> p.moveEvent,
+  "highlight" -> p.highlight,
+  "destination" -> p.destination
+)
+
 def toJson(p: Pref, lichobileCompat: Boolean) = Json.obj(
   "appearance" -> p.appearance,
   "autoThreefold" -> p.autoThreefold,
@@ -36,7 +46,6 @@ def toJson(p: Pref, lichobileCompat: Boolean) = Json.obj(
   "zen" -> p.zen,
   "ratings" -> p.ratings,
   "moveEvent" -> p.moveEvent,
-  "rookCastle" -> p.rookCastle,
   "flairs" -> p.flairs,
   "sayGG" -> p.sayGG
 )

@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">I fjernsjakksparti</string>
   <string name="correspondenceAndUnlimited">Fjernsjakk og uavgrensa tid</string>
   <string name="confirmResignationAndDrawOffers">Stadfest når du gir opp eller tilbyr remis</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Metode for å rokere</string>
-  <string name="castleByMovingTwoSquares">Flytt kongen to felt</string>
-  <string name="castleByMovingOntoTheRook">Sett kongen på tårnet, eller to felt</string>
   <string name="inputMovesWithTheKeyboard">Skriv trekk med tastaturet</string>
   <string name="inputMovesWithVoice">Oppgje trekk med røysta</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Marker lovlege trekk med piler</string>

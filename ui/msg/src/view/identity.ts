@@ -1,5 +1,6 @@
 import { attributesModule, classModule, h, init, type VNode } from 'snabbdom';
 
+import { inboxDisplayName } from 'lib/inboxUrl';
 import { userLink, userTitle } from 'lib/view/userLink';
 import { json } from 'lib/xhr';
 
@@ -56,6 +57,11 @@ export function playerElement(user: Player | string, alias?: string): HTMLElemen
   const supplied = typeof user === 'string' ? { name: user } : user;
   const el = document.createElement('span');
   el.className = 'msg-player user-link';
+  const display = inboxDisplayName(supplied);
+  if (display !== supplied.name) {
+    el.textContent = display;
+    return el;
+  }
   const render = (profile?: Profile) => {
     const p = profile ?? supplied;
     el.replaceChildren();

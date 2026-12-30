@@ -118,6 +118,7 @@
   <string name="makeAdmin">Yenza umphathi</string>
   <string name="removeAdmin">Phuca isikhundla somphathi</string>
   <string name="photosAndVideos">Izithombe namavidiyo</string>
+  <string name="boardFilesOnly">Lapha ungafaka kuphela amafayela ebhodi e-.pgn nawe-.fen.</string>
   <string name="file">Ifayela</string>
   <string name="contact">Oxhumana naye</string>
   <string name="poll">Inhlolovo</string>

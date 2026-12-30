@@ -3,14 +3,11 @@
   color: $c-over;
 }
 
-@include mq-topnav-hidden {
-  .topnav-toggle {
-    display: block;
-    position: absolute;
-    top: -9999px;
-    left: -9999px;
-  }
+.topnav-toggle {
+  @extend %visually-hidden;
+}
 
+@include mq-topnav-hidden {
   .hbg {
     @include inline-start(0);
 
@@ -192,15 +189,12 @@
       z-index: $z-topnav-111;
       visibility: visible;
       transform: translateX(0);
+      transition: transform 200ms;
 
       a {
         opacity: 1;
         transition: opacity 125ms ease-in-out 125ms;
       }
-    }
-
-    .opened ~ & {
-      transition: transform 200ms;
     }
   }
 

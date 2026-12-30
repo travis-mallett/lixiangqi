@@ -89,7 +89,10 @@ final class User(
       case _ => notFound
 
   private def isRestricted(using ctx: Context, proxy: IsProxy) =
-    ctx.isAnon && (HTTPRequest.noReferer(ctx.req) || proxy.couldBeEnum)
+    // Bookmarks, direct navigation and history restores can all omit Referer.
+    ctx.isAnon && (proxy.couldBeEnum || (HTTPRequest.noReferer(
+      ctx.req
+    ) && ctx.req.client != lila.common.ClientName.browser))
 
   private def renderShow(u: UserModel, status: Results.Status = Results.Ok)(using
       Context,

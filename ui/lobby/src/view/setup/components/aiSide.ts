@@ -1,5 +1,7 @@
 import { h } from 'snabbdom';
 
+import { sideLabel, sideName } from 'lib/setup/color';
+
 import type SetupController from '@/setupCtrl';
 
 import { kingdomSide } from './kingdomSetup';
@@ -7,8 +9,9 @@ import { kingdomSide } from './kingdomSetup';
 export const aiSide = (ctrl: SetupController) => {
   if (ctrl.isThreeKingdoms()) return kingdomSide(ctrl);
   const { color } = ctrl;
+  const variant = ctrl.gameVariant();
   return h('div.ai-side', { attrs: { role: 'radiogroup', 'aria-labelledby': 'ai-side-label' } }, [
-    h('span#ai-side-label.ai-side__label', i18n.site.side),
+    h('span#ai-side-label.ai-side__label', sideLabel(variant)),
     h('div.ai-side__controls', [
       h('div.ai-side__toggle', [
         h('input#ai-color-white', {
@@ -18,8 +21,8 @@ export const aiSide = (ctrl: SetupController) => {
         }),
         h(
           'label',
-          { attrs: { for: 'ai-color-white', 'data-side': 'white' } },
-          ctrl.gameVariant() === 'janggi' ? i18n.site.janggiCho : i18n.site.white,
+          { attrs: { for: 'ai-color-white', 'data-side': variant === 'banqi' ? 'order' : 'white' } },
+          sideName(variant, 'white'),
         ),
         h('input#ai-color-black', {
           attrs: { name: 'color', type: 'radio', value: 'black' },
@@ -28,8 +31,8 @@ export const aiSide = (ctrl: SetupController) => {
         }),
         h(
           'label',
-          { attrs: { for: 'ai-color-black', 'data-side': 'black' } },
-          ctrl.gameVariant() === 'janggi' ? i18n.site.janggiHan : i18n.site.black,
+          { attrs: { for: 'ai-color-black', 'data-side': variant === 'banqi' ? 'order' : 'black' } },
+          sideName(variant, 'black'),
         ),
       ]),
       h('div.ai-side__random', [

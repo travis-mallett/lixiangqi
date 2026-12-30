@@ -1180,6 +1180,11 @@ Nechte toto pole prázdné, pokud chcete začínat z běžného základního pos
   <string name="banqiTimeout">Čas vypršel</string>
   <string name="banqiFirstSeat">První hráč</string>
   <string name="banqiSecondSeat">Druhý hráč</string>
+  <string name="banqiTurnOrder">Pořadí hry</string>
+  <string name="banqiYouPlayFirst">Hrajete jako první</string>
+  <string name="banqiYouPlaySecond">Hrajete jako druzí</string>
+  <string name="banqiRandomSeat">Náhodné pořadí</string>
+  <string name="challengeSeatTaken">Toto místo je již obsazené.</string>
   <string name="banqiSeatTurn">Na tahu je %s</string>
   <string name="banqiQuietCount">%s/30 tahů bez sebrání a otočení</string>
   <string name="banqiCaptured">Sebráno: %1$s %2$s, %3$s z %4$s</string>
@@ -1652,7 +1657,7 @@ Nechte toto pole prázdné, pokud chcete začínat z běžného základního pos
     <item quantity="many">%s hráče online</item>
     <item quantity="other">%s hráčů online</item>
   </plurals>
-  <string name="noScheduledTournaments">Nejsou naplánovány žádné turnaje.</string>
+  <string name="noScheduledTournaments">V kalendáři na rok od včerejška nejsou žádné velké akce. Zde se zobrazují týdenní a speciální turnaje. Turnaje vytvořené hráči najdete na stránce Turnaje.</string>
   <string name="prizePayouts">Výplata cen</string>
   <string name="prizePayoutHelp">Uveďte jen ceny, které vyplácí LiXiangQi.</string>
   <string name="prizePayoutAmounts">Částky v USD, například $500/$250/$100/$50/$25.</string>
@@ -1690,7 +1695,7 @@ se připojil k partii.</string>
   <string name="analysisEvaluationGraphView">Zobrazení grafu hodnocení</string>
   <string name="analysisCommentsDisabledWhilePlaying">Během partie jsou komentáře vypnuté</string>
   <string name="studyRecordToComment">Stisknutím REC můžete komentovat tahy</string>
-  <string name="studyMembersCanComment">Tahy mohou komentovat jen členové studie</string>
+  <string name="studyContributorsCanComment">Tahy mohou komentovat jen přispěvatelé.</string>
   <string name="studyEmbedThisGame">Vložit tuto partii na web</string>
   <string name="studyBroadcastEmbedOptions">Další možnosti vložení přenosu</string>
   <string name="studyOwnerDisabledSharing">Vlastník studie vypnul sdílení a export.</string>

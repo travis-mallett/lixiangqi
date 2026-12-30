@@ -38,9 +38,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">dikkatli ol</string>
 	<string name="thanksTitle">LiXiangQi’de oynadığınız için teşekkür ederiz!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Burada olmanızdan memnunuz. Mutlu %s!</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">LiXiangQi’nin bu yılki %1$s toplamı %2$s oldu.</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">maliyetler</string>
-	<string name="patronCharity">Tamamen bağışlarla faaliyet gösteren bir topluluk projesiyiz.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Bu yıl sizi eğlendirmeyi başardıysak veya çalışmalarımıza inanıyorsanız, lütfen %s!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">bağışlarınızla bize destek olun</string>
 	<string name="shareableTitle" comment="%s is the current year">%s özetim</string>

@@ -127,7 +127,6 @@ final class JsonView(
         "from" -> s.from,
         "likes" -> s.likes
       )
-      .add("isNew" -> s.isNew)
       .add("flair" -> s.flair)
 
 object JsonView:

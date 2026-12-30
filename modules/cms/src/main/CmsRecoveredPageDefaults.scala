@@ -473,7 +473,11 @@ object CmsRecoveredPageDefaults:
         |
         |Enable it with the accessibility control at the top of the page. Use your screen reader's heading, landmark, form, table, and link navigation. On analysis and game pages, the keyboard help describes the available move and board commands.
         |
-        |Xiangqi coordinates use files `a` through `i` and ranks `0` through `9`; confirm your preferred notation in account settings.
+        |Files run from `a` to `i`, from left to right as seen by Red. Ranks run from `1` on Red’s back rank to `10` on Black’s. The coordinates stay the same when you flip the board.
+        |
+        |Type the starting square followed by the destination and press Enter. From the starting position in Analysis, try `h1g3` for Red’s horse, then `h10g8` for Black’s. Type `b` to hear the current position.
+        |
+        |In a puzzle, use the Move field above the move list. You can enter coordinates or WXF notation. Wait for the reply before playing your next move.
         |""".stripMargin,
       "/page/blind-mode-tutorial"
     )

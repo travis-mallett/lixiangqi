@@ -51,11 +51,8 @@ final private class NotificationRepo(colls: NotifyColls)(using Executor):
               (rows.size == 100).so(batch())
     batch()
 
-  def markAllRead(notifies: UserId): Funit =
-    markManyRead(unreadOnlyQuery(notifies)).void
-
-  def markAllRead(notifies: Iterable[UserId]): Funit =
-    markManyRead(unreadOnlyQuery(notifies)).void
+  def markAllRead(notifies: Iterable[UserId]): Fu[Int] =
+    markManyRead(unreadOnlyQuery(notifies))
 
   def markManyRead(selector: Bdoc): Fu[Int] =
     coll.update.one(selector, $set("read" -> true), multi = true).dmap(_.n)

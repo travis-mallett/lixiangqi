@@ -1056,7 +1056,7 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
     <item quantity="one">%s jogador online</item>
     <item quantity="other">%s jogadores online</item>
   </plurals>
-  <string name="noScheduledTournaments">Não há torneios agendados.</string>
+  <string name="noScheduledTournaments">Não há grandes eventos no calendário para o período de um ano a partir de ontem. Aqui aparecem os torneios semanais e especiais. Veja os torneios criados por jogadores na página Torneios.</string>
   <string name="prizePayouts">Premiação</string>
   <string name="prizePayoutHelp">Informe apenas prêmios que serão pagos pelo LiXiangQi.</string>
   <string name="prizePayoutAmounts">Valores em USD, por exemplo $500/$250/$100/$50/$25.</string>
@@ -1112,6 +1112,11 @@ Deixe em branco para começar as partidas na posição inicial padrão.</string>
   <string name="banqiTimeout">Tempo esgotado</string>
   <string name="banqiFirstSeat">Primeiro jogador</string>
   <string name="banqiSecondSeat">Segundo jogador</string>
+  <string name="banqiTurnOrder">Ordem das jogadas</string>
+  <string name="banqiYouPlayFirst">Você joga primeiro</string>
+  <string name="banqiYouPlaySecond">Você joga em segundo lugar</string>
+  <string name="banqiRandomSeat">Ordem aleatória</string>
+  <string name="challengeSeatTaken">Esta vaga já está ocupada.</string>
   <string name="banqiSeatTurn">Vez de %s</string>
   <string name="banqiQuietCount">%s/30 turnos tranquilos</string>
   <string name="banqiCaptured">%1$s %2$s capturadas, %3$s de %4$s</string>
@@ -1592,7 +1597,7 @@ entrou na partida.</string>
   <string name="analysisEvaluationGraphView">Visualização do gráfico de avaliação</string>
   <string name="analysisCommentsDisabledWhilePlaying">Os comentários ficam desativados enquanto a partida está em andamento</string>
   <string name="studyRecordToComment">Pressione REC para comentar os lances</string>
-  <string name="studyMembersCanComment">Somente os membros do estudo podem comentar os lances</string>
+  <string name="studyContributorsCanComment">Somente colaboradores podem comentar os lances.</string>
   <string name="studyEmbedThisGame">Incorporar esta partida específica</string>
   <string name="studyBroadcastEmbedOptions">Mais opções para incorporar uma transmissão</string>
   <string name="studyOwnerDisabledSharing">O proprietário do estudo desativou o compartilhamento e a exportação.</string>

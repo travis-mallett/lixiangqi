@@ -28,11 +28,7 @@ private def threeKingdomsOptions(mode: String, data: JsObject)(using ctx: Contex
   data ++ Json.obj(
     "mode" -> mode,
     "me" -> ctx.userId.map(_.value),
-    "preferences" -> Json.obj(
-      "animationDuration" -> ctx.pref.animationMillis,
-      "moveEvent" -> ctx.pref.moveEvent,
-      "highlight" -> ctx.pref.highlight
-    )
+    "preferences" -> lila.pref.boardPreferences(ctx.pref)
   )
 
 private def threeKingdomsContent(tvChannels: Option[Frag] = None)(using Context) =

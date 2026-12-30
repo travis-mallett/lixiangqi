@@ -1,6 +1,5 @@
 import { blurIfPrimaryClick } from 'lib';
 import { licon } from 'lib/licon';
-import menuKeyboardInteractions from 'lib/menuKeyboardInteractions';
 import { confirm } from 'lib/view';
 import { userComplete } from 'lib/view/userComplete';
 import { writeTextClipboard, text as xhrText } from 'lib/xhr';
@@ -39,7 +38,6 @@ export function addDomHandlers() {
     if (img.complete && !img.naturalWidth) useImageFallback(img);
   });
   topBar();
-  menuKeyboardInteractions();
 
   $('#main-wrap')
     .on('click', '.copy-me__button', function (this: HTMLElement, e: Event) {

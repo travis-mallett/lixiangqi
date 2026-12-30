@@ -18,20 +18,21 @@ export type { default as RoundController } from './ctrl';
 export type { ClockData } from 'lib/game/clock/clockCtrl';
 
 export interface NvuiPlugin {
-  submitMove?: (submitStoredPremove?: boolean) => void;
-  playPremove: () => void;
-  premoveInput: string;
+  submitMove(input: string): void;
+  playPremove(previousRevision: number): void;
+  cancelPremove(): void;
   render(): VNode;
 }
 
 export interface SocketMove {
   u: Uci;
+  readonly revision: number;
   b?: 1;
 }
 export interface EventsWithPayload {
   rep: { n: string };
   flag: Color;
-  move: SocketMove & { revision: number };
+  move: SocketMove;
 }
 
 export type EventsWithoutPayload =
@@ -206,7 +207,6 @@ export interface Pref {
   notationStyle: XiangqiNotationStyle;
   ratings: boolean;
   replay: Prefs.Replay;
-  rookCastle?: boolean;
   showCaptured: boolean;
   submitMove: boolean;
   resizeHandle: Prefs.ShowResizeHandle;

@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Korešpondenčné partie</string>
   <string name="correspondenceAndUnlimited">Korešpondenčný a nekonečný</string>
   <string name="confirmResignationAndDrawOffers">Potvrdiť vzdanie partie a ponuku remízy</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Spôsob vykonania rošády</string>
-  <string name="castleByMovingTwoSquares">Presunúť kráľa o dve polia</string>
-  <string name="castleByMovingOntoTheRook">Presunúť kráľa na pole s vežou</string>
   <string name="inputMovesWithTheKeyboard">Zadávanie ťahov pomocou klávesnice</string>
   <string name="inputMovesWithVoice">Zadávanie ťahov pomocou hlasu</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Zobraziť šípky pri možných ťahoch</string>

@@ -38,9 +38,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">pidä varasi</string>
 	<string name="thanksTitle">Kiitoksia, että pelaat Lichessissä!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">Olemme iloisia siitä, että olet täällä. Toivotamme mahtavaa uutta vuotta %s!</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Lichessin %1$s tänä vuonna olivat %2$s.</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">kulut</string>
-	<string name="patronCharity">Me olemme hyväntekeväisyysjärjestö, joka toimii täysin lahjoitusten varassa.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Jos olemme kuluneen vuoden aikana saaneet sinut viihtymään, tai jos olet vakuuttunut työstämme, harkitse %s!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">meidän tukemista lahjoituksella</string>
 	<string name="shareableTitle" comment="%s is the current year">Vuoden %s yhteenvetoni</string>

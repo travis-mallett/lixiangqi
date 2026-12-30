@@ -68,7 +68,7 @@ PlayerE 1
 Сабирају се сви поени противника које је играч победио и половина поена сваког противника са којим је ремизирао.</string>
   <string name="pairingsQ">Како се одређују парови?</string>
   <string name="dutchSystem">Холандски систем</string>
-  <string name="FIDEHandbook">Приручник WXF-а</string>
+  <string name="FIDEHandbook">Приручник ФИДЕ</string>
   <string name="pairingsA">Користи се %1$s у имплементацији %2$s, према правилима из извора %3$s.</string>
   <string name="moreRoundsThanPlayersQ">Шта ако турнир има више кола него играча?</string>
   <string name="moreRoundsThanPlayersA">Када се одиграју сви могући парови, турнир се завршава и проглашава се победник.</string>

@@ -5,6 +5,7 @@ import reactivemongo.api.bson.*
 import lila.core.chess.Rank
 import lila.core.swiss.Ranking
 import lila.db.dsl.{ *, given }
+import lila.memo.CacheApi.*
 import lila.memo.CacheApi
 
 final private class SwissRankingApi(
@@ -12,30 +13,25 @@ final private class SwissRankingApi(
     cacheApi: CacheApi
 )(using Executor):
 
+  def invalidate(id: SwissId): Unit =
+    cache.invalidate(id -> false)
+    cache.invalidate(id -> true)
+
   def apply(swiss: Swiss): Fu[Ranking] =
-    fuccess(scoreCache.getIfPresent(swiss.id)).getOrElse(dbCache.get(swiss.id))
+    cache.get(swiss.id -> swiss.isFinished)
 
   def update(res: SwissScoring.Result): Unit =
-    scoreCache.put(
-      res.swiss.id,
-      res.leaderboard.mapWithIndex { case ((p, _), i) =>
-        p.userId -> Rank(i + 1)
-      }.toMap
-    )
+    cache.put(res.swiss.id -> false, fuccess(res.ranking))
 
-  private val scoreCache = CacheApi.scaffeine
-    .expireAfterWrite(60.minutes)
-    .build[SwissId, Ranking]()
-
-  private val dbCache = cacheApi[SwissId, Ranking](512, "swiss.ranking"):
-    _.expireAfterAccess(1.hour)
+  private val cache = cacheApi[(SwissId, Boolean), Ranking](512, "swiss.ranking"):
+    _.expireAfterWrite(1.hour)
       .maximumSize(1024)
-      .buildAsyncFuture(computeRanking)
+      .buildAsyncFuture { case (id, _) => computeRanking(id) }
 
   private def computeRanking(id: SwissId): Fu[Ranking] =
     SwissPlayer
       .fields: f =>
-        mongo.player.primitive[UserId]($doc(f.swissId -> id), $sort.desc(f.score), f.userId)
+        mongo.player.primitive[UserId]($doc(f.swissId -> id), f.rankingSort, f.userId)
       .map:
         _.mapWithIndex: (user, i) =>
           (user, Rank(i + 1))

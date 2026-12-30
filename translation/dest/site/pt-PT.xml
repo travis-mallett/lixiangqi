@@ -1055,8 +1055,15 @@ Todos os custos operacionais, de desenvolvimento e conteúdo são financiados ex
     <item quantity="one">%s jogador online</item>
     <item quantity="other">%s jogadores online</item>
   </plurals>
-  <string name="noScheduledTournaments">Não há torneios agendados.</string>
+  <string name="noScheduledTournaments">Não há grandes eventos no calendário para o período de um ano a contar de ontem. Aqui aparecem os torneios semanais e especiais. Consulte os torneios criados por jogadores na página Torneios.</string>
   <string name="prizePayouts">Prémios monetários</string>
   <string name="prizePayoutHelp">Introduza apenas prémios que serão pagos pelo LiXiangQi.</string>
   <string name="prizePayoutAmounts">Valores em USD, por exemplo $500/$250/$100/$50/$25.</string>
+  <string name="banqiFirstSeat">Primeiro jogador</string>
+  <string name="banqiSecondSeat">Segundo jogador</string>
+  <string name="banqiTurnOrder">Ordem das jogadas</string>
+  <string name="banqiYouPlayFirst">Jogas primeiro</string>
+  <string name="banqiYouPlaySecond">Jogas em segundo lugar</string>
+  <string name="banqiRandomSeat">Ordem aleatória</string>
+  <string name="challengeSeatTaken">Este lugar já está ocupado.</string>
 </resources>

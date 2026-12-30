@@ -6,7 +6,7 @@ import scalalib.net.Bearer
 
 import lila.app.{ *, given }
 import lila.challenge.{ Challenge as ChallengeModel, Direction }
-import lila.core.id.ChallengeId
+import lila.core.id.{ ChallengeId, GamePlayerId }
 import lila.core.socket.SocketVersion
 import lila.game.AnonCookie
 import lila.oauth.{ EndpointScopes, OAuthScope, OAuthServer }
@@ -43,18 +43,8 @@ final class Challenge(env: Env) extends LilaController(env):
           _ <- (ctx.user orElse anonSecretFromCookieOrMobileSri)
             .filter(_ => dir == Direction.Out)
             .so(owner => api.keepAlive(c.id, owner))
-          fullId <- c.accepted.so(
-            env.round.proxyRepo
-              .game(c.gameId)
-              .map: game =>
-                game.flatMap: game =>
-                  val pov = Pov(game, if dir == Direction.Out then c.finalColor else !c.finalColor)
-                  // A public challenge link must not reveal an anonymous acceptor's game capability.
-                  val owned = dir == Direction.Out || ctx.userId.exists(pov.player.userId.contains) ||
-                    ctx.req.cookies.get(AnonCookie.name).exists(_.value == pov.playerId.value)
-                  owned.option(pov.fullId)
-          )
-          json = env.challenge.jsonView.apiAndMobile(c, socketVersion, dir.some, fullId)
+          pov <- participantPov(c)
+          json = env.challenge.jsonView.apiAndMobile(c, socketVersion, dir.some, pov.map(_.fullId))
         yield JsonOk(json)
   }
 
@@ -80,9 +70,11 @@ final class Challenge(env: Env) extends LilaController(env):
     val json = env.challenge.jsonView.websiteAndLichobile(c, version, direction)
     negotiate(
       html =
+        val color = getColor()
+        val seat = c.seatFor(direction, color)
         if mine then
           targetSuggestions.flatMap: targets =>
-            val page = views.challenge.mine(c, json, targets, error, getColor())
+            val page = views.challenge.mine(c, json, targets, error, seat)
             if error.isDefined then BadRequest.page(page) else Ok.page(page)
         else
           Ok.async:
@@ -91,11 +83,13 @@ final class Challenge(env: Env) extends LilaController(env):
                 env.user.api.byIdWithPerf(_, c.perfType, c.accountTrack)
               )
               relation <- (ctx.userId, c.challengerUserId).tupled.so(env.relation.api.fetchRelation.tupled)
-            yield views.challenge.theirs(c, json, challenger, getColor(), relation)
+            yield views.challenge.theirs(c, json, challenger, color, relation, seat)
       ,
       json = Ok(json)
-    ).flatMap(withChallengeAnonCookie(mine && c.challengerIsAnon, c, owner = true))
-      .map(env.security.lilaCookie.ensure(ctx.req))
+    ).flatMap { result =>
+      if mine && c.challengerIsAnon then participantPov(c).map(_.fold(result)(withGuestCookie(result, _)))
+      else fuccess(result)
+    }.map(env.security.lilaCookie.ensure(ctx.req))
 
   private def targetSuggestions(using me: Option[Me]) = me.so: me =>
     for
@@ -106,15 +100,23 @@ final class Challenge(env: Env) extends LilaController(env):
     yield targets
 
   private def isMine(challenge: ChallengeModel)(using Context) =
-    challenge.challenger match
-      case lila.challenge.Challenge.Challenger.Anonymous(secret) =>
-        anonSecretFromCookieOrMobileSri.exists(_ == secret)
-      case lila.challenge.Challenge.Challenger.Registered(userId, _) => ctx.is(userId)
-      case lila.challenge.Challenge.Challenger.Open => false
+    challenge.isMine(ctx.userId, anonSecretFromCookieOrMobileSri)
 
-  private def isForMe(challenge: ChallengeModel)(using me: Option[Me]) =
-    challenge.destUserId.forall(dest => me.exists(_.is(dest))) &&
-      !challenge.challengerUserId.so(orig => me.exists(_.is(orig)))
+  private def participantPov(c: ChallengeModel)(using Context): Fu[Option[Pov]] =
+    c.accepted.so:
+      env.round.proxyRepo
+        .game(c.gameId)
+        .map:
+          _.flatMap: game =>
+            c.participantPov(
+              game,
+              ctx.userId,
+              anonSecretFromCookieOrMobileSri,
+              ctx.req.cookies.get(AnonCookie.name).map(cookie => GamePlayerId(cookie.value))
+            )
+
+  private def isForMe(challenge: ChallengeModel)(using Context) =
+    challenge.isFor(anonSecretFromCookieOrMobileSri)
 
   import cats.mtl.Handle.*
   def accept(id: ChallengeId, color: Option[Color]) = Open:
@@ -123,7 +125,7 @@ final class Challenge(env: Env) extends LilaController(env):
         def redirect = Redirect(routes.Round.watcher(c.gameId, color | Color.white))
         allow:
           api
-            .accept(c, ctx.req.sid, color)
+            .accept(c, anonSecretFromCookieOrMobileSri, color)
             .flatMap:
               case None => // The first player claimed an open challenge and is waiting for an opponent.
                 negotiate(redirect, notFoundJson("The Challenge has already been accepted"))
@@ -131,8 +133,7 @@ final class Challenge(env: Env) extends LilaController(env):
                 negotiateApi(
                   html = redirect,
                   api = _ => env.api.roundApi.player(pov.ref, scalalib.data.Preload.none, none).map { Ok(_) }
-                )
-            .flatMap(withChallengeAnonCookie(ctx.isAnon, c, owner = false))
+                ).map(withGuestCookie(_, pov))
         .rescue: err =>
           negotiate(
             env.game.gameRepo
@@ -173,27 +174,23 @@ final class Challenge(env: Env) extends LilaController(env):
                       api
                         .accept(c, anonSecretFromCookieOrMobileSri, color)
                         .map: pov =>
-                          Ok(Json.obj("ok" -> true).add("fullId" -> pov.map(_.fullId.value)))
-                        .flatMap(withChallengeAnonCookie(ctx.isAnon, c, owner = false))
+                          val result = Ok(Json.obj("ok" -> true).add("fullId" -> pov.map(_.fullId.value)))
+                          pov.fold(result)(withGuestCookie(result, _))
                     .rescue: err =>
                       fuccess(BadRequest(jsonError(err)))
     }
 
-  private def withChallengeAnonCookie(cond: Boolean, c: ChallengeModel, owner: Boolean)(
-      res: Result
-  ): Fu[Result] =
-    cond
-      .so:
-        env.game.gameRepo.game(c.id.into(GameId)).map2 { game =>
-          env.security.lilaCookie.cookie(
-            AnonCookie.name,
-            game.player(if owner then c.finalColor else !c.finalColor).id.value,
-            maxAge = AnonCookie.maxAge.some,
-            httpOnly = false.some
-          )
-        }
-      .map:
-        _.foldLeft(res)(_.withCookies(_))
+  private def withGuestCookie(res: Result, pov: Pov): Result =
+    if pov.player.hasUser || pov.player.isAi then res
+    else
+      res.withCookies(
+        env.security.lilaCookie.cookie(
+          AnonCookie.name,
+          pov.playerId.value,
+          maxAge = AnonCookie.maxAge.some,
+          httpOnly = false.some
+        )
+      )
 
   def decline(id: ChallengeId) = AuthBody { ctx ?=> _ ?=>
     Found(api.byId(id)): c =>

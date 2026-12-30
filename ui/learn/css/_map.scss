@@ -13,7 +13,10 @@
 
     @media (max-width: $xx-small) {
       ---min-width: calc(100vw - 2em);
+    }
 
+    // Keep the overhanging play ribbon inside the single-column viewport.
+    @media (max-width: $small) {
       padding: 0 0.5em;
     }
 

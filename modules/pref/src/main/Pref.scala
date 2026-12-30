@@ -34,7 +34,6 @@ case class Pref(
     zen: Int,
     ratings: Int,
     flairs: Boolean,
-    rookCastle: Int,
     moveEvent: Int,
     pieceNotation: Int,
     resizeHandle: Int,
@@ -186,15 +185,6 @@ object Pref:
 
   object KeyboardMove extends BooleanPref
   object Voice extends BooleanPref
-
-  object RookCastle:
-    val NO = 0
-    val YES = 1
-
-    val choices = Seq(
-      NO -> "Castle by moving by two squares",
-      YES -> "Castle by moving onto the rook"
-    )
 
   object MoveEvent:
     val CLICK = 0
@@ -443,7 +433,6 @@ object Pref:
     zen = Zen.NO,
     ratings = Ratings.YES,
     flairs = true,
-    rookCastle = RookCastle.YES,
     moveEvent = MoveEvent.BOTH,
     pieceNotation = PieceNotation.AUTO,
     resizeHandle = ResizeHandle.INITIAL,

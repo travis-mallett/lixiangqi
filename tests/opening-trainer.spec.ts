@@ -32,14 +32,16 @@ async function playBoardMove(page: Page, uci: string, black = false) {
   return (await response.json()).moveOutcome;
 }
 
-for (const [width, theme, first, second, notation] of [
-  [1440, 'dark', 'h3e3', 'c4c5', 'C2=5'],
-  [900, 'light', 'c4c5', 'h3e3', 'P7+1'],
+for (const [width, height, theme, first, second, notation] of [
+  [1440, 950, 'dark', 'h3e3', 'c4c5', 'C2=5'],
+  [900, 950, 'light', 'c4c5', 'h3e3', 'P7+1'],
+  [320, 568, 'light', 'h3e3', 'c4c5', 'C2=5'],
+  [320, 568, 'dark', 'c4c5', 'h3e3', 'P7+1'],
 ] as const) {
-  test(`practice accepts ${notation} first and keeps the other prepared reply without penalizing repeats`, async ({
+  test(`${width}px practice accepts ${notation} first and keeps the other prepared reply without penalizing repeats`, async ({
     page,
   }) => {
-    await page.setViewportSize({ width, height: 950 });
+    await page.setViewportSize({ width, height });
     await page.goto('/opening-trainer?uiTheme=' + theme);
     for (const move of ['h3e3', 'c4c5']) {
       await playBoardMove(page, move);
@@ -71,10 +73,25 @@ for (const [width, theme, first, second, notation] of [
       };
       return sounds;
     });
+    const board = page.locator('.opening-trainer__stage .cg-wrap');
+    await board.scrollIntoViewIfNeeded();
+    const scroll = await page.evaluate(() => window.scrollY);
     expect(await playBoardMove(page, first)).toBe('accepted');
     await expect(prompt).toHaveText(`You already played ${notation}. Try a different prepared move.`);
+    await expect(prompt).toBeInViewport({ ratio: 0.99 });
     expect(await playBoardMove(page, first)).toBe('retry');
     await expect(page.locator('.ot-pos-alert')).toHaveText('That move already counts.');
+    if (width === 320) {
+      const message = page.locator('.ot-review-message');
+      await expect(message).toHaveRole('status');
+      await expect(message).toBeInViewport({ ratio: 0.99 });
+      await expect(board).toBeInViewport({ ratio: 0.99 });
+      expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+      await page.setViewportSize({ width: 900, height: 850 });
+      await expect(page.locator('.ot-practice-panel .ot-review-message')).toBeVisible();
+      await page.setViewportSize({ width, height });
+      await expect(page.locator('.ot-stage .ot-review-message')).toBeVisible();
+    }
     await expect(page.locator('.ot-recall-notation')).toContainText('___');
     await expect(page.locator('.ot-counters [data-tone=missed]')).toContainText('0');
     await expect(page.locator('.ot-counters [data-tone=correct]')).toContainText('1');
@@ -85,6 +102,7 @@ for (const [width, theme, first, second, notation] of [
       await page.screenshot({ path: `${outDir}/prepared_${width}_${theme}.png`, animations: 'disabled' });
     expect(await playBoardMove(page, second)).toBe('accepted');
     await expect(page.locator('#opening-trainer')).toHaveAttribute('data-screen', 'results');
+    await expect(page.locator('.ot-review-message')).toHaveCount(0);
     await expect(page.locator('.ot-practice-panel')).toContainText('2 of 2 moves reviewed');
     await expect(page.locator('.ot-practice-panel')).toContainText('First try: 2 of 2 correct (100%)');
     expect(await cues.jsonValue()).toEqual(['learnCapture', 'learnLevelComplete']);

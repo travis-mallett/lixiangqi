@@ -7,4 +7,5 @@
   <string name="playerNotAcceptingMessages">%s não aceita novas mensagens.</string>
   <string name="originalUnavailable">A mensagem original não está disponível.</string>
   <string name="attachmentUnavailable">Anexo indisponível.</string>
+  <string name="boardFilesOnly">Aqui só podes anexar ficheiros de tabuleiro .pgn e .fen.</string>
 </resources>

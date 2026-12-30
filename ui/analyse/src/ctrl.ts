@@ -82,6 +82,7 @@ import { make as makeSocket, type Socket } from './socket';
 import { studyMarks, storedStudyLocation } from './study/boardMarks';
 import type GamebookPlayCtrl from './study/gamebook/gamebookPlayCtrl';
 import type { AnaMove } from './study/interfaces';
+import { studyPositionLink } from './study/positionLink';
 import type StudyCtrl from './study/studyCtrl';
 import { TreeView } from './treeView/treeView';
 import type { InlineTitleTarget, WorkspaceModal } from './workspace/workspaceView';
@@ -366,8 +367,13 @@ export default class AnalyseCtrl implements CevalHandler {
   private readonly makeInitialPath = (): TreePath => {
     // if correspondence, always use latest actual move to set 'current' style
     if (this.ongoing) return treePath.fromNodeList(treeOps.mainlineNodeList(this.tree.root));
-    const loc = window.location,
-      hashPly = loc.hash === '#last' ? this.tree.lastPly() : parseInt(loc.hash.slice(1)),
+    const loc = window.location;
+    if (this.opts.study && loc.hash.startsWith('#position=')) {
+      const node = studyPositionLink(this.tree, loc.hash) ?? this.tree.root;
+      this.requestInitialPly = node.ply;
+      return node.path;
+    }
+    const hashPly = loc.hash === '#last' ? this.tree.lastPly() : parseInt(loc.hash.slice(1)),
       startPly = hashPly >= 0 ? hashPly : this.opts.inlinePgn ? this.tree.lastPly() : undefined;
     if (defined(startPly)) {
       // remove location hash - https://stackoverflow.com/questions/1397329/how-to-remove-the-hash-from-window-location-with-javascript-without-page-refresh/5298684#5298684
@@ -577,11 +583,11 @@ export default class AnalyseCtrl implements CevalHandler {
     this.initialize(data, merge);
     this.redirecting = false;
     this.setPath(treePath.root);
+    if (initialPly !== undefined) this.setPath(this.mainlinePlyToPath(initialPly));
     this.initCeval();
     this.instanciateEvalCache();
     this.startCeval();
     this.cgVersion.js++;
-    if (initialPly !== undefined) this.setPath(this.mainlinePlyToPath(initialPly));
     await this.mergeIdbThenShowTreeView(acceptDraft);
   }
 

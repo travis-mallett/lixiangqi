@@ -119,6 +119,7 @@
   <string name="makeAdmin">تعيين مشرف</string>
   <string name="removeAdmin">إلغاء الإشراف</string>
   <string name="photosAndVideos">الصور والفيديو</string>
+  <string name="boardFilesOnly">يمكنك هنا إرفاق ملفات الرقعة بصيغتي ‎.pgn و‎.fen فقط.</string>
   <string name="file">ملف</string>
   <string name="poll">استطلاع</string>
   <string name="createPoll">إنشاء استطلاع</string>

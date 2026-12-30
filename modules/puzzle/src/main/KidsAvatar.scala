@@ -11,10 +11,9 @@ import lila.db.dsl.{ *, given }
   */
 object KidsAvatarCatalog:
   val json: JsObject =
-    val stream = getClass.getResourceAsStream("/kids-avatar-catalog.json")
-    require(stream != null, "Missing Kids avatar catalog")
-    try Json.parse(stream).as[JsObject]
-    finally stream.close()
+    lila.common.ClasspathResource
+      .read(getClass.getClassLoader, "kids-avatar-catalog.json")(Json.parse)
+      .as[JsObject]
   val version = (json \ "version").as[Int]
   val defaults = (json \ "defaults").as[Map[String, String]]
   val palettes = (json \ "palettes").as[Map[String, List[String]]]

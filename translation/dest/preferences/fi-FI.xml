@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Kirjeshakissa</string>
   <string name="correspondenceAndUnlimited">Kirjeshakki ja aikarajaton</string>
   <string name="confirmResignationAndDrawOffers">Vahvista luovutukset ja tasapeliehdotukset</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Kuinka linnoittaudut</string>
-  <string name="castleByMovingTwoSquares">Siirrä kuningasta kaksi ruutua</string>
-  <string name="castleByMovingOntoTheRook">Siirrä kuningas tornin päälle</string>
   <string name="inputMovesWithTheKeyboard">Syötä siirtoja näppäimistöllä</string>
   <string name="inputMovesWithVoice">Syötä siirtosi puheella</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Merkitse mahdolliset siirrot nuolilla</string>

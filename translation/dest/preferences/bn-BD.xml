@@ -35,9 +35,6 @@
   <string name="inCorrespondenceGames">সাদৃশ্য খেলাগুলো</string>
   <string name="correspondenceAndUnlimited">সাদৃশ্য এবং সীমাহীন</string>
   <string name="confirmResignationAndDrawOffers">পদত্যাগ নিশ্চিত করুন এবং অফার লুটে নিন</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">কাস্টলিং পদ্বতি</string>
-  <string name="castleByMovingTwoSquares">দুই বর্গে রাজা সরান</string>
-  <string name="castleByMovingOntoTheRook">দাবার নৌকার উপর দিয়ে রাজাকে সরান</string>
   <string name="inputMovesWithTheKeyboard">কী-বোর্ডের সাথে নিবেশ সরান</string>
   <string name="yourPreferencesHaveBeenSaved">আপনার পচ্ছন্দগুলি সংরক্ষিত করা হয়েছে.</string>
 </resources>

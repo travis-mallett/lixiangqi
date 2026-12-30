@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+test.use({ locale: 'en-US' });
+
 const sizes = [
   { name: 'mobile-375', width: 375, height: 667 },
   { name: 'mobile-390', width: 390, height: 844 },
@@ -128,7 +130,11 @@ test('from-position setup opens Advanced Settings without resetting disclosure o
   await expect(timing).not.toBeChecked();
 
   // Updating the variant prop redraws the form; the native disclosure state must survive it.
-  await dialog.locator('#sf_variant').selectOption('standard');
+  const variant = dialog.locator('#sf_variant');
+  await expect(variant).toHaveAccessibleName('Variant: Custom position');
+  await variant.click();
+  await dialog.getByRole('option', { name: 'Xiangqi', exact: true }).click();
+  await expect(variant).toHaveAccessibleName('Variant: Xiangqi');
   await expect(advanced).toHaveAttribute('open', '');
   await expect(timing).not.toBeChecked();
 });

@@ -1,5 +1,5 @@
 import perfIcons from 'lib/game/perfIcons';
-import { currencyFormat, numberFormat, percentFormat } from 'lib/i18n';
+import { numberFormat, percentFormat } from 'lib/i18n';
 import { licon } from 'lib/licon';
 import { onInsert, hl, type LooseVNodes, type VNode, spinnerVdom, icon } from 'lib/view';
 import { fullName, userFlair, userTitle } from 'lib/view/userLink';
@@ -233,18 +233,8 @@ export const patron = (opts: Opts): VNode =>
   slideTag('patron')([
     hl(
       'div.recap--big',
-      i18n.recap.patronCostsThisYear.asArray(
-        hl('a', { attrs: { href: '/costs', target: '_blank' } }, i18n.recap.patronCosts),
-        opts.costs &&
-          hl(
-            'strong',
-            currencyFormat(opts.costs.amount, opts.costs.currency, {
-              maximumFractionDigits: 0,
-            }),
-          ),
-      ),
+      hl('a', { attrs: { href: '/costs', target: '_blank' } }, i18n.patron.whereMoneyGoes),
     ),
-    hl('p', i18n.recap.patronCharity),
     icon(licon.Wings)('.text'),
 
     opts.user.patron

@@ -13,6 +13,7 @@ final class Env(
     userApi: lila.core.user.UserApi,
     getLightUserSync: lila.core.LightUser.GetterSync,
     getMessagePreviews: lila.core.msg.GetMessagePreviews,
+    isOnline: lila.core.socket.IsOnline,
     cacheApi: lila.memo.CacheApi,
     subsRepo: lila.core.relation.SubscriptionRepo
 )(using

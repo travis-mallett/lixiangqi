@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Yozishmali oʻyinlarda</string>
   <string name="correspondenceAndUnlimited">Yozishmali va vaqti cheksiz oʻyinlarda</string>
   <string name="confirmResignationAndDrawOffers">Taslim boʻlish va durang takliflarini tasdiqlash</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rokirovka usuli</string>
-  <string name="castleByMovingTwoSquares">Shohni ikki katakka surish</string>
-  <string name="castleByMovingOntoTheRook">Shohni rux ustiga surish</string>
   <string name="inputMovesWithTheKeyboard">Klaviatura yordamida yurish</string>
   <string name="inputMovesWithVoice">Yurishni ovoz orqali kiritish</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Faqat mumkin boʻlgan yurishlar uchun strelka chizish</string>

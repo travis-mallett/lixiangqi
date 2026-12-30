@@ -43,9 +43,6 @@
   <string name="inCorrespondenceGames">Хат-хабарлы ойындарда</string>
   <string name="correspondenceAndUnlimited">Хат-хабарлы мен уақыты шексіз</string>
   <string name="confirmResignationAndDrawOffers">Берілу мен тепе-теңдік ұсынысын растау</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Бекіну әдісі</string>
-  <string name="castleByMovingTwoSquares">Патшаны екі шаршы жүру</string>
-  <string name="castleByMovingOntoTheRook">Патшаны тура тасына қою</string>
   <string name="inputMovesWithTheKeyboard">Пернетақта арқылы жүру</string>
   <string name="inputMovesWithVoice">Қадамды дауыспен жасау</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Нұсқағыш тек заңды жүрістерге ғана жабысады</string>

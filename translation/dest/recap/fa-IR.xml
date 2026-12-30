@@ -38,9 +38,6 @@
 	<string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">مراقب باشید</string>
 	<string name="thanksTitle">از بازی کردن‌تان در LiXiangQi سپاسگزاریم!</string>
 	<string name="thanksHaveAGreat" comment="%s is the next year">خُرسندیم که اینجایید. سال %s محشری داشته باشید!</string>
-	<string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">%1$s اِمسالِ LiXiangQi مقدارِ %2$s بود.</string>
-	<string name="patronCosts" comment="It is a link to lichess.org/costs">هزینه‌های</string>
-	<string name="patronCharity">این پروژه را جامعهٔ کاربران پیش می‌برد و هزینه‌های آن تنها از راه کمک‌های مالی تأمین می‌شود.</string>
 	<string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">اگر ما اِمسال به سرگرمیدنِ شما کمک کرده‌ایم، یا به کار ما باور دارید، لطفاً %s را در نظر بگیرید!</string>
 	<string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">حمایت از ما با داشَن</string>
 	<string name="shareableTitle" comment="%s is the current year">سَرجمعِ من در سال %s</string>

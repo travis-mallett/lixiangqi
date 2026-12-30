@@ -1097,6 +1097,11 @@
   <string name="banqiTimeout">اتمام وقت</string>
   <string name="banqiFirstSeat">بازیکن اول</string>
   <string name="banqiSecondSeat">بازیکن دوم</string>
+  <string name="banqiTurnOrder">ترتیب بازی</string>
+  <string name="banqiYouPlayFirst">شما اول بازی می‌کنید</string>
+  <string name="banqiYouPlaySecond">شما دوم بازی می‌کنید</string>
+  <string name="banqiRandomSeat">ترتیب تصادفی</string>
+  <string name="challengeSeatTaken">این جایگاه قبلاً گرفته شده است.</string>
   <string name="banqiSeatTurn">نوبت %s است</string>
   <string name="banqiQuietCount">%s از ۳۰ نوبت آرام</string>
   <string name="banqiCaptured">%1$s %2$s گرفته شد، %3$s از %4$s</string>
@@ -1557,7 +1562,7 @@
     <item quantity="one">%s بازیکن آنلاین</item>
     <item quantity="other">%s بازیکن آنلاین</item>
   </plurals>
-  <string name="noScheduledTournaments">مسابقه‌ای برنامه‌ریزی نشده است.</string>
+  <string name="noScheduledTournaments">برای یک سال از دیروز، رویداد بزرگی در تقویم نیست. مسابقات هفتگی و ویژه اینجا نمایش داده می‌شوند. مسابقاتی را که بازیکنان ساخته‌اند در صفحهٔ مسابقات ببینید.</string>
   <string name="prizePayouts">پرداخت جایزه‌ها</string>
   <string name="prizePayoutHelp">تنها جایزه‌هایی را وارد کنید که مسئول پرداختشان LiXiangQi است.</string>
   <string name="prizePayoutAmounts">مبلغ‌ها به دلار آمریکا، مثلاً ‎$500/$250/$100/$50/$25.</string>
@@ -1595,7 +1600,7 @@
   <string name="analysisEvaluationGraphView">نمای نمودار ارزیابی</string>
   <string name="analysisCommentsDisabledWhilePlaying">تا وقتی بازی در جریان است، امکان نوشتن نظر وجود ندارد</string>
   <string name="studyRecordToComment">برای نوشتن نظر روی حرکت‌ها، REC را بزنید</string>
-  <string name="studyMembersCanComment">فقط اعضای مطالعه می‌توانند دربارهٔ حرکت‌ها نظر بدهند</string>
+  <string name="studyContributorsCanComment">فقط مشارکت‌کنندگان می‌توانند دربارهٔ حرکت‌ها نظر بدهند.</string>
   <string name="studyEmbedThisGame">جاسازی همین بازی</string>
   <string name="studyBroadcastEmbedOptions">گزینه‌های بیشتر برای جاسازی پخش زنده</string>
   <string name="studyOwnerDisabledSharing">صاحب مطالعه امکان اشتراک‌گذاری و دریافت خروجی را غیرفعال کرده است.</string>

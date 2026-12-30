@@ -29,6 +29,8 @@ final class Study(
 
   private def pgnDump = env.study.pgnDump
 
+  private val newStudyFlash = "newStudy"
+
   private def requestedVariant(using Context): Option[lila.xiangqi.GameVariant] =
     get("variant").flatMap(k =>
       lila.xiangqi.GameVariant.fromKey(k).toOption.filter(lila.xiangqi.VariantPolicy.study)
@@ -189,7 +191,16 @@ final class Study(
                 chat <- human.so(chatOf(sc.study))
                 sVersion <- human.so(env.study.version(sc.study.id))
                 streamers <- human.so(streamerCache.get(sc.study.id))
-                page <- renderPage(views.study.show(sc.study, sc.chapter, data, chat, sVersion, streamers))
+                initialSetup = ctx.userId.contains(sc.study.ownerId) &&
+                  ctx.req.flash.get(newStudyFlash).contains(sc.study.id.value)
+                pageData =
+                  if initialSetup then
+                    val setup = if sc.hasInitialPlaceholder then "blank" else "populated"
+                    data.copy(study = data.study + ("initialSetup" -> JsString(setup)))
+                  else data
+                page <- renderPage(
+                  views.study.show(sc.study, sc.chapter, pageData, chat, sVersion, streamers)
+                )
               yield Ok
                 .rendered(page)
                 .withCanonical(routes.Study.chapter(sc.study.id, sc.chapter.id))
@@ -337,7 +348,8 @@ final class Study(
     limit.studyCreate(me.userId -> ctx.ip, rateLimited, cost):
       Found(env.study.api.importGame(lila.study.StudyMaker.ImportGame(data), me, ctx.pref.showRatings)) {
         sc =>
-          Redirect(routes.Study.chapter(sc.study.id, sc.chapter.id))
+          val result = Redirect(routes.Study.chapter(sc.study.id, sc.chapter.id))
+          if data.isNewStudy then result.flashing(newStudyFlash -> sc.study.id.value) else result
       }.recover:
         case lila.study.StudyValidationException(error) => JsonBadRequest(error)
 
@@ -460,8 +472,10 @@ final class Study(
         CanView(prev, prev.settings.cloneable.some) {
           env.study.api
             .cloneWithChat(me, prev)
-            .map: study =>
-              Redirect(routes.Study.show((study | prev).id))
+            .map:
+              case Some(study) =>
+                Redirect(routes.Study.show(study.id)).flashing(newStudyFlash -> study.id.value)
+              case None => Redirect(routes.Study.show(prev.id))
         }(privateUnauthorizedFu(prev), privateForbiddenFu(prev))
       }
   }

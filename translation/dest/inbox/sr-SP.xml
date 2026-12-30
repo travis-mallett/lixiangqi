@@ -119,6 +119,7 @@
   <string name="makeAdmin">Постави за администратора</string>
   <string name="removeAdmin">Укини администраторска овлашћења</string>
   <string name="photosAndVideos">Фотографије и видео-снимци</string>
+  <string name="boardFilesOnly">Овде можете приложити само датотеке табле у форматима .pgn и .fen.</string>
   <string name="file">Датотека</string>
   <string name="poll">Анкета</string>
   <string name="createPoll">Направи анкету</string>

@@ -8,7 +8,7 @@ import lila.core.forum.{ ForumPostMini, ForumTopicMini }
 import lila.core.i18n.Translate
 import lila.core.perf.UserWithPerfs
 import lila.core.rating.{ RatingProg, Score }
-import lila.core.game.{ LightPlayer, LightPov }
+import lila.core.game.LightPov
 import lila.core.rank.RankCode.value
 import lila.rating.UserPerfsExt.dubiousPuzzle
 import lila.ui.*
@@ -167,7 +167,7 @@ final class ActivityUi(helpers: Helpers)(
             frag(
               a(cls := "glpt", href := routes.Round.watcher(pov.gameId, pov.color))("Game"),
               " vs ",
-              lightPlayerLink(pov.opponent),
+              lightPlayerLink(pov),
               br
             )
         )
@@ -203,7 +203,7 @@ final class ActivityUi(helpers: Helpers)(
                     case _ => "Draw"
                 ),
                 " vs ",
-                lightPlayerLink(pov.opponent),
+                lightPlayerLink(pov),
                 br
               )
           )
@@ -368,11 +368,12 @@ final class ActivityUi(helpers: Helpers)(
   private val wrapNumberRegex = """(\d++)""".r
   private def wrapNumber(str: String) = wrapNumberRegex.replaceAllIn(str, "<strong>$1</strong>")
 
-  private def lightPlayerLink(player: LightPlayer)(using ctx: Context): Frag =
+  private def lightPlayerLink(pov: LightPov)(using ctx: Context): Frag =
+    val player = pov.opponent
     player.userId.flatMap(lightUserSync) match
       case None =>
         span(cls := "user-link")(
-          player.aiLevel.fold(trans.site.anonymous())(aiNameFrag(_)),
+          player.aiLevel.fold(trans.site.anonymous())(aiNameFrag(_, pov.game.nativeVariant)),
           player.rank.flatMap(_.publicCode).map { rank => s" (${rank.value})" }
         )
       case Some(user) =>

@@ -1,4 +1,4 @@
-import type { BoardMark, BoardView } from '@lixiangqi/board';
+import type { BoardInteraction, BoardMark, BoardView } from '@lixiangqi/board';
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
@@ -29,7 +29,7 @@ describe('shared course module', () => {
   it('renders the same top-level map structure for both Xiangqi and Jungle courses', () => {
     mountCourse(buildXiangqiCourse, {
       basePath: '/learn',
-      pref: { coords: Coords.Inside, destination: true },
+      pref: { coords: Coords.Inside, highlight: true, destination: true },
     });
     const xiangqiRoot = document.querySelector('#learn-app .learn.learn--map');
     assert.ok(xiangqiRoot, 'Xiangqi map container rendered');
@@ -43,7 +43,7 @@ describe('shared course module', () => {
     document.body.innerHTML = '<main id="learn-app"></main>';
     mountCourse(buildJungleCourse, {
       basePath: '/learn/jungle',
-      pref: { coords: Coords.Inside, destination: true },
+      pref: { coords: Coords.Inside, highlight: true, destination: true },
     });
     const jungleRoot = document.querySelector('#learn-app .learn.learn--map');
     assert.ok(jungleRoot, 'Jungle map container rendered');
@@ -130,7 +130,7 @@ describe('shared course module', () => {
         storage: makeCourseStorage(course.id),
         stageId: null,
         levelId: null,
-        pref: { coords: Coords.Inside, destination: true },
+        pref: { coords: Coords.Inside, highlight: true, destination: true },
       },
       () => {},
     );
@@ -176,15 +176,16 @@ describe('shared course module', () => {
         storage: makeCourseStorage(course.id),
         stageId: null,
         levelId: null,
-        pref: { coords: Coords.Inside, destination: true },
+        pref: { coords: Coords.Inside, highlight: false, destination: false },
       },
       () => {},
     );
     let marks: BoardMark[] = [];
+    const interactions: BoardInteraction[] = [];
     run.setGround({
       element: document.createElement('div'),
       display: () => {},
-      setInteraction: () => {},
+      setInteraction: (play: BoardInteraction) => interactions.push(play),
       getPresentation: () => ({}),
       setPresentation: () => {},
       setMarks: (next: BoardMark[]) => {
@@ -204,6 +205,10 @@ describe('shared course module', () => {
     run.showAnswer();
     assert.deepEqual(marks, [{ from: 'f7', brush: 'yellow' }], 'answer replaces reference highlights');
     run.onSelectSquare('f7');
+    const play = interactions.at(-1)!;
+    assert.equal(play.mode, 'play');
+    assert.equal(play.showDestinations, false);
+    assert.ok(play.destinations.size);
     assert.equal(run.hintRevealed, false);
     assert.equal(run.answerRevealed, false);
     assert.deepEqual(marks, []);

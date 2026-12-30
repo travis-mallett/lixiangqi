@@ -121,7 +121,6 @@ export async function initModule(options: TrainerScratchpadOptions): Promise<Tra
     pref: {
       coords: Prefs.Coords.Outside,
       destination: options.pref.destination,
-      showDests: options.pref.destination,
       highlight: options.pref.highlight,
       animationDuration: options.pref.animationDuration ?? 280,
       keyboardMove: false,

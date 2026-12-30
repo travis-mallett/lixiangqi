@@ -107,12 +107,6 @@ trait PrefHelper:
       (Pref.ConfirmResign.YES, trans.site.yes.txt())
     )
 
-  def translatedRookCastleChoices(using Translate) =
-    List(
-      (Pref.RookCastle.NO, trans.preferences.castleByMovingTwoSquares.txt()),
-      (Pref.RookCastle.YES, trans.preferences.castleByMovingOntoTheRook.txt())
-    )
-
   def translatedChallengeChoices(using Translate) =
     List(
       (lila.core.pref.Challenge.NEVER, trans.site.never.txt()),

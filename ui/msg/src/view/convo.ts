@@ -1,5 +1,6 @@
 import { h, type VNode } from 'snabbdom';
 
+import { inboxDisplayName } from 'lib/inboxUrl';
 import { userLinkData } from 'lib/view/userLink';
 
 import type MsgCtrl from '@/ctrl';
@@ -91,7 +92,7 @@ export default function renderConvo(ctrl: MsgCtrl, convo: Convo): VNode {
           ? blocked(i18n.inbox.botMessagingUnavailable)
           : convo.postable
             ? renderInteract(ctrl, user)
-            : blocked(i18n.inbox.playerNotAcceptingMessages(user.name)),
+            : blocked(i18n.inbox.playerNotAcceptingMessages(inboxDisplayName(user))),
     ]),
   ]);
 }

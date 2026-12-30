@@ -1186,6 +1186,11 @@ Wszystkie koszty operacyjne, rozwój i treści są finansowane wyłącznie z dar
   <string name="banqiTimeout">Koniec czasu</string>
   <string name="banqiFirstSeat">Pierwszy gracz</string>
   <string name="banqiSecondSeat">Drugi gracz</string>
+  <string name="banqiTurnOrder">Kolejność gry</string>
+  <string name="banqiYouPlayFirst">Wykonujesz pierwszy ruch</string>
+  <string name="banqiYouPlaySecond">Wykonujesz drugi ruch</string>
+  <string name="banqiRandomSeat">Losowa kolejność</string>
+  <string name="challengeSeatTaken">To miejsce jest już zajęte.</string>
   <string name="banqiSeatTurn">Ruch wykonuje: %s</string>
   <string name="banqiQuietCount">Spokojne ruchy: %s/30</string>
   <string name="banqiCaptured">%1$s — zbito %2$s, %3$s z %4$s</string>
@@ -1656,7 +1661,7 @@ Wszystkie koszty operacyjne, rozwój i treści są finansowane wyłącznie z dar
     <item quantity="many">%s graczy online</item>
     <item quantity="other">%s gracza online</item>
   </plurals>
-  <string name="noScheduledTournaments">Nie zaplanowano żadnych turniejów.</string>
+  <string name="noScheduledTournaments">W kalendarzu na rok od wczoraj nie ma dużych wydarzeń. Tutaj pojawiają się turnieje cotygodniowe i specjalne. Turnieje utworzone przez graczy znajdziesz na stronie Turnieje.</string>
   <string name="prizePayouts">Wypłaty nagród</string>
   <string name="prizePayoutHelp">Wpisuj tylko nagrody, za których wypłatę odpowiada LiXiangQi.</string>
   <string name="prizePayoutAmounts">Kwoty w USD, np. $500/$250/$100/$50/$25.</string>
@@ -1694,7 +1699,7 @@ dołącza do partii.</string>
   <string name="analysisEvaluationGraphView">Widok wykresu oceny</string>
   <string name="analysisCommentsDisabledWhilePlaying">Podczas trwania partii komentarze są wyłączone.</string>
   <string name="studyRecordToComment">Naciśnij REC, aby komentować ruchy</string>
-  <string name="studyMembersCanComment">Ruchy mogą komentować tylko członkowie studium.</string>
+  <string name="studyContributorsCanComment">Tylko współtwórcy mogą komentować ruchy.</string>
   <string name="studyEmbedThisGame">Osadź tę konkretną partię</string>
   <string name="studyBroadcastEmbedOptions">Więcej opcji osadzania transmisji</string>
   <string name="studyOwnerDisabledSharing">Właściciel studium wyłączył udostępnianie i eksportowanie.</string>

@@ -67,12 +67,14 @@ final private class PushApi(
                     )
                   )
             filterPushNotif(recipient, _.challenge.create, data)
-      case PrivateMessage(sender, text, thread, groupName, _) =>
-        lightUser(sender).flatMap: user =>
-          val name = groupName.fold(user.titleName)(n => s"$n · ${user.titleName}")
-          to.toList.sequentiallyVoid(recipient =>
-            privateMessage(recipient, thread.getOrElse(sender.value), name, text)
-          )
+      case message: PrivateMessage =>
+        lightUser(message.user).flatMap: sender =>
+          to.toList.sequentiallyVoid: recipient =>
+            filterPushNotif(
+              recipient,
+              _.message,
+              LazyFu.sync(Data.privateMessage(recipient.userId, message, sender))
+            )
       case MentionedInThread(mentioner, topic, _, _, postId) =>
         lightUser(mentioner).flatMap(luser => forumMention(to.head, luser.titleName, topic, postId))
       case StreamStart(streamerId, streamerName) =>
@@ -235,25 +237,6 @@ final private class PushApi(
           "fullId" -> pov.fullId.value,
           "round" -> Json.stringify(round)
         )
-
-  def privateMessage(to: NotifyAllows, threadId: String, senderName: String, text: String): Funit =
-    filterPushNotif(
-      to,
-      _.message,
-      LazyFu.sync:
-        Data(
-          title = senderName,
-          body = text,
-          key = Key.privateMessage,
-          urgency = Urgency.Normal,
-          mobileCompatible = LichessMobileVersion(0, 17).some,
-          lichobileCompatible = true,
-          payload = payload(to.userId)(
-            "type" -> "newMessage",
-            "threadId" -> threadId
-          )
-        )
-    )
 
   def invitedToStudy(to: NotifyAllows, invitedBy: String, studyName: StudyName, studyId: StudyId): Funit =
     filterPushNotif(
@@ -480,6 +463,25 @@ private object PushApi:
   )
 
   object Data:
+    def privateMessage(
+        recipient: UserId,
+        message: NotificationContent.PrivateMessage,
+        sender: LightUser
+    ): Data =
+      val name = if message.user == UserId.lichess then "LiXiangQi" else sender.titleName
+      Data(
+        title = message.groupName.fold(name)(group => s"$group · $name"),
+        body = message.text,
+        key = Key.privateMessage,
+        urgency = Urgency.Normal,
+        mobileCompatible = LichessMobileVersion(0, 17).some,
+        lichobileCompatible = true,
+        payload = payload(recipient)(
+          "type" -> "newMessage",
+          "threadId" -> message.thread.getOrElse(message.user.value)
+        )
+      )
+
     // firebase doesn't support nested data object
     type KeyValue = Seq[(String, String)]
     case class Payload(userId: Option[UserId], userData: KeyValue)

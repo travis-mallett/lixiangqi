@@ -7,7 +7,6 @@ import { isTouchDevice } from 'lib/device';
 import { aiLevelName } from 'lib/game';
 import { plyToTurn } from 'lib/game/chess';
 import { type XiangqiSide as Color, xiangqiSides as COLORS } from 'lib/game/xiangqi';
-import { requestXiangqi } from 'lib/game/xiangqiApi';
 import { accessibleBoard, positionText } from 'lib/nvui/board';
 import { addBreaks } from 'lib/nvui/command';
 import { liveText } from 'lib/nvui/notify';
@@ -35,6 +34,7 @@ import { renderResult, viewContext, type RelayViewContext } from '../view/compon
 
 export function initNvui(ctx: AnalyseNvuiContext): void {
   const { ctrl, notify } = ctx;
+  pubsub.on('ply', ctx.lookup.cancel);
   pubsub.on('analysis.server.progress', (data: AnalyseData) => {
     if (data.analysis && !data.analysis.partial) notify.set(i18n.nvui.accessibleServerAnalysisComplete);
   });
@@ -99,7 +99,7 @@ export function renderNvui(ctx: AnalyseNvuiContext): VNode {
         explorerView(ctrl),
       ],
       hl('h2', i18n.nvui.pieces),
-      hl('p', positionText(ctrl.board)),
+      hl('p', positionText(ctrl.board.position())),
       renderAriaResult(ctrl),
       hl('h2', i18n.nvui.lastMove),
       !ctrl.retro && liveText(renderCurrentNode(ctx), 'polite', 'p.position.lastMove'),
@@ -115,6 +115,7 @@ export function renderNvui(ctx: AnalyseNvuiContext): VNode {
           hook: onInsert<HTMLFormElement>(el => {
             const $form = $(el);
             const $input = $form.find('.move').val('');
+            $input.on('input', ctx.lookup.cancel);
             $form.on('submit', onSubmit(ctx, $input));
           }),
         },
@@ -290,25 +291,25 @@ function onSubmit(ctx: AnalyseNvuiContext, $input: Cash) {
   return async (e: SubmitEvent) => {
     e.preventDefault();
     const input = ($input.val() as string).trim();
+    $input.val('');
+    ctx.lookup.cancel();
     // Allow commands with/without a leading '/'
-    const command = getCommand(input) || getCommand(input.slice(1));
+    const command = getCommand(input.replace(/^\//, ''));
+    if (notify.text) notify.set('');
     if (command && !command.invalid?.(ctrl)) command.cb(ctx, input);
     else {
       const tree = ctrl.tree,
         path = ctrl.path;
       try {
-        const resolved = await requestXiangqi<{ move: string }>('/api/analysis/notation-move', {
-          ...tree.positionAt(path),
-          notation: input,
-        });
-        if (ctrl.tree !== tree || ctrl.path !== path) return;
-        const [from, to] = coordinateMove(resolved.move);
+        const move = await ctx.lookup.resolve(tree.positionAt(path), input);
+        if (!move || ctrl.tree !== tree || ctrl.path !== path) return;
+        const [from, to] = coordinateMove(move);
         ctrl.sendMove(from, to);
       } catch (error) {
+        if (ctrl.tree !== tree || ctrl.path !== path) return;
         notify.set(error instanceof Error ? error.message : String(error));
       }
     }
-    $input.val('');
   };
 }
 
@@ -325,7 +326,9 @@ const inputCommands: InputCommand[] = [
     cmd,
     help: i18n.nvui.pieces,
     cb: ({ ctrl, notify }: AnalyseNvuiContext, input: string) =>
-      notify.set(positionText(ctrl.board, input.split(' ').slice(1).join(' ').trim()) || i18n.site.none),
+      notify.set(
+        positionText(ctrl.board.position(), input.split(' ').slice(1).join(' ').trim()) || i18n.site.none,
+      ),
   })),
   {
     cmd: 'eval',

@@ -51,9 +51,8 @@ object Registry:
 
   private def loadSerialized(lang: Lang): MessageMap = try
     val file = s"i18n.${lang.code}.ser"
-    val istream = ObjectInputStream(getClass.getClassLoader.getResourceAsStream(file))
-    val messageMap = istream.readObject().asInstanceOf[JMap[String, Object]]
-    istream.close()
+    val messageMap = lila.common.ClasspathResource.read(getClass.getClassLoader, file): stream =>
+      scala.util.Using.resource(ObjectInputStream(stream))(_.readObject().asInstanceOf[JMap[String, Object]])
     messageMap.asScala.toMap
       .map: (key, value) =>
         key -> value.match

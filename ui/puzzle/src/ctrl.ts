@@ -7,13 +7,14 @@ import {
   type BoardMark,
   type BoardTransition,
 } from '@lixiangqi/board';
-import { playXiangqiTransitionSound, requestXiangqi, type RulesState } from 'xiangqi';
+import { playXiangqiTransitionSound, requestXiangqi, XiangqiRequestError, type RulesState } from 'xiangqi';
 
 import { prop, type Prop, propWithEffect, type Toggle, toggle, requestIdleCallbackSafe, myUserId } from 'lib';
 import { type Deferred, defer } from 'lib/async';
 import { makeBoardResizable, websiteBoardPresentation, xiangqiPosition, xiangqiPlay } from 'lib/board';
 import type { PikafishStatus } from 'lib/ceval/engines/pikafishBrowser';
 import { puzzleGlyphs } from 'lib/game/glyphs';
+import { MoveLookup } from 'lib/nvui/moveLookup';
 import { pubsub } from 'lib/pubsub';
 import { type StoredProp, storedBooleanProp, storedBooleanPropWithEffect, storage } from 'lib/storage';
 import { trafficActivity, trafficAttemptId, trackTraffic } from 'lib/traffic';
@@ -257,6 +258,7 @@ export default class PuzzleCtrl {
   };
 
   setPath = (path: TreePath): void => {
+    if (this.path !== path) this.cancelNotation();
     this.path = path;
     this.nodeList = this.tree.getNodeList(path);
     this.node = treeOps.last(this.nodeList)!;
@@ -436,14 +438,7 @@ export default class PuzzleCtrl {
     g.setPresentation(setup.presentation);
     g.display(setup.position, transition);
     g.setInteraction(
-      xiangqiPlay(
-        g,
-        setup.position.active,
-        setup.legalMoves,
-        this.userXiangqiMove,
-        { moveEvent: this.pref.moveEvent },
-        setup.canMove,
-      ),
+      xiangqiPlay(g, setup.position.active, setup.legalMoves, this.userXiangqiMove, this.pref, setup.canMove),
     );
     // Keep the in-flight glyph mounted until adjudication replaces it.
     if (transition.kind !== 'confirmation') this.setAutoShapes();
@@ -455,8 +450,58 @@ export default class PuzzleCtrl {
 
   playUciList = (uciList: string[]): void => uciList.forEach(this.playUci);
 
+  private readonly lookup = new MoveLookup();
+
+  get resolvingNotation(): boolean {
+    return this.lookup.pending;
+  }
+
+  private cancelNotation(): void {
+    this.lookup.cancel();
+    this.notationError = undefined;
+  }
+
+  notationError?: string;
+
+  async submitNotation(notation: string): Promise<void> {
+    if (this.resolvingNotation || !this.boardSetup().canMove) return;
+    const { tree, path, mode, xiangqiGeneration } = this;
+    const current = () =>
+      tree === this.tree &&
+      path === this.path &&
+      mode === this.mode &&
+      xiangqiGeneration === this.xiangqiGeneration;
+    this.notationError = undefined;
+    let move = notation.toLowerCase();
+    if (!splitXiangqiUci(move)) {
+      try {
+        const pending = this.lookup.resolve(tree.positionAt(path), notation);
+        this.redraw();
+        const resolved = await pending;
+        if (!resolved) return;
+        move = resolved;
+      } catch (error) {
+        if (current())
+          this.notationError =
+            error instanceof XiangqiRequestError && error.status < 500
+              ? i18n.nvui.invalidMove
+              : i18n.puzzle.tryAgain;
+        return;
+      } finally {
+        this.redraw();
+      }
+    }
+    if (!current()) return;
+    const setup = this.boardSetup();
+    if (!setup.canMove) return;
+    if (setup.legalMoves.includes(move)) this.userXiangqiMove(move);
+    else this.notationError = i18n.nvui.invalidMove;
+    this.redraw();
+  }
+
   userXiangqiMove = (uci: string): void => {
     if (!this.canPlayAt(this.path)) return;
+    this.cancelNotation();
     if (!this.trafficStarted && (this.mode === 'play' || this.mode === 'try')) {
       this.trafficStarted = true;
       trackTraffic('puzzle.started', {}, {}, this.trafficAttempt);
@@ -465,6 +510,7 @@ export default class PuzzleCtrl {
   };
 
   private readonly cancelXiangqiWork = (): void => {
+    this.cancelNotation();
     const preview = this.preview;
     const evaluating = this.xiangqiEvaluating;
     const awaitingReply = this.xiangqiReplyPending;

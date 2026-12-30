@@ -67,7 +67,7 @@ export interface StudyData {
   createdAt: number;
   from: string | object;
   likes: number;
-  isNew?: boolean;
+  initialSetup?: 'blank' | 'populated';
   liked: boolean;
   features: StudyFeatures;
   chapter: StudyChapter;
@@ -223,7 +223,7 @@ export interface StudyPlayer extends StudyPlayerBase {
   fed?: Federation;
 }
 
-export type Orientation = 'black' | 'red' | 'auto';
+export type Orientation = 'black' | 'red' | 'automatic';
 export type ChapterMode = 'normal' | 'practice' | 'gamebook' | 'conceal';
 
 export interface ChapterData {

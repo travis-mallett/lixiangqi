@@ -28,10 +28,6 @@ body {
 
   &__board {
     grid-area: board;
-
-    cg-container {
-      @include inline-end(0);
-    }
   }
 
   &__tools {

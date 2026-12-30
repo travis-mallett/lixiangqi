@@ -15,7 +15,7 @@
   <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi 的运行依赖于赞助者的赞助和志愿者团队的努力。</string>
   <string name="findMoreAndSeeHowHelp">您可以了解更多关于%1$s的信息（包括一份%2$s）。如果您希望贡献时间和技能来帮助 LiXiangQi，这里有很多%3$s。</string>
   <string name="beingAPatron">成为赞助者</string>
-  <string name="breakdownOfOurCosts">我们的成本明细</string>
+  <string name="fundingPrioritiesGuide">资金使用重点说明</string>
   <string name="otherWaysToHelp">其他帮助方式</string>
   <string name="areThereWebsitesBasedOnLichess">有基于 LiXiangQi 的网站吗？</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">是的。LiXiangQi 确实启发了其他使用我们 %1$s、%2$s 或 %3$s 的开源网站。</string>

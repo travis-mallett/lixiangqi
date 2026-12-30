@@ -1185,6 +1185,11 @@
   <string name="banqiTimeout">Время истекло</string>
   <string name="banqiFirstSeat">Первый игрок</string>
   <string name="banqiSecondSeat">Второй игрок</string>
+  <string name="banqiTurnOrder">Порядок ходов</string>
+  <string name="banqiYouPlayFirst">Вы ходите первым</string>
+  <string name="banqiYouPlaySecond">Вы ходите вторым</string>
+  <string name="banqiRandomSeat">Случайный порядок ходов</string>
+  <string name="challengeSeatTaken">Это место уже занято.</string>
   <string name="banqiSeatTurn">Ходит %s</string>
   <string name="banqiQuietCount">%s/30 полуходов без взятия или открытия фигуры</string>
   <string name="banqiCaptured">%1$s %2$s взято, %3$s из %4$s</string>
@@ -1655,7 +1660,7 @@
     <item quantity="many">%s игроков в сети</item>
     <item quantity="other">%s игрока в сети</item>
   </plurals>
-  <string name="noScheduledTournaments">Запланированных турниров нет.</string>
+  <string name="noScheduledTournaments">В календаре на год со вчерашнего дня нет крупных событий. Здесь отображаются еженедельные и специальные турниры. Турниры, созданные игроками, можно найти на странице «Турниры».</string>
   <string name="prizePayouts">Выплата призов</string>
   <string name="prizePayoutHelp">Указывайте только те призы, которые выплачивает LiXiangQi.</string>
   <string name="prizePayoutAmounts">Суммы в долларах США, например $500/$250/$100/$50/$25.</string>
@@ -1693,7 +1698,7 @@
   <string name="analysisEvaluationGraphView">Отображение графика оценки</string>
   <string name="analysisCommentsDisabledWhilePlaying">Во время партии комментирование недоступно</string>
   <string name="studyRecordToComment">Нажмите REC, чтобы комментировать ходы</string>
-  <string name="studyMembersCanComment">Комментировать ходы могут только участники исследования</string>
+  <string name="studyContributorsCanComment">Комментировать ходы могут только соавторы.</string>
   <string name="studyEmbedThisGame">Встроить эту партию</string>
   <string name="studyBroadcastEmbedOptions">Другие способы встраивания трансляции</string>
   <string name="studyOwnerDisabledSharing">Владелец исследования отключил публикацию и экспорт.</string>

@@ -29,9 +29,9 @@ export abstract class NotebookPlan<T> {
     return this.notesConflict || this.forecastConflict;
   }
   protected saveError = '';
-  private forecastVersion = 0;
+  protected forecastVersion = 0;
   private planError: 'activate' | 'pause' | 'limit' | undefined;
-  private pending?: Promise<void>;
+  protected pending?: Promise<void>;
 
   protected abstract redrawPlan(): void;
   protected abstract forecastRequest(lines: T[][], forecastVersion: number): Promise<Response>;
@@ -59,10 +59,14 @@ export abstract class NotebookPlan<T> {
   }
 
   protected restorePlan(version: number, active: T[][], staged: T[][]): void {
+    this.restoreActivePlan(version, active);
+    this.staged = active.length ? active : staged;
+  }
+
+  protected restoreActivePlan(version: number, active: T[][]): void {
     this.forecastConflict = false;
     this.forecastVersion = version;
     this.forecasts = active;
-    this.staged = active.length ? active : staged;
     this.planError = undefined;
   }
 

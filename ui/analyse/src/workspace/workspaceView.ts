@@ -22,6 +22,7 @@ import { renderNotationError } from '../notationImport';
 import { analysisShareView, renderSaveToStudyForm } from '../pgn/share';
 import { view as tagsView } from '../pgn/tagsForm';
 import practiceView from '../practice/practiceView';
+import { uniqueStudyPosition } from '../study/positionLink';
 import type { ViewContext } from '../view/components';
 import { renderControls } from '../view/controls';
 import { render as trainingView } from '../view/roundTraining';
@@ -914,6 +915,7 @@ export function analysisBookmarks(ctrl: AnalyseCtrl): VNode | undefined {
     ref: game?.ref ?? '',
     source: game?.kind ?? (ctrl.explorer.enabled() ? 'explorer' : 'analysis'),
     database: game?.database,
+    path: study ? ctrl.path : undefined,
     fen: ctrl.node.fen,
     variant: ctrl.variantKey,
     ply: ctrl.node.ply,
@@ -928,7 +930,12 @@ export function analysisBookmarks(ctrl: AnalyseCtrl): VNode | undefined {
     game &&
       (study || ctrl.synthetic || !ctrl.opts.$side?.find('button.bookmark').length) &&
       bookmarkStar(game, title, title),
-    bookmarkStar(current, i18n.site.bookmarkPosition, i18n.site.bookmarkPosition),
+    bookmarkStar(
+      current,
+      i18n.site.bookmarkPosition,
+      i18n.site.bookmarkPosition,
+      study ? () => uniqueStudyPosition(ctrl.tree, ctrl.node.fen, ctrl.node.ply) === ctrl.node : undefined,
+    ),
   ]);
 }
 

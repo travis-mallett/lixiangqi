@@ -46,9 +46,6 @@ Bu ayar yalnızca sizin gördüklerinizi etkiler. Dereceli oyunlar Xiangqi derec
   <string name="inCorrespondenceGames">Yazışmalı oyunlar</string>
   <string name="correspondenceAndUnlimited">Yazışmalı ve sınırsız</string>
   <string name="confirmResignationAndDrawOffers">Oyundan çekilme ve beraberlik tekliflerini onayla</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Özel hamle yöntemi</string>
-  <string name="castleByMovingTwoSquares">Şahı iki kare sürerek</string>
-  <string name="castleByMovingOntoTheRook">Hedef taşın üzerine git</string>
   <string name="inputMovesWithTheKeyboard">Hamleleri Klavye ile yap</string>
   <string name="inputMovesWithVoice">Hamleleri sesinizle sağlayın</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Sadece mümkün hamlelere ok çiz</string>

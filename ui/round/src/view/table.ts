@@ -1,4 +1,4 @@
-import { h } from 'snabbdom';
+import { h, type VNode } from 'snabbdom';
 
 import {
   abortable,
@@ -115,7 +115,7 @@ export const renderTableWatch = (ctrl: RoundController): LooseVNodes =>
     isLoading(ctrl) ? loader() : playable(ctrl.data) ? undefined : button.watcherFollowUp(ctrl),
   ]);
 
-const prompt = (ctrl: RoundController) => {
+export const renderQuestion = (ctrl: RoundController): { promptVNode?: VNode; isQuestion?: boolean } => {
   const o = ctrl.question();
   if (!o) return {};
 
@@ -129,7 +129,7 @@ const prompt = (ctrl: RoundController) => {
     o.yes && btn('yes', o.yes.icon || licon.Checkmark, o.yes.text || i18n.site.accept, o.yes.action);
 
   return {
-    promptVNode: hl('div.question', { key: o.prompt }, [noBtn, hl('p', o.prompt), yesBtn]),
+    promptVNode: hl('div.question', { key: o.key ?? o.prompt }, [noBtn, hl('p', o.prompt), yesBtn]),
     isQuestion: o.no !== undefined || o.yes !== undefined,
   };
 };
@@ -144,7 +144,7 @@ export const renderTablePlay = (ctrl: RoundController): LooseVNodes => {
   };
   const d = ctrl.data,
     loading = isLoading(ctrl),
-    { promptVNode, isQuestion } = prompt(ctrl),
+    { promptVNode, isQuestion } = renderQuestion(ctrl),
     icons =
       loading || isQuestion
         ? []

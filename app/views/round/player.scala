@@ -110,8 +110,9 @@ private def mainContent(
     ui.roundAppPreload(pov),
     div(cls := "round__underboard")(
       views.game.ui.crosstable.option(cross, pov.game),
-      (playing.value.nonEmpty || simul.exists(_.isHost(ctx.me))).option(
-        div(cls := "round__now-playing")(
+      (playing.value.nonEmpty || simul.exists(_.isHost(ctx.me)) ||
+        (pov.game.isCorrespondence && pov.game.nonAi && ctx.me.isDefined)).option(
+        div(cls := "round__now-playing", (playing.value.isEmpty && simul.isEmpty).option(hidden := true))(
           ui.others(playing, simul.filter(_.isHost(ctx.me)).map(views.simul.ui.roundOtherGames))
         )
       )

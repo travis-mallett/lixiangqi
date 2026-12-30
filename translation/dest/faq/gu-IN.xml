@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">તેનો ઉચ્ચાર કોઈ નિષ્ણાત દ્વારા સાંભળો.</string>
   <string name="whyLiveLightLibre">Live, કારણ કે રમતો 24/7 રીઅલ-ટાઇમમાં રમાય છે અને જોવામાં આવે છે; light અને libre એ હકીકત માટે છે કે Lichess ઓપન-સોર્સ છે અને અન્ય વેબસાઇટ્સને અસર કરતા માલિકી હકના કચરાથી મુક્ત છે.</string>
   <string name="whyIsLilaCalledLila">તેવી જ રીતે, Lichess નો સોર્સ કોડ, %1$s, li[chess in sca]la નું પ્રતીક છે, કારણ કે Lichess નો મોટો ભાગ %2$s, એક સાહજિક પ્રોગ્રામિંગ ભાષામાં લખાયેલો છે.</string>
-  <string name="howCanIContributeToLichess">હું Lichess ને કેવી રીતે ફાળો આપી શકું?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess સમર્થકો તરફથી દાન અને સ્વયંસેવકોની ટીમના પ્રયત્નો દ્વારા સંચાલિત છે.</string>
-  <string name="findMoreAndSeeHowHelp">તમે %1$s વિશે વધુ માહિતી મેળવી શકો છો (જેમાં %2$s નો સમાવેશ થાય છે). જો તમે તમારો સમય અને કુશળતા સ્વૈચ્છિક રીતે આપીને Lichess ને મદદ કરવા માંગતા હો, તો ત્યાં ઘણી %3$s છે.</string>
+  <string name="howCanIContributeToLichess">હું LiXiangQi ને કેવી રીતે ફાળો આપી શકું?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi સમર્થકો તરફથી દાન અને સ્વયંસેવકોની ટીમના પ્રયત્નો દ્વારા સંચાલિત છે.</string>
+  <string name="findMoreAndSeeHowHelp">તમે %1$s વિશે વધુ માહિતી મેળવી શકો છો (જેમાં %2$s નો સમાવેશ થાય છે). જો તમે તમારો સમય અને કુશળતા સ્વૈચ્છિક રીતે આપીને LiXiangQi ને મદદ કરવા માંગતા હો, તો ત્યાં ઘણી %3$s છે.</string>
   <string name="beingAPatron">પ્રોત્સાહક બનીને</string>
-  <string name="breakdownOfOurCosts">અમારા ખર્ચની યાદી</string>
+  <string name="fundingPrioritiesGuide">અમારી ભંડોળની પ્રાથમિકતાઓ વિશેની માર્ગદર્શિકા</string>
   <string name="otherWaysToHelp">મદદ કરવાની અન્ય રીતો</string>
   <string name="areThereWebsitesBasedOnLichess">Lichess પર આધારિત વેબસાઇટ્સ છે?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">હા. Lichess એ અન્ય ઓપન-સોર્સ સાઇટ્સને ખરેખર પ્રેરણા આપી છે જે અમારા %1$s, %2$s, અથવા %3$s નો ઉપયોગ કરે છે.</string>

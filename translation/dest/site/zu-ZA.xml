@@ -330,6 +330,11 @@
   <string name="banqiTimeout">Isikhathi siphelile</string>
   <string name="banqiFirstSeat">Umdlali wokuqala</string>
   <string name="banqiSecondSeat">Umdlali wesibili</string>
+  <string name="banqiTurnOrder">Ukulandelana kokudlala</string>
+  <string name="banqiYouPlayFirst">Udlala kuqala</string>
+  <string name="banqiYouPlaySecond">Udlala isibili</string>
+  <string name="banqiRandomSeat">Ukulandelana okungahleliwe</string>
+  <string name="challengeSeatTaken">Lesi sihlalo sesithathiwe.</string>
   <string name="banqiSeatTurn">Yithuba lika-%s</string>
   <string name="banqiQuietCount">Amathuba angazange adle noma embule: %s/30</string>
   <string name="banqiCaptured">Kudliwe %1$s %2$s, okungu-%3$s kokungu-%4$s</string>
@@ -1548,7 +1553,7 @@ Shiya kungenalutho ukuze imidlalo iqale esimweni sokuqala esivamile.</string>
     <item quantity="one">Umdlali ongu-%s uku-inthanethi</item>
     <item quantity="other">Abadlali abangu-%s baku-inthanethi</item>
   </plurals>
-  <string name="noScheduledTournaments">Ayikho imiqhudelwano ehleliwe.</string>
+  <string name="noScheduledTournaments">Ayikho imicimbi emikhulu ekhalendeni lonyaka oqala izolo. Lapha kuboniswa imiqhudelwano yamasonto onke nekhethekile. Bheka ikhasi lemiqhudelwano ukuze uthole eyenziwe abadlali.</string>
   <string name="prizePayouts">Ukukhokhwa kwemiklomelo</string>
   <string name="prizePayoutHelp">Faka kuphela imiklomelo okufanele ikhokhwe yi-LiXiangQi.</string>
   <string name="prizePayoutAmounts">Amanani ngamadola aseMelika, ngokwesibonelo $500/$250/$100/$50/$25.</string>
@@ -1586,7 +1591,7 @@ ujoyine umdlalo.</string>
   <string name="analysisEvaluationGraphView">Ukubuka igrafu yokuhlola</string>
   <string name="analysisCommentsDisabledWhilePlaying">Awukwazi ukuphawula umdlalo usaqhubeka</string>
   <string name="studyRecordToComment">Cindezela u-REC ukuze uphawule ngeminyakazo</string>
-  <string name="studyMembersCanComment">Amalungu esifundo kuphela angaphawula ngeminyakazo</string>
+  <string name="studyContributorsCanComment">Abanikeli kuphela abangabeka amazwana ngeminyakazo.</string>
   <string name="studyEmbedThisGame">Shumeka wona lo mdlalo</string>
   <string name="studyBroadcastEmbedOptions">Ezinye izinketho zokushumeka ukusakaza</string>
   <string name="studyOwnerDisabledSharing">Umnikazi wesifundo ukuvalile ukwabelana nokukhipha amakhophi.</string>

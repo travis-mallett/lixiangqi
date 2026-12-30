@@ -20,12 +20,11 @@ object bits:
     val jieqi = track == lila.core.rank.RankTrackId.jieqi
     val banqi = track == lila.core.rank.RankTrackId.banqi
     val mini = track == lila.core.rank.RankTrackId.minixiangqi
-    val ranked = personal.collect { case lila.user.XiangqiPersonalRank.Ranked(place, entry) =>
-      place -> entry
-    }
-    val extra = ranked.filterNot((_, entry) => leaderboard.exists(_.user.id == entry.user.id))
-    def row(entry: lila.core.user.LightRank, place: Int) =
-      tr(cls := ranked.exists(_._2.user.id == entry.user.id).option("is-me"))(
+    val showRatings = ctx.pref.showRatings
+    val ranked = personal.collect { case lila.user.XiangqiPersonalRank.Ranked(_, entry) => entry }
+    val extra = ranked.filterNot(entry => leaderboard.exists(_.user.id == entry.user.id))
+    def row(entry: lila.core.user.LightRank) =
+      tr(cls := ranked.exists(_.user.id == entry.user.id).option("is-me"))(
         td(cls := "lobby__leaderboard__user")(
           lightUserLink(entry.user, truncate = 18.some),
           flags
@@ -39,7 +38,7 @@ object bits:
               )
             )
         ),
-        td(cls := "lobby__leaderboard__rating")(entry.score.value),
+        showRatings.option(td(cls := "lobby__leaderboard__rating")(entry.score.value)),
         td(cls := "lobby__leaderboard__rank")(entry.rank.value)
       )
     st.section(cls := "lobby__leaderboard lobby__box", attr("data-nosnippet").empty)(
@@ -59,25 +58,27 @@ object bits:
         table(
           colgroup(
             col(cls := "lobby__leaderboard__player-column"),
-            col(cls := "lobby__leaderboard__rating-column"),
+            showRatings.option(col(cls := "lobby__leaderboard__rating-column")),
             col(cls := "lobby__leaderboard__rank-column")
           ),
           thead(
             tr(
               th(cls := "lobby__leaderboard__player-heading", attr("scope") := "col")(trans.site.player()),
-              th(cls := "lobby__leaderboard__rating-heading", attr("scope") := "col")(
-                span(trans.site.rating()),
-                span(cls := "lobby__leaderboard__rating-help")(
-                  button(
-                    cls := "lobby__leaderboard__rating-info site-tooltip-trigger text",
-                    tpe := "button",
-                    dataIcon := Icon.InfoCircle,
-                    attr("popovertarget") := "xiangqi-rating-help",
-                    attrData("tooltip-id") := "xiangqi-rating-help",
-                    attrData("tooltip-class") := "lobby__leaderboard__rating-popup-content",
-                    attrData("pt-pos") := "n",
-                    aria.label := trans.site.ratingHelp.txt(),
-                    attr("aria-describedby") := "xiangqi-rating-help"
+              showRatings.option(
+                th(cls := "lobby__leaderboard__rating-heading", attr("scope") := "col")(
+                  span(trans.site.rating()),
+                  span(cls := "lobby__leaderboard__rating-help")(
+                    button(
+                      cls := "lobby__leaderboard__rating-info site-tooltip-trigger text",
+                      tpe := "button",
+                      dataIcon := Icon.InfoCircle,
+                      attr("popovertarget") := "xiangqi-rating-help",
+                      attrData("tooltip-id") := "xiangqi-rating-help",
+                      attrData("tooltip-class") := "lobby__leaderboard__rating-popup-content",
+                      attrData("pt-pos") := "n",
+                      aria.label := trans.site.ratingHelp.txt(),
+                      attr("aria-describedby") := "xiangqi-rating-help"
+                    )
                   )
                 )
               ),
@@ -100,28 +101,33 @@ object bits:
             )
           ),
           tbody(
-            leaderboard.zipWithIndex.map((entry, index) => row(entry, index + 1)),
-            extra.nonEmpty.option(tr(cls := "lobby__leaderboard__ellipsis")(td(attr("colspan") := 3)("…"))),
-            extra.map((place, entry) => row(entry, place))
+            leaderboard.map(row),
+            extra.nonEmpty.option(
+              tr(cls := "lobby__leaderboard__ellipsis")(td(attr("colspan") := (if showRatings then 3
+                                                                               else 2))("…"))
+            ),
+            extra.map(row)
           )
         )
       ),
-      div(
-        id := "xiangqi-rating-help",
-        cls := "lobby__leaderboard__rating-popup lobby__leaderboard__rating-popup-content",
-        attr("popover") := "auto",
-        aria.label := trans.site.ratingHelp.txt()
-      )(
-        p(if jieqi || mini || banqi then trans.site.jieqiRatingExplanation()
-        else frag(trans.site.zeroSumRatings())),
-        ul(
-          li(trans.site.sameRankWin()),
-          li(trans.site.lowerRankWin()),
-          li(trans.site.higherRankWin()),
-          li(trans.site.drawRatingChange())
-        ),
-        p(cls := "lobby__leaderboard__rating-more")(
-          a(href := langHref(routes.Learn.xiangqiRankings))(trans.site.learnMoreRanks())
+      showRatings.option(
+        div(
+          id := "xiangqi-rating-help",
+          cls := "lobby__leaderboard__rating-popup lobby__leaderboard__rating-popup-content",
+          attr("popover") := "auto",
+          aria.label := trans.site.ratingHelp.txt()
+        )(
+          p(if jieqi || mini || banqi then trans.site.jieqiRatingExplanation()
+          else frag(trans.site.zeroSumRatings())),
+          ul(
+            li(trans.site.sameRankWin()),
+            li(trans.site.lowerRankWin()),
+            li(trans.site.higherRankWin()),
+            li(trans.site.drawRatingChange())
+          ),
+          p(cls := "lobby__leaderboard__rating-more")(
+            a(href := langHref(routes.Learn.xiangqiRankings))(trans.site.learnMoreRanks())
+          )
         )
       ),
       div(

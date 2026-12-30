@@ -121,12 +121,20 @@ final class Round(
             ).noCache
         case _ => notFound
 
-  private def otherPovs(game: GameModel)(using ctx: Context) =
+  def others(gameId: GameId) = Auth { ctx ?=> _ ?=>
+    otherPovs(gameId, simul = false).map: games =>
+      Ok.snip(views.round.ui.otherGames(games)).noCache
+  }
+
+  private def otherPovs(game: GameModel)(using Context): Fu[UrgentGames] =
+    otherPovs(game.id, game.isSimul)
+
+  private def otherPovs(gameId: GameId, simul: Boolean)(using ctx: Context): Fu[UrgentGames] =
     ctx.me.so: user =>
       for urgent <- env.round.proxyRepo.urgentGames(user)
       yield urgent.map:
         _.filter: pov =>
-          pov.gameId != game.id && pov.game.isSwitchable && pov.game.isSimul == game.isSimul
+          pov.gameId != gameId && pov.game.isSwitchable && pov.game.isSimul == simul
 
   private def getNext(currentGame: GameModel)(urgent: UrgentGames) =
     urgent.value.find: pov =>

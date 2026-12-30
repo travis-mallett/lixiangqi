@@ -119,6 +119,7 @@
   <string name="makeAdmin">Gjør til administrator</string>
   <string name="removeAdmin">Fjern administrator</string>
   <string name="photosAndVideos">Bilder og videoer</string>
+  <string name="boardFilesOnly">Her kan du bare legge ved brettfiler i formatene .pgn og .fen.</string>
   <string name="file">Fil</string>
   <string name="poll">Avstemning</string>
   <string name="createPoll">Opprett en avstemning</string>

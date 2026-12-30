@@ -22,6 +22,11 @@
   <string name="banqiTimeout">Hết giờ</string>
   <string name="banqiFirstSeat">Người đi trước</string>
   <string name="banqiSecondSeat">Người đi sau</string>
+  <string name="banqiTurnOrder">Thứ tự đi</string>
+  <string name="banqiYouPlayFirst">Bạn đi trước</string>
+  <string name="banqiYouPlaySecond">Bạn đi sau</string>
+  <string name="banqiRandomSeat">Thứ tự ngẫu nhiên</string>
+  <string name="challengeSeatTaken">Chỗ này đã có người chơi.</string>
   <string name="banqiSeatTurn">Đến lượt %s</string>
   <string name="banqiQuietCount">%s/30 lượt không ăn hoặc lật</string>
   <string name="banqiCaptured">Đã ăn %3$s/%4$s quân %2$s %1$s</string>
@@ -1108,7 +1113,7 @@ Bỏ trống để bắt đầu tất cả ván đấu bằng thế trận ban �
   <plurals name="nbPlayersOnline">
     <item quantity="other">%s người chơi trực tuyến</item>
   </plurals>
-  <string name="noScheduledTournaments">Chưa có giải đấu nào được lên lịch.</string>
+  <string name="noScheduledTournaments">Lịch 12 tháng này chưa có giải hằng tuần hay giải đặc biệt nào. Bạn có thể xem các giải do người chơi tạo ở trang Các giải đấu.</string>
   <string name="prizePayouts">Tiền thưởng</string>
   <string name="prizePayoutHelp">Chỉ nhập các giải thưởng do LiXiangQi chi trả.</string>
   <string name="prizePayoutAmounts">Số tiền tính bằng USD, ví dụ $500/$250/$100/$50/$25.</string>
@@ -1474,7 +1479,7 @@ Bỏ trống để bắt đầu tất cả ván đấu bằng thế trận ban �
   <string name="gameStyle">Kiểu chơi</string>
   <string name="janggiSwapRight">Đổi Mã và Tượng bên phải</string>
   <string name="banqiRuleDrawsLead">Hòa:</string>
-  <string name="studyMembersCanComment">Chỉ thành viên nghiên cứu mới có thể bình luận nước đi</string>
+  <string name="studyContributorsCanComment">Chỉ người đóng góp mới có thể bình luận về các nước đi.</string>
   <string name="roundConnectingToGame">Đang kết nối với ván cờ</string>
   <string name="puzzleThemeExhausted">Không còn câu đố nào! Hãy thử chủ đề khác.</string>
   <string name="studyChapterLimitReached">Bạn đã đạt giới hạn 64 chương cho mỗi nghiên cứu. Vui lòng tạo nghiên cứu mới.</string>

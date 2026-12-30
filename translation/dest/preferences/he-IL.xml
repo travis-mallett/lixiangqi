@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">במשחקים בהתכתבות</string>
   <string name="correspondenceAndUnlimited">התכתבות וללא הגבלה</string>
   <string name="confirmResignationAndDrawOffers">אישור כניעה והצעות תיקו</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">שיטת הצרחה</string>
-  <string name="castleByMovingTwoSquares">הזז את המלך שני משבצות</string>
-  <string name="castleByMovingOntoTheRook">הזז את המלך על הצריח</string>
   <string name="inputMovesWithTheKeyboard">הקלידו מהלכים באמצעות המקלדת</string>
   <string name="inputMovesWithVoice">ביצוע מהלכים באמצעות דיבור</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">התאמת החצים למסעים חוקיים</string>

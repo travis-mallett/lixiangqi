@@ -39,6 +39,11 @@
   <string name="banqiTimeout">Time expired</string>
   <string name="banqiFirstSeat">First player</string>
   <string name="banqiSecondSeat">Second player</string>
+  <string name="banqiTurnOrder">Turn order</string>
+  <string name="banqiYouPlayFirst">You play first</string>
+  <string name="banqiYouPlaySecond">You play second</string>
+  <string name="banqiRandomSeat">Random turn order</string>
+  <string name="challengeSeatTaken">This seat has already been taken.</string>
   <string name="banqiSeatTurn">%s to act</string>
   <string name="banqiQuietCount">%s/30 quiet turns</string>
   <string name="banqiCaptured">%1$s %2$s captured, %3$s of %4$s</string>
@@ -1587,7 +1592,7 @@ Leave empty to start games from the normal initial position.</string>
     <item quantity="one">%s player online</item>
     <item quantity="other">%s players online</item>
   </plurals>
-  <string name="noScheduledTournaments">No tournaments are scheduled.</string>
+  <string name="noScheduledTournaments">No weekly or special tournaments are listed in this 12-month calendar. See Tournaments for events created by players.</string>
   <string name="prizePayouts">Prize payouts</string>
   <string name="prizePayoutHelp">Only enter prizes that LiXiangQi is responsible for paying.</string>
   <string name="prizePayoutAmounts">Amounts in USD, for example $500/$250/$100/$50/$25.</string>
@@ -1625,7 +1630,7 @@ joined the game.</string>
   <string name="analysisEvaluationGraphView">Evaluation graph view</string>
   <string name="analysisCommentsDisabledWhilePlaying">Comments are disabled while the game is in progress</string>
   <string name="studyRecordToComment">Press REC to comment moves</string>
-  <string name="studyMembersCanComment">Only the study members can comment on moves</string>
+  <string name="studyContributorsCanComment">Only contributors can comment on moves.</string>
   <string name="studyEmbedThisGame">Embed this particular game</string>
   <string name="studyBroadcastEmbedOptions">More options for embedding a broadcast</string>
   <string name="studyOwnerDisabledSharing">Sharing and exporting were disabled by the study owner.</string>

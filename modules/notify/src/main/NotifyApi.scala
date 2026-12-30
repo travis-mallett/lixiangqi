@@ -2,7 +2,6 @@ package lila.notify
 
 import play.api.libs.json.Json
 import scalalib.paginator.Paginator
-import scalalib.data.LazyFu
 
 import lila.db.dsl.{ *, given }
 import lila.db.paginator.Adapter
@@ -11,7 +10,7 @@ import lila.memo.CacheApi.*
 import lila.common.Bus
 import lila.core.notify.{ NotificationPref as _, * }
 import lila.core.notify.NotificationContent.*
-import lila.core.socket.SendToOnlineUser
+import lila.core.socket.IsOnline
 
 final class NotifyApi(
     jsonHandlers: JSONHandlers,
@@ -20,7 +19,8 @@ final class NotifyApi(
     userApi: lila.core.user.UserApi,
     cacheApi: lila.memo.CacheApi,
     maxPerPage: MaxPerPage,
-    getMessagePreviews: lila.core.msg.GetMessagePreviews
+    getMessagePreviews: lila.core.msg.GetMessagePreviews,
+    isOnline: IsOnline
 )(using Executor)
     extends lila.core.notify.NotifyApi(colls.pref):
 
@@ -74,6 +74,15 @@ final class NotifyApi(
   private val unreadCountCache = cacheApi[UserId, UnreadCount](65_536, "notify.unreadCountCache"):
     _.expireAfterAccess(15.minutes).buildAsyncFuture(repo.expireAndCount)
 
+  private val bellWrites = new BellWrites(
+    user => unreadCountCache.invalidate(user),
+    isOnline,
+    to =>
+      getNotificationsAndCount(to, 1).map(notes =>
+        Json.obj("t" -> "notifications", "d" -> jsonHandlers(notes))
+      )
+  )
+
   private def getNotifications(userId: UserId, page: Int): Fu[Paginator[Notification]] =
     Paginator(
       adapter = new Adapter(
@@ -97,10 +106,6 @@ final class NotifyApi(
       .map(AndUnread.apply)
       .flatMap(_.withMessagePreviews(senders => getMessagePreviews.exec(userId, senders, forceKid)))
 
-  def markAllRead(userId: UserId): Funit =
-    for _ <- repo.markAllRead(userId)
-    yield unreadCountCache.put(userId, fuccess(UnreadCount(0)))
-
   // The recipient condition in markRead prevents cross-account acknowledgements.
   def readNotification(userId: UserId, id: String): Funit =
     markRead(userId, $id(id))
@@ -123,19 +128,20 @@ final class NotifyApi(
       )
 
   def markAllRead(userIds: Iterable[UserId]): Funit =
-    for _ <- repo.markAllRead(userIds)
-    yield userIds.foreach:
-      unreadCountCache.put(_, fuccess(UnreadCount(0)))
+    val users = userIds.toSet
+    bellWrites(users, reading = true)(repo.markAllRead(users)): (stable, changed) =>
+      // The page that opened the bell may have navigated before the socket batch was persisted.
+      stable.foreach(unreadCountCache.put(_, fuccess(UnreadCount(0))))
+      if changed > 0 then Bus.pub(SendTos(stable, "notificationsRead", Json.obj()))
 
   def unreadCount(userId: UserId): Fu[UnreadCount] =
     unreadCountCache.get(userId)
 
-  def insertNotification(notification: Notification): Funit =
-    for _ <- repo.insert(notification)
-    yield unreadCountCache.update(notification.to, _ + 1)
+  private[notify] def insertNotification(notification: Notification): Funit =
+    bellWrites.insert(notification.to)(repo.insert(notification))
 
   def remove(to: UserId, selector: Bdoc = $empty): Funit =
-    repo.remove(to, selector).map(removed => if removed > 0 then refreshBell(to))
+    repo.remove(to, selector).map(removed => if removed > 0 then bellWrites.refresh(to))
 
   private lazy val messageIndex =
     import reactivemongo.api.indexes.{ Index, IndexType }
@@ -150,19 +156,19 @@ final class NotifyApi(
     messageIndex >> removeMatching($doc("content.thread" -> thread, "content.messageId" -> messageId))
 
   def removeMissingMessageAlerts(user: UserId, messages: Coll): Funit =
-    repo.removeMissingMessageAlerts(user, messages)(refreshBell)
+    repo.removeMissingMessageAlerts(user, messages)(bellWrites.refresh)
 
   private def removeMatching(selector: Bdoc): Funit =
     for
       users <- colls.notif.distinctEasy[UserId, List]("notifies", selector)
       _ <- users.nonEmpty.so(colls.notif.delete.one(selector, limit = Some(0)).void)
-    yield users.foreach(refreshBell)
+    yield users.foreach(bellWrites.refresh)
 
   def markRead(to: UserId, selector: Bdoc): Funit =
     repo
       .markManyRead(selector ++ $doc("notifies" -> to, "read" -> false))
       .map: nb =>
-        if nb > 0 then refreshBell(to)
+        if nb > 0 then bellWrites.refresh(to)
 
   def notifyOne[U: UserIdOf](to: U, content: NotificationContent): Funit =
     val note = Notification.make(to, content)
@@ -203,24 +209,7 @@ final class NotifyApi(
     bellMany(recips, content)
 
   private def bellOne(note: Notification): Funit =
-    shouldSkipBell(note).not.flatMapz:
-      for _ <- insertNotification(note)
-      yield publishBell(note.to)
-
-  private def refreshBell(to: UserId): Unit =
-    unreadCountCache.invalidate(to)
-    publishBell(to)
-
-  private def publishBell(to: UserId): Unit =
-    Bus.pub(
-      SendToOnlineUser(
-        to,
-        LazyFu: () =>
-          getNotificationsAndCount(to, 1).map(notes =>
-            Json.obj("t" -> "notifications", "d" -> jsonHandlers(notes))
-          )
-      )
-    )
+    shouldSkipBell(note).not.flatMapz(insertNotification(note))
 
   def tournamentReminder(tour: lila.core.misc.push.TourSoon, message: String): Funit =
     val path = if tour.swiss then "swiss" else "tournament"
@@ -228,17 +217,18 @@ final class NotifyApi(
       GenericLink(s"/$path/" + tour.tourId, tour.tourName.some, message.some, lila.ui.Icon.Trophy.value)
     prefs.getAllows(tour.userIds, PrefEvent.tournamentSoon).flatMap(bellMany(_, link))
 
-  private def bellMany(recips: Iterable[NotifyAllows], content: NotificationContent): Funit =
+  private[notify] def bellMany(recips: Iterable[NotifyAllows], content: NotificationContent): Funit =
     val expiresIn = content match
       case _: StreamStart => 6.hours.some
       case _: BroadcastRound => 6.hours.some
       case _ => none
     val bells = recips.collect { case r if r.allows.bell => r.userId }
     bells.nonEmpty.so:
-      for _ <- repo.insertMany(bells.map(to => Notification.make(to, content, expiresIn)))
-      yield
-        bells.foreach(unreadCountCache.invalidate)
-        Bus.pub(SendTos(bells.toSet, "notifications", Json.obj("incrementUnread" -> true)))
+      val users = bells.toSet
+      bellWrites(users, reading = false)(
+        repo.insertMany(users.map(to => Notification.make(to, content, expiresIn)))
+      ): (stable, _) =>
+        Bus.pub(SendTos(stable, "notifications", Json.obj("incrementUnread" -> true)))
 
   private def pushOne(to: NotifyAllows, content: NotificationContent) =
     pushMany(Seq(to), content)

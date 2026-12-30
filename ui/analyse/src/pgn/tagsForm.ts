@@ -79,6 +79,7 @@ const editable = (
     attrs: {
       'aria-label': name || i18n.study.newTag,
       spellcheck: 'false',
+      title: value,
       ...inputAttrs[name],
       maxlength: 140,
       value,

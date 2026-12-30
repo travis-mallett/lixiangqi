@@ -50,6 +50,7 @@ export default class SwissCtrl {
   myGameId = () => this.data.me?.gameId;
 
   join = (password?: string) => {
+    if (this.isFinished() || this.data.finishing) return;
     xhr.join(this, password);
     this.joinSpinner = true;
     this.focusOnMe = true;

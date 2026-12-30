@@ -27,6 +27,8 @@ final private class SwissBoardApi(
     .expireAfterWrite(60.minutes)
     .build[SwissId, List[SwissBoard]]()
 
+  def invalidate(id: SwissId): Unit = boardsCache.invalidate(id)
+
   def get(id: SwissId): Fu[List[SwissBoard.WithGame]] =
     boardsCache
       .getIfPresent(id)

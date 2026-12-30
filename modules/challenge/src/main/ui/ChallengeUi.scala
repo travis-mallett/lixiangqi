@@ -56,7 +56,7 @@ final class ChallengeUi(helpers: Helpers):
       c.daysPerTurn.isEmpty.option(if c.rated.yes then trans.site.rated.txt() else trans.site.casual.txt())
     (List(clockDescription) ++ mode ++ List(c.gameVariant.name)).mkString(" ") + s" • $players"
 
-  private def details(c: Challenge, requestedColor: Option[Color])(using ctx: Context) =
+  private def details(c: Challenge, seat: Option[Challenge.ColorChoice])(using ctx: Context) =
     div(cls := "details-wrapper")(
       div(cls := "content")(
         div(
@@ -77,8 +77,8 @@ final class ChallengeUi(helpers: Helpers):
           )
         ),
         div(cls := "mode")(
-          c.open.fold(c.colorChoice.some)(_.colorFor(requestedColor)).map { colorChoice =>
-            frag(colorChoice.trans(), br)
+          seat.map { colorChoice =>
+            frag(colorChoice.label(c.gameVariant)(), br)
           },
           c.daysPerTurn.isEmpty
             .option(frag(if c.rated.yes then trans.site.rated() else trans.site.casual(), br)),
@@ -113,7 +113,7 @@ final class ChallengeUi(helpers: Helpers):
       json: JsObject,
       friends: Seq[LightUser],
       error: Option[String],
-      color: Option[Color]
+      seat: Option[Challenge.ColorChoice]
   )(using ctx: Context) =
 
     val cancelForm =
@@ -129,7 +129,7 @@ final class ChallengeUi(helpers: Helpers):
               h1(cls := "box__top")(
                 if c.isOpen then c.name | "Open challenge" else trans.challenge.challengeToPlay.txt()
               ),
-              details(c, color),
+              details(c, seat),
               c.destUserId
                 .map { destId =>
                   div(cls := "waiting")(
@@ -211,13 +211,13 @@ final class ChallengeUi(helpers: Helpers):
                 p(c.anyDeclineReason.trans()),
                 footer(userIdLink(c.destUserId))
               ),
-              details(c, color),
+              details(c, seat),
               a(cls := "button button-fat", href := routes.Lobby.home)(trans.site.newOpponent())
             )
           case Status.Accepted =>
             div(cls := "follow-up")(
               h1(cls := "box__top")(trans.challenge.challengeAccepted()),
-              details(c, color),
+              details(c, seat),
               a(
                 id := "challenge-redirect",
                 href := routes.Round.watcher(c.gameId, Color.white),
@@ -228,7 +228,7 @@ final class ChallengeUi(helpers: Helpers):
           case Status.Canceled =>
             div(cls := "follow-up")(
               h1(cls := "box__top")(trans.challenge.challengeCanceled()),
-              details(c, color),
+              details(c, seat),
               a(cls := "button button-fat", href := routes.Lobby.home)(trans.site.newOpponent())
             )
       )
@@ -238,7 +238,8 @@ final class ChallengeUi(helpers: Helpers):
       json: JsObject,
       user: Option[WithPerf],
       color: Option[Color],
-      relation: Option[Relation]
+      relation: Option[Relation],
+      seat: Option[Challenge.ColorChoice]
   )(using ctx: Context) =
     page(c, json, owner = false, color):
       main(cls := "page-small challenge-page challenge-theirs box box-pad"):
@@ -257,7 +258,7 @@ final class ChallengeUi(helpers: Helpers):
                         ")"
                       )
               ,
-              details(c, color),
+              details(c, seat),
               c.notableInitialFen.map: fen =>
                 div(cls := "board-preview", chessgroundMini(fen.board, !c.finalColor)(div)),
               failureFlash,
@@ -268,11 +269,7 @@ final class ChallengeUi(helpers: Helpers):
                   fragList((~c.open.flatMap(_.userIdList)).map(uid => userIdLink(uid.some)), " and "),
                   " to start the game."
                 )
-              else if color.map(Challenge.ColorChoice.apply).has(c.colorChoice) then
-                badTag(
-                  // very rare message, don't translate
-                  s"You have the wrong color link for this open challenge. The ${color.so(_.name)} player has already joined."
-                )
+              else if c.seatTaken(color) then badTag(trans.site.challengeSeatTaken.txt())
               else
                 postForm(cls := "accept", action := routes.Challenge.accept(c.id, color))(
                   submitButton(cls := "text button button-fat", dataIcon := Icon.PlayTriangle)(
@@ -283,13 +280,13 @@ final class ChallengeUi(helpers: Helpers):
           case Status.Declined =>
             div(cls := "follow-up")(
               h1(cls := "box__top")(trans.challenge.challengeDeclined()),
-              details(c, color),
+              details(c, seat),
               a(cls := "button button-fat", href := routes.Lobby.home)(trans.site.newOpponent())
             )
           case Status.Accepted =>
             div(cls := "follow-up")(
               h1(cls := "box__top")(trans.challenge.challengeAccepted()),
-              details(c, color),
+              details(c, seat),
               a(
                 id := "challenge-redirect",
                 href := routes.Round.watcher(c.gameId, Color.white),
@@ -301,7 +298,7 @@ final class ChallengeUi(helpers: Helpers):
           case Status.Canceled =>
             div(cls := "follow-up")(
               h1(cls := "box__top")(trans.challenge.challengeCanceled()),
-              details(c, color),
+              details(c, seat),
               a(cls := "button button-fat", href := routes.Lobby.home)(trans.site.newOpponent())
             )
 

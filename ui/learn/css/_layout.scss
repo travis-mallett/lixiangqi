@@ -60,7 +60,9 @@
       grid-template-rows: fit-content(0);
       grid-template-areas: 'main right';
     }
+  }
 
+  @media (min-width: at-least($small)) {
     &--map {
       grid-template-areas: 'side main';
       grid-template-columns: 242px auto;

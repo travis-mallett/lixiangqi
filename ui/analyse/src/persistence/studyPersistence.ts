@@ -30,7 +30,7 @@ export class StudyPersistence implements AnalysisPersistence {
   }
 
   readOnlyCommentReason(): string {
-    return this.canContribute() ? i18n.site.studyRecordToComment : i18n.site.studyMembersCanComment;
+    return this.canContribute() ? i18n.site.studyRecordToComment : i18n.site.studyContributorsCanComment;
   }
 
   isMyComment(comment: TreeComment): boolean {

@@ -118,6 +118,7 @@
   <string name="makeAdmin">Make admin</string>
   <string name="removeAdmin">Remove admin</string>
   <string name="photosAndVideos">Photos &amp; videos</string>
+  <string name="boardFilesOnly">Only .pgn and .fen board files can be attached here.</string>
   <string name="file">File</string>
   <string name="contact">Contact</string>
   <string name="poll">Poll</string>

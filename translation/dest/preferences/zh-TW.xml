@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">在長期對局中</string>
   <string name="correspondenceAndUnlimited">通信和無限</string>
   <string name="confirmResignationAndDrawOffers">確認投降或和局請求</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">入堡方法</string>
-  <string name="castleByMovingTwoSquares">移動國王兩格</string>
-  <string name="castleByMovingOntoTheRook">移動國王到城堡上</string>
   <string name="inputMovesWithTheKeyboard">使用鍵盤輸入著法</string>
   <string name="inputMovesWithVoice">用語音輸入著法</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">將右鍵標示箭頭鎖定到合法棋步</string>

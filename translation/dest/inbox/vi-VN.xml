@@ -116,6 +116,7 @@
   <string name="makeAdmin">Đặt làm quản trị viên</string>
   <string name="removeAdmin">Gỡ quyền quản trị viên</string>
   <string name="photosAndVideos">Ảnh và video</string>
+  <string name="boardFilesOnly">Ở đây bạn chỉ có thể đính kèm tệp bàn cờ .pgn và .fen.</string>
   <string name="file">Tệp</string>
   <string name="contact">Liên hệ</string>
   <string name="poll">Bình chọn</string>

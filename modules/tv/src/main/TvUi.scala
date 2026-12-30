@@ -115,7 +115,9 @@ final class TvUi(helpers: lila.ui.Helpers)(
           ,
           div(cls := "page-menu__content")(
             h1(channel.translate),
-            a(cls := "button button-empty", href := routes.Tv.onChannel(channel.key))(trans.site.watch()),
+            (channel != Tv.Channel.OtherVariants).option(
+              a(cls := "button button-empty", href := routes.Tv.onChannel(channel.key))(trans.site.watch())
+            ),
             h2(trans.site.currentGames()),
             grid("current", current),
             h2(recentTitle),

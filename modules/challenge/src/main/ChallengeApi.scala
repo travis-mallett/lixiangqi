@@ -99,79 +99,73 @@ final class ChallengeApi(
   private def dropRematchOffer(c: Challenge): Unit = c.rematchOf.foreach(rematches.drop)
 
   def cancel(c: Challenge) =
-    for _ <- repo.cancel(c)
-    yield
-      dropRematchOffer(c)
-      uncacheAndNotify(c)
-      Bus.pub(NegativeEvent.Cancel(c.cancel))
+    repo
+      .cancel(c)
+      .map: changed =>
+        if changed then
+          dropRematchOffer(c)
+          uncacheAndNotify(c)
+          Bus.pub(NegativeEvent.Cancel(c.cancel))
 
-  private def offline(c: Challenge) = for _ <- repo.offline(c) yield uncacheAndNotify(c)
+  private def offline(c: Challenge) = repo.offline(c).map(changed => if changed then uncacheAndNotify(c))
 
   private[challenge] def ping(id: ChallengeId): Funit =
     repo
       .statusById(id)
       .flatMap:
         case Some(Status.Created) => repo.setSeen(id)
-        case Some(Status.Offline) => repo.setSeenAgain(id) >> byId(id).map { _.foreach(uncacheAndNotify) }
+        case Some(Status.Offline) =>
+          repo.setSeenAgain(id).flatMap(changed => changed.so(byId(id).map(_.foreach(uncacheAndNotify))))
         case _ => fuccess(socketReload(id))
 
   def keepAlive(id: ChallengeId, by: User | String): Funit =
     activeByIdBy(id, by).flatMapz(challenge => ping(challenge.id))
 
   def decline(c: Challenge, reason: Challenge.DeclineReason) =
-    for _ <- repo.decline(c, reason)
-    yield
-      dropRematchOffer(c)
-      uncacheAndNotify(c)
-      Bus.pub(NegativeEvent.Decline(c.declineWith(reason)))
+    repo
+      .decline(c, reason)
+      .map: changed =>
+        if changed then
+          dropRematchOffer(c)
+          uncacheAndNotify(c)
+          Bus.pub(NegativeEvent.Decline(c.declineWith(reason)))
 
-  private val acceptQueue = scalalib.actor.AsyncActorSequencer(
-    maxSize = Max(64),
-    timeout = 5.seconds,
-    "challengeAccept",
-    lila.mon.asyncActorMonitor.full
-  )
+  private val acceptQueue = ChallengeApi.acceptQueue()
 
   def accept(
       c: Challenge,
       anonSecret: Option[String],
       requestedColor: Option[Color] = None
   )(using me: Option[Me]): FuRaise[String, Option[Pov]] =
-    acceptQueue:
-      def withPerf = me
-        .map(_.value)
-        .traverse(userApi.withPerf(_, c.perfType, c.accountTrack))
-      if c.canceled
-      then "The challenge has been canceled.".raise
-      else if c.declined
-      then "The challenge has been declined.".raise
-      else if me.exists(_.isBot) && !c.clock.map(_.config).forall(lila.core.game.isBotCompatible)
-      then "Game incompatible with a BOT account".raise
-      else if c.open.exists(!_.canJoin)
-      then "The challenge is not for you to accept.".raise
-      else
-        val openFixedColor = for
-          me <- me
-          open <- c.open
-          userIds <- open.userIds
-        yield Color.fromWhite(me.is(userIds._1))
-        val color = openFixedColor.orElse(requestedColor)
-        if c.challengerIsOpen
-        then
+    if c.canceled then "The challenge has been canceled.".raise
+    else if c.declined then "The challenge has been declined.".raise
+    else if !c.active || !c.expiresAt.isAfter(nowInstant) then "The challenge is no longer available.".raise
+    else if me.exists(_.isBot) && !c.clock.map(_.config).forall(lila.core.game.isBotCompatible)
+    then "Game incompatible with a BOT account".raise
+    else if c.open.exists(!_.canJoin) || !c.isFor(anonSecret) ||
+      (c.challengerIsOpen && me.isEmpty && anonSecret.isEmpty)
+    then "The challenge is not for you to accept.".raise
+    else if c.seatTaken(requestedColor) then "This seat has already been taken.".raise
+    else
+      acceptQueue(c.id):
+        val withPerf = me
+          .map(_.value)
+          .traverse(userApi.withPerf(_, c.perfType, c.accountTrack))
+        if c.challengerIsOpen then
           for
-            me <- withPerf
-            _ <- repo.setChallenger(c.setChallenger(me, anonSecret), color)
-          yield none
-        else if color.map(Challenge.ColorChoice.apply).has(c.colorChoice)
-        then "This color has already been chosen".raise
+            player <- withPerf
+            claimed <- repo.claim(c.setChallenger(player, anonSecret), c.joiningColor(requestedColor))
+            _ <- raiseIf(!claimed)("The challenge is no longer available.")
+          yield
+            socketReload(c.id)
+            none
         else
           for
-            me <- withPerf
-            pov <- joiner(c, me)
-            _ <- repo.accept(c)
+            player <- withPerf
+            pov <- joiner(c, player)
           yield
             uncacheAndNotify(c)
-            Bus.pub(PositiveEvent.Accept(c, pov.game, me.map(_.id)))
+            Bus.pub(PositiveEvent.Accept(c, pov.game, player.map(_.id)))
             c.rematchOf.foreach: gameId =>
               Bus.pub(lila.game.actorApi.NotifyRematch(gameId, pov.game))
             pov.some
@@ -186,10 +180,11 @@ final class ChallengeApi(
   def setDestUser(c: Challenge, u: User): Funit = for
     user <- userApi.withPerf(u, c.perfType, c.accountTrack)
     challenge = c.setDestUser(user)
-    _ <- repo.update(challenge)
+    changed <- repo.retarget(c, Challenge.toRegistered(user))
   yield
-    uncacheAndNotify(challenge)
-    Bus.pub(lila.core.challenge.PositiveEvent.Create(challenge))
+    if changed then
+      uncacheAndNotify(challenge)
+      Bus.pub(lila.core.challenge.PositiveEvent.Create(challenge))
 
   def removeByUserId(userId: UserId): Funit =
     repo.allWithUserId(userId).flatMap(_.sequentiallyVoid(remove))
@@ -206,7 +201,9 @@ final class ChallengeApi(
     unseen <- repo.realTimeUnseenSince(nowInstant.minusSeconds(20), max = 50)
     _ <- unseen.sequentiallyVoid(offline)
     expired <- repo.expired(50)
-    _ <- expired.sequentiallyVoid(remove)
+    _ <- expired.sequentiallyVoid(c =>
+      repo.removeExpired(c.id).map(changed => if changed then uncacheAndNotify(c))
+    )
   yield ()
 
   private def remove(c: Challenge) =
@@ -235,3 +232,14 @@ final class ChallengeApi(
   // work around circular dependency
   private var socket: Option[ChallengeSocket] = None
   private[challenge] def registerSocket(s: ChallengeSocket) = socket = s.some
+
+object ChallengeApi:
+  // Bound local duplicate requests per invitation. MongoDB arbitrates across processes.
+  private[challenge] def acceptQueue()(using Executor, Scheduler) =
+    scalalib.actor.AsyncActorSequencers[ChallengeId](
+      maxSize = Max(16),
+      expiration = 5.minutes,
+      timeout = 30.seconds,
+      name = "challengeAccept",
+      lila.mon.asyncActorMonitor.highCardinality
+    )

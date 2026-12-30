@@ -15,6 +15,57 @@ class NativeStudyTest extends munit.FunSuite:
     StudyPgnImport.result(PgnStr(text), Nil).fold(e => fail(e.value), identity)
   private def path(text: String) = UciPath(text)
 
+  test("only an untouched first chapter in the original scratch study is replaceable"):
+    import lila.tree.Node.{ Comment, Comments }
+    val owner = UserId("owner")
+    val blank = Chapter(
+      StudyChapterId("chapter1"),
+      StudyId("study001"),
+      Chapter.defaultName(1),
+      Chapter.Setup(None, Xiangqi.Side.Red),
+      Root.default,
+      Tags.empty,
+      1,
+      owner,
+      createdAt = nowInstant
+    )
+    val study = Study(
+      blank.studyId,
+      StudyName("Native"),
+      StudyMembers.empty,
+      blank.initialPosition,
+      owner,
+      lila.core.study.Visibility.`private`,
+      Settings.init,
+      Study.From.Scratch,
+      Study.Likes(0),
+      createdAt = nowInstant,
+      updatedAt = nowInstant
+    )
+    val handler = summon[BSONDocumentHandler[Chapter]]
+    val stored = handler.readTry(handler.writeTry(blank.updateDenorm).get).get
+    assert(Study.WithChapter(study, stored).hasInitialPlaceholder)
+    val clone = study.copy(from = Study.From.Study(StudyId("source01")))
+    assert(!Study.WithChapter(clone, stored).hasInitialPlaceholder)
+    val comment = Comment(Comment.Id.make, Comment.sanitize("Keep me"), Comment.Author.Site)
+    val arrow = Shape.Arrow("green", Xiangqi.Square.fromKey("i10").get, Xiangqi.Square.fromKey("i9").get)
+    List(
+      blank.copy(root = blank.root.copy(comments = Comments(List(comment)))),
+      blank.copy(root = blank.root.copy(shapes = Shapes(List(arrow)))),
+      blank.copy(root = imported("1. a4a5").root),
+      blank.copy(root = imported("[Variant \"Banqi\"]\n*").root),
+      blank.copy(description = Some("Keep me")),
+      blank.copy(name = StudyChapterName("Opening")),
+      blank.copy(setup = blank.setup.copy(orientation = Xiangqi.Side.Black)),
+      blank.copy(setup = blank.setup.copy(fromFen = Some(true))),
+      blank.copy(practice = Some(true)),
+      blank.copy(gamebook = Some(true)),
+      blank.copy(ownerId = UserId("contributor")),
+      blank.copy(order = 2)
+    ).foreach: chapter =>
+      assert(!Study.WithChapter(study, chapter).hasInitialPlaceholder)
+      assert(!Study.WithChapter(clone, chapter).hasInitialPlaceholder)
+
   test("explorer insertion starts after the last occurrence, including the final position"):
     val loop = "b1c3/b10c8/c3b1/c8b10"
     def game(moves: String) =

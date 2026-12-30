@@ -74,11 +74,13 @@ export const notebookHeading = (): VNode =>
 
 export interface InGameAnalysis {
   localReply(ply: number): string | undefined;
+  disarmGuestPlan(): void;
   follows(ply: number, uci: string, fen: string): boolean;
   navigate(direction: 'first' | 'previous' | 'next' | 'last'): void;
   board(): VNode;
   panel(): VNode;
   refresh(): Promise<void>;
+  syncForecasts(version?: number): Promise<void>;
   readonly notesConflict: boolean;
   close(): Promise<boolean>;
 }

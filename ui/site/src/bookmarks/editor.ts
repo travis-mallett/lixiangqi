@@ -1,16 +1,17 @@
 import { confirm, domDialog } from 'lib/view';
 
 import { bookmarks, type Bookmark, type Folder } from './api';
-import { button, checkbox, el } from './dom';
+import { button, el } from './dom';
 
 type Action = () => Promise<void>;
 
-export function savedNotice(edit: Action, undo: Action) {
+export function savedNotice(edit: Action, undo: Action, returnFocus: () => void) {
   const t = i18n.site;
   document.querySelector('.bookmark-notice')?.remove();
   const notice = el('div', 'bookmark-notice', t.bookmarkSaved);
   notice.setAttribute('role', 'status');
   const run = (action: Action) => {
+    if (notice.contains(document.activeElement)) returnFocus();
     notice.remove();
     action().catch(() => site.announce({ msg: t.bookmarkError }));
   };
@@ -23,12 +24,12 @@ export function savedNotice(edit: Action, undo: Action) {
   const pause = () => clearTimeout(timer);
   const start = () => {
     pause();
-    timer = setTimeout(() => notice.remove(), 5000);
+    if (!notice.contains(document.activeElement)) timer = setTimeout(() => notice.remove(), 5000);
   };
   notice.onpointerenter = pause;
   notice.onpointerleave = start;
   notice.addEventListener('focusin', pause);
-  notice.addEventListener('focusout', start);
+  notice.addEventListener('focusout', () => queueMicrotask(start));
   start();
 }
 
@@ -98,6 +99,11 @@ function textFields(item?: Bookmark, folder?: Folder) {
   const name = el('input');
   name.maxLength = item ? 120 : 60;
   name.required = !item;
+  // Normalize before native form validation, including submission with Enter.
+  if (!item)
+    name.oninput = () => {
+      if (!name.value.trim()) name.value = '';
+    };
   name.value = item?.name || folder?.name || '';
   name.placeholder = item?.title || '';
   name.autocomplete = 'off';
@@ -138,11 +144,18 @@ function folderPicker(folders: Folder[], selected: string[], created: () => void
   const t = i18n.site;
   const list = el('div', 'bookmark-folder-list');
   const choice = (folder: Folder, checked: boolean) => {
-    const input = checkbox(folder.name, checked);
+    const input = el('input');
+    input.type = 'checkbox';
+    input.checked = checked;
     input.value = folder.id;
-    const label = el('label', '', input, folder.name);
-    label.title = folder.description || folder.name;
-    return label;
+    const text = el('span', '', folder.name);
+    text.dir = 'auto';
+    if (folder.description) {
+      const detail = el('small', '', folder.description);
+      detail.dir = 'auto';
+      text.append(detail);
+    }
+    return el('label', '', input, text);
   };
   for (const folder of folders) list.append(choice(folder, selected.includes(folder.id)));
   const create = button(

@@ -52,6 +52,7 @@ final class NotationUi(helpers: Helpers):
       "notationTrainer",
       Json.obj(
         "notationGuide" -> Xiangqipedia.notation,
+        "destination" -> ctx.pref.destination,
         "notationSystem" ->
           (if ctx.pref.xiangqiNotationStyle(ctx.lang) == lila.xiangqi.Xiangqi.NotationStyle.Chinese
            then "chinese"

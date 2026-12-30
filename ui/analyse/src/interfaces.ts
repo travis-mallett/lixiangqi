@@ -64,7 +64,6 @@ export interface AnalyseData {
 
 export interface AnalysePref {
   coords: Coords;
-  showDests?: boolean;
   destination?: boolean;
   highlight?: boolean;
   showCaptured?: boolean;

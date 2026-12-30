@@ -1086,7 +1086,7 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
     <item quantity="one">%s jugador en línea</item>
     <item quantity="other">%s jugadores en línea</item>
   </plurals>
-  <string name="noScheduledTournaments">No hay torneos programados.</string>
+  <string name="noScheduledTournaments">No hay eventos destacados en el calendario para el año que empieza ayer. Aquí se muestran los torneos semanales y especiales. Los torneos creados por jugadores aparecen en Torneos.</string>
   <string name="prizePayouts">Premios en efectivo</string>
   <string name="prizePayoutHelp">Introduce solo los premios que pagará LiXiangQi.</string>
   <string name="prizePayoutAmounts">Importes en USD, por ejemplo $500/$250/$100/$50/$25.</string>
@@ -1441,6 +1441,11 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
   <string name="banqiThreefold">Tablas por triple repetición</string>
   <string name="banqiFirstSeat">Primer jugador</string>
   <string name="banqiSecondSeat">Segundo jugador</string>
+  <string name="banqiTurnOrder">Orden de juego</string>
+  <string name="banqiYouPlayFirst">Juegas primero</string>
+  <string name="banqiYouPlaySecond">Juegas en segundo lugar</string>
+  <string name="banqiRandomSeat">Orden aleatorio</string>
+  <string name="challengeSeatTaken">Este puesto ya está ocupado.</string>
   <string name="banqiQuietCount">%s/30 turnos sin actividad</string>
   <string name="banqiCaptured">%1$s %2$s capturadas, %3$s de %4$s</string>
   <string name="banqiFlip">Voltear %s</string>
@@ -1694,7 +1699,7 @@ Déjalo vacío para empezar las partidas desde la posición inicial habitual.</s
   <string name="roundYeetReload">¡Zas! Volver a cargar la página</string>
   <string name="roundBerserkTooltip">¡Modo berserk! La mitad de tiempo, sin incremento y un punto de bonificación</string>
   <string name="studyRecordToComment">Pulsa REC para comentar las jugadas</string>
-  <string name="studyMembersCanComment">Solo los miembros del estudio pueden comentar las jugadas</string>
+  <string name="studyContributorsCanComment">Solo los colaboradores pueden comentar las jugadas.</string>
   <string name="studyBroadcastEmbedOptions">Más opciones para insertar una retransmisión</string>
   <string name="studyOwnerDisabledSharing">El propietario del estudio ha desactivado compartir y exportar.</string>
   <string name="studyChapterLimitReached">Has alcanzado el límite de 64 capítulos por estudio. Crea otro estudio.</string>

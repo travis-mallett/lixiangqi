@@ -4,6 +4,7 @@ import { isTouchDevice } from 'lib/device';
 import { pubsub } from 'lib/pubsub';
 import { wsSend } from 'lib/socket';
 import { spinnerHtml } from 'lib/view';
+import { json } from 'lib/xhr';
 
 import { loadEsm } from './asset';
 
@@ -17,23 +18,6 @@ export default function () {
         display = el && window.getComputedStyle(el).display;
       return display && display !== 'none';
     };
-
-  const blockBodyScroll = (e: Event) => {
-    // on iOS, overflow: hidden isn't sufficient
-    if (!document.getElementById('topnav')!.contains(e.target as HTMLElement)) e.preventDefault();
-  };
-
-  $('#tn-tg').on('change', e => {
-    const menuOpen = (e.target as HTMLInputElement).checked;
-    if (menuOpen) {
-      document.body.addEventListener('touchmove', blockBodyScroll, { passive: false });
-      $(e.target).addClass('opened');
-    } else {
-      document.body.removeEventListener('touchmove', blockBodyScroll);
-      setTimeout(() => $(e.target).removeClass('opened'), 200);
-    }
-    document.body.classList.toggle('masked', menuOpen);
-  });
 
   $(top).on('click', '.toggle', function (this: HTMLElement, e: Event) {
     blurIfPrimaryClick(e);
@@ -102,23 +86,56 @@ export default function () {
       $countSpan = $toggle.find('span'),
       selector = '#notify-app';
 
+    let revision = 0,
+      readVersion = 0;
+    const updateUnread = (nb: number | 'increment') => {
+      revision++;
+      const existing = ($countSpan.data('count') as number) || 0;
+      if (nb === 'increment') nb = existing + 1;
+      if (isVisible(selector)) nb = 0;
+      const newTitle = $countSpan.attr('title')!.replace(/\d+/, nb.toString());
+      $countSpan.data('count', nb).attr('title', newTitle).attr('aria-label', newTitle);
+      return nb > existing;
+    };
+
+    if ($countSpan.length) {
+      // Cover reads between rendering this page and joining the socket, and events missed offline.
+      let reconnecting = false;
+      pubsub.on('socket.close', () => {
+        reconnecting = true;
+        revision++;
+      });
+      pubsub.on('socket.open', () => {
+        if (!reconnecting && !$countSpan.data('count')) return;
+        reconnecting = false;
+        const pending = ++revision;
+        void json<{ unread: number }>('/notify/count').then(
+          ({ unread }) => {
+            if (revision === pending) updateUnread(unread);
+          },
+          () => {}, // A subsequent socket update or opening the bell reconciles the count.
+        );
+      });
+      pubsub.on('socket.in.notificationsRead', () => {
+        readVersion++;
+        updateUnread(0);
+      });
+    }
+
     const load = (data?: any) => {
       if (instance) return;
+      const initialReadVersion = readVersion;
       const $el = $('#notify-app').html(initiatingHtml);
       instance = loadEsm('notify', {
         css: 'notify',
         init: {
           el: $el.empty()[0],
-          data,
-          isVisible: () => isVisible(selector),
-          updateUnread(nb: number | 'increment') {
-            const existing = ($countSpan.data('count') as number) || 0;
-            if (nb === 'increment') nb = existing + 1;
-            if (this.isVisible()) nb = 0;
-            const newTitle = $countSpan.attr('title')!.replace(/\d+/, nb.toString());
-            $countSpan.data('count', nb).attr('title', newTitle).attr('aria-label', newTitle);
-            return nb > existing;
+          get data() {
+            return initialReadVersion === readVersion ? data : undefined;
           },
+          readVersion: () => readVersion,
+          isVisible: () => isVisible(selector),
+          updateUnread,
           show() {
             if (!isVisible(selector)) $toggle.trigger('click');
           },
@@ -143,7 +160,11 @@ export default function () {
 
     pubsub.on('socket.in.notifications', async data => {
       if (!instance) load(data);
-      else (await instance).update(data);
+      else {
+        const version = readVersion;
+        const bell = await instance;
+        if (version === readVersion) bell.update(data);
+      }
     });
   }
 

@@ -215,6 +215,7 @@ export function initModule(config: Config): void {
   initPanelResizer(rightResizer, '--ot-inspector-w', 'openingTrainer.inspectorWidth', 'right', 300, 560);
 
   const floatingMenu = element('div', 'ot-floating-menu');
+  let menuAnchor: HTMLElement | undefined;
   floatingMenu.hidden = true;
 
   const dialog = element('dialog', 'ot-modal');
@@ -236,6 +237,10 @@ export function initModule(config: Config): void {
 
   // UI state
   let sidebarCollapsed = false;
+  const drawerLayout = window.matchMedia('(max-width: 1080px)');
+  const stackedLayout = window.matchMedia('(max-width: 760px)');
+  const reviewMessage = element('div', 'ot-review-message');
+  reviewMessage.setAttribute('role', 'status');
   let mobileDrawerOpen = false;
   let activeTab: InspectorTab = 'build';
   let wdlStatsOn = true;
@@ -301,6 +306,24 @@ export function initModule(config: Config): void {
   const animationDuration = () =>
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (config.animationDuration ?? 280);
 
+  // Keep the current instructions beside the board without scrolling the page
+  // or rebuilding the controls when a player rotates their phone.
+  function placeReviewMessage(head: Element) {
+    if (!stackedLayout.matches) head.after(reviewMessage);
+    else if (reviewMessage.parentElement !== stageCol) stageBottom.before(reviewMessage);
+  }
+
+  stackedLayout.addEventListener('change', () => {
+    const head = inspectorBody.querySelector('.ot-practice-panel__head');
+    if (head && reviewMessage.isConnected) placeReviewMessage(head);
+  });
+
+  drawerLayout.addEventListener('change', () => {
+    closeFloatingMenu();
+    mobileDrawerOpen = false;
+    syncLayoutClasses();
+  });
+
   sidebarBackdrop.onclick = () => {
     mobileDrawerOpen = false;
     syncLayoutClasses();
@@ -308,12 +331,12 @@ export function initModule(config: Config): void {
 
   document.addEventListener('pointerdown', e => {
     if (!floatingMenu.hidden && !floatingMenu.contains(e.target as Node)) {
-      closeFloatingMenu();
+      closeFloatingMenu(false);
     }
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !dialog.open) {
       if (!floatingMenu.hidden) closeFloatingMenu();
       else if (inlineEdit.kind !== 'none') {
         inlineEdit = { kind: 'none' };
@@ -336,14 +359,24 @@ export function initModule(config: Config): void {
     }, 2800);
   }
 
-  function closeFloatingMenu() {
+  document.addEventListener('focusin', e => {
+    if (menuAnchor && !floatingMenu.contains(e.target as Node)) closeFloatingMenu(false);
+  });
+
+  function closeFloatingMenu(restoreFocus = true) {
+    const anchor = menuAnchor;
+    menuAnchor = undefined;
+    anchor?.setAttribute('aria-expanded', 'false');
     floatingMenu.hidden = true;
     floatingMenu.replaceChildren();
+    if (restoreFocus) anchor?.focus({ preventScroll: true });
   }
 
   function openFloatingMenu(anchor: HTMLElement, buildItems: (menu: HTMLElement) => void) {
     closeFloatingMenu();
     buildItems(floatingMenu);
+    menuAnchor = anchor;
+    anchor.setAttribute('aria-expanded', 'true');
     floatingMenu.hidden = false;
     const rect = anchor.getBoundingClientRect();
     const menuRect = floatingMenu.getBoundingClientRect();
@@ -354,6 +387,7 @@ export function initModule(config: Config): void {
         : Math.max(8, rect.top - menuRect.height - 6);
     floatingMenu.style.left = `${left}px`;
     floatingMenu.style.top = `${top}px`;
+    floatingMenu.querySelector('button')?.focus({ preventScroll: true });
   }
 
   function openModal(next: ModalKind) {
@@ -369,8 +403,15 @@ export function initModule(config: Config): void {
   }
 
   function syncLayoutClasses() {
-    root.classList.toggle('is-sidebar-collapsed', sidebarCollapsed);
+    const wasOpen = root.classList.contains('is-drawer-open');
+    root.classList.toggle('is-sidebar-collapsed', !drawerLayout.matches && sidebarCollapsed);
     root.classList.toggle('is-drawer-open', mobileDrawerOpen);
+    stageCol.inert = inspector.inert = mobileDrawerOpen;
+    if (wasOpen !== mobileDrawerOpen) {
+      const toggle = mobileDrawerOpen ? '.ot-sidebar [data-action="toggleSidebar"]' : '.ot-reopen-btn';
+      root.querySelector<HTMLButtonElement>(toggle)?.focus({ preventScroll: true });
+    }
+    if (analysisActive || screen?.screen !== 'review') reviewMessage.remove();
     root.classList.toggle('is-analysis-active', analysisActive);
     stage.hidden = analysisActive;
     analysisBoardHost.hidden = !analysisActive;
@@ -645,7 +686,7 @@ export function initModule(config: Config): void {
     collapseBtn.dataset.action = 'toggleSidebar';
     collapseBtn.append(svgIcon('sidebar'));
     collapseBtn.onclick = () => {
-      if (window.innerWidth <= 1080) {
+      if (drawerLayout.matches) {
         mobileDrawerOpen = false;
       } else {
         sidebarCollapsed = !sidebarCollapsed;
@@ -1164,7 +1205,7 @@ export function initModule(config: Config): void {
     reopenBtn.setAttribute('aria-label', i18n.toggleSidebar);
     reopenBtn.append(svgIcon('sidebar'));
     reopenBtn.onclick = () => {
-      if (window.innerWidth <= 1080) mobileDrawerOpen = !mobileDrawerOpen;
+      if (drawerLayout.matches) mobileDrawerOpen = !mobileDrawerOpen;
       else sidebarCollapsed = false;
       syncLayoutClasses();
     };
@@ -1818,13 +1859,17 @@ export function initModule(config: Config): void {
     head.append(rightControls);
     wrap.append(head);
 
-    if (replayTimer !== undefined) return wrap;
-    if (scr.body) {
-      wrap.append(element('p', 'ot-practice-prompt', scr.body));
+    if (replayTimer !== undefined) {
+      reviewMessage.remove();
+      return wrap;
     }
-    for (const infoText of scr.info) {
-      wrap.append(element('div', 'ot-pos-alert', infoText));
+    const instructions = scr.screen === 'review' ? reviewMessage : wrap;
+    if (instructions === reviewMessage) {
+      placeReviewMessage(head);
+      reviewMessage.replaceChildren();
     }
+    if (scr.body) instructions.append(element('p', 'ot-practice-prompt', scr.body));
+    for (const infoText of scr.info) instructions.append(element('div', 'ot-pos-alert', infoText));
 
     if (scr.recall) {
       const recallBox = element('div', 'ot-recall-card');
@@ -2275,10 +2320,16 @@ export function initModule(config: Config): void {
   }
 
   function buildModalHeader(titleText: string, onClose: () => void): HTMLElement {
+    dialog.setAttribute('aria-label', titleText);
+    dialog.oncancel = event => {
+      event.preventDefault();
+      onClose();
+    };
     const head = element('header', 'ot-modal__header');
     head.append(element('h3', '', titleText));
     const closeBtn = element('button', 'ot-icon-btn ot-icon-btn--sm');
     closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', i18n.site.close);
     closeBtn.append(svgIcon('close'));
     closeBtn.onclick = onClose;
     head.append(closeBtn);
@@ -2338,7 +2389,7 @@ export function initModule(config: Config): void {
     if (next.studio?.mode !== 'practice') hidePracticeIntro();
 
     if (next.studio?.mode === 'practice' && before?.studio?.mode !== 'practice') {
-      if (window.innerWidth > 1080) sidebarCollapsed = true;
+      if (!drawerLayout.matches) sidebarCollapsed = true;
     } else if (next.studio?.mode === 'studio' && before?.studio?.mode === 'practice') {
       sidebarCollapsed = false;
     }

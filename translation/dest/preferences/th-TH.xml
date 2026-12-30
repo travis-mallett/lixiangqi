@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">เกมแบบยาวนาน</string>
   <string name="correspondenceAndUnlimited">แบบยาวนานและแบบไม่จำกัดเวลา</string>
   <string name="confirmResignationAndDrawOffers">ยืนยันการยอมแพ้และข้อเสนอการเสมอ</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">วิธีการเข้าป้อม</string>
-  <string name="castleByMovingTwoSquares">เดินคิงสองช่อง</string>
-  <string name="castleByMovingOntoTheRook">เดินคิงไปยังเรือ</string>
   <string name="inputMovesWithTheKeyboard">ทำการเดินด้วยแป้นพิมพ์</string>
   <string name="inputMovesWithVoice">เดินหมากโดยใข้เสียงของคุณ</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">ลูกศรสแน็ปเพื่อการเดินที่ถูกต้อง</string>

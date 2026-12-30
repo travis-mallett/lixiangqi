@@ -125,6 +125,7 @@
   <string name="makeAdmin">Hacer administrador</string>
   <string name="removeAdmin">Quitar como administrador</string>
   <string name="photosAndVideos">Fotos y vídeos</string>
+  <string name="boardFilesOnly">Aquí solo se pueden adjuntar archivos de tablero .pgn y .fen.</string>
   <string name="file">Archivo</string>
   <string name="poll">Encuesta</string>
   <string name="createPoll">Crear encuesta</string>

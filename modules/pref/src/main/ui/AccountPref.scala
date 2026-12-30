@@ -164,11 +164,6 @@ final class AccountPref(helpers: Helpers, helper: PrefHelper, bits: AccountUi):
               "confirmResignationAndDrawOffers"
             ),
             setting(
-              trp.castleByMovingTheKingTwoSquaresOrOntoTheRook(),
-              radios(form("behavior.rookCastle"), translatedRookCastleChoices),
-              "castleByMovingTheKingTwoSquaresOrOntoTheRook"
-            ),
-            setting(
               trp.inputMovesWithTheKeyboard(),
               radios(form("behavior.keyboardMove"), booleanChoices),
               "inputMovesWithTheKeyboard"

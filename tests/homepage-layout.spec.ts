@@ -87,7 +87,7 @@ test('the homepage leaderboard fits complete rows without resize loop errors', a
   await expect(page.locator('html')).not.toHaveAttribute('data-resize-warning', /.+/);
 });
 
-test('Three Kingdoms embed starts image readiness and reveals a populated board', async ({ page }) => {
+test('the Three Kingdoms TV feed reveals a populated board and links to the game', async ({ page }) => {
   await page.route('http://homepage.test/', route => route.fulfill({ body: '<html lang="en"></html>' }));
   await page.route('http://homepage.test/assets/**', route =>
     route.fulfill({ path: resolve('public', new URL(route.request().url()).pathname.slice(8)) }),
@@ -103,7 +103,18 @@ test('Three Kingdoms embed starts image readiness and reveals a populated board'
     ],
   };
   const result = await build({
-    entryPoints: ['ui/threeKingdoms/src/threeKingdoms.embed.ts'],
+    stdin: {
+      contents: `
+        import { initVariantTv } from './ui/lobby/src/variantTv';
+        import { initModule } from './ui/threeKingdoms/src/threeKingdoms.mini';
+        site.asset = { url: path => '/assets/' + path, loadEsm: async name => {
+          if (name !== 'threeKingdoms.mini') throw new Error(name);
+          initModule();
+        } };
+        initVariantTv();
+      `,
+      resolveDir: resolve('.'),
+    },
     bundle: true,
     conditions: ['source'],
     write: false,
@@ -120,18 +131,20 @@ test('Three Kingdoms embed starts image readiness and reveals a populated board'
       },
     ],
   });
-  await page.setContent(`<style>${boardThemeCss()}${css}</style><a id="three-kingdoms-embed"
-    data-computer-label="Computer" data-guest-label="Anonymous" style="display:block;width:320px"></a>`);
+  await page.setContent(`<style>${boardThemeCss()}${css}</style>
+    <div class="lobby__tv__variant" data-stream-url="/tv/threeKingdoms/feed" style="width:320px"></div>`);
   await page.evaluate(() => {
     document.documentElement.lang = 'en';
-    (window as any).site = {};
+    Object.assign(window, { site: {}, i18n: {} });
     (window as any).EventSource = class {
-      set onmessage(callback: (event: { data: string }) => void) {
+      addEventListener(type: string, callback: (event: { data: string }) => void) {
+        if (type !== 'message') return;
         callback({
           data: JSON.stringify({
             id: 'testgame',
             position: 'fixture',
-            seats: [{ color: 'red' }, { color: 'black' }, { color: 'green' }],
+            eventCount: 30,
+            seats: ['red', 'black', 'green'].map(color => ({ color, user: { name: color } })),
           }),
         });
       }
@@ -142,7 +155,8 @@ test('Three Kingdoms embed starts image readiness and reveals a populated board'
   await page.evaluate(() => window.dispatchEvent(new Event('load')));
   await expect(page.locator('.graph-board piece')).toHaveCount(state.pieces.length);
   await expect(page.locator('.graph-board piece').first()).toBeVisible();
-  await expect(page.locator('#three-kingdoms-embed')).toHaveAttribute(
+  await expect(page.locator('.three-kingdoms-tv-board__player')).toHaveText(['red', 'black', 'green']);
+  await expect(page.locator('.lobby__tv__variant a')).toHaveAttribute(
     'href',
     '/three-kingdoms/game/testgame',
   );

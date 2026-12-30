@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">Kuuntele se asiantuntijan lausumana.</string>
   <string name="whyLiveLightLibre">Live, koska pelejä pelataan ja katsellaan reaaliajassa 24 tuntia päivässä; light (kevyt) ja libre (vapaa) siksi, että Lichess perustuu avoimelle lähdekoodille, eikä sitä rasita toisia nettisivuja turmeleva omisteinen roina.</string>
   <string name="whyIsLilaCalledLila">Niin ikään Lichessin lähdekoodi, %1$s, tarkoittaa \"li[chess in sca]la\", sillä suurin osa Lichessistä on kirjoitettu %2$slla, intuitiivisella ohjelmointikielellä.</string>
-  <string name="howCanIContributeToLichess">Kuinka voin tukea Lichessiä?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichessiä pidetään yllä tukijoiden lahjoituksilla ja vapaaehtoisten ryhmän ponnisteluilla.</string>
-  <string name="findMoreAndSeeHowHelp">Voit lukea lisää­ %1$s (sekä %2$s). Jos haluat vapaaehtoisesti auttaa Lichessiä ajallasi ja taidoillasi, on monia %3$s.</string>
+  <string name="howCanIContributeToLichess">Kuinka voin tukea LiXiangQiiä?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQiiä pidetään yllä tukijoiden lahjoituksilla ja vapaaehtoisten ryhmän ponnisteluilla.</string>
+  <string name="findMoreAndSeeHowHelp">Voit lukea lisää­ %1$s (sekä %2$s). Jos haluat vapaaehtoisesti auttaa LiXiangQiiä ajallasi ja taidoillasi, on monia %3$s.</string>
   <string name="beingAPatron">tukijaksi ryhtymisestä</string>
-  <string name="breakdownOfOurCosts">juoksevista kuluistamme</string>
+  <string name="fundingPrioritiesGuide">katsaus rahoituksemme painopisteisiin</string>
   <string name="otherWaysToHelp">muitakin tapoja auttaa</string>
   <string name="areThereWebsitesBasedOnLichess">Onko olemassa Lichessiin perustuvia nettisivuja?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">On. Lichess on tosiaankin inspiroinut muita avoimen lähdekoodin sivustoja, jotka käyttävät meidän %1$samme, %2$samme, tai %3$samme.</string>

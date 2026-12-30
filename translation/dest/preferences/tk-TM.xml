@@ -32,9 +32,6 @@
   <string name="inCorrespondenceGames">Günlük oýunlar</string>
   <string name="correspondenceAndUnlimited">Günlük we çäksiz</string>
   <string name="confirmResignationAndDrawOffers">Boýun egme we deňlik teklibi tassyklamalary</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rakirowka metody</string>
-  <string name="castleByMovingTwoSquares">Şany 2 göçüm süýşüriň</string>
-  <string name="castleByMovingOntoTheRook">Şany ruha tarap süýşüriň</string>
   <string name="inputMovesWithTheKeyboard">Göçümleri klawiatura bilen düz</string>
   <string name="yourPreferencesHaveBeenSaved">Ileri tutmalaryňyz huşda saklandy.</string>
 </resources>

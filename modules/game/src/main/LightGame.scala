@@ -9,14 +9,19 @@ object LightGame:
 
   import Game.BSONFields as F
 
+  val nativeVariantField = "nativeVariant"
+
   def projection =
-    lila.db.dsl.$doc(
+    import lila.db.dsl.*
+    $doc(
       F.whitePlayer -> true,
       F.blackPlayer -> true,
       F.playerUids -> true,
       F.winnerColor -> true,
       F.status -> true,
-      F.variant -> true
+      F.variant -> true,
+      // Only project the variant key, never the move history or hidden deal.
+      nativeVariantField -> $doc("$arrayElemAt" -> $arr(s"$$${F.xiangqi}.states.variant", 0))
     )
 
 object LightPlayer:

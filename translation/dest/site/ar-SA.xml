@@ -1275,6 +1275,11 @@
   <string name="banqiTimeout">نفاد الوقت</string>
   <string name="banqiFirstSeat">اللاعب الأول</string>
   <string name="banqiSecondSeat">اللاعب الثاني</string>
+  <string name="banqiTurnOrder">ترتيب اللعب</string>
+  <string name="banqiYouPlayFirst">تلعب أولًا</string>
+  <string name="banqiYouPlaySecond">تلعب ثانيًا</string>
+  <string name="banqiRandomSeat">ترتيب لعب عشوائي</string>
+  <string name="challengeSeatTaken">هذا المقعد محجوز بالفعل.</string>
   <string name="banqiSeatTurn">الدور على %s</string>
   <string name="banqiQuietCount">أدوار هادئة: %s/30</string>
   <string name="banqiCaptured">أُسر %1$s %2$s، %3$s من %4$s</string>
@@ -1755,7 +1760,7 @@
     <item quantity="many">%s لاعبًا متصلًا</item>
     <item quantity="other">%s لاعب متصل</item>
   </plurals>
-  <string name="noScheduledTournaments">لا بطولات مجدولة.</string>
+  <string name="noScheduledTournaments">لا توجد بطولات أسبوعية أو خاصة في هذا التقويم الذي يغطي ١٢ شهرًا. للاطّلاع على البطولات التي ينشئها اللاعبون، انتقل إلى صفحة «مسابقات».</string>
   <string name="prizePayouts">مبالغ الجوائز</string>
   <string name="prizePayoutHelp">أدخل الجوائز التي تتولّى LiXiangQi دفعها فقط.</string>
   <string name="prizePayoutAmounts">المبالغ بالدولار الأمريكي، مثل ‎$500/$250/$100/$50/$25.</string>
@@ -1793,7 +1798,7 @@
   <string name="analysisEvaluationGraphView">عرض منحنى التقييم</string>
   <string name="analysisCommentsDisabledWhilePlaying">تُعطّل التعليقات أثناء المباراة</string>
   <string name="studyRecordToComment">اضغط REC للتعليق على النقلات</string>
-  <string name="studyMembersCanComment">لا يمكن لغير أعضاء الدراسة التعليق على النقلات</string>
+  <string name="studyContributorsCanComment">يمكن للمساهمين فقط التعليق على النقلات.</string>
   <string name="studyEmbedThisGame">ضمّن هذه المباراة تحديدًا</string>
   <string name="studyBroadcastEmbedOptions">مزيد من خيارات تضمين البثّ</string>
   <string name="studyOwnerDisabledSharing">عطّل مالك الدراسة المشاركة والتصدير.</string>

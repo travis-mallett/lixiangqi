@@ -224,11 +224,7 @@ final private class RoundAsyncActor(
                 .flatMap(_ => proxy.flushProgress())
                 .map: _ =>
                   publish(List(Event.Reload))
-                  val participants = next.userIds.toSet
-                  if participants.nonEmpty then
-                    lila.common.Bus.pub(
-                      lila.core.socket.SendTos(participants, makeMessage("reload_now_playing"))
-                    )
+                  if !next.isCorrespondence then RoundSocket.reloadPlaying(next)
                   aiTurns.observe(next)
                   next.firstMoveDeadlineMillis.foreach: deadline =>
                     summon[Scheduler]
@@ -405,7 +401,15 @@ final private class RoundAsyncActor(
 
     case SaveForecast(color, steps, expected, promise) =>
       proxy
-        .withPov(color)(pov => forecastApi.saveInRound(pov, steps, expected))
+        .withPov(color): pov =>
+          forecastApi
+            .saveInRound(pov, steps, expected)
+            .addEffect: saved =>
+              pov.player.userId.foreach: id =>
+                lila.common.Bus.pub(
+                  lila.core.socket
+                    .SendTo(id, "forecastChanged", Json.obj("id" -> gameId.value, "version" -> saved.version))
+                )
         .tap(promise.completeWith)
         .void
 
@@ -565,6 +569,12 @@ final private class RoundAsyncActor(
         version = version.map(_ + 1)
         socketSend.exec:
           Protocol.Out.tellVersion(roomId, version, e)
+      if events.exists:
+          case _: Event.Move | _: Event.CorrespondenceClock | Event.Reload => true
+          case _ => false
+      then
+        proxy.withGameOptionSync: game =>
+          if game.isCorrespondence && game.playable then RoundSocket.reloadPlaying(game)
       if events.exists:
           case e: Event.Move =>
             e.result.optionalEnd.ended && e.result.gameResult == lila.xiangqi.Xiangqi.Result.Draw

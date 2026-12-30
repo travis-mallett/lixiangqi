@@ -1064,7 +1064,7 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
     <item quantity="one">%s Spieler online</item>
     <item quantity="other">%s Spieler online</item>
   </plurals>
-  <string name="noScheduledTournaments">Es sind keine Turniere geplant.</string>
+  <string name="noScheduledTournaments">Im Kalender für ein Jahr ab gestern stehen keine großen Turniere. Hier erscheinen wöchentliche und besondere Turniere. Von Spielern erstellte Turniere findest du unter „Turniere“.</string>
   <string name="prizePayouts">Preisgelder</string>
   <string name="prizePayoutHelp">Trage nur Preisgelder ein, die LiXiangQi auszahlt.</string>
   <string name="prizePayoutAmounts">Beträge in USD, zum Beispiel $500/$250/$100/$50/$25.</string>
@@ -1118,6 +1118,11 @@ Leer lassen, um Partien von der normalen Ausgangsstellung aus zu starten.</strin
   <string name="banqiTimeout">Zeit abgelaufen</string>
   <string name="banqiFirstSeat">Erster Spieler</string>
   <string name="banqiSecondSeat">Zweiter Spieler</string>
+  <string name="banqiTurnOrder">Zugreihenfolge</string>
+  <string name="banqiYouPlayFirst">Du ziehst zuerst</string>
+  <string name="banqiYouPlaySecond">Du ziehst als Zweites</string>
+  <string name="banqiRandomSeat">Zufällige Zugreihenfolge</string>
+  <string name="challengeSeatTaken">Dieser Platz ist bereits belegt.</string>
   <string name="banqiSeatTurn">%s am Zug</string>
   <string name="banqiQuietCount">%s/30 Halbzüge ohne Aufdecken oder Schlagen</string>
   <string name="banqiCaptured">%1$s %2$s geschlagen, %3$s von %4$s</string>
@@ -1592,7 +1597,7 @@ ist der Partie beigetreten.</string>
   <string name="analysisEvaluationGraphView">Ansicht des Bewertungsdiagramms</string>
   <string name="analysisCommentsDisabledWhilePlaying">Kommentare sind während der Partie deaktiviert</string>
   <string name="studyRecordToComment">Drücke REC, um Züge zu kommentieren</string>
-  <string name="studyMembersCanComment">Nur Mitglieder der Studie können Züge kommentieren</string>
+  <string name="studyContributorsCanComment">Nur Mitwirkende können Züge kommentieren.</string>
   <string name="studyEmbedThisGame">Diese Partie einbetten</string>
   <string name="studyBroadcastEmbedOptions">Weitere Optionen zum Einbetten einer Übertragung</string>
   <string name="studyOwnerDisabledSharing">Die Studienleitung hat das Teilen und Exportieren deaktiviert.</string>

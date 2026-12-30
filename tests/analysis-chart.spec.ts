@@ -114,7 +114,7 @@ for (const width of [390, 900, 1280]) {
     const graph = page.locator(chartSelector);
     await expect(graph).toBeVisible();
     await expect(graph.locator('path').first()).toHaveAttribute('d', /\d/);
-    await expect(page.locator('.workspace-server-eval-bar button')).toHaveCount(0);
+    await expect(page.locator('.study__eval-cards')).toHaveCount(0);
     expect(await page.evaluate(() => site.analysis.cevalEnabled())).toBe(false);
     await page.keyboard.press('ArrowRight');
     await expect(active).toHaveAttribute('data-path', moves.slice(0, 3).join('/'));
@@ -127,11 +127,33 @@ for (const width of [390, 900, 1280]) {
   });
 }
 
-test('a finished game without scores offers server analysis', async ({ page }) => {
+test('a finished game without scores offers local analysis of the main line or all variations', async ({
+  page,
+}) => {
   await replayFixture(page, false);
   await page.goto(gameUrl);
-  await expect(page.locator('.workspace-server-eval-bar button')).toBeVisible();
+  for (const name of ['Analyze Main Line', 'Analyze All Variations']) {
+    const action = page.getByRole('button', { name, exact: true });
+    await expect(action).toBeVisible();
+    await expect(action).toBeEnabled();
+  }
   await expect(page.locator(chartSelector)).toHaveCount(0);
+  const settings = page.getByRole('button', { name: 'Analysis Settings', exact: true });
+  await settings.click();
+  await expect(settings).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.analyse__engine .xiangqi-engine-settings')).toBeVisible();
+});
+
+test('blind mode offers server analysis for an unscored replay and asks guests to sign in', async ({
+  page,
+}) => {
+  await page.goto('/learn');
+  await page.locator('#nvui-button').press('Enter');
+  await expect(page.locator('body')).toHaveClass(/\bblind-mode\b/);
+  await replayFixture(page, false);
+  await page.goto(gameUrl);
+  await page.getByRole('button', { name: 'Request a computer analysis' }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Sign in' })).toBeVisible();
 });
 
 // Supply any readable study URL from the disposable preview database. Only the

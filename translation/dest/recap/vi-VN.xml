@@ -35,9 +35,6 @@
   <string name="malwareWarningCta" comment="It is a link to https://lichess.org/ads">thận trọng</string>
   <string name="thanksTitle">Cảm ơn bạn đã chơi trên LiXiangQi!</string>
   <string name="thanksHaveAGreat" comment="%s is the next year">Rất vui vì bạn đã đến đây. Chúc bạn một năm %s tuyệt vời!</string>
-  <string name="patronCostsThisYear" comment="%1$s is 'costs'. %2$s is the cost with currency symbol e.g. '$750,000'">Các khoản %1$s của Lichess năm nay là %2$s.</string>
-  <string name="patronCosts" comment="It is a link to lichess.org/costs">chi phí</string>
-  <string name="patronCharity">Chúng tôi là một dự án cộng đồng hoạt động hoàn toàn nhờ các khoản đóng góp.</string>
   <string name="patronConsiderDonating" comment="%s is 'supporting us with a donation'">Nếu chúng tôi đã mang đến cho bạn những giây phút giải trí tuyệt vời trong năm nay, hoặc bạn tin tưởng vào công việc của chúng tôi, hãy cân nhắc %s nhé!</string>
   <string name="patronMakeDonation" comment="It is a link to https://lichess.org/patron">ủng hộ chúng tôi bằng một khoản quyên góp</string>
   <string name="shareableTitle" comment="%s is the current year">Bản tóm tắt năm %s của tôi</string>

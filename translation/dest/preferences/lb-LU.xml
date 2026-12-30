@@ -44,9 +44,6 @@
   <string name="inCorrespondenceGames">Fernschachpartien</string>
   <string name="correspondenceAndUnlimited">Fernschach an onbegrenzt</string>
   <string name="confirmResignationAndDrawOffers">Resignatioun a Remis-Offere confirméieren</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rochade-Method</string>
-  <string name="castleByMovingTwoSquares">Kinnek zwee Felder beweegen</string>
-  <string name="castleByMovingOntoTheRook">Kinnek op Tuerm beweegen</string>
   <string name="inputMovesWithTheKeyboard">Zich mat der Tastatur aginn</string>
   <string name="inputMovesWithVoice">Zich per Sproocherkennung aginn</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Feiler können just legal Zich weisen</string>

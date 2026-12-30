@@ -61,7 +61,7 @@
 1 μονάδα για κάθε αντίπαλο που ο παίκτης κέρδισε και μισή για κάθε αντίπαλο με τον οποίο έκανε ισοπαλία.</string>
   <string name="pairingsQ">Με ποιο σύστημα πραγματοποιούνται οι κληρώσεις;</string>
   <string name="dutchSystem">Ολλανδικού συστήματος</string>
-  <string name="FIDEHandbook">Εγχειρίδιο της WXF</string>
+  <string name="FIDEHandbook">Εγχειρίδιο της FIDE</string>
   <string name="pairingsA">Χρησιμοποιείται η υλοποίηση %2$s του %1$s, η οποία ακολουθεί το %3$s.</string>
   <string name="moreRoundsThanPlayersQ">Τι συμβαίνει αν το τουρνουά έχει περισσότερους γύρους από ότι παίκτες;</string>
   <string name="moreRoundsThanPlayersA">Στην περίπτωση αυτή, το τουρνουά ολοκληρώνεται όταν όλοι οι παίκτες έχουν παίξει μεταξύ τους τουλάχιστον μία φορά. Στη συνέχεια, ανακοινώνεται ο νικητής.</string>

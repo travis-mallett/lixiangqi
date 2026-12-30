@@ -321,8 +321,11 @@ $c-slider: $c-setup;
 
       .text {
         font-size: 0.85rem;
-        margin-top: 0.5rem;
         font-weight: 500;
+      }
+
+      .color-picker__button + .text {
+        margin-top: 0.5rem;
       }
     }
   }
@@ -558,18 +561,20 @@ $c-slider: $c-setup;
           outline-offset: -3px;
         }
 
-        input:checked + label[data-side='white'] {
+        input:checked + label {
           color: $c-over;
-          background: #a63731;
+          background: $c-setup;
           font-weight: 700;
           box-shadow: 0 1px 3px rgba(#000, 0.25);
+        }
+
+        input:checked + label[data-side='white'] {
+          background: #a63731;
         }
 
         input:checked + label[data-side='black'] {
           color: #fff;
           background: #333;
-          font-weight: 700;
-          box-shadow: 0 1px 3px rgba(#000, 0.25);
         }
       }
 

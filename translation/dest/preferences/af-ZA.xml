@@ -42,9 +42,6 @@
   <string name="inCorrespondenceGames">Korrespondensie spelle</string>
   <string name="correspondenceAndUnlimited">Korrespondensie en onbeperkte</string>
   <string name="confirmResignationAndDrawOffers">Bevestig oorgawe en gelykop voorstelle</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Kastelerings metode</string>
-  <string name="castleByMovingTwoSquares">Beweeg koning twee blokkies</string>
-  <string name="castleByMovingOntoTheRook">Plaas koning op toring</string>
   <string name="inputMovesWithTheKeyboard">Voer skuiwe in met sleutelbord</string>
   <string name="inputMovesWithVoice">Maak skuiwe met jou stem</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Beperk pyltjies tot geldige skuiwe</string>

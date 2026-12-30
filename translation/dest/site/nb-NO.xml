@@ -1090,6 +1090,11 @@ La feltet stå tomt for å begynne partiene fra den normale utgangsstillingen.</
   <string name="banqiTimeout">Tiden er ute</string>
   <string name="banqiFirstSeat">Første spiller</string>
   <string name="banqiSecondSeat">Andre spiller</string>
+  <string name="banqiTurnOrder">Trekkrekkefølge</string>
+  <string name="banqiYouPlayFirst">Du trekker først</string>
+  <string name="banqiYouPlaySecond">Du trekker som nummer to</string>
+  <string name="banqiRandomSeat">Tilfeldig rekkefølge</string>
+  <string name="challengeSeatTaken">Denne plassen er allerede tatt.</string>
   <string name="banqiSeatTurn">%s skal spille</string>
   <string name="banqiQuietCount">%s/30 rolige trekk</string>
   <string name="banqiCaptured">%1$s %2$s slått, %3$s av %4$s</string>
@@ -1543,7 +1548,7 @@ La feltet stå tomt for å begynne partiene fra den normale utgangsstillingen.</
   <string name="janggiChoPlays">Cho (blå) i trekket</string>
   <string name="janggiHanPlays">Han (rød) i trekket</string>
   <string name="variantPieceMovement">Brikkenes bevegelser</string>
-  <string name="noScheduledTournaments">Ingen turneringer er planlagt.</string>
+  <string name="noScheduledTournaments">Ingen store arrangementer står i kalenderen for ett år fra i går. Ukentlige turneringer og spesialturneringer vises her. Se Turneringer for turneringer opprettet av spillere.</string>
   <string name="prizePayouts">Premieutbetalinger</string>
   <string name="prizePayoutHelp">Oppgi bare premier som LiXiangQi har ansvar for å betale.</string>
   <string name="prizePayoutAmounts">Beløp i USD, for eksempel $500/$250/$100/$50/$25.</string>
@@ -1593,7 +1598,7 @@ LiXiangQi fungerer kanskje ikke som den skal.</string>
   <string name="analysisEvaluationGraphView">Visning av vurderingsgraf</string>
   <string name="analysisCommentsDisabledWhilePlaying">Kommentarer er deaktivert mens partiet pågår</string>
   <string name="studyRecordToComment">Trykk på REC for å kommentere trekk</string>
-  <string name="studyMembersCanComment">Bare studiemedlemmene kan kommentere trekk</string>
+  <string name="studyContributorsCanComment">Bare bidragsytere kan kommentere trekk.</string>
   <string name="studyEmbedThisGame">Bygg inn dette bestemte partiet</string>
   <string name="studyBroadcastEmbedOptions">Flere valg for å bygge inn en sending</string>
   <string name="studyOwnerDisabledSharing">Eieren av studien har deaktivert deling og eksport.</string>

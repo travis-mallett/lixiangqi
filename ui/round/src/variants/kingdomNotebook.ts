@@ -15,7 +15,7 @@ import {
 } from 'threeKingdoms';
 
 import { toggle } from 'lib';
-import { createXiangqiBoard, websiteBoardPresentation } from 'lib/board';
+import { type BoardPreferences, createXiangqiBoard, websiteBoardPresentation } from 'lib/board';
 import { notebookHeader } from 'lib/game/gameNotebook';
 import { NotebookPlan, remainingPlan } from 'lib/game/premovePlan';
 import { licon } from 'lib/licon';
@@ -52,6 +52,7 @@ export class KingdomNotebook extends NotebookPlan<Step> {
     private game: Game,
     private readonly rules: Rules,
     private readonly color: Color,
+    private readonly preferences: BoardPreferences,
     readonly redraw: () => void,
     private readonly exit: () => void,
   ) {
@@ -135,7 +136,7 @@ export class KingdomNotebook extends NotebookPlan<Step> {
   rotate(color: Color): void {
     this.perspective = color;
     this.ground?.setPresentation({
-      ...websiteBoardPresentation({}, 'interactive', color),
+      ...websiteBoardPresentation(this.preferences, 'interactive', color),
       coordinates: this.coordinates,
     });
   }
@@ -154,6 +155,7 @@ export class KingdomNotebook extends NotebookPlan<Step> {
           void this.save();
         },
         state.turn,
+        this.preferences,
       ),
     );
     this.moves?.render();
@@ -282,7 +284,7 @@ export class KingdomNotebook extends NotebookPlan<Step> {
       hook: {
         ...onInsert(element => {
           this.ground = createXiangqiBoard(element, position(this.tree.current.state), {
-            ...websiteBoardPresentation({}, 'interactive', this.perspective ?? this.color),
+            ...websiteBoardPresentation(this.preferences, 'interactive', this.perspective ?? this.color),
             coordinates: this.coordinates,
           });
           this.ground.onMarksChange(marks => {

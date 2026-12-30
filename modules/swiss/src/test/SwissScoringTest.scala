@@ -14,6 +14,23 @@ class SwissScoringTest extends munit.FunSuite:
     val withSheets = players.zip(sheets).map(SwissSheet.OfPlayer.withSheetPoints)
     computePlayers(SwissRoundNumber(nbRounds), withSheets, pairingMap)
 
+  test("final prize places are independent of prior score order when all tiebreaks are equal"):
+    val players = List(player('i'), player('y'), player('e'), player('b'))
+    val pairings = List(
+      pairing(1, 'e', 'y', "1/2-1/2"),
+      pairing(1, 'b', 'i', "1/2-1/2"),
+      pairing(2, 'i', 'e', "1-0"),
+      pairing(2, 'y', 'b', "1-0"),
+      pairing(3, 'e', 'b', "1-0"),
+      pairing(3, 'y', 'i', "0-1")
+    )
+    val scored = compute(3, players, pairings)
+    assertEquals(scored(1).pointsAndTieBreak, (1.5f, 1.25f))
+    assertEquals(scored(1).score, scored(2).score)
+    val entries = scored.map(_ -> SwissSheet(Nil))
+    for order <- entries.permutations do
+      assertEquals(leaderboard(order).map(_._1.userId), List('i', 'e', 'y', 'b').map(makeUserId))
+
   test("empty"):
     assertEquals(compute(1, Nil, Nil), Nil)
 

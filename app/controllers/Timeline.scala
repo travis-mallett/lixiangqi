@@ -36,14 +36,14 @@ final class Timeline(env: Env) extends LilaController(env):
     apiOutput(getIntAs[Max]("nb").fold(Max(15))(_.atMost(Max(30))))
 
   def mobile(page: Int) = AuthOrScoped(_.Mobile.Notifications) { _ ?=> me ?=>
-    Reasonable(page, Max(50), notFound):
+    Reasonable(page, Max(lila.timeline.EntryApi.maxPage), notFound):
       env.timeline.entryApi
         .mobileEntries(me, page)
         .map: found =>
           Ok(
             Json.obj(
-              "entries" -> found.take(20),
-              "nextPage" -> Option.when(found.size > 20 && page < 50)(page + 1)
+              "entries" -> found.entries,
+              "nextPage" -> found.nextPage
             )
           )
   }

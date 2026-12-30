@@ -23,7 +23,6 @@ class MobilePreferencesTest extends munit.FunSuite:
       "confirmResign",
       "keyboardMove",
       "voice",
-      "rookCastle",
       "sayGG",
       "clockTenths",
       "clockBar",
@@ -50,6 +49,8 @@ class MobilePreferencesTest extends munit.FunSuite:
       "boardHue"
     )
     assert(required.subsetOf(PrefSingleChange.changes.keySet))
+    assert(!PrefSingleChange.changes.contains("rookCastle"))
+    assert((toJson(Pref.default, lichobileCompat = false) \ "rookCastle").toOption.isEmpty)
 
   test("native changes preserve unrelated values and validate bounds"):
     val before = Pref.default.copy(takeback = 1, message = 2)

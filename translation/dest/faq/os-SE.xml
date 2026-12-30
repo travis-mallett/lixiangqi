@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">Байхъус, специалист æй куыд дзуры.</string>
   <string name="whyLiveLightLibre">Удæгас, уымæн æмæ дæ бон у хъазын æмæ кæсын хъæзтытæ реалон рæстæджы цыфæнды афоны; рог æмæ сæрибар, уымæн æмæ Lichess у æргом æмæ дзы нæй проприетарон быроны, иннæ коммерцион проектты хуызæн.</string>
   <string name="whyIsLilaCalledLila">Уый дæр хауы Lichess-ы райдайæн кодмæ, %1$s-мæ, кæй нысан кæны li[chess in sca]la, уымæн æмæ Lichess сæйрагдæр фыст у %2$s-йæ, æнцонæмбарæн программон æвзагæй.</string>
-  <string name="howCanIContributeToLichess">Куыд баххуыс кæнон Lichess-æн?</string>
-  <string name="lichessPoweredByDonationsAndVolunteers">Lichess цæры хъазджыты нывондытæй æмæ волонтёрты куыстæй.</string>
-  <string name="findMoreAndSeeHowHelp">Дæ бон у базонын, %1$s (æмæ %2$s дæр). Кæд дæ фæнды баххуыс кæнын Lichess-æн дæ рæстæгæй æмæ арæхстытæй, уæд дзы ис %3$s.</string>
+  <string name="howCanIContributeToLichess">Куыд баххуыс кæнон LiXiangQi-æн?</string>
+  <string name="lichessPoweredByDonationsAndVolunteers">LiXiangQi цæры хъазджыты нывондытæй æмæ волонтёрты куыстæй.</string>
+  <string name="findMoreAndSeeHowHelp">Дæ бон у базонын, %1$s (æмæ %2$s дæр). Кæд дæ фæнды баххуыс кæнын LiXiangQi-æн дæ рæстæгæй æмæ арæхстытæй, уæд дзы ис %3$s.</string>
   <string name="beingAPatron">аххуысгæнæгæй куыд суын</string>
-  <string name="breakdownOfOurCosts">нæ хардзыты хыгъдлæвæрд</string>
+  <string name="fundingPrioritiesGuide">нæ финансон хæстæ</string>
   <string name="otherWaysToHelp">æндæр амалтæ баххуыс кæнын</string>
   <string name="areThereWebsitesBasedOnLichess">Ис дзы æндæр сайтытæ Lichess-æй бындурыл?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">О, æндæр æргом сайтытæ Lichess-æй удцырын райстой æмæ пайда кæнынц нæ %1$s, %2$s æмæ %3$s.</string>

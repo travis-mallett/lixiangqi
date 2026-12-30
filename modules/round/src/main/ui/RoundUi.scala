@@ -40,33 +40,37 @@ final class RoundUi(helpers: Helpers, gameUi: lila.game.ui.GameUi):
           form3.cmnToggle(switchId, switchId, checked = false)
         )
       ),
-      div(cls := "now-playing"):
-        val (myTurn, otherTurn) = playing.value.partition(_.isMyTurn)
-        (myTurn ++ otherTurn.take(8 - myTurn.size))
-          .take(12)
-          .map: pov =>
-            a(href := routes.Round.player(pov.fullId), cls := pov.isMyTurn.option("my_turn"))(
-              span(
-                cls := s"mini-game mini-game--init ${pov.game.variant.key} is2d",
-                gameUi.mini.renderState(pov)
-              )(gameUi.mini.cgWrap),
-              span(cls := "meta")(
-                playerUsername(
-                  pov.opponent.light,
-                  pov.opponent.userId.flatMap(lightUserSync),
-                  withRating = false,
-                  withTitle = true,
-                  variant = pov.game.nativeVariant
-                ),
-                span(cls := "indicator")(
-                  if pov.isMyTurn then
-                    pov.remainingSeconds
-                      .fold[Frag](trans.site.yourTurn())(secondsFromNow(_, alwaysRelative = true))
-                  else nbsp
-                )
-              )
-            )
+      div(cls := "now-playing")(otherGames(playing))
     )
+
+  def otherGames(playing: UrgentGames)(using Context) =
+    val (myTurn, otherTurn) = playing.value.partition(_.isMyTurn)
+    val links = (myTurn ++ otherTurn.take(8 - myTurn.size))
+      .take(12)
+      .map: pov =>
+        a(href := routes.Round.player(pov.fullId), cls := pov.isMyTurn.option("my_turn"))(
+          span(
+            cls := s"mini-game mini-game--init ${pov.game.variant.key} is2d",
+            gameUi.mini.renderState(pov)
+          )(gameUi.mini.cgWrap),
+          span(cls := "meta")(
+            playerUsername(
+              pov.opponent.light,
+              pov.opponent.userId.flatMap(lightUserSync),
+              withRating = false,
+              withTitle = true,
+              variant = pov.game.nativeVariant
+            ),
+            span(cls := "indicator")(
+              if pov.isMyTurn then
+                pov.remainingSeconds
+                  .fold[Frag](trans.site.yourTurn())(secondsFromNow(_, alwaysRelative = true))
+              else nbsp
+            )
+          )
+        )
+
+    frag(links)
 
   def describePov(pov: Pov)(using Translate) =
     import pov.*

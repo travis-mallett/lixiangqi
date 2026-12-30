@@ -1063,6 +1063,11 @@
   <string name="banqiTimeout">Време је истекло</string>
   <string name="banqiFirstSeat">Први играч</string>
   <string name="banqiSecondSeat">Други играч</string>
+  <string name="banqiTurnOrder">Редослед потеза</string>
+  <string name="banqiYouPlayFirst">Играте први</string>
+  <string name="banqiYouPlaySecond">Играте други</string>
+  <string name="banqiRandomSeat">Насумичан редослед</string>
+  <string name="challengeSeatTaken">Ово место је већ заузето.</string>
   <string name="banqiSeatTurn">На потезу је %s</string>
   <string name="banqiQuietCount">Мирни потези %s/30</string>
   <string name="banqiCaptured">Узето — %1$s %2$s, %3$s од %4$s</string>
@@ -1602,7 +1607,7 @@
     <item quantity="few">%s играча на мрежи</item>
     <item quantity="other">%s играча на мрежи</item>
   </plurals>
-  <string name="noScheduledTournaments">Нема заказаних турнира.</string>
+  <string name="noScheduledTournaments">У календару за годину дана од јуче нема великих догађаја. Овде се приказују недељни и посебни турнири. Турнире које су направили играчи потражите на страници Турнири.</string>
   <string name="prizePayouts">Исплата награда</string>
   <string name="prizePayoutHelp">Унеси само награде за чију је исплату задужен LiXiangQi.</string>
   <string name="prizePayoutAmounts">Износи у америчким доларима, нпр. $500/$250/$100/$50/$25.</string>
@@ -1640,7 +1645,7 @@
   <string name="analysisEvaluationGraphView">Приказ графикона процене</string>
   <string name="analysisCommentsDisabledWhilePlaying">Коментари су искључени док партија траје</string>
   <string name="studyRecordToComment">Притисни REC да коментаришеш потезе</string>
-  <string name="studyMembersCanComment">Само чланови студије могу да коментаришу потезе</string>
+  <string name="studyContributorsCanComment">Само сарадници могу да коментаришу потезе.</string>
   <string name="studyEmbedThisGame">Угради баш ову партију</string>
   <string name="studyBroadcastEmbedOptions">Још опција за уграђивање преноса</string>
   <string name="studyOwnerDisabledSharing">Власник студије је искључио дељење и извоз.</string>

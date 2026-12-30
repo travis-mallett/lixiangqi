@@ -31,7 +31,7 @@
   <string name="logInToDonate">Đăng nhập để ủng hộ</string>
   <string name="weAreSmallTeam">Chúng tôi là một đội nhỏ, vì vậy sự giúp đỡ của bạn tạo nên khác biệt rất lớn!</string>
   <string name="celebratedPatrons">Những Người bảo trợ nổi tiếng biến LiXiangQi thành hiện thực</string>
-  <string name="whereMoneyGoes">Tiền được dùng để làm gi?</string>
+  <string name="whereMoneyGoes">Tiền được dùng để làm gì?</string>
   <string name="officialNonProfit">LiXiangQi có phải là một tổ chức phi lợi nhuận chính thức?</string>
   <string name="changeMonthlySupport">Tôi có thể thay đổi/hủy việc đóng góp hàng tháng được không?</string>
   <string name="changeSupport">Nếu khoản thanh toán của bạn được xử lý qua PayPal, bạn có thể hủy/thay đổi khoản hỗ trợ thông qua tài khoản PayPal của mình, hoặc bạn có thể %1$s và chúng tôi sẽ làm điều đó giúp bạn. Nếu bạn không sử dụng PayPal, thì khoản thanh toán của bạn được xử lý qua Stripe, và bạn có thể hủy khoản quyên góp hoặc thay đổi số tiền tại %2$s.</string>
@@ -44,7 +44,7 @@ Tuy nhiên, Patron được quyền khoe khoang với những đôi cánh Ngư�
   <plurals name="patronForMonths">
     <item quantity="other">Bảo trợ LiXiangQi trong %s tháng</item>
   </plurals>
-  <string name="youSupportWith">Bạn hỗ trợ lichess.org với %s mỗi tháng.</string>
+  <string name="youSupportWith">Bạn ủng hộ LiXiangQi %s mỗi tháng.</string>
   <string name="tyvm">Cảm ơn sự giúp đỡ của bạn rất nhiều. Bạn thật tuyệt vời!</string>
   <string name="currentStatus">Trạng thái hiện tại</string>
   <string name="nextPayment">Lần thanh toán tiếp theo</string>

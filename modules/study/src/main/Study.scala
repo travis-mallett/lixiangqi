@@ -55,8 +55,6 @@ case class Study(
   def isUnlisted = visibility == Visibility.unlisted
   def isPrivate = visibility == Visibility.`private`
 
-  def isNew = (nowSeconds - createdAt.toSeconds) < 4
-
   def isOld = (nowSeconds - updatedAt.toSeconds) > 20 * 60
 
   def isRelay = from match
@@ -129,7 +127,10 @@ object Study:
     case Study(id: StudyId)
     case Relay(clonedFrom: Option[StudyId])
 
-  case class WithChapter(study: Study, chapter: Chapter)
+  case class WithChapter(study: Study, chapter: Chapter):
+    def hasInitialPlaceholder: Boolean =
+      study.from == From.Scratch && study.isCurrent(chapter) && study.isOwner(chapter.ownerId) &&
+        chapter.name == Chapter.defaultName(1) && chapter.hasBlankInitialContent
 
   case class WithChapters(study: Study, chapters: Seq[Chapter.IdName])
 

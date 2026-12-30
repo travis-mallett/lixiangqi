@@ -1,5 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <resources>
+  <string name="boardFilesOnly">Qui puoi allegare solo file della scacchiera .pgn e .fen.</string>
   <string name="title">Messaggi</string>
   <string name="send">Invia</string>
   <string name="retry">Riprova</string>

@@ -224,6 +224,78 @@ final class JoinerTest extends munit.FunSuite:
           board.supportsCustomPosition
         )
 
+  test("a direct challenge stores the owner's seat"):
+    given Option[Me] = None
+    val direct = makeChallenge(Standard, None)
+    assertEquals(direct.seatFor(Some(Direction.In), None), Some(Challenge.ColorChoice.Black))
+    assertEquals(direct.seatFor(None, None), None)
+
+  test("open Banqi links show the requested seat until claimed and each viewer's own seat afterwards"):
+    given Option[Me] = None
+    val banqi = lila.xiangqi.GameVariant.Banqi
+    val initial = makeChallenge(Standard, None).copy(
+      gameVariant = banqi,
+      ruleset = Some(banqi.defaultRuleset),
+      challenger = Challenge.Challenger.Open,
+      open = Some(Challenge.Open(None)),
+      colorChoice = Challenge.ColorChoice.Random
+    )
+    val incoming = Some(Direction.In)
+    val outgoing = Some(Direction.Out)
+    val waiting = initial.copy(challenger = Challenge.Challenger.Anonymous("first"))
+    assertEquals(initial.seatFor(incoming, None), Some(Challenge.ColorChoice.Random))
+    assertEquals(waiting.seatFor(incoming, Some(chess.White)), Some(Challenge.ColorChoice.Random))
+    List(chess.White, chess.Black).foreach: seat =>
+      val chosen = Challenge.ColorChoice(seat)
+      val remaining = Challenge.ColorChoice(!seat)
+      assert(!initial.seatTaken(Some(seat)))
+      assertEquals(initial.seatFor(incoming, Some(seat)), Some(chosen))
+      val claimed = waiting.copy(colorChoice = chosen, finalColor = seat)
+      assertEquals(claimed.seatFor(outgoing, None), Some(chosen))
+      assertEquals(claimed.seatFor(outgoing, Some(!seat)), Some(chosen))
+      assertEquals(claimed.seatFor(incoming, None), Some(remaining))
+      assertEquals(claimed.seatFor(incoming, Some(!seat)), Some(remaining))
+      assert(claimed.seatTaken(Some(seat)))
+      assertEquals(claimed.seatFor(incoming, Some(seat)), None)
+
+  test("a challenge can restore guest access only for the participants of the accepted game"):
+    val pending = makeChallenge(Standard, None)
+    val game = ChallengeJoiner.createGame(pending, None, None, Xiangqi.Game.initial)
+    val owner = game.pov(pending.finalColor)
+    val joiner = owner.flip
+    val accepted = pending.copy(status = Challenge.Status.Accepted)
+    val secret = Some("secret")
+    // Before acceptance the same game ID may already be taken by a different game.
+    assertEquals(pending.participantPov(game, None, secret, None), None)
+    assertEquals(pending.cancel.participantPov(game, None, secret, None), None)
+    assertEquals(accepted.participantPov(game.copy(id = GameId("friend02")), None, secret, None), None)
+    assertEquals(accepted.participantPov(game, None, secret, None), Some(owner))
+    assertEquals(accepted.participantPov(game, None, None, Some(joiner.playerId)), Some(joiner))
+    assertEquals(accepted.participantPov(game, None, None, None), None)
+    assertEquals(accepted.participantPov(game, None, Some("another"), Some(owner.playerId)), None)
+    assertEquals(
+      accepted.copy(challenger = Challenge.Challenger.Open).participantPov(game, None, secret, None),
+      None
+    )
+
+  test("registered challenge seats require the matching account even with a guest cookie"):
+    val alice = UserId("alice")
+    val bob = UserId("bob")
+    val accepted = makeChallenge(Standard, None).copy(
+      status = Challenge.Status.Accepted,
+      challenger = Challenge.Challenger.Registered(alice, None),
+      destUser = Some(Challenge.Challenger.Registered(bob, None))
+    )
+    val anonymous = ChallengeJoiner.createGame(accepted, None, None, Xiangqi.Game.initial)
+    val game = anonymous.copy(players = anonymous.players.map: player =>
+      player.copy(userId = Some(if player.color == accepted.finalColor then alice else bob)))
+    val owner = game.pov(accepted.finalColor)
+    assertEquals(accepted.participantPov(anonymous, Some(alice), None, None), None)
+    assertEquals(accepted.participantPov(game, Some(alice), None, None), Some(owner))
+    assertEquals(accepted.participantPov(game, Some(bob), None, None), Some(owner.flip))
+    assertEquals(accepted.participantPov(game, None, None, Some(owner.flip.playerId)), None)
+    assertEquals(accepted.participantPov(game, Some(UserId("other")), None, Some(owner.playerId)), None)
+
   test("a rated invitation cannot be accepted as a guest"):
     val challenge = makeChallenge(Standard, None).copy(rated = chess.Rated.Yes)
     assert(ChallengeJoiner.createGame(challenge, None, None).isLeft)

@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Bij correspondentiepartijen</string>
   <string name="correspondenceAndUnlimited">Correspondentiepartij en zonder klok</string>
   <string name="confirmResignationAndDrawOffers">Opgave en remise-aanbod bevestigen</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rokeren</string>
-  <string name="castleByMovingTwoSquares">Verplaats de koning twee velden</string>
-  <string name="castleByMovingOntoTheRook">Verplaats de koning naar de toren</string>
   <string name="inputMovesWithTheKeyboard">Zetten invoeren met het toetsenbord</string>
   <string name="inputMovesWithVoice">Zetten invoeren met je stem</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Geldige zetten markeren met pijlen</string>

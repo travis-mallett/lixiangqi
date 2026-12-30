@@ -917,4 +917,5 @@
   <string name="lichessPatronInfo">Lichess एक चैरिटी और पूरी तरह से फ्री/लिबर ओपन सोर्स सॉफ्टवेयर है।
 सभी परिचालन लागत, विकास और सामग्री पूरी तरह से उपयोगकर्ता दान द्वारा वित्त पोषित हैं।</string>
   <string name="nothingToSeeHere">इस समय यहां देखने को कुछ भी नहीं है।</string>
+  <string name="studyContributorsCanComment">केवल योगदानकर्ता ही चालों पर टिप्पणी कर सकते हैं।</string>
 </resources>

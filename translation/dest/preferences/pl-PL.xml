@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">W grze korespondencyjnej</string>
   <string name="correspondenceAndUnlimited">Korespondencyjne i bez limitu czasu</string>
   <string name="confirmResignationAndDrawOffers">Potwierdzaj poddanie się i wysłanie propozycji remisu</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Sposób roszowania</string>
-  <string name="castleByMovingTwoSquares">Ruch królem o dwa pola</string>
-  <string name="castleByMovingOntoTheRook">Ruch królem na wieżę</string>
   <string name="inputMovesWithTheKeyboard">Wprowadzaj ruchy za pomocą klawiatury</string>
   <string name="inputMovesWithVoice">Wykonywanie posunięć za pomocą głosu</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Wyrównuj strzałki do legalnych ruchów</string>

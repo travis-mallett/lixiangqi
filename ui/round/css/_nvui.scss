@@ -99,8 +99,7 @@
 
     @media (max-width: at-most($xx-small)) {
       .actions button,
-      .actions div,
-      .board-wrapper div button {
+      .actions div {
         width: 12vw;
       }
 
@@ -111,7 +110,7 @@
       h2,
       .boardstatus {
         position: absolute;
-        left: -10000px;
+        inset-inline-start: -10000px;
         top: auto;
         width: 1px;
         height: 1px;
@@ -121,8 +120,7 @@
 
     @media (min-width: at-least($xx-small)) {
       .actions button,
-      .actions div,
-      .board-wrapper div button {
+      .actions div {
         width: 12.5%;
       }
 

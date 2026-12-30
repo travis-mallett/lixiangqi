@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Pada partai korespondensi</string>
   <string name="correspondenceAndUnlimited">Korespondensi dan permainan tanpa batas waktu</string>
   <string name="confirmResignationAndDrawOffers">Mengonfirmasi tawaran menyerah dan remis</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Metode rokade</string>
-  <string name="castleByMovingTwoSquares">Memindahkan raja dua kotak</string>
-  <string name="castleByMovingOntoTheRook">Memindahkan raja ke benteng</string>
   <string name="inputMovesWithTheKeyboard">Melangkah dengan menggunakan keyboard</string>
   <string name="inputMovesWithVoice">INPUT BERGERAK DENGAN SUARA ANDA</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Arahkan panah ke arah yang benar</string>

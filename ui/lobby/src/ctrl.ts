@@ -100,6 +100,7 @@ export default class LobbyController {
   private flushHooksTimeout?: number;
   private seekRequest = 0;
   private checkingCorrespondence = false;
+  private reconnecting = false;
   private readonly alreadyWatching: string[] = [];
   private readonly kingdomsWatching = new Map<string, EventSource>();
 
@@ -194,7 +195,7 @@ export default class LobbyController {
       }
 
       const color = urlParams.get('color');
-      if (color && colors.some(c => c.key === color)) {
+      if (color && colors.some(c => c === color)) {
         forceOptions.color = color as ColorChoice;
       }
 
@@ -236,11 +237,16 @@ export default class LobbyController {
       this.joinPoolFromLocationHash();
     }
 
+    if (this.me) window.addEventListener('focus', () => void this.refreshPlaying());
     pubsub.on('socket.open', () => {
+      if (this.me && this.reconnecting) void this.refreshPlaying();
+      this.reconnecting = false;
       if (this.tab === 'pools' && this.poolMember) this.poolIn();
       this.awake();
     });
     pubsub.on('socket.close', () => {
+      this.reconnecting = true;
+      this.alreadyWatching.length = 0;
       this.ratedOffer.cancel();
       ++this.seekRequest;
       this.data.hooks = [];
@@ -530,11 +536,12 @@ export default class LobbyController {
       }
     // The gateway allows up to 16 watched positions per connection.
     const newIds = this.data.nowPlaying
+      .filter(game => game.speed !== 'correspondence' && game.speed !== 'unlimited')
       .slice(0, 16)
       .map(p => p.gameId)
       .filter(id => !this.alreadyWatching.includes(id));
     if (newIds.length) {
-      setTimeout(() => this.socket.send('startWatching', newIds.join(' ')), 2000);
+      this.socket.send('startWatching', newIds.join(' '));
       newIds.forEach(id => this.alreadyWatching.push(id));
     }
   }

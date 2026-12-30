@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { defer } from 'lib/async';
 import { makeTree } from 'lib/tree';
 import { completeNode } from 'lib/tree/node';
 
@@ -65,6 +66,173 @@ function notebook(recorded: any, saved?: any, ownTurn = false) {
   });
   return { notes, ctrl };
 }
+
+test('reopening after a failed automatic close preserves conflicting local notes for download', async t => {
+  const { notes, ctrl } = notebook(root([node('a1a2', 1)]));
+  const tree = ctrl.tree;
+  tree.root.comments = [{ id: 'mine', by: { kind: 'unknown' }, text: 'Unsaved draft' }];
+  const request = t.mock.method(globalThis, 'fetch', async () => new Response('', { status: 409 }));
+  assert.equal(await notes.flushPlan(), false);
+  await notes.load();
+  await notes.syncForecasts();
+  assert.equal(notes.notesConflict, true);
+  assert.equal(notes.canRetry, false);
+  assert.equal(ctrl.tree, tree);
+  assert.equal(tree.root.comments[0].text, 'Unsaved draft');
+  assert.equal(request.mock.callCount(), 1);
+});
+
+test('a failed position read retries the full notebook on focus or explicit retry', async t => {
+  for (const trigger of ['focus', 'retry']) {
+    const { notes, ctrl } = notebook(root([node('a1a2', 1)]));
+    const updated = {
+      ...ctrl.data,
+      game: { ...ctrl.data.game, turns: 2 },
+      tree: root([node('a1a2', 1, [node('b10c8', 2)])]),
+    };
+    let reads = 0;
+    const fetch = t.mock.method(globalThis, 'fetch', async () =>
+      ++reads === 1
+        ? new Response('', { status: 503 })
+        : Response.json({ analysis: updated, revision: 0, forecastVersion: 0, canForecast: true }),
+    );
+    await notes.load();
+    assert.equal(String(notes.error), String(i18n.site.notebookLoadFailed));
+    assert.equal(notes.canRetry, true);
+    assert.equal(ctrl.data.game.turns, 1);
+    if (trigger === 'focus') await notes.syncForecasts();
+    else await notes.retry();
+    assert.equal(ctrl.data.game.turns, 2);
+    assert.equal(notes.recordedPath, 'a1a2/b10c8');
+    assert.equal(notes.error, '');
+    assert.equal(reads, 2);
+    fetch.mock.restore();
+  }
+});
+
+test('a failed or outdated queue read blocks changes until a fresh retry and retains the draft', async t => {
+  const { notes, ctrl } = notebook(root([node('a1a2', 1)]));
+  const tree = ctrl.tree;
+  const line = [{ uci: 'b10c8', ply: 2, san: 'h2+3', fen: 'after' }];
+  notes.staged = notes.forecasts = [line];
+  let reads = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    if (++reads === 1) throw new Error('offline');
+    return Response.json({ revision: 0, forecastVersion: reads - 1, analysis: ctrl.data });
+  });
+  await notes.syncForecasts(2);
+  assert.equal(String(notes.error), String(i18n.site.notebookLoadFailed));
+  assert.equal(notes.canRetry, true);
+  await notes.toggleForecasts();
+  assert.equal(reads, 1);
+  await notes.retry();
+  assert.equal(notes.stale, true);
+  await notes.syncForecasts();
+  assert.equal(notes.stale, false);
+  assert.equal(notes.error, '');
+  assert.deepEqual(notes.forecasts, []);
+  assert.deepEqual(notes.staged, [line]);
+  assert.equal(ctrl.tree, tree);
+  assert.equal(reads, 3);
+});
+
+test('a queue read crossing a local note write compares revisions after the write settles', async t => {
+  for (const revision of [0, 1, 2]) {
+    const { notes, ctrl } = notebook(root([node('a1a2', 1)]));
+    const started = defer<void>();
+    const reading = defer<Response>();
+    const writing = defer<Response>();
+    const request = t.mock.method(
+      globalThis,
+      'fetch',
+      async (_url: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === 'PUT') return writing.promise;
+        started.resolve();
+        return reading.promise;
+      },
+    );
+    const sync = notes.syncForecasts(1);
+    await started.promise;
+    ctrl.tree.root.comments = [{ id: 'mine', by: { kind: 'unknown' }, text: 'Local edit' }];
+    const write = notes.save();
+    if (!revision) {
+      writing.resolve(Response.json({ revision: 1 }));
+      assert.equal(await write, true);
+    }
+    reading.resolve(Response.json({ revision, forecastVersion: 1, analysis: ctrl.data }));
+    if (revision) {
+      await new Promise(resolve => setImmediate(resolve));
+      writing.resolve(Response.json({ revision: 1 }));
+      assert.equal(await write, true);
+    }
+    await sync;
+    assert.equal(notes.notesConflict, revision > 1);
+    assert.equal(ctrl.tree.root.comments[0].text, 'Local edit');
+    request.mock.restore();
+  }
+});
+
+test('another session can pause and reactivate a plan without replacing the local analysis or cursor', async t => {
+  const { notes, ctrl } = notebook(root([node('a1a2', 1)]));
+  const line = [{ uci: 'b10c8', ply: 2, san: 'h2+3', fen: 'after' }];
+  notes.staged = notes.forecasts = [line];
+  const tree = ctrl.tree;
+  const selected = ctrl.node;
+  let version = 1;
+  const read = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      revision: 0,
+      forecastVersion: version,
+      forecast: version === 1 ? undefined : { steps: [line] },
+      analysis: { game: { turns: 1 } },
+    }),
+  );
+  await notes.syncForecasts(1);
+  assert.deepEqual(notes.forecasts, []);
+  assert.deepEqual(notes.staged, [line]);
+  version++;
+  await notes.syncForecasts();
+  assert.deepEqual(notes.forecasts, [line]);
+  await notes.syncForecasts(1);
+  assert.equal(read.mock.callCount(), 2);
+  assert.equal(ctrl.tree, tree);
+  assert.equal(ctrl.node, selected);
+});
+
+test('pausing a remotely activated plan does not write a normalized copy of unchanged notes', async t => {
+  const { notes, ctrl } = notebook(root([node('a1a2', 1)]));
+  const line = [{ uci: 'b10c8', ply: 2, san: 'h2+3', fen: 'after' }];
+  notes.restore({
+    revision: 4,
+    forecastVersion: 1,
+    canForecast: true,
+    onMyTurn: false,
+    analysis: ctrl.data,
+    data: {
+      premoves: { anchor: ['a1a2'], lines: [line] },
+      root: root([node('a1a2', 1, [node('b10c8', 2)])]),
+    },
+  });
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (_url: RequestInfo | URL, init?: RequestInit) => {
+    calls.push(init?.method ?? 'GET');
+    return Response.json(
+      init?.method === 'POST'
+        ? { forecastVersion: 3 }
+        : {
+            revision: 4,
+            forecastVersion: 2,
+            forecast: { steps: [[{ ...line[0], check: false }]] },
+            analysis: { game: { turns: 1 } },
+          },
+    );
+  });
+  await notes.syncForecasts(2);
+  await notes.toggleForecasts();
+  assert.deepEqual(calls, ['GET', 'POST']);
+  assert.deepEqual(notes.staged, [line]);
+  assert.equal(notes.conflicted, false);
+});
 
 test('actual play becomes the immutable main line and retains private annotations', () => {
   const saved = root([
@@ -284,6 +452,38 @@ test('a stale paused tab cannot delete a plan activated elsewhere or block indep
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test('a rewind disarms a guest activation even while its private draft is being saved', async t => {
+  const recorded = root();
+  const { ctrl, notes } = notebook(recorded);
+  notes.restore({
+    guestKey: 'guest-notebook:abcdefgh:white',
+    revision: 0,
+    forecastVersion: 0,
+    canForecast: true,
+    onMyTurn: false,
+    analysis: { ...ctrl.data, tree: recorded },
+  });
+  const line = [
+    { ply: 1, uci: 'c4c5', san: 'c4c5', fen: 'one' },
+    { ply: 2, uci: 'c7c6', san: 'c7c6', fen: 'two' },
+  ];
+  notes.staged = [line];
+  const started = defer<void>();
+  const saving = defer<boolean>();
+  t.mock.method(notes, 'save', () => {
+    started.resolve();
+    return saving.promise;
+  });
+  const activation = notes.toggleForecasts();
+  await started.promise;
+  notes.disarmGuestPlan();
+  saving.resolve(true);
+  await activation;
+  assert.deepEqual(notes.forecasts, []);
+  assert.equal(notes.localReply(1), undefined);
+  assert.deepEqual(notes.staged, [line]);
 });
 
 test('guest drafts survive reopen, never upload and reject stale writers', async () => {

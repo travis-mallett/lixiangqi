@@ -37,6 +37,7 @@ final private class TeamForm(teamRepo: TeamRepo, captcha: CaptchaApi, flairApi: 
       Fields.request,
       Fields.chat,
       Fields.forum,
+      Fields.hideMembers,
       "flair" -> flairApi.formField(),
       Fields.gameId,
       Fields.move
@@ -65,7 +66,7 @@ final private class TeamForm(teamRepo: TeamRepo, captcha: CaptchaApi, flairApi: 
       request = !team.open,
       chat = team.chat,
       forum = team.forum,
-      hideMembers = team.hideMembers.has(true),
+      hideMembers = !team.publicMembers,
       flair = team.flair
     )
 
@@ -133,11 +134,24 @@ private case class TeamSetup(
     request: Boolean,
     chat: Access,
     forum: Access,
+    hideMembers: Boolean,
     flair: Option[Flair],
     gameId: GameId,
     move: String
 ) extends lila.core.captcha.WithCaptcha:
-  def isOpen = !request
+  def toTeam(id: TeamId, creator: UserId): Team =
+    Team
+      .make(
+        id = id,
+        name = name,
+        password = password,
+        intro = intro,
+        description = description,
+        descPrivate = descPrivate.filter(_.value.nonEmpty),
+        open = !request,
+        createdBy = creator
+      )
+      .copy(chat = chat, forum = forum, hideMembers = Some(hideMembers))
 
 private case class TeamEdit(
     password: Option[String],

@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Korespondenciniuose</string>
   <string name="correspondenceAndUnlimited">Korespondenciniai ir neriboti</string>
   <string name="confirmResignationAndDrawOffers">Patvirtinti pasidavimo ir lygiųjų pasiūlymus</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Rokiruotės būdas</string>
-  <string name="castleByMovingTwoSquares">Eiti su karaliumi per du langelius</string>
-  <string name="castleByMovingOntoTheRook">Eiti su karaliumi ant bokšto</string>
   <string name="inputMovesWithTheKeyboard">Ėjimų įvedimas su klaviatūra</string>
   <string name="inputMovesWithVoice">Įvesti ėjimus balsu</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Rodykles užfiksuoti ties leistinais ėjimais</string>

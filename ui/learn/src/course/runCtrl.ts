@@ -359,7 +359,7 @@ export class RunCtrl {
         participant: pos.active,
         destinations: moveDestinations(legal),
         input: 'both',
-        showDestinations: true,
+        showDestinations: this.opts.pref.destination,
         onMove: ({ from, to }) => {
           this.onMove(`${from}${to}`);
         },

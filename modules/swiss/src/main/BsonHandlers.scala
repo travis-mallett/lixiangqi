@@ -26,6 +26,7 @@ object BsonHandlers:
         tieBreak = r.get[Swiss.TieBreak](tieBreak),
         performance = r.getO[Swiss.Performance](performance),
         score = r.get[Swiss.Score](score),
+        finalRank = r.intO(finalRank),
         absent = r.boolD(absent),
         byes = ~r.getO[Set[SwissRoundNumber]](byes)
       )
@@ -40,6 +41,7 @@ object BsonHandlers:
         tieBreak -> o.tieBreak,
         performance -> o.performance,
         score -> o.score,
+        finalRank -> o.finalRank,
         absent -> w.boolO(o.absent),
         byes -> o.byes.nonEmptyOption
       )

@@ -12,7 +12,7 @@
   <string name="lichessPoweredByDonationsAndVolunteers">லீச்செஸ், வாடிக்கையாளர்களின் நன்கொடைகளாலும், தன்னார்வலர்கள் குழுவின் முயற்சிகளாலும் இயக்கப்படுகிறது.</string>
   <string name="findMoreAndSeeHowHelp">%1$s பற்றி நீங்கள் மேலும் அறியலாம் (%2$s உட்பட). உங்கள் நேரத்தையும் திறமைகளையும் தன்னார்வத் தொண்டு செய்து லிச்செஸுக்கு உதவ விரும்பினால், பல %3$s உள்ளன.</string>
   <string name="beingAPatron">ஒரு புரவலராக இருப்பது</string>
-  <string name="breakdownOfOurCosts">எங்கள் செலவுகளின் பிரிவு</string>
+  <string name="fundingPrioritiesGuide">எங்கள் நிதிப் பயன்பாட்டு முன்னுரிமைகளுக்கான வழிகாட்டி</string>
   <string name="otherWaysToHelp">உதவுவதற்கு மற்ற வழிகள்</string>
   <string name="areThereWebsitesBasedOnLichess">Lichess அடிப்படையிலான வலைத்தளங்கள் ஏதேனும் உள்ளதா?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">ஆம். எங்கள் %1$s, %2$s அல்லது %3$s ஐப் பயன்படுத்தும் பிற திறந்த மூல தளங்களை Lichess உண்மையில் ஊக்கப்படுத்தியுள்ளது.</string>

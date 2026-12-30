@@ -46,9 +46,6 @@ This setting only affects what you see. Rated games will still impact your ratin
   <string name="inCorrespondenceGames">Correspondence games</string>
   <string name="correspondenceAndUnlimited">Correspondence and unlimited</string>
   <string name="confirmResignationAndDrawOffers">Confirm resignation and draw offers</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Special move method</string>
-  <string name="castleByMovingTwoSquares">Move king two squares</string>
-  <string name="castleByMovingOntoTheRook">Move onto the target piece</string>
   <string name="inputMovesWithTheKeyboard">Input moves with the keyboard</string>
   <string name="inputMovesWithVoice">Input moves with your voice</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Snap arrows to valid moves</string>

@@ -24,7 +24,7 @@ final class Env(
 
   private val config = appConfig.get[TimelineConfig]("timeline")(using AutoConfig.loader)
 
-  lazy val entryApi = EntryApi(db(config.entryColl), config.userDisplayMax)
+  lazy val entryApi = EntryApi(db(config.entryColl), config.userDisplayMax, teamApi)
 
   lazy val unsubApi = UnsubApi(db(config.unsubColl))
 

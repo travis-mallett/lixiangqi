@@ -92,11 +92,7 @@ object threeKingdoms:
           data ++ Json.obj(
             "mode" -> mode,
             "me" -> ctx.userId.map(_.value),
-            "preferences" -> Json.obj(
-              "animationDuration" -> ctx.pref.animationMillis,
-              "moveEvent" -> ctx.pref.moveEvent,
-              "highlight" -> ctx.pref.highlight
-            )
+            "preferences" -> lila.pref.boardPreferences(ctx.pref)
           )
         )
       )

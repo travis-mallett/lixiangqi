@@ -2,6 +2,7 @@ import { opposite } from '@lichess-org/chessground/util';
 import { h, type VNode } from 'snabbdom';
 
 import { licon } from 'lib/licon';
+import { banqiInvitation } from 'lib/setup/color';
 import { spinnerVdom, initMiniBoard, dataIcon, onInsert, icon } from 'lib/view';
 import { userLink } from 'lib/view/userLink';
 
@@ -50,7 +51,7 @@ function challenge(ctrl: ChallengeCtrl, dir: ChallengeDirection) {
           h('div.content__text', { attrs: { id: `challenge-text-${c.id}` } }, [
             h('span.head', [renderUser(opponent), renderLag(opponent)]),
             h('span.desc', [
-              h('span.is.color-icon.' + myColor),
+              c.variant.key === 'banqi' ? banqiInvitation(myColor) : h('span.is.color-icon.' + myColor),
               ' • ',
               [
                 c.timeControl.type === 'correspondence' ? null : c.rated ? i18n.site.rated : i18n.site.casual,

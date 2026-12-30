@@ -2223,8 +2223,6 @@ interface I18n {
     beingAPatron: string;
     /** be in the top 10 in this rating. */
     beInTopTen: string;
-    /** breakdown of our costs */
-    breakdownOfOurCosts: string;
     /** Can I get the Lixiangqi Master (LM) title? */
     canIbecomeLM: string;
     /** Can I change my username? */
@@ -2273,10 +2271,12 @@ interface I18n {
     fideHandbook: string;
     /** WXF rules %s */
     fideHandbookX: I18nFormat;
-    /** You can find out more about %1$s (including a %2$s). If you want to help Lixiangqi by volunteering your time and skills, there are many %3$s. */
+    /** You can find out more about %1$s (including a %2$s). If you want to help LiXiangQi by volunteering your time and skills, there are many %3$s. */
     findMoreAndSeeHowHelp: I18nFormat;
     /** Frequently Asked Questions */
     frequentlyAskedQuestions: string;
+    /** guide to our funding priorities */
+    fundingPrioritiesGuide: string;
     /** Gameplay */
     gameplay: string;
     /** ZugAddict was streaming and for the last 2 hours he had been trying to defeat A.I. level 8 in a 1+0 game, without success. Thibault told him that if he successfully did it on stream, he'd get a unique trophy. One hour later, he won the game, and the promise was honoured. */
@@ -2295,7 +2295,7 @@ interface I18n {
     howBulletBlitzEtcDecided: string;
     /** How can I become a moderator? */
     howCanIBecomeModerator: string;
-    /** How can I contribute to Lixiangqi? */
+    /** How can I contribute to LiXiangQi? */
     howCanIContributeToLichess: string;
     /** How do ranks and leaderboards work? */
     howDoLeaderoardsWork: string;
@@ -2329,7 +2329,7 @@ interface I18n {
     lichessCombinationLiveLightLibrePronounced: I18nFormat;
     /** In the event of one player running out of time, that player will usually lose the game. However, the game is drawn if the position is such that the opponent cannot checkmate the player's general by any possible series of legal moves (%1$s). */
     lichessFollowFIDErules: I18nFormat;
-    /** Lixiangqi is powered by donations from patrons and the efforts of a team of volunteers. */
+    /** LiXiangQi is powered by donations from patrons and the efforts of a team of volunteers. */
     lichessPoweredByDonationsAndVolunteers: string;
     /** Lixiangqi ratings */
     lichessRatings: string;
@@ -2699,6 +2699,8 @@ interface I18n {
     attachmentUnavailable: string;
     /** This conversation is blocked. */
     blockedConversation: string;
+    /** Only .pgn and .fen board files can be attached here. */
+    boardFilesOnly: string;
     /** Bot accounts cannot send or receive messages. */
     botMessagingUnavailable: string;
     /** Cancel */
@@ -6315,12 +6317,6 @@ interface I18n {
     bothClicksAndDrag: string;
     /** Capture */
     captureAnimation: string;
-    /** Move onto the target piece */
-    castleByMovingOntoTheRook: string;
-    /** Special move method */
-    castleByMovingTheKingTwoSquaresOrOntoTheRook: string;
-    /** Move king two squares */
-    castleByMovingTwoSquares: string;
     /** Check */
     checkAnimation: string;
     /** Checkmate */
@@ -7593,14 +7589,8 @@ interface I18n {
     noGamesCta: string;
     /** You did not play any games this year. */
     noGamesText: string;
-    /** We're a charity, running purely on donations. */
-    patronCharity: string;
     /** If we helped entertain you this year, or you believe in our work, please consider %s! */
     patronConsiderDonating: I18nFormat;
-    /** costs */
-    patronCosts: string;
-    /** Lixiangqi's %1$s this year were %2$s. */
-    patronCostsThisYear: I18nFormat;
     /** supporting us with a donation */
     patronMakeDonation: string;
     /** What time controls did you play? */
@@ -8041,6 +8031,8 @@ interface I18n {
     banqiQuietCount: I18nFormat;
     /** Draw after 30 plies without a flip or capture */
     banqiQuietDraw: string;
+    /** Random turn order */
+    banqiRandomSeat: string;
     /** Banqi starts at 0 points. Your first rated result establishes your 暗 rank. Live and correspondence games have separate standings. */
     banqiRankExplanation: string;
     /** Banqi record (moves such as a4-a5 and flips such as b3(n)) */
@@ -8083,10 +8075,16 @@ interface I18n {
     banqiTimeout: string;
     /** Banqi / Dark Chess (暗棋) */
     banqiTitle: string;
+    /** Turn order */
+    banqiTurnOrder: string;
     /** %s wins */
     banqiWinner: I18nFormat;
     /** Under the 2014 Taiwanese competition rules, losing all your pieces or having no legal action loses the game. Capturing a general alone does not win. A position appearing three times with the same seat to move, or 30 individual turns without a capture or flip, draws the game. */
     banqiWinningText: string;
+    /** You play first */
+    banqiYouPlayFirst: string;
+    /** You play second */
+    banqiYouPlaySecond: string;
     /** You just became a Lixiangqi Patron. */
     becamePatronNotification: string;
     /** Best move arrow */
@@ -8315,6 +8313,8 @@ interface I18n {
     challengeAFriend: string;
     /** Challenge a Higher Level */
     challengeHigherLevel: string;
+    /** This seat has already been taken. */
+    challengeSeatTaken: string;
     /** Challenge %s */
     challengeX: I18nFormat;
     /** Change email */
@@ -9909,7 +9909,7 @@ interface I18n {
     noRestriction: string;
     /** Normal */
     normal: string;
-    /** No tournaments are scheduled. */
+    /** No weekly or special tournaments are listed in this 12-month calendar. See Tournaments for events created by players. */
     noScheduledTournaments: string;
     /** This simultaneous exhibition does not exist. */
     noSimulExplanation: string;
@@ -10703,6 +10703,8 @@ interface I18n {
     studyChapterLimitReached: string;
     /** This chapter is too big to add moves. */
     studyChapterTooLarge: string;
+    /** Only contributors can comment on moves. */
+    studyContributorsCanComment: string;
     /** Delete %s's comment? */
     studyDeleteAuthorComment: I18nFormat;
     /** Embed this particular game */
@@ -10711,8 +10713,6 @@ interface I18n {
     studyEnterAsAdmin: string;
     /** Invalid game ID(s) or URL(s) */
     studyInvalidGameIdsOrUrls: string;
-    /** Only the study members can comment on moves */
-    studyMembersCanComment: string;
     /** Study */
     studyMenu: string;
     /** Sharing and exporting were disabled by the study owner. */
@@ -12165,7 +12165,7 @@ interface I18n {
     earlyDrawsAnswer: string;
     /** What happens with early draws? */
     earlyDrawsQ: string;
-    /** WXF handbook */
+    /** FIDE handbook */
     FIDEHandbook: string;
     /** If this list is non-empty, then users absent from this list will be forbidden to join. One username per line. */
     forbiddedUsers: string;

@@ -341,10 +341,7 @@ function legacyUnderboard(ctrl: AnalyseCtrl): LooseVNodes {
     case 'comments':
       panel = study.vm.mode.write
         ? commentForm.view(ctrl)
-        : commentForm.viewDisabled(
-            ctrl,
-            study.members.canContribute() ? i18n.site.studyRecordToComment : i18n.site.studyMembersCanComment,
-          );
+        : commentForm.viewDisabled(ctrl, ctrl.persistence.readOnlyCommentReason());
       break;
     case 'glyphs':
       panel = ctrl.path

@@ -8,11 +8,11 @@
   <string name="hearItPronouncedBySpecialist">ತಜ್ಞರಿಂದ ಉಚ್ಚರಿಸಲಾಗುತ್ತದೆ ಎಂದು ಕೇಳಿ.</string>
   <string name="whyLiveLightLibre">ಲೈವ್, ಏಕೆಂದರೆ ನೈಜ ಸಮಯದಲ್ಲಿ 24/7 ಆಟಗಳನ್ನು ಆಡಲಾಗುತ್ತದೆ ಮತ್ತು ವೀಕ್ಷಿಸಲಾಗುತ್ತದೆ; ಲಿಚೆಸ್ ಮುಕ್ತ ಮೂಲವಾಗಿದೆ ಮತ್ತು ಇತರ ವೆಬ್‌ಸೈಟ್‌ಗಳನ್ನು ಹಾವಳಿ ಮಾಡುವ ಸ್ವಾಮ್ಯದ ಜಂಕ್‌ನಿಂದ ಹೊರೆಯಾಗುವುದಿಲ್ಲ ಎಂಬ ಅಂಶಕ್ಕೆ ಬೆಳಕು ಮತ್ತು ಮುಕ್ತವಾಗಿದೆ.</string>
   <string name="whyIsLilaCalledLila">ಅದೇ ರೀತಿ, Lichess ನ ಮೂಲ ಕೋಡ್, %1$s, li[chess in sca]la ಅನ್ನು ಸೂಚಿಸುತ್ತದೆ, Lichess ನ ಬಹುಭಾಗವನ್ನು %2$s ನಲ್ಲಿ ಬರೆಯಲಾಗಿದೆ, ಇದು ಅರ್ಥಗರ್ಭಿತ ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಭಾಷೆಯಾಗಿದೆ.</string>
-  <string name="howCanIContributeToLichess">Lichess ಗೆ ನಾನು ಹೇಗೆ ಕೊಡುಗೆ ನೀಡಬಹುದು?</string>
+  <string name="howCanIContributeToLichess">LiXiangQi ಗೆ ನಾನು ಹೇಗೆ ಕೊಡುಗೆ ನೀಡಬಹುದು?</string>
   <string name="lichessPoweredByDonationsAndVolunteers">ಲಿಚೆಸ್ ಪೋಷಕರಿಂದ ದೇಣಿಗೆ ಮತ್ತು ಸ್ವಯಂಸೇವಕರ ತಂಡದ ಪ್ರಯತ್ನಗಳಿಂದ ನಡೆಸಲ್ಪಡುತ್ತದೆ.</string>
   <string name="findMoreAndSeeHowHelp">ನೀವು %1$s (%2$s ಸೇರಿದಂತೆ) ಕುರಿತು ಇನ್ನಷ್ಟು ತಿಳಿದುಕೊಳ್ಳಬಹುದು. ನಿಮ್ಮ ಸಮಯ ಮತ್ತು ಕೌಶಲ್ಯಗಳನ್ನು ಸ್ವಯಂಸೇವಕರಾಗಿ ಲಿಚೆಸ್‌ಗೆ ಸಹಾಯ ಮಾಡಲು ನೀವು ಬಯಸಿದರೆ, ಹಲವು %3$s ಇವೆ.</string>
   <string name="beingAPatron">ಪೋಷಕನಾಗಿರುವುದು</string>
-  <string name="breakdownOfOurCosts">ನಮ್ಮ ವೆಚ್ಚಗಳ ಸ್ಥಗಿತ</string>
+  <string name="fundingPrioritiesGuide">ನಮ್ಮ ಹಣಕಾಸಿನ ಆದ್ಯತೆಗಳ ಮಾರ್ಗದರ್ಶಿ</string>
   <string name="otherWaysToHelp">ಸಹಾಯ ಮಾಡಲು ಇತರ ಮಾರ್ಗಗಳು</string>
   <string name="areThereWebsitesBasedOnLichess">Lichess ಆಧಾರಿತ ವೆಬ್‌ಸೈಟ್‌ಗಳಿವೆಯೇ?</string>
   <string name="yesLichessInspiredOtherOpenSourceWebsites">ಹೌದು. ನಮ್ಮ %1$s, %2$s, ಅಥವಾ %3$s ಅನ್ನು ಬಳಸುವ ಇತರ ತೆರೆದ ಮೂಲ ಸೈಟ್‌ಗಳಿಗೆ ಲೈಚೆಸ್ ನಿಜವಾಗಿಯೂ ಸ್ಫೂರ್ತಿ ನೀಡಿದೆ.</string>

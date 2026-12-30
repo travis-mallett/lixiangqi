@@ -1,4 +1,3 @@
-import { coordinateMove as moveLocations } from '@lixiangqi/board';
 import { opposite } from 'chessops';
 
 import { aiLevelName, type Player, type TopOrBottom, playable } from 'lib/game';
@@ -9,7 +8,6 @@ import { renderSetting } from 'lib/nvui/setting';
 import { formatClock as formatClockName } from 'lib/setup/timeControl';
 import { type LooseVNodes, type VNode, hl, onInsert } from 'lib/view';
 
-import { createRoundBoard } from '../board';
 import renderCorresClock from '../corresClock/corresClockView';
 import type RoundController from '../ctrl';
 import type { Step } from '../interfaces';
@@ -18,23 +16,10 @@ import { plyStep } from '../util';
 import { renderResult } from './replay';
 import { renderTableEnd, renderTablePlay, renderTableWatch } from './table';
 
-const coordinateMove = /^([a-i](?:10|[1-9]))([a-i](?:10|[1-9]))$/i;
-
 const sideName = (color: string): string => (color === 'white' || color === 'red' ? 'Red' : 'Black');
 export function renderNvui(ctx: RoundNvuiContext): VNode {
   const { ctrl, notify, pageStyle, moveStyle } = ctx;
   notify.redraw = ctrl.redraw;
-
-  if (!ctrl.board) {
-    const board = createRoundBoard(document.createElement('div'), ctrl);
-    board.setPresentation({
-      ...board.getPresentation(),
-      motion: { duration: 0 },
-      drawing: false,
-      coordinates: false,
-    });
-    ctrl.setBoard(board);
-  }
 
   const board = renderBoard(ctx);
   const actions = renderActions(ctrl);
@@ -59,7 +44,7 @@ export function renderNvui(ctx: RoundNvuiContext): VNode {
       renderMove(plyStep(ctrl.data, ctrl.ply), moveStyle.get()),
     ),
     hl('h2', i18n.nvui.pieces),
-    hl('p', positionText(ctrl.board)),
+    hl('p', positionText(ctrl.board.position())),
     hl('label', [i18n.nvui.accessibleMoveNotation, renderSetting(moveStyle, ctrl.redraw)]),
     hl('label', [i18n.nvui.accessiblePageLayout, renderSetting(pageStyle, ctrl.redraw)]),
     notify.render(),
@@ -67,38 +52,19 @@ export function renderNvui(ctx: RoundNvuiContext): VNode {
 }
 
 function inputForm(ctx: RoundNvuiContext): VNode {
-  const { ctrl, notify } = ctx;
+  const { ctrl } = ctx;
   return hl(
     'form#move-form',
     {
       hook: onInsert(el => {
         const form = el as HTMLFormElement;
         const input = form.elements.namedItem('move') as HTMLInputElement;
-        const submit = (stored = false) => {
-          const raw = stored ? (ctrl.nvui?.premoveInput ?? '') : input.value;
-          const move = raw.trim().toLowerCase();
-          if (!stored) input.value = '';
-          if (!coordinateMove.test(move)) {
-            notify.set(`${i18n.nvui.invalidMove}: ${move || i18n.site.none}`);
-            return;
-          }
-          if (ctrl.data.player.color !== ctrl.data.game.player) {
-            if (ctrl.nvui) ctrl.nvui.premoveInput = move;
-            notify.set(i18n.nvui.premoveRecorded(move));
-            return;
-          }
-          if (!legalMove(ctrl, move)) {
-            notify.set(`${i18n.nvui.invalidMove}: ${move}`);
-            return;
-          }
-          ctrl.actualSendMove({ u: move }, { premove: stored });
-          if (ctrl.nvui) ctrl.nvui.premoveInput = '';
-        };
         form.addEventListener('submit', event => {
           event.preventDefault();
-          submit();
+          const move = input.value;
+          input.value = '';
+          ctrl.nvui?.submitMove(move);
         });
-        if (ctrl.nvui) ctrl.nvui.submitMove = submit;
       }),
     },
     [
@@ -109,18 +75,14 @@ function inputForm(ctx: RoundNvuiContext): VNode {
           type: 'text',
           inputmode: 'text',
           autocomplete: 'off',
+          autocapitalize: 'off',
+          spellcheck: 'false',
           autofocus: true,
-          pattern: '[a-iA-I](10|[1-9])[a-iA-I](10|[1-9])',
         },
       }),
       hl('button', { attrs: { type: 'submit' } }, i18n.nvui.accessiblePlayMove),
     ],
   );
-}
-
-function legalMove(ctrl: RoundController, uci: string): boolean {
-  const [from, to] = moveLocations(uci);
-  return ctrl.board.allowsMove(from, to);
 }
 
 function gameInfo({ ctrl }: RoundNvuiContext): VNode {

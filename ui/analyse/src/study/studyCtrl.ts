@@ -181,13 +181,13 @@ export default class StudyCtrl {
     if (relayData) this.relay = new RelayCtrl(this, relayData);
     this.multiBoard = new MultiBoardCtrl(this.chapters.list, this.relay, this.multiCloudEval, this.redraw);
     this.form = new StudyForm(
-      (d, isNew) => {
+      (d, replaceInitial) => {
         this.send('editStudy', d);
-        if (isNew && ctrl.mainline.length === 1 && !data.chapter.setup.fromFen && !this.relay) {
+        if (replaceInitial) {
           this.chapters.newForm.openInitial();
         }
       },
-      () => data,
+      () => this.data,
       this.redraw,
       this.relay,
     );
@@ -247,7 +247,6 @@ export default class StudyCtrl {
     this.configureAnalysis();
 
     this.ctrl.flipped = this.chapterFlipMapProp(this.data.chapter.id);
-    if (this.members.canContribute()) this.form.openIfNew();
 
     this.instantiateGamebookPlay();
 

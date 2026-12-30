@@ -6,6 +6,7 @@ import lila.core.user.GameUser
 import lila.xiangqi.Xiangqi
 
 final private class ChallengeJoiner(
+    repo: ChallengeRepo,
     gameRepo: lila.game.GameRepo,
     userApi: lila.core.user.UserApi,
     mayPlayRatedFriend: lila.core.pool.MayPlayRatedFriend,
@@ -19,6 +20,7 @@ final private class ChallengeJoiner(
     origUser <- c.challengerUserId.so(
       userApi.byIdWithPerf(_, c.perfType, c.accountTrack)
     )
+    _ <- raiseIf(origUser.map(_.id) != c.challengerUserId)("The challenger is no longer available.")
     game <- ChallengeJoiner.createGame(c, origUser, destUser).raiseIfLeft
     allowed <-
       if game.ranked && game.daysPerTurn.isEmpty then
@@ -30,17 +32,12 @@ final private class ChallengeJoiner(
       !allowed || (game.ranked && game.daysPerTurn.isEmpty && !participation
         .reserveChallenge(game.userIds, game.id, nowMillis))
     )("A player is unavailable for a rated game")
-    _ <- gameRepo
-      .insertDenormalized(game)
-      .recoverWith:
-        case e if game.ranked =>
-          gameRepo
-            .exists(game.id)
-            .flatMap: persisted =>
-              if !persisted then participation.release(game.id, game.userIds)
-              fufail(e)
-    _ <- onStartOrRetry(game.id).recover: _ =>
-      logger.error(s"onStart failed for game ${game.id}")
+    accepted <- ChallengeJoiner.finishAcceptance(repo.accept(c, game, gameRepo))(
+      release = if game.ranked && game.daysPerTurn.isEmpty then participation.release(game.id, game.userIds),
+      start = onStartOrRetry(game.id).recover: _ =>
+        logger.error(s"onStart failed for game ${game.id}")
+    )
+    _ <- raiseIf(!accepted)("The challenge is no longer available.")
   yield Pov(game, !c.finalColor)
 
   private def onStartOrRetry(id: GameId, retries: Int = 3): Funit =
@@ -53,6 +50,20 @@ final private class ChallengeJoiner(
       .void
 
 private object ChallengeJoiner:
+
+  // Start delivery is downstream of the transaction and must never undo a committed reservation.
+  def finishAcceptance(persisted: Fu[Boolean])(release: => Unit, start: => Funit)(using
+      Executor
+  ): Fu[Boolean] =
+    persisted.transformWith:
+      case scala.util.Success(true) => start.inject(true)
+      case scala.util.Success(false) =>
+        release
+        fuFalse
+      case scala.util.Failure(error: lila.db.Transaction.CommitUnknown) => fufail(error)
+      case scala.util.Failure(error) =>
+        release
+        fufail(error)
 
   def createGame(
       c: Challenge,

@@ -90,12 +90,10 @@ final private class RelaySync(
   private def updateInitialPosition(studyId: StudyId, chapter: Chapter, game: RelayGame): Fu[Chapter] =
     if game.root.fen == chapter.root.fen && game.root.ruleset == chapter.root.ruleset
     then fuccess(chapter)
-    else if chapter.root.children.nonEmpty then
-      fufail("Broadcast initial position or ruleset changed after moves were recorded")
     else
       studyApi
-        .resetRoot(studyId, chapter.id, game.root.withoutChildren)(who(chapter.ownerId))
-        .dmap(_ | chapter)
+        .resetRoot(studyId, chapter, game.root.withoutChildren)(who(chapter.ownerId))
+        .orFail("Broadcast chapter changed or unavailable during initial position update")
 
   // because a study always has at least one chapter,
   // the first chapter is updated when the board data arrives, instead of created.

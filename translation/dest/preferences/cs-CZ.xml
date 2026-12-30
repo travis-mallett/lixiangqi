@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">V korespondenčním šachu</string>
   <string name="correspondenceAndUnlimited">Korespondeční a bez limitu</string>
   <string name="confirmResignationAndDrawOffers">Potvrzovat rezignaci a nabídku remízy</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Způsob provádění rošády</string>
-  <string name="castleByMovingTwoSquares">Pohnout králem o dvě pole</string>
-  <string name="castleByMovingOntoTheRook">Pohnout králem na místo věže</string>
   <string name="inputMovesWithTheKeyboard">Zadávání tahů pomocí klávesnice</string>
   <string name="inputMovesWithVoice">Zadávání tahů hlasem</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Přichytit šipky k platným tahům</string>

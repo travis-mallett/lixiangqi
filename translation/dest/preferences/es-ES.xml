@@ -45,9 +45,6 @@
   <string name="inCorrespondenceGames">Partidas por correspondencia</string>
   <string name="correspondenceAndUnlimited">Correspondencia y sin límite de tiempo</string>
   <string name="confirmResignationAndDrawOffers">Confirmar abandono y ofertas de tablas</string>
-  <string name="castleByMovingTheKingTwoSquaresOrOntoTheRook">Método de enroque</string>
-  <string name="castleByMovingTwoSquares">Moviendo el rey dos escaques</string>
-  <string name="castleByMovingOntoTheRook">Moviendo el rey hasta la torre</string>
   <string name="inputMovesWithTheKeyboard">Entrada de movimientos con el teclado</string>
   <string name="inputMovesWithVoice">Realiza movimientos con tu voz</string>
   <string name="snapArrowsToValidMoves" comment="snapArrowsToValidMoves&#10;&#10;The 'arrows' are for quick annotations you can do on the board, by holding right mouse button. With this setting enabled, it means the arrows will align themselves to places were pieces can move.">Adherir flechas a movimientos válidos</string>

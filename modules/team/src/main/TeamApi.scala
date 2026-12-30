@@ -25,7 +25,7 @@ final class TeamApi(
 
   import BSONHandlers.given
 
-  export teamRepo.{ filterHideForum, onUserDelete, creatorOf }
+  export teamRepo.{ filterHideForum, filterHideMembers, onUserDelete, creatorOf }
 
   private val workQueue = AsyncActorSequencers[TeamId](
     maxSize = Max(8),
@@ -56,18 +56,7 @@ final class TeamApi(
     for
       exists <- chatApi.exists(bestId.into(ChatId))
       id = if exists then Team.randomId() else bestId
-      team = Team
-        .make(
-          id = id,
-          name = setup.name,
-          password = setup.password,
-          intro = setup.intro,
-          description = setup.description,
-          descPrivate = setup.descPrivate.filter(_.value.nonEmpty),
-          open = setup.isOpen,
-          createdBy = me
-        )
-        .copy(chat = setup.chat, forum = setup.forum)
+      team = setup.toTeam(id, me.userId)
       _ <- teamRepo.coll.insert.one(team)
       _ <- memberRepo.add(team.id, me.userId, TeamSecurity.Permission.values.toSet)
     yield
@@ -92,7 +81,7 @@ final class TeamApi(
       open = edit.isOpen,
       chat = edit.chat,
       forum = edit.forum,
-      hideMembers = Some(edit.hideMembers),
+      hideMembers = Some(old.isClas || edit.hideMembers),
       flair = edit.flair
     )
 
@@ -234,8 +223,9 @@ final class TeamApi(
         _ <- done.so(teamRepo.incMembers(team.id, 1))
       yield
         cached.invalidateTeamIds(userId)
-        lila.common.Bus.pub(tl.Propagate(tl.TeamJoin(userId, team.id)).toFollowersOf(userId))
-        Bus.pub(JoinTeam(team.id, userId))
+        if done && team.publicMembers then
+          Bus.pub(tl.Propagate(tl.TeamJoin(userId, team.id)).toFollowersOf(userId))
+          Bus.pub(JoinTeam(team.id, userId))
 
   private[team] def addMembers(team: Team, userIds: List[UserId]): Funit =
     userIds

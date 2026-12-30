@@ -49,6 +49,7 @@ export async function initModule(options: InGameAnalysisOptions): Promise<InGame
           notebookHeader({
             committed: ctrl.notebook!.forecasts.length > 0,
             disabled:
+              ctrl.notebook!.stale ||
               ctrl.notebook!.conflicted ||
               ctrl.notebook!.planChanging ||
               (!ctrl.notebook!.forecasts.length &&
@@ -96,7 +97,9 @@ export async function initModule(options: InGameAnalysisOptions): Promise<InGame
         ],
       ),
     localReply: ply => ctrl.notebook!.localReply(ply),
+    disarmGuestPlan: () => ctrl.notebook!.disarmGuestPlan(),
     follows: (ply, uci, fen) => ctrl.notebook!.follows(ply, uci, fen),
+    syncForecasts: ctrl.notebook!.syncForecasts,
     refresh: () => {
       closeContextMenu();
       return ctrl.notebook!.load();

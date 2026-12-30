@@ -176,6 +176,7 @@ export interface LearnProgress {
 
 export interface LearnPrefs {
   coords: Coords;
+  highlight: boolean;
   destination: boolean;
 }
 

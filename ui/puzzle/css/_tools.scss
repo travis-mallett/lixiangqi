@@ -250,3 +250,23 @@
     opacity: 0.9;
   }
 }
+
+.puzzle__move {
+  padding: 0.75em 1em;
+  border-bottom: $border;
+
+  div {
+    display: flex;
+    gap: 0.5em;
+    margin-top: 0.4em;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  [role='alert'] {
+    color: $c-bad;
+  }
+}

@@ -1,7 +1,7 @@
 import { h, type VNode } from 'snabbdom';
 
 import { timeago } from 'lib/i18n';
-import { chatPath } from 'lib/inboxUrl';
+import { chatPath, inboxDisplayName } from 'lib/inboxUrl';
 import { licon } from 'lib/licon';
 import { svgIcon, type DataIcon } from 'lib/svgIcon';
 import { icon } from 'lib/view';
@@ -69,10 +69,10 @@ export default function makeRenderers(): Renderers {
     privateMessage: {
       html: n =>
         generic(n, chatPath(n.content.thread ?? n.content.user!.name), licon.BubbleSpeech, [
-          h('span', [h('strong', n.content.groupName || userFullName(n.content.user)), drawTime(n)]),
+          h('span', [h('strong', messageSender(n)), drawTime(n)]),
           h('span', n.content.text),
         ]),
-      text: n => (n.content.groupName || userFullName(n.content.user)) + ': ' + n.content.text,
+      text: n => messageSender(n) + ': ' + n.content.text,
     },
     teamJoined: {
       html: n =>
@@ -211,6 +211,14 @@ function generic(n: Notification, url: string | undefined, licon: DataIcon, cont
 function drawTime(n: Notification) {
   const date = new Date(n.date);
   return h('time.timeago', { attrs: { title: date.toLocaleString(), datetime: n.date } }, timeago(date));
+}
+
+function messageSender(n: Notification) {
+  const user = n.content.user;
+  return (
+    n.content.groupName ||
+    (user ? userFullName({ ...user, name: inboxDisplayName(user) }) : i18n.site.anonymous)
+  );
 }
 
 function userFullName(u?: LightUser) {
