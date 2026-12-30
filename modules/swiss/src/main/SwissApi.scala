@@ -528,9 +528,9 @@ final class SwissApi(
     systemChat(swiss.id, s"Tournament completed!")
     socket.reload(swiss.id)
     swiss.settings.payouts.foreach: payouts =>
-      val userIds = result.leaderboard.take(payouts.nbWinners).map(_._1.userId)
+      val userIds = result.leaderboard.take(payouts.nbWinners).map(_._1.userId).filter(_.noGhost)
       Bus.pub(lila.core.msg.PayoutMessages(userIds, swiss.name, Url(s"$baseUrl/swiss/${swiss.id}")))
-    Bus.pub(SwissFinish(swiss.id, result.ranking))
+    Bus.pub(SwissFinish(swiss.id, result.ranking.filterNot(_._1.isGhost)))
 
   def kill(swiss: Swiss): Funit = for _ <-
       if swiss.isStarted then
@@ -780,23 +780,18 @@ final class SwissApi(
   def idNames(ids: List[SwissId]): Fu[List[IdName]] =
     mongo.swiss.find($inIds(ids), idNameProjection.some).cursor[IdName]().listAll()
 
-  def onUserDelete(u: UserId, ids: Set[SwissId]) = for
-    _ <- mongo.swiss.update.one(
-      $inIds(ids) ++ $doc("winnerId" -> u),
-      $set("winnerId" -> UserId.ghost),
-      multi = true
-    )
-    playerIds = ids.map(SwissPlayer.makeId(_, u))
-    players <- mongo.player.list[SwissPlayer]($inIds(playerIds), _.sec)
-    // here we use a single ghost ID for all swiss players and pairings,
-    // because the mapping of swiss player to swiss pairings must be preserved
-    ghostId = UserId(s"!${scalalib.ThreadLocalRandom.nextString(8)}")
-    newPlayers = players.map: p =>
-      p.copy(id = SwissPlayer.makeId(p.swissId, ghostId), userId = ghostId)
-    _ <- mongo.player.delete.one($inIds(playerIds))
-    _ <- mongo.player.insert.many(newPlayers)
-    _ <- mongo.pairing.update.one($doc("s".$in(ids), "p" -> u), $set("p.$" -> ghostId), multi = true)
-  yield ()
+  def onUserDelete(u: UserId, ids: Set[SwissId]): Funit =
+    // Share an anonymous identity across this account's player and pairing records.
+    lazy val ghost = UserId(s"!${scalalib.ThreadLocalRandom.nextString(8)}")
+    ids.toList.sequentiallyVoid: id =>
+      sequencer(id):
+        finishStore
+          .anonymize(id, u, ghost)
+          .map: _ =>
+            cache.swissCache.clear(id)
+            rankingApi.invalidate(id)
+            standingApi.invalidate(id)
+            boardApi.invalidate(id)
 
   private def Sequencing[A <: Matchable: alleycats.Zero](
       id: SwissId

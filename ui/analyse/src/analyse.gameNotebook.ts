@@ -97,6 +97,7 @@ export async function initModule(options: InGameAnalysisOptions): Promise<InGame
         ],
       ),
     localReply: ply => ctrl.notebook!.localReply(ply),
+    disarmGuestPlan: () => ctrl.notebook!.disarmGuestPlan(),
     follows: (ply, uci, fen) => ctrl.notebook!.follows(ply, uci, fen),
     syncForecasts: ctrl.notebook!.syncForecasts,
     refresh: () => {

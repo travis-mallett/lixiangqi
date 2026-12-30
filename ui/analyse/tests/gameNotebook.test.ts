@@ -454,6 +454,38 @@ test('a stale paused tab cannot delete a plan activated elsewhere or block indep
   }
 });
 
+test('a rewind disarms a guest activation even while its private draft is being saved', async t => {
+  const recorded = root();
+  const { ctrl, notes } = notebook(recorded);
+  notes.restore({
+    guestKey: 'guest-notebook:abcdefgh:white',
+    revision: 0,
+    forecastVersion: 0,
+    canForecast: true,
+    onMyTurn: false,
+    analysis: { ...ctrl.data, tree: recorded },
+  });
+  const line = [
+    { ply: 1, uci: 'c4c5', san: 'c4c5', fen: 'one' },
+    { ply: 2, uci: 'c7c6', san: 'c7c6', fen: 'two' },
+  ];
+  notes.staged = [line];
+  const started = defer<void>();
+  const saving = defer<boolean>();
+  t.mock.method(notes, 'save', () => {
+    started.resolve();
+    return saving.promise;
+  });
+  const activation = notes.toggleForecasts();
+  await started.promise;
+  notes.disarmGuestPlan();
+  saving.resolve(true);
+  await activation;
+  assert.deepEqual(notes.forecasts, []);
+  assert.equal(notes.localReply(1), undefined);
+  assert.deepEqual(notes.staged, [line]);
+});
+
 test('guest drafts survive reopen, never upload and reject stale writers', async () => {
   const original = globalThis.fetch;
   const key = 'guest-notebook:abcdefgh:red';

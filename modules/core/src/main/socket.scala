@@ -4,7 +4,6 @@ package socket
 import _root_.chess.{ Centis, Color }
 import alleycats.Zero
 import play.api.libs.json.*
-import scalalib.data.LazyFu
 
 import lila.core.userId.UserId
 
@@ -36,7 +35,6 @@ type SocketHandler = PartialFunction[protocol.In, Unit]
 case class GetVersion(promise: Promise[SocketVersion])
 case class SendToFlag(flag: String, message: JsObject)
 case class SendTo(userId: UserId, message: JsObject)
-case class SendToOnlineUser(userId: UserId, message: LazyFu[JsObject])
 object SendTo:
   def apply[A: Writes](userId: UserId, typ: String, data: A): SendTo =
     SendTo(userId, makeMessage(typ, data))

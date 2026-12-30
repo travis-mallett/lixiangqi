@@ -51,9 +51,6 @@ final private class NotificationRepo(colls: NotifyColls)(using Executor):
               (rows.size == 100).so(batch())
     batch()
 
-  def markAllRead(notifies: UserId): Funit =
-    markManyRead(unreadOnlyQuery(notifies)).void
-
   def markAllRead(notifies: Iterable[UserId]): Fu[Int] =
     markManyRead(unreadOnlyQuery(notifies))
 

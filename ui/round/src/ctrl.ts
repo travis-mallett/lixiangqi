@@ -508,6 +508,16 @@ export default class RoundController implements MoveRootCtrl {
     const d = this.data;
     const previousRevision = d.moveRevision;
     const playing = this.isPlaying();
+    // A move can overtake a takeback snapshot. Never append it to the old line
+    // or let a premove run on a position we haven't reconstructed.
+    if (o.ply !== this.lastPly() + 1 || (!d.player.spectator && o.moveRevision !== previousRevision + 1)) {
+      if (this.toSubmit) this.jump(this.ply);
+      this.cancelPremove();
+      this.gameAnalysis?.disarmGuestPlan();
+      this.redraw();
+      this.socket.recover();
+      return true;
+    }
     // Another session can play our move while a confirmation is still open.
     if (this.toSubmit) this.clearMovePreview();
     d.moveRevision = o.moveRevision;
@@ -550,7 +560,7 @@ export default class RoundController implements MoveRootCtrl {
     d.game.threefold = !!o.threefold;
     d.game.fiftyMoves = !!o.fiftyMoves;
     const step: Step = {
-      ply: this.lastPly() + 1,
+      ply: o.ply,
       fen: o.fen,
       san: util.roundMoveNotation(o, d.pref.notationStyle),
       uci: o.uci,
@@ -683,20 +693,26 @@ export default class RoundController implements MoveRootCtrl {
     }
     if (posChanged) {
       this.cancelPremove();
-      if (this.analysisActive || this.analysisLoading) {
-        // A recovery can advance multiple plies, including an automatic reply.
-        // Reconcile the recorded line, without submitting a local reply from a snapshot.
+      if (this.gameAnalysis || this.analysisLoading) {
+        // Guest plans keep running after closing the panel. Check each missed move, but
+        // never play a reply from a snapshot. A takeback can return to the same FEN.
         const offset = previous.steps.length;
-        const advanced = d.steps.length > offset && d.steps[offset - 1].fen === util.lastStep(previous).fen;
+        const added = d.steps.length - offset;
+        const advanced =
+          added > 0 &&
+          d.moveRevision === previous.moveRevision + added &&
+          d.steps[offset - 1].fen === util.lastStep(previous).fen;
+        if (!advanced) this.gameAnalysis?.disarmGuestPlan();
         const deviated =
           !advanced ||
-          d.steps
-            .slice(offset)
-            .some(
-              step =>
-                !(step.uci && this.gameAnalysis?.follows(step.ply, step.uci, step.fen)) &&
-                plyColor(step.ply) === d.player.color,
-            );
+          d.steps.slice(offset).some(step => {
+            if (!step.uci) {
+              this.gameAnalysis?.disarmGuestPlan();
+              return true;
+            }
+            const follows = this.gameAnalysis?.follows(step.ply, step.uci, step.fen);
+            return !follows && plyColor(step.ply) === d.player.color;
+          });
         this.syncNotebookPosition(deviated);
       }
     } else if (recovering) this.syncForecasts();

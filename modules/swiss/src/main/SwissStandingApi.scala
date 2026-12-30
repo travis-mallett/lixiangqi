@@ -3,6 +3,7 @@ package lila.swiss
 import play.api.libs.json.*
 
 import lila.db.dsl.{ *, given }
+import lila.memo.CacheApi.*
 
 /*
  * Getting a standing page of a tournament can be very expensive
@@ -23,6 +24,13 @@ final class SwissStandingApi(
   private val pageCache = lila.memo.CacheApi.scaffeine
     .expireAfterWrite(60.minutes)
     .build[(SwissId, Int), JsObject]()
+
+  def invalidate(id: SwissId): Unit =
+    first.invalidate(id)
+    // The erased player can also appear as an opponent on any page.
+    (1 to (Swiss.maxPlayers + perPage - 1) / perPage).foreach: page =>
+      pageCache.invalidate(id -> page)
+      finishedPages.invalidate(id -> page)
 
   def apply(swiss: Swiss, forPage: Int): Fu[JsObject] =
     val page = forPage.atMost(Math.ceil(swiss.nbPlayers.toDouble / perPage).toInt).atLeast(1)

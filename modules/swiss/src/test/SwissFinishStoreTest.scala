@@ -135,6 +135,19 @@ final class SwissFinishStoreTest extends munit.FunSuite:
         assertEquals(await(mongo.player.countSel($doc("fr".$exists(true)))), 0)
         await(mongo.player.insert.one(players.last))
         val retry = new SwissFinishStore(mongo)
+        // Erasure saw a live result. Commit the final placements before it replaces that player.
+        val anonymous = UserId("!hidden01")
+        val read = scala.concurrent.Promise[Unit]()
+        val resume = scala.concurrent.Promise[UserId]()
+        await(mongo.pairing.updateField($id(game), "p", List(winner.userId, players(1).userId)))
+        val erasing = store.anonymize(
+          eventId,
+          winner.userId, {
+            read.trySuccess(())
+            scala.concurrent.blocking(await(resume.future))
+          }
+        )
+        await(read.future)
         assert(await(retry.commit(current, podium)))
         assertEquals(stored, winner.copy(finalRank = Some(1)))
         release.success(())
@@ -149,6 +162,64 @@ final class SwissFinishStoreTest extends munit.FunSuite:
           await(mongo.player.find($doc("s" -> eventId)).sort($sort.asc("fr")).cursor[SwissPlayer]().listAll())
         assertEquals(order.map(_.userId), players.map(_.userId))
         assertEquals(order.flatMap(_.finalRank), (1 to last.nbPlayers).toList)
+
+        resume.success(anonymous)
+        await(erasing)
+        def replacement = await(mongo.player.byId[SwissPlayer](SwissPlayer.makeId(eventId, anonymous)))
+        val erasedWinner = winner.copy(
+          id = SwissPlayer.makeId(eventId, anonymous),
+          userId = anonymous,
+          finalRank = Some(1)
+        )
+        assertEquals(replacement, Some(erasedWinner))
+        assertEquals(current.winnerId, Some(UserId.ghost))
+        assertEquals(await(mongo.player.byId[SwissPlayer](winner.id)), None)
+        assertEquals(await(mongo.pairing.countSel($doc("p" -> anonymous))), 1)
+        assertEquals(await(mongo.pairing.countSel($doc("p" -> winner.userId))), 0)
+        await(store.anonymize(eventId, winner.userId, UserId("!ignored1")))
+        assertEquals(replacement, Some(erasedWinner))
+        assertEquals(await(mongo.player.countSel($doc("s" -> eventId))), last.nbPlayers)
+
+        // An ID collision cannot lose the old row or split it from its pairings.
+        val runner = players(1)
+        await(store.anonymize(eventId, runner.userId, anonymous).failed)
+        assertEquals(await(mongo.player.byId[SwissPlayer](runner.id)), Some(runner.copy(finalRank = Some(2))))
+        assertEquals(await(mongo.pairing.countSel($doc("p" -> runner.userId))), 1)
+        assertEquals(replacement, Some(erasedWinner))
+        val bronze = players(2)
+        val third = UserId("!hidden03")
+        await(mongo.player.updateField($id(bronze.id), "extra", "retain"))
+        await(store.anonymize(eventId, bronze.userId, third))
+        val renamed = SwissPlayer.makeId(eventId, third)
+        assertEquals(
+          await(mongo.player.byId[Bdoc](renamed)).flatMap(_.getAsOpt[String]("extra")),
+          Some("retain")
+        )
+        val ranked = await(
+          mongo.player
+            .find($doc("s" -> eventId))
+            .sort(SwissPlayer.Fields.rankingSort)
+            .cursor[SwissPlayer]()
+            .listAll()
+        )
+        assertEquals(ranked.flatMap(_.finalRank), (1 to last.nbPlayers).toList)
+        assertEquals(ranked(2).userId, third)
+
+        // Reverse order: a finish prepared before erasure must retry against the new roster.
+        val secondId = SwissId("erasure2")
+        val queued = event(3, 2).copy(id = secondId, nextRoundAt = nowInstant.some)
+        def atSecond(p: SwissPlayer) = p.copy(swissId = secondId, id = SwissPlayer.makeId(secondId, p.userId))
+        val original = List(winner, runner).map(atSecond)
+        await(mongo.swiss.insert.one(queued))
+        await(mongo.player.insert.many(original))
+        await(store.anonymize(secondId, winner.userId, anonymous))
+        intercept[IllegalArgumentException](await(store.commit(queued, original)))
+        assert(await(mongo.swiss.byId[Swiss](secondId)).exists(_.isFinishing))
+        assertEquals(await(mongo.player.countSel($doc("s" -> secondId, "fr".$exists(true)))), 0)
+        val after = atSecond(erasedWinner.copy(finalRank = None))
+        assert(await(store.commit(queued, after :: original.tail)))
+        assertEquals(await(mongo.swiss.byId[Swiss](secondId)).flatMap(_.winnerId), Some(UserId.ghost))
+        assertEquals(await(mongo.player.byId[SwissPlayer](after.id)).flatMap(_.finalRank), Some(1))
 
         val manual = event(1, 2).copy(id = SwissId("manual01"), nbOngoing = 1)
         await(mongo.swiss.insert.one(manual))

@@ -19,7 +19,11 @@ final private class SwissScoring(mongo: SwissMongo)(using Executor):
       .dmap(_.filter(s => s.isNotFinished && s.isFinishing == finishing))
       .flatMapz: swiss =>
         for
-          (prevPlayers, pairings) <- fetchPlayers(swiss).zip(fetchPairings(swiss))
+          // During finalization read the roster first. If erasure intervenes, the
+          // old roster fails the commit guard instead of scoring new IDs against old pairings.
+          (prevPlayers, pairings) <-
+            if finishing then fetchPlayers(swiss).flatMap(players => fetchPairings(swiss).map(players -> _))
+            else fetchPlayers(swiss).zip(fetchPairings(swiss))
           pairingMap = SwissPairing.toMap(pairings)
           sheets = SwissSheet.many(swiss, prevPlayers, pairingMap)
           withSheets = prevPlayers.zip(sheets).map(SwissSheet.OfPlayer.withSheetPoints)

@@ -1,6 +1,7 @@
 package lila.notify
 import scalalib.ThreadLocalRandom
 import reactivemongo.api.bson.Macros.Annotations.Key
+import scala.util.control.NonFatal
 
 import scalalib.paginator.Paginator
 import lila.notify.Notification.*
@@ -34,15 +35,24 @@ object Notification:
       if messages.isEmpty then fuccess(this)
       else
         val direct = messages.iterator.filter(_.thread.isEmpty).map(_.user).toSet
-        resolve(direct).map:
-          case MessagePreviews.All => this
-          case MessagePreviews.DirectOnly(allowed) =>
-            val page = pager.mapResults: note =>
-              note.content match
-                case msg: PrivateMessage if msg.thread.isDefined || !allowed(msg.user) =>
-                  note.copy(content = msg.copy(text = "", groupName = None))
-                case _ => note
-            copy(pager = page)
+        // The page and its count belong to the recipient even when preview
+        // permissions are unavailable. Never show private text without a grant.
+        resolve(direct)
+          .recover { case NonFatal(error) =>
+            lila
+              .log("notify")
+              .warn(s"Message preview permissions unavailable (${error.getClass.getSimpleName})")
+            MessagePreviews.DirectOnly(Set.empty)
+          }
+          .map:
+            case MessagePreviews.All => this
+            case MessagePreviews.DirectOnly(allowed) =>
+              val page = pager.mapResults: note =>
+                note.content match
+                  case msg: PrivateMessage if msg.thread.isDefined || !allowed(msg.user) =>
+                    note.copy(content = msg.copy(text = "", groupName = None))
+                  case _ => note
+              copy(pager = page)
 
   def make[U: UserIdOf](
       to: U,

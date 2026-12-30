@@ -152,6 +152,131 @@ test('a missed deviation returns to live play and never sends the planned respon
   assert.equal(send.mock.callCount(), 0);
 });
 
+for (const { scenario, rewind, matches, delivered, account, open, replayed } of [
+  { scenario: 'missed first-move deviation' },
+  { scenario: 'matching guest continuation', matches: true },
+  { scenario: 'live first-move deviation', delivered: true },
+  { scenario: 'matching account continuation', matches: true, account: true },
+  { scenario: 'rewind with the panel closed', rewind: true },
+  { scenario: 'rewind with the panel open', rewind: true, open: true },
+  { scenario: 'rewind and replay to the same FEN', matches: true, replayed: true },
+  { scenario: 'live replay overtakes the takeback snapshot', matches: true, replayed: true, delivered: true },
+]) {
+  test('a guest reply requires uninterrupted play along the plan: ' + scenario, async t => {
+    const { ctrl, send } = await confirmation(t);
+    const { GameNotebook } = await import('../../analyse/src/gameNotebook');
+    const step = (ply: number, uci: string, fen: string) => ({ ply, uci, san: uci, fen });
+    const first = step(1, 'c4c5', 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/2P6/P3P1P1P/1C5C1/9/RNBAKABNR b - - 0 1');
+    const second = step(2, 'c7c6', 'rnbakabnr/9/1c5c1/p3p1p1p/2p6/2P6/P3P1P1P/1C5C1/9/RNBAKABNR w - - 0 2');
+    const planned = [
+      step(3, 'h3e3', 'rnbakabnr/9/1c5c1/p3p1p1p/2p6/2P6/P3P1P1P/1C2C4/9/RNBAKABNR b - - 1 2'),
+      step(4, 'b10c8', 'r1bakabnr/9/1cn4c1/p3p1p1p/2p6/2P6/P3P1P1P/1C2C4/9/RNBAKABNR w - - 2 3'),
+      step(5, 'h1g3', 'r1bakabnr/9/1cn4c1/p3p1p1p/2p6/2P6/P3P1P1P/1C2C1N2/9/RNBAKAB1R b - - 3 3'),
+    ];
+
+    ctrl.data.steps = [{ ply: 0, fen: XIANGQI_START_FEN }, first, second] as RoundData['steps'];
+    ctrl.data.moveRevision = 2;
+    ctrl.board.playPremove = () => true;
+    // Red must play the first step manually. Only the third is an automatic reply.
+    const notebook = new GameNotebook({
+      data: { game: structuredClone(ctrl.data.game) },
+    } as ConstructorParameters<typeof GameNotebook>[0]);
+    const active = [planned];
+    Object.assign(notebook, {
+      guestKey: account ? undefined : 'guest-notebook:round001:white',
+      forecasts: active,
+      staged: active,
+      canForecast: true,
+      onMyTurn: true,
+    });
+    ctrl.gameAnalysis = Object.assign(notebook, {
+      close: async () => true,
+      refresh: async () => {},
+    }) as unknown as typeof ctrl.gameAnalysis;
+    ctrl.analysisActive = !!open;
+    const third = matches
+      ? planned[0]
+      : step(3, 'b3e3', 'rnbakabnr/9/1c5c1/p3p1p1p/2p6/2P6/P3P1P1P/4C2C1/9/RNBAKABNR b - - 1 2');
+    const recover = t.mock.method(ctrl.socket, 'recover', () => {});
+    const receive = (s: typeof first, advance = 1) =>
+      ctrl.apiMove({
+        ...s,
+        moveRevision: ctrl.data.moveRevision + advance,
+        dests: '',
+      } as import('../src/interfaces').ApiMove);
+    if (delivered) {
+      receive(third, replayed ? 3 : 1);
+      assert.equal(recover.mock.callCount(), replayed ? 1 : 0);
+      if (replayed) {
+        assert.equal(ctrl.lastPly(), 2);
+        assert.deepEqual(notebook.forecasts, []);
+      }
+    }
+    if (!delivered || replayed) {
+      const snapshot = structuredClone(ctrl.data);
+      if (rewind) snapshot.steps.pop();
+      else snapshot.steps.push(third);
+      snapshot.game.turns = rewind ? 1 : 3;
+      snapshot.game.player = 'black';
+      snapshot.moveRevision += replayed ? 3 : 1;
+      ctrl.reload(snapshot, true);
+    }
+    t.mock.timers.tick(1);
+    const sent = () => send.mock.calls.filter(c => c.arguments[0] === 'move').map(c => c.arguments[1].u);
+    assert.deepEqual(sent(), []);
+    receive(
+      rewind
+        ? step(2, 'g7g6', 'rnbakabnr/9/1c5c1/p1p1p3p/6p2/2P6/P3P1P1P/1C5C1/9/RNBAKABNR w - - 0 2')
+        : matches
+          ? planned[1]
+          : step(4, 'b10c8', 'r1bakabnr/9/1cn4c1/p3p1p1p/2p6/2P6/P3P1P1P/4C2C1/9/RNBAKABNR w - - 2 3'),
+    );
+    t.mock.timers.tick(1);
+    assert.deepEqual(sent(), matches && !account && !replayed ? ['h1g3'] : []);
+    assert.deepEqual(notebook.staged, [planned]);
+  });
+}
+
+test('a discontinuous live ply cannot append a phantom step or submit a pending confirmation', async t => {
+  const { ctrl, send, displays } = await confirmation(t);
+  const recover = t.mock.method(ctrl.socket, 'recover', () => {});
+  ctrl.onBoardMove({ from: 'h3', to: 'e3', premove: false, controlKey: false });
+  assert.ok(ctrl.toSubmit);
+  const prior = structuredClone(ctrl.data);
+  ctrl.apiMove({
+    ply: 4,
+    moveRevision: prior.moveRevision + 2,
+    uci: 'b10c8',
+    san: 'h8+7',
+    fen: XIANGQI_START_FEN,
+    dests: '',
+  } as import('../src/interfaces').ApiMove);
+  assert.deepEqual(ctrl.data, prior);
+  assert.equal(ctrl.toSubmit, undefined);
+  assert.equal(displays(), 1);
+  assert.equal(recover.mock.callCount(), 1);
+  t.mock.timers.tick(1);
+  assert.equal(send.mock.callCount(), 0);
+});
+
+test('spectators accept a consecutive live move without a player revision in their initial snapshot', async t => {
+  const { ctrl } = await confirmation(t);
+  ctrl.data.player.spectator = true;
+  Reflect.deleteProperty(ctrl.data, 'moveRevision');
+  const recover = t.mock.method(ctrl.socket, 'recover', () => {});
+  ctrl.apiMove({
+    ply: 3,
+    moveRevision: 5,
+    uci: 'h3e3',
+    san: 'C2=5',
+    fen: XIANGQI_START_FEN,
+    dests: '',
+  } as import('../src/interfaces').ApiMove);
+  assert.equal(ctrl.lastPly(), 3);
+  assert.equal(ctrl.data.moveRevision, 5);
+  assert.equal(recover.mock.callCount(), 0);
+});
+
 test('a move during notebook opening supersedes pending activation changes before the board is shown', async t => {
   const { ctrl, send } = await confirmation(t);
   const refresh = t.mock.fn(async () => {

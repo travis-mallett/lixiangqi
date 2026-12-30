@@ -5,12 +5,17 @@ import reactivemongo.api.bson.*
 import lila.core.chess.Rank
 import lila.core.swiss.Ranking
 import lila.db.dsl.{ *, given }
+import lila.memo.CacheApi.*
 import lila.memo.CacheApi
 
 final private class SwissRankingApi(
     mongo: SwissMongo,
     cacheApi: CacheApi
 )(using Executor):
+
+  def invalidate(id: SwissId): Unit =
+    cache.invalidate(id -> false)
+    cache.invalidate(id -> true)
 
   def apply(swiss: Swiss): Fu[Ranking] =
     cache.get(swiss.id -> swiss.isFinished)

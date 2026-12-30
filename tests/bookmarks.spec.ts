@@ -358,6 +358,20 @@ test('unavailable content and notes stay inert, mobile and desktop grids and she
   }
 });
 
+test('right-to-left bookmark and folder sheets keep their close controls on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 660 });
+  await mount(page);
+  await page.evaluate(() => (document.documentElement.dir = 'rtl'));
+  const sheet = page.locator('dialog.bookmark-sheet');
+  for (const name of ['Edit bookmark', 'New folder']) {
+    await page.getByRole('button', { name }).first().click();
+    const close = sheet.locator('.close-button');
+    await expect(close).toBeInViewport({ ratio: 1 });
+    await close.click();
+    await expect(sheet).toHaveCount(0);
+  }
+});
+
 test('folder names reject whitespace and descriptions distinguish touch choices', async ({ page }) => {
   const calls = await mount(page);
   await page.setViewportSize({ width: 390, height: 844 });

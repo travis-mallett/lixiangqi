@@ -74,6 +74,7 @@ export const notebookHeading = (): VNode =>
 
 export interface InGameAnalysis {
   localReply(ply: number): string | undefined;
+  disarmGuestPlan(): void;
   follows(ply: number, uci: string, fen: string): boolean;
   navigate(direction: 'first' | 'previous' | 'next' | 'last'): void;
   board(): VNode;

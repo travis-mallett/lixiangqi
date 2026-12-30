@@ -68,12 +68,6 @@ final class RemoteSocket(
     case SendTo(userId, payload) =>
       send.exec(Out.tellUser(userId, payload))
 
-  Bus.sub[SendToOnlineUser]:
-    case SendToOnlineUser(userId, makePayload) =>
-      if onlineUserIds.get.contains(userId) then
-        makePayload.value.foreach: payload =>
-          send.exec(Out.tellUser(userId, payload))
-
   Bus.sub[Announce]:
     case Announce(_, _, json) =>
       send.exec(Out.tellAll(Json.obj("t" -> "announce", "d" -> json)))

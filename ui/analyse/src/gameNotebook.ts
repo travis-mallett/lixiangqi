@@ -234,8 +234,23 @@ export class GameNotebook extends NotebookPlan<Step> {
     return !path || this.recordedPath === path || this.recordedPath.startsWith(path + '/');
   }
 
+  // A guest activation belongs to this live line. Preserve the private draft on a rewind,
+  // including when the player is still saving it as part of an activation.
+  disarmGuestPlan(): void {
+    if (!this.guestKey) return;
+    if (this.pending) {
+      // The change may still publish its draft after the position was replaced.
+      const clear = () => {
+        this.forecasts = [];
+        this.ctrl.redraw();
+      };
+      void this.pending.then(clear, clear);
+    } else this.forecasts = [];
+  }
+
   follows(ply: number, uci: string, fen?: string): boolean {
     if (ply <= this.ctrl.data.game.turns) return true;
+    if (this.pending) this.disarmGuestPlan();
     this.forecasts = this.forecasts.filter(line =>
       line.some(
         step =>

@@ -92,7 +92,7 @@ private[swiss] final class SwissFinishStore(mongo: SwissMongo)(using Executor, S
           active(s) ++ $doc("nbPlayers" -> order.size, "settings.n" -> s.round.value),
           $unset("nextRoundAt", "lastRoundAt", "featurable") ++ $set(
             "finishedAt" -> nowInstant,
-            "winnerId" -> order.headOption.map(_.userId)
+            "winnerId" -> order.headOption.map(p => if p.userId.isGhost then UserId.ghost else p.userId)
           )
         )
         _ <- (won.n == 1).so:
@@ -111,3 +111,30 @@ private[swiss] final class SwissFinishStore(mongo: SwissMongo)(using Executor, S
                   require(written.n == ranks.size, s"Missing Swiss player while finishing ${s.id}")
           yield ()
       yield won.n == 1
+
+  // Re-keying a player changes its immutable _id. Read the current row in the same
+  // transaction as its replacement so a competing finish must win or retry in full.
+  def anonymize(id: SwissId, user: UserId, anonymous: => UserId): Funit =
+    transaction: db =>
+      val events: Coll = db.collection(mongo.swiss.name)
+      val players: Coll = db.collection(mongo.player.name)
+      val pairings: Coll = db.collection(mongo.pairing.name)
+      val original = SwissPlayer.makeId(id, user)
+      for
+        row <- players.byId[Bdoc](original)
+        ghost = anonymous
+        _ <- row.so: player =>
+          require(player.getAsOpt[SwissId]("s").contains(id) && player.getAsOpt[UserId]("u").contains(user))
+          val retained =
+            $doc(player.elements.filterNot(e => e.name == "_id" || e.name == "u").map(e => e.name -> e.value))
+          val replacement = $doc("_id" -> SwissPlayer.makeId(id, ghost), "u" -> ghost) ++ retained
+          for
+            removed <- players.delete.one($id(original))
+            _ = require(removed.n == 1, s"Missing Swiss player during erasure in $id")
+            _ <- players.insert.one(replacement)
+          yield ()
+        winner <- events.updateField($id(id) ++ $doc("winnerId" -> user), "winnerId", UserId.ghost)
+        games <- pairings.update.one($doc("s" -> id, "p" -> user), $set("p.$" -> ghost), multi = true)
+        // Replays have no remaining references. Never fabricate a missing participant.
+        _ = require(row.isDefined || (winner.n == 0 && games.n == 0), s"Orphan Swiss participant in $id")
+      yield ()
